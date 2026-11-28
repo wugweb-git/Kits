@@ -102,3 +102,13 @@
 .form-table .iw-table tbody, .form-table table.widefat tbody { display: table-row-group; }
 .form-table .iw-table tr, .form-table table.widefat tr { display: table-row; }
 .form-table .iw-table th, .form-table .iw-table td, .form-table table.widefat th, .form-table table.widefat td { display: table-cell; width: auto; padding: 8px 12px; box-sizing: border-box; }
+
+.iw-empty { color: #5f6368; margin: 6px 0; }
+.iw-chips .button.disabled { pointer-events: none; opacity: .6; }
+
+/* The keyword and other list tables: columns keep their width and the table scrolls sideways instead of wrapping letter by letter. */
+.toplevel_page_insightweb .wp-list-table { display: block; overflow-x: auto; table-layout: auto; width: 100%; }
+.toplevel_page_insightweb .wp-list-table thead, .toplevel_page_insightweb .wp-list-table tbody, .toplevel_page_insightweb .wp-list-table tfoot { display: table; width: 100%; min-width: 1100px; table-layout: auto; }
+.toplevel_page_insightweb .wp-list-table th, .toplevel_page_insightweb .wp-list-table td { white-space: nowrap; }
+.toplevel_page_insightweb .wp-list-table td.column-keyword, .toplevel_page_insightweb .wp-list-table td.column-page { white-space: normal; min-width: 220px; }
+.toplevel_page_insightweb .wp-list-table tr.no-items td { white-space: normal; }

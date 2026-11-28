@@ -103,3 +103,26 @@ function insightweb_overview_native_top( array $p ): void {
 	echo insightweb_overview_table_html( __( 'Top pages', 'insightweb' ), array_merge( array( __( 'Page', 'insightweb' ) ), $head ), $pages, isset( insightweb_si_extra_tabs()['pages'] ) ? insightweb_si_url( 'pages' ) : '', __( 'View all pages', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cells escaped above.
 	echo insightweb_overview_table_html( __( 'Top searches', 'insightweb' ), array_merge( array( __( 'Search', 'insightweb' ) ), $head ), $queries, insightweb_si_url( 'keywords' ), __( 'View all keywords', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cells escaped above.
 }
+
+/** The same layout with nothing in it yet: the containers stay in place so the page does not jump when figures arrive. */
+function insightweb_overview_native_empty(): void {
+	echo '<p class="iw-chips" role="group" aria-label="' . esc_attr__( 'Time range', 'insightweb' ) . '">';
+	foreach ( array( 7, 28, 90 ) as $d ) {
+		/* translators: %d: number of days. */
+		echo '<span class="button' . ( 28 === $d ? ' button-primary' : '' ) . ' disabled" aria-disabled="true">' . esc_html( sprintf( _n( '%d day', '%d days', $d, 'insightweb' ), $d ) ) . '</span> ';
+	}
+	echo '</p><div class="iw-kpis">';
+	foreach ( array( __( 'Clicks', 'insightweb' ), __( 'Impressions', 'insightweb' ), __( 'Click rate', 'insightweb' ), __( 'Average position', 'insightweb' ), __( 'Pages in search', 'insightweb' ), __( 'Searches', 'insightweb' ) ) as $label ) {
+		echo '<div class="iw-kpi"><span class="iw-kpi__label">' . esc_html( $label ) . '</span><strong class="iw-kpi__value">–</strong><span class="iw-kpi__delta">&nbsp;</span></div>';
+	}
+	echo '</div>';
+	echo '<div class="postbox"><div class="postbox-header"><h2 class="hndle">' . esc_html__( 'Clicks per day', 'insightweb' ) . '</h2></div><div class="inside"><p class="iw-empty">' . esc_html__( 'No figures yet. The chart fills in after the first Search Console import.', 'insightweb' ) . '</p></div></div>';
+	$head = array( __( 'Clicks', 'insightweb' ), __( 'Impressions', 'insightweb' ), __( 'Position', 'insightweb' ) );
+	foreach ( array( __( 'Top pages', 'insightweb' ) => __( 'Page', 'insightweb' ), __( 'Top searches', 'insightweb' ) => __( 'Search', 'insightweb' ) ) as $title => $first ) {
+		echo '<div class="postbox"><div class="postbox-header"><h2 class="hndle">' . esc_html( $title ) . '</h2></div><div class="inside"><div class="iw-table-wrap"><table class="iw-table"><thead><tr><th scope="col">' . esc_html( $first ) . '</th>';
+		foreach ( $head as $h ) {
+			echo '<th scope="col">' . esc_html( $h ) . '</th>';
+		}
+		echo '</tr></thead><tbody><tr><td colspan="4" class="iw-empty">' . esc_html__( 'Nothing here yet.', 'insightweb' ) . '</td></tr></tbody></table></div></div></div>';
+	}
+}

@@ -205,7 +205,16 @@ function insightweb_seo_dash_render( int $range ): void {
 
 	// Owner, 28 Nov 2026: only what has a value. No Search Console rows, no open 404s and no failing source: one setup prompt, one button.
 	if ( ! $gsc && 0 === $nf && 0 === $need ) {
-		echo '<p>' . esc_html__( 'No figures yet.', 'insightweb' ) . '</p>';
+		// Nothing yet: the same cards, empty, so the box keeps its shape.
+		echo insightweb_dash_cards( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			array(
+				array( 'label' => $clicks_label, 'value' => '–' ),
+				array( 'label' => $impr_label, 'value' => '–' ),
+				array( 'label' => __( '404s still open', 'insightweb' ), 'value' => '–' ),
+				array( 'label' => __( 'Sources with a problem', 'insightweb' ), 'value' => '–' ),
+			)
+		);
+		echo '<p class="description">' . esc_html__( 'No figures yet. They appear after the first Search Console import.', 'insightweb' ) . '</p>';
 		return;
 	}
 

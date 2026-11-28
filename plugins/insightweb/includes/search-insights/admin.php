@@ -382,12 +382,8 @@ function insightweb_si_overview_native(): void {
 		return; // the notice above says it is off.
 	}
 	$shape = insightweb_overview_shape( insightweb_overview_facts() );
-	if ( $shape['setup'] ) { // nothing is set up: one short prompt with one button, and nothing else
-		echo '<div class="postbox"><div class="inside"><p>' . esc_html( $shape['setup']['text'] ) . '</p>';
-		if ( ! empty( $shape['setup']['button'] ) ) {
-			echo '<p><a class="button button-primary" role="button" href="' . esc_url( $shape['setup']['button']['href'] ) . '">' . esc_html( $shape['setup']['button']['label'] ) . '</a></p>';
-		}
-		echo '</div></div>';
+	if ( $shape['setup'] ) { // no figures yet: the same layout, empty
+		insightweb_overview_native_empty();
 		return;
 	}
 	if ( function_exists( 'insightweb_overview_native_top' ) ) {
