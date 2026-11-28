@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_filter( 'rankweb_hubs', fn( $hubs ) => defined( 'AW_HUBS' ) ? (array) AW_HUBS : $hubs );
 
 add_filter( 'rankweb_country_code', fn() => 'IN' );
-add_filter( 'rankweb_faq_all_url', fn() => get_page_by_path( 'resources/animal-welfare-faqs' ) instanceof WP_Post ? home_url( '/resources/animal-welfare-faqs/' ) : '' );
+add_filter( 'rankweb_faq_all_url', fn() => get_page_by_path( 'animal-welfare-faqs', OBJECT, 'post' ) instanceof WP_Post ? home_url( '/resources/animal-welfare-faqs/' ) : '' );
 
 // The words the Directory's titles and descriptions use before their nouns ("Animal NGOs and Helpline Numbers in ...").
 add_filter(
