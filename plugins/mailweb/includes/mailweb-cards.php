@@ -135,9 +135,9 @@ function mailweb_dash_total_cards( array $boxes ): array {
 	}
 	$bad = array_merge( $down, $stale ); // the worst case first: nothing to show beats old figures.
 	if ( $bad ) {
-		/* translators: %d: number of mailboxes the mail server is not answering for. */
 		$status = array(
 			'label' => __( 'Status', 'mailweb' ),
+			/* translators: %d: number of mailboxes the mail server is not answering for. */
 			'value' => sprintf( __( '%d not answering', 'mailweb' ), count( $bad ) ),
 			'sub'   => $bad[0],
 			'tone'  => 'error',

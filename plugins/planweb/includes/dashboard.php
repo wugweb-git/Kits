@@ -16,7 +16,7 @@ add_action(
 		if ( ! planweb_on() || ! current_user_can( 'edit_planweb_entries' ) ) {
 			return;
 		}
-		wp_add_dashboard_widget( 'planweb_next', __( 'Next 7 days', 'planweb' ), 'planweb_dashboard_widget' );
+		wp_add_dashboard_widget( 'planweb_next', __( 'PlanWeb: next 7 days', 'planweb' ), 'planweb_dashboard_widget' );
 	}
 );
 
