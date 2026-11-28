@@ -32,7 +32,7 @@ function insightweb_si_tools(): array {
 		'ubersuggest' => array(
 			'label'  => __( 'Ubersuggest', 'insightweb' ),
 			'metric' => 'volume',
-			'what'   => __( 'Google searches a month, India', 'insightweb' ),
+			'what'   => __( 'Google searches a month', 'insightweb' ),
 			'every'  => DAY_IN_SECONDS,
 		),
 		'vidiq'       => array(

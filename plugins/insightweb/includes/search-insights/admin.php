@@ -677,7 +677,7 @@ function insightweb_si_box_ai(): void {
 	$by_page = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, SUM(value) n FROM %i WHERE src = 'ga4' AND metric = 'ai' AND period = 'day' AND d >= %s{$skip} GROUP BY page ORDER BY n DESC LIMIT 10", $o, $since ) );
 	// phpcs:enable
 	if ( ! $by_src ) {
-		echo '<p>' . esc_html__( 'No AI referrals recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No AI referrals recorded yet (GA4 runs daily at 07:20, site time).', 'insightweb' ) . '</p>';
 		return;
 	}
 	$by_src = insightweb_si_ref_merge( $by_src, array( 'n' ) ); // One row per site: "ig" and l.instagram.com are both Instagram.
@@ -725,7 +725,7 @@ function insightweb_si_box_referrers(): void {
 		}
 	}
 	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'No referrals recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No referrals recorded yet (GA4 runs daily at 07:20, site time).', 'insightweb' ) . '</p>';
 	} else {
 		$since = min( wp_list_pluck( $rows, 'since' ) );
 		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (28 days)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Engaged', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'All key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( sprintf( /* translators: %d: days. */ __( 'Sessions (%d days)', 'insightweb' ), $keep ) ) . '</th></tr></thead><tbody>';
@@ -934,7 +934,7 @@ function insightweb_si_box_campaigns(): void {
 		}
 	}
 	if ( ! $t ) {
-		echo '<p>' . esc_html__( 'No visits to these pages recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No visits to these pages recorded yet (GA4 runs daily at 07:20, site time).', 'insightweb' ) . '</p>';
 		return;
 	}
 	uasort( $t, fn( $a, $b ) => ( ( $b['all']['viewed'] ?? 0 ) <=> ( $a['all']['viewed'] ?? 0 ) ) ?: ( ( $b['all']['landed'] ?? 0 ) <=> ( $a['all']['landed'] ?? 0 ) ) );
@@ -964,7 +964,7 @@ function insightweb_si_box_campaigns(): void {
 	echo '<p class="description">' . esc_html( sprintf( __( '%1$s to %2$s. X: t.co, x.com and twitter.com. All social includes X.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( $from ) ), wp_date( get_option( 'date_format' ), strtotime( $end ) ) ) ) . '</p>';
 	echo '<p class="description">' . esc_html__( 'Sessions (landed) and key events: sessions that started on the campaign page or a short link to it, from referral and social sources (direct, search and email visits are not in these rows). Key events count every GA4 key event in those sessions.', 'insightweb' ) . '</p>';
 	if ( ! $camp ) {
-		echo '<p class="description">' . esc_html__( 'The declared campaign events arrive with the next GA4 run (daily at 07:20 IST).', 'insightweb' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'The declared campaign events arrive with the next GA4 run (daily at 07:20, site time).', 'insightweb' ) . '</p>';
 	}
 	if ( ! empty( $cfg['notes']['campaigns'] ) ) {
 		echo '<p class="description">' . esc_html( $cfg['notes']['campaigns'] ) . '</p>';
@@ -996,7 +996,7 @@ function insightweb_si_box_nf(): void {
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT txt, value, d FROM %i WHERE src = 'ga4' AND metric = 'nf' AND period = '28d' ORDER BY value DESC, txt LIMIT 22", $o ) );
 	$rows = array_slice( array_values( array_filter( $rows, fn( $r ) => ! insightweb_si_nf_is_test( (string) $r->txt ) ) ), 0, 20 ); // test addresses stored before 12 Nov
 	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'No 404s recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No 404s recorded yet (GA4 runs daily at 07:20, site time).', 'insightweb' ) . '</p>';
 		return;
 	}
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Path', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Views', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Status', 'insightweb' ) . '</th></tr></thead><tbody>';
@@ -1213,11 +1213,11 @@ function insightweb_si_settings_tab(): void {
 	$seeded = (int) get_option( 'aw_si_seeded' );
 	do_action( 'insightweb_si_settings_notices' );
 	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td><p>' . esc_html( sprintf( /* translators: 1: days of daily figures stored, 2: the same. */ __( 'Daily at 06:30 IST: Clarity (once the token is set). Daily at 07:10 IST: Search Console (the last 4 days again, plus up to 15 older days until %1$d days are stored), keyword roles from Rank Math and Sourcing, then priorities; at 07:15 IST Discover and Google News; from 07:40 IST URL Inspection (up to 2,000 pages a day, not indexed and never checked first). Daily at 07:20 IST: GA4 (site search, AI referrals, all referral and social sources, organic landing pages; the last 3 days; 404s and campaign events for the last 28 days). Daily at 08:10 IST: Google Alerts feeds (once set on Keys). Sundays at 06:00 IST: PageSpeed (lab scores and Chrome users\' figures) for the key pages and every campaign page, a few at a time. Mondays at 06:45 IST: Bing crawl figures; at 08:45 IST crawler access from the server; at 09:15 IST from outside (workers). Daily at 23:30 IST: rows older than %2$d days become monthly totals. The 2nd of each month at 07:40 IST: Bing Webmaster (links to us, and clicks and impressions by search and by page; once the key is set); once a month Bing search volumes for the top keywords. Searches on the site are counted as they happen.', 'insightweb' ), insightweb_si_keep_days(), insightweb_si_keep_days() ) ) . '</p></td></tr>';
+	echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td><p>' . esc_html( sprintf( /* translators: 1: days of daily figures stored, 2: the same. */ __( 'Times are site time. Daily at 06:30: Clarity (once the token is set). Daily at 07:10: Search Console (the last 4 days again, plus up to 15 older days until %1$d days are stored), keyword roles from Rank Math and Sourcing, then priorities; at 07:15 Discover and Google News; from 07:40 URL Inspection (up to 2,000 pages a day, not indexed and never checked first). Daily at 07:20: GA4 (site search, AI referrals, all referral and social sources, organic landing pages; the last 3 days; 404s and campaign events for the last 28 days). Daily at 08:10: Google Alerts feeds (once set on Keys). Sundays at 06:00: PageSpeed (lab scores and Chrome users\' figures) for the key pages and every campaign page, a few at a time. Mondays at 06:45: Bing crawl figures; at 08:45 crawler access from the server; at 09:15 from outside (workers). Daily at 23:30: rows older than %2$d days become monthly totals. The 2nd of each month at 07:40: Bing Webmaster (links to us, and clicks and impressions by search and by page; once the key is set); once a month Bing search volumes for the top keywords. Searches on the site are counted as they happen.', 'insightweb' ), insightweb_si_keep_days(), insightweb_si_keep_days() ) ) . '</p></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Keyword map seed', 'insightweb' ) . '</th><td><p>';
 	echo $seeded
 		/* translators: %s: date. */
-		? esc_html( sprintf( __( 'Seeded once on %s from docs/seo/keyword-map.md and the 21 Oct rankings. The table here is the source of truth now.', 'insightweb' ), wp_date( 'j M Y, H:i', $seeded ) ) )
+		? esc_html( sprintf( __( 'Seeded once on %s from the keyword map seed. The table here is the source of truth now.', 'insightweb' ), wp_date( 'j M Y, H:i', $seeded ) ) )
 		: esc_html( function_exists( 'insightweb_si_seed_data' ) && insightweb_si_seed_data() ? __( 'Not seeded yet: the first run seeds it.', 'insightweb' ) : __( 'No keyword map seed is bundled. Keywords are added from Search Console, Rank Math and the Keywords tab.', 'insightweb' ) );
 	echo '</p></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Action list', 'insightweb' ) . '</th><td>';
@@ -1227,28 +1227,28 @@ function insightweb_si_settings_tab(): void {
 		array(
 			'title'  => __( 'Daily Update', 'insightweb' ),
 			'desc'   => __( 'Fetches Search Console (4–15 days), keyword roles from Rank Math and Sourcing, Discover and Google News.', 'insightweb' ),
-			'status' => __( 'Daily at 07:10 IST', 'insightweb' ),
+			'status' => __( 'Daily at 07:10 (site time)', 'insightweb' ),
 			'icon'   => '⟳',
 			'button' => '<button type="submit" name="what" value="daily" class="button button-primary">' . esc_html__( 'Run daily update', 'insightweb' ) . '</button>',
 		),
 		array(
 			'title'  => sprintf( /* translators: %d: days. */ __( '%d-Day Rollup', 'insightweb' ), insightweb_si_keep_days() ),
 			'desc'   => __( 'Rolls up older daily figures into monthly totals.', 'insightweb' ),
-			'status' => __( 'Daily at 23:30 IST', 'insightweb' ),
+			'status' => __( 'Daily at 23:30 (site time)', 'insightweb' ),
 			'icon'   => '📊',
 			'button' => '<button type="submit" name="what" value="rollup" class="button button-secondary">' . esc_html__( 'Run rollup', 'insightweb' ) . '</button>',
 		),
 		array(
 			'title'  => __( 'Google Analytics 4', 'insightweb' ),
 			'desc'   => __( 'Fetches site search, AI referrals, referral & social sources, and any campaign events the site declares.', 'insightweb' ),
-			'status' => __( 'Daily at 07:20 IST', 'insightweb' ),
+			'status' => __( 'Daily at 07:20 (site time)', 'insightweb' ),
 			'icon'   => '📈',
 			'button' => '<button type="submit" name="what" value="ga4" class="button button-secondary">' . esc_html__( 'Run GA4', 'insightweb' ) . '</button>',
 		),
 		array(
 			'title'  => __( 'PageSpeed Insights', 'insightweb' ),
 			'desc'   => __( 'Lab scores and Chrome users Core Web Vitals for key pages.', 'insightweb' ),
-			'status' => __( 'Sundays at 06:00 IST', 'insightweb' ),
+			'status' => __( 'Sundays at 06:00 (site time)', 'insightweb' ),
 			'icon'   => '⚡',
 			'button' => '<button type="submit" name="what" value="psi" class="button button-secondary">' . esc_html__( 'Start PageSpeed', 'insightweb' ) . '</button>',
 		),
@@ -1257,7 +1257,7 @@ function insightweb_si_settings_tab(): void {
 		$action_rows[] = array(
 			'title'  => __( 'Bing Webmaster Tools', 'insightweb' ),
 			'desc'   => __( 'Crawl figures, backlink discovery and search metrics from Bing.', 'insightweb' ),
-			'status' => __( 'Mondays at 06:45 IST', 'insightweb' ),
+			'status' => __( 'Mondays at 06:45 (site time)', 'insightweb' ),
 			'icon'   => '🔍',
 			'button' => '<button type="submit" name="what" value="bing" class="button button-secondary">' . esc_html__( 'Run Bing', 'insightweb' ) . '</button>',
 		);
@@ -1265,7 +1265,7 @@ function insightweb_si_settings_tab(): void {
 			$action_rows[] = array(
 				'title'  => __( 'Bing Search Volumes', 'insightweb' ),
 				'desc'   => __( 'Monthly keyword volume estimates for top tracked search terms.', 'insightweb' ),
-				'status' => __( 'Monthly (2nd at 07:40 IST)', 'insightweb' ),
+				'status' => __( 'Monthly (2nd at 07:40, site time)', 'insightweb' ),
 				'icon'   => '🏷️',
 				'button' => '<button type="submit" name="what" value="bing_kw" class="button button-secondary">' . esc_html__( 'Fetch volumes', 'insightweb' ) . '</button>',
 			);
@@ -1275,7 +1275,7 @@ function insightweb_si_settings_tab(): void {
 		$action_rows[] = array(
 			'title'  => __( 'Microsoft Clarity', 'insightweb' ),
 			'desc'   => __( 'Session replays and click engagement telemetry (uses 2 of 10 daily API calls).', 'insightweb' ),
-			'status' => __( 'Daily at 06:30 IST', 'insightweb' ),
+			'status' => __( 'Daily at 06:30 (site time)', 'insightweb' ),
 			'icon'   => '👁',
 			'button' => '<button type="submit" name="what" value="clarity" class="button button-secondary">' . esc_html__( 'Run Clarity', 'insightweb' ) . '</button>',
 		);

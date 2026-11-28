@@ -713,7 +713,7 @@ function Group( { group, onSaved, onDirty } ) {
 				<SettingsBlock title={ __( 'News (GDELT)', 'insightweb' ) }>
 					<Switch
 						label={ __(
-							'Use GDELT for Rising (Indian news counts, daily)',
+							'Use GDELT for Rising (news counts, daily)',
 							'insightweb'
 						) }
 						checked={ !! state.gdelt }

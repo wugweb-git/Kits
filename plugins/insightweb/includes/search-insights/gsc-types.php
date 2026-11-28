@@ -210,7 +210,7 @@ function insightweb_si_gsc_types_pages( int $days = 28, int $limit = 10 ): array
 function insightweb_si_box_gsc_types(): void {
 	$rows = insightweb_si_gsc_types_pages();
 	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'No Discover or Google News figures yet (Search Console, daily at 07:15 IST). Google shows these only once a page has appeared there.', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No Discover or Google News figures yet (Search Console, daily at 07:15, site time). Google shows these only once a page has appeared there.', 'insightweb' ) . '</p>';
 		return;
 	}
 	$n = fn( $v ) => esc_html( number_format_i18n( (int) $v ) );
@@ -718,7 +718,7 @@ function insightweb_si_box_index(): void {
 	}
 	$states = insightweb_si_index_states();
 	if ( ! $states ) {
-		echo '<p>' . esc_html__( 'No pages inspected yet (URL Inspection, daily from 07:40 IST, up to 2,000 pages a day).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No pages inspected yet (URL Inspection, daily from 07:40 site time, up to 2,000 pages a day).', 'insightweb' ) . '</p>';
 		echo insightweb_si_coverage_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_si_coverage_html().
 		return;
 	}

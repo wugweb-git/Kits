@@ -18,6 +18,8 @@ Status: plan only, 28 Nov 2026. Nothing here has been run on production. Every s
 
 ## Rules for every step
 
+- **No staging pass, no production.** A plugin goes to production only if it ran fine on staging: its screens load, the front-end sample pages are unchanged or better, the PHP error log is empty, and its tests and the owner's own look at staging agree. If anything fails, the step stops there, production is untouched, and the fix goes through staging again.
+
 - One plugin per step. Do not start the next until the owner says the last one is good.
 - Staging first: copy production's database to staging (guard file and `AW_STAGING` stay), install, check, then production.
 - Before touching production: a database dump and a copy of `wp-content/plugins/<slug>`, `mu-plugins`, and the theme's `assets/site/`, in `~/aw-backups/` with the date.

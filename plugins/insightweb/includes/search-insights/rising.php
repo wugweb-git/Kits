@@ -782,7 +782,7 @@ function insightweb_si_rising_tab(): void {
 		wp_admin_notice( esc_html( sprintf( __( 'Term not added: %s.', 'insightweb' ), $why[ $key ] ?? __( 'it could not be stored', 'insightweb' ) ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
 	// phpcs:enable
-	echo '<p>' . esc_html__( 'Terms rising in India from free sources: Trends trending now, Wikipedia pageviews and Indian news (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math or the Sourcing lists: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Terms rising from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math or the Sourcing lists: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
 	$table = new InsightWeb_SI_Rising_Table();
 	$table->prepare_items();
 	$table->views();
@@ -803,7 +803,7 @@ add_action( 'aw_si_tab_rising', 'insightweb_si_rising_tab' );
 /** The paste form: Trends figures when the worker was refused (plan §5.3 fallback), and topics read elsewhere. */
 function insightweb_si_rising_paste_form(): void {
 	echo '<h2>' . esc_html__( 'Paste Trends figures or topics read elsewhere', 'insightweb' ) . '</h2>';
-	echo '<p>' . esc_html__( 'When Google Trends refuses the worker (the notice above says so), copy the figures from trends.google.com (India) and paste them here, one per line: the search, a comma, then the figure.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'When Google Trends refuses the worker (the notice above says so), copy the figures from trends.google.com (for your site\'s country) and paste them here, one per line: the search, a comma, then the figure.', 'insightweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_rising_paste">';
 	wp_nonce_field( 'aw_si_rising_paste' );
 	echo '<table class="form-table" role="presentation"><tbody>';
@@ -1051,7 +1051,7 @@ add_action(
 		echo '<tr><th scope="row">' . esc_html__( 'News (GDELT)', 'insightweb' ) . '</th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_gdelt">';
 		wp_nonce_field( 'aw_si_gdelt' );
-		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Rising (Indian news counts, daily)', 'insightweb' ) . '</label> ';
+		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Rising (news counts, daily)', 'insightweb' ) . '</label> ';
 		submit_button( __( 'Save', 'insightweb' ), 'secondary', 'submit', false );
 		echo '</form>';
 		echo '<p class="description">' . esc_html__( 'Off by default: GDELT refuses requests from the workers\' and the site\'s addresses (HTTP 429). While it is off its results are not stored, and it is not shown as late or failing.', 'insightweb' ) . '</p></td></tr>';

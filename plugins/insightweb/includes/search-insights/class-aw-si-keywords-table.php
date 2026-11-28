@@ -237,7 +237,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				'topic'     => __( 'Topic', 'insightweb' ),
 				'guide'     => __( 'Guide', 'insightweb' ),
 				'key-page'  => __( 'Key page', 'insightweb' ),
-				'new-row'   => __( 'Added 21 Oct', 'insightweb' ),
+				'new-row'   => __( 'Added since the first map', 'insightweb' ),
 			)
 		);
 		$this->dropdown(
@@ -418,7 +418,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	/** Message for an empty list. */
 	public function no_items() {
 		if ( ! get_option( 'aw_si_seeded' ) ) {
-			esc_html_e( 'Nothing here yet: the first daily run (07:10 IST) seeds the keyword map and reads Search Console. Settings → Run now starts it at once.', 'insightweb' );
+			esc_html_e( 'Nothing here yet: the first daily run (07:10, site time) seeds the keyword map and reads Search Console. Settings → Run now starts it at once.', 'insightweb' );
 			return;
 		}
 		esc_html_e( 'No keywords match.', 'insightweb' );

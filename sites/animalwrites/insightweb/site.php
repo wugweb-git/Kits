@@ -111,6 +111,9 @@ add_filter(
 	}
 );
 
+// The market Bing keyword stats are asked for (InsightWeb asked for India before it took the site language).
+add_filter( 'insightweb_si_bing_kw_market', fn() => array( 'country' => 'in', 'language' => 'en-IN' ) );
+
 // The Server tab links a PHP error in these folders to the site's public repository.
 add_filter( 'insightweb_si_srv_repo_dirs', fn() => array( 'animal-writes-core', 'aw-seo-extras', 'aw-sourcing', 'kits-core', 'mailweb', 'animal-writes', 'kits-by-wugweb' ) );
 add_filter( 'insightweb_si_srv_repo_url', fn() => 'https://github.com/wugweb-git/animalwrites/blob/wordpress/' );

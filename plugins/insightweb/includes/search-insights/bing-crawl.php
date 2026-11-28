@@ -116,6 +116,30 @@ function insightweb_si_bing_crawl_run( bool $dry = false ): array {
 add_action( INSIGHTWEB_SI_BING_CRAWL_CRON, fn() => insightweb_si_bing_crawl_run() );
 
 /**
+ * The market Bing keyword stats are asked for: country and language. Default: the site language (WordPress locale, such
+ * as en_GB gives gb and en-GB; a locale with no country gives us and en-US). A site says otherwise with the filter
+ * insightweb_si_bing_kw_market, returning array( 'country' => 'in', 'language' => 'en-IN' ); an empty or partial answer
+ * keeps the default for the missing part.
+ *
+ * @return array{country: string, language: string}
+ */
+function insightweb_si_bing_kw_market(): array {
+	$parts = explode( '_', (string) get_locale() );
+	$lang  = strtolower( (string) ( $parts[0] ?? 'en' ) );
+	$cc    = isset( $parts[1] ) && 2 === strlen( $parts[1] ) ? strtoupper( $parts[1] ) : 'US';
+	$def   = array(
+		'country'  => strtolower( $cc ),
+		'language' => ( '' !== $lang ? $lang : 'en' ) . '-' . $cc,
+	);
+	$set   = apply_filters( 'insightweb_si_bing_kw_market', array() );
+	$set   = is_array( $set ) ? $set : array();
+	return array(
+		'country'  => isset( $set['country'] ) && '' !== (string) $set['country'] ? strtolower( (string) $set['country'] ) : $def['country'],
+		'language' => isset( $set['language'] ) && '' !== (string) $set['language'] ? (string) $set['language'] : $def['language'],
+	);
+}
+
+/**
  * The monthly keyword-volume run for the P1 and quick-win keywords (English only).
  *
  * @param bool $dry Read, do not write.
@@ -140,13 +164,14 @@ function insightweb_si_bing_kw_run( bool $dry = false ): array {
 	$rows = 0;
 	$fail = array();
 	$cut  = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-84 days' )->format( 'Y-m-d' );
+	$market = insightweb_si_bing_kw_market();
 	foreach ( $kws as $kw ) {
 		$r = insightweb_si_bing_call(
 			'GetKeywordStats',
 			array(
 				'q'        => (string) $kw->label,
-				'country'  => 'in',
-				'language' => 'en-IN',
+				'country'  => $market['country'],
+				'language' => $market['language'],
 			)
 		);
 		if ( is_wp_error( $r ) ) {
@@ -215,7 +240,7 @@ function insightweb_si_box_bing_crawl(): void {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT YEARWEEK(d, 3) wk, MIN(d) since, MAX(d) last, SUM(IF(metric = 'crawl-pages', value, 0)) pages, SUM(IF(metric = 'crawl-errors', value, 0)) errors, SUM(IF(metric = 'code-4xx', value, 0)) c4, SUM(IF(metric = 'code-5xx', value, 0)) c5, SUM(IF(metric = 'robots-blocked', value, 0)) robots, MAX(IF(metric = 'in-index', value, 0)) idx FROM %i WHERE src = 'bing' AND period = 'day' AND metric IN ('crawl-pages', 'crawl-errors', 'code-4xx', 'code-5xx', 'robots-blocked', 'in-index') AND d >= %s GROUP BY wk ORDER BY wk DESC LIMIT 12", $o, $from ) );
 	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'No Bing crawl figures yet (weekly, Monday 06:45 IST).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No Bing crawl figures yet (weekly, Monday 06:45 site time).', 'insightweb' ) . '</p>';
 		return;
 	}
 	$n = fn( $v ) => esc_html( number_format_i18n( (int) $v ) );

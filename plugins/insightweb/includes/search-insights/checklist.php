@@ -353,7 +353,7 @@ add_action(
 		$msgs = array(
 			'removed' => __( 'Removed from the check list.', 'insightweb' ),
 			'added'   => __( 'Added to the check list.', 'insightweb' ),
-			'rebuilt' => __( 'Check list rebuilt from the rules (P1/P2, brand, quick wins, the 21 Oct rankings).', 'insightweb' ),
+			'rebuilt' => __( 'Check list rebuilt from the rules (P1/P2, brand, quick wins, the first rankings import).', 'insightweb' ),
 		);
 		$cl   = isset( $_GET['cl'] ) ? sanitize_key( wp_unslash( $_GET['cl'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		if ( isset( $msgs[ $cl ] ) ) {

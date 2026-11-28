@@ -93,7 +93,7 @@ foreach ( array( 'Objections sent', 'objection_sent and newsletter_optin', '22 O
 
 // Source scan: strings of includes/ and src/ (comments excluded) and readme.txt hold no site-only token.
 $bad = array();
-$re  = '/objection|newsletter_optin|\b\d{1,2} (?:Oct|Nov) 2026|one GA4 tag|Animal|campaign_view/';
+$re  = '/objection|newsletter_optin|\b\d{1,2} (?:Oct|Nov) 2026|one GA4 tag|Animal|campaign_view|\bIST\b|\b21 Oct|docs\/seo|Indian news|\bIndia\b/';
 $it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
 foreach ( $it as $f ) {
 	$p = str_replace( '\\', '/', (string) $f );
@@ -103,6 +103,9 @@ foreach ( $it as $f ) {
 	$rel = substr( $p, strlen( $dir ) + 1 );
 	if ( preg_match( '/\.php$/', $p ) && 0 === strpos( $rel, 'includes/' ) ) {
 		foreach ( token_get_all( (string) file_get_contents( $p ) ) as $t ) {
+			if ( 'includes/insightweb-country.php' === $rel ) {
+				continue; // The country-name list (data: ISO code to name) names every country, India among them.
+			}
 			if ( is_array( $t ) && in_array( $t[0], array( T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_INLINE_HTML ), true ) && preg_match( $re, $t[1], $m ) ) {
 				$bad[] = $rel . ':' . $t[2] . ' ' . $m[0];
 			}
@@ -114,7 +117,7 @@ foreach ( $it as $f ) {
 		}
 	} elseif ( 'readme.txt' === $rel ) {
 		foreach ( file( $p ) as $i => $l ) {
-			if ( preg_match( '/objection|newsletter_optin|one GA4 tag|Animal|\b2[25] Oct/', $l, $m ) ) {
+			if ( preg_match( '/objection|newsletter_optin|one GA4 tag|Animal|\b2[25] Oct|\bIST\b|\b21 Oct|docs\/seo|Indian news|\bIndia\b/', $l, $m ) ) {
 				$bad[] = $rel . ':' . ( $i + 1 ) . ' ' . $m[0];
 			}
 		}

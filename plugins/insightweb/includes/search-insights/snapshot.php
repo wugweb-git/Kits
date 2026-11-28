@@ -243,6 +243,6 @@ function insightweb_si_snapshot_row(): void {
 	/* translators: %s: month such as 2026-10. */
 	echo '<a class="button" href="' . esc_url( $url( 'csv' ) ) . '">' . esc_html( sprintf( __( 'Download search-insights-%s.csv', 'insightweb' ), wp_date( 'Y-m' ) ) ) . '</a> ';
 	echo '<a class="button" href="' . esc_url( $url( 'map' ) ) . '">' . esc_html__( 'Download keyword-map.md', 'insightweb' ) . '</a></p>';
-	echo '<p class="description">' . esc_html__( 'The check list and every tracked P1/P2 keyword, in the columns of the 21 Oct rankings CSV plus demand, priority, status and action; and the keyword map rebuilt from the table. Once a month a session commits both to docs/seo/ (also: wp aw-si snapshot csv|map).', 'insightweb' ) . '</p></td></tr>';
+	echo '<p class="description">' . esc_html__( 'The check list and every tracked P1/P2 keyword, in the rankings CSV columns plus demand, priority, status and action; and the keyword map rebuilt from the table. Keep a copy each month (also: wp aw-si snapshot csv|map).', 'insightweb' ) . '</p></td></tr>';
 }
 add_action( 'insightweb_si_settings_rows', 'insightweb_si_snapshot_row', 5 );
