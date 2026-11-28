@@ -1,5 +1,12 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 29 Nov 2026 (1.4.4)
+
+- Standalone and neutral: no Kits Core, no Kits shell, no tenant layer; stored names are `insightweb_*` with no migration from old names; the shell React code is deleted and every screen is a native server-rendered screen with one shared admin layout (`assets/admin.css`).
+- Checks run on the local site (SQLite, WordPress 7.1.5): the plugin's own tests, held-code and brand validators, Plugin Check (0 errors) before the last stylesheet and nav edits; screens opened in a browser at 1200px. Not run: Plugin Check after those last edits, 663px width, real Search Console, GA4 or Site Kit data.
+- Installed on musiclinkd.com on 29 Nov 2026 (see `docs/operations/installs.md`). Not installed on iKAN. Nothing pushed, released or sent to WordPress.org.
+- Older sections below are history and still name the earlier Kits and Animal Writes layout; they do not describe the current code.
+
 ## Status, 28 Nov 2026, second batch (1.4.1)
 
 Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.

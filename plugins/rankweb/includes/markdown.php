@@ -332,7 +332,6 @@ add_action(
 				header( 'Cache-Control: no-store, private', true );
 				header( 'X-LiteSpeed-Cache-Control: no-cache', true );
 				header( 'Vary: Accept', false );
-				header_remove( 'X-AW-CDN' );
 				header_remove( 'Link' ); // the HTML's preloads mean nothing to a Markdown reader.
 				if ( preg_match( '/<link rel="canonical" href="([^"]+)"/', (string) $html, $m ) ) {
 					header( 'Link: <' . esc_url_raw( html_entity_decode( $m[1] ) ) . '>; rel="canonical"', false ); // the HTML page is the one to index.
