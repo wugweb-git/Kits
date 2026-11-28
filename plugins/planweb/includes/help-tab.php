@@ -1,7 +1,7 @@
 <?php
 /**
- * PlanWeb: an "About PlanWeb" Help tab and a sidebar on PlanWeb's own screens (WP_Screen::add_help_tab), on every screen,
- * the shell screens and the Calendar. Screens that have their own help keep it; this tab sits beside it.
+ * PlanWeb: an "About PlanWeb" Help tab and a sidebar on PlanWeb's own screens (WP_Screen::add_help_tab), on every screen:
+ * Dashboard, Entries, Settings and the Calendar. Screens that have their own help keep it; this tab sits beside it.
  *
  * @package planweb
  */

@@ -14,7 +14,7 @@ A team calendar inside WordPress: content, social, email and campaign dates. Pos
 
 PlanWeb keeps the team's dates and plans: content, social, email, campaign and reminder entries, each with one or more channels, an owner and a status (idea, draft, approved, due, sent, done). PlanWeb posts nothing to any social network and schedules nothing out. It sends email only through this site's own wp_mail(), only when you switch a reminder or the weekly digest on in PlanWeb Settings, and only to people with an account on this site: never to an outside address.
 
-* PlanWeb → Calendar (the page used without Kits Core): a month grid, a week view and a Timeline, filters by type, status, owner, channel and a From / To date range, and a form to add or edit an entry. The Timeline draws a lane for each type with every entry as a marker placed by its date (default: eight weeks from this week's Monday, at most a year), and lists the same entries below it. Each entry has one date, so there are no spans or campaign bars. There is no drag and drop (by design); a Move form changes an entry's date.
+* PlanWeb → Calendar: a month grid, a week view and a Timeline, filters by type, status, owner, channel and a From / To date range, and a form to add or edit an entry. The Timeline draws a lane for each type with every entry as a marker placed by its date (default: eight weeks from this week's Monday, at most a year), and lists the same entries below it. Each entry has one date, so there are no spans or campaign bars. There is no drag and drop (by design); a Move form changes an entry's date.
 * A Dashboard box with the next 7 days.
 * Entries are a private post type in the REST API (`/wp/v2/planweb-entries`), readable only by people who work with them.
 * Links may point only to this site or to social sites; titles and notes may hold no email address or phone number.
@@ -23,10 +23,6 @@ PlanWeb keeps the team's dates and plans: content, social, email, campaign and r
 * A read-only calendar feed (iCalendar) for Google Calendar, Apple Calendar or Outlook, at `/wp-json/planweb/v1/calendar.ics?key=…`. The key is made in PlanWeb → Settings → Calendar feed; there are filters by type (`type=marketing`) and status (`status=open`). The feed holds date, time, title, type, channels, status and link, never the note.
 
 A site that kept its dates in an option can name it through the filter `planweb_import_source`; switching PlanWeb on then copies every date once and leaves the list unchanged, and `wp planweb verify` compares the two one for one. With no source named (the default) there is no import and no import screen.
-
-= Source code =
-
-The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified source is in the `src/` folder of this plugin and is public at https://github.com/wugweb-git/Kits/tree/kits-suite/plugins/planweb. To rebuild it, run `npm install` and then `npm run build` in that folder.
 
 == Installation ==
 
@@ -48,7 +44,7 @@ Four small jobs on WP-Cron, all off by default. The overdue sweep marks open ent
 
 = Does it need another plugin? =
 
-The Calendar screen works on its own. The Dashboard, Entries and Settings screens are drawn with the Kits admin shell (Kits Core); without Kits Core those screens show a notice and the standalone Calendar screen remains available.
+No. PlanWeb works on its own: the Dashboard, Entries, Settings and Calendar screens are plain WordPress admin screens and need no other plugin.
 
 = How does the calendar feed work? =
 
@@ -74,46 +70,44 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 
 == Changelog ==
 
+= Unreleased =
+* PlanWeb stands alone. The Dashboard, Entries and Settings screens are drawn with plain WordPress admin markup (a core list table for the entries); the React screens and their build are gone, and so is every call to another plugin's admin code.
+* Stored names are neutral and carry the plugin's prefix (`planweb_*`). The site schedule and "Delete this plugin's data" are saved from PlanWeb → Settings.
+* The same admin layout as the other Wugweb plugins on PlanWeb's own screens, loaded only there.
+* The retired `planweb-dates` screen address is gone.
+
 = 0.7.4 =
-* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
+* Plugin Check clean-up: hook names, variables and request-method reads carry the plugin's own prefix, and the update code no longer touches WordPress's update cache.
 
 = 0.7.3 =
 * Checks for its own updates from the registry.
 
 = 0.7.2 =
-* Entries table fits at 1280 and stacks on phones. Scheduled jobs are a card in Settings, not a block far below it. An empty Dashboard offers Add an entry. Timeline marks have 24px hit areas. Each screen has its own tab title. The More from Kits link of a plugin goes to Kits Core's page when Core is active.
+* Entries table fits at 1280 and stacks on phones. Scheduled jobs are a card in Settings, not a block far below it. An empty Dashboard offers Add an entry. Timeline marks have 24px hit areas. Each screen has its own tab title.
 
 = 0.7.1 =
-* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu and a deep link goes to Kits Core's page when Core is active. The Dashboard says "1 idea, 1 draft" in the singular.
+* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu. The Dashboard says "1 idea, 1 draft" in the singular.
 
 = 0.7.0 =
 * A new More from Kits page lists the other Wugweb plugins with their release version and lets an administrator install and activate one (direct build only; nothing is requested until Install is clicked; the download is checked against its SHA-256; not in the WordPress.org build).
 
 = 0.6.0 =
 * The Entries screen has a From / To date range.
-* The shell has a Timeline of entries by type, with Earlier and Later.
+* A Timeline of entries by type.
 
 = 0.5.0 =
-* PlanWeb no longer carries anything for one site. The team's Dates calendar (`includes/team-dates.php`, `aw_team_dates()`, the seeded and campaign dates, their migrations, the one-time 14 Nov entry move and the Kits → Dates screen) is removed from the plugin and kept for that site in its own site layer, outside the plugin package.
+* PlanWeb no longer carries anything for one site.
 * The import from an earlier Dates list is now generic: the option is named through the filter `planweb_import_source` and is empty by default, so a site without one has no import, no Import settings group and no import status row. The stored `planweb_source` value on entries already imported is unchanged.
-* The site schedule no longer leaves two post types out by default (the default is none); a site lists bulk-imported types through the filter `planweb_site_skip_types`. The settings now send `import.enabled`.
-* Wording that pointed to Kits → Dates (switch description, off notice, confirm) is neutral.
-* Needs that site's own layer: PlanWeb 0.5.0 alone does not restore the old Dates screen there.
-
-= 0.4.1 =
-* The shell calendar's disabled "Today" button is readable (#646970 on white, 5.7:1, was 3.03:1). The control is drawn by Kits Core and fixed there (Kits Core 1.3.4).
-* Checked: no visible site name outside the team-dates data for the live site, which stays as it was.
+* The site schedule no longer leaves any post type out by default; a site lists bulk-imported types through the filter `planweb_site_skip_types`.
 
 = 0.4.0 =
 * New Timeline view on the Calendar page: a lane for each entry type, each entry a marker placed along the chosen date range, with a plain list of the same entries below. It only reads; nothing is changed or sent.
 * New From / To date-range filter on the Calendar page (month, week and Timeline), combining with the type, status, owner and channel filters.
-* The Kits shell (React) Entries screen has the same From / To range and Timeline. Not built: drag-and-drop rescheduling (the owner said no dragging) and author, category or campaign-tag filters (no entry has those fields).
+* Not built: drag-and-drop rescheduling (by design) and author, category or campaign-tag filters (no entry has those fields).
 
 = 0.3.2 =
-* The Calendar menu page no longer says "needs Kits Core" when Kits Core is missing: it shows a plain WordPress page with the upcoming entries and the add-entry form, and Settings holds the calendar feed key and the scheduled jobs.
+* The Calendar menu page shows a plain WordPress page with the upcoming entries and the add-entry form, and Settings holds the calendar feed key and the scheduled jobs.
 * The Repeat field (none, weekly, monthly) is now in the entry form of the Dashboard and Entries screens, bound to the existing Repeat setting.
-* The sample and campaign dates are only added on the one site that has them (its core plugin loaded, the planweb_animal_writes_context option set to 1, or the planweb_animal_writes_context filter). Elsewhere nothing is written to options and the old Dates dashboard box is not shown. Dates already stored are kept.
-* The "Kits Core is not loaded" notice on PlanWeb's own screen is gone.
 * An unused calendar-grid file (calendar-views.php) is no longer loaded.
 
 = 0.3.1 =
@@ -129,14 +123,14 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 
 = 0.2.1 =
 
-* The direct (non-WordPress.org) build now carries an Update URI header, so the site checks the Kits registry for new versions. The WordPress.org build still omits it.
+* The direct (non-WordPress.org) build now carries an Update URI header, so the site checks the Wugweb registry for new versions. The WordPress.org build still omits it.
 
 = 0.2.0 =
 * The read-only calendar feed, with a key made in Settings and filters by type and status.
 * An entry may have several channels; Threads and Bluesky are on the list.
 * The Done status.
 * Connected services: posting tools used outside PlanWeb can be listed by a site.
-* Opening the Dashboard writes nothing; the permission check without Kits Core matches Kits Core's.
+* Opening the Dashboard writes nothing.
 
 = 0.1.0 =
 * The store, the import from Dates, the Calendar screen and the Dashboard box.

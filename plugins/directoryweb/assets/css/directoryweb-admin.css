@@ -300,3 +300,7 @@ body.pw-ui .wp-list-table:has(tr.no-items) tfoot { display: none; }
 body.pw-ui table.widefat { max-width: none !important; width: 100%; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; border-collapse: separate; border-spacing: 0; }
 body.pw-ui table.widefat td, body.pw-ui table.widefat th { padding: 12px 16px; border-top: 1px solid #f0f0f1; }
 body.pw-ui table.widefat thead th { background: var(--pw-soft); font-size: 12px; font-weight: 600; }
+
+/* DirectoryWeb has ten tabs: one row, tighter, scrolling sideways on a narrow screen rather than wrapping. */
+body.pw-ui .nav-tab-wrapper { flex-wrap: nowrap; overflow-x: auto; gap: 0 14px; }
+body.pw-ui .nav-tab-wrapper .nav-tab { font-size: 13px; white-space: nowrap; }

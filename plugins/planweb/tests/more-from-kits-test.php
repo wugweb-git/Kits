@@ -10,6 +10,8 @@ if ( 'cli' !== PHP_SAPI ) {
 
 function more_test_stubs() {
 	function planweb_ui_cap( $s ) { return 'read'; }
+	function planweb_url( $a = array() ) { return 'http://example.test/wp-admin/admin.php?page=planweb&' . http_build_query( $a ); }
+	function wp_date( $f ) { return gmdate( $f ); }
 	function planweb_ui_url( $s ) { return "http://example.test/wp-admin/admin.php?page=planweb&tab=$s"; }
 }
 $argv = array( '', 'planweb', 'planweb', 'includes/more-from-kits.php', 'planweb_ui_tabs', 'includes/planweb-ui.php' );

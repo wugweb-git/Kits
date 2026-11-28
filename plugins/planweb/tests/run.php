@@ -802,9 +802,9 @@ $ks = planweb_dash_kpis( $ov + array( 'site' => array( 'ahead' => array( 7 => 2,
 check( array( 'Overdue', 'Scheduled on the site' ) === $kv( $ks ) && '2' === $ks[1]['value'] && 'warn' === $ks[1]['tone'] && '1 missed' === $ks[1]['sub'], 'kpi: a site card appears when the site schedule has something; a missed item warns' );
 check( array() === planweb_dash_kpis( $cz + array( 'site' => array( 'ahead' => array( 7 => 0 ), 'missed' => 0, 'next' => null ) ), false, fn() => '' ), 'kpi: an empty site schedule gets no card' );
 $kh = planweb_dash_cards( $ks );
-check( 2 === substr_count( $kh, '<li class="planweb-dash-card' ) && ! str_contains( $kh, 'aw-dash' ) && str_contains( $kh, 'planweb-dash-tone--warn' ), 'kpi: own markup and class names; a warning has words and an icon' );
+check( 2 === substr_count( $kh, '<li class="planweb-dash-card' ) && ! str_contains( $kh, 'class="aw' ) && str_contains( $kh, 'planweb-dash-tone--warn' ), 'kpi: own markup and class names; a warning has words and an icon' );
 check( 1 === substr_count( $kh, '<a ' ) && str_contains( $kh, 'class="button button-small"' ), 'kpi: the figures hold no link; the one button is a button' );
-check( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/planweb-cards.php' ) ), 'kpi: no call into Kits Core' );
+check( ! preg_match( '/\b(?:kits|aw)_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/planweb-cards.php' ) ), 'kpi: no call into another plugin' );
 // The box: zero cards and nothing next means one line and one button.
 $dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/dashboard.php' );
 check( str_contains( $dash, 'Nothing is planned yet.' ) && str_contains( $dash, 'Add an entry' ) && ! str_contains( $dash, 'Nothing in the next 7 days.' ), 'box: nothing planned shows one line and an Add button, no "nothing in the next 7 days" filler' );
@@ -814,16 +814,28 @@ $kcss = planweb_dash_css();
 check( ! str_contains( $kcss, 'underline' ) && str_contains( $kcss, 'tabular-nums' ) && str_contains( $kcss, '--planweb-mute:' ) && ! preg_match( '/#(0a0a0a|6b6b6b|e6e6e6|fafafa)/i', $kcss ), 'kpi: CSS keeps numbers whole, uses scheme-aware greys and no underline' );
 
 
-// 0.5.0: no site-specific name anywhere in the plugin's PHP or React source (those live in sites/<site>/planweb/).
+// No site-specific name anywhere in the plugin's PHP (the pattern is built from parts so this file does not name it either).
 $named = 0;
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php', dirname( __DIR__ ) . '/src/index.js' ) ) as $f ) {
-	$named += (int) preg_match( '/animal\s*writes|animalwrites|aw_team_dates/i', (string) file_get_contents( $f ) );
+$tenant = '/' . 'animal\s*' . 'writes|a' . 'w_team_dates/i';
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
+	$named += (int) preg_match( $tenant, (string) file_get_contents( $f ) );
 }
-check( 0 === $named, 'no Animal Writes name or aw_team_dates in the plugin source' );
+check( 0 === $named, 'no tenant name in the plugin source' );
+
+// No call into another plugin's admin code, and no retired short-prefix names, in the plugin's own code (registry-updates.php is generated). The names are built from parts so this file does not hold them.
+$gone = 0;
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
+	if ( 'registry-updates.php' === basename( $f ) ) {
+		continue;
+	}
+	$gone += (int) preg_match( '/\b(?:' . 'kits_' . '[a-z_]+|' . 'a' . 'w_[a-z_]+)\s*\(|\b(?:' . 'KITS' . '_CORE_[A-Z_]+)\b|' . 'kits' . '-hub/', (string) file_get_contents( $f ) );
+}
+check( 0 === $gone, 'no call into another plugin\'s admin code in the plugin source' );
+check( ! file_exists( dirname( __DIR__ ) . '/src' ) && ! file_exists( dirname( __DIR__ ) . '/build' ) && ! file_exists( dirname( __DIR__ ) . '/package.json' ) && ! file_exists( dirname( __DIR__ ) . '/includes/legacy-slugs.php' ), 'no React shell, build or legacy slug file' );
 
 // Owner: "no dragging". No drag-and-drop code anywhere in the plugin (the Move form is the way to change a date).
 $drag_hits = 0;
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/src/index.js', dirname( __DIR__ ) . '/build/index.js', dirname( __DIR__ ) . '/assets/admin.css' ) ) as $drag_file ) {
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/assets/admin.css', dirname( __DIR__ ) . '/assets/screens.css' ) ) as $drag_file ) {
 	$drag_src = (string) file_get_contents( $drag_file );
 	$drag_hits += (int) preg_match( '/draggable|dataTransfer|onDrop|onDragStart|wp_ajax_planweb_reschedule_entry|planweb_timeline_drop_date|is-dragging/', $drag_src );
 }

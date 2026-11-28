@@ -1,15 +1,14 @@
 <?php
 /**
- * PlanWeb's screens on the Kits admin shell, on the Calendar's own address.
+ * PlanWeb's screen addresses, tab bar and the shared admin layout, on the Calendar's own address.
  *
  * Address, screen and capability:
  *   admin.php?page=planweb               Dashboard  edit_planweb_entries
  *   admin.php?page=planweb&tab=entries   Entries    edit_planweb_entries
  *   admin.php?page=planweb&tab=settings  Settings   manage_options
  *
- * A month (m), an edit form (edit) or a notice after a save (done, error) shows the Calendar (admin.php). One script
- * (build/index.js, from src/) draws the three screens with Kits Core's shell parts, fed by the planweb/v1 routes
- * (planweb-rest.php). When Kits Core or the build file is missing, the page shows a notice instead.
+ * A month (m), an edit form (edit) or a notice after a save (done, error) shows the Calendar (admin.php). The three
+ * screens are drawn by WordPress (screens.php). The planweb/v1 routes (planweb-rest.php) stay for API clients.
  *
  * @package planweb
  */
@@ -46,19 +45,6 @@ function planweb_ui_cap( string $screen ): string {
 }
 
 /**
- * The new screen is on this request (its script enqueued). Set on admin_enqueue_scripts.
- *
- * @param bool|null $set Set the flag.
- */
-function planweb_ui_ready( ?bool $set = null ): bool {
-	static $ready = false;
-	if ( null !== $set ) {
-		$ready = $set;
-	}
-	return $ready;
-}
-
-/**
  * The address of a new screen.
  *
  * @param string $screen 'dashboard', 'entries' or 'settings'.
@@ -70,10 +56,9 @@ function planweb_ui_url( string $screen, array $args = array() ): string {
 }
 
 /**
- * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen, with More from Kits last
- * (more-from-kits.php).
+ * The plugin's tab bar, with More from Kits last (more-from-kits.php).
  *
- * @param string $screen The open screen's slug ('' when none of them is open).
+ * @param string $screen The open screen's slug ('calendar', 'dashboard', 'entries', 'settings'; '' when none is open).
  * @return array [ { slug, label, url, current } ].
  */
 function planweb_ui_tabs( string $screen ): array {
@@ -92,75 +77,47 @@ function planweb_ui_tabs( string $screen ): array {
 			);
 		}
 	}
+	$tabs[] = array(
+		'slug'    => 'calendar',
+		'label'   => __( 'Calendar', 'planweb' ),
+		'url'     => planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ),
+		'current' => 'calendar' === $screen,
+	);
 	return function_exists( 'planweb_more_tab' ) ? planweb_more_tab( $tabs ) : $tabs;
 }
 
-add_action(
-	'admin_enqueue_scripts',
-	function ( $hook ) {
-		$screen = planweb_ui_wanted();
-		if ( '' === $screen || 'toplevel_page_' . PLANWEB_MENU !== $hook || ! planweb_on() || ! function_exists( 'kits_shell_app' ) || ! current_user_can( planweb_ui_cap( $screen ) ) ) {
-			return;
-		}
-		$tabs = planweb_ui_tabs( $screen );
-		$list = fn( array $values ) => array_map(
-			fn( $slug, $label ) => array(
-				'value' => (string) $slug,
-				'label' => $label,
-			),
-			array_keys( $values ),
-			array_values( $values )
-		);
-		$ok   = kits_shell_app(
-			array(
-				'handle'      => 'planweb-admin',
-				'src'         => PLANWEB_URL . 'build/index.js',
-				'asset'       => PLANWEB_DIR . 'build/index.asset.php',
-				'object'      => 'planwebApp',
-				'text_domain' => 'planweb',
-				'data'        => array(
-					'screen'      => $screen,
-					'name'        => 'PlanWeb',
-					'version'     => PLANWEB_VERSION,
-					'icon'        => PLANWEB_URL . 'assets/icon.svg',
-					'tabs'        => $tabs,
-					'rest'        => PLANWEB_REST,
-					'entriesUrl'  => planweb_ui_url( 'entries' ),
-					'today'       => wp_date( 'Y-m-d' ),
-					'canApprove'  => current_user_can( 'planweb_approve' ),
-					'lists'       => array(
-						'types'    => $list( PLANWEB_TYPES ),
-						'channels' => $list( PLANWEB_CHANNELS ),
-						'owners'   => $list( PLANWEB_OWNERS ),
-						'statuses' => $list( PLANWEB_STATUSES ),
-						'repeats'  => $list( planweb_repeat_labels() ),
-					),
-					'approveOnly' => PLANWEB_APPROVE_STATUSES,
-				),
-			)
-		);
-		planweb_ui_ready( $ok );
+/**
+ * Print the tab bar above a screen.
+ *
+ * @param string $screen The open screen's slug.
+ */
+function planweb_ui_tab_bar( string $screen ) {
+	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'PlanWeb', 'planweb' ) . '">';
+	foreach ( planweb_ui_tabs( $screen ) as $t ) {
+		echo '<a class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . ' href="' . esc_url( (string) $t['url'] ) . '">' . esc_html( (string) $t['label'] ) . '</a>';
+	}
+	echo '</nav>';
+}
+
+/** PlanWeb's own screens: the shared admin layout loads on them alone. */
+function planweb_is_own_screen(): bool {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+	return '' !== $page && 0 === strpos( $page, 'planweb' );
+}
+add_filter(
+	'admin_body_class',
+	function ( $classes ) {
+		return planweb_is_own_screen() ? $classes . ' pw-ui' : $classes;
 	}
 );
-
-/**
- * Draw the new screen, when it is ready. planweb_screen() calls this first.
- *
- * @return bool True when the new screen was drawn.
- */
-function planweb_ui_page(): bool {
-	$screen = planweb_ui_wanted();
-	if ( '' === $screen || ! planweb_ui_ready() ) {
-		return false;
+add_action(
+	'admin_enqueue_scripts',
+	function () {
+		if ( planweb_is_own_screen() ) {
+			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui1' );
+		}
 	}
-	$titles = array(
-		'dashboard' => __( 'PlanWeb', 'planweb' ),
-		'entries'   => __( 'PlanWeb entries', 'planweb' ),
-		'settings'  => __( 'PlanWeb settings', 'planweb' ),
-	);
-	kits_shell_mount( 'planweb-app', $titles[ $screen ] );
-	return true;
-}
+);
 
 /**
  * The tab title names the screen (WCAG 2.4.2): the Dashboard, the entries and the settings were all "Calendar".

@@ -1,127 +1,64 @@
-/* PlanWeb admin (the shell screens' badges, the Calendar and the Dashboard box). Core admin colours only; each Type
-   has its own mark shape as well as its colour, so colour is never the only signal (WCAG 2.2, 1.4.1). */
+/* Plugin screens: one plain white / grey / black layout on the WordPress admin. Scoped to body.pw-ui. */
+body.pw-ui { --pw-line: #dcdcde; --pw-soft: #f6f7f7; --pw-ink: #111; --pw-mute: #5f6368; --pw-r: 10px; }
+body.pw-ui #wpbody-content > .wrap, body.pw-ui .wrap { max-width: 1280px; }
+body.pw-ui .wrap > h1, body.pw-ui .wrap > h1.wp-heading-inline { font-size: 22px; font-weight: 600; color: var(--pw-ink); padding: 18px 0 6px; margin: 0; }
+body.pw-ui .wrap > h1 + .page-title-action, body.pw-ui .page-title-action { border-radius: 6px; }
+body.pw-ui .wrap h2 { font-size: 15px; font-weight: 600; color: var(--pw-ink); margin: 28px 0 10px; padding: 0; }
+body.pw-ui .wrap > p, body.pw-ui .wrap > .description { color: var(--pw-mute); max-width: 80ch; }
 
-.planweb-type { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.planweb-mark { display: inline-block; width: 8px; height: 8px; flex: 0 0 auto; background: currentColor; }
-.planweb-type--content { color: #2271b1; }
-.planweb-type--content .planweb-mark { border-radius: 0; }
-.planweb-type--social { color: #996800; }
-.planweb-type--social .planweb-mark { border-radius: 50%; }
-.planweb-type--email { color: #007017; }
-.planweb-type--email .planweb-mark { transform: rotate(45deg); width: 7px; height: 7px; }
-.planweb-type--campaign { color: #b32d2e; }
-.planweb-type--campaign .planweb-mark { width: 10px; height: 5px; }
-.planweb-type--reminder { color: #50575e; }
-.planweb-type--reminder .planweb-mark { background: none; border: 2px solid currentColor; border-radius: 50%; width: 6px; height: 6px; }
+/* Tabs: a plain row, a 2px black bar under the open one. */
+body.pw-ui .nav-tab-wrapper { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 20px; padding: 0; border-bottom: 1px solid var(--pw-line); }
+body.pw-ui .nav-tab-wrapper .nav-tab { float: none; margin: 0; padding: 8px 2px 11px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--pw-mute); font-size: 14px; font-weight: 500; }
+body.pw-ui .nav-tab-wrapper .nav-tab:hover { color: var(--pw-ink); background: none; }
+body.pw-ui .nav-tab-wrapper .nav-tab-active, body.pw-ui .nav-tab-wrapper .nav-tab-active:hover { color: var(--pw-ink); border-bottom-color: var(--pw-ink); font-weight: 600; background: none; }
 
-.planweb-status { display: inline-block; padding: 0 6px; border: 1px solid #c3c4c7; border-radius: 3px; color: #1d2327; background: #f6f7f7; font-size: 12px; line-height: 18px; white-space: nowrap; }
-.planweb-status--approved, .planweb-status--due { border-color: #2271b1; }
-.planweb-status--sent, .planweb-status--done { background: #fff; color: #50575e; }
+/* Cards: postboxes and settings tables sit on white with a hairline and a soft radius. */
+body.pw-ui .postbox, body.pw-ui .form-table, body.pw-ui .card, body.pw-ui .iw-box { background: #fff; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; }
+body.pw-ui .card { max-width: none; padding: 16px 20px; }
+body.pw-ui .form-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; margin-top: 0; }
+body.pw-ui .form-table th { width: 240px; padding: 16px 20px; vertical-align: top; color: var(--pw-ink); font-weight: 600; font-size: 13px; }
+body.pw-ui .form-table td { padding: 14px 20px; }
+body.pw-ui .form-table tr + tr th, body.pw-ui .form-table tr + tr td { border-top: 1px solid #eee; }
+body.pw-ui .form-table .description, body.pw-ui .description { color: var(--pw-mute); font-size: 12px; }
+body.pw-ui .postbox .postbox-header { border-bottom: 1px solid #eee; }
+body.pw-ui .postbox .inside { padding: 4px 20px 18px; }
 
-.planweb-month td { vertical-align: top; height: 84px; }
-.planweb-month .planweb-item { margin: 4px 0; overflow-wrap: anywhere; }
-.planweb-past, .planweb-month td.planweb-past { color: #646970; }
-.planweb-month td.planweb-past { background: #fbfbfc; }
+/* Controls */
+body.pw-ui input[type="text"], body.pw-ui input[type="url"], body.pw-ui input[type="number"], body.pw-ui input[type="password"], body.pw-ui input[type="search"], body.pw-ui select, body.pw-ui textarea { border: 1px solid #8c8f94; border-radius: 6px; padding: 6px 10px; min-height: 36px; box-shadow: none; }
+body.pw-ui input:focus, body.pw-ui select:focus, body.pw-ui textarea:focus { border-color: var(--pw-ink); box-shadow: 0 0 0 1px var(--pw-ink); outline: 0; }
+body.pw-ui .button, body.pw-ui .button-secondary { border-radius: 6px; border-color: #8c8f94; color: var(--pw-ink); background: #fff; min-height: 34px; line-height: 32px; padding: 0 14px; }
+body.pw-ui .button:hover { border-color: var(--pw-ink); background: var(--pw-soft); color: var(--pw-ink); }
+body.pw-ui .button-primary, body.pw-ui .button-primary:focus { background: var(--pw-ink); border-color: var(--pw-ink); color: #fff; }
+body.pw-ui .button-primary:hover { background: #333; border-color: #333; color: #fff; }
+body.pw-ui .notice { border-radius: 8px; border: 1px solid var(--pw-line); border-left-width: 4px; box-shadow: none; }
 
-/* Dashboard box: month and day on a tile, the entry beside it (as Dates had it). */
-.planweb-tiles { margin: 0; padding: 0; list-style: none; }
-.planweb-tile-row { display: flex; gap: 12px; align-items: center; margin: 0 0 10px; }
-.planweb-tile { flex: 0 0 auto; width: 48px; border: 1px solid #c3c4c7; border-radius: 4px; text-align: center; background: #fff; overflow: hidden; }
-.planweb-tile-mon { display: block; background: #2271b1; color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-transform: uppercase; }
-.planweb-tile-day { display: block; color: #1d2327; font-size: 20px; font-weight: 600; line-height: 30px; }
-.planweb-tile-row--today .planweb-tile { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
-.planweb-tile-text { min-width: 0; overflow-wrap: anywhere; }
-.planweb-tile-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: #50575e; margin-top: 2px; }
+/* List tables: a white card, a grey head, quiet rows. */
+body.pw-ui .wp-list-table { border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; }
+body.pw-ui .wp-list-table.striped > tbody > :nth-child(odd) { background: #fff; }
+body.pw-ui .wp-list-table thead th, body.pw-ui .wp-list-table tfoot th, body.pw-ui .wp-list-table thead td, body.pw-ui .wp-list-table tfoot td { background: var(--pw-soft); color: #3c434a; font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--pw-line); padding: 10px 12px; }
+body.pw-ui .wp-list-table tfoot th, body.pw-ui .wp-list-table tfoot td { border-top: 1px solid var(--pw-line); border-bottom: 0; }
+body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { padding: 10px 12px; border-top: 1px solid #f0f0f1; }
+body.pw-ui .wp-list-table tbody tr:hover { background: #fafafa; }
+body.pw-ui .wp-list-table tr.no-items td { padding: 28px 12px; color: var(--pw-mute); text-align: center; }
+body.pw-ui .tablenav { margin: 10px 0; }
+body.pw-ui .search-box { margin: 0 0 8px; }
 
-/* The Calendar form's Channels boxes (several may be ticked). */
-.planweb-channel-box { display: inline-block; margin-inline-end: 1em; white-space: nowrap; }
-.planweb-channels { border: 0; padding: 0; margin: 0 0 16px; min-inline-size: 0; }
-.planweb-channels legend { font-weight: 600; margin-block-end: 4px; padding: 0; }
+/* Status views (All | P1 | P2 …) as quiet chips. */
+body.pw-ui .subsubsub { float: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; font-size: 13px; }
+body.pw-ui .subsubsub li { margin: 0; padding: 0; font-size: 0; }
+body.pw-ui .subsubsub li > a, body.pw-ui .subsubsub li > span { display: inline-block; font-size: 13px; padding: 5px 12px; border: 1px solid var(--pw-line); border-radius: 999px; background: #fff; color: var(--pw-ink); text-decoration: none; line-height: 1.4; }
+body.pw-ui .subsubsub a.current { background: var(--pw-ink); border-color: var(--pw-ink); color: #fff; }
+body.pw-ui .subsubsub .count { color: inherit; opacity: .65; }
 
-/* The site's own schedule (posts, newsletters) beside entries: an outlined square, so it never looks like an entry. */
-.planweb-type--site { color: #3c434a; }
-.planweb-type--site .planweb-mark { background: transparent; border: 2px solid currentColor; width: 8px; height: 8px; box-sizing: border-box; }
-.planweb-status--missed { border-color: #d63638; color: #8a2424; background: #fcf0f1; }
-.planweb-status--scheduled, .planweb-status--sending, .planweb-status--paused { border-color: #2271b1; }
-.planweb-status--published { background: #fff; color: #50575e; }
+/* Settings page footer */
+body.pw-ui p.submit { margin: 18px 0 0; padding: 0; }
+@media (max-width: 782px) { body.pw-ui .form-table th, body.pw-ui .form-table td { display: block; width: auto; padding: 12px 16px; } body.pw-ui .form-table tr + tr th { border-top: 1px solid #eee; } }
 
-/* Overview charts: the shell's MiniChart figures in a responsive grid (one column on phones, two from the tablet
-   breakpoint). Only the grid container is styled here; the figure itself keeps the shell's own look. */
-.planweb-charts { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.planweb-charts .kits-shell-chart { margin: 0; min-width: 0; }
-@media (min-width: 768px) { .planweb-charts { grid-template-columns: 1fr 1fr; } }
-
-/* Richer Dashboard: the two breakdowns (by type / by status) sit side by side from the tablet breakpoint, like the
-   charts, so the lower Dashboard reads as a set of blocks rather than a tall stack. One column on phones. */
-.planweb-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.planweb-grid > * { min-width: 0; }
-@media (min-width: 768px) { .planweb-grid { grid-template-columns: 1fr 1fr; } }
-
-/* Full-width list views: the Entries (list) screen uses the full admin content width so its DataViews table spans it.
-   The shell caps general content at 1280px for readability; a dense data table benefits from the full width. Scoped to
-   PlanWeb's own list screen (the class is set on the mount in src/index.js) — the shell theme itself is unchanged. */
-.planweb-screen--entries .kits-shell__body { max-width: none; }
-#planweb-app .kits-shell-datalist .dataviews-view-table { width: 100%; }
-
-/* The WHAT column's note. The shell's help text is white-space:nowrap (right for the Date column's short sub-label),
-   but an entry note can be long, so on the list it must wrap inside its own cell and not run across the next columns.
-   Kept to a two-line preview — the full note stays on the entry's edit form. Scoped to PlanWeb's list. */
-#planweb-app .kits-shell-datalist .planweb-note {
-	white-space: normal;
-	overflow-wrap: anywhere;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	overflow: hidden;
-	max-width: 100%;
-}
-
-/* The Calendar's Timeline: a lane for each Type, an entry a marker placed by its date (a list of the same entries follows). */
-.planweb-filters label { margin-inline-start: 4px; }
-.planweb-timeline { margin: 12px 0 16px; border: 1px solid #c3c4c7; background: #fff; padding: 8px 12px; }
-.planweb-timeline-row { display: flex; align-items: center; gap: 12px; min-height: 32px; }
-.planweb-timeline-label { flex: 0 0 110px; }
-.planweb-timeline-track { position: relative; flex: 1 1 auto; height: 24px; border-bottom: 1px solid #dcdcde; }
-.planweb-timeline-axis .planweb-timeline-track { height: 18px; }
-.planweb-timeline-tick { position: absolute; top: 0; padding-inline-start: 3px; border-inline-start: 1px solid #c3c4c7; font-size: 11px; line-height: 18px; color: #50575e; white-space: nowrap; }
-.planweb-timeline-mark { position: absolute; top: 0; width: 24px; height: 24px; margin-inline-start: -12px; padding: 0; border: 0; background: none; box-sizing: border-box; }
-.planweb-timeline-mark::before { content: ""; position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border: 2px solid #2271b1; border-radius: 50%; background: #fff; box-sizing: border-box; }
-.planweb-timeline-mark.planweb-status--approved::before, .planweb-timeline-mark.planweb-status--due::before, .planweb-timeline-mark.planweb-status--scheduled::before, .planweb-timeline-mark.planweb-status--sending::before, .planweb-timeline-mark.planweb-status--paused::before { border-color: #2271b1; }
-.planweb-timeline-mark.planweb-status--missed::before { border-color: #d63638; background: #fcf0f1; }
-.planweb-timeline-mark.planweb-status--idea::before, .planweb-timeline-mark.planweb-status--draft::before { border-style: dashed; }
-.planweb-timeline-mark.planweb-status--sent::before, .planweb-timeline-mark.planweb-status--done::before { background: #50575e; border-color: #50575e; }
-/* The 24 x 24 box is the link (WCAG 2.5.8); the 12 px dot inside it is only the drawing. The status classes also sit on the box. */
-.planweb-timeline-mark.planweb-timeline-mark { border-color: transparent; background: none; color: inherit; }
-.planweb-timeline-mark:focus { outline: 2px solid #2271b1; outline-offset: 0; border-radius: 50%; }
-.planweb-timeline-list { margin-bottom: 16px; }
-@media (max-width: 600px) { .planweb-timeline-label { flex-basis: 80px; } }
-
-
-/* Entries list (WCAG 1.4.10, no sideways scrolling): the Link now sits under the title, so six columns fit the full
-   admin width. The Channels and Owner values carry their own labels, shown only when the table is stacked. */
-.planweb-secondary__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#planweb-app .kits-shell-datalist .planweb-link { overflow-wrap: anywhere; }
-@media (max-width: 782px) {
-	/* One entry is one block: the head row goes (each value says what it is), the cells stack. No cell sets a width
-	   that forces a scroll, so the page keeps the phone's width. */
-	#planweb-app .kits-shell-datalist .dataviews-view-table,
-	#planweb-app .kits-shell-datalist .dataviews-view-table tbody,
-	#planweb-app .kits-shell-datalist .dataviews-view-table tr,
-	#planweb-app .kits-shell-datalist .dataviews-view-table td { display: block; width: 100%; box-sizing: border-box; }
-	#planweb-app .kits-shell-datalist .dataviews-view-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	#planweb-app .kits-shell-datalist .dataviews-view-table tr { padding: 8px 0; border-bottom: 1px solid #dcdcde; }
-	#planweb-app .kits-shell-datalist .dataviews-view-table td { padding: 2px 12px; border: 0; }
-	#planweb-app .kits-shell-datalist .dataviews-view-table td.dataviews-view-table__actions-column--sticky { position: static; text-align: start; }
-	#planweb-app .kits-shell-datalist .dataviews-view-table .dataviews-view-table__cell-content-wrapper { min-width: 0; max-width: none; }
-	#planweb-app .kits-shell-datalist .planweb-secondary__label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: #50575e; }
-}
-
-/* Tables on the plain WordPress screens scroll sideways inside their own wrapper, so a wide table never widens the page
-   (1280 and 375 wide). The month grid keeps a readable width instead of squeezing seven days into a phone. */
-.planweb-scroll { max-width: 100%; overflow-x: auto; }
-.planweb-scroll > table { margin: 0; }
-.planweb-scroll > .planweb-month { min-width: 640px; }
-
-.planweb-move { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 8px; }
-.planweb-move select { max-width: 100%; }
+/* Box headings keep their padding; the tab row wraps; empty lists read in full. */
+body.pw-ui .postbox .postbox-header h2, body.pw-ui .postbox h2.hndle { margin: 0; padding: 14px 20px; font-size: 15px; }
+body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; gap: 4px 18px; }
+body.pw-ui .wp-list-table tr.no-items td { text-align: left; white-space: normal; padding: 28px 20px; }
+body.pw-ui .wp-list-table:has(tr.no-items) tfoot { display: none; }
+body.pw-ui table.widefat { max-width: none !important; width: 100%; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; border-collapse: separate; border-spacing: 0; }
+body.pw-ui table.widefat td, body.pw-ui table.widefat th { padding: 12px 16px; border-top: 1px solid #f0f0f1; }
+body.pw-ui table.widefat thead th { background: var(--pw-soft); font-size: 12px; font-weight: 600; }

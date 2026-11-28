@@ -1,7 +1,7 @@
 <?php
 /**
  * PlanWeb's menu and the Calendar: the month grid from Dates, the add and edit form, and the import check, reached
- * with m, edit, done or error (the plain page is the shell, planweb-ui.php). Server-rendered with core markup.
+ * with m, edit, done or error (the plain page is the Dashboard, screens.php). Server-rendered with core markup.
  * The old address admin.php?page=planweb-dates opens the Calendar on its month.
  *
  * @package planweb
@@ -20,9 +20,9 @@ add_action(
 			return;
 		}
 		// Plugins → PlanWeb, opening the Calendar (owner, 11 Nov 2026: "all plugins" under Plugins). Its one screen keeps
-		// its address and screen id (toplevel_page_planweb). Without Kits Core, a menu of its own as before.
-		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
-		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
+		// its address and screen id (toplevel_page_planweb).
+		// The Wugweb block (owner, 12 Nov 2026): DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
+		// after one separator (58.05), before WordPress's second separator (59).
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
 		$icon = dirname( __DIR__ ) . '/assets/menu-icon.svg';
 		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-calendar-alt'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.
@@ -32,16 +32,6 @@ add_action(
 			$GLOBALS['menu']['58.05'] = array( '', 'read', 'separator-wugweb', '', 'wp-menu-separator', 'separator-wugweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- one separator above the block, as core adds its own.
 		}
 		add_submenu_page( PLANWEB_MENU, __( 'Calendar', 'planweb' ), __( 'Calendar', 'planweb' ), 'edit_planweb_entries', PLANWEB_MENU, 'planweb_screen' );
-		// Dates (once Kits → Dates) moved here: the old address (with its month) opens the Calendar.
-		$hook = add_submenu_page( '', __( 'Dates', 'planweb' ), '', 'edit_planweb_entries', 'planweb-dates', '__return_empty_string' );
-		add_action(
-			'load-' . $hook,
-			function () {
-				$m = planweb_month_arg( $_GET['m'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification,WordPress.Security.ValidatedSanitizedInput -- a redirect; planweb_month_arg() sanitizes.
-				wp_safe_redirect( planweb_url( array( 'm' => '' !== $m ? $m : wp_date( 'Y-m' ) ) ) ); // A month opens the Calendar.
-				exit;
-			}
-		);
 	}
 );
 
@@ -49,7 +39,7 @@ add_action(
 	'admin_enqueue_scripts',
 	function ( $hook ) {
 		if ( planweb_on() && ( 'toplevel_page_' . PLANWEB_MENU === $hook || 'index.php' === $hook ) ) {
-			wp_enqueue_style( 'planweb-admin', PLANWEB_URL . 'assets/admin.css', array(), PLANWEB_VERSION );
+			wp_enqueue_style( 'planweb-admin', PLANWEB_URL . 'assets/screens.css', array(), PLANWEB_VERSION );
 		}
 	}
 );
@@ -118,20 +108,17 @@ function planweb_status_badge( string $status ): string {
 	return '<span class="planweb-status planweb-status--' . esc_attr( $status ) . '">' . esc_html( PLANWEB_STATUSES[ $status ] ?? $status ) . '</span>';
 }
 
-/** PlanWeb: the shell screens (planweb-ui.php), or the Calendar for a month, an edit form or a notice. */
+/** PlanWeb: the Dashboard, Entries or Settings (screens.php), or the Calendar for a month, an edit form or a notice. */
 function planweb_screen() {
 	if ( ! current_user_can( 'edit_planweb_entries' ) ) {
 		wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'planweb' ), 403 );
-	}
-	if ( planweb_ui_page() ) {
-		return; // The shell screens, includes/planweb-ui.php.
 	}
 	$screen = planweb_ui_wanted();
 	if ( '' !== $screen ) {
 		if ( ! current_user_can( planweb_ui_cap( $screen ) ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'planweb' ), 403 );
 		}
-		planweb_standalone_screen( $screen ); // Native screens with core markup, no Kits Core needed (standalone-fallback.php).
+		planweb_page_screen( $screen ); // Core markup (screens.php).
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- filters and messages only; every change is a nonce-checked admin-post.
@@ -146,6 +133,7 @@ function planweb_screen() {
 	// phpcs:enable
 
 	echo '<div class="wrap planweb"><h1 class="wp-heading-inline">' . esc_html__( 'Calendar', 'planweb' ) . '</h1> <a class="page-title-action" href="' . esc_url( planweb_url( array( 'm' => $month ) ) . '#planweb-form' ) . '">' . esc_html__( 'Add entry', 'planweb' ) . '</a><hr class="wp-header-end">';
+	planweb_ui_tab_bar( 'calendar' );
 	$messages = array(
 		'saved'  => __( 'Entry saved.', 'planweb' ),
 		'import' => __( 'Import run.', 'planweb' ),

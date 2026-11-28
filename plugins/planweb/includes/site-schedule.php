@@ -11,8 +11,7 @@
  *   Newsletters FluentCRM's campaigns table (fc_campaigns, type campaign) by scheduled_at: Scheduled, Sending, Paused,
  *               Sent. Titles only; never recipients.
  *
- * The whole module has its own switch (option planweb_site_on, on unless switched off): Kits → Modules → PlanWeb
- * and PlanWeb → Settings → Site schedule. Which sources show is the option planweb_site_types (post type slugs, and "fluentcrm"); by default every public post
+ * The whole module has its own switch (option planweb_site_on, on unless switched off): PlanWeb → Settings → Site schedule. Which sources show is the option planweb_site_types (post type slugs, and "fluentcrm"); by default every public post
  * type except the bulk imports (News, Directory) and attachments, plus FluentCRM when it is there.
  *
  * @package planweb
@@ -22,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Option: the site schedule's own switch ('1' on, '' off). Not set: on. Kits → Modules → PlanWeb, and Settings. */
+/** Option: the site schedule's own switch ('1' on, '' off). Not set: on. PlanWeb → Settings. */
 const PLANWEB_SITE_ON = 'planweb_site_on';
 
 /** Option: the sources that show (post type slugs and "fluentcrm"). Not set: the defaults. */
@@ -173,7 +172,7 @@ function planweb_site_items( string $from, string $to ): array {
 				'order'                  => 'ASC',
 				'no_found_rows'          => true,
 				'ignore_sticky_posts'    => true,
-				'suppress_filters'       => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- the schedule as stored: no front-end re-sorting (aw_news).
+				'suppress_filters'       => true, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.SuppressFilters_suppress_filters -- the schedule as stored: no front-end re-sorting.
 				'update_post_meta_cache' => false,
 				'update_post_term_cache' => false,
 			)

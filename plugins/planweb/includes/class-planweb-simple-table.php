@@ -61,7 +61,7 @@ class PlanWeb_Simple_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Core's table, in a box of its own (so the shell's page parts read its pages, not a neighbour's), with header ids
+	 * Core's table, in a box of its own (so the page reads its own pages, not a neighbour's), with header ids
 	 * unique to it and no repeated tbody id; with opts foot false, without the footer row that repeats the headings.
 	 */
 	public function display() {
@@ -197,7 +197,7 @@ class PlanWeb_Simple_Table extends WP_List_Table {
 	}
 
 	/**
-	 * A row, then the row in its _after (ready HTML) under it, e.g. Kits' Design system visual row.
+	 * A row, then the row in its _after (ready HTML) under it, e.g. a detail row.
 	 *
 	 * @param array $item Row.
 	 */

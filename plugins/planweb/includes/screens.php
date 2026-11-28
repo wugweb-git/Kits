@@ -1,7 +1,7 @@
 <?php
 /**
- * Standalone compatibility layer for PlanWeb when Kits Core is inactive.
- * Provides fallback implementations for REST permissions.
+ * PlanWeb's Dashboard, Entries and Settings screens, drawn with WordPress's own admin markup (the Calendar is in
+ * admin.php, the tab bar and the addresses in planweb-ui.php).
  *
  * @package planweb
  */
@@ -10,70 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'planweb_rest_can' ) ) {
-	/**
-	 * Fallback REST permission callback for PlanWeb routes.
-	 *
-	 * @param string $cap Capability.
-	 * @return callable
-	 */
-	function planweb_rest_can( string $cap ): callable {
-		if ( function_exists( 'kits_shell_rest_can' ) ) {
-			return kits_shell_rest_can( $cap );
-		}
-		return function ( $request = null ) use ( $cap ) {
-			if ( ! is_user_logged_in() ) {
-				return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'planweb' ), array( 'status' => 401 ) );
-			}
-			$app = function_exists( 'rest_get_authenticated_app_password' ) && null !== rest_get_authenticated_app_password();
-			if ( ! $app ) {
-				$nonce = '';
-				if ( $request instanceof WP_REST_Request ) {
-					$nonce = (string) ( $request->get_header( 'X-WP-Nonce' ) ?? $request->get_param( '_wpnonce' ) ?? '' );
-				} elseif ( is_object( $request ) && isset( $request->headers ) && is_array( $request->headers ) ) {
-					$nonce = (string) ( $request->headers['X-WP-Nonce'] ?? '' );
-				}
-				if ( ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-					return new WP_Error( 'rest_cookie_invalid_nonce', __( 'The page has expired. Reload it and try again.', 'planweb' ), array( 'status' => 403 ) );
-				}
-			}
-			if ( ! current_user_can( $cap ) ) {
-				return new WP_Error( 'rest_forbidden', __( 'You are not allowed to do this.', 'planweb' ), array( 'status' => 403 ) );
-			}
-			return true;
-		};
-	}
-}
-
 /**
- * The screens PlanWeb draws itself when the Kits shell is not there (no Kits Core, or no build): Dashboard and Entries
- * show what is coming up and the add form; Settings holds the calendar feed key and the scheduled jobs. Core markup only.
+ * Dashboard and Entries show what is coming up and the add form; Settings holds the calendar feed key and the scheduled
+ * jobs. Core markup only.
  *
  * @param string $screen 'dashboard', 'entries' or 'settings'.
  */
-function planweb_standalone_screen( string $screen ) {
-	$labels = array(
-		'dashboard' => __( 'Dashboard', 'planweb' ),
-		'entries'   => __( 'Entries', 'planweb' ),
-		'settings'  => __( 'Settings', 'planweb' ),
-	);
+function planweb_page_screen( string $screen ) {
 	echo '<div class="wrap planweb"><h1 class="wp-heading-inline">' . esc_html__( 'PlanWeb', 'planweb' ) . '</h1><hr class="wp-header-end">';
-	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'PlanWeb', 'planweb' ) . '">';
-	foreach ( $labels as $slug => $label ) {
-		if ( current_user_can( planweb_ui_cap( $slug ) ) ) {
-			echo '<a class="nav-tab' . ( $slug === $screen ? ' nav-tab-active' : '' ) . '"' . ( $slug === $screen ? ' aria-current="page"' : '' ) . ' href="' . esc_url( planweb_ui_url( $slug ) ) . '">' . esc_html( $label ) . '</a>';
-		}
-	}
-	echo '<a class="nav-tab" href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) . '">' . esc_html__( 'Calendar', 'planweb' ) . '</a>';
-	if ( function_exists( 'planweb_more_tab' ) ) { // More from Kits, always the last tab.
-		foreach ( planweb_more_tab( array() ) as $t ) {
-			echo '<a class="nav-tab" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['label'] ) . '</a>';
-		}
-	}
-	echo '</nav>';
+	planweb_ui_tab_bar( $screen );
 
 	if ( 'settings' === $screen ) {
-		planweb_standalone_settings();
+		planweb_page_settings();
 		echo '</div>';
 		return;
 	}
@@ -94,27 +42,44 @@ function planweb_standalone_screen( string $screen ) {
 	if ( ! $entries ) {
 		echo '<p>' . esc_html__( 'Nothing here yet. Add an entry below.', 'planweb' ) . '</p>';
 	} else {
-		echo '<div class="planweb-scroll"><table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Date', 'planweb' ) . '</th><th scope="col">' . esc_html__( 'Entry', 'planweb' ) . '</th><th scope="col">' . esc_html__( 'Type', 'planweb' ) . '</th><th scope="col">' . esc_html__( 'Status', 'planweb' ) . '</th></tr></thead><tbody>';
+		$rows = array();
 		foreach ( $entries as $e ) {
-			$href = planweb_url(
+			$href   = planweb_url(
 				array(
 					'm'    => substr( $e['date'], 0, 7 ),
 					'edit' => $e['id'],
 				)
 			) . '#planweb-form';
-			echo '<tr><td>' . esc_html( planweb_date_label( $e['date'] ) . ( '' !== $e['time'] ? ' ' . $e['time'] : '' ) ) . '<br><span class="description">' . esc_html( planweb_when( $e['date'] ) ) . '</span></td>'
-				. '<td><a href="' . esc_url( $href ) . '">' . esc_html( $e['title'] ) . '</a></td>'
-				. '<td>' . planweb_type_badge( $e['type'] ) . '</td><td>' . planweb_status_badge( $e['status'] ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the badges escape their parts.
+			$rows[] = array(
+				'date'   => esc_html( planweb_date_label( $e['date'] ) . ( '' !== $e['time'] ? ' ' . $e['time'] : '' ) ) . '<br><span class="description">' . esc_html( planweb_when( $e['date'] ) ) . '</span>',
+				'entry'  => '<a href="' . esc_url( $href ) . '">' . esc_html( $e['title'] ) . '</a>',
+				'type'   => planweb_type_badge( $e['type'] ),
+				'status' => planweb_status_badge( $e['status'] ),
+			);
 		}
-		echo '</tbody></table></div>';
+		planweb_simple_table(
+			'planweb-entries',
+			array(
+				'date'   => __( 'Date', 'planweb' ),
+				'entry'  => __( 'Entry', 'planweb' ),
+				'type'   => __( 'Type', 'planweb' ),
+				'status' => __( 'Status', 'planweb' ),
+			),
+			$rows,
+			array(
+				'primary' => 'entry',
+				'foot'    => false,
+				'caption' => $title,
+			)
+		);
 	}
 	echo '<p><a href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) . '">' . esc_html__( 'Open the month calendar', 'planweb' ) . '</a></p>';
 	planweb_form( null, wp_date( 'Y-m' ) ); // Nonce, capability check and escaping are in the form and its admin-post handler.
 	echo '</div>';
 }
 
-/** Settings without the shell: the calendar feed key (administrators) and the scheduled jobs. */
-function planweb_standalone_settings() {
+/** Settings: the calendar feed key (administrators) and the scheduled jobs. */
+function planweb_page_settings() {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- messages only; the changes are nonce-checked admin-post.
 	$done  = isset( $_GET['done'] ) ? sanitize_key( wp_unslash( $_GET['done'] ) ) : '';
 	$error = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
@@ -154,6 +119,20 @@ function planweb_standalone_settings() {
 	}
 	echo '</p></form>';
 	planweb_jobs_panel( false, 'settings' );
+	planweb_page_options();
+}
+
+/** The two switches: the site schedule and "Delete this plugin's data" (core's options screen saves them). */
+function planweb_page_options() {
+	echo '<h2 id="planweb-options">' . esc_html__( 'Site schedule and data', 'planweb' ) . '</h2>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+	settings_fields( 'planweb' );
+	echo '<table class="form-table" role="presentation"><tbody>';
+	echo '<tr><th scope="row">' . esc_html__( 'Site schedule', 'planweb' ) . '</th><td><input type="hidden" name="planweb_site_on" value=""><label><input type="checkbox" name="planweb_site_on" value="1"' . checked( planweb_site_on(), true, false ) . '> ' . esc_html__( 'Show published, scheduled and missed posts and FluentCRM newsletters beside the entries (read only; nothing is copied).', 'planweb' ) . '</label></td></tr>';
+	echo '<tr><th scope="row">' . esc_html__( 'Delete this plugin\'s data', 'planweb' ) . '</th><td><input type="hidden" name="planweb_delete_data_on_uninstall" value="0"><label><input type="checkbox" name="planweb_delete_data_on_uninstall" value="1"' . checked( planweb_delete_data_on(), true, false ) . '> ' . esc_html__( 'Delete PlanWeb\'s own settings when the plugin is deleted. Off: everything stays in the database.', 'planweb' ) . '</label></td></tr>';
+	echo '</tbody></table>';
+	submit_button();
+	echo '</form>';
 }
 
 add_action(

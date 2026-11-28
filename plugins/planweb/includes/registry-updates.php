@@ -1,12 +1,12 @@
 <?php
 /**
- * Updates for planweb from the public registry, so the plugin finds its own new release without Kits Core. Direct build only
+ * Updates for planweb from the public registry, so the plugin finds its own new release on its own. Direct build only
  * (the WordPress.org build has no Update URI and does not carry this file). Each Wugweb release is listed in
  * registry/index.json on the project's GitHub Pages site (built from the GitHub releases); this file asks for it at most
  * every 12 hours (1 hour after a failed check), offers a newer stable release through WordPress's Updates screen, and
- * keeps the downloaded file only when its SHA-256 matches the registry. Off with KITS_NO_REGISTRY_UPDATES or the
- * planweb_registry_updates filter returning false; pre-releases only with the planweb_update_channel filter or the
- * kits_update_channel option set to "pre". When Kits Core is active its updater answers instead. Generated from tools/build/gen-registry-updates.py; change
+ * keeps the downloaded file only when its SHA-256 matches the registry. Off with PLANWEB_NO_REGISTRY_UPDATES or the
+ * planweb_registry_updates filter returning false; pre-releases only with the planweb_update_channel filter.
+ * Generated from tools/build/gen-registry-updates.py; change
  * the template, not this copy.
  *
  * @package planweb
@@ -18,13 +18,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The registry address. */
 function planweb_reg_url(): string {
-	$url = defined( 'KITS_REGISTRY_URL' ) ? (string) KITS_REGISTRY_URL : 'https://wugweb-git.github.io/Kits/registry/index.json';
+	$url = defined( 'PLANWEB_REGISTRY_URL' ) ? (string) PLANWEB_REGISTRY_URL : 'https://wugweb-git.github.io/Kits/registry/index.json';
 	return esc_url_raw( (string) apply_filters( 'planweb_registry_url', $url ) );
 }
 
 /** Whether the registry is asked at all. */
 function planweb_reg_enabled(): bool {
-	return ! defined( 'KITS_NO_REGISTRY_UPDATES' ) && (bool) apply_filters( 'planweb_registry_updates', true );
+	return ! defined( 'PLANWEB_NO_REGISTRY_UPDATES' ) && (bool) apply_filters( 'planweb_registry_updates', true );
 }
 
 /**
@@ -77,7 +77,7 @@ function planweb_reg_offer( string $installed ): ?array {
 	if ( ! is_array( $e ) || empty( $e['released'] ) || empty( $e['version'] ) ) {
 		return null;
 	}
-	$channel = (string) apply_filters( 'planweb_update_channel', (string) get_option( 'kits_update_channel', 'stable' ) );
+	$channel = (string) apply_filters( 'planweb_update_channel', 'stable' );
 	if ( ! empty( $e['prerelease'] ) && 'pre' !== $channel ) {
 		return null;
 	}
@@ -109,8 +109,8 @@ add_filter(
 	 * @return array|false
 	 */
 	function ( $update, $plugin_data, $plugin_file ) {
-		if ( function_exists( 'kits_registry_offer' ) || 'planweb' !== dirname( (string) $plugin_file ) ) {
-			return $update; // Kits Core answers when it is active; another plugin's file is not ours.
+		if ( 'planweb' !== dirname( (string) $plugin_file ) ) {
+			return $update; // another plugin's file is not ours.
 		}
 		$offer = planweb_reg_offer( (string) ( $plugin_data['Version'] ?? '' ) );
 		if ( ! $offer ) {
@@ -138,12 +138,12 @@ add_filter(
 add_filter(
 	'upgrader_pre_download',
 	function ( $reply, $package ) {
-		if ( false !== $reply || function_exists( 'kits_registry_offer' ) || ! is_string( $package ) || ! planweb_reg_trusted( $package ) ) {
+		if ( false !== $reply || ! is_string( $package ) || ! planweb_reg_trusted( $package ) ) {
 			return $reply;
 		}
 		$e = planweb_reg_products()['planweb'] ?? null;
 		if ( ! is_array( $e ) || ( $e['download']['commercial'] ?? '' ) !== $package ) {
-			return $reply; // another product's file: its own check (or Kits Core's) handles it.
+			return $reply; // another product's file: its own check handles it.
 		}
 		$want = strtolower( (string) ( $e['sha256']['commercial'] ?? '' ) );
 		if ( ! preg_match( '/^[0-9a-f]{64}$/', $want ) ) {

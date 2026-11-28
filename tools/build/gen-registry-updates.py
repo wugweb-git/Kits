@@ -192,7 +192,7 @@ add_filter(
 '''
 
 # Plugins that run on their own, with no Kits Core answer check.
-STANDALONE = {'insightweb', 'rankweb', 'directoryweb', 'mailweb'}
+STANDALONE = {'insightweb', 'rankweb', 'directoryweb', 'mailweb', 'planweb'}
 
 TEMPLATE_KITS = r'''<?php
 /**

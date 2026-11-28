@@ -21,7 +21,7 @@
  *   POST settings/site             manage_options        the site schedule's switch and which parts of it show (site-schedule.php)
  *   GET  calendar.ics?key=…        the feed key          the read-only calendar feed (feed.php); no sign-in
  *
- * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (kits_shell_rest_can()). The core
+ * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (planweb_rest_can()). The core
  * routes (/wp/v2/planweb-entries) stay as they are.
  *
  * @package planweb
@@ -44,20 +44,17 @@ function planweb_rest_count_now() {
 
 if ( ! function_exists( 'planweb_rest_can' ) ) {
 	/**
-	 * The permission check: Kits Core's when it is there, else the same steps here.
+	 * The permission check: signed in, the wp_rest nonce for a browser session (an application password needs none), then the capability.
 	 *
 	 * @param string $cap Capability.
 	 * @return callable
 	 */
 	function planweb_rest_can( string $cap ): callable {
-		if ( function_exists( 'kits_shell_rest_can' ) ) {
-			return kits_shell_rest_can( $cap );
-		}
 		return function ( $request = null ) use ( $cap ) {
 			if ( ! is_user_logged_in() ) {
 				return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'planweb' ), array( 'status' => 401 ) );
 			}
-			// The same steps as kits_shell_rest_can(): the nonce from the header or the _wpnonce parameter.
+			// The nonce comes from the header or the _wpnonce parameter.
 			$app = function_exists( 'rest_get_authenticated_app_password' ) && null !== rest_get_authenticated_app_password();
 			if ( ! $app ) {
 				$nonce = '';
@@ -260,7 +257,7 @@ function planweb_rest_list_params(): array {
 }
 
 /**
- * GET timeline?date_from&date_to&type&status&owner&channel: the Timeline of the shell screen. One lane for each Type
+ * GET timeline?date_from&date_to&type&status&owner&channel: the Timeline. One lane for each Type
  * that has an entry in the range, each entry placed along it as a percentage (planweb_timeline_lanes()), with the
  * weekly ticks. No range: eight weeks from this week's Monday. The same filters as the list.
  *
@@ -770,7 +767,7 @@ function planweb_settings_payload(): array {
 }
 
 /**
- * The PlanWeb group: the switch, written only when it changes, through the same clean-up as Kits → Modules, and
+ * The PlanWeb group: the switch, written only when it changes, through planweb_on_clean(), and
  * "Delete this plugin's data when it is deleted". Each only when sent. reset: true is "Reset this section"
  * (planweb_settings_reset(): the switch is left as it is).
  *
@@ -828,7 +825,7 @@ function planweb_rest_import() {
  */
 function planweb_services(): array {
 	$fluent = defined( 'FLUENTCRM' ) || class_exists( '\FluentCrm\App\Models\Campaign' );
-	$social = function_exists( 'aw_social_on' ) ? aw_social_on() : null;
+	$social = apply_filters( 'planweb_social_posts_on', null ); // null: not available; a site that has a social-post tool says on or off.
 	$later  = __( 'PlanWeb does not read it yet: the read-only feed comes in a later step.', 'planweb' );
 	$services = array(
 		array(

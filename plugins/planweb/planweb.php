@@ -26,20 +26,6 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-// Standalone compatibility layer: provides fallback implementations when Kits Core is inactive.
-require_once __DIR__ . '/includes/standalone-fallback.php';
-
-// Track standalone mode dynamically on plugins_loaded so boot order between plugins does not matter.
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! defined( 'PLANWEB_STANDALONE' ) ) {
-			define( 'PLANWEB_STANDALONE', ! defined( 'KITS_CORE_LOADED' ) );
-		}
-	},
-	1
-);
-
 // Activating PlanWeb switches it on; deactivating switches it off. The hook names are fixed, not built from __FILE__:
 // A host can load this file before WordPress maps a symlinked plugin folder, so __FILE__ can give a
 // name WordPress never fires (the Deploy check's WordPress links plugins in this way).
@@ -62,7 +48,7 @@ require_once PLANWEB_DIR . 'includes/store.php';
 require_once PLANWEB_DIR . 'includes/import.php';
 require_once PLANWEB_DIR . 'includes/admin-table.php';
 require_once PLANWEB_DIR . 'includes/admin.php';
-require_once PLANWEB_DIR . 'includes/legacy-slugs.php'; // the old aw-dates address (28 Nov 2026)
+require_once PLANWEB_DIR . 'includes/screens.php'; // Dashboard, Entries and Settings
 require_once PLANWEB_DIR . 'includes/help-tab.php';
 require_once PLANWEB_DIR . 'includes/plugin-info.php';
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).
@@ -71,7 +57,6 @@ if ( file_exists( PLANWEB_DIR . 'includes/registry-updates.php' ) ) {
 }
 require_once PLANWEB_DIR . 'includes/planweb-cards.php'; // the dashboard cards, PlanWeb's own.
 require_once PLANWEB_DIR . 'includes/dashboard.php';
-require_once PLANWEB_DIR . 'includes/kits-hub.php';
 require_once PLANWEB_DIR . 'includes/planweb-dashboard.php';
 require_once PLANWEB_DIR . 'includes/planweb-rest.php';
 require_once PLANWEB_DIR . 'includes/jobs-model.php';

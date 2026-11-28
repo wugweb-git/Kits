@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const PLANWEB_JOBS_SENT   = 'planweb_jobs_sent';
 const PLANWEB_DIGEST_SENT = 'planweb_digest_sent';
 
-/** Repeat labels (one place, so the Calendar's form and the shell's lists read the same). */
+/** Repeat labels (one place, so the Calendar's form and the lists read the same). */
 function planweb_repeat_labels(): array {
 	return array(
 		'none'    => __( 'Does not repeat', 'planweb' ),
@@ -416,7 +416,7 @@ add_action(
 			'brand'     => isset( $_POST['brand'] ) ? sanitize_text_field( wp_unslash( $_POST['brand'] ) ) : '',
 		);
 		$saved = planweb_jobs_save( $in );
-		$back  = function_exists( 'kits_shell_app' ) || 'settings' === ( isset( $_POST['back'] ) ? sanitize_key( wp_unslash( $_POST['back'] ) ) : '' ) ? planweb_ui_url( 'settings' ) : planweb_url(); // Nonce checked above.
+		$back  = 'settings' === ( isset( $_POST['back'] ) ? sanitize_key( wp_unslash( $_POST['back'] ) ) : '' ) ? planweb_ui_url( 'settings' ) : planweb_url(); // Nonce checked above.
 		if ( is_wp_error( $saved ) ) {
 			wp_safe_redirect( add_query_arg( 'error', rawurlencode( $saved->get_error_message() ), $back ) . '#planweb-jobs' );
 			exit;
@@ -427,9 +427,9 @@ add_action(
 );
 
 /**
- * The Scheduled jobs form (administrators): on PlanWeb → Settings under the shell's groups, and on the classic Calendar.
+ * The Scheduled jobs form (administrators): on PlanWeb → Settings and on the Calendar.
  *
- * @param bool $wrap Draw inside a wrap of its own (the shell's page has none left open).
+ * @param bool $wrap Draw inside a wrap of its own (the page has none left open).
  */
 function planweb_jobs_panel( bool $wrap = false, string $back = '' ) {
 	if ( ! current_user_can( 'manage_options' ) ) {

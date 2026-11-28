@@ -6,7 +6,7 @@
  * Always, whatever the switch below says: every scheduled event of this plugin (list under "Scheduled events" below). They are
  * not data, and once the code is gone nothing would run them.
  *
- * Only when Kits → Modules → PlanWeb → "Delete this plugin's data when it is deleted" is ticked
+ * Only when PlanWeb → Settings → "Delete this plugin's data" is ticked
  * (planweb_delete_data_on_uninstall is true) does it delete PlanWeb's own data, exactly this:
  *
  * Options: planweb_on, planweb_setup, planweb_import_done, planweb_import_lock, planweb_import_result,

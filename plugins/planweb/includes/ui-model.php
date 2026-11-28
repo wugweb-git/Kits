@@ -375,7 +375,7 @@ function planweb_switch_change( $sent, string $stored ): ?string {
 }
 
 /**
- * The stored form of the switch ('1' on, '' off), as Kits → Modules saves it.
+ * The stored form of the switch ('1' on, '' off), as it is stored.
  *
  * @param mixed $v Value.
  */

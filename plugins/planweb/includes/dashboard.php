@@ -1,7 +1,7 @@
 <?php
 /**
  * The WordPress Dashboard box (replaces Dates' box): the next 7 days, each with its Type and Status, as calendar tiles
- * (owner, 3 Nov 2026: "simple calendar block layout"). Server-rendered, no script; styles in assets/admin.css.
+ * (owner, 3 Nov 2026: "simple calendar block layout"). Server-rendered, no script; styles in assets/screens.css.
  *
  * @package planweb
  */
