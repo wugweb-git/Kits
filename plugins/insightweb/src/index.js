@@ -190,12 +190,14 @@ function Dashboard() {
 		return (
 			<SectionCard id="setup" title={ __( 'Get started', 'insightweb' ) }>
 				<p>{ st.text }</p>
-				<Button
-					variant="primary"
-					onClick={ () => window.location.assign( st.button.href ) }
-				>
-					{ st.button.label }
-				</Button>
+				{ st.button && (
+					<Button
+						variant="primary"
+						onClick={ () => window.location.assign( st.button.href ) }
+					>
+						{ st.button.label }
+					</Button>
+				) }
 			</SectionCard>
 		);
 	}

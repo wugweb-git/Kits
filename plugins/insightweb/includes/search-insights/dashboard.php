@@ -205,8 +205,7 @@ function insightweb_seo_dash_render( int $range ): void {
 
 	// Owner, 28 Nov 2026: only what has a value. No Search Console rows, no open 404s and no failing source: one setup prompt, one button.
 	if ( ! $gsc && 0 === $nf && 0 === $need ) {
-		echo '<p>' . esc_html__( 'Connect Search Console to see clicks and impressions here.', 'insightweb' ) . '</p>';
-		echo '<p><a class="button button-primary" href="' . esc_url( insightweb_si_url( 'settings' ) ) . '">' . esc_html__( 'Open Settings', 'insightweb' ) . '</a></p>';
+		echo '<p>' . esc_html__( 'No figures yet.', 'insightweb' ) . '</p>';
 		return;
 	}
 

@@ -390,7 +390,11 @@ function insightweb_si_overview_native(): void {
 	}
 	$shape = insightweb_overview_shape( insightweb_overview_facts() );
 	if ( $shape['setup'] ) { // nothing is set up: one short prompt with one button, and nothing else
-		echo '<div class="postbox"><div class="inside"><p>' . esc_html( $shape['setup']['text'] ) . '</p><p><a class="button button-primary" role="button" href="' . esc_url( $shape['setup']['button']['href'] ) . '">' . esc_html( $shape['setup']['button']['label'] ) . '</a></p></div></div>';
+		echo '<div class="postbox"><div class="inside"><p>' . esc_html( $shape['setup']['text'] ) . '</p>';
+		if ( ! empty( $shape['setup']['button'] ) ) {
+			echo '<p><a class="button button-primary" role="button" href="' . esc_url( $shape['setup']['button']['href'] ) . '">' . esc_html( $shape['setup']['button']['label'] ) . '</a></p>';
+		}
+		echo '</div></div>';
 		return;
 	}
 	if ( function_exists( 'insightweb_overview_native_top' ) ) {

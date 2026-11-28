@@ -441,14 +441,11 @@ function insightweb_overview_shape( array $f ): array {
 	$links = (array) ( $f['links'] ?? array() );
 	$set   = (string) ( $links['settings'] ?? '' );
 	if ( empty( $f['gsc_ok'] ) && empty( $f['figures'] ) ) {
-		$connect = in_array( (string) ( $f['gsc_conn'] ?? '' ), array( 'needs_provider', 'not_connected', 'signin' ), true );
+		// Owner, 29 Nov 2026: connecting a service belongs to Settings > Connections, not to the Overview. Nothing to show yet: no prompt, no button.
 		return array(
 			'setup'    => array(
-				'text'   => $connect ? __( 'Connect Search Console to see how your pages do in Google.', 'insightweb' ) : __( 'Search Console is connected. Run the first import to fill this page.', 'insightweb' ),
-				'button' => array(
-					'label' => $connect ? __( 'Connect Search Console', 'insightweb' ) : __( 'Run first import', 'insightweb' ),
-					'href'  => $set . ( $connect ? '#services' : '#more' ),
-				),
+				'text'   => __( 'No figures yet.', 'insightweb' ),
+				'button' => null,
 			),
 			'counters' => array(),
 		);
