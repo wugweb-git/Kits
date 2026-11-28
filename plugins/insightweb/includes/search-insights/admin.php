@@ -788,7 +788,7 @@ function insightweb_si_box_referrers(): void {
 		echo '<p>' . esc_html__( 'No referrals recorded yet (GA4 runs daily at 07:20, site time).', 'insightweb' ) . '</p>';
 	} else {
 		$since = min( wp_list_pluck( $rows, 'since' ) );
-		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (28 days)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Engaged', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'All key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( sprintf( /* translators: %d: days. */ __( 'Sessions (%d days)', 'insightweb' ), $keep ) ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (28 days)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Engaged', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'All key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( sprintf( /* translators: %d: days. */ __( 'Sessions (%d days)', 'insightweb' ), $keep ) ) . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
 		foreach ( $rows as $r ) {
 			$m = $objs[ strtolower( insightweb_si_referrer_label( (string) $r->txt ) ) ] ?? null;
 			echo '<tr><td>' . insightweb_si_ref_html( (string) $r->txt ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->s28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->e28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->k28 ) ) . '</td>' . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->sent ) : '–' ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->conf ) : '–' ) . '</td>' : '' ) . '<td>' . esc_html( number_format_i18n( (int) $r->s90 ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_si_ref_html() escapes.
@@ -884,7 +884,7 @@ function insightweb_si_box_campaigns_rates( array $camp, array $slugs, callable 
 		}
 		/* translators: 1: rate heading, 2: campaign title. */
 		echo '<h3>' . esc_html( sprintf( __( '%1$s by source: %2$s', 'insightweb' ), $cfg['rate_label'], $slugs[ $slug ] ) ) . '</h3>';
-		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
 		foreach ( array_slice( $srcs, 0, 10, true ) as $src => $v ) {
 			echo '<tr><td>' . esc_html( $src ) . '</td><td>' . esc_html( $num( $v['camp_sent'] ?? 0 ) ) . '</td><td>' . esc_html( $num( $v['camp_conf'] ?? 0 ) ) . '</td><td>' . esc_html( $rate( (float) ( $v['camp_sent'] ?? 0 ), (float) ( $v['camp_conf'] ?? 0 ) ) ) . '</td></tr>';
 		}
@@ -906,7 +906,7 @@ function insightweb_si_box_campaigns_rates( array $camp, array $slugs, callable 
 		krsort( $daily );
 		/* translators: 1: rate heading, 2: campaign title. */
 		echo '<h3>' . esc_html( sprintf( __( '%1$s by day: %2$s', 'insightweb' ), $cfg['rate_label'], $slugs[ $slug ] ) ) . '</h3>';
-		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Day', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Day', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
 		foreach ( $daily as $d => $v ) {
 			$ts = strtotime( (string) $d );
 			echo '<tr><td>' . esc_html( $ts ? wp_date( get_option( 'date_format' ), $ts ) : (string) $d ) . '</td><td>' . esc_html( $num( $v['s'] ) ) . '</td><td>' . esc_html( $num( $v['c'] ) ) . '</td><td>' . esc_html( $rate( (float) $v['s'], (float) $v['c'] ) ) . '</td></tr>';
@@ -1006,7 +1006,7 @@ function insightweb_si_box_campaigns(): void {
 	);
 	$num  = fn( $v ) => null === $v ? '–' : number_format_i18n( (int) round( (float) $v ) );
 	$rates = isset( $cr['sent'], $cr['confirmed'] );
-	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Campaign', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'From', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (landed)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'view', 'sent', 'confirmed' ) ) . ( $rates ? '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th>' : '' ) . '</tr></thead><tbody>';
+	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Campaign', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'From', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (landed)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'view', 'sent', 'confirmed' ) ) . ( $rates ? '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th>' : '' ) . '</tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
 	$rate = fn( $sent, $conf ) => $sent > 0 ? number_format_i18n( 100 * $conf / $sent, 0 ) . '%' : '–';
 	foreach ( $t as $slug => $b ) {
 		$first = true;

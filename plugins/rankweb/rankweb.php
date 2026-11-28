@@ -39,7 +39,9 @@ if ( ! defined( 'RANKWEB_FILE' ) ) {
 require_once RANKWEB_DIR . 'includes/post-type-roles.php'; // which content type plays news, library, campaign, opportunity, listing, press (the site says; filter rankweb_post_type_roles).
 require_once RANKWEB_DIR . 'includes/text.php'; // rankweb_plain_text(), used by every file.
 require_once RANKWEB_DIR . 'includes/rankweb-caps.php'; // RankWeb's own capability, manage_rankweb (granted from manage_categories).
-require_once RANKWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen, with or without Rank Math.
+if ( file_exists( RANKWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
+	require_once RANKWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen, with or without Rank Math.
+}
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).
 if ( file_exists( RANKWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once RANKWEB_DIR . 'includes/registry-updates.php';

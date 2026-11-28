@@ -699,7 +699,7 @@ add_action(
 			$colors = $status_colors[ $diag['status'] ] ?? $status_colors['not_configured'];
 
 			echo '<tr>';
-			echo '<td><strong>' . esc_html( $f[0] ) . '</strong><br><small class="description">' . esc_html( $name ) . '</small>' . $test_note( $name ) . ( '' !== $where && is_callable( insightweb_key_registry()[ $name ]['test'] ?? null ) ? '<br><button class="button" style="margin-top:6px" name="insightweb_test" value="' . esc_attr( $name ) . '" formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">' . esc_html__( 'Test', 'insightweb' ) . '</button>' : '' ) . '</td>';
+			echo '<td><strong>' . esc_html( $f[0] ) . '</strong><br><small class="description">' . esc_html( $name ) . '</small>' . $test_note( $name ) . ( '' !== $where && is_callable( insightweb_key_registry()[ $name ]['test'] ?? null ) ? '<br><button class="button" style="margin-top:6px" name="insightweb_test" value="' . esc_attr( $name ) . '" formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">' . esc_html__( 'Test', 'insightweb' ) . '</button>' : '' ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
 			echo '<td><span style="display:inline-block; padding:3px 8px; border-radius:4px; font-weight:600; font-size:12px; color:' . esc_attr( $colors[0] ) . '; background:' . esc_attr( $colors[1] ) . ';">' . esc_html( $diag['label'] ) . '</span></td>';
 			echo '<td>' . ( '' !== $where ? esc_html( ucfirst( $where ) ) : '–' ) . '</td>';
 			echo '<td>';
