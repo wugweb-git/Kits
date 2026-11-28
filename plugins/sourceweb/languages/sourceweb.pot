@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T22:02:28+00:00\n"
+"POT-Creation-Date: 2026-11-28T22:16:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sourceweb\n"
@@ -86,7 +86,7 @@ msgstr ""
 #: includes/admin/sourceweb-screens-basic.php:107
 #: includes/admin/sourceweb-screens-config.php:906
 #: includes/admin/sourceweb-screens.php:678
-#: includes/admin/sourceweb-ui.php:283
+#: includes/admin/sourceweb-ui.php:288
 msgid "Status"
 msgstr ""
 
@@ -619,11 +619,11 @@ msgstr ""
 #: includes/admin/sourceweb-screens-config.php:223
 #: includes/admin/sourceweb-screens-config.php:317
 #: includes/admin/sourceweb-screens-config.php:558
-#: includes/rest/sourceweb-rest-keywords.php:363
+#: includes/rest/sourceweb-rest-keywords.php:377
 #: includes/rest/sourceweb-rest-rules.php:599
-#: includes/rest/sourceweb-rest-sources.php:161
-#: includes/rest/sourceweb-rest-sources.php:277
-#: includes/rest/sourceweb-rest-sources.php:362
+#: includes/rest/sourceweb-rest-sources.php:178
+#: includes/rest/sourceweb-rest-sources.php:294
+#: includes/rest/sourceweb-rest-sources.php:379
 #: includes/rest/sourceweb-rest.php:1166
 msgid "Saved. The workers use this from their next run."
 msgstr ""
@@ -639,16 +639,16 @@ msgstr ""
 #: includes/admin/sourceweb-screens-config.php:555
 #: includes/admin/sourceweb-screens-config.php:606
 #: includes/admin/sourceweb-screens-config.php:817
-#: includes/rest/sourceweb-rest-keywords.php:269
-#: includes/rest/sourceweb-rest-keywords.php:297
-#: includes/rest/sourceweb-rest-keywords.php:363
-#: includes/rest/sourceweb-rest-keywords.php:457
+#: includes/rest/sourceweb-rest-keywords.php:283
+#: includes/rest/sourceweb-rest-keywords.php:311
+#: includes/rest/sourceweb-rest-keywords.php:377
+#: includes/rest/sourceweb-rest-keywords.php:471
 #: includes/rest/sourceweb-rest-rules.php:599
-#: includes/rest/sourceweb-rest-sources.php:147
-#: includes/rest/sourceweb-rest-sources.php:161
-#: includes/rest/sourceweb-rest-sources.php:188
-#: includes/rest/sourceweb-rest-sources.php:277
-#: includes/rest/sourceweb-rest-sources.php:362
+#: includes/rest/sourceweb-rest-sources.php:164
+#: includes/rest/sourceweb-rest-sources.php:178
+#: includes/rest/sourceweb-rest-sources.php:205
+#: includes/rest/sourceweb-rest-sources.php:294
+#: includes/rest/sourceweb-rest-sources.php:379
 #: includes/rest/sourceweb-rest.php:1166
 #: includes/rules/autoresolve.php:229
 #: includes/rules/autoresolve.php:461
@@ -670,12 +670,12 @@ msgid "There is no keyword table on this site; use the lists."
 msgstr ""
 
 #: includes/admin/sourceweb-screens-config.php:329
-#: includes/rest/sourceweb-rest-keywords.php:235
+#: includes/rest/sourceweb-rest-keywords.php:249
 msgid "Choose at least one role."
 msgstr ""
 
 #: includes/admin/sourceweb-screens-config.php:335
-#: includes/rest/sourceweb-rest-keywords.php:247
+#: includes/rest/sourceweb-rest-keywords.php:261
 msgid "Keyword saved. The workers use it from their next run."
 msgstr ""
 
@@ -1139,7 +1139,7 @@ msgstr ""
 
 #: includes/admin/sourceweb-screens-config.php:888
 #: includes/admin/sourceweb-screens-config.php:932
-#: includes/admin/sourceweb-ui.php:283
+#: includes/admin/sourceweb-ui.php:288
 msgid "Worker"
 msgstr ""
 
@@ -1695,55 +1695,56 @@ msgstr ""
 msgid "To review views"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:231
+#: includes/admin/sourceweb-ui.php:234
 msgid "Save backfill date"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:238
+#: includes/admin/sourceweb-ui.php:243
 msgid "Save uninstall setting"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:251
+#: includes/admin/sourceweb-ui.php:256
 msgid "SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site."
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:254
+#: includes/admin/sourceweb-ui.php:259
 msgid "Configured Sources"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:256
+#: includes/admin/sourceweb-ui.php:261
 msgid "Manage Sources"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:260
+#: includes/admin/sourceweb-ui.php:265
 msgid "Active Feeds"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:262
+#: includes/admin/sourceweb-ui.php:267
 msgid "View Rules"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:266
+#: includes/admin/sourceweb-ui.php:271
 msgid "To Review"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:268
+#: includes/admin/sourceweb-ui.php:273
 msgid "Review Queue"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:273
+#: includes/admin/sourceweb-ui.php:278
 msgid "Pictures"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:282
+#: includes/admin/sourceweb-ui.php:287
 msgid "Worker Status"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:283
+#: includes/admin/sourceweb-ui.php:288
 msgid "Last Run"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:287
+#: includes/admin/sourceweb-ui.php:292
+#: includes/search/search-data.php:249
 msgid "never"
 msgstr ""
 
@@ -1758,8 +1759,12 @@ msgstr ""
 msgid "%s ago"
 msgstr ""
 
-#: includes/keywords/keyword-results.php:27
+#: includes/keywords/keyword-results.php:28
 msgid "Results for every keyword: what it fetched over 30 days and what is published."
+msgstr ""
+
+#: includes/keywords/keyword-results.php:30
+msgid "The search columns show the impressions of the keyword and the impressions and clicks of its published pages. A dash means the provider has no figure."
 msgstr ""
 
 #: includes/more-from-kits.php:22
@@ -1922,60 +1927,60 @@ msgstr[1] ""
 msgid "The keyword table is not ready yet."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:95
+#: includes/rest/sourceweb-rest-keywords.php:106
 msgid "All"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:193
-#: includes/rest/sourceweb-rest-keywords.php:252
+#: includes/rest/sourceweb-rest-keywords.php:207
+#: includes/rest/sourceweb-rest-keywords.php:266
 msgid "No such keyword."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:206
+#: includes/rest/sourceweb-rest-keywords.php:220
 msgid "none"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:208
+#: includes/rest/sourceweb-rest-keywords.php:222
 msgid "(made from the query)"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:270
+#: includes/rest/sourceweb-rest-keywords.php:284
 msgid "Keyword updated. The workers use it from their next run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:271
+#: includes/rest/sourceweb-rest-keywords.php:285
 msgid "Keyword deleted from sourcing (its Sourcing and Press roles were removed; the record stays in the table)."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:297
+#: includes/rest/sourceweb-rest-keywords.php:311
 msgid "Keywords changed. The workers use them from their next run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:310
+#: includes/rest/sourceweb-rest-keywords.php:324
 msgid "Paste a headline."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:423
+#: includes/rest/sourceweb-rest-keywords.php:437
 msgid "Suggested"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:424
+#: includes/rest/sourceweb-rest-keywords.php:438
 msgid "Dismissed"
 msgstr ""
 
 #. translators: %d: number of searches.
-#: includes/rest/sourceweb-rest-keywords.php:457
+#: includes/rest/sourceweb-rest-keywords.php:471
 #, php-format
 msgid "%d search changed."
 msgid_plural "%d searches changed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest-keywords.php:473
+#: includes/rest/sourceweb-rest-keywords.php:487
 msgid "Pushed keywords are not set up yet."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:487
+#: includes/rest/sourceweb-rest-keywords.php:501
 msgid "Auto-approve rules saved."
 msgstr ""
 
@@ -2157,22 +2162,28 @@ msgid "Linkable entities: how summaries name things"
 msgstr ""
 
 #. translators: 1: feeds, 2: feeds that are on.
-#: includes/rest/sourceweb-rest-sources.php:66
+#: includes/rest/sourceweb-rest-sources.php:67
 #, php-format
 msgid "%1$s feed (%2$s on)"
 msgid_plural "%1$s feeds (%2$s on)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest-sources.php:140
+#. translators: 1: impressions, 2: clicks (28 days), 3: impressions, 4: clicks (3 months).
+#: includes/rest/sourceweb-rest-sources.php:86
+#, php-format
+msgid "28 days: %1$s impr. · %2$s clicks; 3 months: %3$s impr. · %4$s clicks"
+msgstr ""
+
+#: includes/rest/sourceweb-rest-sources.php:157
 msgid "That action is not available at this phase."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-sources.php:188
+#: includes/rest/sourceweb-rest-sources.php:205
 msgid "Short names saved."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-sources.php:206
+#: includes/rest/sourceweb-rest-sources.php:223
 msgid "No such source."
 msgstr ""
 
@@ -2690,6 +2701,93 @@ msgstr ""
 
 #: includes/rules/autoresolve.php:482
 msgid "Value deleted."
+msgstr ""
+
+#: includes/search/search-data.php:145
+msgid "Manual import"
+msgstr ""
+
+#: includes/search/search-data.php:181
+msgid "The file is larger than 1 MB."
+msgstr ""
+
+#: includes/search/search-data.php:195
+msgid "The file could not be read."
+msgstr ""
+
+#. translators: %s: why the import was refused.
+#: includes/search/search-data.php:216
+#, php-format
+msgid "Nothing was imported. %s"
+msgstr ""
+
+#. translators: %s: number of rows imported.
+#: includes/search/search-data.php:223
+#, php-format
+msgid "Imported %s row."
+msgid_plural "Imported %s rows."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/search/search-data.php:233
+msgid "The manual search data was cleared."
+msgstr ""
+
+#. translators: %s: provider names, comma separated.
+#: includes/search/search-data.php:240
+#, php-format
+msgid "Search data: provided by %s."
+msgstr ""
+
+#. translators: %s: provider names, comma separated.
+#: includes/search/search-data.php:240
+msgid "Search data: none connected."
+msgstr ""
+
+#: includes/search/search-data.php:255
+msgid "Search data (optional)"
+msgstr ""
+
+#: includes/search/search-data.php:257
+msgid "With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows."
+msgstr ""
+
+#: includes/search/search-data.php:259
+msgid "Page figures"
+msgstr ""
+
+#: includes/search/search-data.php:260
+msgid "Keyword figures"
+msgstr ""
+
+#. translators: 1: number of rows, 2: date.
+#: includes/search/search-data.php:266
+#, php-format
+msgid "%1$s row stored. Last updated: %2$s."
+msgid_plural "%1$s rows stored. Last updated: %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: header row, 2: an example row.
+#: includes/search/search-data.php:271
+#, php-format
+msgid "First row: %1$s. Then one row each, for example %2$s. Window is 28d or 3m. Up to 5,000 rows and 1 MB. Importing replaces what was stored for these figures."
+msgstr ""
+
+#: includes/search/search-data.php:272
+msgid "Paste CSV"
+msgstr ""
+
+#: includes/search/search-data.php:273
+msgid "Or upload a .csv file"
+msgstr ""
+
+#: includes/search/search-data.php:274
+msgid "Import"
+msgstr ""
+
+#: includes/search/search-data.php:279
+msgid "Clear manual search data"
 msgstr ""
 
 #: includes/workers/workers.php:386

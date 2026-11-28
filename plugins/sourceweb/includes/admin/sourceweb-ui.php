@@ -220,6 +220,9 @@ function sourceweb_ui_feed_form(): void {
 
 /** Settings: the modes, the backfill date and the uninstall box (Settings API forms, administrators only). */
 function sourceweb_ui_settings_screen(): void {
+	if ( function_exists( 'sourceweb_scr_notice' ) ) {
+		sourceweb_scr_notice(); // the line a Search data form left
+	}
 	echo '<div class="card" style="max-width:800px; padding:20px; margin-top:20px;">';
 	sourceweb_modes_form();
 	echo '<hr style="margin:24px 0;">';
@@ -231,6 +234,8 @@ function sourceweb_ui_settings_screen(): void {
 	submit_button( __( 'Save backfill date', 'sourceweb' ) );
 	echo '</form>';
 	sourceweb_reset_form( 'backfill' );
+	echo '<hr style="margin:24px 0;">';
+	sourceweb_search_settings_section(); // Search data (optional): who provides it, and the manual CSV import
 	echo '<hr style="margin:24px 0;">';
 	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 	settings_fields( 'sourceweb_src_uninstall' );

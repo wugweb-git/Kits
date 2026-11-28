@@ -96,6 +96,7 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keywords-model.php'; //
 require_once SOURCEWEB_SOURCING_DIR . 'includes/lifecycle/retire-model.php'; // phase 4: what stops being used, the policy without v1 keys
 // Order matters for the Sourcing screens (Sources, Keywords, then these in this order; reports and Settings go last, menu-model.php).
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sourcing-policy.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/search/search-data.php'; // optional search data: the three filters, the Manual import provider (loaded before the code that asks)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/source-sites.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/source-icons.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/cc0-images.php'; // publisher images (check, og:image, keep a copy) and the CC0 photo fetch from Openverse

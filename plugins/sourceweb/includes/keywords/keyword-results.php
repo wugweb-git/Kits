@@ -1,8 +1,9 @@
 <?php
 /**
  * The sourcing keyword results report (sourceweb_sourcing_results_html()), for SourceWeb's own Keywords screen: one row per
- * keyword record with what it fetched and published over 30 days. It uses only SourceWeb's own data; there are no page
- * or search figures (SourceWeb has no search data of its own).
+ * keyword record with what it fetched and published over 30 days. Search columns (the keyword's and its published pages'
+ * impressions and clicks) appear only when a search data provider answers (search-data.php); otherwise the report is
+ * SourceWeb's own data alone.
  *
  * @package sourceweb
  */
@@ -25,6 +26,9 @@ function sourceweb_sourcing_results_html() {
 	$table->prepare_items();
 	ob_start();
 	echo '<p>' . esc_html__( 'Results for every keyword: what it fetched over 30 days and what is published.', 'sourceweb' ) . '</p>';
+	if ( $table->has_search() ) {
+		echo '<p>' . esc_html__( 'The search columns show the impressions of the keyword and the impressions and clicks of its published pages. A dash means the provider has no figure.', 'sourceweb' ) . ' ' . esc_html( sourceweb_search_provider_line() ) . '</p>';
+	}
 	$table->display();
 	return (string) ob_get_clean();
 }

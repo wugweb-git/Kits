@@ -6,6 +6,9 @@
  *
  * - Items: fetched in 30 days and published (all time), from one query over the sourced types' sourceweb_source_url meta,
  *   kept for an hour in a transient.
+ * - Search value: impressions and clicks over 28 days and 3 months (90 days) of the host's published items' pages, only when
+ *   a search data provider answers (search-data.php; none by default). In the same transient, which is dropped when the
+ *   manual import changes and recomputed when providers appear or go.
  * - SEO: each site's own home page title and description, read in the background only (WP-Cron, hourly, 15 hosts a
  *   run, never on page load) into the option sourceweb_source_site_meta (autoload off).
  * - Domain Rating: publisher record keys dr and dr_at, set by `wp sourceweb import-dr <file.json>` (values from
@@ -109,19 +112,21 @@ function sourceweb_sourcing_press_change( array $add, array $remove ) {
 }
 
 /**
- * Per host: items fetched in 30 days and published (all time).
+ * Per host: items fetched in 30 days and published (all time), and their pages' search figures when a provider answers.
  *
- * @return array{hosts: array<string, array{f30: int, pub: int}>}
+ * @return array{search: bool, hosts: array<string, array{f30: int, pub: int, impr: int, clicks: int, impr3: int, clicks3: int}>}
  */
 function sourceweb_sourcing_host_stats() {
-	$hit = get_transient( 'sourceweb_sourcing_host_stats' );
-	if ( is_array( $hit ) ) {
+	$search = sourceweb_search_active();
+	$hit    = get_transient( 'sourceweb_sourcing_host_stats' );
+	if ( is_array( $hit ) && ! empty( $hit['search'] ) === $search ) {
 		return $hit;
 	}
 	global $wpdb;
 	$types = array_values( array_filter( array_map( 'strval', sourceweb_sourced_types() ) ) );
 	$since = time() - 30 * DAY_IN_SECONDS;
 	$hosts = array();
+	$pub   = array(); // post ID => host
 	if ( $types ) {
 		// Arrival as in keyword-stats.php: sourceweb_ingested_at, else post_date (pending items have no GMT date).
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -140,14 +145,28 @@ function sourceweb_sourcing_host_stats() {
 			if ( '' === $h ) {
 				continue;
 			}
-			$hosts[ $h ] = $hosts[ $h ] ?? array( 'f30' => 0, 'pub' => 0 );
+			$hosts[ $h ] = $hosts[ $h ] ?? array( 'f30' => 0, 'pub' => 0, 'impr' => 0, 'clicks' => 0, 'impr3' => 0, 'clicks3' => 0 );
 			$hosts[ $h ]['f30'] += (int) $r->recent ? 1 : 0;
 			if ( 'publish' === $r->post_status ) {
 				++$hosts[ $h ]['pub'];
+				$pub[ (int) $r->ID ] = $h;
 			}
 		}
 	}
-	$out = array( 'hosts' => $hosts );
+	if ( $search && $pub ) {
+		$paths = sourceweb_search_post_paths( array_keys( $pub ) );
+		$list  = array_values( array_filter( array_unique( $paths ) ) );
+		$m28   = sourceweb_search_page_metrics( $list, '28d' );
+		$m3    = sourceweb_search_page_metrics( $list, '3m' );
+		foreach ( $pub as $id => $h ) {
+			$p                       = $paths[ $id ] ?? '';
+			$hosts[ $h ]['impr']    += (int) ( $m28[ $p ]['impressions'] ?? 0 );
+			$hosts[ $h ]['clicks']  += (int) ( $m28[ $p ]['clicks'] ?? 0 );
+			$hosts[ $h ]['impr3']   += (int) ( $m3[ $p ]['impressions'] ?? 0 );
+			$hosts[ $h ]['clicks3'] += (int) ( $m3[ $p ]['clicks'] ?? 0 );
+		}
+	}
+	$out = array( 'search' => $search, 'hosts' => $hosts );
 	set_transient( 'sourceweb_sourcing_host_stats', $out, HOUR_IN_SECONDS );
 	return $out;
 }
@@ -417,6 +436,7 @@ add_action(
 						. '<p><strong>Feeds</strong>: the feeds and sources read by code that belong to this site (how many are on).</p>'
 						. '<p><strong>Relay</strong>: whether the workers may fetch this site through this one, and the last relay result.</p>'
 						. '<p><strong>Items</strong>: fetched in the last 30 days (every status) / published (all time).</p>'
+						. '<p><strong>Search value</strong>: impressions and clicks of this source\'s published items\' pages over 28 days and 3 months. Shown only when search data is provided (SourceWeb, Settings, Search data).</p>'
 						. '<p><strong>SEO</strong>: the site\'s own home page title and description, read in the background (a few sites an hour, each again after 30 days), with the date and the HTTP result.</p>'
 						. '<p><strong>Search here for coverage</strong>: the press queries (Press queries tab) also run on this site.</p>',
 				)
@@ -430,7 +450,7 @@ add_action(
  * Every source of the Sources list (publishers, relay-only sites, press sites and the sites feeds come from), host =>
  * row, with the numbers of the list's columns, for the Sources screen.
  *
- * @return array{rows: array}
+ * @return array{rows: array, search: bool} search: a provider gives page figures (the Search value column shows).
  */
 function sourceweb_sourcing_source_rows() {
 	$all = array();
@@ -475,6 +495,10 @@ function sourceweb_sourcing_source_rows() {
 			'dr_at'   => $pub ? (string) ( $p['dr_at'] ?? '' ) : '',
 			'f30'     => (int) ( $s['f30'] ?? 0 ),
 			'pub_n'   => (int) ( $s['pub'] ?? 0 ),
+			'impr'    => (int) ( $s['impr'] ?? 0 ),
+			'clicks'  => (int) ( $s['clicks'] ?? 0 ),
+			'impr3'   => (int) ( $s['impr3'] ?? 0 ),
+			'clicks3' => (int) ( $s['clicks3'] ?? 0 ),
 			'title'   => (string) ( $m['title'] ?? '' ),
 			'desc'    => (string) ( $m['desc'] ?? '' ),
 			'code'    => (string) ( $m['code'] ?? '' ),
@@ -482,7 +506,7 @@ function sourceweb_sourcing_source_rows() {
 			'last'    => $pub ? (string) ( $p['last'] ?? '' ) : '',
 		);
 	}
-	return array( 'rows' => $all );
+	return array( 'rows' => $all, 'search' => ! empty( $stats['search'] ) );
 }
 
 /**

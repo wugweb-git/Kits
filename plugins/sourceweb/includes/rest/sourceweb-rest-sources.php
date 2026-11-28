@@ -31,9 +31,10 @@ function sourceweb_source_views(): array {
 /**
  * One row of the Sources list, in plain text.
  *
- * @param array $r A row from sourceweb_sourcing_source_rows().
+ * @param array $r      A row from sourceweb_sourcing_source_rows().
+ * @param bool  $search Search data is provided: the Search value text is filled.
  */
-function sourceweb_source_row( array $r ): array {
+function sourceweb_source_row( array $r, bool $search = false ): array {
 	$st   = array(
 		'allow'   => 'Allowed',
 		'neutral' => 'Neutral',
@@ -47,7 +48,7 @@ function sourceweb_source_row( array $r ): array {
 	$last = $r['relay_last'];
 	$n    = 'number_format_i18n';
 	$code = (string) $r['code'];
-	return array(
+	$row = array(
 		'id'         => $r['host'],
 		'title'      => $r['host'],
 		'name'       => $r['name'],
@@ -79,6 +80,19 @@ function sourceweb_source_row( array $r ): array {
 		'pubN'       => $r['pub_n'],
 		'feedsOn'    => $r['feeds_on'],
 	);
+	if ( $search ) { // only with a search data provider; otherwise the row has no search fields
+		$row['search'] = sprintf(
+			/* translators: 1: impressions, 2: clicks (28 days), 3: impressions, 4: clicks (3 months). */
+			__( '28 days: %1$s impr. · %2$s clicks; 3 months: %3$s impr. · %4$s clicks', 'sourceweb' ),
+			$n( $r['impr'] ),
+			$n( $r['clicks'] ),
+			$n( $r['impr3'] ),
+			$n( $r['clicks3'] )
+		);
+		$row['impr']   = $r['impr'];
+		$row['impr3']  = $r['impr3'];
+	}
+	return $row;
 }
 
 /**
@@ -91,7 +105,7 @@ function sourceweb_rest_sources( WP_REST_Request $request ) {
 	$rows = array();
 	foreach ( $src['rows'] as $r ) {
 		if ( '' !== (string) $r['host'] ) {
-			$rows[] = sourceweb_source_row( $r );
+			$rows[] = sourceweb_source_row( $r, ! empty( $src['search'] ) );
 		}
 	}
 	// Most items first (fetched, then published), then the latest seen, then the host.
@@ -119,12 +133,15 @@ function sourceweb_rest_sources( WP_REST_Request $request ) {
 				'feeds'  => fn( $r ) => array( $r['feeds'], $r['feedsOn'] ),
 				'items'  => fn( $r ) => array( $r['f30'], $r['pubN'] ),
 				'last'   => fn( $r ) => $r['last'],
-			),
+			) + ( ! empty( $src['search'] ) ? array( 'search' => fn( $r ) => array( $r['impr'], $r['impr3'] ) ) : array() ), // the Search value sort exists only with search data
 			'per'   => 50,
 		)
 	);
 	$out['feedCount'] = array_sum( array_column( $rows, 'feeds' ) );
 	$out['phase']     = sourceweb_sourcing_phase();
+	if ( ! empty( $src['search'] ) ) {
+		$out['searchData'] = true; // the Search value column shows only when a provider answers
+	}
 	return rest_ensure_response( $out );
 }
 

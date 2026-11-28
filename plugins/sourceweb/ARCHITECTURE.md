@@ -58,6 +58,61 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 | `ai/` | AI provider keys and icons for the workers' relevance and summary passes | Pasted keys | Provider and mode per worker |
 | `compat/` | Which content type plays which role (`post-type-roles.php`) | Every feature | The `sourceweb_post_type_roles` filter |
 
+## Search data (optional handshake)
+
+SourceWeb has no search data of its own and calls no other plugin. A plugin that has search figures (a Search Console importer, an SEO plugin, a script) answers WordPress filters; SourceWeb asks them. Nothing is required: with no provider no column, sort or field below exists and nothing else changes. The shape is the same as how an SEO plugin hooks another plugin's filters.
+
+Code: `includes/search/search-model.php` (pure: cleaning, path rule, CSV parser) and `search-data.php` (the filters' callers, the Manual import, the Settings section).
+
+**Windows.** `'28d'` is the last 28 days and `'3m'` the last 90 days. Any other value means `'28d'`. A provider may leave a window empty.
+
+**Path rule.** A page is its path: the address without scheme, host, query or fragment, with a leading slash (`/news/a-story/`). A trailing slash is kept as the permalink has it, but matching ignores it. SourceWeb sends paths it took from `get_permalink()`.
+
+**Keyword rule.** A keyword is the normal form of `sourceweb_kw_norm()`: lower case, dots and apostrophes dropped, other punctuation as one space, plural s folded on English words of four letters or more that are not on a short exception list.
+
+| Filter | Arguments | Answer |
+| --- | --- | --- |
+| `sourceweb_search_providers` | `array $providers` (empty) | Add `[ 'id' => 'my-tool', 'label' => 'My tool' ]` for each provider that is ready. Not ready means do not add it. |
+| `sourceweb_search_page_metrics` | `array $metrics`, `string[] $paths`, `string $window` | Return `$metrics` with `path => [ 'impressions' => int, 'clicks' => int ]` added for the paths you have. |
+| `sourceweb_search_keyword_metrics` | `array $metrics`, `string[] $norms`, `string $window` | Return `$metrics` with `norm => [ 'impressions' => int, 'clicks' => int, 'position' => float ]` added. |
+| `sourceweb_search_demand_terms` | `?array $terms` | (Existing, for suggestions.) Add rows `q`, `impr`, `clicks`, `pos`, `brand`, `rising`. |
+
+Rules for a provider: list yourself in `sourceweb_search_providers` only while your data is ready; **add** rows, never replace the array and never remove another provider's rows; leave out a path or keyword you have no figure for (a missing row is shown as a dash, a row of zeros means zero); do your own caching. SourceWeb casts every figure on receipt (whole numbers at 0 or more, positions as decimals from 0 to 1000), keeps only the paths and keywords it asked for, ignores rows that are not arrays, and never uses an answer as HTML (labels are plain text).
+
+**Merging.** The filters are chained: each callback receives what the earlier ones gave. The convention is "add only what is missing", so the provider that runs first (lower priority number, default 10) wins per path and per keyword. The built-in Manual import is registered at priority 100 and only fills gaps, so a live provider always wins over pasted rows. `sourceweb_search_providers` lists every provider in the same order, and Settings, Search data shows them ("Search data: provided by ...", or "none connected").
+
+**What shows when a provider answers.** Sources: a "Search value" column (impressions and clicks of the host's published items' pages, 28 days and 3 months; REST `sources` rows `search`, `impr`, `impr3`, the `search` sort and `searchData`; kept in the hourly host stats transient, which is dropped when the manual import changes). Keyword results report: keyword impressions (28 days) and page impressions and clicks (28 days and 3 months), sortable. Keywords list (REST `keywords`): `impr` and its sort. Keyword suggestions read `sourceweb_search_demand_terms` as before.
+
+**Manual import.** Settings, Search data (administrators, `manage_options`; admin-post handlers `sourceweb_search_import` and `sourceweb_search_clear`, each with capability and nonce; a file goes through `wp_handle_upload()`, is read and deleted at once). CSV, UTF-8, comma separated, first row is the headers, in any order, nothing extra:
+
+- Pages: `path,impressions,clicks,window`. `path` starts with `/` or is a web address (the path is kept). Example: `/news/a-story/,1200,34,28d`.
+- Keywords: `keyword,impressions,clicks,position,window`. Example: `example phrase,900,21,7.4,28d`. The keyword is stored in its normal form.
+- `impressions` and `clicks` are whole numbers (clicks not above impressions), `position` is 0 to 1000 (it may have decimals), `window` is `28d` or `3m`, and a page or keyword appears once per window.
+- At most 5,000 rows and 1 MB. One bad row refuses the whole file with its row number; nothing is partly imported. An import replaces what was stored for that kind (pages or keywords); Clear deletes both. Stored in the option `sourceweb_search_manual` (autoload off), and deleted on uninstall when the data-delete switch is on.
+
+**Example provider** (the whole of a small adapter, in another plugin or a theme's `functions.php`):
+
+```php
+add_filter( 'sourceweb_search_providers', function ( $providers ) {
+	if ( my_tool_has_data() ) {
+		$providers[] = array( 'id' => 'my-tool', 'label' => 'My tool' );
+	}
+	return $providers;
+} );
+add_filter( 'sourceweb_search_page_metrics', function ( $metrics, $paths, $window ) {
+	foreach ( my_tool_pages( $paths, '3m' === $window ? 90 : 28 ) as $path => $row ) { // $row: impressions, clicks
+		if ( ! isset( $metrics[ $path ] ) ) {
+			$metrics[ $path ] = array( 'impressions' => (int) $row['impressions'], 'clicks' => (int) $row['clicks'] );
+		}
+	}
+	return $metrics;
+}, 10, 3 );
+add_filter( 'sourceweb_search_keyword_metrics', function ( $metrics, $norms, $window ) {
+	// the same, with 'position' => (float) $row['position']
+	return $metrics;
+}, 10, 3 );
+```
+
 ## Rules this layout keeps
 
 - A file belongs to the folder of the thing it is **for**, not of the screen that shows it. The screen part of a feature is `admin/` or `rest/`; its model and logic stay with the feature.

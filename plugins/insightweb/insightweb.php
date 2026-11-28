@@ -39,6 +39,7 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) { // already set by the bootstrap on the re
 }
 
 require_once INSIGHTWEB_DIR . 'includes/keywords.php'; // the keyword table SourceWeb shares; needs no other plugin
+require_once INSIGHTWEB_DIR . 'includes/sourceweb-handshake.php'; // answers other plugins' search data filters (optional; hooks filter names only)
 require_once INSIGHTWEB_DIR . 'includes/insightweb-caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).
 if ( file_exists( INSIGHTWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once INSIGHTWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen.

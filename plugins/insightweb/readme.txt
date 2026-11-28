@@ -28,6 +28,7 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 * InsightWeb installs and operates without any other plugin. Every tab has a native WordPress admin screen made of core markup, with nonces and capability checks on every form.
 * A tab shows figures only once its source is connected or has run: Search Console and GA4 need **Site Kit by Google**, Clarity and Bing need their keys, and the keyword roles and scores read **Rank Math** when it is active. Without them a tab shows an empty state, not an error.
 * Optionally integrates with **Site Kit by Google** (Search Console and GA4), **Rank Math** (focus keyword and score sync), **RankWeb**, and **SourceWeb**.
+* Optionally answers other plugins' search data filters (`sourceweb_search_providers`, `sourceweb_search_page_metrics`, `sourceweb_search_keyword_metrics`, `sourceweb_search_demand_terms`) from its own Search Console tables, only once a Search Console import has run. A plugin that asks gets page figures (28 days and 3 months), keyword figures (28 days) and demand terms; nothing is sent anywhere, and without an asking plugin nothing changes. InsightWeb calls no function, constant or table of such a plugin.
 * Settings numbers are stored in InsightWeb's own option (`insightweb_numbers`). Only while RankWeb is active are they stored in RankWeb's option, as before; InsightWeb writes to no other plugin's option otherwise.
 
 = Privacy: what is stored about visitors =
@@ -92,6 +93,9 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 6. Backlinks: sites that link to this site, with the linked page, anchor text and number of links.
 
 == Changelog ==
+
+= Unreleased =
+* Answers the search data filters of other plugins from its own Search Console tables (page figures for 28 days and 3 months, keyword figures for 28 days, demand terms), only when Search Console data is ready, by hooking filter names (`includes/sourceweb-handshake.php`); no direct reference to another plugin's code. Replaces the feed that plugin used to read from InsightWeb's tables.
 
 = 1.4.4 =
 * Constants carry the plugin's own prefix: every site-set constant (the eight numbers, the service keys, the score floor) is now INSIGHTWEB_*. Nothing stored changes. The post types of the focus-keyphrase sync come from the filter insightweb_seo_item_types.

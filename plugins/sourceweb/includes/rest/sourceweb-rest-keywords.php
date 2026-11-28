@@ -92,6 +92,17 @@ function sourceweb_rest_keywords( WP_REST_Request $request ) {
 	}
 	usort( $recs, fn( $a, $b ) => strcasecmp( $a['label'], $b['label'] ) );
 	$rows  = array_map( fn( $r ) => sourceweb_keyword_row( $r, $cats ) + array( '_r' => $r ), $recs );
+	$search = sourceweb_search_active();
+	if ( $search ) { // keyword impressions (28 days): only with a search data provider
+		$km   = sourceweb_search_keyword_metrics( array_map( fn( $r ) => (string) $r['norm'], $recs ), '28d' );
+		$rows = array_map(
+			function ( $x ) use ( $km ) {
+				$x['impr'] = (int) ( $km[ (string) $x['_r']['norm'] ]['impressions'] ?? 0 );
+				return $x;
+			},
+			$rows
+		);
+	}
 	$views = array( '' => array( __( 'All', 'sourceweb' ), fn( $x ) => sourceweb_sourcing_kw_in_view( $x['_r'], '' ) ) );
 	foreach ( sourceweb_sourcing_kw_views() as $k => $v ) {
 		$views[ $k ] = array( $v[0], fn( $x ) => sourceweb_sourcing_kw_in_view( $x['_r'], $k ) );
@@ -105,7 +116,7 @@ function sourceweb_rest_keywords( WP_REST_Request $request ) {
 			'sort'  => array(
 				'title' => fn( $x ) => strtolower( $x['title'] ),
 				'items' => fn( $x ) => $x['itemsN'],
-			),
+			) + ( $search ? array( 'impr' => fn( $x ) => $x['impr'] ) : array() ), // the impressions sort exists only with search data
 			'per'   => 100,
 		)
 	);
@@ -136,6 +147,9 @@ function sourceweb_rest_keywords( WP_REST_Request $request ) {
 		$cats
 	);
 	$out['cat']        = $cat;
+	if ( $search ) {
+		$out['searchData'] = true; // rows carry impr (28 days) and the list sorts by it
+	}
 	$out['settings']   = sourceweb_keyword_settings();
 	return rest_ensure_response( $out );
 }

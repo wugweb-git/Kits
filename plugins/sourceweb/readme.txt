@@ -33,6 +33,14 @@ SourceWeb operates on its own with no mandatory plugin dependencies, and works w
 
 **API keys.** AI keys and the Google Places key are stored as saved in the WordPress options table (not encrypted). The admin screens and REST routes show a key only as its last four characters. The one route that returns the full keys, `/wp-json/sourceweb/v1/ai-keys`, does so only to a worker signed in with an application password; any other caller gets them masked.
 
+= Search data (optional) =
+
+SourceWeb has no search data of its own. When a search tool provides figures, SourceWeb shows a **Search value** column on Sources (impressions and clicks of a source's published pages over 28 days and 3 months), the keyword's impressions and its pages' impressions and clicks in the keyword results report, and impressions in the Keywords list. With no provider none of that appears and nothing else changes.
+
+* **Who provides it.** Any plugin can, through three WordPress filters (documented in `ARCHITECTURE.md`): `sourceweb_search_providers` (who answers, an id and a label), `sourceweb_search_page_metrics` (path to impressions and clicks, windows `28d` and `3m`) and `sourceweb_search_keyword_metrics` (keyword to impressions, clicks and position). The existing filter `sourceweb_search_demand_terms` still feeds keyword suggestions. A path is the page's address without host, query or fragment (a trailing slash does not matter); a keyword is in SourceWeb's normal form (lower case, punctuation and plurals folded). SourceWeb casts every figure to a whole number or a decimal and never uses an answer as HTML.
+* **Manual import.** SourceWeb itself can answer them. Under **SourceWeb, Settings, Search data** an administrator pastes or uploads a CSV. Page figures: first row `path,impressions,clicks,window`, for example `/news/a-story/,1200,34,28d`. Keyword figures: first row `keyword,impressions,clicks,position,window`, for example `example phrase,900,21,7.4,28d`. The columns may come in any order; `window` is `28d` or `3m`; numbers are plain whole numbers (position may have decimals, 0 to 1000); clicks cannot be more than impressions; a page or keyword appears once per window; up to 5,000 rows and 1 MB. One bad row refuses the whole file and says which. An import replaces what was stored for that kind; the screen shows the row count, when it was last updated, and a Clear button. The rows are kept in the option `sourceweb_search_manual` and are deleted on uninstall when the data-delete switch is on.
+* **Several providers.** The first provider to give a page or keyword wins; the manual import fills only what the others lack, so a live provider always wins over pasted rows. Settings lists every provider ("Search data: provided by ...", or "none connected").
+
 == Installation ==
 
 1. Upload the `sourceweb` folder to `/wp-content/plugins/`, or install the `sourceweb.zip` package via **Plugins → Add New → Upload Plugin**.
@@ -81,6 +89,7 @@ Deleting the plugin deletes no data by default: sources, keywords, rules, review
 == Changelog ==
 
 = Unreleased =
+* Search data (optional): an external handshake of three WordPress filters, so the Search value column on Sources, the keyword impressions in the keyword results report and the Keywords list, and the keyword suggestions can use figures from any search tool. SourceWeb calls no other plugin and shows none of it without a provider. A built-in Manual import (SourceWeb, Settings, Search data) takes a CSV of page or keyword figures.
 * Tenant-neutral clean-up: the postal-code reader, place matching against a government place file, the animal keyword role (Topic) and the enrichment fields for one kind of organisation (emergency number, registration type, animals helped, areas served, payment ID, adopt link, state and district) are removed. SourceWeb finds and reviews items and enriches listings for any niche and country; a site supplies places through the filters `sourceweb_title_places` and `sourceweb_summary_places` and the action `sourceweb_ingest_place`, and service names through `sourceweb_enrich_service_map`. An item is kept when it has an Include word (and a Context word when that list has words) and no Exclude word. No migration is provided.
 
 = 0.7.5 =

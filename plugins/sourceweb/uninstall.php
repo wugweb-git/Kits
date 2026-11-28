@@ -10,7 +10,7 @@
  * (sourceweb_src_delete_data_on_uninstall is true) does it delete SourceWeb's own data, exactly this:
  *
  * Options:
- *   Settings: sourceweb_backfill_floor, sourceweb_allow_publish, sourceweb_enrich_sources, sourceweb_enrich_google_key, sourceweb_enrich_live_cap, sourceweb_enrich_field_rules,
+ *   Settings: sourceweb_search_manual (the manually imported search figures), sourceweb_backfill_floor, sourceweb_allow_publish, sourceweb_enrich_sources, sourceweb_enrich_google_key, sourceweb_enrich_live_cap, sourceweb_enrich_field_rules,
  *   sourceweb_summary_rules, sourceweb_sourcing_dismissed, sourceweb_workers_groups.
  *   Records, logs and markers: sourceweb_ai_free_caps, sourceweb_ai_usage, sourceweb_ai_provider_icons, sourceweb_ai_model_preference, sourceweb_enrich_db, sourceweb_enrich_hosts,
  *   sourceweb_enrich_ledger, sourceweb_ingest_heartbeat, sourceweb_ingest_watchdog_at, sourceweb_ingest_watchdog_last, sourceweb_relay_log,
@@ -68,6 +68,7 @@ if ( true !== (bool) get_option( 'sourceweb_src_delete_data_on_uninstall', false
 
 $sourceweb_src_options = array(
 	'sourceweb_backfill_floor',
+	'sourceweb_search_manual',
 	'sourceweb_allow_publish',
 	'sourceweb_modes_migrated',
 	'sourceweb_enrich_sources',
