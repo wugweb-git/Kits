@@ -221,6 +221,10 @@ jobs:
           php plugins/rankweb/tests/post-type-roles-test.php
           php plugins/rankweb/tests/phpunit-lite.php
           node plugins/rankweb/tests/sidebar-score.test.js
+          node plugins/rankweb/tests/chart-layout.test.js
+          php plugins/rankweb/tests/uninstall-test.php
+          php plugins/rankweb/tests/redirect-store-test.php
+          # RedirectEngineTest.php and the redirect route tests (ToolScreensRedirectsTest.php) run inside phpunit-lite.php above
 
       - name: Test MailWeb
         if: ${{ needs.changes.outputs.mailweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -228,6 +232,7 @@ jobs:
           php plugins/mailweb/tests/run.php
           php plugins/mailweb/tests/sending-mode.php
           php plugins/mailweb/tests/delivery.php
+          php plugins/mailweb/tests/imap.php
 
       - name: Test PlanWeb
         if: ${{ needs.changes.outputs.planweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -245,6 +250,8 @@ jobs:
           php plugins/sourceweb/tests/favicon-hosts-test.php
           php plugins/sourceweb/tests/dispatch-test.php
           php plugins/sourceweb/tests/uninstall-cron-test.php
+          php plugins/sourceweb/tests/places-add-test.php
+          php plugins/sourceweb/tests/ai-connection-test.php
       - name: SourceWeb workflow list matches the workers repository
         # Not gating until the workers repo's chore/retire-eight-workflows is merged to its main.
         continue-on-error: true

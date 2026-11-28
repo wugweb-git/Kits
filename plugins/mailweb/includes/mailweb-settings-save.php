@@ -81,6 +81,30 @@ function mailweb_smtp_clean( array $in ): array {
 	);
 }
 
+/**
+ * What is wrong with the SMTP fields of the form, field => message. An empty field is allowed (the default is used); a
+ * filled one must be usable. Pure: no WordPress call but translation.
+ *
+ * @param array $in user, host, port as typed.
+ * @return array<string, string>
+ */
+function mailweb_smtp_problems( array $in ): array {
+	$out  = array();
+	$user = trim( (string) ( $in['user'] ?? '' ) );
+	$host = trim( (string) ( $in['host'] ?? '' ) );
+	$port = trim( (string) ( $in['port'] ?? '' ) );
+	if ( '' !== $user && false === filter_var( $user, FILTER_VALIDATE_EMAIL ) ) {
+		$out['user'] = __( 'The mailbox must be an email address, for example name@yourdomain.com.', 'mailweb' );
+	}
+	if ( '' !== $host && ! preg_match( '/^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$/', $host ) ) {
+		$out['host'] = __( 'The SMTP server is a name such as smtp.example.com, with no spaces, http:// or port.', 'mailweb' );
+	}
+	if ( '' !== $port && ( ! ctype_digit( $port ) || (int) $port < 1 || (int) $port > 65535 ) ) {
+		$out['port'] = __( 'The port is a number from 1 to 65535 (465 or 587 for most providers).', 'mailweb' );
+	}
+	return $out;
+}
+
 /* ---------- Mailboxes and aliases ---------- */
 
 /**

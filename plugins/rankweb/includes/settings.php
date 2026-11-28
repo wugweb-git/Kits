@@ -106,9 +106,11 @@ function rankweb_seo_modules(): array {
 			'label'  => 'Redirect tools',
 			'switch' => true,
 			'files'  => array( 'redirect-tools' ),
-			'desc'   => 'Export and import redirects as CSV, export Rank Math\'s 404 log, and an Apache .htaccess block. Redirects stay in Rank Math\'s one list.',
+			'desc'   => 'Export and import redirects as CSV, a 404 log, and an Apache .htaccess block. With Rank Math\'s Redirections on, the list stays in Rank Math; without Rank Math, RankWeb keeps and serves its own list.',
 			'fields' => array(
 				'RANKWEB_REDIRECT_HTACCESS' => array( 'type' => 'int', 'label' => 'Allow writing redirects to .htaccess (1 on, 0 off)', 'help' => 'Off by default. Apache or LiteSpeed only; a backup is written first. The download works whether this is on or off.', 'default' => 0 ),
+				'RANKWEB_404_LOG' => array( 'type' => 'int', 'label' => 'Keep a 404 log of missing addresses (1 on, 0 off)', 'help' => 'Off by default. Only used without Rank Math (Rank Math has its own monitor). Stores the path and a count, no visitor address, browser or referrer; 1000 paths at most, the oldest dropped.', 'default' => 0 ),
+				'RANKWEB_REDIRECT_HOSTS' => array( 'type' => 'list', 'label' => 'Other sites a redirect may lead to', 'help' => 'Hosts, one per line (for example shop.example.com). A redirect to any host not listed here and not this site is refused. The rankweb_redirect_allowed_hosts filter adds more.', 'default' => array() ),
 			),
 		),
 		'speed' => array(

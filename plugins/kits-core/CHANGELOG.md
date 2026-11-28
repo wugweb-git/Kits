@@ -4,6 +4,9 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- More from Kits: the browser tab title is now "More from Kits ‹ Site — WordPress" (the name was glued to the site name with no separator). The page heading and the Kits Home link were already in 1.5.2.
+- One tab bar: the product's tab row and the header's strip are matched by address (page and tab), not by label ("Dashboard" and "Overview" are one screen), and when the row lists more screens than the header, the header's strip and select are hidden and the row stays; when the header lists them all, the row is hidden as before.
+- Tab strips: a focused or opened tab is never under the edge fade (scroll padding), and the open tab of the product's row is scrolled into view on a phone. Strips keep scrolling with links that take focus, so the keyboard reaches every tab.
 - Plugin Check: every constant carries the plugin's own prefix (`KITS_`). Stored names are unchanged. The GitHub token and the PHP error log path are read from `KITS_GITHUB_DISPATCH_TOKEN` and `KITS_PHP_ERROR_LOG`; a site that used other names maps them in its site layer. New filters: `kits_dates_cap` (who may edit the dates) and `kits_contact_placeholders` (the contact form's message placeholders, empty by default).
 
 ## 1.5.5

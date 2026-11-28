@@ -5,7 +5,7 @@
 Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.
 
 - Done: Plugins-screen row (Version | By | View details | Getting Started | Documentation) and the View details modal (Description, Installation, FAQ, Changelog, Screenshots, Reviews) from readme.txt and assets/screenshot-N.png; screenshots and captions; .pot regenerated; UX audit fixes 01, 07, 08, 09, 10 that touch this plugin; More from Kits registered after the plugin's own menu with a redirect to Kits Core's page when Core is active.
-- Open: stray "0" above the Claims list; demo claims stored with older status keys show "old form"; the .pot was regenerated so removed strings are gone.
+- Open: the .pot was regenerated so removed strings are gone. Closed after 1.5.1: the stray "0" above the Claims list (1.5.2, `open ? <Claim/> : null`); claims stored with older status keys map to the current statuses on read (`directoryweb_claim_status()` for form and old-form claims since 1.5.2; native claims through `directoryweb_claim_native_state()`, Unreleased). The "old form" tag on a row still marks a claim sent with the old form, by design; not checked on a live WordPress.
 - Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
 
 ## 1.4.0 (27 Nov 2026): registration fields and India places data out of the plugin

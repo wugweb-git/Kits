@@ -83,14 +83,27 @@ function sourceweb_places_default( array $post_types ): array {
  * @param array    $custom   The places made so far (a list of raw places).
  * @param array    $raw      id, label, kind, post_type, owner of the new one.
  * @param string[] $taken    Ids already used by any place.
+ * @param string[]|null $types Content types that exist (null: not checked); a content type place has to name one of them.
  * @return array{0:array,1:string} The list with the new place added (or unchanged), and the reason it was refused ('' when added).
  */
-function sourceweb_place_add( array $custom, array $raw, array $taken ): array {
+function sourceweb_place_add( array $custom, array $raw, array $taken, ?array $types = null ): array {
 	$label = trim( (string) ( $raw['label'] ?? '' ) );
 	$id    = '' !== trim( (string) ( $raw['id'] ?? '' ) ) ? (string) $raw['id'] : $label;
-	$id    = trim( preg_replace( '/[^a-z0-9_-]+/', '-', strtolower( $id ) ), '-_' );
+	$id    = substr( trim( preg_replace( '/[^a-z0-9_-]+/', '-', strtolower( $id ) ), '-_' ), 0, 40 );
+	$id    = trim( $id, '-_' );
 	if ( '' === $id ) {
 		return array( $custom, 'A place needs a name.' );
+	}
+	$raw['kind'] = '' !== trim( (string) ( $raw['kind'] ?? '' ) ) ? (string) $raw['kind'] : 'content_type'; // an empty kind is the default, not an unknown kind
+	if ( ! in_array( $raw['kind'], SOURCEWEB_PLACE_KINDS, true ) ) {
+		return array( $custom, 'There is no kind of place "' . $raw['kind'] . '".' );
+	}
+	$label        = substr( $label, 0, 80 );
+	$raw['label'] = $label;
+	if ( 'content_type' !== $raw['kind'] ) {
+		$raw['post_type'] = ''; // only a content type place has one
+	} elseif ( null !== $types && '' !== (string) ( $raw['post_type'] ?? '' ) && ! in_array( (string) $raw['post_type'], $types, true ) ) {
+		return array( $custom, 'There is no content type "' . $raw['post_type'] . '".' );
 	}
 	if ( in_array( $id, $taken, true ) ) {
 		return array( $custom, 'There is already a place with the id "' . $id . '".' );

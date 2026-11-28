@@ -1,10 +1,11 @@
 <?php
 /**
- * Redirects. The list is Rank Math → Redirections: rankweb_redirect_add() adds to it, so forms, merges and migrations keep
- * writing to that one list. RankWeb has no redirect list of its own, so on a site without Rank Math these tools have
- * nothing to write to and the redirects below that live in PHP are the only ones RankWeb serves.
+ * Redirects. The list is Rank Math → Redirections when Rank Math's module is on, and RankWeb's own table otherwise
+ * (redirect-store.php, Redirect tools module): rankweb_redirect_add() adds to the list in use, so forms, merges and
+ * migrations keep writing to one list. With Rank Math off and the Redirect tools module off, there is no list to write to
+ * and the redirects below that live in PHP are the only ones RankWeb serves.
  *
- * Rules a path list cannot hold stay in PHP (they rewrite the address rather than match a path):
+Rules a path list cannot hold stay in PHP (they rewrite the address rather than match a path):
  * - A link to this site's own host written without a scheme or with one slash goes to the page it meant.
  * - Module imports by name ("@wordpress/interactivity") go to the module file.
  * - Upper-case paths go to the lower-case one (the query string is kept).
@@ -63,7 +64,7 @@ function rankweb_rank_math_redirect( $pattern, $to, $comparison = 'exact', $code
 }
 
 /** DirectoryWeb's `wp aw redirects-import` adds its old-address 301s through this filter. */
-add_filter( 'directoryweb_redirect_add', fn( $done, $path, $to ) => (bool) rankweb_rank_math_redirect( (string) $path, (string) $to ) || (bool) $done, 10, 3 );
+add_filter( 'directoryweb_redirect_add', fn( $done, $path, $to ) => (bool) rankweb_redirect_add_to_list( (string) $path, (string) $to ) || (bool) $done, 10, 3 );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	/**
@@ -99,8 +100,22 @@ function rankweb_redirect_add( $old_url, $target ) {
 	}
 	$to = is_numeric( $target ) ? (string) get_permalink( (int) $target ) : home_url( (string) $target );
 	if ( $to ) {
-		rankweb_rank_math_redirect( rawurldecode( $path ), $to );
+		rankweb_redirect_add_to_list( rawurldecode( $path ), $to );
 	}
+}
+
+/**
+ * Adds a 301 to the list in use: RankWeb's own when Rank Math is off (the Redirect tools module), Rank Math's otherwise.
+ * Returns the redirect's ID, or 0 (the list is Rank Math's and its module is off, the module is switched off, or the rule was refused).
+ *
+ * @param string $pattern Path without slashes at the ends.
+ * @param string $to      Destination URL.
+ */
+function rankweb_redirect_add_to_list( string $pattern, string $to ): int {
+	if ( function_exists( 'rankweb_redirect_store_add' ) ) {
+		return rankweb_redirect_store_add( $pattern, $to );
+	}
+	return (int) rankweb_rank_math_redirect( $pattern, $to );
 }
 
 // A link written with the site's own host but a mangled scheme ("https:/example.org/…", one slash) or none ("example.org/…")
@@ -197,6 +212,13 @@ add_action(
 	function ( $post_id ) {
 		global $wpdb;
 		$url = (string) get_permalink( $post_id );
+		if ( '' !== $url && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {
+			$ids = rankweb_redirect_native_pause( $url ); // RankWeb's own list
+			if ( $ids ) {
+				update_post_meta( $post_id, '_aw_redirects_paused', $ids );
+			}
+			return;
+		}
 		if ( '' === $url || ! class_exists( '\RankMath\Redirections\DB' ) ) {
 			return;
 		}
@@ -212,6 +234,11 @@ add_action(
 	'untrashed_post',
 	function ( $post_id ) {
 		$ids = array_filter( array_map( 'intval', (array) get_post_meta( $post_id, '_aw_redirects_paused', true ) ) );
+		if ( $ids && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {
+			rankweb_redirect_native_resume( $ids );
+			delete_post_meta( $post_id, '_aw_redirects_paused' );
+			return;
+		}
 		if ( ! $ids || ! class_exists( '\RankMath\Redirections\DB' ) ) {
 			return; // kept for when the Redirections module is back
 		}

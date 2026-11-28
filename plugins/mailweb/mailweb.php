@@ -87,8 +87,11 @@ if ( file_exists( MAILWEB_DIR . 'includes/registry-updates.php' ) ) {
 require_once MAILWEB_DIR . 'includes/crypto.php';
 require_once MAILWEB_DIR . 'includes/addresses.php';
 require_once MAILWEB_DIR . 'includes/mailweb-settings-save.php';
-require_once MAILWEB_DIR . 'includes/providers.php'; // the mail-provider seam; the default adapter is the Hostinger Mail API.
+require_once MAILWEB_DIR . 'includes/imap-parse.php'; // pure IMAP and message parsing for the generic IMAP provider.
+require_once MAILWEB_DIR . 'includes/imap-client.php'; // the socket IMAP client and the Mail-API-shaped layer on it.
+require_once MAILWEB_DIR . 'includes/providers.php'; // the mail-provider seam: the Hostinger Mail API and generic IMAP.
 require_once MAILWEB_DIR . 'includes/mail-in.php';
+require_once MAILWEB_DIR . 'includes/imap-settings.php'; // which provider is used, the IMAP settings and the not-connected state.
 require_once MAILWEB_DIR . 'includes/dns-status.php';
 require_once MAILWEB_DIR . 'includes/smtp.php';
 require_once MAILWEB_DIR . 'includes/mail-cap.php';

@@ -215,7 +215,7 @@ function mailweb_dashboard_tiles( array $c, array $live ): array {
 		}
 		$parts[] = $local . ' ' . $num( $b['unread'] );
 	}
-	$sub = $boxes ? implode( ' · ', $parts ) : __( 'No mailboxes yet: add the Mail API token in Settings', 'mailweb' );
+	$sub = $boxes ? implode( ' · ', $parts ) : ( function_exists( 'mailweb_provider_state' ) ? mailweb_provider_state()['message'] : __( 'No mailboxes yet: choose a provider in Settings', 'mailweb' ) );
 	if ( $stale ) {
 		/* translators: %s: time of the last good answer. */
 		$sub .= '. ' . sprintf( __( 'Shown from %s', 'mailweb' ), wp_date( 'g:i a', $stale ) );

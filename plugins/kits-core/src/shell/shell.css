@@ -990,6 +990,18 @@ body.kits-shell-screen .wrap > .updated {
 	display: none;
 }
 
+/* The row lists more screens than the header: the row is the one navigation and the header's strip and select go. */
+.kits-shell-header.is-superseded .kits-shell-header__tabs,
+.kits-shell-header.is-superseded .kits-shell-header__select {
+	display: none;
+}
+
+/* A focused tab never sits under the fade at the edge of a scrolling row. */
+.kits-shell-header__tabs,
+.kits-fold-tabs .nav-tab-wrapper {
+	scroll-padding-inline: 48px;
+}
+
 @media (max-width: 782px) {
 
 	/* When the header does not list them all, the row stays but is one line that scrolls, not 150 px of wrapped tabs. */

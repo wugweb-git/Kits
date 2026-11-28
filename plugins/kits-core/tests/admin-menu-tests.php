@@ -177,5 +177,8 @@ kits_t( array( 'Inbox', 'Settings', 'Keywords', 'no-label' ) === array_column( $
 kits_t( array( 'admin.php?page=mailweb', 'admin.php?page=mailweb-settings', 'admin.php?page=aw-sourcing&tab=keywords', 'admin.php?page=no-label' ) === array_column( $tabs, 1 ), 'tab addresses: page= for a screen, as is for an address' );
 kits_t( array( false, false, true, false ) === array_column( $tabs, 2 ), 'the current tab is the one asked for' );
 
+kits_t( 'More from Kits &lsaquo; Site &#8212; WordPress' === kits_fold_screen_title( 'Site &#8212; WordPress', '', 'More from Kits' ), 'a screen with no menu name gets its name, a separator and the site title' );
+kits_t( 'Home &lsaquo; Site' === kits_fold_screen_title( 'Home &lsaquo; Site', 'Home', 'More from Kits' ), 'a screen WordPress already names keeps its title' );
+
 echo "$count checks, $fails failed\n";
 exit( $fails ? 1 : 0 );

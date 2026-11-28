@@ -262,7 +262,7 @@ function Dashboard() {
 						'sourceweb'
 					) }
 				>
-					{ /* Three bars only: cap the drawing's width (3 rem a bar) so they stay bars, not blocks. */ }
+					{ /* A few bars only: the shell draws every bar as 70% of an equal slice of a stretched drawing, so give each slice a fixed 1.75rem (a bar about 1.2rem wide, never a block); more bars than fit shrink to the width. */ }
 					<div
 						className="sourceweb-funnel"
 						style={ {
@@ -270,7 +270,7 @@ function Dashboard() {
 						} }
 					>
 						<style>
-							{ '.sourceweb-funnel .kits-shell-chart svg{width:calc(var(--sw-bars)*3rem);max-width:100%}' }
+							{ '.sourceweb-funnel .kits-shell-chart svg{width:calc(var(--sw-bars)*1.75rem);max-width:100%;justify-self:start}' }
 						</style>
 						<MiniChart
 							label={ __(

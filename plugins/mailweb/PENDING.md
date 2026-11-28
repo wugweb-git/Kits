@@ -1,17 +1,29 @@
 # MailWeb: Pending & Roadmap
 
+## Status, 28 Nov 2026, after the second batch (Unreleased on kits-suite, not released, not run on a live WordPress)
+
+Built and tested here with `php plugins/mailweb/tests/imap.php` (no network, no WordPress; canned server transcripts) plus the existing suite. Nothing below has touched a real mailbox.
+
+- Sending form (items 13 and 14): the provider picker preselect, the empty mailbox at an IP address, the filled DNS values and the Hostinger-only connectivity block were already done in 3.7.2. Now also: field order (provider, server, port, mailbox, password, sender name), help under each field, per-field validation with the typed values kept (`mailweb_smtp_problems()`), buttons off with a status line while saving or sending a test, and a test with no password is refused with a message. Tested: the validation. Not tested: the form in a browser (the busy state is inline JavaScript).
+- Replied: `mailweb_sent_reference_set()`, `mailweb_msg_is_replied()` and `mailweb_fetch_sent_references()` (imap-parse.php) match a message's Message-ID against In-Reply-To and References of the newest 100 Sent messages, read through `mailweb_call()`; the Answered flag stays as the fallback. Tested with stubs. Limits: replies older than the newest 100 sent messages are found only through the Answered flag; the Hostinger Mail API is not known to return `messageId`, `inReplyTo` or `references` in its message list, so for Hostinger the check finds nothing extra and only the flag counts (nothing was invented: it uses those field names if the API gives them). Generic IMAP returns all three.
+- Mail provider (owner, 28 Nov 2026: "not tied to Hostinger"): Mail → Settings → Mail provider (`sub=provider`) chooses Hostinger Mail API or Generic IMAP. Hostinger code is unchanged; an install with a token and no saved choice stays on Hostinger. With no provider connected, the Inbox, Dashboard and Connected services say "Not connected: choose a provider" and what is missing; no call fatals (the adapters return the failure triple).
+  - Generic IMAP: `includes/imap-client.php` (socket client over PHP streams: CAPABILITY, STARTTLS, LOGIN, LIST, STATUS, SELECT, UID SEARCH, UID FETCH, UID STORE, UID MOVE or COPY+EXPUNGE, CREATE, APPEND, LOGOUT; certificate and host name always checked; no plain connection offered), `includes/imap-parse.php` (pure parsing and building), `includes/imap-settings.php` (settings, state, form). It answers the inbox's existing Mail-API-shaped requests, so inbox.php, overview.php and crm-sync.php are unchanged. Folders are shown as INBOX, INBOX.Sent, .Junk, .Trash, .Archive whatever the server calls them (special-use flags first, then common names); other folders appear as INBOX.<name>.
+  - Sending for IMAP goes through `wp_mail()` (so Site sending's SMTP settings apply) and then a copy is APPENDed to Sent (switch in the form). Inline pictures (cid) of a forwarded message are sent as ordinary attachments.
+  - Tested: every pure function and the client and layer against scripted transcripts (login refused without leaking the password, literals, STARTTLS, MOVE and COPY paths, APPEND literal, paging, details, text, attachment bytes, flags, move, send with threading headers, Sent copy, server down). NOT tested, needs a real mailbox: the TLS handshake and certificate checks, real server quirks (folder naming, UID MOVE, literal sizes, slow servers and timeouts, servers that already save sent mail), large messages (a whole message is read into memory to show it), the settings screen and its preset script in a browser, the new options in uninstall, and Plugin Check (no phpcs or WordPress here; hook and global names are prefixed, output is escaped, phpcs ignores start the comment).
+  - Not done on purpose or not possible here: ext-imap is not used (one tested socket path instead of two; PHP 8.4 no longer bundles it). List order is highest UID first, not by Date header. The paperclip on a list row is a guess from multipart/mixed. No push (the Hostinger webhook has no IMAP equivalent): counts refresh on page loads and their caches. One IMAP account per site (one mailbox key). `tests/imap.php` is not yet in `.github/workflows/ci-suite.yml` (outside this plugin).
+- Hostinger Mail API: still not testable here (no token). Untestable: `/me` mailbox discovery, the list/read/flag/move/send shapes, the SDK send, and whether the list carries Message-ID, In-Reply-To and References. The provider choice degrades to a visible "Not connected" state when the token is absent.
+- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
+
 ## Status, 28 Nov 2026, second batch (3.7.1)
 
 Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.
 
 - Done: Plugins-screen row (Version | By | View details | Getting Started | Documentation) and the View details modal (Description, Installation, FAQ, Changelog, Screenshots, Reviews) from readme.txt and assets/screenshot-N.png; screenshots and captions; .pot regenerated; UX audit fixes 01, 07, 08, 09, 10 that touch this plugin; More from Kits registered after the plugin's own menu with a redirect to Kits Core's page when Core is active.
-- Open: sending form UX (13, 14); real inbox needs the Hostinger Mail API (not testable in Playground).
-- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
 
 ## Built 28 Nov 2026 (3.6.0)
 
 - Resend button on Mail → Email Logs (failed or held rows with a kept message only); Inbox status (New, Read, Replied, Forwarded) in both lists; Provider picker for the SMTP presets. Tests in `tests/delivery.php`. Not run on a live WordPress, a real mail server or a browser.
-- Still not built: nothing compares the Sent folder, so "Replied" is only what the server's Answered flag says; the fallback has no live check.
+- Sent-folder check for Replied: built in the Unreleased batch (see the status at the top).
 
 ## Verified status, 27 Nov 2026 (this section overrides any 'done' or 'resolved' mark below)
 
@@ -78,7 +90,7 @@ The email and delivery management plugin owns:
 Open items from the retired plan docs, each checked against the code on 26 Nov. The full old text is in git history (kits-suite `9f81e36` and earlier, `docs/org/`).
 
 - Phase 4: remove the simple-table helper (`class-mailweb-simple-table.php`, `admin-table.php`) and the classic fallback handlers.
-- IMAP adapter: skeleton only (`providers.php:175`).
+- IMAP adapter: built (Unreleased batch, see the status at the top); untested against a live mailbox.
 - Multi-tenant sender profiles; (the daily DNS check already existed: 26 Nov it also checks SPF, shows its warning on MailWeb screens and is removed on uninstall).
 - Menu order: the plan says Dashboard first, the code opens on Inbox; owner to decide.
 - No tests for the Hostinger API transport, flush and retry, or inbox. A live check needs the Hostinger token and SMTP credentials.

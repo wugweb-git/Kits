@@ -47,6 +47,27 @@ function sourceweb_places(): array {
 	return $out;
 }
 
+/**
+ * Add a place made on the Places screen (the REST route and the standalone form both call this): the place is checked
+ * against the site's content types and ids, saved and logged.
+ *
+ * @param array $raw label, id, kind, post_type (already sanitised).
+ * @return string The reason nothing was added, or '' when it was added.
+ */
+function sourceweb_places_add_saved( array $raw ): string {
+	$custom               = array_values( (array) get_option( SOURCEWEB_CUSTOM_PLACES_OPTION, array() ) );
+	$types                = array_keys( get_post_types( array( 'public' => true ) ) );
+	list( $custom, $why ) = sourceweb_place_add( $custom, $raw, array_keys( sourceweb_places() ), $types );
+	if ( '' !== $why ) {
+		return $why;
+	}
+	update_option( SOURCEWEB_CUSTOM_PLACES_OPTION, $custom, false );
+	if ( function_exists( 'sourceweb_src_log' ) ) {
+		sourceweb_src_log( 'places', 'place added', '', (string) end( $custom )['id'] );
+	}
+	return '';
+}
+
 /** Per place, the enhancements chosen in settings: place id => list of enhancer ids. */
 const SOURCEWEB_PLACE_ENHANCE_OPTION = 'sourceweb_place_enhance';
 
@@ -264,14 +285,9 @@ add_action(
 						'kind'      => sanitize_key( (string) $req->get_param( 'kind' ) ),
 						'post_type' => sanitize_key( (string) $req->get_param( 'post_type' ) ),
 					);
-					$custom = array_values( (array) get_option( SOURCEWEB_CUSTOM_PLACES_OPTION, array() ) );
-					list( $custom, $why ) = sourceweb_place_add( $custom, $raw, array_keys( sourceweb_places() ) );
+					$why = sourceweb_places_add_saved( $raw );
 					if ( '' !== $why ) {
 						return new WP_Error( 'sourceweb_place', __( 'Not added. ', 'sourceweb' ) . $why, array( 'status' => 400 ) );
-					}
-					update_option( SOURCEWEB_CUSTOM_PLACES_OPTION, $custom, false );
-					if ( function_exists( 'sourceweb_src_log' ) ) {
-						sourceweb_src_log( 'places', 'place added', '', (string) end( $custom )['id'] );
 					}
 					return rest_ensure_response( sourceweb_places_screen() );
 				},

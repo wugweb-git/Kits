@@ -4,6 +4,9 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Pipeline chart: each bar gets a fixed 1.75rem slice of the drawing, so three bars are bars (about 1.2rem wide), not blocks.
+- One health verdict: the Dashboard tile and the Workers rows take their state, tone and counts from `sourceweb_workers_health_shape()` only (through `sourceweb_workers_verdict()` and `sourceweb_worker_row_status()`), never from the problem list; tested with the inputs that made them disagree.
+- Add place: an empty kind is the default kind (it was refused as unknown), a content type place must name a public content type that exists, a place that is not a content type keeps no content type, and the id (40) and name (80) are capped; the REST route and the standalone form share one saver (`sourceweb_places_add_saved()`), with a test of the route's permission, handler, sanitising and duplicate checks.
 - Plugin Check: every constant carries the plugin's own prefix (`SOURCEWEB_`; the earlier two-letter prefix is gone). Stored names (options, tables, cron hooks, meta keys, transients, the `aw/v1` routes) are unchanged. The GitHub token is read from `SOURCEWEB_GITHUB_TOKEN` or `KITS_GITHUB_DISPATCH_TOKEN`; a site that used another name maps it in its site layer. The listing services come from the filter `sourceweb_enrich_services` (empty by default), and InsightWeb's Brand role bit from the filter `sourceweb_si_role_brand`.
 - The feeds' source types constant is `SOURCEWEB_FEED_SOURCE_TYPES` (the plain name was taken).
 

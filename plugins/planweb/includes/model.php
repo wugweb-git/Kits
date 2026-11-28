@@ -382,6 +382,49 @@ function planweb_timeline_range( string $from, string $to, string $today ): arra
 }
 
 /**
+ * What a drag on the Timeline, or the Move form, may change: the date and nothing else. Pure. A request counts as a
+ * reschedule when it carries a date and no other entry field (the REST route's own keys, such as the nonce, do not
+ * count).
+ *
+ * @param array $params Request parameters.
+ */
+function planweb_is_reschedule_only( array $params ): bool {
+	$fields = array( 'time', 'title', 'note', 'type', 'channel', 'channels', 'owner', 'status', 'link', 'repeat' );
+	return array_key_exists( 'date', $params ) && ! array_intersect( $fields, array_keys( $params ) );
+}
+
+/**
+ * Check a new date for a rescheduled entry. Pure.
+ *
+ * @param string $current The entry's stored date, Y-m-d.
+ * @param mixed  $new     The requested date.
+ * @return string 'invalid' (not a real Y-m-d date), 'same' (nothing to change) or 'ok'.
+ */
+function planweb_reschedule_check( string $current, $new ): string {
+	if ( ! planweb_is_date( $new ) ) {
+		return 'invalid';
+	}
+	return $new === $current ? 'same' : 'ok';
+}
+
+/**
+ * The date a drop lands on: the day of the range under a horizontal position along its track. Pure; the client does the
+ * same sum, this keeps the rule tested.
+ *
+ * @param string $from  First day of the range, Y-m-d.
+ * @param int    $days  Days in the range.
+ * @param float  $ratio Position along the track, 0 (start) to 1 (end).
+ * @return string Y-m-d, or '' when the range is not a real one.
+ */
+function planweb_timeline_drop_date( string $from, int $days, float $ratio ): string {
+	if ( ! planweb_is_date( $from ) || $days < 1 ) {
+		return '';
+	}
+	$day = (int) floor( max( 0.0, min( 0.999999, $ratio ) ) * $days );
+	return gmdate( 'Y-m-d', strtotime( $from . ' 12:00:00 UTC' ) + $day * 86400 );
+}
+
+/**
  * The Timeline's lanes: one lane for each Type that has an entry in the range, each entry placed along the range as a
  * percentage (the middle of its day). Pure: no query. An entry has one date, so it is a marker, not a span. Entries
  * outside the range or without a real date are left out; lanes follow the Types' order, entries in each lane the

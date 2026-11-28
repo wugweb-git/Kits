@@ -163,25 +163,39 @@ export function AppHeader( { icon, name, version, tabs = [], aside, crumbs } ) {
 	useEffect( () => {
 		centreOpenItem( strip.current, '.is-current' );
 	}, [ names ] );
-	// Core also prints the product's own tab row above the screen (admin-menu.php). When this header already lists every
-	// screen that row has, the row is hidden, so there is one navigation, not two.
+	// Core also prints the product's own tab row above the screen (admin-menu.php). Two rows are one navigation too many:
+	// the row that lists every screen of the other stays, the other is hidden. Screens are matched by address (page and
+	// tab), not by label: the header may say "Dashboard" where the row says "Overview". When neither lists all of the
+	// other's screens, both stay, since hiding either would lose a screen.
+	const [ superseded, setSuperseded ] = useState( false );
 	useEffect( () => {
 		const fold = document.querySelector( '.kits-fold-tabs' );
 		if ( ! fold || ! names ) {
 			return;
 		}
-		const mine = names.toLowerCase().split( '|' );
+		const key = ( href, label ) => {
+			try {
+				const q = new URL( href, window.location.href ).searchParams;
+				return q.get( 'page' )
+					? q.get( 'page' ) + '|' + ( q.get( 'tab' ) || '' )
+					: label.toLowerCase();
+			} catch ( e ) {
+				return label.toLowerCase();
+			}
+		};
+		const mine = tabs.map( ( t ) => key( t.url || '', t.label ) );
 		const theirs = Array.from( fold.querySelectorAll( 'a' ) ).map( ( a ) =>
-			a.textContent.trim().toLowerCase()
+			key( a.getAttribute( 'href' ) || '', a.textContent.trim() )
 		);
-		fold.classList.toggle(
-			'is-covered',
-			theirs.length > 0 && theirs.every( ( t ) => mine.includes( t ) )
-		);
+		const headerHasAll = theirs.length > 0 && theirs.every( ( t ) => mine.includes( t ) );
+		const rowHasAll = mine.length > 0 && mine.every( ( t ) => theirs.includes( t ) );
+		fold.classList.toggle( 'is-covered', headerHasAll );
+		setSuperseded( ! headerHasAll && rowHasAll );
+		centreOpenItem( fold.querySelector( '.nav-tab-wrapper' ), '.nav-tab-active' ); // the open tab is in view when the row scrolls
 	}, [ names ] );
 	const open = tabs.find( ( t ) => t.current );
 	return (
-		<header className="kits-shell-header">
+		<header className={ cx( 'kits-shell-header', superseded && 'is-superseded' ) }>
 			<Breadcrumbs name={ name } tabs={ tabs } crumbs={ crumbs } />
 			<div className="kits-shell-header__brand">
 				{ icon && (

@@ -143,54 +143,58 @@ final class Mailweb_Hostinger_Provider implements Mailweb_Provider {
 }
 
 /**
- * Generic IMAP adapter — SKELETON, not yet implemented (owner, 17 Nov 2026: "make it independent — can instead map
- * other emails as well"). It makes MailWeb read *any* IMAP mailbox, not only the Hostinger Mail API. It is opt-in
- * (returned only when something sets the `mailweb_provider` filter to an instance of this class) and **fail-safe**:
- * every method returns a transport-failure triple `[0, null, []]`, which the inbox already treats as "backend down"
- * (it shows no messages rather than wrong ones) — so selecting it can never surface fabricated data. A one-time admin
- * notice makes clear it is not finished.
+ * Generic IMAP adapter: MailWeb reads and files mail in any IMAP mailbox, not only through the Hostinger Mail API.
+ * The protocol work is in imap-client.php (a small socket client, TLS) and imap-parse.php (pure parsing and building);
+ * this class only reads the settings and hands requests to them. It answers the inbox's Mail-API-shaped requests with
+ * the same shapes, so the inbox, the overview and the CRM feed are unchanged.
  *
- * Implementation spec (for a session that has a live IMAP mailbox + WordPress to verify against — it cannot be
- * verified here, so it is left unimplemented rather than guessed):
+ * Settings (Mail → Settings → Mail provider, or wp-config): host, port, security (TLS from the first byte, or
+ * STARTTLS), mailbox, password and "keep a copy in Sent". The password is MAILWEB_IMAP_PASSWORD (constant or server
+ * environment) or the stored, encrypted option; it is never printed back or logged. Not configured, or the server
+ * cannot be reached, gives the same transport-failure triple the inbox already shows as "not connected".
  *
- * - Account: IMAP host/port/user/pass from settings (mirror `mailweb_smtp_settings()` in smtp.php — add a
- *   `mailweb_imap` option + `MAILWEB_IMAP_PASSWORD`), with a "Hostinger" preset (imap.hostinger.com:993). Connect with
- *   `ext-imap` where present, else a bundled GPL IMAP client; TLS; never log credentials.
- * - `request($method,$path,$body,$raw)` emulates the Hostinger REST surface the inbox calls, returning the SAME shapes
- *   the call sites parse (so no call site changes):
- *   - `GET /api/v1/mailboxes/{id}/folders` → `['data'=>[{path:'INBOX'|'INBOX.Sent'|…, specialUse:'\\Sent'|…,
- *     unreadCount:int, messageCount:int}]]` (map IMAP folders + \Sent/\Junk/\Trash/\Archive special-use).
- *   - `GET …/folders/{f}/messages?page&perPage&sort=-date` → `['data'=>[{uid, from:{name,address},
- *     to:[{name,address}], subject, date(RFC), unseen:bool, attachments:bool|[], flags:['\\Answered','$Forwarded',…]}],
- *     'pagination'=>['total'=>int]]`.
- *   - `POST …/messages/search?…` {text} → same list shape, server-side IMAP SEARCH.
- *   - `GET …/messages/{uid}` → `['data'=>{…, attachments:[{id,filename,contentType,contentId,sizeBytes}]}]`.
- *   - `GET …/messages/{uid}/text` → `['data'=>{html, text}]`.
- *   - `GET …/messages/{uid}/attachments/{id}` (raw) → the decoded bytes as the body.
- *   - `PATCH …/messages/{uid}` {addFlags|removeFlags:[...]} → IMAP STORE; return 200.
- *   - `POST …/messages/{uid}/move` {targetFolder} → IMAP MOVE; return 200.
- *   - `POST /api/v1/mailboxes/{id}/send` {…} → send via SMTP (smtp.php already generic) and APPEND to Sent.
- * - Discovery (`mailweb_api`/`mailweb_box_ids` in mail-in.php) becomes "the configured IMAP account(s)".
+ * Sending goes through wp_mail() (and so the site's SMTP settings, smtp.php); a copy is then added to the Sent folder.
  */
 final class Mailweb_Imap_Provider implements Mailweb_Provider {
 
+	/** @var Mailweb_Imap_Rest|null */
+	private ?Mailweb_Imap_Rest $rest = null;
+
 	/**
-	 * {@inheritDoc} Fail-safe until implemented: a transport-failure triple, plus a one-time admin notice.
+	 * {@inheritDoc}
 	 */
 	public function request( string $method, string $path, $body = null, bool $raw = false, int $timeout = 0 ): array {
-		if ( is_admin() && ! get_transient( 'mailweb_imap_notice_shown' ) ) {
-			set_transient( 'mailweb_imap_notice_shown', 1, HOUR_IN_SECONDS );
-			add_action(
-				'admin_notices',
-				function () {
-					wp_admin_notice(
-						esc_html__( 'MailWeb: the generic IMAP backend is selected but not yet implemented; no mail will load. Remove the mailweb_provider override to use the default.', 'mailweb' ),
-						array( 'type' => 'warning' )
-					);
-				}
+		unset( $timeout );
+		$rest = $this->rest();
+		return $rest ? $rest->handle( $method, $path, $body, $raw ) : array( 0, null, array() );
+	}
+
+	/** The request handler, or null while the connection is not set up. */
+	private function rest(): ?Mailweb_Imap_Rest {
+		if ( null === $this->rest ) {
+			$s = mailweb_imap_settings();
+			if ( ! mailweb_imap_configured() ) {
+				return null;
+			}
+			$this->rest = new Mailweb_Imap_Rest(
+				static function () use ( $s ): Mailweb_Imap_Client {
+					$tr = new Mailweb_Imap_Stream( (string) $s['host'], (int) $s['port'], 'ssl' === $s['security'] );
+					$c  = new Mailweb_Imap_Client( $tr );
+					$c->greet();
+					$c->capability();
+					if ( 'ssl' !== $s['security'] ) {
+						$c->starttls();
+					}
+					$c->login( (string) $s['user'], mailweb_imap_password() );
+					return $c;
+				},
+				(string) $s['user'],
+				'mailweb_imap_send',
+				! empty( $s['append_sent'] )
 			);
+			register_shutdown_function( array( $this->rest, 'close' ) );
 		}
-		return array( 0, null, array() );
+		return $this->rest;
 	}
 }
 
@@ -202,7 +206,8 @@ final class Mailweb_Imap_Provider implements Mailweb_Provider {
 function mailweb_provider(): Mailweb_Provider {
 	static $provider = null;
 	if ( null === $provider ) {
-		$provider = apply_filters( 'mailweb_provider', new Mailweb_Hostinger_Provider() );
+		$default  = function_exists( 'mailweb_provider_kind' ) && 'imap' === mailweb_provider_kind() ? new Mailweb_Imap_Provider() : new Mailweb_Hostinger_Provider();
+		$provider = apply_filters( 'mailweb_provider', $default );
 		if ( ! $provider instanceof Mailweb_Provider ) {
 			$provider = new Mailweb_Hostinger_Provider();
 		}

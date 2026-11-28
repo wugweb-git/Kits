@@ -216,7 +216,7 @@ function directoryweb_claim_get( int $id ): ?array {
 	return array(
 		'id'      => $id,
 		'listing' => (int) get_post_meta( $id, '_dw_claim_listing', true ),
-		'status'  => (string) get_post_meta( $id, '_dw_claim_status', true ),
+		'status'  => directoryweb_claim_native_state( get_post_meta( $id, '_dw_claim_status', true ) ), // older stored keys read as current states
 		'person'  => (array) json_decode( (string) get_post_meta( $id, '_dw_claim_person', true ), true ),
 		'propose' => (array) json_decode( (string) get_post_meta( $id, '_dw_claim_propose', true ), true ),
 		'history' => (array) json_decode( (string) get_post_meta( $id, '_dw_claim_history', true ), true ),

@@ -333,6 +333,46 @@ function sourceweb_workers_health_shape( array $problems, array $reported, array
 }
 
 /**
+ * What a screen shows for a health result: the state and the tone, taken only from the state that
+ * sourceweb_workers_health_shape() decided. The Dashboard tile, the Workers screen header and the Scheduled tasks box call
+ * this instead of looking at the problem list themselves, so a screen cannot say "no problems" while another says "late".
+ *
+ * @param array $health Result of sourceweb_workers_health_shape().
+ * @return array { state: waiting|problems|ok, tone: ''|warn, on_time, reporting, total }.
+ */
+function sourceweb_workers_verdict( array $health ): array {
+	$state = in_array( $health['state'] ?? '', array( 'waiting', 'problems', 'ok' ), true ) ? (string) $health['state'] : 'waiting';
+	return array(
+		'state'     => $state,
+		'tone'      => 'problems' === $state ? 'warn' : '',
+		'on_time'   => max( 0, (int) ( $health['on_time'] ?? 0 ) ),
+		'reporting' => max( 0, (int) ( $health['reporting'] ?? 0 ) ),
+		'total'     => max( 0, (int) ( $health['total'] ?? 0 ) ),
+	);
+}
+
+/**
+ * The status of one worker row (planned, late, failing, waiting, active), from the problem kinds that
+ * sourceweb_workers_health_shape() recorded for its file. Pure.
+ *
+ * @param bool     $planned  The worker is planned (not in the registry yet).
+ * @param bool     $reported It has reported at least one run.
+ * @param string[] $kinds    Problem kinds for its file.
+ */
+function sourceweb_worker_row_status( bool $planned, bool $reported, array $kinds ): string {
+	if ( $planned && ! $reported ) {
+		return 'planned';
+	}
+	if ( array_intersect( $kinds, array( 'late', 'stuck' ) ) ) {
+		return 'late';
+	}
+	if ( $kinds ) {
+		return 'failing';
+	}
+	return $reported ? 'active' : 'waiting';
+}
+
+/**
  * Keep one row a day (the last run of the day wins), at most $days days.
  *
  * @param array  $log  Date => numbers.

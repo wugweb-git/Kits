@@ -22,6 +22,22 @@ if ( ! class_exists( 'RankMath\Helper' ) ) {
 	eval( 'namespace RankMath; class Helper { public static function is_module_active( $m ) { return ! empty( $GLOBALS["rw_rm_on"] ); } }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- a Rank Math stand-in
 }
 
+foreach ( array( 'esc_html', 'esc_url', 'esc_attr' ) as $rw_fn ) {
+	if ( ! function_exists( $rw_fn ) ) {
+		eval( 'function ' . $rw_fn . '( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- an escaping stand-in
+	}
+}
+if ( ! function_exists( 'wp_nonce_field' ) ) {
+	function wp_nonce_field( $action ) {
+		echo '<input type="hidden" name="_wpnonce" value="' . $action . '">';
+	}
+}
+if ( ! function_exists( 'submit_button' ) ) {
+	function submit_button( $text = '' ) {
+		echo '<button>' . $text . '</button>';
+	}
+}
+
 /** A stand-in for $wpdb: Rank Math's redirections and 404 tables. */
 class RW_Redirect_Wpdb {
 	public $prefix = 'wp_';
@@ -34,6 +50,9 @@ class RW_Redirect_Wpdb {
 	public function get_results( $sql, $out = null ) {
 		if ( false !== strpos( $sql, 'rank_math_redirections' ) ) {
 			return $GLOBALS['rw_rm_rows'];
+		}
+		if ( false !== strpos( $sql, 'rankweb_404_log' ) ) {
+			return $GLOBALS['rw_native_404'] ?? array();
 		}
 		if ( false !== strpos( $sql, 'rank_math_404_logs' ) ) {
 			return $GLOBALS['rw_404_rows'];
@@ -67,7 +86,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$GLOBALS['wpdb']          = new RW_Redirect_Wpdb();
 		$GLOBALS['rw_rm_on']      = true;
 		$GLOBALS['rw_rm_calls']   = array();
-		$GLOBALS['rw_opts']       = array();
+		$GLOBALS['rw_opts']       = array( 'rankweb_redirect_db' => '1' ); // the tables are taken as installed
 		$GLOBALS['rw_404_table']  = true;
 		$GLOBALS['rw_404_rows']   = array(
 			array( 'uri' => '/old-page', 'times_accessed' => 4, 'accessed' => '2026-11-20 10:00:00', 'referer' => '=HYPERLINK("x")', 'user_agent' => 'Bot' ),
@@ -123,10 +142,15 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( 'already in the list', $r['skipped'][2] );
 	}
 
-	public function testImportNeedsRankMathAndAnUploadedCsvWithASourceColumn(): void {
+	public function testImportWithoutRankMathGoesToRankWebsOwnListAndChecksHostsAndPatterns(): void {
 		$GLOBALS['rw_rm_on'] = false;
-		$r = $this->import( "source,target\n/a/,/b/\n", true );
-		$this->assertStringContainsString( 'Redirections module is off', $r['error'] );
+		$r = $this->import( "source,target,code,comparison\n/a/,/b/,301,exact\n/c/,https://other.test/,301,exact\n^x/(.*)\$,/y/\$1,301,regex\n^(.*)\$,/n/\$1,301,regex\n", false );
+		$this->assertSame( '', $r['error'] );
+		$this->assertSame( 2, $r['added'], 'a dry run counts what the own list would take: ' . implode( ' | ', $r['skipped'] ) );
+		$this->assertCount( 2, $r['skipped'] );
+		$this->assertStringContainsString( 'allowed list', $r['skipped'][0], 'another host is not on the allowlist' );
+		$this->assertStringContainsString( 'matches its own destination', $r['skipped'][1] );
+		$this->assertSame( array(), $GLOBALS['rw_rm_calls'], 'Rank Math is not written to' );
 		$GLOBALS['rw_rm_on'] = true;
 		$r = rankweb_redirect_import_file( null, true );
 		$this->assertStringContainsString( 'Choose a CSV file', $r['error'] );
@@ -201,10 +225,10 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 
 	/* ---------- The screen's data and the routes ---------- */
 
-	public function testPayloadSaysWhetherRankMathIsReadyAndWhereTheDownloadsAre(): void {
+	public function testPayloadSaysWhichListIsInUseAndWhereTheDownloadsAre(): void {
 		$GLOBALS['rw_opts']['rankweb_redirect_categories'] = array( 'k1' => 'Seasonal', 'k2' => 'Seasonal', 'k3' => 'Old' );
 		$p = rankweb_redirect_payload();
-		$this->assertTrue( $p['ready'] );
+		$this->assertSame( 'rankmath', $p['store'] );
 		$this->assertSame( array( 'Old' => 1, 'Seasonal' => 2 ), array_column( $p['categories'], 'count', 'name' ) );
 		$this->assertSame( 1, $p['htaccess']['count'] );
 		$this->assertFalse( $p['htaccess']['can'], 'the option is off' );
@@ -213,7 +237,77 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( '_wpnonce=nonce-aw_redirect_404export', $p['export']['log404'] );
 		$this->assertStringContainsString( 'action=aw_redirect_htaccess_download', $p['export']['htaccess'] );
 		$GLOBALS['rw_rm_on'] = false;
-		$this->assertFalse( rankweb_redirect_payload()['ready'] );
+		$p = rankweb_redirect_payload();
+		$this->assertSame( 'native', $p['store'] );
+		$this->assertFalse( $p['log404']['enabled'], 'the own 404 log is off unless the setting is on' );
+		$this->assertSame( array(), $p['hosts'] );
+	}
+
+	public function testWithoutRankMathTheListIsRankWebsOwn(): void {
+		$GLOBALS['rw_rm_on'] = false;
+		$this->assertSame( 'native', rankweb_redirect_store() );
+		$this->assertSame( array(), rankweb_redirect_rows(), 'RankWeb\'s own list, empty here: no query against Rank Math\'s table' );
+		$this->assertSame( array(), rankweb_redirect_htaccess_lines() );
+		$log = rankweb_redirect_404_rows( 100 );
+		$this->assertSame( 'native', $log['store'] );
+		$this->assertSame( array(), $log['rows'] );
+		if ( ! function_exists( 'wp_admin_notice' ) ) {
+			function wp_admin_notice( $message, $args = array() ) {
+				echo '<div class="notice">' . $message . '</div>';
+			}
+		}
+		ob_start();
+		rankweb_redirect_tools_body();
+		$html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'RankWeb keeps this site', $html );
+		$this->assertStringContainsString( 'aw_redirect_import', $html, 'import and export are there without Rank Math' );
+		$this->assertStringNotContainsString( 'Needs Rank Math', $html );
+	}
+
+	public function testWithoutRankMathTheFourOhFourLogIsRankWebsOwnAndHasNoReferrerOrAgent(): void {
+		$GLOBALS['rw_rm_on']       = false;
+		$GLOBALS['rw_native_404']  = array( array( 'id' => 3, 'path' => '/lost', 'hits' => 5, 'last_seen' => '2026-11-27 08:00:00' ) );
+		$r                         = rankweb_redirect_404_rows( 100 );
+		$this->assertSame( 'native', $r['store'] );
+		$this->assertFalse( $r['enabled'], 'off unless the setting is on' );
+		$this->assertSame( array( 'uri' => '/lost', 'hits' => 5, 'last_seen' => '2026-11-27 08:00:00', 'referer' => '', 'user_agent' => '' ), $r['rows'][0] );
+		$this->assertStringContainsString( '/lost,5,', rankweb_redirect_404_csv() );
+		$GLOBALS['rw_rm_on'] = true;
+		$this->assertSame( 'rankmath', rankweb_redirect_404_rows( 100 )['store'], 'Rank Math on: its own log again' );
+	}
+
+	public function testEveryRouteChecksItsOwnArguments(): void {
+		$routes = rw_routes( 'rankweb_redirect_register_routes' );
+		$post   = $routes['POST /redirects/items']['args'];
+		$this->assertTrue( $post['source']['required'] );
+		$this->assertSame( array( 301, 302, 307, 308, 410, 451 ), $post['status_code']['enum'] );
+		$this->assertSame( array( 'exact', 'regex' ), $post['match_type']['enum'] );
+		$this->assertSame( 500, $post['source']['maxLength'] );
+		$this->assertTrue( ( $post['source']['validate_callback'] )( '/a' ) );
+		$this->assertFalse( ( $post['source']['validate_callback'] )( array( '/a' ) ), 'an array is not a source' );
+		$this->assertFalse( ( $post['destination']['validate_callback'] )( str_repeat( 'a', 2001 ) ) );
+		$this->assertSame( '/a', ( $post['source']['sanitize_callback'] )( "  /a \n" ) );
+		$put = $routes['POST /redirects/items/(?P<id>\\d+)']['args'];
+		$this->assertSame( 1, $put['id']['minimum'] );
+		$this->assertFalse( $put['source']['required'], 'a change sends only what changed' );
+		$this->assertFalse( array_key_exists( 'default', $put['status_code'] ), 'an unsent field must not be reset to its default' );
+		$list = $routes['GET /redirects/items']['args'];
+		$this->assertSame( 100, $list['per_page']['maximum'] );
+		$this->assertSame( array( 'id', 'source', 'hits', 'last_hit', 'created' ), $list['orderby']['enum'] );
+		$this->assertSame( array( 'asc', 'desc' ), $list['order']['enum'] );
+		$this->assertTrue( $routes['POST /redirects/items/(?P<id>\\d+)/active']['args']['active']['required'] );
+		$this->assertTrue( $routes['POST /redirects/404/redirect']['args']['path']['required'] );
+	}
+
+	public function testRankMathsListAnswers409ToTheListRoutesAndPurge(): void {
+		$GLOBALS['rw_rm_on'] = true;
+		$routes              = rw_routes( 'rankweb_redirect_register_routes' );
+		foreach ( array( 'GET /redirects/items', 'POST /redirects/items', 'POST /redirects/404/purge' ) as $key ) {
+			$req = new WP_REST_Request( 'POST' );
+			$res = ( $routes[ $key ]['callback'] )( $req );
+			$this->assertTrue( is_wp_error( $res ), $key );
+			$this->assertSame( 409, $res->data['status'], $key );
+		}
 	}
 
 	public function testApacheIsReadFromTheServerSoftware(): void {
@@ -228,7 +322,22 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 
 	public function testEveryRedirectRouteIsForAdministrators(): void {
 		$routes = rw_routes( 'rankweb_redirect_register_routes' );
-		$this->assertSame( array( 'GET /redirects', 'GET /redirects/404', 'POST /redirects/import', 'POST /redirects/htaccess' ), array_keys( $routes ) );
+		$this->assertSame(
+			array(
+				'GET /redirects',
+				'GET /redirects/items',
+				'POST /redirects/items',
+				'POST /redirects/items/(?P<id>\\d+)',
+				'DELETE /redirects/items/(?P<id>\\d+)',
+				'POST /redirects/items/(?P<id>\\d+)/active',
+				'GET /redirects/404',
+				'POST /redirects/404/purge',
+				'POST /redirects/404/redirect',
+				'POST /redirects/import',
+				'POST /redirects/htaccess',
+			),
+			array_keys( $routes )
+		);
 		foreach ( $routes as $key => $args ) {
 			$this->assertSame( '', rw_matrix( $key, $args, 'manage_options' ) );
 		}

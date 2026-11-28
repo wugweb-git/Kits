@@ -5,13 +5,13 @@
 Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.
 
 - Done: Plugins-screen row (Version | By | View details | Getting Started | Documentation) and the View details modal (Description, Installation, FAQ, Changelog, Screenshots, Reviews) from readme.txt and assets/screenshot-N.png; screenshots and captions; .pot regenerated; UX audit fixes 01, 07, 08, 09, 10 that touch this plugin; More from Kits registered after the plugin's own menu with a redirect to Kits Core's page when Core is active.
-- Open: Dashboard says "All working, 9 sources checked" above a table of nine never-run sources (UX 05); Dashboard shows "Last Search Console import: Never" next to figures when no import timestamp is stored.
+- Fixed, Unreleased (28 Nov 2026): the jobs headline (one function, `insightweb_health_verdict()`) and the import tile beside figures (`insightweb_import_tile_text()`), both tested in `tests/run.php`. Not run on a live WordPress.
 - Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
 
 ## Built 28 Nov 2026 (1.3.0)
 
 - Country on the Dashboard (item 53), built as a stored dimension because Site Kit has no country filter. Tests cover the code, names and stored rows. Not run with Site Kit and a real Search Console property: whether Search Console answers `date` + `country` through Site Kit's `dimensions` argument is read from Site Kit's source, not seen. If the first daily run stores nothing under metric `c`, the Country choice stays hidden.
-- Not split by country: pages and searches.
+- Unreleased: pages and searches are split by country too (metrics `cp` and `cq`, schema version 4); see the Unreleased changelog. Not run with Site Kit and a real property: whether Search Console answers `date` + `country` + `page` and `date` + `country` + `query` through Site Kit's `dimensions` is read from Site Kit's source, not seen. Site Kit returns at most 5,000 rows per request and takes no `startRow`, so only the 500 most-shown rows a day of each are kept, and a country's lists need not add up to its totals. Searches are kept only when they already have a keyword record. If the first daily run stores no `cp` or `cq` rows, the lists stay empty with their message.
 
 ## Built 28 Nov 2026 (1.2.2)
 

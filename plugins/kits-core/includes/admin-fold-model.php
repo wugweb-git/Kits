@@ -70,3 +70,19 @@ function kits_fold_tabs( array $items, string $current ): array {
 	}
 	return $tabs;
 }
+
+/**
+ * The browser tab title of a screen WordPress has no menu name for: "Name ‹ Site — WordPress", the way WordPress writes
+ * a title it does know. WordPress passes an empty $title for such a screen and a $admin_title that is only the site
+ * part ("Site — WordPress"), so the name goes in front with the separator, not glued on.
+ *
+ * @param string $admin_title WordPress's full title.
+ * @param string $title       The screen's own title as WordPress found it ('' when it has none).
+ * @param string $name        The name to give a screen that has none.
+ */
+function kits_fold_screen_title( string $admin_title, string $title, string $name ): string {
+	if ( '' !== trim( $title ) || '' === $name ) {
+		return $admin_title;
+	}
+	return $name . ' &lsaquo; ' . $admin_title;
+}

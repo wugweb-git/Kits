@@ -37,6 +37,20 @@ function directoryweb_claim_status( $review ): string {
 }
 
 /**
+ * A native claim's state as the Claims screen reads it: one of the five states, with older stored keys mapped on read
+ * (the stored value is never rewritten). An unknown key reads as pending, not as a decision.
+ *
+ * @param mixed $stored The stored state.
+ */
+function directoryweb_claim_native_state( $stored ): string {
+	$st = strtolower( trim( (string) $stored ) );
+	if ( in_array( $st, array( 'pending', 'approved', 'rejected', 'withdrawn', 'revoked' ), true ) ) {
+		return $st;
+	}
+	return directoryweb_claim_status( $st );
+}
+
+/**
  * The Claims list: filter, sort and one page of light rows.
  *
  * A row: [ status, sent (Y-m-d H:i:s), listing_title, name, state (code), types (slugs), has (logo, photos, proof) ].

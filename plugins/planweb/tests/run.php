@@ -578,6 +578,24 @@ check( array( 3, 1 ) === array_column( $tl['social'], 'id' ), 'timeline lanes: b
 check( 15.0 === $tl['content'][0]['left_pct'] && 5.0 === $tl['reminder'][0]['left_pct'], 'timeline lanes: marker at the middle of its day (10 days: day 1 = 15%, day 0 = 5%)' );
 check( array() === planweb_timeline_lanes( array(), '2026-11-10', '2026-11-19' ), 'timeline lanes: none for no entries' );
 
+// Rescheduling from the Timeline (drag and drop, or the Move form): the date alone, checked before anything is saved.
+check( planweb_is_reschedule_only( array( 'date' => '2026-12-01' ) ), 'reschedule: a date alone is a reschedule' );
+check( planweb_is_reschedule_only( array( 'date' => '2026-12-01', '_locale' => 'user' ) ), 'reschedule: the route\'s own keys do not count' );
+check( ! planweb_is_reschedule_only( array( 'date' => '2026-12-01', 'title' => 'x' ) ), 'reschedule: a date with a title is a full edit' );
+check( ! planweb_is_reschedule_only( array( 'date' => '2026-12-01', 'status' => 'draft' ) ), 'reschedule: a date with a status is a full edit' );
+check( ! planweb_is_reschedule_only( array( 'title' => 'x' ) ), 'reschedule: no date is not a reschedule' );
+check( 'ok' === planweb_reschedule_check( '2026-11-20', '2026-11-25' ), 'reschedule: a new real date is accepted' );
+check( 'same' === planweb_reschedule_check( '2026-11-20', '2026-11-20' ), 'reschedule: the same date changes nothing' );
+check( 'invalid' === planweb_reschedule_check( '2026-11-20', '2026-02-30' ), 'reschedule: 30 Feb is refused' );
+check( 'invalid' === planweb_reschedule_check( '2026-11-20', '' ) && 'invalid' === planweb_reschedule_check( '2026-11-20', null ) && 'invalid' === planweb_reschedule_check( '2026-11-20', array( '2026-11-25' ) ), 'reschedule: empty, null or a list is refused' );
+check( 'invalid' === planweb_reschedule_check( '2026-11-20', '25 Nov 2026' ), 'reschedule: only Y-m-d' );
+check( '2026-11-10' === planweb_timeline_drop_date( '2026-11-10', 10, 0.0 ), 'drop date: the start of the track is the first day' );
+check( '2026-11-11' === planweb_timeline_drop_date( '2026-11-10', 10, 0.15 ), 'drop date: 15% of 10 days is day 1' );
+check( '2026-11-19' === planweb_timeline_drop_date( '2026-11-10', 10, 1.0 ), 'drop date: the end of the track is the last day' );
+check( '2026-11-10' === planweb_timeline_drop_date( '2026-11-10', 10, -0.4 ) && '2026-11-19' === planweb_timeline_drop_date( '2026-11-10', 10, 7.0 ), 'drop date: a drop outside the track is clamped to its ends' );
+check( '' === planweb_timeline_drop_date( 'nonsense', 10, 0.5 ) && '' === planweb_timeline_drop_date( '2026-11-10', 0, 0.5 ), 'drop date: no real range, no date' );
+check( '2026-12-31' === planweb_timeline_drop_date( '2026-12-30', 3, 0.5 ), 'drop date: the middle of a three-day range over a month end' );
+
 check( '2026-11-23' === planweb_week_start( '2026-11-26' ) && '2026-11-23' === planweb_week_start( '2026-11-23' ) && '2026-11-23' === planweb_week_start( '2026-11-29' ), 'week start: Monday of the week, Sunday belongs to the week before' );
 check( '2026-12-28' === planweb_week_start( '2027-01-01' ), 'week start: across a year end' );
 

@@ -85,12 +85,14 @@ add_action(
 			'type'     => 'string',
 			'required' => $required,
 		);
+		// Not required in the schema: a change sends only what it changes (the Timeline sends the date alone); the checks
+		// in planweb_check_fields() still refuse an empty title, type or date after the stored values are merged in.
 		$fields = array(
-			'date'     => $text( true ),
+			'date'     => $text(),
 			'time'     => $text(),
-			'title'    => $text( true ),
+			'title'    => $text(),
 			'note'     => $text(),
-			'type'     => $text( true ),
+			'type'     => $text(),
 			'channel'  => $text(),
 			'channels' => array(
 				'type'  => 'array',
@@ -285,6 +287,8 @@ function planweb_rest_timeline( WP_REST_Request $request ) {
 					'title'   => (string) $e['title'],
 					'date'    => planweb_date_label( $e['date'] ),
 					'status'  => (string) $e['status'],
+					'iso'     => (string) $e['date'],
+					'canEdit' => current_user_can( 'edit_post', (int) $e['id'] ),
 					'left'    => (float) $e['left_pct'],
 					'editUrl' => planweb_ui_url( 'entries', array( 'edit' => $e['id'] ) ),
 				),
@@ -621,6 +625,21 @@ function planweb_rest_save( WP_REST_Request $request ) {
 	$stored = $id ? planweb_entry( $id ) : array();
 	$params = $request->get_params();
 	unset( $params['id'] );
+	// A drag on the Timeline (or its Move form) sends the date alone: check it first and say plainly what was done.
+	if ( $id && planweb_is_reschedule_only( $params ) ) {
+		$check = planweb_reschedule_check( (string) $stored['date'], $params['date'] );
+		if ( 'invalid' === $check ) {
+			return new WP_Error( 'planweb_date', __( 'Pick a date.', 'planweb' ), array( 'status' => 400 ) );
+		}
+		if ( 'same' === $check ) {
+			return rest_ensure_response(
+				array(
+					'entry'   => planweb_rest_row( $stored, wp_date( 'Y-m-d' ) ),
+					'message' => __( 'The entry is already on that date.', 'planweb' ),
+				)
+			);
+		}
+	}
 	if ( array_key_exists( 'channel', $params ) && ! array_key_exists( 'channels', $params ) ) {
 		unset( $stored['channels'] ); // A request that sends one channel (the older form) sets that one.
 	}

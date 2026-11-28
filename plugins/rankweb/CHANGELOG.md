@@ -2,6 +2,18 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- Insights charts: each bar gets one fixed-width slot (`src/chart-layout.js`), so one to three data points draw as normal bars, not slabs; the first and last labels and the table stay.
+- Redirects work without Rank Math. RankWeb keeps its own list in `{prefix}rankweb_redirects` (dbDelta, version option `rankweb_redirect_db`: source, match type exact or regex, destination, status 301, 302, 307, 308, 410, 451, hits, last hit, active, created) and serves it at `template_redirect` priority 1 (`includes/redirect-store.php`, matcher in `includes/class-rankweb-redirect-engine.php`). With Rank Math's Redirections on, the list stays Rank Math's and nothing here runs (`rankweb_redirect_store()` decides; import, dry run, `.htaccess`, 404 listing and CSV export all go through it).
+- Matcher: exact path first (case and trailing slash ignored; a source with a query matches only that query), then at most 200 patterns with `$1` captures; a chain is followed to its end and answered with one redirect (the weakest code); a loop or a chain over four rules gets no redirect; a rule that leads to the request itself is skipped; a stored pattern that matches its own destination is refused; nested-quantifier patterns are refused. Never touches wp-admin, wp-login, wp-json, cron, AJAX, REST, previews, or a non-GET/HEAD request. 410 and 451 print their status. Internal redirects use `wp_safe_redirect`; another host needs to be in Settings → Redirect tools (`RANKWEB_REDIRECT_HOSTS`) or the `rankweb_redirect_allowed_hosts` filter. Hits are one prepared UPDATE; a site with no active rule runs no query on a page view.
+- 404 log without Rank Math (`{prefix}rankweb_404_log`): off by default (setting `RANKWEB_404_LOG`), path and count only (no address, user agent, referrer or query string), 1000 rows with the oldest dropped, Purge (confirm), and a redirect can be made from a logged path.
+- Redirect tools screen: without Rank Math an editable list (add, edit, delete behind a confirm, switch on or off, search, sort, pages); with Rank Math it says "Using Rank Math's list". New routes `redirects/items[/id][/active]`, `redirects/404/purge`, `redirects/404/redirect`, each behind `rankweb_rest_can( 'manage_options' )` with its own argument checks; the list routes answer 409 while Rank Math's list is in use. Redirects to an item that goes to the trash are switched off in RankWeb's list too, and back on when it is restored.
+- Uninstall with "Delete data" drops both tables and the new options (`rankweb_redirect_db`, `rankweb_redirect_active`), after copying them into the backup.
+- Tests: `RedirectEngineTest.php` (normalising, exact, regex captures, loops, chains, blocked paths, status codes, allowlist, validation), `redirect-store-test.php` (store against an in-memory wpdb stand-in), route permission and argument tests in `ToolScreensRedirectsTest.php`, uninstall test extended.
+- Uninstall takes off RankWeb's scheduled events even when "Delete data" is off (it returned before clearing them).
+- robots.txt Sitemap lines (image and video) share one idempotent helper, `RankWeb_Site_Tags::sitemap_line()`; the page-cache `is_dynamic` rule is `RankWeb_Page_Cache::is_dynamic()`. New tests for robots.txt extras, uninstall and the `is_dynamic` exclusion.
+
 ## 2.5.6
 
 - Link keyword index uses the table `{prefix}aw_link_keywords` again. The earlier rename to `rankweb_link_keywords` pointed at a table that was never created, so the index was missing on sites that already had version 1 installed.

@@ -26,7 +26,7 @@ function mailweb_ui_wanted(): string {
 	if ( 'mailweb' === $page && '' !== mailweb_inbox_view( mailweb_state() ) ) {
 		return '';
 	}
-	if ( 'mailweb-settings' === $page && 'sending' === sanitize_key( wp_unslash( $_GET['sub'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same
+	if ( 'mailweb-settings' === $page && in_array( sanitize_key( wp_unslash( $_GET['sub'] ?? '' ) ), array( 'sending', 'provider' ), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same
 		return '';
 	}
 	return array(

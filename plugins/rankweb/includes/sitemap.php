@@ -205,6 +205,7 @@ if ( function_exists( 'rankweb_seo_extras_rank_math' ) && ! rankweb_seo_extras_r
 /* ---------- Image sitemap: /image-sitemap.xml, only when RankWeb prints the head (Rank Math's own sitemap lists images) ---------- */
 
 require_once __DIR__ . '/class-rankweb-image-sitemap.php';
+require_once __DIR__ . '/class-rankweb-site-tags.php';
 
 /** Pages with their images, for the image sitemap: published, public, not noindex, newest first; cached six hours. */
 function rankweb_image_sitemap_pages(): array {
@@ -276,8 +277,7 @@ if ( function_exists( 'rankweb_seo_extras_rank_math' ) && ! rankweb_seo_extras_r
 	add_filter(
 		'robots_txt',
 		function ( $txt ) {
-			$line = 'Sitemap: ' . rankweb_image_sitemap_url();
-			return false !== strpos( (string) $txt, $line ) ? $txt : rtrim( (string) $txt ) . "\n" . $line . "\n";
+			return RankWeb_Site_Tags::sitemap_line( (string) $txt, rankweb_image_sitemap_url() );
 		},
 		61
 	);

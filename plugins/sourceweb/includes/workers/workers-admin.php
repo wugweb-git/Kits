@@ -41,17 +41,7 @@ function sourceweb_workers_status_rows() {
 	foreach ( sourceweb_workers_all() as $id => $w ) {
 		$last = sourceweb_workers_last( $w['file'] );
 		$k    = $kinds[ $w['file'] ] ?? array();
-		if ( $w['planned'] && ! $last ) {
-			$status = 'planned';
-		} elseif ( array_intersect( $k, array( 'late', 'stuck' ) ) ) {
-			$status = 'late';
-		} elseif ( $k ) {
-			$status = 'failing';
-		} elseif ( ! $last ) {
-			$status = 'waiting'; // never reported: not "Active", and not counted as on time on the Dashboard
-		} else {
-			$status = 'active';
-		}
+		$status = sourceweb_worker_row_status( (bool) $w['planned'], (bool) $last, $k ); // never reported is "waiting", not "Active"
 		$out[] = $w + array(
 			'last'   => $last,
 			'status' => $status,

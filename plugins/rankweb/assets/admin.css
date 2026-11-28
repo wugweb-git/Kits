@@ -27,8 +27,8 @@ body.rankweb-shell-screen .rankweb-dash-grid {
 }
 
 /* A chart with few days or types: the shell stretches the bars over the whole width (two bars are two huge slabs).
-   Each bar keeps a sensible width: the drawing is as wide as its bars need (about 2.5rem each, at least 8rem), at most
-   the card. --rankweb-bars is set from the number of points in src/index.js. */
+   The drawing is one slot wide per point (src/chart-layout.js sets --rankweb-chart-width), at most the card, so a bar
+   keeps the same width however few there are. */
 body.rankweb-shell-screen .rankweb-chart .kits-shell-chart svg {
-	width: min( 100%, max( 8rem, calc( var( --rankweb-bars, 1 ) * 2.5rem ) ) );
+	width: min( 100%, var( --rankweb-chart-width, 6rem ) );
 }

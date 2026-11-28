@@ -265,6 +265,102 @@ function insightweb_dash_shape( array $r, array $links ): array {
 }
 
 /**
+ * The verdict on the daily jobs, from the sources' own states and nowhere else: the headline, the line under it and
+ * the tone. A source counts as running when its last run was good, as failing when it has a problem, and as waiting
+ * when it has never run.
+ *
+ * @param array $sources Rows from insightweb_seo_dash_sources(): name, status, problem.
+ * @return array{state:string,value:string,sub:string,tone:string,total:int,ran:int,failing:int,waiting:int} state is none (no source), unrun, failing, partial or ok.
+ */
+function insightweb_health_verdict( array $sources ): array {
+	$total   = count( $sources );
+	$need    = array_values( array_filter( $sources, fn( $s ) => ! empty( $s['problem'] ) ) );
+	$failing = count( $need );
+	$ran     = count( array_filter( $sources, fn( $s ) => 'ok' === ( $s['status'] ?? '' ) && empty( $s['problem'] ) ) );
+	$waiting = count( array_filter( $sources, fn( $s ) => 'notrun' === ( $s['status'] ?? '' ) && empty( $s['problem'] ) ) );
+	$n       = fn( $v ) => number_format_i18n( (int) $v );
+	$out     = array(
+		'state'   => 'ok',
+		'value'   => '',
+		'sub'     => '',
+		'tone'    => '',
+		'total'   => $total,
+		'ran'     => $ran,
+		'failing' => $failing,
+		'waiting' => $waiting,
+	);
+	if ( $failing ) {
+		$out['state'] = 'failing';
+		/* translators: %s: number of sources. */
+		$out['value'] = sprintf( _n( '%s needs attention', '%s need attention', $failing, 'insightweb' ), $n( $failing ) );
+		/* translators: 1: sources that have run, 2: all sources, 3: sources failing, 4: their names. */
+		$out['sub']  = sprintf( __( '%1$s of %2$s have run, %3$s failing: %4$s', 'insightweb' ), $n( $ran ), $n( $total ), $n( $failing ), implode( ', ', wp_list_pluck( $need, 'name' ) ) );
+		$out['tone'] = in_array( 'failed', wp_list_pluck( $need, 'status' ), true ) ? 'error' : 'warn';
+	} elseif ( 0 === $total ) {
+		$out['state'] = 'none';
+		$out['value'] = __( 'No sources to check', 'insightweb' );
+	} elseif ( 0 === $ran ) {
+		$out['state'] = 'unrun';
+		$out['value'] = __( 'No source has run yet', 'insightweb' );
+		/* translators: %s: number of sources. */
+		$out['sub'] = sprintf( _n( '%s source is waiting for its first run', '%s sources are waiting for their first run', $total, 'insightweb' ), $n( $total ) );
+	} elseif ( $ran < $total ) {
+		$out['state'] = 'partial';
+		/* translators: 1: sources that have run, 2: all sources. */
+		$out['value'] = sprintf( __( '%1$s of %2$s have run', 'insightweb' ), $n( $ran ), $n( $total ) );
+		/* translators: %s: number of sources. */
+		$out['sub'] = sprintf( _n( '%s is still waiting for its first run', '%s are still waiting for their first run', $waiting, 'insightweb' ), $n( $waiting ) );
+	} else {
+		$out['value'] = __( 'All working', 'insightweb' );
+		/* translators: %s: number of sources. */
+		$out['sub'] = sprintf( _n( '%s source checked', '%s sources checked', $total, 'insightweb' ), $n( $total ) );
+	}
+	return $out;
+}
+
+/**
+ * The value and line of the Last Search Console import tile when no import time is stored (with a time the tile shows
+ * the time). "Never" only stands where nothing else on the screen contradicts it: beside stored figures the tile says
+ * the time was not recorded and names the date the figures run to.
+ *
+ * @param int    $ok          Time of the last good import, 0 when none is logged.
+ * @param string $upto        Date (Y-m-d) the run log says the figures run to, or ''.
+ * @param bool   $figures     True when the Dashboard shows stored figures.
+ * @param string $figures_end Date (Y-m-d) of the newest stored figures, or ''.
+ * @return array{value:string,sub:string}
+ */
+function insightweb_import_tile_text( int $ok, string $upto, bool $figures, string $figures_end = '' ): array {
+	$day = fn( string $d ) => wp_date( 'j M Y', strtotime( $d . ' 12:00:00' ) );
+	if ( '' !== $upto ) {
+		/* translators: %s: date. */
+		$sub = sprintf( __( 'Figures up to %s', 'insightweb' ), $day( $upto ) );
+		return array(
+			'value' => $ok ? '' : __( 'Not recorded', 'insightweb' ), // figures run to a date, so an import did happen
+			'sub'   => $sub,
+		);
+	}
+	if ( $ok ) {
+		return array(
+			'value' => '',
+			'sub'   => __( 'Daily at 07:10', 'insightweb' ),
+		);
+	}
+	if ( $figures ) {
+		return array(
+			'value' => __( 'Not recorded', 'insightweb' ),
+			'sub'   => '' !== $figures_end
+				/* translators: %s: date. */
+				? sprintf( __( 'The figures shown run up to %s; the time of the import was not stored.', 'insightweb' ), $day( $figures_end ) )
+				: __( 'The time of the import is not stored.', 'insightweb' ),
+		);
+	}
+	return array(
+		'value' => __( 'Never', 'insightweb' ),
+		'sub'   => __( 'No import is logged yet. It runs daily at 07:10.', 'insightweb' ),
+	);
+}
+
+/**
  * The two health tiles and the sources list, from the run log (stored state; nothing is counted here).
  *
  * @param array  $sources Rows from insightweb_seo_dash_sources(): name, last, status, problem, why.
@@ -272,9 +368,10 @@ function insightweb_dash_shape( array $r, array $links ): array {
  * @param string $state   The Search Console source's status (failed, late, refused, notrun, ok).
  * @param array  $links   overview, settings: addresses of the current tabs.
  * @param bool   $figures True when the Dashboard shows stored figures; with no import time stored the tile then says so
- *                        neutrally instead of "Never" beside figures.
+ *                        instead of "Never" beside figures.
+ * @param string $figures_end Date (Y-m-d) of the newest stored figures, or ''.
  */
-function insightweb_health_shape( array $sources, array $gsc, string $state, array $links, bool $figures = false ): array {
+function insightweb_health_shape( array $sources, array $gsc, string $state, array $links, bool $figures = false, string $figures_end = '' ): array {
 	$words = array(
 		'failed'  => __( 'Failed', 'insightweb' ),
 		'late'    => __( 'Late', 'insightweb' ),
@@ -289,51 +386,29 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 	$need  = array_values( array_filter( $sources, fn( $s ) => ! empty( $s['problem'] ) ) );
 	$ok    = (int) ( $gsc['ok'] ?? 0 );
 	$upto  = (string) ( $gsc['info']['up_to'] ?? '' );
-	$sub   = '' !== $upto
-		/* translators: %s: date. */
-		? sprintf( __( 'Figures up to %s', 'insightweb' ), wp_date( 'j M Y', strtotime( $upto . ' 12:00:00' ) ) )
-		: __( 'Daily at 07:10', 'insightweb' );
+	$verdict = insightweb_health_verdict( $sources );
+	$import  = insightweb_import_tile_text( $ok, $upto, $figures, $figures_end );
 	if ( ! empty( $gsc['error']['message'] ) && 'failed' === $state ) {
-		$sub = (string) $gsc['error']['message'];
-	} elseif ( ! $ok && '' === $upto ) {
-		// No run is logged: say so, so figures beside this tile are not read as an import that happened. With figures on the
-		// screen "never" would contradict them: the time was simply not stored.
-		$sub = $figures
-			? __( 'The time of the import is not stored.', 'insightweb' )
-			: __( 'No import is logged yet. It runs daily at 07:10.', 'insightweb' );
+		$import['sub'] = (string) $gsc['error']['message'];
 	}
-	$good   = count( array_filter( $sources, fn( $s ) => 'ok' === ( $s['status'] ?? '' ) ) );
-	$waiting = count( array_filter( $sources, fn( $s ) => 'notrun' === ( $s['status'] ?? '' ) ) );
 	$tiles = array(
 		array(
 			'key'   => 'import',
 			'label' => __( 'Last Search Console import', 'insightweb' ),
-			'value' => $ok ? wp_date( 'j M, H:i', $ok ) : ( $figures ? '–' : __( 'Never', 'insightweb' ) ),
+			'value' => $ok ? wp_date( 'j M, H:i', $ok ) : $import['value'],
 			'delta' => '',
-			'sub'   => $sub,
+			'sub'   => $import['sub'],
 			'href'  => $links['settings'] ?? '',
 			'tone'  => $tones[ $state ] ?? '',
 		),
 		array(
 			'key'   => 'jobs',
 			'label' => __( 'Daily jobs', 'insightweb' ),
-			'value' => $need
-				/* translators: %s: number of sources. */
-				? sprintf( _n( '%s needs attention', '%s need attention', count( $need ), 'insightweb' ), number_format_i18n( count( $need ) ) )
-				: ( $good ? __( 'All working', 'insightweb' ) : __( 'Not run yet', 'insightweb' ) ),
+			'value' => $verdict['value'],
 			'delta' => '',
-			'sub'   => $need
-				? implode( ', ', wp_list_pluck( $need, 'name' ) )
-				: ( ! $good
-					/* translators: %s: number of sources. */
-					? sprintf( _n( '%s source is waiting for its first run', '%s sources are waiting for their first run', $waiting ? $waiting : count( $sources ), 'insightweb' ), number_format_i18n( $waiting ? $waiting : count( $sources ) ) )
-					: ( $waiting
-						/* translators: 1: sources with a good run, 2: all sources. */
-						? sprintf( __( '%1$s of %2$s sources have run; the rest are waiting', 'insightweb' ), number_format_i18n( $good ), number_format_i18n( count( $sources ) ) )
-						/* translators: %s: number of sources. */
-						: sprintf( _n( '%s source checked', '%s sources checked', count( $sources ), 'insightweb' ), number_format_i18n( count( $sources ) ) ) ) ),
+			'sub'   => $verdict['sub'],
 			'href'  => $links['overview'] ?? '',
-			'tone'  => $need ? ( in_array( 'failed', wp_list_pluck( $need, 'status' ), true ) ? 'error' : 'warn' ) : '',
+			'tone'  => $verdict['tone'],
 		),
 	);
 	$rows  = array();
@@ -394,7 +469,7 @@ function insightweb_dashboard_payload(): array {
 		'atText'   => ! empty( $c['at'] ) ? wp_date( 'j M Y, H:i', (int) $c['at'] ) : '',
 		'endText'  => '' !== $end ? wp_date( 'j M Y', strtotime( $end . ' 12:00:00' ) ) : '',
 		'ranges'   => (object) $ranges,
-		'health'   => insightweb_health_shape( insightweb_seo_dash_sources(), (array) ( $runs['gsc'] ?? array() ), $state, $links, $figures ),
+		'health'   => insightweb_health_shape( insightweb_seo_dash_sources(), (array) ( $runs['gsc'] ?? array() ), $state, $links, $figures, $end ),
 		'countries' => function_exists( 'insightweb_country_list' ) ? insightweb_country_list() : array(),
 		'links'    => $links,
 	);

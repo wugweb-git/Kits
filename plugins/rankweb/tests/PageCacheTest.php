@@ -47,6 +47,18 @@ final class PageCacheTest extends PHPUnit\Framework\TestCase {
 		$this->assertFalse( RankWeb_Page_Cache::storable_page( array( 'status' => 200, 'html' => '<html><!-- rankweb-no-cache --></html>' ) ) );
 	}
 
+	public function testDynamicPagesAreNeverStored(): void {
+		$page = '<html><body>Hello</body></html>';
+		$this->assertFalse( RankWeb_Page_Cache::is_dynamic( false, $page ), 'a plain page is not dynamic' );
+		$this->assertTrue( RankWeb_Page_Cache::is_dynamic( true, $page ), 'a cart, checkout or account page is dynamic' );
+		$this->assertTrue( RankWeb_Page_Cache::is_dynamic( false, '<html><form><input name="_wpnonce" value="abc"></form></html>' ), 'a form nonce makes it dynamic' );
+		$this->assertTrue( RankWeb_Page_Cache::is_dynamic( false, '<html><a href="?_WPNONCE=1">x</a></html>' ), 'the nonce is found in any letter case' );
+		$ok = array( 'status' => 200, 'html' => $page );
+		$this->assertTrue( RankWeb_Page_Cache::storable_page( $ok + array( 'is_dynamic' => false ) ) );
+		$this->assertFalse( RankWeb_Page_Cache::storable_page( $ok + array( 'is_dynamic' => true ) ), 'is_dynamic keeps a page out of the cache' );
+		$this->assertFalse( RankWeb_Page_Cache::storable_page( array( 'status' => 200, 'html' => '<html><input name="_wpnonce"></html>', 'is_dynamic' => RankWeb_Page_Cache::is_dynamic( false, '<html><input name="_wpnonce"></html>' ) ) ) );
+	}
+
 	public function testFileNamesAreHashesAndAgeIsChecked(): void {
 		$a = RankWeb_Page_Cache::file_name( 'Example.org', '/a/' );
 		$this->assertSame( $a, RankWeb_Page_Cache::file_name( 'example.org', '/a' ) );

@@ -6,7 +6,11 @@
  * through, so the daily run asks once more for date + country and stores those rows (metric `c`, the country's
  * three-letter code in the page column, as Search Console writes it). A country on the Dashboard is those rows added up
  * for the chosen days, with the same "compare only with a fully stored window before" rule as the site's figures.
- * Pages and searches are not split by country: that would need a request for every country on every day.
+ * Pages and searches by country (1.5.0): two more requests, date + country + page and date + country + query. Search
+ * Console answers them as one row per combination, so only the most-shown rows of a day are kept (see
+ * INSIGHTWEB_COUNTRY_DETAIL_ROWS): metric `cp` (page column: the code, then the site path) and metric `cq` (keyword
+ * id of an already stored search, the code in the page column). A country's top pages and searches are those rows
+ * added up; they cover the stored rows only, so they need not add up to the country's totals.
  *
  * @package insightweb
  */
@@ -17,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The most countries listed in the Dashboard's country choice. */
 const INSIGHTWEB_COUNTRY_LIMIT = 40;
+
+/** Rows kept per day for each of the two detail metrics (the ones with the most impressions). */
+const INSIGHTWEB_COUNTRY_DETAIL_ROWS = 500;
 
 /** Days of stored country rows the country choice is ranked over. */
 const INSIGHTWEB_COUNTRY_RANK_DAYS = 90;
@@ -125,6 +132,80 @@ function insightweb_country_store_rows( array $rows ): array {
 }
 
 /**
+ * The page rows of one day by country as the daily run stores them: [ 0, the code then the site path, 'cp', clicks,
+ * impressions, position ]. Pure. Rows with no valid code or a page off this site are left out; the
+ * INSIGHTWEB_COUNTRY_DETAIL_ROWS with the most impressions are kept.
+ *
+ * @param array    $rows    Search Console rows for date + country + page: [ [ date, country, page ], clicks, impressions, position ].
+ * @param callable $to_path Full address to site path ('' for a page that is not on this site).
+ * @return array[]
+ */
+function insightweb_country_page_store_rows( array $rows, callable $to_path ): array {
+	$out = array();
+	foreach ( $rows as $r ) {
+		$code = insightweb_country_code( $r[0][1] ?? '' );
+		$path = '' === $code ? '' : (string) $to_path( (string) ( $r[0][2] ?? '' ) );
+		if ( '' !== $path ) {
+			$out[] = array( 0, $code . $path, 'cp', (int) $r[1], (int) $r[2], (float) $r[3] );
+		}
+	}
+	usort( $out, fn( $a, $b ) => $b[4] <=> $a[4] );
+	return array_slice( $out, 0, INSIGHTWEB_COUNTRY_DETAIL_ROWS );
+}
+
+/**
+ * The search rows of one day by country: [ keyword id, the code, 'cq', clicks, impressions, position ]. Pure. Only
+ * searches that already have a stored keyword record are kept (no new records are made for them).
+ *
+ * @param array    $rows  Search Console rows for date + country + query: [ [ date, country, query ], clicks, impressions, position ].
+ * @param callable $id_of Query text to its keyword id (0 when it has none).
+ * @return array[]
+ */
+function insightweb_country_query_store_rows( array $rows, callable $id_of ): array {
+	$out = array();
+	foreach ( $rows as $r ) {
+		$code = insightweb_country_code( $r[0][1] ?? '' );
+		$id   = '' === $code ? 0 : (int) $id_of( (string) ( $r[0][2] ?? '' ) );
+		if ( $id > 0 ) {
+			$out[] = array( $id, $code, 'cq', (int) $r[1], (int) $r[2], (float) $r[3] );
+		}
+	}
+	usort( $out, fn( $a, $b ) => $b[4] <=> $a[4] );
+	return array_slice( $out, 0, INSIGHTWEB_COUNTRY_DETAIL_ROWS );
+}
+
+/**
+ * One country's top pages and top searches for a range, from the stored cp and cq rows.
+ *
+ * @param string $code Code from insightweb_country_code().
+ * @param string $from First day (Y-m-d).
+ * @param string $to   Last day (Y-m-d).
+ * @return array{pages:array,queries:array} Rows as [ title, clicks, impressions, position|null ], like the site's lists.
+ */
+function insightweb_country_top( string $code, string $from, string $to ): array {
+	global $wpdb;
+	$out = array(
+		'pages'   => array(),
+		'queries' => array(),
+	);
+	$code = insightweb_country_code( $code );
+	if ( '' === $code ) {
+		return $out;
+	}
+	$o = insightweb_si_table( 'obs' );
+	$k = insightweb_si_table( 'keywords' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a small read of the plugin's own table.
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT SUBSTRING(page, 4) path, SUM(clicks) c, SUM(impr) i, SUM(pos * impr) / NULLIF(SUM(impr), 0) p FROM %i WHERE src = 'gsc' AND metric = 'cp' AND period = 'day' AND LEFT(page, 3) = %s AND d BETWEEN %s AND %s GROUP BY page_key, page ORDER BY c DESC, i DESC LIMIT %d", $o, $code, $from, $to, INSIGHTWEB_DASH_TOP ) ) as $r ) {
+		$out['pages'][] = array( (string) $r->path, (int) $r->c, (int) $r->i, null === $r->p ? null : round( (float) $r->p, 1 ) );
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a small read of the plugin's own tables.
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT k.label, SUM(o.clicks) c, SUM(o.impr) i, SUM(o.pos * o.impr) / NULLIF(SUM(o.impr), 0) p FROM %i o JOIN %i k ON k.id = o.kw_id WHERE o.src = 'gsc' AND o.metric = 'cq' AND o.period = 'day' AND o.page = %s AND o.d BETWEEN %s AND %s GROUP BY o.kw_id, k.label ORDER BY c DESC, i DESC LIMIT %d", $o, $k, $code, $from, $to, INSIGHTWEB_DASH_TOP ) ) as $r ) {
+		$out['queries'][] = array( (string) $r->label, (int) $r->c, (int) $r->i, null === $r->p ? null : round( (float) $r->p, 1 ) );
+	}
+	return $out;
+}
+
+/**
  * The countries to choose from: the ones with the most clicks over the last 90 stored days.
  *
  * @return array[] Each: code, name, clicks (a number), impr.
@@ -215,8 +296,11 @@ function insightweb_country_figures( string $code ): ?array {
 				$row['chart'][ $d ] = $v[0];
 			}
 		}
-		$shaped         = insightweb_dash_shape( $row, $links );
-		$shaped['tiles'] = array_values( array_filter( $shaped['tiles'], fn( $t ) => in_array( $t['key'], array( 'clicks', 'impr', 'ctr', 'pos' ), true ) ) ); // pages and searches are not split by country
+		$top             = insightweb_country_top( $code, $from, $end );
+		$row['topPages']   = $top['pages'];
+		$row['topQueries'] = $top['queries'];
+		$shaped          = insightweb_dash_shape( $row, $links );
+		$shaped['tiles'] = array_values( array_filter( $shaped['tiles'], fn( $t ) => in_array( $t['key'], array( 'clicks', 'impr', 'ctr', 'pos' ), true ) ) ); // the counts of pages and searches are not kept by country
 		$ranges[ (string) $n ] = $shaped;
 	}
 	return array(

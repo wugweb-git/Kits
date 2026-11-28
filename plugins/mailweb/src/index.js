@@ -383,7 +383,7 @@ function Mailboxes( { data } ) {
 			{ 0 === data.boxes.length ? (
 				<EmptyState
 					title={ __(
-						'No mailboxes yet. An administrator adds the Mail API token in Settings.',
+						'Not connected: no mailboxes yet. An administrator chooses a mail provider (Hostinger Mail API or Generic IMAP) under Settings → Mail provider.',
 						'mailweb'
 					) }
 				/>
@@ -874,7 +874,7 @@ function MailboxesGroup( { group, onSaved, onDirty } ) {
 			{ 0 === group.boxes.length && (
 				<EmptyState
 					title={ __(
-						'No mailboxes yet: add the Mail API token under Connected services.',
+						'No mailboxes yet: choose a mail provider under Connected services.',
 						'mailweb'
 					) }
 				/>
@@ -995,7 +995,7 @@ function ProfilesGroup( { group, onSaved, onDirty } ) {
 			{ 0 === group.profiles.length && (
 				<EmptyState
 					title={ __(
-						'No addresses yet: add the Mail API token under Connected services.',
+						'No addresses yet: choose a mail provider under Connected services.',
 						'mailweb'
 					) }
 				/>

@@ -23,6 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/class-aw-video.php';
+require_once __DIR__ . '/class-rankweb-site-tags.php';
 
 const RANKWEB_VIDEO_META  = '_aw_videos';
 const RANKWEB_VIDEO_JOB   = 'rankweb_video_sync';
@@ -330,8 +331,7 @@ add_filter(
 		if ( ! rankweb_video_types() ) {
 			return $txt;
 		}
-		$line = 'Sitemap: ' . rankweb_video_sitemap_url();
-		return false !== strpos( (string) $txt, $line ) ? $txt : rtrim( (string) $txt ) . "\n" . $line . "\n";
+		return RankWeb_Site_Tags::sitemap_line( (string) $txt, rankweb_video_sitemap_url() );
 	},
 	61
 );

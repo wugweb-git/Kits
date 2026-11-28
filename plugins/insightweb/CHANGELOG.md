@@ -2,6 +2,12 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- The Daily jobs headline comes from one function and says what the sources did ("No source has run yet", "4 of 9 have run", "2 need attention: 5 of 9 have run, 2 failing", "All working" only when every source ran).
+- The Last Search Console import tile never says "Never" beside figures: it says the time was not recorded and names the date the figures run to.
+- The country choice now also splits Top pages and Top searches: the daily run stores date + country + page and date + country + query as metrics cp and cq (each day's 500 most-shown rows; searches only when they already have a keyword record), schema version 4, and the country route returns the lists. Lists cover stored rows, so they may not add up to the country totals.
+
 ## 1.4.4
 
 - Constants carry the plugin's own prefix: every site-set constant (the eight numbers, the service keys, the score floor) is now INSIGHTWEB_*; wp-config.php and site code that set the earlier names map them to these. Nothing stored changes (option values keep their earlier key names), so no migration. The post types of the focus-keyphrase sync come from the filter insightweb_seo_item_types.

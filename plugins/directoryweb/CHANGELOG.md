@@ -4,6 +4,8 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Claims: a stray "0" no longer prints above the Claims list (the open-claim panel is drawn only when a claim is open; already fixed in 1.5.2, checked in src and build).
+- Claims: a claim stored with an older status key (for example accepted or declined) is listed, filtered and counted as approved, rejected or pending on read, for form, old-form and native claims alike; stored data is not rewritten.
 - Plugin Check: every constant carries the plugin's own prefix (`DIRECTORYWEB_`). Stored names are unchanged. The days before a Claimed listing is checked again are read from `DIRECTORYWEB_REVERIFY_DAYS` (default 180); a site that used another name maps it in its site layer.
 
 ## 1.5.4

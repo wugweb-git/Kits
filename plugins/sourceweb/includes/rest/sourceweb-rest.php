@@ -308,10 +308,11 @@ function sourceweb_dashboard_payload(): array {
 		$w = (array) ( $c['workers'] ?? array() );
 		if ( $w || $counting ) {
 			$p       = (array) ( $w['problems'] ?? array() );
-			$total   = (int) ( $w['total'] ?? 0 );
-			$rep     = (int) ( $w['reporting'] ?? $total ); // Only workflows that have reported can be on time or late.
-			$on_time = (int) ( $w['on_time'] ?? max( 0, $rep - count( $p ) ) ); // from sourceweb_workers_health(), as the Workers screen
-			if ( ! $counting && $total && 'problems' !== ( $w['state'] ?? '' ) && 0 === $rep ) {
+			$verdict = sourceweb_workers_verdict( $w ); // the state and tone come from the shared health, never from the list here
+			$total   = $verdict['total'];
+			$rep     = $verdict['reporting']; // Only workflows that have reported can be on time or late.
+			$on_time = $verdict['on_time'];
+			if ( ! $counting && $total && 'waiting' === $verdict['state'] ) {
 				/* translators: %s: number of workflows. */
 				$wv  = sprintf( __( '0 of %s reporting', 'sourceweb' ), $num( $total ) );
 				$wsb = __( 'Waiting for the first report', 'sourceweb' );
@@ -319,11 +320,11 @@ function sourceweb_dashboard_payload(): array {
 			} else {
 				/* translators: 1: on time, 2: workflows that have reported. */
 				$wv  = sprintf( __( '%1$s of %2$s', 'sourceweb' ), $num( $on_time ), $num( $rep ) );
-				$wsb = $p
+				$wsb = 'problems' === $verdict['state']
 					? implode( ' ', array_slice( $p, 0, 2 ) )
 					/* translators: 1: workflows that have reported, 2: all workflows. */
 					: sprintf( __( '%1$s of %2$s have reported; every one that reports is on time', 'sourceweb' ), $num( $rep ), $num( $total ) );
-				$wt  = $p ? 'warn' : '';
+				$wt  = $verdict['tone'];
 			}
 			$tiles[] = array(
 				'key'    => 'workers',

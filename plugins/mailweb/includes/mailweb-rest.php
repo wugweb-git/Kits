@@ -913,6 +913,30 @@ function mailweb_rest_save_group( WP_REST_Request $r ) {
 /** Connected services: the Mail API, incoming mail per mailbox, site sending (SMTP) and the FluentCRM feed. */
 function mailweb_services(): array {
 	$boxes = mailweb_all_boxes();
+	$out   = array();
+	$prov  = mailweb_provider_state();
+	$out[] = array(
+		'slug'    => 'provider',
+		'kind'    => 'provider',
+		'name'    => __( 'Mail provider', 'mailweb' ),
+		'status'  => $prov['configured'] ? $prov['label'] : __( 'Not connected', 'mailweb' ),
+		'tone'    => $prov['configured'] ? '' : 'warn',
+		/* translators: %s: the address of the Mail provider screen. */
+		'summary' => $prov['configured'] ? sprintf( __( 'Where MailWeb reads your mail. Change it at %s', 'mailweb' ), mailweb_provider_url() ) : $prov['message'] . ' ' . mailweb_provider_url(),
+		'route'   => 'services/provider',
+	);
+	if ( 'imap' === $prov['kind'] ) {
+		return array_merge( $out, array_values( array_filter( mailweb_services_rest( $boxes ), fn( $s ) => in_array( $s['kind'], array( 'smtp', 'fluentcrm' ), true ) ) ) );
+	}
+	return array_merge( $out, mailweb_services_rest( $boxes ) );
+}
+
+/**
+ * The services below the Mail provider row: the Hostinger Mail API, incoming mail per mailbox, site sending and the CRM feed.
+ *
+ * @param array $boxes Mailboxes (key => address).
+ */
+function mailweb_services_rest( array $boxes ): array {
 	$token = mailweb_secret_state( 'api_token' );
 	$ids   = 'unset' !== $token ? (array) get_option( 'mailweb_box_ids', array() ) : array();
 	if ( 'unset' === $token ) {

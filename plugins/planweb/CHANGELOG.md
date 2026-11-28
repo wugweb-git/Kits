@@ -2,6 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- Drag a Timeline marker to another day to change an entry's date (it moves at once and goes back with the reason if the save fails); a Move form with an entry list and a date field does the same from the keyboard or a phone. Only the date is sent to the existing entry route (now a date alone is accepted), and the route still checks that the user may edit that entry.
+
 ## 0.7.4
 
 - Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.

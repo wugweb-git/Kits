@@ -28,7 +28,7 @@ Beside Rank Math: Rank Math prints the page head and RankWeb prints none of it a
 * Video SEO: YouTube and Vimeo detection from content, a VideoObject in the schema, and a video sitemap.
 * Custom schema: a per-item JSON-LD box, Speakable, about and mentions, import from a URL, and a Rich Results Test link.
 * Bulk work: SEO columns and filters on the list screens, Quick Edit and Bulk Edit, and a CSV export and import of the SEO fields. Image find-and-replace across alt, title and caption, and fill missing captions.
-* Redirect tools: CSV export and import of Rank Math's redirect list, a 404-log export, and an Apache .htaccess block. RankWeb has no redirect list of its own: these tools work only with Rank Math's Redirections module on, and on any other site they do nothing and say so on the screen.
+* Redirects: with Rank Math's Redirections module on, CSV export and import of Rank Math's list, its 404-log export and an Apache .htaccess block. Without Rank Math, RankWeb keeps and serves its own redirect list (exact paths and patterns; 301, 302, 307, 308, 410 and 451; loop guards; an allowed-hosts list for other sites) with an editable screen, CSV import and export, and an optional 404 log (path and count only, no visitor data, off by default).
 * Agent tools: RankWeb's work as WordPress abilities (the Abilities API) for AI agents through the MCP adapter; reads by default, writes opt-in.
 * A password-protected item is kept out of search.
 * llms.txt, Open Graph details, share images and a watchdog for the sitemap.
@@ -52,7 +52,7 @@ No. With Rank Math active, RankWeb adds only what Rank Math does not do or keeps
 
 = Does it work without Rank Math? =
 
-Yes, for the basics: the SEO title and description from the editor sidebar, Open Graph and Twitter tags, structured data, noindex and the sitemap exclusion. Rank Math's own analysis, redirect list and schema bridge need Rank Math and stay off without it.
+Yes, for the basics: the SEO title and description from the editor sidebar, Open Graph and Twitter tags, structured data, noindex and the sitemap exclusion. Rank Math's own analysis and schema bridge need Rank Math and stay off without it. Redirects work without it: RankWeb keeps its own list (Redirect tools); with Rank Math active the one list stays Rank Math's.
 
 = Which SEO plugin prints my page head? =
 
@@ -132,6 +132,9 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 
 = 2.3.6 =
 - Import columns: a site that keeps SEO values in its own meta keys (a Notion sync, a script) lists its prefixes with the `rankweb_import_prefixes` filter, and the title, description, focus keyword, canonical address, share image and noindex it stores are copied into the SEO plugin's fields when saved. The source keys are never deleted. Does nothing until a site opts in.
+
+= Unreleased =
+* Redirects without Rank Math: RankWeb keeps its own redirect list (a table of its own), serves it on page views (exact path first, then patterns; a chain is answered with one redirect; a loop or a chain over four gets none; the admin, login, REST and cron addresses are never touched; 410 and 451 print their status), and edits it on the Redirect tools screen (add, edit, switch on or off, delete, search, pages, CSV import and export). With Rank Math's Redirections on, the list stays Rank Math's. A redirect to another site needs that host in Settings → Redirect tools. An optional 404 log (off by default) keeps the path and a count only. Delete data on uninstall removes both tables, after the backup.
 
 = 2.3.5 =
 * /news-sitemap.xml is answered only on a site that has News items (aw_news); on any other site with Rank Math active it no longer returns an empty sitemap.

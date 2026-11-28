@@ -122,3 +122,10 @@
 .planweb-scroll { max-width: 100%; overflow-x: auto; }
 .planweb-scroll > table { margin: 0; }
 .planweb-scroll > .planweb-month { min-width: 640px; }
+
+/* Timeline drag and drop: the lane being dropped on is outlined, the marker being dragged is faded. */
+.planweb-timeline-track.is-drop { outline: 2px dashed #2271b1; outline-offset: -2px; background: #f0f6fc; }
+.planweb-timeline-mark.is-dragging { opacity: 0.4; }
+.planweb-timeline-mark[draggable="true"] { cursor: grab; }
+.planweb-move { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 8px; }
+.planweb-move select { max-width: 100%; }

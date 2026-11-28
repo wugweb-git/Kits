@@ -74,6 +74,7 @@ function get_posts( $q ) {
 $GLOBALS['applied'] = array();
 function directoryweb_claim_apply_field( $c, $key ) { $GLOBALS['applied'][] = $key . '=' . ( $c['propose'][ $key ] ?? '' ); return true; }
 
+require dirname( __DIR__ ) . '/includes/directoryweb-shape.php';
 require dirname( __DIR__ ) . '/includes/claim-native.php';
 
 $pass = 0; $fail = 0;

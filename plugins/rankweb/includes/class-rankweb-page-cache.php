@@ -71,6 +71,17 @@ final class RankWeb_Page_Cache {
 		return false !== stripos( $html, '</html>' ) && false === stripos( $html, 'rankweb-no-cache' );
 	}
 
+	/**
+	 * Whether a page is per-visitor and must never be stored: a cart, checkout or account page, or any page carrying a
+	 * form nonce (a stored nonce would be served to other visitors after it expires).
+	 *
+	 * @param bool   $commerce_page The request is a cart, checkout or account page.
+	 * @param string $html          The finished page.
+	 */
+	public static function is_dynamic( bool $commerce_page, string $html ): bool {
+		return $commerce_page || false !== stripos( $html, '_wpnonce' );
+	}
+
 	/** The file name for a page: a hash of the host and the path, so a path cannot name a file outside the folder. */
 	public static function file_name( string $host, string $path ): string {
 		return sha1( strtolower( $host ) . '|' . rtrim( $path, '/' ) ) . '.html';

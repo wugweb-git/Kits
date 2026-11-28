@@ -224,7 +224,7 @@ function Dashboard() {
 				<Field
 					label={ __( 'Country', 'insightweb' ) }
 					help={ __(
-						'Search Console figures for one country: clicks, impressions, click rate and position. Pages and searches are not split by country.',
+						'Search Console figures for one country: clicks, impressions, click rate and position, and its top pages and searches. The page and search lists use the most-shown rows stored each day, so they may not add up to the totals.',
 						'insightweb'
 					) }
 					render={ ( id, helpId ) => (
@@ -318,7 +318,7 @@ function Dashboard() {
 					/>
 				</SectionCard>
 			) }
-			{ ! data.counting && ! country && (
+			{ ! data.counting && ( ! country || bycountry ) && (
 				<>
 					<SectionCard
 						id="top-pages"

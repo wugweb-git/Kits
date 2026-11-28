@@ -50,7 +50,7 @@ function mailweb_home_body() {
 	$admin   = current_user_can( 'manage_options' );
 	$set     = fn( $label, $sub = 'incoming', $anchor = '' ) => $admin ? '<a href="' . esc_url( mailweb_settings_url( $sub, array(), $anchor ) ) . '">' . esc_html( $label ) . '</a>' : esc_html__( 'Administrators', 'mailweb' );
 	$boxes   = array_filter( (array) get_option( 'mailweb_box_addresses', array() ), 'is_email' );
-	$token   = '' !== mailweb_setting( 'api_token' );
+	$token   = mailweb_provider_ready();
 	$unread  = function_exists( 'mailweb_overview_unread' ) ? (int) mailweb_overview_unread() : 0;
 	$forms   = function_exists( 'mailweb_forms_unread' ) ? (int) mailweb_forms_unread() : 0;
 	$smtp    = function_exists( 'mailweb_smtp_settings' ) ? mailweb_smtp_settings() : array();
@@ -72,7 +72,7 @@ function mailweb_home_body() {
 			__( 'Mailboxes', 'mailweb' ),
 			__( 'Mailboxes found from the Mail API token; per mailbox "send from it", the default From, aliases.', 'mailweb' ),
 			$set( __( 'Settings → Incoming', 'mailweb' ), 'incoming', 'addresses' ),
-			$token ? mailweb_home_status( (bool) $boxes, sprintf( /* translators: 1: mailboxes, 2: aliases */ __( '%1$d mailboxes, %2$d aliases.', 'mailweb' ), count( $boxes ), $aliases ) ) : mailweb_home_status( false, __( 'No Mail API token.', 'mailweb' ) ),
+			$token ? mailweb_home_status( (bool) $boxes, sprintf( /* translators: 1: mailboxes, 2: aliases */ __( '%1$d mailboxes, %2$d aliases.', 'mailweb' ), count( $boxes ), $aliases ) ) : mailweb_home_status( false, mailweb_provider_state()['message'] ),
 		),
 		array(
 			__( 'Incoming mail (webhook)', 'mailweb' ),

@@ -10,6 +10,7 @@ import {
 	useState,
 } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { chartWidthRem } from './chart-layout';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
 	AppShell,
@@ -134,7 +135,7 @@ const TILE_GROUPS = [
 ];
 
 // The count the full bar height stands for at least: a chart of one or two small values (a new site) is short bars on an honest
-// scale, not full-height slabs. Bar width is capped in assets/admin.css.
+// scale, not full-height slabs. Bar width comes from src/chart-layout.js.
 const CHART_FLOOR = 5;
 
 // Metrics with a daily history worth a trend chart (unit shown in the screen-reader table).
@@ -417,7 +418,9 @@ function Dashboard( { view } ) {
 							<div
 								key={ m.metric }
 								className="rankweb-chart"
-								style={ { '--rankweb-bars': m.points.length } }
+								style={ {
+									'--rankweb-chart-width': `${ chartWidthRem( m.points.length ) }rem`,
+								} }
 							>
 								<MiniChart
 									label={ m.label }
@@ -444,7 +447,9 @@ function Dashboard( { view } ) {
 							<div
 								key={ t.key }
 								className="rankweb-chart"
-								style={ { '--rankweb-bars': t.dist.length } }
+								style={ {
+									'--rankweb-chart-width': `${ chartWidthRem( t.dist.length ) }rem`,
+								} }
 							>
 								<MiniChart
 									label={ t.label }

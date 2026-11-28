@@ -76,7 +76,7 @@ function mailweb_native_inbox( array $s ): void {
 	mailweb_native_open( __( 'MailWeb inbox', 'mailweb' ), 'inbox' );
 	$boxes = mailweb_all_boxes();
 	if ( ! $boxes ) {
-		wp_admin_notice( esc_html__( 'No mailbox yet. An administrator saves the Mail API token in MailWeb → Settings.', 'mailweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
+		wp_admin_notice( mailweb_not_connected_html() ?: esc_html__( 'No mailbox found yet. The provider is set up but reported no mailbox.', 'mailweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 		echo '</div>';
 		return;
 	}
@@ -107,7 +107,7 @@ function mailweb_native_inbox( array $s ): void {
 
 	$res = mailweb_list_rows( $s );
 	if ( ! empty( $res['failed'] ) ) {
-		wp_admin_notice( esc_html__( 'The Mail API could not be reached (token missing, not scoped to this mailbox, or the service is down).', 'mailweb' ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
+		wp_admin_notice( esc_html__( 'The mail server could not be reached (check the provider settings and the credentials, or the service may be down).', 'mailweb' ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
 	}
 	$cells = array();
 	foreach ( (array) $res['items'] as $m ) {

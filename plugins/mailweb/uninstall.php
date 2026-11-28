@@ -11,7 +11,7 @@
  * Options:
  *   mailweb_cap, mailweb_mailboxes, mailweb_default_from, mailweb_aliases, mailweb_profiles, mailweb_crm,
  *   mailweb_smtp, mailweb_api_token, mailweb_secret_<mailbox> (one per mailbox), mailweb_box_addresses,
- *   mailweb_box_ids, mailweb_stats, mailweb_send_log, mailweb_dashboard_log, mailweb_last, mailweb_last_error,
+ *   mailweb_box_ids, mailweb_provider_kind, mailweb_imap, mailweb_imap_pass (the generic IMAP provider), mailweb_stats, mailweb_send_log, mailweb_dashboard_log, mailweb_last, mailweb_last_error,
  *   mailweb_crm_done, mailweb_queue_db, mailweb_pause, mailweb_overview_last_<mailbox>, mailweb_delete_data,
  *   mailweb_sending (the three switches and the retention), mailweb_email_logs, mailweb_smtp_fallback,
  *   mailweb_delivery (log, alert and alert address switches), mailweb_alert_webhook (no longer used; removed if an older version saved it), mailweb_caps, mailweb_held_retry_removed, mailweb_retry_queue, mailweb_tenant_profiles
@@ -48,7 +48,7 @@ if ( ! get_option( 'mailweb_delete_data', 0 ) ) {
 
 global $wpdb;
 
-$mailweb_options = array( 'mailweb_cap', 'mailweb_mailboxes', 'mailweb_default_from', 'mailweb_aliases', 'mailweb_profiles', 'mailweb_crm', 'mailweb_smtp', 'mailweb_api_token', 'mailweb_box_addresses', 'mailweb_box_ids', 'mailweb_stats', 'mailweb_send_log', 'mailweb_dashboard_log', 'mailweb_last', 'mailweb_last_error', 'mailweb_crm_done', 'mailweb_queue_db', 'mailweb_pause', 'mailweb_delete_data', 'mailweb_sending', 'mailweb_email_logs', 'mailweb_smtp_fallback', 'mailweb_delivery', 'mailweb_alert_webhook', 'mailweb_caps', 'mailweb_held_retry_removed', 'mailweb_retry_queue', 'mailweb_tenant_profiles' );
+$mailweb_options = array( 'mailweb_cap', 'mailweb_mailboxes', 'mailweb_default_from', 'mailweb_aliases', 'mailweb_profiles', 'mailweb_crm', 'mailweb_smtp', 'mailweb_api_token', 'mailweb_box_addresses', 'mailweb_box_ids', 'mailweb_stats', 'mailweb_send_log', 'mailweb_dashboard_log', 'mailweb_last', 'mailweb_last_error', 'mailweb_crm_done', 'mailweb_queue_db', 'mailweb_pause', 'mailweb_delete_data', 'mailweb_sending', 'mailweb_email_logs', 'mailweb_smtp_fallback', 'mailweb_delivery', 'mailweb_alert_webhook', 'mailweb_caps', 'mailweb_held_retry_removed', 'mailweb_retry_queue', 'mailweb_tenant_profiles', 'mailweb_provider_kind', 'mailweb_imap', 'mailweb_imap_pass' );
 
 require_once __DIR__ . '/includes/uninstall-backup.php';
 if ( ! mailweb_uninstall_backup( 'mailweb', __DIR__ . '/mailweb.php', $mailweb_options, array( 'mailweb_secret_', 'mailweb_overview_last_' ), array( $wpdb->prefix . 'mailweb_queue' ) ) ) {
@@ -77,11 +77,15 @@ unset( $mailweb_transient );
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes options by prefix.
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 		$wpdb->esc_like( 'mailweb_secret_' ) . '%',
 		$wpdb->esc_like( 'mailweb_overview_last_' ) . '%',
 		$wpdb->esc_like( '_transient_mailweb_folders_' ) . '%',
+		$wpdb->esc_like( '_transient_mailweb_sent_refs_' ) . '%',
+		$wpdb->esc_like( '_transient_mailweb_imap_problems_' ) . '%',
 		$wpdb->esc_like( '_transient_timeout_mailweb_folders_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_mailweb_sent_refs_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_mailweb_imap_problems_' ) . '%',
 		$wpdb->esc_like( '_transient_mailweb_overview_' ) . '%',
 		$wpdb->esc_like( '_transient_timeout_mailweb_overview_' ) . '%'
 	)

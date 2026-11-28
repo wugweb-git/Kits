@@ -832,10 +832,11 @@ const WHEN = () => [
  * ticked. It follows the list's filters and the From / To dates; with no dates it shows eight weeks from this week's
  * Monday. Earlier and Later move the range by its own length.
  *
- * @param {Object} props
- * @param {Object} props.args The list's arguments (type, status, owner, channel, date_from, date_to).
+ * @param {Object}   props
+ * @param {Object}   props.args    The list's arguments (type, status, owner, channel, date_from, date_to).
+ * @param {Function} props.onMoved Called after an entry's date was changed, so the list above can reload.
  */
-function Timeline( { args } ) {
+function Timeline( { args, onMoved } ) {
 	const [ range, setRange ] = useState( {
 		date_from: args.date_from || '',
 		date_to: args.date_to || '',
@@ -881,6 +882,138 @@ function Timeline( { args } ) {
 			date_from: fmt( from + step ),
 			date_to: fmt( from + step + ( data.days - 1 ) * day ),
 		} );
+	};
+	const [ moveMsg, setMoveMsg ] = useState( null );
+	const [ moveId, setMoveId ] = useState( '' );
+	const [ moveDate, setMoveDate ] = useState( '' );
+	const [ dragging, setDragging ] = useState( 0 );
+	const [ over, setOver ] = useState( '' );
+	const [ moving, setMoving ] = useState( false );
+	const marks = data
+		? data.lanes.flatMap( ( lane ) =>
+				lane.marks.map( ( m ) => ( { ...m, lane: lane.type } ) )
+			)
+		: [];
+
+	/**
+	 * Change one entry's date. The marker moves at once; when the server refuses, it goes back and the reason is said
+	 * (the same words for a drop and for the Move form). Only the date is sent: the route keeps every other field.
+	 *
+	 * @param {number} id   Entry.
+	 * @param {string} date Y-m-d.
+	 */
+	const moveTo = ( id, date ) => {
+		const mark = marks.find( ( m ) => m.id === id );
+		if ( ! mark || ! mark.canEdit || moving ) {
+			return;
+		}
+		if ( mark.iso === date ) {
+			setMoveMsg( {
+				tone: 'info',
+				text: __( 'The entry is already on that date.', 'planweb' ),
+			} );
+			return;
+		}
+		const before = data;
+		const inRange = date >= data.from && date <= data.to;
+		const dayMs = 86400000;
+		const day = Math.round(
+			( new Date( date + 'T12:00:00Z' ) -
+				new Date( data.from + 'T12:00:00Z' ) ) /
+				dayMs
+		);
+		// Optimistic: the marker moves along its lane (it leaves the range when the new date is outside it).
+		setData( ( d ) => ( {
+			...d,
+			lanes: d.lanes
+				.map( ( lane ) => ( {
+					...lane,
+					marks: lane.marks
+						.map( ( m ) =>
+							m.id === id
+								? {
+										...m,
+										iso: date,
+										date,
+										left: ( ( day + 0.5 ) / d.days ) * 100,
+									}
+								: m
+						)
+						.filter( ( m ) => m.id !== id || inRange ),
+				} ) )
+				.filter( ( lane ) => lane.marks.length ),
+		} ) );
+		setMoving( true );
+		setMoveMsg( null );
+		apiFetch( {
+			path: path( `entries/${ id }` ),
+			method: 'POST',
+			data: { date },
+		} )
+			.then( ( r ) => {
+				setMoveMsg( {
+					tone: 'success',
+					text: sprintf(
+						/* translators: 1: entry title, 2: new date (Y-m-d). */
+						__( '%1$s moved to %2$s.', 'planweb' ),
+						mark.title,
+						date
+					),
+				} );
+				setMoveId( '' );
+				setMoveDate( '' );
+				load();
+				if ( onMoved ) {
+					onMoved( r );
+				}
+			} )
+			.catch( ( e ) => {
+				setData( before ); // Revert: the entry is still on its old date.
+				setMoveMsg( {
+					tone: 'error',
+					text: sprintf(
+						/* translators: 1: entry title, 2: the reason. */
+						__( '%1$s was not moved: %2$s', 'planweb' ),
+						mark.title,
+						errText( e )
+					),
+				} );
+			} )
+			.finally( () => setMoving( false ) );
+	};
+	const dropOn = ( e ) => {
+		e.preventDefault();
+		setOver( '' );
+		const id =
+			parseInt( e.dataTransfer.getData( 'text/plain' ), 10 ) || dragging;
+		setDragging( 0 );
+		const rect = e.currentTarget.getBoundingClientRect();
+		if ( ! data || ! id || rect.width <= 0 ) {
+			return;
+		}
+		// The day under the pointer: the same sum as planweb_timeline_drop_date().
+		const ratio = Math.max(
+			0,
+			Math.min( 0.999999, ( e.clientX - rect.left ) / rect.width )
+		);
+		const day = Math.floor( ratio * data.days );
+		const date = new Date(
+			new Date( data.from + 'T12:00:00Z' ).getTime() + day * 86400000
+		)
+			.toISOString()
+			.slice( 0, 10 );
+		moveTo( id, date );
+	};
+	const submitMove = ( e ) => {
+		e.preventDefault();
+		if ( ! moveId || ! moveDate ) {
+			setMoveMsg( {
+				tone: 'error',
+				text: __( 'Pick an entry and a date.', 'planweb' ),
+			} );
+			return;
+		}
+		moveTo( parseInt( moveId, 10 ), moveDate );
 	};
 	return (
 		<SectionCard
@@ -943,16 +1076,52 @@ function Timeline( { args } ) {
 											{ lane.label }
 										</span>
 									</span>
-									<div className="planweb-timeline-track">
+									<div
+										className={ `planweb-timeline-track${
+											over === lane.type ? ' is-drop' : ''
+										}` }
+										onDragOver={ ( e ) => {
+											if ( dragging ) {
+												e.preventDefault();
+												e.dataTransfer.dropEffect =
+													'move';
+												setOver( lane.type );
+											}
+										} }
+										onDragLeave={ () => setOver( '' ) }
+										onDrop={ dropOn }
+									>
 										{ lane.marks.map( ( m ) => (
 											<a
 												key={ m.id }
-												className={ `planweb-timeline-mark planweb-status--${ m.status }` }
+												className={ `planweb-timeline-mark planweb-status--${ m.status }${
+													dragging === m.id
+														? ' is-dragging'
+														: ''
+												}` }
 												style={ {
 													left: `${ m.left }%`,
 												} }
 												href={ m.editUrl }
 												title={ `${ m.date }: ${ m.title }` }
+												draggable={
+													m.canEdit
+														? 'true'
+														: undefined
+												}
+												onDragStart={ ( e ) => {
+													e.dataTransfer.setData(
+														'text/plain',
+														String( m.id )
+													);
+													e.dataTransfer.effectAllowed =
+														'move';
+													setDragging( m.id );
+												} }
+												onDragEnd={ () => {
+													setDragging( 0 );
+													setOver( '' );
+												} }
 											>
 												<span className="screen-reader-text">
 													{ `${ m.date }: ${ m.title }` }
@@ -963,6 +1132,79 @@ function Timeline( { args } ) {
 								</div>
 							) ) }
 						</div>
+					) }
+					<p className="description">
+						{ __(
+							'Drag a marker along its lane to change the entry’s date. On a phone or with the keyboard, use the form below. Only the date changes.',
+							'planweb'
+						) }
+					</p>
+					{ moveMsg && (
+						<div role="status">
+							<Notice tone={ moveMsg.tone }>
+								{ moveMsg.text }
+							</Notice>
+						</div>
+					) }
+					{ marks.some( ( m ) => m.canEdit ) && (
+						<form className="planweb-move" onSubmit={ submitMove }>
+							<Field
+								label={ __( 'Entry to move', 'planweb' ) }
+								render={ ( id, describedBy ) => (
+									<select
+										id={ id }
+										aria-describedby={ describedBy }
+										value={ moveId }
+										onChange={ ( e ) => {
+											setMoveId( e.target.value );
+											const m = marks.find(
+												( x ) =>
+													String( x.id ) ===
+													e.target.value
+											);
+											setMoveDate( m ? m.iso : '' );
+										} }
+									>
+										<option value="">
+											{ __( 'Pick an entry', 'planweb' ) }
+										</option>
+										{ marks
+											.filter( ( m ) => m.canEdit )
+											.map( ( m ) => (
+												<option
+													key={ m.id }
+													value={ m.id }
+												>
+													{ `${ m.title } (${ m.iso })` }
+												</option>
+											) ) }
+									</select>
+								) }
+							/>
+							<Field
+								label={ __( 'New date', 'planweb' ) }
+								render={ ( id, describedBy ) => (
+									<input
+										id={ id }
+										aria-describedby={ describedBy }
+										type="date"
+										value={ moveDate }
+										onChange={ ( e ) =>
+											setMoveDate( e.target.value )
+										}
+									/>
+								) }
+							/>
+							<p>
+								<Button
+									type="submit"
+									busy={ moving }
+									disabled={ moving }
+								>
+									{ __( 'Move entry', 'planweb' ) }
+								</Button>
+							</p>
+						</form>
 					) }
 				</>
 			) }
@@ -1392,7 +1634,7 @@ function Entries() {
 					emptyTitle={ __( 'No entries match.', 'planweb' ) }
 				/>
 			</SectionCard>
-			<Timeline args={ a } />
+			<Timeline args={ a } onMoved={ load } />
 		</>
 	);
 }

@@ -77,6 +77,19 @@ final class RankWeb_Site_Tags {
 		return '' === $add ? $txt : rtrim( $txt ) . "\n" . $add;
 	}
 
+	/**
+	 * robots.txt with a "Sitemap:" line for $url, once (a line already there, in any letter case, is left alone).
+	 *
+	 * @param string $txt The robots.txt text.
+	 * @param string $url The sitemap's address.
+	 */
+	public static function sitemap_line( string $txt, string $url ): string {
+		if ( '' === trim( $url ) || preg_match( '/^\s*Sitemap:\s*' . preg_quote( $url, '/' ) . '\s*$/mi', $txt ) ) {
+			return $txt;
+		}
+		return rtrim( $txt ) . "\nSitemap: " . $url . "\n";
+	}
+
 	/** A crawler name, cleaned ('' when it is not one). */
 	public static function bot( string $name ): string {
 		$name = trim( $name );

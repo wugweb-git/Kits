@@ -17,5 +17,5 @@
 		'wp-theme',
 		'wp-warning'
 	),
-	'version' => '33ee98b7ae68cce8c198'
+	'version' => '88fef141ddfa7b4d27de'
 );

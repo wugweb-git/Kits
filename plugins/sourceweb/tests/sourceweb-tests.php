@@ -200,6 +200,30 @@ $h = sourceweb_workers_health_shape( array( 'a.yml:late' => 'A is late.', 'a.yml
 aw_t( 'problems' === $h['state'] && 1 === $h['problem_files'] && 1 === $h['on_time'] && array( 'late', 'failed' ) === $h['by_file']['a.yml'] && 2 === count( $h['problems'] ), 'workers health: two problems of one workflow count it once; kinds and notes by file' );
 $h = sourceweb_workers_health_shape( array( 'updraftplus:backup' => 'Backup old.' ), array(), $wf );
 aw_t( 'problems' === $h['state'] && 0 === $h['problem_files'] && 0 === $h['on_time'], 'workers health: a backup problem is a problem but not a late workflow' );
+// The verdict every screen shows comes from the shared health result only (the inputs that once made the Dashboard and Workers disagree).
+$v = sourceweb_workers_verdict( sourceweb_workers_health_shape( array(), array(), $wf ) );
+aw_t( 'waiting' === $v['state'] && '' === $v['tone'] && 0 === $v['on_time'], 'verdict: none reported is waiting with no warning (not "all on time")' );
+$v = sourceweb_workers_verdict( sourceweb_workers_health_shape( array( 'updraftplus:backup' => 'Backup old.' ), array(), $wf ) );
+aw_t( 'problems' === $v['state'] && 'warn' === $v['tone'], 'verdict: a problem with nothing reported (a backup) is a warning, not "waiting"' );
+$v = sourceweb_workers_verdict( sourceweb_workers_health_shape( array( 'a.yml:late' => 'A is late.' ), array( 'a.yml', 'b.yml' ), $wf ) );
+aw_t( 'problems' === $v['state'] && 'warn' === $v['tone'] && 1 === $v['on_time'] && 2 === $v['reporting'], 'verdict: one late of two reporting is 1 of 2 with a warning' );
+// A stale or partial payload (problems listed but a state of ok) cannot turn the tone on; the state decides.
+$v = sourceweb_workers_verdict( array( 'state' => 'ok', 'problems' => array( 'x' ), 'reporting' => 2, 'on_time' => 2, 'total' => 3 ) );
+aw_t( 'ok' === $v['state'] && '' === $v['tone'], 'verdict: the tone follows the state, never the problem list' );
+$v = sourceweb_workers_verdict( array() );
+aw_t( 'waiting' === $v['state'] && 0 === $v['total'], 'verdict: an empty payload is waiting' );
+$h = sourceweb_workers_health_shape( array( 'a.yml:late' => 'A is late.' ), array( 'a.yml' ), $wf );
+aw_t( 'late' === sourceweb_worker_row_status( false, true, $h['by_file']['a.yml'] ) && 'waiting' === sourceweb_worker_row_status( false, false, array() ) && 'active' === sourceweb_worker_row_status( false, true, array() ), 'rows: late from the health kinds; never reported is waiting, not active' );
+aw_t( 'failing' === sourceweb_worker_row_status( false, true, array( 'failed' ) ) && 'planned' === sourceweb_worker_row_status( true, false, array() ), 'rows: failing and planned' );
+// The Workers screen counts a row as a problem exactly when the verdict does.
+$files = array( 'a.yml', 'b.yml', 'c.yml' );
+$h     = sourceweb_workers_health_shape( array( 'b.yml:failed' => 'B failed.' ), array( 'a.yml', 'b.yml' ), $files );
+$bad   = 0;
+foreach ( $files as $f ) {
+	$st   = sourceweb_worker_row_status( false, in_array( $f, array( 'a.yml', 'b.yml' ), true ), $h['by_file'][ $f ] ?? array() );
+	$bad += in_array( $st, array( 'late', 'failing' ), true ) ? 1 : 0;
+}
+aw_t( $bad === $h['problem_files'] && 'problems' === sourceweb_workers_verdict( $h )['state'], 'rows and verdict agree on how many workflows have a problem' );
 aw_t( 5 === sourceweb_dashboard_numbers( array( 'workers' => array( 'total' => 19, 'on_time' => 5, 'problems' => array( 'a', 'b' ) ) ) )['workers'], 'log: the workers number is the shared on-time count' );
 aw_t( ! isset( sourceweb_dashboard_numbers( array() )['workers'] ), 'log: no workers number without the workers' );
 $log = array();

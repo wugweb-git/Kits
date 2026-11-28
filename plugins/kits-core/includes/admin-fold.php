@@ -150,13 +150,25 @@ add_filter(
 	100
 );
 
+// The screen's own title: with no menu entry WordPress leaves $title null, and wp-admin/admin-header.php passes it to strip_tags() (a PHP 8.1 deprecation on every load). Set before the header runs.
+add_action(
+	'admin_init',
+	function () {
+		global $title;
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen is open; nothing is saved here.
+		if ( isset( $_GET['page'] ) && 'kits-core-more' === sanitize_key( wp_unslash( $_GET['page'] ) ) && '' === trim( (string) $title ) ) {
+			$title = __( 'More from Kits', 'kits-core' );
+		}
+	}
+);
+
 // The page's tab title: the screen has no entry in the menu (the Kits menu keeps five), so WordPress has no name for it.
 add_filter(
 	'admin_title',
 	function ( $admin_title, $title ) {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen is open; nothing is saved here.
 		if ( isset( $_GET['page'] ) && 'kits-core-more' === sanitize_key( wp_unslash( $_GET['page'] ) ) && '' === trim( (string) $title ) ) {
-			return __( 'More from Kits', 'kits-core' ) . (string) $admin_title;
+			return kits_fold_screen_title( (string) $admin_title, (string) $title, __( 'More from Kits', 'kits-core' ) );
 		}
 		return $admin_title;
 	},

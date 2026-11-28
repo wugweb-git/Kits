@@ -46,6 +46,11 @@ check( 'approved' === directoryweb_claim_status( 'Accepted' ), 'an older approve
 check( 'rejected' === directoryweb_claim_status( 'declined' ), 'an older rejected key reads as rejected' );
 check( 'rejected' === directoryweb_claim_status( array( 'status' => 'withdrawn' ) ), 'withdrawn sits under rejected' );
 
+// A native claim's stored state: the five states stay as they are; older keys map on read; unknown is pending.
+check( 'approved' === directoryweb_claim_native_state( 'approved' ) && 'revoked' === directoryweb_claim_native_state( 'revoked' ) && 'withdrawn' === directoryweb_claim_native_state( 'Withdrawn' ), 'native: current states are kept' );
+check( 'approved' === directoryweb_claim_native_state( 'accepted' ) && 'rejected' === directoryweb_claim_native_state( 'declined' ), 'native: older keys read as current states' );
+check( 'pending' === directoryweb_claim_native_state( 'new' ) && 'pending' === directoryweb_claim_native_state( '' ), 'native: an unknown key reads as pending, not rejected' );
+
 // The list: views, filters, sort, pages.
 $row  = fn( $st, $sent, $title, $name, $state = 0, $types = array(), $has = array() ) => array(
 	'status'        => $st,
@@ -170,6 +175,8 @@ check( false !== strpos( $rest, "'/claims/(?P<id>(?:dw-)?\\d+)'" ), 'claim detai
 $dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-dashboard.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( false !== strpos( $dash, "'_dw_claim_'" ), 'claim list cache is dropped when a native claim changes' );
 check( false !== strpos( $dash, "'id'      => 'dw-' ." ), 'native claim rows use the dw- id space, so they never collide with form entry ids' );
+check( false !== strpos( $dash, 'directoryweb_claim_native_state( $native )' ), 'native claim rows map an older stored state on read' );
+check( false === strpos( $dash, 'update_post_meta( $id, \'_dw_claim_status\'' ), 'the Claims list never rewrites a stored status' );
 
 // The claim form: an unchanged Save writes nothing; a change keeps the other forms.
 $ids = array(

@@ -606,7 +606,7 @@ export default function Inbox() {
 				{ quiet && (
 					<p className="kits-shell-state__help">
 						{ __(
-							'If a mailbox is already connected, new mail appears here when it arrives. Otherwise, an administrator saves the Mail API token in MailWeb → Settings.',
+							'If a mailbox is already connected, new mail appears here when it arrives. Otherwise, an administrator chooses a mail provider (Hostinger Mail API or Generic IMAP) in MailWeb → Settings → Mail provider.',
 							'mailweb'
 						) }
 					</p>

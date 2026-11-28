@@ -88,12 +88,21 @@ function mailweb_smtp_screen() {
 	$note  = sanitize_key( $_GET['mailweb_smtp'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
 	$fixed = getenv( 'MAILWEB_SMTP_PASSWORD' ) || ( defined( 'MAILWEB_SMTP_PASSWORD' ) && MAILWEB_SMTP_PASSWORD );
 	$msgs  = array(
-		'saved'  => array( 'success', __( 'Saved.', 'mailweb' ) ),
+		'saved'  => array( 'success', __( 'Saved. Every email the site sends now uses these settings.', 'mailweb' ) ),
 		/* translators: %s: the administration email address. */
 		'sent'   => array( 'success', sprintf( __( 'Test email sent to %s. Check that inbox (and spam).', 'mailweb' ), get_option( 'admin_email' ) ) ),
 		/* translators: %s: the error the mail server gave. */
 		'failed' => array( 'error', sprintf( __( 'The test email could not be sent: %s', 'mailweb' ), (string) get_transient( 'mailweb_smtp_error' ) ) ),
+		'nopass' => array( 'warning', __( 'Saved, but no test email was sent: there is no mailbox password yet. Enter it, then press "Save and send a test email".', 'mailweb' ) ),
 	);
+	$bad   = array();
+	$draft = array();
+	if ( 'invalid' === $note ) {
+		$bad   = (array) get_transient( 'mailweb_smtp_problems_' . get_current_user_id() );
+		$draft = (array) get_transient( 'mailweb_smtp_draft_' . get_current_user_id() );
+		$s     = array_merge( $s, array_intersect_key( $draft, array( 'user' => 1, 'name' => 1, 'host' => 1, 'port' => 1 ) ) );
+		$msgs['invalid'] = array( 'error', __( 'Nothing was saved. Fix the fields marked below and try again.', 'mailweb' ) );
+	}
 	echo '<h2>' . esc_html__( 'Site sending', 'mailweb' ) . '</h2>';
 	if ( isset( $msgs[ $note ] ) ) {
 		wp_admin_notice( esc_html( $msgs[ $note ][1] ), array( 'type' => $msgs[ $note ][0] ) );
@@ -102,26 +111,26 @@ function mailweb_smtp_screen() {
 	$status = '' === $s['pass'] ? __( 'not set up, using the server default', 'mailweb' ) : sprintf( __( 'sending through %s', 'mailweb' ), $s['user'] );
 	/* translators: %s: sending status. */
 	echo '<p>' . esc_html__( 'Every email the site sends (form notices, confirmations, newsletters) goes from this mailbox.', 'mailweb' ) . ' <strong>' . esc_html( sprintf( __( 'Status: %s', 'mailweb' ), $status ) ) . '</strong></p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	echo '<form method="post" id="mailweb-smtp-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'mailweb_smtp' );
 	echo '<input type="hidden" name="action" value="mailweb_smtp_save"><table class="form-table">';
 	// A provider picker: choosing one fills the server and port below (nothing is saved until Save). It has no name, so it is not submitted.
 	$presets = mailweb_smtp_presets();
-	echo '<tr><th scope="row"><label for="mailweb-smtp-preset">' . esc_html__( 'Provider', 'mailweb' ) . '</label></th><td><select id="mailweb-smtp-preset"><option value="">' . esc_html__( 'Choose to fill in the server and port', 'mailweb' ) . '</option>';
+	echo '<tr><th scope="row"><label for="mailweb-smtp-preset">' . esc_html__( 'Provider', 'mailweb' ) . '</label></th><td><select id="mailweb-smtp-preset"><option value="">' . esc_html__( 'Choose a provider', 'mailweb' ) . '</option>';
 	$chosen = mailweb_smtp_preset_for( (string) $s['host'], (int) $s['port'] );
 	foreach ( $presets as $pk => $p ) {
 		echo '<option value="' . esc_attr( $pk ) . '"' . selected( $chosen, $pk, false ) . '>' . esc_html( $p['label'] ) . '</option>';
 	}
-	echo '</select><p class="description">' . esc_html__( 'Fills in the SMTP server and port for you. Check the mailbox and password, then Save.', 'mailweb' ) . '</p></td></tr>';
+	echo '</select><p class="description">' . esc_html__( 'Fills in the SMTP server and port below. Then check the mailbox and password and press Save.', 'mailweb' ) . '</p></td></tr>';
 	wp_register_script( 'mailweb-smtp-preset', false, array(), MAILWEB_VERSION, true );
 	wp_enqueue_script( 'mailweb-smtp-preset' );
 	wp_add_inline_script( 'mailweb-smtp-preset', '(function(){var p=' . wp_json_encode( array_map( fn( $x ) => array( 'host' => $x['host'], 'port' => $x['port'] ), $presets ) ) . ',sel=document.getElementById("mailweb-smtp-preset"),h=document.getElementById("mailweb-smtp-host"),o=document.getElementById("mailweb-smtp-port");if(!sel||!h||!o)return;sel.addEventListener("change",function(){var x=p[sel.value];if(!x||!x.host)return;h.value=x.host;o.value=x.port;});})();' );
 	$rows = array(
-		'user' => array( __( 'Mailbox (email address)', 'mailweb' ), 'email', mailweb_smtp_user_shown( (string) $s['user'], (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ),
-		'pass' => array( __( 'Mailbox password', 'mailweb' ), 'password', '' ),
-		'name' => array( __( 'Sender name', 'mailweb' ), 'text', $s['name'] ),
-		'host' => array( __( 'SMTP server', 'mailweb' ), 'text', $s['host'] ),
-		'port' => array( __( 'Port', 'mailweb' ), 'number', $s['port'] ),
+		'host' => array( __( 'SMTP server', 'mailweb' ), 'text', $s['host'], 'smtp.example.com', __( 'Filled in by the provider above. Empty uses the default.', 'mailweb' ) ),
+		'port' => array( __( 'Port', 'mailweb' ), 'number', $s['port'], '465', __( '465 for TLS from the start, 587 for STARTTLS.', 'mailweb' ) ),
+		'user' => array( __( 'Mailbox (email address)', 'mailweb' ), 'email', 'invalid' === $note ? (string) $s['user'] : mailweb_smtp_user_shown( (string) $s['user'], (string) wp_parse_url( home_url(), PHP_URL_HOST ) ), 'name@yourdomain.com', __( 'Every email the site sends leaves from this address, and this is the login.', 'mailweb' ) ),
+		'pass' => array( __( 'Mailbox password', 'mailweb' ), 'password', '', '', __( 'Stored encrypted and never shown again.', 'mailweb' ) ),
+		'name' => array( __( 'Sender name', 'mailweb' ), 'text', $s['name'], '', __( 'The name recipients see next to the address.', 'mailweb' ) ),
 	);
 	foreach ( $rows as $k => $r ) {
 		echo '<tr><th scope="row"><label for="mailweb-smtp-' . esc_attr( $k ) . '">' . esc_html( $r[0] ) . '</label></th><td>';
@@ -129,13 +138,20 @@ function mailweb_smtp_screen() {
 			echo '<p>' . esc_html__( 'Set in wp-config or the server environment.', 'mailweb' ) . '</p></td></tr>';
 			continue;
 		}
-		$ph = 'pass' === $k && '' !== $s['pass'] ? ' placeholder="' . esc_attr__( 'Saved. Leave empty to keep it.', 'mailweb' ) . '"' : '';
-		if ( 'user' === $k && '' === $r[2] ) {
-			$ph = ' placeholder="' . esc_attr__( 'name@yourdomain.com', 'mailweb' ) . '"';
+		$ph = ' placeholder="' . esc_attr( 'pass' === $k && '' !== $s['pass'] ? __( 'Saved. Leave empty to keep it.', 'mailweb' ) : $r[3] ) . '"';
+		$ex = 'port' === $k ? ' min="1" max="65535" inputmode="numeric"' : ( 'user' === $k ? ' inputmode="email"' : '' );
+		$ex .= ' aria-describedby="mailweb-smtp-' . esc_attr( $k ) . '-help' . ( isset( $bad[ $k ] ) ? ' mailweb-smtp-' . esc_attr( $k ) . '-err' : '' ) . '"' . ( isset( $bad[ $k ] ) ? ' aria-invalid="true"' : '' );
+		echo '<input class="regular-text" id="mailweb-smtp-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( (string) $r[2] ) . '"' . $ph . $ex . ' autocomplete="' . ( 'pass' === $k ? 'new-password' : 'off' ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ph and $ex are escaped above
+		if ( isset( $bad[ $k ] ) ) {
+			echo '<p class="mailweb-warn" id="mailweb-smtp-' . esc_attr( $k ) . '-err" role="alert"><strong>' . esc_html( (string) $bad[ $k ] ) . '</strong></p>';
 		}
-		echo '<input class="regular-text" id="mailweb-smtp-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( (string) $r[2] ) . '"' . $ph . ' autocomplete="' . ( 'pass' === $k ? 'new-password' : 'off' ) . '"></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ph is escaped above
+		echo '<p class="description" id="mailweb-smtp-' . esc_attr( $k ) . '-help">' . esc_html( $r[4] ) . '</p></td></tr>';
 	}
-	echo '</table><p><button class="button button-primary" name="do" value="save">' . esc_html__( 'Save', 'mailweb' ) . '</button> <button class="button" name="do" value="test">' . esc_html__( 'Save and send a test email', 'mailweb' ) . '</button></p></form>';
+	echo '</table><p><button class="button button-primary" name="do" value="save">' . esc_html__( 'Save', 'mailweb' ) . '</button> <button class="button" name="do" value="test">' . esc_html__( 'Save and send a test email', 'mailweb' ) . '</button> <span class="spinner" id="mailweb-smtp-spin" aria-hidden="true"></span><span class="screen-reader-text" id="mailweb-smtp-busy" role="status" aria-live="polite"></span></p></form>';
+	// While a save or test is under way the buttons are off and say what is happening; the test can take many seconds.
+	wp_register_script( 'mailweb-smtp-busy', false, array(), MAILWEB_VERSION, true );
+	wp_enqueue_script( 'mailweb-smtp-busy' );
+	wp_add_inline_script( 'mailweb-smtp-busy', '(function(){var f=document.getElementById("mailweb-smtp-form");if(!f)return;var t=' . wp_json_encode( array( 'save' => __( 'Saving…', 'mailweb' ), 'test' => __( 'Sending the test email…', 'mailweb' ) ) ) . ';f.addEventListener("submit",function(e){var b=e.submitter,w=b&&b.value==="test"?"test":"save";setTimeout(function(){f.setAttribute("aria-busy","true");f.querySelectorAll("button").forEach(function(x){x.disabled=true;});if(b){b.dataset.was=b.textContent;b.textContent=t[w];}var s=document.getElementById("mailweb-smtp-spin"),m=document.getElementById("mailweb-smtp-busy");if(s)s.classList.add("is-active");if(m)m.textContent=t[w];},0);});window.addEventListener("pageshow",function(){f.removeAttribute("aria-busy");f.querySelectorAll("button").forEach(function(x){x.disabled=false;if(x.dataset.was){x.textContent=x.dataset.was;}});var s=document.getElementById("mailweb-smtp-spin");if(s)s.classList.remove("is-active");});})();' );
 
 	// The Hostinger endpoints and DNS values only belong to a site that sends through Hostinger.
 	if ( false === stripos( (string) $s['host'], 'hostinger' ) ) {
@@ -356,6 +372,20 @@ add_action(
 			wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 		}
 		$old  = (array) get_option( 'mailweb_smtp', array() );
+		$typed = array(
+			'user' => sanitize_text_field( wp_unslash( $_POST['user'] ?? '' ) ),
+			'name' => sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ),
+			'host' => sanitize_text_field( wp_unslash( $_POST['host'] ?? '' ) ),
+			'port' => sanitize_text_field( wp_unslash( $_POST['port'] ?? '' ) ),
+		);
+		$problems = mailweb_smtp_problems( $typed );
+		if ( $problems ) {
+			// Nothing is saved; the form comes back with what was typed (never the password) and the reason under each field.
+			set_transient( 'mailweb_smtp_problems_' . get_current_user_id(), $problems, MINUTE_IN_SECONDS );
+			set_transient( 'mailweb_smtp_draft_' . get_current_user_id(), $typed, MINUTE_IN_SECONDS );
+			wp_safe_redirect( mailweb_settings_url( 'sending', array( 'mailweb_smtp' => 'invalid' ) ) );
+			exit;
+		}
 		$pass = (string) wp_unslash( $_POST['pass'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- a password: any characters
 		$new  = mailweb_smtp_clean(
 			array(
@@ -367,7 +397,9 @@ add_action(
 		) + array( 'pass' => '' !== $pass ? mailweb_encrypt( $pass ) : ( $old['pass'] ?? '' ) );
 		update_option( 'mailweb_smtp', $new, false );
 		$note = 'saved';
-		if ( 'test' === sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ) ) {
+		if ( 'test' === sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ) && '' === mailweb_smtp_settings()['pass'] ) {
+			$note = 'nopass'; // a test without a password would go the server's default way and say nothing about this mailbox
+		} elseif ( 'test' === sanitize_key( wp_unslash( $_POST['do'] ?? '' ) ) ) {
 			$err = '';
 			$cb  = function ( $e ) use ( &$err ) {
 				$err = $e->get_error_message();

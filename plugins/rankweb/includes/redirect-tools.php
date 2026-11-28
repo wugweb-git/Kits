@@ -1,20 +1,21 @@
 <?php
 /**
- * RankWeb PRO, phase F: redirect tools (docs/org/rankweb-org-plan.md (Appendix B), F). Rank Math keeps CSV import/export, 404-log
- * export and .htaccess sync for Pro. The one redirect list stays Rank Math → Redirections (owner, 10 Oct 2026); this
- * screen reads and writes that list, it does not keep its own.
+ * RankWeb PRO, phase F: redirect tools (docs/org/rankweb-org-plan.md (Appendix B), F). One redirect list at a time, as
+ * the owner's rule of 10 Oct 2026 asks: with Rank Math's Redirections module on, the list is Rank Math's (this screen
+ * reads and adds to it); without Rank Math, RankWeb keeps its own list and serves it (redirect-store.php).
  *
  * Screen: RankWeb → Redirect tools (manage_options). Tools:
  * - Export the redirects as CSV (source, target, code, comparison).
- * - Import a CSV into Rank Math's list, with a dry run (the default) that writes nothing and reports each row. The code
- *   may be 301, 302, 307, 308, 410 or 451 (410/451 need no target). Adds through rankweb_rank_math_redirect(); an exact
+ * - Import a CSV into the list in use, with a dry run (the default) that writes nothing and reports each row. The code
+ *   may be 301, 302, 307, 308, 410 or 451 (410/451 need no target). Adds through rankweb_redirect_store_add(); an exact
  *   source already in the list is left alone.
- * - Export Rank Math's 404 log as CSV (reused, not a second monitor).
+ * - The 404 log as CSV and on screen: Rank Math's (reused, not a second monitor), or RankWeb's own when Rank Math is off.
  * - The .htaccess block: download the Apache directives for the exact redirects, or (only when the setting is on and
  *   the server is Apache or LiteSpeed) write them into the site's .htaccess between RankWeb's markers, a backup first.
+ * - Without Rank Math: the editable list (add, edit, delete, switch on or off, search, pages) through the routes below.
  *
- * Module "redirect-tools" (RankWeb → Settings → Modules). No scheduled job. Categories are not built: Rank Math's list
- * has no category field, and the owner's rule keeps redirects in that one list (noted in docs/org/rankweb-org-plan.md (Appendix B)).
+ * Module "redirect-tools" (RankWeb → Settings → Modules). No scheduled job. Categories (a label per source, kept in the
+ * option rankweb_redirect_categories) are a tag on the CSV and the screen in either mode; nothing reads them at request time.
  *
  * @package rankweb
  */
@@ -24,17 +25,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/class-aw-redirects.php';
+require_once __DIR__ . '/redirect-store.php'; // the list in use (Rank Math's or RankWeb's own), the matcher, the 404 log
 
 const RANKWEB_HTACCESS_MARKER = 'RankWeb Redirects';
 
-/** Whether Rank Math's redirections module is on. */
-function rankweb_redirect_ready(): bool {
-	return class_exists( '\RankMath\Helper' ) && \RankMath\Helper::is_module_active( 'redirections' );
-}
-
-/** The active redirects in Rank Math's list as rows (source, target, code, comparison). */
+/** The active redirects of the list in use (Rank Math's, or RankWeb's own) as rows (source, target, code, comparison). */
 function rankweb_redirect_rows(): array {
 	global $wpdb;
+	if ( 'native' === rankweb_redirect_store() ) {
+		return rankweb_redirect_native_rows();
+	}
 	$table = $wpdb->prefix . 'rank_math_redirections';
 	$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT sources, url_to, header_code FROM %i WHERE status = 'active' ORDER BY id", $table ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Rank Math's table, an export the admin asked for
 	$out   = array();
@@ -117,7 +117,7 @@ add_action(
 /* ---------- Import redirects ---------- */
 
 /**
- * Import an uploaded CSV into Rank Math's list: checks the upload, reads it, then adds the rows (or, on a dry run, only
+ * Import an uploaded CSV into the list in use (Rank Math's, or RankWeb's own when Rank Math is off): checks the upload, reads it, then adds the rows (or, on a dry run, only
  * reports them). The classic handler and POST rankweb/v1/redirects/import both call this.
  *
  * @param array|null    $file      One $_FILES entry ( tmp_name, size, error ), or null when none was sent.
@@ -137,10 +137,6 @@ function rankweb_redirect_import_file( ?array $file, bool $apply, ?callable $is_
 		'error'   => '',
 	);
 	$tmp       = is_array( $file ) ? (string) ( $file['tmp_name'] ?? '' ) : '';
-	if ( ! rankweb_redirect_ready() ) {
-		$report['error'] = __( 'Rank Math is not active, or its Redirections module is off. Nothing was imported: RankWeb keeps no redirect list of its own.', 'rankweb' );
-		return $report;
-	}
 	if ( '' === $tmp || ( isset( $file['error'] ) && UPLOAD_ERR_OK !== (int) $file['error'] ) || ! $is_upload( $tmp ) ) {
 		$report['error'] = __( 'Choose a CSV file.', 'rankweb' );
 		return $report;
@@ -165,11 +161,28 @@ function rankweb_redirect_import_file( ?array $file, bool $apply, ?callable $is_
 			continue;
 		}
 		$target = in_array( $v['code'], RankWeb_Redirects::GONE, true ) ? '' : rankweb_redirect_abs( $v['target'] );
+		if ( 'native' === rankweb_redirect_store() ) { // RankWeb's own list also checks the host, the pattern and loops
+			$nv = RankWeb_Redirect_Engine::validate(
+				array(
+					'source'      => $v['source'],
+					'match_type'  => $v['comparison'],
+					'destination' => $target,
+					'status_code' => $v['code'],
+				),
+				rankweb_redirect_home_host(),
+				rankweb_redirect_allowed_hosts()
+			);
+			if ( $nv['errors'] ) {
+				/* translators: 1: row number, 2: the reason. */
+				$report['skipped'][] = sprintf( __( 'Row %1$d: %2$s', 'rankweb' ), $n, implode( ' ', $nv['errors'] ) );
+				continue;
+			}
+		}
 		if ( $dry ) {
 			++$report['added'];
 		} else {
-			$pattern = 'regex' === $v['comparison'] ? $v['source'] : trim( $v['source'], '/' );
-			$id      = rankweb_rank_math_redirect( $pattern, $target, $v['comparison'], $v['code'] );
+			$pattern = 'regex' === $v['comparison'] || 'native' === rankweb_redirect_store() ? $v['source'] : trim( $v['source'], '/' );
+			$id      = rankweb_redirect_store_add( $pattern, $target, $v['comparison'], $v['code'] );
 			if ( $id ) {
 				if ( '' !== $v['category'] ) {
 					rankweb_redirect_category_set( $pattern, $v['comparison'], $v['category'] );
@@ -177,7 +190,7 @@ function rankweb_redirect_import_file( ?array $file, bool $apply, ?callable $is_
 				++$report['added'];
 			} else {
 				/* translators: %d: row number. */
-				$report['skipped'][] = sprintf( __( 'Row %d: already in the list or could not be saved.', 'rankweb' ), $n );
+				$report['skipped'][] = sprintf( __( 'Row %d: already in the list, not allowed (see Settings → Redirect tools for other hosts) or could not be saved.', 'rankweb' ), $n );
 				continue;
 			}
 		}
@@ -215,19 +228,39 @@ function rankweb_redirect_abs( string $target ): string {
 /* ---------- 404 log ---------- */
 
 /**
- * Rank Math's 404 log, most recent first (reused, not a second monitor).
+ * The 404 log in use, most recent first: Rank Math's (reused, not a second monitor), or RankWeb's own when Rank Math is off.
  *
  * @param int $limit Rows (the CSV takes 5000, the screen 100).
- * @return array { exists: Rank Math's table is there, rows[ { uri, hits, last_seen, referer, user_agent } ] }.
+ * @return array { exists: the log is there, store, enabled (RankWeb's own log is on), rows[ { uri, hits, last_seen, referer, user_agent } ] }.
  */
 function rankweb_redirect_404_rows( int $limit ): array {
 	global $wpdb;
+	if ( 'native' === rankweb_redirect_store() ) {
+		$rows = array();
+		foreach ( rankweb_404_native_rows( $limit ) as $r ) {
+			$rows[] = array(
+				'uri'        => $r['path'],
+				'hits'       => $r['hits'],
+				'last_seen'  => $r['last_seen'],
+				'referer'    => '',
+				'user_agent' => '',
+			);
+		}
+		return array(
+			'exists'  => true,
+			'store'   => 'native',
+			'enabled' => rankweb_404_enabled(),
+			'rows'    => $rows,
+		);
+	}
 	$table  = $wpdb->prefix . 'rank_math_404_logs';
 	$exists = (string) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a one-off check for Rank Math's 404 table
 	if ( $exists !== $table ) {
 		return array(
-			'exists' => false,
-			'rows'   => array(),
+			'exists'  => false,
+			'store'   => 'rankmath',
+			'enabled' => true,
+			'rows'    => array(),
 		);
 	}
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT uri, times_accessed, accessed, referer, user_agent FROM %i ORDER BY accessed DESC LIMIT %d', $table, max( 1, $limit ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Rank Math's 404 table, shown or exported because the admin asked
@@ -242,8 +275,10 @@ function rankweb_redirect_404_rows( int $limit ): array {
 		);
 	}
 	return array(
-		'exists' => true,
-		'rows'   => $out,
+		'exists'  => true,
+		'store'   => 'rankmath',
+		'enabled' => true,
+		'rows'    => $out,
 	);
 }
 
@@ -425,24 +460,166 @@ function rankweb_redirect_csv_safe( string $value ): string {
 
 add_action( 'rest_api_init', 'rankweb_redirect_register_routes' );
 
+/** A text argument: a string, trimmed, no longer than $max. */
+function rankweb_redirect_rest_text( $v ): string {
+	return trim( (string) $v );
+}
+
+/** Whether a route argument is a string that is not too long (the rule's own checks are the engine's). */
+function rankweb_redirect_rest_is_text( $v ): bool {
+	return is_string( $v ) && strlen( $v ) <= RankWeb_Redirect_Engine::MAX_DEST;
+}
+
+/** The arguments of a rule route; $required says whether source is needed (a new rule). */
+function rankweb_redirect_rest_rule_args( bool $required ): array {
+	return array(
+		'source'      => array(
+			'type'              => 'string',
+			'required'          => $required,
+			'maxLength'         => RankWeb_Redirect_Engine::MAX_SOURCE,
+			'sanitize_callback' => 'rankweb_redirect_rest_text',
+			'validate_callback' => 'rankweb_redirect_rest_is_text',
+		),
+		'match_type'  => array(
+			'type'    => 'string',
+			'enum'    => RankWeb_Redirect_Engine::TYPES,
+			'default' => 'exact',
+		),
+		'destination' => array(
+			'type'              => 'string',
+			'maxLength'         => RankWeb_Redirect_Engine::MAX_DEST,
+			'sanitize_callback' => 'rankweb_redirect_rest_text',
+			'validate_callback' => 'rankweb_redirect_rest_is_text',
+		),
+		'status_code' => array(
+			'type'    => 'integer',
+			'enum'    => RankWeb_Redirect_Engine::CODES,
+			'default' => 301,
+		),
+		'active'      => array(
+			'type'    => 'boolean',
+			'default' => true,
+		),
+	);
+}
+
 /**
- * Redirect tools on the shell, under rankweb/v1 (manage_options, the menu entry's capability). The list itself stays in
- * Rank Math → Redirections; these routes add to it (import) and read around it. The exports are downloads: the screen
- * links to the nonce'd admin-post addresses rankweb_redirect_payload() gives.
+ * Redirect tools on the shell, under rankweb/v1 (manage_options, the menu entry's capability). Every route is checked by
+ * rankweb_rest_can() and validates its own arguments; the rule's fields are checked again by RankWeb_Redirect_Engine
+ * before anything is stored. With Rank Math's list in use the list routes answer 409: that list is edited in Rank Math.
+ * The exports are downloads: the screen links to the nonce'd admin-post addresses rankweb_redirect_payload() gives.
  *
- *   GET  redirects           whether Rank Math's module is on, the categories, the .htaccess state, the export links
- *   GET  redirects/404       Rank Math's 404 log, the 100 most recent
- *   POST redirects/import    multipart: aw_csv (the file) and apply (false: a dry run); the report
- *   POST redirects/htaccess  { confirm, remove } write (or remove) RankWeb's .htaccess block; refused unless confirm is true
+ *   GET    redirects                    which list is in use, counts, the .htaccess state, the export links
+ *   GET    redirects/items              RankWeb's list: search, status, orderby, order, page, per_page
+ *   POST   redirects/items              add a redirect: source, match_type, destination, status_code, active
+ *   POST   redirects/items/<id>         change a redirect (only the fields sent)
+ *   DELETE redirects/items/<id>         delete a redirect
+ *   POST   redirects/items/<id>/active  { active } switch a redirect on or off
+ *   GET    redirects/404                the 404 log in use, the 100 most recent
+ *   POST   redirects/404/purge          empty RankWeb's 404 log
+ *   POST   redirects/404/redirect       { path, destination, status_code } a redirect from a logged path (the row leaves the log)
+ *   POST   redirects/import             multipart: aw_csv (the file) and apply (false: a dry run); the report
+ *   POST   redirects/htaccess           { confirm, remove } write (or remove) RankWeb's .htaccess block; refused unless confirm is true
  */
 function rankweb_redirect_register_routes(): void {
+	$can = rankweb_rest_can( 'manage_options' );
+	$id  = array(
+		'id' => array(
+			'type'     => 'integer',
+			'required' => true,
+			'minimum'  => 1,
+		),
+	);
 	register_rest_route(
 		RANKWEB_REST,
 		'/redirects',
 		array(
 			'methods'             => 'GET',
-			'permission_callback' => rankweb_rest_can( 'manage_options' ),
+			'permission_callback' => $can,
 			'callback'            => fn() => rest_ensure_response( rankweb_redirect_payload() ),
+		)
+	);
+	register_rest_route(
+		RANKWEB_REST,
+		'/redirects/items',
+		array(
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $can,
+				'args'                => array(
+					'search'   => array(
+						'type'      => 'string',
+						'default'   => '',
+						'maxLength' => 100,
+					),
+					'status'   => array(
+						'type'    => 'string',
+						'enum'    => array( 'all', 'active', 'inactive' ),
+						'default' => 'all',
+					),
+					'orderby'  => array(
+						'type'    => 'string',
+						'enum'    => array( 'id', 'source', 'hits', 'last_hit', 'created' ),
+						'default' => 'id',
+					),
+					'order'    => array(
+						'type'    => 'string',
+						'enum'    => array( 'asc', 'desc' ),
+						'default' => 'desc',
+					),
+					'page'     => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+						'default' => 1,
+					),
+					'per_page' => array(
+						'type'    => 'integer',
+						'minimum' => 1,
+						'maximum' => 100,
+						'default' => 20,
+					),
+				),
+				'callback'            => 'rankweb_redirect_rest_list',
+			),
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $can,
+				'args'                => rankweb_redirect_rest_rule_args( true ),
+				'callback'            => 'rankweb_redirect_rest_save',
+			),
+		)
+	);
+	register_rest_route(
+		RANKWEB_REST,
+		'/redirects/items/(?P<id>\d+)',
+		array(
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $can,
+				'args'                => $id + array_map( fn( $a ) => array_diff_key( $a, array( 'default' => 1 ) ), rankweb_redirect_rest_rule_args( false ) ),
+				'callback'            => 'rankweb_redirect_rest_save',
+			),
+			array(
+				'methods'             => 'DELETE',
+				'permission_callback' => $can,
+				'args'                => $id,
+				'callback'            => 'rankweb_redirect_rest_delete',
+			),
+		)
+	);
+	register_rest_route(
+		RANKWEB_REST,
+		'/redirects/items/(?P<id>\d+)/active',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => $can,
+			'args'                => $id + array(
+				'active' => array(
+					'type'     => 'boolean',
+					'required' => true,
+				),
+			),
+			'callback'            => 'rankweb_redirect_rest_active',
 		)
 	);
 	register_rest_route(
@@ -450,8 +627,47 @@ function rankweb_redirect_register_routes(): void {
 		'/redirects/404',
 		array(
 			'methods'             => 'GET',
-			'permission_callback' => rankweb_rest_can( 'manage_options' ),
+			'permission_callback' => $can,
 			'callback'            => fn() => rest_ensure_response( rankweb_redirect_404_rows( 100 ) ),
+		)
+	);
+	register_rest_route(
+		RANKWEB_REST,
+		'/redirects/404/purge',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => $can,
+			'callback'            => 'rankweb_redirect_rest_purge',
+		)
+	);
+	register_rest_route(
+		RANKWEB_REST,
+		'/redirects/404/redirect',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => $can,
+			'args'                => array(
+				'path'        => array(
+					'type'              => 'string',
+					'required'          => true,
+					'maxLength'         => 191,
+					'sanitize_callback' => 'rankweb_redirect_rest_text',
+					'validate_callback' => 'rankweb_redirect_rest_is_text',
+				),
+				'destination' => array(
+					'type'              => 'string',
+					'required'          => true,
+					'maxLength'         => RankWeb_Redirect_Engine::MAX_DEST,
+					'sanitize_callback' => 'rankweb_redirect_rest_text',
+					'validate_callback' => 'rankweb_redirect_rest_is_text',
+				),
+				'status_code' => array(
+					'type'    => 'integer',
+					'enum'    => RankWeb_Redirect_Engine::CODES,
+					'default' => 301,
+				),
+			),
+			'callback'            => 'rankweb_redirect_rest_from_404',
 		)
 	);
 	register_rest_route(
@@ -459,7 +675,7 @@ function rankweb_redirect_register_routes(): void {
 		'/redirects/import',
 		array(
 			'methods'             => 'POST',
-			'permission_callback' => rankweb_rest_can( 'manage_options' ),
+			'permission_callback' => $can,
 			'args'                => array(
 				'apply' => array(
 					'type'    => 'boolean',
@@ -477,7 +693,7 @@ function rankweb_redirect_register_routes(): void {
 		'/redirects/htaccess',
 		array(
 			'methods'             => 'POST',
-			'permission_callback' => rankweb_rest_can( 'manage_options' ),
+			'permission_callback' => $can,
 			'args'                => array(
 				'confirm' => array(
 					'type'    => 'boolean',
@@ -511,9 +727,15 @@ function rankweb_redirect_payload(): array {
 		);
 	}
 	$apache = rankweb_redirect_apache();
+	$store  = rankweb_redirect_store();
 	return array(
-		'ready'      => rankweb_redirect_ready(),
+		'store'      => $store,
 		'categories' => $cats,
+		'log404'     => array(
+			'store'   => $store,
+			'enabled' => 'native' === $store ? rankweb_404_enabled() : true,
+		),
+		'hosts'      => rankweb_redirect_allowed_hosts(),
 		'htaccess'   => array(
 			'count'  => count( rankweb_redirect_htaccess_lines() ),
 			'on'     => (bool) RANKWEB_REDIRECT_HTACCESS,
@@ -541,9 +763,11 @@ function rankweb_redirect_tools_screen(): void {
 /** The classic page's body, for a site with no Kits Core. The shell screen is native (src/tools/redirects.js) and uses the routes above. */
 function rankweb_redirect_tools_body(): void {
 	$post = admin_url( 'admin-post.php' );
-	echo '<p>' . esc_html__( 'Redirects live in Rank Math → Redirections. These tools read and write that one list.', 'rankweb' ) . '</p>';
-	if ( ! rankweb_redirect_ready() ) {
-		wp_admin_notice( esc_html__( 'Redirects need Rank Math with its Redirections module on. RankWeb keeps no redirect list of its own, so on this site importing, the .htaccess block and the 404 log do nothing, and no redirect is made.', 'rankweb' ), array( 'type' => 'warning' ) );
+	if ( 'rankmath' === rankweb_redirect_store() ) {
+		echo '<p>' . esc_html__( 'Using Rank Math\'s list: redirects live in Rank Math → Redirections. These tools read and write that one list.', 'rankweb' ) . '</p>';
+	} else {
+		/* translators: %d: number of redirects. */
+		echo '<p>' . esc_html( sprintf( __( 'Rank Math is not active, so RankWeb keeps this site\'s redirect list (%d active). Add, edit and delete single redirects on this screen with Kits Core active; here you can import a CSV, export, and write .htaccess.', 'rankweb' ), (int) get_option( 'rankweb_redirect_active', 0 ) ) ) . '</p>';
 	}
 	$report = get_transient( 'aw_seo_redirect_report_' . get_current_user_id() );
 	if ( is_array( $report ) ) {

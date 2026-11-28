@@ -114,6 +114,30 @@ function mailweb_role_folder( $key, $role ) {
 	return $want;
 }
 
+/**
+ * The Message-IDs the newest messages in a mailbox's Sent folder answer, cached for five minutes. Empty when the mailbox
+ * has no Sent folder or the transport gave no In-Reply-To / References (then only the server's Answered flag counts).
+ *
+ * @param string $key Mailbox key.
+ * @return array<string, true>
+ */
+function mailweb_sent_refs( $key ) {
+	$c = get_transient( 'mailweb_sent_refs_' . $key );
+	if ( is_array( $c ) ) {
+		return $c;
+	}
+	$path = mailweb_role_path( 'sent' );
+	if ( ! isset( mailweb_folders( $key )[ $path ] ) ) {
+		return array();
+	}
+	$set = mailweb_fetch_sent_references( 'mailweb_call', mailweb_fpath( $key, $path ) );
+	if ( null === $set ) {
+		return array(); // the transport failed: nothing cached, the next list tries again
+	}
+	set_transient( 'mailweb_sent_refs_' . $key, $set, 5 * MINUTE_IN_SECONDS );
+	return $set;
+}
+
 /** "Name <address>" of an API address object (or list). */
 function mailweb_who( $a, $name_only = false ) {
 	if ( is_array( $a ) && isset( $a[0] ) ) {
@@ -283,9 +307,10 @@ function mailweb_list_rows( $s ) {
 		if ( ! isset( mailweb_folders( $key )[ $path ] ) ) {
 			continue; // this mailbox has no such folder (yet).
 		}
-		$ok  = false;
-		$got = 0;
-		$sum = 0;
+		$ok   = false;
+		$got  = 0;
+		$sum  = 0;
+		$refs = null;
 		for ( $p = 1; $p <= $asks; $p++ ) {
 			$qs = array(
 				'page'    => $mixed ? $p : $page,
@@ -303,6 +328,10 @@ function mailweb_list_rows( $s ) {
 			$ok   = true;
 			$sum  = (int) ( $j['pagination']['total'] ?? 0 );
 			$data = (array) ( $j['data'] ?? array() );
+			if ( null === $refs ) {
+				// Replied: a message in Sent that names this one in In-Reply-To / References (the Answered flag stays as the fallback).
+				$refs = ! $sent && apply_filters( 'mailweb_check_sent_replies', true ) ? mailweb_sent_refs( $key ) : array();
+			}
 			foreach ( $data as $m ) {
 				$rows[] = array(
 					'id'      => $key . '|' . (int) $m['uid'],
@@ -315,7 +344,13 @@ function mailweb_list_rows( $s ) {
 					'unseen'  => ! empty( $m['unseen'] ),
 					'files'   => ! empty( $m['attachments'] ),
 					'mailbox' => $addr,
-					'answered' => in_array( '\\Answered', (array) ( $m['flags'] ?? array() ), true ),
+					'answered' => mailweb_msg_is_replied(
+						array(
+							'messageId' => $m['messageId'] ?? '',
+							'answered'  => in_array( '\\Answered', (array) ( $m['flags'] ?? array() ), true ),
+						),
+						$refs
+					),
 					'forwarded' => in_array( '$Forwarded', (array) ( $m['flags'] ?? array() ), true ),
 					'ts'      => (int) strtotime( (string) ( $m['date'] ?? '' ) ),
 				);

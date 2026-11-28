@@ -234,7 +234,7 @@ $h = insightweb_health_shape(
 	array()
 );
 iw_check( 'Figures up to 8 Nov 2026' === $h['tiles'][0]['sub'] && '' === $h['tiles'][0]['tone'], 'import tile: date of the figures, no tone when working' );
-iw_check( 'error' === $h['tiles'][1]['tone'] && '1 needs attention' === $h['tiles'][1]['value'] && 'GA4' === $h['tiles'][1]['sub'], 'jobs tile names the failed source' );
+iw_check( 'error' === $h['tiles'][1]['tone'] && '1 needs attention' === $h['tiles'][1]['value'] && '1 of 2 have run, 1 failing: GA4' === $h['tiles'][1]['sub'], 'jobs tile names the failed source' );
 iw_check( 'Failed' === $h['sources'][0]['status'] && 'Never' === $h['sources'][0]['last'], 'sources list in plain words' );
 iw_check( 'HTTP 403' === $h['sources'][0]['why'] && '' === $h['sources'][1]['why'], 'a failed source says why' );
 
@@ -249,10 +249,31 @@ $none = array_map(
 	range( 1, 9 )
 );
 $h0   = insightweb_health_shape( $none, array(), 'notrun', array() );
-iw_check( 'Not run yet' === $h0['tiles'][1]['value'] && false === strpos( $h0['tiles'][1]['sub'], 'checked' ) && 'All working' !== $h0['tiles'][1]['value'], 'jobs tile: nine never-run sources are not "All working"' );
+iw_check( 'No source has run yet' === $h0['tiles'][1]['value'] && false === strpos( $h0['tiles'][1]['sub'], 'checked' ) && 'All working' !== $h0['tiles'][1]['value'], 'jobs tile: nine never-run sources are not "All working"' );
 iw_check( 'Never' === $h0['tiles'][0]['value'], 'import tile: no figures and no import says Never' );
 $h1 = insightweb_health_shape( $none, array(), 'notrun', array(), true );
-iw_check( '–' === $h1['tiles'][0]['value'] && false === strpos( $h1['tiles'][0]['sub'], 'No import is logged' ), 'import tile: figures on screen and no timestamp stored: no "Never"' );
+iw_check( 'Not recorded' === $h1['tiles'][0]['value'] && false === strpos( $h1['tiles'][0]['sub'], 'No import is logged' ), 'import tile: figures on screen and no timestamp stored: no "Never"' );
+$h2 = insightweb_health_shape( $none, array(), 'notrun', array(), true, '2026-11-20' );
+iw_check( 'Not recorded' === $h2['tiles'][0]['value'] && false !== strpos( $h2['tiles'][0]['sub'], '20 Nov 2026' ), 'import tile: beside figures it names the date the figures run to' );
+$h3 = insightweb_health_shape( $none, array( 'info' => array( 'up_to' => '2026-11-08' ) ), 'notrun', array() );
+iw_check( 'Never' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
+$h4 = insightweb_health_shape( $none, array( 'ok' => 1762800000 ), 'ok', array() );
+iw_check( '10 Nov, 18:40' === $h4['tiles'][0]['value'], 'import tile: a stored time is shown as it is' );
+iw_check( 'Never' === insightweb_import_tile_text( 0, '', false )['value'] && 'Not recorded' === insightweb_import_tile_text( 0, '', true )['value'], 'import text: Never only without figures' );
+
+// One verdict for the jobs headline: never-run, partial, all ok, failing, none.
+$mk = fn( array $states ) => array_map( fn( $st, $i ) => array( 'name' => 'S' . $i, 'last' => 'ok' === $st ? 1762800000 : 0, 'status' => $st, 'problem' => in_array( $st, array( 'failed', 'late' ), true ) ), $states, array_keys( $states ) );
+$v = insightweb_health_verdict( $mk( array_fill( 0, 9, 'notrun' ) ) );
+iw_check( 'unrun' === $v['state'] && 'No source has run yet' === $v['value'] && '9 sources are waiting for their first run' === $v['sub'], 'verdict: nine never-run sources' );
+$v = insightweb_health_verdict( $mk( array_merge( array_fill( 0, 4, 'ok' ), array_fill( 0, 5, 'notrun' ) ) ) );
+iw_check( 'partial' === $v['state'] && '4 of 9 have run' === $v['value'] && '5 are still waiting for their first run' === $v['sub'] && '' === $v['tone'], 'verdict: four of nine have run' );
+$v = insightweb_health_verdict( $mk( array_fill( 0, 9, 'ok' ) ) );
+iw_check( 'ok' === $v['state'] && 'All working' === $v['value'] && '9 sources checked' === $v['sub'], 'verdict: all nine ok' );
+$v = insightweb_health_verdict( $mk( array_merge( array_fill( 0, 5, 'ok' ), array( 'failed', 'late' ), array_fill( 0, 2, 'notrun' ) ) ) );
+iw_check( 'failing' === $v['state'] && '2 need attention' === $v['value'] && '5 of 9 have run, 2 failing: S5, S6' === $v['sub'] && 'error' === $v['tone'] && 2 === $v['failing'], 'verdict: failing sources are counted and named' );
+$v = insightweb_health_verdict( $mk( array_merge( array_fill( 0, 8, 'ok' ), array( 'late' ) ) ) );
+iw_check( 'failing' === $v['state'] && 'warn' === $v['tone'], 'verdict: a late source is a warning, never "All working"' );
+iw_check( 'none' === insightweb_health_verdict( array() )['state'], 'verdict: no sources' );
 
 // 5. The Overview boxes as plain parts.
 if ( ! function_exists( 'esc_url_raw' ) ) {
@@ -744,6 +765,8 @@ unset( $in['sourcing'] );
 iw_check( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: without SourceWeb the Sourcing tab is skipped' );
 iw_check( 'R' === insightweb_tab_order( $in )['rising'] && 'M' === insightweb_tab_order( $in )['mine'], 'tab order: labels are kept' );
 
+require_once dirname( __DIR__ ) . '/includes/insightweb-dashboard.php'; // the ranges and the window sums (also defines INSIGHTWEB_DASH)
+
 // Search report by email: the builder, and a run that sends once per period and only records a successful send.
 if ( ! defined( 'INSIGHTWEB_DASH' ) ) {
 	define( 'INSIGHTWEB_DASH', 'insightweb_dash' );
@@ -834,5 +857,78 @@ iw_check( 'ZZZ' === insightweb_country_name( 'zzz' ) && '' === insightweb_countr
 $cr = insightweb_country_store_rows( array( array( array( '2026-11-20', 'ind' ), 12, 340, 7.5 ), array( array( '2026-11-20', 'USA' ), 3, 90, 12.1 ), array( array( '2026-11-20', '' ), 9, 9, 1 ), array( array( '2026-11-20', "x'; DROP" ), 9, 9, 1 ) ) );
 iw_check( 2 === count( $cr ) && array( 0, 'ind', 'c', 12, 340, 7.5 ) === $cr[0] && 'usa' === $cr[1][1], 'country: rows are stored under metric c with the lower-case code; blank and bad codes are dropped' );
 iw_check( array() === insightweb_country_store_rows( array() ), 'country: no rows, nothing stored' );
+
+
+// Pages and searches by country: stored rows and the REST payload.
+$day_rows = array(
+	array( array( '2026-11-20', 'ind', 'https://example.invalid/news/a/' ), 10, 200, 4.0 ),
+	array( array( '2026-11-20', 'USA', 'https://example.invalid/news/a/' ), 2, 50, 9.0 ),
+	array( array( '2026-11-20', 'ind', 'https://other.invalid/x/' ), 5, 500, 2.0 ),
+	array( array( '2026-11-20', '', 'https://example.invalid/news/b/' ), 1, 1, 1.0 ),
+	array( array( '2026-11-20', "x'; DROP", 'https://example.invalid/news/b/' ), 1, 1, 1.0 ),
+);
+$to_path = fn( $u ) => 0 === strpos( $u, 'https://example.invalid' ) ? (string) substr( $u, strlen( 'https://example.invalid' ) ) : '';
+$cpr     = insightweb_country_page_store_rows( $day_rows, $to_path );
+iw_check( 2 === count( $cpr ) && array( 0, 'ind/news/a/', 'cp', 10, 200, 4.0 ) === $cpr[0] && 'usa/news/a/' === $cpr[1][1], 'country pages: rows under metric cp, code then path, most impressions first; off-site pages, blank and bad codes dropped' );
+$many = array();
+for ( $i = 0; $i < INSIGHTWEB_COUNTRY_DETAIL_ROWS + 25; $i++ ) {
+	$many[] = array( array( '2026-11-20', 'ind', 'https://example.invalid/p' . $i . '/' ), 1, $i + 1, 5.0 );
+}
+$cpm = insightweb_country_page_store_rows( $many, $to_path );
+iw_check( INSIGHTWEB_COUNTRY_DETAIL_ROWS === count( $cpm ) && 525 === $cpm[0][4], 'country pages: only the most-shown rows of a day are kept' );
+$ids = array( 'dog food' => 7, 'cat toys' => 8 );
+$cqr = insightweb_country_query_store_rows(
+	array(
+		array( array( '2026-11-20', 'ind', 'Dog Food' ), 4, 90, 3.0 ),
+		array( array( '2026-11-20', 'ind', 'unknown search' ), 9, 900, 1.0 ),
+		array( array( '2026-11-20', 'gbr', 'cat toys' ), 1, 120, 6.0 ),
+		array( array( '2026-11-20', 'b4d', 'cat toys' ), 1, 1, 6.0 ),
+	),
+	fn( $q ) => $ids[ strtolower( $q ) ] ?? 0
+);
+iw_check( 2 === count( $cqr ) && array( 8, 'gbr', 'cq', 1, 120, 6.0 ) === $cqr[0] && array( 7, 'ind', 'cq', 4, 90, 3.0 ) === $cqr[1], 'country searches: rows under metric cq with the keyword id and the code; searches with no record and bad codes dropped' );
+iw_check( array() === insightweb_country_page_store_rows( array(), $to_path ) && array() === insightweb_country_query_store_rows( array(), fn() => 1 ), 'country detail: no rows, nothing stored' );
+iw_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/search-insights/schema.php' ), "const INSIGHTWEB_SI_DB_VERSION = '4'" ), 'schema version is 4 (country detail)' );
+
+// The country payload: a fake database answering the three reads.
+$GLOBALS['iw_sql'] = array();
+$wpdb = new class() {
+	public function prepare( $q, ...$a ) {
+		$a = is_array( $a[0] ?? null ) ? $a[0] : $a;
+		$q = str_replace( array( '%i', '%s', '%d' ), array( '`%s`', "'%s'", '%s' ), $q );
+		return vsprintf( $q, array_map( fn( $v ) => is_string( $v ) ? addslashes( $v ) : $v, $a ) );
+	}
+	public function get_var( $q ) {
+		$GLOBALS['iw_sql'][] = $q;
+		return false !== strpos( $q, 'MAX(d)' ) ? '2026-11-20' : '';
+	}
+	public function get_results( $q ) {
+		$GLOBALS['iw_sql'][] = $q;
+		if ( false !== strpos( $q, "metric = 'cp'" ) ) {
+			return false !== strpos( $q, "= 'ind'" ) ? array( (object) array( 'path' => '/news/a/', 'c' => '30', 'i' => '600', 'p' => '4.04' ) ) : array();
+		}
+		if ( false !== strpos( $q, "metric = 'cq'" ) ) {
+			return false !== strpos( $q, "= 'ind'" ) ? array( (object) array( 'label' => 'dog food', 'c' => '12', 'i' => '250', 'p' => null ) ) : array();
+		}
+		return array( (object) array( 'd' => '2026-11-20', 'c' => '5', 'i' => '100', 'pw' => '400' ) );
+	}
+};
+function wp_timezone() {
+	return new DateTimeZone( 'UTC' );
+}
+function insightweb_si_table( $n ) {
+	return 'wp_aw_si_' . $n;
+}
+$f = insightweb_country_figures( 'ind' );
+$r = (array) $f['ranges'];
+$r = array_map( fn( $x ) => (array) $x, $r );
+iw_check( null !== $f && array( 'clicks', 'impr', 'ctr', 'pos' ) === array_column( $r['28']['tiles'], 'key' ), 'country payload: four tiles, no page or search counts' );
+iw_check( 1 === count( $r['28']['topPages'] ) && '/news/a/' === $r['28']['topPages'][0]['title'] && '30' === $r['28']['topPages'][0]['clicks'] && '4.0' === $r['28']['topPages'][0]['pos'] && 'https://example.invalid/news/a/' === $r['28']['topPages'][0]['url'], 'country payload: top pages of the country from the cp rows' );
+iw_check( 1 === count( $r['28']['topQueries'] ) && 'dog food' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && '–' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
+$g = insightweb_country_figures( 'usa' );
+$g7 = (array) $g['ranges']->{'7'};
+iw_check( array() === $g7['topPages'] && array() === $g7['topQueries'], 'country payload: a country with no detail rows has empty lists, its totals still show' );
+$sql = implode( "\n", $GLOBALS['iw_sql'] );
+iw_check( false !== strpos( $sql, "LEFT(page, 3) = 'ind'" ) && false === strpos( $sql, '%s' ), 'country payload: the code goes into the query as a prepared value' );
 
 exit( $GLOBALS['iw_fail'] );

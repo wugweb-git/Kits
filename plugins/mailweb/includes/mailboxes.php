@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Every mailbox: key (local part) => address, as the token sees them. */
 function mailweb_all_boxes() {
-	if ( '' !== mailweb_setting( 'api_token' ) ) {
+	if ( mailweb_provider_ready() ) {
 		mailweb_box_ids(); // fills mailweb_box_addresses once
 	}
 	return array_map( 'strtolower', array_filter( (array) get_option( 'mailweb_box_addresses', array() ), 'is_email' ) );

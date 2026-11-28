@@ -116,11 +116,11 @@ function mailweb_overview_render( $max, $compact = false ) {
 		$also = $alias ? ' ' . sprintf( __( '(also %s)', 'mailweb' ), implode( ', ', $alias ) ) : '';
 		if ( $box && ! empty( $box['stale'] ) ) {
 			/* translators: %s: time of the last good answer. */
-			$unread .= ' ' . sprintf( __( '(the Mail API is not answering; shown from %s)', 'mailweb' ), wp_date( 'g:i a', (int) ( $box['at'] ?? 0 ) ) );
+			$unread .= ' ' . sprintf( __( '(the mail server is not answering; shown from %s)', 'mailweb' ), wp_date( 'g:i a', (int) ( $box['at'] ?? 0 ) ) );
 		}
 		echo '<h3>' . ( function_exists( 'mailweb_profile_picture' ) ? wp_kses_post( mailweb_profile_picture( $addr, 24 ) ) : '' ) . esc_html( $addr . $also ) . ' — ' . ( $box ? esc_html( $unread ) : esc_html__( 'not available', 'mailweb' ) ) . '</h3>';
 		if ( ! $box ) {
-			echo '<p>' . esc_html__( 'The Mail API could not be reached for this mailbox (token missing or not scoped to it).', 'mailweb' ) . ' ' . $link . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
+			echo '<p>' . esc_html__( 'The mail server could not be reached for this mailbox (check the provider settings and credentials).', 'mailweb' ) . ' ' . $link . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 			continue;
 		}
 		$msgs = array_slice( $box['messages'], 0, $max );

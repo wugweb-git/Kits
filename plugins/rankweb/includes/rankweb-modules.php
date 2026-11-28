@@ -64,7 +64,7 @@ function rankweb_module_where(): array {
 		'speed'            => array( array( 'text' => __( 'RankWeb → Settings → Page speed', 'rankweb' ) ) ),
 		'social'           => array( array( 'text' => __( 'RankWeb → Settings → Social and feeds', 'rankweb' ) ) ),
 		'transport'        => array( array( 'text' => __( 'RankWeb → Transport', 'rankweb' ) ) ),
-		'redirect-tools'   => array( $rm( __( 'Rank Math → Redirections', 'rankweb' ), 'rank-math-redirections' ) ),
+		'redirect-tools'   => array( $rm( __( 'Rank Math → Redirections', 'rankweb' ), 'rank-math-redirections' ), array( 'text' => __( 'or RankWeb → Redirect tools when Rank Math is off', 'rankweb' ) ) ),
 		'schema'           => array( array( 'text' => __( 'Each item’s Rank Math Schema tab (read-only for these types)', 'rankweb' ) ) ),
 		'rank-math-schema' => array( array( 'text' => __( 'Each item’s Rank Math Schema tab (read-only for these types)', 'rankweb' ) ) ),
 		'opengraph'        => array( array( 'text' => __( 'Each item’s Rank Math Social tab', 'rankweb' ) ) ),

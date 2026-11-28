@@ -1094,7 +1094,7 @@ function sourceweb_enrich_rest_config() {
 		'sources'      => sourceweb_enrich_sources_on(),
 		'google_spent' => sourceweb_enrich_spent( 'worker' ),
 		'fields'       => array_keys( sourceweb_enrich_fields_all() ),
-		'services'     => DIRECTORYWEB_SERVICES,
+		'services'     => function_exists( 'directoryweb_services' ) ? directoryweb_services() : array(), // DirectoryWeb's list (a site gives its own with the directoryweb_services filter).
 		'counts'       => sourceweb_enrich_progress(),
 	);
 	if ( function_exists( 'sourceweb_rules_live' ) && sourceweb_rules_live() ) {

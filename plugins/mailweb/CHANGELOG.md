@@ -2,6 +2,12 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- Site sending form: fields run provider, server, port, mailbox, password, sender name, each with help text; a bad mailbox, server or port is refused with a message under the field and what was typed is kept; the buttons turn off and say "Saving…" or "Sending the test email…" while it works; a test without a password says so instead of sending the server's default way.
+- Replied: a message in the Inbox shows Replied when a message in Sent names its Message-ID in In-Reply-To or References (newest 100 Sent messages, cached five minutes); the server's Answered flag still counts as the fallback.
+- A new Mail provider setting (Mail → Settings → Mail provider): the Hostinger Mail API (unchanged) or Generic IMAP with its own server, port, TLS or STARTTLS, mailbox and password (MAILWEB_IMAP_PASSWORD or stored encrypted), a Hostinger IMAP preset that only fills the form, and an optional copy of sent mail in Sent; no provider shows "Not connected: choose a provider" with what is missing, in the Inbox, Dashboard and Connected services.
+
 ## 3.7.5
 
 - Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.

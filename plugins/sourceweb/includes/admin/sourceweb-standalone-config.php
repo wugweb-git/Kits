@@ -746,13 +746,10 @@ function sourceweb_sa_handle_place_add(): void {
 		'post_type' => isset( $_POST['post_type'] ) ? sanitize_key( wp_unslash( $_POST['post_type'] ) ) : '',
 	);
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
-	$custom                = array_values( (array) get_option( SOURCEWEB_CUSTOM_PLACES_OPTION, array() ) );
-	list( $custom, $why )  = sourceweb_place_add( $custom, $raw, array_keys( sourceweb_places() ) );
+	$why = sourceweb_places_add_saved( $raw );
 	if ( '' !== $why ) {
 		sourceweb_sa_back( 'places', 'error', __( 'Not added. ', 'sourceweb' ) . $why );
 	}
-	update_option( SOURCEWEB_CUSTOM_PLACES_OPTION, $custom, false );
-	sourceweb_src_log( 'places', 'place added', '', (string) end( $custom )['id'] );
 	sourceweb_sa_back( 'places', 'success', __( 'Place added.', 'sourceweb' ) );
 }
 
