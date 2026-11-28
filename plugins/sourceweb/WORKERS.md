@@ -11,7 +11,7 @@ Step = where it sits in SourceWeb's flow (source, guard, route, enhance) or *pla
 | sourcing | Finds News, Library, press items (Google News, feeds), gates relevance, summarises, sends to the site | source + guard + enhance | yes: relevance, summary | scheduled, 6 h |
 | research | New research papers on the site's subject (Europe PMC, Crossref) for the Library; three titles per paper | source (+ enhance titles) | yes: headline | scheduled, weekly |
 | press-gnews | One-off press coverage search (Google News, Google Search through Gemini grounding) | source | yes: search grounding | manual |
-| search-insights | Rising terms (Trends, Wikipedia, autocomplete) for InsightWeb | source (of keywords: feeds the loop) | no, *confirm* | scheduled, daily/weekly/monthly |
+| search-insights | Rising terms (Trends, Wikipedia, autocomplete) as keyword candidates | source (of keywords: feeds the loop) | no, *confirm* | scheduled, daily/weekly/monthly |
 | submit | News URLs found by hand through the same checks and summary | source (manual) | yes: summary | input |
 | backfill | Older News and Library items as drafts, from 1 Nov 2025 | source (one-off) | yes: same pipeline | manual |
 | relevance-existing | Re-checks published items against the relevance rules | guard | yes: relevance | manual |
@@ -109,7 +109,7 @@ Source: the Workers Union page's 17 Nov audit (19 workflows: six proposed for re
 | sourcing | source + guard + enhance | The main pipeline |
 | summary-rewrite | enhance | Keeps summaries inside the rules |
 | research | source | Library papers, weekly |
-| search-insights | source (keywords) | Feeds InsightWeb |
+| search-insights | source (keywords) | Feeds the keyword suggestions |
 | focus-keywords | enhance (SEO) | Daily, free AI or title words |
 | seo-scores | enhance (eval) | Rank Math's own analyser, no AI |
 | directory-enrichment | enhance (Directory place) | Contact details for review |

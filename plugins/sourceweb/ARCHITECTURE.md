@@ -3,7 +3,7 @@
 ## What SourceWeb is for (owner, 26 Nov 2026)
 
 1. **Source** things,
-2. **from** defined origins, by any method: feeds (RSS, Atom, Google News), keyword and press searches, APIs (GDELT, Openverse, DOI, Google Places), pages the site fetches itself, social posts, a link added by hand, or a push from another plugin (InsightWeb). Keywords are one method among these, not the model,
+2. **from** defined origins, by any method: feeds (RSS, Atom, Google News), keyword and press searches, APIs (GDELT, Openverse, DOI, Google Places), pages the site fetches itself, social posts, a link added by hand, or a keyword pushed by another plugin (the action `sourceweb_push_keywords`). Keywords are one method among these, not the model,
 3. **via** workers,
 4. **within** a defined guardrail or perimeter (what is in scope, what is allowed),
 5. **to** a dedicated place, chosen in settings: a plugin (DirectoryWeb, Resources, any plugin that registers), a workflow (automation, webhook, queue, worker job), an AI generator, stats, research, a picture gallery, reviews, and so on, and
@@ -54,7 +54,7 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 | `rules/` | The gate: relevance (is it about the site's subject? an Include word, a Context word when that list has words, no Exclude word), auto-review (places only through the filter `sourceweb_title_places`), auto-resolve of queued values (generic address, postal code, phone, social, website and email rules), section rules, same-story grouping | An ingested item or a queued value | Accept, hold for review, or reject, each with a logged reason |
 | `review/` | The To review queue: everything that came in automatically and still needs a person | Items the rules held | A decision: publish, edit or reject |
 | `enhance/` | Making an item fit in. **Summarising is enhancement:** the summary rules and the rewrite pass. Also sentence-case titles, attribution and source row, CC0 images, Library PDFs, issuer label, research citation. `enhance/directory/` is directory enrichment: what the directory worker found for a listing, review of changes, clean-up proposals, the listing-page output | Items that passed the gate; worker results per listing | Final summary, title, image, credit; listing field changes with provenance |
-| `keywords/` | The keyword table and its screens, keywords pushed from InsightWeb, routing on approval, per-keyword stats, suggestions, the Tools → Search Insights tab | Search Insights, owner approvals | Keyword lists for the workers; stats |
+| `keywords/` | SourceWeb's own keyword table (`keyword-store.php`, `{prefix}sourceweb_keywords`) and its screens, pushed keyword candidates, routing on approval, per-keyword stats, suggestions, the keyword results report | Pushed candidates, owner approvals | Keyword lists for the workers; stats |
 | `ai/` | AI provider keys and icons for the workers' relevance and summary passes | Pasted keys | Provider and mode per worker |
 | `compat/` | Which content type plays which role (`post-type-roles.php`) | Every feature | The `sourceweb_post_type_roles` filter |
 
@@ -85,7 +85,7 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 | To review | To review list, Add by link, Proposed details, Listing details | 4 (a person decides); **Add by link is step 1** |
 | Enrichment review | Waiting values per listing, Listing details | 6 (review of an enhancement) |
 | Sources | Sources (hosts), Feeds (per host) | 1 and 2 |
-| Keywords | Keyword check, Press discovery, Test a headline, the keyword list (Roles, Categories, Sections), Suggestions from Search Insights, Auto-approve rules | 2 (what to look for), 4 (keyword check is a gate), plus InsightWeb input |
+| Keywords | Keyword check, Press discovery, Test a headline, the keyword list (Roles, Categories, Sections), Search suggestions, Auto-approve rules | 2 (what to look for), 4 (keyword check is a gate), plus pushed candidates |
 | Rules | Section rules (allowed categories and tags per content type), Tag rules, Summary rules, Directory enrichment (field rules, trust order), Review-queue rules | **4, 5 and 6 in one tab** |
 | AI models | At a glance, Daily caps, Keys by group, Keys, Used by, Keys overview | infrastructure for 4 (relevance) and 6 (summaries, enrichment) |
 | Workers | Workers, Run now log, Keys | 3 (its Keys block repeats AI models) |
@@ -100,7 +100,7 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 4. **Reports are scattered.** Rejected (the guardrail's output) and Relay log (the workers' output) are top-level tabs beside settings, and the Overview has a fourth reports block.
 5. **Two review screens** (To review, Enrichment review) do one job for two kinds of item.
 6. **Add by link** (a manual source) is inside To review.
-7. **Keywords** is both a sourcing list and an SEO tool (suggestions from InsightWeb, headline test).
+7. **Keywords** is both a sourcing list and an SEO tool (pushed suggestions, headline test).
 8. **Keys appear twice** (AI models and Workers).
 9. **Twelve flat items** with no grouping by what the person is doing.
 

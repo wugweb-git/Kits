@@ -20,11 +20,11 @@ SourceWeb decides what comes into your site and lets your editorial team review 
 * **Reports & Jobs:** Monitor worker heartbeats, rejected items, relay logs, and change logs.
 * **Optional AI & Worker Endpoints:** Configure optional AI provider keys with daily caps and REST endpoints for ingestion, relay, relevance, same-story grouping, summaries, and enrichment.
 
-SourceWeb operates on its own with no mandatory plugin dependencies, and works with DirectoryWeb and InsightWeb when they are active.
+SourceWeb operates on its own with no mandatory plugin dependencies, and works with DirectoryWeb when it is active. Its keywords live in its own table; no other plugin's data is read.
 
 **How items arrive.** SourceWeb does not fetch feeds inside WordPress. The list of sources you keep here is read by external workers (scripts run outside your site, for example GitHub Actions), and they send each item to this site's ingest routes (`/wp-json/sourceweb/v1/ingest`) with an application password.  Without workers, no items arrive. The workers themselves are not part of this plugin.
 
-**What other plugins add.** Nothing is needed to open a screen: every SourceWeb screen is a plain WordPress admin page (a table or a list with forms). Sources, AI models, To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log, Change log and Settings all open and save. What needs another plugin is said on the screen: Enrichment review needs DirectoryWeb's listings, and Search suggestions under Keywords need InsightWeb's Search Insights. Run now on Workers needs a GitHub token and a workers repository in wp-config.php.
+**What other plugins add.** Nothing is needed to open a screen: every SourceWeb screen is a plain WordPress admin page (a table or a list with forms). Sources, AI models, To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log, Change log and Settings all open and save. What needs another plugin is said on the screen: Enrichment review needs DirectoryWeb's listings, and search suggestions under Keywords appear only when another plugin sends keywords to SourceWeb. Run now on Workers needs a GitHub token and a workers repository in wp-config.php.
 
 **Who may push items, and what goes live.** The worker routes need the SourceWeb capability (`manage_sourceweb`, held by administrators and by roles that can edit others' posts), or administrator rights; Authors and Contributors cannot use them. Change it with the `sourceweb_ingest_capability` filter. Every item arrives as Pending and waits in To review: nothing is published without a person unless an administrator ticks **Publishing** in SourceWeb → Settings (or a site returns true from the `sourceweb_allow_publish` filter).
 
@@ -43,7 +43,7 @@ SourceWeb operates on its own with no mandatory plugin dependencies, and works w
 
 = Does SourceWeb require other plugins? =
 
-No. SourceWeb installs and operates independently with native WordPress admin screens. If DirectoryWeb or InsightWeb are active, SourceWeb integrates with them automatically.
+No. SourceWeb installs and operates independently with native WordPress admin screens. If DirectoryWeb is active, SourceWeb integrates with it automatically.
 
 = What happens if no AI or external API keys are configured? =
 

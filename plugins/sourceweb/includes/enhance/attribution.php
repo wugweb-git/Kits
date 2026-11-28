@@ -161,10 +161,9 @@ add_action(
 	}
 );
 
-add_action( 'sourceweb_fetch_favicons', 'sourceweb_fetch_favicons_run' ); // the hourly favicon run; a cross-plugin hook (InsightWeb's referrer icons listen on it and book it too) and already booked on live, so it keeps its name
+add_action( 'sourceweb_fetch_favicons', 'sourceweb_fetch_favicons_run' ); // the hourly favicon run; a hook name other code may listen on and already booked on live, so it keeps its name
 
-// Switched off: the favicon run comes off (booked again on the next request after it is switched back on, or by
-// InsightWeb's referrer icons while InsightWeb is active).
+// Switched off: the favicon run comes off (booked again on the next request after it is switched back on).
 register_deactivation_hook(
 	SOURCEWEB_FILE,
 	function () {

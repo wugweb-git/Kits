@@ -1,7 +1,7 @@
 <?php
 /**
- * Receive keyword candidates pushed by Search Insights / InsightWeb (owner, 17 Nov 2026): the cross-plugin contract
- * do_action( 'sourceweb_push_keywords', $terms, $context ). InsightWeb scores a keyword and a recommended use and
+ * Receive keyword candidates pushed by any plugin (owner, 17 Nov 2026): the cross-plugin contract
+ * do_action( 'sourceweb_push_keywords', $terms, $context ). The sender scores a keyword and a recommended use and
  * EMITS it as candidacy; SourceWeb stores the candidate and surfaces it in the Keywords → Suggestions approval queue.
  *
  * - NOTHING is added to the keyword lists here. A pushed keyword only becomes a suggestion row; a person approves it
@@ -10,7 +10,7 @@
  *   it small. The contract carries, per keyword: source, score, recommended_type (news|library|campaign), impressions,
  *   clicks, position, topic, focus_keyphrase (true when the site already ranks for it) and rank.
  * - $terms is a list; each item is a keyword string, or an array carrying its own fields. $context is the shared
- *   default for the batch (so InsightWeb may send one keyword with its context, or many that share a run's context).
+ *   default for the batch (so a sender may send one keyword with its context, or many that share a run's context).
  *
  * @package sourceweb
  */
@@ -21,13 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const SOURCEWEB_SOURCING_PUSHED = 'sourceweb_sourcing_pushed_keywords';
 
-/** Candidates older than this are dropped on the next read/write (InsightWeb re-pushes current ones each run). */
+/** Candidates older than this are dropped on the next read/write (a sender re-pushes current ones each run). */
 const SOURCEWEB_SOURCING_PUSHED_TTL = 90 * DAY_IN_SECONDS;
 
 /** At most this many candidates are kept (the highest-scoring, freshest). */
 const SOURCEWEB_SOURCING_PUSHED_MAX = 1000;
 
-/** The recommended uses InsightWeb may send, and the section each routes to (keyword-routing.php uses this map). */
+/** The recommended uses a sender may give, and the section each routes to (keyword-routing.php uses this map). */
 const SOURCEWEB_SOURCING_PUSHED_TYPES = array( 'news', 'library', 'campaign' );
 
 /**
@@ -68,7 +68,7 @@ function sourceweb_sourcing_pushed_clean( $term, array $context ) {
 	$rank = (int) sourceweb_sourcing_pushed_field( $row, $context, 'rank', 0 );
 	return array(
 		'q'                => $q,
-		'source'           => sanitize_key( (string) sourceweb_sourcing_pushed_field( $row, $context, 'source', 'insightweb' ) ),
+		'source'           => sanitize_key( (string) sourceweb_sourcing_pushed_field( $row, $context, 'source', 'push' ) ),
 		'score'            => max( 0, (int) round( (float) sourceweb_sourcing_pushed_field( $row, $context, 'score', 0 ) ) ),
 		'recommended_type' => $type,
 		'impressions'      => max( 0, (int) sourceweb_sourcing_pushed_field( $row, $context, 'impressions', 0 ) ),
@@ -100,7 +100,7 @@ function sourceweb_sourcing_receive_pushed_keywords( $terms, $context = array() 
 		if ( null === $row ) {
 			continue;
 		}
-		$norm              = function_exists( 'insightweb_si_norm' ) ? insightweb_si_norm( $row['q'] ) : mb_strtolower( $row['q'] );
+		$norm              = function_exists( 'sourceweb_kw_norm' ) ? sourceweb_kw_norm( $row['q'] ) : mb_strtolower( $row['q'] );
 		$store[ $norm ]    = $row;
 		$changed           = true;
 	}
@@ -148,7 +148,7 @@ function sourceweb_sourcing_pushed_forget( $norm ) {
 
 /**
  * Pushed candidates as suggestion rows, keyed by normalised keyword: the fields the Suggestions queue shows beside the
- * Search Console figures (score, recommended type, topic, and whether the site already ranks for it).
+ * search figures (score, recommended type, topic, and whether the site already ranks for it).
  *
  * @return array<string, array> norm => {q, impr, clicks, pos, score, recommended_type, topic, focus_keyphrase, rank, source, pushed}
  */

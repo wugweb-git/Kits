@@ -31,10 +31,9 @@ function sourceweb_source_views(): array {
 /**
  * One row of the Sources list, in plain text.
  *
- * @param array $r  A row from sourceweb_sourcing_source_rows().
- * @param bool  $si Search Console figures are there.
+ * @param array $r A row from sourceweb_sourcing_source_rows().
  */
-function sourceweb_source_row( array $r, bool $si ): array {
+function sourceweb_source_row( array $r ): array {
 	$st   = array(
 		'allow'   => 'Allowed',
 		'neutral' => 'Neutral',
@@ -70,7 +69,6 @@ function sourceweb_source_row( array $r, bool $si ): array {
 		'relayLast'  => $last ? (string) $last['status'] . ' · ' . wp_date( 'j M Y, g:i a', (int) $last['at'] ) : '',
 		'relayOk'    => $last ? is_int( $last['status'] ?? null ) && $last['status'] < 400 : null,
 		'items'      => $n( $r['f30'] ) . ' / ' . $n( $r['pub_n'] ),
-		'search'     => $si ? '28 days: ' . $n( $r['impr'] ) . ' impr. · ' . $n( $r['clicks'] ) . ' clicks; 3 months: ' . $n( $r['impr3'] ) . ' impr. · ' . $n( $r['clicks3'] ) . ' clicks' : '',
 		'seoTitle'   => $r['title'],
 		'seoDesc'    => $r['desc'],
 		'seoAt'      => '' === $r['at'] ? '' : 'Checked ' . substr( $r['at'], 0, 10 ) . ' · ' . ( ctype_digit( $code ) ? 'HTTP ' . $code : $code ),
@@ -79,8 +77,6 @@ function sourceweb_source_row( array $r, bool $si ): array {
 		// For the sort: the raw numbers.
 		'f30'        => $r['f30'],
 		'pubN'       => $r['pub_n'],
-		'impr'       => $r['impr'],
-		'impr3'      => $r['impr3'],
 		'feedsOn'    => $r['feeds_on'],
 	);
 }
@@ -95,7 +91,7 @@ function sourceweb_rest_sources( WP_REST_Request $request ) {
 	$rows = array();
 	foreach ( $src['rows'] as $r ) {
 		if ( '' !== (string) $r['host'] ) {
-			$rows[] = sourceweb_source_row( $r, (bool) $src['si'] );
+			$rows[] = sourceweb_source_row( $r );
 		}
 	}
 	// Most items first (fetched, then published), then the latest seen, then the host.
@@ -122,7 +118,6 @@ function sourceweb_rest_sources( WP_REST_Request $request ) {
 				'dr'     => fn( $r ) => null === $r['dr'] ? -1 : $r['dr'],
 				'feeds'  => fn( $r ) => array( $r['feeds'], $r['feedsOn'] ),
 				'items'  => fn( $r ) => array( $r['f30'], $r['pubN'] ),
-				'search' => fn( $r ) => array( $r['impr'], $r['impr3'] ),
 				'last'   => fn( $r ) => $r['last'],
 			),
 			'per'   => 50,
@@ -130,8 +125,6 @@ function sourceweb_rest_sources( WP_REST_Request $request ) {
 	);
 	$out['feedCount'] = array_sum( array_column( $rows, 'feeds' ) );
 	$out['phase']     = sourceweb_sourcing_phase();
-	$out['si']        = (bool) $src['si'];
-	$out['stale']     = (bool) $src['stale'];
 	return rest_ensure_response( $out );
 }
 

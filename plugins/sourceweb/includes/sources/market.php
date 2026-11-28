@@ -20,9 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * Default: the site language, from the WordPress locale (en_GB gives GB, en, en-GB and GB:en; a locale with no country
  * gives US), the site's time zone, the label "site time", and no query term or places. A site says otherwise with the
- * filter sourceweb_market (a missing part keeps its default). The shape is that of InsightWeb's insightweb_si_rising_market()
- * with three additions: tz_label (what follows a time on screen), query_term (a word added to each Google News keyword
- * search, e.g. a country name, empty by default) and places (place names that mark a headline's own news section).
+ * filter sourceweb_market (a missing part keeps its default). The parts are country, language, hl, ceid and timezone (the
+ * Google News edition and the time zone), tz_label (what follows a time on screen), query_term (a word added to each
+ * Google News keyword search, e.g. a country name, empty by default) and places (place names that mark a headline's own
+ * news section).
  *
  * @return array{country: string, language: string, hl: string, ceid: string, timezone: string, tz_label: string, query_term: string, places: string[]}
  */

@@ -6,7 +6,7 @@
  *
  * - The migration plan (sourceweb_kw_phase2_plan): every word of the Include, Context and Exclude lists, the press
  *   queries, the category words and the open-web Google News searches becomes a role on the record
- *   of its normal form (insightweb_si_norm). Roles add up; nothing is removed by a merge. Every original spelling is kept, in
+ *   of its normal form (sourceweb_kw_norm). Roles add up; nothing is removed by a merge. Every original spelling is kept, in
  *   the record's other spellings and, with its list and place, in src_note, so the old lists are rebuilt exactly.
  *   Non-English records get no Sourcing or Press role (the standing rule; owner's decision 13).
  * - The mirrors (sourceweb_kw_mirrors): the old lists rebuilt from the records, written back to the old options on every save
@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/keyword-store-model.php'; // the normal form, the role check, spellings
 require_once dirname( __DIR__ ) . '/compat/post-type-roles.php'; // which post type plays which role (the site says, through a filter)
 
 /** The old lists and the role each gives: list key => [role bit, where it lives, label]. */
@@ -132,7 +133,7 @@ function sourceweb_kw_open_searches( array $sources ) {
 			$label = trim( (string) preg_replace( '/\bwhen:\S+|' . ( '' !== $term ? '\b' . preg_quote( $term, '/' ) . '\b|' : '' ) . '["()]/i', ' ', (string) ( $q['q'] ?? '' ) ) );
 		}
 		$label = trim( (string) preg_replace( '/\s+/', ' ', $label ) );
-		if ( '' !== insightweb_si_norm( $label ) ) { // a search with no words of its own stays a feed
+		if ( '' !== sourceweb_kw_norm( $label ) ) { // a search with no words of its own stays a feed
 			$out[ (string) $s['id'] ] = $label;
 		}
 	}
@@ -148,7 +149,7 @@ function sourceweb_kw_open_searches( array $sources ) {
  */
 function sourceweb_kw_new_label( array $spellings ) {
 	foreach ( $spellings as $sp ) {
-		if ( insightweb_si_norm( $sp ) === trim( (string) preg_replace( '/\s+/u', ' ', mb_strtolower( $sp ) ) ) ) {
+		if ( sourceweb_kw_norm( $sp ) === trim( (string) preg_replace( '/\s+/u', ' ', mb_strtolower( $sp ) ) ) ) {
 			return $sp;
 		}
 	}
@@ -197,7 +198,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 	$lists = array(); // list => counts
 	$other = array();
 	$touch = function ( $spelling ) use ( &$recs, $by_norm ) {
-		$norm = insightweb_si_norm( (string) $spelling );
+		$norm = sourceweb_kw_norm( (string) $spelling );
 		if ( '' === $norm ) {
 			return '';
 		}
@@ -211,7 +212,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 				'lang'       => $old ? (string) $old['lang'] : '',
 				'roles_was'  => $old ? (int) $old['roles'] : 0,
 				'roles'      => $old ? (int) $old['roles'] : 0,
-				'variants'   => $old ? insightweb_kw_variants_list( $old['variants'] ?? array() ) : array(),
+				'variants'   => $old ? sourceweb_kw_variants_list( $old['variants'] ?? array() ) : array(),
 				'src'        => $old && is_array( $old['src'] ?? null ) ? (array) $old['src'] : array(),
 				'query'      => $old ? (string) ( $old['query'] ?? '' ) : '',
 				'feed_id'    => $old ? (string) ( $old['feed_id'] ?? '' ) : '',
@@ -323,7 +324,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 		}
 		$r['lang'] = 'en';
 		$want = (int) $r['want'];
-		list( $roles, $why ) = insightweb_kw_roles_check( $r['roles'], $want, 0 );
+		list( $roles, $why ) = sourceweb_kw_roles_check( $r['roles'], $want, 0 );
 		if ( '' !== $why ) {
 			$conflicts[] = $r['label'] . ': ' . $why;
 		}
@@ -333,7 +334,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 				$r['variants'][] = $sp;
 			}
 		}
-		$r['variants'] = insightweb_kw_variants_list( $r['variants'] );
+		$r['variants'] = sourceweb_kw_variants_list( $r['variants'] );
 		if ( ( $r['roles'] & SOURCEWEB_KW_ROLE_INCLUDE ) && '' !== sourceweb_type( 'news' ) && ! in_array( sourceweb_type( 'news' ), $r['sections'], true ) ) {
 			$r['sections'][] = sourceweb_type( 'news' ); // a keyword search files items as News, as every keyword search does today
 		}
@@ -495,7 +496,7 @@ function sourceweb_kw_searches( array $r, array $sources ) {
 
 /**
  * The workers' keywords block (sourcing policy config.keywords_v2): records with a Sourcing or Press role and lang en
- * only (about 236, never the ~4,700 Search Insights records), Include ones in the old Include order.
+ * only (about 236, never the other records in the table), Include ones in the old Include order.
  *
  * @param array $rows    Records.
  * @param array $sources sourceweb_sources.sources.
@@ -517,8 +518,8 @@ function sourceweb_kw_payload( array $rows, array $sources ) {
 		$e     = array(
 			'id'         => (int) $r['id'],
 			'label'      => (string) $r['label'],
-			'variants'   => insightweb_kw_variants_list( $r['variants'] ?? array() ),
-			'roles'      => insightweb_kw_roles_to_slugs( $roles ),
+			'variants'   => sourceweb_kw_variants_list( $r['variants'] ?? array() ),
+			'roles'      => sourceweb_kw_roles_to_slugs( $roles ),
 			'lang'       => 'en',
 			'searches'   => sourceweb_kw_searches( $r, $by ),
 			'categories' => array_values( (array) ( $r['categories'] ?? array() ) ),
@@ -532,7 +533,7 @@ function sourceweb_kw_payload( array $rows, array $sources ) {
 					$q[] = $v;
 				}
 			}
-			$e['queries'] = insightweb_kw_variants_list( $q );
+			$e['queries'] = sourceweb_kw_variants_list( $q );
 		}
 		$first = 1e6;
 		foreach ( array( 'strong', 'search', 'press' ) as $l ) {
@@ -606,7 +607,7 @@ function sourceweb_kw_plan_add_stars( array $plan, array $report ) {
 		if ( empty( $r[3] ) ) {
 			continue;
 		}
-		$n = insightweb_si_norm( (string) $w );
+		$n = sourceweb_kw_norm( (string) $w );
 		if ( ! isset( $plan['records'][ $n ] ) || ! ( $plan['records'][ $n ]['roles'] & SOURCEWEB_KW_ROLE_CATEGORY ) ) {
 			continue;
 		}
@@ -614,7 +615,7 @@ function sourceweb_kw_plan_add_stars( array $plan, array $report ) {
 			$plan['not_starred'][ (string) $w ] = $n;
 			continue;
 		}
-		$plan['records'][ $n ]['variants'] = insightweb_kw_variants_list( array_merge( $plan['records'][ $n ]['variants'], array( mb_strtolower( (string) $w ) . '*' ) ) );
+		$plan['records'][ $n ]['variants'] = sourceweb_kw_variants_list( array_merge( $plan['records'][ $n ]['variants'], array( mb_strtolower( (string) $w ) . '*' ) ) );
 		$plan['starred'][ (string) $w ]    = $n;
 	}
 	return $plan;

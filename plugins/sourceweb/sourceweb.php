@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SourceWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/sourceweb/
- * Description: What the workers fetch and how it arrives, in its own SourceWeb menu: Overview, To review, Enrichment review, the settings screens (sources with their feeds and relay, keywords, rules, press queries, categories, AI models), the reports and jobs (workers, rejected items, relay log, change log) and Settings; the worker endpoints (ingest, relay, sourcing policy, relevance, same story, summaries, enrichment) and auto-review. Works on its own; DirectoryWeb and InsightWeb add to it when active.
+ * Description: What the workers fetch and how it arrives, in its own SourceWeb menu: Overview, To review, Enrichment review, the settings screens (sources with their feeds and relay, keywords, rules, press queries, categories, AI models), the reports and jobs (workers, rejected items, relay log, change log) and Settings; the worker endpoints (ingest, relay, sourcing policy, relevance, same story, summaries, enrichment) and auto-review. Works on its own; DirectoryWeb adds to it when active.
  * Version: 0.7.5
  * Update URI: https://wugweb-git.github.io/Kits/plugins/sourceweb/
  * Requires at least: 7.1
@@ -43,9 +43,6 @@ add_action(
 		if ( ! defined( 'SOURCEWEB_DIRECTORY_ACTIVE' ) ) {
 			define( 'SOURCEWEB_DIRECTORY_ACTIVE', defined( 'DIRECTORYWEB_LOADED' ) );
 		}
-		if ( ! defined( 'SOURCEWEB_INSIGHTS_ACTIVE' ) ) {
-			define( 'SOURCEWEB_INSIGHTS_ACTIVE', defined( 'INSIGHTWEB_KEYWORDS_LOADED' ) );
-		}
 	},
 	1
 );
@@ -54,7 +51,7 @@ if ( ! defined( 'MB_IN_BYTES' ) ) {
 	define( 'MB_IN_BYTES', 1048576 );
 }
 
-// Keyword role bitmasks used by Sourcing (shared with InsightWeb when active). Bit 32 is unused.
+// Keyword role bitmasks used by Sourcing (stored in SourceWeb's own keyword table). Bit 32 is unused.
 if ( ! defined( 'SOURCEWEB_KW_ROLE_INCLUDE' ) ) {
 	define( 'SOURCEWEB_KW_ROLE_INCLUDE', 1 );
 	define( 'SOURCEWEB_KW_ROLE_CONTEXT', 64 );
@@ -125,6 +122,7 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/rules.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/rules-admin.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/directory/enrichment-front.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/review/review-queue.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-store.php'; // SourceWeb's own keyword table and its functions (sourceweb_kw_*)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-suggestions.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/ai/ai-jobs.php'; // what each AI job needs (pure)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/ai/ai-keys.php';
@@ -132,12 +130,12 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/ai/ai-core-client.php'; // text 
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/site-health.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/relay.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-stats.php';
-require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/search-insights-tab.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-results.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers-tick.php'; // WP-CLI: wp sourceweb workers-tick (hPanel cron every 15 minutes)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/sourcing-terms-admin.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keywords-admin.php'; // phase 2: Keywords on the keyword table
-require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-push.php'; // receive keyword candidates pushed by InsightWeb (sourceweb_push_keywords)
+require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-push.php'; // receive keyword candidates pushed by any plugin (sourceweb_push_keywords)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-routing.php'; // route a pushed candidate on approval; owner auto-approve rules
 // Workers you can organise and AI keys attached to workers (owner, 24 Oct 2026).
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers-meta.php';

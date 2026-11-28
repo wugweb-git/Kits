@@ -23,7 +23,7 @@
  *   POST keywords/decide         a row or bulk action on ids (sourceweb_sourcing_kw_bulk())
  *   GET  keywords/test           Test a headline (sourceweb_relevance_verdict())
  *   POST keywords/settings       relevance filter, aggregator feeds, Press discovery (the Settings API forms' own sanitizers)
- *   GET  keywords/suggestions    searches from Search Insights no keyword covers (sourceweb_sourcing_suggestions())
+ *   GET  keywords/suggestions    searches no keyword covers (sourceweb_sourcing_suggestions())
  *   POST keywords/suggestions/decide  include, exclude, search, dismiss, restore (sourceweb_sourcing_suggest_apply())
  *   GET  rules/sections          Section rules: the sections and the tag rules
  *   GET  rules/section           one section's allowed categories and tags (type)
@@ -195,11 +195,6 @@ add_action(
 					),
 					'label'      => $text,
 					'variants'   => $text,
-					'lang'       => array(
-						'type'    => 'string',
-						'enum'    => array( 'en', 'hi', 'hinglish' ),
-						'default' => 'en',
-					),
 					'roles'      => array(
 						'type'    => 'array',
 						'items'   => array( 'type' => 'integer' ),

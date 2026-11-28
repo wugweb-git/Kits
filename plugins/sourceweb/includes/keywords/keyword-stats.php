@@ -7,9 +7,8 @@
  *   when it arrived (sourceweb_ingested_at); older items are counted by an Include word in their title or summary and shown
  *   as estimated.
  * - sourceweb_sourcing_keyword_stats(): per search, items fetched (every status: held, merged and backfilled too) and
- *   published, News and Library apart. Offered to an SEO add-on through the filter sourceweb_sourcing_keyword_items, which
- *   shows them in Tools → Search Insights with Search Console figures.
- * - an SEO add-on is optional: without it nothing here is shown and sourcing works as before.
+ *   published, News and Library apart. Offered to any add-on through the filter sourceweb_sourcing_keyword_items.
+ * - an add-on is optional: without it nothing here is shown and sourcing works as before.
  *
  * @package sourceweb
  */
@@ -144,18 +143,18 @@ function sourceweb_sourcing_keyword_stats( $days = 30 ) {
 	return $out;
 }
 
-// For an SEO add-on (Tools → Search Insights): null there means SourceWeb is off.
+// For any add-on that wants the per-keyword figures: null there means SourceWeb is off.
 add_filter( 'sourceweb_sourcing_keyword_items', fn( $v, $days = 30 ) => sourceweb_sourcing_keyword_stats( $days ), 10, 2 );
 
 /**
  * The keyword results report (owner, 17 Nov 2026): one row per keyword RECORD (not per feed), from the LIVE keyword
- * table once phase 2 is migrated — its real roles, whether its Google News search is on, and the keyword's own Search
- * Console impressions — with the items each brought in over $days days. Deduped by the record (so "Topic Word" and
+ * table once phase 2 is migrated — its real roles and whether its Google News search is on — with the items each
+ * brought in over $days days. Deduped by the record (so "Topic Word" and
  * "TOPIC WORD" are one row), with no invented roles. Before phase 2 it falls back to one row per Google News
  * search from sourceweb_sourcing_keyword_stats(), with no roles.
  *
  * @param int $days Days back for the item counts.
- * @return array{records: bool, rows: array<int, array{label:string, roles:int, lang:string, is_search:bool, search_on:bool, dismissed:bool, estimated:bool, news_f:int, legal_f:int, news_p:int, legal_p:int, kw_impr:?int, pub_ids:int[]}>}
+ * @return array{records: bool, rows: array<int, array{label:string, roles:int, is_search:bool, search_on:bool, dismissed:bool, estimated:bool, news_f:int, legal_f:int, news_p:int, legal_p:int, pub_ids:int[]}>}
  */
 function sourceweb_sourcing_kw_report( $days = 30 ) {
 	$stats = (array) ( sourceweb_sourcing_keyword_stats( $days )['rows'] ?? array() );
@@ -174,7 +173,6 @@ function sourceweb_sourcing_kw_report( $days = 30 ) {
 		$en_roles = defined( 'SOURCEWEB_KW_ROLE_INCLUDE' ) ? ( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH ) : 0;
 		foreach ( sourceweb_sourcing_kw_records() as $r ) {
 			$roles = (int) $r['roles'];
-			$lang  = (string) ( $r['lang'] ?? 'en' );
 			$nf    = array();
 			$lf    = array();
 			$np    = array();
@@ -194,16 +192,14 @@ function sourceweb_sourcing_kw_report( $days = 30 ) {
 			$rows[] = array(
 				'label'     => (string) $r['label'],
 				'roles'     => $roles,
-				'lang'      => $lang,
-				'is_search' => 'en' === $lang && (bool) ( $roles & $en_roles ),
-				'search_on' => 'en' === $lang && (bool) ( $roles & $en_roles ) && ! empty( $r['search_on'] ),
+				'is_search' => (bool) ( $roles & $en_roles ),
+				'search_on' => (bool) ( $roles & $en_roles ) && ! empty( $r['search_on'] ),
 				'dismissed' => ! empty( $r['dismissed'] ),
 				'estimated' => $est,
 				'news_f'    => count( array_unique( array_map( 'intval', $nf ) ) ),
 				'legal_f'   => count( array_unique( array_map( 'intval', $lf ) ) ),
 				'news_p'    => count( array_unique( array_map( 'intval', $np ) ) ),
 				'legal_p'   => count( array_unique( array_map( 'intval', $lp ) ) ),
-				'kw_impr'   => isset( $r['impr28'] ) ? (int) $r['impr28'] : null,
 				'pub_ids'   => array_values( array_unique( array_map( 'intval', array_merge( $np, $lp ) ) ) ),
 			);
 		}
@@ -214,7 +210,6 @@ function sourceweb_sourcing_kw_report( $days = 30 ) {
 		$rows[] = array(
 			'label'     => (string) $st['term'],
 			'roles'     => 0,
-			'lang'      => 'en',
 			'is_search' => true,
 			'search_on' => true,
 			'dismissed' => false,
@@ -223,7 +218,6 @@ function sourceweb_sourcing_kw_report( $days = 30 ) {
 			'legal_f'   => count( $st['legal']['fetched'] ),
 			'news_p'    => count( $st['news']['published'] ),
 			'legal_p'   => count( $st['legal']['published'] ),
-			'kw_impr'   => null,
 			'pub_ids'   => array_values( array_unique( array_map( 'intval', array_merge( (array) $st['news']['published'], (array) $st['legal']['published'] ) ) ) ),
 		);
 	}

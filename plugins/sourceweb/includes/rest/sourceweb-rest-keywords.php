@@ -55,10 +55,8 @@ function sourceweb_keyword_row( array $r, array $cats ): array {
 	return array(
 		'id'         => (int) $r['id'],
 		'title'      => (string) $r['label'],
-		'lang'       => (string) $r['lang'],
-		'langLabel'  => 'en' === $r['lang'] ? '' : ( 'hi' === $r['lang'] ? 'Other language' : 'Other language, mixed with English' ),
 		'spellings'  => $r['variants'] ? implode( ', ', $r['variants'] ) : '—',
-		'spell'      => implode( ' ', insightweb_kw_spellings( $r ) ),
+		'spell'      => implode( ' ', sourceweb_kw_spellings( $r ) ),
 		'roles'      => (int) ( $r['roles'] & SOURCEWEB_KW_WORKER_ROLES ),
 		'rolesText'  => implode( ', ', sourceweb_sourcing_kw_role_names( $r['roles'] ) ),
 		'categories' => array_map(
@@ -71,7 +69,6 @@ function sourceweb_keyword_row( array $r, array $cats ): array {
 		'search'     => $search,
 		'items'      => $r['searches'] ? number_format_i18n( $r['items'][0] ) . ' fetched · ' . number_format_i18n( $r['items'][1] ) . ' published' : '—',
 		'itemsN'     => (int) $r['items'][0],
-		'impr'       => (int) $r['impr28'],
 	);
 }
 
@@ -108,7 +105,6 @@ function sourceweb_rest_keywords( WP_REST_Request $request ) {
 			'sort'  => array(
 				'title' => fn( $x ) => strtolower( $x['title'] ),
 				'items' => fn( $x ) => $x['itemsN'],
-				'impr'  => fn( $x ) => $x['impr'],
 			),
 			'per'   => 100,
 		)
@@ -188,16 +184,14 @@ function sourceweb_rest_keyword( WP_REST_Request $request ) {
 				'roles'    => array(),
 				'cats'     => array(),
 				'sections' => array(),
-				'lang'     => 'en',
 				'choices'  => $choices,
 			)
 		);
 	}
-	$r = insightweb_kw_get( $id );
+	$r = sourceweb_kw_get( $id );
 	if ( ! $r ) {
 		return new WP_Error( 'rest_not_found', __( 'No such keyword.', 'sourceweb' ), array( 'status' => 404 ) );
 	}
-	$other    = array_values( array_filter( array_map( fn( $b, $l ) => ( $r['roles'] & $b ) && ! isset( sourceweb_sourcing_kw_roles()[ $b ] ) ? $l : '', array_keys( insightweb_si_roles() ), insightweb_si_roles() ) ) );
 	$searches = sourceweb_kw_searches( $r, array_column( array_filter( (array) sourceweb_sources_config()['sources'], 'is_array' ), null, 'id' ) );
 	return rest_ensure_response(
 		array(
@@ -206,10 +200,8 @@ function sourceweb_rest_keyword( WP_REST_Request $request ) {
 			'norm'       => (string) $r['norm'],
 			'variants'   => implode( "\n", $r['variants'] ),
 			'roles'      => array_values( array_filter( array_keys( sourceweb_sourcing_kw_roles() ), fn( $b ) => (bool) ( $r['roles'] & $b ) ) ),
-			'otherRoles' => $other ? implode( ', ', $other ) : __( 'none', 'sourceweb' ),
 			'cats'       => array_values( (array) $r['categories'] ),
 			'sections'   => array_values( (array) $r['sections'] ),
-			'lang'       => (string) $r['lang'],
 			'search_on'  => (bool) $r['search_on'],
 			'searches'   => $searches ? implode( ', ', array_map( fn( $x ) => $x['feed'], $searches ) ) : __( 'none', 'sourceweb' ),
 			'query'      => (string) $r['query'],
@@ -220,8 +212,8 @@ function sourceweb_rest_keyword( WP_REST_Request $request ) {
 }
 
 /**
- * POST keywords/save: add a keyword, save one, or delete it from sourcing (its Sourcing and Press roles go; Search
- * Insights keeps the record), as today's forms.
+ * POST keywords/save: add a keyword, save one, or delete it from sourcing (its Sourcing and Press roles go; the
+ * record stays in the table), as today's forms.
  *
  * @param WP_REST_Request $request Request.
  */
@@ -238,15 +230,14 @@ function sourceweb_rest_keyword_save( WP_REST_Request $request ) {
 		'categories' => array_values( array_intersect( array_map( 'sanitize_title', (array) $request['categories'] ), array_keys( $cats ) ) ),
 		'sections'   => array_values( array_intersect( array_map( 'sanitize_key', (array) $request['sections'] ), array_keys( sourceweb_sourcing_kw_sections() ) ) ),
 	);
-	$lang = (string) $request['lang'];
 	if ( ! $id ) {
 		if ( ! $set['roles'] ) {
 			return new WP_Error( 'sourceweb_kw_roles', __( 'Choose at least one role.', 'sourceweb' ), array( 'status' => 400 ) );
 		}
 		$label = sanitize_text_field( (string) $request['label'] );
-		$r     = sourceweb_sourcing_kw_add( $label, $set + array( 'lang' => $lang ) );
+		$r     = sourceweb_sourcing_kw_add( $label, $set );
 		if ( is_wp_error( $r ) ) {
-			$there = insightweb_kw_id_by_norm( insightweb_si_norm( $label ) );
+			$there = sourceweb_kw_id_by_norm( sourceweb_kw_norm( $label ) );
 			return new WP_Error( $r->get_error_code(), $r->get_error_message(), array( 'status' => 400, 'id' => (int) $there ) );
 		}
 		return rest_ensure_response(
@@ -257,7 +248,7 @@ function sourceweb_rest_keyword_save( WP_REST_Request $request ) {
 			)
 		);
 	}
-	if ( ! insightweb_kw_get( $id ) ) {
+	if ( ! sourceweb_kw_get( $id ) ) {
 		return new WP_Error( 'rest_not_found', __( 'No such keyword.', 'sourceweb' ), array( 'status' => 404 ) );
 	}
 	$delete = (bool) $request['delete'];
@@ -268,7 +259,6 @@ function sourceweb_rest_keyword_save( WP_REST_Request $request ) {
 		$q                = (string) preg_replace_callback( '#^(https?)://#i', fn( $m ) => strtolower( $m[1] ) . '://', $q );
 		$set['query']     = preg_match( '#^https?://#i', $q ) ? esc_url_raw( $q ) : sanitize_text_field( $q ); // an address keeps its %XX
 		$set['search_on'] = $request['search_on'] ? 1 : 0;
-		$set['lang']      = $lang;
 	}
 	$r = sourceweb_sourcing_kw_apply( $id, $set );
 	if ( is_wp_error( $r ) ) {
@@ -278,7 +268,7 @@ function sourceweb_rest_keyword_save( WP_REST_Request $request ) {
 	$msg  = array(
 		'none'    => __( 'Nothing changed.', 'sourceweb' ),
 		'saved'   => __( 'Keyword updated. The workers use it from their next run.', 'sourceweb' ),
-		'deleted' => __( 'Keyword deleted from sourcing (its Sourcing and Press roles were removed; Search Insights keeps the record).', 'sourceweb' ),
+		'deleted' => __( 'Keyword deleted from sourcing (its Sourcing and Press roles were removed; the record stays in the table).', 'sourceweb' ),
 	);
 	return rest_ensure_response(
 		array(
@@ -420,7 +410,7 @@ function sourceweb_rest_suggestions( WP_REST_Request $request ) {
 			'source'    => (string) ( $t['source'] ?? '' ),
 		);
 	}
-	// Default order: proven focus keyphrases first, then by InsightWeb Score, then impressions (owner, 17 Nov 2026).
+	// Default order: proven focus keyphrases first, then by score, then impressions (owner, 17 Nov 2026).
 	usort(
 		$rows,
 		fn( $a, $b ) => ( (int) $b['proven'] <=> (int) $a['proven'] ) ?: ( $b['score'] <=> $a['score'] ) ?: ( $b['impr'] <=> $a['impr'] ) ?: strcmp( $a['id'], $b['id'] )

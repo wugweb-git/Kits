@@ -4,7 +4,7 @@
  * drawn on the server. The helpers (addresses, notices, the guard, lists) are in sourceweb-screens.php.
  *
  * What each screen edits goes through the same functions as the REST routes: the relevance switches and keyword
- * lists, the Press settings, the keyword table (when InsightWeb has made it), the domain trust list, tag rules, section
+ * lists, the Press settings, the keyword table (once the lists were moved into it), the domain trust list, tag rules, section
  * rules, excluded feed tags, the places routes and enhancements, and the planned workers. What cannot exist without
  * another plugin is said on the screen in plain words and listed in PENDING.md.
  *
@@ -49,13 +49,13 @@ function sourceweb_scr_kw_list_defs(): array {
 	);
 }
 
-/** Whether the keyword table (InsightWeb's) is the live store. */
+/** Whether SourceWeb's own keyword table is the live store. */
 function sourceweb_scr_kw_table(): bool {
 	return function_exists( 'sourceweb_sourcing_kw_on' ) && sourceweb_sourcing_kw_on();
 }
 
 /**
- * Keywords: the keyword check's switches, the words (the lists, or the keyword table when InsightWeb has made it),
+ * Keywords: the keyword check's switches, the words (the lists, or the keyword table once the lists were moved into it),
  * the Press settings and a headline test.
  */
 function sourceweb_scr_screen_keywords(): void {
@@ -114,7 +114,7 @@ function sourceweb_scr_screen_keywords(): void {
 	}
 
 	echo '<h2>' . esc_html__( 'Search suggestions', 'sourceweb' ) . '</h2>';
-	sourceweb_scr_limit( __( 'Suggested keywords come from the searches people make on your site (Search Insights, part of InsightWeb). They are not shown here: this screen has no search data of its own.', 'sourceweb' ) );
+	sourceweb_scr_limit( __( 'Suggested keywords come from other plugins that send them to SourceWeb. They are not shown here: this screen has no search data of its own.', 'sourceweb' ) );
 }
 
 /**
@@ -124,7 +124,7 @@ function sourceweb_scr_screen_keywords(): void {
  */
 function sourceweb_scr_kw_lists_part( array $rel ): void {
 	if ( function_exists( 'sourceweb_sourcing_phase' ) && sourceweb_sourcing_phase() >= 2 ) {
-		sourceweb_scr_limit( __( 'These lists were moved to a keyword table by InsightWeb. InsightWeb is not active, so the saved lists below are what is used. If you switch InsightWeb on again, the table is used and rewrites these lists.', 'sourceweb' ) );
+		sourceweb_scr_limit( __( 'These lists were moved to the keyword table, which is not ready on this site, so the saved lists below are what is used.', 'sourceweb' ) );
 	}
 	sourceweb_scr_form( 'sourceweb_scr_kw_lists' );
 	echo '<table class="form-table" role="presentation"><tbody>';
@@ -141,7 +141,7 @@ function sourceweb_scr_kw_lists_part( array $rel ): void {
 	echo '</form>';
 }
 
-/** The keyword table's list (InsightWeb's table, read and changed through SourceWeb's own functions). */
+/** The keyword table's list (SourceWeb's own table). */
 function sourceweb_scr_kw_table_part(): void {
 	$q          = sourceweb_scr_query();
 	$res        = sourceweb_scr_data( 'sourceweb_rest_keywords', $q );
@@ -150,7 +150,7 @@ function sourceweb_scr_kw_table_part(): void {
 		'keywords',
 		$res,
 		array(
-			'title' => array( __( 'Keyword', 'sourceweb' ), true, static fn( $r ) => esc_html( (string) $r['title'] ) . ( '' !== (string) $r['langLabel'] ? ' <span class="description">(' . esc_html( (string) $r['langLabel'] ) . ')</span>' : '' ) ),
+			'title' => array( __( 'Keyword', 'sourceweb' ), true, static fn( $r ) => esc_html( (string) $r['title'] ) ),
 			'roles' => array( __( 'Roles', 'sourceweb' ), false, static fn( $r ) => esc_html( (string) $r['rolesText'] ) ),
 			'cats'  => array( __( 'Categories', 'sourceweb' ), false, static fn( $r ) => esc_html( implode( ', ', array_map( static fn( $c ) => (string) $c['name'], (array) $r['categories'] ) ) ) ),
 			'spell' => array( __( 'Other spellings', 'sourceweb' ), false, static fn( $r ) => esc_html( (string) $r['spellings'] ) ),
@@ -161,7 +161,7 @@ function sourceweb_scr_kw_table_part(): void {
 				static function ( $r ) {
 					ob_start();
 					sourceweb_scr_form( 'sourceweb_scr_kw_remove', array( 'id' => (int) $r['id'] ), 'sw-inline' );
-					echo '<button type="submit" class="button button-small button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Remove this keyword from sourcing? Search Insights keeps the record.', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form>';
+					echo '<button type="submit" class="button button-small button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Remove this keyword from sourcing? The record stays in the table.', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form>';
 					return (string) ob_get_clean();
 				},
 			),
@@ -179,7 +179,6 @@ function sourceweb_scr_kw_table_part(): void {
 		echo '<label style="display:block"><input type="checkbox" name="roles[]" value="' . esc_attr( (string) $bit ) . '"> ' . esc_html( $label ) . ' <span class="description">' . esc_html( (string) ( sourceweb_sourcing_kw_role_help()[ $bit ] ?? '' ) ) . '</span></label>';
 	}
 	echo '</td></tr>';
-	echo '<tr><th scope="row"><label for="sw_kw_lang">' . esc_html__( 'Language', 'sourceweb' ) . '</label></th><td><select id="sw_kw_lang" name="lang"><option value="en">English</option><option value="hi">Other language</option><option value="hinglish">Other language mixed with English</option></select></td></tr>';
 	echo '</tbody></table>';
 	submit_button( __( 'Add keyword', 'sourceweb' ) );
 	echo '</form>';
@@ -329,9 +328,7 @@ function sourceweb_scr_handle_kw_add(): void {
 	if ( ! $bits ) {
 		sourceweb_scr_back( 'keywords', 'error', __( 'Choose at least one role.', 'sourceweb' ) );
 	}
-	$lang = sourceweb_scr_post_text( 'lang' );
-	$lang = in_array( $lang, array( 'en', 'hi', 'hinglish' ), true ) ? $lang : 'en';
-	$r    = sourceweb_sourcing_kw_add( sourceweb_scr_post_text( 'label' ), array( 'roles' => $bits, 'lang' => $lang ) );
+	$r    = sourceweb_sourcing_kw_add( sourceweb_scr_post_text( 'label' ), array( 'roles' => $bits ) );
 	if ( is_wp_error( $r ) ) {
 		sourceweb_scr_back( 'keywords', 'error', $r->get_error_message() );
 	}
@@ -344,7 +341,7 @@ function sourceweb_scr_handle_kw_remove(): void {
 	$id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
 	if ( $id && sourceweb_scr_kw_table() ) {
 		list( $n ) = sourceweb_sourcing_kw_bulk( 'delete', array( $id ) );
-		sourceweb_scr_back( 'keywords', $n ? 'success' : 'info', $n ? __( 'Keyword removed from sourcing (Search Insights keeps the record).', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
+		sourceweb_scr_back( 'keywords', $n ? 'success' : 'info', $n ? __( 'Keyword removed from sourcing (the record stays in the table).', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
 	}
 	sourceweb_scr_back( 'keywords', 'info', __( 'Nothing changed.', 'sourceweb' ) );
 }

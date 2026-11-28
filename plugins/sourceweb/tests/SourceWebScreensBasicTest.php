@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for SourceWeb's Sources and AI models screens without DirectoryWeb or InsightWeb.
+ * Tests for SourceWeb's Sources and AI models screens without DirectoryWeb or any other plugin.
  *
  * Usage: php plugins/sourceweb/tests/SourceWebScreensBasicTest.php
  *

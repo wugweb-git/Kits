@@ -3,7 +3,7 @@
  * Sourcing tests that need no WordPress (owner rule: no local WordPress or MySQL): the shared keyword matcher against
  * tests/fixtures/match_cases.json (the same file as the workers' tests) and the phase 1 Sources model (sources-model.php)
  * against the live shapes of 25 Oct 2026 (tests/fixtures/phase1_live_sample.json), and the phase 2 keyword model
- * (InsightWeb's keyword-model.php, keywords-model.php) against the live lists and keyword records
+ * (keyword-store-model.php, keywords-model.php) against the live lists and keyword records
  * (tests/fixtures/phase2_live_sample.json), and the Sourcing menu's shape (menu-model.php, admin-menu.php). Run by the
  * Deploy check.
  *
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 /**
- * WordPress's tag stripper, for insightweb_si_norm() (the only WordPress function the models use).
+ * WordPress's tag stripper, for sourceweb_kw_norm() (the only WordPress function the models use).
  *
  * @param string $s Text.
  */
@@ -71,7 +71,7 @@ function add_filter( $tag, $cb ) {
 $sw_layer_dir = (string) getenv( 'SOURCEWEB_SITE_LAYER_DIR' );
 $GLOBALS['sw_layer_on'] = '' !== $sw_layer_dir && is_dir( $sw_layer_dir );
 if ( $GLOBALS['sw_layer_on'] ) {
-	foreach ( array( '/sourceweb/includes/market.php', '/sourceweb/includes/enrichment.php', '/sourceweb/includes/workers-registry.php', '/insightweb/search-paths.php' ) as $sw_layer_file ) {
+	foreach ( array( '/sourceweb/includes/market.php', '/sourceweb/includes/enrichment.php', '/sourceweb/includes/workers-registry.php' ) as $sw_layer_file ) {
 		is_file( $sw_layer_dir . $sw_layer_file ) && require $sw_layer_dir . $sw_layer_file;
 	}
 }
@@ -83,13 +83,12 @@ function get_locale() {
 function wp_timezone_string() {
 	return $GLOBALS['sw_test_tz'] ?? 'UTC';
 }
-// The keyword role bits SourceWeb defines in sourceweb.php (InsightWeb's own file no longer carries them).
+// The keyword role bits SourceWeb defines in sourceweb.php.
 foreach ( array( 'ROLE_INCLUDE' => 1, 'ROLE_CONTEXT' => 64, 'ROLE_EXCLUDE' => 128, 'ROLE_SEARCH' => 256, 'ROLE_PRESS' => 512, 'ROLE_CATEGORY' => 1024 ) as $sw_name => $sw_bit ) {
 	defined( 'SOURCEWEB_KW_' . $sw_name ) || define( 'SOURCEWEB_KW_' . $sw_name, $sw_bit );
 }
 defined( 'SOURCEWEB_KW_SOURCING_ROLES' ) || define( 'SOURCEWEB_KW_SOURCING_ROLES', SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_CONTEXT | SOURCEWEB_KW_ROLE_EXCLUDE | SOURCEWEB_KW_ROLE_SEARCH | SOURCEWEB_KW_ROLE_CATEGORY );
 defined( 'SOURCEWEB_KW_WORKER_ROLES' ) || define( 'SOURCEWEB_KW_WORKER_ROLES', SOURCEWEB_KW_SOURCING_ROLES | SOURCEWEB_KW_ROLE_PRESS );
-require dirname( __DIR__, 2 ) . '/insightweb/includes/keyword-model.php';
 require dirname( __DIR__ ) . '/includes/sources/market.php';
 require dirname( __DIR__ ) . '/includes/sources/sources-model.php';
 require dirname( __DIR__ ) . '/includes/keywords/keywords-model.php';
@@ -271,14 +270,37 @@ sourceweb_t( null === sourceweb_src_relay_last( $log, 'dailyherald.example' ), '
 
 // ==== Phase 2: the keyword table ====
 
-// The one role check: Sourcing and Press roles English only; never Include with Exclude; removing always allowed.
-sourceweb_t( array( 1, '' ) === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0 ), 'roles: Include on an English keyword' );
-sourceweb_t( array( 0, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE ), 'roles: a Sourcing role can always be removed' );
-sourceweb_t( '' !== insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles: Include + Exclude refused' );
-sourceweb_t( array( SOURCEWEB_KW_ROLE_EXCLUDE, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_INCLUDE, 'en' ), 'roles: Include moved to Exclude' );
-sourceweb_t( 'grant' === insightweb_si_norm( 'Grants' ) && 'ref 864' === insightweb_si_norm( 'Ref. 864' ) && 'samplesite' === insightweb_si_norm( '#samplesite' ) && 'bus' === insightweb_si_norm( 'bus' ), 'insightweb_si_norm folds plurals and punctuation' );
-sourceweb_t( array( 'include', 'search' ) === insightweb_kw_roles_to_slugs( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH | 8 ), 'role slugs for the workers' );
-sourceweb_t( array( 'a', 'b*' ) === insightweb_kw_variants_list( "a\n\n A \nb*\r\n" ), 'other spellings: one per line, no repeats' );
+// The one role check: never Include with Exclude; removing always allowed.
+sourceweb_t( array( 1, '' ) === sourceweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0 ), 'roles: Include on an English keyword' );
+sourceweb_t( array( 0, '' ) === sourceweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE ), 'roles: a Sourcing role can always be removed' );
+sourceweb_t( '' !== sourceweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles: Include + Exclude refused' );
+sourceweb_t( array( SOURCEWEB_KW_ROLE_EXCLUDE, '' ) === sourceweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_INCLUDE, 'en' ), 'roles: Include moved to Exclude' );
+sourceweb_t( 'grant' === sourceweb_kw_norm( 'Grants' ) && 'ref 864' === sourceweb_kw_norm( 'Ref. 864' ) && 'samplesite' === sourceweb_kw_norm( '#samplesite' ) && 'bus' === sourceweb_kw_norm( 'bus' ), 'sourceweb_kw_norm folds plurals and punctuation' );
+sourceweb_t( array( 'include', 'search' ) === sourceweb_kw_roles_to_slugs( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH | 8 ), 'role slugs for the workers' );
+sourceweb_t( array( 'a', 'b*' ) === sourceweb_kw_variants_list( "a\n\n A \nb*\r\n" ), 'other spellings: one per line, no repeats' );
+sourceweb_t( array( 'Grants', 'grant', 'grants*' ) === sourceweb_kw_spellings( array( 'label' => 'Grants', 'variants' => "grant\nGRANT\ngrants*" ) ), 'spellings: the label first, then the other spellings, no repeats' );
+sourceweb_t( 'news' === sourceweb_kw_norm( 'News' ) && 'series' === sourceweb_kw_norm( 'Series' ) && 'glass' === sourceweb_kw_norm( 'Glass' ) && '{place} grant' === sourceweb_kw_norm( '{Place} Grants' ), 'norm: words that only end in s stay, {placeholders} stay' );
+sourceweb_t( 191 === mb_strlen( sourceweb_kw_norm( str_repeat( 'x', 300 ) ) ), 'norm: at most 191 characters (the unique key)' );
+sourceweb_t( array( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_CATEGORY, '' ) === sourceweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_CATEGORY, 0 ), 'roles: Include with Category word is fine' );
+sourceweb_t( array( SOURCEWEB_KW_ROLE_INCLUDE, 'A keyword cannot be both Include and Exclude.' ) === sourceweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0 ), 'roles: a refusal keeps the roles and says why' );
+sourceweb_t( array( 'include', 'context', 'exclude', 'search', 'press', 'category' ) === array_values( sourceweb_kw_role_slugs() ), 'the six worker role slugs' );
+
+// SourceWeb's own keyword store (keyword-store.php): its names, and the record as the screens read it. The queries need a
+// database; they are exercised on a test site (wp eval), not here.
+foreach ( array( 'add_action' => fn() => null, 'register_activation_hook' => fn() => null ) as $sw_stub => $sw_cb ) {
+	if ( ! function_exists( $sw_stub ) ) {
+		eval( 'function ' . $sw_stub . '() {}' ); // phpcs:ignore Squiz.PHP.Eval -- a command-line stub.
+	}
+}
+require dirname( __DIR__ ) . '/includes/keywords/keyword-store.php';
+$sw_row = sourceweb_kw_decode( array( 'id' => '7', 'roles' => '129', 'variants' => "a\nA\nb*", 'search_on' => '0', 'dismissed' => '1', 'src_note' => '{"added":["x"]}' ) );
+sourceweb_t( 7 === $sw_row['id'] && 129 === $sw_row['roles'] && 0 === $sw_row['search_on'] && 1 === $sw_row['dismissed'], 'a record: id, roles, search_on and dismissed are whole numbers' );
+sourceweb_t( array( 'a', 'b*' ) === $sw_row['variants'] && array( 'added' => array( 'x' ) ) === $sw_row['src'] && 'en' === $sw_row['lang'], 'a record: spellings as a list, the note decoded, English' );
+sourceweb_t( 1 === sourceweb_kw_decode( array() )['search_on'] && array() === sourceweb_kw_decode( array( 'src_note' => 'not json' ) )['src'], 'a record: search on by default, a bad note is empty' );
+$sw_store = (string) file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keyword-store.php' );
+sourceweb_t( false !== strpos( $sw_store, "'sourceweb_keywords'" ) && false !== strpos( $sw_store, "'sourceweb_kw_map'" ) && false !== strpos( $sw_store, "register_activation_hook( SOURCEWEB_FILE, 'sourceweb_kw_install' )" ) && false !== strpos( $sw_store, 'dbDelta(' ), 'the store creates its own two tables with dbDelta on activation' );
+$sw_unin = (string) file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
+sourceweb_t( false !== strpos( $sw_unin, "'sourceweb_keywords'" ) && false !== strpos( $sw_unin, "'sourceweb_kw_map'" ) && false !== strpos( $sw_unin, "'sourceweb_kw_db'" ) && false !== strpos( $sw_unin, 'DROP TABLE IF EXISTS' ), 'uninstall drops the keyword tables and the version option (only with the data switch on)' );
 
 // The migration plan on the live lists and records of 25 Oct 2026.
 $p2   = json_decode( file_get_contents( $fx . 'phase2_live_sample.json' ), true );
@@ -315,13 +337,13 @@ sourceweb_t( $kept, 'roles add up: no other role removed' );
 $every = true;
 foreach ( array( 'strong', 'context', 'exclude' ) as $k ) {
 	foreach ( $rel[ $k ] as $w ) {
-		$r     = $plan['records'][ insightweb_si_norm( $w ) ] ?? null;
-		$every = $every && $r && in_array( mb_strtolower( $w ), array_map( 'mb_strtolower', insightweb_kw_spellings( $r ) ), true );
+		$r     = $plan['records'][ sourceweb_kw_norm( $w ) ] ?? null;
+		$every = $every && $r && in_array( mb_strtolower( $w ), array_map( 'mb_strtolower', sourceweb_kw_spellings( $r ) ), true );
 	}
 }
 sourceweb_t( $every, 'every original spelling is kept on its record' );
 sourceweb_t( array( 'courts-judgments', 'campaigns-civic-action' ) === $plan['records']['petition']['categories'], '"petition" is mapped to 2 categories' );
-sourceweb_t( 1 === $plan['records'][ insightweb_si_norm( 'yes' ) ]['dismissed'], 'dismissed suggestions are a column on the record' );
+sourceweb_t( 1 === $plan['records'][ sourceweb_kw_norm( 'yes' ) ]['dismissed'], 'dismissed suggestions are a column on the record' );
 
 // Ids as the migration gives them; the mirrors equal the old lists apart from the planned non-English changes.
 $i    = 900000;
@@ -389,7 +411,7 @@ sourceweb_t( array( 1, 1, 1, false ) === $rep['minister'] || ! $rep['minister'][
 sourceweb_t( $rep['petition'][0] === $rep['petition'][1] && ! $rep['petition'][3], 'petition: plural allowed, no change' );
 sourceweb_t( ! $rep['शब्द'][3], 'Words in other scripts get no *' );
 $starred = sourceweb_kw_plan_add_stars( $plan, array( 'petition' => array( 78, 0, 78, true ) ) );
-sourceweb_t( in_array( 'petition*', $starred['records'][ insightweb_si_norm( 'petition' ) ]['variants'], true ), 'the * spelling is added to the record' );
+sourceweb_t( in_array( 'petition*', $starred['records'][ sourceweb_kw_norm( 'petition' ) ]['variants'], true ), 'the * spelling is added to the record' );
 sourceweb_t( sourceweb_kw_legacy_match( 'a fir filed', 'fir' ) && ! sourceweb_kw_legacy_match( 'first', 'fir' ) && sourceweb_kw_legacy_match( 'organisation', 'organis' ), 'today\'s category matching (short words whole, others substring)' );
 
 // Rollback order (Codex, PR #75): phase 1 waits while a phase 2 migration (complete or partial) is recorded; a phase 2
@@ -400,25 +422,12 @@ sourceweb_t( '' === sourceweb_src_rollback_refusal( 1, 1, false ), 'rollback --p
 sourceweb_t( '' === sourceweb_src_rollback_refusal( 2, 1, true ) && '' === sourceweb_src_rollback_refusal( 2, 2, true ) && '' !== sourceweb_src_rollback_refusal( 2, 1, false ), 'rollback --phase=2: a partial or complete record, else refused' );
 sourceweb_t( 1 === sourceweb_src_phase_after_p2_rollback( 1, 2, false ) && 1 === sourceweb_src_phase_after_p2_rollback( 1, 1, true ) && 0 === sourceweb_src_phase_after_p2_rollback( 1, 0, true ), 'the phase marker goes back to the phase before 2, never up' );
 
-// "Delete Search Insights data" resets Search Insights' columns on the records it keeps (Codex, PR #75), never the owner's.
-$reset = insightweb_si_reset_sql( SOURCEWEB_KW_WORKER_ROLES | 4 );
-foreach ( array( 'group_id = id', 'page_type', 'intent', 'priority_override', 'entity = 0', "note = ''", 'impr28 = 0', 'roles = roles & ' . ( SOURCEWEB_KW_WORKER_ROLES | 4 ) ) as $x ) {
-	sourceweb_t( false !== strpos( $reset, $x ), "Search Insights reset sets $x" );
-}
-foreach ( array( 'label', 'norm', 'lang', 'variants', 'query', 'feed_id', 'search_on', 'dismissed', 'src_note' ) as $x ) {
-	sourceweb_t( ! preg_match( '/(^|, )' . $x . ' =/', $reset ), "Search Insights reset keeps the owner's $x" );
-}
-
 // Spellings added on the Keywords screen are searched too (Codex, #76); a "word*" prefix is not a search.
 $kw_rec = array( 'search_on' => 1, 'lang' => 'en', 'roles' => SOURCEWEB_KW_ROLE_INCLUDE, 'label' => 'school funding', 'query' => '', 'feed_id' => '', 'src' => array( 'lists' => array( 'strong' => array( array( 0, 'school funding' ) ) ), 'added' => array( 'school fund', 'fund*' ) ) );
 $kw_q   = array_map( fn( $s ) => $s['q'] ?? '', sourceweb_kw_searches( $kw_rec, array() ) );
 sourceweb_t( in_array( 'school funding', $kw_q, true ) && in_array( 'school fund', $kw_q, true ) && ! in_array( 'fund*', $kw_q, true ), 'added Include spellings are searched, prefixes are not' );
 $kw_rec['src'] = array( 'lists' => array( 'strong' => array( array( 0, 'school funding' ) ) ) );
 sourceweb_t( 1 === count( sourceweb_kw_searches( $kw_rec, array() ) ), 'migrated spellings only: the search list is unchanged' );
-
-// The old role sync pauses while a phase 2 migration runs or is unfinished (Codex, #75).
-$si_kw = (string) file_get_contents( dirname( __DIR__, 2 ) . '/insightweb/includes/search-insights/keywords.php' );
-sourceweb_t( false !== strpos( $si_kw, "apply_filters( 'insightweb_sourcing_migrating'" ), 'role sync asks the migration filter' );
 
 // Interrupted runs can roll back: the undo record is saved before rows change; switched-off searches stay off (Codex, #75).
 $kwm_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keywords-model.php' );

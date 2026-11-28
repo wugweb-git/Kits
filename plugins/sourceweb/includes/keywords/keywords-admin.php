@@ -1,12 +1,12 @@
 <?php
 /**
- * Sourcing → Keywords on the keyword table (sourcing restructure phase 2, owner 25 Oct 2026). Active once
- * phase 2 is migrated (sourceweb_sourcing_phase() >= 2).
+ * Sourcing → Keywords on SourceWeb's own keyword table (keyword-store.php; sourcing restructure phase 2, owner 25 Oct 2026). Active
+ * once phase 2 is migrated (sourceweb_sourcing_phase() >= 2).
  *
  * - The screen is drawn by sourceweb-screens-config.php (its routes in sourceweb-rest-pages.php): the records with a
- *   Sourcing or Press role, views by role, the Press view with its settings, Category words, Other languages (no Sourcing role),
- *   Suggestions from Search Insights, and each keyword's edit form. This file has their saves and help tabs.
- * - Every add, edit and delete goes through Core's one role setter (insightweb_kw_set_roles: English only, never Include with
+ *   Sourcing or Press role, views by role, the Press view with its settings, Category words,
+ *   Search suggestions, and each keyword's edit form. This file has their saves and help tabs.
+ * - Every add, edit and delete goes through the one role setter (sourceweb_kw_set_roles: never Include with
  *   Exclude) and is logged in the Change log with old → new.
  * - The mirrors: after any keyword change the old lists (sourceweb_relevance strong / context / exclude,
  *   sourceweb_sources.press.queries and .categories, and the old copy of each search that was a feed) are rebuilt from the
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Phase 2 is migrated: the keyword table is the lists' home. */
 function sourceweb_sourcing_kw_on() {
-	return function_exists( 'insightweb_kw_ready' ) && sourceweb_sourcing_phase() >= 2 && insightweb_kw_ready();
+	return sourceweb_sourcing_phase() >= 2 && sourceweb_kw_ready();
 }
 
 /** The worker roles on this screen: bit => label (the old list names in brackets where they differ). */
@@ -62,7 +62,7 @@ function sourceweb_sourcing_kw_role_help() {
 function sourceweb_sourcing_kw_worker_rows() {
 	$rows = wp_cache_get( 'worker_rows', 'sourceweb_kw' );
 	if ( ! is_array( $rows ) ) {
-		$rows = insightweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES, true );
+		$rows = sourceweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES, true );
 		wp_cache_set( 'worker_rows', $rows, 'sourceweb_kw', HOUR_IN_SECONDS );
 	}
 	return $rows;
@@ -83,7 +83,7 @@ function sourceweb_sourcing_kw_lists() {
 	foreach ( sourceweb_sourcing_kw_worker_rows() as $r ) {
 		foreach ( $map as $k => $bit ) {
 			if ( $r['roles'] & $bit ) {
-				$out[ $k ] = array_merge( $out[ $k ], insightweb_kw_spellings( $r ) );
+				$out[ $k ] = array_merge( $out[ $k ], sourceweb_kw_spellings( $r ) );
 			}
 		}
 	}
@@ -94,7 +94,7 @@ function sourceweb_sourcing_kw_lists() {
 /* ---------- Mirrors: the old lists rebuilt after a change ---------- */
 
 add_action(
-	'insightweb_kw_saved',
+	'sourceweb_kw_saved',
 	function ( $id = 0, $changed = null ) {
 		if ( array( 'dismissed' ) === $changed ) { // a suggestion dismissed or shown again: nothing the workers or the old lists read
 			return;
@@ -123,7 +123,7 @@ function sourceweb_sourcing_kw_write_mirrors() {
 		return array();
 	}
 	wp_cache_delete( 'worker_rows', 'sourceweb_kw' );
-	$rows = insightweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES );
+	$rows = sourceweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES );
 	$m    = sourceweb_kw_mirrors( $rows );
 	$done = array();
 	$old  = sourceweb_sourcing_phase() < 4; // phase 4: the old lists are archived and no longer rebuilt (nor changed)
@@ -149,8 +149,8 @@ function sourceweb_sourcing_kw_write_mirrors() {
 		if ( ! $id ) {
 			continue;
 		}
-		$r  = $rows[ $id ] ?? insightweb_kw_get( $id );
-		$on = $r && ( $r['roles'] & SOURCEWEB_KW_ROLE_SEARCH ) && $r['search_on'] && 'en' === $r['lang'];
+		$r  = $rows[ $id ] ?? sourceweb_kw_get( $id );
+		$on = $r && ( $r['roles'] & SOURCEWEB_KW_ROLE_SEARCH ) && $r['search_on'];
 		if ( $on && preg_match( '#^https?://#i', (string) $r['query'] ) ) {
 			$cfg['sources'][ $i ]['url'] = (string) $r['query'];
 		}
@@ -210,11 +210,11 @@ function sourceweb_sourcing_kw_role_names( $bits ) {
  * Apply an edit to a record and log every field that changed (old → new).
  *
  * @param int   $id  Record id.
- * @param array $set Any of roles (bits, the worker roles wanted), variants, categories, sections, lang, search_on, query.
+ * @param array $set Any of roles (bits, the worker roles wanted), variants, categories, sections, search_on, query.
  * @return bool|WP_Error Whether anything changed.
  */
 function sourceweb_sourcing_kw_apply( $id, array $set ) {
-	$old = insightweb_kw_get( $id );
+	$old = sourceweb_kw_get( $id );
 	if ( ! $old ) {
 		return new WP_Error( 'sourceweb_kw_missing', 'No such keyword.' );
 	}
@@ -224,30 +224,16 @@ function sourceweb_sourcing_kw_apply( $id, array $set ) {
 		sourceweb_src_log_many( $log );
 		return $err;
 	};
-	if ( isset( $set['lang'] ) && $set['lang'] !== $old['lang'] && 'en' === $set['lang'] ) { // to English first, so roles can follow
-		$r = insightweb_kw_update( $id, array( 'lang' => 'en' ) );
-		if ( is_wp_error( $r ) ) {
-			return $fail( $r );
-		}
-		$log[] = array( 'keywords', "$name: language", $old['lang'], 'en' );
-	}
 	if ( isset( $set['roles'] ) ) {
 		$want = (int) $set['roles'] & SOURCEWEB_KW_WORKER_ROLES;
 		$has  = $old['roles'] & SOURCEWEB_KW_WORKER_ROLES;
 		if ( $want !== $has ) {
-			$r = insightweb_kw_set_roles( $id, $want & ~$has, $has & ~$want );
+			$r = sourceweb_kw_set_roles( $id, $want & ~$has, $has & ~$want );
 			if ( is_wp_error( $r ) ) {
 				return $fail( $r );
 			}
 			$log[] = array( 'keywords', "$name: roles", sourceweb_sourcing_kw_role_names( $has ), sourceweb_sourcing_kw_role_names( $want ) );
 		}
-	}
-	if ( isset( $set['lang'] ) && $set['lang'] !== $old['lang'] && 'en' !== $set['lang'] ) { // away from English: after the roles went
-		$r = insightweb_kw_update( $id, array( 'lang' => $set['lang'] ) );
-		if ( is_wp_error( $r ) ) {
-			return $fail( $r );
-		}
-		$log[] = array( 'keywords', "$name: language", $old['lang'], $set['lang'] );
 	}
 	$fields = array();
 	foreach ( array( 'variants', 'search_on', 'query' ) as $f ) {
@@ -256,7 +242,7 @@ function sourceweb_sourcing_kw_apply( $id, array $set ) {
 		}
 	}
 	if ( isset( $fields['variants'] ) ) { // spellings the owner adds after the migration are searched too (Include); the migrated ones keep the old search list
-		$new_v  = insightweb_kw_variants_list( $fields['variants'] );
+		$new_v  = sourceweb_kw_variants_list( $fields['variants'] );
 		$src    = is_array( $old['src'] ?? null ) ? (array) $old['src'] : array();
 		$added  = array_values( array_intersect( array_unique( array_merge( (array) ( $src['added'] ?? array() ), array_diff( $new_v, $old['variants'] ) ) ), $new_v ) );
 		if ( $added !== array_values( (array) ( $src['added'] ?? array() ) ) ) {
@@ -264,9 +250,9 @@ function sourceweb_sourcing_kw_apply( $id, array $set ) {
 			$fields['src_note'] = wp_json_encode( $src );
 		}
 	}
-	if ( $fields && true === insightweb_kw_update( $id, $fields ) ) {
-		if ( isset( $fields['variants'] ) && insightweb_kw_variants_list( $fields['variants'] ) !== $old['variants'] ) {
-			$log[] = array( 'keywords', "$name: other spellings", $old['variants'], insightweb_kw_variants_list( $fields['variants'] ) );
+	if ( $fields && true === sourceweb_kw_update( $id, $fields ) ) {
+		if ( isset( $fields['variants'] ) && sourceweb_kw_variants_list( $fields['variants'] ) !== $old['variants'] ) {
+			$log[] = array( 'keywords', "$name: other spellings", $old['variants'], sourceweb_kw_variants_list( $fields['variants'] ) );
 		}
 		if ( isset( $fields['search_on'] ) && (int) $fields['search_on'] !== (int) $old['search_on'] ) {
 			$log[] = array( 'keywords', "$name: Google News search", (bool) $old['search_on'], (bool) $fields['search_on'] );
@@ -276,7 +262,7 @@ function sourceweb_sourcing_kw_apply( $id, array $set ) {
 		}
 	}
 	foreach ( array( 'categories' => 'category', 'sections' => 'section' ) as $key => $kind ) {
-		if ( isset( $set[ $key ] ) && insightweb_kw_map_set( $id, $kind, (array) $set[ $key ] ) ) {
+		if ( isset( $set[ $key ] ) && sourceweb_kw_map_set( $id, $kind, (array) $set[ $key ] ) ) {
 			$log[] = array( 'keywords', "$name: $key", $old[ $key ], array_values( (array) $set[ $key ] ) );
 		}
 	}
@@ -293,17 +279,15 @@ function sourceweb_sourcing_kw_apply( $id, array $set ) {
  */
 function sourceweb_sourcing_kw_add( $label, array $set ) {
 	$label = trim( (string) preg_replace( '/\s+/u', ' ', (string) $label ) );
-	if ( '' === insightweb_si_norm( $label ) ) {
+	if ( '' === sourceweb_kw_norm( $label ) ) {
 		return new WP_Error( 'sourceweb_kw_empty', 'Type a keyword.' );
 	}
-	$was  = insightweb_kw_id_by_norm( insightweb_si_norm( $label ) );
-	$lang = isset( $set['lang'] ) && in_array( $set['lang'], array( 'en', 'hi', 'hinglish' ), true ) ? $set['lang'] : null;
-	unset( $set['lang'] ); // a new record's language; an existing record keeps its own (changed on its edit screen)
-	$id = insightweb_kw_create( $label, null === $lang ? array() : array( 'lang' => $lang ) );
+	$was  = sourceweb_kw_id_by_norm( sourceweb_kw_norm( $label ) );
+	$id = sourceweb_kw_create( $label );
 	if ( ! $id ) {
 		return new WP_Error( 'sourceweb_kw_failed', 'The keyword could not be saved.' );
 	}
-	$cur = insightweb_kw_get( $id );
+	$cur = sourceweb_kw_get( $id );
 	if ( ! $was ) {
 		sourceweb_src_log( 'keywords', 'added keyword ' . $label, '', $label );
 	}
@@ -314,13 +298,13 @@ function sourceweb_sourcing_kw_add( $label, array $set ) {
 		}
 	}
 	if ( isset( $set['variants'] ) ) {
-		$set['variants'] = array_merge( $cur['variants'], insightweb_kw_variants_list( $set['variants'] ) );
+		$set['variants'] = array_merge( $cur['variants'], sourceweb_kw_variants_list( $set['variants'] ) );
 	}
 	$r = sourceweb_sourcing_kw_apply( $id, $set );
 	return is_wp_error( $r ) ? $r : $id;
 }
 
-/** The Keywords list's views: slug => [label, role bit (0: the other-languages view)]. */
+/** The Keywords list's views: slug => [label, role bit]. */
 function sourceweb_sourcing_kw_views() {
 	return array(
 		'include'  => array( 'Include', SOURCEWEB_KW_ROLE_INCLUDE ),
@@ -329,7 +313,6 @@ function sourceweb_sourcing_kw_views() {
 		'search'   => array( 'Search', SOURCEWEB_KW_ROLE_SEARCH ),
 		'press'    => array( 'Press', SOURCEWEB_KW_ROLE_PRESS ),
 		'category' => array( 'Category words', SOURCEWEB_KW_ROLE_CATEGORY ),
-		'other'    => array( 'Other languages (no Sourcing role)', 0 ),
 	);
 }
 
@@ -340,30 +323,18 @@ function sourceweb_sourcing_kw_views() {
  * @param string $v View.
  */
 function sourceweb_sourcing_kw_in_view( array $r, $v ) {
-	if ( 'other' === $v ) {
-		return 'en' !== $r['lang'];
-	}
-	if ( 'en' !== $r['lang'] ) {
-		return false;
-	}
 	$views = sourceweb_sourcing_kw_views();
 	return '' === $v ? (bool) ( $r['roles'] & SOURCEWEB_KW_WORKER_ROLES ) : (bool) ( $r['roles'] & ( $views[ $v ][1] ?? 0 ) );
 }
 
 /**
- * Every record the Keywords list shows in some view (the worker roles, and the non-English words the old lists had), each with
+ * Every record the Keywords list shows in some view (the worker roles), each with
  * its searches and the items they fetched and published in 30 days.
  *
  * @return array[] id => record, plus searches and items [fetched, published].
  */
 function sourceweb_sourcing_kw_records() {
-	global $wpdb;
-	$k         = insightweb_si_table( 'keywords' );
-	$other_ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE lang <> 'en' AND src_note IS NOT NULL AND src_note <> ''", $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the Hindi words the lists had
-	$all       = insightweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES );
-	foreach ( insightweb_kw_attach_maps( $other_ids ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, norm, label, lang, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE id IN (' . implode( ',', array_map( 'intval', $other_ids ) ) . ')', $k ), ARRAY_A ) : array() ) as $id => $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- table name and integers only.
-		$all[ $id ] = $r;
-	}
+	$all   = sourceweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES );
 	$stats = array();
 	foreach ( (array) ( sourceweb_sourcing_keyword_stats( 30 )['rows'] ?? array() ) as $feed => $st ) {
 		$stats[ $feed ] = array( count( $st['news']['fetched'] ) + count( $st['legal']['fetched'] ), count( $st['news']['published'] ) + count( $st['legal']['published'] ) );
@@ -393,7 +364,7 @@ function sourceweb_sourcing_kw_bulk( $op, array $ids ) {
 	$n    = 0;
 	$errs = array();
 	foreach ( array_filter( array_map( 'absint', $ids ) ) as $one ) {
-		$cur = insightweb_kw_get( $one );
+		$cur = sourceweb_kw_get( $one );
 		if ( ! $cur ) {
 			continue;
 		}
@@ -454,8 +425,7 @@ add_action(
 				'id'      => 'sourceweb-kw-overview',
 				'title'   => 'Overview',
 				'content' => '<p>An item from an <strong>allowed</strong> publisher goes live when it has an Include keyword (or a Topic keyword with a Context keyword) and no Exclude keyword; otherwise it waits in review. Blocked publishers are refused. Exclude always applies.</p>'
-					. '<p>Every keyword is one record in the keyword table, which Search Insights shares (its figures show here: impressions in 28 days). Only records with a Sourcing or Press role, in English, go to the workers. Deleting a keyword here removes those roles; the record stays for Search Insights.</p>'
-					. '<p>Keywords that are not English never get a Sourcing role; they show in the Other languages view.</p>',
+					. '<p>Every keyword is one record in SourceWeb\'s own keyword table. Only records with a Sourcing or Press role go to the workers. Deleting a keyword here removes those roles; the record stays in the table.</p>',
 			)
 		);
 		$screen->add_help_tab( array( 'id' => 'sourceweb-kw-roles', 'title' => 'Roles', 'content' => '<ul>' . $roles . '</ul><p>Include and Exclude cannot go together on one keyword.</p>' ) );

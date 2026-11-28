@@ -6,9 +6,6 @@
  *
  * - Items: fetched in 30 days and published (all time), from one query over the sourced types' sourceweb_source_url meta,
  *   kept for an hour in a transient.
- * - Search value: Search Console impressions and clicks over 28 days and 3 months (90 days) of the host's published
- *   items' pages (insightweb_si_page_metrics, from an SEO add-on), in the same transient; none when Search Console has not
- *   run within 28 days or Search Insights is off (the rule of the Sourcing keywords table).
  * - SEO: each site's own home page title and description, read in the background only (WP-Cron, hourly, 15 hosts a
  *   run, never on page load) into the option sourceweb_source_site_meta (autoload off).
  * - Domain Rating: publisher record keys dr and dr_at, set by `wp sourceweb import-dr <file.json>` (values from
@@ -112,9 +109,9 @@ function sourceweb_sourcing_press_change( array $add, array $remove ) {
 }
 
 /**
- * Per host: items fetched in 30 days, published (all time), and their pages' Search Console figures.
+ * Per host: items fetched in 30 days and published (all time).
  *
- * @return array{si: bool, stale: bool, hosts: array<string, array{f30: int, pub: int, impr: int, clicks: int, impr3: int, clicks3: int}>}
+ * @return array{hosts: array<string, array{f30: int, pub: int}>}
  */
 function sourceweb_sourcing_host_stats() {
 	$hit = get_transient( 'sourceweb_sourcing_host_stats' );
@@ -125,7 +122,6 @@ function sourceweb_sourcing_host_stats() {
 	$types = array_values( array_filter( array_map( 'strval', sourceweb_sourced_types() ) ) );
 	$since = time() - 30 * DAY_IN_SECONDS;
 	$hosts = array();
-	$pub   = array(); // post ID => host
 	if ( $types ) {
 		// Arrival as in keyword-stats.php: sourceweb_ingested_at, else post_date (pending items have no GMT date).
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -144,37 +140,14 @@ function sourceweb_sourcing_host_stats() {
 			if ( '' === $h ) {
 				continue;
 			}
-			$hosts[ $h ] = $hosts[ $h ] ?? array( 'f30' => 0, 'pub' => 0, 'impr' => 0, 'clicks' => 0, 'impr3' => 0, 'clicks3' => 0 );
+			$hosts[ $h ] = $hosts[ $h ] ?? array( 'f30' => 0, 'pub' => 0 );
 			$hosts[ $h ]['f30'] += (int) $r->recent ? 1 : 0;
 			if ( 'publish' === $r->post_status ) {
 				++$hosts[ $h ]['pub'];
-				$pub[ (int) $r->ID ] = $h;
 			}
 		}
 	}
-	// Search Console figures count only when it last ran within the 28-day window (as the Sourcing keywords table).
-	$ok    = function_exists( 'insightweb_si_runs' ) ? (int) ( insightweb_si_runs()['gsc']['ok'] ?? 0 ) : 0;
-	$si    = function_exists( 'sourceweb_sourcing_si_available' ) && sourceweb_sourcing_si_available() && function_exists( 'insightweb_si_page_metrics' ) && $ok > time() - 28 * DAY_IN_SECONDS;
-	$stale = $ok && ! $si;
-	if ( $si && $pub ) {
-		_prime_post_caches( array_keys( $pub ), false, false ); // one query for every item, not one per permalink
-		$paths = array();
-		foreach ( $pub as $id => $h ) {
-			$url          = (string) get_permalink( $id );
-			$paths[ $id ] = function_exists( 'insightweb_si_path' ) ? insightweb_si_path( $url ) : (string) wp_parse_url( $url, PHP_URL_PATH );
-		}
-		$list = array_values( array_filter( array_unique( $paths ) ) );
-		$m28  = insightweb_si_page_metrics( $list, 28 );
-		$m90  = insightweb_si_page_metrics( $list, 90 ); // daily rows are kept 90 days
-		foreach ( $pub as $id => $h ) {
-			$p                       = $paths[ $id ];
-			$hosts[ $h ]['impr']    += (int) ( $m28[ $p ]['impr'] ?? 0 );
-			$hosts[ $h ]['clicks']  += (int) ( $m28[ $p ]['clicks'] ?? 0 );
-			$hosts[ $h ]['impr3']   += (int) ( $m90[ $p ]['impr'] ?? 0 );
-			$hosts[ $h ]['clicks3'] += (int) ( $m90[ $p ]['clicks'] ?? 0 );
-		}
-	}
-	$out = array( 'si' => $si, 'stale' => (bool) $stale, 'hosts' => $hosts );
+	$out = array( 'hosts' => $hosts );
 	set_transient( 'sourceweb_sourcing_host_stats', $out, HOUR_IN_SECONDS );
 	return $out;
 }
@@ -444,7 +417,6 @@ add_action(
 						. '<p><strong>Feeds</strong>: the feeds and sources read by code that belong to this site (how many are on).</p>'
 						. '<p><strong>Relay</strong>: whether the workers may fetch this site through this one, and the last relay result.</p>'
 						. '<p><strong>Items</strong>: fetched in the last 30 days (every status) / published (all time).</p>'
-						. '<p><strong>Search value</strong>: Search Console impressions and clicks of this source\'s published items\' pages over 28 days and 3 months. Shown only when Search Insights has a Search Console run within 28 days. Figures are refreshed hourly.</p>'
 						. '<p><strong>SEO</strong>: the site\'s own home page title and description, read in the background (a few sites an hour, each again after 30 days), with the date and the HTTP result.</p>'
 						. '<p><strong>Search here for coverage</strong>: the press queries (Press queries tab) also run on this site.</p>',
 				)
@@ -458,13 +430,11 @@ add_action(
  * Every source of the Sources list (publishers, relay-only sites, press sites and the sites feeds come from), host =>
  * row, with the numbers of the list's columns, for the Sources screen.
  *
- * @return array{rows: array, si: bool, stale: bool}
+ * @return array{rows: array}
  */
 function sourceweb_sourcing_source_rows() {
 	$all = array();
 	$stats       = sourceweb_sourcing_host_stats();
-	$si          = ! empty( $stats['si'] );
-	$stale       = ! empty( $stats['stale'] );
 	$meta        = get_option( SOURCEWEB_SOURCING_SITE_META, array() );
 	$meta        = is_array( $meta ) ? $meta : array();
 	$press       = array_flip( sourceweb_sourcing_press_hosts() );
@@ -505,10 +475,6 @@ function sourceweb_sourcing_source_rows() {
 			'dr_at'   => $pub ? (string) ( $p['dr_at'] ?? '' ) : '',
 			'f30'     => (int) ( $s['f30'] ?? 0 ),
 			'pub_n'   => (int) ( $s['pub'] ?? 0 ),
-			'impr'    => (int) ( $s['impr'] ?? 0 ),
-			'clicks'  => (int) ( $s['clicks'] ?? 0 ),
-			'impr3'   => (int) ( $s['impr3'] ?? 0 ),
-			'clicks3' => (int) ( $s['clicks3'] ?? 0 ),
 			'title'   => (string) ( $m['title'] ?? '' ),
 			'desc'    => (string) ( $m['desc'] ?? '' ),
 			'code'    => (string) ( $m['code'] ?? '' ),
@@ -516,11 +482,7 @@ function sourceweb_sourcing_source_rows() {
 			'last'    => $pub ? (string) ( $p['last'] ?? '' ) : '',
 		);
 	}
-	return array(
-		'rows'  => $all,
-		'si'    => $si,
-		'stale' => $stale,
-	);
+	return array( 'rows' => $all );
 }
 
 /**

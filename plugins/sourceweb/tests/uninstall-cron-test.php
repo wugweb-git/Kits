@@ -3,7 +3,7 @@
  * Uninstall takes off every scheduled event SourceWeb books, with the "Delete this plugin's data" switch off as well as on.
  *
  * 1. Every hook passed to wp_schedule_event() / wp_schedule_single_event() under includes/ (a literal or a constant) is in
- *    uninstall.php's list. Left booked on purpose: sourceweb_fetch_favicons (shared with InsightWeb) and sourceweb_research_citation
+ *    uninstall.php's list. Left booked on purpose: sourceweb_fetch_favicons  and sourceweb_research_citation
  *    (its work is the site core plugin's).
  * 2. Running uninstall.php with the switch off unschedules each of them.
  *

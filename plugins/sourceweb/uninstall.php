@@ -28,16 +28,16 @@
  *   sourceweb_ai_check_all, sourceweb_ai_check_all_now, sourceweb_ai_check_new, sourceweb_ingest_watchdog, sourceweb_workers_watchdog,
  *   sourceweb_dashboard_build, sourceweb_sources_sync_dispatch, sourceweb_cc0_run.
  * Tables: {prefix}sourceweb_enrich (the enrichment proposals and their sources; the values applied to listings are post meta
- *   and stay).
+ *   and stay), {prefix}sourceweb_keywords and {prefix}sourceweb_kw_map (SourceWeb's own keyword table and its category and
+ *   section map), with the option sourceweb_kw_db that holds the table version.
  *
  * Never deleted, even when ticked:
  * - Posts (News items, review queue items, listings), terms, users, attachments (the source icons stay in the media
  *   library) and any post meta.
  * - The AI model rows and keys (sourceweb_ai_models, sourceweb_ai_keys): keys are removed only by hand.
  * - Data other plugins read: the sourcing lists sourceweb_sources and the publishers sourceweb_publishers (SourceWeb's since
- *   18 Nov 2026; DirectoryWeb and InsightWeb read them), sourceweb_relevance, the keyword tables
- *   ({prefix}sourceweb_si_keywords, {prefix}insightweb_si_kw_map) and sourceweb_kw_db (InsightWeb's), and the hourly sourceweb_fetch_favicons event
- *   (taken off when SourceWeb is deactivated; InsightWeb books it too); sourceweb_social_on and sourceweb_social_show
+ *   18 Nov 2026; DirectoryWeb reads them), sourceweb_relevance, and the hourly sourceweb_fetch_favicons event
+ *   (taken off when SourceWeb is deactivated); sourceweb_social_on and sourceweb_social_show
  *   (SourceWeb's Settings also saves them); the sourceweb_research_citation event (its work is the site's).
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/sourceweb-sourcing-uninstall-<YYYYmmdd-His>.jsonl.gz
@@ -82,6 +82,7 @@ $sourceweb_src_options = array(
 	'sourceweb_ai_provider_icons',
 	'sourceweb_ai_model_preference',
 	'sourceweb_enrich_db',
+	'sourceweb_kw_db',
 	'sourceweb_enrich_hosts',
 	'sourceweb_enrich_ledger',
 	'sourceweb_ingest_heartbeat',
@@ -127,7 +128,7 @@ global $wpdb;
 require_once __DIR__ . '/includes/lifecycle/uninstall-backup.php';
 $sourceweb_uninst_slug = 'sourceweb';
 $sourceweb_uninst_file = __DIR__ . '/sourceweb.php';
-if ( ! sourceweb_src_uninstall_backup( $sourceweb_uninst_slug, $sourceweb_uninst_file, array_merge( $sourceweb_src_options, array( 'sourceweb_src_delete_data_on_uninstall' ) ), array( 'sourceweb_worker_runs_', 'sourceweb_backup_1_', 'sourceweb_backup_2_', 'sourceweb_backup_3_', 'sourceweb_backup_4_' ), array( $wpdb->prefix . 'sourceweb_enrich' ) ) ) {
+if ( ! sourceweb_src_uninstall_backup( $sourceweb_uninst_slug, $sourceweb_uninst_file, array_merge( $sourceweb_src_options, array( 'sourceweb_src_delete_data_on_uninstall' ) ), array( 'sourceweb_worker_runs_', 'sourceweb_backup_1_', 'sourceweb_backup_2_', 'sourceweb_backup_3_', 'sourceweb_backup_4_' ), array( $wpdb->prefix . 'sourceweb_enrich', $wpdb->prefix . 'sourceweb_keywords', $wpdb->prefix . 'sourceweb_kw_map' ) ) ) {
 	return; // No backup, no delete (the reason is in the error log).
 }
 
@@ -154,6 +155,9 @@ foreach ( array( 'sourceweb_newsm_', 'sourceweb_glive_', 'sourceweb_sourcing_kw_
 }
 
 
-$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $wpdb->prefix . 'sourceweb_enrich' ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall: SourceWeb's own table, name fixed.
+foreach ( array( 'sourceweb_enrich', 'sourceweb_keywords', 'sourceweb_kw_map' ) as $sourceweb_src_table ) {
+	$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $wpdb->prefix . $sourceweb_src_table ) . '`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall: SourceWeb's own tables, names fixed.
+}
+unset( $sourceweb_src_table );
 
 delete_option( 'sourceweb_src_delete_data_on_uninstall' ); // Last, so a run that stops half-way can be repeated.

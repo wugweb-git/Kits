@@ -1,6 +1,6 @@
 <?php
 /**
- * Route a pushed keyword candidate ON APPROVAL (owner, 17 Nov 2026). When the owner approves a suggestion InsightWeb
+ * Route a pushed keyword candidate ON APPROVAL (owner, 17 Nov 2026). When the owner approves a suggestion that was
  * pushed (or an owner-set auto-approve rule fires), its recommended use and topic become a real keyword with the right
  * Section, Role, Category and search on/off, using the EXISTING Section rules (sourceweb_sources['sections']).
  *
@@ -109,10 +109,10 @@ function sourceweb_sourcing_push_routing( array $cand ) {
  * @return bool|WP_Error Whether a keyword was added or changed.
  */
 function sourceweb_sourcing_push_route( $q, $how = 'owner' ) {
-	if ( ! function_exists( 'sourceweb_sourcing_kw_add' ) || ! function_exists( 'insightweb_si_norm' ) ) {
+	if ( ! function_exists( 'sourceweb_sourcing_kw_add' ) || ! function_exists( 'sourceweb_kw_norm' ) ) {
 		return new WP_Error( 'sourceweb_push_not_ready', 'Keywords are not set up yet.' );
 	}
-	$norm  = insightweb_si_norm( (string) $q );
+	$norm  = sourceweb_kw_norm( (string) $q );
 	$store = sourceweb_sourcing_pushed_raw();
 	$cand  = $store[ $norm ] ?? null;
 	if ( ! is_array( $cand ) ) {
@@ -133,7 +133,7 @@ function sourceweb_sourcing_push_route( $q, $how = 'owner' ) {
 	}
 	$where = $route['sections'] ? implode( ', ', $route['sections'] ) : 'no section';
 	$cats  = $route['categories'] ? ', category ' . implode( ', ', $route['categories'] ) : '';
-	sourceweb_src_log( 'keywords', $cand['q'] . ': approved from Search Insights (' . ( 'auto' === $how ? 'auto-approved' : 'owner' ) . '), routed to ' . $where . $cats, '', 'Include' );
+	sourceweb_src_log( 'keywords', $cand['q'] . ': approved from the suggestions (' . ( 'auto' === $how ? 'auto-approved' : 'owner' ) . '), routed to ' . $where . $cats, '', 'Include' );
 	sourceweb_sourcing_pushed_forget( $norm );
 	return true;
 }

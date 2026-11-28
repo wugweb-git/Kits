@@ -258,7 +258,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	}
 
 	update_post_meta( $post_id, 'sourceweb_source_url', $source_url );
-	// Which source or search brought it in, and when (owner, 24 Oct 2026: per-keyword figures in Search Insights).
+	// Which source or search brought it in, and when (owner, 24 Oct 2026: per-keyword figures).
 	// post_date becomes the source's date on publish, so the arrival time is kept apart.
 	$feed = sanitize_text_field( (string) $req->get_param( 'feed' ) );
 	if ( '' !== $feed ) {

@@ -16,7 +16,7 @@ Done in code, checked with `php -l` and the plugin's own tests only; nothing was
 Removed (no migration, no compatibility layer): the postal-code reader of the review-queue rules, place matching against a government place file, the animal keyword role (Topic, bit 32), the enrichment fields for one kind of organisation, the built-in careers source of one organisation, and the fixed region of the Google Places live check. Checked with `php -l` and the plugin's own tests only; not run on a live WordPress.
 
 - Kept on purpose, because DirectoryWeb documents it: the listing meta key `directoryweb_pincode` (the postal code, any 2 to 12 letters, digits, spaces or hyphens). SourceWeb's own field key is `postal_code`.
-- Outside SourceWeb and not changed: InsightWeb still defines its own animal role (`INSIGHTWEB_KW_ROLE_ANIMAL`, 32) and its bit in `INSIGHTWEB_KW_SOURCING_ROLES`; the keyword language codes `hi` and `hinglish` belong to InsightWeb's table (SourceWeb only shows them as "Other language"); DirectoryWeb's `acf-json` listing groups (read by `tests/rules-tests.php`) and its place functions are untouched.
+- Outside SourceWeb and not changed: DirectoryWeb's `acf-json` listing groups (read by `tests/rules-tests.php`) and its place functions are untouched.
 - Rows already stored under the removed enrichment fields (`pincode`, `place`, `emergency` and the rest) are left in the table and shown by their stored key; nothing renames or deletes them.
 - The keyword relevance rule changed with the role: Include keeps an item on its own, or with a Context word when the Context list has words. A site that relied on "Topic word plus Context word" has to add those words as Include words.
 - Phone numbers are still compared by their last 10 digits (a rule of thumb that suits most numbers; not changed).
@@ -70,7 +70,7 @@ Checked line by line against the code on 27 Nov 2026.
 
 - Workers: attaching AI keys to a worker (done on AI models); the "All workers" union table.
 - Enrichment review: needs DirectoryWeb's `sourceweb_listing` content type; without it the screen says so and shows nothing. Not exercised against real proposals in a browser (no listings exist in the Playground blueprint).
-- Keywords: Search suggestions and their auto-approve rules need InsightWeb's Search Insights data; the keyword table (roles, categories, spellings, languages) is only edited when InsightWeb has made it, and only add and remove are offered (no edit form for one keyword, no bulk actions, no category mapping). Without InsightWeb the four lists are edited as text; if the site once ran phase 2 the screen warns that InsightWeb rewrites them when switched on again.
+- Keywords: search suggestions and their auto-approve rules need another plugin to send keywords (`sourceweb_push_keywords`) or answer the filter `sourceweb_search_demand_terms`; SourceWeb has no search data of its own. The keyword table (SourceWeb's own, `{prefix}sourceweb_keywords`; roles, categories, spellings) is the live store only once the sourcing phase is 2 or later (`sourceweb_sourcing_phase`; the migration steps are supplied by the site); only add and remove are offered (no edit form for one keyword, no bulk actions, no category mapping). Before that the four lists are edited as text. Nothing is migrated from any other plugin's table.
 - The workers use their built-in defaults for them. Section rules show every public content type (`sourceweb_rules_sections( true )`) and list at most 500 tags to tick.
 - Places: no "Add place" (places come from content types and the `sourceweb_places` filter), no custom boolean tests (a test of several parts is kept as stored and shown read-only); routes are reordered by an order number, not drag and drop.
 - `languages/sourceweb.pot` was not regenerated, so the new strings are not in it yet.
@@ -133,4 +133,4 @@ Owner decision: only InsightWeb and RankWeb are worked on now. SourceWeb is park
 
 - The dashboard widget and tab strip have not been seen in a browser except what the agents reported.
 
-- Sourcing report: `sourceweb_sourcing_results_html()` (includes/keywords/search-insights-tab.php) is written but not yet embedded in SourceWeb's own Keywords screen; InsightWeb no longer has a Sourcing tab (28 Nov 2026).
+- Sourcing report: `sourceweb_sourcing_results_html()` (includes/keywords/keyword-results.php) is written but not yet embedded in SourceWeb's own Keywords screen (28 Nov 2026).

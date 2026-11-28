@@ -7,8 +7,9 @@ body.pw-ui .wrap h2 { font-size: 15px; font-weight: 600; color: var(--pw-ink); m
 body.pw-ui .wrap > p, body.pw-ui .wrap > .description { color: var(--pw-mute); max-width: 80ch; }
 
 /* Tabs: a plain row, a 2px black bar under the open one. */
-body.pw-ui .nav-tab-wrapper { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 20px; padding: 0; border-bottom: 1px solid var(--pw-line); }
-body.pw-ui .nav-tab-wrapper .nav-tab { float: none; margin: 0; padding: 8px 2px 11px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--pw-mute); font-size: 14px; font-weight: 500; }
+body.pw-ui .nav-tab-wrapper { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 4px 22px; margin: 10px 0 20px; padding: 0; border-bottom: 1px solid var(--pw-line); }
+body.pw-ui .nav-tab-wrapper::-webkit-scrollbar { display: none; }
+body.pw-ui .nav-tab-wrapper .nav-tab { flex: 0 0 auto; white-space: nowrap; float: none; margin: 0; padding: 8px 2px 11px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--pw-mute); font-size: 14px; font-weight: 500; }
 body.pw-ui .nav-tab-wrapper .nav-tab:hover { color: var(--pw-ink); background: none; }
 body.pw-ui .nav-tab-wrapper .nav-tab-active, body.pw-ui .nav-tab-wrapper .nav-tab-active:hover { color: var(--pw-ink); border-bottom-color: var(--pw-ink); font-weight: 600; background: none; }
 
@@ -56,7 +57,6 @@ body.pw-ui p.submit { margin: 18px 0 0; padding: 0; }
 
 /* Box headings keep their padding; the tab row wraps; empty lists read in full. */
 body.pw-ui .postbox .postbox-header h2, body.pw-ui .postbox h2.hndle { margin: 0; padding: 14px 20px; font-size: 15px; }
-body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; gap: 4px 18px; }
 body.pw-ui .wp-list-table tr.no-items td { text-align: left; white-space: normal; padding: 28px 20px; }
 body.pw-ui .wp-list-table:has(tr.no-items) tfoot { display: none; }
 body.pw-ui table.widefat { max-width: none !important; width: 100%; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; border-collapse: separate; border-spacing: 0; }

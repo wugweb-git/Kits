@@ -29,6 +29,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/keywords/keyword-store-model.php'; // sourceweb_kw_norm(), sourceweb_kw_spellings()
+
 /** The sourceweb_relevance lists no longer used from phase 4 (its switches stay in use). */
 const SOURCEWEB_RETIRE_REL_LISTS = array( 'strong', 'context', 'exclude' );
 
@@ -53,14 +55,14 @@ const SOURCEWEB_RETIRE_LIST_ROLE = array(
  */
 function sourceweb_retire_norms( array $r ) {
 	$out = array();
-	$all = insightweb_kw_spellings( $r );
+	$all = sourceweb_kw_spellings( $r );
 	foreach ( (array) ( $r['src']['lists'] ?? array() ) as $places ) {
 		foreach ( (array) $places as $p ) {
 			$all[] = (string) ( $p[1] ?? '' );
 		}
 	}
 	foreach ( $all as $s ) {
-		$n = insightweb_si_norm( rtrim( (string) $s, '*' ) );
+		$n = sourceweb_kw_norm( rtrim( (string) $s, '*' ) );
 		if ( '' !== $n ) {
 			$out[ $n ] = true;
 		}
@@ -106,7 +108,7 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 		$miss  = array();
 		foreach ( $words as $w ) {
 			$w = trim( (string) $w );
-			$n = insightweb_si_norm( rtrim( $w, '*' ) );
+			$n = sourceweb_kw_norm( rtrim( $w, '*' ) );
 			if ( '' === $n || isset( $have[ $n ] ) ) {
 				continue;
 			}
@@ -138,7 +140,7 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 	if ( array_key_exists( 'keywords', $cfg ) ) { // the old seed list: read by nothing since phase 2
 		$archive['sourceweb_sources']['keywords'] = $cfg['keywords'];
 		$counts['sourceweb_sources.keywords']     = count( (array) $cfg['keywords'] );
-		$gone                              = array_values( array_filter( (array) $cfg['keywords'], fn( $w ) => ! isset( $any[ insightweb_si_norm( (string) $w ) ] ) ) );
+		$gone                              = array_values( array_filter( (array) $cfg['keywords'], fn( $w ) => ! isset( $any[ sourceweb_kw_norm( (string) $w ) ] ) ) );
 		if ( $gone ) {
 			$planned[] = 'sourceweb_sources.keywords (the old seed list, read by nothing since phase 2): ' . implode( ', ', $gone ) . ' have no keyword record (archived)';
 		}
@@ -150,8 +152,8 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 	}
 	$archive['sourceweb_sourcing_dismissed'] = array_values( $dismissed );
 	$counts['sourceweb_sourcing_dismissed']  = count( $dismissed );
-	$lost                             = array_values( array_filter( $dismissed, fn( $q ) => ! isset( $any[ insightweb_si_norm( (string) $q ) ] ) ) );
-	$shown                            = array_values( array_filter( $dismissed, fn( $q ) => isset( $any[ insightweb_si_norm( (string) $q ) ] ) && ! isset( $dismiss[ insightweb_si_norm( (string) $q ) ] ) ) );
+	$lost                             = array_values( array_filter( $dismissed, fn( $q ) => ! isset( $any[ sourceweb_kw_norm( (string) $q ) ] ) ) );
+	$shown                            = array_values( array_filter( $dismissed, fn( $q ) => isset( $any[ sourceweb_kw_norm( (string) $q ) ] ) && ! isset( $dismiss[ sourceweb_kw_norm( (string) $q ) ] ) ) );
 	if ( $lost ) {
 		$conflicts[] = 'sourceweb_sourcing_dismissed: ' . implode( ', ', array_map( 'strval', $lost ) ) . ' (no keyword record)';
 	}
