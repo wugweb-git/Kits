@@ -110,8 +110,10 @@ foreach ( array( 'aw_reg_12a', 'aw_reg_80g', 'aw_darpan_id', 'aw_fcra', 'aw_awbi
 	check( in_array( $f, $n, true ), "field group has $f" );
 }
 $kept = json_decode( (string) file_get_contents( $plugin . '/acf-json/group_aw_listing_registrations.json' ), true );
-check( array( 'aw_registration', 'aw_reg_type', 'aw_reg_date' ) === array_column( $kept['fields'], 'name' ), 'the plugin keeps only the neutral registration, type and date fields' );
-$keys = array_merge( array_column( $g['fields'], 'key' ), array_column( $kept['fields'], 'key' ) );
+check( array( 'aw_reg_type', 'aw_reg_date' ) === array_column( $kept['fields'], 'name' ), 'the plugin keeps only the neutral registered-as and date fields' );
+$moved = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/acf-json/group_aw_listing_removed_in.json' ), true );
+check( array( 'aw_volunteer_url', 'aw_donate_url', 'aw_registration' ) === array_column( $moved['fields'], 'name' ), 'the site layer holds the registration number, Volunteer and Donate fields the plugin no longer carries' );
+$keys = array_merge( array_column( $g['fields'], 'key' ), array_column( $kept['fields'], 'key' ), array_column( $moved['fields'], 'key' ) );
 check( count( $keys ) === count( array_unique( $keys ) ), 'no field key is used twice across the two groups' );
 check( 'group_aw_listing_registrations_in' === $g['key'] && array( 'group_aw_listing_registrations_in' ) === apply_filters( 'aw_scf_groups', array() ), 'the group is registered by the site layer' );
 $paths = apply_filters( 'acf/settings/load_json', array() );

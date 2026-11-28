@@ -6,7 +6,7 @@
  * responsive grid) grouped as Contact, Online, About, Support, Links and Photos. Every field is
  * optional; empty fields print nothing, except phone, email, website, address, opening hours and services, which say
  * they are not available yet (with a link to suggest an update), and Directions, which shows greyed out. The short bio is the listing's excerpt (WordPress's own field).
- * Front end: block animal-writes/org-details — links (map, social, donate, volunteer), up to four photos, and the facts.
+ * Front end: block animal-writes/org-details — links (map, social), up to four photos, and the facts.
  *
  * @package directoryweb
  */
@@ -41,7 +41,7 @@ function directoryweb_listing_fields_base() {
 			'aw_place_id'  => array( 'Google place ID', 'text', '' ),
 			'aw_g_rating'  => array( 'Google rating', 'text', 'Out of 5, e.g. 4.6' ),
 			'aw_g_reviews' => array( 'Google reviews', 'text', 'How many reviews' ),
-			'aw_g_category' => array( 'Google category', 'text', 'As on the Google profile, e.g. ' . directoryweb_label( 'category_example' ) ),
+			'aw_g_category' => array( 'Google category', 'text', 'As on the Google profile' ),
 			'aw_g_profile'  => array( 'Google Business Profile link', 'url', 'The share.google link' ),
 			'aw_instagram' => array( 'Instagram', 'url', '' ),
 			'aw_facebook'  => array( 'Facebook', 'url', '' ),
@@ -51,17 +51,12 @@ function directoryweb_listing_fields_base() {
 		'About'   => array(
 			'aw_founded'      => array( 'Year established', 'text', 'e.g. 2014' ),
 			'aw_head'         => array( 'Head of the organisation', 'text', 'Name and role, as the organisation publishes it' ),
-			'aw_registration' => array( 'Registration', 'text', 'Trust/Society registration number' ),
 			'aw_animals'      => array( directoryweb_label( 'animals' ), 'text', directoryweb_label( 'animals_help' ) ),
 			'aw_services'     => array( 'Services', 'text', 'Comma separated, as the organisation states them' ),
 			'aw_languages'    => array( 'Languages', 'text', 'Comma separated' ),
 		),
 		'Links'   => array(
 			'aw_rel_nofollow' => array( 'Mark this organisation\'s links nofollow', 'checkbox', 'For sponsored or paid listings' ),
-		),
-		'Support' => array(
-			'aw_donate_url'    => array( 'Donate link', 'url', '' ),
-			'aw_volunteer_url' => array( 'Volunteer link', 'url', '' ),
 		),
 	);
 }
@@ -263,7 +258,7 @@ add_action(
 
 /* ---------- Front end: animal-writes/org-details ---------- */
 
-/** Links (map, social, donate, volunteer), photos and facts of an organisation. */
+/** Links (map, social), photos and facts of an organisation. */
 function directoryweb_block_org_details( $a, $id ) {
 	$m     = fn( $k ) => trim( (string) get_post_meta( $id, $k, true ) );
 	$links = '';

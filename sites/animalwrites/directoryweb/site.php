@@ -23,11 +23,74 @@ add_filter(
 			array(
 				'animals'          => 'Animals helped',
 				'animals_help'     => 'Comma separated, e.g. dogs, cats, cattle, birds',
-				'category_example' => 'Animal shelter',
 				'external_profile' => 'ngobase.org profile',
 				'payment_id'       => 'UPI ID',
 			)
 		);
+	}
+);
+
+// What the plugin no longer carries, kept here in its old place and wording: the registration number, the Donate and Volunteer
+// links, and the Google category example. Runs before registrations.php, which adds its fields after the registration number.
+add_filter(
+	'directoryweb_meta_fields',
+	function ( $fields ) {
+		$out = array();
+		foreach ( (array) $fields as $k => $def ) {
+			$out[ $k ] = $def;
+			if ( 'g_category' === $k ) {
+				$out[ $k ][1] = 'Google category (e.g. Animal shelter)';
+			}
+			if ( 'head' === $k ) {
+				$out['registration'] = array( 'string', 'Registration (Trust/Society number)', 'organisation', array( 'type' => 'text' ) );
+			}
+			if ( 'languages' === $k ) {
+				$out['donate_url']    = array( 'string', 'Donate link', 'links', array( 'type' => 'url' ) );
+				$out['volunteer_url'] = array( 'string', 'Volunteer link', 'links', array( 'type' => 'url' ) );
+			}
+		}
+		return $out;
+	},
+	5
+);
+add_filter(
+	'directoryweb_listing_fields',
+	function ( $groups ) {
+		$out = array();
+		foreach ( (array) $groups as $g => $list ) {
+			$out[ $g ] = array();
+			foreach ( (array) $list as $k => $f ) {
+				if ( 'aw_g_category' === $k ) {
+					$f[2] = 'As on the Google profile, e.g. Animal shelter';
+				}
+				$out[ $g ][ $k ] = $f;
+				if ( 'About' === $g && 'aw_head' === $k ) {
+					$out[ $g ]['aw_registration'] = array( 'Registration', 'text', 'Trust/Society registration number' );
+				}
+			}
+		}
+		$out['Support'] = array(
+			'aw_donate_url'    => array( 'Donate link', 'url', '' ),
+			'aw_volunteer_url' => array( 'Volunteer link', 'url', '' ),
+		);
+		return $out;
+	},
+	5
+);
+
+// The wording these two verification fields had before the plugin's labels were made neutral (Animal Writes sets them by code
+// from the government registers).
+add_filter(
+	'directoryweb_meta_fields',
+	function ( $fields ) {
+		$fields = (array) $fields;
+		if ( isset( $fields['gov_verified_on'] ) ) {
+			$fields['gov_verified_on'][1] = 'Verified: date of the government document (Y-m-d; set by code, gov-verified.php)';
+		}
+		if ( isset( $fields['gov_verified_by'] ) ) {
+			$fields['gov_verified_by'][1] = 'Verified: the government sources (set by code)';
+		}
+		return $fields;
 	}
 );
 

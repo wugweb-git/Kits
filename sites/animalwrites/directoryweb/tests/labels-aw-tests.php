@@ -50,7 +50,7 @@ $schema = directoryweb_meta_schema();
 check( array_keys( $before ) === array_keys( $schema ), 'Animal Writes schema: the same 48 keys in the same order' );
 $same = true;
 foreach ( $before as $k => $def ) {
-	if ( ! isset( $schema[ $k ] ) || $schema[ $k ] !== $def ) {
+	if ( ! isset( $schema[ $k ] ) || array_slice( $schema[ $k ], 0, 3 ) !== $def ) {
 		$same = false;
 		echo "differs: $k\n";
 	}

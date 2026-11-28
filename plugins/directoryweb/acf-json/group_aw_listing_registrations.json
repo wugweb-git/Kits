@@ -3,26 +3,6 @@
     "title": "Registrations",
     "fields": [
         {
-            "key": "field_aw_listing_registration",
-            "label": "Registration",
-            "name": "aw_registration",
-            "aria-label": "",
-            "type": "text",
-            "instructions": "Registration number.",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "maxlength": "",
-            "placeholder": "",
-            "prepend": "",
-            "append": ""
-        },
-        {
             "key": "field_aw_listing_reg_type",
             "label": "Registered as",
             "name": "aw_reg_type",

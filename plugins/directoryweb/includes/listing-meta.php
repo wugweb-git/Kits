@@ -42,43 +42,40 @@ function directoryweb_meta_schema(): array {
 		return $schema;
 	}
 	$fields = array(
-		'verified'              => array( 'boolean', 'Verified' ),
-		'verified_on'           => array( 'string', 'Last verified date (Y-m-d)' ),
-		'needs_reverify'        => array( 'boolean', 'Flagged for re-verification' ),
-		'gov_verified_on'       => array( 'string', 'Verified: date of the government document (Y-m-d; set by code, gov-verified.php)' ),
-		'gov_verified_by'       => array( 'string', 'Verified: the government sources (set by code)' ),
-		'email'                 => array( 'string', 'Email' ),
-		'website'               => array( 'string', 'Website' ),
-		'area'                  => array( 'string', 'Area / locality (no full address)' ),
-		'services'              => array( 'string', 'Services offered, as stated by the organisation or a named list (comma separated)' ),
-		'services_source'       => array( 'string', 'Who stated the services (e.g. "the organisation", or the list name)' ),
-		'services_on'           => array( 'string', 'Date the services were stated (YYYY-MM-DD)' ),
-		'maps_url'              => array( 'string', 'Google Maps link' ),
-		'lat'                   => array( 'string', 'Latitude (from Google Maps)' ),
-		'lng'                   => array( 'string', 'Longitude (from Google Maps)' ),
-		'place_id'              => array( 'string', 'Google place ID' ),
-		'g_rating'              => array( 'string', 'Google rating (out of 5)' ),
-		'g_reviews'             => array( 'string', 'Number of Google reviews' ),
-		'g_category'            => array( 'string', 'Google category (e.g. ' . directoryweb_label( 'category_example' ) . ')' ),
-		'g_profile'             => array( 'string', 'Google Business Profile link' ),
-		'instagram'             => array( 'string', 'Instagram' ),
-		'facebook'              => array( 'string', 'Facebook' ),
-		'ngobase_url'           => array( 'string', directoryweb_label( 'external_profile' ) ),
-		'x'                     => array( 'string', 'X (Twitter)' ),
-		'youtube'               => array( 'string', 'YouTube' ),
-		'gallery'               => array( 'string', 'Photos: up to 6 media IDs, comma separated' ),
-		'founded'               => array( 'string', 'Year established' ),
-		'head'                  => array( 'string', 'Head of the organisation (name and role, as the organisation publishes it)' ),
-		'registration'          => array( 'string', 'Registration (Trust/Society number)' ),
-		'reg_date'              => array( 'string', 'Registration date (Y-m-d)' ),
-		'animals'               => array( 'string', directoryweb_label( 'animals' ) . ' (comma separated)' ),
-		'languages'             => array( 'string', 'Languages spoken (comma separated)' ),
-		'donate_url'            => array( 'string', 'Donate link' ),
-		'volunteer_url'         => array( 'string', 'Volunteer link' ),
-		'rel_nofollow'          => array( 'string', 'Links marked nofollow (1)' ),
+		'verified'              => array( 'boolean', 'Verified', 'verification', array( 'type' => 'boolean' ) ),
+		'verified_on'           => array( 'string', 'Last verified date (Y-m-d)', 'verification', array( 'type' => 'date' ) ),
+		'needs_reverify'        => array( 'boolean', 'Flagged for re-verification', 'verification', array( 'type' => 'boolean' ) ),
+		'gov_verified_on'       => array( 'string', 'Verified: date of the source document', 'verification', array( 'type' => 'date' ) ),
+		'gov_verified_by'       => array( 'string', 'Verified: the sources', 'verification', array( 'type' => 'text' ) ),
+		'email'                 => array( 'string', 'Email', 'contact', array( 'type' => 'email' ) ),
+		'website'               => array( 'string', 'Website', 'contact', array( 'type' => 'url' ) ),
+		'area'                  => array( 'string', 'Area / locality (no full address)', 'contact', array( 'type' => 'text' ) ),
+		'services'              => array( 'string', 'Services offered, as stated by the organisation or a named list (comma separated)', 'services', array( 'type' => 'list' ) ),
+		'services_source'       => array( 'string', 'Who stated the services (e.g. "the organisation", or the list name)', 'services', array( 'type' => 'text' ) ),
+		'services_on'           => array( 'string', 'Date the services were stated (YYYY-MM-DD)', 'services', array( 'type' => 'date' ) ),
+		'maps_url'              => array( 'string', 'Google Maps link', 'location', array( 'type' => 'url' ) ),
+		'lat'                   => array( 'string', 'Latitude (from Google Maps)', 'location', array( 'type' => 'number', 'min' => -90, 'max' => 90 ) ),
+		'lng'                   => array( 'string', 'Longitude (from Google Maps)', 'location', array( 'type' => 'number', 'min' => -180, 'max' => 180 ) ),
+		'place_id'              => array( 'string', 'Google place ID', 'location', array( 'type' => 'text' ) ),
+		'g_rating'              => array( 'string', 'Google rating (out of 5)', 'location', array( 'type' => 'number', 'min' => 0, 'max' => 5 ) ),
+		'g_reviews'             => array( 'string', 'Number of Google reviews', 'location', array( 'type' => 'number', 'min' => 0, 'integer' => true ) ),
+		'g_category'            => array( 'string', 'Google category', 'location', array( 'type' => 'text' ) ),
+		'g_profile'             => array( 'string', 'Google Business Profile link', 'location', array( 'type' => 'url' ) ),
+		'instagram'             => array( 'string', 'Instagram', 'social', array( 'type' => 'url' ) ),
+		'facebook'              => array( 'string', 'Facebook', 'social', array( 'type' => 'url' ) ),
+		'ngobase_url'           => array( 'string', directoryweb_label( 'external_profile' ), 'social', array( 'type' => 'url' ) ),
+		'x'                     => array( 'string', 'X (Twitter)', 'social', array( 'type' => 'url' ) ),
+		'youtube'               => array( 'string', 'YouTube', 'social', array( 'type' => 'url' ) ),
+		'gallery'               => array( 'string', 'Photos: up to 6 media IDs, comma separated', 'media', array( 'type' => 'media', 'max' => 6 ) ),
+		'founded'               => array( 'string', 'Year established', 'organisation', array( 'type' => 'number', 'min' => 1000, 'max' => 9999, 'integer' => true ) ),
+		'head'                  => array( 'string', 'Head of the organisation (name and role, as the organisation publishes it)', 'organisation', array( 'type' => 'text' ) ),
+		'reg_date'              => array( 'string', 'Registration date (Y-m-d)', 'organisation', array( 'type' => 'date' ) ),
+		'animals'               => array( 'string', directoryweb_label( 'animals' ) . ' (comma separated)', 'organisation', array( 'type' => 'list' ) ),
+		'languages'             => array( 'string', 'Languages spoken (comma separated)', 'organisation', array( 'type' => 'list' ) ),
+		'rel_nofollow'          => array( 'string', 'Links marked nofollow (1)', 'links', array( 'type' => 'boolean' ) ),
 	);
 	/**
-	 * Filters the listing meta fields before they are keyed: name (without the prefix) => [ type, description ]. A site adds
+	 * Filters the listing meta fields before they are keyed: name (without the prefix) => [ type, description, group, attributes ] (the group is one of directoryweb_field_groups(), left out for Other; the attributes are the preset's field type and its limits: type, min, max, integer). A site adds
 	 * its own (registration or accreditation numbers, dates, registry IDs) here; the stored keys are the prefix plus the name.
 	 * Nothing is added by default.
 	 *
@@ -87,7 +84,7 @@ function directoryweb_meta_schema(): array {
 	$fields = (array) apply_filters( 'directoryweb_meta_fields', $fields );
 	$schema = array();
 	foreach ( $fields as $name => $def ) {
-		$schema[ directoryweb_meta_prefix() . $name ] = array( $def[0], array( directoryweb_post_type() ), $def[1] );
+		$schema[ directoryweb_meta_prefix() . $name ] = array( $def[0], array( directoryweb_post_type() ), $def[1], (string) ( $def[2] ?? '' ), (array) ( $def[3] ?? array() ) );
 	}
 	return $schema;
 }

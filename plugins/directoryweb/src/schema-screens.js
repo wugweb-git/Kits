@@ -79,6 +79,8 @@ const FIELD_TYPES = [
 	'boolean',
 	'select',
 	'multiselect',
+	'media',
+	'list',
 ];
 
 export function SchemaScreen() {
@@ -121,6 +123,7 @@ export function SchemaScreen() {
 								<tr>
 									<th>{ __( 'Label', 'directoryweb' ) }</th>
 									<th>{ __( 'Key', 'directoryweb' ) }</th>
+									<th>{ __( 'Group', 'directoryweb' ) }</th>
 									<th>{ __( 'Type', 'directoryweb' ) }</th>
 									<th>
 										{ __( 'Required', 'directoryweb' ) }
@@ -169,6 +172,44 @@ export function SchemaScreen() {
 													} )
 												}
 											/>
+										</td>
+										<td>
+											<select
+												value={ f.group || '' }
+												aria-label={ __(
+													'Group',
+													'directoryweb'
+												) }
+												onChange={ ( e ) =>
+													set( i, {
+														group: e.target.value,
+													} )
+												}
+											>
+												<option value="">
+													{ ( r.data.groups || {} )
+														.other ||
+														__(
+															'Other',
+															'directoryweb'
+														) }
+												</option>
+												{ Object.entries(
+													r.data.groups || {}
+												)
+													.filter(
+														( [ id ] ) =>
+															'other' !== id
+													)
+													.map( ( [ id, label ] ) => (
+														<option
+															key={ id }
+															value={ id }
+														>
+															{ label }
+														</option>
+													) ) }
+											</select>
 										</td>
 										<td>
 											<select
@@ -315,6 +356,7 @@ export function SchemaScreen() {
 										{
 											key: '',
 											label: '',
+											group: '',
 											type: 'text',
 											required: false,
 											options: [],
@@ -342,6 +384,113 @@ export function SchemaScreen() {
 								{ __( 'Save schema', 'directoryweb' ) }
 							</Button>
 						</p>
+					</SectionCard>
+					<SectionCard
+						id="presets"
+						title={ __( 'Add from presets', 'directoryweb' ) }
+						description={ __(
+							'A preset is a ready-made field with its type and checks. Add one and it becomes a field above, once; save the schema to keep it.',
+							'directoryweb'
+						) }
+					>
+						<div
+							style={ {
+								display: 'grid',
+								gridTemplateColumns:
+									'repeat(auto-fill, minmax(320px, 1fr))',
+								gap: '16px',
+							} }
+						>
+							{ ( r.data.preset_groups || [] ).map( ( g ) => (
+								<fieldset
+									key={ g.id }
+									style={ {
+										border: '1px solid #dcdcde',
+										borderRadius: '8px',
+										padding: '8px 16px 12px',
+										margin: 0,
+										minWidth: 0,
+									} }
+								>
+									<legend
+										style={ {
+											fontWeight: 600,
+											padding: '0 6px',
+										} }
+									>
+										{ g.label }
+									</legend>
+									<ul
+										style={ {
+											listStyle: 'none',
+											margin: 0,
+											padding: 0,
+										} }
+									>
+										{ g.fields.map( ( f ) => {
+											const added = fields.some(
+												( x ) => x.key === f.key
+											);
+											return (
+												<li
+													key={ f.key }
+													style={ {
+														display: 'flex',
+														gap: '8px',
+														alignItems: 'center',
+														margin: '0 0 6px',
+													} }
+												>
+													<span style={ { flex: 1 } }>
+														{ f.label }
+													</span>
+													<code
+														style={ {
+															fontSize: '11px',
+														} }
+													>
+														{ f.type }
+													</code>
+													<Button
+														disabled={ added }
+														onClick={ () => {
+															const p = (
+																r.data
+																	.presets ||
+																[]
+															).find(
+																( x ) =>
+																	x.key ===
+																	f.key
+															);
+															if (
+																p &&
+																! added
+															) {
+																setFields( [
+																	...fields,
+																	p,
+																] );
+															}
+														} }
+													>
+														{ added
+															? __(
+																	'Added',
+																	'directoryweb'
+																)
+															: __(
+																	'Add',
+																	'directoryweb'
+																) }
+													</Button>
+												</li>
+											);
+										} ) }
+									</ul>
+								</fieldset>
+							) ) }
+						</div>
 					</SectionCard>
 				</>
 			) }
@@ -422,21 +571,128 @@ export function TypesScreen() {
 									/>
 								</label>
 							</p>
-							<p>
-								{ r.data.fields.map( ( k ) => (
-									<label
-										key={ k }
-										style={ { marginRight: '1em' } }
-									>
-										<input
-											type="checkbox"
-											checked={ t.fields.includes( k ) }
-											onChange={ () => toggle( i, k ) }
-										/>{ ' ' }
-										{ k }
-									</label>
-								) ) }
+							<p className="description">
+								{ __(
+									'Presets are ready-made fields from Schema & Fields. Tick the ones this kind of listing uses; a field you add or change in Schema & Fields appears here in its group.',
+									'directoryweb'
+								) }
 							</p>
+							<div
+								style={ {
+									display: 'grid',
+									gridTemplateColumns:
+										'repeat(auto-fill, minmax(320px, 1fr))',
+									gap: '16px',
+									margin: '0 0 16px',
+								} }
+							>
+								{ ( r.data.groups || [] ).map( ( g ) => {
+									const keys = g.fields.map( ( f ) => f.key );
+									const all = keys.every( ( k ) =>
+										t.fields.includes( k )
+									);
+									return (
+										<fieldset
+											key={ g.id }
+											style={ {
+												border: '1px solid #dcdcde',
+												borderRadius: '8px',
+												padding: '12px 16px',
+												margin: 0,
+												minWidth: 0,
+											} }
+										>
+											<legend
+												style={ {
+													fontWeight: 600,
+													padding: '0 6px',
+												} }
+											>
+												{ g.label }
+											</legend>
+											<p style={ { margin: '0 0 8px' } }>
+												<Button
+													onClick={ () =>
+														set( i, {
+															fields: all
+																? t.fields.filter(
+																		( k ) =>
+																			! keys.includes(
+																				k
+																			)
+																	)
+																: [
+																		...t.fields,
+																		...keys.filter(
+																			(
+																				k
+																			) =>
+																				! t.fields.includes(
+																					k
+																				)
+																		),
+																	],
+														} )
+													}
+												>
+													{ all
+														? __(
+																'Select none',
+																'directoryweb'
+															)
+														: __(
+																'Select all',
+																'directoryweb'
+															) }
+												</Button>
+											</p>
+											<ul
+												style={ {
+													listStyle: 'none',
+													margin: 0,
+													padding: 0,
+													display: 'grid',
+													gridTemplateColumns:
+														'repeat(auto-fill, minmax(150px, 1fr))',
+													gap: '6px 16px',
+												} }
+											>
+												{ g.fields.map( ( f ) => (
+													<li
+														key={ f.key }
+														style={ { margin: 0 } }
+													>
+														<label
+															style={ {
+																display: 'flex',
+																gap: '6px',
+																alignItems:
+																	'flex-start',
+															} }
+														>
+															<input
+																type="checkbox"
+																checked={ t.fields.includes(
+																	f.key
+																) }
+																onChange={ () =>
+																	toggle(
+																		i,
+																		f.key
+																	)
+																}
+															/>
+															<span>
+																{ f.label }
+															</span>
+														</label>
+													</li>
+												) ) }
+											</ul>
+										</fieldset>
+									);
+								} ) }
+							</div>
 							<Button
 								onClick={ () =>
 									setTypes(

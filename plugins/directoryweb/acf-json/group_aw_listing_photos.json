@@ -49,23 +49,6 @@
             "preview_size": "thumbnail"
         },
         {
-            "key": "field_aw_listing_volunteer_url",
-            "label": "Volunteer link",
-            "name": "aw_volunteer_url",
-            "aria-label": "",
-            "type": "url",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "50",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "placeholder": "https://"
-        },
-        {
             "key": "field_aw_listing_adopt_url",
             "label": "Adopt link",
             "name": "aw_adopt_url",
@@ -119,23 +102,6 @@
             "message": "",
             "new_lines": "wpautop",
             "esc_html": 0
-        },
-        {
-            "key": "field_aw_listing_donate_url",
-            "label": "Donate link",
-            "name": "aw_donate_url",
-            "aria-label": "",
-            "type": "url",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "50",
-                "class": "",
-                "id": ""
-            },
-            "default_value": "",
-            "placeholder": "https://"
         },
         {
             "key": "field_aw_listing_upi",

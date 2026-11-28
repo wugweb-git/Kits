@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Every label that has a neutral default, by key.
  *
- * Keys: animals, animals_help, category_example, external_profile (the aw_ngobase_url field), payment_id (the aw_upi field). (Registration and accreditation labels are not here: a site that has
+ * Keys: animals, animals_help, external_profile (the aw_ngobase_url field), payment_id (the aw_upi field). (Accreditation labels are not here: a site that has
  * such fields owns their wording with the fields, see `directoryweb_meta_fields` and `directoryweb_claim_fields`.)
  *
  * @return array<string,string>
@@ -26,7 +26,6 @@ function directoryweb_labels(): array {
 	$labels = array(
 		'animals'          => __( 'Who is helped', 'directoryweb' ),
 		'animals_help'     => __( 'Comma separated', 'directoryweb' ),
-		'category_example' => __( 'Community centre', 'directoryweb' ),
 		'external_profile' => __( 'Profile on another directory', 'directoryweb' ),
 		'payment_id'       => __( 'Payment ID', 'directoryweb' ),
 	);

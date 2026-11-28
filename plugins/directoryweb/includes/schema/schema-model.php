@@ -5,8 +5,8 @@
  * One list of fields defines what a listing contains; listing types choose which of those fields they use. Forms
  * (a native one or an external plugin's) map INTO this schema: no form has a schema of its own.
  *
- * A field: key (letters, digits, underscore), label, type, required, help, options (for select and multiselect),
- * min and max (text length, or the value for a number), pattern (a regular expression the text must match).
+ * A field: key (letters, digits, underscore), label, group (which preset group it is listed in; empty = Other), type, required, help, options (for select and multiselect),
+ * min and max (text length, the value for a number, or how many items for a list or images), integer (a number without decimals), pattern (a regular expression the text must match).
  * A listing type: id, label, fields (field keys, in order), post_type ('' = the directory's own).
  *
  * @package directoryweb
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const DIRECTORYWEB_FIELD_TYPES = array( 'text', 'textarea', 'number', 'url', 'email', 'phone', 'date', 'boolean', 'select', 'multiselect' );
+const DIRECTORYWEB_FIELD_TYPES = array( 'text', 'textarea', 'number', 'url', 'email', 'phone', 'date', 'boolean', 'select', 'multiselect', 'media', 'list' );
 
 /**
  * One field tidied, or null when it cannot be one (no key, or an unknown type).
@@ -47,6 +47,7 @@ function directoryweb_field_clean( array $f ): ?array {
 	return array(
 		'key'      => $key,
 		'label'    => '' !== trim( (string) ( $f['label'] ?? '' ) ) ? trim( (string) $f['label'] ) : $key,
+		'group'    => strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) ( $f['group'] ?? '' ) ) ),
 		'type'     => $type,
 		'required' => ! empty( $f['required'] ),
 		'help'     => trim( (string) ( $f['help'] ?? '' ) ),
@@ -54,6 +55,7 @@ function directoryweb_field_clean( array $f ): ?array {
 		'min'      => isset( $f['min'] ) && is_numeric( $f['min'] ) ? 0 + $f['min'] : null,
 		'max'      => isset( $f['max'] ) && is_numeric( $f['max'] ) ? 0 + $f['max'] : null,
 		'pattern'  => $pattern,
+		'integer'  => ! empty( $f['integer'] ) && 'number' === $type,
 	);
 }
 
@@ -127,12 +129,25 @@ function directoryweb_listing_types_clean( array $types, array $field_keys ): ar
  * @param string $prefix The meta prefix to take off.
  * @return array<string, array> key => field.
  */
+/** A field type, or text when it is not one of DIRECTORYWEB_FIELD_TYPES (a preset from a filter must never break the screen). */
+function directoryweb_field_type_or_text( string $type ): string {
+	return in_array( $type, DIRECTORYWEB_FIELD_TYPES, true ) ? $type : 'text';
+}
+
 function directoryweb_fields_from_meta_schema( array $meta, string $prefix ): array {
 	$raw = array();
 	foreach ( $meta as $name => $def ) {
 		$key   = 0 === strpos( (string) $name, $prefix ) ? substr( (string) $name, strlen( $prefix ) ) : (string) $name;
-		$type  = 'boolean' === ( $def[0] ?? '' ) ? 'boolean' : 'text';
-		$raw[] = array( 'key' => $key, 'label' => (string) ( $def[2] ?? $key ), 'type' => $type );
+		$attrs = (array) ( $def[4] ?? array() );
+		$raw[] = array_merge(
+			$attrs,
+			array(
+				'key'   => $key,
+				'label' => (string) ( $def[2] ?? $key ),
+				'group' => (string) ( $def[3] ?? '' ),
+				'type'  => directoryweb_field_type_or_text( (string) ( $attrs['type'] ?? ( 'boolean' === ( $def[0] ?? '' ) ? 'boolean' : 'text' ) ) ),
+			)
+		);
 	}
 	return directoryweb_fields_clean( $raw );
 }
@@ -168,7 +183,9 @@ function directoryweb_schema_validate( array $values, array $fields ): array {
 					$err = 'must be a number.';
 				} else {
 					$val = 0 + $raw;
-					if ( null !== $f['min'] && $val < $f['min'] ) {
+					if ( ! empty( $f['integer'] ) && (float) (int) $val !== (float) $val ) {
+						$err = 'must be a whole number.';
+					} elseif ( null !== $f['min'] && $val < $f['min'] ) {
 						$err = 'must be at least ' . $f['min'] . '.';
 					} elseif ( null !== $f['max'] && $val > $f['max'] ) {
 						$err = 'must be at most ' . $f['max'] . '.';
@@ -198,6 +215,33 @@ function directoryweb_schema_validate( array $values, array $fields ): array {
 				$d   = DateTime::createFromFormat( 'Y-m-d', $val );
 				if ( ! $d || $d->format( 'Y-m-d' ) !== $val ) {
 					$err = 'must be a date as YYYY-MM-DD.';
+				}
+				break;
+			case 'media': // image IDs, comma separated; at most max (6 by default)
+				$parts = array_values( array_filter( array_map( 'trim', is_array( $raw ) ? array_map( 'strval', $raw ) : explode( ',', (string) $raw ) ), 'strlen' ) );
+				$ids   = array();
+				foreach ( $parts as $x ) {
+					if ( ! ctype_digit( $x ) || (int) $x < 1 ) {
+						$ids = array();
+						break;
+					}
+					$ids[ (int) $x ] = (int) $x;
+				}
+				$cap = null !== $f['max'] ? (int) $f['max'] : 6;
+				if ( ! $ids ) {
+					$err = 'must be image IDs separated by commas.';
+				} elseif ( count( $ids ) > $cap ) {
+					$err = 'can have at most ' . $cap . ' images.';
+				} else {
+					$val = implode( ',', array_values( $ids ) );
+				}
+				break;
+			case 'list': // items separated by commas, kept as one comma separated string
+				$items = array_values( array_unique( array_filter( array_map( 'trim', is_array( $raw ) ? array_map( 'strval', $raw ) : explode( ',', (string) $raw ) ), 'strlen' ) ) );
+				if ( null !== $f['max'] && count( $items ) > $f['max'] ) {
+					$err = 'can have at most ' . $f['max'] . ' items.';
+				} else {
+					$val = implode( ', ', $items );
 				}
 				break;
 			case 'select':
@@ -231,4 +275,70 @@ function directoryweb_schema_validate( array $values, array $fields ): array {
 		}
 	}
 	return array( $clean, $bad );
+}
+
+/**
+ * The fields sorted into their groups, for the presets list on Listing Types (pure).
+ *
+ * A field's group is its own `group`; one that is empty or not in the list goes to "other", which is shown last and only when
+ * something is in it. A group with no fields is left out. Fields keep their order inside a group.
+ *
+ * @param array<string, array> $fields key => field (directoryweb_fields_clean()).
+ * @param array<string, string> $groups Group id => label, in display order.
+ * @return array<int, array{id:string,label:string,fields:array<int,array{key:string,label:string,type:string}>}>
+ */
+function directoryweb_fields_grouped( array $fields, array $groups ): array {
+	$other = isset( $groups['other'] ) ? (string) $groups['other'] : 'Other';
+	unset( $groups['other'] );
+	$buckets = array();
+	foreach ( $groups as $id => $label ) {
+		$buckets[ (string) $id ] = array( 'id' => (string) $id, 'label' => (string) $label, 'fields' => array() );
+	}
+	$buckets['other'] = array( 'id' => 'other', 'label' => $other, 'fields' => array() );
+	foreach ( $fields as $key => $f ) {
+		$g = (string) ( $f['group'] ?? '' );
+		$g = isset( $buckets[ $g ] ) ? $g : 'other';
+		$buckets[ $g ]['fields'][] = array( 'key' => (string) $key, 'label' => (string) ( $f['label'] ?? $key ), 'type' => directoryweb_field_type_or_text( (string) ( $f['type'] ?? 'text' ) ) );
+	}
+	return array_values( array_filter( $buckets, static fn( $b ) => (bool) $b['fields'] ) );
+}
+
+/**
+ * The presets library: ready-made fields (key, label, group, type, limits) a site adds to its schema. A preset is a field
+ * definition tidied like any other; one with a type this plugin does not know becomes text, one with no key is dropped.
+ *
+ * @param array $raw Raw presets (list of field definitions).
+ * @return array<string, array> key => field.
+ */
+function directoryweb_presets_clean( array $raw ): array {
+	$fixed = array();
+	foreach ( $raw as $f ) {
+		if ( is_array( $f ) ) {
+			$f['type'] = directoryweb_field_type_or_text( (string) ( $f['type'] ?? 'text' ) );
+			if ( in_array( $f['type'], array( 'select', 'multiselect' ), true ) && empty( $f['options'] ) ) {
+				$f['type'] = 'text'; // a choice preset with no choices is a plain text field
+			}
+			$fixed[] = $f;
+		}
+	}
+	return directoryweb_fields_clean( $fixed );
+}
+
+/**
+ * Adds presets to a schema: each chosen preset becomes a real field with its own type and limits, once (a key already in the
+ * schema is left exactly as it is, so adding twice, or adding over an edited field, changes nothing).
+ *
+ * @param array<string, array> $fields  The schema now (key => field).
+ * @param array<string, array> $presets The library (directoryweb_presets_clean()).
+ * @param string[]             $keys    The preset keys to add.
+ * @return array<string, array>
+ */
+function directoryweb_presets_add( array $fields, array $presets, array $keys ): array {
+	foreach ( $keys as $k ) {
+		$k = (string) $k;
+		if ( isset( $presets[ $k ] ) && ! isset( $fields[ $k ] ) ) {
+			$fields[ $k ] = $presets[ $k ];
+		}
+	}
+	return $fields;
 }

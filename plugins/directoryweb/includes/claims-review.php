@@ -387,6 +387,36 @@ add_action(
 );
 
 /**
+ * The tab strip (more-from-kits.php) prints on this plugin's screens, recognised by their parent menu. Claims is registered under
+ * Directory (or moved under Fluent Forms), so it would print none: for the length of the header hook, present the screen as one of
+ * this menu's own, then put the menu state back so the highlighted menu is unchanged.
+ */
+add_action(
+	'in_admin_header',
+	static function () {
+		global $parent_file, $submenu_file, $plugin_page;
+		if ( 'directoryweb-claims' !== $plugin_page ) {
+			return;
+		}
+		$GLOBALS['directoryweb_claims_menu_state'] = array( $parent_file, $submenu_file );
+		$parent_file                               = DIRECTORYWEB_PAGE; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored right after the tab strip.
+		$submenu_file                              = DIRECTORYWEB_CLAIMS_LINK; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	},
+	0
+);
+add_action(
+	'in_admin_header',
+	static function () {
+		global $parent_file, $submenu_file;
+		if ( ! empty( $GLOBALS['directoryweb_claims_menu_state'] ) ) {
+			list( $parent_file, $submenu_file ) = $GLOBALS['directoryweb_claims_menu_state']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			unset( $GLOBALS['directoryweb_claims_menu_state'] );
+		}
+	},
+	99
+);
+
+/**
  * Claims are form entries (owner, 12 Nov 2026: "With form entries"): the menu item sits under Fluent Forms, after
  * Entries, for a user who can open Fluent Forms; anyone else keeps it under Directory. Only the item moves: the screen,
  * its address and its review are as before.

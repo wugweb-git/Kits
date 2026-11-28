@@ -5,7 +5,8 @@
  *
  * They use core markup only (tables, forms, notices), the same functions the React screens call through REST
  * (schema.php, csv.php, integrations-model.php, directoryweb-shape.php), and every save is a POST through admin-post.php
- * with a nonce and a capability check (manage_options; Claims: manage_directoryweb). No script, no style tag.
+ * with a nonce and a capability check (manage_options; Claims: manage_directoryweb). No style tag; the one script is the small
+ * select all / none button of each preset group on Listing Types.
  *
  * Not built here: the interactive filtering of the Claims list (it shows the status tabs and 20 rows a page), and a drag
  * and drop file box for imports (a file input and a text box).
@@ -132,6 +133,7 @@ function directoryweb_native_schema_form(): void {
 		$fields[] = array(
 			'key'      => '',
 			'label'    => '',
+			'group'    => '',
 			'type'     => 'text',
 			'required' => false,
 			'help'     => '',
@@ -144,7 +146,7 @@ function directoryweb_native_schema_form(): void {
 	echo '<p>' . esc_html__( 'The fields every listing type draws from. A key is letters, numbers and underscores. A choice field needs choices, separated by commas. Tick Remove to drop a field; the stored values on listings are not deleted.', 'directoryweb' ) . '</p>';
 	directoryweb_native_form_open( 'schema' );
 	echo '<table class="wp-list-table widefat striped"><thead><tr>';
-	foreach ( array( __( 'Key', 'directoryweb' ), __( 'Label', 'directoryweb' ), __( 'Type', 'directoryweb' ), __( 'Required', 'directoryweb' ), __( 'Choices', 'directoryweb' ), __( 'Help', 'directoryweb' ), __( 'Min', 'directoryweb' ), __( 'Max', 'directoryweb' ), __( 'Pattern', 'directoryweb' ), __( 'Remove', 'directoryweb' ) ) as $th ) {
+	foreach ( array( __( 'Key', 'directoryweb' ), __( 'Label', 'directoryweb' ), __( 'Group', 'directoryweb' ), __( 'Type', 'directoryweb' ), __( 'Required', 'directoryweb' ), __( 'Choices', 'directoryweb' ), __( 'Help', 'directoryweb' ), __( 'Min', 'directoryweb' ), __( 'Max', 'directoryweb' ), __( 'Pattern', 'directoryweb' ), __( 'Remove', 'directoryweb' ) ) as $th ) {
 		echo '<th scope="col">' . esc_html( $th ) . '</th>';
 	}
 	echo '</tr></thead><tbody>';
@@ -154,6 +156,13 @@ function directoryweb_native_schema_form(): void {
 		echo '<tr>';
 		echo '<td><label class="screen-reader-text" for="dw-f-key-' . (int) $n . '">' . esc_html__( 'Key', 'directoryweb' ) . '</label><input type="text" class="regular-text code" id="dw-f-key-' . (int) $n . '" name="' . esc_attr( $p ) . '[key]" value="' . esc_attr( $f['key'] ) . '"' . ( $existing ? ' readonly' : '' ) . '></td>';
 		echo '<td><label class="screen-reader-text" for="dw-f-label-' . (int) $n . '">' . esc_html__( 'Label', 'directoryweb' ) . '</label><input type="text" class="regular-text" id="dw-f-label-' . (int) $n . '" name="' . esc_attr( $p ) . '[label]" value="' . esc_attr( $f['label'] ) . '"></td>';
+		echo '<td><label class="screen-reader-text" for="dw-f-group-' . (int) $n . '">' . esc_html__( 'Group', 'directoryweb' ) . '</label><select id="dw-f-group-' . (int) $n . '" name="' . esc_attr( $p ) . '[group]"><option value="">' . esc_html( directoryweb_field_groups()['other'] ?? __( 'Other', 'directoryweb' ) ) . '</option>';
+		foreach ( directoryweb_field_groups() as $gid => $glabel ) {
+			if ( 'other' !== $gid ) {
+				echo '<option value="' . esc_attr( $gid ) . '"' . selected( (string) $f['group'], $gid, false ) . '>' . esc_html( $glabel ) . '</option>';
+			}
+		}
+		echo '</select></td>';
 		echo '<td><label class="screen-reader-text" for="dw-f-type-' . (int) $n . '">' . esc_html__( 'Type', 'directoryweb' ) . '</label><select id="dw-f-type-' . (int) $n . '" name="' . esc_attr( $p ) . '[type]">';
 		foreach ( DIRECTORYWEB_FIELD_TYPES as $t ) {
 			echo '<option value="' . esc_attr( $t ) . '"' . selected( $f['type'], $t, false ) . '>' . esc_html( $t ) . '</option>';
@@ -170,6 +179,43 @@ function directoryweb_native_schema_form(): void {
 	}
 	echo '</tbody></table>';
 	echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save fields', 'directoryweb' ) . '</button></p></form>';
+	directoryweb_native_presets_library();
+}
+
+/** The presets library: ready-made typed fields by group, each with its type, to add to the schema. */
+function directoryweb_native_presets_library(): void {
+	$have = directoryweb_schema_fields();
+	echo '<h2>' . esc_html__( 'Add from presets', 'directoryweb' ) . '</h2>';
+	echo '<p>' . esc_html__( 'A preset is a ready-made field: it comes with its type and its checks (a web address, a number in a range, a date, an email, up to six images). Tick the ones you want and add them; each is added once.', 'directoryweb' ) . '</p>';
+	directoryweb_native_form_open( 'schema', 'presets' );
+	echo '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin:0 0 16px">';
+	foreach ( directoryweb_presets_grouped() as $g ) {
+		echo '<fieldset style="border:1px solid #dcdcde;border-radius:8px;padding:8px 16px 12px;margin:0;min-width:0;background:#fff"><legend style="font-weight:600;padding:0 6px">' . esc_html( $g['label'] ) . '</legend><ul style="list-style:none;margin:0;padding:0">';
+		foreach ( $g['fields'] as $f ) {
+			$added = isset( $have[ $f['key'] ] );
+			echo '<li style="display:flex;gap:8px;align-items:center;margin:0 0 6px"><label style="flex:1">'
+				. '<input type="checkbox" name="presets[]" value="' . esc_attr( $f['key'] ) . '"' . disabled( $added, true, false ) . '> ' . esc_html( $f['label'] ) . '</label>'
+				. '<code style="font-size:11px">' . esc_html( $f['type'] ) . '</code>'
+				. ( $added ? ' <span class="description">' . esc_html__( 'Added', 'directoryweb' ) . '</span>' : '' )
+				. '</li>';
+		}
+		echo '</ul></fieldset>';
+	}
+	echo '</div><p class="submit"><button type="submit" class="button">' . esc_html__( 'Add selected presets', 'directoryweb' ) . '</button></p></form>';
+}
+
+/** Adds the ticked presets to the saved fields, each once. @return array{0:string,1:string} tone, message */
+function directoryweb_native_presets_add(): array {
+	$keys = array_map( 'sanitize_key', (array) wp_unslash( $_POST['presets'] ?? array() ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the nonce was checked by the caller; each key is sanitised and must name a preset
+	$have = directoryweb_schema_fields();
+	$all  = directoryweb_presets_add( $have, directoryweb_field_presets(), $keys );
+	$new  = count( $all ) - count( $have );
+	if ( $new < 1 ) {
+		return array( 'error', __( 'Tick at least one preset that is not added yet.', 'directoryweb' ) );
+	}
+	update_option( DIRECTORYWEB_FIELDS_OPTION, array_values( $all ), false );
+	/* translators: %d: number of fields added. */
+	return array( 'success', sprintf( _n( 'Added %d field from the presets.', 'Added %d fields from the presets.', $new, 'directoryweb' ), $new ) );
 }
 
 /** Saves the fields. @return array{0:string,1:string} tone, message */
@@ -182,6 +228,7 @@ function directoryweb_native_schema_save(): array {
 		$raw[] = array(
 			'key'      => sanitize_text_field( (string) ( $row['key'] ?? '' ) ),
 			'label'    => sanitize_text_field( (string) ( $row['label'] ?? '' ) ),
+			'group'    => sanitize_key( (string) ( $row['group'] ?? '' ) ),
 			'type'     => sanitize_key( (string) ( $row['type'] ?? 'text' ) ),
 			'required' => ! empty( $row['required'] ),
 			'help'     => sanitize_text_field( (string) ( $row['help'] ?? '' ) ),
@@ -190,6 +237,9 @@ function directoryweb_native_schema_save(): array {
 			'max'      => trim( (string) ( $row['max'] ?? '' ) ),
 			'pattern'  => trim( (string) ( $row['pattern'] ?? '' ) ),
 		);
+	}
+	foreach ( $raw as $i => $r ) { // the whole-number rule has no box on this screen: keep it as the field has it
+		$raw[ $i ]['integer'] = ! empty( directoryweb_schema_fields()[ strtolower( preg_replace( '/[^a-z0-9_]/i', '', (string) $r['key'] ) ) ]['integer'] );
 	}
 	$fields = directoryweb_fields_clean( $raw );
 	if ( ! $fields ) {
@@ -225,17 +275,26 @@ function directoryweb_native_types_form(): void {
 		echo '<tr><th scope="row"><label for="dw-t-id-' . (int) $n . '">' . esc_html__( 'Id', 'directoryweb' ) . '</label></th><td><input type="text" class="regular-text code" id="dw-t-id-' . (int) $n . '" name="' . esc_attr( $p ) . '[id]" value="' . esc_attr( $t['id'] ) . '"' . ( $existing ? ' readonly' : '' ) . '></td></tr>';
 		echo '<tr><th scope="row"><label for="dw-t-label-' . (int) $n . '">' . esc_html__( 'Label', 'directoryweb' ) . '</label></th><td><input type="text" class="regular-text" id="dw-t-label-' . (int) $n . '" name="' . esc_attr( $p ) . '[label]" value="' . esc_attr( $t['label'] ) . '"></td></tr>';
 		echo '<tr><th scope="row"><label for="dw-t-pt-' . (int) $n . '">' . esc_html__( 'Post type', 'directoryweb' ) . '</label></th><td><input type="text" class="regular-text code" id="dw-t-pt-' . (int) $n . '" name="' . esc_attr( $p ) . '[post_type]" value="' . esc_attr( $t['post_type'] ) . '"></td></tr>';
-		echo '<tr><th scope="row">' . esc_html__( 'Fields', 'directoryweb' ) . '</th><td><fieldset><legend class="screen-reader-text">' . esc_html__( 'Fields this type uses', 'directoryweb' ) . '</legend>';
-		foreach ( $labels as $k => $label ) {
-			echo '<label style="display:inline-block;min-width:14em;margin:0 1em 4px 0"><input type="checkbox" name="' . esc_attr( $p ) . '[fields][]" value="' . esc_attr( $k ) . '"' . checked( in_array( $k, (array) $t['fields'], true ), true, false ) . '> ' . esc_html( $label ) . '</label>';
+		echo '<tr><th scope="row">' . esc_html__( 'Fields', 'directoryweb' ) . '</th><td>';
+		echo '<p class="description" style="margin-top:0">' . esc_html__( 'Presets are ready-made fields from Schema & Fields. Tick the ones this kind of listing uses; a field you add or change in Schema & Fields appears here in its group.', 'directoryweb' ) . '</p>';
+		echo '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin:8px 0">';
+		foreach ( directoryweb_schema_fields_grouped() as $g ) {
+			echo '<fieldset class="dw-group" style="border:1px solid #dcdcde;border-radius:8px;padding:8px 16px 12px;margin:0;min-width:0;background:#fff"><legend style="font-weight:600;padding:0 6px">' . esc_html( $g['label'] ) . '</legend>';
+			echo '<p style="margin:0 0 8px"><button type="button" class="button button-small dw-group-all">' . esc_html__( 'Select all', 'directoryweb' ) . '</button> <button type="button" class="button button-small dw-group-none">' . esc_html__( 'Select none', 'directoryweb' ) . '</button></p>';
+			echo '<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px">';
+			foreach ( $g['fields'] as $f ) {
+				echo '<li style="margin:0"><label style="display:flex;gap:6px;align-items:flex-start"><input type="checkbox" name="' . esc_attr( $p ) . '[fields][]" value="' . esc_attr( $f['key'] ) . '"' . checked( in_array( $f['key'], (array) $t['fields'], true ), true, false ) . '> <span>' . esc_html( $f['label'] ) . '</span></label></li>';
+			}
+			echo '</ul></fieldset>';
 		}
-		echo '</fieldset></td></tr>';
+		echo '</div></td></tr>';
 		if ( $existing ) {
 			echo '<tr><th scope="row">' . esc_html__( 'Remove', 'directoryweb' ) . '</th><td><label><input type="checkbox" name="' . esc_attr( $p ) . '[remove]" value="1"> ' . esc_html__( 'Remove this type', 'directoryweb' ) . '</label></td></tr>';
 		}
 		echo '</tbody></table></div>';
 	}
 	echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save listing types', 'directoryweb' ) . '</button></p></form>';
+	wp_print_inline_script_tag( "document.querySelectorAll('.dw-group').forEach(function(g){var set=function(v){g.querySelectorAll('input[type=checkbox]').forEach(function(c){c.checked=v;});};g.querySelector('.dw-group-all').addEventListener('click',function(){set(true);});g.querySelector('.dw-group-none').addEventListener('click',function(){set(false);});});" );
 }
 
 /** Saves the listing types. @return array{0:string,1:string} */
@@ -482,7 +541,9 @@ add_action(
 		check_admin_referer( 'directoryweb_native_save_' . $screen );
 		$op     = sanitize_key( wp_unslash( $_POST['dw_op'] ?? '' ) );
 		$report = array();
-		if ( 'schema' === $screen ) {
+		if ( 'schema' === $screen && 'presets' === $op ) {
+			$res = directoryweb_native_presets_add();
+		} elseif ( 'schema' === $screen ) {
 			$res = directoryweb_native_schema_save();
 		} elseif ( 'types' === $screen ) {
 			$res = directoryweb_native_types_save();

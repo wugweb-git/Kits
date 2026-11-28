@@ -128,7 +128,7 @@ check( 'x' === directoryweb_rest_hide_private_meta( 'x' ), 'a non-response passe
 // A tenant's own registration or accreditation fields come in through the filters, with nothing hard-coded in the plugin.
 $default_keys = array_keys( directoryweb_meta_schema() );
 check( array() === preg_grep( '/awbi|darpan|12a|80g|fcra|sectors|reg_authority|reg_act/', $default_keys ), 'no accreditation, registry or tax-number key by default' );
-check( in_array( 'aw_registration', $default_keys, true ) && in_array( 'aw_reg_date', $default_keys, true ), 'the neutral registration number and date stay' );
+check( ! in_array( 'aw_registration', $default_keys, true ) && ! in_array( 'aw_donate_url', $default_keys, true ) && ! in_array( 'aw_volunteer_url', $default_keys, true ) && in_array( 'aw_reg_date', $default_keys, true ), 'no registration number, donate or volunteer field by default; the registration date stays' );
 add_filter( 'directoryweb_protected_meta_names', fn( $n ) => array_merge( $n, array( 'acc_code' ) ) );
 add_filter( 'directoryweb_private_meta_names', fn( $n ) => array_merge( $n, array( 'acc_note' ) ) );
 add_filter( 'directoryweb_date_meta_names', fn( $n ) => array_merge( $n, array( 'acc_valid' ) ) );

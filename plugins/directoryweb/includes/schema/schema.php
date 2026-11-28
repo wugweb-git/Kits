@@ -24,6 +24,76 @@ const DIRECTORYWEB_FIELDS_OPTION   = 'directoryweb_fields';
 const DIRECTORYWEB_TYPES_OPTION    = 'directoryweb_listing_types';
 const DIRECTORYWEB_MAPPINGS_OPTION = 'directoryweb_form_mappings';
 
+/**
+ * The groups the presets are listed under: id => label, in display order. A site renames, reorders or adds groups here; a field
+ * whose group is not in the list is shown under Other.
+ *
+ * @return array<string, string>
+ */
+function directoryweb_field_groups(): array {
+	$groups = array(
+		'verification' => __( 'Verification', 'directoryweb' ),
+		'contact'      => __( 'Contact', 'directoryweb' ),
+		'services'     => __( 'Services', 'directoryweb' ),
+		'location'     => __( 'Location and Google', 'directoryweb' ),
+		'social'       => __( 'Social and profiles', 'directoryweb' ),
+		'media'        => __( 'Media', 'directoryweb' ),
+		'organisation' => __( 'Organisation', 'directoryweb' ),
+		'links'        => __( 'Links and actions', 'directoryweb' ),
+		'other'        => __( 'Other', 'directoryweb' ),
+	);
+	/**
+	 * Filters the field groups.
+	 *
+	 * @param array<string, string> $groups Group id => label, in display order.
+	 */
+	$filtered = apply_filters( 'directoryweb_field_groups', $groups );
+	$out      = array();
+	foreach ( is_array( $filtered ) ? $filtered : $groups as $id => $label ) {
+		if ( is_string( $label ) && '' !== trim( $label ) ) {
+			$out[ strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) $id ) ) ] = $label;
+		}
+	}
+	return $out;
+}
+
+/**
+ * The presets library: ready-made typed fields (from the plugin's listing meta, and any a site adds with the filter), the only
+ * source a site draws on when it adds fields. Nothing is added to the schema until a person adds it.
+ *
+ * @return array<string, array> key => field.
+ */
+function directoryweb_field_presets(): array {
+	$base = directoryweb_fields_from_meta_schema( directoryweb_meta_schema(), directoryweb_meta_prefix() );
+	/**
+	 * Filters the presets: key => field definition (key, label, group, type, min, max, integer, options, help).
+	 *
+	 * @param array<string, array> $presets Presets.
+	 */
+	return directoryweb_presets_clean( (array) apply_filters( 'directoryweb_field_presets', array_values( $base ) ) );
+}
+
+/** The presets sorted into the groups, each with its type: what the library lists. @return array */
+function directoryweb_presets_grouped(): array {
+	return directoryweb_fields_grouped( directoryweb_field_presets(), directoryweb_field_groups() );
+}
+
+/** The canonical fields, sorted into the groups. @return array */
+function directoryweb_schema_fields_grouped(): array {
+	$fields = array();
+	foreach ( directoryweb_schema_fields() as $key => $f ) {
+		/**
+		 * Filters the group a field is listed in.
+		 *
+		 * @param string $group The field's own group ('' = none).
+		 * @param string $key   The field's key.
+		 */
+		$f['group']     = (string) apply_filters( 'directoryweb_field_group', $f['group'], (string) $key );
+		$fields[ $key ] = $f;
+	}
+	return directoryweb_fields_grouped( $fields, directoryweb_field_groups() );
+}
+
 /** The canonical fields: what was saved, else the plugin's existing listing meta. @return array<string, array> */
 function directoryweb_schema_fields(): array {
 	$saved = get_option( DIRECTORYWEB_FIELDS_OPTION, null );
@@ -215,7 +285,7 @@ add_action(
 		$can = directoryweb_rest_can( 'manage_options' );
 		$get = fn( callable $f ) => array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => fn() => rest_ensure_response( $f() ) );
 		register_rest_route( DIRECTORYWEB_REST, '/schema', array(
-			$get( fn() => array( 'fields' => array_values( directoryweb_schema_fields() ), 'types' => array_values( directoryweb_field_types_info() ) ) ),
+			$get( fn() => array( 'fields' => array_values( directoryweb_schema_fields() ), 'types' => array_values( directoryweb_field_types_info() ), 'groups' => directoryweb_field_groups(), 'presets' => array_values( directoryweb_field_presets() ), 'preset_groups' => directoryweb_presets_grouped() ) ),
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => $can,
@@ -225,12 +295,12 @@ add_action(
 						return new WP_Error( 'directoryweb_schema', __( 'A schema needs at least one valid field.', 'directoryweb' ), array( 'status' => 400 ) );
 					}
 					update_option( DIRECTORYWEB_FIELDS_OPTION, array_values( $fields ), false );
-					return rest_ensure_response( array( 'fields' => array_values( directoryweb_schema_fields() ), 'types' => array_values( directoryweb_field_types_info() ) ) );
+					return rest_ensure_response( array( 'fields' => array_values( directoryweb_schema_fields() ), 'types' => array_values( directoryweb_field_types_info() ), 'groups' => directoryweb_field_groups() ) );
 				},
 			),
 		) );
 		register_rest_route( DIRECTORYWEB_REST, '/listing-types', array(
-			$get( fn() => array( 'types' => array_values( directoryweb_schema_types() ), 'fields' => array_keys( directoryweb_schema_fields() ) ) ),
+			$get( fn() => array( 'types' => array_values( directoryweb_schema_types() ), 'fields' => array_keys( directoryweb_schema_fields() ), 'groups' => directoryweb_schema_fields_grouped() ) ),
 			array(
 				'methods'             => 'POST',
 				'permission_callback' => $can,
@@ -240,7 +310,7 @@ add_action(
 						return new WP_Error( 'directoryweb_types', __( 'Keep at least one listing type.', 'directoryweb' ), array( 'status' => 400 ) );
 					}
 					update_option( DIRECTORYWEB_TYPES_OPTION, array_values( $types ), false );
-					return rest_ensure_response( array( 'types' => array_values( directoryweb_schema_types() ), 'fields' => array_keys( directoryweb_schema_fields() ) ) );
+					return rest_ensure_response( array( 'types' => array_values( directoryweb_schema_types() ), 'fields' => array_keys( directoryweb_schema_fields() ), 'groups' => directoryweb_schema_fields_grouped() ) );
 				},
 			),
 		) );
