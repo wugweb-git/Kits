@@ -1984,7 +1984,7 @@ function WorkerList( { go, msg, setMsg } ) {
 						},
 						{
 							key: 'schedule',
-							label: __( 'Schedule (IST)', 'sourceweb' ),
+							label: __( 'Schedule', 'sourceweb' ),
 							render: ( r ) => (
 								<>
 									{ r.schedule || '—' }
@@ -2363,7 +2363,7 @@ function WorkerForm( { id, onDone } ) {
 										),
 									],
 									[
-										__( 'Schedule (IST)', 'sourceweb' ),
+										__( 'Schedule', 'sourceweb' ),
 										`${ reg.schedule } ${ __(
 											'(changed in the workflow)',
 											'sourceweb'
@@ -2445,7 +2445,7 @@ function WorkerForm( { id, onDone } ) {
 				<TextField
 					label={ __( 'Schedule wanted', 'sourceweb' ) }
 					help={ __(
-						'In words, for whoever builds the workflow (e.g. daily at 06:00 IST).',
+						'In words, for whoever builds the workflow (e.g. daily at 06:00, in the site’s time).',
 						'sourceweb'
 					) }
 					value={ v.schedule }

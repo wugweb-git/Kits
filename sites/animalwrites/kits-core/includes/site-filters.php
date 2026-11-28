@@ -145,3 +145,70 @@ add_filter(
 		);
 	}
 );
+
+/* ---------- Region and wording (Kits Core: nothing is set for a region unless the site's layer says so) ---------- */
+
+// Time zone: dates, "today" on the timeline and the backup hour are read in India time (Kits Core includes/primitives.php, backups.php).
+add_filter( 'kits_timezone', fn() => 'Asia/Kolkata' );
+// The backup box names the zone as it always did ("Every day at 03:30 (India time)").
+add_filter( 'kits_daily_backup_zone_label', fn() => 'India time' );
+
+// Phones: +91, ten digits, saved as "+91 98765 43210" (Kits Core includes/form-kit.php, forms/fluentforms.php).
+add_filter( 'kits_phone_country_code', fn() => '+91' );
+add_filter(
+	'kits_phone_settings',
+	function ( $s, $context = 'form' ) {
+		return array_merge(
+			(array) $s,
+			array(
+				'pattern'        => 'fluentforms' === $context ? '/^[1-9]\d{9}$/' : '/^\d{10}$/', // the site's forms count any ten digits; Fluent Forms wants a first digit of 1 to 9.
+				'group'          => 5,
+				'example'        => '98765 43210',
+				'message'        => 'Enter a 10-digit phone number, like 98765 43210',
+				'message_mobile' => 'Enter 10 digits.',
+				'message_number' => 'Enter a 10-digit number, like 9876543210.',
+			)
+		);
+	},
+	10,
+	2
+);
+
+// PIN code (Kits Core includes/form-kit.php, forms.php, forms/fluentforms.php).
+add_filter(
+	'kits_postal_code_settings',
+	fn( $s ) => array_merge(
+		(array) $s,
+		array(
+			'label'       => 'PIN code',
+			'placeholder' => '682011',
+			'inputmode'   => 'numeric',
+			'maxlength'   => 6,
+			'pattern'     => '[1-9][0-9]{5}',
+			'regex'       => '/^[1-9][0-9]{5}$/',
+			'message'     => 'Enter a 6-digit PIN code, like 682011',
+			'lookup'      => true, // aw.js fills State and District from the PIN.
+		)
+	)
+);
+// The Area field's example.
+add_filter(
+	'kits_field_dict',
+	function ( $d ) {
+		if ( isset( $d['area'] ) ) {
+			$d['area']['placeholder'] = 'Edappally';
+		}
+		return $d;
+	}
+);
+
+// Fluent Forms: the theme's icon for a social host in front of a box (aw_social_icon, theme site/content/pages.php) and the numbers a listing already has.
+add_filter( 'kits_social_icon', fn( $icon, $prefix = '' ) => function_exists( 'aw_social_icon' ) ? (string) aw_social_icon( $prefix ) : $icon, 10, 2 );
+add_filter(
+	'kits_ff_known_phones',
+	function ( $numbers, $listing_id = 0 ) {
+		return function_exists( 'aw_listing_phones' ) ? array_column( (array) aw_listing_phones( (int) $listing_id ), 'number' ) : $numbers;
+	},
+	10,
+	2
+);

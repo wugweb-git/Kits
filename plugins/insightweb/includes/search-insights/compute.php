@@ -274,7 +274,7 @@ function insightweb_si_decide( ?int $trends, int $impr, ?float $pos28, ?float $l
 		$action = 'faq-answer';
 	} elseif ( ! $has_page && $impr >= INSIGHTWEB_SI_QUICK_MIN && insightweb_si_is_news( $label ) ) {
 		$action = 'news-explainer';
-	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && 'en' === ( $ctx['lang'] ?? 'en' ) && empty( $ctx['sourcing'] ) && 0 === strpos( $shown, '/news/' ) && insightweb_si_is_news( $label ) ) {
+	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && 'en' === ( $ctx['lang'] ?? 'en' ) && empty( $ctx['sourcing'] ) && insightweb_path_in( $shown, insightweb_si_news_paths() ) && insightweb_si_is_news( $label ) ) {
 		$action = 'sourcing'; // Our news items already show for it: more of them would help. Never for Hindi or Hinglish.
 	}
 	return compact( 'priority', 'status', 'action', 'conflict', 'pos', 'owners', 'shown' );
@@ -289,10 +289,27 @@ function insightweb_si_decide( ?int $trends, int $impr, ?float $pos28, ?float $l
  * @param string[] $owners Owner paths.
  */
 function insightweb_si_same_subject( string $shown, array $owners ): bool {
-	if ( 0 === strpos( $shown, '/library/' ) || 0 === strpos( $shown, '/legal-watch/' ) ) {
-		return insightweb_si_library_of_owner( (string) preg_replace( '#^/legal-watch/#', '/library/', $shown ), $owners ); // the old address redirects to /library/
+	$cfg = insightweb_si_subject_paths();
+	// An old address that redirects to the current one counts as the current one.
+	$is_lib = false;
+	foreach ( $cfg['library_old'] as $from => $to ) {
+		if ( '' !== (string) $from && 0 === strpos( $shown, (string) $from ) ) {
+			$shown  = (string) $to . substr( $shown, strlen( (string) $from ) );
+			$is_lib = true;
+			break;
+		}
 	}
-	if ( ! preg_match( '#^/directory/[^/]+/(?:[^/]+/)?([a-z0-9-]+)/$#', $shown, $m ) ) {
+	if ( $is_lib || insightweb_path_in( $shown, $cfg['library'] ) ) {
+		return insightweb_si_library_of_owner( $shown, $owners );
+	}
+	$m = null;
+	foreach ( $cfg['listing'] as $prefix ) {
+		if ( preg_match( '#^' . preg_quote( (string) $prefix, '#' ) . '[^/]+/(?:[^/]+/)?([a-z0-9-]+)/$#', $shown, $found ) ) {
+			$m = $found;
+			break;
+		}
+	}
+	if ( null === $m ) {
 		return false;
 	}
 	foreach ( $owners as $o ) {
@@ -304,23 +321,56 @@ function insightweb_si_same_subject( string $shown, array $owners ): bool {
 }
 
 /**
- * Whether the shown Library item is one an owning guide lists by hand as its Library item (aw_rel_resource): the
- * AWBI circular for the World Animal Day guide (owner, 10 Nov 2026).
+ * The address families of the owner's-own-subject check. Filter insightweb_si_subject_paths returns library (prefixes of
+ * the Library items), library_old (an old prefix => the current prefix it redirects to) and listing (prefixes of the
+ * Directory place x type pages, as /prefix/{place}/{optional second place}/{type}/). Default: the archive of the library
+ * type if the site has one; nothing else.
+ *
+ * @return array{library: string[], library_old: array<string,string>, listing: string[]}
+ */
+function insightweb_si_subject_paths(): array {
+	$lib = insightweb_role_archive_path( 'library' );
+	$set = apply_filters(
+		'insightweb_si_subject_paths',
+		array(
+			'library'     => '' !== $lib ? array( $lib ) : array(),
+			'library_old' => array(),
+			'listing'     => array(),
+		)
+	);
+	$set = is_array( $set ) ? $set : array();
+	return array(
+		'library'     => array_values( array_filter( array_map( 'strval', (array) ( $set['library'] ?? array() ) ), 'strlen' ) ),
+		'library_old' => array_map( 'strval', (array) ( $set['library_old'] ?? array() ) ),
+		'listing'     => array_values( array_filter( array_map( 'strval', (array) ( $set['listing'] ?? array() ) ), 'strlen' ) ),
+	);
+}
+
+/**
+ * Whether the shown Library item is one an owning guide lists by hand as its Library item. A site that does this names the
+ * guide address prefix and the post meta key that lists the items, with the filter insightweb_si_library_link (array with
+ * owner_prefix and meta_key); without it no item counts.
  *
  * @param string   $shown  Library path Google showed most.
  * @param string[] $owners Owner paths.
  */
 function insightweb_si_library_of_owner( string $shown, array $owners ): bool {
+	$link   = apply_filters( 'insightweb_si_library_link', array() );
+	$prefix = is_array( $link ) ? (string) ( $link['owner_prefix'] ?? '' ) : '';
+	$key    = is_array( $link ) ? (string) ( $link['meta_key'] ?? '' ) : '';
+	if ( '' === $prefix || '' === $key ) {
+		return false;
+	}
 	$lib = (int) url_to_postid( home_url( $shown ) );
 	if ( ! $lib ) {
 		return false;
 	}
 	foreach ( $owners as $o ) {
-		if ( 0 !== strpos( (string) $o, '/resources/' ) ) {
+		if ( 0 !== strpos( (string) $o, $prefix ) ) {
 			continue;
 		}
 		$guide = (int) url_to_postid( home_url( (string) $o ) );
-		if ( $guide && in_array( $lib, array_map( 'intval', (array) get_post_meta( $guide, 'aw_rel_resource' ) ), true ) ) {
+		if ( $guide && in_array( $lib, array_map( 'intval', (array) get_post_meta( $guide, $key ) ), true ) ) {
 			return true;
 		}
 	}
@@ -334,7 +384,7 @@ function insightweb_si_library_of_owner( string $shown, array $owners ): bool {
  * @param array  $archives Term archive paths without a trailing slash, as path => true.
  */
 function insightweb_si_is_minor_path( string $path, array $archives ): bool {
-	return 0 === strpos( $path, '/news/' ) || 0 === strpos( $path, '/tag/' ) || 0 === strpos( $path, '/category/' ) || isset( $archives[ untrailingslashit( $path ) ] );
+	return insightweb_path_in( $path, insightweb_si_news_paths() ) || 0 === strpos( $path, '/tag/' ) || 0 === strpos( $path, '/category/' ) || isset( $archives[ untrailingslashit( $path ) ] );
 }
 
 /**

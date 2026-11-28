@@ -150,6 +150,7 @@ function kits_share_payload( $url, $title, $campaign = '', $args = array() ) {
  * @return string
  */
 function kits_share_html( $url, $title, $only = null, $campaign = '', $args = array() ) {
+	kits_core_use_script( 'kits-core-share' );
 	$p    = kits_share_payload( $url, $title, $campaign, $args );
 	$args = $p['args'];
 	$url  = $p['url'];
@@ -201,6 +202,7 @@ function kits_follow_html( $rows ) {
 	if ( ! $rows ) {
 		return '';
 	}
+	kits_core_use_script( 'kits-core-share' ); // the Follow row is a .kit-share too (share.js sets its labels).
 	$out = '<div class="kit-share kit-follow" role="group" aria-label="' . esc_attr__( 'Follow us', 'kits-core' ) . '"><span class="kit-share-label" aria-hidden="true">' . esc_html__( 'Follow us', 'kits-core' ) . '</span>';
 	foreach ( $rows as $r ) {
 		list( $name, $href ) = $r;

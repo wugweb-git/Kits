@@ -36,7 +36,7 @@ function kits_metric_show( $value, int $min ): bool {
 }
 
 /**
- * A number for a page: whole numbers with thousands separators the Indian way are the site's job; here, plain grouping.
+ * A number for a page: the site's own digit grouping is the site's job; here, plain grouping.
  *
  * @param mixed $value The number.
  */

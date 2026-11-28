@@ -9,7 +9,7 @@
  *                                  titles of News from the last 4 days (recent), for the same-story check.
  * - GET  aw/v1/relevance-items     Existing News, Library, Resources, Opportunities and Press items, any status but
  *                                  trash; paginated (page, per_page ≤ 200, missing=1 for items without a verdict).
- * - POST aw/v1/relevance-verdicts  {verdicts: [{id, relevant, category, india, issuer, reason, model, at}]} → meta
+ * - POST aw/v1/relevance-verdicts  {verdicts: [{id, relevant, category, <market key>, issuer, reason, model, at}]} → meta
  *                                  sourceweb_relevance (JSON). Never changes an item's status.
  * - POST aw/v1/relevance-rejected  {title, source_url, reason, type, feed, model}, or {entries: [...]} for a run's
  *                                  rejections in one request → the Rejected log: option
@@ -39,17 +39,18 @@ const SOURCEWEB_RELEVANCE_LOG     = 'aw_relevance_rejected';
 const SOURCEWEB_RELEVANCE_LOG_MAX = 500;
 
 /**
- * A verdict as stored on an item (meta sourceweb_relevance): JSON {relevant, category, india, issuer, reason, model, at}.
+ * A verdict as stored on an item (meta sourceweb_relevance): JSON {relevant, category, <market key>, issuer, reason, model, at} (the market key: sourceweb_relevance_market_key()).
  *
  * @param array $v Verdict as received.
  * @return string JSON.
  */
 function sourceweb_relevance_clean( array $v ) {
+	$market = sourceweb_relevance_market_key();
 	return wp_json_encode(
 		array(
 			'relevant' => ! empty( $v['relevant'] ) && 'no' !== $v['relevant'],
 			'category' => sanitize_title( (string) ( $v['category'] ?? '' ) ),
-			'india'    => ! empty( $v['india'] ) && 'no' !== $v['india'],
+			$market    => ! empty( $v[ $market ] ) && 'no' !== $v[ $market ],
 			'issuer'   => sanitize_text_field( (string) ( $v['issuer'] ?? '' ) ),
 			'reason'   => sanitize_text_field( (string) ( $v['reason'] ?? '' ) ),
 			'model'    => sanitize_text_field( (string) ( $v['model'] ?? '' ) ),

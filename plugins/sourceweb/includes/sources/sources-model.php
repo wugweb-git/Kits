@@ -23,10 +23,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 const SOURCEWEB_SOURCING_LOG_CAP = 1000;
 
 /**
- * Relay hosts mapped at the phase 1 migration: the built-in substack.com becomes PFA's Substack only (owner's
- * decision 8, 25 Oct 2026: relay peopleforanimals.substack.com, not every Substack site).
+ * Relay hosts mapped at the phase 1 migration: a built-in relay host that becomes one named host only (host => host). The
+ * site that migrates says which, through the filter sourceweb_relay_host_map; no host is mapped by default.
+ *
+ * @return array<string, string>
  */
-const SOURCEWEB_SRC_RELAY_MAP = array( 'substack.com' => 'peopleforanimals.substack.com' );
+function sourceweb_src_relay_map() {
+	$map = apply_filters( 'sourceweb_relay_host_map', array() );
+	return is_array( $map ) ? $map : array();
+}
 
 /**
  * Lowercase host of a URL without www., or ''.
@@ -219,7 +224,7 @@ function sourceweb_src_log_value( $v ) {
 /**
  * The phase 1 migration, computed (nothing written): every source gets its publisher host; the relay hosts become
  * switches on publisher records (a host without a record gets one with kind=relay). Hosts are mapped first
- * (SOURCEWEB_SRC_RELAY_MAP).
+ * (sourceweb_src_relay_map()).
  *
  * @param array    $pubs    sourceweb_publishers.
  * @param array    $sources aw_sources.sources.
@@ -228,7 +233,8 @@ function sourceweb_src_log_value( $v ) {
  * @param array    $map     Host => host to switch on instead.
  * @return array{pubs: array, sources: array, flagged: string[], added: string[], hosts: array, hosted: string[], relay_before: string[], relay_after: string[], mapped: array}
  */
-function sourceweb_src_phase1_plan( array $pubs, array $sources, array $relay, $today, array $map = SOURCEWEB_SRC_RELAY_MAP ) {
+function sourceweb_src_phase1_plan( array $pubs, array $sources, array $relay, $today, ?array $map = null ) {
+	$map    = $map ?? sourceweb_src_relay_map();
 	$hosts  = array();
 	$hosted = array();
 	foreach ( $sources as $i => $s ) {
@@ -335,7 +341,8 @@ function sourceweb_src_phase1_undo( array $pubs, array $sources, $hosted = null 
  * @param array    $map          Host mapping of the migration.
  * @return array{diffs: string[], planned: string[], since: string[]}
  */
-function sourceweb_src_phase1_compare( array $bk_pubs, array $bk_sources, array $pubs, array $sources, array $relay_before, array $relay_after, array $relay_log, array $map = SOURCEWEB_SRC_RELAY_MAP ) {
+function sourceweb_src_phase1_compare( array $bk_pubs, array $bk_sources, array $pubs, array $sources, array $relay_before, array $relay_after, array $relay_log, ?array $map = null ) {
+	$map     = $map ?? sourceweb_src_relay_map();
 	$diffs   = array();
 	$planned = array();
 	$since   = array();
@@ -504,20 +511,21 @@ function sourceweb_match_term( $hay, $term ) {
 }
 
 /**
- * The PIB release number (PRID) in a pib.gov.in link, or '' for any other link. PIB serves one release under several
- * addresses (PressReleasePage.aspx?PRID=N, PressReleaseDetail.aspx?PRID=N&reg=..&lang=..), so the duplicate check
- * matches PIB items by this number (NHAI release 2320896 came in three times, Oct and Nov 2026).
+ * The release number in a press-release link of a host the site named (filter sourceweb_release_hosts), or '' for any other
+ * link. A release can be served under several addresses (different pages, with the language or region in the query), so the
+ * duplicate check matches items by this number.
  *
  * @param string $url Source URL.
  * @return string Digits, or ''.
  */
-function sourceweb_src_pib_prid( $url ) {
+function sourceweb_src_release_id( $url ) {
+	$rule  = sourceweb_release_host_of( $url );
 	$parts = parse_url( (string) $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- no WordPress in tests/run.php
-	$host  = isset( $parts['host'] ) ? strtolower( $parts['host'] ) : '';
-	if ( ( 'pib.gov.in' !== $host && ! str_ends_with( $host, '.pib.gov.in' ) ) || empty( $parts['query'] ) ) {
+	if ( ! $rule || empty( $parts['query'] ) ) {
 		return '';
 	}
 	parse_str( $parts['query'], $q );
 	$q = array_change_key_case( $q, CASE_LOWER );
-	return isset( $q['prid'] ) && is_string( $q['prid'] ) && preg_match( '/^\d{4,}$/', $q['prid'] ) ? $q['prid'] : '';
+	$v = $q[ $rule['id_param'] ] ?? null;
+	return is_string( $v ) && preg_match( '/^\d{4,}$/', $v ) ? $v : '';
 }

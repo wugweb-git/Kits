@@ -424,6 +424,50 @@ add_action(
 	}
 );
 
+/**
+ * The words the Near me panel and the map's pop-ups say, neutral by default. A site changes any of them with the filter
+ * directoryweb_map_text (return the same keys). `{name}` in all_in is the place's name.
+ *
+ * @return array<string,string>
+ */
+function directoryweb_map_text(): array {
+	$text     = array(
+		'approx'      => __( 'Approximate location', 'directoryweb' ),
+		'in_area'     => __( 'In your area (location approximate)', 'directoryweb' ),
+		'all_in'      => __( 'All organisations in {name}', 'directoryweb' ),
+		'failed'      => __( 'That did not work.', 'directoryweb' ),
+		'code_hint'   => ' ' . __( 'Enter a postal code instead.', 'directoryweb' ),
+		'code_needed' => __( 'Enter a postal code, or use your location.', 'directoryweb' ),
+	);
+	$filtered = apply_filters( 'directoryweb_map_text', $text );
+	foreach ( is_array( $filtered ) ? $filtered : array() as $k => $v ) {
+		if ( isset( $text[ $k ] ) && is_string( $v ) ) {
+			$text[ $k ] = $v;
+		}
+	}
+	return $text;
+}
+
+/**
+ * How the Near me postal code box checks what was typed (the box is there only when a site turns the lookup on): `digits`
+ * keeps only the digits before checking, `pattern` is a JavaScript regular expression source the result must match (empty:
+ * any non-empty value). A site sets them with the filter directoryweb_map_postal.
+ *
+ * @return array{digits:bool,pattern:string}
+ */
+function directoryweb_map_postal(): array {
+	$rule = array(
+		'digits'  => false,
+		'pattern' => '',
+	);
+	$f    = apply_filters( 'directoryweb_map_postal', $rule );
+	$f    = is_array( $f ) ? array_merge( $rule, $f ) : $rule;
+	return array(
+		'digits'  => (bool) $f['digits'],
+		'pattern' => (string) $f['pattern'],
+	);
+}
+
 add_action(
 	'wp_enqueue_scripts',
 	function () {
@@ -438,6 +482,8 @@ add_action(
 				'near'   => rest_url( 'aw/v1/dir-near' ),
 				'lib'    => plugin_dir_url( __DIR__ ) . DIRECTORYWEB_DIR_MAP_LIB, // loaded by dir-map.js only when the map opens
 				'style'  => DIRECTORYWEB_DIR_STYLE,
+				'text'   => directoryweb_map_text(),
+				'postal' => directoryweb_map_postal(),
 			)
 		);
 	}

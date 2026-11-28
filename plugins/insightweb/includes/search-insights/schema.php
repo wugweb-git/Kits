@@ -194,6 +194,9 @@ function insightweb_si_drop_all(): void {
 	}
 	// Per-key caches (Bing keyword volumes, live-check and import results): every transient named aw_si_….
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_aw_si_' ) . '%', $wpdb->esc_like( '_transient_timeout_aw_si_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes transients by prefix.
+	if ( function_exists( 'insightweb_cache_flush' ) ) {
+		insightweb_cache_flush(); // the box parts kept in options (insightweb-cache.php).
+	}
 	update_option( 'aw_si_off', time(), false );
 	do_action( 'insightweb_si_dropped' ); // a site layer that seeded its own rows clears its markers here.
 	foreach ( insightweb_si_cron_hooks() as $hook ) {

@@ -347,7 +347,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			}
 			$key = (string) ( $args[1] ?? '' );
 			if ( ! directoryweb_place_intro_place_of( $key ) ) {
-				WP_CLI::error( 'Give a place as state:{code} or district:{code} (LGD codes).' );
+				WP_CLI::error( 'Give a place as state:{code} or district:{code} (the codes of the places file).' );
 			}
 			if ( 'get' === $cmd ) {
 				WP_CLI::line( (string) wp_json_encode( directoryweb_place_intros()[ $key ] ?? null, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );

@@ -66,7 +66,14 @@ function directoryweb_place_box( $post ) {
 		echo '</ul><p class="description">Untick to remove.</p>';
 	}
 	echo '<p><label for="aw-city"><strong>Town or area</strong> <span class="description">(optional, shown only)</span></label><br><input type="text" id="aw-city" name="aw_place_city" value="' . esc_attr( $city ) . '" maxlength="80" style="width:100%" placeholder="Kottayam town"></p>';
-	echo '<p class="description">States and districts: Local Government Directory, ' . esc_html( directoryweb_lgd()['version'] ) . '.</p>';
+	$head = function_exists( 'directoryweb_lgd_head' ) ? directoryweb_lgd_head() : array( 'source' => '', 'version' => (string) directoryweb_lgd()['version'] );
+	/**
+	 * The name of the places file's source as the place box shows it (default: the "source" the file states).
+	 *
+	 * @param string $source Source named in the places file.
+	 */
+	$from = array_filter( array( (string) apply_filters( 'directoryweb_places_source_label', $head['source'] ), $head['version'] ) );
+	echo '<p class="description">' . esc_html( 'States and districts' . ( $from ? ': ' . implode( ', ', $from ) : '' ) ) . '.</p>';
 }
 
 // On a listing the box is inside SCF's "Address and place" group (a message field); same markup, nonce and save.

@@ -15,6 +15,11 @@ if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	function wp_strip_all_tags( $t ) { return trim( strip_tags( (string) $t ) ); }
 }
 require dirname( __DIR__, 4 ) . '/plugins/planweb/includes/model.php';
+require dirname( __DIR__, 4 ) . '/plugins/planweb/includes/feed-model.php';
+$GLOBALS['F'] = array();
+function add_filter( $t, $cb ) { $GLOBALS['F'][ $t ][] = $cb; }
+function apply_filters( $t, $v ) { foreach ( $GLOBALS['F'][ $t ] ?? array() as $cb ) { $v = $cb( $v ); } return $v; }
+function wp_timezone_string() { return 'UTC'; } // a site whose WordPress zone is not set to India.
 
 $fails = 0;
 $count = 0;
@@ -47,6 +52,20 @@ $live = array(
 foreach ( $live as $i => $text ) {
 	check( '' === planweb_personal_data_problem( $text ), "live text $i passes" );
 }
+
+// The feed: with the site layer's filter the output is what it was when PlanWeb fixed Asia/Kolkata itself.
+$feed_entries = array( array( 'id' => 1, 'date' => '2026-11-20', 'time' => '09:30', 'title' => 'Post', 'type' => 'social', 'channels' => array(), 'status' => 'approved', 'link' => '' ) );
+$feed_ctx     = array( 'name' => 'Example', 'version' => '0.2.0', 'host' => 'example.org', 'stamp' => '20261114T120000Z', 'types' => PLANWEB_TYPES, 'channels' => PLANWEB_CHANNELS, 'statuses' => PLANWEB_STATUSES );
+check( 'UTC' === planweb_feed_timezone(), 'feed: without the site layer the site zone is used' );
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/site.php' );
+preg_match( "/add_filter\(\s*'planweb_feed_timezone',.*?\n\);\n/s", $src, $fm );
+check( ! empty( $fm ), 'feed: the site layer registers planweb_feed_timezone' );
+if ( $fm ) {
+	eval( $fm[0] ); // phpcs:ignore Squiz.PHP.Eval -- the site layer's one filter.
+}
+$feed = planweb_ics( $feed_entries, $feed_ctx );
+check( 'Asia/Kolkata' === planweb_feed_timezone(), 'feed: the site layer gives Asia/Kolkata' );
+check( str_contains( $feed, "X-WR-TIMEZONE:Asia/Kolkata\r\n" ) && str_contains( $feed, "DTSTART:20261120T040000Z\r\nDTEND:20261120T043000Z\r\n" ), 'feed: 09:30 is 04:00 UTC and X-WR-TIMEZONE is Asia/Kolkata, as before' );
 
 echo $fails ? "$fails of $count checks failed.\n" : "All $count checks passed.\n";
 exit( $fails ? 1 : 0 );

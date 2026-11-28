@@ -87,8 +87,9 @@ function insightweb_si_crawl_pages(): array {
 			)
 		) as $id ) {
 			$url = (string) get_permalink( $id );
-			if ( 'resource' === $kind && false === strpos( $url, '/resources/' ) ) {
-				continue; // Resources guides are posts under /resources/.
+			$only = (string) apply_filters( 'insightweb_si_crawl_resource_path', '' );
+			if ( 'resource' === $kind && '' !== $only && false === strpos( $url, $only ) ) {
+				continue; // A site whose guides are posts under one address names it; any post otherwise.
 			}
 			$urls[] = $url;
 		}
@@ -100,8 +101,9 @@ function insightweb_si_crawl_pages(): array {
 			$extra   = array_merge( $extra, array_slice( $urls, 0, 3 ) );
 		}
 	}
-	foreach ( array( '/about/', '/contact/', '/directory/', '/library/', '/news/', '/campaigns/' ) as $path ) {
-		$extra[] = home_url( $path );
+	// Hubs for the burst: the site's blog page and public archives; a site names its own with the filter.
+	foreach ( (array) apply_filters( 'insightweb_si_crawl_paths', insightweb_site_hub_paths() ) as $path ) {
+		$extra[] = home_url( (string) $path );
 	}
 	$burst = array_values( array_unique( array_merge( wp_list_pluck( $pages, 'url' ), $extra ) ) );
 	return array(

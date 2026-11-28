@@ -29,7 +29,8 @@ function sourceweb_legal_hosts(): array {
  * @return string[]
  */
 function sourceweb_title_words( $title ) {
-	$stop  = array( 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'for', 'and', 'with', 'at', 'by', 'from', 'is', 'are', 'as', 'its', 'over', 'after', 'into', 'india', 'indian' );
+	$stop  = array( 'the', 'a', 'an', 'of', 'to', 'in', 'on', 'for', 'and', 'with', 'at', 'by', 'from', 'is', 'are', 'as', 'its', 'over', 'after', 'into' );
+	$stop  = array_merge( $stop, array_map( 'mb_strtolower', sourceweb_site_words( 'sourceweb_title_stop_words' ) ) ); // a site adds its country's name and adjective
 	$words = preg_split( '/[^\p{L}\p{N}]+/u', mb_strtolower( wp_strip_all_tags( $title ) ), -1, PREG_SPLIT_NO_EMPTY );
 	return array_values( array_unique( array_filter( $words, fn( $w ) => mb_strlen( $w ) > 2 && ! in_array( $w, $stop, true ) ) ) );
 }
@@ -98,14 +99,14 @@ function sourceweb_titles_differ_in_place( $a, $b ) {
 }
 
 /**
- * The workers' relevance check (stored on the item as sourceweb_relevance) said: about animal welfare, and about India.
+ * The workers' relevance check (stored on the item as sourceweb_relevance) said: on topic, and about the site's own market (the verdict key the workers write is sourceweb_relevance_market_key()).
  *
  * @param int $id Post ID.
  * @return array|null The verdict when it passed, else null.
  */
 function sourceweb_ai_passed( $id ) {
 	$v = json_decode( (string) get_post_meta( $id, 'aw_relevance', true ), true );
-	return is_array( $v ) && ! empty( $v['relevant'] ) && ! empty( $v['india'] ) ? $v : null;
+	return is_array( $v ) && ! empty( $v['relevant'] ) && ! empty( $v[ sourceweb_relevance_market_key() ] ) ? $v : null;
 }
 
 /**
@@ -127,7 +128,7 @@ function sourceweb_review_reason( $id ) {
 		return 'flagged: ' . $hold;
 	}
 
-	// The owner can be offline for more than a day (12 Oct 2026): an item the AI check passed (animal welfare, India)
+	// The owner can be offline for more than a day (12 Oct 2026): an item the AI check passed (on topic, in the market)
 	// goes live from a neutral publisher too, without the keyword test. Blocked publishers never do.
 	$ai = sourceweb_ai_passed( $id );
 	// 0. A publisher on the allow list (News > Sourcing); other publishers wait for a person unless the AI check passed.

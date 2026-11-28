@@ -7,7 +7,7 @@
  *   current quick wins and the 130 queries of the 21 Oct rankings; the owner adds and removes keywords.
  * - "Start live check" makes a one-time token (2 hours) and shows the bookmarklet. On google.com the bookmarklet opens
  *   a small Search Insights window (this site, logged in), which hands it the keywords not yet checked this month. The
- *   bookmarklet loads each search (gl=in, hl=en, num=20, pws=0) in a hidden frame on google.com, reads our position
+ *   bookmarklet loads each search (gl and hl of the site's market, num=20, pws=0) in a hidden frame on google.com, reads our position
  *   in the top 20, the top 3 domains and "People also ask", and posts the result back to the window, which saves it.
  *   It waits 8–15 seconds between searches and stops on Google's "unusual traffic" page; the next click resumes.
  * - Results are stored in obs as src live, period month, d = the day of the check: position (value, txt "#n" or
@@ -148,6 +148,9 @@ function insightweb_si_bookmarklet( string $token ): string {
 	);
 	$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$host = preg_replace( '/^www\./', '', $host );
+	$mkt  = insightweb_si_rising_market(); // the live check asks Google for the site's own market
+	$gl   = preg_replace( '/[^a-z]/', '', strtolower( $mkt['country'] ) );
+	$hl   = preg_replace( '/[^A-Za-z-]/', '', $mkt['language'] );
 	// phpcs:disable Generic.Strings.UnnecessaryStringConcat -- readable JavaScript.
 	$js = '(()=>{if(!/\.google\./.test(location.hostname)){alert("Open google.com first, then click this again.");return;}'
 		. 'const W=' . wp_json_encode( $win ) . ',H=' . wp_json_encode( $host ) . ',O=new URL(W).origin;'
@@ -155,7 +158,7 @@ function insightweb_si_bookmarklet( string $token ): string {
 		. 'let q=[],stop=false;'
 		. 'const sleep=t=>new Promise(r=>setTimeout(r,t));'
 		. 'const one=s=>new Promise(res=>{const f=document.createElement("iframe");f.style.cssText="position:fixed;left:-10000px;top:0;width:1280px;height:2400px";'
-		. 'f.src="/search?q="+encodeURIComponent(s)+"&gl=in&hl=en&num=20&pws=0";'
+		. 'f.src="/search?q="+encodeURIComponent(s)+"&gl=' . $gl . '&hl=' . $hl . '&num=20&pws=0";'
 		. 'f.onload=()=>setTimeout(()=>{let r;try{const d=f.contentDocument,u=f.contentWindow.location.href;'
 		. 'if(u.includes("/sorry/")||/unusual traffic/i.test(d.body.innerText)){r={captcha:true};}else{'
 		. 'const L=[...d.querySelectorAll("#search a h3")].map(h=>h.closest("a")).filter(a=>a&&/^https?:/.test(a.href)).map(a=>a.href).filter(h=>!/(^|\.)google\./.test(new URL(h).hostname));'

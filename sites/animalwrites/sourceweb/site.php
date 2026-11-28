@@ -46,6 +46,7 @@ add_filter(
 	}
 );
 
+require_once __DIR__ . '/includes/market.php'; // the India edition of Google News, IST, and this site's hosts and word lists (SourceWeb keeps none)
 require_once __DIR__ . '/includes/seeds.php';
 require_once __DIR__ . '/includes/alerts.php';
 require_once __DIR__ . '/includes/enrichment.php'; // the AWBI and NGO Darpan enrichment sources and fields

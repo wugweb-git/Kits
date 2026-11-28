@@ -101,6 +101,9 @@ if ( ! function_exists( 'rest_get_authenticated_app_password' ) ) {
 }
 
 // Load the standalone compatibility layer.
+$GLOBALS['dw_test_filters'] = array();
+function add_filter( $h, $cb ) { $GLOBALS['dw_test_filters'][ $h ][] = $cb; }
+function apply_filters( $h, $v ) { foreach ( $GLOBALS['dw_test_filters'][ $h ] ?? array() as $cb ) { $v = $cb( $v ); } return $v; }
 require dirname( __DIR__ ) . '/includes/standalone-fallback.php';
 
 $fails = 0;
@@ -128,8 +131,15 @@ check( strpos( $table_html, 'test-table' ) !== false, 'directoryweb_simple_table
 check( strpos( $table_html, 'Item 1' ) !== false, 'directoryweb_simple_table renders row data' );
 
 // 3. Check phone normalisation.
-check( '9876543210' === directoryweb_ff_phone10( '+91 98765 43210' ), 'directoryweb_ff_phone10 extracts 10 digits' );
-check( '+91 98765 43210' === directoryweb_ff_phone_store( '9876543210' ), 'directoryweb_ff_phone_store formats +91 number' );
+// Neutral default: no calling code, 6 to 15 digits, saved as typed.
+check( '' === directoryweb_phone_settings()['code'] && 0 === directoryweb_phone_settings()['group'], 'phone: no calling code and no grouping by default' );
+check( '442079460958' === directoryweb_ff_phone10( '+44 20 7946 0958' ) && '' === directoryweb_ff_phone10( '12345' ), 'phone: digits kept, a short number refused' );
+check( '+44 20 7946 0958' === directoryweb_ff_phone_store( '+44 20 7946 0958' ) && '9876543210' === directoryweb_ff_phone_store( '9876543210' ), 'phone: saved as typed with no calling code' );
+// A site that has a calling code gives it, the number pattern and the grouping with the filter.
+add_filter( 'directoryweb_phone_settings', fn( $s ) => array_merge( $s, array( 'code' => '+44', 'pattern' => '/^[1-9]\d{9}$/', 'group' => 5 ) ) );
+check( '2079460958' === directoryweb_ff_phone10( '+44 20 7946 0958' ) && '2079460958' === directoryweb_ff_phone10( '020 7946 0958' ), 'phone: the calling code and a leading 0 are dropped when the site has a code' );
+check( '+44 20794 60958' === directoryweb_ff_phone_store( '2079460958' ), 'phone: saved as +code, a group and the rest' );
+$GLOBALS['dw_test_filters'] = array();
 
 // 4. Check social username parsing.
 check( 'myorg' === directoryweb_ff_social_user( 'l_instagram', 'https://instagram.com/myorg' ), 'directoryweb_ff_social_user parses Instagram URL' );

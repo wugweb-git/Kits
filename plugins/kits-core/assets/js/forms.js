@@ -47,14 +47,16 @@
 		return '';
 	}
 	window.kitsFileProblem = fileProblem;
-	// Rules beyond HTML: 10-digit phones (+91 or a leading 0 allowed), web addresses get https://, files ≤ size.
+	// Rules beyond HTML: phones (the site's calling code and a leading 0 allowed: data-phone-code, data-phone-pattern), web addresses get https://, files ≤ size.
 	function custom(el) {
 		var d = el.dataset, v = el.value.trim();
 		el.setCustomValidity('');
 		if (d.rule === 'phone' && v) {
 			var n = v.replace(/\D/g, '');
-			if (n.length === 12 && n.indexOf('91') === 0) n = n.slice(2); else if (n.length === 11 && n[0] === '0') n = n.slice(1);
-			if (n.length !== 10) el.setCustomValidity(d.msgPhone || 'Enter a 10-digit phone number, like 98765 43210');
+			var re = new RegExp(d.phonePattern || '^\\d{6,15}$'), code = d.phoneCode || '';
+			if (code && n.indexOf(code) === 0 && re.test(n.slice(code.length))) n = n.slice(code.length);
+			else if (code && n[0] === '0' && re.test(n.slice(1))) n = n.slice(1);
+			if (!re.test(n)) el.setCustomValidity(d.msgPhone || 'Enter a valid phone number');
 		}
 		if (d.rule === 'url' && v && !/^https?:\/\//i.test(v)) { el.value = 'https://' + v; }
 		if (el.type === 'file' && el.files && el.files[0]) {
@@ -202,7 +204,8 @@
 			var c = document.createElement('span');
 			c.className = 'kit-field-hint kit-counter'; c.setAttribute('aria-live', 'polite');
 			(ta.closest('.kit-field-control') || ta).insertAdjacentElement('afterend', c);
-			function upd() { var n = ta.value.length; c.textContent = n >= +ta.dataset.counter ? n.toLocaleString('en-IN') + ' of ' + (+ta.maxLength).toLocaleString('en-IN') + ' characters' : ''; }
+			function num(x) { try { return x.toLocaleString(document.documentElement.lang || undefined); } catch (e) { return x.toLocaleString(); } } // the page's language
+			function upd() { var n = ta.value.length; c.textContent = n >= +ta.dataset.counter ? num(n) + ' of ' + num(+ta.maxLength) + ' characters' : ''; }
 			ta.addEventListener('input', upd); upd();
 		});
 		form.addEventListener('submit', function (e) {

@@ -92,6 +92,9 @@ function wp_date( $format, $ts = null ) {
 function wp_strip_all_tags( $s ) {
 	return strip_tags( (string) $s );
 }
+function kits_timezone() { // primitives.php's, which the backup hour reads
+	return new DateTimeZone( 'UTC' );
+}
 class UpdraftPlus {}
 
 $fails = 0;

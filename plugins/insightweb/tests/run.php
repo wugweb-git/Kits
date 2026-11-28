@@ -626,6 +626,7 @@ iw_check( insightweb_si_is_focus_candidate( 60, 12.0, true ) && ! insightweb_si_
 
 iw_check( 'evergreen' === insightweb_si_query_intent( 'rabies symptoms' ) && 'dated' === insightweb_si_query_intent( 'dog attack 2024' ) && 'local' === insightweb_si_query_intent( 'animal shelter near me' ) && 'campaign' === insightweb_si_query_intent( 'donate to animals' ), 'query intent: evergreen / dated / local / campaign' );
 iw_check( '' === insightweb_type( 'press' ) && ! insightweb_is_type( '', 'press' ) && array( 'post' ) === insightweb_types_with( array( 'press' ), array( 'post' ) ) && '1=0' === insightweb_sql_in_types( 'p.post_type', array() ), 'an unfilled role never matches and drops out of lists' );
+$GLOBALS['iw_filters']['insightweb_si_page_class_paths'] = array( 'resource' => array( '*/resources/' ), 'news' => array( '/news/' ) ); // what a site layer feeds
 iw_check( 'library' === insightweb_si_page_class( '/x/', 'aw_legal' ) && 'resource' === insightweb_si_page_class( '/resources/y/', 'page' ) && 'news' === insightweb_si_page_class( '/news/z/', '' ) && 'directory' === insightweb_si_page_class( '/d/', 'aw_listing' ), 'page class from post type and path' );
 
 $own = insightweb_si_canonical_owner(
@@ -930,5 +931,93 @@ $g7 = (array) $g['ranges']->{'7'};
 iw_check( array() === $g7['topPages'] && array() === $g7['topQueries'], 'country payload: a country with no detail rows has empty lists, its totals still show' );
 $sql = implode( "\n", $GLOBALS['iw_sql'] );
 iw_check( false !== strpos( $sql, "LEFT(page, 3) = 'ind'" ) && false === strpos( $sql, '%s' ), 'country payload: the code goes into the query as a prepared value' );
+
+
+// 9. The box cache (insightweb-cache.php) and the Dashboard's distinct counts (28 Nov 2026: the cold Overview took 44 s).
+if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
+	define( 'HOUR_IN_SECONDS', 3600 );
+}
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	/** Stub. */
+	function wp_json_encode( $v ) {
+		return json_encode( $v );
+	}
+}
+if ( ! function_exists( 'delete_option' ) ) {
+	/** Stub. */
+	function delete_option( $name ) {
+		unset( $GLOBALS['iw_options'][ $name ] );
+		return true;
+	}
+}
+require_once dirname( __DIR__ ) . '/includes/insightweb-cache.php';
+$now = 1_800_000_000;
+$ok  = array( 'at' => $now - 100, 'token' => 'T', 'data' => array( 'x' ) );
+iw_check( insightweb_cache_valid( $ok, 'T', $now ), 'cache: a fresh entry under its token is served' );
+iw_check( ! insightweb_cache_valid( $ok, 'U', $now ), 'cache: another token (the stored data changed) is a miss' );
+iw_check( ! insightweb_cache_valid( array( 'at' => $now - INSIGHTWEB_CACHE_TTL, 'token' => 'T', 'data' => 1 ), 'T', $now ), 'cache: an entry as old as the lifetime is a miss' );
+iw_check( insightweb_cache_valid( array( 'at' => $now - INSIGHTWEB_CACHE_TTL + 1, 'token' => 'T', 'data' => 1 ), 'T', $now ), 'cache: one second inside the lifetime is a hit' );
+iw_check( ! insightweb_cache_valid( array( 'at' => $now + 60, 'token' => 'T', 'data' => 1 ), 'T', $now ), 'cache: an entry from the future (clock change) is a miss' );
+iw_check( ! insightweb_cache_valid( null, 'T', $now ) && ! insightweb_cache_valid( 'junk', 'T', $now ) && ! insightweb_cache_valid( array( 'at' => $now, 'token' => 'T' ), 'T', $now ), 'cache: nothing stored, junk, or an entry without data is a miss' );
+iw_check( insightweb_cache_valid( array( 'at' => $now - 1, 'token' => 'T', 'data' => array() ), 'T', $now ), 'cache: an empty list is a valid value (a box with nothing to show is cached too)' );
+$parts = array( 'runs' => array( 'gsc' => array( 'ok' => 1 ) ), 'coverage' => array(), 'numbers' => array(), 'posts' => '2026-11-28', 'db' => '4', 'locale' => 'en_US' );
+iw_check( insightweb_cache_token_of( $parts ) === insightweb_cache_token_of( $parts ), 'cache token: the same data gives the same token' );
+$p2 = $parts;
+$p2['runs']['gsc']['ok'] = 2;
+iw_check( insightweb_cache_token_of( $parts ) !== insightweb_cache_token_of( $p2 ), 'cache token: a new run changes it' );
+iw_check( false === array_key_exists( 'version', $parts ) && false === strpos( implode( ' ', array_keys( insightweb_cache_token_parts() ) ), 'version' ) && false === strpos( implode( ' ', array_keys( insightweb_cache_token_parts() ) ), 'mtime' ), 'cache token: no plugin version and no file time in it, so an update does not drop the cache' );
+// A cached box is worked out once per token; an uncached box every time.
+$GLOBALS['iw_options'] = array();
+$calls = 0;
+$box   = function () use ( &$calls ) {
+	++$calls;
+	echo '<p>Sessions: ' . $calls . '</p>';
+};
+$first  = insightweb_box_blocks( 'ai', $box );
+$second = insightweb_box_blocks( 'ai', $box );
+iw_check( 1 === $calls && $first === $second && 'Sessions: 1' === $second[0]['text'], 'cache: the second view of a cached box does not run it again and draws the same parts' );
+$GLOBALS['iw_options']['aw_si_runs'] = array( 'ga4' => array( 'ok' => 5 ) );
+$third = insightweb_box_blocks( 'ai', $box );
+iw_check( 2 === $calls && 'Sessions: 2' === $third[0]['text'], 'cache: after a run is logged the box is worked out again' );
+insightweb_box_blocks( 'priorities', $box );
+insightweb_box_blocks( 'priorities', $box );
+iw_check( 4 === $calls && ! isset( $GLOBALS['iw_options'][ INSIGHTWEB_CACHE_PREFIX . 'box_priorities' ] ), 'cache: a keyword-table box is never cached, so priority edits show at once' );
+iw_check( ! in_array( 'setup', insightweb_cache_boxes(), true ) && ! in_array( 'priorities', insightweb_cache_boxes(), true ), 'cache: the setup box (user dependent) and the keyword boxes are not in the cached list' );
+insightweb_cache_flush();
+iw_check( ! isset( $GLOBALS['iw_options'][ INSIGHTWEB_CACHE_PREFIX . 'box_ai' ] ), 'cache: flush forgets every entry (Delete data)' );
+$GLOBALS['iw_options'] = array();
+
+// The Dashboard's distinct counts: one scan for all windows gives the same figures as one query per window.
+if ( extension_loaded( 'pdo_sqlite' ) ) {
+	$pdo = new PDO( 'sqlite::memory:' );
+	$pdo->exec( 'CREATE TABLE obs (src TEXT, metric TEXT, period TEXT, d TEXT, kw_id INT, page_key TEXT, impr INT)' );
+	mt_srand( 11 );
+	for ( $i = 0; $i < 6000; $i++ ) {
+		$day = gmdate( 'Y-m-d', strtotime( '2026-11-20' ) - mt_rand( 0, 199 ) * 86400 );
+		$pdo->exec( sprintf( "INSERT INTO obs VALUES ('gsc','%s','%s','%s',%d,'k%d',%d)", array( 'p', 'q', 'c' )[ $i % 3 ], 0 === $i % 40 ? 'month' : 'day', $day, mt_rand( 0, 400 ), mt_rand( 0, 400 ), mt_rand( 0, 4 ) ) );
+	}
+	$end  = new DateTimeImmutable( '2026-11-20' );
+	$wins = array();
+	foreach ( INSIGHTWEB_DASH_RANGES as $n ) {
+		$wins[ 'now' . $n ]  = array( $end->modify( '-' . ( $n - 1 ) . ' days' )->format( 'Y-m-d' ), '2026-11-20' );
+		$wins[ 'prev' . $n ] = array( $end->modify( '-' . ( 2 * $n - 1 ) . ' days' )->format( 'Y-m-d' ), $end->modify( '-' . $n . ' days' )->format( 'Y-m-d' ) );
+	}
+	foreach ( array( 'p' => 'page_key', 'q' => 'kw_id' ) as $metric => $col ) {
+		list( $sel, $args ) = insightweb_dash_distinct_select( $col, $wins );
+		$sql                = str_replace( '%s', '?', $sel );
+		$st                 = $pdo->prepare( "SELECT {$sql} FROM obs WHERE src = 'gsc' AND metric = ? AND period = 'day' AND d BETWEEN ? AND ? AND impr > 0" );
+		$st->execute( array_merge( $args, array( $metric, min( array_column( $wins, 0 ) ), max( array_column( $wins, 1 ) ) ) ) );
+		$got = array_map( 'intval', $st->fetch( PDO::FETCH_NUM ) );
+		$old = array();
+		foreach ( $wins as $w ) { // the earlier code: one COUNT(DISTINCT col) per window
+			$one = $pdo->prepare( "SELECT COUNT(DISTINCT {$col}) FROM obs WHERE src = 'gsc' AND metric = ? AND period = 'day' AND d BETWEEN ? AND ? AND impr > 0" );
+			$one->execute( array( $metric, $w[0], $w[1] ) );
+			$old[] = (int) $one->fetchColumn();
+		}
+		iw_check( $got === $old && array_sum( $old ) > 0, "dashboard distinct {$metric}: one scan for six windows equals six queries (" . implode( ',', $old ) . ')' );
+	}
+	list( $sel ) = insightweb_dash_distinct_select( 'name; DROP TABLE x', array( 'a' => array( '2026-01-01', '2026-01-02' ) ) );
+	iw_check( false === strpos( $sel, 'DROP' ) && false !== strpos( $sel, 'page_key' ), 'dashboard distinct: only the two known columns are ever put in the query' );
+}
 
 exit( $GLOBALS['iw_fail'] );

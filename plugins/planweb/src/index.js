@@ -661,7 +661,7 @@ function EntryForm( { entry, onSaved, onClose } ) {
 				/>
 				<FormField
 					label={ __( 'Time', 'planweb' ) }
-					help={ __( 'Optional (IST).', 'planweb' ) }
+					help={ __( 'Optional (site time).', 'planweb' ) }
 					render={ text( 'time', 'time' ) }
 				/>
 				<FormField

@@ -69,7 +69,7 @@ $run = function ( $tag, ...$args ) {
 	return $v;
 };
 $src = $run( 'sourceweb_enrich_sources', array( 'claim' => array( 'C' ), 'social' => array( 'S' ), 'osm' => array( 'O' ), 'wikidata' => array( 'W' ), 'listing' => array( 'L' ), 'google_places' => array( 'G' ) ) );
-aw_t( array( 'claim', 'social', 'darpan', 'osm', 'wikidata', 'awbi', 'listing', 'google_places' ) === array_keys( $src ), 'enrichment: NGO Darpan and AWBI return as sources in their old places' );
+aw_t( array( 'claim', 'social', 'darpan', 'osm', 'wikidata', 'awbi', 'listing', 'india_post', 'google_places' ) === array_keys( $src ), 'enrichment: NGO Darpan and AWBI return as sources in their old places, and India Post after the listing\'s own details' );
 $fl = $run( 'sourceweb_enrich_fields', array( 'registration' => array( 'R' ), 'reg_80g' => array( 'G' ) ) );
 aw_t( array( 'registration', 'darpan_id', 'reg_80g' ) === array_keys( $fl ) && 'aw_darpan_id' === $fl['darpan_id'][1], 'enrichment: the Darpan ID field returns after the registration number' );
 aw_t( array( 'awbi_code', 'awbi_recognised', 'awbi_renewed', 'awbi_valid' ) === array_keys( $run( 'sourceweb_enrich_claim_fields', array() ) ), 'enrichment: the four AWBI claim fields return' );

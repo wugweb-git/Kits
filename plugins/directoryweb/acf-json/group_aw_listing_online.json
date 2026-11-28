@@ -186,7 +186,7 @@
         },
         {
             "key": "field_aw_listing_ngobase_url",
-            "label": "ngobase.org profile",
+            "label": "Profile on another directory",
             "name": "aw_ngobase_url",
             "aria-label": "",
             "type": "url",

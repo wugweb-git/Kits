@@ -172,9 +172,45 @@ if ( ! function_exists( 'directoryweb_use_component_style' ) ) {
 	}
 }
 
+if ( ! function_exists( 'directoryweb_phone_settings' ) ) {
+	/**
+	 * How a site's phone numbers are read and saved. Neutral defaults: no calling code, 6 to 15 digits, no grouping. A site
+	 * changes them with the filter directoryweb_phone_settings, for example for a country with a calling code:
+	 *
+	 *     add_filter( 'directoryweb_phone_settings', fn( $s ) => array_merge( $s, array( 'code' => '+44', 'pattern' => '/^[1-9]\d{9}$/', 'group' => 5 ) ) );
+	 *
+	 * @return array{code:string,pattern:string,group:int} code is "+NN" or ''; pattern matches the national digits; group is
+	 *                                                      how many digits come before the space when saved (0: none).
+	 */
+	function directoryweb_phone_settings() {
+		$s = array(
+			'code'    => '',
+			'pattern' => '/^\d{6,15}$/',
+			'group'   => 0,
+		);
+		if ( function_exists( 'kits_phone_settings' ) ) { // Kits Core's rule when it is active, so a site states it once.
+			$k = kits_phone_settings( 'fluentforms' );
+			$s = array(
+				'code'    => (string) ( $k['code'] ?? '' ),
+				'pattern' => (string) ( $k['pattern'] ?? $s['pattern'] ),
+				'group'   => (int) ( $k['group'] ?? 0 ),
+			);
+		}
+		$f = apply_filters( 'directoryweb_phone_settings', $s );
+		$f = is_array( $f ) ? array_merge( $s, $f ) : $s;
+		$d = preg_replace( '/\D+/', '', (string) $f['code'] );
+		return array(
+			'code'    => '' === $d ? '' : '+' . $d,
+			'pattern' => '' === (string) $f['pattern'] ? $s['pattern'] : (string) $f['pattern'],
+			'group'   => max( 0, (int) $f['group'] ),
+		);
+	}
+}
+
 if ( ! function_exists( 'directoryweb_ff_phone10' ) ) {
 	/**
-	 * Extracts 10 digits from an Indian phone number string.
+	 * A number's national digits ('' when it is not a valid number for the site): the calling code or a leading 0 before it
+	 * is dropped when the site has a calling code (directoryweb_phone_settings).
 	 *
 	 * @param mixed $v Value.
 	 * @return string
@@ -183,19 +219,25 @@ if ( ! function_exists( 'directoryweb_ff_phone10' ) ) {
 		if ( function_exists( 'kits_ff_phone10' ) ) {
 			return kits_ff_phone10( $v );
 		}
-		$d = preg_replace( '/\D+/', '', (string) $v );
-		if ( 12 === strlen( $d ) && 0 === strpos( $d, '91' ) ) {
-			$d = substr( $d, 2 );
-		} elseif ( 11 === strlen( $d ) && '0' === $d[0] ) {
-			$d = substr( $d, 1 );
+		$d    = preg_replace( '/\D+/', '', (string) $v );
+		$s    = directoryweb_phone_settings();
+		$re   = $s['pattern'];
+		$code = ltrim( $s['code'], '+' );
+		if ( '' !== $code && '' !== $d ) {
+			if ( 0 === strpos( $d, $code ) && preg_match( $re, substr( $d, strlen( $code ) ) ) ) {
+				return substr( $d, strlen( $code ) );
+			}
+			if ( '0' === $d[0] && preg_match( $re, substr( $d, 1 ) ) ) {
+				return substr( $d, 1 );
+			}
 		}
-		return preg_match( '/^[1-9]\d{9}$/', $d ) ? $d : '';
+		return preg_match( $re, $d ) ? $d : '';
 	}
 }
 
 if ( ! function_exists( 'directoryweb_ff_phone_store' ) ) {
 	/**
-	 * Normalizes a phone number for storage: "+91 98765 43210".
+	 * A number as the site saves it: "+NN 12345 67890" when the site has a calling code; anything else unchanged.
 	 *
 	 * @param mixed $v Value.
 	 * @return string
@@ -205,7 +247,12 @@ if ( ! function_exists( 'directoryweb_ff_phone_store' ) ) {
 			return kits_ff_phone_store( $v );
 		}
 		$d = directoryweb_ff_phone10( $v );
-		return '' !== $d ? '+91 ' . substr( $d, 0, 5 ) . ' ' . substr( $d, 5 ) : trim( (string) $v );
+		$s = directoryweb_phone_settings();
+		if ( '' === $d || '' === $s['code'] ) {
+			return trim( (string) $v );
+		}
+		$g = $s['group'];
+		return $s['code'] . ' ' . ( $g > 0 && strlen( $d ) > $g ? substr( $d, 0, $g ) . ' ' . substr( $d, $g ) : $d );
 	}
 }
 

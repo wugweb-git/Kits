@@ -24,15 +24,19 @@ const INSIGHTWEB_SI_PSI_BUDGET = 25; // Seconds: no new call starts after this, 
 // INSIGHTWEB_SI_PSI_FLAG: RankWeb → Settings (settings.php).
 
 /**
- * The key pages of the 20 Oct PageSpeed audit: the hubs, a state and a district page, the newest item of each type,
- * and every published campaign page (2 Nov 2026). Filter insightweb_si_psi_pages changes the list.
+ * The key pages of the PageSpeed audit: the home page and the site's hubs (filter insightweb_si_psi_fixed_paths), the
+ * Directory places a site names (filter insightweb_si_psi_place_slugs), the newest item of each type and every published
+ * campaign page. Filter insightweb_si_psi_pages changes the whole list.
  *
  * @return string[] Site paths.
  */
 function insightweb_si_psi_pages(): array {
-	$paths = array( '/', '/news/', '/directory/', '/library/', '/resources/', '/opportunities/', '/campaigns/', '/about/' );
-	if ( function_exists( 'directoryweb_directory_url' ) ) {
-		foreach ( array( 'kerala', 'pune' ) as $slug ) {
+	// Fixed pages: the home page and the site's own hubs (blog page, public archives); a site names its own with the filter.
+	$paths = array_values( (array) apply_filters( 'insightweb_si_psi_fixed_paths', array_merge( array( '/' ), insightweb_site_hub_paths() ) ) );
+	// Directory places (slugs) when DirectoryWeb is loaded; none unless a site names them.
+	$places = array_values( array_filter( array_map( 'strval', (array) apply_filters( 'insightweb_si_psi_place_slugs', array() ) ), 'strlen' ) );
+	if ( $places && function_exists( 'directoryweb_directory_url' ) ) {
+		foreach ( $places as $slug ) {
 			$paths[] = insightweb_si_path( (string) directoryweb_directory_url( $slug ) );
 		}
 	}

@@ -222,6 +222,37 @@ function insightweb_si_species(): array {
 }
 
 /**
+ * The market of the Rising worker (Google Trends trending now, related searches and interest; GDELT; the Google News
+ * edition; autocomplete) and of the live position check. Default: the site language, from the WordPress locale (en_GB gives
+ * GB and en-GB; a locale with no country gives US and en-US), with the site's time zone. A site says otherwise with the
+ * filter insightweb_si_rising_market (country, language, hl, ceid, timezone); a missing part keeps its default.
+ *
+ * @return array{country: string, language: string, hl: string, ceid: string, timezone: string}
+ */
+function insightweb_si_rising_market(): array {
+	$parts = explode( '_', (string) get_locale() );
+	$lang  = strtolower( preg_replace( '/[^A-Za-z]/', '', (string) ( $parts[0] ?? '' ) ) );
+	$lang  = '' !== $lang ? $lang : 'en';
+	$cc    = isset( $parts[1] ) && 2 === strlen( $parts[1] ) && ctype_alpha( $parts[1] ) ? strtoupper( $parts[1] ) : 'US';
+	$tz    = function_exists( 'wp_timezone_string' ) ? (string) wp_timezone_string() : 'UTC';
+	$def   = array(
+		'country'  => $cc,
+		'language' => $lang,
+		'hl'       => $lang . '-' . $cc,
+		'ceid'     => $cc . ':' . $lang,
+		'timezone' => '' !== $tz ? $tz : 'UTC',
+	);
+	$set   = apply_filters( 'insightweb_si_rising_market', array() );
+	$set   = is_array( $set ) ? $set : array();
+	$out   = array();
+	foreach ( $def as $key => $value ) {
+		$given        = isset( $set[ $key ] ) ? trim( (string) $set[ $key ] ) : '';
+		$out[ $key ] = '' !== $given ? ( 'country' === $key ? strtoupper( $given ) : $given ) : $value;
+	}
+	return $out;
+}
+
+/**
  * The lists the worker reads (GET aw/v1/search-insights). Each can be changed with the filter insightweb_si_rising_lists.
  *
  * @return array<string, mixed>
@@ -251,6 +282,7 @@ function insightweb_si_rising_lists(): array {
 		'autocomplete'   => array_values( array_unique( array_slice( (array) $interest, 0, 15 ) ) ),
 		'trends_related' => array(),
 		'interest'       => array_values( array_map( 'strval', (array) $interest ) ),
+		'market'         => insightweb_si_rising_market(), // the country and language the worker asks Trends, GDELT and Google News for
 		'anchor'         => '', // the comparison topic for Trends interest (= 100); a site sets its own with the filter
 		// Terms with these words are dropped by the worker: films, songs and shows fill the trending list. A site adds its own with the filter.
 		'exclude'        => array( 'anime', 'manga', 'movie', 'film', 'song', 'lyrics', 'season', 'episode', 'cast', 'trailer', 'netflix', 'web series', 'box office', 'game', 'meme', 'wallpaper', 'cartoon' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.

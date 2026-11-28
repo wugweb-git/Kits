@@ -21,6 +21,40 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const KITS_BACKUP_KEEP_DAYS = 14;
 
+/**
+ * The time of day the backup runs, as HH:MM in the site's time zone (kits_timezone). 03:30 unless the filter
+ * kits_daily_backup_time gives another.
+ *
+ * @return string
+ */
+function kits_daily_backup_time(): string {
+	$t = (string) apply_filters( 'kits_daily_backup_time', '03:30' );
+	return preg_match( '/^([01]\d|2[0-3]):[0-5]\d$/', $t ) ? $t : '03:30';
+}
+
+/**
+ * The next time the backup is due: tomorrow at the backup time, in the site's time zone (kits_timezone).
+ *
+ * @return int Unix time (0 when it cannot be worked out).
+ */
+function kits_daily_backup_next(): int {
+	try {
+		return ( new DateTimeImmutable( 'tomorrow ' . kits_daily_backup_time(), kits_timezone() ) )->getTimestamp();
+	} catch ( Exception $e ) {
+		return 0;
+	}
+}
+
+/**
+ * How the time zone reads in the Backup box ("Europe/London time"). A site can give it a plain name with the filter
+ * kits_daily_backup_zone_label.
+ *
+ * @return string
+ */
+function kits_daily_backup_zone_label(): string {
+	return (string) apply_filters( 'kits_daily_backup_zone_label', kits_timezone()->getName() . ' time' );
+}
+
 /** ~/backups (the account's home, three levels above the web root). */
 function kits_daily_backup_dir() {
 	return dirname( untrailingslashit( ABSPATH ), 3 ) . '/backups';
@@ -56,7 +90,7 @@ add_action(
 			return;
 		}
 		if ( ! $booked ) {
-			$at = strtotime( 'tomorrow 03:30 Asia/Kolkata' ); // A quiet hour.
+			$at = kits_daily_backup_next(); // A quiet hour.
 			wp_schedule_event( $at ? $at : time() + HOUR_IN_SECONDS, 'daily', 'aw_daily_backup' );
 		}
 	}
@@ -107,7 +141,7 @@ function kits_daily_backup_field(): void {
 		'<input type="checkbox" id="%1$s" name="%1$s" value="1"%2$s> <label for="%1$s">%4$s</label><p class="description">%3$s</p>',
 		esc_attr( KITS_DAILY_BACKUP_OPTION ),
 		checked( $stored, true, false ),
-		esc_html( 'Every day at 03:30 (India time), a copy of the database and of the deployed code goes to the backups folder in the hosting account, outside the website, kept ' . KITS_BACKUP_KEEP_DAYS . ' days. Off: nothing is written; backups already there stay.' . $forced ),
+		esc_html( 'Every day at ' . kits_daily_backup_time() . ' (' . kits_daily_backup_zone_label() . '), a copy of the database and of the deployed code goes to the backups folder in the hosting account, outside the website, kept ' . KITS_BACKUP_KEEP_DAYS . ' days. Off: nothing is written; backups already there stay.' . $forced ),
 		esc_html( 'On' )
 	);
 	if ( function_exists( 'kits_daily_backup_site_check' ) ) {

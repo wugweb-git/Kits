@@ -102,7 +102,7 @@ function sourceweb_published_ts( $id ) {
 	if ( ! $src ) {
 		return $post;
 	}
-	$day = strtotime( $src . ' 12:00:00 Asia/Kolkata' );
+	$day = sourceweb_market_noon( $src ); // noon on the source date, in the market's time zone (sourceweb_market)
 	return ( wp_date( 'Y-m-d', $post ) === $src ) ? min( $post, time() ) : $day;
 }
 

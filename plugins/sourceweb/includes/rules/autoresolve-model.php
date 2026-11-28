@@ -24,11 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Words an address match ignores. */
-const SOURCEWEB_AR_STOP = array( 'india', 'post', 'po', 'p', 'o', 'dist', 'district', 'tal', 'taluka', 'taluk', 'near', 'opp', 'opposite', 'behind', 'the', 'of', 'and', 'at', 'pin', 'pincode', 'state', 'no', 'h', 'hno', 'house', 'plot', 'flat' );
+/** Words an address match ignores, before a site's own (filter sourceweb_address_stop_words: its country, its local address words). */
+const SOURCEWEB_AR_STOP = array( 'post', 'po', 'p', 'o', 'dist', 'district', 'near', 'opp', 'opposite', 'behind', 'the', 'of', 'and', 'at', 'state', 'no', 'h', 'hno', 'house', 'plot', 'flat' );
 
-/** Mail domains a typo may be fixed to. */
-const SOURCEWEB_AR_MAIL_DOMAINS = array( 'gmail.com', 'yahoo.com', 'yahoo.co.in', 'yahoo.in', 'hotmail.com', 'outlook.com', 'rediffmail.com', 'live.com', 'icloud.com' );
+/** Mail domains a typo may be fixed to, before a site's own (filter sourceweb_mail_domains). */
+const SOURCEWEB_AR_MAIL_DOMAINS = array( 'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com' );
 
 /** First path words that are not a page name on a social site. */
 const SOURCEWEB_AR_GENERIC = array( 'people', 'pages', 'pg', 'profile.php', 'groups', 'public', 'p', 'in', 'company', 'user', 'channel', 'c', 'id', 'sharer', 'share.php', 'login', 'home', 'watch' );
@@ -53,9 +53,10 @@ function sourceweb_ar_tokens( $s ) {
 	$s   = strtolower( html_entity_decode( wp_strip_all_tags( (string) $s ) ) );
 	$s   = preg_replace( '/\b\d{3}\s?\d{3}\b/', ' ', $s );
 	$s   = preg_replace( '/[^a-z0-9\/ ]+/', ' ', $s );
-	$out = array();
+	$out  = array();
+	$stop = array_merge( SOURCEWEB_AR_STOP, array_map( 'strtolower', sourceweb_site_words( 'sourceweb_address_stop_words' ) ) );
 	foreach ( preg_split( '/\s+/', $s ) as $w ) {
-		if ( '' !== $w && ! in_array( $w, SOURCEWEB_AR_STOP, true ) && ! in_array( $w, $out, true ) ) {
+		if ( '' !== $w && ! in_array( $w, $stop, true ) && ! in_array( $w, $out, true ) ) {
 			$out[] = $w;
 		}
 	}
@@ -258,7 +259,7 @@ function sourceweb_ar_test( $cond, $field, $now, $value, $conf, array $ctx ) {
 				return false;
 			}
 			if ( 'domain_typo' === $cond ) {
-				$known = array_merge( SOURCEWEB_AR_MAIL_DOMAINS, array( strtolower( (string) ( $ctx['site_host'] ?? '' ) ) ) );
+				$known = array_merge( SOURCEWEB_AR_MAIL_DOMAINS, array_map( 'strtolower', sourceweb_site_words( 'sourceweb_mail_domains' ) ), array( strtolower( (string) ( $ctx['site_host'] ?? '' ) ) ) );
 				return $a[0] === $b[0] && $a[1] !== $b[1] && levenshtein( $a[1], $b[1] ) <= 2 && in_array( $a[1], $known, true );
 			}
 			if ( $a[1] !== $b[1] || strlen( $a[0] ) < 4 || levenshtein( $a[0], $b[0] ) > 2 || $a[0] === $b[0] ) {

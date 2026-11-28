@@ -63,7 +63,7 @@ function directoryweb_meta_schema(): array {
 		'g_profile'             => array( 'string', 'Google Business Profile link' ),
 		'instagram'             => array( 'string', 'Instagram' ),
 		'facebook'              => array( 'string', 'Facebook' ),
-		'ngobase_url'           => array( 'string', 'ngobase.org profile' ),
+		'ngobase_url'           => array( 'string', directoryweb_label( 'external_profile' ) ),
 		'x'                     => array( 'string', 'X (Twitter)' ),
 		'youtube'               => array( 'string', 'YouTube' ),
 		'gallery'               => array( 'string', 'Photos: up to 6 media IDs, comma separated' ),

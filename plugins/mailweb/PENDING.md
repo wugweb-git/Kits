@@ -2,7 +2,7 @@
 
 ## Status, 28 Nov 2026, after the second batch (Unreleased on kits-suite, not released, not run on a live WordPress)
 
-Built and tested here with `php plugins/mailweb/tests/imap.php` (no network, no WordPress; canned server transcripts) plus the existing suite. Nothing below has touched a real mailbox.
+Built and tested here with `php plugins/mailweb/tests/imap.php` (no network, no WordPress; canned server transcripts) plus the existing suite. Nothing below has touched a real mailbox. 28 Nov 2026: the client, parser and provider were also run over real sockets and TLS against a protocol-level IMAP simulator (Dovecot and Gmail-style quirks; `php plugins/mailweb/tests/imap-protocol.php`, needs python3 and openssl). That is a simulation, not a provider mailbox; it found and fixed 8-bit/invalid-UTF-8 header and body text that made the list's JSON fail, and non-ASCII folder paths that were dashed per byte.
 
 - Sending form (items 13 and 14): the provider picker preselect, the empty mailbox at an IP address, the filled DNS values and the Hostinger-only connectivity block were already done in 3.7.2. Now also: field order (provider, server, port, mailbox, password, sender name), help under each field, per-field validation with the typed values kept (`mailweb_smtp_problems()`), buttons off with a status line while saving or sending a test, and a test with no password is refused with a message. Tested: the validation. Not tested: the form in a browser (the busy state is inline JavaScript).
 - Replied: `mailweb_sent_reference_set()`, `mailweb_msg_is_replied()` and `mailweb_fetch_sent_references()` (imap-parse.php) match a message's Message-ID against In-Reply-To and References of the newest 100 Sent messages, read through `mailweb_call()`; the Answered flag stays as the fallback. Tested with stubs. Limits: replies older than the newest 100 sent messages are found only through the Answered flag; the Hostinger Mail API is not known to return `messageId`, `inReplyTo` or `references` in its message list, so for Hostinger the check finds nothing extra and only the flag counts (nothing was invented: it uses those field names if the API gives them). Generic IMAP returns all three.
@@ -90,7 +90,7 @@ The email and delivery management plugin owns:
 Open items from the retired plan docs, each checked against the code on 26 Nov. The full old text is in git history (kits-suite `9f81e36` and earlier, `docs/org/`).
 
 - Phase 4: remove the simple-table helper (`class-mailweb-simple-table.php`, `admin-table.php`) and the classic fallback handlers.
-- IMAP adapter: built (Unreleased batch, see the status at the top); untested against a live mailbox.
+- IMAP adapter: built (Unreleased batch, see the status at the top); tested against a protocol-level simulator (`tests/imap-protocol.php`), still untested against a live Hostinger or Gmail mailbox.
 - Multi-tenant sender profiles; (the daily DNS check already existed: 26 Nov it also checks SPF, shows its warning on MailWeb screens and is removed on uninstall).
 - Menu order: the plan says Dashboard first, the code opens on Inbox; owner to decide.
 - No tests for the Hostinger API transport, flush and retry, or inbox. A live check needs the Hostinger token and SMTP credentials.

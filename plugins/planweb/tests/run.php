@@ -476,6 +476,32 @@ $fe = array(
 );
 check( array( 1, 3 ) === array_column( planweb_feed_pick( $fe, PLANWEB_FEED_TYPE_GROUPS['marketing'], array() ), 'id' ), 'feed: marketing only' );
 check( array( 1, 3 ) === array_column( planweb_feed_pick( $fe, array(), PLANWEB_FEED_STATUS_GROUPS['open'] ), 'id' ), 'feed: open statuses only (not done)' );
+// The feed's zone is the site's own (no India default): a stand-in for wp_timezone_string() that the checks below move.
+$GLOBALS['planweb_test_tz'] = 'Asia/Kolkata';
+if ( ! function_exists( 'wp_timezone_string' ) ) {
+	function wp_timezone_string() {
+		return $GLOBALS['planweb_test_tz'];
+	}
+}
+$fe_ctx    = array(
+	'name'     => 'Example: PlanWeb',
+	'version'  => '0.2.0',
+	'host'     => 'example.org',
+	'stamp'    => '20261114T120000Z',
+	'types'    => PLANWEB_TYPES,
+	'channels' => PLANWEB_CHANNELS,
+	'statuses' => PLANWEB_STATUSES,
+);
+$GLOBALS['planweb_test_tz'] = 'America/New_York';
+$ics_ny = planweb_ics( $fe, $fe_ctx );
+check( str_contains( preg_replace( "/\r\n /", '', $ics_ny ), "DTSTART:20261120T143000Z\r\nDTEND:20261120T150000Z" ) && str_contains( $ics_ny, "X-WR-TIMEZONE:America/New_York\r\n" ), 'ics: the site zone is used (09:30 New York is 14:30 UTC)' );
+$GLOBALS['planweb_test_tz'] = '+05:30';
+check( ! str_contains( planweb_ics( $fe, $fe_ctx ), 'X-WR-TIMEZONE' ) && str_contains( preg_replace( "/\r\n /", '', planweb_ics( $fe, $fe_ctx ) ), 'DTSTART:20261120T040000Z' ), 'ics: an offset zone converts and writes no X-WR-TIMEZONE' );
+$GLOBALS['planweb_test_tz'] = 'Not/AZone';
+check( 'UTC' === planweb_feed_timezone(), 'ics: an unknown zone falls back to UTC' );
+$GLOBALS['planweb_test_tz'] = '';
+check( 'UTC' === planweb_feed_timezone(), 'ics: no site zone falls back to UTC' );
+$GLOBALS['planweb_test_tz'] = 'Asia/Kolkata';
 $ics       = planweb_ics(
 	$fe,
 	array(
@@ -494,7 +520,7 @@ check( 0 === count( array_filter( $ics_lines, fn( $l ) => strlen( $l ) > 75 ) ),
 check( (bool) mb_check_encoding( $ics, 'UTF-8' ), 'ics: folding keeps UTF-8 whole' );
 $ics_un = preg_replace( "/\r\n /", '', $ics );
 check( 3 === substr_count( $ics_un, 'BEGIN:VEVENT' ) && 3 === substr_count( $ics_un, 'END:VEVENT' ) && str_starts_with( $ics_un, "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:" ) && str_ends_with( $ics_un, "END:VCALENDAR\r\n" ), 'ics: calendar and events open and close' );
-check( str_contains( $ics_un, "DTSTART:20261120T040000Z\r\nDTEND:20261120T043000Z" ), 'ics: 09:30 IST is 04:00 UTC' );
+check( str_contains( $ics_un, "DTSTART:20261120T040000Z\r\nDTEND:20261120T043000Z" ), 'ics: 09:30 in Asia/Kolkata is 04:00 UTC' );
 check( str_contains( $ics_un, "DTSTART;VALUE=DATE:20261121\r\nDTEND;VALUE=DATE:20261122" ), 'ics: all-day entry' );
 check( str_contains( $ics_un, 'SUMMARY:Post\; with\, commas' ), 'ics: text escaped' );
 check( str_contains( $ics_un, 'DESCRIPTION:Type: Social\nChannels: X\, LinkedIn\nStatus: Approved\nLink: https://x.com/a' ), 'ics: type, channels, status, link' );

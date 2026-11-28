@@ -92,7 +92,7 @@ const KITS_FF_UPLOADS = array(
 	'photo_tokens' => 5,
 );
 
-/** Indian phone fields (owner, 31 Oct 2026): +91 shown before the box, 10 digits typed, saved as "+91 98765 43210". */
+/** Phone fields: the site's calling code (kits_phone_country_code) shown before the box, the national digits typed, saved as "+NN 12345 67890" (kits_phone_settings). */
 const KITS_FF_PHONES = array( 'phone', 'whatsapp', 'org_phone', 'l_phone1', 'l_phone2', 'l_phone3' );
 
 /** Claim form social fields => [listing field, link before the username] (the username alone is typed). */
@@ -109,30 +109,30 @@ const KITS_FF_DATES = array( 'l_reg_date' );
 
 if ( ! function_exists( 'kits_ff_phone10' ) ) {
 	/**
-	 * An Indian number's 10 digits ('' when it is not one): +91, 91 or 0 before it, spaces and dashes allowed.
+	 * A number's national digits ('' when it is not a valid number for the site): the calling code or a leading 0 before it
+	 * is dropped when the site has a calling code, spaces and dashes are allowed (kits_phone_settings).
 	 *
 	 * @param string $v The number as typed.
 	 */
 	function kits_ff_phone10( $v ) {
-		$d = preg_replace( '/\D+/', '', (string) $v );
-		if ( 12 === strlen( $d ) && 0 === strpos( $d, '91' ) ) {
-			$d = substr( $d, 2 );
-		} elseif ( 11 === strlen( $d ) && '0' === $d[0] ) {
-			$d = substr( $d, 1 );
-		}
-		return preg_match( '/^[1-9]\d{9}$/', $d ) ? $d : '';
+		return kits_phone_national( $v, 'fluentforms' );
 	}
 }
 
 if ( ! function_exists( 'kits_ff_phone_store' ) ) {
 	/**
-	 * A number as the site saves it: "+91 98765 43210"; anything else unchanged.
+	 * A number as the site saves it: "+NN 12345 67890" when the site has a calling code; anything else unchanged.
 	 *
 	 * @param string $v The number as typed.
 	 */
 	function kits_ff_phone_store( $v ) {
-		$d = kits_ff_phone10( $v );
-		return '' !== $d ? '+91 ' . substr( $d, 0, 5 ) . ' ' . substr( $d, 5 ) : trim( (string) $v );
+		$d    = kits_ff_phone10( $v );
+		$code = kits_phone_country_code();
+		if ( '' === $d || '' === $code ) {
+			return trim( (string) $v );
+		}
+		$g = (int) kits_phone_settings( 'fluentforms' )['group'];
+		return $code . ' ' . ( $g > 0 && strlen( $d ) > $g ? substr( $d, 0, $g ) . ' ' . substr( $d, $g ) : $d );
 	}
 }
 
@@ -187,7 +187,7 @@ function kits_ff_date_ymd( $v ) {
 }
 
 /**
- * The form's values as saved (phones +91, claim usernames, claim dates Y-m-d).
+ * The form's values as saved (phones with the calling code, claim usernames, claim dates Y-m-d).
  *
  * @param array $data The form values as posted.
  */
@@ -322,6 +322,7 @@ if ( ! function_exists( 'kits_ff_form' ) ) {
 			return kits_ff_missing( KITS_FF_FORMS[ $key ]['title'] ?? $key, 'wp aw ff-form ' . $key . ' <form ID>' );
 		}
 		kits_ff_style( 'aw-forms' ); // the kit-form aw-form-ff wrapper.
+		kits_core_use_script( 'kits-core-forms' );
 		if ( 'volunteer' === $key ) {
 			kits_ff_style( 'aw-volunteer' ); // aw-volunteer-form, aw-vol-roles, aw-vol-role.
 		}
@@ -396,7 +397,7 @@ add_action(
 			return;
 		}
 		$fields = array(
-			'aw_places' => array( 'PIN code, State and District', 'kits_ff_render_places' ),
+			'aw_places' => array( kits_postal_code_settings()['label'] . ', State and District', 'kits_ff_render_places' ),
 			'aw_check'  => array( 'Spam check (ALTCHA)', 'kits_ff_render_check' ),
 			'aw_logo'   => array( 'Private upload (logo, proof)', 'kits_ff_render_logo' ),
 		);
@@ -484,7 +485,7 @@ add_action(
 );
 
 /**
- * PIN code → State and District (LGD), as in places.php: the PIN fills both (aw.js); never a typed state. Setting
+ * Postal code → State and District (LGD), as in places.php: the code fills both (aw.js); never a typed state. Setting
  * "required": "no" (the Newsletter form) makes the state optional.
  *
  * @param array  $element Fluent Forms element settings.
@@ -504,7 +505,7 @@ function kits_ff_render_places( $element, $form ) {
 	}
 	$html = kits_ff_group(
 		$pid,
-		'PIN code',
+		$pin['label'],
 		'<input type="text" id="' . esc_attr( $pid ) . '" name="pincode" class="ff-el-form-control" value="' . esc_attr( (string) ( $cf['vol_pincode'] ?? '' ) ) . '" aria-describedby="' . esc_attr( $pid ) . '-error"' . $a . '><span class="kit-field-message kit-field-error" id="' . esc_attr( $pid ) . '-error" aria-live="polite"></span>',
 		array(
 			'icon'  => $pin['icon'],
@@ -615,7 +616,7 @@ const KITS_FF_OPTION_ICONS = array(
 	),
 );
 
-/** Icons inside fields, as the site's own forms have them. Social link boxes take the "Elsewhere" icons (aw_social_icon, pages.php). */
+/** Icons inside fields, as the site's own forms have them. Social link boxes take the "Elsewhere" icons (the kits_social_icon filter). */
 const KITS_FF_ICONS = array(
 	'name'         => 'name',
 	'email'        => 'mail',
@@ -665,8 +666,8 @@ foreach ( array( 'input_text', 'input_email', 'input_url', 'textarea', 'select',
 				kits_ff_style( 'aw-directory' ); // aw.js adds aw-org-host and aw-org-list.
 				$data['attributes']['data-aw-org-search'] = admin_url( 'admin-ajax.php?action=aw_org_search' );
 			}
-			if ( in_array( $name, KITS_FF_PHONES, true ) && is_string( $data['attributes']['value'] ?? null ) && '' !== kits_ff_phone10( $data['attributes']['value'] ) ) {
-				$data['attributes']['value'] = kits_ff_phone10( $data['attributes']['value'] ); // the 10 digits after the "+91" in front of the box.
+			if ( '' !== kits_phone_country_code() && in_array( $name, KITS_FF_PHONES, true ) && is_string( $data['attributes']['value'] ?? null ) && '' !== kits_ff_phone10( $data['attributes']['value'] ) ) {
+				$data['attributes']['value'] = kits_ff_phone10( $data['attributes']['value'] ); // the digits after the calling code in front of the box.
 			}
 			return $data;
 		},
@@ -707,10 +708,11 @@ foreach ( array( 'input_text', 'input_email', 'input_url', 'textarea', 'select',
 				$html = (string) preg_replace( '#(value=[\'"]' . preg_quote( $val, '#' ) . '[\'"][^>]*>)(\s*)<span>#', '$1$2<span class="kit-ico kit-ico--' . $ico . ' aw-ff-opt-ico" aria-hidden="true"></span><span>', $html, 1 );
 			}
 			$prefix = (string) ( $data['settings']['prefix_label'] ?? '' );
-			$social = '' !== $prefix && '+91' !== $prefix ? aw_social_icon( $prefix ) : '';
-			$icon   = KITS_FF_ICONS[ $name ] ?? ( '' === $prefix ? '' : ( '+91' === $prefix ? 'phone' : ( '' !== $social ? $social : 'world' ) ) );
+			$is_code = (bool) preg_match( '/^\+\d{1,4}$/', $prefix ); // a calling code in front of a phone box ("+44").
+			$social  = '' !== $prefix && ! $is_code ? (string) apply_filters( 'kits_social_icon', '', $prefix ) : ''; // the site's own icon for a social host ("instagram.com/").
+			$icon    = KITS_FF_ICONS[ $name ] ?? ( '' === $prefix ? '' : ( $is_code ? 'phone' : ( '' !== $social ? $social : 'world' ) ) );
 			$boxes  = array( 'input_text', 'input_email', 'input_url' );
-			if ( $icon && '' !== $prefix && in_array( $el, $boxes, true ) ) { // the icon, then the fixed part ("+91", "instagram.com/") as plain text inside the same box.
+			if ( $icon && '' !== $prefix && in_array( $el, $boxes, true ) ) { // the icon, then the fixed part ("+44", "instagram.com/") as plain text inside the same box.
 				$value = $data['attributes']['value'] ?? '';
 				$link  = '' !== $social && is_string( $value ) && preg_match( '#^(?:https?://)?(?:[a-z]+\.)?[a-z.]+\.[a-z]+/#i', $value ); // a full link already: no "facebook.com/" before it.
 				$html  = (string) preg_replace(
@@ -733,7 +735,7 @@ foreach ( array( 'input_text', 'input_email', 'input_url', 'textarea', 'select',
 
 /* ---------- Submitting ---------- */
 
-// The values the FluentCRM links and the follow-up below see: the same as saved (+91 numbers and so on).
+// The values the FluentCRM links and the follow-up below see: the same as saved (numbers with the calling code and so on).
 add_filter( 'fluentform/submission_form_data', fn( $data, $insert_id, $form ) => kits_ff_key( $form ) ? kits_ff_normalise( (array) $data ) : $data, 10, 3 );
 
 // The custom fields' inputs are kept with the entry.
@@ -810,11 +812,11 @@ function kits_ff_errors( $key, $data ) {
 		$errors = array_intersect_key( function_exists( 'kits_volunteer_errors' ) ? kits_volunteer_errors( kits_volunteer_values( $data ) ) : array(), array_flip( array( 'state', 'district', 'pincode' ) ) );
 	}
 	$lid  = 'claim' === $key ? absint( $data['listing'] ?? 0 ) : 0;
-	$have = $lid && function_exists( 'aw_listing_phones' ) ? array_map( fn( $r ) => preg_replace( '/\D+/', '', $r['number'] ), aw_listing_phones( $lid ) ) : array();
+	$have = $lid ? array_map( fn( $n ) => preg_replace( '/\D+/', '', (string) $n ), (array) apply_filters( 'kits_ff_known_phones', array(), $lid ) ) : array(); // the numbers a listing already has (the site's filter).
 	foreach ( KITS_FF_PHONES as $k ) {
 		$v = trim( (string) ( is_string( $data[ $k ] ?? '' ) ? ( $data[ $k ] ?? '' ) : '' ) );
 		if ( '' !== $v && '' === kits_ff_phone10( $v ) && ! in_array( preg_replace( '/\D+/', '', $v ), $have, true ) ) { // a listing's own number may stay as it is (helplines like 1962).
-			$errors[ $k ] = in_array( $k, array( 'phone', 'whatsapp' ), true ) ? 'Enter 10 digits.' : 'Enter a 10-digit number, like 9876543210.'; // Mobile wording: owner, 12 Nov 2026.
+			$errors[ $k ] = kits_phone_settings( 'fluentforms' )[ in_array( $k, array( 'phone', 'whatsapp' ), true ) ? 'message_mobile' : 'message_number' ];
 		}
 	}
 	if ( 'claim' === $key ) {
@@ -901,7 +903,7 @@ add_filter(
 		if ( ! kits_ff_key( $form_id ) ) {
 			return $data;
 		}
-		$data = kits_ff_normalise( $data ); // phones +91, claim usernames and dates as saved.
+		$data = kits_ff_normalise( $data ); // phones with the calling code, claim usernames and dates as saved.
 		foreach ( KITS_FF_UPLOADS as $up => $max ) {
 			$links = array();
 			foreach ( array_slice( array_filter( explode( ',', (string) ( $data[ $up ] ?? '' ) ) ), 0, $max ) as $token ) {

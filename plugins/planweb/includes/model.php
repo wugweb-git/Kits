@@ -82,7 +82,7 @@ function planweb_is_date( $ymd ): bool {
 }
 
 /**
- * Whether a time is empty or a real H:i (24 h, IST).
+ * Whether a time is empty or a real H:i (24 h, site time).
  *
  * @param mixed $hm Value.
  */

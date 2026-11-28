@@ -420,7 +420,7 @@ add_action(
 			array(
 				'id'      => 'aw-sources-overview',
 				'title'   => 'Overview',
-				'content' => '<p>Every host the workers have sent, the sites searched for press coverage, and every site a feed or a source read by code comes from. Blocked publishers are refused; Neutral is the default for new hosts; Allowed publishers skip the keyword check. Short name: what cards show on the source chip (e.g. TOI, PIB); the full name stays on the item page.</p>'
+				'content' => '<p>Every host the workers have sent, the sites searched for press coverage, and every site a feed or a source read by code comes from. Blocked publishers are refused; Neutral is the default for new hosts; Allowed publishers skip the keyword check. Short name: what cards show on the source chip (for example a newspaper\'s initials); the full name stays on the item page.</p>'
 					. '<p>Each source lists its feeds on its edit screen. The Feeds view lists every feed and source read by code in one list (News, Library and Opportunity), with the publisher each belongs to. A Google News search limited to one site belongs to that site; a search of the open web belongs to news.google.com.</p>',
 			)
 		);

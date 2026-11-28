@@ -124,5 +124,33 @@ foreach ( $it as $f ) {
 	}
 }
 chk( ! $bad, 'no site-only token in includes/, src/ or readme.txt strings' . ( $bad ? ': ' . implode( '; ', $bad ) : '' ) );
+// Source scan: no address, place or content type of one site in includes/, in strings or in code (comments excluded).
+$names = array( '/library/', '/campaigns/', '/news/', 'kerala', 'pune', 'aw_news', 'aw_legal', 'aw_campaign', 'aw_opportunity', 'aw_listing' );
+$names = array_merge( $names, array( '/directory/', '/resources/', '/legal-watch/', '/opportunities/', 'aw_rel_resource', 'Asia/Kolkata', 'en-IN' ) );
+$hits  = array();
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir . '/includes', FilesystemIterator::SKIP_DOTS ) ) as $f ) {
+	if ( ! preg_match( '/\.php$/', (string) $f ) ) {
+		continue;
+	}
+	foreach ( token_get_all( (string) file_get_contents( (string) $f ) ) as $t ) {
+		if ( ! is_array( $t ) || in_array( $t[0], array( T_COMMENT, T_DOC_COMMENT ), true ) ) {
+			continue;
+		}
+		foreach ( $names as $n ) {
+			if ( false !== stripos( $t[1], $n ) ) {
+				$hits[] = substr( str_replace( '\\', '/', (string) $f ), strlen( $dir ) + 1 ) . ':' . $t[2] . ' ' . $n;
+			}
+		}
+	}
+}
+chk( ! $hits, 'no site address, place or content type name in includes/ strings or code (comments excluded)' . ( $hits ? ': ' . implode( '; ', $hits ) : '' ) );
+
+// Neutral defaults on a fresh site, and the Animal Writes values only with its layer: neutral-defaults-test.php and the site layer's search-paths-test.php.
+chk( is_file( __DIR__ . '/neutral-defaults-test.php' ) && is_file( dirname( $dir, 2 ) . '/sites/animalwrites/insightweb/tests/search-paths-test.php' ), 'the filter-default tests exist' );
+exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/neutral-defaults-test.php' ) . ' 2>&1', $o1, $r1 );
+chk( 0 === $r1, 'neutral defaults on a fresh site: ' . ( $r1 ? implode( ' | ', array_filter( $o1, fn( $l ) => 0 === strpos( $l, 'FAIL' ) ) ) : 'all ok' ) );
+exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( dirname( $dir, 2 ) . '/sites/animalwrites/insightweb/tests/search-paths-test.php' ) . ' 2>&1', $o2, $r2 );
+chk( 0 === $r2, 'with the Animal Writes layer the old values return: ' . ( $r2 ? implode( ' | ', array_filter( $o2, fn( $l ) => 0 === strpos( $l, 'FAIL' ) ) ) : 'all ok' ) );
+
 echo $fails ? "FAILED\n" : "all ok\n";
 exit( $fails ? 1 : 0 );

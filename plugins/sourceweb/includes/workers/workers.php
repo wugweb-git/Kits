@@ -104,7 +104,7 @@ function sourceweb_workers_next( array $crons, $from ) {
 	return $best;
 }
 
-/** The schedule in India time, in words ("05:47, 08:17, … IST", "every 15 min", "Mondays 09:10 IST"). */
+/** The schedule in the market's time (sourceweb_market), in words ("05:47, 08:17, … site time", "every 15 min", "Mondays 09:10 site time"). */
 function sourceweb_workers_schedule( array $w ) {
 	if ( ! empty( $w['after'] ) ) {
 		return 'After "' . $w['after'] . '"' . ( 'tests.yml' === $w['file'] ? ' and every push' : '' );
@@ -112,14 +112,14 @@ function sourceweb_workers_schedule( array $w ) {
 	if ( empty( $w['crons'] ) ) {
 		return 'By hand';
 	}
-	$ist  = 330; // minutes, India is UTC+5:30
+	$off  = sourceweb_market_offset_minutes(); // minutes east of UTC
 	$days = array();
 	$mins = array();
 	foreach ( $w['crons'] as $cron ) {
 		list( $m, $h, $dom, , $dow ) = preg_split( '/\s+/', trim( $cron ) );
 		foreach ( sourceweb_workers_cron_field( $h, 0, 23 ) as $hh ) {
 			foreach ( sourceweb_workers_cron_field( $m, 0, 59 ) as $mm ) {
-				$mins[] = ( $hh * 60 + $mm + $ist ) % 1440;
+				$mins[] = ( ( $hh * 60 + $mm + $off ) % 1440 + 1440 ) % 1440;
 			}
 		}
 		$days[] = '*' !== $dow ? 'dow:' . $dow : ( '*' !== $dom ? 'dom:' . $dom : '' );
@@ -129,7 +129,7 @@ function sourceweb_workers_schedule( array $w ) {
 		$n = (int) $w['interval_min'];
 		return 'Every ' . ( 60 === $n ? 'hour' : ( $n > 60 && 0 === $n % 60 ? ( $n / 60 ) . ' h' : $n . ' min' ) );
 	}
-	$times = implode( ', ', array_map( fn( $x ) => sprintf( '%02d:%02d', intdiv( $x, 60 ), $x % 60 ), $mins ) ) . ' IST';
+	$times = implode( ', ', array_map( fn( $x ) => sprintf( '%02d:%02d', intdiv( $x, 60 ), $x % 60 ), $mins ) ) . ' ' . sourceweb_market()['tz_label'];
 	$day   = (string) reset( $days );
 	if ( 0 === strpos( $day, 'dow:' ) ) {
 		$names = array( 'Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays' );

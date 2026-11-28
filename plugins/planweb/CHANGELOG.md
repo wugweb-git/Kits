@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- The calendar feed no longer fixes `Asia/Kolkata`: entry times are read in the site's own time zone (Settings, General), or in the zone the constant `PLANWEB_FEED_TZ` or the filter `planweb_feed_timezone` names; an unknown zone falls back to UTC, and a bare offset writes no `X-WR-TIMEZONE`. The words "(IST)" in the time field's help are now "(site time)". Animal Writes keeps Asia/Kolkata through its site layer.
 - The Connected services list no longer names one site's posting tools (Meta Business Suite, Buffer, and the two rejected with a date): a site adds its own through the filter `planweb_services` (none by default). Animal Writes' list moved to its site layer.
 - Drag a Timeline marker to another day to change an entry's date (it moves at once and goes back with the reason if the save fails); a Move form with an entry list and a date field does the same from the keyboard or a phone. Only the date is sent to the existing entry route (now a date alone is accepted), and the route still checks that the user may edit that entry.
 

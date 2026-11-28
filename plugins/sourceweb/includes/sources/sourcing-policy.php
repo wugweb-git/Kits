@@ -321,6 +321,7 @@ function sourceweb_sourcing_policy_payload() {
 		'publishers' => array( 'blocked' => $by( 'block' ), 'allowed' => $by( 'allow' ), 'gnews_allow_only' => ! empty( $rel['gnews_allow_only'] ) ),
 		'relevance'  => array( 'enabled' => ! empty( $rel['enabled'] ), 'strong' => $rel['strong'] ?? array(), 'animal' => $rel['animal'] ?? array(), 'context' => $rel['context'] ?? array(), 'exclude' => $rel['exclude'] ?? array() ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
+	$data['market'] = sourceweb_market(); // country, language, hl, ceid, timezone, tz_label, query_term, places: what the workers should ask Google News for and how they should word a query
 	$data = apply_filters( 'sourceweb_sourcing_policy', $data ); // a site adds its source lists here
 	if ( sourceweb_sourcing_phase() < 4 || ! function_exists( 'sourceweb_retire_policy' ) ) {
 		return $data;

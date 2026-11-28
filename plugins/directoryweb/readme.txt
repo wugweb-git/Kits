@@ -17,7 +17,7 @@ DirectoryWeb adds a directory of listings, places and claims to a WordPress site
 = Listings, places and types =
 
 * The listing post type, its fields (eight field groups), types and services.
-* States and districts from a places file your site supplies (the plugin ships none; a site can use a local government directory's export), with counts and old address redirects.
+* States and districts from a places file your site supplies (the plugin ships none), with counts and old address redirects.
 * Directory pages for the whole list, a place, and a place and type.
 * A map with Near me, and an admin map beside the latitude and longitude fields.
 * Coordinates from an address (one request a second) and phone, hours and registration helpers.

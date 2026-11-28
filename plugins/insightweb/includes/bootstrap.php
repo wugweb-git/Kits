@@ -77,6 +77,7 @@ require_once INSIGHTWEB_DIR . 'includes/insightweb-dashboard.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-country.php'; // the Dashboard by country
 require_once INSIGHTWEB_DIR . 'includes/insightweb-rest.php';
 require_once INSIGHTWEB_DIR . 'includes/help-tab.php';
+require_once INSIGHTWEB_DIR . 'includes/insightweb-cache.php'; // the heavy boxes' parts and the Request indexing list, kept between views
 require_once INSIGHTWEB_DIR . 'includes/insightweb-boxes.php'; // the Overview boxes on the Dashboard
 require_once INSIGHTWEB_DIR . 'includes/insightweb-tabs.php'; // the other tabs on the shell
 require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php';

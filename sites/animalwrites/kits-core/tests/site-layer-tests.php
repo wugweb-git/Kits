@@ -165,6 +165,90 @@ $GLOBALS['t_cron']    = array();
 $carry();
 check( 'carry-over: any other site finds them all off, and it runs once', ! isset( $GLOBALS['t_options']['kits_tidy_menus'] ) && '1' === $GLOBALS['t_options']['kits_aw_carryover_done'] );
 
+/* ---------- Region values: old output == new output (Kits Core 1.5.6 took the India values out of the plugin) ---------- */
+
+defined( 'HOUR_IN_SECONDS' ) || define( 'HOUR_IN_SECONDS', 3600 );
+defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
+defined( 'MB_IN_BYTES' ) || define( 'MB_IN_BYTES', 1048576 );
+if ( ! function_exists( 'wp_timezone' ) ) {
+	function wp_timezone() {
+		return new DateTimeZone( 'UTC' ); // the WordPress default: the layer, not the site setting, gives India time
+	}
+}
+if ( ! function_exists( 'wp_date' ) ) {
+	function wp_date( $format, $ts = null, $tz = null ) {
+		return ( new DateTimeImmutable( '@' . ( $ts ?? time() ) ) )->setTimezone( $tz ?: wp_timezone() )->format( $format );
+	}
+}
+foreach ( array( 'esc_attr', 'esc_html' ) as $kits_fn ) {
+	if ( ! function_exists( $kits_fn ) ) {
+		eval( "function $kits_fn(\$v) { return htmlspecialchars((string) \$v, ENT_QUOTES); }" );
+	}
+}
+if ( ! function_exists( 'wp_http_validate_url' ) ) {
+	function wp_http_validate_url( $u ) {
+		return $u;
+	}
+}
+require KITS_CORE_DIR . 'includes/form-kit.php';
+require KITS_CORE_DIR . 'includes/primitives.php';
+require KITS_CORE_DIR . 'includes/forms.php';
+require KITS_CORE_DIR . 'includes/backups.php';
+require KITS_CORE_DIR . 'includes/forms/fluentforms.php';
+
+// The code Kits Core carried before (kits_clean_phone in form-kit.php, kits_ff_phone10 and kits_ff_phone_store in forms/fluentforms.php).
+function old_clean_phone( $v ) {
+	$d = preg_replace( '/\D/', '', (string) $v );
+	if ( 12 === strlen( $d ) && 0 === strpos( $d, '91' ) ) {
+		$d = substr( $d, 2 );
+	} elseif ( 11 === strlen( $d ) && 0 === strpos( $d, '0' ) ) {
+		$d = substr( $d, 1 );
+	}
+	return 10 === strlen( $d ) ? $d : '';
+}
+function old_ff_phone10( $v ) {
+	$d = preg_replace( '/\D+/', '', (string) $v );
+	if ( 12 === strlen( $d ) && 0 === strpos( $d, '91' ) ) {
+		$d = substr( $d, 2 );
+	} elseif ( 11 === strlen( $d ) && '0' === $d[0] ) {
+		$d = substr( $d, 1 );
+	}
+	return preg_match( '/^[1-9]\d{9}$/', $d ) ? $d : '';
+}
+function old_ff_phone_store( $v ) {
+	$d = old_ff_phone10( $v );
+	return '' !== $d ? '+91 ' . substr( $d, 0, 5 ) . ' ' . substr( $d, 5 ) : trim( (string) $v );
+}
+$inputs = array( '9876543210', '98765 43210', '+91 98765 43210', '+91-98765-43210', '919876543210', '09876543210', '0987654321', '0123456789', '1234567890', '123456789', '12345678901', '911234567890', '9112345678', '1962', '', 'abc', '(+91) 98765 43210', '+44 20 7946 0958', '9198765432101', ' 98765 43210 ' );
+$same_clean = $same_ff = $same_store = true;
+foreach ( $inputs as $in ) {
+	$same_clean = $same_clean && old_clean_phone( $in ) === kits_clean_phone( $in );
+	$same_ff    = $same_ff && old_ff_phone10( $in ) === kits_ff_phone10( $in );
+	$same_store = $same_store && old_ff_phone_store( $in ) === kits_ff_phone_store( $in );
+}
+check( 'region: the site forms read phones as before (kits_clean_phone, ' . count( $inputs ) . ' inputs)', $same_clean );
+check( 'region: Fluent Forms reads phones as before (kits_ff_phone10)', $same_ff );
+check( 'region: phones are saved as before ("+91 98765 43210")', $same_store && '+91 98765 43210' === kits_ff_phone_store( '09876543210' ) );
+check( 'region: the calling code is +91', '+91' === kits_phone_country_code() );
+$js = kits_phone_js_rule( 'form' );
+check( 'region: the browser rule carries 91 and ten digits', '91' === $js['code'] && '^\d{10}$' === $js['pattern'] );
+check( 'region: the phone message and example are the old ones', 'Enter a 10-digit phone number, like 98765 43210' === kits_field_dict()['phone']['messages']['phone'] && '98765 43210' === kits_field_dict()['whatsapp']['placeholder'] && 'Enter a 10-digit phone number, like 98765 43210' === kits_field_dict()['phone']['attrs']['data-msg-phone'] );
+check( 'region: the Fluent Forms messages are the old ones', 'Enter 10 digits.' === kits_phone_settings( 'fluentforms' )['message_mobile'] && 'Enter a 10-digit number, like 9876543210.' === kits_phone_settings( 'fluentforms' )['message_number'] );
+$pin = kits_field_dict()['pincode'];
+check( 'region: the PIN code field is as before', 'PIN code' === $pin['label'] && '682011' === $pin['placeholder'] && array( 'inputmode' => 'numeric', 'maxlength' => 6, 'autocomplete' => 'postal-code', 'pattern' => '[1-9][0-9]{5}', 'data-pin-lookup' => '1', 'data-msg-pattern' => 'Enter a 6-digit PIN code, like 682011' ) === $pin['attrs'] );
+check( 'region: the PIN rule is as before', array() === kits_form_validate( array( 'p' => array( 'pin' ) ), array( 'p' => '682011' ), array() ) && 'Enter a 6-digit PIN code, like 682011' === kits_form_validate( array( 'p' => array( 'pin' ) ), array( 'p' => '082011' ), array() )['p'] && isset( kits_form_validate( array( 'p' => array( 'pin' ) ), array( 'p' => 'SW1A 1AA' ), array() )['p'] ) );
+check( 'region: the Area example is as before', 'Edappally' === kits_field_dict()['area']['placeholder'] );
+check( 'region: the social host icon comes from the theme when it has one', 'world' === apply_filters( 'kits_social_icon', 'world', 'instagram.com/' ) );
+check( 'region: the known phones are the theme\'s when it has them, else none', array() === apply_filters( 'kits_ff_known_phones', array(), 12 ) );
+
+// Dates: today and the backup hour are in India time, whatever the site's own setting says.
+$ist = new DateTimeZone( 'Asia/Kolkata' );
+check( 'region: the time zone is Asia/Kolkata', 'Asia/Kolkata' === kits_timezone()->getName() );
+check( 'region: today is today in Asia/Kolkata', ( new DateTimeImmutable( 'now', $ist ) )->format( 'Y-m-d' ) === kits_timeline_today() );
+check( 'region: the backup is next at tomorrow 03:30 Asia/Kolkata (the old strtotime)', strtotime( 'tomorrow 03:30 Asia/Kolkata' ) === kits_daily_backup_next() && '03:30' === kits_daily_backup_time() );
+check( 'region: the Backup box says "03:30 (India time)"', 'India time' === kits_daily_backup_zone_label() );
+check( 'region: a Unix time becomes its Asia/Kolkata day (kits_datecard)', false !== strpos( kits_datecard( gmmktime( 20, 0, 0, 5, 1, 2026 ) ), '2026-05-02' ) );
+
 /* ---------- Uninstall extensions ---------- */
 
 $opts = apply_filters( 'kits_core_uninstall_options', array() );

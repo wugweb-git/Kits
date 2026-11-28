@@ -103,6 +103,8 @@ function insightweb_si_redirect_map(): array {
 	}
 	// Old slugs WordPress itself redirects (wp_old_slug_redirect): the same path with the old slug.
 	$old = $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key = '_wp_old_slug' LIMIT 5000" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	// One query for the posts (and their terms, a permalink with %category% needs them) instead of one per row: up to 5,000 rows.
+	_prime_post_caches( array_values( array_unique( array_map( 'intval', wp_list_pluck( (array) $old, 'post_id' ) ) ) ), true, false );
 	foreach ( (array) $old as $r ) {
 		$now  = insightweb_si_object_path( 'post', (int) $r->post_id );
 		$slug = basename( untrailingslashit( $now ) );

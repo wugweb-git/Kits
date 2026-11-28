@@ -122,15 +122,23 @@ function insightweb_dash_count( array $c ): array {
 		$days[ (string) $r->d ] = array( (int) $r->c, (int) $r->i, (float) $r->pw );
 	}
 	$k = insightweb_si_table( 'keywords' );
+	// The distinct pages and searches of all six windows (each range and the one before it) in two scans of the rows, not twelve
+	// (28 Nov 2026: each window read the same rows again; on the 294,656-row site that was most of the Dashboard count).
+	$windows = array();
+	foreach ( INSIGHTWEB_DASH_RANGES as $n ) {
+		$windows[ 'now' . $n ]  = array( $e->modify( '-' . ( $n - 1 ) . ' days' )->format( 'Y-m-d' ), $end );
+		$windows[ 'prev' . $n ] = array( $e->modify( '-' . ( 2 * $n - 1 ) . ' days' )->format( 'Y-m-d' ), $e->modify( '-' . $n . ' days' )->format( 'Y-m-d' ) );
+	}
+	$distinct = array(
+		'p' => insightweb_dash_distinct( 'p', 'page_key', $windows ),
+		'q' => insightweb_dash_distinct( 'q', 'kw_id', $windows ),
+	);
 	foreach ( INSIGHTWEB_DASH_RANGES as $n ) {
 		$from  = $e->modify( '-' . ( $n - 1 ) . ' days' )->format( 'Y-m-d' );
 		$pfrom = $e->modify( '-' . ( 2 * $n - 1 ) . ' days' )->format( 'Y-m-d' );
 		$pend  = $e->modify( '-' . $n . ' days' )->format( 'Y-m-d' );
 		$now   = insightweb_dash_window( $days, $from, $end );
 		$prev  = insightweb_dash_window( $days, $pfrom, $pend );
-		$count = fn( string $metric, string $col, string $a, string $b ) => (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- background count
-			$wpdb->prepare( "SELECT COUNT(DISTINCT %i) FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s AND impr > 0", $col, $o, $metric, $a, $b )
-		);
 		$row   = array(
 			'days'       => $n,
 			'from'       => $from,
@@ -142,10 +150,10 @@ function insightweb_dash_count( array $c ): array {
 			'prevClicks' => $prev['clicks'],
 			'prevImpr'   => $prev['impr'],
 			'prevPos'    => $prev['pos'],
-			'pages'      => $count( 'p', 'page_key', $from, $end ),
-			'queries'    => $count( 'q', 'kw_id', $from, $end ),
-			'prevPages'  => $prev['stored'] ? $count( 'p', 'page_key', $pfrom, $pend ) : 0,
-			'prevQuery'  => $prev['stored'] ? $count( 'q', 'kw_id', $pfrom, $pend ) : 0,
+			'pages'      => $distinct['p'][ 'now' . $n ],
+			'queries'    => $distinct['q'][ 'now' . $n ],
+			'prevPages'  => $prev['stored'] ? $distinct['p'][ 'prev' . $n ] : 0,
+			'prevQuery'  => $prev['stored'] ? $distinct['q'][ 'prev' . $n ] : 0,
 			'chart'      => array(),
 			'topPages'   => array(),
 			'topQueries' => array(),
@@ -166,6 +174,57 @@ function insightweb_dash_count( array $c ): array {
 		$c['ranges'][ $n ] = $row;
 	}
 	return $c;
+}
+
+/**
+ * The select list that counts the distinct values of a column in several date windows in one scan: one
+ * COUNT(DISTINCT CASE WHEN d BETWEEN a AND b THEN col END) per window.
+ *
+ * @param string                  $col     Column (page_key or kw_id).
+ * @param array<string, string[]> $windows Name => [ from, to ] (Y-m-d, inclusive).
+ * @return array{0: string, 1: string[]} The select list and its values, in order.
+ */
+function insightweb_dash_distinct_select( string $col, array $windows ): array {
+	$col = 'kw_id' === $col ? 'kw_id' : 'page_key'; // The only two columns asked.
+	$sql = array();
+	$arg = array();
+	foreach ( $windows as $name => $w ) {
+		$sql[] = "COUNT(DISTINCT CASE WHEN d BETWEEN %s AND %s THEN {$col} END)";
+		$arg[] = $w[0];
+		$arg[] = $w[1];
+	}
+	unset( $name );
+	return array( implode( ', ', $sql ), $arg );
+}
+
+/**
+ * Distinct pages (metric p) or searches (metric q) with impressions on the days of each window, from the stored rows.
+ * The same figures as one COUNT(DISTINCT col) ... AND impr > 0 query per window.
+ *
+ * @param string                  $metric  p or q.
+ * @param string                  $col     page_key or kw_id.
+ * @param array<string, string[]> $windows Name => [ from, to ].
+ * @return array<string, int> Name => count.
+ */
+function insightweb_dash_distinct( string $metric, string $col, array $windows ): array {
+	global $wpdb;
+	$out = array_fill_keys( array_keys( $windows ), 0 );
+	if ( ! $windows ) {
+		return $out;
+	}
+	$o                 = insightweb_si_table( 'obs' );
+	list( $sel, $arg ) = insightweb_dash_distinct_select( $col, $windows );
+	$lo                = min( array_column( $windows, 0 ) );
+	$hi                = max( array_column( $windows, 1 ) );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,PluginCheck.Security.DirectDB.UnescapedDBParameter -- background count; $sel is built from fixed text and one %s per date.
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT {$sel} FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s AND impr > 0", array_merge( $arg, array( $o, $metric, $lo, $hi ) ) ), ARRAY_N );
+	if ( is_array( $row ) ) {
+		$i = 0;
+		foreach ( array_keys( $windows ) as $name ) {
+			$out[ $name ] = (int) ( $row[ $i++ ] ?? 0 );
+		}
+	}
+	return $out;
 }
 
 /**

@@ -12,8 +12,31 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Entry times are IST (store.php, planweb_time). */
-const PLANWEB_FEED_TZ = 'Asia/Kolkata';
+/**
+ * The time zone entry times are written in (store.php, planweb_time): the site's own zone (Settings, General) unless a
+ * site fixes another with the constant PLANWEB_FEED_TZ or the filter planweb_feed_timezone. A zone PHP does not know
+ * falls back to UTC.
+ *
+ * @return string A zone name (Area/City), an offset such as +05:30, or UTC.
+ */
+function planweb_feed_timezone(): string {
+	$tz = defined( 'PLANWEB_FEED_TZ' ) ? (string) constant( 'PLANWEB_FEED_TZ' ) : '';
+	if ( '' === $tz && function_exists( 'wp_timezone_string' ) ) {
+		$tz = (string) wp_timezone_string();
+	}
+	if ( function_exists( 'apply_filters' ) ) {
+		$tz = (string) apply_filters( 'planweb_feed_timezone', $tz );
+	}
+	if ( '' === $tz ) {
+		$tz = 'UTC';
+	}
+	try {
+		new DateTimeZone( $tz );
+	} catch ( Exception $e ) {
+		return 'UTC';
+	}
+	return $tz;
+}
 
 /** Minutes a timed entry lasts in a calendar app (entries have a start time only). */
 const PLANWEB_FEED_MINUTES = 30;
@@ -151,7 +174,7 @@ function planweb_ics_event( array $e, array $ctx ): array {
 	$day  = str_replace( '-', '', (string) $e['date'] );
 	$time = (string) ( $e['time'] ?? '' );
 	if ( '' !== $time && planweb_is_time( $time ) ) {
-		$start   = new DateTimeImmutable( $e['date'] . ' ' . $time . ':00', new DateTimeZone( PLANWEB_FEED_TZ ) );
+		$start   = new DateTimeImmutable( $e['date'] . ' ' . $time . ':00', new DateTimeZone( planweb_feed_timezone() ) );
 		$start   = $start->setTimezone( new DateTimeZone( 'UTC' ) );
 		$lines[] = 'DTSTART:' . $start->format( 'Ymd\THis\Z' );
 		$lines[] = 'DTEND:' . $start->modify( '+' . PLANWEB_FEED_MINUTES . ' minutes' )->format( 'Ymd\THis\Z' );
@@ -199,10 +222,12 @@ function planweb_ics( array $entries, array $ctx ): string {
 		'CALSCALE:GREGORIAN',
 		'METHOD:PUBLISH',
 		'X-WR-CALNAME:' . planweb_ics_text( (string) $ctx['name'] ),
-		'X-WR-TIMEZONE:' . PLANWEB_FEED_TZ,
+		// X-WR-TIMEZONE names a zone; a bare offset is not one, so it is left out (the events are in UTC either way).
+		preg_match( '/[A-Za-z]/', planweb_feed_timezone() ) ? 'X-WR-TIMEZONE:' . planweb_feed_timezone() : '',
 		'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
 		'X-PUBLISHED-TTL:PT1H',
 	);
+	$lines = array_values( array_filter( $lines, 'strlen' ) );
 	foreach ( $entries as $e ) {
 		$lines = array_merge( $lines, planweb_ics_event( $e, $ctx ) );
 	}

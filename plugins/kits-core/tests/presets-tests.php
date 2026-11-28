@@ -323,13 +323,13 @@ $GLOBALS['t_types'][20] = 'kits_event';
 $GLOBALS['t_meta'][20]  = array(
 	'kits_event_start' => '2026-12-01 18:30',
 	'kits_event_end'   => '2026-12-02',
-	'kits_event_place' => 'Pune',
+	'kits_event_place' => 'Riverton',
 );
 t_check( '01-12-26 18:30' === kits_post_field_value( 'kits_event_start', 20 ) && '02-12-26' === kits_post_field_value( 'kits_event_end', 20 ), 'dates shown as d-m-y H:i (time only when stored)' );
 $GLOBALS['t_types'][22] = 'kits_event';
 $GLOBALS['t_meta'][22]  = array( 'kits_event_start' => '20261203' );
 t_check( '03-12-26' === kits_post_field_value( 'kits_event_start', 22 ) && '2026-12-03' === kits_preset_schema_value( 'kits_event_start', 22 ), 'fix 3: a date stored in an SCF form is still shown and given to schema' );
-t_check( 'Pune' === kits_post_field_output( 'kits_event_place', 20 ) && '' === kits_post_field_value( 'kits_event_online_url', 20 ), 'text shown; empty stays empty' );
+t_check( 'Riverton' === kits_post_field_output( 'kits_event_place', 20 ) && '' === kits_post_field_value( 'kits_event_online_url', 20 ), 'text shown; empty stays empty' );
 $GLOBALS['t_types'][21] = 'post';
 $GLOBALS['t_meta'][21]  = array( 'kits_event_place' => 'Leak' );
 t_check( '' === kits_post_field_value( 'kits_event_place', 21 ), 'a key shows nothing on another type' );

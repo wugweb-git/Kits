@@ -10,7 +10,8 @@
  * - includes/imap-settings.php: the provider state ("not connected: choose a provider", what is missing), the form's
  *   clean-up and problems; mailweb_smtp_problems() for the sending form.
  *
- * NOT covered, because it needs a real mailbox: the TLS handshake, real server quirks, ext-imap (not used).
+ * The TLS handshake, sockets and server quirks are exercised against a protocol-level simulator in imap-protocol.php (not a
+ * real provider mailbox). NOT covered anywhere: a real Hostinger or Gmail mailbox, ext-imap (not used).
  *
  * Usage: php plugins/mailweb/tests/imap.php
  *
@@ -516,6 +517,20 @@ $sp = mailweb_smtp_problems( array( 'user' => 'me@', 'host' => 'https://smtp.ex.
 t( isset( $sp['user'], $sp['host'], $sp['port'] ), 'smtp form: each bad field gets its own message' );
 t( isset( mailweb_smtp_problems( array( 'port' => '4x' ) )['port'] ) && isset( mailweb_smtp_problems( array( 'port' => '0' ) )['port'] ), 'smtp form: a port that is not a number from 1 to 65535 is refused' );
 t( isset( mailweb_smtp_problems( array( 'host' => 'smtp ex.org' ) )['host'] ), 'smtp form: a server name with a space is refused' );
+
+/* ---------- 8-bit and non-ASCII text from a real mailbox (found against the protocol simulator, tests/imap-protocol.php) ---------- */
+
+$h8 = mailweb_imap_parse_headers( "From: Andr\xe9 <andre@example.fr>\r\nSubject: Caf\xe9 =?UTF-8?Q?cr=C3=A8me?=\r\n\r\n" );
+$sum8 = mailweb_imap_summary( $h8, 5, array() );
+t( 'André' === $sum8['from']['name'] && 'Café crème' === $sum8['subject'], 'a raw 8-bit header (no charset) is read as Windows-1252, around an encoded word too' );
+t( false !== json_encode( $sum8 ), 'a list row built from 8-bit headers is valid UTF-8, so the REST answer can be JSON' );
+t( 'Caf? x' === mailweb_imap_to_utf8( "Caf\xe9 x", 'utf-8' ), 'text declared UTF-8 with a stray byte: the byte becomes ?, the rest is kept' );
+t( 'Café' === mailweb_imap_to_utf8( "Caf\xe9", '' ) && 'Café' === mailweb_imap_to_utf8( "Caf\xe9", 'us-ascii' ), 'no charset or us-ascii with 8-bit bytes: Windows-1252' );
+t( 'Grüße ☕' === mailweb_imap_to_utf8( 'Grüße ☕', 'utf-8' ), 'valid UTF-8 is untouched' );
+$bad = mailweb_imap_parse_message( "Content-Type: text/plain; charset=utf-8\r\n\r\nok \xff\xfe end\r\n" );
+t( false !== json_encode( $bad ) && false !== strpos( $bad['text'], 'ok ' ), 'a UTF-8 body with invalid bytes still gives text that can be JSON encoded' );
+$cf = mailweb_imap_canonical_folders( mailweb_imap_parse_list( array( '* LIST () "." "INBOX"', '* LIST () "." "INBOX.Café"', '* LIST () "." "INBOX.Cafè"', '* LIST () "." "INBOX.日本語"' ) ) );
+t( isset( $cf['INBOX.Café'], $cf['INBOX.Cafè'], $cf['INBOX.日本語'] ) && 'INBOX.Café' === $cf['INBOX.Café']['name'], 'non-ASCII folder names keep their letters in the inbox path (no dash per byte, no collisions)', implode( ',', array_keys( $cf ) ) );
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

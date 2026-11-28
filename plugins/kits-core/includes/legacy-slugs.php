@@ -70,7 +70,7 @@ if ( ! function_exists( 'kits_legacy_redirect' ) ) {
 	function kits_legacy_redirect(): void {
 		global $pagenow;
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET redirect, nothing saved; the page value is cleaned in kits_legacy_redirect_url() and the rest is only passed on.
-		if ( ! in_array( $pagenow, array( 'admin.php', 'upload.php', 'edit.php' ), true ) || 'GET' !== strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || ! isset( $_GET['page'] ) ) {
+		if ( ! in_array( $pagenow, array( 'admin.php', 'upload.php', 'edit.php' ), true ) || 'GET' !== strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) || ! isset( $_GET['page'] ) ) {
 			return;
 		}
 		$url = kits_legacy_redirect_url( (array) wp_unslash( $_GET ), admin_url( $pagenow ) );

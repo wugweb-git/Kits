@@ -15,7 +15,7 @@
  *  kits_datecard()       a highlighted date as a calendar page (timelines, deadlines) time.kit-datecard
  *  kits_datecard_word()  a timeline step with no date yet, on the same calendar page   span.kit-datecard--undated
  *  kits_timeline()       milestones as a timeline: calendar pages, states, connectors   ol.kit-dateline
- *  kits_milestone_state() a milestone's state (past, present, ongoing, future, undated), Asia/Kolkata
+ *  kits_milestone_state() a milestone's state (past, present, ongoing, future, undated), in the site's time zone
  *  kits_filter_dropdown() one filter as a dropdown: a button with a checkbox list (several choices, counts)
  *  kits_sort_dropdown()  "Sort" as a dropdown of links (one choice)
  *  kits_filter_bar()     the filters in one row (dropdowns, Sort on the right), a "Filters" sheet on phones, and the
@@ -112,16 +112,34 @@ if ( ! function_exists( 'kits_eyebrow' ) ) {
  *   class       extra li classes kept from the content (is-shown, ...); attrs: extra li attributes as HTML
  *
  * States: past, present, ongoing, future, and undated (no date set: never a made-up date or an empty calendar).
- * The state comes from the date, compared in Asia/Kolkata, unless the milestone sets one.
+ * The state comes from the date, compared in the site's time zone (kits_timezone), unless the milestone sets one.
  */
 
 /**
- * Today in Asia/Kolkata, as Y-m-d (filterable for tests: kits_timeline_today).
+ * The time zone dates and times are read in: the site's own (Settings, General) unless the kits_timezone filter gives
+ * another (a time zone name or a DateTimeZone).
+ *
+ * @return DateTimeZone
+ */
+function kits_timezone() {
+	$tz = apply_filters( 'kits_timezone', wp_timezone() );
+	if ( $tz instanceof DateTimeZone ) {
+		return $tz;
+	}
+	try {
+		return new DateTimeZone( (string) $tz );
+	} catch ( Exception $e ) {
+		return wp_timezone();
+	}
+}
+
+/**
+ * Today in the site's time zone (kits_timezone), as Y-m-d (filterable for tests: kits_timeline_today).
  *
  * @return string
  */
 function kits_timeline_today() {
-	$today = ( new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Kolkata' ) ) )->format( 'Y-m-d' );
+	$today = ( new DateTimeImmutable( 'now', kits_timezone() ) )->format( 'Y-m-d' );
 	return (string) apply_filters( 'kits_timeline_today', $today );
 }
 
@@ -160,11 +178,11 @@ function kits_milestone_range( array $m ) {
 
 /**
  * A milestone's state: past, present, ongoing, future or undated. An editorial override (state) wins; otherwise the
- * date decides, in Asia/Kolkata: a range (end) that holds today is ongoing, a day (or month, year) that is today is
+ * date decides, in the site's time zone: a range (end) that holds today is ongoing, a day (or month, year) that is today is
  * present, before today past, after today future. With no date: present when it is the current step, else undated.
  *
  * @param array  $m     Milestone.
- * @param string $today Y-m-d (default: today in Asia/Kolkata).
+ * @param string $today Y-m-d (default: today in the site's time zone).
  * @return string
  */
 function kits_milestone_state( array $m, $today = '' ) {
@@ -216,7 +234,7 @@ function kits_milestone_state_label( $state ) {
  */
 function kits_datecard( $when, $variant = '', $state = '' ) {
 	unset( $variant ); // one size everywhere (owner, 13 Nov 2026: "same geometry everywhere").
-	$m                      = is_array( $when ) ? $when : array( 'date' => is_numeric( $when ) ? wp_date( 'Y-m-d', (int) $when, new DateTimeZone( 'Asia/Kolkata' ) ) : (string) $when );
+	$m                      = is_array( $when ) ? $when : array( 'date' => is_numeric( $when ) ? wp_date( 'Y-m-d', (int) $when, kits_timezone() ) : (string) $when );
 	list( $start, , $prec ) = kits_milestone_range( $m );
 	if ( '' === $start && ! is_array( $when ) && ! is_numeric( $when ) ) {
 		$ts = strtotime( (string) $when . ' 12:00' );

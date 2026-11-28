@@ -39,7 +39,7 @@ function kits_demo_panel( $suffix = '' ) {
 	$o   .= $h( '4 Filter bar (dropdowns, Sort) · 5 Active filters' ) . kits_filter_bar( kits_filter_dropdown( 'Kind', 'kind', array( array( 'Act', 'act', true, 9 ), array( 'Rule', 'rule', false, 7 ), array( 'Judgment', 'judgment', false, 1 ) ) ) . kits_filter_dropdown( 'Category', 'category', array( array( 'Rabies', 'rabies', false, 3 ), array( 'Wildlife', 'wildlife', false, 5 ) ) ), array( array( 'Kind: Act', '#' ) ), '#', kits_sort_dropdown( array( array( 'Newest first', '#', true ), array( 'Oldest first', '#', false ) ) ) );
 	$o   .= $h( '6 Badge' ) . '<div class="kit-tags">' . kits_badge( 'Verified', 'verified' ) . kits_badge( 'Not yet confirmed', 'unconfirmed' ) . kits_badge( 'Featured', 'featured' ) . kits_badge( 'Sponsored', 'sponsored' ) . kits_badge( 'Advertisement', 'ad' ) . kits_badge( 'Closed', 'closed' ) . kits_badge( 'New', 'new' ) . '</div>';
 	$mi   = fn( $ico, $text ) => '<span class="kit-meta-item"><span class="kit-ico kit-ico--' . $ico . '" aria-hidden="true"></span>' . $text . '</span>';
-	$o   .= $h( '6b Meta row (date, time, place, author, reading time)' ) . '<p class="kit-meta-row">' . $mi( 'calendar', '<time datetime="2026-10-18">18 Oct 2026</time>' ) . $mi( 'clock', '3 min read' ) . $mi( 'map-pin', 'Pune' ) . $mi( 'user', 'Posted by Riverside' ) . '</p>'
+	$o   .= $h( '6b Meta row (date, time, place, author, reading time)' ) . '<p class="kit-meta-row">' . $mi( 'calendar', '<time datetime="2026-10-18">18 Oct 2026</time>' ) . $mi( 'clock', '3 min read' ) . $mi( 'map-pin', 'Riverton' ) . $mi( 'user', 'Posted by Riverside' ) . '</p>'
 		. '<p class="kit-demo-note">One meta row for every such line: text 12 / 13 / 14px at 0 / 768 / 1200 (<code>--kit-meta-size</code>, "Meta" in the editor), weight 500, the muted colour; icons 16px; 6px icon to text, 16px between items. A date inside a sentence keeps the sentence\'s own text.</p>';
 	$o   .= $h( '7 Eyebrow · 8 Count' ) . '<p>' . kits_eyebrow( 'Resources' ) . '</p><p>Act ' . kits_count( 1234 ) . '</p>';
 	$o   .= $h( '9 Segmented control' ) . '<nav class="kit-segment" aria-label="Demo"><a href="#" aria-current="true">A–Z</a><a href="#">Most details first</a></nav>';
@@ -62,7 +62,7 @@ function kits_demo_panel( $suffix = '' ) {
 	$o   .= $h( '12 Checkbox' ) . '<label class="kit-checkbox"><input type="checkbox"> <span>Unchecked (consent starts unchecked)</span></label><label class="kit-checkbox"><input type="checkbox" checked> <span>Checked</span></label><label class="kit-checkbox"><input type="checkbox" aria-invalid="true"> <span>Invalid</span></label>';
 	$o   .= $h( '13 Form status' ) . '<div class="kit-form-status">Something went wrong. Your details are still here — try again.</div><div class="kit-form-status is-success">Message sent.</div>';
 	$o   .= $h( '14 Banner' ) . '<p>A cover-block pattern (kits-by-wugweb/banner): 16:5 wide, 4:3 on phones. Insert it from Editor → Patterns.</p>';
-	$o   .= $h( '15 Breadcrumb' ) . '<nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li><a href="#">Directory</a></li><li><span aria-current="page">Kerala</span></li></ol></nav>';
+	$o   .= $h( '15 Breadcrumb' ) . '<nav class="kit-crumbs" aria-label="Breadcrumb"><ol><li><a href="#">Home</a></li><li><a href="#">Directory</a></li><li><span aria-current="page">Example</span></li></ol></nav>';
 	$dd   = array( array( 'Act', 'act', false, 9 ), array( 'Rule', 'rule', false, 7 ), array( 'Judgment', 'judgment', false, 1 ) );
 	$open = fn( $html ) => preg_replace( array( '/class="kit-dd( [^"]*)?"/', '/(class="kit-dd-panel[^"]*"[^>]*?) hidden(="[^"]*")?/' ), array( 'class="kit-dd$1 is-open"', '$1' ), $html, 1 );
 	$o   .= $h( '16 Filter dropdown: closed · chosen · open' ) . '<div class="kit-tags kit-demo-dd">' . kits_filter_dropdown( 'Kind', 'kind', $dd )
@@ -122,7 +122,7 @@ function kits_demo_buttons() {
 		}
 		$o .= '<p class="kit-demo-btns-row"><span class="kit-demo-btns-label">Content</span>'
 			. '<a class="kit-btn" href="/demo/">Icon + label</a>'
-			. '<a class="kit-btn kit-btn--secondary" href="tel:+910000000000">Call</a>'
+			. '<a class="kit-btn kit-btn--secondary" href="tel:+10000000000">Call</a>'
 			. '<a class="kit-btn kit-btn--ghost" href="https://example.org/">Leaves the site</a>'
 			. '<a class="kit-btn kit-btn--secondary kit-btn--label" href="/demo/">Label only</a>'
 			. '<a class="kit-btn kit-btn--icon" href="/search/" aria-label="Search">' . $ico( 'search' ) . '</a>'

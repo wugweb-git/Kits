@@ -39,9 +39,13 @@ function sourceweb_news_title_tail( $title, $publisher = '' ) {
 	$t   = trim( (string) $title );
 	$key = static fn( $s ) => preg_replace( '/[^a-z0-9]/', '', preg_replace( '/^the(?=.{4})/', '', strtolower( (string) $s ) ) );
 	$pub = $key( $publisher );
+	// "X news" tails: the generic ones, then the market's own places (sourceweb_market) and any whole tails a site's publishers use (sourceweb_title_tail_words).
+	$places  = array_merge( array( 'World', 'City', 'Latest', 'Breaking' ), sourceweb_market()['places'] );
+	$extra   = sourceweb_site_words( 'sourceweb_title_tail_words' ); // whole tails a site's publishers use
+	$tail_re = '/\s+[|\-\x{2013}\x{2014}]\s+(?:(?:' . implode( '|', array_map( 'preg_quote', $places ) ) . ')\s+news|news|watch|videos?|trending|blogs?|photos?' . ( $extra ? '|' . implode( '|', array_map( 'preg_quote', $extra ) ) : '' ) . ')\s*$/iu';
 	do {
 		$before = $t;
-		$t      = rtrim( preg_replace( '/\s+[|\-\x{2013}\x{2014}]\s+(?:(?:India|World|City|Mumbai|Delhi|Bengaluru|Kolkata|Chennai|Hyderabad|Pune|Lucknow|Latest|Breaking|Akashvani)\s+news|news|watch|videos?|trending|blogs?|photos?|scc times)\s*$/iu', '', $t ) );
+		$t      = rtrim( preg_replace( $tail_re, '', $t ) );
 		if ( strlen( $pub ) >= 4 && preg_match( '/^(.{20,}?)\s+([|\-\x{2013}\x{2014}])\s+([^|\-\x{2013}\x{2014}]+)$/u', $t, $m ) ) {
 			$tail = $key( $m[3] );
 			if ( $tail === $pub || ( '|' === $m[2] && 0 === strpos( $tail, $pub ) ) ) {

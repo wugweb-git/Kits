@@ -10,12 +10,12 @@
  *   animal-writes/listing-services       services, animals helped, areas served, languages
  *   animal-writes/listing-organisation   established, incorporated, head of the organisation
  *   animal-writes/listing-profiles       small icon links: Instagram, Facebook, X, YouTube, LinkedIn, Google
- *   animal-writes/listing-support        Donate, Volunteer, Adopt; UPI with a copy button
+ *   animal-writes/listing-support        Donate, Volunteer, Adopt; a payment ID with a copy button
  *   animal-writes/listing-photos         the organisation's own photos (never stock or CC images)
  *
  * Rows are "Label: value" (definition lists). Critical details the listing lacks (phone, email, website, address, opening
  * hours, services, registration) are never hidden: "Data not yet available" with a link to suggest an update. Separators between parts of a value are CSS, never typed. Expiry is
- * worked out at render time from today's date in India, not stored. docs/listing-template.md (not in this repo) describes each block.
+ * worked out at render time from today's date in the site's time zone, not stored. docs/listing-template.md (not in this repo) describes each block.
  *
  * @package directoryweb
  */
@@ -83,7 +83,7 @@ function directoryweb_listing_na( $id, $field = '' ) {
 		. ( function_exists( 'kits_report_url' ) ? ' <a class="aw-facts-suggest" href="' . esc_url( kits_report_url( $id, $field ) ) . '" rel="nofollow">' . esc_html__( 'Suggest an update', 'directoryweb' ) . '</a>' : '' );
 }
 
-/** "valid until <date>", or "expired <date>" in the warning colour once the date has passed (today, India). */
+/** "valid until <date>", or "expired <date>" in the warning colour once the date has passed (today, in the site's time zone). */
 function directoryweb_listing_validity( $date ) {
 	$date = trim( (string) $date );
 	if ( '' === $date || ! strtotime( $date ) ) {
@@ -251,7 +251,7 @@ function directoryweb_block_listing_location( $a, $id ) {
 
 function directoryweb_block_listing_services( $a, $id ) {
 	if ( ! directoryweb_listing_here( $id ) ) {
-		return function_exists( 'aw_item_editor_preview' ) ? aw_item_editor_preview( 'Services: services, animals helped, areas served, languages' ) : '';
+		return function_exists( 'aw_item_editor_preview' ) ? aw_item_editor_preview( 'Services: services, ' . strtolower( directoryweb_label( 'animals' ) ) . ', areas served, languages' ) : '';
 	}
 	$names = directoryweb_listing_service_names( $id );
 	$svc   = $names ? esc_html( implode( ', ', $names ) ) : esc_html( directoryweb_lf( $id, 'aw_services' ) );
@@ -338,7 +338,7 @@ function directoryweb_block_listing_support( $a, $id ) {
 	}
 	$rel  = directoryweb_listing_rel( $id );
 	$btns = '';
-	// No money anywhere (owner, 31 Oct 2026): no Donate link and no UPI ID on listings; the stored values stay, unused.
+	// No money anywhere (owner, 31 Oct 2026): no Donate link and no payment ID on listings; the stored values stay, unused.
 	foreach ( array( 'aw_volunteer_url' => array( 'name', __( 'Volunteer', 'directoryweb' ) ), 'aw_adopt_url' => array( 'home', __( 'Adopt', 'directoryweb' ) ) ) as $k => $l ) {
 		if ( directoryweb_lf( $id, $k ) ) {
 			$btns .= '<a class="kit-btn kit-btn--secondary" href="' . esc_url( directoryweb_lf( $id, $k ) ) . '" rel="' . esc_attr( $rel ) . '" target="_blank" data-act="' . esc_attr( substr( $k, 3 ) ) . '">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</a>';
@@ -403,15 +403,20 @@ function directoryweb_listing_sources_html( $id ) {
 
 /* ---------- 18 Claim: only while not claimed (claimed = verified) ---------- */
 
-add_filter(
-	'render_block_animal-writes/listing-help',
-	function ( $html, $block, $instance ) {
-		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
-		return get_post_meta( $id, 'aw_verified', true ) ? '' : $html;
-	},
-	10,
-	3
-);
+/**
+ * Hides a claim card block ("Is this your organisation?") on a verified listing. DirectoryWeb registers it for no block: a
+ * site attaches it to the claim card block of its own templates, for example
+ * `add_filter( 'render_block_my-site/claim-card', 'directoryweb_claim_card_render', 10, 3 );`.
+ *
+ * @param string        $html     The block's HTML.
+ * @param array         $block    Parsed block.
+ * @param WP_Block|null $instance The block instance.
+ * @return string
+ */
+function directoryweb_claim_card_render( $html, $block = array(), $instance = null ) {
+	$id = (int) ( ( $instance instanceof WP_Block ? $instance->context['postId'] ?? null : null ) ?? get_the_ID() );
+	return get_post_meta( $id, 'aw_verified', true ) ? '' : $html;
+}
 
 /* ---------- Clean-up on the profile ---------- */
 

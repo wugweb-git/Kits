@@ -24,6 +24,8 @@ add_filter(
 				'animals'          => 'Animals helped',
 				'animals_help'     => 'Comma separated, e.g. dogs, cats, cattle, birds',
 				'category_example' => 'Animal shelter',
+				'external_profile' => 'ngobase.org profile',
+				'payment_id'       => 'UPI ID',
 			)
 		);
 	}
@@ -57,3 +59,26 @@ add_action(
 
 /** Animal Writes' claim form also holds the AWBI dates (moved from Kits Core's KITS_FF_DATES in Kits Core 1.4.1). */
 add_filter( 'directoryweb_ff_dates', static fn( $d ) => array_values( array_unique( array_merge( (array) $d, array( 'l_awbi_rec', 'l_awbi_ren', 'l_awbi_valid' ) ) ) ) );
+
+// Phone numbers on this site are Indian: +91, ten digits not starting with 0, saved as "+91 98765 43210" (the plugin's own
+// fallback; with Kits Core active its rule is used).
+add_filter(
+	'directoryweb_phone_settings',
+	fn( $s ) => array_merge(
+		(array) $s,
+		array(
+			'code'    => '+91',
+			'pattern' => '/^[1-9]\d{9}$/',
+			'group'   => 5,
+		)
+	)
+);
+
+// The "Is this your organisation?" card of the listing templates is hidden once the listing is verified (it was a hook inside
+// DirectoryWeb's listing-template.php, on the block's saved name animal-writes/listing-help, which stays in existing content).
+add_filter(
+	'render_block_animal-writes/listing-help',
+	fn( $html, $block = array(), $instance = null ) => function_exists( 'directoryweb_claim_card_render' ) ? directoryweb_claim_card_render( $html, $block, $instance ) : $html,
+	10,
+	3
+);

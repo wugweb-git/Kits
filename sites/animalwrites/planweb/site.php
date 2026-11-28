@@ -43,6 +43,15 @@ add_filter(
 	}
 );
 
+// Entry times on this site are Indian Standard Time, whatever zone Settings, General holds: the calendar feed (calendar.ics)
+// keeps writing them in Asia/Kolkata, as it did when PlanWeb fixed that zone itself.
+add_filter(
+	'planweb_feed_timezone',
+	function () {
+		return 'Asia/Kolkata';
+	}
+);
+
 // News and Directory are imported in bulk (hundreds a month): off in the site schedule until ticked.
 add_filter(
 	'planweb_site_skip_types',

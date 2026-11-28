@@ -68,7 +68,7 @@ function sourceweb_enrich_icon( $src, $lid = 0 ) {
 function sourceweb_enrich_sources_html( $sources, $lid = 0 ) {
 	$out = array();
 	foreach ( (array) $sources as $s ) {
-		$when  = ! empty( $s['fetched_at'] ) ? wp_date( 'j M Y, g:i a', strtotime( $s['fetched_at'] ) ) . ' IST' : '';
+		$when  = ! empty( $s['fetched_at'] ) ? wp_date( 'j M Y, g:i a', strtotime( $s['fetched_at'] ) ) . ' ' . sourceweb_market()['tz_label'] : '';
 		$title = trim( ( $s['url'] ?? '' ) . ( $when ? ' · ' . $when : '' ), ' ·' );
 		$inner = sourceweb_enrich_icon( $s, $lid ) . ' <span>' . esc_html( $s['name'] ?? '' ) . '</span>';
 		$out[] = ! empty( $s['url'] )

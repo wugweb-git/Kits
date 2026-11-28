@@ -408,3 +408,19 @@ function insightweb_si_page_metrics( array $paths = array(), int $days = 28 ): a
 	}
 	return $out;
 }
+
+/**
+ * insightweb_si_page_metrics() for a given set of paths, asked in chunks so the IN list stays short. An empty set gives an
+ * empty result (insightweb_si_page_metrics() with no paths means every page).
+ *
+ * @param string[] $paths Site paths.
+ * @param int      $days  Days to the day before today.
+ * @return array<string, array{clicks: int, impr: int, pos: float|null}>
+ */
+function insightweb_si_page_metrics_for( array $paths, int $days = 28 ): array {
+	$out = array();
+	foreach ( array_chunk( array_values( array_unique( array_map( 'strval', $paths ) ) ), 500 ) as $chunk ) {
+		$out += insightweb_si_page_metrics( $chunk, $days );
+	}
+	return $out;
+}

@@ -139,7 +139,7 @@
         },
         {
             "key": "field_aw_listing_upi",
-            "label": "UPI ID",
+            "label": "Payment ID",
             "name": "aw_upi",
             "aria-label": "",
             "type": "text",

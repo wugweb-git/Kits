@@ -248,11 +248,12 @@ function sourceweb_source_og_image( $page ) {
 	if ( preg_match( '#(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})#', $page, $yt ) ) {
 		return 'https://i.ytimg.com/vi/' . $yt[1] . '/hqdefault.jpg';
 	}
-	// PIB: every release declares the same site picture; the release's own first photo is the item's (owner, 18 Oct 2026).
-	if ( preg_match( '#^https?://(www\.)?pib\.gov\.in/#i', $page ) ) {
-		$r = wp_remote_get( $page, array( 'timeout' => 15, 'user-agent' => SOURCEWEB_BROWSER_UA ) ); // a browser's agent: PIB refuses bot-style ones
+	// A press-release host the site named (sourceweb_release_hosts): every release declares the same site picture, so the release's own first photo is the item's (owner, 18 Oct 2026).
+	$rel = sourceweb_release_host_of( $page );
+	if ( $rel && '' !== $rel['image'] ) {
+		$r = wp_remote_get( $page, array( 'timeout' => 15, 'user-agent' => SOURCEWEB_BROWSER_UA ) ); // a browser's agent: such hosts refuse bot-style ones
 		$h = is_wp_error( $r ) ? '' : (string) wp_remote_retrieve_body( $r );
-		return preg_match( '#<img[^>]+src=["\'](https://static\.pib\.gov\.in/WriteReadData/userfiles/image/[^"\']+)#i', $h, $m ) ? esc_url_raw( $m[1] ) : '';
+		return preg_match( $rel['image'], $h, $m ) ? esc_url_raw( $m[1] ) : '';
 	}
 	// Link-preview crawlers first (social sites and many publishers give them the real picture), then a browser.
 	foreach ( array( 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'Twitterbot/1.0', SOURCEWEB_BROWSER_UA ) as $ua ) { // then a browser (owner, 17 Oct 2026)
@@ -812,7 +813,8 @@ function sourceweb_cc0_score( $x, $word, $injury ) {
 	$s += $x['w'] >= $x['h'] * 1.2 ? 10 : ( $x['w'] >= $x['h'] ? 4 : 0 );
 	$s += $x['w'] >= 1600 ? 3 : 0;
 	$s += preg_match( '/\b(?:' . $word . ')\b/i', $x['title'] ) ? 5 : 0;
-	$s += preg_match( '/\b(india|indian|kerala|delhi|mumbai|bengal|karnataka|rajasthan|assam|goa|tamil|nepal)\b/i', $text ) ? 4 : 0;
+	$places = sourceweb_site_words( 'sourceweb_photo_place_words' ); // place names a site's photos should show (none by default)
+	$s     += $places && preg_match( '/\b(' . implode( '|', array_map( 'preg_quote', $places ) ) . ')\b/i', $text ) ? 4 : 0;
 	return $s;
 }
 

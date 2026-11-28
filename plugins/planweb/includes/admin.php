@@ -475,7 +475,7 @@ function planweb_form( $e, string $month ) {
 	wp_nonce_field( 'planweb_save_' . (int) $e['id'] );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	$rows = array(
-		'date'    => array( __( 'Date', 'planweb' ), '<input type="date" name="date" id="planweb-date" required value="' . esc_attr( $e['date'] ) . '"> <label for="planweb-time" class="screen-reader-text">' . esc_html__( 'Time', 'planweb' ) . '</label><input type="time" name="time" id="planweb-time" value="' . esc_attr( $e['time'] ) . '"> <span class="description">' . esc_html__( 'Time is optional (IST).', 'planweb' ) . '</span>' ),
+		'date'    => array( __( 'Date', 'planweb' ), '<input type="date" name="date" id="planweb-date" required value="' . esc_attr( $e['date'] ) . '"> <label for="planweb-time" class="screen-reader-text">' . esc_html__( 'Time', 'planweb' ) . '</label><input type="time" name="time" id="planweb-time" value="' . esc_attr( $e['time'] ) . '"> <span class="description">' . esc_html__( 'Time is optional (site time).', 'planweb' ) . '</span>' ),
 		'title'   => array( __( 'Title', 'planweb' ), '<input type="text" name="title" id="planweb-title" class="regular-text" required maxlength="120" value="' . esc_attr( $e['title'] ) . '">' ),
 		'note'    => array( __( 'Note', 'planweb' ), '<textarea name="note" id="planweb-note" rows="3" class="large-text">' . esc_textarea( $e['note'] ) . '</textarea><p class="description">' . esc_html__( 'No email addresses, names or phone numbers.', 'planweb' ) . '</p>' ),
 		'type'    => array( __( 'Type', 'planweb' ), planweb_select( 'type', PLANWEB_TYPES, $e['type'] ) ),

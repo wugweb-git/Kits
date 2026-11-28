@@ -10,6 +10,13 @@
 	if ( ! cfg || ! tools ) {
 		return;
 	}
+
+	// The words and the postal code rule come from the site (the filters directoryweb_map_text and directoryweb_map_postal).
+	var text = cfg.text || {};
+	var postal = cfg.postal || {};
+	function t( key, fallback ) {
+		return 'string' === typeof text[ key ] ? text[ key ] : fallback;
+	}
 	var filters = JSON.parse( tools.getAttribute( 'data-filters' ) || '{}' );
 	var mapBox = document.querySelector( '.aw-dir-map' );
 	var mapEl = mapBox.querySelector( '.aw-dir-map-canvas' );
@@ -99,7 +106,7 @@
 		var type = ( data && data.types[ p.t ] ) || '';
 		return '<p class="aw-map-pop-name"><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a></p>' +
 			'<p class="aw-map-pop-meta">' + esc( [ type, p.d ].filter( Boolean ).join( ' · ' ) ) + '</p>' +
-			( Number( p.a ) ? '<p class="aw-map-pop-approx">Approximate location (area, PIN or district centre)</p>' : '' );
+			( Number( p.a ) ? '<p class="aw-map-pop-approx">' + esc( t( 'approx', 'Approximate location' ) ) + '</p>' : '' );
 	}
 
 	function openMap() {
@@ -189,7 +196,7 @@
 	var out = near.querySelector( '.aw-near-results' );
 	var realPin = near.querySelector( '.aw-near-pin' ); // absent unless the site turned the PIN code lookup on
 	var pin = realPin || { value: '', focus: function () {} };
-	var pinHint = realPin ? ' Enter a PIN code instead.' : '';
+	var pinHint = realPin ? t( 'code_hint', ' Enter a postal code instead.' ) : '';
 	var km = near.querySelector( '.aw-near-km' );
 	var last = null;
 
@@ -220,14 +227,14 @@
 			html += '<p class="aw-near-head">None within ' + res.km + ' km' + ( res.origin ? ' of ' + esc( res.origin ) : '' ) + '.</p>';
 		}
 		if ( res.in_district && res.in_district.length ) {
-			html += '<p class="aw-near-head">In your district (location approximate)' + ( res.in_district_count > res.in_district.length ? ': first ' + res.in_district.length + ' of ' + res.in_district_count : '' ) + '</p><ul class="aw-near-list">';
+			html += '<p class="aw-near-head">' + esc( t( 'in_area', 'In your area (location approximate)' ) ) + ( res.in_district_count > res.in_district.length ? ': first ' + res.in_district.length + ' of ' + res.in_district_count : '' ) + '</p><ul class="aw-near-list">';
 			res.in_district.forEach( function ( p ) {
 				html += '<li><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a><br><span class="aw-near-meta">' + esc( [ types[ p.t ], p.d ].filter( Boolean ).join( ' · ' ) ) + '</span></li>';
 			} );
 			html += '</ul>';
 		}
 		if ( res.district && res.district.url ) {
-			html += '<p class="aw-near-fallback"><a href="' + esc( res.district.url ) + '">All organisations in ' + esc( res.district.name ) + ' district' + ( res.district.count ? ' (' + res.district.count + ')' : '' ) + '</a></p>';
+			html += '<p class="aw-near-fallback"><a href="' + esc( res.district.url ) + '">' + esc( t( 'all_in', 'All organisations in {name}' ) ).replace( '{name}', function () { return esc( res.district.name ); } ) + ( res.district.count ? ' (' + res.district.count + ')' : '' ) + '</a></p>';
 		}
 		out.innerHTML = html;
 		if ( map && window.maplibregl ) {
@@ -246,7 +253,7 @@
 			return r.json().then( function ( j ) { return { ok: r.ok, j: j }; } );
 		} ).then( function ( x ) {
 			if ( ! x.ok ) {
-				out.textContent = ( x.j && x.j.message ) || 'That did not work. Try a PIN code.';
+				out.textContent = ( x.j && x.j.message ) || t( 'failed', 'That did not work.' );
 				return;
 			}
 			show( x.j );
@@ -254,7 +261,7 @@
 	}
 
 	// From the Home "Find help near you" block (aw.js): the location it was given, kept in this tab only, lists the
-	// nearest at once; { pin: 1 } (location refused there) puts the cursor in the PIN code field. Read once, then cleared.
+	// nearest at once; { pin: 1 } (location refused there) puts the cursor in the postal code field. Read once, then cleared.
 	var handed = null;
 	try {
 		handed = JSON.parse( sessionStorage.getItem( 'aw_near' ) || 'null' );
@@ -289,13 +296,13 @@
 
 	form.addEventListener( 'submit', function ( e ) {
 		e.preventDefault();
-		var v = pin.value.replace( /\D/g, '' );
-		if ( /^[1-9]\d{5}$/.test( v ) ) {
+		var v = postal.digits ? pin.value.replace( /\D/g, '' ) : pin.value.trim();
+		if ( '' !== v && ( ! postal.pattern || new RegExp( postal.pattern ).test( v ) ) ) {
 			ask( { pin: v } );
 		} else if ( last ) {
 			ask( last );
 		} else {
-			out.textContent = realPin ? 'Enter a 6-digit PIN code, or use your location.' : 'Use your location.';
+			out.textContent = realPin ? t( 'code_needed', 'Enter a postal code, or use your location.' ) : 'Use your location.';
 			pin.focus();
 		}
 	} );

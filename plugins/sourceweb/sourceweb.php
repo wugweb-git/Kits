@@ -75,6 +75,8 @@ if ( ! defined( 'SOURCEWEB_KW_ROLE_INCLUDE' ) ) {
 
 // Which content type plays which role (news, library, campaign, opportunity, listing, press): the site answers through a filter, never named here.
 require_once __DIR__ . '/includes/compat/post-type-roles.php';
+// The market (country, language, time zone) and the lists a site supplies through filters; plain functions, no WordPress needed.
+require_once __DIR__ . '/includes/sources/market.php';
 // The host and publisher helpers first, before the check: the site layer and other plugins call sourceweb_host() and sourceweb_publishers().
 require_once __DIR__ . '/includes/sources/sourcing-basics.php';
 // The issuer label too (no dependency): the site layer's Library item box and card chips call sourceweb_issuer_short() and sourceweb_issuer_box().

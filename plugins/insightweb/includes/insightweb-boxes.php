@@ -74,14 +74,11 @@ function insightweb_rest_box( WP_REST_Request $request ) {
 			)
 		);
 	}
-	ob_start();
-	call_user_func( $boxes[ $key ][1] );
-	$html = (string) ob_get_clean();
 	return rest_ensure_response(
 		array(
 			'key'    => $key,
 			'title'  => $boxes[ $key ][0],
-			'blocks' => insightweb_html_blocks( $html ),
+			'blocks' => insightweb_box_blocks( $key, $boxes[ $key ][1] ), // The heavy boxes come from insightweb-cache.php when the stored data has not changed.
 		)
 	);
 }

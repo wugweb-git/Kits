@@ -600,13 +600,18 @@ function insightweb_si_request_type_rank( int $id ): int {
  * @return array<int, array{path: string, id: int, links_in: int|null, impr: int, reason: string}>
  */
 function insightweb_si_request_list( int $n = 10 ): array {
-	$key    = 'aw_si_request_' . $n . '_' . gmdate( 'Ymd' ); // one list a day: each row looks up its page (url_to_postid)
-	$cached = get_transient( $key );
+	// Kept as an option, valid while the stored data is unchanged (insightweb-cache.php), and built again in the background by the
+	// Dashboard job: each row looks up its page (url_to_postid), which a viewer should not wait for. It was a transient keyed by the
+	// date, so every new day (and every object cache flush) made the first viewer build it.
+	$name   = 'request_' . $n;
+	$cached = function_exists( 'insightweb_cache_get' ) ? insightweb_cache_get( $name ) : null;
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
 	$list = insightweb_si_request_build( $n );
-	set_transient( $key, $list, DAY_IN_SECONDS );
+	if ( function_exists( 'insightweb_cache_set' ) ) {
+		insightweb_cache_set( $name, $list );
+	}
 	return $list;
 }
 
@@ -640,7 +645,8 @@ function insightweb_si_request_build( int $n ): array {
 			$rows[ $p ]['links_in'] = $r['id'] ? ( $by[ $r['id'] ] ?? 0 ) : null;
 		}
 	}
-	foreach ( insightweb_si_page_metrics( array(), 28 ) as $page => $m ) {
+	// Only the not-indexed pages' figures (the sums of a page are the same whichever other pages are asked for).
+	foreach ( insightweb_si_page_metrics_for( array_keys( $rows ), 28 ) as $page => $m ) {
 		if ( isset( $rows[ $page ] ) ) {
 			$rows[ $page ]['impr'] = (int) ( $m['impr'] ?? 0 );
 		}

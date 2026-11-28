@@ -959,7 +959,7 @@ function directoryweb_settings_payload(): array {
 			'facts'       => array(
 				directoryweb_fact( __( 'Content types that carry a place', 'directoryweb' ), defined( 'DIRECTORYWEB_PLACE_TYPES' ) ? implode( ', ', DIRECTORYWEB_PLACE_TYPES ) : '' ),
 				/* translators: %s: number. */
-				directoryweb_fact( __( 'District common names', 'directoryweb' ), defined( 'DIRECTORYWEB_DISTRICT_COMMON_NAMES' ) ? sprintf( __( '%s names', 'directoryweb' ), $num( count( DIRECTORYWEB_DISTRICT_COMMON_NAMES ) ) ) : '' ),
+				directoryweb_fact( __( 'District common names', 'directoryweb' ), directoryweb_district_common_names() ? sprintf( __( '%s names', 'directoryweb' ), $num( count( directoryweb_district_common_names() ) ) ) : '' ),
 				/* translators: %s: number. */
 				directoryweb_fact( __( 'Cities found in text', 'directoryweb' ), defined( 'DIRECTORYWEB_PLACE_DETECT_CITIES' ) ? sprintf( __( '%s cities', 'directoryweb' ), $num( count( DIRECTORYWEB_PLACE_DETECT_CITIES ) ) ) : '' ),
 			),

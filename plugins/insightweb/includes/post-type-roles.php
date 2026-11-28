@@ -151,3 +151,89 @@ function insightweb_sql_list( array $types ): string {
 	}
 	return implode( ',', $quoted );
 }
+
+/**
+ * A site path ('/news/') from a URL on this site, or '' for another host, the home page or a plain-permalink address.
+ *
+ * @param string $url Absolute URL.
+ */
+function insightweb_url_site_path( string $url ): string {
+	$parts = wp_parse_url( $url );
+	$home  = wp_parse_url( home_url( '/' ) );
+	if ( ! is_array( $parts ) || ! is_array( $home ) || ( isset( $parts['host'] ) && isset( $home['host'] ) && strtolower( (string) $parts['host'] ) !== strtolower( (string) $home['host'] ) ) ) {
+		return '';
+	}
+	if ( ! empty( $parts['query'] ) ) {
+		return ''; // plain permalinks: no address of its own.
+	}
+	$path = (string) ( $parts['path'] ?? '' );
+	$base = (string) ( $home['path'] ?? '/' );
+	if ( '/' !== $base && 0 === strpos( $path, $base ) ) {
+		$path = '/' . substr( $path, strlen( $base ) );
+	}
+	return '' === $path || '/' === $path ? '' : $path;
+}
+
+/**
+ * The site's hub addresses, from the site itself: the blog page, and the archive of every public content type that has one.
+ * Neutral default for the crawl and PageSpeed samples; a site names its own through their filters.
+ *
+ * @return string[] Site paths with a leading slash.
+ */
+function insightweb_site_hub_paths(): array {
+	$out  = array();
+	$blog = (int) get_option( 'page_for_posts' );
+	if ( $blog && function_exists( 'get_permalink' ) ) {
+		$out[] = insightweb_url_site_path( (string) get_permalink( $blog ) );
+	}
+	if ( function_exists( 'get_post_types' ) && function_exists( 'get_post_type_archive_link' ) ) {
+		foreach ( (array) get_post_types( array( 'public' => true, '_builtin' => false ), 'names' ) as $type ) {
+			$link = get_post_type_archive_link( (string) $type );
+			if ( $link ) {
+				$out[] = insightweb_url_site_path( (string) $link );
+			}
+		}
+	}
+	return array_values( array_unique( array_filter( $out, 'strlen' ) ) );
+}
+
+/**
+ * The archive path of the content type that plays a role ('/news/'), or '' when the role has no type or the type has no archive.
+ *
+ * @param string $role Role name.
+ */
+function insightweb_role_archive_path( string $role ): string {
+	$type = insightweb_type( $role );
+	if ( '' === $type || ! function_exists( 'get_post_type_archive_link' ) ) {
+		return '';
+	}
+	$link = get_post_type_archive_link( $type );
+	return $link ? insightweb_url_site_path( (string) $link ) : '';
+}
+
+/**
+ * The address prefixes of the News items and archive, which share topic phrases by nature. Filter insightweb_si_news_paths
+ * (default: the archive of the news type, if the site has one).
+ *
+ * @return string[]
+ */
+function insightweb_si_news_paths(): array {
+	$path = insightweb_role_archive_path( 'news' );
+	$out  = apply_filters( 'insightweb_si_news_paths', '' !== $path ? array( $path ) : array() );
+	return is_array( $out ) ? array_values( array_filter( array_map( 'strval', $out ), 'strlen' ) ) : array();
+}
+
+/**
+ * Whether a path starts with one of the prefixes. An empty list never matches.
+ *
+ * @param string   $path     Site path.
+ * @param string[] $prefixes Prefixes such as /news/.
+ */
+function insightweb_path_in( string $path, array $prefixes ): bool {
+	foreach ( $prefixes as $prefix ) {
+		if ( '' !== (string) $prefix && 0 === strpos( $path, (string) $prefix ) ) {
+			return true;
+		}
+	}
+	return false;
+}

@@ -51,9 +51,10 @@ function sourceweb_find_by_source( $post_type, $url ) {
 	if ( $ids ) {
 		return (int) $ids[0];
 	}
-	// PIB: the same release under another address (PressReleasePage / PressReleaseDetail, reg and lang) is a duplicate.
-	$prid = function_exists( 'sourceweb_src_pib_prid' ) ? sourceweb_src_pib_prid( $url ) : '';
-	if ( '' === $prid || sourceweb_is_type( $post_type, 'listing' ) ) {
+	// A press release of a host the site named (filter sourceweb_release_hosts) under another address is a duplicate.
+	$prid = function_exists( 'sourceweb_src_release_id' ) ? sourceweb_src_release_id( $url ) : '';
+	$rel  = sourceweb_release_host_of( $url );
+	if ( '' === $prid || ! $rel || sourceweb_is_type( $post_type, 'listing' ) ) {
 		return 0;
 	}
 	$ids = get_posts(
@@ -61,7 +62,7 @@ function sourceweb_find_by_source( $post_type, $url ) {
 			'post_type'      => sourceweb_item_types(),
 			'post_status'    => array( 'publish', 'pending', 'draft', 'private', 'future', 'trash' ),
 			'meta_key'       => 'aw_source_url', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- needed here and bounded; see the surrounding code.
-			'meta_value'     => '^https?://([a-z0-9-]+\\.)*pib\\.gov\\.in/.*[?&][Pp][Rr][Ii][Dd]=' . $prid . '([^0-9]|$)', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- needed here and bounded; see the surrounding code.
+			'meta_value'     => '^https?://([a-z0-9-]+\\.)*' . preg_quote( $rel['host'] ) . '/.*[?&]' . preg_replace_callback( '/[a-z]/i', static fn( $c ) => '[' . strtoupper( $c[0] ) . strtolower( $c[0] ) . ']', $rel['id_param'] ) . '=' . $prid . '([^0-9]|$)', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- needed here and bounded; see the surrounding code.
 			'meta_compare'   => 'REGEXP',
 			'fields'         => 'ids',
 			'posts_per_page' => 1,
@@ -323,8 +324,8 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	}
 	// Library documents: what it is (judgment, order, notification...) and, for judgments, the court.
 	if ( $is_library ) {
-		// The Library type is a tag; with none from the worker, a government press release (PIB) is an Official release.
-		$kind = ( array_intersect( array_map( 'sanitize_title', $tags ), array_keys( SOURCEWEB_LEGAL_KINDS ) ) ? '' : ( 'pib' === $req->get_param( 'source_type' ) ? 'official-release' : '' ) );
+		// The Library type is a tag; with none from the worker, a press release of a host the site named (sourceweb_release_hosts) takes that host's kind.
+		$kind = ( array_intersect( array_map( 'sanitize_title', $tags ), array_keys( SOURCEWEB_LEGAL_KINDS ) ) ? '' : sourceweb_release_kind( (string) $req->get_param( 'source_type' ) ) );
 		foreach ( array_merge( $kind ? array( $kind ) : array(), array_intersect( array_map( 'sanitize_title', $tags ), array_keys( SOURCEWEB_LEGAL_KINDS ) ) ) as $k ) {
 			if ( ! term_exists( $k, 'post_tag' ) ) {
 				wp_insert_term( SOURCEWEB_LEGAL_KINDS[ $k ] ?? $k, 'post_tag', array( 'slug' => $k ) );

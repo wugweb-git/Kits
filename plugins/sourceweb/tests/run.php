@@ -39,6 +39,11 @@ function wp_strip_all_tags( $s ) {
  * @param mixed  $value Value.
  */
 function apply_filters( $tag, $value = null ) {
+	if ( empty( $GLOBALS['sw_test_neutral'] ) ) { // the Animal Writes site layer's filters (below), unless a test asks for the plugin alone
+		foreach ( $GLOBALS['sw_test_hooks'][ $tag ] ?? array() as $cb ) {
+			$value = call_user_func( $cb, $value );
+		}
+	}
 	if ( 'sourceweb_post_type_roles' === $tag ) {
 		return $GLOBALS['sw_test_roles'] ?? array(
 			'news'        => 'aw_news',
@@ -52,6 +57,27 @@ function apply_filters( $tag, $value = null ) {
 	}
 	return $value;
 }
+/**
+ * Registers a filter callback (the site layer's market file calls this).
+ *
+ * @param string   $tag Filter name.
+ * @param callable $cb  Callback.
+ */
+function add_filter( $tag, $cb ) {
+	$GLOBALS['sw_test_hooks'][ $tag ][] = $cb;
+}
+// The Animal Writes site layer's market and word lists (sites/animalwrites/sourceweb/includes/market.php): the tests on this
+// site's live data (the fixtures) run with its values, like the role map above. The neutral tests at the end switch them off.
+$sw_site_market = dirname( __DIR__, 3 ) . '/sites/animalwrites/sourceweb/includes/market.php';
+is_file( $sw_site_market ) && require $sw_site_market;
+/** Stub: the site locale (a test sets sw_test_locale). */
+function get_locale() {
+	return $GLOBALS['sw_test_locale'] ?? 'en_US';
+}
+/** Stub: the site time zone (a test sets sw_test_tz). */
+function wp_timezone_string() {
+	return $GLOBALS['sw_test_tz'] ?? 'UTC';
+}
 // The keyword role bits SourceWeb defines in sourceweb.php (InsightWeb's own file no longer carries them).
 foreach ( array( 'ROLE_INCLUDE' => 1, 'ROLE_ANIMAL' => 32, 'ROLE_CONTEXT' => 64, 'ROLE_EXCLUDE' => 128, 'ROLE_SEARCH' => 256, 'ROLE_PRESS' => 512, 'ROLE_CATEGORY' => 1024 ) as $sw_name => $sw_bit ) {
 	defined( 'SOURCEWEB_KW_' . $sw_name ) || define( 'SOURCEWEB_KW_' . $sw_name, $sw_bit );
@@ -59,6 +85,7 @@ foreach ( array( 'ROLE_INCLUDE' => 1, 'ROLE_ANIMAL' => 32, 'ROLE_CONTEXT' => 64,
 defined( 'SOURCEWEB_KW_SOURCING_ROLES' ) || define( 'SOURCEWEB_KW_SOURCING_ROLES', SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_ANIMAL | SOURCEWEB_KW_ROLE_CONTEXT | SOURCEWEB_KW_ROLE_EXCLUDE | SOURCEWEB_KW_ROLE_SEARCH | SOURCEWEB_KW_ROLE_CATEGORY );
 defined( 'SOURCEWEB_KW_WORKER_ROLES' ) || define( 'SOURCEWEB_KW_WORKER_ROLES', SOURCEWEB_KW_SOURCING_ROLES | SOURCEWEB_KW_ROLE_PRESS );
 require dirname( __DIR__, 2 ) . '/insightweb/includes/keyword-model.php';
+require dirname( __DIR__ ) . '/includes/sources/market.php';
 require dirname( __DIR__ ) . '/includes/sources/sources-model.php';
 require dirname( __DIR__ ) . '/includes/keywords/keywords-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
@@ -453,13 +480,13 @@ aw_t( false !== strpos( $rules, 'sourceweb_rules_live()' ) && false !== strpos( 
 aw_t( false !== strpos( $rules, "'admin.php' !== \$pagenow" ), 'the phase 3 switch works on the page\'s new address' );
 
 // ---- PIB release number: one release, several addresses (duplicate check) ----
-aw_t( '2320896' === sourceweb_src_pib_prid( 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2320896' ), 'PIB PressReleasePage gives its PRID' );
-aw_t( '2320896' === sourceweb_src_pib_prid( 'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2320896&reg=17&lang=1' ), 'PIB PressReleaseDetail with reg and lang gives the same PRID' );
-aw_t( '2320896' === sourceweb_src_pib_prid( 'https://pib.gov.in/PressReleaseIframePage.aspx?prid=2320896' ), 'lower-case prid on pib.gov.in' );
-aw_t( '' === sourceweb_src_pib_prid( 'https://example.com/PressReleasePage.aspx?PRID=2320896' ), 'other hosts give no PRID' );
-aw_t( '' === sourceweb_src_pib_prid( 'https://notpib.gov.in/x?PRID=2320896' ), 'a look-alike host gives no PRID' );
-aw_t( '' === sourceweb_src_pib_prid( 'https://www.pib.gov.in/allRel.aspx' ), 'a PIB page without PRID gives none' );
-aw_t( '' === sourceweb_src_pib_prid( 'https://www.pib.gov.in/x.aspx?PRID=12a' ), 'a PRID that is not a number gives none' );
+aw_t( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2320896' ), 'PIB PressReleasePage gives its PRID' );
+aw_t( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2320896&reg=17&lang=1' ), 'PIB PressReleaseDetail with reg and lang gives the same PRID' );
+aw_t( '2320896' === sourceweb_src_release_id( 'https://pib.gov.in/PressReleaseIframePage.aspx?prid=2320896' ), 'lower-case prid on pib.gov.in' );
+aw_t( '' === sourceweb_src_release_id( 'https://example.com/PressReleasePage.aspx?PRID=2320896' ), 'other hosts give no PRID' );
+aw_t( '' === sourceweb_src_release_id( 'https://notpib.gov.in/x?PRID=2320896' ), 'a look-alike host gives no PRID' );
+aw_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/allRel.aspx' ), 'a PIB page without PRID gives none' );
+aw_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/x.aspx?PRID=12a' ), 'a PRID that is not a number gives none' );
 
 require __DIR__ . '/rules-tests.php'; // phase 3 (Rules)
 require __DIR__ . '/retire-tests.php'; // phase 4 (Retire)
@@ -683,6 +710,8 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname
 aw_t( array( 'rules.php' ) === $named, 'the plugin code names none of the six post types (only the ACF group key in rules.php): ' . implode( ', ', $named ) );
 $p_ds = (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment.php' ) . (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment-cleanup.php' );
 aw_t( false === strpos( $p_ds, 'AWBI' ) && false === strpos( $p_ds, 'Darpan' ), 'the plugin\'s enrichment names no AWBI or NGO Darpan (they are the site layer\'s)' );
+
+require __DIR__ . '/market-tests.php'; // the market: neutral defaults and the string scan
 
 echo ( $fails ? "FAILED: $fails of $count\n" : "OK: $count checks\n" );
 exit( $fails ? 1 : 0 );

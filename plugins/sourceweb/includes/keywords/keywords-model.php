@@ -75,6 +75,18 @@ function sourceweb_src_phase_after_p2_rollback( $backup, $current, $partial ) {
 }
 
 /**
+ * The query of a keyword's Google News search, as the workers make it: the keyword in quotes, then the market's query term
+ * when the site has one (sourceweb_market).
+ *
+ * @param string $kw Keyword.
+ * @return string
+ */
+function sourceweb_kw_search_query( $kw ) {
+	$term = sourceweb_market()['query_term'];
+	return '"' . $kw . '"' . ( '' !== $term ? ' ' . $term : '' );
+}
+
+/**
  * A search's feed id, as the workers make it (gnews-kw-<slug>).
  *
  * @param string $term Search words.
@@ -96,7 +108,7 @@ function sourceweb_kw_ascii( $s ) {
 
 /**
  * The open-web Google News searches among the sources (owner's decision 2: the ones limited to one site stay feeds):
- * source id => keyword label ("Google News – animal welfare India" → "animal welfare").
+ * source id => keyword label ("Google News – dog bites <term>" → "dog bites", the term being the market's query term).
  *
  * @param array $sources aw_sources.sources.
  * @return array<string, string>
@@ -110,10 +122,11 @@ function sourceweb_kw_open_searches( array $sources ) {
 		if ( '' !== sourceweb_src_search_site( (string) $s['url'] ) || ! empty( $s['keyword_id'] ) ) {
 			continue;
 		}
-		$label = trim( (string) preg_replace( array( '/^\s*Google News\s*[–—-]\s*/u', '/\s+India\s*$/i' ), '', (string) ( $s['name'] ?? '' ) ) );
+		$term  = sourceweb_market()['query_term'];
+		$label = trim( (string) preg_replace( array_merge( array( '/^\s*Google News\s*[–—-]\s*/u' ), '' !== $term ? array( '/\s+' . preg_quote( $term, '/' ) . '\s*$/i' ) : array() ), '', (string) ( $s['name'] ?? '' ) ) );
 		if ( '' === $label ) {
 			parse_str( (string) parse_url( (string) $s['url'], PHP_URL_QUERY ), $q ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- pure function
-			$label = trim( (string) preg_replace( '/\bwhen:\S+|\bIndia\b|["()]/i', ' ', (string) ( $q['q'] ?? '' ) ) );
+			$label = trim( (string) preg_replace( '/\bwhen:\S+|' . ( '' !== $term ? '\b' . preg_quote( $term, '/' ) . '\b|' : '' ) . '["()]/i', ' ', (string) ( $q['q'] ?? '' ) ) );
 		}
 		$label = trim( (string) preg_replace( '/\s+/', ' ', $label ) );
 		if ( '' !== insightweb_si_norm( $label ) ) { // a search with no words of its own stays a feed
@@ -709,7 +722,7 @@ function sourceweb_kw_v1_searches( array $sources, array $include ) {
 			continue;
 		}
 		$id = sourceweb_kw_feed_id( $kw );
-		$q  = sourceweb_kw_norm_q( 'https://news.google.com/rss/search?q=' . rawurlencode( '"' . $kw . '" India' ) );
+		$q  = sourceweb_kw_norm_q( 'https://news.google.com/rss/search?q=' . rawurlencode( sourceweb_kw_search_query( $kw ) ) );
 		if ( isset( $out[ $id ] ) || isset( $qs[ $q ] ) ) {
 			continue;
 		}
@@ -745,7 +758,7 @@ function sourceweb_kw_v2_searches( array $sources, array $payload ) {
 		}
 	}
 	foreach ( $all as $s ) {
-		$q = isset( $s['url'] ) ? sourceweb_kw_norm_q( (string) $s['url'] ) : sourceweb_kw_norm_q( 'https://news.google.com/rss/search?q=' . rawurlencode( '"' . $s['q'] . '" India' ) );
+		$q = isset( $s['url'] ) ? sourceweb_kw_norm_q( (string) $s['url'] ) : sourceweb_kw_norm_q( 'https://news.google.com/rss/search?q=' . rawurlencode( sourceweb_kw_search_query( (string) $s['q'] ) ) );
 		if ( isset( $out[ $s['feed'] ] ) || isset( $qs[ $q ] ) ) {
 			continue;
 		}

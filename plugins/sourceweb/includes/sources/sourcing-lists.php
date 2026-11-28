@@ -1,7 +1,7 @@
 <?php
 /**
  * Sourcing, the one place for what the workers fetch (S3, 8 Oct 2026): the feeds (News feeds: RSS and Google News
- * queries, Library sources: AWBI, PIB, Gazette, courts, and Opportunity sources), their form and saves, the Press
+ * queries, Library sources, and Opportunity sources), their form and saves, the Press
  * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are the Kits shell's
  * (sourceweb-ui.php).
  *
@@ -17,9 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Google News RSS URL for a search query (India, English). */
+/** Google News RSS URL for a search query, in the market's edition (sourceweb_market: the site's language and country by default). */
 function sourceweb_gnews_url( $query ) {
-	return 'https://news.google.com/rss/search?q=' . rawurlencode( trim( $query ) ) . '&hl=en-IN&gl=IN&ceid=IN:en';
+	$m = sourceweb_market();
+	return 'https://news.google.com/rss/search?q=' . rawurlencode( trim( $query ) ) . '&hl=' . rawurlencode( $m['hl'] ) . '&gl=' . rawurlencode( $m['country'] ) . '&ceid=' . str_replace( '%3A', ':', rawurlencode( $m['ceid'] ) );
 }
 
 /** The query inside a Google News RSS URL, or ''. */

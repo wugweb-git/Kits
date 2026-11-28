@@ -239,7 +239,7 @@ function insightweb_si_focus_health( bool $in_a, bool $in_b ): string {
 }
 
 /**
- * The content class of a page, from its post type and path: resource, library, campaign, news, directory or other.
+ * The content class of a page, from its post type and path (insightweb_post_type_roles, then insightweb_si_page_class_paths): library, campaign, news, directory, a class the site names, or other.
  * Used by the canonical-owner ladder.
  *
  * @param string $path      Page path (e.g. /resources/rabies/).
@@ -257,20 +257,18 @@ function insightweb_si_page_class( string $path, string $post_type ): string {
 		return $map[ $post_type ];
 	}
 	$path = strtolower( $path );
-	if ( false !== strpos( $path, '/resources/' ) || false !== strpos( $path, '/resource/' ) ) {
-		return 'resource';
-	}
-	if ( 0 === strpos( $path, '/news/' ) ) {
-		return 'news';
-	}
-	if ( 0 === strpos( $path, '/directory/' ) ) {
-		return 'directory';
-	}
-	if ( 0 === strpos( $path, '/library/' ) ) {
-		return 'library';
-	}
-	if ( 0 === strpos( $path, '/campaign' ) ) {
-		return 'campaign';
+	// Path-based classes, in order: class => patterns. A pattern is a path prefix; one that starts with * matches anywhere
+	// in the path. None unless a site names them (filter insightweb_si_page_class_paths).
+	foreach ( (array) apply_filters( 'insightweb_si_page_class_paths', array() ) as $class => $patterns ) {
+		foreach ( (array) $patterns as $pattern ) {
+			$pattern = strtolower( (string) $pattern );
+			if ( '' === $pattern ) {
+				continue;
+			}
+			if ( '*' === $pattern[0] ? ( strlen( $pattern ) > 1 && false !== strpos( $path, substr( $pattern, 1 ) ) ) : 0 === strpos( $path, $pattern ) ) {
+				return (string) $class;
+			}
+		}
 	}
 	return 'other';
 }

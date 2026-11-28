@@ -61,7 +61,7 @@ function sourceweb_same_story_fold( $keep, $url, $publisher, $text = '', $model 
 	if ( '' !== $text ) {
 		global $wpdb;
 		$before = (string) get_post_field( 'post_excerpt', $keep, 'raw' );
-		$now    = current_time( 'mysql' ); // IST, the site's time zone
+		$now    = current_time( 'mysql' ); // the site's time zone
 		if ( '' !== $summary && $summary !== $before ) {
 			$hist   = array_values( array_filter( (array) get_post_meta( $keep, 'aw_summary_history', true ) ) );
 			$hist[] = array(

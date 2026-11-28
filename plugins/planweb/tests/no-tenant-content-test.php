@@ -25,6 +25,14 @@ eval( $m[0] ); // phpcs:ignore Squiz.PHP.Eval -- only this one function, to call
 $slugs = array_column( planweb_services(), 'slug' );
 chk( array( 'fluentcrm', 'social-posts' ) === $slugs, 'no filter: only the services any site has (' . implode( ', ', $slugs ) . ')' );
 
+// A fresh site: the feed writes times in the site's own zone, with no India default.
+function wp_timezone_string() { return 'Europe/Paris'; }
+require $dir . '/includes/feed-model.php';
+chk( 'Europe/Paris' === planweb_feed_timezone() && ! defined( 'PLANWEB_FEED_TZ' ), 'no filter: the feed zone is the site zone, not a fixed one' );
+$GLOBALS['F']['planweb_feed_timezone'] = array( fn( $v ) => 'Asia/Tokyo' );
+chk( 'Asia/Tokyo' === planweb_feed_timezone(), 'the filter planweb_feed_timezone overrides it' );
+$GLOBALS['F']['planweb_feed_timezone'] = array();
+
 $site = dirname( $dir, 2 ) . '/sites/animalwrites/planweb/site.php';
 $src  = (string) file_get_contents( $site );
 preg_match( "/add_filter\(\s*'planweb_services',.*\n\);\n/s", $src, $f );
@@ -35,7 +43,7 @@ $slugs = array_column( planweb_services(), 'slug' );
 chk( array( 'fluentcrm', 'social-posts', 'meta-business-suite', 'buffer', 'metricool', 'postiz' ) === $slugs, 'site layer: its four tools return (' . implode( ', ', $slugs ) . ')' );
 
 $bad = array();
-$re  = '/Animal|Metricool|Postiz|Meta Business Suite|Buffer|\b\d{1,2} (?:Oct|Nov) 2026/';
+$re  = '/Animal|Metricool|Postiz|Meta Business Suite|Buffer|\b\d{1,2} (?:Oct|Nov) 2026|Kolkata|\bIST\b|\+91|\x{20B9}|\bINR\b|\bIndia|en-IN|animalwrites|AWBI|FCRA/u';
 $it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
 foreach ( $it as $file ) {
 	$p = str_replace( '\\', '/', (string) $file );
@@ -56,7 +64,7 @@ foreach ( $it as $file ) {
 		}
 	} elseif ( 'readme.txt' === $rel ) {
 		foreach ( file( $p ) as $i => $l ) {
-			if ( preg_match( '/Animal|Metricool|Postiz|Meta Business Suite/', $l, $mm ) ) {
+			if ( preg_match( '/Animal|Metricool|Postiz|Meta Business Suite|Kolkata|\bIST\b|\+91|\x{20B9}|\bINR\b|\bIndia|en-IN|animalwrites\.in/u', $l, $mm ) ) {
 				$bad[] = $rel . ':' . ( $i + 1 ) . ' ' . $mm[0];
 			}
 		}

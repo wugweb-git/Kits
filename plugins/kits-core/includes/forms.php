@@ -218,6 +218,7 @@ function kits_form_back( $fallback ) {
  * @return string
  */
 function kits_form_open( $form, $attrs = array() ) {
+	kits_core_use_script( 'kits-core-forms' );
 	$GLOBALS['kits_form_copies'][ $form ] = ( $GLOBALS['kits_form_copies'][ $form ] ?? 0 ) + 1; // the same form twice on a page (a page's own and the footer's).
 	$state                                = kits_form_state( $form );
 	$altcha                               = (string) ( $attrs['data-altcha'] ?? '' ); // "invisible": the check runs on send, no check box
@@ -458,9 +459,9 @@ function kits_form_validate( $rules, $values, $labels, $messages = array() ) {
 			} elseif ( 'email' === $rule && ( ! is_email( $v ) || strlen( $v ) > 254 ) ) {
 				$errors[ $field ] = $messages[ $field ]['email'] ?? 'Enter a full email address, like you@example.com';
 			} elseif ( 'phone' === $rule && '' === kits_clean_phone( $v ) ) {
-				$errors[ $field ] = $messages[ $field ]['phone'] ?? 'Enter a 10-digit phone number, like 98765 43210';
-			} elseif ( 'pin' === $rule && ! preg_match( '/^[1-9][0-9]{5}$/', $v ) ) {
-				$errors[ $field ] = $messages[ $field ]['pin'] ?? 'Enter a 6-digit PIN code, like 682011';
+				$errors[ $field ] = $messages[ $field ]['phone'] ?? kits_phone_settings( 'form' )['message'];
+			} elseif ( 'pin' === $rule && ! preg_match( kits_postal_code_settings()['regex'], $v ) ) {
+				$errors[ $field ] = $messages[ $field ]['pin'] ?? kits_postal_code_settings()['message'];
 			} elseif ( 'url' === $rule && ! wp_http_validate_url( kits_clean_url( $v ) ) ) {
 				$errors[ $field ] = $messages[ $field ]['url'] ?? 'Enter a web address, like https://example.org';
 			} elseif ( str_starts_with( $rule, 'max:' ) && mb_strlen( (string) $v ) > (int) substr( $rule, 4 ) ) {

@@ -12,19 +12,117 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * The phone calling code the site's numbers carry, as "+NN" (or '' when numbers are kept as typed). None by default: a
+ * site sets it with the kits_phone_country_code filter ("+44", "44" and "+44 " all read the same).
+ *
+ * @return string
+ */
+function kits_phone_country_code() {
+	$digits = preg_replace( '/\D+/', '', (string) apply_filters( 'kits_phone_country_code', '' ) );
+	return '' === $digits ? '' : '+' . $digits;
+}
+
+/**
+ * How a site's phone numbers are read, saved and worded. Neutral defaults: no calling code, 6 to 15 digits, no grouping,
+ * one plain message. A site changes them with the kits_phone_settings filter (code is the calling code's filter's result).
+ *
+ * @param string $context Where the number is checked ('form' for the site's own forms, 'fluentforms' for Fluent Forms): a site may differ.
+ * @return array{code:string,pattern:string,group:int,example:string,message:string,message_mobile:string,message_number:string}
+ */
+function kits_phone_settings( $context = 'form' ) {
+	$s = array(
+		'code'           => kits_phone_country_code(), // "+NN" or ''.
+		'pattern'        => '/^\d{6,15}$/', // The national number's digits, with delimiters.
+		'group'          => 0, // Saved as "+NN 12345 67890": digits in the first group (0: no grouping).
+		'example'        => '', // The field's placeholder.
+		'message'        => 'Enter a valid phone number',
+		'message_mobile' => 'Enter a valid phone number', // Fluent Forms: a mobile number (phone, WhatsApp).
+		'message_number' => 'Enter a valid phone number', // Fluent Forms: any other number.
+	);
+	$f = (array) apply_filters( 'kits_phone_settings', $s, $context );
+	return array_merge( $s, $f );
+}
+
+/**
+ * A phone number's national digits (the calling code and a leading 0 dropped when the site has a calling code), or ''
+ * when it is not a valid number for the site.
+ *
+ * @param string $v       The phone number as typed.
+ * @param string $context 'form' or 'fluentforms' (see kits_phone_settings()).
+ * @return string
+ */
+function kits_phone_national( $v, $context = 'form' ) {
+	$d    = preg_replace( '/\D+/', '', (string) $v );
+	$s    = kits_phone_settings( $context );
+	$re   = (string) $s['pattern'];
+	$code = ltrim( (string) $s['code'], '+' );
+	if ( '' !== $code && '' !== $d ) {
+		if ( 0 === strpos( $d, $code ) && preg_match( $re, substr( $d, strlen( $code ) ) ) ) {
+			return substr( $d, strlen( $code ) );
+		}
+		if ( '0' === $d[0] && preg_match( $re, substr( $d, 1 ) ) ) {
+			return substr( $d, 1 );
+		}
+	}
+	return preg_match( $re, $d ) ? $d : '';
+}
+
+/**
+ * The phone rule as the browser reads it (forms.js): the calling code's digits and the number pattern as a JavaScript
+ * regular expression source.
+ *
+ * @param string $context See kits_phone_settings().
+ * @return array{code:string,pattern:string}
+ */
+function kits_phone_js_rule( $context = 'form' ) {
+	$s = kits_phone_settings( $context );
+	return array(
+		'code'    => ltrim( (string) $s['code'], '+' ),
+		'pattern' => (string) preg_replace( '/^\/(.*)\/[a-z]*$/s', '$1', (string) $s['pattern'] ),
+	);
+}
+
+/**
+ * The postal code field's rules and words. Neutral by default (a short code of letters, digits, spaces and hyphens, no
+ * lookup); a site sets its own with the kits_postal_code_settings filter.
+ *
+ * @return array{label:string,placeholder:string,inputmode:string,maxlength:int,pattern:string,regex:string,message:string,lookup:bool}
+ */
+function kits_postal_code_settings() {
+	$s = array(
+		'label'       => 'Postal code',
+		'placeholder' => '',
+		'inputmode'   => '', // 'numeric' for digit-only codes.
+		'maxlength'   => 12,
+		'pattern'     => '', // The HTML pattern attribute ('' for none).
+		'regex'       => '/^[A-Za-z0-9][A-Za-z0-9 \-]{1,9}[A-Za-z0-9]$/', // The server rule, with delimiters.
+		'message'     => 'Enter a valid postal code',
+		'lookup'      => false, // Whether the site's script fills the place fields from the code.
+	);
+	return array_merge( $s, (array) apply_filters( 'kits_postal_code_settings', $s ) );
+}
+
+/**
  * Field definitions: key => label, type, icon, placeholder, attrs, rules, messages, required.
  * A site sets its own example values with the kits_field_dict filter.
  *
  * @return array
  */
 function kits_field_dict() {
+	$ph    = kits_phone_settings( 'form' );
+	$js    = kits_phone_js_rule( 'form' );
 	$phone = array(
-		'autocomplete'   => 'tel',
-		'inputmode'      => 'tel',
-		'maxlength'      => 16,
-		'data-rule'      => 'phone',
-		'data-msg-phone' => 'Enter a 10-digit phone number, like 98765 43210',
+		'autocomplete'       => 'tel',
+		'inputmode'          => 'tel',
+		'maxlength'          => 16,
+		'data-rule'          => 'phone',
+		'data-msg-phone'     => $ph['message'],
+		'data-phone-pattern' => $js['pattern'],
 	);
+	if ( '' !== $js['code'] ) {
+		$phone['data-phone-code'] = $js['code'];
+	}
+	$pc    = kits_postal_code_settings();
 	$d     = array(
 		'name'         => array(
 			'label'       => 'Your name',
@@ -58,22 +156,22 @@ function kits_field_dict() {
 			'label'       => 'Phone',
 			'type'        => 'tel',
 			'icon'        => 'phone',
-			'placeholder' => '98765 43210',
+			'placeholder' => $ph['example'],
 			'attrs'       => $phone,
 			'rules'       => array( 'phone' ),
 			'messages'    => array(
 				'required' => 'Enter your phone number',
-				'phone'    => 'Enter a 10-digit phone number, like 98765 43210',
+				'phone'    => $ph['message'],
 			),
 		),
 		'whatsapp'     => array(
 			'label'       => 'WhatsApp',
 			'type'        => 'tel',
 			'icon'        => 'brand-whatsapp',
-			'placeholder' => '98765 43210',
+			'placeholder' => $ph['example'],
 			'attrs'       => $phone,
 			'rules'       => array( 'phone' ),
-			'messages'    => array( 'phone' => 'Enter a 10-digit phone number, like 98765 43210' ),
+			'messages'    => array( 'phone' => $ph['message'] ),
 		),
 		'organisation' => array(
 			'label'       => 'Organisation',
@@ -92,16 +190,19 @@ function kits_field_dict() {
 			'messages' => array( 'required' => 'Choose your role' ),
 		),
 		'pincode'      => array(
-			'label'       => 'PIN code',
+			'label'       => $pc['label'],
 			'icon'        => 'map-pin',
-			'placeholder' => '682011',
-			'attrs'       => array(
-				'inputmode'        => 'numeric',
-				'maxlength'        => 6,
-				'autocomplete'     => 'postal-code',
-				'pattern'          => '[1-9][0-9]{5}',
-				'data-pin-lookup'  => '1',
-				'data-msg-pattern' => 'Enter a 6-digit PIN code, like 682011',
+			'placeholder' => $pc['placeholder'],
+			'attrs'       => array_filter(
+				array(
+					'inputmode'        => $pc['inputmode'],
+					'maxlength'        => $pc['maxlength'],
+					'autocomplete'     => 'postal-code',
+					'pattern'          => $pc['pattern'],
+					'data-pin-lookup'  => $pc['lookup'] ? '1' : '',
+					'data-msg-pattern' => $pc['message'],
+				),
+				fn( $v ) => '' !== (string) $v
 			),
 			'rules'       => array( 'pin' ),
 		),
@@ -119,7 +220,7 @@ function kits_field_dict() {
 		),
 		'area'         => array(
 			'label'       => 'Area or locality',
-			'placeholder' => 'Edappally',
+			'placeholder' => '',
 			'attrs'       => array(
 				'autocomplete' => 'address-level3',
 				'maxlength'    => 120,
@@ -198,18 +299,13 @@ function kits_dict_rules( $fields, $required = array() ) {
 }
 
 /**
- * A phone number as 10 digits (a leading +91 or 0 is dropped), or '' when it is not one.
+ * A phone number as the site's national digits (the calling code and a leading 0 dropped when the site has a calling
+ * code; see kits_phone_settings()), or '' when it is not a valid number.
  *
  * @param string $v The phone number as typed.
  */
 function kits_clean_phone( $v ) {
-	$d = preg_replace( '/\D/', '', (string) $v );
-	if ( 12 === strlen( $d ) && str_starts_with( $d, '91' ) ) {
-		$d = substr( $d, 2 );
-	} elseif ( 11 === strlen( $d ) && str_starts_with( $d, '0' ) ) {
-		$d = substr( $d, 1 );
-	}
-	return 10 === strlen( $d ) ? $d : '';
+	return kits_phone_national( $v, 'form' );
 }
 
 /**
@@ -273,6 +369,7 @@ function kits_form_nonce_json() {
  * @return string
  */
 function kits_disclosure( $id, $label, $content, $variant = '', $group = '' ) {
+	kits_core_use_script( 'kits-core-forms' );
 	$open = ! empty( $_GET['aw_err'] ) && false !== strpos( $content, 'aria-invalid' ); // phpcs:ignore WordPress.Security.NonceVerification -- reopen after a failed plain POST
 	return '<details class="kit-disclosure" id="' . esc_attr( $id ) . '"' . ( $group ? ' data-group="' . esc_attr( $group ) . '"' : '' ) . ( $open ? ' open' : '' ) . '>'
 		. '<summary class="kit-btn' . ( $variant ? ' kit-btn--' . esc_attr( $variant ) : '' ) . '"><span class="kit-disclosure-open">' . esc_html( $label ) . '</span><span class="kit-disclosure-close">Close</span></summary>'
@@ -288,6 +385,7 @@ function kits_disclosure( $id, $label, $content, $variant = '', $group = '' ) {
  * @return string
  */
 function kits_form_steps( $steps, $submit ) {
+	kits_core_use_script( 'kits-core-forms' );
 	$steps = array_values( $steps );
 	$n     = count( $steps );
 	$out   = '<div class="kit-steps" data-steps="' . (int) $n . '">';

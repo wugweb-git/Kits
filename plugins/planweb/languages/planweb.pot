@@ -274,7 +274,7 @@ msgid "Time"
 msgstr ""
 
 #: includes/admin.php:478
-msgid "Time is optional (IST)."
+msgid "Time is optional (site time)."
 msgstr ""
 
 #: includes/admin.php:479
@@ -1435,7 +1435,7 @@ msgid "Nothing on this calendar is posted or sent: it is the team’s plan."
 msgstr ""
 
 #: src/index.js:664
-msgid "Optional (IST)."
+msgid "Optional (site time)."
 msgstr ""
 
 #: src/index.js:735

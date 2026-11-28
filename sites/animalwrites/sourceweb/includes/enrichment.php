@@ -28,11 +28,15 @@ add_filter(
 				$out['awbi'] = array( 'AWBI', 'awbi.gov.in', true, 'The AWBI address already on the listing' );
 			}
 			$out[ $key ] = $row;
+			if ( 'listing' === $key ) { // India Post sat right after the listing's own details (moved out of SourceWeb, 28 Nov 2026).
+				$out['india_post'] = array( 'India Post (PIN codes)', 'postalpincode.in', true, 'Clean-up pass: the district and state of the listing\'s own PIN code' );
+			}
 		}
 		return $out + array_diff_key(
 			array(
-				'darpan' => array( 'NGO Darpan', 'ngodarpan.gov.in', true, 'Legal details (only where the page can be read without a CAPTCHA)' ),
-				'awbi'   => array( 'AWBI', 'awbi.gov.in', true, 'The AWBI address already on the listing' ),
+				'darpan'     => array( 'NGO Darpan', 'ngodarpan.gov.in', true, 'Legal details (only where the page can be read without a CAPTCHA)' ),
+				'awbi'       => array( 'AWBI', 'awbi.gov.in', true, 'The AWBI address already on the listing' ),
+				'india_post' => array( 'India Post (PIN codes)', 'postalpincode.in', true, 'Clean-up pass: the district and state of the listing\'s own PIN code' ),
 			),
 			$out
 		);

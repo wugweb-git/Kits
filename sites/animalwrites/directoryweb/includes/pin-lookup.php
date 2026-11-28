@@ -251,3 +251,29 @@ add_filter(
 		return $out;
 	}
 );
+
+// Near me: the words and the PIN rule the map script used to carry itself (assets/js/dir-map.js).
+add_filter(
+	'directoryweb_map_text',
+	fn( $t ) => array_merge(
+		(array) $t,
+		array(
+			'approx'      => 'Approximate location (area, PIN or district centre)',
+			'in_area'     => 'In your district (location approximate)',
+			'all_in'      => 'All organisations in {name} district',
+			'failed'      => 'That did not work. Try a PIN code.',
+			'code_hint'   => ' Enter a PIN code instead.',
+			'code_needed' => 'Enter a 6-digit PIN code, or use your location.',
+		)
+	)
+);
+add_filter(
+	'directoryweb_map_postal',
+	fn( $r ) => array_merge(
+		(array) $r,
+		array(
+			'digits'  => true,
+			'pattern' => '^[1-9]\\d{5}$',
+		)
+	)
+);

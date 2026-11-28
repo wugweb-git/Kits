@@ -284,27 +284,55 @@ function mailweb_imap_parse_fetch( array $untagged ): array {
 /* ---------- Headers and addresses ---------- */
 
 /**
- * A charset's text as UTF-8 (unknown charsets are returned as they are).
+ * Text that is valid UTF-8, whatever came in. A mailbox hands over 8-bit headers and bodies in no declared charset, or
+ * "utf-8" with a stray byte, and one invalid byte makes json_encode() (so the REST answer) fail for the whole message
+ * list. Bytes that are not UTF-8 are read as Windows-1252 when $legacy (no charset declared: the usual Western 8-bit
+ * mail), otherwise each bad byte becomes "?".
+ *
+ * @param string $s      Text.
+ * @param bool   $legacy Read invalid bytes as Windows-1252 instead of dropping them to "?".
+ */
+function mailweb_imap_valid_utf8( string $s, bool $legacy = true ): string {
+	if ( ! preg_match( '/[\x80-\xff]/', $s ) || 1 === preg_match( '//u', $s ) ) {
+		return $s;
+	}
+	if ( function_exists( 'mb_convert_encoding' ) ) {
+		if ( $legacy ) {
+			$r = @mb_convert_encoding( $s, 'UTF-8', 'Windows-1252' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			if ( is_string( $r ) && 1 === preg_match( '//u', $r ) ) {
+				return $r;
+			}
+		}
+		$r = @mb_convert_encoding( $s, 'UTF-8', 'UTF-8' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( is_string( $r ) && 1 === preg_match( '//u', $r ) ) {
+			return $r;
+		}
+	}
+	return (string) preg_replace( '/[\x80-\xff]/', '?', $s );
+}
+
+/**
+ * A charset's text as UTF-8 (unknown charsets are returned as they are, cleaned to valid UTF-8).
  *
  * @param string $s       Text.
  * @param string $charset Charset name.
  */
 function mailweb_imap_to_utf8( string $s, string $charset ): string {
 	$c = strtolower( trim( $charset ) );
-	if ( '' === $c || 'utf-8' === $c || 'utf8' === $c ) {
-		return $s;
+	if ( '' === $c || 'utf-8' === $c || 'utf8' === $c || 'us-ascii' === $c || 'ascii' === $c ) {
+		return mailweb_imap_valid_utf8( $s, '' === $c || 'us-ascii' === $c || 'ascii' === $c );
 	}
 	if ( function_exists( 'mb_convert_encoding' ) ) {
 		try {
 			$r = @mb_convert_encoding( $s, 'UTF-8', $charset ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 			if ( is_string( $r ) ) {
-				return $r;
+				return mailweb_imap_valid_utf8( $r, false );
 			}
 		} catch ( \Throwable $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
 			unset( $e ); // an unknown charset name
 		}
 	}
-	return $s;
+	return mailweb_imap_valid_utf8( $s );
 }
 
 /**
@@ -313,6 +341,7 @@ function mailweb_imap_to_utf8( string $s, string $charset ): string {
  * @param string $v Header value.
  */
 function mailweb_imap_decode_words( string $v ): string {
+	$v = mailweb_imap_valid_utf8( $v ); // raw 8-bit text around the encoded words (the words themselves come out as valid UTF-8)
 	$v = (string) preg_replace( '/(\?=)\s+(=\?)/', '$1$2', $v );
 	return (string) preg_replace_callback(
 		'/=\?([^?\s]+)\?([bBqQ])\?([^?]*)\?=/',
@@ -342,7 +371,7 @@ function mailweb_imap_parse_headers( string $raw ): array {
 			continue;
 		}
 		$name = strtolower( trim( substr( $line, 0, $p ) ) );
-		$val  = trim( substr( $line, $p + 1 ) );
+		$val  = mailweb_imap_valid_utf8( trim( substr( $line, $p + 1 ) ) );
 		if ( ! isset( $out[ $name ] ) ) {
 			$out[ $name ] = $val;
 		} elseif ( in_array( $name, array( 'references', 'in-reply-to' ), true ) ) {
@@ -758,7 +787,7 @@ function mailweb_imap_canonical_folders( array $listed ): array {
 			$out[ $roles[ $role ] ] = array( 'name' => $f['name'], 'special' => $spec[ $role ] );
 			continue;
 		}
-		$leaf = (string) preg_replace( '/[^\w .-]/', '-', (string) preg_replace( '/^INBOX[.\/]/i', '', $f['name'] ) );
+		$leaf = (string) preg_replace( '/[^\w .-]/u', '-', (string) preg_replace( '/^INBOX[.\/]/i', '', $f['name'] ) );
 		$key  = 'INBOX.' . $leaf;
 		for ( $n = 2; isset( $out[ $key ] ); $n++ ) {
 			$key = 'INBOX.' . $leaf . ' ' . $n;

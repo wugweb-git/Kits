@@ -590,7 +590,8 @@ function rankweb_link_store( int $source, array $result ): void {
 	// One writer per item: two views building the same page at once would each delete and then insert, leaving every
 	// row twice. The named lock is the database's own (freed when the connection ends); a second writer just skips,
 	// as the first is writing the same rows.
-	$lock = 'aw_link_store_' . $wpdb->prefix . $source;
+	// MySQL refuses a lock name over 64 characters (and answers NULL, so a long table prefix would never store a row): hash the name.
+	$lock = 'aw_link_store_' . md5( $wpdb->prefix . '|' . $source );
 	if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 0 )', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock.
 		return;
 	}

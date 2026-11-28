@@ -29,7 +29,7 @@ function insightweb_si_rankmath_scores(): array {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read only, cached below.
 	$rows = (array) $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key = 'rank_math_seo_score' AND m.meta_value <> ''" );
-	_prime_post_caches( array_map( 'intval', wp_list_pluck( $rows, 'post_id' ) ), false, false );
+	_prime_post_caches( array_map( 'intval', wp_list_pluck( $rows, 'post_id' ) ), true, false ); // with terms: a permalink with %category% asks for them per post otherwise
 	$out = array();
 	foreach ( $rows as $r ) {
 		$path = insightweb_si_object_path( 'post', (int) $r->post_id );

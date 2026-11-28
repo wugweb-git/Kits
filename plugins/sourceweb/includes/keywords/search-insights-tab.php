@@ -34,10 +34,11 @@ add_action(
 			. '<strong>Keyword impressions</strong>: Search Console impressions for the keyword itself over 28 days. <strong>Page impressions and clicks</strong>: Search Console over the last 28 days and the last 3 months for the published items\' own pages, searches Google hides included. '
 			. 'Items from before 24 Oct 2026 did not record their search: they are counted by the word in their title or summary and marked estimated. Hindi keywords are never searches.</p>';
 		if ( ! $table->has_page_data() ) { // Search Insights has not stored a Search Console run yet, or is switched off
-			$off = function_exists( 'insightweb_si_ready' ) && ! insightweb_si_ready();
+			$off      = function_exists( 'insightweb_si_ready' ) && ! insightweb_si_ready();
+			$run_note = trim( (string) apply_filters( 'sourceweb_search_insights_run_note', '' ) ); // when the daily run is, in words, if a site says (none by default)
 			wp_admin_notice(
 				'<span class="dashicons dashicons-info" aria-hidden="true"></span> '
-				. esc_html( $off ? 'Search Insights is off, so there are no page figures. Settings → Run the daily update starts it again.' : ( $table->page_data_stale() ? 'Search Insights has not had a successful Search Console run in the last 28 days, so there are no current page figures. Check Search Insights → Settings.' : 'Page figures appear after Search Insights\' next daily Search Console run (07:10 IST); the first 30 days fill in over about two runs, the 3 months over about a week.' ) ),
+				. esc_html( $off ? 'Search Insights is off, so there are no page figures. Settings → Run the daily update starts it again.' : ( $table->page_data_stale() ? 'Search Insights has not had a successful Search Console run in the last 28 days, so there are no current page figures. Check Search Insights → Settings.' : 'Page figures appear after Search Insights\' next daily Search Console run' . ( '' !== $run_note ? ' (' . $run_note . ')' : '' ) . '; the first 30 days fill in over about two runs, the 3 months over about a week.' ) ),
 				array( 'type' => 'info', 'additional_classes' => array( 'inline' ) )
 			);
 		}

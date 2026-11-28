@@ -306,3 +306,27 @@ add_filter(
 // India's place data: the Local Government Directory (states and districts) and the district centres.
 add_filter( 'directoryweb_places_file', fn() => dirname( __DIR__ ) . '/data/lgd.json' );
 add_filter( 'directoryweb_district_centroids_file', fn() => dirname( __DIR__ ) . '/data/district-centroids.json' );
+
+// Display names for districts whose Local Government Directory name is not the name people use (owner, 25 Oct 2026: "Angul",
+// not "Anugola"; moved here from DirectoryWeb's places.php unchanged). Official place code => common name. The code, the official
+// name and the URL name stay as they are; matching by name accepts both. Sources: odisha.gov.in/about-us/districts (Odisha),
+// ntr.ap.gov.in, mauganj.nic.in, jamshedpur.nic.in (East Singhbhum).
+add_filter(
+	'directoryweb_district_common_names',
+	fn() => array(
+		344 => 'Angul',          // LGD: Anugola.
+		347 => 'Bargarh',        // LGD: Baragada.
+		350 => 'Cuttack',        // LGD: Kataka.
+		351 => 'Deogarh',        // LGD: Debagada.
+		359 => 'Kandhamal',      // LGD: Kandhamala.
+		360 => 'Kendrapara',     // LGD: Kendrapada.
+		367 => 'Nayagarh',       // LGD: Nayagada.
+		373 => 'Sundargarh',     // LGD: Sundaragada.
+		327 => 'East Singhbhum', // LGD: East Singhbum.
+		749 => 'NTR',            // LGD: Ntr.
+		766 => 'Mauganj',        // LGD: MAUGANJ.
+	)
+);
+
+// The place box says "States and districts: Local Government Directory, 07Oct2026." (the file's source line also names the website).
+add_filter( 'directoryweb_places_source_label', fn() => 'Local Government Directory' );

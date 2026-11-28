@@ -1,8 +1,8 @@
 <?php
 /**
- * Library PDFs: which government documents we may host, the mirror that copies a gov.in / nic.in PDF (or one from the
- * open judgment datasets) into the Media Library, the refetch when the owner allows hosting (aw_doc_host_ok), and
- * egazette.gov.in's missing certificates. Moved here from the site core plugin (includes/media.php) on 18 Nov 2026: it is
+ * Library PDFs: which government documents we may host, the mirror that copies a PDF from a host the site named into the
+ * Media Library, the refetch when the owner allows hosting (aw_doc_host_ok), and the missing certificates of a host the
+ * site named. Moved here from the site core plugin (includes/media.php) on 18 Nov 2026: it is
  * sourcing. The viewer and preview on the item's page are the site layer's (assets/site/includes/library-documents.php).
  * Meta keys (aw_file_id, aw_file_archived, aw_doc_host_ok, aw_source_url) are unchanged.
  *
@@ -22,11 +22,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function sourceweb_doc_hostable( $post_id, $url ) {
-	if ( has_term( array( 'act', 'rule', 'judgment', 'order' ), 'post_tag', $post_id ) || '1' === (string) get_post_meta( $post_id, 'aw_doc_host_ok', true ) ) { // aw_doc_host_ok: hosted by the owner's decision (AWBI items 142 to 145, 2 Nov 2026)
+	if ( has_term( array( 'act', 'rule', 'judgment', 'order' ), 'post_tag', $post_id ) || '1' === (string) get_post_meta( $post_id, 'aw_doc_host_ok', true ) ) { // aw_doc_host_ok: hosted by the owner's decision, item by item
 		return true;
 	}
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
-	return (bool) preg_match( '/(^|\.)(sci\.gov\.in|egazette\.gov\.in|egazette\.nic\.in|indiacode\.nic\.in|indiacode\.gov\.in|ecourts\.gov\.in)$|^indian-(supreme|high)-court-judgments\.s3\.ap-south-1\.amazonaws\.com$/i', $host );
+	return sourceweb_document_host_match( sourceweb_document_host_patterns()['hostable'], $host ); // the hosts a site named (sourceweb_document_host_patterns); none by default
 }
 
 /**
@@ -77,16 +77,17 @@ add_action( 'added_post_meta', 'sourceweb_doc_host_ok_changed', 10, 4 );
 add_action( 'updated_post_meta', 'sourceweb_doc_host_ok_changed', 10, 4 );
 
 /**
- * egazette.gov.in sends its certificate without Let's Encrypt's YR2 intermediate and Root YR, so a plain download fails
- * verification. Add those two public certificates to WordPress's CA bundle for that host only (verification stays on).
+ * A host a site names (filter sourceweb_ca_bundle_hosts, none by default) may send its certificate without Let's Encrypt's
+ * YR2 intermediate and Root YR, so a plain download fails verification. Add those two public certificates to WordPress's CA
+ * bundle for those hosts only (verification stays on).
  */
 add_filter(
 	'http_request_args',
 	function ( $args, $url ) {
-		if ( 'egazette.gov.in' !== wp_parse_url( $url, PHP_URL_HOST ) ) {
+		if ( ! in_array( (string) wp_parse_url( $url, PHP_URL_HOST ), sourceweb_site_words( 'sourceweb_ca_bundle_hosts' ), true ) ) {
 			return $args;
 		}
-		$bundle = trailingslashit( get_temp_dir() ) . 'aw-ca-bundle-egazette.pem';
+		$bundle = trailingslashit( get_temp_dir() ) . 'aw-ca-bundle-le-yr2.pem';
 		if ( ! file_exists( $bundle ) || filesize( $bundle ) < 1024 ) { // a bundle left empty or cut short by an earlier failed write is made again
 			$core  = file_get_contents( ABSPATH . WPINC . '/certificates/ca-bundle.crt' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			$extra = file_get_contents( SOURCEWEB_SOURCING_DIR . 'assets/certs/lets-encrypt-yr2-root-yr.pem' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
@@ -107,7 +108,7 @@ add_filter(
 );
 
 /**
- * Keep a copy of a government PDF (gov.in / nic.in, or the open judgment datasets) we may host (sourceweb_doc_hostable) so it can be read inside the page.
+ * Keep a copy of a government PDF (of a host the site named, sourceweb_document_host_patterns) we may host (sourceweb_doc_hostable) so it can be read inside the page.
  *
  * @param int    $post_id Post ID.
  * @param string $url     Source URL.
@@ -115,7 +116,7 @@ add_filter(
  */
 function sourceweb_mirror_gov_pdf( $post_id, $url ) {
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
-	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! preg_match( '/(^|\.)(gov\.in|nic\.in)$|^indian-(supreme|high)-court-judgments\.s3\.ap-south-1\.amazonaws\.com$/i', $host ) || get_post_meta( $post_id, 'aw_file_id', true ) || ! sourceweb_doc_hostable( $post_id, $url ) ) {
+	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! sourceweb_document_host_match( sourceweb_document_host_patterns()['mirror'], $host ) || get_post_meta( $post_id, 'aw_file_id', true ) || ! sourceweb_doc_hostable( $post_id, $url ) ) {
 		return 0;
 	}
 	require_once ABSPATH . 'wp-admin/includes/media.php';

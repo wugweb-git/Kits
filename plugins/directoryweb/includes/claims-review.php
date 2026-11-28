@@ -168,7 +168,7 @@ foreach ( array( 'input_text', 'input_email', 'input_url', 'textarea', 'input_ch
 				$row = directoryweb_listing_phones( $lid )[ (int) $m[1] - 1 ] ?? null;
 				if ( $row ) {
 					$part                        = $m[2] ?? '';
-					$ten                         = directoryweb_ff_phone10( $row['number'] ); // the 10 digits after the +91 in front of the box
+					$ten                         = '' !== directoryweb_phone_settings()['code'] ? directoryweb_ff_phone10( $row['number'] ) : ''; // the national digits after the calling code in front of the box (the number as saved when the site has no calling code)
 					$data['attributes']['value'] = '_wa' === $part ? ( $row['whatsapp'] ? array( '1' ) : array() ) : ( '_label' === $part ? $row['label'] : ( '' !== $ten ? $ten : $row['number'] ) );
 				}
 				return $data;
@@ -745,7 +745,7 @@ function directoryweb_claim_apply_field( $c, $key ) {
 		default:
 			$val = directoryweb_claim_clean( $def[1], $new );
 			if ( '' === $val && '' !== $new ) {
-				return false; // not usable for this field (a link, a date or a UPI ID that does not match)
+				return false; // not usable for this field (a link, a date or an ID that does not match)
 			}
 			$log( $def[2], $val ); // the snapshot keeps a second email or website too, for Undo
 			'' === $val ? delete_post_meta( $lid, $def[1] ) : update_post_meta( $lid, $def[1], $val );
