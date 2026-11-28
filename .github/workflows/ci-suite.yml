@@ -204,7 +204,6 @@ jobs:
           php plugins/directoryweb/tests/labels-tests.php
           php plugins/directoryweb/tests/generic-defaults-tests.php
           php plugins/directoryweb/tests/no-india-registration-test.php
-          php plugins/directoryweb/tests/legacy-slugs-test.php
           php plugins/directoryweb/tests/no-tenant-shipped-data-test.php
 
       - name: Test InsightWeb

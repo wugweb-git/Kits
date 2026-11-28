@@ -5,13 +5,13 @@
  * - Reference: the places file (the `directoryweb_places_file` filter; the plugin ships none), a read-only copy of the LGD export (states and districts with their codes). Nobody edits
  *   it on the site; when LGD changes the file is replaced and tools/lgd/check.php lists items
  *   whose codes no longer exist. Items are never changed silently.
- * - Each item stores codes, not names: aw_state_code, aw_district_code (an opportunity may have more than one of each),
- *   optional aw_pincode and aw_place_city (free text, display only, never a page).
+ * - Each item stores codes, not names: directoryweb_state_code, directoryweb_district_code (an opportunity may have more than one of each),
+ *   optional directoryweb_pincode and directoryweb_place_city (free text, display only, never a page).
  * - Entering a place: State → District dropdowns built from the file (a site can add a postal code lookup). Codes that are not in the file are not saved.
  * - Directory pages /directory/{state}/{district}/ read the slug from the file; URL names are the ones the WordPress
  *   location list had, so every URL stays the same. Counts are stored and recalculated when an item is saved.
- * - The WordPress location list (taxonomy aw_city) was copied into the codes once and is no longer registered;
- *   a backup of its terms and links is in uploads/aw-private/locations-backup-2026-10-08.json.
+ * - The WordPress location list (taxonomy directoryweb_city) was copied into the codes once and is no longer registered;
+ *   a backup of its terms and links is in uploads/directoryweb-private/locations-backup-2026-10-08.json.
  *
  * A place is an object shaped like a term: term_id (the ID it had in the location list, kept so volunteer records and
  * caches stay valid), code, slug, name, parent (the state's term_id for a district, 0 for a state), state (state code).
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Post types that can have a place. */
-const DIRECTORYWEB_PLACE_TYPES = array( 'aw_listing', 'aw_opportunity', 'aw_campaign', 'aw_news', 'aw_legal' );
+const DIRECTORYWEB_PLACE_TYPES = array( 'directoryweb_listing', 'directoryweb_opportunity', 'directoryweb_campaign', 'directoryweb_news', 'directoryweb_legal' );
 
 /**
  * Display names for districts whose official name is not the name people use. Official place code => common name; none by
@@ -69,7 +69,7 @@ function directoryweb_lgd() {
 	$raw  = '' !== $file ? json_decode( (string) file_get_contents( $file ), true ) : array(); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	$d   = array( 'states' => array(), 'districts' => array(), 'slugs' => array(), 'ids' => array(), 'by_state' => array(), 'aliases' => $raw['aliases'] ?? array(), 'version' => $raw['version'] ?? '' );
 	foreach ( (array) ( $raw['states'] ?? array() ) as $s ) {
-		$p = (object) array( 'term_id' => (int) ( $s['id'] ? $s['id'] : 900000 + $s['code'] ), 'code' => (int) $s['code'], 'slug' => $s['slug'], 'name' => $s['name'], 'lgd' => $s['lgd'], 'parent' => 0, 'state' => (int) $s['code'], 'kind' => 'state', 'taxonomy' => 'aw_place' );
+		$p = (object) array( 'term_id' => (int) ( $s['id'] ? $s['id'] : 900000 + $s['code'] ), 'code' => (int) $s['code'], 'slug' => $s['slug'], 'name' => $s['name'], 'lgd' => $s['lgd'], 'parent' => 0, 'state' => (int) $s['code'], 'kind' => 'state', 'taxonomy' => 'directoryweb_place' );
 		$d['states'][ $p->code ] = $p;
 	}
 	$common = directoryweb_district_common_names();
@@ -78,7 +78,7 @@ function directoryweb_lgd() {
 		if ( ! $st ) {
 			continue;
 		}
-		$p = (object) array( 'term_id' => (int) ( $s['id'] ? $s['id'] : 1000000 + $s['code'] ), 'code' => (int) $s['code'], 'slug' => $s['slug'], 'name' => $common[ (int) $s['code'] ] ?? $s['name'], 'lgd' => $s['lgd'], 'parent' => $st->term_id, 'state' => $st->code, 'kind' => 'district', 'taxonomy' => 'aw_place' );
+		$p = (object) array( 'term_id' => (int) ( $s['id'] ? $s['id'] : 1000000 + $s['code'] ), 'code' => (int) $s['code'], 'slug' => $s['slug'], 'name' => $common[ (int) $s['code'] ] ?? $s['name'], 'lgd' => $s['lgd'], 'parent' => $st->term_id, 'state' => $st->code, 'kind' => 'district', 'taxonomy' => 'directoryweb_place' );
 		$d['districts'][ $p->code ]          = $p;
 		$d['by_state'][ $st->code ][ $p->code ] = $p;
 	}
@@ -165,8 +165,8 @@ function directoryweb_place_district_by_name( $name, $state = null ) {
 /** Codes stored on an item: [state codes], [district codes]. */
 function directoryweb_item_codes( $id ) {
 	return array(
-		array_values( array_unique( array_map( 'intval', (array) get_post_meta( $id, 'aw_state_code' ) ) ) ),
-		array_values( array_unique( array_map( 'intval', (array) get_post_meta( $id, 'aw_district_code' ) ) ) ),
+		array_values( array_unique( array_map( 'intval', (array) get_post_meta( $id, 'directoryweb_state_code' ) ) ) ),
+		array_values( array_unique( array_map( 'intval', (array) get_post_meta( $id, 'directoryweb_district_code' ) ) ) ),
 	);
 }
 
@@ -246,19 +246,19 @@ function directoryweb_set_item_places( $id, $places, $pincode = null, $city = nu
 	if ( null !== $pincode && '' !== $pincode && ! directoryweb_postal_code_valid( $pincode ) ) {
 		return false;
 	}
-	delete_post_meta( $id, 'aw_state_code' );
-	delete_post_meta( $id, 'aw_district_code' );
+	delete_post_meta( $id, 'directoryweb_state_code' );
+	delete_post_meta( $id, 'directoryweb_district_code' );
 	foreach ( $states as $c ) {
-		add_post_meta( $id, 'aw_state_code', $c );
+		add_post_meta( $id, 'directoryweb_state_code', $c );
 	}
 	foreach ( $districts as $c ) {
-		add_post_meta( $id, 'aw_district_code', $c );
+		add_post_meta( $id, 'directoryweb_district_code', $c );
 	}
 	if ( null !== $pincode ) {
-		'' === $pincode ? delete_post_meta( $id, 'aw_pincode' ) : update_post_meta( $id, 'aw_pincode', $pincode );
+		'' === $pincode ? delete_post_meta( $id, 'directoryweb_pincode' ) : update_post_meta( $id, 'directoryweb_pincode', $pincode );
 	}
 	if ( null !== $city ) {
-		'' === trim( $city ) ? delete_post_meta( $id, 'aw_place_city' ) : update_post_meta( $id, 'aw_place_city', sanitize_text_field( $city ) );
+		'' === trim( $city ) ? delete_post_meta( $id, 'directoryweb_place_city' ) : update_post_meta( $id, 'directoryweb_place_city', sanitize_text_field( $city ) );
 	}
 	directoryweb_place_counts_reset();
 	return true;
@@ -298,8 +298,8 @@ function directoryweb_places_from_text( $text ) {
 
 /** Mark the counts out of date; they are rebuilt on the next read. */
 function directoryweb_place_counts_reset() {
-	delete_option( 'aw_place_counts' );
-	delete_transient( 'aw_sitemap_dir_pairs' );
+	delete_option( 'directoryweb_place_counts' );
+	delete_transient( 'directoryweb_sitemap_dir_pairs' );
 	directoryweb_facet_counts_reset();
 }
 
@@ -316,25 +316,25 @@ function directoryweb_facet_counts_reset() {
  * @return array{state: array<int,int>, district: array<int,int>, pairs: array}
  */
 function directoryweb_place_counts() {
-	$c = get_option( 'aw_place_counts' );
+	$c = get_option( 'directoryweb_place_counts' );
 	if ( is_array( $c ) && isset( $c['state'] ) ) {
 		return $c;
 	}
 	global $wpdb;
 	$c    = array( 'state' => array(), 'district' => array(), 'pairs' => array(), 'at' => time() );
-	$pids = function_exists( 'kits_preview_only_ids' ) ? kits_preview_only_ids() : array(); // preview-only items (integers)
-	foreach ( array( 'state' => 'aw_state_code', 'district' => 'aw_district_code' ) as $k => $meta ) {
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT pm.meta_value code, COUNT(DISTINCT p.ID) n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_type = 'aw_listing' AND p.post_status = 'publish'" . ( $pids ? ' AND p.ID NOT IN (' . implode( ',', array_map( 'intval', $pids ) ) . ')' : '' ) . ' WHERE pm.meta_key = %s GROUP BY pm.meta_value', $meta ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- preview-only ids are integers
+	$pids = array(); // items kept out of the lists (integers): none by default
+	foreach ( array( 'state' => 'directoryweb_state_code', 'district' => 'directoryweb_district_code' ) as $k => $meta ) {
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT pm.meta_value code, COUNT(DISTINCT p.ID) n FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_type = 'directoryweb_listing' AND p.post_status = 'publish'" . ( $pids ? ' AND p.ID NOT IN (' . implode( ',', array_map( 'intval', $pids ) ) . ')' : '' ) . ' WHERE pm.meta_key = %s GROUP BY pm.meta_value', $meta ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- preview-only ids are integers
 		foreach ( $rows as $r ) {
 			$c[ $k ][ (int) $r->code ] = (int) $r->n;
 		}
 	}
 	$slugs = directoryweb_listing_type_slugs(); // the listing types (not the services)
-	$rows = $wpdb->get_results( "SELECT pm.meta_value code, t.slug type, MAX(p.post_modified_gmt) modified, COUNT(DISTINCT p.ID) n FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = 'aw_district_code' JOIN {$wpdb->term_relationships} rt ON rt.object_id = p.ID JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = rt.term_taxonomy_id AND tt.taxonomy = 'post_tag' JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN ('" . implode( "','", array_map( 'esc_sql', $slugs ) ) . "') WHERE p.post_type = 'aw_listing' AND p.post_status = 'publish'" . ( $pids ? ' AND p.ID NOT IN (' . implode( ',', array_map( 'intval', $pids ) ) . ')' : '' ) . ' GROUP BY pm.meta_value, t.slug', ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- listing types escaped, preview-only ids integers
+	$rows = $wpdb->get_results( "SELECT pm.meta_value code, t.slug type, MAX(p.post_modified_gmt) modified, COUNT(DISTINCT p.ID) n FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = 'directoryweb_district_code' JOIN {$wpdb->term_relationships} rt ON rt.object_id = p.ID JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = rt.term_taxonomy_id AND tt.taxonomy = 'post_tag' JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN ('" . implode( "','", array_map( 'esc_sql', $slugs ) ) . "') WHERE p.post_type = 'directoryweb_listing' AND p.post_status = 'publish'" . ( $pids ? ' AND p.ID NOT IN (' . implode( ',', array_map( 'intval', $pids ) ) . ')' : '' ) . ' GROUP BY pm.meta_value, t.slug', ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- listing types escaped, preview-only ids integers
 	foreach ( $rows as $r ) {
 		$c['pairs'][] = array( (int) $r['code'], $r['type'], $r['modified'], (int) $r['n'] );
 	}
-	update_option( 'aw_place_counts', $c, false );
+	update_option( 'directoryweb_place_counts', $c, false );
 	return $c;
 }
 
@@ -358,36 +358,36 @@ add_action(
 	2
 );
 add_action( 'deleted_post', 'directoryweb_place_counts_reset' );
-add_action( 'set_object_terms', fn( $id, $terms, $tt, $tax ) => 'post_tag' === $tax && 'aw_listing' === get_post_type( $id ) && directoryweb_place_counts_reset(), 10, 4 );
+add_action( 'set_object_terms', fn( $id, $terms, $tt, $tax ) => 'post_tag' === $tax && 'directoryweb_listing' === get_post_type( $id ) && directoryweb_place_counts_reset(), 10, 4 );
 
 /* ---------- Directory and list queries ---------- */
 
 add_filter(
 	'query_vars',
 	function ( $v ) {
-		$v[] = 'aw_place';
+		$v[] = 'directoryweb_place';
 		return $v;
 	}
 );
 
 /** The place the current directory page shows, if any. */
 function directoryweb_current_place() {
-	$s = (string) get_query_var( 'aw_place' );
+	$s = (string) get_query_var( 'directoryweb_place' );
 	return $s ? directoryweb_place_by_slug( $s ) : null;
 }
 
 /** Meta clause for items in a place (a state includes its districts: every item stores its state code too). */
 function directoryweb_place_meta_clause( $place ) {
 	return 'state' === $place->kind
-		? array( 'key' => 'aw_state_code', 'value' => (string) $place->code )
-		: array( 'key' => 'aw_district_code', 'value' => (string) $place->code );
+		? array( 'key' => 'directoryweb_state_code', 'value' => (string) $place->code )
+		: array( 'key' => 'directoryweb_district_code', 'value' => (string) $place->code );
 }
 
 /* ---------- Old URLs ---------- */
 
 /*
  * The location list's archive pages (/location/{slug}/) and the issuer pages (/source/{slug}/) are fixed addresses, one
- * per term of the old lists (aw_city, aw_source_type; still in the database, no longer registered). Their 301s are in
+ * per term of the old lists (directoryweb_city, directoryweb_source_type; still in the database, no longer registered). Their 301s are in
  * Rank Math → Redirections (`wp aw redirects-import`, below; audit item 18, owner 25 Oct 2026); the PHP rewrite rules
  * and handler that did it before were removed once the crawl showed Rank Math answers every one.
  */
@@ -396,9 +396,9 @@ function directoryweb_place_meta_clause( $place ) {
 add_action(
 	'wp_loaded',
 	function () {
-		if ( '3' !== get_option( 'aw_places_rewrite' ) ) { // 3: the /location/ and /source/ rules removed (25 Oct 2026)
+		if ( '3' !== get_option( 'directoryweb_places_rewrite' ) ) { // 3: the /location/ and /source/ rules removed (25 Oct 2026)
 			flush_rewrite_rules( false );
-			update_option( 'aw_places_rewrite', '3', true );
+			update_option( 'directoryweb_places_rewrite', '3', true );
 		}
 	}
 );
@@ -413,13 +413,13 @@ function directoryweb_old_place_redirects() {
 	global $wpdb;
 	$out = array();
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the old lists are not registered taxonomies, so no term API.
-	$rows = $wpdb->get_results( "SELECT tt.taxonomy, t.slug FROM {$wpdb->term_taxonomy} tt JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tt.taxonomy IN ('aw_city', 'aw_source_type') ORDER BY tt.taxonomy, t.slug" );
+	$rows = $wpdb->get_results( "SELECT tt.taxonomy, t.slug FROM {$wpdb->term_taxonomy} tt JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tt.taxonomy IN ('directoryweb_city', 'directoryweb_source_type') ORDER BY tt.taxonomy, t.slug" );
 	foreach ( (array) $rows as $r ) {
 		$slug = sanitize_title( (string) $r->slug );
 		if ( '' === $slug ) {
 			continue;
 		}
-		if ( 'aw_source_type' === $r->taxonomy ) {
+		if ( 'directoryweb_source_type' === $r->taxonomy ) {
 			$out[ 'source/' . $slug ] = home_url( '/library/' );
 		} else {
 			$p                          = directoryweb_place_by_slug( $slug );

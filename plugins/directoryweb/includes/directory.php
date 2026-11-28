@@ -2,7 +2,7 @@
 /**
  * Directory: /directory/, /directory/{state}/, /directory/{state}/{district}/, /directory/{state}/{district}/{type}/.
  *
- * Every one of these is the Directory Page (hubs.php) with the place and type as query vars (aw_place, aw_dir_type);
+ * Every one of these is the Directory Page (hubs.php) with the place and type as query vars (directoryweb_place, directoryweb_dir_type);
  * its list is the hub Query Loop. Singles live at /directory/org/{slug}/.
  *
  * @package directoryweb
@@ -18,9 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Older patterns (/directory/{district}/, /directory/{place}/{type}/) get one 301 to the new URL.
  */
 function directoryweb_directory_rewrites() {
-	add_rewrite_tag( '%aw_dir%', '(.+?)' );
-	add_rewrite_tag( '%aw_type_slug%', '([^/]+)' );
-	add_rewrite_rule( '^directory/(?!org/|page/|feed/)(.+?)/?$', 'index.php?aw_dir=$matches[1]', 'top' );
+	add_rewrite_tag( '%directoryweb_dir%', '(.+?)' );
+	add_rewrite_tag( '%directoryweb_type_slug%', '([^/]+)' );
+	add_rewrite_rule( '^directory/(?!org/|page/|feed/)(.+?)/?$', 'index.php?directoryweb_dir=$matches[1]', 'top' );
 }
 add_action( 'init', 'directoryweb_directory_rewrites', 20 );
 
@@ -104,7 +104,7 @@ function directoryweb_listing_type_name( $slug ) {
 
 /** Name of the listing type the current directory page shows, if any. */
 function directoryweb_current_type_name() {
-	$slug = (string) ( get_query_var( 'aw_type_slug' ) ? get_query_var( 'aw_type_slug' ) : get_query_var( 'aw_dir_type' ) );
+	$slug = (string) ( get_query_var( 'directoryweb_type_slug' ) ? get_query_var( 'directoryweb_type_slug' ) : get_query_var( 'directoryweb_dir_type' ) );
 	if ( '' === $slug ) {
 		$slug = directoryweb_request_type();
 	}
@@ -119,10 +119,10 @@ function directoryweb_current_type_name() {
 add_filter(
 	'request',
 	function ( $vars ) {
-		if ( empty( $vars['aw_dir'] ) ) {
+		if ( empty( $vars['directoryweb_dir'] ) ) {
 			return $vars;
 		}
-		$seg   = array_values( array_filter( explode( '/', strtolower( (string) $vars['aw_dir'] ) ) ) );
+		$seg   = array_values( array_filter( explode( '/', strtolower( (string) $vars['directoryweb_dir'] ) ) ) );
 		$paged = 0;
 		$n     = count( $seg );
 		if ( $n >= 2 && 'page' === $seg[ $n - 2 ] && ctype_digit( $seg[ $n - 1 ] ) ) {
@@ -146,15 +146,15 @@ add_filter(
 			if ( $a->parent ) {
 				$go( directoryweb_directory_url( $a->slug ) ); // old /directory/{district}/
 			}
-			$out['aw_place'] = $a->slug;
+			$out['directoryweb_place'] = $a->slug;
 			$type            = directoryweb_request_type();
 			if ( $type ) {
-				$out['aw_dir_type'] = directoryweb_listing_type_query( $type ); // filtered state list
+				$out['directoryweb_dir_type'] = directoryweb_listing_type_query( $type ); // filtered state list
 			}
 		} elseif ( 2 === count( $seg ) && $a ) {
 			$bp = directoryweb_dir_place( $b );
 			if ( ! $a->parent && $bp && (int) $bp->parent === (int) $a->term_id ) {
-				$out['aw_place'] = $bp->slug;
+				$out['directoryweb_place'] = $bp->slug;
 			} elseif ( $type_ok( $b ) ) {
 				$go( directoryweb_directory_url( $a->slug, $b ) ); // old /directory/{place}/{type}/
 			} else {
@@ -165,9 +165,9 @@ add_filter(
 			if ( ! $bp || (int) $bp->parent !== (int) $a->term_id || ! $type_ok( $c ) ) {
 				return array( 'error' => '404' );
 			}
-			$out['aw_place']     = $bp->slug;
-			$out['aw_dir_type']  = directoryweb_listing_type_query( $c );
-			$out['aw_type_slug'] = $c;
+			$out['directoryweb_place']     = $bp->slug;
+			$out['directoryweb_dir_type']  = directoryweb_listing_type_query( $c );
+			$out['directoryweb_type_slug'] = $c;
 		} else {
 			return array( 'error' => '404' );
 		}
@@ -181,7 +181,7 @@ add_filter(
 add_filter(
 	'query_vars',
 	function ( $v ) {
-		$v[] = 'aw_dir_type';
+		$v[] = 'directoryweb_dir_type';
 		return $v;
 	}
 );
@@ -195,16 +195,16 @@ add_filter(
  */
 function directoryweb_directory_query_vars( $v ) {
 	$mq                  = (array) ( $v['meta_query'] ?? array() );
-	$v['aw_digits_last'] = 1; // A–Z means letters first: names that start with a number (e.g. "1962 …") come after Z
+	$v['directoryweb_digits_last'] = 1; // A–Z means letters first: names that start with a number (e.g. "1962 …") come after Z
 
 	$order = array( 'title' => 'ASC' );
-	// Verified first, once any listing is verified. Until then the step changes nothing and its OR join (aw_verified is
+	// Verified first, once any listing is verified. Until then the step changes nothing and its OR join (directoryweb_verified is
 	// missing on most listings) made every Directory query about 300 ms slower.
 	if ( directoryweb_verified_count() ) {
 		$mq['ver'] = array(
 			'relation' => 'OR',
-			'ver_yes'  => array( 'key' => 'aw_verified', 'type' => 'NUMERIC', 'compare' => 'EXISTS' ),
-			array( 'key' => 'aw_verified', 'compare' => 'NOT EXISTS' ),
+			'ver_yes'  => array( 'key' => 'directoryweb_verified', 'type' => 'NUMERIC', 'compare' => 'EXISTS' ),
+			array( 'key' => 'directoryweb_verified', 'compare' => 'NOT EXISTS' ),
 		);
 		$order     = array( 'ver_yes' => 'DESC', 'title' => 'ASC' );
 	}
@@ -214,15 +214,15 @@ function directoryweb_directory_query_vars( $v ) {
 	}
 	$place = directoryweb_current_place();
 	if ( $place ) {
-		$mq['aw_place'] = directoryweb_place_meta_clause( $place );
+		$mq['directoryweb_place'] = directoryweb_place_meta_clause( $place );
 	}
 	if ( ! empty( $_GET['verified'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		$mq['only_verified'] = array( 'key' => 'aw_verified', 'value' => '1' );
+		$mq['only_verified'] = array( 'key' => 'directoryweb_verified', 'value' => '1' );
 	}
 	if ( ! empty( $_GET['gov'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- Verified only: a read-only filter
-		$mq['only_gov'] = array( 'key' => 'aw_gov_verified_on', 'compare' => 'EXISTS' );
+		$mq['only_gov'] = array( 'key' => 'directoryweb_gov_verified_on', 'compare' => 'EXISTS' );
 	}
-	$type = (string) get_query_var( 'aw_dir_type' );
+	$type = (string) get_query_var( 'directoryweb_dir_type' );
 	if ( '' === $type ) {
 		$g    = directoryweb_request_type();
 		$type = $g ? directoryweb_listing_type_query( $g ) : ''; // a filtered list (?tag=); canonical stays the unfiltered page
@@ -253,7 +253,7 @@ function directoryweb_directory_query_vars( $v ) {
  * @return bool
  */
 function directoryweb_is_directory_view() {
-	return function_exists( 'aw_hub_type' ) && 'aw_listing' === aw_hub_type();
+	return function_exists( 'directoryweb_hub_type' ) && 'directoryweb_listing' === directoryweb_hub_type();
 }
 
 /**
@@ -310,7 +310,7 @@ add_filter(
 add_filter(
 	'term_link',
 	function ( $url, $term, $tax ) {
-		if ( 'post_tag' !== $tax || ! is_singular( 'aw_listing' ) || ! in_array( $term->slug, directoryweb_listing_type_slugs(), true ) || ! function_exists( 'directoryweb_item_place' ) ) {
+		if ( 'post_tag' !== $tax || ! is_singular( 'directoryweb_listing' ) || ! in_array( $term->slug, directoryweb_listing_type_slugs(), true ) || ! function_exists( 'directoryweb_item_place' ) ) {
 			return $url;
 		}
 		$place = directoryweb_item_place( get_queried_object_id() );
@@ -348,7 +348,7 @@ function directoryweb_directory_title( $title ) {
 }
 add_filter( 'get_the_archive_title', 'directoryweb_directory_title', 20 );
 
-// The document <title> of these views is set in aw-seo-extras (titles.php), from directoryweb_directory_title().
+// The document <title> of these views is set in directoryweb-seo-extras (titles.php), from directoryweb_directory_title().
 
 /**
  * The Directory's own page (/directory/).
@@ -406,13 +406,13 @@ add_action(
 			$g['state']     = $found['state_slug'];
 			$g['district']  = $found['district_slug'];
 			$g['q']         = '';
-			$g['aw_filter'] = 1;
+			$g['directoryweb_filter'] = 1;
 		} elseif ( '' === sanitize_title( $g['state'] ?? '' ) && '' === sanitize_title( $g['district'] ?? '' ) ) {
 			// A name typed another way ("bluecross", "blue-cross") is searched as the name the listings carry.
 			$alias = directoryweb_search_name_alias( (string) ( $g['q'] ?? '' ) );
 			if ( '' !== $alias ) {
 				$g['q']         = $alias;
-				$g['aw_filter'] = 1;
+				$g['directoryweb_filter'] = 1;
 			}
 			// A district, state or known city name in the search box ("Jhansi", "Kerala", "Kochi") opens that place's list.
 			$place = directoryweb_search_place( (string) ( $g['q'] ?? '' ) );
@@ -420,10 +420,10 @@ add_action(
 				$g['state']     = 'district' === $place->kind ? directoryweb_place_parent_state( $place )->slug : $place->slug;
 				$g['district']  = 'district' === $place->kind ? $place->slug : '';
 				$g['q']         = '';
-				$g['aw_filter'] = 1;
+				$g['directoryweb_filter'] = 1;
 			}
 		}
-		if ( ! isset( $g['aw_filter'] ) ) {
+		if ( ! isset( $g['directoryweb_filter'] ) ) {
 			return;
 		}
 		$city = sanitize_title( $g['district'] ?? '' ) ? sanitize_title( $g['district'] ) : sanitize_title( $g['state'] ?? '' );
@@ -500,17 +500,17 @@ function directoryweb_search_place( $text ) {
 
 /** Published listings shown to visitors (preview-only ones, such as the sample listing, left out). */
 function directoryweb_listing_public_count() {
-	$hidden = function_exists( 'kits_preview_only_ids' ) ? kits_preview_only_ids() : array();
-	$less   = $hidden ? count( get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 'post__in' => $hidden, 'fields' => 'ids', 'numberposts' => -1 ) ) ) : 0;
-	return max( 0, (int) wp_count_posts( 'aw_listing' )->publish - $less );
+	$hidden = array();
+	$less   = $hidden ? count( get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 'post__in' => $hidden, 'fields' => 'ids', 'numberposts' => -1 ) ) ) : 0;
+	return max( 0, (int) wp_count_posts( 'directoryweb_listing' )->publish - $less );
 }
 
 /** Number of verified listings (cached). "Verified only" appears once there is at least one. */
 function directoryweb_verified_count() {
-	$n = get_transient( 'aw_verified_count' );
+	$n = get_transient( 'directoryweb_verified_count' );
 	if ( false === $n ) {
-		$n = count( get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => 'aw_verified', 'meta_value' => '1', 'post__not_in' => function_exists( 'kits_preview_only_ids' ) ? kits_preview_only_ids() : array() ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery, WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- the list is only the few preview-only ids; the result is cached for an hour
-		set_transient( 'aw_verified_count', $n, HOUR_IN_SECONDS );
+		$n = count( get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => 'directoryweb_verified', 'meta_value' => '1', 'post__not_in' => array() ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery, WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- the list is only the few preview-only ids; the result is cached for an hour
+		set_transient( 'directoryweb_verified_count', $n, HOUR_IN_SECONDS );
 	}
 	return (int) $n;
 }
@@ -543,7 +543,7 @@ function directoryweb_directory_service_field( $field ) {
 	foreach ( (array) $services as $s ) {
 		$opts .= '<option value="' . esc_attr( $s['slug'] ) . '"' . selected( $cur, $s['slug'], false ) . '>' . esc_html( $s['name'] . ' (' . number_format_i18n( $s['count'] ) . ')' ) . '</option>';
 	}
-	return $opts ? $field( 'aw-dir-service', 'Service', '<select id="aw-dir-service" name="tag[]"><option value="">All services</option>' . $opts . '</select>', 'service' ) : '';
+	return $opts ? $field( 'directoryweb-dir-service', 'Service', '<select id="directoryweb-dir-service" name="tag[]"><option value="">All services</option>' . $opts . '</select>', 'service' ) : '';
 }
 
 /**
@@ -551,8 +551,8 @@ function directoryweb_directory_service_field( $field ) {
  * markup, one look: kit-field at --kit-size-control, the search icon, the same state list with listings only).
  *
  * @param array $args {
- *     @type string $prefix      Id prefix ('aw-ed' on Home, 'aw-dir' on the Directory).
- *     @type string $cls         Class prefix for the field wrappers ('aw-findhelp-' or 'aw-dir-').
+ *     @type string $prefix      Id prefix ('directoryweb-ed' on Home, 'directoryweb-dir' on the Directory).
+ *     @type string $cls         Class prefix for the field wrappers ('directoryweb-findhelp-' or 'directoryweb-dir-').
  *     @type bool   $show_labels Visible labels (Directory) or screen-reader labels (Home).
  *     @type string $q_label     The search field's label.
  *     @type string $placeholder The search field's placeholder.
@@ -566,8 +566,8 @@ function directoryweb_dir_search_controls( $args ) {
 	$a     = wp_parse_args(
 		$args,
 		array(
-			'prefix'      => 'aw-dir',
-			'cls'         => 'aw-dir-',
+			'prefix'      => 'directoryweb-dir',
+			'cls'         => 'directoryweb-dir-',
 			'show_labels' => true,
 			'q_label'     => (string) apply_filters( 'directoryweb_search_label', 'Name' ),
 			'placeholder' => (string) apply_filters( 'directoryweb_search_placeholder', 'Search by name' ),
@@ -594,7 +594,7 @@ function directoryweb_dir_search_controls( $args ) {
 
 function directoryweb_directory_filter( $type = '' ) {
 	$cur_city = directoryweb_current_place();
-	$cur_type = '' !== $type ? (string) $type : (string) get_query_var( 'aw_dir_type' ); // $type: an organisation type's tag page (sections.php)
+	$cur_type = '' !== $type ? (string) $type : (string) get_query_var( 'directoryweb_dir_type' ); // $type: an organisation type's tag page (sections.php)
 	if ( '' === $cur_type ) {
 		$cur_type = directoryweb_request_type();
 	}
@@ -644,12 +644,12 @@ function directoryweb_directory_filter( $type = '' ) {
 		uasort( $opts, fn( $a, $b ) => strcmp( $a[0], $b[0] ) );
 		set_transient( 'directoryweb_facet_types', $opts, 12 * HOUR_IN_SECONDS );
 	}
-	$cur_type = (string) ( get_query_var( 'aw_type_slug' ) ? get_query_var( 'aw_type_slug' ) : ( false !== strpos( $cur_type, ',' ) ? ( directoryweb_type_group_by_query( $cur_type ) ?: $cur_type ) : $cur_type ) );
+	$cur_type = (string) ( get_query_var( 'directoryweb_type_slug' ) ? get_query_var( 'directoryweb_type_slug' ) : ( false !== strpos( $cur_type, ',' ) ? ( directoryweb_type_group_by_query( $cur_type ) ?: $cur_type ) : $cur_type ) );
 	$t_opts   = '<option value="">All types</option>';
 	foreach ( $opts as $slug => $o ) {
 		$t_opts .= '<option value="' . esc_attr( $slug ) . '"' . selected( $cur_type, $slug, false ) . '>' . esc_html( $o[0] . ' (' . number_format_i18n( $o[1] ) . ')' ) . '</option>';
 	}
-	$field    = fn( $id, $label, $control, $cls = '' ) => '<div class="kit-field aw-dir-' . $cls . '"><label for="' . $id . '">' . $label . '</label><div class="kit-field-control">' . $control . '</div></div>';
+	$field    = fn( $id, $label, $control, $cls = '' ) => '<div class="kit-field directoryweb-dir-' . $cls . '"><label for="' . $id . '">' . $label . '</label><div class="kit-field-control">' . $control . '</div></div>';
 	$shared   = directoryweb_dir_search_controls(
 		array(
 			'q'     => $text,
@@ -658,8 +658,8 @@ function directoryweb_directory_filter( $type = '' ) {
 	);
 	$service  = directoryweb_directory_service_field( $field );
 	$n_active = count( array_filter( array( $district ? $district : $state, $cur_type, $service && directoryweb_request_services(), $verified, $gov ) ) );
-	$checks   = ( directoryweb_verified_count() ? '<label class="kit-checkbox aw-dir-check"><input type="checkbox" name="verified" value="1"' . checked( $verified, true, false ) . '> Claimed only</label>' : '' )
-		. ( function_exists( 'directoryweb_gov_verified_count' ) && directoryweb_gov_verified_count() ? '<label class="kit-checkbox aw-dir-check"><input type="checkbox" name="gov" value="1"' . checked( $gov, true, false ) . '> Verified only</label>' : '' );
+	$checks   = ( directoryweb_verified_count() ? '<label class="kit-checkbox directoryweb-dir-check"><input type="checkbox" name="verified" value="1"' . checked( $verified, true, false ) . '> Claimed only</label>' : '' )
+		. ( function_exists( 'directoryweb_gov_verified_count' ) && directoryweb_gov_verified_count() ? '<label class="kit-checkbox directoryweb-dir-check"><input type="checkbox" name="gov" value="1"' . checked( $gov, true, false ) . '> Verified only</label>' : '' );
 
 	// Active filter chips (WPBDP / modern directory faceted search standard)
 	$active_chips = array();
@@ -684,7 +684,7 @@ function directoryweb_directory_filter( $type = '' ) {
 	if ( '' !== $cur_type ) {
 		$active_chips[] = array(
 			'label' => 'Type: ' . directoryweb_listing_type_name( $cur_type ),
-			'url'   => remove_query_arg( array( 'tag', 'aw_type_slug', 'aw_dir_type' ) ),
+			'url'   => remove_query_arg( array( 'tag', 'directoryweb_type_slug', 'directoryweb_dir_type' ) ),
 		);
 	}
 	if ( $verified ) {
@@ -702,40 +702,40 @@ function directoryweb_directory_filter( $type = '' ) {
 
 	$chips_html = '';
 	if ( ! empty( $active_chips ) ) {
-		$chips_html .= '<div class="aw-dir-active-filters" role="region" aria-label="Active filters">'
-			. '<span class="aw-dir-active-heading">Active filters:</span>'
-			. '<div class="aw-dir-active-list">';
+		$chips_html .= '<div class="directoryweb-dir-active-filters" role="region" aria-label="Active filters">'
+			. '<span class="directoryweb-dir-active-heading">Active filters:</span>'
+			. '<div class="directoryweb-dir-active-list">';
 		foreach ( $active_chips as $c ) {
-			$chips_html .= '<span class="aw-dir-active-chip">'
-				. '<span class="aw-dir-active-text">' . esc_html( $c['label'] ) . '</span>'
-				. '<a href="' . esc_url( $c['url'] ) . '" class="aw-dir-active-remove" aria-label="' . esc_attr( 'Remove filter ' . $c['label'] ) . '">'
+			$chips_html .= '<span class="directoryweb-dir-active-chip">'
+				. '<span class="directoryweb-dir-active-text">' . esc_html( $c['label'] ) . '</span>'
+				. '<a href="' . esc_url( $c['url'] ) . '" class="directoryweb-dir-active-remove" aria-label="' . esc_attr( 'Remove filter ' . $c['label'] ) . '">'
 				. '<span class="kit-ico kit-ico--x" aria-hidden="true"></span>'
 				. '</a></span>';
 		}
 		$chips_html .= '</div>'
-			. '<a href="' . esc_url( $hub_url ) . '" class="kit-btn kit-btn--ghost kit-btn--xs aw-dir-active-clear">Clear all</a>'
+			. '<a href="' . esc_url( $hub_url ) . '" class="kit-btn kit-btn--ghost kit-btn--xs directoryweb-dir-active-clear">Clear all</a>'
 			. '</div>';
 	}
 
-	directoryweb_use_style( 'aw-directory' ); // the search form (tag pages, the List filters block, the shortcode)
+	directoryweb_use_style( 'directoryweb-directory' ); // the search form (tag pages, the List filters block, the shortcode)
 	// Row 1: search and Search. Then the filters: inline rows from 768, a "Filters" bottom sheet on phones (the Kits
 	// sheet, kit.js), applied only with "Apply filters". On phones Filters and Near me share one row under the search
 	// (owner's Directory mobile spec, 14 Nov 2026); Near me there opens the toolbar's Near me (aw.js), and shows only
 	// where that toolbar is on the page. Without JavaScript the filters stay inline at every width.
-	return '<form class="aw-dir-search kit-section-search" role="search" method="get" action="' . esc_url( directoryweb_hub_url() ) . '">'
-		. '<div class="aw-dir-row">' . $shared['q']
-		. '<div class="aw-dir-submit"><button type="submit" class="kit-btn kit-btn--ico-search">Search</button></div></div>'
-		. '<div class="aw-dir-actions"><details class="kit-filter-sheet aw-dir-sheet" open><summary class="aw-dir-sheet-open"><span class="kit-ico kit-ico--sliders" aria-hidden="true"></span>Filters' . ( $n_active ? ' (' . (int) $n_active . ')' : '' ) . '</summary>'
-		. '<div class="kit-filters aw-dir-filters" role="group" aria-labelledby="aw-dir-sheet-h">'
-		. '<div class="aw-dir-sheet-head"><p class="aw-dir-sheet-title" id="aw-dir-sheet-h">Filters</p><button type="button" class="aw-dir-sheet-x" data-aw-sheet-close aria-label="Close filters"><span class="kit-ico kit-ico--x" aria-hidden="true"></span></button><p class="screen-reader-text" role="status" data-aw-sheet-status></p></div>'
-		. '<div class="aw-dir-selects">' . $shared['state']
-		. $field( 'aw-dir-district', 'District', '<select id="aw-dir-district" name="district"' . ( $state ? '' : ' disabled' ) . '>' . $d_opts . '</select>', 'district' )
-		. $field( 'aw-dir-type', 'Type', '<select id="aw-dir-type" name="tag[]">' . $t_opts . '</select>', 'type' )
+	return '<form class="directoryweb-dir-search kit-section-search" role="search" method="get" action="' . esc_url( directoryweb_hub_url() ) . '">'
+		. '<div class="directoryweb-dir-row">' . $shared['q']
+		. '<div class="directoryweb-dir-submit"><button type="submit" class="kit-btn kit-btn--ico-search">Search</button></div></div>'
+		. '<div class="directoryweb-dir-actions"><details class="kit-filter-sheet directoryweb-dir-sheet" open><summary class="directoryweb-dir-sheet-open"><span class="kit-ico kit-ico--sliders" aria-hidden="true"></span>Filters' . ( $n_active ? ' (' . (int) $n_active . ')' : '' ) . '</summary>'
+		. '<div class="kit-filters directoryweb-dir-filters" role="group" aria-labelledby="directoryweb-dir-sheet-h">'
+		. '<div class="directoryweb-dir-sheet-head"><p class="directoryweb-dir-sheet-title" id="directoryweb-dir-sheet-h">Filters</p><button type="button" class="directoryweb-dir-sheet-x" data-directoryweb-sheet-close aria-label="Close filters"><span class="kit-ico kit-ico--x" aria-hidden="true"></span></button><p class="screen-reader-text" role="status" data-directoryweb-sheet-status></p></div>'
+		. '<div class="directoryweb-dir-selects">' . $shared['state']
+		. $field( 'directoryweb-dir-district', 'District', '<select id="directoryweb-dir-district" name="district"' . ( $state ? '' : ' disabled' ) . '>' . $d_opts . '</select>', 'district' )
+		. $field( 'directoryweb-dir-type', 'Type', '<select id="directoryweb-dir-type" name="tag[]">' . $t_opts . '</select>', 'type' )
 		. $service . '</div>'
-		. ( $checks ? '<fieldset class="aw-dir-checks"><legend class="screen-reader-text">Show only</legend>' . $checks . '</fieldset>' : '' )
-		. '<div class="kit-filter-sheet-actions"><a class="kit-btn kit-btn--secondary kit-btn--label" href="' . esc_url( directoryweb_hub_url() ) . '" data-aw-sheet-reset>Reset</a><button type="submit" class="kit-btn">Apply filters</button></div>'
-		. '</div></details><button type="button" class="kit-btn kit-btn--secondary kit-btn--ico-map-pin aw-near-proxy" aria-controls="aw-near" hidden>Near me</button></div>' . ( function_exists( 'kits_fold_now' ) ? kits_fold_now( 'sheet' ) : '' ) // a sheet before the first paint on phones (no layout shift)
-		. '<input type="hidden" name="aw_filter" value="1">'
+		. ( $checks ? '<fieldset class="directoryweb-dir-checks"><legend class="screen-reader-text">Show only</legend>' . $checks . '</fieldset>' : '' )
+		. '<div class="kit-filter-sheet-actions"><a class="kit-btn kit-btn--secondary kit-btn--label" href="' . esc_url( directoryweb_hub_url() ) . '" data-directoryweb-sheet-reset>Reset</a><button type="submit" class="kit-btn">Apply filters</button></div>'
+		. '</div></details><button type="button" class="kit-btn kit-btn--secondary kit-btn--ico-map-pin directoryweb-near-proxy" aria-controls="directoryweb-near" hidden>Near me</button></div>' // a sheet before the first paint on phones (no layout shift)
+		. '<input type="hidden" name="directoryweb_filter" value="1">'
 		. '</form>'
 		. $chips_html;
 }
@@ -750,14 +750,14 @@ function directoryweb_contact_score( $id ) {
 	$phones = function_exists( 'directoryweb_listing_phones' ) ? directoryweb_listing_phones( $id ) : array(); // the Phone numbers list
 	$n     += $phones ? 1 : 0;
 	$n     += in_array( true, wp_list_pluck( $phones, 'whatsapp' ), true ) ? 1 : 0;
-	foreach ( array( 'aw_email', 'aw_website' ) as $k ) {
+	foreach ( array( 'directoryweb_email', 'directoryweb_website' ) as $k ) {
 		$n += '' !== trim( (string) get_post_meta( $id, $k, true ) ) ? 1 : 0;
 	}
 	return $n;
 }
 /** Keep the score current when a contact field changes. */
 function directoryweb_contact_score_sync( $mid, $id, $key ) {
-	if ( ( in_array( $key, array( 'aw_email', 'aw_website', 'aw_phones' ), true ) || 0 === strpos( (string) $key, 'aw_phones_' ) ) && 'aw_listing' === get_post_type( $id ) ) {
+	if ( ( in_array( $key, array( 'directoryweb_email', 'directoryweb_website', 'directoryweb_phones' ), true ) || 0 === strpos( (string) $key, 'directoryweb_phones_' ) ) && 'directoryweb_listing' === get_post_type( $id ) ) {
 		update_post_meta( $id, 'directoryweb_contact_score', directoryweb_contact_score( $id ) );
 	}
 }
@@ -769,10 +769,10 @@ add_action( 'added_post_meta', 'directoryweb_contact_score_sync', 10, 3 );
  * [directoryweb_browse_states] Every state/UT with at least one listing, A–Z, with its count (Directory hub and home).
  */
 function directoryweb_browse_states() {
-	if ( directoryweb_is_directory_view() && ( get_query_var( 'aw_place' ) || get_query_var( 'aw_dir_type' ) || ! empty( $_GET['tag'] ) || ! empty( $_GET['q'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+	if ( directoryweb_is_directory_view() && ( get_query_var( 'directoryweb_place' ) || get_query_var( 'directoryweb_dir_type' ) || ! empty( $_GET['tag'] ) || ! empty( $_GET['q'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		return ''; // the hub and the home page only
 	}
-	directoryweb_use_style( 'aw-single' ); // aw-browse-states
+	directoryweb_use_style( 'directoryweb-single' ); // directoryweb-browse-states
 	$items = '';
 	foreach ( directoryweb_place_states() as $st ) {
 		$n = directoryweb_state_count( $st );
@@ -780,7 +780,7 @@ function directoryweb_browse_states() {
 			$items .= '<li><a href="' . esc_url( directoryweb_directory_url( $st->slug ) ) . '"><span>' . esc_html( $st->name ) . '</span>' . directoryweb_count( $n ) . '</a></li>';
 		}
 	}
-	return $items ? '<nav class="aw-browse-states aw-browse-states--all" aria-labelledby="aw-browse-states-h"><h2 id="aw-browse-states-h">Browse by state</h2><ul>' . $items . '</ul></nav>' : '';
+	return $items ? '<nav class="directoryweb-browse-states directoryweb-browse-states--all" aria-labelledby="directoryweb-browse-states-h"><h2 id="directoryweb-browse-states-h">Browse by state</h2><ul>' . $items . '</ul></nav>' : '';
 }
 
 /** Listings in a state, its districts included (stored counts, places.php). */
@@ -802,7 +802,7 @@ add_filter(
 	'posts_orderby',
 	function ( $orderby, $q ) {
 		global $wpdb;
-		if ( ! $q->get( 'aw_digits_last' ) || false === strpos( $orderby, "{$wpdb->posts}.post_title" ) ) {
+		if ( ! $q->get( 'directoryweb_digits_last' ) || false === strpos( $orderby, "{$wpdb->posts}.post_title" ) ) {
 			return $orderby;
 		}
 		return preg_replace( '/(' . preg_quote( "{$wpdb->posts}.post_title", '/' ) . ' (ASC|DESC))/', "({$wpdb->posts}.post_title REGEXP '^[0-9]') ASC, $1", $orderby, 1 );

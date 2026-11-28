@@ -1,8 +1,7 @@
 <?php
 /**
- * RankWeb's own dashboard parts: stat cards and a small bar chart for its WordPress dashboard box. Standalone (no
- * Kits Core function is called, so the box looks the same with or without it): plain HTML and inline SVG, no chart
- * library and no script, the Kits shell look (black, white, greys; red only for a fault), text that says up or down
+ * RankWeb's own dashboard parts: stat cards and a small bar chart for its WordPress dashboard box. Standalone: plain HTML and inline SVG, no chart
+ * library and no script, its own look (black, white, greys; red only for a fault), text that says up or down
  * (never colour alone), and the exact figures in a table under the chart. The styles are printed once, on the
  * Dashboard only, under this plugin's own class names.
  *

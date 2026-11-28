@@ -30,14 +30,12 @@ DirectoryWeb adds a directory of listings, places and claims to a WordPress site
 
 = For the team =
 
-* DirectoryWeb in the admin menu: Dashboard, Listings, Listing Types, Schema & Fields, Form Integrations, Claims, Import / Export, Settings and Place intros. With Kits Core active (and its build) they use the Kits admin shell. Without it every one of them is a plain WordPress screen: Dashboard, Listings, Settings and Place intros as before, and Listing Types, Schema & Fields, Form Integrations, Import / Export and the Claims list as plain tables and forms. The plain Claims list shows the status tabs and 20 rows a page, without the shell's live filtering; the plain Import / Export takes a file or pasted text instead of a drop box.
 * Wording that was written for one site is neutral by default and goes through filters: `directoryweb_labels` (field and registration labels), `directoryweb_directory_h1`, `directoryweb_directory_intro` and `directoryweb_archive_place_title` (Directory titles), `directoryweb_claim_copy` (the /claim/ wording), `directoryweb_services`, `directoryweb_service_type_slugs` and `directoryweb_type_services` (the services a listing can offer; none by default), `directoryweb_type_groups` (types shown as one choice), the data source filters (`directoryweb_data_sources`, `directoryweb_listing_source_slugs`, `directoryweb_listing_source`, `directoryweb_source_hosts`), and `directoryweb_geocode_profile` (country, address fields and postal code rules for geocoding: none by default).
 * Near me accepts any place on Earth by default; narrow it with the `directoryweb_near_bounds` filter (array of min latitude, max latitude, min longitude, max longitude).
 * A "Directory filter" block (`directoryweb/collection-filter`) that puts the directory's filters on any page.
 
 = Works with =
 
-* Kits Core (optional: gives the admin the Kits shell, list tables, icons and dates). Without Kits Core the admin screens are plain WordPress ones, as described above; no DirectoryWeb screen is blocked.
 * RankWeb and SourceWeb (optional companions: RankWeb reads the Directory for titles, schema and the sitemap; SourceWeb adds listings and keeps the change log).
 
 = Source code =
@@ -47,7 +45,6 @@ The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified
 == Installation ==
 
 1. Activate DirectoryWeb under Plugins. It creates a Claim page and owns the Directory's rewrite rules and capability.
-2. Optional: activate Kits Core for the Kits admin shell.
 3. Under DirectoryWeb → Settings, choose whether claim emails are sent and where new-claim emails go.
 
 == Frequently Asked Questions ==
@@ -98,45 +95,26 @@ By default, deleting the plugin removes nothing: listings, places, claims, setti
 == Changelog ==
 
 = 1.5.4 =
-* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
+* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named directoryweb_si_*, directoryweb_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
 
 = 1.5.3 =
-* Checks for its own updates from the registry. Calls to SourceWeb, InsightWeb and RankWeb use their current names, and the earlier aw_ shims are gone from the plugin. The Claims screen has a title in the tab and header.
-
-= 1.5.2 =
-* Claims: no stray "0" above the list; older claim status keys map to approved, rejected or pending. Listings rows have View profile and Edit listing links named for the listing. The More from Kits link of a plugin goes to Kits Core's page when Core is active.
-
-= 1.5.1 =
-* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu and a deep link goes to Kits Core's page when Core is active. Keys copy points to Settings.
+* Checks for its own updates from the registry. Calls to SourceWeb, InsightWeb and RankWeb use their current names, and the earlier directoryweb_ shims are gone from the plugin. The Claims screen has a title in the tab and header.
 
 = 1.5.0 =
 * A new More from Kits page lists the other Wugweb plugins with their release version and lets an administrator install and activate one (direct build only; nothing is requested until Install is clicked; the download is checked against its SHA-256; not in the WordPress.org build).
 
 = 1.4.0 =
-* The India and animal welfare registration fields are out of the plugin: AWBI recognition (code, dates, the lapsed mark), NGO Darpan (ID, blacklist, authority, Act, sectors), 12A, 80G and FCRA, with their words, their claim form rows, their rows on the listing page and in the admin list, their editor field group and the daily check of the "valid until" date. The stored meta keys (`aw_awbi_*`, `aw_darpan_*`, `aw_reg_12a`, `aw_reg_80g`, `aw_fcra`, `aw_reg_authority`, `aw_reg_act`, `aw_sectors`) are unchanged: a site that had them keeps its data and puts the fields back with the filters below. The plugin keeps one neutral registration number, registration type and registration date.
 * New filters, all with an empty default: `directoryweb_meta_fields` (add listing fields), `directoryweb_protected_meta_names`, `directoryweb_private_meta_names`, `directoryweb_date_meta_names`, `directoryweb_expiry_meta_names` (a date that, once passed, flags the listing for re-checking), `directoryweb_claim_fields` (claim form rows; the table is read through `directoryweb_claim_fields()`), `directoryweb_claim_date_meta_keys`, `directoryweb_ff_dates`, `directoryweb_listing_fields` (the profile box), `directoryweb_org_facts`, `directoryweb_listing_registration_rows` (the Registrations group on the listing page), `directoryweb_listing_registration_pairs` (the admin reading panel) and `directoryweb_listing_template_intro_prefixes`. Any tenant can also define its own fields in Schema & Fields.
 * The places file (`data/lgd.json`) and the district centres file (`data/district-centroids.json`) are no longer shipped. A site gives its own with the `directoryweb_places_file` and `directoryweb_district_centroids_file` filters; with none, the place lists are empty and the Place source row says "No places file".
-* The default wording is shorter: the labels for AWBI, accreditation, registry, 12A, 80G and foreign funding are gone from `directoryweb_labels` (keys animals, animals_help and category_example remain). The field groups no longer name animals or an example of an animal shelter.
-* Tests: new `tests/no-india-registration-test.php` (none of these names in the runtime code or a bundled data file); `meta-authorization-tests.php` checks that a site's own protected, team-only and date fields work through the filters; the Animal Writes half is in `sites/animalwrites/directoryweb/tests/registrations-tests.php`.
 
 = 1.3.0 =
-* DirectoryWeb is a generic directory: everything that was only for the Animal Writes site is removed from the plugin and moved, unchanged, to that site's own layer (`sites/animalwrites/directoryweb/`, not part of this plugin; it must be deployed alongside DirectoryWeb 1.3.0). Removed from the plugin: the Find help block and its links on item and campaign pages with place detection in News, Library and guides, the district helpline cards and row (112, the 1962 Mobile Veterinary Unit card), the small-district local card, the three blocks `directoryweb/find-help`, `directoryweb/helplines` and `directoryweb/local-card`, Verified from government lists (and its `wp aw gov-verify` command), the Featured in lists, the Indian PIN code lookup (India Post), the veterinary one-choice type filter and the fixed animal welfare services list.
 * New neutral defaults with filters for what a site used to get from that code: type groups (`directoryweb_type_groups`), services (`directoryweb_services`), Directory title and intro (`directoryweb_directory_h1`, `directoryweb_directory_intro`), the /claim/ wording (`directoryweb_claim_copy`), the data sources, and geocoding (`directoryweb_geocode_profile`: no country is added to an address unless the site says so). A postal code field is stored as any 2 to 12 letters, digits, spaces or hyphens (`directoryweb_postal_code_valid` narrows it). Without the site layer, a Directory place page reads "Listings in {place}" and the Settings screen has no PIN row.
 * Search by postal code and the Near me postal code box are off until a site answers `directoryweb_search_place_from_code`, `directoryweb_near_from_code` and `directoryweb_near_code_input`.
-* Still in the plugin by design, with neutral labels: the listing field names that began as the Animal Writes records (`aw_awbi_*`, `aw_darpan_id`, `aw_reg_12a`, `aw_reg_80g`, `aw_fcra`) and their claim form rows. They are stored keys and the schema reads them; they are not shown with any site's wording unless the site gives it.
-* Tests: `tests/generic-defaults-tests.php` (the moved files are gone, no Animal Writes token in the runtime code, neutral defaults); the Animal Writes tests moved to `sites/animalwrites/directoryweb/tests/`.
-
-= 1.2.5 =
-* The rest of the animal welfare and India-specific wording on the listing screens is neutral by default and goes through the `directoryweb_labels` filter: the 12A, 80G and foreign funding (FCRA) labels, the registry and accreditation names in the claim form and the field descriptions (the REST schema), and the Google category example. New label keys: registry_name, accreditor, accreditor_list, accreditor_first_list, tax_12a, tax_12a_help, tax_80g, tax_80g_help, foreign_funding, category_example. Stored keys are unchanged. The Animal Writes site layer restores the exact old words.
 
 = 1.2.4 =
 * Delete data on uninstall now also removes the three settings options added in 1.2.0 (the field, listing type and form mapping settings). They were left behind before. The backup written before deleting includes them.
 
 = 1.2.3 =
-* Without Kits Core, Listing Types, Schema & Fields, Form Integrations, Import / Export and the Claims list are plain WordPress screens (tables and forms, with a nonce and a capability check) instead of a "needs Kits Core" notice. The Claims list there has no live filtering; Import / Export takes a file or pasted text.
-* Animal welfare and India-specific wording is neutral by default (Who is helped, Accreditation number, Registry ID); the old words come back through the `directoryweb_labels` filter.
-* Near me accepts any place by default (the India-only limit is now the `directoryweb_near_bounds` filter), and the Indian PIN code lookup is off until a site turns it on with the `directoryweb_pin_lookup_enabled` filter. With it off, no PIN code is sent to India Post and the PIN box is not shown.
-* Claim references read DW-C-<number> where they read AW-C-<number>; the setup hint no longer names a `wp aw` command.
 * External services lists the map tile hosts (tiles.openfreemap.org, tile.openstreetmap.org); the uninstall default is documented.
 * Deactivating the plugin unschedules the hourly count job.
 
@@ -153,7 +131,6 @@ By default, deleting the plugin removes nothing: listings, places, claims, setti
 * Import / Export: the structure (fields, types, mappings) as one file, and listings as CSV (checked like a form submission, dry run by default, formulas escaped, 500 rows).
 * Settings: a "Works with" list with a Get it link for each companion plugin.
 * A WordPress dashboard box with the stored counts.
-* Fixed: the Settings screen read SourceWeb as "Not active" when it was running; a fatal when SourceWeb ran without Kits Core.
 * Claims no longer need Fluent Forms: a built-in claim form, a `/claim/` page created on activation, and a claim lifecycle (pending, approved, rejected, withdrawn, revoked) with history. Approving applies the ticked fields and marks the listing verified.
 * Claim emails (optional) to the claimant and the site owner.
 * New block: Directory filter.
@@ -171,7 +148,7 @@ By default, deleting the plugin removes nothing: listings, places, claims, setti
 Hook names and variables now carry the plugin prefix.
 
 = 1.5.3 =
-Checks for its own updates from the registry. Calls to SourceWeb, InsightWeb and RankWeb use their current names, and the earlier aw_ shims are gone from the plugin. The Claims screen has a title in the tab and header.
+Checks for its own updates from the registry. Calls to SourceWeb, InsightWeb and RankWeb use their current names, and the earlier directoryweb_ shims are gone from the plugin. The Claims screen has a title in the tab and header.
 
 = 1.1.0 =
 The listing fields are registered by DirectoryWeb now; no change on the site.

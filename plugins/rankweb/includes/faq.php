@@ -312,8 +312,7 @@ add_action(
 	}
 );
 
-// A tag's subject changed (box or REST meta): its page shows the new heading at once (LiteSpeed; the edge keeps it up
-// to kits_cdn_ttl). The REST API saves meta alone without edited_term, so the purge follows the meta, not the term.
+// A tag's subject changed (box or REST meta): its page shows the new heading at once (LiteSpeed). The REST API saves meta alone without edited_term, so the purge follows the meta, not the term.
 foreach ( array( 'added_term_meta', 'updated_term_meta', 'deleted_term_meta' ) as $rankweb_faq_hook ) {
 	add_action(
 		$rankweb_faq_hook,
@@ -805,9 +804,6 @@ add_filter(
 		if ( '' === $faq ) {
 			return $html;
 		}
-		if ( function_exists( 'kits_use_component_style' ) ) {
-			kits_use_component_style( 'rankweb-hubs' ); // rankweb-hub-faq
-		}
 		$class = 'hub' === $ctx['kind'] ? 'rankweb-hub-faq alignwide' : ( 'constrained' === ( $block['attrs']['layout']['type'] ?? '' ) ? 'rankweb-hub-faq' : 'rankweb-hub-faq has-global-padding is-layout-constrained' );
 		// A campaign page with a next-steps section: the FAQ goes right after it, before the next section (Campaign
 		// Content Standard v1.0, Post order: next-steps, faq, partners). Else it follows the content.
@@ -824,7 +820,7 @@ add_filter(
 /* ---------- Analytics: whether the page shows an FAQ ---------- */
 
 add_filter(
-	'kits_page_context',
+	'rankweb_page_context',
 	function ( $ctx ) {
 		$c = ( is_singular() || is_category() || is_tag() || is_tax() ) ? rankweb_faq_context() : null;
 		if ( $c ) {

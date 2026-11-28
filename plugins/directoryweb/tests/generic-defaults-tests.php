@@ -73,7 +73,7 @@ require $root . '/includes/geocode.php';
 check( array( 'gmaps', 'organisation' ) === array_keys( directoryweb_data_sources() ), 'data sources by default: Google Maps and the organisation only' );
 check( array( 'gmaps' ) === array_keys( directoryweb_source_hosts() ), 'source hosts by default: Google Maps only' );
 $p = directoryweb_geo_profile();
-check( '' === $p['country'] && array( 'aw_address', 'aw_import_address' ) === $p['address_keys'] && '' === $p['postcode_in_text'], 'geocoding by default: no country, no postal code scanning, no AWBI address' );
+check( '' === $p['country'] && array( 'directoryweb_address', 'directoryweb_import_address' ) === $p['address_keys'] && '' === $p['postcode_in_text'], 'geocoding by default: no country, no postal code scanning, no AWBI address' );
 add_filter( 'directoryweb_geocode_profile', fn( $x ) => array_merge( $x, array( 'country' => 'Kenya' ) ) );
 check( 'Kenya' === directoryweb_geo_profile()['country'], 'geocoding: a site gives its country with the filter' );
 add_filter( 'directoryweb_data_sources', fn( $r ) => $r + array( 'x' => array( 'X', 'X list', '', '' ) ) );

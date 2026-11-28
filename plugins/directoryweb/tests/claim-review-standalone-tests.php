@@ -33,8 +33,8 @@ function directoryweb_services() {
 function add_action( ...$a ) {}
 function add_filter( ...$a ) {}
 function absint( $n ) { return abs( (int) $n ); }
-function get_option( $k, $d = false ) { return 'aw_ff_forms' === $k ? array( 'claim' => 7 ) : $d; }
-function get_post_type( $id ) { return 'aw_listing'; }
+function get_option( $k, $d = false ) { return 'directoryweb_ff_forms' === $k ? array( 'claim' => 7 ) : $d; }
+function get_post_type( $id ) { return 'directoryweb_listing'; }
 function get_post_meta( $id, $k, $single = false ) { return ''; }
 function esc_attr( $s ) { return (string) $s; }
 function esc_html( $s ) { return (string) $s; }
@@ -89,7 +89,7 @@ function check( $ok, $name ) {
 	}
 }
 
-check( ! function_exists( 'kits_ff_id' ) && ! function_exists( 'aw_ff_phone10' ) && ! defined( 'KITS_FF_SOCIAL' ), 'no Kits Core or Animal Writes Core helper or constant is loaded' );
+check( ! function_exists( 'kits_ff_id' ) && ! defined( 'KITS_FF_SOCIAL' ), 'no Kits Core or Animal Writes Core helper or constant is loaded' );
 
 if ( ! empty( $no_ff ) ) {
 	check( 0 === directoryweb_claim_ff_id(), 'no Fluent Forms: no claim form id' );

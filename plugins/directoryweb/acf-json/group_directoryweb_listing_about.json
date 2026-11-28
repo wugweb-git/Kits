@@ -5,7 +5,7 @@
         {
             "key": "field_aw_listing_aliases",
             "label": "Also known as",
-            "name": "aw_aliases",
+            "name": "directoryweb_aliases",
             "aria-label": "",
             "type": "text",
             "instructions": "Other names people use for this organisation, comma separated (e.g. Riverside Trust, Riverside). Each is matched as a whole word in News, Library, Resources, Campaigns and Media & PR for \"In the press\"; set by an editor only.",
@@ -25,7 +25,7 @@
         {
             "key": "field_aw_listing_founded",
             "label": "Year established",
-            "name": "aw_founded",
+            "name": "directoryweb_founded",
             "aria-label": "",
             "type": "text",
             "instructions": "Four digits, e.g. 2014.",
@@ -45,7 +45,7 @@
         {
             "key": "field_aw_listing_head",
             "label": "Head of the organisation",
-            "name": "aw_head",
+            "name": "directoryweb_head",
             "aria-label": "",
             "type": "text",
             "instructions": "Name and role, as the organisation publishes it.",
@@ -65,7 +65,7 @@
         {
             "key": "field_aw_listing_animals",
             "label": "Who is helped",
-            "name": "aw_animals",
+            "name": "directoryweb_animals",
             "aria-label": "",
             "type": "text",
             "instructions": "Comma separated.",
@@ -85,7 +85,7 @@
         {
             "key": "field_aw_listing_areas_served",
             "label": "Areas served",
-            "name": "aw_areas_served",
+            "name": "directoryweb_areas_served",
             "aria-label": "",
             "type": "text",
             "instructions": "Comma separated.",
@@ -105,7 +105,7 @@
         {
             "key": "field_aw_listing_services",
             "label": "Services (as stated)",
-            "name": "aw_services",
+            "name": "directoryweb_services",
             "aria-label": "",
             "type": "text",
             "instructions": "Comma separated, in the organisation's own words. The services tags are set under Tags.",
@@ -125,7 +125,7 @@
         {
             "key": "field_aw_listing_services_source",
             "label": "Stated by",
-            "name": "aw_services_source",
+            "name": "directoryweb_services_source",
             "aria-label": "",
             "type": "text",
             "instructions": "\"organisation\", or the name of the list.",
@@ -152,7 +152,7 @@
         {
             "key": "field_aw_listing_services_on",
             "label": "Stated on",
-            "name": "aw_services_on",
+            "name": "directoryweb_services_on",
             "aria-label": "",
             "type": "date_picker",
             "instructions": "",
@@ -177,7 +177,7 @@
         {
             "key": "field_aw_listing_languages",
             "label": "Languages",
-            "name": "aw_languages",
+            "name": "directoryweb_languages",
             "aria-label": "",
             "type": "text",
             "instructions": "Comma separated.",
@@ -200,7 +200,7 @@
             {
                 "param": "post_type",
                 "operator": "==",
-                "value": "aw_listing"
+                "value": "directoryweb_listing"
             }
         ]
     ],

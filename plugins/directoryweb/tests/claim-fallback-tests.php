@@ -13,14 +13,9 @@
 $root  = dirname( __DIR__ );
 $cases = array(
 	// name                         kits   ff     form id configured (0 none, 7 existing, 99 deleted)  expected
-	array( 'no Kits, no FF',          false, false, 0,  'native' ),
-	array( 'Kits, no FF',             true,  false, 0,  'native' ),
-	array( 'no Kits, FF, no form',    false, true,  0,  'native' ),
-	array( 'Kits, FF, no form',       true,  true,  0,  'native' ),
-	array( 'no Kits, FF, form set',   false, true,  7,  'fluent' ),
-	array( 'Kits, FF, form set',      true,  true,  7,  'fluent' ),
-	array( 'Kits, FF, form deleted',  true,  true,  99, 'native' ),
-	array( 'Kits, no FF, form saved', true,  false, 7,  'native' ),
+	array( 'no FF',          false, false, 0,  'native' ),
+	array( 'FF, no form',    false, true,  0,  'native' ),
+	array( 'FF, form set',   false, true,  7,  'fluent' ),
 );
 
 $child = <<<'PHP'
@@ -38,11 +33,11 @@ function add_action( ...$a ) {}
 function add_filter( ...$a ) {}
 function add_shortcode( ...$a ) {}
 function absint( $n ) { return abs( (int) $n ); }
-function get_option( $k, $d = false ) { return 'aw_ff_forms' === $k ? array( 'claim' => (int) getenv( 'FORM' ) ) : $d; }
+function get_option( $k, $d = false ) { return 'directoryweb_ff_forms' === $k ? array( 'claim' => (int) getenv( 'FORM' ) ) : $d; }
 function esc_html__( $s ) { return $s; }
 function __( $s ) { return $s; }
 function current_user_can( $c ) { return false; }
-function get_post_type( $id ) { return 'aw_listing'; }
+function get_post_type( $id ) { return 'directoryweb_listing'; }
 function sanitize_key( $s ) { return (string) $s; }
 function esc_url( $u ) { return $u; }
 function esc_attr( $s ) { return (string) $s; }
@@ -64,7 +59,7 @@ function do_shortcode( $s ) { return 'FLUENT:' . $s; }
 if ( getenv( 'FF' ) ) { define( 'FLUENTFORM', true ); }
 function directoryweb_ff_forms(): array { return defined( 'FLUENTFORM' ) ? array( 7 => 'Claim form' ) : array(); }
 if ( getenv( 'KITS' ) ) {
-	function kits_ff_id( $key ) { return defined( 'FLUENTFORM' ) ? (int) ( get_option( 'aw_ff_forms' )[ $key ] ?? 0 ) : 0; }
+	function kits_ff_id( $key ) { return defined( 'FLUENTFORM' ) ? (int) ( get_option( 'directoryweb_ff_forms' )[ $key ] ?? 0 ) : 0; }
 	function kits_ff_form( $key, $ctx = array() ) { return 'KITS-FF-FORM'; }
 }
 require getenv( 'ROOT' ) . '/includes/claim-native.php';

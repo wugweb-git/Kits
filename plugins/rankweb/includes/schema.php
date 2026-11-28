@@ -434,7 +434,7 @@ function rankweb_article_nodes( $id ) {
 	$src_url  = (string) get_post_meta( $id, 'rankweb_source_url', true );
 	$src_name = rankweb_plain_text( (string) get_post_meta( $id, 'rankweb_source_name', true ) );
 	$src_date = rankweb_schema_date( (string) get_post_meta( $id, 'rankweb_source_date', true ) );
-	$reviewed = (string) get_post_meta( $id, 'kits_last_reviewed', true ); // crisis guides: the date they were last checked
+	$reviewed = (string) get_post_meta( $id, 'rankweb_last_reviewed', true ); // crisis guides: the date they were last checked
 	$issuer   = rankweb_is_type( $type, 'library' ) ? rankweb_schema_issuer( $id ) : null;
 	$pdf      = rankweb_is_type( $type, 'library' ) ? rankweb_schema_pdf( $id ) : null;
 	$us       = array( '@id' => home_url( '/#organization' ) );
@@ -696,7 +696,7 @@ function rankweb_campaign_record_schema( $id ) {
 	$about = array( array( '@id' => (string) ( $own['@id'] ?? $url . '#campaign' ) ) );
 	$tags  = function_exists( 'rankweb_campaign_links' ) ? wp_list_pluck( rankweb_campaign_links( $id ), 'term_id' ) : array(); // the campaign's own link (campaign-links.php)
 	if ( $tags && function_exists( 'rankweb_article_nodes' ) ) {
-		$docs = get_posts( array( 'post_type' => rankweb_type( 'library' ), 'post_status' => 'publish', 'numberposts' => 20, 'tax_query' => array( array( 'taxonomy' => ( defined( 'KITS_CAMPAIGN_LINK' ) ? KITS_CAMPAIGN_LINK : '' ), 'terms' => array( (int) $tags[0] ) ) ), 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		$docs = get_posts( array( 'post_type' => rankweb_type( 'library' ), 'post_status' => 'publish', 'numberposts' => 20, 'tax_query' => array( array( 'taxonomy' => 'rankweb_campaign_link', 'terms' => array( (int) $tags[0] ) ) ), 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		foreach ( $docs as $d ) {
 			$n = rankweb_article_nodes( $d );
 			if ( ! empty( $n[0]['@id'] ) ) {
@@ -791,7 +791,7 @@ function rankweb_job_schema( $id ) {
 		$org_site = (string) get_post_meta( $org_id, 'rankweb_website', true );
 	}
 	$deadline = (string) get_post_meta( $id, 'rankweb_deadline', true );
-	if ( ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $deadline ) && $deadline < wp_date( 'Y-m-d' ) ) || ( function_exists( 'kits_retention_state' ) && kits_retention_state( $id ) ) ) {
+	if ( ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $deadline ) && $deadline < wp_date( 'Y-m-d' ) ) ) {
 		return array(); // closed (past its deadline or review date): no JobPosting
 	}
 	$kinds = wp_get_object_terms( $id, 'post_tag', array( 'fields' => 'slugs' ) );
@@ -943,9 +943,6 @@ function rankweb_opportunity_org_address( $id, $org_id ) {
  * A closed opportunity (past its deadline or review date) has none.
  */
 function rankweb_opportunity_schema( $id ) {
-	if ( function_exists( 'kits_retention_state' ) && kits_retention_state( $id ) ) {
-		return array();
-	}
 	$kind = rankweb_opportunity_kind( $id );
 	if ( 'role' === $kind ) {
 		return rankweb_job_schema( $id );
@@ -1043,7 +1040,7 @@ function rankweb_categories_schema() {
 }
 
 /**
- * Build a schema.org node from a kits_schema_map preset entry.
+ * Build a schema.org node from a rankweb_schema_map preset entry.
  *
  * @param int   $post_id Post ID.
  * @param array $conf    Preset schema configuration.
@@ -1064,7 +1061,7 @@ function rankweb_preset_schema_node( $post_id, array $conf ): array {
 	);
 
 	foreach ( $fields as $prop => $key ) {
-		$val = $val_cb ? call_user_func( $val_cb, $key, $post_id ) : ( function_exists( 'kits_post_field_value' ) ? kits_post_field_value( $key, $post_id ) : get_post_meta( $post_id, $key, true ) );
+		$val = $val_cb ? call_user_func( $val_cb, $key, $post_id ) : get_post_meta( $post_id, $key, true );
 		if ( '' !== $val && null !== $val ) {
 			$node[ $prop ] = $val;
 		}
@@ -1105,7 +1102,7 @@ function rankweb_schema_nodes() {
 		}
 	} elseif ( is_singular() ) {
 		$post_type  = get_post_type();
-		$schema_map = apply_filters( 'kits_schema_map', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core, another plugin, or the shared Kits set
+		$schema_map = apply_filters( 'rankweb_schema_map', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core, another plugin, or the shared Kits set
 		if ( ! empty( $schema_map[ $post_type ]['type'] ) ) {
 			$preset_node = rankweb_preset_schema_node( get_queried_object_id(), $schema_map[ $post_type ] );
 			if ( $preset_node ) {

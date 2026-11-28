@@ -5,7 +5,7 @@
         {
             "key": "field_aw_listing_opening_hours",
             "label": "Opening hours by day",
-            "name": "aw_opening_hours",
+            "name": "directoryweb_opening_hours",
             "aria-label": "",
             "type": "repeater",
             "instructions": "What visitors and search engines see: one row per day (two rows for a split day). Open all day: 00:00 to 23:59. Days with no row are not stated.",
@@ -137,7 +137,7 @@
             {
                 "param": "post_type",
                 "operator": "==",
-                "value": "aw_listing"
+                "value": "directoryweb_listing"
             }
         ]
     ],

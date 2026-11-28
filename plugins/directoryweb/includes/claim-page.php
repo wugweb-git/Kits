@@ -4,7 +4,7 @@
  *
  * - Listing card (block animal-writes/listing-help): "Is this your organisation?" with "Claim this listing", linking to
  *   /claim/?listing=<ID> (two steps, logo upload). It names the listing and links back to it.
- * - /claim/ opened on its own: find your organisation by name, then claim it ([aw_claim_page]).
+ * - /claim/ opened on its own: find your organisation by name, then claim it ([directoryweb_claim_page]).
  * - /claim/?listing=<ID>: the listing's own head band.
  *
  * Options, meta keys, slugs and shortcodes are unchanged, and the old function names still work (back-compat wrappers
@@ -22,15 +22,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** "Is this your organisation?" with Claim (two steps); shown only while the listing is not claimed (listing-template.php). */
 function directoryweb_block_listing_help( $a, $id ) {
 	$listing = get_post( $id );
-	if ( ! $listing || 'aw_listing' !== $listing->post_type ) {
+	if ( ! $listing || 'directoryweb_listing' !== $listing->post_type ) {
 		return '';
 	}
-	directoryweb_use_style( 'dw-listing' ); // aw-listing-help, aw-claim-link (also on the Kits states sheet)
-	$verified = (bool) get_post_meta( $id, 'aw_verified', true );
-	return '<section class="aw-listing-help" aria-labelledby="aw-listing-help-h"><h2 id="aw-listing-help-h" class="has-x-large-font-size">Is this your organisation?</h2>'
+	directoryweb_use_style( 'dw-listing' ); // directoryweb-listing-help, directoryweb-claim-link (also on the Kits states sheet)
+	$verified = (bool) get_post_meta( $id, 'directoryweb_verified', true );
+	return '<section class="directoryweb-listing-help" aria-labelledby="directoryweb-listing-help-h"><h2 id="directoryweb-listing-help-h" class="has-x-large-font-size">Is this your organisation?</h2>'
 		. ( $verified ? '' : '<p>This listing comes from public records and hasn\'t been confirmed.</p>' )
-		. '<div class="aw-listing-help-actions">'
-		. '<a class="kit-btn aw-claim-link" href="' . esc_url( directoryweb_claim_url( $id ) ) . '" rel="nofollow">Claim this listing</a>' // Report a mistake is in the Sources block
+		. '<div class="directoryweb-listing-help-actions">'
+		. '<a class="kit-btn directoryweb-claim-link" href="' . esc_url( directoryweb_claim_url( $id ) ) . '" rel="nofollow">Claim this listing</a>' // Report a mistake is in the Sources block
 		. '</div></section>';
 }
 
@@ -44,7 +44,7 @@ function directoryweb_claim_url( $id ) {
 /** The published listing a form page is about (?listing=), or null. */
 function directoryweb_form_page_listing() {
 	$listing = get_post( absint( wp_unslash( $_GET['listing'] ?? 0 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-	return $listing && 'aw_listing' === $listing->post_type && 'publish' === $listing->post_status ? $listing : null;
+	return $listing && 'directoryweb_listing' === $listing->post_type && 'publish' === $listing->post_status ? $listing : null;
 }
 
 /**
@@ -55,20 +55,20 @@ function directoryweb_form_page_listing() {
  * @return string HTML.
  */
 function directoryweb_claim_listing_summary( $listing ) {
-	if ( ! $listing || 'aw_listing' !== $listing->post_type ) {
+	if ( ! $listing || 'directoryweb_listing' !== $listing->post_type ) {
 		return '';
 	}
 	$id    = $listing->ID;
 	$title = wp_strip_all_tags( get_the_title( $listing ) );
 	$logo  = has_post_thumbnail( $id )
-		? get_the_post_thumbnail( $id, 'thumbnail', array( 'class' => 'aw-claim-summary-logo', 'alt' => '' ) )
+		? get_the_post_thumbnail( $id, 'thumbnail', array( 'class' => 'directoryweb-claim-summary-logo', 'alt' => '' ) )
 		: '';
 	if ( ! $logo ) {
 		$words    = array_values( array_filter( preg_split( '/\s+/', preg_replace( '/[^\p{L}\s]/u', '', $title ) ) ) );
 		$initials = mb_strtoupper( mb_substr( $words[0] ?? '', 0, 1 ) . mb_substr( $words[1] ?? '', 0, 1 ) );
-		$logo     = '<span class="aw-org-mark-initials" aria-hidden="true">' . esc_html( $initials ? $initials : 'AW' ) . '</span>';
+		$logo     = '<span class="directoryweb-org-mark-initials" aria-hidden="true">' . esc_html( $initials ? $initials : 'AW' ) . '</span>';
 	}
-	$is_verified = (bool) get_post_meta( $id, 'aw_verified', true );
+	$is_verified = (bool) get_post_meta( $id, 'directoryweb_verified', true );
 	$status_chip = $is_verified
 		? '<span class="kit-badge kit-badge--success"><span class="kit-ico kit-ico--check" aria-hidden="true"></span> Verified Organisation</span>'
 		: '<span class="kit-badge kit-badge--neutral"><span class="kit-ico kit-ico--clock" aria-hidden="true"></span> Unclaimed Listing</span>';
@@ -77,34 +77,34 @@ function directoryweb_claim_listing_summary( $listing ) {
 	$place_text  = implode( ', ', $place_parts );
 
 	$tags_html = '';
-	if ( function_exists( 'aw_item_type_terms' ) ) {
-		foreach ( array_slice( aw_item_type_terms( $id ), 0, 3 ) as $t ) {
+	if ( function_exists( 'directoryweb_item_type_terms' ) ) {
+		foreach ( array_slice( directoryweb_item_type_terms( $id ), 0, 3 ) as $t ) {
 			$tags_html .= '<span class="kit-tag">' . esc_html( $t->name ) . '</span>';
 		}
 	}
 
 	$public_url = get_permalink( $id );
 
-	return '<div class="aw-claim-preview kit-card">'
-		. '<div class="aw-claim-preview-head">'
-		. '<div class="aw-org-mark aw-claim-preview-mark">' . $logo . '</div>'
-		. '<div class="aw-claim-preview-info">'
-		. '<div class="aw-claim-preview-top">'
-		. '<h2 class="aw-claim-preview-title">' . esc_html( $title ) . '</h2>'
+	return '<div class="directoryweb-claim-preview kit-card">'
+		. '<div class="directoryweb-claim-preview-head">'
+		. '<div class="directoryweb-org-mark directoryweb-claim-preview-mark">' . $logo . '</div>'
+		. '<div class="directoryweb-claim-preview-info">'
+		. '<div class="directoryweb-claim-preview-top">'
+		. '<h2 class="directoryweb-claim-preview-title">' . esc_html( $title ) . '</h2>'
 		. $status_chip
 		. '</div>'
-		. '<div class="aw-claim-preview-meta">'
-		. ( $place_text ? '<span class="aw-place"><span class="kit-ico kit-ico--map-pin" aria-hidden="true"></span>' . esc_html( $place_text ) . '</span>' : '' )
-		. ( $tags_html ? '<div class="aw-claim-preview-tags kit-tags">' . $tags_html . '</div>' : '' )
+		. '<div class="directoryweb-claim-preview-meta">'
+		. ( $place_text ? '<span class="directoryweb-place"><span class="kit-ico kit-ico--map-pin" aria-hidden="true"></span>' . esc_html( $place_text ) . '</span>' : '' )
+		. ( $tags_html ? '<div class="directoryweb-claim-preview-tags kit-tags">' . $tags_html . '</div>' : '' )
 		. '</div>'
 		. '</div>'
 		. '</div>'
-		. '<div class="aw-claim-preview-actions">'
-		. '<a href="' . esc_url( $public_url ) . '" class="kit-btn kit-btn--ghost kit-btn--sm aw-claim-preview-link" target="_blank" rel="noopener">'
+		. '<div class="directoryweb-claim-preview-actions">'
+		. '<a href="' . esc_url( $public_url ) . '" class="kit-btn kit-btn--ghost kit-btn--sm directoryweb-claim-preview-link" target="_blank" rel="noopener">'
 		. '<span>View live listing</span> <span class="kit-ico kit-ico--arrow-right" aria-hidden="true"></span>'
 		. '</a>'
 		. '</div>'
-		. '<div class="aw-claim-preview-note">'
+		. '<div class="directoryweb-claim-preview-note">'
 		. '<p><strong>Claiming your organisation:</strong> Submit your proof and official contacts below. Submissions are reviewed by hand (usually within 4–5 business days) to protect organisation records.</p>'
 		. '</div>'
 		. '</div>';
@@ -127,16 +127,16 @@ function directoryweb_claim_stepper( $current_step = 1 ) {
 		$is_cur    = ( $num === $current_step );
 		$is_done   = ( $num < $current_step );
 		$state_cls = $is_cur ? 'is-current' : ( $is_done ? 'is-complete' : 'is-upcoming' );
-		$items .= '<li class="aw-claim-step ' . $state_cls . '"' . ( $is_cur ? ' aria-current="step"' : '' ) . '>'
-			. '<span class="aw-claim-step-num">' . ( $is_done ? '<span class="kit-ico kit-ico--check" aria-hidden="true"></span>' : $num ) . '</span>'
-			. '<span class="aw-claim-step-text">'
-			. '<strong class="aw-claim-step-title">' . esc_html( $info['label'] ) . '</strong>'
-			. '<span class="aw-claim-step-desc">' . esc_html( $info['desc'] ) . '</span>'
+		$items .= '<li class="directoryweb-claim-step ' . $state_cls . '"' . ( $is_cur ? ' aria-current="step"' : '' ) . '>'
+			. '<span class="directoryweb-claim-step-num">' . ( $is_done ? '<span class="kit-ico kit-ico--check" aria-hidden="true"></span>' : $num ) . '</span>'
+			. '<span class="directoryweb-claim-step-text">'
+			. '<strong class="directoryweb-claim-step-title">' . esc_html( $info['label'] ) . '</strong>'
+			. '<span class="directoryweb-claim-step-desc">' . esc_html( $info['desc'] ) . '</span>'
 			. '</span>'
 			. '</li>';
 	}
-	return '<nav class="aw-claim-stepper" aria-label="Claim verification steps">'
-		. '<ol class="aw-claim-stepper-list">' . $items . '</ol>'
+	return '<nav class="directoryweb-claim-stepper" aria-label="Claim verification steps">'
+		. '<ol class="directoryweb-claim-stepper-list">' . $items . '</ol>'
 		. '</nav>';
 }
 
@@ -168,81 +168,81 @@ function directoryweb_claim_copy(): array {
 function directoryweb_claim_finder() {
 	$q    = sanitize_text_field( wp_unslash( $_GET['org'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 	$copy = directoryweb_claim_copy();
-	$html = '<div class="aw-claim-find-box">'
-		. '<div class="aw-claim-hero">'
-		. '<h2 class="aw-claim-hero-title">Find your organisation to claim</h2>'
-		. '<p class="aw-claim-hero-desc">' . esc_html( $copy['hero_desc'] ) . '</p>'
+	$html = '<div class="directoryweb-claim-find-box">'
+		. '<div class="directoryweb-claim-hero">'
+		. '<h2 class="directoryweb-claim-hero-title">Find your organisation to claim</h2>'
+		. '<p class="directoryweb-claim-hero-desc">' . esc_html( $copy['hero_desc'] ) . '</p>'
 		. '</div>'
-		. '<form class="kit-form aw-claim-find" method="get" action="' . esc_url( home_url( '/claim/' ) ) . '" role="search">'
-		. '<div class="kit-field aw-claim-search-field">'
-		. '<label for="aw-claim-org" class="screen-reader-text">Organisation name</label>'
-		. '<div class="kit-field-control aw-claim-input-wrap">'
-		. '<span class="kit-ico kit-ico--search aw-claim-search-ico" aria-hidden="true"></span>'
-		. '<input id="aw-claim-org" type="search" name="org" value="' . esc_attr( $q ) . '" required minlength="3" placeholder="' . esc_attr( $copy['placeholder'] ) . '" autocomplete="organization">'
-		. '<button class="kit-btn kit-btn--primary aw-claim-search-submit" type="submit">Search organisation</button>'
+		. '<form class="kit-form directoryweb-claim-find" method="get" action="' . esc_url( home_url( '/claim/' ) ) . '" role="search">'
+		. '<div class="kit-field directoryweb-claim-search-field">'
+		. '<label for="directoryweb-claim-org" class="screen-reader-text">Organisation name</label>'
+		. '<div class="kit-field-control directoryweb-claim-input-wrap">'
+		. '<span class="kit-ico kit-ico--search directoryweb-claim-search-ico" aria-hidden="true"></span>'
+		. '<input id="directoryweb-claim-org" type="search" name="org" value="' . esc_attr( $q ) . '" required minlength="3" placeholder="' . esc_attr( $copy['placeholder'] ) . '" autocomplete="organization">'
+		. '<button class="kit-btn kit-btn--primary directoryweb-claim-search-submit" type="submit">Search organisation</button>'
 		. '</div>'
 		. '</div>'
 		. '</form>'
 		. '</div>';
 
 	if ( mb_strlen( $q ) >= 3 ) {
-		$ids = get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 's' => $q, 'numberposts' => 20, 'fields' => 'ids', 'orderby' => 'relevance' ) );
+		$ids = get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 's' => $q, 'numberposts' => 20, 'fields' => 'ids', 'orderby' => 'relevance' ) );
 		if ( $ids ) {
-			$html .= '<div class="aw-claim-results-wrap">'
-				. '<div class="aw-claim-results-head">'
-				. '<p class="aw-claim-results-count" role="status">Found ' . number_format_i18n( count( $ids ) ) . ' matching organisations for “' . esc_html( $q ) . '”</p>'
+			$html .= '<div class="directoryweb-claim-results-wrap">'
+				. '<div class="directoryweb-claim-results-head">'
+				. '<p class="directoryweb-claim-results-count" role="status">Found ' . number_format_i18n( count( $ids ) ) . ' matching organisations for “' . esc_html( $q ) . '”</p>'
 				. '</div>'
-				. '<div class="aw-claim-results-grid">';
+				. '<div class="directoryweb-claim-results-grid">';
 			foreach ( $ids as $id ) {
 				$title = get_the_title( $id );
 				$logo  = has_post_thumbnail( $id )
-					? get_the_post_thumbnail( $id, 'thumbnail', array( 'class' => 'aw-claim-card-thumb', 'alt' => '' ) )
+					? get_the_post_thumbnail( $id, 'thumbnail', array( 'class' => 'directoryweb-claim-card-thumb', 'alt' => '' ) )
 					: '';
 				if ( ! $logo ) {
 					$words    = array_values( array_filter( preg_split( '/\s+/', preg_replace( '/[^\p{L}\s]/u', '', $title ) ) ) );
 					$initials = mb_strtoupper( mb_substr( $words[0] ?? '', 0, 1 ) . mb_substr( $words[1] ?? '', 0, 1 ) );
-					$logo     = '<span class="aw-org-mark-initials" aria-hidden="true">' . esc_html( $initials ? $initials : 'AW' ) . '</span>';
+					$logo     = '<span class="directoryweb-org-mark-initials" aria-hidden="true">' . esc_html( $initials ? $initials : 'AW' ) . '</span>';
 				}
 				$place = function_exists( 'directoryweb_listing_place' ) ? implode( ', ', array_filter( array_reverse( (array) directoryweb_listing_place( $id ) ) ) ) : '';
 				$tags  = '';
-				if ( function_exists( 'aw_item_type_terms' ) ) {
-					foreach ( array_slice( aw_item_type_terms( $id ), 0, 2 ) as $t ) {
+				if ( function_exists( 'directoryweb_item_type_terms' ) ) {
+					foreach ( array_slice( directoryweb_item_type_terms( $id ), 0, 2 ) as $t ) {
 						$tags .= '<span class="kit-tag">' . esc_html( $t->name ) . '</span>';
 					}
 				}
 				$claim_url = esc_url( add_query_arg( 'listing', $id, home_url( '/claim/' ) ) );
 
-				$html .= '<article class="kit-card aw-claim-card">'
-					. '<div class="aw-claim-card-main">'
-					. '<div class="aw-org-mark aw-claim-card-mark">' . $logo . '</div>'
-					. '<div class="aw-claim-card-content">'
-					. '<h3 class="aw-claim-card-title"><a href="' . $claim_url . '">' . esc_html( $title ) . '</a></h3>'
-					. ( $place ? '<p class="aw-place"><span class="kit-ico kit-ico--map-pin" aria-hidden="true"></span>' . esc_html( $place ) . '</p>' : '' )
-					. ( $tags ? '<div class="aw-claim-card-tags kit-tags">' . $tags . '</div>' : '' )
+				$html .= '<article class="kit-card directoryweb-claim-card">'
+					. '<div class="directoryweb-claim-card-main">'
+					. '<div class="directoryweb-org-mark directoryweb-claim-card-mark">' . $logo . '</div>'
+					. '<div class="directoryweb-claim-card-content">'
+					. '<h3 class="directoryweb-claim-card-title"><a href="' . $claim_url . '">' . esc_html( $title ) . '</a></h3>'
+					. ( $place ? '<p class="directoryweb-place"><span class="kit-ico kit-ico--map-pin" aria-hidden="true"></span>' . esc_html( $place ) . '</p>' : '' )
+					. ( $tags ? '<div class="directoryweb-claim-card-tags kit-tags">' . $tags . '</div>' : '' )
 					. '</div>'
 					. '</div>'
-					. '<div class="aw-claim-card-action">'
-					. '<a href="' . $claim_url . '" class="kit-btn kit-btn--sm kit-btn--primary aw-claim-btn">Claim this listing &rarr;</a>'
+					. '<div class="directoryweb-claim-card-action">'
+					. '<a href="' . $claim_url . '" class="kit-btn kit-btn--sm kit-btn--primary directoryweb-claim-btn">Claim this listing &rarr;</a>'
 					. '</div>'
 					. '</article>';
 			}
 			$html .= '</div></div>';
 		} else {
-			$html .= '<div class="aw-claim-empty kit-card" role="status">'
-				. '<div class="aw-claim-empty-icon"><span class="kit-ico kit-ico--search" aria-hidden="true"></span></div>'
-				. '<h3 class="aw-claim-empty-title">No listings match “' . esc_html( $q ) . '”</h3>'
-				. '<p class="aw-claim-empty-desc">If your organisation is newly founded or not yet present in our national directory, you can submit your details to be added.</p>'
+			$html .= '<div class="directoryweb-claim-empty kit-card" role="status">'
+				. '<div class="directoryweb-claim-empty-icon"><span class="kit-ico kit-ico--search" aria-hidden="true"></span></div>'
+				. '<h3 class="directoryweb-claim-empty-title">No listings match “' . esc_html( $q ) . '”</h3>'
+				. '<p class="directoryweb-claim-empty-desc">If your organisation is newly founded or not yet present in our national directory, you can submit your details to be added.</p>'
 				. '<a class="kit-btn kit-btn--secondary" href="' . esc_url( home_url( '/contact/?about=listing' ) ) . '">Add your organisation &rarr;</a>'
 				. '</div>';
 		}
 	} else {
-		$html .= '<div class="aw-claim-onboarding">'
-			. '<h3 class="aw-claim-onboarding-title">Why claim your organisation listing?</h3>'
-			. '<div class="aw-claim-benefits-grid">'
+		$html .= '<div class="directoryweb-claim-onboarding">'
+			. '<h3 class="directoryweb-claim-onboarding-title">Why claim your organisation listing?</h3>'
+			. '<div class="directoryweb-claim-benefits-grid">'
 			. implode(
 				'',
 				array_map(
-					fn( $b ) => '<div class="aw-claim-benefit-card kit-card"><div class="aw-benefit-icon"><span class="kit-ico kit-ico--' . esc_attr( (string) ( $b['icon'] ?? 'check' ) ) . '" aria-hidden="true"></span></div><h4>' . esc_html( (string) ( $b['title'] ?? '' ) ) . '</h4><p>' . esc_html( (string) ( $b['text'] ?? '' ) ) . '</p></div>',
+					fn( $b ) => '<div class="directoryweb-claim-benefit-card kit-card"><div class="directoryweb-benefit-icon"><span class="kit-ico kit-ico--' . esc_attr( (string) ( $b['icon'] ?? 'check' ) ) . '" aria-hidden="true"></span></div><h4>' . esc_html( (string) ( $b['title'] ?? '' ) ) . '</h4><p>' . esc_html( (string) ( $b['text'] ?? '' ) ) . '</p></div>',
 					(array) $copy['benefits']
 				)
 			)
@@ -250,8 +250,8 @@ function directoryweb_claim_finder() {
 			. '</div>';
 	}
 
-	return $html . '<div class="aw-claim-footer-cta kit-card">'
-		. '<div class="aw-claim-footer-cta-text">'
+	return $html . '<div class="directoryweb-claim-footer-cta kit-card">'
+		. '<div class="directoryweb-claim-footer-cta-text">'
 		. '<h3>Not listed in our directory yet?</h3>'
 		. '<p>' . esc_html( $copy['missing_text'] ) . '</p>'
 		. '</div>'
@@ -261,22 +261,22 @@ function directoryweb_claim_finder() {
 
 /**
  * The band at the top of a form page: breadcrumbs, an optional picture, the title and a note. The site's own band
- * (the legacy Core plugin's aw_head_band(), when present) wins; without it, plain markup of the same parts.
+ * (the legacy Core plugin's directoryweb_head_band(), when present) wins; without it, plain markup of the same parts.
  *
  * @param array $a crumbs, title, title_class, icon, note (HTML already escaped by the caller).
  * @return string
  */
 function directoryweb_head_band( array $a ): string {
-	if ( function_exists( 'aw_head_band' ) ) {
-		return (string) aw_head_band( $a );
+	if ( function_exists( 'directoryweb_head_band' ) ) {
+		return (string) directoryweb_head_band( $a );
 	}
-	return '<div class="aw-head-band kit-head-band">' . ( $a['crumbs'] ?? '' ) . '<div class="kit-head-band-main">' . ( $a['icon'] ?? '' )
+	return '<div class="directoryweb-head-band kit-head-band">' . ( $a['crumbs'] ?? '' ) . '<div class="kit-head-band-main">' . ( $a['icon'] ?? '' )
 		. '<h1 class="' . esc_attr( $a['title_class'] ?? '' ) . '">' . esc_html( $a['title'] ?? '' ) . '</h1>' . ( $a['note'] ?? '' ) . '</div></div>';
 }
 
 /**
  * /claim/?listing=<ID>: the listing's own head band (owner, 31 Oct 2026): breadcrumbs … › {Listing} › Claim (the trail
- * is aw-seo-extras' breadcrumbs.php), its name, logo, types and place, then the intro. Without a listing: "Claim a listing".
+ * is directoryweb-seo-extras' breadcrumbs.php), its name, logo, types and place, then the intro. Without a listing: "Claim a listing".
  */
 function directoryweb_claim_head_band() {
 	$listing = directoryweb_form_page_listing();
@@ -286,42 +286,42 @@ function directoryweb_claim_head_band() {
 	}
 	$id   = $listing->ID;
 	$meta = '';
-	foreach ( array_slice( function_exists( 'aw_item_type_terms' ) ? aw_item_type_terms( $id ) : array(), 0, 3 ) as $t ) { // as on the listing page: at most 3 types
-		$meta .= function_exists( 'aw_item_chip' ) ? aw_item_chip( $t ) : '<span class="kit-tag">' . esc_html( $t->name ) . '</span>';
+	foreach ( array_slice( function_exists( 'directoryweb_item_type_terms' ) ? directoryweb_item_type_terms( $id ) : array(), 0, 3 ) as $t ) { // as on the listing page: at most 3 types
+		$meta .= function_exists( 'directoryweb_item_chip' ) ? directoryweb_item_chip( $t ) : '<span class="kit-tag">' . esc_html( $t->name ) . '</span>';
 	}
 	foreach ( function_exists( 'directoryweb_item_places' ) ? directoryweb_item_places( $id ) : array() as $p ) {
 		$st    = 'district' === $p->kind && function_exists( 'directoryweb_place_state' ) ? directoryweb_place_state( $p->state ) : null;
-		$meta .= '<a class="aw-item-place" href="' . esc_url( directoryweb_directory_url( $p->slug ) ) . '"><span class="kit-ico kit-ico--map-pin" aria-hidden="true"></span>' . esc_html( $st ? $p->name . ', ' . $st->name : $p->name ) . '</a>';
+		$meta .= '<a class="directoryweb-item-place" href="' . esc_url( directoryweb_directory_url( $p->slug ) ) . '"><span class="kit-ico kit-ico--map-pin" aria-hidden="true"></span>' . esc_html( $st ? $p->name . ', ' . $st->name : $p->name ) . '</a>';
 	}
-	$logo = has_post_thumbnail( $id ) ? get_the_post_thumbnail( $id, 'thumbnail', array( 'class' => 'aw-claim-logo', 'alt' => '', 'loading' => 'eager' ) ) : '';
+	$logo = has_post_thumbnail( $id ) ? get_the_post_thumbnail( $id, 'thumbnail', array( 'class' => 'directoryweb-claim-logo', 'alt' => '', 'loading' => 'eager' ) ) : '';
 	return directoryweb_head_band(
 		array(
 			'crumbs'      => $crumbs,
 			'title'       => wp_strip_all_tags( get_the_title( $listing ) ),
 			'title_class' => 'wp-block-post-title',
 			'icon'        => $logo,
-			'note'        => ( '' !== $meta ? '<div class="aw-item-meta aw-claim-meta">' . $meta . '</div>' : '' )
+			'note'        => ( '' !== $meta ? '<div class="directoryweb-item-meta directoryweb-claim-meta">' . $meta . '</div>' : '' )
 				. '<p class="kit-section-desc">People looking for help find you here. Claim your listing to correct your phone, email, services and logo, so they reach the right place. Free, checked by hand, usually within 4 to 5 days.</p>',
 		)
 	);
 }
 
 add_shortcode(
-	'aw_claim_page',
+	'directoryweb_claim_page',
 	function () {
 		$listing = directoryweb_form_page_listing();
-		directoryweb_use_style( 'dw-listing' ); // aw-claim-find, aw-claim-results, aw-claim-form, aw-claim-preview, aw-claim-stepper
-		directoryweb_use_style( 'aw-directory' );
+		directoryweb_use_style( 'dw-listing' ); // directoryweb-claim-find, directoryweb-claim-results, directoryweb-claim-form, directoryweb-claim-preview, directoryweb-claim-stepper
+		directoryweb_use_style( 'directoryweb-directory' );
 
 		if ( $listing ) {
-			return '<div class="aw-form-page aw-claim-page" id="claim">'
+			return '<div class="directoryweb-form-page directoryweb-claim-page" id="claim">'
 				. directoryweb_claim_listing_summary( $listing )
 				. ( function_exists( 'directoryweb_claim_native_active' ) && directoryweb_claim_native_active() ? '' : directoryweb_claim_stepper( 1 ) )
 				. directoryweb_claim_form( $listing )
 				. '</div>';
 		}
 
-		return '<div class="aw-form-page aw-claim-finder-page" id="claim">'
+		return '<div class="directoryweb-form-page directoryweb-claim-finder-page" id="claim">'
 			. directoryweb_claim_finder()
 			. '</div>';
 	}

@@ -124,7 +124,7 @@ add_action(
 	}
 );
 
-/** The classic page's body (no Kits Core): one form, dry run by default. */
+/** The screen's body: one form, dry run by default. */
 function rankweb_webp_body(): void {
 	echo '<p>' . esc_html__( 'Makes a .webp copy next to each JPEG and PNG in the media library. Originals are never changed. Turn on "Serve WebP copies of images" in Settings → Page speed to use them.', 'rankweb' ) . '</p>';
 	if ( ! rankweb_webp_ready() ) {

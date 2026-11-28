@@ -282,7 +282,7 @@ function rankweb_bulk_csv_screen(): void {
 	rankweb_ui_page( 'csv' );
 }
 
-/** The classic page's body, for a site with no Kits Core. The shell screen is native (src/tools/files.js) and uses the routes above. */
+/** The screen's body. */
 function rankweb_bulk_csv_body(): void {
 	$post = admin_url( 'admin-post.php' );
 	if ( ! rankweb_bulk_types() ) {

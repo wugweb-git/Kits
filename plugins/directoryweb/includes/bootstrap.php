@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The listing post type: a public type whose identifier stays `aw_listing`, with the Directory's own address (/directory/),
+ * The listing post type: a public type whose identifier stays `directoryweb_listing`, with the Directory's own address (/directory/),
  * and the core category on it.
  */
 function directoryweb_register_listing_type(): void {
@@ -27,8 +27,8 @@ function directoryweb_register_listing_type(): void {
 		'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields', 'revisions' ),
 		'taxonomies'   => array( 'category' ),
 	);
-	register_post_type( 'aw_listing', $args );
-	register_taxonomy_for_object_type( 'category', 'aw_listing' );
+	register_post_type( 'directoryweb_listing', $args );
+	register_taxonomy_for_object_type( 'category', 'directoryweb_listing' );
 }
 /** One flush of the rewrite rules after the first deploy of a version (the Directory addresses come from this plugin now). */
 add_action(
@@ -50,8 +50,8 @@ function directoryweb_activate(): void {
 	directoryweb_register_listing_type();
 	directoryweb_directory_rewrites();
 	directoryweb_register_meta();
-	if ( function_exists( 'aw_register_meta' ) ) {
-		aw_register_meta();
+	if ( function_exists( 'directoryweb_register_meta' ) ) {
+		directoryweb_register_meta();
 	}
 	directoryweb_caps_grant();
 	if ( function_exists( 'directoryweb_ensure_claim_page' ) ) {

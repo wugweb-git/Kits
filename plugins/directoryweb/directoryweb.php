@@ -10,7 +10,7 @@
  * @wordpress-plugin
  * Plugin Name:       DirectoryWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/directoryweb/
- * Description:       The Directory in WordPress: listings with their places and types, a map and Near me, claims from the organisations, Claimed and Verified marks. Enhanced by Kits Core.
+ * Description:       The Directory in WordPress: listings with their places and types, a map and Near me, claims from the organisations, Claimed and Verified marks.
  * Version:           1.5.4
  * Requires at least: 7.1
  * Requires PHP:      8.0
@@ -38,7 +38,7 @@ add_action(
 	'plugins_loaded',
 	function () {
 		if ( ! defined( 'DIRECTORYWEB_STANDALONE' ) ) {
-			define( 'DIRECTORYWEB_STANDALONE', ! defined( 'KITS_CORE_LOADED' ) );
+			define( 'DIRECTORYWEB_STANDALONE', true );
 		}
 	},
 	1
@@ -81,8 +81,7 @@ $directoryweb_includes = array(
 	'directoryweb-caps',
 	'schema/csv', // listing CSV import and export through the schema
 	'directoryweb-ui',
-	'legacy-slugs', // the old aw-claims address (28 Nov 2026)
-	'standalone-screens', // plain admin screens for the five that otherwise need Kits Core's shell
+	'standalone-screens', // plain admin screens for Listing Types, Schema, Forms, Import / Export and Claims
 	'place-intros',
 	'unverified',
 	'org-people',
@@ -127,7 +126,7 @@ foreach ( DIRECTORYWEB_SCF_GROUPS as $directoryweb_group ) {
 	add_filter( 'acf/settings/save_json/key=' . $directoryweb_group, fn() => DIRECTORYWEB_DIR . 'acf-json' );
 }
 unset( $directoryweb_group );
-add_filter( 'aw_scf_groups', fn( $groups ) => array_merge( (array) $groups, DIRECTORYWEB_SCF_GROUPS ) );
+add_filter( 'directoryweb_scf_groups', fn( $groups ) => array_merge( (array) $groups, DIRECTORYWEB_SCF_GROUPS ) );
 
 /** Plugins → DirectoryWeb → Settings. */
 add_filter(

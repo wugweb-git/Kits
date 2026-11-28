@@ -5,7 +5,7 @@
         {
             "key": "field_aw_listing_reg_type",
             "label": "Registered as",
-            "name": "aw_reg_type",
+            "name": "directoryweb_reg_type",
             "aria-label": "",
             "type": "text",
             "instructions": "The kind of registration, e.g. Trust or Society.",
@@ -25,7 +25,7 @@
         {
             "key": "field_aw_listing_reg_date",
             "label": "Registration date",
-            "name": "aw_reg_date",
+            "name": "directoryweb_reg_date",
             "aria-label": "",
             "type": "date_picker",
             "instructions": "Shown on the listing as Incorporated (Organisation group).",
@@ -47,7 +47,7 @@
             {
                 "param": "post_type",
                 "operator": "==",
-                "value": "aw_listing"
+                "value": "directoryweb_listing"
             }
         ]
     ],

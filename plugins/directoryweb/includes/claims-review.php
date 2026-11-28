@@ -8,9 +8,9 @@
  * - Directory → Claims: the claim entries (Fluent Forms), listed on DirectoryWeb's Claims screen; one claim's screen
  *   (&entry=) shows now → proposed for the fields that differ, each with its own tick. Approve writes the ticked values
  *   to the listing, each logged in the enrichment change log (source "Claimed by organisation", today) with Undo there,
- *   and marks the listing claimed (aw_verified, aw_verified_on). Opening hours are shown, not written: they are entered in the listing's Opening hours list.
+ *   and marks the listing claimed (directoryweb_verified, directoryweb_verified_on). Opening hours are shown, not written: they are entered in the listing's Opening hours list.
  * - "Show my name on this listing" = Yes and approved: the claimant's FluentCRM contact gets org-approved and the
- *   listing (vol_org_listing, vol_org_show, vol_org_role), so [aw_org_people] shows their name and role.
+ *   listing (vol_org_listing, vol_org_show, vol_org_role), so [directoryweb_org_people] shows their name and role.
  *
  * @package directoryweb
  */
@@ -24,31 +24,31 @@ if ( ! defined( 'ABSPATH' ) ) {
  * the enrichment field it is logged as, and whether it is public (pre-filled) or kept for the team only.
  */
 const DIRECTORYWEB_CLAIM_L = array(
-	'l_email'      => array( 'Listing email', 'aw_email', 'email', true ),
+	'l_email'      => array( 'Listing email', 'directoryweb_email', 'email', true ),
 	'phones'       => array( 'Phone numbers', 'phones', 'phone', true ),
-	'l_area'       => array( 'Area or landmark', 'aw_area', 'area', true ),
-	'l_address'    => array( 'Full address', 'aw_address', 'address', true ),
-	'l_maps'       => array( 'Google Maps link', 'aw_maps_url', 'maps_url', true ),
+	'l_area'       => array( 'Area or landmark', 'directoryweb_area', 'area', true ),
+	'l_address'    => array( 'Full address', 'directoryweb_address', 'address', true ),
+	'l_maps'       => array( 'Google Maps link', 'directoryweb_maps_url', 'maps_url', true ),
 	'l_hours'      => array( 'Opening hours', 'hours', '', true ),
 	'l_about'      => array( 'About', 'about', 'about', true ),
-	'l_aliases'    => array( 'Also known as', 'aw_aliases', 'aliases', true ),
-	'l_founded'    => array( 'Year established', 'aw_founded', 'founded', true ),
-	'l_head'       => array( 'Head of the organisation', 'aw_head', 'head', true ),
-	'l_animals'    => array( 'Who is helped', 'aw_animals', 'animals', true ),
-	'l_areas'      => array( 'Areas served', 'aw_areas_served', 'areas_served', true ),
+	'l_aliases'    => array( 'Also known as', 'directoryweb_aliases', 'aliases', true ),
+	'l_founded'    => array( 'Year established', 'directoryweb_founded', 'founded', true ),
+	'l_head'       => array( 'Head of the organisation', 'directoryweb_head', 'head', true ),
+	'l_animals'    => array( 'Who is helped', 'directoryweb_animals', 'animals', true ),
+	'l_areas'      => array( 'Areas served', 'directoryweb_areas_served', 'areas_served', true ),
 	'l_services'   => array( 'Services', 'services', 'services', true ),
-	'l_languages'  => array( 'Languages', 'aw_languages', 'languages', true ),
-	'l_website'    => array( 'Website', 'aw_website', 'website', true ),
-	'l_instagram'  => array( 'Instagram', 'aw_instagram', 'instagram', true ),
-	'l_facebook'   => array( 'Facebook', 'aw_facebook', 'facebook', true ),
-	'l_x'          => array( 'X', 'aw_x', 'x', true ),
-	'l_youtube'    => array( 'YouTube', 'aw_youtube', 'youtube', true ),
-	'l_linkedin'   => array( 'LinkedIn', 'aw_linkedin', 'linkedin', true ),
-	'l_reg'        => array( 'Registration no.', 'aw_registration', 'registration', true ),
-	'l_reg_type'   => array( 'Registered as', 'aw_reg_type', 'reg_type', true ),
-	'l_reg_date'   => array( 'Date of registration', 'aw_reg_date', 'reg_date', true ),
-	'l_volunteer'  => array( 'Volunteer link', 'aw_volunteer_url', 'volunteer_url', true ),
-	'l_adopt'      => array( 'Adopt link', 'aw_adopt_url', 'adopt_url', true ),
+	'l_languages'  => array( 'Languages', 'directoryweb_languages', 'languages', true ),
+	'l_website'    => array( 'Website', 'directoryweb_website', 'website', true ),
+	'l_instagram'  => array( 'Instagram', 'directoryweb_instagram', 'instagram', true ),
+	'l_facebook'   => array( 'Facebook', 'directoryweb_facebook', 'facebook', true ),
+	'l_x'          => array( 'X', 'directoryweb_x', 'x', true ),
+	'l_youtube'    => array( 'YouTube', 'directoryweb_youtube', 'youtube', true ),
+	'l_linkedin'   => array( 'LinkedIn', 'directoryweb_linkedin', 'linkedin', true ),
+	'l_reg'        => array( 'Registration no.', 'directoryweb_registration', 'registration', true ),
+	'l_reg_type'   => array( 'Registered as', 'directoryweb_reg_type', 'reg_type', true ),
+	'l_reg_date'   => array( 'Date of registration', 'directoryweb_reg_date', 'reg_date', true ),
+	'l_volunteer'  => array( 'Volunteer link', 'directoryweb_volunteer_url', 'volunteer_url', true ),
+	'l_adopt'      => array( 'Adopt link', 'directoryweb_adopt_url', 'adopt_url', true ),
 );
 
 /**
@@ -69,10 +69,7 @@ function directoryweb_claim_fields(): array {
 
 /** The claim form's Fluent Forms ID (0 when it is not set up). */
 function directoryweb_claim_ff_id() {
-	$id = function_exists( 'kits_ff_id' ) ? (int) kits_ff_id( 'claim' ) : 0;
-	if ( ! $id && function_exists( 'directoryweb_claim_ff_form_id' ) ) {
-		$id = directoryweb_claim_ff_form_id(); // without Kits Core: the form saved in the option, if Fluent Forms is active and has it
-	}
+	$id = function_exists( 'directoryweb_claim_ff_form_id' ) ? (int) directoryweb_claim_ff_form_id() : 0; // the form saved in the option, if Fluent Forms is active and has it
 	return $id;
 }
 
@@ -255,7 +252,7 @@ add_action(
 
 /**
  * One claim entry: its data, what it proposes for the listing (directoryweb_claim_fields() keys => text), the person, uploads, status.
- * Entries from the earlier form (aw_phone, aw_whatsapp, aw_email, aw_website, aw_area, aw_services) are read too.
+ * Entries from the earlier form (directoryweb_phone, directoryweb_whatsapp, directoryweb_email, directoryweb_website, directoryweb_area, directoryweb_services) are read too.
  *
  * @param int $entry_id Fluent Forms entry ID.
  * @return array|null
@@ -272,21 +269,21 @@ function directoryweb_claim_entry( $entry_id ) {
 	$d       = (array) json_decode( (string) $row['response'], true );
 	$s       = fn( $k ) => is_array( $d[ $k ] ?? '' ) ? implode( ',', array_map( 'strval', $d[ $k ] ) ) : trim( (string) ( $d[ $k ] ?? '' ) );
 	$lid     = absint( $d['listing'] ?? 0 );
-	$lid     = $lid && 'aw_listing' === get_post_type( $lid ) ? $lid : 0; // the hidden listing field comes from the page: only a real listing
+	$lid     = $lid && 'directoryweb_listing' === get_post_type( $lid ) ? $lid : 0; // the hidden listing field comes from the page: only a real listing
 	$propose = array();
-	$legacy  = isset( $d['aw_email'] ) || isset( $d['aw_phone'] ) || isset( $d['aw_services'] );
+	$legacy  = isset( $d['directoryweb_email'] ) || isset( $d['directoryweb_phone'] ) || isset( $d['directoryweb_services'] );
 	if ( $legacy ) { // the form before 31 Oct 2026: only what was typed; an empty box meant "keep"
-		foreach ( array( 'aw_email' => 'l_email', 'aw_website' => 'l_website', 'aw_area' => 'l_area' ) as $old => $new ) {
+		foreach ( array( 'directoryweb_email' => 'l_email', 'directoryweb_website' => 'l_website', 'directoryweb_area' => 'l_area' ) as $old => $new ) {
 			if ( '' !== $s( $old ) ) {
 				$propose[ $new ] = $s( $old );
 			}
 		}
-		if ( '' !== $s( 'aw_services' ) ) {
-			$sv = array_intersect( explode( ',', $s( 'aw_services' ) ), array_keys( directoryweb_services() ) );
+		if ( '' !== $s( 'directoryweb_services' ) ) {
+			$sv = array_intersect( explode( ',', $s( 'directoryweb_services' ) ), array_keys( directoryweb_services() ) );
 			sort( $sv );
 			$propose['l_services'] = implode( ',', $sv );
 		}
-		$add = array_filter( array( $s( 'aw_phone' ) => false, $s( 'aw_whatsapp' ) => true ), fn( $k ) => '' !== (string) $k, ARRAY_FILTER_USE_KEY );
+		$add = array_filter( array( $s( 'directoryweb_phone' ) => false, $s( 'directoryweb_whatsapp' ) => true ), fn( $k ) => '' !== (string) $k, ARRAY_FILTER_USE_KEY );
 		if ( $add && $lid ) {
 			$rows = directoryweb_listing_phones( $lid );
 			foreach ( $add as $num => $wa ) {
@@ -325,10 +322,10 @@ function directoryweb_claim_entry( $entry_id ) {
 	}
 	$ev   = directoryweb_claim_ff_evidence( (int) $row['id'], $d );
 	$file = fn( $url ) => preg_match( '/[?&]f=([A-Za-z0-9]{20}\.png)/', (string) $url, $m ) ? $m[1] : '';
-	$meta = class_exists( '\FluentForm\App\Helpers\Helper' ) ? \FluentForm\App\Helpers\Helper::getSubmissionMeta( (int) $row['id'], 'aw_claim_review', '' ) : '';
+	$meta = class_exists( '\FluentForm\App\Helpers\Helper' ) ? \FluentForm\App\Helpers\Helper::getSubmissionMeta( (int) $row['id'], 'directoryweb_claim_review', '' ) : '';
 	return array(
 		'id'      => (int) $row['id'],
-		'ref'     => function_exists( 'kits_ff_ref' ) ? kits_ff_ref( 'claim', (int) $row['id'] ) : ( (int) $row['serial_number'] ? 'DW-C-' . (int) $row['serial_number'] : '' ),
+		'ref'     => (int) $row['serial_number'] ? 'DW-C-' . (int) $row['serial_number'] : '',
 		'sent'    => (string) $row['created_at'],
 		'listing' => $lid,
 		'name'    => $s( 'name' ),
@@ -343,7 +340,7 @@ function directoryweb_claim_entry( $entry_id ) {
 		'proofs'  => array_map( 'directoryweb_evidence_link', $ev['proof'] ),
 		'problems' => $ev['problems'],
 		'propose' => $propose,
-		'review'  => is_array( $meta ) ? $meta : (array) json_decode( (string) $meta, true ), // stored as JSON (aw_claim_ff_decide)
+		'review'  => is_array( $meta ) ? $meta : (array) json_decode( (string) $meta, true ), // stored as JSON (directoryweb_claim_ff_decide)
 	);
 }
 
@@ -366,7 +363,7 @@ function directoryweb_claim_changes( $c ) {
 			$now = directoryweb_ff_social_user( $key, $now ); // the link and its username are the same thing
 			$new = directoryweb_ff_social_user( $key, $new );
 		}
-		$loose = 'l_email' === $key || ( 0 === strpos( directoryweb_claim_fields()[ $key ][1], 'aw_' ) && preg_match( '/url|website|instagram|facebook|_x$|youtube|linkedin/', directoryweb_claim_fields()[ $key ][1] ) );
+		$loose = 'l_email' === $key || ( 0 === strpos( directoryweb_claim_fields()[ $key ][1], 'directoryweb_' ) && preg_match( '/url|website|instagram|facebook|_x$|youtube|linkedin/', directoryweb_claim_fields()[ $key ][1] ) );
 		if ( $norm( $now, $loose ) !== $norm( $new, $loose ) ) {
 			$out[ $key ] = array( directoryweb_claim_label( $key, directoryweb_claim_fields()[ $key ][0] ), $now, $new );
 		}
@@ -377,12 +374,12 @@ function directoryweb_claim_changes( $c ) {
 /* ---------- Fluent Forms → Claims (with the other form entries) ---------- */
 
 /** The Claims screen's address (registered under Directory, so every old link keeps working). */
-const DIRECTORYWEB_CLAIMS_LINK = 'edit.php?post_type=aw_listing&page=directoryweb-claims';
+const DIRECTORYWEB_CLAIMS_LINK = 'edit.php?post_type=directoryweb_listing&page=directoryweb-claims';
 
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( 'edit.php?post_type=aw_listing', 'Claims', 'Claims', DIRECTORYWEB_CAP, 'directoryweb-claims', 'directoryweb_claims_screen' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
+		add_submenu_page( 'edit.php?post_type=directoryweb_listing', 'Claims', 'Claims', DIRECTORYWEB_CAP, 'directoryweb-claims', 'directoryweb_claims_screen' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 	}
 );
 
@@ -435,14 +432,14 @@ add_action(
 	function () {
 		global $submenu;
 		if ( ! directoryweb_claims_in_forms() ) {
-			// No Fluent Forms menu (standalone, or with Kits Core and no forms plugin): Claims is an item of the DirectoryWeb menu.
+			// No Fluent Forms menu (no forms plugin): Claims is an item of the DirectoryWeb menu.
 			// Its parent, Directory, is no longer a top-level menu, so the item registered above would be unreachable from the menu.
 			if ( current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 				add_submenu_page( DIRECTORYWEB_PAGE, __( 'Claims', 'directoryweb' ), __( 'Claims', 'directoryweb' ), DIRECTORYWEB_CAP, DIRECTORYWEB_CLAIMS_LINK ); // phpcs:ignore WordPress.WP.Capabilities.Unknown
 			}
 			return;
 		}
-		remove_submenu_page( 'edit.php?post_type=aw_listing', 'directoryweb-claims' ); // the screen stays registered at its address
+		remove_submenu_page( 'edit.php?post_type=directoryweb_listing', 'directoryweb-claims' ); // the screen stays registered at its address
 		$items = array_values( (array) ( $submenu['fluent_forms'] ?? array() ) );
 		$at    = count( $items );
 		foreach ( $items as $i => $item ) {
@@ -536,7 +533,7 @@ function directoryweb_claims_screen() {
 	}
 	echo '<h1>Claims</h1>';
 	wp_admin_notice( esc_html( 'approved' === $done ? 'Claim approved: the ticked fields are on the listing (Undo in Plugins → SourceWeb → Enrichment review).' : 'Claim rejected.' ), array( 'type' => 'success', 'dismissible' => true ) );
-	echo '<p><a href="' . esc_url( add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) ) ) . '">All claims</a></p>';
+	echo '<p><a href="' . esc_url( add_query_arg( array( 'post_type' => 'directoryweb_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) ) ) . '">All claims</a></p>';
 	echo '</div>';
 }
 
@@ -549,7 +546,7 @@ function directoryweb_claim_review_screen( $entry_id ) {
 	}
 	$lid    = $c['listing'];
 	$status = directoryweb_claim_status( (array) $c['review'] ); // older stored keys read as the current ones
-	$back   = add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) );
+	$back   = add_query_arg( array( 'post_type' => 'directoryweb_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) );
 	echo '<h1>Claim: ' . esc_html( $lid ? get_the_title( $lid ) : '(no listing)' ) . ' <span class="subtitle">' . esc_html( $c['ref'] ) . '</span></h1>';
 	echo '<p><a href="' . esc_url( $back ) . '">All claims</a>' . ( $lid ? ' · <a href="' . esc_url( (string) get_edit_post_link( $lid ) ) . '">Edit listing</a> · <a href="' . esc_url( (string) get_permalink( $lid ) ) . '" target="_blank">View listing</a>' : '' ) . '</p>';
 	$who = array(
@@ -576,8 +573,8 @@ function directoryweb_claim_review_screen( $entry_id ) {
 	$pending = 'pending' === $status && $lid;
 	echo '<h2>Changes</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-	wp_nonce_field( 'aw_claim_ff_decide_' . $c['id'] );
-	echo '<input type="hidden" name="action" value="aw_claim_ff_decide"><input type="hidden" name="entry" value="' . (int) $c['id'] . '">';
+	wp_nonce_field( 'directoryweb_claim_ff_decide_' . $c['id'] );
+	echo '<input type="hidden" name="action" value="directoryweb_claim_ff_decide"><input type="hidden" name="entry" value="' . (int) $c['id'] . '">';
 	$rows = array();
 	$file = 'directoryweb_claim_file_url';
 	foreach ( $changes as $key => $ch ) {
@@ -602,11 +599,11 @@ function directoryweb_claim_review_screen( $entry_id ) {
 		$rows[] = array(
 			'cb'    => $pending ? '<input type="checkbox" name="fields[]" value="photos" checked>' : '',
 			'field' => 'Photos (added before the current ones, 6 at most)',
-			'now'   => esc_html( (string) count( array_filter( explode( ',', (string) get_post_meta( $lid, 'aw_gallery', true ) ) ) ) . ' now' ),
+			'now'   => esc_html( (string) count( array_filter( explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) ) . ' now' ),
 			'new'   => implode( ' ', array_map( fn( $f ) => '<img src="' . esc_url( $file( $f ) ) . '" alt="" width="80" height="80" style="object-fit:cover">', $c['photos'] ) ),
 		);
 	}
-	directoryweb_simple_table( 'aw-claim-changes', array( 'cb' => '<span class="screen-reader-text">Approve</span>', 'field' => 'Field', 'now' => 'Now', 'new' => 'Proposed' ), $rows, array( 'primary' => 'field', 'empty' => 'Nothing differs from the listing.' ) );
+	directoryweb_simple_table( 'directoryweb-claim-changes', array( 'cb' => '<span class="screen-reader-text">Approve</span>', 'field' => 'Field', 'now' => 'Now', 'new' => 'Proposed' ), $rows, array( 'primary' => 'field', 'empty' => 'Nothing differs from the listing.' ) );
 	if ( $pending ) {
 		echo '<p class="description">Approve writes the ticked fields to the listing (source "Claimed by organisation", today) and marks it claimed. Each field can be undone in Plugins → SourceWeb → Enrichment review.</p>';
 		echo '<p>';
@@ -631,28 +628,28 @@ function directoryweb_claim_phone_ok( $v ) {
 function directoryweb_claim_clean( $meta_key, $v ) {
 	$v = trim( (string) $v );
 	switch ( $meta_key ) {
-		case 'aw_email':
+		case 'directoryweb_email':
 			return (string) sanitize_email( $v );
-		case 'aw_website':
-		case 'aw_maps_url':
-		case 'aw_donate_url':
-		case 'aw_volunteer_url':
-		case 'aw_adopt_url':
+		case 'directoryweb_website':
+		case 'directoryweb_maps_url':
+		case 'directoryweb_donate_url':
+		case 'directoryweb_volunteer_url':
+		case 'directoryweb_adopt_url':
 			return (string) esc_url_raw( $v );
-		case 'aw_instagram':
-		case 'aw_facebook':
-		case 'aw_x':
-		case 'aw_youtube':
-		case 'aw_linkedin':
+		case 'directoryweb_instagram':
+		case 'directoryweb_facebook':
+		case 'directoryweb_x':
+		case 'directoryweb_youtube':
+		case 'directoryweb_linkedin':
 			if ( preg_match( '#^(?:https?://)?(?:[a-z]+\.)?[a-z.]+\.[a-z]+/#i', $v ) ) {
 				return (string) esc_url_raw( preg_match( '#^https?://#i', $v ) ? $v : 'https://' . $v ); // a link the username box cannot hold (a YouTube channel, a LinkedIn /in/ profile)
 			}
 			$field = (string) array_search( $meta_key, array_map( fn( $d ) => $d[0], directoryweb_ff_social_map() ), true );
 			$user  = '' !== $field ? directoryweb_ff_social_user( $field, $v ) : '';
 			return '' !== $user ? sprintf( directoryweb_ff_social_map()[ $field ][1], rawurlencode( $user ) ) : '';
-		case 'aw_founded':
+		case 'directoryweb_founded':
 			return preg_match( '/^(18|19|20)\d{2}$/', $v ) ? $v : '';
-		case 'aw_reg_date':
+		case 'directoryweb_reg_date':
 			return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : '';
 		default:
 			if ( in_array( $meta_key, (array) apply_filters( 'directoryweb_claim_date_meta_keys', array() ), true ) ) {
@@ -662,20 +659,17 @@ function directoryweb_claim_clean( $meta_key, $v ) {
 	}
 }
 
-/** The link to a stored claim file: DirectoryWeb's own store, or (for a file an older Kits Core form kept) Kits Core's handler. */
+/** The link to a stored claim file: DirectoryWeb's own store, (no other plugin's handler). */
 function directoryweb_claim_file_url( $name ) {
 	if ( function_exists( 'directoryweb_evidence_name_ok' ) && directoryweb_evidence_name_ok( (string) $name ) ) {
 		return directoryweb_evidence_link( (string) $name );
 	}
-	return add_query_arg( array( 'action' => 'aw_ff_file', 'f' => $name ), admin_url( 'admin-post.php' ) );
+	return add_query_arg( array( 'action' => 'directoryweb_ff_file', 'f' => $name ), admin_url( 'admin-post.php' ) );
 }
 
 /** A private upload (claim logo or photo) into the media library for the listing; attachment ID or 0. */
 function directoryweb_claim_sideload( $file, $lid, $title ) {
 	$bytes = function_exists( 'directoryweb_evidence_read' ) ? directoryweb_evidence_read( (string) $file ) : '';
-	if ( '' === $bytes && function_exists( 'kits_private_dir' ) && preg_match( '/^[A-Za-z0-9]{20}\.png$/', (string) $file ) && is_file( kits_private_dir() . '/' . $file ) ) {
-		$bytes = (string) file_get_contents( kits_private_dir() . '/' . $file ); // a file an older Kits Core form kept, if that plugin is still here
-	}
 	if ( '' === $bytes || '.pdf' === substr( (string) $file, -4 ) ) {
 		return 0;
 	}
@@ -734,8 +728,8 @@ function directoryweb_claim_apply_field( $c, $key ) {
 		if ( ! $ids ) {
 			return false;
 		}
-		$have = array_filter( array_map( 'absint', explode( ',', (string) get_post_meta( $lid, 'aw_gallery', true ) ) ) );
-		update_post_meta( $lid, 'aw_gallery', implode( ',', array_slice( array_merge( $ids, $have ), 0, 6 ) ) );
+		$have = array_filter( array_map( 'absint', explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) );
+		update_post_meta( $lid, 'directoryweb_gallery', implode( ',', array_slice( array_merge( $ids, $have ), 0, 6 ) ) );
 		$log( 'photos', 'claim upload', $old );
 		return true;
 	}
@@ -759,13 +753,13 @@ function directoryweb_claim_apply_field( $c, $key ) {
 				return false; // a line is not a phone number: the list stays as it is, the field is reported as not applied
 			}
 			$log( 'phone', wp_list_pluck( $rows, 'number' ) );
-			directoryweb_set_listing_list( $lid, 'aw_phones', $rows );
+			directoryweb_set_listing_list( $lid, 'directoryweb_phones', $rows );
 			return true;
 		case 'services':
 			$log( 'services', array_filter( explode( ',', $new ) ) );
 			directoryweb_set_item_tags( $lid, array_filter( explode( ',', $new ) ), directoryweb_service_slugs() );
-			update_post_meta( $lid, 'aw_services_source', 'organisation' );
-			update_post_meta( $lid, 'aw_services_on', wp_date( 'Y-m-d' ) );
+			update_post_meta( $lid, 'directoryweb_services_source', 'organisation' );
+			update_post_meta( $lid, 'directoryweb_services_on', wp_date( 'Y-m-d' ) );
 			return true;
 		case 'about':
 			$new = directoryweb_claim_plain( $new ); // tags in a proposed About never reach the listing
@@ -779,7 +773,7 @@ function directoryweb_claim_apply_field( $c, $key ) {
 			}
 			$log( $def[2], $val ); // the snapshot keeps a second email or website too, for Undo
 			'' === $val ? delete_post_meta( $lid, $def[1] ) : update_post_meta( $lid, $def[1], $val );
-			$alt = array( 'aw_email' => 'aw_email_alt', 'aw_website' => 'aw_website_alt' )[ $def[1] ] ?? '';
+			$alt = array( 'directoryweb_email' => 'directoryweb_email_alt', 'directoryweb_website' => 'directoryweb_website_alt' )[ $def[1] ] ?? '';
 			if ( '' !== $alt ) {
 				delete_post_meta( $lid, $alt ); // the organisation has given its own: an unverified second value goes, as for earlier claims
 			}
@@ -791,7 +785,7 @@ add_action(
 	'admin_post_aw_claim_ff_decide',
 	function () {
 		$id = absint( wp_unslash( $_POST['entry'] ?? 0 ) );
-		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( 'aw_claim_ff_decide_' . $id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
+		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( 'directoryweb_claim_ff_decide_' . $id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 			wp_die( 'Not allowed.', 403 );
 		}
 		$c    = directoryweb_claim_entry( $id );
@@ -812,11 +806,11 @@ add_action(
 					$ok[] = $key;
 				}
 			}
-			delete_post_meta( $lid, 'aw_unverified' ); // the organisation has spoken: nothing on the listing is "unverified" any more
-			update_post_meta( $lid, 'aw_verified', true );
-			update_post_meta( $lid, 'aw_verified_on', wp_date( 'Y-m-d' ) );
-			update_post_meta( $lid, 'aw_needs_reverify', false );
-			delete_transient( 'aw_verified_count' );
+			delete_post_meta( $lid, 'directoryweb_unverified' ); // the organisation has spoken: nothing on the listing is "unverified" any more
+			update_post_meta( $lid, 'directoryweb_verified', true );
+			update_post_meta( $lid, 'directoryweb_verified_on', wp_date( 'Y-m-d' ) );
+			update_post_meta( $lid, 'directoryweb_needs_reverify', false );
+			delete_transient( 'directoryweb_verified_count' );
 			if ( function_exists( 'directoryweb_org_people_link' ) ) { // one of the listing's people, privately; name and role shown only if they ticked "Show my name"
 				directoryweb_org_people_link( $lid, $c['email'], $c['role'], $c['show'] );
 			}
@@ -828,10 +822,10 @@ add_action(
 			$review += array( 'status' => 'rejected' );
 		}
 		if ( class_exists( '\FluentForm\App\Helpers\Helper' ) ) { // Fluent Forms is the claim form's store; without it there is nothing to write to
-			\FluentForm\App\Helpers\Helper::setSubmissionMeta( $id, 'aw_claim_review', wp_json_encode( $review ), directoryweb_claim_ff_id() );
+			\FluentForm\App\Helpers\Helper::setSubmissionMeta( $id, 'directoryweb_claim_review', wp_json_encode( $review ), directoryweb_claim_ff_id() );
 		}
 		delete_transient( 'directoryweb_claim_rows' ); // DirectoryWeb's Claims list reads it again.
-		wp_safe_redirect( add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'directoryweb-claims', 'done' => $review['status'] ), admin_url( 'edit.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'post_type' => 'directoryweb_listing', 'page' => 'directoryweb-claims', 'done' => $review['status'] ), admin_url( 'edit.php' ) ) );
 		exit;
 	}
 );

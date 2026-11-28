@@ -60,7 +60,7 @@ function directoryweb_claim_crm_plan( string $event, array $claim ): ?array {
  * Announces a claim event and, with FluentCRM active, files the claimant.
  *
  * @param string $event 'created' or the state the claim moved to.
- * @param int    $id    aw_claim ID.
+ * @param int    $id    directoryweb_claim ID.
  */
 function directoryweb_claim_event( string $event, int $id ): void {
 	$claim = function_exists( 'directoryweb_claim_get' ) ? directoryweb_claim_get( $id ) : null;

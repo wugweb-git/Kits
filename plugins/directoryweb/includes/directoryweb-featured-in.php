@@ -3,7 +3,7 @@
  * Query Loop Variation: directoryweb/featured-in
  * Shows listings "Featured in" (News, Library, Resources, Press mentioning an org).
  * Based on plan §1.6: "Query Loop variations (directoryweb/featured-in, /opportunities, /campaigns),
- * with the query set through query_loop_block_query_vars from directoryweb_featured_items() and the aw_organisation / partner meta."
+ * with the query set through query_loop_block_query_vars from directoryweb_featured_items() and the directoryweb_organisation / partner meta."
  *
  * @package directoryweb
  */
@@ -27,11 +27,11 @@ add_action( 'init', 'directoryweb_register_featured_in_variation' );
  */
 function directoryweb_featured_in_render( $attributes ) {
     $query_args = get_option( 'directoryweb_featured_in_query_args', array(
-        'post_type'      => 'aw_listing',
+        'post_type'      => 'directoryweb_listing',
         'posts_per_page' => get_option( 'directoryweb_featured_count', 10 ),
         'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- needed here and bounded; see the surrounding code.
             array(
-                'key'     => 'aw_rel_org',
+                'key'     => 'directoryweb_rel_org',
                 'compare' => 'EXISTS',
             ),
         ),

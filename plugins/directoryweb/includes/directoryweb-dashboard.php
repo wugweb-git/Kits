@@ -4,7 +4,7 @@
  * never while a screen loads. The job keeps the newest counts in the transient directoryweb_stats (3 hours). The
  * Dashboard route only formats them; with nothing stored it asks for one single run and shows "Counting…".
  *
- * Each count reads one source: the listings and their tags, the place counts (aw_place_counts) and the LGD file, the
+ * Each count reads one source: the listings and their tags, the place counts (directoryweb_place_counts) and the LGD file, the
  * claim form's entries, the listings' Claimed and Verified marks, RankWeb's no-contact rule, and SourceWeb's change log.
  * A source that is not there is stored as null, and its tile says which plugin is missing.
  *
@@ -72,7 +72,7 @@ function directoryweb_stats_build( $why = '' ) {
  */
 function directoryweb_count_listings(): array {
 	global $wpdb;
-	$n     = wp_count_posts( 'aw_listing' );
+	$n     = wp_count_posts( 'directoryweb_listing' );
 	$out   = array(
 		'status' => array(
 			'publish' => (int) ( $n->publish ?? 0 ),
@@ -86,7 +86,7 @@ function directoryweb_count_listings(): array {
 	if ( $slugs ) {
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background
 			$wpdb->prepare(
-				"SELECT t.slug, COUNT( DISTINCT p.ID ) n FROM {$wpdb->posts} p JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id AND tt.taxonomy = 'post_tag' JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE p.post_type = 'aw_listing' AND p.post_status = 'publish' AND t.slug IN ( " . implode( ', ', array_fill( 0, count( $slugs ), '%s' ) ) . ' ) GROUP BY t.slug',
+				"SELECT t.slug, COUNT( DISTINCT p.ID ) n FROM {$wpdb->posts} p JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id AND tt.taxonomy = 'post_tag' JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE p.post_type = 'directoryweb_listing' AND p.post_status = 'publish' AND t.slug IN ( " . implode( ', ', array_fill( 0, count( $slugs ), '%s' ) ) . ' ) GROUP BY t.slug',
 				$slugs
 			)
 		);
@@ -107,14 +107,14 @@ function directoryweb_count_listings(): array {
  */
 function directoryweb_listing_completeness( int $id ): int {
 	$signals = array(
-		(bool) get_post_meta( $id, 'aw_website', true ),
-		(bool) get_post_meta( $id, 'aw_email', true ),
-		( '' !== (string) get_post_meta( $id, 'aw_area', true ) || '' !== (string) get_post_meta( $id, 'aw_address', true ) ),
-		(int) get_post_meta( $id, 'aw_phones', true ) > 0,
-		(int) get_post_meta( $id, 'aw_opening_hours', true ) > 0,
+		(bool) get_post_meta( $id, 'directoryweb_website', true ),
+		(bool) get_post_meta( $id, 'directoryweb_email', true ),
+		( '' !== (string) get_post_meta( $id, 'directoryweb_area', true ) || '' !== (string) get_post_meta( $id, 'directoryweb_address', true ) ),
+		(int) get_post_meta( $id, 'directoryweb_phones', true ) > 0,
+		(int) get_post_meta( $id, 'directoryweb_opening_hours', true ) > 0,
 		has_post_thumbnail( $id ),
-		( '' !== (string) get_post_meta( $id, 'aw_lat', true ) && '' !== (string) get_post_meta( $id, 'aw_lng', true ) ),
-		( '' !== (string) get_post_meta( $id, 'aw_instagram', true ) || '' !== (string) get_post_meta( $id, 'aw_facebook', true ) || '' !== (string) get_post_meta( $id, 'aw_x', true ) || '' !== (string) get_post_meta( $id, 'aw_youtube', true ) ),
+		( '' !== (string) get_post_meta( $id, 'directoryweb_lat', true ) && '' !== (string) get_post_meta( $id, 'directoryweb_lng', true ) ),
+		( '' !== (string) get_post_meta( $id, 'directoryweb_instagram', true ) || '' !== (string) get_post_meta( $id, 'directoryweb_facebook', true ) || '' !== (string) get_post_meta( $id, 'directoryweb_x', true ) || '' !== (string) get_post_meta( $id, 'directoryweb_youtube', true ) ),
 	);
 	$have    = count( array_filter( $signals ) );
 	return (int) round( 100 * $have / count( $signals ) );
@@ -129,7 +129,7 @@ function directoryweb_listing_completeness( int $id ): int {
 function directoryweb_count_completeness(): array {
 	$ids   = get_posts(
 		array(
-			'post_type'        => 'aw_listing',
+			'post_type'        => 'directoryweb_listing',
 			'post_status'      => 'publish',
 			'posts_per_page'   => -1,
 			'fields'           => 'ids',
@@ -205,7 +205,7 @@ function directoryweb_count_indexing(): ?array {
 	}
 	return array(
 		'nocontact' => count( (array) rankweb_sitemap_unreachable_listings() ),
-		'kept'      => count( (array) get_option( 'aw_seo_keep_listings', array() ) ),
+		'kept'      => count( (array) get_option( 'directoryweb_seo_keep_listings', array() ) ),
 	);
 }
 
@@ -242,18 +242,18 @@ function directoryweb_count_badges(): array {
 	global $wpdb;
 	$count  = fn( string $key, string $value ) => (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background
 		$wpdb->prepare(
-			"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = 'aw_listing' AND p.post_status = 'publish' AND m.meta_value = %s",
+			"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s WHERE p.post_type = 'directoryweb_listing' AND p.post_status = 'publish' AND m.meta_value = %s",
 			$key,
 			$value
 		)
 	);
 	$filled = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background
-		"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'aw_gov_verified_on' WHERE p.post_type = 'aw_listing' AND p.post_status = 'publish' AND m.meta_value <> ''"
+		"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'directoryweb_gov_verified_on' WHERE p.post_type = 'directoryweb_listing' AND p.post_status = 'publish' AND m.meta_value <> ''"
 	);
 	return array(
-		'claimed'  => $count( 'aw_verified', '1' ),
+		'claimed'  => $count( 'directoryweb_verified', '1' ),
 		'verified' => $filled,
-		'recheck'  => $count( 'aw_needs_reverify', '1' ),
+		'recheck'  => $count( 'directoryweb_needs_reverify', '1' ),
 	);
 }
 
@@ -268,19 +268,19 @@ function directoryweb_count_enrichment(): ?array {
 	}
 	global $wpdb;
 	$p    = sourceweb_enrich_progress();
-	$last = get_option( 'aw_enrich_db' ) ? (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX( created ) FROM %i', sourceweb_enrich_table() ) ) : ''; // phpcs:ignore WordPress.DB -- hourly count in the background; the table name is SourceWeb's
+	$last = get_option( 'directoryweb_enrich_db' ) ? (string) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX( created ) FROM %i', sourceweb_enrich_table() ) ) : ''; // phpcs:ignore WordPress.DB -- hourly count in the background; the table name is SourceWeb's
 	return array(
 		'pending' => (int) $p['pending'],
 		'checked' => (int) $p['checked'],
 		'total'   => (int) $p['total'],
-		'google'  => (int) $wpdb->get_var( "SELECT COUNT( DISTINCT post_id ) FROM {$wpdb->postmeta} WHERE meta_key = 'aw_enrich_google_pending' AND meta_value = '1'" ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background
+		'google'  => (int) $wpdb->get_var( "SELECT COUNT( DISTINCT post_id ) FROM {$wpdb->postmeta} WHERE meta_key = 'directoryweb_enrich_google_pending' AND meta_value = '1'" ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background
 		'last'    => $last,
 	);
 }
 
 /**
  * Every claim as a light row (no listing comparison): claim form entries (Fluent Forms) and old-form claims
- * (aw_claim posts). Used by the count job and the Claims list's filter.
+ * (directoryweb_claim posts). Used by the count job and the Claims list's filter.
  *
  * @return array[] [ id, entry, old, status, sent, listing, name, role, email, phone, has, review ].
  */
@@ -312,7 +312,7 @@ function directoryweb_claim_light_rows(): array {
  */
 function directoryweb_claim_rows_forget( $meta_id, $post_id, $meta_key ): void {
 	unset( $meta_id );
-	if ( ( 0 === strpos( (string) $meta_key, 'aw_c_' ) || 0 === strpos( (string) $meta_key, '_dw_claim_' ) ) && 'aw_claim' === get_post_type( (int) $post_id ) ) {
+	if ( ( 0 === strpos( (string) $meta_key, 'directoryweb_c_' ) || 0 === strpos( (string) $meta_key, '_dw_claim_' ) ) && 'directoryweb_claim' === get_post_type( (int) $post_id ) ) {
 		delete_transient( DIRECTORYWEB_CLAIM_ROWS );
 	}
 }
@@ -335,7 +335,7 @@ function directoryweb_claim_rows_fingerprint(): string {
 		$parts[] = (string) wp_json_encode(
 			$wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a fingerprint of the claim form's entries
 				$wpdb->prepare(
-					"SELECT COUNT(*) n, MAX( s.id ) last_id, MAX( s.updated_at ) changed, ( SELECT CONCAT( COUNT(*), '|', COALESCE( MAX( m.id ), 0 ), '|', COALESCE( MAX( m.updated_at ), '' ), '|', COALESCE( SUM( CHAR_LENGTH( m.value ) ), 0 ) ) FROM {$wpdb->prefix}fluentform_submission_meta m JOIN {$wpdb->prefix}fluentform_submissions r ON r.id = m.response_id AND r.form_id = %d WHERE m.meta_key = 'aw_claim_review' ) reviews FROM {$wpdb->prefix}fluentform_submissions s WHERE s.form_id = %d AND s.status <> 'trashed'",
+					"SELECT COUNT(*) n, MAX( s.id ) last_id, MAX( s.updated_at ) changed, ( SELECT CONCAT( COUNT(*), '|', COALESCE( MAX( m.id ), 0 ), '|', COALESCE( MAX( m.updated_at ), '' ), '|', COALESCE( SUM( CHAR_LENGTH( m.value ) ), 0 ) ) FROM {$wpdb->prefix}fluentform_submission_meta m JOIN {$wpdb->prefix}fluentform_submissions r ON r.id = m.response_id AND r.form_id = %d WHERE m.meta_key = 'directoryweb_claim_review' ) reviews FROM {$wpdb->prefix}fluentform_submissions s WHERE s.form_id = %d AND s.status <> 'trashed'",
 					$form,
 					$form
 				),
@@ -343,10 +343,10 @@ function directoryweb_claim_rows_fingerprint(): string {
 			)
 		);
 	}
-	if ( post_type_exists( 'aw_claim' ) ) {
+	if ( post_type_exists( 'directoryweb_claim' ) ) {
 		$parts[] = (string) wp_json_encode(
 			$wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a fingerprint of the old-form claims
-				"SELECT COUNT(*) n, MAX( post_modified_gmt ) changed FROM {$wpdb->posts} WHERE post_type = 'aw_claim' AND post_status NOT IN ( 'trash', 'auto-draft' )",
+				"SELECT COUNT(*) n, MAX( post_modified_gmt ) changed FROM {$wpdb->posts} WHERE post_type = 'directoryweb_claim' AND post_status NOT IN ( 'trash', 'auto-draft' )",
 				ARRAY_A
 			)
 		);
@@ -366,7 +366,7 @@ function directoryweb_claim_light_rows_read(): array {
 	if ( $form ) {
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the claim form's entries
 			$wpdb->prepare(
-				"SELECT s.id, s.serial_number, s.response, s.created_at, m.value review FROM {$wpdb->prefix}fluentform_submissions s LEFT JOIN {$wpdb->prefix}fluentform_submission_meta m ON m.response_id = s.id AND m.meta_key = 'aw_claim_review' WHERE s.form_id = %d AND s.status <> 'trashed' ORDER BY s.id DESC",
+				"SELECT s.id, s.serial_number, s.response, s.created_at, m.value review FROM {$wpdb->prefix}fluentform_submissions s LEFT JOIN {$wpdb->prefix}fluentform_submission_meta m ON m.response_id = s.id AND m.meta_key = 'directoryweb_claim_review' WHERE s.form_id = %d AND s.status <> 'trashed' ORDER BY s.id DESC",
 				$form
 			),
 			ARRAY_A
@@ -380,7 +380,7 @@ function directoryweb_claim_light_rows_read(): array {
 			$out[]  = array(
 				'id'      => 'ff-' . (int) $r['id'],
 				'entry'   => (int) $r['id'],
-				'ref'     => (int) $r['serial_number'] ? 'DW-C-' . (int) $r['serial_number'] : '', // as kits_ff_ref( 'claim', id )
+				'ref'     => (int) $r['serial_number'] ? 'DW-C-' . (int) $r['serial_number'] : '',
 				'old'     => false,
 				'status'  => directoryweb_claim_status( $review ),
 				'sent'    => (string) $r['created_at'],
@@ -398,10 +398,10 @@ function directoryweb_claim_light_rows_read(): array {
 			);
 		}
 	}
-	if ( post_type_exists( 'aw_claim' ) ) {
+	if ( post_type_exists( 'directoryweb_claim' ) ) {
 		$ids = get_posts(
 			array(
-				'post_type'      => 'aw_claim',
+				'post_type'      => 'directoryweb_claim',
 				'post_status'    => 'any',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
@@ -440,21 +440,21 @@ function directoryweb_claim_light_rows_read(): array {
 				);
 				continue;
 			}
-			$role  = (string) get_post_meta( $id, 'aw_c_role', true );
+			$role  = (string) get_post_meta( $id, 'directoryweb_c_role', true );
 			$out[] = array(
 				'id'      => 'old-' . (int) $id,
 				'entry'   => (int) $id,
 				'ref'     => '',
 				'old'     => true,
-				'status'  => directoryweb_claim_status( (string) get_post_meta( $id, 'aw_c_status', true ) ),
+				'status'  => directoryweb_claim_status( (string) get_post_meta( $id, 'directoryweb_c_status', true ) ),
 				'sent'    => (string) get_post_field( 'post_date', $id ),
-				'listing' => (int) get_post_meta( $id, 'aw_c_listing', true ),
-				'name'    => (string) get_post_meta( $id, 'aw_c_name', true ),
+				'listing' => (int) get_post_meta( $id, 'directoryweb_c_listing', true ),
+				'name'    => (string) get_post_meta( $id, 'directoryweb_c_name', true ),
 				'role'    => defined( 'DIRECTORYWEB_CLAIM_ROLES' ) ? ( DIRECTORYWEB_CLAIM_ROLES[ $role ] ?? $role ) : $role,
-				'email'   => (string) get_post_meta( $id, 'aw_c_email', true ),
-				'phone'   => (string) get_post_meta( $id, 'aw_c_phone', true ),
+				'email'   => (string) get_post_meta( $id, 'directoryweb_c_email', true ),
+				'phone'   => (string) get_post_meta( $id, 'directoryweb_c_phone', true ),
 				'has'     => array(
-					'logo'   => '' !== (string) get_post_meta( $id, 'aw_c_logo', true ),
+					'logo'   => '' !== (string) get_post_meta( $id, 'directoryweb_c_logo', true ),
 					'photos' => false,
 					'proof'  => false,
 				),

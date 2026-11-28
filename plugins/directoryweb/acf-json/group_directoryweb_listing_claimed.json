@@ -5,7 +5,7 @@
         {
             "key": "field_aw_listing_verified",
             "label": "Claimed",
-            "name": "aw_verified",
+            "name": "directoryweb_verified",
             "aria-label": "",
             "type": "true_false",
             "instructions": "Set when the organisation's claim is approved. Shows the Verified mark.",
@@ -25,7 +25,7 @@
         {
             "key": "field_aw_listing_verified_on",
             "label": "Claimed on",
-            "name": "aw_verified_on",
+            "name": "directoryweb_verified_on",
             "aria-label": "",
             "type": "date_picker",
             "instructions": "",
@@ -51,7 +51,7 @@
         {
             "key": "field_aw_listing_needs_reverify",
             "label": "Needs re-check",
-            "name": "aw_needs_reverify",
+            "name": "directoryweb_needs_reverify",
             "aria-label": "",
             "type": "true_false",
             "instructions": "Flags the listing for re-verification; the mark reads \"Needs re-check\".",
@@ -71,7 +71,7 @@
         {
             "key": "field_aw_listing_source_url",
             "label": "Source URL",
-            "name": "aw_source_url",
+            "name": "directoryweb_source_url",
             "aria-label": "",
             "type": "url",
             "instructions": "Filled by sourcing; change only to correct it.",
@@ -88,7 +88,7 @@
         {
             "key": "field_aw_listing_source_name",
             "label": "Source name",
-            "name": "aw_source_name",
+            "name": "directoryweb_source_name",
             "aria-label": "",
             "type": "text",
             "instructions": "Filled by sourcing; change only to correct it.",
@@ -108,7 +108,7 @@
         {
             "key": "field_aw_listing_source_date",
             "label": "Source date",
-            "name": "aw_source_date",
+            "name": "directoryweb_source_date",
             "aria-label": "",
             "type": "date_picker",
             "instructions": "Filled by sourcing; change only to correct it.",
@@ -126,7 +126,7 @@
         {
             "key": "field_aw_listing_detail_sources",
             "label": "Where each detail comes from",
-            "name": "aw_detail_sources",
+            "name": "directoryweb_detail_sources",
             "aria-label": "",
             "type": "repeater",
             "instructions": "Phase 2 (enrichment). One row per detail: the page it was taken from and the date it was checked. The enrichment worker writes here; not shown on the site yet.",
@@ -264,7 +264,7 @@
             {
                 "param": "post_type",
                 "operator": "==",
-                "value": "aw_listing"
+                "value": "directoryweb_listing"
             }
         ]
     ],

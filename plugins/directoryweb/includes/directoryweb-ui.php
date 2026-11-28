@@ -8,9 +8,7 @@
  *   admin.php?page=directoryweb-settings                      Settings    manage_options
  *
  * One claim (&entry=) and the notice after a review (&done=) are server-rendered on the Claims address
- * (claims-review.php). The screens are one script (directoryweb/build/index.js, from directoryweb/src/), drawn with
- * Kits Core's shell parts and fed by the directoryweb/v1 routes (directoryweb-rest.php). When Kits Core's shell or the
- * build file is missing, each screen shows one notice saying so.
+ * (claims-review.php). Every screen is a plain server-rendered WordPress screen (standalone-screens.php), fed by the same data as the directoryweb/v1 routes (directoryweb-rest.php).
  *
  * @package directoryweb
  */
@@ -93,7 +91,7 @@ add_action(
 	'admin_menu',
 	function () {
 		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
-		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
+		// after one separator (58.05), before WordPress's second separator (59).
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
 		$icon = DIRECTORYWEB_DIR . 'assets/menu-icon.svg';
 		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-location-alt'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.
@@ -219,49 +217,6 @@ function directoryweb_ui_tabs( string $screen ): array {
 	return function_exists( 'directoryweb_more_tab' ) ? directoryweb_more_tab( $tabs ) : $tabs;
 }
 
-add_action(
-	'admin_enqueue_scripts',
-	function () {
-		$screen = directoryweb_ui_wanted();
-		if ( '' === $screen || ! function_exists( 'kits_shell_app' ) ) {
-			return;
-		}
-		$caps = array_column( directoryweb_ui_screens(), 1, 0 );
-		if ( ! current_user_can( $caps[ $screen ] ) ) {
-			return;
-		}
-		$tabs = directoryweb_ui_tabs( $screen );
-		$ok = kits_shell_app(
-			array(
-				'handle'      => 'directoryweb-admin',
-				'src'         => plugins_url( 'build/index.js', DIRECTORYWEB_FILE ),
-				'asset'       => DIRECTORYWEB_DIR . 'build/index.asset.php',
-				'object'      => 'directorywebApp',
-				'text_domain' => 'directoryweb',
-				'data'        => array(
-					'screen'   => $screen,
-					'name'     => 'DirectoryWeb',
-					'version'  => DIRECTORYWEB_VERSION,
-					'icon'     => plugins_url( 'assets/icon.svg', DIRECTORYWEB_FILE ),
-					'tabs'     => $tabs,
-					'listings' => add_query_arg( 'post_type', directoryweb_post_type(), admin_url( 'edit.php' ) ),
-					'rest'     => DIRECTORYWEB_REST,
-				),
-			)
-		);
-		if ( $ok ) {
-			// The plugin's own screen layout (full-width tables, Dashboard overview grid), on top of the shell's styles.
-			wp_enqueue_style(
-				'directoryweb-admin',
-				plugins_url( 'assets/css/directoryweb-admin.css', DIRECTORYWEB_FILE ),
-				array( 'kits-shell' ),
-				DIRECTORYWEB_VERSION
-			);
-		}
-		directoryweb_ui_ready( $ok );
-	}
-);
-
 /**
  * Draw the new screen in place of the current one, when it is ready. The page callbacks call this first.
  *
@@ -269,32 +224,18 @@ add_action(
  * @return bool True when the new screen was drawn.
  */
 function directoryweb_ui_page( string $screen ): bool {
-	if ( directoryweb_ui_wanted() !== $screen || ! directoryweb_ui_ready() || ! function_exists( 'kits_shell_mount' ) ) {
-		return false;
-	}
-	$titles = array(
-		'dashboard' => __( 'DirectoryWeb', 'directoryweb' ),
-		'claims'    => __( 'Claims', 'directoryweb' ),
-		'listings'  => __( 'Directory listings', 'directoryweb' ),
-		'settings'  => __( 'DirectoryWeb settings', 'directoryweb' ),
-		'types'     => __( 'Listing Types', 'directoryweb' ),
-		'schema'    => __( 'Schema & Fields', 'directoryweb' ),
-		'forms'     => __( 'Form Integrations', 'directoryweb' ),
-		'transfer'  => __( 'Import / Export', 'directoryweb' ),
-	);
-	kits_shell_mount( 'directoryweb-app', $titles[ $screen ] );
-	return true;
+	return false; // every screen is a native WordPress screen (standalone-screens.php).
 }
 
 /**
- * The page when the shell screen cannot be drawn (Kits Core or the build missing): the plain screen for the five that have one, else a notice.
+ * The page: the plain screen for the five that have one, else a notice.
  *
  * @param string $title  Heading.
  * @param string $screen types, schema, forms, transfer or claims; empty for none.
  */
 function directoryweb_missing_page( string $title, string $screen = '' ): void {
 	if ( '' !== $screen && function_exists( 'directoryweb_native_screens' ) && isset( directoryweb_native_screens()[ $screen ] ) ) {
-		directoryweb_native_screen( $screen ); // plain WordPress screen, no Kits Core needed
+		directoryweb_native_screen( $screen ); // plain WordPress screen
 		return;
 	}
 	if ( 'claims' === $screen && function_exists( 'directoryweb_native_claims_list' ) ) {
@@ -306,45 +247,10 @@ function directoryweb_missing_page( string $title, string $screen = '' ): void {
 	echo '</div>';
 }
 
-// Kits → Tools export: only the claim form's ID from the site's form map (owner, 12 Nov 2026), the one value the new
-// Settings saves. On import only that key changes; every other form ID stays as stored.
-add_filter(
-	'kits_settings_transfer_options',
-	function ( $names ) {
-		return array_values( array_unique( array_merge( (array) $names, array( directoryweb_forms_option() ) ) ) );
-	}
-);
-add_filter(
-	'kits_settings_transfer_value',
-	function ( $value, $name ) {
-		if ( directoryweb_forms_option() !== $name ) {
-			return $value;
-		}
-		return array( 'claim' => absint( ( (array) $value )['claim'] ?? 0 ) );
-	},
-	10,
-	2
-);
-add_filter(
-	'kits_settings_transfer_import_value',
-	function ( $value, $name, $stored ) {
-		if ( directoryweb_forms_option() !== $name ) {
-			return $value;
-		}
-		$stored = (array) $stored;
-		$claim  = absint( ( (array) $value )['claim'] ?? 0 );
-		if ( $claim ) {
-			$stored['claim'] = $claim;
-		}
-		return $stored;
-	},
-	10,
-	3
-);
 
 /** The option that maps form keys to Fluent Forms IDs. */
 function directoryweb_forms_option(): string {
-	return defined( 'KITS_FF_OPTION' ) ? KITS_FF_OPTION : 'aw_ff_forms';
+	return 'directoryweb_ff_forms';
 }
 
 /** Dashboard page callback. */
@@ -360,7 +266,7 @@ function directoryweb_dashboard_native_page(): void {
 	$listing_counts = function_exists( 'wp_count_posts' ) ? wp_count_posts( directoryweb_post_type() ) : (object) array( 'publish' => 0 );
 	$published      = (int) ( $listing_counts->publish ?? 0 );
 	$drafts         = (int) ( $listing_counts->draft ?? 0 );
-	$places_count   = function_exists( 'wp_count_posts' ) ? wp_count_posts( 'aw_place' ) : (object) array( 'publish' => 0 );
+	$places_count   = function_exists( 'wp_count_posts' ) ? wp_count_posts( 'directoryweb_place' ) : (object) array( 'publish' => 0 );
 	$places         = (int) ( $places_count->publish ?? 0 );
 
 	echo '<div class="wrap">';
@@ -383,11 +289,11 @@ function directoryweb_dashboard_native_page(): void {
 	echo '</div>';
 
 	// Places card: only where the place type exists (it is not registered on a standalone site), or its links lead nowhere.
-	if ( post_type_exists( 'aw_place' ) ) {
+	if ( post_type_exists( 'directoryweb_place' ) ) {
 		echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
 		echo '<h2 style="margin-top:0;">' . esc_html__( 'Places', 'directoryweb' ) . '</h2>';
 		echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $places ) ) . '</p>';
-		echo '<p><a href="' . esc_url( admin_url( 'edit.php?post_type=aw_place' ) ) . '" class="button button-secondary">' . esc_html__( 'Manage Places', 'directoryweb' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( admin_url( 'edit.php?post_type=directoryweb_place' ) ) . '" class="button button-secondary">' . esc_html__( 'Manage Places', 'directoryweb' ) . '</a></p>';
 		echo '</div>';
 	}
 
@@ -398,8 +304,8 @@ function directoryweb_dashboard_native_page(): void {
 	echo '<h2 style="margin-top:0;">' . esc_html__( 'Quick Actions', 'directoryweb' ) . '</h2>';
 	echo '<p>';
 	echo '<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . directoryweb_post_type() ) ) . '" class="button button-primary" style="margin-right:8px;">' . esc_html__( 'Add New Listing', 'directoryweb' ) . '</a> ';
-	if ( post_type_exists( 'aw_place' ) ) {
-		echo '<a href="' . esc_url( admin_url( 'post-new.php?post_type=aw_place' ) ) . '" class="button button-secondary" style="margin-right:8px;">' . esc_html__( 'Add New Place', 'directoryweb' ) . '</a> ';
+	if ( post_type_exists( 'directoryweb_place' ) ) {
+		echo '<a href="' . esc_url( admin_url( 'post-new.php?post_type=directoryweb_place' ) ) . '" class="button button-secondary" style="margin-right:8px;">' . esc_html__( 'Add New Place', 'directoryweb' ) . '</a> ';
 	}
 	if ( current_user_can( DIRECTORYWEB_CAP ) && defined( 'DIRECTORYWEB_CLAIMS_LINK' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
 		echo '<a href="' . esc_url( admin_url( DIRECTORYWEB_CLAIMS_LINK ) ) . '" class="button button-secondary" style="margin-right:8px;">' . esc_html__( 'Review Claims', 'directoryweb' ) . '</a> ';
@@ -429,7 +335,7 @@ function directoryweb_settings_native_page(): void {
 	$saved       = false;
 
 	if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) && check_admin_referer( 'directoryweb_standalone_settings' ) ) {
-		update_option( 'aw_ff_send_email', ! empty( $_POST['directoryweb_claim_mail'] ) ? '1' : '0' );
+		update_option( 'directoryweb_ff_send_email', ! empty( $_POST['directoryweb_claim_mail'] ) ? '1' : '0' );
 		$to = sanitize_email( wp_unslash( $_POST['directoryweb_claim_notify_to'] ?? '' ) );
 		update_option( 'directoryweb_claim_notify_to', is_email( $to ) ? $to : '' );
 		if ( isset( $_POST['directoryweb_claim_form_id'] ) ) {
@@ -442,7 +348,7 @@ function directoryweb_settings_native_page(): void {
 	$current_claim = absint( $forms_map['claim'] ?? 0 );
 	$all_forms     = function_exists( 'directoryweb_ff_forms' ) ? directoryweb_ff_forms() : array();
 	$native        = function_exists( 'directoryweb_claim_native_active' ) && directoryweb_claim_native_active();
-	$mail_on       = '1' === (string) get_option( 'aw_ff_send_email', '0' );
+	$mail_on       = '1' === (string) get_option( 'directoryweb_ff_send_email', '0' );
 	$notify        = (string) get_option( 'directoryweb_claim_notify_to', '' );
 	$page_id       = (int) get_option( 'directoryweb_claim_page', 0 );
 
@@ -450,9 +356,6 @@ function directoryweb_settings_native_page(): void {
 	echo '<h1>' . esc_html__( 'DirectoryWeb Settings', 'directoryweb' ) . '</h1>';
 	if ( $saved ) {
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully.', 'directoryweb' ) . '</p></div>';
-	}
-	if ( ! defined( 'KITS_CORE_LOADED' ) ) {
-		echo '<div class="notice notice-info"><p>' . esc_html__( 'DirectoryWeb is running on its own. Settings saved here configure the directory and claims.', 'directoryweb' ) . '</p></div>';
 	}
 
 	echo '<form method="post" action="">';
@@ -518,3 +421,24 @@ function directoryweb_claim_status_card(): void {
 	echo '<p class="description">' . esc_html__( 'Read live each time this page opens. Counts are DirectoryWeb’s built-in claims only: claims submitted through Fluent Forms or another form provider are not read and not included.', 'directoryweb' ) . '</p>';
 	echo '</div>';
 }
+
+/** DirectoryWeb's own screens: the shared admin layout loads on them alone. */
+function directoryweb_is_own_screen(): bool {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+	$type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+	return ( '' !== $page && 0 === strpos( $page, 'directoryweb' ) ) || ( function_exists( 'directoryweb_post_type' ) && '' !== $type && directoryweb_post_type() === $type && '' !== $page );
+}
+add_filter(
+	'admin_body_class',
+	function ( $classes ) {
+		return directoryweb_is_own_screen() ? $classes . ' pw-ui' : $classes;
+	}
+);
+add_action(
+	'admin_enqueue_scripts',
+	function () {
+		if ( directoryweb_is_own_screen() ) {
+			wp_enqueue_style( 'directoryweb-admin-ui', plugins_url( 'assets/css/directoryweb-admin.css', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION . '-ui1' );
+		}
+	}
+);

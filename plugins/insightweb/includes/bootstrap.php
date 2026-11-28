@@ -22,7 +22,7 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) {
 	define( 'INSIGHTWEB_DIR', dirname( __DIR__ ) . '/' );
 }
 
-// The keyword table and its rules are InsightWeb's (moved from Kits Core, 18 Nov 2026). Loaded before the checks
+// The keyword table and its rules are InsightWeb's. Loaded before the checks
 // below: SourceWeb uses them even when Search Insights is off.
 require_once INSIGHTWEB_DIR . 'includes/post-type-roles.php'; // which content type plays news, library, campaign, opportunity, listing (the site says: filter insightweb_post_type_roles)
 require_once INSIGHTWEB_DIR . 'includes/keywords.php';

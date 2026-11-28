@@ -4,7 +4,7 @@
  * and gaps), rankweb-modules (Modules: switches), rankweb-settings (Settings) and the working tools rankweb-faq (FAQ),
  * rankweb-links (Internal links), rankweb-images (Image SEO), rankweb-csv (SEO CSV), rankweb-redirects (Redirect tools),
  * rankweb-transport (Transport) and rankweb-webp (WebP). Every screen is a plain, server-rendered WordPress page
- * (rankweb-native-admin.php and the tool files); nothing here needs a script, Kits Core, Rank Math or another plugin.
+ * (rankweb-native-admin.php and the tool files); nothing here needs a script, Rank Math or another plugin.
  *
  * @package rankweb
  */

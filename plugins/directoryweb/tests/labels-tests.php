@@ -1,7 +1,7 @@
 <?php
 /**
  * Wording: the defaults name no animal or India-specific thing. (The Animal Writes site layer's words are tested in
- * sites/animalwrites/directoryweb/tests/labels-aw-tests.php.)
+ * sites/animalwrites/directoryweb/tests/labels-directoryweb-tests.php.)
  *
  * Usage: php plugins/directoryweb/tests/labels-tests.php
  *
@@ -39,7 +39,7 @@ foreach ( directoryweb_labels() as $k => $v ) {
 	check( ! preg_match( $bad, $v ), "default label $k is neutral: $v" );
 }
 foreach ( directoryweb_meta_schema() as $k => $def ) {
-	if ( preg_match( '/^aw_(awbi_|darpan|reg_|sectors|animals|g_category)/', $k ) ) {
+	if ( preg_match( '/^directoryweb_(awbi_|darpan|reg_|sectors|animals|g_category)/', $k ) ) {
 		check( ! preg_match( $bad, $def[2] ), "default schema text of $k is neutral: {$def[2]}" );
 	}
 }

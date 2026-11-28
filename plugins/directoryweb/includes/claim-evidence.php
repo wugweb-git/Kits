@@ -2,7 +2,7 @@
 /**
  * Claim evidence: the logo, photos and proof of ownership that come with a claim.
  *
- * DirectoryWeb owns this store. It does not use Kits Core's private folder or any legacy Core helper. Every claim path
+ * DirectoryWeb owns this store. It does not use any other plugin's folder or helper. Every claim path
  * ends here: the built-in form posts files to directoryweb_evidence_store_upload(); a form provider (Fluent Forms today) has its
  * uploaded files copied in by directoryweb_evidence_import_path() when the claim is submitted. A file that is not accepted is
  * refused with a reason the claimant sees; nothing is dropped silently.
@@ -291,7 +291,7 @@ function directoryweb_evidence_validate_post( array $files ): array {
 /**
  * Store the built-in form's files (already validated) and attach them to a claim.
  *
- * @param int   $claim_id aw_claim ID.
+ * @param int   $claim_id directoryweb_claim ID.
  * @param array $files    $_FILES.
  * @return string[] Problems met while storing (a full disk, say). Empty when all was kept.
  */
@@ -318,7 +318,7 @@ function directoryweb_evidence_store_post( int $claim_id, array $files ): array 
 /**
  * A claim's evidence: kind => list of stored names.
  *
- * @param int $claim_id aw_claim ID.
+ * @param int $claim_id directoryweb_claim ID.
  * @return array
  */
 function directoryweb_evidence_get( int $claim_id ): array {
@@ -333,7 +333,7 @@ function directoryweb_evidence_get( int $claim_id ): array {
 /**
  * Save a claim's evidence.
  *
- * @param int   $claim_id aw_claim ID.
+ * @param int   $claim_id directoryweb_claim ID.
  * @param array $have     kind => names.
  */
 function directoryweb_evidence_set( int $claim_id, array $have ): void {
@@ -437,7 +437,7 @@ function directoryweb_evidence_review_html( array $ev ): string {
  * @param int $post_id Deleted post ID.
  */
 function directoryweb_evidence_purge( $post_id ): void {
-	if ( 'aw_claim' !== get_post_type( (int) $post_id ) ) {
+	if ( 'directoryweb_claim' !== get_post_type( (int) $post_id ) ) {
 		return;
 	}
 	foreach ( directoryweb_evidence_get( (int) $post_id ) as $names ) {

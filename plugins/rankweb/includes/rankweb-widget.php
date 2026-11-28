@@ -3,8 +3,7 @@
  * RankWeb's WordPress dashboard box: the same counts as RankWeb → Dashboard, read from the stored count (never counted
  * while the dashboard loads), grouped by what RankWeb does. Every number is a stored one: the hourly count
  * (rankweb_health), the last link audit, the redirect rule count, the hourly sitemap and file check. Stat cards and the
- * small bar chart come from the plugin's own renderer (rankweb-dash.php), so the box looks the same with or without
- * Kits Core.
+ * small bar chart come from the plugin's own renderer (rankweb-dash.php), so the box looks the same everywhere.
  *
  * @package rankweb
  */

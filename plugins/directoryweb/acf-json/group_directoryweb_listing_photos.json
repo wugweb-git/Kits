@@ -23,7 +23,7 @@
         {
             "key": "field_aw_listing_gallery",
             "label": "Photos",
-            "name": "aw_gallery",
+            "name": "directoryweb_gallery",
             "aria-label": "",
             "type": "gallery",
             "instructions": "Up to 4. The caption (or alt text) shows under each photo.",
@@ -51,7 +51,7 @@
         {
             "key": "field_aw_listing_adopt_url",
             "label": "Adopt link",
-            "name": "aw_adopt_url",
+            "name": "directoryweb_adopt_url",
             "aria-label": "",
             "type": "url",
             "instructions": "",
@@ -68,7 +68,7 @@
         {
             "key": "field_aw_listing_rel_nofollow",
             "label": "Links nofollow",
-            "name": "aw_rel_nofollow",
+            "name": "directoryweb_rel_nofollow",
             "aria-label": "",
             "type": "true_false",
             "instructions": "For sponsored or paid listings: the organisation's links get rel=\"nofollow sponsored\".",
@@ -106,7 +106,7 @@
         {
             "key": "field_aw_listing_upi",
             "label": "Payment ID",
-            "name": "aw_upi",
+            "name": "directoryweb_upi",
             "aria-label": "",
             "type": "text",
             "instructions": "For donations, e.g. name@provider.",
@@ -129,7 +129,7 @@
             {
                 "param": "post_type",
                 "operator": "==",
-                "value": "aw_listing"
+                "value": "directoryweb_listing"
             }
         ]
     ],

@@ -85,12 +85,12 @@ $q = directoryweb_claims_query(
 	)
 );
 check( 2 === $q['total'], 'search by claimant, any case' );
-$rows[0]['ref'] = 'AW-C-17';
+$rows[0]['ref'] = 'DW-C-17';
 $q              = directoryweb_claims_query(
 	$rows,
 	array(
 		'status' => 'all',
-		'search' => 'aw-c-17',
+		'search' => 'dw-c-17',
 		'now'    => $now,
 	)
 );
@@ -153,7 +153,7 @@ check( ! directoryweb_phones_bad( "+91 98765 43210 | Office | WhatsApp\n", $ok )
 
 // Change-log field names.
 $l = array(
-	'l_email'    => array( 'Listing email', 'aw_email', 'email', true ),
+	'l_email'    => array( 'Listing email', 'directoryweb_email', 'email', true ),
 	'phones'     => array( 'Phone numbers', 'phones', 'phone', true ),
 	'l_services' => array( 'Services', 'services', 'services', true ),
 	'l_about'    => array( 'About', 'about', 'about', true ),
@@ -166,7 +166,7 @@ check( '' === directoryweb_enrich_field( 'nope', $l ), 'unknown field' );
 // The Claims routes only read: nothing decides, applies or undoes a claim from the new screen.
 $rest = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-rest.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( false === strpos( $rest, '/decide' ) && false === strpos( $rest, '/undo' ), 'no decide or undo route' );
-check( false === strpos( $rest, 'aw_claim_ff_decide' ) && false === strpos( $rest, 'directoryweb_claim_apply_field' ) && false === strpos( $rest, 'aw_enrich_undo(' ), 'no claim or listing write' );
+check( false === strpos( $rest, 'directoryweb_claim_ff_decide' ) && false === strpos( $rest, 'directoryweb_claim_apply_field' ) && false === strpos( $rest, 'directoryweb_enrich_undo(' ), 'no claim or listing write' );
 check( 2 === preg_match_all( "/'methods'\s*=>\s*'POST'/", $rest ), 'POST only for dashboard/count and settings/claim-form' );
 
 // Native claims (claim-native.php) share the screen: their own id space, and every state has a label.
@@ -211,7 +211,7 @@ check( 0 === directoryweb_age_days( 'not a date', $now ), 'bad date' );
 $lst = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-listings.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( 3 === substr_count( $lst, 'register_rest_route(' ) && 2 === substr_count( $lst, "'methods'             => 'GET'" ) && false !== strpos( $lst, "'methods'             => 'POST'" ), 'Listings: GET list, GET profile and POST bulk routes' );
 check( ! preg_match( '/\b(wp_delete_post|wp_trash_post|wp_insert_post)\s*\(/', $lst ) && false !== strpos( $lst, "current_user_can( 'publish_posts' )" ), 'Listings: bulk never deletes, trashes or inserts; publish needs the cap' );
-check( ! preg_match( "/'aw_(phone|whatsapp|emergency|email)'/", $lst ), 'Listings: no phone or e-mail is read' );
+check( ! preg_match( "/'directoryweb_(phone|whatsapp|emergency|email)'/", $lst ), 'Listings: no phone or e-mail is read' );
 check( false !== strpos( $lst, "current_user_can( 'edit_post', \$id )" ), 'Listings: Edit link only for who may edit the listing' );
 
 // Claims: DirectoryWeb's capability on every check (owner, 13 Nov 2026); the new screen's routes only read.
@@ -222,15 +222,15 @@ foreach ( array( 'claims.php', 'claims-review.php', 'directoryweb-rest.php', 'di
 }
 check( false === strpos( $cl, "'edit_aw_volunteers'" ), 'Claims: no check on edit_aw_volunteers' );
 check( 3 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) ||' ), 'Claims: the two decide handlers and the logo on DIRECTORYWEB_CAP' );
-check( 1 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( \'aw_claim_ff_decide_' ), 'Claims: Directory → Claims review on DIRECTORYWEB_CAP' );
+check( 1 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( \'directoryweb_claim_ff_decide_' ), 'Claims: Directory → Claims review on DIRECTORYWEB_CAP' );
 check( false !== strpos( $cl, "'directoryweb-claims'       => array( 'claims', DIRECTORYWEB_CAP )" ), 'Claims: new screen on DIRECTORYWEB_CAP' );
 check( false !== strpos( $cl, '$claims = directoryweb_rest_can( DIRECTORYWEB_CAP );' ), 'Claims: routes on DIRECTORYWEB_CAP' );
 $rest = (string) file_get_contents( $inc . 'directoryweb-rest.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( 2 === substr_count( $rest, "'permission_callback' => \$claims," ), 'Claims: both claims routes use the claims check' );
-check( ! preg_match( '/directoryweb_claim_apply_field|aw_claim_ff_decide|update_post_meta|wp_update_post/', $rest ), 'Claims: the new screen\'s routes approve, reject or apply nothing' );
+check( ! preg_match( '/directoryweb_claim_apply_field|directoryweb_claim_ff_decide|update_post_meta|wp_update_post/', $rest ), 'Claims: the new screen\'s routes approve, reject or apply nothing' );
 
-// The aw_claim post type itself is on DIRECTORYWEB_CAP too (owner, 14 Nov 2026).
-check( false === strpos( $cl, "'capability_type' => array( 'aw_volunteer'" ), 'Claims: the post type no longer uses the volunteer capabilities' );
+// The directoryweb_claim post type itself is on DIRECTORYWEB_CAP too (owner, 14 Nov 2026).
+check( false === strpos( $cl, "'capability_type' => array( 'directoryweb_volunteer'" ), 'Claims: the post type no longer uses the volunteer capabilities' );
 check( false !== strpos( $cl, "'capabilities'    => directoryweb_claim_caps()," ), 'Claims: the post type takes directoryweb_claim_caps()' );
 if ( ! function_exists( 'directoryweb_claim_caps' ) ) {
 	if ( ! function_exists( 'add_action' ) ) {

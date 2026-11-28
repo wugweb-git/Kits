@@ -8,7 +8,7 @@
 $root   = dirname( __DIR__ );
 $skip   = array( 'tests', 'languages', 'build', 'node_modules', 'vendor' );
 $exempt = array();
-$re     = '/awbi|darpan|reg_12a|reg_80g|aw_fcra|\\b12a\\b|\\b80g\\b|\\bfcra\\b|lgd\\.json|district-centroids\\.json/i';
+$re     = '/awbi|darpan|reg_12a|reg_80g|directoryweb_fcra|\\b12a\\b|\\b80g\\b|\\bfcra\\b|lgd\\.json|district-centroids\\.json/i';
 $checks = 0;
 $failed = array();
 

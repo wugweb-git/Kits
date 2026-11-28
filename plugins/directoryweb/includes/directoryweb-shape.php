@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A claim's status from its review: pending, approved or rejected.
  *
- * @param mixed $review The claim's review (aw_claim_review) or an old-form status string.
+ * @param mixed $review The claim's review (directoryweb_claim_review) or an old-form status string.
  */
 function directoryweb_claim_status( $review ): string {
 	$st = is_array( $review ) ? (string) ( $review['status'] ?? '' ) : (string) $review;
@@ -153,7 +153,7 @@ function directoryweb_enrich_field( string $key, array $fields ): string {
 /**
  * The form map with a new claim form, or null when nothing changes (an unchanged Save writes nothing).
  *
- * @param array $ids The option aw_ff_forms: key => form ID.
+ * @param array $ids The option directoryweb_ff_forms: key => form ID.
  * @param int   $id  The claim form's ID.
  * @return array|null
  */

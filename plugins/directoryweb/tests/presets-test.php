@@ -24,7 +24,7 @@ $fails = 0; $count = 0;
 function check( $ok, $label ) { global $fails, $count; ++$count; if ( ! $ok ) { ++$fails; echo "FAIL: $label\n"; } }
 
 // The library, from the plugin's own field definitions.
-$lib = directoryweb_presets_clean( array_values( directoryweb_fields_from_meta_schema( directoryweb_meta_schema(), 'aw_' ) ) );
+$lib = directoryweb_presets_clean( array_values( directoryweb_fields_from_meta_schema( directoryweb_meta_schema(), 'directoryweb_' ) ) );
 check( count( $lib ) === count( directoryweb_meta_schema() ), 'every field definition is a preset' );
 foreach ( $lib as $k => $f ) {
 	check( in_array( $f['type'], DIRECTORYWEB_FIELD_TYPES, true ), "preset $k has a valid type" );
@@ -100,7 +100,7 @@ foreach ( array( 'includes/listing-profile.php', 'includes/labels.php', 'include
 }
 foreach ( glob( $root . '/acf-json/*.json' ) as $f ) {
 	$j = (string) file_get_contents( $f );
-	foreach ( array( 'Trust/Society', 'Community centre', 'aw_donate_url', 'aw_volunteer_url', 'aw_registration"' ) as $b ) {
+	foreach ( array( 'Trust/Society', 'Community centre', 'directoryweb_donate_url', 'directoryweb_volunteer_url', 'directoryweb_registration"' ) as $b ) {
 		check( false === strpos( $j, $b ), basename( $f ) . ": no $b" );
 	}
 }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Standalone compatibility layer for DirectoryWeb when Kits Core is inactive.
+ * DirectoryWeb's own helpers (phone and social-link rules, form lookup, REST permission check).
  * Provides plugin-specific fallback implementations for UI primitives, formats, and REST permissions.
  *
  * @package directoryweb
@@ -14,17 +14,17 @@ if ( ! defined( 'DIRECTORYWEB_FF_SOCIAL' ) ) {
 	define(
 		'DIRECTORYWEB_FF_SOCIAL',
 		array(
-			'l_instagram' => array( 'aw_instagram', 'https://www.instagram.com/%s/' ),
-			'l_facebook'  => array( 'aw_facebook', 'https://www.facebook.com/%s' ),
-			'l_x'         => array( 'aw_x', 'https://x.com/%s' ),
-			'l_youtube'   => array( 'aw_youtube', 'https://www.youtube.com/@%s' ),
-			'l_linkedin'  => array( 'aw_linkedin', 'https://www.linkedin.com/company/%s' ),
+			'l_instagram' => array( 'directoryweb_instagram', 'https://www.instagram.com/%s/' ),
+			'l_facebook'  => array( 'directoryweb_facebook', 'https://www.facebook.com/%s' ),
+			'l_x'         => array( 'directoryweb_x', 'https://x.com/%s' ),
+			'l_youtube'   => array( 'directoryweb_youtube', 'https://www.youtube.com/@%s' ),
+			'l_linkedin'  => array( 'directoryweb_linkedin', 'https://www.linkedin.com/company/%s' ),
 		)
 	);
 }
 
 if ( ! defined( 'DIRECTORYWEB_FF_DATES' ) ) {
-	define( 'DIRECTORYWEB_FF_DATES', defined( 'KITS_FF_DATES' ) ? KITS_FF_DATES : array( 'l_reg_date' ) );
+	define( 'DIRECTORYWEB_FF_DATES', array( 'l_reg_date' ) );
 }
 
 if ( ! defined( 'DIRECTORYWEB_FF_SOCIAL_HOSTS' ) ) {
@@ -41,18 +41,15 @@ if ( ! defined( 'DIRECTORYWEB_FF_SOCIAL_HOSTS' ) ) {
 }
 
 if ( ! function_exists( 'directoryweb_ff_social_map' ) ) {
-	/** Form field => [ listing meta key, profile link pattern ] for the social links: Kits Core's table when it is loaded, else DirectoryWeb's own. */
+	/** Form field => [ listing meta key, profile link pattern ] for the social links: DirectoryWeb's own table. */
 	function directoryweb_ff_social_map(): array {
-		return defined( 'KITS_FF_SOCIAL' ) ? KITS_FF_SOCIAL : DIRECTORYWEB_FF_SOCIAL;
+		return DIRECTORYWEB_FF_SOCIAL;
 	}
 }
 
 if ( ! function_exists( 'directoryweb_ff_ticked' ) ) {
 	/** Whether a checkbox field was ticked in a Fluent Forms submission (any value but empty or "0"). */
 	function directoryweb_ff_ticked( $data, $name ): bool {
-		if ( function_exists( 'kits_ff_ticked' ) ) {
-			return kits_ff_ticked( $data, $name );
-		}
 		return (bool) array_filter( (array) ( $data[ $name ] ?? array() ), fn( $v ) => '' !== (string) $v && '0' !== (string) $v );
 	}
 }
@@ -60,7 +57,7 @@ if ( ! function_exists( 'directoryweb_ff_ticked' ) ) {
 if ( ! function_exists( 'directoryweb_ff_dates' ) ) {
 	/** The claim form fields that hold a date (shown as "j M Y", stored as Y-m-d); a site adds its own with the `directoryweb_ff_dates` filter. */
 	function directoryweb_ff_dates(): array {
-		$dates = apply_filters( 'directoryweb_ff_dates', defined( 'KITS_FF_DATES' ) ? KITS_FF_DATES : array( 'l_reg_date' ) );
+		$dates = apply_filters( 'directoryweb_ff_dates', array( 'l_reg_date' ) );
 		return is_array( $dates ) ? $dates : array( 'l_reg_date' );
 	}
 }
@@ -73,9 +70,6 @@ if ( ! function_exists( 'directoryweb_count' ) ) {
 	 * @return string
 	 */
 	function directoryweb_count( $n ) {
-		if ( function_exists( 'kits_count' ) ) {
-			return kits_count( $n );
-		}
 		return '<span class="kit-count">' . esc_html( number_format_i18n( (int) $n ) ) . '</span>';
 	}
 }
@@ -89,9 +83,6 @@ if ( ! function_exists( 'directoryweb_icon' ) ) {
 	 * @return string
 	 */
 	function directoryweb_icon( $name, $class = '' ) {
-		if ( function_exists( 'kits_icon' ) ) {
-			return kits_icon( $name, $class );
-		}
 		return '<span class="kit-ico kit-ico--' . esc_attr( $name ) . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '" aria-hidden="true"></span>';
 	}
 }
@@ -106,9 +97,6 @@ if ( ! function_exists( 'directoryweb_date' ) ) {
 	 * @return string
 	 */
 	function directoryweb_date( $when, $fmt = null, $class = '' ) {
-		if ( function_exists( 'kits_date' ) ) {
-			return kits_date( $when, $fmt, $class );
-		}
 		$when = preg_match( '/^\d{8}$/', (string) $when ) ? substr( $when, 0, 4 ) . '-' . substr( $when, 4, 2 ) . '-' . substr( $when, 6, 2 ) : $when;
 		$ts   = is_numeric( $when ) ? (int) $when : strtotime( (string) $when );
 		if ( ! $ts ) {
@@ -129,10 +117,6 @@ if ( ! function_exists( 'directoryweb_simple_table' ) ) {
 	 * @param array  $opts   Options (empty, caption, etc.).
 	 */
 	function directoryweb_simple_table( $plural, array $cols, array $rows, array $opts = array() ) {
-		if ( function_exists( 'kits_simple_table' ) ) {
-			kits_simple_table( $plural, $cols, $rows, $opts );
-			return;
-		}
 		echo '<table class="widefat striped ' . esc_attr( $plural ) . '">';
 		if ( ! empty( $opts['caption'] ) ) {
 			echo '<caption class="screen-reader-text">' . esc_html( $opts['caption'] ) . '</caption>';
@@ -166,9 +150,6 @@ if ( ! function_exists( 'directoryweb_use_component_style' ) ) {
 	 * @param string $handle Style handle.
 	 */
 	function directoryweb_use_component_style( string $handle ): void {
-		if ( function_exists( 'kits_use_component_style' ) ) {
-			kits_use_component_style( $handle );
-		}
 	}
 }
 
@@ -188,14 +169,6 @@ if ( ! function_exists( 'directoryweb_phone_settings' ) ) {
 			'pattern' => '/^\d{6,15}$/',
 			'group'   => 0,
 		);
-		if ( function_exists( 'kits_phone_settings' ) ) { // Kits Core's rule when it is active, so a site states it once.
-			$k = kits_phone_settings( 'fluentforms' );
-			$s = array(
-				'code'    => (string) ( $k['code'] ?? '' ),
-				'pattern' => (string) ( $k['pattern'] ?? $s['pattern'] ),
-				'group'   => (int) ( $k['group'] ?? 0 ),
-			);
-		}
 		$f = apply_filters( 'directoryweb_phone_settings', $s );
 		$f = is_array( $f ) ? array_merge( $s, $f ) : $s;
 		$d = preg_replace( '/\D+/', '', (string) $f['code'] );
@@ -216,9 +189,6 @@ if ( ! function_exists( 'directoryweb_ff_phone10' ) ) {
 	 * @return string
 	 */
 	function directoryweb_ff_phone10( $v ) {
-		if ( function_exists( 'kits_ff_phone10' ) ) {
-			return kits_ff_phone10( $v );
-		}
 		$d    = preg_replace( '/\D+/', '', (string) $v );
 		$s    = directoryweb_phone_settings();
 		$re   = $s['pattern'];
@@ -243,9 +213,6 @@ if ( ! function_exists( 'directoryweb_ff_phone_store' ) ) {
 	 * @return string
 	 */
 	function directoryweb_ff_phone_store( $v ) {
-		if ( function_exists( 'kits_ff_phone_store' ) ) {
-			return kits_ff_phone_store( $v );
-		}
 		$d = directoryweb_ff_phone10( $v );
 		$s = directoryweb_phone_settings();
 		if ( '' === $d || '' === $s['code'] ) {
@@ -265,12 +232,9 @@ if ( ! function_exists( 'directoryweb_ff_social_user' ) ) {
 	 * @return string
 	 */
 	function directoryweb_ff_social_user( $field, $v ) {
-		if ( function_exists( 'kits_ff_social_user' ) ) {
-			return kits_ff_social_user( $field, $v );
-		}
 		$v = trim( (string) $v );
 		if ( preg_match( '#^(?:https?://)?(?:[a-z]+\.)?[a-z.]+\.[a-z]+/#i', $v ) ) {
-			$hosts = defined( 'KITS_FF_SOCIAL_HOSTS' ) ? KITS_FF_SOCIAL_HOSTS : ( defined( 'DIRECTORYWEB_FF_SOCIAL_HOSTS' ) ? DIRECTORYWEB_FF_SOCIAL_HOSTS : array() );
+			$hosts = ( defined( 'DIRECTORYWEB_FF_SOCIAL_HOSTS' ) ? DIRECTORYWEB_FF_SOCIAL_HOSTS : array() );
 			$h     = $hosts[ $field ] ?? null;
 			if ( ! $h || ! preg_match( '#^(?:https?://)?(?:[a-z]+\.)?' . $h[0] . '/' . preg_quote( $h[1], '#' ) . '([A-Za-z0-9._-]{1,100})/?(?:[?\#].*)?$#i', $v, $m ) ) {
 				return '';
@@ -292,15 +256,12 @@ if ( ! function_exists( 'directoryweb_ff_form' ) ) {
 	 */
 	function directoryweb_ff_form( $key, $ctx = array() ) {
 		if ( 'claim' === $key && function_exists( 'directoryweb_claim_native_form' ) && function_exists( 'directoryweb_claim_native_active' ) && directoryweb_claim_native_active() ) {
-			$listing = $ctx['listing'] ?? 0; // no working Fluent Forms claim form, with or without Kits Core: the built-in form
+			$listing = $ctx['listing'] ?? 0; // no working Fluent Forms claim form: the built-in form
 			return directoryweb_claim_native_form( is_object( $listing ) ? (int) $listing->ID : (int) $listing );
 		}
-		if ( function_exists( 'kits_ff_form' ) ) {
-			return kits_ff_form( $key, $ctx );
-		}
-		$id = function_exists( 'kits_ff_id' ) ? (int) kits_ff_id( $key ) : 0;
+		$id = 0;
 		if ( ! $id ) {
-			$forms = get_option( 'aw_ff_forms', array() );
+			$forms = get_option( 'directoryweb_ff_forms', array() );
 			$id    = absint( $forms[ $key ] ?? 0 );
 		}
 		if ( ! $id && 'claim' === $key && function_exists( 'directoryweb_claim_native_form' ) ) {
@@ -321,9 +282,6 @@ if ( ! function_exists( 'directoryweb_private_dir' ) ) {
 	 * @return string
 	 */
 	function directoryweb_private_dir(): string {
-		if ( function_exists( 'kits_private_dir' ) ) {
-			return kits_private_dir();
-		}
 		$upload = wp_upload_dir();
 		$dir    = $upload['basedir'] . '/kits-private';
 		if ( ! is_dir( $dir ) ) {
@@ -343,9 +301,6 @@ if ( ! function_exists( 'directoryweb_preview_only_ids' ) ) {
 	 * @return array
 	 */
 	function directoryweb_preview_only_ids(): array {
-		if ( function_exists( 'kits_preview_only_ids' ) ) {
-			return kits_preview_only_ids();
-		}
 		return array();
 	}
 }
@@ -357,9 +312,6 @@ if ( ! function_exists( 'directoryweb_scf_active' ) ) {
 	 * @return bool
 	 */
 	function directoryweb_scf_active(): bool {
-		if ( function_exists( 'kits_scf_active' ) ) {
-			return (bool) kits_scf_active();
-		}
 		return function_exists( 'acf_add_local_field_group' );
 	}
 }
@@ -367,15 +319,12 @@ if ( ! function_exists( 'directoryweb_scf_active' ) ) {
 if ( ! function_exists( 'directoryweb_rest_can' ) ) {
 	/**
 	 * Permission callback for DirectoryWeb REST routes.
-	 * Delegates to Kits Core when present, or native WP check.
+	 * The native WP check.
 	 *
 	 * @param string $cap Capability.
 	 * @return callable
 	 */
 	function directoryweb_rest_can( string $cap ): callable {
-		if ( function_exists( 'kits_shell_rest_can' ) ) {
-			return kits_shell_rest_can( $cap );
-		}
 		return function ( $request ) use ( $cap ) {
 			if ( ! is_user_logged_in() ) {
 				return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'directoryweb' ), array( 'status' => 401 ) );

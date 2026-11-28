@@ -47,7 +47,6 @@ if ( file_exists( INSIGHTWEB_DIR . 'includes/plugin-info.php' ) ) { // the direc
 if ( file_exists( INSIGHTWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once INSIGHTWEB_DIR . 'includes/registry-updates.php';
 }
-require_once INSIGHTWEB_DIR . 'includes/kits-hub.php'; // a row in Kits System Status.
 
 // Priority 5, as Search Insights loaded inside RankWeb. The bootstrap loads once, whoever calls it first.
 add_action(

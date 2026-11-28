@@ -2,7 +2,7 @@
 /**
  * Wording that was written for one site, as neutral defaults any directory can use.
  *
- * The stored keys do not change (aw_animals and the rest keep their names); only the words people read do.
+ * The stored keys do not change (directoryweb_animals and the rest keep their names); only the words people read do.
  * A site that wants the old wording, or its own, filters the whole list:
  *
  *     add_filter( 'directoryweb_labels', fn( $l ) => array_merge( $l, array( 'animals' => 'Animals helped' ) ) );
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Every label that has a neutral default, by key.
  *
- * Keys: animals, animals_help, external_profile (the aw_ngobase_url field), payment_id (the aw_upi field). (Accreditation labels are not here: a site that has
+ * Keys: animals, animals_help, external_profile (the directoryweb_ngobase_url field), payment_id (the directoryweb_upi field). (Accreditation labels are not here: a site that has
  * such fields owns their wording with the fields, see `directoryweb_meta_fields` and `directoryweb_claim_fields`.)
  *
  * @return array<string,string>
@@ -78,8 +78,8 @@ function directoryweb_claim_label( string $key, string $plain ): string {
  */
 function directoryweb_scf_field_label( $field ) {
 	$keys = array(
-		'aw_ngobase_url' => 'external_profile',
-		'aw_upi'         => 'payment_id',
+		'directoryweb_ngobase_url' => 'external_profile',
+		'directoryweb_upi'         => 'payment_id',
 	);
 	if ( is_array( $field ) && isset( $field['name'], $keys[ $field['name'] ] ) ) {
 		$field['label'] = directoryweb_label( $keys[ $field['name'] ] );

@@ -78,18 +78,18 @@ function directoryweb_org_people_html( $lid ) {
 	if ( ! $people ) {
 		return '';
 	}
-	directoryweb_use_style( 'aw-directory' ); // aw-org-links-group, aw-org-links
+	directoryweb_use_style( 'directoryweb-directory' ); // directoryweb-org-links-group, directoryweb-org-links
 	// A claimant shows with their role (owner, 31 Oct 2026: claim form #6), a volunteer with their name alone.
-	return '<section class="aw-org-links-group aw-org-people"><h2>Volunteers</h2><ul>' . implode( '', array_map( fn( $p ) => '<li>' . esc_html( $p['name'] ) . ( '' !== $p['role'] ? '<span class="aw-org-people-role">, ' . esc_html( $p['role'] ) . '</span>' : '' ) . '</li>', $people ) ) . '</ul></section>';
+	return '<section class="directoryweb-org-links-group directoryweb-org-people"><h2>Volunteers</h2><ul>' . implode( '', array_map( fn( $p ) => '<li>' . esc_html( $p['name'] ) . ( '' !== $p['role'] ? '<span class="directoryweb-org-people-role">, ' . esc_html( $p['role'] ) . '</span>' : '' ) . '</li>', $people ) ) . '</ul></section>';
 }
 
-// [aw_org_people] on the listing template: the Volunteers part of the former [aw_org_links] (whose other parts the
+// [directoryweb_org_people] on the listing template: the Volunteers part of the former [directoryweb_org_links] (whose other parts the
 // template shows as its own blocks): approved contacts who chose to show their name, nothing when there are none.
 add_shortcode(
-	'aw_org_people',
+	'directoryweb_org_people',
 	function () {
-		$html = 'aw_listing' === get_post_type() ? directoryweb_org_people_html( get_the_ID() ) : '';
-		return '' !== $html ? '<div class="aw-org-links">' . $html . '</div>' : '';
+		$html = 'directoryweb_listing' === get_post_type() ? directoryweb_org_people_html( get_the_ID() ) : '';
+		return '' !== $html ? '<div class="directoryweb-org-links">' . $html . '</div>' : '';
 	}
 );
 
@@ -126,7 +126,7 @@ function directoryweb_org_people_link( $lid, $email, $role, $show, $apply = true
 		return 'no-email';
 	}
 	$lid = (int) $lid;
-	if ( 'aw_listing' !== get_post_type( $lid ) ) {
+	if ( 'directoryweb_listing' !== get_post_type( $lid ) ) {
 		return 'no-listing';
 	}
 	$contact = FluentCrmApi( 'contacts' )->getContact( $email );
@@ -148,18 +148,18 @@ function directoryweb_org_people_link( $lid, $email, $role, $show, $apply = true
 }
 
 /**
- * An approved claim on the old form (aw_claim post, claims.php): the claimant becomes one of the listing's people,
+ * An approved claim on the old form (directoryweb_claim post, claims.php): the claimant becomes one of the listing's people,
  * not shown (the old form had no "Show my name").
  *
- * @param int  $claim aw_claim post.
+ * @param int  $claim directoryweb_claim post.
  * @param int  $lid   Listing.
  * @param bool $apply False: write nothing.
  * @return string directoryweb_org_people_link() status.
  */
 function directoryweb_org_people_from_claim( $claim, $lid, $apply = true ) {
-	$role = (string) get_post_meta( $claim, 'aw_c_role', true );
+	$role = (string) get_post_meta( $claim, 'directoryweb_c_role', true );
 	$role = defined( 'DIRECTORYWEB_CLAIM_ROLES' ) && '' !== $role ? ( DIRECTORYWEB_CLAIM_ROLES[ $role ] ?? $role ) : $role;
-	return directoryweb_org_people_link( $lid, (string) get_post_meta( $claim, 'aw_c_email', true ), $role, false, $apply );
+	return directoryweb_org_people_link( $lid, (string) get_post_meta( $claim, 'directoryweb_c_email', true ), $role, false, $apply );
 }
 
 /**
@@ -172,18 +172,18 @@ function directoryweb_org_people_backfill( $apply = false ) {
 	$todo = array();
 	$old  = get_posts(
 		array(
-			'post_type'      => 'aw_claim',
+			'post_type'      => 'directoryweb_claim',
 			'post_status'    => 'any',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'meta_key'       => 'aw_c_status', // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_key'       => 'directoryweb_c_status', // phpcs:ignore WordPress.DB.SlowDBQuery
 			'meta_value'     => 'approved', // phpcs:ignore WordPress.DB.SlowDBQuery
 		)
 	);
 	foreach ( $old as $id ) {
 		$todo[] = array(
 			'claim' => 'old #' . $id,
-			'lid'   => (int) get_post_meta( $id, 'aw_c_listing', true ),
+			'lid'   => (int) get_post_meta( $id, 'directoryweb_c_listing', true ),
 			'run'   => fn( $lid, $go ) => directoryweb_org_people_from_claim( $id, $lid, $go ),
 		);
 	}
@@ -266,7 +266,7 @@ add_action(
 	'add_meta_boxes_aw_listing',
 	function () {
 		if ( current_user_can( 'edit_aw_volunteers' ) ) {
-			add_meta_box( 'aw_org_people', 'Volunteers', 'directoryweb_org_people_box', 'aw_listing', 'normal', 'low' );
+			add_meta_box( 'directoryweb_org_people', 'Volunteers', 'directoryweb_org_people_box', 'directoryweb_listing', 'normal', 'low' );
 		}
 	}
 );
@@ -302,7 +302,7 @@ function directoryweb_org_people_box( $post ) {
  */
 function directoryweb_org_search_public() {
 	nocache_headers();
-	$key = 'aw_orgq_rl_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+	$key = 'directoryweb_orgq_rl_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	$n   = (int) get_transient( $key );
 	if ( $n >= 120 ) {
 		wp_send_json_error( 'Too many tries. Wait a minute, then try again.' );
@@ -312,7 +312,7 @@ function directoryweb_org_search_public() {
 	if ( mb_strlen( $q ) < 3 ) {
 		wp_send_json_success( array() );
 	}
-	$ids = get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 's' => $q, 'posts_per_page' => 8, 'fields' => 'ids', 'orderby' => 'relevance', 'post__not_in' => function_exists( 'kits_preview_only_ids' ) ? (array) kits_preview_only_ids() : array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- needed here and bounded; see the surrounding code.
+	$ids = get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 's' => $q, 'posts_per_page' => 8, 'fields' => 'ids', 'orderby' => 'relevance', 'post__not_in' => array() ) ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- needed here and bounded; see the surrounding code.
 	$out = array();
 	foreach ( $ids as $id ) {
 		list( $state, $district ) = function_exists( 'directoryweb_item_place_names' ) ? directoryweb_item_place_names( $id ) : array( '', '' );
@@ -326,5 +326,5 @@ add_action( 'wp_ajax_aw_org_search', 'directoryweb_org_search_public' );
 /** A picked organisation: the published listing's ID, or 0. */
 function directoryweb_org_listing_ok( $id ) {
 	$id = absint( $id );
-	return $id && 'aw_listing' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ? $id : 0;
+	return $id && 'directoryweb_listing' === get_post_type( $id ) && 'publish' === get_post_status( $id ) ? $id : 0;
 }

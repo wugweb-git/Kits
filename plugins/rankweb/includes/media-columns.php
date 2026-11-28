@@ -33,7 +33,7 @@ function rankweb_media_post_meta_uses() {
 		'rankweb_claim_logo'               => 'Claim logo',
 		'rankweb_banner_image'             => 'Banner',
 		'rank_math_facebook_image_id' => 'Social image',
-		'kits_og_image'               => 'Share image',
+		'rankweb_og_image'            => 'Share image',
 	);
 }
 
@@ -138,7 +138,7 @@ add_filter(
 			'rankweb_parent'    => 'Uploaded to',
 			'rankweb_opt'       => 'Optimisation',
 		);
-		$order  = array( 'cb', 'rankweb_file', 'rank_math_image_title', 'taxonomy-' . ( function_exists( 'kits_media_group_taxonomy' ) ? kits_media_group_taxonomy() : ( defined( 'KITS_MEDIA_GROUP' ) ? KITS_MEDIA_GROUP : 'kits_media_group' ) ), 'rankweb_slug', 'rankweb_caption', 'rankweb_desc', 'rankweb_keyphrase', 'rank_math_image_alt', 'rankweb_context', 'rankweb_parent', 'rankweb_opt', 'date' );
+		$order  = array( 'cb', 'rankweb_file', 'rank_math_image_title', 'rankweb_slug', 'rankweb_caption', 'rankweb_desc', 'rankweb_keyphrase', 'rank_math_image_alt', 'rankweb_context', 'rankweb_parent', 'rankweb_opt', 'date' );
 		$remove = array( 'title', 'author', 'imgoptm', 'parent' );
 		$out    = array();
 		foreach ( $order as $key ) {
@@ -214,12 +214,12 @@ add_action(
 			return;
 		}
 		if ( 'rankweb_keyphrase' === $column ) {
-			$phrase = trim( (string) get_post_meta( $post_id, 'kits_image_keyphrase', true ) );
+			$phrase = trim( (string) get_post_meta( $post_id, 'rankweb_image_keyphrase', true ) );
 			echo '' !== $phrase ? esc_html( $phrase ) : '—';
 			return;
 		}
 		if ( 'rankweb_context' === $column ) {
-			$ctx = trim( wp_strip_all_tags( (string) get_post_meta( $post_id, 'kits_image_context', true ) ) );
+			$ctx = trim( wp_strip_all_tags( (string) get_post_meta( $post_id, 'rankweb_image_context', true ) ) );
 			echo '' !== $ctx ? esc_html( $ctx ) : '—';
 			return;
 		}

@@ -24,13 +24,13 @@ function directoryweb_services(): array {
 }
 
 /**
- * The Directory's tag slugs, from the sourcing lists (option aw_sources, section aw_listing): SourceWeb's
+ * The Directory's tag slugs, from the sourcing lists (option directoryweb_sources, section directoryweb_listing): SourceWeb's
  * sourceweb_sources_config() while SourceWeb is loaded (it seeds the option), else the option as stored.
  *
  * @return string[]
  */
 function directoryweb_section_tags(): array {
-	$c = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : get_option( 'aw_sources' );
+	$c = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : get_option( 'directoryweb_sources' );
 	$c = is_array( $c ) ? $c : array();
 	return array_values( (array) ( $c['sections'][ directoryweb_post_type() ]['tags'] ?? array() ) );
 }
@@ -137,18 +137,9 @@ function directoryweb_tel_url( $raw ): string {
 }
 
 /**
- * This page loads one of the theme's component stylesheets (Kits by Wugweb's kits_use_component_style(); nothing
- * under another theme).
+ * This page loads one of the plugin's own component stylesheets.
  *
- * @param string $handle Component style handle (aw-directory, aw-single, dw-listing...).
+ * @param string $handle Component style handle (directoryweb-directory, directoryweb-single, dw-listing...).
  */
 function directoryweb_use_style( string $handle ): void {
-	if ( function_exists( 'kits_use_component_style' ) ) {
-		kits_use_component_style( $handle );
-		if ( 'dw-listing' === $handle ) {
-			kits_use_component_style( 'aw-listing' );
-		} elseif ( 'aw-listing' === $handle ) {
-			kits_use_component_style( 'dw-listing' );
-		}
-	}
 }

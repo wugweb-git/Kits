@@ -23,10 +23,10 @@ add_action(
 	'admin_menu',
 	function () {
 		// RankWeb's own top-level menu in the Wugweb block, opening the Dashboard; FAQ and
-		// Settings are its tabs. Without Kits Core, a menu of its own (its screens then say they need Kits Core).
+		// Settings are its tabs. It is a menu of its own.
 		// Screen ids of the screens under this menu start with its hook prefix, "rankweb" (rankweb_page_…).
 		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
-		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
+		// after one separator (58.05), before WordPress's second separator (59).
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
 		$icon = dirname( __DIR__ ) . '/assets/menu-icon.svg';
 		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-search'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.

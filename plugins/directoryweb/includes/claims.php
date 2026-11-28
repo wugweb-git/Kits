@@ -4,7 +4,7 @@
  * listing", the only claim form since 25 Oct 2026 (owner: the site's own form and its handler were removed). Claims are
  * Fluent Forms entries; the logo and proof uploads use directoryweb_claim_logo_ok() and directoryweb_claim_logo_store() below.
  *
- * Claims sent before Fluent Forms are private aw_claim posts (still registered so they stay readable), administrators
+ * Claims sent before Fluent Forms are private directoryweb_claim posts (still registered so they stay readable), administrators
  * only. An administrator reviews current against proposed values and approves, which applies the changes and marks
  * the listing verified today, or rejects. Nothing changes on the public listing until then.
  *
@@ -24,17 +24,17 @@ const DIRECTORYWEB_CLAIM_ROLES = array(
 );
 
 /**
- * Listing fields a claim can change: key => label, validation rule. aw_phone and aw_whatsapp are the claim's own keys for
- * a phone and a WhatsApp number; on approval they go into the listing's Phone numbers list (aw_listing_put_phone), not
+ * Listing fields a claim can change: key => label, validation rule. directoryweb_phone and directoryweb_whatsapp are the claim's own keys for
+ * a phone and a WhatsApp number; on approval they go into the listing's Phone numbers list (directoryweb_listing_put_phone), not
  * into single fields.
  */
 const DIRECTORYWEB_CLAIM_FIELDS = array(
-	'aw_phone'    => array( 'Phone', 'phone' ),
-	'aw_whatsapp' => array( 'WhatsApp', 'phone' ),
-	'aw_email'    => array( 'Public email', 'email' ),
-	'aw_website'  => array( 'Website', 'url' ),
-	'aw_area'     => array( 'Area or locality', 'max:120' ),
-	'aw_services' => array( 'Services', 'max:300' ), // ticked from the fixed list (directoryweb_services()); saved as service tags
+	'directoryweb_phone'    => array( 'Phone', 'phone' ),
+	'directoryweb_whatsapp' => array( 'WhatsApp', 'phone' ),
+	'directoryweb_email'    => array( 'Public email', 'email' ),
+	'directoryweb_website'  => array( 'Website', 'url' ),
+	'directoryweb_area'     => array( 'Area or locality', 'max:120' ),
+	'directoryweb_services' => array( 'Services', 'max:300' ), // ticked from the fixed list (directoryweb_services()); saved as service tags
 );
 
 if ( ! defined( 'MB_IN_BYTES' ) ) {
@@ -44,7 +44,7 @@ if ( ! defined( 'MB_IN_BYTES' ) ) {
 const DIRECTORYWEB_CLAIM_LOGO_BYTES = 8 * MB_IN_BYTES; // owner plan 19 Nov 2026 (B2): was 2 MB; the server still resizes to 800 px
 
 /**
- * The aw_claim post type's primitive capabilities: all DIRECTORYWEB_CAP (manage_directoryweb, directoryweb-caps.php),
+ * The directoryweb_claim post type's primitive capabilities: all DIRECTORYWEB_CAP (manage_directoryweb, directoryweb-caps.php),
  * except create_posts (claims come from the claim form only).
  *
  * @return array<string, string>
@@ -62,7 +62,7 @@ add_action(
 	'init',
 	function () {
 		register_post_type(
-			'aw_claim',
+			'directoryweb_claim',
 			array(
 				'labels'          => array( 'name' => 'Listing claims', 'singular_name' => 'Claim', 'menu_name' => 'Listing claims' ),
 				'public'          => false,
@@ -81,11 +81,11 @@ add_action(
 
 /** What a listing shows now for a claim field: phones from the Phone numbers list, the rest from its meta. */
 function directoryweb_claim_current( $lid, $key ) {
-	if ( 'aw_phone' === $key || 'aw_whatsapp' === $key ) {
-		return directoryweb_listing_first_phone( $lid, 'aw_whatsapp' === $key );
+	if ( 'directoryweb_phone' === $key || 'directoryweb_whatsapp' === $key ) {
+		return directoryweb_listing_first_phone( $lid, 'directoryweb_whatsapp' === $key );
 	}
 	$val = (string) get_post_meta( $lid, $key, true );
-	if ( in_array( $key, array( 'aw_about', 'l_about', 'post_content', 'aw_area', 'aw_services' ), true ) ) {
+	if ( in_array( $key, array( 'directoryweb_about', 'l_about', 'post_content', 'directoryweb_area', 'directoryweb_services' ), true ) ) {
 		// Strip tags and convert kit-date time chips to plain text (Plan 19 Nov B1)
 		$val = preg_replace( '/<time[^>]*>(.*?)<\/time>/is', '$1', $val );
 		$val = wp_strip_all_tags( $val );
@@ -148,19 +148,19 @@ function directoryweb_claim_logo_store( $tmp, $name = '' ) {
 
 /* ---------- Admin review ---------- */
 
-add_filter( 'manage_aw_claim_posts_columns', fn( $c ) => array( 'cb' => $c['cb'], 'title' => 'Listing and claimant', 'aw_status' => 'Status', 'aw_changes' => 'Changes', 'date' => 'Received' ) );
+add_filter( 'manage_aw_claim_posts_columns', fn( $c ) => array( 'cb' => $c['cb'], 'title' => 'Listing and claimant', 'directoryweb_status' => 'Status', 'directoryweb_changes' => 'Changes', 'date' => 'Received' ) );
 add_action(
 	'manage_aw_claim_posts_custom_column',
 	function ( $col, $id ) {
 		if ( '' !== (string) get_post_meta( $id, '_dw_claim_status', true ) ) {
 			return; // a native claim: claim-native.php draws these columns
 		}
-		if ( 'aw_status' === $col ) {
-			echo esc_html( ucfirst( directoryweb_claim_status( (string) get_post_meta( $id, 'aw_c_status', true ) ) ) ); // older stored keys read as the current ones
-		} elseif ( 'aw_changes' === $col ) {
-			$p = (array) get_post_meta( $id, 'aw_c_proposed', true );
+		if ( 'directoryweb_status' === $col ) {
+			echo esc_html( ucfirst( directoryweb_claim_status( (string) get_post_meta( $id, 'directoryweb_c_status', true ) ) ) ); // older stored keys read as the current ones
+		} elseif ( 'directoryweb_changes' === $col ) {
+			$p = (array) get_post_meta( $id, 'directoryweb_c_proposed', true );
 			$n = array_map( fn( $k ) => DIRECTORYWEB_CLAIM_FIELDS[ $k ][0] ?? $k, array_keys( $p ) );
-			if ( get_post_meta( $id, 'aw_c_logo', true ) ) {
+			if ( get_post_meta( $id, 'directoryweb_c_logo', true ) ) {
 				$n[] = 'Logo';
 			}
 			echo esc_html( $n ? implode( ', ', $n ) : 'Notes only' );
@@ -173,7 +173,7 @@ add_action(
 add_action(
 	'add_meta_boxes_aw_claim',
 	function () {
-		add_meta_box( 'aw_claim_review', 'Review', 'directoryweb_claim_review_box', 'aw_claim', 'normal', 'high' );
+		add_meta_box( 'directoryweb_claim_review', 'Review', 'directoryweb_claim_review_box', 'directoryweb_claim', 'normal', 'high' );
 	}
 );
 
@@ -183,14 +183,14 @@ add_action(
  * @param WP_Post $post Claim.
  */
 function directoryweb_claim_review_box( $post ) {
-	$lid      = (int) get_post_meta( $post->ID, 'aw_c_listing', true );
-	$status   = directoryweb_claim_status( (string) get_post_meta( $post->ID, 'aw_c_status', true ) ); // older stored keys read as the current ones
-	$proposed = (array) get_post_meta( $post->ID, 'aw_c_proposed', true );
-	$logo     = (string) get_post_meta( $post->ID, 'aw_c_logo', true );
+	$lid      = (int) get_post_meta( $post->ID, 'directoryweb_c_listing', true );
+	$status   = directoryweb_claim_status( (string) get_post_meta( $post->ID, 'directoryweb_c_status', true ) ); // older stored keys read as the current ones
+	$proposed = (array) get_post_meta( $post->ID, 'directoryweb_c_proposed', true );
+	$logo     = (string) get_post_meta( $post->ID, 'directoryweb_c_logo', true );
 	$roles    = DIRECTORYWEB_CLAIM_ROLES;
 	echo '<p><strong>Listing:</strong> <a href="' . esc_url( (string) get_permalink( $lid ) ) . '" target="_blank">' . esc_html( get_the_title( $lid ) ) . '</a> · <strong>Status:</strong> ' . esc_html( ucfirst( $status ) ) . '</p>';
-	echo '<p><strong>From:</strong> ' . esc_html( get_post_meta( $post->ID, 'aw_c_name', true ) ) . ' (' . esc_html( $roles[ get_post_meta( $post->ID, 'aw_c_role', true ) ] ?? '' ) . '), '
-		. esc_html( get_post_meta( $post->ID, 'aw_c_email', true ) ) . ' ' . esc_html( get_post_meta( $post->ID, 'aw_c_phone', true ) ) . '</p>';
+	echo '<p><strong>From:</strong> ' . esc_html( get_post_meta( $post->ID, 'directoryweb_c_name', true ) ) . ' (' . esc_html( $roles[ get_post_meta( $post->ID, 'directoryweb_c_role', true ) ] ?? '' ) . '), '
+		. esc_html( get_post_meta( $post->ID, 'directoryweb_c_email', true ) ) . ' ' . esc_html( get_post_meta( $post->ID, 'directoryweb_c_phone', true ) ) . '</p>';
 	$cells = array();
 	foreach ( DIRECTORYWEB_CLAIM_FIELDS as $key => $def ) {
 		if ( isset( $proposed[ $key ] ) ) {
@@ -198,20 +198,20 @@ function directoryweb_claim_review_box( $post ) {
 		}
 	}
 	if ( $logo ) {
-		$src     = add_query_arg( array( 'action' => 'aw_claim_logo', 'claim' => $post->ID, '_wpnonce' => wp_create_nonce( 'aw_claim_logo' ) ), admin_url( 'admin-post.php' ) );
+		$src     = add_query_arg( array( 'action' => 'directoryweb_claim_logo', 'claim' => $post->ID, '_wpnonce' => wp_create_nonce( 'directoryweb_claim_logo' ) ), admin_url( 'admin-post.php' ) );
 		$cells[] = array( 'field' => 'Logo', 'now' => get_the_post_thumbnail( $lid, 'thumbnail' ), 'proposed' => '<img src="' . esc_url( $src ) . '" alt="Proposed logo" style="max-width:150px;height:auto">' );
 	}
-	if ( get_post_meta( $post->ID, 'aw_c_feature', true ) ) { // asked before featured listings were dropped (owner, 24 Oct 2026)
+	if ( get_post_meta( $post->ID, 'directoryweb_c_feature', true ) ) { // asked before featured listings were dropped (owner, 24 Oct 2026)
 		$cells[] = array( 'field' => 'Featured', 'now' => 'Asked to be featured; featured listings are no longer offered, so tell them when you reply.' );
 	}
 	directoryweb_simple_table( 'claim-fields', array( 'field' => 'Field', 'now' => 'Now', 'proposed' => 'Proposed' ), $cells, array( 'empty' => 'No changes proposed.' ) );
-	$notes = (string) get_post_meta( $post->ID, 'aw_c_notes', true );
+	$notes = (string) get_post_meta( $post->ID, 'directoryweb_c_notes', true );
 	if ( $notes ) {
 		echo '<p><strong>Notes:</strong><br>' . nl2br( esc_html( $notes ) ) . '</p>';
 	}
 	if ( 'pending' === $status ) {
 		foreach ( array( 'approve' => 'Approve: apply changes and mark verified', 'reject' => 'Reject' ) as $do => $label ) {
-			$url = wp_nonce_url( add_query_arg( array( 'action' => 'aw_claim_decide', 'claim' => $post->ID, 'do' => $do ), admin_url( 'admin-post.php' ) ), 'aw_claim_decide_' . $post->ID );
+			$url = wp_nonce_url( add_query_arg( array( 'action' => 'directoryweb_claim_decide', 'claim' => $post->ID, 'do' => $do ), admin_url( 'admin-post.php' ) ), 'directoryweb_claim_decide_' . $post->ID );
 			echo '<a class="button ' . ( 'approve' === $do ? 'button-primary' : '' ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> ';
 		}
 		echo '<p class="description">Check the claimant first, for example by calling the number already listed. Notes are not applied automatically; edit the listing for those.</p>';
@@ -223,10 +223,10 @@ add_action(
 	'admin_post_aw_claim_logo',
 	function () {
 		$id = absint( $_GET['claim'] ?? 0 );
-		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'aw_claim_logo' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
+		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'directoryweb_claim_logo' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 			wp_die( 'Not allowed.', 403 );
 		}
-		$path = function_exists( 'directoryweb_private_dir' ) ? directoryweb_private_dir() . '/' . basename( (string) get_post_meta( $id, 'aw_c_logo', true ) ) : '';
+		$path = function_exists( 'directoryweb_private_dir' ) ? directoryweb_private_dir() . '/' . basename( (string) get_post_meta( $id, 'directoryweb_c_logo', true ) ) : '';
 		if ( ! is_file( $path ) ) {
 			wp_die( 'Not found.', 404 );
 		}
@@ -241,30 +241,30 @@ add_action(
 	'admin_post_aw_claim_decide',
 	function () {
 		$id = absint( $_GET['claim'] ?? 0 );
-		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( 'aw_claim_decide_' . $id ) || 'aw_claim' !== get_post_type( $id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
+		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( 'directoryweb_claim_decide_' . $id ) || 'directoryweb_claim' !== get_post_type( $id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 			wp_die( 'Not allowed.', 403 );
 		}
-		$lid = (int) get_post_meta( $id, 'aw_c_listing', true );
-		if ( 'approve' === sanitize_key( wp_unslash( $_GET['do'] ?? '' ) ) && 'aw_listing' === get_post_type( $lid ) ) {
-			do_action( 'directoryweb_claim_before_apply', $lid, (array) get_post_meta( $id, 'aw_c_proposed', true ), $id ); // enrichment.php logs the organisation as the source
-			foreach ( (array) get_post_meta( $id, 'aw_c_proposed', true ) as $key => $val ) {
+		$lid = (int) get_post_meta( $id, 'directoryweb_c_listing', true );
+		if ( 'approve' === sanitize_key( wp_unslash( $_GET['do'] ?? '' ) ) && 'directoryweb_listing' === get_post_type( $lid ) ) {
+			do_action( 'directoryweb_claim_before_apply', $lid, (array) get_post_meta( $id, 'directoryweb_c_proposed', true ), $id ); // enrichment.php logs the organisation as the source
+			foreach ( (array) get_post_meta( $id, 'directoryweb_c_proposed', true ) as $key => $val ) {
 				if ( isset( DIRECTORYWEB_CLAIM_FIELDS[ $key ] ) ) {
-					if ( 'aw_services' === $key ) {
+					if ( 'directoryweb_services' === $key ) {
 						directoryweb_set_item_tags( $lid, explode( ',', (string) $val ), directoryweb_service_slugs() ); // the services only; the listing's types stay
-					} elseif ( 'aw_phone' === $key ) {
+					} elseif ( 'directoryweb_phone' === $key ) {
 						directoryweb_listing_put_phone( $lid, (string) $val, '' ); // into the Phone numbers list
-					} elseif ( 'aw_whatsapp' === $key ) {
+					} elseif ( 'directoryweb_whatsapp' === $key ) {
 						directoryweb_listing_put_phone( $lid, '', (string) $val );
 					} else {
 						update_post_meta( $lid, $key, $val );
 					}
-					if ( 'aw_services' === $key ) { // services are what the organisation says it offers; record that
-						update_post_meta( $lid, 'aw_services_source', 'the organisation' );
-						update_post_meta( $lid, 'aw_services_on', wp_date( 'Y-m-d' ) );
+					if ( 'directoryweb_services' === $key ) { // services are what the organisation says it offers; record that
+						update_post_meta( $lid, 'directoryweb_services_source', 'the organisation' );
+						update_post_meta( $lid, 'directoryweb_services_on', wp_date( 'Y-m-d' ) );
 					}
 				}
 			}
-			$logo = (string) get_post_meta( $id, 'aw_c_logo', true );
+			$logo = (string) get_post_meta( $id, 'directoryweb_c_logo', true );
 			$path = $logo && function_exists( 'directoryweb_private_dir' ) ? directoryweb_private_dir() . '/' . basename( $logo ) : ''; // without the private folder the logo is not brought in
 			if ( $path && is_file( $path ) ) {
 				require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -278,15 +278,15 @@ add_action(
 					set_post_thumbnail( $lid, $att );
 				}
 			}
-			update_post_meta( $lid, 'aw_verified', true );
-			update_post_meta( $lid, 'aw_verified_on', wp_date( 'Y-m-d' ) );
-			update_post_meta( $lid, 'aw_needs_reverify', false );
+			update_post_meta( $lid, 'directoryweb_verified', true );
+			update_post_meta( $lid, 'directoryweb_verified_on', wp_date( 'Y-m-d' ) );
+			update_post_meta( $lid, 'directoryweb_needs_reverify', false );
 			if ( function_exists( 'directoryweb_org_people_from_claim' ) ) {
 				directoryweb_org_people_from_claim( $id, $lid ); // the claimant becomes one of its people, not shown (org-people.php)
 			}
-			update_post_meta( $id, 'aw_c_status', 'approved' );
+			update_post_meta( $id, 'directoryweb_c_status', 'approved' );
 		} else {
-			update_post_meta( $id, 'aw_c_status', 'rejected' );
+			update_post_meta( $id, 'directoryweb_c_status', 'rejected' );
 		}
 		wp_safe_redirect( admin_url( 'post.php?post=' . $id . '&action=edit' ) );
 		exit;

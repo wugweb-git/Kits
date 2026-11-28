@@ -1,8 +1,8 @@
 <?php
 /**
- * Native listing claims: the standalone claim path, with no Fluent Forms and no Kits Core.
+ * Native listing claims: the standalone claim path, with no Fluent Forms.
  *
- * A claim is a private `aw_claim` post (the type claims.php registers). Its state moves along a fixed table:
+ * A claim is a private `directoryweb_claim` post (the type claims.php registers). Its state moves along a fixed table:
  *
  *   pending  -> approved | rejected | withdrawn
  *   approved -> revoked
@@ -94,8 +94,8 @@ function directoryweb_claim_validate( array $in ): array {
 			continue;
 		}
 		$meta = array(
-			'email'   => 'aw_email',
-			'website' => 'aw_website',
+			'email'   => 'directoryweb_email',
+			'website' => 'directoryweb_website',
 		)[ $f ] ?? '';
 		$val  = '' !== $meta ? directoryweb_claim_clean( $meta, $raw ) : sanitize_textarea_field( $raw );
 		if ( '' === $val ) {
@@ -135,12 +135,12 @@ function directoryweb_claim_validate( array $in ): array {
 /**
  * Create a pending claim.
  *
- * @param int   $listing aw_listing post ID (must be published).
+ * @param int   $listing directoryweb_listing post ID (must be published).
  * @param array $input   See directoryweb_claim_validate().
- * @return int|WP_Error New aw_claim ID.
+ * @return int|WP_Error New directoryweb_claim ID.
  */
 function directoryweb_claim_create( int $listing, array $input ) {
-	if ( 'aw_listing' !== get_post_type( $listing ) || 'publish' !== get_post_status( $listing ) ) {
+	if ( 'directoryweb_listing' !== get_post_type( $listing ) || 'publish' !== get_post_status( $listing ) ) {
 		return new WP_Error( 'directoryweb_claim_listing', 'That listing cannot be claimed.', array( 'status' => 404 ) );
 	}
 	$v = directoryweb_claim_validate( $input );
@@ -149,7 +149,7 @@ function directoryweb_claim_create( int $listing, array $input ) {
 	}
 	$open = get_posts(
 		array(
-			'post_type'      => 'aw_claim',
+			'post_type'      => 'directoryweb_claim',
 			'post_status'    => 'private',
 			'posts_per_page' => DIRECTORYWEB_CLAIM_MAX_OPEN_PER_EMAIL,
 			'fields'         => 'ids',
@@ -169,7 +169,7 @@ function directoryweb_claim_create( int $listing, array $input ) {
 	}
 	$id = wp_insert_post(
 		array(
-			'post_type'   => 'aw_claim',
+			'post_type'   => 'directoryweb_claim',
 			'post_status' => 'private',
 			'post_title'  => sprintf( 'Claim: %s by %s', get_the_title( $listing ), $v['person']['name'] ),
 		),
@@ -191,7 +191,7 @@ function directoryweb_claim_create( int $listing, array $input ) {
 /**
  * Append to a claim's history.
  *
- * @param int    $id    aw_claim ID.
+ * @param int    $id    directoryweb_claim ID.
  * @param string $event What happened.
  * @param string $state State after.
  * @param int    $by    User ID (0 = the claimant).
@@ -206,11 +206,11 @@ function directoryweb_claim_log( int $id, string $event, string $state, int $by,
 /**
  * One native claim as an array, or null.
  *
- * @param int $id aw_claim ID.
+ * @param int $id directoryweb_claim ID.
  * @return array|null
  */
 function directoryweb_claim_get( int $id ): ?array {
-	if ( 'aw_claim' !== get_post_type( $id ) || '' === (string) get_post_meta( $id, '_dw_claim_status', true ) ) {
+	if ( 'directoryweb_claim' !== get_post_type( $id ) || '' === (string) get_post_meta( $id, '_dw_claim_status', true ) ) {
 		return null; // not a native claim (Fluent Forms-era claims have no _dw_claim_status)
 	}
 	return array(
@@ -227,7 +227,7 @@ function directoryweb_claim_get( int $id ): ?array {
 /**
  * Move a claim to a new state, applying the listing changes the move implies.
  *
- * @param int      $id     aw_claim ID.
+ * @param int      $id     directoryweb_claim ID.
  * @param string   $to     New state.
  * @param int      $by     Reviewer user ID.
  * @param string   $note   Reviewer note.
@@ -243,7 +243,7 @@ function directoryweb_claim_transition( int $id, string $to, int $by, string $no
 		return new WP_Error( 'directoryweb_claim_state', sprintf( 'A %s claim cannot become %s.', $c['status'], $to ), array( 'status' => 409 ) );
 	}
 	$lid = $c['listing'];
-	if ( 'aw_listing' !== get_post_type( $lid ) ) {
+	if ( 'directoryweb_listing' !== get_post_type( $lid ) ) {
 		return new WP_Error( 'directoryweb_claim_listing', 'The listing no longer exists.', array( 'status' => 409 ) );
 	}
 	$applied = array();
@@ -270,12 +270,12 @@ function directoryweb_claim_transition( int $id, string $to, int $by, string $no
 				}
 			}
 		}
-		delete_post_meta( $lid, 'aw_unverified' );
-		update_post_meta( $lid, 'aw_verified', true );
-		update_post_meta( $lid, 'aw_verified_on', wp_date( 'Y-m-d' ) );
-		update_post_meta( $lid, 'aw_needs_reverify', false );
+		delete_post_meta( $lid, 'directoryweb_unverified' );
+		update_post_meta( $lid, 'directoryweb_verified', true );
+		update_post_meta( $lid, 'directoryweb_verified_on', wp_date( 'Y-m-d' ) );
+		update_post_meta( $lid, 'directoryweb_needs_reverify', false );
 		update_post_meta( $id, '_dw_claim_applied', wp_json_encode( $applied ) );
-		delete_transient( 'aw_verified_count' );
+		delete_transient( 'directoryweb_verified_count' );
 		if ( ! empty( $c['person']['email'] ) && function_exists( 'directoryweb_org_people_link' ) ) {
 			directoryweb_org_people_link( $lid, $c['person']['email'], DIRECTORYWEB_CLAIM_ROLES[ $c['person']['role'] ?? '' ] ?? '', ! empty( $c['person']['show'] ) );
 		}
@@ -284,9 +284,9 @@ function directoryweb_claim_transition( int $id, string $to, int $by, string $no
 		}
 	}
 	if ( 'revoked' === $to ) {
-		update_post_meta( $lid, 'aw_verified', false );
-		update_post_meta( $lid, 'aw_needs_reverify', true );
-		delete_transient( 'aw_verified_count' );
+		update_post_meta( $lid, 'directoryweb_verified', false );
+		update_post_meta( $lid, 'directoryweb_needs_reverify', true );
+		delete_transient( 'directoryweb_verified_count' );
 	}
 	update_post_meta( $id, '_dw_claim_status', $to );
 	directoryweb_claim_log( $id, 'moved', $to, $by, $note );
@@ -299,7 +299,7 @@ function directoryweb_claim_transition( int $id, string $to, int $by, string $no
 
 /**
  * The Fluent Forms form that takes claims, or 0 when there is none to use: Fluent Forms is off, no form is chosen for
- * "claim", or the chosen form no longer exists. Kits Core, when present, only supplies the stored choice.
+ * "claim", or the chosen form no longer exists.
  *
  * @return int
  */
@@ -307,9 +307,9 @@ function directoryweb_claim_ff_form_id(): int {
 	if ( ! defined( 'FLUENTFORM' ) ) {
 		return 0;
 	}
-	$id = function_exists( 'kits_ff_id' ) ? (int) kits_ff_id( 'claim' ) : 0;
+	$id = 0;
 	if ( ! $id ) {
-		$forms = get_option( 'aw_ff_forms', array() );
+		$forms = get_option( 'directoryweb_ff_forms', array() );
 		$id    = absint( is_array( $forms ) ? ( $forms['claim'] ?? 0 ) : 0 );
 	}
 	if ( ! $id || ! function_exists( 'directoryweb_ff_forms' ) ) {
@@ -320,7 +320,7 @@ function directoryweb_claim_ff_form_id(): int {
 
 /**
  * Whether the claim form on the site is the built-in one: true unless a working Fluent Forms claim form is set up.
- * Neither Kits Core nor Fluent Forms has to be present. The three-step stepper belongs to the Fluent Forms form; the
+ * Fluent Forms does not have to be present. The three-step stepper belongs to the Fluent Forms form; the
  * built-in form is one step and has no stepper.
  *
  * @return bool
@@ -336,26 +336,26 @@ function directoryweb_claim_native_active(): bool {
  * @return string
  */
 function directoryweb_claim_native_form( int $listing ): string {
-	if ( 'aw_listing' !== get_post_type( $listing ) ) {
+	if ( 'directoryweb_listing' !== get_post_type( $listing ) ) {
 		return '';
 	}
 	$sent = isset( $_GET['directoryweb_claim'] ) ? sanitize_key( wp_unslash( $_GET['directoryweb_claim'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 	if ( 'sent' === $sent ) {
-		return '<div class="aw-claim-done" role="status"><p>' . esc_html__( 'Thank you. Your claim was received and will be reviewed by our team.', 'directoryweb' ) . '</p></div>';
+		return '<div class="directoryweb-claim-done" role="status"><p>' . esc_html__( 'Thank you. Your claim was received and will be reviewed by our team.', 'directoryweb' ) . '</p></div>';
 	}
 	$err = '';
 	if ( 'error' === $sent && isset( $_GET['msg'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		$err = '<p class="aw-claim-error" role="alert">' . esc_html( sanitize_text_field( rawurldecode( wp_unslash( $_GET['msg'] ) ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized right after decoding (sanitize_text_field() first would strip the %xx the redirect adds), then escaped
+		$err = '<p class="directoryweb-claim-error" role="alert">' . esc_html( sanitize_text_field( rawurldecode( wp_unslash( $_GET['msg'] ) ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized right after decoding (sanitize_text_field() first would strip the %xx the redirect adds), then escaped
 	}
-	$css = '.aw-claim-form label{display:block;margin:.6em 0}.aw-claim-form input[type=text],.aw-claim-form input[type=email],.aw-claim-form input[type=tel],.aw-claim-form input[type=url],.aw-claim-form select,.aw-claim-form textarea{display:block;width:100%;max-width:34em;box-sizing:border-box}.aw-claim-form fieldset{margin:1em 0;padding:.6em 1em}.aw-claim-svc{display:inline-block;margin-right:1em}.aw-claim-error{color:#b32d2e}';
+	$css = '.directoryweb-claim-form label{display:block;margin:.6em 0}.directoryweb-claim-form input[type=text],.directoryweb-claim-form input[type=email],.directoryweb-claim-form input[type=tel],.directoryweb-claim-form input[type=url],.directoryweb-claim-form select,.directoryweb-claim-form textarea{display:block;width:100%;max-width:34em;box-sizing:border-box}.directoryweb-claim-form fieldset{margin:1em 0;padding:.6em 1em}.directoryweb-claim-svc{display:inline-block;margin-right:1em}.directoryweb-claim-error{color:#b32d2e}';
 	wp_register_style( 'directoryweb-claim-form', false, array(), DIRECTORYWEB_VERSION );
 	wp_enqueue_style( 'directoryweb-claim-form' );
 	wp_add_inline_style( 'directoryweb-claim-form', $css );
 	$out = '';
-	$out .= '<form class="aw-claim-form" method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . $err;
+	$out .= '<form class="directoryweb-claim-form" method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . $err;
 	$out .= '<input type="hidden" name="action" value="directoryweb_claim_submit"><input type="hidden" name="listing" value="' . (int) $listing . '">';
 	$out .= wp_nonce_field( 'directoryweb_claim_submit_' . $listing, '_dw_nonce', true, false );
-	$out .= '<p class="aw-hp" style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input type="text" name="directoryweb_website_hp" tabindex="-1" autocomplete="off"></label></p>';
+	$out .= '<p class="directoryweb-hp" style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave empty <input type="text" name="directoryweb_website_hp" tabindex="-1" autocomplete="off"></label></p>';
 	$old   = array();
 	if ( 'error' === $sent && isset( $_GET['dwt'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$old = (array) get_transient( 'directoryweb_claim_old_' . sanitize_key( wp_unslash( $_GET['dwt'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -374,7 +374,7 @@ function directoryweb_claim_native_form( int $listing ): string {
 	$out .= $field( 'l_phone', __( 'Phone', 'directoryweb' ), 'tel' ) . $field( 'l_email', __( 'Public email', 'directoryweb' ), 'email' ) . $field( 'l_website', __( 'Website', 'directoryweb' ), 'url' ) . $field( 'l_area', __( 'Area or locality', 'directoryweb' ) );
 	$out .= '<p><label>' . esc_html__( 'About', 'directoryweb' ) . '<textarea name="l_about" rows="4" maxlength="2000">' . esc_textarea( $val( 'l_about' ) ) . '</textarea></label></p>';
 	foreach ( directoryweb_services() as $slug => $label ) {
-		$out .= '<label class="aw-claim-svc"><input type="checkbox" name="l_services[]" value="' . esc_attr( $slug ) . '"' . checked( in_array( $slug, (array) ( $old['l_services'] ?? array() ), true ), true, false ) . '> ' . esc_html( is_array( $label ) ? ( $label[0] ?? $slug ) : $label ) . '</label> ';
+		$out .= '<label class="directoryweb-claim-svc"><input type="checkbox" name="l_services[]" value="' . esc_attr( $slug ) . '"' . checked( in_array( $slug, (array) ( $old['l_services'] ?? array() ), true ), true, false ) . '> ' . esc_html( is_array( $label ) ? ( $label[0] ?? $slug ) : $label ) . '</label> ';
 	}
 	$out .= '</fieldset>';
 	$out .= '<p><label><input type="checkbox" name="show" value="1"' . checked( '1', $val( 'show' ), false ) . '> ' . esc_html__( 'Show my name on the listing', 'directoryweb' ) . '</label></p>';
@@ -460,8 +460,8 @@ add_action(
 	'add_meta_boxes_aw_claim',
 	function ( $post ) {
 		if ( '' !== (string) get_post_meta( $post->ID, '_dw_claim_status', true ) ) {
-			remove_meta_box( 'aw_claim_review', 'aw_claim', 'normal' ); // the old-form box reads aw_c_* meta a native claim does not have
-			add_meta_box( 'directoryweb_claim_native', __( 'Claim review', 'directoryweb' ), 'directoryweb_claim_metabox', 'aw_claim', 'normal', 'high' );
+			remove_meta_box( 'directoryweb_claim_review', 'directoryweb_claim', 'normal' ); // the old-form box reads directoryweb_c_* meta a native claim does not have
+			add_meta_box( 'directoryweb_claim_native', __( 'Claim review', 'directoryweb' ), 'directoryweb_claim_metabox', 'directoryweb_claim', 'normal', 'high' );
 		}
 	},
 	20
@@ -474,9 +474,9 @@ add_action(
 		if ( ! $c ) {
 			return;
 		}
-		if ( 'aw_status' === $col ) {
+		if ( 'directoryweb_status' === $col ) {
 			echo esc_html( ucfirst( $c['status'] ) );
-		} elseif ( 'aw_changes' === $col ) {
+		} elseif ( 'directoryweb_changes' === $col ) {
 			echo esc_html( $c['propose'] ? implode( ', ', array_keys( $c['propose'] ) ) : __( 'Notes only', 'directoryweb' ) );
 		}
 	},
@@ -579,14 +579,14 @@ add_action(
 /* ---------- Emails (plain text, through wp_mail) ---------- */
 
 /**
- * Whether claim emails go out: the site's "Emails from forms and claims" switch (option aw_ff_send_email, off by
+ * Whether claim emails go out: the site's "Emails from forms and claims" switch (option directoryweb_ff_send_email, off by
  * default), so a native claim obeys the same setting as the Fluent Forms claims. wp_mail() is used, so MailWeb (or
  * any SMTP plugin) carries the message when it is active; nothing here depends on MailWeb.
  *
  * @return bool
  */
 function directoryweb_claim_mail_on(): bool {
-	return (bool) apply_filters( 'directoryweb_claim_mail_enabled', '1' === (string) get_option( 'aw_ff_send_email', '0' ) );
+	return (bool) apply_filters( 'directoryweb_claim_mail_enabled', '1' === (string) get_option( 'directoryweb_ff_send_email', '0' ) );
 }
 
 /**
@@ -690,7 +690,7 @@ add_action(
 /* ---------- The /claim/ page (so "Claim this listing" links work on a standalone site) ---------- */
 
 /**
- * The page the "Claim this listing" links point to (/claim/). Created once on activation, with the [aw_claim_page]
+ * The page the "Claim this listing" links point to (/claim/). Created once on activation, with the [directoryweb_claim_page]
  * shortcode, unless a page with the slug "claim" already exists (an existing page is never touched). Idempotent.
  *
  * @return int Page ID, 0 when it could not be made.
@@ -711,7 +711,7 @@ function directoryweb_ensure_claim_page(): int {
 			'post_status'  => 'publish',
 			'post_name'    => 'claim',
 			'post_title'   => __( 'Claim a listing', 'directoryweb' ),
-			'post_content' => "<!-- wp:shortcode -->\n[aw_claim_page]\n<!-- /wp:shortcode -->",
+			'post_content' => "<!-- wp:shortcode -->\n[directoryweb_claim_page]\n<!-- /wp:shortcode -->",
 		),
 		true
 	);
@@ -737,7 +737,7 @@ function directoryweb_claim_diagnostics(): array {
 		$wpdb->prepare(
 			"SELECT m.meta_value AS status, COUNT(*) AS n FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = %s AND p.post_status <> %s GROUP BY m.meta_value",
 			'_dw_claim_status',
-			'aw_claim',
+			'directoryweb_claim',
 			'trash'
 		)
 	);
@@ -755,7 +755,7 @@ function directoryweb_claim_diagnostics(): array {
 		'page_id'            => $page_id,
 		'page_live'          => (bool) $page_live,
 		'page_url'           => $page_live ? (string) get_permalink( $page_id ) : '',
-		'mail_on'            => '1' === (string) get_option( 'aw_ff_send_email', '0' ),
+		'mail_on'            => '1' === (string) get_option( 'directoryweb_ff_send_email', '0' ),
 		'notify_stored'      => $stored,
 		'notify_to'          => '' !== $stored && is_email( $stored ) ? $stored : (string) get_option( 'admin_email' ),
 		'counts'             => $counts,
@@ -765,7 +765,7 @@ function directoryweb_claim_diagnostics(): array {
 		// Where each value comes from: 'option' (stored in WordPress options), 'default' (nothing stored, so the built-in default applies), 'code' (a constant).
 		'sources'            => array(
 			'page'   => 'option',
-			'mail'   => false === get_option( 'aw_ff_send_email', false ) ? 'default' : 'option',
+			'mail'   => false === get_option( 'directoryweb_ff_send_email', false ) ? 'default' : 'option',
 			'notify' => '' !== $stored && is_email( $stored ) ? 'option' : 'default',
 			'limits' => 'code',
 		),

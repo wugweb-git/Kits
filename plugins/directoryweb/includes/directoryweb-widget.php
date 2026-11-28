@@ -2,7 +2,7 @@
 /**
  * DirectoryWeb's WordPress dashboard box: the same counts as DirectoryWeb → Dashboard, read from the stored count
  * (never counted while the dashboard loads). Stat cards come from the plugin's own renderer (directoryweb-dash.php), so the
- * box looks the same with or without Kits Core.
+ * box looks the same everywhere.
  *
  * @package directoryweb
  */

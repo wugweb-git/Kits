@@ -9,11 +9,11 @@
  *   GET  claims                    manage_directoryweb the Claims list: views, search, filters, sort, pages
  *   GET  claims/<id>               manage_directoryweb one claim, field by field, with the proposed changes
  *   GET  settings                  manage_options      the services and the groups, with today's values
- *   POST settings/claim-form       manage_options      which Fluent Forms form is the claim form (option aw_ff_forms)
+ *   POST settings/claim-form       manage_options      which Fluent Forms form is the claim form (option directoryweb_ff_forms)
  *   GET  listings                  edit_posts          the Listings tab, read only (directoryweb-listings.php)
  *
- * Every route uses kits_shell_rest_can(): 401 signed out, 403 without the wp_rest nonce in a browser, 403 without the
- * capability. The aw/v1 routes are not touched. No key is read or sent.
+ * Every route uses directoryweb_rest_can(): 401 signed out, 403 without the wp_rest nonce in a browser, 403 without the
+ * capability. No key is read or sent.
  *
  * The Claims routes only read: no route here decides, applies or undoes a claim, or changes a listing. Claims are
  * reviewed on Directory → Claims (claims-review.php).
@@ -29,15 +29,12 @@ const DIRECTORYWEB_REST = 'directoryweb/v1';
 
 if ( ! function_exists( 'directoryweb_rest_can' ) ) {
 	/**
-	 * The permission check for a route (delegated to Kits Core when present, or native WP check).
+	 * The permission check for a route (the native WP check).
 	 *
 	 * @param string $cap Capability.
 	 * @return callable
 	 */
 	function directoryweb_rest_can( string $cap ): callable {
-		if ( function_exists( 'kits_shell_rest_can' ) ) {
-			return kits_shell_rest_can( $cap );
-		}
 		return function ( $request ) use ( $cap ) {
 			if ( ! is_user_logged_in() ) {
 				return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'directoryweb' ), array( 'status' => 401 ) );
@@ -199,7 +196,7 @@ function directoryweb_dashboard_payload(): array {
 	$l     = (array) ( $c['listings'] ?? array() );
 	$st    = (array) ( $l['status'] ?? array() );
 	$pub   = (int) ( $st['publish'] ?? 0 );
-	$list  = add_query_arg( 'post_type', 'aw_listing', admin_url( 'edit.php' ) );
+	$list  = add_query_arg( 'post_type', 'directoryweb_listing', admin_url( 'edit.php' ) );
 	$tiles = array();
 
 	$top  = directoryweb_top_types( (array) ( $l['types'] ?? array() ) );
@@ -464,10 +461,10 @@ function directoryweb_rest_claims( WP_REST_Request $request ) {
 	}
 	$types = directoryweb_listing_type_slugs();
 	foreach ( $light as &$r ) {
-		$lid                = 'aw_listing' === get_post_type( $r['listing'] ) ? (int) $r['listing'] : 0;
+		$lid                = 'directoryweb_listing' === get_post_type( $r['listing'] ) ? (int) $r['listing'] : 0;
 		$r['listing']       = $lid;
 		$r['listing_title'] = $lid ? html_entity_decode( get_the_title( $lid ), ENT_QUOTES, 'UTF-8' ) : '';
-		$r['state']         = $lid ? (int) get_post_meta( $lid, 'aw_state_code', true ) : 0;
+		$r['state']         = $lid ? (int) get_post_meta( $lid, 'directoryweb_state_code', true ) : 0;
 		$terms              = $lid ? get_the_terms( $lid, 'post_tag' ) : array();
 		$r['types']         = is_array( $terms ) ? array_values( array_intersect( wp_list_pluck( $terms, 'slug' ), $types ) ) : array();
 	}
@@ -544,7 +541,7 @@ function directoryweb_claim_row( array $r ): array {
 		$nc      = function_exists( 'directoryweb_claim_get' ) ? directoryweb_claim_get( (int) $r['entry'] ) : null;
 		$changes = $nc ? count( $nc['propose'] ) : null;
 	} elseif ( $r['old'] ) {
-		$changes = count( (array) get_post_meta( $r['entry'], 'aw_c_proposed', true ) ) + ( $r['has']['logo'] ? 1 : 0 );
+		$changes = count( (array) get_post_meta( $r['entry'], 'directoryweb_c_proposed', true ) ) + ( $r['has']['logo'] ? 1 : 0 );
 	} elseif ( function_exists( 'directoryweb_claim_entry' ) ) {
 		$c = directoryweb_claim_entry( $r['entry'] );
 		if ( $c && $c['listing'] ) {
@@ -601,7 +598,7 @@ function directoryweb_field_label( string $key ): string {
  * @return array|null [ 'id', 'status' ].
  */
 function directoryweb_claim_log_row( array $c, string $key ): ?array {
-	if ( ! function_exists( 'sourceweb_enrich_table' ) || ! get_option( 'aw_enrich_db' ) || ! function_exists( 'directoryweb_claim_fields' ) ) {
+	if ( ! function_exists( 'sourceweb_enrich_table' ) || ! get_option( 'directoryweb_enrich_db' ) || ! function_exists( 'directoryweb_claim_fields' ) ) {
 		return null;
 	}
 	global $wpdb;
@@ -685,7 +682,7 @@ function directoryweb_claim_detail( int $id ): ?array {
 			);
 		}
 		if ( $c['photos'] ) {
-			$have     = count( array_filter( explode( ',', (string) get_post_meta( $lid, 'aw_gallery', true ) ) ) );
+			$have     = count( array_filter( explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) );
 			$fields[] = array(
 				'key'      => 'photos',
 				'label'    => directoryweb_field_label( 'photos' ),
@@ -710,7 +707,7 @@ function directoryweb_claim_detail( int $id ): ?array {
 		'viewUrl'    => $lid ? (string) get_permalink( $lid ) : '',
 		'oldScreen'  => add_query_arg(
 			array(
-				'post_type' => 'aw_listing',
+				'post_type' => 'directoryweb_listing',
 				'page'      => 'directoryweb-claims',
 				'entry'     => (int) $c['id'],
 			),
@@ -813,7 +810,7 @@ function directoryweb_settings_payload(): array {
 	$stats = get_transient( DIRECTORYWEB_STATS );
 	$forms = directoryweb_ff_forms();
 	$claim = function_exists( 'directoryweb_claim_ff_id' ) ? directoryweb_claim_ff_id() : 0;
-	$geo   = (float) get_option( 'aw_geo_last_request', 0 );
+	$geo   = (float) get_option( 'directoryweb_geo_last_request', 0 );
 	$crm   = function_exists( 'FluentCrmApi' );
 	$tags  = array();
 	if ( $crm ) {
@@ -973,7 +970,7 @@ function directoryweb_settings_payload(): array {
 				/* translators: %s: number of days. */
 				directoryweb_fact( __( 'Re-check a Claimed listing after', 'directoryweb' ), defined( 'DIRECTORYWEB_REVERIFY_DAYS' ) ? sprintf( __( '%s days', 'directoryweb' ), $num( DIRECTORYWEB_REVERIFY_DAYS ) ) : '' ),
 				directoryweb_fact( __( '"Show my name" starts as', 'directoryweb' ), __( 'No', 'directoryweb' ), __( 'Set in the claim form', 'directoryweb' ) ),
-				directoryweb_fact( __( 'Emails from forms and claims', 'directoryweb' ), '1' === (string) get_option( 'aw_ff_send_email', '0' ) ? __( 'On', 'directoryweb' ) : __( 'Off', 'directoryweb' ), $where( 'wp option update aw_ff_send_email' ) ),
+				directoryweb_fact( __( 'Emails from forms and claims', 'directoryweb' ), '1' === (string) get_option( 'directoryweb_ff_send_email', '0' ) ? __( 'On', 'directoryweb' ) : __( 'Off', 'directoryweb' ), $where( 'wp option update directoryweb_ff_send_email' ) ),
 			),
 		),
 		array(
@@ -984,7 +981,7 @@ function directoryweb_settings_payload(): array {
 				directoryweb_fact( __( 'Claimed label', 'directoryweb' ), __( 'Claimed', 'directoryweb' ) ),
 				...( defined( 'DIRECTORYWEB_GOV_SOURCES' ) ? array(
 					directoryweb_fact( __( 'Verified sources', 'directoryweb' ), defined( 'DIRECTORYWEB_GOV_SOURCES' ) ? implode( ', ', DIRECTORYWEB_GOV_SOURCES ) : '' ),
-					directoryweb_fact( __( 'Verified', 'directoryweb' ), get_option( 'aw_gov_verified_live' ) ? __( 'On', 'directoryweb' ) : __( 'Off', 'directoryweb' ), $where( 'wp aw gov-verify' ) ),
+					directoryweb_fact( __( 'Verified', 'directoryweb' ), get_option( 'directoryweb_gov_verified_live' ) ? __( 'On', 'directoryweb' ) : __( 'Off', 'directoryweb' ), $where( 'wp aw gov-verify' ) ),
 				) : array() ), // government-list verification comes from the site layer
 				/* translators: %s: number. */
 				directoryweb_fact( __( 'Phone numbers never published', 'directoryweb' ), sprintf( __( '%s kept as fingerprints only', 'directoryweb' ), $num( count( (array) apply_filters( 'directoryweb_never_publish_phones', (array) apply_filters( 'directoryweb_never_publish_phones', DIRECTORYWEB_NEVER_PUBLISH_PHONES ) ) ) ) ) ),
@@ -1020,7 +1017,7 @@ function directoryweb_settings_payload(): array {
 }
 
 /**
- * POST settings/claim-form: the claim form, saved in aw_ff_forms. Nothing is written
+ * POST settings/claim-form: the claim form, saved in directoryweb_ff_forms. Nothing is written
  * when the form is the same.
  *
  * @param WP_REST_Request $request Request.
@@ -1030,7 +1027,7 @@ function directoryweb_rest_save_claim_form( WP_REST_Request $request ) {
 	if ( $id && ! isset( directoryweb_ff_forms()[ $id ] ) ) {
 		return new WP_Error( 'rest_invalid_param', __( 'No such form.', 'directoryweb' ), array( 'status' => 400 ) );
 	}
-	$opt   = defined( 'KITS_FF_OPTION' ) ? KITS_FF_OPTION : 'aw_ff_forms';
+	$opt   = 'directoryweb_ff_forms';
 	$ids   = directoryweb_claim_form_change( (array) get_option( $opt, array() ), $id );
 	$saved = null !== $ids;
 	if ( $saved ) {

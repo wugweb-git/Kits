@@ -23,7 +23,7 @@
         {
             "key": "field_aw_listing_area",
             "label": "Area or landmark",
-            "name": "aw_area",
+            "name": "directoryweb_area",
             "aria-label": "",
             "type": "text",
             "instructions": "No full street address.",
@@ -43,7 +43,7 @@
         {
             "key": "field_aw_listing_address",
             "label": "Full address",
-            "name": "aw_address",
+            "name": "directoryweb_address",
             "aria-label": "",
             "type": "text",
             "instructions": "As the organisation or a named source publishes it.",
@@ -63,7 +63,7 @@
         {
             "key": "field_aw_listing_maps_url",
             "label": "Google Maps link",
-            "name": "aw_maps_url",
+            "name": "directoryweb_maps_url",
             "aria-label": "",
             "type": "url",
             "instructions": "Share, then Copy link in Google Maps. Without it, Directions shows greyed out.",
@@ -80,7 +80,7 @@
         {
             "key": "field_aw_listing_lat",
             "label": "Latitude",
-            "name": "aw_lat",
+            "name": "directoryweb_lat",
             "aria-label": "",
             "type": "text",
             "instructions": "Decimal degrees from Google Maps, e.g. 51.5007",
@@ -100,7 +100,7 @@
         {
             "key": "field_aw_listing_lng",
             "label": "Longitude",
-            "name": "aw_lng",
+            "name": "directoryweb_lng",
             "aria-label": "",
             "type": "text",
             "instructions": "e.g. -0.1246",
@@ -120,7 +120,7 @@
         {
             "key": "field_aw_listing_place_id",
             "label": "Google place ID",
-            "name": "aw_place_id",
+            "name": "directoryweb_place_id",
             "aria-label": "",
             "type": "text",
             "instructions": "",
@@ -143,7 +143,7 @@
             {
                 "param": "post_type",
                 "operator": "==",
-                "value": "aw_listing"
+                "value": "directoryweb_listing"
             }
         ]
     ],

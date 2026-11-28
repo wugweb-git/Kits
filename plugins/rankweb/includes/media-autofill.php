@@ -6,8 +6,8 @@
  * - Alternative Text: the name, up to 160 characters.
  * - Caption = SEO title (up to 100 characters): the name, or "host favicon | {Site}" / "host logo | {Site}".
  * - Description = SEO description: at least 100 and up to 160 characters, written for favicons, logos, source images and any other image.
- * - Image context (kits_image_context): the page the file is attached to or later used on (featured or source image), up to 160 characters.
- * - Focus keyphrase (kits_image_keyphrase): that page's Rank Math focus keyword (the first one).
+ * - Image context (rankweb_image_context): the page the file is attached to or later used on (featured or source image), up to 160 characters.
+ * - Focus keyphrase (rankweb_image_keyphrase): that page's Rank Math focus keyword (the first one).
  * No admin screen, no options, no CSS. Moved from the earlier Core plugin on 18 Nov 2026; loaded with or without Rank Math.
  *
  * @package rankweb
@@ -140,12 +140,12 @@ function rankweb_media_autofill_context( $parent_id ) {
  * @param int $page_id Page the image is attached to or used on.
  */
 function rankweb_media_autofill_keyphrase( $att_id, $page_id ) {
-	if ( $page_id < 1 || '' !== trim( (string) get_post_meta( $att_id, 'kits_image_keyphrase', true ) ) ) {
+	if ( $page_id < 1 || '' !== trim( (string) get_post_meta( $att_id, 'rankweb_image_keyphrase', true ) ) ) {
 		return;
 	}
 	$kw = trim( (string) strtok( (string) get_post_meta( $page_id, 'rank_math_focus_keyword', true ), ',' ) );
 	if ( '' !== $kw ) {
-		update_post_meta( $att_id, 'kits_image_keyphrase', sanitize_text_field( $kw ) );
+		update_post_meta( $att_id, 'rankweb_image_keyphrase', sanitize_text_field( $kw ) );
 	}
 }
 
@@ -182,10 +182,10 @@ function rankweb_media_autofill_run( $post_id ) {
 	if ( '' === trim( (string) get_post_meta( $post_id, '_wp_attachment_image_alt', true ) ) ) {
 		update_post_meta( $post_id, '_wp_attachment_image_alt', rankweb_media_autofill_cut( $name, 160 ) );
 	}
-	if ( '' === trim( (string) get_post_meta( $post_id, 'kits_image_context', true ) ) ) {
+	if ( '' === trim( (string) get_post_meta( $post_id, 'rankweb_image_context', true ) ) ) {
 		$context = rankweb_media_autofill_context( (int) $post->post_parent );
 		if ( '' !== $context ) {
-			update_post_meta( $post_id, 'kits_image_context', $context );
+			update_post_meta( $post_id, 'rankweb_image_context', $context );
 		}
 	}
 	rankweb_media_autofill_keyphrase( $post_id, (int) $post->post_parent );
@@ -208,10 +208,10 @@ function rankweb_media_autofill_used( $meta_id, $post_id, $meta_key, $value ) {
 	if ( $att < 1 || 'attachment' === get_post_type( $post_id ) || ! wp_attachment_is_image( $att ) ) {
 		return;
 	}
-	if ( '' === trim( (string) get_post_meta( $att, 'kits_image_context', true ) ) ) {
+	if ( '' === trim( (string) get_post_meta( $att, 'rankweb_image_context', true ) ) ) {
 		$context = rankweb_media_autofill_context( (int) $post_id );
 		if ( '' !== $context ) {
-			update_post_meta( $att, 'kits_image_context', $context );
+			update_post_meta( $att, 'rankweb_image_context', $context );
 		}
 	}
 	rankweb_media_autofill_keyphrase( $att, (int) $post_id );

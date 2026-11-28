@@ -74,9 +74,11 @@ $serve();
 $ok( "$slug: another product's package is left alone", false === $pre( false, 'https://github.com/wugweb-git/Kits/releases/download/other-v1/other.zip' ) );
 $ok( "$slug: a file from another host is left alone", false === $pre( false, 'https://evil.example/x.zip' ) );
 
-if ( true ) { function kits_registry_offer() {} } // declared now, not hoisted: Core's updater being present.
-$serve();
-$ok( "$slug: stands down when Kits Core answers", false === $upd( false, $data, "$slug/$slug.php" ) );
+if ( ! in_array( $slug, array( 'insightweb', 'rankweb', 'directoryweb' ), true ) ) { // the standalone plugins have no Kits Core check
+	if ( true ) { function kits_registry_offer() {} } // declared now, not hoisted: Core's updater being present.
+	$serve();
+	$ok( "$slug: stands down when Kits Core answers", false === $upd( false, $data, "$slug/$slug.php" ) );
+}
 @unlink( $file );
 echo $fail ? "$fail failed\n" : "$slug: registry updates ok\n";
 exit( $fail ? 1 : 0 );

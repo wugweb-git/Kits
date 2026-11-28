@@ -5,15 +5,15 @@
 		return document.querySelector('.acf-field[data-name="' + name + '"] input') || document.getElementById(name);
 	}
 	function init() {
-		var lat = field('aw_lat'), lng = field('aw_lng');
-		if (!lat || !lng || !window.L || document.querySelector('.aw-map-picker')) { return; }
+		var lat = field('directoryweb_lat'), lng = field('directoryweb_lng');
+		if (!lat || !lng || !window.L || document.querySelector('.directoryweb-map-picker')) { return; }
 		var host = lng.closest('.acf-field') || lng.closest('tr') || lng.parentNode;
 		var box = document.createElement('div');
-		box.className = 'aw-map-picker';
+		box.className = 'directoryweb-map-picker';
 		box.setAttribute('role', 'application');
 		box.setAttribute('aria-label', 'Map: click or drag the pin to set the latitude and longitude');
 		var help = document.createElement('p');
-		help.className = 'aw-map-picker-help';
+		help.className = 'directoryweb-map-picker-help';
 		help.textContent = 'Click the map or drag the pin to fill Latitude and Longitude. Typing in the fields moves the pin. The Google Maps link is not changed.';
 		var wrap = document.createElement('div');
 		wrap.style.width = '100%';

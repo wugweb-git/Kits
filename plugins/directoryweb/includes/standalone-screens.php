@@ -1,6 +1,6 @@
 <?php
 /**
- * Plain WordPress admin screens for the places where DirectoryWeb's React screens need Kits Core's shell: Listing Types,
+ * Plain WordPress admin screens for Listing Types,
  * Schema & Fields, Form Integrations, Import / Export and the Claims list.
  *
  * They use core markup only (tables, forms, notices), the same functions the React screens call through REST

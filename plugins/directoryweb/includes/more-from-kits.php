@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The other plugins (the six products, never Kits Core): folder => name, one line, public address, admin screen (menu slug).
+ * The other plugins (the other products): folder => name, one line, public address, admin screen (menu slug).
  *
  * @return array<string, array{0:string,1:string,2:string,3:string}>
  */
@@ -84,21 +84,6 @@ function directoryweb_more_tab( array $tabs, bool $current = false ): array {
 	return $tabs;
 }
 
-// The rows of tabs Kits Core prints above this plugin's plain screens: the tab goes last in those too.
-add_filter(
-	'kits_fold_row_tabs',
-	function ( $tabs, $menu ) {
-		if ( 'directoryweb' !== $menu || ! directoryweb_more_allowed() ) {
-			return $tabs;
-		}
-		$tabs   = array_values( array_filter( (array) $tabs, fn( $t ) => ! is_array( $t ) || directoryweb_more_rel() !== ( $t[1] ?? '' ) ) );
-		$tabs[] = array( __( 'More from Kits', 'directoryweb' ), directoryweb_more_rel(), false );
-		return $tabs;
-	},
-	10,
-	2
-);
-
 /** The cards: one for each of the other plugins. */
 function directoryweb_more_body(): void {
 	$words = array(
@@ -168,17 +153,13 @@ function directoryweb_more_activate(): void {
 add_action( 'admin_post_directoryweb_more_activate', 'directoryweb_more_activate' );
 
 /**
- * This plugin's own tab strip for a site without the Kits shell (no Kits Core): one tab for each screen in the plugin's
- * menu, in menu order and with the menu's capabilities, then More from Kits last. Printed above the screen; not printed when
- * the shell or Kits Core's own row of tabs already provides them.
+ * This plugin's own tab strip one tab for each screen in the plugin's
+ * menu, in menu order and with the menu's capabilities, then More from Kits last. Printed above the screen.
  */
 add_action(
 	'in_admin_header',
 	function () {
 		global $submenu, $parent_file, $submenu_file, $plugin_page;
-		if ( function_exists( 'kits_shell_app' ) || function_exists( 'kits_admin_fold_tabs' ) ) {
-			return;
-		}
 		$is_more = 'directoryweb-more' === $plugin_page;
 		if ( ! $is_more && DIRECTORYWEB_PAGE !== $parent_file ) {
 			return; // Not one of this plugin's screens.
@@ -211,23 +192,6 @@ add_action(
 	}
 );
 
-/** The plugin's tab bar on this screen, with More from Kits open. Only where the plugin has a tab bar. */
-function directoryweb_more_bar(): void {
-	if ( ! ( function_exists( 'kits_shell_app' ) ) || ! function_exists( 'directoryweb_ui_tabs' ) ) {
-		return;
-	}
-	$tabs = directoryweb_more_tab( (array) directoryweb_ui_tabs( 'more' ), true );
-	if ( count( $tabs ) < 2 ) {
-		return;
-	}
-	wp_add_inline_style( 'directoryweb-more', '.directoryweb-more .nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf;margin-bottom:16px}.directoryweb-more .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}.directoryweb-more .nav-tab:hover,.directoryweb-more .nav-tab:focus{background:none;color:#141414}.directoryweb-more .nav-tab-active,.directoryweb-more .nav-tab-active:hover,.directoryweb-more .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}' );
-	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Screens', 'directoryweb' ) . '">';
-	foreach ( $tabs as $t ) {
-		echo '<a class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '" href="' . esc_url( (string) $t['url'] ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) $t['label'] ) . '</a>';
-	}
-	echo '</nav>';
-}
-
 /** The screen at admin.php?page=directoryweb-more. */
 function directoryweb_more_page(): void {
 	if ( ! directoryweb_more_allowed() ) {
@@ -236,7 +200,6 @@ function directoryweb_more_page(): void {
 	wp_register_style( 'directoryweb-more', false, array(), '1' );
 	wp_enqueue_style( 'directoryweb-more' );
 	echo '<div class="wrap directoryweb-more"><h1>' . esc_html__( 'More from Kits', 'directoryweb' ) . '</h1>';
-	directoryweb_more_bar();
 	directoryweb_more_body();
 	echo '</div>';
 }
@@ -264,7 +227,7 @@ add_action(
 	}
 );
 
-// The sidebar keeps this plugin's item lit on the screen: Kits Core's one item under Plugins or Appearance when it folds the menu, otherwise the plugin's own menu.
+// The sidebar keeps this plugin's item lit on the screen: the plugin's own menu.
 add_filter(
 	'parent_file',
 	function ( $file ) {
@@ -272,8 +235,7 @@ add_filter(
 		if ( 'directoryweb-more' !== $plugin_page ) {
 			return $file;
 		}
-		$folds = function_exists( 'kits_folded_menus' ) ? kits_folded_menus() : array();
-		return $folds['directoryweb'] ?? DIRECTORYWEB_PAGE;
+		return DIRECTORYWEB_PAGE;
 	},
 	100
 );
@@ -284,7 +246,7 @@ add_filter(
 		if ( 'directoryweb-more' !== $plugin_page ) {
 			return $file;
 		}
-		return function_exists( 'kits_folded_menus' ) && isset( kits_folded_menus()['directoryweb'] ) ? 'admin.php?page=directoryweb' : DIRECTORYWEB_PAGE;
+		return DIRECTORYWEB_PAGE;
 	},
 	100
 );

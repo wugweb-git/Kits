@@ -105,17 +105,17 @@ check( false === directoryweb_scf_active(), 'directoryweb_scf_active returns fal
 $cards = directoryweb_listing_cards();
 check( is_array( $cards ) && isset( $cards['Contact'], $cards['Online'], $cards['About'] ), 'listing cards definition exists' );
 
-// 3. Test preservation and storage of legacy aw_* keys.
+// 3. Test preservation and storage of legacy directoryweb_* keys.
 $test_post_id = 999;
 $legacy_keys = array(
-	'aw_phone'             => '+91 98765 43210',
-	'aw_website'           => 'https://example.org',
-	'aw_instagram'         => 'example_org',
-	'aw_reg_number'        => 'REG-2026-001',
-	'aw_verified'          => '1',
-	'aw_gov_verified_on'   => '2026-11-20',
-	'aw_state_code'        => '12',
-	'aw_district_code'     => '123',
+	'directoryweb_phone'             => '+91 98765 43210',
+	'directoryweb_website'           => 'https://example.org',
+	'directoryweb_instagram'         => 'example_org',
+	'directoryweb_reg_number'        => 'REG-2026-001',
+	'directoryweb_verified'          => '1',
+	'directoryweb_gov_verified_on'   => '2026-11-20',
+	'directoryweb_state_code'        => '12',
+	'directoryweb_district_code'     => '123',
 );
 
 foreach ( $legacy_keys as $key => $val ) {

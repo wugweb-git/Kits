@@ -37,17 +37,17 @@ function directoryweb_status_block_render() {
 
     $post_id = $post->ID;
 
-    // Check Claimed (aw_verified)
-    $claimed = get_post_meta( $post_id, 'aw_verified', true );
+    // Check Claimed (directoryweb_verified)
+    $claimed = get_post_meta( $post_id, 'directoryweb_verified', true );
 
-    // Check Verified (aw_gov_verified_on)
-    $verified = get_post_meta( $post_id, 'aw_gov_verified_on', true );
+    // Check Verified (directoryweb_gov_verified_on)
+    $verified = get_post_meta( $post_id, 'directoryweb_gov_verified_on', true );
 
     // Check Blacklisted
-    $blacklisted = get_post_meta( $post_id, 'aw_blacklisted', true );
+    $blacklisted = get_post_meta( $post_id, 'directoryweb_blacklisted', true );
 
     // Check Reported closed
-    $reported_closed = get_post_meta( $post_id, 'aw_reported_closed', true );
+    $reported_closed = get_post_meta( $post_id, 'directoryweb_reported_closed', true );
 
     $output = '';
 
@@ -55,7 +55,7 @@ function directoryweb_status_block_render() {
     $status_items = array();
 
     if ( $claimed ) {
-        $claimed_date = get_post_meta( $post_id, 'aw_verified_on', true );
+        $claimed_date = get_post_meta( $post_id, 'directoryweb_verified_on', true );
         $status_items[] = sprintf(
             '<span class="directoryweb-status-item directoryweb-status-claimed">%s %s</span>',
             esc_html__( 'Claimed', 'directoryweb' ),
@@ -64,7 +64,7 @@ function directoryweb_status_block_render() {
     }
 
     if ( $verified ) {
-        $verified_source = get_post_meta( $post_id, 'aw_gov_verified_by', true );
+        $verified_source = get_post_meta( $post_id, 'directoryweb_gov_verified_by', true );
         $status_items[] = sprintf(
             '<span class="directoryweb-status-item directoryweb-status-verified">%s %s</span>',
             esc_html__( 'Verified', 'directoryweb' ),

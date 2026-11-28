@@ -17,7 +17,7 @@
  *   worked out for each image on its own, so one image's file never changes the next image's tags. A publisher's own
  *   picture (linked, not on our server) keeps its own size.
  * - The share kit (kits-core share.php) shares the same: the page's line (og:description) and the same square picture
- *   (kits_share_args, below).
+ *   (rankweb_share_args, below).
  * - og:type "article" only for the types in RANKWEB_SEO_ARTICLE_TYPES (News, Library, Resources, campaigns); "website"
  *   elsewhere. og:locale en_IN.
  * - A missing page (404) shares no image, not even the site default.
@@ -129,7 +129,7 @@ function rankweb_seo_share_line( $post_id = 0 ) {
  * our own server is handed to the share sheet (a publisher's picture is not ours to send as a file).
  */
 add_filter(
-	'kits_share_args',
+	'rankweb_share_args',
 	function ( $args ) {
 		$id = (int) ( $args['post_id'] ?? 0 );
 		if ( '' === (string) ( $args['text'] ?? '' ) ) {

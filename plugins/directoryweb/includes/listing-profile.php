@@ -30,46 +30,46 @@ function directoryweb_listing_fields() {
 function directoryweb_listing_fields_base() {
 	return array(
 		'Contact' => array(
-			'aw_email'    => array( 'Email', 'email', '' ),
-			'aw_area'     => array( 'Area or landmark', 'text', 'No full street address' ),
+			'directoryweb_email'    => array( 'Email', 'email', '' ),
+			'directoryweb_area'     => array( 'Area or landmark', 'text', 'No full street address' ),
 		),
 		'Online'  => array(
-			'aw_website'   => array( 'Website', 'url', '' ),
-			'aw_maps_url'  => array( 'Google Maps link', 'url', 'Share → Copy link in Google Maps' ),
-			'aw_lat'       => array( 'Latitude', 'text', 'From Google Maps, e.g. 51.5007' ),
-			'aw_lng'       => array( 'Longitude', 'text', 'e.g. -0.1246' ),
-			'aw_place_id'  => array( 'Google place ID', 'text', '' ),
-			'aw_g_rating'  => array( 'Google rating', 'text', 'Out of 5, e.g. 4.6' ),
-			'aw_g_reviews' => array( 'Google reviews', 'text', 'How many reviews' ),
-			'aw_g_category' => array( 'Google category', 'text', 'As on the Google profile' ),
-			'aw_g_profile'  => array( 'Google Business Profile link', 'url', 'The share.google link' ),
-			'aw_instagram' => array( 'Instagram', 'url', '' ),
-			'aw_facebook'  => array( 'Facebook', 'url', '' ),
-			'aw_x'         => array( 'X (Twitter)', 'url', '' ),
-			'aw_youtube'   => array( 'YouTube', 'url', '' ),
+			'directoryweb_website'   => array( 'Website', 'url', '' ),
+			'directoryweb_maps_url'  => array( 'Google Maps link', 'url', 'Share → Copy link in Google Maps' ),
+			'directoryweb_lat'       => array( 'Latitude', 'text', 'From Google Maps, e.g. 51.5007' ),
+			'directoryweb_lng'       => array( 'Longitude', 'text', 'e.g. -0.1246' ),
+			'directoryweb_place_id'  => array( 'Google place ID', 'text', '' ),
+			'directoryweb_g_rating'  => array( 'Google rating', 'text', 'Out of 5, e.g. 4.6' ),
+			'directoryweb_g_reviews' => array( 'Google reviews', 'text', 'How many reviews' ),
+			'directoryweb_g_category' => array( 'Google category', 'text', 'As on the Google profile' ),
+			'directoryweb_g_profile'  => array( 'Google Business Profile link', 'url', 'The share.google link' ),
+			'directoryweb_instagram' => array( 'Instagram', 'url', '' ),
+			'directoryweb_facebook'  => array( 'Facebook', 'url', '' ),
+			'directoryweb_x'         => array( 'X (Twitter)', 'url', '' ),
+			'directoryweb_youtube'   => array( 'YouTube', 'url', '' ),
 		),
 		'About'   => array(
-			'aw_founded'      => array( 'Year established', 'text', 'e.g. 2014' ),
-			'aw_head'         => array( 'Head of the organisation', 'text', 'Name and role, as the organisation publishes it' ),
-			'aw_animals'      => array( directoryweb_label( 'animals' ), 'text', directoryweb_label( 'animals_help' ) ),
-			'aw_services'     => array( 'Services', 'text', 'Comma separated, as the organisation states them' ),
-			'aw_languages'    => array( 'Languages', 'text', 'Comma separated' ),
+			'directoryweb_founded'      => array( 'Year established', 'text', 'e.g. 2014' ),
+			'directoryweb_head'         => array( 'Head of the organisation', 'text', 'Name and role, as the organisation publishes it' ),
+			'directoryweb_animals'      => array( directoryweb_label( 'animals' ), 'text', directoryweb_label( 'animals_help' ) ),
+			'directoryweb_services'     => array( 'Services', 'text', 'Comma separated, as the organisation states them' ),
+			'directoryweb_languages'    => array( 'Languages', 'text', 'Comma separated' ),
 		),
 		'Links'   => array(
-			'aw_rel_nofollow' => array( 'Mark this organisation\'s links nofollow', 'checkbox', 'For sponsored or paid listings' ),
+			'directoryweb_rel_nofollow' => array( 'Mark this organisation\'s links nofollow', 'checkbox', 'For sponsored or paid listings' ),
 		),
 	);
 }
 
 if ( ! function_exists( 'directoryweb_scf_active' ) ) {
 	/**
-	 * Whether SCF (or ACF) is active: Kits Core's check when it has one, else the legacy Core plugin's, else SCF's own
+	 * Whether SCF (or ACF) is active
 	 * function. All three give the same answer on this site, whichever plugin update lands first.
 	 *
 	 * @return bool
 	 */
 	function directoryweb_scf_active(): bool {
-		return function_exists( 'kits_scf_active' ) ? (bool) kits_scf_active() : ( function_exists( 'aw_scf_active' ) ? (bool) aw_scf_active() : function_exists( 'acf_add_local_field_group' ) );
+		return function_exists( 'acf_add_local_field_group' );
 	}
 }
 
@@ -81,7 +81,7 @@ add_action(
 		if ( directoryweb_scf_active() ) {
 			return;
 		}
-		add_meta_box( 'aw-listing-details', __( 'Organisation profile', 'directoryweb' ), 'directoryweb_listing_details_box', 'aw_listing', 'normal', 'high' );
+		add_meta_box( 'directoryweb-listing-details', __( 'Organisation profile', 'directoryweb' ), 'directoryweb_listing_details_box', 'directoryweb_listing', 'normal', 'high' );
 	}
 );
 
@@ -151,7 +151,7 @@ CSS;
 }
 
 function directoryweb_listing_details_box( $post ) {
-	wp_nonce_field( 'aw_listing_details', 'aw_listing_details_nonce' );
+	wp_nonce_field( 'directoryweb_listing_details', 'directoryweb_listing_details_nonce' );
 	wp_enqueue_media();
 	$fields   = directoryweb_listing_fields();
 	$cards    = directoryweb_listing_cards();
@@ -160,10 +160,10 @@ function directoryweb_listing_details_box( $post ) {
 	$statuses = get_post_statuses();
 	$status   = $statuses[ get_post_status( $post ) ] ?? ucfirst( (string) get_post_status( $post ) );
 	$badges   = '';
-	if ( get_post_meta( $post->ID, 'aw_verified', true ) ) {
+	if ( get_post_meta( $post->ID, 'directoryweb_verified', true ) ) {
 		$badges .= '<span class="directoryweb-profile__badge">' . esc_html__( 'Claimed', 'directoryweb' ) . '</span>';
 	}
-	if ( get_post_meta( $post->ID, 'aw_gov_verified_on', true ) ) {
+	if ( get_post_meta( $post->ID, 'directoryweb_gov_verified_on', true ) ) {
 		$badges .= '<span class="directoryweb-profile__badge directoryweb-profile__badge--gov">' . esc_html__( 'Verified', 'directoryweb' ) . '</span>';
 	}
 
@@ -193,66 +193,66 @@ function directoryweb_listing_details_box( $post ) {
 		if ( 'Contact' === $group ) {
 			$ph = implode( "\n", array_map( fn( $r ) => $r['number'] . ' | ' . $r['label'] . ' | ' . ( $r['whatsapp'] ? 'whatsapp' : '' ), directoryweb_listing_phones( $post->ID ) ) );
 			$hr = implode( "\n", array_map( fn( $r ) => $r['day'] . ' ' . ( $r['closed'] ? 'closed' : $r['open'] . '-' . $r['close'] ), directoryweb_listing_hours( $post->ID ) ) );
-			echo '<div class="directoryweb-field"><label class="directoryweb-profile__label" for="aw_phones_lines">' . esc_html__( 'Phone numbers', 'directoryweb' ) . '</label>'
-				. '<textarea class="widefat" rows="3" autocomplete="off" id="aw_phones_lines" name="aw_phones_lines">' . esc_textarea( $ph ) . '</textarea>'
+			echo '<div class="directoryweb-field"><label class="directoryweb-profile__label" for="directoryweb_phones_lines">' . esc_html__( 'Phone numbers', 'directoryweb' ) . '</label>'
+				. '<textarea class="widefat" rows="3" autocomplete="off" id="directoryweb_phones_lines" name="directoryweb_phones_lines">' . esc_textarea( $ph ) . '</textarea>'
 				. '<p class="description">' . esc_html__( 'One per line: number | label | whatsapp (the last two optional), e.g. 98765 43210 | Helpline | whatsapp', 'directoryweb' ) . '</p></div>';
-			echo '<div class="directoryweb-field"><label class="directoryweb-profile__label" for="aw_hours_lines">' . esc_html__( 'Opening hours by day', 'directoryweb' ) . '</label>'
-				. '<textarea class="widefat" rows="4" autocomplete="off" id="aw_hours_lines" name="aw_hours_lines">' . esc_textarea( $hr ) . '</textarea>'
+			echo '<div class="directoryweb-field"><label class="directoryweb-profile__label" for="directoryweb_hours_lines">' . esc_html__( 'Opening hours by day', 'directoryweb' ) . '</label>'
+				. '<textarea class="widefat" rows="4" autocomplete="off" id="directoryweb_hours_lines" name="directoryweb_hours_lines">' . esc_textarea( $hr ) . '</textarea>'
 				. '<p class="description">' . esc_html__( 'One day per line: Monday 09:00-18:00, or Sunday closed. Open all day: 00:00-23:59.', 'directoryweb' ) . '</p></div>';
 		}
 		echo '</div></section>';
 	}
 
 	// Photos card.
-	$ids = (string) get_post_meta( $post->ID, 'aw_gallery', true );
+	$ids = (string) get_post_meta( $post->ID, 'directoryweb_gallery', true );
 	echo '<section class="directoryweb-card"><h3 class="directoryweb-card__h">' . esc_html__( 'Photos', 'directoryweb' ) . '</h3>'
 		. '<p class="directoryweb-card__sub">' . esc_html__( 'Up to six photos of the organisation.', 'directoryweb' ) . '</p>'
-		. '<div class="directoryweb-card__body"><input type="hidden" id="aw_gallery" name="aw_gallery" value="' . esc_attr( $ids ) . '">'
-		. '<div id="aw-gallery-prev" class="directoryweb-profile__gallery">';
+		. '<div class="directoryweb-card__body"><input type="hidden" id="directoryweb_gallery" name="directoryweb_gallery" value="' . esc_attr( $ids ) . '">'
+		. '<div id="directoryweb-gallery-prev" class="directoryweb-profile__gallery">';
 	foreach ( array_filter( array_map( 'absint', explode( ',', $ids ) ) ) as $id ) {
 		echo wp_get_attachment_image( $id, array( 80, 80 ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
-	echo '</div><p><button type="button" class="button" id="aw-gallery-pick">' . esc_html__( 'Choose photos', 'directoryweb' ) . '</button> <button type="button" class="button-link" id="aw-gallery-clear">' . esc_html__( 'Remove all', 'directoryweb' ) . '</button></p></div></section>';
+	echo '</div><p><button type="button" class="button" id="directoryweb-gallery-pick">' . esc_html__( 'Choose photos', 'directoryweb' ) . '</button> <button type="button" class="button-link" id="directoryweb-gallery-clear">' . esc_html__( 'Remove all', 'directoryweb' ) . '</button></p></div></section>';
 
 	echo '</div></div>'; // .directoryweb-profile__grid, .directoryweb-profile
-	$aw_gallery_js = "(function(){var f,inp=document.getElementById('aw_gallery'),prev=document.getElementById('aw-gallery-prev');"
-		. "document.getElementById('aw-gallery-pick').addEventListener('click',function(){f=f||wp.media({title:'Photos (up to 6)',multiple:true,library:{type:'image'}});"
+	$directoryweb_gallery_js = "(function(){var f,inp=document.getElementById('directoryweb_gallery'),prev=document.getElementById('directoryweb-gallery-prev');"
+		. "document.getElementById('directoryweb-gallery-pick').addEventListener('click',function(){f=f||wp.media({title:'Photos (up to 6)',multiple:true,library:{type:'image'}});"
 		. "f.off('select').on('select',function(){var s=f.state().get('selection').toArray().slice(0,6);inp.value=s.map(function(a){return a.id}).join(',');prev.innerHTML='';s.forEach(function(a){var i=document.createElement('img');i.src=(a.attributes.sizes&&a.attributes.sizes.thumbnail?a.attributes.sizes.thumbnail.url:a.attributes.url);i.width=80;i.height=80;i.style.objectFit='cover';prev.appendChild(i);});});f.open();});"
-		. "document.getElementById('aw-gallery-clear').addEventListener('click',function(){inp.value='';prev.innerHTML='';});})();";
+		. "document.getElementById('directoryweb-gallery-clear').addEventListener('click',function(){inp.value='';prev.innerHTML='';});})();";
 	wp_register_script( 'directoryweb-gallery', false, array( 'jquery' ), DIRECTORYWEB_VERSION, true );
 	wp_enqueue_script( 'directoryweb-gallery' );
-	wp_add_inline_script( 'directoryweb-gallery', $aw_gallery_js );
+	wp_add_inline_script( 'directoryweb-gallery', $directoryweb_gallery_js );
 }
 
 add_action(
 	'save_post_aw_listing',
 	function ( $id ) {
-		if ( ! isset( $_POST['aw_listing_details_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['aw_listing_details_nonce'] ) ), 'aw_listing_details' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
+		if ( ! isset( $_POST['directoryweb_listing_details_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['directoryweb_listing_details_nonce'] ) ), 'directoryweb_listing_details' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
 			return;
 		}
-		$keys = array( 'aw_gallery' );
+		$keys = array( 'directoryweb_gallery' );
 		foreach ( directoryweb_listing_fields() as $fields ) {
 			$keys = array_merge( $keys, array_keys( $fields ) );
 		}
 		foreach ( $keys as $key ) {
-			$v = function_exists( 'aw_sanitize_meta' ) ? aw_sanitize_meta( wp_unslash( $_POST[ $key ] ?? '' ), $key ) : directoryweb_sanitize_meta( wp_unslash( $_POST[ $key ] ?? '' ), $key ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$v = function_exists( 'directoryweb_sanitize_meta' ) ? directoryweb_sanitize_meta( wp_unslash( $_POST[ $key ] ?? '' ), $key ) : directoryweb_sanitize_meta( wp_unslash( $_POST[ $key ] ?? '' ), $key ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			'' === $v ? delete_post_meta( $id, $key ) : update_post_meta( $id, $key, $v );
 		}
 		$rows = array();
-		foreach ( preg_split( '/\R/', (string) wp_unslash( $_POST['aw_phones_lines'] ?? '' ) ) as $line ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		foreach ( preg_split( '/\R/', (string) wp_unslash( $_POST['directoryweb_phones_lines'] ?? '' ) ) as $line ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			$p = array_map( 'trim', explode( '|', sanitize_text_field( $line ) ) );
 			if ( '' !== $p[0] ) {
 				$rows[] = array( 'number' => $p[0], 'label' => $p[1] ?? '', 'whatsapp' => 'whatsapp' === strtolower( $p[2] ?? '' ) );
 			}
 		}
-		directoryweb_set_listing_list( $id, 'aw_phones', $rows );
+		directoryweb_set_listing_list( $id, 'directoryweb_phones', $rows );
 		$rows = array();
-		foreach ( preg_split( '/\R/', (string) wp_unslash( $_POST['aw_hours_lines'] ?? '' ) ) as $line ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		foreach ( preg_split( '/\R/', (string) wp_unslash( $_POST['directoryweb_hours_lines'] ?? '' ) ) as $line ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			if ( preg_match( '/^\s*(' . implode( '|', DIRECTORYWEB_WEEKDAYS ) . ')\s+(?:(closed)|(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2}))\s*$/i', sanitize_text_field( $line ), $x ) ) {
 				$rows[] = array( 'day' => ucfirst( strtolower( $x[1] ) ), 'open' => $x[3] ?? '', 'close' => $x[4] ?? '', 'closed' => ! empty( $x[2] ) );
 			}
 		}
-		directoryweb_set_listing_list( $id, 'aw_opening_hours', $rows );
+		directoryweb_set_listing_list( $id, 'directoryweb_opening_hours', $rows );
 	}
 );
 
@@ -262,42 +262,42 @@ add_action(
 function directoryweb_block_org_details( $a, $id ) {
 	$m     = fn( $k ) => trim( (string) get_post_meta( $id, $k, true ) );
 	$links = '';
-	foreach ( array( 'aw_maps_url' => array( 'map-pin', 'Directions' ), 'aw_instagram' => array( 'instagram', 'Instagram' ), 'aw_facebook' => array( 'facebook', 'Facebook' ), 'aw_x' => array( 'x-brand', 'X' ), 'aw_youtube' => array( 'youtube', 'YouTube' ), 'aw_linkedin' => array( 'link', 'LinkedIn' ), 'aw_volunteer_url' => array( 'name', 'Volunteer' ), 'aw_adopt_url' => array( 'home', 'Adopt' ) ) as $k => $l ) {
+	foreach ( array( 'directoryweb_maps_url' => array( 'map-pin', 'Directions' ), 'directoryweb_instagram' => array( 'instagram', 'Instagram' ), 'directoryweb_facebook' => array( 'facebook', 'Facebook' ), 'directoryweb_x' => array( 'x-brand', 'X' ), 'directoryweb_youtube' => array( 'youtube', 'YouTube' ), 'directoryweb_linkedin' => array( 'link', 'LinkedIn' ), 'directoryweb_volunteer_url' => array( 'name', 'Volunteer' ), 'directoryweb_adopt_url' => array( 'home', 'Adopt' ) ) as $k => $l ) {
 		if ( $m( $k ) ) {
-			$rel    = 'noopener' . ( $m( 'aw_rel_nofollow' ) || get_post_meta( $id, 'aw_sponsored', true ) ? ' nofollow sponsored' : '' );
-			$links .= '<a class="kit-btn kit-btn--secondary kit-btn--sm" href="' . esc_url( $m( $k ) ) . '" rel="' . esc_attr( $rel ) . '" data-act="' . esc_attr( substr( $k, 3 ) ) . '">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</a>'; // data-act: analytics (aw-analytics.js)
-		} elseif ( 'aw_maps_url' === $k ) { // no map link yet: Directions stays, greyed out and not a link (owner, 15 Oct 2026)
+			$rel    = 'noopener' . ( $m( 'directoryweb_rel_nofollow' ) || get_post_meta( $id, 'directoryweb_sponsored', true ) ? ' nofollow sponsored' : '' );
+			$links .= '<a class="kit-btn kit-btn--secondary kit-btn--sm" href="' . esc_url( $m( $k ) ) . '" rel="' . esc_attr( $rel ) . '" data-act="' . esc_attr( substr( $k, 3 ) ) . '">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</a>'; // data-act: analytics (directoryweb-analytics.js)
+		} elseif ( 'directoryweb_maps_url' === $k ) { // no map link yet: Directions stays, greyed out and not a link (owner, 15 Oct 2026)
 			$links .= '<span class="kit-btn kit-btn--secondary kit-btn--sm" aria-disabled="true" data-act="maps_url">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</span>';
 		}
 	}
 	$photos = '';
-	foreach ( array_slice( array_filter( array_map( 'absint', explode( ',', $m( 'aw_gallery' ) ) ) ), 0, 6 ) as $pid ) {
+	foreach ( array_slice( array_filter( array_map( 'absint', explode( ',', $m( 'directoryweb_gallery' ) ) ) ), 0, 6 ) as $pid ) {
 		$cap     = trim( (string) wp_get_attachment_caption( $pid ) );
 		$cap     = $cap ? $cap : trim( (string) get_post_meta( $pid, '_wp_attachment_image_alt', true ) ); // the caption, else the description of the photo
-		$photos .= '<figure><div class="aw-org-photo">' . wp_get_attachment_image( $pid, 'medium_large', false, array( 'loading' => 'lazy' ) ) . '</div>' . ( $cap ? '<figcaption>' . esc_html( $cap ) . '</figcaption>' : '' ) . '</figure>';
+		$photos .= '<figure><div class="directoryweb-org-photo">' . wp_get_attachment_image( $pid, 'medium_large', false, array( 'loading' => 'lazy' ) ) . '</div>' . ( $cap ? '<figcaption>' . esc_html( $cap ) . '</figcaption>' : '' ) . '</figure>';
 	}
 	$facts = '';
 	$svc   = directoryweb_listing_service_names( $id ); // the fixed services list, as tags
 	// Contact details as rows (the number, address or link), and the details most people look for say when they are missing
 	// (owner, 15 Oct 2026): "… not available yet", with a link to suggest an update (the Report form).
-	$rel     = 'noopener' . ( $m( 'aw_rel_nofollow' ) || get_post_meta( $id, 'aw_sponsored', true ) ? ' nofollow sponsored' : '' );
+	$rel     = 'noopener' . ( $m( 'directoryweb_rel_nofollow' ) || get_post_meta( $id, 'directoryweb_sponsored', true ) ? ' nofollow sponsored' : '' );
 	$phones  = directoryweb_listing_phones( $id ); // the Phone numbers list
 	$hours   = directoryweb_org_hours_html( directoryweb_listing_hours( $id ) ); // the Opening hours by day list
 	$contact = array(
-		'aw_phone'   => array( 'phone', 1 < count( $phones ) ? 'Phone numbers' : 'Phone', directoryweb_org_phones_html( $phones, $id ) ),
-		'aw_email'   => array( 'mail', 'Email', directoryweb_org_two_values( $id, 'aw_email', 'email', $rel ) ),
-		'aw_website' => array( 'link', 'Website', directoryweb_org_two_values( $id, 'aw_website', 'website', $rel ) ),
+		'directoryweb_phone'   => array( 'phone', 1 < count( $phones ) ? 'Phone numbers' : 'Phone', directoryweb_org_phones_html( $phones, $id ) ),
+		'directoryweb_email'   => array( 'mail', 'Email', directoryweb_org_two_values( $id, 'directoryweb_email', 'email', $rel ) ),
+		'directoryweb_website' => array( 'link', 'Website', directoryweb_org_two_values( $id, 'directoryweb_website', 'website', $rel ) ),
 	);
-	$na      = array( 'aw_phone' => 'Phone number not available yet', 'aw_email' => 'Email address not available yet', 'aw_website' => 'Website not available yet', 'aw_area' => 'Address not available yet', 'aw_hours' => 'Opening hours not available yet', 'aw_services' => 'Services not available yet' );
-	$field   = array( 'aw_phone' => 'phone', 'aw_email' => 'email', 'aw_area' => 'address', 'aw_hours' => 'hours' ); // the Contact form's Field
-	$suggest = fn( $k ) => function_exists( 'kits_report_url' ) ? '<a class="aw-org-fact-note" href="' . esc_url( kits_report_url( $id, $field[ $k ] ?? '' ) ) . '" rel="nofollow">Suggest an update</a>' : '';
-	$missing = fn( $k ) => '<span class="aw-org-fact-na">' . esc_html( $na[ $k ] ) . '</span>' . $suggest( $k );
+	$na      = array( 'directoryweb_phone' => 'Phone number not available yet', 'directoryweb_email' => 'Email address not available yet', 'directoryweb_website' => 'Website not available yet', 'directoryweb_area' => 'Address not available yet', 'directoryweb_hours' => 'Opening hours not available yet', 'directoryweb_services' => 'Services not available yet' );
+	$field   = array( 'directoryweb_phone' => 'phone', 'directoryweb_email' => 'email', 'directoryweb_area' => 'address', 'directoryweb_hours' => 'hours' ); // the Contact form's Field
+	$suggest = fn( $k ) => '';
+	$missing = fn( $k ) => '<span class="directoryweb-org-fact-na">' . esc_html( $na[ $k ] ) . '</span>' . $suggest( $k );
 	$facts   = '';
 	foreach ( $contact as $k => $c ) {
-		$facts .= '<div class="aw-org-fact"><dt><span class="aw-org-fact-ico">' . directoryweb_icon( $c[0] ) . '</span>' . esc_html( $c[1] ) . '</dt><dd>' . ( '' !== $c[2] ? $c[2] : $missing( $k ) ) . '</dd></div>';
+		$facts .= '<div class="directoryweb-org-fact"><dt><span class="directoryweb-org-fact-ico">' . directoryweb_icon( $c[0] ) . '</span>' . esc_html( $c[1] ) . '</dt><dd>' . ( '' !== $c[2] ? $c[2] : $missing( $k ) ) . '</dd></div>';
 	}
-	$icons = array( 'aw_g_rating' => 'star', 'aw_services' => 'check', 'aw_animals' => 'heart', 'aw_area' => 'map-pin', 'aw_founded' => 'calendar', 'aw_head' => 'name', 'aw_registration' => 'research', 'aw_reg_type' => 'research', 'aw_areas_served' => 'map-pin', 'aw_hours' => 'clock', 'aw_languages' => 'world' );
-	$rows  = array( 'aw_g_rating' => 'On Google', 'aw_services' => 'Services', 'aw_animals' => directoryweb_label( 'animals' ), 'aw_area' => 'Location', 'aw_areas_served' => 'Areas served', 'aw_founded' => 'Established', 'aw_head' => 'Head of the organisation', 'aw_reg_type' => 'Registered as', 'aw_registration' => 'Registration', 'aw_hours' => 'Opening hours', 'aw_languages' => 'Languages' );
+	$icons = array( 'directoryweb_g_rating' => 'star', 'directoryweb_services' => 'check', 'directoryweb_animals' => 'heart', 'directoryweb_area' => 'map-pin', 'directoryweb_founded' => 'calendar', 'directoryweb_head' => 'name', 'directoryweb_registration' => 'research', 'directoryweb_reg_type' => 'research', 'directoryweb_areas_served' => 'map-pin', 'directoryweb_hours' => 'clock', 'directoryweb_languages' => 'world' );
+	$rows  = array( 'directoryweb_g_rating' => 'On Google', 'directoryweb_services' => 'Services', 'directoryweb_animals' => directoryweb_label( 'animals' ), 'directoryweb_area' => 'Location', 'directoryweb_areas_served' => 'Areas served', 'directoryweb_founded' => 'Established', 'directoryweb_head' => 'Head of the organisation', 'directoryweb_reg_type' => 'Registered as', 'directoryweb_registration' => 'Registration', 'directoryweb_hours' => 'Opening hours', 'directoryweb_languages' => 'Languages' );
 	/**
 	 * Filters the organisation facts printed on the listing: meta key => label, in order (a key with no icon below uses
 	 * the research icon). A site adds its own registration or accreditation rows here; the value is the meta's.
@@ -308,18 +308,18 @@ function directoryweb_block_org_details( $a, $id ) {
 	$rows = (array) apply_filters( 'directoryweb_org_facts', $rows, $id );
 	foreach ( $rows as $k => $label ) {
 		$icons[ $k ] = $icons[ $k ] ?? 'research';
-		if ( 'aw_hours' === $k ) { // the hours table, from the list only
-			$facts .= '<div class="aw-org-fact' . ( $hours ? ' aw-org-fact--wide' : '' ) . '"><dt><span class="aw-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . ( $hours ? $hours : $missing( $k ) ) . '</dd></div>';
-		} elseif ( $m( $k ) || ( 'aw_services' === $k && $svc ) ) {
+		if ( 'directoryweb_hours' === $k ) { // the hours table, from the list only
+			$facts .= '<div class="directoryweb-org-fact' . ( $hours ? ' directoryweb-org-fact--wide' : '' ) . '"><dt><span class="directoryweb-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . ( $hours ? $hours : $missing( $k ) ) . '</dd></div>';
+		} elseif ( $m( $k ) || ( 'directoryweb_services' === $k && $svc ) ) {
 			$note = '';
-			if ( 'aw_services' === $k && $m( 'aw_services_source' ) ) { // who said so, and when
-				$note = '<span class="aw-org-fact-note">As stated by ' . esc_html( 'organisation' === $m( 'aw_services_source' ) ? 'the organisation' : $m( 'aw_services_source' ) ) . ( $m( 'aw_services_on' ) ? ', ' . directoryweb_date( $m( 'aw_services_on' ), null, 'aw-date' ) : '' ) . '</span>';
+			if ( 'directoryweb_services' === $k && $m( 'directoryweb_services_source' ) ) { // who said so, and when
+				$note = '<span class="directoryweb-org-fact-note">As stated by ' . esc_html( 'organisation' === $m( 'directoryweb_services_source' ) ? 'the organisation' : $m( 'directoryweb_services_source' ) ) . ( $m( 'directoryweb_services_on' ) ? ', ' . directoryweb_date( $m( 'directoryweb_services_on' ), null, 'directoryweb-date' ) : '' ) . '</span>';
 			}
-			$val = 'aw_g_rating' === $k ? $m( 'aw_g_rating' ) . ' out of 5' . ( $m( 'aw_g_reviews' ) ? ' (' . number_format_i18n( (int) $m( 'aw_g_reviews' ) ) . ' reviews)' : '' ) : ( 'aw_area' === $k && $m( 'aw_address' ) ? $m( 'aw_address' ) : ( 'aw_area' === $k && function_exists( 'directoryweb_listing_place' ) ? directoryweb_listing_location_text( $m( 'aw_area' ), directoryweb_listing_place( $id ), $m( 'aw_pincode' ) ) : $m( $k ) ) );
-			$shown  = 'aw_services' === $k && $svc ? '<span class="kit-tags aw-org-services">' . implode( '', array_map( fn( $n ) => '<span class="kit-tag kit-tag--type">' . esc_html( $n ) . '</span>', $svc ) ) . '</span>' : esc_html( $val );
-			$facts .= '<div class="aw-org-fact"><dt><span class="aw-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . $shown . $note . '</dd></div>';
+			$val = 'directoryweb_g_rating' === $k ? $m( 'directoryweb_g_rating' ) . ' out of 5' . ( $m( 'directoryweb_g_reviews' ) ? ' (' . number_format_i18n( (int) $m( 'directoryweb_g_reviews' ) ) . ' reviews)' : '' ) : ( 'directoryweb_area' === $k && $m( 'directoryweb_address' ) ? $m( 'directoryweb_address' ) : ( 'directoryweb_area' === $k && function_exists( 'directoryweb_listing_place' ) ? directoryweb_listing_location_text( $m( 'directoryweb_area' ), directoryweb_listing_place( $id ), $m( 'directoryweb_pincode' ) ) : $m( $k ) ) );
+			$shown  = 'directoryweb_services' === $k && $svc ? '<span class="kit-tags directoryweb-org-services">' . implode( '', array_map( fn( $n ) => '<span class="kit-tag kit-tag--type">' . esc_html( $n ) . '</span>', $svc ) ) . '</span>' : esc_html( $val );
+			$facts .= '<div class="directoryweb-org-fact"><dt><span class="directoryweb-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . $shown . $note . '</dd></div>';
 		} elseif ( isset( $na[ $k ] ) ) {
-			$facts .= '<div class="aw-org-fact"><dt><span class="aw-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . $missing( $k ) . '</dd></div>';
+			$facts .= '<div class="directoryweb-org-fact"><dt><span class="directoryweb-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . $missing( $k ) . '</dd></div>';
 		}
 	}
 	$extra = function_exists( 'sourceweb_enrich_profile_extras' ) ? sourceweb_enrich_profile_extras( $id ) : ''; // live Google block, signals, news mentions
@@ -327,23 +327,23 @@ function directoryweb_block_org_details( $a, $id ) {
 		return '';
 	}
 	if ( $photos ) {
-		directoryweb_use_style( 'aw-directory' ); // aw-org-gallery, aw-org-photo
+		directoryweb_use_style( 'directoryweb-directory' ); // directoryweb-org-gallery, directoryweb-org-photo
 	}
-	directoryweb_use_style( 'dw-listing' ); // aw-org-details, aw-org-facts, aw-org-phones
-	return '<section class="aw-org-details" aria-label="About the organisation">'
-		. ( $links ? '<div class="aw-org-details-links">' . $links . '</div>' : '' )
-		. ( $photos ? '<div class="aw-org-gallery">' . $photos . '</div>' : '' )
-		. ( $facts ? '<h2 class="aw-profile-h">Details</h2><dl class="aw-org-facts">' . $facts . '</dl>' : '' )
+	directoryweb_use_style( 'dw-listing' ); // directoryweb-org-details, directoryweb-org-facts, directoryweb-org-phones
+	return '<section class="directoryweb-org-details" aria-label="About the organisation">'
+		. ( $links ? '<div class="directoryweb-org-details-links">' . $links . '</div>' : '' )
+		. ( $photos ? '<div class="directoryweb-org-gallery">' . $photos . '</div>' : '' )
+		. ( $facts ? '<h2 class="directoryweb-profile-h">Details</h2><dl class="directoryweb-org-facts">' . $facts . '</dl>' : '' )
 		. $extra
 		. '</section>';
 }
 
 /**
  * An email or website: the value on the listing and, when the enrichment worker found a different one, that one beside
- * it. Each carries the small "unverified" mark while the listing holds two (aw_unverified).
+ * it. Each carries the small "unverified" mark while the listing holds two (directoryweb_unverified).
  *
  * @param int    $id   Listing ID.
- * @param string $key  aw_email or aw_website.
+ * @param string $key  directoryweb_email or directoryweb_website.
  * @param string $kind email or website.
  * @param string $rel  Link rel.
  * @return string
@@ -360,7 +360,7 @@ function directoryweb_org_two_values( $id, $key, $kind, $rel ) {
 			? '<a href="' . esc_url( 'mailto:' . $v ) . '" data-act="email">' . esc_html( $v ) . '</a>' . $mark
 			: '<a href="' . esc_url( $v ) . '" rel="' . esc_attr( $rel ) . '" data-act="website">' . esc_html( preg_replace( '#^https?://(www\\.)?|/$#', '', $v ) ) . '</a>' . $mark;
 	}
-	return 1 < count( $out ) ? '<ul class="aw-org-phones"><li>' . implode( '</li><li>', $out ) . '</li></ul>' : ( $out ? $out[0] : '' );
+	return 1 < count( $out ) ? '<ul class="directoryweb-org-phones"><li>' . implode( '</li><li>', $out ) . '</li></ul>' : ( $out ? $out[0] : '' );
 }
 
 /**
@@ -379,11 +379,11 @@ function directoryweb_org_phones_html( $phones, $lid = 0 ) {
 		}
 		$wa     = $p['whatsapp'] ? directoryweb_normalise_phone( $p['number'] ) : '';
 		$items .= '<li><a href="' . esc_url( $tel ) . '" data-act="phone">' . esc_html( $p['number'] ) . '</a>' . ( $lid && function_exists( 'directoryweb_unverified_mark' ) ? directoryweb_unverified_mark( $lid, $p['number'] ) : '' )
-			. ( '' !== $p['label'] ? ' <span class="aw-org-phones-label">' . esc_html( $p['label'] ) . '</span>' : '' )
-			. ( $wa && strlen( $wa ) > 5 ? ' <a class="aw-org-phones-wa" href="' . esc_url( 'https://wa.me/' . $wa ) . '" rel="noopener" data-act="whatsapp" aria-label="' . esc_attr( 'WhatsApp ' . $p['number'] ) . '">' . directoryweb_icon( 'brand-whatsapp' ) . 'WhatsApp</a>' : '' )
+			. ( '' !== $p['label'] ? ' <span class="directoryweb-org-phones-label">' . esc_html( $p['label'] ) . '</span>' : '' )
+			. ( $wa && strlen( $wa ) > 5 ? ' <a class="directoryweb-org-phones-wa" href="' . esc_url( 'https://wa.me/' . $wa ) . '" rel="noopener" data-act="whatsapp" aria-label="' . esc_attr( 'WhatsApp ' . $p['number'] ) . '">' . directoryweb_icon( 'brand-whatsapp' ) . 'WhatsApp</a>' : '' )
 			. '</li>';
 	}
-	return $items ? '<ul class="aw-org-phones">' . $items . '</ul>' : '';
+	return $items ? '<ul class="directoryweb-org-phones">' . $items . '</ul>' : '';
 }
 
 /**
@@ -406,10 +406,10 @@ function directoryweb_org_hours_html( $rows ) {
 	foreach ( DIRECTORYWEB_WEEKDAYS as $d ) {
 		if ( isset( $days[ $d ] ) ) {
 			$closed = array( 'Closed' ) === array_unique( $days[ $d ] );
-			$trs   .= '<tr' . ( $closed ? ' class="aw-org-hours-closed"' : '' ) . '><th scope="row">' . esc_html( $d ) . '</th><td>' . esc_html( implode( ', ', array_unique( $days[ $d ] ) ) ) . '</td></tr>';
+			$trs   .= '<tr' . ( $closed ? ' class="directoryweb-org-hours-closed"' : '' ) . '><th scope="row">' . esc_html( $d ) . '</th><td>' . esc_html( implode( ', ', array_unique( $days[ $d ] ) ) ) . '</td></tr>';
 		}
 	}
-	return '<table class="aw-org-hours"><caption class="screen-reader-text">Opening hours by day</caption><tbody>' . $trs . '</tbody></table>';
+	return '<table class="directoryweb-org-hours"><caption class="screen-reader-text">Opening hours by day</caption><tbody>' . $trs . '</tbody></table>';
 }
 
 // The description sits beside the logo with no heading of its own (owner, 20 Oct 2026; listing-template.php).

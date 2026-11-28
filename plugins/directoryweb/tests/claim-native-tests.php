@@ -33,7 +33,7 @@ $GLOBALS['hooks'] = array();
 function add_action( $tag, $fn, $prio = 10, $args = 1 ) { $GLOBALS['hooks'][ $tag ][] = array( $fn, $args ); }
 function do_action( $tag, ...$a ) { foreach ( $GLOBALS['hooks'][ $tag ] ?? array() as $h ) { $h[0]( ...array_slice( $a, 0, $h[1] ) ); } }
 function apply_filters( $tag, $v ) { return $v; }
-$GLOBALS['opts'] = array( 'admin_email' => 'owner@example.org', 'aw_ff_send_email' => '1' );
+$GLOBALS['opts'] = array( 'admin_email' => 'owner@example.org', 'directoryweb_ff_send_email' => '1' );
 function get_option( $k, $d = false ) { return $GLOBALS['opts'][ $k ] ?? $d; }
 $GLOBALS['mails'] = array();
 function wp_mail( $to, $subject, $body ) { $GLOBALS['mails'][] = compact( 'to', 'subject', 'body' ); return true; }
@@ -47,7 +47,7 @@ function sanitize_email( $s ) { return filter_var( trim( (string) $s ), FILTER_V
 function is_email( $s ) { return (bool) filter_var( $s, FILTER_VALIDATE_EMAIL ); }
 function esc_url_raw( $u ) { return filter_var( $u, FILTER_VALIDATE_URL ) ? $u : ''; }
 function directoryweb_claim_phone_ok( $v ) { $n = strlen( preg_replace( '/\D+/', '', $v ) ); return (bool) preg_match( '#^[0-9+()\-/ .]+$#', $v ) && $n >= 6 && $n <= 15; }
-function directoryweb_claim_clean( $k, $v ) { return 'aw_email' === $k ? sanitize_email( $v ) : esc_url_raw( $v ); }
+function directoryweb_claim_clean( $k, $v ) { return 'directoryweb_email' === $k ? sanitize_email( $v ) : esc_url_raw( $v ); }
 function directoryweb_claim_now( $l, $k, $p ) { return ''; }
 function wp_json_encode( $v ) { return json_encode( $v ); }
 function current_time( $t ) { return '2026-11-24 12:00:00'; }
@@ -81,8 +81,8 @@ $pass = 0; $fail = 0;
 function check( $ok, $name ) { global $pass, $fail; if ( $ok ) { $pass++; echo "  ok  $name\n"; } else { $fail++; echo "FAIL  $name\n"; } }
 
 // A published listing.
-$GLOBALS['posts'][1] = array( 'type' => 'aw_listing', 'status' => 'publish', 'title' => 'Paws Shelter' );
-$GLOBALS['posts'][2] = array( 'type' => 'aw_listing', 'status' => 'draft', 'title' => 'Draft' );
+$GLOBALS['posts'][1] = array( 'type' => 'directoryweb_listing', 'status' => 'publish', 'title' => 'Paws Shelter' );
+$GLOBALS['posts'][2] = array( 'type' => 'directoryweb_listing', 'status' => 'draft', 'title' => 'Draft' );
 $good = array( 'name' => 'Asha', 'email' => 'asha@example.org', 'role' => 'founder', 'l_phone' => '+91 98765 43210', 'l_website' => 'https://paws.example.org', 'l_services' => array( 'adoption', 'bogus' ) );
 
 echo "State table\n";
@@ -113,14 +113,14 @@ check( is_wp_error( $dup ) && 'directoryweb_claim_duplicate' === $dup->code, 'du
 echo "Transitions\n";
 $r = directoryweb_claim_transition( $id, 'revoked', 7 );
 check( is_wp_error( $r ) && 409 === $r->data['status'], 'pending -> revoked refused (409)' );
-check( ! get_post_meta( 1, 'aw_verified' ), 'listing not verified before approval' );
+check( ! get_post_meta( 1, 'directoryweb_verified' ), 'listing not verified before approval' );
 $r = directoryweb_claim_transition( $id, 'approved', 7, 'ok', array( 'phone', 'services', 'about' ) );
 check( true === $r, 'pending -> approved' );
-check( true === get_post_meta( 1, 'aw_verified' ) && '2026-11-24' === get_post_meta( 1, 'aw_verified_on' ), 'approval verifies the listing' );
+check( true === get_post_meta( 1, 'directoryweb_verified' ) && '2026-11-24' === get_post_meta( 1, 'directoryweb_verified_on' ), 'approval verifies the listing' );
 check( array( 'phones=+91 98765 43210', 'l_services=adoption' ) === $GLOBALS['applied'], 'only ticked and proposed fields applied (about was not proposed)' );
 check( is_wp_error( directoryweb_claim_transition( $id, 'approved', 7 ) ), 'cannot approve twice' );
 check( true === directoryweb_claim_transition( $id, 'revoked', 7, 'lost contact' ), 'approved -> revoked' );
-check( false === get_post_meta( 1, 'aw_verified' ) && true === get_post_meta( 1, 'aw_needs_reverify' ), 'revoke removes verified mark, flags re-verify' );
+check( false === get_post_meta( 1, 'directoryweb_verified' ) && true === get_post_meta( 1, 'directoryweb_needs_reverify' ), 'revoke removes verified mark, flags re-verify' );
 check( true === directoryweb_claim_transition( $id, 'pending', 7 ), 'revoked -> pending (re-opened)' );
 check( true === directoryweb_claim_transition( $id, 'rejected', 7 ), 'pending -> rejected' );
 $hist = directoryweb_claim_get( $id )['history'];
@@ -129,7 +129,7 @@ check( null === directoryweb_claim_get( 1 ), 'a non-claim post is not a native c
 
 echo "Limits\n";
 foreach ( array( 'b', 'c', 'd', 'e' ) as $i => $x ) {
-	$GLOBALS['posts'][ 10 + $i ] = array( 'type' => 'aw_listing', 'status' => 'publish', 'title' => "L$x" );
+	$GLOBALS['posts'][ 10 + $i ] = array( 'type' => 'directoryweb_listing', 'status' => 'publish', 'title' => "L$x" );
 	$res = directoryweb_claim_create( 10 + $i, array_merge( $good, array( 'email' => 'many@example.org' ) ) );
 }
 check( is_wp_error( $res ) && 'directoryweb_claim_limit' === $res->code, 'one email cannot hold more than ' . DIRECTORYWEB_CLAIM_MAX_OPEN_PER_EMAIL . ' open claims' );
@@ -139,7 +139,7 @@ $m = $GLOBALS['mails'];
 check( 1 === preg_match( '#Review it: https://example.test/wp-admin/post.php\?post=\d+&action=edit#', $m[1]['body'] ), 'owner email carries a working review link' );
 check( count( $m ) >= 2 && 'asha@example.org' === $m[0]['to'] && 'owner@example.org' === $m[1]['to'], 'claim creation emails claimant and site owner' );
 $GLOBALS['mails'] = array();
-$GLOBALS['posts'][30] = array( 'type' => 'aw_listing', 'status' => 'publish', 'title' => "Evil\r\nBcc: x@y.z" );
+$GLOBALS['posts'][30] = array( 'type' => 'directoryweb_listing', 'status' => 'publish', 'title' => "Evil\r\nBcc: x@y.z" );
 $eid = directoryweb_claim_create( 30, array_merge( $good, array( 'email' => 'eve@example.org' ) ) );
 check( false === strpbrk( $GLOBALS['mails'][0]['subject'], "\r\n" ), 'subject is header-safe (no CR/LF)' );
 $GLOBALS['mails'] = array();
@@ -149,8 +149,8 @@ $GLOBALS['mails'] = array();
 directoryweb_claim_transition( $eid, 'revoked', 7 );
 directoryweb_claim_transition( $eid, 'pending', 7 );
 check( 1 === count( $GLOBALS['mails'] ), 're-opening a claim sends no email (revoke did)' );
-$GLOBALS['mails'] = array(); $GLOBALS['opts']['aw_ff_send_email'] = '0';
-$GLOBALS['posts'][31] = array( 'type' => 'aw_listing', 'status' => 'publish', 'title' => 'Quiet' );
+$GLOBALS['mails'] = array(); $GLOBALS['opts']['directoryweb_ff_send_email'] = '0';
+$GLOBALS['posts'][31] = array( 'type' => 'directoryweb_listing', 'status' => 'publish', 'title' => 'Quiet' );
 directoryweb_claim_create( 31, array_merge( $good, array( 'email' => 'quiet@example.org' ) ) );
 check( 0 === count( $GLOBALS['mails'] ), 'no email while "Emails from forms and claims" is off' );
 

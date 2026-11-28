@@ -7,7 +7,7 @@
  *    district display names, labels.
  * 2. A scan of every runtime string (PHP strings by token, JS and JSON by value, readme.txt outside its changelog; comments
  *    are ignored because they may name a legacy data name) for the names of a country, its tax, registry and phone words, its
- *    currency and time zone, and the Animal Writes subject matter. Stored names (aw_* keys, aw_listing, field keys in
+ *    currency and time zone, and the Animal Writes subject matter. Stored names (directoryweb_* keys, directoryweb_listing, field keys in
  *    acf-json) are not wording and are not matched.
  *
  * Run: php plugins/directoryweb/tests/no-tenant-locale-test.php
@@ -61,7 +61,7 @@ chk( array( 12 => 'Alpha' ) === directoryweb_district_common_names(), 'a filter 
 $filters = array();
 $l = directoryweb_labels();
 chk( ! preg_match( '/animal|ngobase|UPI|helpline/i', implode( ' ', $l ) ), 'fresh: labels are neutral (' . implode( ' | ', $l ) . ')' );
-$GLOBALS['dw_meta'] = array( 5 => array( 'aw_verified' => '1' ) );
+$GLOBALS['dw_meta'] = array( 5 => array( 'directoryweb_verified' => '1' ) );
 chk( '' === directoryweb_claim_card_render( '<p>x</p>' ) && '<p>x</p>' === ( function () { $GLOBALS['dw_meta'] = array(); return directoryweb_claim_card_render( '<p>x</p>' ); } )(), 'the claim card helper hides the card on a verified listing only' );
 chk( ! preg_grep( '/animal-writes/', array_keys( $filters ) ), 'fresh: no hook on a site block name' );
 
@@ -125,8 +125,6 @@ foreach ( $it as $f ) {
 	}
 }
 chk( ! $bad, 'no country or site wording in the runtime strings' . ( $bad ? ': ' . implode( '; ', array_slice( $bad, 0, 12 ) ) : '' ) );
-$built = (string) file_get_contents( $root . '/build/index.js' );
-chk( ! preg_match( '/\+91|Kolkata|animalwrites|Animal Writes|AWBI|Darpan/i', $built ), 'the React build carries none of them' );
 
 echo $checks . ' checks, ' . count( $failed ) . " failed\n";
 exit( $failed ? 1 : 0 );

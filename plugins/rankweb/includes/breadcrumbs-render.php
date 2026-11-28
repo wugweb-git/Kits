@@ -92,7 +92,7 @@ function rankweb_breadcrumbs_html() {
  * @return bool
  */
 function rankweb_breadcrumbs_hidden() {
-	return function_exists( 'kits_page_options_apply' ) && function_exists( 'kits_option' ) && kits_page_options_apply() && 'hide' === kits_option( 'crumbs' );
+	return false;
 }
 
 /**

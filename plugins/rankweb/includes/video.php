@@ -239,9 +239,6 @@ function rankweb_video_sitemap_items(): array {
 	);
 	$out = array();
 	foreach ( array_map( 'intval', $ids ) as $id ) {
-		if ( function_exists( 'kits_preview_only_ids' ) && in_array( $id, (array) kits_preview_only_ids(), true ) ) {
-			continue;
-		}
 		$videos = array_values( array_filter( rankweb_video_get( $id ), fn( $v ) => '' !== trim( (string) ( $v['name'] ?? '' ) ) ) );
 		if ( ! $videos ) {
 			continue;

@@ -322,7 +322,7 @@ function rankweb_html_sitemap() {
 		$ids = array_values( array_diff( array_map( 'intval', $ids ), function_exists( 'rankweb_seo_preview_ids' ) ? array_map( 'intval', (array) rankweb_seo_preview_ids() ) : array() ) );
 		$out = array();
 		foreach ( $ids as $id ) {
-			if ( $noidx( $id ) || ( rankweb_is_type( $type, 'opportunity' ) && function_exists( 'kits_retention_state' ) && kits_retention_state( get_post( $id ) ) ) ) {
+			if ( $noidx( $id ) ) {
 				continue;
 			}
 			$out[] = array( get_permalink( $id ), $title( $id ) );
@@ -407,9 +407,6 @@ add_action( 'save_post', fn() => delete_transient( 'rankweb_html_sitemap' ) );
 add_shortcode(
 	'rankweb_html_sitemap',
 	function () {
-		if ( function_exists( 'kits_use_component_style' ) ) {
-			kits_use_component_style( 'rankweb-single' ); // rankweb-more-group, rankweb-more-head
-		}
 		return rankweb_html_sitemap();
 	}
 );

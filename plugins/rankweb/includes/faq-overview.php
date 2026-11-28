@@ -466,7 +466,7 @@ function rankweb_faq_admin_page() {
 	rankweb_ui_page( 'faq' );
 }
 
-/** The FAQ screen's body: notices, FAQ box on, the list, the counts. The classic page, for a site with no Kits Core; the shell screen is native (src/tools/faq.js) and reads GET rankweb/v1/faq. */
+/** The FAQ screen's body: notices, FAQ box on, the list, the counts. */
 function rankweb_faq_admin_body() {
 	if ( ! class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';

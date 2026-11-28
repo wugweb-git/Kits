@@ -4,7 +4,7 @@
 - Version: 1.9.4
 - Source: npm registry, `npm pack leaflet@1.9.4` (tarball integrity `sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==`)
 - Licence: BSD-2-Clause (see `LICENSE`)
-- Used by: the map picker on the listing edit screen (`includes/map-picker.php`, handle `aw-leaflet`)
+- Used by: the map picker on the listing edit screen (`includes/map-picker.php`, handle `directoryweb-leaflet`)
 
 Files are copied unchanged from the package's `dist/` folder (`leaflet.js` is the package's minified build) and its
 `LICENSE`. `leaflet.css` refers to the pictures in `images/`.

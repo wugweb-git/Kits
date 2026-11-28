@@ -3,7 +3,7 @@
  * RankWeb's admin screens: plain, server-rendered WordPress pages. rankweb_ui_page() calls rankweb_native_screen() here:
  * Dashboard (the counts, the tools, the real state of the site's search files), Insights (trends and gaps), Modules,
  * Settings (every tab, saved through rankweb_seo_settings_save()), FAQ, and the working tools (each in its own file).
- * Nothing here needs a script, Kits Core, Rank Math or any sibling plugin.
+ * Nothing here needs a script, Rank Math or any sibling plugin.
  *
  * @package rankweb
  */

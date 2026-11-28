@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return string
  */
 function directoryweb_post_type(): string {
-	$type = function_exists( 'apply_filters' ) ? apply_filters( 'directoryweb_post_type', 'aw_listing' ) : 'aw_listing'; // the stored type's name; new code asks here and never names it
-	return is_string( $type ) && '' !== $type ? $type : 'aw_listing';
+	$type = function_exists( 'apply_filters' ) ? apply_filters( 'directoryweb_post_type', 'directoryweb_listing' ) : 'directoryweb_listing'; // the stored type's name; new code asks here and never names it
+	return is_string( $type ) && '' !== $type ? $type : 'directoryweb_listing';
 }
 
 /**
@@ -28,11 +28,11 @@ function directoryweb_post_type(): string {
  * @return string
  */
 function directoryweb_meta_prefix(): string {
-	return 'aw_';
+	return 'directoryweb_';
 }
 
 /**
- * The listing meta: key => [ type, post types, description ], as Core's aw_meta_schema() gives it.
+ * The listing meta: key => [ type, post types, description ], as Core's directoryweb_meta_schema() gives it.
  *
  * @return array
  */
@@ -90,7 +90,7 @@ function directoryweb_meta_schema(): array {
 }
 
 /**
- * Sanitize a listing meta value by key (the rules Core's aw_sanitize_meta() had for these keys).
+ * Sanitize a listing meta value by key (the rules Core's directoryweb_sanitize_meta() had for these keys).
  *
  * @param mixed  $value Raw value.
  * @param string $key   Meta key.
@@ -314,10 +314,10 @@ function directoryweb_register_meta(): void {
 add_action( 'init', 'directoryweb_register_meta' );
 
 /*
- * Phone numbers and opening hours: the only source is the two lists (SCF repeaters aw_phones and aw_opening_hours),
+ * Phone numbers and opening hours: the only source is the two lists (SCF repeaters directoryweb_phones and directoryweb_opening_hours),
  * stored the way SCF stores a repeater: the row count under the key, each sub-field under "{key}_{row}_{name}", and the
  * field-key reference rows SCF writes. Read and written here straight from the meta, so the page, the schema, imports
- * and claims work with or without SCF. (The former single fields aw_phone, aw_whatsapp, aw_hours and aw_hours_spec were
+ * and claims work with or without SCF. (The former single fields directoryweb_phone, directoryweb_whatsapp, directoryweb_hours and directoryweb_hours_spec were
  * copied into these lists on 16 Oct 2026; their stored values are left in the database and nothing reads them.)
  */
 
@@ -326,12 +326,12 @@ const DIRECTORYWEB_WEEKDAYS = array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday
 
 /** Sub-fields of the two lists: name => SCF field key (the keys of the SCF groups, unchanged). */
 const DIRECTORYWEB_LIST_FIELDS = array(
-	'aw_phones'        => array(
+	'directoryweb_phones'        => array(
 		'number'   => 'field_aw_listing_phones_number',
 		'label'    => 'field_aw_listing_phones_label',
 		'whatsapp' => 'field_aw_listing_phones_whatsapp',
 	),
-	'aw_opening_hours' => array(
+	'directoryweb_opening_hours' => array(
 		'day'    => 'field_aw_listing_opening_hours_day',
 		'open'   => 'field_aw_listing_opening_hours_open',
 		'close'  => 'field_aw_listing_opening_hours_close',
@@ -365,7 +365,7 @@ function directoryweb_phone_never_publish( $raw ) {
 }
 
 /**
- * A listing's phone numbers: [ [ number, label, whatsapp (bool) ], … ] from aw_phones.
+ * A listing's phone numbers: [ [ number, label, whatsapp (bool) ], … ] from directoryweb_phones.
  *
  * @param int $id Listing ID.
  * @return array
@@ -388,7 +388,7 @@ function directoryweb_listing_phones( $id ) {
 }
 
 /**
- * A listing's opening hours by day: [ [ day, open (H:i), close (H:i), closed (bool) ], … ] from aw_opening_hours, in
+ * A listing's opening hours by day: [ [ day, open (H:i), close (H:i), closed (bool) ], … ] from directoryweb_opening_hours, in
  * weekday order.
  *
  * @param int $id Listing ID.
@@ -425,7 +425,7 @@ function directoryweb_listing_hours( $id ) {
  * does when rows are taken out.
  *
  * @param int    $id   Listing ID.
- * @param string $key  aw_phones or aw_opening_hours.
+ * @param string $key  directoryweb_phones or directoryweb_opening_hours.
  * @param array  $rows Rows keyed by sub-field name (number/label/whatsapp, or day/open/close/closed).
  */
 function directoryweb_set_listing_list( $id, $key, array $rows ) {
@@ -563,7 +563,7 @@ function directoryweb_hours_rows_spec( $rows ) {
 
 /**
  * Daily: Claimed listings last checked more than DIRECTORYWEB_REVERIFY_DAYS ago, and listings whose accreditation date has passed
- * (the meta names a site gives in `directoryweb_expiry_meta_names`; none by default), are flagged for re-checking (the badge and trust line say so). Runs on Core's daily event (aw_daily), as before.
+ * (the meta names a site gives in `directoryweb_expiry_meta_names`; none by default), are flagged for re-checking (the badge and trust line say so). Runs on Core's daily event (directoryweb_daily), as before.
  */
 function directoryweb_flag_reverify() {
 	$p      = directoryweb_meta_prefix();
@@ -623,4 +623,4 @@ function directoryweb_flag_reverify() {
 		}
 	}
 }
-add_action( 'aw_daily', 'directoryweb_flag_reverify' );
+add_action( 'directoryweb_daily', 'directoryweb_flag_reverify' );

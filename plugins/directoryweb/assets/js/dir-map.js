@@ -6,7 +6,7 @@
 ( function () {
 	'use strict';
 	var cfg = window.awDirMap;
-	var tools = document.querySelector( '.aw-dir-tools' );
+	var tools = document.querySelector( '.directoryweb-dir-tools' );
 	if ( ! cfg || ! tools ) {
 		return;
 	}
@@ -18,11 +18,11 @@
 		return 'string' === typeof text[ key ] ? text[ key ] : fallback;
 	}
 	var filters = JSON.parse( tools.getAttribute( 'data-filters' ) || '{}' );
-	var mapBox = document.querySelector( '.aw-dir-map' );
-	var mapEl = mapBox.querySelector( '.aw-dir-map-canvas' );
-	var note = mapBox.querySelector( '.aw-dir-map-note' );
-	var near = document.getElementById( 'aw-near' );
-	var list = [ document.querySelector( '.aw-orgs' ), document.querySelector( '.wp-block-query-pagination' ) ].filter( Boolean );
+	var mapBox = document.querySelector( '.directoryweb-dir-map' );
+	var mapEl = mapBox.querySelector( '.directoryweb-dir-map-canvas' );
+	var note = mapBox.querySelector( '.directoryweb-dir-map-note' );
+	var near = document.getElementById( 'directoryweb-near' );
+	var list = [ document.querySelector( '.directoryweb-orgs' ), document.querySelector( '.wp-block-query-pagination' ) ].filter( Boolean );
 	var map = null;
 	var data = null;
 	var nearMarker = null;
@@ -71,9 +71,9 @@
 		b.addEventListener( 'click', function () { setView( b.getAttribute( 'data-view' ) ); } );
 	} );
 
-	/** A type icon (its kit-ico--type-{slug} CSS mask SVG, aw-type-icons.css) drawn in a white disc, as a map image. */
+	/** A type icon (its kit-ico--type-{slug} CSS mask SVG, directoryweb-type-icons.css) drawn in a white disc, as a map image. */
 	function iconImage( slug ) {
-		var span = document.querySelector( '.aw-dir-icons .kit-ico--type-' + ( window.CSS && CSS.escape ? CSS.escape( slug ) : slug ) );
+		var span = document.querySelector( '.directoryweb-dir-icons .kit-ico--type-' + ( window.CSS && CSS.escape ? CSS.escape( slug ) : slug ) );
 		var css = span ? getComputedStyle( span ).getPropertyValue( '--i' ).trim() : '';
 		var m = css.match( /^url\(\s*"(.*)"\s*\)$/ ) || css.match( /^url\(\s*'(.*)'\s*\)$/ ) || css.match( /^url\((.*)\)$/ );
 		return new Promise( function ( ok ) {
@@ -104,9 +104,9 @@
 
 	function popupHtml( p ) {
 		var type = ( data && data.types[ p.t ] ) || '';
-		return '<p class="aw-map-pop-name"><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a></p>' +
-			'<p class="aw-map-pop-meta">' + esc( [ type, p.d ].filter( Boolean ).join( ' · ' ) ) + '</p>' +
-			( Number( p.a ) ? '<p class="aw-map-pop-approx">' + esc( t( 'approx', 'Approximate location' ) ) + '</p>' : '' );
+		return '<p class="directoryweb-map-pop-name"><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a></p>' +
+			'<p class="directoryweb-map-pop-meta">' + esc( [ type, p.d ].filter( Boolean ).join( ' · ' ) ) + '</p>' +
+			( Number( p.a ) ? '<p class="directoryweb-map-pop-approx">' + esc( t( 'approx', 'Approximate location' ) ) + '</p>' : '' );
 	}
 
 	function openMap() {
@@ -191,13 +191,13 @@
 
 	/* ---------- Near me ---------- */
 
-	var openBtn = tools.querySelector( '.aw-near-open' );
-	var form = near.querySelector( '.aw-near-form' );
-	var out = near.querySelector( '.aw-near-results' );
-	var realPin = near.querySelector( '.aw-near-pin' ); // absent unless the site turned the PIN code lookup on
+	var openBtn = tools.querySelector( '.directoryweb-near-open' );
+	var form = near.querySelector( '.directoryweb-near-form' );
+	var out = near.querySelector( '.directoryweb-near-results' );
+	var realPin = near.querySelector( '.directoryweb-near-pin' ); // absent unless the site turned the PIN code lookup on
 	var pin = realPin || { value: '', focus: function () {} };
 	var pinHint = realPin ? t( 'code_hint', ' Enter a postal code instead.' ) : '';
-	var km = near.querySelector( '.aw-near-km' );
+	var km = near.querySelector( '.directoryweb-near-km' );
 	var last = null;
 
 	openBtn.addEventListener( 'click', function () {
@@ -217,24 +217,24 @@
 		var types = res.types || {};
 		var html = '';
 		if ( res.count ) {
-			html += '<p class="aw-near-head">' + res.count + ' within ' + res.km + ' km' + ( res.origin ? ' of ' + esc( res.origin ) : '' ) + ', nearest first' + ( res.count > 50 ? ' (first 50)' : '' ) + '.</p><ol class="aw-near-list">';
+			html += '<p class="directoryweb-near-head">' + res.count + ' within ' + res.km + ' km' + ( res.origin ? ' of ' + esc( res.origin ) : '' ) + ', nearest first' + ( res.count > 50 ? ' (first 50)' : '' ) + '.</p><ol class="directoryweb-near-list">';
 			res.results.forEach( function ( p ) {
 				var approx = 'locality' === p.p || 'pin' === p.p;
-				html += '<li><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a> <span class="aw-near-km-val">' + ( approx ? '~' : '' ) + p.km + ' km</span><br><span class="aw-near-meta">' + esc( [ types[ p.t ], p.d ].filter( Boolean ).join( ' · ' ) ) + '</span></li>';
+				html += '<li><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a> <span class="directoryweb-near-km-val">' + ( approx ? '~' : '' ) + p.km + ' km</span><br><span class="directoryweb-near-meta">' + esc( [ types[ p.t ], p.d ].filter( Boolean ).join( ' · ' ) ) + '</span></li>';
 			} );
 			html += '</ol>';
 		} else {
-			html += '<p class="aw-near-head">None within ' + res.km + ' km' + ( res.origin ? ' of ' + esc( res.origin ) : '' ) + '.</p>';
+			html += '<p class="directoryweb-near-head">None within ' + res.km + ' km' + ( res.origin ? ' of ' + esc( res.origin ) : '' ) + '.</p>';
 		}
 		if ( res.in_district && res.in_district.length ) {
-			html += '<p class="aw-near-head">' + esc( t( 'in_area', 'In your area (location approximate)' ) ) + ( res.in_district_count > res.in_district.length ? ': first ' + res.in_district.length + ' of ' + res.in_district_count : '' ) + '</p><ul class="aw-near-list">';
+			html += '<p class="directoryweb-near-head">' + esc( t( 'in_area', 'In your area (location approximate)' ) ) + ( res.in_district_count > res.in_district.length ? ': first ' + res.in_district.length + ' of ' + res.in_district_count : '' ) + '</p><ul class="directoryweb-near-list">';
 			res.in_district.forEach( function ( p ) {
-				html += '<li><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a><br><span class="aw-near-meta">' + esc( [ types[ p.t ], p.d ].filter( Boolean ).join( ' · ' ) ) + '</span></li>';
+				html += '<li><a href="' + esc( p.u ) + '">' + esc( p.n ) + '</a><br><span class="directoryweb-near-meta">' + esc( [ types[ p.t ], p.d ].filter( Boolean ).join( ' · ' ) ) + '</span></li>';
 			} );
 			html += '</ul>';
 		}
 		if ( res.district && res.district.url ) {
-			html += '<p class="aw-near-fallback"><a href="' + esc( res.district.url ) + '">' + esc( t( 'all_in', 'All organisations in {name}' ) ).replace( '{name}', function () { return esc( res.district.name ); } ) + ( res.district.count ? ' (' + res.district.count + ')' : '' ) + '</a></p>';
+			html += '<p class="directoryweb-near-fallback"><a href="' + esc( res.district.url ) + '">' + esc( t( 'all_in', 'All organisations in {name}' ) ).replace( '{name}', function () { return esc( res.district.name ); } ) + ( res.district.count ? ' (' + res.district.count + ')' : '' ) + '</a></p>';
 		}
 		out.innerHTML = html;
 		if ( map && window.maplibregl ) {
@@ -264,8 +264,8 @@
 	// nearest at once; { pin: 1 } (location refused there) puts the cursor in the postal code field. Read once, then cleared.
 	var handed = null;
 	try {
-		handed = JSON.parse( sessionStorage.getItem( 'aw_near' ) || 'null' );
-		sessionStorage.removeItem( 'aw_near' );
+		handed = JSON.parse( sessionStorage.getItem( 'directoryweb_near' ) || 'null' );
+		sessionStorage.removeItem( 'directoryweb_near' );
 	} catch ( e ) {}
 	if ( handed && '#near-me' === window.location.hash && ! near.hidden ) {
 		if ( handed.lat && handed.lng ) {
@@ -276,13 +276,13 @@
 		}
 	}
 
-	near.querySelector( '.aw-near-locate' ).addEventListener( 'click', function () {
+	near.querySelector( '.directoryweb-near-locate' ).addEventListener( 'click', function () {
 		if ( ! navigator.geolocation ) {
 			out.textContent = 'Your browser cannot share your location.' + pinHint;
 			return;
 		}
 		var btn = this;
-		btn.setAttribute( 'aria-busy', 'true' ); // loading state (aw-directory.css); the words go to the live region
+		btn.setAttribute( 'aria-busy', 'true' ); // loading state (directoryweb-directory.css); the words go to the live region
 		out.textContent = 'Detecting location…';
 		navigator.geolocation.getCurrentPosition( function ( pos ) {
 			btn.removeAttribute( 'aria-busy' );

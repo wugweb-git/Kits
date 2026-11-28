@@ -5,7 +5,7 @@
  * - The list stays the default on every Directory view (all, state, district, district × type, ?tag= filters); a
  *   List / Map switch above it shows the same organisations on a map (MapLibre GL with OpenStreetMap data from
  *   OpenFreeMap: no key, no Google), clustered, one marker per listing with its type icon, a popup with name, type,
- *   district and a link. Points: the listing's own Google Maps location (aw_lat / aw_lng), else the geocoded point
+ *   district and a link. Points: the listing's own Google Maps location (directoryweb_lat / directoryweb_lng), else the geocoded point
  *   (geocode.php), shown as approximate unless it was a street match. Listings with no point are counted, not shown.
  * - Near me: the visitor's location (asked only when they press the button) or, where a site supports it, a postal code
  *   (the filters directoryweb_near_from_code and directoryweb_near_code_input; the district centre is the starting point) → listings within 5 / 10 / 25 / 50 km, nearest first.
@@ -28,7 +28,7 @@ const DIRECTORYWEB_DIR_STYLE   = 'https://tiles.openfreemap.org/styles/liberty';
 
 /**
  * A district's centre [lat, lng] by LGD district code, from the file the `directoryweb_district_centroids_file`
- * filter names (JSON code => [lat, lng]; the plugin ships none). The same as Core's aw_district_centroid(), which read this file too.
+ * filter names (JSON code => [lat, lng]; the plugin ships none). The same as Core's directoryweb_district_centroid(), which read this file too.
  *
  * @param int|string $code LGD district code.
  * @return array|null
@@ -62,18 +62,18 @@ function directoryweb_district_km( $a, $b ) {
 
 /**
  * Every published listing as a compact row, cached: [id, lat|null, lng|null, approx 0/1, primary type slug, name,
- * district name, path, state codes, district codes, tag slugs, claimed 0/1 (aw_verified), precision (own, address,
+ * district name, path, state codes, district codes, tag slugs, claimed 0/1 (directoryweb_verified), precision (own, address,
  * locality, pin, district), Verified 0/1 (government documents)].
  */
 function directoryweb_dir_points_all() {
-	$all = get_transient( 'aw_dir_points' );
+	$all = get_transient( 'directoryweb_dir_points' );
 	if ( is_array( $all ) ) {
 		return $all;
 	}
 	$all = array();
-	$ids = get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'orderby' => 'title', 'order' => 'ASC' ) );
+	$ids = get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'orderby' => 'title', 'order' => 'ASC' ) );
 	update_meta_cache( 'post', $ids );
-	update_object_term_cache( $ids, 'aw_listing' );
+	update_object_term_cache( $ids, 'directoryweb_listing' );
 	$type_slugs = directoryweb_listing_type_slugs();
 	foreach ( $ids as $id ) {
 		$pt                 = function_exists( 'directoryweb_geo_point' ) ? directoryweb_geo_point( $id ) : null;
@@ -93,16 +93,16 @@ function directoryweb_dir_points_all() {
 			$st,
 			$dt,
 			$tags,
-			'1' === (string) get_post_meta( $id, 'aw_verified', true ) ? 1 : 0,
+			'1' === (string) get_post_meta( $id, 'directoryweb_verified', true ) ? 1 : 0,
 			$pt ? (string) $pt[2] : '',
-			'' !== (string) get_post_meta( $id, 'aw_gov_verified_on', true ) ? 1 : 0,
+			'' !== (string) get_post_meta( $id, 'directoryweb_gov_verified_on', true ) ? 1 : 0,
 		);
 	}
-	set_transient( 'aw_dir_points', $all, 12 * HOUR_IN_SECONDS );
+	set_transient( 'directoryweb_dir_points', $all, 12 * HOUR_IN_SECONDS );
 	return $all;
 }
 
-add_action( 'save_post_aw_listing', fn() => delete_transient( 'aw_dir_points' ) );
+add_action( 'save_post_aw_listing', fn() => delete_transient( 'directoryweb_dir_points' ) );
 
 /**
  * The rows matching a Directory view's filters.
@@ -243,7 +243,7 @@ function directoryweb_dir_near( WP_REST_Request $r ) {
 			return $found;
 		}
 		if ( ! is_array( $found ) ) {
-			return new WP_Error( 'aw_pin', 'Search by postal code is not available.', array( 'status' => 400 ) );
+			return new WP_Error( 'directoryweb_pin', 'Search by postal code is not available.', array( 'status' => 400 ) );
 		}
 		$lat          = (float) $found['lat'];
 		$lng          = (float) $found['lng'];
@@ -259,7 +259,7 @@ function directoryweb_dir_near( WP_REST_Request $r ) {
 		$b = apply_filters( 'directoryweb_near_bounds', array( -90, 90, -180, 180 ) );
 		$b = is_array( $b ) && 4 === count( $b ) ? array_map( 'floatval', array_values( $b ) ) : array( -90.0, 90.0, -180.0, 180.0 );
 		if ( $lat < $b[0] || $lat > $b[1] || $lng < $b[2] || $lng > $b[3] || ( 0.0 === $lat && 0.0 === $lng ) ) {
-			return new WP_Error( 'aw_where', 'That location is outside the area this directory covers.', array( 'status' => 400 ) );
+			return new WP_Error( 'directoryweb_where', 'That location is outside the area this directory covers.', array( 'status' => 400 ) );
 		}
 	}
 	// The nearest district (by centre): the PIN's own district, else the closest centre to the point.
@@ -319,7 +319,7 @@ function directoryweb_dir_near( WP_REST_Request $r ) {
 /** The current Directory view's filters, for the browser. */
 function directoryweb_dir_view_filters() {
 	$place = directoryweb_current_place();
-	$type  = (string) get_query_var( 'aw_dir_type' );
+	$type  = (string) get_query_var( 'directoryweb_dir_type' );
 	if ( '' === $type ) {
 		$type = directoryweb_request_type();
 	}
@@ -335,13 +335,13 @@ function directoryweb_dir_view_filters() {
 	);
 }
 
-/** The view controls in the Directory toolbar (aw_block_result_head()): List / Map and Near me. */
+/** The view controls in the Directory toolbar (directoryweb_block_result_head()): List / Map and Near me. */
 function directoryweb_dir_tools_html() {
-	wp_enqueue_script( 'aw-dir-map' );
-	wp_enqueue_style( 'aw-dir-map' );
-	return '<div class="aw-dir-tools" data-filters="' . esc_attr( wp_json_encode( (object) directoryweb_dir_view_filters() ) ) . '">'
+	wp_enqueue_script( 'directoryweb-dir-map' );
+	wp_enqueue_style( 'directoryweb-dir-map' );
+	return '<div class="directoryweb-dir-tools" data-filters="' . esc_attr( wp_json_encode( (object) directoryweb_dir_view_filters() ) ) . '">'
 		. '<div class="kit-segment" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>'
-		. '<button type="button" class="kit-btn kit-btn--sm kit-btn--ghost kit-btn--ico-map-pin aw-near-open" aria-expanded="false" aria-controls="aw-near">Near me</button>'
+		. '<button type="button" class="kit-btn kit-btn--sm kit-btn--ghost kit-btn--ico-map-pin directoryweb-near-open" aria-expanded="false" aria-controls="directoryweb-near">Near me</button>'
 		. '</div>';
 }
 
@@ -349,18 +349,18 @@ function directoryweb_dir_tools_html() {
 function directoryweb_dir_panels_html() {
 	$icons = ''; // one icon per type; dir-map.js reads each one's picture (--i) for the map's markers
 	foreach ( directoryweb_listing_type_slugs() as $slug ) {
-		directoryweb_use_style( 'aw-type-icons' ); // the type pictures (aw-type-icons.css)
-		$icons .= directoryweb_icon( 'type-' . $slug, 'kit-ico--type' ); // as Core's aw_type_icon(): kit-ico--type keeps its 1em size, spacing and the text colour
+		directoryweb_use_style( 'directoryweb-type-icons' ); // the type pictures (directoryweb-type-icons.css)
+		$icons .= directoryweb_icon( 'type-' . $slug, 'kit-ico--type' ); // as Core's directoryweb_type_icon(): kit-ico--type keeps its 1em size, spacing and the text colour
 	}
-	return '<section id="aw-near" class="aw-near" hidden aria-label="Near me">'
-		. '<form class="aw-near-form"><button type="button" class="kit-btn aw-near-locate">Use my location</button>'
+	return '<section id="directoryweb-near" class="directoryweb-near" hidden aria-label="Near me">'
+		. '<form class="directoryweb-near-form"><button type="button" class="kit-btn directoryweb-near-locate">Use my location</button>'
 		. (string) apply_filters( 'directoryweb_near_code_input', '' )
-		. '<label class="screen-reader-text" for="aw-near-km">Distance</label><select id="aw-near-km" class="aw-near-km"><option value="5">Within 5 km</option><option value="10" selected>Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option></select>'
+		. '<label class="screen-reader-text" for="directoryweb-near-km">Distance</label><select id="directoryweb-near-km" class="directoryweb-near-km"><option value="5">Within 5 km</option><option value="10" selected>Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option></select>'
 		. '<button type="submit" class="kit-btn kit-btn--brand">Find</button></form>'
-		. '<p class="aw-near-note">Your location is used only to sort this list, in your browser and on this request; it is not stored.</p>'
-		. '<div class="aw-near-results" role="status" aria-live="polite"></div></section>'
-		. '<section class="aw-dir-map" hidden aria-label="Map"><p class="aw-dir-map-note"></p><div class="aw-dir-map-canvas" aria-hidden="true"></div></section>'
-		. '<div class="aw-dir-icons" hidden>' . $icons . '</div>';
+		. '<p class="directoryweb-near-note">Your location is used only to sort this list, in your browser and on this request; it is not stored.</p>'
+		. '<div class="directoryweb-near-results" role="status" aria-live="polite"></div></section>'
+		. '<section class="directoryweb-dir-map" hidden aria-label="Map"><p class="directoryweb-dir-map-note"></p><div class="directoryweb-dir-map-canvas" aria-hidden="true"></div></section>'
+		. '<div class="directoryweb-dir-icons" hidden>' . $icons . '</div>';
 }
 
 /**
@@ -376,7 +376,7 @@ function directoryweb_render_map_block( $attributes = array() ): string {
 	$near_me  = ! isset( $attributes['showNearMe'] ) || ! empty( $attributes['showNearMe'] );
 	$height   = ! empty( $attributes['height'] ) ? esc_attr( $attributes['height'] ) : '500px';
 
-	$custom_attrs = ' data-radius="' . esc_attr( $radius ) . '" data-zoom="' . esc_attr( $zoom ) . '" data-near-me="' . ( $near_me ? '1' : '0' ) . '" style="--aw-map-height:' . esc_attr( $height ) . ';"';
+	$custom_attrs = ' data-radius="' . esc_attr( $radius ) . '" data-zoom="' . esc_attr( $zoom ) . '" data-near-me="' . ( $near_me ? '1' : '0' ) . '" style="--directoryweb-map-height:' . esc_attr( $height ) . ';"';
 
 	return '<div class="directoryweb-block-map' . esc_attr( $align ) . '"' . $custom_attrs . '>'
 		. directoryweb_dir_tools_html()
@@ -472,10 +472,10 @@ add_action(
 	'wp_enqueue_scripts',
 	function () {
 		$base = plugin_dir_url( __DIR__ ) . 'assets/';
-		wp_register_script( 'aw-dir-map', $base . 'js/dir-map.js', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( dirname( __DIR__ ) . '/assets/js/dir-map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		wp_register_style( 'aw-dir-map', $base . 'css/dir-map.css', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( dirname( __DIR__ ) . '/assets/css/dir-map.css' ) );
+		wp_register_script( 'directoryweb-dir-map', $base . 'js/dir-map.js', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( dirname( __DIR__ ) . '/assets/js/dir-map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_style( 'directoryweb-dir-map', $base . 'css/dir-map.css', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( dirname( __DIR__ ) . '/assets/css/dir-map.css' ) );
 		wp_localize_script(
-			'aw-dir-map',
+			'directoryweb-dir-map',
 			'awDirMap',
 			array(
 				'points' => rest_url( 'aw/v1/dir-points' ),

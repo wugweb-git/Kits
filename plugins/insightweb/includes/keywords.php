@@ -2,7 +2,6 @@
 /**
  * The keyword table and its rules (wp_insightweb_keywords and wp_insightweb_kw_map, option insightweb_kw_db), loaded once. InsightWeb's
  * Search Insights and SourceWeb's Keywords, policy and workers share them; RankWeb reads them when they are there.
- * Moved from Kits Core on 18 Nov 2026 with the same table, option and function names.
  *
  * Reached from insightweb.php, from the bootstrap (when the earlier Core plugin or RankWeb's bridge loads Search Insights
  * without the InsightWeb plugin) and from SourceWeb's main file. The guard stops a second load from another path.

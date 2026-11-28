@@ -33,7 +33,7 @@ add_action( 'init', 'directoryweb_register_listing_finder_block' );
 function directoryweb_listing_finder_render( $attributes = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found
 	if ( function_exists( 'directoryweb_use_style' ) ) {
 		directoryweb_use_style( 'dw-listing' );
-		directoryweb_use_style( 'aw-directory' );
+		directoryweb_use_style( 'directoryweb-directory' );
 	}
 
 	$listing = function_exists( 'directoryweb_form_page_listing' ) ? directoryweb_form_page_listing() : null;
@@ -43,7 +43,7 @@ function directoryweb_listing_finder_render( $attributes = array() ) { // phpcs:
 		$stepper = function_exists( 'directoryweb_claim_stepper' ) && ! ( function_exists( 'directoryweb_claim_native_active' ) && directoryweb_claim_native_active() ) ? directoryweb_claim_stepper( 1 ) : '';
 		$form    = function_exists( 'directoryweb_claim_form' ) ? directoryweb_claim_form( $listing ) : '';
 
-		return '<div class="aw-form-page aw-claim-page" id="claim">'
+		return '<div class="directoryweb-form-page directoryweb-claim-page" id="claim">'
 			. $summary
 			. $stepper
 			. $form
@@ -52,7 +52,7 @@ function directoryweb_listing_finder_render( $attributes = array() ) { // phpcs:
 
 	$finder = function_exists( 'directoryweb_claim_finder' ) ? directoryweb_claim_finder() : '';
 
-	return '<div class="aw-form-page aw-claim-finder-page" id="claim">'
+	return '<div class="directoryweb-form-page directoryweb-claim-finder-page" id="claim">'
 		. $finder
 		. '</div>';
 }

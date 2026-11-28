@@ -149,57 +149,12 @@ add_action( 'shutdown', 'insightweb_si_srv_count', 0 );
  * @return array{status:string,kinds:array<string,int>,top:array<string,int>}
  */
 function insightweb_si_srv_php_errors( string $ymd ): array {
-	$out = array(
+	unset( $ymd ); // the server's error log is not read: the status stays "not found".
+	return array(
 		'status' => 'not_found',
 		'kinds'  => array(),
 		'top'    => array(),
 	);
-	if ( ! function_exists( 'kits_error_count_resolve' ) ) {
-		return $out;
-	}
-	$tz    = wp_timezone();
-	$start = ( new DateTimeImmutable( $ymd . ' 00:00:00', $tz ) )->getTimestamp();
-	$end   = $start + DAY_IN_SECONDS;
-	$res   = kits_error_count_resolve( kits_error_count_php_candidates() );
-	if ( ! $res['files'] ) {
-		$out['status'] = $res['unreadable'] ? 'unreadable' : 'not_found';
-		return $out;
-	}
-	$kinds = array();
-	$top   = array();
-	foreach ( $res['files'] as $f ) {
-		if ( (int) filemtime( $f ) < $start ) {
-			continue;
-		}
-		kits_error_count_each_line(
-			$f,
-			function ( $line ) use ( $start, $end, &$kinds, &$top ) {
-				if ( '[' !== substr( $line, 0, 1 ) || ! preg_match( '/^\[([^\]]+)\]\s*(.*)$/', $line, $m ) ) {
-					return;
-				}
-				$t = (int) strtotime( $m[1] );
-				if ( $t < $start || $t >= $end ) {
-					return;
-				}
-				$msg = $m[2];
-				if ( preg_match( '/^PHP (Fatal error|Parse error|Warning|Notice|Deprecated):\s*(.*)$/', $msg, $k ) ) {
-					$kind = $k[1];
-					$msg  = $k[2];
-				} elseif ( 0 === strpos( $msg, 'WordPress database error' ) ) {
-					$kind = 'Database error';
-					$msg  = preg_replace( '/^WordPress database error\s*| made by .*$/', '', $msg ); // drop the label and the call stack.
-				} else {
-					$kind = 'Other';
-				}
-				$kinds[ $kind ] = (int) ( $kinds[ $kind ] ?? 0 ) + 1;
-				kits_error_count_tally( $top, kits_error_count_clean_message( $kind . ': ' . $msg ) );
-			}
-		);
-	}
-	$out['status'] = 'ok';
-	$out['kinds']  = $kinds;
-	$out['top']    = kits_error_count_top( $top );
-	return $out;
 }
 
 /**

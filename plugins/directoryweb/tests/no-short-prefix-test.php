@@ -1,8 +1,8 @@
 <?php
 /**
- * Guard: directoryweb defines no function with a short prefix ('aw_' or 'dw_') except the earlier-name aliases in includes/legacy-aliases.php
- * (WordPress.org wants a project prefix of four or more characters). Stored names (the aw_listing and aw_claim post types,
- * aw_* meta and options, Fluent Forms' dw_evidence submission meta) are not functions and keep their names.
+ * Guard: directoryweb defines no function with a short prefix ('directoryweb_' or 'dw_') except the earlier-name aliases in includes/legacy-aliases.php
+ * (WordPress.org wants a project prefix of four or more characters). Stored names (the directoryweb_listing and directoryweb_claim post types,
+ * directoryweb_* meta and options, Fluent Forms' dw_evidence submission meta) are not functions and keep their names.
  *
  * Usage: php plugins/directoryweb/tests/no-short-prefix-test.php
  *

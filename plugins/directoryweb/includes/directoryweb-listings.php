@@ -28,9 +28,9 @@ function directoryweb_listing_views(): array {
 		'all'      => array( __( 'All', 'directoryweb' ), array( 'publish', 'draft', 'pending', 'private' ), null ),
 		'publish'  => array( __( 'Published', 'directoryweb' ), array( 'publish' ), null ),
 		'draft'    => array( __( 'Not published', 'directoryweb' ), array( 'draft', 'pending', 'private' ), null ),
-		'claimed'  => array( __( 'Claimed', 'directoryweb' ), array( 'publish' ), array( 'aw_verified', '1' ) ),
-		'verified' => array( __( 'Verified', 'directoryweb' ), array( 'publish' ), array( 'aw_gov_verified_on', '' ) ),
-		'recheck'  => array( __( 'Needs re-check', 'directoryweb' ), array( 'publish' ), array( 'aw_needs_reverify', '1' ) ),
+		'claimed'  => array( __( 'Claimed', 'directoryweb' ), array( 'publish' ), array( 'directoryweb_verified', '1' ) ),
+		'verified' => array( __( 'Verified', 'directoryweb' ), array( 'publish' ), array( 'directoryweb_gov_verified_on', '' ) ),
+		'recheck'  => array( __( 'Needs re-check', 'directoryweb' ), array( 'publish' ), array( 'directoryweb_needs_reverify', '1' ) ),
 	);
 }
 
@@ -141,7 +141,7 @@ function directoryweb_rest_listings( WP_REST_Request $r ) {
 	$view  = (string) $r['view'];
 	$def   = $views[ $view ] ?? $views['all'];
 	$q     = array(
-		'post_type'              => 'aw_listing',
+		'post_type'              => 'directoryweb_listing',
 		'post_status'            => $def[1],
 		'posts_per_page'         => 20,
 		'paged'                  => (int) $r['page'],
@@ -166,7 +166,7 @@ function directoryweb_rest_listings( WP_REST_Request $r ) {
 	}
 	if ( (int) $r['state'] ) {
 		$meta[] = array(
-			'key'   => 'aw_state_code',
+			'key'   => 'directoryweb_state_code',
 			'value' => (string) (int) $r['state'],
 		);
 	}
@@ -185,7 +185,7 @@ function directoryweb_rest_listings( WP_REST_Request $r ) {
 
 	$rows = array_map( 'directoryweb_listing_row', $found->posts );
 
-	$counts   = wp_count_posts( 'aw_listing' );
+	$counts   = wp_count_posts( 'directoryweb_listing' );
 	$stats    = get_transient( DIRECTORYWEB_STATS );
 	$badges   = is_array( $stats ) ? (array) ( $stats['badges'] ?? array() ) : array();
 	$n        = array(
@@ -245,7 +245,7 @@ function directoryweb_rest_listings( WP_REST_Request $r ) {
 				'state' => $states,
 				'type'  => $types,
 			),
-			'newUrl'  => current_user_can( 'edit_posts' ) ? admin_url( 'post-new.php?post_type=aw_listing' ) : '',
+			'newUrl'  => current_user_can( 'edit_posts' ) ? admin_url( 'post-new.php?post_type=directoryweb_listing' ) : '',
 		)
 	);
 }
@@ -268,7 +268,7 @@ function directoryweb_rest_listings_bulk( WP_REST_Request $r ) {
 	}
 	foreach ( $ids as $id ) {
 		$post = get_post( $id );
-		if ( ! $post || 'aw_listing' !== $post->post_type || 'trash' === $post->post_status || ! current_user_can( 'edit_post', $id ) ) {
+		if ( ! $post || 'directoryweb_listing' !== $post->post_type || 'trash' === $post->post_status || ! current_user_can( 'edit_post', $id ) ) {
 			++$skipped;
 			continue;
 		}
@@ -287,9 +287,9 @@ function directoryweb_rest_listings_bulk( WP_REST_Request $r ) {
 			);
 			$ok = ! is_wp_error( $done );
 		} elseif ( 'recheck' === $action ) {
-			$ok = '1' === (string) get_post_meta( $id, 'aw_needs_reverify', true ) ? null : (bool) update_post_meta( $id, 'aw_needs_reverify', '1' );
+			$ok = '1' === (string) get_post_meta( $id, 'directoryweb_needs_reverify', true ) ? null : (bool) update_post_meta( $id, 'directoryweb_needs_reverify', '1' );
 		} elseif ( 'clear-recheck' === $action ) {
-			$ok = '' === (string) get_post_meta( $id, 'aw_needs_reverify', true ) ? null : (bool) delete_post_meta( $id, 'aw_needs_reverify' );
+			$ok = '' === (string) get_post_meta( $id, 'directoryweb_needs_reverify', true ) ? null : (bool) delete_post_meta( $id, 'directoryweb_needs_reverify' );
 		}
 		if ( true === $ok ) {
 			++$changed;
@@ -328,7 +328,7 @@ function directoryweb_rest_listings_bulk( WP_REST_Request $r ) {
 function directoryweb_rest_listing_detail( WP_REST_Request $r ) {
 	$id = absint( $r['id'] );
 	$p  = get_post( $id );
-	if ( ! $p || 'aw_listing' !== $p->post_type || 'trash' === $p->post_status ) {
+	if ( ! $p || 'directoryweb_listing' !== $p->post_type || 'trash' === $p->post_status ) {
 		return new WP_Error( 'directoryweb_no_listing', __( 'No such listing.', 'directoryweb' ), array( 'status' => 404 ) );
 	}
 	$meta = fn( string $k ) => trim( (string) get_post_meta( $id, $k, true ) );
@@ -342,14 +342,14 @@ function directoryweb_rest_listing_detail( WP_REST_Request $r ) {
 	$socials = array_values(
 		array_filter(
 			array(
-				$link( __( 'Website', 'directoryweb' ), $meta( 'aw_website' ) ),
-				$link( __( 'Google Maps', 'directoryweb' ), $meta( 'aw_maps_url' ) ),
-				$link( __( 'Google Business Profile', 'directoryweb' ), $meta( 'aw_g_profile' ) ),
-				$link( __( 'Instagram', 'directoryweb' ), $meta( 'aw_instagram' ) ),
-				$link( __( 'Facebook', 'directoryweb' ), $meta( 'aw_facebook' ) ),
-				$link( __( 'X (Twitter)', 'directoryweb' ), $meta( 'aw_x' ) ),
-				$link( __( 'YouTube', 'directoryweb' ), $meta( 'aw_youtube' ) ),
-				$link( __( 'LinkedIn', 'directoryweb' ), $meta( 'aw_linkedin' ) ),
+				$link( __( 'Website', 'directoryweb' ), $meta( 'directoryweb_website' ) ),
+				$link( __( 'Google Maps', 'directoryweb' ), $meta( 'directoryweb_maps_url' ) ),
+				$link( __( 'Google Business Profile', 'directoryweb' ), $meta( 'directoryweb_g_profile' ) ),
+				$link( __( 'Instagram', 'directoryweb' ), $meta( 'directoryweb_instagram' ) ),
+				$link( __( 'Facebook', 'directoryweb' ), $meta( 'directoryweb_facebook' ) ),
+				$link( __( 'X (Twitter)', 'directoryweb' ), $meta( 'directoryweb_x' ) ),
+				$link( __( 'YouTube', 'directoryweb' ), $meta( 'directoryweb_youtube' ) ),
+				$link( __( 'LinkedIn', 'directoryweb' ), $meta( 'directoryweb_linkedin' ) ),
 			)
 		)
 	);
@@ -375,24 +375,24 @@ function directoryweb_rest_listing_detail( WP_REST_Request $r ) {
 		(array) apply_filters(
 			'directoryweb_listing_registration_pairs',
 			array(
-				array( __( 'Registration', 'directoryweb' ), $meta( 'aw_registration' ) ),
+				array( __( 'Registration', 'directoryweb' ), $meta( 'directoryweb_registration' ) ),
 			),
 			$id
 		)
 	);
 	$about = $named(
 		array(
-			array( __( 'Year established', 'directoryweb' ), $meta( 'aw_founded' ) ),
-			array( __( 'Head of the organisation', 'directoryweb' ), $meta( 'aw_head' ) ),
-			array( directoryweb_label( 'animals' ), $meta( 'aw_animals' ) ),
-			array( __( 'Languages', 'directoryweb' ), $meta( 'aw_languages' ) ),
+			array( __( 'Year established', 'directoryweb' ), $meta( 'directoryweb_founded' ) ),
+			array( __( 'Head of the organisation', 'directoryweb' ), $meta( 'directoryweb_head' ) ),
+			array( directoryweb_label( 'animals' ), $meta( 'directoryweb_animals' ) ),
+			array( __( 'Languages', 'directoryweb' ), $meta( 'directoryweb_languages' ) ),
 		)
 	);
 	$google = $named(
 		array(
-			array( __( 'Google rating', 'directoryweb' ), $meta( 'aw_g_rating' ) ),
-			array( __( 'Google reviews', 'directoryweb' ), $meta( 'aw_g_reviews' ) ),
-			array( __( 'Google category', 'directoryweb' ), $meta( 'aw_g_category' ) ),
+			array( __( 'Google rating', 'directoryweb' ), $meta( 'directoryweb_g_rating' ) ),
+			array( __( 'Google reviews', 'directoryweb' ), $meta( 'directoryweb_g_reviews' ) ),
+			array( __( 'Google category', 'directoryweb' ), $meta( 'directoryweb_g_category' ) ),
 		)
 	);
 	$hours  = array();
@@ -403,7 +403,7 @@ function directoryweb_rest_listing_detail( WP_REST_Request $r ) {
 		);
 	}
 	$photos = array();
-	foreach ( array_filter( array_map( 'absint', explode( ',', $meta( 'aw_gallery' ) ) ) ) as $att ) {
+	foreach ( array_filter( array_map( 'absint', explode( ',', $meta( 'directoryweb_gallery' ) ) ) ) as $att ) {
 		$url = wp_get_attachment_image_url( $att, 'medium' );
 		if ( $url ) {
 			$photos[] = $url;
@@ -430,11 +430,11 @@ function directoryweb_rest_listing_detail( WP_REST_Request $r ) {
  */
 function directoryweb_listing_row( WP_Post $p ): array {
 	$id       = (int) $p->ID;
-	$state    = function_exists( 'directoryweb_place_state' ) ? directoryweb_place_state( (int) get_post_meta( $id, 'aw_state_code', true ) ) : null;
-	$district = function_exists( 'directoryweb_place_district' ) ? directoryweb_place_district( (int) get_post_meta( $id, 'aw_district_code', true ) ) : null;
+	$state    = function_exists( 'directoryweb_place_state' ) ? directoryweb_place_state( (int) get_post_meta( $id, 'directoryweb_state_code', true ) ) : null;
+	$district = function_exists( 'directoryweb_place_district' ) ? directoryweb_place_district( (int) get_post_meta( $id, 'directoryweb_district_code', true ) ) : null;
 	$statuses = get_post_statuses();
-	$web      = (string) get_post_meta( $id, 'aw_website', true );
-	$gov      = (string) get_post_meta( $id, 'aw_gov_verified_on', true );
+	$web      = (string) get_post_meta( $id, 'directoryweb_website', true );
+	$gov      = (string) get_post_meta( $id, 'directoryweb_gov_verified_on', true );
 	$thumb    = has_post_thumbnail( $id ) ? (string) get_the_post_thumbnail_url( $id, 'thumbnail' ) : '';
 	return array(
 		'id'       => $id,
@@ -444,11 +444,11 @@ function directoryweb_listing_row( WP_Post $p ): array {
 		'types'    => implode( ', ', wp_list_pluck( directoryweb_listing_types( $id ), 'name' ) ),
 		'services' => implode( ', ', directoryweb_listing_service_names( $id ) ),
 		'place'    => implode( ', ', array_filter( array( $district->name ?? '', $state->name ?? '' ) ) ),
-		'area'     => (string) get_post_meta( $id, 'aw_area', true ),
+		'area'     => (string) get_post_meta( $id, 'directoryweb_area', true ),
 		'website'  => preg_match( '#^https?://#', $web ) ? esc_url_raw( $web ) : '',
-		'claimed'  => '1' === (string) get_post_meta( $id, 'aw_verified', true ),
+		'claimed'  => '1' === (string) get_post_meta( $id, 'directoryweb_verified', true ),
 		'verified' => '' !== $gov ? $gov : '',
-		'recheck'  => '1' === (string) get_post_meta( $id, 'aw_needs_reverify', true ),
+		'recheck'  => '1' === (string) get_post_meta( $id, 'directoryweb_needs_reverify', true ),
 		'modified' => (string) get_the_modified_date( 'j M Y', $p ),
 		'created'  => (string) get_the_date( 'j M Y', $p ),
 		'thumb'    => $thumb,
@@ -466,10 +466,10 @@ function directoryweb_listings_page(): void {
 		return;
 	}
 	if ( ! headers_sent() ) {
-		wp_safe_redirect( admin_url( 'edit.php?post_type=aw_listing' ) );
+		wp_safe_redirect( admin_url( 'edit.php?post_type=directoryweb_listing' ) );
 		exit;
 	}
 	echo '<div class="wrap"><h1>' . esc_html__( 'Directory listings', 'directoryweb' ) . '</h1>';
-	echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'edit.php?post_type=aw_listing' ) ) . '">' . esc_html__( 'Open All Listings', 'directoryweb' ) . '</a></p>';
+	echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'edit.php?post_type=directoryweb_listing' ) ) . '">' . esc_html__( 'Open All Listings', 'directoryweb' ) . '</a></p>';
 	echo '</div>';
 }

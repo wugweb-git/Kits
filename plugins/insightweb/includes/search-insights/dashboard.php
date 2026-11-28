@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/insightweb-dash.php'; // the box's own cards and bars (no Kits Core needed)
+require_once __DIR__ . '/insightweb-dash.php'; // the box's own cards and bars
 
 /** The ranges the Clicks card can show, in days (owner, 28 Nov 2026), and the default. */
 const INSIGHTWEB_SEO_DASH_RANGES  = array( 1, 7, 14, 28 );

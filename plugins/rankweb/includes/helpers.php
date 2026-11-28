@@ -70,7 +70,7 @@ function rankweb_country_code(): string {
 }
 
 /**
- * A term's address, '' for a WP_Error (RankWeb's own; Kits Core has rankweb_seo_term_url()).
+ * A term's address, '' for a WP_Error.
  *
  * @param WP_Term|int|string $term     Term.
  * @param string             $taxonomy Taxonomy, when $term is not an object.
@@ -308,12 +308,12 @@ function rankweb_is_noindex_item( $id ) {
 /* ---------- Naming rules (SEO audits, 10 Oct 2026) ---------- */
 
 /**
- * Preview-only items (kits_preview_only_ids(), e.g. the sample listing): never listed, counted or in a sitemap.
+ * Preview-only items (none by default): never listed, counted or in a sitemap.
  *
  * @return int[]
  */
 function rankweb_seo_preview_ids() {
-	return function_exists( 'kits_preview_only_ids' ) ? array_map( 'intval', (array) kits_preview_only_ids() ) : array();
+	return array();
 }
 
 /**
@@ -325,10 +325,6 @@ function rankweb_seo_preview_ids() {
  * @return array
  */
 function rankweb_seo_hub_rules( $type, array $v ) {
-	if ( rankweb_is_type( $type, 'opportunity' ) && function_exists( 'kits_open_opportunities_meta_query' ) ) {
-		$v['meta_query']   = (array) ( $v['meta_query'] ?? array() ); // phpcs:ignore WordPress.DB.SlowDBQuery
-		$v['meta_query'][] = kits_open_opportunities_meta_query();
-	}
 	if ( rankweb_seo_preview_ids() ) {
 		$v['post__not_in'] = rankweb_seo_preview_ids(); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in -- needed here and bounded; see the surrounding code.
 	}
@@ -995,11 +991,11 @@ function rankweb_seo_item_image( $id ) {
 
 /** The share image of a category page: its category photo (term meta rankweb_category_image), or null. */
 function rankweb_seo_term_image() {
-	if ( ! rankweb_seo_is_category_page() || ! function_exists( 'kits_category_image_id' ) ) {
+	if ( ! rankweb_seo_is_category_page() ) {
 		return null;
 	}
 	$att = (int) get_term_meta( get_queried_object_id(), 'rank_math_facebook_image_id', true );
-	return rankweb_seo_attachment( $att ? $att : (int) kits_category_image_id( get_queried_object() ) );
+	return rankweb_seo_attachment( $att );
 }
 
 /**

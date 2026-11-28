@@ -1,7 +1,7 @@
 <?php
 /**
  * DirectoryWeb's dashboard box draws its own cards: with no Kits Core function defined the box still prints cards (not a
- * plain list), no kits_dash_* call is left in the plugin, and the widget id has no aw_ prefix.
+ * plain list), no kits_dash_* call is left in the plugin, and the widget id has no directoryweb_ prefix.
  *
  * Usage: php plugins/directoryweb/tests/dash-standalone-test.php
  *
@@ -113,7 +113,7 @@ foreach ( array(
 	$chk( false === strpos( $z, 'directoryweb-dash-card' ) && false === strpos( $z, '>0<' ) && false === strpos( $z, 'Published' ) && false === strpos( $z, 'Claims waiting' ), $name . ': no figure cards, no zeros' );
 }
 
-// No Kits Core call and no aw_ widget id anywhere in the plugin's PHP.
+// No Kits Core call and no directoryweb_ widget id anywhere in the plugin's PHP.
 $bad = array();
 $it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ), FilesystemIterator::SKIP_DOTS ) );
 foreach ( $it as $f ) {
@@ -121,11 +121,11 @@ foreach ( $it as $f ) {
 		continue;
 	}
 	$src = (string) file_get_contents( $f->getPathname() );
-	if ( preg_match( '/kits_dash_|aw-dash-|wp_add_dashboard_widget\(\s*[\'"]aw_/', $src ) ) {
+	if ( preg_match( '/kits_dash_|directoryweb-dash-|wp_add_dashboard_widget\(\s*[\'"]directoryweb_/', $src ) ) {
 		$bad[] = $f->getPathname();
 	}
 }
-$chk( ! $bad, 'no kits_dash_*, aw-dash-* or aw_ widget id in the plugin' . ( $bad ? ': ' . implode( ', ', $bad ) : '' ) );
+$chk( ! $bad, 'no kits_dash_*, directoryweb-dash-* or directoryweb_ widget id in the plugin' . ( $bad ? ': ' . implode( ', ', $bad ) : '' ) );
 
 echo $fails ? "FAILED ($fails)\n" : "OK\n";
 exit( $fails ? 1 : 0 );

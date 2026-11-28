@@ -5,7 +5,7 @@
  * The directory's faceted filter (state, district, type, services, verified, search) as a block, replacing the
  * [directoryweb_directory_filter] shortcode, which stays for existing content. The filter itself is directoryweb_directory_filter()
  * (directory.php), so URL state, facet caching and the query engine are the same for the block and the shortcode.
- * No Kits Core and no SCF are needed.
+ * No other plugin is needed.
  *
  * @package directoryweb
  */
@@ -52,7 +52,7 @@ function directoryweb_collection_filter_render( $attributes = array() ) {
 		return '';
 	}
 	if ( function_exists( 'directoryweb_use_style' ) ) {
-		directoryweb_use_style( 'aw-directory' );
+		directoryweb_use_style( 'directoryweb-directory' );
 	}
 	$type = sanitize_key( (string) ( $attributes['type'] ?? '' ) );
 	if ( '' !== $type && function_exists( 'directoryweb_listing_type_ok' ) && ! directoryweb_listing_type_ok( $type ) ) {

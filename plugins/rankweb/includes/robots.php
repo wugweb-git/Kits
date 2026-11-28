@@ -13,8 +13,7 @@
  * - Any wp_robots rule another plugin adds (e.g. a staging copy's noindex): Rank Math removes every wp_robots filter,
  *   so a copy of them is kept before it starts and asked here.
  * - Rank Math's sitemaps leave out what these rules keep out of the index: closed opportunities, profiles with no
- *   contact, items merged into another story, items without a slug, and preview-only items (kits_preview_only_ids(),
- *   e.g. the sample listing). Always on, as the rules themselves. Private, draft and noindex items and the empty Web
+ *   contact, items merged into another story, items without a slug. Always on, as the rules themselves. Private, draft and noindex items and the empty Web
  *   Stories type are left out by Rank Math itself; fixed exclusions are Rank Math settings (Sitemap → Exclude posts:
  *   the search page). Claim forms (/claim/, page 12587) are noindex, follow and out of every sitemap.
  *
@@ -118,9 +117,6 @@ function rankweb_seo_noindex_rule() {
 			return true; // a password-protected item: its content is hidden, so keep it out of the index
 		}
 	}
-	if ( rankweb_is_singular( array( 'opportunity' ) ) && function_exists( 'kits_retention_state' ) && kits_retention_state( get_queried_object() ) ) {
-		return true; // closed opportunity
-	}
 	if ( is_post_type_archive( 'web-story' ) && ! (int) ( wp_count_posts( 'web-story' )->publish ?? 0 ) ) {
 		return true; // the Web Stories archive while it has no published story (it is also out of the sitemap: Rank Math)
 	}
@@ -221,7 +217,7 @@ add_filter(
 		if ( ! $obj instanceof WP_Post ) {
 			return $url;
 		}
-		$closed      = rankweb_is_type( $obj->post_type, 'opportunity' ) && function_exists( 'kits_retention_state' ) && kits_retention_state( $obj );
+		$closed      = false;
 		$merged      = (int) get_post_meta( $obj->ID, 'rankweb_merged_into', true ) > 0; // a same-story duplicate (normally private already)
 		$unreachable = rankweb_is_type( $obj->post_type, 'listing' ) && isset( rankweb_sitemap_unreachable_listings()[ (int) $obj->ID ] ); // noindex (above)
 		if ( '' === (string) $obj->post_name || $closed || $merged || $unreachable || in_array( (int) $obj->ID, rankweb_seo_preview_ids(), true ) ) {
@@ -233,31 +229,3 @@ add_filter(
 	3
 );
 
-/**
- * A post type whose every item is left out by the rule above (all opportunities closed) has an empty sitemap, which
- * Rank Math still listed in sitemap_index.xml and then answered 404 (audit, 12 Nov 2026). Such a type is left out of
- * the index until one of its items is open again. Counted once a day and after each post change (rankweb_seo_cached).
- */
-add_filter(
-	'rank_math/sitemap/exclude_post_type',
-	function ( $exclude, $type ) {
-		if ( $exclude || ! rankweb_is_type( $type, 'opportunity' ) || ! function_exists( 'kits_retention_state' ) || ! function_exists( 'rankweb_seo_cached' ) ) {
-			return $exclude;
-		}
-		$open = rankweb_seo_cached(
-			'sitemap_open_opportunities|' . wp_date( 'Y-m-d' ), // closing is by date: counted again each day
-			function () {
-				$ids = get_posts( array( 'post_type' => rankweb_type( 'opportunity' ), 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'no_found_rows' => true ) );
-				foreach ( $ids as $id ) {
-					if ( ! kits_retention_state( $id ) ) {
-						return 1;
-					}
-				}
-				return 0;
-			}
-		);
-		return ! $open;
-	},
-	10,
-	2
-);

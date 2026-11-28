@@ -762,7 +762,7 @@ function rankweb_redirect_tools_screen(): void {
 	rankweb_ui_page( 'redirects' );
 }
 
-/** The classic page's body, for a site with no Kits Core. The shell screen is native (src/tools/redirects.js) and uses the routes above. */
+/** The screen's body. */
 function rankweb_redirect_tools_body(): void {
 	$post = admin_url( 'admin-post.php' );
 	if ( 'rankmath' === rankweb_redirect_store() ) {
