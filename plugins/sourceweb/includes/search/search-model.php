@@ -88,7 +88,7 @@ function sourceweb_search_clean_providers( $raw ): array {
 		if ( '' === $id || isset( $out[ $id ] ) ) {
 			continue;
 		}
-		$label       = trim( (string) preg_replace( '/[\x00-\x1f\x7f\s]+/u', ' ', strip_tags( (string) ( $d['label'] ?? '' ) ) ) );
+		$label       = trim( (string) preg_replace( '/[\x00-\x1f\x7f\s]+/u', ' ', preg_replace( '/<[^>]*>/', '', (string) ( $d['label'] ?? '' ) ) ) );
 		$out[ $id ]  = array(
 			'id'    => $id,
 			'label' => '' === $label ? $id : mb_substr( $label, 0, 60 ),
@@ -267,7 +267,7 @@ function sourceweb_search_csv_row( array $r, string $kind ) {
 		return 'window must be 28d or 3m.';
 	}
 	if ( 'keywords' === $kind ) {
-		$kw = trim( (string) preg_replace( '/[\x00-\x1f\x7f\s]+/u', ' ', strip_tags( (string) $r['keyword'] ) ) );
+		$kw = trim( (string) preg_replace( '/[\x00-\x1f\x7f\s]+/u', ' ', preg_replace( '/<[^>]*>/', '', (string) $r['keyword'] ) ) );
 		if ( '' === $kw || mb_strlen( $kw ) > 200 ) {
 			return 'keyword must be 1 to 200 characters.';
 		}
