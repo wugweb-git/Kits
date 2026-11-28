@@ -189,7 +189,7 @@ $stored                = array(
 		'on'         => 1,
 	),
 	'general'         => array( 'RANKWEB_SEO_DESC_MAX' => 150 ),
-	'titles'          => array( 'RANKWEB_SEO_ITEM_TYPES' => array( 'aw_listing', 'aw_news', 'page' ) ),
+	'titles'          => array( 'RANKWEB_SEO_ITEM_TYPES' => array( 'rankweb_listing', 'rankweb_news', 'page' ) ),
 	'llms'            => array( 'on' => false ),
 	'faq'             => array(
 		'RANKWEB_FAQ_HUBS' => array(
@@ -249,7 +249,7 @@ $full = array(
 		'on'                => true,
 	),
 	'llms'            => array( 'on' => false ),
-	'faq'             => array( 'RANKWEB_FAQ_OFF_TYPES' => array( 'aw_listing' ) ),
+	'faq'             => array( 'RANKWEB_FAQ_OFF_TYPES' => array( 'rankweb_listing' ) ),
 );
 foreach ( rankweb_seo_modules() as $key => $mod ) {
 	foreach ( $mod['fields'] as $const => $f ) {

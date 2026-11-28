@@ -248,7 +248,7 @@ function Import( { info } ) {
 	const run = useRun();
 	const start = ( apply ) => {
 		const body = new FormData();
-		body.append( 'aw_csv', file );
+		body.append( 'rankweb_csv', file );
 		body.append( 'apply', apply ? '1' : '0' );
 		return apiFetch( {
 			path: path( 'seo-csv/import' ),

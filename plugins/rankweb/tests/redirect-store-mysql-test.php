@@ -10,10 +10,10 @@
  *
  *   wp config create --dbname=... --dbhost=127.0.0.1:3307 ...   (a throwaway mysqld, e.g. a scratch datadir)
  *   wp plugin activate rankweb
- *   wp option update aw_seo_settings '{"internal-links":{"RANKWEB_LINK_TYPES":["page","post"]},"redirect-tools":{"RANKWEB_404_LOG":1}}' --format=json
+ *   wp option update rankweb_seo_settings '{"internal-links":{"RANKWEB_LINK_TYPES":["page","post"]},"redirect-tools":{"RANKWEB_404_LOG":1}}' --format=json
  *   wp eval-file plugins/rankweb/tests/redirect-store-mysql-test.php
  *
- * The last step runs uninstall.php with the delete switch on, which also deletes the aw_seo_settings option: set it again
+ * The last step runs uninstall.php with the delete switch on, which also deletes the rankweb_seo_settings option: set it again
  * (the wp option update line above) before a second run. Exit code: 1 when a check failed, else 0.
  *
  * @package rankweb
@@ -41,9 +41,9 @@ $fail = 0;
 echo 'DB: ', $wpdb->db_version(), ' ', $wpdb->get_var( 'SELECT VERSION()' ), ' charset ', $wpdb->charset, ' collate ', $wpdb->collate, "\n";
 wp_set_current_user( 1 );
 $wpdb->suppress_errors( false ); $wpdb->show_errors( false );
-$tabs = array( $wpdb->prefix . 'rankweb_redirects', $wpdb->prefix . 'rankweb_404_log', $wpdb->prefix . 'aw_link_keywords', $wpdb->prefix . 'aw_links' );
+$tabs = array( $wpdb->prefix . 'rankweb_redirects', $wpdb->prefix . 'rankweb_404_log', $wpdb->prefix . 'rankweb_link_keywords', $wpdb->prefix . 'rankweb_links' );
 foreach ( $tabs as $t ) { $wpdb->query( "DROP TABLE IF EXISTS `$t`" ); }
-delete_option( 'rankweb_redirect_db' ); delete_option( 'aw_link_db' ); delete_option( 'rankweb_redirect_active' );
+delete_option( 'rankweb_redirect_db' ); delete_option( 'rankweb_link_db' ); delete_option( 'rankweb_redirect_active' );
 ck( function_exists( 'rankweb_redirect_maybe_install' ), 'plugin loaded (redirect-store)' );
 ck( function_exists( 'rankweb_link_install' ), 'plugin loaded (internal-links)' );
 ck( 'native' === rankweb_redirect_store(), 'native store' );
@@ -51,12 +51,12 @@ ck( 'native' === rankweb_redirect_store(), 'native store' );
 do_action( 'admin_init' );
 foreach ( $tabs as $t ) { ck( $t === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ), "table $t created by admin_init", $wpdb->last_error ); }
 ck( '1' === get_option( 'rankweb_redirect_db' ), 'redirect db version stored' );
-foreach ( array( 'rankweb_redirects', 'rankweb_404_log', 'aw_link_keywords', 'aw_links' ) as $n ) {
+foreach ( array( 'rankweb_redirects', 'rankweb_404_log', 'rankweb_link_keywords', 'rankweb_links' ) as $n ) {
 	$c = $wpdb->get_row( "SHOW CREATE TABLE `{$wpdb->prefix}$n`", ARRAY_N );
 	echo "--- $n\n", $c[1], "\n";
 }
 // re-run dbDelta is idempotent
-delete_option( 'rankweb_redirect_db' ); delete_option( 'aw_link_db' );
+delete_option( 'rankweb_redirect_db' ); delete_option( 'rankweb_link_db' );
 ob_start(); rankweb_redirect_maybe_install(); rankweb_link_install(); $o = ob_get_clean();
 ck( '' === $wpdb->last_error, 'dbDelta second run no error', $wpdb->last_error );
 $idx = $wpdb->get_results( "SHOW INDEX FROM {$wpdb->prefix}rankweb_404_log", ARRAY_A );
@@ -159,61 +159,61 @@ ck( 0 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_404
 // 4. internal links
 $rows = array( array( 'Alpha', 'alpha', 11, 100 ), array( "O'Brien 100% \"q\"", "o'brien 100% \"q\"", 11, 99 ), array( 'Émile', 'émile', 12, 100 ) );
 rankweb_link_insert_rows( $rows );
-$got = $wpdb->get_results( "SELECT keyword,keyword_norm,target_id,priority FROM {$wpdb->prefix}aw_link_keywords ORDER BY id", ARRAY_N );
+$got = $wpdb->get_results( "SELECT keyword,keyword_norm,target_id,priority FROM {$wpdb->prefix}rankweb_link_keywords ORDER BY id", ARRAY_N );
 ck( 3 === count( $got ) && "O'Brien 100% \"q\"" === $got[1][0], 'link keyword insert (quotes, %)', $wpdb->last_error . json_encode( $got ) );
 $big = array(); for ( $i = 0; $i < 650; $i++ ) { $big[] = array( "kw$i", "kw$i", 20 + $i, 50 ); }
 rankweb_link_insert_rows( $big );
-ck( 653 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aw_link_keywords" ), 'chunked insert 650 (300/chunk)', $wpdb->last_error );
-$wpdb->query( "DELETE FROM {$wpdb->prefix}aw_link_keywords" );
+ck( 653 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_link_keywords" ), 'chunked insert 650 (300/chunk)', $wpdb->last_error );
+$wpdb->query( "DELETE FROM {$wpdb->prefix}rankweb_link_keywords" );
 $pid = wp_insert_post( array( 'post_title' => 'Target', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => 'x' ) );
 update_post_meta( $pid, 'rank_math_focus_keyword', 'real mysql keyword,second one' );
 wp_insert_post( array( 'post_title' => 'Other', 'post_status' => 'publish', 'post_type' => 'post', 'post_content' => 'y' ) );
 echo 'link types: ', json_encode( rankweb_link_types() ), "\n";
 rankweb_link_index_build();
 echo 'last_error after build: [', $wpdb->last_error, "]\n";
-$cnt = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aw_link_keywords" );
+$cnt = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_link_keywords" );
 ck( $cnt >= 1, "link_index_build populated ($cnt rows)", $wpdb->last_error );
 rankweb_link_index_item( $pid ); ck( '' === $wpdb->last_error, 'link_index_item', $wpdb->last_error );
-// link lock + sync of aw_links (find the function)
+// link lock + sync of rankweb_links (find the function)
 echo 'types ', json_encode( rankweb_link_types() ), ' 404 ', (int) rankweb_404_enabled(), "\n";
-$wpdb->query( "DELETE FROM {$wpdb->prefix}aw_link_keywords" );
+$wpdb->query( "DELETE FROM {$wpdb->prefix}rankweb_link_keywords" );
 $pid = wp_insert_post( array( 'post_title' => 'Target', 'post_status' => 'publish', 'post_type' => 'page', 'post_content' => 'x' ) );
 update_post_meta( $pid, 'rank_math_focus_keyword', 'real mysql keyword,second one' );
 $p2 = wp_insert_post( array( 'post_title' => 'Source', 'post_status' => 'publish', 'post_type' => 'post', 'post_content' => 'Here is a real mysql keyword and more.' ) );
 rankweb_link_index_build();
-$cnt = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aw_link_keywords" );
+$cnt = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_link_keywords" );
 ck( $cnt >= 2, "index_build rows=$cnt", $wpdb->last_error );
-$r = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}aw_link_keywords", ARRAY_A ); echo json_encode( $r ), "\n";
+$r = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}rankweb_link_keywords", ARRAY_A ); echo json_encode( $r ), "\n";
 rankweb_link_index_item( $pid ); ck( '' === $wpdb->last_error, 'index_item ok' );
-ck( $cnt === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aw_link_keywords" ), 'index_item idempotent' );
+ck( $cnt === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_link_keywords" ), 'index_item idempotent' );
 $res = array( 'links' => array( array( 'target_id' => $pid, 'url' => get_permalink( $pid ), 'anchor' => 'real mysql keyword' ) ), 'manual' => array( array( 'url' => get_permalink( $pid ), 'anchor' => '', 'alt' => 'Café "alt"', 'rel' => 'nofollow' ) ) );
 rankweb_link_store( $p2, $res );
-$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aw_links WHERE source_id=$p2" );
+$n = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_links WHERE source_id=$p2" );
 ck( 2 === $n, "link_store rows $n", $wpdb->last_error );
 rankweb_link_store( $p2, $res );
-ck( 2 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}aw_links WHERE source_id=$p2" ), 'link_store idempotent (no dupes)' );
-ck( 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK( %s )', 'aw_link_store_' . md5( $wpdb->prefix . '|' . $p2 ) ) ), 'lock released' );
+ck( 2 === (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}rankweb_links WHERE source_id=$p2" ), 'link_store idempotent (no dupes)' );
+ck( 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT IS_FREE_LOCK( %s )', 'rankweb_link_store_' . md5( $wpdb->prefix . '|' . $p2 ) ) ), 'lock released' );
 // regex fixed
 $wpdb->query( "DELETE FROM {$wpdb->prefix}rankweb_redirects" );
 $rid = rankweb_redirect_native_add( '^blog/(\d+)/?$', '/posts/$1/', 'regex', 302 );
 $res = rankweb_redirect_resolve_uri( '/blog/42/' );
 ck( $rid > 0 && 'redirect' === $res['result'] && '/posts/42/' === $res['target'], 'regex resolve', json_encode( $res ) );
 // other tables
-foreach ( array( 'aw_link_audit', 'aw_silos', 'aw_silo_items' ) as $t ) { echo "$t: ", $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . $t ) ) ?: 'MISSING', "\n"; }
+foreach ( array( 'rankweb_link_audit', 'rankweb_silos', 'rankweb_silo_items' ) as $t ) { echo "$t: ", $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . $t ) ) ?: 'MISSING', "\n"; }
 
 // a lock name over 64 characters is refused by MySQL: the store must still write with a long table prefix
 $long = str_repeat( 'p', 70 );
 $old_prefix = $wpdb->prefix; $wpdb->prefix = $long; 
-$lockname = 'aw_link_store_' . md5( $wpdb->prefix . '|' . $p2 );
+$lockname = 'rankweb_link_store_' . md5( $wpdb->prefix . '|' . $p2 );
 $wpdb->prefix = $old_prefix;
 ck( strlen( $lockname ) <= 64 && 1 === (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 0 )', $lockname ) ) && $wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK( %s )', $lockname ) ) !== false, 'the lock name is accepted by MySQL even with a 70 character prefix', $wpdb->last_error );
 
 // uninstall: only with the delete switch on; the tables are dropped and a backup is written first
-update_option( 'aw_seo_delete_data', 1 );
+update_option( 'rankweb_seo_delete_data', 1 );
 define( 'WP_UNINSTALL_PLUGIN', 'rankweb/rankweb.php' );
 $before = glob( wp_get_upload_dir()['basedir'] . '/wugweb-backups/rankweb-uninstall-*.jsonl.gz' ) ?: array();
 require dirname( __DIR__ ) . '/uninstall.php';
-foreach ( array( 'rankweb_redirects', 'rankweb_404_log', 'aw_link_keywords', 'aw_links', 'aw_link_audit', 'aw_silos', 'aw_silo_items' ) as $n ) {
+foreach ( array( 'rankweb_redirects', 'rankweb_404_log', 'rankweb_link_keywords', 'rankweb_links', 'rankweb_link_audit', 'rankweb_silos', 'rankweb_silo_items' ) as $n ) {
 	ck( '' === (string) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . $n ) ), "uninstall dropped $n", $wpdb->last_error );
 }
 ck( count( glob( wp_get_upload_dir()['basedir'] . '/wugweb-backups/rankweb-uninstall-*.jsonl.gz' ) ?: array() ) > count( $before ), 'uninstall wrote its backup first' );

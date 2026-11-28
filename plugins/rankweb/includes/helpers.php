@@ -1098,3 +1098,34 @@ add_action(
 function rankweb_seo_api_allowed() {
 	return current_user_can( 'manage_options' ) || current_user_can( 'rankweb_worker' );
 }
+
+/*
+ * Neutral stand-ins for the hub helpers a site may supply (its own archive pages). Without them a hub is the post
+ * type's archive, and the counts and indexes that need the site's own hub code are empty.
+ */
+if ( ! function_exists( 'rankweb_hub_url' ) ) {
+	/** The address of a post type's hub: its archive, else the home page. */
+	function rankweb_hub_url( $type ) {
+		$link = is_string( $type ) && '' !== $type ? get_post_type_archive_link( $type ) : false;
+		return $link ? (string) $link : home_url( '/' );
+	}
+}
+if ( ! function_exists( 'rankweb_hub_total' ) ) {
+	/** How many published items a hub holds. */
+	function rankweb_hub_total( $type ) {
+		$counts = is_string( $type ) && post_type_exists( $type ) ? wp_count_posts( $type ) : null;
+		return $counts ? (int) ( $counts->publish ?? 0 ) : 0;
+	}
+}
+if ( ! function_exists( 'rankweb_section_categories' ) ) {
+	/** The category slugs a section lists: none unless the site supplies them. */
+	function rankweb_section_categories( $type ) {
+		return array();
+	}
+}
+if ( ! function_exists( 'rankweb_law_index_html' ) ) {
+	/** An extra sitemap index page body: none unless the site supplies one. */
+	function rankweb_law_index_html() {
+		return '';
+	}
+}

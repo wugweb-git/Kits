@@ -162,22 +162,22 @@ function t_run( string $root ): void {
 	include $root . '/uninstall.php';
 }
 
-$documented = array( 'aw_faq_off_types', 'aw_seo_keep_listings', 'aw_default_share_image', 'aw_seo_endpoints_last', 'aw_seo_cache_gen', 'aw_seo_press_kw_1103', 'aw_seed_redirects_version', 'aw_sitemap_filtered', 'aw_html_sitemap_page', 'aw_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'aw_link_db', 'aw_link_index_version', 'aw_link_page_version', 'aw_link_index_built', 'aw_link_audit_state', 'rankweb_link_audit_summary', 'aw_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'aw_seo_delete_data' );
-$events     = array( 'aw_seo_fill_daily', 'aw_seo_endpoints_watchdog', 'aw_seo_sitemap_daily', 'aw_faq_index_build', 'rankweb_health_build', 'aw_link_index_build', 'aw_link_audit', 'rankweb_video_sync' );
+$documented = array( 'rankweb_faq_off_types', 'rankweb_seo_keep_listings', 'rankweb_default_share_image', 'rankweb_seo_endpoints_last', 'rankweb_seo_cache_gen', 'rankweb_seo_press_kw_1103', 'rankweb_seed_redirects_version', 'rankweb_sitemap_filtered', 'rankweb_html_sitemap_page', 'rankweb_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'rankweb_link_db', 'rankweb_link_index_version', 'rankweb_link_page_version', 'rankweb_link_index_built', 'rankweb_link_audit_state', 'rankweb_link_audit_summary', 'rankweb_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'rankweb_seo_delete_data' );
+$events     = array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_faq_index_build', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync' );
 $seed       = function ( bool $delete ): array {
 	$o = array(
-		'aw_seo_settings'          => 'a:1:{s:3:"foo";s:3:"bar";}',
+		'rankweb_seo_settings'          => 'a:1:{s:3:"foo";s:3:"bar";}',
 		'rankweb_caps'             => 'x',
 		'rankweb_redirect_categories' => 'a:1:{s:1:"k";s:3:"Old";}',
 		'rankweb_redirect_db'      => '1',
 		'rankweb_redirect_active'  => '3',
-		'aw_faq_off_types'         => 'a:0:{}',
+		'rankweb_faq_off_types'         => 'a:0:{}',
 		'blogname'                 => 'Keep Me',
 		'unrelated_plugin_option'  => 'keep',
 		'rank_math_modules'        => 'keep',
 	);
 	if ( $delete ) {
-		$o['aw_seo_delete_data'] = 1;
+		$o['rankweb_seo_delete_data'] = 1;
 	}
 	return $o;
 };
@@ -201,18 +201,18 @@ $GLOBALS['t']['fs_dirs'] = array( WP_CONTENT_DIR . '/cache/rankweb', $tmp . '/up
 t_run( $root );
 $t = $GLOBALS['t'];
 $check( ! array_diff( $documented, $t['deleted'] ), 'switch on: every documented option is deleted' . ( array_diff( $documented, $t['deleted'] ) ? ' (missing: ' . implode( ', ', array_diff( $documented, $t['deleted'] ) ) . ')' : '' ) );
-$check( in_array( 'aw_seo_settings', $t['deleted'], true ), 'switch on: aw_seo_settings is deleted' );
+$check( in_array( 'rankweb_seo_settings', $t['deleted'], true ), 'switch on: rankweb_seo_settings is deleted' );
 $check( ! array_intersect( array( 'blogname', 'unrelated_plugin_option', 'rank_math_modules' ), $t['deleted'] ), 'switch on: options that are not RankWeb\'s are untouched' );
-$check( ! array_diff( array( 'rankweb_health', 'aw_faq_counts', 'aw_faq_index', 'aw_html_sitemap', 'aw_seed_redirects_wait', 'aw_sitemap_dir_pairs' ), $t['transients'] ), 'switch on: the named transients are deleted' );
+$check( ! array_diff( array( 'rankweb_health', 'rankweb_faq_counts', 'rankweb_faq_index', 'rankweb_html_sitemap', 'rankweb_seed_redirects_wait', 'rankweb_sitemap_dir_pairs' ), $t['transients'] ), 'switch on: the named transients are deleted' );
 $like = str_replace( '\\', '', implode( ' | ', $t['queries'] ) ); // esc_like() escapes the underscores
-$check( false !== strpos( $like, '_transient_aw_seo_' ) && false !== strpos( $like, '_transient_timeout_aw_seo_' ), 'switch on: aw_seo_ transients and their timeouts are deleted by prefix' );
-$check( false !== strpos( $like, '_transient_rankweb_' ) && false !== strpos( $like, '_transient_aw_faq_' ) && false !== strpos( $like, '_transient_aw_silo_error_' ) && false !== strpos( $like, '_transient_aw_link_audit_lock' ), 'switch on: rankweb_, aw_faq_, aw_silo_error_ and aw_link_audit_lock transients are deleted by prefix' );
-$check( ! array_diff( $events, $t['cleared'] ) && in_array( 'rankweb_health_build(now)', $t['cleared'], true ) && in_array( 'aw_link_audit(more)', $t['cleared'], true ), 'switch on: every event is taken off, with and without its argument' );
+$check( false !== strpos( $like, '_transient_rankweb_seo_' ) && false !== strpos( $like, '_transient_timeout_rankweb_seo_' ), 'switch on: rankweb_seo_ transients and their timeouts are deleted by prefix' );
+$check( false !== strpos( $like, '_transient_rankweb_' ) && false !== strpos( $like, '_transient_rankweb_faq_' ) && false !== strpos( $like, '_transient_rankweb_silo_error_' ) && false !== strpos( $like, '_transient_rankweb_link_audit_lock' ), 'switch on: rankweb_, rankweb_faq_, rankweb_silo_error_ and rankweb_link_audit_lock transients are deleted by prefix' );
+$check( ! array_diff( $events, $t['cleared'] ) && in_array( 'rankweb_health_build(now)', $t['cleared'], true ) && in_array( 'rankweb_link_audit(more)', $t['cleared'], true ), 'switch on: every event is taken off, with and without its argument' );
 $check( array( 'manage_rankweb' ) === $t['roles'] && ! $GLOBALS['t_roles'][0]->has_cap( 'manage_rankweb' ) && $GLOBALS['t_roles'][0]->has_cap( 'read' ), 'switch on: manage_rankweb is taken off the role that had it, other caps stay' );
 sort( $t['fs_deleted'] );
 $check( array( WP_CONTENT_DIR . '/cache/rankweb', $tmp . '/uploads-2/rankweb-fonts' ) === $t['fs_deleted'], 'switch on: only the cache and font folders are deleted' );
 $drops = array_values( array_filter( $t['queries'], fn( $q ) => 0 === strpos( $q, 'DROP TABLE' ) ) );
-$check( 7 === count( $drops ) && false !== strpos( implode( ' ', $drops ), 'wp_aw_link_keywords' ) && false !== strpos( implode( ' ', $drops ), 'wp_aw_silo_items' ), 'switch on: the five Internal links tables and the two redirect tables are dropped' );
+$check( 7 === count( $drops ) && false !== strpos( implode( ' ', $drops ), 'wp_rankweb_link_keywords' ) && false !== strpos( implode( ' ', $drops ), 'wp_rankweb_silo_items' ), 'switch on: the five Internal links tables and the two redirect tables are dropped' );
 $check( false !== strpos( implode( ' ', $drops ), 'wp_rankweb_redirects' ) && false !== strpos( implode( ' ', $drops ), 'wp_rankweb_404_log' ), 'switch on: RankWeb\'s own redirect list and 404 log tables are among them' );
 
 $files = glob( $tmp . '/uploads-2/wugweb-backups/rankweb-uninstall-*.jsonl.gz' );
@@ -220,21 +220,21 @@ $check( 1 === count( $files ), 'backup: one file is written before anything is d
 $lines = $files ? array_map( fn( $l ) => json_decode( $l, true ), array_filter( explode( "\n", (string) implode( '', gzfile( $files[0] ) ) ) ) ) : array();
 $check( 'header' === ( $lines[0]['type'] ?? '' ) && 'rankweb' === ( $lines[0]['plugin'] ?? '' ), 'backup: the header names the plugin' );
 $saved = array_column( array_filter( $lines, fn( $l ) => 'option' === ( $l['type'] ?? '' ) ), 'value', 'name' );
-$check( isset( $saved['aw_seo_settings'], $saved['rankweb_caps'], $saved['rankweb_redirect_categories'], $saved['aw_faq_off_types'] ), 'backup: aw_seo_settings and the options about to be deleted are in the file' );
+$check( isset( $saved['rankweb_seo_settings'], $saved['rankweb_caps'], $saved['rankweb_redirect_categories'], $saved['rankweb_faq_off_types'] ), 'backup: rankweb_seo_settings and the options about to be deleted are in the file' );
 $check( isset( $saved['rankweb_redirect_db'], $saved['rankweb_redirect_active'] ), 'backup: the redirect store\'s options are in the file' );
 $header = $lines[0] ?? array();
 $check( in_array( 'wp_rankweb_redirects', (array) ( $header['tables'] ?? array() ), true ) && in_array( 'wp_rankweb_404_log', (array) ( $header['tables'] ?? array() ), true ), 'backup: the header names the two redirect tables, so their rows are copied before they are dropped' );
 $check( ! isset( $saved['blogname'] ) && ! isset( $saved['rank_math_modules'] ), 'backup: only RankWeb\'s options are in it' );
 $check( file_exists( $tmp . '/uploads-2/wugweb-backups/.htaccess' ), 'backup: the folder is closed to the web' );
 
-// 3. InsightWeb's numbers stay inside aw_seo_settings.
+// 3. InsightWeb's numbers stay inside rankweb_seo_settings.
 $GLOBALS['t_uploads'] = $tmp . '/uploads-3';
 $GLOBALS['t_roles']   = array();
 $o                    = $seed( true );
-$o['aw_seo_settings'] = array( 'search-insights' => array( 'n' => 1 ), 'other' => 2 );
+$o['rankweb_seo_settings'] = array( 'search-insights' => array( 'n' => 1 ), 'other' => 2 );
 t_reset( $o );
 t_run( $root );
-$check( array( 'search-insights' => array( 'n' => 1 ) ) === $GLOBALS['t']['opts']['aw_seo_settings'] && ! in_array( 'aw_seo_settings', $GLOBALS['t']['deleted'], true ), 'switch on: aw_seo_settings keeps only the search-insights key' );
+$check( array( 'search-insights' => array( 'n' => 1 ) ) === $GLOBALS['t']['opts']['rankweb_seo_settings'] && ! in_array( 'rankweb_seo_settings', $GLOBALS['t']['deleted'], true ), 'switch on: rankweb_seo_settings keeps only the search-insights key' );
 
 // 4. No backup, no delete.
 $blocked = $tmp . '/blocked';

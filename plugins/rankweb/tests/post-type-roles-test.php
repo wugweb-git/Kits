@@ -55,7 +55,7 @@ foreach ( $it as $f ) {
 			$code .= is_array( $tk ) ? $tk[1] : $tk;
 		}
 	}
-	if ( preg_match( '/aw_(news|legal|campaign|opportunity|listing|press)\b/', $code, $m ) ) {
+	if ( preg_match( '/rankweb_(news|legal|campaign|opportunity|listing|press)\b/', $code, $m ) ) {
 		$bad[] = basename( $f->getPathname() ) . ' names ' . $m[0];
 	}
 }

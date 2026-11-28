@@ -10,50 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// The earlier aw_* function names (they moved here from the plugin; each calls the rankweb_* function when it runs).
-require_once __DIR__ . '/legacy-aliases.php';
-
-// The earlier AW_ constant names of RankWeb's settings (wp-config overrides, saved settings, readers of the old names): before RankWeb loads.
-require_once __DIR__ . '/rankweb-constant-names.php';
-
-// Which content type plays which role for RankWeb: the plugin names none of them.
-add_filter(
-	'rankweb_post_type_roles',
-	fn() => array(
-		'news'        => 'aw_news',
-		'library'     => 'aw_legal',
-		'campaign'    => 'aw_campaign',
-		'opportunity' => 'aw_opportunity',
-		'listing'     => 'aw_listing',
-		'press'       => 'aw_press',
-	)
-);
-
-// Defined before RankWeb loads (plugins_loaded 5), so the plugin's stand-ins step aside.
-require_once __DIR__ . '/programmatic.php';
-
-// What RankWeb 2.3.7 carried for this site and 2.4.0 no longer does (each file says where it came from).
-require_once __DIR__ . '/listings.php';          // listing schema types and AWBI, hubs, Directory wording, country code.
-require_once __DIR__ . '/schema-hubs.php';       // section-hub and Media & PR list schema, "mentions" on articles.
-require_once __DIR__ . '/news-and-robots.php';   // /news-sitemap.xml, its robots.txt line, the Content-Signal line.
-require_once __DIR__ . '/faq-data.php';          // the FAQ module's questions and rules for this site's content.
-
-// Defaults the plugin no longer ships: content types, hub and term titles, directory index list, brand words.
-add_filter(
-	'rankweb_modules',
-	function ( $modules ) {
-		$defaults = require __DIR__ . '/defaults.php';
-		foreach ( $modules as $mk => $mod ) {
-			foreach ( (array) ( $mod['fields'] ?? array() ) as $key => $field ) {
-				if ( array_key_exists( $key, $defaults ) ) {
-					$modules[ $mk ]['fields'][ $key ]['default'] = $defaults[ $key ];
-				}
-			}
-		}
-		return $modules;
-	}
-);
-
 add_filter( 'rankweb_contact_email', fn() => 'contact@animalwrites.in' );
 add_filter( 'rankweb_news_publication_name', fn() => 'Animal Writes' );
 add_filter( 'rankweb_own_hosts', fn( $h ) => array_merge( $h, array( 'animalwrites.in' ) ) );
@@ -127,7 +83,7 @@ add_action(
 	'parse_request',
 	function () {
 		$path = (string) wp_parse_url( (string) wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( preg_match( '#^/(?:wp-content/plugins/home/u544169507/.+|wp-content/plugins/kits-core/assets/js/ad-slot\.js|wp-content/plugins/animal-writes-core/visit\.php|(?:aw_listing_type|aw_guide)-sitemap\d*\.xml|news-sitemap\d+\.xml)$#', $path ) ) {
+		if ( preg_match( '#^/(?:wp-content/plugins/home/u544169507/.+|wp-content/plugins/kits-core/assets/js/ad-slot\.js|wp-content/plugins/animal-writes-core/visit\.php|news-sitemap\d+\.xml)$#', $path ) ) {
 			status_header( 410 );
 			nocache_headers();
 			header( 'Content-Type: text/plain; charset=utf-8' );
@@ -151,54 +107,6 @@ add_action(
 );
 
 
-/* ---------- Seed redirects that were in RankWeb's redirects.php (moved here unchanged; they need RankWeb and Rank Math Redirections) ---------- */
-
-/**
- * Seed redirects, added once per version to Rank Math's list (they can be edited or removed there afterwards; an exact
- * path already in the list is left alone). 12 Nov 2026: common city spellings that are not the Directory's district
- * slug (each checked as 404 on live, its target as 200), the old campaign addresses still asked for, and a removed
- * News item.
- */
-const AW_SEED_REDIRECTS_VERSION = '1';
-add_action(
-	'init',
-	function () {
-		if ( ! function_exists( 'rankweb_rank_math_redirect' ) || AW_SEED_REDIRECTS_VERSION === get_option( 'aw_seed_redirects_version' ) || ! class_exists( '\RankMath\Redirections\Redirection' ) || ! \RankMath\Helper::is_module_active( 'redirections' ) || get_transient( 'aw_seed_redirects_wait' ) ) {
-			return;
-		}
-		$exact = array(
-			'directory/karnataka/bengaluru'                => '/directory/karnataka/bengaluru-urban/',
-			'directory/karnataka/bangalore'                => '/directory/karnataka/bengaluru-urban/',
-			'directory/karnataka/bangalore-urban'          => '/directory/karnataka/bengaluru-urban/',
-			'directory/delhi/delhi'                        => '/directory/delhi/',
-			'directory/assam/guwahati'                     => '/directory/assam/kamrup-metro/',
-			'directory/haryana/gurgaon'                    => '/directory/haryana/gurugram/',
-			'directory/uttar-pradesh/noida'                => '/directory/uttar-pradesh/gautam-buddha-nagar/',
-			'directory/uttar-pradesh/gautam-buddh-nagar'   => '/directory/uttar-pradesh/gautam-buddha-nagar/',
-			'campaign/lab-animal-rules-2026'               => '/campaigns/lab-animals-rules-2026/',
-			'campaigns/draft-laboratory-animals-rules-2026' => '/campaigns/lab-animals-rules-2026/',
-			'news/niagara-falls-man-charged-after-cat-found-severely-emaciated-at-motel' => '/news/',
-		);
-		$ok = true;
-		foreach ( $exact as $from => $to ) {
-			$ok = rankweb_rank_math_redirect( $from, home_url( $to ) ) && $ok;
-		}
-		// Any other /campaign/{slug}/ goes to /campaigns/{slug}/. Bare /campaign/ keeps its own exact rule.
-		global $wpdb;
-		$table = $wpdb->prefix . 'rank_math_redirections';
-		$have  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE sources LIKE %s', $table, '%' . $wpdb->esc_like( '^campaign/(.+?)/?$' ) . '%' ) ); // phpcs:ignore WordPress.DB
-		if ( ! $have ) {
-			$ok = rankweb_rank_math_redirect( '^campaign/(.+?)/?$', home_url( '/campaigns/$1/' ), 'regex' ) && $ok;
-		}
-		if ( $ok ) {
-			update_option( 'aw_seed_redirects_version', AW_SEED_REDIRECTS_VERSION, false );
-		} else {
-			set_transient( 'aw_seed_redirects_wait', 1, HOUR_IN_SECONDS ); // a save failed: try again in an hour, not on every request
-		}
-	},
-	20
-);
-
 /* ---------- Site values RankWeb's generic code asks for through filters (were in RankWeb's animal-writes-compat.php) ---------- */
 
 // rankweb_site_default(): the WebSite and Organization nodes, the schema language and the share tags (standalone-seo.php).
@@ -212,17 +120,11 @@ foreach (
 		'country_name' => 'India',
 		'languages'    => array( 'en', 'hi' ),
 		'founded'      => '2025-11', // the first campaign (November 2025)
-	) as $aw_site_key => $aw_site_value
+	) as $site_key => $site_value
 ) {
-	add_filter( 'rankweb_site_default_' . $aw_site_key, fn() => $aw_site_value );
+	add_filter( 'rankweb_site_default_' . $site_key, fn() => $site_value );
 }
-unset( $aw_site_key, $aw_site_value );
+unset( $site_key, $site_value );
 
 // The Directory's subject and country, after "the Animal Writes Directory" in a place's description (titles.php).
 add_filter( 'rankweb_directory_scope', fn( $scope, $long = false ) => $long ? ' of animal welfare organisations in India' : ' of India', 10, 2 );
-
-// The theme block that places the FAQ in an item template, the Breadcrumbs block's earlier name (kept as an alias so
-// saved pages still render), and the block namespace whose blocks print run-time content (analysis.php).
-add_filter( 'rankweb_faq_item_block', fn() => 'animal-writes/item-faq' );
-add_filter( 'rankweb_breadcrumbs_legacy_block', fn() => 'animal-writes/breadcrumb' );
-add_filter( 'rankweb_built_block_namespaces', fn( $spaces ) => array_merge( (array) $spaces, array( 'animal-writes' ) ) );

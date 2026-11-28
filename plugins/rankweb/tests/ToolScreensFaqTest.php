@@ -140,15 +140,15 @@ final class ToolScreensFaqTest extends PHPUnit\Framework\TestCase {
 	}
 
 	public function testRecountBuildsTheIndexAgain(): void {
-		unset( $GLOBALS['rw_transients']['aw_faq_index'] );
+		unset( $GLOBALS['rw_transients']['rankweb_faq_index'] );
 		$r = rankweb_faq_recount();
 		$this->assertTrue( $r['at'] > 0 );
-		$this->assertTrue( is_array( get_transient( 'aw_faq_index' ) ) );
+		$this->assertTrue( is_array( get_transient( 'rankweb_faq_index' ) ) );
 	}
 
 	public function testPayloadCarriesViewsRowsCountsAndFaqBox(): void {
 		rw_user( true, array( RANKWEB_CAP, 'edit_post', 'edit_term', 'manage_options' ) );
-		$GLOBALS['rw_transients']['aw_faq_index'] = array(
+		$GLOBALS['rw_transients']['rankweb_faq_index'] = array(
 			'at'     => 1700000000,
 			'rows'   => $this->rows(),
 			'counts' => array(

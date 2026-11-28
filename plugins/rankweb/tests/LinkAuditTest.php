@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the link audit (includes/class-aw-link-audit.php): a small sample site in, findings out. No WordPress.
+ * PHPUnit tests for the link audit (includes/class-rankweb-link-audit.php): a small sample site in, findings out. No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/LinkAuditTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // the audit is pure PHP; the constant only satisfies its direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-aw-link-audit.php';
+require_once dirname( __DIR__ ) . '/includes/class-rankweb-link-audit.php';
 
 /** The link audit. */
 final class LinkAuditTest extends PHPUnit\Framework\TestCase {

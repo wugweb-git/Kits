@@ -213,8 +213,8 @@ final class ToolScreensFilesTest extends PHPUnit\Framework\TestCase {
 		$p = rankweb_bulk_csv_payload();
 		$this->assertSame( array( 'Posts', 'Pages' ), array_column( $p['types'], 'label' ) );
 		$this->assertSame( 'id', $p['columns'][0] );
-		$this->assertStringContainsString( 'action=aw_bulk_export', $p['export'] );
-		$this->assertStringContainsString( '_wpnonce=nonce-aw_bulk_export', $p['export'] );
+		$this->assertStringContainsString( 'action=rankweb_bulk_export', $p['export'] );
+		$this->assertStringContainsString( '_wpnonce=nonce-rankweb_bulk_export', $p['export'] );
 		$this->assertSame( 5 * MB_IN_BYTES, $p['max_bytes'] );
 	}
 
@@ -235,7 +235,7 @@ final class ToolScreensFilesTest extends PHPUnit\Framework\TestCase {
 		$r = $cb( $req );
 		$this->assertStringContainsString( 'Choose a CSV file', $r['error'], 'no file in the request' );
 		$file = $this->csv_file( "id,title\n10,X\n" );
-		$req->files = array( 'aw_csv' => $file );
+		$req->files = array( 'rankweb_csv' => $file );
 		$r = $cb( $req );
 		$this->assertStringContainsString( 'Choose a CSV file', $r['error'], 'a path that PHP did not receive as an upload is refused' );
 		$this->assertSame( '', get_post_meta( 10, 'rank_math_title', true ) );

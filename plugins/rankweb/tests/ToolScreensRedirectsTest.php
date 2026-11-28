@@ -254,10 +254,10 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$this->assertSame( array( 'Old' => 1, 'Seasonal' => 2 ), array_column( $p['categories'], 'count', 'name' ) );
 		$this->assertSame( 1, $p['htaccess']['count'] );
 		$this->assertFalse( $p['htaccess']['can'], 'the option is off' );
-		$this->assertStringContainsString( 'action=aw_redirect_export', $p['export']['redirects'] );
-		$this->assertStringContainsString( '_wpnonce=nonce-aw_redirect_export', $p['export']['redirects'] );
-		$this->assertStringContainsString( '_wpnonce=nonce-aw_redirect_404export', $p['export']['log404'] );
-		$this->assertStringContainsString( 'action=aw_redirect_htaccess_download', $p['export']['htaccess'] );
+		$this->assertStringContainsString( 'action=rankweb_redirect_export', $p['export']['redirects'] );
+		$this->assertStringContainsString( '_wpnonce=nonce-rankweb_redirect_export', $p['export']['redirects'] );
+		$this->assertStringContainsString( '_wpnonce=nonce-rankweb_redirect_404export', $p['export']['log404'] );
+		$this->assertStringContainsString( 'action=rankweb_redirect_htaccess_download', $p['export']['htaccess'] );
 		$GLOBALS['rw_rm_on'] = false;
 		$p = rankweb_redirect_payload();
 		$this->assertSame( 'native', $p['store'] );
@@ -282,7 +282,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		rankweb_redirect_tools_body();
 		$html = (string) ob_get_clean();
 		$this->assertStringContainsString( 'RankWeb keeps this site', $html );
-		$this->assertStringContainsString( 'aw_redirect_import', $html, 'import and export are there without Rank Math' );
+		$this->assertStringContainsString( 'rankweb_redirect_import', $html, 'import and export are there without Rank Math' );
 		$this->assertStringNotContainsString( 'Needs Rank Math', $html );
 	}
 
@@ -429,7 +429,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$req->params = array( 'apply' => true );
 		$this->assertStringContainsString( 'Choose a CSV file', $cb( $req )['error'], 'no file in the request' );
 		$f          = $this->csv_file( "source,target\n/a/,/b/\n" );
-		$req->files = array( 'aw_csv' => $f );
+		$req->files = array( 'rankweb_csv' => $f );
 		$this->assertStringContainsString( 'Choose a CSV file', $cb( $req )['error'], 'not an upload PHP received' );
 		$this->assertSame( array(), $GLOBALS['rw_rm_calls'] );
 		unlink( $f['tmp_name'] );

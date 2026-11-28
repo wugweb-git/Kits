@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the silo rules (includes/class-aw-silo.php). No WordPress.
+ * PHPUnit tests for the silo rules (includes/class-rankweb-silo.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/SiloTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,8 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // the rules are pure PHP; the constant only satisfies the direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-aw-silo.php';
-require_once dirname( __DIR__ ) . '/includes/class-aw-link-audit.php';
+require_once dirname( __DIR__ ) . '/includes/class-rankweb-silo.php';
+require_once dirname( __DIR__ ) . '/includes/class-rankweb-link-audit.php';
 
 /** The silo rules. */
 final class SiloTest extends PHPUnit\Framework\TestCase {

@@ -40,13 +40,13 @@ class RW_Links_Wpdb {
 		return $s;
 	}
 	public function get_results( $sql, $out = null ) {
-		if ( false !== strpos( $sql, 'wp_aw_silo_items' ) ) {
+		if ( false !== strpos( $sql, 'wp_rankweb_silo_items' ) ) {
 			return array_values( $this->items );
 		}
-		if ( false !== strpos( $sql, 'wp_aw_silos' ) ) {
+		if ( false !== strpos( $sql, 'wp_rankweb_silos' ) ) {
 			return array_values( $this->silos );
 		}
-		if ( false !== strpos( $sql, 'aw_link_audit' ) ) {
+		if ( false !== strpos( $sql, 'rankweb_link_audit' ) ) {
 			return $this->audit;
 		}
 		return array();
@@ -55,7 +55,7 @@ class RW_Links_Wpdb {
 		return count( $this->audit );
 	}
 	public function insert( $table, $row, $fmt = null ) {
-		if ( 'wp_aw_silos' === $table ) {
+		if ( 'wp_rankweb_silos' === $table ) {
 			$this->insert_id                = count( $this->silos ) + 50;
 			$this->silos[ $this->insert_id ] = array( 'id' => $this->insert_id ) + $row;
 		} else {
@@ -68,7 +68,7 @@ class RW_Links_Wpdb {
 		return 1;
 	}
 	public function delete( $table, $where, $fmt = null ) {
-		if ( 'wp_aw_silos' === $table ) {
+		if ( 'wp_rankweb_silos' === $table ) {
 			unset( $this->silos[ $where['id'] ] );
 		} else {
 			foreach ( $this->items as $pid => $it ) {
@@ -85,12 +85,12 @@ $GLOBALS['wpdb']                   = new RW_Links_Wpdb();
 $GLOBALS['wpdb']->silos[5]         = array( 'id' => 5, 'name' => 'Adoption', 'hub_id' => 100, 'mode' => 'virtual' );
 $GLOBALS['wpdb']->items[101]       = array( 'post_id' => 101, 'silo_id' => 5, 'position' => 0 );
 $GLOBALS['wpdb']->items[102]       = array( 'post_id' => 102, 'silo_id' => 5, 'position' => 1 );
-$GLOBALS['rw_opts']['aw_silo_db']  = '1';
-$GLOBALS['rw_opts']['aw_link_audit_db'] = '1';
+$GLOBALS['rw_opts']['rankweb_silo_db']  = '1';
+$GLOBALS['rw_opts']['rankweb_link_audit_db'] = '1';
 
 if ( ! function_exists( 'rankweb_link_table' ) ) {
 	function rankweb_link_table( $name ) {
-		return 'wp_aw_link_' . $name;
+		return 'wp_rankweb_link_' . $name;
 	}
 }
 
@@ -190,7 +190,7 @@ final class ToolScreensLinksTest extends PHPUnit\Framework\TestCase {
 	}
 
 	public function testAnchorPageListsTargetsWithAWarningFirstLabelsAndLimits(): void {
-		$GLOBALS['rw_transients']['aw_seo_anchor_mix'] = array(
+		$GLOBALS['rw_transients']['rankweb_seo_anchor_mix'] = array(
 			11 => array( 'exact' => 9, 'branded' => 1 ),
 			12 => array( 'branded' => 2 ),
 		);

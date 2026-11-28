@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for video detection and the VideoObject node (includes/class-aw-video.php). No WordPress.
+ * PHPUnit tests for video detection and the VideoObject node (includes/class-rankweb-video.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/VideoTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // the class is pure PHP; the constant only satisfies the direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-aw-video.php';
+require_once dirname( __DIR__ ) . '/includes/class-rankweb-video.php';
 
 /** Video detection and the VideoObject node. */
 final class VideoTest extends PHPUnit\Framework\TestCase {

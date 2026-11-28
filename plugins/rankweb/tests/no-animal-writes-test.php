@@ -4,7 +4,7 @@
  * plugin is scanned, comments removed, for "Animal Writes", "animalwrites" and the "animal-writes/" block namespace. No
  * file of the plugin may name it: the site's own values live in the site layer, sites/animalwrites/rankweb/ (site.php,
  * defaults.php, programmatic.php), which feeds them in through RankWeb's filters.
- * Skipped: tests/, languages/, build/, node_modules/. Stored names (aw_* keys, text domain, CSS classes) are not matched.
+ * Skipped: tests/, languages/, build/, node_modules/. Stored names (rankweb_* keys, text domain, CSS classes) are not matched.
  *
  * Usage: php plugins/rankweb/tests/no-animal-writes-test.php
  *

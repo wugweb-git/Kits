@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the agent manifest and input handling (includes/class-aw-agent.php). No WordPress.
+ * PHPUnit tests for the agent manifest and input handling (includes/class-rankweb-agent.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/AgentTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // pure PHP; the constant only satisfies the direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-aw-agent.php';
+require_once dirname( __DIR__ ) . '/includes/class-rankweb-agent.php';
 
 /** The agent manifest and input handling. */
 final class AgentTest extends PHPUnit\Framework\TestCase {

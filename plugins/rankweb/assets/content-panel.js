@@ -1,5 +1,5 @@
 /**
- * RankWeb content panel (block editor sidebar). Data from GET /aw/v1/content-advice (includes/content-advice.php); the only
+ * RankWeb content panel (block editor sidebar). Data from GET /rankweb/v1/content-advice (includes/content-advice.php); the only
  * thing it saves is the item's link keywords, with their own button (POST /rankweb/v1/links/keywords, internal-links.php).
  * Plain script on WordPress's own packages, so no build step.
  */
@@ -60,7 +60,7 @@
 					return;
 				}
 				setState( { loading: true } );
-				wp.apiFetch( { path: wp.url.addQueryArgs( '/aw/v1/content-advice', { id: postId } ) } )
+				wp.apiFetch( { path: wp.url.addQueryArgs( '/rankweb/v1/content-advice', { id: postId } ) } )
 					.then( function ( data ) {
 						setState( { data: data } );
 					} )

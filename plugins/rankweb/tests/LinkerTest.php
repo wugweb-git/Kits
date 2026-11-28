@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the auto-linker (includes/class-aw-linker.php): sample HTML in, expected HTML out. No WordPress.
+ * PHPUnit tests for the auto-linker (includes/class-rankweb-linker.php): sample HTML in, expected HTML out. No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/LinkerTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this; it loads a small
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // the linker is pure PHP; the constant only satisfies its direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-aw-linker.php';
+require_once dirname( __DIR__ ) . '/includes/class-rankweb-linker.php';
 
 /** The linker. */
 final class LinkerTest extends PHPUnit\Framework\TestCase {
@@ -54,7 +54,7 @@ final class LinkerTest extends PHPUnit\Framework\TestCase {
 	}
 
 	private function a( int $id, string $text ): string {
-		return '<a href="' . self::URLS[ $id ] . '" class="aw-auto-link">' . $text . '</a>';
+		return '<a href="' . self::URLS[ $id ] . '" class="rankweb-auto-link">' . $text . '</a>';
 	}
 
 	public function test_links_a_keyword_in_a_paragraph(): void {

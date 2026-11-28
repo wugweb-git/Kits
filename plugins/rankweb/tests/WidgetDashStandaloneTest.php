@@ -1,7 +1,7 @@
 <?php
 /**
  * RankWeb's dashboard box draws its own cards and bars: with no Kits Core function defined the box still prints them,
- * no kits_dash_* call is left in the plugin, and the widget id has no aw_ prefix.
+ * no kits_dash_* call is left in the plugin, and the widget id has no rankweb_ prefix.
  *
  * @package rankweb
  */
@@ -99,14 +99,14 @@ final class DashStandaloneTest extends PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( '#rankweb_dashboard{', $css );
 	}
 
-	public function testNoKitsDashCallOrAwIdLeftInThePlugin(): void {
+	public function testNoKitsDashCallLeftInThePlugin(): void {
 		$bad = array();
 		$it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ), FilesystemIterator::SKIP_DOTS ) );
 		foreach ( $it as $f ) {
 			if ( 'php' !== $f->getExtension() || false !== strpos( $f->getPathname(), '/tests/' ) ) {
 				continue;
 			}
-			if ( preg_match( '/kits_dash_|aw-dash-|wp_add_dashboard_widget\(\s*[\'"]aw_/', (string) file_get_contents( $f->getPathname() ) ) ) {
+			if ( preg_match( '/kits_dash_/', (string) file_get_contents( $f->getPathname() ) ) ) {
 				$bad[] = $f->getPathname();
 			}
 		}

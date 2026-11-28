@@ -64,7 +64,6 @@ add_action(
 		define( 'RANKWEB_STANDALONE', ! rankweb_seo_extras_rank_math() );
 		require_once RANKWEB_DIR . 'includes/standalone-seo.php'; // who prints the head, site defaults (language, profiles), standalone tags: needs nothing else
 		require_once RANKWEB_DIR . 'includes/settings.php'; // first: the modules, their settings and switches
-		require_once RANKWEB_DIR . 'includes/legacy-slugs.php'; // the old aw-seo-* screen addresses open the new ones (always loaded, whatever modules are off)
 		$off = rankweb_seo_files_off();
 		foreach ( array( 'helpers', 'overview', 'faq', 'hub-fallbacks', 'titles', 'canonical', 'filtered-views', 'robots', 'schema', 'rank-math-schema', 'opengraph', 'standalone-head', 'sitemap', 'redirects', 'breadcrumbs', 'focus-keywords', 'health', 'llms', 'markdown', 'analysis', 'content-advice', 'internal-links', 'link-audit', 'link-anchors', 'silos', 'video', 'schema-custom', 'schema-gallery', 'site-tags', 'bulk-edit', 'bulk-csv', 'media-seo', 'redirect-tools', 'transport', 'speed', 'speed-pipeline', 'webp-convert', 'social', 'term-seo', 'user-seo', 'primary-term', 'agent-tools', 'rankweb-dashboard', 'rankweb-widget', 'rankweb-rest', 'rankweb-ui', 'rankweb-native-admin', 'rankweb-modules', 'help-tab' ) as $file ) {
 			if ( 'rank-math-schema' === $file && ( ! rankweb_seo_extras_rank_math() || ! rankweb_rm_enabled() ) ) {
@@ -77,9 +76,9 @@ add_action(
 		// A switched-off module's scheduled job is taken off (its file, which runs and reschedules it, is not loaded).
 		// Checked in admin and cron requests only, so a page view never writes.
 		$jobs = array(
-			'health'         => 'aw_seo_endpoints_watchdog',
-			'sitemap'        => 'aw_seo_sitemap_daily',
-			'internal-links' => array( 'aw_link_index_build', 'aw_link_audit' ),
+			'health'         => 'rankweb_seo_endpoints_watchdog',
+			'sitemap'        => 'rankweb_seo_sitemap_daily',
+			'internal-links' => array( 'rankweb_link_index_build', 'rankweb_link_audit' ),
 			'video'          => 'rankweb_video_sync',
 		);
 		$idle = array_intersect_key( $jobs, array_flip( $off ) );
@@ -109,13 +108,13 @@ register_deactivation_hook(
 	__FILE__,
 	function () {
 		// The SEO jobs: titles.php, health.php, sitemap.php; the Dashboard counts: rankweb-dashboard.php.
-		foreach ( array( 'aw_seo_fill_daily', 'aw_seo_endpoints_watchdog', 'aw_seo_sitemap_daily', 'rankweb_health_build', 'aw_link_index_build', 'aw_link_audit', 'rankweb_video_sync', 'aw_faq_index_build' ) as $hook ) {
+		foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync', 'rankweb_faq_index_build' ) as $hook ) {
 			wp_clear_scheduled_hook( $hook ); // repeating (no-argument) events only, as Core
 		}
 		wp_clear_scheduled_hook( 'rankweb_health_build', array( 'now' ) ); // A Count now that has not run yet.
-		wp_clear_scheduled_hook( 'aw_link_index_build', array( 'now' ) ); // A rebuild after a Settings save.
-		wp_clear_scheduled_hook( 'aw_link_audit', array( 'now' ) ); // An audit asked for and not yet run.
-		wp_clear_scheduled_hook( 'aw_link_audit', array( 'more' ) ); // The next slice of a running audit.
+		wp_clear_scheduled_hook( 'rankweb_link_index_build', array( 'now' ) ); // A rebuild after a Settings save.
+		wp_clear_scheduled_hook( 'rankweb_link_audit', array( 'now' ) ); // An audit asked for and not yet run.
+		wp_clear_scheduled_hook( 'rankweb_link_audit', array( 'more' ) ); // The next slice of a running audit.
 	}
 );
 

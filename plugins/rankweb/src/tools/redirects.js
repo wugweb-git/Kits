@@ -4,7 +4,7 @@
  * the list and this screen edits it (add, edit, switch on or off, delete, search, pages) and shows RankWeb's own 404 log.
  *
  * GET rankweb/v1/redirects, redirects/items, redirects/404; POST/DELETE redirects/items[/id][/active], redirects/404/purge,
- * redirects/404/redirect; POST redirects/import (multipart: aw_csv and apply) and redirects/htaccess ({ confirm, remove }:
+ * redirects/404/redirect; POST redirects/import (multipart: rankweb_csv and apply) and redirects/htaccess ({ confirm, remove }:
  * the server refuses without confirm, whatever this screen does). The exports are downloads: links to the nonce'd
  * admin-post addresses the server gives.
  */
@@ -36,7 +36,7 @@ function Import( { info } ) {
 	const run = useRun();
 	const start = ( apply ) => {
 		const body = new FormData();
-		body.append( 'aw_csv', file );
+		body.append( 'rankweb_csv', file );
 		body.append( 'apply', apply ? '1' : '0' );
 		return apiFetch( {
 			path: path( 'redirects/import' ),
