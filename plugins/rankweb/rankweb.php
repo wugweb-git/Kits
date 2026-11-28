@@ -47,7 +47,7 @@ if ( file_exists( RANKWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once RANKWEB_DIR . 'includes/registry-updates.php';
 }
 require_once RANKWEB_DIR . 'includes/rankweb-rankmath-card.php'; // the Rank Math connection card: icon, status, Connect / Disconnect
-require_once RANKWEB_DIR . 'includes/kits-hub.php'; // a tab and a status row in the Kits admin, when Kits Core is loaded.
+require_once RANKWEB_DIR . 'includes/kits-hub.php'; // a tab and a status row in the Kits admin.
 require_once RANKWEB_DIR . 'includes/breadcrumbs-render.php'; // the visible trail above the page title, with or without Rank Math and the Breadcrumbs module.
 require_once RANKWEB_DIR . 'includes/media-autofill.php'; // new image uploads: empty name, alt, caption, description, image context and keyphrase filled, with or without Rank Math.
 require_once RANKWEB_DIR . 'includes/media-columns.php'; // Media Library columns: slug, SEO fields, where each file is used, optimisation; with or without Rank Math.

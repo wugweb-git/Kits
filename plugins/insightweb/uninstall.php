@@ -32,7 +32,7 @@
  * every table below (transients are caches and are not kept).
  * RankWeb's rankweb_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
  * The service keys (option insightweb_keys) are deleted but never written to the backup file: they are secrets, pasted
- * again (or set in wp-config.php) after a reinstall, as Kits Core does with its ALTCHA key.
+ * again (or set in wp-config.php) after a reinstall.
  *
  * Never deleted: the keyword tables {prefix}insightweb_keywords and {prefix}insightweb_kw_map (InsightWeb's since 18 Nov 2026 and
  * shared with SourceWeb: they hold the owner's Sourcing, Press and Tracked keywords) and their option insightweb_kw_db,

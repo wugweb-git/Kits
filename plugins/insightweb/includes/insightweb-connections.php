@@ -851,7 +851,18 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css7' );
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css8' );
 		}
+	}
+);
+
+/** Marks the plugin's own screens so the shared admin styles apply to them alone. */
+add_filter(
+	'admin_body_class',
+	function ( $classes ) {
+		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+			$classes .= ' pw-ui';
+		}
+		return $classes;
 	}
 );

@@ -25,9 +25,9 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 
 = Standalone & Optional Integrations =
 
-* InsightWeb installs and operates without any other plugin. Every tab (Overview with its boxes, Keywords, Rising, Pages, Clarity, Check list, Links, Server, Settings) has a native WordPress admin screen made of core markup, with nonces and capability checks on every form. Kits Core is not needed. When Kits Core is active, it draws the same tabs in its own admin shell instead; the data and settings are the same.
+* InsightWeb installs and operates without any other plugin. Every tab has a native WordPress admin screen made of core markup, with nonces and capability checks on every form.
 * A tab shows figures only once its source is connected or has run: Search Console and GA4 need **Site Kit by Google**, Clarity and Bing need their keys, and the keyword roles and scores read **Rank Math** when it is active. Without them a tab shows an empty state, not an error.
-* Optionally integrates with **Site Kit by Google** (Search Console and GA4), **Rank Math** (focus keyword and score sync), **Kits Core**, **RankWeb**, and **SourceWeb**.
+* Optionally integrates with **Site Kit by Google** (Search Console and GA4), **Rank Math** (focus keyword and score sync), **RankWeb**, and **SourceWeb**.
 * Settings numbers are stored in InsightWeb's own option (`insightweb_numbers`). Only while RankWeb is active are they stored in RankWeb's option, as before; InsightWeb writes to no other plugin's option otherwise.
 
 = Privacy: what is stored about visitors =
@@ -55,7 +55,7 @@ The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified
 
 == Frequently Asked Questions ==
 
-= Does InsightWeb require Kits Core or Rank Math? =
+= Does InsightWeb require Rank Math or any other plugin? =
 
 No. InsightWeb runs on its own with native WordPress admin screens for every tab and honest empty states when no external services are connected. Search Console and GA4 figures need Site Kit by Google.
 
@@ -95,16 +95,6 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 = 1.4.4 =
 * Constants carry the plugin's own prefix: every site-set constant (the eight numbers, the service keys, the score floor) is now INSIGHTWEB_*. Nothing stored changes. The post types of the focus-keyphrase sync come from the filter insightweb_seo_item_types.
-* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named insightweb_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
-
-= 1.4.3 =
-* Checks for its own updates from the registry. The earlier aw_ shims are gone from the plugin; calls use the current names.
-
-= 1.4.2 =
-* The Dashboard no longer says "All working" above sources that have never run; the Search Console import tile says no import is logged yet. Larger link targets in the Priorities box. The More from Kits link of a plugin goes to Kits Core's page when Core is active.
-
-= 1.4.1 =
-* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu and a deep link goes to Kits Core's page when Core is active. The top-level menu opens Search Insights when Kits Core is off (it used to open a dead address). Keys copy points to Settings.
 
 = 1.4.0 =
 * A new More from Kits page lists the other Wugweb plugins with their release version and lets an administrator install and activate one (direct build only; nothing is requested until Install is clicked; the download is checked against its SHA-256; not in the WordPress.org build).
@@ -134,7 +124,6 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 = 1.1.4 =
 * Visitor counting (country and a shortened IP address per day) is now off by default and has a switch under Settings. A site that already held counted rows keeps counting until switched off. Turning it off, or deleting the plugin, deletes its table, the country file and the schedule. What is stored and for how long is now in this readme.
-* Every tab now has a native WordPress screen without Kits Core (Overview boxes, Rising, Pages, Clarity, Check list, Links, Server, plus the numbers form on Settings). The Kits Core install notice is gone. The readme says which sources each tab needs.
 * External services: added DB-IP (monthly country file), favicon fetching and the real PageSpeed behaviour (the key is optional).
 * A missing keyword-map seed file is no longer reported as an error on every daily run.
 * Neutral wording: the keyword map download and the Google Alerts notice use the site's name; no site-specific text by default.
@@ -162,9 +151,6 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 = 1.4.4 =
 Hook names and variables now carry the plugin prefix.
-
-= 1.4.3 =
-Checks for its own updates from the registry. The earlier aw_ shims are gone from the plugin; calls use the current names.
 
 = 1.0.0 =
 Initial standalone release of InsightWeb.

@@ -92,16 +92,8 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 
 == Changelog ==
 
-= 2.5.6 =
-
-= 2.5.5 =
-
 = 2.5.4 =
 * The first menu item reads Dashboard, matching the header tab. Checkboxes and radios in labels have a 24px hit area.
-
-= 2.5.3 =
-
-= 2.5.2 =
 
 = 2.5.1 =
 * The SEO column width on the list screens is added as a registered inline style instead of a raw style tag in the page head (WordPress.org readiness).

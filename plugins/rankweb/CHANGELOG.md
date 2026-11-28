@@ -14,21 +14,9 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Uninstall takes off RankWeb's scheduled events even when "Delete data" is off (it returned before clearing them).
 - robots.txt Sitemap lines (image and video) share one idempotent helper, `RankWeb_Site_Tags::sitemap_line()`; the page-cache `is_dynamic` rule is `RankWeb_Page_Cache::is_dynamic()`. New tests for robots.txt extras, uninstall and the `is_dynamic` exclusion.
 
-## 2.5.6
-
-
-## 2.5.5
-
-
 ## 2.5.4
 
 - The first menu item reads Dashboard, matching the header tab. Checkboxes and radios in labels have a 24px hit area.
-
-## 2.5.3
-
-
-## 2.5.2
-
 
 ## 2.5.1
 

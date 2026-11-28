@@ -288,7 +288,7 @@ add_action(
 					wp_delete_file( $tmp );
 					continue;
 				}
-				update_post_meta( $id, '_aw_favicon_host', $host );
+				update_post_meta( $id, '_insightweb_favicon_host', $host );
 				$att = (int) $id;
 				break;
 			}
