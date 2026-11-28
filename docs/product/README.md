@@ -4,7 +4,7 @@ Released versions (stable, 28 Nov 2026): Kits Core 1.5.0, DirectoryWeb 1.5.0, Ra
 
 | Product | What it does | REST namespace |
 |---|---|---|
-| Kits Core | Shared engine: brand customizer, form engine and spam guard (ALTCHA), share bar, update checker from the registry, site-check route, six custom blocks, optional shared admin shell, More from Kits page | `kits/v1` |
+| Kits Core | Shared engine: brand customizer, form engine and spam guard (ALTCHA), share bar, update checker from the registry, site-check route, six custom blocks, More from Kits page (the shared admin shell is being removed, 29 Nov 2026) | `kits/v1` |
 | DirectoryWeb | Directory listings, search and filters, interactive maps, claims with evidence review, one neutral registration number, type and date | `directoryweb/v1` |
 | RankWeb | SEO titles and descriptions, schema, sitemaps, internal links, redirects, FAQ, image and CSV tools, bulk edit | `rankweb/v1` |
 | SourceWeb | Content sourcing, places and routes, attribution, enrichment, scheduled workers through GitHub Actions, Run now | `sourceweb/v1` |
@@ -15,7 +15,7 @@ Released versions (stable, 28 Nov 2026): Kits Core 1.5.0, DirectoryWeb 1.5.0, Ra
 
 ## Shared standard
 
-Each plugin has one menu item under Plugins (folded), screens on the Kits shell (with a classic fallback screen when the shell is absent), its own REST namespace, `readme.txt`, a translation template, and an uninstall that deletes only its own data, with an optional backup. Kits Core is never required.
+Each plugin has one menu item under Plugins (folded), native WordPress screens with one shared admin layout (no Kits shell), its own REST namespace, `readme.txt`, a translation template, and an uninstall that deletes only its own data, with an optional backup. Kits Core is never required.
 
 ## Extension points (neutral filters)
 

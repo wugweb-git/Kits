@@ -4,7 +4,7 @@ Repository: `wugweb-git/Kits`, default branch `kits-suite` (`main` is kept equal
 
 ## One repository, independent products
 
-The repository is the development and governance boundary. It is not a runtime boundary: each plugin and the theme has its own bootstrap, namespace, version, changelog, build, tests and release, and installs and runs alone. No plugin requires a sibling plugin. Kits Core is an optional add-on that supplies the shared admin shell and a few extras when it is present.
+The repository is the development and governance boundary. It is not a runtime boundary: each plugin and the theme has its own bootstrap, namespace, version, changelog, build, tests and release, and installs and runs alone. No plugin requires a sibling plugin. Since 29 Nov 2026 each plugin draws its own screens with WordPress and one shared admin stylesheet, and none of them calls into Kits Core; Kits Core is an optional add-on for its own extras (brand customizer, forms, share bar, registry updater, blocks). SourceWeb's equivalent clean-up was not yet committed on 29 Nov.
 
 ```
 plugins/            kits-core, directoryweb, rankweb, sourceweb, insightweb, mailweb, planweb
@@ -23,7 +23,7 @@ There is no `workers/` folder, no `animal-writes-core` plugin and no package-man
 
 ## Inside a plugin
 
-`<slug>.php` (header, version constant, loader), `includes/` (PHP), `src/` compiled to `build/` (React screens on the Kits shell), `assets/`, `languages/`, `tests/`, `readme.txt`, `CHANGELOG.md`, `PENDING.md` (open work). Each plugin has its own REST namespace (`<slug>/v1`), its own admin menu (one item under Plugins, folded) and its own uninstall path.
+`<slug>.php` (header, version constant, loader), `includes/` (PHP), `assets/admin.css` (the shared admin layout; the React `src/` and `build/` were removed from RankWeb, InsightWeb, PlanWeb, DirectoryWeb and MailWeb on 29 Nov), `assets/`, `languages/`, `tests/`, `readme.txt`, `CHANGELOG.md`, `PENDING.md` (open work). Each plugin has its own REST namespace (`<slug>/v1`), its own admin menu (one item under Plugins, folded) and its own uninstall path.
 
 ## Shared code is copied, not required
 
