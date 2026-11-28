@@ -109,7 +109,7 @@ function sourceweb_ai_row_is_tool( array $row ): bool {
  * @return string
  */
 function sourceweb_ai_keys_url( array $args = array() ) {
-	return add_query_arg( $args, admin_url( 'admin.php?page=aw-sourcing&tab=ai' ) );
+	return add_query_arg( $args, admin_url( 'admin.php?page=sourceweb-sourcing&tab=ai' ) );
 }
 
 // Sourcing → AI models.

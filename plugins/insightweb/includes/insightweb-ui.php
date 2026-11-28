@@ -1,9 +1,9 @@
 <?php
 /**
  * InsightWeb's screens on the Kits admin shell:
- * - admin.php?page=aw-search-insights: the Dashboard;
- * - admin.php?page=aw-search-insights&tab=settings: Settings;
- * - admin.php?page=aw-search-insights&tab=<keywords|pages|checklist|rising|clarity|links|server|sourcing|…>: the other
+ * - admin.php?page=insightweb: the Dashboard;
+ * - admin.php?page=insightweb&tab=settings: Settings;
+ * - admin.php?page=insightweb&tab=<keywords|pages|checklist|rising|clarity|links|server|sourcing|…>: the other
  *   tabs, each from its own output (insightweb-tabs.php), since 12 Nov 2026.
  *
  * The screens are one script (build/index.js, from src/), drawn with Kits Core's shell parts

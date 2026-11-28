@@ -905,7 +905,7 @@ function directoryweb_settings_payload(): array {
 			'summary' => $sw ? ( is_array( $stats ) && is_array( $stats['enrichment'] ?? null ) ? sprintf( __( '%s proposals waiting. Enrichment sources and keys stay in SourceWeb.', 'directoryweb' ), $num( $stats['enrichment']['pending'] ) ) : __( 'Enrichment sources and keys stay in SourceWeb.', 'directoryweb' ) ) : __( 'Undo of a claimed field needs SourceWeb’s change log.', 'directoryweb' ),
 			'link'    => $sw ? array(
 				'label' => __( 'SourceWeb settings', 'directoryweb' ),
-				'url'   => add_query_arg( 'page', defined( 'SOURCEWEB_SRC_PAGE' ) ? SOURCEWEB_SRC_PAGE : 'aw-sourcing', admin_url( 'admin.php' ) ),
+				'url'   => add_query_arg( 'page', defined( 'SOURCEWEB_SRC_PAGE' ) ? SOURCEWEB_SRC_PAGE : 'sourceweb-sourcing', admin_url( 'admin.php' ) ),
 			) : null,
 		),
 		array(

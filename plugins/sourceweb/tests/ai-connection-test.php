@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, Universal.Files.SeparateFunctionsFromOO -- a command-line test runner with stubs.
 
 defined( 'DAY_IN_SECONDS' ) || define( 'DAY_IN_SECONDS', 86400 );
-defined( 'SOURCEWEB_SRC_SCREEN' ) || define( 'SOURCEWEB_SRC_SCREEN', 'toplevel_page_aw-sourcing' );
+defined( 'SOURCEWEB_SRC_SCREEN' ) || define( 'SOURCEWEB_SRC_SCREEN', 'toplevel_page_sourceweb-sourcing' );
 if ( ! function_exists( 'wp_parse_url' ) ) {
 	function wp_parse_url( $url, $component = -1 ) { // stand-in: WordPress's wrapper around parse_url()
 		return parse_url( $url, $component );

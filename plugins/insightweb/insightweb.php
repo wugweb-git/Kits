@@ -39,6 +39,7 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) { // already set by the bootstrap on the re
 }
 
 require_once INSIGHTWEB_DIR . 'includes/keywords.php'; // the keyword table SourceWeb shares (moved from Kits Core, 18 Nov 2026); needs no other plugin
+require_once INSIGHTWEB_DIR . 'includes/legacy-slugs.php'; // the old aw-search-insights address opens the new one
 require_once INSIGHTWEB_DIR . 'includes/insightweb-caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).
 require_once INSIGHTWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen.
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).

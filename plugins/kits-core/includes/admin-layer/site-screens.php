@@ -98,7 +98,7 @@ add_filter(
 			'aw-site-check'   => KITS_MENU . '#page-check',
 			'aw-elsewhere'    => 'kits-options#socials',
 			'aw-edit-screens' => 'kits-help#developer/edit-screens',
-			'aw-keys'         => defined( 'INSIGHTWEB_LOADED' ) ? 'aw-search-insights#keys' : 'kits-settings', // the shared Keys screen is retired (19 Nov 2026): each plugin keeps its own keys on its own Settings.
+			'aw-keys'         => defined( 'INSIGHTWEB_LOADED' ) ? 'insightweb#keys' : 'kits-settings', // the shared Keys screen is retired (19 Nov 2026): each plugin keeps its own keys on its own Settings.
 			'aw-theme-parts'  => 'kits-help#developer/theme-parts',
 			'aw-core'         => KITS_MENU, // 12 Nov 2026: these two answered 403
 			'aw-cron-health'  => 'index.php', // the Scheduled tasks box is on the Dashboard.
@@ -196,10 +196,10 @@ function kits_site_settings_sections( $sections ) {
 		'Connected services and modules',
 		function () {
 			echo '<ul>';
-			echo '<li>' . kits_site_link( 'InsightWeb → Settings → Keys', 'admin.php?page=aw-search-insights&tab=settings' ) . ': ' . esc_html( 'the service keys Search Insights uses (Clarity, Bing Webmaster, PageSpeed, Google Alerts). Each plugin keeps its own keys.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
+			echo '<li>' . kits_site_link( 'InsightWeb → Settings → Keys', 'admin.php?page=insightweb&tab=settings' ) . ': ' . esc_html( 'the service keys Search Insights uses (Clarity, Bing Webmaster, PageSpeed, Google Alerts). Each plugin keeps its own keys.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
 			echo '<li>' . kits_site_link( 'Modules', 'admin.php?page=aw-modules' ) . ': ' . esc_html( 'optional parts of the site (Social posts, the PlanWeb calendar), emails from forms, sample listings, district helplines and issuer short names.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
-			echo '<li>' . kits_site_link( 'RankWeb → Settings', 'admin.php?page=aw-seo-settings' ) . ': ' . esc_html( 'connected services for search.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
-			echo '<li>' . kits_site_link( 'SourceWeb → Settings', 'admin.php?page=aw-sourcing&tab=settings' ) . ': ' . esc_html( 'Social posts, sourcing lists and Directory enrichment.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
+			echo '<li>' . kits_site_link( 'RankWeb → Settings', 'admin.php?page=rankweb-settings' ) . ': ' . esc_html( 'connected services for search.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
+			echo '<li>' . kits_site_link( 'SourceWeb → Settings', 'admin.php?page=sourceweb-sourcing&tab=settings' ) . ': ' . esc_html( 'Social posts, sourcing lists and Directory enrichment.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
 			echo '</ul>';
 		},
 		40

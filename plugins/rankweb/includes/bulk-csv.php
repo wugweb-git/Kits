@@ -43,7 +43,7 @@ function rankweb_bulk_csv_row( int $id ): array {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, __( 'SEO CSV', 'rankweb' ), __( 'SEO CSV', 'rankweb' ), 'manage_options', 'aw-seo-csv', 'rankweb_bulk_csv_screen' );
+		add_submenu_page( RANKWEB_SEO_MENU, __( 'SEO CSV', 'rankweb' ), __( 'SEO CSV', 'rankweb' ), 'manage_options', 'rankweb-csv', 'rankweb_bulk_csv_screen' );
 	}
 );
 
@@ -135,7 +135,7 @@ add_action(
 		$file   = isset( $_FILES['aw_csv'] ) && is_array( $_FILES['aw_csv'] ) ? array_map( 'wp_unslash', $_FILES['aw_csv'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- an upload; tmp_name and size are only read by rankweb_bulk_csv_import_file(), which checks is_uploaded_file()
 		$report = rankweb_bulk_csv_import_file( $file, isset( $_POST['aw_apply'] ) ); // the box "Apply the changes" turns the dry run off
 		set_transient( 'aw_seo_bulk_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( add_query_arg( 'imported', '1', admin_url( 'admin.php?page=aw-seo-csv' ) ) );
+		wp_safe_redirect( add_query_arg( 'imported', '1', admin_url( 'admin.php?page=rankweb-csv' ) ) );
 		exit;
 	}
 );

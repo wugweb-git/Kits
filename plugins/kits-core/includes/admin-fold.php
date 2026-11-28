@@ -23,9 +23,9 @@ function kits_folded_menus(): array {
 	$folds = array(
 		'kits'               => 'themes.php',
 		'directoryweb'       => 'plugins.php',
-		'aw-sourcing-menu'   => 'plugins.php',
-		'aw-seo-plus'        => 'plugins.php',
-		'aw-search-insights' => 'plugins.php',
+		'sourceweb'   => 'plugins.php',
+		'rankweb'        => 'plugins.php',
+		'insightweb' => 'plugins.php',
 		'mailweb'            => 'plugins.php',
 		'planweb'            => 'plugins.php',
 	);

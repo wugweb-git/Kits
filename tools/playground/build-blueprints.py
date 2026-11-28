@@ -246,8 +246,8 @@ if ( $listing ) {
     "rankweb": {
         "title": "RankWeb Playground",
         "desc": "Native SEO controls, internal linking and schema",
-        "landing": "/wp-admin/admin.php?page=aw-seo-plus",
-        "menus": ["aw-seo-plus"],
+        "landing": "/wp-admin/admin.php?page=rankweb",
+        "menus": ["rankweb"],
         "rest": ["rankweb/v1"],
         "fixture": r"""<?php
 require '/wordpress/wp-load.php';
@@ -311,8 +311,8 @@ function rankweb_aw_leak_probe() {
     "sourceweb": {
         "title": "SourceWeb Playground",
         "desc": "Source feeds, syndication and review queue",
-        "landing": "/wp-admin/admin.php?page=aw-sourcing-menu",
-        "menus": ["aw-sourcing-menu"],
+        "landing": "/wp-admin/admin.php?page=sourceweb",
+        "menus": ["sourceweb"],
         "rest": ["sourceweb/v1"],
         "fixture": None,
         "extra": "",
@@ -320,8 +320,8 @@ function rankweb_aw_leak_probe() {
     "insightweb": {
         "title": "InsightWeb Playground",
         "desc": "Search insights with honest empty states",
-        "landing": "/wp-admin/admin.php?page=aw-search-insights",
-        "menus": ["aw-search-insights"],
+        "landing": "/wp-admin/admin.php?page=insightweb",
+        "menus": ["insightweb"],
         "rest": ["insightweb/v1"],
         "fixture": None,
         "extra": r"""

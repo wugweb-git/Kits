@@ -110,7 +110,7 @@ function rankweb_native_overview(): void {
 		++$sw;
 		$on += rankweb_seo_module_on( $key ) ? 1 : 0;
 	}
-	echo '<h2>' . esc_html__( 'Modules', 'rankweb' ) . '</h2><p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . ' <a href="' . esc_url( rankweb_native_url( 'aw-seo-modules' ) ) . '">' . esc_html__( 'Manage modules', 'rankweb' ) . '</a> · <a href="' . esc_url( rankweb_native_url( 'aw-seo-settings' ) ) . '">' . esc_html__( 'Settings', 'rankweb' ) . '</a></p>';
+	echo '<h2>' . esc_html__( 'Modules', 'rankweb' ) . '</h2><p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . ' <a href="' . esc_url( rankweb_native_url( 'rankweb-modules' ) ) . '">' . esc_html__( 'Manage modules', 'rankweb' ) . '</a> · <a href="' . esc_url( rankweb_native_url( 'rankweb-settings' ) ) . '">' . esc_html__( 'Settings', 'rankweb' ) . '</a></p>';
 }
 
 /** The tab row of the plain Settings screen: the same size as the Kits shell tabs (8px above, 12px below, a 3px bar under the open one). */
@@ -123,7 +123,7 @@ function rankweb_native_nav_style(): void {
 /** Settings (all tabs) or the Modules tab alone. */
 function rankweb_native_settings( bool $modules_only ): void {
 	$tabs = rankweb_seo_setting_tabs();
-	$page = $modules_only ? 'aw-seo-modules' : 'aw-seo-settings';
+	$page = $modules_only ? 'rankweb-modules' : 'rankweb-settings';
 	$tab  = $modules_only ? 'modules' : sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 	if ( ! isset( $tabs[ $tab ] ) ) {
 		$tab = $modules_only ? 'modules' : 'titles';

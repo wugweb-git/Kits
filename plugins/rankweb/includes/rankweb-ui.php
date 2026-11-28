@@ -1,9 +1,9 @@
 <?php
 /**
- * RankWeb's screens on the Kits admin shell: admin.php?page=aw-seo-plus (Dashboard: the counts and the tools),
- * aw-seo-insights (Insights: trends and gaps), aw-seo-modules (Modules: switches, the modules table, where things
- * are), aw-seo-settings (Settings) and the working tools aw-faq (FAQ), aw-links (Internal links), aw-images (Image SEO),
- * aw-seo-csv (SEO CSV) and aw-redirects (Redirect tools), each a native React screen with its own routes. The screens are one
+ * RankWeb's screens on the Kits admin shell: admin.php?page=rankweb (Dashboard: the counts and the tools),
+ * rankweb-insights (Insights: trends and gaps), rankweb-modules (Modules: switches, the modules table, where things
+ * are), rankweb-settings (Settings) and the working tools aw-faq (FAQ), aw-links (Internal links), aw-images (Image SEO),
+ * rankweb-csv (SEO CSV) and aw-redirects (Redirect tools), each a native React screen with its own routes. The screens are one
  * script (build/index.js, from src/), drawn with Kits Core's shell parts (kits-core/includes/admin-shell.php) and fed
  * by the rankweb/v1 routes (rankweb-rest.php).
  *
@@ -24,13 +24,13 @@ function rankweb_ui_wanted(): string {
 	$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; nothing is saved here
 	return array(
 		RANKWEB_SEO_MENU       => 'dashboard',
-		'aw-seo-insights' => 'insights',
-		'aw-seo-modules'  => 'modules',
+		'rankweb-insights' => 'insights',
+		'rankweb-modules'  => 'modules',
 		'aw-faq'          => 'faq',
-		'aw-seo-settings' => 'settings',
+		'rankweb-settings' => 'settings',
 		'aw-links'        => 'links',
 		'aw-images'       => 'images',
-		'aw-seo-csv'      => 'csv',
+		'rankweb-csv'      => 'csv',
 		'aw-redirects'    => 'redirects',
 		'aw-transport'    => 'transport',
 		'aw-webp'         => 'webp',
@@ -86,9 +86,9 @@ function rankweb_ui_ready( ?bool $set = null ): bool {
  */
 function rankweb_ui_url( string $screen ): string {
 	$page = array(
-		'settings' => 'aw-seo-settings',
-		'insights' => 'aw-seo-insights',
-		'modules'  => 'aw-seo-modules',
+		'settings' => 'rankweb-settings',
+		'insights' => 'rankweb-insights',
+		'modules'  => 'rankweb-modules',
 	)[ $screen ] ?? RANKWEB_SEO_MENU;
 	return add_query_arg( 'page', $page, admin_url( 'admin.php' ) );
 }
@@ -103,7 +103,7 @@ function rankweb_ui_tools(): array {
 	$about = array(
 		'aw-links'     => __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ),
 		'aw-images'    => __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ),
-		'aw-seo-csv'   => __( 'Export and import SEO fields as a CSV file.', 'rankweb' ),
+		'rankweb-csv'   => __( 'Export and import SEO fields as a CSV file.', 'rankweb' ),
 		'aw-redirects' => __( 'Redirect imports, exports and the 404 log.', 'rankweb' ),
 		'aw-webp'      => __( 'Make WebP copies of the media library images.', 'rankweb' ),
 		'aw-transport' => __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ),

@@ -40,7 +40,7 @@ add_action(
 	function () {
 		global $pagenow;
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET redirect, nothing saved; each value is sanitized below.
-		if ( ! sourceweb_rules_live() || 'admin.php' !== $pagenow || 'aw-sourcing' !== sanitize_key( $_GET['page'] ?? '' ) || 'GET' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
+		if ( ! sourceweb_rules_live() || 'admin.php' !== $pagenow || SOURCEWEB_SRC_PAGE !== sanitize_key( $_GET['page'] ?? '' ) || 'GET' !== sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) {
 			return;
 		}
 		$tab = sanitize_key( $_GET['tab'] ?? '' );
@@ -263,7 +263,7 @@ add_action(
 			sourceweb_rules_domain_override_save( $host, $status, $name );
 		}
 		$from = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['_wp_http_referer'] ?? '' ) ), '' );
-		wp_safe_redirect( add_query_arg( 'updated', 1, '' !== $from ? $from : admin_url( 'admin.php?page=aw-sourcing&tab=rules' ) ) );
+		wp_safe_redirect( add_query_arg( 'updated', 1, '' !== $from ? $from : admin_url( 'admin.php?page=sourceweb-sourcing&tab=rules' ) ) );
 		exit;
 	}
 );
@@ -279,7 +279,7 @@ add_action(
 		$section  = sanitize_key( wp_unslash( $_POST['section'] ?? '' ) );
 		sourceweb_rules_feed_excluded_tags_save( (array) $tags, $section );
 		$from = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['_wp_http_referer'] ?? '' ) ), '' );
-		wp_safe_redirect( add_query_arg( 'updated', 1, '' !== $from ? $from : admin_url( 'admin.php?page=aw-sourcing&tab=rules' ) ) );
+		wp_safe_redirect( add_query_arg( 'updated', 1, '' !== $from ? $from : admin_url( 'admin.php?page=sourceweb-sourcing&tab=rules' ) ) );
 		exit;
 	}
 );

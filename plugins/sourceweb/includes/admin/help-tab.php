@@ -23,7 +23,7 @@ function sourceweb_src_help_tab( $screen ) {
 		return;
 	}
 	$ours = in_array( $page, array( 'aw-review', 'aw-enrich-review' ), true );
-	foreach ( array( 'aw-sourcing' ) as $start ) {
+	foreach ( array( 'sourceweb' ) as $start ) {
 		$ours = $ours || 0 === strpos( $page, $start );
 	}
 	if ( ! $ours ) {

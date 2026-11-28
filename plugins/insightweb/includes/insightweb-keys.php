@@ -433,7 +433,7 @@ add_action(
 		$in['__clear'] = array_values( array_intersect( array_map( 'strval', $clear ), $known ) );
 		update_option( INSIGHTWEB_KEYS_OPTION, $in, false );
 		$from = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['_wp_http_referer'] ?? '' ) ), '' );
-		wp_safe_redirect( add_query_arg( 'saved', 'keys', '' !== $from ? $from : admin_url( 'admin.php?page=aw-search-insights&tab=settings' ) ) );
+		wp_safe_redirect( add_query_arg( 'saved', 'keys', '' !== $from ? $from : admin_url( 'admin.php?page=insightweb&tab=settings' ) ) );
 		exit;
 	}
 );

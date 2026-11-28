@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_SLUG = 'aw-search-insights';
+const INSIGHTWEB_SI_SLUG = 'insightweb';
 
 /** InsightWeb's own capability, manage_insightweb (insightweb-caps.php); whoever had manage_options (or SOURCEWEB_SRC_CAP) still has it. */
 function insightweb_si_cap(): string {
@@ -87,7 +87,7 @@ add_action(
 	'admin_menu',
 	function () {
 		// InsightWeb's own item, opening Search Insights (owner, 11 Nov 2026: Search Insights is InsightWeb's, not RankWeb's;
-		// our plugins sit under Plugins). Same address as before (admin.php?page=aw-search-insights) and the same hook name.
+		// our plugins sit under Plugins). Same address as before (admin.php?page=insightweb) and the same hook name.
 		// Without Kits Core it is a menu of its own.
 		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
 		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.

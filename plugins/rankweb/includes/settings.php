@@ -516,7 +516,7 @@ add_action(
 			wp_set_option_autoload( RANKWEB_SEO_SETTINGS, true );
 		}
 		// An old link to Search Insights' module tab: its numbers are on Search Insights → Settings (InsightWeb).
-		if ( 'aw-seo-settings' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) && 'search-insights' === sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ) && function_exists( 'insightweb_si_url' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only
+		if ( 'rankweb-settings' === sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ) && 'search-insights' === sanitize_key( wp_unslash( $_GET['tab'] ?? '' ) ) && function_exists( 'insightweb_si_url' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- navigation only
 			wp_safe_redirect( insightweb_si_url( 'settings' ) );
 			exit;
 		}
@@ -526,7 +526,7 @@ add_action(
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb settings', 'Settings', 'manage_options', 'aw-seo-settings', 'rankweb_seo_settings_page' );
+		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb settings', 'Settings', 'manage_options', 'rankweb-settings', 'rankweb_seo_settings_page' );
 	},
 	200 // last under RankWeb
 );
@@ -541,7 +541,7 @@ function rankweb_seo_settings_url( string $key = 'modules' ): string {
 	if ( ! isset( $tabs[ $key ] ) && isset( rankweb_seo_modules()[ $key ] ) ) {
 		$key = rankweb_seo_module_tab( $key );
 	}
-	return add_query_arg( 'page', 'aw-seo-settings', admin_url( 'admin.php' ) ) . '#' . ( isset( $tabs[ $key ] ) ? $key : 'modules' );
+	return add_query_arg( 'page', 'rankweb-settings', admin_url( 'admin.php' ) ) . '#' . ( isset( $tabs[ $key ] ) ? $key : 'modules' );
 }
 
 /** RankWeb → Settings on the Kits shell (rankweb-ui.php). */

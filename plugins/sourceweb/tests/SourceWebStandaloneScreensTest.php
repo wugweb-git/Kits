@@ -88,7 +88,7 @@ function admin_url( $p = '' ) {
 	return 'http://example.test/wp-admin/' . $p;
 }
 function sourceweb_ui_url( $screen ) {
-	return 'http://example.test/wp-admin/admin.php?page=aw-sourcing&tab=' . $screen;
+	return 'http://example.test/wp-admin/admin.php?page=sourceweb-sourcing&tab=' . $screen;
 }
 function wp_parse_url( $u, $c = -1 ) {
 	return parse_url( $u, $c );
@@ -284,7 +284,7 @@ t( array( 'politics', 'gossip', 'sports' ) === sourceweb_sa_slugs( "Politics, go
 sourceweb_sa_flash( 'success', 'Saved.' );
 t( array( 'success', 'Saved.' ) === get_transient( 'sourceweb_sa_flash_7' ), 'a notice is kept for this person in a transient' );
 $url = t_run( fn() => sourceweb_sa_back( 'rules', 'info', 'x', array( 'sw_tag' => 'a b' ) ) );
-t( 0 === strpos( $url, 'redirect:http://example.test/wp-admin/admin.php?page=aw-sourcing&tab=rules' ) && false !== strpos( $url, 'sw_tag=a%20b' ), 'a form goes back to its screen with its arguments encoded' );
+t( 0 === strpos( $url, 'redirect:http://example.test/wp-admin/admin.php?page=sourceweb-sourcing&tab=rules' ) && false !== strpos( $url, 'sw_tag=a%20b' ), 'a form goes back to its screen with its arguments encoded' );
 t( false === strpos( $url, 'Saved' ) && false === strpos( $url, 'x&' ), 'the notice text is not in the address' );
 
 // 9. A whole handler: nonce, change, redirect.

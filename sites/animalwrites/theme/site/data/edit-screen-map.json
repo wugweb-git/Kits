@@ -901,7 +901,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -915,7 +915,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -929,7 +929,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -943,7 +943,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -957,7 +957,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -971,7 +971,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -985,7 +985,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -999,7 +999,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -1013,7 +1013,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -1027,7 +1027,7 @@
 			"screen": "admin",
 			"page": "Search Insights (report page)",
 			"types": [
-				"aw-search-insights"
+				"insightweb"
 			],
 			"runtime": "map-only",
 			"notes": "Overview tab only. Reads Search Insights data; stores no post meta."
@@ -1220,7 +1220,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Overview",
 			"types": [
-				"aw-sourcing-menu"
+				"sourceweb"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1252,7 +1252,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Overview",
 			"types": [
-				"aw-sourcing-menu"
+				"sourceweb"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1274,7 +1274,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Overview",
 			"types": [
-				"aw-sourcing-menu"
+				"sourceweb"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1397,7 +1397,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Sources",
 			"types": [
-				"aw-sourcing-sources"
+				"sourceweb-sources"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1422,7 +1422,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Sources",
 			"types": [
-				"aw-sourcing-sources"
+				"sourceweb-sources"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -1442,7 +1442,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Sources",
 			"types": [
-				"aw-sourcing-sources"
+				"sourceweb-sources"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1462,7 +1462,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Sources",
 			"types": [
-				"aw-sourcing-sources"
+				"sourceweb-sources"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1484,7 +1484,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Keywords",
 			"types": [
-				"aw-sourcing-keywords"
+				"sourceweb-keywords"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1504,7 +1504,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Keywords",
 			"types": [
-				"aw-sourcing-keywords"
+				"sourceweb-keywords"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1525,7 +1525,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Keywords",
 			"types": [
-				"aw-sourcing-keywords"
+				"sourceweb-keywords"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1546,7 +1546,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Keywords",
 			"types": [
-				"aw-sourcing-keywords"
+				"sourceweb-keywords"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1568,7 +1568,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Rules",
 			"types": [
-				"aw-sourcing-rules"
+				"sourceweb-rules"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1590,7 +1590,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Rules",
 			"types": [
-				"aw-sourcing-rules"
+				"sourceweb-rules"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1612,7 +1612,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Rules",
 			"types": [
-				"aw-sourcing-rules"
+				"sourceweb-rules"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1632,7 +1632,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Rules",
 			"types": [
-				"aw-sourcing-rules"
+				"sourceweb-rules"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1654,7 +1654,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Rules",
 			"types": [
-				"aw-sourcing-rules"
+				"sourceweb-rules"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1675,7 +1675,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Rules",
 			"types": [
-				"aw-sourcing-rules"
+				"sourceweb-rules"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1696,7 +1696,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: AI models",
 			"types": [
-				"aw-sourcing-ai"
+				"sourceweb-ai"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1719,7 +1719,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: AI models",
 			"types": [
-				"aw-sourcing-ai"
+				"sourceweb-ai"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1739,7 +1739,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: AI models",
 			"types": [
-				"aw-sourcing-ai"
+				"sourceweb-ai"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1761,7 +1761,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Workers",
 			"types": [
-				"aw-sourcing-workers"
+				"sourceweb-workers"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1784,7 +1784,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Workers",
 			"types": [
-				"aw-sourcing-workers"
+				"sourceweb-workers"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1804,7 +1804,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Workers",
 			"types": [
-				"aw-sourcing-workers"
+				"sourceweb-workers"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1824,7 +1824,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Workers",
 			"types": [
-				"aw-sourcing-workers"
+				"sourceweb-workers"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -1844,7 +1844,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Reports (Rejected, Relay log, Change log)",
 			"types": [
-				"aw-sourcing-reports"
+				"sourceweb-reports"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1864,7 +1864,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Reports (Rejected, Relay log, Change log)",
 			"types": [
-				"aw-sourcing-reports"
+				"sourceweb-reports"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1884,7 +1884,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Reports (Rejected, Relay log, Change log)",
 			"types": [
-				"aw-sourcing-reports"
+				"sourceweb-reports"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -1904,7 +1904,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Settings",
 			"types": [
-				"aw-sourcing-settings"
+				"sourceweb-settings"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1947,7 +1947,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Notices (admin pages)",
 			"types": [
-				"aw-sourcing-notices"
+				"sourceweb-notices"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -1967,7 +1967,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Notices (admin pages)",
 			"types": [
-				"aw-sourcing-notices"
+				"sourceweb-notices"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -1987,7 +1987,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Notices (admin pages)",
 			"types": [
-				"aw-sourcing-notices"
+				"sourceweb-notices"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -2008,7 +2008,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Notices (admin pages)",
 			"types": [
-				"aw-sourcing-notices"
+				"sourceweb-notices"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -2026,7 +2026,7 @@
 			"screen": "admin",
 			"page": "RankWeb: Overview",
 			"types": [
-				"aw-seo-plus"
+				"rankweb"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2048,7 +2048,7 @@
 			"screen": "admin",
 			"page": "RankWeb: Overview",
 			"types": [
-				"aw-seo-plus"
+				"rankweb"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2066,7 +2066,7 @@
 			"screen": "admin",
 			"page": "RankWeb: Overview",
 			"types": [
-				"aw-seo-plus"
+				"rankweb"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2084,7 +2084,7 @@
 			"screen": "admin",
 			"page": "RankWeb: Settings",
 			"types": [
-				"aw-seo-settings"
+				"rankweb-settings"
 			],
 			"runtime": "map-only",
 			"kind": "form",

@@ -5,7 +5,7 @@
  * itself is registered in admin-menu.php.
  *
  * Sourcing → Overview (the menu's own page), To review, Enrichment review, then one item per screen of the Sourcing
- * page (admin.php?page=aw-sourcing&tab=…): the settings screens in their order, then the reports and jobs (Workers,
+ * page (admin.php?page=sourceweb-sourcing&tab=…): the settings screens in their order, then the reports and jobs (Workers,
  * Rejected, Relay log, Change log), then Settings.
  *
  * @package aw-sourcing
@@ -16,16 +16,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** The menu's slug: its Overview (no other screen uses it). */
-const SOURCEWEB_SRC_MENU = 'aw-sourcing-menu';
+const SOURCEWEB_SRC_MENU = 'sourceweb';
 
-/** The Sourcing page: every settings screen, report and job, one per tab (admin.php?page=aw-sourcing&tab=…). */
-const SOURCEWEB_SRC_PAGE = 'aw-sourcing';
+/** The Sourcing page: every settings screen, report and job, one per tab (admin.php?page=sourceweb-sourcing&tab=…). */
+const SOURCEWEB_SRC_PAGE = 'sourceweb-sourcing';
 
 /**
  * WordPress's screen id of the Sourcing page under the menu: the menu title "Sourcing" sanitised, "_page_", the page.
  * admin-menu.php registers the menu with exactly that title, so the id stays this.
  */
-const SOURCEWEB_SRC_SCREEN = 'sourcing_page_aw-sourcing';
+const SOURCEWEB_SRC_SCREEN = 'sourcing_page_sourceweb-sourcing';
 
 /** The tabs that are reports or jobs, not settings, in their menu order. */
 const SOURCEWEB_SRC_REPORT_TABS = array( 'workers', 'rejected', 'relay-log', 'log' );

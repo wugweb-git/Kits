@@ -103,7 +103,7 @@ add_action(
 		// Only where it belongs: RankWeb's own screens, the Dashboard and the Plugins list. Not above every other plugin's screen.
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 		$sid    = $screen ? (string) $screen->id : '';
-		if ( ! in_array( $sid, array( 'dashboard', 'plugins' ), true ) && false === strpos( $sid, 'aw-seo-plus' ) && false === strpos( $sid, 'rankweb' ) ) {
+		if ( ! in_array( $sid, array( 'dashboard', 'plugins' ), true ) && false === strpos( $sid, 'rankweb' ) ) {
 			return;
 		}
 		$last = (array) get_option( 'aw_seo_endpoints_last', array() );

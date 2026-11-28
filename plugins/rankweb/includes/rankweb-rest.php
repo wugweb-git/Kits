@@ -214,7 +214,7 @@ function rankweb_dashboard_payload(): array {
 		$c = array();
 	}
 	$admin    = current_user_can( 'manage_options' );
-	$settings = fn( string $group ) => $admin ? add_query_arg( 'page', 'aw-seo-settings', admin_url( 'admin.php' ) ) . '#' . $group : '';
+	$settings = fn( string $group ) => $admin ? add_query_arg( 'page', 'rankweb-settings', admin_url( 'admin.php' ) ) . '#' . $group : '';
 	$num      = fn( $n ) => number_format_i18n( (int) $n );
 	$items    = array_sum( (array) ( $c['items'] ?? array() ) );
 	$most     = fn( array $by ) => $by ? rankweb_type_label( (string) array_key_first( $by ) ) : '';

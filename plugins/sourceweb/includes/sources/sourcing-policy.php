@@ -407,7 +407,7 @@ add_action(
 		}
 		do_action( 'sourceweb_sourcing_save_' . $tab );
 		$from = wp_validate_redirect( esc_url_raw( wp_unslash( $_POST['src_back'] ?? '' ) ), '' );
-		wp_safe_redirect( add_query_arg( 'updated', 1, '' !== $from ? $from : admin_url( 'admin.php?page=aw-sourcing&tab=sources&view=feeds' ) ) );
+		wp_safe_redirect( add_query_arg( 'updated', 1, '' !== $from ? $from : admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources&view=feeds' ) ) );
 		exit;
 	}
 );
@@ -485,7 +485,7 @@ add_action(
 	'admin_notices',
 	function () {
 		if ( ! empty( $_GET['aw_blocked'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			wp_admin_notice( 'Blocked ' . esc_html( sanitize_text_field( wp_unslash( $_GET['aw_blocked'] ) ) ) . '. New items from it will be refused. Items already on the site are unchanged. <a href="' . esc_url( admin_url( 'admin.php?page=aw-sourcing&tab=sources&status=block' ) ) . '">Manage sources</a>', array( 'type' => 'success', 'dismissible' => true ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			wp_admin_notice( 'Blocked ' . esc_html( sanitize_text_field( wp_unslash( $_GET['aw_blocked'] ) ) ) . '. New items from it will be refused. Items already on the site are unchanged. <a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources&status=block' ) ) . '">Manage sources</a>', array( 'type' => 'success', 'dismissible' => true ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		}
 	}
 );

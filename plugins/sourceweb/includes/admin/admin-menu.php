@@ -5,7 +5,7 @@
  *
  * Plugins → SourceWeb (one item since 11 Nov 2026) opens the Overview (this file). Its screens, at the same addresses
  * as before and shown as tabs on each: Overview, To review (review-queue.php), Enrichment review (enrichment-admin.php),
- * then one per screen of the Sourcing page (admin.php?page=aw-sourcing&tab=…, sourcing-policy.php sourceweb_sourcing_page): the
+ * then one per screen of the Sourcing page (admin.php?page=sourceweb-sourcing&tab=…, sourcing-policy.php sourceweb_sourcing_page): the
  * settings screens (Sources, Keywords, Rules, AI models), the reports and jobs (Workers, Rejected, Relay log, Change
  * log), and Settings. Every screen is drawn on the Kits shell (sourceweb-ui.php). The order and the addresses are in
  * menu-model.php. Until 25 Oct 2026 the screens were Settings → Sourcing (tabs), Inbox → To review and
@@ -58,7 +58,7 @@ add_action(
 		// Plugins → SourceWeb (owner, 11 Nov 2026: "all plugins" under Plugins), opening the Overview, with the To review
 		// count; the other screens are its tabs (the shell header). Without Kits Core, a menu of its own as before.
 		// WordPress names the screens under a menu after its hook prefix, which stays "sourcing" (SOURCEWEB_SRC_SCREEN,
-		// sourcing_page_…): saved screen options and columns stay.
+		// sourcing_page_…): saved screen options and columns stay (the page slug changed from aw-sourcing to sourceweb-sourcing on 28 Nov 2026, so the screen id did too).
 		$count = current_user_can( SOURCEWEB_REVIEW_CAP ) && function_exists( 'sourceweb_review_count' ) && function_exists( 'kits_menu_count' ) ? kits_menu_count( sourceweb_review_count() ) : '';
 		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
 		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
@@ -194,7 +194,7 @@ function sourceweb_sourcing_moved_redirect() {
 	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET redirect, nothing saved; each value is sanitized below.
 	$page = sanitize_key( $_GET['page'] ?? '' );
 	$get  = 'GET' === sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
-	$old  = $get && ( ( 'options-general.php' === $pagenow && SOURCEWEB_SRC_PAGE === $page ) || ( 'edit.php' === $pagenow && 'aw-enrich-review' === $page ) );
+	$old  = $get && ( ( 'options-general.php' === $pagenow && in_array( $page, array( SOURCEWEB_SRC_PAGE, 'aw-sourcing' ), true ) ) || ( 'edit.php' === $pagenow && 'aw-enrich-review' === $page ) );
 	if ( ! $old ) {
 		return;
 	}

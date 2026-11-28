@@ -28,7 +28,7 @@ add_action(
 					echo '<p>' . esc_html__( 'Counting. Come back in a minute.', 'rankweb' ) . '</p>';
 				} else {
 					$n    = rankweb_health_numbers( $c );
-					$to   = function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=aw-seo-plus' );
+					$to   = function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' );
 					$gap  = static fn( string $label, int $n ): array => array(
 						'label' => $label,
 						'value' => number_format_i18n( $n ),
@@ -53,7 +53,7 @@ add_action(
 						echo '</ul>';
 					}
 				}
-				echo '<p><a href="' . esc_url( function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=aw-seo-plus' ) ) . '">' . esc_html__( 'Open RankWeb', 'rankweb' ) . '</a></p>';
+				echo '<p><a href="' . esc_url( function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) . '">' . esc_html__( 'Open RankWeb', 'rankweb' ) . '</a></p>';
 			}
 		);
 	},

@@ -55,7 +55,7 @@ add_action(
 				}
 				echo '</tbody></table></details>';
 
-				echo '<p>' . sourceweb_sourcing_overview_link( 'Plugins → SourceWeb → Workers', admin_url( 'admin.php?page=aw-sourcing&tab=workers' ) ) . ' | ' . $to_rev . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by sourceweb_sourcing_overview_link().
+				echo '<p>' . sourceweb_sourcing_overview_link( 'Plugins → SourceWeb → Workers', admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' ) ) . ' | ' . $to_rev . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by sourceweb_sourcing_overview_link().
 			}
 		);
 	},

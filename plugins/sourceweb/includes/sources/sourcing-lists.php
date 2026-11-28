@@ -100,8 +100,8 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 	$new  = 'new' === $id;
 	$home = $new ? $host : ( $src ? sourceweb_src_source_host( $src ) : '' );
 	$back = '' !== $home && ! empty( $_GET['host'] ) // phpcs:ignore WordPress.Security.NonceVerification -- opened from a source's screen
-		? add_query_arg( array( 'page' => 'aw-sourcing', 'tab' => 'sources', 'edit' => rawurlencode( $home ) ), admin_url( 'admin.php' ) )
-		: admin_url( 'admin.php?page=aw-sourcing&tab=sources&view=feeds' );
+		? add_query_arg( array( 'page' => 'sourceweb-sourcing', 'tab' => 'sources', 'edit' => rawurlencode( $home ) ), admin_url( 'admin.php' ) )
+		: admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources&view=feeds' );
 	if ( ! $new && ! $src ) {
 		wp_admin_notice( 'No such feed.', array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
 		echo '<p><a href="' . esc_url( $back ) . '">Back to Feeds</a></p>';

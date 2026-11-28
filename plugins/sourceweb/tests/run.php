@@ -403,7 +403,7 @@ aw_t( isset( $kw_us[0]['url'] ) && ! isset( $kw_us[0]['q'] ), 'an HTTPS:// searc
 // 2026: one item under Plugins, the screens as tabs, the same addresses) ----
 $inc   = dirname( __DIR__ ) . '/includes/';
 $menu  = (string) file_get_contents( $inc . 'admin/admin-menu.php' );
-aw_t( 'aw-sourcing-menu' === SOURCEWEB_SRC_MENU, 'the menu has its own slug' );
+aw_t( 'sourceweb' === SOURCEWEB_SRC_MENU, 'the menu has its own slug' );
 aw_t( ! in_array( SOURCEWEB_SRC_MENU, array( SOURCEWEB_SRC_PAGE, 'aw-review', 'aw-enrich-review', 'aw-inbox' ), true ), 'the menu slug is no screen\'s slug' );
 aw_t( 'sourcing_page_' . SOURCEWEB_SRC_PAGE === SOURCEWEB_SRC_SCREEN, 'the page\'s screen id follows the menu\'s hook prefix ("sourcing")' );
 aw_t( false !== strpos( $menu, "add_menu_page( 'SourceWeb', 'SourceWeb' . \$count, SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page', \$icon, '58.3' );" ) && false !== strpos( $menu, "\$GLOBALS['admin_page_hooks'][ SOURCEWEB_SRC_MENU ] = 'sourcing';" ), 'SourceWeb: its own top-level menu (core add_menu_page, at 58.3 in the Wugweb block), with the To review count, opening the Overview; the hook prefix stays "sourcing" (the screen id depends on it)' );
@@ -420,10 +420,10 @@ $tabs  = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'press' => 'Pr
 aw_t( array( 'sources', 'keywords', 'press', 'categories', 'sections', 'summary', 'enrich', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $tabs ) ), 'menu order: settings screens, then reports and jobs, then Settings' );
 $p3 = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'rules' => 'Rules', 'press' => 'Press queries', 'log' => 'Change log', 'workers' => 'Workers', 'settings' => 'Settings' );
 aw_t( array( 'sources', 'keywords', 'rules', 'press', 'workers', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $p3 ) ), 'phase 3: Rules after Keywords; a missing report is skipped' );
-aw_t( 'admin.php?page=aw-sourcing' === sourceweb_src_tab_path( 'sources' ) && 'admin.php?page=aw-sourcing' === sourceweb_src_tab_path(), 'Sources is the page\'s own address' );
-aw_t( 'admin.php?page=aw-sourcing&tab=workers' === sourceweb_src_tab_path( 'workers' ) && 'admin.php?page=aw-sourcing&tab=relay-log' === sourceweb_src_tab_menu_slug( 'relay-log' ), 'a tab\'s address and menu slug' );
+aw_t( 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path( 'sources' ) && 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path(), 'Sources is the page\'s own address' );
+aw_t( 'admin.php?page=sourceweb-sourcing&tab=workers' === sourceweb_src_tab_path( 'workers' ) && 'admin.php?page=sourceweb-sourcing&tab=relay-log' === sourceweb_src_tab_menu_slug( 'relay-log' ), 'a tab\'s address and menu slug' );
 aw_t( SOURCEWEB_SRC_PAGE === sourceweb_src_tab_menu_slug( 'sources' ), 'the Sources item is the page itself' );
-aw_t( array( 'Overview' => 'admin.php?page=aw-sourcing-menu', 'Settings' => 'admin.php?page=aw-sourcing&tab=settings' ) === sourceweb_src_action_link_paths(), 'Plugins screen links: Overview, Settings' );
+aw_t( array( 'Overview' => 'admin.php?page=sourceweb', 'Settings' => 'admin.php?page=sourceweb-sourcing&tab=settings' ) === sourceweb_src_action_link_paths(), 'Plugins screen links: Overview, Settings' );
 aw_t( false !== strpos( $menu, "'plugin_action_links_' . plugin_basename(" ), 'the links are added under SourceWeb on the Plugins screen' );
 // No screen is under Settings or Inbox any more, and no old screen id is used.
 $all_inc = '';
@@ -441,7 +441,7 @@ aw_t( ! preg_match( '/\$tabs\[[^\]]+\] = array\( \'[^\']+\', /', $all_inc ) && f
 aw_t( false === strpos( $all_inc, "'classic'" ) && false === strpos( $all_inc, 'ui=classic' ) && false === strpos( $all_inc, "'ui' => 'next'" ), 'no ui=classic or ui=next switch' );
 aw_t( false === strpos( $all_inc, 'add_screen_option(' ) && false === strpos( $all_inc, 'set_screen_option_' ), 'no screen options (the shell has its own)' );
 aw_t( array() === array_filter( array( 'review', 'enrichment', 'sources', 'publishers', 'keywords', 'suggestions', 'sections', 'categories', 'ai-keys', 'simple' ), fn( $t ) => file_exists( $inc . 'class-aw-sourcing-' . $t . '-table.php' ) ) && ! file_exists( $inc . 'class-aw-workers-table.php' ), 'the classic list tables are gone' );
-aw_t( false === strpos( $all_inc, "options-general.php?page=aw-sourcing" ) && false === strpos( $all_inc, 'add_options_page' ), 'no link or page under Settings' );
+aw_t( false === strpos( $all_inc, "options-general.php?page=sourceweb-sourcing" ) && false === strpos( $all_inc, 'add_options_page' ), 'no link or page under Settings' );
 aw_t( false === strpos( $all_inc, "add_submenu_page( 'aw-inbox'" ) && false === strpos( $all_inc, 'edit.php?post_type=aw_listing&page=aw-enrich-review' ), 'nothing under Inbox or Directory' );
 // Retired addresses (owner, 25 Oct 2026): the old tab redirects and the old POST tab names are gone; the phase switch stays.
 $sites  = (string) file_get_contents( $inc . 'sources/source-sites.php' );

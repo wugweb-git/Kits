@@ -440,7 +440,7 @@ add_action(
 			exit;
 		}
 		if ( 'press' === $tab ) {
-			wp_safe_redirect( admin_url( 'admin.php?page=aw-sourcing&tab=keywords&view=press' ) );
+			wp_safe_redirect( admin_url( 'admin.php?page=sourceweb-sourcing&tab=keywords&view=press' ) );
 			exit;
 		}
 		if ( 'keywords' !== $tab || 'suggestions' === sanitize_key( $_GET['kw'] ?? '' ) ) {
@@ -520,7 +520,7 @@ add_filter(
 		if ( ! $t instanceof WP_Term ) {
 			return $out;
 		}
-		return '<a href="' . esc_url( admin_url( 'admin.php?page=aw-sourcing&tab=keywords&view=category&cat=' . rawurlencode( $t->slug ) ) ) . '">' . esc_html( number_format_i18n( $n ) ) . '</a>';
+		return '<a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=keywords&view=category&cat=' . rawurlencode( $t->slug ) ) ) . '">' . esc_html( number_format_i18n( $n ) ) . '</a>';
 	},
 	10,
 	3

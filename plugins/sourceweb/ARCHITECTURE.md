@@ -125,4 +125,4 @@ Eight items instead of twelve, and each answers one question: what do we look fo
 
 ### What stays put
 
-Addresses (`admin.php?page=aw-sourcing&tab=…`), capabilities, option names and routes are live and used by the Plugins screen links and the workers, so the regroup is done in the screens first and the old addresses redirect. Nothing in this section is built yet; it needs the shell script rebuilt (`npm run build`) and a browser check of each moved block.
+Addresses (`admin.php?page=sourceweb-sourcing&tab=…`), capabilities, option names and routes are live and used by the Plugins screen links and the workers, so the regroup is done in the screens first and the old addresses redirect. Nothing in this section is built yet; it needs the shell script rebuilt (`npm run build`) and a browser check of each moved block.

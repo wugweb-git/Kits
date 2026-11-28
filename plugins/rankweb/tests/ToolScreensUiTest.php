@@ -11,7 +11,7 @@
 require_once __DIR__ . '/tool-stubs.php';
 
 if ( ! defined( 'RANKWEB_SEO_MENU' ) ) {
-	define( 'RANKWEB_SEO_MENU', 'aw-seo-plus' );
+	define( 'RANKWEB_SEO_MENU', 'rankweb' );
 }
 
 require_once dirname( __DIR__ ) . '/includes/rankweb-ui.php';
@@ -28,7 +28,7 @@ final class ToolScreensUiTest extends PHPUnit\Framework\TestCase {
 			'aw-faq'       => 'faq',
 			'aw-links'     => 'links',
 			'aw-images'    => 'images',
-			'aw-seo-csv'   => 'csv',
+			'rankweb-csv'   => 'csv',
 			'aw-redirects' => 'redirects',
 			'aw-transport' => 'transport',
 			'aw-webp'      => 'webp',

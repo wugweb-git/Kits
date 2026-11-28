@@ -541,7 +541,7 @@ function kits_admin_fold_tabs( string $menu, string $label, string $current = ''
 	if ( $printed ) {
 		return;
 	}
-	$block = array( 'kits', 'directoryweb', 'aw-sourcing-menu', 'aw-seo-plus', 'aw-search-insights', 'mailweb', 'planweb' );
+	$block = array( 'kits', 'directoryweb', 'sourceweb', 'rankweb', 'insightweb', 'mailweb', 'planweb' );
 	if ( ! in_array( $menu, $block, true ) || ( function_exists( 'kits_admin_embedding' ) && kits_admin_embedding() ) ) {
 		return;
 	}

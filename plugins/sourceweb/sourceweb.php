@@ -99,6 +99,7 @@ if ( file_exists( SOURCEWEB_SOURCING_DIR . 'includes/admin/registry-updates.php'
 	require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/registry-updates.php';
 }
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/menu-model.php'; // the Sourcing menu: slugs, screen id, order (admin-menu.php registers it)
+require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/legacy-slugs.php'; // the old aw-sourcing-menu and aw-sourcing addresses open the new ones
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sources-model.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keywords-model.php'; // phase 2: the lists in the keyword table (Core's)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/lifecycle/retire-model.php'; // phase 4: what stops being used, the policy without v1 keys

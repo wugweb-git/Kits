@@ -480,7 +480,7 @@ add_action(
 		}
 		$problems = sourceweb_workers_problems();
 		if ( $problems ) {
-			wp_admin_notice( '<strong>Workers need attention.</strong> ' . esc_html( implode( ' ', $problems ) ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=aw-sourcing&tab=workers' ) ) . '">Workers</a>', array( 'type' => 'error', 'dismissible' => true ) );
+			wp_admin_notice( '<strong>Workers need attention.</strong> ' . esc_html( implode( ' ', $problems ) ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' ) ) . '">Workers</a>', array( 'type' => 'error', 'dismissible' => true ) );
 		}
 	}
 );
@@ -497,7 +497,7 @@ add_action(
 			function () {
 				$health   = sourceweb_workers_health();
 				$problems = $health['problems'];
-				$url      = admin_url( 'admin.php?page=aw-sourcing&tab=workers' );
+				$url      = admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' );
 				if ( 'waiting' === $health['state'] ) {
 					echo '<p><span class="dashicons dashicons-clock" aria-hidden="true"></span> Workers: no report yet. <a href="' . esc_url( $url ) . '">Workers</a></p>';
 					return;
@@ -533,7 +533,7 @@ add_filter(
 						'color' => $problems ? 'red' : 'blue',
 					),
 					'description' => '<p>' . ( $problems ? esc_html( implode( ' ', $problems ) ) : ( $waiting ? 'No workflow of the workers repository has reported a run yet, so nothing can be judged on time or late.' : 'Every workflow of the workers repository that has reported is on time and its last run went through.' ) ) . '</p>',
-					'actions'     => '<p><a href="' . esc_url( admin_url( 'admin.php?page=aw-sourcing&tab=workers' ) ) . '">Plugins → SourceWeb → Workers</a></p>',
+					'actions'     => '<p><a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' ) ) . '">Plugins → SourceWeb → Workers</a></p>',
 					'test'        => 'aw_workers',
 				);
 			},

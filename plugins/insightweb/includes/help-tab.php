@@ -23,7 +23,7 @@ function insightweb_si_help_tab( $screen ) {
 		return;
 	}
 	$ours = in_array( $page, array(  ), true );
-	foreach ( array( 'aw-search-insights' ) as $start ) {
+	foreach ( array( 'insightweb' ) as $start ) {
 		$ours = $ours || 0 === strpos( $page, $start );
 	}
 	if ( ! $ours ) {

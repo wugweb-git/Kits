@@ -167,14 +167,14 @@ $tabs = kits_fold_tabs(
 	array(
 		array( 'Inbox <span class="awaiting-mod count-3"><span class="pending-count">3</span></span>', 'edit_posts', 'mailweb' ),
 		array( 'Settings', 'manage_options', 'mailweb-settings' ),
-		array( 'Keywords', 'manage_options', 'admin.php?page=aw-sourcing&tab=keywords' ),
+		array( 'Keywords', 'manage_options', 'admin.php?page=sourceweb-sourcing&tab=keywords' ),
 		array( '', 'manage_options', 'no-label' ),
 		'broken',
 	),
-	'admin.php?page=aw-sourcing&tab=keywords'
+	'admin.php?page=sourceweb-sourcing&tab=keywords'
 );
 kits_t( array( 'Inbox', 'Settings', 'Keywords', 'no-label' ) === array_column( $tabs, 0 ), 'tab labels: the text before any count bubble, else the slug; broken entries left out' );
-kits_t( array( 'admin.php?page=mailweb', 'admin.php?page=mailweb-settings', 'admin.php?page=aw-sourcing&tab=keywords', 'admin.php?page=no-label' ) === array_column( $tabs, 1 ), 'tab addresses: page= for a screen, as is for an address' );
+kits_t( array( 'admin.php?page=mailweb', 'admin.php?page=mailweb-settings', 'admin.php?page=sourceweb-sourcing&tab=keywords', 'admin.php?page=no-label' ) === array_column( $tabs, 1 ), 'tab addresses: page= for a screen, as is for an address' );
 kits_t( array( false, false, true, false ) === array_column( $tabs, 2 ), 'the current tab is the one asked for' );
 
 kits_t( 'More from Kits &lsaquo; Site &#8212; WordPress' === kits_fold_screen_title( 'Site &#8212; WordPress', '', 'More from Kits' ), 'a screen with no menu name gets its name, a separator and the site title' );
