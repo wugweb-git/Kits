@@ -785,7 +785,18 @@ add_action(
 		if ( is_wp_error( $ok ) ) {
 			wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) ( $ok->get_error_data()['status'] ?? 403 ) ) );
 		}
-		insightweb_conn_apply( $id, $act );
+		$res = insightweb_conn_apply( $id, $act );
+		if ( 'check' === $act && is_array( $res ) && is_array( $res['check'] ) ) {
+			set_transient(
+				'insightweb_conntest_' . get_current_user_id(),
+				array(
+					'id'      => $id,
+					'ok'      => (bool) $res['check']['ok'],
+					'message' => (string) $res['check']['message'],
+				),
+				60
+			);
+		}
 		wp_safe_redirect( add_query_arg( 'connected', $id, insightweb_si_url( 'settings' ) ) );
 		exit;
 	}
@@ -820,25 +831,13 @@ function insightweb_conn_html(): string {
 			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '"><button class="button" name="do" value="check">' . esc_html( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ) ) . '</button></form>';
 		}
 		if ( $r['custom'] ) {
-			$out .= '<form method="post" action="' . esc_url( $url ) . '" onsubmit="return confirm(\'' . esc_js( __( 'Remove it and its saved key?', 'insightweb' ) ) . '\');">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( preg_replace( '/^custom-/', '', $r['id'] ) ) . '"><button class="button">' . esc_html__( 'Remove', 'insightweb' ) . '</button></form>';
+			$out .= '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( (string) preg_replace( '/^custom-/', '', $r['id'] ) ) ) . '">' . esc_html__( 'Edit', 'insightweb' ) . '</a>';
+			$out .= insightweb_custom_remove_form( (string) preg_replace( '/^custom-/', '', $r['id'] ), '' );
 		}
 		$out .= '</div></li>';
 	}
 	$out .= '</ul>';
-	// Add integration (the owner's own).
-	$out .= '<details class="iw-add"><summary class="button">' . esc_html__( 'Add integration', 'insightweb' ) . '</summary><form class="iw-form" method="post" action="' . esc_url( $url ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="add">';
-	$out .= '<p class="iw-form__help">' . esc_html__( 'The plugin stores it, tests it, and hands it to code or another plugin through the insightweb_custom_integration_data filter. It does not map or import any data by itself.', 'insightweb' ) . '</p>';
-	$out .= '<label>' . esc_html__( 'Name', 'insightweb' ) . '<input type="text" name="label" maxlength="60" required></label>';
-	$out .= '<label>' . esc_html__( 'Type', 'insightweb' ) . '<select name="type"><option value="key">' . esc_html__( 'API key or token', 'insightweb' ) . '</option><option value="url">' . esc_html__( 'Feed or endpoint address', 'insightweb' ) . '</option><option value="sitekit">' . esc_html__( 'Site Kit service', 'insightweb' ) . '</option></select></label>';
-	$out .= '<label>' . esc_html__( 'Key, token or address (masked)', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password"></label>';
-	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense"></label>';
-	$out .= '<label>' . esc_html__( 'Test address (optional)', 'insightweb' ) . '<input type="url" name="test_url"></label>';
-	$out .= '<label>' . esc_html__( 'Header name for the key (optional, else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key"></label>';
-	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Icon', 'insightweb' ) . '</legend>';
-	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
-		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . ( 'key' === $name ? ' checked' : '' ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
-	}
-	$out .= '</fieldset><button class="button button-primary">' . esc_html__( 'Add integration', 'insightweb' ) . '</button></form></details>';
+	$out .= insightweb_custom_form_html();
 	return $out;
 }
 
@@ -850,20 +849,14 @@ add_action(
 		if ( is_wp_error( $ok ) ) {
 			wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => 403 ) );
 		}
-		$do  = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
-		$msg = '';
-		if ( 'remove' === $do ) {
-			insightweb_custom_remove( sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) ) );
-			$msg = 'removed';
-		} elseif ( 'add' === $do ) {
-			$in = array();
-			foreach ( array( 'label', 'type', 'value', 'module', 'test_url', 'header', 'icon' ) as $f ) {
-				$in[ $f ] = isset( $_POST[ $f ] ) ? sanitize_text_field( wp_unslash( $_POST[ $f ] ) ) : '';
-			}
-			$r   = insightweb_custom_save( $in );
-			$msg = is_wp_error( $r ) ? 'error:' . rawurlencode( $r->get_error_message() ) : 'added';
+		$do   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+		$slug = isset( $_POST['slug'] ) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : '';
+		$msg  = insightweb_custom_handle( $do, $slug, wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; every field is cleaned in insightweb_custom_handle().
+		$to   = insightweb_si_url( 'settings' );
+		if ( 0 === strpos( $msg, 'error:' ) && 'edit' === $do && '' !== $slug ) {
+			$to = add_query_arg( 'iw_edit', $slug, $to ); // keep the form open on the one being edited
 		}
-		wp_safe_redirect( add_query_arg( 'iw_conn', $msg, insightweb_si_url( 'settings' ) ) );
+		wp_safe_redirect( add_query_arg( 'iw_conn', $msg, $to ) . '#iw-conn' );
 		exit;
 	}
 );
@@ -875,9 +868,22 @@ add_action(
 			return; // on the shell screen the panel is the Connections chip
 		}
 		$m = isset( $_GET['iw_conn'] ) ? sanitize_text_field( wp_unslash( $_GET['iw_conn'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result message only.
-		echo '<tr><th scope="row">' . esc_html__( 'Connections', 'insightweb' ) . '</th><td>';
+		echo '<tr id="iw-conn"><th scope="row">' . esc_html__( 'Connections', 'insightweb' ) . '</th><td>';
 		if ( '' !== $m ) {
-			echo '<div class="notice notice-' . ( 0 === strpos( $m, 'error:' ) ? 'error' : 'success' ) . ' inline"><p>' . esc_html( 0 === strpos( $m, 'error:' ) ? rawurldecode( substr( $m, 6 ) ) : ( 'removed' === $m ? __( 'Removed.', 'insightweb' ) : __( 'Saved.', 'insightweb' ) ) ) . '</p></div>';
+			$bad   = 0 === strpos( $m, 'error:' );
+			$texts = array(
+				'removed' => __( 'Removed.', 'insightweb' ),
+				'added'   => __( 'Added.', 'insightweb' ),
+				'saved'   => __( 'Saved.', 'insightweb' ),
+			);
+			echo '<div class="notice notice-' . ( $bad ? 'error' : 'success' ) . ' inline"><p>' . esc_html( $bad ? rawurldecode( substr( $m, 6 ) ) : ( $texts[ $m ] ?? __( 'Saved.', 'insightweb' ) ) ) . '</p></div>';
+		}
+		$test = get_transient( 'insightweb_conntest_' . get_current_user_id() );
+		if ( is_array( $test ) && isset( $_GET['connected'] ) && sanitize_key( wp_unslash( $_GET['connected'] ) ) === ( $test['id'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result message only.
+			delete_transient( 'insightweb_conntest_' . get_current_user_id() );
+			$label = (string) ( insightweb_connections()[ $test['id'] ]['label'] ?? $test['id'] );
+			/* translators: 1: service name, 2: result of the test. */
+			echo '<div class="notice notice-' . ( $test['ok'] ? 'success' : 'error' ) . ' inline"><p>' . esc_html( sprintf( __( '%1$s: %2$s', 'insightweb' ), $label, (string) $test['message'] ) ) . '</p></div>';
 		}
 		echo '<p class="description">' . esc_html__( 'Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored.', 'insightweb' ) . '</p>';
 		echo insightweb_conn_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
@@ -893,7 +899,7 @@ add_action(
 			return;
 		}
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css6' );
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css7' );
 		}
 	}
 );

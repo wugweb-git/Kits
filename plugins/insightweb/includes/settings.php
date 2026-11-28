@@ -56,11 +56,6 @@ function insightweb_si_setting_fields(): array {
 			'help'    => 'Older days become monthly totals.',
 			'default' => 90,
 		),
-		'INSIGHTWEB_SI_SOURCING_PUSH_MIN' => array(
-			'label'   => 'Score to offer a keyword to SourceWeb (at least)',
-			'help'    => 'A sourcing candidate scoring this high is offered to SourceWeb as a suggestion.',
-			'default' => 70,
-		),
 	);
 }
 

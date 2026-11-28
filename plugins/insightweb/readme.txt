@@ -19,8 +19,8 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 * One record per keyword, with its roles, owning pages, Search Console figures by day, priority, and a suggested action.
 * Search Console through Site Kit (daily sync), plus Discover, Google News, and URL Inspection.
 * GA4 through Site Kit (read-only), PageSpeed Insights, Microsoft Clarity, and Bing Webmaster, each active only when its key or connection is configured.
-* Rising terms, quick wins, conflicts, Links view, crawler access checks, server figures, and a monthly check list.
-* Tabs: Overview, Keywords, Rising, Pages, Clarity, Check list, Links, Server, and Settings. Other plugins can add a tab (filter `aw_si_tabs`); SourceWeb adds a Sourcing keywords tab.
+* Rising terms, quick wins, conflicts, Backlinks view, crawler access checks, server figures, and a monthly check list.
+* Tabs: Overview, Keywords, Rising, Pages, Clarity, Check list, Backlinks, Server, and Settings. Other plugins can add a tab (filter `aw_si_tabs`); SourceWeb adds a Sourcing keywords tab.
 * Site Health integration, a WordPress Dashboard widget, and `wp aw-si` WP-CLI commands.
 
 = Standalone & Optional Integrations =
@@ -89,7 +89,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 3. Settings, Connected services: Search Console, Analytics, PageSpeed, Clarity, Bing Webmaster and Google Alerts.
 4. Rising: terms that are growing in search, with their source, growth, first and last seen dates and Noted and Dismiss actions.
 5. Pages: each page with its impressions, clicks, average position and the number of keywords it owns.
-6. Links: sites that link to this site, with the linked page, anchor text and number of links.
+6. Backlinks: sites that link to this site, with the linked page, anchor text and number of links.
 
 == Changelog ==
 

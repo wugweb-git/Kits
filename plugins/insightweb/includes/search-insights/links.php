@@ -91,7 +91,7 @@ function insightweb_si_link_put( array $l ): int {
  * The Links tab.
  */
 
-add_filter( 'insightweb_si_tabs', fn( $tabs ) => (array) $tabs + array( 'links' => __( 'Links', 'insightweb' ) ) );
+add_filter( 'insightweb_si_tabs', fn( $tabs ) => (array) $tabs + array( 'links' => __( 'Backlinks', 'insightweb' ) ) );
 
 add_filter( 'removable_query_args', fn( $args ) => array_merge( (array) $args, array( 'linked', 'links_imported' ) ) );
 

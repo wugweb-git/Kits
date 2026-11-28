@@ -381,3 +381,113 @@ add_action(
 		);
 	}
 );
+
+/* ---------- Native screen helpers (Settings → Connections and Keys, without the shell) ---------- */
+
+/**
+ * A secret as the screen may show it: dots only, with the last four characters when it is long enough that they give
+ * nothing away. Never the whole value. Pure.
+ *
+ * @param string $value The saved value.
+ */
+function insightweb_custom_mask( string $value ): string {
+	if ( '' === $value ) {
+		return '';
+	}
+	return strlen( $value ) >= 16 ? '••••••••' . substr( $value, -4 ) : '••••••••';
+}
+
+/** The address of Settings with the edit form open for one integration. */
+function insightweb_custom_edit_url( string $slug ): string {
+	return add_query_arg( 'iw_edit', $slug, insightweb_si_url( 'settings' ) ) . '#iw-add';
+}
+
+/**
+ * The Remove form of one integration (asks first). With $form_id the form is empty and hidden: a button elsewhere on
+ * the screen, outside any other form, submits it through its form attribute (the Keys table does).
+ *
+ * @param string $slug    Slug.
+ * @param string $form_id Form id for a button elsewhere, or '' for the form with its own Remove button.
+ */
+function insightweb_custom_remove_form( string $slug, string $form_id = '' ): string {
+	$confirm = ' onsubmit="return confirm(\'' . esc_js( __( 'Remove it and its saved key?', 'insightweb' ) ) . '\');"';
+	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '" hidden' : '' ) . $confirm . '>'
+		. wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false )
+		. '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">'
+		. ( '' === $form_id ? '<button class="button">' . esc_html__( 'Remove', 'insightweb' ) . '</button>' : '' )
+		. '</form>';
+}
+
+/**
+ * The "Add integration" panel: a button that opens the form. With ?iw_edit=<slug> the same form opens filled in to edit
+ * that integration (its key stays unseen; empty keeps it). Server-rendered; no script.
+ */
+function insightweb_custom_form_html(): string {
+	$slug = isset( $_GET['iw_edit'] ) ? sanitize_key( wp_unslash( $_GET['iw_edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to show.
+	$edit = '' !== $slug ? insightweb_custom_edit_fields( 'custom-' . $slug ) : null;
+	$f    = array_merge(
+		array(
+			'label'    => '',
+			'type'     => 'key',
+			'icon'     => 'key',
+			'test_url' => '',
+			'header'   => '',
+			'module'   => '',
+			'hasValue' => false,
+		),
+		(array) $edit
+	);
+	$types = array(
+		'key'     => __( 'API key or token', 'insightweb' ),
+		'url'     => __( 'Feed or endpoint address', 'insightweb' ),
+		'sitekit' => __( 'Site Kit service', 'insightweb' ),
+	);
+	$out  = '<details class="iw-add" id="iw-add"' . ( $edit ? ' open' : '' ) . '><summary class="button">' . esc_html( $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</summary>';
+	$out .= '<form class="iw-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="' . ( $edit ? 'edit' : 'add' ) . '">';
+	if ( $edit ) {
+		$out .= '<input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">';
+	}
+	$out .= '<p class="iw-form__help">' . esc_html__( 'The plugin stores it, tests it, and hands it to code or another plugin through the insightweb_custom_integration_data filter. It does not map or import any data by itself.', 'insightweb' ) . '</p>';
+	$out .= '<label>' . esc_html__( 'Name', 'insightweb' ) . '<input type="text" name="label" maxlength="60" required value="' . esc_attr( $f['label'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Type', 'insightweb' ) . '<select name="type">';
+	foreach ( $types as $k => $l ) {
+		$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['type'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+	}
+	$out .= '</select></label>';
+	$out .= '<label>' . esc_html__( 'Key, token or address (masked)', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense" value="' . esc_attr( $f['module'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Test address (optional)', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Header name for the key (optional, else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
+	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Icon', 'insightweb' ) . '</legend>';
+	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
+		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . checked( $f['icon'], $name, false ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
+	}
+	$out .= '</fieldset><div class="iw-form__actions"><button class="button button-primary">' . esc_html( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</button>';
+	if ( $edit ) {
+		$out .= '<a class="button" role="button" href="' . esc_url( insightweb_si_url( 'settings' ) . '#iw-conn' ) . '">' . esc_html__( 'Cancel', 'insightweb' ) . '</a>';
+	}
+	return $out . '</div></form></details>';
+}
+
+/**
+ * Do one add, edit or remove from the plain form post. The caller has checked nonce and capability.
+ *
+ * @param string $do   add | edit | remove.
+ * @param string $slug The integration (edit, remove).
+ * @param array  $post Unslashed $_POST.
+ * @return string added | saved | removed | error:<url-encoded message>
+ */
+function insightweb_custom_handle( string $do, string $slug, array $post ): string {
+	if ( 'remove' === $do ) {
+		return insightweb_custom_remove( $slug ) ? 'removed' : 'error:' . rawurlencode( __( 'Unknown integration.', 'insightweb' ) );
+	}
+	if ( 'add' !== $do && 'edit' !== $do ) {
+		return 'error:' . rawurlencode( __( 'Unknown action.', 'insightweb' ) );
+	}
+	$in = array();
+	foreach ( array( 'label', 'type', 'value', 'module', 'test_url', 'header', 'icon' ) as $field ) {
+		$in[ $field ] = isset( $post[ $field ] ) && is_scalar( $post[ $field ] ) ? sanitize_text_field( (string) $post[ $field ] ) : '';
+	}
+	$r = insightweb_custom_save( $in, 'edit' === $do ? $slug : null );
+	return is_wp_error( $r ) ? 'error:' . rawurlencode( $r->get_error_message() ) : ( 'edit' === $do ? 'saved' : 'added' );
+}

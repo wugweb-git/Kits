@@ -46,7 +46,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 			'domain'     => __( 'Linking site', 'insightweb' ),
 			'linked_url' => __( 'Linked page', 'insightweb' ),
 			'anchor'     => __( 'Anchor text', 'insightweb' ),
-			'links'      => __( 'Links', 'insightweb' ),
+			'links'      => __( 'Backlinks', 'insightweb' ),
 			'dr'         => __( 'DR (Ahrefs)', 'insightweb' ),
 			'first_seen' => __( 'First seen', 'insightweb' ),
 			'last_seen'  => __( 'Last seen', 'insightweb' ),

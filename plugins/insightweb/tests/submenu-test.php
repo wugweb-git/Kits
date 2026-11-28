@@ -31,7 +31,7 @@ $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 $GLOBALS['TABS'] = array(
-	'checklist' => 'Check list', 'server' => 'Server', 'clarity' => 'Clarity', 'links' => 'Links', 'pages' => 'Pages', 'rising' => 'Rising',
+	'checklist' => 'Check list', 'server' => 'Server', 'clarity' => 'Clarity', 'links' => 'Backlinks', 'pages' => 'Pages', 'rising' => 'Rising',
 	'more' => 'More from Kits', 'sourcing' => 'Sourcing keywords',
 );
 $items = insightweb_si_submenu_items();

@@ -800,6 +800,9 @@ add_action(
 add_action(
 	'admin_post_insightweb_save_keys',
 	function () {
+		if ( isset( $_POST['insightweb_test'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- insightweb_key_test_post() checks the nonce.
+			insightweb_key_test_post();
+		}
 		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'insightweb_keys_save' ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
@@ -852,7 +855,10 @@ add_action(
 		$test_note = static function ( string $name ) use ( $last ): string {
 			return is_array( $last ) && ( $last['id'] ?? '' ) === $name ? '<br><strong style="color:' . ( $last['ok'] ? '#111' : '#b32d2e' ) . '">' . esc_html( (string) $last['message'] ) . '</strong>' : '';
 		};
+		$hidden   = '';
+		$registry = insightweb_key_registry();
 		foreach ( insightweb_key_fields() as $name => $f ) {
+			$custom = 0 === strpos( $name, 'INSIGHTWEB_CUSTOM_' ) && 0 === strpos( (string) ( $registry[ $name ]['used_by'] ?? '' ), 'custom-' ) ? substr( (string) $registry[ $name ]['used_by'], 7 ) : '';
 			$where  = insightweb_key_where( $name );
 			$diag   = insightweb_check_service_status( $name );
 			$colors = $status_colors[ $diag['status'] ] ?? $status_colors['not_configured'];
@@ -865,11 +871,17 @@ add_action(
 			if ( 'config' === $where ) {
 				echo '<small><em>' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</em></small>';
 			} else {
-				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="regular-text code" style="width:100%;" placeholder="' . ( '' !== $where ? '•••••••• (saved)' : esc_attr__( 'Paste key...', 'insightweb' ) ) . '" autocomplete="new-password">';
+				if ( '' !== $custom && '' !== $where ) {
+					echo '<code class="iw-masked">' . esc_html( insightweb_custom_mask( insightweb_key( $name ) ) ) . '</code> ';
+				}
+				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="regular-text code" style="width:100%;" placeholder="' . ( '' !== $where ? ( '' !== $custom ? esc_attr__( 'Replace key...', 'insightweb' ) : '•••••••• (saved)' ) : esc_attr__( 'Paste key...', 'insightweb' ) ) . '" autocomplete="new-password">';
 			}
 			echo '</td>';
 			echo '<td style="text-align:center;">';
-			if ( 'config' !== $where && '' !== $where ) {
+			if ( '' !== $custom ) {
+				$hidden .= insightweb_custom_remove_form( $custom, 'iw-rm-' . $custom );
+				echo '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( $custom ) ) . '">' . esc_html__( 'Edit', 'insightweb' ) . '</a> <button class="button" form="iw-rm-' . esc_attr( $custom ) . '">' . esc_html__( 'Remove', 'insightweb' ) . '</button>';
+			} elseif ( 'config' !== $where && '' !== $where ) {
 				echo '<input type="checkbox" name="clear[]" value="' . esc_attr( $name ) . '" title="' . esc_attr__( 'Remove saved key', 'insightweb' ) . '">';
 			} else {
 				echo '–';
@@ -879,21 +891,24 @@ add_action(
 		}
 		echo '</tbody></table>';
 		submit_button( __( 'Save Credentials', 'insightweb' ), 'primary', 'submit', false );
-		echo '</form></td></tr>';
+		echo '</form>' . $hidden . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 	}
 );
 
-add_action(
-	'admin_post_insightweb_key_test',
-	function () {
-		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-		$id    = isset( $_POST['insightweb_test'] ) ? sanitize_text_field( wp_unslash( $_POST['insightweb_test'] ) ) : '';
-		$ok    = insightweb_key_test_request_ok( $id, (bool) wp_verify_nonce( $nonce, 'insightweb_keys_save' ), current_user_can( 'manage_options' ), array_keys( insightweb_key_registry() ) );
-		if ( is_wp_error( $ok ) ) {
-			wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) ( $ok->get_error_data()['status'] ?? 403 ) ) );
-		}
-		set_transient( 'insightweb_keytest_' . get_current_user_id(), array( 'id' => $id ) + insightweb_key_test( $id ), 60 );
-		wp_safe_redirect( insightweb_si_url( 'settings' ) . '#iw-keys' );
-		exit;
+/**
+ * The Test button of the Keys table: runs that key's test and shows the result under it. The nonce is the table's own.
+ * The button sits inside the keys form, whose hidden action field is insightweb_save_keys and wins over a formaction
+ * query, so the save handler hands a Test click on to this function.
+ */
+function insightweb_key_test_post(): void {
+	$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+	$id    = isset( $_POST['insightweb_test'] ) ? sanitize_text_field( wp_unslash( $_POST['insightweb_test'] ) ) : '';
+	$ok    = insightweb_key_test_request_ok( $id, (bool) wp_verify_nonce( $nonce, 'insightweb_keys_save' ), current_user_can( 'manage_options' ), array_keys( insightweb_key_registry() ) );
+	if ( is_wp_error( $ok ) ) {
+		wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) ( $ok->get_error_data()['status'] ?? 403 ) ) );
 	}
-);
+	set_transient( 'insightweb_keytest_' . get_current_user_id(), array( 'id' => $id ) + insightweb_key_test( $id ), 60 );
+	wp_safe_redirect( insightweb_si_url( 'settings' ) . '#iw-keys' );
+	exit;
+}
+add_action( 'admin_post_insightweb_key_test', 'insightweb_key_test_post' );
