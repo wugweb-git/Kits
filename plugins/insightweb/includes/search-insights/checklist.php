@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_LIVE_TOKEN = 'aw_si_live_token';
+const INSIGHTWEB_SI_LIVE_TOKEN = 'insightweb_live_token';
 const INSIGHTWEB_SI_LIVE_TTL   = 2 * HOUR_IN_SECONDS;
 
 add_filter(
@@ -44,11 +44,11 @@ function insightweb_si_live_month(): string {
  * @return int[]
  */
 function insightweb_si_checklist(): array {
-	$ids = get_option( 'aw_si_checklist', null );
+	$ids = get_option( 'insightweb_checklist', null );
 	if ( ! is_array( $ids ) ) {
 		$ids = insightweb_si_checklist_defaults();
 		if ( $ids ) { // Not stored while the keyword table is still empty, so the list fills once it is seeded.
-			update_option( 'aw_si_checklist', $ids, false );
+			update_option( 'insightweb_checklist', $ids, false );
 		}
 	}
 	return array_values( array_unique( array_map( 'intval', $ids ) ) );
@@ -167,11 +167,11 @@ function insightweb_si_bookmarklet( string $token ): string {
 		. 'r={pos:p!==null&&p<=20?p:null,ours:n,url:url,top3:[...new Set(D)].slice(0,3),paa:[...d.querySelectorAll("[data-q]")].map(x=>x.getAttribute("data-q")).filter(Boolean).slice(0,6)};}'
 		. '}catch(e){r={error:String(e)};}f.remove();res(r);},1500);document.body.appendChild(f);});'
 		. 'const run=async()=>{for(let i=0;i<q.length&&!stop;i++){const r=await one(q[i].q);'
-		. 'if(r.captcha){w.postMessage({type:"aw-si-captcha"},O);return;}'
-		. 'w.postMessage({type:"aw-si-result",id:q[i].id,r:r},O);if(i<q.length-1)await sleep(8000+Math.random()*7000);}'
-		. 'if(!stop)w.postMessage({type:"aw-si-done"},O);};'
+		. 'if(r.captcha){w.postMessage({type:"insightweb-captcha"},O);return;}'
+		. 'w.postMessage({type:"insightweb-result",id:q[i].id,r:r},O);if(i<q.length-1)await sleep(8000+Math.random()*7000);}'
+		. 'if(!stop)w.postMessage({type:"insightweb-done"},O);};'
 		. 'window.addEventListener("message",e=>{if(e.origin!==O)return;const d=e.data||{};'
-		. 'if(d.type==="aw-si-list"&&!q.length){q=d.queries||[];run();}if(d.type==="aw-si-stop")stop=true;});'
+		. 'if(d.type==="insightweb-list"&&!q.length){q=d.queries||[];run();}if(d.type==="insightweb-stop")stop=true;});'
 		. '})();';
 	// phpcs:enable
 	return 'javascript:' . rawurlencode( $js );
@@ -181,7 +181,7 @@ function insightweb_si_bookmarklet( string $token ): string {
  * Save one live result (from the window the bookmarklet opened). Logged-in owner + nonce + live token.
  */
 function insightweb_si_live_save(): void {
-	check_ajax_referer( 'aw_si_live', 'nonce' );
+	check_ajax_referer( 'insightweb_live', 'nonce' );
 	if ( ! current_user_can( insightweb_si_cap() ) || ! insightweb_si_live_token_ok( isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '' ) ) {
 		wp_send_json_error( array( 'message' => __( 'The live-check token has expired. Start a new live check.', 'insightweb' ) ), 403 );
 	}
@@ -226,26 +226,26 @@ function insightweb_si_live_save(): void {
 	);
 	wp_send_json_success( array( 'pending' => count( insightweb_si_live_pending() ) ) );
 }
-add_action( 'wp_ajax_aw_si_live_save', 'insightweb_si_live_save' );
+add_action( 'wp_ajax_insightweb_live_save', 'insightweb_si_live_save' );
 
 add_action(
-	'aw_si_load_tab_checklist',
+	'insightweb_si_load_tab_checklist',
 	function () {
 		add_screen_option(
 			'per_page',
 			array(
 				'label'   => __( 'Keywords per page', 'insightweb' ),
 				'default' => 50,
-				'option'  => 'aw_si_checklist_per_page',
+				'option'  => 'insightweb_checklist_per_page',
 			)
 		);
-		require_once __DIR__ . '/class-aw-si-checklist-table.php';
+		require_once __DIR__ . '/class-insightweb-checklist-table.php';
 		insightweb_si_checklist_handle();
 	}
 );
 
 add_filter(
-	'set_screen_option_aw_si_checklist_per_page',
+	'set_screen_option_insightweb_checklist_per_page',
 	function ( $keep, $option, $value ) {
 		return max( 10, min( 500, (int) $value ) );
 	},
@@ -256,7 +256,7 @@ add_filter(
 /** Changes from the Check list tab: add keywords, remove (row or bulk), rebuild from the rules, start a live check. */
 function insightweb_si_checklist_handle(): void {
 	$action = '';
-	foreach ( array( 'aw_si_cl', 'action', 'action2' ) as $field ) {
+	foreach ( array( 'insightweb_cl', 'action', 'action2' ) as $field ) {
 		$v = isset( $_REQUEST[ $field ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- checked below before any change.
 		if ( in_array( $v, array( 'remove', 'add', 'rebuild', 'start' ), true ) ) {
 			$action = $v;
@@ -285,10 +285,10 @@ function insightweb_si_checklist_handle(): void {
 		$list = insightweb_si_checklist_defaults();
 		$msg  = 'rebuilt';
 	} elseif ( 'start' === $action ) {
-		set_transient( 'aw_si_live_new_' . get_current_user_id(), insightweb_si_live_token_new(), INSIGHTWEB_SI_LIVE_TTL );
+		set_transient( 'insightweb_live_new_' . get_current_user_id(), insightweb_si_live_token_new(), INSIGHTWEB_SI_LIVE_TTL );
 		$msg = 'started';
 	}
-	update_option( 'aw_si_checklist', array_slice( $list, 0, 500 ), false );
+	update_option( 'insightweb_checklist', array_slice( $list, 0, 500 ), false );
 	wp_safe_redirect( add_query_arg( 'cl', $msg, insightweb_si_return_url( 'checklist' ) ) );
 	exit;
 }
@@ -303,12 +303,12 @@ function insightweb_si_live_window(): void {
 	$pending = insightweb_si_live_pending();
 	echo '<h2>' . esc_html__( 'Live Google check', 'insightweb' ) . '</h2>';
 	/* translators: %d: keywords left to check this month. */
-	echo '<p id="aw-si-live-status">' . esc_html( sprintf( __( '%d keywords to check this month. Keep this window and the Google tab open.', 'insightweb' ), count( $pending ) ) ) . '</p>';
-	echo '<p><button type="button" class="button" id="aw-si-live-stop">' . esc_html__( 'Stop', 'insightweb' ) . '</button></p>';
-	echo '<ol id="aw-si-live-log"></ol>';
+	echo '<p id="insightweb-live-status">' . esc_html( sprintf( __( '%d keywords to check this month. Keep this window and the Google tab open.', 'insightweb' ), count( $pending ) ) ) . '</p>';
+	echo '<p><button type="button" class="button" id="insightweb-live-stop">' . esc_html__( 'Stop', 'insightweb' ) . '</button></p>';
+	echo '<ol id="insightweb-live-log"></ol>';
 	$cfg = array(
 		'ajax'    => admin_url( 'admin-ajax.php' ),
-		'nonce'   => wp_create_nonce( 'aw_si_live' ),
+		'nonce'   => wp_create_nonce( 'insightweb_live' ),
 		'token'   => $token,
 		'queries' => $pending,
 		'google'  => (array) apply_filters( 'insightweb_si_live_origins', array( 'https://www.google.com' ) ),
@@ -324,19 +324,19 @@ function insightweb_si_live_window(): void {
 		),
 	);
 	wp_print_inline_script_tag(
-		'(function(c){var left=c.queries.length,log=document.getElementById("aw-si-live-log"),st=document.getElementById("aw-si-live-status");'
+		'(function(c){var left=c.queries.length,log=document.getElementById("insightweb-live-log"),st=document.getElementById("insightweb-live-status");'
 		. 'function say(t){st.textContent=t;}'
 		. 'function line(t){var li=document.createElement("li");li.textContent=t;log.insertBefore(li,log.firstChild);}'
 		. 'function send(m){if(!window.opener)return;c.google.forEach(function(o){try{window.opener.postMessage(m,o);}catch(e){}});}'
 		. 'var names={};c.queries.forEach(function(q){names[q.id]=q.q;});'
-		. 'if(!left){say(c.text.done);}else{send({type:"aw-si-list",queries:c.queries});}'
-		. 'document.getElementById("aw-si-live-stop").addEventListener("click",function(){send({type:"aw-si-stop"});say(c.text.stopped);});'
+		. 'if(!left){say(c.text.done);}else{send({type:"insightweb-list",queries:c.queries});}'
+		. 'document.getElementById("insightweb-live-stop").addEventListener("click",function(){send({type:"insightweb-stop"});say(c.text.stopped);});'
 		. 'window.addEventListener("message",function(e){if(c.google.indexOf(e.origin)<0)return;var d=e.data||{};'
-		. 'if(d.type==="aw-si-captcha"){say(c.text.captcha);return;}'
-		. 'if(d.type==="aw-si-done"){say(c.text.done);return;}'
-		. 'if(d.type!=="aw-si-result"||!names[d.id])return;var r=d.r||{};'
+		. 'if(d.type==="insightweb-captcha"){say(c.text.captcha);return;}'
+		. 'if(d.type==="insightweb-done"){say(c.text.done);return;}'
+		. 'if(d.type!=="insightweb-result"||!names[d.id])return;var r=d.r||{};'
 		. 'if(r.error){line(names[d.id]+": "+c.text.noread);return;}'
-		. 'var b=new URLSearchParams();b.append("action","aw_si_live_save");b.append("nonce",c.nonce);b.append("token",c.token);b.append("id",d.id);'
+		. 'var b=new URLSearchParams();b.append("action","insightweb_live_save");b.append("nonce",c.nonce);b.append("token",c.token);b.append("id",d.id);'
 		. 'b.append("pos",r.pos||"");b.append("ours",r.ours||0);b.append("url",r.url||"");'
 		. '(r.top3||[]).forEach(function(x){b.append("top3[]",x);});(r.paa||[]).forEach(function(x){b.append("paa[]",x);});'
 		. 'fetch(c.ajax,{method:"POST",credentials:"same-origin",body:b}).then(function(x){return x.json();}).then(function(j){'
@@ -347,7 +347,7 @@ function insightweb_si_live_window(): void {
 }
 
 add_action(
-	'aw_si_tab_checklist',
+	'insightweb_si_tab_checklist',
 	function () {
 		if ( isset( $_GET['live'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- the live token is checked in insightweb_si_live_window().
 			insightweb_si_live_window();
@@ -375,7 +375,7 @@ add_action(
 			$line .= ' ' . sprintf( _n( '%d Directory pattern ({district}) is on the list but is not searched.', '%d Directory patterns ({district}) are on the list but are not searched.', $patterns, 'insightweb' ), $patterns );
 		}
 		echo '<p>' . esc_html( $line ) . '</p>';
-		$token = get_transient( 'aw_si_live_new_' . get_current_user_id() );
+		$token = get_transient( 'insightweb_live_new_' . get_current_user_id() );
 		if ( $token && insightweb_si_live_token_ok( (string) $token ) ) {
 			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Drag this button to your bookmarks bar (it works for 2 hours), open google.com in this browser and click it. A small window opens here and the check runs in the Google tab, 8–15 seconds per keyword. Nothing is sent to GA4.', 'insightweb' ) . '</p>';
 			// The javascript: link is the bookmarklet itself; esc_url() would strip it, so it is built from rawurlencode() only.
@@ -383,16 +383,16 @@ add_action(
 		}
 		echo '<form method="post">';
 		wp_nonce_field( 'bulk-checklist' );
-		echo '<p><button type="submit" name="aw_si_cl" value="start" class="button button-primary">' . esc_html__( 'Start live check', 'insightweb' ) . '</button> ';
-		echo '<button type="submit" name="aw_si_cl" value="rebuild" class="button">' . esc_html__( 'Rebuild the list from the rules', 'insightweb' ) . '</button></p>';
-		echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="aw-si-add">' . esc_html__( 'Add keywords', 'insightweb' ) . '</label></th><td>';
-		echo '<textarea id="aw-si-add" name="keywords" rows="3" class="large-text" placeholder="' . esc_attr__( 'One keyword per line', 'insightweb' ) . '"></textarea>';
-		echo '<p><button type="submit" name="aw_si_cl" value="add" class="button">' . esc_html__( 'Add to the list', 'insightweb' ) . '</button></p></td></tr></tbody></table>';
+		echo '<p><button type="submit" name="insightweb_cl" value="start" class="button button-primary">' . esc_html__( 'Start live check', 'insightweb' ) . '</button> ';
+		echo '<button type="submit" name="insightweb_cl" value="rebuild" class="button">' . esc_html__( 'Rebuild the list from the rules', 'insightweb' ) . '</button></p>';
+		echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="insightweb-add">' . esc_html__( 'Add keywords', 'insightweb' ) . '</label></th><td>';
+		echo '<textarea id="insightweb-add" name="keywords" rows="3" class="large-text" placeholder="' . esc_attr__( 'One keyword per line', 'insightweb' ) . '"></textarea>';
+		echo '<p><button type="submit" name="insightweb_cl" value="add" class="button">' . esc_html__( 'Add to the list', 'insightweb' ) . '</button></p></td></tr></tbody></table>';
 		echo '</form>';
 		$table = new InsightWeb_SI_Checklist_Table();
 		$table->prepare_items();
 		echo '<form method="post"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="checklist">';
-		$table->search_box( __( 'Search the list', 'insightweb' ), 'aw-si-cl' );
+		$table->search_box( __( 'Search the list', 'insightweb' ), 'insightweb-cl' );
 		$table->display();
 		echo '</form>';
 	}

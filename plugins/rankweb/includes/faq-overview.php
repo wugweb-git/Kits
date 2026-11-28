@@ -1,12 +1,12 @@
 <?php
 /**
  * RankWeb → FAQ (owner, 31 Oct 2026): which post types and taxonomies have the FAQ box ("FAQ box on": all ticked by
- * default; the unticked ones are stored in option aw_faq_off_types), then the overview. Questions are written, edited
+ * default; the unticked ones are stored in option rankweb_faq_off_types), then the overview. Questions are written, edited
  * and approved in each item's own FAQ box; this screen lists the items that show an FAQ (one core list table: name, type, questions shown, auto /
  * edited / own; search, sort, filter by type), a "Waiting for approval" view of draft questions with bulk Approve, and
  * the counts by type with Recount.
  *
- * rankweb_faq_index() walks every item with the box once an hour (transient aw_faq_index): items of a type with automatic
+ * rankweb_faq_index() walks every item with the box once an hour (transient rankweb_faq_index): items of a type with automatic
  * questions all, other items only when their box holds questions.
  *
  * @package rankweb
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // The RankWeb Overview's FAQ status asks for this when the hourly count has run out (5 Nov 2026).
-add_action( 'aw_faq_index_build', fn() => rankweb_faq_index( true ) );
+add_action( 'rankweb_faq_index_build', fn() => rankweb_faq_index( true ) );
 
 /**
  * Every item that shows an FAQ or has draft questions, and the counts by type. Cached for an hour.
@@ -26,7 +26,7 @@ add_action( 'aw_faq_index_build', fn() => rankweb_faq_index( true ) );
  * @return array [ at, rows[ [ store, id, name, type, shown, auto, edited, own, drafts, draft_q[] ] ], counts[ type => [ store, published, faq, below, drafts ] ] ]
  */
 function rankweb_faq_index( $fresh = false ) {
-	$ix = $fresh ? false : get_transient( 'aw_faq_index' );
+	$ix = $fresh ? false : get_transient( 'rankweb_faq_index' );
 	if ( is_array( $ix ) && isset( $ix['rows'], $ix['counts'] ) ) {
 		return $ix;
 	}
@@ -60,7 +60,7 @@ function rankweb_faq_index( $fresh = false ) {
 		$c    = array( 'store' => 'post', 'published' => (int) ( wp_count_posts( $pt )->publish ?? 0 ), 'faq' => 0, 'below' => 0, 'drafts' => 0 );
 		$args = array( 'post_type' => $pt, 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'ID', 'order' => 'ASC' );
 		if ( empty( $reg[ $pt ] ) ) {
-			$args['meta_key'] = 'aw_faq'; // phpcs:ignore WordPress.DB.SlowDBQuery -- hourly count; a type without automatic questions has an FAQ only from its box
+			$args['meta_key'] = 'rankweb_faq'; // phpcs:ignore WordPress.DB.SlowDBQuery -- hourly count; a type without automatic questions has an FAQ only from its box
 		}
 		foreach ( array_chunk( get_posts( $args ), 200 ) as $chunk ) {
 			foreach ( get_posts( array( 'post_type' => $pt, 'post_status' => 'publish', 'post__in' => $chunk, 'numberposts' => count( $chunk ), 'orderby' => 'post__in', 'no_found_rows' => true ) ) as $p ) { // meta and terms primed per chunk
@@ -76,7 +76,7 @@ function rankweb_faq_index( $fresh = false ) {
 		$c     = array( 'store' => 'term', 'published' => (int) wp_count_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) ), 'faq' => 0, 'below' => 0, 'drafts' => 0 );
 		$targs = array( 'taxonomy' => $tax, 'hide_empty' => false );
 		if ( empty( $reg[ $tax ] ) ) {
-			$targs['meta_key'] = 'aw_faq'; // phpcs:ignore WordPress.DB.SlowDBQuery -- hourly count; a taxonomy without automatic questions has an FAQ only from its box
+			$targs['meta_key'] = 'rankweb_faq'; // phpcs:ignore WordPress.DB.SlowDBQuery -- hourly count; a taxonomy without automatic questions has an FAQ only from its box
 		}
 		$terms = get_terms( $targs );
 		foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
@@ -87,9 +87,9 @@ function rankweb_faq_index( $fresh = false ) {
 		}
 		$ix['counts'][ $tax ] = $c;
 	}
-	set_transient( 'aw_faq_index', $ix, HOUR_IN_SECONDS );
-	delete_option( 'aw_faq_experiment' ); // the holdout experiment is gone (owner, 31 Oct 2026); so is its old count
-	delete_transient( 'aw_faq_counts' );
+	set_transient( 'rankweb_faq_index', $ix, HOUR_IN_SECONDS );
+	delete_option( 'rankweb_faq_experiment' ); // the holdout experiment is gone (owner, 31 Oct 2026); so is its old count
+	delete_transient( 'rankweb_faq_counts' );
 	return $ix;
 }
 
@@ -102,7 +102,7 @@ function rankweb_faq_type_label( $type ) {
 /** The edit screen of an item, at its FAQ box. */
 function rankweb_faq_edit_url( $store, $id ) {
 	$url = 'term' === $store ? (string) get_edit_term_link( (int) $id ) : (string) get_edit_post_link( (int) $id, 'raw' );
-	return '' !== $url ? $url . '#aw-faq' : '';
+	return '' !== $url ? $url . '#rankweb-faq' : '';
 }
 
 /** Whether the current user may edit an item's FAQ box. */
@@ -392,13 +392,13 @@ function rankweb_faq_admin_load() {
 		$action = sanitize_key( wp_unslash( $_GET['action2'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- checked below
 	}
 	if ( 'approve' === $action ) {
-		check_admin_referer( 'bulk-aw-faq-items' );
+		check_admin_referer( 'bulk-rankweb-faq-items' );
 		$r = rankweb_faq_approve( array_map( 'sanitize_text_field', (array) wp_unslash( $_GET['item'] ?? array() ) ) );
 		wp_safe_redirect( add_query_arg( array( 'page' => 'rankweb-faq', 'view' => 'waiting', 'approved' => $r['approved'] ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 	if ( isset( $_GET['recount'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked below
-		check_admin_referer( 'aw_faq_recount' );
+		check_admin_referer( 'rankweb_faq_recount' );
 		rankweb_faq_recount();
 		wp_safe_redirect( add_query_arg( array( 'page' => 'rankweb-faq', 'counted' => 1 ), admin_url( 'admin.php' ) ) );
 		exit;
@@ -425,8 +425,8 @@ function rankweb_faq_types_form() {
 	$off     = rankweb_faq_off_types();
 	$can     = current_user_can( 'manage_options' );
 	echo '<h2>FAQ box on</h2>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_faq_types">';
-	wp_nonce_field( 'aw_faq_types' );
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_faq_types">';
+	wp_nonce_field( 'rankweb_faq_types' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	foreach ( array( 'post' => 'Post types', 'term' => 'Taxonomies' ) as $store => $label ) {
 		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td><fieldset><legend class="screen-reader-text"><span>' . esc_html( $label ) . '</span></legend>';
@@ -445,17 +445,17 @@ function rankweb_faq_types_form() {
 }
 
 add_action(
-	'admin_post_aw_faq_types',
+	'admin_post_rankweb_faq_types',
 	function () {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
-		check_admin_referer( 'aw_faq_types' );
+		check_admin_referer( 'rankweb_faq_types' );
 		$on      = array_map( 'sanitize_key', (array) wp_unslash( $_POST['on'] ?? array() ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_key on each
 		$choices = rankweb_faq_type_choices();
 		$all     = array_merge( array_keys( $choices['post'] ), array_keys( $choices['term'] ) );
-		update_option( 'aw_faq_off_types', array_values( array_diff( $all, $on ) ), false ); // only the unticked: a type registered later has the box
-		delete_transient( 'aw_faq_index' );
+		update_option( 'rankweb_faq_off_types', array_values( array_diff( $all, $on ) ), false ); // only the unticked: a type registered later has the box
+		delete_transient( 'rankweb_faq_index' );
 		wp_safe_redirect( add_query_arg( array( 'page' => 'rankweb-faq', 'types_saved' => 1 ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
@@ -471,7 +471,7 @@ function rankweb_faq_admin_body() {
 	if ( ! class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 	}
-	require_once __DIR__ . '/class-aw-faq-list-table.php';
+	require_once __DIR__ . '/class-rankweb-faq-list-table.php';
 	$ix    = rankweb_faq_index();
 	$table = new RankWeb_FAQ_List_Table( $ix['rows'] );
 	$table->prepare_items();
@@ -492,7 +492,7 @@ function rankweb_faq_admin_body() {
 	if ( 'waiting' === $table->view ) {
 		echo '<input type="hidden" name="view" value="waiting">';
 	}
-	$table->search_box( 'Search', 'aw-faq' );
+	$table->search_box( 'Search', 'rankweb-faq' );
 	$table->display();
 	echo '</form>';
 

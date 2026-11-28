@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_CRON_DAILY          = 'aw_si_daily';
-const INSIGHTWEB_SI_CRON_ROLLUP         = 'aw_si_rollup';
+const INSIGHTWEB_SI_CRON_DAILY          = 'insightweb_daily';
+const INSIGHTWEB_SI_CRON_ROLLUP         = 'insightweb_rollup';
 const INSIGHTWEB_CRON_TELEMETRY = 'insightweb_daily_telemetry_cron';
 
 /**
@@ -21,11 +21,11 @@ const INSIGHTWEB_CRON_TELEMETRY = 'insightweb_daily_telemetry_cron';
  * @param bool $by_hand Started from Settings or WP-CLI: switches Search Insights on again.
  */
 function insightweb_si_daily( bool $by_hand = false ): array {
-	if ( get_option( 'aw_si_off' ) ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		if ( ! $by_hand ) {
 			return array( 'off' => true );
 		}
-		delete_option( 'aw_si_off' );
+		delete_option( 'insightweb_off' );
 	}
 	insightweb_si_install();
 	if ( ! function_exists( 'insightweb_conn_blocked' ) || ! insightweb_conn_blocked( 'gsc' ) ) {
@@ -73,7 +73,7 @@ add_action( INSIGHTWEB_SI_CRON_DAILY, fn() => insightweb_si_daily() );
  * Execute daily telemetry refresh: Search Console sync and metric compute.
  */
 function insightweb_daily_telemetry_refresh(): array {
-	if ( get_option( 'aw_si_off' ) ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		return array( 'off' => true );
 	}
 	$res = insightweb_si_daily();
@@ -106,7 +106,7 @@ add_action( INSIGHTWEB_SI_CRON_ROLLUP, 'insightweb_si_rollup_cron' );
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'aw_si_off' ) ) {
+		if ( get_option( 'insightweb_off' ) ) {
 			return; // Switched off by Delete data.
 		}
 		$tz = wp_timezone();

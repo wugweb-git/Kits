@@ -61,18 +61,18 @@ function rankweb_seo_filtered_place( $type, $key, $slug ) {
 	if ( 'state' === $key && function_exists( 'directoryweb_place_by_slug' ) ) {
 		$p    = directoryweb_place_by_slug( $slug );
 		$name = $p && empty( $p->parent ) ? (string) $p->name : '';
-	} elseif ( 'publisher' === $key && function_exists( 'aw_filter_values' ) ) {
-		$one  = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'aw_publisher', 'meta_value' => $slug ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
-		$vals = $one ? aw_filter_values( $one, 'publisher' ) : array();
+	} elseif ( 'publisher' === $key && function_exists( 'rankweb_filter_values' ) ) {
+		$one  = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => 'rankweb_publisher', 'meta_value' => $slug ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		$vals = $one ? rankweb_filter_values( $one, 'publisher' ) : array();
 		$name = (string) ( $vals[ $slug ][0] ?? '' );
 	}
-	if ( '' === $name || ! function_exists( 'aw_filter_clauses' ) ) {
+	if ( '' === $name || ! function_exists( 'rankweb_filter_clauses' ) ) {
 		return array( '', 0 );
 	}
 	$n = rankweb_seo_cached(
 		"filtered_place|{$type}|{$key}|{$slug}", // kept until the next post change (rankweb_seo_cached)
 		function () use ( $type, $key, $slug ) {
-			list( $tq, $mq ) = aw_filter_clauses( $type, array( $key => array( $slug ) ) );
+			list( $tq, $mq ) = rankweb_filter_clauses( $type, array( $key => array( $slug ) ) );
 			$v = array( 'post_type' => $type, 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => false, 'tax_query' => $tq, 'meta_query' => $mq ); // phpcs:ignore WordPress.DB.SlowDBQuery
 			return (int) ( new WP_Query( rankweb_seo_hub_rules( $type, $v ) ) )->found_posts;
 		}
@@ -128,8 +128,8 @@ function rankweb_seo_filtered_view() {
 		return $view;
 	}
 	$view = null;
-	$type = function_exists( 'aw_hub_type' ) ? aw_hub_type() : '';
-	if ( ! $type || is_404() || ( function_exists( 'directoryweb_current_place' ) && directoryweb_current_place() ) || get_query_var( 'aw_dir_type' ) ) {
+	$type = function_exists( 'rankweb_hub_type' ) ? rankweb_hub_type() : '';
+	if ( ! $type || is_404() || ( function_exists( 'directoryweb_current_place' ) && directoryweb_current_place() ) || get_query_var( 'rankweb_dir_type' ) ) {
 		return $view; // not a hub, or a Directory place (its own rules, programmatic.php)
 	}
 	$params = rankweb_seo_filter_params();
@@ -251,7 +251,7 @@ function rankweb_seo_filtered_description() {
 	if ( 'tag' === $v['key'] && function_exists( 'rankweb_seo_tag_description' ) && ( $term = get_term_by( 'slug', $v['slug'], 'post_tag' ) ) ) {
 		return rankweb_seo_with_page( rankweb_seo_tag_description( $term ) ); // as the tag page
 	}
-	$count = function_exists( 'aw_hub_count_label' ) ? aw_hub_count_label( $v['type'] ) : '';
+	$count = function_exists( 'rankweb_hub_count_label' ) ? rankweb_hub_count_label( $v['type'] ) : '';
 	$about = 'state' === $v['key'] ? ' in ' . $v['name'] : ( 'publisher' === $v['key'] ? ' from ' . $v['name'] : ' on ' . rankweb_seo_sentence_case( str_replace( ' & ', ' and ', $v['name'] ) ) );
 	$lead = '' !== $count ? $count . $about . '. ' : '';
 	$desc = $lead . ( RANKWEB_ARCHIVE_DESCRIPTIONS[ $v['type'] ] ?? '' );
@@ -262,7 +262,7 @@ function rankweb_seo_filtered_description() {
 add_filter(
 	'rank_math/frontend/robots',
 	function ( $robots ) {
-		$search = function_exists( 'aw_hub_type' ) && aw_hub_type() && isset( $_GET['q'] ) && '' !== $_GET['q']; // phpcs:ignore WordPress.Security.NonceVerification
+		$search = function_exists( 'rankweb_hub_type' ) && rankweb_hub_type() && isset( $_GET['q'] ) && '' !== $_GET['q']; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( rankweb_seo_filtered_noindex() || $search ) { // ?q= on a Directory place too
 			$robots['index'] = 'noindex';
 		}
@@ -302,14 +302,14 @@ add_filter(
  */
 function rankweb_sitemap_filtered_build() {
 	$urls = array();
-	if ( ! function_exists( 'aw_hub_url' ) ) { // the hubs (the earlier Core plugin) are not loaded
+	if ( ! function_exists( 'rankweb_hub_url' ) ) { // the hubs (the earlier Core plugin) are not loaded
 		return $urls;
 	}
 	foreach ( RANKWEB_FILTERED_CATEGORY_HUBS as $type ) {
-		$cats = function_exists( 'aw_section_categories' ) ? aw_section_categories( $type ) : array();
+		$cats = function_exists( 'rankweb_section_categories' ) ? rankweb_section_categories( $type ) : array();
 		foreach ( (array) $cats as $slug ) {
 			if ( rankweb_seo_filtered_count( $type, 'category_name', (string) $slug ) >= RANKWEB_FILTERED_MIN_ITEMS ) {
-				$urls[] = array( 'loc' => add_query_arg( 'category_name', rawurlencode( (string) $slug ), aw_hub_url( $type ) ) );
+				$urls[] = array( 'loc' => add_query_arg( 'category_name', rawurlencode( (string) $slug ), rankweb_hub_url( $type ) ) );
 			}
 		}
 	}
@@ -320,7 +320,7 @@ function rankweb_sitemap_filtered_build() {
 			}
 			foreach ( rankweb_sitemap_filtered_values( $type, $key ) as $slug ) {
 				if ( rankweb_seo_filtered_place( $type, $key, $slug )[1] >= RANKWEB_FILTERED_MIN_ITEMS ) {
-					$urls[] = array( 'loc' => add_query_arg( $key, rawurlencode( $slug ), aw_hub_url( $type ) ) );
+					$urls[] = array( 'loc' => add_query_arg( $key, rawurlencode( $slug ), rankweb_hub_url( $type ) ) );
 				}
 			}
 		}
@@ -336,7 +336,7 @@ function rankweb_sitemap_filtered_build() {
  */
 function rankweb_sitemap_filtered_values( $type, $key ) {
 	global $wpdb;
-	$meta = 'state' === $key ? 'aw_state_code' : 'aw_publisher';
+	$meta = 'state' === $key ? 'rankweb_state_code' : 'rankweb_publisher';
 	$rows = $wpdb->get_col( $wpdb->prepare( "SELECT m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND p.post_type = %s AND p.post_status = 'publish' GROUP BY m.meta_value HAVING COUNT( DISTINCT p.ID ) >= %d", $meta, $type, RANKWEB_FILTERED_MIN_ITEMS ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	if ( 'publisher' === $key ) {
 		return array_values( array_filter( array_map( 'sanitize_title', $rows ) ) );

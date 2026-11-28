@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-silo.php';
+require_once __DIR__ . '/class-rankweb-silo.php';
 
 /** Link audit. */
 final class RankWeb_Link_Audit {

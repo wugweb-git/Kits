@@ -2,7 +2,7 @@
 /**
  * Monthly snapshot (plan §10): search-insights-YYYY-MM.csv in the columns of the rankings CSV (docs/seo/rankings-2026-10-21.csv, now in git history) plus
  * demand, priority, status and action, and keyword-map.md rebuilt from the keyword table. Both are downloads (Settings)
- * and `wp aw-si snapshot csv|map`; a session commits them to docs/seo/ each month. Nothing is committed from the site.
+ * and `wp insightweb snapshot csv|map`; a session commits them to docs/seo/ each month. Nothing is committed from the site.
  *
  * @package insightweb
  */
@@ -204,9 +204,9 @@ function insightweb_si_keyword_map_md(): string {
 }
 
 add_action(
-	'admin_post_aw_si_download',
+	'admin_post_insightweb_download',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_download' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_download' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$what = isset( $_GET['what'] ) ? sanitize_key( wp_unslash( $_GET['what'] ) ) : '';
@@ -232,17 +232,17 @@ function insightweb_si_snapshot_row(): void {
 	$url = fn( $what ) => wp_nonce_url(
 		add_query_arg(
 			array(
-				'action' => 'aw_si_download',
+				'action' => 'insightweb_download',
 				'what'   => $what,
 			),
 			admin_url( 'admin-post.php' )
 		),
-		'aw_si_download'
+		'insightweb_download'
 	);
 	echo '<tr><th scope="row">' . esc_html__( 'Monthly snapshot', 'insightweb' ) . '</th><td><p>';
 	/* translators: %s: month such as 2026-10. */
 	echo '<a class="button" href="' . esc_url( $url( 'csv' ) ) . '">' . esc_html( sprintf( __( 'Download search-insights-%s.csv', 'insightweb' ), wp_date( 'Y-m' ) ) ) . '</a> ';
 	echo '<a class="button" href="' . esc_url( $url( 'map' ) ) . '">' . esc_html__( 'Download keyword-map.md', 'insightweb' ) . '</a></p>';
-	echo '<p class="description">' . esc_html__( 'The check list and every tracked P1/P2 keyword, in the rankings CSV columns plus demand, priority, status and action; and the keyword map rebuilt from the table. Keep a copy each month (also: wp aw-si snapshot csv|map).', 'insightweb' ) . '</p></td></tr>';
+	echo '<p class="description">' . esc_html__( 'The check list and every tracked P1/P2 keyword, in the rankings CSV columns plus demand, priority, status and action; and the keyword map rebuilt from the table. Keep a copy each month (also: wp insightweb snapshot csv|map).', 'insightweb' ) . '</p></td></tr>';
 }
 add_action( 'insightweb_si_settings_rows', 'insightweb_si_snapshot_row', 5 );

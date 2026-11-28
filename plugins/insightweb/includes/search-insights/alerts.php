@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_ALERTS_CRON = 'aw_si_alerts';
+const INSIGHTWEB_SI_ALERTS_CRON = 'insightweb_alerts';
 const INSIGHTWEB_SI_ALERTS_KEYS = array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' );
 
 /** The feed addresses that are set and look like Google Alerts feeds. */
@@ -51,7 +51,7 @@ add_filter(
 add_action(
 	'init',
 	function () {
-		if ( ! get_option( 'aw_si_off' ) && ! wp_next_scheduled( INSIGHTWEB_SI_ALERTS_CRON ) ) {
+		if ( ! get_option( 'insightweb_off' ) && ! wp_next_scheduled( INSIGHTWEB_SI_ALERTS_CRON ) ) {
 			wp_schedule_event( ( new DateTimeImmutable( 'tomorrow 08:10', wp_timezone() ) )->getTimestamp(), 'daily', INSIGHTWEB_SI_ALERTS_CRON );
 		}
 	}
@@ -75,7 +75,7 @@ function insightweb_si_alerts_target( string $link ): string {
  */
 function insightweb_si_alerts_run( bool $dry = false ): array {
 	$feeds = insightweb_si_alerts_feeds();
-	if ( ! $feeds || get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( ! $feeds || get_option( 'insightweb_off' ) || ! insightweb_si_ready() ) {
 		return array( 'off' => true );
 	}
 	if ( ! $dry ) {

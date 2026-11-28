@@ -259,7 +259,7 @@ function insightweb_custom_save( array $in, ?string $slug = null ) {
 	update_option( INSIGHTWEB_CUSTOM_OPTION, $all, false );
 	if ( '' !== $value && 'sitekit' !== $def['type'] ) {
 		$name = insightweb_custom_key_name( $def['slug'] );
-		update_option( INSIGHTWEB_KEYS_OPTION, array_merge( (array) get_option( INSIGHTWEB_KEYS_OPTION, array() ), array( insightweb_stored_name( $name ) => $value ) ), false );
+		update_option( INSIGHTWEB_KEYS_OPTION, array_merge( (array) get_option( INSIGHTWEB_KEYS_OPTION, array() ), array( $name => $value ) ), false );
 	}
 	insightweb_connections( true );
 	return array( 'id' => 'custom-' . $def['slug'] );
@@ -279,7 +279,7 @@ function insightweb_custom_remove( string $slug ): bool {
 	unset( $all[ $slug ] );
 	update_option( INSIGHTWEB_CUSTOM_OPTION, $all, false );
 	$keys = (array) get_option( INSIGHTWEB_KEYS_OPTION, array() );
-	unset( $keys[ insightweb_stored_name( insightweb_custom_key_name( $slug ) ) ] );
+	unset( $keys[ insightweb_custom_key_name( $slug ) ] );
 	update_option( INSIGHTWEB_KEYS_OPTION, $keys, false );
 	delete_option( insightweb_conn_option( 'custom-' . $slug ) );
 	insightweb_connections( true );
@@ -324,63 +324,6 @@ function insightweb_custom_request_ok( bool $nonce_ok, bool $can ) {
 	}
 	return $can ? true : new WP_Error( 'insightweb_forbidden', __( 'You are not allowed to do this.', 'insightweb' ), array( 'status' => 403 ) );
 }
-
-/** REST: create, edit or delete. */
-function insightweb_custom_rest( WP_REST_Request $request ) {
-	$ok = insightweb_custom_request_ok( true, current_user_can( 'manage_options' ) );
-	if ( is_wp_error( $ok ) ) {
-		return $ok;
-	}
-	$slug   = (string) $request['slug'];
-	$method = $request->get_method();
-	if ( 'DELETE' === $method ) {
-		if ( ! insightweb_custom_remove( $slug ) ) {
-			return new WP_Error( 'insightweb_unknown_connection', __( 'Unknown integration.', 'insightweb' ), array( 'status' => 404 ) );
-		}
-		$msg = __( 'Removed.', 'insightweb' );
-	} else {
-		$r = insightweb_custom_save( (array) $request->get_json_params(), '' === $slug ? null : $slug );
-		if ( is_wp_error( $r ) ) {
-			return $r;
-		}
-		$msg = __( 'Saved.', 'insightweb' );
-	}
-	return rest_ensure_response(
-		array(
-			'message'     => $msg,
-			'connections' => insightweb_conn_rows(),
-			'icons'       => insightweb_conn_icon_choices(),
-		)
-	);
-}
-
-add_action(
-	'rest_api_init',
-	function () {
-		if ( ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) || ! defined( 'INSIGHTWEB_REST' ) ) {
-			return;
-		}
-		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/integrations',
-			array(
-				'methods'             => 'POST',
-				'permission_callback' => $can( 'manage_options' ),
-				'callback'            => 'insightweb_custom_rest',
-			)
-		);
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/integrations/(?P<slug>[a-z0-9-]+)',
-			array(
-				'methods'             => array( 'POST', 'DELETE' ),
-				'permission_callback' => $can( 'manage_options' ),
-				'callback'            => 'insightweb_custom_rest',
-			)
-		);
-	}
-);
 
 /* ---------- Native screen helpers (Settings → Connections and Keys, without the shell) ---------- */
 

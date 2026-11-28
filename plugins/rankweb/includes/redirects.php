@@ -10,9 +10,9 @@ Rules a path list cannot hold stay in PHP (they rewrite the address rather than 
  * - Module imports by name ("@wordpress/interactivity") go to the module file.
  * - Upper-case paths go to the lower-case one (the query string is kept).
  * - The Home page has no page 2: /page/2/ goes to Home.
- * Fixed old addresses go into that list (audit item 18, owner 25 Oct 2026): `wp aw redirects-import` (places.php) adds
+ * Fixed old addresses go into that list (audit item 18, owner 25 Oct 2026): `wp rankweb redirects-import` (places.php) adds
  * the old /location/{slug}/ and /source/{slug}/ pages (their PHP handler was removed once the crawl showed Rank Math
- * answers every one). `wp aw redirects-list`
+ * answers every one). `wp rankweb redirects-list`
  * prints the whole list for tools/redirects/crawl.py, which requests every old address and reports any 404, wrong
  * target, and which layer answered (X-Redirect-By: "Rank Math" or "RankWeb").
  *
@@ -63,16 +63,16 @@ function rankweb_rank_math_redirect( $pattern, $to, $comparison = 'exact', $code
 	return (int) $r->save();
 }
 
-/** DirectoryWeb's `wp aw redirects-import` adds its old-address 301s through this filter. */
+/** DirectoryWeb's `wp rankweb redirects-import` adds its old-address 301s through this filter. */
 add_filter( 'directoryweb_redirect_add', fn( $done, $path, $to ) => (bool) rankweb_redirect_add_to_list( (string) $path, (string) $to ) || (bool) $done, 10, 3 );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	/**
-	 * `wp aw redirects-list`: every active redirect in Rank Math's list as CSV (path, target, code, comparison), read
+	 * `wp rankweb redirects-list`: every active redirect in Rank Math's list as CSV (path, target, code, comparison), read
 	 * only. Exact paths are what tools/redirects/crawl.py requests; regex and other rules are listed for reference.
 	 */
 	WP_CLI::add_command(
-		'aw redirects-list',
+		'rankweb redirects-list',
 		function () {
 			global $wpdb;
 			$table = $wpdb->prefix . 'rank_math_redirections';
@@ -215,7 +215,7 @@ add_action(
 		if ( '' !== $url && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {
 			$ids = rankweb_redirect_native_pause( $url ); // RankWeb's own list
 			if ( $ids ) {
-				update_post_meta( $post_id, '_aw_redirects_paused', $ids );
+				update_post_meta( $post_id, '_rankweb_redirects_paused', $ids );
 			}
 			return;
 		}
@@ -226,24 +226,24 @@ add_action(
 		$ids   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE status = 'active' AND url_to IN ( %s, %s )", $table, $url, untrailingslashit( $url ) ) ) ); // phpcs:ignore WordPress.DB
 		if ( $ids ) {
 			\RankMath\Redirections\DB::change_status( $ids, 'inactive' );
-			update_post_meta( $post_id, '_aw_redirects_paused', $ids );
+			update_post_meta( $post_id, '_rankweb_redirects_paused', $ids );
 		}
 	}
 );
 add_action(
 	'untrashed_post',
 	function ( $post_id ) {
-		$ids = array_filter( array_map( 'intval', (array) get_post_meta( $post_id, '_aw_redirects_paused', true ) ) );
+		$ids = array_filter( array_map( 'intval', (array) get_post_meta( $post_id, '_rankweb_redirects_paused', true ) ) );
 		if ( $ids && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {
 			rankweb_redirect_native_resume( $ids );
-			delete_post_meta( $post_id, '_aw_redirects_paused' );
+			delete_post_meta( $post_id, '_rankweb_redirects_paused' );
 			return;
 		}
 		if ( ! $ids || ! class_exists( '\RankMath\Redirections\DB' ) ) {
 			return; // kept for when the Redirections module is back
 		}
 		\RankMath\Redirections\DB::change_status( $ids, 'active' );
-		delete_post_meta( $post_id, '_aw_redirects_paused' );
+		delete_post_meta( $post_id, '_rankweb_redirects_paused' );
 	}
 );
 

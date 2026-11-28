@@ -1,6 +1,6 @@
 <?php
 /**
- * The read-only rehearsal behind `wp aw-si dry-run`: builds the keyword table in memory from the seed, Rank Math, AW
+ * The read-only rehearsal behind `wp insightweb dry-run`: builds the keyword table in memory from the seed, Rank Math,
  * Sourcing and Search Console (through Site Kit, as the module's owner), applies the same rule as the daily calculation
  * (insightweb_si_decide), and reports the rows each table would get and what each tab would show. Nothing is written: no
  * table, option or Site Kit setting.
@@ -294,15 +294,15 @@ function insightweb_si_dry_report( string $day ): array {
 	}
 
 	$out['tables'] = array(
-		'wp_aw_si_keywords' => count( $rec ),
-		'wp_aw_si_kw_pages' => $pages,
-		'wp_aw_si_obs'      => array(
+		'wp_insightweb_keywords' => count( $rec ),
+		'wp_insightweb_kw_pages' => $pages,
+		'wp_insightweb_obs'      => array(
 			'gsc per day'       => $per_day,
 			'gsc after the daily-figures window' => $per_day * insightweb_si_keep_days(),
 			'trends (seed)'     => $obs['trends'],
 			'live check (seed)' => $obs['live'],
 		),
-		'wp_aw_si_rising'   => 0,
+		'wp_insightweb_rising'   => 0,
 	);
 	$seed_targets  = count( (array) ( $seed['map'] ?? array() ) );
 	$out['tabs']   = array(

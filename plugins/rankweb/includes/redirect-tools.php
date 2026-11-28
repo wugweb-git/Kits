@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-redirects.php';
+require_once __DIR__ . '/class-rankweb-redirects.php';
 require_once __DIR__ . '/redirect-store.php'; // the list in use (Rank Math's or RankWeb's own), the matcher, the 404 log
 require_once __DIR__ . '/redirect-list.php'; // the plain list on the Redirect tools screen (RankWeb's own list)
 
@@ -100,9 +100,9 @@ add_action(
 /* ---------- Export redirects ---------- */
 
 add_action(
-	'admin_post_aw_redirect_export',
+	'admin_post_rankweb_redirect_export',
 	function () {
-		check_admin_referer( 'aw_redirect_export' );
+		check_admin_referer( 'rankweb_redirect_export' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
@@ -204,15 +204,15 @@ function rankweb_redirect_import_file( ?array $file, bool $apply, ?callable $is_
 }
 
 add_action(
-	'admin_post_aw_redirect_import',
+	'admin_post_rankweb_redirect_import',
 	function () {
-		check_admin_referer( 'aw_redirect_import' );
+		check_admin_referer( 'rankweb_redirect_import' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
-		$file   = isset( $_FILES['aw_csv'] ) && is_array( $_FILES['aw_csv'] ) ? array_map( 'wp_unslash', $_FILES['aw_csv'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- an upload; tmp_name and size are only read by rankweb_redirect_import_file(), which checks is_uploaded_file()
-		$report = rankweb_redirect_import_file( $file, isset( $_POST['aw_apply'] ) );
-		set_transient( 'aw_seo_redirect_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
+		$file   = isset( $_FILES['rankweb_csv'] ) && is_array( $_FILES['rankweb_csv'] ) ? array_map( 'wp_unslash', $_FILES['rankweb_csv'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- an upload; tmp_name and size are only read by rankweb_redirect_import_file(), which checks is_uploaded_file()
+		$report = rankweb_redirect_import_file( $file, isset( $_POST['rankweb_apply'] ) );
+		set_transient( 'rankweb_seo_redirect_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( admin_url( 'admin.php?page=rankweb-redirects' ) );
 		exit;
 	}
@@ -298,9 +298,9 @@ function rankweb_redirect_404_csv(): string {
 }
 
 add_action(
-	'admin_post_aw_redirect_404export',
+	'admin_post_rankweb_redirect_404export',
 	function () {
-		check_admin_referer( 'aw_redirect_404export' );
+		check_admin_referer( 'rankweb_redirect_404export' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
@@ -340,9 +340,9 @@ function rankweb_redirect_htaccess_block(): string {
 }
 
 add_action(
-	'admin_post_aw_redirect_htaccess_download',
+	'admin_post_rankweb_redirect_htaccess_download',
 	function () {
-		check_admin_referer( 'aw_redirect_htaccess' );
+		check_admin_referer( 'rankweb_redirect_htaccess' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
@@ -375,13 +375,13 @@ function rankweb_redirect_htaccess_write( bool $confirm, bool $remove ): array {
 }
 
 add_action(
-	'admin_post_aw_redirect_htaccess_write',
+	'admin_post_rankweb_redirect_htaccess_write',
 	function () {
-		check_admin_referer( 'aw_redirect_htaccess' );
+		check_admin_referer( 'rankweb_redirect_htaccess' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
-		set_transient( 'aw_seo_redirect_report_' . get_current_user_id(), rankweb_redirect_htaccess_write( isset( $_POST['aw_confirm'] ), isset( $_POST['aw_remove'] ) ), 5 * MINUTE_IN_SECONDS ); // the tick box is the confirmation, checked here
+		set_transient( 'rankweb_seo_redirect_report_' . get_current_user_id(), rankweb_redirect_htaccess_write( isset( $_POST['rankweb_confirm'] ), isset( $_POST['rankweb_remove'] ) ), 5 * MINUTE_IN_SECONDS ); // the tick box is the confirmation, checked here
 		wp_safe_redirect( admin_url( 'admin.php?page=rankweb-redirects' ) );
 		exit;
 	}
@@ -520,7 +520,7 @@ function rankweb_redirect_rest_rule_args( bool $required ): array {
  *   GET    redirects/404                the 404 log in use, the 100 most recent
  *   POST   redirects/404/purge          empty RankWeb's 404 log
  *   POST   redirects/404/redirect       { path, destination, status_code } a redirect from a logged path (the row leaves the log)
- *   POST   redirects/import             multipart: aw_csv (the file) and apply (false: a dry run); the report
+ *   POST   redirects/import             multipart: rankweb_csv (the file) and apply (false: a dry run); the report
  *   POST   redirects/htaccess           { confirm, remove } write (or remove) RankWeb's .htaccess block; refused unless confirm is true
  */
 function rankweb_redirect_register_routes(): void {
@@ -686,7 +686,7 @@ function rankweb_redirect_register_routes(): void {
 			),
 			'callback'            => function ( WP_REST_Request $req ) {
 				$files = $req->get_file_params();
-				return rest_ensure_response( rankweb_redirect_import_file( isset( $files['aw_csv'] ) && is_array( $files['aw_csv'] ) ? $files['aw_csv'] : null, (bool) $req['apply'] ) );
+				return rest_ensure_response( rankweb_redirect_import_file( isset( $files['rankweb_csv'] ) && is_array( $files['rankweb_csv'] ) ? $files['rankweb_csv'] : null, (bool) $req['apply'] ) );
 			},
 		)
 	);
@@ -745,9 +745,9 @@ function rankweb_redirect_payload(): array {
 			'can'    => (bool) RANKWEB_REDIRECT_HTACCESS && $apache,
 		),
 		'export'     => array(
-			'redirects' => $link( 'aw_redirect_export', 'aw_redirect_export' ),
-			'log404'    => $link( 'aw_redirect_404export', 'aw_redirect_404export' ),
-			'htaccess'  => $link( 'aw_redirect_htaccess_download', 'aw_redirect_htaccess' ),
+			'redirects' => $link( 'rankweb_redirect_export', 'rankweb_redirect_export' ),
+			'log404'    => $link( 'rankweb_redirect_404export', 'rankweb_redirect_404export' ),
+			'htaccess'  => $link( 'rankweb_redirect_htaccess_download', 'rankweb_redirect_htaccess' ),
 		),
 	);
 }
@@ -773,9 +773,9 @@ function rankweb_redirect_tools_body(): void {
 		/* translators: %d: number of redirects. */
 		echo '<p>' . esc_html( sprintf( __( 'Rank Math is not active, so RankWeb keeps this site\'s redirect list (%d active). The list is above; below you can import a CSV, export, and write .htaccess.', 'rankweb' ), (int) get_option( 'rankweb_redirect_active', 0 ) ) ) . '</p>';
 	}
-	$report = get_transient( 'aw_seo_redirect_report_' . get_current_user_id() );
+	$report = get_transient( 'rankweb_seo_redirect_report_' . get_current_user_id() );
 	if ( is_array( $report ) ) {
-		delete_transient( 'aw_seo_redirect_report_' . get_current_user_id() );
+		delete_transient( 'rankweb_seo_redirect_report_' . get_current_user_id() );
 		rankweb_redirect_report( $report );
 	}
 
@@ -788,19 +788,19 @@ function rankweb_redirect_tools_body(): void {
 		echo '<p>' . esc_html__( 'Categories in the CSV:', 'rankweb' ) . ' ' . esc_html( implode( ', ', $line ) ) . '</p>';
 	}
 	echo '<h2>' . esc_html__( 'Export and import', 'rankweb' ) . '</h2>';
-	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block;margin-right:1em"><input type="hidden" name="action" value="aw_redirect_export">';
-	wp_nonce_field( 'aw_redirect_export' );
+	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block;margin-right:1em"><input type="hidden" name="action" value="rankweb_redirect_export">';
+	wp_nonce_field( 'rankweb_redirect_export' );
 	submit_button( __( 'Export redirects CSV', 'rankweb' ), 'secondary', 'submit', false );
 	echo '</form>';
-	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block"><input type="hidden" name="action" value="aw_redirect_404export">';
-	wp_nonce_field( 'aw_redirect_404export' );
+	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block"><input type="hidden" name="action" value="rankweb_redirect_404export">';
+	wp_nonce_field( 'rankweb_redirect_404export' );
 	submit_button( __( 'Export 404 log CSV', 'rankweb' ), 'secondary', 'submit', false );
 	echo '</form>';
 	echo '<p>' . esc_html__( 'Import a CSV with a "source" column, and target, code (301, 302, 307, 308, 410, 451), comparison (exact or regex) and category (a label of your own; it stays in RankWeb; the Rank Math list is not changed). The dry run reports what would be added and writes nothing.', 'rankweb' ) . '</p>';
-	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="aw_redirect_import">';
-	wp_nonce_field( 'aw_redirect_import' );
-	echo '<p><input type="file" name="aw_csv" accept=".csv,text/csv" required></p>';
-	echo '<p><label><input type="checkbox" name="aw_apply" value="1"> ' . esc_html__( 'Add the redirects (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
+	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_import">';
+	wp_nonce_field( 'rankweb_redirect_import' );
+	echo '<p><input type="file" name="rankweb_csv" accept=".csv,text/csv" required></p>';
+	echo '<p><label><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Add the redirects (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
 	submit_button( __( 'Import redirects', 'rankweb' ), 'primary', 'submit', false );
 	echo '</form>';
 
@@ -808,15 +808,15 @@ function rankweb_redirect_tools_body(): void {
 	$count = count( rankweb_redirect_htaccess_lines() );
 	/* translators: %d: number of redirects. */
 	echo '<p>' . esc_html( sprintf( __( '%d exact redirects can go in .htaccess (regex rules stay in Rank Math).', 'rankweb' ), $count ) ) . '</p>';
-	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block;margin-right:1em"><input type="hidden" name="action" value="aw_redirect_htaccess_download">';
-	wp_nonce_field( 'aw_redirect_htaccess' );
+	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block;margin-right:1em"><input type="hidden" name="action" value="rankweb_redirect_htaccess_download">';
+	wp_nonce_field( 'rankweb_redirect_htaccess' );
 	submit_button( __( 'Download the .htaccess block', 'rankweb' ), 'secondary', 'submit', false );
 	echo '</form>';
 	if ( RANKWEB_REDIRECT_HTACCESS && rankweb_redirect_apache() ) {
-		echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="aw_redirect_htaccess_write">';
-		wp_nonce_field( 'aw_redirect_htaccess' );
-		echo '<p><label><input type="checkbox" name="aw_confirm" value="1"> ' . esc_html__( 'Yes, edit .htaccess (a backup is made first)', 'rankweb' ) . '</label></p>';
-		echo '<p><label><input type="checkbox" name="aw_remove" value="1"> ' . esc_html__( 'Remove the block instead of writing it', 'rankweb' ) . '</label></p>';
+		echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_htaccess_write">';
+		wp_nonce_field( 'rankweb_redirect_htaccess' );
+		echo '<p><label><input type="checkbox" name="rankweb_confirm" value="1"> ' . esc_html__( 'Yes, edit .htaccess (a backup is made first)', 'rankweb' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="rankweb_remove" value="1"> ' . esc_html__( 'Remove the block instead of writing it', 'rankweb' ) . '</label></p>';
 		submit_button( __( 'Write to .htaccess now', 'rankweb' ), 'delete', 'submit', false );
 		echo '</form>';
 	} else {

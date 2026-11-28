@@ -9,7 +9,7 @@
  * - published pages whose primary focus keyphrase appears in this text but which it does not link to yet;
  * - its length and subheadings next to the median of published items of the same type;
  * - the automatic FAQ questions it has (faq.php).
- * Read only: nothing here writes to the item (the panel's Link keywords save through internal-links.php). Route: GET /wp-json/aw/v1/content-advice?id=N (edit_post on N).
+ * Read only: nothing here writes to the item (the panel's Link keywords save through internal-links.php). Route: GET /wp-json/rankweb/v1/content-advice?id=N (edit_post on N).
  *
  * @package rankweb
  */
@@ -22,7 +22,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'rankweb/v1',
 			'/content-advice',
 			array(
 				'methods'             => 'GET',
@@ -39,7 +39,7 @@ add_action(
 				'callback'            => function ( WP_REST_Request $req ) {
 					$post = get_post( (int) $req['id'] );
 					if ( ! $post ) {
-						return new WP_Error( 'aw_no_post', __( 'No such item.', 'rankweb' ), array( 'status' => 404 ) );
+						return new WP_Error( 'rankweb_no_post', __( 'No such item.', 'rankweb' ), array( 'status' => 404 ) );
 					}
 					return rest_ensure_response( rankweb_seo_content_advice( $post ) );
 				},
@@ -88,7 +88,7 @@ function rankweb_seo_advice_shape( $html ) {
  * @return array{words: int, h2: int, h3: int, n: int}
  */
 function rankweb_seo_advice_type_median( $type ) {
-	$key = 'aw_seo_advice_median2_' . sanitize_key( $type );
+	$key = 'rankweb_seo_advice_median2_' . sanitize_key( $type );
 	$hit = get_transient( $key );
 	if ( is_array( $hit ) ) {
 		return $hit;
@@ -128,7 +128,7 @@ function rankweb_seo_advice_type_median( $type ) {
  * @return array
  */
 function rankweb_seo_advice_focus_index() {
-	$hit = get_transient( 'aw_seo_advice_focus_index_v2' );
+	$hit = get_transient( 'rankweb_seo_advice_focus_index_v2' );
 	if ( is_array( $hit ) ) {
 		return $hit;
 	}
@@ -152,7 +152,7 @@ function rankweb_seo_advice_focus_index() {
 		$out[ $kw ] = array( (int) $r->ID, $url );
 	}
 	uksort( $out, fn( $a, $b ) => mb_strlen( $b ) <=> mb_strlen( $a ) );
-	set_transient( 'aw_seo_advice_focus_index_v2', $out, 12 * HOUR_IN_SECONDS ); // v2: evergreen, same site
+	set_transient( 'rankweb_seo_advice_focus_index_v2', $out, 12 * HOUR_IN_SECONDS ); // v2: evergreen, same site
 	return $out;
 }
 
@@ -314,12 +314,12 @@ add_action(
 		}
 		$file = dirname( __DIR__ ) . '/assets/content-panel.js';
 		wp_enqueue_script(
-			'aw-seo-content-panel',
+			'rankweb-seo-content-panel',
 			plugins_url( 'assets/content-panel.js', __DIR__ ),
 			array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-i18n', 'wp-url' ),
 			(string) filemtime( $file ),
 			true
 		);
-		wp_set_script_translations( 'aw-seo-content-panel', 'rankweb' );
+		wp_set_script_translations( 'rankweb-seo-content-panel', 'rankweb' );
 	}
 );

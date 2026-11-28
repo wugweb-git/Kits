@@ -2,18 +2,18 @@
 /**
  * Internal links, phase 1: the auto-linker (docs/org/rankweb-org-plan.md (Appendix A)).
  *
- * - Each item has "Link keywords" (post meta _aw_link_keywords, a list): in the RankWeb content panel of the block
+ * - Each item has "Link keywords" (post meta _rankweb_link_keywords, a list): in the RankWeb content panel of the block
  *   editor and in a "Link keywords" box on the classic editor. Until it is saved, the item's Rank Math focus keywords
  *   stand in for it (the field shows them).
- * - The keyword index, table {prefix}aw_link_keywords (keyword, keyword_norm, target_id, priority), holds the link
+ * - The keyword index, table {prefix}rankweb_link_keywords (keyword, keyword_norm, target_id, priority), holds the link
  *   keywords of every published item of the linked post types. One item's rows are rewritten when it is saved
- *   (wp_after_insert_post: after the editor has saved the meta); the scheduled job aw_link_index_build rebuilds the
+ *   (wp_after_insert_post: after the editor has saved the meta); the scheduled job rankweb_link_index_build rebuilds the
  *   whole index daily and after a Settings save.
- * - On the_content of a singular view of the main query, for an item of a linked type, RankWeb_Linker (class-aw-linker.php)
- *   adds links. The output is cached per item (transient aw_seo_link_<id>), keyed by the item's modified time, the
- *   pages' version (option aw_link_page_version, raised by an address change, a rebuild or a deletion), the settings and the input HTML.
- *   The index is read once into a transient (aw_seo_link_index), so a page view never queries per keyword.
- * - Every link of an item, added or hand-made, is recorded in {prefix}aw_links (source_id, target_id, url, anchor,
+ * - On the_content of a singular view of the main query, for an item of a linked type, RankWeb_Linker (class-rankweb-linker.php)
+ *   adds links. The output is cached per item (transient rankweb_seo_link_<id>), keyed by the item's modified time, the
+ *   pages' version (option rankweb_link_page_version, raised by an address change, a rebuild or a deletion), the settings and the input HTML.
+ *   The index is read once into a transient (rankweb_seo_link_index), so a page view never queries per keyword.
+ * - Every link of an item, added or hand-made, is recorded in {prefix}rankweb_links (source_id, target_id, url, anchor,
  *   anchor_type, origin auto|manual, rel) when its linked output is built.
  *
  * Rank Math's link counter (wp_rank_math_internal_links) stays Rank Math's: it is read, never written.
@@ -26,14 +26,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-linker.php';
+require_once __DIR__ . '/class-rankweb-linker.php';
 
 const RANKWEB_LINK_DB_VERSION = '1';
-const RANKWEB_LINK_DB_OPTION  = 'aw_link_db';
-const RANKWEB_LINK_VERSION    = 'aw_link_index_version'; // raised on every index change (the index transient)
-const RANKWEB_LINK_PAGE_VER   = 'aw_link_page_version'; // raised when pages must be linked again (address changes, rebuild)
-const RANKWEB_LINK_META       = '_aw_link_keywords';
-const RANKWEB_LINK_JOB        = 'aw_link_index_build';
+const RANKWEB_LINK_DB_OPTION  = 'rankweb_link_db';
+const RANKWEB_LINK_VERSION    = 'rankweb_link_index_version'; // raised on every index change (the index transient)
+const RANKWEB_LINK_PAGE_VER   = 'rankweb_link_page_version'; // raised when pages must be linked again (address changes, rebuild)
+const RANKWEB_LINK_META       = '_rankweb_link_keywords';
+const RANKWEB_LINK_JOB        = 'rankweb_link_index_build';
 const RANKWEB_LINK_MAX_WORDS  = 100; // characters per keyword
 const RANKWEB_LINK_MAX_KWS    = 20; // keywords per item
 
@@ -47,10 +47,10 @@ const RANKWEB_LINK_MAX_KWS    = 20; // keywords per item
 function rankweb_link_table( string $name ): string {
 	global $wpdb;
 	$names = array(
-		'keywords' => 'aw_link_keywords',
-		'audit'    => 'aw_link_audit',
+		'keywords' => 'rankweb_link_keywords',
+		'audit'    => 'rankweb_link_audit',
 	);
-	return $wpdb->prefix . ( $names[ $name ] ?? 'aw_links' );
+	return $wpdb->prefix . ( $names[ $name ] ?? 'rankweb_links' );
 }
 
 /** Create or update the two tables when their version changes (one option read when nothing changed). */
@@ -263,7 +263,7 @@ function rankweb_link_bump( bool $pages = false ): void {
 	if ( $pages ) {
 		update_option( RANKWEB_LINK_PAGE_VER, (int) get_option( RANKWEB_LINK_PAGE_VER, 0 ) + 1, true );
 	}
-	delete_transient( 'aw_seo_link_index' );
+	delete_transient( 'rankweb_seo_link_index' );
 }
 
 /**
@@ -286,7 +286,7 @@ function rankweb_link_index_item( int $id ): void {
 	rankweb_link_bump();
 }
 
-/** Rebuild the whole index (the scheduled job aw_link_index_build). */
+/** Rebuild the whole index (the scheduled job rankweb_link_index_build). */
 function rankweb_link_index_build(): void {
 	global $wpdb;
 	rankweb_link_install();
@@ -313,7 +313,7 @@ function rankweb_link_index_build(): void {
 		}
 	}
 	$sum  = md5( (string) wp_json_encode( $rows ) );
-	$last = (array) get_option( 'aw_link_index_built', array() );
+	$last = (array) get_option( 'rankweb_link_index_built', array() );
 	$have = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', rankweb_link_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table.
 	if ( ( $last['sum'] ?? '' ) !== $sum || count( $rows ) !== $have ) {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', rankweb_link_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table, rebuilt whole.
@@ -321,7 +321,7 @@ function rankweb_link_index_build(): void {
 		rankweb_link_bump( true ); // only when the index changed, so the cached pages stay otherwise; the rebuild is when other pages learn a new keyword
 	}
 	update_option(
-		'aw_link_index_built',
+		'rankweb_link_index_built',
 		array(
 			'time' => time(),
 			'sum'  => $sum,
@@ -330,7 +330,7 @@ function rankweb_link_index_build(): void {
 		false
 	);
 }
-add_action( RANKWEB_LINK_JOB, 'aw_link_index_build' );
+add_action( RANKWEB_LINK_JOB, 'rankweb_link_index_build' );
 
 /**
  * The index as the linker reads it: keyword_norm => list of array( target_id, priority ), best five first
@@ -342,7 +342,7 @@ function rankweb_link_index(): array {
 	if ( null !== $memo && $memo['v'] === $version ) {
 		return $memo['map'];
 	}
-	$hit = get_transient( 'aw_seo_link_index' );
+	$hit = get_transient( 'rankweb_seo_link_index' );
 	if ( ! is_array( $hit ) || ( $hit['v'] ?? -1 ) !== $version ) {
 		global $wpdb;
 		$map = array();
@@ -358,7 +358,7 @@ function rankweb_link_index(): array {
 			'v'   => $version,
 			'map' => $map,
 		);
-		set_transient( 'aw_seo_link_index', $hit, DAY_IN_SECONDS );
+		set_transient( 'rankweb_seo_link_index', $hit, DAY_IN_SECONDS );
 	}
 	$memo = $hit;
 	return $hit['map'];
@@ -445,7 +445,7 @@ add_action(
 	}
 );
 add_action(
-	'update_option_aw_seo_settings',
+	'update_option_rankweb_seo_settings',
 	function ( $old, $value ) {
 		$part = fn( $v ) => array( $v['internal-links']['RANKWEB_LINK_TYPES'] ?? null, $v['internal-links']['RANKWEB_LINK_EXCLUDE'] ?? null );
 		if ( $part( (array) $old ) !== $part( (array) $value ) && ! wp_next_scheduled( RANKWEB_LINK_JOB, array( 'now' ) ) ) {
@@ -524,7 +524,7 @@ function rankweb_link_filter_content( $html ) {
 	// block, a plugin building a description), so the item keeps up to three entries, all of the same item state.
 	$state = md5( $post->post_modified_gmt . '|' . (int) get_option( RANKWEB_LINK_PAGE_VER, 0 ) . '|' . rankweb_link_settings_key() );
 	$input = md5( $html );
-	$name  = 'aw_seo_link_' . $id;
+	$name  = 'rankweb_seo_link_' . $id;
 	$hit   = get_transient( $name );
 	$hit   = is_array( $hit ) && ( $hit['s'] ?? '' ) === $state ? $hit : array(
 		's' => $state,
@@ -591,7 +591,7 @@ function rankweb_link_store( int $source, array $result ): void {
 	// row twice. The named lock is the database's own (freed when the connection ends); a second writer just skips,
 	// as the first is writing the same rows.
 	// MySQL refuses a lock name over 64 characters (and answers NULL, so a long table prefix would never store a row): hash the name.
-	$lock = 'aw_link_store_' . md5( $wpdb->prefix . '|' . $source );
+	$lock = 'rankweb_link_store_' . md5( $wpdb->prefix . '|' . $source );
 	if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK( %s, 0 )', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a named lock.
 		return;
 	}
@@ -629,7 +629,7 @@ add_action(
 			return;
 		}
 		add_meta_box(
-			'aw-link-keywords',
+			'rankweb-link-keywords',
 			__( 'Link keywords', 'rankweb' ),
 			'rankweb_link_meta_box',
 			$post_type,
@@ -649,9 +649,9 @@ add_action(
  */
 function rankweb_link_meta_box( WP_Post $post ): void {
 	$saved = rankweb_link_keywords_saved( (int) $post->ID );
-	wp_nonce_field( 'aw_link_keywords_' . $post->ID, 'aw_link_keywords_nonce' );
-	echo '<p><label for="aw-link-keywords-field">' . esc_html__( 'Other items link to this one where these words appear. One per line.', 'rankweb' ) . '</label></p>';
-	echo '<textarea id="aw-link-keywords-field" name="rankweb_link_keywords" rows="5" class="widefat">' . esc_textarea( implode( "\n", rankweb_link_keywords( (int) $post->ID ) ) ) . '</textarea>';
+	wp_nonce_field( 'rankweb_link_keywords_' . $post->ID, 'rankweb_link_keywords_nonce' );
+	echo '<p><label for="rankweb-link-keywords-field">' . esc_html__( 'Other items link to this one where these words appear. One per line.', 'rankweb' ) . '</label></p>';
+	echo '<textarea id="rankweb-link-keywords-field" name="rankweb_link_keywords" rows="5" class="widefat">' . esc_textarea( implode( "\n", rankweb_link_keywords( (int) $post->ID ) ) ) . '</textarea>';
 	if ( ! $saved ) {
 		echo '<p class="description">' . esc_html__( 'From the focus keywords until you save this box.', 'rankweb' ) . '</p>';
 	}
@@ -663,10 +663,10 @@ function rankweb_link_meta_box( WP_Post $post ): void {
 add_action(
 	'save_post',
 	function ( $post_id ) {
-		if ( ! isset( $_POST['rankweb_link_keywords'], $_POST['aw_link_keywords_nonce'] ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+		if ( ! isset( $_POST['rankweb_link_keywords'], $_POST['rankweb_link_keywords_nonce'] ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
-		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['aw_link_keywords_nonce'] ) ), 'aw_link_keywords_' . $post_id ) || ! current_user_can( 'edit_posts' ) || ! current_user_can( 'edit_post', $post_id ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rankweb_link_keywords_nonce'] ) ), 'rankweb_link_keywords_' . $post_id ) || ! current_user_can( 'edit_posts' ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
 		$list = rankweb_link_keywords_clean( sanitize_textarea_field( wp_unslash( $_POST['rankweb_link_keywords'] ) ) );

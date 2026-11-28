@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-agent.php';
+require_once __DIR__ . '/class-rankweb-agent.php';
 
 add_action(
 	'wp_abilities_api_init',
@@ -91,7 +91,7 @@ function rankweb_agent_specs(): array {
 			'label'      => __( 'Internal links audit summary', 'rankweb' ),
 			'input'      => rankweb_agent_schema( array() ),
 			'permission' => $can_admin,
-			'execute'    => fn() => function_exists( 'rankweb_link_audit_summary' ) ? rankweb_link_audit_summary() : new WP_Error( 'aw_agent', __( 'The internal links audit is not available.', 'rankweb' ) ),
+			'execute'    => fn() => function_exists( 'rankweb_link_audit_summary' ) ? rankweb_link_audit_summary() : new WP_Error( 'rankweb_agent', __( 'The internal links audit is not available.', 'rankweb' ) ),
 		),
 		'rankweb/list-orphans'  => array(
 			'label'      => __( 'List orphans', 'rankweb' ),
@@ -174,9 +174,9 @@ function rankweb_agent_specs(): array {
  */
 function rankweb_agent_get_seo( int $id ) {
 	if ( ! get_post( $id ) ) {
-		return new WP_Error( 'aw_agent', __( 'No such item.', 'rankweb' ) );
+		return new WP_Error( 'rankweb_agent', __( 'No such item.', 'rankweb' ) );
 	}
-	$links  = function_exists( 'rankweb_link_keywords' ) ? rankweb_link_keywords( $id ) : (array) get_post_meta( $id, '_aw_link_keywords', true );
+	$links  = function_exists( 'rankweb_link_keywords' ) ? rankweb_link_keywords( $id ) : (array) get_post_meta( $id, '_rankweb_link_keywords', true );
 	$robots = get_post_meta( $id, 'rank_math_robots', true );
 	return array(
 		'post_id'       => $id,
@@ -199,7 +199,7 @@ function rankweb_agent_get_seo( int $id ) {
 function rankweb_agent_set_seo( array $input ) {
 	$id = (int) ( $input['post_id'] ?? 0 );
 	if ( ! get_post( $id ) ) {
-		return new WP_Error( 'aw_agent', __( 'No such item.', 'rankweb' ) );
+		return new WP_Error( 'rankweb_agent', __( 'No such item.', 'rankweb' ) );
 	}
 	$meta = array(
 		'title'         => 'rank_math_title',
@@ -211,9 +211,9 @@ function rankweb_agent_set_seo( array $input ) {
 		if ( 'link_keywords' === $key ) {
 			$list = function_exists( 'rankweb_link_keywords_clean' ) ? rankweb_link_keywords_clean( (array) $value ) : array_map( 'sanitize_text_field', (array) $value );
 			if ( $list ) {
-				update_post_meta( $id, '_aw_link_keywords', $list );
+				update_post_meta( $id, '_rankweb_link_keywords', $list );
 			} else {
-				delete_post_meta( $id, '_aw_link_keywords' );
+				delete_post_meta( $id, '_rankweb_link_keywords' );
 			}
 			continue;
 		}
@@ -238,8 +238,8 @@ function rankweb_agent_set_seo( array $input ) {
  */
 function rankweb_agent_list_orphans( int $limit ) {
 	global $wpdb;
-	if ( ! function_exists( 'rankweb_link_table' ) || get_option( 'aw_link_audit_db' ) !== '1' ) {
-		return new WP_Error( 'aw_agent', __( 'The internal links audit has not run.', 'rankweb' ) );
+	if ( ! function_exists( 'rankweb_link_table' ) || get_option( 'rankweb_link_audit_db' ) !== '1' ) {
+		return new WP_Error( 'rankweb_agent', __( 'The internal links audit has not run.', 'rankweb' ) );
 	}
 	$limit = max( 1, min( 500, $limit ) );
 	$ids   = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT post_id FROM %i WHERE flags LIKE %s ORDER BY post_id LIMIT %d', rankweb_link_table( 'audit' ), '%,orphan,%', $limit ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table, read for an agent
@@ -265,9 +265,9 @@ function rankweb_agent_list_orphans( int $limit ) {
  */
 function rankweb_agent_add_redirect( array $input ) {
 	if ( ! function_exists( 'rankweb_rank_math_redirect' ) ) {
-		return new WP_Error( 'aw_agent', __( 'Redirects are not available.', 'rankweb' ) );
+		return new WP_Error( 'rankweb_agent', __( 'Redirects are not available.', 'rankweb' ) );
 	}
-	require_once __DIR__ . '/class-aw-redirects.php';
+	require_once __DIR__ . '/class-rankweb-redirects.php';
 	$v = RankWeb_Redirects::validate(
 		array(
 			'source'     => (string) ( $input['source'] ?? '' ),
@@ -277,12 +277,12 @@ function rankweb_agent_add_redirect( array $input ) {
 		)
 	);
 	if ( '' !== $v['error'] ) {
-		return new WP_Error( 'aw_agent', $v['error'] );
+		return new WP_Error( 'rankweb_agent', $v['error'] );
 	}
 	$target  = in_array( $v['code'], RankWeb_Redirects::GONE, true ) ? '' : ( preg_match( '~^https?://~i', $v['target'] ) ? $v['target'] : home_url( '/' . ltrim( $v['target'], '/' ) ) );
 	$pattern = 'regex' === $v['comparison'] ? $v['source'] : trim( $v['source'], '/' );
 	$id      = rankweb_rank_math_redirect( $pattern, $target, $v['comparison'], $v['code'] );
-	return $id ? array( 'id' => (int) $id ) : new WP_Error( 'aw_agent', __( 'The redirect was already in the list or could not be saved.', 'rankweb' ) );
+	return $id ? array( 'id' => (int) $id ) : new WP_Error( 'rankweb_agent', __( 'The redirect was already in the list or could not be saved.', 'rankweb' ) );
 }
 
 /**
@@ -294,19 +294,19 @@ function rankweb_agent_add_redirect( array $input ) {
  */
 function rankweb_agent_set_schema( int $id, string $jsonld ) {
 	if ( ! class_exists( 'RankWeb_Schema' ) ) {
-		require_once __DIR__ . '/class-aw-schema.php';
+		require_once __DIR__ . '/class-rankweb-schema.php';
 	}
 	if ( ! get_post( $id ) ) {
-		return new WP_Error( 'aw_agent', __( 'No such item.', 'rankweb' ) );
+		return new WP_Error( 'rankweb_agent', __( 'No such item.', 'rankweb' ) );
 	}
 	$parsed = RankWeb_Schema::parse( $jsonld );
 	if ( '' !== $parsed['error'] ) {
-		return new WP_Error( 'aw_agent', $parsed['error'] );
+		return new WP_Error( 'rankweb_agent', $parsed['error'] );
 	}
 	if ( '' === trim( $jsonld ) ) {
-		delete_post_meta( $id, '_aw_jsonld' );
+		delete_post_meta( $id, '_rankweb_jsonld' );
 	} else {
-		update_post_meta( $id, '_aw_jsonld', $jsonld );
+		update_post_meta( $id, '_rankweb_jsonld', $jsonld );
 	}
 	return array(
 		'post_id' => $id,

@@ -127,7 +127,7 @@ final class RankWeb_Schema {
 		foreach ( $nodes as $node ) {
 			++$n;
 			if ( empty( $node['@id'] ) ) {
-				$node['@id'] = $base . '#aw-custom-' . $n;
+				$node['@id'] = $base . '#rankweb-custom-' . $n;
 			}
 			$out[] = $node;
 		}

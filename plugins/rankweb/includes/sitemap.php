@@ -5,11 +5,11 @@
  *   /directory/{state}/{district}/) that have listings, and district × listing-type pages with listings. Places come
  *   from the LGD file (places.php); Rank Math knows nothing of these virtual pages.
  * - a "filtered" sitemap (filtered-sitemap.xml) of the indexable filtered hub lists (filtered-views.php), rebuilt
- *   once a day (event aw_seo_sitemap_daily), never on a request.
+ *   once a day (event rankweb_seo_sitemap_daily), never on a request.
  * - both from one provider class (RankWeb_Rank_Math_Sitemap); this module's switch turns both off.
  * - no post-type archive links (the sections are Pages, listed in the page sitemap).
  * - Rank Math's stored sitemaps are cleared after saves through the REST API and WP-CLI too.
- * - an HTML sitemap for people and crawlers: [aw_html_sitemap] on the /sitemap/ page (made once), linked from the footer.
+ * - an HTML sitemap for people and crawlers: [rankweb_html_sitemap] on the /sitemap/ page (made once), linked from the footer.
  * Items kept out of the index by a rule of their state are left out of every sitemap by robots.php, whether this
  * module is on or not.
  *
@@ -25,7 +25,7 @@ function rankweb_sitemap_directory_pairs() {
 	if ( ! function_exists( 'directoryweb_place_counts' ) ) { // DirectoryWeb is off
 		return array();
 	}
-	$pairs = get_transient( 'aw_sitemap_dir_pairs' );
+	$pairs = get_transient( 'rankweb_sitemap_dir_pairs' );
 	if ( false !== $pairs ) {
 		return $pairs;
 	}
@@ -37,7 +37,7 @@ function rankweb_sitemap_directory_pairs() {
 		}
 	}
 	usort( $pairs, fn( $x, $y ) => strcmp( $x['city'] . '/' . $x['type'], $y['city'] . '/' . $y['type'] ) );
-	set_transient( 'aw_sitemap_dir_pairs', $pairs, 12 * HOUR_IN_SECONDS );
+	set_transient( 'rankweb_sitemap_dir_pairs', $pairs, 12 * HOUR_IN_SECONDS );
 	return $pairs;
 }
 
@@ -73,7 +73,7 @@ function rankweb_sitemap_filtered_urls() {
 	if ( ! function_exists( 'rankweb_sitemap_filtered_build' ) ) {
 		return array(); // the Filtered views module is off: no filtered lists
 	}
-	$urls = get_option( 'aw_sitemap_filtered' );
+	$urls = get_option( 'rankweb_sitemap_filtered' );
 	return is_array( $urls ) ? $urls : rankweb_sitemap_filtered_build();
 }
 
@@ -82,18 +82,18 @@ function rankweb_sitemap_filtered_rebuild() {
 	if ( ! function_exists( 'rankweb_sitemap_filtered_build' ) ) {
 		return; // the Filtered views module is off
 	}
-	update_option( 'aw_sitemap_filtered', rankweb_sitemap_filtered_build(), false );
+	update_option( 'rankweb_sitemap_filtered', rankweb_sitemap_filtered_build(), false );
 	if ( class_exists( '\RankMath\Sitemap\Cache_Watcher' ) ) {
 		\RankMath\Sitemap\Cache_Watcher::invalidate( 'filtered' );
 		add_action( 'shutdown', array( 'RankMath\Sitemap\Cache_Watcher', 'clear_queued' ) );
 	}
 }
-add_action( 'aw_seo_sitemap_daily', 'rankweb_sitemap_filtered_rebuild' );
+add_action( 'rankweb_seo_sitemap_daily', 'rankweb_sitemap_filtered_rebuild' );
 add_action(
 	'admin_init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_seo_sitemap_daily' ) ) {
-			wp_schedule_event( time() + 600, 'daily', 'aw_seo_sitemap_daily' );
+		if ( ! wp_next_scheduled( 'rankweb_seo_sitemap_daily' ) ) {
+			wp_schedule_event( time() + 600, 'daily', 'rankweb_seo_sitemap_daily' );
 		}
 	}
 );
@@ -289,7 +289,7 @@ if ( function_exists( 'rankweb_seo_extras_rank_math' ) && ! rankweb_seo_extras_r
 const RANKWEB_HTML_SITEMAP_SLUG = 'sitemap';
 
 /**
- * Links to every indexable section, item and Directory place, for people and crawlers: [aw_html_sitemap] on the
+ * Links to every indexable section, item and Directory place, for people and crawlers: [rankweb_html_sitemap] on the
  * /sitemap/ page. Plain link lists and chips (kit.css), no new styles. Headings are the sections' own page titles and
  * the names of categories, states and districts. Left out: pages kept out of search (Rank Math's noindex), closed
  * opportunities, News items one by one (1,600+: their categories are linked) and listings one by one (their districts
@@ -298,7 +298,7 @@ const RANKWEB_HTML_SITEMAP_SLUG = 'sitemap';
  * @return string HTML.
  */
 function rankweb_html_sitemap() {
-	$cached = get_transient( 'aw_html_sitemap' );
+	$cached = get_transient( 'rankweb_html_sitemap' );
 	if ( is_string( $cached ) && '' !== $cached ) {
 		return $cached;
 	}
@@ -306,7 +306,7 @@ function rankweb_html_sitemap() {
 		if ( ! $links ) {
 			return '';
 		}
-		$out = $chips ? '<ul class="kit-tags aw-term-chips">' : '<ul class="wp-block-list kit-links">';
+		$out = $chips ? '<ul class="kit-tags rankweb-term-chips">' : '<ul class="wp-block-list kit-links">';
 		foreach ( $links as $l ) {
 			$out .= '<li><a' . ( $chips ? ' class="kit-chip"' : '' ) . ' href="' . esc_url( $l[0] ) . '">' . esc_html( $l[1] ) . '</a></li>';
 		}
@@ -345,7 +345,7 @@ function rankweb_html_sitemap() {
 	};
 	$head = function ( $id, $text, $url = '' ) {
 		$h = $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>' : esc_html( $text );
-		return '<h2 class="aw-more-head has-x-large-font-size" id="aw-sitemap-' . esc_attr( $id ) . '">' . $h . '</h2>';
+		return '<h2 class="rankweb-more-head has-x-large-font-size" id="rankweb-sitemap-' . esc_attr( $id ) . '">' . $h . '</h2>';
 	};
 	$hub_title = function ( $type ) use ( $title ) {
 		$p = isset( rankweb_hubs()[ $type ] ) ? get_page_by_path( rankweb_hubs()[ $type ][0] ) : null;
@@ -363,7 +363,7 @@ function rankweb_html_sitemap() {
 		}
 	}
 	$home  = get_option( 'page_on_front' ) ? $title( (int) get_option( 'page_on_front' ) ) : get_bloginfo( 'name' );
-	$html .= '<section class="aw-more-group" aria-labelledby="aw-sitemap-pages">' . $head( 'pages', $home, home_url( '/' ) ) . $list( $pages ) . '</section>';
+	$html .= '<section class="rankweb-more-group" aria-labelledby="rankweb-sitemap-pages">' . $head( 'pages', $home, home_url( '/' ) ) . $list( $pages ) . '</section>';
 
 	foreach ( rankweb_types_with( array( 'news', 'library', 'campaign', 'opportunity', 'press' ), array( 'post' ) ) as $type ) {
 		list( $url, $name ) = $hub_title( $type );
@@ -371,13 +371,13 @@ function rankweb_html_sitemap() {
 			continue;
 		}
 		$body = $list( $cats( $type ), true );
-		if ( rankweb_is_type( $type, 'library' ) && function_exists( 'aw_law_index_html' ) ) {
-			$body .= aw_law_index_html();
+		if ( rankweb_is_type( $type, 'library' ) && function_exists( 'rankweb_law_index_html' ) ) {
+			$body .= rankweb_law_index_html();
 		}
 		if ( in_array( $type, rankweb_types_with( array( 'library', 'campaign', 'opportunity' ), array( 'post' ) ), true ) ) {
 			$body .= $list( $items( $type ) );
 		}
-		$html .= '<section class="aw-more-group" aria-labelledby="aw-sitemap-' . esc_attr( $type ) . '">' . $head( $type, $name, $url ) . $body . '</section>';
+		$html .= '<section class="rankweb-more-group" aria-labelledby="rankweb-sitemap-' . esc_attr( $type ) . '">' . $head( $type, $name, $url ) . $body . '</section>';
 	}
 
 	// Directory: every state, then its districts with listings.
@@ -394,21 +394,21 @@ function rankweb_html_sitemap() {
 			foreach ( $kids as $d ) {
 				$links[] = array( directoryweb_directory_url( $d[0]->slug ), $d[0]->name . ' (' . number_format_i18n( $d[1] ) . ')' );
 			}
-			$body .= '<h3 id="aw-sitemap-dir-' . esc_attr( $state->slug ) . '"><a href="' . esc_url( directoryweb_directory_url( $state->slug ) ) . '">' . esc_html( $state->name . ' (' . number_format_i18n( $s[1] ) . ')' ) . '</a></h3>' . $list( $links, true );
+			$body .= '<h3 id="rankweb-sitemap-dir-' . esc_attr( $state->slug ) . '"><a href="' . esc_url( directoryweb_directory_url( $state->slug ) ) . '">' . esc_html( $state->name . ' (' . number_format_i18n( $s[1] ) . ')' ) . '</a></h3>' . $list( $links, true );
 		}
-		$html .= '<section class="aw-more-group" aria-labelledby="aw-sitemap-' . esc_attr( rankweb_type( 'listing' ) ) . '">' . $head( rankweb_type( 'listing' ), $name, $url ) . $body . '</section>';
+		$html .= '<section class="rankweb-more-group" aria-labelledby="rankweb-sitemap-' . esc_attr( rankweb_type( 'listing' ) ) . '">' . $head( rankweb_type( 'listing' ), $name, $url ) . $body . '</section>';
 	}
 
-	set_transient( 'aw_html_sitemap', $html, 12 * HOUR_IN_SECONDS );
+	set_transient( 'rankweb_html_sitemap', $html, 12 * HOUR_IN_SECONDS );
 	return $html;
 }
-add_action( 'save_post', fn() => delete_transient( 'aw_html_sitemap' ) );
+add_action( 'save_post', fn() => delete_transient( 'rankweb_html_sitemap' ) );
 
 add_shortcode(
-	'aw_html_sitemap',
+	'rankweb_html_sitemap',
 	function () {
 		if ( function_exists( 'kits_use_component_style' ) ) {
-			kits_use_component_style( 'aw-single' ); // aw-more-group, aw-more-head
+			kits_use_component_style( 'rankweb-single' ); // rankweb-more-group, rankweb-more-head
 		}
 		return rankweb_html_sitemap();
 	}
@@ -419,7 +419,7 @@ add_shortcode(
 add_action(
 	'admin_init',
 	function () {
-		if ( get_option( 'aw_html_sitemap_page' ) || ! current_user_can( 'publish_pages' ) ) {
+		if ( get_option( 'rankweb_html_sitemap_page' ) || ! current_user_can( 'publish_pages' ) ) {
 			return;
 		}
 		$page = get_page_by_path( RANKWEB_HTML_SITEMAP_SLUG );
@@ -429,9 +429,9 @@ add_action(
 				'post_status'  => 'publish',
 				'post_title'   => __( 'Sitemap', 'rankweb' ),
 				'post_name'    => RANKWEB_HTML_SITEMAP_SLUG,
-				'post_content' => '<!-- wp:shortcode -->[aw_html_sitemap]<!-- /wp:shortcode -->',
+				'post_content' => '<!-- wp:shortcode -->[rankweb_html_sitemap]<!-- /wp:shortcode -->',
 			)
 		);
-		update_option( 'aw_html_sitemap_page', $id ?: -1, false );
+		update_option( 'rankweb_html_sitemap_page', $id ?: -1, false );
 	}
 );

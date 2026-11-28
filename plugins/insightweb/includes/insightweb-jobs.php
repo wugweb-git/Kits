@@ -25,41 +25,41 @@ function insightweb_jobs_builtin(): array {
 	return array(
 		array(
 			'id'     => 'gsc',
-			'hook'   => 'aw_si_daily',
+			'hook'   => 'insightweb_daily',
 			'source' => 'gsc',
 			'group'  => 'daily',
 			'needs'  => 'gsc',
 		),
 		array(
 			'id'     => 'roles',
-			'hook'   => 'aw_si_daily',
+			'hook'   => 'insightweb_daily',
 			'source' => 'roles',
 			'group'  => 'daily',
 		),
 		array(
 			'id'     => 'gsc_types',
-			'hook'   => $h( 'INSIGHTWEB_SI_GSC_TYPES_CRON', 'aw_si_gsc_types' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_GSC_TYPES_CRON', 'insightweb_gsc_types' ),
 			'source' => 'gsc_types',
 			'group'  => 'daily',
 			'needs'  => 'gsc',
 		),
 		array(
 			'id'     => 'inspect',
-			'hook'   => $h( 'INSIGHTWEB_SI_INSPECT_CRON', 'aw_si_inspect' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_INSPECT_CRON', 'insightweb_inspect' ),
 			'source' => 'inspect',
 			'group'  => 'daily',
 			'needs'  => 'gsc',
 		),
 		array(
 			'id'     => 'ga4',
-			'hook'   => $h( 'INSIGHTWEB_SI_GA4_CRON', 'aw_si_ga4' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_GA4_CRON', 'insightweb_ga4' ),
 			'source' => 'ga4',
 			'group'  => 'daily',
 			'needs'  => 'ga4',
 		),
 		array(
 			'id'     => 'clarity',
-			'hook'   => $h( 'INSIGHTWEB_SI_CLARITY_CRON', 'aw_si_clarity' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_CLARITY_CRON', 'insightweb_clarity' ),
 			'source' => 'clarity',
 			'label'  => __( 'Clarity', 'insightweb' ),
 			'group'  => 'daily',
@@ -67,7 +67,7 @@ function insightweb_jobs_builtin(): array {
 		),
 		array(
 			'id'     => 'alerts',
-			'hook'   => $h( 'INSIGHTWEB_SI_ALERTS_CRON', 'aw_si_alerts' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_ALERTS_CRON', 'insightweb_alerts' ),
 			'source' => 'alerts',
 			'label'  => __( 'Google Alerts', 'insightweb' ),
 			'group'  => 'daily',
@@ -75,34 +75,34 @@ function insightweb_jobs_builtin(): array {
 		),
 		array(
 			'id'     => 'rollup',
-			'hook'   => $h( 'INSIGHTWEB_SI_CRON_ROLLUP', 'aw_si_rollup' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_CRON_ROLLUP', 'insightweb_rollup' ),
 			'source' => 'rollup',
 			'group'  => 'daily',
 		),
 		array(
 			'id'     => 'psi',
-			'hook'   => $h( 'INSIGHTWEB_SI_PSI_CRON', 'aw_si_psi' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_PSI_CRON', 'insightweb_psi' ),
 			'source' => 'psi',
 			'group'  => 'weekly',
 			'needs'  => 'psi',
 		),
 		array(
 			'id'     => 'bing_crawl',
-			'hook'   => $h( 'INSIGHTWEB_SI_BING_CRAWL_CRON', 'aw_si_bing_crawl' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_BING_CRAWL_CRON', 'insightweb_bing_crawl' ),
 			'source' => 'bing_crawl',
 			'label'  => __( 'Bing crawl figures', 'insightweb' ),
 			'group'  => 'weekly',
 		),
 		array(
 			'id'     => 'crawl',
-			'hook'   => $h( 'INSIGHTWEB_SI_CRAWL_CRON', 'aw_si_crawl' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_CRAWL_CRON', 'insightweb_crawl' ),
 			'source' => 'crawl-in',
 			'label'  => __( 'Crawler access, from the server', 'insightweb' ),
 			'group'  => 'weekly',
 		),
 		array(
 			'id'     => 'bing',
-			'hook'   => $h( 'INSIGHTWEB_SI_BING_CRON', 'aw_si_bing' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_BING_CRON', 'insightweb_bing' ),
 			'source' => 'bing',
 			'label'  => __( 'Bing Webmaster', 'insightweb' ),
 			'group'  => 'monthly',
@@ -110,7 +110,7 @@ function insightweb_jobs_builtin(): array {
 		),
 		array(
 			'id'     => 'bing_kw',
-			'hook'   => $h( 'INSIGHTWEB_SI_BING_KW_CRON', 'aw_si_bing_kw' ),
+			'hook'   => $h( 'INSIGHTWEB_SI_BING_KW_CRON', 'insightweb_bing_kw' ),
 			'source' => 'bing_kw',
 			'label'  => __( 'Bing keyword volumes', 'insightweb' ),
 			'group'  => 'monthly',
@@ -331,21 +331,3 @@ function insightweb_jobs_html(): string {
 	return $out . '</tbody></table>';
 }
 
-add_action(
-	'rest_api_init',
-	function () {
-		if ( ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) || ! defined( 'INSIGHTWEB_REST' ) ) {
-			return;
-		}
-		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/jobs',
-			array(
-				'methods'             => 'GET',
-				'permission_callback' => $can( insightweb_si_cap() ),
-				'callback'            => fn() => rest_ensure_response( insightweb_jobs_payload() ),
-			)
-		);
-	}
-);

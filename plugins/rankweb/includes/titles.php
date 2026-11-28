@@ -5,7 +5,7 @@
  * Items (news, Library, Resources, listings, opportunities, campaigns, press, Pages): the title and description are
  * stored in Rank Math's own fields (rank_math_title, rank_math_description), so the Rank Math box shows what is printed.
  * They are written when an item is published or saved, and only where the field is empty or still holds the value
- * written automatically last time (_aw_seo_auto); a value typed in Rank Math is never replaced.
+ * written automatically last time (_rankweb_seo_auto); a value typed in Rank Math is never replaced.
  *   - News: over 60 characters the headline is cut at a word (no "…", no site name); shorter ones get
  *     " – {Site}". A publisher's name appended to the headline and separators joining its parts are dropped.
  *   - The only separator in any title is the " – " before "{Site}" (owner, 15 Oct 2026): no colons, pipes,
@@ -30,7 +30,7 @@
  *
  * The seven section hub Pages also keep a copy of their page-1 title and description in Rank Math's fields, so the
  * Rank Math box shows what is printed (owner, 14 Oct 2026). The copy is refreshed once a day by rankweb_seo_sync_hubs() (no
- * longer while a visitor's page is built: plugin audit 13) and is marked as automatic (_aw_seo_auto), so it is never
+ * longer while a visitor's page is built: plugin audit 13) and is marked as automatic (_rankweb_seo_auto), so it is never
  * mistaken for a typed one.
  *
  * @package rankweb
@@ -86,7 +86,7 @@ function rankweb_seo_item_title_rules( $post ) {
 		return rankweb_seo_resource_title( $post ); // Library and Resources (helpers.php)
 	}
 	if ( rankweb_is_type( $post->post_type, 'news' ) ) {
-		return rankweb_seo_headline_title( rankweb_seo_unseparate( rankweb_plain_text( $post->post_title ), rankweb_plain_text( (string) get_post_meta( $post->ID, 'aw_source_name', true ) ) ) );
+		return rankweb_seo_headline_title( rankweb_seo_unseparate( rankweb_plain_text( $post->post_title ), rankweb_plain_text( (string) get_post_meta( $post->ID, 'rankweb_source_name', true ) ) ) );
 	}
 	if ( rankweb_is_type( $post->post_type, 'listing' ) ) {
 		$name = rankweb_seo_listing_name( $post->ID );
@@ -153,7 +153,7 @@ function rankweb_seo_fill_post( $post_id ) {
 	if ( ! $post || 'publish' !== $post->post_status || ! in_array( $post->post_type, RANKWEB_SEO_ITEM_TYPES, true ) || rankweb_seo_is_hub_page( $post ) ) {
 		return array();
 	}
-	$auto  = (array) json_decode( (string) get_post_meta( $post->ID, '_aw_seo_auto', true ), true );
+	$auto  = (array) json_decode( (string) get_post_meta( $post->ID, '_rankweb_seo_auto', true ), true );
 	$want  = array(
 		'title'       => rankweb_seo_item_title( $post ),
 		'description' => rankweb_seo_item_description( $post ),
@@ -178,7 +178,7 @@ function rankweb_seo_fill_post( $post_id ) {
 			$wrote['focus_keyword'] = $kw;
 		}
 	}
-	update_post_meta( $post->ID, '_aw_seo_auto', wp_slash( wp_json_encode( $auto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
+	update_post_meta( $post->ID, '_rankweb_seo_auto', wp_slash( wp_json_encode( $auto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
 	return $wrote;
 }
 
@@ -206,13 +206,13 @@ add_action(
 add_action(
 	'admin_init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_seo_fill_daily' ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'aw_seo_fill_daily' );
+		if ( ! wp_next_scheduled( 'rankweb_seo_fill_daily' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'rankweb_seo_fill_daily' );
 		}
 	}
 );
 add_action(
-	'aw_seo_fill_daily',
+	'rankweb_seo_fill_daily',
 	function () {
 		global $wpdb;
 		$types = array_values( (array) RANKWEB_SEO_ITEM_TYPES );
@@ -226,7 +226,7 @@ add_action(
 /* ---------- Rank Math Titles & Meta templates: the same rules (SEO Phase 10, 16 Oct 2026) ---------- */
 
 /*
- * Every item type's Titles & Meta template is %aw_title% / %aw_description% (Rank Math → Titles & Meta → each post
+ * Every item type's Titles & Meta template is %rankweb_title% / %rankweb_description% (Rank Math → Titles & Meta → each post
  * type), so an item that has no stored title or description yet, and the snippet preview in the editor and in the
  * settings, show what the rules above write: one separator, the site name only at the end, never a bare
  * %variable%. Stored values still win, as Rank Math always does.
@@ -247,7 +247,7 @@ function rankweb_seo_var_post( $args = null ) {
 	return $post ? $post : ( is_singular() ? get_queried_object() : null );
 }
 
-/** %aw_title%: the item's title by the rules above; a hub or an untitled draft: "{Title} – {Site}". */
+/** %rankweb_title%: the item's title by the rules above; a hub or an untitled draft: "{Title} – {Site}". */
 function rankweb_seo_var_title( $var_args = '', $args = null ) {
 	$post  = rankweb_seo_var_post( $args );
 	$title = $post ? rankweb_seo_item_title( $post ) : '';
@@ -258,7 +258,7 @@ function rankweb_seo_var_title( $var_args = '', $args = null ) {
 	return $title;
 }
 
-/** %aw_description%: the item's description by the rules above (its summary condensed, else its intro). */
+/** %rankweb_description%: the item's description by the rules above (its summary condensed, else its intro). */
 function rankweb_seo_var_description( $var_args = '', $args = null ) {
 	$post = rankweb_seo_var_post( $args );
 	$desc = $post ? rankweb_seo_item_description( $post ) : '';
@@ -270,22 +270,22 @@ add_action(
 	function () {
 		$post = is_admin() ? rankweb_seo_var_post() : null; // the example is only shown in admin previews
 		rank_math_register_var_replacement(
-			'aw_title',
+			'rankweb_title',
 			array(
 				'name'        => 'RankWeb title',
 				'description' => 'The title by the site\'s rules: one separator, the site name only at the end',
-				'variable'    => 'aw_title',
+				'variable'    => 'rankweb_title',
 				'nocache'     => true, // one value per post (Rank Math caches a template's result for the whole request otherwise)
 				'example'     => $post ? rankweb_seo_var_title( '', $post ) : rankweb_seo_branded( 'Example page title' ),
 			),
 			'rankweb_seo_var_title'
 		);
 		rank_math_register_var_replacement(
-			'aw_description',
+			'rankweb_description',
 			array(
 				'name'        => 'RankWeb description',
 				'description' => 'The description by the site\'s rules (the summary condensed, else the intro)',
-				'variable'    => 'aw_description',
+				'variable'    => 'rankweb_description',
 				'nocache'     => true, // one value per post (Rank Math caches a template's result for the whole request otherwise)
 				'example'     => $post ? rankweb_seo_var_description( '', $post ) : get_bloginfo( 'description' ),
 			),
@@ -301,7 +301,7 @@ function rankweb_seo_list_title() {
 	if ( is_404() || is_search() ) {
 		return '';
 	}
-	$hub  = function_exists( 'aw_hub_type' ) ? aw_hub_type() : '';
+	$hub  = function_exists( 'rankweb_hub_type' ) ? rankweb_hub_type() : '';
 	$adj  = rankweb_wording( 'dir_adjective' ); // a site's word before the Directory's nouns (none by default)
 	$adjl = rankweb_wording( 'dir_adjective_long' );
 	$orgs = rankweb_wording( 'dir_org_plural', 'Organisations' ); // what the Directory's listings are called, plural (a site's own term)
@@ -437,7 +437,7 @@ function rankweb_seo_sync_hubs() {
 		if ( ! $page || 'publish' !== $page->post_status ) {
 			continue;
 		}
-		$res = wp_remote_get( get_permalink( $page ), array( 'timeout' => 30, 'user-agent' => 'aw-seo-hub-sync' ) );
+		$res = wp_remote_get( get_permalink( $page ), array( 'timeout' => 30, 'user-agent' => 'rankweb-seo-hub-sync' ) );
 		$doc = is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ? '' : (string) wp_remote_retrieve_body( $res );
 		$head = (string) strstr( $doc, '</head>', true );
 		if ( ! preg_match( '#<title[^>]*>(.*?)</title>#si', $head, $t ) || ! preg_match( '#<meta name="description" content="([^"]*)"#i', $head, $d ) ) {
@@ -448,7 +448,7 @@ function rankweb_seo_sync_hubs() {
 			'title'       => trim( html_entity_decode( wp_strip_all_tags( $t[1] ), ENT_QUOTES, 'UTF-8' ) ),
 			'description' => trim( html_entity_decode( $d[1], ENT_QUOTES, 'UTF-8' ) ),
 		);
-		$auto = (array) json_decode( (string) get_post_meta( $page->ID, '_aw_seo_auto', true ), true );
+		$auto = (array) json_decode( (string) get_post_meta( $page->ID, '_rankweb_seo_auto', true ), true );
 		foreach ( $printed as $field => $value ) {
 			$have = trim( (string) get_post_meta( $page->ID, 'rank_math_' . $field, true ) );
 			if ( '' === $value || $have === $value || ( '' !== $have && $have !== ( $auto[ $field ] ?? null ) ) ) {
@@ -457,12 +457,12 @@ function rankweb_seo_sync_hubs() {
 			update_post_meta( $page->ID, 'rank_math_' . $field, wp_slash( $value ) );
 			$auto[ $field ] = $value;
 		}
-		update_post_meta( $page->ID, '_aw_seo_auto', wp_slash( wp_json_encode( $auto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
+		update_post_meta( $page->ID, '_rankweb_seo_auto', wp_slash( wp_json_encode( $auto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
 		$out[ $h[0] ] = array_values( $printed );
 	}
 	return $out;
 }
-add_action( 'aw_seo_fill_daily', 'rankweb_seo_sync_hubs', 20 );
+add_action( 'rankweb_seo_fill_daily', 'rankweb_seo_sync_hubs', 20 );
 
 /**
  * Directory views that no title rule above names (a name search in a place, "/directory/rajasthan/?q=cow"): the
@@ -521,7 +521,7 @@ add_filter(
 function rankweb_seo_list_description() {
 	$desc    = '';
 	$adjl_lc = mb_strtolower( rankweb_wording( 'dir_adjective_long' ) ); // a site's word before the Directory's nouns (none by default)
-	$hub  = function_exists( 'aw_hub_type' ) ? aw_hub_type() : '';
+	$hub  = function_exists( 'rankweb_hub_type' ) ? rankweb_hub_type() : '';
 	if ( is_singular() ) { // a hub Page: its excerpt or intro, then the rules below
 		$post = get_queried_object();
 		$desc = has_excerpt( $post ) ? $post->post_excerpt : rankweb_seo_intro( $post );
@@ -534,7 +534,7 @@ function rankweb_seo_list_description() {
 	} elseif ( is_tax() || is_category() || is_tag() ) {
 		$desc = term_description() ?: single_term_title( '', false ) . ' on ' . get_bloginfo( 'name' ) . '.';
 	}
-	if ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() && ! get_query_var( 'aw_dir_type' ) && empty( $_GET['tag'] ) && empty( $_GET['q'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+	if ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() && ! get_query_var( 'rankweb_dir_type' ) && empty( $_GET['tag'] ) && empty( $_GET['q'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$desc = directoryweb_directory_intro();
 	}
 	$built = rankweb_is_type( $hub, 'listing' ) ? rankweb_seo_dir_description() : ''; // places, district × type pages, lists filtered by type (programmatic.php)
@@ -542,8 +542,8 @@ function rankweb_seo_list_description() {
 		$desc = $built;
 	} elseif ( rankweb_is_type( $hub, 'listing' ) && ! is_404() && function_exists( 'directoryweb_current_place' ) ) {
 		$place = directoryweb_current_place();
-		$slug  = (string) get_query_var( 'aw_type_slug' );
-		$n     = number_format_i18n( aw_hub_total( rankweb_type( 'listing' ) ) );
+		$slug  = (string) get_query_var( 'rankweb_type_slug' );
+		$n     = number_format_i18n( rankweb_hub_total( rankweb_type( 'listing' ) ) );
 		$state = $place ? directoryweb_place_parent_state( $place ) : null;
 		if ( ! $place ) {
 			$desc = ( directoryweb_current_type_name() || ! empty( $_GET['q'] ) ) ? $desc : sprintf( RANKWEB_HUB_DESCRIPTIONS[ rankweb_type( 'listing' ) ] ?? '%s', $n ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -636,7 +636,7 @@ add_filter(
  */
 /** A printed title without hyphens, except in the Directory (organisation and place names are official names, owner 18 Oct 2026). */
 function rankweb_seo_printed_title( $t ) {
-	$dir = rankweb_is_singular( array( 'listing' ) ) || ( function_exists( 'aw_hub_type' ) && rankweb_is_type( aw_hub_type(), 'listing' ) ) || ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() );
+	$dir = rankweb_is_singular( array( 'listing' ) ) || ( function_exists( 'rankweb_hub_type' ) && rankweb_is_type( rankweb_hub_type(), 'listing' ) ) || ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() );
 	return $dir ? $t : rankweb_seo_no_hyphens_title( $t );
 }
 add_filter( 'rank_math/frontend/title', fn( $t ) => rankweb_seo_printed_title( html_entity_decode( (string) $t, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), 9999 ); // and no hyphen joining two words (owner, 18 Oct 2026)
@@ -645,15 +645,15 @@ add_filter( 'rank_math/opengraph/twitter/twitter_title', fn( $t ) => rankweb_seo
 
 /*
  * Yearly SEO titles (owner, 21 Oct 2026: "{Event} 2026 Date, Theme, History – {Site}", the year
- * updated each year; the slug has no year). A post with meta aw_seo_title_yearly = 1 gets the year in its Rank Math
+ * updated each year; the slug has no year). A post with meta rankweb_seo_title_yearly = 1 gets the year in its Rank Math
  * title moved to the current one, checked once a day by the daily event (never on a page view). A plain number in the
  * stored field, never a %variable%.
  */
 add_action(
-	'aw_seo_fill_daily',
+	'rankweb_seo_fill_daily',
 	function () {
 		$year = wp_date( 'Y' );
-		foreach ( get_posts( array( 'post_type' => 'any', 'post_status' => 'publish', 'numberposts' => 50, 'fields' => 'ids', 'meta_key' => 'aw_seo_title_yearly', 'meta_value' => '1' ) ) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
+		foreach ( get_posts( array( 'post_type' => 'any', 'post_status' => 'publish', 'numberposts' => 50, 'fields' => 'ids', 'meta_key' => 'rankweb_seo_title_yearly', 'meta_value' => '1' ) ) as $id ) { // phpcs:ignore WordPress.DB.SlowDBQuery
 			$t = (string) get_post_meta( $id, 'rank_math_title', true );
 			$n = preg_replace( '/\b20\d\d\b/', $year, $t, 1 );
 			if ( '' !== $t && $n !== $t ) {
@@ -664,9 +664,9 @@ add_action(
 	50
 );
 
-// Titles and descriptions are printed in the one date format (owner, 17 Oct 2026); aw_heading_dates() is in the earlier Core plugin.
+// Titles and descriptions are printed in the one date format (owner, 17 Oct 2026); rankweb_heading_dates() is in the earlier Core plugin.
 foreach ( array( 'rank_math/frontend/title', 'rank_math/frontend/description' ) as $rankweb_hook ) {
-	add_filter( $rankweb_hook, fn( $text ) => function_exists( 'aw_heading_dates' ) ? aw_heading_dates( $text ) : $text, 20 );
+	add_filter( $rankweb_hook, fn( $text ) => function_exists( 'rankweb_heading_dates' ) ? rankweb_heading_dates( $text ) : $text, 20 );
 }
 
 /* The standalone meta description is printed by standalone-seo.php (rankweb_print_head_tags), once, for every kind of page. */

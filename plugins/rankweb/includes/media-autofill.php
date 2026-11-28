@@ -201,7 +201,7 @@ add_action( 'add_attachment', 'rankweb_media_autofill_run' );
  * @param mixed  $value    Meta value (the attachment ID).
  */
 function rankweb_media_autofill_used( $meta_id, $post_id, $meta_key, $value ) {
-	if ( ! in_array( $meta_key, array( '_thumbnail_id', 'aw_source_image_att' ), true ) || ! is_numeric( $value ) ) {
+	if ( ! in_array( $meta_key, array( '_thumbnail_id', 'rankweb_source_image_att' ), true ) || ! is_numeric( $value ) ) {
 		return;
 	}
 	$att = (int) $value;

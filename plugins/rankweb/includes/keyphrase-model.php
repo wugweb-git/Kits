@@ -1,7 +1,7 @@
 <?php
 /**
- * One page per keyphrase (1 Nov 2026): the rule the focus-keyword API (/aw/v1/seo-focus) applies before it writes a
- * keyphrase, without WordPress, so tests can run it (plugins/aw-sourcing/tests/run.php).
+ * One page per keyphrase (1 Nov 2026): the rule the focus-keyword API (/rankweb/v1/seo-focus) applies before it writes a
+ * keyphrase, without WordPress, so tests can run it (tests/run.php).
  *
  * A keyphrase another published page already has (its Rank Math focus keyphrase, or the owner of the keyword record in
  * Search Insights) is refused. The reason names that page, so the worker can log it. When several pages have it, the

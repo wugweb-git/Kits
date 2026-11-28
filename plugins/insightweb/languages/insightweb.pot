@@ -209,8 +209,8 @@ msgstr ""
 
 #: includes/insightweb-keys.php:452
 #: includes/search-insights/admin.php:952
-#: includes/search-insights/class-aw-si-keywords-table.php:76
-#: includes/search-insights/class-aw-si-rising-table.php:54
+#: includes/search-insights/class-insightweb-keywords-table.php:76
+#: includes/search-insights/class-insightweb-rising-table.php:54
 #: includes/search-insights/dashboard.php:208
 msgid "Status"
 msgstr ""
@@ -218,7 +218,7 @@ msgstr ""
 #: includes/insightweb-keys.php:453
 #: includes/search-insights/admin.php:722
 #: includes/search-insights/admin.php:783
-#: includes/search-insights/class-aw-si-links-table.php:53
+#: includes/search-insights/class-insightweb-links-table.php:53
 #: includes/search-insights/dashboard.php:206
 #: includes/search-insights/links-import.php:287
 #: includes/search-insights/links-import.php:445
@@ -276,8 +276,8 @@ msgstr ""
 
 #: includes/insightweb-rest.php:166
 #: includes/search-insights/admin.php:639
-#: includes/search-insights/class-aw-si-keywords-table.php:80
-#: includes/search-insights/class-aw-si-pages-table.php:62
+#: includes/search-insights/class-insightweb-keywords-table.php:80
+#: includes/search-insights/class-insightweb-pages-table.php:62
 #: includes/search-insights/report-email.php:63
 #: src/index.js:63
 #: src/index.js:503
@@ -895,7 +895,7 @@ msgid "Discover and Google News (Search Console, 28 days)"
 msgstr ""
 
 #: includes/search-insights/admin.php:162
-#: includes/search-insights/class-aw-si-pages-table.php:68
+#: includes/search-insights/class-insightweb-pages-table.php:68
 msgid "Clarity (28 days)"
 msgstr ""
 
@@ -1090,8 +1090,8 @@ msgid "Nothing yet."
 msgstr ""
 
 #: includes/search-insights/admin.php:441
-#: includes/search-insights/class-aw-si-checklist-table.php:37
-#: includes/search-insights/class-aw-si-keywords-table.php:72
+#: includes/search-insights/class-insightweb-checklist-table.php:37
+#: includes/search-insights/class-insightweb-keywords-table.php:72
 msgid "Keyword"
 msgstr ""
 
@@ -1206,17 +1206,17 @@ msgid "P2 (gaps)"
 msgstr ""
 
 #: includes/search-insights/admin.php:575
-#: includes/search-insights/class-aw-si-keywords-table.php:138
+#: includes/search-insights/class-insightweb-keywords-table.php:138
 msgid "Conflicts"
 msgstr ""
 
 #: includes/search-insights/admin.php:576
-#: includes/search-insights/class-aw-si-keywords-table.php:139
+#: includes/search-insights/class-insightweb-keywords-table.php:139
 msgid "Quick wins"
 msgstr ""
 
 #: includes/search-insights/admin.php:577
-#: includes/search-insights/class-aw-si-keywords-table.php:140
+#: includes/search-insights/class-insightweb-keywords-table.php:140
 msgid "Tracked, not ranking"
 msgstr ""
 
@@ -1233,17 +1233,17 @@ msgstr ""
 
 #: includes/search-insights/admin.php:611
 #: includes/search-insights/admin.php:637
-#: includes/search-insights/class-aw-si-keywords-table.php:81
-#: includes/search-insights/class-aw-si-pages-table.php:63
+#: includes/search-insights/class-insightweb-keywords-table.php:81
+#: includes/search-insights/class-insightweb-pages-table.php:63
 #: src/index.js:65
 msgid "Position"
 msgstr ""
 
 #: includes/search-insights/admin.php:613
 #: includes/search-insights/admin.php:627
-#: includes/search-insights/class-aw-si-clarity-table.php:70
-#: includes/search-insights/class-aw-si-keywords-table.php:78
-#: includes/search-insights/class-aw-si-pages-table.php:60
+#: includes/search-insights/class-insightweb-clarity-table.php:70
+#: includes/search-insights/class-insightweb-keywords-table.php:78
+#: includes/search-insights/class-insightweb-pages-table.php:60
 #: includes/search-insights/gsc-types.php:217
 #: includes/search-insights/gsc-types.php:664
 #: src/index.js:341
@@ -1251,8 +1251,8 @@ msgid "Page"
 msgstr ""
 
 #: includes/search-insights/admin.php:614
-#: includes/search-insights/class-aw-si-keywords-table.php:91
-#: includes/search-insights/class-aw-si-rising-table.php:53
+#: includes/search-insights/class-insightweb-keywords-table.php:91
+#: includes/search-insights/class-insightweb-rising-table.php:53
 #: includes/search-insights/rising.php:1016
 msgid "Suggested action"
 msgstr ""
@@ -1266,7 +1266,7 @@ msgid "Now"
 msgstr ""
 
 #: includes/search-insights/admin.php:640
-#: includes/search-insights/class-aw-si-keywords-table.php:84
+#: includes/search-insights/class-insightweb-keywords-table.php:84
 msgid "Live check"
 msgstr ""
 
@@ -1296,7 +1296,7 @@ msgstr ""
 
 #: includes/search-insights/admin.php:685
 #: includes/search-insights/admin.php:1066
-#: includes/search-insights/class-aw-si-clarity-table.php:71
+#: includes/search-insights/class-insightweb-clarity-table.php:71
 msgid "Sessions"
 msgstr ""
 
@@ -1369,7 +1369,7 @@ msgid "Confirm rate by day: %s"
 msgstr ""
 
 #: includes/search-insights/admin.php:805
-#: includes/search-insights/class-aw-si-server-table.php:47
+#: includes/search-insights/class-insightweb-server-table.php:47
 #: includes/search-insights/selfcheck.php:242
 #: includes/search-insights/visitors.php:333
 msgid "Day"
@@ -1398,7 +1398,7 @@ msgid "All social"
 msgstr ""
 
 #: includes/search-insights/admin.php:896
-#: includes/search-insights/class-aw-si-rising-table.php:122
+#: includes/search-insights/class-insightweb-rising-table.php:122
 msgid "All sources"
 msgstr ""
 
@@ -1483,7 +1483,7 @@ msgid "404_view events in the 28 days to %1$s, by %2$s. 22 Oct 2026 (GA4 test ev
 msgstr ""
 
 #: includes/search-insights/admin.php:979
-#: includes/search-insights/class-aw-si-keywords-table.php:506
+#: includes/search-insights/class-insightweb-keywords-table.php:506
 msgid "Gap"
 msgstr ""
 
@@ -1508,7 +1508,7 @@ msgid "Near me (district found)"
 msgstr ""
 
 #: includes/search-insights/admin.php:999
-#: includes/search-insights/class-aw-si-rising-table.php:47
+#: includes/search-insights/class-insightweb-rising-table.php:47
 #: includes/search-insights/rising.php:572
 #: includes/search-insights/rising.php:1016
 msgid "Term"
@@ -1538,42 +1538,42 @@ msgid "No Clarity data yet; it imports daily at 06:30."
 msgstr ""
 
 #: includes/search-insights/admin.php:1067
-#: includes/search-insights/class-aw-si-clarity-table.php:72
+#: includes/search-insights/class-insightweb-clarity-table.php:72
 msgid "Pages per session"
 msgstr ""
 
 #: includes/search-insights/admin.php:1068
-#: includes/search-insights/class-aw-si-clarity-table.php:73
+#: includes/search-insights/class-insightweb-clarity-table.php:73
 msgid "Scroll depth"
 msgstr ""
 
 #: includes/search-insights/admin.php:1069
-#: includes/search-insights/class-aw-si-clarity-table.php:74
+#: includes/search-insights/class-insightweb-clarity-table.php:74
 msgid "Active time"
 msgstr ""
 
 #: includes/search-insights/admin.php:1070
-#: includes/search-insights/class-aw-si-clarity-table.php:75
+#: includes/search-insights/class-insightweb-clarity-table.php:75
 msgid "Dead clicks"
 msgstr ""
 
 #: includes/search-insights/admin.php:1071
-#: includes/search-insights/class-aw-si-clarity-table.php:76
+#: includes/search-insights/class-insightweb-clarity-table.php:76
 msgid "Rage clicks"
 msgstr ""
 
 #: includes/search-insights/admin.php:1072
-#: includes/search-insights/class-aw-si-clarity-table.php:77
+#: includes/search-insights/class-insightweb-clarity-table.php:77
 msgid "Quick backs"
 msgstr ""
 
 #: includes/search-insights/admin.php:1073
-#: includes/search-insights/class-aw-si-clarity-table.php:78
+#: includes/search-insights/class-insightweb-clarity-table.php:78
 msgid "Excessive scrolling"
 msgstr ""
 
 #: includes/search-insights/admin.php:1074
-#: includes/search-insights/class-aw-si-clarity-table.php:79
+#: includes/search-insights/class-insightweb-clarity-table.php:79
 msgid "Script errors"
 msgstr ""
 
@@ -1602,7 +1602,7 @@ msgstr ""
 #: includes/search-insights/admin.php:1091
 #: includes/search-insights/admin.php:1103
 #: includes/search-insights/admin.php:1107
-#: includes/search-insights/class-aw-si-pages-table.php:189
+#: includes/search-insights/class-insightweb-pages-table.php:189
 #: includes/search-insights/sources.php:26
 msgid "Clarity"
 msgstr ""
@@ -2039,77 +2039,77 @@ msgstr ""
 msgid "Clarity returned no data."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:38
+#: includes/search-insights/class-insightweb-checklist-table.php:38
 msgid "This month"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:39
+#: includes/search-insights/class-insightweb-checklist-table.php:39
 msgid "Last live check"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:40
+#: includes/search-insights/class-insightweb-checklist-table.php:40
 msgid "Top 3 domains"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:41
+#: includes/search-insights/class-insightweb-checklist-table.php:41
 msgid "People also ask"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:42
+#: includes/search-insights/class-insightweb-checklist-table.php:42
 msgid "Search Console position"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:43
-#: includes/search-insights/class-aw-si-keywords-table.php:79
-#: includes/search-insights/class-aw-si-pages-table.php:61
+#: includes/search-insights/class-insightweb-checklist-table.php:43
+#: includes/search-insights/class-insightweb-keywords-table.php:79
+#: includes/search-insights/class-insightweb-pages-table.php:61
 #: includes/search-insights/gsc-types.php:664
 msgid "Impressions (28 days)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:63
+#: includes/search-insights/class-insightweb-checklist-table.php:63
 msgid "Remove from the list"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:130
+#: includes/search-insights/class-insightweb-checklist-table.php:130
 msgid "The check list is empty. Add keywords above, or rebuild it from the rules."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:158
+#: includes/search-insights/class-insightweb-checklist-table.php:158
 msgid "Remove"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-checklist-table.php:168
+#: includes/search-insights/class-insightweb-checklist-table.php:168
 msgid "not searched (Directory pattern)"
 msgstr ""
 
 #. translators: %s: date the country file was downloaded, or "not yet".
-#: includes/search-insights/class-aw-si-checklist-table.php:171
+#: includes/search-insights/class-insightweb-checklist-table.php:171
 #: includes/search-insights/visitors.php:302
 msgid "not yet"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-clarity-table.php:80
+#: includes/search-insights/class-insightweb-clarity-table.php:80
 msgid "Mobile / PC / Tablet"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-clarity-table.php:81
+#: includes/search-insights/class-insightweb-clarity-table.php:81
 msgid "Flag"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-clarity-table.php:118
-#: includes/search-insights/class-aw-si-keywords-table.php:133
-#: includes/search-insights/class-aw-si-links-table.php:83
-#: includes/search-insights/class-aw-si-pages-table.php:118
-#: includes/search-insights/class-aw-si-rising-table.php:104
+#: includes/search-insights/class-insightweb-clarity-table.php:118
+#: includes/search-insights/class-insightweb-keywords-table.php:133
+#: includes/search-insights/class-insightweb-links-table.php:83
+#: includes/search-insights/class-insightweb-pages-table.php:118
+#: includes/search-insights/class-insightweb-rising-table.php:104
 msgid "All"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-clarity-table.php:119
+#: includes/search-insights/class-insightweb-clarity-table.php:119
 msgid "Flagged"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/search-insights/class-aw-si-clarity-table.php:202
+#: includes/search-insights/class-insightweb-clarity-table.php:202
 #, php-format
 msgid "Flagged (%s day)"
 msgid_plural "Flagged (%s days)"
@@ -2117,406 +2117,406 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of days.
-#: includes/search-insights/class-aw-si-clarity-table.php:205
+#: includes/search-insights/class-insightweb-clarity-table.php:205
 #, php-format
 msgid "%s day"
 msgid_plural "%s days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:73
+#: includes/search-insights/class-insightweb-keywords-table.php:73
 msgid "Score"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:74
+#: includes/search-insights/class-insightweb-keywords-table.php:74
 msgid "Recommended use"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:75
+#: includes/search-insights/class-insightweb-keywords-table.php:75
 msgid "Priority"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:77
-#: includes/search-insights/class-aw-si-keywords-table.php:237
+#: includes/search-insights/class-insightweb-keywords-table.php:77
+#: includes/search-insights/class-insightweb-keywords-table.php:237
 msgid "Topic"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:82
+#: includes/search-insights/class-insightweb-keywords-table.php:82
 msgid "Change"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:83
+#: includes/search-insights/class-insightweb-keywords-table.php:83
 msgid "Bing impressions (90 days)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:85
+#: includes/search-insights/class-insightweb-keywords-table.php:85
 msgid "Trends"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:86
+#: includes/search-insights/class-insightweb-keywords-table.php:86
 msgid "Volume (imports)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:87
+#: includes/search-insights/class-insightweb-keywords-table.php:87
 #: includes/search-insights/tool-imports.php:33
 msgid "Ubersuggest"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:88
+#: includes/search-insights/class-insightweb-keywords-table.php:88
 msgid "vidIQ (YouTube)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:89
+#: includes/search-insights/class-insightweb-keywords-table.php:89
 #: includes/search-insights/tool-imports.php:45
 msgid "OpenSEO"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:90
+#: includes/search-insights/class-insightweb-keywords-table.php:90
 msgid "OpenSEO position"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:118
+#: includes/search-insights/class-insightweb-keywords-table.php:118
 msgid "Set priority P1"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:119
+#: includes/search-insights/class-insightweb-keywords-table.php:119
 msgid "Set priority P2"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:120
+#: includes/search-insights/class-insightweb-keywords-table.php:120
 msgid "Set priority P3"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:121
+#: includes/search-insights/class-insightweb-keywords-table.php:121
 msgid "Use the calculated priority"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:137
+#: includes/search-insights/class-insightweb-keywords-table.php:137
 msgid "Gaps"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:141
+#: includes/search-insights/class-insightweb-keywords-table.php:141
 msgid "Entities"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:227
+#: includes/search-insights/class-insightweb-keywords-table.php:227
 msgid "All roles"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:230
+#: includes/search-insights/class-insightweb-keywords-table.php:230
 msgid "All topics"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:233
+#: includes/search-insights/class-insightweb-keywords-table.php:233
 msgid "All page types"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:235
+#: includes/search-insights/class-insightweb-keywords-table.php:235
 msgid "Hub"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:236
+#: includes/search-insights/class-insightweb-keywords-table.php:236
 #: includes/search-insights/links.php:25
 #: includes/search-insights/snapshot.php:158
 msgid "Directory"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:238
+#: includes/search-insights/class-insightweb-keywords-table.php:238
 msgid "Guide"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:239
+#: includes/search-insights/class-insightweb-keywords-table.php:239
 msgid "Key page"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:240
+#: includes/search-insights/class-insightweb-keywords-table.php:240
 msgid "Added 21 Oct"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:245
+#: includes/search-insights/class-insightweb-keywords-table.php:245
 msgid "All languages"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:247
+#: includes/search-insights/class-insightweb-keywords-table.php:247
 msgid "English"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:248
-#: includes/search-insights/class-aw-si-keywords-table.php:460
+#: includes/search-insights/class-insightweb-keywords-table.php:248
+#: includes/search-insights/class-insightweb-keywords-table.php:460
 msgid "Hindi"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:249
-#: includes/search-insights/class-aw-si-keywords-table.php:460
+#: includes/search-insights/class-insightweb-keywords-table.php:249
+#: includes/search-insights/class-insightweb-keywords-table.php:460
 msgid "Hinglish"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:255
+#: includes/search-insights/class-insightweb-keywords-table.php:255
 msgid "All focus-keyphrase health"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:257
+#: includes/search-insights/class-insightweb-keywords-table.php:257
 #: includes/search-insights/score.php:525
 msgid "Focus keyphrase, poor rank"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:258
+#: includes/search-insights/class-insightweb-keywords-table.php:258
 #: includes/search-insights/score.php:526
 msgid "Should be a focus keyphrase"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:263
+#: includes/search-insights/class-insightweb-keywords-table.php:263
 msgid "All page ownership"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:265
+#: includes/search-insights/class-insightweb-keywords-table.php:265
 #: includes/search-insights/score.php:527
 msgid "Owned by News, should be Resource/Library"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:266
+#: includes/search-insights/class-insightweb-keywords-table.php:266
 #: includes/search-insights/score.php:528
 msgid "No canonical owner"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:270
-#: includes/search-insights/class-aw-si-rising-table.php:127
+#: includes/search-insights/class-insightweb-keywords-table.php:270
+#: includes/search-insights/class-insightweb-rising-table.php:127
 msgid "Filter"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:421
+#: includes/search-insights/class-insightweb-keywords-table.php:421
 msgid "Nothing here yet: the first daily run (07:10 IST) seeds the keyword map and reads Search Console. Settings → Run now starts it at once."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:424
+#: includes/search-insights/class-insightweb-keywords-table.php:424
 msgid "No keywords match."
 msgstr ""
 
 #. translators: %s: number of listing names.
-#: includes/search-insights/class-aw-si-keywords-table.php:447
+#: includes/search-insights/class-insightweb-keywords-table.php:447
 #, php-format
 msgid "Listing names (%s)"
 msgstr ""
 
 #. translators: %d: number of listing names listed one by one.
-#: includes/search-insights/class-aw-si-keywords-table.php:449
+#: includes/search-insights/class-insightweb-keywords-table.php:449
 #, php-format
 msgid "All Directory listing names in one row. The %d that moved most are listed one by one; the Entities view lists them all."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:463
+#: includes/search-insights/class-insightweb-keywords-table.php:463
 msgid "Entity, top mover"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:463
+#: includes/search-insights/class-insightweb-keywords-table.php:463
 msgid "Entity"
 msgstr ""
 
 #. translators: %s: priority such as P1.
-#: includes/search-insights/class-aw-si-keywords-table.php:475
+#: includes/search-insights/class-insightweb-keywords-table.php:475
 #, php-format
 msgid "Set %s"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:479
+#: includes/search-insights/class-insightweb-keywords-table.php:479
 msgid "Use calculated"
 msgstr ""
 
 #. translators: 1: owner's priority, 2: calculated priority.
-#: includes/search-insights/class-aw-si-keywords-table.php:492
+#: includes/search-insights/class-insightweb-keywords-table.php:492
 #, php-format
 msgid "%1$s (owner; calculated %2$s)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:505
+#: includes/search-insights/class-insightweb-keywords-table.php:505
 msgid "Has page"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:507
+#: includes/search-insights/class-insightweb-keywords-table.php:507
 msgid "Conflict"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:511
+#: includes/search-insights/class-insightweb-keywords-table.php:511
 msgid "Directory pattern, not searched"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:513
+#: includes/search-insights/class-insightweb-keywords-table.php:513
 msgid "not ranking"
 msgstr ""
 
 #. translators: %s: positions gained or lost.
-#: includes/search-insights/class-aw-si-keywords-table.php:547
+#: includes/search-insights/class-insightweb-keywords-table.php:547
 #, php-format
 msgid "up %s"
 msgstr ""
 
 #. translators: %s: positions gained or lost.
-#: includes/search-insights/class-aw-si-keywords-table.php:547
+#: includes/search-insights/class-insightweb-keywords-table.php:547
 #, php-format
 msgid "down %s"
 msgstr ""
 
 #. translators: %s: the page path that should own the keyword.
-#: includes/search-insights/class-aw-si-keywords-table.php:611
+#: includes/search-insights/class-insightweb-keywords-table.php:611
 #, php-format
 msgid "Owner: %s"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:632
+#: includes/search-insights/class-insightweb-keywords-table.php:632
 msgid "Google Trends refused the last request, so there is no figure: this says nothing about demand."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-keywords-table.php:632
+#: includes/search-insights/class-insightweb-keywords-table.php:632
 msgid "source failed"
 msgstr ""
 
 #. translators: %s: searches a month.
-#: includes/search-insights/class-aw-si-keywords-table.php:643
+#: includes/search-insights/class-insightweb-keywords-table.php:643
 #, php-format
 msgid "%s a month"
 msgstr ""
 
 #. translators: %s: searches a week.
-#: includes/search-insights/class-aw-si-keywords-table.php:662
+#: includes/search-insights/class-insightweb-keywords-table.php:662
 #, php-format
 msgid "%s a week (Bing)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:46
+#: includes/search-insights/class-insightweb-links-table.php:46
 msgid "Linking site"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:47
+#: includes/search-insights/class-insightweb-links-table.php:47
 msgid "Linked page"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:48
+#: includes/search-insights/class-insightweb-links-table.php:48
 msgid "Anchor text"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:49
+#: includes/search-insights/class-insightweb-links-table.php:49
 #: includes/search-insights/links.php:94
 msgid "Links"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:50
+#: includes/search-insights/class-insightweb-links-table.php:50
 msgid "DR (Ahrefs)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:51
-#: includes/search-insights/class-aw-si-rising-table.php:50
+#: includes/search-insights/class-insightweb-links-table.php:51
+#: includes/search-insights/class-insightweb-rising-table.php:50
 msgid "First seen"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:52
-#: includes/search-insights/class-aw-si-rising-table.php:51
+#: includes/search-insights/class-insightweb-links-table.php:52
+#: includes/search-insights/class-insightweb-rising-table.php:51
 msgid "Last seen"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:54
+#: includes/search-insights/class-insightweb-links-table.php:54
 msgid "Type"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:87
-#: includes/search-insights/class-aw-si-links-table.php:248
+#: includes/search-insights/class-insightweb-links-table.php:87
+#: includes/search-insights/class-insightweb-links-table.php:248
 msgid "Unsorted"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:88
+#: includes/search-insights/class-insightweb-links-table.php:88
 msgid "Hidden (not spam)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:151
+#: includes/search-insights/class-insightweb-links-table.php:151
 msgid "No links here."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-links-table.php:250
+#: includes/search-insights/class-insightweb-links-table.php:250
 msgid "Hidden"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:64
+#: includes/search-insights/class-insightweb-pages-table.php:64
 msgid "Keywords owned"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:65
+#: includes/search-insights/class-insightweb-pages-table.php:65
 msgid "Organic sessions (GA4)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:66
-#: includes/search-insights/class-aw-si-pages-table.php:120
+#: includes/search-insights/class-insightweb-pages-table.php:66
+#: includes/search-insights/class-insightweb-pages-table.php:120
 msgid "AI referrals"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:67
+#: includes/search-insights/class-insightweb-pages-table.php:67
 msgid "Referrals (GA4)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:69
+#: includes/search-insights/class-insightweb-pages-table.php:69
 msgid "PageSpeed (mobile / desktop)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:70
+#: includes/search-insights/class-insightweb-pages-table.php:70
 msgid "Bing (90 days)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:71
+#: includes/search-insights/class-insightweb-pages-table.php:71
 msgid "Google index"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:72
+#: includes/search-insights/class-insightweb-pages-table.php:72
 msgid "SEO score (Rank Math)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:73
+#: includes/search-insights/class-insightweb-pages-table.php:73
 msgid "Clarity note"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:119
+#: includes/search-insights/class-insightweb-pages-table.php:119
 msgid "Page quality flagged"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:121
+#: includes/search-insights/class-insightweb-pages-table.php:121
 msgid "With referrals"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:122
+#: includes/search-insights/class-insightweb-pages-table.php:122
 msgid "With conflicts"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:123
+#: includes/search-insights/class-insightweb-pages-table.php:123
 msgid "With Clarity notes"
 msgstr ""
 
 #. translators: %d: score limit, e.g. 50.
-#: includes/search-insights/class-aw-si-pages-table.php:125
+#: includes/search-insights/class-insightweb-pages-table.php:125
 #, php-format
 msgid "Rank Math score under %d"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:126
+#: includes/search-insights/class-insightweb-pages-table.php:126
 msgid "Not indexed (URL Inspection)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:176
+#: includes/search-insights/class-insightweb-pages-table.php:176
 msgid "No pages yet: they appear after the daily runs of Search Console, GA4, Clarity and PageSpeed."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:192
+#: includes/search-insights/class-insightweb-pages-table.php:192
 msgid "PageSpeed"
 msgstr ""
 
 #. translators: %s: Clarity and/or PageSpeed.
-#: includes/search-insights/class-aw-si-pages-table.php:195
+#: includes/search-insights/class-insightweb-pages-table.php:195
 #, php-format
 msgid "Page quality (%s)"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:198
+#: includes/search-insights/class-insightweb-pages-table.php:198
 msgid "Add Clarity note"
 msgstr ""
 
 #. translators: %s: number of conflicts.
-#: includes/search-insights/class-aw-si-pages-table.php:215
+#: includes/search-insights/class-insightweb-pages-table.php:215
 #, php-format
 msgid "%s conflict"
 msgid_plural "%s conflicts"
@@ -2524,178 +2524,178 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: sessions.
-#: includes/search-insights/class-aw-si-pages-table.php:254
+#: includes/search-insights/class-insightweb-pages-table.php:254
 #, php-format
 msgid "%s sessions"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:256
+#: includes/search-insights/class-insightweb-pages-table.php:256
 msgid "rage"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:257
+#: includes/search-insights/class-insightweb-pages-table.php:257
 msgid "dead"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:258
+#: includes/search-insights/class-insightweb-pages-table.php:258
 msgid "quick-back"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:259
+#: includes/search-insights/class-insightweb-pages-table.php:259
 msgid "scroll"
 msgstr ""
 
 #. translators: 1: rage, dead, quick-back or scroll; 2: share of sessions in per cent.
-#: includes/search-insights/class-aw-si-pages-table.php:263
+#: includes/search-insights/class-insightweb-pages-table.php:263
 #, php-format
 msgid "%1$s %2$s%%"
 msgstr ""
 
 #. translators: %s: seconds.
-#: includes/search-insights/class-aw-si-pages-table.php:283
-#: includes/search-insights/class-aw-si-pages-table.php:292
+#: includes/search-insights/class-insightweb-pages-table.php:283
+#: includes/search-insights/class-insightweb-pages-table.php:292
 #, php-format
 msgid "LCP %s s"
 msgstr ""
 
 #. translators: %s: layout shift score.
-#: includes/search-insights/class-aw-si-pages-table.php:287
-#: includes/search-insights/class-aw-si-pages-table.php:300
+#: includes/search-insights/class-insightweb-pages-table.php:287
+#: includes/search-insights/class-insightweb-pages-table.php:300
 #, php-format
 msgid "CLS %s"
 msgstr ""
 
 #. translators: %s: milliseconds.
-#: includes/search-insights/class-aw-si-pages-table.php:296
+#: includes/search-insights/class-insightweb-pages-table.php:296
 #, php-format
 msgid "INP %s ms"
 msgstr ""
 
 #. translators: %s: lab figures.
-#: includes/search-insights/class-aw-si-pages-table.php:305
+#: includes/search-insights/class-insightweb-pages-table.php:305
 #, php-format
 msgid "Mobile test: %s"
 msgstr ""
 
 #. translators: %s: real-user figures.
-#: includes/search-insights/class-aw-si-pages-table.php:309
+#: includes/search-insights/class-insightweb-pages-table.php:309
 #, php-format
 msgid "Chrome users, mobile: %s"
 msgstr ""
 
 #. translators: 1: impressions, 2: clicks.
-#: includes/search-insights/class-aw-si-pages-table.php:324
+#: includes/search-insights/class-insightweb-pages-table.php:324
 #, php-format
 msgid "%1$s impressions, %2$s clicks"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:334
+#: includes/search-insights/class-insightweb-pages-table.php:334
 msgid "Not checked yet"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:336
+#: includes/search-insights/class-insightweb-pages-table.php:336
 #: includes/search-insights/gsc-types.php:524
 msgid "Indexed"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-pages-table.php:336
+#: includes/search-insights/class-insightweb-pages-table.php:336
 msgid "Not indexed"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:48
+#: includes/search-insights/class-insightweb-rising-table.php:48
 #: includes/search-insights/rising.php:1016
 msgid "Sources"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:49
+#: includes/search-insights/class-insightweb-rising-table.php:49
 #: includes/search-insights/rising.php:1016
 msgid "Growth"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:52
+#: includes/search-insights/class-insightweb-rising-table.php:52
 msgid "Matching page"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:76
+#: includes/search-insights/class-insightweb-rising-table.php:76
 msgid "Mark as noted"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:77
-#: includes/search-insights/class-aw-si-rising-table.php:233
+#: includes/search-insights/class-insightweb-rising-table.php:77
+#: includes/search-insights/class-insightweb-rising-table.php:233
 msgid "Dismiss"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:78
-#: includes/search-insights/class-aw-si-rising-table.php:234
+#: includes/search-insights/class-insightweb-rising-table.php:78
+#: includes/search-insights/class-insightweb-rising-table.php:234
 msgid "Back to new"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:85
+#: includes/search-insights/class-insightweb-rising-table.php:85
 msgid "New"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:86
-#: includes/search-insights/class-aw-si-rising-table.php:232
+#: includes/search-insights/class-insightweb-rising-table.php:86
+#: includes/search-insights/class-insightweb-rising-table.php:232
 msgid "Noted"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:87
+#: includes/search-insights/class-insightweb-rising-table.php:87
 msgid "Dismissed"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:121
+#: includes/search-insights/class-insightweb-rising-table.php:121
 msgid "Filter by source"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:194
+#: includes/search-insights/class-insightweb-rising-table.php:194
 msgid "No rising terms here yet. The workers send them daily (and weekly for autocomplete and Trends related searches)."
 msgstr ""
 
 #. translators: %s: times the usual level, such as 2.6.
-#: includes/search-insights/class-aw-si-rising-table.php:270
+#: includes/search-insights/class-insightweb-rising-table.php:270
 #: includes/search-insights/rising.php:1023
 #, php-format
 msgid "×%s"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-rising-table.php:292
+#: includes/search-insights/class-insightweb-rising-table.php:292
 msgid "None"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:48
+#: includes/search-insights/class-insightweb-server-table.php:48
 #: includes/search-insights/server.php:385
 msgid "Crawler requests"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:49
+#: includes/search-insights/class-insightweb-server-table.php:49
 msgid "4xx"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:50
+#: includes/search-insights/class-insightweb-server-table.php:50
 msgid "Top 4xx addresses"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:51
+#: includes/search-insights/class-insightweb-server-table.php:51
 msgid "5xx"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:52
+#: includes/search-insights/class-insightweb-server-table.php:52
 msgid "Top 5xx addresses"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:53
+#: includes/search-insights/class-insightweb-server-table.php:53
 msgid "PHP errors"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:77
+#: includes/search-insights/class-insightweb-server-table.php:77
 msgid "Nothing counted yet. Counting starts with the first crawler request or error after this update."
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:103
+#: includes/search-insights/class-insightweb-server-table.php:103
 msgid "Read the next morning"
 msgstr ""
 
-#: includes/search-insights/class-aw-si-server-table.php:106
+#: includes/search-insights/class-insightweb-server-table.php:106
 msgid "Log not found"
 msgstr ""
 
@@ -4270,7 +4270,7 @@ msgid "Download keyword-map.md"
 msgstr ""
 
 #: includes/search-insights/snapshot.php:246
-msgid "The check list and every tracked P1/P2 keyword, in the columns of the 21 Oct rankings CSV plus demand, priority, status and action; and the keyword map rebuilt from the table. Once a month a session commits both to docs/seo/ (also: wp aw-si snapshot csv|map)."
+msgid "The check list and every tracked P1/P2 keyword, in the columns of the 21 Oct rankings CSV plus demand, priority, status and action; and the keyword map rebuilt from the table. Once a month a session commits both to docs/seo/ (also: wp insightweb snapshot csv|map)."
 msgstr ""
 
 #: includes/search-insights/sources.php:17
@@ -4413,7 +4413,7 @@ msgid "Off. Nothing about visitors is stored."
 msgstr ""
 
 #: includes/search-insights/visitors.php:393
-msgid "When on, each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits). No full address, user agent or cookie is stored. Shortened addresses are deleted after 30 days; country counts are kept until you turn this off or delete the plugin. Country comes from the CDN's country header when sent, otherwise from a free DB-IP Lite file (db-ip.com) downloaded about once a month to wp-content/uploads/aw-geo/. Turning this off deletes the counts and that file."
+msgid "When on, each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits). No full address, user agent or cookie is stored. Shortened addresses are deleted after 30 days; country counts are kept until you turn this off or delete the plugin. Country comes from the CDN's country header when sent, otherwise from a free DB-IP Lite file (db-ip.com) downloaded about once a month to wp-content/uploads/insightweb-geo/. Turning this off deletes the counts and that file."
 msgstr ""
 
 #: includes/search-insights/visitors.php:397

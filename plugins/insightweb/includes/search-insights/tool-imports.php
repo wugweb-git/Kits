@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_TOOL_SEEDS = 'aw_si_tool_seeds';
+const INSIGHTWEB_SI_TOOL_SEEDS = 'insightweb_tool_seeds';
 
 /**
  * The tools: label, metric stored, what the figure is, how often the routine sends it.
@@ -256,10 +256,10 @@ add_filter(
 add_action(
 	'insightweb_si_settings_rows',
 	function () {
-		echo '<tr><th scope="row"><label for="aw-si-tool-seeds">' . esc_html__( 'Seeds for keyword tools', 'insightweb' ) . '</label></th><td>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_tool_seeds">';
-		wp_nonce_field( 'aw_si_tool_seeds' );
-		echo '<textarea id="aw-si-tool-seeds" name="seeds" rows="6" class="large-text">' . esc_textarea( implode( "\n", insightweb_si_tool_seeds() ) ) . '</textarea>';
+		echo '<tr><th scope="row"><label for="insightweb-tool-seeds">' . esc_html__( 'Seeds for keyword tools', 'insightweb' ) . '</label></th><td>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_tool_seeds">';
+		wp_nonce_field( 'insightweb_tool_seeds' );
+		echo '<textarea id="insightweb-tool-seeds" name="seeds" rows="6" class="large-text">' . esc_textarea( implode( "\n", insightweb_si_tool_seeds() ) ) . '</textarea>';
 		submit_button( __( 'Save seeds', 'insightweb' ), 'secondary', 'submit', false );
 		echo '<p class="description">' . esc_html__( 'One search per line. The Ubersuggest, vidIQ and OpenSEO reports start from these (in turn); their results come back through Imports above: figures for our keywords go to the Keywords tab, new terms to Rising.', 'insightweb' ) . '</p>';
 		echo '</form></td></tr>';
@@ -268,9 +268,9 @@ add_action(
 );
 
 add_action(
-	'admin_post_aw_si_tool_seeds',
+	'admin_post_insightweb_tool_seeds',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_tool_seeds' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_tool_seeds' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$changed = insightweb_si_tool_seeds_save( isset( $_POST['seeds'] ) ? sanitize_textarea_field( wp_unslash( $_POST['seeds'] ) ) : '' );

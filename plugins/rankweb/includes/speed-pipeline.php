@@ -48,7 +48,7 @@ function rankweb_cache_clear(): void {
 	}
 }
 
-foreach ( array( 'save_post', 'deleted_post', 'trashed_post', 'comment_post', 'edit_comment', 'transition_comment_status', 'switch_theme', 'wp_update_nav_menu', 'update_option_aw_seo_settings', 'update_option_sidebars_widgets', 'customize_save_after', 'edited_term', 'created_term', 'delete_term', 'upgrader_process_complete', 'activated_plugin', 'deactivated_plugin' ) as $rankweb_hook ) {
+foreach ( array( 'save_post', 'deleted_post', 'trashed_post', 'comment_post', 'edit_comment', 'transition_comment_status', 'switch_theme', 'wp_update_nav_menu', 'update_option_rankweb_seo_settings', 'update_option_sidebars_widgets', 'customize_save_after', 'edited_term', 'created_term', 'delete_term', 'upgrader_process_complete', 'activated_plugin', 'deactivated_plugin' ) as $rankweb_hook ) {
 	add_action( $rankweb_hook, 'rankweb_cache_clear' );
 }
 

@@ -10,7 +10,7 @@
  *
  * Title, canonical and the XML sitemap come from WordPress itself (document title, rel_canonical, wp-sitemap.xml);
  * this file adds what core lacks: a real meta description, Open Graph and Twitter tags, noindex rules, sitemap
- * exclusion of noindex items, and a schema type for ordinary posts and pages. Nothing here knows about `aw_*` content
+ * exclusion of noindex items, and a schema type for ordinary posts and pages. Nothing here knows about `rankweb_*` content
  * types, a host name or a site name: the site name is the site's own.
  *
  * @package rankweb
@@ -130,7 +130,7 @@ function rankweb_cut_text( string $text, int $max ): string {
 function rankweb_head_description(): string {
 	if ( is_singular() ) {
 		$pt = (string) get_post_type();
-		if ( 0 === strpos( $pt, 'aw_' ) && function_exists( 'rankweb_seo_description' ) ) {
+		if ( 0 === strpos( $pt, 'rankweb_' ) && function_exists( 'rankweb_seo_description' ) ) {
 			$d = rankweb_seo_description(); // Item types keep their own descriptions
 			if ( '' !== trim( (string) $d ) ) {
 				return rankweb_plain_text( $d );
@@ -457,7 +457,7 @@ function rankweb_post_schema_type( int $post_id ): string {
 
 /**
  * Schema nodes for an ordinary post or page: a WebPage for a page, the chosen article type for a post, and the
- * trail as a BreadcrumbList. Content types with their own schema (the `aw_*` ones, presets) never come here.
+ * trail as a BreadcrumbList. Content types with their own schema (the `rankweb_*` ones, presets) never come here.
  *
  * @return array[] Nodes.
  */

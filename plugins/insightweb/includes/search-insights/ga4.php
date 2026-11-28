@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const INSIGHTWEB_SI_GA4_DAYS = 3;
-const INSIGHTWEB_SI_GA4_CRON = 'aw_si_ga4';
+const INSIGHTWEB_SI_GA4_CRON = 'insightweb_ga4';
 const INSIGHTWEB_SI_GA4_ROWS = 10000; // Rows per report; a report that returns this many is marked truncated.
 
 /**
@@ -199,7 +199,7 @@ function insightweb_si_ga4_report( $module, array $args ) {
 	try {
 		$resp = $module->get_data( 'report', $args + array( 'limit' => INSIGHTWEB_SI_GA4_ROWS ) );
 	} catch ( Throwable $e ) {
-		return new WP_Error( 'aw_si_ga4', $e->getMessage() );
+		return new WP_Error( 'insightweb_ga4', $e->getMessage() );
 	}
 	return is_wp_error( $resp ) ? $resp : insightweb_si_ga4_rows( $resp );
 }
@@ -640,4 +640,4 @@ function insightweb_si_ga4_run( array $args = array() ): array {
 	}
 	return $rep;
 }
-add_action( INSIGHTWEB_SI_GA4_CRON, fn() => get_option( 'aw_si_off' ) ? null : insightweb_si_ga4_run() );
+add_action( INSIGHTWEB_SI_GA4_CRON, fn() => get_option( 'insightweb_off' ) ? null : insightweb_si_ga4_run() );

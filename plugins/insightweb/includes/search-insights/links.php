@@ -1,11 +1,11 @@
 <?php
 /**
  * Links tab (owner, 31 Oct 2026): who links to us. One row per linking page (or domain), linked page, anchor and
- * source, in wp_aw_si_links: first seen, last seen, how many links, and a type the owner sets (press, organisation,
+ * source, in wp_insightweb_links: first seen, last seen, how many links, and a type the owner sets (press, organisation,
  * social, directory, copy, spam). Spam is hidden, never deleted; it shows only in the Spam view.
  *
  * Rows come from a site's own seed (action insightweb_si_links_seed), the monthly Bing Webmaster run (bing.php) and
- * `wp aw-si links add`, and the Search Console Links exports imported on the tab (links-import.php).
+ * `wp insightweb links add`, and the Search Console Links exports imported on the tab (links-import.php).
  *
  * @package insightweb
  */
@@ -96,7 +96,7 @@ add_filter( 'insightweb_si_tabs', fn( $tabs ) => (array) $tabs + array( 'links' 
 add_filter( 'removable_query_args', fn( $args ) => array_merge( (array) $args, array( 'linked', 'links_imported' ) ) );
 
 add_filter(
-	'set_screen_option_aw_si_links_per_page',
+	'set_screen_option_insightweb_links_per_page',
 	function ( $keep, $option, $value ) {
 		return max( 10, min( 500, (int) $value ) );
 	},
@@ -128,11 +128,11 @@ function insightweb_si_links_load(): void {
 		array(
 			'label'   => __( 'Links per page', 'insightweb' ),
 			'default' => 50,
-			'option'  => 'aw_si_links_per_page',
+			'option'  => 'insightweb_links_per_page',
 		)
 	);
 	$action = '';
-	foreach ( array( 'aw_si_link', 'action', 'action2' ) as $field ) {
+	foreach ( array( 'insightweb_link', 'action', 'action2' ) as $field ) {
 		$v = isset( $_REQUEST[ $field ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- checked below before any change.
 		if ( isset( insightweb_si_link_actions()[ $v ] ) ) {
 			$action = $v;
@@ -162,15 +162,15 @@ function insightweb_si_links_load(): void {
 		}
 		// phpcs:enable
 	}
-	$back = remove_query_arg( array( 'aw_si_link', 'link_id', '_wpnonce', '_wp_http_referer', 'action', 'action2', 'linked' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'links' ) );
+	$back = remove_query_arg( array( 'insightweb_link', 'link_id', '_wpnonce', '_wp_http_referer', 'action', 'action2', 'linked' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'links' ) );
 	wp_safe_redirect( add_query_arg( 'linked', $ids ? count( $ids ) : 0, $back ) );
 	exit;
 }
-add_action( 'aw_si_load_tab_links', 'insightweb_si_links_load' );
+add_action( 'insightweb_si_load_tab_links', 'insightweb_si_links_load' );
 
 /** The Links tab: the Bing key notice, what it shows, then the list. */
 function insightweb_si_links_tab(): void {
-	require_once __DIR__ . '/class-aw-si-links-table.php';
+	require_once __DIR__ . '/class-insightweb-links-table.php';
 	if ( ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
 		wp_admin_notice( esc_html__( 'No Bing Webmaster API key yet: add it under Settings → Keys.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 	}
@@ -189,9 +189,9 @@ function insightweb_si_links_tab(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	$table->search_box( __( 'Search links', 'insightweb' ), 'aw-si-links' );
+	$table->search_box( __( 'Search links', 'insightweb' ), 'insightweb-links' );
 	$table->display();
 	echo '</form>';
 	insightweb_si_links_import_form();
 }
-add_action( 'aw_si_tab_links', 'insightweb_si_links_tab' );
+add_action( 'insightweb_si_tab_links', 'insightweb_si_links_tab' );

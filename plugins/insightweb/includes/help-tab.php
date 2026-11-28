@@ -41,7 +41,7 @@ function insightweb_si_help_tab( $screen ) {
 	}
 	$screen->add_help_tab(
 		array(
-			'id'       => 'aw_si-about',
+			'id'       => 'insightweb-about',
 			/* translators: %s: plugin name. */
 			'title'    => sprintf( __( 'About %s', 'insightweb' ), 'InsightWeb' ),
 			'content'  => '<p>' . esc_html__( 'Search Console, GA4, Clarity, PageSpeed and Bing in one place, with the keyword table and rising searches. It reads these services; it changes nothing on them.', 'insightweb' ) . '</p><ul>' . $list . '</ul>',

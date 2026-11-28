@@ -212,7 +212,7 @@ function insightweb_country_top( string $code, string $from, string $to ): array
  */
 function insightweb_country_list(): array {
 	global $wpdb;
-	if ( get_option( 'aw_si_off' ) || ! function_exists( 'insightweb_si_table' ) ) {
+	if ( get_option( 'insightweb_off' ) || ! function_exists( 'insightweb_si_table' ) ) {
 		return array();
 	}
 	$o    = insightweb_si_table( 'obs' );
@@ -244,7 +244,7 @@ function insightweb_country_list(): array {
 function insightweb_country_figures( string $code ): ?array {
 	global $wpdb;
 	$code = insightweb_country_code( $code );
-	if ( '' === $code || get_option( 'aw_si_off' ) || ! function_exists( 'insightweb_si_table' ) ) {
+	if ( '' === $code || get_option( 'insightweb_off' ) || ! function_exists( 'insightweb_si_table' ) ) {
 		return null;
 	}
 	$o = insightweb_si_table( 'obs' );
@@ -312,31 +312,3 @@ function insightweb_country_figures( string $code ): ?array {
 	);
 }
 
-add_action(
-	'rest_api_init',
-	function () {
-		if ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) {
-			return;
-		}
-		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/dashboard/country',
-			array(
-				'methods'             => 'GET',
-				'permission_callback' => $can( insightweb_si_cap() ),
-				'args'                => array(
-					'code' => array(
-						'type'              => 'string',
-						'required'          => true,
-						'sanitize_callback' => 'insightweb_country_code',
-					),
-				),
-				'callback'            => function ( WP_REST_Request $r ) {
-					$f = insightweb_country_figures( (string) $r['code'] );
-					return $f ? rest_ensure_response( $f ) : new WP_Error( 'insightweb_no_country', __( 'No stored figures for that country yet. They fill in from the next daily update.', 'insightweb' ), array( 'status' => 404 ) );
-				},
-			)
-		);
-	}
-);

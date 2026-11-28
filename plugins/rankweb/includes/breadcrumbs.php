@@ -46,7 +46,7 @@ function rankweb_seo_breadcrumb_trail() {
 		return $trail;
 	}
 	$trail = array();
-	if ( is_404() || is_front_page() || ! function_exists( 'directoryweb_post_types' ) || ! function_exists( 'aw_hub_url' ) ) { // the content types and hubs (the earlier Core plugin)
+	if ( is_404() || is_front_page() || ! function_exists( 'directoryweb_post_types' ) || ! function_exists( 'rankweb_hub_url' ) ) { // the content types and hubs (the earlier Core plugin)
 		return $trail;
 	}
 	$dir   = array( 'Directory', home_url( '/directory/' ) );
@@ -77,21 +77,21 @@ function rankweb_seo_breadcrumb_trail() {
 		$id      = get_queried_object_id();
 		$type    = get_post_type( $id );
 		$obj     = get_post_type_object( $type );
-		$trail[] = array( $obj->labels->name, aw_hub_url( $type ) );
+		$trail[] = array( $obj->labels->name, rankweb_hub_url( $type ) );
 		$cat     = function_exists( 'rankweb_primary_category' ) && 'post' === $type ? rankweb_primary_category( $id ) : null; // the editor's choice first
 		if ( ! $cat ) {
-			$cat = in_array( $type, rankweb_types_with( array( 'news', 'library', 'opportunity' ), array( 'post' ) ), true ) && function_exists( 'aw_primary_category' ) ? aw_primary_category( $id ) : null;
+			$cat = in_array( $type, rankweb_types_with( array( 'news', 'library', 'opportunity' ), array( 'post' ) ), true ) && function_exists( 'rankweb_primary_category' ) ? rankweb_primary_category( $id ) : null;
 		}
 		if ( $cat ) { // every item (owner, 20 Oct 2026): Home › Section › primary category, the section's list of it when indexed
 			$n       = function_exists( 'rankweb_seo_filtered_count' ) ? rankweb_seo_filtered_count( $type, 'category_name', $cat->slug ) : 0;
-			$trail[] = array( $cat->name, $n >= RANKWEB_FILTERED_MIN_ITEMS ? add_query_arg( 'category_name', rawurlencode( $cat->slug ), aw_hub_url( $type ) ) : rankweb_seo_term_url( $cat ) );
+			$trail[] = array( $cat->name, $n >= RANKWEB_FILTERED_MIN_ITEMS ? add_query_arg( 'category_name', rawurlencode( $cat->slug ), rankweb_hub_url( $type ) ) : rankweb_seo_term_url( $cat ) );
 		} else {
 			$trail[] = array( apply_filters( 'rankweb_breadcrumb_label', get_the_title( $id ), $id ), get_permalink( $id ) );
 		}
 	} elseif ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() && directoryweb_current_place() ) {
 		$city  = directoryweb_current_place();
 		$trail = array_merge( array( $dir ), $place( $city ) );
-		$tslug = (string) get_query_var( 'aw_type_slug' );
+		$tslug = (string) get_query_var( 'rankweb_type_slug' );
 		if ( $tslug && $city && $city->parent ) { // district × type; a state's ?type= list is the state page
 			$trail[] = array( rankweb_seo_listing_type_name( $tslug ), directoryweb_directory_url( $city->slug, $tslug ) );
 		}
@@ -100,9 +100,9 @@ function rankweb_seo_breadcrumb_trail() {
 		$trail = array_merge( $all ? array( array( 'Categories', $all ) ) : array(), array( array( single_term_title( '', false ), rankweb_seo_term_url( get_queried_object() ) ) ) );
 	} elseif ( is_tag() ) { // Home › the tag's section › Tag
 		$term = get_queried_object();
-		$sec  = function_exists( 'aw_tag_section' ) ? aw_tag_section( $term->slug ) : '';
+		$sec  = function_exists( 'rankweb_tag_section' ) ? rankweb_tag_section( $term->slug ) : '';
 		$obj  = $sec ? get_post_type_object( $sec ) : null;
-		$trail = array_merge( $obj ? array( array( $obj->labels->name, aw_hub_url( $sec ) ) ) : array(), array( array( single_term_title( '', false ), rankweb_seo_term_url( $term ) ) ) );
+		$trail = array_merge( $obj ? array( array( $obj->labels->name, rankweb_hub_url( $sec ) ) ) : array(), array( array( single_term_title( '', false ), rankweb_seo_term_url( $term ) ) ) );
 	} elseif ( is_post_type_archive( array_keys( directoryweb_post_types() ) ) ) {
 		$obj   = get_queried_object();
 		$trail = array( array( $obj->labels->name, get_post_type_archive_link( $obj->name ) ) );

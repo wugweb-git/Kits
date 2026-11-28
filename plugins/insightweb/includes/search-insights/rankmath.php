@@ -25,7 +25,7 @@ function insightweb_si_rankmath_scores(): array {
 	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'rankmath' ) ) {
 		return array(); // disconnected on Settings → Connections: the stored scores stay in Rank Math, none are read.
 	}
-	$cached = get_transient( 'aw_si_rm_scores' );
+	$cached = get_transient( 'insightweb_rm_scores' );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
@@ -40,7 +40,7 @@ function insightweb_si_rankmath_scores(): array {
 			$out[ $path ] = max( 0, min( 100, (int) $r->meta_value ) );
 		}
 	}
-	set_transient( 'aw_si_rm_scores', $out, 12 * HOUR_IN_SECONDS );
+	set_transient( 'insightweb_rm_scores', $out, 12 * HOUR_IN_SECONDS );
 	return $out;
 }
 
@@ -61,13 +61,13 @@ function insightweb_si_rankmath_gsc_day( string $day ) {
 	global $wpdb;
 	$t = insightweb_si_rankmath_gsc_table();
 	if ( '' === $t ) {
-		return new WP_Error( 'aw_si_rm', __( 'Rank Math Analytics is not connected (no rank_math_analytics_gsc table).', 'insightweb' ) );
+		return new WP_Error( 'insightweb_rm', __( 'Rank Math Analytics is not connected (no rank_math_analytics_gsc table).', 'insightweb' ) );
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT query, page, SUM(clicks) c, SUM(impressions) i, SUM(position * impressions) / NULLIF(SUM(impressions), 0) p FROM %i WHERE created >= %s AND created < %s GROUP BY query, page', $t, $day . ' 00:00:00', gmdate( 'Y-m-d', strtotime( $day . ' +1 day' ) ) . ' 00:00:00' ) );
 	if ( ! $rows ) {
 		/* translators: %s: date. */
-		return new WP_Error( 'aw_si_rm', sprintf( __( 'Rank Math Analytics has no Search Console rows for %s.', 'insightweb' ), $day ) );
+		return new WP_Error( 'insightweb_rm', sprintf( __( 'Rank Math Analytics has no Search Console rows for %s.', 'insightweb' ), $day ) );
 	}
 	$out = array(
 		'total'     => array(),

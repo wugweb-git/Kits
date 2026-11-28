@@ -1,6 +1,6 @@
 <?php
 /**
- * The keyword table and its rules (wp_aw_si_keywords and wp_aw_si_kw_map, option aw_kw_db), loaded once. InsightWeb's
+ * The keyword table and its rules (wp_insightweb_keywords and wp_insightweb_kw_map, option insightweb_kw_db), loaded once. InsightWeb's
  * Search Insights and SourceWeb's Keywords, policy and workers share them; RankWeb reads them when they are there.
  * Moved from Kits Core on 18 Nov 2026 with the same table, option and function names.
  *

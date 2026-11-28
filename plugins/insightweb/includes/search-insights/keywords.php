@@ -227,7 +227,7 @@ function insightweb_si_seed_data(): array {
  * @return array Counts, or an empty array when already seeded.
  */
 function insightweb_si_seed(): array {
-	if ( get_option( 'aw_si_seeded' ) ) {
+	if ( get_option( 'insightweb_seeded' ) ) {
 		return array();
 	}
 	global $wpdb;
@@ -328,7 +328,7 @@ function insightweb_si_seed(): array {
 	}
 	$count['failed'] = $fail;
 	if ( ! $fail ) {
-		update_option( 'aw_si_seeded', time(), false ); // Only a complete seed is marked; every write replaces, so a repeat is safe.
+		update_option( 'insightweb_seeded', time(), false ); // Only a complete seed is marked; every write replaces, so a repeat is safe.
 	}
 	return $count;
 }
@@ -418,7 +418,7 @@ function insightweb_si_obs_replace_day( string $src, string $day, array $rows, s
 		$error = $wpdb->last_error;
 		$wpdb->query( 'ROLLBACK' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		/* translators: 1: source, 2: date, 3: database error. */
-		return new WP_Error( 'aw_si_store', sprintf( __( '%1$s rows for %2$s could not be saved, so the earlier rows were kept: %3$s', 'insightweb' ), $src, $day, $error ) );
+		return new WP_Error( 'insightweb_store', sprintf( __( '%1$s rows for %2$s could not be saved, so the earlier rows were kept: %3$s', 'insightweb' ), $src, $day, $error ) );
 	}
 	$wpdb->query( 'COMMIT' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	return count( $rows );
@@ -529,10 +529,11 @@ function insightweb_si_sync_roles(): array {
 	// Sourcing: read only, and only when SourceWeb is active (the section hides otherwise). From sourcing phase 2 the
 	// Include role is set on the records themselves (Sourcing → Keywords) and is never rebuilt here.
 	$sourcing = array();
-	$p2_busy = get_option( 'aw_sourcing_migrating' ) || get_option( 'aw_sourcing_phase2_record' ); // a phase 2 migration running or unfinished: leave the roles alone (Codex)
+	$phase   = function_exists( 'sourceweb_sourcing_phase' ) ? (int) sourceweb_sourcing_phase() : 2; // SourceWeb off: leave the roles as they are
+	$p2_busy = (bool) apply_filters( 'insightweb_sourcing_migrating', false ); // a migration running or unfinished: leave the roles alone
 	if ( $p2_busy ) {
 		$sourcing = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE roles & %d', $k, INSIGHTWEB_SI_ROLE_SOURCING ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- counted for the run log only
-	} elseif ( (int) get_option( 'aw_sourcing_phase', 0 ) < 2 ) { // the option itself: SourceWeb may be off while this runs
+	} elseif ( $phase < 2 ) {
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET roles = roles & ~%d', $k, INSIGHTWEB_SI_ROLE_SOURCING ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$sourcing = function_exists( 'sourceweb_relevance' ) ? (array) ( sourceweb_relevance()['strong'] ?? array() ) : array();
 		if ( $sourcing ) {

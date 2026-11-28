@@ -159,7 +159,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 				return $asc ? $c : -$c;
 			}
 		);
-		$per                   = $this->get_items_per_page( 'aw_si_pages_per_page', 50 );
+		$per                   = $this->get_items_per_page( 'insightweb_pages_per_page', 50 );
 		$paged                 = max( 1, $this->get_pagenum() );
 		$this->items           = array_slice( $rows, ( $paged - 1 ) * $per, $per );
 		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'path' );

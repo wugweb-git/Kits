@@ -2,10 +2,9 @@
 /**
  * Search Insights' seven numbers and its API rule, as they were in RankWeb (moved 11 Nov 2026, docs/plugins/insightweb-plan.md).
  *
- * Only values that differ from the default are stored. Where: while RankWeb is active, in its option aw_seo_settings,
+ * Only values that differ from the default are stored. Where: while RankWeb is active, in its option rankweb_seo_settings,
  * key 'search-insights', as before (RankWeb's export carries it); without RankWeb, in InsightWeb's own option
- * insightweb_numbers (since 1.1.4: InsightWeb no longer writes to another plugin's option unless that plugin is active).
- * Values already in the old key are still read when the own option has not been written yet. The constants are defined
+ * insightweb_numbers (InsightWeb writes to another plugin's option only while that plugin is active). The constants are defined
  * here from the stored numbers, with the same defaults. The Settings screen writes only through
  * insightweb_si_settings_save().
  *
@@ -15,8 +14,6 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-
-require_once __DIR__ . '/insightweb-names.php'; // the stored names of the settings and keys.
 
 /** The settings numbers: constant => [label, help, default]. As RankWeb's module list had them. */
 function insightweb_si_setting_fields(): array {
@@ -69,13 +66,10 @@ function insightweb_si_numbers_in_rankweb(): bool {
 /** The saved numbers (only those that differ from the default; the key may also hold RankWeb's old switch, 'on'). */
 function insightweb_si_settings_saved(): array {
 	if ( ! insightweb_si_numbers_in_rankweb() ) {
-		$own = get_option( INSIGHTWEB_NUMBERS_OPTION, null );
-		if ( is_array( $own ) ) {
-			return insightweb_map_names( $own, false );
-		}
+		return (array) get_option( INSIGHTWEB_NUMBERS_OPTION, array() );
 	}
-	$all = (array) get_option( 'aw_seo_settings', array() ); // read only here when RankWeb is not active: values an earlier version stored.
-	return insightweb_map_names( (array) ( $all['search-insights'] ?? array() ), false );
+	$all = (array) get_option( 'rankweb_seo_settings', array() );
+	return (array) ( $all['search-insights'] ?? array() );
 }
 
 // The constants, from the saved numbers or the defaults (in a function, so no loop variable is left in the global scope).
@@ -89,13 +83,13 @@ function insightweb_si_define_constants(): void {
 }
 insightweb_si_define_constants();
 
-/** Whether the current request may use the Search Insights APIs: administrators, or the workers' user (sourceweb_worker). */
+/** Whether the current request may use the Search Insights APIs: administrators, or the workers' user (insightweb_worker). */
 function insightweb_si_api_allowed() {
-	return current_user_can( 'manage_options' ) || current_user_can( 'aw_worker' );
+	return current_user_can( 'manage_options' ) || current_user_can( 'insightweb_worker' );
 }
 
 /**
- * Save the numbers. The Settings screen's route and the admin-post action aw_si_settings both come here.
+ * Save the numbers. The Settings screen's route and the admin-post action insightweb_settings both come here.
  * - Only values that differ from the default are stored, so a later default change reaches unchanged fields.
  * - A field not sent keeps its stored value.
  * - Nothing is written when nothing changed (the stored values compared, whatever their order).
@@ -106,7 +100,7 @@ function insightweb_si_api_allowed() {
  */
 function insightweb_si_settings_save( array $posted, bool $reset = false ): bool {
 	$rank = insightweb_si_numbers_in_rankweb();
-	$all  = $rank ? (array) get_option( 'aw_seo_settings', array() ) : array(); // RankWeb's option (only while RankWeb is active): every other key stays as it is.
+	$all  = $rank ? (array) get_option( 'rankweb_seo_settings', array() ) : array(); // RankWeb's option (only while RankWeb is active): every other key stays as it is.
 	$had  = insightweb_si_settings_saved();
 	$mine = $had;
 	foreach ( insightweb_si_setting_fields() as $const => $f ) {
@@ -132,25 +126,25 @@ function insightweb_si_settings_save( array $posted, bool $reset = false ): bool
 		return false;
 	}
 	if ( ! $rank ) {
-		update_option( INSIGHTWEB_NUMBERS_OPTION, insightweb_map_names( $mine, true ), true ); // an empty array is kept, so the old key is not read again after Restore defaults.
+		update_option( INSIGHTWEB_NUMBERS_OPTION, $mine, true ); 
 		return true;
 	}
 	if ( $mine ) {
-		$all['search-insights'] = insightweb_map_names( $mine, true );
+		$all['search-insights'] = $mine;
 	} else {
 		unset( $all['search-insights'] );
 	}
-	update_option( 'aw_seo_settings', $all, true ); // read on every request (the constants), so autoloaded.
+	update_option( 'rankweb_seo_settings', $all, true ); // read on every request (the constants), so autoloaded.
 	return true;
 }
 
 add_action(
-	'admin_post_aw_si_settings',
+	'admin_post_insightweb_settings',
 	function () {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
-		check_admin_referer( 'aw_si_settings' );
+		check_admin_referer( 'insightweb_settings' );
 		$reset  = isset( $_POST['reset'] );
 		$posted = (array) wp_unslash( $_POST['f'] ?? array() ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each known field is read as an integer in insightweb_si_settings_save().
 		// The form sends every field; one it leaves out goes back to its default, as before.
@@ -175,14 +169,14 @@ const INSIGHTWEB_DELETE_DATA = 'insightweb_delete_data'; // 1: uninstall.php del
  */
 function insightweb_registered_settings(): array {
 	return array(
-		'aw_si_gdelt_on'       => array(
+		'insightweb_gdelt_on'       => array(
 			'type'              => 'boolean',
 			'description'       => 'Use GDELT for Rising.',
 			'default'           => false,
 			'sanitize_callback' => fn( $v ) => rest_sanitize_boolean( $v ) ? 1 : 0,
 			'show_in_rest'      => array( 'schema' => array( 'type' => 'boolean' ) ),
 		),
-		'aw_si_tool_seeds'     => array(
+		'insightweb_tool_seeds'     => array(
 			'type'              => 'string',
 			'description'       => 'Seeds for keyword tools, one search per line.',
 			'default'           => '',

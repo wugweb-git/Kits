@@ -5,7 +5,7 @@
  * source is not listed. The key is never logged or shown.
  *
  * - Links: GetLinkCounts (our pages with inbound links, paged), then GetUrlLinks for each page (linking page and anchor),
- *   into wp_aw_si_links with source "Bing Webmaster": new rows get first_seen today, rows already there move last_seen.
+ *   into wp_insightweb_links with source "Bing Webmaster": new rows get first_seen today, rows already there move last_seen.
  *   A new row whose anchor sells links or gambling is typed spam and hidden; the rest stay unsorted for the owner.
  * - Figures: GetQueryStats and GetPageStats into obs, src bing, period week (Bing groups them by week; each row keeps
  *   Bing's own date, and is never spread over days; owner, 31 Oct 2026), as Search Console's:
@@ -22,12 +22,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_BING_CRON   = 'aw_si_bing';
+const INSIGHTWEB_SI_BING_CRON   = 'insightweb_bing';
 const INSIGHTWEB_SI_BING_API    = 'https://ssl.bing.com/webmaster/api.svc/json/';
 const INSIGHTWEB_SI_BING_SOURCE = 'Bing Webmaster';
 const INSIGHTWEB_SI_BING_PAGES  = 20; // Pages of GetLinkCounts, and of GetUrlLinks per linked page, at most.
 const INSIGHTWEB_SI_BING_BUDGET = 120; // Seconds per run: stop before a host time limit, so the run is always logged.
-const INSIGHTWEB_SI_BING_CURSOR = 'aw_si_bing_cursor'; // Option: where the last cut-short link read stopped (targets, next, page).
+const INSIGHTWEB_SI_BING_CURSOR = 'insightweb_bing_cursor'; // Option: where the last cut-short link read stopped (targets, next, page).
 const INSIGHTWEB_SI_BING_DAYS   = 85; // Figures stored: at most this many days, and 5 fewer than the rollup keeps (insightweb_si_bing_days()).
 
 /** Whether the Webmaster API key is set. */
@@ -66,14 +66,14 @@ function insightweb_si_bing_call( string $method, array $args = array() ) {
 		)
 	);
 	if ( is_wp_error( $res ) ) {
-		return new WP_Error( 'aw_si_bing', str_replace( array( $key, rawurlencode( $key ) ), '…', $res->get_error_message() ) );
+		return new WP_Error( 'insightweb_bing', str_replace( array( $key, rawurlencode( $key ) ), '…', $res->get_error_message() ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
 	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	if ( 200 !== $code || ! is_array( $body ) || ! array_key_exists( 'd', $body ) ) {
 		$msg = is_array( $body ) && ! empty( $body['Message'] ) ? (string) $body['Message'] : '';
 		/* translators: 1: API method, 2: HTTP status, 3: Bing's message. */
-		return new WP_Error( 'aw_si_bing', str_replace( array( $key, rawurlencode( $key ) ), '…', trim( sprintf( __( 'Bing %1$s answered %2$d. %3$s', 'insightweb' ), $method, $code, mb_substr( $msg, 0, 200 ) ) ) ) );
+		return new WP_Error( 'insightweb_bing', str_replace( array( $key, rawurlencode( $key ) ), '…', trim( sprintf( __( 'Bing %1$s answered %2$d. %3$s', 'insightweb' ), $method, $code, mb_substr( $msg, 0, 200 ) ) ) ) );
 	}
 	return $body['d'];
 }
@@ -281,7 +281,7 @@ function insightweb_si_bing_run( array $args = array() ): array {
 		return array( 'error' => __( 'Bing Webmaster is not set up: add its API key under Settings → Keys.', 'insightweb' ) );
 	}
 	$dry = ! empty( $args['dry'] );
-	if ( ! $dry && get_option( 'aw_si_off' ) ) { // After Delete data nothing is written until Search Insights is switched back on.
+	if ( ! $dry && get_option( 'insightweb_off' ) ) { // After Delete data nothing is written until Search Insights is switched back on.
 		return array( 'error' => __( 'Search Insights is off (its data was deleted), so Bing Webmaster did not run.', 'insightweb' ) );
 	}
 	@set_time_limit( 300 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- long import/AI run
@@ -394,7 +394,7 @@ function insightweb_si_bing_run( array $args = array() ): array {
 	}
 	return $rep;
 }
-add_action( INSIGHTWEB_SI_BING_CRON, fn() => get_option( 'aw_si_off' ) || ! insightweb_si_bing_on() ? null : insightweb_si_bing_run() );
+add_action( INSIGHTWEB_SI_BING_CRON, fn() => get_option( 'insightweb_off' ) || ! insightweb_si_bing_on() ? null : insightweb_si_bing_run() );
 
 /** Next 2nd of the month at 07:40 IST (site time). */
 function insightweb_si_bing_next(): int {
@@ -410,7 +410,7 @@ function insightweb_si_bing_next(): int {
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'aw_si_off' ) || ! insightweb_si_bing_on() || wp_next_scheduled( INSIGHTWEB_SI_BING_CRON ) ) {
+		if ( get_option( 'insightweb_off' ) || ! insightweb_si_bing_on() || wp_next_scheduled( INSIGHTWEB_SI_BING_CRON ) ) {
 			return;
 		}
 		wp_schedule_single_event( insightweb_si_bing_next(), INSIGHTWEB_SI_BING_CRON );
@@ -449,8 +449,8 @@ add_action(
 			return;
 		}
 		echo '<tr><th scope="row">' . esc_html__( 'Bing searches', 'insightweb' ) . '</th><td>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_bing_kw">';
-		wp_nonce_field( 'aw_si_bing_kw' );
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_bing_kw">';
+		wp_nonce_field( 'insightweb_bing_kw' );
 		echo '<p><button type="submit" name="what" value="count" class="button">' . esc_html__( 'Count Bing searches without a keyword record', 'insightweb' ) . '</button> ';
 		echo '<button type="submit" name="what" value="add" class="button">' . esc_html__( 'Add keyword records for them', 'insightweb' ) . '</button></p>';
 		echo '</form>';
@@ -459,9 +459,9 @@ add_action(
 );
 
 add_action(
-	'admin_post_aw_si_bing_kw',
+	'admin_post_insightweb_bing_kw',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_bing_kw' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_bing_kw' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$what = isset( $_POST['what'] ) ? sanitize_key( wp_unslash( $_POST['what'] ) ) : 'count';
@@ -472,11 +472,11 @@ add_action(
 			'added' => 0,
 			'list'  => array_slice( $miss['labels'], 0, 60 ),
 		);
-		if ( '' === $miss['error'] && 'add' === $what && $miss['labels'] && ! get_option( 'aw_si_off' ) ) {
+		if ( '' === $miss['error'] && 'add' === $what && $miss['labels'] && ! get_option( 'insightweb_off' ) ) {
 			$res['added'] = count( insightweb_si_kw_ids( $miss['labels'], INSIGHTWEB_SI_ROLE_SEARCHED ) );
 			insightweb_si_bing_run();
 		}
-		set_transient( 'aw_si_bing_kw_' . get_current_user_id(), $res, 10 * MINUTE_IN_SECONDS );
+		set_transient( 'insightweb_bing_kw_' . get_current_user_id(), $res, 10 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( add_query_arg( 'bingkw', 1, insightweb_si_return_url( 'settings' ) ) );
 		exit;
 	}
@@ -488,7 +488,7 @@ add_action(
 		if ( ! isset( $_GET['bingkw'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 			return;
 		}
-		$r = get_transient( 'aw_si_bing_kw_' . get_current_user_id() );
+		$r = get_transient( 'insightweb_bing_kw_' . get_current_user_id() );
 		if ( ! is_array( $r ) ) {
 			return;
 		}

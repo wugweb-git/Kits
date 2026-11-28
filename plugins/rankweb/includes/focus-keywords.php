@@ -2,25 +2,25 @@
 /**
  * Focus keywords (Rank Math's rank_math_focus_keyword). Listings get their name when they are published (titles.php).
  * Other items get a short search phrase from the workers' focus-keyword job (the workers plugin,
- * aw_workers/focus_keywords.py), which reads and writes through this API:
+ * the external focus-keyword worker), which reads and writes through this API:
  *
- * GET  /wp-json/aw/v1/seo-items?type=<post type>&page=1&per_page=100&missing=1
+ * GET  /wp-json/rankweb/v1/seo-items?type=<post type>&page=1&per_page=100&missing=1
  *      → {items: [{id, title, seo_title, excerpt, focus, has_focus, in_title}], total, pages}
- * POST /wp-json/aw/v1/seo-focus {items: [{id, keyword}], replace: false}
+ * POST /wp-json/rankweb/v1/seo-focus {items: [{id, keyword}], replace: false}
  *      → writes the keyword where the field is empty and it passes rankweb_seo_clean_keyword() and is a phrase of the item's
  *        SEO title (rankweb_seo_keyword_in_title); with replace, also over a keyword that is not in the SEO title.
  *        A keyphrase another published page already has (its focus keyphrase, or the owner of the keyword record in
  *        Search Insights) is refused, and a News item never takes one an evergreen page owns (keyphrase-model.php).
  *        An item with clear: true takes its `keyword` off the item instead (the item's other keyphrases stay).
  *        Press coverage (the press type) has no Rank Math box, so an administrator can write and clear its keyphrase here:
- *        an empty `keyword` on a press item clears the whole field (the old value goes to _aw_focus_history).
+ *        an empty `keyword` on a press item clears the whole field (the old value goes to _rankweb_focus_history).
  *        With dry: true, nothing is written and `written` counts what would be.
  *        {written, skipped: [{id, why, owner?}], dry}
  *
  * The SEO title is the source of truth (owner, 15 Oct 2026): the primary focus keyword is words that stand together in
  * it, never a title changed to fit a keyword.
  *
- * Allowed for administrators and the ingest user (the same rule as /aw/v1/ai-keys).
+ * Allowed for administrators and the ingest user (the same rule as /rankweb/v1/ai-keys).
  *
  * @package rankweb
  */
@@ -42,7 +42,7 @@ require_once __DIR__ . '/keyphrase-model.php';
  * - only generic words ("save money", "best tips");
  * - sharing no word with the item's title or its own text (excerpt or first paragraph).
  *
- * The workers' focus-keyword job applies the same rules before it sends a phrase (aw_workers/focus_keywords.py).
+ * The workers' focus-keyword job applies the same rules before it sends a phrase (the external focus-keyword worker).
  *
  * @param string $kw    Proposed keyword.
  * @param string $title Item title.
@@ -130,7 +130,7 @@ function rankweb_seo_keyword_text( $post ) {
 
 /**
  * Other published pages that already have this keyphrase: as their primary Rank Math focus keyphrase (posts and
- * terms), or as the owner of its keyword record in Search Insights (wp_aw_si_kw_pages, role owner).
+ * terms), or as the owner of its keyword record in Search Insights (wp_rankweb_si_kw_pages, role owner).
  *
  * @param string $kw Keyphrase, as rankweb_seo_clean_keyword() returns it.
  * @param int    $id The page asking for it (never in the list).
@@ -174,7 +174,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'rankweb/v1',
 			'/seo-items',
 			array(
 				'methods'             => 'GET',
@@ -225,7 +225,7 @@ add_action(
 			)
 		);
 		register_rest_route(
-			'aw/v1',
+			'rankweb/v1',
 			'/seo-focus',
 			array(
 				'methods'             => 'POST',
@@ -255,9 +255,9 @@ add_action(
 								continue;
 							}
 							if ( ! $dry ) {
-								$hist   = (array) get_post_meta( $id, '_aw_focus_history', true );
+								$hist   = (array) get_post_meta( $id, '_rankweb_focus_history', true );
 								$hist[] = array( 'keyword' => $have, 'replaced' => gmdate( 'c' ) );
-								update_post_meta( $id, '_aw_focus_history', $hist );
+								update_post_meta( $id, '_rankweb_focus_history', $hist );
 								delete_post_meta( $id, 'rank_math_focus_keyword' );
 							}
 							++$written;
@@ -274,9 +274,9 @@ add_action(
 								continue;
 							}
 							if ( ! $dry ) {
-								$hist   = (array) get_post_meta( $id, '_aw_focus_history', true );
+								$hist   = (array) get_post_meta( $id, '_rankweb_focus_history', true );
 								$hist[] = array( 'keyword' => $have, 'replaced' => gmdate( 'c' ) );
-								update_post_meta( $id, '_aw_focus_history', $hist );
+								update_post_meta( $id, '_rankweb_focus_history', $hist );
 								if ( $keep ) {
 									update_post_meta( $id, 'rank_math_focus_keyword', wp_slash( implode( ',', $keep ) ) );
 								} else {
@@ -316,9 +316,9 @@ add_action(
 							continue;
 						}
 						if ( '' !== $have ) {
-							$hist = (array) get_post_meta( $id, '_aw_focus_history', true );
+							$hist = (array) get_post_meta( $id, '_rankweb_focus_history', true );
 							$hist[] = array( 'keyword' => $have, 'replaced' => gmdate( 'c' ) );
-							update_post_meta( $id, '_aw_focus_history', $hist ); // the keyword it replaced
+							update_post_meta( $id, '_rankweb_focus_history', $hist ); // the keyword it replaced
 						}
 						update_post_meta( $id, 'rank_math_focus_keyword', wp_slash( '' !== $rest ? $kw . ', ' . $rest : $kw ) );
 						++$written;
@@ -332,11 +332,11 @@ add_action(
 
 // One-time: press items 14205 and 14206 were imported with a web address as their focus keyword ("https www facebook
 // com"). Press coverage has no Rank Math box and Rank Math's REST refuses the type, so it is cleared here once, only
-// while it still holds that exact value. Remove this block once aw_seo_press_kw_1103 is set on live.
+// while it still holds that exact value. Remove this block once rankweb_seo_press_kw_1103 is set on live.
 add_action(
 	'admin_init',
 	function () {
-		if ( get_option( 'aw_seo_press_kw_1103' ) || ! current_user_can( 'manage_options' ) ) {
+		if ( get_option( 'rankweb_seo_press_kw_1103' ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		foreach ( array( 14205, 14206 ) as $id ) {
@@ -344,6 +344,6 @@ add_action(
 				delete_post_meta( $id, 'rank_math_focus_keyword' );
 			}
 		}
-		update_option( 'aw_seo_press_kw_1103', 1, false );
+		update_option( 'rankweb_seo_press_kw_1103', 1, false );
 	}
 );

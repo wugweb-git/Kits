@@ -2,17 +2,16 @@
 /**
  * Search Insights, phase 3: rising terms (plan §3 `rising`, §5.3, §5.5, §7–8; owner, 24 Oct 2026).
  *
- * - REST route aw/v1/search-insights for the workers' search-insights job (the workers plugin,
- *   aw_workers/search_insights.py), signed in as the ingest user (insightweb_si_api_allowed()):
+ * - REST route insightweb/v1/search-insights for the workers' search-insights job (the workers plugin's search-insights job), signed in as the ingest user (insightweb_si_api_allowed()):
  *   GET gives the job its lists (English keywords, topics, species, watchlists, seeds); POST takes one source's rising
  *   terms and figures and records that source's run (Trends trending now, Wikipedia, GDELT daily; autocomplete and
  *   Trends related queries weekly; Trends interest monthly).
  * - News spikes (counts across our own News items) were removed on 3 Nov 2026; their Noted rows stay as history.
- * - The Rising tab (filter aw_si_tabs): the rising terms with their sources, growth, first seen, matching page and
+ * - The Rising tab (filter insightweb_si_tabs): the rising terms with their sources, growth, first seen, matching page and
  *   suggested action; the owner marks them Noted or Dismissed. A paste form takes Trends figures when the worker is
  *   refused.
  *
- * Read-only towards everything else: it writes only wp_aw_si_rising and wp_aw_si_obs (never Rank Math or the Sourcing
+ * Read-only towards everything else: it writes only wp_insightweb_rising and wp_insightweb_obs (never Rank Math or the Sourcing
  * lists). English only until phase 5. The Search Console part of Rising (new queries) stays off until 8 weeks of
  * history (owner, 24 Oct 2026).
  *
@@ -27,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_RISING_CRON      = 'aw_si_rising_spikes'; // The removed News spikes' event, kept only to clear it.
+const INSIGHTWEB_SI_RISING_CRON      = 'insightweb_rising_spikes'; // The removed News spikes' event, kept only to clear it.
 const INSIGHTWEB_SI_RISING_MAX_ROWS  = 500; // Per POST: rising terms.
 const INSIGHTWEB_SI_RISING_MAX_OBS   = 3000; // Per POST: figures.
 const INSIGHTWEB_SI_RISING_NEWS_SRCS = array( 'trends_rss', 'gdelt', 'paste_gnews' ); // Sources that mean "in the news".
@@ -137,7 +136,7 @@ function insightweb_si_rising_sources(): array {
  * Settings → News (GDELT) switches it back on (option insightweb_si_gdelt_on).
  */
 function insightweb_si_gdelt_on(): bool {
-	return (bool) get_option( 'aw_si_gdelt_on', 0 );
+	return (bool) get_option( 'insightweb_gdelt_on', 0 );
 }
 
 /**
@@ -151,7 +150,7 @@ function insightweb_si_gdelt_save( bool $on ): bool {
 	if ( insightweb_si_gdelt_on() === $on ) {
 		return false;
 	}
-	update_option( 'aw_si_gdelt_on', $on ? 1 : 0, false );
+	update_option( 'insightweb_gdelt_on', $on ? 1 : 0, false );
 	return true;
 }
 
@@ -186,10 +185,10 @@ function insightweb_si_rising_blocked( string $src ): bool {
 add_filter(
 	'insightweb_si_sources',
 	function ( $sources ) {
-		$since = (int) get_option( 'aw_si_rising_since' );
+		$since = (int) get_option( 'insightweb_rising_since' );
 		if ( ! $since ) {
 			$since = time();
-			add_option( 'aw_si_rising_since', $since, '', false );
+			add_option( 'insightweb_rising_since', $since, '', false );
 		}
 		$runs = insightweb_si_runs();
 		foreach ( insightweb_si_rising_sources() as $key => $s ) {
@@ -215,7 +214,7 @@ add_filter(
 );
 
 /** Topic words counted in the Sourcing spikes and sent to the worker's Trends filter (singular; plurals fold). None by default: a
- * site lists its own with the filter aw_si_species. */
+ * site lists its own with the filter insightweb_si_species. */
 function insightweb_si_species(): array {
 	$list = array();
 	return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'insightweb_si_species', $list ) ) ) );
@@ -253,7 +252,7 @@ function insightweb_si_rising_market(): array {
 }
 
 /**
- * The lists the worker reads (GET aw/v1/search-insights). Each can be changed with the filter insightweb_si_rising_lists.
+ * The lists the worker reads (GET insightweb/v1/search-insights). Each can be changed with the filter insightweb_si_rising_lists.
  *
  * @return array<string, mixed>
  */
@@ -495,7 +494,7 @@ function insightweb_si_rising_receive( array $body ): array {
 		$out['figures'] = count( $obs );
 		return $out; // A dry run is only counted.
 	}
-	if ( get_option( 'aw_si_off' ) ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		return array( 'error' => 'Search Insights is switched off (its data was deleted); nothing stored' );
 	}
 	insightweb_si_install(); // The REST request may come before any admin visit has built the tables.
@@ -598,18 +597,18 @@ function insightweb_si_rising_add_form(): void {
 	$today = ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' );
 	echo '<h2>' . esc_html__( 'Add term', 'insightweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'A term you saw rising on X, Instagram or elsewhere. It shows in the list above as New, under the source you pick.', 'insightweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_rising_add">';
-	wp_nonce_field( 'aw_si_rising_add' );
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_add">';
+	wp_nonce_field( 'insightweb_rising_add' );
 	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="aw-si-add-term">' . esc_html__( 'Term', 'insightweb' ) . '</label></th><td><input type="text" id="aw-si-add-term" name="term" class="regular-text" maxlength="255" required></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-add-where">' . esc_html__( 'Seen on', 'insightweb' ) . '</label></th><td><select id="aw-si-add-where" name="where">';
+	echo '<tr><th scope="row"><label for="insightweb-add-term">' . esc_html__( 'Term', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-term" name="term" class="regular-text" maxlength="255" required></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-add-where">' . esc_html__( 'Seen on', 'insightweb' ) . '</label></th><td><select id="insightweb-add-where" name="where">';
 	foreach ( insightweb_si_rising_add_where() as $k => $label ) {
 		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( ucfirst( $label ) ) . '</option>';
 	}
 	echo '</select></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-add-label">' . esc_html__( 'Source label', 'insightweb' ) . '</label></th><td><input type="text" id="aw-si-add-label" name="label" class="regular-text" maxlength="60" placeholder="' . esc_attr__( 'X scan', 'insightweb' ) . '"><p class="description">' . esc_html__( 'How it was found, such as X scan or Instagram scan.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-add-note">' . esc_html__( 'Note', 'insightweb' ) . '</label></th><td><input type="text" id="aw-si-add-note" name="note" class="large-text" maxlength="160"><p class="description">' . esc_html__( 'Why it matters, or the link it was seen at. Never personal data.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-add-day">' . esc_html__( 'Date seen', 'insightweb' ) . '</label></th><td><input type="date" id="aw-si-add-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-add-label">' . esc_html__( 'Source label', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-label" name="label" class="regular-text" maxlength="60" placeholder="' . esc_attr__( 'X scan', 'insightweb' ) . '"><p class="description">' . esc_html__( 'How it was found, such as X scan or Instagram scan.', 'insightweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-add-note">' . esc_html__( 'Note', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-note" name="note" class="large-text" maxlength="160"><p class="description">' . esc_html__( 'Why it matters, or the link it was seen at. Never personal data.', 'insightweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-add-day">' . esc_html__( 'Date seen', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-add-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"></td></tr>';
 	echo '</tbody></table>';
 	submit_button( __( 'Add term', 'insightweb' ), 'secondary' );
 	echo '</form>';
@@ -651,12 +650,12 @@ function insightweb_si_rising_add( string $term, string $where, string $label, s
 }
 
 add_action(
-	'admin_post_aw_si_rising_add',
+	'admin_post_insightweb_rising_add',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_rising_add' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_rising_add' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
-		if ( get_option( 'aw_si_off' ) ) {
+		if ( get_option( 'insightweb_off' ) ) {
 			wp_die(
 				esc_html__( 'Search Insights is off (its data was deleted), so nothing was stored. Settings → Run the daily update starts it again.', 'insightweb' ),
 				'',
@@ -679,7 +678,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'insightweb/v1',
 			'/search-insights',
 			array(
 				array(
@@ -694,7 +693,7 @@ add_action(
 						$body = $req->get_json_params();
 						$out  = insightweb_si_rising_receive( is_array( $body ) ? $body : array() );
 						if ( isset( $out['error'] ) ) {
-							return new WP_Error( 'aw_si_rising', $out['error'], array( 'status' => 400 ) );
+							return new WP_Error( 'insightweb_rising', $out['error'], array( 'status' => 400 ) );
 						}
 						return rest_ensure_response( $out );
 					},
@@ -733,14 +732,14 @@ add_filter(
 	}
 );
 
-// Deactivating the plugin removes the spikes event, as it does Search Insights' own (aw-seo-extras.php).
+// Deactivating the plugin removes the spikes event.
 add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, array( INSIGHTWEB_SI_RISING_CRON ) ) );
 
 // The tab's message flags are dropped from the address after showing, so sort and page links do not repeat them.
 add_filter( 'removable_query_args', fn( $args ) => array_merge( (array) $args, array( 'marked', 'pasted', 'skipped', 'added', 'not_added' ) ) );
 
 add_filter(
-	'set_screen_option_aw_si_rising_per_page',
+	'set_screen_option_insightweb_rising_per_page',
 	function ( $keep, $option, $value ) {
 		return max( 10, min( 500, (int) $value ) );
 	},
@@ -755,11 +754,11 @@ function insightweb_si_rising_load(): void {
 		array(
 			'label'   => __( 'Terms per page', 'insightweb' ),
 			'default' => 50,
-			'option'  => 'aw_si_rising_per_page',
+			'option'  => 'insightweb_rising_per_page',
 		)
 	);
 	$action = '';
-	foreach ( array( 'aw_si_rising', 'action', 'action2' ) as $field ) {
+	foreach ( array( 'insightweb_rising', 'action', 'action2' ) as $field ) {
 		$v = isset( $_REQUEST[ $field ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- checked below before any change.
 		if ( in_array( $v, array( 'noted', 'dismissed', 'new' ), true ) ) {
 			$action = $v;
@@ -780,15 +779,15 @@ function insightweb_si_rising_load(): void {
 		$in = implode( ',', array_map( 'intval', $ids ) );
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = %s WHERE id IN ({$in})", $t, $action ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
 	}
-	$back = remove_query_arg( array( 'aw_si_rising', 'rising_id', '_wpnonce', '_wp_http_referer', 'action', 'action2', 'marked', 'pasted' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'rising' ) );
+	$back = remove_query_arg( array( 'insightweb_rising', 'rising_id', '_wpnonce', '_wp_http_referer', 'action', 'action2', 'marked', 'pasted' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'rising' ) );
 	wp_safe_redirect( add_query_arg( 'marked', $ids ? count( $ids ) : 0, $back ) );
 	exit;
 }
-add_action( 'aw_si_load_tab_rising', 'insightweb_si_rising_load' );
+add_action( 'insightweb_si_load_tab_rising', 'insightweb_si_rising_load' );
 
 /** The Rising tab: what it shows, the list, then the paste form. */
 function insightweb_si_rising_tab(): void {
-	require_once __DIR__ . '/class-aw-si-rising-table.php';
+	require_once __DIR__ . '/class-insightweb-rising-table.php';
 	// phpcs:disable WordPress.Security.NonceVerification -- messages only.
 	if ( isset( $_GET['marked'] ) ) {
 		$n = absint( wp_unslash( $_GET['marked'] ) );
@@ -823,21 +822,21 @@ function insightweb_si_rising_tab(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	$table->search_box( __( 'Search terms', 'insightweb' ), 'aw-si-rising' );
+	$table->search_box( __( 'Search terms', 'insightweb' ), 'insightweb-rising' );
 	$table->display();
 	echo '</form>';
 	insightweb_si_rising_drops_section();
 	insightweb_si_rising_add_form();
 	insightweb_si_rising_paste_form();
 }
-add_action( 'aw_si_tab_rising', 'insightweb_si_rising_tab' );
+add_action( 'insightweb_si_tab_rising', 'insightweb_si_rising_tab' );
 
 /** The paste form: Trends figures when the worker was refused (plan §5.3 fallback), and topics read elsewhere. */
 function insightweb_si_rising_paste_form(): void {
 	echo '<h2>' . esc_html__( 'Paste Trends figures or topics read elsewhere', 'insightweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'When Google Trends refuses the worker (the notice above says so), copy the figures from trends.google.com (for your site\'s country) and paste them here, one per line: the search, a comma, then the figure.', 'insightweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_rising_paste">';
-	wp_nonce_field( 'aw_si_rising_paste' );
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_paste">';
+	wp_nonce_field( 'insightweb_rising_paste' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row">' . esc_html__( 'What it is', 'insightweb' ) . '</th><td><fieldset>';
 	echo '<label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label><br>';
@@ -847,8 +846,8 @@ function insightweb_si_rising_paste_form(): void {
 		echo '<br><label><input type="radio" name="kind" value="' . esc_attr( $key ) . '"> ' . esc_html( sprintf( __( 'Read on %s: the topic, then the link it was read at (never Trends figures)', 'insightweb' ), $label ) ) . '</label>';
 	}
 	echo '</fieldset></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-paste-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="aw-si-paste-day" name="day" value="' . esc_attr( ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' ) ) . '"> <span class="description">' . esc_html__( 'For the X, Google News, Instagram, Facebook and other lines.', 'insightweb' ) . '</span></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-paste">' . esc_html__( 'Lines', 'insightweb' ) . '</label></th><td><textarea id="aw-si-paste" name="lines" rows="8" class="large-text code" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>';
+	echo '<tr><th scope="row"><label for="insightweb-paste-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-paste-day" name="day" value="' . esc_attr( ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' ) ) . '"> <span class="description">' . esc_html__( 'For the X, Google News, Instagram, Facebook and other lines.', 'insightweb' ) . '</span></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-paste">' . esc_html__( 'Lines', 'insightweb' ) . '</label></th><td><textarea id="insightweb-paste" name="lines" rows="8" class="large-text code" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>';
 	echo '<p class="description">' . esc_html__( 'Interest lines are stored only for searches that are keyword records already.', 'insightweb' ) . '</p></td></tr>';
 	echo '</tbody></table>';
 	submit_button( __( 'Store the figures', 'insightweb' ), 'secondary' );
@@ -905,12 +904,12 @@ function insightweb_si_rising_paste_lines( string $text ): array {
 }
 
 add_action(
-	'admin_post_aw_si_rising_paste',
+	'admin_post_insightweb_rising_paste',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_rising_paste' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_rising_paste' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
-		if ( get_option( 'aw_si_off' ) ) {
+		if ( get_option( 'insightweb_off' ) ) {
 			wp_die(
 				esc_html__( 'Search Insights is off (its data was deleted), so nothing was stored. Settings → Run the daily update starts it again.', 'insightweb' ),
 				'',
@@ -1060,29 +1059,13 @@ function insightweb_si_box_rising_week(): void {
 	echo '<p><a href="' . esc_url( insightweb_si_url( 'rising' ) ) . '">' . esc_html__( 'All rising terms', 'insightweb' ) . '</a></p>';
 }
 
-if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	/**
-	 * Search Insights rising terms (old name of `wp aw-si rising`, kept as an alias).
-	 *
-	 * ## EXAMPLES
-	 *
-	 *     wp aw-si rising --limit=10
-	 */
-	WP_CLI::add_command(
-		'aw-si-rising',
-		function ( $args, $assoc ) {
-			WP_CLI\Utils\format_items( 'table', insightweb_si_rising_top( (int) ( $assoc['limit'] ?? 10 ) ), array( 'term', 'sources', 'growth', 'first_seen', 'page', 'action', 'status' ) );
-		}
-	);
-}
-
 add_action(
 	'insightweb_si_settings_rows',
 	function () {
 		$on = insightweb_si_gdelt_on();
 		echo '<tr><th scope="row">' . esc_html__( 'News (GDELT)', 'insightweb' ) . '</th><td>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_gdelt">';
-		wp_nonce_field( 'aw_si_gdelt' );
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_gdelt">';
+		wp_nonce_field( 'insightweb_gdelt' );
 		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Rising (news counts, daily)', 'insightweb' ) . '</label> ';
 		submit_button( __( 'Save', 'insightweb' ), 'secondary', 'submit', false );
 		echo '</form>';
@@ -1091,9 +1074,9 @@ add_action(
 );
 
 add_action(
-	'admin_post_aw_si_gdelt',
+	'admin_post_insightweb_gdelt',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_gdelt' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_gdelt' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		insightweb_si_gdelt_save( ! empty( $_POST['on'] ) );

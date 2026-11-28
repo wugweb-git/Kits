@@ -24,7 +24,7 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 	 * @param array $rows rankweb_faq_index() rows.
 	 */
 	public function __construct( array $rows ) {
-		parent::__construct( array( 'singular' => 'aw-faq-item', 'plural' => 'aw-faq-items', 'ajax' => false, 'screen' => get_current_screen() ) );
+		parent::__construct( array( 'singular' => 'rankweb-faq-item', 'plural' => 'rankweb-faq-items', 'ajax' => false, 'screen' => get_current_screen() ) );
 		$this->all  = $rows;
 		$this->view = 'waiting' === sanitize_key( wp_unslash( $_GET['view'] ?? '' ) ) ? 'waiting' : 'all'; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only
 	}
@@ -63,8 +63,8 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 			return;
 		}
 		$types = array_unique( wp_list_pluck( $this->all, 'type' ) );
-		$cur   = sanitize_key( wp_unslash( $_GET['aw_type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a filter
-		echo '<div class="alignleft actions"><label class="screen-reader-text" for="aw-faq-type">Filter by type</label><select name="aw_type" id="aw-faq-type"><option value="">All types</option>';
+		$cur   = sanitize_key( wp_unslash( $_GET['rankweb_type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a filter
+		echo '<div class="alignleft actions"><label class="screen-reader-text" for="rankweb-faq-type">Filter by type</label><select name="rankweb_type" id="rankweb-faq-type"><option value="">All types</option>';
 		foreach ( $types as $t ) {
 			echo '<option value="' . esc_attr( $t ) . '"' . selected( $cur, $t, false ) . '>' . esc_html( rankweb_faq_type_label( $t ) ) . '</option>';
 		}
@@ -76,7 +76,7 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 	public function prepare_items() {
 		// phpcs:disable WordPress.Security.NonceVerification -- search, filter and sort only
 		$s       = trim( sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ) );
-		$type    = sanitize_key( wp_unslash( $_GET['aw_type'] ?? '' ) );
+		$type    = sanitize_key( wp_unslash( $_GET['rankweb_type'] ?? '' ) );
 		$orderby = sanitize_key( wp_unslash( $_GET['orderby'] ?? 'name' ) );
 		$order   = 'desc' === strtolower( sanitize_key( wp_unslash( $_GET['order'] ?? 'asc' ) ) ) ? -1 : 1;
 		// phpcs:enable

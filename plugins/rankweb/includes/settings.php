@@ -4,7 +4,7 @@
  *
  * rankweb_seo_modules() lists every module: label, whether it can be switched off, the files it loads, and its settings.
  * Each setting is one of the plugin's former constants; its default is the value the code had, so nothing changes
- * until a setting is saved. The constants are defined here from option aw_seo_settings ({module: {CONST: value, on}}).
+ * until a setting is saved. The constants are defined here from option rankweb_seo_settings ({module: {CONST: value, on}}).
  * Foundation modules (General, Titles, Canonicals, Robots, Filtered lists, Schema) are always on: the others call them.
  * A module switched off is not loaded (rankweb.php). The Settings screen is on the Kits shell (rankweb-ui.php);
  * it reads and saves through the rankweb/v1 settings routes (rankweb-rest.php), which call rankweb_seo_settings_save().
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const RANKWEB_SEO_SETTINGS = 'aw_seo_settings';
+const RANKWEB_SEO_SETTINGS = 'rankweb_seo_settings';
 
 /** Every module and its settings. */
 function rankweb_seo_modules(): array {
@@ -612,7 +612,7 @@ function rankweb_seo_settings_sorted( $value ) {
 
 /* ---------- The options, registered with the Settings API ---------- */
 
-const RANKWEB_SEO_DELETE_DATA = 'aw_seo_delete_data'; // 1: uninstall.php deletes RankWeb's own data. Default 0: it keeps everything.
+const RANKWEB_SEO_DELETE_DATA = 'rankweb_seo_delete_data'; // 1: uninstall.php deletes RankWeb's own data. Default 0: it keeps everything.
 
 /**
  * One stored setting value, cleaned by its field type. Values the screen stored come back unchanged (the same clean-up
@@ -649,7 +649,7 @@ function rankweb_seo_setting_clean( string $type, $v ) {
 }
 
 /**
- * Sanitize callback of aw_seo_settings ({module: {CONST: value, on: bool}}). Runs on every write of the option: this
+ * Sanitize callback of rankweb_seo_settings ({module: {CONST: value, on: bool}}). Runs on every write of the option: this
  * plugin's Settings route, InsightWeb's numbers (key 'search-insights', *_SI_* whole numbers), Kits → Tools import
  * and /wp/v2/settings. Every module key is kept, a known field is cleaned by its type, 'on' is a boolean.
  *
@@ -697,7 +697,7 @@ function rankweb_seo_registered_settings(): array {
 				),
 			),
 		),
-		'aw_faq_off_types'       => array(
+		'rankweb_faq_off_types'       => array(
 			'type'              => 'array',
 			'description'       => 'Post types and taxonomies without the FAQ box.',
 			'default'           => array(),
@@ -709,7 +709,7 @@ function rankweb_seo_registered_settings(): array {
 				),
 			),
 		),
-		'aw_seo_keep_listings'   => array(
+		'rankweb_seo_keep_listings'   => array(
 			'type'              => 'array',
 			'description'       => 'Directory listings kept indexed though they have no contact.',
 			'default'           => array(),
@@ -721,7 +721,7 @@ function rankweb_seo_registered_settings(): array {
 				),
 			),
 		),
-		'aw_default_share_image' => array(
+		'rankweb_default_share_image' => array(
 			'type'              => 'integer',
 			'description'       => 'The site\'s default share image (attachment ID, 0 for none).',
 			'default'           => 0,
@@ -780,10 +780,10 @@ function rankweb_seo_settings_reset( string $tab ): void {
 	}
 	rankweb_seo_settings_save( $tab, array(), true );
 	if ( 'schema' === $tab && function_exists( 'rankweb_faq_type_choices' ) && array() !== rankweb_faq_off_types() ) {
-		update_option( 'aw_faq_off_types', $defaults['aw_faq_off_types']['default'], false ); // stored (not deleted), so the one-time move from the old list does not run again
-		delete_transient( 'aw_faq_index' );
+		update_option( 'rankweb_faq_off_types', $defaults['rankweb_faq_off_types']['default'], false ); // stored (not deleted), so the one-time move from the old list does not run again
+		delete_transient( 'rankweb_faq_index' );
 	}
-	if ( 'share' === $tab && (int) get_option( 'aw_default_share_image', 0 ) !== $defaults['aw_default_share_image']['default'] ) {
-		update_option( 'aw_default_share_image', $defaults['aw_default_share_image']['default'] );
+	if ( 'share' === $tab && (int) get_option( 'rankweb_default_share_image', 0 ) !== $defaults['rankweb_default_share_image']['default'] ) {
+		update_option( 'rankweb_default_share_image', $defaults['rankweb_default_share_image']['default'] );
 	}
 }

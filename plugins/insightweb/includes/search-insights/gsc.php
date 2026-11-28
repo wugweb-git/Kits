@@ -54,7 +54,7 @@ function insightweb_si_gsc_query( $module, array $dims, string $start, string $e
 	try {
 		$r = $module->get_data( 'searchanalytics', $args );
 	} catch ( Throwable $e ) {
-		return new WP_Error( 'aw_si_gsc', $e->getMessage() );
+		return new WP_Error( 'insightweb_gsc', $e->getMessage() );
 	}
 	if ( is_wp_error( $r ) ) {
 		return $r;
@@ -250,7 +250,7 @@ function insightweb_si_gsc_store_day( string $day, array $data ) {
 	$n    = insightweb_si_obs_replace_day( 'gsc', $day, $rows, 'day', array( 'total', 'q', 'qp', 'p', 'c', 'cp', 'cq' ), 'gsc' ); // only the rows this run writes
 	if ( is_wp_error( $n ) ) {
 		/* translators: 1: date, 2: database error. */
-		return new WP_Error( 'aw_si_store', sprintf( __( 'Search Console rows for %1$s could not be saved, so the earlier rows were kept: %2$s', 'insightweb' ), $day, $n->get_error_message() ) );
+		return new WP_Error( 'insightweb_store', sprintf( __( 'Search Console rows for %1$s could not be saved, so the earlier rows were kept: %2$s', 'insightweb' ), $day, $n->get_error_message() ) );
 	}
 	return $n;
 }
@@ -267,7 +267,7 @@ function insightweb_si_gsc_days( ?DateTimeImmutable $today = null, int $per_run 
 	for ( $i = 1; $i <= INSIGHTWEB_SI_GSC_REFETCH; $i++ ) {
 		$days[] = $today->modify( "-{$i} days" )->format( 'Y-m-d' );
 	}
-	$next  = (string) get_option( 'aw_si_backfill', '' ); // The next older day to backfill.
+	$next  = (string) get_option( 'insightweb_backfill', '' ); // The next older day to backfill.
 	$floor = $today->modify( '-' . min( INSIGHTWEB_SI_GSC_BACKFILL, insightweb_si_keep_days() ) . ' days' )->format( 'Y-m-d' ); // never a day already rolled up
 	$from  = $next && $next < end( $days ) ? $next : $today->modify( '-' . ( INSIGHTWEB_SI_GSC_REFETCH + 1 ) . ' days' )->format( 'Y-m-d' );
 	$d     = new DateTimeImmutable( $from, wp_timezone() );
@@ -340,7 +340,7 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 				$rep['rows']        += $n;
 				if ( ! $dry && $i >= INSIGHTWEB_SI_GSC_REFETCH ) {
 					// Save the backfill position after each older day, so a run cut short still moves on.
-					update_option( 'aw_si_backfill', ( new DateTimeImmutable( $day, wp_timezone() ) )->modify( '-1 day' )->format( 'Y-m-d' ), false );
+					update_option( 'insightweb_backfill', ( new DateTimeImmutable( $day, wp_timezone() ) )->modify( '-1 day' )->format( 'Y-m-d' ), false );
 				}
 				if ( $dry ) {
 					$rep['sample'][ $day ] = array_slice( $data['q'], 0, 5 );

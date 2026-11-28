@@ -12,10 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const INSIGHTWEB_SI_DB_VERSION = '4'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again).
-const INSIGHTWEB_SI_DB_OPTION  = 'aw_si_db';
+const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
-// insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/keyword-table.php (Animal Writes
-// Core's from 25 Oct, Kits Core's from 12 Nov, InsightWeb's from 18 Nov 2026).
+// insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/keyword-table.php.
 
 /** Create or update the tables when the version changes. Cheap when nothing changed (one option read). */
 function insightweb_si_install(): void {
@@ -143,7 +142,7 @@ function insightweb_si_install(): void {
 		) {$c};"
 	);
 	update_option( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_SI_DB_VERSION, true ); // Autoloaded: checked on every admin request.
-	add_option( 'aw_si_installed', time(), '', false );
+	add_option( 'insightweb_installed', time(), '', false );
 	/**
 	 * Fires after Search Insights' tables are installed or checked. A site's own code can add starter rows here (for
 	 * example a links list it already knows); the plugin ships none.
@@ -161,8 +160,8 @@ function insightweb_si_ready(): bool {
  * Drop Search Insights' tables and options, and switch Search Insights off so the daily run does not rebuild them. The
  * keyword table is not dropped (it is the earlier Core plugin's): records the owner gave a Sourcing, Press or Tracked role
  * stay (sourcing phase 2, plan §10), the rest are deleted.
- * Only from the owner's typed confirmation (admin.php) or `wp aw-si delete-data --yes`. "Run the daily update" (or
- * `wp aw-si run`) switches it on again.
+ * Only from the owner's typed confirmation (admin.php) or `wp insightweb delete-data --yes`. "Run the daily update" (or
+ * `wp insightweb run`) switches it on again.
  */
 function insightweb_si_drop_all(): void {
 	global $wpdb;
@@ -186,18 +185,18 @@ function insightweb_si_drop_all(): void {
 	if ( insightweb_kw_ready() ) {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE kw_id NOT IN (SELECT id FROM %i)', $m, $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
-	foreach ( array( INSIGHTWEB_SI_DB_OPTION, 'aw_si_runs', 'aw_si_seeded', 'aw_si_backfill', 'aw_si_installed', 'aw_si_psi_queue', 'aw_si_clarity_calls', 'aw_si_crawl_inside', 'aw_si_crawl_outside', 'aw_si_crawl_mailed', 'aw_si_clarity_retried', 'aw_si_bing_cursor', 'aw_si_checklist', 'aw_si_live_token', 'aw_si_live_seed_run', 'aw_si_gdelt_on', 'aw_si_rising_since', 'aw_si_ref_icons', 'aw_si_inspect_queue', 'aw_si_link_dr', 'aw_si_links_gsc_pages', 'aw_si_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
+	foreach ( array( INSIGHTWEB_SI_DB_OPTION, 'insightweb_runs', 'insightweb_seeded', 'insightweb_backfill', 'insightweb_installed', 'insightweb_psi_queue', 'insightweb_clarity_calls', 'insightweb_crawl_inside', 'insightweb_crawl_outside', 'insightweb_crawl_mailed', 'insightweb_clarity_retried', 'insightweb_bing_cursor', 'insightweb_checklist', 'insightweb_live_token', 'insightweb_live_seed_run', 'insightweb_gdelt_on', 'insightweb_rising_since', 'insightweb_ref_icons', 'insightweb_inspect_queue', 'insightweb_link_dr', 'insightweb_links_gsc_pages', 'insightweb_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
 		delete_option( $opt );
 	}
-	foreach ( array( 'aw_si_redirects', 'aw_si_redirects_rx', 'aw_si_rm_scores' ) as $tr ) {
+	foreach ( array( 'insightweb_redirects', 'insightweb_redirects_rx', 'insightweb_rm_scores' ) as $tr ) {
 		delete_transient( $tr );
 	}
-	// Per-key caches (Bing keyword volumes, live-check and import results): every transient named aw_si_….
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_aw_si_' ) . '%', $wpdb->esc_like( '_transient_timeout_aw_si_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes transients by prefix.
+	// Per-key caches (Bing keyword volumes, live-check and import results): every transient named insightweb_….
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_insightweb_' ) . '%', $wpdb->esc_like( '_transient_timeout_insightweb_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes transients by prefix.
 	if ( function_exists( 'insightweb_cache_flush' ) ) {
 		insightweb_cache_flush(); // the box parts kept in options (insightweb-cache.php).
 	}
-	update_option( 'aw_si_off', time(), false );
+	update_option( 'insightweb_off', time(), false );
 	do_action( 'insightweb_si_dropped' ); // a site layer that seeded its own rows clears its markers here.
 	foreach ( insightweb_si_cron_hooks() as $hook ) {
 		wp_clear_scheduled_hook( $hook );

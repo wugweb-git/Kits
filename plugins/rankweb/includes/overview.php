@@ -24,8 +24,7 @@ add_action(
 	function () {
 		// RankWeb's own top-level menu in the Wugweb block, opening the Dashboard; FAQ and
 		// Settings are its tabs. Without Kits Core, a menu of its own (its screens then say they need Kits Core).
-		// Screen ids of the screens under this menu start with its hook prefix, "rankweb" (rankweb_page_…); screen options saved under the old aw-seo-plus_page_… ids start fresh,
-		// so the screens get ids of their own.
+		// Screen ids of the screens under this menu start with its hook prefix, "rankweb" (rankweb_page_…).
 		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
 		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
@@ -69,7 +68,7 @@ function rankweb_seo_overview_link( string $label, string $url ): string {
 
 /** Status of the sitemap and llms.txt from the hourly check (health.php). */
 function rankweb_seo_overview_endpoints_status(): string {
-	$last = (array) get_option( 'aw_seo_endpoints_last', array() );
+	$last = (array) get_option( 'rankweb_seo_endpoints_last', array() );
 	if ( empty( $last['at'] ) ) {
 		return esc_html__( 'Not checked yet (hourly check).', 'rankweb' );
 	}
@@ -91,11 +90,11 @@ function rankweb_seo_overview_si_status(): string {
 
 /** Status of the FAQ: pages with one and drafts waiting (from the FAQ screen's hourly count, when there is one). */
 function rankweb_seo_overview_faq_status(): string {
-	$ix = get_transient( 'aw_faq_index' );
+	$ix = get_transient( 'rankweb_faq_index' );
 	if ( ! is_array( $ix ) || ! isset( $ix['counts'] ) ) {
 		// The count is kept for an hour after RankWeb → FAQ builds it; rebuild it in the background, not on this view.
-		if ( function_exists( 'rankweb_faq_index' ) && ! wp_next_scheduled( 'aw_faq_index_build' ) ) {
-			wp_schedule_single_event( time(), 'aw_faq_index_build' );
+		if ( function_exists( 'rankweb_faq_index' ) && ! wp_next_scheduled( 'rankweb_faq_index_build' ) ) {
+			wp_schedule_single_event( time(), 'rankweb_faq_index_build' );
 		}
 		return '';
 	}

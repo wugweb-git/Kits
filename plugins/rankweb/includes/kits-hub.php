@@ -50,5 +50,5 @@ function rankweb_seo_extras_kits_status_row( $rows ) {
  * @param array $names Option names in the export.
  */
 function rankweb_seo_extras_kits_export( $names ) {
-	return array_values( array_unique( array_merge( (array) $names, array( 'aw_seo_settings', 'aw_faq_off_types', 'aw_seo_keep_listings' ) ) ) );
+	return array_values( array_unique( array_merge( (array) $names, array( 'rankweb_seo_settings', 'rankweb_faq_off_types', 'rankweb_seo_keep_listings' ) ) ) );
 }

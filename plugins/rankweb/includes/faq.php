@@ -14,7 +14,7 @@
  * - Own: written in the box (or proposed as drafts by an import): question, answer, sources, keyword, status
  *   (draft / approved), last reviewed. Only approved ones are shown.
  *
- * Storage (meta aw_faq on the post or term, JSON list, in the box's order): own rows {q, a, sources, keyword, status,
+ * Storage (meta rankweb_faq on the post or term, JSON list, in the box's order): own rows {q, a, sources, keyword, status,
  * reviewed}; automatic rows {auto: id, state: auto | edited | removed} (+ q, a when edited). No automatic rows stored =
  * the default order: automatic by priority, then own.
  *
@@ -26,7 +26,7 @@
  * Positions: the item-faq block where the template has it; else after the page's content (page 1, no filters).
  * Term pages: the site's term-faq block.
  *
- * WP-CLI: wp aw-faq report | check | import <file> | convert-guides | undo-guide. docs/faq.md (not in this repo) describes it all.
+ * WP-CLI: wp rankweb-faq report | check | import <file> | convert-guides | undo-guide. docs/faq.md (not in this repo) describes it all.
  *
  * @package rankweb
  */
@@ -69,7 +69,7 @@ function rankweb_faq_min( $ctx ) {
 /* ---------- Which types have the box ---------- */
 
 /**
- * Post types and taxonomies without the FAQ box: the ones unticked on RankWeb → FAQ (option aw_faq_off_types), so a
+ * Post types and taxonomies without the FAQ box: the ones unticked on RankWeb → FAQ (option rankweb_faq_off_types), so a
  * type registered later has the box. Read straight from the option: rankweb_faq_taxonomies() runs on admin_init.
  *
  * @return string[]
@@ -79,13 +79,13 @@ function rankweb_faq_off_types() {
 	if ( null !== $off ) {
 		return $off;
 	}
-	$off = get_option( 'aw_faq_off_types', null );
+	$off = get_option( 'rankweb_faq_off_types', null );
 	if ( null === $off ) { // once: the former Settings → FAQ list "Types without the FAQ box"
-		$old = get_option( 'aw_seo_settings', array() );
+		$old = get_option( 'rankweb_seo_settings', array() );
 		$old = is_array( $old ) ? (array) ( $old['faq']['RANKWEB_FAQ_OFF_TYPES'] ?? array() ) : array();
 		$off = array_values( array_unique( array_filter( array_map( 'sanitize_key', $old ) ) ) );
 		if ( $off ) {
-			update_option( 'aw_faq_off_types', $off, false );
+			update_option( 'rankweb_faq_off_types', $off, false );
 		}
 	}
 	$off = array_values( array_filter( array_map( 'sanitize_key', (array) $off ) ) );
@@ -286,7 +286,7 @@ add_action(
 			);
 			register_post_meta( // the FAQ subtitle (FAQ box → Subtitle): one line under the heading
 				$pt,
-				'aw_faq_line',
+				'rankweb_faq_line',
 				array(
 					'type'              => 'string',
 					'single'            => true,
@@ -325,7 +325,7 @@ foreach ( array( 'added_term_meta', 'updated_term_meta', 'deleted_term_meta' ) a
 			if ( is_string( $link ) ) {
 				do_action( 'litespeed_purge_url', $link ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core, another plugin, or the shared Kits set
 			}
-			delete_transient( 'aw_faq_index' );
+			delete_transient( 'rankweb_faq_index' );
 		},
 		10,
 		3
@@ -383,7 +383,7 @@ function rankweb_faq_context( $obj = null ) {
 			'about'           => $url . '#webpage',
 			'subject'         => $subject[0],
 			'head'            => rankweb_faq_heading( $subject[0] ),
-			'line'            => in_array( $obj->post_type, rankweb_faq_subject_types(), true ) ? rankweb_faq_plain( (string) get_post_meta( $obj->ID, 'aw_faq_line', true ) ) : '',
+			'line'            => in_array( $obj->post_type, rankweb_faq_subject_types(), true ) ? rankweb_faq_plain( (string) get_post_meta( $obj->ID, 'rankweb_faq_line', true ) ) : '',
 			'subject_missing' => 'title' === $subject[1] && in_array( $obj->post_type, rankweb_faq_subject_types(), true ),
 		);
 		if ( isset( $hubs[ (int) $obj->ID ] ) ) { // a hub page by the map, whatever its Subject field says
@@ -490,12 +490,12 @@ function rankweb_faq_clean_row( $row ) {
  * @return array[]
  */
 function rankweb_faq_items( $store, $id ) {
-	$raw = json_decode( (string) ( 'term' === $store ? get_term_meta( $id, 'aw_faq', true ) : get_post_meta( $id, 'aw_faq', true ) ), true );
+	$raw = json_decode( (string) ( 'term' === $store ? get_term_meta( $id, 'rankweb_faq', true ) : get_post_meta( $id, 'rankweb_faq', true ) ), true );
 	return array_values( array_filter( array_map( 'rankweb_faq_clean_row', is_array( $raw ) ? $raw : array() ) ) );
 }
 
 /**
- * Store a post's or term's rows (the FAQ box, RankWeb → FAQ, wp aw-faq import).
+ * Store a post's or term's rows (the FAQ box, RankWeb → FAQ, wp rankweb-faq import).
  *
  * @param string $store 'term' or 'post'.
  * @param int    $id    Term or post ID.
@@ -505,11 +505,11 @@ function rankweb_faq_items_save( $store, $id, array $rows ) {
 	$clean = array_values( array_filter( array_map( 'rankweb_faq_clean_row', $rows ) ) );
 	$json  = wp_slash( wp_json_encode( $clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
 	if ( 'term' === $store ) {
-		$clean ? update_term_meta( $id, 'aw_faq', $json ) : delete_term_meta( $id, 'aw_faq' );
+		$clean ? update_term_meta( $id, 'rankweb_faq', $json ) : delete_term_meta( $id, 'rankweb_faq' );
 	} else {
-		$clean ? update_post_meta( $id, 'aw_faq', $json ) : delete_post_meta( $id, 'aw_faq' );
+		$clean ? update_post_meta( $id, 'rankweb_faq', $json ) : delete_post_meta( $id, 'rankweb_faq' );
 	}
-	delete_transient( 'aw_faq_index' );
+	delete_transient( 'rankweb_faq_index' );
 }
 
 /**
@@ -776,13 +776,13 @@ function rankweb_faq_template_has_block() {
 /** The item FAQ block: the page's own FAQ, where an item template puts it. */
 function rankweb_block_item_faq( $a = array(), $id = 0 ) {
 	if ( ! is_singular() || ( $id && (int) $id !== get_queried_object_id() ) ) {
-		return function_exists( 'aw_item_editor_preview' ) ? aw_item_editor_preview( 'FAQ: the questions in this page’s FAQ box (none when fewer than the minimum)' ) : '';
+		return function_exists( 'rankweb_item_editor_preview' ) ? rankweb_item_editor_preview( 'FAQ: the questions in this page’s FAQ box (none when fewer than the minimum)' ) : '';
 	}
 	return rankweb_faq_print_once();
 }
 
 add_filter(
-	'aw_hub_blocks',
+	'rankweb_hub_blocks',
 	function ( $blocks ) {
 		$blocks['item-faq'] = array( 'Item: FAQ', 'rankweb_block_item_faq', array() );
 		return $blocks;
@@ -806,14 +806,14 @@ add_filter(
 			return $html;
 		}
 		if ( function_exists( 'kits_use_component_style' ) ) {
-			kits_use_component_style( 'aw-hubs' ); // aw-hub-faq
+			kits_use_component_style( 'rankweb-hubs' ); // rankweb-hub-faq
 		}
-		$class = 'hub' === $ctx['kind'] ? 'aw-hub-faq alignwide' : ( 'constrained' === ( $block['attrs']['layout']['type'] ?? '' ) ? 'aw-hub-faq' : 'aw-hub-faq has-global-padding is-layout-constrained' );
+		$class = 'hub' === $ctx['kind'] ? 'rankweb-hub-faq alignwide' : ( 'constrained' === ( $block['attrs']['layout']['type'] ?? '' ) ? 'rankweb-hub-faq' : 'rankweb-hub-faq has-global-padding is-layout-constrained' );
 		// A campaign page with a next-steps section: the FAQ goes right after it, before the next section (Campaign
 		// Content Standard v1.0, Post order: next-steps, faq, partners). Else it follows the content.
 		if ( rankweb_is_type( get_post_type( $ctx['id'] ), 'campaign' ) && preg_match( '/<section\b[^>]*\bid="next-steps"[^>]*>/', $html, $m, PREG_OFFSET_CAPTURE )
 			&& preg_match( '/<section\b[^>]*\bclass="[^"]*\baw-camp-section\b/', $html, $n, PREG_OFFSET_CAPTURE, $m[0][1] + strlen( $m[0][0] ) ) ) {
-			return substr_replace( $html, '<div class="aw-hub-faq aw-camp-faq">' . $faq . '</div>', $n[0][1], 0 );
+			return substr_replace( $html, '<div class="rankweb-hub-faq rankweb-camp-faq">' . $faq . '</div>', $n[0][1], 0 );
 		}
 		return $html . '<div class="' . esc_attr( $class ) . '">' . $faq . '</div>';
 	},
@@ -859,25 +859,25 @@ function rankweb_faq_print_hash( $q, $a ) {
 function rankweb_faq_editor( $ctx ) {
 	$r    = rankweb_faq_rows( $ctx, false );
 	$rows = $r['rows'];
-	wp_nonce_field( 'rankweb_faq_items', 'aw_faq_items_nonce' );
+	wp_nonce_field( 'rankweb_faq_items', 'rankweb_faq_items_nonce' );
 	if ( 'post' === $ctx['store'] && in_array( $ctx['type'], rankweb_faq_subject_types(), true ) ) { // the field only where the heading uses it
 		$own  = (string) get_post_meta( $ctx['id'], 'rankweb_faq_subject', true );
 		$fall = '' === $own ? (string) ( $ctx['subject'] ?? '' ) : ''; // the subject the heading uses now (after the rankweb_faq_context filters)
-		echo '<p><label for="aw-faq-subject"><strong>Subject</strong> (the heading reads “' . esc_html( rankweb_faq_heading( 'Subject' ) ) . '”; a long subject gets a plain heading)</label><br><input type="text" class="large-text" id="aw-faq-subject" name="rankweb_faq_subject" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( $fall ) . '"></p>';
+		echo '<p><label for="rankweb-faq-subject"><strong>Subject</strong> (the heading reads “' . esc_html( rankweb_faq_heading( 'Subject' ) ) . '”; a long subject gets a plain heading)</label><br><input type="text" class="large-text" id="rankweb-faq-subject" name="rankweb_faq_subject" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( $fall ) . '"></p>';
 		if ( '' === $own && ! empty( $ctx['subject_missing'] ) ) {
 			wp_admin_notice( esc_html( 'No subject: the heading uses the page title, “' . $ctx['head'] . '”.' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 		}
-		$line = (string) get_post_meta( $ctx['id'], 'aw_faq_line', true );
-		echo '<p><label for="aw-faq-line"><strong>Subtitle</strong> (one line under the heading; leave empty for none)</label><br><input type="text" class="large-text" id="aw-faq-line" name="aw_faq_line" value="' . esc_attr( $line ) . '"></p>';
+		$line = (string) get_post_meta( $ctx['id'], 'rankweb_faq_line', true );
+		echo '<p><label for="rankweb-faq-line"><strong>Subtitle</strong> (one line under the heading; leave empty for none)</label><br><input type="text" class="large-text" id="rankweb-faq-line" name="rankweb_faq_line" value="' . esc_attr( $line ) . '"></p>';
 	} elseif ( 'term' === $ctx['store'] && in_array( $ctx['type'], RANKWEB_FAQ_SUBJECT_TAXONOMIES, true ) ) { // a tag: the subject only (empty = the tag's name)
 		$own = (string) get_term_meta( $ctx['id'], 'rankweb_faq_subject', true );
-		echo '<p><label for="aw-faq-subject"><strong>Subject</strong> (the heading reads “' . esc_html( rankweb_faq_heading( 'Subject' ) ) . '”; leave empty for the tag\'s name)</label><br><input type="text" class="large-text" id="aw-faq-subject" name="rankweb_faq_subject" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( '' === $own ? $ctx['entity'] : '' ) . '"></p>';
+		echo '<p><label for="rankweb-faq-subject"><strong>Subject</strong> (the heading reads “' . esc_html( rankweb_faq_heading( 'Subject' ) ) . '”; leave empty for the tag\'s name)</label><br><input type="text" class="large-text" id="rankweb-faq-subject" name="rankweb_faq_subject" value="' . esc_attr( $own ) . '" placeholder="' . esc_attr( '' === $own ? $ctx['entity'] : '' ) . '"></p>';
 	}
 	// The default order as rendered (no automatic rows stored): saving it unchanged stores none, even when the item's
 	// own fields changed in the same save (they are saved first, so the questions now may differ from these).
 	$stored_auto = array_filter( rankweb_faq_items( $ctx['store'], $ctx['id'] ), fn( $x ) => '' !== ( $x['auto'] ?? '' ) );
 	$rendered    = $stored_auto ? '' : implode( ',', wp_list_pluck( wp_list_filter( $rows, array( 'origin' => 'auto' ) ), 'id' ) );
-	echo '<input type="hidden" name="aw_faq_default" value="' . esc_attr( '' === $rendered ? '-' : $rendered ) . '">';
+	echo '<input type="hidden" name="rankweb_faq_default" value="' . esc_attr( '' === $rendered ? '-' : $rendered ) . '">';
 	printf(
 		'<p class="description">%s</p>',
 		esc_html(
@@ -901,7 +901,7 @@ function rankweb_faq_editor( $ctx ) {
 		$rows[] = array( 'origin' => 'own', 'id' => '', 'q' => '', 'a' => '', 'gen' => null, 'sources' => array(), 'keyword' => '', 'status' => 'draft', 'reviewed' => '', 'shown' => false, 'why' => '', 'blank' => true );
 	}
 	foreach ( $rows as $i => $row ) {
-		$n    = 'aw_faq[' . (int) $i . ']';
+		$n    = 'rankweb_faq[' . (int) $i . ']';
 		$auto  = 'own' !== $row['origin'];
 		$blank = ! empty( $row['blank'] );
 		list( $q, $a ) = $auto && 'edited' !== $row['origin'] ? rankweb_faq_norm( $row['q'], $row['a'] ) : array( $row['q'], $row['a'] );
@@ -937,7 +937,7 @@ function rankweb_faq_editor( $ctx ) {
 
 /** Whether the posted FAQ box may be saved: its nonce. The caller checks the capability for the item. */
 function rankweb_faq_editor_posted() {
-	return isset( $_POST['aw_faq_items_nonce'], $_POST['aw_faq'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['aw_faq_items_nonce'] ) ), 'rankweb_faq_items' );
+	return isset( $_POST['rankweb_faq_items_nonce'], $_POST['rankweb_faq'] ) && wp_verify_nonce( sanitize_key( wp_unslash( $_POST['rankweb_faq_items_nonce'] ) ), 'rankweb_faq_items' );
 }
 
 /**
@@ -948,7 +948,7 @@ function rankweb_faq_editor_posted() {
  * @param array $ctx rankweb_faq_context().
  */
 function rankweb_faq_editor_save( $ctx ) {
-	$posted = isset( $_POST['aw_faq'] ) && is_array( $_POST['aw_faq'] ) ? wp_unslash( $_POST['aw_faq'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- nonce: rankweb_faq_editor_posted(); each field is cleaned in rankweb_faq_clean_row()
+	$posted = isset( $_POST['rankweb_faq'] ) && is_array( $_POST['rankweb_faq'] ) ? wp_unslash( $_POST['rankweb_faq'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- nonce: rankweb_faq_editor_posted(); each field is cleaned in rankweb_faq_clean_row()
 	$list   = array();
 	foreach ( $posted as $i => $p ) {
 		$p      = is_array( $p ) ? $p : array();
@@ -1005,7 +1005,7 @@ function rankweb_faq_editor_save( $ctx ) {
 		}
 	}
 	// The box was in its default order and is saved as rendered, with nothing edited or removed: store own rows only.
-	$default = sanitize_text_field( wp_unslash( $_POST['aw_faq_default'] ?? '-' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- nonce: rankweb_faq_editor_posted()
+	$default = sanitize_text_field( wp_unslash( $_POST['rankweb_faq_default'] ?? '-' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- nonce: rankweb_faq_editor_posted()
 	if ( '-' !== $default ) {
 		$ids    = array_values( array_filter( explode( ',', $default ), 'strlen' ) );
 		$expect = array_merge( $ids, array_fill( 0, count( array_filter( $seq, fn( $x ) => '' === $x ) ), '' ) );
@@ -1023,7 +1023,7 @@ add_action(
 			return;
 		}
 		add_meta_box(
-			'aw-faq',
+			'rankweb-faq',
 			'FAQ',
 			function ( $p ) {
 				$ctx = rankweb_faq_context( $p );
@@ -1057,12 +1057,12 @@ add_action(
 				update_post_meta( $post_id, 'rankweb_faq_subject', $subject );
 			}
 		}
-		if ( isset( $_POST['aw_faq_line'] ) && in_array( $post->post_type, rankweb_faq_subject_types(), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked in rankweb_faq_editor_posted()
-			$line = sanitize_text_field( wp_unslash( $_POST['aw_faq_line'] ) ); // phpcs:ignore WordPress.Security.NonceVerification -- checked in rankweb_faq_editor_posted()
+		if ( isset( $_POST['rankweb_faq_line'] ) && in_array( $post->post_type, rankweb_faq_subject_types(), true ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked in rankweb_faq_editor_posted()
+			$line = sanitize_text_field( wp_unslash( $_POST['rankweb_faq_line'] ) ); // phpcs:ignore WordPress.Security.NonceVerification -- checked in rankweb_faq_editor_posted()
 			if ( '' === $line ) {
-				delete_post_meta( $post_id, 'aw_faq_line' );
+				delete_post_meta( $post_id, 'rankweb_faq_line' );
 			} else {
-				update_post_meta( $post_id, 'aw_faq_line', $line );
+				update_post_meta( $post_id, 'rankweb_faq_line', $line );
 			}
 		}
 		$ctx = rankweb_faq_context( $post );
@@ -1119,7 +1119,7 @@ add_action(
 function rankweb_faq_term_box( $term ) {
 	$ctx = rankweb_faq_context( $term );
 	if ( $ctx ) {
-		echo '<tr class="form-field" id="aw-faq"><th scope="row">FAQ</th><td>';
+		echo '<tr class="form-field" id="rankweb-faq"><th scope="row">FAQ</th><td>';
 		rankweb_faq_editor( $ctx );
 		echo '</td></tr>';
 	}
@@ -1168,7 +1168,7 @@ add_action(
 /**
  * Move a guide's Rank Math FAQ block into its own FAQ (owner, 25 Oct 2026: one FAQ system, ours). Questions and answers
  * are kept word for word and approved (they were already published); the block and the heading just before it leave
- * the content; the removed markup is kept in _aw_faq_rm_block for Undo. A guide that already has FAQ items keeps them
+ * the content; the removed markup is kept in _rankweb_faq_rm_block for Undo. A guide that already has FAQ items keeps them
  * and gets the Rank Math questions added after them.
  *
  * @param int  $post_id Post ID.
@@ -1207,7 +1207,7 @@ function rankweb_faq_convert_rank_math( $post_id, $dry = false ) {
 		return array( count( $moved ), $long, $links );
 	}
 	$items  = rankweb_faq_items( 'post', $post_id );
-	$before = (string) get_post_meta( $post_id, 'aw_faq', true ); // the FAQ as it was, for undo
+	$before = (string) get_post_meta( $post_id, 'rankweb_faq', true ); // the FAQ as it was, for undo
 	$have   = array_map( fn( $x ) => strtolower( $x['q'] ), $items );
 	foreach ( $moved as $m ) {
 		if ( '' !== $m['q'] && ! in_array( strtolower( $m['q'] ), $have, true ) ) {
@@ -1216,14 +1216,14 @@ function rankweb_faq_convert_rank_math( $post_id, $dry = false ) {
 	}
 	rankweb_faq_items_save( 'post', $post_id, $items );
 	// One backup per conversion, newest last: undo reverses only the latest one (block back, FAQ as it was before it).
-	$log   = json_decode( (string) get_post_meta( $post_id, '_aw_faq_rm_block', true ), true );
+	$log   = json_decode( (string) get_post_meta( $post_id, '_rankweb_faq_rm_block', true ), true );
 	$log   = is_array( $log ) ? $log : array();
 	$log[] = array(
 		'at'     => wp_date( 'Y-m-d H:i' ),
 		'blocks' => serialize_blocks( $removed ),
 		'faq'    => $before,
 	);
-	update_post_meta( $post_id, '_aw_faq_rm_block', wp_slash( wp_json_encode( $log ) ) );
+	update_post_meta( $post_id, '_rankweb_faq_rm_block', wp_slash( wp_json_encode( $log ) ) );
 	$GLOBALS['rankweb_faq_converting'] = true;
 	$GLOBALS['rankweb_keep_modified']  = true; // the same questions in another field: the modified date stays (keep-modified.php)
 	wp_update_post(
@@ -1247,7 +1247,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	 * undo-guide <id>.
 	 */
 	WP_CLI::add_command(
-		'aw-faq',
+		'rankweb-faq',
 		function ( $args, $assoc ) {
 			$cmd = $args[0] ?? 'report';
 			if ( 'convert-guides' === $cmd ) { // Rank Math FAQ blocks on guides → their own FAQ (owner, 25 Oct 2026)
@@ -1264,13 +1264,13 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					$tot[2] += $r[1];
 					$tot[3] += $r[2];
 				}
-				delete_transient( 'aw_faq_index' );
+				delete_transient( 'rankweb_faq_index' );
 				WP_CLI::success( ( $dry ? 'Would convert ' : 'Converted ' ) . "$tot[0] guides, $tot[1] questions ($tot[2] over 50 words, $tot[3] with more than one link: kept as written)." );
 				return;
 			}
 			if ( 'undo-guide' === $cmd ) { // reverse a guide's latest conversion: its Rank Math block back, its FAQ as it was before
 				$id   = (int) ( $args[1] ?? 0 );
-				$log  = json_decode( (string) get_post_meta( $id, '_aw_faq_rm_block', true ), true );
+				$log  = json_decode( (string) get_post_meta( $id, '_rankweb_faq_rm_block', true ), true );
 				$last = is_array( $log ) && $log ? array_pop( $log ) : null;
 				if ( ! $last ) {
 					WP_CLI::error( "Nothing to undo for $id." );
@@ -1286,14 +1286,14 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				$GLOBALS['rankweb_faq_converting'] = false;
 				$GLOBALS['rankweb_keep_modified']  = false;
 				if ( '' === (string) $last['faq'] ) {
-					delete_post_meta( $id, 'aw_faq' );
+					delete_post_meta( $id, 'rankweb_faq' );
 				} else {
-					update_post_meta( $id, 'aw_faq', wp_slash( $last['faq'] ) );
+					update_post_meta( $id, 'rankweb_faq', wp_slash( $last['faq'] ) );
 				}
 				if ( $log ) {
-					update_post_meta( $id, '_aw_faq_rm_block', wp_slash( wp_json_encode( $log ) ) );
+					update_post_meta( $id, '_rankweb_faq_rm_block', wp_slash( wp_json_encode( $log ) ) );
 				} else {
-					delete_post_meta( $id, '_aw_faq_rm_block' );
+					delete_post_meta( $id, '_rankweb_faq_rm_block' );
 				}
 				WP_CLI::success( "Reversed the conversion of {$last['at']} on $id: Rank Math FAQ block back at the end of the content (converted again on its next save), FAQ as it was before." );
 				return;

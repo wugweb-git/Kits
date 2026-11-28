@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_RUNS = 'aw_si_runs';
+const INSIGHTWEB_SI_RUNS = 'insightweb_runs';
 
 /**
  * Sources and how often each should run. Later phases add theirs through the insightweb_si_sources filter.
@@ -144,7 +144,7 @@ function insightweb_si_stale( string $src ): bool {
 	if ( (int) ( $r['started'] ?? 0 ) > $ok && time() - (int) ( $r['beat'] ?? 0 ) <= HOUR_IN_SECONDS ) {
 		return false; // A run in steps is working now (a step in the last hour): not late.
 	}
-	$since = $ok ? $ok : (int) get_option( 'aw_si_installed', time() );
+	$since = $ok ? $ok : (int) get_option( 'insightweb_installed', time() );
 	return ( time() - $since ) > $every + DAY_IN_SECONDS; // late once a day past its schedule (12 Nov 2026; was twice the schedule)
 }
 

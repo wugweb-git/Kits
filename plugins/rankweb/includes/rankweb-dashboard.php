@@ -119,7 +119,7 @@ function rankweb_count_missing_meta( array $types, string $meta_key ): array {
 }
 
 /**
- * Published items whose description the daily job wrote (marked in _aw_seo_auto, titles.php).
+ * Published items whose description the daily job wrote (marked in _rankweb_seo_auto, titles.php).
  *
  * @param string[] $types Post types.
  */
@@ -130,14 +130,14 @@ function rankweb_count_filled_descriptions( array $types ): int {
 	}
 	return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background
 		$wpdb->prepare(
-			"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_aw_seo_auto' WHERE p.post_type IN ( " . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . " ) AND p.post_status = 'publish' AND m.meta_value LIKE %s",
+			"SELECT COUNT( DISTINCT p.ID ) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_rankweb_seo_auto' WHERE p.post_type IN ( " . implode( ', ', array_fill( 0, count( $types ), '%s' ) ) . " ) AND p.post_status = 'publish' AND m.meta_value LIKE %s",
 			array_merge( $types, array( '%' . $wpdb->esc_like( '"description"' ) . '%' ) )
 		)
 	);
 }
 
 /**
- * Items whose Rank Math schema entry does not name the type the page has: what `wp aw-seo rank-math-schema` would
+ * Items whose Rank Math schema entry does not name the type the page has: what `wp rankweb-seo rank-math-schema` would
  * write. Counted in slices (at most 20 seconds per job); the last full pass is the number shown.
  *
  * @return array [ 'on' => bool, 'gaps' => n|null, 'seen' => n, 'at' => time|0, 'part' => items checked in this pass ].
@@ -254,7 +254,7 @@ function rankweb_count_noindex(): array {
 		'listings' => 0,
 		'thin'     => 0,
 		'filtered' => 0,
-		'kept'     => count( (array) ( defined( 'RANKWEB_DIRECTORY_KEEP_INDEXED' ) ? RANKWEB_DIRECTORY_KEEP_INDEXED : array() ) ) + count( (array) get_option( 'aw_seo_keep_listings', array() ) ),
+		'kept'     => count( (array) ( defined( 'RANKWEB_DIRECTORY_KEEP_INDEXED' ) ? RANKWEB_DIRECTORY_KEEP_INDEXED : array() ) ) + count( (array) get_option( 'rankweb_seo_keep_listings', array() ) ),
 	);
 	if ( function_exists( 'rankweb_sitemap_unreachable_listings' ) ) {
 		$out['listings'] = count( (array) rankweb_sitemap_unreachable_listings() );
@@ -267,9 +267,9 @@ function rankweb_count_noindex(): array {
 			}
 		}
 	}
-	if ( function_exists( 'rankweb_seo_filtered_count' ) && function_exists( 'aw_section_categories' ) && defined( 'RANKWEB_FILTERED_CATEGORY_HUBS' ) ) {
+	if ( function_exists( 'rankweb_seo_filtered_count' ) && function_exists( 'rankweb_section_categories' ) && defined( 'RANKWEB_FILTERED_CATEGORY_HUBS' ) ) {
 		foreach ( (array) RANKWEB_FILTERED_CATEGORY_HUBS as $type ) {
-			foreach ( (array) aw_section_categories( $type ) as $slug ) {
+			foreach ( (array) rankweb_section_categories( $type ) as $slug ) {
 				$n = (int) rankweb_seo_filtered_count( $type, 'category_name', (string) $slug );
 				if ( $n > 0 && $n < RANKWEB_FILTERED_MIN_ITEMS ) {
 					++$out['filtered'];

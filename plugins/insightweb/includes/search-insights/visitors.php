@@ -12,10 +12,10 @@
  * - Shortened IP: IPv4 with the last number zeroed (203.0.113.0), IPv6 cut to its first 48 bits (2001:db8:1::).
  *   No full address is stored. Shortened addresses are kept 30 days (the daily run deletes older ones); country
  *   counts are kept for good.
- * - Country: a country header from the CDN when one is sent (filter aw_si_vis_country_headers), else the free DB-IP
- *   Lite country file (CC BY 4.0, db-ip.com), downloaded once a month into uploads/aw-geo/ as two small lookup files.
+ * - Country: a country header from the CDN when one is sent (filter insightweb_si_vis_country_headers), else the free DB-IP
+ *   Lite country file (CC BY 4.0, db-ip.com), downloaded once a month into uploads/insightweb-geo/ as two small lookup files.
  *   No paid service and no lookup per request leaves the server.
- * - Storage: table {prefix}aw_si_visits (day, kind c = country / i = shortened IP, key, count); one write per request.
+ * - Storage: table {prefix}insightweb_visits (day, kind c = country / i = shortened IP, key, count); one write per request.
  *
  * @package insightweb
  */
@@ -26,7 +26,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const INSIGHTWEB_SI_VIS_DB      = '1'; // Table version.
 const INSIGHTWEB_SI_VIS_IP_DAYS = 30;
-const INSIGHTWEB_SI_GEO_CRON    = 'aw_si_geo_refresh';
+const INSIGHTWEB_SI_GEO_CRON    = 'insightweb_geo_refresh';
 const INSIGHTWEB_SI_VIS_OPTION  = 'insightweb_visitor_tracking'; // 1 on, 0 off; absent until chosen.
 
 /** Whether visitor counting is on. Absent means off: nothing is counted until an administrator turns it on. */
@@ -47,8 +47,8 @@ function insightweb_si_vis_on(): void {
 function insightweb_si_vis_purge(): void {
 	global $wpdb;
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', insightweb_si_vis_table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- our own counter table
-	delete_option( 'aw_si_vis_db' );
-	delete_option( 'aw_si_geo_updated' );
+	delete_option( 'insightweb_vis_db' );
+	delete_option( 'insightweb_geo_updated' );
 	wp_unschedule_hook( INSIGHTWEB_SI_GEO_CRON );
 	$dir = insightweb_si_geo_dir();
 	foreach ( array( 'v4.bin', 'v6.bin', 'v4.bin.new', 'v6.bin.new' ) as $f ) {
@@ -70,12 +70,12 @@ function insightweb_si_vis_off(): void {
 /** The table name. */
 function insightweb_si_vis_table(): string {
 	global $wpdb;
-	return $wpdb->prefix . 'aw_si_visits';
+	return $wpdb->prefix . 'insightweb_visits';
 }
 
 /** Create or update the table (admin and the daily run only). */
 function insightweb_si_vis_install(): void {
-	if ( ! insightweb_si_vis_enabled() || INSIGHTWEB_SI_VIS_DB === get_option( 'aw_si_vis_db' ) ) {
+	if ( ! insightweb_si_vis_enabled() || INSIGHTWEB_SI_VIS_DB === get_option( 'insightweb_vis_db' ) ) {
 		return;
 	}
 	global $wpdb;
@@ -89,7 +89,7 @@ function insightweb_si_vis_install(): void {
 			PRIMARY KEY  (day,kind,k)
 		) ' . $wpdb->get_charset_collate() . ';'
 	);
-	update_option( 'aw_si_vis_db', INSIGHTWEB_SI_VIS_DB, true );
+	update_option( 'insightweb_vis_db', INSIGHTWEB_SI_VIS_DB, true );
 }
 add_action( 'admin_init', 'insightweb_si_vis_install' );
 
@@ -109,7 +109,7 @@ function insightweb_si_vis_short_ip( string $ip ): string {
 
 /** Where the country lookup files live. */
 function insightweb_si_geo_dir(): string {
-	return trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'aw-geo/';
+	return trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'insightweb-geo/';
 }
 
 /**
@@ -169,7 +169,7 @@ function insightweb_si_vis_country(): string {
 
 /** At the end of a front-end request: one more for its country and its shortened address (one query). */
 function insightweb_si_vis_count(): void {
-	if ( ! insightweb_si_vis_enabled() || INSIGHTWEB_SI_VIS_DB !== get_option( 'aw_si_vis_db' ) || is_admin() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_user_logged_in() ) {
+	if ( ! insightweb_si_vis_enabled() || INSIGHTWEB_SI_VIS_DB !== get_option( 'insightweb_vis_db' ) || is_admin() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || is_user_logged_in() ) {
 		return;
 	}
 	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
@@ -257,7 +257,7 @@ function insightweb_si_geo_refresh(): void {
 	if ( $n > 100000 ) { // a whole file (about 600,000 ranges): swap in.
 		rename( $dir . 'v4.bin.new', $dir . 'v4.bin' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
 		rename( $dir . 'v6.bin.new', $dir . 'v6.bin' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
-		update_option( 'aw_si_geo_updated', wp_date( 'Y-m-d' ), false );
+		update_option( 'insightweb_geo_updated', wp_date( 'Y-m-d' ), false );
 	} else {
 		wp_delete_file( $dir . 'v4.bin.new' );
 		wp_delete_file( $dir . 'v6.bin.new' );
@@ -292,11 +292,11 @@ function insightweb_si_vis_section(): void {
 		echo '<p>' . esc_html__( 'Visitor counting is off, and nothing about visitors is stored. It can be turned on under Settings → Visitor counting.', 'insightweb' ) . '</p>';
 		return;
 	}
-	if ( INSIGHTWEB_SI_VIS_DB !== get_option( 'aw_si_vis_db' ) ) {
+	if ( INSIGHTWEB_SI_VIS_DB !== get_option( 'insightweb_vis_db' ) ) {
 		echo '<p>' . esc_html__( 'Counting starts once this page has been opened after the update.', 'insightweb' ) . '</p>';
 		return;
 	}
-	$geo = (string) get_option( 'aw_si_geo_updated' );
+	$geo = (string) get_option( 'insightweb_geo_updated' );
 	echo '<p class="description">' . esc_html__( 'Front-end requests the server answered (not logged-in users, wp-admin, the REST API or cron; not pages the CDN or the server\'s page cache answered from a stored copy), by country and by shortened address (IPv4 with the last number zeroed, IPv6 to 48 bits). Shortened addresses are kept 30 days, countries for good.', 'insightweb' ) . ' ';
 	/* translators: %s: date the country file was downloaded, or "not yet". */
 	echo esc_html( sprintf( __( 'Countries: the CDN\'s country header when sent, else IP Geolocation by DB-IP (db-ip.com, CC BY 4.0), file of %s.', 'insightweb' ), '' !== $geo ? $geo : __( 'not yet', 'insightweb' ) ) ) . '</p>';
@@ -390,9 +390,9 @@ function insightweb_si_vis_settings_row(): void {
 	$on = insightweb_si_vis_enabled();
 	echo '<tr><th scope="row">' . esc_html__( 'Visitor counting', 'insightweb' ) . '</th><td>';
 	echo '<p>' . esc_html( $on ? __( 'On.', 'insightweb' ) : __( 'Off. Nothing about visitors is stored.', 'insightweb' ) ) . '</p>';
-	echo '<p class="description">' . esc_html__( 'When on, each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits). No full address, user agent or cookie is stored. Shortened addresses are deleted after 30 days; country counts are kept until you turn this off or delete the plugin. Country comes from the CDN\'s country header when sent, otherwise from a free DB-IP Lite file (db-ip.com) downloaded about once a month to wp-content/uploads/aw-geo/. Turning this off deletes the counts and that file.', 'insightweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_vis_switch">';
-	wp_nonce_field( 'aw_si_vis_switch' );
+	echo '<p class="description">' . esc_html__( 'When on, each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits). No full address, user agent or cookie is stored. Shortened addresses are deleted after 30 days; country counts are kept until you turn this off or delete the plugin. Country comes from the CDN\'s country header when sent, otherwise from a free DB-IP Lite file (db-ip.com) downloaded about once a month to wp-content/uploads/insightweb-geo/. Turning this off deletes the counts and that file.', 'insightweb' ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_vis_switch">';
+	wp_nonce_field( 'insightweb_vis_switch' );
 	if ( $on ) {
 		echo '<button type="submit" name="vis" value="off" class="button button-secondary">' . esc_html__( 'Turn off and delete the counts', 'insightweb' ) . '</button>';
 	} else {
@@ -403,9 +403,9 @@ function insightweb_si_vis_settings_row(): void {
 add_action( 'insightweb_si_settings_rows', 'insightweb_si_vis_settings_row', 6 );
 
 add_action(
-	'admin_post_aw_si_vis_switch',
+	'admin_post_insightweb_vis_switch',
 	function () {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'aw_si_vis_switch' ) ) {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'insightweb_vis_switch' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$vis = isset( $_POST['vis'] ) ? sanitize_key( wp_unslash( $_POST['vis'] ) ) : '';

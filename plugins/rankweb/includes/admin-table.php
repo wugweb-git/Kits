@@ -22,7 +22,7 @@ function rankweb_seo_extras_simple_table( $plural, array $cols, array $rows, arr
 	if ( ! class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 	}
-	require_once __DIR__ . '/class-aw-seo-extras-simple-table.php';
+	require_once __DIR__ . '/class-rankweb-seo-extras-simple-table.php';
 	$t = new RankWeb_SEO_Extras_Simple_Table( $plural, $cols, $rows, $opts );
 	$t->prepare_items();
 	$t->display();

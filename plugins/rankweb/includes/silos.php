@@ -3,7 +3,7 @@
  * Internal links, phase 4: silos (docs/org/rankweb-org-plan.md (Appendix A)).
  *
  * A silo has a name, one hub item, its supporting items in order, and a mode (virtual or circle, RankWeb_Silo). Stored in two
- * tables of RankWeb's own, not a taxonomy: {prefix}aw_silos (name, hub, mode) and {prefix}aw_silo_items (item ID as the
+ * tables of RankWeb's own, not a taxonomy: {prefix}rankweb_silos (name, hub, mode) and {prefix}rankweb_silo_items (item ID as the
  * primary key, so an item is in one silo only, plus its position, which is the circle's order). A taxonomy would show in
  * the editor, the REST API and the sitemaps, allow one item in several silos, and keep no order.
  *
@@ -24,10 +24,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-silo.php';
+require_once __DIR__ . '/class-rankweb-silo.php';
 require_once __DIR__ . '/admin-table.php';
 
-const RANKWEB_SILO_DB     = 'aw_silo_db';
+const RANKWEB_SILO_DB     = 'rankweb_silo_db';
 const RANKWEB_SILO_DB_VER = '1';
 
 /**
@@ -37,7 +37,7 @@ const RANKWEB_SILO_DB_VER = '1';
  */
 function rankweb_silo_table( string $name ): string {
 	global $wpdb;
-	return $wpdb->prefix . ( 'items' === $name ? 'aw_silo_items' : 'aw_silos' );
+	return $wpdb->prefix . ( 'items' === $name ? 'rankweb_silo_items' : 'rankweb_silos' );
 }
 
 /** Create the two tables (their own version option). */
@@ -77,14 +77,14 @@ add_action( 'admin_init', 'rankweb_silo_install' );
 
 /**
  * Every silo: array( silo ID => array( name, hub, mode, items (IDs in order) ) ) and the map item ID => array( silo,
- * hub ). One read of two small tables, kept in the transient aw_seo_silo_map until a silo changes.
+ * hub ). One read of two small tables, kept in the transient rankweb_seo_silo_map until a silo changes.
  */
 function rankweb_silo_data(): array {
 	static $memo = null;
 	if ( null !== $memo ) {
 		return $memo;
 	}
-	$hit = get_transient( 'aw_seo_silo_map' );
+	$hit = get_transient( 'rankweb_seo_silo_map' );
 	if ( ! is_array( $hit ) ) {
 		$hit = array(
 			'silos' => array(),
@@ -116,7 +116,7 @@ function rankweb_silo_data(): array {
 				}
 			}
 		}
-		set_transient( 'aw_seo_silo_map', $hit, DAY_IN_SECONDS );
+		set_transient( 'rankweb_seo_silo_map', $hit, DAY_IN_SECONDS );
 	}
 	$memo = $hit;
 	return $hit;
@@ -124,7 +124,7 @@ function rankweb_silo_data(): array {
 
 /** Forget what was read (a silo changed): the transient, and the pages built with the old rules. */
 function rankweb_silo_changed(): void {
-	delete_transient( 'aw_seo_silo_map' );
+	delete_transient( 'rankweb_seo_silo_map' );
 	if ( function_exists( 'rankweb_link_bump' ) ) {
 		rankweb_link_bump( true );
 	}
@@ -184,11 +184,11 @@ function rankweb_silo_filter_content( $html ) {
 	}
 	$list = '';
 	foreach ( $targets as $t ) {
-		$list .= '<li><a class="aw-silo-link" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['title'] ) . '</a></li>';
+		$list .= '<li><a class="rankweb-silo-link" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['title'] ) . '</a></li>';
 	}
 	/* translators: %s: the silo's name. */
 	$heading = sprintf( __( 'More in %s', 'rankweb' ), $silo['name'] );
-	return $html . '<nav class="aw-silo-links" aria-label="' . esc_attr( $heading ) . '"><p class="aw-silo-heading">' . esc_html( $heading ) . '</p><ul>' . $list . '</ul></nav>';
+	return $html . '<nav class="rankweb-silo-links" aria-label="' . esc_attr( $heading ) . '"><p class="rankweb-silo-heading">' . esc_html( $heading ) . '</p><ul>' . $list . '</ul></nav>';
 }
 add_filter( 'the_content', 'rankweb_silo_filter_content', 26 ); // after the auto-linker (25)
 
@@ -233,7 +233,7 @@ function rankweb_silo_save( int $id, string $name, int $hub, string $mode, array
 	$name  = trim( mb_substr( $name, 0, 120 ) );
 	$items = array_values( array_diff( array_unique( array_filter( array_map( 'absint', $items ) ) ), array( $hub ) ) );
 	if ( '' === $name ) {
-		return new WP_Error( 'aw_silo', __( 'The silo needs a name.', 'rankweb' ) );
+		return new WP_Error( 'rankweb_silo', __( 'The silo needs a name.', 'rankweb' ) );
 	}
 	if ( ! in_array( $mode, RankWeb_Silo::MODES, true ) ) {
 		$mode = 'virtual';
@@ -242,7 +242,7 @@ function rankweb_silo_save( int $id, string $name, int $hub, string $mode, array
 		$p = $pid > 0 ? get_post( $pid ) : null;
 		if ( ! $p instanceof WP_Post || 'publish' !== $p->post_status || ! is_post_type_viewable( $p->post_type ) ) {
 			/* translators: %d: an item ID. */
-			return new WP_Error( 'aw_silo', sprintf( __( 'Item %d is not a published item with its own page.', 'rankweb' ), $pid ) );
+			return new WP_Error( 'rankweb_silo', sprintf( __( 'Item %d is not a published item with its own page.', 'rankweb' ), $pid ) );
 		}
 	}
 	// One silo per item: a hub or an item already in another silo is refused, with its name.
@@ -251,7 +251,7 @@ function rankweb_silo_save( int $id, string $name, int $hub, string $mode, array
 		$at = $d['map'][ $pid ]['silo'] ?? 0;
 		if ( $at && $at !== $id ) {
 			/* translators: 1: item ID, 2: the other silo's name. */
-			return new WP_Error( 'aw_silo', sprintf( __( 'Item %1$d is already in the silo "%2$s". An item is in one silo only.', 'rankweb' ), $pid, $d['silos'][ $at ]['name'] ) );
+			return new WP_Error( 'rankweb_silo', sprintf( __( 'Item %1$d is already in the silo "%2$s". An item is in one silo only.', 'rankweb' ), $pid, $d['silos'][ $at ]['name'] ) );
 		}
 	}
 	$silos = rankweb_silo_table( 'silos' );
@@ -280,7 +280,7 @@ function rankweb_silo_save( int $id, string $name, int $hub, string $mode, array
 		$id = (int) $wpdb->insert_id;
 	}
 	if ( $id < 1 ) {
-		return new WP_Error( 'aw_silo', __( 'The silo could not be saved.', 'rankweb' ) );
+		return new WP_Error( 'rankweb_silo', __( 'The silo could not be saved.', 'rankweb' ) );
 	}
 	$wpdb->delete( rankweb_silo_table( 'items' ), array( 'silo_id' => $id ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table.
 	foreach ( $items as $pos => $pid ) {
@@ -410,7 +410,7 @@ function rankweb_silo_save_request( array $in ) {
  */
 function rankweb_silo_remove( int $id ) {
 	if ( ! isset( rankweb_silo_data()['silos'][ $id ] ) ) {
-		return new WP_Error( 'aw_silo', __( 'There is no such silo.', 'rankweb' ), array( 'status' => 404 ) );
+		return new WP_Error( 'rankweb_silo', __( 'There is no such silo.', 'rankweb' ), array( 'status' => 404 ) );
 	}
 	rankweb_silo_delete( $id );
 	return true;
@@ -512,7 +512,7 @@ function rankweb_silo_save_post(): void {
 	);
 	$url = admin_url( 'admin.php?page=rankweb-links&view=silos' );
 	if ( is_wp_error( $res ) ) {
-		set_transient( 'aw_silo_error_' . get_current_user_id(), $res->get_error_message(), MINUTE_IN_SECONDS ); // shown once, on the form (not carried in the address)
+		set_transient( 'rankweb_silo_error_' . get_current_user_id(), $res->get_error_message(), MINUTE_IN_SECONDS ); // shown once, on the form (not carried in the address)
 		wp_safe_redirect( add_query_arg( 'silo', $id ? $id : 'new', $url ) );
 		exit;
 	}
@@ -531,15 +531,9 @@ function rankweb_silo_delete_post(): void {
 	exit;
 }
 
-// The classic forms post action=rankweb_silo_save and rankweb_silo_delete; the handlers were hooked as aw_silo_*, so the
-// forms reached nothing. Both names are hooked now.
-foreach ( array( 'aw_silo_save', 'rankweb_silo_save' ) as $rankweb_silo_hook ) {
-	add_action( 'admin_post_' . $rankweb_silo_hook, 'rankweb_silo_save_post' );
-}
-foreach ( array( 'aw_silo_delete', 'rankweb_silo_delete' ) as $rankweb_silo_hook ) {
-	add_action( 'admin_post_' . $rankweb_silo_hook, 'rankweb_silo_delete_post' );
-}
-unset( $rankweb_silo_hook );
+// The classic forms post action=rankweb_silo_save and rankweb_silo_delete.
+add_action( 'admin_post_rankweb_silo_save', 'rankweb_silo_save_post' );
+add_action( 'admin_post_rankweb_silo_delete', 'rankweb_silo_delete_post' );
 
 /** An item as "ID, title". */
 function rankweb_silo_item_label( int $id ): string {
@@ -559,9 +553,9 @@ function rankweb_silo_screen(): void {
 	if ( isset( $_GET['deleted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- only a notice.
 		wp_admin_notice( esc_html__( 'Silo deleted. No item was changed.', 'rankweb' ), array( 'type' => 'success' ) );
 	}
-	$err = get_transient( 'aw_silo_error_' . get_current_user_id() );
+	$err = get_transient( 'rankweb_silo_error_' . get_current_user_id() );
 	if ( is_string( $err ) && '' !== $err ) {
-		delete_transient( 'aw_silo_error_' . get_current_user_id() );
+		delete_transient( 'rankweb_silo_error_' . get_current_user_id() );
 		wp_admin_notice( esc_html( $err ), array( 'type' => 'error' ) );
 	}
 	echo '<p>' . esc_html__( 'A silo is one hub item and its supporting items. Supporting items link to the hub and to each other; an item in one silo links to another silo\'s hub only. An item is in one silo only.', 'rankweb' ) . '</p>';
@@ -596,7 +590,7 @@ function rankweb_silo_screen(): void {
 		);
 	}
 	rankweb_seo_extras_simple_table(
-		'aw-silos',
+		'rankweb-silos',
 		array(
 			'name'  => __( 'Silo', 'rankweb' ),
 			'hub'   => __( 'Hub', 'rankweb' ),
@@ -630,10 +624,10 @@ function rankweb_silo_form( int $id, array $d, string $base ): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_silo_save"><input type="hidden" name="silo" value="' . esc_attr( (string) $id ) . '">';
 	wp_nonce_field( 'rankweb_silo_save' );
 	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="aw-silo-name">' . esc_html__( 'Name', 'rankweb' ) . '</label></th><td><input type="text" id="aw-silo-name" name="name" class="regular-text" maxlength="120" value="' . esc_attr( $s['name'] ) . '"></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-silo-hub">' . esc_html__( 'Hub item ID', 'rankweb' ) . '</label></th><td><input type="number" id="aw-silo-hub" name="hub" class="small-text" min="1" value="' . esc_attr( $s['hub'] ? (string) $s['hub'] : '' ) . '">' . ( $s['hub'] ? ' <span class="description">' . esc_html( rankweb_silo_item_label( $s['hub'] ) ) . '</span>' : '' ) . '</td></tr>';
-	echo '<tr><th scope="row"><label for="aw-silo-mode">' . esc_html__( 'Mode', 'rankweb' ) . '</label></th><td><select id="aw-silo-mode" name="mode"><option value="virtual"' . selected( $s['mode'], 'virtual', false ) . '>' . esc_html__( 'Virtual: each links to the hub and the others', 'rankweb' ) . '</option><option value="circle"' . selected( $s['mode'], 'circle', false ) . '>' . esc_html__( 'Circle: each links to the next and back to the hub', 'rankweb' ) . '</option></select></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-silo-items">' . esc_html__( 'Supporting item IDs', 'rankweb' ) . '</label></th><td><textarea id="aw-silo-items" name="items" rows="8" class="large-text code">' . esc_textarea( implode( "\n", $s['items'] ) ) . '</textarea><p class="description">' . esc_html__( 'One item ID per line, in the order of the circle. Published items with their own page only.', 'rankweb' ) . '</p>';
+	echo '<tr><th scope="row"><label for="rankweb-silo-name">' . esc_html__( 'Name', 'rankweb' ) . '</label></th><td><input type="text" id="rankweb-silo-name" name="name" class="regular-text" maxlength="120" value="' . esc_attr( $s['name'] ) . '"></td></tr>';
+	echo '<tr><th scope="row"><label for="rankweb-silo-hub">' . esc_html__( 'Hub item ID', 'rankweb' ) . '</label></th><td><input type="number" id="rankweb-silo-hub" name="hub" class="small-text" min="1" value="' . esc_attr( $s['hub'] ? (string) $s['hub'] : '' ) . '">' . ( $s['hub'] ? ' <span class="description">' . esc_html( rankweb_silo_item_label( $s['hub'] ) ) . '</span>' : '' ) . '</td></tr>';
+	echo '<tr><th scope="row"><label for="rankweb-silo-mode">' . esc_html__( 'Mode', 'rankweb' ) . '</label></th><td><select id="rankweb-silo-mode" name="mode"><option value="virtual"' . selected( $s['mode'], 'virtual', false ) . '>' . esc_html__( 'Virtual: each links to the hub and the others', 'rankweb' ) . '</option><option value="circle"' . selected( $s['mode'], 'circle', false ) . '>' . esc_html__( 'Circle: each links to the next and back to the hub', 'rankweb' ) . '</option></select></td></tr>';
+	echo '<tr><th scope="row"><label for="rankweb-silo-items">' . esc_html__( 'Supporting item IDs', 'rankweb' ) . '</label></th><td><textarea id="rankweb-silo-items" name="items" rows="8" class="large-text code">' . esc_textarea( implode( "\n", $s['items'] ) ) . '</textarea><p class="description">' . esc_html__( 'One item ID per line, in the order of the circle. Published items with their own page only.', 'rankweb' ) . '</p>';
 	if ( $s['items'] ) {
 		echo '<p class="description">' . esc_html( implode( ' · ', array_map( 'rankweb_silo_item_label', array_slice( $s['items'], 0, 30 ) ) ) ) . ( count( $s['items'] ) > 30 ? '…' : '' ) . '</p>';
 	}

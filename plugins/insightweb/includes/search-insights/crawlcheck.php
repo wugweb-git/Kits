@@ -6,7 +6,7 @@
  *   Resources guide, an Opportunity) with each search and AI crawler's user agent (Monday 08:45 IST). A request from the
  *   server to itself does not show blocks that depend on the caller's address, so it only catches user-agent rules;
  * - outside: the workers job crawl-check.yml asks the same pages from a GitHub runner (an outside data-centre address),
- *   plus a 20-page burst, and posts here (aw/v1/search-insights/crawl, the ingest user's application password).
+ *   plus a 20-page burst, and posts here (insightweb/v1/search-insights/crawl, the ingest user's application password).
  * A page that is not a 200, or a 200 that is not one of our pages (a challenge page), is a problem: Site Health shows
  * it and the owner gets one email per new set of problems. Results are kept 12 weeks.
  * From outside, a search or AI crawler's name sent from a GitHub address is a fake, and Hostinger's CDN refuses fakes
@@ -23,14 +23,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_CRAWL_CRON  = 'aw_si_crawl';
-const INSIGHTWEB_SI_CRAWL_IN    = 'aw_si_crawl_inside'; // Option: the last inside run.
-const INSIGHTWEB_SI_CRAWL_OUT   = 'aw_si_crawl_outside'; // Option: the last outside run.
+const INSIGHTWEB_SI_CRAWL_CRON  = 'insightweb_crawl';
+const INSIGHTWEB_SI_CRAWL_IN    = 'insightweb_crawl_inside'; // Option: the last inside run.
+const INSIGHTWEB_SI_CRAWL_OUT   = 'insightweb_crawl_outside'; // Option: the last outside run.
 const INSIGHTWEB_SI_CRAWL_WEEKS = 12;
 const INSIGHTWEB_SI_CRAWL_TIME  = 240; // Seconds the inside run may take before it stops.
 const INSIGHTWEB_SI_CRAWL_STALE = 15 * DAY_IN_SECONDS; // An outside run older than this no longer counts (the job stopped?).
 
-/** User agents: the same as the workers job (aw_workers/crawl_check.py AGENTS). */
+/** User agents: the same as the workers job (the workers' crawl check). */
 function insightweb_si_crawl_agents(): array {
 	return (array) apply_filters(
 		'insightweb_si_crawl_agents',
@@ -317,18 +317,18 @@ function insightweb_si_crawl_alert(): void {
 		}
 	}
 	if ( ! $all ) {
-		delete_option( 'aw_si_crawl_mailed' );
+		delete_option( 'insightweb_crawl_mailed' );
 		return;
 	}
 	$key = md5( implode( "\n", $all ) );
-	if ( get_option( 'aw_si_crawl_mailed' ) === $key ) {
+	if ( get_option( 'insightweb_crawl_mailed' ) === $key ) {
 		return; // The same problems were already emailed.
 	}
 	$site_host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 	$site_name = (string) get_bloginfo( 'name' );
 	$body      = "Some search or AI crawlers could not read {$site_host} pages:\n\n- " . implode( "\n- ", $all ) . "\n\nSite Health: " . admin_url( 'site-health.php' ) . "\nSearch Insights: " . insightweb_si_url() . "\n";
 	if ( wp_mail( get_option( 'admin_email' ), $site_name . ': crawler access problem — ' . $all[0], $body ) ) {
-		update_option( 'aw_si_crawl_mailed', $key, false );
+		update_option( 'insightweb_crawl_mailed', $key, false );
 	}
 }
 
@@ -355,7 +355,7 @@ function insightweb_si_crawl_receive( array $body ) {
 		);
 	}
 	if ( ! $checks ) {
-		return new WP_Error( 'aw_si_crawl', __( 'No checks in the request.', 'insightweb' ), array( 'status' => 400 ) );
+		return new WP_Error( 'insightweb_crawl', __( 'No checks in the request.', 'insightweb' ), array( 'status' => 400 ) );
 	}
 	$burst = array();
 	foreach ( array_slice( (array) ( $body['burst'] ?? array() ), 0, 20 ) as $b ) {
@@ -387,7 +387,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'insightweb/v1',
 			'/search-insights/crawl',
 			array(
 				array(
@@ -409,12 +409,12 @@ add_action(
 	}
 );
 
-add_action( INSIGHTWEB_SI_CRAWL_CRON, fn() => get_option( 'aw_si_off' ) ? null : insightweb_si_crawl_run() );
+add_action( INSIGHTWEB_SI_CRAWL_CRON, fn() => get_option( 'insightweb_off' ) ? null : insightweb_si_crawl_run() );
 
 add_action(
 	'init',
 	function () {
-		if ( ! get_option( 'aw_si_off' ) && ! wp_next_scheduled( INSIGHTWEB_SI_CRAWL_CRON ) ) {
+		if ( ! get_option( 'insightweb_off' ) && ! wp_next_scheduled( INSIGHTWEB_SI_CRAWL_CRON ) ) {
 			wp_schedule_event( ( new DateTimeImmutable( 'next monday 08:45', wp_timezone() ) )->getTimestamp(), 'weekly', INSIGHTWEB_SI_CRAWL_CRON );
 		}
 	}
@@ -478,14 +478,14 @@ function insightweb_si_crawl_health_test(): array {
 		),
 		'description' => '<p>' . esc_html__( 'Each week the home page and five sample pages are asked with the user agents of a browser, Googlebot, Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Google-Extended, Applebot and a generic SEO crawler: from this server, and from outside by the workers. A page that is not a 200, or a challenge page, is a problem. From outside, a refused request with a named crawler\'s name is a refused fake (expected: the CDN lets the real crawlers in by their own addresses), so it is not counted.', 'insightweb' ) . '</p><ul>' . $items . '</ul>',
 		'actions'     => '<p><a href="' . esc_url( insightweb_si_url() ) . '">' . esc_html__( 'Open Search Insights', 'insightweb' ) . '</a></p>',
-		'test'        => 'aw_search_insights_crawl',
+		'test'        => 'insightweb_search_insights_crawl',
 	);
 }
 
 add_filter(
 	'site_status_tests',
 	function ( $tests ) {
-		$tests['direct']['aw_search_insights_crawl'] = array(
+		$tests['direct']['insightweb_search_insights_crawl'] = array(
 			'label' => __( 'Search and AI crawlers can read the site', 'insightweb' ),
 			'test'  => 'insightweb_si_crawl_health_test',
 		);
@@ -517,33 +517,9 @@ function insightweb_si_box_crawl(): void {
 	echo '<p class="description">' . esc_html__( 'The server check only shows user-agent rules: blocks that depend on the caller\'s address show only in the outside check.', 'insightweb' ) . '</p>';
 }
 
-if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	/**
-	 * Crawler access from this server: every agent on every sample page (old name of `wp aw-si crawl`, kept as an alias).
-	 *
-	 * ## OPTIONS
-	 *
-	 * [--dry-run]
-	 * : Check and print only; store nothing, send no email.
-	 *
-	 * ## EXAMPLES
-	 *
-	 *     wp aw-si-crawl --dry-run
-	 */
-	WP_CLI::add_command(
-		'aw-si-crawl',
-		function ( $args, $assoc ) {
-			$run = insightweb_si_crawl_run( isset( $assoc['dry-run'] ) );
-			WP_CLI\Utils\format_items( 'table', $run['checks'], array( 'agent', 'kind', 'code', 'ms', 'result' ) );
-			$problems = insightweb_si_crawl_problems( $run );
-			WP_CLI::log( $problems ? 'Problems: ' . implode( '; ', $problems ) : 'Every agent got every page.' );
-		}
-	);
-}
-
 // Crawler access is shown on the Server tab only (owner, 28 Nov 2026); the Overview only counts a block.
 add_action(
-	'aw_si_tab_server',
+	'insightweb_si_tab_server',
 	function () {
 		if ( ! current_user_can( insightweb_si_cap() ) ) {
 			return;

@@ -125,7 +125,7 @@ function insightweb_si_gap_action( string $label ): string {
 /**
  * Pages flagged for quality in the last 28 days (plan §5.2: Clarity rage or dead clicks, quick-backs; PageSpeed).
  * Phase 2 writes these as obs rows src clarity or psi, metric flag, value 1. Filter insightweb_si_quality_pages adds more.
- * Clarity counts a page only when it was flagged on at least 3 different days (filter aw_si_quality_min_days), so one
+ * Clarity counts a page only when it was flagged on at least 3 different days (filter insightweb_si_quality_min_days), so one
  * bad day no longer marks a page for 28 days; a PageSpeed flag counts at once.
  *
  * @return array<string, true> path => true.
@@ -406,7 +406,7 @@ function insightweb_si_ctx( $r, array $quality ): array {
 
 /**
  * Write (insert or replace) one keyword's score-store row, keyed by keyword id. The store is InsightWeb's own table
- * (wp_aw_si_scores); the shared keyword table is not touched.
+ * (wp_insightweb_scores); the shared keyword table is not touched.
  *
  * @param int                  $id  Keyword id.
  * @param array<string, mixed> $row insightweb_si_score_row() columns (score, the four parts, recommended, focus_health).
@@ -597,9 +597,6 @@ function insightweb_si_compute(): array {
 		$eff                                 = $r->priority_override ? $r->priority_override : $priority;
 		$count[ $eff ]                       = ( $count[ $eff ] ?? 0 ) + 1;
 		$count[ $status ? $status : 'none' ] = ( $count[ $status ? $status : 'none' ] ?? 0 ) + 1;
-	}
-	if ( $store ) {
-		insightweb_si_push_sourcing_candidates(); // Offer the current sourcing candidates to SourceWeb (opt-in; idle if absent).
 	}
 	return $count;
 }

@@ -50,12 +50,12 @@ add_filter(
  * @return string
  */
 function rankweb_llms_hub_count( $post, $desc ) {
-	if ( 'page' !== $post->post_type || $post->post_parent || ! function_exists( 'aw_hub_count_label' ) || ! rankweb_hubs() ) {
+	if ( 'page' !== $post->post_type || $post->post_parent || ! function_exists( 'rankweb_hub_count_label' ) || ! rankweb_hubs() ) {
 		return $desc;
 	}
 	foreach ( rankweb_hubs() as $type => $h ) {
 		if ( $h[0] === $post->post_name ) {
-			$label = aw_hub_count_label( $type );
+			$label = rankweb_hub_count_label( $type );
 			return '' !== $label ? rtrim( (string) $desc ) . ' ' . rankweb_llms_ucfirst( $label ) . ' on ' . wp_date( 'j M Y' ) . '.' : $desc;
 		}
 	}

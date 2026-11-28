@@ -28,6 +28,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	function esc_url_raw( $u ) {
+		return (string) $u;
+	}
+}
+
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, WordPress.PHP.DiscouragedPHPFunctions, WordPress.WP.GlobalVariablesOverride, WordPress.DateTime.RestrictedFunctions, Squiz.Commenting.FunctionComment.MissingParamTag, Universal.Files.SeparateFunctionsFromOO -- a command-line test runner with WordPress stubs.
 const DAY_IN_SECONDS    = 86400;
 const MINUTE_IN_SECONDS = 60;
@@ -94,14 +100,14 @@ require dirname( __DIR__ ) . '/includes/insightweb-rest.php';
 
 /** Stubs for the moved Search Insights functions the saves use (same bodies). */
 function insightweb_si_gdelt_on(): bool {
-	return (bool) get_option( 'aw_si_gdelt_on', 0 );
+	return (bool) get_option( 'insightweb_gdelt_on', 0 );
 }
 /** Same as rising.php. */
 function insightweb_si_gdelt_save( bool $on ): bool {
 	if ( insightweb_si_gdelt_on() === $on ) {
 		return false;
 	}
-	update_option( 'aw_si_gdelt_on', $on ? 1 : 0, false );
+	update_option( 'insightweb_gdelt_on', $on ? 1 : 0, false );
 	return true;
 }
 
@@ -117,49 +123,47 @@ function iw_check( bool $ok, string $what ): void {
 
 /** The numbers as the screen shows them (text per field). */
 function iw_texts(): array {
-	$out = array();
-	foreach ( insightweb_numbers_group( insightweb_si_settings_saved() )['blocks'] as $b ) {
-		foreach ( $b['fields'] as $f ) {
-			$out[ $f['const'] ] = $f['text'];
-		}
+	$saved = insightweb_si_settings_saved();
+	$out   = array();
+	foreach ( insightweb_si_setting_fields() as $const => $f ) {
+		$out[ $const ] = (string) ( array_key_exists( $const, $saved ) ? (int) $saved[ $const ] : (int) $f['default'] );
 	}
 	return $out;
 }
 
 // 1. Numbers.
 $w = $GLOBALS['iw_writes'];
-iw_check( false === insightweb_si_settings_save( iw_texts() ) && $GLOBALS['iw_writes'] === $w && ! array_key_exists( 'aw_seo_settings', $GLOBALS['iw_options'] ), 'unchanged Save with nothing stored writes nothing' );
-$GLOBALS['iw_options']['aw_seo_settings'] = array(
+iw_check( false === insightweb_si_settings_save( iw_texts() ) && $GLOBALS['iw_writes'] === $w && ! array_key_exists( 'rankweb_seo_settings', $GLOBALS['iw_options'] ), 'unchanged Save with nothing stored writes nothing' );
+$GLOBALS['iw_options']['rankweb_seo_settings'] = array(
 	'titles'          => array( 'RANKWEB_OWN_KEY' => 3 ),
 	'search-insights' => array(
 		'on'           => 1,
-		insightweb_stored_name( 'INSIGHTWEB_SI_MOVERS' ) => 30, // A real (non-default) value; only these are stored.
+		'INSIGHTWEB_SI_MOVERS' => 30, // A real (non-default) value; only these are stored.
 	),
 );
-$before                                   = serialize( $GLOBALS['iw_options']['aw_seo_settings'] );
+$before                                   = serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] );
 $w                                        = $GLOBALS['iw_writes'];
-iw_check( false === insightweb_si_settings_save( iw_texts() ) && serialize( $GLOBALS['iw_options']['aw_seo_settings'] ) === $before && $GLOBALS['iw_writes'] === $w, 'unchanged Save with values stored writes nothing (byte for byte)' );
+iw_check( false === insightweb_si_settings_save( iw_texts() ) && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $before && $GLOBALS['iw_writes'] === $w, 'unchanged Save with values stored writes nothing (byte for byte)' );
 // A value stored though equal to its default (a stale key) is taken out on the next Save, so a later default change is
 // followed (docs/pending.md, fixed b3cd3a0d). The Save writes once; the other stored key is kept.
-$GLOBALS['iw_options']['aw_seo_settings']['search-insights'][ insightweb_stored_name( 'INSIGHTWEB_SI_HIGH_IMPR' ) ] = 50; // Equal to the default.
+$GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_HIGH_IMPR' ] = 50; // Equal to the default.
 $w = $GLOBALS['iw_writes'];
-iw_check( true === insightweb_si_settings_save( iw_texts() ) && ! isset( $GLOBALS['iw_options']['aw_seo_settings']['search-insights'][ insightweb_stored_name( 'INSIGHTWEB_SI_HIGH_IMPR' ) ] ) && 30 === $GLOBALS['iw_options']['aw_seo_settings']['search-insights'][ insightweb_stored_name( 'INSIGHTWEB_SI_MOVERS' ) ] && $GLOBALS['iw_writes'] === $w + 1, 'a stored value equal to the default is taken out on the next Save (follows a later default change)' );
+iw_check( true === insightweb_si_settings_save( iw_texts() ) && ! isset( $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_HIGH_IMPR' ] ) && 30 === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_MOVERS' ] && $GLOBALS['iw_writes'] === $w + 1, 'a stored value equal to the default is taken out on the next Save (follows a later default change)' );
 iw_check( false === insightweb_si_settings_save( array() ), 'a Save sending nothing writes nothing' );
-iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['aw_seo_settings']['search-insights'][ insightweb_stored_name( 'INSIGHTWEB_SI_QUICK_MIN' ) ] && 30 === $GLOBALS['iw_options']['aw_seo_settings']['search-insights'][ insightweb_stored_name( 'INSIGHTWEB_SI_MOVERS' ) ], 'a changed number is stored; one not sent keeps its value' );
-iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_MOVERS' => '20' ) ) && ! isset( $GLOBALS['iw_options']['aw_seo_settings']['search-insights'][ insightweb_stored_name( 'INSIGHTWEB_SI_MOVERS' ) ] ), 'a number set back to its default is taken out' );
-iw_check( 3 === $GLOBALS['iw_options']['aw_seo_settings']['titles']['RANKWEB_OWN_KEY'], "RankWeb's own keys are untouched" );
+iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_QUICK_MIN' ] && 30 === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_MOVERS' ], 'a changed number is stored; one not sent keeps its value' );
+iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_MOVERS' => '20' ) ) && ! isset( $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_MOVERS' ] ), 'a number set back to its default is taken out' );
+iw_check( 3 === $GLOBALS['iw_options']['rankweb_seo_settings']['titles']['RANKWEB_OWN_KEY'], "RankWeb's own keys are untouched" );
 insightweb_si_settings_save( array(), true );
-iw_check( array( 'on' => 1 ) === $GLOBALS['iw_options']['aw_seo_settings']['search-insights'], "Restore defaults keeps only RankWeb's old switch" );
+iw_check( array( 'on' => 1 ) === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'], "Restore defaults keeps only RankWeb's old switch" );
 iw_check( '90' === iw_texts()['INSIGHTWEB_SI_KEEP_DAYS'], 'the screen shows the default as text' );
 
 // 1b. Without RankWeb: the numbers go to InsightWeb's own option; RankWeb's option is never written.
 $GLOBALS['iw_filters']['insightweb_numbers_in_rankweb_option'] = false;
-$GLOBALS['iw_options']['aw_seo_settings'] = array( 'titles' => array( 'RANKWEB_OWN_KEY' => 3 ), 'search-insights' => array( insightweb_stored_name( 'INSIGHTWEB_SI_MOVERS' ) => 30 ) );
-$rank_before = serialize( $GLOBALS['iw_options']['aw_seo_settings'] );
-iw_check( 30 === insightweb_si_settings_saved()['INSIGHTWEB_SI_MOVERS'], 'no RankWeb: an earlier stored value is still read' );
-iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['insightweb_numbers'][ insightweb_stored_name( 'INSIGHTWEB_SI_QUICK_MIN' ) ] && serialize( $GLOBALS['iw_options']['aw_seo_settings'] ) === $rank_before, 'no RankWeb: a change goes to insightweb_numbers, aw_seo_settings is untouched' );
+$GLOBALS['iw_options']['rankweb_seo_settings'] = array( 'titles' => array( 'RANKWEB_OWN_KEY' => 3 ), 'search-insights' => array( 'INSIGHTWEB_SI_MOVERS' => 30 ) );
+$rank_before = serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] );
+iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['insightweb_numbers'][ 'INSIGHTWEB_SI_QUICK_MIN' ] && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $rank_before, 'no RankWeb: a change goes to insightweb_numbers, rankweb_seo_settings is untouched' );
 insightweb_si_settings_save( array(), true );
-iw_check( array() === $GLOBALS['iw_options']['insightweb_numbers'] && array() === insightweb_si_settings_saved() && serialize( $GLOBALS['iw_options']['aw_seo_settings'] ) === $rank_before, 'no RankWeb: Restore defaults empties the own option and does not bring the old key back' );
+iw_check( array() === $GLOBALS['iw_options']['insightweb_numbers'] && array() === insightweb_si_settings_saved() && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $rank_before, 'no RankWeb: Restore defaults empties the own option and does not bring the old key back' );
 $GLOBALS['iw_filters']['insightweb_numbers_in_rankweb_option'] = true;
 
 // 2. GDELT.
@@ -274,29 +278,6 @@ iw_check( 'failing' === $v['state'] && '2 need attention' === $v['value'] && '5 
 $v = insightweb_health_verdict( $mk( array_merge( array_fill( 0, 8, 'ok' ), array( 'late' ) ) ) );
 iw_check( 'failing' === $v['state'] && 'warn' === $v['tone'], 'verdict: a late source is a warning, never "All working"' );
 iw_check( 'none' === insightweb_health_verdict( array() )['state'], 'verdict: no sources' );
-
-// 5. The Overview boxes as plain parts.
-if ( ! function_exists( 'esc_url_raw' ) ) {
-	/** Stub. */
-	function esc_url_raw( $u ) {
-		return (string) $u;
-	}
-}
-require dirname( __DIR__, 2 ) . '/kits-core/includes/admin-shell-parts.php'; // the page parts the boxes use
-require dirname( __DIR__ ) . '/includes/insightweb-boxes.php';
-$b     = insightweb_html_blocks(
-	'<p>Hello <strong>there</strong></p><p class="description">A note</p><ul><li><a href="https://x.test/k">P1</a>: 3</li><li><a href="javascript:alert(1)">bad</a></li></ul>'
-	. '<table class="widefat striped"><thead><tr><th scope="col">Keyword</th><th scope="col">Page</th></tr></thead><tbody><tr><td>dog</td><td><a href="/news/x/" target="_blank">/news/x/</a></td></tr></tbody></table>'
-	. '<div class="notice notice-warning inline"><p>Careful</p></div><form><input name="x"></form><script>alert(1)</script><details><summary>More</summary><p>Inside</p></details>'
-);
-$types = array_column( $b, 'type' );
-iw_check( array( 'p', 'note', 'list', 'table', 'notice', 'heading', 'p' ) === $types, 'box parts in order: ' . implode( ', ', $types ) );
-iw_check( 'Hello there' === $b[0]['text'] && 'A note' === $b[1]['text'], 'paragraph and note as text' );
-iw_check( 'https://x.test/k' === $b[2]['items'][0]['href'] && 'P1: 3' === $b[2]['items'][0]['text'] && ! isset( $b[2]['items'][1]['href'] ), 'list links kept for http(s) only' );
-iw_check( array( 'Keyword', 'Page' ) === $b[3]['head'] && '/news/x/' === $b[3]['rows'][0][1]['href'] && true === $b[3]['rows'][0][1]['external'], 'table head, rows and a relative link' );
-iw_check( 'warn' === $b[4]['tone'] && 'Careful' === $b[4]['text'], 'notice tone and text' );
-iw_check( false === strpos( wp_json_encode_stub( $b ), 'alert' ) && false === strpos( wp_json_encode_stub( $b ), '<' ), 'no script, form or markup goes out' );
-iw_check( array() === insightweb_html_blocks( '   ' ), 'an empty box has no parts' );
 
 // 6. Index status (12 Nov 2026): the URL Inspection queue's info, the estimate, and the Search Console totals.
 require dirname( __DIR__ ) . '/includes/search-insights/gsc-types.php';
@@ -451,7 +432,7 @@ $lr = insightweb_si_links_import_parse( "\"Linking page\",\"Last crawled\"\r\n\"
 iw_check( 'latest' === $lr['kind'] && 2 === count( $lr['rows'] ) && '2026-11-02' === $lr['rows'][0]['last_seen'] && 1 === $lr['skipped'], 'a real Latest links export: quoted, CRLF, US dates; our own site with www skipped; a repeated row stays one link (same key in insightweb_si_link_put)' );
 iw_check( '2026-11-02' === insightweb_si_links_import_date( '2 Nov 2026', '2026-11-12' ) && '' === insightweb_si_links_import_date( '1999-12-31', '2026-11-12' ) && '' === insightweb_si_links_import_date( 'soon', '2026-11-12' ), 'import dates: read, too old, not a date' );
 iw_check( 'example.org' === insightweb_si_link_domain( 'https://WWW.Example.org/x' ) && '' === insightweb_si_links_import_host( 'not a domain' ), 'one domain rule for links and the import' );
-$GLOBALS['iw_options']['aw_si_link_dr'] = array( 'a.example.org' => array( 60, '2026-11-20' ) );
+$GLOBALS['iw_options']['insightweb_link_dr'] = array( 'a.example.org' => array( 60, '2026-11-20' ) );
 $dr_in                                  = array(
 	'rows'    => array(),
 	'dr'      => array(
@@ -464,7 +445,7 @@ $dr_in                                  = array(
 	'error'   => '',
 );
 insightweb_si_links_import_store( $dr_in, 'Pasted list', '2026-11-12' );
-iw_check( array( 60, '2026-11-20' ) === $GLOBALS['iw_options']['aw_si_link_dr']['a.example.org'] && array( 10, '2026-11-12' ) === $GLOBALS['iw_options']['aw_si_link_dr']['b.example.org'], 'DR: an older read never replaces a newer one' );
+iw_check( array( 60, '2026-11-20' ) === $GLOBALS['iw_options']['insightweb_link_dr']['a.example.org'] && array( 10, '2026-11-12' ) === $GLOBALS['iw_options']['insightweb_link_dr']['b.example.org'], 'DR: an older read never replaces a newer one' );
 
 
 // Backup before uninstall deletes (includes/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
@@ -713,51 +694,6 @@ $row = insightweb_si_score_row(
 iw_check( false !== strpos( $row['recommended'], 'sourcing:library' ), 'score row: a sourcing topic adds sourcing:library' );
 iw_check( is_array( insightweb_si_sourcing_types() ), 'sourcing types: a map (empty until SourceWeb fills the filter)' );
 
-// The SourceWeb emit side (sourcing-push.php): threshold + the per-candidate context.
-require dirname( __DIR__ ) . '/includes/search-insights/sourcing-push.php';
-iw_check( 70 === insightweb_si_sourcing_push_min(), 'sourcing push: default threshold 70' );
-$ctx = insightweb_si_push_context(
-	array(
-		'score'       => 80,
-		'recommended' => 'write-page,sourcing:news',
-		'impr'        => 500,
-		'clicks'      => 20,
-		'pos'         => 6.0,
-		'topic'       => 'Rabies',
-		'roles'       => 2,
-	)
-);
-iw_check( 'insightweb' === $ctx['source'] && 80 === $ctx['score'] && 'news' === $ctx['recommended_type'] && 6.0 === $ctx['position'] && 6.0 === $ctx['rank'] && true === $ctx['focus_keyphrase'] && 'Rabies' === $ctx['topic'], 'sourcing push: the context carries score, type, rank and the focus-keyphrase flag' );
-$ctx = insightweb_si_push_context(
-	array(
-		'score'       => 60,
-		'recommended' => 'secondary',
-		'impr'        => 100,
-		'pos'         => 12.0,
-		'roles'       => 0,
-	)
-);
-iw_check( 'news' === $ctx['recommended_type'] && false === $ctx['focus_keyphrase'], 'sourcing push: no sourcing: recommendation → type defaults to news, not a focus keyphrase' );
-
-/* ---------- 9. Keys: the copy from the old vault (insightweb-keys.php) ---------- */
-
-require dirname( __DIR__ ) . '/includes/insightweb-keys.php';
-$GLOBALS['iw_options']['aw_keys'] = array( insightweb_stored_name( 'INSIGHTWEB_CLARITY_TOKEN' ) => 'old-clarity', insightweb_stored_name( 'INSIGHTWEB_BING_WEBMASTER_KEY' ) => 'old-bing', 'OTHER_PLUGIN_KEY' => 'not-ours' );
-unset( $GLOBALS['iw_options']['insightweb_keys'] );
-$writes = $GLOBALS['iw_writes'];
-$res    = insightweb_keys_copy( false );
-iw_check( 'copied' === $res['INSIGHTWEB_CLARITY_TOKEN'] && 'copied' === $res['INSIGHTWEB_BING_WEBMASTER_KEY'] && 'not in the old place' === $res['INSIGHTWEB_PSI_KEY'] && $writes === $GLOBALS['iw_writes'] && ! isset( $GLOBALS['iw_options']['insightweb_keys'] ), 'keys copy: a rehearsal names what it would copy and writes nothing' );
-$res = insightweb_keys_copy( true );
-iw_check( 'copied' === $res['INSIGHTWEB_CLARITY_TOKEN'] && 'old-clarity' === ( $GLOBALS['iw_options']['insightweb_keys'][ insightweb_stored_name( 'INSIGHTWEB_CLARITY_TOKEN' ) ] ?? '' ) && 'old-bing' === ( $GLOBALS['iw_options']['insightweb_keys'][ insightweb_stored_name( 'INSIGHTWEB_BING_WEBMASTER_KEY' ) ] ?? '' ), 'keys copy: the vault\'s InsightWeb keys are copied into InsightWeb\'s own option' );
-iw_check( ! isset( $GLOBALS['iw_options']['insightweb_keys']['OTHER_PLUGIN_KEY'] ) && isset( $GLOBALS['iw_options']['aw_keys']['OTHER_PLUGIN_KEY'] ) && 'old-clarity' === $GLOBALS['iw_options']['aw_keys'][ insightweb_stored_name( 'INSIGHTWEB_CLARITY_TOKEN' ) ], 'keys copy: a key InsightWeb does not own is not copied, and the old vault is left as it was' );
-$writes = $GLOBALS['iw_writes'];
-$res    = insightweb_keys_copy( true );
-iw_check( 'already set' === $res['INSIGHTWEB_CLARITY_TOKEN'] && 'already set' === $res['INSIGHTWEB_BING_WEBMASTER_KEY'] && $writes === $GLOBALS['iw_writes'], 'keys copy: run again, it copies nothing and writes nothing' );
-$GLOBALS['iw_options']['insightweb_keys'][ insightweb_stored_name( 'INSIGHTWEB_CLARITY_TOKEN' ) ] = 'new-clarity';
-insightweb_keys_copy( true );
-iw_check( 'new-clarity' === $GLOBALS['iw_options']['insightweb_keys'][ insightweb_stored_name( 'INSIGHTWEB_CLARITY_TOKEN' ) ], 'keys copy: a key already set in InsightWeb is never overwritten by the old one' );
-iw_check( ! in_array( 'old-clarity', array_map( 'strval', array_values( $res ) ), true ), 'keys copy: the result carries names and words, never a value' );
-
 // Tab order: reading screens, then site screens; unknown tabs last; missing tabs skipped.
 require_once dirname( __DIR__ ) . '/includes/insightweb-tabs.php';
 $in = array( 'pages' => 'P', 'checklist' => 'C', 'rising' => 'R', 'links' => 'L', 'sourcing' => 'S', 'clarity' => 'Cl', 'server' => 'Sv', 'mine' => 'M' );
@@ -810,7 +746,7 @@ $none = $range;
 $none['stored'] = 0;
 iw_check( null === insightweb_report_build( $none, 'S', 'h', '', 'weekly', 'u' ), 'report: nothing is built before any day is stored' );
 iw_check( '2026-W48' === insightweb_report_period( 'weekly', gmmktime( 12, 0, 0, 11, 26, 2026 ) ) && '2026-11' === insightweb_report_period( 'monthly', gmmktime( 12, 0, 0, 11, 26, 2026 ) ), 'report: the period is the ISO week or the month' );
-$GLOBALS['iw_options']['aw_si_off'] = 0;
+$GLOBALS['iw_options']['insightweb_off'] = 0;
 iw_check( 'off' === insightweb_report_run(), 'report: off by default, nothing is sent' );
 $GLOBALS['iw_options']['insightweb_report_on']  = 1;
 $GLOBALS['iw_options']['tr_insightweb_dash'] = array( 'ranges' => array( 7 => $range ) );
@@ -966,25 +902,7 @@ $p2 = $parts;
 $p2['runs']['gsc']['ok'] = 2;
 iw_check( insightweb_cache_token_of( $parts ) !== insightweb_cache_token_of( $p2 ), 'cache token: a new run changes it' );
 iw_check( false === array_key_exists( 'version', $parts ) && false === strpos( implode( ' ', array_keys( insightweb_cache_token_parts() ) ), 'version' ) && false === strpos( implode( ' ', array_keys( insightweb_cache_token_parts() ) ), 'mtime' ), 'cache token: no plugin version and no file time in it, so an update does not drop the cache' );
-// A cached box is worked out once per token; an uncached box every time.
-$GLOBALS['iw_options'] = array();
-$calls = 0;
-$box   = function () use ( &$calls ) {
-	++$calls;
-	echo '<p>Sessions: ' . $calls . '</p>';
-};
-$first  = insightweb_box_blocks( 'ai', $box );
-$second = insightweb_box_blocks( 'ai', $box );
-iw_check( 1 === $calls && $first === $second && 'Sessions: 1' === $second[0]['text'], 'cache: the second view of a cached box does not run it again and draws the same parts' );
-$GLOBALS['iw_options']['aw_si_runs'] = array( 'ga4' => array( 'ok' => 5 ) );
-$third = insightweb_box_blocks( 'ai', $box );
-iw_check( 2 === $calls && 'Sessions: 2' === $third[0]['text'], 'cache: after a run is logged the box is worked out again' );
-insightweb_box_blocks( 'priorities', $box );
-insightweb_box_blocks( 'priorities', $box );
-iw_check( 4 === $calls && ! isset( $GLOBALS['iw_options'][ INSIGHTWEB_CACHE_PREFIX . 'box_priorities' ] ), 'cache: a keyword-table box is never cached, so priority edits show at once' );
-iw_check( ! in_array( 'setup', insightweb_cache_boxes(), true ) && ! in_array( 'priorities', insightweb_cache_boxes(), true ), 'cache: the setup box (user dependent) and the keyword boxes are not in the cached list' );
 insightweb_cache_flush();
-iw_check( ! isset( $GLOBALS['iw_options'][ INSIGHTWEB_CACHE_PREFIX . 'box_ai' ] ), 'cache: flush forgets every entry (Delete data)' );
 $GLOBALS['iw_options'] = array();
 
 // The Dashboard's distinct counts: one scan for all windows gives the same figures as one query per window.

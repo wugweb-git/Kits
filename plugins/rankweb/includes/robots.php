@@ -45,7 +45,7 @@ function rankweb_directory_keep_indexed( $url ) {
 
 /** District × type page with too few listings to be worth indexing. */
 function rankweb_is_thin_directory_page() {
-	if ( ! function_exists( 'directoryweb_is_directory_view' ) || ! directoryweb_is_directory_view() || ! get_query_var( 'aw_dir_type' ) ) {
+	if ( ! function_exists( 'directoryweb_is_directory_view' ) || ! directoryweb_is_directory_view() || ! get_query_var( 'rankweb_dir_type' ) ) {
 		return false;
 	}
 	$place = directoryweb_current_place();
@@ -53,7 +53,7 @@ function rankweb_is_thin_directory_page() {
 		return false;
 	}
 	// Stored counts (places.php), the same numbers the sitemap uses — the page query's found_posts is not reliable here.
-	$type = (string) get_query_var( 'aw_dir_type' );
+	$type = (string) get_query_var( 'rankweb_dir_type' );
 	foreach ( directoryweb_place_counts()['pairs'] as $p ) {
 		if ( (string) $p[0] === (string) $place->code && $p[1] === $type ) {
 			return (int) $p[3] < RANKWEB_THIN_DISTRICT_TYPE && ! rankweb_directory_keep_indexed( directoryweb_directory_url( $place->slug, $type ) );
@@ -66,12 +66,12 @@ function rankweb_is_thin_directory_page() {
  * Owner, 24 Oct 2026: a Directory profile with no way to reach the organisation (no phone, WhatsApp, email, website or
  * social profile) is noindex (links followed) and out of the sitemap, so Google spends its crawl on profiles worth
  * indexing. It becomes indexable again by itself once a contact is added (enrichment, claim or edit). Profiles with
- * Search Console impressions stay indexed: their IDs are in the option aw_seo_keep_listings (first set from the
+ * Search Console impressions stay indexed: their IDs are in the option rankweb_seo_keep_listings (first set from the
  * Search Console export of 24 Oct 2026, 901 profiles; changed on RankWeb → Settings → Indexing).
  */
 function rankweb_listing_unreachable( $id ) {
 	$id = (int) $id;
-	if ( ! rankweb_is_type( get_post_type( $id ), 'listing' ) || in_array( $id, array_map( 'intval', (array) get_option( 'aw_seo_keep_listings', array() ) ), true ) ) {
+	if ( ! rankweb_is_type( get_post_type( $id ), 'listing' ) || in_array( $id, array_map( 'intval', (array) get_option( 'rankweb_seo_keep_listings', array() ) ), true ) ) {
 		return false;
 	}
 	$score = get_post_meta( $id, 'directoryweb_contact_score', true );
@@ -108,7 +108,7 @@ function rankweb_seo_fill_contact_scores() {
 		update_post_meta( (int) $id, 'directoryweb_contact_score', directoryweb_contact_score( (int) $id ) );
 	}
 }
-add_action( 'aw_seo_fill_daily', 'rankweb_seo_fill_contact_scores', 40 ); // the daily event of titles.php
+add_action( 'rankweb_seo_fill_daily', 'rankweb_seo_fill_contact_scores', 40 ); // the daily event of titles.php
 
 /** Whether the current view is an item or list kept out of search engines by a rule of its state. */
 function rankweb_seo_noindex_rule() {
@@ -222,7 +222,7 @@ add_filter(
 			return $url;
 		}
 		$closed      = rankweb_is_type( $obj->post_type, 'opportunity' ) && function_exists( 'kits_retention_state' ) && kits_retention_state( $obj );
-		$merged      = (int) get_post_meta( $obj->ID, 'aw_merged_into', true ) > 0; // a same-story duplicate (normally private already)
+		$merged      = (int) get_post_meta( $obj->ID, 'rankweb_merged_into', true ) > 0; // a same-story duplicate (normally private already)
 		$unreachable = rankweb_is_type( $obj->post_type, 'listing' ) && isset( rankweb_sitemap_unreachable_listings()[ (int) $obj->ID ] ); // noindex (above)
 		if ( '' === (string) $obj->post_name || $closed || $merged || $unreachable || in_array( (int) $obj->ID, rankweb_seo_preview_ids(), true ) ) {
 			return false;

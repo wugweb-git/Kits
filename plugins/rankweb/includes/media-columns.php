@@ -10,7 +10,7 @@
  *   photo, the site icon, and the source a favicon or logo belongs to. Sorting still goes through the core parent order.
  * - Optimisation: size, format and what is missing (no resized copies, over 300 KB, under 64 px).
  * Core list-table columns only: no custom CSS, no scripts. Read only; nothing is saved by this file.
- * Moved from the earlier Core plugin on 18 Nov 2026; loaded with or without Rank Math. Column keys (aw_file, aw_slug …) are
+ * Moved from the earlier Core plugin on 18 Nov 2026; loaded with or without Rank Math. Column keys (rankweb_file, rankweb_slug …) are
  * unchanged, so each user's hidden columns stay as they were.
  *
  * @package rankweb
@@ -24,14 +24,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 function rankweb_media_post_meta_uses() {
 	return array(
 		'_thumbnail_id'               => 'Featured image',
-		'aw_source_image_att'         => 'Source image',
-		'aw_doc_preview'              => 'Document preview',
-		'aw_file_id'                  => 'Hosted file',
-		'aw_press_logo'               => 'Press logo',
-		'aw_org_logo'                 => 'Organisation logo',
-		'aw_c_logo'                   => 'Campaign logo',
-		'aw_claim_logo'               => 'Claim logo',
-		'aw_banner_image'             => 'Banner',
+		'rankweb_source_image_att'         => 'Source image',
+		'rankweb_doc_preview'              => 'Document preview',
+		'rankweb_file_id'                  => 'Hosted file',
+		'rankweb_press_logo'               => 'Press logo',
+		'rankweb_org_logo'                 => 'Organisation logo',
+		'rankweb_c_logo'                   => 'Campaign logo',
+		'rankweb_claim_logo'               => 'Claim logo',
+		'rankweb_banner_image'             => 'Banner',
 		'rank_math_facebook_image_id' => 'Social image',
 		'kits_og_image'               => 'Share image',
 	);
@@ -40,10 +40,10 @@ function rankweb_media_post_meta_uses() {
 /** Term meta keys that hold an attachment ID, with the words shown for each. */
 function rankweb_media_term_meta_uses() {
 	return array(
-		'aw_category_card'            => 'Category card',
-		'aw_category_image'           => 'Category photo',
-		'aw_category_image_id'        => 'Category photo',
-		'aw_tag_icon'                 => 'Tag icon',
+		'rankweb_category_card'            => 'Category card',
+		'rankweb_category_image'           => 'Category photo',
+		'rankweb_category_image_id'        => 'Category photo',
+		'rankweb_tag_icon'                 => 'Tag icon',
 		'rank_math_facebook_image_id' => 'Social image',
 	);
 }
@@ -129,16 +129,16 @@ add_filter(
 	'manage_media_columns',
 	function ( $columns ) {
 		$ours   = array(
-			'aw_file'      => isset( $columns['title'] ) ? $columns['title'] : 'File',
-			'aw_slug'      => 'Slug',
-			'aw_caption'   => 'SEO title',
-			'aw_desc'      => 'SEO description',
-			'aw_keyphrase' => 'Focus keyphrase',
-			'aw_context'   => 'Image context',
-			'aw_parent'    => 'Uploaded to',
-			'aw_opt'       => 'Optimisation',
+			'rankweb_file'      => isset( $columns['title'] ) ? $columns['title'] : 'File',
+			'rankweb_slug'      => 'Slug',
+			'rankweb_caption'   => 'SEO title',
+			'rankweb_desc'      => 'SEO description',
+			'rankweb_keyphrase' => 'Focus keyphrase',
+			'rankweb_context'   => 'Image context',
+			'rankweb_parent'    => 'Uploaded to',
+			'rankweb_opt'       => 'Optimisation',
 		);
-		$order  = array( 'cb', 'aw_file', 'rank_math_image_title', 'taxonomy-' . ( function_exists( 'kits_media_group_taxonomy' ) ? kits_media_group_taxonomy() : ( defined( 'KITS_MEDIA_GROUP' ) ? KITS_MEDIA_GROUP : 'kits_media_group' ) ), 'aw_slug', 'aw_caption', 'aw_desc', 'aw_keyphrase', 'rank_math_image_alt', 'aw_context', 'aw_parent', 'aw_opt', 'date' );
+		$order  = array( 'cb', 'rankweb_file', 'rank_math_image_title', 'taxonomy-' . ( function_exists( 'kits_media_group_taxonomy' ) ? kits_media_group_taxonomy() : ( defined( 'KITS_MEDIA_GROUP' ) ? KITS_MEDIA_GROUP : 'kits_media_group' ) ), 'rankweb_slug', 'rankweb_caption', 'rankweb_desc', 'rankweb_keyphrase', 'rank_math_image_alt', 'rankweb_context', 'rankweb_parent', 'rankweb_opt', 'date' );
 		$remove = array( 'title', 'author', 'imgoptm', 'parent' );
 		$out    = array();
 		foreach ( $order as $key ) {
@@ -161,8 +161,8 @@ add_filter(
 add_filter(
 	'manage_upload_sortable_columns',
 	function ( $columns ) {
-		$columns['aw_parent'] = 'parent';
-		$columns['aw_file']   = 'title';
+		$columns['rankweb_parent'] = 'parent';
+		$columns['rankweb_file']   = 'title';
 		return $columns;
 	}
 );
@@ -171,7 +171,7 @@ add_filter(
 add_filter(
 	'list_table_primary_column',
 	function ( $default, $screen_id ) {
-		return 'upload' === $screen_id ? 'aw_file' : $default;
+		return 'upload' === $screen_id ? 'rankweb_file' : $default;
 	},
 	10,
 	2
@@ -180,14 +180,14 @@ add_filter(
 add_action(
 	'manage_media_custom_column',
 	function ( $column, $post_id ) {
-		if ( ! in_array( $column, array( 'aw_file', 'aw_slug', 'aw_caption', 'aw_desc', 'aw_keyphrase', 'aw_context', 'aw_parent', 'aw_opt' ), true ) ) {
+		if ( ! in_array( $column, array( 'rankweb_file', 'rankweb_slug', 'rankweb_caption', 'rankweb_desc', 'rankweb_keyphrase', 'rankweb_context', 'rankweb_parent', 'rankweb_opt' ), true ) ) {
 			return;
 		}
 		$post = get_post( $post_id );
 		if ( ! $post ) {
 			return;
 		}
-		if ( 'aw_file' === $column ) {
+		if ( 'rankweb_file' === $column ) {
 			// WordPress's own File cell (thumbnail, name link, states) without the file-name line, which the Slug column repeats.
 			if ( isset( $GLOBALS['wp_list_table'] ) && is_object( $GLOBALS['wp_list_table'] ) && method_exists( $GLOBALS['wp_list_table'], 'column_title' ) ) {
 				ob_start();
@@ -199,26 +199,26 @@ add_action(
 			}
 			return;
 		}
-		if ( 'aw_slug' === $column ) {
+		if ( 'rankweb_slug' === $column ) {
 			echo esc_html( $post->post_name );
 			return;
 		}
-		if ( 'aw_caption' === $column ) {
+		if ( 'rankweb_caption' === $column ) {
 			$caption = trim( wp_strip_all_tags( (string) $post->post_excerpt ) );
 			echo '' !== $caption ? esc_html( $caption ) : '—';
 			return;
 		}
-		if ( 'aw_desc' === $column ) {
+		if ( 'rankweb_desc' === $column ) {
 			$desc = trim( wp_strip_all_tags( (string) $post->post_content ) );
 			echo '' !== $desc ? esc_html( $desc ) : '—';
 			return;
 		}
-		if ( 'aw_keyphrase' === $column ) {
+		if ( 'rankweb_keyphrase' === $column ) {
 			$phrase = trim( (string) get_post_meta( $post_id, 'kits_image_keyphrase', true ) );
 			echo '' !== $phrase ? esc_html( $phrase ) : '—';
 			return;
 		}
-		if ( 'aw_context' === $column ) {
+		if ( 'rankweb_context' === $column ) {
 			$ctx = trim( wp_strip_all_tags( (string) get_post_meta( $post_id, 'kits_image_context', true ) ) );
 			echo '' !== $ctx ? esc_html( $ctx ) : '—';
 			return;
@@ -229,7 +229,7 @@ add_action(
 			'pages' => array(),
 			'kw'    => '',
 		);
-		if ( 'aw_parent' === $column ) {
+		if ( 'rankweb_parent' === $column ) {
 			if ( isset( $GLOBALS['wp_list_table'] ) && is_object( $GLOBALS['wp_list_table'] ) && method_exists( $GLOBALS['wp_list_table'], 'column_parent' ) ) {
 				$GLOBALS['wp_list_table']->column_parent( $post );
 			} elseif ( (int) $post->post_parent > 0 ) {

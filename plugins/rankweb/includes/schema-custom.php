@@ -4,7 +4,7 @@
  * (docs/org/rankweb-org-plan.md (Appendix B), D). Rank Math keeps a custom-schema builder for Pro; this is RankWeb's version.
  *
  * On an item of a schema post type, a "Custom schema" box (a classic meta box; the block editor hides it) holds:
- * - a JSON-LD block: one object, a list of objects, or a { "@graph": [ … ] }. RankWeb_Schema (class-aw-schema.php) checks it
+ * - a JSON-LD block: one object, a list of objects, or a { "@graph": [ … ] }. RankWeb_Schema (class-rankweb-schema.php) checks it
  *   on save; a broken block is not saved and the reason is shown. Each node is given a stable @id and added to Rank
  *   Math's graph, alongside the node RankWeb already builds for the item.
  * - Speakable CSS selectors, added to the page as a SpeakableSpecification.
@@ -25,12 +25,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-schema.php';
+require_once __DIR__ . '/class-rankweb-schema.php';
 
-const RANKWEB_SCHEMA_JSONLD_META    = '_aw_jsonld';
-const RANKWEB_SCHEMA_SPEAKABLE_META = '_aw_speakable';
-const RANKWEB_SCHEMA_ABOUT_META     = '_aw_schema_about';
-const RANKWEB_SCHEMA_MENTIONS_META  = '_aw_schema_mentions';
+const RANKWEB_SCHEMA_JSONLD_META    = '_rankweb_jsonld';
+const RANKWEB_SCHEMA_SPEAKABLE_META = '_rankweb_speakable';
+const RANKWEB_SCHEMA_ABOUT_META     = '_rankweb_schema_about';
+const RANKWEB_SCHEMA_MENTIONS_META  = '_rankweb_schema_mentions';
 
 /** The post types that get the custom-schema box (the setting; empty: none). */
 function rankweb_schema_custom_types(): array {
@@ -59,7 +59,7 @@ add_action(
 			return;
 		}
 		add_meta_box(
-			'aw-schema-custom',
+			'rankweb-schema-custom',
 			__( 'Custom schema (JSON-LD)', 'rankweb' ),
 			'rankweb_schema_custom_box',
 			$post_type,
@@ -79,10 +79,10 @@ add_action(
  */
 function rankweb_schema_custom_box( WP_Post $post ): void {
 	$id = (int) $post->ID;
-	wp_nonce_field( 'aw_schema_custom_' . $id, 'aw_schema_custom_nonce' );
-	$err = get_transient( 'aw_seo_schema_err_' . $id );
+	wp_nonce_field( 'rankweb_schema_custom_' . $id, 'rankweb_schema_custom_nonce' );
+	$err = get_transient( 'rankweb_seo_schema_err_' . $id );
 	if ( is_string( $err ) && '' !== $err ) {
-		delete_transient( 'aw_seo_schema_err_' . $id );
+		delete_transient( 'rankweb_seo_schema_err_' . $id );
 		echo '<div class="notice notice-error inline"><p>' . esc_html( $err ) . '</p></div>';
 	}
 	$note = get_transient( 'rankweb_schema_note_' . $id );
@@ -90,18 +90,18 @@ function rankweb_schema_custom_box( WP_Post $post ): void {
 		delete_transient( 'rankweb_schema_note_' . $id );
 		echo '<div class="notice notice-success inline"><p>' . esc_html( $note ) . '</p></div>';
 	}
-	echo '<p><label for="aw-jsonld"><strong>' . esc_html__( 'JSON-LD', 'rankweb' ) . '</strong></label><br>';
+	echo '<p><label for="rankweb-jsonld"><strong>' . esc_html__( 'JSON-LD', 'rankweb' ) . '</strong></label><br>';
 	echo '<span class="description">' . esc_html__( 'One object, a list of objects, or a { "@graph": [ … ] }. Added to the page\'s schema. Checked when you save.', 'rankweb' ) . '</span></p>';
-	echo '<textarea id="aw-jsonld" name="aw_jsonld" rows="10" class="large-text code" spellcheck="false">' . esc_textarea( (string) get_post_meta( $id, RANKWEB_SCHEMA_JSONLD_META, true ) ) . '</textarea>';
+	echo '<textarea id="rankweb-jsonld" name="rankweb_jsonld" rows="10" class="large-text code" spellcheck="false">' . esc_textarea( (string) get_post_meta( $id, RANKWEB_SCHEMA_JSONLD_META, true ) ) . '</textarea>';
 
-	echo '<p><label for="aw-speakable"><strong>' . esc_html__( 'Speakable (CSS selectors)', 'rankweb' ) . '</strong></label><br>';
+	echo '<p><label for="rankweb-speakable"><strong>' . esc_html__( 'Speakable (CSS selectors)', 'rankweb' ) . '</strong></label><br>';
 	echo '<span class="description">' . esc_html__( 'One CSS selector per line (for example .entry-title or .lead). Added as SpeakableSpecification.', 'rankweb' ) . '</span></p>';
-	echo '<textarea id="aw-speakable" name="aw_speakable" rows="3" class="large-text code">' . esc_textarea( implode( "\n", (array) get_post_meta( $id, RANKWEB_SCHEMA_SPEAKABLE_META, true ) ) ) . '</textarea>';
+	echo '<textarea id="rankweb-speakable" name="rankweb_speakable" rows="3" class="large-text code">' . esc_textarea( implode( "\n", (array) get_post_meta( $id, RANKWEB_SCHEMA_SPEAKABLE_META, true ) ) ) . '</textarea>';
 
-	echo '<div style="display:flex;gap:1em;flex-wrap:wrap"><div style="flex:1;min-width:14em"><p><label for="aw-schema-about"><strong>' . esc_html__( 'About', 'rankweb' ) . '</strong></label><br><span class="description">' . esc_html__( 'Names or URLs, one per line.', 'rankweb' ) . '</span></p>';
-	echo '<textarea id="aw-schema-about" name="aw_schema_about" rows="3" class="large-text code">' . esc_textarea( implode( "\n", (array) get_post_meta( $id, RANKWEB_SCHEMA_ABOUT_META, true ) ) ) . '</textarea></div>';
-	echo '<div style="flex:1;min-width:14em"><p><label for="aw-schema-mentions"><strong>' . esc_html__( 'Mentions', 'rankweb' ) . '</strong></label><br><span class="description">' . esc_html__( 'Names or URLs, one per line.', 'rankweb' ) . '</span></p>';
-	echo '<textarea id="aw-schema-mentions" name="aw_schema_mentions" rows="3" class="large-text code">' . esc_textarea( implode( "\n", (array) get_post_meta( $id, RANKWEB_SCHEMA_MENTIONS_META, true ) ) ) . '</textarea></div></div>';
+	echo '<div style="display:flex;gap:1em;flex-wrap:wrap"><div style="flex:1;min-width:14em"><p><label for="rankweb-schema-about"><strong>' . esc_html__( 'About', 'rankweb' ) . '</strong></label><br><span class="description">' . esc_html__( 'Names or URLs, one per line.', 'rankweb' ) . '</span></p>';
+	echo '<textarea id="rankweb-schema-about" name="rankweb_schema_about" rows="3" class="large-text code">' . esc_textarea( implode( "\n", (array) get_post_meta( $id, RANKWEB_SCHEMA_ABOUT_META, true ) ) ) . '</textarea></div>';
+	echo '<div style="flex:1;min-width:14em"><p><label for="rankweb-schema-mentions"><strong>' . esc_html__( 'Mentions', 'rankweb' ) . '</strong></label><br><span class="description">' . esc_html__( 'Names or URLs, one per line.', 'rankweb' ) . '</span></p>';
+	echo '<textarea id="rankweb-schema-mentions" name="rankweb_schema_mentions" rows="3" class="large-text code">' . esc_textarea( implode( "\n", (array) get_post_meta( $id, RANKWEB_SCHEMA_MENTIONS_META, true ) ) ) . '</textarea></div></div>';
 
 	// Import from a URL and the Dataset starter. No inner form (forms cannot nest: its action and _wpnonce fields would
 	// join the post form and break Update). Both are part of the item's save instead; the buttons are plain submit
@@ -127,10 +127,10 @@ function rankweb_schema_custom_box( WP_Post $post ): void {
 add_action(
 	'save_post',
 	function ( $post_id ) {
-		if ( ! isset( $_POST['aw_schema_custom_nonce'] ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
+		if ( ! isset( $_POST['rankweb_schema_custom_nonce'] ) || wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) ) {
 			return;
 		}
-		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['aw_schema_custom_nonce'] ) ), 'aw_schema_custom_' . $post_id ) || ! current_user_can( 'edit_post', (int) $post_id ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['rankweb_schema_custom_nonce'] ) ), 'rankweb_schema_custom_' . $post_id ) || ! current_user_can( 'edit_post', (int) $post_id ) ) {
 			return;
 		}
 		// Once per item per request: another save_post handler may save the same item again (wp_update_post), and a
@@ -141,20 +141,20 @@ add_action(
 		}
 		$done[ $post_id ] = true;
 		// JSON-LD: checked, and only saved when it is good; a bad block is kept in a notice and the stored value is left.
-		$raw    = isset( $_POST['aw_jsonld'] ) ? trim( (string) wp_unslash( $_POST['aw_jsonld'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-LD text, validated by RankWeb_Schema::parse() below and never echoed unescaped
+		$raw    = isset( $_POST['rankweb_jsonld'] ) ? trim( (string) wp_unslash( $_POST['rankweb_jsonld'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-LD text, validated by RankWeb_Schema::parse() below and never echoed unescaped
 		$parsed = RankWeb_Schema::parse( $raw );
 		if ( '' !== $parsed['error'] ) {
 			/* translators: %s: the JSON error. */
-			set_transient( 'aw_seo_schema_err_' . $post_id, sprintf( __( 'The custom JSON-LD was not saved: %s', 'rankweb' ), $parsed['error'] ), 2 * MINUTE_IN_SECONDS );
+			set_transient( 'rankweb_seo_schema_err_' . $post_id, sprintf( __( 'The custom JSON-LD was not saved: %s', 'rankweb' ), $parsed['error'] ), 2 * MINUTE_IN_SECONDS );
 		} elseif ( '' === $raw ) {
 			delete_post_meta( $post_id, RANKWEB_SCHEMA_JSONLD_META );
 		} else {
 			update_post_meta( $post_id, RANKWEB_SCHEMA_JSONLD_META, $raw );
 		}
 		foreach ( array(
-			RANKWEB_SCHEMA_SPEAKABLE_META => 'aw_speakable',
-			RANKWEB_SCHEMA_ABOUT_META     => 'aw_schema_about',
-			RANKWEB_SCHEMA_MENTIONS_META  => 'aw_schema_mentions',
+			RANKWEB_SCHEMA_SPEAKABLE_META => 'rankweb_speakable',
+			RANKWEB_SCHEMA_ABOUT_META     => 'rankweb_schema_about',
+			RANKWEB_SCHEMA_MENTIONS_META  => 'rankweb_schema_mentions',
 		) as $meta => $field ) {
 			$list = isset( $_POST[ $field ] ) ? rankweb_schema_lines( wp_unslash( $_POST[ $field ] ) ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each line sanitized in rankweb_schema_lines()
 			if ( $list ) {
@@ -166,7 +166,7 @@ add_action(
 		// The Dataset starter or an import (only when its own button was clicked) replaces the JSON-LD saved above.
 		if ( isset( $_POST['rankweb_schema_dataset'] ) ) {
 			update_post_meta( $post_id, RANKWEB_SCHEMA_JSONLD_META, RankWeb_Schema::dataset_template() );
-			delete_transient( 'aw_seo_schema_err_' . $post_id ); // what was typed in the box is replaced either way
+			delete_transient( 'rankweb_seo_schema_err_' . $post_id ); // what was typed in the box is replaced either way
 			set_transient( 'rankweb_schema_note_' . $post_id, __( 'Dataset template filled in. Complete it and Update the item.', 'rankweb' ), 2 * MINUTE_IN_SECONDS );
 		} elseif ( isset( $_POST['rankweb_schema_import'] ) ) {
 			$url = isset( $_POST['rankweb_schema_import_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['rankweb_schema_import_url'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- esc_url_raw() is the sanitizer
@@ -186,8 +186,8 @@ add_action(
  * @param string $msg Message.
  */
 function rankweb_schema_error( int $id, string $msg ): void {
-	$prev = get_transient( 'aw_seo_schema_err_' . $id );
-	set_transient( 'aw_seo_schema_err_' . $id, ( is_string( $prev ) && '' !== $prev ? $prev . ' ' : '' ) . $msg, 2 * MINUTE_IN_SECONDS );
+	$prev = get_transient( 'rankweb_seo_schema_err_' . $id );
+	set_transient( 'rankweb_seo_schema_err_' . $id, ( is_string( $prev ) && '' !== $prev ? $prev . ' ' : '' ) . $msg, 2 * MINUTE_IN_SECONDS );
 }
 
 /* ---------- Import from a URL ---------- */
@@ -217,7 +217,7 @@ function rankweb_schema_import( int $id, string $url ): void {
 		rankweb_schema_error( $id, __( 'No JSON-LD was found on that page.', 'rankweb' ) );
 		return;
 	}
-	delete_transient( 'aw_seo_schema_err_' . $id ); // what was typed in the box is replaced by the import
+	delete_transient( 'rankweb_seo_schema_err_' . $id ); // what was typed in the box is replaced by the import
 	update_post_meta( $id, RANKWEB_SCHEMA_JSONLD_META, (string) wp_json_encode( 1 === count( $nodes ) ? $nodes[0] : array( '@graph' => $nodes ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
 	/* translators: %d: number of nodes. */
 	set_transient( 'rankweb_schema_note_' . $id, sprintf( _n( 'Imported %d node and saved it. Review it below.', 'Imported %d nodes and saved them. Review them below.', count( $nodes ), 'rankweb' ), count( $nodes ) ), 2 * MINUTE_IN_SECONDS );
@@ -241,7 +241,7 @@ add_filter(
 			$n      = 0;
 			foreach ( RankWeb_Schema::with_ids( $parsed['nodes'], $base ) as $node ) {
 				++$n;
-				$data[ 'aw_custom_' . $n ] = $node;
+				$data[ 'rankweb_custom_' . $n ] = $node;
 			}
 		}
 

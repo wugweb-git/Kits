@@ -2,10 +2,10 @@
 /**
  * Internal links, phase 3: the anchor mix (docs/org/rankweb-org-plan.md (Appendix A)).
  *
- * - Every link recorded in {prefix}aw_links gets an anchor type (RankWeb_Anchor, class-aw-anchor.php): exact, partial,
+ * - Every link recorded in {prefix}rankweb_links gets an anchor type (RankWeb_Anchor, class-rankweb-anchor.php): exact, partial,
  *   branded, generic, naked, image, long_tail or other. The type is written with the row (rankweb_link_store()).
  * - For each target the share of each type is worked out from those rows by the audit (link-audit.php) and kept in the
- *   transient aw_seo_anchor_mix. RankWeb → Internal links → Anchor mix lists the targets with their shares and warns when
+ *   transient rankweb_seo_anchor_mix. RankWeb → Internal links → Anchor mix lists the targets with their shares and warns when
  *   exact match goes over its limit (default 20%) or any other type goes over its limit (default 60%). A target with
  *   fewer links than the minimum (default 5) gets no warning.
  * - The auto-linker reads that snapshot (one transient read, no query per keyword): before it links a keyword it asks
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-anchor.php';
+require_once __DIR__ . '/class-rankweb-anchor.php';
 
 /** The limits as RankWeb_Anchor::mix() reads them. */
 function rankweb_anchor_limits(): array {
@@ -96,13 +96,13 @@ function rankweb_anchor_snapshot( bool $build = false ): array {
 	if ( null !== $memo ) {
 		return $memo;
 	}
-	$hit = get_transient( 'aw_seo_anchor_mix' );
+	$hit = get_transient( 'rankweb_seo_anchor_mix' );
 	if ( ! is_array( $hit ) ) {
 		if ( ! $build ) {
 			return array(); // not remembered: nothing is refused (and not kept, so a build later in the request is read)
 		}
 		$hit = rankweb_anchor_counts();
-		set_transient( 'aw_seo_anchor_mix', $hit, 2 * DAY_IN_SECONDS );
+		set_transient( 'rankweb_seo_anchor_mix', $hit, 2 * DAY_IN_SECONDS );
 	}
 	$memo = $hit;
 	return $hit;
@@ -111,7 +111,7 @@ function rankweb_anchor_snapshot( bool $build = false ): array {
 /** Build the snapshot again (the audit) and count the targets over a limit. */
 function rankweb_anchor_rebuild(): array {
 	$counts = rankweb_anchor_counts();
-	set_transient( 'aw_seo_anchor_mix', $counts, 2 * DAY_IN_SECONDS );
+	set_transient( 'rankweb_seo_anchor_mix', $counts, 2 * DAY_IN_SECONDS );
 	$limits = rankweb_anchor_limits();
 	$warn   = 0;
 	foreach ( $counts as $c ) {
@@ -272,7 +272,7 @@ function rankweb_anchor_screen(): void {
 		$cells[]      = $cell;
 	}
 	rankweb_seo_extras_simple_table(
-		'aw-anchor-mix',
+		'rankweb-anchor-mix',
 		$cols,
 		$cells,
 		array(

@@ -19,7 +19,7 @@
  * the entry Rank Math would print as a separate node is removed (one graph, no duplicates). When an editor changes
  * the entry in Rank Math's Schema tab, the changed properties are put on the page's node (the editor wins); an entry
  * the editor deleted is not added back. Entries are written when a Page is saved and in bulk with
- * `wp aw-seo rank-math-schema [--dry-run] [--type=<post types>]
+ * `wp rankweb-seo rank-math-schema [--dry-run] [--type=<post types>]
  * [--offset=N] [--limit=N]` (the Directory is written in batches).
  *
  * An item that already holds a schema entry added in Rank Math by an editor (not this plugin's) gets none from here:
@@ -45,7 +45,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Post meta holding the meta_id of the entry this plugin wrote (Rank Math updates entries in place, keeping it). */
-const RANKWEB_RM_SCHEMA_MID = '_aw_rm_schema_mid';
+const RANKWEB_RM_SCHEMA_MID = '_rankweb_rm_schema_mid';
 
 /**
  * The schema.org type of a Page, '' for none.
@@ -77,7 +77,7 @@ function rankweb_rm_page_schema_type( $id ) {
 // RANKWEB_RM_SCHEMA_TYPES: RankWeb → Settings (settings.php).
 
 /** Post meta set when this plugin wrote Rank Math's "no schema" flag (a closed Opportunity). */
-const RANKWEB_RM_SCHEMA_OFF = '_aw_rm_schema_off';
+const RANKWEB_RM_SCHEMA_OFF = '_rankweb_rm_schema_off';
 
 /**
  * The schema.org type of an item: the type of its own live node; '' for none. A Directory listing that is several
@@ -368,7 +368,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	 * : At most n items (a batch of the Directory).
 	 */
 	WP_CLI::add_command(
-		'aw-seo rank-math-schema',
+		'rankweb-seo rank-math-schema',
 		function ( $args, $assoc ) {
 			$dry   = ! empty( $assoc['dry-run'] );
 			$types = array_intersect( isset( $assoc['type'] ) ? explode( ',', $assoc['type'] ) : RANKWEB_RM_SCHEMA_TYPES, RANKWEB_RM_SCHEMA_TYPES );

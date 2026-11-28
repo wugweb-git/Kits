@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_PSI_CRON   = 'aw_si_psi';
-const INSIGHTWEB_SI_PSI_MORE   = 'aw_si_psi_more';
-const INSIGHTWEB_SI_PSI_QUEUE  = 'aw_si_psi_queue';
+const INSIGHTWEB_SI_PSI_CRON   = 'insightweb_psi';
+const INSIGHTWEB_SI_PSI_MORE   = 'insightweb_psi_more';
+const INSIGHTWEB_SI_PSI_QUEUE  = 'insightweb_psi_queue';
 const INSIGHTWEB_SI_PSI_BUDGET = 25; // Seconds: no new call starts after this, so a run stays inside host time limits.
 // INSIGHTWEB_SI_PSI_FLAG: RankWeb → Settings (settings.php).
 
@@ -149,7 +149,7 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 					)
 				);
 			} catch ( Throwable $e ) {
-				return new WP_Error( 'aw_si_psi', $e->getMessage() );
+				return new WP_Error( 'insightweb_psi', $e->getMessage() );
 			}
 		}
 	);
@@ -174,7 +174,7 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 		}
 		if ( 200 !== (int) wp_remote_retrieve_response_code( $http ) ) {
 			/* translators: 1: Site Kit's problem, 2: HTTP status. */
-			return new WP_Error( 'aw_si_psi', sprintf( __( '%1$s The PageSpeed API answered %2$d.', 'insightweb' ), $resp->get_error_message(), (int) wp_remote_retrieve_response_code( $http ) ) );
+			return new WP_Error( 'insightweb_psi', sprintf( __( '%1$s The PageSpeed API answered %2$d.', 'insightweb' ), $resp->get_error_message(), (int) wp_remote_retrieve_response_code( $http ) ) );
 		}
 		$resp = json_decode( (string) wp_remote_retrieve_body( $http ), true );
 	}
@@ -182,12 +182,12 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 		return $resp;
 	}
 	$fig = insightweb_si_psi_figures( $resp );
-	return null === $fig['score'] ? new WP_Error( 'aw_si_psi', __( 'PageSpeed returned no performance score.', 'insightweb' ) ) : $fig;
+	return null === $fig['score'] ? new WP_Error( 'insightweb_psi', __( 'PageSpeed returned no performance score.', 'insightweb' ) ) : $fig;
 }
 
 /** Start this week's queue: every key page, mobile and desktop. */
 function insightweb_si_psi_start(): void {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
 		return;
 	}
 	$q = get_option( INSIGHTWEB_SI_PSI_QUEUE );
@@ -221,7 +221,7 @@ function insightweb_si_psi_start(): void {
  */
 function insightweb_si_psi_step(): array {
 	$q = get_option( INSIGHTWEB_SI_PSI_QUEUE );
-	if ( ! is_array( $q ) || empty( $q['todo'] ) || get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
+	if ( ! is_array( $q ) || empty( $q['todo'] ) || get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
 		return is_array( $q ) ? $q : array();
 	}
 	// The next step is booked before any call (25 Oct 2026): a step the host's time limit cuts off mid-call never reached

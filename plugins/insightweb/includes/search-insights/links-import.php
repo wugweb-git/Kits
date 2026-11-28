@@ -6,7 +6,7 @@
  * - Top linking sites (Site, Linking pages, Target pages): one row per site; the export names no linked page, so the
  *   home page is used and the note says so.
  * - Top linked pages (Target page, Incoming links, Linking sites): no linking site, so not link rows; kept as a
- *   summary (option aw_si_links_gsc_pages) shown above the list.
+ *   summary (option insightweb_links_gsc_pages) shown above the list.
  * - Latest links or More sample links (Linking page, Last crawled): one row per linking page, last seen = last crawled.
  * - A list: linking page or site, and optional linked page, anchor, links, DR.
  *
@@ -21,9 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_LINK_DR_OPTION    = 'aw_si_link_dr';         // domain => [DR 0–100, Y-m-d read]
-const INSIGHTWEB_SI_LINK_PAGES_OPTION = 'aw_si_links_gsc_pages'; // [ day, rows: [ [url, links, sites], … ] ]
-const INSIGHTWEB_SI_LINK_READS_OPTION = 'aw_si_links_imports';   // source => [ time of the import, rows, day read ]
+const INSIGHTWEB_SI_LINK_DR_OPTION    = 'insightweb_link_dr';         // domain => [DR 0–100, Y-m-d read]
+const INSIGHTWEB_SI_LINK_PAGES_OPTION = 'insightweb_links_gsc_pages'; // [ day, rows: [ [url, links, sites], … ] ]
+const INSIGHTWEB_SI_LINK_READS_OPTION = 'insightweb_links_imports';   // source => [ time of the import, rows, day read ]
 const INSIGHTWEB_SI_LINK_MAX_ROWS     = 2000;                    // per import
 const INSIGHTWEB_SI_LINK_MAX_BYTES    = 2097152;                 // 2 MB per file or paste
 
@@ -281,35 +281,35 @@ function insightweb_si_links_import_form(): void {
 	$today = wp_date( 'Y-m-d' );
 	echo '<h2>' . esc_html__( 'Import links', 'insightweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Search Console has no links API: export a table from Search Console → Links (Top linking sites, Top linked pages, or Export external links → Latest links) and upload the CSV or paste it here. A list of your own works too: a header row with Linking page or Site, and Linked page, Anchor, Links or DR when you have them. DR is Ahrefs\' Domain Rating typed by hand from its free checker; no Ahrefs data is fetched.', 'insightweb' ) . '</p>';
-	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_links_import">';
-	wp_nonce_field( 'aw_si_links_import' );
+	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_links_import">';
+	wp_nonce_field( 'insightweb_links_import' );
 	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="aw-si-li-source">' . esc_html__( 'Source', 'insightweb' ) . '</label></th><td><select id="aw-si-li-source" name="source">';
+	echo '<tr><th scope="row"><label for="insightweb-li-source">' . esc_html__( 'Source', 'insightweb' ) . '</label></th><td><select id="insightweb-li-source" name="source">';
 	foreach ( insightweb_si_links_import_sources() as $k => $label ) {
 		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $label ) . '</option>';
 	}
 	echo '</select></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-li-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="aw-si-li-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"><p class="description">' . esc_html__( 'First and last seen for rows without a date of their own.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-li-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label></th><td><input type="file" id="aw-si-li-file" name="file" accept=".csv,.txt,text/csv,text/plain"><p class="description">' . esc_html__( 'Up to 2 MB and 2,000 rows. Read once, then deleted.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-li-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label></th><td><textarea id="aw-si-li-paste" name="paste" rows="6" class="large-text code" placeholder="Site,Linking pages,Target pages&#10;example.org,3,1"></textarea></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-li-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-li-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"><p class="description">' . esc_html__( 'First and last seen for rows without a date of their own.', 'insightweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-li-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label></th><td><input type="file" id="insightweb-li-file" name="file" accept=".csv,.txt,text/csv,text/plain"><p class="description">' . esc_html__( 'Up to 2 MB and 2,000 rows. Read once, then deleted.', 'insightweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="insightweb-li-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label></th><td><textarea id="insightweb-li-paste" name="paste" rows="6" class="large-text code" placeholder="Site,Linking pages,Target pages&#10;example.org,3,1"></textarea></td></tr>';
 	echo '</tbody></table>';
 	submit_button( __( 'Import links', 'insightweb' ), 'secondary' );
 	echo '</form>';
 }
 
 add_action(
-	'admin_post_aw_si_links_import',
+	'admin_post_insightweb_links_import',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_links_import' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_links_import' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$back = insightweb_si_return_url( 'links' );
 		$fail = function ( string $msg ) use ( $back ) {
-			set_transient( 'aw_si_links_import_' . get_current_user_id(), array( 'error' => $msg ), 5 * MINUTE_IN_SECONDS );
+			set_transient( 'insightweb_links_import_' . get_current_user_id(), array( 'error' => $msg ), 5 * MINUTE_IN_SECONDS );
 			wp_safe_redirect( add_query_arg( 'links_imported', 1, $back ) );
 			exit;
 		};
-		if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+		if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() ) {
 			$fail( __( 'Search Insights is off (its data was deleted), so nothing was stored. Settings → Run the daily update starts it again.', 'insightweb' ) );
 		}
 		$sources = insightweb_si_links_import_sources();
@@ -350,7 +350,7 @@ add_action(
 		/* translators: 1: source, 2: date read. */
 		$source = sprintf( __( '%1$s, read %2$s', 'insightweb' ), $sources[ $src ], wp_date( 'j M Y', (int) strtotime( $day . ' 12:00:00' ) ) );
 		$res    = insightweb_si_links_import_store( insightweb_si_links_import_parse( $raw, home_url( '/' ), $source, $day, $today ), $sources[ $src ], $day );
-		set_transient( 'aw_si_links_import_' . get_current_user_id(), $res, 5 * MINUTE_IN_SECONDS );
+		set_transient( 'insightweb_links_import_' . get_current_user_id(), $res, 5 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( add_query_arg( 'links_imported', 1, $back ) );
 		exit;
 	}
@@ -361,11 +361,11 @@ function insightweb_si_links_import_notice(): void {
 	if ( ! isset( $_GET['links_imported'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		return;
 	}
-	$r = get_transient( 'aw_si_links_import_' . get_current_user_id() );
+	$r = get_transient( 'insightweb_links_import_' . get_current_user_id() );
 	if ( ! is_array( $r ) ) {
 		return;
 	}
-	delete_transient( 'aw_si_links_import_' . get_current_user_id() );
+	delete_transient( 'insightweb_links_import_' . get_current_user_id() );
 	if ( '' !== (string) ( $r['error'] ?? '' ) ) {
 		wp_admin_notice( esc_html( (string) $r['error'] ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
 		return;

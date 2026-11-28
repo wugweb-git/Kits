@@ -4,7 +4,7 @@
  * (WordPress.org wants a project prefix of four or more characters). Stored names (options, meta, hooks, cron events,
  * REST routes) are not functions and keep their names.
  *
- * Usage: php plugins/insightweb/tests/no-aw-functions-test.php
+ * Usage: php plugins/insightweb/tests/no-legacy-prefix-test.php
  *
  * @package insightweb
  */

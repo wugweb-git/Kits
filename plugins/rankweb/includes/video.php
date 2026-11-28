@@ -3,9 +3,9 @@
  * RankWeb PRO, phase C: video detection, VideoObject schema and the video sitemap (docs/org/rankweb-org-plan.md (Appendix B), C).
  *
  * Rank Math keeps video SEO for Pro. RankWeb does it with no paid API:
- * - On save, an item of a video post type is scanned (RankWeb_Video, class-aw-video.php) for YouTube and Vimeo videos in its
+ * - On save, an item of a video post type is scanned (RankWeb_Video, class-rankweb-video.php) for YouTube and Vimeo videos in its
  *   content. Each one's title, thumbnail and (Vimeo) description, duration and upload date are fetched from the
- *   provider's public oEmbed endpoint and kept in post meta _aw_videos. A YouTube thumbnail is the deterministic
+ *   provider's public oEmbed endpoint and kept in post meta _rankweb_videos. A YouTube thumbnail is the deterministic
  *   i.ytimg.com address, so it needs no request; YouTube's oEmbed gives the title only (its API, which would give the
  *   duration and date, is paid, so those stay empty for YouTube).
  * - On the page, each video is added to Rank Math's JSON-LD graph as a VideoObject.
@@ -22,10 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-video.php';
+require_once __DIR__ . '/class-rankweb-video.php';
 require_once __DIR__ . '/class-rankweb-site-tags.php';
 
-const RANKWEB_VIDEO_META  = '_aw_videos';
+const RANKWEB_VIDEO_META  = '_rankweb_videos';
 const RANKWEB_VIDEO_JOB   = 'rankweb_video_sync';
 const RANKWEB_VIDEO_TTL   = 7 * DAY_IN_SECONDS; // re-fetch a video's data at most weekly
 const RANKWEB_VIDEO_BATCH = 100; // items the daily backfill does in one run
@@ -46,7 +46,7 @@ function rankweb_video_types(): array {
 function rankweb_video_fetch( array $v ): array {
 	$provider = (string) ( $v['provider'] ?? '' );
 	$id       = (string) ( $v['id'] ?? '' );
-	$key      = 'aw_seo_video_' . $provider . '_' . $id;
+	$key      = 'rankweb_seo_video_' . $provider . '_' . $id;
 	$hit      = get_transient( $key );
 	if ( is_array( $hit ) ) {
 		return $hit;
@@ -193,7 +193,7 @@ add_filter(
 			$node = RankWeb_Video::node( (array) $v, $fallback );
 			if ( $node ) {
 				++$n;
-					$data[ 'aw-video-' . $n ] = $node;
+					$data[ 'rankweb-video-' . $n ] = $node;
 			}
 		}
 		return $data;

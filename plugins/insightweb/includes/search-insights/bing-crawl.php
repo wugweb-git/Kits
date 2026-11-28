@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_BING_CRAWL_CRON = 'aw_si_bing_crawl';
-const INSIGHTWEB_SI_BING_KW_CRON    = 'aw_si_bing_kw';
+const INSIGHTWEB_SI_BING_CRAWL_CRON = 'insightweb_bing_crawl';
+const INSIGHTWEB_SI_BING_KW_CRON    = 'insightweb_bing_kw';
 const INSIGHTWEB_SI_BING_KW         = 60;
 const INSIGHTWEB_SI_BING_CRAWL_MAP  = array(
 	'CrawledPages'       => 'crawl-pages',
@@ -49,7 +49,7 @@ add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, arr
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'aw_si_off' ) ) {
+		if ( get_option( 'insightweb_off' ) ) {
 			return;
 		}
 		$tz = wp_timezone();
@@ -68,7 +68,7 @@ add_action(
  * @param bool $dry Read, do not write.
  */
 function insightweb_si_bing_crawl_run( bool $dry = false ): array {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
 		return array( 'off' => true );
 	}
 	if ( ! $dry ) {
@@ -148,7 +148,7 @@ function insightweb_si_bing_kw_run( bool $dry = false ): array {
 	if ( ! $dry ) {
 		wp_clear_scheduled_hook( INSIGHTWEB_SI_BING_KW_CRON ); // The init hook books next month's run.
 	}
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
 		return array( 'off' => true );
 	}
 	global $wpdb;
@@ -254,7 +254,7 @@ function insightweb_si_box_bing_crawl(): void {
 
 // Bing crawl appears on the Server tab only, and only once Bing Webmaster is connected (hidden entirely until then).
 add_action(
-	'aw_si_tab_server',
+	'insightweb_si_tab_server',
 	function () {
 		if ( ! current_user_can( insightweb_si_cap() ) || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
 			return;

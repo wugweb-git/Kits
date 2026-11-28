@@ -23,19 +23,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_CACHE_PREFIX = 'aw_si_cache_';
+const INSIGHTWEB_CACHE_PREFIX = 'insightweb_cache_';
 const INSIGHTWEB_CACHE_TTL    = 12 * HOUR_IN_SECONDS;
-
-/**
- * The boxes whose parts are cached: the ones that aggregate the observation table or look pages up. The others read the
- * keyword table only (a few milliseconds, and the owner's priority edits show at once) or have a user-dependent
- * output (setup).
- *
- * @return string[] Box keys.
- */
-function insightweb_cache_boxes(): array {
-	return array( 'rising-week', 'ai', 'referrers', 'campaigns', 'nf', 'index', 'request', 'gsc-types', 'clarity', 'site-search', 'crawl', 'bing-crawl' );
-}
 
 /**
  * Whether a stored entry can be served: same token, written under $ttl seconds ago, not from the future.
@@ -67,8 +56,8 @@ function insightweb_cache_token_of( array $parts ): string {
 /** The values the token stands for. */
 function insightweb_cache_token_parts(): array {
 	return array(
-		'runs'     => get_option( defined( 'INSIGHTWEB_SI_RUNS' ) ? INSIGHTWEB_SI_RUNS : 'aw_si_runs', array() ),
-		'coverage' => get_option( 'aw_si_gsc_coverage', array() ),
+		'runs'     => get_option( defined( 'INSIGHTWEB_SI_RUNS' ) ? INSIGHTWEB_SI_RUNS : 'insightweb_runs', array() ),
+		'coverage' => get_option( 'insightweb_gsc_coverage', array() ),
 		'numbers'  => function_exists( 'insightweb_si_settings_saved' ) ? insightweb_si_settings_saved() : array(),
 		'posts'    => function_exists( 'get_lastpostmodified' ) ? (string) get_lastpostmodified( 'gmt' ) : '',
 		'db'       => defined( 'INSIGHTWEB_SI_DB_VERSION' ) ? INSIGHTWEB_SI_DB_VERSION : '',
@@ -110,64 +99,18 @@ function insightweb_cache_set( string $name, $data ): void {
 
 /** Forget every cached entry (Delete data, and a hand-made change a token cannot see). */
 function insightweb_cache_flush(): void {
-	foreach ( insightweb_cache_boxes() as $key ) {
-		delete_option( INSIGHTWEB_CACHE_PREFIX . 'box_' . $key );
-	}
 	delete_option( INSIGHTWEB_CACHE_PREFIX . 'request_10' );
 }
 
-/**
- * One box's parts: from the cache when it is a cached box and the entry is valid, else worked out now (and kept).
- *
- * @param string   $key      Box key.
- * @param callable $callback The box's own function (it echoes).
- * @return array[] The parts (insightweb_html_blocks()).
- */
-function insightweb_box_blocks( string $key, callable $callback ): array {
-	$cached_box = in_array( $key, insightweb_cache_boxes(), true );
-	if ( $cached_box ) {
-		$hit = insightweb_cache_get( 'box_' . $key );
-		if ( is_array( $hit ) ) {
-			return $hit;
-		}
-	}
-	ob_start();
-	call_user_func( $callback );
-	$blocks = insightweb_html_blocks( (string) ob_get_clean() );
-	if ( $cached_box ) {
-		insightweb_cache_set( 'box_' . $key, $blocks );
-	}
-	return $blocks;
-}
-
-/**
- * Build every cached box and the Request indexing list again, in the background (the twice-daily Dashboard job and the
- * one after the daily import). Each box is separate: one that fails leaves the others built.
- */
+/** Build the Request indexing list again, in the background (the twice-daily Dashboard job and the one after the daily import). */
 function insightweb_boxes_warm(): void {
-	if ( get_option( 'aw_si_off' ) || ! function_exists( 'insightweb_si_overview_boxes' ) || ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
+	if ( get_option( 'insightweb_off' ) || ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
 		return;
 	}
 	if ( function_exists( 'insightweb_si_request_build' ) ) {
 		try {
 			insightweb_cache_set( 'request_10', insightweb_si_request_build( 10 ) );
 		} catch ( Throwable $e ) { // A failed build keeps the old entry; the next view builds it.
-			unset( $e );
-		}
-	}
-	$boxes = insightweb_si_overview_boxes();
-	foreach ( insightweb_cache_boxes() as $key ) {
-		if ( ! isset( $boxes[ $key ] ) || ! is_callable( $boxes[ $key ][1] ) ) {
-			continue;
-		}
-		try {
-			ob_start();
-			call_user_func( $boxes[ $key ][1] );
-			insightweb_cache_set( 'box_' . $key, insightweb_html_blocks( (string) ob_get_clean() ) );
-		} catch ( Throwable $e ) {
-			if ( ob_get_level() > 0 ) {
-				ob_end_clean();
-			}
 			unset( $e );
 		}
 	}

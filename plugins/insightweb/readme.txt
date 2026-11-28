@@ -20,8 +20,8 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 * Search Console through Site Kit (daily sync), plus Discover, Google News, and URL Inspection.
 * GA4 through Site Kit (read-only), PageSpeed Insights, Microsoft Clarity, and Bing Webmaster, each active only when its key or connection is configured.
 * Rising terms, quick wins, conflicts, Backlinks view, crawler access checks, server figures, and a monthly check list.
-* Tabs: Overview, Keywords, Rising, Pages, Clarity, Check list, Backlinks, Server, and Settings. Other plugins can add a tab (filter `aw_si_tabs`); SourceWeb adds a Sourcing keywords tab.
-* Site Health integration, a WordPress Dashboard widget, and `wp aw-si` WP-CLI commands.
+* Tabs: Overview, Keywords, Rising, Pages, Clarity, Check list, Backlinks, Server, and Settings. Other plugins can add a tab (filter `insightweb_si_tabs`); SourceWeb adds a Sourcing keywords tab.
+* Site Health integration, a WordPress Dashboard widget, and `wp insightweb` WP-CLI commands.
 
 = Standalone & Optional Integrations =
 
@@ -33,9 +33,9 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 = Privacy: what is stored about visitors =
 
 * **Visitor counting is off by default** (since 1.1.4). Turn it on under InsightWeb → Settings → Visitor counting. While it is off nothing about visitors is stored, no table is made, and the country file below is not downloaded.
-* When on, each front-end request that reaches WordPress (not logged-in users, wp-admin, REST, AJAX, cron or WP-CLI) adds one to a daily count for its country and for its shortened IP address: IPv4 with the last number set to 0, IPv6 cut to its first 48 bits. No full IP address, user agent or cookie is stored. Table: `{prefix}aw_si_visits`. Shortened addresses are deleted after 30 days by the daily job; country counts are kept until you turn the setting off or delete the plugin.
+* When on, each front-end request that reaches WordPress (not logged-in users, wp-admin, REST, AJAX, cron or WP-CLI) adds one to a daily count for its country and for its shortened IP address: IPv4 with the last number set to 0, IPv6 cut to its first 48 bits. No full IP address, user agent or cookie is stored. Table: `{prefix}insightweb_visits`. Shortened addresses are deleted after 30 days by the daily job; country counts are kept until you turn the setting off or delete the plugin.
 * Turning the setting off deletes the table, the country file and its schedule. Deleting the plugin does the same, whatever the "Delete data" setting says. From 1.2.0 a site that had counted rows under 1.1.x and has not yet chosen must switch counting on under Settings.
-* The country comes from the CDN's country header when one is sent, otherwise from a free DB-IP Lite file saved in `wp-content/uploads/aw-geo/` (see External services). The look-up happens on your server; no address is sent anywhere.
+* The country comes from the CDN's country header when one is sent, otherwise from a free DB-IP Lite file saved in `wp-content/uploads/insightweb-geo/` (see External services). The look-up happens on your server; no address is sent anywhere.
 * Not switched by that setting: the Server tab's per-day counts of named crawlers and of 4xx/5xx answers (path only, no query string, no address or user agent), and counts of searches made on your own site (daily counts per search term; terms that look like an email address or a phone number are dropped). These are kept as daily aggregates.
 * **The 404 and search log is off by default.** Turn it on under InsightWeb → Settings → 404 and search log. When on, the address of each page that was not found (no query string; segments that look like an email or a long token are replaced by [hidden]) and each search typed into your site search (lowercased; email-like or token-like words replaced by [hidden]) are kept with a hit count and the last time seen, in the options `insightweb_404_log` and `insightweb_internal_searches`. At most 100 of each; entries not seen for 90 days are removed; hits are written at most once every five minutes. No IP address, user agent or cookie is stored and nothing is sent anywhere. "Clear the log" empties it; turning the setting off stops new entries; deleting the plugin removes the log whatever the "Delete data" setting says.
 
@@ -65,7 +65,7 @@ No. InsightWeb only reads telemetry and suggests actions.
 
 = What happens when it is switched off or deleted? =
 
-Its scheduled jobs stop, while tables and options remain intact by default. Only enabling **Delete Search Insights data** (typed `DELETE`) or running `wp aw-si delete-data --yes` removes its own tables and options. Visitor counting data (table, country file, schedule) is always removed when the plugin is deleted.
+Its scheduled jobs stop, while tables and options remain intact by default. Only enabling **Delete Search Insights data** (typed `DELETE`) or running `wp insightweb delete-data --yes` removes its own tables and options. Visitor counting data (table, country file, schedule) is always removed when the plugin is deleted.
 
 == External services ==
 
@@ -76,7 +76,7 @@ InsightWeb connects to external services only when the corresponding integration
 * **Microsoft Clarity API (`https://www.clarity.ms/`):** Only when a Clarity token is configured, fetches project UX/behavior telemetry. Terms & Privacy: [https://privacy.microsoft.com/](https://privacy.microsoft.com/).
 * **Bing Webmaster API (`https://ssl.bing.com/webmaster/`):** Only when a Bing Webmaster API key is configured, fetches crawl, backlink, and keyword telemetry for the site. Terms & Privacy: [https://privacy.microsoft.com/](https://privacy.microsoft.com/).
 * **Google Alerts RSS (`https://www.google.com/alerts/feeds/`, or your country's Google domain):** Only when alert feed addresses are configured, fetches alert entries for the Links view. Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy).
-* **DB-IP Lite country database (`https://download.db-ip.com/free/`):** Only while Visitor counting is on. Downloads one file, `dbip-country-lite-YYYY-MM.csv.gz`, about once a month; nothing about your site or visitors is sent. The file is converted into two small look-up files in `wp-content/uploads/aw-geo/`. The database is by DB-IP.com under CC BY 4.0. Terms & Privacy: [https://db-ip.com/privacy](https://db-ip.com/privacy).
+* **DB-IP Lite country database (`https://download.db-ip.com/free/`):** Only while Visitor counting is on. Downloads one file, `dbip-country-lite-YYYY-MM.csv.gz`, about once a month; nothing about your site or visitors is sent. The file is converted into two small look-up files in `wp-content/uploads/insightweb-geo/`. The database is by DB-IP.com under CC BY 4.0. Terms & Privacy: [https://db-ip.com/privacy](https://db-ip.com/privacy).
 * **Favicons of referring sites (`https://www.google.com/s2/favicons` and `https://<referring site>/favicon.ico`):** On the hourly icon run, up to five a run, InsightWeb fetches the small site icon of each referring site that GA4 reports, to show it on the Overview. It asks Google's favicon service first, which receives that site's domain name (not your visitors or your own site), and otherwise asks the referring site directly for its `/favicon.ico`. Icons are saved in the Media Library. This needs no key and runs once GA4 referrer data is stored. Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy). Only public host names are asked; the `insightweb_favicon_hosts` filter limits it to a list and `insightweb_favicon_third_party` can turn the Google service off.
 
 InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt and a few key pages, some with AI-crawler user-agent names) to check that crawlers can reach them. These calls stay on your own domain.
@@ -95,7 +95,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 = 1.4.4 =
 * Constants carry the plugin's own prefix: every site-set constant (the eight numbers, the service keys, the score floor) is now INSIGHTWEB_*. Nothing stored changes. The post types of the focus-keyphrase sync come from the filter insightweb_seo_item_types.
-* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
+* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named insightweb_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
 
 = 1.4.3 =
 * Checks for its own updates from the registry. The earlier aw_ shims are gone from the plugin; calls use the current names.
@@ -120,10 +120,10 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 * The slugs are supplied by the site's own layer. The path-based page class (`/library/`, `/directory/`, `/news/`) is unchanged.
 
 = 1.2.0 =
-* Site-only code moved out. The links seed (one site's known links) and its data file are no longer in the plugin; the starter rows a site wants are added through the action `insightweb_si_links_seed`. `wp aw-si links seed` is gone with it.
+* Site-only code moved out. The links seed (one site's known links) and its data file are no longer in the plugin; the starter rows a site wants are added through the action `insightweb_si_links_seed`. `wp insightweb links seed` is gone with it.
 * Visitor counting: the one-time rule that kept counting on for a site that already held counted rows is gone. Counting is off until it is switched on under Settings → Visitor counting; a site that relied on the old rule must switch it on once.
 * Brand searches are the site's name and host name (and anything the `insightweb_brand_pattern` filter adds), no longer a fixed pattern.
-* The Rising lists (Wikipedia pages, news terms, autocomplete seeds, related searches, the comparison topic), the topic words counted in spikes and the Server tab's links to a public repository are empty until a site sets them (`aw_si_rising_lists`, `aw_si_species`, `aw_si_srv_repo_dirs`, `aw_si_srv_repo_url`). The Server tab's cache note no longer names one host's tools.
+* The Rising lists (Wikipedia pages, news terms, autocomplete seeds, related searches, the comparison topic), the topic words counted in spikes and the Server tab's links to a public repository are empty until a site sets them (`insightweb_rising_lists`, `insightweb_si_species`, `insightweb_srv_repo_dirs`, `insightweb_srv_repo_url`). The Server tab's cache note no longer names one host's tools.
 * Wording says "the anchor topic" where it said "animal welfare".
 
 = 1.1.6 =

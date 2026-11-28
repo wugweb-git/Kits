@@ -105,7 +105,7 @@ function insightweb_report_period( string $freq, int $now ): string {
  */
 function insightweb_report_run( bool $force = false ): string {
 	$s = insightweb_report_settings();
-	if ( ! $force && ( ! $s['on'] || get_option( 'aw_si_off' ) ) ) {
+	if ( ! $force && ( ! $s['on'] || get_option( 'insightweb_off' ) ) ) {
 		return 'off';
 	}
 	$period = insightweb_report_period( $s['freq'], time() );
@@ -133,7 +133,7 @@ add_action( INSIGHTWEB_REPORT_CRON, fn() => insightweb_report_run() );
 add_action(
 	'init',
 	function () {
-		if ( ! get_option( 'aw_si_off' ) && insightweb_report_settings()['on'] && ! wp_next_scheduled( INSIGHTWEB_REPORT_CRON ) ) {
+		if ( ! get_option( 'insightweb_off' ) && insightweb_report_settings()['on'] && ! wp_next_scheduled( INSIGHTWEB_REPORT_CRON ) ) {
 			wp_schedule_event( ( new DateTimeImmutable( 'next monday 08:55', wp_timezone() ) )->getTimestamp(), 'weekly', INSIGHTWEB_REPORT_CRON );
 		}
 	}

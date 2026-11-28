@@ -7,7 +7,7 @@
  * the title, description and focus keyword, and Bulk Edit for the focus keyword, the link keywords and the robots index
  * rule. The CSV screen is in bulk-csv.php (the same module). Rank Math's own fields (rank_math_title,
  * rank_math_description, rank_math_focus_keyword, rank_math_robots) are read and written; the link keywords are
- * RankWeb's _aw_link_keywords.
+ * RankWeb's _rankweb_link_keywords.
  *
  * Module "bulk" (RankWeb → Settings → Modules). No scheduled job.
  *
@@ -31,7 +31,7 @@ function rankweb_bulk_robots( int $id ): array {
 
 /** An item's link keywords as a display string (internal links module). */
 function rankweb_bulk_link_keywords( int $id ): array {
-	return function_exists( 'rankweb_link_keywords' ) ? rankweb_link_keywords( $id ) : (array) get_post_meta( $id, '_aw_link_keywords', true );
+	return function_exists( 'rankweb_link_keywords' ) ? rankweb_link_keywords( $id ) : (array) get_post_meta( $id, '_rankweb_link_keywords', true );
 }
 
 require_once __DIR__ . '/class-rankweb-seo-bar.php';
@@ -58,11 +58,11 @@ function rankweb_bulk_column( array $cols ): array {
 	foreach ( $cols as $key => $label ) {
 		$out[ $key ] = $label;
 		if ( 'title' === $key ) {
-			$out['aw_seo'] = __( 'SEO', 'rankweb' );
+			$out['rankweb_seo'] = __( 'SEO', 'rankweb' );
 		}
 	}
-	if ( ! isset( $out['aw_seo'] ) ) {
-		$out['aw_seo'] = __( 'SEO', 'rankweb' );
+	if ( ! isset( $out['rankweb_seo'] ) ) {
+		$out['rankweb_seo'] = __( 'SEO', 'rankweb' );
 	}
 	return $out;
 }
@@ -96,7 +96,7 @@ function rankweb_seo_bar_render( array $checks, string $extra = '' ): void {
 		RankWeb_Seo_Bar::BAD  => 'dismiss',
 	);
 	$worst  = RankWeb_Seo_Bar::worst( $checks );
-	echo '<div class="aw-seo-col">';
+	echo '<div class="rankweb-seo-col">';
 	// One segment per check, in colour and, because colour alone is not enough, with the worst status in words.
 	echo '<div style="display:flex;gap:2px;max-width:140px" aria-hidden="true">';
 	foreach ( $checks as $c ) {
@@ -126,7 +126,7 @@ function rankweb_seo_bar_render( array $checks, string $extra = '' ): void {
  * @param int    $id  Item ID.
  */
 function rankweb_bulk_column_cell( $col, $id ): void {
-	if ( 'aw_seo' !== $col ) {
+	if ( 'rankweb_seo' !== $col ) {
 		return;
 	}
 	$id    = (int) $id;
@@ -145,9 +145,9 @@ function rankweb_bulk_column_cell( $col, $id ): void {
 	);
 	rankweb_seo_bar_render(
 		$checks,
-		'<span class="hidden aw-seo-title">' . esc_html( $title ) . '</span>'
-		. '<span class="hidden aw-seo-desc">' . esc_html( $desc ) . '</span>'
-		. '<span class="hidden aw-seo-focus">' . esc_html( $focus ) . '</span>'
+		'<span class="hidden rankweb-seo-title">' . esc_html( $title ) . '</span>'
+		. '<span class="hidden rankweb-seo-desc">' . esc_html( $desc ) . '</span>'
+		. '<span class="hidden rankweb-seo-focus">' . esc_html( $focus ) . '</span>'
 	);
 }
 
@@ -160,7 +160,7 @@ add_action(
 		if ( $screen && in_array( $screen->base, array( 'edit', 'edit-tags', 'users' ), true ) ) {
 			wp_register_style( 'rankweb-seo-column', false, array(), RANKWEB_VERSION );
 			wp_enqueue_style( 'rankweb-seo-column' );
-			wp_add_inline_style( 'rankweb-seo-column', '.wp-list-table th.column-aw_seo,.wp-list-table td.column-aw_seo{width:200px;min-width:160px}.column-aw_seo .aw-seo-col ul{margin-left:0;padding-left:0}' );
+			wp_add_inline_style( 'rankweb-seo-column', '.wp-list-table th.column-rankweb_seo,.wp-list-table td.column-rankweb_seo{width:200px;min-width:160px}.column-rankweb_seo .rankweb-seo-col ul{margin-left:0;padding-left:0}' );
 		}
 	}
 );
@@ -232,14 +232,14 @@ add_action(
 			add_filter(
 				"manage_edit-{$tax}_columns",
 				function ( $cols ) {
-					$cols['aw_seo'] = __( 'SEO', 'rankweb' );
+					$cols['rankweb_seo'] = __( 'SEO', 'rankweb' );
 					return $cols;
 				}
 			);
 			add_filter(
 				"manage_{$tax}_custom_column",
 				function ( $content, $col, $term_id ) use ( $tax ) {
-					return 'aw_seo' === $col ? $content . rankweb_seo_bar_for_term( (int) $term_id, $tax ) : $content;
+					return 'rankweb_seo' === $col ? $content . rankweb_seo_bar_for_term( (int) $term_id, $tax ) : $content;
 				},
 				10,
 				3
@@ -249,13 +249,13 @@ add_action(
 			add_filter(
 				'manage_users_columns',
 				function ( $cols ) {
-					$cols['aw_seo'] = __( 'SEO', 'rankweb' );
+					$cols['rankweb_seo'] = __( 'SEO', 'rankweb' );
 					return $cols;
 				}
 			);
 			add_filter(
 				'manage_users_custom_column',
-				fn( $content, $col, $user_id ) => 'aw_seo' === $col ? $content . rankweb_seo_bar_for_user( (int) $user_id ) : $content,
+				fn( $content, $col, $user_id ) => 'rankweb_seo' === $col ? $content . rankweb_seo_bar_for_user( (int) $user_id ) : $content,
 				10,
 				3
 			);
@@ -271,7 +271,7 @@ add_action(
 		if ( ! in_array( (string) $post_type, rankweb_bulk_types(), true ) ) {
 			return;
 		}
-		$current = isset( $_GET['aw_seo_filter'] ) ? sanitize_key( wp_unslash( $_GET['aw_seo_filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- a read-only list filter
+		$current = isset( $_GET['rankweb_seo_filter'] ) ? sanitize_key( wp_unslash( $_GET['rankweb_seo_filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- a read-only list filter
 		$options = array(
 			''         => __( 'SEO: any', 'rankweb' ),
 			'no_title' => __( 'No SEO title', 'rankweb' ),
@@ -280,7 +280,7 @@ add_action(
 			'noindex'  => __( 'Noindex', 'rankweb' ),
 			'orphan'   => __( 'No internal links in', 'rankweb' ),
 		);
-		echo '<select name="aw_seo_filter">';
+		echo '<select name="rankweb_seo_filter">';
 		foreach ( $options as $value => $label ) {
 			echo '<option value="' . esc_attr( $value ) . '"' . selected( $current, $value, false ) . '>' . esc_html( $label ) . '</option>';
 		}
@@ -298,7 +298,7 @@ add_action(
 		if ( ! $screen || 'edit' !== $screen->base || ! in_array( (string) $screen->post_type, rankweb_bulk_types(), true ) ) {
 			return;
 		}
-		$filter = isset( $_GET['aw_seo_filter'] ) ? sanitize_key( wp_unslash( $_GET['aw_seo_filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- a read-only list filter
+		$filter = isset( $_GET['rankweb_seo_filter'] ) ? sanitize_key( wp_unslash( $_GET['rankweb_seo_filter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- a read-only list filter
 		if ( '' === $filter ) {
 			return;
 		}
@@ -351,7 +351,7 @@ add_action(
  */
 function rankweb_bulk_orphan_ids( string $type ): array {
 	global $wpdb;
-	if ( ! function_exists( 'rankweb_link_table' ) || get_option( 'aw_link_audit_db' ) !== '1' ) {
+	if ( ! function_exists( 'rankweb_link_table' ) || get_option( 'rankweb_link_audit_db' ) !== '1' ) {
 		return array();
 	}
 	$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT a.post_id FROM %i a JOIN %i p ON p.ID = a.post_id WHERE p.post_type = %s AND a.flags LIKE %s', rankweb_link_table( 'audit' ), $wpdb->posts, $type, '%,orphan,%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table, an admin list filter
@@ -363,15 +363,15 @@ function rankweb_bulk_orphan_ids( string $type ): array {
 add_action(
 	'quick_edit_custom_box',
 	function ( $col, $post_type ) {
-		if ( 'aw_seo' !== $col || ! in_array( (string) $post_type, rankweb_bulk_types(), true ) ) {
+		if ( 'rankweb_seo' !== $col || ! in_array( (string) $post_type, rankweb_bulk_types(), true ) ) {
 			return;
 		}
-		wp_nonce_field( 'aw_bulk_quick', 'aw_bulk_quick_nonce' );
+		wp_nonce_field( 'rankweb_bulk_quick', 'rankweb_bulk_quick_nonce' );
 		echo '<fieldset class="inline-edit-col-right"><div class="inline-edit-col"><div class="inline-edit-group wp-clearfix">';
-		echo '<input type="hidden" name="aw_seo_loaded" value="0">'; // the script sets 1 once it has filled the fields from the row
-		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'SEO title', 'rankweb' ) . '</span><input type="text" name="aw_seo_title" class="aw-seo-field" value=""></label>';
-		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Description', 'rankweb' ) . '</span><textarea name="aw_seo_desc" class="aw-seo-field" rows="1"></textarea></label>';
-		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Focus keyword', 'rankweb' ) . '</span><input type="text" name="aw_seo_focus" class="aw-seo-field" value=""></label>';
+		echo '<input type="hidden" name="rankweb_seo_loaded" value="0">'; // the script sets 1 once it has filled the fields from the row
+		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'SEO title', 'rankweb' ) . '</span><input type="text" name="rankweb_seo_title" class="rankweb-seo-field" value=""></label>';
+		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Description', 'rankweb' ) . '</span><textarea name="rankweb_seo_desc" class="rankweb-seo-field" rows="1"></textarea></label>';
+		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Focus keyword', 'rankweb' ) . '</span><input type="text" name="rankweb_seo_focus" class="rankweb-seo-field" value=""></label>';
 		echo '</div></div></fieldset>';
 	},
 	10,
@@ -381,14 +381,14 @@ add_action(
 add_action(
 	'bulk_edit_custom_box',
 	function ( $col, $post_type ) {
-		if ( 'aw_seo' !== $col || ! in_array( (string) $post_type, rankweb_bulk_types(), true ) ) {
+		if ( 'rankweb_seo' !== $col || ! in_array( (string) $post_type, rankweb_bulk_types(), true ) ) {
 			return;
 		}
-		wp_nonce_field( 'aw_bulk_quick', 'aw_bulk_quick_nonce' );
+		wp_nonce_field( 'rankweb_bulk_quick', 'rankweb_bulk_quick_nonce' );
 		echo '<fieldset class="inline-edit-col-right"><div class="inline-edit-col">';
-		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Focus keyword', 'rankweb' ) . '</span><input type="text" name="aw_seo_focus_bulk" value="" placeholder="' . esc_attr__( 'leave blank to keep', 'rankweb' ) . '"></label>';
-		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Add link keyword', 'rankweb' ) . '</span><input type="text" name="aw_seo_linkkw_bulk" value="" placeholder="' . esc_attr__( 'added to each item', 'rankweb' ) . '"></label>';
-		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Search index', 'rankweb' ) . '</span><select name="aw_seo_robots_bulk"><option value="">' . esc_html__( '— No change —', 'rankweb' ) . '</option><option value="index">' . esc_html__( 'Index', 'rankweb' ) . '</option><option value="noindex">' . esc_html__( 'Noindex', 'rankweb' ) . '</option></select></label>';
+		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Focus keyword', 'rankweb' ) . '</span><input type="text" name="rankweb_seo_focus_bulk" value="" placeholder="' . esc_attr__( 'leave blank to keep', 'rankweb' ) . '"></label>';
+		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Add link keyword', 'rankweb' ) . '</span><input type="text" name="rankweb_seo_linkkw_bulk" value="" placeholder="' . esc_attr__( 'added to each item', 'rankweb' ) . '"></label>';
+		echo '<label class="inline-edit-group"><span class="title">' . esc_html__( 'Search index', 'rankweb' ) . '</span><select name="rankweb_seo_robots_bulk"><option value="">' . esc_html__( '— No change —', 'rankweb' ) . '</option><option value="index">' . esc_html__( 'Index', 'rankweb' ) . '</option><option value="noindex">' . esc_html__( 'Noindex', 'rankweb' ) . '</option></select></label>';
 		echo '</div></fieldset>';
 	},
 	10,
@@ -403,7 +403,7 @@ add_action(
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! in_array( $post->post_type, rankweb_bulk_types(), true ) ) {
 			return;
 		}
-		if ( ! isset( $_REQUEST['aw_bulk_quick_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['aw_bulk_quick_nonce'] ) ), 'aw_bulk_quick' ) || ! current_user_can( 'edit_post', (int) $post_id ) ) {
+		if ( ! isset( $_REQUEST['rankweb_bulk_quick_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['rankweb_bulk_quick_nonce'] ) ), 'rankweb_bulk_quick' ) || ! current_user_can( 'edit_post', (int) $post_id ) ) {
 			return;
 		}
 		$bulk = isset( $_REQUEST['bulk_edit'] );
@@ -411,31 +411,31 @@ add_action(
 		if ( ! $bulk ) {
 			// Only when the script filled the fields from the row: with the SEO column hidden (Screen Options) they are
 			// empty, and saving would clear the title, description and focus keyword.
-			if ( '1' !== ( isset( $_REQUEST['aw_seo_loaded'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['aw_seo_loaded'] ) ) : '' ) ) {
+			if ( '1' !== ( isset( $_REQUEST['rankweb_seo_loaded'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['rankweb_seo_loaded'] ) ) : '' ) ) {
 				return;
 			}
-			if ( isset( $_REQUEST['aw_seo_title'] ) ) {
-				update_post_meta( $post_id, 'rank_math_title', sanitize_text_field( wp_unslash( $_REQUEST['aw_seo_title'] ) ) );
+			if ( isset( $_REQUEST['rankweb_seo_title'] ) ) {
+				update_post_meta( $post_id, 'rank_math_title', sanitize_text_field( wp_unslash( $_REQUEST['rankweb_seo_title'] ) ) );
 			}
-			if ( isset( $_REQUEST['aw_seo_desc'] ) ) {
-				update_post_meta( $post_id, 'rank_math_description', sanitize_textarea_field( wp_unslash( $_REQUEST['aw_seo_desc'] ) ) );
+			if ( isset( $_REQUEST['rankweb_seo_desc'] ) ) {
+				update_post_meta( $post_id, 'rank_math_description', sanitize_textarea_field( wp_unslash( $_REQUEST['rankweb_seo_desc'] ) ) );
 			}
-			if ( isset( $_REQUEST['aw_seo_focus'] ) ) {
-				update_post_meta( $post_id, 'rank_math_focus_keyword', sanitize_text_field( wp_unslash( $_REQUEST['aw_seo_focus'] ) ) );
+			if ( isset( $_REQUEST['rankweb_seo_focus'] ) ) {
+				update_post_meta( $post_id, 'rank_math_focus_keyword', sanitize_text_field( wp_unslash( $_REQUEST['rankweb_seo_focus'] ) ) );
 			}
 			return;
 		}
 		// Bulk Edit: only the fields the editor filled in (blank = keep).
-		$focus = isset( $_REQUEST['aw_seo_focus_bulk'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['aw_seo_focus_bulk'] ) ) : '';
+		$focus = isset( $_REQUEST['rankweb_seo_focus_bulk'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['rankweb_seo_focus_bulk'] ) ) : '';
 		if ( '' !== $focus ) {
 			update_post_meta( $post_id, 'rank_math_focus_keyword', $focus );
 		}
-		$add = isset( $_REQUEST['aw_seo_linkkw_bulk'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['aw_seo_linkkw_bulk'] ) ) : '';
+		$add = isset( $_REQUEST['rankweb_seo_linkkw_bulk'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['rankweb_seo_linkkw_bulk'] ) ) : '';
 		if ( '' !== $add && function_exists( 'rankweb_link_keywords_clean' ) ) {
 			$list = rankweb_link_keywords_clean( array_merge( rankweb_bulk_link_keywords( (int) $post_id ), array( $add ) ) );
-			update_post_meta( $post_id, '_aw_link_keywords', $list );
+			update_post_meta( $post_id, '_rankweb_link_keywords', $list );
 		}
-		$robots = isset( $_REQUEST['aw_seo_robots_bulk'] ) ? sanitize_key( wp_unslash( $_REQUEST['aw_seo_robots_bulk'] ) ) : '';
+		$robots = isset( $_REQUEST['rankweb_seo_robots_bulk'] ) ? sanitize_key( wp_unslash( $_REQUEST['rankweb_seo_robots_bulk'] ) ) : '';
 		if ( 'index' === $robots || 'noindex' === $robots ) {
 			$flags   = array_values( array_diff( rankweb_bulk_robots( (int) $post_id ), array( 'index', 'noindex' ) ) );
 			$flags[] = $robots;
@@ -464,15 +464,15 @@ add_action(
 		if ( ! postId ) { return; }
 		var row = $( '#post-' + postId );
 		var ed  = $( '#edit-' + postId );
-		ed.find( 'input[name="aw_seo_title"]' ).val( row.find( '.aw-seo-title' ).text() );
-		ed.find( 'textarea[name="aw_seo_desc"]' ).val( row.find( '.aw-seo-desc' ).text() );
-		ed.find( 'input[name="aw_seo_focus"]' ).val( row.find( '.aw-seo-focus' ).text() );
-		ed.find( 'input[name="aw_seo_loaded"]' ).val( row.find( '.aw-seo-title' ).length ? '1' : '0' );
+		ed.find( 'input[name="rankweb_seo_title"]' ).val( row.find( '.rankweb-seo-title' ).text() );
+		ed.find( 'textarea[name="rankweb_seo_desc"]' ).val( row.find( '.rankweb-seo-desc' ).text() );
+		ed.find( 'input[name="rankweb_seo_focus"]' ).val( row.find( '.rankweb-seo-focus' ).text() );
+		ed.find( 'input[name="rankweb_seo_loaded"]' ).val( row.find( '.rankweb-seo-title' ).length ? '1' : '0' );
 	};
 } )();
 JS;
-		wp_register_script( 'aw-bulk-inline', '', array( 'inline-edit-post', 'jquery' ), '2.1.0', true );
-		wp_enqueue_script( 'aw-bulk-inline' );
-		wp_add_inline_script( 'aw-bulk-inline', $js );
+		wp_register_script( 'rankweb-bulk-inline', '', array( 'inline-edit-post', 'jquery' ), '2.1.0', true );
+		wp_enqueue_script( 'rankweb-bulk-inline' );
+		wp_add_inline_script( 'rankweb-bulk-inline', $js );
 	}
 );

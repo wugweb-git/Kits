@@ -25,10 +25,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_CLARITY_CRON  = 'aw_si_clarity';
+const INSIGHTWEB_SI_CLARITY_CRON  = 'insightweb_clarity';
 const INSIGHTWEB_SI_CLARITY_API   = 'https://www.clarity.ms/export-data/api/v1/project-live-insights';
 const INSIGHTWEB_SI_CLARITY_MAX   = 8; // Calls a day this job allows itself (Clarity's limit is 10).
-const INSIGHTWEB_SI_CLARITY_RETRY = 'aw_si_clarity_retry'; // One later try on a day whose run failed (owner, 31 Oct 2026).
+const INSIGHTWEB_SI_CLARITY_RETRY = 'insightweb_clarity_retry'; // One later try on a day whose run failed (owner, 31 Oct 2026).
 const INSIGHTWEB_SI_CLARITY_KEEP  = 35; // Daily clarity and clarity-dev rows are kept at least this many days (rollup.php).
 
 /** Whether the Clarity token is set in wp-config.php. */
@@ -104,13 +104,13 @@ function insightweb_si_clarity_dim( array $info, string $name ): string {
  */
 function insightweb_si_clarity_call( array $dimensions ) {
 	$day   = wp_date( 'Y-m-d' );
-	$calls = get_option( 'aw_si_clarity_calls', array() );
+	$calls = get_option( 'insightweb_clarity_calls', array() );
 	$used  = (int) ( is_array( $calls ) && ( $calls['d'] ?? '' ) === $day ? $calls['n'] : 0 );
 	if ( $used >= INSIGHTWEB_SI_CLARITY_MAX ) {
-		return new WP_Error( 'aw_si_clarity', __( 'Clarity: the calls allowed today are used up; the next run tries again.', 'insightweb' ) );
+		return new WP_Error( 'insightweb_clarity', __( 'Clarity: the calls allowed today are used up; the next run tries again.', 'insightweb' ) );
 	}
 	update_option(
-		'aw_si_clarity_calls',
+		'insightweb_clarity_calls',
 		array(
 			'd' => $day,
 			'n' => $used + 1,
@@ -142,10 +142,10 @@ function insightweb_si_clarity_call( array $dimensions ) {
 			429 => __( 'the daily limit of 10 calls is used up', 'insightweb' ),
 		);
 		/* translators: 1: HTTP status, 2: reason. */
-		return new WP_Error( 'aw_si_clarity', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
+		return new WP_Error( 'insightweb_clarity', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
 	}
 	$data = json_decode( (string) wp_remote_retrieve_body( $http ), true );
-	return is_array( $data ) ? $data : new WP_Error( 'aw_si_clarity', __( 'Clarity returned no data.', 'insightweb' ) );
+	return is_array( $data ) ? $data : new WP_Error( 'insightweb_clarity', __( 'Clarity returned no data.', 'insightweb' ) );
 }
 
 /**
@@ -328,8 +328,8 @@ function insightweb_si_clarity_run( array $args = array() ): array {
 		insightweb_si_run_fail( 'clarity', $rep['error'] );
 		// One more try 3 hours later, once a day (calls stay well inside Clarity's 10 a day).
 		$today = wp_date( 'Y-m-d' );
-		if ( get_option( 'aw_si_clarity_retried' ) !== $today && ! wp_next_scheduled( INSIGHTWEB_SI_CLARITY_RETRY ) ) {
-			update_option( 'aw_si_clarity_retried', $today, false );
+		if ( get_option( 'insightweb_clarity_retried' ) !== $today && ! wp_next_scheduled( INSIGHTWEB_SI_CLARITY_RETRY ) ) {
+			update_option( 'insightweb_clarity_retried', $today, false );
 			wp_schedule_single_event( time() + 3 * HOUR_IN_SECONDS, INSIGHTWEB_SI_CLARITY_RETRY );
 		}
 	} else {
@@ -337,8 +337,8 @@ function insightweb_si_clarity_run( array $args = array() ): array {
 	}
 	return $rep;
 }
-add_action( INSIGHTWEB_SI_CLARITY_CRON, fn() => get_option( 'aw_si_off' ) || ! insightweb_si_clarity_on() ? null : insightweb_si_clarity_run() );
-add_action( INSIGHTWEB_SI_CLARITY_RETRY, fn() => get_option( 'aw_si_off' ) || ! insightweb_si_clarity_on() ? null : insightweb_si_clarity_run() );
+add_action( INSIGHTWEB_SI_CLARITY_CRON, fn() => get_option( 'insightweb_off' ) || ! insightweb_si_clarity_on() ? null : insightweb_si_clarity_run() );
+add_action( INSIGHTWEB_SI_CLARITY_RETRY, fn() => get_option( 'insightweb_off' ) || ! insightweb_si_clarity_on() ? null : insightweb_si_clarity_run() );
 
 // Monthly rows keep the last value of averages and shares (a sum of them would mean nothing); counts are summed.
 add_filter(
@@ -359,7 +359,7 @@ function insightweb_si_clarity_since( int $days ): string {
 	return ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-' . max( 1, $days ) . ' days' )->format( 'Y-m-d' );
 }
 
-/** Days a Clarity page must be flagged on to count (filter aw_si_quality_min_days, as in insightweb_si_quality_pages()). */
+/** Days a Clarity page must be flagged on to count (filter insightweb_si_quality_min_days, as in insightweb_si_quality_pages()). */
 function insightweb_si_clarity_min_days(): int {
 	return max( 1, (int) apply_filters( 'insightweb_si_quality_min_days', 3 ) );
 }
@@ -508,9 +508,9 @@ function insightweb_si_clarity_note_save( string $path, string $note ): bool {
 }
 
 add_action(
-	'admin_post_aw_si_note',
+	'admin_post_insightweb_note',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_note' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_note' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$path = isset( $_POST['path'] ) ? insightweb_si_path( home_url( sanitize_text_field( wp_unslash( $_POST['path'] ) ) ) ) : '';

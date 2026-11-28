@@ -1,14 +1,10 @@
 <?php
 /**
- * RankWeb's screens on the Kits admin shell: admin.php?page=rankweb (Dashboard: the counts and the tools),
- * rankweb-insights (Insights: trends and gaps), rankweb-modules (Modules: switches, the modules table, where things
- * are), rankweb-settings (Settings) and the working tools rankweb-faq (FAQ), rankweb-links (Internal links), rankweb-images (Image SEO),
- * rankweb-csv (SEO CSV) and rankweb-redirects (Redirect tools), each a native React screen with its own routes. The screens are one
- * script (build/index.js, from src/), drawn with Kits Core's shell parts (kits-core/includes/admin-shell.php) and fed
- * by the rankweb/v1 routes (rankweb-rest.php).
- *
- * When Kits Core or a build file is missing, the screen is drawn as a plain WordPress page (rankweb-native-admin.php). The front end (titles,
- * schema, sitemap and the rest) never needs Kits Core.
+ * RankWeb's screens: admin.php?page=rankweb (Dashboard: the counts and the tools), rankweb-insights (Insights: trends
+ * and gaps), rankweb-modules (Modules: switches), rankweb-settings (Settings) and the working tools rankweb-faq (FAQ),
+ * rankweb-links (Internal links), rankweb-images (Image SEO), rankweb-csv (SEO CSV), rankweb-redirects (Redirect tools),
+ * rankweb-transport (Transport) and rankweb-webp (WebP). Every screen is a plain, server-rendered WordPress page
+ * (rankweb-native-admin.php and the tool files); nothing here needs a script, Kits Core, Rank Math or another plugin.
  *
  * @package rankweb
  */
@@ -67,19 +63,6 @@ function rankweb_ui_link_views(): array {
 }
 
 /**
- * The screen is on this request (its script enqueued). Set on admin_enqueue_scripts.
- *
- * @param bool|null $set Set the flag.
- */
-function rankweb_ui_ready( ?bool $set = null ): bool {
-	static $ready = false;
-	if ( null !== $set ) {
-		$ready = $set;
-	}
-	return $ready;
-}
-
-/**
  * The address of a screen.
  *
  * @param string $screen 'dashboard', 'insights', 'modules' or 'settings'.
@@ -126,7 +109,7 @@ function rankweb_ui_tools(): array {
 }
 
 /**
- * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen. More from Kits is always
+ * The plugin's tab bar, which More from Kits also shows on its own screen. More from Kits is always
  * last (more-from-kits.php).
  *
  * @param string $screen The open screen's slug ('' when none of them is open).
@@ -171,72 +154,8 @@ function rankweb_ui_tabs( string $screen ): array {
 	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs ) : $tabs;
 }
 
-add_action(
-	'admin_enqueue_scripts',
-	function () {
-		$screen = rankweb_ui_wanted();
-		if ( '' === $screen || ! function_exists( 'kits_shell_app' ) || ! is_readable( RANKWEB_DIR . 'build/index.js' ) || ! current_user_can( rankweb_ui_cap( $screen ) ) ) {
-			return;
-		}
-		$main_file = defined( 'RANKWEB_FILE' ) ? RANKWEB_FILE : ( file_exists( RANKWEB_DIR . 'rankweb.php' ) ? RANKWEB_DIR . 'rankweb.php' : RANKWEB_DIR . 'rankweb.php' );
-		$head      = get_file_data( $main_file, array( 'Version' => 'Version' ) );
-		$tabs = rankweb_ui_tabs( $screen );
-		if ( 'settings' === $screen ) {
-			wp_enqueue_media(); // The default share image picker (MediaField).
-		}
-		$ok = kits_shell_app(
-			array(
-				'handle'      => 'rankweb-admin',
-				'src'         => plugins_url( 'build/index.js', $main_file ),
-				'asset'       => RANKWEB_DIR . 'build/index.asset.php',
-				'object'      => 'rankwebApp',
-				'text_domain' => 'rankweb',
-				'data'        => array(
-					'screen'    => $screen,
-					'name'      => 'RankWeb',
-					'version'   => (string) $head['Version'],
-					'icon'      => plugins_url( 'assets/icon.svg', $main_file ),
-					'tabs'      => $tabs,
-					'rest'      => RANKWEB_REST,
-					'faqUrl'    => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
-					// The Dashboard's module switches save through settings/modules (manage_options).
-					'canSwitch' => current_user_can( 'manage_options' ),
-					// Empty states point at the next step (administrators only: Settings is theirs).
-					'settingsUrl' => current_user_can( 'manage_options' ) && function_exists( 'rankweb_seo_settings_url' ) ? rankweb_seo_settings_url( 'links' ) : '',
-					// Internal links: the views whose files are loaded (a module switched off has none).
-					'linkViews' => 'links' === $screen ? rankweb_ui_link_views() : array(),
-					// The Dashboard's Tools card.
-					'tools'     => 'dashboard' === $screen ? rankweb_ui_tools() : array(),
-				),
-			)
-		);
-		rankweb_ui_ready( $ok );
-		if ( $ok ) {
-			// Layout-only overrides on RankWeb's own shell screens (full-width data tables, dashboard chart grids).
-			// Scoped to the body class below, so no other Kits plugin's shell is affected; the shell package is untouched.
-			wp_enqueue_style(
-				'rankweb-admin-css',
-				plugins_url( 'assets/admin.css', $main_file ),
-				array( 'kits-shell' ),
-				(string) $head['Version'] . '-rm1'
-			);
-			add_filter( 'admin_body_class', 'rankweb_ui_body_class' );
-		}
-	}
-);
-
 /**
- * The body class that scopes RankWeb's layout overrides (assets/admin.css) to its own shell screens.
- *
- * @param string $classes Admin body classes.
- */
-function rankweb_ui_body_class( $classes ) {
-	return trim( (string) $classes . ' rankweb-shell-screen' );
-}
-
-/**
- * Draw a screen: the shell when its script is enqueued, else a notice that it needs Kits Core. The page callbacks
- * call this.
+ * Draw a screen (rankweb-native-admin.php). The page callbacks call this.
  *
  * @param string $screen 'dashboard', 'insights', 'modules', 'faq' or 'settings'.
  */
@@ -253,11 +172,7 @@ function rankweb_ui_page( string $screen ): void {
 		'transport' => __( 'Transport', 'rankweb' ),
 		'webp'      => __( 'Convert to WebP', 'rankweb' ),
 	)[ $screen ] ?? __( 'RankWeb', 'rankweb' );
-	if ( rankweb_ui_ready() && function_exists( 'kits_shell_mount' ) ) {
-		kits_shell_mount( 'rankweb-app', $title );
-		return;
-	}
-	if ( function_exists( 'rankweb_native_screen' ) ) { // no Kits Core: the same screens as plain WordPress pages (rankweb-native-admin.php)
+	if ( function_exists( 'rankweb_native_screen' ) ) { 
 		rankweb_native_screen( $screen, $title );
 		return;
 	}
@@ -273,7 +188,7 @@ add_action(
 	function () {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen is open; nothing is saved here.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( '' === $page || 0 !== strpos( $page, 'aw-' ) ) {
+		if ( '' === $page || 0 !== strpos( $page, 'rankweb-' ) ) {
 			return;
 		}
 		wp_register_style( 'rankweb-hit-area', false, array(), '1' );

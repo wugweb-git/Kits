@@ -67,7 +67,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 	public function prepare_items() {
 		global $wpdb;
 		$ids = insightweb_si_checklist();
-		$per = $this->get_items_per_page( 'aw_si_checklist_per_page', 50 );
+		$per = $this->get_items_per_page( 'insightweb_checklist_per_page', 50 );
 		if ( ! $ids || ! insightweb_si_ready() ) {
 			$this->items           = array();
 			$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'label' );
@@ -148,7 +148,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 		$url = wp_nonce_url(
 			add_query_arg(
 				array(
-					'aw_si_cl' => 'remove',
+					'insightweb_cl' => 'remove',
 					'kw[]'     => (int) $item->id,
 				),
 				insightweb_si_url( 'checklist' )

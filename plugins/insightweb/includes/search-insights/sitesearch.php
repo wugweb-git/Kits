@@ -1,7 +1,7 @@
 <?php
 /**
  * Searches on our own site (plan §5.5 and §9, privacy): WordPress ?s= searches, Directory name or PIN searches (?q=),
- * and Directory "near me" / PIN lookups (the aw/v1/dir-near route, counted by the district it found). Stored only as
+ * and Directory "near me" / PIN lookups (a route the site names with the filter insightweb_near_routes, counted by the district it found). Stored only as
  * daily counts per term in obs (src site-search; metric wp, dir-q, dir-pin or dir-near; txt = the term). No IP
  * address, user agent, user ID, cookie or request line is stored, and terms that look like personal data are dropped.
  * A page served from the full-page cache never reaches WordPress, so its searches are not counted: the figures are a
@@ -50,7 +50,7 @@ function insightweb_si_search_skip(): bool {
  * @param string $term   Search term (cleaned here).
  */
 function insightweb_si_count_search( string $metric, string $term ): void {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() ) {
 		return;
 	}
 	$term = 'dir-near' === $metric ? trim( $term ) : insightweb_si_term_ok( $term );
@@ -82,11 +82,12 @@ add_action(
 	}
 );
 
-// Directory "near me" and PIN lookups: counted by the district found (never the coordinates), and the PIN as a count.
+// Directory "near me" and PIN lookups on a REST route the site names (filter insightweb_near_routes, empty by default):
+// counted by the district found (never the coordinates), and the PIN as a count.
 add_filter(
 	'rest_post_dispatch',
 	function ( $result, $server, $request ) {
-		if ( ! $request instanceof WP_REST_Request || '/aw/v1/dir-near' !== $request->get_route() || ! $result instanceof WP_REST_Response || 200 !== $result->get_status() || insightweb_si_search_skip() ) {
+		if ( ! $request instanceof WP_REST_Request || ! in_array( $request->get_route(), (array) apply_filters( 'insightweb_near_routes', array() ), true ) || ! $result instanceof WP_REST_Response || 200 !== $result->get_status() || insightweb_si_search_skip() ) {
 			return $result;
 		}
 		$data = (array) $result->get_data();

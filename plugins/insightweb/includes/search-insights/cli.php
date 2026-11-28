@@ -1,7 +1,7 @@
 <?php
 /**
- * WP-CLI, one root: wp aw-si status | dry-run | run | fetch <source> [--dry] | links add | rising [top] | crawl [--dry-run]
- * | rollup | keyphrase-guard | delete-data --yes. The older `wp aw-si-rising` and `wp aw-si-crawl` still work (aliases).
+ * WP-CLI, one root: wp insightweb status | dry-run | run | fetch <source> [--dry] | links add | rising [top] | crawl [--dry-run]
+ * | rollup | keyphrase-guard | delete-data --yes. The older `wp insightweb-rising` and `wp insightweb-crawl` still work (aliases).
  *
  * `dry-run` writes nothing: it reads the seed, Rank Math, Sourcing and one day of Search Console (through Site Kit, as
  * the module's owner) and reports what phase 1 would store.
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command(
-		'aw-si',
+		'insightweb',
 		new class() {
 
 			/**
@@ -186,7 +186,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 *
 			 * ## EXAMPLES
 			 *
-			 *     wp aw-si links add --from=https://example.org/post/ --to=/about/ --anchor="Example site" --type=press
+			 *     wp insightweb links add --from=https://example.org/post/ --to=/about/ --anchor="Example site" --type=press
 			 *
 			 * @param array $args  Positional arguments.
 			 * @param array $assoc Named arguments.
@@ -270,8 +270,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 *
 			 * ## EXAMPLES
 			 *
-			 *     wp aw-si snapshot csv > docs/seo/search-insights-2026-11.csv
-			 *     wp aw-si snapshot map > docs/seo/keyword-map.md
+			 *     wp insightweb snapshot csv > docs/seo/search-insights-2026-11.csv
+			 *     wp insightweb snapshot map > docs/seo/keyword-map.md
 			 *
 			 * @param array $args Positional arguments.
 			 */
@@ -299,7 +299,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			/**
 			 * Read-only: replays the one-page-per-keyphrase rule (focus-keywords.php) over today's conflicts. For each keyword
 			 * with status conflict, the pages that own it: the first (an evergreen page, else the oldest) keeps it and every
-			 * later one would have been refused by /aw/v1/seo-focus. Writes nothing.
+			 * later one would have been refused by RankWeb's one-page-per-keyphrase rule. Writes nothing.
 			 *
 			 * [--list]
 			 * : One line per keyword: the page kept and the pages refused.

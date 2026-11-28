@@ -55,13 +55,13 @@ function insightweb_si_keep_days(): int {
 
 /** Cron hooks of every Search Insights job, for scheduling, Delete data and deactivation. */
 function insightweb_si_cron_hooks(): array {
-	return (array) apply_filters( 'insightweb_si_cron_hooks', array( 'aw_si_daily', 'aw_si_rollup', INSIGHTWEB_SI_GA4_CRON, INSIGHTWEB_SI_PSI_CRON, INSIGHTWEB_SI_PSI_MORE, INSIGHTWEB_SI_CLARITY_CRON, INSIGHTWEB_SI_CLARITY_RETRY, INSIGHTWEB_SI_BING_CRON ) );
+	return (array) apply_filters( 'insightweb_si_cron_hooks', array( 'insightweb_daily', 'insightweb_rollup', INSIGHTWEB_SI_GA4_CRON, INSIGHTWEB_SI_PSI_CRON, INSIGHTWEB_SI_PSI_MORE, INSIGHTWEB_SI_CLARITY_CRON, INSIGHTWEB_SI_CLARITY_RETRY, INSIGHTWEB_SI_BING_CRON ) );
 }
 
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'aw_si_off' ) ) {
+		if ( get_option( 'insightweb_off' ) ) {
 			return;
 		}
 		$tz = wp_timezone();
@@ -84,7 +84,7 @@ add_action(
  * @return array<string, string> old path => new path.
  */
 function insightweb_si_redirect_map(): array {
-	$map = get_transient( 'aw_si_redirects' );
+	$map = get_transient( 'insightweb_redirects' );
 	if ( is_array( $map ) ) {
 		return $map;
 	}
@@ -112,7 +112,7 @@ function insightweb_si_redirect_map(): array {
 			$map[ substr( untrailingslashit( $now ), 0, -strlen( $slug ) ) . $r->meta_value ] = $now;
 		}
 	}
-	set_transient( 'aw_si_redirects', $map, 12 * HOUR_IN_SECONDS );
+	set_transient( 'insightweb_redirects', $map, 12 * HOUR_IN_SECONDS );
 	return $map;
 }
 
@@ -122,7 +122,7 @@ function insightweb_si_redirect_map(): array {
  * @return array<int, array{0: string, 1: string}> [PHP pattern, target path with $1 …].
  */
 function insightweb_si_redirect_rules(): array {
-	$rules = get_transient( 'aw_si_redirects_rx' );
+	$rules = get_transient( 'insightweb_redirects_rx' );
 	if ( is_array( $rules ) ) {
 		return $rules;
 	}
@@ -143,7 +143,7 @@ function insightweb_si_redirect_rules(): array {
 			}
 		}
 	}
-	set_transient( 'aw_si_redirects_rx', $rules, 12 * HOUR_IN_SECONDS );
+	set_transient( 'insightweb_redirects_rx', $rules, 12 * HOUR_IN_SECONDS );
 	return $rules;
 }
 

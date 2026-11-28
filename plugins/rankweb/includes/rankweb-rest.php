@@ -8,14 +8,14 @@
  *   POST settings/<group>    manage_options     save one group (rankweb_seo_settings_save(), the same as the form); reset: true
  *                                               puts the group's registered settings back to their defaults
  *                                               (rankweb_seo_settings_reset()); Modules also takes delete_data
- *   POST settings/faq-types  manage_options     "FAQ box on" (aw_faq_off_types, the same as RankWeb → FAQ)
- *   POST settings/keep-listings manage_options  listings kept indexed with no contact (aw_seo_keep_listings)
- *   POST settings/share-image manage_options    the site's default share image (aw_default_share_image)
+ *   POST settings/faq-types  manage_options     "FAQ box on" (rankweb_faq_off_types, the same as RankWeb → FAQ)
+ *   POST settings/keep-listings manage_options  listings kept indexed with no contact (rankweb_seo_keep_listings)
+ *   POST settings/share-image manage_options    the site's default share image (rankweb_default_share_image)
  *   GET  services            manage_options     the connected services (Rank Math only)
  *
  * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (X-WP-Nonce); an Application
  * Password request has no nonce and is checked by capability only. Signed out: 401. Signed in without the right: 403.
- * The aw/v1 routes the workers use are not touched.
+ * The rankweb/v1 routes the workers use are not touched.
  *
  * @package rankweb
  */
@@ -334,7 +334,7 @@ function rankweb_dashboard_payload(): array {
 		);
 	}
 	// The last two are stored results already (the hourly check and the plugin state): read, not counted.
-	$last = (array) get_option( 'aw_seo_endpoints_last', array() );
+	$last = (array) get_option( 'rankweb_seo_endpoints_last', array() );
 	if ( ! rankweb_seo_module_on( 'health' ) ) {
 		$ev = __( 'Off', 'rankweb' );
 		$es = __( 'The hourly check is switched off', 'rankweb' );
@@ -396,10 +396,10 @@ function rankweb_where_things_are(): array {
 			array( __( 'Tags, categories, organisation types, services', 'rankweb' ), __( 'FAQ box on the term screen: automatic questions (tags) and the term’s own questions.', 'rankweb' ) ),
 		),
 		'commands' => array(
-			array( 'wp aw-faq', __( 'report, check, import, convert-guides, undo-guide', 'rankweb' ) ),
-			array( 'wp aw-seo rank-math-schema', __( 'Write Rank Math’s schema entries for published items (--dry-run, --type)', 'rankweb' ) ),
-			array( 'wp aw-seo share-jpegs', __( 'Make JPEG copies of pictures for share images', 'rankweb' ) ),
-			array( 'wp aw redirects-list', __( 'List the active redirects in Rank Math’s Redirections', 'rankweb' ) ),
+			array( 'wp rankweb-faq', __( 'report, check, import, convert-guides, undo-guide', 'rankweb' ) ),
+			array( 'wp rankweb-seo rank-math-schema', __( 'Write Rank Math’s schema entries for published items (--dry-run, --type)', 'rankweb' ) ),
+			array( 'wp rankweb-seo share-jpegs', __( 'Make JPEG copies of pictures for share images', 'rankweb' ) ),
+			array( 'wp rankweb redirects-list', __( 'List the active redirects in Rank Math’s Redirections', 'rankweb' ) ),
 		),
 		'rankMath' => array(
 			array_merge( $rm( __( 'Titles & Meta', 'rankweb' ), 'rank-math-options-titles' ), array( 'what' => __( 'Title and description templates for single items', 'rankweb' ) ) ),
@@ -499,7 +499,7 @@ function rankweb_settings_group( string $tab ): array {
 	}
 	if ( 'schema' === $tab && function_exists( 'rankweb_faq_type_choices' ) ) {
 		// The option itself, not rankweb_faq_off_types(): that keeps a per-request copy, stale right after a save here.
-		$stored            = get_option( 'aw_faq_off_types', null );
+		$stored            = get_option( 'rankweb_faq_off_types', null );
 		$off               = array_map( 'strval', null === $stored ? rankweb_faq_off_types() : (array) $stored );
 		$choices           = rankweb_faq_type_choices();
 		$group['faqTypes'] = array();
@@ -515,7 +515,7 @@ function rankweb_settings_group( string $tab ): array {
 		}
 	}
 	if ( 'indexing' === $tab ) {
-		$keep  = array_map( 'intval', (array) get_option( 'aw_seo_keep_listings', array() ) );
+		$keep  = array_map( 'intval', (array) get_option( 'rankweb_seo_keep_listings', array() ) );
 		$names = array();
 		foreach ( array_slice( $keep, 0, 10 ) as $id ) {
 			$names[] = array(
@@ -530,7 +530,7 @@ function rankweb_settings_group( string $tab ): array {
 		);
 	}
 	if ( 'share' === $tab ) {
-		$id                  = (int) get_option( 'aw_default_share_image', 0 );
+		$id                  = (int) get_option( 'rankweb_default_share_image', 0 );
 		$group['shareImage'] = array(
 			'id'  => $id,
 			'url' => $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '',
@@ -618,8 +618,8 @@ function rankweb_rest_save_faq_types( WP_REST_Request $request ) {
 	sort( $a );
 	sort( $b );
 	if ( $a !== $b ) {
-		update_option( 'aw_faq_off_types', $off, false );
-		delete_transient( 'aw_faq_index' );
+		update_option( 'rankweb_faq_off_types', $off, false );
+		delete_transient( 'rankweb_faq_index' );
 	}
 	return rest_ensure_response(
 		array(
@@ -636,7 +636,7 @@ function rankweb_rest_save_faq_types( WP_REST_Request $request ) {
  * @param WP_REST_Request $request Request.
  */
 function rankweb_rest_save_keep_listings( WP_REST_Request $request ) {
-	$now     = array_map( 'intval', (array) get_option( 'aw_seo_keep_listings', array() ) );
+	$now     = array_map( 'intval', (array) get_option( 'rankweb_seo_keep_listings', array() ) );
 	$ids     = array();
 	$skipped = 0;
 	foreach ( (array) $request['ids'] as $id ) {
@@ -651,7 +651,7 @@ function rankweb_rest_save_keep_listings( WP_REST_Request $request ) {
 		}
 	}
 	if ( $now !== $ids ) {
-		update_option( 'aw_seo_keep_listings', $ids, false );
+		update_option( 'rankweb_seo_keep_listings', $ids, false );
 	}
 	return rest_ensure_response(
 		array(
@@ -674,8 +674,8 @@ function rankweb_rest_save_share_image( WP_REST_Request $request ) {
 	if ( $id && ! wp_attachment_is_image( $id ) ) {
 		return new WP_Error( 'rest_invalid_param', __( 'Choose an image from the media library.', 'rankweb' ), array( 'status' => 400 ) );
 	}
-	if ( (int) get_option( 'aw_default_share_image', 0 ) !== $id ) {
-		update_option( 'aw_default_share_image', $id );
+	if ( (int) get_option( 'rankweb_default_share_image', 0 ) !== $id ) {
+		update_option( 'rankweb_default_share_image', $id );
 	}
 	return rest_ensure_response(
 		array(

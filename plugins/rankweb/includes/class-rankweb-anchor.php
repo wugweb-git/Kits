@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-linker.php';
+require_once __DIR__ . '/class-rankweb-linker.php';
 
 /** Anchor types. */
 final class RankWeb_Anchor {

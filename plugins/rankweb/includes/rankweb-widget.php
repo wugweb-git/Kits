@@ -170,13 +170,13 @@ function rankweb_widget_gather( array $c ): array {
 			'log404' => isset( $c['redirects']['log404'] ) ? (int) $c['redirects']['log404'] : null,
 		);
 	}
-	$last           = (array) get_option( 'aw_seo_endpoints_last', array() );
+	$last           = (array) get_option( 'rankweb_seo_endpoints_last', array() );
 	$d['files']     = array(
 		'on'       => function_exists( 'rankweb_seo_module_on' ) && rankweb_seo_module_on( 'health' ),
 		'at'       => (int) ( $last['at'] ?? 0 ),
 		'problems' => count( (array) ( $last['problems'] ?? array() ) ),
 	);
-	$filtered       = get_option( 'aw_sitemap_filtered' ); // the daily job's stored list; read, never built here
+	$filtered       = get_option( 'rankweb_sitemap_filtered' ); // the daily job's stored list; read, never built here
 	if ( is_array( $filtered ) ) {
 		$d['files']['filtered'] = count( $filtered );
 	}

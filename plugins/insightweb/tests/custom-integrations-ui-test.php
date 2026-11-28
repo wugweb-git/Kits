@@ -78,7 +78,6 @@ function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $na
 function rows_html( $hook ) { ob_start(); foreach ( $GLOBALS['A'][ $hook ] ?? array() as $cb ) { if ( $cb ) { $cb(); } } return (string) ob_get_clean(); }
 
 const INSIGHTWEB_REST = 'insightweb/v1';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-names.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php';

@@ -3,9 +3,8 @@
  * Names and site icons of the referring sources (Top referrers, AI referrals, the Pages columns).
  *
  * The icon comes from the publishers' icons (sourceweb_favicon_url() in SourceWeb) when the host is a known publisher, else
- * from option aw_si_ref_icons (host => attachment ID, 0 = tried and none found). That option fills on the hourly
- * aw_fetch_favicons event (SourceWeb's publisher icons run on it too; InsightWeb books it as well, so it runs without
- * SourceWeb), five hosts a run: Google's favicon service, then the host's /favicon.ico, saved once into
+ * from option insightweb_ref_icons (host => attachment ID, 0 = tried and none found). That option fills on the hourly
+ * insightweb_fetch_favicons event, five hosts a run: Google's favicon service, then the host's /favicon.ico, saved once into
  * the Media Library as "Favicon: host". Nothing is fetched while a page is drawn; until then a core dashicon shows.
  *
  * @package insightweb
@@ -15,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_REF_ICONS = 'aw_si_ref_icons';
+const INSIGHTWEB_SI_REF_ICONS = 'insightweb_ref_icons';
 
 /**
  * The site a GA4 source stands for: "ig" and l.instagram.com are Instagram, t.co is X, and so on. '' when the source is
@@ -231,20 +230,19 @@ function insightweb_favicon_sources( $host ) {
 	return $out;
 }
 
-// The hourly favicon run, also booked here so the referrer icons fill without SourceWeb (the same event, booked once:
-// whoever comes first books it; SourceWeb's deactivation takes it off and this books it again on the next request).
+// The hourly favicon run, booked once.
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_fetch_favicons' ) ) {
-			wp_schedule_event( time() + 60, 'hourly', 'aw_fetch_favicons' );
+		if ( ! wp_next_scheduled( 'insightweb_fetch_favicons' ) ) {
+			wp_schedule_event( time() + 60, 'hourly', 'insightweb_fetch_favicons' );
 		}
 	}
 );
 
 // On the hourly favicon run: also fetch the icons of the referring sites (five a run at most).
 add_action(
-	'aw_fetch_favicons',
+	'insightweb_fetch_favicons',
 	function () {
 		$want = array_slice( insightweb_si_ref_icons_wanted(), 0, 5 );
 		if ( ! $want ) {

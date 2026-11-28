@@ -281,8 +281,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	 */
 	private function dropdown( string $name, string $all, array $options, bool $text = false ): void {
 		$cur = $text ? $this->text_arg( $name ) : $this->arg( $name );
-		echo '<label class="screen-reader-text" for="aw-si-' . esc_attr( $name ) . '">' . esc_html( $all ) . '</label>';
-		echo '<select name="' . esc_attr( $name ) . '" id="aw-si-' . esc_attr( $name ) . '"><option value="">' . esc_html( $all ) . '</option>';
+		echo '<label class="screen-reader-text" for="insightweb-' . esc_attr( $name ) . '">' . esc_html( $all ) . '</label>';
+		echo '<select name="' . esc_attr( $name ) . '" id="insightweb-' . esc_attr( $name ) . '"><option value="">' . esc_html( $all ) . '</option>';
 		foreach ( $options as $value => $label ) {
 			echo '<option value="' . esc_attr( (string) $value ) . '"' . selected( $cur, (string) $value, false ) . '>' . esc_html( $label ) . '</option>';
 		}
@@ -362,7 +362,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		} else {
 			$by .= ' ' . $order;
 		}
-		$per    = $this->get_items_per_page( 'aw_si_keywords_per_page', 50 );
+		$per    = $this->get_items_per_page( 'insightweb_keywords_per_page', 50 );
 		$paged  = max( 1, $this->get_pagenum() );
 		$sql    = implode( ' AND ', $where );
 		$agg    = $this->plain_all() ? $this->entity_row() : null; // Counts as the first row of page 1.
@@ -417,7 +417,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/** Message for an empty list. */
 	public function no_items() {
-		if ( ! get_option( 'aw_si_seeded' ) ) {
+		if ( ! get_option( 'insightweb_seeded' ) ) {
 			esc_html_e( 'Nothing here yet: the first daily run (07:10, site time) seeds the keyword map and reads Search Console. Settings → Run now starts it at once.', 'insightweb' );
 			return;
 		}

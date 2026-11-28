@@ -32,10 +32,10 @@ add_action(
 /** The scheduled job of each module that has one (the same hooks rankweb.php takes off a module switched off). */
 function rankweb_module_jobs(): array {
 	return array(
-		'titles'         => 'aw_seo_fill_daily',
-		'health'         => 'aw_seo_endpoints_watchdog',
-		'sitemap'        => 'aw_seo_sitemap_daily',
-		'internal-links' => 'aw_link_index_build',
+		'titles'         => 'rankweb_seo_fill_daily',
+		'health'         => 'rankweb_seo_endpoints_watchdog',
+		'sitemap'        => 'rankweb_seo_sitemap_daily',
+		'internal-links' => 'rankweb_link_index_build',
 	);
 }
 

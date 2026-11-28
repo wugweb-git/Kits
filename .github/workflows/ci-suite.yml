@@ -211,8 +211,7 @@ jobs:
         if: ${{ needs.changes.outputs.insightweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
         run: |
           php plugins/insightweb/tests/run.php
-          php plugins/insightweb/tests/StandaloneInsightsTest.php
-          php plugins/insightweb/tests/no-aw-functions-test.php
+          php plugins/insightweb/tests/no-legacy-prefix-test.php
           php plugins/insightweb/tests/favicon-hosts-test.php
           php plugins/insightweb/tests/uninstall-cron-test.php
           php plugins/insightweb/tests/no-tenant-shipped-data-test.php

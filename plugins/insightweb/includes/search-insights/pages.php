@@ -2,7 +2,7 @@
 /**
  * Pages tab (plan §8): one row per page over the last 28 days. Search Console clicks, impressions and position, the
  * keywords it owns and their conflicts, GA4 organic sessions and AI referrals, Clarity totals and the page-quality
- * flag, the latest PageSpeed scores and the owner's Clarity note. Added through the aw_si_tabs filter.
+ * flag, the latest PageSpeed scores and the owner's Clarity note. Added through the insightweb_si_tabs filter.
  *
  * @package insightweb
  */
@@ -20,7 +20,7 @@ add_filter(
 );
 
 add_filter(
-	'set_screen_option_aw_si_pages_per_page',
+	'set_screen_option_insightweb_pages_per_page',
 	function ( $keep, $option, $value ) {
 		return max( 10, min( 500, (int) $value ) );
 	},
@@ -29,17 +29,17 @@ add_filter(
 );
 
 add_action(
-	'aw_si_load_tab_pages',
+	'insightweb_si_load_tab_pages',
 	function () {
 		add_screen_option(
 			'per_page',
 			array(
 				'label'   => __( 'Pages per page', 'insightweb' ),
 				'default' => 50,
-				'option'  => 'aw_si_pages_per_page',
+				'option'  => 'insightweb_pages_per_page',
 			)
 		);
-		require_once __DIR__ . '/class-aw-si-pages-table.php';
+		require_once __DIR__ . '/class-insightweb-pages-table.php';
 	}
 );
 
@@ -93,7 +93,7 @@ function insightweb_si_pages_data(): array {
 		$set( $r->page, 'ref', (int) ( $out[ $r->page ]['ref'] ?? 0 ) + (int) $r->v );
 		$out[ $r->page ]['ref_by'][ (string) $r->txt ] = (int) ( $out[ $r->page ]['ref_by'][ (string) $r->txt ] ?? 0 ) + (int) $r->v;
 	}
-	// A Clarity flag counts only on enough flagged days (filter aw_si_quality_min_days, as in insightweb_si_quality_pages()).
+	// A Clarity flag counts only on enough flagged days (filter insightweb_si_quality_min_days, as in insightweb_si_quality_pages()).
 	$c_min = max( 1, (int) apply_filters( 'insightweb_si_quality_min_days', 3 ) );
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, metric, SUM(value) s, AVG(value) a, SUM(value > 0) n FROM %i WHERE src = 'clarity' AND page <> '' AND period = 'day' AND d BETWEEN %s AND %s GROUP BY page, metric", $o, $from, $to ) ) as $r ) {
 		$set( $r->page, 'c_' . $r->metric, 'sessions' === $r->metric ? (int) $r->s : ( 'flag' === $r->metric ? (int) ( (int) $r->n >= $c_min ) : round( (float) $r->a, 1 ) ) );
@@ -141,7 +141,7 @@ function insightweb_si_pages_data(): array {
 }
 
 add_action(
-	'aw_si_tab_pages',
+	'insightweb_si_tab_pages',
 	function () {
 		if ( isset( $_GET['noted'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 			wp_admin_notice( esc_html__( 'Clarity note saved.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
@@ -154,12 +154,12 @@ add_action(
 		}
 		$note = isset( $_GET['note'] ) ? insightweb_si_path( home_url( sanitize_text_field( wp_unslash( $_GET['note'] ) ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- opens a form only.
 		if ( '' !== $note ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_note"><input type="hidden" name="path" value="' . esc_attr( $note ) . '">';
-			wp_nonce_field( 'aw_si_note' );
-			echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="aw-si-note">';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_note"><input type="hidden" name="path" value="' . esc_attr( $note ) . '">';
+			wp_nonce_field( 'insightweb_note' );
+			echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="insightweb-note">';
 			/* translators: %s: page path. */
 			echo esc_html( sprintf( __( 'Clarity note for %s', 'insightweb' ), $note ) );
-			echo '</label></th><td><textarea id="aw-si-note" name="note" rows="3" class="large-text" maxlength="255"></textarea>';
+			echo '</label></th><td><textarea id="insightweb-note" name="note" rows="3" class="large-text" maxlength="255"></textarea>';
 			echo '<p class="description">' . esc_html__( 'A short summary of what the recordings show (Clarity Copilot or your own), dated today. Never paste personal data.', 'insightweb' ) . '</p>';
 			submit_button( __( 'Save note', 'insightweb' ), 'primary', 'submit', false );
 			echo ' <a class="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'Cancel', 'insightweb' ) . '</a></td></tr></tbody></table></form>';
@@ -171,7 +171,7 @@ add_action(
 			echo '<p class="description">' . esc_html__( 'Pages whose latest URL Inspection result is not indexed: the same rule, and the same count, as the Overview\'s "pages we inspected, latest result" figure. Pages with no search figures in 28 days are listed too. Search Console\'s own Page indexing total counts the whole site, so it differs.', 'insightweb' ) . '</p>';
 		}
 		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages">';
-		$table->search_box( __( 'Search pages', 'insightweb' ), 'aw-si-pages' );
+		$table->search_box( __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
 		$table->display();
 		echo '</form>';
 	}

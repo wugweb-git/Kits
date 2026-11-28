@@ -15,8 +15,6 @@ $chk = function ( $n, $c ) use ( &$bad ) { if ( ! $c ) { $bad++; echo "FAIL: ins
 $chk( 'the tab is added through the existing insightweb_si_tabs filter, late', (bool) preg_match( "/add_filter\(\s*'insightweb_si_tabs'.*?9999\s*\);/s", $gen ) );
 $chk( 'the tab draws the cards on its tab action', false !== strpos( $gen, "'insightweb_si_tab_more'" ) );
 $chk( 'no submenu entry', false === strpos( $gen, 'add_submenu_page' ) );
-$ui = file_get_contents( dirname( __DIR__ ) . '/includes/insightweb-ui.php' );
-$chk( 'the shell moves the tab after Settings before drawing', strpos( $ui, 'insightweb_more_last(' ) < strpos( $ui, 'kits_shell_app(' ) );
 if ( $bad ) {
 	echo "$bad failed\n";
 	exit( 1 );

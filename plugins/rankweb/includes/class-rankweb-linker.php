@@ -31,7 +31,7 @@ final class RankWeb_Linker {
 	const WORD = '/[\p{L}\p{M}\p{N}]+(?:[\'’\-][\p{L}\p{M}\p{N}]+)*/u';
 
 	/** The class every link it adds carries (the audit tells auto links from hand-made ones by it). */
-	const CLASS_NAME = 'aw-auto-link';
+	const CLASS_NAME = 'rankweb-auto-link';
 
 	/**
 	 * A keyword or a run of text in its matching form: its words, lower case, one space between.
@@ -111,10 +111,10 @@ final class RankWeb_Linker {
 		$doc  = new DOMDocument();
 		$prev = libxml_use_internal_errors( true );
 		// The encoding hint makes libxml read UTF-8; the wrapper keeps the item's own top-level nodes together.
-		$ok = $doc->loadHTML( '<?xml encoding="UTF-8"><div id="aw-linker-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET );
+		$ok = $doc->loadHTML( '<?xml encoding="UTF-8"><div id="rankweb-linker-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET );
 		libxml_clear_errors();
 		libxml_use_internal_errors( $prev );
-		$root = $ok ? $doc->getElementById( 'aw-linker-root' ) : null;
+		$root = $ok ? $doc->getElementById( 'rankweb-linker-root' ) : null;
 		if ( ! $root ) {
 			return $out;
 		}

@@ -18,10 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_GSC_TYPES_CRON = 'aw_si_gsc_types';
-const INSIGHTWEB_SI_INSPECT_CRON   = 'aw_si_inspect';
-const INSIGHTWEB_SI_INSPECT_MORE   = 'aw_si_inspect_more';
-const INSIGHTWEB_SI_INSPECT_QUEUE  = 'aw_si_inspect_queue';
+const INSIGHTWEB_SI_GSC_TYPES_CRON = 'insightweb_gsc_types';
+const INSIGHTWEB_SI_INSPECT_CRON   = 'insightweb_inspect';
+const INSIGHTWEB_SI_INSPECT_MORE   = 'insightweb_inspect_more';
+const INSIGHTWEB_SI_INSPECT_QUEUE  = 'insightweb_inspect_queue';
 const INSIGHTWEB_SI_INSPECT_CAP    = 2000; // Google's daily URL Inspection limit per site. Filter insightweb_si_inspect_cap lowers it.
 const INSIGHTWEB_SI_INSPECT_BUDGET = 15;   // Seconds per cron step (12 Nov 2026: 25 left too little room under the host's 30-second PHP limit; the 11 Nov run died mid-step).
 const INSIGHTWEB_SI_INSPECT_GAP    = 300;  // Seconds between cron steps (WP-Cron runs them only when the site has visits).
@@ -46,7 +46,7 @@ add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, arr
 add_action(
 	'init',
 	function () {
-		if ( get_option( 'aw_si_off' ) ) {
+		if ( get_option( 'insightweb_off' ) ) {
 			return;
 		}
 		$tz = wp_timezone();
@@ -68,12 +68,12 @@ add_action(
 function insightweb_si_gsc_service( $module ) {
 	$cls = '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole';
 	if ( ! class_exists( $cls ) || ! method_exists( $module, 'get_client' ) ) {
-		return new WP_Error( 'aw_si_gsc', __( 'This Site Kit version has no Search Console client to call.', 'insightweb' ) );
+		return new WP_Error( 'insightweb_gsc', __( 'This Site Kit version has no Search Console client to call.', 'insightweb' ) );
 	}
 	$settings = (array) get_option( 'googlesitekit_search-console_settings', array() );
 	$property = (string) ( $settings['propertyID'] ?? '' );
 	if ( '' === $property ) {
-		return new WP_Error( 'aw_si_gsc', __( 'Search Console is not connected in Site Kit.', 'insightweb' ) );
+		return new WP_Error( 'insightweb_gsc', __( 'Search Console is not connected in Site Kit.', 'insightweb' ) );
 	}
 	return array( new $cls( $module->get_client() ), $property );
 }
@@ -95,7 +95,7 @@ function insightweb_si_gsc_http_code( Throwable $e ): int {
  * @return array What was read.
  */
 function insightweb_si_gsc_types_run( bool $dry = false ): array {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return array( 'off' => true );
 	}
 	if ( ! $dry ) {
@@ -134,7 +134,7 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 						$resp = $service->searchanalytics->query( $property, $req );
 					} catch ( Throwable $e ) {
 						/* translators: 1: Discover or Google News, 2: the problem. */
-						return new WP_Error( 'aw_si_gsc', sprintf( __( '%1$s could not be read: %2$s', 'insightweb' ), $type, wp_strip_all_tags( $e->getMessage() ) ) );
+						return new WP_Error( 'insightweb_gsc', sprintf( __( '%1$s could not be read: %2$s', 'insightweb' ), $type, wp_strip_all_tags( $e->getMessage() ) ) );
 					}
 					$rows = array();
 					foreach ( (array) $resp->getRows() as $row ) {
@@ -275,7 +275,7 @@ function insightweb_si_inspect_todo( int $cap, ?int &$never = null ): array {
 
 /** Start today's URL Inspection queue. */
 function insightweb_si_inspect_start(): void {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return;
 	}
 	$q = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
@@ -315,7 +315,7 @@ add_action( INSIGHTWEB_SI_INSPECT_CRON, 'insightweb_si_inspect_start' );
  */
 function insightweb_si_inspect_step(): array {
 	$q = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
-	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) || get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
+	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) || get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return is_array( $q ) ? $q : array();
 	}
 	if ( ! wp_next_scheduled( INSIGHTWEB_SI_INSPECT_MORE ) ) {
@@ -516,7 +516,7 @@ function insightweb_si_index_states(): array {
 
 /* ---------- Search Console coverage totals (entered by hand) and the Request indexing list (owner, 12 Nov 2026) ---------- */
 
-const INSIGHTWEB_SI_COVERAGE_OPTION = 'aw_si_gsc_coverage';
+const INSIGHTWEB_SI_COVERAGE_OPTION = 'insightweb_gsc_coverage';
 
 /** The coverage rows Search Console's Page indexing report shows: key => label. */
 function insightweb_si_coverage_fields(): array {
@@ -536,9 +536,9 @@ function insightweb_si_coverage(): array {
 }
 
 add_action(
-	'admin_post_aw_si_coverage',
+	'admin_post_insightweb_coverage',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_coverage' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_coverage' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$out = array();
@@ -561,12 +561,12 @@ function insightweb_si_coverage_html(): string {
 	$c   = insightweb_si_coverage();
 	$out = '<h3>' . esc_html__( 'Search Console Page indexing (the whole site, entered by hand)', 'insightweb' ) . '</h3>';
 	$out .= '<p class="description">' . ( ! empty( $c['day'] ) ? esc_html( sprintf( /* translators: %s: date. */ __( 'From Search Console → Pages, %s.', 'insightweb' ), wp_date( 'j M Y', strtotime( $c['day'] . ' 12:00' ) ) ) ) : esc_html__( 'Not entered yet: copy the figures from Search Console → Pages.', 'insightweb' ) ) . '</p>';
-	$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_coverage">' . wp_nonce_field( 'aw_si_coverage', '_wpnonce', true, false );
+	$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_coverage">' . wp_nonce_field( 'insightweb_coverage', '_wpnonce', true, false );
 	$out .= '<table class="widefat striped"><tbody>';
 	foreach ( insightweb_si_coverage_fields() as $k => $label ) {
-		$out .= '<tr><th scope="row"><label for="aw-si-cov-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td><input type="text" inputmode="numeric" class="small-text" id="aw-si-cov-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" value="' . esc_attr( isset( $c[ $k ] ) ? (string) $c[ $k ] : '' ) . '"></td></tr>';
+		$out .= '<tr><th scope="row"><label for="insightweb-cov-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td><input type="text" inputmode="numeric" class="small-text" id="insightweb-cov-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" value="' . esc_attr( isset( $c[ $k ] ) ? (string) $c[ $k ] : '' ) . '"></td></tr>';
 	}
-	$out .= '<tr><th scope="row"><label for="aw-si-cov-day">' . esc_html__( 'Report date', 'insightweb' ) . '</label></th><td><input type="date" id="aw-si-cov-day" name="day" value="' . esc_attr( (string) ( $c['day'] ?? '' ) ) . '"></td></tr>';
+	$out .= '<tr><th scope="row"><label for="insightweb-cov-day">' . esc_html__( 'Report date', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-cov-day" name="day" value="' . esc_attr( (string) ( $c['day'] ?? '' ) ) . '"></td></tr>';
 	$out .= '</tbody></table>' . '<p class="submit"><button type="submit" class="button button-small">' . esc_html__( 'Save the totals', 'insightweb' ) . '</button></p>' . '</form>';
 	return $out;
 }

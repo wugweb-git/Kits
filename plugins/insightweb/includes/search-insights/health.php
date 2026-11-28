@@ -42,7 +42,7 @@ function insightweb_si_health_test(): array {
 		),
 		'description' => '<p>' . esc_html__( 'Each Search Insights source keeps its last good data when a run fails, and shows when it was last updated.', 'insightweb' ) . '</p>',
 		'actions'     => '<p><a href="' . esc_url( insightweb_si_url() ) . '">' . esc_html__( 'Open Search Insights', 'insightweb' ) . '</a></p>',
-		'test'        => 'aw_search_insights_fresh',
+		'test'        => 'insightweb_search_insights_fresh',
 	);
 	if ( ! $ok ) {
 		$items = '';
@@ -61,7 +61,7 @@ function insightweb_si_health_test(): array {
 add_filter(
 	'site_status_tests',
 	function ( $tests ) {
-		$tests['direct']['aw_search_insights_fresh'] = array(
+		$tests['direct']['insightweb_search_insights_fresh'] = array(
 			'label' => __( 'Search Insights sources fresh', 'insightweb' ),
 			'test'  => 'insightweb_si_health_test',
 		);

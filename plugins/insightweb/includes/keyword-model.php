@@ -2,10 +2,10 @@
 /**
  * The keyword table's rules as plain functions (sourcing restructure phase 2, owner 25 Oct 2026): role bits, the
  * normal form and language of a phrase, and the one role check every role change goes through. No WordPress calls
- * (bar wp_strip_all_tags, which the WordPress-free test runner provides), so plugins/aw-sourcing/tests/run.php tests
+ * (bar wp_strip_all_tags, which the WordPress-free test runner provides), so SourceWeb's tests (plugins/sourceweb/tests/run.php) test
  * them without WordPress (owner rule: no local WordPress or MySQL).
  *
- * The table itself (wp_aw_si_keywords, the same name as before) and its map table live in keyword-table.php. Both
+ * The table itself (wp_insightweb_keywords, the same name as before) and its map table live in keyword-table.php. Both
  * moved from Kits Core to InsightWeb on 18 Nov 2026 with the same names and results; SourceWeb reads and writes the
  * same records for its sourcing roles. Loaded once by keywords.php.
  *

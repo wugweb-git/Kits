@@ -22,7 +22,7 @@ function insightweb_si_simple_table( $plural, array $cols, array $rows, array $o
 	if ( ! class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 	}
-	require_once __DIR__ . '/class-aw-si-simple-table.php';
+	require_once __DIR__ . '/class-insightweb-simple-table.php';
 	$t = new InsightWeb_SI_Simple_Table( $plural, $cols, $rows, $opts );
 	$t->prepare_items();
 	$t->display();

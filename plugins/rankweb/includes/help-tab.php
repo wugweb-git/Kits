@@ -40,7 +40,7 @@ function rankweb_seo_help_tab( $screen ) {
 	}
 	$screen->add_help_tab(
 		array(
-			'id'       => 'aw_seo-about',
+			'id'       => 'rankweb_seo-about',
 			/* translators: %s: plugin name. */
 			'title'    => sprintf( __( 'About %s', 'rankweb' ), 'RankWeb' ),
 			'content'  => '<p>' . esc_html__( 'Everything Rank Math does not do, or keeps for Premium: the FAQ system, canonical rules, breadcrumbs, content analysis on what visitors see, focus keywords and the content panel in the editor. It works only while Rank Math is active.', 'rankweb' ) . '</p><ul>' . $list . '</ul>',

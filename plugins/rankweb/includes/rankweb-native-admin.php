@@ -1,11 +1,9 @@
 <?php
 /**
- * RankWeb's admin screens as plain WordPress pages, for a site without Kits Core.
- *
- * With Kits Core (and its build) the screens are the Kits shell (rankweb-ui.php). Without it, rankweb_ui_page() calls
- * rankweb_native_screen() here: Overview with the real state of the site's search files, Modules, Settings (every tab,
- * saved through the same rankweb_seo_settings_save() the shell uses), FAQ and a pointer for Insights. Nothing here needs
- * Kits Core, Rank Math or any sibling plugin.
+ * RankWeb's admin screens: plain, server-rendered WordPress pages. rankweb_ui_page() calls rankweb_native_screen() here:
+ * Dashboard (the counts, the tools, the real state of the site's search files), Insights (trends and gaps), Modules,
+ * Settings (every tab, saved through rankweb_seo_settings_save()), FAQ, and the working tools (each in its own file).
+ * Nothing here needs a script, Kits Core, Rank Math or any sibling plugin.
  *
  * @package rankweb
  */
@@ -13,6 +11,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/rankweb-dash.php'; // the stat cards and bar chart
 
 /** The address of a RankWeb screen. */
 function rankweb_native_url( string $page, array $args = array() ): string {
@@ -84,11 +84,7 @@ function rankweb_native_screen( string $screen, string $title ): void {
 			}
 			break;
 		case 'insights':
-			if ( defined( 'INSIGHTWEB_DIR' ) ) {
-				echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are in InsightWeb.', 'rankweb' ) . '</p><p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=insightweb' ) ) . '">' . esc_html__( 'Open InsightWeb', 'rankweb' ) . '</a></p>';
-			} else {
-				echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are part of InsightWeb. Install and activate InsightWeb to see them here.', 'rankweb' ) . '</p>';
-			}
+			rankweb_native_insights();
 			break;
 		default:
 			rankweb_native_overview();
@@ -96,8 +92,57 @@ function rankweb_native_screen( string $screen, string $title ): void {
 	echo '</div>';
 }
 
-/** Overview: what RankWeb is doing on this site, and the real state of the search files. */
+/** The card and chart styles on a RankWeb screen (the rules only; no file). */
+function rankweb_native_dash_style(): void {
+	wp_register_style( 'rankweb-dash-cards', false, array(), RANKWEB_VERSION );
+	wp_enqueue_style( 'rankweb-dash-cards' );
+	wp_add_inline_style( 'rankweb-dash-cards', rankweb_dash_css() );
+}
+
+/** The Dashboard's payload (the stored counts; nothing is counted while the page loads). */
+function rankweb_native_payload(): array {
+	return function_exists( 'rankweb_dashboard_payload' ) ? rankweb_dashboard_payload() : array();
+}
+
+/** Dashboard: the counts, the trend, the tools, what RankWeb is doing on this site, and where things are. */
 function rankweb_native_overview(): void {
+	rankweb_native_dash_style();
+	$p = rankweb_native_payload();
+	if ( ! empty( $p['counting'] ) ) {
+		echo '<p class="description">' . esc_html__( 'Counting in the background. Reload in a minute.', 'rankweb' ) . '</p>';
+	} elseif ( ! empty( $p['atText'] ) ) {
+		/* translators: %s: date and time of the last count. */
+		echo '<p class="description">' . esc_html( sprintf( __( 'From the hourly count, updated %s.', 'rankweb' ), $p['atText'] ) ) . '</p>';
+	}
+	if ( ! empty( $p['tiles'] ) ) {
+		$cards = array();
+		$links = '';
+		foreach ( $p['tiles'] as $t ) {
+			$cards[] = array(
+				'label' => (string) ( $t['label'] ?? '' ),
+				'value' => '' === (string) ( $t['value'] ?? '' ) ? '…' : (string) $t['value'],
+				'sub'   => (string) ( $t['sub'] ?? '' ),
+				'tone'  => (string) ( $t['tone'] ?? '' ),
+			);
+			if ( ! empty( $t['href'] ) ) {
+				$links .= '<li><a href="' . esc_url( (string) $t['href'] ) . '">' . esc_html( (string) $t['label'] ) . '</a></li>';
+			}
+		}
+		echo rankweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		if ( '' !== $links ) {
+			echo '<details><summary>' . esc_html__( 'Open the list behind each number', 'rankweb' ) . '</summary><ul>' . $links . '</ul></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+		}
+	}
+	if ( function_exists( 'rankweb_ui_tools' ) ) {
+		$tools = rankweb_ui_tools();
+		if ( $tools ) {
+			echo '<h2>' . esc_html__( 'Tools', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
+			foreach ( $tools as $tool ) {
+				echo '<tr><th scope="row" style="width:240px"><a href="' . esc_url( $tool['url'] ) . '">' . esc_html( $tool['label'] ) . '</a></th><td>' . esc_html( $tool['desc'] ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+	}
 	echo '<h2>' . esc_html__( 'Search files and page head', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
 	foreach ( rankweb_native_diagnostics() as $row ) {
 		$mark = null === $row[1] ? '•' : ( $row[1] ? '✔' : '✖' );
@@ -115,13 +160,60 @@ function rankweb_native_overview(): void {
 		$on += rankweb_seo_module_on( $key ) ? 1 : 0;
 	}
 	echo '<h2>' . esc_html__( 'Modules', 'rankweb' ) . '</h2><p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . ' <a href="' . esc_url( rankweb_native_url( 'rankweb-modules' ) ) . '">' . esc_html__( 'Manage modules', 'rankweb' ) . '</a> · <a href="' . esc_url( rankweb_native_url( 'rankweb-settings' ) ) . '">' . esc_html__( 'Settings', 'rankweb' ) . '</a></p>';
+	$where = (array) ( $p['where'] ?? array() );
+	if ( $where ) {
+		echo '<h2>' . esc_html__( 'Where things are', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
+		foreach ( (array) ( $where['boxes'] ?? array() ) as $row ) {
+			echo '<tr><th scope="row" style="width:240px">' . esc_html( (string) $row[0] ) . '</th><td>' . esc_html( (string) $row[1] ) . '</td></tr>';
+		}
+		foreach ( (array) ( $where['commands'] ?? array() ) as $row ) {
+			echo '<tr><th scope="row" style="width:240px"><code>' . esc_html( (string) $row[0] ) . '</code></th><td>' . esc_html( (string) $row[1] ) . '</td></tr>';
+		}
+		foreach ( (array) ( $where['rankMath'] ?? array() ) as $row ) {
+			echo '<tr><th scope="row" style="width:240px"><a href="' . esc_url( (string) $row['url'] ) . '">' . esc_html( (string) $row['label'] ) . '</a></th><td>' . esc_html( (string) $row['what'] ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
 }
 
-/** The tab row of the plain Settings screen: the same size as the Kits shell tabs (8px above, 12px below, a 3px bar under the open one). */
+/** Insights: the trend of what is missing, where the gaps are by content type, and a pointer to InsightWeb. */
+function rankweb_native_insights(): void {
+	rankweb_native_dash_style();
+	$p     = rankweb_native_payload();
+	$trend = function_exists( 'rankweb_widget_trend' ) ? rankweb_widget_trend( (array) get_option( RANKWEB_HEALTH_LOG, array() ) ) : array();
+	echo '<h2>' . esc_html__( 'Trend', 'rankweb' ) . '</h2>';
+	if ( $trend ) {
+		echo rankweb_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	} else {
+		echo '<p>' . esc_html__( 'The trend appears after two days of counts.', 'rankweb' ) . '</p>';
+	}
+	echo '<h2>' . esc_html__( 'Gaps by content type', 'rankweb' ) . '</h2>';
+	$any = false;
+	foreach ( (array) ( $p['tiles'] ?? array() ) as $t ) {
+		if ( empty( $t['dist'] ) ) {
+			continue;
+		}
+		$any    = true;
+		$values = array();
+		foreach ( $t['dist'] as $d ) {
+			$values[ (string) $d['label'] ] = (int) $d['value'];
+		}
+		echo '<h3>' . esc_html( (string) $t['label'] ) . '</h3>';
+		echo rankweb_dash_bars( $values, (string) $t['label'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	}
+	if ( ! $any ) {
+		echo '<p>' . esc_html__( 'No gaps counted yet.', 'rankweb' ) . '</p>';
+	}
+	if ( defined( 'INSIGHTWEB_DIR' ) ) {
+		echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are in InsightWeb.', 'rankweb' ) . ' <a class="button" href="' . esc_url( admin_url( 'admin.php?page=insightweb' ) ) . '">' . esc_html__( 'Open InsightWeb', 'rankweb' ) . '</a></p>';
+	}
+}
+
+/** The tab row of the plain Settings screen: 8px above, 12px below, a 3px bar under the open one. */
 function rankweb_native_nav_style(): void {
 	wp_register_style( 'rankweb-native-nav', false, array(), RANKWEB_VERSION );
 	wp_enqueue_style( 'rankweb-native-nav' );
-	wp_add_inline_style( 'rankweb-native-nav', '/* The tab row on the plain screens: the same size as the Kits shell tabs (8px above, 12px below, a 3px bar under the open one). */\n.rankweb-native-nav.nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf}\n.rankweb-native-nav .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}\n.rankweb-native-nav .nav-tab:hover,.rankweb-native-nav .nav-tab:focus{background:none;color:#141414}\n.rankweb-native-nav .nav-tab-active,.rankweb-native-nav .nav-tab-active:hover,.rankweb-native-nav .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}\n' );
+	wp_add_inline_style( 'rankweb-native-nav', '/* The tab row on the plain screens: 8px above, 12px below, a 3px bar under the open one. */\n.rankweb-native-nav.nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf}\n.rankweb-native-nav .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}\n.rankweb-native-nav .nav-tab:hover,.rankweb-native-nav .nav-tab:focus{background:none;color:#141414}\n.rankweb-native-nav .nav-tab-active,.rankweb-native-nav .nav-tab-active:hover,.rankweb-native-nav .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}\n' );
 }
 
 /** Settings (all tabs) or the Modules tab alone. */

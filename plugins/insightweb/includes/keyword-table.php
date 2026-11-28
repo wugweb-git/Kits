@@ -1,6 +1,6 @@
 <?php
 /**
- * The keyword table (owner's decision 3, 25 Oct 2026): wp_aw_si_keywords, the same table and name Search Insights
+ * The keyword table (owner's decision 3, 25 Oct 2026): wp_insightweb_keywords, the same table and name Search Insights
  * created. Installed by the earlier Core plugin from 25 Oct, by Kits Core from 12 Nov, and by InsightWeb from 18 Nov 2026
  * (same table, option and functions; no data moved). One record per normalised keyword with its roles
  * (keyword-model.php); Search Insights adds its own columns' figures, SourceWeb its roles, other spellings, search and
@@ -12,7 +12,7 @@
  * - dismissed: a Search Insights suggestion the owner dismissed;
  * - src_note: where the migration found it (JSON: list => [[position, spelling], ...]), so the old lists can be
  *   rebuilt exactly as they were (read-only mirrors until phase 4).
- * and a map table, wp_aw_si_kw_map: (kw_id, kind, value), kind "category" (a category slug) or "section" (a post type).
+ * and a map table, wp_insightweb_kw_map: (kw_id, kind, value), kind "category" (a category slug) or "section" (a post type).
  * Version 3 (1 Nov 2026) adds quick_win: 1 when Search Insights' daily calculation finds the keyword at position 8–20
  * with enough impressions (insightweb_si_quick_win), so the Quick wins view, the weekly read and exports count the same rows.
  *
@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const INSIGHTWEB_KW_DB_VERSION = '3';
-const INSIGHTWEB_KW_DB_OPTION  = 'aw_kw_db';
+const INSIGHTWEB_KW_DB_OPTION  = 'insightweb_kw_db';
 
 /**
  * Full name of a Search Insights / keyword table.
@@ -33,7 +33,7 @@ const INSIGHTWEB_KW_DB_OPTION  = 'aw_kw_db';
  */
 function insightweb_si_table( string $name ): string {
 	global $wpdb;
-	return $wpdb->prefix . 'aw_si_' . $name;
+	return $wpdb->prefix . 'insightweb_' . $name;
 }
 
 /** Current time in MySQL format, site time zone (IST). */
@@ -41,7 +41,7 @@ function insightweb_si_now(): string {
 	return current_time( 'mysql' );
 }
 
-/** Role bits with their labels (Search Insights' filters and AW Sourcing's Keywords screen). */
+/** Role bits with their labels (Search Insights' filters and SourceWeb's Keywords screen). */
 function insightweb_si_roles(): array {
 	return array(
 		INSIGHTWEB_SI_ROLE_TRACKED  => __( 'Tracked', 'insightweb' ),
@@ -129,7 +129,7 @@ function insightweb_kw_install(): void {
 	);
 	update_option( INSIGHTWEB_KW_DB_OPTION, INSIGHTWEB_KW_DB_VERSION, true ); // Autoloaded: checked on every admin request.
 }
-add_action( 'admin_init', 'insightweb_kw_install', 1 ); // Also called by WP-CLI (wp aw-sourcing migrate) and Search Insights.
+add_action( 'admin_init', 'insightweb_kw_install', 1 ); // Also called by Search Insights.
 
 /** Whether the table is at the current version (the install may not have run yet). */
 function insightweb_kw_ready(): bool {
@@ -307,11 +307,11 @@ function insightweb_kw_set_roles( $id, $add, $remove = 0 ) {
 	$k   = insightweb_si_table( 'keywords' );
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT roles, lang FROM %i WHERE id = %d', $k, (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	if ( ! $row ) {
-		return new WP_Error( 'aw_kw_missing', 'No such keyword.' );
+		return new WP_Error( 'insightweb_kw_missing', 'No such keyword.' );
 	}
 	list( $new, $why ) = insightweb_kw_roles_check( (int) $row->roles, (int) $add, (int) $remove, (string) $row->lang );
 	if ( '' !== $why ) {
-		return new WP_Error( 'aw_kw_refused', $why );
+		return new WP_Error( 'insightweb_kw_refused', $why );
 	}
 	if ( $new !== (int) $row->roles ) {
 		$wpdb->update( $k, array( 'roles' => $new, 'updated' => insightweb_si_now() ), array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -332,12 +332,12 @@ function insightweb_kw_update( $id, array $fields ) {
 	global $wpdb;
 	$cur = insightweb_kw_get( $id );
 	if ( ! $cur ) {
-		return new WP_Error( 'aw_kw_missing', 'No such keyword.' );
+		return new WP_Error( 'insightweb_kw_missing', 'No such keyword.' );
 	}
 	$set = array();
 	if ( isset( $fields['lang'] ) && in_array( $fields['lang'], array( 'en', 'hi', 'hinglish' ), true ) && $fields['lang'] !== $cur['lang'] ) {
 		if ( 'en' !== $fields['lang'] && ( $cur['roles'] & INSIGHTWEB_KW_WORKER_ROLES ) ) {
-			return new WP_Error( 'aw_kw_refused', 'Remove its Sourcing and Press roles first: they are for English keywords only.' );
+			return new WP_Error( 'insightweb_kw_refused', 'Remove its Sourcing and Press roles first: they are for English keywords only.' );
 		}
 		$set['lang'] = $fields['lang'];
 	}

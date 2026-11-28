@@ -729,51 +729,6 @@ function insightweb_conn_apply( string $id, string $action ) {
 	);
 }
 
-/** REST: POST insightweb/v1/connections/<id>/<action>. The route's permission callback has checked nonce and capability. */
-function insightweb_conn_rest_apply( WP_REST_Request $request ) {
-	$id     = (string) $request['id'];
-	$action = (string) $request['action'];
-	$ok     = insightweb_conn_request_ok( $id, $action, true, current_user_can( 'manage_options' ), array_keys( insightweb_connections() ) );
-	if ( is_wp_error( $ok ) ) {
-		return $ok;
-	}
-	$r = insightweb_conn_apply( $id, $action );
-	return is_wp_error( $r ) ? $r : rest_ensure_response( $r );
-}
-
-add_action(
-	'rest_api_init',
-	function () {
-		if ( ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) || ! defined( 'INSIGHTWEB_REST' ) ) {
-			return;
-		}
-		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/connections',
-			array(
-				'methods'             => 'GET',
-				'permission_callback' => $can( 'manage_options' ),
-				'callback'            => fn() => rest_ensure_response(
-					array(
-						'connections' => insightweb_conn_rows(),
-						'icons'       => insightweb_conn_icon_choices(),
-					)
-				),
-			)
-		);
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/connections/(?P<id>[a-z0-9_-]+)/(?P<action>[a-z]+)',
-			array(
-				'methods'             => 'POST',
-				'permission_callback' => $can( 'manage_options' ), // the wp_rest nonce and manage_options, as every InsightWeb route
-				'callback'            => 'insightweb_conn_rest_apply',
-			)
-		);
-	}
-);
-
 // The same, for a plain form post (no script): admin-post.php?action=insightweb_conn, nonce insightweb_conn.
 add_action(
 	'admin_post_insightweb_conn',
@@ -802,9 +757,9 @@ add_action(
 	}
 );
 
-/* ---------- Without the Kits shell: the same panel as plain WordPress admin HTML ---------- */
+/* ---------- The Connections panel as plain WordPress admin HTML ---------- */
 
-/** The Connections panel as HTML (one row per service, buttons only), for the Settings screen when the shell is not there. */
+/** The Connections panel as HTML (one row per service, buttons only), for the Settings screen. */
 function insightweb_conn_html(): string {
 	$url   = admin_url( 'admin-post.php' );
 	$nonce = wp_nonce_field( 'insightweb_conn', '_wpnonce', true, false );
@@ -864,8 +819,8 @@ add_action(
 add_action(
 	'insightweb_si_settings_rows',
 	function () {
-		if ( ! current_user_can( 'manage_options' ) || ( function_exists( 'insightweb_ui_ready' ) && insightweb_ui_ready() ) ) {
-			return; // on the shell screen the panel is the Connections chip
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
 		}
 		$m = isset( $_GET['iw_conn'] ) ? sanitize_text_field( wp_unslash( $_GET['iw_conn'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result message only.
 		echo '<tr id="iw-conn"><th scope="row">' . esc_html__( 'Connections', 'insightweb' ) . '</th><td>';
@@ -895,9 +850,6 @@ add_action(
 add_action(
 	'admin_enqueue_scripts',
 	function () {
-		if ( ! function_exists( 'insightweb_ui_ready' ) || insightweb_ui_ready() ) {
-			return;
-		}
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
 			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css7' );
 		}

@@ -215,18 +215,18 @@ function insightweb_si_import( string $kind, string $raw ): array {
 	return $out;
 }
 
-/** Settings tab rows: imports and paste forms (added to the form-table through aw_si_settings_rows). */
+/** Settings tab rows: imports and paste forms (added to the form-table through insightweb_si_settings_rows). */
 function insightweb_si_import_rows(): void {
-	echo '<tr><th scope="row"><label for="aw-si-import-kind">' . esc_html__( 'Imports', 'insightweb' ) . '</label></th><td>';
-	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_import">';
-	wp_nonce_field( 'aw_si_import' );
-	echo '<p><select id="aw-si-import-kind" name="kind">';
+	echo '<tr><th scope="row"><label for="insightweb-import-kind">' . esc_html__( 'Imports', 'insightweb' ) . '</label></th><td>';
+	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_import">';
+	wp_nonce_field( 'insightweb_import' );
+	echo '<p><select id="insightweb-import-kind" name="kind">';
 	foreach ( insightweb_si_import_kinds() as $k => $label ) {
 		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $label ) . '</option>';
 	}
 	echo '</select></p>';
-	echo '<p><label for="aw-si-import-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label> <input type="file" id="aw-si-import-file" name="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></p>';
-	echo '<p><label for="aw-si-import-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label><br><textarea id="aw-si-import-paste" name="paste" rows="5" class="large-text"></textarea></p>';
+	echo '<p><label for="insightweb-import-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label> <input type="file" id="insightweb-import-file" name="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></p>';
+	echo '<p><label for="insightweb-import-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label><br><textarea id="insightweb-import-paste" name="paste" rows="5" class="large-text"></textarea></p>';
 	submit_button( __( 'Import', 'insightweb' ), 'secondary', 'submit', false );
 	echo '<p class="description">' . esc_html__( 'Files are read once and deleted. Volumes and positions are stored for this month; a second import in the same month replaces the first.', 'insightweb' ) . '</p>';
 	echo '</form>';
@@ -252,13 +252,13 @@ add_action( 'insightweb_si_settings_rows', 'insightweb_si_import_rows' );
  * insightweb_si_import (the owner creates that user; it can import and nothing else in Search Insights).
  */
 function insightweb_si_can_import(): bool {
-	return current_user_can( insightweb_si_cap() ) || current_user_can( 'aw_si_import' );
+	return current_user_can( insightweb_si_cap() ) || current_user_can( 'insightweb_import' );
 }
 
 add_action(
-	'admin_post_aw_si_import',
+	'admin_post_insightweb_import',
 	function () {
-		if ( ! insightweb_si_can_import() || ! check_admin_referer( 'aw_si_import' ) ) {
+		if ( ! insightweb_si_can_import() || ! check_admin_referer( 'insightweb_import' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$kind = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : '';
@@ -292,7 +292,7 @@ add_action(
 			'skipped' => 0,
 			'error'   => __( 'Nothing to import: choose a file or paste the rows.', 'insightweb' ),
 		) : insightweb_si_import( $kind, $raw );
-		set_transient( 'aw_si_import_result_' . get_current_user_id(), $res + array( 'kind' => $kind ), 5 * MINUTE_IN_SECONDS );
+		set_transient( 'insightweb_import_result_' . get_current_user_id(), $res + array( 'kind' => $kind ), 5 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( add_query_arg( 'imported', 1, insightweb_si_return_url( 'settings' ) ) );
 		exit;
 	}
@@ -304,7 +304,7 @@ add_action(
 		if ( ! isset( $_GET['imported'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 			return;
 		}
-		$r = get_transient( 'aw_si_import_result_' . get_current_user_id() );
+		$r = get_transient( 'insightweb_import_result_' . get_current_user_id() );
 		if ( ! is_array( $r ) ) {
 			return;
 		}
@@ -340,12 +340,12 @@ add_filter(
 /**
  * The 21 Oct rankings seed stored live results (src live, 22 Oct 2026) without a run in the log, so the Live Google check
  * read "not run yet" beside its own figures. Once, the newest stored live result counts as the source's last run, marked
- * as the seed; the bookmarklet's own runs replace it (1 Nov 2026, flag aw_si_live_seed_run).
+ * as the seed; the bookmarklet's own runs replace it (1 Nov 2026, flag insightweb_live_seed_run).
  */
 add_action(
 	'admin_init',
 	function () {
-		if ( get_option( 'aw_si_live_seed_run' ) || ! insightweb_si_ready() || ! empty( insightweb_si_runs()['live']['ok'] ) ) {
+		if ( get_option( 'insightweb_live_seed_run' ) || ! insightweb_si_ready() || ! empty( insightweb_si_runs()['live']['ok'] ) ) {
 			return;
 		}
 		global $wpdb;
@@ -366,6 +366,6 @@ add_action(
 			);
 			update_option( INSIGHTWEB_SI_RUNS, $r, false );
 		}
-		update_option( 'aw_si_live_seed_run', time(), false );
+		update_option( 'insightweb_live_seed_run', time(), false );
 	}
 );

@@ -2,14 +2,14 @@
 /**
  * Internal links, phase 2: the link audit (docs/org/rankweb-org-plan.md (Appendix A)).
  *
- * The scheduled job aw_link_audit (daily, or at once from the screen) works in slices of about 20 seconds and carries on
+ * The scheduled job rankweb_link_audit (daily, or at once from the screen) works in slices of about 20 seconds and carries on
  * in a one-off event until it is done, so no browser tab has to stay open:
  *   1. collect  each published item of the linked post types is rendered, linked as a visitor would see it (the index
- *               and the settings of the auto-linker) and its links are recorded in {prefix}aw_links (auto and manual);
+ *               and the settings of the auto-linker) and its links are recorded in {prefix}rankweb_links (auto and manual);
  *   2. check    addresses on this site that no item owns are asked for once (HEAD, no redirect followed, at most 20
  *               seconds per slice; an answer is kept six days): 404 and 410 are broken, 3xx is a redirect;
- *   3. analyse  RankWeb_Link_Audit (class-aw-link-audit.php) works out links in and out, clicks from the home page, orphans and
- *               the findings of each item, and the result is stored in {prefix}aw_link_audit (one row per item).
+ *   3. analyse  RankWeb_Link_Audit (class-rankweb-link-audit.php) works out links in and out, clicks from the home page, orphans and
+ *               the findings of each item, and the result is stored in {prefix}rankweb_link_audit (one row per item).
  * The home page and the menus (menus, block navigation and template parts saved in the database) are the first click.
  * Rank Math's link counter is Rank Math's: not read or written here.
  *
@@ -25,15 +25,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-link-audit.php';
+require_once __DIR__ . '/class-rankweb-link-audit.php';
 require_once __DIR__ . '/admin-table.php';
 
-const RANKWEB_LINK_AUDIT_JOB     = 'aw_link_audit';
-const RANKWEB_LINK_AUDIT_DB      = 'aw_link_audit_db';
+const RANKWEB_LINK_AUDIT_JOB     = 'rankweb_link_audit';
+const RANKWEB_LINK_AUDIT_DB      = 'rankweb_link_audit_db';
 const RANKWEB_LINK_AUDIT_DB_VER  = '1';
-const RANKWEB_LINK_AUDIT_STATE   = 'aw_link_audit_state';
+const RANKWEB_LINK_AUDIT_STATE   = 'rankweb_link_audit_state';
 const RANKWEB_LINK_AUDIT_SUMMARY = 'rankweb_link_audit_summary';
-const RANKWEB_LINK_AUDIT_CHECKS  = 'aw_link_audit_checks';
+const RANKWEB_LINK_AUDIT_CHECKS  = 'rankweb_link_audit_checks';
 const RANKWEB_LINK_AUDIT_SLICE   = 20; // seconds of work in one run of the job
 const RANKWEB_LINK_AUDIT_KEEP    = 6 * DAY_IN_SECONDS; // an address answer is kept this long
 
@@ -103,10 +103,10 @@ function rankweb_link_audit_ids(): array {
  * @param string $why '' (daily), 'now' (asked for on the screen) or 'more' (the next slice).
  */
 function rankweb_link_audit_job( $why = '' ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- the event's argument ('now' or 'more') is for the schedule, not for the work
-	if ( get_transient( 'aw_link_audit_lock' ) ) {
+	if ( get_transient( 'rankweb_link_audit_lock' ) ) {
 		return; // another slice is running
 	}
-	set_transient( 'aw_link_audit_lock', 1, 2 * MINUTE_IN_SECONDS );
+	set_transient( 'rankweb_link_audit_lock', 1, 2 * MINUTE_IN_SECONDS );
 	rankweb_link_install();
 	rankweb_link_audit_install();
 	if ( function_exists( 'rankweb_silo_install' ) ) {
@@ -137,7 +137,7 @@ function rankweb_link_audit_job( $why = '' ): void { // phpcs:ignore Generic.Cod
 			wp_schedule_single_event( time() + 30, RANKWEB_LINK_AUDIT_JOB, array( 'more' ) );
 		}
 	}
-	delete_transient( 'aw_link_audit_lock' );
+	delete_transient( 'rankweb_link_audit_lock' );
 }
 add_action( RANKWEB_LINK_AUDIT_JOB, 'rankweb_link_audit_job' );
 
@@ -443,7 +443,7 @@ function rankweb_link_audit_analyse( array $ids, int $started ): void {
 /** Start an audit now: drop what a running one had, and run the job in a few seconds. */
 function rankweb_link_audit_start(): void {
 	delete_option( RANKWEB_LINK_AUDIT_STATE );
-	delete_transient( 'aw_link_audit_lock' );
+	delete_transient( 'rankweb_link_audit_lock' );
 	if ( ! wp_next_scheduled( RANKWEB_LINK_AUDIT_JOB, array( 'now' ) ) ) {
 		wp_schedule_single_event( time() + 5, RANKWEB_LINK_AUDIT_JOB, array( 'now' ) );
 	}
@@ -608,9 +608,9 @@ add_action(
 
 // "Run the audit now": a form post, administrators only.
 add_action(
-	'admin_post_aw_link_audit_run',
+	'admin_post_rankweb_link_audit_run',
 	function () {
-		check_admin_referer( 'aw_link_audit_run' );
+		check_admin_referer( 'rankweb_link_audit_run' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
@@ -642,7 +642,7 @@ function rankweb_link_audit_body(): void {
 	$view = sanitize_key( wp_unslash( $_GET['view'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a tab on a read-only screen.
 	$view = 'anchors' === $view && function_exists( 'rankweb_anchor_screen' ) ? 'anchors' : ( 'silos' === $view && function_exists( 'rankweb_silo_screen' ) ? 'silos' : 'audit' );
 	// The three views as a plain list of links: the shell's page parts draw a list with links, and keep no nav bar.
-	echo '<ul class="aw-links-views" style="display:flex;gap:1.5em;list-style:none;margin:0 0 1em;padding:0">';
+	echo '<ul class="rankweb-links-views" style="display:flex;gap:1.5em;list-style:none;margin:0 0 1em;padding:0">';
 	echo '<li>' . ( 'audit' === $view ? '<strong>' . esc_html__( 'Audit', 'rankweb' ) . '</strong>' : '<a href="' . esc_url( $base ) . '">' . esc_html__( 'Audit', 'rankweb' ) . '</a>' ) . '</li>';
 	if ( function_exists( 'rankweb_anchor_screen' ) ) {
 		echo '<li>' . ( 'anchors' === $view ? '<strong>' . esc_html__( 'Anchor mix', 'rankweb' ) . '</strong>' : '<a href="' . esc_url( add_query_arg( 'view', 'anchors', $base ) ) . '">' . esc_html__( 'Anchor mix', 'rankweb' ) . '</a>' ) . '</li>';
@@ -677,8 +677,8 @@ function rankweb_link_audit_body(): void {
 	echo '<p>' . esc_html( $line ) . '</p>';
 	if ( current_user_can( 'manage_options' ) ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		echo '<input type="hidden" name="action" value="aw_link_audit_run">';
-		wp_nonce_field( 'aw_link_audit_run' );
+		echo '<input type="hidden" name="action" value="rankweb_link_audit_run">';
+		wp_nonce_field( 'rankweb_link_audit_run' );
 		submit_button( __( 'Run the audit now', 'rankweb' ), 'secondary', 'submit', false );
 		echo '</form>';
 	}
@@ -690,7 +690,7 @@ function rankweb_link_audit_body(): void {
 	foreach ( $labels as $key => $label ) {
 		$views[] = ( $key === $flag ? '<strong>' : '<a href="' . esc_url( add_query_arg( 'flag', $key, $base ) ) . '">' ) . esc_html( $label ) . ' (' . esc_html( number_format_i18n( (int) ( $by[ $key ] ?? 0 ) ) ) . ')' . ( $key === $flag ? '</strong>' : '</a>' );
 	}
-	echo '<ul class="aw-links-flags" style="display:flex;flex-wrap:wrap;gap:1.5em;list-style:none;margin:0 0 1em;padding:0"><li>' . implode( '</li><li>', $views ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each part is escaped above.
+	echo '<ul class="rankweb-links-flags" style="display:flex;flex-wrap:wrap;gap:1.5em;list-style:none;margin:0 0 1em;padding:0"><li>' . implode( '</li><li>', $views ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each part is escaped above.
 
 	$data  = rankweb_link_audit_page( $flag, $paged, $per );
 	$cells = array();
@@ -711,7 +711,7 @@ function rankweb_link_audit_body(): void {
 		);
 	}
 	rankweb_seo_extras_simple_table(
-		'aw-link-audit',
+		'rankweb-link-audit',
 		array(
 			'item'   => __( 'Item', 'rankweb' ),
 			'in'     => __( 'Links in', 'rankweb' ),

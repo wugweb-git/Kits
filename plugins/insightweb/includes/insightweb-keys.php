@@ -1,12 +1,11 @@
 <?php
 /**
  * InsightWeb's own service keys (owner, 18 Nov 2026: every Wugweb plugin keeps its own keys, like Yoast, Rank Math and
- * Site Kit; the shared Kits → Keys vault is retired, migrate first and delete second). Plan: docs/plugins/keys-per-plugin.md.
+ * Site Kit).
  *
  * A key's value, first found wins:
  *   1. a wp-config.php constant of the same name (not empty);
  *   2. InsightWeb's own option insightweb_keys (name => value, not autoloaded), set on Settings → Keys.
- *   (Stage 3 Step 2: the legacy aw_keys read fallback was removed; insightweb_keys_copy() remains available for one-time migration.)
  * A value is never printed, logged, exported or sent over REST: the screen only says whether a key is set and where.
  * Administrators only (manage_options), as on Kits → Keys.
  *
@@ -17,12 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/insightweb-names.php'; // the stored names of the keys.
-
 const INSIGHTWEB_KEYS_OPTION = 'insightweb_keys';
-
-/** The old shared vault's option (the earlier Core plugin's includes/keys.php), read only, until it is retired. */
-const INSIGHTWEB_KEYS_OLD_OPTION = 'aw_keys';
 
 /**
  * The registry of keys. Filter insightweb_keys adds, changes or removes entries; Settings → Keys is drawn from it, and
@@ -401,16 +395,6 @@ function insightweb_key_test_request_ok( string $id, bool $nonce_ok, bool $can, 
 	return in_array( $id, $known, true ) ? true : new WP_Error( 'insightweb_unknown_key', __( 'Unknown key.', 'insightweb' ), array( 'status' => 404 ) );
 }
 
-/** REST: POST insightweb/v1/keys/test. The route's permission callback has checked the nonce and manage_options. */
-function insightweb_rest_test_key( WP_REST_Request $request ) {
-	$id = (string) $request->get_param( 'id' );
-	$ok = insightweb_key_test_request_ok( $id, true, current_user_can( 'manage_options' ), array_keys( insightweb_key_registry() ) );
-	if ( is_wp_error( $ok ) ) {
-		return $ok;
-	}
-	return rest_ensure_response( array( 'id' => $id ) + insightweb_key_test( $id ) );
-}
-
 /**
  * A constant's value when it is defined and not empty, else ''.
  *
@@ -428,7 +412,7 @@ function insightweb_key_constant( string $name ): string {
  */
 function insightweb_key_saved( string $option, string $name ): string {
 	$saved = get_option( $option, array() );
-	return is_array( $saved ) ? (string) ( $saved[ insightweb_stored_name( $name ) ] ?? '' ) : ''; // saved under the stored name.
+	return is_array( $saved ) ? (string) ( $saved[ $name ] ?? '' ) : ''; // saved under the stored name.
 }
 
 /**
@@ -498,15 +482,15 @@ function insightweb_keys_sanitize( $value ): array {
 		if ( in_array( $name, $clear, true ) ) {
 			continue;
 		}
-		$in = 'config' === insightweb_key_where( $name ) ? '' : ( $value[ $name ] ?? $value[ insightweb_stored_name( $name ) ] ?? '' ); // wp-config.php wins: nothing typed is kept for it.
+		$in = 'config' === insightweb_key_where( $name ) ? '' : ( $value[ $name ] ?? '' ); // wp-config.php wins: nothing typed is kept for it.
 		$v  = is_scalar( $in ) ? mb_substr( (string) preg_replace( '/\s+/', '', sanitize_text_field( (string) $in ) ), 0, 512 ) : '';
 		if ( '' !== $v ) {
 			$out[ $name ] = $v;
-		} elseif ( isset( $saved[ insightweb_stored_name( $name ) ] ) && '' !== (string) $saved[ insightweb_stored_name( $name ) ] ) {
-			$out[ $name ] = (string) $saved[ insightweb_stored_name( $name ) ]; // Left empty: the saved key stays.
+		} elseif ( isset( $saved[ $name ] ) && '' !== (string) $saved[ $name ] ) {
+			$out[ $name ] = (string) $saved[ $name ]; // Left empty: the saved key stays.
 		}
 	}
-	return insightweb_map_names( $out, true ); // stored under the earlier names.
+	return $out;
 }
 
 add_action(
@@ -528,7 +512,7 @@ add_action(
 	}
 );
 
-// Kept out of autoload, like aw_keys: read only by the scheduled jobs and the Settings screen.
+// Kept out of autoload: read only by the scheduled jobs and the Settings screen.
 add_action(
 	'add_option_' . INSIGHTWEB_KEYS_OPTION,
 	function () {
@@ -538,77 +522,13 @@ add_action(
 	}
 );
 
-/**
- * The copy step of the move (docs/plugins/keys-per-plugin.md, stage 3): each InsightWeb key that is saved in the old shared
- * vault (option aw_keys) and not yet in InsightWeb's own option is copied over. Guarded: it copies only keys InsightWeb
- * owns, only into an empty place, and never when a wp-config.php constant sets the key. Idempotent: running it again
- * copies nothing. Reversible: it never deletes or changes aw_keys, so removing a key from Settings → Keys (or deleting
- * insightweb_keys) puts things back as they were. It never prints, logs or returns a value: only the names.
- *
- * @param bool $write False for a rehearsal (nothing is written).
- * @return array<string,string> Key name => 'copied' | 'already set' | 'set in wp-config.php' | 'not in the old place'.
- */
-function insightweb_keys_copy( bool $write = true ): array {
-	$own    = get_option( INSIGHTWEB_KEYS_OPTION, array() );
-	$own    = is_array( $own ) ? $own : array();
-	$result = array();
-	$new    = array();
-	foreach ( array_keys( insightweb_key_fields() ) as $name ) {
-		if ( '' !== insightweb_key_constant( $name ) ) {
-			$result[ $name ] = 'set in wp-config.php';
-		} elseif ( isset( $own[ insightweb_stored_name( $name ) ] ) && '' !== (string) $own[ insightweb_stored_name( $name ) ] ) {
-			$result[ $name ] = 'already set';
-		} elseif ( '' === insightweb_key_saved( INSIGHTWEB_KEYS_OLD_OPTION, $name ) ) {
-			$result[ $name ] = 'not in the old place';
-		} else {
-			$new[ $name ]    = insightweb_key_saved( INSIGHTWEB_KEYS_OLD_OPTION, $name );
-			$result[ $name ] = 'copied';
-		}
-	}
-	if ( $write && $new ) {
-		update_option( INSIGHTWEB_KEYS_OPTION, array_merge( $own, insightweb_map_names( $new, true ) ), false ); // stored under the earlier names (insightweb_keys_sanitize() takes either); not autoloaded
-	}
-	return $result;
-}
-
-// The copy runs by itself, once, on the first administrator request after this version is deployed (nothing is copied
-// when the old vault has none of InsightWeb's keys). The flag only saves reading the old option on every admin request;
-// delete the option insightweb_keys_copied to run it again.
-add_action(
-	'admin_init',
-	function () {
-		if ( '1' === (string) get_option( 'insightweb_keys_copied', '' ) || ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		insightweb_keys_copy( true );
-		if ( ! in_array( 'copied', insightweb_keys_copy( false ), true ) ) { // nothing left to copy: it worked (or there was nothing). Otherwise try again next time.
-			update_option( 'insightweb_keys_copied', '1', false );
-		}
-	}
-);
-
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command(
 		'insightweb keys',
 		/**
-		 * Where InsightWeb's service keys are set, and the copy from the old Kits → Keys vault. Never prints a value.
-		 *
-		 * ## OPTIONS
-		 *
-		 * <action>
-		 * : status (where each key is set), or copy (copy keys from the old vault into InsightWeb's own option).
-		 *
-		 * [--dry-run]
-		 * : With copy: say what would be copied and write nothing.
+		 * Where InsightWeb's service keys are set. Never prints a value.
 		 */
 		function ( $args, $assoc ) {
-			$action = (string) ( $args[0] ?? 'status' );
-			if ( 'copy' === $action ) {
-				foreach ( insightweb_keys_copy( empty( $assoc['dry-run'] ) ) as $name => $what ) {
-					WP_CLI::log( $name . ': ' . $what );
-				}
-				return;
-			}
 			foreach ( array_keys( insightweb_key_fields() ) as $name ) {
 				$where = insightweb_key_where( $name );
 				WP_CLI::log( $name . ': set ' . ( '' === $where ? 'no' : 'yes (' . $where . ')' ) );
@@ -712,91 +632,6 @@ function insightweb_keys_payload(): array {
 	return array( 'keys' => $out );
 }
 
-/**
- * [A] admin. POST insightweb/v1/keys: save new keys and remove ticked ones. Write-only: the answer is the state again
- * (set / where), never a value. An empty or missing value keeps the saved key; a key set in wp-config.php is left alone.
- *
- * @param WP_REST_Request $request Request: keys (name => new value), clear (names).
- * @return WP_REST_Response
- */
-function insightweb_rest_save_keys( WP_REST_Request $request ): WP_REST_Response {
-	$in    = array();
-	$known = array_keys( insightweb_key_fields() );
-	foreach ( (array) $request->get_param( 'keys' ) as $name => $value ) {
-		if ( in_array( (string) $name, $known, true ) && is_string( $value ) && 'config' !== insightweb_key_where( (string) $name ) ) {
-			$in[ (string) $name ] = $value;
-		}
-	}
-	$clear   = array_values( array_intersect( array_map( 'strval', (array) $request->get_param( 'clear' ) ), $known ) );
-	$changed = false;
-	if ( $clear || array_filter( $in, fn( $v ) => '' !== trim( $v ) ) ) { // Nothing typed or ticked: nothing to write.
-		$in['__clear'] = $clear;
-		$changed       = update_option( INSIGHTWEB_KEYS_OPTION, $in, false );
-	}
-	return rest_ensure_response(
-		insightweb_keys_payload() + array(
-			'message' => $changed ? __( 'Keys saved.', 'insightweb' ) : __( 'Nothing changed.', 'insightweb' ),
-		)
-	);
-}
-
-add_action(
-	'rest_api_init',
-	function () {
-		if ( ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) || ! defined( 'INSIGHTWEB_REST' ) ) {
-			return;
-		}
-		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
-		// Administrators only, with the wp_rest nonce (insightweb_rest_can), as Kits → Keys was.
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/keys/test',
-			array(
-				'methods'             => 'POST',
-				'permission_callback' => $can( 'manage_options' ),
-				'args'                => array(
-					'id' => array(
-						'type'     => 'string',
-						'required' => true,
-					),
-				),
-				'callback'            => 'insightweb_rest_test_key',
-			)
-		);
-		register_rest_route(
-			INSIGHTWEB_REST,
-			'/keys',
-			array(
-				array(
-					'methods'             => 'GET',
-					'permission_callback' => $can( 'manage_options' ),
-					'callback'            => fn() => rest_ensure_response( insightweb_keys_payload() ),
-				),
-				array(
-					'methods'             => 'POST',
-					'permission_callback' => $can( 'manage_options' ),
-					'args'                => array(
-						'keys'  => array(
-							'type'                 => 'object',
-							'additionalProperties' => array(
-								'type'      => 'string',
-								'maxLength' => 2048,
-							),
-							'default'              => array(),
-						),
-						'clear' => array(
-							'type'    => 'array',
-							'items'   => array( 'type' => 'string' ),
-							'default' => array(),
-						),
-					),
-					'callback'            => 'insightweb_rest_save_keys',
-				),
-			)
-		);
-	}
-);
-
 add_action(
 	'admin_post_insightweb_save_keys',
 	function () {
@@ -828,8 +663,8 @@ add_action(
 add_action(
 	'insightweb_si_settings_rows',
 	function () {
-		if ( ! current_user_can( 'manage_options' ) || ( function_exists( 'insightweb_ui_ready' ) && insightweb_ui_ready() ) ) {
-			return; // On the shell screen the keys are the Keys tab (drawn from the registry), not a second form here.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
 		}
 		echo '<tr id="iw-keys"><th scope="row"><label>' . esc_html__( 'Service Credentials', 'insightweb' ) . '</label></th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';

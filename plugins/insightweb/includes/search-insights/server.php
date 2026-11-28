@@ -13,7 +13,7 @@
  *     error-count.php), with the most frequent messages.
  * - Visitors by country and shortened IP address: visitors.php.
  * - No full IP address, full user agent or query string is stored; a crawler is kept only as its name.
- * - Counts are kept in one option per day (aw_si_srv_YYYYMMDD, site time zone, not autoloaded); a request is written
+ * - Counts are kept in one option per day (insightweb_srv_YYYYMMDD, site time zone, not autoloaded); a request is written
  *   only when it is a listed crawler or a 4xx/5xx answer. The daily run (insightweb_si_daily) adds yesterday's PHP errors.
  *   Every day is kept (owner, 3 Nov 2026: nothing is dropped).
  * - Speed and AI visibility are checked automatically every morning: selfcheck.php.
@@ -94,7 +94,7 @@ function insightweb_si_srv_bot( string $ua ): string {
  * @param string $ymd Day as Ymd (site time zone).
  */
 function insightweb_si_srv_key( string $ymd ): string {
-	return 'aw_si_srv_' . preg_replace( '/\D/', '', $ymd );
+	return 'insightweb_srv_' . preg_replace( '/\D/', '', $ymd );
 }
 
 /**
@@ -237,12 +237,12 @@ add_action( INSIGHTWEB_SI_CRON_DAILY, 'insightweb_si_srv_daily', 20 );
  */
 function insightweb_si_srv_days(): array {
 	global $wpdb;
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name DESC", $wpdb->esc_like( 'aw_si_srv_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a prefix scan of our own options
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name DESC", $wpdb->esc_like( 'insightweb_srv_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a prefix scan of our own options
 	$out  = array();
 	foreach ( (array) $rows as $r ) {
 		$v   = maybe_unserialize( $r->option_value );
-		$ymd = substr( (string) $r->option_name, strlen( 'aw_si_srv_' ) );
-		if ( is_array( $v ) && preg_match( '/^\d{8}$/', $ymd ) ) { // day options only, not aw_si_srv_checks
+		$ymd = substr( (string) $r->option_name, strlen( 'insightweb_srv_' ) );
+		if ( is_array( $v ) && preg_match( '/^\d{8}$/', $ymd ) ) { // day options only, not insightweb_srv_checks
 			$out[ $ymd ] = $v;
 		}
 	}
@@ -348,14 +348,14 @@ add_filter(
 );
 
 add_action(
-	'aw_si_load_tab_server',
+	'insightweb_si_load_tab_server',
 	function () {
-		require_once __DIR__ . '/class-aw-si-server-table.php';
+		require_once __DIR__ . '/class-insightweb-server-table.php';
 	}
 );
 
 add_action(
-	'aw_si_tab_server',
+	'insightweb_si_tab_server',
 	function () {
 		if ( ! current_user_can( insightweb_si_cap() ) || ! class_exists( 'InsightWeb_SI_Server_Table' ) ) {
 			return;

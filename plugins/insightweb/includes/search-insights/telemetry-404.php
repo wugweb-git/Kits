@@ -268,7 +268,7 @@ if ( function_exists( 'add_action' ) ) {
 		}
 	);
 
-	// The 404 and search log card on Settings (classic screen; the shell has its own panel).
+	// The 404 and search log card on Settings .
 	add_action(
 		'insightweb_si_settings_rows',
 		function () {
@@ -280,40 +280,6 @@ if ( function_exists( 'add_action' ) ) {
 			echo '</td></tr>';
 		},
 		7
-	);
-
-	add_action(
-		'rest_api_init',
-		function () {
-			$perm = function_exists( 'insightweb_rest_can' ) ? insightweb_rest_can( 'manage_options' ) : fn() => current_user_can( 'manage_options' );
-			register_rest_route(
-				'insightweb/v1',
-				'/telemetry/404-searches',
-				array(
-					array(
-						'methods'             => 'GET',
-						'callback'            => function () {
-							return rest_ensure_response(
-								array(
-									'enabled'           => insightweb_404_enabled(),
-									'not_found'         => insightweb_telemetry_rows( (array) get_option( INSIGHTWEB_404_OPTION, array() ), 10 ),
-									'internal_searches' => insightweb_telemetry_rows( (array) get_option( INSIGHTWEB_INTERNAL_SEARCH_OPTION, array() ), 10 ),
-								)
-							);
-						},
-						'permission_callback' => $perm,
-					),
-					array(
-						'methods'             => 'DELETE',
-						'callback'            => function () {
-							insightweb_telemetry_clear();
-							return rest_ensure_response( array( 'cleared' => true ) );
-						},
-						'permission_callback' => $perm,
-					),
-				)
-			);
-		}
 	);
 }
 

@@ -3,41 +3,39 @@
  * Uninstall InsightWeb. Apart from visitor counting's data (below), by default it deletes nothing: settings, keys, keyword tables and every report it has collected
  * stay, so reinstalling finds everything as it was.
  *
- * Always, whatever the switch below says: visitor counting's table {prefix}aw_si_visits, the options aw_si_vis_db,
- * aw_si_geo_updated and insightweb_visitor_tracking, the country files in uploads/aw-geo/, and every scheduled event of
+ * Always, whatever the switch below says: visitor counting's table {prefix}insightweb_visits, the options insightweb_vis_db,
+ * insightweb_geo_updated and insightweb_visitor_tracking, the country files in uploads/insightweb-geo/, and every scheduled event of
  * this plugin (list under "Scheduled events" below).
  *
  * Only when "Delete this plugin's data when it is deleted" is ticked (InsightWeb → Settings → Numbers → Keeping data,
  * option insightweb_delete_data = 1) it deletes InsightWeb's own data, and exactly this:
  *
  * Custom tables:
- *   {prefix}aw_si_kw_pages, {prefix}aw_si_obs, {prefix}aw_si_rising, {prefix}aw_si_links, {prefix}aw_si_visits
+ *   {prefix}insightweb_kw_pages, {prefix}insightweb_obs, {prefix}insightweb_rising, {prefix}insightweb_links, {prefix}insightweb_visits
  * Options:
- *   every option named aw_si_… (aw_si_db, insightweb_si_runs, aw_si_off, insightweb_si_gdelt_on, insightweb_si_tool_seeds, insightweb_si_checklist,
- *   aw_si_psi_queue, aw_si_inspect_queue, aw_si_ref_icons, insightweb_si_link_dr, aw_si_links_gsc_pages, aw_si_links_imports,
- *   aw_si_gsc_coverage, aw_si_bing_cursor, aw_si_crawl_inside, aw_si_crawl_outside, aw_si_live_token, aw_si_vis_db,
- *   the daily server counts aw_si_srv_…, and the other run markers), every option named insightweb_… (with
- *   insightweb_delete_data), and the key 'search-insights' (the seven numbers) inside RankWeb's aw_seo_settings —
+ *   every option named insightweb_… (insightweb_db, insightweb_runs, insightweb_off, insightweb_gdelt_on, insightweb_tool_seeds, insightweb_checklist,
+ *   insightweb_psi_queue, insightweb_inspect_queue, insightweb_ref_icons, insightweb_link_dr, insightweb_links_gsc_pages, insightweb_links_imports,
+ *   insightweb_gsc_coverage, insightweb_bing_cursor, insightweb_crawl_inside, insightweb_crawl_outside, insightweb_live_token, insightweb_vis_db,
+ *   the daily server counts insightweb_srv_…, and the other run markers, insightweb_delete_data), and the key 'search-insights' (the seven numbers) inside RankWeb's rankweb_seo_settings —
  *   the rest of that option is RankWeb's and stays
  * Transients (and their timeouts):
- *   every transient named aw_si_… or insightweb_… (insightweb_dash, aw_si_redirects, aw_si_rm_scores, per-user import
+ *   every transient named insightweb_… (insightweb_dash, insightweb_redirects, insightweb_rm_scores, per-user import
  *   results, Bing keyword volumes, …)
  * Scheduled events (taken off on every uninstall, see above):
- *   aw_si_daily, aw_si_rollup, insightweb_daily_telemetry_cron, aw_si_alerts, aw_si_ga4, aw_si_psi, aw_si_psi_more, aw_si_clarity, aw_si_clarity_retry,
- *   aw_si_bing, aw_si_bing_kw, aw_si_bing_crawl, aw_si_gsc_types, aw_si_inspect, aw_si_inspect_more, aw_si_crawl,
- *   aw_si_geo_refresh, aw_si_rising_spikes, aw_si_srv_ai, aw_si_srv_speed, insightweb_dash_build, insightweb_report_cron — every event of
- *   these hooks, whatever its arguments. Not aw_fetch_favicons: the hourly icon run is shared with SourceWeb and is
- *   left booked (an icon run with nothing to do costs nothing)
+ *   insightweb_daily, insightweb_rollup, insightweb_daily_telemetry_cron, insightweb_alerts, insightweb_ga4, insightweb_psi, insightweb_psi_more, insightweb_clarity, insightweb_clarity_retry,
+ *   insightweb_bing, insightweb_bing_kw, insightweb_bing_crawl, insightweb_gsc_types, insightweb_inspect, insightweb_inspect_more, insightweb_crawl,
+ *   insightweb_geo_refresh, insightweb_rising_spikes, insightweb_srv_ai, insightweb_srv_speed, insightweb_dash_build, insightweb_report_cron, insightweb_fetch_favicons — every event of
+ *   these hooks, whatever its arguments
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/insightweb-uninstall-<YYYYmmdd-His>.jsonl.gz
  * (includes/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept).
- * RankWeb's aw_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
+ * RankWeb's rankweb_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
  * The service keys (option insightweb_keys) are deleted but never written to the backup file: they are secrets, pasted
  * again (or set in wp-config.php) after a reinstall, as Kits Core does with its ALTCHA key.
  *
- * Never deleted: the keyword tables {prefix}aw_si_keywords and {prefix}insightweb_si_kw_map (InsightWeb's since 18 Nov 2026 and
- * shared with SourceWeb: they hold the owner's Sourcing, Press and Tracked keywords) and their option aw_kw_db,
+ * Never deleted: the keyword tables {prefix}insightweb_keywords and {prefix}insightweb_kw_map (InsightWeb's since 18 Nov 2026 and
+ * shared with SourceWeb: they hold the owner's Sourcing, Press and Tracked keywords) and their option insightweb_kw_db,
  * posts, users, Site Kit's and Rank Math's data, and any other plugin's options.
  *
  * @package insightweb
@@ -51,12 +49,12 @@ global $wpdb;
 
 // Visitor counting (country and shortened IP, off by default since 1.1.4) is personal-data-adjacent, so it goes on every
 // uninstall, whatever "Delete this plugin's data" says: its table, its country lookup files and their schedule.
-$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'aw_si_visits' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table name.
-delete_option( 'aw_si_vis_db' );
-delete_option( 'aw_si_geo_updated' );
+$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'insightweb_visits' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table name.
+delete_option( 'insightweb_vis_db' );
+delete_option( 'insightweb_geo_updated' );
 delete_option( 'insightweb_visitor_tracking' );
-wp_unschedule_hook( 'aw_si_geo_refresh' );
-$insightweb_geo_dir = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'aw-geo/';
+wp_unschedule_hook( 'insightweb_geo_refresh' );
+$insightweb_geo_dir = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'insightweb-geo/';
 foreach ( array( 'v4.bin', 'v6.bin', 'v4.bin.new', 'v6.bin.new' ) as $insightweb_geo_file ) {
 	if ( file_exists( $insightweb_geo_dir . $insightweb_geo_file ) ) {
 		wp_delete_file( $insightweb_geo_dir . $insightweb_geo_file );
@@ -70,8 +68,8 @@ unset( $insightweb_geo_dir, $insightweb_geo_file );
 // Scheduled events go on every uninstall, whatever "Delete this plugin's data" says: they are not data, and once the code is
 // gone nothing would run them. wp_unschedule_hook() takes every event of a hook whatever its arguments. This list is the
 // plugin's own hooks (each constant that is scheduled somewhere under includes/); tests/uninstall-cron-test.php checks it
-// against the code. Not aw_fetch_favicons: it is shared with SourceWeb.
-$insightweb_hooks = array( 'aw_si_daily', 'aw_si_rollup', 'insightweb_daily_telemetry_cron', 'aw_si_alerts', 'aw_si_ga4', 'aw_si_psi', 'aw_si_psi_more', 'aw_si_clarity', 'aw_si_clarity_retry', 'aw_si_bing', 'aw_si_bing_kw', 'aw_si_bing_crawl', 'aw_si_gsc_types', 'aw_si_inspect', 'aw_si_inspect_more', 'aw_si_crawl', 'aw_si_geo_refresh', 'aw_si_rising_spikes', 'aw_si_srv_ai', 'aw_si_srv_speed', 'insightweb_dash_build', 'insightweb_report_cron' );
+// against the code.
+$insightweb_hooks = array( 'insightweb_fetch_favicons', 'insightweb_daily', 'insightweb_rollup', 'insightweb_daily_telemetry_cron', 'insightweb_alerts', 'insightweb_ga4', 'insightweb_psi', 'insightweb_psi_more', 'insightweb_clarity', 'insightweb_clarity_retry', 'insightweb_bing', 'insightweb_bing_kw', 'insightweb_bing_crawl', 'insightweb_gsc_types', 'insightweb_inspect', 'insightweb_inspect_more', 'insightweb_crawl', 'insightweb_geo_refresh', 'insightweb_rising_spikes', 'insightweb_srv_ai', 'insightweb_srv_speed', 'insightweb_dash_build', 'insightweb_report_cron' );
 foreach ( $insightweb_hooks as $insightweb_hook ) {
 	wp_unschedule_hook( $insightweb_hook );
 }
@@ -88,7 +86,7 @@ if ( ! get_option( 'insightweb_delete_data', 0 ) ) {
 	return; // The default: keep everything else.
 }
 
-$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'aw_si_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'visits' ) );
+$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'visits' ) );
 
 // The service keys go out of the database before the backup reads the insightweb_… options, so no key value reaches
 // the file. They are put back as they were if the backup fails (nothing is deleted then), also when the backup dies
@@ -107,7 +105,7 @@ if ( null !== $insightweb_keys ) {
 delete_option( 'insightweb_keys' );
 
 require_once __DIR__ . '/includes/uninstall-backup.php';
-if ( ! insightweb_uninstall_backup( 'insightweb', __DIR__ . '/insightweb.php', array( 'aw_seo_settings' ), array( 'aw_si_', 'insightweb_' ), $insightweb_tables ) ) {
+if ( ! insightweb_uninstall_backup( 'insightweb', __DIR__ . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {
 	return; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
 }
 unset( $insightweb_keys, $GLOBALS['insightweb_keys_restore'] ); // Backup written: the keys stay deleted.
@@ -117,26 +115,23 @@ foreach ( $insightweb_tables as $insightweb_table ) {
 }
 
 // The seven numbers: InsightWeb's key in RankWeb's option.
-$insightweb_seo = get_option( 'aw_seo_settings', null );
+$insightweb_seo = get_option( 'rankweb_seo_settings', null );
 if ( is_array( $insightweb_seo ) && array_key_exists( 'search-insights', $insightweb_seo ) ) {
 	unset( $insightweb_seo['search-insights'] );
 	if ( $insightweb_seo ) {
-		update_option( 'aw_seo_settings', $insightweb_seo, true );
+		update_option( 'rankweb_seo_settings', $insightweb_seo, true );
 	} else {
-		delete_option( 'aw_seo_settings' );
+		delete_option( 'rankweb_seo_settings' );
 	}
 }
 unset( $insightweb_seo );
 
-// Options and transients by name: aw_si_… and insightweb_… are InsightWeb's only.
+// Options and transients by name: insightweb_… are InsightWeb's only.
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes options by prefix.
 $wpdb->query(
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-		$wpdb->esc_like( 'aw_si_' ) . '%',
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 		$wpdb->esc_like( 'insightweb_' ) . '%',
-		$wpdb->esc_like( '_transient_aw_si_' ) . '%',
-		$wpdb->esc_like( '_transient_timeout_aw_si_' ) . '%',
 		$wpdb->esc_like( '_transient_insightweb_' ) . '%',
 		$wpdb->esc_like( '_transient_timeout_insightweb_' ) . '%'
 	)

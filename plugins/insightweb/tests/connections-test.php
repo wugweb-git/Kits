@@ -62,7 +62,6 @@ $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 const INSIGHTWEB_REST = 'insightweb/v1';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-names.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php';
@@ -129,12 +128,12 @@ t( true === insightweb_conn_enabled( 'gsc' ), 'default on when Site Kit already 
 t( ! isset( $GLOBALS['O']['insightweb_conn_gsc'] ), 'the default writes nothing' );
 insightweb_conn_set( 'gsc', false );
 t( true === insightweb_conn_blocked( 'gsc' ), 'Disconnect blocks reading' );
-$GLOBALS['O']['aw_si_obs_rows'] = array( 'kept' );
+$GLOBALS['O']['insightweb_obs_rows'] = array( 'kept' );
 insightweb_conn_set( 'gsc', true );
-t( false === insightweb_conn_blocked( 'gsc' ) && array( 'kept' ) === $GLOBALS['O']['aw_si_obs_rows'], 'Connect reads again; stored data untouched' );
+t( false === insightweb_conn_blocked( 'gsc' ) && array( 'kept' ) === $GLOBALS['O']['insightweb_obs_rows'], 'Connect reads again; stored data untouched' );
 t( true === insightweb_conn_enabled( 'unknown-id' ), 'an id the registry does not know is not blocked' );
 t( false === insightweb_conn_enabled( 'clarity' ), 'key service with no key is not on' );
-$GLOBALS['O']['insightweb_keys'] = array( 'AW_CLARITY_TOKEN' => 'abc' );
+$GLOBALS['O']['insightweb_keys'] = array( 'INSIGHTWEB_CLARITY_TOKEN' => 'abc' );
 t( true === insightweb_conn_enabled( 'clarity' ), 'key service whose key is set was already running: on by default (migration keeps it)' );
 insightweb_conn_set( 'clarity', false );
 t( true === insightweb_conn_blocked( 'clarity' ), 'Disconnect turns a key service off even with its key set' );
@@ -174,7 +173,7 @@ add_filter(
 $keys = insightweb_key_registry();
 t( isset( $keys['INSIGHTWEB_NEWSVC_KEY'] ) && ! isset( $keys[''] ), 'a key added by the filter appears; one without an id is dropped' );
 t( INSIGHTWEB_KEYS_OPTION === $keys['INSIGHTWEB_NEWSVC_KEY']['option'], 'every key is stored in the one keys option' );
-$GLOBALS['O']['insightweb_keys'] = array( 'AW_CLARITY_TOKEN' => 'SECRET-TOKEN-777', 'AW_GOOGLE_ALERTS_FEED_1' => 'https://www.google.com/alerts/feeds/1/2' );
+$GLOBALS['O']['insightweb_keys'] = array( 'INSIGHTWEB_CLARITY_TOKEN' => 'SECRET-TOKEN-777', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1' => 'https://www.google.com/alerts/feeds/1/2' );
 $pay = json_encode( insightweb_keys_payload() );
 t( false === strpos( $pay, 'SECRET-TOKEN-777' ) && false === strpos( $pay, 'alerts/feeds/1/2' ), 'masking: the keys payload never holds a value' );
 $st = insightweb_key_test( 'INSIGHTWEB_CLARITY_TOKEN' );
@@ -194,7 +193,7 @@ t( insightweb_key_test( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1' )['ok'], 'feed: a real
 $GLOBALS['HTTP']['body'] = '<html>nope</html>';
 $st = insightweb_key_test( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1' );
 t( ! $st['ok'] && false !== stripos( $st['message'], 'not with a feed' ), 'feed: a page that is not a feed fails with the reason' );
-$GLOBALS['O']['insightweb_keys']['AW_GOOGLE_ALERTS_FEED_2'] = 'https://example.com/rss';
+$GLOBALS['O']['insightweb_keys']['INSIGHTWEB_GOOGLE_ALERTS_FEED_2'] = 'https://example.com/rss';
 $st = insightweb_key_test( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' );
 t( ! $st['ok'] && false !== stripos( $st['message'], 'not a Google Alerts' ), 'feed: a foreign address is refused before any request' );
 $st = insightweb_key_test( 'INSIGHTWEB_PSI_KEY' );

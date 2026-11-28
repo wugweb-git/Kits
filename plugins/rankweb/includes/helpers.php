@@ -258,7 +258,7 @@ function rankweb_seo_intro( $post ) {
  */
 /** A hub's place, type, name-search or filtered view (Directory state/district/type pages, ?tag=, ?category_name=, ?q=). */
 function rankweb_seo_hub_subview() {
-	if ( ( function_exists( 'directoryweb_current_place' ) && directoryweb_current_place() ) || ( function_exists( 'directoryweb_current_type_name' ) && directoryweb_current_type_name() ) || get_query_var( 'aw_dir_type' ) ) {
+	if ( ( function_exists( 'directoryweb_current_place' ) && directoryweb_current_place() ) || ( function_exists( 'directoryweb_current_type_name' ) && directoryweb_current_type_name() ) || get_query_var( 'rankweb_dir_type' ) ) {
 		return true;
 	}
 	return ! empty( $_GET['tag'] ) || ! empty( $_GET['category_name'] ) || ! empty( $_GET['q'] ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -275,7 +275,7 @@ function rankweb_seo_typed( $key ) {
 			return ''; // a hub's own title and description belong to its first view only, never to its place, type or filtered views
 		}
 		if ( '' !== $typed && in_array( $key, array( 'title', 'description' ), true ) && rankweb_seo_is_hub_page( $id ) ) {
-			$auto = (array) json_decode( (string) get_post_meta( $id, '_aw_seo_auto', true ), true );
+			$auto = (array) json_decode( (string) get_post_meta( $id, '_rankweb_seo_auto', true ), true );
 			if ( ( $auto[ $key ] ?? null ) === $typed ) {
 				return ''; // a hub's stored copy of its own page-1 title (titles.php): built live, not typed
 			}
@@ -284,7 +284,7 @@ function rankweb_seo_typed( $key ) {
 	}
 	if ( is_category() || is_tag() || is_tax() ) {
 		$typed = trim( (string) get_term_meta( $id, 'rank_math_' . $key, true ) );
-		$auto  = (array) json_decode( (string) get_term_meta( $id, '_aw_seo_auto', true ), true );
+		$auto  = (array) json_decode( (string) get_term_meta( $id, '_rankweb_seo_auto', true ), true );
 		return ( '' !== $typed && ( $auto[ $key ] ?? null ) === $typed ) ? '' : $typed; // a category's stored copy (programmatic.php): built live, not typed
 	}
 	return '';
@@ -297,7 +297,7 @@ function rankweb_seo_typed( $key ) {
  * @return bool
  */
 function rankweb_seo_is_list_view() {
-	return ! is_singular() || ( function_exists( 'aw_hub_type' ) && aw_hub_type() );
+	return ! is_singular() || ( function_exists( 'rankweb_hub_type' ) && rankweb_hub_type() );
 }
 
 /** An item hidden from search engines (Rank Math's robots field). */
@@ -341,7 +341,7 @@ function rankweb_seo_hub_rules( $type, array $v ) {
  * @return string[]
  */
 function rankweb_seo_social_keys() {
-	return array( 'aw_facebook', 'aw_instagram', 'aw_x', 'aw_youtube', 'aw_linkedin' );
+	return array( 'rankweb_facebook', 'rankweb_instagram', 'rankweb_x', 'rankweb_youtube', 'rankweb_linkedin' );
 }
 
 /**
@@ -360,14 +360,14 @@ function rankweb_seo_upload_path( $url ) {
 
 /**
  * A value built once and kept for 12 hours or until the next change to any post, its terms or its trash state
- * (aw_seo_cache_gen moves on then, so every key built before is left to expire).
+ * (rankweb_seo_cache_gen moves on then, so every key built before is left to expire).
  *
  * @param string   $name  What is kept (any string; it is hashed).
  * @param callable $build Builds the value.
  * @return mixed
  */
 function rankweb_seo_cached( $name, callable $build ) {
-	$key = 'aw_seo_c_' . md5( $name . '|' . (string) get_option( 'aw_seo_cache_gen', '0' ) );
+	$key = 'rankweb_seo_c_' . md5( $name . '|' . (string) get_option( 'rankweb_seo_cache_gen', '0' ) );
 	$hit = get_transient( $key );
 	if ( is_array( $hit ) && array_key_exists( 'v', $hit ) ) {
 		return $hit['v'];
@@ -383,10 +383,10 @@ function rankweb_seo_cache_flush() {
 		add_action( 'shutdown', 'rankweb_seo_cache_flush_write', 0 );
 	}
 }
-/** Moves aw_seo_cache_gen on, so every key built before is no longer read. */
+/** Moves rankweb_seo_cache_gen on, so every key built before is no longer read. */
 function rankweb_seo_cache_flush_write() {
 	if ( ! empty( $GLOBALS['rankweb_seo_cache_stale'] ) ) {
-		update_option( 'aw_seo_cache_gen', (string) microtime( true ), true );
+		update_option( 'rankweb_seo_cache_gen', (string) microtime( true ), true );
 		$GLOBALS['rankweb_seo_cache_stale'] = false;
 	}
 }
@@ -637,7 +637,7 @@ function rankweb_seo_type_plural( $slug ) {
 
 /** The categories with the most published items of a type, as lower-case names (cached for 12 hours). */
 function rankweb_seo_top_categories( $type ) {
-	$key = 'aw_seo_categories_' . $type;
+	$key = 'rankweb_seo_categories_' . $type;
 	$out = get_transient( $key );
 	if ( false === $out ) {
 		global $wpdb;
@@ -654,9 +654,9 @@ function rankweb_seo_top_categories( $type ) {
  */
 function rankweb_seo_hub_intro_description( $type ) {
 	$page  = get_queried_object();
-	$intro = rankweb_plain_text( ( $page instanceof WP_Post && '' !== trim( $page->post_excerpt ) ) ? $page->post_excerpt : ( function_exists( 'aw_hub_intro' ) ? aw_hub_intro( $type ) : '' ) );
+	$intro = rankweb_plain_text( ( $page instanceof WP_Post && '' !== trim( $page->post_excerpt ) ) ? $page->post_excerpt : ( function_exists( 'rankweb_hub_intro' ) ? rankweb_hub_intro( $type ) : '' ) );
 	$count = 'post' === $type ? rankweb_seo_resources_count_label() : ''; // guides and research summaries counted apart
-	$count = '' !== $count ? $count : ( function_exists( 'aw_hub_count_label' ) ? aw_hub_count_label( $type ) : '' );
+	$count = '' !== $count ? $count : ( function_exists( 'rankweb_hub_count_label' ) ? rankweb_hub_count_label( $type ) : '' );
 	if ( '' === $count ) {
 		return $intro;
 	}
@@ -828,9 +828,9 @@ add_filter(
 );
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	/** `wp aw-seo share-jpegs`: makes the share JPEG of every AVIF upload kept without its original (existing uploads). */
+	/** `wp rankweb-seo share-jpegs`: makes the share JPEG of every AVIF upload kept without its original (existing uploads). */
 	WP_CLI::add_command(
-		'aw-seo share-jpegs',
+		'rankweb-seo share-jpegs',
 		function () {
 			$n = 0;
 			$f = 0;
@@ -941,7 +941,7 @@ function rankweb_seo_share_square( $src ) {
 
 /** The site's default share image (Settings), as rankweb_seo_attachment(). */
 function rankweb_seo_default_image() {
-	return rankweb_seo_attachment( (int) get_option( 'aw_default_share_image' ), 'full' ); // shared as its 1080x1080 square (rankweb_seo_share_square)
+	return rankweb_seo_attachment( (int) get_option( 'rankweb_default_share_image' ), 'full' ); // shared as its 1080x1080 square (rankweb_seo_share_square)
 }
 
 /** Share image of a listing without a logo of its own (owner, 15 Oct 2026): the listing-wide banner, the Directory band picture. */
@@ -954,7 +954,7 @@ function rankweb_seo_default_image() {
  * The item's own image (owner, 15 Oct 2026: ingested items use the publisher's image, linked; never a category photo
  * in place of the item's own):
  *  1. the share image chosen in Rank Math;
- *  2. News, Library, research and Opportunities: the publisher's image (aw_source_image, checked in cc0-images.php;
+ *  2. News, Library, research and Opportunities: the publisher's image (rankweb_source_image, checked in cc0-images.php;
  *     read from the source page's og:image when ingest stored none);
  *  3. the featured image (a guide's photo, a listing's logo, an ingested item's own CC0 photo);
  *  4. Library: the hosted PDF's first page;
@@ -973,13 +973,13 @@ function rankweb_seo_item_image( $id ) {
 	if ( in_array( $type, RANKWEB_SEO_SOURCE_IMAGE_TYPES, true ) && function_exists( 'sourceweb_publisher_image' ) ) {
 		$url = sourceweb_publisher_image( $id );
 		if ( '' !== $url ) {
-			return array( 'id' => 0, 'url' => $url, 'width' => (int) get_post_meta( $id, 'aw_source_image_w', true ), 'height' => (int) get_post_meta( $id, 'aw_source_image_h', true ) );
+			return array( 'id' => 0, 'url' => $url, 'width' => (int) get_post_meta( $id, 'rankweb_source_image_w', true ), 'height' => (int) get_post_meta( $id, 'rankweb_source_image_h', true ) );
 		}
 	}
 	$cands = array( (int) get_post_thumbnail_id( $id ) );
 	if ( rankweb_is_type( $type, 'library' ) ) {
-		$cands[] = (int) get_post_meta( $id, 'aw_file_id', true );
-		$cands[] = (int) get_post_meta( $id, 'aw_doc_preview', true );
+		$cands[] = (int) get_post_meta( $id, 'rankweb_file_id', true );
+		$cands[] = (int) get_post_meta( $id, 'rankweb_doc_preview', true );
 	}
 	if ( 'page' === $type && preg_match( '/<!-- wp:(?:image|cover|media-text) \{[^}]*?"(?:id|mediaId)":(\d+)/', (string) get_post_field( 'post_content', $id ), $m ) ) {
 		$cands[] = (int) $m[1];
@@ -993,7 +993,7 @@ function rankweb_seo_item_image( $id ) {
 	return null;
 }
 
-/** The share image of a category page: its category photo (term meta aw_category_image), or null. */
+/** The share image of a category page: its category photo (term meta rankweb_category_image), or null. */
 function rankweb_seo_term_image() {
 	if ( ! rankweb_seo_is_category_page() || ! function_exists( 'kits_category_image_id' ) ) {
 		return null;
@@ -1094,7 +1094,7 @@ add_action(
 	10000
 );
 
-/** Whether the current request may use the site's SEO APIs (focus keywords, Search Insights): administrators, or the workers' user (aw_worker capability). */
+/** Whether the current request may use the site's SEO APIs (focus keywords, Search Insights): administrators, or the workers' user (rankweb_worker capability). */
 function rankweb_seo_api_allowed() {
-	return current_user_can( 'manage_options' ) || current_user_can( 'aw_worker' );
+	return current_user_can( 'manage_options' ) || current_user_can( 'rankweb_worker' );
 }

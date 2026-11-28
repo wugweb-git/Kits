@@ -64,7 +64,7 @@ function rankweb_listing_schema( $id ) {
 		$stype[] = rankweb_org_schema_type();
 	}
 	$stype = array_values( array_unique( $stype ) );
-	$site  = $m( 'aw_website' );
+	$site  = $m( 'rankweb_website' );
 	$org   = array(
 		'@type'       => 1 === count( $stype ) ? $stype[0] : $stype,
 		'@id'         => get_permalink( $id ) . '#organization',
@@ -79,14 +79,14 @@ function rankweb_listing_schema( $id ) {
 		$org['image'] = $logo;
 	}
 	if ( $state || $district ) {
-		$street = $m( 'aw_address' ) ? $m( 'aw_address' ) : $m( 'aw_area' ); // the full address when a source gives it
+		$street = $m( 'rankweb_address' ) ? $m( 'rankweb_address' ) : $m( 'rankweb_area' ); // the full address when a source gives it
 		$rest   = str_ireplace( array_filter( array( $district, $state, (string) apply_filters( 'rankweb_country_name', '' ) ) ), '', $street );
 		if ( '' === trim( preg_replace( '/[\s,.\-–]+/u', '', $rest ) ) ) {
 			$street = ''; // only repeats the district and state
 		}
-		$org['address'] = array_filter( array( '@type' => 'PostalAddress', 'streetAddress' => $street, 'addressLocality' => $district, 'addressRegion' => $state, 'postalCode' => $m( 'aw_pincode' ), 'addressCountry' => rankweb_country_code() ) );
+		$org['address'] = array_filter( array( '@type' => 'PostalAddress', 'streetAddress' => $street, 'addressLocality' => $district, 'addressRegion' => $state, 'postalCode' => $m( 'rankweb_pincode' ), 'addressCountry' => rankweb_country_code() ) );
 		$org['areaServed'] = array_values( array_filter( array( $district ? array( '@type' => 'AdministrativeArea', 'name' => $district ) : null, $state ? array( '@type' => 'State', 'name' => $state ) : null ) ) );
-		foreach ( array_filter( array_map( 'trim', explode( ',', $m( 'aw_areas_served' ) ) ) ) as $area ) { // as the organisation states them
+		foreach ( array_filter( array_map( 'trim', explode( ',', $m( 'rankweb_areas_served' ) ) ) ) as $area ) { // as the organisation states them
 			if ( ! in_array( $area, array( $district, $state ), true ) ) {
 				$org['areaServed'][] = array( '@type' => 'Place', 'name' => $area );
 			}
@@ -99,8 +99,8 @@ function rankweb_listing_schema( $id ) {
 	if ( $tels ) {
 		$org['telephone'] = 1 === count( $tels ) ? $tels[0] : $tels;
 	}
-	if ( $m( 'aw_email' ) ) {
-		$org['email'] = $m( 'aw_email' );
+	if ( $m( 'rankweb_email' ) ) {
+		$org['email'] = $m( 'rankweb_email' );
 	}
 	$wa = array();
 	foreach ( $phones as $p ) {
@@ -111,27 +111,27 @@ function rankweb_listing_schema( $id ) {
 	if ( $wa ) {
 		$org['contactPoint'] = 1 === count( $wa ) ? $wa[0] : $wa;
 	}
-	$same = array_values( array_filter( array( $site, $m( 'aw_g_profile' ), $m( 'aw_instagram' ), $m( 'aw_facebook' ), $m( 'aw_x' ), $m( 'aw_youtube' ), $m( 'aw_linkedin' ), $m( 'aw_wikidata' ) ? 'https://www.wikidata.org/wiki/' . $m( 'aw_wikidata' ) : '' ) ) );
+	$same = array_values( array_filter( array( $site, $m( 'rankweb_g_profile' ), $m( 'rankweb_instagram' ), $m( 'rankweb_facebook' ), $m( 'rankweb_x' ), $m( 'rankweb_youtube' ), $m( 'rankweb_linkedin' ), $m( 'rankweb_wikidata' ) ? 'https://www.wikidata.org/wiki/' . $m( 'rankweb_wikidata' ) : '' ) ) );
 	if ( $same ) {
 		$org['sameAs'] = $same;
 	}
-	if ( $m( 'aw_maps_url' ) ) {
-		$org['hasMap'] = $m( 'aw_maps_url' );
+	if ( $m( 'rankweb_maps_url' ) ) {
+		$org['hasMap'] = $m( 'rankweb_maps_url' );
 	}
-	if ( is_numeric( $m( 'aw_lat' ) ) && is_numeric( $m( 'aw_lng' ) ) ) {
-		$org['geo'] = array( '@type' => 'GeoCoordinates', 'latitude' => (float) $m( 'aw_lat' ), 'longitude' => (float) $m( 'aw_lng' ) );
+	if ( is_numeric( $m( 'rankweb_lat' ) ) && is_numeric( $m( 'rankweb_lng' ) ) ) {
+		$org['geo'] = array( '@type' => 'GeoCoordinates', 'latitude' => (float) $m( 'rankweb_lat' ), 'longitude' => (float) $m( 'rankweb_lng' ) );
 	}
 	// The Google rating is shown on the page only: Google does not accept third-party ratings in an organisation's schema.
-	$own    = function_exists( 'directoryweb_listing_photo_ids' ) ? directoryweb_listing_photo_ids( $id ) : array_filter( explode( ',', $m( 'aw_gallery' ) ) ); // never stock or CC images
+	$own    = function_exists( 'directoryweb_listing_photo_ids' ) ? directoryweb_listing_photo_ids( $id ) : array_filter( explode( ',', $m( 'rankweb_gallery' ) ) ); // never stock or CC images
 	$photos = array_values( array_filter( array_map( fn( $p ) => rankweb_schema_safe_url( (string) wp_get_attachment_image_url( (int) $p, 'large' ) ), $own ) ) );
 	if ( $photos ) {
 		$org['image'] = array_values( array_unique( array_merge( (array) ( $org['image'] ?? array() ), $photos ) ) );
 	}
-	if ( $m( 'aw_founded' ) ) {
-		$org['foundingDate'] = $m( 'aw_founded' );
+	if ( $m( 'rankweb_founded' ) ) {
+		$org['foundingDate'] = $m( 'rankweb_founded' );
 	}
-	if ( $m( 'aw_languages' ) ) {
-		$org['knowsLanguage'] = array_values( array_filter( array_map( 'trim', explode( ',', $m( 'aw_languages' ) ) ) ) );
+	if ( $m( 'rankweb_languages' ) ) {
+		$org['knowsLanguage'] = array_values( array_filter( array_map( 'trim', explode( ',', $m( 'rankweb_languages' ) ) ) ) );
 	}
 	// Opening hours by day, from the list.
 	$spec = function_exists( 'directoryweb_hours_rows_spec' ) ? directoryweb_hours_rows_spec( directoryweb_listing_hours( $id ) ) : array();
@@ -142,8 +142,8 @@ function rankweb_listing_schema( $id ) {
 	$svc = function_exists( 'directoryweb_listing_service_names' ) ? directoryweb_listing_service_names( $id ) : array();
 	if ( $svc ) {
 		$org['knowsAbout'] = array_values( $svc ); // the fixed services list
-	} elseif ( $m( 'aw_services' ) ) {
-		$org['knowsAbout'] = array_values( array_filter( array_map( 'trim', preg_split( '/[,;\n]+/', wp_strip_all_tags( $m( 'aw_services' ) ) ) ) ) );
+	} elseif ( $m( 'rankweb_services' ) ) {
+		$org['knowsAbout'] = array_values( array_filter( array_map( 'trim', preg_split( '/[,;\n]+/', wp_strip_all_tags( $m( 'rankweb_services' ) ) ) ) ) );
 	}
 	// Everything else the listing states (owner, 12 Oct 2026): services as a catalogue, the head of the organisation,
 	// and the donate / volunteer links as actions.
@@ -154,8 +154,8 @@ function rankweb_listing_schema( $id ) {
 			'itemListElement' => array_map( fn( $s ) => array( '@type' => 'Offer', 'itemOffered' => array( '@type' => 'Service', 'name' => $s ) ), $org['knowsAbout'] ),
 		);
 	}
-	if ( $m( 'aw_head' ) ) { // "Name, Role" as the organisation states it
-		$head            = array_map( 'trim', explode( ',', wp_strip_all_tags( $m( 'aw_head' ) ), 2 ) );
+	if ( $m( 'rankweb_head' ) ) { // "Name, Role" as the organisation states it
+		$head            = array_map( 'trim', explode( ',', wp_strip_all_tags( $m( 'rankweb_head' ) ), 2 ) );
 		$org['founder']  = null; // only when the stated role says so
 		$person          = array_filter( array( '@type' => 'Person', 'name' => $head[0], 'jobTitle' => $head[1] ?? '' ) );
 		if ( isset( $head[1] ) && preg_match( '/found/i', $head[1] ) ) {
@@ -167,20 +167,20 @@ function rankweb_listing_schema( $id ) {
 	}
 	$acts = array();
 	// No DonateAction: no money anywhere on the site (owner, 31 Oct 2026).
-	if ( $m( 'aw_volunteer_url' ) ) {
-		$acts[] = array( '@type' => 'JoinAction', 'name' => 'Volunteer', 'target' => esc_url_raw( $m( 'aw_volunteer_url' ) ) );
+	if ( $m( 'rankweb_volunteer_url' ) ) {
+		$acts[] = array( '@type' => 'JoinAction', 'name' => 'Volunteer', 'target' => esc_url_raw( $m( 'rankweb_volunteer_url' ) ) );
 	}
 	if ( $acts ) {
 		$org['potentialAction'] = 1 === count( $acts ) ? $acts[0] : $acts;
 	}
 	$types = function_exists( 'directoryweb_listing_types' ) ? directoryweb_listing_types( $id ) : array();
 	if ( $types ) {
-		$org['keywords'] = implode( ', ', array_filter( array_merge( wp_list_pluck( $types, 'name' ), array( $m( 'aw_g_category' ) ) ) ) ); // additionalType must be a URL; the type names (and Google's category) go here
+		$org['keywords'] = implode( ', ', array_filter( array_merge( wp_list_pluck( $types, 'name' ), array( $m( 'rankweb_g_category' ) ) ) ) ); // additionalType must be a URL; the type names (and Google's category) go here
 	}
 	$org = (array) apply_filters( 'rankweb_listing_schema_node', $org, $id ); // a site's own identifiers and properties
 	$ids = isset( $org['identifier'] ) ? array( $org['identifier'] ) : array();
 	// Registration numbers the listing states: meta key => propertyID. A site adds its country's registers with the filter.
-	foreach ( (array) apply_filters( 'rankweb_listing_identifier_fields', array( 'aw_registration' => 'Registration' ) ) as $k => $pid ) {
+	foreach ( (array) apply_filters( 'rankweb_listing_identifier_fields', array( 'rankweb_registration' => 'Registration' ) ) as $k => $pid ) {
 		if ( $m( $k ) ) { // as the organisation states them; words without a number are a note, not an identifier
 			$ids[] = preg_match( '/\d/', $m( $k ) ) ? array( '@type' => 'PropertyValue', 'propertyID' => $pid, 'value' => $m( $k ) ) : array( '@type' => 'PropertyValue', 'propertyID' => $pid, 'description' => $m( $k ) );
 		}
@@ -389,16 +389,16 @@ function rankweb_schema_place( $id ) {
 }
 
 /**
- * The document's PDF as a MediaObject: the file hosted here (aw_file_id), else the source address when it is a PDF.
+ * The document's PDF as a MediaObject: the file hosted here (rankweb_file_id), else the source address when it is a PDF.
  *
  * @param int $id Post ID.
  * @return array|null
  */
 function rankweb_schema_pdf( $id ) {
-	$att = (int) get_post_meta( $id, 'aw_file_id', true );
+	$att = (int) get_post_meta( $id, 'rankweb_file_id', true );
 	$url = $att && 'application/pdf' === get_post_mime_type( $att ) ? (string) wp_get_attachment_url( $att ) : '';
 	if ( '' === $url ) {
-		$src = (string) get_post_meta( $id, 'aw_source_url', true );
+		$src = (string) get_post_meta( $id, 'rankweb_source_url', true );
 		$url = preg_match( '/\.pdf$/i', (string) wp_parse_url( $src, PHP_URL_PATH ) ) ? $src : '';
 	}
 	return $url ? array( '@type' => 'MediaObject', 'contentUrl' => $url, 'encodingFormat' => 'application/pdf' ) : null;
@@ -429,11 +429,11 @@ function rankweb_article_nodes( $id ) {
 	$type     = get_post_type( $id );
 	$url      = get_permalink( $id );
 	$title    = rankweb_plain_text( get_the_title( $id ) );
-	$kind     = rankweb_is_type( $type, 'library' ) && function_exists( 'aw_legal_kinds' ) ? ( aw_legal_kinds( $id )[0] ?? null ) : null; // the Library type tag (never a label such as a campaign tag)
+	$kind     = rankweb_is_type( $type, 'library' ) && function_exists( 'rankweb_legal_kinds' ) ? ( rankweb_legal_kinds( $id )[0] ?? null ) : null; // the Library type tag (never a label such as a campaign tag)
 	$ks       = $kind ? $kind->slug : '';
-	$src_url  = (string) get_post_meta( $id, 'aw_source_url', true );
-	$src_name = rankweb_plain_text( (string) get_post_meta( $id, 'aw_source_name', true ) );
-	$src_date = rankweb_schema_date( (string) get_post_meta( $id, 'aw_source_date', true ) );
+	$src_url  = (string) get_post_meta( $id, 'rankweb_source_url', true );
+	$src_name = rankweb_plain_text( (string) get_post_meta( $id, 'rankweb_source_name', true ) );
+	$src_date = rankweb_schema_date( (string) get_post_meta( $id, 'rankweb_source_date', true ) );
 	$reviewed = (string) get_post_meta( $id, 'kits_last_reviewed', true ); // crisis guides: the date they were last checked
 	$issuer   = rankweb_is_type( $type, 'library' ) ? rankweb_schema_issuer( $id ) : null;
 	$pdf      = rankweb_is_type( $type, 'library' ) ? rankweb_schema_pdf( $id ) : null;
@@ -441,7 +441,7 @@ function rankweb_article_nodes( $id ) {
 	$base     = array(
 		'mainEntityOfPage' => $url,
 		'url'              => $url,
-		'description'      => function_exists( 'aw_text' ) ? rankweb_plain_text( aw_text( $id, 40 ) ) : '',
+		'description'      => function_exists( 'rankweb_text' ) ? rankweb_plain_text( rankweb_text( $id, 40 ) ) : '',
 		'datePublished'    => get_the_date( 'c', $id ),
 		'dateModified'     => $reviewed ? rankweb_schema_date( $reviewed ) : get_the_modified_date( 'c', $id ),
 		'inLanguage'       => rankweb_language(),
@@ -464,7 +464,7 @@ function rankweb_article_nodes( $id ) {
 			$node['isBasedOn'] = array_filter( array( '@type' => 'CreativeWork', 'genre' => 'News report', 'url' => $src_url, 'publisher' => $outlet, 'datePublished' => $src_date ) );
 		}
 		$also = array();
-		foreach ( (array) get_post_meta( $id, 'aw_also_reported', true ) as $r ) {
+		foreach ( (array) get_post_meta( $id, 'rankweb_also_reported', true ) as $r ) {
 			if ( is_array( $r ) && ! empty( $r['url'] ) ) { // later reports of the same event
 				$also[] = array_filter( array( '@type' => 'CreativeWork', 'genre' => 'News report', 'url' => (string) $r['url'], 'publisher' => empty( $r['name'] ) ? null : array( '@type' => 'NewsMediaOrganization', 'name' => rankweb_plain_text( $r['name'] ) ) ) );
 			}
@@ -494,11 +494,11 @@ function rankweb_article_nodes( $id ) {
 		if ( '' === (string) $node['legislationJurisdiction'] ) {
 			unset( $node['legislationJurisdiction'] ); // no country set for the site
 		}
-		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) get_post_meta( $id, 'aw_source_date', true ) ) ) {
-			$node['legislationDate'] = (string) get_post_meta( $id, 'aw_source_date', true ); // the date of the text, as stored
+		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) get_post_meta( $id, 'rankweb_source_date', true ) ) ) {
+			$node['legislationDate'] = (string) get_post_meta( $id, 'rankweb_source_date', true ); // the date of the text, as stored
 		}
-		$number = trim( (string) get_post_meta( $id, 'aw_legal_number', true ) );
-		$force  = (string) get_post_meta( $id, 'aw_legal_force', true );
+		$number = trim( (string) get_post_meta( $id, 'rankweb_legal_number', true ) );
+		$force  = (string) get_post_meta( $id, 'rankweb_legal_force', true );
 		if ( '' !== $number ) {
 			$node['legislationIdentifier'] = rankweb_plain_text( $number );
 		}
@@ -559,8 +559,8 @@ function rankweb_article_nodes( $id ) {
 					'url'        => $src_url,
 					'sameAs'     => $doi ? 'https://doi.org/' . $doi : null,
 					'identifier' => $doi ? array( '@type' => 'PropertyValue', 'propertyID' => 'DOI', 'value' => $doi ) : null,
-					'author'     => $research ? ( array_map( fn( $n ) => array( '@type' => 'Person', 'name' => $n ), array_values( (array) get_post_meta( $id, 'aw_authors', true ) ) ) ?: null ) : null, // research-citation.php
-					'isPartOf'   => $doi && ( get_post_meta( $id, 'aw_journal', true ) ?: $src_name ) ? array( '@type' => 'Periodical', 'name' => (string) ( get_post_meta( $id, 'aw_journal', true ) ?: $src_name ) ) : null,
+					'author'     => $research ? ( array_map( fn( $n ) => array( '@type' => 'Person', 'name' => $n ), array_values( (array) get_post_meta( $id, 'rankweb_authors', true ) ) ) ?: null ) : null, // research-citation.php
+					'isPartOf'   => $doi && ( get_post_meta( $id, 'rankweb_journal', true ) ?: $src_name ) ? array( '@type' => 'Periodical', 'name' => (string) ( get_post_meta( $id, 'rankweb_journal', true ) ?: $src_name ) ) : null,
 					'publisher'  => ! $doi && $src_name ? array( '@type' => 'Organization', 'name' => $src_name ) : null,
 					'datePublished' => $src_date,
 				)
@@ -573,7 +573,7 @@ function rankweb_article_nodes( $id ) {
 
 /** The court's own copy of a ruling, when stored: the hosted file's official source or a court website / PDF. */
 function rankweb_court_document_url( $id ) {
-	foreach ( array( (string) get_post_meta( $id, 'aw_source_url', true ), (string) get_post_meta( $id, 'aw_file_url', true ) ) as $url ) {
+	foreach ( array( (string) get_post_meta( $id, 'rankweb_source_url', true ), (string) get_post_meta( $id, 'rankweb_file_url', true ) ) as $url ) {
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
 		if ( $host && ( rankweb_is_official_host( $host ) || preg_match( '/\.pdf$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) ) {
 			return $url;
@@ -583,7 +583,7 @@ function rankweb_court_document_url( $id ) {
 }
 
 /**
- * A campaign: an Event when its day and its place are stored (aw_event_date, Y-m-d; aw_event_place), organised by
+ * A campaign: an Event when its day and its place are stored (rankweb_event_date, Y-m-d; rankweb_event_place), organised by
  * its organiser or the site; otherwise (no day, or no place) a CreativeWork by the organiser. The stored day is the whole event (one day:
  * endDate the same). No offers (only when the campaign states free participation; none does), no performer.
  * A finished campaign (Post) is a CreativeWork like the other campaigns, with its day as temporalCoverage: no Event
@@ -593,26 +593,25 @@ function rankweb_court_document_url( $id ) {
  * @return array
  */
 function rankweb_campaign_schema( $id ) {
-	$org     = function_exists( 'aw_campaign_organiser' ) ? aw_campaign_organiser( $id ) : (int) get_post_meta( $id, 'aw_organisation', true );
-	$org     = $org ? $org : (int) get_post_meta( $id, 'aw_organiser', true ); // the older key, read when aw_organisation is empty
+	$org     = function_exists( 'rankweb_campaign_organiser' ) ? rankweb_campaign_organiser( $id ) : (int) get_post_meta( $id, 'rankweb_organisation', true );
 	$image   = rankweb_schema_safe_url( (string) get_the_post_thumbnail_url( $id, 'large' ) );
 	$by      = $org && 'publish' === get_post_status( $org ) ? array( '@type' => rankweb_org_schema_type(), 'name' => rankweb_plain_text( get_the_title( $org ) ), 'url' => get_permalink( $org ) ) : array( '@id' => home_url( '/#organization' ) );
-	$day     = (string) get_post_meta( $id, 'aw_event_date', true );
-	$place   = rankweb_plain_text( (string) get_post_meta( $id, 'aw_event_place', true ) );
+	$day     = (string) get_post_meta( $id, 'rankweb_event_date', true );
+	$place   = rankweb_plain_text( (string) get_post_meta( $id, 'rankweb_event_place', true ) );
 	$common  = array(
 		'url'         => get_permalink( $id ),
 		'name'        => rankweb_plain_text( get_the_title( $id ) ),
-		'description' => function_exists( 'aw_text' ) ? rankweb_plain_text( aw_text( $id, 40 ) ) : '',
+		'description' => function_exists( 'rankweb_text' ) ? rankweb_plain_text( rankweb_text( $id, 40 ) ) : '',
 		'inLanguage'  => rankweb_language(),
 		'image'       => $image ? array( $image ) : null,
 		'about'       => rankweb_schema_categories( $id ),
 	);
-	// A campaign about a law (aw_campaign_doc, campaign-tools.php): it is about that Library item's Legislation node.
-	$doc = (int) get_post_meta( $id, 'aw_campaign_doc', true );
+	// A campaign about a law (rankweb_campaign_doc, campaign-tools.php): it is about that Library item's Legislation node.
+	$doc = (int) get_post_meta( $id, 'rankweb_campaign_doc', true );
 	if ( $doc && 'publish' === get_post_status( $doc ) ) {
 		$common['about'] = array_merge( array( array( '@id' => get_permalink( $doc ) . '#legislation' ) ), (array) $common['about'] );
 	}
-	$done = function_exists( 'aw_camp_state' ) && 'post' === aw_camp_state( $id );
+	$done = function_exists( 'rankweb_camp_state' ) && 'post' === rankweb_camp_state( $id );
 	if ( ! $done && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && '' !== $place ) { // an Event needs a place: without one, a CreativeWork
 		return array_filter(
 			array_merge(
@@ -642,7 +641,7 @@ function rankweb_campaign_schema( $id ) {
 
 /**
  * A campaign page's own lists, read from its text so the markup and the page say the same thing: the rule-change cards
- * (aw-camp-card, ItemList) and the pain-scale tiers (aw-camp-tier, DefinedTermSet). Nothing when the page has neither.
+ * (rankweb-camp-card, ItemList) and the pain-scale tiers (rankweb-camp-tier, DefinedTermSet). Nothing when the page has neither.
  *
  * @param int $id Campaign ID.
  * @return array
@@ -653,7 +652,7 @@ function rankweb_campaign_list_nodes( $id ) {
 	$plain = fn( $h ) => rankweb_plain_text( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( preg_replace( '/\[[^\]]*\]/', '', $h ) ) ) ) );
 	$nodes = array();
 	$items = array();
-	if ( preg_match_all( '#<div (?:id="([^"]+)" )?class="wp-block-group aw-camp-card">(.*?)</div>\s*<!-- /wp:group -->#s', $html, $cards, PREG_SET_ORDER ) ) {
+	if ( preg_match_all( '#<div (?:id="([^"]+)" )?class="wp-block-group rankweb-camp-card">(.*?)</div>\s*<!-- /wp:group -->#s', $html, $cards, PREG_SET_ORDER ) ) {
 		foreach ( $cards as $card ) {
 			$c = $card[2];
 			if ( ! preg_match( '#<h[34][^>]*>(.*?)</h[34]>#s', $c, $t ) ) {
@@ -664,11 +663,11 @@ function rankweb_campaign_list_nodes( $id ) {
 		}
 	}
 	if ( $items ) {
-		$head    = preg_match( '#<h2[^>]*>([^<]*)</h2>\s*<!-- /wp:heading -->\s*<!-- wp:group \{"className":"aw-camp-grid"#', $html, $h ) ? $plain( $h[1] ) : 'What the draft does';
+		$head    = preg_match( '#<h2[^>]*>([^<]*)</h2>\s*<!-- /wp:heading -->\s*<!-- wp:group \{"className":"rankweb-camp-grid"#', $html, $h ) ? $plain( $h[1] ) : 'What the draft does';
 		$nodes[] = array( '@type' => 'ItemList', '@id' => $url . '#rule-changes', 'name' => $head, 'numberOfItems' => count( $items ), 'itemListElement' => $items, 'isPartOf' => array( '@id' => $url . '#campaign' ) );
 	}
 	$terms = array();
-	if ( preg_match_all( '#<li class="aw-camp-tier[^"]*">.*?<h[34]>(.*?)</h[34]>(.*?)</li>#s', $html, $tiers, PREG_SET_ORDER ) ) {
+	if ( preg_match_all( '#<li class="rankweb-camp-tier[^"]*">.*?<h[34]>(.*?)</h[34]>(.*?)</li>#s', $html, $tiers, PREG_SET_ORDER ) ) {
 		foreach ( $tiers as $t ) {
 			$terms[] = array( '@type' => 'DefinedTerm', 'name' => $plain( $t[1] ), 'description' => $plain( str_replace( '</p><p>', '.</p> <p>', $t[2] ) ), 'inDefinedTermSet' => array( '@id' => $url . '#pain-scale' ) );
 		}
@@ -689,13 +688,13 @@ function rankweb_campaign_list_nodes( $id ) {
  * @return array
  */
 function rankweb_campaign_record_schema( $id ) {
-	if ( ! function_exists( 'aw_camp_state' ) || 'post' !== aw_camp_state( $id ) ) {
+	if ( ! function_exists( 'rankweb_camp_state' ) || 'post' !== rankweb_camp_state( $id ) ) {
 		return array();
 	}
 	$url   = get_permalink( $id );
 	$own   = rankweb_campaign_schema( $id );
 	$about = array( array( '@id' => (string) ( $own['@id'] ?? $url . '#campaign' ) ) );
-	$tags  = function_exists( 'aw_campaign_links' ) ? wp_list_pluck( aw_campaign_links( $id ), 'term_id' ) : array(); // the campaign's own link (campaign-links.php)
+	$tags  = function_exists( 'rankweb_campaign_links' ) ? wp_list_pluck( rankweb_campaign_links( $id ), 'term_id' ) : array(); // the campaign's own link (campaign-links.php)
 	if ( $tags && function_exists( 'rankweb_article_nodes' ) ) {
 		$docs = get_posts( array( 'post_type' => rankweb_type( 'library' ), 'post_status' => 'publish', 'numberposts' => 20, 'tax_query' => array( array( 'taxonomy' => ( defined( 'KITS_CAMPAIGN_LINK' ) ? KITS_CAMPAIGN_LINK : '' ), 'terms' => array( (int) $tags[0] ) ) ), 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		foreach ( $docs as $d ) {
@@ -713,7 +712,7 @@ function rankweb_campaign_record_schema( $id ) {
 			'headline'         => rankweb_plain_text( get_the_title( $id ) ),
 			'url'              => $url,
 			'mainEntityOfPage' => array( '@id' => $url . '#webpage' ),
-			'description'      => function_exists( 'aw_text' ) ? rankweb_plain_text( aw_text( $id, 40 ) ) : '',
+			'description'      => function_exists( 'rankweb_text' ) ? rankweb_plain_text( rankweb_text( $id, 40 ) ) : '',
 			'inLanguage'       => rankweb_language(),
 			'image'            => $image ? array( $image ) : null,
 			'datePublished'    => get_the_date( 'c', $id ),
@@ -768,9 +767,9 @@ function rankweb_website_schema() {
 /**
  * JobPosting for an open job, internship, fellowship or volunteer role: remote ones as TELECOMMUTE (with the site country as the
  * applicant country), others at each of their places (else the site country). Only from what the item holds, nothing guessed:
- * - validThrough only from a stored deadline (aw_deadline; a review date is not a deadline). Past it, or past its
+ * - validThrough only from a stored deadline (rankweb_deadline; a review date is not a deadline). Past it, or past its
  *   review date, the opportunity is closed and has no JobPosting at all.
- * - employmentType from the type the source states (aw_employment_type, e.g. FULL_TIME for "Type: Fulltime") and the
+ * - employmentType from the type the source states (rankweb_employment_type, e.g. FULL_TIME for "Type: Fulltime") and the
  *   Opportunity type: internship INTERN, volunteer VOLUNTEER, fellowship OTHER. A job that states no hours has none.
  * - jobLocation: one Place per stored district or state. Street and PIN code only when the role is at the hiring
  *   organisation's own place: the opportunity has one place, the same district as the organisation's Directory listing,
@@ -780,18 +779,18 @@ function rankweb_website_schema() {
  */
 function rankweb_job_schema( $id ) {
 	$places = function_exists( 'directoryweb_item_places' ) ? directoryweb_item_places( $id ) : array();
-	$area   = trim( (string) get_post_meta( $id, 'aw_area', true ) . ' ' . (string) get_post_meta( $id, 'aw_place_city', true ) );
+	$area   = trim( (string) get_post_meta( $id, 'rankweb_area', true ) . ' ' . (string) get_post_meta( $id, 'rankweb_place_city', true ) );
 	$names  = implode( ' ', array_map( fn( $p ) => $p->name, $places ) );
-	$org_id = (int) get_post_meta( $id, 'aw_organisation', true );
+	$org_id = (int) get_post_meta( $id, 'rankweb_organisation', true );
 	$org_id = $org_id && 'publish' === get_post_status( $org_id ) ? $org_id : 0;
 	$remote = (bool) preg_match( '/\b(remote|online|anywhere|work from home|wfh|virtual)\b/i', $area . ' ' . $names );
-	$org      = (string) get_post_meta( $id, 'aw_org_name', true );
+	$org      = (string) get_post_meta( $id, 'rankweb_org_name', true );
 	$org      = $org ? $org : ( $org_id ? get_post_field( 'post_title', $org_id ) : '' );
-	$org_site = (string) get_post_meta( $id, 'aw_website', true );
+	$org_site = (string) get_post_meta( $id, 'rankweb_website', true );
 	if ( ! $org_site && $org_id ) {
-		$org_site = (string) get_post_meta( $org_id, 'aw_website', true );
+		$org_site = (string) get_post_meta( $org_id, 'rankweb_website', true );
 	}
-	$deadline = (string) get_post_meta( $id, 'aw_deadline', true );
+	$deadline = (string) get_post_meta( $id, 'rankweb_deadline', true );
 	if ( ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $deadline ) && $deadline < wp_date( 'Y-m-d' ) ) || ( function_exists( 'kits_retention_state' ) && kits_retention_state( $id ) ) ) {
 		return array(); // closed (past its deadline or review date): no JobPosting
 	}
@@ -804,10 +803,10 @@ function rankweb_job_schema( $id ) {
 		return array(); // Google requires hiringOrganization: without the organisation's name there is no JobPosting
 	}
 	$desc = trim( preg_replace( '/<!--.*?-->/s', '', (string) get_post_field( 'post_content', $id ) ) ); // no block comments
-	$desc = $desc ? $desc : ( function_exists( 'aw_text' ) ? aw_text( $id, 60 ) : '' );
+	$desc = $desc ? $desc : ( function_exists( 'rankweb_text' ) ? rankweb_text( $id, 60 ) : '' );
 	$desc = $desc ? $desc : (string) get_post_field( 'post_excerpt', $id );
 	$desc = $desc ? $desc : get_the_title( $id );
-	$emp  = array_filter( array( (string) get_post_meta( $id, 'aw_employment_type', true ) ) ); // as the source states it
+	$emp  = array_filter( array( (string) get_post_meta( $id, 'rankweb_employment_type', true ) ) ); // as the source states it
 	foreach ( array( 'internship' => 'INTERN', 'volunteer' => 'VOLUNTEER', 'fellowship' => 'OTHER' ) as $tag => $value ) { // Google has no fellowship value
 		if ( in_array( $tag, $kinds, true ) ) {
 			$emp[] = $value;
@@ -832,11 +831,11 @@ function rankweb_job_schema( $id ) {
 		return array_filter( $data );
 	}
 	$street = '';
-	$pin    = (string) get_post_meta( $id, 'aw_pincode', true );
+	$pin    = (string) get_post_meta( $id, 'rankweb_pincode', true );
 	if ( 1 === count( $places ) && 'district' === $places[0]->kind && $org_id && function_exists( 'directoryweb_item_codes' ) && in_array( (int) $places[0]->code, directoryweb_item_codes( $org_id )[1], true ) ) {
 		$state  = directoryweb_place_state( $places[0]->state );
-		$street = trim( preg_replace( '/(\s*,\s*)+/', ', ', str_ireplace( array_filter( array( $places[0]->name, $state ? $state->name : '', (string) apply_filters( 'rankweb_country_name', '' ) ) ), '', (string) get_post_meta( $org_id, 'aw_area', true ) ) ), " ,\t\n" );
-		$pin    = $pin ? $pin : (string) get_post_meta( $org_id, 'aw_pincode', true ); // the role is at the organisation's own place
+		$street = trim( preg_replace( '/(\s*,\s*)+/', ', ', str_ireplace( array_filter( array( $places[0]->name, $state ? $state->name : '', (string) apply_filters( 'rankweb_country_name', '' ) ) ), '', (string) get_post_meta( $org_id, 'rankweb_area', true ) ) ), " ,\t\n" );
+		$pin    = $pin ? $pin : (string) get_post_meta( $org_id, 'rankweb_pincode', true ); // the role is at the organisation's own place
 	}
 	$locs = array();
 	foreach ( $places ? $places : array( null ) as $p ) {
@@ -847,7 +846,7 @@ function rankweb_job_schema( $id ) {
 				array(
 					'@type'           => 'PostalAddress',
 					'streetAddress'   => $street,
-					'addressLocality' => $p && 'district' === $p->kind ? $p->name : ( $p ? null : trim( (string) get_post_meta( $id, 'aw_place_city', true ) ) ),
+					'addressLocality' => $p && 'district' === $p->kind ? $p->name : ( $p ? null : trim( (string) get_post_meta( $id, 'rankweb_place_city', true ) ) ),
 					'addressRegion'   => $state ? $state->name : null,
 					'postalCode'      => 1 === count( $places ) ? $pin : '',
 					'addressCountry'  => rankweb_country_code(), // without a stored place, only the country
@@ -891,12 +890,12 @@ function rankweb_opportunity_kind( $id ) {
 }
 
 /**
- * The next day an event repeats on, from aw_event_schedule as the source states it ("second Saturday monthly
+ * The next day an event repeats on, from rankweb_event_schedule as the source states it ("second Saturday monthly
  * 14:00-16:00", "last Sunday monthly 10:00-16:00"): [Y-m-d, start H:i, end H:i, week of month (1-4, -1 last), day].
  * Null when the text is not in that form.
  */
 function rankweb_opportunity_repeat( $id ) {
-	$text  = strtolower( (string) get_post_meta( $id, 'aw_event_schedule', true ) );
+	$text  = strtolower( (string) get_post_meta( $id, 'rankweb_event_schedule', true ) );
 	$weeks = array( 'first' => 1, 'second' => 2, 'third' => 3, 'fourth' => 4, 'last' => -1 );
 	if ( ! preg_match( '/\b(first|second|third|fourth|last)\s+(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*?\bmonthly\b.*?(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/', $text, $m ) ) {
 		return null;
@@ -922,10 +921,10 @@ function rankweb_opportunity_org_address( $id, $org_id ) {
 	$p      = 1 === count( $places ) ? $places[0] : null;
 	$state  = $p ? ( 'district' === $p->kind ? directoryweb_place_state( $p->state ) : $p ) : null;
 	$street = '';
-	$pin    = (string) get_post_meta( $id, 'aw_pincode', true );
+	$pin    = (string) get_post_meta( $id, 'rankweb_pincode', true );
 	if ( $p && 'district' === $p->kind && $org_id && in_array( (int) $p->code, directoryweb_item_codes( $org_id )[1], true ) ) {
-		$street = trim( preg_replace( '/(\s*,\s*)+/', ', ', str_ireplace( array_filter( array( $p->name, $state ? $state->name : '', (string) apply_filters( 'rankweb_country_name', '' ) ) ), '', (string) get_post_meta( $org_id, 'aw_area', true ) ) ), " ,\t\n" );
-		$pin    = $pin ? $pin : (string) get_post_meta( $org_id, 'aw_pincode', true );
+		$street = trim( preg_replace( '/(\s*,\s*)+/', ', ', str_ireplace( array_filter( array( $p->name, $state ? $state->name : '', (string) apply_filters( 'rankweb_country_name', '' ) ) ), '', (string) get_post_meta( $org_id, 'rankweb_area', true ) ) ), " ,\t\n" );
+		$pin    = $pin ? $pin : (string) get_post_meta( $org_id, 'rankweb_pincode', true );
 	}
 	return array_filter( array( '@type' => 'PostalAddress', 'streetAddress' => $street, 'addressLocality' => $p && 'district' === $p->kind ? $p->name : null, 'addressRegion' => $state ? $state->name : null, 'postalCode' => $pin, 'addressCountry' => rankweb_country_code() ) );
 }
@@ -936,7 +935,7 @@ function rankweb_opportunity_org_address( $id, $org_id ) {
  * - an event with a stated day, or a stated monthly repeat: Event at the organisation's place, organised by it
  *   (a repeat also as an eventSchedule; startDate is its next day). Without a day: no node; with a day but no place
  *   stored (no district or state): CreativeWork;
- * - a fellowship: EducationalOccupationalProgram offered by the organisation (applicationDeadline from aw_deadline);
+ * - a fellowship: EducationalOccupationalProgram offered by the organisation (applicationDeadline from rankweb_deadline);
  * - a grant or scholarship: MonetaryGrant funded by the organisation (no amount: none is stored);
  * - a course, training or workshop: Course by the organisation (with a CourseInstance when it has a day);
  * - an award, competition or call: Event when it has a day and a place, else CreativeWork;
@@ -954,12 +953,12 @@ function rankweb_opportunity_schema( $id ) {
 	if ( '' === $kind ) {
 		return array();
 	}
-	$org_id = (int) get_post_meta( $id, 'aw_organisation', true );
+	$org_id = (int) get_post_meta( $id, 'rankweb_organisation', true );
 	$org_id = $org_id && 'publish' === get_post_status( $org_id ) ? $org_id : 0;
-	$name   = (string) get_post_meta( $id, 'aw_org_name', true );
+	$name   = (string) get_post_meta( $id, 'rankweb_org_name', true );
 	$name   = $name ? $name : ( $org_id ? get_post_field( 'post_title', $org_id ) : '' );
-	$org    = $name ? array_filter( array( '@type' => 'Organization', 'name' => rankweb_plain_text( $name ), 'url' => $org_id ? get_permalink( $org_id ) : (string) get_post_meta( $id, 'aw_website', true ) ) ) : null;
-	$desc   = function_exists( 'aw_text' ) ? rankweb_plain_text( aw_text( $id, 60 ) ) : '';
+	$org    = $name ? array_filter( array( '@type' => 'Organization', 'name' => rankweb_plain_text( $name ), 'url' => $org_id ? get_permalink( $org_id ) : (string) get_post_meta( $id, 'rankweb_website', true ) ) ) : null;
+	$desc   = function_exists( 'rankweb_text' ) ? rankweb_plain_text( rankweb_text( $id, 60 ) ) : '';
 	$common = array(
 		'@id'         => get_permalink( $id ) . '#' . $kind,
 		'name'        => rankweb_plain_text( get_the_title( $id ) ),
@@ -967,10 +966,10 @@ function rankweb_opportunity_schema( $id ) {
 		'url'         => get_permalink( $id ),
 		'inLanguage'  => rankweb_language(),
 	);
-	$day      = (string) get_post_meta( $id, 'aw_event_date', true );
+	$day      = (string) get_post_meta( $id, 'rankweb_event_date', true );
 	$day      = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ? $day : '';
 	$repeat   = $day ? null : rankweb_opportunity_repeat( $id );
-	$deadline = (string) get_post_meta( $id, 'aw_deadline', true );
+	$deadline = (string) get_post_meta( $id, 'rankweb_deadline', true );
 	$deadline = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $deadline ) ? $deadline : '';
 	$creative = fn() => array_filter( array_merge( array( '@type' => 'CreativeWork' ), $common, array( 'creator' => $org, 'datePublished' => get_the_date( 'c', $id ) ) ) );
 	$event    = function () use ( $id, $common, $org, $org_id, $day, $repeat, $creative ) {
@@ -1113,7 +1112,7 @@ function rankweb_schema_nodes() {
 				$nodes[] = $preset_node;
 			}
 		} elseif ( function_exists( 'rankweb_generic_schema_nodes' ) && in_array( $post_type, (array) apply_filters( 'rankweb_generic_schema_post_types', array( 'post', 'page' ) ), true ) ) {
-			$nodes = rankweb_generic_schema_nodes( get_queried_object_id() ); // an ordinary post or page: not tied to any `aw_*` type
+			$nodes = rankweb_generic_schema_nodes( get_queried_object_id() ); // an ordinary post or page: not tied to any `rankweb_*` type
 		}
 	} elseif ( is_page( 'contact' ) ) {
 		$nodes[] = array(
@@ -1317,7 +1316,7 @@ add_filter(
 			if ( 'BreadcrumbList' === ( $node['@type'] ?? '' ) && ! empty( $data['BreadcrumbList'] ) ) {
 				continue; // Rank Math's own trail is already in the graph (same @id): one BreadcrumbList per page.
 			}
-			$data[ 'aw_node_' . $i ] = $node;
+			$data[ 'rankweb_node_' . $i ] = $node;
 		}
 		$faq = function_exists( 'rankweb_faq_schema' ) ? rankweb_faq_schema() : null; // parsed from the page's own FAQ accordion (the earlier Core plugin faq.php)
 		if ( $faq ) {
@@ -1336,7 +1335,7 @@ add_filter(
 				$faq['isPartOf']['@id'] = isset( $ids[ $faq['isPartOf']['@id'] ] ) ? $faq['isPartOf']['@id'] : $page;
 				$faq['about']['@id']    = isset( $ids[ $faq['about']['@id'] ] ) ? $faq['about']['@id'] : $faq['isPartOf']['@id'];
 			}
-			$data['aw_faq'] = $faq;
+			$data['rankweb_faq'] = $faq;
 		}
 		if ( ! empty( $data['BreadcrumbList']['@id'] ) ) { // Rank Math's own trail (breadcrumbs.php gives it the places and sections)
 			foreach ( $data as $k => $node ) {
@@ -1416,7 +1415,7 @@ add_filter(
 		$page_types = array( 'WebPage', 'CollectionPage', 'ContactPage', 'AboutPage', 'ItemPage', 'FAQPage', 'SearchResultsPage' );
 		$found      = false;
 		foreach ( $data as $k => $node ) {
-			if ( 'aw_faq' === $k ) {
+			if ( 'rankweb_faq' === $k ) {
 				continue; // our FAQ is part of the page, not the page itself (a Directory profile still gets its WebPage below)
 			}
 			if ( is_array( $node ) && array_intersect( (array) ( $node['@type'] ?? array() ), $page_types ) ) {

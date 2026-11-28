@@ -1,9 +1,8 @@
 <?php
 /**
- * Plugins → InsightWeb, opening Search Insights. The screen is drawn by the Kits admin shell (insightweb-ui.php): the
- * Dashboard (the Overview boxes, through REST), Keywords, the tabs added by other files (Pages, Check list, Rising,
- * Sourcing keywords and more) and Settings. This file holds the menu, the tab addresses, the source notices, each
- * tab's output the shell draws, the Overview boxes and the admin-post handlers.
+ * Plugins → InsightWeb, opening Search Insights. The screen is plain WordPress admin markup: the Overview, Keywords, the
+ * tabs added by other files (Pages, Check list, Rising and more) and Settings. This file holds the menu, the tab
+ * addresses, the source notices, each tab's output, the Overview boxes and the admin-post handlers.
  *
  * @package insightweb
  */
@@ -53,7 +52,7 @@ function insightweb_si_kw_action_url( string $action, int $id ): string {
 	return wp_nonce_url(
 		add_query_arg(
 			array(
-				'aw_si_kw' => $action,
+				'insightweb_kw' => $action,
 				'kw[]'     => $id,
 			),
 			insightweb_si_url( 'keywords' )
@@ -63,8 +62,8 @@ function insightweb_si_kw_action_url( string $action, int $id ): string {
 }
 
 /**
- * Tabs other plugins add with the aw_si_tabs filter (key => label), e.g. SourceWeb's per-keyword view. Each renders
- * on the action aw_si_tab_{key}; the action aw_si_load_tab_{key} runs before output (screen options, redirects).
+ * Tabs other plugins add with the insightweb_si_tabs filter (key => label), e.g. SourceWeb's per-keyword view. Each renders
+ * on the action insightweb_si_tab_{key}; the action insightweb_si_load_tab_{key} runs before output (screen options, redirects).
  */
 function insightweb_si_extra_tabs(): array {
 	$out = array();
@@ -159,7 +158,7 @@ add_action(
 );
 
 add_filter(
-	'set_screen_option_aw_si_keywords_per_page',
+	'set_screen_option_insightweb_keywords_per_page',
 	function ( $keep, $option, $value ) {
 		return max( 10, min( 500, (int) $value ) );
 	},
@@ -173,7 +172,6 @@ function insightweb_si_load(): void {
 	$tab = insightweb_si_tab();
 	if ( isset( insightweb_si_extra_tabs()[ $tab ] ) ) {
 		do_action( 'insightweb_si_load_tab_' . $tab );
-		do_action( 'aw_si_load_tab_' . $tab );
 	}
 	if ( 'keywords' === $tab ) {
 		add_screen_option(
@@ -181,7 +179,7 @@ function insightweb_si_load(): void {
 			array(
 				'label'   => __( 'Keywords per page', 'insightweb' ),
 				'default' => 50,
-				'option'  => 'aw_si_keywords_per_page',
+				'option'  => 'insightweb_keywords_per_page',
 			)
 		);
 		insightweb_si_handle_overrides();
@@ -219,7 +217,7 @@ function insightweb_si_overview_boxes(): array {
 /** Bulk and row priority overrides. The only write this screen makes, and only to Search Insights' own table. */
 function insightweb_si_handle_overrides(): void {
 	$action = '';
-	foreach ( array( 'aw_si_kw', 'action', 'action2' ) as $field ) {
+	foreach ( array( 'insightweb_kw', 'action', 'action2' ) as $field ) {
 		$v = isset( $_REQUEST[ $field ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- checked below before any change.
 		if ( 0 === strpos( $v, 'override_' ) ) {
 			$action = $v;
@@ -250,14 +248,14 @@ function insightweb_si_handle_overrides(): void {
 		$in = implode( ',', array_map( 'intval', $ids ) );
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET priority_override = %s WHERE id IN ({$in})", $t, $set[ $action ] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
 	}
-	$back = remove_query_arg( array( 'aw_si_kw', 'kw', '_wpnonce', '_wp_http_referer', 'action', 'action2' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'keywords' ) );
+	$back = remove_query_arg( array( 'insightweb_kw', 'kw', '_wpnonce', '_wp_http_referer', 'action', 'action2' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'keywords' ) );
 	wp_safe_redirect( add_query_arg( 'updated', count( $ids ), $back ) );
 	exit;
 }
 
 /** Notices per source: an info line with every source's last update, then a warning or error per problem. */
 function insightweb_si_source_notices(): void {
-	$off = (int) get_option( 'aw_si_off' );
+	$off = (int) get_option( 'insightweb_off' );
 	if ( $off ) {
 		/* translators: %s: date and time. */
 		wp_admin_notice( esc_html( sprintf( __( 'Search Insights is off: its data was deleted on %s and nothing runs on schedule. Settings → Run the daily update starts it again.', 'insightweb' ), wp_date( 'j M Y, H:i', $off ) ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
@@ -321,23 +319,19 @@ function insightweb_si_source_notices(): void {
 	wp_admin_notice( esc_html__( 'Last updated', 'insightweb' ) . ' — ' . esc_html( implode( ' · ', $parts ) ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 }
 
-/** The Search Insights screen, drawn by the Kits admin shell; without Kits Core or the build, a fallback. */
+/** The Search Insights screen. */
 function insightweb_si_screen(): void {
 	if ( ! current_user_can( insightweb_si_cap() ) ) {
 		return;
 	}
-	if ( function_exists( 'insightweb_ui_page' ) && insightweb_ui_page( insightweb_si_tab() ) ) {
-		return;
-	}
-	insightweb_si_screen_fallback();
+	insightweb_si_screen_native();
 }
 
 /**
- * The native screen, used whenever Kits Core's shell is not drawing it (Kits Core not active, or its build missing).
- * Core WordPress markup only: the tab bar, each tab's own output (the same functions the shell draws from), the Overview
+ * The screen. Core WordPress markup only: the tab bar, each tab's own output, the Overview
  * boxes and the Settings forms, each with its nonce and capability check. Nothing here asks the site to install another plugin.
  */
-function insightweb_si_screen_fallback(): void {
+function insightweb_si_screen_native(): void {
 	$tab    = insightweb_si_tab();
 	$labels = array( 'overview' => __( 'Overview', 'insightweb' ) ) + insightweb_si_tab_labels_native() + array( 'settings' => __( 'Settings', 'insightweb' ) );
 	$labels = function_exists( 'insightweb_more_last' ) ? insightweb_more_last( $labels ) : $labels; // More from Kits is the last tab, after Settings.
@@ -366,12 +360,11 @@ function insightweb_si_screen_fallback(): void {
 		insightweb_si_action_notices();
 		ob_start();
 		do_action( 'insightweb_si_tab_' . $tab );
-		do_action( 'aw_si_tab_' . $tab ); // the tabs' files still register under this name (aw_si_tab_{key}, documented above)
 		$html = (string) ob_get_clean();
 		if ( '' === trim( $html ) ) {
 			wp_admin_notice( esc_html__( 'This tab has nothing to show yet.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 		} else {
-			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each tab escapes its own output; this is the same output the shell screen takes.
+			echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each tab escapes its own output
 		}
 	}
 
@@ -385,7 +378,7 @@ function insightweb_si_tab_labels_native(): array {
 
 /** The Overview boxes as plain WordPress boxes, each from its own function (the same ones the Dashboard reads through REST). */
 function insightweb_si_overview_native(): void {
-	if ( get_option( 'aw_si_off' ) ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		return; // the notice above says it is off.
 	}
 	$shape = insightweb_overview_shape( insightweb_overview_facts() );
@@ -418,7 +411,7 @@ function insightweb_si_overview_native(): void {
 	}
 }
 
-/** Settings: the numbers as a plain form (admin-post aw_si_settings, in settings.php, checks the nonce and manage_options). */
+/** Settings: the numbers as a plain form (admin-post insightweb_settings, in settings.php, checks the nonce and manage_options). */
 function insightweb_si_numbers_form_native(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -429,11 +422,11 @@ function insightweb_si_numbers_form_native(): void {
 	}
 	$have = insightweb_si_settings_saved();
 	echo '<h2>' . esc_html__( 'Numbers', 'insightweb' ) . '</h2>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_settings">';
-	wp_nonce_field( 'aw_si_settings' );
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_settings">';
+	wp_nonce_field( 'insightweb_settings' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	foreach ( insightweb_si_setting_fields() as $const => $f ) {
-		$id = 'aw-si-' . strtolower( $const );
+		$id = 'insightweb-' . strtolower( $const );
 		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $f['label'] ) . '</label></th><td>';
 		echo '<input type="number" min="0" step="1" class="small-text" id="' . esc_attr( $id ) . '" name="f[' . esc_attr( $const ) . ']" value="' . esc_attr( (string) ( $have[ $const ] ?? $f['default'] ) ) . '">';
 		if ( '' !== $f['help'] ) {
@@ -477,7 +470,7 @@ function insightweb_si_keywords_tab(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	$table->search_box( __( 'Search keywords', 'insightweb' ), 'aw-si-kw' );
+	$table->search_box( __( 'Search keywords', 'insightweb' ), 'insightweb-kw' );
 	$table->display();
 	echo '</form>';
 }
@@ -1230,7 +1223,7 @@ add_filter(
 );
 
 add_filter(
-	'set_screen_option_aw_si_clarity_per_page',
+	'set_screen_option_insightweb_clarity_per_page',
 	function ( $keep, $option, $value ) {
 		return max( 10, min( 500, (int) $value ) );
 	},
@@ -1239,22 +1232,22 @@ add_filter(
 );
 
 add_action(
-	'aw_si_load_tab_clarity',
+	'insightweb_si_load_tab_clarity',
 	function () {
 		add_screen_option(
 			'per_page',
 			array(
 				'label'   => __( 'Pages per page', 'insightweb' ),
 				'default' => 50,
-				'option'  => 'aw_si_clarity_per_page',
+				'option'  => 'insightweb_clarity_per_page',
 			)
 		);
-		require_once __DIR__ . '/class-aw-si-clarity-table.php';
+		require_once __DIR__ . '/class-insightweb-clarity-table.php';
 	}
 );
 
 add_action(
-	'aw_si_tab_clarity',
+	'insightweb_si_tab_clarity',
 	function () {
 		if ( ! current_user_can( insightweb_si_cap() ) || ! class_exists( 'InsightWeb_SI_Clarity_Table' ) ) {
 			return;
@@ -1267,7 +1260,7 @@ add_action(
 		if ( $view ) {
 			echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 		}
-		$table->search_box( __( 'Search pages', 'insightweb' ), 'aw-si-clarity' );
+		$table->search_box( __( 'Search pages', 'insightweb' ), 'insightweb-clarity' );
 		$table->display();
 		echo '</form>';
 	}
@@ -1275,16 +1268,14 @@ add_action(
 
 /**
  * Settings tab rows: schedule, seed, run now, imports, delete data (the keys have their own section, insightweb-keys.php). The Settings screen saves the numbers
- * itself and draws these rows from this output (insightweb_settings_more_parts()).
+ * itself.
  */
 function insightweb_si_settings_tab(): void {
-	$seeded = (int) get_option( 'aw_si_seeded' );
+	$seeded = (int) get_option( 'insightweb_seeded' );
 	do_action( 'insightweb_si_settings_notices' );
 	echo '<table class="form-table" role="presentation"><tbody>';
-	// The Schedule is a table built from the job registry and the real cron events (insightweb-jobs.php); on the shell screen it is its own card.
-	if ( ! function_exists( 'insightweb_ui_ready' ) || ! insightweb_ui_ready() ) {
-		echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td>' . insightweb_jobs_html() . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
-	}
+	// The Schedule is a table built from the job registry and the real cron events (insightweb-jobs.php).
+	echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td>' . insightweb_jobs_html() . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 	echo '<tr><th scope="row">' . esc_html__( 'Keyword map seed', 'insightweb' ) . '</th><td><p>';
 	echo $seeded
 		/* translators: %s: date. */
@@ -1292,8 +1283,8 @@ function insightweb_si_settings_tab(): void {
 		: esc_html( function_exists( 'insightweb_si_seed_data' ) && insightweb_si_seed_data() ? __( 'Not seeded yet: the first run seeds it.', 'insightweb' ) : __( 'No keyword map seed is bundled. Keywords are added from Search Console, Rank Math and the Keywords tab.', 'insightweb' ) );
 	echo '</p></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Action list', 'insightweb' ) . '</th><td>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_run">';
-	wp_nonce_field( 'aw_si_run' );
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_run">';
+	wp_nonce_field( 'insightweb_run' );
 	$action_rows = array(
 		array(
 			'title'  => __( 'Daily Update', 'insightweb' ),
@@ -1363,20 +1354,20 @@ function insightweb_si_settings_tab(): void {
 	echo '</form>';
 	echo '<p class="description">' . esc_html__( 'The daily update can take a minute on the first run (it fetches up to 19 days of Search Console).', 'insightweb' ) . '</p></td></tr>';
 	do_action( 'insightweb_si_settings_rows' ); // More rows: imports and paste forms (imports.php).
-	echo '<tr><th scope="row"><label for="aw-si-confirm">' . esc_html__( 'Delete Search Insights data', 'insightweb' ) . '</label></th><td>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_si_delete">';
-	wp_nonce_field( 'aw_si_delete' );
+	echo '<tr><th scope="row"><label for="insightweb-confirm">' . esc_html__( 'Delete Search Insights data', 'insightweb' ) . '</label></th><td>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_delete">';
+	wp_nonce_field( 'insightweb_delete' );
 	echo '<p>' . esc_html__( 'Drops the Search Insights tables and settings. Deactivating or deleting the plugin never does this. Type DELETE to confirm.', 'insightweb' ) . '</p>';
-	echo '<input type="text" id="aw-si-confirm" name="confirm" class="regular-text" autocomplete="off"> ';
+	echo '<input type="text" id="insightweb-confirm" name="confirm" class="regular-text" autocomplete="off"> ';
 	submit_button( __( 'Delete data', 'insightweb' ), 'delete', 'submit', false );
 	echo '</form></td></tr>';
 	echo '</tbody></table>';
 }
 
 add_action(
-	'admin_post_aw_si_run',
+	'admin_post_insightweb_run',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_run' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_run' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$what = isset( $_POST['what'] ) ? sanitize_key( wp_unslash( $_POST['what'] ) ) : '';
@@ -1401,9 +1392,9 @@ add_action(
 );
 
 add_action(
-	'admin_post_aw_si_delete',
+	'admin_post_insightweb_delete',
 	function () {
-		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'aw_si_delete' ) ) {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_delete' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
 		}
 		$confirm = isset( $_POST['confirm'] ) ? sanitize_text_field( wp_unslash( $_POST['confirm'] ) ) : '';
@@ -1427,6 +1418,6 @@ add_action(
 add_action(
 	'admin_init',
 	function () {
-		require_once __DIR__ . '/class-aw-si-keywords-table.php';
+		require_once __DIR__ . '/class-insightweb-keywords-table.php';
 	}
 );

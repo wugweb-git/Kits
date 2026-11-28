@@ -1,7 +1,7 @@
 <?php
 /**
  * InsightWeb Dashboard counts: built by the job insightweb_dash_build, never while a screen loads. It sums the
- * Search Console rows Search Insights already stores (table aw_si_obs, src gsc, daily rows) for 7, 28 and 90 days and
+ * Search Console rows Search Insights already stores (table insightweb_obs, src gsc, daily rows) for 7, 28 and 90 days and
  * the same length before, and keeps the result in the transient insightweb_dash. No remote call is made.
  *
  * The job runs twice a day, once more right after the daily Search Console import, and once when the Dashboard finds
@@ -25,14 +25,14 @@ add_action( INSIGHTWEB_DASH_JOB, 'insightweb_dash_build' );
 add_action(
 	'admin_init',
 	function () {
-		if ( ! get_option( 'aw_si_off' ) && ! wp_next_scheduled( INSIGHTWEB_DASH_JOB ) ) {
+		if ( ! get_option( 'insightweb_off' ) && ! wp_next_scheduled( INSIGHTWEB_DASH_JOB ) ) {
 			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'twicedaily', INSIGHTWEB_DASH_JOB );
 		}
 	}
 );
 
 // Right after the daily import (insightweb_si_daily runs at priority 10): count again in a separate request.
-add_action( 'aw_si_daily', 'insightweb_dash_request', 20 );
+add_action( 'insightweb_daily', 'insightweb_dash_request', 20 );
 
 // Delete data clears this job with the others.
 add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, array( INSIGHTWEB_DASH_JOB ) ) );
@@ -58,7 +58,7 @@ function insightweb_dash_request(): bool {
  */
 function insightweb_dash_build( $why = '' ) {
 	unset( $why );
-	if ( get_option( 'aw_si_off' ) ) { // After Delete data: keep no figures.
+	if ( get_option( 'insightweb_off' ) ) { // After Delete data: keep no figures.
 		delete_transient( INSIGHTWEB_DASH );
 		return array();
 	}

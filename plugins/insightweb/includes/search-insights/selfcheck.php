@@ -13,7 +13,7 @@
  *   5. The home page's JSON-LD decodes and has one Organization node with the site's @id, name and URL.
  *   6. llms.txt answers with text.
  *   The home page is asked with a query string, so the CDN's cached copy is not the one checked.
- * - Stored in option aw_si_srv_checks (Ymd => speed, ai), every day kept.
+ * - Stored in option insightweb_srv_checks (Ymd => speed, ai), every day kept.
  *
  * @package insightweb
  */
@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_CHK_SPEED = 'aw_si_srv_speed';
-const INSIGHTWEB_SI_CHK_AI    = 'aw_si_srv_ai';
+const INSIGHTWEB_SI_CHK_SPEED = 'insightweb_srv_speed';
+const INSIGHTWEB_SI_CHK_AI    = 'insightweb_srv_ai';
 
 /**
  * Store one day's result.
@@ -32,14 +32,14 @@ const INSIGHTWEB_SI_CHK_AI    = 'aw_si_srv_ai';
  * @param array  $value What to keep.
  */
 function insightweb_si_chk_put( string $part, array $value ): void {
-	$all = get_option( 'aw_si_srv_checks', array() );
+	$all = get_option( 'insightweb_srv_checks', array() );
 	$all = is_array( $all ) ? $all : array();
 	$ymd = wp_date( 'Ymd' );
 
 	$all[ $ymd ]          = (array) ( $all[ $ymd ] ?? array() );
 	$all[ $ymd ][ $part ] = 'speed' === $part ? array_merge( (array) ( $all[ $ymd ]['speed'] ?? array() ), $value ) : $value;
 	krsort( $all );
-	update_option( 'aw_si_srv_checks', $all, false );
+	update_option( 'insightweb_srv_checks', $all, false );
 }
 
 /** The daily step: the checks, each in its own run a few minutes apart. */
@@ -81,7 +81,7 @@ add_action(
  */
 function insightweb_si_chk_fetch( string $path, array $headers = array(), bool $fresh = false ): array {
 	$url = home_url( $path );
-	$url = $fresh ? add_query_arg( 'aw_check', time(), $url ) : $url;
+	$url = $fresh ? add_query_arg( 'insightweb_check', time(), $url ) : $url;
 	$r   = wp_remote_get(
 		$url,
 		array(
@@ -150,7 +150,9 @@ add_action(
 		}
 
 		$webmcp = false;
-		if ( preg_match( '#<script[^>]+src="([^"]*/assets/js/aw\.js[^"]*)"#', $home['body'], $m ) ) {
+		// The script that registers the site's WebMCP tools: a site names its own with the filter insightweb_webmcp_script_pattern (the regex has one group, the address).
+		$webmcp_rx = (string) apply_filters( 'insightweb_webmcp_script_pattern', '#<script[^>]+src="([^"]*webmcp[^"]*)"#' );
+		if ( '' !== $webmcp_rx && preg_match( $webmcp_rx, $home['body'], $m ) ) {
 			$js     = wp_remote_get( html_entity_decode( $m[1] ), array( 'timeout' => 20 ) );
 			$js     = is_wp_error( $js ) ? '' : (string) wp_remote_retrieve_body( $js );
 			$webmcp = false !== strpos( $js, 'modelContext' ) && false !== strpos( $js, 'registerTool' );
@@ -209,7 +211,7 @@ function insightweb_si_chk_labels(): array {
 
 /** The checks section of the Server tab: the last 7 days, and the newest AI check item by item. */
 function insightweb_si_chk_section(): void {
-	$all = get_option( 'aw_si_srv_checks', array() );
+	$all = get_option( 'insightweb_srv_checks', array() );
 	$all = is_array( $all ) ? $all : array();
 	krsort( $all );
 	echo '<h2>' . esc_html__( 'Speed and AI visibility', 'insightweb' ) . '</h2>';

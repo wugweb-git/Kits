@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/class-aw-bulk.php';
+require_once __DIR__ . '/class-rankweb-bulk.php';
 
 /** CSV column => the meta key it reads and writes (id is the post, not a meta). */
 function rankweb_bulk_csv_meta(): array {
@@ -24,7 +24,7 @@ function rankweb_bulk_csv_meta(): array {
 		'description'   => 'rank_math_description',
 		'focus_keyword' => 'rank_math_focus_keyword',
 		'canonical'     => 'rank_math_canonical_url',
-		// link_keywords is handled on its own (the _aw_link_keywords array).
+		// link_keywords is handled on its own (the _rankweb_link_keywords array).
 	);
 }
 
@@ -71,9 +71,9 @@ function rankweb_bulk_csv_text(): string {
 }
 
 add_action(
-	'admin_post_aw_bulk_export',
+	'admin_post_rankweb_bulk_export',
 	function () {
-		check_admin_referer( 'aw_bulk_export' );
+		check_admin_referer( 'rankweb_bulk_export' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
@@ -126,15 +126,15 @@ function rankweb_bulk_csv_import_file( ?array $file, bool $apply, ?callable $is_
 }
 
 add_action(
-	'admin_post_aw_bulk_import',
+	'admin_post_rankweb_bulk_import',
 	function () {
-		check_admin_referer( 'aw_bulk_import' );
+		check_admin_referer( 'rankweb_bulk_import' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
-		$file   = isset( $_FILES['aw_csv'] ) && is_array( $_FILES['aw_csv'] ) ? array_map( 'wp_unslash', $_FILES['aw_csv'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- an upload; tmp_name and size are only read by rankweb_bulk_csv_import_file(), which checks is_uploaded_file()
-		$report = rankweb_bulk_csv_import_file( $file, isset( $_POST['aw_apply'] ) ); // the box "Apply the changes" turns the dry run off
-		set_transient( 'aw_seo_bulk_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
+		$file   = isset( $_FILES['rankweb_csv'] ) && is_array( $_FILES['rankweb_csv'] ) ? array_map( 'wp_unslash', $_FILES['rankweb_csv'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- an upload; tmp_name and size are only read by rankweb_bulk_csv_import_file(), which checks is_uploaded_file()
+		$report = rankweb_bulk_csv_import_file( $file, isset( $_POST['rankweb_apply'] ) ); // the box "Apply the changes" turns the dry run off
+		set_transient( 'rankweb_seo_bulk_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
 		wp_safe_redirect( add_query_arg( 'imported', '1', admin_url( 'admin.php?page=rankweb-csv' ) ) );
 		exit;
 	}
@@ -149,7 +149,7 @@ add_action( 'rest_api_init', 'rankweb_bulk_csv_register_routes' );
  * is a download, so the screen links to the nonce'd admin-post address (rankweb_bulk_csv_payload() gives it).
  *
  *   GET  seo-csv         the supported types, the columns, the size limit and the export link
- *   POST seo-csv/import  multipart: aw_csv (the file) and apply (false: a dry run); the report
+ *   POST seo-csv/import  multipart: rankweb_csv (the file) and apply (false: a dry run); the report
  */
 function rankweb_bulk_csv_register_routes(): void {
 	register_rest_route(
@@ -175,7 +175,7 @@ function rankweb_bulk_csv_register_routes(): void {
 			),
 			'callback'            => function ( WP_REST_Request $req ) {
 				$files = $req->get_file_params();
-				return rest_ensure_response( rankweb_bulk_csv_import_file( isset( $files['aw_csv'] ) && is_array( $files['aw_csv'] ) ? $files['aw_csv'] : null, (bool) $req['apply'] ) );
+				return rest_ensure_response( rankweb_bulk_csv_import_file( isset( $files['rankweb_csv'] ) && is_array( $files['rankweb_csv'] ) ? $files['rankweb_csv'] : null, (bool) $req['apply'] ) );
 			},
 		)
 	);
@@ -197,8 +197,8 @@ function rankweb_bulk_csv_payload(): array {
 		'max_bytes' => 5 * MB_IN_BYTES,
 		'export'    => add_query_arg(
 			array(
-				'action'   => 'aw_bulk_export',
-				'_wpnonce' => wp_create_nonce( 'aw_bulk_export' ),
+				'action'   => 'rankweb_bulk_export',
+				'_wpnonce' => wp_create_nonce( 'rankweb_bulk_export' ),
 			),
 			admin_url( 'admin-post.php' )
 		),
@@ -254,9 +254,9 @@ function rankweb_bulk_csv_apply( array $rows, array $header, bool $dry, array $r
 				$changed[] = 'link_keywords';
 				if ( ! $dry ) {
 					if ( $new ) {
-						update_post_meta( $id, '_aw_link_keywords', $new );
+						update_post_meta( $id, '_rankweb_link_keywords', $new );
 					} else {
-						delete_post_meta( $id, '_aw_link_keywords' );
+						delete_post_meta( $id, '_rankweb_link_keywords' );
 					}
 				}
 			}
@@ -288,24 +288,24 @@ function rankweb_bulk_csv_body(): void {
 	if ( ! rankweb_bulk_types() ) {
 		wp_admin_notice( esc_html__( 'No post types are set for bulk SEO work (RankWeb → Settings → Bulk edit).', 'rankweb' ), array( 'type' => 'warning' ) );
 	}
-	$report = get_transient( 'aw_seo_bulk_report_' . get_current_user_id() );
+	$report = get_transient( 'rankweb_seo_bulk_report_' . get_current_user_id() );
 	if ( is_array( $report ) ) {
-		delete_transient( 'aw_seo_bulk_report_' . get_current_user_id() );
+		delete_transient( 'rankweb_seo_bulk_report_' . get_current_user_id() );
 		rankweb_bulk_csv_report( $report );
 	}
 
 	echo '<h2>' . esc_html__( 'Export', 'rankweb' ) . '</h2><p>' . esc_html__( 'Download every item\'s SEO fields as a CSV.', 'rankweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="aw_bulk_export">';
-	wp_nonce_field( 'aw_bulk_export' );
+	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_bulk_export">';
+	wp_nonce_field( 'rankweb_bulk_export' );
 	submit_button( __( 'Export CSV', 'rankweb' ), 'secondary', 'submit', false );
 	echo '</form>';
 
 	echo '<h2 style="margin-top:2em">' . esc_html__( 'Import', 'rankweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Upload a CSV with an "id" column. Only the columns in the file are written; a blank cell clears that field. The dry run reports what would change and writes nothing.', 'rankweb' ) . '</p>';
-	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="aw_bulk_import">';
-	wp_nonce_field( 'aw_bulk_import' );
-	echo '<p><input type="file" name="aw_csv" accept=".csv,text/csv" required></p>';
-	echo '<p><label><input type="checkbox" name="aw_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
+	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_bulk_import">';
+	wp_nonce_field( 'rankweb_bulk_import' );
+	echo '<p><input type="file" name="rankweb_csv" accept=".csv,text/csv" required></p>';
+	echo '<p><label><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
 	submit_button( __( 'Import CSV', 'rankweb' ), 'primary', 'submit', false );
 	echo '</form>';
 }

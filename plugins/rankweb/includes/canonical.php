@@ -21,15 +21,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Canonical URL of a hub page: its path without filters, with /page/N/. */
 function rankweb_hub_canonical() {
-	if ( ! function_exists( 'aw_hub_base_url' ) || ! function_exists( 'aw_hub_page' ) ) { // the hubs (the earlier Core plugin) are not loaded
+	if ( ! function_exists( 'rankweb_hub_base_url' ) || ! function_exists( 'rankweb_hub_page' ) ) { // the hubs (the earlier Core plugin) are not loaded
 		return rankweb_list_canonical();
 	}
-	return strtok( aw_hub_base_url(), '?' ) . ( aw_hub_page() > 1 ? 'page/' . aw_hub_page() . '/' : '' );
+	return strtok( rankweb_hub_base_url(), '?' ) . ( rankweb_hub_page() > 1 ? 'page/' . rankweb_hub_page() . '/' : '' );
 }
 
 /** Whether the current URL is a filtered or sorted list (?tag=, ?state=, ?q=, ?category_name= …). */
 function rankweb_is_filtered_list() {
-	$is_list = ( function_exists( 'aw_hub_type' ) && aw_hub_type() ) || ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() ) || is_page( 'directory' );
+	$is_list = ( function_exists( 'rankweb_hub_type' ) && rankweb_hub_type() ) || ( function_exists( 'directoryweb_is_directory_view' ) && directoryweb_is_directory_view() ) || is_page( 'directory' );
 	if ( is_singular() && ! $is_list ) {
 		return false;
 	}
@@ -71,7 +71,7 @@ function rankweb_claim_listing() {
  */
 function rankweb_seo_canonical() {
 	$url = '';
-	if ( function_exists( 'aw_hub_type' ) && aw_hub_type() && ! is_404() ) {
+	if ( function_exists( 'rankweb_hub_type' ) && rankweb_hub_type() && ! is_404() ) {
 		$url = rankweb_hub_canonical();
 	}
 	if ( '' === $url && rankweb_claim_listing() ) {

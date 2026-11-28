@@ -40,7 +40,7 @@ function rankweb_seo_page_is_built( $post ) {
 	// Block namespaces whose blocks print run-time content (a theme's or another plugin's); the breadcrumb block of any of them is only a trail.
 	$spaces = array_filter( array_map( 'strval', (array) apply_filters( 'rankweb_built_block_namespaces', array() ) ) );
 	$extra  = $spaces ? '|(?:' . implode( '|', array_map( fn( $n ) => preg_quote( $n, '/' ), $spaces ) ) . ')\/(?!breadcrumb)' : '';
-	return (bool) preg_match( '/<!-- wp:(?:shortcode|pattern|block \{"ref"|kits\/' . $extra . ')|\[aw_/', (string) $post->post_content );
+	return (bool) preg_match( '/<!-- wp:(?:shortcode|pattern|block \{"ref"|kits\/' . $extra . ')|\[rankweb_/', (string) $post->post_content );
 }
 
 /**
@@ -54,7 +54,7 @@ function rankweb_seo_page_is_built( $post ) {
  */
 function rankweb_seo_rendered_main( $id, $fresh = false, $store = true ) {
 	$id  = (int) $id;
-	$key = 'aw_seo_rendered_' . $id;
+	$key = 'rankweb_seo_rendered_' . $id;
 	if ( ! $fresh ) {
 		$hit = get_transient( $key );
 		if ( false !== $hit ) {
@@ -63,7 +63,7 @@ function rankweb_seo_rendered_main( $id, $fresh = false, $store = true ) {
 	}
 	$html = '';
 	if ( 'publish' === get_post_status( $id ) ) {
-		$res = wp_remote_get( get_permalink( $id ), array( 'timeout' => 30, 'redirection' => 0, 'user-agent' => 'aw-seo-analysis' ) );
+		$res = wp_remote_get( get_permalink( $id ), array( 'timeout' => 30, 'redirection' => 0, 'user-agent' => 'rankweb-seo-analysis' ) );
 		if ( ! is_wp_error( $res ) && 200 === (int) wp_remote_retrieve_response_code( $res ) && preg_match( '#<main\b[^>]*>(.*)</main>#is', (string) wp_remote_retrieve_body( $res ), $m ) ) {
 			$html = preg_replace( '#<(script|style|svg|noscript|template|form|select|textarea|button)\b.*?</\1>#is', '', $m[1] );
 			$html = trim( preg_replace( '/\s+/', ' ', (string) $html ) );
@@ -103,7 +103,7 @@ add_action(
 	'save_post',
 	function ( $id, $post ) {
 		if ( 'page' === $post->post_type || in_array( $post->post_type, RANKWEB_SEO_RENDERED_TYPES, true ) ) {
-			delete_transient( 'aw_seo_rendered_' . (int) $id );
+			delete_transient( 'rankweb_seo_rendered_' . (int) $id );
 		}
 	},
 	10,
@@ -151,10 +151,10 @@ add_action(
 		if ( '' === $html ) {
 			return;
 		}
-		wp_register_script( 'aw-seo-analysis', '', array( 'wp-hooks', 'rank-math-analyzer' ), '1', true );
-		wp_enqueue_script( 'aw-seo-analysis' );
+		wp_register_script( 'rankweb-seo-analysis', '', array( 'wp-hooks', 'rank-math-analyzer' ), '1', true );
+		wp_enqueue_script( 'rankweb-seo-analysis' );
 		wp_add_inline_script(
-			'aw-seo-analysis',
+			'rankweb-seo-analysis',
 			'(function(){var html=' . wp_json_encode( $html ) . ';wp.hooks.addFilter("rank_math_content","rankweb/rendered",function(){return html;},20);'
 			. 'var n=0,t=setInterval(function(){if(window.rankMathEditor&&rankMathEditor.refresh){rankMathEditor.refresh("content");clearInterval(t);}else if(++n>40){clearInterval(t);}},250);})();'
 		);
@@ -230,7 +230,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'rankweb/v1',
 			'/seo-score-items',
 			array(
 				'methods'             => 'GET',
@@ -243,7 +243,7 @@ add_action(
 			)
 		);
 		register_rest_route(
-			'aw/v1',
+			'rankweb/v1',
 			'/seo-scores',
 			array(
 				'methods'             => 'POST',
@@ -278,7 +278,7 @@ add_filter(
 					(array) ( $config['names'] ?? array() ),
 					// A site adds its own stored identifier fields with the filter rankweb_analysis_excluded_fields (none by default).
 					(array) apply_filters( 'rankweb_analysis_excluded_fields', array() ),
-					array( 'aw_lat', 'aw_lng', 'aw_place_id', 'aw_g_rating', 'aw_g_reviews', 'aw_registration', 'aw_publisher', 'aw_source_url', 'aw_source_name', 'aw_maps_url', 'aw_g_profile', 'aw_founded', 'aw_legal_number', 'aw_services_source' )
+					array( 'rankweb_lat', 'rankweb_lng', 'rankweb_place_id', 'rankweb_g_rating', 'rankweb_g_reviews', 'rankweb_registration', 'rankweb_publisher', 'rankweb_source_url', 'rankweb_source_name', 'rankweb_maps_url', 'rankweb_g_profile', 'rankweb_founded', 'rankweb_legal_number', 'rankweb_services_source' )
 				)
 			)
 		);

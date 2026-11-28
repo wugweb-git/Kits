@@ -14,7 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/config-names.php'; // earlier wp-config.php names -> InsightWeb's INSIGHTWEB_ constants (before the plugin loads).
 require_once __DIR__ . '/links-seed.php';
 require_once __DIR__ . '/campaign-events.php'; // campaign events, skipped GA4 day and GA4 notes.
 require_once __DIR__ . '/search-paths.php'; // this site's addresses (PageSpeed, crawl, scoring ladder, news) and market (Rising).

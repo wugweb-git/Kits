@@ -27,12 +27,6 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) {
 require_once INSIGHTWEB_DIR . 'includes/post-type-roles.php'; // which content type plays news, library, campaign, opportunity, listing (the site says: filter insightweb_post_type_roles)
 require_once INSIGHTWEB_DIR . 'includes/keywords.php';
 
-// Standalone support: load fallback if Kits Core is not active.
-if ( ! defined( 'KITS_CORE_LOADED' ) ) {
-	require_once INSIGHTWEB_DIR . 'includes/standalone-fallback.php';
-}
-
-define( 'INSIGHTWEB_STANDALONE', ! defined( 'KITS_CORE_LOADED' ) );
 define( 'INSIGHTWEB_RANKMATH_ACTIVE', ( defined( 'RANK_MATH_VERSION' ) && class_exists( '\RankMath\Helper' ) ) );
 
 if ( ! function_exists( 'insightweb_caps_grant' ) ) { // Loaded by insightweb.php; here for RankWeb's bridge.
@@ -44,7 +38,7 @@ require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php'; // 
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
 require_once INSIGHTWEB_DIR . 'includes/insightweb-jobs.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
 
-foreach ( array( 'schema', 'runs', 'sitekit', 'keywords', 'gsc', 'compute', 'score', 'sourcing-push', 'rollup', 'cron', 'health', 'searches', 'dryrun', 'admin-table', 'rising', 'admin', 'cli' ) as $insightweb_si_file ) {
+foreach ( array( 'schema', 'runs', 'sitekit', 'keywords', 'gsc', 'compute', 'score', 'rollup', 'cron', 'health', 'searches', 'dryrun', 'admin-table', 'rising', 'admin', 'cli' ) as $insightweb_si_file ) {
 	require_once __DIR__ . '/search-insights/' . $insightweb_si_file . '.php';
 }
 // Phase 2: GA4, PageSpeed, Clarity, searches on the site, the Pages tab, redirects counted as their target.
@@ -75,13 +69,11 @@ add_action(
 	}
 );
 
-// The screens on the Kits admin shell: Dashboard, the tabs and Settings.
+// The screens: Overview, the tabs and Settings (plain WordPress admin markup).
 require_once INSIGHTWEB_DIR . 'includes/insightweb-dashboard.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-country.php'; // the Dashboard by country
 require_once INSIGHTWEB_DIR . 'includes/insightweb-rest.php';
 require_once INSIGHTWEB_DIR . 'includes/help-tab.php';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-cache.php'; // the heavy boxes' parts and the Request indexing list, kept between views
-require_once INSIGHTWEB_DIR . 'includes/insightweb-boxes.php'; // the Overview boxes on the Dashboard
-require_once INSIGHTWEB_DIR . 'includes/insightweb-tabs.php'; // the other tabs on the shell
-require_once INSIGHTWEB_DIR . 'includes/insightweb-overview-native.php'; // the Overview top section without the Kits shell
-require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php';
+require_once INSIGHTWEB_DIR . 'includes/insightweb-cache.php'; // the Request indexing list, kept between views
+require_once INSIGHTWEB_DIR . 'includes/insightweb-tabs.php'; // the order of the tabs
+require_once INSIGHTWEB_DIR . 'includes/insightweb-overview-native.php'; // the Overview top section

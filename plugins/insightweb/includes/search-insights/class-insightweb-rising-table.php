@@ -118,8 +118,8 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 			return;
 		}
 		$cur = $this->arg( 'source' );
-		echo '<div class="alignleft actions"><label class="screen-reader-text" for="aw-si-rising-source">' . esc_html__( 'Filter by source', 'insightweb' ) . '</label>';
-		echo '<select name="source" id="aw-si-rising-source"><option value="">' . esc_html__( 'All sources', 'insightweb' ) . '</option>';
+		echo '<div class="alignleft actions"><label class="screen-reader-text" for="insightweb-rising-source">' . esc_html__( 'Filter by source', 'insightweb' ) . '</label>';
+		echo '<select name="source" id="insightweb-rising-source"><option value="">' . esc_html__( 'All sources', 'insightweb' ) . '</option>';
 		foreach ( insightweb_si_rising_sources() as $key => $s ) {
 			echo '<option value="' . esc_attr( $key ) . '"' . selected( $cur, $key, false ) . '>' . esc_html( $s['label'] ) . '</option>';
 		}
@@ -174,7 +174,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 			$by[]  = $orderby;
 		}
 		$sql      = implode( ' AND ', $where );
-		$per_page = $this->get_items_per_page( 'aw_si_rising_per_page', 50 );
+		$per_page = $this->get_items_per_page( 'insightweb_rising_per_page', 50 );
 		$paged    = $this->get_pagenum();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter -- conditions and order built above from fixed parts; the table and sort column are %i, values are placeholders.
 		$total       = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$sql}", array_merge( array( $t ), $args ) ) );
@@ -213,7 +213,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		return wp_nonce_url(
 			add_query_arg(
 				array(
-					'aw_si_rising' => $action,
+					'insightweb_rising' => $action,
 					'rising_id[]'  => $id,
 				),
 				insightweb_si_url( 'rising' )

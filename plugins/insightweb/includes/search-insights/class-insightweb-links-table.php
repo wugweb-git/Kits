@@ -1,7 +1,7 @@
 <?php
 /**
  * Links tab list table: who links to us, as a core list table (views by type, search, sorting, bulk and row actions,
- * screen options, pagination). Hide, Unhide and Set type are the only changes it makes, and only to wp_aw_si_links.
+ * screen options, pagination). Hide, Unhide and Set type are the only changes it makes, and only to wp_insightweb_links.
  *
  * @package insightweb
  */
@@ -131,7 +131,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 		$order   = '' === $orderby ? 'last_seen DESC, id DESC' : "%i {$dir}, id DESC";
 		$by      = '' === $orderby ? array() : array( $orderby ); // The sort column, passed to prepare() as an identifier.
 		$sql     = implode( ' AND ', $where );
-		$per     = $this->get_items_per_page( 'aw_si_links_per_page', 50 );
+		$per     = $this->get_items_per_page( 'insightweb_links_per_page', 50 );
 		$paged   = $this->get_pagenum();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter -- conditions and order built above from fixed parts; the table and sort column are %i, values are placeholders.
 		$total       = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$sql}", array_merge( array( $t ), $args ) ) );
@@ -170,7 +170,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 		return wp_nonce_url(
 			add_query_arg(
 				array(
-					'aw_si_link' => $action,
+					'insightweb_link' => $action,
 					'link_id[]'  => $id,
 				),
 				insightweb_si_url( 'links' )
