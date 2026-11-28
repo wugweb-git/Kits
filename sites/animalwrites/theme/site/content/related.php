@@ -91,7 +91,7 @@ function aw_related_pick( $id, $type, $n, $first = array(), $extra = array(), $p
 		$pool = array_merge( $pool, ( new WP_Query( $base + array( 'tax_query' => $tax ) ) )->posts ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	}
 	$where = $districts ? array( 'key' => 'aw_district_code', 'value' => array_map( 'strval', $districts ), 'compare' => 'IN' ) : ( $states ? array( 'key' => 'aw_state_code', 'value' => array_map( 'strval', $states ), 'compare' => 'IN' ) : null );
-	if ( $where && in_array( $type, AW_PLACE_TYPES, true ) ) {
+	if ( $where && in_array( $type, DIRECTORYWEB_PLACE_TYPES, true ) ) {
 		$mq   = isset( $base['meta_query'] ) ? array( 'relation' => 'AND', $base['meta_query'], $where ) : array( $where );
 		$pool = array_merge( $pool, ( new WP_Query( array_merge( $base, array( 'meta_query' => $mq ) ) ) )->posts ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	}

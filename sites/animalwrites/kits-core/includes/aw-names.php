@@ -359,3 +359,129 @@ if ( ! function_exists( 'aw_unverified_remove' ) ) {
 		return function_exists( 'directoryweb_unverified_remove' ) ? directoryweb_unverified_remove( ...$args ) : null;
 	}
 }
+
+if ( ! function_exists( 'aw_enrich_field_rules' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_enrich_field_rules( ...$args ) {
+		return function_exists( 'sourceweb_enrich_field_rules' ) ? sourceweb_enrich_field_rules( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_enrich_sources' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_enrich_sources( ...$args ) {
+		return function_exists( 'sourceweb_enrich_sources' ) ? sourceweb_enrich_sources( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_error_count_daily' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_error_count_daily( ...$args ) {
+		return function_exists( 'kits_error_count_daily' ) ? kits_error_count_daily( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_featured_aliases' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_featured_aliases( ...$args ) {
+		return function_exists( 'directoryweb_featured_aliases' ) ? directoryweb_featured_aliases( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_featured_shared' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_featured_shared( ...$args ) {
+		return function_exists( 'directoryweb_featured_shared' ) ? directoryweb_featured_shared( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_gov_verified_count' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_gov_verified_count( ...$args ) {
+		return function_exists( 'directoryweb_gov_verified_count' ) ? directoryweb_gov_verified_count( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_media_reuse_log' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_media_reuse_log( ...$args ) {
+		return function_exists( 'kits_media_reuse_log' ) ? kits_media_reuse_log( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_nl_ff_form' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_nl_ff_form( ...$args ) {
+		return function_exists( 'mailweb_nl_ff_form' ) ? mailweb_nl_ff_form( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_place_counts' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_place_counts( ...$args ) {
+		return function_exists( 'directoryweb_place_counts' ) ? directoryweb_place_counts( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_relay_log' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_relay_log( ...$args ) {
+		return function_exists( 'sourceweb_relay_log' ) ? sourceweb_relay_log( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_seo_category_counts' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_seo_category_counts( ...$args ) {
+		return function_exists( 'rankweb_seo_category_counts' ) ? rankweb_seo_category_counts( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_seo_dir_data' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_seo_dir_data( ...$args ) {
+		return function_exists( 'rankweb_seo_dir_data' ) ? rankweb_seo_dir_data( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_sourcing_cli_backup_options' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_sourcing_cli_backup_options( ...$args ) {
+		return function_exists( 'sourceweb_sourcing_cli_backup_options' ) ? sourceweb_sourcing_cli_backup_options( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_sourcing_cli_counts' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_sourcing_cli_counts( ...$args ) {
+		return function_exists( 'sourceweb_sourcing_cli_counts' ) ? sourceweb_sourcing_cli_counts( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_sourcing_dismissed' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_sourcing_dismissed( ...$args ) {
+		return function_exists( 'sourceweb_sourcing_dismissed' ) ? sourceweb_sourcing_dismissed( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_sourcing_phase' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_sourcing_phase( ...$args ) {
+		return function_exists( 'sourceweb_sourcing_phase' ) ? sourceweb_sourcing_phase( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_summary_rules' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_summary_rules( ...$args ) {
+		return function_exists( 'sourceweb_summary_rules' ) ? sourceweb_summary_rules( ...$args ) : null;
+	}
+}
+
+if ( ! function_exists( 'aw_thumb_rebuild' ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
+	function aw_thumb_rebuild( ...$args ) {
+		return function_exists( 'kits_thumb_rebuild' ) ? kits_thumb_rebuild( ...$args ) : null;
+	}
+}
