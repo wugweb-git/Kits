@@ -148,15 +148,19 @@ function sourceweb_relevance_directory() {
 	if ( ! $tags ) {
 		return array();
 	}
-	$in   = "'" . implode( "','", array_map( 'esc_sql', $tags ) ) . "'";
+	$in   = implode( ',', array_fill( 0, count( $tags ), '%s' ) ); // one placeholder per tag slug
 	$is_l = sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) ); // 1=0 without a listing type
-	return $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter -- the IN list is one %s per tag slug (the slugs are bound by prepare()) and the type list is the plugin's own, escaped by sourceweb_sql_in_types(); the checker cannot see placeholders built this way.
+	return $wpdb->get_col( $wpdb->prepare(
 		"SELECT DISTINCT p.post_title FROM {$wpdb->posts} p
 		 JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
 		 JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'post_tag'
 		 JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN ({$in})
-		 WHERE {$is_l} AND p.post_status = 'publish'" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- needed here and bounded; see the surrounding code.
+		 WHERE {$is_l} AND p.post_status = 'publish'",
+			$tags
+		)
 	);
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter
 }
 
 /** One item for the classifier. */

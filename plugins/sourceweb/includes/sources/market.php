@@ -97,7 +97,7 @@ function sourceweb_market_noon( string $date ): int {
  * @return string[]
  */
 function sourceweb_site_words( string $filter ): array {
-	$words = apply_filters( $filter, array() );
+	$words = apply_filters( $filter, array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- every caller passes its own sourceweb_ filter name.
 	return is_array( $words ) ? array_values( array_filter( array_map( static fn( $w ) => trim( (string) $w ), $words ), 'strlen' ) ) : array();
 }
 

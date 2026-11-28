@@ -216,7 +216,7 @@ function insightweb_dash_distinct( string $metric, string $col, array $windows )
 	list( $sel, $arg ) = insightweb_dash_distinct_select( $col, $windows );
 	$lo                = min( array_column( $windows, 0 ) );
 	$hi                = max( array_column( $windows, 1 ) );
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,PluginCheck.Security.DirectDB.UnescapedDBParameter -- background count; $sel is built from fixed text and one %s per date.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,PluginCheck.Security.DirectDB.UnescapedDBParameter -- background count; $sel is built from fixed text and one %s per date.
 	$row = $wpdb->get_row( $wpdb->prepare( "SELECT {$sel} FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s AND impr > 0", array_merge( $arg, array( $o, $metric, $lo, $hi ) ) ), ARRAY_N );
 	if ( is_array( $row ) ) {
 		$i = 0;
