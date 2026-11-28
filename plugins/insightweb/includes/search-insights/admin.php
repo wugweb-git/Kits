@@ -1288,7 +1288,7 @@ function insightweb_si_settings_tab(): void {
 	$action_rows = array(
 		array(
 			'title'  => __( 'Daily Update', 'insightweb' ),
-			'desc'   => __( 'Fetches Search Console (4–15 days), keyword roles from Rank Math and Sourcing, Discover and Google News.', 'insightweb' ),
+			'desc'   => __( 'Fetches Search Console (4–15 days), keyword roles from Rank Math, Discover and Google News.', 'insightweb' ),
 			'status' => __( 'Daily at 07:10 (site time)', 'insightweb' ),
 			'icon'   => '⟳',
 			'button' => '<button type="submit" name="what" value="daily" class="button button-primary">' . esc_html__( 'Run daily update', 'insightweb' ) . '</button>',

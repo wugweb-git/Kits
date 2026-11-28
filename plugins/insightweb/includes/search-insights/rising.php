@@ -813,7 +813,7 @@ function insightweb_si_rising_tab(): void {
 		wp_admin_notice( esc_html( sprintf( __( 'Term not added: %s.', 'insightweb' ), $why[ $key ] ?? __( 'it could not be stored', 'insightweb' ) ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
 	// phpcs:enable
-	echo '<p>' . esc_html__( 'Terms rising from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math or the Sourcing lists: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Terms rising from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
 	$table = new InsightWeb_SI_Rising_Table();
 	$table->prepare_items();
 	$table->views();
