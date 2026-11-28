@@ -1,11 +1,11 @@
 <?php
 /**
- * Tests for SourceWeb's standalone screens (0.3.0): the nine screens that work without Kits Core and the forms behind
+ * Tests for SourceWeb's native screens: the nine screens drawn on the server and the forms behind
  * them. No WordPress: the few functions the code calls are stubbed. What is checked here is the part that does not
  * need a page: every change is a POST with a capability check and a nonce, the keyword, route and section saves do
  * what they say, and a form can never name a stored route's test.
  *
- * Usage: php plugins/sourceweb/tests/SourceWebStandaloneScreensTest.php
+ * Usage: php plugins/sourceweb/tests/SourceWebScreensTest.php
  *
  * @package sourceweb
  */
@@ -137,17 +137,17 @@ require dirname( __DIR__ ) . '/includes/sources/sources-model.php';
 require dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php';
 require dirname( __DIR__ ) . '/includes/places/places-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
-require dirname( __DIR__ ) . '/includes/admin/sourceweb-standalone-screens.php';
-require dirname( __DIR__ ) . '/includes/admin/sourceweb-standalone-config.php';
+require dirname( __DIR__ ) . '/includes/admin/sourceweb-screens.php';
+require dirname( __DIR__ ) . '/includes/admin/sourceweb-screens-config.php';
 
 const SOURCEWEB_ROUTES_OPTION = 'sourceweb_routes';
 function sourceweb_sources_config() {
-	$c = get_option( 'aw_sources' );
+	$c = get_option( 'sourceweb_sources' );
 	return is_array( $c ) ? $c : array( 'defaults' => array(), 'sources' => array(), 'live' => false );
 }
 function sourceweb_places() {
 	return array(
-		'aw_news' => array( 'id' => 'aw_news', 'label' => 'News', 'kind' => 'content_type', 'post_type' => 'aw_news', 'enhance' => array(), 'owner' => '' ),
+		'sourceweb_news' => array( 'id' => 'sourceweb_news', 'label' => 'News', 'kind' => 'content_type', 'post_type' => 'sourceweb_news', 'enhance' => array(), 'owner' => '' ),
 		'gallery' => array( 'id' => 'gallery', 'label' => 'Gallery', 'kind' => 'plugin', 'post_type' => '', 'enhance' => array(), 'owner' => 'g' ),
 	);
 }
@@ -182,7 +182,7 @@ function t_run( callable $fn ): string {
 }
 
 // 1. The nine screens, each with a capability.
-$screens = sourceweb_sa_screens();
+$screens = sourceweb_scr_screens();
 t( array( 'review', 'enrichment', 'keywords', 'rules', 'places', 'workers', 'rejected', 'relay-log', 'log' ) === array_keys( $screens ), 'the nine screens are listed' );
 t( 'manage_sourceweb' === $screens['review'][1] && 'manage_options' === $screens['keywords'][1], 'review uses the SourceWeb capability, the settings screens manage_options' );
 foreach ( $screens as $k => $s ) {
@@ -190,15 +190,15 @@ foreach ( $screens as $k => $s ) {
 }
 $GLOBALS['t_can'] = false;
 ob_start();
-t( false === sourceweb_sa_render( 'keywords' ), 'a screen is not drawn for someone without the capability' );
-t( false === sourceweb_sa_render( 'sources' ), 'a screen of part one is not drawn here' );
+t( false === sourceweb_scr_render( 'keywords' ), 'a screen is not drawn for someone without the capability' );
+t( false === sourceweb_scr_render( 'sources' ), 'a screen of part one is not drawn here' );
 t( '' === ob_get_clean(), 'nothing is printed when the capability is missing' );
 $GLOBALS['t_can'] = true;
 
 // 2. Every admin-post handler: POST only, capability, then the nonce named like its action.
 $handlers = array();
 foreach ( $GLOBALS['t_hooks'] as $hook => $cb ) {
-	if ( 0 === strpos( $hook, 'admin_post_sourceweb_sa_' ) ) {
+	if ( 0 === strpos( $hook, 'admin_post_sourceweb_scr_' ) ) {
 		$handlers[ substr( $hook, strlen( 'admin_post_' ) ) ] = $cb;
 	}
 }
@@ -221,69 +221,69 @@ foreach ( $handlers as $action => $cb ) {
 
 // 3. Keyword switches.
 $_SERVER['REQUEST_METHOD'] = 'POST';
-t( true === sourceweb_sa_kw_switches_save( true, false ), 'switching the keyword check on is a change' );
+t( true === sourceweb_scr_kw_switches_save( true, false ), 'switching the keyword check on is a change' );
 t( ! empty( get_option( SOURCEWEB_REL_OPTION )['enabled'] ), 'and it is stored' );
-t( false === sourceweb_sa_kw_switches_save( true, false ), 'saving the same switches changes nothing' );
-t( true === sourceweb_sa_kw_switches_save( true, true ), 'switching aggregators on is a change' );
+t( false === sourceweb_scr_kw_switches_save( true, false ), 'saving the same switches changes nothing' );
+t( true === sourceweb_scr_kw_switches_save( true, true ), 'switching aggregators on is a change' );
 $log = get_option( 'sourceweb_sourcing_log' );
 t( is_array( $log ) && count( $log ) === 2, 'each change is in the change log' );
 
 // 4. Keyword lists.
-t( array( 'Include', 'Exclude' ) === sourceweb_sa_kw_lists_save( array( 'strong' => "dog\ncat\ndog", 'exclude' => 'vacancy', 'animal' => '' ) ), 'lists that changed are named; duplicates and empty lines go' );
+t( array( 'Include', 'Exclude' ) === sourceweb_scr_kw_lists_save( array( 'strong' => "dog\ncat\ndog", 'exclude' => 'vacancy', 'animal' => '' ) ), 'lists that changed are named; duplicates and empty lines go' );
 $rel = get_option( SOURCEWEB_REL_OPTION );
 t( array( 'dog', 'cat' ) === $rel['strong'] && array( 'vacancy' ) === $rel['exclude'], 'the lists are stored as clean arrays' );
 t( true === $rel['enabled'] && true === $rel['gnews_allow_only'], 'saving lists keeps the switches' );
-t( array() === sourceweb_sa_kw_lists_save( array( 'strong' => "dog\ncat" ) ), 'the same list again changes nothing' );
-t( array( 'Include' ) === sourceweb_sa_kw_lists_save( array( 'strong' => "cat\ndog" ) ), 'a list in a new order is a change' );
+t( array() === sourceweb_scr_kw_lists_save( array( 'strong' => "dog\ncat" ) ), 'the same list again changes nothing' );
+t( array( 'Include' ) === sourceweb_scr_kw_lists_save( array( 'strong' => "cat\ndog" ) ), 'a list in a new order is a change' );
 $v = sourceweb_relevance_verdict( 'A stray dog was rescued' );
 t( true === $v[0], 'the verdict reads the saved lists' );
 t( false === sourceweb_relevance_verdict( 'Dog vacancy at the shelter' )[0], 'an Exclude word refuses' );
 
 // 5. Press settings.
-t( true === sourceweb_sa_kw_press_save( array( 'enabled' => true, 'every_days' => '14', 'queries' => "a\nb" ), false ), 'press settings save' );
+t( true === sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '14', 'queries' => "a\nb" ), false ), 'press settings save' );
 $press = sourceweb_sources_config()['press'];
 t( true === $press['enabled'] && 14 === $press['every_days'] && array( 'a', 'b' ) === $press['queries'], 'press values are stored typed' );
-t( false === sourceweb_sa_kw_press_save( array( 'enabled' => true, 'every_days' => '14', 'queries' => "a\nb" ), false ), 'the same press settings change nothing' );
-sourceweb_sa_kw_press_save( array( 'enabled' => true, 'every_days' => '900', 'queries' => "a\nb" ), false );
+t( false === sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '14', 'queries' => "a\nb" ), false ), 'the same press settings change nothing' );
+sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '900', 'queries' => "a\nb" ), false );
 t( 14 === sourceweb_sources_config()['press']['every_days'], 'days outside 1 to 60 are ignored' );
-sourceweb_sa_kw_press_save( array( 'enabled' => true, 'every_days' => '7', 'queries' => 'zzz' ), true );
+sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '7', 'queries' => 'zzz' ), true );
 t( array( 'a', 'b' ) === sourceweb_sources_config()['press']['queries'], 'with the keyword table, press queries are not written from this form' );
 
 // 6. Routes from a post.
 $stored = array(
 	array( 'when' => array( 'and', array( 'eq', 'type', 'news' ), array( 'has', 'summary' ) ), 'place' => 'gallery' ),
-	array( 'when' => array(), 'place' => 'aw_news' ),
+	array( 'when' => array(), 'place' => 'sourceweb_news' ),
 );
 $posted = array(
-	array( 'pos' => '2', 'orig' => '1', 'op' => 'always', 'field' => '', 'value' => '', 'place' => 'aw_news' ),
+	array( 'pos' => '2', 'orig' => '1', 'op' => 'always', 'field' => '', 'value' => '', 'place' => 'sourceweb_news' ),
 	array( 'pos' => '1', 'orig' => '0', 'op' => 'keep', 'field' => 'type', 'value' => 'attack', 'place' => 'gallery', 'keep' => array( 'eq', 'type', 'evil' ) ),
 	array( 'pos' => '3', 'orig' => '', 'op' => 'always', 'field' => '', 'value' => '', 'place' => '' ),
 	array( 'pos' => '4', 'orig' => '', 'op' => 'contains', 'field' => 'title', 'value' => 'puppy', 'place' => 'gallery' ),
-	array( 'pos' => '5', 'orig' => '1', 'op' => 'always', 'field' => '', 'value' => '', 'place' => 'aw_news', 'remove' => '1' ),
+	array( 'pos' => '5', 'orig' => '1', 'op' => 'always', 'field' => '', 'value' => '', 'place' => 'sourceweb_news', 'remove' => '1' ),
 );
-$rows = sourceweb_sa_routes_from_post( $posted, $stored );
+$rows = sourceweb_scr_routes_from_post( $posted, $stored );
 t( 3 === count( $rows ), 'a blank row and a removed row are left out' );
 t( 'gallery' === $rows[0]['place'] && $stored[0]['when'] === $rows[0]['keep'], 'a kept test comes from the stored route, not from the post' );
-t( 'aw_news' === $rows[1]['place'] && 'puppy' === $rows[2]['value'], 'rows follow their order numbers' );
+t( 'sourceweb_news' === $rows[1]['place'] && 'puppy' === $rows[2]['value'], 'rows follow their order numbers' );
 list( $routes, $notes ) = sourceweb_routes_from_rows( $rows, sourceweb_places() );
 t( ! $notes && 3 === count( $routes ) && $stored[0]['when'] === $routes[0]['when'], 'the rows make routes' );
-$none = sourceweb_sa_routes_from_post( array( array( 'op' => 'keep', 'orig' => '9', 'place' => 'gallery' ) ), $stored );
+$none = sourceweb_scr_routes_from_post( array( array( 'op' => 'keep', 'orig' => '9', 'place' => 'gallery' ) ), $stored );
 t( array() === $none, 'a kept test with nothing stored behind it is dropped' );
 list( , $notes ) = sourceweb_routes_from_rows( array( array( 'place' => 'nowhere', 'op' => 'always' ) ), sourceweb_places() );
 t( 1 === count( $notes ), 'a route to a place that does not exist is refused' );
 
 // 7. Review choices.
-t( array( 'publish', array( 12 ) ) === sourceweb_sa_review_choice( array( 'sw_go' => 'publish-12' ) ), 'a row button names its item' );
-t( array( 'reject', array( 3, 5 ) ) === sourceweb_sa_review_choice( array( 'sw_go' => 'bulk', 'sw_bulk' => 'reject', 'ids' => array( '3', '5', '3', 'x' ) ) ), 'ticked items go with the bulk action' );
-t( array( '', array() ) === sourceweb_sa_review_choice( array( 'sw_go' => 'bulk', 'sw_bulk' => 'delete', 'ids' => array( '3' ) ) ), 'an unknown bulk action does nothing' );
-t( array( '', array() ) === sourceweb_sa_review_choice( array( 'sw_go' => 'delete-4' ) ), 'an unknown row action does nothing' );
-t( array( '', array() ) === sourceweb_sa_review_choice( array() ), 'no button, no action' );
+t( array( 'publish', array( 12 ) ) === sourceweb_scr_review_choice( array( 'sw_go' => 'publish-12' ) ), 'a row button names its item' );
+t( array( 'reject', array( 3, 5 ) ) === sourceweb_scr_review_choice( array( 'sw_go' => 'bulk', 'sw_bulk' => 'reject', 'ids' => array( '3', '5', '3', 'x' ) ) ), 'ticked items go with the bulk action' );
+t( array( '', array() ) === sourceweb_scr_review_choice( array( 'sw_go' => 'bulk', 'sw_bulk' => 'delete', 'ids' => array( '3' ) ) ), 'an unknown bulk action does nothing' );
+t( array( '', array() ) === sourceweb_scr_review_choice( array( 'sw_go' => 'delete-4' ) ), 'an unknown row action does nothing' );
+t( array( '', array() ) === sourceweb_scr_review_choice( array() ), 'no button, no action' );
 
 // 8. Slugs and notices.
-t( array( 'politics', 'gossip', 'sports' ) === sourceweb_sa_slugs( "Politics, gossip\nsports,,politics" ), 'slugs split on commas and lines, lowercase, no duplicates' );
-sourceweb_sa_flash( 'success', 'Saved.' );
-t( array( 'success', 'Saved.' ) === get_transient( 'sourceweb_sa_flash_7' ), 'a notice is kept for this person in a transient' );
-$url = t_run( fn() => sourceweb_sa_back( 'rules', 'info', 'x', array( 'sw_tag' => 'a b' ) ) );
+t( array( 'politics', 'gossip', 'sports' ) === sourceweb_scr_slugs( "Politics, gossip\nsports,,politics" ), 'slugs split on commas and lines, lowercase, no duplicates' );
+sourceweb_scr_flash( 'success', 'Saved.' );
+t( array( 'success', 'Saved.' ) === get_transient( 'sourceweb_scr_flash_7' ), 'a notice is kept for this person in a transient' );
+$url = t_run( fn() => sourceweb_scr_back( 'rules', 'info', 'x', array( 'sw_tag' => 'a b' ) ) );
 t( 0 === strpos( $url, 'redirect:http://example.test/wp-admin/admin.php?page=sourceweb-sourcing&tab=rules' ) && false !== strpos( $url, 'sw_tag=a%20b' ), 'a form goes back to its screen with its arguments encoded' );
 t( false === strpos( $url, 'Saved' ) && false === strpos( $url, 'x&' ), 'the notice text is not in the address' );
 
@@ -291,8 +291,8 @@ t( false === strpos( $url, 'Saved' ) && false === strpos( $url, 'x&' ), 'the not
 $GLOBALS['t_nonce']  = array();
 $GLOBALS['t_options'] = array();
 $_POST               = array( 'enabled' => '1', 'gnews_allow_only' => '' );
-$out                 = t_run( 'sourceweb_sa_handle_kw_switches' );
-t( 0 === strpos( $out, 'redirect:' ) && array( 'sourceweb_sa_kw_switches' ) === $GLOBALS['t_nonce'], 'the switches handler checks its nonce, saves and goes back' );
+$out                 = t_run( 'sourceweb_scr_handle_kw_switches' );
+t( 0 === strpos( $out, 'redirect:' ) && array( 'sourceweb_scr_kw_switches' ) === $GLOBALS['t_nonce'], 'the switches handler checks its nonce, saves and goes back' );
 t( ! empty( get_option( SOURCEWEB_REL_OPTION )['enabled'] ), 'and the switch is on' );
 
 echo sprintf( "%d checks, %d failed\n", $count, $fails );

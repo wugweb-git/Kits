@@ -3,13 +3,13 @@
  * Automatic review of ingested news and Legal Watch items (owner's decision, 7 Oct 2026: routine items that pass
  * the checks go live; only doubtful ones wait for a person).
  *
- * An item is published when every check passes; otherwise it stays Pending with the reason in `aw_review`
+ * An item is published when every check passes; otherwise it stays Pending with the reason in `sourceweb_review`
  * (shown in the admin list). Checks: publisher on the allow list, a category, a real summary, not a thin format, relevant,
  * legal items from a legal source. The same event as a story published in the last 7 days is not published again:
  * its publisher is added to that story as "also reported by" (the workers add the facts it adds: same-story.php) and the
  * item is kept private. Nothing is deleted.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -105,7 +105,7 @@ function sourceweb_titles_differ_in_place( $a, $b ) {
  * @return array|null The verdict when it passed, else null.
  */
 function sourceweb_ai_passed( $id ) {
-	$v = json_decode( (string) get_post_meta( $id, 'aw_relevance', true ), true );
+	$v = json_decode( (string) get_post_meta( $id, 'sourceweb_relevance', true ), true );
 	return is_array( $v ) && ! empty( $v['relevant'] ) && ! empty( $v[ sourceweb_relevance_market_key() ] ) ? $v : null;
 }
 
@@ -118,12 +118,12 @@ function sourceweb_ai_passed( $id ) {
 function sourceweb_review_reason( $id ) {
 	$post  = get_post( $id );
 	$type  = $post->post_type;
-	$url   = (string) get_post_meta( $id, 'aw_source_url', true );
+	$url   = (string) get_post_meta( $id, 'sourceweb_source_url', true );
 	$host  = function_exists( 'sourceweb_host' ) ? sourceweb_host( $url ) : (string) wp_parse_url( $url, PHP_URL_HOST );
 	$words = str_word_count( wp_strip_all_tags( $post->post_excerpt ) );
 
 	// A topic rule in the workers asked for a person (sources.yaml topic_tags "hold"): held whatever else passes.
-	$hold = (string) get_post_meta( $id, 'aw_hold', true );
+	$hold = (string) get_post_meta( $id, 'sourceweb_hold', true );
 	if ( '' !== $hold ) {
 		return 'flagged: ' . $hold;
 	}
@@ -223,15 +223,15 @@ function sourceweb_review_reason( $id ) {
 
 /**
  * Which sourcing rule and keyword an item met (S3.4), kept on the item and shown in the admin list:
- * "Publisher allowed (thehindu.com) · strong term: stray dog".
+ * "Publisher allowed (news.example.com) · strong term: stray dog".
  *
  * @param int $id Post ID.
  */
 function sourceweb_record_match( $id ) {
-	$host = function_exists( 'sourceweb_host' ) ? sourceweb_host( (string) get_post_meta( $id, 'aw_source_url', true ) ) : '';
+	$host = function_exists( 'sourceweb_host' ) ? sourceweb_host( (string) get_post_meta( $id, 'sourceweb_source_url', true ) ) : '';
 	$st   = function_exists( 'sourceweb_publishers' ) ? ( sourceweb_publishers()[ $host ]['status'] ?? 'neutral' ) : '';
 	$word = function_exists( 'sourceweb_relevance_verdict' ) ? sourceweb_relevance_verdict( get_the_title( $id ) . ' ' . get_post_field( 'post_excerpt', $id ) )[1] : '';
-	update_post_meta( $id, 'aw_match', trim( 'Publisher ' . ( 'allow' === $st ? 'allowed' : ( 'block' === $st ? 'blocked' : 'not yet allowed' ) ) . ( $host ? ' (' . $host . ')' : '' ) . ' · ' . $word, ' ·' ) );
+	update_post_meta( $id, 'sourceweb_match', trim( 'Publisher ' . ( 'allow' === $st ? 'allowed' : ( 'block' === $st ? 'blocked' : 'not yet allowed' ) ) . ( $host ? ' (' . $host . ')' : '' ) . ' · ' . $word, ' ·' ) );
 }
 
 /**
@@ -250,10 +250,10 @@ function sourceweb_auto_review( $id ) {
 	if ( preg_match( '/^same story as #(\d+)/', $reason, $m ) ) {
 		// The facts it adds are written by the workers, which have the report's own text (same-story.php).
 		$keep = (int) $m[1];
-		sourceweb_same_story_fold( $keep, (string) get_post_meta( $id, 'aw_source_url', true ), (string) get_post_meta( $id, 'aw_source_name', true ) );
+		sourceweb_same_story_fold( $keep, (string) get_post_meta( $id, 'sourceweb_source_url', true ), (string) get_post_meta( $id, 'sourceweb_source_name', true ) );
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'private' ) );
-		update_post_meta( $id, 'aw_merged_into', $keep );
-		update_post_meta( $id, 'aw_review', 'merged into #' . $keep . ' as "also reported by" ' . wp_date( 'Y-m-d H:i' ) );
+		update_post_meta( $id, 'sourceweb_merged_into', $keep );
+		update_post_meta( $id, 'sourceweb_review', 'merged into #' . $keep . ' as "also reported by" ' . wp_date( 'Y-m-d H:i' ) );
 		return 'merged';
 	}
 	if ( '' === $reason && ! sourceweb_publish_allowed() ) { // nothing goes live without a person unless publishing is switched on (sourceweb-context.php)
@@ -261,14 +261,14 @@ function sourceweb_auto_review( $id ) {
 	}
 	if ( '' === $reason ) {
 		// The story's own date (owner, 12 Oct 2026), never later than now: an older story is not shown as today's.
-		$day  = substr( (string) get_post_meta( $id, 'aw_source_date', true ), 0, 10 );
+		$day  = substr( (string) get_post_meta( $id, 'sourceweb_source_date', true ), 0, 10 );
 		$now  = current_time( 'mysql' );
 		$when = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ? min( $day . ' ' . substr( $now, 11 ), $now ) : $now;
 		wp_update_post( array( 'ID' => $id, 'post_status' => 'publish', 'post_date' => $when, 'post_date_gmt' => get_gmt_from_date( $when ), 'edit_date' => true ) );
-		update_post_meta( $id, 'aw_review', 'auto-published ' . wp_date( 'Y-m-d H:i' ) );
+		update_post_meta( $id, 'sourceweb_review', 'auto-published ' . wp_date( 'Y-m-d H:i' ) );
 		return 'published';
 	}
-	update_post_meta( $id, 'aw_review', 'held: ' . $reason );
+	update_post_meta( $id, 'sourceweb_review', 'held: ' . $reason );
 	return $reason;
 }
 
@@ -276,14 +276,14 @@ function sourceweb_auto_review( $id ) {
 add_action(
 	'init',
 	function () {
-		foreach ( sourceweb_types_with( array( 'news', 'library' ), array( 'post' ) ) as $aw_rt ) {
-			add_filter( "manage_{$aw_rt}_posts_columns", fn( $c ) => $c + array( 'aw_review' => 'Review' ) );
+		foreach ( sourceweb_types_with( array( 'news', 'library' ), array( 'post' ) ) as $sourceweb_rt ) {
+			add_filter( "manage_{$sourceweb_rt}_posts_columns", fn( $c ) => $c + array( 'sourceweb_review' => 'Review' ) );
 			add_action(
-				"manage_{$aw_rt}_posts_custom_column",
+				"manage_{$sourceweb_rt}_posts_custom_column",
 				function ( $col, $id ) {
-					if ( 'aw_review' === $col ) {
-						echo esc_html( (string) get_post_meta( $id, 'aw_review', true ) );
-						$m = (string) get_post_meta( $id, 'aw_match', true );
+					if ( 'sourceweb_review' === $col ) {
+						echo esc_html( (string) get_post_meta( $id, 'sourceweb_review', true ) );
+						$m = (string) get_post_meta( $id, 'sourceweb_match', true );
 						if ( '' !== $m ) {
 							echo '<br><small>' . esc_html( $m ) . '</small>';
 						}

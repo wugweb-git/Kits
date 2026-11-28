@@ -2,7 +2,7 @@
 /**
  * SourceWeb's Workers routes' callbacks (split from sourceweb-rest-pages.php, which registers the routes and lists them).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -156,7 +156,7 @@ function sourceweb_rest_workers( WP_REST_Request $request ) {
 		)
 	);
 	$log = array();
-	foreach ( (array) get_option( 'aw_worker_dispatch_log', array() ) as $e ) {
+	foreach ( (array) get_option( 'sourceweb_worker_dispatch_log', array() ) as $e ) {
 		$w     = sourceweb_worker( sourceweb_worker_id( (string) ( $e['file'] ?? '' ) ) );
 		$log[] = array(
 			wp_date( 'j M Y, g:i a', (int) ( $e['at'] ?? 0 ) ),
@@ -166,7 +166,7 @@ function sourceweb_rest_workers( WP_REST_Request $request ) {
 		);
 	}
 	$out['log']    = $log;
-	$out['runOff'] = ! sourceweb_dispatch_ready() && ! ( function_exists( 'kits_dispatch_workflow' ) && '' !== sourceweb_dispatch_token() );
+	$out['runOff'] = ! sourceweb_dispatch_ready();
 	return rest_ensure_response( $out );
 }
 

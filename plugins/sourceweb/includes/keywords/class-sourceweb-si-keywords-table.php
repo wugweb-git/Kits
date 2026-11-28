@@ -8,7 +8,7 @@
  * Library apart) and those published items' pages' Search Console figures. Deduped by record, with no invented roles.
  * Loaded only when the tab is shown.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

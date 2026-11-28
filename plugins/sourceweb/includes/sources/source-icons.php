@@ -8,9 +8,9 @@
  * - PNG, ICO, JPEG, GIF or WebP up to 100 KB that PHP reads as an image; never SVG (it can carry script).
  * - Stored as an attachment titled "Source icon: host" (file source-icon-host), Media group "Source icon".
  * - Only hosts with no publisher icon (sourceweb_favicon_url(), attribution.php) are fetched. A host that has an icon is not fetched again; one with none is tried again after 7 days. Nothing is deleted.
- * - Option aw_source_icons (autoload off): host => { id, at, src, miss, v }.
+ * - Option sourceweb_source_icons (autoload off): host => { id, at, src, miss, v }.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Option: host => [ id, at, src, miss ]. */
-const SOURCEWEB_SRC_ICONS = 'aw_source_icons';
+const SOURCEWEB_SRC_ICONS = 'sourceweb_source_icons';
 
 add_action( SOURCEWEB_SOURCING_SITE_META_CRON, 'sourceweb_src_icons_run', 20 );
 
@@ -29,9 +29,9 @@ add_action( SOURCEWEB_SOURCING_SITE_META_CRON, 'sourceweb_src_icons_run', 20 );
  * @param string $host Host as sourceweb_host() keeps it.
  */
 function sourceweb_src_icon_url( $host ) {
-	$kits = function_exists( 'sourceweb_favicon_url' ) ? (string) sourceweb_favicon_url( (string) $host ) : '';
-	if ( '' !== $kits ) {
-		return $kits;
+	$known = function_exists( 'sourceweb_favicon_url' ) ? (string) sourceweb_favicon_url( (string) $host ) : '';
+	if ( '' !== $known ) {
+		return $known;
 	}
 	static $icons = null;
 	if ( null === $icons ) {
@@ -134,9 +134,6 @@ function sourceweb_src_icon_fetch( $url, $host ) {
 	}
 	if ( is_wp_error( $id ) ) {
 		return mb_substr( 'error: ' . $id->get_error_message(), 0, 120 );
-	}
-	if ( taxonomy_exists( ( defined( 'KITS_MEDIA_GROUP' ) ? KITS_MEDIA_GROUP : '' ) ) ) {
-		wp_set_object_terms( (int) $id, 'Source icon', ( defined( 'KITS_MEDIA_GROUP' ) ? KITS_MEDIA_GROUP : '' ) );
 	}
 	return (int) $id;
 }

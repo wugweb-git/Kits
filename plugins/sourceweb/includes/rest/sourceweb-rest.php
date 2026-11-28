@@ -14,10 +14,10 @@
  *                                                  reset: true restores the group's defaults (enrichment, social)
  *   POST settings/google-key    manage_options     a new Google Places key (write-only: never sent back)
  *
- * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (kits_shell_rest_can() from Kits
- * Core). The aw/v1 routes the workers use are not touched.
+ * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (sourceweb_rest_can()). The
+ * sourceweb/v1 routes the workers use are not touched.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,15 +27,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 const SOURCEWEB_REST = 'sourceweb/v1';
 
 /**
- * Permission check for a route: Kits Core's shell check when it is there, else signed in with the capability.
+ * Permission check for a route: signed in with the capability and, for a browser session, the wp_rest nonce.
  *
  * @param string $cap Capability.
  * @return callable
  */
 function sourceweb_rest_can( string $cap ): callable {
-	if ( function_exists( 'kits_shell_rest_can' ) ) {
-		return kits_shell_rest_can( $cap );
-	}
 	return function ( $request = null ) use ( $cap ) {
 		if ( ! is_user_logged_in() ) {
 			return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'sourceweb' ), array( 'status' => 401 ) );
@@ -419,10 +416,10 @@ function sourceweb_dashboard_payload(): array {
 		'runs'     => $runs,
 		'reports'  => $reports,
 		'commands' => array(
-			array( 'wp aw-sourcing backup|migrate|verify|rollback', __( 'The sourcing restructure phases (--phase=n), with --dry-run.', 'sourceweb' ) ),
-			array( 'wp aw-sourcing import-dr', __( 'Domain Rating values for the Sources list.', 'sourceweb' ) ),
-			array( 'wp aw news-titles', __( 'Apply corrected News or Press titles from a CSV file.', 'sourceweb' ) ),
-			array( 'wp aw workers-tick', __( 'The workers check, every 15 minutes from the server cron.', 'sourceweb' ) ),
+			array( 'wp sourceweb backup|migrate|verify|rollback', __( 'The sourcing restructure phases (--phase=n), with --dry-run.', 'sourceweb' ) ),
+			array( 'wp sourceweb import-dr', __( 'Domain Rating values for the Sources list.', 'sourceweb' ) ),
+			array( 'wp sourceweb news-titles', __( 'Apply corrected News or Press titles from a CSV file.', 'sourceweb' ) ),
+			array( 'wp sourceweb workers-tick', __( 'The workers check, every 15 minutes from the server cron.', 'sourceweb' ) ),
 		),
 	);
 }
@@ -435,7 +432,7 @@ function sourceweb_dashboard_payload(): array {
  * @param WP_Post $p Item.
  */
 function sourceweb_review_source( WP_Post $p ): string {
-	foreach ( array( 'aw_source_url', 'aw_press_url', 'aw_social_url' ) as $k ) {
+	foreach ( array( 'sourceweb_source_url', 'sourceweb_press_url', 'sourceweb_social_url' ) as $k ) {
 		$u = (string) get_post_meta( $p->ID, $k, true );
 		if ( '' !== $u ) {
 			return $u;
@@ -461,11 +458,11 @@ function sourceweb_review_row( WP_Post $p ): array {
 		'dateText'  => (string) get_the_date( 'j M Y', $p ),
 		'host'      => $url ? preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) ) : '',
 		'url'       => esc_url_raw( $url ),
-		'why'       => sourceweb_why_text( (string) get_post_meta( $p->ID, 'aw_review', true ), $p->post_status ),
+		'why'       => sourceweb_why_text( (string) get_post_meta( $p->ID, 'sourceweb_review', true ), $p->post_status ),
 		'excerpt'   => wp_trim_words( wp_strip_all_tags( $p->post_excerpt ? $p->post_excerpt : $p->post_content ), 24 ),
 		'editUrl'   => (string) get_edit_post_link( $p->ID, 'raw' ),
 		// A social post needs its staff summary before it goes live (sourceweb_review_apply() skips it).
-		'noPublish' => 'aw_social' === $p->post_type && '' === trim( (string) get_post_meta( $p->ID, 'aw_social_summary', true ) ),
+		'noPublish' => 'sourceweb_social' === $p->post_type && '' === trim( (string) get_post_meta( $p->ID, 'sourceweb_social_summary', true ) ),
 	);
 }
 
@@ -651,7 +648,7 @@ function sourceweb_rest_enrichment( WP_REST_Request $request ) {
 		'filters'  => $filters,
 		'progress' => function_exists( 'sourceweb_enrich_progress' ) ? sourceweb_enrich_progress() : array(),
 	);
-	if ( ! get_option( 'aw_enrich_db' ) ) {
+	if ( ! get_option( 'sourceweb_enrich_db' ) ) {
 		return rest_ensure_response( $empty ); // No proposal has been stored yet.
 	}
 	$t                    = sourceweb_enrich_table();
@@ -847,7 +844,7 @@ function sourceweb_enrich_search( string $where, array $args, WP_REST_Request $r
  */
 function sourceweb_rest_enrichment_decide( WP_REST_Request $request ) {
 	global $wpdb;
-	if ( ! get_option( 'aw_enrich_db' ) ) {
+	if ( ! get_option( 'sourceweb_enrich_db' ) ) {
 		return new WP_Error( 'sourceweb_no_table', __( 'No proposals are stored yet.', 'sourceweb' ), array( 'status' => 404 ) );
 	}
 	$do       = (string) $request['do'];
@@ -891,7 +888,7 @@ function sourceweb_rest_enrichment_decide( WP_REST_Request $request ) {
 
 /** "Workers use these lists", as stored (sourceweb_sources_config() would seed the option on a first read). */
 function sourceweb_live_now(): bool {
-	$c = get_option( 'aw_sources' );
+	$c = get_option( 'sourceweb_sources' );
 	return is_array( $c ) && ! empty( $c['live'] );
 }
 
@@ -903,15 +900,15 @@ function sourceweb_live_now(): bool {
 function sourceweb_settings_now(): array {
 	$out = array(
 		'workers'    => array( 'live' => sourceweb_live_now() ),
-		'enrichment' => array_map( 'boolval', sourceweb_enrich_sources_on() ) + array( 'live_cap' => (int) get_option( 'aw_enrich_live_cap', '20' ) ),
+		'enrichment' => array_map( 'boolval', sourceweb_enrich_sources_on() ) + array( 'live_cap' => (int) get_option( 'sourceweb_enrich_live_cap', '20' ) ),
 	);
 	if ( function_exists( 'sourceweb_ai_core_ready' ) && sourceweb_ai_core_ready() ) {
 		$out['ai'] = array( 'model_preference' => sourceweb_ai_model_preference() ); // shown only where the WordPress AI client can answer
 	}
-	if ( function_exists( 'aw_social_on' ) ) {
+	if ( function_exists( 'sourceweb_social_on' ) ) {
 		$out['social'] = array(
-			'aw_social_on'   => '1' === (string) get_option( 'aw_social_on', '' ),
-			'aw_social_show' => '1' === (string) get_option( 'aw_social_show', '' ),
+			'sourceweb_social_on'   => '1' === (string) get_option( 'sourceweb_social_on', '' ),
+			'sourceweb_social_show' => '1' === (string) get_option( 'sourceweb_social_show', '' ),
 		);
 	}
 	return $out;
@@ -938,7 +935,7 @@ function sourceweb_services(): array {
 			),
 		),
 	);
-	$key   = '' !== (string) get_option( 'aw_enrich_google_key', '' );
+	$key   = '' !== (string) get_option( 'sourceweb_enrich_google_key', '' );
 	$cap   = (int) $now['enrichment']['live_cap'];
 	$out[] = array(
 		'slug'    => 'google_places',
@@ -983,8 +980,8 @@ function sourceweb_services(): array {
 			),
 		),
 	);
-	// As sourceweb_relay_hosts(), but from the options as stored: sourceweb_sources_config() would seed aw_sources on a read.
-	$stored = get_option( 'aw_sources' );
+	// As sourceweb_relay_hosts(), but from the options as stored: sourceweb_sources_config() would seed sourceweb_sources on a read.
+	$stored = get_option( 'sourceweb_sources' );
 	if ( function_exists( 'sourceweb_sourcing_phase' ) && sourceweb_sourcing_phase() >= 1 ) {
 		$relay = count( (array) sourceweb_src_relay_hosts_from_pubs( function_exists( 'sourceweb_publishers' ) ? sourceweb_publishers() : array() ) );
 	} else {
@@ -997,7 +994,7 @@ function sourceweb_services(): array {
 		'status'  => sprintf( _n( '%d host allowed', '%d hosts allowed', $relay, 'sourceweb' ), $relay ),
 		'tone'    => '',
 		/* translators: %d: requests logged. */
-		'summary' => sprintf( __( 'For publishers that refuse GitHub; %d requests in the log.', 'sourceweb' ), count( (array) get_option( 'aw_relay_log', array() ) ) ),
+		'summary' => sprintf( __( 'For publishers that refuse GitHub; %d requests in the log.', 'sourceweb' ), count( (array) get_option( 'sourceweb_relay_log', array() ) ) ),
 		'links'   => array(
 			array(
 				'label' => __( 'Relay log', 'sourceweb' ),
@@ -1067,18 +1064,18 @@ function sourceweb_settings_payload(): array {
 			'description' => __( 'Other people’s public posts about a campaign or an item. Every one waits in To review; nothing is published on its own. The block on pages needs the owner’s yes to its design first.', 'sourceweb' ),
 			'fields'      => array(
 				array(
-					'key'   => 'aw_social_on',
+					'key'   => 'sourceweb_social_on',
 					'type'  => 'switch',
 					'label' => __( 'Social posts type', 'sourceweb' ),
 					'help'  => __( 'The Social posts list, its intake and the hashtag box on each campaign. Off: hidden; saved records are kept.', 'sourceweb' ),
-					'value' => $now['social']['aw_social_on'],
+					'value' => $now['social']['sourceweb_social_on'],
 				),
 				array(
-					'key'   => 'aw_social_show',
+					'key'   => 'sourceweb_social_show',
 					'type'  => 'switch',
 					'label' => __( 'Show on pages', 'sourceweb' ),
 					'help'  => __( 'Approved social posts on the pages they are linked to. Needs the type on.', 'sourceweb' ),
-					'value' => $now['social']['aw_social_show'],
+					'value' => $now['social']['sourceweb_social_show'],
 				),
 			),
 		);
@@ -1108,7 +1105,7 @@ function sourceweb_settings_payload(): array {
 /**
  * "Reset this section": each group's defaults, as the screen edits them. Directory enrichment: the live block's
  * monthly cap back to 20 (the sources are switched on their rows under Connected services). Social posts: both
- * switches off, their registered default. Workers has none: "Workers use these lists" is kept inside aw_sources with
+ * switches off, their registered default. Workers has none: "Workers use these lists" is kept inside sourceweb_sources with
  * the owner's source lists, not a setting with a default.
  *
  * @return array group => key => default.
@@ -1117,8 +1114,8 @@ function sourceweb_settings_defaults(): array {
 	return array(
 		'enrichment' => array( 'live_cap' => 20 ),
 		'social'     => array(
-			'aw_social_on'   => false,
-			'aw_social_show' => false,
+			'sourceweb_social_on'   => false,
+			'sourceweb_social_show' => false,
 		),
 	);
 }
@@ -1153,11 +1150,11 @@ function sourceweb_rest_save_group( WP_REST_Request $request ) {
 			if ( ! function_exists( 'add_settings_error' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/template.php'; // The sanitize callback adds the "Saved" notice.
 			}
-			update_option( 'aw_enrich_sources', sourceweb_enrich_sources_sanitize( $next + array( '_aw_tab' => 'enrich' ) ) );
+			update_option( 'sourceweb_enrich_sources', sourceweb_enrich_sources_sanitize( $next + array( '_sourceweb_tab' => 'enrich' ) ) );
 		}
 		if ( null !== $cap ) {
 			$cap = (string) max( 0, (int) $cap );
-			update_option( 'aw_enrich_live_cap', $cap );
+			update_option( 'sourceweb_enrich_live_cap', $cap );
 			sourceweb_src_log( 'enrich', 'Live block monthly cap: $' . $cap );
 			$changed['live_cap'] = $cap;
 		}
@@ -1169,8 +1166,8 @@ function sourceweb_rest_save_group( WP_REST_Request $request ) {
 	}
 	if ( 'social' === $group ) {
 		foreach ( $changed as $k => $v ) {
-			update_option( $k, $v ? '1' : '' ); // As the Kits → Modules setting's own clean-up stores it.
-			sourceweb_src_log( 'settings', ( 'aw_social_on' === $k ? 'Social posts type' : 'Social posts shown on pages' ) . ': ' . ( $v ? 'on' : 'off' ) );
+			update_option( $k, $v ? '1' : '' );
+			sourceweb_src_log( 'settings', ( 'sourceweb_social_on' === $k ? 'Social posts type' : 'Social posts shown on pages' ) . ': ' . ( $v ? 'on' : 'off' ) );
 		}
 	}
 	if ( $request['reset'] ) {
@@ -1194,15 +1191,15 @@ function sourceweb_rest_save_group( WP_REST_Request $request ) {
  */
 function sourceweb_rest_google_key( WP_REST_Request $request ) {
 	$key = trim( sanitize_text_field( (string) $request['key'] ) );
-	if ( '' !== $key && (string) get_option( 'aw_enrich_google_key', '' ) !== $key ) {
-		update_option( 'aw_enrich_google_key', sourceweb_enrich_google_key_sanitize( $key ) );
+	if ( '' !== $key && (string) get_option( 'sourceweb_enrich_google_key', '' ) !== $key ) {
+		update_option( 'sourceweb_enrich_google_key', sourceweb_enrich_google_key_sanitize( $key ) );
 		sourceweb_src_log( 'enrich', 'Directory enrichment saved (new Google key)' );
 		$saved = true;
 	}
 	return rest_ensure_response(
 		array(
 			'saved'    => ! empty( $saved ),
-			'set'      => '' !== (string) get_option( 'aw_enrich_google_key', '' ),
+			'set'      => '' !== (string) get_option( 'sourceweb_enrich_google_key', '' ),
 			'message'  => ! empty( $saved ) ? __( 'Key saved.', 'sourceweb' ) : __( 'Nothing changed: the saved key is kept.', 'sourceweb' ),
 			'settings' => sourceweb_settings_payload(),
 		)

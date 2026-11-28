@@ -3,14 +3,14 @@
  * Sourcing restructure, phase 3 (Rules; owner, 25 Oct 2026): the WordPress side of the Rules model (rules-model.php).
  *
  * - Sections come from WordPress: the registered public post types (not page or attachment) and the ones that opt in
- *   with add_post_type_support( $type, 'aw-section' ). Media & PR (the press type, not public) opts in here (decision 12).
+ *   with add_post_type_support( $type, 'sourceweb-section' ). Media & PR (the press type, not public) opts in here (decision 12).
  * - The sourcing policy gains sections_v2 (one entry per section: post type, label, the workers' item type, allowed
  *   categories and tags, the tag rules it may use, the summary rule it follows) and schema.rules = 2.
- * - GET aw/v1/summary-rules gains by_type; GET aw/v1/enrich/config gains schema, priority and field_rules.
- * - All of it from the phase 3 migration on (wp aw-sourcing migrate --phase=3); before it, the site and its payloads are
+ * - GET sourceweb/v1/summary-rules gains by_type; GET sourceweb/v1/enrich/config gains schema, priority and field_rules.
+ * - All of it from the phase 3 migration on (wp sourceweb migrate --phase=3); before it, the site and its payloads are
  *   as they were.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** The option holding the Directory enrichment field rules and trust order. */
-const SOURCEWEB_ENRICH_RULES_OPTION = 'aw_enrich_field_rules';
+const SOURCEWEB_ENRICH_RULES_OPTION = 'sourceweb_enrich_field_rules';
 
 /** The listing's first ACF field group; every group whose key starts with it is a listing group (one box each). */
 const SOURCEWEB_ENRICH_LISTING_GROUP = 'group_aw_listing';
@@ -29,7 +29,7 @@ add_action(
 	function () {
 		$press = sourceweb_type( 'press' );
 		if ( '' !== $press && post_type_exists( $press ) ) {
-			add_post_type_support( $press, 'aw-section' );
+			add_post_type_support( $press, 'sourceweb-section' );
 		}
 	},
 	20
@@ -54,7 +54,7 @@ function sourceweb_rules_sections( $from_types = false ) {
 		return $memo[ (int) $live ];
 	}
 	$order = function_exists( 'directoryweb_post_types' ) ? array_keys( directoryweb_post_types() ) : array();
-	$types = $live ? sourceweb_rules_section_types( array_values( get_post_types( array( 'public' => true ) ) ), array_values( get_post_types_by_support( 'aw-section' ) ), $order ) : $order;
+	$types = $live ? sourceweb_rules_section_types( array_values( get_post_types( array( 'public' => true ) ) ), array_values( get_post_types_by_support( 'sourceweb-section' ) ), $order ) : $order;
 	$out   = array();
 	foreach ( $types as $t ) {
 		$obj       = get_post_type_object( $t );
@@ -289,7 +289,7 @@ add_filter(
  * Sources sync copies the summary rules and the Directory schema too (phase 3): a save of either starts it, as a save
  * of the lists does (sourcing-lists.php sourceweb_sources_sync_soon).
  */
-foreach ( array( 'aw_summary_rules', SOURCEWEB_ENRICH_RULES_OPTION ) as $sourceweb_rules_sync_option ) {
+foreach ( array( 'sourceweb_summary_rules', SOURCEWEB_ENRICH_RULES_OPTION ) as $sourceweb_rules_sync_option ) {
 	add_action( 'add_option_' . $sourceweb_rules_sync_option, fn() => function_exists( 'sourceweb_sources_sync_soon' ) && sourceweb_rules_live() ? sourceweb_sources_sync_soon() : null );
 	add_action( 'update_option_' . $sourceweb_rules_sync_option, fn() => function_exists( 'sourceweb_sources_sync_soon' ) && sourceweb_rules_live() ? sourceweb_sources_sync_soon() : null );
 }

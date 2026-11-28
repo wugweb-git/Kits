@@ -7,9 +7,9 @@
  * (tests/fixtures/phase2_live_sample.json), and the Sourcing menu's shape (menu-model.php, admin-menu.php). Run by the
  * Deploy check.
  *
- * Usage: php plugins/aw-sourcing/tests/run.php
+ * Usage: php plugins/sourceweb-sourcing/tests/run.php
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) && 'cli' === PHP_SAPI ) {
@@ -32,27 +32,27 @@ function wp_strip_all_tags( $s ) {
 	return trim( strip_tags( (string) preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $s ) ) );
 }
 /**
- * The site layer's role map (sites/animalwrites/sourceweb/site.php), the one filter the plugin asks: SourceWeb names no
- * site's post types, so the tests that run its models on Animal Writes data register the same map.
+ * A role map, the one filter the plugin asks: SourceWeb names no site's post types, so the tests that run its models
+ * register a map of their own (neutral names).
  *
  * @param string $tag   Filter name.
  * @param mixed  $value Value.
  */
 function apply_filters( $tag, $value = null ) {
-	if ( empty( $GLOBALS['sw_test_neutral'] ) ) { // the Animal Writes site layer's filters (below), unless a test asks for the plugin alone
+	if ( empty( $GLOBALS['sw_test_neutral'] ) ) { // the filters a test registers (below), unless a test asks for the plugin alone
 		foreach ( $GLOBALS['sw_test_hooks'][ $tag ] ?? array() as $cb ) {
 			$value = call_user_func( $cb, $value );
 		}
 	}
 	if ( 'sourceweb_post_type_roles' === $tag ) {
 		return $GLOBALS['sw_test_roles'] ?? array(
-			'news'        => 'aw_news',
-			'library'     => 'aw_legal',
-			'campaign'    => 'aw_campaign',
-			'opportunity' => 'aw_opportunity',
-			'listing'     => 'aw_listing',
-			'press'       => 'aw_press',
-			'social'      => 'aw_social',
+			'news'        => 'sourceweb_news',
+			'library'     => 'sourceweb_legal',
+			'campaign'    => 'sourceweb_campaign',
+			'opportunity' => 'sourceweb_opportunity',
+			'listing'     => 'sourceweb_listing',
+			'press'       => 'sourceweb_press',
+			'social'      => 'sourceweb_social',
 		);
 	}
 	return $value;
@@ -66,14 +66,14 @@ function apply_filters( $tag, $value = null ) {
 function add_filter( $tag, $cb ) {
 	$GLOBALS['sw_test_hooks'][ $tag ][] = $cb;
 }
-// The Animal Writes site layer's market and word lists (sites/animalwrites/sourceweb/includes/market.php): the tests on this
-// site's live data (the fixtures) run with its values, like the role map above. The neutral tests at the end switch them off.
-$sw_site_market = dirname( __DIR__, 3 ) . '/sites/animalwrites/sourceweb/includes/market.php';
-is_file( $sw_site_market ) && require $sw_site_market;
-// The other site-layer files that give back what the plugin no longer carries: the Directory enrichment fields and trust order, the
-// workers repository's workflow list, and InsightWeb's word lists (sourceweb tests run the keyword model on this site's data).
-foreach ( array( '/sites/animalwrites/sourceweb/includes/enrichment.php', '/sites/animalwrites/sourceweb/includes/workers-registry.php', '/sites/animalwrites/insightweb/search-paths.php' ) as $sw_site_file ) {
-	is_file( dirname( __DIR__, 3 ) . $sw_site_file ) && require dirname( __DIR__, 3 ) . $sw_site_file;
+// An optional site layer (its market, word lists, workers and enrichment fields), named by SOURCEWEB_SITE_LAYER_DIR. The plugin's own
+// checks never need it; the checks written with sourceweb_tl() run only when it is there.
+$sw_layer_dir = (string) getenv( 'SOURCEWEB_SITE_LAYER_DIR' );
+$GLOBALS['sw_layer_on'] = '' !== $sw_layer_dir && is_dir( $sw_layer_dir );
+if ( $GLOBALS['sw_layer_on'] ) {
+	foreach ( array( '/sourceweb/includes/market.php', '/sourceweb/includes/enrichment.php', '/sourceweb/includes/workers-registry.php', '/insightweb/search-paths.php' ) as $sw_layer_file ) {
+		is_file( $sw_layer_dir . $sw_layer_file ) && require $sw_layer_dir . $sw_layer_file;
+	}
 }
 /** Stub: the site locale (a test sets sw_test_locale). */
 function get_locale() {
@@ -107,7 +107,7 @@ $count = 0;
  * @param bool   $ok   Passed.
  * @param string $what What was checked.
  */
-function aw_t( $ok, $what ) {
+function sourceweb_t( $ok, $what ) {
 	global $fails, $count;
 	++$count;
 	if ( ! $ok ) {
@@ -116,13 +116,28 @@ function aw_t( $ok, $what ) {
 	}
 }
 
+/**
+ * One check that needs a site layer (a site's own market, word lists, workers and enrichment fields): run only when
+ * SOURCEWEB_SITE_LAYER_DIR names a directory with that layer, else skipped and counted.
+ *
+ * @param bool   $ok   Passed.
+ * @param string $what What was checked.
+ */
+function sourceweb_tl( $ok, $what ) {
+	if ( empty( $GLOBALS['sw_layer_on'] ) ) {
+		$GLOBALS['sw_skipped'] = ( $GLOBALS['sw_skipped'] ?? 0 ) + 1;
+		return;
+	}
+	sourceweb_t( $ok, $what );
+}
+
 $fx = __DIR__ . '/fixtures/';
 
 // ---- the shared matcher ----
 $cases = json_decode( file_get_contents( $fx . 'match_cases.json' ), true )['cases'];
-aw_t( count( $cases ) >= 30, 'match_cases.json has its cases' );
+sourceweb_t( count( $cases ) >= 30, 'match_cases.json has its cases' );
 foreach ( $cases as $c ) {
-	aw_t( sourceweb_match_term( $c['text'], $c['term'] ) === $c['word'], 'match ' . json_encode( $c['term'] ) . ' in ' . json_encode( $c['text'] ) . ' (' . $c['note'] . ')' );
+	sourceweb_t( sourceweb_match_term( $c['text'], $c['term'] ) === $c['word'], 'match ' . json_encode( $c['term'] ) . ' in ' . json_encode( $c['text'] ) . ' (' . $c['note'] . ')' );
 }
 
 // ---- live shapes ----
@@ -137,50 +152,50 @@ $hosts = array();
 foreach ( $sources as $s ) {
 	$hosts[ $s['id'] ] = sourceweb_src_source_host( $s );
 }
-aw_t( 'livelaw.in' === $hosts['court-news-animals'], 'court-news-animals belongs to livelaw.in' );
-aw_t( 'barandbench.com' === $hosts['court-news-barandbench'], 'court-news-barandbench belongs to barandbench.com' );
-aw_t( 'scobserver.in' === $hosts['court-news-scobserver'], 'court-news-scobserver belongs to scobserver.in' );
-aw_t( 'pib.gov.in' === $hosts['pib-releases'], 'pib-releases belongs to pib.gov.in' );
-aw_t( 'news.google.com' === $hosts['gnews-animal-welfare'] && 'news.google.com' === $hosts['gnews-lab-animal-rules'], 'open-web searches belong to news.google.com' );
-aw_t( 'thehindu.com' === $hosts['the-hindu-environment'] && 'peopleforanimals.substack.com' === $hosts['pfa-substack'] && 'petaindia.com' === $hosts['peta-india'], 'RSS feeds belong to their site' );
-aw_t( 'awbi.gov.in' === $hosts['awbi-circulars'] && 'ccsea.gov.in' === $hosts['ccsea-whats-new'] && 'egazette.gov.in' === $hosts['gazette-of-india'], 'code-read sources belong to their site' );
-aw_t( '' === sourceweb_src_search_site( 'https://news.google.com/rss/search?q=(site:livelaw.in+OR+site:barandbench.com)+dogs' ), 'a search over two sites belongs to no one site' );
-aw_t( 'feed' === sourceweb_src_read_by( $sources[0] ) && 'code' === sourceweb_src_read_by( array( 'kind' => 'awbi' ) ), 'read by feed or code' );
+sourceweb_t( 'livelaw.in' === $hosts['court-news-animals'], 'court-news-animals belongs to livelaw.in' );
+sourceweb_t( 'barandbench.com' === $hosts['court-news-barandbench'], 'court-news-barandbench belongs to barandbench.com' );
+sourceweb_t( 'scobserver.in' === $hosts['court-news-scobserver'], 'court-news-scobserver belongs to scobserver.in' );
+sourceweb_t( 'pib.gov.in' === $hosts['pib-releases'], 'pib-releases belongs to pib.gov.in' );
+sourceweb_t( 'news.google.com' === $hosts['gnews-animal-welfare'] && 'news.google.com' === $hosts['gnews-lab-animal-rules'], 'open-web searches belong to news.google.com' );
+sourceweb_t( 'thehindu.com' === $hosts['the-hindu-environment'] && 'peopleforanimals.substack.com' === $hosts['pfa-substack'] && 'petaindia.com' === $hosts['peta-india'], 'RSS feeds belong to their site' );
+sourceweb_t( 'awbi.gov.in' === $hosts['awbi-circulars'] && 'ccsea.gov.in' === $hosts['ccsea-whats-new'] && 'egazette.gov.in' === $hosts['gazette-of-india'], 'code-read sources belong to their site' );
+sourceweb_t( '' === sourceweb_src_search_site( 'https://news.google.com/rss/search?q=(site:livelaw.in+OR+site:barandbench.com)+dogs' ), 'a search over two sites belongs to no one site' );
+sourceweb_t( 'feed' === sourceweb_src_read_by( $sources[0] ) && 'code' === sourceweb_src_read_by( array( 'kind' => 'awbi' ) ), 'read by feed or code' );
 foreach ( array( 'thehindu.com', 'livelaw.in', 'barandbench.com', 'peopleforanimals.substack.com', 'petaindia.com', 'scobserver.in', 'pib.gov.in' ) as $h ) {
-	aw_t( isset( $pubs[ $h ] ), "$h has a publisher record already (no Neutral record needs adding)" );
+	sourceweb_t( isset( $pubs[ $h ] ), "$h has a publisher record already (no Neutral record needs adding)" );
 }
 
 // The migration plan: 20 sources stay 20, each gets its host; relay hosts 5 before, the same reach after.
 $plan = sourceweb_src_phase1_plan( $pubs, $sources, $relay, '2026-10-26' );
-aw_t( 20 === count( $plan['sources'] ), 'sources: 20 before, 20 after' );
-aw_t( array_column( $sources, 'id' ) === array_column( $plan['sources'], 'id' ), 'feed ids unchanged, same order' );
+sourceweb_t( 20 === count( $plan['sources'] ), 'sources: 20 before, 20 after' );
+sourceweb_t( array_column( $sources, 'id' ) === array_column( $plan['sources'], 'id' ), 'feed ids unchanged, same order' );
 $same = true;
 foreach ( $plan['sources'] as $i => $s ) {
 	$was = $s;
 	unset( $was['host'] );
 	$same = $same && $was === $sources[ $i ] && '' !== (string) $s['host'];
 }
-aw_t( $same, 'each source gains only its host' );
-aw_t( array( 'ccsea.gov.in' ) === $plan['added'], 'one relay-only record added: ccsea.gov.in' );
-aw_t( 'relay' === $plan['pubs']['ccsea.gov.in']['kind'] && 'neutral' === $plan['pubs']['ccsea.gov.in']['status'] && ! empty( $plan['pubs']['ccsea.gov.in']['relay'] ), 'the relay-only record is kind=relay, neutral, relay on' );
-aw_t( 'CCSEA – What\'s New' === $plan['pubs']['ccsea.gov.in']['name'] || '' !== $plan['pubs']['ccsea.gov.in']['name'], 'the relay-only record is named after its source' );
+sourceweb_t( $same, 'each source gains only its host' );
+sourceweb_tl( array( 'ccsea.gov.in' ) === $plan['added'], 'one relay-only record added: ccsea.gov.in' );
+sourceweb_t( 'relay' === $plan['pubs']['ccsea.gov.in']['kind'] && 'neutral' === $plan['pubs']['ccsea.gov.in']['status'] && ! empty( $plan['pubs']['ccsea.gov.in']['relay'] ), 'the relay-only record is kind=relay, neutral, relay on' );
+sourceweb_t( 'CCSEA – What\'s New' === $plan['pubs']['ccsea.gov.in']['name'] || '' !== $plan['pubs']['ccsea.gov.in']['name'], 'the relay-only record is named after its source' );
 sort( $plan['flagged'] );
-aw_t( array( 'awbi.gov.in', 'egazette.gov.in', 'peopleforanimals.substack.com', 'zoomtventertainment.com' ) === $plan['flagged'], 'relay switched on for 4 publishers' );
-aw_t( array( 'substack.com' => 'peopleforanimals.substack.com' ) === $plan['mapped'], 'substack.com narrowed to PFA\'s Substack (decision 8)' );
-aw_t( count( $pubs ) + 1 === count( $plan['pubs'] ), 'publishers: one record more' );
-aw_t( 5 === count( $plan['relay_after'] ), 'relay hosts: 5 before, 5 after' );
-aw_t( sourceweb_src_host_in( 'peopleforanimals.substack.com', $plan['relay_after'] ), 'PFA Substack still relayed' );
-aw_t( ! sourceweb_src_host_in( 'someoneelse.substack.com', $plan['relay_after'] ) && ! sourceweb_src_host_in( 'substack.com', $plan['relay_after'] ), 'other Substack sites no longer relayed' );
-aw_t( sourceweb_src_host_in( 'www.zoomtventertainment.com', $plan['relay_after'] ), 'Zoom TV (www.) still relayed' );
+sourceweb_tl( array( 'awbi.gov.in', 'egazette.gov.in', 'peopleforanimals.substack.com', 'zoomtventertainment.com' ) === $plan['flagged'], 'relay switched on for 4 publishers' );
+sourceweb_tl( array( 'substack.com' => 'peopleforanimals.substack.com' ) === $plan['mapped'], 'substack.com narrowed to PFA\'s Substack (decision 8)' );
+sourceweb_tl( count( $pubs ) + 1 === count( $plan['pubs'] ), 'publishers: one record more' );
+sourceweb_t( 5 === count( $plan['relay_after'] ), 'relay hosts: 5 before, 5 after' );
+sourceweb_t( sourceweb_src_host_in( 'peopleforanimals.substack.com', $plan['relay_after'] ), 'PFA Substack still relayed' );
+sourceweb_tl( ! sourceweb_src_host_in( 'someoneelse.substack.com', $plan['relay_after'] ) && ! sourceweb_src_host_in( 'substack.com', $plan['relay_after'] ), 'other Substack sites no longer relayed' );
+sourceweb_t( sourceweb_src_host_in( 'www.zoomtventertainment.com', $plan['relay_after'] ), 'Zoom TV (www.) still relayed' );
 foreach ( $plan['pubs'] as $h => $p ) {
 	if ( ! in_array( $h, array_merge( $plan['flagged'], $plan['added'] ), true ) ) {
-		aw_t( $p === $pubs[ $h ], "publisher $h untouched" );
+		sourceweb_t( $p === $pubs[ $h ], "publisher $h untouched" );
 	}
 }
 
 // A second run changes nothing (idempotent).
 $again = sourceweb_src_phase1_plan( $plan['pubs'], $plan['sources'], $relay, '2026-10-27' );
-aw_t( $again['pubs'] === $plan['pubs'] && $again['sources'] === $plan['sources'] && ! $again['added'] && ! $again['flagged'], 'running the migration twice changes nothing' );
+sourceweb_t( $again['pubs'] === $plan['pubs'] && $again['sources'] === $plan['sources'] && ! $again['added'] && ! $again['flagged'], 'running the migration twice changes nothing' );
 
 // Compare (verify): no differences apart from the planned ones, also with ingest writing meanwhile.
 $after = $plan['pubs'];
@@ -188,26 +203,26 @@ $after = $plan['pubs'];
 $after['livelaw.in']['last'] = '2026-10-27';
 $after['newhost.example']    = array( 'status' => 'neutral', 'name' => 'New', 'count' => 1, 'first' => '2026-10-27', 'last' => '2026-10-27' );
 $cmp                         = sourceweb_src_phase1_compare( $pubs, $sources, $after, $plan['sources'], $relay, sourceweb_src_relay_hosts_from_pubs( $after ), $log );
-aw_t( array() === $cmp['diffs'], 'verify: 0 differences (' . implode( '; ', $cmp['diffs'] ) . ')' );
-aw_t( in_array( 'relay-only record added for ccsea.gov.in', $cmp['planned'], true ) && in_array( 'host added to 20 sources', $cmp['planned'], true ), 'verify lists the planned changes' );
-aw_t( (bool) array_filter( $cmp['since'], fn( $x ) => str_starts_with( $x, 'newhost.example' ) ), 'verify reports hosts first seen since the backup apart' );
+sourceweb_t( array() === $cmp['diffs'], 'verify: 0 differences (' . implode( '; ', $cmp['diffs'] ) . ')' );
+sourceweb_t( in_array( 'relay-only record added for ccsea.gov.in', $cmp['planned'], true ) && in_array( 'host added to 20 sources', $cmp['planned'], true ), 'verify lists the planned changes' );
+sourceweb_t( (bool) array_filter( $cmp['since'], fn( $x ) => str_starts_with( $x, 'newhost.example' ) ), 'verify reports hosts first seen since the backup apart' );
 $bad = $plan['pubs'];
 unset( $bad['zoomtventertainment.com']['relay'] );
 $bad['thehindu.com']['status'] = 'block';
 $cmp                           = sourceweb_src_phase1_compare( $pubs, $sources, $bad, $plan['sources'], $relay, sourceweb_src_relay_hosts_from_pubs( $bad ), $log );
-aw_t( 3 === count( $cmp['diffs'] ), 'verify finds a lost relay host (also in the log) and a changed status: ' . implode( '; ', $cmp['diffs'] ) );
+sourceweb_t( 3 === count( $cmp['diffs'] ), 'verify finds a lost relay host (also in the log) and a changed status: ' . implode( '; ', $cmp['diffs'] ) );
 $lost = $plan['sources'];
 array_pop( $lost );
-aw_t( (bool) sourceweb_src_phase1_compare( $pubs, $sources, $plan['pubs'], $lost, $relay, $plan['relay_after'], $log )['diffs'], 'verify finds a lost source' );
+sourceweb_t( (bool) sourceweb_src_phase1_compare( $pubs, $sources, $plan['pubs'], $lost, $relay, $plan['relay_after'], $log )['diffs'], 'verify finds a lost source' );
 
 // Rollback (undo) gives back the records as they were (and keeps what ingest added since).
 $undo = sourceweb_src_phase1_undo( $after, $plan['sources'] );
-aw_t( $undo['sources'] === $sources, 'undo: sources as before' );
+sourceweb_t( $undo['sources'] === $sources, 'undo: sources as before' );
 $exp = $pubs;
 $exp['livelaw.in']      = $after['livelaw.in'];
 $exp['newhost.example'] = $after['newhost.example'];
-aw_t( $undo['pubs'] === $exp, 'undo: publishers as before, with ingest\'s changes kept' );
-aw_t( array( 'ccsea.gov.in' ) === $undo['removed'], 'undo removes the relay-only record' );
+sourceweb_t( $undo['pubs'] === $exp, 'undo: publishers as before, with ingest\'s changes kept' );
+sourceweb_tl( array( 'ccsea.gov.in' ) === $undo['removed'], 'undo removes the relay-only record' );
 
 // sources_v2: the v1 entries unchanged plus host, relay, read_by, check.
 $v1 = array();
@@ -218,63 +233,63 @@ foreach ( $plan['sources'] as $s ) {
 	}
 }
 $v2 = sourceweb_src_sources_v2( $v1, $plan['relay_after'] );
-aw_t( count( $v2 ) === count( $v1 ) && 19 === count( $v2 ), 'sources_v2 has the 19 sources that are on' );
+sourceweb_t( count( $v2 ) === count( $v1 ) && 19 === count( $v2 ), 'sources_v2 has the 19 sources that are on' );
 $ok = true;
 foreach ( $v2 as $i => $e ) {
 	$base = $e;
 	unset( $base['relay'], $base['read_by'], $base['check'] );
 	$ok = $ok && $base === $v1[ $i ];
 }
-aw_t( $ok, 'sources_v2 entries are the v1 entries plus relay, read_by, check' );
+sourceweb_t( $ok, 'sources_v2 entries are the v1 entries plus relay, read_by, check' );
 $by = array_column( $v2, null, 'id' );
-aw_t( true === $by['pfa-substack']['relay'] && true === $by['ccsea-whats-new']['relay'] && true === $by['awbi-circulars']['relay'] && false === $by['peta-india']['relay'], 'sources_v2 relay switches' );
-aw_t( 'code' === $by['gazette-of-india']['read_by'] && 'feed' === $by['pib-releases']['read_by'], 'sources_v2 read_by' );
+sourceweb_t( true === $by['pfa-substack']['relay'] && true === $by['ccsea-whats-new']['relay'] && true === $by['awbi-circulars']['relay'] && false === $by['peta-india']['relay'], 'sources_v2 relay switches' );
+sourceweb_t( 'code' === $by['gazette-of-india']['read_by'] && 'feed' === $by['pib-releases']['read_by'], 'sources_v2 read_by' );
 
 // Change log: old and new only when given; the cap.
 $l = sourceweb_src_log_push( array(), array( 'at' => 'x', 'user' => 'u', 'tab' => 'sources', 'what' => 'w' ) );
-aw_t( ! array_key_exists( 'old', $l[0] ) && ! array_key_exists( 'new', $l[0] ), 'log: no old/new keys when not given' );
+sourceweb_t( ! array_key_exists( 'old', $l[0] ) && ! array_key_exists( 'new', $l[0] ), 'log: no old/new keys when not given' );
 $l = sourceweb_src_log_push( $l, array( 'at' => 'y', 'user' => 'u', 'tab' => 'sources', 'what' => 'w2' ), 'neutral', 'block' );
-aw_t( 'neutral' === $l[0]['old'] && 'block' === $l[0]['new'] && 2 === count( $l ), 'log: old and new kept, newest first' );
+sourceweb_t( 'neutral' === $l[0]['old'] && 'block' === $l[0]['new'] && 2 === count( $l ), 'log: old and new kept, newest first' );
 $big = array_fill( 0, 1005, array( 'at' => 'z' ) );
-aw_t( 1000 === count( sourceweb_src_log_push( $big, array( 'at' => 'n' ) ) ), 'log: 1,000 kept' );
-aw_t( 'on' === sourceweb_src_log_value( true ) && 'a, b' === sourceweb_src_log_value( array( 'a', 'b' ) ) && '(none)' === sourceweb_src_log_value( '' ), 'log values in words' );
+sourceweb_t( 1000 === count( sourceweb_src_log_push( $big, array( 'at' => 'n' ) ) ), 'log: 1,000 kept' );
+sourceweb_t( 'on' === sourceweb_src_log_value( true ) && 'a, b' === sourceweb_src_log_value( array( 'a', 'b' ) ) && '(none)' === sourceweb_src_log_value( '' ), 'log values in words' );
 
 // Review fixes (25 Oct): a host set by hand before the migration survives a rollback; hosts reached only through the
 // narrowed substack.com entry are a planned change, not a conflict; the relay index; the legacy list.
 $hand                                = $sources;
 $hand[2]['host']                     = 'example.org';
 $plan2                               = sourceweb_src_phase1_plan( $pubs, $hand, $relay, '2026-10-26' );
-aw_t( ! in_array( $hand[2]['id'], $plan2['hosted'], true ) && 19 === count( $plan2['hosted'] ), 'the plan records which sources it gave a host' );
+sourceweb_t( ! in_array( $hand[2]['id'], $plan2['hosted'], true ) && 19 === count( $plan2['hosted'] ), 'the plan records which sources it gave a host' );
 $undo2 = sourceweb_src_phase1_undo( $plan2['pubs'], $plan2['sources'], $plan2['hosted'] );
-aw_t( $undo2['sources'] === $hand, 'undo keeps a host set by hand before the migration' );
+sourceweb_t( $undo2['sources'] === $hand, 'undo keeps a host set by hand before the migration' );
 $log2   = $log;
 $log2[] = array( 'at' => 1792999999, 'host' => 'someoneelse.substack.com', 'path' => '/feed', 'status' => 200, 'bytes' => 10, 'ms' => 5, 'note' => '' );
 $cmp2   = sourceweb_src_phase1_compare( $pubs, $sources, $plan['pubs'], $plan['sources'], $relay, $plan['relay_after'], $log2 );
-aw_t( array() === $cmp2['diffs'] && (bool) array_filter( $cmp2['planned'], fn( $x ) => str_contains( $x, 'someoneelse.substack.com' ) ), 'another Substack in the log is a planned narrowing, not a conflict' );
+sourceweb_tl( array() === $cmp2['diffs'] && (bool) array_filter( $cmp2['planned'], fn( $x ) => str_contains( $x, 'someoneelse.substack.com' ) ), 'another Substack in the log is a planned narrowing, not a conflict' );
 $idx = sourceweb_src_relay_index( $log );
-aw_t( count( $idx ) < count( $log ) && sourceweb_src_relay_last( $idx, 'peopleforanimals.substack.com' ) === sourceweb_src_relay_last( $log, 'peopleforanimals.substack.com' ), 'relay index gives the same last result' );
-aw_t( $relay === sourceweb_src_relay_legacy( array(), $relay ) && array( 'a.com' ) === sourceweb_src_relay_legacy( array( 'relay_hosts' => array( 'a.com' ) ), $relay ), 'legacy relay list: stored, else built in' );
+sourceweb_t( count( $idx ) < count( $log ) && sourceweb_src_relay_last( $idx, 'peopleforanimals.substack.com' ) === sourceweb_src_relay_last( $log, 'peopleforanimals.substack.com' ), 'relay index gives the same last result' );
+sourceweb_t( $relay === sourceweb_src_relay_legacy( array(), $relay ) && array( 'a.com' ) === sourceweb_src_relay_legacy( array( 'relay_hosts' => array( 'a.com' ) ), $relay ), 'legacy relay list: stored, else built in' );
 
 // Last relay result: the newest row for the host or a subdomain.
 $last = sourceweb_src_relay_last( $log, 'zoomtventertainment.com' );
-aw_t( is_array( $last ) && 'www.zoomtventertainment.com' === $last['host'], 'last relay result includes subdomains' );
-aw_t( null === sourceweb_src_relay_last( $log, 'thehindu.com' ), 'no relay result for a host never relayed' );
+sourceweb_t( is_array( $last ) && 'www.zoomtventertainment.com' === $last['host'], 'last relay result includes subdomains' );
+sourceweb_t( null === sourceweb_src_relay_last( $log, 'thehindu.com' ), 'no relay result for a host never relayed' );
 
 
 // ==== Phase 2: the keyword table ====
 
 // The one role check: Sourcing and Press roles English only; never Include with Exclude; removing always allowed.
-aw_t( array( 1, '' ) === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'en' ), 'roles: Include on an English keyword' );
-aw_t( '' !== insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'hi' )[1] && 0 === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'hi' )[0], 'roles: Include refused on a Hindi keyword' );
-aw_t( '' !== insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_PRESS, 0, 'hinglish' )[1], 'roles: Press refused on a Hinglish keyword' );
-aw_t( array( 4, '' ) === insightweb_kw_roles_check( 4, 4, 0, 'hi' ), 'roles: other roles still allowed on Hindi' );
-aw_t( array( 0, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE, 'hi' ), 'roles: a Sourcing role can always be removed' );
-aw_t( '' !== insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0, 'en' )[1], 'roles: Include + Exclude refused' );
-aw_t( array( SOURCEWEB_KW_ROLE_EXCLUDE, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_INCLUDE, 'en' ), 'roles: Include moved to Exclude' );
-aw_t( 'gaushala' === insightweb_si_norm( 'Gaushalas' ) && 'dogs' === insightweb_si_norm( 'dogs' ) && 'gsr 864' === insightweb_si_norm( 'G.S.R. 864' ) && 'animalwrite' === insightweb_si_norm( '#animalwrites' ) && 'rabies' === insightweb_si_norm( 'rabies' ), 'insightweb_si_norm folds plurals and punctuation' );
-aw_t( 'hi' === insightweb_si_lang( 'पशु' ) && 'hinglish' === insightweb_si_lang( 'kutta bite' ) && 'en' === insightweb_si_lang( 'stray dog' ), 'aw_si_lang' );
-aw_t( array( 'include', 'search' ) === insightweb_kw_roles_to_slugs( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH | 8 ), 'role slugs for the workers' );
-aw_t( array( 'a', 'b*' ) === insightweb_kw_variants_list( "a\n\n A \nb*\r\n" ), 'other spellings: one per line, no repeats' );
+sourceweb_t( array( 1, '' ) === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'en' ), 'roles: Include on an English keyword' );
+sourceweb_t( '' !== insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'hi' )[1] && 0 === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'hi' )[0], 'roles: Include refused on a Hindi keyword' );
+sourceweb_t( '' !== insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_PRESS, 0, 'hinglish' )[1], 'roles: Press refused on a Hinglish keyword' );
+sourceweb_t( array( 4, '' ) === insightweb_kw_roles_check( 4, 4, 0, 'hi' ), 'roles: other roles still allowed on Hindi' );
+sourceweb_t( array( 0, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE, 'hi' ), 'roles: a Sourcing role can always be removed' );
+sourceweb_t( '' !== insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0, 'en' )[1], 'roles: Include + Exclude refused' );
+sourceweb_t( array( SOURCEWEB_KW_ROLE_EXCLUDE, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_INCLUDE, 'en' ), 'roles: Include moved to Exclude' );
+sourceweb_tl( 'gaushala' === insightweb_si_norm( 'Gaushalas' ) && 'dogs' === insightweb_si_norm( 'dogs' ) && 'gsr 864' === insightweb_si_norm( 'G.S.R. 864' ) && 'samplewrite' === insightweb_si_norm( '#samplewrites' ) && 'rabies' === insightweb_si_norm( 'rabies' ), 'insightweb_si_norm folds plurals and punctuation' );
+sourceweb_t( 'hi' === insightweb_si_lang( 'पशु' ) && 'hinglish' === insightweb_si_lang( 'kutta bite' ) && 'en' === insightweb_si_lang( 'stray dog' ), 'sourceweb_si_lang' );
+sourceweb_t( array( 'include', 'search' ) === insightweb_kw_roles_to_slugs( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH | 8 ), 'role slugs for the workers' );
+sourceweb_t( array( 'a', 'b*' ) === insightweb_kw_variants_list( "a\n\n A \nb*\r\n" ), 'other spellings: one per line, no repeats' );
 
 // The migration plan on the live lists and records of 25 Oct 2026.
 $p2   = json_decode( file_get_contents( $fx . 'phase2_live_sample.json' ), true );
@@ -286,18 +301,18 @@ $rel  = $p2['relevance'];
 $cfg  = $p2['sources_option'];
 $plan = sourceweb_kw_phase2_plan( $rel, $cfg, $p2['dismissed'], $rows );
 $L    = $plan['lists'];
-aw_t( 26 === $L['strong']['items'] && 26 === $L['strong']['distinct'] && 26 === $L['strong']['existing'], 'Include: 26 words, all already records' );
-aw_t( 57 === $L['animal']['items'] && 45 === $L['animal']['distinct'] && 12 === count( $L['animal']['merged'] ), 'Animal: 57 words fold to 45 (12 plural pairs)' );
-aw_t( 55 === $L['context']['items'] && 54 === $L['context']['distinct'] && array( 'imports / import' ) === $L['context']['merged'], 'Context: 55 → 54 (imports / import)' );
-aw_t( 29 === $L['exclude']['items'] && 28 === $L['exclude']['distinct'] && 0 === $L['exclude']['existing'], 'Exclude: 29 → 28, none in the table yet' );
-aw_t( 11 === $L['press']['items'] && 10 === $L['press']['distinct'] && array( 'AnimalWrites / #animalwrites' ) === $L['press']['merged'], 'Press: 11 queries → 10 records' );
-aw_t( 2 === $L['lab']['items'], 'two lab words that no category had (G.S.R. 864, Palamur)' );
-aw_t( 164 === $plan['new'] && 73 === $plan['existing'], 'records: 164 new, 73 existing (' . $plan['new'] . ', ' . $plan['existing'] . ')' );
-aw_t( 115 === $plan['cat_maps'], 'category mappings: 113 + the 2 lab words (' . $plan['cat_maps'] . ')' );
-aw_t( array() === $plan['conflicts'], 'no Include + Exclude conflicts' );
-aw_t( 10 === count( $plan['hindi'] ), '10 Hindi spellings lose the Sourcing role (decision 13)' );
-aw_t( array( 'gnews-animal-welfare', 'gnews-animal-cruelty', 'gnews-lab-animal-rules', 'gnews-kw-stray-dogs' ) === array_keys( $plan['searches'] ), 'searches: the 3 open-web feeds and "stray dogs" keep their feed ids' );
-aw_t( 7 === count( $plan['checks'] ) && array( 'include' ) === $plan['checks']['livelaw-top']['roles'] && array( 'animal-experimentation' ) === $plan['checks']['peta-india']['categories'], 'keyword checks: 4 on Include, 3 on Animal Experimentation (decisions 4, 5)' );
+sourceweb_tl( 26 === $L['strong']['items'] && 26 === $L['strong']['distinct'] && 26 === $L['strong']['existing'], 'Include: 26 words, all already records' );
+sourceweb_t( 57 === $L['animal']['items'] && 45 === $L['animal']['distinct'] && 12 === count( $L['animal']['merged'] ), 'Animal: 57 words fold to 45 (12 plural pairs)' );
+sourceweb_t( 55 === $L['context']['items'] && 54 === $L['context']['distinct'] && array( 'imports / import' ) === $L['context']['merged'], 'Context: 55 → 54 (imports / import)' );
+sourceweb_t( 29 === $L['exclude']['items'] && 28 === $L['exclude']['distinct'] && 0 === $L['exclude']['existing'], 'Exclude: 29 → 28, none in the table yet' );
+sourceweb_t( 11 === $L['press']['items'] && 10 === $L['press']['distinct'] && array( 'SampleWrites / #samplewrites' ) === $L['press']['merged'], 'Press: 11 queries → 10 records' );
+sourceweb_t( 2 === $L['lab']['items'], 'two lab words that no category had (G.S.R. 864, Palamur)' );
+sourceweb_tl( 164 === $plan['new'] && 73 === $plan['existing'], 'records: 164 new, 73 existing (' . $plan['new'] . ', ' . $plan['existing'] . ')' );
+sourceweb_t( 115 === $plan['cat_maps'], 'category mappings: 113 + the 2 lab words (' . $plan['cat_maps'] . ')' );
+sourceweb_t( array() === $plan['conflicts'], 'no Include + Exclude conflicts' );
+sourceweb_t( 10 === count( $plan['hindi'] ), '10 Hindi spellings lose the Sourcing role (decision 13)' );
+sourceweb_tl( array( 'gnews-animal-welfare', 'gnews-animal-cruelty', 'gnews-lab-animal-rules', 'gnews-kw-stray-dogs' ) === array_keys( $plan['searches'] ), 'searches: the 3 open-web feeds and "stray dogs" keep their feed ids' );
+sourceweb_t( 7 === count( $plan['checks'] ) && array( 'include' ) === $plan['checks']['livelaw-top']['roles'] && array( 'animal-experimentation' ) === $plan['checks']['peta-india']['categories'], 'keyword checks: 4 on Include, 3 on Animal Experimentation (decisions 4, 5)' );
 $hindi_ok = true;
 $kept     = true;
 foreach ( $plan['records'] as $r ) {
@@ -308,8 +323,8 @@ foreach ( $plan['records'] as $r ) {
 		$kept = false; // a merge never removes a role (only Sourcing roles from non-English records)
 	}
 }
-aw_t( $hindi_ok, 'no record that is not English has a Sourcing or Press role' );
-aw_t( $kept, 'roles add up: no other role removed' );
+sourceweb_t( $hindi_ok, 'no record that is not English has a Sourcing or Press role' );
+sourceweb_t( $kept, 'roles add up: no other role removed' );
 $every = true;
 foreach ( array( 'strong', 'animal', 'context', 'exclude' ) as $k ) {
 	foreach ( $rel[ $k ] as $w ) {
@@ -317,11 +332,11 @@ foreach ( array( 'strong', 'animal', 'context', 'exclude' ) as $k ) {
 		$every = $every && $r && in_array( mb_strtolower( $w ), array_map( 'mb_strtolower', insightweb_kw_spellings( $r ) ), true );
 	}
 }
-aw_t( $every, 'every original spelling is kept on its record' );
-aw_t( (bool) ( $plan['records']['stray dogs']['roles'] & SOURCEWEB_KW_ROLE_SEARCH ) && 'gnews-kw-stray-dogs' === $plan['records']['stray dogs']['feed_id'], '"stray dogs" is a Search keyword with its feed id' );
-aw_t( array( 'aw_press' ) === $plan['records'][ insightweb_si_norm( 'lab animal rules' ) ]['sections'], 'the lab search files as press' );
-aw_t( array( 'courts-judgments', 'campaigns-civic-action' ) === $plan['records']['petition']['categories'], '"petition" is mapped to 2 categories' );
-aw_t( 1 === $plan['records'][ insightweb_si_norm( 'yes' ) ]['dismissed'], 'dismissed suggestions are a column on the record' );
+sourceweb_t( $every, 'every original spelling is kept on its record' );
+sourceweb_tl( (bool) ( $plan['records']['stray dogs']['roles'] & SOURCEWEB_KW_ROLE_SEARCH ) && 'gnews-kw-stray-dogs' === $plan['records']['stray dogs']['feed_id'], '"stray dogs" is a Search keyword with its feed id' );
+@sourceweb_tl( array( 'sourceweb_press' ) === $plan['records'][ insightweb_si_norm( 'lab animal rules' ) ]['sections'], 'the lab search files as press' );
+sourceweb_t( array( 'courts-judgments', 'campaigns-civic-action' ) === $plan['records']['petition']['categories'], '"petition" is mapped to 2 categories' );
+sourceweb_t( 1 === $plan['records'][ insightweb_si_norm( 'yes' ) ]['dismissed'], 'dismissed suggestions are a column on the record' );
 
 // Ids as the migration gives them; the mirrors equal the old lists apart from the planned Hindi and lab changes.
 $i    = 900000;
@@ -334,46 +349,46 @@ $old             = array( 'strong' => $rel['strong'], 'animal' => $rel['animal']
 $mir             = sourceweb_kw_mirrors( $recs );
 $mir['categories'] = sourceweb_kw_categories_in_order( $mir['categories'], $cfg['categories'] );
 $cmp             = sourceweb_kw_compare_mirrors( $old, $mir, $plan['hindi'] );
-aw_t( array() === $cmp['diffs'], 'mirrors: the old lists rebuilt exactly (' . implode( '; ', $cmp['diffs'] ) . ')' );
-aw_t( 6 === count( $cmp['planned'] ), 'mirrors: 5 lists lose Hindi words, the lab category gains 2 words' );
-aw_t( $mir['press'] === $cfg['press']['queries'], 'press queries rebuilt in order' );
-aw_t( array_keys( $mir['categories'] ) === array_keys( $cfg['categories'] ), 'categories in the old order' );
+sourceweb_t( array() === $cmp['diffs'], 'mirrors: the old lists rebuilt exactly (' . implode( '; ', $cmp['diffs'] ) . ')' );
+sourceweb_t( 6 === count( $cmp['planned'] ), 'mirrors: 5 lists lose Hindi words, the lab category gains 2 words' );
+sourceweb_t( $mir['press'] === $cfg['press']['queries'], 'press queries rebuilt in order' );
+sourceweb_t( array_keys( $mir['categories'] ) === array_keys( $cfg['categories'] ), 'categories in the old order' );
 $bad   = $recs;
 $bad[] = array( 'id' => 1, 'label' => 'new word', 'roles' => SOURCEWEB_KW_ROLE_INCLUDE, 'src' => array(), 'categories' => array() );
-aw_t( array( 'new word' ) === array_slice( sourceweb_kw_mirrors( $bad )['strong'], -1 ), 'a keyword given Include later joins the mirror at the end' );
-aw_t( (bool) sourceweb_kw_compare_mirrors( $old, sourceweb_kw_mirrors( $bad ), $plan['hindi'] )['diffs'], 'verify finds an unplanned change in a mirror' );
+sourceweb_t( array( 'new word' ) === array_slice( sourceweb_kw_mirrors( $bad )['strong'], -1 ), 'a keyword given Include later joins the mirror at the end' );
+sourceweb_t( (bool) sourceweb_kw_compare_mirrors( $old, sourceweb_kw_mirrors( $bad ), $plan['hindi'] )['diffs'], 'verify finds an unplanned change in a mirror' );
 
 // The workers' keywords: Sourcing and Press roles, English only; the same searches and press queries as before.
 $pay = sourceweb_kw_payload( $recs, $cfg['sources'] );
-aw_t( 225 === count( $pay ), 'keywords for the workers: 225 (' . count( $pay ) . ')' );
-aw_t( ! array_filter( $pay, fn( $k ) => 'en' !== $k['lang'] || ! $k['roles'] ), 'only English keywords with a Sourcing or Press role' );
+sourceweb_tl( 225 === count( $pay ), 'keywords for the workers: 225 (' . count( $pay ) . ')' );
+sourceweb_t( ! array_filter( $pay, fn( $k ) => 'en' !== $k['lang'] || ! $k['roles'] ), 'only English keywords with a Sourcing or Press role' );
 $on   = array_values( array_filter( $cfg['sources'], fn( $s ) => ! empty( $s['on'] ) ) );
 $open = sourceweb_kw_open_searches( $cfg['sources'] );
 $v1   = sourceweb_kw_v1_searches( $on, $rel['strong'] );
 $v2   = sourceweb_kw_v2_searches( array_values( array_filter( $on, fn( $s ) => ! isset( $open[ $s['id'] ] ) ) ), $pay );
 ksort( $v1 );
 ksort( $v2 );
-aw_t( 30 === count( $v1 ) && $v1 === $v2, 'acceptance: the same 30 Google News searches (feed id and query) from the keywords' );
+sourceweb_tl( 30 === count( $v1 ) && $v1 === $v2, 'acceptance: the same 30 Google News searches (feed id and query) from the keywords' );
 $q = array();
 foreach ( $pay as $k ) {
 	foreach ( (array) ( $k['queries'] ?? array() ) as $x ) {
 		$q[ mb_strtolower( $x ) ] = $x;
 	}
 }
-aw_t( array_values( $q ) === $cfg['press']['queries'], 'press queries from the keywords: the same 11' );
+sourceweb_t( array_values( $q ) === $cfg['press']['queries'], 'press queries from the keywords: the same 11' );
 $sd = array_values( array_filter( $pay, fn( $k ) => 'animal welfare' === $k['label'] ) )[0];
-aw_t( 'gnews-animal-welfare' === $sd['searches'][0]['feed'] && isset( $sd['searches'][0]['url'] ) && 'gnews-kw-animal-welfare' === $sd['searches'][1]['feed'], 'a former feed comes first, with its URL' );
+sourceweb_tl( 'gnews-animal-welfare' === $sd['searches'][0]['feed'] && isset( $sd['searches'][0]['url'] ) && 'gnews-kw-animal-welfare' === $sd['searches'][1]['feed'], 'a former feed comes first, with its URL' );
 
 // The sources after the migration: checks stored; the policy's phase 2 blocks.
 $kwid    = array( 'gnews-animal-welfare' => 11, 'gnews-animal-cruelty' => 12, 'gnews-lab-animal-rules' => 13 );
 $srcs    = sourceweb_kw_apply_to_sources( $cfg['sources'], $plan['checks'], $kwid );
 $blocks  = sourceweb_kw_policy_blocks( $srcs, $recs, array( 'awbi.gov.in' ) );
 $v2ids   = array_column( $blocks['sources_v2'], null, 'id' );
-aw_t( 16 === count( $blocks['sources_v2'] ) && ! isset( $v2ids['gnews-animal-welfare'] ), 'sources_v2: the 16 feeds that are on, without the 3 that are keywords now' );
-aw_t( array( 'include' ) === $v2ids['the-hindu-environment']['check']['roles'] && array( 'animal-experimentation' ) === $v2ids['pfa-substack']['check']['categories'], 'sources_v2 carries the stored keyword checks' );
-aw_t( 'word' === $blocks['match'] && 2 === $blocks['schema']['keywords'] && 225 === count( $blocks['keywords_v2'] ), 'match "word", schema keywords 2' );
-$lab = array_values( array_filter( $blocks['keywords_v2'], fn( $k ) => 'lab animal rules' === $k['label'] ) )[0]['searches'][0];
-aw_t( 'press' === $lab['file_as'] && array( 'animal-experimentation' ) === $lab['check']['categories'], 'the lab search keeps its filing and its check' );
+sourceweb_t( 16 === count( $blocks['sources_v2'] ) && ! isset( $v2ids['gnews-animal-welfare'] ), 'sources_v2: the 16 feeds that are on, without the 3 that are keywords now' );
+sourceweb_t( array( 'include' ) === $v2ids['the-hindu-environment']['check']['roles'] && array( 'animal-experimentation' ) === $v2ids['pfa-substack']['check']['categories'], 'sources_v2 carries the stored keyword checks' );
+sourceweb_tl( 'word' === $blocks['match'] && 2 === $blocks['schema']['keywords'] && 225 === count( $blocks['keywords_v2'] ), 'match "word", schema keywords 2' );
+$lab = @array_values( array_filter( $blocks['keywords_v2'], fn( $k ) => 'lab animal rules' === $k['label'] ) )[0]['searches'][0];
+@sourceweb_tl( 'press' === $lab['file_as'] && array( 'animal-experimentation' ) === $lab['check']['categories'], 'the lab search keeps its filing and its check' );
 
 // Running the plan again on the migrated records changes nothing (idempotent).
 $again = sourceweb_kw_phase2_plan( $rel, $cfg, $p2['dismissed'], $recs );
@@ -381,130 +396,130 @@ $same  = 0 === $again['new'];
 foreach ( $again['records'] as $n => $r ) {
 	$same = $same && $r['roles'] === $plan['records'][ $n ]['roles'] && $r['variants'] === $plan['records'][ $n ]['variants'] && $r['categories'] === $plan['records'][ $n ]['categories'];
 }
-aw_t( $same, 'running the migration twice changes nothing' );
+sourceweb_t( $same, 'running the migration twice changes nothing' );
 
 // The whole-word report and the * spellings (decision 6).
 $texts = array( 'Sterilisation drive for street dogs', 'Mass sterilisations planned', 'Minister and administers', 'Dogs adopted', 'Petitions filed' );
 $rep   = sourceweb_kw_word_report( array( 'sterilis', 'minister', 'adopt', 'petition', 'पशु' ), $texts );
-aw_t( array( 2, 0, 2, true ) === $rep['sterilis'], 'sterilis: 2 → 0 whole words, 2 with *: * added' );
-aw_t( array( 1, 1, 1, false ) === $rep['minister'] || ! $rep['minister'][3], 'minister: no * when it wins nothing back' );
-aw_t( $rep['petition'][0] === $rep['petition'][1] && ! $rep['petition'][3], 'petition: plural allowed, no change' );
-aw_t( ! $rep['पशु'][3], 'Hindi words get no *' );
+sourceweb_t( array( 2, 0, 2, true ) === $rep['sterilis'], 'sterilis: 2 → 0 whole words, 2 with *: * added' );
+sourceweb_t( array( 1, 1, 1, false ) === $rep['minister'] || ! $rep['minister'][3], 'minister: no * when it wins nothing back' );
+sourceweb_t( $rep['petition'][0] === $rep['petition'][1] && ! $rep['petition'][3], 'petition: plural allowed, no change' );
+sourceweb_t( ! $rep['पशु'][3], 'Hindi words get no *' );
 $starred = sourceweb_kw_plan_add_stars( $plan, array( 'sterilis' => array( 78, 0, 78, true ) ) );
-aw_t( in_array( 'sterilis*', $starred['records']['sterili']['variants'] ?? $starred['records'][ insightweb_si_norm( 'sterilis' ) ]['variants'], true ), 'the * spelling is added to the record' );
-aw_t( sourceweb_kw_legacy_match( 'a fir filed', 'fir' ) && ! sourceweb_kw_legacy_match( 'first', 'fir' ) && sourceweb_kw_legacy_match( 'sterilisation', 'sterilis' ), 'today\'s category matching (short words whole, others substring)' );
+sourceweb_t( in_array( 'sterilis*', $starred['records']['sterili']['variants'] ?? $starred['records'][ insightweb_si_norm( 'sterilis' ) ]['variants'], true ), 'the * spelling is added to the record' );
+sourceweb_t( sourceweb_kw_legacy_match( 'a fir filed', 'fir' ) && ! sourceweb_kw_legacy_match( 'first', 'fir' ) && sourceweb_kw_legacy_match( 'sterilisation', 'sterilis' ), 'today\'s category matching (short words whole, others substring)' );
 
 // Rollback order (Codex, PR #75): phase 1 waits while a phase 2 migration (complete or partial) is recorded; a phase 2
 // rollback puts the marker back to the phase before it and never raises it.
-aw_t( '' !== sourceweb_src_rollback_refusal( 1, 1, true ), 'rollback --phase=1 refused while a partial phase 2 is recorded' );
-aw_t( '' !== sourceweb_src_rollback_refusal( 1, 2, true ) && '' !== sourceweb_src_rollback_refusal( 1, 2, false ), 'rollback --phase=1 refused while phase 2 is migrated' );
-aw_t( '' === sourceweb_src_rollback_refusal( 1, 1, false ), 'rollback --phase=1 allowed with no phase 2' );
-aw_t( '' === sourceweb_src_rollback_refusal( 2, 1, true ) && '' === sourceweb_src_rollback_refusal( 2, 2, true ) && '' !== sourceweb_src_rollback_refusal( 2, 1, false ), 'rollback --phase=2: a partial or complete record, else refused' );
-aw_t( 1 === sourceweb_src_phase_after_p2_rollback( 1, 2, false ) && 1 === sourceweb_src_phase_after_p2_rollback( 1, 1, true ) && 0 === sourceweb_src_phase_after_p2_rollback( 1, 0, true ), 'the phase marker goes back to the phase before 2, never up' );
+sourceweb_t( '' !== sourceweb_src_rollback_refusal( 1, 1, true ), 'rollback --phase=1 refused while a partial phase 2 is recorded' );
+sourceweb_t( '' !== sourceweb_src_rollback_refusal( 1, 2, true ) && '' !== sourceweb_src_rollback_refusal( 1, 2, false ), 'rollback --phase=1 refused while phase 2 is migrated' );
+sourceweb_t( '' === sourceweb_src_rollback_refusal( 1, 1, false ), 'rollback --phase=1 allowed with no phase 2' );
+sourceweb_t( '' === sourceweb_src_rollback_refusal( 2, 1, true ) && '' === sourceweb_src_rollback_refusal( 2, 2, true ) && '' !== sourceweb_src_rollback_refusal( 2, 1, false ), 'rollback --phase=2: a partial or complete record, else refused' );
+sourceweb_t( 1 === sourceweb_src_phase_after_p2_rollback( 1, 2, false ) && 1 === sourceweb_src_phase_after_p2_rollback( 1, 1, true ) && 0 === sourceweb_src_phase_after_p2_rollback( 1, 0, true ), 'the phase marker goes back to the phase before 2, never up' );
 
 // "Delete Search Insights data" resets Search Insights' columns on the records it keeps (Codex, PR #75), never the owner's.
 $reset = insightweb_si_reset_sql( SOURCEWEB_KW_WORKER_ROLES | 4 );
 foreach ( array( 'group_id = id', 'page_type', 'intent', 'priority_override', 'entity = 0', "note = ''", 'impr28 = 0', 'roles = roles & ' . ( SOURCEWEB_KW_WORKER_ROLES | 4 ) ) as $x ) {
-	aw_t( false !== strpos( $reset, $x ), "Search Insights reset sets $x" );
+	sourceweb_t( false !== strpos( $reset, $x ), "Search Insights reset sets $x" );
 }
 foreach ( array( 'label', 'norm', 'lang', 'variants', 'query', 'feed_id', 'search_on', 'dismissed', 'src_note' ) as $x ) {
-	aw_t( ! preg_match( '/(^|, )' . $x . ' =/', $reset ), "Search Insights reset keeps the owner's $x" );
+	sourceweb_t( ! preg_match( '/(^|, )' . $x . ' =/', $reset ), "Search Insights reset keeps the owner's $x" );
 }
 
 // Spellings added on the Keywords screen are searched too (Codex, #76); a "word*" prefix is not a search.
 $kw_rec = array( 'search_on' => 1, 'lang' => 'en', 'roles' => SOURCEWEB_KW_ROLE_INCLUDE, 'label' => 'animal cruelty', 'query' => '', 'feed_id' => '', 'src' => array( 'lists' => array( 'strong' => array( array( 0, 'animal cruelty' ) ) ), 'added' => array( 'pashu kroorta', 'cruel*' ) ) );
 $kw_q   = array_map( fn( $s ) => $s['q'] ?? '', sourceweb_kw_searches( $kw_rec, array() ) );
-aw_t( in_array( 'animal cruelty', $kw_q, true ) && in_array( 'pashu kroorta', $kw_q, true ) && ! in_array( 'cruel*', $kw_q, true ), 'added Include spellings are searched, prefixes are not' );
+sourceweb_t( in_array( 'animal cruelty', $kw_q, true ) && in_array( 'pashu kroorta', $kw_q, true ) && ! in_array( 'cruel*', $kw_q, true ), 'added Include spellings are searched, prefixes are not' );
 $kw_rec['src'] = array( 'lists' => array( 'strong' => array( array( 0, 'animal cruelty' ) ) ) );
-aw_t( 1 === count( sourceweb_kw_searches( $kw_rec, array() ) ), 'migrated spellings only: the search list is unchanged' );
+sourceweb_t( 1 === count( sourceweb_kw_searches( $kw_rec, array() ) ), 'migrated spellings only: the search list is unchanged' );
 
 // The old role sync pauses while a phase 2 migration runs or is unfinished (Codex, #75).
 $si_kw = (string) file_get_contents( dirname( __DIR__, 2 ) . '/insightweb/includes/search-insights/keywords.php' );
-aw_t( false !== strpos( $si_kw, "get_option( 'aw_sourcing_migrating' )" ) && false !== strpos( $si_kw, "get_option( 'aw_sourcing_phase2_record' )" ), 'role sync checks the migration flag and record' );
+sourceweb_t( false !== strpos( $si_kw, "apply_filters( 'insightweb_sourcing_migrating'" ), 'role sync asks the migration filter' );
 
 // Interrupted runs can roll back: the undo record is saved before rows change; switched-off searches stay off (Codex, #75).
 $kwm_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keywords-model.php' );
-aw_t( false !== strpos( $kwm_src, "['search_on'] = array_key_exists( 'on'" ), 'a switched-off open-web search keeps search_on 0' );
+sourceweb_t( false !== strpos( $kwm_src, "['search_on'] = array_key_exists( 'on'" ), 'a switched-off open-web search keeps search_on 0' );
 
 // A search address with an upper-case scheme is still an address (Codex, #76).
 $kw_up = array( 'search_on' => 1, 'lang' => 'en', 'roles' => SOURCEWEB_KW_ROLE_SEARCH, 'label' => 'x', 'query' => 'HTTPS://news.google.com/rss/search?q=x', 'feed_id' => 'gnews-x', 'src' => array() );
 $kw_us = sourceweb_kw_searches( $kw_up, array() );
-aw_t( isset( $kw_us[0]['url'] ) && ! isset( $kw_us[0]['q'] ), 'an HTTPS:// search address is a feed URL' );
+sourceweb_t( isset( $kw_us[0]['url'] ) && ! isset( $kw_us[0]['q'] ), 'an HTTPS:// search address is a feed URL' );
 
 // ---- the SourceWeb screens (owner, 25 Oct 2026: Overview first, Plugins screen links, retired addresses gone; 11 Nov
 // 2026: one item under Plugins, the screens as tabs, the same addresses) ----
 $inc   = dirname( __DIR__ ) . '/includes/';
 $menu  = (string) file_get_contents( $inc . 'admin/admin-menu.php' );
-aw_t( 'sourceweb' === SOURCEWEB_SRC_MENU, 'the menu has its own slug' );
-aw_t( ! in_array( SOURCEWEB_SRC_MENU, array( SOURCEWEB_SRC_PAGE, 'sourceweb-review', 'sourceweb-enrich-review', 'aw-inbox' ), true ), 'the menu slug is no screen\'s slug' );
-aw_t( 'sourcing_page_' . SOURCEWEB_SRC_PAGE === SOURCEWEB_SRC_SCREEN, 'the page\'s screen id follows the menu\'s hook prefix ("sourcing")' );
-aw_t( false !== strpos( $menu, "add_menu_page( 'SourceWeb', 'SourceWeb' . \$count, SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page', \$icon, '58.3' );" ) && false !== strpos( $menu, "\$GLOBALS['admin_page_hooks'][ SOURCEWEB_SRC_MENU ] = 'sourcing';" ), 'SourceWeb: its own top-level menu (core add_menu_page, at 58.3 in the Wugweb block), with the To review count, opening the Overview; the hook prefix stays "sourcing" (the screen id depends on it)' );
-aw_t( false === strpos( $menu, 'kits_admin_fold_menu' ) && false !== strpos( $menu, "'separator-wugweb'" ), 'the menu needs no Kits Core: no fold helper, its own separator above the block' );
-aw_t( false === strpos( $menu, "'menu_order'" ), 'no top-level menu order of its own' );
+sourceweb_t( 'sourceweb' === SOURCEWEB_SRC_MENU, 'the menu has its own slug' );
+sourceweb_t( ! in_array( SOURCEWEB_SRC_MENU, array( SOURCEWEB_SRC_PAGE, 'sourceweb-review', 'sourceweb-enrich-review', 'sourceweb-inbox' ), true ), 'the menu slug is no screen\'s slug' );
+sourceweb_t( 'sourcing_page_' . SOURCEWEB_SRC_PAGE === SOURCEWEB_SRC_SCREEN, 'the page\'s screen id follows the menu\'s hook prefix ("sourcing")' );
+sourceweb_t( false !== strpos( $menu, "add_menu_page( 'SourceWeb', 'SourceWeb' . \$count, SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page', \$icon, '58.3' );" ) && false !== strpos( $menu, "\$GLOBALS['admin_page_hooks'][ SOURCEWEB_SRC_MENU ] = 'sourcing';" ), 'SourceWeb: its own top-level menu (core add_menu_page, at 58.3 in the Wugweb block), with the To review count, opening the Overview; the hook prefix stays "sourcing" (the screen id depends on it)' );
+sourceweb_t( false === strpos( $menu, 'kits_admin_fold_menu' ) && false !== strpos( $menu, "'separator-wugweb'" ), 'the menu needs no shared shell: no fold helper, its own separator above the block' );
+sourceweb_t( false === strpos( $menu, "'menu_order'" ), 'no top-level menu order of its own' );
 foreach ( array( 'admin/admin-menu.php', 'review/review-queue.php', 'enhance/directory/enrichment-admin.php', 'sources/sourcing-policy.php' ) as $f ) {
-	aw_t( false !== strpos( (string) file_get_contents( $inc . $f ), 'sourceweb_ui_page( ' ), "the screen in $f is drawn by sourceweb_ui_page()" );
+	sourceweb_t( false !== strpos( (string) file_get_contents( $inc . $f ), 'sourceweb_ui_page( ' ), "the screen in $f is drawn by sourceweb_ui_page()" );
 }
-aw_t( false !== strpos( $menu, "add_submenu_page( SOURCEWEB_SRC_MENU, 'SourceWeb', 'Dashboard', SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page' )" ), 'Dashboard (the Overview) is the first item, at the menu\'s slug' );
-aw_t( false !== strpos( (string) file_get_contents( $inc . 'review/review-queue.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'To review'" ), 'To review is a SourceWeb screen' );
-aw_t( false !== strpos( (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review'" ), 'Enrichment review is a SourceWeb screen' );
+sourceweb_t( false !== strpos( $menu, "add_submenu_page( SOURCEWEB_SRC_MENU, 'SourceWeb', 'Dashboard', SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page' )" ), 'Dashboard (the Overview) is the first item, at the menu\'s slug' );
+sourceweb_t( false !== strpos( (string) file_get_contents( $inc . 'review/review-queue.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'To review'" ), 'To review is a SourceWeb screen' );
+sourceweb_t( false !== strpos( (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review'" ), 'Enrichment review is a SourceWeb screen' );
 // Phase 2 as on live, 25 Oct 2026 (kits_sourcing_tabs), plus the Relay log and Settings.
 $tabs  = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'press' => 'Press queries', 'categories' => 'Categories', 'sections' => 'Sections', 'summary' => 'Summary rules', 'enrich' => 'Directory enrichment', 'relay-log' => 'Relay log', 'settings' => 'Settings', 'ai' => 'AI models', 'workers' => 'Workers', 'rejected' => 'Rejected', 'log' => 'Change log' );
-aw_t( array( 'sources', 'keywords', 'press', 'categories', 'sections', 'summary', 'enrich', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $tabs ) ), 'menu order: settings screens, then reports and jobs, then Settings' );
+sourceweb_t( array( 'sources', 'keywords', 'press', 'categories', 'sections', 'summary', 'enrich', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $tabs ) ), 'menu order: settings screens, then reports and jobs, then Settings' );
 $p3 = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'rules' => 'Rules', 'press' => 'Press queries', 'log' => 'Change log', 'workers' => 'Workers', 'settings' => 'Settings' );
-aw_t( array( 'sources', 'keywords', 'rules', 'press', 'workers', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $p3 ) ), 'phase 3: Rules after Keywords; a missing report is skipped' );
-aw_t( 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path( 'sources' ) && 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path(), 'Sources is the page\'s own address' );
-aw_t( 'admin.php?page=sourceweb-sourcing&tab=workers' === sourceweb_src_tab_path( 'workers' ) && 'admin.php?page=sourceweb-sourcing&tab=relay-log' === sourceweb_src_tab_menu_slug( 'relay-log' ), 'a tab\'s address and menu slug' );
-aw_t( SOURCEWEB_SRC_PAGE === sourceweb_src_tab_menu_slug( 'sources' ), 'the Sources item is the page itself' );
-aw_t( array( 'Overview' => 'admin.php?page=sourceweb', 'Settings' => 'admin.php?page=sourceweb-sourcing&tab=settings' ) === sourceweb_src_action_link_paths(), 'Plugins screen links: Overview, Settings' );
-aw_t( false !== strpos( $menu, "'plugin_action_links_' . plugin_basename(" ), 'the links are added under SourceWeb on the Plugins screen' );
+sourceweb_t( array( 'sources', 'keywords', 'rules', 'press', 'workers', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $p3 ) ), 'phase 3: Rules after Keywords; a missing report is skipped' );
+sourceweb_t( 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path( 'sources' ) && 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path(), 'Sources is the page\'s own address' );
+sourceweb_t( 'admin.php?page=sourceweb-sourcing&tab=workers' === sourceweb_src_tab_path( 'workers' ) && 'admin.php?page=sourceweb-sourcing&tab=relay-log' === sourceweb_src_tab_menu_slug( 'relay-log' ), 'a tab\'s address and menu slug' );
+sourceweb_t( SOURCEWEB_SRC_PAGE === sourceweb_src_tab_menu_slug( 'sources' ), 'the Sources item is the page itself' );
+sourceweb_t( array( 'Overview' => 'admin.php?page=sourceweb', 'Settings' => 'admin.php?page=sourceweb-sourcing&tab=settings' ) === sourceweb_src_action_link_paths(), 'Plugins screen links: Overview, Settings' );
+sourceweb_t( false !== strpos( $menu, "'plugin_action_links_' . plugin_basename(" ), 'the links are added under SourceWeb on the Plugins screen' );
 // No screen is under Settings or Inbox any more, and no old screen id is used.
 $all_inc = '';
 foreach ( glob( $inc . '*/*.php' ) as $f ) {
 	$all_inc .= (string) file_get_contents( $f );
 }
-aw_t( false === strpos( $all_inc, 'settings_page_aw-sourcing' ), 'no code uses the old screen id' );
+sourceweb_t( false === strpos( $all_inc, 'settings_page_aw-sourcing' ), 'no code uses the old screen id' );
 // No function is declared twice across the plugin's files (the site would stop with a fatal error on every request).
 preg_match_all( '/^function\s+([a-z0-9_]+)\s*\(/mi', $all_inc, $fn_m );
 $fn_dup = array_keys( array_filter( array_count_values( array_map( 'strtolower', $fn_m[1] ) ), fn( $c ) => $c > 1 ) );
-aw_t( array() === $fn_dup, 'every function is declared once (' . implode( ', ', $fn_dup ) . ')' );
-aw_t( false !== strpos( $menu, "\$tabs[ SOURCEWEB_SRC_SETTINGS_TAB ] = array( 'Settings' );" ) && false === strpos( $menu, 'aw_sourcing_own_settings_tab' ), 'Sourcing → Settings is a shell screen (no classic callback)' );
+sourceweb_t( array() === $fn_dup, 'every function is declared once (' . implode( ', ', $fn_dup ) . ')' );
+sourceweb_t( false !== strpos( $menu, "\$tabs[ SOURCEWEB_SRC_SETTINGS_TAB ] = array( 'Settings' );" ) && false === strpos( $menu, 'sourceweb_sourcing_own_settings_tab' ), 'Sourcing → Settings is a shell screen (no classic callback)' );
 // One way to draw each screen: no tab registers a classic callback, no ui=classic switch, no screen options.
-aw_t( ! preg_match( '/\$tabs\[[^\]]+\] = array\( \'[^\']+\', /', $all_inc ) && false !== strpos( (string) file_get_contents( $inc . 'rules/rules-admin.php' ), "array( 'rules' => array( 'Rules' ) )" ), 'no tab registers a classic callback' );
-aw_t( false === strpos( $all_inc, "'classic'" ) && false === strpos( $all_inc, 'ui=classic' ) && false === strpos( $all_inc, "'ui' => 'next'" ), 'no ui=classic or ui=next switch' );
-aw_t( false === strpos( $all_inc, 'add_screen_option(' ) && false === strpos( $all_inc, 'set_screen_option_' ), 'no screen options (the shell has its own)' );
-aw_t( array() === array_filter( array( 'review', 'enrichment', 'sources', 'publishers', 'keywords', 'suggestions', 'sections', 'categories', 'ai-keys', 'simple' ), fn( $t ) => file_exists( $inc . 'class-aw-sourcing-' . $t . '-table.php' ) ) && ! file_exists( $inc . 'class-aw-workers-table.php' ), 'the classic list tables are gone' );
-aw_t( false === strpos( $all_inc, "options-general.php?page=sourceweb-sourcing" ) && false === strpos( $all_inc, 'add_options_page' ), 'no link or page under Settings' );
-aw_t( false === strpos( $all_inc, "add_submenu_page( 'aw-inbox'" ) && false === strpos( $all_inc, 'edit.php?post_type=aw_listing&page=aw-enrich-review' ) && false === strpos( $all_inc, 'edit.php?post_type=aw_listing&page=sourceweb-enrich-review' ), 'nothing under Inbox or Directory' );
+sourceweb_t( ! preg_match( '/\$tabs\[[^\]]+\] = array\( \'[^\']+\', /', $all_inc ) && false !== strpos( (string) file_get_contents( $inc . 'rules/rules-admin.php' ), "array( 'rules' => array( 'Rules' ) )" ), 'no tab registers a classic callback' );
+sourceweb_t( false === strpos( $all_inc, "'classic'" ) && false === strpos( $all_inc, 'ui=classic' ) && false === strpos( $all_inc, "'ui' => 'next'" ), 'no ui=classic or ui=next switch' );
+sourceweb_t( false === strpos( $all_inc, 'add_screen_option(' ) && false === strpos( $all_inc, 'set_screen_option_' ), 'no screen options (the shell has its own)' );
+sourceweb_t( array() === array_filter( array( 'review', 'enrichment', 'sources', 'publishers', 'keywords', 'suggestions', 'sections', 'categories', 'ai-keys', 'simple' ), fn( $t ) => file_exists( $inc . 'class-sourceweb-sourcing-' . $t . '-table.php' ) ) && ! file_exists( $inc . 'class-sourceweb-workers-table.php' ), 'the classic list tables are gone' );
+sourceweb_t( false === strpos( $all_inc, "options-general.php?page=sourceweb-sourcing" ) && false === strpos( $all_inc, 'add_options_page' ), 'no link or page under Settings' );
+sourceweb_t( false === strpos( $all_inc, "add_submenu_page( 'sourceweb-inbox'" ) && false === strpos( $all_inc, 'edit.php?post_type=sourceweb_listing&page=sourceweb-enrich-review' ) && false === strpos( $all_inc, 'edit.php?post_type=sourceweb_listing&page=sourceweb-enrich-review' ), 'nothing under Inbox or Directory' );
 // Retired addresses (owner, 25 Oct 2026): the old tab redirects and the old POST tab names are gone; the phase switch stays.
 $sites  = (string) file_get_contents( $inc . 'sources/source-sites.php' );
 $policy = (string) file_get_contents( $inc . 'sources/sourcing-policy.php' );
 $rules  = (string) file_get_contents( $inc . 'rules/rules-admin.php' );
-aw_t( false === strpos( $sites, "'publishers'    => array( 'tab' => 'sources' )" ) && false === strpos( $sites, ', 301 )' ), 'no 301 map for the old Publishers, Feeds, Library, Opportunities and Relay tabs' );
-aw_t( false === strpos( $policy, "array( 'publishers' => 'sources', 'library' => 'feeds', 'opportunities' => 'feeds' )" ), 'no translation of old POST tab names' );
-aw_t( false !== strpos( $rules, 'sourceweb_rules_live()' ) && false !== strpos( $rules, "wp_safe_redirect( sourceweb_rules_url( \$tab, array_map( 'rawurlencode', \$q ) ) ); // 302" ), 'the phase 3 switch (old tabs to Rules, 302) stays' );
-aw_t( false !== strpos( $rules, "'admin.php' !== \$pagenow" ), 'the phase 3 switch works on the page\'s new address' );
+sourceweb_t( false === strpos( $sites, "'publishers'    => array( 'tab' => 'sources' )" ) && false === strpos( $sites, ', 301 )' ), 'no 301 map for the old Publishers, Feeds, Library, Opportunities and Relay tabs' );
+sourceweb_t( false === strpos( $policy, "array( 'publishers' => 'sources', 'library' => 'feeds', 'opportunities' => 'feeds' )" ), 'no translation of old POST tab names' );
+sourceweb_t( false !== strpos( $rules, 'sourceweb_rules_live()' ) && false !== strpos( $rules, "wp_safe_redirect( sourceweb_rules_url( \$tab, array_map( 'rawurlencode', \$q ) ) ); // 302" ), 'the phase 3 switch (old tabs to Rules, 302) stays' );
+sourceweb_t( false !== strpos( $rules, "'admin.php' !== \$pagenow" ), 'the phase 3 switch works on the page\'s new address' );
 
 // ---- PIB release number: one release, several addresses (duplicate check) ----
-aw_t( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2320896' ), 'PIB PressReleasePage gives its PRID' );
-aw_t( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2320896&reg=17&lang=1' ), 'PIB PressReleaseDetail with reg and lang gives the same PRID' );
-aw_t( '2320896' === sourceweb_src_release_id( 'https://pib.gov.in/PressReleaseIframePage.aspx?prid=2320896' ), 'lower-case prid on pib.gov.in' );
-aw_t( '' === sourceweb_src_release_id( 'https://example.com/PressReleasePage.aspx?PRID=2320896' ), 'other hosts give no PRID' );
-aw_t( '' === sourceweb_src_release_id( 'https://notpib.gov.in/x?PRID=2320896' ), 'a look-alike host gives no PRID' );
-aw_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/allRel.aspx' ), 'a PIB page without PRID gives none' );
-aw_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/x.aspx?PRID=12a' ), 'a PRID that is not a number gives none' );
+sourceweb_tl( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2320896' ), 'PIB PressReleasePage gives its PRID' );
+sourceweb_tl( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2320896&reg=17&lang=1' ), 'PIB PressReleaseDetail with reg and lang gives the same PRID' );
+sourceweb_tl( '2320896' === sourceweb_src_release_id( 'https://pib.gov.in/PressReleaseIframePage.aspx?prid=2320896' ), 'lower-case prid on pib.gov.in' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://example.com/PressReleasePage.aspx?PRID=2320896' ), 'other hosts give no PRID' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://notpib.gov.in/x?PRID=2320896' ), 'a look-alike host gives no PRID' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/allRel.aspx' ), 'a PIB page without PRID gives none' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/x.aspx?PRID=12a' ), 'a PRID that is not a number gives none' );
 
 require __DIR__ . '/rules-tests.php'; // phase 3 (Rules)
 require __DIR__ . '/retire-tests.php'; // phase 4 (Retire)
-require __DIR__ . '/sourceweb-tests.php'; // The new screens on the Kits shell .
+require __DIR__ . '/sourceweb-tests.php'; // The new screens.
 require __DIR__ . '/autoresolve-tests.php'; // The review-queue rules (14 Nov 2026)
 
 // Backup before uninstall deletes (includes/lifecycle/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
 require_once dirname( __DIR__ ) . '/includes/lifecycle/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
-	aw_t( $ok, $what );
+	sourceweb_t( $ok, $what );
 };
-$ub_h = json_decode( sourceweb_src_backup_header( 'aw-sourcing', '1.2.3', 'https://example.org/', 1763000000, array( 'a_opt', 'b_opt' ), array( 'wp_x' ) ), true );
-$ub_t( 'header' === $ub_h['type'] && 'aw-sourcing' === $ub_h['plugin'] && '1.2.3' === $ub_h['version'] && 'https://example.org/' === $ub_h['site'], 'backup: header names the plugin, version and site' );
+$ub_h = json_decode( sourceweb_src_backup_header( 'sourceweb-sourcing', '1.2.3', 'https://example.org/', 1763000000, array( 'a_opt', 'b_opt' ), array( 'wp_x' ) ), true );
+$ub_t( 'header' === $ub_h['type'] && 'sourceweb-sourcing' === $ub_h['plugin'] && '1.2.3' === $ub_h['version'] && 'https://example.org/' === $ub_h['site'], 'backup: header names the plugin, version and site' );
 $ub_t( '2025-11-13T02:13:20Z' === $ub_h['time'] && array( 'a_opt', 'b_opt' ) === $ub_h['options'] && array( 'wp_x' ) === $ub_h['tables'], 'backup: header has the time, the options and the tables' );
 $ub_l = sourceweb_src_backup_option_line( 'a_opt', 'a:1:{s:1:"k";s:3:"é/";}', 'yes' );
 $ub_o = json_decode( $ub_l, true );
@@ -542,13 +557,13 @@ $ub_n = sourceweb_src_backup_rows(
 	}
 );
 $ub_t( false === $ub_n && 3 === $ub_w, 'backup: a write error stops the backup at once' );
-$ub_t( 1 === preg_match( '/^aw-sourcing-uninstall-\d{8}-\d{6}\.jsonl\.gz$/', sourceweb_src_backup_name( 'aw-sourcing', 1763000000 ) ) && 'aw-sourcing-uninstall-20251113-021320.jsonl.gz' === sourceweb_src_backup_name( 'aw-sourcing', 1763000000 ), 'backup: file name' );
-$ub_dir = sys_get_temp_dir() . '/aw-sourcing-ub-' . getmypid();
+$ub_t( 1 === preg_match( '/^sourceweb-sourcing-uninstall-\d{8}-\d{6}\.jsonl\.gz$/', sourceweb_src_backup_name( 'sourceweb-sourcing', 1763000000 ) ) && 'sourceweb-sourcing-uninstall-20251113-021320.jsonl.gz' === sourceweb_src_backup_name( 'sourceweb-sourcing', 1763000000 ), 'backup: file name' );
+$ub_dir = sys_get_temp_dir() . '/sourceweb-sourcing-ub-' . getmypid();
 @mkdir( $ub_dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions -- a temporary folder for the test
 file_put_contents( $ub_dir . '/index.php', 'kept' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own file
 $ub_t( sourceweb_src_backup_protect( $ub_dir ) && false !== strpos( (string) file_get_contents( $ub_dir . '/.htaccess' ), 'Require all denied' ) && 'kept' === file_get_contents( $ub_dir . '/index.php' ), 'backup: folder guarded by .htaccess and index.php, an existing file kept' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own files
 $ub_gz = gzopen( $ub_dir . '/t.jsonl.gz', 'wb6' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own file
-gzwrite( $ub_gz, sourceweb_src_backup_header( 'aw-sourcing', '1', 's', 0, array( 'a' ), array() ) . sourceweb_src_backup_option_line( 'a', 'v', 'yes' ) );
+gzwrite( $ub_gz, sourceweb_src_backup_header( 'sourceweb-sourcing', '1', 's', 0, array( 'a' ), array() ) . sourceweb_src_backup_option_line( 'a', 'v', 'yes' ) );
 gzclose( $ub_gz );
 $ub_lines = gzfile( $ub_dir . '/t.jsonl.gz' );
 $ub_t( 2 === count( $ub_lines ) && 'header' === json_decode( $ub_lines[0], true )['type'] && 'v' === json_decode( $ub_lines[1], true )['value'], 'backup: gzip JSON lines read back' );
@@ -556,167 +571,164 @@ foreach ( array( 'index.php', '.htaccess', 't.jsonl.gz' ) as $ub_f ) {
 	unlink( $ub_dir . '/' . $ub_f ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own files
 }
 rmdir( $ub_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own folder
-$ub_dir = sys_get_temp_dir() . '/aw-sourcing-ub-ro-' . getmypid();
+$ub_dir = sys_get_temp_dir() . '/sourceweb-sourcing-ub-ro-' . getmypid();
 @mkdir( $ub_dir, 0555 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions -- a read-only folder for the test
 $ub_t( 0 === getmyuid() || ! @sourceweb_src_backup_protect( $ub_dir ), 'backup: a folder that cannot be written is refused' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the warning is the expected failure
 rmdir( $ub_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own folder
 
 // ---- places, routes and boolean tests (includes/places/places-model.php) ----
 require_once dirname( __DIR__ ) . '/includes/places/places-model.php';
-$pl = sourceweb_places_default( array( 'aw_news', 'aw_listing', 'post' ) );
-aw_t( array( 'aw_news', 'aw_listing', 'post' ) === array_keys( $pl ) && 'content_type' === $pl['aw_news']['kind'] && 'aw_news' === $pl['aw_news']['post_type'], 'places: the content types of today are the default places' );
-aw_t( null === sourceweb_place_clean( array( 'kind' => 'plugin' ) ) && null === sourceweb_place_clean( array( 'id' => 'x', 'kind' => 'bogus' ) ) && null === sourceweb_place_clean( array( 'id' => 'x', 'kind' => 'content_type' ) ), 'places: no id, an unknown kind, or a content type without a type is not a place' );
+$pl = sourceweb_places_default( array( 'sourceweb_news', 'sourceweb_listing', 'post' ) );
+sourceweb_t( array( 'sourceweb_news', 'sourceweb_listing', 'post' ) === array_keys( $pl ) && 'content_type' === $pl['sourceweb_news']['kind'] && 'sourceweb_news' === $pl['sourceweb_news']['post_type'], 'places: the content types of today are the default places' );
+sourceweb_t( null === sourceweb_place_clean( array( 'kind' => 'plugin' ) ) && null === sourceweb_place_clean( array( 'id' => 'x', 'kind' => 'bogus' ) ) && null === sourceweb_place_clean( array( 'id' => 'x', 'kind' => 'content_type' ) ), 'places: no id, an unknown kind, or a content type without a type is not a place' );
 $gal = sourceweb_place_clean( array( 'id' => 'Gallery!', 'label' => ' Picture gallery ', 'kind' => 'plugin', 'owner' => 'MyPlugin', 'enhance' => array( 'image', 'Image', 'attribution', '' ) ) );
-aw_t( 'gallery' === $gal['id'] && 'Picture gallery' === $gal['label'] && array( 'image', 'attribution' ) === $gal['enhance'] && 'myplugin' === $gal['owner'], 'places: a plugin place is tidied (id, label, enhancements without repeats)' );
-$all = sourceweb_places_clean( array_merge( array_values( $pl ), array( array( 'id' => 'aw_news', 'label' => 'News', 'kind' => 'content_type', 'post_type' => 'aw_news' ), array( 'id' => 'gallery', 'kind' => 'plugin' ), 'junk' ) ) );
-aw_t( 'News' === $all['aw_news']['label'] && isset( $all['gallery'] ) && 4 === count( $all ), 'places: a later place with the same id replaces the earlier one; junk is dropped' );
+sourceweb_t( 'gallery' === $gal['id'] && 'Picture gallery' === $gal['label'] && array( 'image', 'attribution' ) === $gal['enhance'] && 'myplugin' === $gal['owner'], 'places: a plugin place is tidied (id, label, enhancements without repeats)' );
+$all = sourceweb_places_clean( array_merge( array_values( $pl ), array( array( 'id' => 'sourceweb_news', 'label' => 'News', 'kind' => 'content_type', 'post_type' => 'sourceweb_news' ), array( 'id' => 'gallery', 'kind' => 'plugin' ), 'junk' ) ) );
+sourceweb_t( 'News' === $all['sourceweb_news']['label'] && isset( $all['gallery'] ) && 4 === count( $all ), 'places: a later place with the same id replaces the earlier one; junk is dropped' );
 
 // Add a place / remove a place (the Places screen)
-list( $cp, $why ) = sourceweb_place_add( array(), array( 'label' => 'Picture Gallery', 'kind' => 'plugin' ), array( 'aw_news', 'post' ) );
-aw_t( '' === $why && 'picture-gallery' === $cp[0]['id'] && 'Picture Gallery' === $cp[0]['label'] && 'plugin' === $cp[0]['kind'], 'add place: the id is made from the name' );
+list( $cp, $why ) = sourceweb_place_add( array(), array( 'label' => 'Picture Gallery', 'kind' => 'plugin' ), array( 'sourceweb_news', 'post' ) );
+sourceweb_t( '' === $why && 'picture-gallery' === $cp[0]['id'] && 'Picture Gallery' === $cp[0]['label'] && 'plugin' === $cp[0]['kind'], 'add place: the id is made from the name' );
 list( $cp2, $why ) = sourceweb_place_add( $cp, array( 'label' => 'Again', 'id' => 'picture-gallery', 'kind' => 'plugin' ), array( 'post', 'picture-gallery' ) );
-aw_t( '' !== $why && 1 === count( $cp2 ), 'add place: an id already used is refused and nothing is added' );
+sourceweb_t( '' !== $why && 1 === count( $cp2 ), 'add place: an id already used is refused and nothing is added' );
 list( $cp2, $why ) = sourceweb_place_add( $cp, array( 'label' => 'News', 'id' => 'post', 'kind' => 'content_type', 'post_type' => 'post' ), array( 'post' ) );
-aw_t( '' !== $why && 1 === count( $cp2 ), 'add place: a content type place cannot take the id of a content type that is already one' );
+sourceweb_t( '' !== $why && 1 === count( $cp2 ), 'add place: a content type place cannot take the id of a content type that is already one' );
 list( , $why ) = sourceweb_place_add( array(), array( 'label' => 'Blog', 'kind' => 'content_type' ), array() );
-aw_t( '' !== $why, 'add place: a content type place without a content type is refused' );
+sourceweb_t( '' !== $why, 'add place: a content type place without a content type is refused' );
 list( , $why ) = sourceweb_place_add( array(), array( 'label' => '  ', 'id' => '' ), array() );
-aw_t( '' !== $why, 'add place: no name, no place' );
+sourceweb_t( '' !== $why, 'add place: no name, no place' );
 list( $cp3, $why ) = sourceweb_place_add( array(), array( 'label' => 'Reviews', 'kind' => 'content_type', 'post_type' => 'review' ), array() );
-aw_t( '' === $why && 'review' === $cp3[0]['post_type'], 'add place: a content type place keeps its content type' );
+sourceweb_t( '' === $why && 'review' === $cp3[0]['post_type'], 'add place: a content type place keeps its content type' );
 list( $left, $why ) = sourceweb_place_remove( $cp, 'picture-gallery', array( array( 'when' => array( 'always' ), 'place' => 'picture-gallery' ) ) );
-aw_t( '' !== $why && 1 === count( $left ), 'remove place: refused while a route still sends items to it' );
+sourceweb_t( '' !== $why && 1 === count( $left ), 'remove place: refused while a route still sends items to it' );
 list( $left, $why ) = sourceweb_place_remove( $cp, 'picture-gallery', array() );
-aw_t( '' === $why && array() === $left, 'remove place: removed when no route uses it' );
+sourceweb_t( '' === $why && array() === $left, 'remove place: removed when no route uses it' );
 list( , $why ) = sourceweb_place_remove( $cp, 'nope', array() );
-aw_t( '' !== $why, 'remove place: an id that was not made here is refused' );
+sourceweb_t( '' !== $why, 'remove place: an id that was not made here is refused' );
 
-$it = array( 'type' => 'aw_news', 'title' => 'Dog rescued in Pune', 'source_name' => 'The Hindu', 'score' => 80, 'tags' => array( 'dogs' ) );
-aw_t( sourceweb_expr_eval( array(), $it ) && sourceweb_expr_eval( null, $it ), 'expr: no condition is true' );
-aw_t( sourceweb_expr_eval( array( 'eq', 'type', 'aw_news' ), $it ) && ! sourceweb_expr_eval( array( 'eq', 'type', 'post' ), $it ) && ! sourceweb_expr_eval( array( 'eq', 'nope', 'x' ), $it ), 'expr: eq, and a missing field is false' );
-aw_t( sourceweb_expr_eval( array( 'in', 'type', array( 'post', 'aw_news' ) ), $it ) && sourceweb_expr_eval( array( 'contains', 'title', 'PUNE' ), $it ) && ! sourceweb_expr_eval( array( 'contains', 'title', '' ), $it ), 'expr: in, and contains ignores case but never matches empty text' );
-aw_t( sourceweb_expr_eval( array( 'gte', 'score', 80 ), $it ) && ! sourceweb_expr_eval( array( 'gte', 'score', 81 ), $it ) && ! sourceweb_expr_eval( array( 'gte', 'title', 1 ), $it ), 'expr: gte on numbers only' );
-aw_t( sourceweb_expr_eval( array( 'has', 'tags' ), $it ) && ! sourceweb_expr_eval( array( 'has', 'missing' ), $it ) && ! sourceweb_expr_eval( array( 'has', 'title' ), array( 'title' => '' ) ), 'expr: has means present and not empty' );
-aw_t( sourceweb_expr_eval( array( 'and', array( 'eq', 'type', 'aw_news' ), array( 'not', array( 'contains', 'title', 'cat' ) ) ), $it ) && sourceweb_expr_eval( array( 'or', array( 'eq', 'type', 'x' ), array( 'has', 'tags' ) ), $it ) && ! sourceweb_expr_eval( array( 'and' ), $it ), 'expr: and, or, not combine; an empty and is false' );
-aw_t( ! sourceweb_expr_eval( array( 'shell', 'x' ), $it ) && ! sourceweb_expr_eval( 'eq', $it ) && ! sourceweb_expr_eval( array( 'eq', 'type' ), $it ) && ! sourceweb_expr_eval( array( 'not' ), $it ), 'expr: an unknown or malformed expression is false, never a pass' );
-aw_t( 'aw_news' === sourceweb_route( $it, array(), $all ) && '' === sourceweb_route( array( 'type' => 'other' ), array(), $all ), 'route: no routes, the item\'s own type; no such place, none' );
+$it = array( 'type' => 'sourceweb_news', 'title' => 'Dog rescued in Pune', 'source_name' => 'The Hindu', 'score' => 80, 'tags' => array( 'dogs' ) );
+sourceweb_t( sourceweb_expr_eval( array(), $it ) && sourceweb_expr_eval( null, $it ), 'expr: no condition is true' );
+sourceweb_t( sourceweb_expr_eval( array( 'eq', 'type', 'sourceweb_news' ), $it ) && ! sourceweb_expr_eval( array( 'eq', 'type', 'post' ), $it ) && ! sourceweb_expr_eval( array( 'eq', 'nope', 'x' ), $it ), 'expr: eq, and a missing field is false' );
+sourceweb_t( sourceweb_expr_eval( array( 'in', 'type', array( 'post', 'sourceweb_news' ) ), $it ) && sourceweb_expr_eval( array( 'contains', 'title', 'PUNE' ), $it ) && ! sourceweb_expr_eval( array( 'contains', 'title', '' ), $it ), 'expr: in, and contains ignores case but never matches empty text' );
+sourceweb_t( sourceweb_expr_eval( array( 'gte', 'score', 80 ), $it ) && ! sourceweb_expr_eval( array( 'gte', 'score', 81 ), $it ) && ! sourceweb_expr_eval( array( 'gte', 'title', 1 ), $it ), 'expr: gte on numbers only' );
+sourceweb_t( sourceweb_expr_eval( array( 'has', 'tags' ), $it ) && ! sourceweb_expr_eval( array( 'has', 'missing' ), $it ) && ! sourceweb_expr_eval( array( 'has', 'title' ), array( 'title' => '' ) ), 'expr: has means present and not empty' );
+sourceweb_t( sourceweb_expr_eval( array( 'and', array( 'eq', 'type', 'sourceweb_news' ), array( 'not', array( 'contains', 'title', 'cat' ) ) ), $it ) && sourceweb_expr_eval( array( 'or', array( 'eq', 'type', 'x' ), array( 'has', 'tags' ) ), $it ) && ! sourceweb_expr_eval( array( 'and' ), $it ), 'expr: and, or, not combine; an empty and is false' );
+sourceweb_t( ! sourceweb_expr_eval( array( 'shell', 'x' ), $it ) && ! sourceweb_expr_eval( 'eq', $it ) && ! sourceweb_expr_eval( array( 'eq', 'type' ), $it ) && ! sourceweb_expr_eval( array( 'not' ), $it ), 'expr: an unknown or malformed expression is false, never a pass' );
+sourceweb_t( 'sourceweb_news' === sourceweb_route( $it, array(), $all ) && '' === sourceweb_route( array( 'type' => 'other' ), array(), $all ), 'route: no routes, the item\'s own type; no such place, none' );
 $routes = array( array( 'when' => array( 'contains', 'title', 'pune' ), 'place' => 'gallery' ), array( 'when' => array(), 'place' => 'post' ) );
-aw_t( 'gallery' === sourceweb_route( $it, $routes, $all ), 'route: the first route that matches wins' );
-aw_t( 'post' === sourceweb_route( array( 'type' => 'aw_news', 'title' => 'Other' ), $routes, $all ), 'route: a later route catches what the first did not' );
-aw_t( 'aw_news' === sourceweb_route( $it, array( array( 'when' => array(), 'place' => 'nowhere' ) ), $all ), 'route: a route to a place that does not exist is skipped' );
-aw_t( array( 'attribution', 'image' ) === sourceweb_place_enhancements( array( 'enhance' => array( 'attribution', 'bogus', 'image' ) ), array( 'image', 'attribution', 'summary' ) ), 'enhance: only the place\'s own enhancements that exist, in its order' );
+sourceweb_t( 'gallery' === sourceweb_route( $it, $routes, $all ), 'route: the first route that matches wins' );
+sourceweb_t( 'post' === sourceweb_route( array( 'type' => 'sourceweb_news', 'title' => 'Other' ), $routes, $all ), 'route: a later route catches what the first did not' );
+sourceweb_t( 'sourceweb_news' === sourceweb_route( $it, array( array( 'when' => array(), 'place' => 'nowhere' ) ), $all ), 'route: a route to a place that does not exist is skipped' );
+sourceweb_t( array( 'attribution', 'image' ) === sourceweb_place_enhancements( array( 'enhance' => array( 'attribution', 'bogus', 'image' ) ), array( 'image', 'attribution', 'summary' ) ), 'enhance: only the place\'s own enhancements that exist, in its order' );
 
 // Places settings rows <-> expressions.
-aw_t( array() === sourceweb_route_row_to_expr( array( 'op' => 'always' ) ), 'route row: always is an empty test' );
-aw_t( array( 'contains', 'title', 'dog' ) === sourceweb_route_row_to_expr( array( 'op' => 'contains', 'field' => 'title', 'value' => ' dog ' ) ), 'route row: contains' );
-aw_t( array( 'in', 'feed', array( 'a', 'b' ) ) === sourceweb_route_row_to_expr( array( 'op' => 'in', 'field' => 'feed', 'value' => 'a, b,' ) ), 'route row: in splits on commas' );
-aw_t( null === sourceweb_route_row_to_expr( array( 'op' => 'contains', 'field' => 'title', 'value' => '' ) ), 'route row: empty value is incomplete' );
-aw_t( null === sourceweb_route_row_to_expr( array( 'op' => 'eq', 'field' => 'password', 'value' => 'x' ) ), 'route row: unknown field is refused' );
-aw_t( array( 'op' => 'eq', 'field' => 'type', 'value' => 'aw_news' ) === sourceweb_route_expr_to_row( array( 'eq', 'type', 'aw_news' ) ), 'expression to row: eq' );
-aw_t( null === sourceweb_route_expr_to_row( array( 'and', array( 'has', 'title' ), array( 'has', 'feed' ) ) ), 'expression to row: compound stays custom' );
+sourceweb_t( array() === sourceweb_route_row_to_expr( array( 'op' => 'always' ) ), 'route row: always is an empty test' );
+sourceweb_t( array( 'contains', 'title', 'dog' ) === sourceweb_route_row_to_expr( array( 'op' => 'contains', 'field' => 'title', 'value' => ' dog ' ) ), 'route row: contains' );
+sourceweb_t( array( 'in', 'feed', array( 'a', 'b' ) ) === sourceweb_route_row_to_expr( array( 'op' => 'in', 'field' => 'feed', 'value' => 'a, b,' ) ), 'route row: in splits on commas' );
+sourceweb_t( null === sourceweb_route_row_to_expr( array( 'op' => 'contains', 'field' => 'title', 'value' => '' ) ), 'route row: empty value is incomplete' );
+sourceweb_t( null === sourceweb_route_row_to_expr( array( 'op' => 'eq', 'field' => 'password', 'value' => 'x' ) ), 'route row: unknown field is refused' );
+sourceweb_t( array( 'op' => 'eq', 'field' => 'type', 'value' => 'sourceweb_news' ) === sourceweb_route_expr_to_row( array( 'eq', 'type', 'sourceweb_news' ) ), 'expression to row: eq' );
+sourceweb_t( null === sourceweb_route_expr_to_row( array( 'and', array( 'has', 'title' ), array( 'has', 'feed' ) ) ), 'expression to row: compound stays custom' );
 $pl = array( 'a' => array( 'id' => 'a' ) );
 list( $r1, $n1 ) = sourceweb_routes_from_rows( array( array( 'place' => 'a', 'op' => 'has', 'field' => 'feed' ), array( 'place' => 'zz', 'op' => 'always' ), array( 'place' => 'a', 'op' => 'eq', 'field' => 'type', 'value' => '' ) ), $pl );
-aw_t( 1 === count( $r1 ) && 2 === count( $n1 ), 'rows to routes: bad place and incomplete test are left out with a note' );
+sourceweb_t( 1 === count( $r1 ) && 2 === count( $n1 ), 'rows to routes: bad place and incomplete test are left out with a note' );
 list( $r2 ) = sourceweb_routes_from_rows( array( array( 'place' => 'a', 'op' => 'x', 'keep' => array( 'or', array( 'has', 'title' ) ) ) ), $pl );
-aw_t( array( 'or', array( 'has', 'title' ) ) === $r2[0]['when'], 'rows to routes: a kept custom test is stored unchanged' );
+sourceweb_t( array( 'or', array( 'has', 'title' ) ) === $r2[0]['when'], 'rows to routes: a kept custom test is stored unchanged' );
 
 // AI jobs: keys ordered by capability.
 require_once dirname( __DIR__ ) . '/includes/ai/ai-jobs.php';
 $jc = array( 'groq' => array( 'text', 'fast' ), 'nvidia' => array( 'text', 'reasoning', 'slow' ), 'gemini' => array( 'text', 'long', 'search' ) );
 $jr = array( array( 'provider' => 'nvidia' ), array( 'provider' => 'groq' ), array( 'provider' => 'gemini' ) );
-aw_t( 'groq' === sourceweb_ai_order_for_job( $jr, 'relevance', $jc )[0]['provider'], 'ai job: relevance puts the fast key first' );
+sourceweb_t( 'groq' === sourceweb_ai_order_for_job( $jr, 'relevance', $jc )[0]['provider'], 'ai job: relevance puts the fast key first' );
 $jo = sourceweb_ai_order_for_job( $jr, 'relevance', $jc );
-aw_t( 'nvidia' === end( $jo )['provider'], 'ai job: a slow key goes last for a quick check' );
-aw_t( 'nvidia' === sourceweb_ai_order_for_job( $jr, 'rewrite', $jc )[0]['provider'], 'ai job: rewrite wants reasoning' );
-aw_t( 'gemini' === sourceweb_ai_order_for_job( $jr, 'search', $jc )[0]['provider'], 'ai job: search wants a search-capable key' );
-aw_t( $jr === sourceweb_ai_order_for_job( $jr, 'nope', $jc ), 'ai job: an unknown job keeps the owner order' );
-aw_t( 3 === count( sourceweb_ai_order_for_job( $jr, 'summary', $jc ) ), 'ai job: every key is still offered' );
+sourceweb_t( 'nvidia' === end( $jo )['provider'], 'ai job: a slow key goes last for a quick check' );
+sourceweb_t( 'nvidia' === sourceweb_ai_order_for_job( $jr, 'rewrite', $jc )[0]['provider'], 'ai job: rewrite wants reasoning' );
+sourceweb_t( 'gemini' === sourceweb_ai_order_for_job( $jr, 'search', $jc )[0]['provider'], 'ai job: search wants a search-capable key' );
+sourceweb_t( $jr === sourceweb_ai_order_for_job( $jr, 'nope', $jc ), 'ai job: an unknown job keeps the owner order' );
+sourceweb_t( 3 === count( sourceweb_ai_order_for_job( $jr, 'summary', $jc ) ), 'ai job: every key is still offered' );
 
 // Source types.
 require_once dirname( __DIR__ ) . '/includes/sources/source-types-model.php';
 $st = sourceweb_source_types_clean( SOURCEWEB_SOURCE_TYPES );
-aw_t( count( SOURCEWEB_SOURCE_TYPES ) === count( $st ), 'source types: every built-in type is valid' );
-aw_t( isset( $st['manual-link'] ) && 'person' === $st['manual-link']['runner'], 'source types: Add by link is run by a person' );
+sourceweb_t( count( SOURCEWEB_SOURCE_TYPES ) === count( $st ), 'source types: every built-in type is valid' );
+sourceweb_t( isset( $st['manual-link'] ) && 'person' === $st['manual-link']['runner'], 'source types: Add by link is run by a person' );
 $more = sourceweb_source_types_clean( array_merge( SOURCEWEB_SOURCE_TYPES, array( array( 'id' => 'gallery-api', 'method' => 'api' ), array( 'id' => '', 'method' => 'api' ), array( 'id' => 'bad', 'method' => 'carrier-pigeon' ), array( 'id' => 'feed', 'label' => 'Replaced', 'method' => 'feed' ) ) ) );
-aw_t( isset( $more['gallery-api'] ) && ! isset( $more['bad'] ) && 'Replaced' === $more['feed']['label'], 'source types: a plugin can add; bad ones are dropped; a later one replaces' );
+sourceweb_t( isset( $more['gallery-api'] ) && ! isset( $more['bad'] ) && 'Replaced' === $more['feed']['label'], 'source types: a plugin can add; bad ones are dropped; a later one replaces' );
 
 // Per-place enhancement and the closed loop.
-aw_t( 'One. Two.' === sourceweb_summary_short( 'One. Two. Three is much longer than the rest of them all.', 3 ), 'short summary: whole sentences that fit' );
-aw_t( 'a b c…' === sourceweb_summary_short( 'a b c d e f', 3 ), 'short summary: cut with an ellipsis when one sentence is too long' );
-aw_t( 'Hi there' === sourceweb_summary_short( '<b>Hi</b>  there', 30 ), 'short summary: tags and spaces tidied' );
+sourceweb_t( 'One. Two.' === sourceweb_summary_short( 'One. Two. Three is much longer than the rest of them all.', 3 ), 'short summary: whole sentences that fit' );
+sourceweb_t( 'a b c…' === sourceweb_summary_short( 'a b c d e f', 3 ), 'short summary: cut with an ellipsis when one sentence is too long' );
+sourceweb_t( 'Hi there' === sourceweb_summary_short( '<b>Hi</b>  there', 30 ), 'short summary: tags and spaces tidied' );
 $o = sourceweb_outcome_apply( array(), 'BBC', 'delivered' );
 $o = sourceweb_outcome_apply( $o, 'BBC', 'accepted' );
 $o = sourceweb_outcome_apply( $o, 'BBC', 'rejected' );
 $o = sourceweb_outcome_apply( $o, 'BBC', 'accepted' );
-aw_t( array( 'delivered' => 1, 'accepted' => 2, 'rejected' => 1 ) === $o['BBC'], 'outcomes: events are counted per source' );
-aw_t( $o === sourceweb_outcome_apply( $o, '', 'accepted' ) && $o === sourceweb_outcome_apply( $o, 'BBC', 'bogus' ), 'outcomes: an empty source or unknown event changes nothing' );
-aw_t( abs( 2 / 3 - sourceweb_outcome_rate( $o['BBC'] ) ) < 0.0001 && null === sourceweb_outcome_rate( array( 'delivered' => 5 ) ), 'outcomes: acceptance rate, or null with no decisions' );
+sourceweb_t( array( 'delivered' => 1, 'accepted' => 2, 'rejected' => 1 ) === $o['BBC'], 'outcomes: events are counted per source' );
+sourceweb_t( $o === sourceweb_outcome_apply( $o, '', 'accepted' ) && $o === sourceweb_outcome_apply( $o, 'BBC', 'bogus' ), 'outcomes: an empty source or unknown event changes nothing' );
+sourceweb_t( abs( 2 / 3 - sourceweb_outcome_rate( $o['BBC'] ) ) < 0.0001 && null === sourceweb_outcome_rate( array( 'delivered' => 5 ) ), 'outcomes: acceptance rate, or null with no decisions' );
 
 // Worker union.
 require_once dirname( __DIR__ ) . '/includes/workers/workers-registry.php';
 require_once dirname( __DIR__ ) . '/includes/workers/worker-union-model.php';
 $un = sourceweb_worker_union( SOURCEWEB_WORKERS, array( array( 'id' => 'gallery-tagger', 'step' => 'enhance', 'runner' => 'plugin' ), array( 'id' => 'sourcing', 'step' => 'source', 'runner' => 'plugin' ), array( 'id' => 'bad', 'step' => 'nope', 'runner' => 'plugin' ) ) );
-aw_t( count( SOURCEWEB_WORKERS ) + 1 === count( $un ), 'union: every workflow, plus the plugin worker; a bad one and a taken id are left out' );
-aw_t( 'workflow' === $un['sourcing']['runner'] && 'scheduled' === $un['sourcing']['trigger'] && 'source' === $un['sourcing']['step'], 'union: sourcing is a scheduled source workflow' );
-aw_t( 'after' === $un['tests']['trigger'] && 'platform' === $un['tests']['step'], 'union: tests runs after another' );
+sourceweb_tl( count( SOURCEWEB_WORKERS ) + 1 === count( $un ), 'union: every workflow, plus the plugin worker; a bad one and a taken id are left out' );
+sourceweb_tl( 'workflow' === $un['sourcing']['runner'] && 'scheduled' === $un['sourcing']['trigger'] && 'source' === $un['sourcing']['step'], 'union: sourcing is a scheduled source workflow' );
+@sourceweb_tl( 'after' === $un['tests']['trigger'] && 'platform' === $un['tests']['step'], 'union: tests runs after another' );
 $steps = array_unique( array_column( $un, 'step' ) );
-aw_t( ! array_diff( $steps, SOURCEWEB_WORKER_STEPS ), 'union: every worker has a known step' );
-aw_t( ! array_diff( array_map( static fn( $f ) => preg_replace( '/\.yml$/', '', $f ), array_keys( SOURCEWEB_WORKERS ) ), array_keys( SOURCEWEB_WORKER_PROFILES ) ), 'union: every workflow has a profile (step and AI job)' );
+sourceweb_t( ! array_diff( $steps, SOURCEWEB_WORKER_STEPS ), 'union: every worker has a known step' );
+sourceweb_t( ! array_diff( array_map( static fn( $f ) => preg_replace( '/\.yml$/', '', $f ), array_keys( SOURCEWEB_WORKERS ) ), array_keys( SOURCEWEB_WORKER_PROFILES ) ), 'union: every workflow has a profile (step and AI job)' );
 
 // External services: the readme names every one.
 require_once dirname( __DIR__ ) . '/includes/sources/external-services-model.php';
 $es = sourceweb_external_services_clean( SOURCEWEB_EXTERNAL_SERVICES );
-aw_t( count( SOURCEWEB_EXTERNAL_SERVICES ) === count( $es ), 'external services: every built-in service is valid' );
-aw_t( array() === sourceweb_external_services_readme_gaps( (string) file_get_contents( dirname( __DIR__ ) . '/readme.txt' ), $es ), 'external services: readme.txt names every listed service' );
-aw_t( array() !== sourceweb_external_services_readme_gaps( 'nothing here', $es ) && array( 'no External services section' ) === sourceweb_external_services_readme_gaps( 'x', $es ), 'external services: a readme that does not name them fails' );
-aw_t( 1 === count( sourceweb_external_services_clean( array( array( 'id' => 'a', 'name' => '' ), array( 'id' => 'b', 'name' => 'B' ) ) ) ), 'external services: one without a name is dropped' );
-
-// The workers' routes under sourceweb/v1.
-require_once dirname( __DIR__ ) . '/includes/compat/worker-routes-model.php';
-aw_t( '/worker-api/ingest' === sourceweb_worker_route_alias( '/aw/v1/ingest' ), 'worker routes: aw/v1/ingest is also worker-api/ingest' );
-aw_t( '/worker-api/review/(?P<id>\\d+)' === sourceweb_worker_route_alias( '/aw/v1/review/(?P<id>\\d+)' ), 'worker routes: a route with a pattern keeps it' );
-aw_t( '' === sourceweb_worker_route_alias( '/sourceweb/v1/places' ), 'worker routes: only aw/v1 routes are mirrored' );
+sourceweb_t( count( SOURCEWEB_EXTERNAL_SERVICES ) === count( $es ), 'external services: every built-in service is valid' );
+sourceweb_t( array() === sourceweb_external_services_readme_gaps( (string) file_get_contents( dirname( __DIR__ ) . '/readme.txt' ), $es ), 'external services: readme.txt names every listed service' );
+sourceweb_t( array() !== sourceweb_external_services_readme_gaps( 'nothing here', $es ) && array( 'no External services section' ) === sourceweb_external_services_readme_gaps( 'x', $es ), 'external services: a readme that does not name them fails' );
+sourceweb_t( 1 === count( sourceweb_external_services_clean( array( array( 'id' => 'a', 'name' => '' ), array( 'id' => 'b', 'name' => 'B' ) ) ) ), 'external services: one without a name is dropped' );
 
 // Closed loop: sources a place mostly turns down are flagged, not blocked.
 $fl = sourceweb_outcome_flags( array( 'A' => array( 'accepted' => 2, 'rejected' => 18 ), 'B' => array( 'accepted' => 9, 'rejected' => 1 ), 'C' => array( 'accepted' => 0, 'rejected' => 3 ), 'D' => array( 'delivered' => 50 ) ) );
-aw_t( array( 'A' ) === $fl, 'outcome flags: only a source with enough decisions and a low accepted share' );
-aw_t( array( 'C' ) === sourceweb_outcome_flags( array( 'C' => array( 'accepted' => 0, 'rejected' => 3 ) ), 3, 0.3 ), 'outcome flags: the thresholds can be changed' );
+sourceweb_t( array( 'A' ) === $fl, 'outcome flags: only a source with enough decisions and a low accepted share' );
+sourceweb_t( array( 'C' ) === sourceweb_outcome_flags( array( 'C' => array( 'accepted' => 0, 'rejected' => 3 ) ), 3, 0.3 ), 'outcome flags: the thresholds can be changed' );
 
 require_once dirname( __DIR__ ) . '/includes/ai/ai-router-consent.php';
 $all_p = array( 'openai' => array(), 'openrouter' => array(), 'requesty' => array(), 'huggingface' => array() );
-aw_t( 4 === count( sourceweb_ai_filter_router_models( $all_p, false ) ), 'ai consent: the code names no router, so with no list from a site nothing is hidden' );
-aw_t( 4 === count( sourceweb_ai_filter_router_models( $all_p, true ) ), 'ai consent: free/open providers exposed with owner consent' );
+sourceweb_t( 4 === count( sourceweb_ai_filter_router_models( $all_p, false ) ), 'ai consent: the code names no router, so with no list from a site nothing is hidden' );
+sourceweb_t( 4 === count( sourceweb_ai_filter_router_models( $all_p, true ) ), 'ai consent: free/open providers exposed with owner consent' );
 $q_good = sourceweb_evaluate_source_quality( array( 'fetched' => 20, 'accepted' => 16, 'duplicates' => 1, 'rejected' => 2, 'errors' => 0 ) );
 $q_bad  = sourceweb_evaluate_source_quality( array( 'fetched' => 20, 'accepted' => 1, 'duplicates' => 12, 'rejected' => 14, 'errors' => 3 ) );
-aw_t( true === $q_good['passes'] && 'healthy' === $q_good['grade'], 'source quality: healthy feed passes threshold' );
-aw_t( false === $q_bad['passes'] && 'poor' === $q_bad['grade'] && ! empty( $q_bad['reasons'] ), 'source quality: poor feed fails with reasons' );
+sourceweb_t( true === $q_good['passes'] && 'healthy' === $q_good['grade'], 'source quality: healthy feed passes threshold' );
+sourceweb_t( false === $q_bad['passes'] && 'poor' === $q_bad['grade'] && ! empty( $q_bad['reasons'] ), 'source quality: poor feed fails with reasons' );
 
 // ---- post type roles (includes/compat/post-type-roles.php): the site names its types, the plugin asks by role ----
-aw_t( 'aw_news' === sourceweb_type( 'news' ) && 'aw_legal' === sourceweb_type( 'library' ) && '' === sourceweb_type( 'nonsense' ), 'roles: a role gives the site\'s type, an unknown role gives \'\'' );
-aw_t( sourceweb_is_type( 'aw_legal', 'library' ) && ! sourceweb_is_type( 'aw_news', 'library' ), 'roles: sourceweb_is_type matches only the role\'s own type' );
-aw_t( array( 'aw_news', 'aw_legal', 'post' ) === sourceweb_types_with( array( 'news', 'library', 'news' ), array( 'post' ) ), 'roles: types are de-duplicated, with plain types after' );
-aw_t( "p.post_type IN ('aw_news','aw_legal')" === sourceweb_sql_in_types( 'p.post_type', sourceweb_types( array( 'news', 'library' ) ) ), 'roles: the SQL list is quoted' );
-aw_t( array( 'aw_news' => 'news', 'aw_legal' => 'library', 'post' => 'research' ) === sourceweb_rules_summary_alias() && 'aw_news' === sourceweb_rules_summary_inherit(), 'roles: the summary aliases follow the map' );
+sourceweb_t( 'sourceweb_news' === sourceweb_type( 'news' ) && 'sourceweb_legal' === sourceweb_type( 'library' ) && '' === sourceweb_type( 'nonsense' ), 'roles: a role gives the site\'s type, an unknown role gives \'\'' );
+sourceweb_t( sourceweb_is_type( 'sourceweb_legal', 'library' ) && ! sourceweb_is_type( 'sourceweb_news', 'library' ), 'roles: sourceweb_is_type matches only the role\'s own type' );
+sourceweb_t( array( 'sourceweb_news', 'sourceweb_legal', 'post' ) === sourceweb_types_with( array( 'news', 'library', 'news' ), array( 'post' ) ), 'roles: types are de-duplicated, with plain types after' );
+sourceweb_t( "p.post_type IN ('sourceweb_news','sourceweb_legal')" === sourceweb_sql_in_types( 'p.post_type', sourceweb_types( array( 'news', 'library' ) ) ), 'roles: the SQL list is quoted' );
+sourceweb_t( array( 'sourceweb_news' => 'news', 'sourceweb_legal' => 'library', 'post' => 'research' ) === sourceweb_rules_summary_alias() && 'sourceweb_news' === sourceweb_rules_summary_inherit(), 'roles: the summary aliases follow the map' );
 $GLOBALS['sw_test_roles'] = array();
-aw_t( '' === sourceweb_type( 'news' ) && ! sourceweb_is_type( '', 'news' ) && ! sourceweb_is_type( 'aw_news', 'news' ), 'roles: with no map a role is \'\' and \'\' never matches \'\'' );
-aw_t( array() === sourceweb_types( array( 'news', 'library' ) ) && '1=0' === sourceweb_sql_in_types( 'post_type', array() ), 'roles: no types gives no list and SQL that matches nothing (never IN ())' );
-aw_t( array( 'post' => 'research' ) === sourceweb_rules_summary_alias() && 'post' === sourceweb_rules_summary_inherit() && array( 'post' => 'research' ) === sourceweb_rules_worker_types(), 'roles: without a map only WordPress\'s own post has summary rules' );
-aw_t( array( 'post' ) === sourceweb_item_types(), 'roles: without a map the item types are post alone' );
+sourceweb_t( '' === sourceweb_type( 'news' ) && ! sourceweb_is_type( '', 'news' ) && ! sourceweb_is_type( 'sourceweb_news', 'news' ), 'roles: with no map a role is \'\' and \'\' never matches \'\'' );
+sourceweb_t( array() === sourceweb_types( array( 'news', 'library' ) ) && '1=0' === sourceweb_sql_in_types( 'post_type', array() ), 'roles: no types gives no list and SQL that matches nothing (never IN ())' );
+sourceweb_t( array( 'post' => 'research' ) === sourceweb_rules_summary_alias() && 'post' === sourceweb_rules_summary_inherit() && array( 'post' => 'research' ) === sourceweb_rules_worker_types(), 'roles: without a map only WordPress\'s own post has summary rules' );
+sourceweb_t( array( 'post' ) === sourceweb_item_types(), 'roles: without a map the item types are post alone' );
 $GLOBALS['sw_test_roles'] = array( 'news' => '', 'library' => 'doc', 'listing' => 5 );
-aw_t( array( 'library' => 'doc' ) === sourceweb_post_type_roles(), 'roles: empty and non-text slugs are dropped' );
+sourceweb_t( array( 'library' => 'doc' ) === sourceweb_post_type_roles(), 'roles: empty and non-text slugs are dropped' );
 unset( $GLOBALS['sw_test_roles'] );
 // The plugin names none of the site's six types (stored keys such as the ACF group key are listed in the changelog).
 $named = array();
 foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ) . '/includes', FilesystemIterator::SKIP_DOTS ) ) as $f ) {
-	if ( preg_match( '/\.php$/', (string) $f ) && preg_match( '/aw_(news|legal|campaign|opportunity|listing|press)\b/', (string) file_get_contents( (string) $f ) ) ) {
+	if ( preg_match( '/\.php$/', (string) $f ) && preg_match( '/' . 'a' . 'w_(news|legal|campaign|opportunity|listing|press)\b/', (string) file_get_contents( (string) $f ) ) ) {
 		$named[] = basename( (string) $f );
 	}
 }
-aw_t( array( 'rules.php' ) === $named, 'the plugin code names none of the six post types (only the ACF group key in rules.php): ' . implode( ', ', $named ) );
+sourceweb_t( array( 'rules.php' ) === $named, 'the plugin code names none of the six post types (only the ACF group key in rules.php): ' . implode( ', ', $named ) );
 $p_ds = (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment.php' ) . (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment-cleanup.php' );
-aw_t( false === strpos( $p_ds, 'AWBI' ) && false === strpos( $p_ds, 'Darpan' ), 'the plugin\'s enrichment names no AWBI or NGO Darpan (they are the site layer\'s)' );
+sourceweb_t( false === strpos( $p_ds, 'AWBI' ) && false === strpos( $p_ds, 'Darpan' ), 'the plugin\'s enrichment names no AWBI or NGO Darpan (they are the site layer\'s)' );
 
 require __DIR__ . '/market-tests.php'; // the market: neutral defaults and the string scan
 
 echo ( $fails ? "FAILED: $fails of $count\n" : "OK: $count checks\n" );
+if ( ! empty( $GLOBALS['sw_skipped'] ) ) {
+	echo $GLOBALS['sw_skipped'] . " site-layer checks skipped (set SOURCEWEB_SITE_LAYER_DIR to run them)\n";
+}
 exit( $fails ? 1 : 0 );

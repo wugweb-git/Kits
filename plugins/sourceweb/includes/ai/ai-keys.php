@@ -3,16 +3,16 @@
  * Sourcing → AI models (a tab since 24 Oct 2026). Each row is one connection the administrator entered on this site: a
  * label, an OpenAI-compatible base address, a model name and a key (a tool connection: label, address and key). Nothing
  * is shipped in the code: no provider, address, model or key. One row per key, tried top to bottom, each kept separately.
- * Option aw_ai_models = list of {key, label, url, model, kind (ai|tool), provider (an id the workers pick it by), status,
+ * Option sourceweb_ai_models = list of {key, label, url, model, kind (ai|tool), provider (an id the workers pick it by), status,
  * checked, workers, caps?} (not autoloaded). workers: the worker IDs (workers-meta.php) the key is for; empty or missing =
- * every worker. The workers read the usable rows (GET /aw/v1/ai-keys; with ?worker=<id>, only the keys for that worker or
+ * every worker. The workers read the usable rows (GET /sourceweb/v1/ai-keys; with ?worker=<id>, only the keys for that worker or
  * for all) and try them before their GitHub Actions secrets.
  *
  * On WordPress 7.0 and later the plugin's own text tasks use the core AI client first (ai-core-client.php), with the keys
  * saved under Settings > Connectors; these rows are for the workers, which run outside WordPress, and for older WordPress.
  * Administrators and the ingest user only.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -114,7 +114,7 @@ function sourceweb_ai_keys_url( array $args = array() ) {
 
 // Sourcing → AI models.
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	function ( $tabs ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			$tabs['ai'] = array( 'AI models' );
@@ -130,7 +130,7 @@ add_action(
 	'admin_page_access_denied',
 	function () {
 		global $pagenow;
-		if ( 'options-general.php' === $pagenow && 'aw-ai-keys' === sanitize_key( $_GET['page'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- a redirect only
+		if ( 'options-general.php' === $pagenow && 'sourceweb-ai-keys' === sanitize_key( $_GET['page'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- a redirect only
 			$args = array_map( 'sanitize_text_field', (array) wp_unslash( $_GET ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			unset( $args['page'] );
 			wp_safe_redirect( sourceweb_ai_keys_url( array_map( 'rawurlencode', $args ) ), 301 );
@@ -151,38 +151,38 @@ add_action(
 		}
 		get_current_screen()->add_help_tab(
 			array(
-				'id'      => 'aw-ai-overview',
+				'id'      => 'sourceweb-ai-overview',
 				'title'   => 'Keys overview',
 				'content' => '<p>A read-only view of every key saved on the AI models tab and of what each worker gets. Keys show only their last 4 characters. To change a key, use Edit on the AI models tab.</p>'
 					. '<p><strong>Attached to</strong>: the workers a key is for. <em>All workers</em> means the key is attached to none, so every worker may use it, also workers added later.</p>'
-					. '<p><strong>Usable keys per worker</strong>: what GET aw/v1/ai-keys serves that worker now: AI keys that work or are rate-limited for now, plus tool keys. A key that is not checked yet, refused or out of credit is not counted.</p>',
+					. '<p><strong>Usable keys per worker</strong>: what GET sourceweb/v1/ai-keys serves that worker now: AI keys that work or are rate-limited for now, plus tool keys. A key that is not checked yet, refused or out of credit is not counted.</p>',
 			)
 		);
 	}
 );
 
-/** Saved rows. First read converts the older per-provider keys (aw_ai_keys) into unchecked rows. */
+/** Saved rows. First read converts the older per-provider keys (sourceweb_ai_keys) into unchecked rows. */
 function sourceweb_ai_rows(): array {
-	$rows = get_option( 'aw_ai_models', null );
+	$rows = get_option( 'sourceweb_ai_models', null );
 	if ( is_array( $rows ) ) {
 		$rows = array_values( array_filter( $rows, fn( $r ) => is_array( $r ) && ! empty( $r['key'] ) ) );
 		return array_map( fn( $r ) => isset( $r['status'] ) ? $r : sourceweb_ai_blank_row( $r['key'] ), $rows );
 	}
 	$rows = array();
-	foreach ( (array) get_option( 'aw_ai_keys', array() ) as $v ) {
+	foreach ( (array) get_option( 'sourceweb_ai_keys', array() ) as $v ) {
 		foreach ( (array) ( is_array( $v ) ? $v : preg_split( '/[\s,]+/', (string) $v ) ) as $k ) {
 			if ( '' !== trim( (string) $k ) ) {
 				$rows[] = sourceweb_ai_blank_row( trim( (string) $k ) );
 			}
 		}
 	}
-	update_option( 'aw_ai_models', $rows, false );
+	update_option( 'sourceweb_ai_models', $rows, false );
 	return $rows;
 }
 
 /** The saved rows as they are in the database now (skips this request's cached copy: a check or save may have run meanwhile). */
 function sourceweb_ai_rows_fresh(): array {
-	wp_cache_delete( 'aw_ai_models', 'options' );
+	wp_cache_delete( 'sourceweb_ai_models', 'options' );
 	return sourceweb_ai_rows();
 }
 
@@ -218,7 +218,7 @@ function sourceweb_ai_key_for_worker( array $row, string $worker ): bool {
 }
 
 /**
- * What GET aw/v1/ai-keys serves: the usable AI rows and the tool keys. Without a worker, every one (as before 24 Oct
+ * What GET sourceweb/v1/ai-keys serves: the usable AI rows and the tool keys. Without a worker, every one (as before 24 Oct
  * 2026); with one, only the keys for that worker or for every worker.
  *
  * @param string $worker Worker ID ('' = all).
@@ -388,16 +388,16 @@ function sourceweb_ai_check_all( bool $new_only = false ): void {
 		}
 	}
 	unset( $r );
-	update_option( 'aw_ai_models', $rows, false );
+	update_option( 'sourceweb_ai_models', $rows, false );
 }
-add_action( 'aw_ai_check_all', 'sourceweb_ai_check_all' );
-add_action( 'aw_ai_check_all_now', 'sourceweb_ai_check_all' );
-add_action( 'aw_ai_check_new', fn() => sourceweb_ai_check_all( true ) );
+add_action( 'sourceweb_ai_check_all', 'sourceweb_ai_check_all' );
+add_action( 'sourceweb_ai_check_all_now', 'sourceweb_ai_check_all' );
+add_action( 'sourceweb_ai_check_new', fn() => sourceweb_ai_check_all( true ) );
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_ai_check_all' ) ) {
-			wp_schedule_event( time() + 300, 'twicedaily', 'aw_ai_check_all' );
+		if ( ! wp_next_scheduled( 'sourceweb_ai_check_all' ) ) {
+			wp_schedule_event( time() + 300, 'twicedaily', 'sourceweb_ai_check_all' );
 		}
 	}
 );
@@ -406,11 +406,11 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/ai-keys',
 			array(
 				'methods'             => 'GET',
-				'permission_callback' => fn() => current_user_can( 'manage_options' ) || current_user_can( 'aw_worker' ),
+				'permission_callback' => fn() => current_user_can( 'manage_options' ) || current_user_can( 'sourceweb_worker' ),
 				// Optional ?worker=<id> (the workflow file without .yml; "sourcing.yml" works too): only that worker's keys.
 				'args'                => array(
 					'worker' => array(
@@ -440,13 +440,13 @@ add_action(
 
 /*
  * Work done per key (owner, 20 Oct 2026): each worker run reports, per key, its calls, answers, rate-limited and failed
- * calls (POST aw/v1/ai-usage, key id = sourceweb_ai_key_id, never the key). Kept: each key's last run and its runs of the
+ * calls (POST sourceweb/v1/ai-usage, key id = sourceweb_ai_key_id, never the key). Kept: each key's last run and its runs of the
  * last 24 hours. Shown on this screen, keys from the GitHub secrets included.
  */
 
 /** Usage by key id: [ last => run, runs => [ {at, workflow, calls, ok, limited, failed} ... (24 h) ], provider, last4 ]. */
 function sourceweb_ai_usage(): array {
-	return (array) get_option( 'aw_ai_usage', array() );
+	return (array) get_option( 'sourceweb_ai_usage', array() );
 }
 
 /** "Sourcing workers, 20 Oct 06:17: 14 calls (12 answered, 2 rate-limited)". */
@@ -474,7 +474,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/ai-usage',
 			array(
 				'methods'             => 'POST',
@@ -509,9 +509,9 @@ add_action(
 							'runs'     => array_slice( $runs, -200 ),
 						);
 					}
-					update_option( 'aw_ai_usage', $usage, false );
+					update_option( 'sourceweb_ai_usage', $usage, false );
 					// Free-model daily caps per account (owner, 22 Oct 2026), as the workers saw them at the start of this run.
-					$caps = (array) get_option( 'aw_ai_free_caps', array() );
+					$caps = (array) get_option( 'sourceweb_ai_free_caps', array() );
 					foreach ( (array) $req->get_param( 'accounts' ) as $a ) {
 						$acct = substr( preg_replace( '/[^A-Za-z0-9_-]/', '', (string) ( $a['account'] ?? '' ) ), -4 );
 						if ( '' === $acct ) {
@@ -528,7 +528,7 @@ add_action(
 							'workflow'  => $wf,
 						);
 					}
-					update_option( 'aw_ai_free_caps', $caps, false );
+					update_option( 'sourceweb_ai_free_caps', $caps, false );
 					return new WP_REST_Response( array( 'keys' => count( (array) $req->get_param( 'keys' ) ) ) );
 				},
 			)
@@ -584,12 +584,12 @@ function sourceweb_ai_keys_add( string $pasted, string $label, array $workers, ?
 	$now  = wp_list_pluck( sourceweb_ai_rows_fresh(), 'key' );
 	$was  = wp_list_pluck( $saved, 'key' );
 	$rows = array_values( array_filter( $rows, fn( $r ) => in_array( $r['key'], $now, true ) || ! in_array( $r['key'], $was, true ) ) );
-	update_option( 'aw_ai_models', $rows, false );
+	update_option( 'sourceweb_ai_models', $rows, false );
 	if ( $added ) {
 		sourceweb_src_log( 'ai', 'added key ' . implode( ', ', $added ) . ' for ' . sourceweb_ai_workers_words( $workers ) );
 	}
-	$hook = $recheck ? 'aw_ai_check_all_now' : 'aw_ai_check_new'; // every key, or the new ones
-	if ( ( 'aw_ai_check_all_now' === $hook || in_array( 'unchecked', wp_list_pluck( $rows, 'status' ), true ) ) && ! wp_next_scheduled( $hook ) ) {
+	$hook = $recheck ? 'sourceweb_ai_check_all_now' : 'sourceweb_ai_check_new'; // every key, or the new ones
+	if ( ( 'sourceweb_ai_check_all_now' === $hook || in_array( 'unchecked', wp_list_pluck( $rows, 'status' ), true ) ) && ! wp_next_scheduled( $hook ) ) {
 		wp_schedule_single_event( time(), $hook );
 		spawn_cron();
 	}
@@ -646,7 +646,7 @@ function sourceweb_ai_key_edit_save( string $id, string $label, array $workers, 
 		}
 		$rows[ $i ]['label']   = $label;
 		$rows[ $i ]['workers'] = $workers;
-		update_option( 'aw_ai_models', $rows, false );
+		update_option( 'sourceweb_ai_models', $rows, false );
 		sourceweb_src_log( 'ai', 'key ' . sourceweb_ai_key_short( $r ) . ': ' . implode( '; ', $what ) );
 		return 1;
 	}
@@ -704,7 +704,7 @@ function sourceweb_ai_keys_list_op( string $op, array $ids, string $worker = '' 
 			$gone[] = '…' . substr( $r['key'], -4 ) . ' (' . ( '' !== sourceweb_ai_row_name( $r ) ? sourceweb_ai_row_name( $r ) : 'no label' ) . ')';
 			unset( $rows[ $i ] );
 		} elseif ( 'recheck' === $op ) {
-			$rows[ $i ]['recheck'] = 1; // checked in the background by aw_ai_check_new; the key keeps its status (and stays in use) meanwhile
+			$rows[ $i ]['recheck'] = 1; // checked in the background by sourceweb_ai_check_new; the key keeps its status (and stays in use) meanwhile
 		} elseif ( ( 'up' === $op && $i > 0 ) || ( 'down' === $op && $i < count( $rows ) - 1 ) ) {
 			$j          = 'up' === $op ? $i - 1 : $i + 1;
 			$tmp        = $rows[ $j ];
@@ -720,7 +720,7 @@ function sourceweb_ai_keys_list_op( string $op, array $ids, string $worker = '' 
 	}
 	$rows = array_values( $rows );
 	if ( $rows !== $orig ) {
-		update_option( 'aw_ai_models', $rows, false );
+		update_option( 'sourceweb_ai_models', $rows, false );
 	}
 	if ( $gone && function_exists( 'sourceweb_src_log' ) ) {
 		sourceweb_src_log( 'AI models', 'removed key ' . implode( ', ', $gone ) );
@@ -734,8 +734,8 @@ function sourceweb_ai_keys_list_op( string $op, array $ids, string $worker = '' 
 		);
 		sourceweb_src_log( 'ai', 'key ' . implode( ', ', $did ) . ': ' . ( $words[ $op ] ?? $op ) );
 	}
-	if ( 'recheck' === $op && $n && ! wp_next_scheduled( 'aw_ai_check_new' ) ) {
-		wp_schedule_single_event( time(), 'aw_ai_check_new' );
+	if ( 'recheck' === $op && $n && ! wp_next_scheduled( 'sourceweb_ai_check_new' ) ) {
+		wp_schedule_single_event( time(), 'sourceweb_ai_check_new' );
 		spawn_cron();
 	}
 	if ( in_array( $op, array( 'attach', 'detach' ), true ) ) {
@@ -832,7 +832,7 @@ function sourceweb_ai_key_tone( string $status ): string {
  */
 function sourceweb_ai_free_caps_rows(): array {
 	$out = array();
-	foreach ( (array) get_option( 'aw_ai_free_caps', array() ) as $acct => $c ) {
+	foreach ( (array) get_option( 'sourceweb_ai_free_caps', array() ) as $acct => $c ) {
 		$fresh = gmdate( 'Y-m-d', (int) $c['at'] ) === gmdate( 'Y-m-d' );
 		$out[] = array(
 			'provider' => (string) $c['provider'],
@@ -864,8 +864,8 @@ function sourceweb_ai_overview_data( array $rows ): array {
 			++$working;
 		}
 	}
-	// The daily supply is what the workers reported per account (aw_ai_free_caps), never a figure kept in the code.
-	$caps    = (array) get_option( 'aw_ai_free_caps', array() );
+	// The daily supply is what the workers reported per account (sourceweb_ai_free_caps), never a figure kept in the code.
+	$caps    = (array) get_option( 'sourceweb_ai_free_caps', array() );
 	$daily   = 0;
 	$covered = 0;
 	foreach ( $caps as $c ) {

@@ -1,10 +1,10 @@
 <?php
 /**
  * Sourcing → To review (Inbox → To review until 25 Oct 2026): one list of everything that came in automatically and is waiting for a person — news, Library
- * items, opportunities and press — with why each was held (aw_review). Publish puts an item live; Reject moves it to
+ * items, opportunities and press — with why each was held (sourceweb_review). Publish puts an item live; Reject moves it to
  * Drafts with a note (nothing is deleted). One at a time or several together. Replaces "Press to review".
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -61,7 +61,7 @@ function sourceweb_review_items( $type = '' ) {
 			'post_type'   => $types,
 			'post_status' => 'draft',
 			'numberposts' => 300,
-			'meta_query'  => array( array( 'key' => 'aw_review', 'value' => 'held:', 'compare' => 'LIKE' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+			'meta_query'  => array( array( 'key' => 'sourceweb_review', 'value' => 'held:', 'compare' => 'LIKE' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
 		)
 	);
 	$all = array_values( array_filter( array_merge( $pending, $held ), 'sourceweb_review_is_item' ) );
@@ -77,19 +77,19 @@ function sourceweb_review_items( $type = '' ) {
 function sourceweb_review_count() {
 	static $n = null;
 	if ( null === $n ) {
-		$cached = get_transient( 'aw_review_count' ); // cached 5 minutes; sourceweb_review_count_flush() clears it (audit 9)
+		$cached = get_transient( 'sourceweb_review_count' ); // cached 5 minutes; sourceweb_review_count_flush() clears it (audit 9)
 		if ( false === $cached ) {
 			$cached = count( sourceweb_review_items() );
-			set_transient( 'aw_review_count', $cached, 5 * MINUTE_IN_SECONDS );
+			set_transient( 'sourceweb_review_count', $cached, 5 * MINUTE_IN_SECONDS );
 		}
 		$n = (int) $cached;
 	}
 	return $n;
 }
 
-/** Forget the cached To review count (a review item changed). Moved from Core's admin-ia.php (aw_inbox_counts_flush), 25 Oct 2026. */
+/** Forget the cached To review count (a review item changed). Moved from Core's admin-ia.php (sourceweb_inbox_counts_flush), 25 Oct 2026. */
 function sourceweb_review_count_flush() {
-	delete_transient( 'aw_review_count' );
+	delete_transient( 'sourceweb_review_count' );
 }
 add_action(
 	'transition_post_status',
@@ -105,7 +105,7 @@ foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ) a
 	add_action(
 		$sourceweb_review_hook,
 		function ( $mid, $id, $key ) {
-			if ( 'aw_review' === $key ) {
+			if ( 'sourceweb_review' === $key ) {
 				sourceweb_review_count_flush();
 			}
 		},
@@ -118,7 +118,7 @@ unset( $sourceweb_review_hook );
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( SOURCEWEB_SRC_MENU, 'To review', 'To review' . ( function_exists( 'kits_menu_count' ) ? kits_menu_count( sourceweb_review_count() ) : '' ), SOURCEWEB_REVIEW_CAP, 'sourceweb-review', 'sourceweb_review_page' );
+		add_submenu_page( SOURCEWEB_SRC_MENU, 'To review', 'To review' . sourceweb_menu_count( sourceweb_review_count() ), SOURCEWEB_REVIEW_CAP, 'sourceweb-review', 'sourceweb_review_page' );
 	},
 	10 // after the menu and its Overview (admin-menu.php, 9)
 );
@@ -139,28 +139,28 @@ function sourceweb_review_apply( $ids, $action ) {
 		if ( ! sourceweb_review_is_item( $p ) || ! in_array( $p->post_status, array( 'pending', 'draft' ), true ) || ! current_user_can( 'edit_post', $id ) ) {
 			continue;
 		}
-		if ( 'publish' === $action && 'aw_social' === $p->post_type && '' === trim( (string) get_post_meta( $id, 'aw_social_summary', true ) ) ) {
+		if ( 'publish' === $action && 'sourceweb_social' === $p->post_type && '' === trim( (string) get_post_meta( $id, 'sourceweb_social_summary', true ) ) ) {
 			continue; // A social post needs its staff summary before it goes live.
 		}
 		if ( 'publish' === $action ) {
-			$src = (string) get_post_meta( $id, 'aw_source_date', true );
-			if ( get_post_meta( $id, 'aw_backfill', true ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $src ) && $src <= current_time( 'Y-m-d' ) ) {
+			$src = (string) get_post_meta( $id, 'sourceweb_source_date', true );
+			if ( get_post_meta( $id, 'sourceweb_backfill', true ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', $src ) && $src <= current_time( 'Y-m-d' ) ) {
 				// Backfilled items keep their original date (not the day they were approved).
 				wp_update_post( array( 'ID' => $id, 'post_status' => 'publish', 'post_date' => $src . ' 12:00:00', 'post_date_gmt' => get_gmt_from_date( $src . ' 12:00:00' ), 'edit_date' => true ) );
 			} else {
 				wp_publish_post( $id );
 			}
-			update_post_meta( $id, 'aw_review', 'approved by ' . $who . ' ' . $when );
+			update_post_meta( $id, 'sourceweb_review', 'approved by ' . $who . ' ' . $when );
 		} else {
 			wp_update_post( array( 'ID' => $id, 'post_status' => 'draft' ) );
-			update_post_meta( $id, 'aw_review', 'rejected by ' . $who . ' ' . $when . ' (kept in Drafts)' );
+			update_post_meta( $id, 'sourceweb_review', 'rejected by ' . $who . ' ' . $when . ' (kept in Drafts)' );
 		}
 		++$n;
 	}
 	return $n;
 }
 
-/** Sourcing → To review: the shell screen (sourceweb-ui.php). */
+/** Sourcing → To review: drawn by sourceweb-ui.php. */
 function sourceweb_review_page() {
 	if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) ) {
 		return;
@@ -173,15 +173,15 @@ function sourceweb_review_page() {
 add_action(
 	'init',
 	function () {
-		foreach ( array_diff( array_keys( sourceweb_review_types() ), array( 'post' ) ) as $aw_rt ) { // not on the Resources list (guides)
-			add_filter( 'bulk_actions-edit-' . $aw_rt, fn( $a ) => array( 'aw_publish' => 'Publish (approve)' ) + $a );
+		foreach ( array_diff( array_keys( sourceweb_review_types() ), array( 'post' ) ) as $sourceweb_rt ) { // not on the Resources list (guides)
+			add_filter( 'bulk_actions-edit-' . $sourceweb_rt, fn( $a ) => array( 'sourceweb_publish' => 'Publish (approve)' ) + $a );
 			add_filter(
-				'handle_bulk_actions-edit-' . $aw_rt,
+				'handle_bulk_actions-edit-' . $sourceweb_rt,
 				function ( $back, $action, $ids ) {
-					if ( 'aw_publish' !== $action ) {
+					if ( 'sourceweb_publish' !== $action ) {
 						return $back;
 					}
-					return add_query_arg( 'aw_published', sourceweb_review_apply( (array) $ids, 'publish' ), $back );
+					return add_query_arg( 'sourceweb_published', sourceweb_review_apply( (array) $ids, 'publish' ), $back );
 				},
 				10,
 				3
@@ -201,7 +201,7 @@ add_action(
 		}
 		$n = (int) ( wp_count_posts( $type )->$status ?? 0 );
 		if ( $n ) {
-			$url = wp_nonce_url( admin_url( 'admin-post.php?action=aw_publish_all&post_type=' . $type . '&status=' . $status ), 'aw_publish_all' );
+			$url = wp_nonce_url( admin_url( 'admin-post.php?action=sourceweb_publish_all&post_type=' . $type . '&status=' . $status ), 'sourceweb_publish_all' );
 			echo '<a class="button" href="' . esc_url( $url ) . '" onclick="return confirm(' . esc_attr( wp_json_encode( sprintf( 'Publish all %d items in this view?', $n ) ) ) . ')">' . esc_html( sprintf( 'Publish all %d', $n ) ) . '</a>';
 		}
 	},
@@ -209,38 +209,38 @@ add_action(
 	2
 );
 add_action(
-	'admin_post_aw_publish_all',
+	'admin_post_sourceweb_publish_all',
 	function () {
 		$type   = sanitize_key( $_GET['post_type'] ?? '' );
 		$status = sanitize_key( $_GET['status'] ?? '' );
-		if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) || ! check_admin_referer( 'aw_publish_all' ) || ! isset( sourceweb_review_types()[ $type ] ) || 'post' === $type || ! in_array( $status, array( 'pending', 'draft' ), true ) ) {
+		if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) || ! check_admin_referer( 'sourceweb_publish_all' ) || ! isset( sourceweb_review_types()[ $type ] ) || 'post' === $type || ! in_array( $status, array( 'pending', 'draft' ), true ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
 		$ids = get_posts( array( 'post_type' => $type, 'post_status' => $status, 'fields' => 'ids', 'numberposts' => -1 ) );
 		$n   = sourceweb_review_apply( $ids, 'publish' );
-		wp_safe_redirect( add_query_arg( array( 'post_type' => $type, 'post_status' => $status, 'aw_published' => $n ), admin_url( 'edit.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'post_type' => $type, 'post_status' => $status, 'sourceweb_published' => $n ), admin_url( 'edit.php' ) ) );
 		exit;
 	}
 );
 add_action(
-	'admin_post_aw_review_item',
+	'admin_post_sourceweb_review_item',
 	function () {
 		$id     = absint( $_GET['item_id'] ?? 0 );
 		$action = sanitize_key( $_GET['review_action'] ?? '' );
-		if ( ! $id || ! in_array( $action, array( 'publish', 'reject' ), true ) || ! current_user_can( SOURCEWEB_REVIEW_CAP ) || ! check_admin_referer( 'aw_review_' . $id ) ) {
+		if ( ! $id || ! in_array( $action, array( 'publish', 'reject' ), true ) || ! current_user_can( SOURCEWEB_REVIEW_CAP ) || ! check_admin_referer( 'sourceweb_review_' . $id ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
 		sourceweb_review_apply( array( $id ), $action );
 		$back = wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=sourceweb-review' );
-		wp_safe_redirect( add_query_arg( 'aw_reviewed', 1, $back ) );
+		wp_safe_redirect( add_query_arg( 'sourceweb_reviewed', 1, $back ) );
 		exit;
 	}
 );
 add_action(
 	'admin_notices',
 	function () {
-		if ( isset( $_GET['aw_published'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			$n = (int) $_GET['aw_published']; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['sourceweb_published'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$n = (int) $_GET['sourceweb_published']; // phpcs:ignore WordPress.Security.NonceVerification
 			wp_admin_notice( esc_html( sprintf( /* translators: %d: number of items. */ _n( '%d item published.', '%d items published.', $n, 'sourceweb' ), $n ) ), array( 'type' => 'success', 'dismissible' => true ) );
 		}
 	}

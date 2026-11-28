@@ -14,7 +14,7 @@
  *
  * Self-contained: no other plugin's function or capability helper is used.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,8 +48,7 @@ function sourceweb_caps_grant(): void {
 	update_option( 'sourceweb_caps', SOURCEWEB_CAP_VERSION, true );
 }
 
-$sourceweb_hook_file = file_exists( dirname( __DIR__, 2 ) . '/sourceweb.php' ) ? dirname( __DIR__, 2 ) . '/sourceweb.php' : dirname( __DIR__, 2 ) . '/aw-sourcing.php';
-register_activation_hook( $sourceweb_hook_file, 'sourceweb_caps_grant' );
+register_activation_hook( SOURCEWEB_FILE, 'sourceweb_caps_grant' );
 
 // Upgrade check: once per SOURCEWEB_CAP_VERSION, on an admin request.
 add_action(

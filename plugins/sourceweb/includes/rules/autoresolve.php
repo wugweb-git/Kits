@@ -3,15 +3,15 @@
  * Review-queue rules in the plugin (owner, 14 Nov 2026: "you don't have to put me on review"). The rules are in
  * autoresolve-model.php (tested without WordPress); this file applies them.
  *
- * - When a value is queued for review (aw_enrich_queued) it is decided at once: approved, rejected as no change or
+ * - When a value is queued for review (sourceweb_enrich_queued) it is decided at once: approved, rejected as no change or
  *   another place, or left for the owner. The row shows its reason ("Auto: ...") in the change log.
  * - POST sourceweb/v1/enrichment/autoresolve {dry, limit} decides the rows already waiting (dry run by default).
  * - A PIN code in a listing's address fills an empty PIN field (so the address schema has postalCode), after every
  *   write to the address and in the sweep.
- * - Never on a claimed or verified listing. Off with the option aw_enrich_autoresolve = 0 or the filter
+ * - Never on a claimed or verified listing. Off with the option sourceweb_enrich_autoresolve = 0 or the filter
  *   sourceweb_enrich_autoresolve.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,7 +22,7 @@ require_once __DIR__ . '/autoresolve-model.php';
 
 /** Whether queued values are decided by the rules. */
 function sourceweb_ar_on() {
-	return (bool) apply_filters( 'sourceweb_enrich_autoresolve', '0' !== (string) get_option( 'aw_enrich_autoresolve', '1' ) );
+	return (bool) apply_filters( 'sourceweb_enrich_autoresolve', '0' !== (string) get_option( 'sourceweb_enrich_autoresolve', '1' ) );
 }
 
 /**
@@ -39,7 +39,7 @@ function sourceweb_ar_context( $lid, $sources ) {
 			$own = true;
 		}
 	}
-	$host = wp_parse_url( (string) get_post_meta( $lid, 'aw_website', true ), PHP_URL_HOST );
+	$host = wp_parse_url( (string) get_post_meta( $lid, 'directoryweb_website', true ), PHP_URL_HOST );
 	$stem = $host ? (string) preg_replace( '/\..*$/', '', (string) preg_replace( '/^www\./', '', strtolower( $host ) ) ) : '';
 	return array( 'own_site' => $own, 'site_stem' => $stem, 'site_host' => $host ? (string) preg_replace( '/^www\\./', '', strtolower( $host ) ) : '' );
 }
@@ -58,7 +58,7 @@ function sourceweb_ar_phone_elsewhere( $lid, $number ) {
 		return false;
 	}
 	return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'aw_phones' AND post_id <> %d AND REGEXP_REPLACE( meta_value, '[^0-9]', '' ) LIKE %s LIMIT 1", (int) $lid, '%' . $wpdb->esc_like( $last ) . '%' ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'directoryweb_phones' AND post_id <> %d AND REGEXP_REPLACE( meta_value, '[^0-9]', '' ) LIKE %s LIMIT 1", (int) $lid, '%' . $wpdb->esc_like( $last ) . '%' ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	);
 }
 
@@ -121,15 +121,15 @@ add_filter(
 function sourceweb_ar_fill_pin( $lid ) {
 	static $busy = false;
 	$lid = (int) $lid;
-	if ( $busy || ! sourceweb_is_type( get_post_type( $lid ), 'listing' ) || sourceweb_enrich_is_protected( $lid ) || '' !== trim( (string) get_post_meta( $lid, 'aw_pincode', true ) ) ) {
+	if ( $busy || ! sourceweb_is_type( get_post_type( $lid ), 'listing' ) || sourceweb_enrich_is_protected( $lid ) || '' !== trim( (string) get_post_meta( $lid, 'directoryweb_pincode', true ) ) ) {
 		return false;
 	}
-	$pin = sourceweb_ar_pin( (string) get_post_meta( $lid, 'aw_address', true ) );
+	$pin = sourceweb_ar_pin( (string) get_post_meta( $lid, 'directoryweb_address', true ) );
 	if ( '' === $pin ) {
 		return false;
 	}
 	$src  = array( array( 'key' => 'listing', 'name' => 'The listing\'s own address', 'url' => '', 'fetched_at' => wp_date( 'Y-m-d' ) ) );
-	$busy = true; // writing the PIN calls aw_enrich_changed again
+	$busy = true; // writing the PIN calls sourceweb_enrich_changed again
 	$ok   = sourceweb_enrich_write( $lid, 'pincode', $pin, 'apply', $src );
 	$busy = false;
 	if ( $ok ) {
@@ -175,7 +175,7 @@ function sourceweb_ar_rest_sweep( WP_REST_Request $req ) {
 	$pins = 0;
 	if ( ! $dry && '' !== sourceweb_type( 'listing' ) ) {
 		$is_l = sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) );
-		foreach ( (array) $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = 'aw_address' LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = 'aw_pincode' WHERE {$is_l} AND p.post_status IN ( 'publish', 'pending' ) AND ( c.meta_value IS NULL OR c.meta_value = '' ) AND a.meta_value REGEXP '[1-9][0-9]{2} ?[0-9]{3}' LIMIT 500" ) as $lid ) { // phpcs:ignore WordPress.DB
+		foreach ( (array) $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = 'directoryweb_address' LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = 'directoryweb_pincode' WHERE {$is_l} AND p.post_status IN ( 'publish', 'pending' ) AND ( c.meta_value IS NULL OR c.meta_value = '' ) AND a.meta_value REGEXP '[1-9][0-9]{2} ?[0-9]{3}' LIMIT 500" ) as $lid ) { // phpcs:ignore WordPress.DB
 			$pins += sourceweb_ar_fill_pin( (int) $lid ) ? 1 : 0;
 		}
 	}
@@ -215,7 +215,7 @@ add_action(
 /* ---------- The rules as rows the owner can add, edit, delete and reorder (SourceWeb → Rules → Review-queue rules) ---------- */
 
 /** The option holding the rules (a list of rows; absent: the built-in rules). */
-const SOURCEWEB_AR_RULES_OPTION = 'aw_enrich_autoresolve_rules';
+const SOURCEWEB_AR_RULES_OPTION = 'sourceweb_enrich_autoresolve_rules';
 
 /**
  * The rows as stored, cleaned (a row with an unknown field, condition or action is dropped), or the built-in rules.
@@ -376,7 +376,7 @@ function sourceweb_ar_rule_view( array $r ) {
  */
 function sourceweb_ar_answer( array $res ) {
 	if ( 'error' === $res[0] ) {
-		return new WP_Error( 'aw_ar_error', $res[1], array( 'status' => 400 ) );
+		return new WP_Error( 'sourceweb_ar_error', $res[1], array( 'status' => 400 ) );
 	}
 	return rest_ensure_response( array( 'done' => $res[0], 'tone' => 'none' === $res[0] ? 'info' : 'success', 'message' => $res[1] ) );
 }
@@ -462,7 +462,7 @@ add_action(
 				'permission_callback' => $cap,
 				'callback'            => function ( WP_REST_Request $q ) {
 					$on = ! empty( $q->get_json_params()['on'] );
-					update_option( 'aw_enrich_autoresolve', $on ? '1' : '0', false );
+					update_option( 'sourceweb_enrich_autoresolve', $on ? '1' : '0', false );
 					sourceweb_src_log( 'enrich', 'Review-queue rules switched ' . ( $on ? 'on' : 'off' ), $on ? '0' : '1', $on ? '1' : '0' );
 					return sourceweb_ar_answer( array( 'switched', $on ? __( 'The rules decide waiting values again.', 'sourceweb' ) : __( 'The rules are off: every value waits for a person.', 'sourceweb' ) ) );
 				},

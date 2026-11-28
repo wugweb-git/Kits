@@ -1,18 +1,18 @@
 <?php
 /**
  * News headlines in sentence case (owner, 20 Oct 2026): letter case only, never a word changed. Press coverage titles
- * follow the same rule (owner, 20 Oct 2026). New titles are cased by the workers on ingest (aw_workers/headline_case.py;
- * a title they could not case safely keeps its original and carries aw_title_case_flag). Existing titles change only
+ * follow the same rule (owner, 20 Oct 2026). New titles are cased by the workers on ingest (sourceweb_workers/headline_case.py;
+ * a title they could not case safely keeps its original and carries sourceweb_title_case_flag). Existing titles change only
  * from a CSV the owner has reviewed:
  *
- *   wp aw news-titles apply <file.csv> [--dry-run] [--lead-ins] [--type=press]
+ *   wp sourceweb news-titles apply <file.csv> [--dry-run] [--lead-ins] [--type=press]
  *
  * CSV columns: id, before, after (also status, lead_in, without_lead_in from the dry run). A row is applied only when the
  * item is published News (with --type=press: a published press item; --type is news or press, the roles of the site's content types), its title is still "before", and "after" differs from it in letter case only. The slug and
  * URL never change. With --lead-ins, a row whose without_lead_in the owner approved (non-empty, not "needs rewording")
  * gets that title instead (words removed: only with this flag). Library titles are never touched.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,7 +26,7 @@ function sourceweb_news_title_case_only( $before, $after ) {
 
 /**
  * A News headline without a trailing section label or publisher tail (owner, 20 Oct 2026), applied on ingest:
- * "| India News", "| Mumbai news", "| Watch", "| Videos", "| Trending", "- Blog", "| SCC Times", "| Akashvani News",
+ * "| World News", "| City news", "| Watch", "| Videos", "| Trending", "- Blog",
  * the publisher's own name after " | " or " - ", and after " | " a tail that starts with it ("| DIPR Nagaland
  * Department of …"). A real headline part ("– go vegan", "| World Farm Animals Day 2026") stays. The workers do the same
  * (titles.no_section) and fetch the full headline when a feed cut it off with "…".
@@ -58,10 +58,10 @@ function sourceweb_news_title_tail( $title, $publisher = '' ) {
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command(
-		'aw news-titles',
+		'sourceweb news-titles',
 		function ( $args, $assoc ) {
 			if ( 'apply' !== ( $args[0] ?? '' ) || empty( $args[1] ) || ! is_readable( $args[1] ) ) {
-				WP_CLI::error( 'Usage: wp aw news-titles apply <file.csv> [--dry-run] [--lead-ins] [--type=news|press]' );
+				WP_CLI::error( 'Usage: wp sourceweb news-titles apply <file.csv> [--dry-run] [--lead-ins] [--type=news|press]' );
 			}
 			$role = (string) ( $assoc['type'] ?? 'news' );
 			if ( ! in_array( $role, array( 'news', 'press' ), true ) || '' === sourceweb_type( $role ) ) {
@@ -100,13 +100,22 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				if ( ! $dry ) {
 					global $wpdb;
 					$save = fn() => wp_update_post( array( 'ID' => $id, 'post_title' => $after, 'post_name' => $post->post_name ) );
-					function_exists( 'kits_keep_modified' ) ? kits_keep_modified( $save ) : $save(); // letter case only: the modified date stays
+					// Letter case only: the modified date stays.
+					$keep_mod = array( $post->post_modified, $post->post_modified_gmt );
+					$keep_fn  = function ( $data ) use ( $keep_mod ) {
+						$data['post_modified']     = $keep_mod[0];
+						$data['post_modified_gmt'] = $keep_mod[1];
+						return $data;
+					};
+					add_filter( 'wp_insert_post_data', $keep_fn, 99 );
+					$save();
+					remove_filter( 'wp_insert_post_data', $keep_fn, 99 );
 					if ( get_post_field( 'post_name', $id ) !== $post->post_name ) { // a save hook trimmed it (a publisher suffix, 20 Oct 2026): the URL stays
 						$wpdb->update( $wpdb->posts, array( 'post_name' => $post->post_name ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 						delete_post_meta( $id, '_wp_old_slug', $post->post_name );
 						clean_post_cache( $id );
 					}
-					delete_post_meta( $id, 'aw_title_case_flag' );
+					delete_post_meta( $id, 'sourceweb_title_case_flag' );
 				}
 				++$n['applied'];
 				WP_CLI::log( ( $dry ? 'would set ' : 'set ' ) . "$id: $after" );

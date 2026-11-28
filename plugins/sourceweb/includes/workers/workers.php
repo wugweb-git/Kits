@@ -2,16 +2,15 @@
 /**
  * Sourcing → Workers (owner, 24 Oct 2026): every workflow of the workers repository, its last run, counts,
  * problems and Run now. Schedules are changed in the workflows, never here; names, groups, descriptions and late limits
- * can be overridden, and Planned workers added (workers-meta.php; the Workers screen is the Kits shell's, sourceweb-ui.php).
+ * can be overridden, and Planned workers added (workers-meta.php; the Workers screen is sourceweb-screens-config.php).
  *
- * Data: each workflow reports its start and end (POST aw/v1/worker-run, the workers' application password) from
+ * Data: each workflow reports its start and end (POST sourceweb/v1/worker-run, the workers' application password) from
  * .github/actions/report in wugweb-git/sourceweb-workers. Nothing polls GitHub.
  * Alerts: a workflow with no report for its late limit (late_after_h), a run that failed, was cancelled or skipped its
- * main step, or a run with no end after its timeout; and UpdraftPlus's newest remote backup older than 36 hours or a
- * failed backup run (kits_backup_problem, Kits Core backups.php). Shown on the Workers screen, in the dashboard box "Scheduled tasks", in
+ * main step, or a run with no end after its timeout. Shown on the Workers screen, on the Dashboard, in
  * Tools → Site Health, and emailed to the owner once per new set of problems (the ingestion watchdog's pattern).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,9 +30,9 @@ function sourceweb_workers_runs() {
 	return $all;
 }
 
-/** One option per workflow (aw_worker_runs_sourcing_yml), so reports from different workflows never overwrite each other. */
+/** One option per workflow (sourceweb_worker_runs_sourcing_yml), so reports from different workflows never overwrite each other. */
 function sourceweb_workers_option( $file ) {
-	return 'aw_worker_runs_' . preg_replace( '/[^a-z0-9]+/', '_', strtolower( $file ) );
+	return 'sourceweb_worker_runs_' . preg_replace( '/[^a-z0-9]+/', '_', strtolower( $file ) );
 }
 
 /** The newest run of a workflow (highest run id), or null. */
@@ -197,11 +196,6 @@ function sourceweb_workers_problems( $now = null ) {
 			$out[ $file . ':' . $result ] = $msg . ' ' . wp_date( 'j M, g:i a', max( (int) ( $last['ended'] ?? 0 ), (int) $last['started'] ) );
 		}
 	}
-	// Backups (animal-writes-core backups.php): UpdraftPlus's newest remote backup older than 36 hours, or a failed run.
-	$backup = function_exists( 'kits_backup_problem' ) ? kits_backup_problem( $now ) : '';
-	if ( '' !== $backup ) {
-		$out['updraftplus:backup'] = $backup;
-	}
 	if ( $cache ) {
 		$memo = $out;
 	}
@@ -230,7 +224,7 @@ function sourceweb_workers_health( $now = null ): array {
  * problems (an empty array when all is well). SourceWeb sends no email itself; a site that wants one hooks the action.
  */
 function sourceweb_workers_watchdog() {
-	update_option( 'aw_workers_watchdog_at', time(), true );
+	update_option( 'sourceweb_workers_watchdog_at', time(), true );
 	$problems = sourceweb_workers_problems();
 	/**
 	 * The workers were checked.
@@ -239,13 +233,13 @@ function sourceweb_workers_watchdog() {
 	 */
 	do_action( 'sourceweb_workers_problems', $problems );
 }
-add_action( 'aw_workers_watchdog', fn() => sourceweb_workers_watchdog() ); // the "report" argument only keeps the one-off event apart
+add_action( 'sourceweb_workers_watchdog', fn() => sourceweb_workers_watchdog() ); // the "report" argument only keeps the one-off event apart
 // Like the ingestion watchdog: any request that reaches PHP also checks when the last check is an hour old, so a late
 // worker is noticed even when scheduled tasks have stopped.
 add_action(
 	'shutdown',
 	function () {
-		if ( time() - (int) get_option( 'aw_workers_watchdog_at', 0 ) >= HOUR_IN_SECONDS && ! wp_installing() ) {
+		if ( time() - (int) get_option( 'sourceweb_workers_watchdog_at', 0 ) >= HOUR_IN_SECONDS && ! wp_installing() ) {
 			sourceweb_workers_watchdog();
 		}
 	}
@@ -253,8 +247,8 @@ add_action(
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_workers_watchdog' ) ) {
-			wp_schedule_event( time() + 900, 'hourly', 'aw_workers_watchdog' );
+		if ( ! wp_next_scheduled( 'sourceweb_workers_watchdog' ) ) {
+			wp_schedule_event( time() + 900, 'hourly', 'sourceweb_workers_watchdog' );
 		}
 	}
 );
@@ -263,18 +257,18 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/worker-run',
 			array(
 				'methods'             => 'POST',
 				// Only an application password (never a browser cookie), of the workers' own user or an administrator.
-				'permission_callback' => fn() => did_action( 'application_password_did_authenticate' ) && ( current_user_can( 'aw_worker' ) || current_user_can( 'manage_options' ) ),
+				'permission_callback' => fn() => did_action( 'application_password_did_authenticate' ) && ( current_user_can( 'sourceweb_worker' ) || current_user_can( 'manage_options' ) ),
 				'callback'            => function ( WP_REST_Request $req ) {
 					$file = sanitize_file_name( (string) $req->get_param( 'workflow' ) );
 					$run  = preg_replace( '/\D/', '', (string) $req->get_param( 'run_id' ) );
 					// A Planned worker's new workflow may report before the registry has it: its runs are kept (no alerts).
 					if ( ( ! isset( SOURCEWEB_WORKERS[ $file ] ) && ! ( preg_match( '/\.ya?ml$/', $file ) && sourceweb_worker_is_planned( sourceweb_worker_id( $file ) ) ) ) || '' === $run ) {
-						return new WP_Error( 'aw_worker_unknown', 'Unknown workflow or run.', array( 'status' => 400 ) );
+						return new WP_Error( 'sourceweb_worker_unknown', 'Unknown workflow or run.', array( 'status' => 400 ) );
 					}
 					$now    = time();
 					$phase  = 'start' === $req->get_param( 'phase' ) ? 'start' : 'end';
@@ -282,9 +276,9 @@ add_action(
 					// Reports for the same workflow can overlap (a run's end and the next run's start): read-modify-write under
 					// a MySQL lock, released at the end of the request at the latest.
 					global $wpdb;
-					$lock   = 'aw_worker_runs_' . md5( $file );
+					$lock   = 'sourceweb_worker_runs_' . md5( $file );
 					if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a MySQL named lock, nothing to cache
-						return new WP_Error( 'aw_worker_busy', 'Another report for this workflow is being saved; nothing was written.', array( 'status' => 503 ) );
+						return new WP_Error( 'sourceweb_worker_busy', 'Another report for this workflow is being saved; nothing was written.', array( 'status' => 503 ) );
 					}
 					wp_cache_delete( sourceweb_workers_option( $file ), 'options' );
 					wp_cache_delete( 'notoptions', 'options' );
@@ -333,9 +327,9 @@ add_action(
 					ksort( $runs, SORT_NUMERIC );
 					update_option( sourceweb_workers_option( $file ), array_slice( $runs, -SOURCEWEB_WORKERS_KEEP, null, true ), false );
 					$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- releases the lock above
-					if ( 'end' === $phase && ! wp_next_scheduled( 'aw_workers_watchdog', array( 'report' ) ) ) {
+					if ( 'end' === $phase && ! wp_next_scheduled( 'sourceweb_workers_watchdog', array( 'report' ) ) ) {
 						// Checked (and emailed) by the next scheduled-task tick, not inside the worker's request.
-						wp_schedule_single_event( time(), 'aw_workers_watchdog', array( 'report' ) );
+						wp_schedule_single_event( time(), 'sourceweb_workers_watchdog', array( 'report' ) );
 					}
 					return new WP_REST_Response( array( 'ok' => true ) );
 				},
@@ -345,7 +339,7 @@ add_action(
 );
 
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	function ( $tabs ) {
 		$tabs['workers'] = array( 'Workers' );
 		return $tabs;
@@ -354,27 +348,20 @@ add_filter(
 
 /**
  * The GitHub token that starts a workflow: a fine-grained token for the workers repository only, with Actions read and
- * write, kept in wp-config.php (never in the database or a repository). SOURCEWEB_GITHUB_TOKEN; the names the site
- * already uses (KITS_GITHUB_DISPATCH_TOKEN) keeps working; a site layer can map an earlier name onto either.
+ * write, kept in wp-config.php (never in the database or a repository). SOURCEWEB_GITHUB_TOKEN.
  */
 function sourceweb_dispatch_token(): string {
-	foreach ( array( 'SOURCEWEB_GITHUB_TOKEN', 'KITS_GITHUB_DISPATCH_TOKEN' ) as $name ) {
-		if ( defined( $name ) && '' !== trim( (string) constant( $name ) ) ) {
-			return trim( (string) constant( $name ) );
-		}
+	if ( defined( 'SOURCEWEB_GITHUB_TOKEN' ) && '' !== trim( (string) SOURCEWEB_GITHUB_TOKEN ) ) {
+		return trim( (string) SOURCEWEB_GITHUB_TOKEN );
 	}
 	return '';
 }
 
 /**
- * The workers repository ("owner/name"): the filter `sourceweb_workers_repo`, then the constant SOURCEWEB_WORKERS_REPO, then
- * Kits Core's filter `kits_dispatch_repo`. '' when none is set or the value is not a repository name.
+ * The workers repository ("owner/name"): the filter `sourceweb_workers_repo`, then the constant SOURCEWEB_WORKERS_REPO. '' when none is set or the value is not a repository name.
  */
 function sourceweb_dispatch_repo(): string {
 	$repo = trim( (string) apply_filters( 'sourceweb_workers_repo', defined( 'SOURCEWEB_WORKERS_REPO' ) ? (string) SOURCEWEB_WORKERS_REPO : '' ), '/ ' );
-	if ( '' === $repo ) {
-		$repo = trim( (string) apply_filters( 'kits_dispatch_repo', '' ), '/ ' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core, another plugin, or the shared Kits set
-	}
 	return preg_match( '#^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$#', $repo ) ? $repo : '';
 }
 
@@ -445,16 +432,14 @@ function sourceweb_dispatch_workflow( $file, $inputs = array() ) {
 }
 
 /**
- * Run now: start a workflow on GitHub and note it in the Run now log (aw_worker_dispatch_log) and the change log.
+ * Run now: start a workflow on GitHub and note it in the Run now log (sourceweb_worker_dispatch_log) and the change log.
  *
  * @param string $file Workflow file.
  * @return true|WP_Error
  */
 function sourceweb_workers_run_now( $file ) {
-	$res = function_exists( 'kits_dispatch_workflow' ) && ! sourceweb_dispatch_ready() // Kits Core's connection, when this plugin has none of its own
-		? kits_dispatch_workflow( $file, (array) ( SOURCEWEB_WORKERS[ $file ]['runnow'] ?? array() ) )
-		: sourceweb_dispatch_workflow( $file, (array) ( SOURCEWEB_WORKERS[ $file ]['runnow'] ?? array() ) );
-	$log = (array) get_option( 'aw_worker_dispatch_log', array() );
+	$res = sourceweb_dispatch_workflow( $file, (array) ( SOURCEWEB_WORKERS[ $file ]['runnow'] ?? array() ) );
+	$log = (array) get_option( 'sourceweb_worker_dispatch_log', array() );
 	array_unshift(
 		$log,
 		array(
@@ -465,7 +450,7 @@ function sourceweb_workers_run_now( $file ) {
 			'msg'  => true === $res ? 'started' : $res->get_error_message(),
 		)
 	);
-	update_option( 'aw_worker_dispatch_log', array_slice( $log, 0, 50 ), false );
+	update_option( 'sourceweb_worker_dispatch_log', array_slice( $log, 0, 50 ), false );
 	sourceweb_src_log( 'workers', 'Run now: ' . $file . ( true === $res ? '' : ' (not started: ' . $res->get_error_message() . ')' ) );
 	return $res;
 }
@@ -485,41 +470,11 @@ add_action(
 	}
 );
 
-// The dashboard box "Scheduled tasks" (cron-health.php) lists the workflows with a problem.
-add_action(
-	'wp_dashboard_setup',
-	function () {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		add_action(
-			'kits_cron_health_after',
-			function () {
-				$health   = sourceweb_workers_health();
-				$problems = $health['problems'];
-				$url      = admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' );
-				if ( 'waiting' === $health['state'] ) {
-					echo '<p><span class="dashicons dashicons-clock" aria-hidden="true"></span> Workers: no report yet. <a href="' . esc_url( $url ) . '">Workers</a></p>';
-					return;
-				}
-				if ( ! $problems ) {
-					echo '<p><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> Workers: no problems. <a href="' . esc_url( $url ) . '">Workers</a></p>';
-					return;
-				}
-				foreach ( $problems as $msg ) {
-					wp_admin_notice( '<span class="dashicons dashicons-dismiss" aria-hidden="true"></span> ' . esc_html( $msg ), array( 'type' => 'error', 'additional_classes' => array( 'inline', 'notice-alt' ) ) );
-				}
-				echo '<p><a href="' . esc_url( $url ) . '">Workers</a></p>';
-			}
-		);
-	}
-);
-
 // Tools → Site Health: "Workers report on time".
 add_filter(
 	'site_status_tests',
 	function ( $tests ) {
-		$tests['direct']['aw_workers'] = array(
+		$tests['direct']['sourceweb_workers'] = array(
 			'label' => 'Workers report on time',
 			'test'  => function () {
 				$health   = sourceweb_workers_health();
@@ -534,7 +489,7 @@ add_filter(
 					),
 					'description' => '<p>' . ( $problems ? esc_html( implode( ' ', $problems ) ) : ( $waiting ? 'No workflow of the workers repository has reported a run yet, so nothing can be judged on time or late.' : 'Every workflow of the workers repository that has reported is on time and its last run went through.' ) ) . '</p>',
 					'actions'     => '<p><a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' ) ) . '">Plugins → SourceWeb → Workers</a></p>',
-					'test'        => 'aw_workers',
+					'test'        => 'sourceweb_workers',
 				);
 			},
 		);

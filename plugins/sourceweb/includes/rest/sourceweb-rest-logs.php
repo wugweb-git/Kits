@@ -1,6 +1,6 @@
 <?php
 /**
- * SourceWeb's report routes on the Kits shell (12 Nov 2026), under sourceweb/v1: read-only lists of what the workers
+ * SourceWeb's report routes under sourceweb/v1: read-only lists of what the workers
  * and the screens logged. Each reads the rows today's tab reads. Administrators only (manage_options):
  *
  *   GET  rejected    items the relevance check refused (sourceweb_relevance_rejected_rows())
@@ -9,7 +9,7 @@
  *
  * Each takes view, search, orderby, order and page.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

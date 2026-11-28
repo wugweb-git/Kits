@@ -3,9 +3,9 @@
  * SourceWeb Dashboard counts: built by the hourly job sourceweb_dashboard_build, never while a screen loads. The job
  * keeps the newest counts in the transient sourceweb_dashboard (3 hours) and one row a day in the option
  * sourceweb_dashboard_log (120 days, not autoloaded), which the Dashboard's 7, 28 and 90-day chips compare against.
- * Everything it reads is stored already (options, the aw_enrich table, the review queue), so one run takes seconds.
+ * Everything it reads is stored already (options, the sourceweb_enrich table, the review queue), so one run takes seconds.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,7 +35,7 @@ function sourceweb_dupe_bump() {
 }
 
 /**
- * Today's totals for the dashboard charts: items fetched today (aw_ingested_at), review-type items published today, and
+ * Today's totals for the dashboard charts: items fetched today (sourceweb_ingested_at), review-type items published today, and
  * duplicates folded today. Daily totals, so summing them over a window is correct (unlike the last-run heartbeat).
  *
  * @return array{new:int, published:int, dupes:int}
@@ -44,7 +44,7 @@ function sourceweb_count_today(): array {
 	global $wpdb;
 	$start_gmt   = (int) strtotime( get_gmt_from_date( wp_date( 'Y-m-d' ) . ' 00:00:00' ) . ' +0000' );
 	$start_local = wp_date( 'Y-m-d' ) . ' 00:00:00';
-	$new         = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = 'aw_ingested_at' AND CAST( meta_value AS UNSIGNED ) >= %d", $start_gmt ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly background count
+	$new         = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = 'sourceweb_ingested_at' AND CAST( meta_value AS UNSIGNED ) >= %d", $start_gmt ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly background count
 	$types       = function_exists( 'sourceweb_review_types' ) ? array_keys( sourceweb_review_types() ) : array( 'post' );
 	$place       = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders only; hourly background count
@@ -97,8 +97,8 @@ function sourceweb_dashboard_build( $why = '' ) {
 		'google'  => array(
 			'live'   => function_exists( 'sourceweb_enrich_spent' ) ? sourceweb_enrich_spent( 'live' ) : 0.0,
 			'worker' => function_exists( 'sourceweb_enrich_spent' ) ? sourceweb_enrich_spent( 'worker' ) : 0.0,
-			'cap'    => (int) get_option( 'aw_enrich_live_cap', '20' ),
-			'key'    => '' !== (string) get_option( 'aw_enrich_google_key', '' ),
+			'cap'    => (int) get_option( 'sourceweb_enrich_live_cap', '20' ),
+			'key'    => '' !== (string) get_option( 'sourceweb_enrich_google_key', '' ),
 		),
 		// Tiles another plugin fills (a site plugin: Picture pipeline, Thumbnails): [ { key, label, value, sub, href, tone } ].
 		'extra'   => array_values( array_filter( (array) apply_filters( 'sourceweb_sourcing_dashboard_tiles', array() ), 'is_array' ) ),
@@ -145,7 +145,7 @@ function sourceweb_count_enrich(): array {
 		$out['checked'] = (int) $p['checked'];
 		$out['total']   = (int) $p['total'];
 	}
-	if ( ! get_option( 'aw_enrich_db' ) || ! function_exists( 'sourceweb_enrich_table' ) ) {
+	if ( ! get_option( 'sourceweb_enrich_db' ) || ! function_exists( 'sourceweb_enrich_table' ) ) {
 		return $out;
 	}
 	$t               = sourceweb_enrich_table();
@@ -163,11 +163,11 @@ function sourceweb_count_enrich(): array {
 
 /** Today's intake: the workers' last report, the Site Health test and items refused today. */
 function sourceweb_count_intake(): array {
-	$hb    = (array) get_option( 'aw_ingest_heartbeat', array() );
+	$hb    = (array) get_option( 'sourceweb_ingest_heartbeat', array() );
 	$test  = function_exists( 'sourceweb_sourcing_health_test' ) ? sourceweb_sourcing_health_test() : array();
 	$today = current_time( 'Y-m-d' );
 	$rej   = 0;
-	foreach ( (array) get_option( defined( 'SOURCEWEB_RELEVANCE_LOG' ) ? SOURCEWEB_RELEVANCE_LOG : 'aw_relevance_rejected', array() ) as $e ) {
+	foreach ( (array) get_option( defined( 'SOURCEWEB_RELEVANCE_LOG' ) ? SOURCEWEB_RELEVANCE_LOG : 'sourceweb_relevance_rejected', array() ) as $e ) {
 		if ( is_array( $e ) && 0 === strpos( (string) ( $e['at'] ?? '' ), $today ) ) {
 			++$rej;
 		}
@@ -183,7 +183,7 @@ function sourceweb_count_intake(): array {
 		'sources'        => (int) ( $hb['sources'] ?? 0 ),
 		'failed'         => (int) ( $hb['sources_failed'] ?? 0 ),
 		'rejected_today' => $rej,
-		'rejected_all'   => count( (array) get_option( defined( 'SOURCEWEB_RELEVANCE_LOG' ) ? SOURCEWEB_RELEVANCE_LOG : 'aw_relevance_rejected', array() ) ),
+		'rejected_all'   => count( (array) get_option( defined( 'SOURCEWEB_RELEVANCE_LOG' ) ? SOURCEWEB_RELEVANCE_LOG : 'sourceweb_relevance_rejected', array() ) ),
 	);
 }
 
@@ -191,7 +191,7 @@ function sourceweb_count_intake(): array {
 function sourceweb_count_sources(): array {
 	$pubs = function_exists( 'sourceweb_publishers' ) ? sourceweb_publishers() : array();
 	$by   = array_count_values( array_map( fn( $p ) => (string) ( $p['status'] ?? 'neutral' ), array_filter( $pubs, fn( $p ) => is_array( $p ) && empty( $p['kind'] ) ) ) );
-	$cfg  = get_option( 'aw_sources' ); // Read as stored: sourceweb_sources_config() would seed it.
+	$cfg  = get_option( 'sourceweb_sources' ); // Read as stored: sourceweb_sources_config() would seed it.
 	return array(
 		'allow'   => (int) ( $by['allow'] ?? 0 ),
 		'neutral' => (int) ( $by['neutral'] ?? 0 ),

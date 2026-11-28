@@ -4,7 +4,7 @@
  * first) and the AI keys refused. Read-only: the workers' stored run reports and the AI models' saved statuses; no
  * remote calls. The WordPress Dashboard widget itself is in dashboard-widget.php.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Null when the keys are not saved on the AI models screen yet. Counts only; never reads a key's value.
  */
 function sourceweb_sourcing_dash_ai_refused(): ?int {
-	$rows = get_option( 'aw_ai_models', null );
+	$rows = get_option( 'sourceweb_ai_models', null );
 	if ( ! is_array( $rows ) ) {
 		return null;
 	}

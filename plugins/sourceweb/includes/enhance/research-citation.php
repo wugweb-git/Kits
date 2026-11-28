@@ -3,18 +3,16 @@
  * Research papers' credit (owner, 20 Oct 2026): "Study: <study title> by <authors> in <journal>" in the item's Sources
  * block, and the ScholarlyArticle it is based on in its schema.
  *
- * - aw_study_title: the paper's exact title as doi.org gives it (CSL-JSON). Saved once and never edited (no editor
+ * - sourceweb_study_title: the paper's exact title as doi.org gives it (CSL-JSON). Saved once and never edited (no editor
  *   field); the post title is the item's own headline (research_titles.py in the workers). Site search matches both.
- * - aw_authors (array of names as printed) and aw_journal (string) on a research post (Resources, tag "research").
+ * - sourceweb_authors (array of names as printed) and sourceweb_journal (string) on a research post (Resources, tag "research").
  * - The research worker sends authors and journal with each paper (ingest.php saves them). A paper that arrives
- *   without authors gets them from doi.org (CSL-JSON) in the background (aw_research_citation).
- * - The one-off fill of older research posts (aw_research_citation_backfill) ran and was removed (25 Oct 2026).
+ *   without authors gets them from doi.org (CSL-JSON) in the background (sourceweb_research_citation).
+ * - The one-off fill of older research posts (sourceweb_research_citation_backfill) ran and was removed (25 Oct 2026).
  *
- * Moved from the site core plugin (19 Nov 2026): SourceWeb's ingest writes these fields and reads them back, RankWeb's
- * schema reads the study title. The sourceweb_ names are the real ones; the aw_research_* wrappers at the end are for
- * the site core plugin's item-head.php until that file moves.
+ * SourceWeb's ingest writes these fields and reads them back; RankWeb's schema reads the study title.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,13 +21,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The DOI in a research post's source URL ('' when it is not a doi.org link). */
 function sourceweb_research_doi( $id ) {
-	$url = (string) get_post_meta( $id, 'aw_source_url', true );
+	$url = (string) get_post_meta( $id, 'sourceweb_source_url', true );
 	return preg_match( '~^https?://(?:dx\.)?doi\.org/(10\.[^\s?#]+)~i', $url, $m ) ? rawurldecode( $m[1] ) : '';
 }
 
 /** The paper's own title ('' when not stored). */
 function sourceweb_research_study_title( $id ) {
-	return (string) get_post_meta( $id, 'aw_study_title', true );
+	return (string) get_post_meta( $id, 'sourceweb_study_title', true );
 }
 
 /**
@@ -41,12 +39,12 @@ function sourceweb_research_study_title( $id ) {
 function sourceweb_research_save_study_title( $id, $title ) {
 	$title = trim( preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( (string) $title ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
 	if ( '' !== $title && '' === sourceweb_research_study_title( $id ) ) {
-		update_post_meta( $id, 'aw_study_title', wp_slash( $title ) );
+		update_post_meta( $id, 'sourceweb_study_title', wp_slash( $title ) );
 	}
 }
 
 // Not in the editor's Custom Fields box: the study title is the paper's, never edited by hand.
-add_filter( 'is_protected_meta', fn( $protected, $key ) => 'aw_study_title' === $key ? true : $protected, 10, 2 );
+add_filter( 'is_protected_meta', fn( $protected, $key ) => 'sourceweb_study_title' === $key ? true : $protected, 10, 2 );
 
 /**
  * Save a paper's authors and journal.
@@ -58,11 +56,11 @@ add_filter( 'is_protected_meta', fn( $protected, $key ) => 'aw_study_title' === 
 function sourceweb_research_save_citation( $id, $authors, $journal ) {
 	$names = array_values( array_unique( array_filter( array_map( fn( $a ) => trim( sanitize_text_field( (string) $a ) ), (array) $authors ) ) ) );
 	if ( $names ) {
-		update_post_meta( $id, 'aw_authors', array_slice( $names, 0, 100 ) );
+		update_post_meta( $id, 'sourceweb_authors', array_slice( $names, 0, 100 ) );
 	}
 	$journal = trim( sanitize_text_field( (string) $journal ) );
 	if ( '' !== $journal ) {
-		update_post_meta( $id, 'aw_journal', $journal );
+		update_post_meta( $id, 'sourceweb_journal', $journal );
 	}
 }
 
@@ -74,7 +72,7 @@ function sourceweb_research_save_citation( $id, $authors, $journal ) {
  */
 function sourceweb_research_citation_fetch( $id ) {
 	$doi = sourceweb_research_doi( $id );
-	update_post_meta( $id, 'aw_citation_tried', current_time( 'mysql' ) );
+	update_post_meta( $id, 'sourceweb_citation_tried', current_time( 'mysql' ) );
 	if ( '' === $doi ) {
 		return false;
 	}
@@ -106,11 +104,11 @@ function sourceweb_research_citation_fetch( $id ) {
 	sourceweb_research_save_study_title( $id, is_array( $title ) ? (string) ( $title[0] ?? '' ) : (string) $title );
 	return (bool) $names || '' !== $journal;
 }
-add_action( 'aw_research_citation', 'sourceweb_research_citation_fetch' );
+add_action( 'sourceweb_research_citation', 'sourceweb_research_citation_fetch' );
 
 /** The credit line's names: up to three, then "et al.". */
 function sourceweb_research_authors_text( $id ) {
-	$a = array_values( (array) get_post_meta( $id, 'aw_authors', true ) );
+	$a = array_values( (array) get_post_meta( $id, 'sourceweb_authors', true ) );
 	if ( ! $a ) {
 		return '';
 	}
@@ -119,7 +117,7 @@ function sourceweb_research_authors_text( $id ) {
 
 /**
  * Site search also finds a research item by its study title (owner, 20 Oct 2026): each search word matches the post
- * title, excerpt, content or the stored aw_study_title.
+ * title, excerpt, content or the stored sourceweb_study_title.
  *
  * @param string   $search The WHERE clause WordPress built for the search.
  * @param WP_Query $q      The query.
@@ -134,7 +132,7 @@ function sourceweb_research_search_study_title( $search, $q ) {
 	foreach ( $terms as $term ) {
 		$like = '%' . $wpdb->esc_like( (string) $term ) . '%';
 		$own  = $wpdb->prepare( "({$wpdb->posts}.post_title LIKE %s) OR ({$wpdb->posts}.post_excerpt LIKE %s) OR ({$wpdb->posts}.post_content LIKE %s)", $like, $like, $like );
-		$meta = $wpdb->prepare( "{$wpdb->posts}.ID IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'aw_study_title' AND meta_value LIKE %s)", $like );
+		$meta = $wpdb->prepare( "{$wpdb->posts}.ID IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'sourceweb_study_title' AND meta_value LIKE %s)", $like );
 		$pos  = strpos( $search, $own );
 		if ( false !== $pos ) {
 			$search = substr_replace( $search, $own . ' OR (' . $meta . ')', $pos, strlen( $own ) );
@@ -144,4 +142,3 @@ function sourceweb_research_search_study_title( $search, $q ) {
 }
 add_filter( 'posts_search', 'sourceweb_research_search_study_title', 10, 2 );
 
-// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- the older names, kept for the site core plugin's item-head.php.

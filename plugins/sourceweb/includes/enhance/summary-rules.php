@@ -4,23 +4,23 @@
  * and Resources research, kept in one place.
  *
  * - Option sourceweb_summary_rules: the owner's edits over the defaults (data/summary-rules-default.json, the same file as
- *   the workers' aw_workers/summary_rules.json). Lengths per section, structure, attribution, quotes, wording, the
+ *   the workers' sourceweb_workers/summary_rules.json). Lengths per section, structure, attribution, quotes, wording, the
  *   searched words, the linkable entities.
- * - GET aw/v1/summary-rules serves them to the workers, which build their prompts and checks from them (summarise.py,
+ * - GET sourceweb/v1/summary-rules serves them to the workers, which build their prompts and checks from them (summarise.py,
  *   merge.py, fold_existing.py) and use the same defaults when the site cannot be reached.
  * - The site applies them too: auto-review holds a summary over its section's maximum, or not plain text
  *   (sourceweb_summary_problem); a summary below the minimum is never held (owner, 15 Oct 2026: the workers re-read the source
- *   and other coverage of the same story, and publish the best rule-following summary); the search description is the summary's lead (aw-seo-extras titles.php); an item's own page
- *   shows the whole summary; the entities a summary names are stored per item (aw_entities) for internal linking.
+ *   and other coverage of the same story, and publish the best rule-following summary); the search description is the summary's lead (an SEO add-on titles.php); an item's own page
+ *   shows the whole summary; the entities a summary names are stored per item (sourceweb_entities) for internal linking.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SOURCEWEB_SUMMARY_RULES_OPTION = 'aw_summary_rules';
+const SOURCEWEB_SUMMARY_RULES_OPTION = 'sourceweb_summary_rules';
 
 /**
  * The defaults (the workers keep the same file). The plugin's file is generic; a site that has its own rules (its subject, its
@@ -49,7 +49,7 @@ function sourceweb_summary_rules() {
 			foreach ( $v as $name => $sec ) {
 				// From the sourcing restructure's phase 3 the sections are stored by post type (the news and library types, post)
 				// with their old name as alias (news, library, research): read by that name, so every reader sees the
-				// same rules. A section of another post type (its own rule, or inherit) is read by aw-sourcing's Rules.
+				// same rules. A section of another post type (its own rule, or inherit) is read by sourceweb-sourcing's Rules.
 				$name = is_array( $sec ) && ! isset( $out['sections'][ $name ] ) ? (string) ( $sec['alias'] ?? '' ) : $name;
 				if ( is_array( $sec ) && isset( $out['sections'][ $name ] ) ) {
 					unset( $sec['alias'], $sec['inherit'] );
@@ -78,7 +78,7 @@ function sourceweb_summary_section( $post ) {
 	if ( sourceweb_is_type( $post->post_type, 'library' ) ) {
 		return 'library';
 	}
-	if ( 'post' === $post->post_type && ( has_term( 'research', 'post_tag', $post ) || ( taxonomy_exists( 'aw_resource_type' ) && has_term( 'research', 'aw_resource_type', $post ) ) ) ) { // research is a tag since 15 Oct 2026
+	if ( 'post' === $post->post_type && ( has_term( 'research', 'post_tag', $post ) || ( taxonomy_exists( 'sourceweb_resource_type' ) && has_term( 'research', 'sourceweb_resource_type', $post ) ) ) ) { // research is a tag since 15 Oct 2026
 		return 'research';
 	}
 	return '';
@@ -222,13 +222,13 @@ function sourceweb_summary_entities( $text ) {
 	return $out;
 }
 
-/** Store the entities an item's summary names (meta aw_entities, JSON). */
+/** Store the entities an item's summary names (meta sourceweb_entities, JSON). */
 function sourceweb_summary_store_entities( $post_id ) {
 	if ( ! sourceweb_is_any_type( get_post_type( $post_id ), array( 'news', 'library' ) ) && 'post' !== get_post_type( $post_id ) ) {
 		return;
 	}
 	$found = sourceweb_summary_entities( wp_strip_all_tags( (string) get_post_field( 'post_excerpt', $post_id, 'raw' ) ) );
-	update_post_meta( $post_id, 'aw_entities', wp_slash( wp_json_encode( $found ) ) );
+	update_post_meta( $post_id, 'sourceweb_entities', wp_slash( wp_json_encode( $found ) ) );
 }
 
 add_action(

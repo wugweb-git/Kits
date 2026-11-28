@@ -3,7 +3,7 @@
  * SourceWeb's new screens (sourceweb-model.php): the To review list shaper, the Listing details grouping, the day log
  * and "save only what changed". Plain PHP, required by tests/run.php after its helpers.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) && 'cli' === PHP_SAPI ) {
@@ -18,24 +18,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 require dirname( __DIR__ ) . '/includes/admin/sourceweb-model.php';
 
 // ---- why it waits ----
-aw_t( 'no keyword hit' === sourceweb_why_text( 'held: no keyword hit', 'draft' ), 'why: "held: " is dropped' );
-aw_t( 'waiting for a first review' === sourceweb_why_text( '', 'pending' ), 'why: a pending item with no note' );
-aw_t( '' === sourceweb_why_text( '', 'draft' ), 'why: a draft with no note says nothing' );
-aw_t( 'publisher neutral' === sourceweb_why_key( 'Publisher neutral: thehindu.com (2 hits)' ), 'why key: the words before the colon, lower case' );
+sourceweb_t( 'no keyword hit' === sourceweb_why_text( 'held: no keyword hit', 'draft' ), 'why: "held: " is dropped' );
+sourceweb_t( 'waiting for a first review' === sourceweb_why_text( '', 'pending' ), 'why: a pending item with no note' );
+sourceweb_t( '' === sourceweb_why_text( '', 'draft' ), 'why: a draft with no note says nothing' );
+sourceweb_t( 'publisher neutral' === sourceweb_why_key( 'Publisher neutral: thehindu.com (2 hits)' ), 'why key: the words before the colon, lower case' );
 
 // ---- To review list ----
 $labels = array(
-	'aw_news'  => 'News',
-	'aw_legal' => 'Library',
-	'aw_press' => 'Press',
+	'sourceweb_news'  => 'News',
+	'sourceweb_legal' => 'Library',
+	'sourceweb_press' => 'Press',
 );
 $items  = array();
 foreach (
 	array(
-		array( 1, 'Dog rescue in Pune', 'aw_news', '2026-11-10 09:00:00', 'thehindu.com', 'no keyword hit' ),
-		array( 2, 'Court order on feeding', 'aw_legal', '2026-11-09 09:00:00', 'livelaw.in', 'publisher neutral: livelaw.in' ),
-		array( 3, 'Animal Writes in the news', 'aw_press', '2026-11-08 09:00:00', 'thehindu.com', 'waiting for a first review' ),
-		array( 4, 'Another dog story', 'aw_news', '2026-11-07 09:00:00', '', 'no keyword hit' ),
+		array( 1, 'Dog rescue in Pune', 'sourceweb_news', '2026-11-10 09:00:00', 'thehindu.com', 'no keyword hit' ),
+		array( 2, 'Court order on feeding', 'sourceweb_legal', '2026-11-09 09:00:00', 'livelaw.in', 'publisher neutral: livelaw.in' ),
+		array( 3, 'Sample Writes in the news', 'sourceweb_press', '2026-11-08 09:00:00', 'thehindu.com', 'waiting for a first review' ),
+		array( 4, 'Another dog story', 'sourceweb_news', '2026-11-07 09:00:00', '', 'no keyword hit' ),
 	) as $r
 ) {
 	$items[] = array(
@@ -51,21 +51,21 @@ foreach (
 	);
 }
 $l = sourceweb_review_list( $items, array(), $labels );
-aw_t( 4 === $l['total'] && 4 === $l['count'] && 1 === $l['pages'] && 1 === $l['rows'][0]['id'], 'review: all items, newest first' );
-aw_t( 4 === $l['views'][0]['count'] && 'News' === $l['views'][1]['label'] && 2 === $l['views'][1]['count'] && 4 === count( $l['views'] ), 'review: views by type with counts' );
-aw_t( 'thehindu.com' === $l['filters']['source'][1]['value'] && 'All sources' === $l['filters']['source'][0]['label'], 'review: source filter, most items first' );
-$l = sourceweb_review_list( $items, array( 'type' => 'aw_news' ), $labels );
-aw_t( 2 === $l['total'] && 2 === $l['count'] && 'aw_news' === $l['type'], 'review: one type' );
+sourceweb_t( 4 === $l['total'] && 4 === $l['count'] && 1 === $l['pages'] && 1 === $l['rows'][0]['id'], 'review: all items, newest first' );
+sourceweb_t( 4 === $l['views'][0]['count'] && 'News' === $l['views'][1]['label'] && 2 === $l['views'][1]['count'] && 4 === count( $l['views'] ), 'review: views by type with counts' );
+sourceweb_t( 'thehindu.com' === $l['filters']['source'][1]['value'] && 'All sources' === $l['filters']['source'][0]['label'], 'review: source filter, most items first' );
+$l = sourceweb_review_list( $items, array( 'type' => 'sourceweb_news' ), $labels );
+sourceweb_t( 2 === $l['total'] && 2 === $l['count'] && 'sourceweb_news' === $l['type'], 'review: one type' );
 $l = sourceweb_review_list( $items, array( 'type' => 'nope' ), $labels );
-aw_t( '' === $l['type'] && 4 === $l['total'], 'review: an unknown type is All' );
+sourceweb_t( '' === $l['type'] && 4 === $l['total'], 'review: an unknown type is All' );
 $l = sourceweb_review_list( $items, array( 'search' => 'DOG' ), $labels );
-aw_t( 2 === $l['total'] && 4 === $l['count'], 'review: search is case-blind; Publish all still counts the view' );
+sourceweb_t( 2 === $l['total'] && 4 === $l['count'], 'review: search is case-blind; Publish all still counts the view' );
 $l = sourceweb_review_list( $items, array( 'source' => 'thehindu.com' ), $labels );
-aw_t( array( 1, 3 ) === array_column( $l['rows'], 'id' ), 'review: filter by source' );
+sourceweb_t( array( 1, 3 ) === array_column( $l['rows'], 'id' ), 'review: filter by source' );
 $l = sourceweb_review_list( $items, array( 'why' => 'no keyword hit' ), $labels );
-aw_t( array( 1, 4 ) === array_column( $l['rows'], 'id' ), 'review: filter by reason' );
+sourceweb_t( array( 1, 4 ) === array_column( $l['rows'], 'id' ), 'review: filter by reason' );
 $l = sourceweb_review_list( $items, array( 'orderby' => 'title' ), $labels );
-aw_t( array( 3, 4, 2, 1 ) === array_column( $l['rows'], 'id' ), 'review: sort by title, A to Z' );
+sourceweb_t( array( 4, 2, 1, 3 ) === array_column( $l['rows'], 'id' ), 'review: sort by title, A to Z' );
 $l = sourceweb_review_list(
 	$items,
 	array(
@@ -74,13 +74,13 @@ $l = sourceweb_review_list(
 	),
 	$labels
 );
-aw_t( 4 === $l['rows'][0]['id'], 'review: oldest first' );
+sourceweb_t( 4 === $l['rows'][0]['id'], 'review: oldest first' );
 $l = sourceweb_review_list( $items, array( 'page' => 2 ), $labels, 3 );
-aw_t( 2 === $l['pages'] && 2 === $l['page'] && array( 4 ) === array_column( $l['rows'], 'id' ), 'review: page 2 of 2' );
+sourceweb_t( 2 === $l['pages'] && 2 === $l['page'] && array( 4 ) === array_column( $l['rows'], 'id' ), 'review: page 2 of 2' );
 $l = sourceweb_review_list( $items, array( 'page' => 9 ), $labels, 3 );
-aw_t( 2 === $l['page'], 'review: a page past the end is the last page' );
+sourceweb_t( 2 === $l['page'], 'review: a page past the end is the last page' );
 $l = sourceweb_review_list( array(), array(), $labels );
-aw_t( 0 === $l['total'] && 1 === $l['pages'] && array() === $l['rows'] && 1 === count( $l['views'] ), 'review: nothing waiting' );
+sourceweb_t( 0 === $l['total'] && 1 === $l['pages'] && array() === $l['rows'] && 1 === count( $l['views'] ), 'review: nothing waiting' );
 
 // ---- Listing details ----
 $row = fn( $id, $status ) => array(
@@ -96,9 +96,9 @@ $row = fn( $id, $status ) => array(
 	'created'    => '1 Nov 2026',
 );
 $f   = sourceweb_enrich_field( $row( 7, 'auto-applied' ) );
-aw_t( $f['applied'] && ! $f['waiting'] && 7 === $f['key'] && '' === $f['undoOff'], 'enrich: auto-applied is applied, with Undo' );
+sourceweb_t( $f['applied'] && ! $f['waiting'] && 7 === $f['key'] && '' === $f['undoOff'], 'enrich: auto-applied is applied, with Undo' );
 $f = sourceweb_enrich_field( $row( 8, 'pending' ) );
-aw_t( ! $f['applied'] && $f['waiting'], 'enrich: pending waits' );
+sourceweb_t( ! $f['applied'] && $f['waiting'], 'enrich: pending waits' );
 $fields = array();
 foreach ( array( array( 1, 'pending', 10 ), array( 2, 'approved', 10 ), array( 3, 'rejected', 10 ), array( 4, 'pending', 20 ), array( 5, 'pending', 99 ) ) as $x ) {
 	$one            = sourceweb_enrich_field( $row( $x[0], $x[1] ) );
@@ -106,9 +106,9 @@ foreach ( array( array( 1, 'pending', 10 ), array( 2, 'approved', 10 ), array( 3
 	$fields[]       = $one;
 }
 $g = sourceweb_enrich_group( array( 20, 10 ), $fields );
-aw_t( array( 20, 10 ) === array_keys( $g ), 'enrich: listings in list order, others left out' );
-aw_t( 2 === count( $g[10]['fields'] ) && 1 === count( $g[10]['others'] ) && 1 === $g[10]['waiting'] && 1 === $g[10]['applied'], 'enrich: waiting and applied in the review, rejected apart' );
-aw_t( ! isset( $g[10]['fields'][0]['listing'] ), 'enrich: no listing key in a field' );
+sourceweb_t( array( 20, 10 ) === array_keys( $g ), 'enrich: listings in list order, others left out' );
+sourceweb_t( 2 === count( $g[10]['fields'] ) && 1 === count( $g[10]['others'] ) && 1 === $g[10]['waiting'] && 1 === $g[10]['applied'], 'enrich: waiting and applied in the review, rejected apart' );
+sourceweb_t( ! isset( $g[10]['fields'][0]['listing'] ), 'enrich: no listing key in a field' );
 
 // ---- Save only what changed ----
 $now = array(
@@ -116,7 +116,7 @@ $now = array(
 	'live_cap' => 20,
 	'name'     => 'x',
 );
-aw_t(
+sourceweb_t(
 	array() === sourceweb_changed(
 		$now,
 		array(
@@ -127,9 +127,9 @@ aw_t(
 	),
 	'changed: an unchanged Save changes nothing'
 );
-aw_t( array() === sourceweb_changed( $now, array( 'other' => true ) ), 'changed: unknown keys are left out' );
-aw_t( array( 'live' => true ) === sourceweb_changed( $now, array( 'live' => 1 ) ), 'changed: a switch, typed as bool' );
-aw_t(
+sourceweb_t( array() === sourceweb_changed( $now, array( 'other' => true ) ), 'changed: unknown keys are left out' );
+sourceweb_t( array( 'live' => true ) === sourceweb_changed( $now, array( 'live' => 1 ) ), 'changed: a switch, typed as bool' );
+sourceweb_t(
 	array( 'live_cap' => 30 ) === sourceweb_changed(
 		$now,
 		array(
@@ -144,10 +144,10 @@ $on = array(
 	'osm'    => true,
 	'darpan' => false,
 );
-aw_t( null === sourceweb_enrich_sources_next( $on, $on ), 'sources: unchanged gives null (nothing written)' );
-aw_t( null === sourceweb_enrich_sources_next( $on, array() ), 'sources: nothing sent gives null' );
+sourceweb_t( null === sourceweb_enrich_sources_next( $on, $on ), 'sources: unchanged gives null (nothing written)' );
+sourceweb_t( null === sourceweb_enrich_sources_next( $on, array() ), 'sources: nothing sent gives null' );
 $next = sourceweb_enrich_sources_next( $on, array( 'osm' => false ) );
-aw_t(
+sourceweb_t(
 	array(
 		'claim'  => true,
 		'osm'    => false,
@@ -177,7 +177,7 @@ $n = sourceweb_dashboard_numbers(
 		),
 	)
 );
-aw_t(
+sourceweb_t(
 	array(
 		'review'    => 5,
 		'enrich'    => 9,
@@ -193,28 +193,28 @@ aw_t(
 );
 $wf = array( 'a.yml', 'b.yml', 'c.yml' );
 $h  = sourceweb_workers_health_shape( array(), array(), $wf );
-aw_t( 'waiting' === $h['state'] && 0 === $h['reporting'] && 0 === $h['on_time'] && 3 === $h['total'], 'workers health: none reported is waiting, not "all on time"' );
+sourceweb_t( 'waiting' === $h['state'] && 0 === $h['reporting'] && 0 === $h['on_time'] && 3 === $h['total'], 'workers health: none reported is waiting, not "all on time"' );
 $h = sourceweb_workers_health_shape( array(), array( 'a.yml' ), $wf );
-aw_t( 'ok' === $h['state'] && 1 === $h['reporting'] && 1 === $h['on_time'], 'workers health: one reported, no problem is ok, 1 of 1' );
+sourceweb_t( 'ok' === $h['state'] && 1 === $h['reporting'] && 1 === $h['on_time'], 'workers health: one reported, no problem is ok, 1 of 1' );
 $h = sourceweb_workers_health_shape( array( 'a.yml:late' => 'A is late.', 'a.yml:failed' => 'A failed.' ), array( 'a.yml', 'b.yml' ), $wf );
-aw_t( 'problems' === $h['state'] && 1 === $h['problem_files'] && 1 === $h['on_time'] && array( 'late', 'failed' ) === $h['by_file']['a.yml'] && 2 === count( $h['problems'] ), 'workers health: two problems of one workflow count it once; kinds and notes by file' );
+sourceweb_t( 'problems' === $h['state'] && 1 === $h['problem_files'] && 1 === $h['on_time'] && array( 'late', 'failed' ) === $h['by_file']['a.yml'] && 2 === count( $h['problems'] ), 'workers health: two problems of one workflow count it once; kinds and notes by file' );
 $h = sourceweb_workers_health_shape( array( 'updraftplus:backup' => 'Backup old.' ), array(), $wf );
-aw_t( 'problems' === $h['state'] && 0 === $h['problem_files'] && 0 === $h['on_time'], 'workers health: a backup problem is a problem but not a late workflow' );
+sourceweb_t( 'problems' === $h['state'] && 0 === $h['problem_files'] && 0 === $h['on_time'], 'workers health: a backup problem is a problem but not a late workflow' );
 // The verdict every screen shows comes from the shared health result only (the inputs that once made the Dashboard and Workers disagree).
 $v = sourceweb_workers_verdict( sourceweb_workers_health_shape( array(), array(), $wf ) );
-aw_t( 'waiting' === $v['state'] && '' === $v['tone'] && 0 === $v['on_time'], 'verdict: none reported is waiting with no warning (not "all on time")' );
+sourceweb_t( 'waiting' === $v['state'] && '' === $v['tone'] && 0 === $v['on_time'], 'verdict: none reported is waiting with no warning (not "all on time")' );
 $v = sourceweb_workers_verdict( sourceweb_workers_health_shape( array( 'updraftplus:backup' => 'Backup old.' ), array(), $wf ) );
-aw_t( 'problems' === $v['state'] && 'warn' === $v['tone'], 'verdict: a problem with nothing reported (a backup) is a warning, not "waiting"' );
+sourceweb_t( 'problems' === $v['state'] && 'warn' === $v['tone'], 'verdict: a problem with nothing reported (a backup) is a warning, not "waiting"' );
 $v = sourceweb_workers_verdict( sourceweb_workers_health_shape( array( 'a.yml:late' => 'A is late.' ), array( 'a.yml', 'b.yml' ), $wf ) );
-aw_t( 'problems' === $v['state'] && 'warn' === $v['tone'] && 1 === $v['on_time'] && 2 === $v['reporting'], 'verdict: one late of two reporting is 1 of 2 with a warning' );
+sourceweb_t( 'problems' === $v['state'] && 'warn' === $v['tone'] && 1 === $v['on_time'] && 2 === $v['reporting'], 'verdict: one late of two reporting is 1 of 2 with a warning' );
 // A stale or partial payload (problems listed but a state of ok) cannot turn the tone on; the state decides.
 $v = sourceweb_workers_verdict( array( 'state' => 'ok', 'problems' => array( 'x' ), 'reporting' => 2, 'on_time' => 2, 'total' => 3 ) );
-aw_t( 'ok' === $v['state'] && '' === $v['tone'], 'verdict: the tone follows the state, never the problem list' );
+sourceweb_t( 'ok' === $v['state'] && '' === $v['tone'], 'verdict: the tone follows the state, never the problem list' );
 $v = sourceweb_workers_verdict( array() );
-aw_t( 'waiting' === $v['state'] && 0 === $v['total'], 'verdict: an empty payload is waiting' );
+sourceweb_t( 'waiting' === $v['state'] && 0 === $v['total'], 'verdict: an empty payload is waiting' );
 $h = sourceweb_workers_health_shape( array( 'a.yml:late' => 'A is late.' ), array( 'a.yml' ), $wf );
-aw_t( 'late' === sourceweb_worker_row_status( false, true, $h['by_file']['a.yml'] ) && 'waiting' === sourceweb_worker_row_status( false, false, array() ) && 'active' === sourceweb_worker_row_status( false, true, array() ), 'rows: late from the health kinds; never reported is waiting, not active' );
-aw_t( 'failing' === sourceweb_worker_row_status( false, true, array( 'failed' ) ) && 'planned' === sourceweb_worker_row_status( true, false, array() ), 'rows: failing and planned' );
+sourceweb_t( 'late' === sourceweb_worker_row_status( false, true, $h['by_file']['a.yml'] ) && 'waiting' === sourceweb_worker_row_status( false, false, array() ) && 'active' === sourceweb_worker_row_status( false, true, array() ), 'rows: late from the health kinds; never reported is waiting, not active' );
+sourceweb_t( 'failing' === sourceweb_worker_row_status( false, true, array( 'failed' ) ) && 'planned' === sourceweb_worker_row_status( true, false, array() ), 'rows: failing and planned' );
 // The Workers screen counts a row as a problem exactly when the verdict does.
 $files = array( 'a.yml', 'b.yml', 'c.yml' );
 $h     = sourceweb_workers_health_shape( array( 'b.yml:failed' => 'B failed.' ), array( 'a.yml', 'b.yml' ), $files );
@@ -223,15 +223,15 @@ foreach ( $files as $f ) {
 	$st   = sourceweb_worker_row_status( false, in_array( $f, array( 'a.yml', 'b.yml' ), true ), $h['by_file'][ $f ] ?? array() );
 	$bad += in_array( $st, array( 'late', 'failing' ), true ) ? 1 : 0;
 }
-aw_t( $bad === $h['problem_files'] && 'problems' === sourceweb_workers_verdict( $h )['state'], 'rows and verdict agree on how many workflows have a problem' );
-aw_t( 5 === sourceweb_dashboard_numbers( array( 'workers' => array( 'total' => 19, 'on_time' => 5, 'problems' => array( 'a', 'b' ) ) ) )['workers'], 'log: the workers number is the shared on-time count' );
-aw_t( ! isset( sourceweb_dashboard_numbers( array() )['workers'] ), 'log: no workers number without the workers' );
+sourceweb_t( $bad === $h['problem_files'] && 'problems' === sourceweb_workers_verdict( $h )['state'], 'rows and verdict agree on how many workflows have a problem' );
+sourceweb_t( 5 === sourceweb_dashboard_numbers( array( 'workers' => array( 'total' => 19, 'on_time' => 5, 'problems' => array( 'a', 'b' ) ) ) )['workers'], 'log: the workers number is the shared on-time count' );
+sourceweb_t( ! isset( sourceweb_dashboard_numbers( array() )['workers'] ), 'log: no workers number without the workers' );
 $log = array();
 for ( $d = 1; $d <= 5; $d++ ) {
 	$log = sourceweb_log_add( $log, sprintf( '2026-11-%02d', $d ), array( 'review' => $d ), 3 );
 }
 $log = sourceweb_log_add( $log, '2026-11-05', array( 'review' => 50 ), 3 );
-aw_t( array( '2026-11-03', '2026-11-04', '2026-11-05' ) === array_keys( $log ) && 50 === $log['2026-11-05']['review'], 'log: one row a day, the last run wins, the oldest go' );
+sourceweb_t( array( '2026-11-03', '2026-11-04', '2026-11-05' ) === array_keys( $log ) && 50 === $log['2026-11-05']['review'], 'log: one row a day, the last run wins, the oldest go' );
 
 // ---- Dashboard charts (funnel + daily series), pure ----
 $clog = array(
@@ -239,23 +239,23 @@ $clog = array(
 	'2026-11-16' => array( 'new' => 8, 'rejected' => 1, 'published' => 5, 'dupes' => 0, 'review' => 18 ),
 	'2026-11-17' => array( 'new' => 12, 'rejected' => 2, 'published' => 6, 'dupes' => 3, 'review' => 15 ),
 );
-aw_t( array( '2026-11-15', '2026-11-16', '2026-11-17' ) === sourceweb_dashboard_date_range( 3, '2026-11-17' ), 'charts: the date range is the last N days, oldest first' );
+sourceweb_t( array( '2026-11-15', '2026-11-16', '2026-11-17' ) === sourceweb_dashboard_date_range( 3, '2026-11-17' ), 'charts: the date range is the last N days, oldest first' );
 $f = sourceweb_dashboard_funnel( $clog, 28, '2026-11-17' );
-aw_t( 3 === count( $f ) && 30 === $f[0]['value'] && 24 === $f[1]['value'] && 15 === $f[2]['value'] && 'Ingested' === $f[0]['label'] && 'Reviewed' === $f[1]['label'] && 'Approved' === $f[2]['label'], 'charts: the funnel sums ingested, reviewed (ingested minus auto-rejected) and approved' );
+sourceweb_t( 3 === count( $f ) && 30 === $f[0]['value'] && 24 === $f[1]['value'] && 15 === $f[2]['value'] && 'Ingested' === $f[0]['label'] && 'Reviewed' === $f[1]['label'] && 'Approved' === $f[2]['label'], 'charts: the funnel sums ingested, reviewed (ingested minus auto-rejected) and approved' );
 $ser = sourceweb_dashboard_series( $clog, 'dupes', 14, '2026-11-17' );
-aw_t( 14 === count( $ser ) && 0 === $ser[0]['value'] && 2 === $ser[11]['value'] && 0 === $ser[12]['value'] && 3 === $ser[13]['value'], 'charts: a daily series fills missing days with 0 and keeps each day\'s total' );
+sourceweb_t( 14 === count( $ser ) && 0 === $ser[0]['value'] && 2 === $ser[11]['value'] && 0 === $ser[12]['value'] && 3 === $ser[13]['value'], 'charts: a daily series fills missing days with 0 and keeps each day\'s total' );
 $q = sourceweb_dashboard_series( $clog, 'review', 14, '2026-11-17' );
-aw_t( 20 === $q[11]['value'] && 18 === $q[12]['value'] && 15 === $q[13]['value'], 'charts: the queue-size series reads the day\'s snapshot' );
+sourceweb_t( 20 === $q[11]['value'] && 18 === $q[12]['value'] && 15 === $q[13]['value'], 'charts: the queue-size series reads the day\'s snapshot' );
 $all = sourceweb_dashboard_charts( $clog, '2026-11-17' );
-aw_t( isset( $all['funnel'], $all['throughput'], $all['dupes'], $all['queue'] ) && 14 === count( $all['throughput'] ) && 3 === count( $all['funnel'] ), 'charts: the payload has the funnel and the three daily series' );
+sourceweb_t( isset( $all['funnel'], $all['throughput'], $all['dupes'], $all['queue'] ) && 14 === count( $all['throughput'] ) && 3 === count( $all['funnel'] ), 'charts: the payload has the funnel and the three daily series' );
 
 // ---- the routes: a capability on every one, none open ----
 $rest = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest.php' );
-aw_t( false === strpos( $rest, '__return_true' ), 'routes: none is open to everyone' );
-aw_t( 1 === substr_count( $rest, "'permission_callback' => sourceweb_rest_can( \$r[1] )" ), 'routes: every route registers through the one permission check' );
+sourceweb_t( false === strpos( $rest, '__return_true' ), 'routes: none is open to everyone' );
+sourceweb_t( 1 === substr_count( $rest, "'permission_callback' => sourceweb_rest_can( \$r[1] )" ), 'routes: every route registers through the one permission check' );
 preg_match_all( "/^\t\t\t'\/[^']+'\s*=> array\(\s*'(GET|POST)',\s*(SOURCEWEB_REVIEW_CAP|SOURCEWEB_ENRICH_CAP|SOURCEWEB_SRC_CAP),/m", $rest, $m );
-aw_t( 10 === count( $m[0] ), 'routes: 10 routes, each with a capability (' . count( $m[0] ) . ')' );
-aw_t( false === strpos( $rest, "'key'     => (string) get_option( 'aw_enrich_google_key'" ) && false !== strpos( $rest, "'key'     => array( 'set' => \$key )" ), 'routes: the Google key goes out as set or not set only' );
+sourceweb_t( 10 === count( $m[0] ), 'routes: 10 routes, each with a capability (' . count( $m[0] ) . ')' );
+sourceweb_t( false === strpos( $rest, "'key'     => (string) get_option( 'sourceweb_enrich_google_key'" ) && false !== strpos( $rest, "'key'     => array( 'set' => \$key )" ), 'routes: the Google key goes out as set or not set only' );
 
 // ---- sourceweb_list(): views, search, sort, pages for the rebuilt tabs ----
 $rows = array();
@@ -277,73 +277,73 @@ $o = array(
 	'per'   => 3,
 );
 $l = sourceweb_list( $rows, array(), $o );
-aw_t( 4 === $l['total'] && 2 === $l['pages'] && 3 === count( $l['rows'] ) && 'a' === $l['rows'][0]['id'], 'list: all rows, paged, default order kept' );
-aw_t( array( '', 'x' ) === array_column( $l['views'], 'value' ) && 4 === $l['views'][0]['count'] && 2 === $l['views'][1]['count'], 'list: All first, an empty view is left out' );
+sourceweb_t( 4 === $l['total'] && 2 === $l['pages'] && 3 === count( $l['rows'] ) && 'a' === $l['rows'][0]['id'], 'list: all rows, paged, default order kept' );
+sourceweb_t( array( '', 'x' ) === array_column( $l['views'], 'value' ) && 4 === $l['views'][0]['count'] && 2 === $l['views'][1]['count'], 'list: All first, an empty view is left out' );
 $l = sourceweb_list( $rows, array( 'view' => 'none' ), $o );
-aw_t( 'none' === $l['view'] && 0 === $l['total'] && in_array( 'none', array_column( $l['views'], 'value' ), true ), 'list: the open view shows even when empty' );
+sourceweb_t( 'none' === $l['view'] && 0 === $l['total'] && in_array( 'none', array_column( $l['views'], 'value' ), true ), 'list: the open view shows even when empty' );
 $l = sourceweb_list( $rows, array( 'view' => 'nope' ), $o );
-aw_t( '' === $l['view'] && 4 === $l['total'], 'list: an unknown view is All' );
+sourceweb_t( '' === $l['view'] && 4 === $l['total'], 'list: an unknown view is All' );
 $l = sourceweb_list( $rows, array( 'view' => 'x', 'search' => 'worker c' ), $o );
-aw_t( 1 === $l['total'] && 'c' === $l['rows'][0]['id'], 'list: view and search together, any case' );
+sourceweb_t( 1 === $l['total'] && 'c' === $l['rows'][0]['id'], 'list: view and search together, any case' );
 $l = sourceweb_list( $rows, array( 'orderby' => 'n' ), $o + array() );
-aw_t( array( 'b', 'c', 'd' ) === array_column( $l['rows'], 'id' ), 'list: sort ascending, equal keys keep their order' );
+sourceweb_t( array( 'b', 'c', 'd' ) === array_column( $l['rows'], 'id' ), 'list: sort ascending, equal keys keep their order' );
 $l = sourceweb_list( $rows, array( 'orderby' => 'n', 'order' => 'desc', 'page' => 2 ), $o );
-aw_t( array( 'b' ) === array_column( $l['rows'], 'id' ) && 2 === $l['page'], 'list: sort descending, page 2' );
+sourceweb_t( array( 'b' ) === array_column( $l['rows'], 'id' ) && 2 === $l['page'], 'list: sort descending, page 2' );
 $l = sourceweb_list( $rows, array( 'page' => 99, 'orderby' => 'evil' ), $o );
-aw_t( 2 === $l['page'] && 'd' === $l['rows'][0]['id'], 'list: a page past the end is the last; an unknown sort is ignored' );
+sourceweb_t( 2 === $l['page'] && 'd' === $l['rows'][0]['id'], 'list: a page past the end is the last; an unknown sort is ignored' );
 
 // ---- the rebuilt tabs' routes: administrators only, through the one permission check, no key goes out ----
 $pages = '';
 foreach ( array( 'pages', 'workers', 'sources', 'keywords', 'rules' ) as $part ) { // the routes, and the callbacks split out of the one file
 	$pages .= file_get_contents( dirname( __DIR__ ) . "/includes/rest/sourceweb-rest-$part.php" );
 }
-aw_t( false === strpos( $pages, '__return_true' ), 'page routes: none is open to everyone' );
-aw_t( 1 === substr_count( $pages, "'permission_callback' => sourceweb_rest_can( \$r[1] )" ), 'page routes: every route registers through the one permission check' );
+sourceweb_t( false === strpos( $pages, '__return_true' ), 'page routes: none is open to everyone' );
+sourceweb_t( 1 === substr_count( $pages, "'permission_callback' => sourceweb_rest_can( \$r[1] )" ), 'page routes: every route registers through the one permission check' );
 preg_match_all( "/^\t\t\t'\/[^']+'\s*=> array\(\s*'(GET|POST)',\s*([A-Z_]+),/m", $pages, $m );
-aw_t( count( $m[0] ) >= 6 && array( 'SOURCEWEB_SRC_CAP' ) === array_values( array_unique( $m[2] ) ), 'page routes: ' . count( $m[0] ) . ' routes, every one manage_options (SOURCEWEB_SRC_CAP)' );
-aw_t( false === strpos( $pages, "\$r['key']," ) && false === strpos( $pages, "'key' =>" ) && false === strpos( $pages, 'aw/v1/ai-keys\'' ), 'page routes: no key field is sent, and the worker route is not reused' );
-aw_t( false !== strpos( $pages, 'sourceweb_worker_save(' ) && false !== strpos( $pages, 'sourceweb_worker_delete(' ) && false !== strpos( $pages, 'sourceweb_workers_run_now(' ), 'workers routes: save, delete and Run now through the shared functions' );
+sourceweb_t( count( $m[0] ) >= 6 && array( 'SOURCEWEB_SRC_CAP' ) === array_values( array_unique( $m[2] ) ), 'page routes: ' . count( $m[0] ) . ' routes, every one manage_options (SOURCEWEB_SRC_CAP)' );
+sourceweb_t( false === strpos( $pages, "\$r['key']," ) && false === strpos( $pages, "'key' =>" ) && false === strpos( $pages, 'sourceweb/v1/ai-keys\'' ), 'page routes: no key field is sent, and the worker route is not reused' );
+sourceweb_t( false !== strpos( $pages, 'sourceweb_worker_save(' ) && false !== strpos( $pages, 'sourceweb_worker_delete(' ) && false !== strpos( $pages, 'sourceweb_workers_run_now(' ), 'workers routes: save, delete and Run now through the shared functions' );
 $wa = file_get_contents( dirname( __DIR__ ) . '/includes/workers/workers-admin.php' );
-aw_t( 1 === substr_count( $wa, "if ( \$meta !== \$was ) { // a Save with no change writes nothing\n\t\tupdate_option( 'aw_workers_meta', \$meta, false );" ) && false === strpos( $wa, "'admin_post_aw_worker" ), 'workers: one save (sourceweb_worker_save()), no classic form handler' );
-aw_t( false !== strpos( $pages, 'sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_shorts_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_source_save(' ) && false !== strpos( $pages, 'sourceweb_sources_feed_op(' ), 'sources routes: list actions, short names, source save and feed actions through the shared functions' );
+sourceweb_t( 1 === substr_count( $wa, "if ( \$meta !== \$was ) { // a Save with no change writes nothing\n\t\tupdate_option( 'sourceweb_workers_meta', \$meta, false );" ) && false === strpos( $wa, "'admin_post_sourceweb_worker" ), 'workers: one save (sourceweb_worker_save()), no classic form handler' );
+sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_shorts_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_source_save(' ) && false !== strpos( $pages, 'sourceweb_sources_feed_op(' ), 'sources routes: list actions, short names, source save and feed actions through the shared functions' );
 $pol = file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php' );
-aw_t( false !== strpos( $pol, 'function sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pol, 'function sourceweb_sourcing_shorts_apply(' ) && false === strpos( $pol, "'admin_post_aw_sourcing_keywords'" ), 'sources: the shared list functions stay; the classic list handler is gone' );
+sourceweb_t( false !== strpos( $pol, 'function sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pol, 'function sourceweb_sourcing_shorts_apply(' ) && false === strpos( $pol, "'admin_post_sourceweb_sourcing_keywords'" ), 'sources: the shared list functions stay; the classic list handler is gone' );
 $ui = file_get_contents( dirname( __DIR__ ) . '/includes/admin/sourceweb-ui.php' );
-aw_t( false !== strpos( $ui, "const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' );" ), 'ui: every Sourcing tab is a shell screen' );
-aw_t( false === strpos( $ui, "\$_GET['ui']" ) && false === strpos( $ui, 'aw_rules_live' ) && false === strpos( $ui, 'aw_sourcing_kw_on' ), 'ui: no ui switch and no phase fallback: every screen is the shell\'s' );
-aw_t( 12 === substr_count( $pages, '$ready = sourceweb_rules_ready();' ), 'rules routes: every route refuses before the phase 3 migration (409)' );
-aw_t( false !== strpos( $pages, 'sourceweb_sourcing_section_save(' ) && false !== strpos( $pages, 'sourceweb_rules_tag_save(' ) && false !== strpos( $pages, 'sourceweb_rules_tag_delete(' ) && false !== strpos( $pages, 'sourceweb_rules_priority_save(' ) && false !== strpos( $pages, 'sourceweb_rules_field_save(' ) && false !== strpos( $pages, 'sourceweb_summary_rules_sanitize(' ), 'rules routes: section, tag rule, trust order, field rule and summary saves through the shared functions' );
+sourceweb_t( false !== strpos( $ui, "const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' );" ), 'ui: every Sourcing tab is a screen' );
+sourceweb_t( false === strpos( $ui, "\$_GET['ui']" ) && false === strpos( $ui, 'sourceweb_rules_live' ) && false === strpos( $ui, 'sourceweb_sourcing_kw_on' ), 'ui: no ui switch and no phase fallback: every screen is drawn by the plugin\'s own pages' );
+sourceweb_t( 12 === substr_count( $pages, '$ready = sourceweb_rules_ready();' ), 'rules routes: every route refuses before the phase 3 migration (409)' );
+sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_section_save(' ) && false !== strpos( $pages, 'sourceweb_rules_tag_save(' ) && false !== strpos( $pages, 'sourceweb_rules_tag_delete(' ) && false !== strpos( $pages, 'sourceweb_rules_priority_save(' ) && false !== strpos( $pages, 'sourceweb_rules_field_save(' ) && false !== strpos( $pages, 'sourceweb_summary_rules_sanitize(' ), 'rules routes: section, tag rule, trust order, field rule and summary saves through the shared functions' );
 $ra = file_get_contents( dirname( __DIR__ ) . '/includes/rules/rules-admin.php' );
 $st = file_get_contents( dirname( __DIR__ ) . '/includes/rules/sourcing-terms-admin.php' );
-aw_t( false !== strpos( $ra, 'function sourceweb_rules_tag_save(' ) && false !== strpos( $ra, 'function sourceweb_rules_tag_delete(' ) && false !== strpos( $ra, 'function sourceweb_rules_priority_save(' ) && false !== strpos( $ra, 'function sourceweb_rules_field_save(' ) && false !== strpos( $st, 'function sourceweb_sourcing_section_save(' ) && false === strpos( $ra, "'admin_post_aw_rules_" ), 'rules: the shared saves stay; the classic form handlers are gone' );
-aw_t( false !== strpos( $ui, "kits_shell_mount( 'sourceweb-app', \$title );" ) && false !== strpos( $ui, 'sourceweb_ui_fallback_page( $screen, $title );' ) && false === strpos( $ui, 'SourceWeb needs Kits Core' ), 'ui: the shell screen, or the plugin\'s own native page without Kits Core or the build (no "needs Kits Core" notice)' );
-aw_t( false !== strpos( $pages, 'sourceweb_sourcing_kw_add(' ) && false !== strpos( $pages, 'sourceweb_sourcing_kw_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_kw_bulk(' ) && false !== strpos( $pages, 'sourceweb_relevance_verdict(' ) && false !== strpos( $pages, 'sourceweb_relevance_switches_sanitize(' ) && false !== strpos( $pages, 'sourceweb_sources_sanitize(' ) && false !== strpos( $pages, 'sourceweb_sourcing_suggestions()' ) && false !== strpos( $pages, 'sourceweb_sourcing_suggest_apply(' ), 'keywords routes: add, edit, list actions, test, switches, Press settings and suggestions through the shared functions' );
+sourceweb_t( false !== strpos( $ra, 'function sourceweb_rules_tag_save(' ) && false !== strpos( $ra, 'function sourceweb_rules_tag_delete(' ) && false !== strpos( $ra, 'function sourceweb_rules_priority_save(' ) && false !== strpos( $ra, 'function sourceweb_rules_field_save(' ) && false !== strpos( $st, 'function sourceweb_sourcing_section_save(' ) && false === strpos( $ra, "'admin_post_sourceweb_rules_" ), 'rules: the shared saves stay; the classic form handlers are gone' );
+sourceweb_t( false === strpos( $ui, 'kits_' ) && false === strpos( $ui, 'KITS_' ) && false !== strpos( $ui, 'function sourceweb_ui_page( string $screen ): void {' ) && false === strpos( $ui, 'fallback' ) && false === strpos( $ui, 'SourceWeb needs' ), 'ui: one native page path, no shell or fallback branch and no "needs" notice' );
+sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_kw_add(' ) && false !== strpos( $pages, 'sourceweb_sourcing_kw_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_kw_bulk(' ) && false !== strpos( $pages, 'sourceweb_relevance_verdict(' ) && false !== strpos( $pages, 'sourceweb_relevance_switches_sanitize(' ) && false !== strpos( $pages, 'sourceweb_sources_sanitize(' ) && false !== strpos( $pages, 'sourceweb_sourcing_suggestions()' ) && false !== strpos( $pages, 'sourceweb_sourcing_suggest_apply(' ), 'keywords routes: add, edit, list actions, test, switches, Press settings and suggestions through the shared functions' );
 $kwa = file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keywords-admin.php' );
-aw_t( false !== strpos( $kwa, 'function sourceweb_sourcing_kw_bulk(' ) && false === strpos( $kwa, "'admin_post_aw_sourcing_kw'" ) && ! file_exists( dirname( __DIR__ ) . '/includes/class-aw-sourcing-keywords-table.php' ), 'keywords: the shared list actions stay; the classic list and its handler are gone' );
-aw_t( 8 === substr_count( $pages, '$ready = sourceweb_keywords_ready();' ), 'keywords routes: every save and list refuses before the keyword table (409)' );
+sourceweb_t( false !== strpos( $kwa, 'function sourceweb_sourcing_kw_bulk(' ) && false === strpos( $kwa, "'admin_post_sourceweb_sourcing_kw'" ) && ! file_exists( dirname( __DIR__ ) . '/includes/class-sourceweb-sourcing-keywords-table.php' ), 'keywords: the shared list actions stay; the classic list and its handler are gone' );
+sourceweb_t( 8 === substr_count( $pages, '$ready = sourceweb_keywords_ready();' ), 'keywords routes: every save and list refuses before the keyword table (409)' );
 
 // ---- AI models: its own routes, no key goes out, the shared saves ----
 $air = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest-ai.php' );
 $aik = file_get_contents( dirname( __DIR__ ) . '/includes/ai/ai-keys.php' );
-aw_t( false === strpos( $air, '__return_true' ) && 1 === substr_count( $air, "'permission_callback' => sourceweb_rest_can( SOURCEWEB_SRC_CAP )" ), 'ai routes: every route through the one permission check, manage_options' );
+sourceweb_t( false === strpos( $air, '__return_true' ) && 1 === substr_count( $air, "'permission_callback' => sourceweb_rest_can( SOURCEWEB_SRC_CAP )" ), 'ai routes: every route through the one permission check, manage_options' );
 preg_match_all( "/^\t\t\t'\/ai[^']*'\s*=> array\(\s*'(GET|POST)'/m", $air, $m );
-aw_t( 7 === count( $m[0] ), 'ai routes: 7 routes under sourceweb/v1 (' . count( $m[0] ) . ')' );
-aw_t( false === strpos( $air, "'key' =>" ) && false === strpos( $air, "'aw/v1'" ) && false === strpos( $air, "'/ai-keys'" ), 'ai routes: no key field is sent, and the workers\' route aw/v1/ai-keys is not reused' );
-aw_t( substr_count( $air, "\$r['key']" ) === substr_count( $air, "sourceweb_ai_key_id( \$r['key'] )" ) + substr_count( $air, "substr( \$r['key'], -4 )" ), 'ai routes: a key is read only for its id and its last 4 characters' );
-aw_t( false !== strpos( $air, 'sourceweb_ai_keys_add(' ) && false !== strpos( $air, 'sourceweb_ai_key_edit_save(' ) && false !== strpos( $air, 'sourceweb_ai_keys_list_op(' ) && false !== strpos( $air, 'sourceweb_ai_key_records()' ) && false !== strpos( $air, 'sourceweb_ai_overview_data(' ), 'ai routes: add, edit, list actions, list and overview through the shared functions' );
-aw_t( false !== strpos( $aik, 'function sourceweb_ai_keys_add(' ) && false !== strpos( $aik, 'function sourceweb_ai_key_edit_save(' ) && false !== strpos( $aik, 'function sourceweb_ai_keys_list_op(' ) && false === strpos( $aik, "'admin_post_aw_ai_" ) && ! file_exists( dirname( __DIR__ ) . '/includes/class-aw-sourcing-ai-keys-table.php' ), 'ai: the shared saves stay; the classic forms, list and handlers are gone' );
-aw_t( false !== strpos( $aik, "if ( \$rows !== \$orig ) {\n\t\tupdate_option( 'aw_ai_models', \$rows, false );" ) && false !== strpos( $aik, "if ( ! \$what ) {\n\t\t\treturn 0;" ), 'ai: a list action or edit with no change writes nothing' );
+sourceweb_t( 7 === count( $m[0] ), 'ai routes: 7 routes under sourceweb/v1 (' . count( $m[0] ) . ')' );
+sourceweb_t( false === strpos( $air, "'key' =>" ) && false === strpos( $air, "'sourceweb/v1'" ) && false === strpos( $air, "'/ai-keys'" ), 'ai routes: no key field is sent, and the workers\' route sourceweb/v1/ai-keys is not reused' );
+sourceweb_t( substr_count( $air, "\$r['key']" ) === substr_count( $air, "sourceweb_ai_key_id( \$r['key'] )" ) + substr_count( $air, "substr( \$r['key'], -4 )" ), 'ai routes: a key is read only for its id and its last 4 characters' );
+sourceweb_t( false !== strpos( $air, 'sourceweb_ai_keys_add(' ) && false !== strpos( $air, 'sourceweb_ai_key_edit_save(' ) && false !== strpos( $air, 'sourceweb_ai_keys_list_op(' ) && false !== strpos( $air, 'sourceweb_ai_key_records()' ) && false !== strpos( $air, 'sourceweb_ai_overview_data(' ), 'ai routes: add, edit, list actions, list and overview through the shared functions' );
+sourceweb_t( false !== strpos( $aik, 'function sourceweb_ai_keys_add(' ) && false !== strpos( $aik, 'function sourceweb_ai_key_edit_save(' ) && false !== strpos( $aik, 'function sourceweb_ai_keys_list_op(' ) && false === strpos( $aik, "'admin_post_sourceweb_ai_" ) && ! file_exists( dirname( __DIR__ ) . '/includes/class-sourceweb-sourcing-ai-keys-table.php' ), 'ai: the shared saves stay; the classic forms, list and handlers are gone' );
+sourceweb_t( false !== strpos( $aik, "if ( \$rows !== \$orig ) {\n\t\tupdate_option( 'sourceweb_ai_models', \$rows, false );" ) && false !== strpos( $aik, "if ( ! \$what ) {\n\t\t\treturn 0;" ), 'ai: a list action or edit with no change writes nothing' );
 
 // ---- Rejected, Relay log, Change log: read-only, from the shared row functions ----
 $lg = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest-logs.php' );
-aw_t( 1 === substr_count( $lg, "'permission_callback' => sourceweb_rest_can( SOURCEWEB_SRC_CAP )" ) && 1 === substr_count( $lg, "'methods'             => 'GET'" ) && false === strpos( $lg, 'update_option' ), 'report routes: GET only, manage_options, nothing written' );
-aw_t( false !== strpos( $lg, 'sourceweb_relevance_rejected_rows()' ) && false !== strpos( $lg, 'sourceweb_relay_log_rows()' ) && false !== strpos( $lg, 'sourceweb_sourcing_change_rows()' ), 'report routes: the shared row functions' );
+sourceweb_t( 1 === substr_count( $lg, "'permission_callback' => sourceweb_rest_can( SOURCEWEB_SRC_CAP )" ) && 1 === substr_count( $lg, "'methods'             => 'GET'" ) && false === strpos( $lg, 'update_option' ), 'report routes: GET only, manage_options, nothing written' );
+sourceweb_t( false !== strpos( $lg, 'sourceweb_relevance_rejected_rows()' ) && false !== strpos( $lg, 'sourceweb_relay_log_rows()' ) && false !== strpos( $lg, 'sourceweb_sourcing_change_rows()' ), 'report routes: the shared row functions' );
 $rel = file_get_contents( dirname( __DIR__ ) . '/includes/rules/relevance.php' );
 $rly = file_get_contents( dirname( __DIR__ ) . '/includes/workers/relay.php' );
-aw_t( false !== strpos( $rel, 'function sourceweb_relevance_rejected_rows()' ) && false !== strpos( $rly, 'function sourceweb_relay_log_rows()' ) && false !== strpos( $pol, 'function sourceweb_sourcing_change_rows()' ) && false === strpos( $rel . $rly, 'aw_sourcing_simple_table(' ), 'reports: the row functions stay; the classic tables are gone' );
+sourceweb_t( false !== strpos( $rel, 'function sourceweb_relevance_rejected_rows()' ) && false !== strpos( $rly, 'function sourceweb_relay_log_rows()' ) && false !== strpos( $pol, 'function sourceweb_sourcing_change_rows()' ) && false === strpos( $rel . $rly, 'sourceweb_sourcing_simple_table(' ), 'reports: the row functions stay; the classic tables are gone' );
 
 
 // Enrichment review: thumbnails and source links, http(s) only.
 $er = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest.php' );
-aw_t( false !== strpos( $er, "\$f['currentPics']  = sourceweb_enrich_pics(" ) && false !== strpos( $er, "\$f['proposedPics'] = sourceweb_enrich_pics(" ), 'enrichment: logo and photos carry their pictures' );
-aw_t( 2 <= substr_count( $er, "preg_match( '#^https?://#'" ), 'enrichment: pictures and source links are http(s) only' );
+sourceweb_t( false !== strpos( $er, "\$f['currentPics']  = sourceweb_enrich_pics(" ) && false !== strpos( $er, "\$f['proposedPics'] = sourceweb_enrich_pics(" ), 'enrichment: logo and photos carry their pictures' );
+sourceweb_t( 2 <= substr_count( $er, "preg_match( '#^https?://#'" ), 'enrichment: pictures and source links are http(s) only' );

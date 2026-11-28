@@ -4,16 +4,16 @@
  * phase 3 migration on. The old Sections, Summary rules and Directory enrichment tabs redirect here.
  *
  * - Section rules (&part=sections): each section's categories and tags (sourcing-terms-admin.php) and the tag rules
- *   (aw_sources['topic_tags']).
+ *   (sourceweb_sources['topic_tags']).
  * - Summary rules (&part=summary): summary-rules-admin.php, one rule per section.
  * - Directory enrichment (&part=enrich): the trust order and Field rules, one per enrichment field and per listing
  *   field (the listing's ACF field groups).
  *
- * The screen is the Kits shell's (sourceweb-ui.php; its routes in sourceweb-rest-pages.php). This file has the saves
+ * The screen is drawn by sourceweb-screens-config.php (its routes in sourceweb-rest-pages.php). This file has the saves
  * those routes call, the old tabs' redirect and the help tabs. Every add, edit and delete is in the Change log with its
  * value before and after.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -29,7 +29,7 @@ const SOURCEWEB_RULES_PARTS = array(
 
 // Rules, right after Keywords (the menu order is in menu-model.php).
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	fn( $tabs ) => array( 'rules' => array( 'Rules' ) ) + $tabs,
 	99
 );
@@ -62,7 +62,7 @@ add_action(
 
 /* ---------- Section rules → Tag rules ---------- */
 
-/** The tag rules (aw_sources['topic_tags']): tag slug => rule. */
+/** The tag rules (sourceweb_sources['topic_tags']): tag slug => rule. */
 function sourceweb_rules_tag_rules() {
 	return (array) ( sourceweb_sources_config()['topic_tags'] ?? array() );
 }
@@ -114,7 +114,7 @@ function sourceweb_rules_tag_save( $tag, $original, array $in ) {
 		}
 	}
 	$c['topic_tags'] = $out;
-	update_option( 'aw_sources', $c, false );
+	update_option( 'sourceweb_sources', $c, false );
 	sourceweb_src_log( 'sections', null === $old ? "Tag rule $tag added" : ( $tag === $original ? "Tag rule $tag edited" : "Tag rule $original moved to the tag $tag and edited" . ( $moved ? ' (allowed tag changed with it in ' . implode( ', ', $moved ) . ')' : '' ) ), null === $old ? '' : array( $original => $old ), array( $tag => $rule ) );
 	return array( null === $old ? 'tag_added' : 'tag_saved', $tag );
 }
@@ -132,7 +132,7 @@ function sourceweb_rules_tag_delete( $tag ) {
 	}
 	$old = $c['topic_tags'][ $tag ];
 	unset( $c['topic_tags'][ $tag ] );
-	update_option( 'aw_sources', $c, false );
+	update_option( 'sourceweb_sources', $c, false );
 	sourceweb_src_log( 'sections', "Tag rule $tag deleted", array( $tag => $old ), '' );
 	return array( 'tag_deleted', $tag );
 }
@@ -228,10 +228,10 @@ add_action(
 		}
 		$s    = get_current_screen();
 		$tabs = array(
-			'aw-rules-overview' => array( 'Rules', '<p>One place for the rules the workers follow: <strong>Section rules</strong> (which categories and tags each section uses, and tag rules), <strong>Summary rules</strong> (length, structure and wording of summaries, per section) and <strong>Directory enrichment</strong> (the sources, the trust order and a rule per listing field). Every change is in the Change log with its value before and after. The workers read the rules at the start of every run; Sources sync copies them into the workers repository as their fallback.</p>' ),
-			'aw-rules-sections' => array( 'Section rules', '<p>A section is one of the site\'s content types: every public post type (not pages or media) and the ones that opt in (Media &amp; PR). A new content type shows here by itself, with every category allowed and the News summary rule.</p><p>Which categories and tags each section uses: the workers pick only from these, and each section\'s filters show only these. A section with no category ticked uses every category.</p><p><strong>Tag rules</strong> give an item a tag when its title or text has one of the phrases, in a section that allows the tag. An item that also matches a "Hold when" pattern, and has none of the "Unless" words, waits for a person with the hold reason.</p>' ),
-			'aw-rules-summary'  => array( 'Summary rules', '<p>One rule set for every summary on the site: the workers write and check new summaries and same-story rewrites from these rules (GET aw/v1/summary-rules), and the site holds a News, Library or research item whose summary is over the maximum or not plain text in Plugins → SourceWeb → To review (the rule of any other section is read by the workers). A short summary is never held: the workers read the source again, then other coverage of the same story, and publish the best summary that follows the rules. A summary is never shorter than the search description, which is its lead sentence.</p><p>Each section has its rule. News, Library and Resources (research) have their own; any other section inherits News until it is given its own (untick "Inherits News").</p>' ),
-			'aw-rules-enrich'   => array( 'Directory enrichment', '<p>The enrichment worker fills empty listing details from the sources switched on here. The <strong>trust order</strong> decides between sources that disagree. <strong>Field rules</strong> list every listing field: the enrichment fields and the fields of the listing field group (Organisation details); a field added to that group in wp-admin shows here with its rule off until it is set.</p><p>A claimed or verified listing is never changed, and a low-confidence value always waits for review; otherwise each field follows its Apply rule.</p>' ),
+			'sourceweb-rules-overview' => array( 'Rules', '<p>One place for the rules the workers follow: <strong>Section rules</strong> (which categories and tags each section uses, and tag rules), <strong>Summary rules</strong> (length, structure and wording of summaries, per section) and <strong>Directory enrichment</strong> (the sources, the trust order and a rule per listing field). Every change is in the Change log with its value before and after. The workers read the rules at the start of every run; Sources sync copies them into the workers repository as their fallback.</p>' ),
+			'sourceweb-rules-sections' => array( 'Section rules', '<p>A section is one of the site\'s content types: every public post type (not pages or media) and the ones that opt in (Media &amp; PR). A new content type shows here by itself, with every category allowed and the News summary rule.</p><p>Which categories and tags each section uses: the workers pick only from these, and each section\'s filters show only these. A section with no category ticked uses every category.</p><p><strong>Tag rules</strong> give an item a tag when its title or text has one of the phrases, in a section that allows the tag. An item that also matches a "Hold when" pattern, and has none of the "Unless" words, waits for a person with the hold reason.</p>' ),
+			'sourceweb-rules-summary'  => array( 'Summary rules', '<p>One rule set for every summary on the site: the workers write and check new summaries and same-story rewrites from these rules (GET sourceweb/v1/summary-rules), and the site holds a News, Library or research item whose summary is over the maximum or not plain text in Plugins → SourceWeb → To review (the rule of any other section is read by the workers). A short summary is never held: the workers read the source again, then other coverage of the same story, and publish the best summary that follows the rules. A summary is never shorter than the search description, which is its lead sentence.</p><p>Each section has its rule. News, Library and Resources (research) have their own; any other section inherits News until it is given its own (untick "Inherits News").</p>' ),
+			'sourceweb-rules-enrich'   => array( 'Directory enrichment', '<p>The enrichment worker fills empty listing details from the sources switched on here. The <strong>trust order</strong> decides between sources that disagree. <strong>Field rules</strong> list every listing field: the enrichment fields and the fields of the listing field group (Organisation details); a field added to that group in wp-admin shows here with its rule off until it is set.</p><p>A claimed or verified listing is never changed, and a low-confidence value always waits for review; otherwise each field follows its Apply rule.</p>' ),
 		);
 		foreach ( $tabs as $id => $t ) {
 			$s->add_help_tab(
@@ -248,12 +248,12 @@ add_action(
 /* ---------- Domain Trust & Feed Filter Admin Actions ---------- */
 
 add_action(
-	'admin_post_aw_domain_override',
+	'admin_post_sourceweb_domain_override',
 	function () {
-		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'aw_rules_domain_override' ) ) {
+		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'sourceweb_rules_domain_override' ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
-		$del = ! empty( $_POST['aw_delete'] );
+		$del = ! empty( $_POST['sourceweb_delete'] );
 		$host = sanitize_text_field( wp_unslash( $_POST['host'] ?? '' ) );
 		if ( $del ) {
 			sourceweb_rules_domain_override_delete( $host );
@@ -269,9 +269,9 @@ add_action(
 );
 
 add_action(
-	'admin_post_aw_feed_filter',
+	'admin_post_sourceweb_feed_filter',
 	function () {
-		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'aw_rules_feed_filter' ) ) {
+		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'sourceweb_rules_feed_filter' ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
 		$raw_tags = sanitize_textarea_field( wp_unslash( $_POST['excluded_tags'] ?? '' ) );

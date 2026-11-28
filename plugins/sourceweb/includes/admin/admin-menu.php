@@ -7,11 +7,11 @@
  * as before and shown as tabs on each: Overview, To review (review-queue.php), Enrichment review (enrichment-admin.php),
  * then one per screen of the Sourcing page (admin.php?page=sourceweb-sourcing&tab=…, sourcing-policy.php sourceweb_sourcing_page): the
  * settings screens (Sources, Keywords, Rules, AI models), the reports and jobs (Workers, Rejected, Relay log, Change
- * log), and Settings. Every screen is drawn on the Kits shell (sourceweb-ui.php). The order and the addresses are in
+ * log), and Settings. Every screen is a plain WordPress admin page (sourceweb-ui.php). The order and the addresses are in
  * menu-model.php. Until 25 Oct 2026 the screens were Settings → Sourcing (tabs), Inbox → To review and
  * Directory → Enrichment review.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The Sourcing page's tabs in menu order: slug => [label]. Sources, Keywords and the Change log are here; every other
- * tab comes from the kits_sourcing_tabs filter. Each is a shell screen (sourceweb-ui.php).
+ * tab comes from the sourceweb_sourcing_tabs filter.
  *
  * @return array
  */
@@ -32,7 +32,7 @@ function sourceweb_sourcing_tabs() {
 	$all = array(
 		'sources'  => array( 'Sources' ),
 		'keywords' => array( 'Keywords' ),
-	) + (array) apply_filters( 'kits_sourcing_tabs', array() ) + array( 'log' => array( 'Change log' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core, another plugin, or the shared Kits set
+	) + (array) apply_filters( 'sourceweb_sourcing_tabs', array() ) + array( 'log' => array( 'Change log' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core or another plugin
 	$out = array();
 	foreach ( array_keys( sourceweb_src_menu_order( array_map( fn( $t ) => (string) $t[0], $all ) ) ) as $k ) {
 		$out[ $k ] = $all[ $k ];
@@ -52,16 +52,26 @@ function sourceweb_sourcing_url( $tab = '', array $args = array() ) {
 	return admin_url( sourceweb_src_tab_path( (string) $tab, $args ) );
 }
 
+/**
+ * A menu item's count bubble.
+ *
+ * @param int $n The count.
+ * @return string The markup, or '' for none.
+ */
+function sourceweb_menu_count( int $n ): string {
+	return $n > 0 ? ' <span class="awaiting-mod">' . esc_html( number_format_i18n( $n ) ) . '</span>' : '';
+}
+
 add_action(
 	'admin_menu',
 	function () {
 		// Plugins → SourceWeb (owner, 11 Nov 2026: "all plugins" under Plugins), opening the Overview, with the To review
-		// count; the other screens are its tabs (the shell header). Without Kits Core, a menu of its own as before.
+		// count; the other screens are its tabs.
 		// WordPress names the screens under a menu after its hook prefix, which stays "sourcing" (SOURCEWEB_SRC_SCREEN,
-		// sourcing_page_…): saved screen options and columns stay (the page slug changed from aw-sourcing to sourceweb-sourcing on 28 Nov 2026, so the screen id did too).
-		$count = current_user_can( SOURCEWEB_REVIEW_CAP ) && function_exists( 'sourceweb_review_count' ) && function_exists( 'kits_menu_count' ) ? kits_menu_count( sourceweb_review_count() ) : '';
-		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
-		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
+		// sourcing_page_…): saved screen options and columns stay (the page slug changed from sourceweb-sourcing to sourceweb-sourcing on 28 Nov 2026, so the screen id did too).
+		$count = current_user_can( SOURCEWEB_REVIEW_CAP ) && function_exists( 'sourceweb_review_count' ) ? sourceweb_menu_count( sourceweb_review_count() ) : '';
+		// The Wugweb block: DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
+		// after one separator (58.05), before WordPress's second separator (59).
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
 		$icon = dirname( __DIR__, 2 ) . '/assets/menu-icon.svg';
 		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-rss'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.
@@ -118,7 +128,7 @@ add_filter(
 );
 
 // Plugins screen: Overview and Settings under the plugin's name (when SourceWeb is listed there as its own plugin).
-$sourceweb_main_file = defined( 'SOURCEWEB_FILE' ) ? SOURCEWEB_FILE : ( file_exists( SOURCEWEB_SOURCING_DIR . 'sourceweb.php' ) ? SOURCEWEB_SOURCING_DIR . 'sourceweb.php' : SOURCEWEB_SOURCING_DIR . 'aw-sourcing.php' );
+$sourceweb_main_file = SOURCEWEB_FILE;
 add_filter(
 	'plugin_action_links_' . plugin_basename( $sourceweb_main_file ),
 	function ( $links ) {
@@ -132,7 +142,7 @@ add_filter(
 
 // Sourcing → Settings: the plugin's own switch.
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	function ( $tabs ) {
 		$tabs[ SOURCEWEB_SRC_SETTINGS_TAB ] = array( 'Settings' );
 		return $tabs;
@@ -140,13 +150,13 @@ add_filter(
 );
 
 // Backfill floor (owner, 9 Oct 2026): the oldest source date a backfill item may have (ingest.php); its field is on
-// SourceWeb → Settings (sourceweb_extra_parts()), every save of it is checked.
+// SourceWeb → Settings (sourceweb_ui_settings_screen()), every save of it is checked.
 add_action(
 	'admin_init',
 	function () {
 		register_setting(
-			'aw_src_backfill',
-			'aw_backfill_floor',
+			'sourceweb_src_backfill',
+			'sourceweb_backfill_floor',
 			array(
 				'type'              => 'string',
 				'default'           => '2025-11-01',
@@ -154,16 +164,16 @@ add_action(
 				'show_in_rest'      => false,
 			)
 		);
-		add_settings_section( 'aw_src_backfill', 'Backfill', '__return_null', 'aw-src-backfill' );
-		add_settings_field( 'aw_backfill_floor', 'Oldest date', 'sourceweb_src_backfill_floor_field', 'aw-src-backfill', 'aw_src_backfill', array( 'label_for' => 'aw_backfill_floor' ) );
+		add_settings_section( 'sourceweb_src_backfill', 'Backfill', '__return_null', 'sourceweb-src-backfill' );
+		add_settings_field( 'sourceweb_backfill_floor', 'Oldest date', 'sourceweb_src_backfill_floor_field', 'sourceweb-src-backfill', 'sourceweb_src_backfill', array( 'label_for' => 'sourceweb_backfill_floor' ) );
 	}
 );
 
 /** The backfill date field. */
 function sourceweb_src_backfill_floor_field(): void {
 	printf(
-		'<input type="date" id="aw_backfill_floor" name="aw_backfill_floor" value="%1$s"> <p class="description">%2$s</p>',
-		esc_attr( (string) get_option( 'aw_backfill_floor', '2025-11-01' ) ),
+		'<input type="date" id="sourceweb_backfill_floor" name="sourceweb_backfill_floor" value="%1$s"> <p class="description">%2$s</p>',
+		esc_attr( (string) get_option( 'sourceweb_backfill_floor', '2025-11-01' ) ),
 		esc_html( 'Backfill items dated before this day are dropped. Backfill items are for review only: never published or merged on arrival.' )
 	);
 }
@@ -179,41 +189,9 @@ function sourceweb_src_backfill_floor_clean( $value ): string {
 	if ( $d && $d->format( 'Y-m-d' ) === $value ) {
 		return $value;
 	}
-	add_settings_error( 'aw_backfill_floor', 'aw_backfill_floor', 'Oldest date: not a date (YYYY-MM-DD); the saved date is kept.' );
-	return (string) get_option( 'aw_backfill_floor', '2025-11-01' );
+	add_settings_error( 'sourceweb_backfill_floor', 'sourceweb_backfill_floor', 'Oldest date: not a date (YYYY-MM-DD); the saved date is kept.' );
+	return (string) get_option( 'sourceweb_backfill_floor', '2025-11-01' );
 }
-
-/*
- * The screens' addresses before 25 Oct 2026 (Settings → Sourcing, Directory → Enrichment review) open the same screen on
- * the Sourcing menu, with their query arguments: alerts already e-mailed and bookmarks link there. WordPress lets the
- * old Settings address through to admin_init (it finds the page on this menu) and then cannot load it; it refuses the
- * old Directory address before admin_init. So both hooks.
- */
-function sourceweb_sourcing_moved_redirect() {
-	global $pagenow;
-	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET redirect, nothing saved; each value is sanitized below.
-	$page = sanitize_key( $_GET['page'] ?? '' );
-	$get  = 'GET' === sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) );
-	$old  = $get && ( ( 'options-general.php' === $pagenow && in_array( $page, array( SOURCEWEB_SRC_PAGE, 'aw-sourcing' ), true ) ) || ( 'edit.php' === $pagenow && 'aw-enrich-review' === $page ) );
-	if ( ! $old ) {
-		return;
-	}
-	$q = array();
-	foreach ( wp_unslash( $_GET ) as $k => $v ) {
-		if ( is_scalar( $v ) ) {
-			$q[ sanitize_key( $k ) ] = sanitize_text_field( (string) $v );
-		}
-	}
-	// phpcs:enable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	unset( $q['post_type'] );
-	if ( 'aw-enrich-review' === ( $q['page'] ?? '' ) ) {
-		$q['page'] = 'sourceweb-enrich-review'; // renamed 28 Nov 2026 (legacy-slugs.php): straight to the new address, one redirect
-	}
-	wp_safe_redirect( add_query_arg( array_map( 'rawurlencode', $q ), admin_url( 'admin.php' ) ) ); // 302: browsers keep no copy, so a rollback of this change is clean
-	exit;
-}
-add_action( 'admin_init', 'sourceweb_sourcing_moved_redirect', 1 );
-add_action( 'admin_page_access_denied', 'sourceweb_sourcing_moved_redirect' );
 
 /* ---------- Sourcing → Overview ---------- */
 
@@ -229,10 +207,10 @@ function sourceweb_sourcing_overview_link( $label, $url, $cap = SOURCEWEB_SRC_CA
  * @return array { saved: bool, old: bool, works, wait, bad, tool, providers: string[] }.
  */
 function sourceweb_sourcing_ai_counts() {
-	$rows = get_option( 'aw_ai_models', null );
+	$rows = get_option( 'sourceweb_ai_models', null );
 	$n    = array(
 		'saved'     => is_array( $rows ),
-		'old'       => ! is_array( $rows ) && (bool) get_option( 'aw_ai_keys' ),
+		'old'       => ! is_array( $rows ) && (bool) get_option( 'sourceweb_ai_keys' ),
 		'works'     => 0,
 		'wait'      => 0,
 		'bad'       => 0,
@@ -266,7 +244,7 @@ function sourceweb_sourcing_ai_counts() {
 	return $n;
 }
 
-/** Sourcing → Overview: the shell Dashboard (sourceweb-ui.php). */
+/** Sourcing → Overview: the Dashboard (sourceweb-ui.php). */
 function sourceweb_sourcing_overview_page() {
 	if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) ) {
 		return;

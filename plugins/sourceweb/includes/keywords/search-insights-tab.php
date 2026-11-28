@@ -4,11 +4,11 @@
  *
  * - The sourcing keyword results report (sourceweb_sourcing_results_html()), for SourceWeb's own Keywords screen. It is not an
  *   InsightWeb tab. The page figures come from InsightWeb (insightweb_si_page_metrics) only when it is active.
- * - The searches behind Sourcing → Keywords → Suggestions (filter aw_search_demand_terms): Search
+ * - The searches behind Sourcing → Keywords → Suggestions (filter sourceweb_search_demand_terms): Search
  *   Insights' keywords with their 28-day figures, English only (owner: no Hindi or Hinglish suggestions).
  * - Soft link both ways: without InsightWeb the suggestions get no searches; Search Insights' own screens do not depend on this file.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,7 +26,7 @@ function sourceweb_sourcing_results_html() {
 	if ( ! class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 	}
-	require_once __DIR__ . '/class-aw-sourcing-si-keywords-table.php';
+	require_once __DIR__ . '/class-sourceweb-si-keywords-table.php';
 	$table = new SourceWeb_Sourcing_SI_Keywords_Table( sourceweb_sourcing_kw_report( 30 ) );
 	$table->prepare_items();
 	ob_start();

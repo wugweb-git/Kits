@@ -25,9 +25,9 @@ function sourceweb_ingest_cap(): string {
 	return is_string( $cap ) && '' !== $cap ? $cap : 'manage_options';
 }
 
-/** The current user may push items to the worker routes. Administrators and the dedicated aw_worker capability always may. */
+/** The current user may push items to the worker routes. Administrators and the dedicated sourceweb_worker capability always may. */
 function sourceweb_ingest_can(): bool {
-	return current_user_can( 'manage_options' ) || current_user_can( 'aw_worker' ) || current_user_can( sourceweb_ingest_cap() );
+	return current_user_can( 'manage_options' ) || current_user_can( 'sourceweb_worker' ) || current_user_can( sourceweb_ingest_cap() );
 }
 
 /** Items that arrive may be published without a person (off unless the setting or the filter turns it on). */
@@ -41,7 +41,7 @@ add_action(
 	function () {
 		foreach ( array( 'sourceweb_allow_publish' ) as $name ) {
 			register_setting(
-				'aw_src_modes',
+				'sourceweb_src_modes',
 				$name,
 				array(
 					'type'              => 'boolean',
@@ -57,7 +57,7 @@ add_action(
 /** The switch, as a form for the Settings screen (administrators only; the caller checks). */
 function sourceweb_modes_form(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
-	settings_fields( 'aw_src_modes' );
+	settings_fields( 'sourceweb_src_modes' );
 	echo '<h2>' . esc_html__( 'Publishing', 'sourceweb' ) . '</h2>';
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row">' . esc_html__( 'Publishing', 'sourceweb' ) . '</th><td><label for="sourceweb_allow_publish"><input type="checkbox" id="sourceweb_allow_publish" name="sourceweb_allow_publish" value="1"' . checked( (bool) get_option( 'sourceweb_allow_publish', false ), true, false ) . '> ' . esc_html__( 'Let items that pass the checks go live without a person', 'sourceweb' ) . '</label>';

@@ -1,11 +1,11 @@
 <?php
 /**
- * Section rules' saves (Rules → Section rules, the Kits shell's screen; POST sourceweb/v1/rules/section/save): the
- * ticked category and tag terms' slugs are stored in aw_sources['sections'][type]. A stored slug with no term stays
+ * Section rules' saves (Rules → Section rules, POST sourceweb/v1/rules/section/save): the
+ * ticked category and tag terms' slugs are stored in sourceweb_sources['sections'][type]. A stored slug with no term stays
  * until it is unticked. A save writes nothing when nothing changed (same keys, values, types and order) and is logged
  * in the Change log as before.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -69,15 +69,15 @@ function sourceweb_sourcing_section_save( $type, array $ticked, array $gone ) {
 	if ( ! $what ) {
 		return 'none';
 	}
-	update_option( 'aw_sources', $c, false );
+	update_option( 'sourceweb_sources', $c, false );
 	sourceweb_src_log( 'sections', implode( ' · ', $what ), $was, $c['sections'][ $type ] ); // old → new (phase 3: Rules → Section rules)
 	return 'saved';
 }
 
 /*
- * The old Categories and Sections forms posted the whole list to options.php (aw_sources[_aw_tab] = categories or
+ * The old Categories and Sections forms posted the whole list to options.php (sourceweb_sources[_sourceweb_tab] = categories or
  * sections). A copy still open in another browser tab must not replace the option with its text: sourceweb_sources_sanitize()
  * hands such a post here, and it changes nothing (the option is then not written).
  */
-add_filter( 'aw_sources_save_categories', fn( $c ) => $c );
-add_filter( 'aw_sources_save_sections', fn( $c ) => $c );
+add_filter( 'sourceweb_sources_save_categories', fn( $c ) => $c );
+add_filter( 'sourceweb_sources_save_sections', fn( $c ) => $c );

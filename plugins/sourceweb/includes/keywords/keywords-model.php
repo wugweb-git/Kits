@@ -15,7 +15,7 @@
  * - The whole-word report (sourceweb_kw_word_report): each category word's hits on the site's items with today's matching
  *   and with whole words, and whether a trailing * is added because whole words lose hits (owner's decision 6).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,7 +30,7 @@ const SOURCEWEB_KW_LISTS = array(
 	'animal'  => array( SOURCEWEB_KW_ROLE_ANIMAL, 'sourceweb_relevance.animal', 'Animal' ),
 	'context' => array( SOURCEWEB_KW_ROLE_CONTEXT, 'sourceweb_relevance.context', 'Context' ),
 	'exclude' => array( SOURCEWEB_KW_ROLE_EXCLUDE, 'sourceweb_relevance.exclude', 'Exclude' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
-	'press'   => array( SOURCEWEB_KW_ROLE_PRESS, 'aw_sources.press.queries', 'Press queries' ),
+	'press'   => array( SOURCEWEB_KW_ROLE_PRESS, 'sourceweb_sources.press.queries', 'Press queries' ),
 );
 
 /** The category the lab check words belong to, and the lab words no category list had (owner's decision 5). */
@@ -55,12 +55,12 @@ const SOURCEWEB_KW_PRESS_DROPPED = array( 'sites', 'monthly_requests', 'weekly_r
  *
  * @param int  $phase     Phase to roll back.
  * @param int  $current   sourceweb_sourcing_phase now.
- * @param bool $p2_record A phase 2 migration record exists (aw_sourcing_phase2_record).
+ * @param bool $p2_record A phase 2 migration record exists (sourceweb_sourcing_phase2_record).
  * @return string Why not ('' when it may run).
  */
 function sourceweb_src_rollback_refusal( $phase, $current, $p2_record ) {
 	if ( 1 === (int) $phase && ( (int) $current > 1 || $p2_record ) ) {
-		return 'Phase 2 is migrated or half-migrated: roll it back first (wp aw-sourcing rollback --phase=2).';
+		return 'Phase 2 is migrated or half-migrated: roll it back first (wp sourceweb rollback --phase=2).';
 	}
 	if ( 2 === (int) $phase && (int) $current < 2 && ! $p2_record ) {
 		return 'Phase 2 is not migrated (sourceweb_sourcing_phase = ' . (int) $current . ').';
@@ -117,7 +117,7 @@ function sourceweb_kw_ascii( $s ) {
  * The open-web Google News searches among the sources (owner's decision 2: the ones limited to one site stay feeds):
  * source id => keyword label ("Google News – dog bites <term>" → "dog bites", the term being the market's query term).
  *
- * @param array $sources aw_sources.sources.
+ * @param array $sources sourceweb_sources.sources.
  * @return array<string, string>
  */
 function sourceweb_kw_open_searches( array $sources ) {
@@ -162,10 +162,10 @@ function sourceweb_kw_new_label( array $spellings ) {
 /**
  * Which of the sources' own keyword lists the migration turns into a keyword check (owner's decisions 4 and 5): a
  * source whose list is the seed list gets "Include role"; one whose list is the lab list (the words of the Google
- * News lab search) gets "keywords mapped to Animal Experimentation". Other lists (WWF, AWBI opportunities) stay.
+ * News lab search) gets "keywords mapped to Animal Experimentation". Other lists (other bodies' opportunities) stay.
  *
- * @param array    $sources aw_sources.sources.
- * @param string[] $seed    aw_sources.keywords.
+ * @param array    $sources sourceweb_sources.sources.
+ * @param string[] $seed    sourceweb_sources.keywords.
  * @return array<string, array> source id => check {roles, categories}.
  */
 function sourceweb_kw_feed_checks( array $sources, array $seed ) {
@@ -194,7 +194,7 @@ function sourceweb_kw_feed_checks( array $sources, array $seed ) {
  * The phase 2 migration, computed (nothing written).
  *
  * @param array $rel       sourceweb_relevance (strong, animal, context, exclude).
- * @param array $cfg       aw_sources (keywords, sources, categories, press).
+ * @param array $cfg       sourceweb_sources (keywords, sources, categories, press).
  * @param array $dismissed sourceweb_sourcing_dismissed.
  * @param array $rows      Keyword records that exist: id, norm, label, lang, roles, variants (list), query, feed_id,
  *                         search_on, dismissed, src (array), categories, sections. Only records whose norm one of the
@@ -460,7 +460,7 @@ function sourceweb_kw_mirrors( array $rows ) {
  * The category lists in the old option's order: the slugs as they were, then new ones.
  *
  * @param array $mirror  sourceweb_kw_mirrors()['categories'].
- * @param array $old     aw_sources.categories as it was.
+ * @param array $old     sourceweb_sources.categories as it was.
  * @return array<string, string[]>
  */
 function sourceweb_kw_categories_in_order( array $mirror, array $old ) {
@@ -483,7 +483,7 @@ function sourceweb_kw_categories_in_order( array $mirror, array $old ) {
  * whole URL for a search that was a feed, with that feed's settings), then one per English Include spelling.
  *
  * @param array $r       Record.
- * @param array $sources aw_sources.sources by id (a former feed keeps its name, lookback, keyword list and filing there).
+ * @param array $sources sourceweb_sources.sources by id (a former feed keeps its name, lookback, keyword list and filing there).
  * @return array[] Each {feed, q} or a source dict with feed and url.
  */
 function sourceweb_kw_searches( array $r, array $sources ) {
@@ -540,7 +540,7 @@ function sourceweb_kw_searches( array $r, array $sources ) {
  * only (about 236, never the ~4,700 Search Insights records), Include ones in the old Include order.
  *
  * @param array $rows    Records.
- * @param array $sources aw_sources.sources.
+ * @param array $sources sourceweb_sources.sources.
  * @return array[]
  */
 function sourceweb_kw_payload( array $rows, array $sources ) {
@@ -699,7 +699,7 @@ function sourceweb_kw_compare_mirrors( array $old, array $mirror, array $hindi )
 	}
 	$slugs = array_unique( array_merge( array_keys( (array) ( $old['categories'] ?? array() ) ), array_keys( (array) ( $mirror['categories'] ?? array() ) ) ) );
 	foreach ( $slugs as $slug ) {
-		$check( 'aw_sources.categories.' . $slug, 'cat:' . $slug, array_values( (array) ( $old['categories'][ $slug ] ?? array() ) ), array_values( (array) ( $mirror['categories'][ $slug ] ?? array() ) ) );
+		$check( 'sourceweb_sources.categories.' . $slug, 'cat:' . $slug, array_values( (array) ( $old['categories'][ $slug ] ?? array() ) ), array_values( (array) ( $mirror['categories'][ $slug ] ?? array() ) ) );
 	}
 	return array( 'diffs' => $diffs, 'planned' => $planned );
 }
@@ -796,7 +796,7 @@ function sourceweb_kw_norm_q( $url ) {
  * stores it as `check`; each open-web search that became a keyword stores that record's id as `keyword_id` (the entry
  * stays as the old workers' copy until phase 4; the workers from phase 2 read it from the keyword instead).
  *
- * @param array $sources aw_sources.sources.
+ * @param array $sources sourceweb_sources.sources.
  * @param array $checks  Source id => check (sourceweb_kw_feed_checks()).
  * @param array $kw_ids  Source id => keyword record id.
  * @return array
@@ -822,7 +822,7 @@ function sourceweb_kw_apply_to_sources( array $sources, array $checks, array $kw
  * each with its keyword check), keywords_v2 (sourceweb_kw_payload()), match "word" (whole-word matching in the workers) and
  * the schema versions.
  *
- * @param array    $sources aw_sources.sources (as stored: on, filter, check, keyword_id).
+ * @param array    $sources sourceweb_sources.sources (as stored: on, filter, check, keyword_id).
  * @param array    $rows    Keyword records with a Sourcing or Press role.
  * @param string[] $relay   Relay allow list.
  * @return array{schema: array, match: string, sources_v2: array, keywords_v2: array}

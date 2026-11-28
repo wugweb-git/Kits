@@ -6,7 +6,7 @@
  * Same rules as the worker (sourceweb-workers, sources.yaml): factual listing only (title, organisation,
  * place, link), published directly, duplicates skipped by source URL. Items go through sourceweb_ingest().
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -63,7 +63,7 @@ function sourceweb_fetch_site_opportunities() {
 		$new   = 0;
 		foreach ( $roles as $r ) {
 			$summary = $src['org'] . ': ' . $r['title'] . '.' . ( $r['place'] ? ' Location: ' . $r['place'] . '.' : '' ) . " Details and how to apply are on the organisation's page.";
-			$req     = new WP_REST_Request( 'POST', '/aw/v1/ingest' );
+			$req     = new WP_REST_Request( 'POST', '/sourceweb/v1/ingest' );
 			$req->set_body_params(
 				array(
 					'type'             => 'opportunity',
@@ -84,7 +84,7 @@ function sourceweb_fetch_site_opportunities() {
 		}
 		$report[ $src['name'] ] = count( $roles ) . " roles, $new new";
 	}
-	update_option( 'aw_site_opportunities_last', array( 'at' => wp_date( 'c' ), 'report' => $report ), false );
+	update_option( 'sourceweb_site_opportunities_last', array( 'at' => wp_date( 'c' ), 'report' => $report ), false );
 	return $report;
 }
-// Not fetched (owner, 9 Oct 2026): add_action( 'aw_daily', 'sourceweb_fetch_site_opportunities' ); turns it back on.
+// Not fetched (owner, 9 Oct 2026): add_action( 'sourceweb_daily', 'sourceweb_fetch_site_opportunities' ); turns it back on.

@@ -113,7 +113,6 @@ define( 'SOURCEWEB_SOURCING_DIR', $root . '/' );
 require $root . '/includes/ai/ai-jobs.php';
 require $root . '/includes/ai/ai-keys.php';
 require $root . '/includes/ai/ai-core-client.php';
-require $root . '/includes/lifecycle/ai-connection-migrate.php';
 
 $fails = 0;
 $count = 0;
@@ -156,7 +155,7 @@ $GLOBALS['t_reply']['code'] = 401;
 t( 'invalid' === sourceweb_ai_check( $rows[0] )['status'], 'check: a refused key is marked refused' );
 $GLOBALS['t_reply']['code'] = 429;
 t( 'limited' === sourceweb_ai_check( $rows[0] )['status'], 'check: a rate limit is not a failure' );
-$GLOBALS['t_options']['aw_ai_models'][0] = $checked;
+$GLOBALS['t_options']['sourceweb_ai_models'][0] = $checked;
 t( 'connection' === sourceweb_ai_text_source(), 'generic path: a working saved connection answers text tasks when there is no core client' );
 $GLOBALS['t_http']  = array();
 $GLOBALS['t_reply'] = array( 'code' => 200, 'body' => '{"choices":[{"message":{"content":"from connection"}}]}', 'headers' => array() );
@@ -174,7 +173,7 @@ $rows = sourceweb_ai_rows();
 $tool = $rows[1];
 t( 'tool' === $tool['kind'] && '' === $tool['model'] && 'pagereader' === $tool['provider'], 'tool: kind tool, no model, id from the label' );
 t( 'tool' === sourceweb_ai_check( $tool )['status'] && array() === $GLOBALS['t_http'], 'tool: no request is made to test it' );
-$GLOBALS['t_options']['aw_ai_models'][1] = sourceweb_ai_check( $tool );
+$GLOBALS['t_options']['sourceweb_ai_models'][1] = sourceweb_ai_check( $tool );
 $served                                  = sourceweb_ai_served();
 t( 1 === count( $served['tools'] ) && 'pagereader' === $served['tools'][0]['provider'] && 'https://tools.example.test' === $served['tools'][0]['url'], 'tool: the workers get it by its id and address' );
 
@@ -182,34 +181,6 @@ t( 1 === count( $served['tools'] ) && 'pagereader' === $served['tools'][0]['prov
 $blank = sourceweb_ai_blank_row( 'lonely' );
 t( 'incomplete' === sourceweb_ai_check( $blank )['status'], 'check: no address or model is "incomplete", not a guess' );
 t( '' === sourceweb_ai_clean_url( 'ftp://x.test' ) && '' === sourceweb_ai_clean_url( 'not a url' ), 'address: only web addresses are kept' );
-
-// ---- Migration ----
-reset_state();
-$old = array(
-	array( 'key' => 'A1', 'provider' => 'aprov', 'model' => 'old-model', 'url' => 'https://old.example.test/api/v1', 'status' => 'works', 'checked' => 5, 'label' => 'note', 'workers' => array( 'sourcing' ) ),
-	array( 'key' => 'B2', 'provider' => 'ownclient', 'model' => 'x-flash', 'url' => '', 'status' => 'works', 'checked' => 5 ),
-	array( 'key' => 'C3', 'provider' => 'toolid', 'model' => '', 'url' => '', 'status' => 'tool', 'checked' => 5 ),
-	array( 'key' => 'D4', 'provider' => '', 'model' => '', 'url' => '', 'status' => 'unchecked', 'checked' => 0 ),
-);
-update_option( 'aw_ai_models', $old );
-sourceweb_ai_migrate_connections();
-$m = get_option( 'aw_ai_models' );
-t( 'ai' === $m[0]['kind'] && 'https://old.example.test/api/v1' === $m[0]['url'] && 'old-model' === $m[0]['model'] && 'aprov' === $m[0]['provider'] && 'note' === $m[0]['label'] && array( 'sourcing' ) === $m[0]['workers'], 'migration: a saved row\'s own address and model become its connection fields, nothing else changes' );
-t( '' === $m[1]['url'] && 'x-flash' === $m[1]['model'] && 'ownclient' === $m[1]['provider'] && 'works' === $m[1]['status'], 'migration: a row with no address keeps its id, model and status, so the workers read it as before' );
-t( 'tool' === $m[2]['kind'] && '' === $m[2]['model'] && 'toolid' === $m[2]['provider'], 'migration: a tool row becomes kind tool' );
-t( 'ai' === $m[3]['kind'], 'migration: a never-checked row becomes an AI row' );
-t( '1' === get_option( SOURCEWEB_AI_CONN_MIGRATED_OPTION ), 'migration: marked done' );
-t( $m === sourceweb_ai_migrate_rows( $m ), 'migration: running the row step again changes nothing' );
-update_option( 'aw_ai_models', array( array( 'key' => 'Z', 'status' => 'unchecked', 'checked' => 0, 'provider' => '', 'model' => '' ) ) );
-sourceweb_ai_migrate_connections();
-t( ! isset( get_option( 'aw_ai_models' )[0]['kind'] ), 'migration: once done it does not run again' );
-reset_state();
-sourceweb_ai_migrate_connections();
-t( null === get_option( 'aw_ai_models', null ) && '1' === get_option( SOURCEWEB_AI_CONN_MIGRATED_OPTION ), 'migration: a new tenant has nothing to migrate and no option is created for rows' );
-$served = null;
-update_option( 'aw_ai_models', $m );
-$served = sourceweb_ai_served();
-t( 'aprov' === $served['rows'][0]['provider'] && 'https://old.example.test/api/v1/chat/completions' === $served['rows'][0]['url'] && 'ownclient' === $served['rows'][1]['provider'] && '' === $served['rows'][1]['url'], 'migration: after it, the workers are served the same ids, models and addresses as before' );
 
 // ---- No hardcoded provider, address or model in the plugin ----
 $bad   = '/openrouter|requesty|cline\.bot|commandcode|nvidia|vercel|hugging ?face|sambanova|groq|generativelanguage|mistral|cerebras|firecrawl|tinyfish|anthropic|openai\.com|api\.openai|gemini|AI_PROVIDERS|AI_TOOLS/i';
@@ -260,7 +231,8 @@ if ( ! defined( 'T_NEVER_DEFINED' ) ) { // inside a block, so the function exist
 }
 
 reset_state();
-update_option( 'aw_ai_models', $m );
+$m = array( array( 'key' => 'A1', 'provider' => 'aprov', 'model' => 'old-model', 'url' => 'https://old.example.test/api/v1', 'status' => 'works', 'checked' => 5, 'kind' => 'ai' ) );
+update_option( 'sourceweb_ai_models', $m );
 $GLOBALS['t_http'] = array();
 t( sourceweb_ai_core_ready() && 'core' === sourceweb_ai_text_source(), 'core client: chosen when it is there and supports text' );
 T_Prompt::$log = array();

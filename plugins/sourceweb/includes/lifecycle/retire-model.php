@@ -3,14 +3,14 @@
  * Sourcing restructure phase 4 (Retire; owner, 25 Oct 2026): the site stops using the old lists that phases 2 and 3
  * kept as read-only copies, and the sourcing policy stops sending the old (v1) keys. Owner, 25 Oct 2026: "make it, but
  * don't delete the old version": nothing old is deleted or changed. The migration copies the old lists into one archive
- * option (aw_sourcing_v1_archive, autoload off, dated, with checksums) and sets the phase to 4; the original options
+ * option (sourceweb_sourcing_v1_archive, autoload off, dated, with checksums) and sets the phase to 4; the original options
  * stay exactly as they are, and every v1 code path stays, switched by the phase, so a rollback (the phase back to 3)
  * brings everything back as it was.
  *
  * From phase 4:
  * - option sourceweb_relevance: only its two switches (enabled, gnews_allow_only) are read; its lists strong / animal /
  *   context / exclude are no longer rebuilt from the keyword table or sent (the table's roles hold them since phase 2).
- * - option aw_sources: categories (the Category word role), keywords (the old seed list, read by nothing since phase 2)
+ * - option sourceweb_sources: categories (the Category word role), keywords (the old seed list, read by nothing since phase 2)
  *   and press.queries (the Press role) are no longer rebuilt or sent.
  * - option sourceweb_sourcing_dismissed: not read (the dismissed column on the keyword records since phase 2).
  * - the policy: relevance holds only `enabled`; config loses keywords, sources, categories, sections and press.queries
@@ -20,9 +20,9 @@
  * The migration refuses while a word of an old list has no keyword record with that role (apart from the Hindi and
  * Hinglish words the standing rule keeps without a Sourcing role) or a dismissed search no dismissed record, so nothing
  * only the old lists hold stops being used unnoticed. Pure functions (no database), tested in tests/retire-tests.php;
- * the WP-CLI steps are in the Animal Writes site layer (sites/animalwrites/sourceweb/).
+ * the WP-CLI steps are supplied by the site.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The sourceweb_relevance lists no longer used from phase 4 (its switches stay in use). */
 const SOURCEWEB_RETIRE_REL_LISTS = array( 'strong', 'animal', 'context', 'exclude' );
 
-/** The aw_sources keys no longer used from phase 4 ('press.queries' is the queries inside press). */
+/** The sourceweb_sources keys no longer used from phase 4 ('press.queries' is the queries inside press). */
 const SOURCEWEB_RETIRE_SOURCES_KEYS = array( 'categories', 'keywords', 'press.queries' );
 
 /** The policy's config keys not sent from phase 4 (the v1 shape; sources_v2, the keyword table and sections_v2 replace them). */
@@ -74,7 +74,7 @@ function sourceweb_retire_norms( array $r ) {
  * the old lists hold would stop being used.
  *
  * @param array $rel       sourceweb_relevance.
- * @param array $cfg       aw_sources.
+ * @param array $cfg       sourceweb_sources.
  * @param array $dismissed sourceweb_sourcing_dismissed.
  * @param array $rows      Keyword records (id, label, variants, roles, lang, categories, dismissed, src).
  * @return array{archive: array, counts: array, conflicts: string[], planned: string[]}
@@ -129,39 +129,39 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 		}
 	};
 	$archive   = array(
-		'aw_relevance' => array(),
-		'aw_sources'   => array(),
+		'sourceweb_relevance' => array(),
+		'sourceweb_sources'   => array(),
 	);
 	$counts    = array();
 	foreach ( SOURCEWEB_RETIRE_LIST_ROLE as $k => $bit ) {
 		if ( array_key_exists( $k, $rel ) ) {
-			$archive['aw_relevance'][ $k ]  = $rel[ $k ];
+			$archive['sourceweb_relevance'][ $k ]  = $rel[ $k ];
 			$counts[ 'sourceweb_relevance.' . $k ] = count( (array) $rel[ $k ] );
 			$check( 'sourceweb_relevance.' . $k, (array) $rel[ $k ], $by_role[ $bit ] ?? array() );
 		}
 	}
 	if ( array_key_exists( 'categories', $cfg ) ) {
-		$archive['aw_sources']['categories'] = $cfg['categories'];
-		$counts['aw_sources.categories']     = array_sum( array_map( fn( $w ) => count( (array) $w ), (array) $cfg['categories'] ) );
+		$archive['sourceweb_sources']['categories'] = $cfg['categories'];
+		$counts['sourceweb_sources.categories']     = array_sum( array_map( fn( $w ) => count( (array) $w ), (array) $cfg['categories'] ) );
 		foreach ( (array) $cfg['categories'] as $slug => $words ) {
-			$check( 'aw_sources.categories.' . $slug, (array) $words, $by_cat[ (string) $slug ] ?? array() );
+			$check( 'sourceweb_sources.categories.' . $slug, (array) $words, $by_cat[ (string) $slug ] ?? array() );
 		}
 	}
 	if ( array_key_exists( 'keywords', $cfg ) ) { // the old seed list: read by nothing since phase 2
-		$archive['aw_sources']['keywords'] = $cfg['keywords'];
-		$counts['aw_sources.keywords']     = count( (array) $cfg['keywords'] );
+		$archive['sourceweb_sources']['keywords'] = $cfg['keywords'];
+		$counts['sourceweb_sources.keywords']     = count( (array) $cfg['keywords'] );
 		$gone                              = array_values( array_filter( (array) $cfg['keywords'], fn( $w ) => ! isset( $any[ insightweb_si_norm( (string) $w ) ] ) ) );
 		if ( $gone ) {
-			$planned[] = 'aw_sources.keywords (the old seed list, read by nothing since phase 2): ' . implode( ', ', $gone ) . ' have no keyword record (archived)';
+			$planned[] = 'sourceweb_sources.keywords (the old seed list, read by nothing since phase 2): ' . implode( ', ', $gone ) . ' have no keyword record (archived)';
 		}
 	}
 	if ( is_array( $cfg['press'] ?? null ) && array_key_exists( 'queries', $cfg['press'] ) ) {
-		$archive['aw_sources']['press.queries'] = $cfg['press']['queries'];
-		$counts['aw_sources.press.queries']     = count( (array) $cfg['press']['queries'] );
-		$check( 'aw_sources.press.queries', (array) $cfg['press']['queries'], $by_role[ SOURCEWEB_KW_ROLE_PRESS ] ?? array() );
+		$archive['sourceweb_sources']['press.queries'] = $cfg['press']['queries'];
+		$counts['sourceweb_sources.press.queries']     = count( (array) $cfg['press']['queries'] );
+		$check( 'sourceweb_sources.press.queries', (array) $cfg['press']['queries'], $by_role[ SOURCEWEB_KW_ROLE_PRESS ] ?? array() );
 	}
-	$archive['aw_sourcing_dismissed'] = array_values( $dismissed );
-	$counts['aw_sourcing_dismissed']  = count( $dismissed );
+	$archive['sourceweb_sourcing_dismissed'] = array_values( $dismissed );
+	$counts['sourceweb_sourcing_dismissed']  = count( $dismissed );
 	$lost                             = array_values( array_filter( $dismissed, fn( $q ) => ! isset( $any[ insightweb_si_norm( (string) $q ) ] ) ) );
 	$shown                            = array_values( array_filter( $dismissed, fn( $q ) => isset( $any[ insightweb_si_norm( (string) $q ) ] ) && ! isset( $dismiss[ insightweb_si_norm( (string) $q ) ] ) ) );
 	if ( $lost ) {
@@ -290,12 +290,12 @@ function sourceweb_retire_policy_problems( array $data ) {
  *
  * @param int  $phase      The phase asked for.
  * @param int  $current    sourceweb_sourcing_phase now.
- * @param bool $p4_record  A phase 4 migration record exists (aw_sourcing_phase4_record, complete or partial).
+ * @param bool $p4_record  A phase 4 migration record exists (sourceweb_sourcing_phase4_record, complete or partial).
  * @return string Why not ('' = it may run).
  */
 function sourceweb_retire_refusal( $phase, $current, $p4_record ) {
 	if ( (int) $phase < 4 && ( (int) $current >= 4 || $p4_record ) ) {
-		return 'Phase 4 is migrated or half-migrated: roll it back first (wp aw-sourcing rollback --phase=4).';
+		return 'Phase 4 is migrated or half-migrated: roll it back first (wp sourceweb rollback --phase=4).';
 	}
 	return '';
 }

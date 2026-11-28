@@ -3,7 +3,7 @@
  * SourceWeb: an "About SourceWeb" Help tab and a sidebar on every SourceWeb screen (WP_Screen::add_help_tab). Screens
  * that have their own help keep it; this tab sits beside it.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,14 +41,14 @@ function sourceweb_src_help_tab( $screen ) {
 	}
 	$screen->add_help_tab(
 		array(
-			'id'       => 'aw_src-about',
+			'id'       => 'sourceweb_src-about',
 			/* translators: %s: plugin name. */
 			'title'    => sprintf( __( 'About %s', 'sourceweb' ), 'SourceWeb' ),
 			'content'  => '<p>' . esc_html__( 'What the news workers fetch and how it arrives: sources and feeds, keywords, rules, the review queues and the worker endpoints.', 'sourceweb' ) . '</p><ul>' . $list . '</ul>',
 			'priority' => 5,
 		)
 	);
-	$main_file = defined( 'SOURCEWEB_FILE' ) ? SOURCEWEB_FILE : ( file_exists( SOURCEWEB_SOURCING_DIR . 'sourceweb.php' ) ? SOURCEWEB_SOURCING_DIR . 'sourceweb.php' : SOURCEWEB_SOURCING_DIR . 'aw-sourcing.php' );
+	$main_file = SOURCEWEB_FILE;
 	$data      = function_exists( 'get_file_data' ) ? get_file_data( $main_file, array( 'Version' => 'Version' ) ) : array();
 	$screen->set_help_sidebar(
 		'<p><strong>SourceWeb</strong>' . ( empty( $data['Version'] ) ? '' : ' ' . esc_html( $data['Version'] ) ) . '</p>'

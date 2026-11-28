@@ -1,10 +1,9 @@
 <?php
 /**
- * The sourcing lists (option aw_sources, empty until a site supplies a starter list). SourceWeb's tabs edit them; the site
- * reads the section categories and tags (the site's own tags code, DirectoryWeb's listing types). Moved from
- * Kits Core on 18 Nov 2026 with the same option.
+ * The sourcing lists (option sourceweb_sources, empty until a site supplies a starter list). SourceWeb's tabs edit them; the site
+ * reads the section categories and tags (the site's own tags code, DirectoryWeb's listing types).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,13 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * with the workers switched off ('live' false) for the owner to turn on after checking.
  */
 function sourceweb_sources_config() {
-	$c = get_option( 'aw_sources' );
+	$c = get_option( 'sourceweb_sources' );
 	if ( ! is_array( $c ) ) {
 		$starter = apply_filters( 'sourceweb_starter_sources', array() );
 		if ( is_array( $starter ) && ! empty( $starter['sources'] ) ) {
 			$c         = $starter;
 			$c['live'] = false; // the owner switches the workers over after checking
-			update_option( 'aw_sources', $c, false );
+			update_option( 'sourceweb_sources', $c, false );
 		} else {
 			// Nothing is stored, so a starter list supplied later still seeds it.
 			$c = array( 'defaults' => array(), 'keywords' => array(), 'sources' => array(), 'live' => false );

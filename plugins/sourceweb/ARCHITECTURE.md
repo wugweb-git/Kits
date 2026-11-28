@@ -49,23 +49,20 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 
 | Folder | Purpose | Takes in | Puts out |
 |---|---|---|---|
-| `sources/` | The lists the workers fetch: feeds, publishers, hosts, their icons, the policy over them, opportunity pages the site fetches itself | The Sources and Press screens, the `sourceweb_starter_sources` filter | Option `aw_sources`; the lists the workers read over REST |
-| `workers/` | The Python workers (repo `sourceweb-workers`): their registry, status, the 15-minute tick that keeps GitHub's late schedules on time, the relay for publishers that block GitHub, and **ingest**, the endpoint where items arrive | Worker POSTs (`aw/v1/*`), hPanel cron, WP-CLI | New items as drafts; run records; worker status |
+| `sources/` | The lists the workers fetch: feeds, publishers, hosts, their icons, the policy over them, opportunity pages the site fetches itself | The Sources and Press screens, the `sourceweb_starter_sources` filter | Option `sourceweb_sources`; the lists the workers read over REST |
+| `workers/` | The Python workers (repo `sourceweb-workers`): their registry, status, the 15-minute tick that keeps GitHub's late schedules on time, the relay for publishers that block GitHub, and **ingest**, the endpoint where items arrive | Worker POSTs (`sourceweb/v1/*`), hPanel cron, WP-CLI | New items as drafts; run records; worker status |
 | `rules/` | The gate: relevance (is it about the site's subject?), auto-review, auto-resolve of queued values, section rules, same-story grouping | An ingested item or a queued value | Accept, hold for review, or reject, each with a logged reason |
 | `review/` | The To review queue: everything that came in automatically and still needs a person | Items the rules held | A decision: publish, edit or reject |
 | `enhance/` | Making an item fit in. **Summarising is enhancement:** the summary rules and the rewrite pass. Also sentence-case titles, attribution and source row, CC0 images, Library PDFs, issuer label, research citation. `enhance/directory/` is directory enrichment: what the directory worker found for a listing, review of changes, clean-up proposals, the listing-page output | Items that passed the gate; worker results per listing | Final summary, title, image, credit; listing field changes with provenance |
 | `keywords/` | The keyword table and its screens, keywords pushed from InsightWeb, routing on approval, per-keyword stats, suggestions, the Tools → Search Insights tab | Search Insights, owner approvals | Keyword lists for the workers; stats |
 | `ai/` | AI provider keys and icons for the workers' relevance and summary passes | Pasted keys | Provider and mode per worker |
-| `admin/` | The SourceWeb menu and Overview, Dashboard counts and the hourly build, screens on the Kits shell, capability `manage_sourceweb`, Help tab, Plugins-screen info, Site Health test | Counts and stored state | Screens and tiles |
-| `rest/` | The `sourceweb/v1` routes the shell screens call (dashboard, review, enrichment, pages, AI, logs) | Screen requests | JSON |
-| `lifecycle/` | The retire model and the uninstall backup (the WP-CLI phase migrations are in the Animal Writes site layer) | WP-CLI, uninstall | Backups, migrated options |
-| `compat/` | The earlier `aw_*` function names other plugins and the site still call | Old callers | The new `sourceweb_*` functions |
+| `compat/` | Which content type plays which role (`post-type-roles.php`) | Every feature | The `sourceweb_post_type_roles` filter |
 
 ## Rules this layout keeps
 
 - A file belongs to the folder of the thing it is **for**, not of the screen that shows it. The screen part of a feature is `admin/` or `rest/`; its model and logic stay with the feature.
 - `*-model.php` files are pure (no WordPress calls) so `tests/run.php` can load them alone. Keep new logic pure where it can be.
-- Stored names (`aw_*` options, `aw/v1` routes) stay: live data and the workers depend on them. Constants carry the plugin's prefix (`SOURCEWEB_*`); a site's earlier wp-config names are mapped in its site layer.
+- Every stored name is `sourceweb_*` (options, meta, hooks, cron events, the `sourceweb/v1` routes). There is no migration from earlier names.
 
 ## Still scattered (next steps, not done)
 
@@ -79,7 +76,6 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 
 ## Information architecture today, against the six steps (26 Nov 2026)
 
-Read from `menu-model.php`, `sourceweb-ui.php`, the settings payload and `src/index.js` (7,100 lines, one script).
 
 **Menu:** Overview, To review, Enrichment review, then nine tabs of one page: Sources, Keywords, Rules, AI models, Workers, Rejected, Relay log, Change log, Settings. Twelve items, flat.
 
@@ -125,4 +121,3 @@ Eight items instead of twelve, and each answers one question: what do we look fo
 
 ### What stays put
 
-Addresses (`admin.php?page=sourceweb-sourcing&tab=…`), capabilities, option names and routes are live and used by the Plugins screen links and the workers, so the regroup is done in the screens first and the old addresses redirect. Nothing in this section is built yet; it needs the shell script rebuilt (`npm run build`) and a browser check of each moved block.

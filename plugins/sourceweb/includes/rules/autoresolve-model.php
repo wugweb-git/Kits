@@ -17,7 +17,7 @@
  * - Email: the same address: reject. A near-identical one is a typo fix only when the proposal carries the organisation's
  *   own website name and the current one does not: approve; any other near-identical one: reject.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

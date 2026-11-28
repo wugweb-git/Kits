@@ -1,17 +1,17 @@
 {
- "_about": "Live values of 25 Oct 2026 (read-only wp option get / wp eval on animalwrites.in) for the phase 3 (Rules) tests: aw_sources sections and topic_tags, sourceweb_summary_rules, sourceweb_enrich_sources, the public post types; plus sourceweb_enrich_fields() and the enrichment source keys from enrichment.php.",
+ "_about": "Live values of 25 Oct 2026 (read-only wp option get / wp eval on samplewrites.in) for the phase 3 (Rules) tests: sourceweb_sources sections and topic_tags, sourceweb_summary_rules, sourceweb_enrich_sources, the public post types; plus sourceweb_enrich_fields() and the enrichment source keys from enrichment.php.",
  "public_types": [
   "post",
   "page",
   "attachment",
-  "aw_news",
-  "aw_legal",
-  "aw_campaign",
-  "aw_opportunity",
-  "aw_listing"
+  "sourceweb_news",
+  "sourceweb_legal",
+  "sourceweb_campaign",
+  "sourceweb_opportunity",
+  "sourceweb_listing"
  ],
  "sections": {
-  "aw_legal": {
+  "sourceweb_legal": {
    "tags": [
     "act",
     "advisory",
@@ -73,7 +73,7 @@
     "animal-experimentation"
    ]
   },
-  "aw_opportunity": {
+  "sourceweb_opportunity": {
    "tags": [
     "event",
     "fellowship",
@@ -97,7 +97,7 @@
     "policy-government"
    ]
   },
-  "aw_listing": {
+  "sourceweb_listing": {
    "tags": [
     "abc-centre",
     "adoption-network",
@@ -140,7 +140,7 @@
     "disaster-rescue"
    ]
   },
-  "aw_news": {
+  "sourceweb_news": {
    "categories": [
     "adoption",
     "animal-birth-control",
@@ -164,7 +164,7 @@
    ],
    "tags": []
   },
-  "aw_campaign": {
+  "sourceweb_campaign": {
    "categories": [
     "adoption",
     "animal-birth-control",
@@ -403,42 +403,42 @@
   ],
   "email": [
    "Email",
-   "aw_email",
+   "directoryweb_email",
    "Contact"
   ],
   "website": [
    "Website",
-   "aw_website",
+   "directoryweb_website",
    "Contact"
   ],
   "address": [
    "Full address",
-   "aw_address",
+   "directoryweb_address",
    "Location"
   ],
   "pincode": [
    "PIN code",
-   "aw_pincode",
+   "directoryweb_pincode",
    "Location"
   ],
   "lat": [
    "Latitude",
-   "aw_lat",
+   "directoryweb_lat",
    "Location"
   ],
   "lng": [
    "Longitude",
-   "aw_lng",
+   "directoryweb_lng",
    "Location"
   ],
   "maps_url": [
    "Google Maps link",
-   "aw_maps_url",
+   "directoryweb_maps_url",
    "Location"
   ],
   "place_id": [
    "Google place ID",
-   "aw_place_id",
+   "directoryweb_place_id",
    "Location"
   ],
   "hours": [
@@ -463,37 +463,37 @@
   ],
   "founded": [
    "Year established",
-   "aw_founded",
+   "directoryweb_founded",
    "Identity"
   ],
   "reg_type": [
    "Registered as",
-   "aw_reg_type",
+   "directoryweb_reg_type",
    "Legal"
   ],
   "registration": [
    "Registration number",
-   "aw_registration",
+   "sourceweb_registration",
    "Legal"
   ],
   "darpan_id": [
    "NGO Darpan ID",
-   "aw_darpan_id",
+   "sourceweb_darpan_id",
    "Legal"
   ],
   "reg_80g": [
    "80G",
-   "aw_reg_80g",
+   "sourceweb_reg_80g",
    "Legal"
   ],
   "reg_12a": [
    "12A",
-   "aw_reg_12a",
+   "sourceweb_reg_12a",
    "Legal"
   ],
   "fcra": [
    "FCRA",
-   "aw_fcra",
+   "sourceweb_fcra",
    "Legal"
   ],
   "services": [
@@ -503,87 +503,87 @@
   ],
   "animals": [
    "Animals helped",
-   "aw_animals",
+   "directoryweb_animals",
    "Work"
   ],
   "areas_served": [
    "Areas served",
-   "aw_areas_served",
+   "directoryweb_areas_served",
    "Work"
   ],
   "donate_url": [
    "Donate link",
-   "aw_donate_url",
+   "sourceweb_donate_url",
    "Action links"
   ],
   "upi": [
    "UPI ID",
-   "aw_upi",
+   "directoryweb_upi",
    "Action links"
   ],
   "volunteer_url": [
    "Volunteer link",
-   "aw_volunteer_url",
+   "sourceweb_volunteer_url",
    "Action links"
   ],
   "adopt_url": [
    "Adopt link",
-   "aw_adopt_url",
+   "directoryweb_adopt_url",
    "Action links"
   ],
   "instagram": [
    "Instagram",
-   "aw_instagram",
+   "directoryweb_instagram",
    "Social"
   ],
   "facebook": [
    "Facebook",
-   "aw_facebook",
+   "directoryweb_facebook",
    "Social"
   ],
   "x": [
    "X",
-   "aw_x",
+   "directoryweb_x",
    "Social"
   ],
   "youtube": [
    "YouTube",
-   "aw_youtube",
+   "directoryweb_youtube",
    "Social"
   ],
   "linkedin": [
    "LinkedIn",
-   "aw_linkedin",
+   "directoryweb_linkedin",
    "Social"
   ],
   "ig_followers": [
    "Instagram followers",
-   "aw_ig_followers",
+   "directoryweb_ig_followers",
    "Social"
   ],
   "ig_posts": [
    "Instagram posts",
-   "aw_ig_posts",
+   "directoryweb_ig_posts",
    "Social"
   ],
   "last_post": [
    "Last post",
-   "aw_last_post",
+   "directoryweb_last_post",
    "Social"
   ],
   "head": [
    "Founder / key contact",
-   "aw_head",
+   "directoryweb_head",
    "People"
   ],
   "wikidata": [
    "Wikidata ID",
-   "aw_wikidata",
+   "directoryweb_wikidata",
    "Signals"
   ],
   "closed": [
    "Reported closed",
-   "aw_reported_closed",
+   "directoryweb_reported_closed",
    "Signals"
   ],
   "place": [

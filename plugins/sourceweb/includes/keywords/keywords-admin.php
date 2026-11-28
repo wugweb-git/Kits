@@ -3,22 +3,22 @@
  * Sourcing → Keywords on the keyword table (sourcing restructure phase 2, owner 25 Oct 2026). Active once
  * phase 2 is migrated (sourceweb_sourcing_phase() >= 2).
  *
- * - The screen is the Kits shell's (sourceweb-ui.php; its routes in sourceweb-rest-pages.php): the records with a
+ * - The screen is drawn by sourceweb-screens-config.php (its routes in sourceweb-rest-pages.php): the records with a
  *   Sourcing or Press role, views by role, the Press view with its settings, Category words, Hindi (no Sourcing role),
  *   Suggestions from Search Insights, and each keyword's edit form. This file has their saves and help tabs.
  * - Every add, edit and delete goes through Core's one role setter (insightweb_kw_set_roles: English only, never Include with
  *   Exclude) and is logged in the Change log with old → new.
  * - The mirrors: after any keyword change the old lists (sourceweb_relevance strong / animal / context / exclude,
- *   aw_sources.press.queries and .categories, and the old copy of each search that was a feed) are rebuilt from the
+ *   sourceweb_sources.press.queries and .categories, and the old copy of each search that was a feed) are rebuilt from the
  *   table, once per request, so old readers and old workers see the same words until phase 4. Writing them starts
  *   Sources sync, as any list save does. From phase 4 (owner, 25 Oct 2026) the old lists are archived and no longer
- *   rebuilt; only each open-web search's entry in aw_sources.sources still follows its keyword (the Feeds list shows it,
+ *   rebuilt; only each open-web search's entry in sourceweb_sources.sources still follows its keyword (the Feeds list shows it,
  *   and the keyword's search takes its settings from it).
  * - The site's checks read the table: the gate's keyword check and "Test a headline" (sourceweb_sourcing_kw_lists()).
  * - The old Categories tab opens Posts → Categories (with a Keywords column); the old Press queries tab opens Keywords →
  *   Press.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -62,10 +62,10 @@ function sourceweb_sourcing_kw_role_help() {
  * @return array[]
  */
 function sourceweb_sourcing_kw_worker_rows() {
-	$rows = wp_cache_get( 'worker_rows', 'aw_kw' );
+	$rows = wp_cache_get( 'worker_rows', 'sourceweb_kw' );
 	if ( ! is_array( $rows ) ) {
 		$rows = insightweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES, true );
-		wp_cache_set( 'worker_rows', $rows, 'aw_kw', HOUR_IN_SECONDS );
+		wp_cache_set( 'worker_rows', $rows, 'sourceweb_kw', HOUR_IN_SECONDS );
 	}
 	return $rows;
 }
@@ -76,7 +76,7 @@ function sourceweb_sourcing_kw_worker_rows() {
  * @return array{strong: string[], animal: string[], context: string[], exclude: string[]}
  */
 function sourceweb_sourcing_kw_lists() {
-	$out = wp_cache_get( 'lists', 'aw_kw' );
+	$out = wp_cache_get( 'lists', 'sourceweb_kw' );
 	if ( is_array( $out ) ) {
 		return $out;
 	}
@@ -89,7 +89,7 @@ function sourceweb_sourcing_kw_lists() {
 			}
 		}
 	}
-	wp_cache_set( 'lists', $out, 'aw_kw', HOUR_IN_SECONDS );
+	wp_cache_set( 'lists', $out, 'sourceweb_kw', HOUR_IN_SECONDS );
 	return $out;
 }
 
@@ -101,9 +101,9 @@ add_action(
 		if ( array( 'dismissed' ) === $changed ) { // a suggestion dismissed or shown again: nothing the workers or the old lists read
 			return;
 		}
-		wp_cache_delete( 'worker_rows', 'aw_kw' );
-		wp_cache_delete( 'lists', 'aw_kw' );
-		delete_transient( 'aw_sourcing_kw_stats_30' );
+		wp_cache_delete( 'worker_rows', 'sourceweb_kw' );
+		wp_cache_delete( 'lists', 'sourceweb_kw' );
+		delete_transient( 'sourceweb_sourcing_kw_stats_30' );
 		if ( sourceweb_sourcing_kw_on() && ! has_action( 'shutdown', 'sourceweb_sourcing_kw_write_mirrors' ) ) {
 			add_action( 'shutdown', 'sourceweb_sourcing_kw_write_mirrors', 1 ); // once per request, after every change
 		}
@@ -124,7 +124,7 @@ function sourceweb_sourcing_kw_write_mirrors() {
 	if ( ! sourceweb_sourcing_kw_on() ) {
 		return array();
 	}
-	wp_cache_delete( 'worker_rows', 'aw_kw' );
+	wp_cache_delete( 'worker_rows', 'sourceweb_kw' );
 	$rows = insightweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES );
 	$m    = sourceweb_kw_mirrors( $rows );
 	$done = array();
@@ -138,7 +138,7 @@ function sourceweb_sourcing_kw_write_mirrors() {
 		update_option( SOURCEWEB_REL_OPTION, $new, false );
 		$done[] = SOURCEWEB_REL_OPTION;
 	}
-	$c   = (array) get_option( 'aw_sources', array() );
+	$c   = (array) get_option( 'sourceweb_sources', array() );
 	$cfg = $c;
 	if ( $old && ( isset( $cfg['press'] ) || $m['press'] ) ) {
 		$cfg['press']['queries'] = $m['press'];
@@ -159,8 +159,8 @@ function sourceweb_sourcing_kw_write_mirrors() {
 		$cfg['sources'][ $i ]['on'] = $on;
 	}
 	if ( $cfg !== $c ) {
-		update_option( 'aw_sources', $cfg, false );
-		$done[] = 'aw_sources';
+		update_option( 'sourceweb_sources', $cfg, false );
+		$done[] = 'sourceweb_sources';
 	}
 	return $done;
 }
@@ -218,7 +218,7 @@ function sourceweb_sourcing_kw_role_names( $bits ) {
 function sourceweb_sourcing_kw_apply( $id, array $set ) {
 	$old = insightweb_kw_get( $id );
 	if ( ! $old ) {
-		return new WP_Error( 'aw_kw_missing', 'No such keyword.' );
+		return new WP_Error( 'sourceweb_kw_missing', 'No such keyword.' );
 	}
 	$name = $old['label'];
 	$log  = array();
@@ -296,14 +296,14 @@ function sourceweb_sourcing_kw_apply( $id, array $set ) {
 function sourceweb_sourcing_kw_add( $label, array $set ) {
 	$label = trim( (string) preg_replace( '/\s+/u', ' ', (string) $label ) );
 	if ( '' === insightweb_si_norm( $label ) ) {
-		return new WP_Error( 'aw_kw_empty', 'Type a keyword.' );
+		return new WP_Error( 'sourceweb_kw_empty', 'Type a keyword.' );
 	}
 	$was  = insightweb_kw_id_by_norm( insightweb_si_norm( $label ) );
 	$lang = isset( $set['lang'] ) && in_array( $set['lang'], array( 'en', 'hi', 'hinglish' ), true ) ? $set['lang'] : null;
 	unset( $set['lang'] ); // a new record's language; an existing record keeps its own (changed on its edit screen)
 	$id = insightweb_kw_create( $label, null === $lang ? array() : array( 'lang' => $lang ) );
 	if ( ! $id ) {
-		return new WP_Error( 'aw_kw_failed', 'The keyword could not be saved.' );
+		return new WP_Error( 'sourceweb_kw_failed', 'The keyword could not be saved.' );
 	}
 	$cur = insightweb_kw_get( $id );
 	if ( ! $was ) {
@@ -454,24 +454,24 @@ add_action(
 		}
 		$screen->add_help_tab(
 			array(
-				'id'      => 'aw-kw-overview',
+				'id'      => 'sourceweb-kw-overview',
 				'title'   => 'Overview',
 				'content' => '<p>An item from an <strong>allowed</strong> publisher goes live when it has an Include keyword (or a Topic keyword with a Context keyword) and no Exclude keyword; otherwise it waits in review. Blocked publishers are refused. Exclude always applies.</p>'
 					. '<p>Every keyword is one record in the keyword table, which Search Insights shares (its figures show here: impressions in 28 days). Only records with a Sourcing or Press role, in English, go to the workers. Deleting a keyword here removes those roles; the record stays for Search Insights.</p>'
 					. '<p>Hindi and Hinglish keywords never get a Sourcing role (no Hindi content); they show in the Hindi view.</p>',
 			)
 		);
-		$screen->add_help_tab( array( 'id' => 'aw-kw-roles', 'title' => 'Roles', 'content' => '<ul>' . $roles . '</ul><p>Include and Exclude cannot go together on one keyword.</p>' ) );
+		$screen->add_help_tab( array( 'id' => 'sourceweb-kw-roles', 'title' => 'Roles', 'content' => '<ul>' . $roles . '</ul><p>Include and Exclude cannot go together on one keyword.</p>' ) );
 		$screen->add_help_tab(
 			array(
-				'id'      => 'aw-kw-matching',
+				'id'      => 'sourceweb-kw-matching',
 				'title'   => 'Matching',
 				'content' => '<p>Keywords match whole words, with a plural allowed: "dog" matches "dogs" but not "dogma". A trailing * on a spelling matches the start of a word: "steriliz*" matches "sterilized" and "sterilization". Hindi matches anywhere in the text (it has no word boundaries).</p><p>Every spelling of a keyword counts for every role it has.</p>',
 			)
 		);
 		$screen->add_help_tab(
 			array(
-				'id'      => 'aw-kw-searches',
+				'id'      => 'sourceweb-kw-searches',
 				'title'   => 'Searches and press',
 				'content' => '<p>Each English Include keyword, and each Search keyword, is a Google News search every run (the site\'s edition, the last two days, up to 40 new items). The Items column counts what each one brought in over 30 days.</p>'
 					. '<p>Press keywords are the weekly press-discovery queries (Google News and Google Search), from the date set in the Press view. Results wait in Plugins → SourceWeb → To review.</p>',
@@ -479,7 +479,7 @@ add_action(
 		);
 		$screen->add_help_tab(
 			array(
-				'id'      => 'aw-kw-categories',
+				'id'      => 'sourceweb-kw-categories',
 				'title'   => 'Categories',
 				'content' => '<p>A Category word files an item into the categories it is mapped to when it is in the item\'s title or summary; an item a keyword\'s search found also gets that keyword\'s categories. The AI relevance check confirms the category, and each section\'s rule limits it. Categories themselves are edited in Posts → Categories, whose Keywords column opens the words of each.</p>',
 			)
@@ -493,7 +493,7 @@ add_filter(
 	'manage_edit-category_columns',
 	function ( $cols ) {
 		if ( sourceweb_sourcing_kw_on() && current_user_can( SOURCEWEB_SRC_CAP ) ) {
-			$cols['aw_keywords'] = 'Keywords';
+			$cols['sourceweb_keywords'] = 'Keywords';
 		}
 		return $cols;
 	}
@@ -501,7 +501,7 @@ add_filter(
 add_filter(
 	'manage_category_custom_column',
 	function ( $out, $col, $term_id ) {
-		if ( 'aw_keywords' !== $col || ! sourceweb_sourcing_kw_on() ) {
+		if ( 'sourceweb_keywords' !== $col || ! sourceweb_sourcing_kw_on() ) {
 			return $out;
 		}
 		static $counts = null;
@@ -527,10 +527,10 @@ add_filter(
 );
 
 /**
- * The Press view's settings (aw_sources_save_press, sourcing-lists.php): on/off, coverage from, every n days (the
+ * The Press view's settings (sourceweb_sources_save_press, sourcing-lists.php): on/off, coverage from, every n days (the
  * queries are the Press keywords).
  *
- * @param array $c  aw_sources.
+ * @param array $c  sourceweb_sources.
  * @param array $in Posted part.
  * @return array
  */

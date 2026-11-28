@@ -1,23 +1,23 @@
 <?php
 /**
- * Sourcing → Sources (owner, 24 Oct 2026): one row per host, publishers and press sites together. The screen is the
- * Kits shell's (sourceweb-ui.php, sourceweb/v1 routes); this file has its rows, saves, help tabs, the figures it
+ * Sourcing → Sources (owner, 24 Oct 2026): one row per host, publishers and press sites together. The screen is drawn
+ * by sourceweb-ui.php (sourceweb/v1 routes); this file has its rows, saves, help tabs, the figures it
  * shows and how they are gathered:
  *
- * - Items: fetched in 30 days and published (all time), from one query over the sourced types' aw_source_url meta,
+ * - Items: fetched in 30 days and published (all time), from one query over the sourced types' sourceweb_source_url meta,
  *   kept for an hour in a transient.
  * - Search value: Search Console impressions and clicks over 28 days and 3 months (90 days) of the host's published
- *   items' pages (insightweb_si_page_metrics, from aw-seo-extras), in the same transient; none when Search Console has not
+ *   items' pages (insightweb_si_page_metrics, from an SEO add-on), in the same transient; none when Search Console has not
  *   run within 28 days or Search Insights is off (the rule of the Sourcing keywords table).
  * - SEO: each site's own home page title and description, read in the background only (WP-Cron, hourly, 15 hosts a
- *   run, never on page load) into the option aw_source_site_meta (autoload off).
- * - Domain Rating: publisher record keys dr and dr_at, set by `wp aw-sourcing import-dr <file.json>` (values from
+ *   run, never on page load) into the option sourceweb_source_site_meta (autoload off).
+ * - Domain Rating: publisher record keys dr and dr_at, set by `wp sourceweb import-dr <file.json>` (values from
  *   Ahrefs' free Domain Rating lookup, run by Claude).
  *
  * Status changes, short names and press sites save through the shared functions (sourceweb_sourcing_sources_apply(),
  * sourceweb_sourcing_source_save()), logged in the Change log as before (tab publishers; press-site changes as tab press).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -25,18 +25,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Option: host => [title, desc, code, at] from the background home-page check. */
-const SOURCEWEB_SOURCING_SITE_META = 'aw_source_site_meta';
+const SOURCEWEB_SOURCING_SITE_META = 'sourceweb_source_site_meta';
 
 /** Cron hook of the home-page check. */
-const SOURCEWEB_SOURCING_SITE_META_CRON = 'aw_sourcing_site_meta';
+const SOURCEWEB_SOURCING_SITE_META_CRON = 'sourceweb_sourcing_site_meta';
 
 /**
- * The sourcing restructure phase migrated on this site (option sourceweb_sourcing_phase, set by `wp aw-sourcing migrate`,
- * put back by `wp aw-sourcing rollback`): 0 before phase 1. Phase 1 makes the relay switches the allow list and adds
+ * The sourcing restructure phase migrated on this site (option sourceweb_sourcing_phase, set by `wp sourceweb migrate`,
+ * put back by `wp sourceweb rollback`): 0 before phase 1. Phase 1 makes the relay switches the allow list and adds
  * sources_v2 to the policy.
  */
 function sourceweb_sourcing_phase() {
-	return (int) get_option( 'aw_sourcing_phase', 0 );
+	return (int) get_option( 'sourceweb_sourcing_phase', 0 );
 }
 
 /**
@@ -64,7 +64,7 @@ function sourceweb_sourcing_norm_host( $in ) {
 	return preg_match( '/^[a-z0-9.-]+\.[a-z0-9-]+$/', $h ) ? $h : '';
 }
 
-/** The press-coverage sites (aw_sources press sites) as hosts, once each. */
+/** The press-coverage sites (sourceweb_sources press sites) as hosts, once each. */
 function sourceweb_sourcing_press_hosts() {
 	$out = array();
 	foreach ( (array) ( sourceweb_sources_config()['press']['sites'] ?? array() ) as $s ) {
@@ -106,7 +106,7 @@ function sourceweb_sourcing_press_change( array $add, array $remove ) {
 		return false;
 	}
 	$c['press']['sites'] = $sites;
-	update_option( 'aw_sources', $c, false ); // no _aw_tab: sourceweb_sources_sanitize() lets it through as it is
+	update_option( 'sourceweb_sources', $c, false ); // no _sourceweb_tab: sourceweb_sources_sanitize() lets it through as it is
 	sourceweb_src_log( 'press', sourceweb_src_diff( 'Sites', $old, $sites ) );
 	return true;
 }
@@ -117,7 +117,7 @@ function sourceweb_sourcing_press_change( array $add, array $remove ) {
  * @return array{si: bool, stale: bool, hosts: array<string, array{f30: int, pub: int, impr: int, clicks: int, impr3: int, clicks3: int}>}
  */
 function sourceweb_sourcing_host_stats() {
-	$hit = get_transient( 'aw_sourcing_host_stats' );
+	$hit = get_transient( 'sourceweb_sourcing_host_stats' );
 	if ( is_array( $hit ) ) {
 		return $hit;
 	}
@@ -127,14 +127,14 @@ function sourceweb_sourcing_host_stats() {
 	$hosts = array();
 	$pub   = array(); // post ID => host
 	if ( $types ) {
-		// Arrival as in keyword-stats.php: aw_ingested_at, else post_date (pending items have no GMT date).
+		// Arrival as in keyword-stats.php: sourceweb_ingested_at, else post_date (pending items have no GMT date).
 		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one %s per post type.
 				"SELECT p.ID, p.post_status, u.meta_value url, ( CAST(i.meta_value AS UNSIGNED) >= %d OR ( i.meta_value IS NULL AND p.post_date >= %s ) ) recent
 				FROM {$wpdb->posts} p
-				JOIN {$wpdb->postmeta} u ON u.post_id = p.ID AND u.meta_key = 'aw_source_url'
-				LEFT JOIN {$wpdb->postmeta} i ON i.post_id = p.ID AND i.meta_key = 'aw_ingested_at'
+				JOIN {$wpdb->postmeta} u ON u.post_id = p.ID AND u.meta_key = 'sourceweb_source_url'
+				LEFT JOIN {$wpdb->postmeta} i ON i.post_id = p.ID AND i.meta_key = 'sourceweb_ingested_at'
 				WHERE p.post_type IN (" . implode( ',', array_fill( 0, count( $types ), '%s' ) ) . ") AND p.post_status NOT IN ('auto-draft', 'inherit')",
 				array_merge( array( $since, wp_date( 'Y-m-d H:i:s', $since ) ), $types )
 			)
@@ -175,7 +175,7 @@ function sourceweb_sourcing_host_stats() {
 		}
 	}
 	$out = array( 'si' => $si, 'stale' => (bool) $stale, 'hosts' => $hosts );
-	set_transient( 'aw_sourcing_host_stats', $out, HOUR_IN_SECONDS );
+	set_transient( 'sourceweb_sourcing_host_stats', $out, HOUR_IN_SECONDS );
 	return $out;
 }
 
@@ -328,14 +328,14 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp aw-sourcing import-dr dr.json --dry-run
+	 *     wp sourceweb import-dr dr.json --dry-run
 	 */
 	WP_CLI::add_command(
-		'aw-sourcing import-dr',
+		'sourceweb import-dr',
 		function ( $args, $assoc ) {
 			$file = (string) ( $args[0] ?? '' );
 			if ( '' === $file || ! is_readable( $file ) ) {
-				WP_CLI::error( 'Usage: wp aw-sourcing import-dr <file.json> [--dry-run]' );
+				WP_CLI::error( 'Usage: wp sourceweb import-dr <file.json> [--dry-run]' );
 			}
 			$in = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			if ( ! is_array( $in ) || ( $in && array_keys( $in ) === range( 0, count( $in ) - 1 ) ) ) {
@@ -415,10 +415,10 @@ add_action(
 		$screen = get_current_screen();
 		$view   = sourceweb_sourcing_sources_screen();
 		$relay  = '<p><strong>Relay</strong> ("Fetch through this site"): some publishers refuse GitHub\'s servers but answer this site. When one of them answers the workers with 403, the workers ask this site to fetch the feed or page for them. The switch is on the source; its subdomains are included. Plugins → SourceWeb → Relay log lists every such request (the last 200), and the list shows each source\'s last result.</p>'
-			. ( sourceweb_sourcing_phase() < 1 ? '<p>Until the phase 1 migration (<code>wp aw-sourcing migrate --phase=1</code>) the relay list is the list of before: ' . esc_html( implode( ', ', sourceweb_relay_hosts_legacy() ) ) . '.</p>' : '' );
+			. ( sourceweb_sourcing_phase() < 1 ? '<p>Until the phase 1 migration (<code>wp sourceweb migrate --phase=1</code>) the relay list is the list of before: ' . esc_html( implode( ', ', sourceweb_relay_hosts_legacy() ) ) . '.</p>' : '' );
 		$screen->add_help_tab(
 			array(
-				'id'      => 'aw-sources-overview',
+				'id'      => 'sourceweb-sources-overview',
 				'title'   => 'Overview',
 				'content' => '<p>Every host the workers have sent, the sites searched for press coverage, and every site a feed or a source read by code comes from. Blocked publishers are refused; Neutral is the default for new hosts; Allowed publishers skip the keyword check. Short name: what cards show on the source chip (for example a newspaper\'s initials); the full name stays on the item page.</p>'
 					. '<p>Each source lists its feeds on its edit screen. The Feeds view lists every feed and source read by code in one list (News, Library and Opportunity), with the publisher each belongs to. A Google News search limited to one site belongs to that site; a search of the open web belongs to news.google.com.</p>',
@@ -426,21 +426,21 @@ add_action(
 		);
 		$screen->add_help_tab(
 			array(
-				'id'      => 'aw-sources-feeds',
+				'id'      => 'sourceweb-sources-feeds',
 				'title'   => 'Feeds',
 				'content' => '<p>News: RSS feeds and Google News searches. Library: where Library documents and legal news come from (government gazette, official body and court-judgment sources need code to read; only their name and on/off can change here). Opportunity: where opportunities come from (only name and on/off; new kinds of site need code).</p>'
 					. '<p>"Keyword check" keeps only items with a word from the Keywords tab (an include word or an animal word). A feed can be deleted; a source read by code cannot (it needs code), but it can be turned off.</p>',
 			)
 		);
-		$screen->add_help_tab( array( 'id' => 'aw-sources-relay', 'title' => 'Relay', 'content' => $relay ) );
+		$screen->add_help_tab( array( 'id' => 'sourceweb-sources-relay', 'title' => 'Relay', 'content' => $relay ) );
 		if ( '' === $view ) {
 			$screen->add_help_tab(
 				array(
-					'id'      => 'aw-sources-columns',
+					'id'      => 'sourceweb-sources-columns',
 					'title'   => 'Columns',
 					'content' => '<p><strong>Status</strong>: Blocked publishers are refused when the workers send their items; Neutral is the default for new hosts; Allowed publishers skip the keyword check. A site that is not a publisher (a press site, a relay-only site, or a site only feeds come from) shows —.</p>'
 						. '<p><strong>Rating</strong>: Media Bias/Fact Check factual reporting and credibility, where recorded.</p>'
-						. '<p><strong>Domain Rating</strong>: Ahrefs Domain Rating (0–100) from Ahrefs\' free Domain Rating lookup, run by Claude and imported with <code>wp aw-sourcing import-dr</code>; the date is when it was looked up.</p>'
+						. '<p><strong>Domain Rating</strong>: Ahrefs Domain Rating (0–100) from Ahrefs\' free Domain Rating lookup, run by Claude and imported with <code>wp sourceweb import-dr</code>; the date is when it was looked up.</p>'
 						. '<p><strong>Feeds</strong>: the feeds and sources read by code that belong to this site (how many are on).</p>'
 						. '<p><strong>Relay</strong>: whether the workers may fetch this site through this one, and the last relay result.</p>'
 						. '<p><strong>Items</strong>: fetched in the last 30 days (every status) / published (all time).</p>'
@@ -471,7 +471,7 @@ function sourceweb_sourcing_source_rows() {
 	$pubs        = sourceweb_publishers();
 	$feeds       = sourceweb_sourcing_feeds_by_host();
 	$relay       = sourceweb_relay_hosts();
-	$log         = sourceweb_src_relay_index( (array) get_option( 'aw_relay_log', array() ) ); // newest row per host named
+	$log         = sourceweb_src_relay_index( (array) get_option( 'sourceweb_relay_log', array() ) ); // newest row per host named
 	// A host kept only for its icon (kind=directory-source) is not listed; a relay-only one (kind=relay) is.
 	$hosts = array_keys( array_filter( $pubs, fn( $p ) => empty( $p['kind'] ) || 'relay' === $p['kind'] ) );
 	foreach ( array_unique( array_merge( $hosts, array_keys( $press ), array_keys( $feeds ) ) ) as $h ) {

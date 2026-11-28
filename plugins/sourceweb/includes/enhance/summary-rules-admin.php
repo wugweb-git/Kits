@@ -1,10 +1,10 @@
 <?php
 /**
- * Summary rules for the workers: GET aw/v1/summary-rules, and the option's save check (the Rules screen saves them
+ * Summary rules for the workers: GET sourceweb/v1/summary-rules, and the option's save check (the Rules screen saves them
  * through sourceweb/v1).
  * The rules themselves (option sourceweb_summary_rules) and the site's own use of them stay in core (summary-rules.php).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/summary-rules',
 			array(
 				'methods'             => 'GET',
@@ -42,7 +42,7 @@ function sourceweb_summary_rules_payload() {
 
 /** Published summaries below their section's minimum (counted once an hour): section => [below, total]. */
 function sourceweb_summary_below_counts() {
-	$c = get_transient( 'aw_summary_below' );
+	$c = get_transient( 'sourceweb_summary_below' );
 	if ( is_array( $c ) ) {
 		return $c;
 	}
@@ -63,19 +63,19 @@ function sourceweb_summary_below_counts() {
 		}
 		$c[ $name ] = array( $below, count( $ids ) );
 	}
-	set_transient( 'aw_summary_below', $c, HOUR_IN_SECONDS );
+	set_transient( 'sourceweb_summary_below', $c, HOUR_IN_SECONDS );
 	return $c;
 }
 
 add_action(
 	'admin_init',
-	fn() => register_setting( 'aw_sourcing_summary', SOURCEWEB_SUMMARY_RULES_OPTION, array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_summary_rules_sanitize', 'show_in_rest' => false ) )
+	fn() => register_setting( 'sourceweb_sourcing_summary', SOURCEWEB_SUMMARY_RULES_OPTION, array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_summary_rules_sanitize', 'show_in_rest' => false ) )
 );
 
 /**
  * Sanitize the rules posted by the tab (logged); any other save of the option passes through.
  *
- * @param mixed $in Posted rules with _aw_tab, or the option as the site saves it.
+ * @param mixed $in Posted rules with _sourceweb_tab, or the option as the site saves it.
  * @return mixed
  */
 function sourceweb_summary_rules_sanitize( $in ) {
@@ -83,7 +83,7 @@ function sourceweb_summary_rules_sanitize( $in ) {
 		return $in;
 	}
 	$old = sourceweb_summary_rules();
-	delete_transient( 'aw_summary_below' );
+	delete_transient( 'sourceweb_summary_below' );
 	sourceweb_sourcing_settings_saved();
 	if ( ! empty( $in['_reset'] ) ) {
 		sourceweb_src_log( 'summary', 'summary rules back to the defaults' );

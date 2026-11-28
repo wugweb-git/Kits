@@ -1,10 +1,10 @@
 <?php
 /**
- * The site icon of each saved AI connection's host (nothing is listed in the code), kept in option aw_ai_provider_icons (host => attachment ID, 0 = tried and none
- * found). It fills the way SourceWeb fills the publishers' icons (attribution.php): on the hourly aw_fetch_favicons event, a few hosts a
+ * The site icon of each saved AI connection's host (nothing is listed in the code), kept in option sourceweb_ai_provider_icons (host => attachment ID, 0 = tried and none
+ * found). It fills the way SourceWeb fills the publishers' icons (attribution.php): on the hourly sourceweb_fetch_favicons event, a few hosts a
  * run, Google's favicon service then the host's /favicon.ico, saved once into the media library.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,11 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // The hourly favicon run (attribution.php): also fetch the icons of the hosts of the saved connections (five a run at most).
 add_action(
-	'aw_fetch_favicons',
+	'sourceweb_fetch_favicons',
 	function () {
-		$have = (array) get_option( 'aw_ai_provider_icons', array() );
+		$have = (array) get_option( 'sourceweb_ai_provider_icons', array() );
 		$want = array();
-		foreach ( (array) get_option( 'aw_ai_models', array() ) as $r ) {
+		foreach ( (array) get_option( 'sourceweb_ai_models', array() ) as $r ) {
 			$host = is_array( $r ) ? sourceweb_ai_host( (string) ( $r['url'] ?? '' ) ) : ''; // the host of the address the administrator entered
 			if ( '' !== $host && ! array_key_exists( $host, $have ) && ( ! function_exists( 'sourceweb_favicon_url' ) || '' === sourceweb_favicon_url( $host ) ) ) {
 				$want[ $host ] = true;
@@ -58,14 +58,14 @@ add_action(
 					'Favicon: ' . $host
 				);
 				if ( ! is_wp_error( $id ) ) {
-					update_post_meta( $id, '_aw_favicon_host', $host );
+					update_post_meta( $id, '_sourceweb_favicon_host', $host );
 					$att = (int) $id;
 					break;
 				}
 			}
 			$have[ $host ] = $att;
 		}
-		update_option( 'aw_ai_provider_icons', $have, false );
+		update_option( 'sourceweb_ai_provider_icons', $have, false );
 	},
 	20
 );

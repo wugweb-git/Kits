@@ -1,16 +1,14 @@
 <?php
 /**
- * SourceWeb without Kits Core, part two (0.3.0): To review, Enrichment review, Rejected, Relay log and Change log as
+ * To review, Enrichment review, Rejected, Relay log and Change log as
  * plain WordPress admin screens drawn on the server. Keywords, Rules, Places and Workers are in
- * sourceweb-standalone-config.php. Part one (Sources and AI models) is sourceweb-standalone.php.
+ * sourceweb-screens-config.php. Part one (Sources and AI models) is sourceweb-screens-basic.php.
  *
- * Every screen reads what the plugin already stores through the functions and route callbacks the Kits shell screens
+ * Every screen reads what the plugin already stores through the functions and route callbacks the REST routes
  * use (sourceweb_rest_rejected() and the like are called in-process with a request object, so the filtering, sorting
  * and paging are the same code). Reading is by GET (search, view, sort and page only); every change is a POST to
  * admin-post.php with a nonce and a capability check, and comes back to the screen with a one-line notice kept in a
- * short-lived per-user transient (never in the address). Used only when the Kits shell is not drawing the screen
- * (sourceweb_ui_fallback_page() in sourceweb-ui.php); with Kits Core the shell screens are as they were.
- *
+ * short-lived per-user transient (never in the address). *
  * @package sourceweb
  */
 
@@ -20,22 +18,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The screens drawn here: screen => [ callback, capability ]. Sources, AI models and Settings are drawn by
- * sourceweb-standalone.php and sourceweb-ui.php.
+ * sourceweb-screens-basic.php and sourceweb-ui.php.
  *
  * @return array<string, array{0: callable, 1: string}>
  */
-function sourceweb_sa_screens(): array {
+function sourceweb_scr_screens(): array {
 	$src = defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options';
 	return array(
-		'review'     => array( 'sourceweb_sa_screen_review', defined( 'SOURCEWEB_REVIEW_CAP' ) ? SOURCEWEB_REVIEW_CAP : 'manage_options' ),
-		'enrichment' => array( 'sourceweb_sa_screen_enrichment', defined( 'SOURCEWEB_ENRICH_CAP' ) ? SOURCEWEB_ENRICH_CAP : 'manage_options' ),
-		'keywords'   => array( 'sourceweb_sa_screen_keywords', $src ),
-		'rules'      => array( 'sourceweb_sa_screen_rules', $src ),
-		'places'     => array( 'sourceweb_sa_screen_places', $src ),
-		'workers'    => array( 'sourceweb_sa_screen_workers', $src ),
-		'rejected'   => array( 'sourceweb_sa_screen_rejected', $src ),
-		'relay-log'  => array( 'sourceweb_sa_screen_relay', $src ),
-		'log'        => array( 'sourceweb_sa_screen_changes', $src ),
+		'review'     => array( 'sourceweb_scr_screen_review', defined( 'SOURCEWEB_REVIEW_CAP' ) ? SOURCEWEB_REVIEW_CAP : 'manage_options' ),
+		'enrichment' => array( 'sourceweb_scr_screen_enrichment', defined( 'SOURCEWEB_ENRICH_CAP' ) ? SOURCEWEB_ENRICH_CAP : 'manage_options' ),
+		'keywords'   => array( 'sourceweb_scr_screen_keywords', $src ),
+		'rules'      => array( 'sourceweb_scr_screen_rules', $src ),
+		'places'     => array( 'sourceweb_scr_screen_places', $src ),
+		'workers'    => array( 'sourceweb_scr_screen_workers', $src ),
+		'rejected'   => array( 'sourceweb_scr_screen_rejected', $src ),
+		'relay-log'  => array( 'sourceweb_scr_screen_relay', $src ),
+		'log'        => array( 'sourceweb_scr_screen_changes', $src ),
 	);
 }
 
@@ -45,12 +43,12 @@ function sourceweb_sa_screens(): array {
  *
  * @param string $screen Screen key.
  */
-function sourceweb_sa_render( string $screen ): bool {
-	$all = sourceweb_sa_screens();
+function sourceweb_scr_render( string $screen ): bool {
+	$all = sourceweb_scr_screens();
 	if ( ! isset( $all[ $screen ] ) || ! current_user_can( $all[ $screen ][1] ) ) {
 		return false;
 	}
-	sourceweb_sa_notice();
+	sourceweb_scr_notice();
 	call_user_func( $all[ $screen ][0] );
 	return true;
 }
@@ -62,7 +60,7 @@ function sourceweb_sa_render( string $screen ): bool {
  *
  * @param string $screen Screen key.
  */
-function sourceweb_sa_args( string $screen ): array {
+function sourceweb_scr_args( string $screen ): array {
 	$args = array();
 	parse_str( (string) wp_parse_url( sourceweb_ui_url( $screen ), PHP_URL_QUERY ), $args );
 	return array_map( 'strval', $args );
@@ -74,7 +72,7 @@ function sourceweb_sa_args( string $screen ): array {
  * @param string $screen Screen key.
  * @param array  $args   More arguments.
  */
-function sourceweb_sa_url( string $screen, array $args = array() ): string {
+function sourceweb_scr_url( string $screen, array $args = array() ): string {
 	return add_query_arg( array_map( 'rawurlencode', array_filter( $args, static fn( $v ) => '' !== (string) $v ) ), sourceweb_ui_url( $screen ) );
 }
 
@@ -84,21 +82,21 @@ function sourceweb_sa_url( string $screen, array $args = array() ): string {
  * @param string $type success, error, warning or info.
  * @param string $text The line.
  */
-function sourceweb_sa_flash( string $type, string $text ): void {
-	set_transient( 'sourceweb_sa_flash_' . get_current_user_id(), array( $type, $text ), 60 );
+function sourceweb_scr_flash( string $type, string $text ): void {
+	set_transient( 'sourceweb_scr_flash_' . get_current_user_id(), array( $type, $text ), 60 );
 }
 
 /** Show the line a form left, once. */
-function sourceweb_sa_notice(): void {
-	$key  = 'sourceweb_sa_flash_' . get_current_user_id();
+function sourceweb_scr_notice(): void {
+	$key  = 'sourceweb_scr_flash_' . get_current_user_id();
 	$flash = get_transient( $key );
 	if ( is_array( $flash ) && isset( $flash[1] ) ) {
 		delete_transient( $key );
 		$type = in_array( $flash[0], array( 'success', 'error', 'warning', 'info' ), true ) ? $flash[0] : 'info';
 		wp_admin_notice( esc_html( (string) $flash[1] ), array( 'type' => $type ) );
 	}
-	if ( function_exists( 'sourceweb_standalone_notice' ) ) {
-		sourceweb_standalone_notice(); // the notices of Sources and AI models (a code in the address)
+	if ( function_exists( 'sourceweb_scr_basic_notice' ) ) {
+		sourceweb_scr_basic_notice(); // the notices of Sources and AI models (a code in the address)
 	}
 }
 
@@ -110,9 +108,9 @@ function sourceweb_sa_notice(): void {
  * @param string $text   The line.
  * @param array  $args   More arguments for the address.
  */
-function sourceweb_sa_back( string $screen, string $type, string $text, array $args = array() ): void {
-	sourceweb_sa_flash( $type, $text );
-	wp_safe_redirect( sourceweb_sa_url( $screen, $args ) );
+function sourceweb_scr_back( string $screen, string $type, string $text, array $args = array() ): void {
+	sourceweb_scr_flash( $type, $text );
+	wp_safe_redirect( sourceweb_scr_url( $screen, $args ) );
 	exit;
 }
 
@@ -122,7 +120,7 @@ function sourceweb_sa_back( string $screen, string $type, string $text, array $a
  * @param string $nonce_action The nonce's action.
  * @param string $cap          Capability.
  */
-function sourceweb_sa_guard( string $nonce_action, string $cap ): void {
+function sourceweb_scr_guard( string $nonce_action, string $cap ): void {
 	if ( 'POST' !== strtoupper( (string) ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) ) ) {
 		wp_die( esc_html__( 'This action needs a form post.', 'sourceweb' ), 405 );
 	}
@@ -139,7 +137,7 @@ function sourceweb_sa_guard( string $nonce_action, string $cap ): void {
  * @param array  $hidden Name => value.
  * @param string $class  Form class.
  */
-function sourceweb_sa_form( string $action, array $hidden = array(), string $class = '' ): void {
+function sourceweb_scr_form( string $action, array $hidden = array(), string $class = '' ): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . '>';
 	echo '<input type="hidden" name="action" value="' . esc_attr( $action ) . '">';
 	foreach ( $hidden as $k => $v ) {
@@ -149,18 +147,18 @@ function sourceweb_sa_form( string $action, array $hidden = array(), string $cla
 }
 
 /**
- * Wrap a screen: the title and the "needs" line for something that cannot exist without Kits Core or another plugin.
+ * Wrap a screen: the title and the "needs" line for something that cannot exist without another plugin.
  *
  * @param string $text Plain words, already translated.
  */
-function sourceweb_sa_limit( string $text ): void {
+function sourceweb_scr_limit( string $text ): void {
 	echo '<div class="notice notice-info inline"><p>' . esc_html( $text ) . '</p></div>';
 }
 
 /* ---------- A list: views, search, sortable columns, pages ---------- */
 
 /** The list controls from the address (read only). */
-function sourceweb_sa_query(): array {
+function sourceweb_scr_query(): array {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list controls only (view, search, sort, page); nothing is saved.
 	$order = sanitize_key( wp_unslash( $_GET['sw_order'] ?? '' ) );
 	$q     = array(
@@ -175,12 +173,12 @@ function sourceweb_sa_query(): array {
 }
 
 /**
- * A route callback's data, called in-process (the same filtering, sorting and paging as the shell screens).
+ * A route callback's data, called in-process (the same filtering, sorting and paging as the routes).
  *
  * @param callable $cb     A callback taking a WP_REST_Request (sourceweb_rest_rejected and the like).
  * @param array    $params Its parameters.
  */
-function sourceweb_sa_data( callable $cb, array $params ): array {
+function sourceweb_scr_data( callable $cb, array $params ): array {
 	$req = new WP_REST_Request( 'GET', '/' );
 	$req->set_query_params( $params );
 	$res = $cb( $req );
@@ -199,13 +197,13 @@ function sourceweb_sa_data( callable $cb, array $params ): array {
  * @param string $screen Screen key (where the links go).
  * @param array  $res    { rows, total, page, pages, view, views: [ { value, label, count } ] }.
  * @param array  $cols   key => [ label, sortable (bool), cell: callable( row ): string of HTML already escaped ].
- * @param array  $q      sourceweb_sa_query().
+ * @param array  $q      sourceweb_scr_query().
  * @param string $label  The search box's label.
  * @param string $empty  What an empty list says.
  * @param array  $keep   More address arguments to keep (view, search and sort are kept by this function).
  */
-function sourceweb_sa_list( string $screen, array $res, array $cols, array $q, string $label, string $empty, array $keep = array() ): void {
-	$base = sourceweb_sa_url( $screen, $keep );
+function sourceweb_scr_list( string $screen, array $res, array $cols, array $q, string $label, string $empty, array $keep = array() ): void {
+	$base = sourceweb_scr_url( $screen, $keep );
 	$view = (string) ( $res['view'] ?? '' );
 	$keepq = array(
 		'sw_view'    => $view,
@@ -221,7 +219,7 @@ function sourceweb_sa_list( string $screen, array $res, array $cols, array $q, s
 		echo '<ul class="subsubsub">' . implode( ' | </li>', $links ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
 	}
 	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><p class="search-box">';
-	foreach ( sourceweb_sa_args( $screen ) + $keep as $k => $v ) {
+	foreach ( sourceweb_scr_args( $screen ) + $keep as $k => $v ) {
 		echo '<input type="hidden" name="' . esc_attr( (string) $k ) . '" value="' . esc_attr( (string) $v ) . '">';
 	}
 	echo '<input type="hidden" name="sw_view" value="' . esc_attr( $view ) . '">';
@@ -252,7 +250,7 @@ function sourceweb_sa_list( string $screen, array $res, array $cols, array $q, s
 		echo '</tr>';
 	}
 	echo '</tbody></table>';
-	sourceweb_sa_pages( $base, $keepq, (int) ( $res['page'] ?? 1 ), (int) ( $res['pages'] ?? 1 ), (int) ( $res['total'] ?? 0 ) );
+	sourceweb_scr_pages( $base, $keepq, (int) ( $res['page'] ?? 1 ), (int) ( $res['pages'] ?? 1 ), (int) ( $res['total'] ?? 0 ) );
 }
 
 /**
@@ -264,7 +262,7 @@ function sourceweb_sa_list( string $screen, array $res, array $cols, array $q, s
  * @param int    $pages Pages.
  * @param int    $total Rows in all.
  */
-function sourceweb_sa_pages( string $base, array $keepq, int $page, int $pages, int $total ): void {
+function sourceweb_scr_pages( string $base, array $keepq, int $page, int $pages, int $total ): void {
 	if ( $pages < 2 ) {
 		/* translators: %s: number of rows. */
 		echo '<p class="description">' . esc_html( sprintf( _n( '%s row', '%s rows', $total, 'sourceweb' ), number_format_i18n( $total ) ) ) . '</p>';
@@ -288,11 +286,11 @@ function sourceweb_sa_pages( string $base, array $keepq, int $page, int $pages, 
 /* ---------- Rejected, Relay log, Change log (read only) ---------- */
 
 /** Rejected: the items the relevance check refused, and the manual re-check of published items. */
-function sourceweb_sa_screen_rejected(): void {
-	$q   = sourceweb_sa_query();
-	$res = sourceweb_sa_data( 'sourceweb_rest_rejected', $q );
+function sourceweb_scr_screen_rejected(): void {
+	$q   = sourceweb_scr_query();
+	$res = sourceweb_scr_data( 'sourceweb_rest_rejected', $q );
 	echo '<p>' . esc_html__( 'Items the relevance check refused, with the reason. They were never created. An item from an allowed publisher is rarely refused: worth a look.', 'sourceweb' ) . '</p>';
-	sourceweb_sa_list(
+	sourceweb_scr_list(
 		'rejected',
 		$res,
 		array(
@@ -316,7 +314,7 @@ function sourceweb_sa_screen_rejected(): void {
 
 	echo '<h2>' . esc_html__( 'Check published items against the rules', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Looks at the newest 300 published news items and lists those the current rules would refuse (archive or tag pages, job vacancies). Nothing is changed.', 'sourceweb' ) . '</p>';
-	$found = get_transient( 'sourceweb_sa_recheck_' . get_current_user_id() );
+	$found = get_transient( 'sourceweb_scr_recheck_' . get_current_user_id() );
 	if ( is_array( $found ) ) {
 		if ( ! $found['flagged'] ) {
 			/* translators: %d: items looked at. */
@@ -329,28 +327,28 @@ function sourceweb_sa_screen_rejected(): void {
 			echo '</tbody></table>';
 		}
 	}
-	sourceweb_sa_form( 'sourceweb_sa_recheck' );
+	sourceweb_scr_form( 'sourceweb_scr_recheck' );
 	submit_button( __( 'Check now', 'sourceweb' ), 'secondary', 'submit', false );
 	echo '</form>';
 }
 
 // Re-check: runs the read-only check and keeps its answer for this person for ten minutes.
-add_action( 'admin_post_sourceweb_sa_recheck', 'sourceweb_sa_handle_recheck' );
+add_action( 'admin_post_sourceweb_scr_recheck', 'sourceweb_scr_handle_recheck' );
 
 /** The re-check button. */
-function sourceweb_sa_handle_recheck(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_recheck', defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options' );
+function sourceweb_scr_handle_recheck(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_recheck', defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options' );
 	$out = function_exists( 'sourceweb_recheck_published' ) ? sourceweb_recheck_published() : array( 'checked' => 0, 'flagged' => array() );
-	set_transient( 'sourceweb_sa_recheck_' . get_current_user_id(), $out, 10 * MINUTE_IN_SECONDS );
-	sourceweb_sa_back( 'rejected', 'success', __( 'Checked. The list is below. Nothing was changed.', 'sourceweb' ) );
+	set_transient( 'sourceweb_scr_recheck_' . get_current_user_id(), $out, 10 * MINUTE_IN_SECONDS );
+	sourceweb_scr_back( 'rejected', 'success', __( 'Checked. The list is below. Nothing was changed.', 'sourceweb' ) );
 }
 
 /** Relay log: every request the workers made through this site. */
-function sourceweb_sa_screen_relay(): void {
-	$q   = sourceweb_sa_query();
-	$res = sourceweb_sa_data( 'sourceweb_rest_relay_log', $q );
+function sourceweb_scr_screen_relay(): void {
+	$q   = sourceweb_scr_query();
+	$res = sourceweb_scr_data( 'sourceweb_rest_relay_log', $q );
 	echo '<p>' . esc_html__( 'Every request the workers made through this site for a publisher that refuses GitHub (the last 200). Each source has its relay switch on Sources.', 'sourceweb' ) . '</p>';
-	sourceweb_sa_list(
+	sourceweb_scr_list(
 		'relay-log',
 		$res,
 		array(
@@ -369,11 +367,11 @@ function sourceweb_sa_screen_relay(): void {
 }
 
 /** Change log: who changed what, when. */
-function sourceweb_sa_screen_changes(): void {
-	$q   = sourceweb_sa_query();
-	$res = sourceweb_sa_data( 'sourceweb_rest_changes', $q );
+function sourceweb_scr_screen_changes(): void {
+	$q   = sourceweb_scr_query();
+	$res = sourceweb_scr_data( 'sourceweb_rest_changes', $q );
 	echo '<p>' . esc_html__( 'Who changed what on these screens and when, with the value before and after (newest first, the last 1,000).', 'sourceweb' ) . '</p>';
-	sourceweb_sa_list(
+	sourceweb_scr_list(
 		'log',
 		$res,
 		array(
@@ -395,9 +393,9 @@ function sourceweb_sa_screen_changes(): void {
  * To review: everything that came in automatically and waits for a person. Publish puts an item live; Reject moves it to
  * Drafts with a note. One row at a time, ticked rows together, or every item of the view.
  */
-function sourceweb_sa_screen_review(): void {
+function sourceweb_scr_screen_review(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list filters only; nothing is saved.
-	$q = sourceweb_sa_query();
+	$q = sourceweb_scr_query();
 	$q = array(
 		'type'    => $q['view'],
 		'search'  => $q['search'],
@@ -427,7 +425,7 @@ function sourceweb_sa_screen_review(): void {
 	$keep = array_filter( array( 'sw_source' => $q['source'], 'sw_why' => $q['why'] ), 'strlen' );
 	// Filters of this screen: source and reason (a GET form; the type views are links above it).
 	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><p class="search-box">';
-	foreach ( sourceweb_sa_args( 'review' ) as $k => $v ) {
+	foreach ( sourceweb_scr_args( 'review' ) as $k => $v ) {
 		echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
 	}
 	echo '<input type="hidden" name="sw_view" value="' . esc_attr( $type ) . '">';
@@ -440,14 +438,14 @@ function sourceweb_sa_screen_review(): void {
 	}
 	echo '<input type="search" name="sw_s" value="' . esc_attr( $q['search'] ) . '" aria-label="' . esc_attr__( 'Search waiting items', 'sourceweb' ) . '"> <input type="submit" class="button" value="' . esc_attr__( 'Filter', 'sourceweb' ) . '"></p></form>';
 
-	$base = sourceweb_sa_url( 'review' );
+	$base = sourceweb_scr_url( 'review' );
 	$links = array();
 	foreach ( $view as $v ) {
 		$links[] = '<li><a href="' . esc_url( add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => (string) $v['value'] ), 'strlen' ) ), $base ) ) . '"' . ( (string) $v['value'] === $type ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( (string) $v['label'] ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) $v['count'] ) ) . ')</span></a>';
 	}
 	echo '<ul class="subsubsub">' . implode( ' | </li>', $links ) . '</li></ul><div class="clear"></div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
 
-	sourceweb_sa_form( 'sourceweb_sa_review', array( 'sw_type' => $type ) );
+	sourceweb_scr_form( 'sourceweb_scr_review', array( 'sw_type' => $type ) );
 	echo '<p><label for="sw-review-bulk" class="screen-reader-text">' . esc_html__( 'Action for ticked items', 'sourceweb' ) . '</label><select id="sw-review-bulk" name="sw_bulk"><option value="publish">' . esc_html__( 'Publish ticked', 'sourceweb' ) . '</option><option value="reject">' . esc_html__( 'Reject ticked', 'sourceweb' ) . '</option></select> <button type="submit" class="button" name="sw_go" value="bulk">' . esc_html__( 'Apply', 'sourceweb' ) . '</button></p>';
 	echo '<table class="widefat striped"><thead><tr><td class="check-column"></td>';
 	$cols = array(
@@ -487,20 +485,20 @@ function sourceweb_sa_screen_review(): void {
 		echo '<button type="submit" class="button button-small" name="sw_go" value="' . esc_attr( 'reject-' . $id ) . '">' . esc_html__( 'Reject', 'sourceweb' ) . '</button></td></tr>';
 	}
 	echo '</tbody></table></form>';
-	sourceweb_sa_pages( $base, array( 'sw_view' => $type, 'sw_s' => $q['search'], 'sw_orderby' => $q['orderby'], 'sw_order' => '' !== $q['orderby'] ? $q['order'] : '' ) + $keep, (int) $res['page'], (int) $res['pages'], (int) $res['total'] );
+	sourceweb_scr_pages( $base, array( 'sw_view' => $type, 'sw_s' => $q['search'], 'sw_orderby' => $q['orderby'], 'sw_order' => '' !== $q['orderby'] ? $q['order'] : '' ) + $keep, (int) $res['page'], (int) $res['pages'], (int) $res['total'] );
 
 	if ( $res['count'] > 0 ) {
-		sourceweb_sa_form( 'sourceweb_sa_review_all', array( 'sw_type' => $type, 'sw_count' => (int) $res['count'] ) );
+		sourceweb_scr_form( 'sourceweb_scr_review_all', array( 'sw_type' => $type, 'sw_count' => (int) $res['count'] ) );
 		/* translators: %d: number of items. */
 		echo '<p><button type="submit" class="button" onclick="return confirm(' . esc_attr( (string) wp_json_encode( sprintf( __( 'Publish all %d items in this view?', 'sourceweb' ), (int) $res['count'] ) ) ) . ');">' . esc_html( sprintf( __( 'Publish all %d in this view', 'sourceweb' ), (int) $res['count'] ) ) . '</button></p></form>';
 	}
 	if ( has_action( 'sourceweb_review_intake' ) ) {
-		do_action( 'sourceweb_review_intake' ); // other plugins' intake forms (add an item by its link), as on the shell screen
+		do_action( 'sourceweb_review_intake' ); // other plugins' intake forms (add an item by its link)
 	}
 }
 
-add_action( 'admin_post_sourceweb_sa_review', 'sourceweb_sa_handle_review' );
-add_action( 'admin_post_sourceweb_sa_review_all', 'sourceweb_sa_handle_review_all' );
+add_action( 'admin_post_sourceweb_scr_review', 'sourceweb_scr_handle_review' );
+add_action( 'admin_post_sourceweb_scr_review_all', 'sourceweb_scr_handle_review_all' );
 
 /**
  * The items a review post names: the one row whose button was pressed, or the ticked ones with the bulk action.
@@ -508,7 +506,7 @@ add_action( 'admin_post_sourceweb_sa_review_all', 'sourceweb_sa_handle_review_al
  * @param array $post The posted values (already unslashed).
  * @return array{0: string, 1: int[]} Action (publish or reject, '' when none) and item ids.
  */
-function sourceweb_sa_review_choice( array $post ): array {
+function sourceweb_scr_review_choice( array $post ): array {
 	$go = isset( $post['sw_go'] ) ? sanitize_text_field( (string) $post['sw_go'] ) : '';
 	if ( preg_match( '/^(publish|reject)-(\d+)$/', $go, $m ) ) {
 		return array( $m[1], array( (int) $m[2] ) );
@@ -522,13 +520,13 @@ function sourceweb_sa_review_choice( array $post ): array {
 }
 
 /** Publish or Reject one, several or ticked items. */
-function sourceweb_sa_handle_review(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_review', SOURCEWEB_REVIEW_CAP );
-	list( $act, $ids ) = sourceweb_sa_review_choice( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the nonce was checked by sourceweb_sa_guard(); each value is sanitized in the function.
+function sourceweb_scr_handle_review(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_review', SOURCEWEB_REVIEW_CAP );
+	list( $act, $ids ) = sourceweb_scr_review_choice( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the nonce was checked by sourceweb_scr_guard(); each value is sanitized in the function.
 	$type = isset( $_POST['sw_type'] ) ? sanitize_key( wp_unslash( $_POST['sw_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
 	$args = isset( sourceweb_review_types()[ $type ] ) ? array( 'sw_view' => $type ) : array();
 	if ( '' === $act || ! $ids ) {
-		sourceweb_sa_back( 'review', 'warning', __( 'Nothing was chosen. Tick items first, or use a row\'s button.', 'sourceweb' ), $args );
+		sourceweb_scr_back( 'review', 'warning', __( 'Nothing was chosen. Tick items first, or use a row\'s button.', 'sourceweb' ), $args );
 	}
 	$n = sourceweb_review_apply( $ids, $act );
 	if ( 'publish' === $act ) {
@@ -538,24 +536,24 @@ function sourceweb_sa_handle_review(): void {
 		/* translators: %d: number of items. */
 		$text = sprintf( _n( '%d item moved to Drafts.', '%d items moved to Drafts.', $n, 'sourceweb' ), $n );
 	}
-	sourceweb_sa_back( 'review', $n ? 'success' : 'warning', $n ? $text : __( 'Nothing changed: the items may have been handled already, or you may not edit them.', 'sourceweb' ), $args );
+	sourceweb_scr_back( 'review', $n ? 'success' : 'warning', $n ? $text : __( 'Nothing changed: the items may have been handled already, or you may not edit them.', 'sourceweb' ), $args );
 }
 
 /** Publish every item of the view, when the count the person saw is still the count. */
-function sourceweb_sa_handle_review_all(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_review_all', SOURCEWEB_REVIEW_CAP );
-	$type  = isset( $_POST['sw_type'] ) ? sanitize_key( wp_unslash( $_POST['sw_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
-	$count = isset( $_POST['sw_count'] ) ? absint( wp_unslash( $_POST['sw_count'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
+function sourceweb_scr_handle_review_all(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_review_all', SOURCEWEB_REVIEW_CAP );
+	$type  = isset( $_POST['sw_type'] ) ? sanitize_key( wp_unslash( $_POST['sw_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
+	$count = isset( $_POST['sw_count'] ) ? absint( wp_unslash( $_POST['sw_count'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
 	$type  = isset( sourceweb_review_types()[ $type ] ) ? $type : '';
 	$args  = '' !== $type ? array( 'sw_view' => $type ) : array();
 	$items = sourceweb_review_items( $type );
 	if ( count( $items ) !== $count ) {
 		/* translators: %d: number of items. */
-		sourceweb_sa_back( 'review', 'error', sprintf( __( 'The list changed: %d items wait now. Nothing was published; check the list and try again.', 'sourceweb' ), count( $items ) ), $args );
+		sourceweb_scr_back( 'review', 'error', sprintf( __( 'The list changed: %d items wait now. Nothing was published; check the list and try again.', 'sourceweb' ), count( $items ) ), $args );
 	}
 	$n = sourceweb_review_apply( wp_list_pluck( $items, 'ID' ), 'publish' );
 	/* translators: %d: number of items. */
-	sourceweb_sa_back( 'review', 'success', sprintf( _n( '%d item published.', '%d items published.', $n, 'sourceweb' ), $n ), $args );
+	sourceweb_scr_back( 'review', 'success', sprintf( _n( '%d item published.', '%d items published.', $n, 'sourceweb' ), $n ), $args );
 }
 
 /* ---------- Enrichment review ---------- */
@@ -564,14 +562,14 @@ function sourceweb_sa_handle_review_all(): void {
  * Enrichment review: what the enrichment worker proposes for Directory listings, one block per listing. Approve puts a
  * value on the listing, Reject drops it, Undo puts the old value back.
  */
-function sourceweb_sa_screen_enrichment(): void {
+function sourceweb_scr_screen_enrichment(): void {
 	echo '<p>' . esc_html__( 'Details the enrichment worker found for Directory listings (phones, hours, website, logo and so on), for a person to approve. A claimed or verified listing is never changed.', 'sourceweb' ) . '</p>';
 	if ( '' === sourceweb_type( 'listing' ) || ! post_type_exists( sourceweb_type( 'listing' ) ) ) {
-		sourceweb_sa_limit( __( 'This site has no Directory listings (the listing content type comes with DirectoryWeb), so the enrichment worker has nothing to propose and nothing can be applied here. Install and activate DirectoryWeb to use this screen.', 'sourceweb' ) );
+		sourceweb_scr_limit( __( 'This site has no Directory listings (the listing content type comes with DirectoryWeb), so the enrichment worker has nothing to propose and nothing can be applied here. Install and activate DirectoryWeb to use this screen.', 'sourceweb' ) );
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list filters only; nothing is saved.
-	$q      = sourceweb_sa_query();
+	$q      = sourceweb_scr_query();
 	$status = isset( SOURCEWEB_ENRICH_VIEWS[ $q['view'] ] ) ? $q['view'] : 'pending';
 	$params = array(
 		'status' => $status,
@@ -583,7 +581,7 @@ function sourceweb_sa_screen_enrichment(): void {
 	}
 	$params['listing'] = absint( $_GET['sw_listing'] ?? 0 );
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
-	$res = sourceweb_sa_data( 'sourceweb_rest_enrichment', $params );
+	$res = sourceweb_scr_data( 'sourceweb_rest_enrichment', $params );
 	if ( empty( $res['views'] ) && empty( $res['rows'] ) ) {
 		$p = (array) ( $res['progress'] ?? array() );
 		echo '<p>' . esc_html__( 'No proposals have been stored yet. They appear after the Directory enrichment worker has run on this site.', 'sourceweb' ) . '</p>';
@@ -593,7 +591,7 @@ function sourceweb_sa_screen_enrichment(): void {
 		}
 		return;
 	}
-	$base  = sourceweb_sa_url( 'enrichment' );
+	$base  = sourceweb_scr_url( 'enrichment' );
 	$links = array();
 	foreach ( (array) $res['views'] as $v ) {
 		$links[] = '<li><a href="' . esc_url( add_query_arg( array( 'sw_view' => rawurlencode( (string) $v['value'] ) ), $base ) ) . '"' . ( (string) $v['value'] === $status ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( (string) $v['label'] ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) $v['count'] ) ) . ')</span></a>';
@@ -601,7 +599,7 @@ function sourceweb_sa_screen_enrichment(): void {
 	echo '<ul class="subsubsub">' . implode( ' | </li>', $links ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
 
 	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><p class="search-box">';
-	foreach ( sourceweb_sa_args( 'enrichment' ) as $k => $v ) {
+	foreach ( sourceweb_scr_args( 'enrichment' ) as $k => $v ) {
 		echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
 	}
 	echo '<input type="hidden" name="sw_view" value="' . esc_attr( $status ) . '">';
@@ -618,7 +616,7 @@ function sourceweb_sa_screen_enrichment(): void {
 		echo '<p>' . esc_html__( 'Nothing in this view.', 'sourceweb' ) . '</p>';
 		return;
 	}
-	sourceweb_sa_form( 'sourceweb_sa_enrich', array( 'sw_view' => $status ) );
+	sourceweb_scr_form( 'sourceweb_scr_enrich', array( 'sw_view' => $status ) );
 	foreach ( (array) $res['rows'] as $g ) {
 		echo '<h2><a href="' . esc_url( (string) $g['editUrl'] ) . '">' . esc_html( (string) $g['title'] ) . '</a>';
 		foreach ( (array) $g['flags'] as $fl ) {
@@ -641,19 +639,19 @@ function sourceweb_sa_screen_enrichment(): void {
 		echo '</tbody></table>';
 	}
 	echo '</form>';
-	sourceweb_sa_pages( $base, array( 'sw_view' => $status, 'sw_s' => $q['search'] ), (int) $res['page'], (int) $res['pages'], (int) $res['total'] );
+	sourceweb_scr_pages( $base, array( 'sw_view' => $status, 'sw_s' => $q['search'] ), (int) $res['page'], (int) $res['pages'], (int) $res['total'] );
 }
 
-add_action( 'admin_post_sourceweb_sa_enrich', 'sourceweb_sa_handle_enrich' );
+add_action( 'admin_post_sourceweb_scr_enrich', 'sourceweb_scr_handle_enrich' );
 
 /** Approve, reject or undo one proposed value. */
-function sourceweb_sa_handle_enrich(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_enrich', SOURCEWEB_ENRICH_CAP );
-	$go   = isset( $_POST['sw_go'] ) ? sanitize_text_field( wp_unslash( $_POST['sw_go'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
-	$view = isset( $_POST['sw_view'] ) ? sanitize_key( wp_unslash( $_POST['sw_view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
+function sourceweb_scr_handle_enrich(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_enrich', SOURCEWEB_ENRICH_CAP );
+	$go   = isset( $_POST['sw_go'] ) ? sanitize_text_field( wp_unslash( $_POST['sw_go'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
+	$view = isset( $_POST['sw_view'] ) ? sanitize_key( wp_unslash( $_POST['sw_view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
 	$args = isset( SOURCEWEB_ENRICH_VIEWS[ $view ] ) ? array( 'sw_view' => $view ) : array();
-	if ( ! preg_match( '/^(approve|reject|undo)-(\d+)$/', $go, $m ) || ! get_option( 'aw_enrich_db' ) ) {
-		sourceweb_sa_back( 'enrichment', 'warning', __( 'Nothing was chosen.', 'sourceweb' ), $args );
+	if ( ! preg_match( '/^(approve|reject|undo)-(\d+)$/', $go, $m ) || ! get_option( 'sourceweb_enrich_db' ) ) {
+		sourceweb_scr_back( 'enrichment', 'warning', __( 'Nothing was chosen.', 'sourceweb' ), $args );
 	}
 	$fn   = array(
 		'approve' => 'sourceweb_enrich_approve',
@@ -661,5 +659,5 @@ function sourceweb_sa_handle_enrich(): void {
 		'undo'    => 'sourceweb_enrich_undo',
 	)[ $m[1] ];
 	$done = (bool) $fn( (int) $m[2] );
-	sourceweb_sa_back( 'enrichment', $done ? 'success' : 'warning', $done ? __( 'Done.', 'sourceweb' ) : __( 'Not changed: the value may have been handled already, or could not be applied (see its note).', 'sourceweb' ), $args );
+	sourceweb_scr_back( 'enrichment', $done ? 'success' : 'warning', $done ? __( 'Done.', 'sourceweb' ) : __( 'Not changed: the value may have been handled already, or could not be applied (see its note).', 'sourceweb' ), $args );
 }

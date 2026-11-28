@@ -5,16 +5,16 @@
  * The first story of an event stays the one story. When another publisher reports the same event, the workers read
  * the new report and, when it has facts our story lacks, rewrite the first story's summary with them woven in (only
  * facts from the two reports; every number and name checked against them). Each fold is kept as an audit in
- * `aw_merge_additions` (source URL, publisher, the facts it added, time, model, the summary before); every earlier
- * summary is kept in `aw_summary_history` so it can be restored. The credit is the publisher's logo in the source row
- * (`aw_also_reported`). Nothing on the page says how the summary was written.
+ * `sourceweb_merge_additions` (source URL, publisher, the facts it added, time, model, the summary before); every earlier
+ * summary is kept in `sourceweb_summary_history` so it can be restored. The credit is the publisher's logo in the source row
+ * (`sourceweb_also_reported`). Nothing on the page says how the summary was written.
  *
  * The first story's dates never change: the summary is written straight to the row (post_excerpt only), so neither
  * post_date nor post_modified moves and no "Updated" date can appear (owner: "no we dont do date updates on frontend").
  *
- * A duplicate already on the site (dup_id) is set to private with `aw_merged_into` and its URL sent to the first story.
+ * A duplicate already on the site (dup_id) is set to private with `sourceweb_merged_into` and its URL sent to the first story.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,7 +39,7 @@ function sourceweb_same_story_fold( $keep, $url, $publisher, $text = '', $model 
 		'added'    => false,
 		'rewritten' => false,
 	);
-	$own  = (string) get_post_meta( $keep, 'aw_source_url', true );
+	$own  = (string) get_post_meta( $keep, 'sourceweb_source_url', true );
 	if ( '' === $url || $url === $own ) {
 		return $out;
 	}
@@ -47,13 +47,13 @@ function sourceweb_same_story_fold( $keep, $url, $publisher, $text = '', $model 
 	if ( '' === $publisher ) {
 		$publisher = preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) );
 	}
-	$also = array_values( array_filter( (array) get_post_meta( $keep, 'aw_also_reported', true ) ) );
+	$also = array_values( array_filter( (array) get_post_meta( $keep, 'sourceweb_also_reported', true ) ) );
 	if ( ! in_array( $url, wp_list_pluck( $also, 'url' ), true ) ) {
 		$also[] = array(
 			'name' => $publisher,
 			'url'  => $url,
 		);
-		update_post_meta( $keep, 'aw_also_reported', $also );
+		update_post_meta( $keep, 'sourceweb_also_reported', $also );
 		$out['credited'] = true;
 	}
 	$text    = trim( preg_replace( '/\s+/', ' ', sanitize_textarea_field( $text ) ) );
@@ -63,13 +63,13 @@ function sourceweb_same_story_fold( $keep, $url, $publisher, $text = '', $model 
 		$before = (string) get_post_field( 'post_excerpt', $keep, 'raw' );
 		$now    = current_time( 'mysql' ); // the site's time zone
 		if ( '' !== $summary && $summary !== $before ) {
-			$hist   = array_values( array_filter( (array) get_post_meta( $keep, 'aw_summary_history', true ) ) );
+			$hist   = array_values( array_filter( (array) get_post_meta( $keep, 'sourceweb_summary_history', true ) ) );
 			$hist[] = array(
 				'summary' => $before,
 				'at'      => $now,
 				'url'     => $url,
 			);
-			update_post_meta( $keep, 'aw_summary_history', $hist );
+			update_post_meta( $keep, 'sourceweb_summary_history', $hist );
 			// Straight to the row: wp_update_post would move post_modified (the date never changes).
 			$wpdb->update( $wpdb->posts, array( 'post_excerpt' => $summary ), array( 'ID' => (int) $keep ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$out['rewritten'] = true;
@@ -77,7 +77,7 @@ function sourceweb_same_story_fold( $keep, $url, $publisher, $text = '', $model 
 				sourceweb_summary_store_entities( $keep ); // the names the new summary uses, for internal linking
 			}
 		}
-		$adds  = array_values( array_filter( (array) get_post_meta( $keep, 'aw_merge_additions', true ) ) );
+		$adds  = array_values( array_filter( (array) get_post_meta( $keep, 'sourceweb_merge_additions', true ) ) );
 		$entry = array(
 			'url'            => $url,
 			'publisher'      => $publisher,
@@ -92,12 +92,12 @@ function sourceweb_same_story_fold( $keep, $url, $publisher, $text = '', $model 
 		} else {
 			$adds[ $at ] = $entry; // the same report folded again (a rewrite of an earlier fold)
 		}
-		update_post_meta( $keep, 'aw_merge_additions', $adds );
+		update_post_meta( $keep, 'sourceweb_merge_additions', $adds );
 		$out['added'] = true;
 	}
 	if ( $out['credited'] || $out['added'] ) {
 		clean_post_cache( $keep ); // post_date and post_modified stay as they are
-		do_action( 'litespeed_purge_post', $keep ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core, another plugin, or the shared Kits set
+		do_action( 'litespeed_purge_post', $keep ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core or another plugin
 	}
 	return $out;
 }
@@ -118,8 +118,8 @@ function sourceweb_same_story_retire( $dup, $keep ) {
 			)
 		);
 	}
-	update_post_meta( $dup, 'aw_merged_into', $keep );
-	update_post_meta( $dup, 'aw_review', 'merged into #' . $keep . ' (same event) ' . wp_date( 'Y-m-d H:i' ) );
+	update_post_meta( $dup, 'sourceweb_merged_into', $keep );
+	update_post_meta( $dup, 'sourceweb_review', 'merged into #' . $keep . ' (same event) ' . wp_date( 'Y-m-d H:i' ) );
 	if ( function_exists( 'sourceweb_dupe_bump' ) ) {
 		sourceweb_dupe_bump(); // one more "same story" duplicate today, for the dashboard near-duplicates chart
 	}
@@ -133,7 +133,7 @@ function sourceweb_same_story_get( WP_REST_Request $req ) {
 	$id = (int) $req->get_param( 'id' );
 	$p  = get_post( $id );
 	if ( ! $p || ! in_array( $p->post_type, sourceweb_same_story_types(), true ) || 'trash' === $p->post_status ) {
-		return new WP_Error( 'aw_not_found', 'No such story', array( 'status' => 404 ) );
+		return new WP_Error( 'sourceweb_not_found', 'No such story', array( 'status' => 404 ) );
 	}
 	return new WP_REST_Response(
 		array(
@@ -142,14 +142,14 @@ function sourceweb_same_story_get( WP_REST_Request $req ) {
 			'status'     => $p->post_status,
 			'title'      => html_entity_decode( get_the_title( $id ), ENT_QUOTES ),
 			'summary'    => wp_strip_all_tags( $p->post_excerpt ),
-			'source_url' => (string) get_post_meta( $id, 'aw_source_url', true ),
+			'source_url' => (string) get_post_meta( $id, 'sourceweb_source_url', true ),
 			// The report's publication date: a summary may not give it as the event date (owner, 15 Oct 2026).
-			'source_date' => (string) get_post_meta( $id, 'aw_source_date', true ),
+			'source_date' => (string) get_post_meta( $id, 'sourceweb_source_date', true ),
 			'date'       => get_the_date( 'Y-m-d', $id ),
-			'publisher'  => (string) get_post_meta( $id, 'aw_source_name', true ),
-			'merged'     => (int) get_post_meta( $id, 'aw_merged_into', true ),
-			'also'       => array_values( wp_list_pluck( array_filter( (array) get_post_meta( $id, 'aw_also_reported', true ) ), 'url' ) ),
-			'additions'  => array_values( array_filter( (array) get_post_meta( $id, 'aw_merge_additions', true ) ) ),
+			'publisher'  => (string) get_post_meta( $id, 'sourceweb_source_name', true ),
+			'merged'     => (int) get_post_meta( $id, 'sourceweb_merged_into', true ),
+			'also'       => array_values( wp_list_pluck( array_filter( (array) get_post_meta( $id, 'sourceweb_also_reported', true ) ), 'url' ) ),
+			'additions'  => array_values( array_filter( (array) get_post_meta( $id, 'sourceweb_merge_additions', true ) ) ),
 		)
 	);
 }
@@ -159,11 +159,11 @@ function sourceweb_same_story_post( WP_REST_Request $req ) {
 	$keep = (int) $req->get_param( 'keep_id' );
 	$p    = get_post( $keep );
 	if ( ! $p || ! in_array( $p->post_type, sourceweb_same_story_types(), true ) || 'trash' === $p->post_status ) {
-		return new WP_Error( 'aw_not_found', 'No such story', array( 'status' => 404 ) );
+		return new WP_Error( 'sourceweb_not_found', 'No such story', array( 'status' => 404 ) );
 	}
 	$dup = (int) $req->get_param( 'dup_id' );
 	if ( $dup && ( $dup === $keep || ! in_array( get_post_type( $dup ), sourceweb_same_story_types(), true ) ) ) {
-		return new WP_Error( 'aw_bad_dup', 'Bad duplicate', array( 'status' => 400 ) );
+		return new WP_Error( 'sourceweb_bad_dup', 'Bad duplicate', array( 'status' => 400 ) );
 	}
 	$res = sourceweb_same_story_fold( $keep, (string) $req->get_param( 'source_url' ), (string) $req->get_param( 'publisher' ), (string) $req->get_param( 'added_text' ), (string) $req->get_param( 'model' ), (string) $req->get_param( 'summary' ) );
 	if ( $dup ) {
@@ -177,7 +177,7 @@ add_action(
 	function () {
 		$can = 'sourceweb_ingest_can';
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/same-story',
 			array(
 				array(

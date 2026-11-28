@@ -3,16 +3,16 @@
  * Sourcing restructure, phase 1 (owner, 25 Oct 2026): the Sources model as plain functions over the stored arrays, with
  * no WordPress calls, so tests/run.php checks them without WordPress (owner rule: no local WordPress or MySQL).
  *
- * - Every feed and code-read source belongs to a publisher host (aw_sources.sources[].host). A Google News search
- *   limited to one site (site:livelaw.in ...) belongs to that site (owner's decision 2); an open-web search to
+ * - Every feed and code-read source belongs to a publisher host (sourceweb_sources.sources[].host). A Google News search
+ *   limited to one site (site:news.example.com ...) belongs to that site (owner's decision 2); an open-web search to
  *   news.google.com.
  * - The relay switch lives on the publisher record (sourceweb_publishers[host].relay). A host that is not a publisher but must
- *   be relayed (ccsea.gov.in) gets a record with kind=relay, as icon-only hosts have kind=directory-source.
+ *   be relayed (agency.example.gov) gets a record with kind=relay, as icon-only hosts have kind=directory-source.
  * - The relay allow list is built from the switches (sourceweb_src_relay_hosts_from_pubs), once phase 1 is migrated.
- * - The keyword matcher (sourceweb_match_term) is the workers' aw_workers/matcher.py; both repositories test the same cases
+ * - The keyword matcher (sourceweb_match_term) is the workers' sourceweb_workers/matcher.py; both repositories test the same cases
  *   (tests/fixtures/match_cases.json).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,7 +45,7 @@ function sourceweb_src_url_host( $url ) {
 }
 
 /**
- * The one site a Google News search is limited to (site:livelaw.in ...), or '' (open web, several sites, not a search).
+ * The one site a Google News search is limited to (site:news.example.com ...), or '' (open web, several sites, not a search).
  *
  * @param string $url Feed URL.
  * @return string
@@ -64,7 +64,7 @@ function sourceweb_src_search_site( $url ) {
  * The publisher host a source belongs to: its stored host, else the one site its Google News search is limited to,
  * else its URL's host.
  *
- * @param array $s Source (aw_sources.sources entry).
+ * @param array $s Source (sourceweb_sources.sources entry).
  * @return string
  */
 function sourceweb_src_source_host( array $s ) {
@@ -107,9 +107,9 @@ function sourceweb_src_host_in( $host, array $list ) {
 }
 
 /**
- * The relay allow list of before phase 1: aw_sources.relay_hosts when it was saved, else the built-in list.
+ * The relay allow list of before phase 1: sourceweb_sources.relay_hosts when it was saved, else the built-in list.
  *
- * @param array    $sources_option aw_sources.
+ * @param array    $sources_option sourceweb_sources.
  * @param string[] $default        The built-in list (sourceweb_relay_default_hosts()).
  * @return string[]
  */
@@ -227,7 +227,7 @@ function sourceweb_src_log_value( $v ) {
  * (sourceweb_src_relay_map()).
  *
  * @param array    $pubs    sourceweb_publishers.
- * @param array    $sources aw_sources.sources.
+ * @param array    $sources sourceweb_sources.sources.
  * @param string[] $relay   The relay allow list before (stored relay_hosts or the built-in list).
  * @param string   $today   Y-m-d, for a new record's first-seen date.
  * @param array    $map     Host => host to switch on instead.
@@ -297,7 +297,7 @@ function sourceweb_src_phase1_plan( array $pubs, array $sources, array $relay, $
  * one (a host set by hand before it stays).
  *
  * @param array         $pubs    sourceweb_publishers now.
- * @param array         $sources aw_sources.sources now.
+ * @param array         $sources sourceweb_sources.sources now.
  * @param string[]|null $hosted  Ids of the sources the migration gave a host (null: every source).
  * @return array{pubs: array, sources: array, unflagged: string[], removed: string[]}
  */
@@ -332,9 +332,9 @@ function sourceweb_src_phase1_undo( array $pubs, array $sources, $hosted = null 
  * differences. Everything the migration changed on purpose is listed as planned.
  *
  * @param array    $bk_pubs      sourceweb_publishers in the backup.
- * @param array    $bk_sources   aw_sources.sources in the backup.
+ * @param array    $bk_sources   sourceweb_sources.sources in the backup.
  * @param array    $pubs         sourceweb_publishers now.
- * @param array    $sources      aw_sources.sources now.
+ * @param array    $sources      sourceweb_sources.sources now.
  * @param string[] $relay_before Relay allow list before.
  * @param string[] $relay_after  Relay allow list now.
  * @param array    $relay_log    sourceweb_relay_log rows.
@@ -482,7 +482,7 @@ function sourceweb_src_sources_v2( array $v1, array $relay ) {
 }
 
 /**
- * Does the text contain the keyword? The shared matcher (the workers' aw_workers/matcher.py): Latin words and phrases
+ * Does the text contain the keyword? The shared matcher (the workers' sourceweb_workers/matcher.py): Latin words and phrases
  * match whole words with a plural (s/es) allowed, a trailing * matches the start of a word, other scripts (Hindi)
  * match as substrings; case and repeated spaces do not matter.
  *

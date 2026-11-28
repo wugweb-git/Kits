@@ -9,9 +9,9 @@
  * - overrides for a registry worker: name, what, group, late_after_h (present = overridden; null = never late);
  * - Planned workers (planned => true): ID, name, what, group, schedule wanted (words), late_after_h. They show
  *   "Not built yet" until a workflow with that ID reports a run, and never raise an alert.
- * Option aw_workers_groups adds groups to SOURCEWEB_WORKER_GROUPS (slug => [label, dashicon]).
+ * Option sourceweb_workers_groups adds groups to SOURCEWEB_WORKER_GROUPS (slug => [label, dashicon]).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,7 +50,7 @@ function sourceweb_worker_id( $file ) {
 /** Groups: slug => [label, dashicon]. */
 function sourceweb_worker_group_defs() {
 	$extra = array();
-	foreach ( (array) get_option( 'aw_workers_groups', array() ) as $slug => $g ) {
+	foreach ( (array) get_option( 'sourceweb_workers_groups', array() ) as $slug => $g ) {
 		if ( is_array( $g ) && ! empty( $g[0] ) ) {
 			$extra[ sanitize_key( $slug ) ] = array( (string) $g[0], (string) ( $g[1] ?? 'admin-generic' ) );
 		}
@@ -60,7 +60,7 @@ function sourceweb_worker_group_defs() {
 
 /** Saved overrides and Planned workers. */
 function sourceweb_workers_meta() {
-	return (array) get_option( 'aw_workers_meta', array() );
+	return (array) get_option( 'sourceweb_workers_meta', array() );
 }
 
 /**
@@ -72,7 +72,7 @@ function sourceweb_workers_all() {
 	static $memo = null;
 	static $memo_key = '';
 	$meta = sourceweb_workers_meta();
-	$key  = md5( wp_json_encode( $meta ) . wp_json_encode( get_option( 'aw_workers_groups', array() ) ) );
+	$key  = md5( wp_json_encode( $meta ) . wp_json_encode( get_option( 'sourceweb_workers_groups', array() ) ) );
 	if ( null !== $memo && $memo_key === $key ) {
 		return $memo;
 	}

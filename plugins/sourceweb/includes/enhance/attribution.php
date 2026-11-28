@@ -2,16 +2,13 @@
 /**
  * News attribution, Google News pattern.
  *
- * - [aw_source_row]          favicon (16px) + publisher name, plain text, for cards (the card itself is the link).
- * - [aw_source_row link="1"] the same row on the item page, linked to the original (new tab, noopener nofollow).
+ * - [sourceweb_source_row]          favicon (16px) + publisher name, plain text, for cards (the card itself is the link).
+ * - [sourceweb_source_row link="1"] the same row on the item page, linked to the original (new tab, noopener nofollow).
  * - Relative time ("3 hours ago", then the date after a week) on news card dates.
  * - Favicons fetched once per publisher host into the media library by a cron job; letter fallback until then.
- * - News and legal slugs never end with the publisher (e.g. -bollyspice-com); old URLs 301 via WordPress's old-slug redirect.
+ * - News and legal slugs never end with the publisher (e.g. -example-com); old URLs 301 via WordPress's old-slug redirect.
  *
- * Moved from Kits Core on 18 Nov 2026 with the same shortcode, filters, meta keys, option and scheduled event; the
- * functions are named sourceweb_* and keep their aw_* names as aliases (end of this file).
- *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,17 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * A source meta value, dual-read through the rename: the new kits_source_* key, falling back to the legacy
- * aw_source_* key that the sourcing ingest (workers repo, out of scope) still writes. Drop the fallback once the
- * workers write the new key.
+ * A source meta value (sourceweb_source_url, _name or _date).
  *
  * @param int    $id    Post ID.
  * @param string $field url|name|date.
  * @return string
  */
 function sourceweb_source_meta( $id, $field ) {
-	$v = (string) get_post_meta( $id, 'kits_source_' . $field, true );
-	return '' !== $v ? $v : (string) get_post_meta( $id, 'aw_source_' . $field, true );
+	return (string) get_post_meta( $id, 'sourceweb_source_' . $field, true );
 }
 
 /**
@@ -72,18 +66,18 @@ function sourceweb_source_row_html( $id, $link = false ) {
 	}
 	$icon = $host ? sourceweb_favicon_url( $host ) : '';
 	$mark = $icon
-		? '<img class="kit-src-icon aw-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' // the name is printed beside it (kit-src-name), so the icon is decorative
-		: '<span class="kit-src-icon kit-src-icon--letter aw-src-icon aw-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
+		? '<img class="kit-src-icon sourceweb-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' // the name is printed beside it (kit-src-name), so the icon is decorative
+		: '<span class="kit-src-icon kit-src-icon--letter sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
 	$url  = (string) sourceweb_source_meta( $id, 'url' );
-	$text = '<span class="kit-src-name aw-src-name">' . esc_html( $name ) . '</span>';
+	$text = '<span class="kit-src-name sourceweb-src-name">' . esc_html( $name ) . '</span>';
 	if ( $link && $url ) {
-		return '<p class="kit-src kit-src--link aw-src aw-src--link"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener nofollow">' . $mark . $text . '</a></p>';
+		return '<p class="kit-src kit-src--link sourceweb-src sourceweb-src--link"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener nofollow">' . $mark . $text . '</a></p>';
 	}
-	return '<p class="kit-src aw-src">' . $mark . $text . '</p>';
+	return '<p class="kit-src sourceweb-src">' . $mark . $text . '</p>';
 }
 
 add_shortcode(
-	'aw_source_row',
+	'sourceweb_source_row',
 	function ( $atts ) {
 		$a = shortcode_atts( array( 'link' => '0' ), $atts );
 		return sourceweb_source_row_html( (int) get_the_ID(), '1' === (string) $a['link'] );
@@ -123,7 +117,7 @@ function sourceweb_rel_time_html( $id ) {
 	}
 	$src   = (string) sourceweb_source_meta( $id, 'date' );
 	$exact = ! $src || wp_date( 'Y-m-d', (int) get_post_time( 'U', true, $id ) ) === $src; // only the date is known otherwise
-	return '<time class="aw-rel-time" datetime="' . esc_attr( $exact ? gmdate( 'c', $ts ) : $src ) . '" title="' . esc_attr( wp_date( $exact ? get_option( 'date_format' ) . ', ' . get_option( 'time_format' ) : (string) get_option( 'date_format' ), $ts ) ) . '">' . esc_html( $label ) . '</time>';
+	return '<time class="sourceweb-rel-time" datetime="' . esc_attr( $exact ? gmdate( 'c', $ts ) : $src ) . '" title="' . esc_attr( wp_date( $exact ? get_option( 'date_format' ) . ', ' . get_option( 'time_format' ) : (string) get_option( 'date_format' ), $ts ) ) . '">' . esc_html( $label ) . '</time>';
 }
 
 // News card dates (core post-date block inside query loops) use relative time.
@@ -134,7 +128,7 @@ add_filter(
 		if ( ! $id || sourceweb_news_type() !== get_post_type( $id ) || ( is_singular() && get_queried_object_id() === $id ) ) {
 			return $html;
 		}
-		return '<div class="wp-block-post-date kit-meta-item kit-meta-item--time aw-card-time">' . sourceweb_rel_time_html( $id ) . '</div>';
+		return '<div class="wp-block-post-date kit-meta-item kit-meta-item--time sourceweb-card-time">' . sourceweb_rel_time_html( $id ) . '</div>';
 	},
 	20,
 	3
@@ -145,21 +139,20 @@ add_filter(
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_fetch_favicons' ) ) {
-			wp_schedule_event( time() + 60, 'hourly', 'aw_fetch_favicons' );
+		if ( ! wp_next_scheduled( 'sourceweb_fetch_favicons' ) ) {
+			wp_schedule_event( time() + 60, 'hourly', 'sourceweb_fetch_favicons' );
 		}
 	}
 );
 
-add_action( 'aw_fetch_favicons', 'sourceweb_fetch_favicons_run' ); // the hourly favicon run; a cross-plugin hook (InsightWeb's referrer icons listen on it and book it too) and already booked on live, so it keeps its name
+add_action( 'sourceweb_fetch_favicons', 'sourceweb_fetch_favicons_run' ); // the hourly favicon run; a cross-plugin hook (InsightWeb's referrer icons listen on it and book it too) and already booked on live, so it keeps its name
 
 // Switched off: the favicon run comes off (booked again on the next request after it is switched back on, or by
 // InsightWeb's referrer icons while InsightWeb is active).
-$sourceweb_deact_file = file_exists( dirname( __DIR__, 2 ) . '/sourceweb.php' ) ? dirname( __DIR__, 2 ) . '/sourceweb.php' : dirname( __DIR__, 2 ) . '/aw-sourcing.php';
 register_deactivation_hook(
-	$sourceweb_deact_file,
+	SOURCEWEB_FILE,
 	function () {
-		wp_unschedule_hook( 'aw_fetch_favicons' );
+		wp_unschedule_hook( 'sourceweb_fetch_favicons' );
 	}
 );
 
@@ -233,7 +226,7 @@ function sourceweb_fetch_favicons_run() {
 			$ext = array( 'image/png' => 'png', 'image/x-icon' => 'ico', 'image/vnd.microsoft.icon' => 'ico', 'image/jpeg' => 'jpg', 'image/gif' => 'gif', 'image/webp' => 'webp' )[ $type ] ?? 'png';
 			$id  = media_handle_sideload( array( 'name' => 'favicon-' . sanitize_title( $host ) . '.' . $ext, 'tmp_name' => $tmp ), 0, 'Favicon: ' . $host );
 			if ( ! is_wp_error( $id ) ) {
-				update_post_meta( $id, '_aw_favicon_host', $host );
+				update_post_meta( $id, '_sourceweb_favicon_host', $host );
 				$att = (int) $id;
 				break;
 			}
@@ -280,16 +273,6 @@ function sourceweb_clean_news_slug( $slug, $id ) {
 	return $slug;
 }
 
-// Kits Core's slug for items published without one (slugs.php): the same rule.
-add_filter(
-	'kits_publish_slug_base',
-	function ( $base, $post ) {
-		return in_array( $post->post_type, sourceweb_sourced_types(), true ) ? sourceweb_clean_news_slug( $base, $post->ID ) : $base;
-	},
-	10,
-	2
-);
-
 // New items: strip the publisher when the slug is created at publish time.
 add_filter(
 	'wp_insert_post_data',
@@ -313,5 +296,4 @@ function sourceweb_news_type() {
 	return (string) reset( $t );
 }
 
-/* ---------- The old names (the site core plugin, InsightWeb and SourceWeb's own files still call them) ---------- */
 

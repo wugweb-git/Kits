@@ -40,7 +40,7 @@
  *
  * Keys never go out: a key is its id (a hash) and its last 4 characters.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

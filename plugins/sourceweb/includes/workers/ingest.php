@@ -2,7 +2,7 @@
 /**
  * Ingest endpoint for the sourcing workers.
  *
- * POST /wp-json/aw/v1/ingest  (Application Password auth, user needs edit_posts)
+ * POST /wp-json/sourceweb/v1/ingest  (Application Password auth, user needs edit_posts)
  * Everything lands as "pending" (Pending Review). Nothing is ever auto-published.
  * Terms (categories and tags from the section's lists, source_type, city) are only assigned if they already exist;
  * unknown ones are skipped and returned in "ignored_terms".
@@ -17,7 +17,7 @@
  *   "listing": { "phone": "", "whatsapp": "", "email": "", "website": "", "area": "", "services": "" }
  * }
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,7 +41,7 @@ function sourceweb_find_by_source( $post_type, $url ) {
 			'post_type'      => sourceweb_is_type( $post_type, 'listing' ) ? $post_type : sourceweb_item_types(),
 			// Trash included (12 Oct 2026): a trashed item must not come back as new if the workers' memory is lost.
 			'post_status'    => array( 'publish', 'pending', 'draft', 'private', 'future', 'trash' ),
-			'meta_key'       => 'aw_source_url', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- needed here and bounded; see the surrounding code.
+			'meta_key'       => 'sourceweb_source_url', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- needed here and bounded; see the surrounding code.
 			'meta_value'     => $url, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- needed here and bounded; see the surrounding code.
 			'fields'         => 'ids',
 			'posts_per_page' => 1,
@@ -61,7 +61,7 @@ function sourceweb_find_by_source( $post_type, $url ) {
 		array(
 			'post_type'      => sourceweb_item_types(),
 			'post_status'    => array( 'publish', 'pending', 'draft', 'private', 'future', 'trash' ),
-			'meta_key'       => 'aw_source_url', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- needed here and bounded; see the surrounding code.
+			'meta_key'       => 'sourceweb_source_url', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- needed here and bounded; see the surrounding code.
 			'meta_value'     => '^https?://([a-z0-9-]+\\.)*' . preg_quote( $rel['host'] ) . '/.*[?&]' . preg_replace_callback( '/[a-z]/i', static fn( $c ) => '[' . strtoupper( $c[0] ) . strtolower( $c[0] ) . ']', $rel['id_param'] ) . '=' . $prid . '([^0-9]|$)', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- needed here and bounded; see the surrounding code.
 			'meta_compare'   => 'REGEXP',
 			'fields'         => 'ids',
@@ -118,7 +118,7 @@ function sourceweb_legal_by_number( $number ) {
 	if ( '' === sourceweb_type( 'library' ) ) {
 		return 0; // no Library type on this site
 	}
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = %s AND p.post_status <> 'trash' WHERE m.meta_key = 'aw_legal_number' AND m.meta_value LIKE %s", sourceweb_type( 'library' ), '%' . $wpdb->esc_like( $d[1] ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = %s AND p.post_status <> 'trash' WHERE m.meta_key = 'sourceweb_legal_number' AND m.meta_value LIKE %s", sourceweb_type( 'library' ), '%' . $wpdb->esc_like( $d[1] ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	foreach ( (array) $rows as $r ) {
 		if ( strtoupper( preg_replace( '/[^0-9A-Z]/i', '', (string) $r->meta_value ) ) === $key ) {
 			return (int) $r->post_id;
@@ -134,8 +134,8 @@ function sourceweb_legal_by_number( $number ) {
  * @return WP_REST_Response|WP_Error
  */
 function sourceweb_ingest( WP_REST_Request $req ) {
-	if ( 'press' === $req->get_param( 'type' ) && function_exists( 'aw_press_ingest' ) ) {
-		return aw_press_ingest( $req ); // coverage of the site found by the press-discovery worker: drafts to review
+	if ( 'press' === $req->get_param( 'type' ) && function_exists( 'sourceweb_press_ingest' ) ) {
+		return sourceweb_press_ingest( $req ); // coverage of the site found by the press-discovery worker: drafts to review
 	}
 	// The worker's kind of item => the role the site gives a content type (post-type-roles.php); research is WordPress's own post.
 	$roles = array(
@@ -146,12 +146,12 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	);
 	$kind  = (string) $req->get_param( 'type' );
 	if ( ! isset( $roles[ $kind ] ) && 'research' !== $kind ) {
-		return new WP_Error( 'aw_bad_type', 'type must be news, legal, research, listing or opportunity', array( 'status' => 400 ) );
+		return new WP_Error( 'sourceweb_bad_type', 'type must be news, legal, research, listing or opportunity', array( 'status' => 400 ) );
 	}
 	$type = 'research' === $kind ? 'post' : sourceweb_type( $roles[ $kind ] ); // Resources; tagged Research below
-	// This plugin does not register the News, Library, Directory or Opportunity types (the site's core plugin or DirectoryWeb do): a site without the type gets a clear answer, not an insert into a type that is not there.
+	// This plugin does not register the News, Library, Directory or Opportunity types (a site's own plugin or DirectoryWeb do): a site without the type gets a clear answer, not an insert into a type that is not there.
 	if ( '' === $type || ! post_type_exists( $type ) ) {
-		return new WP_Error( 'aw_type_missing', 'This site has no content type for that kind of item (' . $kind . ').', array( 'status' => 422 ) );
+		return new WP_Error( 'sourceweb_type_missing', 'This site has no content type for that kind of item (' . $kind . ').', array( 'status' => 422 ) );
 	}
 	$is_listing     = sourceweb_is_type( $type, 'listing' );
 	$is_library     = sourceweb_is_type( $type, 'library' );
@@ -169,10 +169,10 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	$source_url = esc_url_raw( (string) $req->get_param( 'source_url' ) );
 
 	if ( '' === $title ) {
-		return new WP_Error( 'aw_no_title', 'title is required', array( 'status' => 400 ) );
+		return new WP_Error( 'sourceweb_no_title', 'title is required', array( 'status' => 400 ) );
 	}
 	if ( ! $is_listing && '' === $source_url ) {
-		return new WP_Error( 'aw_no_source', 'source_url is required for cards', array( 'status' => 400 ) );
+		return new WP_Error( 'sourceweb_no_source', 'source_url is required for cards', array( 'status' => 400 ) );
 	}
 
 	$existing = sourceweb_find_by_source( $type, $source_url );
@@ -180,7 +180,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		return new WP_REST_Response( array( 'status' => 'duplicate', 'id' => $existing ), 200 );
 	}
 	// A Gazette notification we already hold under the same number (G.S.R. / S.O. ...(E)), whatever its title or source
-	// (owner, 16 Oct 2026: the draft lab animal rules came in twice, from the Gazette and from CCSEA).
+	// (the same draft rules can come in twice, from the Gazette and from the agency).
 	$number = sanitize_text_field( (string) $req->get_param( 'legal_number' ) );
 	if ( $is_library && '' !== $number ) {
 		$held = sourceweb_legal_by_number( $number );
@@ -220,7 +220,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	// Backfill (owner, 9 Oct 2026): older items for review only — never before the floor, never published or merged here.
 	$backfill = (bool) $req->get_param( 'backfill' );
 	if ( $backfill ) {
-		$floor = (string) get_option( 'aw_backfill_floor', '2025-11-01' );
+		$floor = (string) get_option( 'sourceweb_backfill_floor', '2025-11-01' );
 		$day   = substr( (string) $req->get_param( 'source_date' ), 0, 10 );
 		if ( $is_opportunity || ( $day && $day < $floor ) ) {
 			return new WP_REST_Response( array( 'status' => 'filtered' ), 200 );
@@ -237,7 +237,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	);
 	$target_type = function_exists( 'sourceweb_place_post_type' ) ? sourceweb_place_post_type( $type, $place_item ) : $type; // the place's type; the item's own when no route is set (places/places.php)
 	if ( ! post_type_exists( $target_type ) ) {
-		return new WP_Error( 'aw_type_missing', 'This site has no content type "' . $target_type . '" for that kind of item.', array( 'status' => 422 ) );
+		return new WP_Error( 'sourceweb_type_missing', 'This site has no content type "' . $target_type . '" for that kind of item.', array( 'status' => 422 ) );
 	}
 	$post_id    = wp_insert_post(
 		array(
@@ -257,19 +257,19 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		return $post_id;
 	}
 
-	update_post_meta( $post_id, 'aw_source_url', $source_url );
+	update_post_meta( $post_id, 'sourceweb_source_url', $source_url );
 	// Which source or search brought it in, and when (owner, 24 Oct 2026: per-keyword figures in Search Insights).
 	// post_date becomes the source's date on publish, so the arrival time is kept apart.
 	$feed = sanitize_text_field( (string) $req->get_param( 'feed' ) );
 	if ( '' !== $feed ) {
-		update_post_meta( $post_id, 'aw_feed', $feed );
+		update_post_meta( $post_id, 'sourceweb_feed', $feed );
 	}
-	update_post_meta( $post_id, 'aw_ingested_at', time() );
+	update_post_meta( $post_id, 'sourceweb_ingested_at', time() );
 	if ( function_exists( 'sourceweb_relevance_store' ) ) {
 		sourceweb_relevance_store( $post_id, $req->get_param( 'relevance' ) ); // the workers' relevance verdict
 	}
 	if ( $legal_flag ) {
-		update_post_meta( $post_id, 'aw_legal_review_flag', 1 );
+		update_post_meta( $post_id, 'sourceweb_legal_review_flag', 1 );
 	}
 	$hold = sanitize_text_field( (string) $req->get_param( 'hold' ) );
 	// A research item needs its own headline (three-field model: study title in Sources, headline, SEO title; owner
@@ -281,12 +281,12 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		$hold = trim( $hold . '; no headline (the paper\'s own title would be published as the headline)', '; ' );
 	}
 	if ( '' !== $hold ) { // the workers' topic rule, a research doubt or a missing headline: a person decides
-		update_post_meta( $post_id, 'aw_hold', $hold );
+		update_post_meta( $post_id, 'sourceweb_hold', $hold );
 	}
-	update_post_meta( $post_id, 'aw_source_name', sanitize_text_field( (string) $req->get_param( 'source_name' ) ) );
-	$source_date = sourceweb_sanitize_meta( (string) $req->get_param( 'source_date' ), 'aw_source_date' );
+	update_post_meta( $post_id, 'sourceweb_source_name', sanitize_text_field( (string) $req->get_param( 'source_name' ) ) );
+	$source_date = sourceweb_sanitize_meta( (string) $req->get_param( 'source_date' ), 'sourceweb_source_date' );
 	// A document dated in its own title ("Circular dated 05.06.2024") keeps that date when the source gave none or only
-	// the day it was fetched (14 Nov 2026: 19 AWBI circulars showed "5 minutes ago" in the Library).
+	// the day it was fetched (circulars once showed "5 minutes ago" in the Library).
 	if ( ( '' === $source_date || wp_date( 'Y-m-d' ) === $source_date )
 		&& preg_match( '/\b(\d{1,2})[.\/-](\d{1,2})[.\/-](20\d\d)\b/', $title, $m )
 		&& checkdate( (int) $m[2], (int) $m[1], (int) $m[3] ) ) {
@@ -299,17 +299,17 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		// Every News item carries a sort date (audit item 2, owner 25 Oct 2026): no date from the source = the day it came in.
 		$source_date = wp_date( 'Y-m-d' );
 	}
-	update_post_meta( $post_id, 'aw_source_date', $source_date );
+	update_post_meta( $post_id, 'sourceweb_source_date', $source_date );
 	$image = esc_url_raw( (string) $req->get_param( 'image_url' ) );
 	if ( $image && preg_match( '#^https://#', $image ) ) {
-		update_post_meta( $post_id, 'aw_source_image', $image ); // Linked, never downloaded.
+		update_post_meta( $post_id, 'sourceweb_source_image', $image ); // Linked, never downloaded.
 	}
 
 	$ignored = array();
 
 	// Categories: only those the item's section uses (Sourcing → Sections).
 	$cats    = array_values( array_unique( array_map( 'sanitize_title', array_filter( (array) $req->get_param( 'categories' ), 'is_scalar' ) ) ) );
-	$allowed = function_exists( 'aw_section_categories' ) ? aw_section_categories( $type ) : $cats;
+	$allowed = function_exists( 'sourceweb_section_categories' ) ? sourceweb_section_categories( $type ) : $cats;
 	foreach ( array_diff( $cats, $allowed ) as $bad ) {
 		$ignored[] = 'category: ' . $bad;
 	}
@@ -350,19 +350,19 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	}
 
 	if ( $is_opportunity ) {
-		update_post_meta( $post_id, 'aw_org_name', sanitize_text_field( (string) $req->get_param( 'org_name' ) ) );
+		update_post_meta( $post_id, 'sourceweb_org_name', sanitize_text_field( (string) $req->get_param( 'org_name' ) ) );
 		sourceweb_link_opportunity_org( $post_id );
-		update_post_meta( $post_id, 'aw_apply_url', $source_url );
-		$deadline = sourceweb_sanitize_meta( (string) $req->get_param( 'deadline' ), 'aw_deadline' );
+		update_post_meta( $post_id, 'sourceweb_apply_url', $source_url );
+		$deadline = sourceweb_sanitize_meta( (string) $req->get_param( 'deadline' ), 'sourceweb_deadline' );
 		if ( $deadline ) {
-			update_post_meta( $post_id, 'aw_deadline', $deadline );
+			update_post_meta( $post_id, 'sourceweb_deadline', $deadline );
 		}
 		// Employment type only as the source states it ("Type: Full time"); nothing is guessed (meta.php keeps Google's values).
-		$emp = sourceweb_sanitize_meta( (string) $req->get_param( 'employment_type' ), 'aw_employment_type' );
+		$emp = sourceweb_sanitize_meta( (string) $req->get_param( 'employment_type' ), 'sourceweb_employment_type' );
 		if ( $emp ) {
-			update_post_meta( $post_id, 'aw_employment_type', $emp );
+			update_post_meta( $post_id, 'sourceweb_employment_type', $emp );
 		}
-		// Place as published ("Pune/Hyderabad", "Bhopal, Madhya Pradesh"): every part that names an LGD state or district.
+		// Place as published ("CityA/CityB", "CityC, State D"): every part that names an LGD state or district.
 		$places = directoryweb_places_from_text( (string) $req->get_param( 'place' ) );
 		if ( $places ) {
 			directoryweb_set_item_places( $post_id, $places );
@@ -373,7 +373,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		$l = (array) $req->get_param( 'listing' );
 		foreach ( array( 'email', 'website', 'area', 'services' ) as $f ) {
 			if ( isset( $l[ $f ] ) ) {
-				update_post_meta( $post_id, 'aw_' . $f, sourceweb_sanitize_meta( $l[ $f ], 'aw_' . $f ) );
+				update_post_meta( $post_id, 'sourceweb_' . $f, sourceweb_sanitize_meta( $l[ $f ], 'sourceweb_' . $f ) );
 			}
 		}
 		// Phone and WhatsApp go into the Phone numbers list (one row, marked WhatsApp, when they are the same number).
@@ -381,13 +381,13 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 			directoryweb_listing_put_phone( $post_id, (string) ( $l['phone'] ?? '' ), (string) ( $l['whatsapp'] ?? '' ) );
 		} else {
 			if ( ! empty( $l['phone'] ) ) {
-				update_post_meta( $post_id, 'aw_phone', sanitize_text_field( (string) $l['phone'] ) );
+				update_post_meta( $post_id, 'directoryweb_phone', sanitize_text_field( (string) $l['phone'] ) );
 			}
 			if ( ! empty( $l['whatsapp'] ) ) {
-				update_post_meta( $post_id, 'aw_whatsapp', sanitize_text_field( (string) $l['whatsapp'] ) );
+				update_post_meta( $post_id, 'directoryweb_whatsapp', sanitize_text_field( (string) $l['whatsapp'] ) );
 			}
 		}
-		update_post_meta( $post_id, 'aw_verified', false ); // Imports are never verified.
+		update_post_meta( $post_id, 'directoryweb_verified', false ); // Imports are never verified.
 	}
 
 	if ( $is_library && function_exists( 'sourceweb_mirror_gov_pdf' ) ) {
@@ -400,12 +400,12 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		$tags[] = 'research';
 	}
 	// Tags: only those the item's section uses (Sourcing → Sections); unknown ones are ignored.
-	$allowed = function_exists( 'aw_section_tags' ) ? aw_section_tags( $type ) : array();
+	$allowed = function_exists( 'sourceweb_section_tags' ) ? sourceweb_section_tags( $type ) : array();
 	$tags    = array_values( array_unique( array_map( 'sanitize_title', array_filter( $tags, 'is_scalar' ) ) ) );
 	// A campaign is not a tag (owner, 20 Oct 2026): campaign-* slugs file the item under its campaign (campaign-links.php).
 	$camp = array_values( array_filter( $tags, fn( $t ) => 0 === strpos( $t, 'campaign-' ) ) );
-	if ( $camp && function_exists( 'aw_set_campaign_links' ) ) {
-		aw_set_campaign_links( $post_id, $camp );
+	if ( $camp && function_exists( 'sourceweb_set_campaign_links' ) ) {
+		sourceweb_set_campaign_links( $post_id, $camp );
 	}
 	$tags = array_values( array_diff( $tags, $camp ) );
 	foreach ( array_diff( $tags, $allowed, array( 'research' ) ) as $bad ) {
@@ -414,23 +414,23 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	if ( array_intersect( $tags, $allowed ) ) {
 		sourceweb_assign_existing_terms( $post_id, array_values( array_intersect( $tags, $allowed ) ), 'post_tag', $ignored );
 	}
-	if ( 'research' === $req->get_param( 'type' ) ) { // always, whatever the section's allowed tags: aw/v1/exists finds papers by it
+	if ( 'research' === $req->get_param( 'type' ) ) { // always, whatever the section's allowed tags: sourceweb/v1/exists finds papers by it
 		wp_set_object_terms( $post_id, 'research', 'post_tag', true );
 	}
 	// A summary below its section's minimum after the workers' fallback (source re-read, other coverage merged) is
 	// published like any other (owner, 15 Oct 2026); it is marked so a later rewrite pass can find it.
 	if ( $req->get_param( 'title_flag' ) ) { // the worker kept the headline as published: its sentence-case version changed more than letter case (owner, 20 Oct 2026)
-		update_post_meta( $post_id, 'aw_title_case_flag', sanitize_text_field( (string) $req->get_param( 'title_flag' ) ) );
+		update_post_meta( $post_id, 'sourceweb_title_case_flag', sanitize_text_field( (string) $req->get_param( 'title_flag' ) ) );
 	}
 	if ( $req->get_param( 'summary_short' ) ) {
-		update_post_meta( $post_id, 'aw_summary_short', current_time( 'Y-m-d' ) );
+		update_post_meta( $post_id, 'sourceweb_summary_short', current_time( 'Y-m-d' ) );
 	}
 	// A research paper's credit (research-citation.php): authors and journal from the worker, else from doi.org later.
 	if ( 'research' === $req->get_param( 'type' ) && function_exists( 'sourceweb_research_save_citation' ) ) {
 		sourceweb_research_save_citation( $post_id, (array) $req->get_param( 'authors' ), (string) ( $req->get_param( 'journal' ) ?: $req->get_param( 'source_name' ) ) );
 		sourceweb_research_save_study_title( $post_id, (string) $req->get_param( 'study_title' ) ); // the paper's own title; the post title is the headline
-		if ( ! get_post_meta( $post_id, 'aw_authors', true ) || '' === sourceweb_research_study_title( $post_id ) ) {
-			wp_schedule_single_event( time() + 60, 'aw_research_citation', array( $post_id ) );
+		if ( ! get_post_meta( $post_id, 'sourceweb_authors', true ) || '' === sourceweb_research_study_title( $post_id ) ) {
+			wp_schedule_single_event( time() + 60, 'sourceweb_research_citation', array( $post_id ) );
 		}
 		// The headline's SEO title and focus keyphrase (research_titles.py), stored as written so Rank Math shows them.
 		$seo = sanitize_text_field( (string) $req->get_param( 'seo_title' ) );
@@ -443,7 +443,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		}
 	}
 	if ( $is_library && '' !== $number ) {
-		update_post_meta( $post_id, 'aw_legal_number', $number );
+		update_post_meta( $post_id, 'sourceweb_legal_number', $number );
 	}
 	if ( $is_library && $req->get_param( 'draft' ) ) { // a draft published for objections, not rules in force
 		$t = get_term_by( 'slug', 'draft', 'post_tag' );
@@ -451,30 +451,30 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		if ( $t ) {
 			wp_set_object_terms( $post_id, $t, 'post_tag', true );
 		}
-		update_post_meta( $post_id, 'aw_legal_force', 'NotInForce' );
+		update_post_meta( $post_id, 'sourceweb_legal_force', 'NotInForce' );
 	}
 	if ( $backfill && '' !== $hold ) { // held: waits in To review like any other item (24 Oct 2026: backfill used to publish it)
-		update_post_meta( $post_id, 'aw_backfill', current_time( 'Y-m-d' ) );
+		update_post_meta( $post_id, 'sourceweb_backfill', current_time( 'Y-m-d' ) );
 		$review = 'held: ' . $hold;
-		update_post_meta( $post_id, 'aw_review', $review );
+		update_post_meta( $post_id, 'sourceweb_review', $review );
 	} elseif ( $backfill && ! sourceweb_publish_allowed() ) { // publishing is off: a backfill item waits in To review like any other
-		update_post_meta( $post_id, 'aw_backfill', current_time( 'Y-m-d' ) );
+		update_post_meta( $post_id, 'sourceweb_backfill', current_time( 'Y-m-d' ) );
 		$review = 'held: publishing is off (SourceWeb → Settings)';
-		update_post_meta( $post_id, 'aw_review', $review );
+		update_post_meta( $post_id, 'sourceweb_review', $review );
 	} elseif ( $backfill ) {
-		update_post_meta( $post_id, 'aw_backfill', current_time( 'Y-m-d' ) );
+		update_post_meta( $post_id, 'sourceweb_backfill', current_time( 'Y-m-d' ) );
 		$day = substr( (string) $req->get_param( 'source_date' ), 0, 10 );
 		// Owner, 9 Oct 2026: backfilled items go live at once, with their own publication date (never the day fetched).
 		$when = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ? min( $day . ' 09:00:00', current_time( 'mysql' ) ) : current_time( 'mysql' ); // never in the future (would schedule, not publish)
 		wp_update_post( array( 'ID' => $post_id, 'post_status' => 'publish', 'post_date' => $when, 'post_date_gmt' => get_gmt_from_date( $when ), 'edit_date' => true ) );
-		delete_post_meta( $post_id, 'aw_review' );
+		delete_post_meta( $post_id, 'sourceweb_review' );
 		$review = '';
 	} else {
 		$review = function_exists( 'sourceweb_auto_review' ) ? sourceweb_auto_review( $post_id ) : '';
 		if ( '' === $review && '' !== $hold && 'publish' !== get_post_status( $post_id ) ) {
 			// Auto-review skips some types (research is a post): the hold is still the reason a person sees in To review.
 			$review = 'held: ' . $hold;
-			update_post_meta( $post_id, 'aw_review', $review );
+			update_post_meta( $post_id, 'sourceweb_review', $review );
 		}
 	}
 
@@ -488,7 +488,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 			'id'            => $post_id,
 			// 'published', 'merged', or why it waits; the workers count published items for the heartbeat.
 			'review'        => 'publish' === get_post_status( $post_id ) ? 'published' : (string) $review,
-			'merged_into'   => (int) get_post_meta( $post_id, 'aw_merged_into', true ), // same event: the workers add its facts there
+			'merged_into'   => (int) get_post_meta( $post_id, 'sourceweb_merged_into', true ), // same event: the workers add its facts there
 			'ignored_terms' => (object) $ignored,
 		),
 		201
@@ -499,7 +499,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/ingest',
 			array(
 				'methods'             => 'POST',
@@ -512,7 +512,7 @@ add_action(
 
 /**
  * Which research papers the site already has (owner, 24 Oct 2026: the Research worker summarised a year of papers with AI
- * before the ingest answered "duplicate"). POST aw/v1/exists {dois: [], urls: []} with the workers' login (edit_others_posts); up to 500 of
+ * before the ingest answered "duplicate"). POST sourceweb/v1/exists {dois: [], urls: []} with the workers' login (edit_others_posts); up to 500 of
  * each per call. Matches DOI first (case-insensitive, from the item's doi.org source link), then the normalised URL,
  * across research items (Resources tagged research) that are published, draft or pending.
  * Returns {dois: [the asked DOIs that exist], urls: [the asked URLs that exist]}, each as sent. With "index": true it
@@ -554,7 +554,7 @@ function sourceweb_exists( WP_REST_Request $req ) {
 		 JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
 		 JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'post_tag'
 		 JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug = 'research'
-		 WHERE pm.meta_key = 'aw_source_url' AND p.post_type = 'post' AND p.post_status IN ('publish', 'draft', 'pending')
+		 WHERE pm.meta_key = 'sourceweb_source_url' AND p.post_type = 'post' AND p.post_status IN ('publish', 'draft', 'pending')
 		 GROUP BY p.ID"
 	);
 	$held     = wp_list_pluck( $rows, 'meta_value' );
@@ -587,13 +587,13 @@ function sourceweb_exists( WP_REST_Request $req ) {
 		_prime_post_caches( $ids, false, true ); // posts and their meta in two queries, not four per item
 		foreach ( $rows as $r ) {
 			$id      = (int) $r->ID;
-			$authors = array_values( (array) get_post_meta( $id, 'aw_authors', true ) );
+			$authors = array_values( (array) get_post_meta( $id, 'sourceweb_authors', true ) );
 			$study   = function_exists( 'sourceweb_research_study_title' ) ? sourceweb_research_study_title( $id ) : '';
 			$out['studies'][] = array(
 				'id'           => $id,
 				'title'        => '' !== $study ? $study : get_the_title( $id ),
 				'first_author' => (string) ( $authors[0] ?? '' ),
-				'year'         => substr( (string) get_post_meta( $id, 'aw_source_date', true ), 0, 4 ),
+				'year'         => substr( (string) get_post_meta( $id, 'sourceweb_source_date', true ), 0, 4 ),
 				'url'          => get_permalink( $id ), // the link in a "possible duplicate" hold (To review)
 			);
 		}
@@ -605,7 +605,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/exists',
 			array(
 				'methods'             => 'POST',
@@ -626,8 +626,8 @@ add_action(
  * @param int $post_id Opportunity.
  */
 function sourceweb_link_opportunity_org( $post_id ) {
-	$name = trim( (string) get_post_meta( $post_id, 'aw_org_name', true ) );
-	if ( '' === $name || get_post_meta( $post_id, 'aw_organisation', true ) ) {
+	$name = trim( (string) get_post_meta( $post_id, 'sourceweb_org_name', true ) );
+	if ( '' === $name || get_post_meta( $post_id, 'sourceweb_organisation', true ) ) {
 		return;
 	}
 	if ( '' === sourceweb_type( 'listing' ) ) {
@@ -635,7 +635,7 @@ function sourceweb_link_opportunity_org( $post_id ) {
 	}
 	$ids = get_posts( array( 'post_type' => sourceweb_type( 'listing' ), 'post_status' => 'publish', 'title' => $name, 'numberposts' => 2, 'fields' => 'ids' ) );
 	if ( 1 === count( $ids ) ) {
-		add_post_meta( $post_id, 'aw_organisation', (int) $ids[0] );
+		add_post_meta( $post_id, 'sourceweb_organisation', (int) $ids[0] );
 	}
 }
 
@@ -647,7 +647,7 @@ function sourceweb_link_opportunity_org( $post_id ) {
  * @return array
  */
 function sourceweb_feed_retry_backoff( $feed_url, $http_code = 0 ) {
-	$key   = 'aw_f_backoff_' . substr( md5( (string) $feed_url ), 0, 16 );
+	$key   = 'sourceweb_f_backoff_' . substr( md5( (string) $feed_url ), 0, 16 );
 	$state = get_transient( $key );
 	if ( ! is_array( $state ) ) {
 		$state = array( 'attempts' => 0, 'until' => 0, 'code' => 0 );
@@ -676,7 +676,7 @@ function sourceweb_feed_retry_backoff( $feed_url, $http_code = 0 ) {
  * @return bool
  */
 function sourceweb_feed_is_in_backoff( $feed_url, $now = null ) {
-	$key   = 'aw_f_backoff_' . substr( md5( (string) $feed_url ), 0, 16 );
+	$key   = 'sourceweb_f_backoff_' . substr( md5( (string) $feed_url ), 0, 16 );
 	$state = get_transient( $key );
 	if ( ! is_array( $state ) || empty( $state['until'] ) ) {
 		return false;
@@ -692,6 +692,6 @@ function sourceweb_feed_is_in_backoff( $feed_url, $now = null ) {
  * @return bool
  */
 function sourceweb_feed_clear_backoff( $feed_url ) {
-	$key = 'aw_f_backoff_' . substr( md5( (string) $feed_url ), 0, 16 );
+	$key = 'sourceweb_f_backoff_' . substr( md5( (string) $feed_url ), 0, 16 );
 	return delete_transient( $key );
 }

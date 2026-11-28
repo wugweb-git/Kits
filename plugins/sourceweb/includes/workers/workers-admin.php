@@ -1,11 +1,11 @@
 <?php
 /**
- * Sourcing → Workers (owner, 24 Oct 2026): the rows and saves of the Workers screen (the Kits shell's; its routes in
+ * Sourcing → Workers (owner, 24 Oct 2026): the rows and saves of the Workers screen (sourceweb-screens-config.php; its routes in
  * sourceweb-rest-pages.php): the list, a worker's form (name, what it does, group, late limit; for a Planned worker also
  * the ID and the schedule wanted; for every worker the saved keys it may use) and its runs. A registry worker's ID,
  * workflow and schedule are read-only: they are changed in the workflow. Every change goes to Sourcing → Change log.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Run now is offered: a registry workflow that needs no input, and the dispatch token is set. */
 function sourceweb_workers_can_run( array $w ) {
-	return ! $w['planned'] && empty( $w['registry']['needs_input'] ) && ( sourceweb_dispatch_ready() || ( function_exists( 'kits_dispatch_workflow' ) && '' !== sourceweb_dispatch_token() ) );
+	return ! $w['planned'] && empty( $w['registry']['needs_input'] ) && sourceweb_dispatch_ready();
 }
 
 /** "Late after 12 h", "Late after 9 days", "Never late (no alert)" or '' (by hand). */
@@ -85,7 +85,7 @@ function sourceweb_workers_apply_keys( $id, array $ticked ) {
 		$did[]                 = sourceweb_ai_key_short( $r ) . ( $on ? ' attached' : ' detached' );
 	}
 	if ( $did ) {
-		update_option( 'aw_ai_models', $rows, false );
+		update_option( 'sourceweb_ai_models', $rows, false );
 	}
 	return array( $did, $skip );
 }
@@ -151,9 +151,9 @@ function sourceweb_worker_save( array $in ) {
 		$groups = sourceweb_worker_group_defs();
 		$slug   = sanitize_title( $label );
 		if ( '' !== $slug && ! isset( $groups[ $slug ] ) ) {
-			$extra          = (array) get_option( 'aw_workers_groups', array() );
+			$extra          = (array) get_option( 'sourceweb_workers_groups', array() );
 			$extra[ $slug ] = array( $label, 'admin-generic' );
-			update_option( 'aw_workers_groups', $extra, false );
+			update_option( 'sourceweb_workers_groups', $extra, false );
 			$log[] = 'new group "' . $label . '"';
 		}
 		$group = '' !== $slug ? $slug : $group;
@@ -210,7 +210,7 @@ function sourceweb_worker_save( array $in ) {
 		unset( $meta[ $id ] );
 	}
 	if ( $meta !== $was ) { // a Save with no change writes nothing
-		update_option( 'aw_workers_meta', $meta, false );
+		update_option( 'sourceweb_workers_meta', $meta, false );
 	}
 	$after = sourceweb_workers_all()[ $id ];
 	if ( $new ) {
@@ -259,7 +259,7 @@ function sourceweb_worker_delete( $id ) {
 	$id   = $w['id'];
 	$meta = sourceweb_workers_meta();
 	unset( $meta[ $id ] );
-	update_option( 'aw_workers_meta', $meta, false );
+	update_option( 'sourceweb_workers_meta', $meta, false );
 	$rows  = sourceweb_ai_rows_fresh();
 	$freed = array();
 	$moved = false;
@@ -274,7 +274,7 @@ function sourceweb_worker_delete( $id ) {
 		}
 	}
 	if ( $moved ) {
-		update_option( 'aw_ai_models', $rows, false );
+		update_option( 'sourceweb_ai_models', $rows, false );
 	}
 	sourceweb_src_log( 'workers', 'deleted planned worker ' . $id . ' "' . $w['name'] . '"' . ( $freed ? '; key ' . implode( ', ', $freed ) . ' now for all workers' : '' ) );
 	return array(

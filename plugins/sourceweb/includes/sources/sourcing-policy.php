@@ -1,17 +1,17 @@
 <?php
 /**
- * Sourcing policy managed in WP Admin (Sourcing): sources (publishers) and relevance keywords. Moved from Kits Core
- * (24 Oct 2026); the sourced post types, sourceweb_host(), sourceweb_publishers() and the option constants stay there.
+ * Sourcing policy managed in WP Admin (Sourcing): sources (publishers) and relevance keywords.
+ * The sourced post types, sourceweb_host(), sourceweb_publishers() and the option constants are in sourcing-basics.php.
  *
  * - Publishers: every host the workers send is recorded automatically. Each is Allowed, Neutral or Blocked.
  *   Blocked hosts are refused by the ingest endpoint. With "Only allowed publishers from aggregator feeds" on
  *   (off by default), aggregator items (Google News, Apple News...) from hosts that are not Allowed are refused too.
  * - Keywords: strong / animal / context / exclude lists. When the relevance filter is on, an item is kept if
  *   it has a strong term, or an animal term and a context term, and no exclude term.
- * - The workers read the same policy from GET /wp-json/aw/v1/sourcing-policy before each run, so blocked or
+ * - The workers read the same policy from GET /wp-json/sourceweb/v1/sourcing-policy before each run, so blocked or
  *   irrelevant items are skipped before they are summarised; the endpoint enforces it again on arrival.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -90,45 +90,6 @@ function sourceweb_src_diff( $label, $old, $new ) {
 	return $out ? $label . ': ' . implode( '; ', $out ) : '';
 }
 
-/**
- * The older names of the three change log functions, kept for existing callers (Kits Core and older SourceWeb code).
- */
-if ( ! function_exists( 'sourceweb_sourcing_log' ) ) {
-	/**
-	 * Older name of sourceweb_src_log().
-	 *
-	 * @param string $tab  Tab.
-	 * @param string $what What changed, in words.
-	 * @param mixed  $old  Value before.
-	 * @param mixed  $new  Value after.
-	 */
-	function sourceweb_sourcing_log( $tab, $what, $old = null, $new = null ) {
-		sourceweb_src_log( $tab, $what, $old, $new );
-	}
-}
-if ( ! function_exists( 'sourceweb_sourcing_log_many' ) ) {
-	/**
-	 * Older name of sourceweb_src_log_many().
-	 *
-	 * @param array[] $entries Entries.
-	 */
-	function sourceweb_sourcing_log_many( array $entries ) {
-		sourceweb_src_log_many( $entries );
-	}
-}
-if ( ! function_exists( 'sourceweb_sourcing_diff' ) ) {
-	/**
-	 * Older name of sourceweb_src_diff().
-	 *
-	 * @param string $label The list's name.
-	 * @param array  $old   Before.
-	 * @param array  $new   After.
-	 */
-	function sourceweb_sourcing_diff( $label, $old, $new ) {
-		return sourceweb_src_diff( $label, $old, $new );
-	}
-}
-
 /** Relevance settings. */
 function sourceweb_relevance() {
 	$r = get_option( SOURCEWEB_REL_OPTION );
@@ -153,7 +114,7 @@ add_action(
 		}
 		// Hosts already in the content, with their counts.
 		global $wpdb;
-		$rows = $wpdb->get_results( "SELECT m.meta_value url, n.meta_value name, p.post_date d FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'aw_source_url' LEFT JOIN {$wpdb->postmeta} n ON n.post_id = p.ID AND n.meta_key = 'aw_source_name' WHERE p.post_type IN ('" . implode( "','", array_map( 'esc_sql', sourceweb_sourced_types() ) ) . "')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- fixed SQL; the post types are the plugin's own list, escaped
+		$rows = $wpdb->get_results( "SELECT m.meta_value url, n.meta_value name, p.post_date d FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'sourceweb_source_url' LEFT JOIN {$wpdb->postmeta} n ON n.post_id = p.ID AND n.meta_key = 'sourceweb_source_name' WHERE p.post_type IN ('" . implode( "','", array_map( 'esc_sql', sourceweb_sourced_types() ) ) . "')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- fixed SQL; the post types are the plugin's own list, escaped
 		foreach ( $rows as $r ) {
 			$h = sourceweb_host( $r->url );
 			if ( ! $h ) {
@@ -295,7 +256,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/sourcing-policy',
 			array(
 				'methods'             => 'GET',
@@ -334,7 +295,7 @@ function sourceweb_sourcing_policy_payload() {
 	return sourceweb_retire_policy( $data );
 }
 
-/* ---------- WP Admin: the Sourcing page (admin-menu.php); its screens are the Kits shell's (sourceweb-ui.php) ---------- */
+/* ---------- WP Admin: the Sourcing page (admin-menu.php); its screens are drawn by sourceweb-ui.php ---------- */
 
 /**
  * A Sources list action on some hosts (the Sources screen, sourceweb-rest-pages.php): allow, neutral or block (publishers
@@ -397,9 +358,9 @@ function sourceweb_sourcing_shorts_apply( array $pubs, array $shorts ) {
  * (sourceweb_sourcing_save_feeds, sourcing-lists.php) saves and logs it, then the browser goes back to the screen it came from.
  */
 add_action(
-	'admin_post_aw_sourcing',
+	'admin_post_sourceweb_sourcing',
 	function () {
-		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'aw_sourcing' ) ) {
+		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'sourceweb_sourcing' ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
 		$tab = sanitize_key( $_POST['tab'] ?? '' );
@@ -415,10 +376,10 @@ add_action(
 
 /** One-click block from the News / Legal Watch lists. */
 add_action(
-	'admin_post_aw_block_publisher',
+	'admin_post_sourceweb_block_publisher',
 	function () {
 		$host = sanitize_text_field( wp_unslash( $_GET['host'] ?? '' ) );
-		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'aw_block_' . $host ) ) {
+		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'sourceweb_block_' . $host ) ) {
 			wp_die( 'Not allowed.', 403 );
 		}
 		$pubs            = sourceweb_publishers();
@@ -429,7 +390,7 @@ add_action(
 		}
 		update_option( SOURCEWEB_PUB_OPTION, $pubs, false );
 		sourceweb_src_log( 'publishers', $host . ' → block (from the item list)', null === $prev ? '' : (string) ( $prev['status'] ?? 'neutral' ), 'block' );
-		wp_safe_redirect( add_query_arg( 'aw_blocked', rawurlencode( $host ), wp_get_referer() ? wp_get_referer() : admin_url() ) );
+		wp_safe_redirect( add_query_arg( 'sourceweb_blocked', rawurlencode( $host ), wp_get_referer() ? wp_get_referer() : admin_url() ) );
 		exit;
 	}
 );
@@ -438,21 +399,21 @@ add_action(
 add_action(
 	'admin_init',
 	function () {
-		foreach ( sourceweb_sourced_types() as $aw_pt ) {
+		foreach ( sourceweb_sourced_types() as $sourceweb_pt ) {
 			add_filter(
-				"manage_{$aw_pt}_posts_columns",
+				"manage_{$sourceweb_pt}_posts_columns",
 				function ( $cols ) {
-					$cols['aw_publisher'] = 'Publisher';
+					$cols['sourceweb_publisher'] = 'Publisher';
 					return $cols;
 				}
 			);
 			add_action(
-				"manage_{$aw_pt}_posts_custom_column",
+				"manage_{$sourceweb_pt}_posts_custom_column",
 				function ( $col, $id ) {
-					if ( 'aw_publisher' !== $col ) {
+					if ( 'sourceweb_publisher' !== $col ) {
 						return;
 					}
-					$host = sourceweb_host( get_post_meta( $id, 'aw_source_url', true ) );
+					$host = sourceweb_host( get_post_meta( $id, 'sourceweb_source_url', true ) );
 					if ( ! $host ) {
 						return;
 					}
@@ -471,9 +432,9 @@ add_filter(
 		if ( ! in_array( $post->post_type, sourceweb_sourced_types(), true ) || ! current_user_can( SOURCEWEB_SRC_CAP ) ) {
 			return $actions;
 		}
-		$host = sourceweb_host( get_post_meta( $post->ID, 'aw_source_url', true ) );
+		$host = sourceweb_host( get_post_meta( $post->ID, 'sourceweb_source_url', true ) );
 		if ( $host && 'block' !== ( sourceweb_publishers()[ $host ]['status'] ?? '' ) ) {
-			$url             = wp_nonce_url( add_query_arg( array( 'action' => 'aw_block_publisher', 'host' => $host ), admin_url( 'admin-post.php' ) ), 'aw_block_' . $host );
+			$url             = wp_nonce_url( add_query_arg( array( 'action' => 'sourceweb_block_publisher', 'host' => $host ), admin_url( 'admin-post.php' ) ), 'sourceweb_block_' . $host );
 			$actions['spam'] = '<a href="' . esc_url( $url ) . '">Block ' . esc_html( $host ) . '</a>'; // core colours the "spam" row action red (as for comments); posts have no spam action
 		}
 		return $actions;
@@ -485,8 +446,8 @@ add_filter(
 add_action(
 	'admin_notices',
 	function () {
-		if ( ! empty( $_GET['aw_blocked'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			wp_admin_notice( 'Blocked ' . esc_html( sanitize_text_field( wp_unslash( $_GET['aw_blocked'] ) ) ) . '. New items from it will be refused. Items already on the site are unchanged. <a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources&status=block' ) ) . '">Manage sources</a>', array( 'type' => 'success', 'dismissible' => true ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! empty( $_GET['sourceweb_blocked'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			wp_admin_notice( 'Blocked ' . esc_html( sanitize_text_field( wp_unslash( $_GET['sourceweb_blocked'] ) ) ) . '. New items from it will be refused. Items already on the site are unchanged. <a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources&status=block' ) ) . '">Manage sources</a>', array( 'type' => 'success', 'dismissible' => true ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		}
 	}
 );
@@ -530,7 +491,7 @@ function sourceweb_sourcing_change_rows(): array {
 	return $rows;
 }
 
-/** The Sourcing page: each tab is a shell screen (sourceweb-ui.php). */
+/** The Sourcing page: each tab is a screen drawn by sourceweb-ui.php. */
 function sourceweb_sourcing_page() {
 	if ( ! current_user_can( SOURCEWEB_SRC_CAP ) ) {
 		return;
@@ -541,7 +502,7 @@ function sourceweb_sourcing_page() {
 /* ---------- Saves of the Sourcing options (their sanitize callbacks) ---------- */
 
 /**
- * Was this value saved by a Sourcing screen? Each screen's save (sourceweb/v1) sends _aw_tab with its option. A
+ * Was this value saved by a Sourcing screen? Each screen's save (sourceweb/v1) sends _sourceweb_tab with its option. A
  * sanitize callback runs on every update_option() of its option, also the site's own saves (suggestions, the workers'
  * seed), so those pass through unchanged.
  *
@@ -550,13 +511,13 @@ function sourceweb_sourcing_page() {
  * @return string The tab, or ''.
  */
 function sourceweb_sourcing_settings_tab( $value, $tab = '' ) {
-	$t = is_array( $value ) ? sanitize_key( $value['_aw_tab'] ?? '' ) : '';
+	$t = is_array( $value ) ? sanitize_key( $value['_sourceweb_tab'] ?? '' ) : '';
 	return ( '' === $tab || $t === $tab ) ? $t : '';
 }
 
 /** After a Sourcing form saved: one notice in place of core's "Settings saved." */
 function sourceweb_sourcing_settings_saved() {
-	add_settings_error( 'aw_sourcing', 'saved', 'Saved. The workers use this from their next run.', 'success' );
+	add_settings_error( 'sourceweb_sourcing', 'saved', 'Saved. The workers use this from their next run.', 'success' );
 }
 
 /** A textarea list (one per line) as a clean array. */
@@ -565,14 +526,14 @@ function sourceweb_sourcing_lines( $text ) {
 }
 
 // Options.php checks the group's capability: the Sourcing screen's own.
-foreach ( array( 'aw_sourcing_switches', 'aw_sourcing_sources', 'aw_sourcing_summary', 'aw_sourcing_enrich' ) as $sourceweb_group ) {
+foreach ( array( 'sourceweb_sourcing_switches', 'sourceweb_sourcing_sources', 'sourceweb_sourcing_summary', 'sourceweb_sourcing_enrich' ) as $sourceweb_group ) {
 	add_filter( 'option_page_capability_' . $sourceweb_group, fn() => SOURCEWEB_SRC_CAP );
 }
 
 // Keywords: the two switches (option sourceweb_relevance).
 add_action(
 	'admin_init',
-	fn() => register_setting( 'aw_sourcing_switches', SOURCEWEB_REL_OPTION, array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_relevance_switches_sanitize', 'show_in_rest' => false ) )
+	fn() => register_setting( 'sourceweb_sourcing_switches', SOURCEWEB_REL_OPTION, array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_relevance_switches_sanitize', 'show_in_rest' => false ) )
 );
 
 /** The two switches from the Keywords screen; any other save of sourceweb_relevance passes through. */

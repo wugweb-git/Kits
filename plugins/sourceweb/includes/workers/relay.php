@@ -1,7 +1,7 @@
 <?php
 /**
  * Relay for the workers (owner, 20 Oct 2026). Some publishers refuse GitHub's servers (PFA's Substack, Zoom TV: 403)
- * but answer this server. The workers ask GET aw/v1/relay?url=... and get the page or feed as this server sees it.
+ * but answer this server. The workers ask GET sourceweb/v1/relay?url=... and get the page or feed as this server sees it.
  *
  * Limits: the workers' login only (an application password), hosts on the allow list (since phase 1 of the sourcing
  * restructure, 25 Oct 2026: the "Fetch through this site (relay)" switch on each source in Sourcing → Sources),
@@ -9,7 +9,7 @@
  * site's own; the checked address is the one connected to, and every redirect (at most 3) is checked the same way.
  * At most 5 MB, 40 seconds, 30 requests per host per 10 minutes. Every request is logged (last 200, Sourcing → Relay log).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,7 +35,7 @@ function sourceweb_relay_hosts() {
 	return sourceweb_relay_hosts_legacy();
 }
 
-/** The allow list of before phase 1: aw_sources.relay_hosts when it was saved, else the built-in list. */
+/** The allow list of before phase 1: sourceweb_sources.relay_hosts when it was saved, else the built-in list. */
 function sourceweb_relay_hosts_legacy() {
 	return sourceweb_src_relay_legacy( function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : array(), sourceweb_relay_default_hosts() );
 }
@@ -61,7 +61,7 @@ function sourceweb_relay_own_ips() {
 function sourceweb_relay_resolve( $host ) {
 	$host = strtolower( $host );
 	if ( $host === strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) || filter_var( $host, FILTER_VALIDATE_IP ) ) {
-		return new WP_Error( 'aw_relay_host', 'host refused: ' . $host, array( 'status' => 403 ) );
+		return new WP_Error( 'sourceweb_relay_host', 'host refused: ' . $host, array( 'status' => 403 ) );
 	}
 	$ips = array();
 	foreach ( (array) @dns_get_record( $host, DNS_A | DNS_AAAA ) as $r ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
@@ -69,12 +69,12 @@ function sourceweb_relay_resolve( $host ) {
 	}
 	$ips = array_values( array_unique( array_filter( array_merge( $ips, (array) gethostbynamel( $host ) ) ) ) );
 	if ( ! $ips ) {
-		return new WP_Error( 'aw_relay_dns', 'host does not resolve: ' . $host, array( 'status' => 502 ) );
+		return new WP_Error( 'sourceweb_relay_dns', 'host does not resolve: ' . $host, array( 'status' => 502 ) );
 	}
 	$own = sourceweb_relay_own_ips();
 	foreach ( $ips as $ip ) {
 		if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) || in_array( $ip, $own, true ) ) {
-			return new WP_Error( 'aw_relay_ip', 'address refused for ' . $host . ': ' . $ip, array( 'status' => 403 ) );
+			return new WP_Error( 'sourceweb_relay_ip', 'address refused for ' . $host . ': ' . $ip, array( 'status' => 403 ) );
 		}
 	}
 	$v4 = array_values( array_filter( $ips, fn( $ip ) => filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) );
@@ -82,15 +82,15 @@ function sourceweb_relay_resolve( $host ) {
 }
 
 /**
- * WordPress's CA bundle plus the intermediates some government sites do not send (data/certs: eGazette's Let's Encrypt
- * YR1/YR2 and Root YR, AWBI's eMudhra chain), the same as the workers use. Cached in the temp folder by content.
+ * WordPress's CA bundle plus the intermediates some government sites do not send (data/certs: Let's Encrypt
+ * YR1/YR2, Root YR and an eMudhra chain), the same as the workers use. Cached in the temp folder by content.
  */
 function sourceweb_relay_ca_bundle() {
 	$text = (string) file_get_contents( ABSPATH . WPINC . '/certificates/ca-bundle.crt' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	foreach ( (array) glob( SOURCEWEB_SOURCING_DIR . 'data/certs/*.pem' ) as $pem ) {
 		$text .= "\n" . file_get_contents( $pem ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}
-	$path = trailingslashit( get_temp_dir() ) . 'aw-relay-ca-' . substr( md5( $text ), 0, 12 ) . '.pem';
+	$path = trailingslashit( get_temp_dir() ) . 'sourceweb-relay-ca-' . substr( md5( $text ), 0, 12 ) . '.pem';
 	if ( ! file_exists( $path ) ) {
 		file_put_contents( $path, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions, PluginCheck.CodeAnalysis.WriteFile.PluginDirectoryWrite -- the temp folder, not the plugin's
 	}
@@ -99,9 +99,9 @@ function sourceweb_relay_ca_bundle() {
 
 /** Append to the relay log (last 200). */
 function sourceweb_relay_log( $row ) {
-	$log   = (array) get_option( 'aw_relay_log', array() );
+	$log   = (array) get_option( 'sourceweb_relay_log', array() );
 	$log[] = $row;
-	update_option( 'aw_relay_log', array_slice( $log, -200 ), false );
+	update_option( 'sourceweb_relay_log', array_slice( $log, -200 ), false );
 }
 
 /**
@@ -128,12 +128,12 @@ function sourceweb_relay_fetch( $url ) {
 		return $res;
 	};
 	if ( ! sourceweb_relay_host_allowed( $first ) ) {
-		return $done( new WP_Error( 'aw_relay_not_allowed', 'host not on the relay list: ' . $first, array( 'status' => 403 ) ) );
+		return $done( new WP_Error( 'sourceweb_relay_not_allowed', 'host not on the relay list: ' . $first, array( 'status' => 403 ) ) );
 	}
-	$key = 'aw_relay_rl_' . md5( $first );
+	$key = 'sourceweb_relay_rl_' . md5( $first );
 	$n   = (int) get_transient( $key );
 	if ( $n >= SOURCEWEB_RELAY_RATE ) {
-		return $done( new WP_Error( 'aw_relay_rate', 'too many requests for ' . $first, array( 'status' => 429 ) ) );
+		return $done( new WP_Error( 'sourceweb_relay_rate', 'too many requests for ' . $first, array( 'status' => 429 ) ) );
 	}
 	set_transient( $key, $n + 1, 10 * MINUTE_IN_SECONDS );
 
@@ -141,10 +141,10 @@ function sourceweb_relay_fetch( $url ) {
 		$parts = wp_parse_url( $url );
 		$host  = strtolower( (string) ( $parts['host'] ?? '' ) );
 		if ( ! in_array( $parts['scheme'] ?? '', array( 'http', 'https' ), true ) || ! $host ) {
-			return $done( new WP_Error( 'aw_relay_url', 'only http and https addresses', array( 'status' => 400 ) ) );
+			return $done( new WP_Error( 'sourceweb_relay_url', 'only http and https addresses', array( 'status' => 400 ) ) );
 		}
 		if ( ! sourceweb_relay_host_allowed( $host ) ) {
-			return $done( new WP_Error( 'aw_relay_not_allowed', 'redirect to a host not on the relay list: ' . $host, array( 'status' => 403 ) ) );
+			return $done( new WP_Error( 'sourceweb_relay_not_allowed', 'redirect to a host not on the relay list: ' . $host, array( 'status' => 403 ) ) );
 		}
 		$ip = sourceweb_relay_resolve( $host );
 		if ( is_wp_error( $ip ) ) {
@@ -172,7 +172,7 @@ function sourceweb_relay_fetch( $url ) {
 		);
 		remove_action( 'http_api_curl', $pin );
 		if ( is_wp_error( $resp ) ) {
-			return $done( new WP_Error( 'aw_relay_fetch', $resp->get_error_message(), array( 'status' => 502 ) ) );
+			return $done( new WP_Error( 'sourceweb_relay_fetch', $resp->get_error_message(), array( 'status' => 502 ) ) );
 		}
 		$code = (int) wp_remote_retrieve_response_code( $resp );
 		$loc  = (string) wp_remote_retrieve_header( $resp, 'location' );
@@ -190,14 +190,14 @@ function sourceweb_relay_fetch( $url ) {
 			$hop ? $hop . ' redirect(s)' : ''
 		);
 	}
-	return $done( new WP_Error( 'aw_relay_redirects', 'more than 3 redirects', array( 'status' => 502 ) ) );
+	return $done( new WP_Error( 'sourceweb_relay_redirects', 'more than 3 redirects', array( 'status' => 502 ) ) );
 }
 
 add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/relay',
 			array(
 				'methods'             => 'GET',
@@ -228,7 +228,7 @@ add_filter(
 
 // Sourcing → Relay log. Each source's relay switch is on Sources.
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	function ( $tabs ) {
 		$tabs['relay-log'] = array( 'Relay log' );
 		return $tabs;
@@ -236,11 +236,11 @@ add_filter(
 );
 
 /*
- * The old Relay form posted to options.php (aw_sources[_aw_tab] = relay). A copy still open in another browser tab must
+ * The old Relay form posted to options.php (sourceweb_sources[_sourceweb_tab] = relay). A copy still open in another browser tab must
  * not replace the option: sourceweb_sources_sanitize() hands such a post here, and it changes nothing (as for the old
  * Categories and Sections forms, sourcing-terms-admin.php).
  */
-add_filter( 'aw_sources_save_relay', fn( $c ) => $c );
+add_filter( 'sourceweb_sources_save_relay', fn( $c ) => $c );
 
 /**
  * The relay requests, newest first (last 200), as plain text. Used by GET sourceweb/v1/relay-log.
@@ -249,7 +249,7 @@ add_filter( 'aw_sources_save_relay', fn( $c ) => $c );
  */
 function sourceweb_relay_log_rows(): array {
 	$rows = array();
-	foreach ( array_slice( array_reverse( (array) get_option( 'aw_relay_log', array() ) ), 0, 200 ) as $r ) {
+	foreach ( array_slice( array_reverse( (array) get_option( 'sourceweb_relay_log', array() ) ), 0, 200 ) as $r ) {
 		$rows[] = array(
 			'at'     => (int) ( $r['at'] ?? 0 ),
 			'when'   => wp_date( 'j M Y, g:i a', (int) ( $r['at'] ?? 0 ) ),

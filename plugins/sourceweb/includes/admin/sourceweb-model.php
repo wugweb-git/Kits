@@ -4,7 +4,7 @@
  * (filter, search, sort, pages, views and filter choices), the Listing details fields for the field-by-field review,
  * the numbers the Dashboard keeps per day, and "save only what changed" for Settings.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,7 +30,7 @@ const SOURCEWEB_ENRICH_VIEWS = array(
 /**
  * Why an item waits, as today's To review column shows it.
  *
- * @param string $meta   The item's aw_review value.
+ * @param string $meta   The item's sourceweb_review value.
  * @param string $status Its post status.
  */
 function sourceweb_why_text( string $meta, string $status ): string {

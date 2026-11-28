@@ -1,8 +1,8 @@
 <?php
 /**
- * Standalone tests for SourceWeb without DirectoryWeb, InsightWeb, or Kits Core.
+ * Tests for SourceWeb's Sources and AI models screens without DirectoryWeb or InsightWeb.
  *
- * Usage: php plugins/sourceweb/tests/SourceWebStandaloneTest.php
+ * Usage: php plugins/sourceweb/tests/SourceWebScreensBasicTest.php
  *
  * @package sourceweb
  */
@@ -102,7 +102,7 @@ if ( ! function_exists( 'get_the_terms' ) ) {
 }
 if ( ! function_exists( 'get_post_type' ) ) {
 	function get_post_type( $id ) {
-		return 'aw_news';
+		return 'sourceweb_news';
 	}
 }
 
@@ -135,10 +135,10 @@ $tags = sourceweb_item_tags( 123 );
 check( is_array( $tags ), 'sourceweb_item_tags returns array without DirectoryWeb' );
 
 // 3. Meta sanitization fallback when DirectoryWeb is absent.
-check( '2026-11-23' === sourceweb_sanitize_meta( '2026-11-23', 'aw_source_date' ), 'sourceweb_sanitize_meta validates date' );
-check( '' === sourceweb_sanitize_meta( 'invalid-date', 'aw_source_date' ), 'sourceweb_sanitize_meta rejects bad date' );
-check( 'https://example.com/article' === sourceweb_sanitize_meta( 'https://example.com/article', 'aw_source_url' ), 'sourceweb_sanitize_meta cleans url' );
-check( 'CONTRACTOR' === sourceweb_sanitize_meta( 'contract', 'aw_employment_type' ), 'sourceweb_sanitize_meta normalizes employment type' );
+check( '2026-11-23' === sourceweb_sanitize_meta( '2026-11-23', 'sourceweb_source_date' ), 'sourceweb_sanitize_meta validates date' );
+check( '' === sourceweb_sanitize_meta( 'invalid-date', 'sourceweb_source_date' ), 'sourceweb_sanitize_meta rejects bad date' );
+check( 'https://example.com/article' === sourceweb_sanitize_meta( 'https://example.com/article', 'sourceweb_source_url' ), 'sourceweb_sanitize_meta cleans url' );
+check( 'CONTRACTOR' === sourceweb_sanitize_meta( 'contract', 'sourceweb_employment_type' ), 'sourceweb_sanitize_meta normalizes employment type' );
 
 // 4. Worker exponential retry backoff.
 $b1 = sourceweb_worker_retry_backoff( 'sourcing.yml', 503 );

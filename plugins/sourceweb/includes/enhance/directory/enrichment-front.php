@@ -8,23 +8,20 @@
  *   Not in the schema (no aggregateRating from Google).
  * - Signals: activity on Instagram (followers, posts, latest post) and the News items that name the organisation.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** An icon from Kits Core when it is active, else nothing (the fact shows without it). */
+/** An icon for a fact, from the sourceweb_front_icon filter (nothing by default: the fact shows without it). */
 function sourceweb_front_icon( string $name ): string {
-	return function_exists( 'kits_icon' ) ? (string) kits_icon( $name ) : '';
+	return (string) apply_filters( 'sourceweb_front_icon', '', $name );
 }
 
-/** A date as Kits Core shows it when it is active, else WordPress's own format. */
+/** A date in WordPress's own format. */
 function sourceweb_front_date( $value ): string {
-	if ( function_exists( 'kits_date' ) ) {
-		return (string) kits_date( $value );
-	}
 	$time = is_numeric( $value ) ? (int) $value : strtotime( (string) $value );
 	return $time ? wp_date( get_option( 'date_format' ), $time ) : '';
 }
@@ -46,7 +43,7 @@ add_filter(
 			$on = ! empty( $src['fetched_at'] ) ? wp_date( 'Y-m-d', strtotime( $src['fetched_at'] ) ) : '';
 			if ( 'google_places' === $key ) {
 				if ( ! in_array( 'gmaps', $have, true ) ) {
-					$out[] = array( 'gmaps', 'MAPS', 'Google Maps', $on, (string) get_post_meta( $id, 'aw_maps_url', true ) );
+					$out[] = array( 'gmaps', 'MAPS', 'Google Maps', $on, (string) get_post_meta( $id, 'directoryweb_maps_url', true ) );
 				}
 				continue;
 			}
@@ -60,7 +57,7 @@ add_filter(
 				continue;
 			}
 			$name  = 'website' === $key ? 'The organisation\'s website' : ( $regs[ $key ][0] ?? $key );
-			$link  = 'website' === $key ? (string) get_post_meta( $id, 'aw_website', true ) : (string) ( $src['url'] ?? '' );
+			$link  = 'website' === $key ? (string) get_post_meta( $id, 'directoryweb_website', true ) : (string) ( $src['url'] ?? '' );
 			$name  = 'osm' === $key ? 'OpenStreetMap contributors (ODbL)' : $name;
 			$out[] = array( 'enrich-' . $key, strtoupper( substr( $key, 0, 4 ) ), $name, $on, $link );
 		}
@@ -76,27 +73,27 @@ add_filter(
 function sourceweb_enrich_profile_extras( $id ) {
 	$m   = fn( $k ) => trim( (string) get_post_meta( $id, $k, true ) );
 	$out = '';
-	if ( $m( 'aw_place_id' ) && sourceweb_glive_ready() ) {
-		$api  = esc_url( rest_url( 'aw/v1/listing-live?id=' . (int) $id ) );
-		$out .= '<div class="aw-glive-slot" data-src="' . $api . '"></div>';
+	if ( $m( 'directoryweb_place_id' ) && sourceweb_glive_ready() ) {
+		$api  = esc_url( rest_url( 'sourceweb/v1/listing-live?id=' . (int) $id ) );
+		$out .= '<div class="sourceweb-glive-slot" data-src="' . $api . '"></div>';
 		static $queued = false;
 		if ( ! $queued ) {
 			$queued = true;
 			wp_register_script( 'sourceweb-glive', false, array(), SOURCEWEB_VERSION, true );
 			wp_enqueue_script( 'sourceweb-glive' );
-			wp_add_inline_script( 'sourceweb-glive', '(function(){if(!window.fetch)return;document.querySelectorAll(".aw-glive-slot").forEach(function(s){fetch(s.dataset.src).then(function(r){return r.json()}).then(function(d){if(d&&d.html){s.insertAdjacentHTML("afterend",d.html);}s.remove();}).catch(function(){s.remove();});});})();' );
+			wp_add_inline_script( 'sourceweb-glive', '(function(){if(!window.fetch)return;document.querySelectorAll(".sourceweb-glive-slot").forEach(function(s){fetch(s.dataset.src).then(function(r){return r.json()}).then(function(d){if(d&&d.html){s.insertAdjacentHTML("afterend",d.html);}s.remove();}).catch(function(){s.remove();});});})();' );
 		}
 	}
 	$sig = array();
-	if ( $m( 'aw_ig_followers' ) || $m( 'aw_last_post' ) ) {
+	if ( $m( 'directoryweb_ig_followers' ) || $m( 'directoryweb_last_post' ) ) {
 		$bits = array();
-		if ( $m( 'aw_ig_followers' ) ) {
-			$bits[] = number_format_i18n( (int) $m( 'aw_ig_followers' ) ) . ' followers';
+		if ( $m( 'directoryweb_ig_followers' ) ) {
+			$bits[] = number_format_i18n( (int) $m( 'directoryweb_ig_followers' ) ) . ' followers';
 		}
-		if ( $m( 'aw_ig_posts' ) ) {
-			$bits[] = number_format_i18n( (int) $m( 'aw_ig_posts' ) ) . ' posts';
+		if ( $m( 'directoryweb_ig_posts' ) ) {
+			$bits[] = number_format_i18n( (int) $m( 'directoryweb_ig_posts' ) ) . ' posts';
 		}
-		$sig[] = '<div class="aw-org-fact"><dt><span class="aw-org-fact-ico">' . sourceweb_front_icon( 'instagram' ) . '</span>On Instagram</dt><dd>' . esc_html( implode( ' · ', $bits ) ) . ( $m( 'aw_last_post' ) ? ( $bits ? ' · ' : '' ) . 'latest post ' . sourceweb_front_date( $m( 'aw_last_post' ) ) : '' ) . '</dd></div>';
+		$sig[] = '<div class="sourceweb-org-fact"><dt><span class="sourceweb-org-fact-ico">' . sourceweb_front_icon( 'instagram' ) . '</span>On Instagram</dt><dd>' . esc_html( implode( ' · ', $bits ) ) . ( $m( 'directoryweb_last_post' ) ? ( $bits ? ' · ' : '' ) . 'latest post ' . sourceweb_front_date( $m( 'directoryweb_last_post' ) ) : '' ) . '</dd></div>';
 	}
 	$news = sourceweb_enrich_news_mentions( $id );
 	if ( $news ) {
@@ -104,10 +101,10 @@ function sourceweb_enrich_profile_extras( $id ) {
 		foreach ( $news as $nid ) {
 			$li .= '<li><a href="' . esc_url( get_permalink( $nid ) ) . '">' . esc_html( get_the_title( $nid ) ) . '</a> ' . sourceweb_front_date( get_the_date( 'Y-m-d', $nid ) ) . '</li>';
 		}
-		$sig[] = '<div class="aw-org-fact aw-org-fact--wide"><dt><span class="aw-org-fact-ico">' . sourceweb_front_icon( 'news' ) . '</span>In the news</dt><dd><ul class="aw-org-news">' . $li . '</ul></dd></div>';
+		$sig[] = '<div class="sourceweb-org-fact sourceweb-org-fact--wide"><dt><span class="sourceweb-org-fact-ico">' . sourceweb_front_icon( 'news' ) . '</span>In the news</dt><dd><ul class="sourceweb-org-news">' . $li . '</ul></dd></div>';
 	}
 	if ( $sig ) {
-		$out .= '<h2 class="aw-profile-h">Activity</h2><dl class="aw-org-facts">' . implode( '', $sig ) . '</dl>';
+		$out .= '<h2 class="sourceweb-profile-h">Activity</h2><dl class="sourceweb-org-facts">' . implode( '', $sig ) . '</dl>';
 	}
 	return $out;
 }
@@ -121,7 +118,7 @@ function sourceweb_enrich_news_mentions( $id ) {
 	if ( '' === sourceweb_type( 'news' ) ) {
 		return array(); // no News type on this site
 	}
-	$key = 'aw_newsm_' . $id;
+	$key = 'sourceweb_newsm_' . $id;
 	$ids = get_transient( $key );
 	if ( false === $ids ) {
 		$ids = get_posts( array( 'post_type' => sourceweb_type( 'news' ), 'post_status' => 'publish', 's' => $name, 'sentence' => true, 'posts_per_page' => 3, 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'date' ) );
@@ -134,15 +131,15 @@ function sourceweb_enrich_news_mentions( $id ) {
 
 /** A key is saved and this month's cap leaves room for one more request. */
 function sourceweb_glive_ready() {
-	$cap = (float) get_option( 'aw_enrich_live_cap', '20' );
-	return '' !== (string) get_option( 'aw_enrich_google_key', '' ) && sourceweb_enrich_spent( 'live' ) + SOURCEWEB_GLIVE_COST <= $cap && ! empty( sourceweb_enrich_sources_on()['google_places'] );
+	$cap = (float) get_option( 'sourceweb_enrich_live_cap', '20' );
+	return '' !== (string) get_option( 'sourceweb_enrich_google_key', '' ) && sourceweb_enrich_spent( 'live' ) + SOURCEWEB_GLIVE_COST <= $cap && ! empty( sourceweb_enrich_sources_on()['google_places'] );
 }
 
 add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/listing-live',
 			array(
 				'methods'             => 'GET',
@@ -152,7 +149,7 @@ add_action(
 					if ( ! sourceweb_is_type( get_post_type( $id ), 'listing' ) || 'publish' !== get_post_status( $id ) ) {
 						return array( 'html' => '' );
 					}
-					$data = sourceweb_glive_data( (string) get_post_meta( $id, 'aw_place_id', true ) );
+					$data = sourceweb_glive_data( (string) get_post_meta( $id, 'directoryweb_place_id', true ) );
 					return array( 'html' => $data ? sourceweb_glive_html( $data ) : '' );
 				},
 			)
@@ -165,7 +162,7 @@ function sourceweb_glive_data( $place_id ) {
 	if ( ! preg_match( '/^[A-Za-z0-9_-]{10,}$/', $place_id ) ) {
 		return null;
 	}
-	$key    = 'aw_glive_' . md5( $place_id );
+	$key    = 'sourceweb_glive_' . md5( $place_id );
 	$cached = get_transient( $key );
 	if ( is_array( $cached ) ) {
 		return $cached ? $cached : null;
@@ -179,7 +176,7 @@ function sourceweb_glive_data( $place_id ) {
 		array(
 			'timeout' => 8,
 			'headers' => array(
-				'X-Goog-Api-Key'   => (string) get_option( 'aw_enrich_google_key', '' ),
+				'X-Goog-Api-Key'   => (string) get_option( 'sourceweb_enrich_google_key', '' ),
 				'X-Goog-FieldMask' => 'businessStatus,rating,userRatingCount,currentOpeningHours.openNow,regularOpeningHours.weekdayDescriptions,googleMapsUri,nationalPhoneNumber,reviews.publishTime',
 			),
 		)
@@ -222,10 +219,10 @@ function sourceweb_glive_html( $d ) {
 		$rows[] = array( 'clock', 'Now', $d['open'] ? 'Open now' : 'Closed now' );
 	}
 	if ( $d['hours'] ) {
-		$rows[] = array( 'clock', 'Hours', '<ul class="aw-glive-hours">' . implode( '', array_map( fn( $h ) => '<li>' . esc_html( $h ) . '</li>', $d['hours'] ) ) . '</ul>' );
+		$rows[] = array( 'clock', 'Hours', '<ul class="sourceweb-glive-hours">' . implode( '', array_map( fn( $h ) => '<li>' . esc_html( $h ) . '</li>', $d['hours'] ) ) . '</ul>' );
 	}
-	if ( $d['phone'] && function_exists( 'aw_tel_url' ) && aw_tel_url( $d['phone'] ) ) {
-		$rows[] = array( 'phone', 'Phone', '<a href="' . esc_url( aw_tel_url( $d['phone'] ) ) . '" data-act="phone">' . esc_html( $d['phone'] ) . '</a>' );
+	if ( $d['phone'] && function_exists( 'sourceweb_tel_url' ) && sourceweb_tel_url( $d['phone'] ) ) {
+		$rows[] = array( 'phone', 'Phone', '<a href="' . esc_url( sourceweb_tel_url( $d['phone'] ) ) . '" data-act="phone">' . esc_html( $d['phone'] ) . '</a>' );
 	}
 	if ( $d['review'] ) {
 		$rows[] = array( 'calendar', 'Latest review', sourceweb_front_date( $d['review'] ) );
@@ -235,8 +232,8 @@ function sourceweb_glive_html( $d ) {
 	}
 	$facts = '';
 	foreach ( $rows as $r ) {
-		$facts .= '<div class="aw-org-fact' . ( 'Hours' === $r[1] ? ' aw-org-fact--wide' : '' ) . '"><dt><span class="aw-org-fact-ico">' . sourceweb_front_icon( $r[0] ) . '</span>' . esc_html( $r[1] ) . '</dt><dd>' . $r[2] . '</dd></div>';
+		$facts .= '<div class="sourceweb-org-fact' . ( 'Hours' === $r[1] ? ' sourceweb-org-fact--wide' : '' ) . '"><dt><span class="sourceweb-org-fact-ico">' . sourceweb_front_icon( $r[0] ) . '</span>' . esc_html( $r[1] ) . '</dt><dd>' . $r[2] . '</dd></div>';
 	}
-	$attr = '<p class="aw-glive-attr">' . ( $d['maps'] ? '<a href="' . esc_url( $d['maps'] ) . '" rel="noopener nofollow" target="_blank">View on Google Maps</a> · ' : '' ) . 'Live from Google Maps, ' . sourceweb_front_date( (int) $d['fetched'] ) . '</p>';
-	return '<section class="aw-glive" aria-label="Live from Google Maps"><h2 class="aw-profile-h">On Google Maps</h2><dl class="aw-org-facts">' . $facts . '</dl>' . $attr . '</section>';
+	$attr = '<p class="sourceweb-glive-attr">' . ( $d['maps'] ? '<a href="' . esc_url( $d['maps'] ) . '" rel="noopener nofollow" target="_blank">View on Google Maps</a> · ' : '' ) . 'Live from Google Maps, ' . sourceweb_front_date( (int) $d['fetched'] ) . '</p>';
+	return '<section class="sourceweb-glive" aria-label="Live from Google Maps"><h2 class="sourceweb-profile-h">On Google Maps</h2><dl class="sourceweb-org-facts">' . $facts . '</dl>' . $attr . '</section>';
 }

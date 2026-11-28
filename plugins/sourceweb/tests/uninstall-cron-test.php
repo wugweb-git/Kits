@@ -3,7 +3,7 @@
  * Uninstall takes off every scheduled event SourceWeb books, with the "Delete this plugin's data" switch off as well as on.
  *
  * 1. Every hook passed to wp_schedule_event() / wp_schedule_single_event() under includes/ (a literal or a constant) is in
- *    uninstall.php's list. Left booked on purpose: aw_fetch_favicons (shared with InsightWeb) and aw_research_citation
+ *    uninstall.php's list. Left booked on purpose: sourceweb_fetch_favicons (shared with InsightWeb) and sourceweb_research_citation
  *    (its work is the site core plugin's).
  * 2. Running uninstall.php with the switch off unschedules each of them.
  *
@@ -26,7 +26,7 @@ $check  = function ( bool $ok, string $what ) use ( &$failed ): void {
 	}
 };
 
-$left      = array( 'aw_fetch_favicons', 'aw_research_citation' );
+$left      = array( 'sourceweb_fetch_favicons', 'sourceweb_research_citation' );
 $consts    = array();
 $scheduled = array();
 $it        = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/includes', FilesystemIterator::SKIP_DOTS ) );
@@ -49,7 +49,7 @@ foreach ( $it as $file ) {
 $hooks = array();
 foreach ( $scheduled as $arg ) {
 	if ( '$hook' === $arg ) {
-		array_push( $hooks, 'aw_ai_check_all_now', 'aw_ai_check_new' ); // ai-keys.php picks one of the two.
+		array_push( $hooks, 'sourceweb_ai_check_all_now', 'sourceweb_ai_check_new' ); // ai-keys.php picks one of the two.
 	} else {
 		$hooks[] = "'" === $arg[0] ? trim( $arg, "'" ) : ( $consts[ $arg ] ?? 'UNRESOLVED:' . $arg );
 	}

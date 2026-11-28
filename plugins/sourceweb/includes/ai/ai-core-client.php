@@ -9,9 +9,9 @@
  * With neither, nothing runs: generate_text returns null and nothing is shown, no notice, no banner.
  *
  * The workers run outside WordPress (GitHub Actions) and cannot use the core client; they read the saved connections
- * from GET aw/v1/ai-keys (ai-keys.php).
+ * from GET sourceweb/v1/ai-keys (ai-keys.php).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

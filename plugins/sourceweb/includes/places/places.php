@@ -171,7 +171,7 @@ add_action( 'sourceweb_place_outcome', 'sourceweb_place_outcome', 10, 2 );
 
 // Places: a tab of its own, after Rules (the menu order is in menu-model.php).
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	fn( $tabs ) => $tabs + array( 'places' => array( 'Places' ) ),
 	99
 );
@@ -319,7 +319,7 @@ add_action(
 			'/places/outcome',
 			array(
 				'methods'             => 'POST',
-				'permission_callback' => fn() => current_user_can( 'manage_options' ) || current_user_can( 'aw_worker' ),
+				'permission_callback' => fn() => current_user_can( 'manage_options' ) || current_user_can( 'sourceweb_worker' ),
 				'callback'            => function ( WP_REST_Request $req ) {
 					sourceweb_place_outcome( sanitize_text_field( (string) $req->get_param( 'source' ) ), sanitize_key( (string) $req->get_param( 'event' ) ) );
 					return rest_ensure_response( array( 'ok' => true ) );

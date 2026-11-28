@@ -1,8 +1,8 @@
 <?php
 /**
- * SourceWeb's routes for AI models on the Kits shell (12 Nov 2026), under sourceweb/v1. Each calls the functions
+ * SourceWeb's routes for AI models under sourceweb/v1. Each calls the functions
  * today's AI models tab uses (ai-keys.php), so both screens save the same way and log to the same change log.
- * Administrators only (manage_options). The workers' own route (aw/v1/ai-keys) is not used here.
+ * Administrators only (manage_options). The workers' own route (sourceweb/v1/ai-keys) is not used here.
  *
  *   GET  ai               At a glance, the workers and the keys each can use, daily caps, keys by group
  *   GET  ai/keys          the keys list (view, search, orderby, order, page), with the workers to attach to
@@ -14,7 +14,7 @@
  *
  * A key never goes out: only its id (a hash) and its last 4 characters.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

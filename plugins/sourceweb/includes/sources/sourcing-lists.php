@@ -2,15 +2,15 @@
 /**
  * Sourcing, the one place for what the workers fetch (S3, 8 Oct 2026): the feeds (News feeds: RSS and Google News
  * queries, Library sources, and Opportunity sources), their form and saves, the Press
- * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are the Kits shell's
+ * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are drawn by sourceweb-ui.php
  * (sourceweb-ui.php).
  *
- * The lists live in the option aw_sources, in the same shape as the workers' sources.yaml (defaults, keywords,
+ * The lists live in the option sourceweb_sources, in the same shape as the workers' sources.yaml (defaults, keywords,
  * sources, categories, press), empty until a site supplies a starter list (filter sourceweb_starter_sources). The workers read them at the start of every
- * run from the private, authenticated policy endpoint (aw/v1/sourcing-policy) once "Workers use these lists" is on;
+ * run from the private, authenticated policy endpoint (sourceweb/v1/sourcing-policy) once "Workers use these lists" is on;
  * until then, and whenever the site cannot be reached, they use sources.yaml. API keys stay in GitHub secrets.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -50,17 +50,17 @@ const SOURCEWEB_FEED_SOURCE_TYPES = array(
 function sourceweb_sources_live_save( $on ) {
 	$c         = sourceweb_sources_config();
 	$c['live'] = (bool) $on;
-	update_option( 'aw_sources', $c, false );
+	update_option( 'sourceweb_sources', $c, false );
 	sourceweb_src_log( 'log', 'workers use these lists: ' . ( $c['live'] ? 'on' : 'off' ) );
 }
 
 /*
  * Sources sync when the lists are saved (owner, 25 Oct 2026), instead of every hour: a save of the source lists or the
  * keywords starts sources-sync.yml once, 2 minutes later, so a run of edits is one copy. Its daily run stays as the
- * fallback. Only while "Workers use these lists" is on, and only with a GitHub token set in wp-config.php (kits_dispatch_workflow
+ * fallback. Only while "Workers use these lists" is on, and only with a GitHub token set in wp-config.php (sourceweb_dispatch_workflow
  * logs the missing token); without it the daily run copies the lists.
  */
-foreach ( array( 'aw_sources', 'aw_relevance' ) as $sourceweb_sync_option ) {
+foreach ( array( 'sourceweb_sources', 'sourceweb_relevance' ) as $sourceweb_sync_option ) {
 	add_action( 'add_option_' . $sourceweb_sync_option, 'sourceweb_sources_sync_soon' );
 	add_action( 'update_option_' . $sourceweb_sync_option, 'sourceweb_sources_sync_soon' );
 }
@@ -68,16 +68,16 @@ unset( $sourceweb_sync_option );
 
 /** Queue one Sources sync start, 2 minutes from now (a no-op if one is already queued). */
 function sourceweb_sources_sync_soon() {
-	if ( ! wp_next_scheduled( 'aw_sources_sync_dispatch' ) ) {
-		wp_schedule_single_event( time() + 2 * MINUTE_IN_SECONDS, 'aw_sources_sync_dispatch' );
+	if ( ! wp_next_scheduled( 'sourceweb_sources_sync_dispatch' ) ) {
+		wp_schedule_single_event( time() + 2 * MINUTE_IN_SECONDS, 'sourceweb_sources_sync_dispatch' );
 	}
 }
 
 add_action(
-	'aw_sources_sync_dispatch',
+	'sourceweb_sources_sync_dispatch',
 	function () {
-		if ( ! empty( sourceweb_sources_config()['live'] ) && function_exists( 'kits_dispatch_workflow' ) ) {
-			kits_dispatch_workflow( 'sources-sync.yml' );
+		if ( ! empty( sourceweb_sources_config()['live'] ) && function_exists( 'sourceweb_dispatch_workflow' ) ) {
+			sourceweb_dispatch_workflow( 'sources-sync.yml' );
 		}
 	}
 );
@@ -117,23 +117,23 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 	$rss = 'rss' === $src['kind'];
 	$q   = sourceweb_gnews_query( $src['url'] );
 	echo '<h2>' . esc_html( $new ? 'Add New Feed' : 'Edit Feed' ) . '</h2>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="aw_sourcing"><input type="hidden" name="tab" value="feeds"><input type="hidden" name="src_back" value="' . esc_attr( $back ) . '">';
-	wp_nonce_field( 'aw_sourcing' );
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="sourceweb_sourcing"><input type="hidden" name="tab" value="feeds"><input type="hidden" name="src_back" value="' . esc_attr( $back ) . '">';
+	wp_nonce_field( 'sourceweb_sourcing' );
 	echo '<input type="hidden" name="src[0][id]" value="' . esc_attr( $src['id'] ) . '"><table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="aw-src-type">Type</label></th><td>';
+	echo '<tr><th scope="row"><label for="sourceweb-src-type">Type</label></th><td>';
 	if ( $new ) {
-		echo '<select id="aw-src-type" name="src[0][type]"><option value="news"' . selected( $src['type'], 'news', false ) . '>News</option><option value="legal"' . selected( $src['type'], 'legal', false ) . '>Library</option></select><p class="description">News: news items. Library: Library documents and legal news. New kinds of opportunity site need code.</p>';
+		echo '<select id="sourceweb-src-type" name="src[0][type]"><option value="news"' . selected( $src['type'], 'news', false ) . '>News</option><option value="legal"' . selected( $src['type'], 'legal', false ) . '>Library</option></select><p class="description">News: news items. Library: Library documents and legal news. New kinds of opportunity site need code.</p>';
 	} else {
 		echo '<input type="hidden" name="src[0][type]" value="' . esc_attr( (string) $src['type'] ) . '">' . esc_html( SOURCEWEB_FEED_SOURCE_TYPES[ $src['type'] ][0] ?? (string) $src['type'] ) . ( $rss ? '' : ' <span class="description">(read by code)</span>' );
 	}
 	echo '</td></tr>';
-	echo '<tr><th scope="row"><label for="aw-src-name">Name</label></th><td><input type="text" id="aw-src-name" class="regular-text" name="src[0][name]" value="' . esc_attr( $src['name'] ) . '" required></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-src-url">Feed URL or Google News search</label></th><td>'
-		. ( $rss ? '<input type="text" id="aw-src-url" class="large-text" name="src[0][url]" value="' . esc_attr( $q ? $q : $src['url'] ) . '" placeholder="https://… feed, or Google News search words"' . ( $new ? ' required' : '' ) . '><p class="description">For a Google News search, write only the search words.</p>' : '<code>' . esc_html( $src['url'] ) . '</code><p class="description">' . esc_html( $src['kind'] ) . ': needs code to change.</p>' )
+	echo '<tr><th scope="row"><label for="sourceweb-src-name">Name</label></th><td><input type="text" id="sourceweb-src-name" class="regular-text" name="src[0][name]" value="' . esc_attr( $src['name'] ) . '" required></td></tr>';
+	echo '<tr><th scope="row"><label for="sourceweb-src-url">Feed URL or Google News search</label></th><td>'
+		. ( $rss ? '<input type="text" id="sourceweb-src-url" class="large-text" name="src[0][url]" value="' . esc_attr( $q ? $q : $src['url'] ) . '" placeholder="https://… feed, or Google News search words"' . ( $new ? ' required' : '' ) . '><p class="description">For a Google News search, write only the search words.</p>' : '<code>' . esc_html( $src['url'] ) . '</code><p class="description">' . esc_html( $src['kind'] ) . ': needs code to change.</p>' )
 		. '</td></tr>';
-	echo '<tr><th scope="row"><label for="aw-src-pub">Publisher</label></th><td>';
+	echo '<tr><th scope="row"><label for="sourceweb-src-pub">Publisher</label></th><td>';
 	if ( $rss ) {
-		echo '<input type="text" id="aw-src-pub" class="regular-text" name="src[0][host]" value="' . esc_attr( (string) ( $src['host'] ?? $home ) ) . '" placeholder="example.com"><p class="description">The site this feed belongs to. Empty: the one site a Google News search is limited to (site:…), else the feed\'s own site.</p>';
+		echo '<input type="text" id="sourceweb-src-pub" class="regular-text" name="src[0][host]" value="' . esc_attr( (string) ( $src['host'] ?? $home ) ) . '" placeholder="example.com"><p class="description">The site this feed belongs to. Empty: the one site a Google News search is limited to (site:…), else the feed\'s own site.</p>';
 	} else {
 		echo '<code>' . esc_html( sourceweb_src_source_host( $src ) ) . '</code>';
 	}
@@ -184,7 +184,7 @@ function sourceweb_sources_feed_op( $op, array $ids ) {
 		$keep[] = $s;
 	}
 	$c['sources'] = $keep;
-	update_option( 'aw_sources', $c, false );
+	update_option( 'sourceweb_sources', $c, false );
 	$log = array();
 	foreach ( $what as $t => $w ) {
 		foreach ( $w as $e ) {
@@ -195,12 +195,12 @@ function sourceweb_sources_feed_op( $op, array $ids ) {
 	return (bool) $what;
 }
 
-// The Add New / Edit Feed form's save (admin_post_aw_sourcing, tab feeds).
+// The Add New / Edit Feed form's save (admin_post_sourceweb_sourcing, tab feeds).
 add_action(
 	'sourceweb_sourcing_save_feeds',
 	function () {
 		$c    = sourceweb_sources_config();
-		$rows = (array) wp_unslash( $_POST['src'] ?? array() ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by the Kits save handler; each field is sanitized below
+		$rows = (array) wp_unslash( $_POST['src'] ?? array() ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by the save handler; each field is sanitized below
 		$what = array();
 		foreach ( $rows as $r ) {
 			$id   = sanitize_key( $r['id'] ?? '' );
@@ -277,7 +277,7 @@ add_action(
 			}
 			unset( $s );
 		}
-		update_option( 'aw_sources', $c, false );
+		update_option( 'sourceweb_sources', $c, false );
 		$log = array();
 		foreach ( $what as $t => $w ) {
 			foreach ( $w as $e ) {
@@ -290,22 +290,22 @@ add_action(
 
 /*
  * The Press settings save through sourceweb_sources_sanitize() (the Keywords screen's Press view, sourceweb-rest-pages.php):
- * the posted part carries its tab in _aw_tab, and the tab's filter (aw_sources_save_<tab>) merges it into the option,
- * keeping the rest as it is. Every other save of aw_sources (feeds, sources on / off, "Workers use these lists") passes
+ * the posted part carries its tab in _sourceweb_tab, and the tab's filter (sourceweb_sources_save_<tab>) merges it into the option,
+ * keeping the rest as it is. Every other save of sourceweb_sources (feeds, sources on / off, "Workers use these lists") passes
  * through unchanged. Forms of tabs that no longer exist (Categories, Sections, Relay) change nothing.
  */
 
 add_action(
 	'admin_init',
 	function () {
-		register_setting( 'aw_sourcing_sources', 'aw_sources', array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_sources_sanitize', 'show_in_rest' => false ) );
+		register_setting( 'sourceweb_sourcing_sources', 'sourceweb_sources', array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_sources_sanitize', 'show_in_rest' => false ) );
 	}
 );
 
 /**
- * Sanitize aw_sources: a Sourcing form's part through its tab's filter; any other save passes through.
+ * Sanitize sourceweb_sources: a Sourcing form's part through its tab's filter; any other save passes through.
  *
- * @param mixed $value Posted part (with _aw_tab) or the whole option.
+ * @param mixed $value Posted part (with _sourceweb_tab) or the whole option.
  * @return mixed
  */
 function sourceweb_sources_sanitize( $value ) {
@@ -314,17 +314,17 @@ function sourceweb_sources_sanitize( $value ) {
 		return $value;
 	}
 	if ( ! has_filter( 'sourceweb_sources_save_' . $tab ) ) { // a form of a tab that no longer exists: never replace the lists with it
-		return get_option( 'aw_sources' );
+		return get_option( 'sourceweb_sources' );
 	}
 	$was = sourceweb_sources_config();
 	$c   = apply_filters( 'sourceweb_sources_save_' . $tab, $was, $value );
 	sourceweb_sourcing_settings_saved();
-	return $c === $was ? get_option( 'aw_sources' ) : $c; // Save with no change writes nothing (same keys, values and types)
+	return $c === $was ? get_option( 'sourceweb_sources' ) : $c; // Save with no change writes nothing (same keys, values and types)
 }
 
 // Press-discovery settings (Media & PR).
 add_filter(
-	'aw_sources_save_press',
+	'sourceweb_sources_save_press',
 	function ( $c, $in ) {
 		if ( sourceweb_sourcing_phase() >= 2 ) { // phase 2: the queries are Press keywords; this form keeps on/off, from and every n days
 			return function_exists( 'sourceweb_sourcing_kw_save_press' ) && sourceweb_sourcing_kw_on() ? sourceweb_sourcing_kw_save_press( $c, (array) $in ) : $c;

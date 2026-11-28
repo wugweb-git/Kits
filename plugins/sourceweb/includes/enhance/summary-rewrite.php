@@ -3,32 +3,32 @@
  * Summary rewrite pass (owner, 18 Oct 2026): the workers rewrite every published summary that breaks the current
  * Summary rules, a batch at a time, and write each one here.
  *
- *   GET  aw/v1/summary-rewrite?skip=0&per_page=100   published News, Library and research items whose summary has not
+ *   GET  sourceweb/v1/summary-rewrite?skip=0&per_page=100   published News, Library and research items whose summary has not
  *        been settled yet (newest first): id, type, title, summary, md5, source_url, source_date, date, publisher, tries.
- *   GET  aw/v1/summary-rewrite?progress=1            counts by state, and the items that stayed below the rules.
- *   POST aw/v1/summary-rewrite {ok:[ids]}            summaries that already follow the rules (settled, nothing written).
- *   POST aw/v1/summary-rewrite {id, before_md5, summary, state: done|short, model, reason, also:[{name,url}]}
- *        write one rewrite: the old text goes to aw_summary_history, the new one straight to the row (post_excerpt
+ *   GET  sourceweb/v1/summary-rewrite?progress=1            counts by state, and the items that stayed below the rules.
+ *   POST sourceweb/v1/summary-rewrite {ok:[ids]}            summaries that already follow the rules (settled, nothing written).
+ *   POST sourceweb/v1/summary-rewrite {id, before_md5, summary, state: done|short, model, reason, also:[{name,url}]}
+ *        write one rewrite: the old text goes to sourceweb_summary_history, the new one straight to the row (post_excerpt
  *        only, so post_date and post_modified never move), entities and the search description follow, only this
  *        item's cache is purged.
- *   POST aw/v1/summary-rewrite {id, before_md5, failed:"reason"}   an attempt that produced nothing usable.
- *   POST aw/v1/summary-rewrite {id, before_md5, settle:"reason"}   the summary stays as it is: nothing better can be said.
- *   GET  aw/v1/summary-rewrite?short=1&per_page=10   'short' items due another try (owner, 25 Oct 2026), oldest first:
+ *   POST sourceweb/v1/summary-rewrite {id, before_md5, failed:"reason"}   an attempt that produced nothing usable.
+ *   POST sourceweb/v1/summary-rewrite {id, before_md5, settle:"reason"}   the summary stays as it is: nothing better can be said.
+ *   GET  sourceweb/v1/summary-rewrite?short=1&per_page=10   'short' items due another try (owner, 25 Oct 2026), oldest first:
  *        why = "rules" when their section's word minimum changed since they were settled (one try per change), or
  *        "recheck" when their source has not been re-read for SOURCEWEB_SUMMARY_RW_RECHECK_DAYS (the worker re-reads it and
  *        rewrites only when it finds more text than src_chars; never padded). The worker asks for them only after the
  *        new and failed items, a few per run, so they never hold up new ones.
- *   POST aw/v1/summary-rewrite {id, before_md5, recheck: chars}   a short item's source re-read, nothing new: only the
+ *   POST sourceweb/v1/summary-rewrite {id, before_md5, recheck: chars}   a short item's source re-read, nothing new: only the
  *        re-read day and the source length are kept.
  *   Writes and settles may carry src_chars (the length of the source text read); a 'short' state also keeps the
  *   section's minimum it was judged by (min_words).
  *
- * State lives in the meta aw_summary_rw = {state: ok|done|short|failed, md5, at, tries, model, reason, min_words}. A
+ * State lives in the meta sourceweb_summary_rw = {state: ok|done|short|failed, md5, at, tries, model, reason, min_words}. A
  * state counts only while the summary still has the md5 it was settled with, and an ok or done one only while it is
  * not below a section minimum raised since it was judged (min_words, from 5 Nov 2026). Nothing is deleted; a rewrite
- * keeps the old text in aw_summary_history. ?progress=1 counts those waiting as 'below_min' per section.
+ * keeps the old text in sourceweb_summary_history. ?progress=1 counts those waiting as 'below_min' per section.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,7 +52,7 @@ function sourceweb_summary_rw_min( $id ) {
  *
  * @param int    $id      Post ID.
  * @param string $excerpt The summary as stored.
- * @param array  $m       Its aw_summary_rw meta.
+ * @param array  $m       Its sourceweb_summary_rw meta.
  * @return bool
  */
 function sourceweb_summary_rw_below_min( $id, $excerpt, array $m ) {
@@ -68,7 +68,7 @@ function sourceweb_summary_rw_below_min( $id, $excerpt, array $m ) {
 
 /** Is this item's summary settled (a state recorded for exactly this text, and not below a raised minimum)? */
 function sourceweb_summary_rw_settled( $id, $excerpt ) {
-	$m = get_post_meta( $id, 'aw_summary_rw', true );
+	$m = get_post_meta( $id, 'sourceweb_summary_rw', true );
 	if ( ! is_array( $m ) || md5( (string) $excerpt ) !== ( $m['md5'] ?? '' ) ) {
 		return false;
 	}
@@ -92,7 +92,7 @@ function sourceweb_summary_rw_short_min( array $m ) {
 /**
  * Why a settled short item is due another try ('rules' | 'recheck'), or ''.
  *
- * @param array  $m       Its aw_summary_rw meta (state short, md5 of the current summary).
+ * @param array  $m       Its sourceweb_summary_rw meta (state short, md5 of the current summary).
  * @param string $section news|library|research.
  * @param int    $now     Timestamp.
  * @return string
@@ -114,7 +114,7 @@ function sourceweb_summary_types_sql( $column ) {
 /** GET ?short=1: the short items due another try, oldest first (the day they were judged or re-read). */
 function sourceweb_summary_rw_short_list( $per ) {
 	global $wpdb;
-	$rows = $wpdb->get_results( "SELECT p.ID, p.post_type, p.post_title, p.post_excerpt, p.post_date, m.meta_value FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'aw_summary_rw' WHERE p.post_status = 'publish' AND " . sourceweb_summary_types_sql( 'p.post_type' ) . " AND m.meta_value LIKE '%short%'" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
+	$rows = $wpdb->get_results( "SELECT p.ID, p.post_type, p.post_title, p.post_excerpt, p.post_date, m.meta_value FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'sourceweb_summary_rw' WHERE p.post_status = 'publish' AND " . sourceweb_summary_types_sql( 'p.post_type' ) . " AND m.meta_value LIKE '%short%'" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
 	$now  = strtotime( current_time( 'mysql' ) ); // the meta's times are local, as current_time( 'mysql' )
 	$due  = array();
 	foreach ( $rows as $r ) {
@@ -124,7 +124,7 @@ function sourceweb_summary_rw_short_list( $per ) {
 		}
 		$id  = (int) $r->ID;
 		$sec = sourceweb_summary_section( $id );
-		$url = (string) get_post_meta( $id, 'aw_source_url', true );
+		$url = (string) get_post_meta( $id, 'sourceweb_source_url', true );
 		if ( '' === $sec || '' === $url ) {
 			continue;
 		}
@@ -140,9 +140,9 @@ function sourceweb_summary_rw_short_list( $per ) {
 			'summary'     => wp_strip_all_tags( $r->post_excerpt ),
 			'md5'         => md5( (string) $r->post_excerpt ),
 			'source_url'  => $url,
-			'source_date' => (string) get_post_meta( $id, 'aw_source_date', true ),
+			'source_date' => (string) get_post_meta( $id, 'sourceweb_source_date', true ),
 			'date'        => substr( $r->post_date, 0, 10 ),
-			'publisher'   => (string) get_post_meta( $id, 'aw_source_name', true ),
+			'publisher'   => (string) get_post_meta( $id, 'sourceweb_source_name', true ),
 			'tries'       => 0,
 			'why'         => $why,
 			'src_chars'   => isset( $m['src_chars'] ) ? (int) $m['src_chars'] : null,
@@ -159,11 +159,11 @@ function sourceweb_summary_rw_short_list( $per ) {
 }
 
 function sourceweb_summary_rw_set( $id, $excerpt, $state, $extra = array() ) {
-	$old   = get_post_meta( $id, 'aw_summary_rw', true );
+	$old   = get_post_meta( $id, 'sourceweb_summary_rw', true );
 	$tries = ( is_array( $old ) && md5( (string) $excerpt ) === ( $old['md5'] ?? '' ) ) ? (int) ( $old['tries'] ?? 0 ) : 0;
 	update_post_meta(
 		$id,
-		'aw_summary_rw',
+		'sourceweb_summary_rw',
 		array_merge(
 			array(
 				'state' => $state,
@@ -202,10 +202,10 @@ function sourceweb_summary_rw_list( WP_REST_Request $req ) {
 				continue;
 			}
 			$sec = sourceweb_summary_section( $id );
-			if ( '' === $sec || '' === (string) get_post_meta( $id, 'aw_source_url', true ) ) {
+			if ( '' === $sec || '' === (string) get_post_meta( $id, 'sourceweb_source_url', true ) ) {
 				continue; // our own content (templates, guides) has no source: never rewritten (20 Oct 2026: two letter templates got unrelated stories)
 			}
-			$m     = get_post_meta( $id, 'aw_summary_rw', true );
+			$m     = get_post_meta( $id, 'sourceweb_summary_rw', true );
 			$out[] = array(
 				'id'          => $id,
 				'type'        => $r->post_type,
@@ -213,10 +213,10 @@ function sourceweb_summary_rw_list( WP_REST_Request $req ) {
 				'title'       => html_entity_decode( $r->post_title, ENT_QUOTES ),
 				'summary'     => wp_strip_all_tags( $r->post_excerpt ),
 				'md5'         => md5( (string) $r->post_excerpt ),
-				'source_url'  => (string) get_post_meta( $id, 'aw_source_url', true ),
-				'source_date' => (string) get_post_meta( $id, 'aw_source_date', true ),
+				'source_url'  => (string) get_post_meta( $id, 'sourceweb_source_url', true ),
+				'source_date' => (string) get_post_meta( $id, 'sourceweb_source_date', true ),
 				'date'        => substr( $r->post_date, 0, 10 ),
-				'publisher'   => (string) get_post_meta( $id, 'aw_source_name', true ),
+				'publisher'   => (string) get_post_meta( $id, 'sourceweb_source_name', true ),
 				'tries'       => ( is_array( $m ) && md5( (string) $r->post_excerpt ) === ( $m['md5'] ?? '' ) ) ? (int) ( $m['tries'] ?? 0 ) : 0,
 			);
 			if ( count( $out ) >= $per ) {
@@ -240,10 +240,10 @@ function sourceweb_summary_rw_progress() {
 	foreach ( $rows as $r ) {
 		$id  = (int) $r->ID;
 		$sec = sourceweb_summary_section( $id );
-		if ( '' === $sec || '' === (string) get_post_meta( $id, 'aw_source_url', true ) ) {
+		if ( '' === $sec || '' === (string) get_post_meta( $id, 'sourceweb_source_url', true ) ) {
 			continue; // own content: not counted, never rewritten
 		}
-		$m  = get_post_meta( $id, 'aw_summary_rw', true );
+		$m  = get_post_meta( $id, 'sourceweb_summary_rw', true );
 		$st = ( is_array( $m ) && md5( (string) $r->post_excerpt ) === ( $m['md5'] ?? '' ) ) ? ( $m['state'] ?? 'open' ) : 'open';
 		if ( 'failed' === $st && (int) ( $m['tries'] ?? 0 ) < 2 ) {
 			$st = 'open';
@@ -288,23 +288,23 @@ function sourceweb_summary_rw_post( WP_REST_Request $req ) {
 	$p  = get_post( $id );
 	$sec = $p ? sourceweb_summary_section( $p ) : '';
 	if ( ! $p || 'publish' !== $p->post_status || '' === $sec ) {
-		return new WP_Error( 'aw_not_found', 'No such published item', array( 'status' => 404 ) );
+		return new WP_Error( 'sourceweb_not_found', 'No such published item', array( 'status' => 404 ) );
 	}
 	if ( md5( (string) $p->post_excerpt ) !== (string) $req->get_param( 'before_md5' ) ) {
-		return new WP_Error( 'aw_changed', 'The summary changed since it was read', array( 'status' => 409 ) );
+		return new WP_Error( 'sourceweb_changed', 'The summary changed since it was read', array( 'status' => 409 ) );
 	}
 	$src_chars = null !== $req->get_param( 'src_chars' ) ? max( 0, (int) $req->get_param( 'src_chars' ) ) : null;
 	$sec_min   = (int) ( sourceweb_summary_rules()['sections'][ $sec ]['min_words'] ?? 0 );
 	$short_by  = array( 'min_words' => $sec_min ) + ( null !== $src_chars ? array( 'src_chars' => $src_chars ) : array() );
 	if ( null !== $req->get_param( 'recheck' ) ) { // a short item's source re-read and nothing new found: state kept
-		$m = get_post_meta( $id, 'aw_summary_rw', true );
+		$m = get_post_meta( $id, 'sourceweb_summary_rw', true );
 		if ( ! is_array( $m ) || 'short' !== ( $m['state'] ?? '' ) ) {
-			return new WP_Error( 'aw_not_short', 'Only a short item is re-checked', array( 'status' => 409 ) );
+			return new WP_Error( 'sourceweb_not_short', 'Only a short item is re-checked', array( 'status' => 409 ) );
 		}
 		$m['checked']   = current_time( 'mysql' );
 		$m['src_chars'] = max( 0, (int) $req->get_param( 'recheck' ) );
 		$m['retry_min'] = $sec_min; // a re-read uses this minimum's one try too: never listed again for the same change
-		update_post_meta( $id, 'aw_summary_rw', $m );
+		update_post_meta( $id, 'sourceweb_summary_rw', $m );
 		return new WP_REST_Response( array( 'id' => $id, 'state' => 'short', 'checked' => $m['checked'] ) );
 	}
 	$failed = trim( (string) $req->get_param( 'failed' ) );
@@ -314,7 +314,7 @@ function sourceweb_summary_rw_post( WP_REST_Request $req ) {
 	}
 	$settle = trim( (string) $req->get_param( 'settle' ) );
 	if ( '' !== $settle ) { // the best that can be said from the source and other coverage is what is already there
-		$old = get_post_meta( $id, 'aw_summary_rw', true );
+		$old = get_post_meta( $id, 'sourceweb_summary_rw', true );
 		$was = is_array( $old ) && 'short' === ( $old['state'] ?? '' ) && md5( (string) $p->post_excerpt ) === ( $old['md5'] ?? '' ) ? $old : array();
 		$keep = $was ? array_intersect_key( $was, array_flip( array( 'src_chars', 'model' ) ) ) : array();
 		sourceweb_summary_rw_set( $id, $p->post_excerpt, 'short', array_merge( $keep, array( 'reason' => mb_substr( sanitize_text_field( $settle ), 0, 300 ), 'checked' => current_time( 'mysql' ), 'retry_min' => $sec_min ), $short_by ) );
@@ -325,38 +325,38 @@ function sourceweb_summary_rw_post( WP_REST_Request $req ) {
 	$state   = 'short' === $req->get_param( 'state' ) ? 'short' : 'done';
 	$why     = sourceweb_summary_problem( $summary, $sec, 'short' === $state );
 	if ( '' !== $why || '' === $summary ) {
-		return new WP_Error( 'aw_rules', $why ? $why : 'empty summary', array( 'status' => 422 ) );
+		return new WP_Error( 'sourceweb_rules', $why ? $why : 'empty summary', array( 'status' => 422 ) );
 	}
 	$before   = (string) $p->post_excerpt;
 	$old_desc = sourceweb_summary_description( trim( str_replace( '[Needs legal review]', '', wp_strip_all_tags( $before ) ) ) );
 	$suffix   = false !== strpos( $before, '[Needs legal review]' ) ? "\n[Needs legal review]" : '';
 	$now      = current_time( 'mysql' );
-	$hist     = array_values( array_filter( (array) get_post_meta( $id, 'aw_summary_history', true ) ) );
+	$hist     = array_values( array_filter( (array) get_post_meta( $id, 'sourceweb_summary_history', true ) ) );
 	$hist[]   = array(
 		'summary' => $before,
 		'at'      => $now,
 		'reason'  => 'rewritten under the current summary rules (18 Oct 2026)',
 	);
-	update_post_meta( $id, 'aw_summary_history', $hist );
+	update_post_meta( $id, 'sourceweb_summary_history', $hist );
 	$wpdb->update( $wpdb->posts, array( 'post_excerpt' => $summary . $suffix ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	clean_post_cache( $id );
 	if ( 'short' === $state ) {
-		update_post_meta( $id, 'aw_summary_short', current_time( 'Y-m-d' ) );
+		update_post_meta( $id, 'sourceweb_summary_short', current_time( 'Y-m-d' ) );
 	} else {
-		delete_post_meta( $id, 'aw_summary_short' );
+		delete_post_meta( $id, 'sourceweb_summary_short' );
 	}
 	foreach ( (array) $req->get_param( 'also' ) as $a ) {
 		$url = esc_url_raw( (string) ( $a['url'] ?? '' ) );
 		if ( '' === $url || ! sourceweb_is_any_type( $p->post_type, array( 'news', 'library' ) ) ) {
 			continue;
 		}
-		$also = array_values( array_filter( (array) get_post_meta( $id, 'aw_also_reported', true ) ) );
-		if ( $url !== (string) get_post_meta( $id, 'aw_source_url', true ) && ! in_array( $url, wp_list_pluck( $also, 'url' ), true ) ) {
+		$also = array_values( array_filter( (array) get_post_meta( $id, 'sourceweb_also_reported', true ) ) );
+		if ( $url !== (string) get_post_meta( $id, 'sourceweb_source_url', true ) && ! in_array( $url, wp_list_pluck( $also, 'url' ), true ) ) {
 			$also[] = array(
 				'name' => sanitize_text_field( (string) ( $a['name'] ?? '' ) ) ?: preg_replace( '/^www\./', '', (string) wp_parse_url( $url, PHP_URL_HOST ) ),
 				'url'  => $url,
 			);
-			update_post_meta( $id, 'aw_also_reported', $also );
+			update_post_meta( $id, 'sourceweb_also_reported', $also );
 		}
 	}
 	if ( function_exists( 'sourceweb_summary_store_entities' ) ) {
@@ -366,12 +366,12 @@ function sourceweb_summary_rw_post( WP_REST_Request $req ) {
 	$desc = '';
 	if ( function_exists( 'rankweb_seo_item_description' ) ) {
 		$have = trim( (string) get_post_meta( $id, 'rank_math_description', true ) );
-		$auto = (array) json_decode( (string) get_post_meta( $id, '_aw_seo_auto', true ), true );
+		$auto = (array) json_decode( (string) get_post_meta( $id, '_rankweb_seo_auto', true ), true );
 		$desc = rankweb_seo_item_description( $id );
 		if ( '' !== $desc && ( '' === $have || $have === $old_desc || $have === ( $auto['description'] ?? null ) || $have === $desc ) ) {
 			update_post_meta( $id, 'rank_math_description', wp_slash( $desc ) );
 			$auto['description'] = $desc;
-			update_post_meta( $id, '_aw_seo_auto', wp_slash( wp_json_encode( $auto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
+			update_post_meta( $id, '_rankweb_seo_auto', wp_slash( wp_json_encode( $auto, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) );
 		}
 	}
 	sourceweb_summary_rw_set(
@@ -401,7 +401,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/summary-rewrite',
 			array(
 				array(

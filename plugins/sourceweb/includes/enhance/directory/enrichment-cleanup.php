@@ -1,7 +1,7 @@
 <?php
 /**
  * Directory clean-up proposals (owner, 25 Oct 2026): the Directory worker's clean-up pass (sourceweb-workers,
- * aw_workers/directory/cleanup.py) sends two kinds of proposal through aw/v1/enrich/results, and they are reviewed in
+ * sourceweb_workers/directory/cleanup.py) sends two kinds of proposal through sourceweb/v1/enrich/results, and they are reviewed in
  * Sourcing → Enrichment review like every other value.
  *
  * - place = {state, district} (LGD codes), from the listing's own PIN code (India Post) or address. It fills an
@@ -12,13 +12,13 @@
  *   address). Never applied by itself. Approving it merges: the kept listing's values stand; the other's fill its
  *   empty fields, and a second phone, email or website is kept beside the first (fill-empty + keep-both, each logged
  *   as an applied row with Undo); its types are added; links from other items (Featured in, organiser) move; the other
- *   listing goes to the trash with aw_merged_into and a 301 to the kept one (owner, 25 Oct: trash, not draft; WordPress empties the trash after 30 days). Undo
+ *   listing goes to the trash with sourceweb_merged_into and a 301 to the kept one (owner, 25 Oct: trash, not draft; WordPress empties the trash after 30 days). Undo
  *   reverses all of it.
  *
- * GET aw/v1/enrich/cleanup?page=N: the published listings (1,000 a page) with their place codes, their own place text
+ * GET sourceweb/v1/enrich/cleanup?page=N: the published listings (1,000 a page) with their place codes, their own place text
  * and contacts; page 1 also carries the LGD states, districts and spelling aliases the worker matches against.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -69,13 +69,13 @@ function sourceweb_enrich_place_write( $lid, $value ) {
 
 /** Put a place snapshot back: {states: [...], districts: [...]}. */
 function sourceweb_enrich_place_restore( $lid, $snap ) {
-	delete_post_meta( $lid, 'aw_state_code' );
-	delete_post_meta( $lid, 'aw_district_code' );
+	delete_post_meta( $lid, 'directoryweb_state_code' );
+	delete_post_meta( $lid, 'directoryweb_district_code' );
 	foreach ( array_map( 'intval', (array) ( $snap['states'] ?? array() ) ) as $c ) {
-		add_post_meta( $lid, 'aw_state_code', $c );
+		add_post_meta( $lid, 'directoryweb_state_code', $c );
 	}
 	foreach ( array_map( 'intval', (array) ( $snap['districts'] ?? array() ) ) as $c ) {
-		add_post_meta( $lid, 'aw_district_code', $c );
+		add_post_meta( $lid, 'directoryweb_district_code', $c );
 	}
 	if ( function_exists( 'directoryweb_place_counts_reset' ) ) {
 		directoryweb_place_counts_reset();
@@ -97,8 +97,8 @@ function sourceweb_enrich_place_label( $v ) {
 
 /** Meta never copied by a merge (its own state, scores, flags and the lists handled field by field). */
 function sourceweb_enrich_merge_skip( $key ) {
-	return '_' === $key[0] || 0 === strpos( $key, 'rank_math' ) || 0 === strpos( $key, 'aw_phones' ) || 0 === strpos( $key, 'aw_opening_hours' )
-		|| 0 === strpos( $key, 'aw_enrich' ) || in_array( $key, array( 'aw_featured', 'aw_contact_score', 'aw_review', 'aw_import_batch', 'aw_link_checked', 'aw_merged_into', 'aw_state_code', 'aw_district_code', 'aw_verified', 'aw_verified_on', 'aw_unverified', 'aw_reported_closed', 'aw_email_alt', 'aw_website_alt' ), true );
+	return '_' === $key[0] || 0 === strpos( $key, 'rank_math' ) || 0 === strpos( $key, 'directoryweb_phones' ) || 0 === strpos( $key, 'directoryweb_opening_hours' )
+		|| 0 === strpos( $key, 'sourceweb_enrich' ) || in_array( $key, array( 'sourceweb_featured', 'sourceweb_contact_score', 'sourceweb_review', 'sourceweb_import_batch', 'sourceweb_link_checked', 'sourceweb_merged_into', 'directoryweb_state_code', 'directoryweb_district_code', 'directoryweb_verified', 'directoryweb_verified_on', 'directoryweb_unverified', 'directoryweb_reported_closed', 'directoryweb_email_alt', 'directoryweb_website_alt' ), true );
 }
 
 /**
@@ -117,7 +117,7 @@ function sourceweb_enrich_merge( $from, $into, $rid ) {
 	if ( 'publish' !== get_post_status( $from ) || 'publish' !== get_post_status( $into ) ) {
 		return 'both listings must be published';
 	}
-	if ( get_post_meta( $from, 'aw_merged_into', true ) || get_post_meta( $into, 'aw_merged_into', true ) ) {
+	if ( get_post_meta( $from, 'sourceweb_merged_into', true ) || get_post_meta( $into, 'sourceweb_merged_into', true ) ) {
 		return 'already merged';
 	}
 	if ( sourceweb_enrich_is_protected( $from ) ) {
@@ -135,8 +135,8 @@ function sourceweb_enrich_merge( $from, $into, $rid ) {
 	};
 	// Services also carry where they came from and when (sourceweb_enrich_write sets both): kept so Undo puts them back.
 	$undo['services_attr'] = array(
-		'source' => metadata_exists( 'post', $into, 'aw_services_source' ) ? (string) get_post_meta( $into, 'aw_services_source', true ) : null,
-		'on'     => metadata_exists( 'post', $into, 'aw_services_on' ) ? (string) get_post_meta( $into, 'aw_services_on', true ) : null,
+		'source' => metadata_exists( 'post', $into, 'directoryweb_services_source' ) ? (string) get_post_meta( $into, 'directoryweb_services_source', true ) : null,
+		'on'     => metadata_exists( 'post', $into, 'directoryweb_services_on' ) ? (string) get_post_meta( $into, 'directoryweb_services_on', true ) : null,
 	);
 
 	// Phones: every number the kept listing does not have; a second number is kept beside the first, both unverified.
@@ -174,7 +174,7 @@ function sourceweb_enrich_merge( $from, $into, $rid ) {
 		}
 	}
 	// Other details the kept listing lacks (registration details, import address, source...): copied, not replaced.
-	$fields = array_filter( array_map( fn( $d ) => $d[1], sourceweb_enrich_fields() ), fn( $k ) => 0 === strpos( $k, 'aw_' ) );
+	$fields = array_filter( array_map( fn( $d ) => $d[1], sourceweb_enrich_fields() ), fn( $k ) => 0 === strpos( $k, 'sourceweb_' ) );
 	foreach ( get_post_meta( $from ) as $key => $vals ) {
 		if ( sourceweb_enrich_merge_skip( $key ) || in_array( $key, $fields, true ) || ! metadata_exists( 'post', $from, $key ) ) {
 			continue;
@@ -193,7 +193,7 @@ function sourceweb_enrich_merge( $from, $into, $rid ) {
 		$undo['tags'] = $add;
 	}
 	// Links from other items (Featured in, organiser and organisation).
-	foreach ( array( 'aw_rel_org', 'aw_rel_org_auto', 'aw_rel_org_not', 'aw_organiser', 'aw_organisation' ) as $rel ) {
+	foreach ( array( 'sourceweb_rel_org', 'sourceweb_rel_org_auto', 'sourceweb_rel_org_not', 'sourceweb_organiser', 'sourceweb_organisation' ) as $rel ) {
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s", $rel, (string) $from ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( $rows as $m ) {
 			$pid = (int) $m['post_id'];
@@ -217,15 +217,15 @@ function sourceweb_enrich_merge( $from, $into, $rid ) {
 		$undo['repointed'] = $ids;
 	}
 	wp_trash_post( $from ); // owner, 25 Oct 2026: merged duplicates go to the trash (WordPress empties it after 30 days; Undo works until then)
-	update_post_meta( $from, 'aw_merged_into', $into );
+	update_post_meta( $from, 'sourceweb_merged_into', $into );
 	if ( function_exists( 'rankweb_rank_math_redirect' ) ) {
 		$path             = trim( (string) wp_parse_url( $undo['old_url'], PHP_URL_PATH ), '/' );
 		$undo['redirect'] = '' !== $path ? rankweb_rank_math_redirect( rawurldecode( $path ), $to ) : 0;
 	}
 	sourceweb_enrich_after_change( $into );
 	sourceweb_enrich_after_change( $from );
-	delete_transient( 'aw_seo_dir_data' );
-	delete_transient( 'aw_featured_names' );
+	delete_transient( 'sourceweb_seo_dir_data' );
+	delete_transient( 'sourceweb_featured_names' );
 	if ( function_exists( 'directoryweb_place_counts_reset' ) ) {
 		directoryweb_place_counts_reset();
 	}
@@ -249,7 +249,7 @@ function sourceweb_enrich_unmerge( $from, $u ) {
 		delete_post_meta( $into, $key );
 	}
 	if ( ! empty( $u['services_touched'] ) && isset( $u['services_attr'] ) && is_array( $u['services_attr'] ) ) { // the services' source and date as they were before the merge
-		foreach ( array( 'source' => 'aw_services_source', 'on' => 'aw_services_on' ) as $k => $meta ) {
+		foreach ( array( 'source' => 'directoryweb_services_source', 'on' => 'directoryweb_services_on' ) as $k => $meta ) {
 			null === ( $u['services_attr'][ $k ] ?? null ) ? delete_post_meta( $into, $meta ) : update_post_meta( $into, $meta, (string) $u['services_attr'][ $k ] );
 		}
 	}
@@ -267,7 +267,7 @@ function sourceweb_enrich_unmerge( $from, $u ) {
 		wp_untrash_post( $from );
 	}
 	wp_update_post( array( 'ID' => $from, 'post_status' => 'publish' ) );
-	delete_post_meta( $from, 'aw_merged_into' );
+	delete_post_meta( $from, 'sourceweb_merged_into' );
 	$table = $wpdb->prefix . 'rank_math_redirections';
 	if ( ! empty( $u['redirect'] ) ) {
 		$wpdb->update( $table, array( 'status' => 'inactive' ), array( 'id' => (int) $u['redirect'] ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -277,7 +277,7 @@ function sourceweb_enrich_unmerge( $from, $u ) {
 	}
 	sourceweb_enrich_after_change( $into );
 	sourceweb_enrich_after_change( $from );
-	delete_transient( 'aw_seo_dir_data' );
+	delete_transient( 'sourceweb_seo_dir_data' );
 	if ( function_exists( 'directoryweb_place_counts_reset' ) ) {
 		directoryweb_place_counts_reset();
 	}
@@ -307,19 +307,19 @@ function sourceweb_enrich_rest_cleanup( WP_REST_Request $req ) {
 			'url'            => get_permalink( $id ),
 			'states'         => $states,
 			'districts'      => $districts,
-			'pincode'        => $m( $id, 'aw_pincode' ),
-			'area'           => $m( $id, 'aw_area' ),
-			'city'           => $m( $id, 'aw_place_city' ),
-			'address'        => $m( $id, 'aw_address' ),
-			'import_address' => $m( $id, 'aw_import_address' ),
+			'pincode'        => $m( $id, 'directoryweb_pincode' ),
+			'area'           => $m( $id, 'directoryweb_area' ),
+			'city'           => $m( $id, 'sourceweb_place_city' ),
+			'address'        => $m( $id, 'directoryweb_address' ),
+			'import_address' => $m( $id, 'sourceweb_import_address' ),
 			'phones'         => function_exists( 'directoryweb_listing_phones' ) ? wp_list_pluck( directoryweb_listing_phones( $id ), 'number' ) : array(),
-			'email'          => $m( $id, 'aw_email' ),
-			'email_alt'      => $m( $id, 'aw_email_alt' ),
-			'website'        => $m( $id, 'aw_website' ),
-			'website_alt'    => $m( $id, 'aw_website_alt' ),
-			'facebook'       => $m( $id, 'aw_facebook' ),
-			'instagram'      => $m( $id, 'aw_instagram' ),
-			'source_name'    => $m( $id, 'aw_source_name' ),
+			'email'          => $m( $id, 'directoryweb_email' ),
+			'email_alt'      => $m( $id, 'directoryweb_email_alt' ),
+			'website'        => $m( $id, 'directoryweb_website' ),
+			'website_alt'    => $m( $id, 'directoryweb_website_alt' ),
+			'facebook'       => $m( $id, 'directoryweb_facebook' ),
+			'instagram'      => $m( $id, 'directoryweb_instagram' ),
+			'source_name'    => $m( $id, 'sourceweb_source_name' ),
 			'types'          => wp_get_post_terms( $id, 'post_tag', array( 'fields' => 'slugs' ) ),
 			'has_excerpt'    => '' !== trim( (string) get_post_field( 'post_excerpt', $id ) ),
 			'protected'      => sourceweb_enrich_is_protected( $id ),

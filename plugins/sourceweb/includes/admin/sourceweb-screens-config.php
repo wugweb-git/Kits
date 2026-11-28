@@ -1,12 +1,12 @@
 <?php
 /**
- * SourceWeb without Kits Core, part three (0.3.0): Keywords, Rules, Places and Workers as plain WordPress admin screens
- * drawn on the server. The helpers (addresses, notices, the guard, lists) are in sourceweb-standalone-screens.php.
+ * Keywords, Rules, Places and Workers as plain WordPress admin screens
+ * drawn on the server. The helpers (addresses, notices, the guard, lists) are in sourceweb-screens.php.
  *
- * What each screen edits is what the shell screen edits, through the same functions: the relevance switches and keyword
+ * What each screen edits goes through the same functions as the REST routes: the relevance switches and keyword
  * lists, the Press settings, the keyword table (when InsightWeb has made it), the domain trust list, tag rules, section
  * rules, excluded feed tags, the places routes and enhancements, and the planned workers. What cannot exist without
- * Kits Core or another plugin is said on the screen in plain words and listed in PENDING.md.
+ * another plugin is said on the screen in plain words and listed in PENDING.md.
  *
  * @package sourceweb
  */
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** The capability of the settings screens. */
-function sourceweb_sa_cap(): string {
+function sourceweb_scr_cap(): string {
 	return defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options';
 }
 
@@ -25,8 +25,8 @@ function sourceweb_sa_cap(): string {
  *
  * @param string $key Key in $_POST.
  */
-function sourceweb_sa_post_text( string $key ): string {
-	return isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- every handler calls sourceweb_sa_guard() first.
+function sourceweb_scr_post_text( string $key ): string {
+	return isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- every handler calls sourceweb_scr_guard() first.
 }
 
 /**
@@ -34,14 +34,14 @@ function sourceweb_sa_post_text( string $key ): string {
  *
  * @param string $key Key in $_POST.
  */
-function sourceweb_sa_post_lines( string $key ): string {
-	return isset( $_POST[ $key ] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- every handler calls sourceweb_sa_guard() first.
+function sourceweb_scr_post_lines( string $key ): string {
+	return isset( $_POST[ $key ] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- every handler calls sourceweb_scr_guard() first.
 }
 
 /* ============================== Keywords ============================== */
 
 /** The four keyword lists: key => label. */
-function sourceweb_sa_kw_list_defs(): array {
+function sourceweb_scr_kw_list_defs(): array {
 	return array(
 		'strong'  => __( 'Include', 'sourceweb' ),
 		'animal'  => __( 'Topic', 'sourceweb' ),
@@ -51,7 +51,7 @@ function sourceweb_sa_kw_list_defs(): array {
 }
 
 /** Whether the keyword table (InsightWeb's) is the live store. */
-function sourceweb_sa_kw_table(): bool {
+function sourceweb_scr_kw_table(): bool {
 	return function_exists( 'sourceweb_sourcing_kw_on' ) && sourceweb_sourcing_kw_on();
 }
 
@@ -59,8 +59,8 @@ function sourceweb_sa_kw_table(): bool {
  * Keywords: the keyword check's switches, the words (the four lists, or the keyword table when InsightWeb has made it),
  * the Press settings and a headline test.
  */
-function sourceweb_sa_screen_keywords(): void {
-	$table = sourceweb_sa_kw_table();
+function sourceweb_scr_screen_keywords(): void {
+	$table = sourceweb_scr_kw_table();
 	$rel   = sourceweb_relevance();
 	$cfg   = (array) sourceweb_sources_config();
 	$press = (array) ( $cfg['press'] ?? array() );
@@ -68,7 +68,7 @@ function sourceweb_sa_screen_keywords(): void {
 	echo '<p>' . esc_html__( 'The words the workers and this site use to decide whether an item is about your subject. An item is kept when it has an Include word, or a Topic word together with a Context word, and no Exclude word. Exclude words always apply.', 'sourceweb' ) . '</p>';
 
 	echo '<h2>' . esc_html__( 'The check', 'sourceweb' ) . '</h2>';
-	sourceweb_sa_form( 'sourceweb_sa_kw_switches' );
+	sourceweb_scr_form( 'sourceweb_scr_kw_switches' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row">' . esc_html__( 'Keyword check', 'sourceweb' ) . '</th><td><label><input type="checkbox" name="enabled" value="1"' . checked( ! empty( $rel['enabled'] ), true, false ) . '> ' . esc_html__( 'Refuse items that fail the check (off: every item arrives, except those with an Exclude word)', 'sourceweb' ) . '</label></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Aggregators', 'sourceweb' ) . '</th><td><label><input type="checkbox" name="gnews_allow_only" value="1"' . checked( ! empty( $rel['gnews_allow_only'] ), true, false ) . '> ' . esc_html__( 'From aggregator feeds (Google News and the like) accept only publishers marked Allowed (Rules → Domain trust)', 'sourceweb' ) . '</label></td></tr>';
@@ -78,14 +78,14 @@ function sourceweb_sa_screen_keywords(): void {
 
 	echo '<h2>' . esc_html__( 'Keywords', 'sourceweb' ) . '</h2>';
 	if ( $table ) {
-		sourceweb_sa_kw_table_part();
+		sourceweb_scr_kw_table_part();
 	} else {
-		sourceweb_sa_kw_lists_part( $rel );
+		sourceweb_scr_kw_lists_part( $rel );
 	}
 
 	echo '<h2>' . esc_html__( 'Press coverage', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'The workers look weekly for press coverage of your organisation using these queries (Google News and Google Search).', 'sourceweb' ) . '</p>';
-	sourceweb_sa_form( 'sourceweb_sa_kw_press' );
+	sourceweb_scr_form( 'sourceweb_scr_kw_press' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row">' . esc_html__( 'Press discovery', 'sourceweb' ) . '</th><td><label><input type="checkbox" name="enabled" value="1"' . checked( ! empty( $press['enabled'] ), true, false ) . '> ' . esc_html__( 'On', 'sourceweb' ) . '</label></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_press_days">' . esc_html__( 'Look every (days)', 'sourceweb' ) . '</label></th><td><input type="number" id="sw_press_days" name="every_days" min="1" max="60" value="' . esc_attr( (string) (int) ( $press['every_days'] ?? 7 ) ) . '" class="small-text"></td></tr>';
@@ -103,7 +103,7 @@ function sourceweb_sa_screen_keywords(): void {
 	$text = isset( $_GET['sw_test'] ) ? sanitize_text_field( wp_unslash( $_GET['sw_test'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
-	foreach ( sourceweb_sa_args( 'keywords' ) as $k => $v ) {
+	foreach ( sourceweb_scr_args( 'keywords' ) as $k => $v ) {
 		echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
 	}
 	echo '<p><label for="sw_test" class="screen-reader-text">' . esc_html__( 'A headline', 'sourceweb' ) . '</label><input type="text" id="sw_test" name="sw_test" class="large-text" value="' . esc_attr( $text ) . '" placeholder="' . esc_attr__( 'Paste a headline', 'sourceweb' ) . '"></p>';
@@ -115,7 +115,7 @@ function sourceweb_sa_screen_keywords(): void {
 	}
 
 	echo '<h2>' . esc_html__( 'Search suggestions', 'sourceweb' ) . '</h2>';
-	sourceweb_sa_limit( __( 'Suggested keywords come from the searches people make on your site (Search Insights, part of InsightWeb). They are not shown here: this screen has no search data of its own.', 'sourceweb' ) );
+	sourceweb_scr_limit( __( 'Suggested keywords come from the searches people make on your site (Search Insights, part of InsightWeb). They are not shown here: this screen has no search data of its own.', 'sourceweb' ) );
 }
 
 /**
@@ -123,11 +123,11 @@ function sourceweb_sa_screen_keywords(): void {
  *
  * @param array $rel The relevance option.
  */
-function sourceweb_sa_kw_lists_part( array $rel ): void {
+function sourceweb_scr_kw_lists_part( array $rel ): void {
 	if ( function_exists( 'sourceweb_sourcing_phase' ) && sourceweb_sourcing_phase() >= 2 ) {
-		sourceweb_sa_limit( __( 'These lists were moved to a keyword table by InsightWeb. InsightWeb is not active, so the saved lists below are what is used. If you switch InsightWeb on again, the table is used and rewrites these lists.', 'sourceweb' ) );
+		sourceweb_scr_limit( __( 'These lists were moved to a keyword table by InsightWeb. InsightWeb is not active, so the saved lists below are what is used. If you switch InsightWeb on again, the table is used and rewrites these lists.', 'sourceweb' ) );
 	}
-	sourceweb_sa_form( 'sourceweb_sa_kw_lists' );
+	sourceweb_scr_form( 'sourceweb_scr_kw_lists' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	$help = array(
 		'strong'  => __( 'Keeps an item on its own. Each English one is also searched on Google News every run.', 'sourceweb' ),
@@ -135,7 +135,7 @@ function sourceweb_sa_kw_lists_part( array $rel ): void {
 		'context' => __( 'Keeps an item together with a Topic word.', 'sourceweb' ),
 		'exclude' => __( 'Drops an item, whatever else it has.', 'sourceweb' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
-	foreach ( sourceweb_sa_kw_list_defs() as $k => $label ) {
+	foreach ( sourceweb_scr_kw_list_defs() as $k => $label ) {
 		echo '<tr><th scope="row"><label for="sw_kw_' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td><textarea id="sw_kw_' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" rows="5" class="large-text code">' . esc_textarea( implode( "\n", array_map( 'strval', (array) ( $rel[ $k ] ?? array() ) ) ) ) . '</textarea><p class="description">' . esc_html( $help[ $k ] ) . ' ' . esc_html__( 'One word or phrase per line; a trailing * matches a prefix.', 'sourceweb' ) . '</p></td></tr>';
 	}
 	echo '</tbody></table>';
@@ -144,11 +144,11 @@ function sourceweb_sa_kw_lists_part( array $rel ): void {
 }
 
 /** The keyword table's list (InsightWeb's table, read and changed through SourceWeb's own functions). */
-function sourceweb_sa_kw_table_part(): void {
-	$q          = sourceweb_sa_query();
-	$res        = sourceweb_sa_data( 'sourceweb_rest_keywords', $q );
+function sourceweb_scr_kw_table_part(): void {
+	$q          = sourceweb_scr_query();
+	$res        = sourceweb_scr_data( 'sourceweb_rest_keywords', $q );
 	$res['rows'] = (array) ( $res['rows'] ?? array() );
-	sourceweb_sa_list(
+	sourceweb_scr_list(
 		'keywords',
 		$res,
 		array(
@@ -162,7 +162,7 @@ function sourceweb_sa_kw_table_part(): void {
 				false,
 				static function ( $r ) {
 					ob_start();
-					sourceweb_sa_form( 'sourceweb_sa_kw_remove', array( 'id' => (int) $r['id'] ), 'sw-inline' );
+					sourceweb_scr_form( 'sourceweb_scr_kw_remove', array( 'id' => (int) $r['id'] ), 'sw-inline' );
 					echo '<button type="submit" class="button button-small button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Remove this keyword from sourcing? Search Insights keeps the record.', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form>';
 					return (string) ob_get_clean();
 				},
@@ -173,7 +173,7 @@ function sourceweb_sa_kw_table_part(): void {
 		__( 'No keywords yet. Add one below.', 'sourceweb' )
 	);
 	echo '<h3>' . esc_html__( 'Add a keyword', 'sourceweb' ) . '</h3>';
-	sourceweb_sa_form( 'sourceweb_sa_kw_add' );
+	sourceweb_scr_form( 'sourceweb_scr_kw_add' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row"><label for="sw_kw_label">' . esc_html__( 'Keyword', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_kw_label" name="label" class="regular-text" required></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Roles', 'sourceweb' ) . '</th><td>';
@@ -187,11 +187,11 @@ function sourceweb_sa_kw_table_part(): void {
 	echo '</form>';
 }
 
-add_action( 'admin_post_sourceweb_sa_kw_switches', 'sourceweb_sa_handle_kw_switches' );
-add_action( 'admin_post_sourceweb_sa_kw_lists', 'sourceweb_sa_handle_kw_lists' );
-add_action( 'admin_post_sourceweb_sa_kw_press', 'sourceweb_sa_handle_kw_press' );
-add_action( 'admin_post_sourceweb_sa_kw_add', 'sourceweb_sa_handle_kw_add' );
-add_action( 'admin_post_sourceweb_sa_kw_remove', 'sourceweb_sa_handle_kw_remove' );
+add_action( 'admin_post_sourceweb_scr_kw_switches', 'sourceweb_scr_handle_kw_switches' );
+add_action( 'admin_post_sourceweb_scr_kw_lists', 'sourceweb_scr_handle_kw_lists' );
+add_action( 'admin_post_sourceweb_scr_kw_press', 'sourceweb_scr_handle_kw_press' );
+add_action( 'admin_post_sourceweb_scr_kw_add', 'sourceweb_scr_handle_kw_add' );
+add_action( 'admin_post_sourceweb_scr_kw_remove', 'sourceweb_scr_handle_kw_remove' );
 
 /**
  * Save the two switches.
@@ -200,7 +200,7 @@ add_action( 'admin_post_sourceweb_sa_kw_remove', 'sourceweb_sa_handle_kw_remove'
  * @param bool $gnews_allow_only Aggregators: allowed publishers only.
  * @return bool Whether anything changed.
  */
-function sourceweb_sa_kw_switches_save( bool $enabled, bool $gnews_allow_only ): bool {
+function sourceweb_scr_kw_switches_save( bool $enabled, bool $gnews_allow_only ): bool {
 	$rel  = sourceweb_relevance();
 	$what = array();
 	if ( ! empty( $rel['enabled'] ) !== $enabled ) {
@@ -220,10 +220,10 @@ function sourceweb_sa_kw_switches_save( bool $enabled, bool $gnews_allow_only ):
 }
 
 /** The two switches. */
-function sourceweb_sa_handle_kw_switches(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_kw_switches', sourceweb_sa_cap() );
-	$changed = sourceweb_sa_kw_switches_save( '' !== sourceweb_sa_post_text( 'enabled' ), '' !== sourceweb_sa_post_text( 'gnews_allow_only' ) );
-	sourceweb_sa_back( 'keywords', $changed ? 'success' : 'info', $changed ? __( 'Saved. The workers use this from their next run.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
+function sourceweb_scr_handle_kw_switches(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_kw_switches', sourceweb_scr_cap() );
+	$changed = sourceweb_scr_kw_switches_save( '' !== sourceweb_scr_post_text( 'enabled' ), '' !== sourceweb_scr_post_text( 'gnews_allow_only' ) );
+	sourceweb_scr_back( 'keywords', $changed ? 'success' : 'info', $changed ? __( 'Saved. The workers use this from their next run.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
 }
 
 /**
@@ -232,11 +232,11 @@ function sourceweb_sa_handle_kw_switches(): void {
  * @param array $in key (strong, animal, context, exclude) => text, one word per line.
  * @return string[] The labels of the lists that changed.
  */
-function sourceweb_sa_kw_lists_save( array $in ): array {
+function sourceweb_scr_kw_lists_save( array $in ): array {
 	$rel     = sourceweb_relevance();
 	$changed = array();
 	$log     = array();
-	foreach ( sourceweb_sa_kw_list_defs() as $k => $label ) {
+	foreach ( sourceweb_scr_kw_list_defs() as $k => $label ) {
 		if ( ! array_key_exists( $k, $in ) ) {
 			continue;
 		}
@@ -258,18 +258,18 @@ function sourceweb_sa_kw_lists_save( array $in ): array {
 }
 
 /** The four lists. */
-function sourceweb_sa_handle_kw_lists(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_kw_lists', sourceweb_sa_cap() );
-	if ( sourceweb_sa_kw_table() ) {
-		sourceweb_sa_back( 'keywords', 'error', __( 'The keyword table is in use: change keywords there, not in the lists.', 'sourceweb' ) );
+function sourceweb_scr_handle_kw_lists(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_kw_lists', sourceweb_scr_cap() );
+	if ( sourceweb_scr_kw_table() ) {
+		sourceweb_scr_back( 'keywords', 'error', __( 'The keyword table is in use: change keywords there, not in the lists.', 'sourceweb' ) );
 	}
 	$in = array();
-	foreach ( array_keys( sourceweb_sa_kw_list_defs() ) as $k ) {
-		$in[ $k ] = sourceweb_sa_post_lines( $k );
+	foreach ( array_keys( sourceweb_scr_kw_list_defs() ) as $k ) {
+		$in[ $k ] = sourceweb_scr_post_lines( $k );
 	}
-	$changed = sourceweb_sa_kw_lists_save( $in );
+	$changed = sourceweb_scr_kw_lists_save( $in );
 	/* translators: %s: the lists that changed. */
-	sourceweb_sa_back( 'keywords', $changed ? 'success' : 'info', $changed ? sprintf( __( 'Saved: %s. The workers use them from their next run.', 'sourceweb' ), implode( ', ', $changed ) ) : __( 'Nothing changed.', 'sourceweb' ) );
+	sourceweb_scr_back( 'keywords', $changed ? 'success' : 'info', $changed ? sprintf( __( 'Saved: %s. The workers use them from their next run.', 'sourceweb' ), implode( ', ', $changed ) ) : __( 'Nothing changed.', 'sourceweb' ) );
 }
 
 /**
@@ -279,7 +279,7 @@ function sourceweb_sa_handle_kw_lists(): void {
  * @param bool  $table   The keyword table is the live store (queries are keywords there).
  * @return bool Whether anything changed.
  */
-function sourceweb_sa_kw_press_save( array $in, bool $table ): bool {
+function sourceweb_scr_kw_press_save( array $in, bool $table ): bool {
 	$c   = (array) sourceweb_sources_config();
 	$old = (array) ( $c['press'] ?? array() );
 	$new = $old;
@@ -301,54 +301,54 @@ function sourceweb_sa_kw_press_save( array $in, bool $table ): bool {
 		return false;
 	}
 	$c['press'] = $new;
-	update_option( 'aw_sources', $c, false );
+	update_option( 'sourceweb_sources', $c, false );
 	sourceweb_src_log_many( $log );
 	return true;
 }
 
 /** The Press settings. */
-function sourceweb_sa_handle_kw_press(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_kw_press', sourceweb_sa_cap() );
-	$changed = sourceweb_sa_kw_press_save(
+function sourceweb_scr_handle_kw_press(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_kw_press', sourceweb_scr_cap() );
+	$changed = sourceweb_scr_kw_press_save(
 		array(
-			'enabled'    => '' !== sourceweb_sa_post_text( 'enabled' ),
-			'every_days' => sourceweb_sa_post_text( 'every_days' ),
-			'queries'    => sourceweb_sa_post_lines( 'queries' ),
+			'enabled'    => '' !== sourceweb_scr_post_text( 'enabled' ),
+			'every_days' => sourceweb_scr_post_text( 'every_days' ),
+			'queries'    => sourceweb_scr_post_lines( 'queries' ),
 		),
-		sourceweb_sa_kw_table()
+		sourceweb_scr_kw_table()
 	);
-	sourceweb_sa_back( 'keywords', $changed ? 'success' : 'info', $changed ? __( 'Saved. The workers use this from their next run.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
+	sourceweb_scr_back( 'keywords', $changed ? 'success' : 'info', $changed ? __( 'Saved. The workers use this from their next run.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
 }
 
 /** Add a keyword to the keyword table. */
-function sourceweb_sa_handle_kw_add(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_kw_add', sourceweb_sa_cap() );
-	if ( ! sourceweb_sa_kw_table() ) {
-		sourceweb_sa_back( 'keywords', 'error', __( 'There is no keyword table on this site; use the lists.', 'sourceweb' ) );
+function sourceweb_scr_handle_kw_add(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_kw_add', sourceweb_scr_cap() );
+	if ( ! sourceweb_scr_kw_table() ) {
+		sourceweb_scr_back( 'keywords', 'error', __( 'There is no keyword table on this site; use the lists.', 'sourceweb' ) );
 	}
-	$roles = isset( $_POST['roles'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['roles'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_sa_guard(); each value is made a whole number.
+	$roles = isset( $_POST['roles'] ) ? array_map( 'absint', (array) wp_unslash( $_POST['roles'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_scr_guard(); each value is made a whole number.
 	$bits  = sourceweb_sourcing_kw_bits( $roles );
 	if ( ! $bits ) {
-		sourceweb_sa_back( 'keywords', 'error', __( 'Choose at least one role.', 'sourceweb' ) );
+		sourceweb_scr_back( 'keywords', 'error', __( 'Choose at least one role.', 'sourceweb' ) );
 	}
-	$lang = sourceweb_sa_post_text( 'lang' );
+	$lang = sourceweb_scr_post_text( 'lang' );
 	$lang = in_array( $lang, array( 'en', 'hi', 'hinglish' ), true ) ? $lang : 'en';
-	$r    = sourceweb_sourcing_kw_add( sourceweb_sa_post_text( 'label' ), array( 'roles' => $bits, 'lang' => $lang ) );
+	$r    = sourceweb_sourcing_kw_add( sourceweb_scr_post_text( 'label' ), array( 'roles' => $bits, 'lang' => $lang ) );
 	if ( is_wp_error( $r ) ) {
-		sourceweb_sa_back( 'keywords', 'error', $r->get_error_message() );
+		sourceweb_scr_back( 'keywords', 'error', $r->get_error_message() );
 	}
-	sourceweb_sa_back( 'keywords', 'success', __( 'Keyword saved. The workers use it from their next run.', 'sourceweb' ) );
+	sourceweb_scr_back( 'keywords', 'success', __( 'Keyword saved. The workers use it from their next run.', 'sourceweb' ) );
 }
 
 /** Remove a keyword from sourcing (its Sourcing and Press roles go; the record stays). */
-function sourceweb_sa_handle_kw_remove(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_kw_remove', sourceweb_sa_cap() );
-	$id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
-	if ( $id && sourceweb_sa_kw_table() ) {
+function sourceweb_scr_handle_kw_remove(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_kw_remove', sourceweb_scr_cap() );
+	$id = isset( $_POST['id'] ) ? absint( wp_unslash( $_POST['id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
+	if ( $id && sourceweb_scr_kw_table() ) {
 		list( $n ) = sourceweb_sourcing_kw_bulk( 'delete', array( $id ) );
-		sourceweb_sa_back( 'keywords', $n ? 'success' : 'info', $n ? __( 'Keyword removed from sourcing (Search Insights keeps the record).', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
+		sourceweb_scr_back( 'keywords', $n ? 'success' : 'info', $n ? __( 'Keyword removed from sourcing (Search Insights keeps the record).', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
 	}
-	sourceweb_sa_back( 'keywords', 'info', __( 'Nothing changed.', 'sourceweb' ) );
+	sourceweb_scr_back( 'keywords', 'info', __( 'Nothing changed.', 'sourceweb' ) );
 }
 
 /* ============================== Rules ============================== */
@@ -357,24 +357,24 @@ function sourceweb_sa_handle_kw_remove(): void {
  * Rules: domain trust, feed tags to leave out, tag rules and section rules. Summary rules, the enrichment field rules
  * and the review-queue rules are not here (said on the screen).
  */
-function sourceweb_sa_screen_rules(): void {
+function sourceweb_scr_screen_rules(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- which row to open for editing; nothing is saved.
 	$edit_tag     = isset( $_GET['sw_tag'] ) ? sanitize_title( wp_unslash( $_GET['sw_tag'] ) ) : '';
 	$edit_section = isset( $_GET['sw_section'] ) ? sanitize_key( wp_unslash( $_GET['sw_section'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	echo '<p>' . esc_html__( 'The rules the workers and this site follow when an item arrives. Every change is in the Change log with its value before and after.', 'sourceweb' ) . '</p>';
 
-	sourceweb_sa_rules_domains();
-	sourceweb_sa_rules_excluded();
-	sourceweb_sa_rules_tags( $edit_tag );
-	sourceweb_sa_rules_sections( $edit_section );
+	sourceweb_scr_rules_domains();
+	sourceweb_scr_rules_excluded();
+	sourceweb_scr_rules_tags( $edit_tag );
+	sourceweb_scr_rules_sections( $edit_section );
 
 	echo '<h2>' . esc_html__( 'Not on this screen', 'sourceweb' ) . '</h2>';
-	sourceweb_sa_limit( __( 'Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are not editable on this screen. The workers use their built-in defaults for these.', 'sourceweb' ) );
+	sourceweb_scr_limit( __( 'Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are not editable on this screen. The workers use their built-in defaults for these.', 'sourceweb' ) );
 }
 
 /** Domain trust: the publishers marked Allowed or Blocked by hand. */
-function sourceweb_sa_rules_domains(): void {
+function sourceweb_scr_rules_domains(): void {
 	$rows = function_exists( 'sourceweb_rules_domain_overrides' ) ? sourceweb_rules_domain_overrides() : array();
 	echo '<h2>' . esc_html__( 'Domain trust', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Allow a publisher (its items skip the keyword check), leave it neutral (items wait for review), or block it (its items are refused on arrival).', 'sourceweb' ) . '</p>';
@@ -384,11 +384,11 @@ function sourceweb_sa_rules_domains(): void {
 	}
 	foreach ( $rows as $host => $r ) {
 		echo '<tr><td><strong>' . esc_html( (string) $host ) . '</strong></td><td>' . esc_html( (string) $r['name'] ) . '</td><td>' . esc_html( (string) ( SOURCEWEB_DOMAIN_TRUST_STATUSES[ $r['status'] ] ?? $r['status'] ) ) . '</td><td>' . esc_html( '' !== (string) $r['last'] ? (string) $r['last'] : '–' ) . '</td><td>';
-		sourceweb_sa_form( 'sourceweb_sa_rules_domain_reset', array( 'host' => (string) $host ), 'sw-inline' );
+		sourceweb_scr_form( 'sourceweb_scr_rules_domain_reset', array( 'host' => (string) $host ), 'sw-inline' );
 		echo '<button type="submit" class="button button-small button-link-delete">' . esc_html__( 'Reset to neutral', 'sourceweb' ) . '</button></form></td></tr>';
 	}
 	echo '</tbody></table>';
-	sourceweb_sa_form( 'sourceweb_sa_rules_domain' );
+	sourceweb_scr_form( 'sourceweb_scr_rules_domain' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row"><label for="sw_dom_host">' . esc_html__( 'Domain', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_dom_host" name="host" class="regular-text" placeholder="example.com" required></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_dom_status">' . esc_html__( 'Policy', 'sourceweb' ) . '</label></th><td><select id="sw_dom_status" name="status">';
@@ -403,11 +403,11 @@ function sourceweb_sa_rules_domains(): void {
 }
 
 /** Feed categories and tags to leave out. */
-function sourceweb_sa_rules_excluded(): void {
+function sourceweb_scr_rules_excluded(): void {
 	$tags = function_exists( 'sourceweb_rules_feed_excluded_tags' ) ? sourceweb_rules_feed_excluded_tags() : array();
 	echo '<h2>' . esc_html__( 'Feed tags to leave out', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Category or tag slugs. A feed item that carries one of them is held for review instead of being published.', 'sourceweb' ) . '</p>';
-	sourceweb_sa_form( 'sourceweb_sa_rules_excluded' );
+	sourceweb_scr_form( 'sourceweb_scr_rules_excluded' );
 	echo '<p><label for="sw_excl" class="screen-reader-text">' . esc_html__( 'Slugs to leave out', 'sourceweb' ) . '</label><textarea id="sw_excl" name="excluded_tags" rows="4" class="large-text code" placeholder="politics, gossip, sports">' . esc_textarea( implode( "\n", $tags ) ) . '</textarea></p>';
 	echo '<p class="description">' . esc_html__( 'One per line, or separated by commas.', 'sourceweb' ) . '</p>';
 	submit_button( __( 'Save', 'sourceweb' ), 'secondary' );
@@ -419,7 +419,7 @@ function sourceweb_sa_rules_excluded(): void {
  *
  * @param string $edit The rule's tag to put in the form ('' for a new rule).
  */
-function sourceweb_sa_rules_tags( string $edit ): void {
+function sourceweb_scr_rules_tags( string $edit ): void {
 	$rules = function_exists( 'sourceweb_rules_tag_rules' ) ? sourceweb_rules_tag_rules() : array();
 	$r     = '' !== $edit && isset( $rules[ $edit ] ) ? (array) $rules[ $edit ] : array();
 	$edit  = $r ? $edit : '';
@@ -432,13 +432,13 @@ function sourceweb_sa_rules_tags( string $edit ): void {
 	}
 	foreach ( $rules as $slug => $row ) {
 		$slug = (string) $slug;
-		echo '<tr><td><code>' . esc_html( urldecode( $slug ) ) . '</code></td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['any'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['hold'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['unless'] ?? array() ) ) ) ) . '</td><td><a class="button button-small" href="' . esc_url( sourceweb_sa_url( 'rules', array( 'sw_tag' => $slug ) ) . '#sw-tag-form' ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a> ';
-		sourceweb_sa_form( 'sourceweb_sa_rules_tag_delete', array( 'tag' => $slug ), 'sw-inline' );
+		echo '<tr><td><code>' . esc_html( urldecode( $slug ) ) . '</code></td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['any'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['hold'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['unless'] ?? array() ) ) ) ) . '</td><td><a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'rules', array( 'sw_tag' => $slug ) ) . '#sw-tag-form' ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a> ';
+		sourceweb_scr_form( 'sourceweb_scr_rules_tag_delete', array( 'tag' => $slug ), 'sw-inline' );
 		echo '<button type="submit" class="button button-small button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Delete this tag rule? The tag itself stays.', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Delete', 'sourceweb' ) . '</button></form></td></tr>';
 	}
 	echo '</tbody></table>';
 	echo '<h3 id="sw-tag-form">' . esc_html( '' !== $edit ? __( 'Edit the tag rule', 'sourceweb' ) : __( 'Add a tag rule', 'sourceweb' ) ) . '</h3>';
-	sourceweb_sa_form( 'sourceweb_sa_rules_tag', array( 'original' => $edit ) );
+	sourceweb_scr_form( 'sourceweb_scr_rules_tag', array( 'original' => $edit ) );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row"><label for="sw_tr_tag">' . esc_html__( 'Tag (slug)', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_tr_tag" name="tag" class="regular-text" list="sw_tr_tags" value="' . esc_attr( $edit ) . '" required><datalist id="sw_tr_tags">';
 	foreach ( (array) get_terms( array( 'taxonomy' => 'post_tag', 'hide_empty' => false, 'number' => 300, 'orderby' => 'name' ) ) as $t ) {
@@ -461,7 +461,7 @@ function sourceweb_sa_rules_tags( string $edit ): void {
  *
  * @param string $edit The section to open for editing ('' none).
  */
-function sourceweb_sa_rules_sections( string $edit ): void {
+function sourceweb_scr_rules_sections( string $edit ): void {
 	$secs   = function_exists( 'sourceweb_rules_sections' ) ? sourceweb_rules_sections( true ) : array();
 	$stored = (array) ( sourceweb_sources_config()['sections'] ?? array() );
 	echo '<h2>' . esc_html__( 'Section rules', 'sourceweb' ) . '</h2>';
@@ -473,7 +473,7 @@ function sourceweb_sa_rules_sections( string $edit ): void {
 	foreach ( $secs as $type => $def ) {
 		$cats = array_values( (array) ( $stored[ $type ]['categories'] ?? array() ) );
 		$tags = array_values( (array) ( $stored[ $type ]['tags'] ?? array() ) );
-		echo '<tr><td>' . esc_html( (string) $def['label'] ) . '</td><td>' . esc_html( $cats ? implode( ', ', sourceweb_rules_names( $cats, 'category' ) ) : __( 'Every category', 'sourceweb' ) ) . '</td><td>' . esc_html( $tags ? implode( ', ', sourceweb_rules_names( $tags, 'post_tag' ) ) : '—' ) . '</td><td><a class="button button-small" href="' . esc_url( sourceweb_sa_url( 'rules', array( 'sw_section' => (string) $type ) ) . '#sw-section-form' ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a></td></tr>';
+		echo '<tr><td>' . esc_html( (string) $def['label'] ) . '</td><td>' . esc_html( $cats ? implode( ', ', sourceweb_rules_names( $cats, 'category' ) ) : __( 'Every category', 'sourceweb' ) ) . '</td><td>' . esc_html( $tags ? implode( ', ', sourceweb_rules_names( $tags, 'post_tag' ) ) : '—' ) . '</td><td><a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'rules', array( 'sw_section' => (string) $type ) ) . '#sw-section-form' ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a></td></tr>';
 	}
 	echo '</tbody></table>';
 	if ( '' === $edit || ! isset( $secs[ $edit ] ) ) {
@@ -486,7 +486,7 @@ function sourceweb_sa_rules_sections( string $edit ): void {
 	);
 	/* translators: %s: section name. */
 	echo '<h3 id="sw-section-form">' . esc_html( sprintf( __( 'Section: %s', 'sourceweb' ), (string) $secs[ $edit ]['label'] ) ) . '</h3>';
-	sourceweb_sa_form( 'sourceweb_sa_rules_section', array( 'type' => $edit ) );
+	sourceweb_scr_form( 'sourceweb_scr_rules_section', array( 'type' => $edit ) );
 	foreach ( array( 'categories' => 'category', 'tags' => 'post_tag' ) as $key => $tax ) {
 		$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false, 'orderby' => 'name', 'number' => 500 ) );
 		$terms = is_array( $terms ) ? $terms : array();
@@ -520,26 +520,26 @@ function sourceweb_sa_rules_sections( string $edit ): void {
 	echo '</form>';
 }
 
-add_action( 'admin_post_sourceweb_sa_rules_domain', 'sourceweb_sa_handle_rules_domain' );
-add_action( 'admin_post_sourceweb_sa_rules_domain_reset', 'sourceweb_sa_handle_rules_domain_reset' );
-add_action( 'admin_post_sourceweb_sa_rules_excluded', 'sourceweb_sa_handle_rules_excluded' );
-add_action( 'admin_post_sourceweb_sa_rules_tag', 'sourceweb_sa_handle_rules_tag' );
-add_action( 'admin_post_sourceweb_sa_rules_tag_delete', 'sourceweb_sa_handle_rules_tag_delete' );
-add_action( 'admin_post_sourceweb_sa_rules_section', 'sourceweb_sa_handle_rules_section' );
+add_action( 'admin_post_sourceweb_scr_rules_domain', 'sourceweb_scr_handle_rules_domain' );
+add_action( 'admin_post_sourceweb_scr_rules_domain_reset', 'sourceweb_scr_handle_rules_domain_reset' );
+add_action( 'admin_post_sourceweb_scr_rules_excluded', 'sourceweb_scr_handle_rules_excluded' );
+add_action( 'admin_post_sourceweb_scr_rules_tag', 'sourceweb_scr_handle_rules_tag' );
+add_action( 'admin_post_sourceweb_scr_rules_tag_delete', 'sourceweb_scr_handle_rules_tag_delete' );
+add_action( 'admin_post_sourceweb_scr_rules_section', 'sourceweb_scr_handle_rules_section' );
 
 /** Save a domain's policy. */
-function sourceweb_sa_handle_rules_domain(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_rules_domain', sourceweb_sa_cap() );
-	$status = sanitize_key( sourceweb_sa_post_text( 'status' ) );
-	$ok     = sourceweb_rules_domain_override_save( sourceweb_sa_post_text( 'host' ), $status, sourceweb_sa_post_text( 'name' ) );
-	sourceweb_sa_back( 'rules', $ok ? 'success' : 'error', $ok ? __( 'Domain saved.', 'sourceweb' ) : __( 'Not saved: give a domain and a policy.', 'sourceweb' ) );
+function sourceweb_scr_handle_rules_domain(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_rules_domain', sourceweb_scr_cap() );
+	$status = sanitize_key( sourceweb_scr_post_text( 'status' ) );
+	$ok     = sourceweb_rules_domain_override_save( sourceweb_scr_post_text( 'host' ), $status, sourceweb_scr_post_text( 'name' ) );
+	sourceweb_scr_back( 'rules', $ok ? 'success' : 'error', $ok ? __( 'Domain saved.', 'sourceweb' ) : __( 'Not saved: give a domain and a policy.', 'sourceweb' ) );
 }
 
 /** Put a domain back to neutral. */
-function sourceweb_sa_handle_rules_domain_reset(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_rules_domain_reset', sourceweb_sa_cap() );
-	$ok = sourceweb_rules_domain_override_delete( sourceweb_sa_post_text( 'host' ) );
-	sourceweb_sa_back( 'rules', $ok ? 'success' : 'info', $ok ? __( 'Domain put back to neutral.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
+function sourceweb_scr_handle_rules_domain_reset(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_rules_domain_reset', sourceweb_scr_cap() );
+	$ok = sourceweb_rules_domain_override_delete( sourceweb_scr_post_text( 'host' ) );
+	sourceweb_scr_back( 'rules', $ok ? 'success' : 'info', $ok ? __( 'Domain put back to neutral.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
 }
 
 /**
@@ -548,55 +548,55 @@ function sourceweb_sa_handle_rules_domain_reset(): void {
  * @param string $text The text.
  * @return string[]
  */
-function sourceweb_sa_slugs( string $text ): array {
+function sourceweb_scr_slugs( string $text ): array {
 	return array_values( array_unique( array_filter( array_map( 'sanitize_title', (array) preg_split( '/[\r\n,]+/', $text, -1, PREG_SPLIT_NO_EMPTY ) ) ) ) );
 }
 
 /** Save the feed tags to leave out. */
-function sourceweb_sa_handle_rules_excluded(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_rules_excluded', sourceweb_sa_cap() );
-	$new = sourceweb_sa_slugs( sourceweb_sa_post_lines( 'excluded_tags' ) );
+function sourceweb_scr_handle_rules_excluded(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_rules_excluded', sourceweb_scr_cap() );
+	$new = sourceweb_scr_slugs( sourceweb_scr_post_lines( 'excluded_tags' ) );
 	if ( $new === sourceweb_rules_feed_excluded_tags() ) {
-		sourceweb_sa_back( 'rules', 'info', __( 'Nothing changed.', 'sourceweb' ) );
+		sourceweb_scr_back( 'rules', 'info', __( 'Nothing changed.', 'sourceweb' ) );
 	}
 	sourceweb_rules_feed_excluded_tags_save( $new );
-	sourceweb_sa_back( 'rules', 'success', __( 'Saved. The workers use this from their next run.', 'sourceweb' ) );
+	sourceweb_scr_back( 'rules', 'success', __( 'Saved. The workers use this from their next run.', 'sourceweb' ) );
 }
 
 /** Add or change a tag rule. */
-function sourceweb_sa_handle_rules_tag(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_rules_tag', sourceweb_sa_cap() );
+function sourceweb_scr_handle_rules_tag(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_rules_tag', sourceweb_scr_cap() );
 	$res = sourceweb_rules_tag_save(
-		sanitize_title( sourceweb_sa_post_text( 'tag' ) ),
-		sanitize_title( sourceweb_sa_post_text( 'original' ) ),
+		sanitize_title( sourceweb_scr_post_text( 'tag' ) ),
+		sanitize_title( sourceweb_scr_post_text( 'original' ) ),
 		array(
-			'any'         => sourceweb_sa_post_lines( 'any' ),
-			'hold'        => sourceweb_sa_post_lines( 'hold' ),
-			'unless'      => sourceweb_sa_post_lines( 'unless' ),
-			'hold_reason' => sourceweb_sa_post_text( 'hold_reason' ),
+			'any'         => sourceweb_scr_post_lines( 'any' ),
+			'hold'        => sourceweb_scr_post_lines( 'hold' ),
+			'unless'      => sourceweb_scr_post_lines( 'unless' ),
+			'hold_reason' => sourceweb_scr_post_text( 'hold_reason' ),
 		)
 	);
 	list( $tone, $text ) = sourceweb_rules_message( (string) $res[0], (string) $res[1] );
-	sourceweb_sa_back( 'rules', 'warn' === $tone ? 'warning' : $tone, $text );
+	sourceweb_scr_back( 'rules', 'warn' === $tone ? 'warning' : $tone, $text );
 }
 
 /** Delete a tag rule. */
-function sourceweb_sa_handle_rules_tag_delete(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_rules_tag_delete', sourceweb_sa_cap() );
-	$res = sourceweb_rules_tag_delete( sanitize_title( sourceweb_sa_post_text( 'tag' ) ) );
+function sourceweb_scr_handle_rules_tag_delete(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_rules_tag_delete', sourceweb_scr_cap() );
+	$res = sourceweb_rules_tag_delete( sanitize_title( sourceweb_scr_post_text( 'tag' ) ) );
 	list( $tone, $text ) = sourceweb_rules_message( (string) $res[0], (string) $res[1] );
-	sourceweb_sa_back( 'rules', $tone, $text );
+	sourceweb_scr_back( 'rules', $tone, $text );
 }
 
 /** Save one section's categories and tags. */
-function sourceweb_sa_handle_rules_section(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_rules_section', sourceweb_sa_cap() );
-	$type = sanitize_key( sourceweb_sa_post_text( 'type' ) );
+function sourceweb_scr_handle_rules_section(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_rules_section', sourceweb_scr_cap() );
+	$type = sanitize_key( sourceweb_scr_post_text( 'type' ) );
 	if ( ! isset( sourceweb_rules_sections( true )[ $type ] ) ) {
-		sourceweb_sa_back( 'rules', 'error', __( 'No such section.', 'sourceweb' ) );
+		sourceweb_scr_back( 'rules', 'error', __( 'No such section.', 'sourceweb' ) );
 	}
-	$ids  = static fn( string $k ): array => isset( $_POST[ $k ] ) ? array_map( 'absint', (array) wp_unslash( $_POST[ $k ] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_sa_guard(); whole numbers.
-	$gone = static fn( string $k ): array => isset( $_POST[ $k ] ) ? array_map( 'sanitize_title', array_map( 'strval', (array) wp_unslash( $_POST[ $k ] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_sa_guard(); each is sanitized as a slug.
+	$ids  = static fn( string $k ): array => isset( $_POST[ $k ] ) ? array_map( 'absint', (array) wp_unslash( $_POST[ $k ] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_scr_guard(); whole numbers.
+	$gone = static fn( string $k ): array => isset( $_POST[ $k ] ) ? array_map( 'sanitize_title', array_map( 'strval', (array) wp_unslash( $_POST[ $k ] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_scr_guard(); each is sanitized as a slug.
 	$done = sourceweb_sourcing_section_save(
 		$type,
 		array(
@@ -608,7 +608,7 @@ function sourceweb_sa_handle_rules_section(): void {
 			'tags'       => $gone( 'gone_tags' ),
 		)
 	);
-	sourceweb_sa_back( 'rules', 'saved' === $done ? 'success' : 'info', 'saved' === $done ? __( 'Section saved. The workers use it from their next run.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
+	sourceweb_scr_back( 'rules', 'saved' === $done ? 'success' : 'info', 'saved' === $done ? __( 'Section saved. The workers use it from their next run.', 'sourceweb' ) : __( 'Nothing changed.', 'sourceweb' ) );
 }
 
 /* ============================== Places ============================== */
@@ -617,7 +617,7 @@ function sourceweb_sa_handle_rules_section(): void {
  * Places: where an item goes. The routes are tried top to bottom and the first whose test matches wins; an item that
  * matches none goes to the place of its own type, as it always did.
  */
-function sourceweb_sa_screen_places(): void {
+function sourceweb_scr_screen_places(): void {
 	$d      = sourceweb_places_screen();
 	$places = sourceweb_places();
 	$kinds  = array(
@@ -636,7 +636,7 @@ function sourceweb_sa_screen_places(): void {
 	echo '<p>' . esc_html__( 'Where an item goes when it arrives. The routes are tried from the top and the first whose test matches wins. An item that matches none goes to the content type of its own type, as it always did.', 'sourceweb' ) . '</p>';
 
 	echo '<h2>' . esc_html__( 'Routes', 'sourceweb' ) . '</h2>';
-	sourceweb_sa_form( 'sourceweb_sa_places_routes' );
+	sourceweb_scr_form( 'sourceweb_scr_places_routes' );
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Order', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'When the item\'s', 'sourceweb' ) . '</th><th scope="col"></th><th scope="col">' . esc_html__( 'Value', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Goes to', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Remove', 'sourceweb' ) . '</th></tr></thead><tbody>';
 	$rows = (array) $d['routes'];
 	$n    = count( $rows );
@@ -673,7 +673,7 @@ function sourceweb_sa_screen_places(): void {
 	echo '<h2>' . esc_html__( 'Places', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Every place items can go to, and what is done to an item when it gets there.', 'sourceweb' ) . '</p>';
 	$enh = (array) $d['enhancers'];
-	sourceweb_sa_form( 'sourceweb_sa_places_enhance' );
+	sourceweb_scr_form( 'sourceweb_scr_places_enhance' );
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Place', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Kind', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Does this to each item', 'sourceweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $places as $p ) {
 		echo '<tr><td><strong>' . esc_html( (string) $p['label'] ) . '</strong><br><code>' . esc_html( (string) $p['id'] ) . '</code></td><td>' . esc_html( (string) ( $kinds[ $p['kind'] ] ?? $p['kind'] ) ) . ( '' !== (string) $p['owner'] ? '<br><span class="description">' . esc_html( (string) $p['owner'] ) . '</span>' : '' ) . '</td><td>';
@@ -691,7 +691,7 @@ function sourceweb_sa_screen_places(): void {
 
 	echo '<h2>' . esc_html__( 'Add a place', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'A place is where items can go: a content type, another plugin, a workflow or something else. Add one here and it can be chosen in a route above.', 'sourceweb' ) . '</p>';
-	sourceweb_sa_form( 'sourceweb_sa_place_add' );
+	sourceweb_scr_form( 'sourceweb_scr_place_add' );
 	echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="sw-place-label">' . esc_html__( 'Name', 'sourceweb' ) . '</label></th><td><input type="text" class="regular-text" id="sw-place-label" name="label" required></td></tr>';
 	echo '<tr><th scope="row"><label for="sw-place-id">' . esc_html__( 'Id (optional)', 'sourceweb' ) . '</label></th><td><input type="text" class="regular-text" id="sw-place-id" name="id" pattern="[a-z0-9_-]*"><p class="description">' . esc_html__( 'Lower-case letters, digits, dash and underscore. Left empty, it is made from the name. It cannot be changed later.', 'sourceweb' ) . '</p></td></tr>';
 	echo '<tr><th scope="row"><label for="sw-place-kind">' . esc_html__( 'Kind', 'sourceweb' ) . '</label></th><td><select id="sw-place-kind" name="kind">';
@@ -711,7 +711,7 @@ function sourceweb_sa_screen_places(): void {
 		echo '<h3>' . esc_html__( 'Places made here', 'sourceweb' ) . '</h3><ul>';
 		foreach ( $mine as $p ) {
 			echo '<li>';
-			sourceweb_sa_form( 'sourceweb_sa_place_remove', array( 'place' => (string) ( $p['id'] ?? '' ) ), 'sw-inline' );
+			sourceweb_scr_form( 'sourceweb_scr_place_remove', array( 'place' => (string) ( $p['id'] ?? '' ) ), 'sw-inline' );
 			echo esc_html( (string) ( $p['label'] ?? '' ) ) . ' <code>' . esc_html( (string) ( $p['id'] ?? '' ) ) . '</code> <button type="submit" class="button-link button-link-delete">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form></li>';
 		}
 		echo '</ul>';
@@ -729,16 +729,16 @@ function sourceweb_sa_screen_places(): void {
 	echo '</tbody></table>';
 }
 
-add_action( 'admin_post_sourceweb_sa_places_routes', 'sourceweb_sa_handle_places_routes' );
-add_action( 'admin_post_sourceweb_sa_places_enhance', 'sourceweb_sa_handle_places_enhance' );
+add_action( 'admin_post_sourceweb_scr_places_routes', 'sourceweb_scr_handle_places_routes' );
+add_action( 'admin_post_sourceweb_scr_places_enhance', 'sourceweb_scr_handle_places_enhance' );
 
-add_action( 'admin_post_sourceweb_sa_place_add', 'sourceweb_sa_handle_place_add' );
-add_action( 'admin_post_sourceweb_sa_place_remove', 'sourceweb_sa_handle_place_remove' );
+add_action( 'admin_post_sourceweb_scr_place_add', 'sourceweb_scr_handle_place_add' );
+add_action( 'admin_post_sourceweb_scr_place_remove', 'sourceweb_scr_handle_place_remove' );
 
 /** Add a place. */
-function sourceweb_sa_handle_place_add(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_place_add', sourceweb_sa_cap() );
-	// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
+function sourceweb_scr_handle_place_add(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_place_add', sourceweb_scr_cap() );
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
 	$raw = array(
 		'label'     => isset( $_POST['label'] ) ? sanitize_text_field( wp_unslash( $_POST['label'] ) ) : '',
 		'id'        => isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '',
@@ -748,23 +748,23 @@ function sourceweb_sa_handle_place_add(): void {
 	// phpcs:enable WordPress.Security.NonceVerification.Missing
 	$why = sourceweb_places_add_saved( $raw );
 	if ( '' !== $why ) {
-		sourceweb_sa_back( 'places', 'error', __( 'Not added. ', 'sourceweb' ) . $why );
+		sourceweb_scr_back( 'places', 'error', __( 'Not added. ', 'sourceweb' ) . $why );
 	}
-	sourceweb_sa_back( 'places', 'success', __( 'Place added.', 'sourceweb' ) );
+	sourceweb_scr_back( 'places', 'success', __( 'Place added.', 'sourceweb' ) );
 }
 
 /** Remove a place made here. */
-function sourceweb_sa_handle_place_remove(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_place_remove', sourceweb_sa_cap() );
-	$id                   = isset( $_POST['place'] ) ? sanitize_key( wp_unslash( $_POST['place'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
+function sourceweb_scr_handle_place_remove(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_place_remove', sourceweb_scr_cap() );
+	$id                   = isset( $_POST['place'] ) ? sanitize_key( wp_unslash( $_POST['place'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
 	$custom               = array_values( (array) get_option( SOURCEWEB_CUSTOM_PLACES_OPTION, array() ) );
 	list( $custom, $why ) = sourceweb_place_remove( $custom, $id, (array) get_option( SOURCEWEB_ROUTES_OPTION, array() ) );
 	if ( '' !== $why ) {
-		sourceweb_sa_back( 'places', 'error', __( 'Not removed. ', 'sourceweb' ) . $why );
+		sourceweb_scr_back( 'places', 'error', __( 'Not removed. ', 'sourceweb' ) . $why );
 	}
 	update_option( SOURCEWEB_CUSTOM_PLACES_OPTION, $custom, false );
 	sourceweb_src_log( 'places', 'place removed', $id, '' );
-	sourceweb_sa_back( 'places', 'success', __( 'Place removed.', 'sourceweb' ) );
+	sourceweb_scr_back( 'places', 'success', __( 'Place removed.', 'sourceweb' ) );
 }
 
 
@@ -777,7 +777,7 @@ function sourceweb_sa_handle_place_remove(): void {
  * @param array $stored The stored routes (option sourceweb_routes).
  * @return array[] Rows (place, op, field, value, keep).
  */
-function sourceweb_sa_routes_from_post( array $posted, array $stored ): array {
+function sourceweb_scr_routes_from_post( array $posted, array $stored ): array {
 	$rows = array();
 	$i    = 0;
 	foreach ( $posted as $r ) {
@@ -809,28 +809,28 @@ function sourceweb_sa_routes_from_post( array $posted, array $stored ): array {
 }
 
 /** Save the routes. */
-function sourceweb_sa_handle_places_routes(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_places_routes', sourceweb_sa_cap() );
-	$posted = isset( $_POST['route'] ) ? (array) wp_unslash( $_POST['route'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_sa_guard(); each value is sanitized in sourceweb_sa_routes_from_post().
+function sourceweb_scr_handle_places_routes(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_places_routes', sourceweb_scr_cap() );
+	$posted = isset( $_POST['route'] ) ? (array) wp_unslash( $_POST['route'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_scr_guard(); each value is sanitized in sourceweb_scr_routes_from_post().
 	$stored = array_values( (array) get_option( SOURCEWEB_ROUTES_OPTION, array() ) );
-	$rows   = sourceweb_sa_routes_from_post( $posted, $stored );
+	$rows   = sourceweb_scr_routes_from_post( $posted, $stored );
 	list( $routes, $notes ) = sourceweb_routes_from_rows( $rows, sourceweb_places() );
 	if ( $notes ) {
-		sourceweb_sa_back( 'places', 'error', __( 'Not saved. ', 'sourceweb' ) . implode( ' ', $notes ) );
+		sourceweb_scr_back( 'places', 'error', __( 'Not saved. ', 'sourceweb' ) . implode( ' ', $notes ) );
 	}
 	if ( $routes === $stored ) {
-		sourceweb_sa_back( 'places', 'info', __( 'Nothing changed.', 'sourceweb' ) );
+		sourceweb_scr_back( 'places', 'info', __( 'Nothing changed.', 'sourceweb' ) );
 	}
 	update_option( SOURCEWEB_ROUTES_OPTION, $routes, false );
 	sourceweb_src_log( 'places', 'routes saved', count( $stored ) . ' routes', count( $routes ) . ' routes' );
-	sourceweb_sa_back( 'places', 'success', __( 'Routes saved.', 'sourceweb' ) );
+	sourceweb_scr_back( 'places', 'success', __( 'Routes saved.', 'sourceweb' ) );
 }
 
 /** Save what is done to an item for each place. */
-function sourceweb_sa_handle_places_enhance(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_places_enhance', sourceweb_sa_cap() );
+function sourceweb_scr_handle_places_enhance(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_places_enhance', sourceweb_scr_cap() );
 	$known  = array_keys( sourceweb_enhancers() );
-	$posted = isset( $_POST['enhance'] ) ? (array) wp_unslash( $_POST['enhance'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_sa_guard(); each value is sanitized below.
+	$posted = isset( $_POST['enhance'] ) ? (array) wp_unslash( $_POST['enhance'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked by sourceweb_scr_guard(); each value is sanitized below.
 	$save   = array();
 	foreach ( array_keys( sourceweb_places() ) as $id ) {
 		$list        = isset( $posted[ $id ] ) ? array_map( 'sanitize_key', array_map( 'strval', (array) $posted[ $id ] ) ) : array();
@@ -838,26 +838,26 @@ function sourceweb_sa_handle_places_enhance(): void {
 	}
 	update_option( SOURCEWEB_PLACE_ENHANCE_OPTION, $save, false );
 	sourceweb_src_log( 'places', 'enhancements saved' );
-	sourceweb_sa_back( 'places', 'success', __( 'Enhancements saved.', 'sourceweb' ) );
+	sourceweb_scr_back( 'places', 'success', __( 'Enhancements saved.', 'sourceweb' ) );
 }
 
 /* ============================== Workers ============================== */
 
-add_action( 'admin_post_sourceweb_sa_worker_run', 'sourceweb_sa_handle_worker_run' );
+add_action( 'admin_post_sourceweb_scr_worker_run', 'sourceweb_scr_handle_worker_run' );
 
-/** Run now for one worker: the same check and the same call as the shell's route. */
-function sourceweb_sa_handle_worker_run(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_worker_run', sourceweb_sa_cap() );
-	$id = isset( $_POST['worker'] ) ? sanitize_key( wp_unslash( $_POST['worker'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_sa_guard().
+/** Run now for one worker: the same check and the same call as the route. */
+function sourceweb_scr_handle_worker_run(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_worker_run', sourceweb_scr_cap() );
+	$id = isset( $_POST['worker'] ) ? sanitize_key( wp_unslash( $_POST['worker'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked by sourceweb_scr_guard().
 	$w  = sourceweb_worker( $id );
 	if ( ! $w || ! sourceweb_workers_can_run( $w ) ) {
-		sourceweb_sa_back( 'workers', 'error', __( 'Run now is not available for this worker.', 'sourceweb' ) );
+		sourceweb_scr_back( 'workers', 'error', __( 'Run now is not available for this worker.', 'sourceweb' ) );
 	}
 	$res = sourceweb_workers_run_now( $w['file'] );
 	if ( true !== $res ) {
-		sourceweb_sa_back( 'workers', 'error', $w['name'] . ': ' . __( 'not started', 'sourceweb' ) . ' — ' . $res->get_error_message() );
+		sourceweb_scr_back( 'workers', 'error', $w['name'] . ': ' . __( 'not started', 'sourceweb' ) . ' — ' . $res->get_error_message() );
 	}
-	sourceweb_sa_back( 'workers', 'success', $w['name'] . ': ' . __( 'started on GitHub. Its start report appears here within a minute or two.', 'sourceweb' ) );
+	sourceweb_scr_back( 'workers', 'success', $w['name'] . ': ' . __( 'started on GitHub. Its start report appears here within a minute or two.', 'sourceweb' ) );
 }
 
 
@@ -865,27 +865,27 @@ function sourceweb_sa_handle_worker_run(): void {
  * Workers: every worker the site knows, with its last report and status; its runs; add, change and delete a planned
  * worker. Run now is a button on each worker that can run (a GitHub token and the workers repository are set in wp-config.php).
  */
-function sourceweb_sa_screen_workers(): void {
+function sourceweb_scr_screen_workers(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- which view to show; nothing is saved.
 	$runs = isset( $_GET['sw_runs'] ) ? sanitize_key( wp_unslash( $_GET['sw_runs'] ) ) : '';
 	$edit = isset( $_GET['sw_edit'] ) ? sanitize_key( wp_unslash( $_GET['sw_edit'] ) ) : '';
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	if ( '' !== $runs ) {
-		sourceweb_sa_workers_runs( $runs );
+		sourceweb_scr_workers_runs( $runs );
 		return;
 	}
 	if ( '' !== $edit ) {
-		sourceweb_sa_workers_form( $edit );
+		sourceweb_scr_workers_form( $edit );
 		return;
 	}
-	$q   = sourceweb_sa_query();
-	$res = sourceweb_sa_data( 'sourceweb_rest_workers', $q );
+	$q   = sourceweb_scr_query();
+	$res = sourceweb_scr_data( 'sourceweb_rest_workers', $q );
 	echo '<p>' . esc_html__( 'The scheduled and manual jobs that fetch, check and tidy items, each with its last report and whether it is late or failing. A worker runs outside WordPress (GitHub Actions) and reports to this site when it starts and ends.', 'sourceweb' ) . '</p>';
 	if ( ! empty( $res['runOff'] ) ) {
-		sourceweb_sa_limit( __( 'Run now is off: it needs a GitHub token and the workers repository. Add SOURCEWEB_GITHUB_TOKEN (a fine-grained token for that repository only, with Actions read and write) and SOURCEWEB_WORKERS_REPO (owner/name) to wp-config.php. Until then, start a worker from GitHub Actions.', 'sourceweb' ) );
+		sourceweb_scr_limit( __( 'Run now is off: it needs a GitHub token and the workers repository. Add SOURCEWEB_GITHUB_TOKEN (a fine-grained token for that repository only, with Actions read and write) and SOURCEWEB_WORKERS_REPO (owner/name) to wp-config.php. Until then, start a worker from GitHub Actions.', 'sourceweb' ) );
 	}
-	echo '<p><a class="button" href="' . esc_url( sourceweb_sa_url( 'workers', array( 'sw_edit' => 'new' ) ) ) . '">' . esc_html__( 'Add a planned worker', 'sourceweb' ) . '</a></p>';
-	sourceweb_sa_list(
+	echo '<p><a class="button" href="' . esc_url( sourceweb_scr_url( 'workers', array( 'sw_edit' => 'new' ) ) ) . '">' . esc_html__( 'Add a planned worker', 'sourceweb' ) . '</a></p>';
+	sourceweb_scr_list(
 		'workers',
 		$res,
 		array(
@@ -919,12 +919,12 @@ function sourceweb_sa_screen_workers(): void {
 				static function ( $r ) {
 					$out = '';
 					if ( empty( $r['planned'] ) || (int) $r['lastAt'] > 0 ) {
-						$out .= '<a class="button button-small" href="' . esc_url( sourceweb_sa_url( 'workers', array( 'sw_runs' => (string) $r['id'] ) ) ) . '">' . esc_html__( 'Runs', 'sourceweb' ) . '</a> ';
+						$out .= '<a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'workers', array( 'sw_runs' => (string) $r['id'] ) ) ) . '">' . esc_html__( 'Runs', 'sourceweb' ) . '</a> ';
 					}
 					if ( ! empty( $r['canRun'] ) ) {
-						$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="sw-inline" style="display:inline"><input type="hidden" name="action" value="sourceweb_sa_worker_run"><input type="hidden" name="worker" value="' . esc_attr( (string) $r['id'] ) . '">' . wp_nonce_field( 'sourceweb_sa_worker_run', '_wpnonce', true, false ) . '<button type="submit" class="button button-small">' . esc_html__( 'Run now', 'sourceweb' ) . '</button></form> ';
+						$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="sw-inline" style="display:inline"><input type="hidden" name="action" value="sourceweb_scr_worker_run"><input type="hidden" name="worker" value="' . esc_attr( (string) $r['id'] ) . '">' . wp_nonce_field( 'sourceweb_scr_worker_run', '_wpnonce', true, false ) . '<button type="submit" class="button button-small">' . esc_html__( 'Run now', 'sourceweb' ) . '</button></form> ';
 					}
-					return $out . '<a class="button button-small" href="' . esc_url( sourceweb_sa_url( 'workers', array( 'sw_edit' => (string) $r['id'] ) ) ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a>';
+					return $out . '<a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'workers', array( 'sw_edit' => (string) $r['id'] ) ) ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a>';
 				},
 			),
 		),
@@ -953,17 +953,17 @@ function sourceweb_sa_screen_workers(): void {
  *
  * @param string $id Worker id.
  */
-function sourceweb_sa_workers_runs( string $id ): void {
+function sourceweb_scr_workers_runs( string $id ): void {
 	$w = sourceweb_worker( $id );
 	if ( ! $w ) {
-		sourceweb_sa_limit( __( 'No such worker.', 'sourceweb' ) );
-		echo '<p><a href="' . esc_url( sourceweb_sa_url( 'workers' ) ) . '">' . esc_html__( 'Back to Workers', 'sourceweb' ) . '</a></p>';
+		sourceweb_scr_limit( __( 'No such worker.', 'sourceweb' ) );
+		echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( 'Back to Workers', 'sourceweb' ) . '</a></p>';
 		return;
 	}
-	$res = sourceweb_sa_data( 'sourceweb_rest_worker_runs', array( 'id' => $id ) );
+	$res = sourceweb_scr_data( 'sourceweb_rest_worker_runs', array( 'id' => $id ) );
 	/* translators: %s: worker name. */
 	echo '<h2>' . esc_html( sprintf( __( 'Runs of %s', 'sourceweb' ), (string) $w['name'] ) ) . '</h2>';
-	echo '<p><a href="' . esc_url( sourceweb_sa_url( 'workers' ) ) . '">' . esc_html__( '← Back to Workers', 'sourceweb' ) . '</a>' . ( ! empty( $res['githubUrl'] ) ? ' · <a href="' . esc_url( (string) $res['githubUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'All runs on GitHub', 'sourceweb' ) . '</a>' : '' ) . '</p>';
+	echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( '← Back to Workers', 'sourceweb' ) . '</a>' . ( ! empty( $res['githubUrl'] ) ? ' · <a href="' . esc_url( (string) $res['githubUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'All runs on GitHub', 'sourceweb' ) . '</a>' : '' ) . '</p>';
 	/* translators: %d: number of runs kept. */
 	echo '<p class="description">' . esc_html( sprintf( __( 'The last %d runs the workflow reported are kept.', 'sourceweb' ), (int) ( $res['keep'] ?? 0 ) ) ) . '</p>';
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'When', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Result', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Took', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Started', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Counts', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Commit', 'sourceweb' ) . '</th></tr></thead><tbody>';
@@ -981,23 +981,23 @@ function sourceweb_sa_workers_runs( string $id ): void {
  *
  * @param string $id Worker id or 'new'.
  */
-function sourceweb_sa_workers_form( string $id ): void {
+function sourceweb_scr_workers_form( string $id ): void {
 	$new = 'new' === $id;
 	$w   = $new ? null : sourceweb_worker( $id );
 	if ( ! $new && ! $w ) {
-		sourceweb_sa_limit( __( 'No such worker.', 'sourceweb' ) );
-		echo '<p><a href="' . esc_url( sourceweb_sa_url( 'workers' ) ) . '">' . esc_html__( 'Back to Workers', 'sourceweb' ) . '</a></p>';
+		sourceweb_scr_limit( __( 'No such worker.', 'sourceweb' ) );
+		echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( 'Back to Workers', 'sourceweb' ) . '</a></p>';
 		return;
 	}
 	$planned = $new || $w['planned'];
 	echo '<h2>' . esc_html( $new ? __( 'Add a planned worker', 'sourceweb' ) : (string) $w['name'] ) . '</h2>';
-	echo '<p><a href="' . esc_url( sourceweb_sa_url( 'workers' ) ) . '">' . esc_html__( '← Back to Workers', 'sourceweb' ) . '</a></p>';
+	echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( '← Back to Workers', 'sourceweb' ) . '</a></p>';
 	if ( $new ) {
 		echo '<p>' . esc_html__( 'A planned worker is a note of one you mean to build. It shows "Not built yet" until a workflow with the same ID reports a run.', 'sourceweb' ) . '</p>';
 	} elseif ( ! $planned ) {
 		echo '<p class="description">' . esc_html__( 'Its ID, workflow and schedule are read from the workflow and cannot be changed here.', 'sourceweb' ) . '</p>';
 	}
-	sourceweb_sa_form( 'sourceweb_sa_worker_save', array( 'edit' => $new ? 'new' : (string) $w['id'] ) );
+	sourceweb_scr_form( 'sourceweb_scr_worker_save', array( 'edit' => $new ? 'new' : (string) $w['id'] ) );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	if ( $new ) {
 		echo '<tr><th scope="row"><label for="sw_w_id">' . esc_html__( 'ID', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_w_id" name="id" class="regular-text" required pattern="[a-z0-9-]+"><p class="description">' . esc_html__( 'Lowercase letters, digits and hyphens: the workflow file name without .yml. It never changes.', 'sourceweb' ) . '</p></td></tr>';
@@ -1018,33 +1018,33 @@ function sourceweb_sa_workers_form( string $id ): void {
 	submit_button( $new ? __( 'Add worker', 'sourceweb' ) : __( 'Save worker', 'sourceweb' ) );
 	echo '</form>';
 	if ( ! $new && $planned ) {
-		sourceweb_sa_form( 'sourceweb_sa_worker_delete', array( 'id' => (string) $w['id'] ) );
+		sourceweb_scr_form( 'sourceweb_scr_worker_delete', array( 'id' => (string) $w['id'] ) );
 		echo '<p><button type="submit" class="button button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Delete this planned worker?', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Delete this planned worker', 'sourceweb' ) . '</button></p></form>';
 	}
 	echo '<p class="description">' . esc_html__( 'Which AI keys a worker may use is set on AI models.', 'sourceweb' ) . '</p>';
 }
 
-add_action( 'admin_post_sourceweb_sa_worker_save', 'sourceweb_sa_handle_worker_save' );
-add_action( 'admin_post_sourceweb_sa_worker_delete', 'sourceweb_sa_handle_worker_delete' );
+add_action( 'admin_post_sourceweb_scr_worker_save', 'sourceweb_scr_handle_worker_save' );
+add_action( 'admin_post_sourceweb_scr_worker_delete', 'sourceweb_scr_handle_worker_delete' );
 
 /** Add a planned worker or change a worker's details. */
-function sourceweb_sa_handle_worker_save(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_worker_save', sourceweb_sa_cap() );
-	$edit = sanitize_key( sourceweb_sa_post_text( 'edit' ) );
+function sourceweb_scr_handle_worker_save(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_worker_save', sourceweb_scr_cap() );
+	$edit = sanitize_key( sourceweb_scr_post_text( 'edit' ) );
 	$res  = sourceweb_worker_save(
 		array(
 			'edit'     => $edit,
-			'id'       => sourceweb_sa_post_text( 'id' ),
-			'name'     => sourceweb_sa_post_text( 'name' ),
-			'what'     => sourceweb_sa_post_lines( 'what' ),
-			'schedule' => sourceweb_sa_post_text( 'schedule' ),
-			'late'     => sourceweb_sa_post_text( 'late' ),
-			'group'    => sourceweb_sa_post_text( 'group' ),
+			'id'       => sourceweb_scr_post_text( 'id' ),
+			'name'     => sourceweb_scr_post_text( 'name' ),
+			'what'     => sourceweb_scr_post_lines( 'what' ),
+			'schedule' => sourceweb_scr_post_text( 'schedule' ),
+			'late'     => sourceweb_scr_post_text( 'late' ),
+			'group'    => sourceweb_scr_post_text( 'group' ),
 			'keys'     => null, // the keys are attached on AI models
 		)
 	);
 	if ( is_wp_error( $res ) ) {
-		sourceweb_sa_back( 'workers', 'error', $res->get_error_message(), array( 'sw_edit' => $edit ) );
+		sourceweb_scr_back( 'workers', 'error', $res->get_error_message(), array( 'sw_edit' => $edit ) );
 	}
 	$msg = array(
 		/* translators: %s: worker name. */
@@ -1054,16 +1054,16 @@ function sourceweb_sa_handle_worker_save(): void {
 		/* translators: %s: worker name. */
 		'same'  => __( 'Nothing changed for "%s".', 'sourceweb' ),
 	);
-	sourceweb_sa_back( 'workers', 'same' === $res['done'] ? 'info' : 'success', sprintf( $msg[ $res['done'] ] ?? '%s', (string) $res['name'] ) );
+	sourceweb_scr_back( 'workers', 'same' === $res['done'] ? 'info' : 'success', sprintf( $msg[ $res['done'] ] ?? '%s', (string) $res['name'] ) );
 }
 
 /** Delete a planned worker. */
-function sourceweb_sa_handle_worker_delete(): void {
-	sourceweb_sa_guard( 'sourceweb_sa_worker_delete', sourceweb_sa_cap() );
-	$res = sourceweb_worker_delete( sanitize_key( sourceweb_sa_post_text( 'id' ) ) );
+function sourceweb_scr_handle_worker_delete(): void {
+	sourceweb_scr_guard( 'sourceweb_scr_worker_delete', sourceweb_scr_cap() );
+	$res = sourceweb_worker_delete( sanitize_key( sourceweb_scr_post_text( 'id' ) ) );
 	if ( is_wp_error( $res ) ) {
-		sourceweb_sa_back( 'workers', 'error', $res->get_error_message() );
+		sourceweb_scr_back( 'workers', 'error', $res->get_error_message() );
 	}
 	/* translators: %s: worker name. */
-	sourceweb_sa_back( 'workers', 'success', sprintf( __( 'Planned worker "%s" deleted.', 'sourceweb' ), (string) $res['name'] ) );
+	sourceweb_scr_back( 'workers', 'success', sprintf( __( 'Planned worker "%s" deleted.', 'sourceweb' ), (string) $res['name'] ) );
 }

@@ -1,6 +1,6 @@
 # SourceWeb workers: audit and reorganisation (26 Nov 2026)
 
-Read from `includes/workers/workers-registry.php` (the plugin's copy), `workers-meta.php`, `includes/ai/ai-keys.php`, and the workers repository (`sourceweb-workers`: `docs/workers.json`, `.github/workflows/`, the docstring of each `aw_workers/*.py`). "AI?" is taken from those docstrings; rows marked *confirm* were not traced into the code.
+Read from `includes/workers/workers-registry.php` (the plugin's copy), `workers-meta.php`, `includes/ai/ai-keys.php`, and the workers repository (`sourceweb-workers`: `docs/workers.json`, `.github/workflows/`, the docstring of each `sourceweb_workers/*.py`). "AI?" is taken from those docstrings; rows marked *confirm* were not traced into the code.
 
 ## 1. What exists: 20 workflows
 
@@ -9,11 +9,10 @@ Step = where it sits in SourceWeb's flow (source, guard, route, enhance) or *pla
 | Worker | What it does | Step | AI? | Trigger |
 |---|---|---|---|---|
 | sourcing | Finds News, Library, press items (Google News, feeds), gates relevance, summarises, sends to the site | source + guard + enhance | yes: relevance, summary | scheduled, 6 h |
-| research | New Indian animal-welfare papers (Europe PMC, Crossref) for the Library; three titles per paper | source (+ enhance titles) | yes: headline | scheduled, weekly |
+| research | New research papers on the site's subject (Europe PMC, Crossref) for the Library; three titles per paper | source (+ enhance titles) | yes: headline | scheduled, weekly |
 | press-gnews | One-off press coverage search (Google News, Google Search through Gemini grounding) | source | yes: search grounding | manual |
 | search-insights | Rising terms (Trends, Wikipedia, autocomplete) for InsightWeb | source (of keywords: feeds the loop) | no, *confirm* | scheduled, daily/weekly/monthly |
 | submit | News URLs found by hand through the same checks and summary | source (manual) | yes: summary | input |
-| darpan-import | NGO Darpan CSVs into Directory enrichment review, after name, state, district checks | source (manual, for Directory) | no | input |
 | backfill | Older News and Library items as drafts, from 1 Nov 2025 | source (one-off) | yes: same pipeline | manual |
 | relevance-existing | Re-checks published items against the relevance rules | guard | yes: relevance | manual |
 | same-story-fold | Folds duplicate stories into the first | guard (de-duplication) | yes: rewrite of the first story | input |
@@ -49,7 +48,7 @@ The AI work itself is six jobs, each wanting a different *kind* of model, not a 
 | Find facts with a source | **web search grounding** (today only Gemini) | press, directory lead finder |
 | Read a page that hides its text | scrape tool, not a model | Firecrawl |
 
-Keys are chosen one by one and attached to workers. The better unit is the job: each job says what it needs (fast, long, reasoning, search), and keys are matched by capability, with the daily caps the workers report (option `aw_ai_free_caps`). Providers with no free route or no capability anyone needs can be retired from the list.
+Keys are chosen one by one and attached to workers. The better unit is the job: each job says what it needs (fast, long, reasoning, search), and keys are matched by capability, with the daily caps the workers report (option `sourceweb_ai_free_caps`). Providers with no free route or no capability anyone needs can be retired from the list.
 
 ## 3. Where workers come from, and whether they accept manual changes
 
@@ -57,7 +56,7 @@ Today there are three kinds, and the screen cannot tell them apart well:
 
 1. **Registry workers:** a copy of a workflow file in another repository. SourceWeb cannot create or change them; it can only run one (`workflow_dispatch`) and read its reports. They change only by editing the workers repository.
 2. **Planned workers** (`planned => true` in `sourceweb_workers_meta`): a note that a worker is wanted. It shows "Not built yet" until a workflow with that id reports a run.
-3. **Inputs from a person:** three workers need data supplied at run time (`submit`, `same-story-fold`, `darpan-import`; `needs_input`). Everything else takes at most the Run now defaults.
+3. Everything else takes at most the Run now defaults.
 
 Nothing in the plugin creates a worker "based on need", and a plugin other than SourceWeb cannot add one. Plugin-internal jobs (WordPress cron events such as the dashboard build and the 15-minute workers tick) exist but are not listed as workers at all.
 
@@ -81,11 +80,9 @@ Creation by need follows from this: a plugin that needs a worker registers a rec
 
 ## 5. Reorganise by step, not by topic
 
-The groups today are Sourcing, SEO, Directory, Maintenance, One-off. They mix purpose and lifecycle ("One-off" is not a purpose) and put Darpan under Directory although it is a source, and search-insights under SEO although it is a source that feeds back into keywords.
 
 | Group | Workers |
 |---|---|
-| Source | sourcing, research, press-gnews, search-insights, submit, darpan-import, backfill |
 | Guard | relevance-existing, same-story-fold |
 | Enhance | summary-rewrite, news-title-case, focus-keywords, seo-scores, directory-enrichment |
 | Platform | sources-sync, tests, wp-cron, keepalive, backup-offsite, crawl-check |
@@ -100,7 +97,6 @@ The groups today are Sourcing, SEO, Directory, Maintenance, One-off. They mix pu
 4. Match AI keys to jobs by capability; retire the dead providers from the list.
 5. Join the closed loops (search-insights, keyword stats, review outcomes) so a result can propose a change to a source, keyword or rule.
 
-Steps 1 and 2 are small and safe; 3 to 5 change how the Workers and AI screens behave and need the shell rebuilt and checked in a browser.
 
 ## 7. The 12 workflows to keep (focus, 26 Nov 2026)
 
@@ -123,7 +119,6 @@ Source: the Workers Union page's 17 Nov audit (19 workflows: six proposed for re
 | keepalive | platform | Stops schedules going quiet |
 | backup-offsite | platform | Offsite copy of the daily backup (the twelfth: it was missing from the 19) |
 
-**Retire (6)**: wp-cron (the site's own cron already runs), same-story-fold (needs input, rare), backfill (one-off, done), news-title-case (dry run only), press-gnews (one-off), darpan-import (one-off).
 
 **Move to a manual Tools task (2)**: submit (URLs found by hand) and relevance-existing (re-check on demand). Both are person-triggered, not workers.
 

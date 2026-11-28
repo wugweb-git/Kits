@@ -8,7 +8,7 @@
  * - good: otherwise, with the last run's figures.
  * Read-only: it reads the heartbeat option and sends nothing.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The Site Health result. */
 function sourceweb_sourcing_health_test() {
-	$hb    = (array) get_option( 'aw_ingest_heartbeat', array() );
+	$hb    = (array) get_option( 'sourceweb_ingest_heartbeat', array() );
 	$probs = array_intersect_key( sourceweb_ingest_problems(), array_flip( array( 'no_run', 'quiet', 'sources' ) ) ); // scheduled tasks have their own test
 	// No News published yet at all: the watchdog's 12-hour rule needs a first published item, so the workers' first
 	// report is the baseline here (first_run; last_new for heartbeats from before it existed). last_new alone moves on
@@ -46,7 +46,7 @@ function sourceweb_sourcing_health_test() {
 		'badge'       => array( 'label' => 'Sourcing', 'color' => 'blue' ),
 		'description' => '<p>The workers fetch News, the Library, opportunities and press several times a day and report each run to the site. ' . esc_html( $run ) . '</p>',
 		'actions'     => '<p>' . $actions . '</p>',
-		'test'        => 'aw_sourcing_on_time',
+		'test'        => 'sourceweb_sourcing_on_time',
 	);
 	if ( $probs ) {
 		$result['status']       = isset( $probs['no_run'] ) ? 'critical' : 'recommended';
@@ -60,7 +60,7 @@ function sourceweb_sourcing_health_test() {
 add_filter(
 	'site_status_tests',
 	function ( $tests ) {
-		$tests['direct']['aw_sourcing_on_time'] = array(
+		$tests['direct']['sourceweb_sourcing_on_time'] = array(
 			'label' => 'Sourcing ran on time',
 			'test'  => 'sourceweb_sourcing_health_test',
 		);

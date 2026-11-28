@@ -51,7 +51,7 @@ function sourceweb_recheck_published( int $limit = 300 ): array {
 	);
 	$flagged = array();
 	foreach ( $posts as $p ) {
-		$reason = sourceweb_not_news_reason( $p->post_title, (string) get_post_meta( $p->ID, 'aw_source_url', true ), $type );
+		$reason = sourceweb_not_news_reason( $p->post_title, (string) get_post_meta( $p->ID, 'sourceweb_source_url', true ), $type );
 		if ( '' !== $reason ) {
 			$flagged[] = array(
 				'id'     => $p->ID,

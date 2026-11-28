@@ -6,20 +6,20 @@
  *
  * - NOTHING is added to the keyword lists here. A pushed keyword only becomes a suggestion row; a person approves it
  *   (or an owner-set auto-approve rule, default off, routes it — keyword-routing.php).
- * - Storage: option aw_sourcing_pushed_keywords (not autoloaded), keyword norm => candidate. Freshness and a cap keep
+ * - Storage: option sourceweb_sourcing_pushed_keywords (not autoloaded), keyword norm => candidate. Freshness and a cap keep
  *   it small. The contract carries, per keyword: source, score, recommended_type (news|library|campaign), impressions,
  *   clicks, position, topic, focus_keyphrase (true when the site already ranks for it) and rank.
  * - $terms is a list; each item is a keyword string, or an array carrying its own fields. $context is the shared
  *   default for the batch (so InsightWeb may send one keyword with its context, or many that share a run's context).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SOURCEWEB_SOURCING_PUSHED = 'aw_sourcing_pushed_keywords';
+const SOURCEWEB_SOURCING_PUSHED = 'sourceweb_sourcing_pushed_keywords';
 
 /** Candidates older than this are dropped on the next read/write (InsightWeb re-pushes current ones each run). */
 const SOURCEWEB_SOURCING_PUSHED_TTL = 90 * DAY_IN_SECONDS;

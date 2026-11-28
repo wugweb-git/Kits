@@ -3,15 +3,15 @@
  * Which search brought each item in, and the per-keyword figures (owner, 24 Oct 2026).
  *
  * - Every English Include word is a Google News search in the workers (feed id gnews-kw-<slug>), plus the fixed
- *   searches in sourceweb_sourcing_extra_searches(). Since 24 Oct 2026 an item keeps the feed that brought it in (aw_feed) and
- *   when it arrived (aw_ingested_at); older items are counted by an Include word in their title or summary and shown
+ *   searches in sourceweb_sourcing_extra_searches(). Since 24 Oct 2026 an item keeps the feed that brought it in (sourceweb_feed) and
+ *   when it arrived (sourceweb_ingested_at); older items are counted by an Include word in their title or summary and shown
  *   as estimated.
  * - sourceweb_sourcing_keyword_stats(): per search, items fetched (every status: held, merged and backfilled too) and
- *   published, News and Library apart. Offered to aw-seo-extras through the filter aw_sourcing_keyword_items, which
+ *   published, News and Library apart. Offered to an SEO add-on through the filter sourceweb_sourcing_keyword_items, which
  *   shows them in Tools → Search Insights with Search Console figures.
- * - aw-seo-extras is optional: without it nothing here is shown and sourcing works as before.
+ * - an SEO add-on is optional: without it nothing here is shown and sourcing works as before.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -67,7 +67,7 @@ function sourceweb_sourcing_feed_keyword( $feed ) {
  */
 function sourceweb_sourcing_keyword_stats( $days = 30 ) {
 	$days = max( 1, (int) $days );
-	$key  = 'aw_sourcing_kw_stats_' . $days;
+	$key  = 'sourceweb_sourcing_kw_stats_' . $days;
 	$hit  = get_transient( $key );
 	if ( is_array( $hit ) ) {
 		return $hit;
@@ -94,16 +94,16 @@ function sourceweb_sourcing_keyword_stats( $days = 30 ) {
 	foreach ( $searches as $feed => $term ) {
 		$row( $feed, $term );
 	}
-	// Items from the workers (they carry a source URL). Arrival: aw_ingested_at; before 24 Oct 2026 post_date, which is
+	// Items from the workers (they carry a source URL). Arrival: sourceweb_ingested_at; before 24 Oct 2026 post_date, which is
 	// the arrival for items still waiting and the source's date (a day or two earlier) for published ones.
 	// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- the type list is built by *_sql_in_types()/*_sql_list(), which esc_sql() every slug
 	$items = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
 		$wpdb->prepare(
 			"SELECT p.ID, p.post_type, p.post_status, p.post_title, p.post_excerpt, f.meta_value feed, i.meta_value ingested
 			FROM {$wpdb->posts} p
-			JOIN {$wpdb->postmeta} u ON u.post_id = p.ID AND u.meta_key = 'aw_source_url'
-			LEFT JOIN {$wpdb->postmeta} f ON f.post_id = p.ID AND f.meta_key = 'aw_feed'
-			LEFT JOIN {$wpdb->postmeta} i ON i.post_id = p.ID AND i.meta_key = 'aw_ingested_at'
+			JOIN {$wpdb->postmeta} u ON u.post_id = p.ID AND u.meta_key = 'sourceweb_source_url'
+			LEFT JOIN {$wpdb->postmeta} f ON f.post_id = p.ID AND f.meta_key = 'sourceweb_feed'
+			LEFT JOIN {$wpdb->postmeta} i ON i.post_id = p.ID AND i.meta_key = 'sourceweb_ingested_at'
 			WHERE " . sourceweb_sql_in_types( 'p.post_type', sourceweb_types( array( 'news', 'library' ) ) ) . " AND p.post_status NOT IN ('auto-draft', 'inherit')
 			AND ( CAST(i.meta_value AS UNSIGNED) >= %d OR ( i.meta_value IS NULL AND p.post_date >= %s ) )", // post_date: pending items have no GMT date
 			$since,
@@ -144,14 +144,14 @@ function sourceweb_sourcing_keyword_stats( $days = 30 ) {
 	return $out;
 }
 
-// For aw-seo-extras (Tools → Search Insights): null there means SourceWeb is off.
-add_filter( 'aw_sourcing_keyword_items', fn( $v, $days = 30 ) => sourceweb_sourcing_keyword_stats( $days ), 10, 2 );
+// For an SEO add-on (Tools → Search Insights): null there means SourceWeb is off.
+add_filter( 'sourceweb_sourcing_keyword_items', fn( $v, $days = 30 ) => sourceweb_sourcing_keyword_stats( $days ), 10, 2 );
 
 /**
  * The keyword results report (owner, 17 Nov 2026): one row per keyword RECORD (not per feed), from the LIVE keyword
  * table once phase 2 is migrated — its real roles, whether its Google News search is on, and the keyword's own Search
- * Console impressions — with the items each brought in over $days days. Deduped by the record (so "animal welfare" and
- * "AWBI"/"awbi" are one row each), with no invented roles. Before phase 2 it falls back to one row per Google News
+ * Console impressions — with the items each brought in over $days days. Deduped by the record (so "Topic Word" and
+ * "TOPIC WORD" are one row), with no invented roles. Before phase 2 it falls back to one row per Google News
  * search from sourceweb_sourcing_keyword_stats(), with no roles.
  *
  * @param int $days Days back for the item counts.

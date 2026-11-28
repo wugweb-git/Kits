@@ -2,7 +2,7 @@
 /**
  * SourceWeb's Keywords and search suggestions routes' callbacks (split from sourceweb-rest-pages.php, which registers the routes and lists them).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Keywords is on the keyword table (phase 2 and later); before that the routes refuse. */
 function sourceweb_keywords_ready() {
-	return sourceweb_sourcing_kw_on() ? true : new WP_Error( 'aw_kw_not_ready', __( 'The keyword table is not ready yet.', 'sourceweb' ), array( 'status' => 409 ) );
+	return sourceweb_sourcing_kw_on() ? true : new WP_Error( 'sourceweb_kw_not_ready', __( 'The keyword table is not ready yet.', 'sourceweb' ), array( 'status' => 409 ) );
 }
 
 /** Category slug => name. */
@@ -241,7 +241,7 @@ function sourceweb_rest_keyword_save( WP_REST_Request $request ) {
 	$lang = (string) $request['lang'];
 	if ( ! $id ) {
 		if ( ! $set['roles'] ) {
-			return new WP_Error( 'aw_kw_roles', __( 'Choose at least one role.', 'sourceweb' ), array( 'status' => 400 ) );
+			return new WP_Error( 'sourceweb_kw_roles', __( 'Choose at least one role.', 'sourceweb' ), array( 'status' => 400 ) );
 		}
 		$label = sanitize_text_field( (string) $request['label'] );
 		$r     = sourceweb_sourcing_kw_add( $label, $set + array( 'lang' => $lang ) );
@@ -345,7 +345,7 @@ function sourceweb_rest_keywords_settings( WP_REST_Request $request ) {
 	$before = sourceweb_keyword_settings();
 	$rel    = sourceweb_relevance_switches_sanitize(
 		array(
-			'_aw_tab'          => 'keywords',
+			'_sourceweb_tab'          => 'keywords',
 			'enabled'          => (bool) $request['enabled'],
 			'gnews_allow_only' => (bool) $request['gnews_allow_only'],
 		)
@@ -357,13 +357,13 @@ function sourceweb_rest_keywords_settings( WP_REST_Request $request ) {
 	if ( $press ) {
 		$c = sourceweb_sources_sanitize(
 			array(
-				'_aw_tab'    => 'press',
+				'_sourceweb_tab'    => 'press',
 				'enabled'    => ! empty( $press['enabled'] ),
 				'every_days' => absint( $press['every_days'] ?? 0 ),
 			)
 		);
-		if ( is_array( $c ) && $c !== get_option( 'aw_sources' ) ) {
-			update_option( 'aw_sources', $c );
+		if ( is_array( $c ) && $c !== get_option( 'sourceweb_sources' ) ) {
+			update_option( 'sourceweb_sources', $c );
 		}
 	}
 	$after = sourceweb_keyword_settings();
@@ -480,7 +480,7 @@ function sourceweb_rest_suggestions_autoapprove( WP_REST_Request $request ) {
 		return $ready;
 	}
 	if ( ! function_exists( 'sourceweb_sourcing_push_autoapprove_save' ) ) {
-		return new WP_Error( 'aw_push_not_ready', __( 'Pushed keywords are not set up yet.', 'sourceweb' ), array( 'status' => 409 ) );
+		return new WP_Error( 'sourceweb_push_not_ready', __( 'Pushed keywords are not set up yet.', 'sourceweb' ), array( 'status' => 409 ) );
 	}
 	$saved = sourceweb_sourcing_push_autoapprove_save(
 		array(

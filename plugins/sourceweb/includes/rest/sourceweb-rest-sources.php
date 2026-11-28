@@ -2,7 +2,7 @@
 /**
  * SourceWeb's Sources and feeds routes' callbacks (split from sourceweb-rest-pages.php, which registers the routes and lists them).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -233,7 +233,7 @@ function sourceweb_rest_source( WP_REST_Request $request ) {
 			'label' => 'Not a publisher (press site, relay or feeds only)',
 		);
 	}
-	$last = $new ? null : sourceweb_src_relay_last( sourceweb_src_relay_index( (array) get_option( 'aw_relay_log', array() ) ), $host );
+	$last = $new ? null : sourceweb_src_relay_last( sourceweb_src_relay_index( (array) get_option( 'sourceweb_relay_log', array() ) ), $host );
 	return rest_ensure_response(
 		array(
 			'host'       => $host,

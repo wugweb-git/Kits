@@ -2,12 +2,12 @@
 /**
  * Directory enrichment in WP Admin:
  * - Sourcing → Enrichment review (Directory → Enrichment review until 25 Oct 2026): its menu item and the filter its
- *   lists use (sourceweb_enrich_where()); the screen is the Kits shell's (sourceweb-ui.php, sourceweb/v1 routes).
+ *   lists use (sourceweb_enrich_where()); the screen is sourceweb-screens.php.
  * - The Directory enrichment settings (each source on or off, the live Google block's key and monthly cap): their
  *   options and checks; they are set on SourceWeb → Settings.
  * - On each listing: the source icon and name beside every field the worker set (hover: the page and the date).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -20,7 +20,7 @@ const SOURCEWEB_ENRICH_CAP = SOURCEWEB_CAP; // manage_sourceweb (sourceweb-caps.
 
 /** Register the sources' hosts once in the publisher registry, so the favicon job fetches each icon once. */
 function sourceweb_enrich_register_hosts() {
-	if ( ! function_exists( 'sourceweb_publishers' ) || get_option( 'aw_enrich_hosts' ) === '1' ) {
+	if ( ! function_exists( 'sourceweb_publishers' ) || get_option( 'sourceweb_enrich_hosts' ) === '1' ) {
 		return;
 	}
 	$pubs = sourceweb_publishers();
@@ -36,7 +36,7 @@ function sourceweb_enrich_register_hosts() {
 		}
 	}
 	update_option( SOURCEWEB_PUB_OPTION, $pubs, false );
-	update_option( 'aw_enrich_hosts', '1', false );
+	update_option( 'sourceweb_enrich_hosts', '1', false );
 }
 add_action( 'admin_init', 'sourceweb_enrich_register_hosts' );
 
@@ -60,8 +60,8 @@ function sourceweb_enrich_icon( $src, $lid = 0 ) {
 	}
 	$name = (string) ( $src['name'] ?? $key );
 	return $url
-		? '<img class="kit-src-icon aw-src-icon" src="' . esc_url( $url ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">'
-		: '<span class="kit-src-icon kit-src-icon--letter aw-src-icon aw-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
+		? '<img class="kit-src-icon sourceweb-src-icon" src="' . esc_url( $url ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">'
+		: '<span class="kit-src-icon kit-src-icon--letter sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
 }
 
 /** Icon + name of each source, linked to the exact page, with the date on hover. */
@@ -72,8 +72,8 @@ function sourceweb_enrich_sources_html( $sources, $lid = 0 ) {
 		$title = trim( ( $s['url'] ?? '' ) . ( $when ? ' · ' . $when : '' ), ' ·' );
 		$inner = sourceweb_enrich_icon( $s, $lid ) . ' <span>' . esc_html( $s['name'] ?? '' ) . '</span>';
 		$out[] = ! empty( $s['url'] )
-			? '<a class="aw-enrich-src" href="' . esc_url( $s['url'] ) . '" target="_blank" rel="noopener nofollow" title="' . esc_attr( $title ) . '">' . $inner . '</a>'
-			: '<span class="aw-enrich-src" title="' . esc_attr( $title ) . '">' . $inner . '</span>';
+			? '<a class="sourceweb-enrich-src" href="' . esc_url( $s['url'] ) . '" target="_blank" rel="noopener nofollow" title="' . esc_attr( $title ) . '">' . $inner . '</a>'
+			: '<span class="sourceweb-enrich-src" title="' . esc_attr( $title ) . '">' . $inner . '</span>';
 	}
 	return implode( ' ', $out );
 }
@@ -83,7 +83,7 @@ add_action(
 	function () {
 		wp_register_style( 'sourceweb-enrich-src', false, array(), SOURCEWEB_VERSION );
 		wp_enqueue_style( 'sourceweb-enrich-src' );
-		wp_add_inline_style( 'sourceweb-enrich-src', '.aw-enrich-src{display:inline-flex;align-items:center;gap:4px;margin-right:8px;text-decoration:none;white-space:nowrap}.aw-enrich-src img,.aw-enrich-src .aw-src-icon--letter{width:16px;height:16px;border-radius:3px}.aw-src-icon--letter{display:inline-grid;place-items:center;background:#dcdcde;font-size:10px;font-weight:600}.aw-enrich-prov{margin:4px 0 0;font-size:12px;color:#50575e}' );
+		wp_add_inline_style( 'sourceweb-enrich-src', '.sourceweb-enrich-src{display:inline-flex;align-items:center;gap:4px;margin-right:8px;text-decoration:none;white-space:nowrap}.sourceweb-enrich-src img,.sourceweb-enrich-src .sourceweb-src-icon--letter{width:16px;height:16px;border-radius:3px}.sourceweb-src-icon--letter{display:inline-grid;place-items:center;background:#dcdcde;font-size:10px;font-weight:600}.sourceweb-enrich-prov{margin:4px 0 0;font-size:12px;color:#50575e}' );
 	}
 );
 
@@ -93,7 +93,7 @@ add_action(
 function sourceweb_enrich_meta_fields() {
 	$out = array();
 	foreach ( sourceweb_enrich_fields_all() as $f => $def ) {
-		$key         = array( 'phones' => 'aw_phones', 'hours' => 'aw_opening_hours', 'photos' => 'aw_gallery' )[ $def[1] ] ?? $def[1];
+		$key         = array( 'phones' => 'directoryweb_phones', 'hours' => 'directoryweb_opening_hours', 'photos' => 'directoryweb_gallery' )[ $def[1] ] ?? $def[1];
 		$out[ $key ] = $out[ $key ] ?? $f;
 	}
 	return $out;
@@ -105,7 +105,7 @@ function sourceweb_enrich_prov_line( $lid, $field ) {
 	if ( ! $p ) {
 		return '';
 	}
-	return '<p class="aw-enrich-prov">Source: ' . sourceweb_enrich_sources_html( $p['sources'], $lid ) . ' <span class="aw-enrich-conf aw-enrich-conf--' . esc_attr( $p['confidence'] ) . '">' . esc_html( $p['confidence'] ) . '</span> · ' . esc_html( 'approved' === $p['status'] ? 'approved' : 'applied automatically' ) . '</p>';
+	return '<p class="sourceweb-enrich-prov">Source: ' . sourceweb_enrich_sources_html( $p['sources'], $lid ) . ' <span class="sourceweb-enrich-conf sourceweb-enrich-conf--' . esc_attr( $p['confidence'] ) . '">' . esc_html( $p['confidence'] ) . '</span> · ' . esc_html( 'approved' === $p['status'] ? 'approved' : 'applied automatically' ) . '</p>';
 }
 
 // SCF fields (the listing groups): the line under the field.
@@ -145,14 +145,14 @@ function sourceweb_enrich_prov_box( $post ) {
 		}
 	}
 	$flags = sourceweb_enrich_flags( $post->ID );
-	$chk   = (string) get_post_meta( $post->ID, 'aw_enrich_checked', true );
+	$chk   = (string) get_post_meta( $post->ID, 'sourceweb_enrich_checked', true );
 	echo $rows ? '<ul>' . $rows . '</ul>' : '<p>Nothing set by the enrichment worker yet.</p>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	if ( $flags ) {
 		echo '<p>' . esc_html( implode( ' · ', array_map( fn( $k ) => sourceweb_enrich_flag_label( $k ), array_keys( $flags ) ) ) ) . '</p>';
 	}
 	echo '<p class="description">' . ( $chk ? 'Last checked ' . esc_html( wp_date( 'j M Y', strtotime( $chk ) ) ) . '. ' : '' ) . '<a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-enrich-review&listing=' . $post->ID . '&status=all' ) ) . '">Changes and proposals</a></p>';
-	wp_nonce_field( 'aw_enrich_identity', 'aw_enrich_identity_nonce' );
-	echo '<p><label><input type="checkbox" name="aw_enrich_identity" value="1"' . checked( ! empty( $flags['identity'] ), true, false ) . '> Identity unresolved</label></p>';
+	wp_nonce_field( 'sourceweb_enrich_identity', 'sourceweb_enrich_identity_nonce' );
+	echo '<p><label><input type="checkbox" name="sourceweb_enrich_identity" value="1"' . checked( ! empty( $flags['identity'] ), true, false ) . '> Identity unresolved</label></p>';
 	echo '<p class="description">Tick when it is not known which organisation this listing is: enrichment then proposes nothing for it.</p>';
 }
 
@@ -160,10 +160,10 @@ function sourceweb_enrich_prov_box( $post ) {
 add_action(
 	'save_post',
 	function ( $id ) {
-		if ( ! sourceweb_is_type( get_post_type( $id ), 'listing' ) || ! isset( $_POST['aw_enrich_identity_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['aw_enrich_identity_nonce'] ), 'aw_enrich_identity' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
+		if ( ! sourceweb_is_type( get_post_type( $id ), 'listing' ) || ! isset( $_POST['sourceweb_enrich_identity_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['sourceweb_enrich_identity_nonce'] ), 'sourceweb_enrich_identity' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
 			return;
 		}
-		$on  = ! empty( $_POST['aw_enrich_identity'] );
+		$on  = ! empty( $_POST['sourceweb_enrich_identity'] );
 		$was = sourceweb_enrich_identity_unresolved( $id );
 		if ( $on !== $was ) {
 			sourceweb_enrich_flag( $id, 'identity', $on ? wp_date( 'Y-m-d' ) : false );
@@ -181,11 +181,11 @@ add_action(
 	'admin_menu',
 	function () {
 		$n = 0;
-		if ( get_option( 'aw_enrich_db' ) ) {
+		if ( get_option( 'sourceweb_enrich_db' ) ) {
 			global $wpdb;
 			$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'pending'", sourceweb_enrich_table() ) ); // phpcs:ignore WordPress.DB
 		}
-		add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review', 'Enrichment review' . ( $n && function_exists( 'kits_menu_count' ) ? kits_menu_count( $n ) : '' ), SOURCEWEB_ENRICH_CAP, 'sourceweb-enrich-review', 'sourceweb_enrich_review_page' );
+		add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review', 'Enrichment review' . sourceweb_menu_count( (int) $n ), SOURCEWEB_ENRICH_CAP, 'sourceweb-enrich-review', 'sourceweb_enrich_review_page' );
 	},
 	11 // after To review (review-queue.php, 10)
 );
@@ -221,11 +221,11 @@ function sourceweb_enrich_where( $q ) {
 		$args[] = absint( $q['listing'] );
 	}
 	if ( ! empty( $q['state'] ) ) {
-		$w[]    = "e.listing_id IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'aw_state_code' AND meta_value = %s)";
+		$w[]    = "e.listing_id IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'directoryweb_state_code' AND meta_value = %s)";
 		$args[] = sanitize_text_field( $q['state'] );
 	}
 	if ( ! empty( $q['flag'] ) ) {
-		$w[]    = "e.listing_id IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'aw_enrich_flags' AND meta_value LIKE %s)";
+		$w[]    = "e.listing_id IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'sourceweb_enrich_flags' AND meta_value LIKE %s)";
 		$args[] = '%"' . $wpdb->esc_like( sanitize_key( $q['flag'] ) ) . '"%';
 	}
 	if ( ! $args ) {
@@ -236,7 +236,7 @@ function sourceweb_enrich_where( $q ) {
 	return array( implode( ' AND ', $w ), $args );
 }
 
-/** Sourcing → Enrichment review: the shell screen (sourceweb-ui.php). */
+/** Sourcing → Enrichment review: drawn by sourceweb-ui.php. */
 function sourceweb_enrich_review_page() {
 	if ( ! current_user_can( SOURCEWEB_ENRICH_CAP ) ) {
 		return;
@@ -249,13 +249,13 @@ function sourceweb_enrich_review_page() {
 add_action(
 	'admin_init',
 	function () {
-		register_setting( 'aw_sourcing_enrich', 'aw_enrich_sources', array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_enrich_sources_sanitize', 'show_in_rest' => false ) );
-		register_setting( 'aw_sourcing_enrich', 'aw_enrich_google_key', array( 'type' => 'string', 'sanitize_callback' => 'sourceweb_enrich_google_key_sanitize', 'show_in_rest' => false ) );
-		register_setting( 'aw_sourcing_enrich', 'aw_enrich_live_cap', array( 'type' => 'string', 'sanitize_callback' => fn( $v ) => (string) max( 0, (int) $v ) === (string) get_option( 'aw_enrich_live_cap', '20' ) ? get_option( 'aw_enrich_live_cap', '20' ) : (string) max( 0, (int) $v ), 'show_in_rest' => false ) );
+		register_setting( 'sourceweb_sourcing_enrich', 'sourceweb_enrich_sources', array( 'type' => 'array', 'sanitize_callback' => 'sourceweb_enrich_sources_sanitize', 'show_in_rest' => false ) );
+		register_setting( 'sourceweb_sourcing_enrich', 'sourceweb_enrich_google_key', array( 'type' => 'string', 'sanitize_callback' => 'sourceweb_enrich_google_key_sanitize', 'show_in_rest' => false ) );
+		register_setting( 'sourceweb_sourcing_enrich', 'sourceweb_enrich_live_cap', array( 'type' => 'string', 'sanitize_callback' => fn( $v ) => (string) max( 0, (int) $v ) === (string) get_option( 'sourceweb_enrich_live_cap', '20' ) ? get_option( 'sourceweb_enrich_live_cap', '20' ) : (string) max( 0, (int) $v ), 'show_in_rest' => false ) );
 	}
 );
 
-/** The sources' switches (posted with _aw_tab enrich; logged); any other save passes through. */
+/** The sources' switches (posted with _sourceweb_tab enrich; logged); any other save passes through. */
 function sourceweb_enrich_sources_sanitize( $value ) {
 	if ( ! sourceweb_sourcing_settings_tab( $value, 'enrich' ) ) {
 		return $value;
@@ -271,14 +271,14 @@ function sourceweb_enrich_sources_sanitize( $value ) {
 			$changed[] = sourceweb_enrich_sources()[ $k ][0] . ( $v ? ' on' : ' off' );
 		}
 	}
-	$key = trim( sanitize_text_field( wp_unslash( $_POST['aw_enrich_google_key'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification -- options.php checked the group's nonce
+	$key = trim( sanitize_text_field( wp_unslash( $_POST['sourceweb_enrich_google_key'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification -- options.php checked the group's nonce
 	sourceweb_src_log( 'enrich', $changed ? implode( ', ', $changed ) : 'Directory enrichment saved' . ( '' !== $key ? ' (new Google key)' : '' ) );
 	sourceweb_sourcing_settings_saved();
-	return $changed ? $new : get_option( 'aw_enrich_sources' ); // no change: stored as it is
+	return $changed ? $new : get_option( 'sourceweb_enrich_sources' ); // no change: stored as it is
 }
 
 /** An empty key field keeps the saved key (the field never shows it). */
 function sourceweb_enrich_google_key_sanitize( $value ) {
 	$value = trim( sanitize_text_field( (string) $value ) );
-	return '' === $value ? get_option( 'aw_enrich_google_key' ) : $value; // as stored (false when there is none: nothing is written)
+	return '' === $value ? get_option( 'sourceweb_enrich_google_key' ) : $value; // as stored (false when there is none: nothing is written)
 }

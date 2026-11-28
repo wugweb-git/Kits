@@ -1,20 +1,18 @@
 <?php
 /**
- * Workers on time (owner, 31 Oct 2026). GitHub starts scheduled workflows 3 to 6 hours late. Hostinger's cron (hPanel →
- * Advanced → Cron Jobs) runs this every 15 minutes instead:
+ * Workers on time. GitHub starts scheduled workflows 3 to 6 hours late. A server cron job can run this every 15 minutes
+ * instead:
  *
- *   cd /home/u544169507/domains/animalwrites.in/public_html && /usr/local/bin/wp aw workers-tick >> /home/u544169507/aw-cron.log 2>&1
+ *   cd /path/to/site && wp sourceweb workers-tick >> /path/to/sourceweb-cron.log 2>&1
  *
  * Each workflow in SOURCEWEB_WORKERS (workers-registry.php) whose cron time has come since the last tick is started through
- * GitHub's API (kits_dispatch_workflow, Kits Core ops/cron-health.php) with the input scheduled_cron, so the run
+ * GitHub's API (sourceweb_dispatch_workflow, workers.php) with the input scheduled_cron, so the run
  * behaves as GitHub's scheduled run for that cron. One start per cron, however many slots were missed; a start GitHub
- * refused is tried again at the next tick. WordPress's own cron is not run here: hPanel already runs wp-cron every
- * 5 minutes (cron-health.php, trigger "hostinger").
+ * refused is tried again at the next tick. WordPress's own cron is not run here.
  *
  * GitHub's own scheduled runs are skipped while the workers repository's scheduler variable is "site"; unset it to go
- * back to GitHub's schedule. This tick replaces the old hPanel job that started sourcing.yml every 4 hours.
- *
- * @package aw-sourcing
+ * back to GitHub's schedule.  *
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,7 +36,7 @@ const SOURCEWEB_WORKER_BACKOFF_STEPS = array( 60, 300, 900, 3600 );
  * @return array Updated backoff record.
  */
 function sourceweb_worker_retry_backoff( $worker_id, $http_code = 0 ) {
-	$key   = 'aw_w_backoff_' . substr( md5( (string) $worker_id ), 0, 16 );
+	$key   = 'sourceweb_w_backoff_' . substr( md5( (string) $worker_id ), 0, 16 );
 	$state = get_transient( $key );
 	if ( ! is_array( $state ) ) {
 		$state = array( 'attempts' => 0, 'until' => 0, 'code' => 0 );
@@ -66,7 +64,7 @@ function sourceweb_worker_retry_backoff( $worker_id, $http_code = 0 ) {
  * @return bool
  */
 function sourceweb_worker_is_in_backoff( $worker_id, $now = null ) {
-	$key   = 'aw_w_backoff_' . substr( md5( (string) $worker_id ), 0, 16 );
+	$key   = 'sourceweb_w_backoff_' . substr( md5( (string) $worker_id ), 0, 16 );
 	$state = get_transient( $key );
 	if ( ! is_array( $state ) || empty( $state['until'] ) ) {
 		return false;
@@ -82,7 +80,7 @@ function sourceweb_worker_is_in_backoff( $worker_id, $now = null ) {
  * @return bool
  */
 function sourceweb_worker_clear_backoff( $worker_id ) {
-	$key = 'aw_w_backoff_' . substr( md5( (string) $worker_id ), 0, 16 );
+	$key = 'sourceweb_w_backoff_' . substr( md5( (string) $worker_id ), 0, 16 );
 	return delete_transient( $key );
 }
 
@@ -159,12 +157,12 @@ function sourceweb_tick_last_slot( $cron, $after, $now ) {
  * Starts the workflows whose cron came since the last tick. Returns lines for the log.
  *
  * @param int           $now      Unix time.
- * @param callable|null $dispatch fn( $file, $inputs ) => true|WP_Error (default kits_dispatch_workflow).
+ * @param callable|null $dispatch fn( $file, $inputs ) => true|WP_Error (default sourceweb_dispatch_workflow).
  * @return string[]
  */
 function sourceweb_workers_tick( $now, $dispatch = null ) {
-	$dispatch = $dispatch ?? 'kits_dispatch_workflow';
-	$state    = (array) get_option( 'aw_workers_tick', array() ); // "file|cron" => last slot started; "_last" => last tick
+	$dispatch = $dispatch ?? 'sourceweb_dispatch_workflow';
+	$state    = (array) get_option( 'sourceweb_workers_tick', array() ); // "file|cron" => last slot started; "_last" => last tick
 	$last     = (int) ( $state['_last'] ?? 0 );
 	$lines    = array();
 	foreach ( SOURCEWEB_WORKERS as $file => $w ) {
@@ -197,44 +195,44 @@ function sourceweb_workers_tick( $now, $dispatch = null ) {
 		}
 	}
 	$state['_last'] = $now;
-	update_option( 'aw_workers_tick', $state, false );
+	update_option( 'sourceweb_workers_tick', $state, false );
 	return $lines;
 }
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	/**
-	 * `wp aw workers-tick [--dry-run]`: starts the workflows whose time has come (see above). --dry-run: lists what would
+	 * `wp sourceweb workers-tick [--dry-run]`: starts the workflows whose time has come (see above). --dry-run: lists what would
 	 * start and starts nothing.
 	 */
 	WP_CLI::add_command(
-		'aw workers-tick',
+		'sourceweb workers-tick',
 		function ( $args, $assoc ) {
 			$dry = ! empty( $assoc['dry-run'] );
 			$now = time();
-			if ( ! function_exists( 'kits_dispatch_workflow' ) ) {
-				WP_CLI::error( 'kits_dispatch_workflow is needed.' );
+			if ( ! $dry && ! sourceweb_dispatch_ready() ) {
+				WP_CLI::error( 'SOURCEWEB_GITHUB_TOKEN and SOURCEWEB_WORKERS_REPO are needed.' );
 			}
 			// One tick at a time: two ticks at once would both start the same slot. add_option fails when the lock exists.
-			$held = (int) get_option( 'aw_workers_tick_lock', 0 );
+			$held = (int) get_option( 'sourceweb_workers_tick_lock', 0 );
 			if ( $held && $now - $held < 10 * MINUTE_IN_SECONDS ) {
 				WP_CLI::log( gmdate( 'Y-m-d H:i', $now ) . ' another tick is running (since ' . gmdate( 'H:i', $held ) . ' UTC): nothing done' );
 				return;
 			}
 			if ( $held ) {
-				delete_option( 'aw_workers_tick_lock' ); // left by a tick that died more than 10 minutes ago
+				delete_option( 'sourceweb_workers_tick_lock' ); // left by a tick that died more than 10 minutes ago
 			}
-			if ( ! $dry && ! add_option( 'aw_workers_tick_lock', $now, '', false ) ) {
+			if ( ! $dry && ! add_option( 'sourceweb_workers_tick_lock', $now, '', false ) ) {
 				WP_CLI::log( gmdate( 'Y-m-d H:i', $now ) . ' another tick started at the same moment: nothing done' );
 				return;
 			}
-			$saved = get_option( 'aw_workers_tick', array() );
+			$saved = get_option( 'sourceweb_workers_tick', array() );
 			$lines = sourceweb_workers_tick( $now, $dry ? fn() => true : null );
 			if ( $dry ) {
-				update_option( 'aw_workers_tick', $saved, false ); // a dry run moves nothing on
+				update_option( 'sourceweb_workers_tick', $saved, false ); // a dry run moves nothing on
 				$lines = array_map( fn( $l ) => str_replace( ': started', ': would start', $l ), $lines );
 			}
 			if ( ! $dry ) {
-				delete_option( 'aw_workers_tick_lock' );
+				delete_option( 'sourceweb_workers_tick_lock' );
 			}
 			foreach ( $lines as $line ) {
 				WP_CLI::log( $line );

@@ -1,25 +1,25 @@
 <?php
 /**
- * Relevance gate (owner, 10 Oct 2026): the workers ask a cheap model whether each item is about animal welfare in
- * India, fits a Category (WordPress's category) and, for documents, was issued by a known body, before anything is created.
+ * Relevance gate (owner, 10 Oct 2026): the workers ask a cheap model whether each item is about the site's subject in
+ * its market, fits a Category (WordPress's category) and, for documents, was issued by a known body, before anything is created.
  *
  * Endpoints (the ingest application-password user, edit_posts):
- * - GET  aw/v1/relevance-config    Categories (slug => name), each section's allowed categories and tags (sections:
+ * - GET  sourceweb/v1/relevance-config    Categories (slug => name), each section's allowed categories and tags (sections:
  *                                  type => {categories: {slug: name}, tags: {slug: name}}), Directory organisation names (known issuers) and the
  *                                  titles of News from the last 4 days (recent), for the same-story check.
- * - GET  aw/v1/relevance-items     Existing News, Library, Resources, Opportunities and Press items, any status but
+ * - GET  sourceweb/v1/relevance-items     Existing News, Library, Resources, Opportunities and Press items, any status but
  *                                  trash; paginated (page, per_page ≤ 200, missing=1 for items without a verdict).
- * - POST aw/v1/relevance-verdicts  {verdicts: [{id, relevant, category, <market key>, issuer, reason, model, at}]} → meta
+ * - POST sourceweb/v1/relevance-verdicts  {verdicts: [{id, relevant, category, <market key>, issuer, reason, model, at}]} → meta
  *                                  sourceweb_relevance (JSON). Never changes an item's status.
- * - POST aw/v1/relevance-rejected  {title, source_url, reason, type, feed, model}, or {entries: [...]} for a run's
+ * - POST sourceweb/v1/relevance-rejected  {title, source_url, reason, type, feed, model}, or {entries: [...]} for a run's
  *                                  rejections in one request → the Rejected log: option
- *                                  aw_relevance_rejected, newest first, last 500, one entry per URL. Shown under
+ *                                  sourceweb_relevance_rejected, newest first, last 500, one entry per URL. Shown under
  *                                  Sourcing → Rejected, to administrators only; never in To review.
  *
  * Sourcing → To review shows only items the check passed (or has not checked): an item whose stored verdict is "not
  * relevant" is left out of the list and its counts.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -35,7 +35,7 @@ function sourceweb_relevance_types(): array {
 	return sourceweb_types_with( array( 'news', 'library', 'opportunity', 'press' ), array( 'post' ) );
 }
 
-const SOURCEWEB_RELEVANCE_LOG     = 'aw_relevance_rejected';
+const SOURCEWEB_RELEVANCE_LOG     = 'sourceweb_relevance_rejected';
 const SOURCEWEB_RELEVANCE_LOG_MAX = 500;
 
 /**
@@ -62,7 +62,7 @@ function sourceweb_relevance_clean( array $v ) {
 /** Store the gate's verdict on a new item (ingest and press ingest). */
 function sourceweb_relevance_store( $post_id, $verdict ) {
 	if ( is_array( $verdict ) && $verdict ) {
-		update_post_meta( $post_id, 'aw_relevance', wp_slash( sourceweb_relevance_clean( $verdict ) ) );
+		update_post_meta( $post_id, 'sourceweb_relevance', wp_slash( sourceweb_relevance_clean( $verdict ) ) );
 	}
 }
 
@@ -87,7 +87,7 @@ function sourceweb_norm_title( $title ) {
  * @param string   $date_key Meta holding the item's own date.
  * @return int Post ID or 0.
  */
-function sourceweb_find_by_title( array $types, $title, $day, $date_key = 'aw_source_date' ) {
+function sourceweb_find_by_title( array $types, $title, $day, $date_key = 'sourceweb_source_date' ) {
 	$key = sourceweb_norm_title( $title );
 	$day = substr( (string) $day, 0, 10 );
 	if ( '' === $key || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
@@ -165,7 +165,7 @@ function sourceweb_relevance_row( WP_Post $p ) {
 	$press   = sourceweb_is_type( $p->post_type, 'press' );
 	$text    = $p->post_excerpt ? $p->post_excerpt : wp_trim_words( wp_strip_all_tags( strip_shortcodes( $p->post_content ) ), 150 );
 	$issuer  = function_exists( 'sourceweb_item_issuer' ) ? sourceweb_item_issuer( $id ) : null;
-	$verdict = (string) get_post_meta( $id, 'aw_relevance', true );
+	$verdict = (string) get_post_meta( $id, 'sourceweb_relevance', true );
 	$rtypes  = 'post' === $p->post_type ? wp_list_pluck( sourceweb_item_tags( $id, sourceweb_section_tags( 'post' ) ), 'slug' ) : array();
 	$row     = array(
 		'id'          => $id,
@@ -173,8 +173,8 @@ function sourceweb_relevance_row( WP_Post $p ) {
 		'status'      => $p->post_status,
 		'title'       => html_entity_decode( get_the_title( $p ), ENT_QUOTES ),
 		'summary'     => html_entity_decode( (string) $text, ENT_QUOTES ),
-		'source_url'  => (string) get_post_meta( $id, $press ? 'aw_press_url' : 'aw_source_url', true ),
-		'source_name' => (string) get_post_meta( $id, $press ? 'aw_press_publisher' : 'aw_source_name', true ),
+		'source_url'  => (string) get_post_meta( $id, $press ? 'sourceweb_press_url' : 'sourceweb_source_url', true ),
+		'source_name' => (string) get_post_meta( $id, $press ? 'sourceweb_press_publisher' : 'sourceweb_source_name', true ),
 		'issuer'      => $issuer ? $issuer->name : '',
 		'resource_types' => $rtypes, // the Resource type tags (research, guide ...)
 		'tags'           => $press ? array() : wp_list_pluck( sourceweb_item_tags( $id ), 'slug' ),
@@ -227,7 +227,7 @@ add_action(
 	function () {
 		$can = 'sourceweb_ingest_can';
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/relevance-config',
 			array(
 				'methods'             => 'GET',
@@ -236,7 +236,7 @@ add_action(
 			)
 		);
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/relevance-items',
 			array(
 				'methods'             => 'GET',
@@ -251,7 +251,7 @@ add_action(
 						'order'          => 'ASC',
 					);
 					if ( $req->get_param( 'missing' ) ) {
-						$args['meta_query'] = array( array( 'key' => 'aw_relevance', 'compare' => 'NOT EXISTS' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+						$args['meta_query'] = array( array( 'key' => 'sourceweb_relevance', 'compare' => 'NOT EXISTS' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 					}
 					$q = new WP_Query( $args );
 					return new WP_REST_Response(
@@ -265,7 +265,7 @@ add_action(
 			)
 		);
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/relevance-verdicts',
 			array(
 				'methods'             => 'POST',
@@ -277,7 +277,7 @@ add_action(
 						if ( ! is_array( $v ) || ! $id || ! in_array( get_post_type( $id ), sourceweb_relevance_types(), true ) ) {
 							continue;
 						}
-						update_post_meta( $id, 'aw_relevance', wp_slash( sourceweb_relevance_clean( $v ) ) ); // meta only: status untouched
+						update_post_meta( $id, 'sourceweb_relevance', wp_slash( sourceweb_relevance_clean( $v ) ) ); // meta only: status untouched
 						++$n;
 					}
 					return new WP_REST_Response( array( 'stored' => $n ) );
@@ -287,7 +287,7 @@ add_action(
 		// The workers' check could not run (no AI service answered): items were held back. A dashboard notice is stored;
 		// a site may add an email through the sourceweb_relevance_alert filter.
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/relevance-alert',
 			array(
 				'methods'             => 'POST',
@@ -297,11 +297,11 @@ add_action(
 					$run  = sanitize_text_field( (string) $req->get_param( 'run' ) );
 					$link = esc_url_raw( (string) $req->get_param( 'link' ) );
 					if ( ! $n ) { // a run where the check worked clears the dashboard notice
-						delete_option( 'aw_relevance_alert_notice' );
+						delete_option( 'sourceweb_relevance_alert_notice' );
 						return new WP_REST_Response( array( 'status' => 'clear' ) );
 					}
-					$prev = (array) get_option( 'aw_relevance_alert_notice', array() );
-					update_option( 'aw_relevance_alert_notice', array( 'held' => $n + (int) ( $prev['held'] ?? 0 ), 'since' => $prev['since'] ?? current_time( 'j M Y, g:i a' ), 'run' => $link ), false );
+					$prev = (array) get_option( 'sourceweb_relevance_alert_notice', array() );
+					update_option( 'sourceweb_relevance_alert_notice', array( 'held' => $n + (int) ( $prev['held'] ?? 0 ), 'since' => $prev['since'] ?? current_time( 'j M Y, g:i a' ), 'run' => $link ), false );
 					/**
 					 * The relevance check could not run for $n new items. The dashboard notice above is already stored.
 					 * A site that wants an email hooks this and returns the REST response data.
@@ -316,7 +316,7 @@ add_action(
 			)
 		);
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/relevance-rejected',
 			array(
 				'methods'             => 'POST',
@@ -352,7 +352,7 @@ add_action(
 /**
  * Why an incoming item is not News (owner, 20 Oct 2026), '' when it may be: an archive or tag page of a news site
  * ("Read all latest updates on and about …", "Latest news on …"). The workers' sources.not_an_article() has the same
- * rule. A site adds its own (the job-vacancy rule is the Animal Writes site layer's: filter sourceweb_not_news_reason).
+ * rule. A site adds its own (a site's own rules go in via the filter sourceweb_not_news_reason).
  *
  * @param string $title Headline.
  * @param string $url   Source URL.
@@ -393,7 +393,7 @@ function sourceweb_relevance_log_one( $title, $url, $reason, $type, $feed = '' )
 
 /** Stored verdict says "not relevant". */
 function sourceweb_relevance_failed( $post_id ) {
-	$v = (string) get_post_meta( $post_id, 'aw_relevance', true );
+	$v = (string) get_post_meta( $post_id, 'sourceweb_relevance', true );
 	if ( '' === $v ) {
 		return false;
 	}
@@ -403,7 +403,7 @@ function sourceweb_relevance_failed( $post_id ) {
 
 // Sourcing → Rejected: the log of items the relevance check refused (never created). Administrators only.
 add_filter(
-	'kits_sourcing_tabs',
+	'sourceweb_sourcing_tabs',
 	function ( $tabs ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			$tabs['rejected'] = array( 'Rejected' );
@@ -444,7 +444,7 @@ function sourceweb_relevance_rejected_rows(): array {
 add_action(
 	'admin_notices',
 	function () {
-		$a = get_option( 'aw_relevance_alert_notice' );
+		$a = get_option( 'sourceweb_relevance_alert_notice' );
 		if ( ! is_array( $a ) || empty( $a['held'] ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -492,7 +492,7 @@ function sourceweb_newest_published_news() {
  */
 function sourceweb_ingest_problems( $now = null ) {
 	$now  = $now ? $now : time();
-	$hb   = (array) get_option( 'aw_ingest_heartbeat', array() );
+	$hb   = (array) get_option( 'sourceweb_ingest_heartbeat', array() );
 	$out  = array();
 	$news = sourceweb_newest_published_news();
 	if ( $news && $now - $news >= 12 * HOUR_IN_SECONDS ) {
@@ -502,10 +502,10 @@ function sourceweb_ingest_problems( $now = null ) {
 	if ( $last && $now - $last >= 8 * HOUR_IN_SECONDS ) { // a site whose workers never reported has not set them up: no alarm
 		$out['no_run'] = $last ? sprintf( 'No worker run has reported for %d hours (last: %s). The GitHub Actions schedule may have stopped, or runs are failing before the end.', floor( ( $now - $last ) / HOUR_IN_SECONDS ), wp_date( 'j M Y, g:i a', $last ) ) : 'No worker run has reported yet.';
 	}
-	// Scheduled tasks (cron-health.php): no trigger has called wp-cron.php for 30 minutes.
-	$cron = function_exists( 'kits_cron_last' ) ? kits_cron_last() : 0;
+	// Scheduled tasks: the pictures run (every 15 minutes) has not run for 30 minutes.
+	$cron = sourceweb_cron_last();
 	if ( $cron && $now - $cron >= SOURCEWEB_CRON_STALE ) {
-		$out['cron'] = sprintf( 'Scheduled tasks have not run for %d minutes (last: %s). Hostinger\'s server cron, the GitHub "WordPress cron" job and the outside monitor have all stopped.', floor( ( $now - $cron ) / MINUTE_IN_SECONDS ), wp_date( 'j M Y, g:i a', $cron ) );
+		$out['cron'] = sprintf( 'Scheduled tasks have not run for %d minutes (last: %s). The site\'s cron trigger may have stopped.', floor( ( $now - $cron ) / MINUTE_IN_SECONDS ), wp_date( 'j M Y, g:i a', $cron ) );
 	}
 	$n    = (int) ( $hb['sources'] ?? 0 );
 	$fail = (int) ( $hb['sources_failed'] ?? 0 );
@@ -521,9 +521,9 @@ function sourceweb_ingest_problems( $now = null ) {
  * site that wants one hooks the action.
  */
 function sourceweb_ingest_watchdog() {
-	update_option( 'aw_ingest_watchdog_at', time(), true );
+	update_option( 'sourceweb_ingest_watchdog_at', time(), true );
 	$problems = sourceweb_ingest_problems();
-	update_option( 'aw_ingest_watchdog_last', array( 'at' => time(), 'problems' => $problems ), false );
+	update_option( 'sourceweb_ingest_watchdog_last', array( 'at' => time(), 'problems' => $problems ), false );
 	/**
 	 * Ingestion was checked.
 	 *
@@ -531,14 +531,14 @@ function sourceweb_ingest_watchdog() {
 	 */
 	do_action( 'sourceweb_ingest_problems', $problems );
 }
-add_action( 'aw_ingest_watchdog', 'sourceweb_ingest_watchdog' );
+add_action( 'sourceweb_ingest_watchdog', 'sourceweb_ingest_watchdog' );
 // The check must not depend on what it watches (cron, GitHub): any request that reaches PHP also runs it when the last
 // one is an hour old, or 10 minutes old while scheduled tasks look stopped (two autoloaded option reads otherwise).
 add_action(
 	'shutdown',
 	function () {
-		$age   = time() - (int) get_option( 'aw_ingest_watchdog_at', 0 );
-		$cron  = function_exists( 'kits_cron_last' ) ? kits_cron_last() : 0;
+		$age   = time() - (int) get_option( 'sourceweb_ingest_watchdog_at', 0 );
+		$cron  = sourceweb_cron_last();
 		$stale = $cron && time() - $cron >= SOURCEWEB_CRON_STALE;
 		if ( ( $age >= HOUR_IN_SECONDS || ( $stale && $age >= 10 * MINUTE_IN_SECONDS ) ) && ! wp_installing() ) {
 			sourceweb_ingest_watchdog();
@@ -548,8 +548,8 @@ add_action(
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_ingest_watchdog' ) ) {
-			wp_schedule_event( time() + 600, 'hourly', 'aw_ingest_watchdog' );
+		if ( ! wp_next_scheduled( 'sourceweb_ingest_watchdog' ) ) {
+			wp_schedule_event( time() + 600, 'hourly', 'sourceweb_ingest_watchdog' );
 		}
 	}
 );
@@ -558,7 +558,7 @@ add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'sourceweb/v1',
 			'/ingest-heartbeat',
 			array(
 				'methods'             => 'POST',
@@ -567,7 +567,7 @@ add_action(
 					$now       = time();
 					$new       = max( 0, (int) $req->get_param( 'new' ) );
 					$published = null === $req->get_param( 'published' ) ? $new : max( 0, (int) $req->get_param( 'published' ) );
-					$hb        = (array) get_option( 'aw_ingest_heartbeat', array() );
+					$hb        = (array) get_option( 'sourceweb_ingest_heartbeat', array() );
 					$hb['last_run']       = $now;
 					$hb['last_link']      = esc_url_raw( (string) $req->get_param( 'link' ) );
 					$hb['new']            = $new;
@@ -582,7 +582,7 @@ add_action(
 					if ( $published > 0 || empty( $hb['last_new'] ) ) {
 						$hb['last_new'] = $now;
 					}
-					update_option( 'aw_ingest_heartbeat', $hb, false );
+					update_option( 'sourceweb_ingest_heartbeat', $hb, false );
 					sourceweb_ingest_watchdog();
 					return new WP_REST_Response( array( 'problems' => array_keys( sourceweb_ingest_problems( $now ) ) ) );
 				},
@@ -600,7 +600,7 @@ add_action(
 		if ( ! $problems ) {
 			return;
 		}
-		$hb = (array) get_option( 'aw_ingest_heartbeat', array() );
+		$hb = (array) get_option( 'sourceweb_ingest_heartbeat', array() );
 		wp_admin_notice( '<strong>Ingestion needs attention.</strong> ' . esc_html( implode( ' ', $problems ) ) . ( ! empty( $hb['last_link'] ) ? ' <a href="' . esc_url( $hb['last_link'] ) . '" target="_blank" rel="noopener">Last run</a>' : '' ), array( 'type' => 'error' ) );
 	}
 );

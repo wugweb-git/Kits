@@ -3,23 +3,23 @@
  * Suggestions from Search Insights (owner, 24 Oct 2026): Sourcing → Keywords lists searches people make that
  * no sourcing word covers, so the owner can add them to the Include or Exclude list by hand. Nothing is added by itself.
  *
- * - The searches come from aw-seo-extras (filter aw_search_demand_terms). Without it there are no suggestions and
+ * - The searches come from an SEO add-on (filter sourceweb_search_demand_terms). Without it there are no suggestions and
  *   sourcing works as before.
  * - Shown: at least 20 impressions in the last 28 days (owner, 24 Oct 2026; Rising is not used for suggestions). Left out: brand searches, searches not in English
  *   (they never become Google News searches; Search Insights shows them), and searches an Include or Exclude word
  *   already matches, as the keyword check matches a headline.
- * - Shown on the Keywords screen's Suggestions view (Kits shell; GET and POST sourceweb/v1/keywords/suggestions):
+ * - Shown on the Keywords screen's Suggestions view (GET and POST sourceweb/v1/keywords/suggestions):
  *   Add to Include, Add to Exclude, Add as a search, Dismiss, Show again.
  * - Dismissed searches: option sourceweb_sourcing_dismissed (not autoloaded).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SOURCEWEB_SOURCING_DISMISSED = 'aw_sourcing_dismissed';
+const SOURCEWEB_SOURCING_DISMISSED = 'sourceweb_sourcing_dismissed';
 
 /** Lowercase, single-spaced. */
 function sourceweb_sourcing_suggest_norm( $s ) {
@@ -177,7 +177,7 @@ function sourceweb_sourcing_suggest_apply( $op, array $qs ) {
 			$rel[ $list ] = array_merge( (array) ( $rel[ $list ] ?? array() ), $added );
 			update_option( SOURCEWEB_REL_OPTION, $rel, false );
 			sourceweb_src_log( 'keywords', ( 'include' === $op ? 'Include' : 'Exclude' ) . ': added ' . implode( ', ', $added ) . ' (suggested by Search Insights)' );
-			delete_transient( 'aw_sourcing_kw_stats_30' );
+			delete_transient( 'sourceweb_sourcing_kw_stats_30' );
 		}
 		return count( $added );
 	}

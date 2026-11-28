@@ -1,27 +1,26 @@
 <?php
 /**
- * SourceWeb's screens on the Kits admin shell.
+ * SourceWeb's screen addresses, tab bar and page frame. The screens are plain WordPress admin pages drawn on the server
+ * (sourceweb-screens-basic.php, sourceweb-screens.php, sourceweb-screens-config.php, and the settings forms below).
  *
  * Addresses:
  *   admin.php?page=sourceweb                            Dashboard          (manage_sourceweb)
  *   admin.php?page=sourceweb-review                     To review          (manage_sourceweb)
  *   admin.php?page=sourceweb-enrich-review              Enrichment review  (manage_sourceweb)
- *   admin.php?page=sourceweb-sourcing                   Sources            (manage_options; &edit=<host|new>, &view=feeds,
- *                                                          &feed=<id|new>: the feed form, sourceweb_feed_parts())
- *   admin.php?page=sourceweb-sourcing&tab=keywords      Keywords           (manage_options; &edit=<id|new>, &kw=suggestions)
- *   admin.php?page=sourceweb-sourcing&tab=rules         Rules              (manage_options; &part=sections|summary|enrich, &edit=<type>,
- *                                                          &tagrule=<tag|new>, &field=<key>)
- *   admin.php?page=sourceweb-sourcing&tab=ai            AI models          (manage_options; &edit=<key id|new>, &overview=1)
- *   admin.php?page=sourceweb-sourcing&tab=workers       Workers            (manage_options; &edit=<id|new>, &runs=<id>)
+ *   admin.php?page=sourceweb-sourcing                   Sources            (manage_options; &feed=<id|new>: the feed form)
+ *   admin.php?page=sourceweb-sourcing&tab=keywords      Keywords           (manage_options)
+ *   admin.php?page=sourceweb-sourcing&tab=rules         Rules              (manage_options)
+ *   admin.php?page=sourceweb-sourcing&tab=ai            AI models          (manage_options)
+ *   admin.php?page=sourceweb-sourcing&tab=workers       Workers            (manage_options)
  *   admin.php?page=sourceweb-sourcing&tab=rejected      Rejected           (manage_options; read-only)
  *   admin.php?page=sourceweb-sourcing&tab=relay-log     Relay log          (manage_options; read-only)
  *   admin.php?page=sourceweb-sourcing&tab=log           Change log         (manage_options; read-only)
  *   admin.php?page=sourceweb-sourcing&tab=settings      Settings           (manage_options)
  *
- * The screens are one script (build/index.js, from src/), drawn with Kits Core's shell parts and fed by the
- * sourceweb/v1 routes (sourceweb-rest.php). When Kits Core or the build is missing, each screen says so (one notice).
+ * The sourceweb/v1 routes (sourceweb-rest.php) stay for the workers and for API clients; the screens call the same
+ * functions in-process.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -70,19 +69,6 @@ function sourceweb_ui_caps(): array {
 }
 
 /**
- * The screen is on this request (its script enqueued). Set on admin_enqueue_scripts.
- *
- * @param bool|null $set Set the flag.
- */
-function sourceweb_ui_ready( ?bool $set = null ): bool {
-	static $ready = false;
-	if ( null !== $set ) {
-		$ready = $set;
-	}
-	return $ready;
-}
-
-/**
  * The address of a screen.
  *
  * @param string $screen 'dashboard', 'review', 'enrichment' or a tab of SOURCEWEB_UI_TABS.
@@ -101,14 +87,13 @@ function sourceweb_ui_url( string $screen ): string {
 }
 
 /**
- * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen, in menu order, with More
- * from Kits last (more-from-kits.php).
+ * The plugin's tab bar, in menu order, with More from Kits last (more-from-kits.php).
  *
  * @param string $screen The open screen's slug ('' when none of them is open).
  * @return array [ { slug, label, url, current } ].
  */
 function sourceweb_ui_tabs( string $screen ): array {
-	// The header's tabs in menu order, with the menu's names (admin-menu.php, menu-model.php): Kits Core hides its own tab row when this lists every item.
+	// The tabs in menu order, with the menu's names (admin-menu.php, menu-model.php).
 	$order = array(
 		'dashboard'  => __( 'Dashboard', 'sourceweb' ),
 		'review'     => __( 'To review', 'sourceweb' ),
@@ -140,43 +125,8 @@ function sourceweb_ui_tabs( string $screen ): array {
 	return function_exists( 'sourceweb_more_tab' ) ? sourceweb_more_tab( $tabs ) : $tabs;
 }
 
-add_action(
-	'admin_enqueue_scripts',
-	function () {
-		$screen = sourceweb_ui_wanted();
-		if ( '' === $screen || ! function_exists( 'kits_shell_app' ) || ! current_user_can( sourceweb_ui_caps()[ $screen ] ) ) {
-			return;
-		}
-		$main_file = defined( 'SOURCEWEB_FILE' ) ? SOURCEWEB_FILE : ( file_exists( SOURCEWEB_SOURCING_DIR . 'sourceweb.php' ) ? SOURCEWEB_SOURCING_DIR . 'sourceweb.php' : SOURCEWEB_SOURCING_DIR . 'aw-sourcing.php' );
-		$head      = get_file_data( $main_file, array( 'Version' => 'Version' ) );
-		$tabs = sourceweb_ui_tabs( $screen );
-		$ok = kits_shell_app(
-			array(
-				'handle'      => 'sourceweb-admin',
-				'src'         => plugins_url( 'build/index.js', $main_file ),
-				'asset'       => SOURCEWEB_SOURCING_DIR . 'build/index.asset.php',
-				'object'      => 'sourcewebApp',
-				'text_domain' => 'sourceweb',
-				'data'        => array(
-					'screen'  => $screen,
-					'name'    => 'SourceWeb',
-					'version' => (string) $head['Version'],
-					'icon'    => plugins_url( 'assets/icon.svg', $main_file ),
-					'tabs'    => $tabs,
-					'rest'    => SOURCEWEB_REST,
-					'isAdmin' => current_user_can( SOURCEWEB_SRC_CAP ),
-					'feed'    => 'sources' === $screen ? sourceweb_feed_parts() : array(),
-					'extra'   => sourceweb_extra_parts( $screen ),
-				),
-			)
-		);
-		sourceweb_ui_ready( $ok );
-	}
-);
-
 /**
- * Draw a screen. The page callbacks call this after their capability check. Without Kits Core or the build, one
- * notice says so in place of the screen.
+ * Draw a screen: the title, the tab bar and the screen itself. The page callbacks call this after their capability check.
  *
  * @param string $screen 'dashboard', 'review', 'enrichment' or a tab of SOURCEWEB_UI_TABS.
  */
@@ -197,166 +147,129 @@ function sourceweb_ui_page( string $screen ): void {
 		'settings'   => __( 'SourceWeb settings', 'sourceweb' ),
 	);
 	$title = $titles[ $screen ] ?? $titles['dashboard'];
-	if ( sourceweb_ui_wanted() === $screen && sourceweb_ui_ready() && function_exists( 'kits_shell_mount' ) ) {
-		kits_shell_mount( 'sourceweb-app', $title );
-		return;
-	}
-	sourceweb_ui_fallback_page( $screen, $title );
-}
-
-/**
- * Standalone native WordPress admin fallback page.
- *
- * @param string $screen The screen key.
- * @param string $title  The screen title.
- */
-function sourceweb_ui_fallback_page( string $screen, string $title ): void {
 	echo '<div class="wrap">';
 	echo '<h1>' . esc_html( $title ) . '</h1>';
-
-	if ( ! defined( 'KITS_CORE_LOADED' ) ) {
-		echo '<div class="notice notice-info"><p>' . esc_html__( 'SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site.', 'sourceweb' ) . '</p></div>';
+	$tabs = sourceweb_ui_tabs( $screen );
+	if ( count( $tabs ) > 1 ) {
+		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'SourceWeb screens', 'sourceweb' ) . '">';
+		foreach ( $tabs as $t ) {
+			echo '<a class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '" href="' . esc_url( (string) $t['url'] ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) $t['label'] ) . '</a>';
+		}
+		echo '</nav>';
 	}
 
-	if ( in_array( $screen, array( 'sources', 'ai' ), true ) && current_user_can( 'manage_options' ) && function_exists( 'sourceweb_standalone_sources_screen' ) ) {
-		'sources' === $screen ? sourceweb_standalone_sources_screen() : sourceweb_standalone_ai_screen();
+	if ( 'sources' === $screen && current_user_can( SOURCEWEB_SRC_CAP ) && '' !== sourceweb_ui_feed_arg() && function_exists( 'sourceweb_sources_edit_form' ) ) {
+		sourceweb_ui_feed_form();
+	} elseif ( in_array( $screen, array( 'sources', 'ai' ), true ) && current_user_can( 'manage_options' ) && function_exists( 'sourceweb_scr_basic_sources_screen' ) ) {
+		'sources' === $screen ? sourceweb_scr_basic_sources_screen() : sourceweb_scr_basic_ai_screen();
 	} elseif ( 'settings' === $screen && current_user_can( 'manage_options' ) ) {
-		echo '<div class="card" style="max-width:800px; padding:20px; margin-top:20px;">';
-		sourceweb_modes_form();
-		echo '<hr style="margin:24px 0;">';
-		settings_errors( 'aw_backfill_floor' );
-		settings_errors( 'aw_src_reset' );
-		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
-		settings_fields( 'aw_src_backfill' );
-		do_settings_sections( 'aw-src-backfill' );
-		submit_button( __( 'Save backfill date', 'sourceweb' ) );
-		echo '</form>';
-		if ( function_exists( 'sourceweb_reset_form' ) ) {
-			sourceweb_reset_form( 'backfill' );
-		}
-		echo '<hr style="margin:24px 0;">';
-		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
-		settings_fields( 'aw_src_uninstall' );
-		do_settings_sections( 'aw-src-uninstall' );
-		submit_button( __( 'Save uninstall setting', 'sourceweb' ) );
-		echo '</form>';
-		if ( function_exists( 'sourceweb_reset_form' ) ) {
-			sourceweb_reset_form( 'uninstall' );
-		}
-		echo '</div>';
-	} elseif ( function_exists( 'sourceweb_sa_render' ) && sourceweb_sa_render( $screen ) ) {
-		// Drawn: To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log and Change log (sourceweb-standalone-screens.php, sourceweb-standalone-config.php).
+		sourceweb_ui_settings_screen();
+	} elseif ( function_exists( 'sourceweb_scr_render' ) && sourceweb_scr_render( $screen ) ) {
+		// Drawn: To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log and Change log (sourceweb-screens.php, sourceweb-screens-config.php).
 	} else {
-		$cfg = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : array();
-		$num_sources = count( (array) ( $cfg['sources'] ?? array() ) );
-		$num_feeds   = count( (array) ( $cfg['feeds'] ?? array() ) );
-		$review_count = function_exists( 'sourceweb_review_count' ) ? sourceweb_review_count() : 0;
-
-		echo '<div style="display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;">';
-		echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
-		echo '<h2 style="margin-top:0;">' . esc_html__( 'Configured Sources', 'sourceweb' ) . '</h2>';
-		echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $num_sources ) ) . '</p>';
-		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources' ) ) . '" class="button button-secondary">' . esc_html__( 'Manage Sources', 'sourceweb' ) . '</a></p>';
-		echo '</div>';
-
-		echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
-		echo '<h2 style="margin-top:0;">' . esc_html__( 'Active Feeds', 'sourceweb' ) . '</h2>';
-		echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $num_feeds ) ) . '</p>';
-		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-sourcing&tab=rules' ) ) . '" class="button button-secondary">' . esc_html__( 'View Rules', 'sourceweb' ) . '</a></p>';
-		echo '</div>';
-
-		echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
-		echo '<h2 style="margin-top:0;">' . esc_html__( 'To Review', 'sourceweb' ) . '</h2>';
-		echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $review_count ) ) . '</p>';
-		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-review' ) ) . '" class="button button-secondary">' . esc_html__( 'Review Queue', 'sourceweb' ) . '</a></p>';
-		echo '</div>';
-
-		echo '</div>';
-
-		if ( function_exists( 'sourceweb_sourcing_dash_workers' ) ) {
-			$workers = sourceweb_sourcing_dash_workers();
-			if ( ! empty( $workers ) ) {
-				echo '<div class="card" style="margin-top:20px; padding:16px;">';
-				echo '<h2 style="margin-top:0;">' . esc_html__( 'Worker Status', 'sourceweb' ) . '</h2>';
-				echo '<table class="widefat striped"><thead><tr><th>Worker</th><th>Last Run</th><th>Status</th></tr></thead><tbody>';
-				foreach ( $workers as $w ) {
-					echo '<tr>';
-					echo '<td>' . esc_html( $w['name'] ) . '</td>';
-					echo '<td>' . esc_html( $w['last'] ? wp_date( 'j M, g:i a', $w['last'] ) : 'never' ) . '</td>';
-					echo '<td>' . esc_html( ucfirst( $w['status'] ) ) . '</td>';
-					echo '</tr>';
-				}
-				echo '</tbody></table></div>';
-			}
-		}
+		sourceweb_ui_dashboard();
 	}
-
 	echo '</div>';
 }
 
-/**
- * Server-drawn forms a screen shows under its own content, as Kits page parts: on To review, other plugins' intake
- * forms (aw_review_intake; core's social-posts.php adds a social post from its link); on Settings, the backfill date
- * and the uninstall box (Settings API forms, administrators only).
- *
- * @param string $screen The screen.
- */
-function sourceweb_extra_parts( string $screen ): array {
-	if ( ! function_exists( 'kits_shell_html_parts' ) ) {
-		return array();
-	}
-	ob_start();
-	if ( 'review' === $screen ) {
-		do_action( 'sourceweb_review_intake' );
-	} elseif ( 'settings' === $screen && current_user_can( 'manage_options' ) ) {
-		settings_errors( 'aw_backfill_floor' );
-		settings_errors( 'aw_src_reset' ); // "Defaults restored." after a reset below
-		sourceweb_modes_form();
-		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
-		settings_fields( 'aw_src_backfill' );
-		do_settings_sections( 'aw-src-backfill' );
-		submit_button( 'Save backfill date' );
-		echo '</form>';
-		sourceweb_reset_form( 'backfill' );
-		echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
-		settings_fields( 'aw_src_uninstall' );
-		do_settings_sections( 'aw-src-uninstall' );
-		submit_button( 'Save uninstall setting' );
-		echo '</form>';
-		sourceweb_reset_form( 'uninstall' );
-	}
-	$html = trim( (string) ob_get_clean() );
-	return '' === $html ? array() : kits_shell_html_parts( $html );
+/** The feed in the address (Sources &feed=<id|new>), or ''. */
+function sourceweb_ui_feed_arg(): string {
+	return sanitize_key( wp_unslash( $_GET['feed'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which feed to show; nothing is saved here
 }
 
 /**
- * The feed form (Sources &feed=<id|new>, with &type= and &host=) as Kits page parts: sourceweb_sources_edit_form()'s output, so Add Feed and Update post to the same admin-post handler (sourceweb_sourcing_save_feeds),
- * with its nonce, and come back to the screen the form was opened from. Empty without a feed in the address.
- *
- * @return array[]
+ * The feed form (Sources &feed=<id|new>, with &type= and &host=): sourceweb_sources_edit_form()'s output, so Add Feed and
+ * Update post to the same admin-post handler (sourceweb_sourcing_save_feeds), with its nonce.
  */
-function sourceweb_feed_parts(): array {
+function sourceweb_ui_feed_form(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- which feed to show; nothing is saved here
-	$feed = sanitize_key( wp_unslash( $_GET['feed'] ?? '' ) );
-	if ( '' === $feed || ! function_exists( 'sourceweb_sources_edit_form' ) || ! function_exists( 'kits_shell_html_parts' ) || ! current_user_can( SOURCEWEB_SRC_CAP ) ) {
-		return array();
-	}
-	ob_start();
-	sourceweb_sources_edit_form( $feed, sanitize_key( wp_unslash( $_GET['type'] ?? '' ) ), sourceweb_sourcing_norm_host( sanitize_text_field( wp_unslash( $_GET['host'] ?? '' ) ) ) );
+	sourceweb_sources_edit_form( sourceweb_ui_feed_arg(), sanitize_key( wp_unslash( $_GET['type'] ?? '' ) ), sourceweb_sourcing_norm_host( sanitize_text_field( wp_unslash( $_GET['host'] ?? '' ) ) ) );
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
-	$html = (string) ob_get_clean();
-	$html = (string) preg_replace( '#\s*<a [^>]*class="button">Cancel</a>#', '', $html ); // the screen's own Back button does this
-	return kits_shell_html_parts( $html );
+}
+
+/** Settings: the modes, the backfill date and the uninstall box (Settings API forms, administrators only). */
+function sourceweb_ui_settings_screen(): void {
+	echo '<div class="card" style="max-width:800px; padding:20px; margin-top:20px;">';
+	sourceweb_modes_form();
+	echo '<hr style="margin:24px 0;">';
+	settings_errors( 'sourceweb_backfill_floor' );
+	settings_errors( 'sourceweb_src_reset' ); // "Defaults restored." after a reset below
+	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+	settings_fields( 'sourceweb_src_backfill' );
+	do_settings_sections( 'sourceweb-src-backfill' );
+	submit_button( __( 'Save backfill date', 'sourceweb' ) );
+	echo '</form>';
+	sourceweb_reset_form( 'backfill' );
+	echo '<hr style="margin:24px 0;">';
+	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+	settings_fields( 'sourceweb_src_uninstall' );
+	do_settings_sections( 'sourceweb-src-uninstall' );
+	submit_button( __( 'Save uninstall setting', 'sourceweb' ) );
+	echo '</form>';
+	sourceweb_reset_form( 'uninstall' );
+	echo '</div>';
+}
+
+/** The Dashboard: the counts, and the workers' last runs. */
+function sourceweb_ui_dashboard(): void {
+	$cfg          = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : array();
+	$num_sources  = count( (array) ( $cfg['sources'] ?? array() ) );
+	$num_feeds    = count( (array) ( $cfg['feeds'] ?? array() ) );
+	$review_count = function_exists( 'sourceweb_review_count' ) ? sourceweb_review_count() : 0;
+
+	echo '<div class="notice notice-info inline"><p>' . esc_html__( 'SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site.', 'sourceweb' ) . '</p></div>';
+	echo '<div style="display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;">';
+	echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
+	echo '<h2 style="margin-top:0;">' . esc_html__( 'Configured Sources', 'sourceweb' ) . '</h2>';
+	echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $num_sources ) ) . '</p>';
+	echo '<p><a href="' . esc_url( sourceweb_ui_url( 'sources' ) ) . '" class="button button-secondary">' . esc_html__( 'Manage Sources', 'sourceweb' ) . '</a></p>';
+	echo '</div>';
+
+	echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
+	echo '<h2 style="margin-top:0;">' . esc_html__( 'Active Feeds', 'sourceweb' ) . '</h2>';
+	echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $num_feeds ) ) . '</p>';
+	echo '<p><a href="' . esc_url( sourceweb_ui_url( 'rules' ) ) . '" class="button button-secondary">' . esc_html__( 'View Rules', 'sourceweb' ) . '</a></p>';
+	echo '</div>';
+
+	echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
+	echo '<h2 style="margin-top:0;">' . esc_html__( 'To Review', 'sourceweb' ) . '</h2>';
+	echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $review_count ) ) . '</p>';
+	echo '<p><a href="' . esc_url( sourceweb_ui_url( 'review' ) ) . '" class="button button-secondary">' . esc_html__( 'Review Queue', 'sourceweb' ) . '</a></p>';
+	echo '</div>';
+	echo '</div>';
+
+	if ( function_exists( 'sourceweb_cc0_site_check' ) && current_user_can( 'manage_options' ) ) {
+		echo '<div class="card" style="margin-top:20px; padding:16px;"><h2 style="margin-top:0;">' . esc_html__( 'Pictures', 'sourceweb' ) . '</h2>';
+		sourceweb_cc0_site_check();
+		echo '</div>';
+	}
+
+	if ( function_exists( 'sourceweb_sourcing_dash_workers' ) ) {
+		$workers = sourceweb_sourcing_dash_workers();
+		if ( ! empty( $workers ) ) {
+			echo '<div class="card" style="margin-top:20px; padding:16px;">';
+			echo '<h2 style="margin-top:0;">' . esc_html__( 'Worker Status', 'sourceweb' ) . '</h2>';
+			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Worker', 'sourceweb' ) . '</th><th>' . esc_html__( 'Last Run', 'sourceweb' ) . '</th><th>' . esc_html__( 'Status', 'sourceweb' ) . '</th></tr></thead><tbody>';
+			foreach ( $workers as $w ) {
+				echo '<tr>';
+				echo '<td>' . esc_html( $w['name'] ) . '</td>';
+				echo '<td>' . esc_html( $w['last'] ? wp_date( 'j M, g:i a', $w['last'] ) : __( 'never', 'sourceweb' ) ) . '</td>';
+				echo '<td>' . esc_html( ucfirst( $w['status'] ) ) . '</td>';
+				echo '</tr>';
+			}
+			echo '</tbody></table></div>';
+		}
+	}
 }
 
 // SourceWeb → Settings → Uninstall: whether deleting SourceWeb also deletes its own data (uninstall.php). Off by
-// default. Registered on init, so the REST API has it too; the box is a Settings API form (sourceweb_extra_parts()).
+// default. Registered on init, so the REST API has it too; the box is a Settings API form (sourceweb_ui_settings_screen()).
 add_action(
 	'init',
 	function () {
 		register_setting(
-			'aw_src_uninstall',
-			'aw_src_delete_data_on_uninstall',
+			'sourceweb_src_uninstall',
+			'sourceweb_src_delete_data_on_uninstall',
 			array(
 				'type'              => 'boolean',
 				'default'           => false,
@@ -369,16 +282,16 @@ add_action(
 add_action(
 	'admin_init',
 	function () {
-		add_settings_section( 'aw_src_uninstall', 'Uninstall', '__return_null', 'aw-src-uninstall' );
-		add_settings_field( 'aw_src_delete_data_on_uninstall', 'Delete this plugin\'s data when it is deleted', 'sourceweb_uninstall_field', 'aw-src-uninstall', 'aw_src_uninstall', array( 'label_for' => 'aw_src_delete_data_on_uninstall' ) );
+		add_settings_section( 'sourceweb_src_uninstall', 'Uninstall', '__return_null', 'sourceweb-src-uninstall' );
+		add_settings_field( 'sourceweb_src_delete_data_on_uninstall', 'Delete this plugin\'s data when it is deleted', 'sourceweb_uninstall_field', 'sourceweb-src-uninstall', 'sourceweb_src_uninstall', array( 'label_for' => 'sourceweb_src_delete_data_on_uninstall' ) );
 	}
 );
 
 /** The uninstall box. */
 function sourceweb_uninstall_field(): void {
 	printf(
-		'<input type="checkbox" id="aw_src_delete_data_on_uninstall" name="aw_src_delete_data_on_uninstall" value="1"%1$s> <p class="description">%2$s</p>',
-		checked( (bool) get_option( 'aw_src_delete_data_on_uninstall', false ), true, false ),
+		'<input type="checkbox" id="sourceweb_src_delete_data_on_uninstall" name="sourceweb_src_delete_data_on_uninstall" value="1"%1$s> <p class="description">%2$s</p>',
+		checked( (bool) get_option( 'sourceweb_src_delete_data_on_uninstall', false ), true, false ),
 		esc_html( 'Off: everything stays in the database if the plugin is deleted.' )
 	);
 }
@@ -392,14 +305,13 @@ function sourceweb_uninstall_field(): void {
  */
 function sourceweb_reset_sections(): array {
 	return array(
-		'backfill'  => array( 'aw_backfill_floor' ),
-		'uninstall' => array( 'aw_src_delete_data_on_uninstall' ),
+		'backfill'  => array( 'sourceweb_backfill_floor' ),
+		'uninstall' => array( 'sourceweb_src_delete_data_on_uninstall' ),
 	);
 }
 
 /**
- * The "Reset this section" button, in a form of its own under the section's form. The screen asks before it is sent
- * (ExtraParts in src/index.js: the page parts drop a button's own script).
+ * The "Reset this section" button, in a form of its own under the section's form. The browser asks before it is sent.
  *
  * @param string $section A key of sourceweb_reset_sections().
  */
@@ -437,7 +349,7 @@ add_action(
 				sourceweb_src_log( 'settings', $name . ': default restored' );
 			}
 		}
-		add_settings_error( 'aw_src_reset', 'aw_src_reset', 'Defaults restored.', 'success' );
+		add_settings_error( 'sourceweb_src_reset', 'sourceweb_src_reset', 'Defaults restored.', 'success' );
 		set_transient( 'settings_errors', get_settings_errors(), 30 ); // as options.php does, for settings_errors() on the screen
 		wp_safe_redirect( add_query_arg( 'settings-updated', 'true', admin_url( sourceweb_src_tab_path( SOURCEWEB_SRC_SETTINGS_TAB ) ) ) . '#backfill' );
 		exit;
@@ -449,13 +361,31 @@ add_action(
 add_action(
 	'admin_enqueue_scripts',
 	function () {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen is open; nothing is saved here.
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( 0 !== strpos( $page, 'sourceweb' ) && ! in_array( $page, array( 'sourceweb-review', 'sourceweb-enrich-review' ), true ) ) {
+		if ( ! sourceweb_is_own_screen() ) {
 			return;
 		}
 		wp_register_style( 'sourceweb-hit-area', false, array(), '1' );
 		wp_enqueue_style( 'sourceweb-hit-area' );
 		wp_add_inline_style( 'sourceweb-hit-area', '.wrap label:has(> input[type=checkbox]):not(.screen-reader-text),.wrap label:has(> input[type=radio]):not(.screen-reader-text){display:inline-flex;align-items:center;gap:6px;min-height:24px;min-width:24px;padding-block:4px;box-sizing:border-box}.wrap .wp-list-table label:has(> input[type=checkbox]),.wrap .wp-list-table label:has(> input[type=radio]){display:revert;min-height:0;min-width:0;padding-block:0;gap:0}' );
+	}
+);
+
+/** SourceWeb's own screens: the shared admin layout loads on them alone. */
+function sourceweb_is_own_screen(): bool {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+	return '' !== $page && 0 === strpos( $page, 'sourceweb' );
+}
+add_filter(
+	'admin_body_class',
+	function ( $classes ) {
+		return sourceweb_is_own_screen() ? $classes . ' pw-ui' : $classes;
+	}
+);
+add_action(
+	'admin_enqueue_scripts',
+	function () {
+		if ( sourceweb_is_own_screen() ) {
+			wp_enqueue_style( 'sourceweb-admin-ui', plugins_url( 'assets/admin.css', SOURCEWEB_FILE ), array(), SOURCEWEB_VERSION . '-ui1' );
+		}
 	}
 );

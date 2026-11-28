@@ -2,7 +2,7 @@
 /**
  * Route a pushed keyword candidate ON APPROVAL (owner, 17 Nov 2026). When the owner approves a suggestion InsightWeb
  * pushed (or an owner-set auto-approve rule fires), its recommended use and topic become a real keyword with the right
- * Section, Role, Category and search on/off, using the EXISTING Section rules (aw_sources['sections']).
+ * Section, Role, Category and search on/off, using the EXISTING Section rules (sourceweb_sources['sections']).
  *
  * - recommended_type → Section (post type): the type the site gives the role of the same name (news, library, campaign).
  * - topic → Category: the category whose slug or name matches the topic (if any), which adds the Category-word role.
@@ -12,14 +12,14 @@
  *     • proven focus keyphrases (the site already ranks) with rank ≤ N.
  *   Off, every candidate waits for a person in Keywords → Suggestions (the default: never auto-insert).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SOURCEWEB_SOURCING_PUSH_AUTOAPPROVE = 'aw_sourcing_push_autoapprove';
+const SOURCEWEB_SOURCING_PUSH_AUTOAPPROVE = 'sourceweb_sourcing_push_autoapprove';
 
 /**
  * The section (post type) a recommended_type routes to: news, library and campaign are role names
@@ -110,13 +110,13 @@ function sourceweb_sourcing_push_routing( array $cand ) {
  */
 function sourceweb_sourcing_push_route( $q, $how = 'owner' ) {
 	if ( ! function_exists( 'sourceweb_sourcing_kw_add' ) || ! function_exists( 'insightweb_si_norm' ) ) {
-		return new WP_Error( 'aw_push_not_ready', 'Keywords are not set up yet.' );
+		return new WP_Error( 'sourceweb_push_not_ready', 'Keywords are not set up yet.' );
 	}
 	$norm  = insightweb_si_norm( (string) $q );
 	$store = sourceweb_sourcing_pushed_raw();
 	$cand  = $store[ $norm ] ?? null;
 	if ( ! is_array( $cand ) ) {
-		return new WP_Error( 'aw_push_missing', 'No such pushed keyword.' );
+		return new WP_Error( 'sourceweb_push_missing', 'No such pushed keyword.' );
 	}
 	$route = sourceweb_sourcing_push_routing( $cand );
 	$r     = sourceweb_sourcing_kw_add(

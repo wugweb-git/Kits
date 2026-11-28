@@ -4,21 +4,21 @@
  * with no WordPress calls, so tests/run.php checks them without WordPress (owner rule: no local WordPress or MySQL).
  *
  * - Sections are the site's content types: every registered public post type except page and attachment, plus the
- *   ones that opt in with add_post_type_support( $type, 'aw-section' ) (the press role's type). A new content type is a new section
+ *   ones that opt in with add_post_type_support( $type, 'sourceweb-section' ) (the press role's type). A new content type is a new section
  *   by itself: its section rule is empty (every category) and its summary rule inherits News.
- * - Section rules stay in aw_sources['sections'] (post type => categories, tags); the migration adds the missing types
- *   with empty lists. Tag rules stay in aw_sources['topic_tags'] (tag slug => any, hold, unless, hold_reason).
+ * - Section rules stay in sourceweb_sources['sections'] (post type => categories, tags); the migration adds the missing types
+ *   with empty lists. Tag rules stay in sourceweb_sources['topic_tags'] (tag slug => any, hold, unless, hold_reason).
  * - Summary rules: sourceweb_summary_rules['sections'] is keyed by post type from phase 3 (the news and library types, post), each
  *   with its old name as alias (news, library, research), so sourceweb_summary_rules() and the workers' v1 reader see the same
  *   rules. A section without a row of its own inherits News (inherit: the news type).
  * - Directory enrichment field rules: option sourceweb_enrich_field_rules {priority: [source keys], fields: {field: rule}},
- *   seeded from the workers' constants (aw_workers/directory/merge.py), which tests/fixtures/enrich_field_rules_seed.json
+ *   seeded from the workers' constants (sourceweb_workers/directory/merge.py), which tests/fixtures/enrich_field_rules_seed.json
  *   holds in both repositories. A field rule: on, sources (which may fill it; [] = any), multi (0 = one value; n = up
  *   to n different values), official (the source whose value alone is high), ai (read by the AI: at most medium),
  *   invite (Invite to claim when only Google has it), social (a profile link), apply (the site's apply rule: empty =
  *   fill an empty field, both = keep it next to what is there, review = always a person).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -76,7 +76,7 @@ function sourceweb_rules_worker_types(): array {
 const SOURCEWEB_RULES_NOT_SECTIONS = array( 'page', 'attachment' );
 
 /*
- * The workers' constants (aw_workers/directory/merge.py, 25 Oct 2026): the seed of the field rules, and what the
+ * The workers' constants (sourceweb_workers/directory/merge.py, 25 Oct 2026): the seed of the field rules, and what the
  * workers use when the site sends none.
  */
 const SOURCEWEB_ENRICH_SEED_MULTI    = array(
@@ -99,9 +99,9 @@ const SOURCEWEB_ENRICH_REVIEW_FIELDS = array( 'closed', 'merge_into' );
 
 /** Special stores kept in a listing field by code: store => the ACF field (Phone numbers, Opening hours, Photos). */
 const SOURCEWEB_ENRICH_SPECIAL_ACF = array(
-	'phones' => 'aw_phones',
-	'hours'  => 'aw_opening_hours',
-	'photos' => 'aw_gallery',
+	'phones' => 'directoryweb_phones',
+	'hours'  => 'directoryweb_opening_hours',
+	'photos' => 'directoryweb_gallery',
 );
 
 /**
@@ -175,7 +175,7 @@ const SOURCEWEB_ENRICH_APPLY = array(
  * then the opted-in ones.
  *
  * @param string[] $public Public post types (get_post_types( public )).
- * @param string[] $opt_in Post types with aw-section support.
+ * @param string[] $opt_in Post types with sourceweb-section support.
  * @param string[] $order  Preferred order (the site's own types).
  * @return string[]
  */
@@ -644,7 +644,7 @@ function sourceweb_rules_tag_rule_clean( array $in ) {
 /**
  * What the phase 3 migration writes, from the options as they are.
  *
- * @param array       $sources_opt aw_sources.
+ * @param array       $sources_opt sourceweb_sources.
  * @param array|false $summary_opt sourceweb_summary_rules (false: none saved; the defaults apply).
  * @param array|false $rules_opt   sourceweb_enrich_field_rules (false: not seeded yet).
  * @param string[]    $types       The sections (sourceweb_rules_section_types).
@@ -688,9 +688,9 @@ function sourceweb_rules_phase3_plan( array $sources_opt, $summary_opt, $rules_o
 /**
  * Verify phase 3 against the backup: the planned changes by name, and any other difference.
  *
- * @param array       $old_sources  aw_sources in the backup.
+ * @param array       $old_sources  sourceweb_sources in the backup.
  * @param array|false $old_summary  sourceweb_summary_rules in the backup.
- * @param array       $new_sources  aw_sources now.
+ * @param array       $new_sources  sourceweb_sources now.
  * @param array|false $new_summary  sourceweb_summary_rules now.
  * @param array|false $field_rules  sourceweb_enrich_field_rules now.
  * @param string[]    $types        The sections now.
@@ -728,7 +728,7 @@ function sourceweb_rules_phase3_compare( array $old_sources, $old_summary, array
 	$rest_n = $new_sources;
 	unset( $rest_o['sections'], $rest_n['sections'] );
 	if ( $rest_o !== $rest_n ) {
-		$diffs[] = 'aw_sources (other than sections) changed';
+		$diffs[] = 'sourceweb_sources (other than sections) changed';
 	} else {
 		$planned[] = 'tag rules unchanged (' . count( (array) ( $old_sources['topic_tags'] ?? array() ) ) . ')';
 	}
@@ -776,7 +776,7 @@ function sourceweb_rules_phase3_compare( array $old_sources, $old_summary, array
  * Undo phase 3 on the options as they are now: section rules the migration added and nobody filled are removed; the
  * summary rule sections go back to their old names; the field rules are removed (the code's rules apply again).
  *
- * @param array       $sources_opt aw_sources now.
+ * @param array       $sources_opt sourceweb_sources now.
  * @param array|false $summary_opt sourceweb_summary_rules now.
  * @param string[]    $added       The section rules the migration added.
  * @return array{sources: array, summary: array|false, removed: string[], kept: string[]}
@@ -872,7 +872,7 @@ function sourceweb_rules_domain_override_save( $host, $status, $name = '' ) {
 		$pubs[ $host ]['name'] = $name;
 	}
 	if ( function_exists( 'update_option' ) ) {
-		update_option( defined( 'SOURCEWEB_PUB_OPTION' ) ? SOURCEWEB_PUB_OPTION : 'aw_publishers', $pubs, false );
+		update_option( defined( 'SOURCEWEB_PUB_OPTION' ) ? SOURCEWEB_PUB_OPTION : 'sourceweb_publishers', $pubs, false );
 	}
 	if ( function_exists( 'sourceweb_src_log' ) ) {
 		sourceweb_src_log( 'publishers', "$host domain override → $status", $prev['status'] ?? 'neutral', $status );
@@ -895,7 +895,7 @@ function sourceweb_rules_domain_override_delete( $host ) {
 	unset( $pubs[ $host ]['manual_override'] );
 	$pubs[ $host ]['status'] = 'neutral';
 	if ( function_exists( 'update_option' ) ) {
-		update_option( defined( 'SOURCEWEB_PUB_OPTION' ) ? SOURCEWEB_PUB_OPTION : 'aw_publishers', $pubs, false );
+		update_option( defined( 'SOURCEWEB_PUB_OPTION' ) ? SOURCEWEB_PUB_OPTION : 'sourceweb_publishers', $pubs, false );
 	}
 	if ( function_exists( 'sourceweb_src_log' ) ) {
 		sourceweb_src_log( 'publishers', "$host domain override reset to neutral", '', 'neutral' );
@@ -910,7 +910,7 @@ function sourceweb_rules_domain_override_delete( $host ) {
  * @return string[]
  */
 function sourceweb_rules_feed_excluded_tags( $section = '' ) {
-	$cfg = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : ( function_exists( 'get_option' ) ? (array) get_option( 'aw_sources', array() ) : array() );
+	$cfg = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : ( function_exists( 'get_option' ) ? (array) get_option( 'sourceweb_sources', array() ) : array() );
 	if ( '' !== $section && isset( $cfg['sections'][ $section ]['excluded_tags'] ) ) {
 		return array_values( (array) $cfg['sections'][ $section ]['excluded_tags'] );
 	}
@@ -925,7 +925,7 @@ function sourceweb_rules_feed_excluded_tags( $section = '' ) {
  * @return bool
  */
 function sourceweb_rules_feed_excluded_tags_save( array $tags, $section = '' ) {
-	$cfg   = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : ( function_exists( 'get_option' ) ? (array) get_option( 'aw_sources', array() ) : array() );
+	$cfg   = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : ( function_exists( 'get_option' ) ? (array) get_option( 'sourceweb_sources', array() ) : array() );
 	$slugs = array_values( array_unique( array_filter( array_map( 'sanitize_title', $tags ) ) ) );
 	if ( '' !== $section ) {
 		if ( ! isset( $cfg['sections'][ $section ] ) ) {
@@ -936,7 +936,7 @@ function sourceweb_rules_feed_excluded_tags_save( array $tags, $section = '' ) {
 		$cfg['excluded_tags'] = $slugs;
 	}
 	if ( function_exists( 'update_option' ) ) {
-		update_option( 'aw_sources', $cfg, false );
+		update_option( 'sourceweb_sources', $cfg, false );
 	}
 	if ( function_exists( 'sourceweb_src_log' ) ) {
 		sourceweb_src_log( 'rules', 'Excluded feed tags updated: ' . implode( ', ', $slugs ) );

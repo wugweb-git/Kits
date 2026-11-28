@@ -1,5 +1,5 @@
 {
- "about": "Live shapes on 25 Oct 2026 (read-only wp option get): aw_sources.sources (all 20), sourceweb_publishers (the hosts the sources and the relay touch, plus an icon-only and a blocked record), sourceweb_relay_log (all rows). Used by tests/run.php.",
+ "about": "Live shapes on 25 Oct 2026 (read-only wp option get): sourceweb_sources.sources (all 20), sourceweb_publishers (the hosts the sources and the relay touch, plus an icon-only and a blocked record), sourceweb_relay_log (all rows). Used by tests/run.php.",
  "sources": [
   {
    "id": "gnews-animal-welfare",
@@ -543,7 +543,7 @@
    "at": 1792475230,
    "host": "example.com",
    "path": "/",
-   "status": "aw_relay_not_allowed",
+   "status": "sourceweb_relay_not_allowed",
    "bytes": 0,
    "ms": 0,
    "note": "host not on the relay list: example.com"
@@ -552,25 +552,25 @@
    "at": 1792475230,
    "host": "127.0.0.1",
    "path": "/",
-   "status": "aw_relay_not_allowed",
+   "status": "sourceweb_relay_not_allowed",
    "bytes": 0,
    "ms": 0,
    "note": "host not on the relay list: 127.0.0.1"
   },
   {
    "at": 1792475230,
-   "host": "animalwrites.in",
+   "host": "samplewrites.in",
    "path": "/",
-   "status": "aw_relay_not_allowed",
+   "status": "sourceweb_relay_not_allowed",
    "bytes": 0,
    "ms": 0,
-   "note": "host not on the relay list: animalwrites.in"
+   "note": "host not on the relay list: samplewrites.in"
   },
   {
    "at": 1792475230,
    "host": "",
    "path": "/etc/passwd",
-   "status": "aw_relay_not_allowed",
+   "status": "sourceweb_relay_not_allowed",
    "bytes": 0,
    "ms": 0,
    "note": "host not on the relay list: "
@@ -876,7 +876,7 @@
    "at": 1792846734,
    "host": "ccsea.gov.in",
    "path": "/CCSEAWhatsNews.aspx",
-   "status": "aw_relay_fetch",
+   "status": "sourceweb_relay_fetch",
    "bytes": 0,
    "ms": 10250,
    "note": "cURL error 28: Connection timed out after 10001 milliseconds"

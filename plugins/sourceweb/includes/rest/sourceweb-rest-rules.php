@@ -2,7 +2,7 @@
 /**
  * SourceWeb's Rules routes' callbacks (split from sourceweb-rest-pages.php, which registers the routes and lists them).
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Rules is one tab from the phase 3 migration; before it the routes refuse. */
 function sourceweb_rules_ready() {
-	return sourceweb_rules_live() ? true : new WP_Error( 'aw_rules_not_ready', __( 'Rules is not set up yet (the phase 3 migration).', 'sourceweb' ), array( 'status' => 409 ) );
+	return sourceweb_rules_live() ? true : new WP_Error( 'sourceweb_rules_not_ready', __( 'Rules is not set up yet (the phase 3 migration).', 'sourceweb' ), array( 'status' => 409 ) );
 }
 
 /**
@@ -70,8 +70,8 @@ function sourceweb_rest_rules_sections() {
 	foreach ( sourceweb_rules_tag_rules() as $slug => $r ) {
 		$slug = (string) $slug;
 		$term = get_term_by( 'slug', $slug, 'post_tag' );
-		if ( ! $term && 0 === strpos( $slug, 'campaign-' ) && taxonomy_exists( ( defined( 'KITS_CAMPAIGN_LINK' ) ? KITS_CAMPAIGN_LINK : '' ) ) ) {
-			$term = get_term_by( 'slug', $slug, ( defined( 'KITS_CAMPAIGN_LINK' ) ? KITS_CAMPAIGN_LINK : '' ) );
+		if ( ! $term && 0 === strpos( $slug, 'campaign-' ) && taxonomy_exists( sourceweb_campaign_link_taxonomy() ) ) {
+			$term = get_term_by( 'slug', $slug, sourceweb_campaign_link_taxonomy() );
 		}
 		$in = array();
 		foreach ( $secs as $t => $sec ) {
@@ -283,7 +283,7 @@ function sourceweb_rules_message( string $done, string $for ): array {
 function sourceweb_rules_answer( array $res ) {
 	list( $tone, $text ) = sourceweb_rules_message( $res[0], (string) $res[1] );
 	if ( 'error' === $tone ) {
-		return new WP_Error( 'aw_rules_' . $res[0], $text, array( 'status' => 400 ) );
+		return new WP_Error( 'sourceweb_rules_' . $res[0], $text, array( 'status' => 400 ) );
 	}
 	return rest_ensure_response(
 		array(
@@ -561,7 +561,7 @@ function sourceweb_rest_rules_summary_save( WP_REST_Request $request ) {
 		require_once ABSPATH . 'wp-admin/includes/template.php'; // The sanitizer adds the "Saved" notice.
 	}
 	$v  = (array) $request['values'];
-	$in = array( '_aw_tab' => 'summary' );
+	$in = array( '_sourceweb_tab' => 'summary' );
 	if ( ! empty( $v['_reset'] ) ) {
 		$in['_reset'] = 1;
 	}

@@ -102,7 +102,7 @@ add_action(
 );
 
 /**
- * Stat cards (the same look as the other Kits Dashboard widgets; its own code, so no other plugin is needed).
+ * Stat cards (its own code, so no other plugin is needed).
  *
  * @param array[] $cards Each: label, value (already formatted), optional sub, button [label, url] (a button, never a link on the number), tone (warn or error).
  * @return string HTML.
@@ -310,7 +310,7 @@ add_action(
 	}
 );
 
-// The styles, once, on the Dashboard only (black, white and greys like the other Kits widgets; red only for a fault).
+// The styles, once, on the Dashboard only (black, white and greys; red only for a fault).
 add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {

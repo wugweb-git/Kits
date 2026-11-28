@@ -1,12 +1,11 @@
 <?php
 /**
  * Library PDFs: which government documents we may host, the mirror that copies a PDF from a host the site named into the
- * Media Library, the refetch when the owner allows hosting (aw_doc_host_ok), and the missing certificates of a host the
- * site named. Moved here from the site core plugin (includes/media.php) on 18 Nov 2026: it is
- * sourcing. The viewer and preview on the item's page are the site layer's (assets/site/includes/library-documents.php).
- * Meta keys (aw_file_id, aw_file_archived, aw_doc_host_ok, aw_source_url) are unchanged.
+ * Media Library, the refetch when the owner allows hosting (sourceweb_doc_host_ok), and the missing certificates of a host the
+ * site named. The viewer and preview on the item's page belong to the site.
+ * Meta keys (sourceweb_file_id, sourceweb_file_archived, sourceweb_doc_host_ok, sourceweb_source_url)  are plain meta of the item.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function sourceweb_doc_hostable( $post_id, $url ) {
-	if ( has_term( array( 'act', 'rule', 'judgment', 'order' ), 'post_tag', $post_id ) || '1' === (string) get_post_meta( $post_id, 'aw_doc_host_ok', true ) ) { // aw_doc_host_ok: hosted by the owner's decision, item by item
+	if ( has_term( array( 'act', 'rule', 'judgment', 'order' ), 'post_tag', $post_id ) || '1' === (string) get_post_meta( $post_id, 'sourceweb_doc_host_ok', true ) ) { // sourceweb_doc_host_ok: hosted by the owner's decision, item by item
 		return true;
 	}
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
@@ -30,24 +29,24 @@ function sourceweb_doc_hostable( $post_id, $url ) {
 }
 
 /**
- * Fetch the PDF of a document the owner allows us to host (aw_doc_host_ok set to 1). When the item keeps an archived
- * attachment whose file is missing (aw_file_archived), the file is put back under that attachment, so no second
+ * Fetch the PDF of a document the owner allows us to host (sourceweb_doc_host_ok set to 1). When the item keeps an archived
+ * attachment whose file is missing (sourceweb_file_archived), the file is put back under that attachment, so no second
  * media item is made; otherwise the PDF is mirrored as a new attachment.
  *
  * @param int $post_id Library item.
  * @return int Attachment ID or 0.
  */
 function sourceweb_doc_refetch( $post_id ) {
-	$fid = (int) get_post_meta( $post_id, 'aw_file_id', true );
+	$fid = (int) get_post_meta( $post_id, 'sourceweb_file_id', true );
 	if ( $fid && file_exists( (string) get_attached_file( $fid ) ) ) {
 		return $fid;
 	}
-	$url  = (string) get_post_meta( $post_id, 'aw_source_url', true );
+	$url  = (string) get_post_meta( $post_id, 'sourceweb_source_url', true );
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
 	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! sourceweb_document_host_match( sourceweb_document_host_patterns()['refetch'], $host ) ) {
 		return 0;
 	}
-	$old  = (int) get_post_meta( $post_id, 'aw_file_archived', true );
+	$old  = (int) get_post_meta( $post_id, 'sourceweb_file_archived', true );
 	$path = ( $old && 'application/pdf' === get_post_mime_type( $old ) && (int) wp_get_post_parent_id( $old ) === (int) $post_id ) ? (string) get_attached_file( $old ) : '';
 	if ( '' === $path || file_exists( $path ) ) {
 		return sourceweb_mirror_gov_pdf( $post_id, $url );
@@ -62,14 +61,14 @@ function sourceweb_doc_refetch( $post_id ) {
 	if ( ! $ok ) {
 		return 0;
 	}
-	update_post_meta( $post_id, 'aw_file_id', $old );
+	update_post_meta( $post_id, 'sourceweb_file_id', $old );
 	clean_post_cache( $post_id );
 	return $old;
 }
 
-/** Setting aw_doc_host_ok to 1 (REST or the edit screen) fetches the PDF at once. */
+/** Setting sourceweb_doc_host_ok to 1 (REST or the edit screen) fetches the PDF at once. */
 function sourceweb_doc_host_ok_changed( $meta_id, $post_id, $key, $value ) {
-	if ( 'aw_doc_host_ok' === $key && '1' === (string) $value && sourceweb_is_type( get_post_type( $post_id ), 'library' ) && current_user_can( 'edit_post', $post_id ) ) {
+	if ( 'sourceweb_doc_host_ok' === $key && '1' === (string) $value && sourceweb_is_type( get_post_type( $post_id ), 'library' ) && current_user_can( 'edit_post', $post_id ) ) {
 		sourceweb_doc_refetch( (int) $post_id );
 	}
 }
@@ -87,7 +86,7 @@ add_filter(
 		if ( ! in_array( (string) wp_parse_url( $url, PHP_URL_HOST ), sourceweb_site_words( 'sourceweb_ca_bundle_hosts' ), true ) ) {
 			return $args;
 		}
-		$bundle = trailingslashit( get_temp_dir() ) . 'aw-ca-bundle-le-yr2.pem';
+		$bundle = trailingslashit( get_temp_dir() ) . 'sourceweb-ca-bundle-le-yr2.pem';
 		if ( ! file_exists( $bundle ) || filesize( $bundle ) < 1024 ) { // a bundle left empty or cut short by an earlier failed write is made again
 			$core  = file_get_contents( ABSPATH . WPINC . '/certificates/ca-bundle.crt' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			$extra = file_get_contents( SOURCEWEB_SOURCING_DIR . 'assets/certs/lets-encrypt-yr2-root-yr.pem' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
@@ -116,7 +115,7 @@ add_filter(
  */
 function sourceweb_mirror_gov_pdf( $post_id, $url ) {
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
-	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! sourceweb_document_host_match( sourceweb_document_host_patterns()['mirror'], $host ) || get_post_meta( $post_id, 'aw_file_id', true ) || ! sourceweb_doc_hostable( $post_id, $url ) ) {
+	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! sourceweb_document_host_match( sourceweb_document_host_patterns()['mirror'], $host ) || get_post_meta( $post_id, 'sourceweb_file_id', true ) || ! sourceweb_doc_hostable( $post_id, $url ) ) {
 		return 0;
 	}
 	require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -132,6 +131,6 @@ function sourceweb_mirror_gov_pdf( $post_id, $url ) {
 		wp_delete_file( $tmp );
 		return 0;
 	}
-	update_post_meta( $post_id, 'aw_file_id', (int) $fid );
+	update_post_meta( $post_id, 'sourceweb_file_id', (int) $fid );
 	return (int) $fid;
 }

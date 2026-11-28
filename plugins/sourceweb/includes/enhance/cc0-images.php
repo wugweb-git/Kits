@@ -2,29 +2,29 @@
 /**
  * Ingested items (News, Library, research) whose publisher image is missing or won't load get a free CC0 / public
  * domain photo from Openverse that matches their category (owner, 12 Oct 2026). No credit is shown; the source and
- * licence are stored on the attachment (aw_cc0_source, aw_cc0_license) for our records.
+ * licence are stored on the attachment (sourceweb_cc0_source, sourceweb_cc0_license) for our records.
  *
- * Every 15 minutes (WP-Cron, aw_cc0_run), newest items first:
+ * Every 15 minutes (WP-Cron, sourceweb_cc0_run), newest items first:
  *  0. Items (News, Library, research, Opportunities) whose ingest stored no publisher image, or whose image failed the
- *     check: the source page's og:image (else twitter:image) is read once (aw_source_og_tried; one page a second,
- *     descriptive User-Agent) and, when found, stored as aw_source_image and checked at once (owner, 15 Oct 2026:
+ *     check: the source page's og:image (else twitter:image) is read once (sourceweb_source_og_tried; one page a second,
+ *     descriptive User-Agent) and, when found, stored as sourceweb_source_image and checked at once (owner, 15 Oct 2026:
  *     ingested items use the publisher's own image; a category photo never stands in for it in shares).
- *  1. Check publisher images (aw_source_image): GET → 200, an image content type, at least 200×200 when the size is
+ *  1. Check publisher images (sourceweb_source_image): GET → 200, an image content type, at least 200×200 when the size is
  *     readable. A publisher's logo or stock picture is still the publisher's image and is used (owner, 14 Oct 2026). Stored as
- *     aw_source_image_ok = 1/0 and aw_source_image_checked = date; failures are re-checked weekly.
+ *     sourceweb_source_image_ok = 1/0 and sourceweb_source_image_checked = date; failures are re-checked weekly.
  *  2. Items with no usable publisher image and no featured image: search Openverse (cc0, pdm; WordPress Photo
  *     Directory first, then Flickr / rawpixel / Wikimedia) for the animal named in the title, else the category's animal.
- *     Each Openverse image is used once on the whole site (aw_openverse_id and the file's md5 are checked).
+ *     Each Openverse image is used once on the whole site (sourceweb_openverse_id and the file's md5 are checked).
  *     The photo is resized to 1600 px wide, added to the Media Library and set as the item's featured image.
- *     No match: tried again after 7 days, at most 3 times (aw_cc0_status, aw_cc0_attempts).
+ *     No match: tried again after 7 days, at most 3 times (sourceweb_cc0_status, sourceweb_cc0_attempts).
  *
  * Openverse: no key, a descriptive User-Agent, one request per 2 s, at most SOURCEWEB_CC0_DAILY_REQUESTS a day; result
- * pages are cached for a week. Counts and the log: Kits → Home → Pictures.
+ * pages are cached for a week. Counts and the log: the Dashboard's Pictures box.
  *
- * Moved from the site core plugin on 18 Nov 2026: options, meta keys, the aw_cc0_run event and the aw_15min schedule are
+ * Names: options, meta keys, the sourceweb_cc0_run event and the sourceweb_15min schedule are
  * unchanged.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -42,56 +42,56 @@ const SOURCEWEB_BROWSER_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Ap
 add_filter(
 	'cron_schedules',
 	function ( $s ) {
-		$s['aw_15min'] = array( 'interval' => 15 * MINUTE_IN_SECONDS, 'display' => 'Every 15 minutes' );
+		$s['sourceweb_15min'] = array( 'interval' => 15 * MINUTE_IN_SECONDS, 'display' => 'Every 15 minutes' );
 		return $s;
 	}
 );
 add_action(
 	'init',
 	function () {
-		if ( ! wp_next_scheduled( 'aw_cc0_run' ) ) {
-			wp_schedule_event( time() + 120, 'aw_15min', 'aw_cc0_run' );
+		if ( ! wp_next_scheduled( 'sourceweb_cc0_run' ) ) {
+			wp_schedule_event( time() + 120, 'sourceweb_15min', 'sourceweb_cc0_run' );
 		}
 	}
 );
-add_action( 'aw_cc0_run', 'sourceweb_cc0_run' );
+add_action( 'sourceweb_cc0_run', 'sourceweb_cc0_run' );
 
 /** Append a line to the log (last 200 lines). */
 function sourceweb_cc0_log( $msg ) {
-	$log   = (array) get_option( 'aw_cc0_log', array() );
+	$log   = (array) get_option( 'sourceweb_cc0_log', array() );
 	$log[] = wp_date( 'Y-m-d H:i' ) . ' ' . $msg;
-	update_option( 'aw_cc0_log', array_slice( $log, -200 ), false );
+	update_option( 'sourceweb_cc0_log', array_slice( $log, -200 ), false );
 }
 
 /** The publisher image to show, or '' when there is none or it was found unusable. */
 function sourceweb_publisher_image( $post_id ) {
-	$url = (string) get_post_meta( $post_id, 'aw_source_image', true );
+	$url = (string) get_post_meta( $post_id, 'sourceweb_source_image', true );
 	if ( '' === $url || ! preg_match( '#^https://[^/]+/#i', $url ) ) {
 		return '';
 	}
-	if ( '1' === (string) get_post_meta( $post_id, 'aw_source_image_off', true ) ) {
+	if ( '1' === (string) get_post_meta( $post_id, 'sourceweb_source_image_off', true ) ) {
 		return ''; // switched off for this item (Media -> Reuse pictures): its cover leads; the weekly re-check does not undo it
 	}
-	return '0' === (string) get_post_meta( $post_id, 'aw_source_image_ok', true ) ? '' : $url;
+	return '0' === (string) get_post_meta( $post_id, 'sourceweb_source_image_ok', true ) ? '' : $url;
 }
 
 /** SQL fragment: published ingested items without their own document page. */
 function sourceweb_cc0_items_sql() {
 	global $wpdb;
 	return "FROM {$wpdb->posts} p
-		JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'aw_source_url' AND su.meta_value <> ''
-		LEFT JOIN {$wpdb->postmeta} fi ON fi.post_id = p.ID AND fi.meta_key = 'aw_file_id'
-		LEFT JOIN {$wpdb->postmeta} dp ON dp.post_id = p.ID AND dp.meta_key = 'aw_doc_preview'
+		JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'sourceweb_source_url' AND su.meta_value <> ''
+		LEFT JOIN {$wpdb->postmeta} fi ON fi.post_id = p.ID AND fi.meta_key = 'sourceweb_file_id'
+		LEFT JOIN {$wpdb->postmeta} dp ON dp.post_id = p.ID AND dp.meta_key = 'sourceweb_doc_preview'
 		WHERE p.post_status = 'publish' AND " . sourceweb_sql_in_types( 'p.post_type', sourceweb_types_with( array( 'news', 'library' ), array( 'post' ) ) ) . "
 		AND ( fi.meta_value IS NULL OR fi.meta_value IN ('','0') ) AND ( dp.meta_value IS NULL OR dp.meta_value IN ('','0') )";
 }
 
 /** One batch: check publisher images, then find photos. */
 function sourceweb_cc0_run() {
-	if ( get_transient( 'aw_cc0_lock' ) ) {
+	if ( get_transient( 'sourceweb_cc0_lock' ) ) {
 		return;
 	}
-	set_transient( 'aw_cc0_lock', 1, 10 * MINUTE_IN_SECONDS );
+	set_transient( 'sourceweb_cc0_lock', 1, 10 * MINUTE_IN_SECONDS );
 	if ( function_exists( 'set_time_limit' ) ) {
 		@set_time_limit( SOURCEWEB_CC0_BUDGET + 120 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, Squiz.PHP.DiscouragedFunctions.Discouraged -- long import/AI run
 	}
@@ -105,8 +105,8 @@ function sourceweb_cc0_run() {
 	$local = sourceweb_source_localise_run( 25, 60 );
 	// 0c. Documents whose source is a PDF: the first page as their picture.
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed SQL: the plugin's own clauses and a type list built by sourceweb_sql_in_types(), no request data; a bounded cron read
-	foreach ( $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'aw_source_url' AND su.meta_value LIKE '%.pdf%' WHERE p.post_status = 'publish' AND " . sourceweb_sql_in_types( 'p.post_type', sourceweb_types_with( array( 'library', 'news' ), array( 'post' ) ) ) . " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} d WHERE d.post_id = p.ID AND d.meta_key IN ('aw_doc_preview','aw_file_id','aw_pdf_cover_tried','aw_cover_reused')) ORDER BY p.post_date DESC LIMIT 5" ) as $pid ) {
-		update_post_meta( $pid, 'aw_pdf_cover_tried', current_time( 'mysql', true ) );
+	foreach ( $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'sourceweb_source_url' AND su.meta_value LIKE '%.pdf%' WHERE p.post_status = 'publish' AND " . sourceweb_sql_in_types( 'p.post_type', sourceweb_types_with( array( 'library', 'news' ), array( 'post' ) ) ) . " AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} d WHERE d.post_id = p.ID AND d.meta_key IN ('sourceweb_doc_preview','sourceweb_file_id','sourceweb_pdf_cover_tried','sourceweb_cover_reused')) ORDER BY p.post_date DESC LIMIT 5" ) as $pid ) {
+		update_post_meta( $pid, 'sourceweb_pdf_cover_tried', current_time( 'mysql', true ) );
 		sourceweb_source_pdf_cover( (int) $pid );
 	}
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
@@ -114,11 +114,11 @@ function sourceweb_cc0_run() {
 	// 1. Publisher images: unchecked first, then failures older than a week.
 	$week = gmdate( 'Y-m-d H:i:s', time() - WEEK_IN_SECONDS );
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed SQL and the plugin's own clauses (sourceweb_cc0_items_sql() is a constant fragment); values go in as placeholders
-	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID " . sourceweb_cc0_items_sql() . " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} si WHERE si.post_id = p.ID AND si.meta_key = 'aw_source_image' AND si.meta_value <> '')
-		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} sf WHERE sf.post_id = p.ID AND sf.meta_key = 'aw_source_image_off' AND sf.meta_value = '1')
-		AND ( NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} c WHERE c.post_id = p.ID AND c.meta_key = 'aw_source_image_checked')
-		   OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} o JOIN {$wpdb->postmeta} c2 ON c2.post_id = o.post_id AND c2.meta_key = 'aw_source_image_checked'
-		              WHERE o.post_id = p.ID AND o.meta_key = 'aw_source_image_ok' AND o.meta_value = '0' AND c2.meta_value < %s) )
+	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID " . sourceweb_cc0_items_sql() . " AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} si WHERE si.post_id = p.ID AND si.meta_key = 'sourceweb_source_image' AND si.meta_value <> '')
+		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} sf WHERE sf.post_id = p.ID AND sf.meta_key = 'sourceweb_source_image_off' AND sf.meta_value = '1')
+		AND ( NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} c WHERE c.post_id = p.ID AND c.meta_key = 'sourceweb_source_image_checked')
+		   OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} o JOIN {$wpdb->postmeta} c2 ON c2.post_id = o.post_id AND c2.meta_key = 'sourceweb_source_image_checked'
+		              WHERE o.post_id = p.ID AND o.meta_key = 'sourceweb_source_image_ok' AND o.meta_value = '0' AND c2.meta_value < %s) )
 		ORDER BY p.post_date DESC LIMIT %d", $week, 60 ) ); // phpcs:ignore WordPress.DB
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	$checked = 0;
@@ -127,9 +127,9 @@ function sourceweb_cc0_run() {
 			break;
 		}
 		$why = sourceweb_cc0_check_source( (int) $id );
-		update_post_meta( $id, 'aw_source_image_ok', '' === $why ? 1 : 0 );
-		update_post_meta( $id, 'aw_source_image_checked', current_time( 'mysql', true ) );
-		update_post_meta( $id, 'aw_source_image_why', $why );
+		update_post_meta( $id, 'sourceweb_source_image_ok', '' === $why ? 1 : 0 );
+		update_post_meta( $id, 'sourceweb_source_image_checked', current_time( 'mysql', true ) );
+		update_post_meta( $id, 'sourceweb_source_image_why', $why );
 		++$checked;
 	}
 
@@ -137,16 +137,16 @@ function sourceweb_cc0_run() {
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed SQL and the plugin's own clauses (sourceweb_cc0_items_sql() is a constant fragment); values go in as placeholders
 	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID " . sourceweb_cc0_items_sql() . "
 		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id = p.ID AND t.meta_key = '_thumbnail_id' AND t.meta_value <> '' AND t.meta_value <> '0')
-		AND ( NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} si WHERE si.post_id = p.ID AND si.meta_key = 'aw_source_image' AND si.meta_value LIKE 'https://%%')
-		   OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} o WHERE o.post_id = p.ID AND o.meta_key = 'aw_source_image_ok' AND o.meta_value = '0') )
-		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} a WHERE a.post_id = p.ID AND a.meta_key = 'aw_cc0_attempts' AND a.meta_value >= %d)
-		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} tr WHERE tr.post_id = p.ID AND tr.meta_key = 'aw_cc0_tried' AND tr.meta_value > %s)
+		AND ( NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} si WHERE si.post_id = p.ID AND si.meta_key = 'sourceweb_source_image' AND si.meta_value LIKE 'https://%%')
+		   OR EXISTS (SELECT 1 FROM {$wpdb->postmeta} o WHERE o.post_id = p.ID AND o.meta_key = 'sourceweb_source_image_ok' AND o.meta_value = '0') )
+		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} a WHERE a.post_id = p.ID AND a.meta_key = 'sourceweb_cc0_attempts' AND a.meta_value >= %d)
+		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} tr WHERE tr.post_id = p.ID AND tr.meta_key = 'sourceweb_cc0_tried' AND tr.meta_value > %s)
 		ORDER BY p.post_date DESC LIMIT %d", SOURCEWEB_CC0_MAX_ATTEMPTS, $week, SOURCEWEB_CC0_BATCH ) ); // phpcs:ignore WordPress.DB
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	$done = 0;
 	$none = 0;
 	foreach ( $ids as $id ) {
-		if ( time() - $start > SOURCEWEB_CC0_BUDGET || get_transient( 'aw_ov_pause' ) || ! sourceweb_ov_quota_left() ) {
+		if ( time() - $start > SOURCEWEB_CC0_BUDGET || get_transient( 'sourceweb_ov_pause' ) || ! sourceweb_ov_quota_left() ) {
 			break;
 		}
 		$r = sourceweb_cc0_assign( (int) $id );
@@ -161,15 +161,15 @@ function sourceweb_cc0_run() {
 	// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- fixed SQL and the plugin's own clauses; values go in as placeholders
 	$own = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p
 		WHERE p.post_status = 'publish' AND p.post_type = 'post'
-		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} su WHERE su.post_id = p.ID AND su.meta_key = 'aw_source_url' AND su.meta_value <> '')
+		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} su WHERE su.post_id = p.ID AND su.meta_key = 'sourceweb_source_url' AND su.meta_value <> '')
 		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id = p.ID AND t.meta_key = '_thumbnail_id' AND t.meta_value NOT IN ('','0'))
 		AND NOT EXISTS (SELECT 1 FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = %s JOIN {$wpdb->terms} te ON te.term_id = tt.term_id AND te.slug LIKE 'campaign-%%' WHERE tr.object_id = p.ID)
-		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} a WHERE a.post_id = p.ID AND a.meta_key = 'aw_cc0_attempts' AND a.meta_value >= %d)
-		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} tr2 WHERE tr2.post_id = p.ID AND tr2.meta_key = 'aw_cc0_tried' AND tr2.meta_value > %s)
-		ORDER BY p.post_date DESC LIMIT 5", ( defined( 'KITS_CAMPAIGN_LINK' ) ? KITS_CAMPAIGN_LINK : ( function_exists( 'kits_taxonomy_current' ) ? kits_taxonomy_current( 'kits_campaign_link' ) : 'kits_campaign_link' ) ), SOURCEWEB_CC0_MAX_ATTEMPTS, $week ) ); // phpcs:ignore WordPress.DB
+		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} a WHERE a.post_id = p.ID AND a.meta_key = 'sourceweb_cc0_attempts' AND a.meta_value >= %d)
+		AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} tr2 WHERE tr2.post_id = p.ID AND tr2.meta_key = 'sourceweb_cc0_tried' AND tr2.meta_value > %s)
+		ORDER BY p.post_date DESC LIMIT 5", sourceweb_campaign_link_taxonomy(), SOURCEWEB_CC0_MAX_ATTEMPTS, $week ) ); // phpcs:ignore WordPress.DB
 	// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.LikeWildcardsInQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	foreach ( $own as $id ) {
-		if ( time() - $start > SOURCEWEB_CC0_BUDGET || get_transient( 'aw_ov_pause' ) || ! sourceweb_ov_quota_left() ) {
+		if ( time() - $start > SOURCEWEB_CC0_BUDGET || get_transient( 'sourceweb_ov_pause' ) || ! sourceweb_ov_quota_left() ) {
 			break;
 		}
 		$r = sourceweb_cc0_assign( (int) $id );
@@ -183,10 +183,7 @@ function sourceweb_cc0_run() {
 	if ( $fetched || $local || $checked || $done || $none ) {
 		sourceweb_cc0_log( sprintf( 'run: %d publisher images read from source pages, %d stored locally, %d checked, %d photos added, %d without a match (%ds)', $fetched, $local, $checked, $done, $none, time() - $start ) );
 	}
-	if ( $done && function_exists( 'kits_thumb_schedule' ) ) {
-		kits_thumb_schedule();
-	}
-	delete_transient( 'aw_cc0_lock' );
+	delete_transient( 'sourceweb_cc0_lock' );
 }
 
 /**
@@ -196,7 +193,7 @@ function sourceweb_cc0_run() {
  * @return string
  */
 function sourceweb_cc0_check_source( $post_id ) {
-	$url = (string) get_post_meta( $post_id, 'aw_source_image', true );
+	$url = (string) get_post_meta( $post_id, 'sourceweb_source_image', true );
 	if ( ! preg_match( '#^https://[^/]+\.[^/]+/#i', $url ) ) {
 		return 'bad address';
 	}
@@ -224,8 +221,8 @@ function sourceweb_cc0_check_source( $post_id ) {
 		return 'not an image (' . ( $type ? $type : 'no type' ) . ')';
 	}
 	if ( $size && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
-		update_post_meta( $post_id, 'aw_source_image_w', (int) $size[0] ); // og:image:width / height (aw-seo-extras)
-		update_post_meta( $post_id, 'aw_source_image_h', (int) $size[1] );
+		update_post_meta( $post_id, 'sourceweb_source_image_w', (int) $size[0] ); // og:image:width / height (an SEO add-on)
+		update_post_meta( $post_id, 'sourceweb_source_image_h', (int) $size[1] );
 		if ( $size[0] < 200 || $size[1] < 200 ) {
 			return 'too small (' . $size[0] . '×' . $size[1] . ')';
 		}
@@ -258,7 +255,7 @@ function sourceweb_source_og_image( $page ) {
 	// Link-preview crawlers first (social sites and many publishers give them the real picture), then a browser.
 	foreach ( array( 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', 'Twitterbot/1.0', SOURCEWEB_BROWSER_UA ) as $ua ) { // then a browser (owner, 17 Oct 2026)
 		$url = sourceweb_source_og_image_as( $page, $ua );
-		if ( '' !== $url && ! ( function_exists( 'aw_press_is_platform_image' ) && aw_press_is_platform_image( $url ) ) ) {
+		if ( '' !== $url && ! ( function_exists( 'sourceweb_press_is_platform_image' ) && sourceweb_press_is_platform_image( $url ) ) ) {
 			return $url;
 		}
 	}
@@ -308,8 +305,8 @@ function sourceweb_source_og_image_as( $page, $ua ) {
 
 /**
  * Step 0: read the publisher image from the source page for items without a usable one. Each item's page is read
- * once (aw_source_og_tried = date, aw_source_og_result = what was found). A different image found for a broken one
- * replaces it (the old address is kept in aw_source_image_prev). Returns how many images were stored.
+ * once (sourceweb_source_og_tried = date, sourceweb_source_og_result = what was found). A different image found for a broken one
+ * replaces it (the old address is kept in sourceweb_source_image_prev). Returns how many images were stored.
  *
  * @param int $limit Pages to read in this run.
  * @return int
@@ -320,13 +317,13 @@ function sourceweb_source_og_run( $limit = 40 ) {
 	$ids = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT p.ID FROM {$wpdb->posts} p
-			JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'aw_source_url' AND su.meta_value LIKE 'http%%'
-			LEFT JOIN {$wpdb->postmeta} si ON si.post_id = p.ID AND si.meta_key = 'aw_source_image'
-			LEFT JOIN {$wpdb->postmeta} ok ON ok.post_id = p.ID AND ok.meta_key = 'aw_source_image_ok'
+			JOIN {$wpdb->postmeta} su ON su.post_id = p.ID AND su.meta_key = 'sourceweb_source_url' AND su.meta_value LIKE 'http%%'
+			LEFT JOIN {$wpdb->postmeta} si ON si.post_id = p.ID AND si.meta_key = 'sourceweb_source_image'
+			LEFT JOIN {$wpdb->postmeta} ok ON ok.post_id = p.ID AND ok.meta_key = 'sourceweb_source_image_ok'
 			WHERE p.post_status = 'publish' AND " . sourceweb_sql_in_types( 'p.post_type', sourceweb_item_types() ) . "
 			AND ( si.meta_value IS NULL OR si.meta_value = '' OR ok.meta_value = '0' )
-			AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id = p.ID AND t.meta_key = 'aw_source_og_tried')
-			AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} sf WHERE sf.post_id = p.ID AND sf.meta_key = 'aw_source_image_off' AND sf.meta_value = '1')
+			AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} t WHERE t.post_id = p.ID AND t.meta_key = 'sourceweb_source_og_tried')
+			AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} sf WHERE sf.post_id = p.ID AND sf.meta_key = 'sourceweb_source_image_off' AND sf.meta_value = '1')
 			ORDER BY p.post_date DESC LIMIT %d",
 			$limit
 		)
@@ -338,20 +335,20 @@ function sourceweb_source_og_run( $limit = 40 ) {
 		if ( time() - $start > 90 ) {
 			break;
 		}
-		$found = sourceweb_source_og_image( (string) get_post_meta( $id, 'aw_source_url', true ) );
+		$found = sourceweb_source_og_image( (string) get_post_meta( $id, 'sourceweb_source_url', true ) );
 		$found = '' !== $found ? $found : sourceweb_source_also_image( (int) $id ); // another report of the same story
-		$have  = (string) get_post_meta( $id, 'aw_source_image', true );
-		update_post_meta( $id, 'aw_source_og_tried', current_time( 'mysql', true ) );
-		update_post_meta( $id, 'aw_source_og_result', '' === $found ? 'none' : ( $found === $have ? 'same as the broken one' : $found ) );
+		$have  = (string) get_post_meta( $id, 'sourceweb_source_image', true );
+		update_post_meta( $id, 'sourceweb_source_og_tried', current_time( 'mysql', true ) );
+		update_post_meta( $id, 'sourceweb_source_og_result', '' === $found ? 'none' : ( $found === $have ? 'same as the broken one' : $found ) );
 		if ( '' !== $found && $found !== $have ) {
 			if ( '' !== $have ) {
-				update_post_meta( $id, 'aw_source_image_prev', $have );
+				update_post_meta( $id, 'sourceweb_source_image_prev', $have );
 			}
-			update_post_meta( $id, 'aw_source_image', $found );
+			update_post_meta( $id, 'sourceweb_source_image', $found );
 			$why = sourceweb_cc0_check_source( (int) $id );
-			update_post_meta( $id, 'aw_source_image_ok', '' === $why ? 1 : 0 );
-			update_post_meta( $id, 'aw_source_image_checked', current_time( 'mysql', true ) );
-			update_post_meta( $id, 'aw_source_image_why', $why );
+			update_post_meta( $id, 'sourceweb_source_image_ok', '' === $why ? 1 : 0 );
+			update_post_meta( $id, 'sourceweb_source_image_checked', current_time( 'mysql', true ) );
+			update_post_meta( $id, 'sourceweb_source_image_why', $why );
 			$stored += '' === $why ? 1 : 0;
 		}
 		sleep( 1 ); // one source page a second
@@ -364,7 +361,7 @@ function sourceweb_source_og_run( $limit = 40 ) {
  * 2026: a story from more than one source takes its picture from another when its own has none).
  */
 function sourceweb_source_also_image( $post_id ) {
-	foreach ( array_filter( (array) get_post_meta( $post_id, 'aw_also_reported', true ) ) as $a ) {
+	foreach ( array_filter( (array) get_post_meta( $post_id, 'sourceweb_also_reported', true ) ) as $a ) {
 		$url = is_array( $a ) ? (string) ( $a['url'] ?? '' ) : (string) $a;
 		$img = '' !== $url ? sourceweb_source_og_image( $url ) : '';
 		if ( '' !== $img ) {
@@ -375,17 +372,17 @@ function sourceweb_source_also_image( $post_id ) {
 }
 
 /**
- * A document whose source is a PDF (AWBI circulars and the like): its first page as its picture, the Library's
- * "preview only (not hosted)" state (aw_doc_preview). Replaces a stand-in CC0 photo; the old one is kept in aw_cc0_prev.
+ * A document whose source is a PDF (agency circulars and the like): its first page as its picture, the Library's
+ * "preview only (not hosted)" state (sourceweb_doc_preview). Replaces a stand-in CC0 photo; the old one is kept in sourceweb_cc0_prev.
  *
  * @return int Attachment ID, or 0.
  */
 function sourceweb_source_pdf_cover( $post_id ) {
-	$src = (string) get_post_meta( $post_id, 'aw_source_url', true );
+	$src = (string) get_post_meta( $post_id, 'sourceweb_source_url', true );
 	if ( ! in_array( get_post_type( $post_id ), sourceweb_types_with( array( 'library', 'news' ), array( 'post' ) ), true ) ) {
 		return 0; // documents only: a Directory listing's source PDF (an official register's list) is not its picture
 	}
-	if ( ! preg_match( '~^https?://[^?#]+\.pdf(\?|$)~i', $src ) || get_post_meta( $post_id, 'aw_file_id', true ) || get_post_meta( $post_id, 'aw_doc_preview', true ) || get_post_meta( $post_id, 'aw_cover_reused', true ) || ! class_exists( 'Imagick' ) ) {
+	if ( ! preg_match( '~^https?://[^?#]+\.pdf(\?|$)~i', $src ) || get_post_meta( $post_id, 'sourceweb_file_id', true ) || get_post_meta( $post_id, 'sourceweb_doc_preview', true ) || get_post_meta( $post_id, 'sourceweb_cover_reused', true ) || ! class_exists( 'Imagick' ) ) {
 		return 0;
 	}
 	$pdf = sourceweb_source_download( $src );
@@ -404,7 +401,7 @@ function sourceweb_source_pdf_cover( $post_id ) {
 		}
 		$im->setImageFormat( 'jpeg' );
 		$im->setImageCompressionQuality( 82 );
-		$jpg = wp_tempnam( 'aw-page' );
+		$jpg = wp_tempnam( 'sourceweb-page' );
 		$im->writeImage( $jpg );
 		$im->clear();
 	} catch ( Exception $e ) {
@@ -422,10 +419,10 @@ function sourceweb_source_pdf_cover( $post_id ) {
 	update_post_meta( $att, '_wp_attachment_image_alt', 'Page 1 of ' . wp_strip_all_tags( get_the_title( $post_id ) ) );
 	$old = (int) get_post_thumbnail_id( $post_id );
 	if ( $old ) {
-		update_post_meta( $post_id, 'aw_cc0_prev', $old );
+		update_post_meta( $post_id, 'sourceweb_cc0_prev', $old );
 	}
 	set_post_thumbnail( $post_id, $att );
-	update_post_meta( $post_id, 'aw_doc_preview', (int) $att );
+	update_post_meta( $post_id, 'sourceweb_doc_preview', (int) $att );
 	return (int) $att;
 }
 
@@ -448,33 +445,33 @@ function sourceweb_source_download( $url, $timeout = 30, $max = 15 * MB_IN_BYTES
 		return $r;
 	}
 	if ( 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
-		return new WP_Error( 'aw_http', 'HTTP ' . (int) wp_remote_retrieve_response_code( $r ) );
+		return new WP_Error( 'sourceweb_http', 'HTTP ' . (int) wp_remote_retrieve_response_code( $r ) );
 	}
 	if ( strlen( (string) wp_remote_retrieve_body( $r ) ) >= (int) $max ) {
-		return new WP_Error( 'aw_too_big', 'over ' . size_format( (int) $max ) );
+		return new WP_Error( 'sourceweb_too_big', 'over ' . size_format( (int) $max ) );
 	}
 	if ( ! function_exists( 'wp_tempnam' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 	}
-	$tmp = wp_tempnam( 'aw-source' );
+	$tmp = wp_tempnam( 'sourceweb-source' );
 	if ( ! $tmp || false === file_put_contents( $tmp, (string) wp_remote_retrieve_body( $r ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
-		return new WP_Error( 'aw_tmp', 'could not write a temporary file' );
+		return new WP_Error( 'sourceweb_tmp', 'could not write a temporary file' );
 	}
 	return $tmp;
 }
 
 /**
  * A publisher image kept in our Media Library instead of linked (owner, 17 Oct 2026: no hotlinking; publisher CDN
- * addresses change and expire). The address shown everywhere (aw_source_image) becomes the local copy; the original is
- * kept in aw_source_image_orig and the attachment in aw_source_image_att. Alt text: the item's title.
+ * addresses change and expire). The address shown everywhere (sourceweb_source_image) becomes the local copy; the original is
+ * kept in sourceweb_source_image_orig and the attachment in sourceweb_source_image_att. Alt text: the item's title.
  *
  * @param int $post_id Item.
  * @return int Attachment ID, or 0.
  */
 function sourceweb_source_localise( $post_id ) {
-	$url  = (string) get_post_meta( $post_id, 'aw_source_image', true );
+	$url  = (string) get_post_meta( $post_id, 'sourceweb_source_image', true );
 	$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
-	if ( '' === $url || false !== strpos( (string) wp_parse_url( $url, PHP_URL_HOST ), $host ) || '0' === (string) get_post_meta( $post_id, 'aw_source_image_ok', true ) ) {
+	if ( '' === $url || false !== strpos( (string) wp_parse_url( $url, PHP_URL_HOST ), $host ) || '0' === (string) get_post_meta( $post_id, 'sourceweb_source_image_ok', true ) ) {
 		return 0;
 	}
 	require_once ABSPATH . 'wp-admin/includes/media.php';
@@ -482,35 +479,35 @@ function sourceweb_source_localise( $post_id ) {
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	$tmp = sourceweb_source_download( $url );
 	if ( is_wp_error( $tmp ) ) {
-		update_post_meta( $post_id, 'aw_source_localise', 'download failed: ' . $tmp->get_error_message() );
+		update_post_meta( $post_id, 'sourceweb_source_localise', 'download failed: ' . $tmp->get_error_message() );
 		return 0;
 	}
 	$type = (string) wp_get_image_mime( $tmp );
 	$ext  = array( 'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/avif' => 'avif', 'image/gif' => 'gif' )[ $type ] ?? '';
 	if ( '' === $ext ) {
 		wp_delete_file( $tmp );
-		update_post_meta( $post_id, 'aw_source_localise', 'not an image' );
+		update_post_meta( $post_id, 'sourceweb_source_localise', 'not an image' );
 		return 0;
 	}
 	$name = sanitize_title( get_post_field( 'post_name', $post_id ) ?: 'item-' . $post_id );
 	$att  = media_handle_sideload( array( 'name' => substr( $name, 0, 80 ) . '-source.' . $ext, 'tmp_name' => $tmp ), $post_id, get_the_title( $post_id ) );
 	if ( is_wp_error( $att ) ) {
 		wp_delete_file( $tmp );
-		update_post_meta( $post_id, 'aw_source_localise', 'sideload failed: ' . $att->get_error_message() );
+		update_post_meta( $post_id, 'sourceweb_source_localise', 'sideload failed: ' . $att->get_error_message() );
 		return 0;
 	}
 	update_post_meta( $att, '_wp_attachment_image_alt', wp_strip_all_tags( get_the_title( $post_id ) ) );
-	update_post_meta( $att, 'aw_source_image_from', $url );
+	update_post_meta( $att, 'sourceweb_source_image_from', $url );
 	$local = (string) wp_get_attachment_image_url( $att, 'full' );
 	$meta  = wp_get_attachment_metadata( $att );
-	update_post_meta( $post_id, 'aw_source_image_orig', $url );
-	update_post_meta( $post_id, 'aw_source_image_att', (int) $att );
-	update_post_meta( $post_id, 'aw_source_image', $local );
+	update_post_meta( $post_id, 'sourceweb_source_image_orig', $url );
+	update_post_meta( $post_id, 'sourceweb_source_image_att', (int) $att );
+	update_post_meta( $post_id, 'sourceweb_source_image', $local );
 	if ( ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
-		update_post_meta( $post_id, 'aw_source_image_w', (int) $meta['width'] );
-		update_post_meta( $post_id, 'aw_source_image_h', (int) $meta['height'] );
+		update_post_meta( $post_id, 'sourceweb_source_image_w', (int) $meta['width'] );
+		update_post_meta( $post_id, 'sourceweb_source_image_h', (int) $meta['height'] );
 	}
-	update_post_meta( $post_id, 'aw_source_localise', 'stored ' . current_time( 'mysql', true ) );
+	update_post_meta( $post_id, 'sourceweb_source_localise', 'stored ' . current_time( 'mysql', true ) );
 	return (int) $att;
 }
 
@@ -522,11 +519,11 @@ function sourceweb_source_localise_run( $limit = 25, $budget = 60 ) {
 	$ids  = $wpdb->get_col( // phpcs:ignore WordPress.DB
 		$wpdb->prepare(
 			"SELECT p.ID FROM {$wpdb->posts} p
-			JOIN {$wpdb->postmeta} si ON si.post_id = p.ID AND si.meta_key = 'aw_source_image' AND si.meta_value LIKE 'https://%%' AND si.meta_value NOT LIKE %s
-			LEFT JOIN {$wpdb->postmeta} ok ON ok.post_id = p.ID AND ok.meta_key = 'aw_source_image_ok'
-			LEFT JOIN {$wpdb->postmeta} lt ON lt.post_id = p.ID AND lt.meta_key = 'aw_source_localise_tried'
+			JOIN {$wpdb->postmeta} si ON si.post_id = p.ID AND si.meta_key = 'sourceweb_source_image' AND si.meta_value LIKE 'https://%%' AND si.meta_value NOT LIKE %s
+			LEFT JOIN {$wpdb->postmeta} ok ON ok.post_id = p.ID AND ok.meta_key = 'sourceweb_source_image_ok'
+			LEFT JOIN {$wpdb->postmeta} lt ON lt.post_id = p.ID AND lt.meta_key = 'sourceweb_source_localise_tried'
 			WHERE p.post_status = 'publish' AND ( ok.meta_value IS NULL OR ok.meta_value <> '0' ) AND ( lt.meta_value IS NULL OR lt.meta_value < %s )
-			AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} sf WHERE sf.post_id = p.ID AND sf.meta_key = 'aw_source_image_off' AND sf.meta_value = '1')
+			AND NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} sf WHERE sf.post_id = p.ID AND sf.meta_key = 'sourceweb_source_image_off' AND sf.meta_value = '1')
 			ORDER BY p.post_date DESC LIMIT %d",
 			'%' . $wpdb->esc_like( $host ) . '%',
 			gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
@@ -540,7 +537,7 @@ function sourceweb_source_localise_run( $limit = 25, $budget = 60 ) {
 		if ( time() - $start > $budget ) {
 			break;
 		}
-		update_post_meta( $id, 'aw_source_localise_tried', current_time( 'mysql', true ) );
+		update_post_meta( $id, 'sourceweb_source_localise_tried', current_time( 'mysql', true ) );
 		$stored += sourceweb_source_localise( (int) $id ) ? 1 : 0;
 	}
 	return $stored;
@@ -550,7 +547,7 @@ function sourceweb_source_localise_run( $limit = 25, $budget = 60 ) {
 
 /** True while today's request allowance lasts. */
 function sourceweb_ov_quota_left() {
-	$q = (array) get_option( 'aw_ov_quota', array() );
+	$q = (array) get_option( 'sourceweb_ov_quota', array() );
 	return ( $q['d'] ?? '' ) !== gmdate( 'Y-m-d' ) || (int) ( $q['n'] ?? 0 ) < SOURCEWEB_CC0_DAILY_REQUESTS;
 }
 
@@ -563,15 +560,15 @@ function sourceweb_ov_quota_left() {
  * @return array|null
  */
 function sourceweb_ov_search( $q, $source, $page ) {
-	$key    = 'aw_ov_' . md5( $q . '|' . $source . '|' . $page );
+	$key    = 'sourceweb_ov_' . md5( $q . '|' . $source . '|' . $page );
 	$cached = get_transient( $key );
 	if ( is_array( $cached ) ) {
 		return $cached;
 	}
-	if ( get_transient( 'aw_ov_pause' ) || ! sourceweb_ov_quota_left() ) {
+	if ( get_transient( 'sourceweb_ov_pause' ) || ! sourceweb_ov_quota_left() ) {
 		return null;
 	}
-	$last = (float) get_option( 'aw_ov_last', 0 );
+	$last = (float) get_option( 'sourceweb_ov_last', 0 );
 	$wait = 2.0 - ( microtime( true ) - $last );
 	if ( $wait > 0 ) {
 		usleep( (int) ( $wait * 1e6 ) );
@@ -588,14 +585,14 @@ function sourceweb_ov_search( $q, $source, $page ) {
 		'https://api.openverse.org/v1/images/'
 	);
 	$r = wp_remote_get( $url, array( 'timeout' => 20, 'user-agent' => SOURCEWEB_CC0_UA ) );
-	update_option( 'aw_ov_last', microtime( true ), false );
-	$qd = (array) get_option( 'aw_ov_quota', array() );
+	update_option( 'sourceweb_ov_last', microtime( true ), false );
+	$qd = (array) get_option( 'sourceweb_ov_quota', array() );
 	$qd = ( $qd['d'] ?? '' ) === gmdate( 'Y-m-d' ) ? $qd : array( 'd' => gmdate( 'Y-m-d' ), 'n' => 0 );
 	++$qd['n'];
-	update_option( 'aw_ov_quota', $qd, false );
+	update_option( 'sourceweb_ov_quota', $qd, false );
 	$code = is_wp_error( $r ) ? 0 : (int) wp_remote_retrieve_response_code( $r );
 	if ( 429 === $code ) {
-		set_transient( 'aw_ov_pause', 1, HOUR_IN_SECONDS );
+		set_transient( 'sourceweb_ov_pause', 1, HOUR_IN_SECONDS );
 		sourceweb_cc0_log( 'Openverse: rate limited (429), pausing for an hour' );
 		return null;
 	}
@@ -772,8 +769,8 @@ function sourceweb_cc0_score( $x, $word, $injury ) {
 function sourceweb_cc0_used() {
 	global $wpdb;
 	return array(
-		'ids' => array_flip( $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'aw_openverse_id'" ) ), // phpcs:ignore WordPress.DB
-		'md5' => array_flip( $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('aw_openverse_md5','aw_md5')" ) ), // phpcs:ignore WordPress.DB
+		'ids' => array_flip( $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'sourceweb_openverse_id'" ) ), // phpcs:ignore WordPress.DB
+		'md5' => array_flip( $wpdb->get_col( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('sourceweb_openverse_md5','sourceweb_md5')" ) ), // phpcs:ignore WordPress.DB
 	);
 }
 
@@ -814,8 +811,8 @@ function sourceweb_cc0_assign( $post_id ) {
 				$att                  = sourceweb_cc0_sideload( $post_id, $c[1], $q, $used );
 				if ( $att ) {
 					set_post_thumbnail( $post_id, $att );
-					update_post_meta( $post_id, 'aw_cc0_status', 'done' );
-					update_post_meta( $post_id, 'aw_cc0_tried', current_time( 'mysql', true ) );
+					update_post_meta( $post_id, 'sourceweb_cc0_status', 'done' );
+					update_post_meta( $post_id, 'sourceweb_cc0_tried', current_time( 'mysql', true ) );
 					sourceweb_cc0_log( '#' . $post_id . ' ← "' . $c[1]['title'] . '" (' . $c[1]['source'] . ', ' . $c[1]['license'] . ', q: ' . $q . ')' );
 					return true;
 				}
@@ -825,9 +822,9 @@ function sourceweb_cc0_assign( $post_id ) {
 			}
 		}
 	}
-	update_post_meta( $post_id, 'aw_cc0_status', 'none' );
-	update_post_meta( $post_id, 'aw_cc0_attempts', (int) get_post_meta( $post_id, 'aw_cc0_attempts', true ) + 1 );
-	update_post_meta( $post_id, 'aw_cc0_tried', current_time( 'mysql', true ) );
+	update_post_meta( $post_id, 'sourceweb_cc0_status', 'none' );
+	update_post_meta( $post_id, 'sourceweb_cc0_attempts', (int) get_post_meta( $post_id, 'sourceweb_cc0_attempts', true ) + 1 );
+	update_post_meta( $post_id, 'sourceweb_cc0_tried', current_time( 'mysql', true ) );
 	sourceweb_cc0_log( '#' . $post_id . ' no suitable photo (' . implode( '; ', array_map( fn( $x ) => $x[0] . '@' . $x[1], sourceweb_cc0_queries( $post_id ) ) ) . ')' );
 	return false;
 }
@@ -876,22 +873,19 @@ function sourceweb_cc0_sideload( $post_id, $x, $q, &$used ) {
 		sourceweb_cc0_log( '#' . $post_id . ' could not be added to the Media Library: ' . $att->get_error_message() );
 		return 0;
 	}
-	update_post_meta( $att, '_wp_attachment_image_alt', function_exists( 'aw_seo_plain' ) ? aw_seo_plain( $title ) : $title );
-	update_post_meta( $att, 'aw_cc0_source', esc_url_raw( $x['landing'] ) );
-	update_post_meta( $att, 'aw_cc0_license', $x['license'] . ' ' . $x['lurl'] );
-	update_post_meta( $att, 'aw_openverse_id', $x['id'] );
-	update_post_meta( $att, 'aw_openverse_md5', $md5 );
-	update_post_meta( $att, 'aw_openverse_query', $q );
-	update_post_meta( $att, 'aw_openverse_title', $x['title'] );
+	update_post_meta( $att, '_wp_attachment_image_alt', function_exists( 'sourceweb_seo_plain' ) ? sourceweb_seo_plain( $title ) : $title );
+	update_post_meta( $att, 'sourceweb_cc0_source', esc_url_raw( $x['landing'] ) );
+	update_post_meta( $att, 'sourceweb_cc0_license', $x['license'] . ' ' . $x['lurl'] );
+	update_post_meta( $att, 'sourceweb_openverse_id', $x['id'] );
+	update_post_meta( $att, 'sourceweb_openverse_md5', $md5 );
+	update_post_meta( $att, 'sourceweb_openverse_query', $q );
+	update_post_meta( $att, 'sourceweb_openverse_title', $x['title'] );
 	$used['ids'][ $x['id'] ] = 1;
 	$used['md5'][ $md5 ]     = 1;
-	if ( function_exists( 'kits_thumb_hash' ) ) {
-		$used['md5'][ kits_thumb_hash( $att ) ] = 1;
-	}
 	return (int) $att;
 }
 
-/** Counts for Kits → Home → Pictures. */
+/** Counts for the Pictures box on the Dashboard. */
 function sourceweb_cc0_counts() {
 	global $wpdb;
 	$from = sourceweb_cc0_items_sql();
@@ -907,12 +901,12 @@ function sourceweb_cc0_counts() {
 			SUM( th.meta_value IS NULL AND st.meta_value = 'none' AND at.meta_value >= " . (int) SOURCEWEB_CC0_MAX_ATTEMPTS . " ) gave_up
 		" . str_replace(
 			'WHERE',
-			"LEFT JOIN {$wpdb->postmeta} si ON si.post_id = p.ID AND si.meta_key = 'aw_source_image'
-			LEFT JOIN {$wpdb->postmeta} ok ON ok.post_id = p.ID AND ok.meta_key = 'aw_source_image_ok'
+			"LEFT JOIN {$wpdb->postmeta} si ON si.post_id = p.ID AND si.meta_key = 'sourceweb_source_image'
+			LEFT JOIN {$wpdb->postmeta} ok ON ok.post_id = p.ID AND ok.meta_key = 'sourceweb_source_image_ok'
 			LEFT JOIN {$wpdb->postmeta} th ON th.post_id = p.ID AND th.meta_key = '_thumbnail_id'
-			LEFT JOIN {$wpdb->postmeta} cc ON cc.post_id = th.meta_value AND cc.meta_key = 'aw_cc0_source'
-			LEFT JOIN {$wpdb->postmeta} st ON st.post_id = p.ID AND st.meta_key = 'aw_cc0_status'
-			LEFT JOIN {$wpdb->postmeta} at ON at.post_id = p.ID AND at.meta_key = 'aw_cc0_attempts'
+			LEFT JOIN {$wpdb->postmeta} cc ON cc.post_id = th.meta_value AND cc.meta_key = 'sourceweb_cc0_source'
+			LEFT JOIN {$wpdb->postmeta} st ON st.post_id = p.ID AND st.meta_key = 'sourceweb_cc0_status'
+			LEFT JOIN {$wpdb->postmeta} at ON at.post_id = p.ID AND at.meta_key = 'sourceweb_cc0_attempts'
 			WHERE",
 			$from
 		),
@@ -922,7 +916,7 @@ function sourceweb_cc0_counts() {
 	return array_map( 'intval', (array) $row );
 }
 
-/** Kits → Home → Pictures (until the SourceWeb dashboard has it): publisher images and CC0 photos. Registered here, not by the site core plugin, since 18 Nov 2026. */
+/** The Pictures box on the Dashboard: publisher images and CC0 photos. */
 function sourceweb_cc0_site_check() {
 	$c = sourceweb_cc0_counts();
 	echo '<p>On News, Library and research items:</p><table class="form-table" role="presentation"><tbody>';
@@ -940,27 +934,13 @@ function sourceweb_cc0_site_check() {
 	) {
 		echo '<tr><th scope="row">' . esc_html( $k ) . '</th><td>' . (int) $v . '</td></tr>';
 	}
-	$q = (array) get_option( 'aw_ov_quota', array() );
-	echo '</tbody></table><p>Openverse requests today: ' . (int) ( ( $q['d'] ?? '' ) === gmdate( 'Y-m-d' ) ? $q['n'] : 0 ) . ' of ' . (int) SOURCEWEB_CC0_DAILY_REQUESTS . '. Next run: ' . esc_html( wp_next_scheduled( 'aw_cc0_run' ) ? wp_date( 'j M H:i', wp_next_scheduled( 'aw_cc0_run' ) ) : 'not scheduled' ) . '.</p>';
-	$log = array_slice( (array) get_option( 'aw_cc0_log', array() ), -15 );
+	$q = (array) get_option( 'sourceweb_ov_quota', array() );
+	echo '</tbody></table><p>Openverse requests today: ' . (int) ( ( $q['d'] ?? '' ) === gmdate( 'Y-m-d' ) ? $q['n'] : 0 ) . ' of ' . (int) SOURCEWEB_CC0_DAILY_REQUESTS . '. Next run: ' . esc_html( wp_next_scheduled( 'sourceweb_cc0_run' ) ? wp_date( 'j M H:i', wp_next_scheduled( 'sourceweb_cc0_run' ) ) : 'not scheduled' ) . '.</p>';
+	$log = array_slice( (array) get_option( 'sourceweb_cc0_log', array() ), -15 );
 	if ( $log ) {
 		echo '<details><summary>Last log lines</summary><pre style="white-space:pre-wrap;max-width:900px">' . esc_html( implode( "\n", array_reverse( $log ) ) ) . '</pre></details>';
 	}
 }
-add_filter(
-	'kits_home_sections',
-	function ( $sections ) {
-		$sections             = (array) $sections;
-		$sections['pictures'] = array(
-			'title'  => 'Pictures',
-			'render' => 'sourceweb_cc0_site_check',
-			'cap'    => 'manage_options',
-			'order'  => 72,
-		);
-		return $sections;
-	}
-);
-
 /*
  * The per-item switch for the publisher's image (sourceweb_publisher_image() above), editable over the REST API so an editor
  * can let an item's own cover lead from wp-admin: '1' = the cover leads, '' = the publisher's image again. Editors of
@@ -972,7 +952,7 @@ add_action(
 		foreach ( sourceweb_types_with( array( 'news', 'library' ), array( 'post' ) ) as $type ) {
 			register_post_meta(
 				$type,
-				'aw_source_image_off',
+				'sourceweb_source_image_off',
 				array(
 					'type'              => 'string',
 					'single'            => true,

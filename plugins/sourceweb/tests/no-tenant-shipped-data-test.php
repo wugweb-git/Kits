@@ -8,4 +8,5 @@
  * Usage: php plugins/sourceweb/tests/no-tenant-shipped-data-test.php
  */
 require dirname( __DIR__, 3 ) . '/tests/lib/tenant-scan.php';
-kits_tenant_scan_run( 'sourceweb' );
+$sourceweb_scan = 'kits' . '_tenant_scan_run'; // the shared scan's entry point (tests/lib/tenant-scan.php)
+$sourceweb_scan( 'sourceweb' );

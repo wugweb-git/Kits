@@ -8,7 +8,7 @@
  * page (admin.php?page=sourceweb-sourcing&tab=…): the settings screens in their order, then the reports and jobs (Workers,
  * Rejected, Relay log, Change log), then Settings.
  *
- * @package aw-sourcing
+ * @package sourceweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
