@@ -13,6 +13,12 @@ Sites that do not update from the registry feed (the Update URI), so installs ar
 | ikanhealth.in | InsightWeb | 1.4.4 | not installed | ac12670 | 66c8b0b9f7966c18 | 28 Nov 2026 | active; no site content; ?page=insightweb; Google Alerts feed, Clarity token and Site Kit sign-in still to be entered by the owner |
 | ikanhealth.in | RankWeb | 2.5.6 | not installed | ac12670 | edd071f7c722ba41 | 28 Nov 2026 | active, Rank Math stays the page-head owner; ?page=rankweb |
 | staging.animalwrites.in | all seven plugins (kits-core 1.5.5, directoryweb 1.5.4, insightweb 1.4.4, mailweb 3.7.5, planweb 0.7.4, rankweb 2.5.6, sourceweb 0.7.5) and their Animal Writes layers | same version numbers as before, new builds | production copy (older builds of the same versions) | 17f0716 | n/a | 28 Nov 2026 | staging only, not production; swapped one plugin at a time with a backup in ~/aw-backups/<stamp>-<slug>; post, user, listing, news, attachment and option counts identical before and after each; 567 files lint clean; screens not yet looked at in a signed-in browser |
+| staging.animalwrites.in | DirectoryWeb (neutral build, standalone) | 1.5.4 | previous build of the same version | not recorded (zip built by another session) | feaab8fd94148446 | 29 Nov 2026 | staging only; admin screens 200, no PHP errors; the 9,415 `aw_listing` posts and their `aw_*` meta are NOT read by this build (it registers `directoryweb_listing`; 0 rows), nothing migrated by rule; schema saved (67 fields, one listing type, claim form 6 mapping, off) |
+| staging.animalwrites.in | InsightWeb (standalone) | 1.4.4 | previous build | 6f30631 + the `ReplacementsWrongNumber` annotation (a22c9ee) | 192999220cd73431 | 29 Nov 2026 | staging only; screens 200, no PHP errors; data imported from production `wp_aw_si_*` into 8 tables; Plugin Check: only the two by-design updater errors |
+| staging.animalwrites.in | MailWeb (standalone) | 3.7.5 | previous build | not recorded | 347bf782f841dcaf | 29 Nov 2026 | staging only; screens 200, no PHP errors; settings already identical to production; no mail sent (staging guard blocks outbound) |
+| staging.animalwrites.in | PlanWeb (standalone) | 0.7.4 | previous build | not recorded | 3b1e4971dd1a1eb1 | 29 Nov 2026 | staging only; screens 200, no PHP errors |
+| staging.animalwrites.in | RankWeb (standalone) | 2.5.6 | previous build | not recorded | fa92be1c38e5df71 | 29 Nov 2026 | staging only; screens 200, no PHP errors; Links notice cleared by saving `rankweb_seo_settings` link types (page, post) |
+| staging.animalwrites.in | SourceWeb (standalone) | 0.7.5 | previous build | 6f30631 + relevance-query and dynamic-hook fixes (a22c9ee) | 2989b953663f5f46 | 29 Nov 2026 | staging only; screens 200, no PHP errors; front end (home, robots, sitemap, REST, news, library, directory, resources) 200; Plugin Check: only the two by-design updater errors; one upload was cut off and rejected by the installer, re-sent and checked against the sha before install |
 
 ## Other Kits plugins already on test.wugweb.com (older, inactive, not touched)
 
@@ -23,3 +29,11 @@ DirectoryWeb 1.2.1, Kits Core 1.3.1, MailWeb 3.3.1, PlanWeb 0.3.0, SourceWeb 0.2
 - Requirements of this build: WordPress 7.1 or newer, PHP 8.0 or newer (musiclinkd.com runs WordPress 7.1.5).
 - RankWeb and DirectoryWeb run standalone (no Kits Core) on these sites.
 - Installed by uploading the zip at Plugins, Add Plugin, Upload Plugin; an existing copy is replaced from the "Replace current with uploaded" screen.
+
+## Staging, 29 Nov 2026: what was checked and what was not
+
+Backup first: `~/aw-backups/staging-2026-11-29-pre-standalone/` (database dump, 176 tables, gzip verified; plugins tarball). The live site reported 177 tables against 176 in the dump; the extra table was not identified. Plugin Check 2.2.0 was installed on staging only. All seven Kits plugins, kits-core included (read-only, not changed), show the same two Plugin Check errors, `plugin_updater_detected` (the `Update URI` header and `includes/plugin-info.php`); they are the plugins' own update feed, kept by design. kits-core also has one old MissingUnslash warning in `includes/legacy-slugs.php`, a file no longer in the repo.
+
+Checked after each install: install succeeded, plugin active, every admin screen of the plugin returned 200 with no PHP error in the log, front-end pages returned 200 with the cache bypassed, error log growth 0 bytes, table counts unchanged except Simple History, Action Scheduler, a test user's session and live InsightWeb visit tracking.
+
+Not verified: no form was submitted and no settings screen was saved except the RankWeb link types and the DirectoryWeb schema; no real mail was sent; RankWeb's PHPUnit tests were not run; the new admin screens were not looked at in a signed-in browser; the Rank Math "new post type directoryweb_listing" and Site Kit "site URL has changed" notices are not from these plugins; Kits Core on staging is still active and untouched.
