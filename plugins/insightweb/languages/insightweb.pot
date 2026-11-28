@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T19:32:05+00:00\n"
+"POT-Creation-Date: 2026-11-28T19:43:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -278,7 +278,7 @@ msgstr ""
 
 #: includes/insightweb-connections.php:392
 #: includes/insightweb-connections.php:400
-msgid "Own key. Kept for later imports: no scheduled import reads it yet."
+msgid "Kept for later imports: no scheduled import reads it yet."
 msgstr ""
 
 #: includes/insightweb-connections.php:397

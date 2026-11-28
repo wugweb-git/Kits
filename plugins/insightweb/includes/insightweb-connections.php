@@ -389,7 +389,7 @@ function insightweb_connections_builtin_list(): array {
 			'label'    => __( 'Ahrefs', 'insightweb' ),
 			'icon'     => 'ahrefs',
 			'provider' => 'key',
-			'summary'  => __( 'Own key. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+			'summary'  => __( 'Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
 			'keys'     => array( 'INSIGHTWEB_AHREFS_KEY' ),
 		),
 		array(
@@ -397,7 +397,7 @@ function insightweb_connections_builtin_list(): array {
 			'label'    => __( 'Semrush', 'insightweb' ),
 			'icon'     => 'semrush',
 			'provider' => 'key',
-			'summary'  => __( 'Own key. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+			'summary'  => __( 'Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
 			'keys'     => array( 'INSIGHTWEB_SEMRUSH_KEY' ),
 		),
 		array(
