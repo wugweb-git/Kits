@@ -3,9 +3,9 @@
  * The site's own JSON-LD nodes, put into Rank Math's one graph (Rank Math's schema templates cannot build these from
  * the site's fields):
  *
- * - Listings: NGO / VeterinaryCare / AnimalShelter / GovernmentOffice (by listing type, several allowed) with
+ * - Listings: Organization (or a site-chosen type) / GovernmentOffice (by listing type, several allowed) with
  *   name, URL, logo, locality/region, contact details when present, the official website as sameAs, identifiers
- *   (AWBI code, registration, 12A, 80G, Darpan), services, opening hours, donate and volunteer actions.
+ *   (registration numbers supplied by the site), services, opening hours, donate and volunteer actions.
  * - News, Library and Resources: one purpose-made node per type and sub-type (rankweb_article_nodes: NewsArticle,
  *   Legislation, Article on a court ruling / press release / government document, DigitalDocument, Article,
  *   Article on a ScholarlyArticle). A guide's FAQPage is Rank Math's own (its FAQ block). Opportunities: JobPosting for
@@ -58,10 +58,10 @@ function rankweb_listing_schema( $id ) {
 	list( $state, $district ) = directoryweb_listing_place( $id );
 	$m    = fn( $k ) => trim( (string) get_post_meta( $id, $k, true ) );
 	// schema.org type by listing type; a listing with several types gets several (@type as a list). RankWeb has no
-	// list of its own: a site maps its listing types with the filter rankweb_listing_schema_types ($types, $id); none: NGO.
+	// list of its own: a site maps its listing types with the filter rankweb_listing_schema_types ($types, $id); none: the type of rankweb_org_schema_type().
 	$stype = (array) apply_filters( 'rankweb_listing_schema_types', array(), $id );
 	if ( ! $stype ) {
-		$stype[] = 'NGO';
+		$stype[] = rankweb_org_schema_type();
 	}
 	$stype = array_values( array_unique( $stype ) );
 	$site  = $m( 'aw_website' );
@@ -299,7 +299,7 @@ function rankweb_publisher_schema() {
 }
 
 /**
- * A date as full ISO 8601 with offset; a bare date (Y-m-d) becomes 09:00 India time.
+ * A date as full ISO 8601 with offset; a bare date (Y-m-d) becomes 09:00 in the site time zone.
  *
  * @param string $date Date.
  * @return string
@@ -575,7 +575,7 @@ function rankweb_article_nodes( $id ) {
 function rankweb_court_document_url( $id ) {
 	foreach ( array( (string) get_post_meta( $id, 'aw_source_url', true ), (string) get_post_meta( $id, 'aw_file_url', true ) ) as $url ) {
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( $host && ( preg_match( '/(^|\.)(gov\.in|nic\.in)$/', $host ) || false !== strpos( $host, 'supreme-court-judgments' ) || preg_match( '/\.pdf$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) ) {
+		if ( $host && ( rankweb_is_official_host( $host ) || preg_match( '/\.pdf$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) ) {
 			return $url;
 		}
 	}
@@ -596,7 +596,7 @@ function rankweb_campaign_schema( $id ) {
 	$org     = function_exists( 'aw_campaign_organiser' ) ? aw_campaign_organiser( $id ) : (int) get_post_meta( $id, 'aw_organisation', true );
 	$org     = $org ? $org : (int) get_post_meta( $id, 'aw_organiser', true ); // the older key, read when aw_organisation is empty
 	$image   = rankweb_schema_safe_url( (string) get_the_post_thumbnail_url( $id, 'large' ) );
-	$by      = $org && 'publish' === get_post_status( $org ) ? array( '@type' => 'NGO', 'name' => rankweb_plain_text( get_the_title( $org ) ), 'url' => get_permalink( $org ) ) : array( '@id' => home_url( '/#organization' ) );
+	$by      = $org && 'publish' === get_post_status( $org ) ? array( '@type' => rankweb_org_schema_type(), 'name' => rankweb_plain_text( get_the_title( $org ) ), 'url' => get_permalink( $org ) ) : array( '@id' => home_url( '/#organization' ) );
 	$day     = (string) get_post_meta( $id, 'aw_event_date', true );
 	$place   = rankweb_plain_text( (string) get_post_meta( $id, 'aw_event_place', true ) );
 	$common  = array(
@@ -727,7 +727,7 @@ function rankweb_campaign_record_schema( $id ) {
 
 /**
  * Every inLanguage in the graph as en-IN: Rank Math writes the WordPress locale (en-US) on its WebPage nodes, while the
- * site, its pages and its items are Indian English. Plain-text values lose their HTML entities (&#039;, &#8217; from
+ * site, its pages and its items follow the site language. Plain-text values lose their HTML entities (&#039;, &#8217; from
  * WordPress titles), so the graph carries the characters themselves.
  *
  * @param mixed $node Graph or node.
@@ -766,8 +766,8 @@ function rankweb_website_schema() {
 }
 
 /**
- * JobPosting for an open job, internship, fellowship or volunteer role: remote ones as TELECOMMUTE (with India as the
- * applicant country), others at each of their places (else India). Only from what the item holds, nothing guessed:
+ * JobPosting for an open job, internship, fellowship or volunteer role: remote ones as TELECOMMUTE (with the site country as the
+ * applicant country), others at each of their places (else the site country). Only from what the item holds, nothing guessed:
  * - validThrough only from a stored deadline (aw_deadline; a review date is not a deadline). Past it, or past its
  *   review date, the opportunity is closed and has no JobPosting at all.
  * - employmentType from the type the source states (aw_employment_type, e.g. FULL_TIME for "Type: Fulltime") and the
@@ -1135,7 +1135,7 @@ function rankweb_schema_nodes() {
 				'name'       => 'Claim Listing: ' . rankweb_plain_text( get_the_title( $listing ) ),
 				'inLanguage' => rankweb_language(),
 				'isPartOf'   => array( '@id' => home_url( '/#website' ) ),
-				'mainEntity' => function_exists( 'rankweb_listing_schema' ) ? rankweb_listing_schema( $listing->ID ) : array( '@type' => 'NGO', 'name' => rankweb_plain_text( get_the_title( $listing ) ) ),
+				'mainEntity' => function_exists( 'rankweb_listing_schema' ) ? rankweb_listing_schema( $listing->ID ) : array( '@type' => rankweb_org_schema_type(), 'name' => rankweb_plain_text( get_the_title( $listing ) ) ),
 			);
 		} else {
 			$nodes[] = array(

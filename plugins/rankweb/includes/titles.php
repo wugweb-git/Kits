@@ -19,11 +19,11 @@
  *   - Home and About: fixed titles. Everything else: "{Title} – {Site}".
  *   - Description: the excerpt, else the first real paragraph; listings without one get a line of their facts.
  *
- *   - Directory places (18 Nov 2026, option B): "Animal NGOs and Helpline Numbers in {District}, {State} – {Site}"
+ *   - Directory places (18 Nov 2026, option B): "{Adjective} {Orgs} and Helpline Numbers in {District}, {State} – {Site}"
  *     (then without the site name, then without the state) where the district has a listing with a phone or an official
- *     number; "Animal Welfare NGOs and Helpline Numbers in {State}" where any listing in the state has a phone; where the
- *     name is too long for these, "Animal Helpline Numbers in …" (the earlier titles) is the last fallback. The earlier
- *     "Contact Numbers" and "Animal Welfare …" titles stay for places without a number. District × type pages are unchanged.
+ *     number; "{Adjective} {Orgs} and Helpline Numbers in {State}" where any listing in the state has a phone; where the
+ *     name is too long for these, "{Adjective} Helpline Numbers in …" (the earlier titles) is the last fallback. The earlier
+ *     "Contact Numbers" and "{Adjective} …" titles stay for places without a number. District × type pages are unchanged.
  * Lists (section hub Pages, Directory places and type pages, filtered lists, archives) change with their contents and
  * page number, which Rank Math's templates cannot express: they are built here at run time, through Rank Math's
  * title and description filters. A title or description typed in Rank Math for a hub Page still wins.
@@ -304,6 +304,9 @@ function rankweb_seo_list_title() {
 	$hub  = function_exists( 'aw_hub_type' ) ? aw_hub_type() : '';
 	$adj  = rankweb_wording( 'dir_adjective' ); // a site's word before the Directory's nouns (none by default)
 	$adjl = rankweb_wording( 'dir_adjective_long' );
+	$orgs = rankweb_wording( 'dir_org_plural', 'Organisations' ); // what the Directory's listings are called, plural (a site's own term)
+	$org1 = rankweb_wording( 'dir_org_singular', 'Organisation' );
+	$lead = rankweb_wording( 'dir_contact_lead' ); // words before the singular in the contact-numbers title (none by default)
 	if ( rankweb_is_type( $hub, 'listing' ) && function_exists( 'directoryweb_current_place' ) ) { // the Directory's titles need DirectoryWeb
 		$place = directoryweb_current_place();
 		$typed = rankweb_seo_dir_title(); // district × type pages and lists filtered by type (programmatic.php)
@@ -318,35 +321,42 @@ function rankweb_seo_list_title() {
 		}
 		if ( $place->parent ) { // within 60 characters: the longest of these that fits
 			$where = $place->name . ', ' . directoryweb_place_parent_state( $place )->name;
-			// "Animal NGOs and Helpline Numbers in {District}, {State} – {Site}" where the district has a number of its own
-			// (18 Nov 2026: option B); searched as "animal helpline number {city}" and "animal ngo in {district}".
-			// "Animal Helpline Numbers in …" (1 Nov 2026: option A) stays as the last fallback for long names.
-			$help  = rankweb_seo_place_has_helpline( $place ) ? array( rankweb_seo_branded( $adj . 'NGOs and Helpline Numbers in ' . $where ), $adj . 'NGOs and Helpline Numbers in ' . $where, rankweb_seo_branded( $adj . 'NGOs and Helpline Numbers in ' . $place->name ), $adj . 'NGOs and Helpline Numbers in ' . $place->name, rankweb_seo_branded( $adj . 'Helpline Numbers in ' . $where ), $adj . 'Helpline Numbers in ' . $where, rankweb_seo_branded( $adj . 'Helpline Numbers in ' . $place->name ), $adj . 'Helpline Numbers in ' . $place->name ) : array();
-			$phone = rankweb_seo_has_numbers( $place ) ? array( $adj . 'Rescue and NGO Contact Numbers in ' . $where, $adj . 'Rescue and NGO Contact Numbers in ' . $place->name ) : array(); // searched as "animal rescue {district} contact number"
+			// "{Adjective} {Orgs} and Helpline Numbers in {District}, {State} – {Site}" where the district has a number of its own
+			// (18 Nov 2026: option B); searched as "helpline number {city}" and "{orgs} in {district}".
+			// "{Adjective} Helpline Numbers in …" (1 Nov 2026: option A) stays as the last fallback for long names.
+			$help  = rankweb_seo_place_has_helpline( $place ) ? array( rankweb_seo_branded( $adj . $orgs . ' and Helpline Numbers in ' . $where ), $adj . $orgs . ' and Helpline Numbers in ' . $where, rankweb_seo_branded( $adj . $orgs . ' and Helpline Numbers in ' . $place->name ), $adj . $orgs . ' and Helpline Numbers in ' . $place->name, rankweb_seo_branded( $adj . 'Helpline Numbers in ' . $where ), $adj . 'Helpline Numbers in ' . $where, rankweb_seo_branded( $adj . 'Helpline Numbers in ' . $place->name ), $adj . 'Helpline Numbers in ' . $place->name ) : array();
+			$phone = rankweb_seo_has_numbers( $place ) ? array( $adj . $lead . $org1 . ' Contact Numbers in ' . $where, $adj . $lead . $org1 . ' Contact Numbers in ' . $place->name ) : array();
 			return rankweb_seo_fit(
 				array_merge(
 					$help,
 					$phone,
-					array(
-						$adjl . 'NGOs Shelters and Vets in ' . $where,
-						$adjl . 'NGOs and Vets in ' . $where,
-						$adjl . 'NGOs in ' . $where,
-						$adjl . 'NGOs in ' . $place->name,
+					array_map(
+						fn( $t ) => $adjl . $t,
+						array_values(
+							array_filter(
+								array(
+									'' !== rankweb_wording( 'dir_title_types_long' ) ? rankweb_wording( 'dir_title_types_long' ) . ' in ' . $where : '', // e.g. "Clinics Pharmacies and Labs": a site's longest list of its types
+									'' !== rankweb_wording( 'dir_title_types_short' ) ? rankweb_wording( 'dir_title_types_short' ) . ' in ' . $where : '',
+									$orgs . ' in ' . $where,
+									$orgs . ' in ' . $place->name,
+								)
+							)
+						)
 					)
 				),
 				60 - mb_strlen( rankweb_seo_page_suffix() )
 			);
 		}
-		// A state: its two biggest listing types, each listing counted once by its most specific type (owner, 15 Oct 2026). "Animal Welfare {Type1} and {Type2} in {State}"
-		// (no comma: one separator only); "{Type1} and More" when it has a third type; one type, then "NGOs", when the longer ones pass 60 characters.
+		// A state: its two biggest listing types, each listing counted once by its most specific type (owner, 15 Oct 2026). "{Adjective} {Type1} and {Type2} in {State}"
+		// (no comma: one separator only); "{Type1} and More" when it has a third type; one type, then the plural of the organisation word, when the longer ones pass 60 characters.
 		$types = array_map( fn( $b ) => rankweb_seo_state_type_title( $place, $b[0] ), rankweb_seo_dir_breakdown( $place ) );
-		$first = $types[0] ?? 'NGOs';
+		$first = $types[0] ?? $orgs;
 		$in    = ' in ' . $place->name;
 		$more  = count( $types ) > 2 ? ' and More' : '';
 		$try   = array();
 		if ( rankweb_seo_place_has_helpline( $place ) ) { // 18 Nov 2026 (option B): a state with any listing that has a phone
-			$try[] = rankweb_seo_branded( $adjl . 'NGOs and Helpline Numbers' . $in );
-			$try[] = $adjl . 'NGOs and Helpline Numbers' . $in;
+			$try[] = rankweb_seo_branded( $adjl . $orgs . ' and Helpline Numbers' . $in );
+			$try[] = $adjl . $orgs . ' and Helpline Numbers' . $in;
 			$try[] = rankweb_seo_branded( $adj . 'Helpline Numbers' . $in ); // the earlier title, kept for long names (Arunachal Pradesh, Jammu and Kashmir)
 		}
 		if ( count( $types ) > 1 ) {
@@ -356,7 +366,7 @@ function rankweb_seo_list_title() {
 			$try[] = $adjl . $first . $more . $in;
 		}
 		$try[] = $adjl . $first . $in;
-		$try[] = $adjl . 'NGOs' . $in;
+		$try[] = $adjl . $orgs . $in;
 		$try[] = ( '' !== $adjl ? $adjl : 'Organisations ' ) . 'in ' . preg_replace( '/^The /', '', $place->name ); // a long name ("The Dadra and Nagar Haveli and Daman and Diu"): never cut inside it
 		return rankweb_seo_fit( array_unique( $try ), 60 - mb_strlen( rankweb_seo_page_suffix() ) );
 	}
@@ -368,7 +378,7 @@ function rankweb_seo_list_title() {
 }
 
 /**
- * Whether a place's page can be titled "Animal NGOs and Helpline Numbers in …" (or "Animal Helpline Numbers in …"): at least one of its listings has a phone number
+ * Whether a place's page can be titled "{Adjective} {Orgs} and Helpline Numbers in …" (or "{Adjective} Helpline Numbers in …"): at least one of its listings has a phone number
  * (stored counts, programmatic.php), or, for a district, an official number is kept for it (district-helplines.php).
  * Title only; the district helpline block has its own test.
  *
@@ -382,26 +392,19 @@ function rankweb_seo_place_has_helpline( $place ) {
 	return 'district' === $place->kind && function_exists( 'directoryweb_district_official_numbers' ) && array() !== directoryweb_district_official_numbers( $place->code );
 }
 
-/** DirectoryWeb asks whether a place can be called "Animal NGOs and Helpline Numbers in …" (filter directoryweb_place_has_helpline). */
+/** DirectoryWeb asks whether a place can be called "{Adjective} {Orgs} and Helpline Numbers in …" (filter directoryweb_place_has_helpline). */
 add_filter( 'directoryweb_place_has_helpline', fn( $has, $place ) => is_object( $place ) ? rankweb_seo_place_has_helpline( $place ) : $has, 10, 2 );
 
 /**
- * A listing type as a state page's title names it, plural and short: "NGOs", "Gaushalas", "ABC Centres". Every
- * veterinary type (hospital, dispensary, clinic, government office, 1962 unit, bird hospital) is counted together and
- * always named "Vets" (owner, 15 Oct 2026).
+ * A listing type as a state page's title names it, plural and short: "Clinics", "Centres". Related types may be counted together under a group key and
+ * named as the site's own wording says (owner, 15 Oct 2026).
  *
  * @param object $place State.
- * @param string $key   Type slug or "veterinary".
+ * @param string $key   Type slug or a group key.
  * @return string
  */
 function rankweb_seo_state_type_title( $place, $key ) {
-	$words = array(
-		'animal-welfare-organisation' => 'NGOs',
-		'gaushala'                    => 'Gaushalas',
-		'abc-centre'                  => 'ABC Centres',
-		'wildlife-rescue'             => 'Wildlife Rescuers',
-		'veterinary'                  => 'Vets',
-	);
+	$words = (array) apply_filters( 'rankweb_listing_type_short_names', array() ); // slug => plural title word, a site's own ("Clinics", "Vets")
 	if ( isset( $words[ $key ] ) ) {
 		return $words[ $key ];
 	}
@@ -463,7 +466,7 @@ add_action( 'aw_seo_fill_daily', 'rankweb_seo_sync_hubs', 20 );
 
 /**
  * Directory views that no title rule above names (a name search in a place, "/directory/rajasthan/?q=cow"): the
- * document title is the page's own heading, directoryweb_directory_title() ("Animal welfare directory: Rajasthan"). Moved here
+ * document title is the page's own heading, directoryweb_directory_title() ("{Subject} directory: {State}"). Moved here
  * from the earlier Core plugin (SEO ground rule G1, 16 Oct 2026); titles are unchanged.
  *
  * @param array $parts Title parts.
@@ -545,7 +548,7 @@ function rankweb_seo_list_description() {
 		if ( ! $place ) {
 			$desc = ( directoryweb_current_type_name() || ! empty( $_GET['q'] ) ) ? $desc : sprintf( RANKWEB_HUB_DESCRIPTIONS[ rankweb_type( 'listing' ) ] ?? '%s', $n ); // phpcs:ignore WordPress.Security.NonceVerification
 		} elseif ( $place->parent && '' !== $slug && '0' !== $n ) {
-			$what = '1' === $n ? 'One ' . preg_replace( '/\bgaushala\b/u', 'Gaushala', mb_strtolower( trim( preg_replace( '/\s*\(.*?\)\s*/', ' ', rankweb_seo_listing_type_name( $slug ) ) ) ) ) : $n . ' ' . rankweb_seo_type_plural( $slug );
+			$what = '1' === $n ? 'One ' . rankweb_seo_proper_words( mb_strtolower( trim( preg_replace( '/\s*\(.*?\)\s*/', ' ', rankweb_seo_listing_type_name( $slug ) ) ) ) ) : $n . ' ' . rankweb_seo_type_plural( $slug );
 			$desc = sprintf( '1' === $n ? '%1$s in %2$s, %3$s: address, phone number and services.' : '%1$s in %2$s, %3$s: addresses, phone numbers and services.', $what, $place->name, $state->name );
 			$more = ' From the ' . rankweb_site_name() . ' Directory' . rankweb_seo_dir_scope( true ) . '.';
 			$short = ' From the ' . rankweb_site_name() . ' Directory.';
@@ -555,9 +558,9 @@ function rankweb_seo_list_description() {
 		} elseif ( $place->parent ) {
 			$desc = '1' === $n
 				? sprintf( 'One ' . $adjl_lc . 'organisation listed in %1$s, %2$s, with its phone, address and services, in the %3$s Directory%4$s.', $place->name, $state->name, rankweb_site_name(), rankweb_seo_dir_scope() )
-				: sprintf( '%1$s ' . $adjl_lc . 'NGOs, rescue groups, shelters, Gaushalas and vets in %2$s, %3$s. Phone, address and services of each.', $n, $place->name, $state->name );
+				: sprintf( '%1$s ' . $adjl_lc . rankweb_wording( 'dir_desc_place', 'organisations in %2$s, %3$s. Phone, address and services of each.' ), $n, $place->name, $state->name );
 		} else {
-			$desc = sprintf( '%1$s ' . $adjl_lc . 'NGOs, shelters, rescuers, Gaushalas and government vets in %2$s, district by district. Phone, address and services.', $n, $place->name );
+			$desc = sprintf( '%1$s ' . $adjl_lc . rankweb_wording( 'dir_desc_state', 'organisations in %2$s, district by district. Phone, address and services.' ), $n, $place->name );
 		}
 	} elseif ( isset( RANKWEB_HUB_DESCRIPTIONS[ $hub ] ) && ! rankweb_is_type( $hub, 'listing' ) ) { // the Directory's has a count to fill in (above)
 		$desc = RANKWEB_HUB_DESCRIPTIONS[ $hub ];
@@ -641,7 +644,7 @@ add_filter( 'rank_math/opengraph/facebook/og_title', fn( $t ) => rankweb_seo_pri
 add_filter( 'rank_math/opengraph/twitter/twitter_title', fn( $t ) => rankweb_seo_printed_title( html_entity_decode( (string) $t, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ), 9999 );
 
 /*
- * Yearly SEO titles (owner, 21 Oct 2026: "World Animal Day 2026 Date, Theme, History – {Site}", the year
+ * Yearly SEO titles (owner, 21 Oct 2026: "{Event} 2026 Date, Theme, History – {Site}", the year
  * updated each year; the slug has no year). A post with meta aw_seo_title_yearly = 1 gets the year in its Rank Math
  * title moved to the current one, checked once a day by the daily event (never on a page view). A plain number in the
  * stored field, never a %variable%.

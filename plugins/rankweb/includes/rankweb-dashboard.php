@@ -206,21 +206,23 @@ function rankweb_count_schema_gaps(): array {
 /**
  * FAQ coverage from the FAQ count (faq-overview.php; this job runs it when its hour has run out).
  *
- * @return array [ 'on' => bool, 'pages' => n, 'drafts' => n ].
+ * @return array [ 'on' => bool, 'pages' => n, 'drafts' => n, 'questions' => n ].
  */
 function rankweb_count_faq(): array {
 	if ( ! function_exists( 'rankweb_faq_index' ) ) {
 		return array(
-			'on'     => false,
-			'pages'  => 0,
-			'drafts' => 0,
+			'on'        => false,
+			'pages'     => 0,
+			'drafts'    => 0,
+			'questions' => 0,
 		);
 	}
 	$ix = rankweb_faq_index();
 	return array(
-		'on'     => true,
-		'pages'  => (int) array_sum( wp_list_pluck( (array) $ix['counts'], 'faq' ) ),
-		'drafts' => (int) array_sum( wp_list_pluck( (array) $ix['counts'], 'drafts' ) ),
+		'on'        => true,
+		'pages'     => (int) array_sum( wp_list_pluck( (array) $ix['counts'], 'faq' ) ),
+		'drafts'    => (int) array_sum( wp_list_pluck( (array) $ix['counts'], 'drafts' ) ),
+		'questions' => (int) array_sum( wp_list_pluck( (array) $ix['rows'], 'shown' ) ), // questions shown on pages: with the drafts, the total the widget's bar is out of
 	);
 }
 

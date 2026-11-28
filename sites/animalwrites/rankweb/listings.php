@@ -25,12 +25,47 @@ add_filter(
 		$words = array(
 			'dir_adjective'      => 'Animal ',
 			'dir_adjective_long' => 'Animal Welfare ',
+			'dir_contact_lead'   => 'Rescue and ',
+			'dir_org_plural'     => 'NGOs',
+			'dir_org_singular'   => 'NGO',
+			'dir_title_types_long'  => 'NGOs Shelters and Vets',
+			'dir_title_types_short' => 'NGOs and Vets',
+			'dir_desc_place'     => 'NGOs, rescue groups, shelters, Gaushalas and vets in %2$s, %3$s. Phone, address and services of each.',
+			'dir_desc_state'     => 'NGOs, shelters, rescuers, Gaushalas and government vets in %2$s, district by district. Phone, address and services.',
 		);
 		return $words[ $key ] ?? $text;
 	},
 	10,
 	2
 );
+
+// The Directory's listing types as titles and sentences name them (moved out of RankWeb 2.4.x titles.php and helpers.php).
+add_filter(
+	'rankweb_listing_type_short_names',
+	fn() => array(
+		'animal-welfare-organisation' => 'NGOs',
+		'gaushala'                    => 'Gaushalas',
+		'abc-centre'                  => 'ABC Centres',
+		'wildlife-rescue'             => 'Wildlife Rescuers',
+		'veterinary'                  => 'Vets',
+	)
+);
+add_filter(
+	'rankweb_listing_type_plurals',
+	fn() => array(
+		'veterinary'             => 'veterinary hospitals and dispensaries',
+		'veterinary-office'      => 'government veterinary offices',
+		'mobile-veterinary-unit' => 'mobile veterinary units',
+		'wildlife-rescue'        => 'wildlife rescue groups',
+		'emergency-rescue'       => 'emergency rescue groups',
+		'legal-aid'              => 'legal aid groups',
+	)
+);
+add_filter( 'rankweb_proper_words', fn() => array( 'gaushala' ) );
+add_filter( 'rankweb_org_schema_type', fn() => 'NGO' );
+add_filter( 'rankweb_official_host_suffixes', fn() => array( 'gov.in', 'nic.in' ) );
+add_filter( 'rankweb_official_host_fragments', fn() => array( 'supreme-court-judgments' ) );
+add_filter( 'rankweb_title_stop_words', fn( $w ) => array_merge( (array) $w, array( 'india' ) ) );
 
 // Title shapes of a ?state= or ?publisher= view (RankWeb 2.3.7: AW_FILTERED_PLACE_TITLE_WORDS).
 add_filter(

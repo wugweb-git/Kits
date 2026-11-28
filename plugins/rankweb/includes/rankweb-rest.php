@@ -739,6 +739,6 @@ function rankweb_services(): array {
 					),
 				),
 			'note'     => __( 'Read only: RankWeb changes nothing in Rank Math from here. No key is stored.', 'rankweb' ),
-		),
+		) + ( function_exists( 'rankweb_rm_row' ) ? array( 'card' => rankweb_rm_row() ) : array() ),
 	);
 }

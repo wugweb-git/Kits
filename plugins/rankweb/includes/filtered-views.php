@@ -10,7 +10,7 @@
  * - Several filters at once (?category_name=a&state=b) or several values (?tag=a,b) are noindex: the combinations
  *   would multiply without end. A parameter the hub does not filter by is noindex too.
  * - ?state= and ?publisher= (one value) follow the ?category_name= rule (16 Oct 2026): from 3 items their own title
- *   ("Animal Welfare News from Kerala", "Animal Welfare News from LiveLaw"), description, breadcrumb step,
+ *   ("{Topic} News from {State}", "{Topic} News from {Publisher}"), description, breadcrumb step,
  *   self-canonical and filtered-sitemap.xml entry; fewer, noindex. They had the hub's own title before, so each one
  *   duplicated it.
  * - A view kept out of the index has the section page (without filters) as its canonical URL (owner, 17 Oct 2026).
@@ -97,7 +97,7 @@ function rankweb_seo_filter_params() {
  *
  * @param string $type Post type of the hub.
  * @param string $key  category_name|tag.
- * @param string $slug Term slug (for the Directory, a listing type such as "veterinary" too).
+ * @param string $slug Term slug (for the Directory, a listing type slug too).
  * @return int
  */
 function rankweb_seo_filtered_count( $type, $key, $slug ) {
@@ -200,7 +200,7 @@ function rankweb_seo_filtered_named() {
 }
 
 /**
- * "Wildlife News from India – {Site}": the longest shape that fits 60 characters, skipping shapes that repeat a
+ * "{Topic} News from {Country} – {Site}": the longest shape that fits 60 characters, skipping shapes that repeat a
  * word of the category name ("Laws and Rules Laws and Court Orders").
  */
 function rankweb_seo_filtered_title() {
@@ -223,7 +223,7 @@ function rankweb_seo_filtered_title() {
 		return rankweb_seo_title_with_page( rankweb_seo_fit( $tries, 60 - mb_strlen( rankweb_seo_page_suffix() ) ) );
 	}
 	$what = array();
-	$words = fn( $t ) => array_diff( preg_split( '/\W+/u', mb_strtolower( $t ), -1, PREG_SPLIT_NO_EMPTY ), array( 'and', 'in', 'on', 'of', 'the', 'from', 'india' ) );
+	$words = fn( $t ) => array_diff( preg_split( '/\W+/u', mb_strtolower( $t ), -1, PREG_SPLIT_NO_EMPTY ), array_merge( array( 'and', 'in', 'on', 'of', 'the', 'from' ), array_map( 'strval', (array) apply_filters( 'rankweb_title_stop_words', array() ) ) ) );
 	$all   = RANKWEB_FILTERED_TITLE_WORDS[ $v['type'] ] ?? array( '%s' );
 	foreach ( $all as $shape ) {
 		if ( ! array_intersect( $words( $name ), $words( str_replace( '%s', '', $shape ) ) ) ) {
@@ -242,7 +242,7 @@ function rankweb_seo_filtered_title() {
 	return rankweb_seo_title_with_page( rankweb_seo_fit( $tries, $room ) );
 }
 
-/** "199 stories on wildlife. Animal-welfare news from across India, summarised with a link to every source." */
+/** "199 stories on {topic}. {Subject} news from across {country}, summarised with a link to every source." */
 function rankweb_seo_filtered_description() {
 	$v = rankweb_seo_filtered_view();
 	if ( ! rankweb_seo_filtered_named() ) {

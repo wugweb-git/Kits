@@ -60,7 +60,7 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'canonical' ),
 			'desc'   => 'Canonical addresses Rank Math cannot work out: hub pages, Directory places, filtered lists.',
 			'fields' => array(
-				'RANKWEB_FILTER_PARAMS' => array( 'type' => 'list', 'label' => 'Filter parameters', 'help' => 'Query parameters that make a filtered list. One per line.', 'default' => array( 'tag', 'state', 'district', 'q', 'category_name', 'verified', 'gov', 'sort', 'publisher', 'court', 'issuer' ) ),
+				'RANKWEB_FILTER_PARAMS' => array( 'type' => 'list', 'label' => 'Filter parameters', 'help' => 'Query parameters that make a filtered list. One per line.', 'default' => array( 'tag', 'q', 'category_name', 'sort' ) ),
 			),
 		),
 		'robots' => array(
@@ -178,12 +178,7 @@ function rankweb_seo_modules(): array {
 				'RANKWEB_FAQ_MIN_GUIDE' => array( 'type' => 'int', 'label' => 'Fewest questions on a post (Resources guides)', 'help' => '', 'default' => 2 ),
 				'RANKWEB_FAQ_MAX' => array( 'type' => 'int', 'label' => 'Most questions shown', 'help' => '', 'default' => 6 ),
 				'RANKWEB_FAQ_WORDS' => array( 'type' => 'int', 'label' => 'Longest answer (words)', 'help' => 'Longer answers are flagged by the checks.', 'default' => 50 ),
-				'RANKWEB_FAQ_HUBS' => array( 'type' => 'map', 'label' => 'Pages with a subject in the FAQ heading', 'help' => 'One per line: page slug | subject (the heading: "Questions about <subject>"). Their FAQ sits under the list, wide. Other pages: the page title.', 'default' => array(
-						'directory'     => 'the Directory',
-						'volunteer'     => 'volunteering',
-						'claim'         => 'claiming a listing',
-						'opportunities' => 'Opportunities',
-					) ),
+				'RANKWEB_FAQ_HUBS' => array( 'type' => 'map', 'label' => 'Pages with a subject in the FAQ heading', 'help' => 'One per line: page slug | subject (the heading: "Questions about <subject>"). Their FAQ sits under the list, wide. Other pages: the page title.', 'default' => array() ),
 			),
 		),
 		'rank-math-schema' => array(
@@ -234,7 +229,7 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'focus-keywords' ),
 			'desc'   => 'Listings get their name as focus keyword; the workers\' job fills the rest through the site\'s API.',
 			'fields' => array(
-				'RANKWEB_SEO_GENERIC_WORDS' => array( 'type' => 'list', 'label' => 'Words that alone make no keyword', 'help' => 'One per line.', 'default' => array( 'save', 'help', 'news', 'care', 'update', 'updates', 'issue', 'case', 'story' ) ),
+				'RANKWEB_SEO_GENERIC_WORDS' => array( 'type' => 'list', 'label' => 'Words that alone make no keyword', 'help' => 'One per line.', 'default' => array() ),
 			),
 		),
 		'health' => array(
@@ -251,7 +246,7 @@ function rankweb_seo_modules(): array {
 			'files'  => array( 'llms' ),
 			'desc'   => 'llms.txt order, descriptions and the Directory section (Rank Math writes the file).',
 			'fields' => array(
-				'RANKWEB_LLMS_PAGE_ORDER' => array( 'type' => 'list', 'label' => 'Page order', 'help' => 'Page slugs in order, one per line; "/" is the home page.', 'default' => array( '', 'news', 'library', 'resources', 'directory', 'opportunities', 'campaigns', 'press-coverage', 'categories', 'about', 'editorial-policy', 'corrections', 'contact', 'privacy-policy', 'terms', 'disclaimer', 'volunteer', 'claim' ) ),
+				'RANKWEB_LLMS_PAGE_ORDER' => array( 'type' => 'list', 'label' => 'Page order', 'help' => 'Page slugs in order, one per line; "/" is the home page.', 'default' => array( '', 'about', 'contact', 'privacy-policy', 'terms' ) ),
 				'RANKWEB_LLMS_GUIDE_TYPES' => array( 'type' => 'list', 'label' => 'Guide tags', 'help' => 'Tags whose Resources items are listed as guides. One per line.', 'default' => array( 'guide', 'faq' ) ),
 			),
 		),

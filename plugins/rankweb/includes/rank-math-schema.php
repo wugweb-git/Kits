@@ -34,7 +34,7 @@
  * for a grant, Course for a course. A closed one, or one with no node (fostering alone, an event without a day): no
  * entry, and Rank Math's own "no schema" flag (rank_math_rich_snippet "off", as its Schema tab writes when every entry is deleted) so its list does not show the type's default JobPosting.
  * When an open Opportunity closes, the entry written here is taken back (an editor's edited entry stays). A Directory
- * listing carries the type rankweb_listing_schema() chose for that organisation: NGO, VeterinaryCare, AnimalShelter or
+ * listing carries the type rankweb_listing_schema() chose for that organisation: a more specific type or
  * GovernmentOffice, several at once when the listing is several (one entry with @type as a list, as Rank Math allows).
  *
  * @package rankweb

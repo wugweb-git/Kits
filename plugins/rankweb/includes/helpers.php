@@ -31,6 +31,37 @@ function rankweb_wording( string $key, string $default = '' ): string {
 }
 
 /**
+ * The schema.org type of an organisation the site has no more specific type for ('Organization' unless the site sets one,
+ * e.g. 'LocalBusiness', with the filter rankweb_org_schema_type).
+ */
+function rankweb_org_schema_type(): string {
+	$t = (string) apply_filters( 'rankweb_org_schema_type', 'Organization' );
+	return '' !== $t ? $t : 'Organization';
+}
+
+/**
+ * Whether a host is an official (government or court) site: it ends in one of the suffixes the site lists with the filter
+ * rankweb_official_host_suffixes (for example 'gov.xx'), or contains one of the fragments of rankweb_official_host_fragments (a
+ * court's judgment site); none by default.
+ *
+ * @param string $host Lower-case host.
+ */
+function rankweb_is_official_host( $host ): bool {
+	foreach ( (array) apply_filters( 'rankweb_official_host_suffixes', array() ) as $suffix ) {
+		$suffix = strtolower( ltrim( (string) $suffix, '.' ) );
+		if ( '' !== $suffix && ( $host === $suffix || substr( $host, -strlen( $suffix ) - 1 ) === '.' . $suffix ) ) {
+			return true;
+		}
+	}
+	foreach ( (array) apply_filters( 'rankweb_official_host_fragments', array() ) as $frag ) {
+		if ( '' !== (string) $frag && false !== strpos( $host, (string) $frag ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * The two-letter country code the site's addresses and legislation use in structured data ('' when the site sets none;
  * the properties are then left out). A site sets it with the filter rankweb_country_code.
  */
@@ -105,7 +136,7 @@ function rankweb_seo_title_with_page( $text ) {
 /**
  * A title without separators of its own (owner, 15 Oct 2026: the only separator in a search title is the " – " before
  * "{Site}"): a publisher's name appended to a headline is dropped; " | ", spaced dashes, a colon or semicolon
- * joining two parts become a space; brackets are opened ("Representative (AWBI)" → "Representative AWBI"). Hyphens
+ * joining two parts become a space; brackets are opened ("Representative (Acme)" → "Representative Acme"). Hyphens
  * inside words, times (10:30) and commas inside a headline or a number (Rs 5,000) are kept.
  *
  * @param string $text      Title.
@@ -118,7 +149,7 @@ function rankweb_seo_unseparate( $text, $publisher = '' ) {
 	if ( '' !== $publisher ) {
 		$t = preg_replace( '/\s*(?:\||:|;|\s[–—-]|[–—])\s*' . preg_quote( $publisher, '/' ) . '\.?$/iu', '', $t );
 	}
-	$t = preg_replace( '/\s*\|\s*[\p{L}\p{N}&\']+(?:\s[\p{L}\p{N}&\']+)?\s*$/u', '', $t ); // a section label after the last pipe ("… | Trending", "… | India News")
+	$t = preg_replace( '/\s*\|\s*[\p{L}\p{N}&\']+(?:\s[\p{L}\p{N}&\']+)?\s*$/u', '', $t ); // a section label after the last pipe ("… | Trending", "… | World News")
 	$t = preg_replace( '/\s*\|\s*/u', ' ', $t );
 	$t = preg_replace( '/\s+[–—-]+\s+|(?<=\p{L})\s*[–—]\s*(?=\p{L})/u', ' ', $t ); // a range such as 2025–26 stays
 	$t = preg_replace( '/(?<=\S)\s*[:;]\s+/u', ' ', $t );
@@ -369,7 +400,7 @@ unset( $rankweb_seo_hook );
  * whose directory covers one subject and country supplies them through the `rankweb_directory_scope` filter
  * (a site layer, sites/{site}/rankweb/site.php, does this).
  *
- * @param bool $long True for the longer form (" of animal welfare organisations in India"); false for the short one (" of India").
+ * @param bool $long True for the longer form (" of local organisations in the country"); false for the short one (" of the country").
  * @return string With its leading space, or ''.
  */
 function rankweb_seo_dir_scope( $long = false ) {
@@ -381,7 +412,7 @@ function rankweb_seo_branded( $text ) {
 	return $text . ' – ' . get_bloginfo( 'name' );
 }
 
-/** Words a cut title must not end on ("… rescued in", "… rabies prevention &"). */
+/** Words a cut title must not end on ("… found in", "… prevention &"). */
 const RANKWEB_SEO_DANGLING = '&|\+|and|or|but|nor|of|the|a|an|to|in|on|at|by|for|with|from|into|onto|over|under|after|before|amid|as|via|per|than|that|which|who|whose|its|their|his|her|is|are|was|were|be|has|have|had|will|can|against|between|near|about|across|during|without|within|vs|v|every|each|all|some|any|this|these|those|our|your|my|what|how|why|when|where|whether|if|not|also|so|very|more|most|such|both|says|said';
 
 /**
@@ -557,21 +588,42 @@ function rankweb_seo_item_place_names( $id ) {
 	return function_exists( 'directoryweb_item_place_names' ) ? directoryweb_item_place_names( $id ) : array( '', '' );
 }
 
-/** Plural of a listing type for a sentence: "Gaushalas" (always capitalised, owner 15 Oct 2026), "ABC centres", "veterinary dispensaries". */
+/**
+ * Words a site always writes capitalised in the middle of a sentence (a local term, a proper noun), lower case, as a list
+ * through the filter rankweb_proper_words. None by default.
+ *
+ * @return string[]
+ */
+function rankweb_seo_proper_words_list() {
+	return array_map( 'mb_strtolower', array_filter( (array) apply_filters( 'rankweb_proper_words', array() ), 'is_string' ) );
+}
+
+/** Whether a word starts with one of the site's proper words. */
+function rankweb_seo_is_proper_word( $w ) {
+	foreach ( rankweb_seo_proper_words_list() as $p ) {
+		if ( 0 === stripos( (string) $w, $p ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** Capitalises the site's proper words, as whole words, in a lower-case text. */
+function rankweb_seo_proper_words( $text ) {
+	foreach ( rankweb_seo_proper_words_list() as $p ) {
+		$text = preg_replace( '/\b' . preg_quote( $p, '/' ) . '\b/u', ucfirst( $p ), (string) $text );
+	}
+	return $text;
+}
+
+/** Plural of a listing type for a sentence: "Clinics" (always capitalised, owner 15 Oct 2026), "service centres", "local dispensaries". */
 function rankweb_seo_type_plural( $slug ) {
-	$fixed = array(
-		'veterinary'             => 'veterinary hospitals and dispensaries',
-		'veterinary-office'      => 'government veterinary offices',
-		'mobile-veterinary-unit' => 'mobile veterinary units',
-		'wildlife-rescue'        => 'wildlife rescue groups',
-		'emergency-rescue'       => 'emergency rescue groups',
-		'legal-aid'              => 'legal aid groups',
-	);
+	$fixed = (array) apply_filters( 'rankweb_listing_type_plurals', array() ); // slug => plural phrase, a site's own wording for its listing types
 	if ( isset( $fixed[ $slug ] ) ) {
 		return $fixed[ $slug ];
 	}
 	$name  = trim( preg_replace( '/\s*\(.*?\)\s*/', ' ', rankweb_seo_listing_type_name( $slug ) ) );
-	$words = array_map( fn( $w ) => preg_match( '/^[A-Z]{2,}$/', $w ) || 0 === stripos( $w, 'gaushala' ) ? ucfirst( $w ) : mb_strtolower( $w ), explode( ' ', $name ) );
+	$words = array_map( fn( $w ) => preg_match( '/^[A-Z]{2,}$/', $w ) || rankweb_seo_is_proper_word( $w ) ? ucfirst( $w ) : mb_strtolower( $w ), explode( ' ', $name ) );
 	$last  = (string) array_pop( $words );
 	if ( preg_match( '/[^aeiou]y$/', $last ) ) {
 		$last = substr( $last, 0, -1 ) . 'ies';
@@ -590,7 +642,7 @@ function rankweb_seo_top_categories( $type ) {
 	if ( false === $out ) {
 		global $wpdb;
 		$names = $wpdb->get_col( $wpdb->prepare( "SELECT t.name FROM {$wpdb->terms} t JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id AND tt.taxonomy = %s JOIN {$wpdb->term_relationships} r ON r.term_taxonomy_id = tt.term_taxonomy_id JOIN {$wpdb->posts} p ON p.ID = r.object_id AND p.post_type = %s AND p.post_status = 'publish' GROUP BY t.term_id ORDER BY COUNT(*) DESC LIMIT 4", rankweb_seo_category_tax(), $type ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$out   = array_map( fn( $n ) => implode( ' ', array_map( fn( $w ) => preg_match( '/^[A-Z]{2,}$/', $w ) || 0 === stripos( $w, 'gaushala' ) ? ucfirst( $w ) : mb_strtolower( $w ), explode( ' ', html_entity_decode( $n, ENT_QUOTES, 'UTF-8' ) ) ) ), (array) $names );
+		$out   = array_map( fn( $n ) => implode( ' ', array_map( fn( $w ) => preg_match( '/^[A-Z]{2,}$/', $w ) || rankweb_seo_is_proper_word( $w ) ? ucfirst( $w ) : mb_strtolower( $w ), explode( ' ', html_entity_decode( $n, ENT_QUOTES, 'UTF-8' ) ) ) ), (array) $names );
 		set_transient( $key, $out, 12 * HOUR_IN_SECONDS );
 	}
 	return (array) $out;

@@ -107,7 +107,7 @@ function wp_unslash( $s ) {
 	return $s;
 }
 function current_user_can( $c ) {
-	return false;
+	return ! empty( $GLOBALS['t']['can'] ) && 'manage_options' === $c;
 }
 function is_user_logged_in() {
 	return false;
@@ -575,6 +575,134 @@ rankweb_redirect_native_resume( $paused );
 $check( 1 === rankweb_redirect_native_get( $paused[0] )['active'] && 1 === rankweb_redirect_native_get( $paused[1] )['active'], 'and back on when it is restored' );
 
 $check( '/new/?a=1' === rankweb_redirect_relativise( 'https://www.example.org/new/?a=1' ) && '/' === rankweb_redirect_relativise( 'http://example.org' ) && 'https://other.test/x' === rankweb_redirect_relativise( 'https://other.test/x' ) && 'https://example.org.evil.com/x' === rankweb_redirect_relativise( 'https://example.org.evil.com/x' ), 'an address on this site becomes a path; another host (even one that starts with this one) is left alone' );
+
+/* ---------- The plain list on the Redirect tools screen (includes/redirect-list.php) ---------- */
+
+define( 'MINUTE_IN_SECONDS', 60 );
+function sanitize_key( $k ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $k ) );
+}
+function esc_html__( $s, $d = '' ) {
+	return $s;
+}
+function _n( $one, $many, $n, $d = '' ) {
+	return 1 === (int) $n ? $one : $many;
+}
+function rankweb_redirect_rest_text( $v ) {
+	return trim( (string) $v );
+}
+function get_current_user_id() {
+	return 7;
+}
+function set_transient( $k, $v, $t = 0 ) {
+	$GLOBALS['t']['transients'][ $k ] = $v;
+	return true;
+}
+function check_admin_referer( $a ) {
+	$GLOBALS['t']['nonce_checked'] = $a;
+	return 1;
+}
+function add_query_arg( $args, $url = '' ) {
+	return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $args );
+}
+function admin_url( $p = '' ) {
+	return 'https://example.org/wp-admin/' . $p;
+}
+require_once dirname( __DIR__ ) . '/includes/redirect-list.php';
+
+// The store, emptied and refilled with what the screen must show: nothing in it may be dropped or rewritten by the list.
+$GLOBALS['t']['red'] = array();
+$GLOBALS['t']['next_id'] = 1;
+$GLOBALS['wpdb']     = new T_Wpdb();
+$GLOBALS['t']['opts']['rankweb_redirect_db'] = '1';
+foreach ( range( 1, 25 ) as $i ) {
+	$save( array( 'source' => '/seed-' . $i, 'destination' => '/target-' . $i . '/' ) );
+}
+$save( array( 'source' => '^promo/(.*)$', 'match_type' => 'regex', 'destination' => '/offers/$1', 'status_code' => 302 ) );
+$save( array( 'source' => '/gone-for-good', 'destination' => '', 'status_code' => 410, 'active' => 0 ) );
+$before = $GLOBALS['t']['red'];
+
+$p1 = rankweb_redirect_native_list( array( 'per_page' => RANKWEB_REDIRECT_LIST_PER_PAGE, 'page' => 1 ) );
+$p2 = rankweb_redirect_native_list( array( 'per_page' => RANKWEB_REDIRECT_LIST_PER_PAGE, 'page' => 2 ) );
+$check( 20 === RANKWEB_REDIRECT_LIST_PER_PAGE && 27 === $p1['total'] && 20 === count( $p1['items'] ) && 7 === count( $p2['items'] ) && 2 === $p1['pages'], 'the list shows 20 to a page and every rule of the store (27)' );
+$inactive = rankweb_redirect_native_list( array( 'status' => 'inactive', 'per_page' => 20 ) );
+$check( 1 === $inactive['total'] && '/gone-for-good' === $inactive['items'][0]['source'], 'the status filter finds the one switched off' );
+$found = rankweb_redirect_native_list( array( 'search' => 'promo', 'per_page' => 20 ) );
+$check( 1 === $found['total'] && 'regex' === $found['items'][0]['match_type'] && 302 === $found['items'][0]['status_code'], 'the search finds a pattern rule by its source, with its match type and code' );
+
+$st = rankweb_redirect_list_state( array( 's' => str_repeat( 'seed', 40 ), 'status' => 'bogus', 'paged' => '-3' ) );
+$check( 100 === strlen( $st['search'] ) && 'all' === $st['status'] && 1 === $st['paged'], 'the search, filter and page are cleaned' );
+$check( 'https://example.org/wp-admin/admin.php?page=rankweb-redirects&s=a&status=active&paged=3' === rankweb_redirect_list_url( array( 'search' => 'a', 'status' => 'active', 'paged' => 3 ) ), 'the screen address keeps the search, filter and page' );
+
+$res = rankweb_redirect_list_apply( 'add', array(), array( 'source' => '/brand-new', 'destination' => '/landing/', 'status_code' => 307, 'match_type' => 'exact' ) );
+$new = rankweb_redirect_native_find( 'exact', '/brand-new' );
+$check( 'success' === $res['type'] && $new > 0 && 307 === rankweb_redirect_native_get( $new )['status_code'] && 1 === rankweb_redirect_native_get( $new )['active'], 'add: a new rule is stored, on, with the chosen code' );
+$res = rankweb_redirect_list_apply( 'add', array(), array( 'source' => '/Brand-New/', 'destination' => '/x/', 'status_code' => 301, 'match_type' => 'exact' ) );
+$check( 'error' === $res['type'] && false !== strpos( $res['message'], 'already in the list' ), 'add: a source that is in the list is refused, with the store\'s own message' );
+$res = rankweb_redirect_list_apply( 'add', array(), array( 'source' => '/ext', 'destination' => 'https://not-allowed.test/', 'status_code' => 301, 'match_type' => 'exact' ) );
+$check( 'error' === $res['type'] && false !== strpos( $res['message'], 'allowed list' ), 'add: a host that is not allowed is refused' );
+$res = rankweb_redirect_list_apply( 'add', array(), array( 'source' => '/seed-3', 'destination' => '/seed-3/', 'status_code' => 301, 'match_type' => 'exact' ) );
+$check( 'error' === $res['type'], 'add: the same source and destination is refused' );
+$res = rankweb_redirect_list_apply( 'add', array(), array( 'source' => '/bad', 'destination' => '/y/', 'status_code' => 999, 'match_type' => 'exact' ) );
+$check( 'error' === $res['type'] && false !== strpos( $res['message'], 'status code' ), 'add: a code the store does not know is refused' );
+$res = rankweb_redirect_list_apply( 'edit', array( $new ), array( 'source' => '/brand-new', 'destination' => '/landing-two/', 'status_code' => 302, 'match_type' => 'exact' ) );
+$row = rankweb_redirect_native_get( $new );
+$check( 'success' === $res['type'] && '/landing-two/' === $row['destination'] && 302 === $row['status_code'], 'edit: the rule is changed' );
+$res = rankweb_redirect_list_apply( 'edit', array( 99999 ), array( 'source' => '/z', 'destination' => '/y/' ) );
+$check( 'error' === $res['type'], 'edit: a rule that is not there is an error, not an add' );
+$res = rankweb_redirect_list_apply( 'disable', array( $new ), array() );
+$check( 'success' === $res['type'] && 0 === rankweb_redirect_native_get( $new )['active'] && '/landing-two/' === rankweb_redirect_native_get( $new )['destination'] && 0 === (int) get_option( 'rankweb_redirect_active', 0 ) - 26, 'disable: switched off, nothing else changed, the active count follows' );
+$res = rankweb_redirect_list_apply( 'edit', array( $new ), array( 'source' => '/brand-new', 'destination' => '/landing-three/', 'status_code' => 301, 'match_type' => 'exact' ) );
+$check( 'success' === $res['type'] && 0 === rankweb_redirect_native_get( $new )['active'], 'edit: a switched-off rule stays off' );
+$res = rankweb_redirect_list_apply( 'enable', array( $new ), array() );
+$check( 'success' === $res['type'] && 1 === rankweb_redirect_native_get( $new )['active'], 'enable: switched back on' );
+
+$ids = array( 1, 2, 3 );
+$res = rankweb_redirect_list_apply( 'disable', $ids, array() );
+$check( 'success' === $res['type'] && '3 redirects switched off.' === $res['message'] && 0 === rankweb_redirect_native_get( 2 )['active'], 'bulk disable counts what it did' );
+$res = rankweb_redirect_list_apply( 'enable', $ids, array() );
+$check( '3 redirects switched on.' === $res['message'] && 1 === rankweb_redirect_native_get( 3 )['active'], 'bulk enable' );
+$res = rankweb_redirect_list_apply( 'delete', array( $new, 99999 ), array() );
+$check( 'success' === $res['type'] && '1 redirect deleted.' === $res['message'] && null === rankweb_redirect_native_get( $new ), 'delete: removes the chosen rule; an id that is not there is skipped' );
+$res = rankweb_redirect_list_apply( 'delete', array(), array() );
+$check( 'error' === $res['type'], 'a bulk action with nothing selected is an error' );
+$res = rankweb_redirect_list_apply( 'explode', array( 1 ), array() );
+$check( 'error' === $res['type'] && isset( $GLOBALS['t']['red'][1] ), 'an unknown action does nothing' );
+$after = $GLOBALS['t']['red'];
+$check( $before === $after, 'after all of that the 27 original rules are byte for byte as they were' );
+
+$GLOBALS['t']['rm_on'] = true;
+$res = rankweb_redirect_list_apply( 'delete', array( 1 ), array() );
+$check( 'error' === $res['type'] && isset( $GLOBALS['t']['red'][1] ), 'with Rank Math\'s list in use the list screen changes nothing' );
+$GLOBALS['t']['rm_on'] = false;
+
+$o = rankweb_redirect_list_op( array( 'row_action' => 'delete:12', 'bulk' => 'enable', 'ids' => array( 1, 2 ) ) );
+$check( array( 'op' => 'delete', 'ids' => array( 12 ) ) === $o, 'a row\'s own button wins over the bulk menu' );
+$o = rankweb_redirect_list_op( array( 'do' => 'bulk', 'bulk' => 'disable', 'ids' => array( '4', '5' ) ) );
+$check( array( 'op' => 'disable', 'ids' => array( 4, 5 ) ) === $o, 'the bulk menu acts on the ticked rows' );
+$o = rankweb_redirect_list_op( array( 'do' => 'save', 'id' => '9' ) );
+$check( array( 'op' => 'edit', 'ids' => array( 9 ) ) === $o && 'add' === rankweb_redirect_list_op( array( 'do' => 'add' ) )['op'], 'the edit form saves one rule, the add form adds one' );
+
+// The POST handler: nonce, capability, then the change and a redirect back with the notice.
+$handler = $GLOBALS['t']['actions']['admin_post_rankweb_redirect_list'][10];
+$_POST   = array( 'do' => 'add', 'source' => '/via-post', 'destination' => '/landing/', 'status_code' => '301', 'match_type' => 'exact', 's' => 'seed', 'status' => 'active', 'paged' => '2' );
+$GLOBALS['t']['can'] = false;
+$out = $sent( $handler );
+$check( 'rankweb_redirect_list' === ( $GLOBALS['t']['nonce_checked'] ?? '' ) && 'die' === $out[0] && 403 === $out[3] && 0 === rankweb_redirect_native_find( 'exact', '/via-post' ), 'the handler checks the nonce, then refuses without manage_options, and writes nothing' );
+$GLOBALS['t']['can'] = true;
+$out = $sent( $handler );
+$check( 'redirect' === $out[0] && false !== strpos( $out[1], 'page=rankweb-redirects' ) && false !== strpos( $out[1], 's=seed' ) && false !== strpos( $out[1], 'paged=2' ) && rankweb_redirect_native_find( 'exact', '/via-post' ) > 0, 'with it, the change is made and it goes back to the same search, filter and page' );
+$check( 'success' === $GLOBALS['t']['transients']['rankweb_redirect_list_notice_7']['type'], 'and the notice waits for the next page' );
+$_POST = array( 'row_action' => 'edit:' . rankweb_redirect_native_find( 'exact', '/via-post' ) );
+$out   = $sent( $handler );
+$check( false !== strpos( $out[1], 'edit=' ) && 'success' === $GLOBALS['t']['transients']['rankweb_redirect_list_notice_7']['type'], 'the Edit button only opens the form (writes nothing)' );
+$_POST = array( 'do' => 'save', 'id' => (string) rankweb_redirect_native_find( 'exact', '/via-post' ), 'source' => '/via-post', 'destination' => '', 'status_code' => '301', 'match_type' => 'exact' );
+$out   = $sent( $handler );
+$check( false !== strpos( $out[1], 'edit=' ) && 'error' === $GLOBALS['t']['transients']['rankweb_redirect_list_notice_7']['type'], 'a failed edit goes back to the form with the error' );
+rankweb_redirect_native_delete( rankweb_redirect_native_find( 'exact', '/via-post' ) );
+$GLOBALS['t']['can'] = false;
+$_POST = array();
+$check( $before === array_intersect_key( $GLOBALS['t']['red'], $before ) && 27 === count( $GLOBALS['t']['red'] ), 'the test redirects are gone and the 27 original rules are still there' );
 
 $rm = function ( string $d ) use ( &$rm ): void {
 	foreach ( (array) glob( $d . '/*' ) as $f ) {

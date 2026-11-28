@@ -38,10 +38,32 @@ if ( ! function_exists( 'submit_button' ) ) {
 	}
 }
 
+if ( ! function_exists( 'esc_attr__' ) ) {
+	function esc_attr__( $t ) {
+		return htmlspecialchars( (string) $t, ENT_QUOTES );
+	}
+}
+foreach ( array( 'wp_register_style', 'wp_enqueue_style', 'wp_add_inline_style' ) as $rw_fn ) {
+	if ( ! function_exists( $rw_fn ) ) {
+		eval( 'function ' . $rw_fn . '() { return true; }' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- style stand-ins
+	}
+}
+if ( ! function_exists( 'wp_admin_notice' ) ) {
+	function wp_admin_notice( $message, $args = array() ) {
+		echo '<div class="notice">' . $message . '</div>';
+	}
+}
+if ( ! function_exists( 'wp_kses_post' ) ) {
+	function wp_kses_post( $t ) {
+		return $t;
+	}
+}
+
 /** A stand-in for $wpdb: Rank Math's redirections and 404 tables. */
 class RW_Redirect_Wpdb {
 	public $prefix = 'wp_';
 	public function prepare( $q, ...$args ) {
+		$args = is_array( $args[0] ?? null ) ? $args[0] : $args;
 		return vsprintf( str_replace( array( '%i', '%s', '%d' ), '%s', $q ), $args );
 	}
 	public function get_var( $sql ) {
@@ -274,6 +296,58 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( '/lost,5,', rankweb_redirect_404_csv() );
 		$GLOBALS['rw_rm_on'] = true;
 		$this->assertSame( 'rankmath', rankweb_redirect_404_rows( 100 )['store'], 'Rank Math on: its own log again' );
+	}
+
+	/* ---------- The plain list ---------- */
+
+	private function list_html(): string {
+		ob_start();
+		rankweb_redirect_list_render();
+		return (string) ob_get_clean();
+	}
+
+	public function testWithoutRankMathTheListHasItsFormsAndPostsToAdminPostWithANonce(): void {
+		$GLOBALS['rw_rm_on'] = false;
+		$_GET                = array();
+		$html                = $this->list_html();
+		$this->assertStringContainsString( 'name="action" value="rankweb_redirect_list"', $html );
+		$this->assertStringContainsString( 'value="rankweb_redirect_list"', $html, 'the nonce field of the form' );
+		$this->assertStringContainsString( 'admin-post.php', $html );
+		$this->assertStringContainsString( 'Add redirect', $html );
+		$this->assertStringContainsString( 'name="source"', $html );
+		$this->assertStringContainsString( 'name="destination"', $html );
+		$this->assertStringContainsString( '<option value="410"', $html, 'every code the store accepts is offered' );
+		$this->assertStringContainsString( 'name="bulk"', $html );
+		$this->assertStringContainsString( 'name="s"', $html, 'the search box' );
+		$this->assertStringContainsString( 'name="status"', $html, 'the status filter' );
+		$this->assertStringContainsString( 'No redirects found.', $html );
+		$this->assertStringNotContainsString( 'Open Rank Math redirections', $html );
+		$this->assertStringNotContainsString( 'Kits Core', $html );
+	}
+
+	public function testWithRankMathTheListGivesWayToAButtonToRankMath(): void {
+		$GLOBALS['rw_rm_on'] = true;
+		$html                = $this->list_html();
+		$this->assertStringContainsString( 'class="button button-primary"', $html );
+		$this->assertStringContainsString( 'page=rank-math-redirections', $html );
+		$this->assertStringContainsString( 'Open Rank Math redirections', $html );
+		$this->assertStringNotContainsString( 'rankweb_redirect_list', $html, 'no form: Rank Math\'s list is not edited here' );
+		$res = rankweb_redirect_list_apply( 'delete', array( 1 ), array() );
+		$this->assertSame( 'error', $res['type'], 'and the handler refuses to change anything' );
+		ob_start();
+		rankweb_redirect_tools_body();
+		$body = (string) ob_get_clean();
+		$this->assertStringContainsString( 'Using Rank Math', $body, 'today\'s note is still there' );
+		$this->assertStringContainsString( 'Open Rank Math redirections', $body );
+	}
+
+	public function testTheListScreenIsForAdministratorsOnly(): void {
+		$GLOBALS['rw_rm_on'] = false;
+		$src                 = (string) file_get_contents( dirname( __DIR__ ) . '/includes/redirect-list.php' );
+		$this->assertTrue( false !== strpos( $src, "check_admin_referer( 'rankweb_redirect_list' )" ) );
+		$this->assertTrue( false !== strpos( $src, "current_user_can( 'manage_options' )" ) );
+		$this->assertTrue( false !== strpos( $src, 'wp_safe_redirect' ) );
+		$this->assertTrue( false === strpos( $src, 'Kits Core' ) );
 	}
 
 	public function testEveryRouteChecksItsOwnArguments(): void {

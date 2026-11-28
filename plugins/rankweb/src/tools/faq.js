@@ -98,7 +98,7 @@ function BoxOn( { types, can, onSaved, setMsg } ) {
 										} ) );
 									} }
 								/>{ ' ' }
-								{ t.label } <code>{ t.slug }</code>
+								{ t.label }
 							</label>
 						) ) }
 				</fieldset>
@@ -340,19 +340,6 @@ export function Faq() {
 					<SectionCard
 						id="faq-counts"
 						title={ __( 'Counts', 'rankweb' ) }
-						description={ sprintf(
-							/* translators: %s: date and time. */
-							__( 'Counted %s.', 'rankweb' ),
-							data.atText
-						) }
-						actions={
-							<Button
-								busy={ busy }
-								onClick={ () => post( 'faq/recount', {} ) }
-							>
-								{ __( 'Recount', 'rankweb' ) }
-							</Button>
-						}
 					>
 						<RefTable
 							caption={ __( 'FAQ counts by type', 'rankweb' ) }

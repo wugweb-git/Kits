@@ -26,8 +26,6 @@ import {
 	Notice,
 	RefTable,
 	SectionCard,
-	ServiceList,
-	ServiceRow,
 	SettingsBlock,
 	SettingsGroup,
 	Switch,
@@ -1032,6 +1030,73 @@ function Group( { group, onSaved, onDirty } ) {
 	);
 }
 
+/**
+ * The Rank Math card: icon, name, provider line, status and one button at the right. No link text.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.s        Service from rankweb/v1/services (with its card).
+ * @param {Function} props.onChange ( card ) after Connect or Disconnect.
+ */
+function RankMathRow( { s, onChange } ) {
+	const [ busy, setBusy ] = useState( false );
+	const [ err, setErr ] = useState( '' );
+	const c = s.card;
+	if ( ! c ) {
+		return null;
+	}
+	const press = () => {
+		const b = c.button;
+		if ( [ 'connect', 'disconnect' ].includes( b.kind ) ) {
+			setBusy( true );
+			setErr( '' );
+			apiFetch( {
+				path: path( `services/rank-math/${ b.kind }` ),
+				method: 'POST',
+			} )
+				.then( ( r ) => onChange( r.row ) )
+				.catch( ( e ) => setErr( e.message || String( e ) ) )
+				.finally( () => setBusy( false ) );
+		} else if ( b.href ) {
+			window.location.assign( b.href );
+		}
+	};
+	return (
+		<li className="rw-conn">
+			<img
+				className="rw-conn__icon"
+				src={ c.icon }
+				alt=""
+				width="36"
+				height="36"
+			/>
+			<div className="rw-conn__main">
+				<strong>{ s.name }</strong>
+				<span className="rw-conn__meta">
+					{ c.provider } · { s.summary }
+				</span>
+				{ ( c.note || err ) && (
+					<span className="rw-conn__meta">{ err || c.note }</span>
+				) }
+			</div>
+			<span className={ `rw-status rw-status--${ c.tone || 'none' }` }>
+				{ c.status }
+			</span>
+			{ c.button && (
+				<Button
+					variant={
+						'disconnect' === c.button.kind ? 'secondary' : 'primary'
+					}
+					busy={ busy }
+					disabled={ busy }
+					onClick={ press }
+				>
+					{ c.button.label }
+				</Button>
+			) }
+		</li>
+	);
+}
+
 function Services() {
 	const [ list, setList ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -1062,39 +1127,23 @@ function Services() {
 				'rankweb'
 			) }
 		>
-			<ServiceList label={ __( 'Connected services', 'rankweb' ) }>
+			<ul className="rw-conn-list">
 				{ list.map( ( s ) => (
-					<ServiceRow
+					<RankMathRow
 						key={ s.slug }
-						name={ s.name }
-						status={ s.status }
-						tone={ s.tone }
-						summary={ s.summary }
-					>
-						<ul className="kits-shell-list">
-							{ s.features.map( ( f ) => (
-								<li key={ f.label }>
-									{ f.label }:{ ' ' }
-									<strong>
-										{ f.on
-											? __( 'On', 'rankweb' )
-											: __( 'Off', 'rankweb' ) }
-									</strong>
-								</li>
-							) ) }
-						</ul>
-						<p>
-							{ s.links.map( ( l, i ) => (
-								<span key={ l.url }>
-									{ i > 0 && ' · ' }
-									<a href={ l.url }>{ l.label }</a>
-								</span>
-							) ) }
-						</p>
-						<p className="kits-shell-field__help">{ s.note }</p>
-					</ServiceRow>
+						s={ s }
+						onChange={ ( card ) =>
+							setList( ( l ) =>
+								l.map( ( x ) =>
+									x.slug === s.slug
+										? { ...x, card }
+										: x
+								)
+							)
+						}
+					/>
 				) ) }
-			</ServiceList>
+			</ul>
 		</SectionCard>
 	);
 }

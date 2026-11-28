@@ -84,7 +84,11 @@ function rankweb_native_screen( string $screen, string $title ): void {
 			}
 			break;
 		case 'insights':
-			echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are part of InsightWeb. Install and activate InsightWeb to see them here.', 'rankweb' ) . '</p>';
+			if ( defined( 'INSIGHTWEB_DIR' ) ) {
+				echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are in InsightWeb.', 'rankweb' ) . '</p><p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=insightweb' ) ) . '">' . esc_html__( 'Open InsightWeb', 'rankweb' ) . '</a></p>';
+			} else {
+				echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are part of InsightWeb. Install and activate InsightWeb to see them here.', 'rankweb' ) . '</p>';
+			}
 			break;
 		default:
 			rankweb_native_overview();
@@ -141,6 +145,9 @@ function rankweb_native_settings( bool $modules_only ): void {
 		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'rankweb' ) . '</p></div>';
 	}
 	if ( ! $modules_only ) {
+		if ( function_exists( 'rankweb_rm_card_html' ) ) {
+			echo rankweb_rm_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+		}
 		rankweb_native_nav_style();
 		echo '<nav class="nav-tab-wrapper rankweb-native-nav" style="margin-bottom:16px">';
 		foreach ( $tabs as $k => $t ) {

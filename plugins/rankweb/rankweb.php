@@ -44,6 +44,7 @@ require_once RANKWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View 
 if ( file_exists( RANKWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once RANKWEB_DIR . 'includes/registry-updates.php';
 }
+require_once RANKWEB_DIR . 'includes/rankweb-rankmath-card.php'; // the Rank Math connection card: icon, status, Connect / Disconnect
 require_once RANKWEB_DIR . 'includes/kits-hub.php'; // a tab and a status row in the Kits admin, when Kits Core is loaded.
 require_once RANKWEB_DIR . 'includes/breadcrumbs-render.php'; // the visible trail above the page title, with or without Rank Math and the Breadcrumbs module.
 require_once RANKWEB_DIR . 'includes/media-autofill.php'; // new image uploads: empty name, alt, caption, description, image context and keyphrase filled, with or without Rank Math.
@@ -66,8 +67,8 @@ add_action(
 		require_once RANKWEB_DIR . 'includes/legacy-slugs.php'; // the old aw-seo-* screen addresses open the new ones (always loaded, whatever modules are off)
 		$off = rankweb_seo_files_off();
 		foreach ( array( 'helpers', 'overview', 'faq', 'hub-fallbacks', 'titles', 'canonical', 'filtered-views', 'robots', 'schema', 'rank-math-schema', 'opengraph', 'standalone-head', 'sitemap', 'redirects', 'breadcrumbs', 'focus-keywords', 'health', 'llms', 'markdown', 'analysis', 'content-advice', 'internal-links', 'link-audit', 'link-anchors', 'silos', 'video', 'schema-custom', 'schema-gallery', 'site-tags', 'bulk-edit', 'bulk-csv', 'media-seo', 'redirect-tools', 'transport', 'speed', 'speed-pipeline', 'webp-convert', 'social', 'term-seo', 'user-seo', 'primary-term', 'agent-tools', 'rankweb-dashboard', 'rankweb-widget', 'rankweb-rest', 'rankweb-ui', 'rankweb-native-admin', 'rankweb-modules', 'help-tab' ) as $file ) {
-			if ( 'rank-math-schema' === $file && ! rankweb_seo_extras_rank_math() ) {
-				continue; // Rank Math schema bridge is only loaded when Rank Math is active.
+			if ( 'rank-math-schema' === $file && ( ! rankweb_seo_extras_rank_math() || ! rankweb_rm_enabled() ) ) {
+				continue; // Rank Math schema bridge is only loaded when Rank Math is active and the card says Connected.
 			}
 			if ( ! in_array( $file, $off, true ) ) { // a module switched off in RankWeb → Settings is not loaded
 				require_once RANKWEB_DIR . 'includes/' . $file . '.php';

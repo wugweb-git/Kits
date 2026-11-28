@@ -3,7 +3,8 @@
  * RankWeb's WordPress dashboard box: the same counts as RankWeb → Dashboard, read from the stored count (never counted
  * while the dashboard loads), grouped by what RankWeb does. Every number is a stored one: the hourly count
  * (rankweb_health), the last link audit, the redirect rule count, the hourly sitemap and file check. Stat cards and the
- * small bar chart from Kits Core when it is active, a plain list when not.
+ * small bar chart come from the plugin's own renderer (rankweb-dash.php), so the box looks the same with or without
+ * Kits Core.
  *
  * @package rankweb
  */
@@ -11,6 +12,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/rankweb-dash.php';
 
 /**
  * The box's numbers as groups of rows (pure: formatting only, nothing is read or counted here).
@@ -30,38 +33,47 @@ if ( ! defined( 'ABSPATH' ) ) {
 function rankweb_widget_kpis( array $d ): array {
 	$n    = (array) ( $d['numbers'] ?? array() );
 	$u    = (array) ( $d['urls'] ?? array() );
-	$row  = static fn( string $label, $v, string $href, string $tone = '' ): array => array(
-		'label' => $label,
-		'value' => number_format_i18n( (int) $v ),
-		'href'  => $href,
-		'tone'  => $tone,
-	);
+	$t    = (array) ( $d['totals'] ?? array() );
+	// A row; with a total (from the stored counts) it also carries 'count' and 'total' so the box can draw it as a bar.
+	$row  = static function ( string $label, $v, string $href, string $tone = '', $total = null ): array {
+		$r = array(
+			'label' => $label,
+			'value' => number_format_i18n( (int) $v ),
+			'href'  => $href,
+			'tone'  => $tone,
+		);
+		if ( null !== $total && (int) $total > 0 ) {
+			$r['count'] = (int) $v;
+			$r['total'] = max( (int) $total, (int) $v );
+		}
+		return $r;
+	};
 	$warn = static fn( $v ): string => (int) $v > 0 ? 'warn' : '';
 	$out  = array();
 
 	$rows = array();
 	foreach ( array( 'titles' => __( 'Missing a title', 'rankweb' ), 'descs' => __( 'Missing a description', 'rankweb' ), 'focus' => __( 'Missing a focus keyword', 'rankweb' ) ) as $k => $label ) {
-		$rows[] = $row( $label, $n[ $k ] ?? 0, (string) ( $u['dashboard'] ?? '' ), $warn( $n[ $k ] ?? 0 ) );
+		$rows[] = $row( $label, $n[ $k ] ?? 0, (string) ( $u['dashboard'] ?? '' ), $warn( $n[ $k ] ?? 0 ), $t['items'] ?? null );
 	}
 	if ( isset( $n['schema'] ) ) {
-		$rows[] = $row( __( 'Schema gaps', 'rankweb' ), $n['schema'], (string) ( $u['dashboard'] ?? '' ), $warn( $n['schema'] ) );
+		$rows[] = $row( __( 'Schema gaps', 'rankweb' ), $n['schema'], (string) ( $u['dashboard'] ?? '' ), $warn( $n['schema'] ), $t['items'] ?? null );
 	}
 	if ( isset( $n['noindex'] ) ) {
-		$rows[] = $row( __( 'Kept out of search', 'rankweb' ), $n['noindex'], (string) ( $u['settings'] ?? '' ) );
+		$rows[] = $row( __( 'Kept out of search', 'rankweb' ), $n['noindex'], (string) ( $u['settings'] ?? '' ), '', $t['items'] ?? null );
 	}
 	$out[] = array( 'heading' => __( 'Titles, descriptions and schema', 'rankweb' ), 'rows' => $rows );
 
 	$links = $d['links'] ?? null;
 	$rows  = array();
 	if ( is_array( $links ) && ! empty( $links['at'] ) ) {
-		$rows[] = $row( __( 'Orphan pages', 'rankweb' ), $links['orphan'] ?? 0, (string) ( $u['links'] ?? '' ), $warn( $links['orphan'] ?? 0 ) );
-		$rows[] = $row( __( 'Broken internal links', 'rankweb' ), $links['broken'] ?? 0, (string) ( $u['links'] ?? '' ), $warn( $links['broken'] ?? 0 ) );
+		$rows[] = $row( __( 'Orphan pages', 'rankweb' ), $links['orphan'] ?? 0, (string) ( $u['links'] ?? '' ), $warn( $links['orphan'] ?? 0 ), $t['links'] ?? null );
+		$rows[] = $row( __( 'Broken internal links', 'rankweb' ), $links['broken'] ?? 0, (string) ( $u['links'] ?? '' ), $warn( $links['broken'] ?? 0 ), $t['links'] ?? null );
 	}
 	$out[] = array( 'heading' => __( 'Internal links', 'rankweb' ), 'rows' => $rows );
 
 	$rows = array();
 	if ( isset( $d['faq_drafts'] ) ) {
-		$rows[] = $row( __( 'Questions waiting for approval', 'rankweb' ), $d['faq_drafts'], (string) ( $u['faq'] ?? '' ) );
+		$rows[] = $row( __( 'Questions waiting for approval', 'rankweb' ), $d['faq_drafts'], (string) ( $u['faq'] ?? '' ), '', $t['faq'] ?? null );
 	}
 	$out[] = array( 'heading' => __( 'FAQ', 'rankweb' ), 'rows' => $rows );
 
@@ -75,6 +87,14 @@ function rankweb_widget_kpis( array $d ): array {
 	}
 	if ( isset( $r['log404'] ) ) {
 		$rows[] = $row( __( 'Missing pages logged', 'rankweb' ), $r['log404'], (string) ( $u['redirects'] ?? '' ) );
+	}
+	$rmax = max( 1, (int) ( $r['active'] ?? 0 ), (int) ( $r['hits'] ?? 0 ), (int) ( $r['log404'] ?? 0 ) );
+	foreach ( $rows as $i => $rr ) { // three different things, so the bars are drawn against the largest of them (no "of")
+		$rows[ $i ] += array(
+			'count'    => (int) preg_replace( '/\D/', '', (string) $rr['value'] ),
+			'total'    => $rmax,
+			'relative' => true,
+		);
 	}
 	$out[] = array( 'heading' => __( 'Redirects', 'rankweb' ), 'rows' => $rows );
 
@@ -128,8 +148,10 @@ function rankweb_widget_gather( array $c ): array {
 		),
 	);
 	if ( isset( $c['faq']['on'] ) && $c['faq']['on'] ) {
-		$d['faq_drafts'] = (int) ( $c['faq']['drafts'] ?? 0 );
+		$d['faq_drafts']       = (int) ( $c['faq']['drafts'] ?? 0 );
+		$d['totals']['faq']    = (int) ( $c['faq']['questions'] ?? 0 ) + (int) ( $c['faq']['drafts'] ?? 0 ); // every question: shown plus waiting
 	}
+	$d['totals']['items'] = (int) array_sum( (array) ( $c['items'] ?? array() ) ); // published items, from the hourly count
 	if ( function_exists( 'rankweb_link_audit_summary' ) ) {
 		$la         = rankweb_link_audit_summary();
 		$by         = (array) $la['by'];
@@ -139,6 +161,7 @@ function rankweb_widget_gather( array $c ): array {
 			'broken'  => (int) ( $by['broken'] ?? 0 ),
 			'flagged' => (int) $la['flagged'],
 		);
+		$d['totals']['links'] = (int) $la['items']; // pages the last audit went through
 	}
 	if ( function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) { // with Rank Math's list the rules are Rank Math's: not counted here
 		$d['redirects'] = array(
@@ -180,23 +203,26 @@ add_action(
 					$d      = rankweb_widget_gather( $c );
 					$groups = rankweb_widget_kpis( $d );
 					foreach ( $groups as $g ) {
-						echo '<h3 class="aw-dash-heading">' . esc_html( $g['heading'] ) . '</h3>';
-						if ( function_exists( 'kits_dash_cards' ) ) {
-							echo kits_dash_cards( $g['rows'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-						} else {
-							echo '<ul>';
-							foreach ( $g['rows'] as $r ) {
-								echo '<li>' . esc_html( $r['label'] . ': ' . $r['value'] ) . '</li>';
-							}
-							echo '</ul>';
+						echo '<h3 class="rankweb-dash-heading">' . esc_html( $g['heading'] ) . '</h3>';
+						$bars  = array_values( array_filter( $g['rows'], static fn( array $r ): bool => isset( $r['total'] ) ) );
+						$cards = array_values( array_filter( $g['rows'], static fn( array $r ): bool => ! isset( $r['total'] ) ) );
+						if ( $bars ) {
+							echo rankweb_dash_meters( $bars ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+						}
+						if ( $cards ) {
+							echo rankweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 						}
 					}
+					if ( ! empty( $c['at'] ) ) {
+						/* translators: %s: time of the last hourly count, e.g. 2:05 pm. */
+						echo '<p class="description rankweb-dash-source">' . esc_html( sprintf( __( 'From the hourly count, updated %s', 'rankweb' ), wp_date( 'g:i a', (int) $c['at'] ) ) ) . '</p>';
+					}
 					$trend = rankweb_widget_trend( (array) get_option( defined( 'RANKWEB_HEALTH_LOG' ) ? RANKWEB_HEALTH_LOG : 'rankweb_health_log', array() ) );
-					if ( $trend && function_exists( 'kits_dash_bars' ) ) {
-						echo kits_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+					if ( $trend ) {
+						echo rankweb_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 					}
 				}
-				echo '<p><a href="' . esc_url( function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) . '">' . esc_html__( 'Open RankWeb', 'rankweb' ) . '</a></p>';
+				echo '<p class="rankweb-dash-actions"><a class="button" href="' . esc_url( function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) . '">' . esc_html__( 'Open RankWeb', 'rankweb' ) . '</a></p>';
 			}
 		);
 	},

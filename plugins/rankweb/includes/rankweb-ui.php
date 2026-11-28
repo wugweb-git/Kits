@@ -125,6 +125,52 @@ function rankweb_ui_tools(): array {
 	return $tools;
 }
 
+/**
+ * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen. More from Kits is always
+ * last (more-from-kits.php).
+ *
+ * @param string $screen The open screen's slug ('' when none of them is open).
+ * @return array [ { slug, label, url, current } ].
+ */
+function rankweb_ui_tabs( string $screen ): array {
+	$tabs = array(
+		array(
+			'slug'    => 'dashboard',
+			'label'   => __( 'Dashboard', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'dashboard' ),
+			'current' => 'dashboard' === $screen,
+		),
+		array(
+			'slug'    => 'insights',
+			'label'   => __( 'Insights', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'insights' ),
+			'current' => 'insights' === $screen,
+		),
+		array(
+			'slug'    => 'modules',
+			'label'   => __( 'Modules', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'modules' ),
+			'current' => 'modules' === $screen,
+		),
+		array(
+			'slug'    => 'faq',
+			'label'   => __( 'FAQ', 'rankweb' ),
+			'url'     => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
+			'current' => 'faq' === $screen,
+		),
+	);
+	// No Search Insights tab: it is InsightWeb's, with its own menu (owner, 11 Nov 2026).
+	if ( current_user_can( 'manage_options' ) ) {
+		$tabs[] = array(
+			'slug'    => 'settings',
+			'label'   => __( 'Settings', 'rankweb' ),
+			'url'     => rankweb_ui_url( 'settings' ),
+			'current' => 'settings' === $screen,
+		);
+	}
+	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs ) : $tabs;
+}
+
 add_action(
 	'admin_enqueue_scripts',
 	function () {
@@ -134,41 +180,7 @@ add_action(
 		}
 		$main_file = defined( 'RANKWEB_FILE' ) ? RANKWEB_FILE : ( file_exists( RANKWEB_DIR . 'rankweb.php' ) ? RANKWEB_DIR . 'rankweb.php' : RANKWEB_DIR . 'rankweb.php' );
 		$head      = get_file_data( $main_file, array( 'Version' => 'Version' ) );
-		$tabs = array(
-			array(
-				'slug'    => 'dashboard',
-				'label'   => __( 'Dashboard', 'rankweb' ),
-				'url'     => rankweb_ui_url( 'dashboard' ),
-				'current' => 'dashboard' === $screen,
-			),
-			array(
-				'slug'    => 'insights',
-				'label'   => __( 'Insights', 'rankweb' ),
-				'url'     => rankweb_ui_url( 'insights' ),
-				'current' => 'insights' === $screen,
-			),
-			array(
-				'slug'    => 'modules',
-				'label'   => __( 'Modules', 'rankweb' ),
-				'url'     => rankweb_ui_url( 'modules' ),
-				'current' => 'modules' === $screen,
-			),
-			array(
-				'slug'    => 'faq',
-				'label'   => __( 'FAQ', 'rankweb' ),
-				'url'     => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
-				'current' => 'faq' === $screen,
-			),
-		);
-		// No Search Insights tab: it is InsightWeb's, with its own menu (owner, 11 Nov 2026).
-		if ( current_user_can( 'manage_options' ) ) {
-			$tabs[] = array(
-				'slug'    => 'settings',
-				'label'   => __( 'Settings', 'rankweb' ),
-				'url'     => rankweb_ui_url( 'settings' ),
-				'current' => 'settings' === $screen,
-			);
-		}
+		$tabs = rankweb_ui_tabs( $screen );
 		if ( 'settings' === $screen ) {
 			wp_enqueue_media(); // The default share image picker (MediaField).
 		}
@@ -206,7 +218,7 @@ add_action(
 				'rankweb-admin-css',
 				plugins_url( 'assets/admin.css', $main_file ),
 				array( 'kits-shell' ),
-				(string) $head['Version']
+				(string) $head['Version'] . '-rm1'
 			);
 			add_filter( 'admin_body_class', 'rankweb_ui_body_class' );
 		}
@@ -250,7 +262,7 @@ function rankweb_ui_page( string $screen ): void {
 		return;
 	}
 	echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
-	wp_admin_notice( esc_html__( 'RankWeb needs Kits Core (active, with its build) to show this screen.', 'rankweb' ), array( 'type' => 'error' ) );
+	wp_admin_notice( esc_html__( 'This screen is not available right now.', 'rankweb' ), array( 'type' => 'error' ) );
 	echo '</div>';
 }
 

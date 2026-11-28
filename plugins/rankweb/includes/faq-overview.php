@@ -431,7 +431,7 @@ function rankweb_faq_types_form() {
 	foreach ( array( 'post' => 'Post types', 'term' => 'Taxonomies' ) as $store => $label ) {
 		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td><fieldset><legend class="screen-reader-text"><span>' . esc_html( $label ) . '</span></legend>';
 		foreach ( $choices[ $store ] as $slug => $name ) {
-			echo '<label><input type="checkbox" name="on[]" value="' . esc_attr( $slug ) . '"' . checked( ! in_array( $slug, $off, true ), true, false ) . disabled( $can, false, false ) . '> ' . esc_html( $name ) . ' <code>' . esc_html( $slug ) . '</code></label><br>';
+			echo '<label><input type="checkbox" name="on[]" value="' . esc_attr( $slug ) . '"' . checked( ! in_array( $slug, $off, true ), true, false ) . disabled( $can, false, false ) . '> ' . esc_html( $name ) . '</label><br>';
 		}
 		echo '</fieldset></td></tr>';
 	}
@@ -511,5 +511,4 @@ function rankweb_faq_admin_body() {
 		);
 	}
 	rankweb_seo_extras_simple_table( 'faq-counts', array( 'type' => 'Type', 'published' => 'Published', 'faq' => 'Show an FAQ', 'below' => 'Questions, but fewer than the minimum (no FAQ)', 'drafts' => 'Draft questions waiting' ), $cells );
-	echo '<p>' . esc_html( sprintf( 'Counted %s.', wp_date( 'j M Y, H:i', (int) $ix['at'] ) ) ) . ' <a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'rankweb-faq', 'recount' => 1 ), admin_url( 'admin.php' ) ), 'aw_faq_recount' ) ) . '">Recount</a></p>';
 }

@@ -265,4 +265,7 @@ return array (
   array (
     0 => 'Animal Writes',
   ),
+  'RANKWEB_FILTER_PARAMS' => array ( 'tag', 'state', 'district', 'q', 'category_name', 'verified', 'gov', 'sort', 'publisher', 'court', 'issuer' ),
+  'RANKWEB_LLMS_PAGE_ORDER' => array ( '', 'news', 'library', 'resources', 'directory', 'opportunities', 'campaigns', 'press-coverage', 'categories', 'about', 'editorial-policy', 'corrections', 'contact', 'privacy-policy', 'terms', 'disclaimer', 'volunteer', 'claim' ),
+  'RANKWEB_FAQ_HUBS' => array ( 'directory' => 'the Directory', 'volunteer' => 'volunteering', 'claim' => 'claiming a listing', 'opportunities' => 'Opportunities' ),
 );

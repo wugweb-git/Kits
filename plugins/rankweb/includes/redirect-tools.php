@@ -12,7 +12,8 @@
  * - The 404 log as CSV and on screen: Rank Math's (reused, not a second monitor), or RankWeb's own when Rank Math is off.
  * - The .htaccess block: download the Apache directives for the exact redirects, or (only when the setting is on and
  *   the server is Apache or LiteSpeed) write them into the site's .htaccess between RankWeb's markers, a backup first.
- * - Without Rank Math: the editable list (add, edit, delete, switch on or off, search, pages) through the routes below.
+ * - Without Rank Math: the editable list (add, edit, delete, switch on or off, search, pages) through the routes below,
+ *   and as a plain server-rendered table on the classic screen (redirect-list.php, posts to admin-post.php).
  *
  * Module "redirect-tools" (RankWeb → Settings → Modules). No scheduled job. Categories (a label per source, kept in the
  * option rankweb_redirect_categories) are a tag on the CSV and the screen in either mode; nothing reads them at request time.
@@ -26,6 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/class-aw-redirects.php';
 require_once __DIR__ . '/redirect-store.php'; // the list in use (Rank Math's or RankWeb's own), the matcher, the 404 log
+require_once __DIR__ . '/redirect-list.php'; // the plain list on the Redirect tools screen (RankWeb's own list)
 
 const RANKWEB_HTACCESS_MARKER = 'RankWeb Redirects';
 
@@ -765,9 +767,11 @@ function rankweb_redirect_tools_body(): void {
 	$post = admin_url( 'admin-post.php' );
 	if ( 'rankmath' === rankweb_redirect_store() ) {
 		echo '<p>' . esc_html__( 'Using Rank Math\'s list: redirects live in Rank Math → Redirections. These tools read and write that one list.', 'rankweb' ) . '</p>';
+		rankweb_redirect_list_render(); // the button to Rank Math
 	} else {
+		rankweb_redirect_list_render();
 		/* translators: %d: number of redirects. */
-		echo '<p>' . esc_html( sprintf( __( 'Rank Math is not active, so RankWeb keeps this site\'s redirect list (%d active). Add, edit and delete single redirects on this screen with Kits Core active; here you can import a CSV, export, and write .htaccess.', 'rankweb' ), (int) get_option( 'rankweb_redirect_active', 0 ) ) ) . '</p>';
+		echo '<p>' . esc_html( sprintf( __( 'Rank Math is not active, so RankWeb keeps this site\'s redirect list (%d active). The list is above; below you can import a CSV, export, and write .htaccess.', 'rankweb' ), (int) get_option( 'rankweb_redirect_active', 0 ) ) ) . '</p>';
 	}
 	$report = get_transient( 'aw_seo_redirect_report_' . get_current_user_id() );
 	if ( is_array( $report ) ) {

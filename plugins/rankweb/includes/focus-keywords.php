@@ -31,15 +31,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/keyphrase-model.php';
 
-/** Words that alone make no search phrase ("save animals", "animal welfare india"). */
+/** Words that alone make no search phrase ("save money", "best tips uk"). */
 // RANKWEB_SEO_GENERIC_WORDS: RankWeb → Settings (settings.php).
 
 /**
  * A keyword as stored: lower case, plain, no quotes, single spaces. '' when it is unusable:
  * - not 2 to 4 words, or over 60 characters;
  * - the site's own name, unless the item's title names the site itself (a campaign or press item about the site);
- * - ending on a connector ("india writes for", "rescued in");
- * - only generic words ("save animals", "animal welfare");
+ * - ending on a connector ("acme writes for", "found in");
+ * - only generic words ("save money", "best tips");
  * - sharing no word with the item's title or its own text (excerpt or first paragraph).
  *
  * The workers' focus-keyword job applies the same rules before it sends a phrase (aw_workers/focus_keywords.py).
@@ -98,8 +98,8 @@ function rankweb_seo_title_for_keyword( $post ) {
 
 /**
  * Words of a text for phrase matching, as Rank Math's analyzer reads them: lower case; a hyphen or apostrophe inside a
- * word stays part of it ("animal-free", "taneja's"), since Rank Math finds "animal free" or "tanejas" nowhere in
- * "Animal-free" or "Taneja’s" (checked with its analyzer, 16 Oct 2026). Curly apostrophes count as straight ones here; a stored keyword keeps the title's own character.
+ * word stays part of it ("sugar-free", "smith's"), since Rank Math finds "sugar free" or "smiths" nowhere in
+ * "Sugar-free" or "Smith’s" (checked with its analyzer, 16 Oct 2026). Curly apostrophes count as straight ones here; a stored keyword keeps the title's own character.
  */
 function rankweb_seo_phrase_words( $text ) {
 	$text = str_replace( array( '’', '‘', '`' ), "'", mb_strtolower( (string) $text ) );

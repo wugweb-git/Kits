@@ -1,6 +1,6 @@
 <?php
 /**
- * The screens' old addresses. Until 28 Nov 2026 RankWeb's screens had the slugs of the Animal Writes plugin it grew
+ * The screens' old addresses. Until 28 Nov 2026 RankWeb's screens had the slugs of the site plugin it grew
  * from (admin.php?page=aw-seo-plus, aw-seo-settings, …). They are rankweb and rankweb-* now; a bookmark, an e-mailed
  * link or a Plugins-screen link of before opens the same screen at the new address, with every other query argument
  * kept. The destination checks the capability, so nobody gets in who could not before.

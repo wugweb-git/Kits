@@ -55,6 +55,18 @@ chk( 'IN' === apply_filters( 'rankweb_country_code', '' ) && 'Animal ' === apply
 chk( isset( apply_filters( 'rankweb_filtered_place_title_words', array() )['state']['aw_news'] ), 'filtered-view title words restored' );
 chk( array_keys( (array) apply_filters( 'rankweb_listing_identifier_fields', array( 'aw_registration' => 'Registration' ) ) ) === array( 'aw_registration', 'aw_reg_12a', 'aw_reg_80g', 'aw_fcra', 'aw_darpan_id' ), 'India registers are added to the identifier fields' );
 chk( in_array( 'aw_darpan_id', apply_filters( 'rankweb_analysis_excluded_fields', array() ), true ), 'India identifier fields are kept out of the analyzer counts' );
+// The Directory wording, listing type names and hosts moved out of the plugin come back with the layer, exactly as the plugin had them (RankWeb 2.4.x titles.php, helpers.php, schema.php, filtered-views.php).
+$w = fn( $k, $d = '' ) => apply_filters( 'rankweb_wording', $d, $k );
+chk( 'NGOs' === $w( 'dir_org_plural', 'Organisations' ) && 'NGO' === $w( 'dir_org_singular', 'Organisation' ), 'wording: NGOs / NGO' );
+chk( 'NGOs Shelters and Vets' === $w( 'dir_title_types_long' ) && 'NGOs and Vets' === $w( 'dir_title_types_short' ), 'wording: the two longer district title shapes' );
+chk( 'NGOs, rescue groups, shelters, Gaushalas and vets in %2$s, %3$s. Phone, address and services of each.' === $w( 'dir_desc_place' ) && 'NGOs, shelters, rescuers, Gaushalas and government vets in %2$s, district by district. Phone, address and services.' === $w( 'dir_desc_state' ), 'wording: the district and state descriptions are the earlier sentences' );
+chk( array( 'animal-welfare-organisation' => 'NGOs', 'gaushala' => 'Gaushalas', 'abc-centre' => 'ABC Centres', 'wildlife-rescue' => 'Wildlife Rescuers', 'veterinary' => 'Vets' ) === apply_filters( 'rankweb_listing_type_short_names', array() ), 'state page type names' );
+$pl = apply_filters( 'rankweb_listing_type_plurals', array() );
+chk( 6 === count( $pl ) && 'government veterinary offices' === $pl['veterinary-office'] && 'legal aid groups' === $pl['legal-aid'], 'listing type plurals' );
+chk( array( 'gaushala' ) === apply_filters( 'rankweb_proper_words', array() ) && 'NGO' === apply_filters( 'rankweb_org_schema_type', 'Organization' ), 'proper words and the organisation schema type' );
+chk( array( 'gov.in', 'nic.in' ) === apply_filters( 'rankweb_official_host_suffixes', array() ) && array( 'supreme-court-judgments' ) === apply_filters( 'rankweb_official_host_fragments', array() ), 'official hosts' );
+chk( array( 'india' ) === apply_filters( 'rankweb_title_stop_words', array() ), 'title stop word' );
+
 $site = file_get_contents( $dir . '/site.php' );
 chk( false !== strpos( $site, "'rankweb_post_type_roles'" ) && false !== strpos( $site, "'press'       => 'aw_press'" ) && false !== strpos( $site, "legacy-aliases.php" ), 'site.php feeds the content type roles and loads the aw_* aliases' );
 
