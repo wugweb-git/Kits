@@ -280,7 +280,7 @@ function insightweb_si_links_import_store( array $parsed, string $source, string
 function insightweb_si_links_import_form(): void {
 	$today = wp_date( 'Y-m-d' );
 	echo '<h2>' . esc_html__( 'Import links', 'insightweb' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Search Console has no links API: export a table from Search Console → Links (Top linking sites, Top linked pages, or Export external links → Latest links) and upload the CSV or paste it here. A list of your own works too: a header row with Linking page or Site, and Linked page, Anchor, Links or DR when you have them. DR is Ahrefs\' Domain Rating typed by hand from its free checker; no Ahrefs data is fetched.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Search Console has no links API: export a table from Search Console → Links and upload the CSV or paste it here. A list of your own works too: a header row with Linking page or Site, plus Linked page, Anchor, Links or DR if you have them. DR is a domain rating you type in by hand; nothing is fetched from any service.', 'insightweb' ) . '</p>';
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_links_import">';
 	wp_nonce_field( 'insightweb_links_import' );
 	echo '<table class="form-table" role="presentation"><tbody>';

@@ -179,7 +179,7 @@ function insightweb_si_links_tab(): void {
 		wp_admin_notice( esc_html( $n ? __( 'Saved.', 'insightweb' ) : __( 'No link was selected, so nothing changed.', 'insightweb' ) ), array( 'type' => $n ? 'success' : 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
 	insightweb_si_links_import_notice();
-	echo '<p>' . esc_html__( 'Sites that link to us: from Bing Webmaster (monthly, on the 2nd), the Search Console Links exports imported below, Google Alerts, and the 25–26 Oct lists. Spam is hidden and shows only in the Spam view; nothing here is deleted. Set a type with the bulk actions.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Sites that link to this site: from Bing Webmaster (monthly), the Search Console Links exports you import below, and Google Alerts. Spam is hidden and shows only in the Spam view; nothing here is deleted. Set a type with the bulk actions.', 'insightweb' ) . '</p>';
 	insightweb_si_links_reads_section();
 	$table = new InsightWeb_SI_Links_Table();
 	$table->prepare_items();
