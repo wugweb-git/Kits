@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T19:55:53+00:00\n"
+"POT-Creation-Date: 2026-11-28T21:44:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rankweb\n"
@@ -17,8 +17,6 @@ msgstr ""
 #. Plugin Name of the plugin
 #: rankweb.php
 #: includes/agent-tools.php:33
-#: includes/kits-hub.php:38
-#: includes/kits-hub.php:42
 #: includes/rankweb-ui.php:174
 msgid "RankWeb"
 msgstr ""
@@ -387,7 +385,6 @@ msgid "Check Settings → Permalinks"
 msgstr ""
 
 #: includes/help-tab.php:33
-#: includes/kits-hub.php:41
 msgid "Overview"
 msgstr ""
 
@@ -398,7 +395,7 @@ msgstr ""
 #: includes/help-tab.php:34
 #: includes/rankweb-ui.php:140
 #: includes/rankweb-ui.php:165
-#: includes/rankweb-widget.php:78
+#: includes/rankweb-widget.php:77
 msgid "FAQ"
 msgstr ""
 
@@ -462,18 +459,6 @@ msgstr ""
 #: includes/internal-links.php:708
 #: includes/rankweb-rest.php:38
 msgid "Sign in to use this."
-msgstr ""
-
-#. translators: %s: plugin version.
-#. translators: %s: version.
-#: includes/kits-hub.php:35
-#: includes/rankweb-rest.php:707
-#, php-format
-msgid "Active, %s"
-msgstr ""
-
-#: includes/kits-hub.php:37
-msgid "Does nothing until Rank Math SEO is active."
 msgstr ""
 
 #: includes/link-anchors.php:142
@@ -598,7 +583,7 @@ msgstr ""
 #: includes/link-audit.php:605
 #: includes/rankweb-rest.php:325
 #: includes/rankweb-ui.php:168
-#: includes/rankweb-widget.php:72
+#: includes/rankweb-widget.php:71
 msgid "Internal links"
 msgstr ""
 
@@ -816,84 +801,87 @@ msgid "A content and team calendar with reminders and a weekly digest."
 msgstr ""
 
 #: includes/more-from-kits.php:80
-#: includes/more-from-kits.php:95
-#: includes/more-from-kits.php:238
-#: includes/more-from-kits.php:249
-#: includes/more-from-kits.php:262
+#: includes/more-from-kits.php:220
+#: includes/more-from-kits.php:230
+#: includes/more-from-kits.php:243
 msgid "More from Kits"
 msgstr ""
 
-#: includes/more-from-kits.php:105
+#: includes/more-from-kits.php:90
 msgid "Active on this site"
 msgstr ""
 
-#: includes/more-from-kits.php:106
+#: includes/more-from-kits.php:91
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/more-from-kits.php:107
+#: includes/more-from-kits.php:92
 msgid "Not installed"
 msgstr ""
 
-#: includes/more-from-kits.php:116
+#: includes/more-from-kits.php:101
 msgid "Activated."
 msgstr ""
 
-#: includes/more-from-kits.php:116
+#: includes/more-from-kits.php:101
 msgid "That did not work. Nothing was changed."
 msgstr ""
 
-#: includes/more-from-kits.php:123
+#: includes/more-from-kits.php:108
 msgid "The other Kits plugins. Each works on its own, and they work better together."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:131
+#: includes/more-from-kits.php:116
 #, php-format
 msgid "Open %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:131
+#: includes/more-from-kits.php:116
 msgid "Open"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:137
+#: includes/more-from-kits.php:122
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:137
+#: includes/more-from-kits.php:122
 msgid "Activate"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:141
+#: includes/more-from-kits.php:126
 #, php-format
 msgid "Get %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:141
+#: includes/more-from-kits.php:126
 msgid "Get it"
 msgstr ""
 
-#: includes/more-from-kits.php:151
+#: includes/more-from-kits.php:136
 msgid "This action needs a form post."
 msgstr ""
 
-#: includes/more-from-kits.php:154
+#: includes/more-from-kits.php:139
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: includes/more-from-kits.php:206
-#: includes/more-from-kits.php:224
+#: includes/more-from-kits.php:198
+#: includes/rankweb-native-admin.php:139
+msgid "Tools"
+msgstr ""
+
+#: includes/more-from-kits.php:205
 msgid "Screens"
 msgstr ""
 
-#: includes/more-from-kits.php:234
+#: includes/more-from-kits.php:216
 msgid "You are not allowed to access this page."
 msgstr ""
 
@@ -935,30 +923,30 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
-#: includes/rankweb-dash.php:38
+#: includes/rankweb-dash.php:37
 msgid "Not working"
 msgstr ""
 
-#: includes/rankweb-dash.php:38
+#: includes/rankweb-dash.php:37
 msgid "Needs attention"
 msgstr ""
 
-#: includes/rankweb-dash.php:104
+#: includes/rankweb-dash.php:103
 msgid "Figures"
 msgstr ""
 
-#: includes/rankweb-dash.php:104
+#: includes/rankweb-dash.php:103
 msgid "Day"
 msgstr ""
 
 #. translators: %s: the total.
-#: includes/rankweb-dash.php:125
+#: includes/rankweb-dash.php:124
 #, php-format
 msgid "of %s"
 msgstr ""
 
 #. translators: 1: count, 2: total.
-#: includes/rankweb-dash.php:127
+#: includes/rankweb-dash.php:126
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
@@ -1137,10 +1125,6 @@ msgstr ""
 msgid "Open the list behind each number"
 msgstr ""
 
-#: includes/rankweb-native-admin.php:139
-msgid "Tools"
-msgstr ""
-
 #: includes/rankweb-native-admin.php:146
 msgid "Search files and page head"
 msgstr ""
@@ -1170,7 +1154,7 @@ msgid "Trend"
 msgstr ""
 
 #: includes/rankweb-native-admin.php:186
-#: includes/rankweb-widget.php:222
+#: includes/rankweb-widget.php:221
 msgid "Titles, descriptions and keywords missing, per day"
 msgstr ""
 
@@ -1355,7 +1339,7 @@ msgid "No drafts waiting"
 msgstr ""
 
 #: includes/rankweb-rest.php:302
-#: includes/rankweb-widget.php:62
+#: includes/rankweb-widget.php:61
 msgid "Kept out of search"
 msgstr ""
 
@@ -1566,7 +1550,7 @@ msgid "Choose an image from the media library."
 msgstr ""
 
 #: includes/rankweb-rest.php:696
-#: includes/sitemap.php:430
+#: includes/sitemap.php:428
 msgid "Sitemap"
 msgstr ""
 
@@ -1576,6 +1560,12 @@ msgstr ""
 
 #: includes/rankweb-rest.php:699
 msgid "Breadcrumbs"
+msgstr ""
+
+#. translators: %s: version.
+#: includes/rankweb-rest.php:707
+#, php-format
+msgid "Active, %s"
 msgstr ""
 
 #. translators: 1: features on, 2: features RankWeb relies on.
@@ -1668,79 +1658,79 @@ msgstr ""
 msgid "This screen is not available right now."
 msgstr ""
 
-#: includes/rankweb-widget.php:55
+#: includes/rankweb-widget.php:54
 msgid "Missing a title"
 msgstr ""
 
-#: includes/rankweb-widget.php:55
+#: includes/rankweb-widget.php:54
 msgid "Missing a description"
 msgstr ""
 
-#: includes/rankweb-widget.php:55
+#: includes/rankweb-widget.php:54
 msgid "Missing a focus keyword"
 msgstr ""
 
-#: includes/rankweb-widget.php:59
+#: includes/rankweb-widget.php:58
 msgid "Schema gaps"
 msgstr ""
 
-#: includes/rankweb-widget.php:64
+#: includes/rankweb-widget.php:63
 msgid "Titles, descriptions and schema"
 msgstr ""
 
-#: includes/rankweb-widget.php:69
+#: includes/rankweb-widget.php:68
 msgid "Orphan pages"
 msgstr ""
 
-#: includes/rankweb-widget.php:70
+#: includes/rankweb-widget.php:69
 msgid "Broken internal links"
 msgstr ""
 
-#: includes/rankweb-widget.php:76
+#: includes/rankweb-widget.php:75
 msgid "Questions waiting for approval"
 msgstr ""
 
-#: includes/rankweb-widget.php:83
+#: includes/rankweb-widget.php:82
 msgid "Active redirects"
 msgstr ""
 
-#: includes/rankweb-widget.php:86
+#: includes/rankweb-widget.php:85
 msgid "Redirect hits"
 msgstr ""
 
-#: includes/rankweb-widget.php:89
+#: includes/rankweb-widget.php:88
 msgid "Missing pages logged"
 msgstr ""
 
-#: includes/rankweb-widget.php:99
+#: includes/rankweb-widget.php:98
 #: includes/redirect-list.php:316
 #: includes/redirect-tools.php:848
 msgid "Redirects"
 msgstr ""
 
-#: includes/rankweb-widget.php:104
+#: includes/rankweb-widget.php:103
 msgid "Filtered list URLs in the sitemap"
 msgstr ""
 
-#: includes/rankweb-widget.php:107
+#: includes/rankweb-widget.php:106
 msgid "Sitemap or llms.txt not answering"
 msgstr ""
 
-#: includes/rankweb-widget.php:109
+#: includes/rankweb-widget.php:108
 msgid "Sitemaps and files"
 msgstr ""
 
-#: includes/rankweb-widget.php:201
+#: includes/rankweb-widget.php:200
 msgid "Counting. Come back in a minute."
 msgstr ""
 
 #. translators: %s: time of the last hourly count, e.g. 2:05 pm.
-#: includes/rankweb-widget.php:218
+#: includes/rankweb-widget.php:217
 #, php-format
 msgid "From the hourly count, updated %s"
 msgstr ""
 
-#: includes/rankweb-widget.php:225
+#: includes/rankweb-widget.php:224
 msgid "Open RankWeb"
 msgstr ""
 

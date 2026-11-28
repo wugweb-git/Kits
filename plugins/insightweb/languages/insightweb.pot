@@ -9,15 +9,13 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T20:07:51+00:00\n"
+"POT-Creation-Date: 2026-11-28T21:44:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
 
 #. Plugin Name of the plugin
 #: insightweb.php
-#: includes/kits-hub.php:46
-#: includes/kits-hub.php:49
 msgid "InsightWeb"
 msgstr ""
 
@@ -118,7 +116,7 @@ msgstr ""
 #. translators: %s: provider name.
 #. translators: %s: plugin name.
 #: includes/insightweb-connections.php:102
-#: includes/more-from-kits.php:137
+#: includes/more-from-kits.php:122
 #, php-format
 msgid "Activate %s"
 msgstr ""
@@ -365,7 +363,7 @@ msgstr ""
 #: includes/insightweb-connections.php:832
 #: includes/insightweb-connections.php:834
 #: includes/search-insights/links.php:179
-#: includes/search-insights/rising.php:794
+#: includes/search-insights/rising.php:783
 msgid "Saved."
 msgstr ""
 
@@ -818,8 +816,8 @@ msgstr ""
 #: includes/search-insights/class-insightweb-links-table.php:53
 #: includes/search-insights/links-import.php:287
 #: includes/search-insights/links-import.php:445
-#: includes/search-insights/rising-drops.php:136
-#: includes/search-insights/rising-drops.php:164
+#: includes/search-insights/rising-drops.php:134
+#: includes/search-insights/rising-drops.php:162
 msgid "Source"
 msgstr ""
 
@@ -930,7 +928,7 @@ msgstr ""
 
 #: includes/insightweb-overview-native.php:104
 #: includes/insightweb-overview-native.php:121
-#: includes/keyword-table.php:53
+#: includes/keyword-table.php:50
 #: includes/search-insights/telemetry-404.php:299
 msgid "Search"
 msgstr ""
@@ -1157,67 +1155,42 @@ msgstr ""
 msgid "Open Server"
 msgstr ""
 
-#: includes/keyword-table.php:47
+#: includes/keyword-table.php:45
 msgid "Tracked"
 msgstr ""
 
-#: includes/keyword-table.php:48
+#: includes/keyword-table.php:46
 msgid "Focus keyphrase"
 msgstr ""
 
-#: includes/keyword-table.php:49
+#: includes/keyword-table.php:47
 msgid "Include"
 msgstr ""
 
-#: includes/keyword-table.php:50
-msgid "Anchor topic"
-msgstr ""
-
-#: includes/keyword-table.php:51
+#: includes/keyword-table.php:48
 msgid "Context"
 msgstr ""
 
-#: includes/keyword-table.php:52
+#: includes/keyword-table.php:49
 #: includes/search-insights/score.php:512
 msgid "Exclude"
 msgstr ""
 
-#: includes/keyword-table.php:54
+#: includes/keyword-table.php:51
 #: includes/search-insights/links.php:22
 msgid "Press"
 msgstr ""
 
-#: includes/keyword-table.php:55
+#: includes/keyword-table.php:52
 msgid "Category word"
 msgstr ""
 
-#: includes/keyword-table.php:56
+#: includes/keyword-table.php:53
 msgid "Brand"
 msgstr ""
 
-#: includes/keyword-table.php:57
+#: includes/keyword-table.php:54
 msgid "Searched"
-msgstr ""
-
-#: includes/kits-hub.php:30
-#: includes/kits-hub.php:49
-#: includes/search-insights/admin.php:137
-#: includes/search-insights/admin.php:148
-#: includes/search-insights/admin.php:150
-#: includes/search-insights/admin.php:339
-#: includes/search-insights/crawlcheck.php:476
-#: includes/search-insights/health.php:40
-msgid "Search Insights"
-msgstr ""
-
-#. translators: %s: plugin version.
-#: includes/kits-hub.php:43
-#, php-format
-msgid "Active, %s"
-msgstr ""
-
-#: includes/kits-hub.php:45
-msgid "Search Insights did not load."
 msgstr ""
 
 #: includes/more-from-kits.php:22
@@ -1245,67 +1218,66 @@ msgid "A content and team calendar with reminders and a weekly digest."
 msgstr ""
 
 #: includes/more-from-kits.php:80
-#: includes/more-from-kits.php:95
-#: includes/more-from-kits.php:179
+#: includes/more-from-kits.php:164
 msgid "More from Kits"
 msgstr ""
 
-#: includes/more-from-kits.php:105
+#: includes/more-from-kits.php:90
 msgid "Active on this site"
 msgstr ""
 
-#: includes/more-from-kits.php:106
+#: includes/more-from-kits.php:91
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/more-from-kits.php:107
+#: includes/more-from-kits.php:92
 msgid "Not installed"
 msgstr ""
 
-#: includes/more-from-kits.php:116
+#: includes/more-from-kits.php:101
 msgid "Activated."
 msgstr ""
 
-#: includes/more-from-kits.php:116
+#: includes/more-from-kits.php:101
 msgid "That did not work. Nothing was changed."
 msgstr ""
 
-#: includes/more-from-kits.php:123
+#: includes/more-from-kits.php:108
 msgid "The other Kits plugins. Each works on its own, and they work better together."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:131
+#: includes/more-from-kits.php:116
 #, php-format
 msgid "Open %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:131
+#: includes/more-from-kits.php:116
 msgid "Open"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:137
+#: includes/more-from-kits.php:122
 msgid "Activate"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:141
+#: includes/more-from-kits.php:126
 #, php-format
 msgid "Get %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:141
+#: includes/more-from-kits.php:126
 msgid "Get it"
 msgstr ""
 
-#: includes/more-from-kits.php:151
+#: includes/more-from-kits.php:136
 msgid "This action needs a form post."
 msgstr ""
 
-#: includes/more-from-kits.php:154
+#: includes/more-from-kits.php:139
 msgid "You are not allowed to do that."
 msgstr ""
 
@@ -1339,6 +1311,15 @@ msgstr ""
 
 #: includes/registry-updates.php:158
 msgid "The update was not installed: the downloaded file does not match the published checksum."
+msgstr ""
+
+#: includes/search-insights/admin.php:137
+#: includes/search-insights/admin.php:148
+#: includes/search-insights/admin.php:150
+#: includes/search-insights/admin.php:339
+#: includes/search-insights/crawlcheck.php:476
+#: includes/search-insights/health.php:40
+msgid "Search Insights"
 msgstr ""
 
 #: includes/search-insights/admin.php:180
@@ -1384,8 +1365,8 @@ msgid "Searches on our site (28 days, minimum)"
 msgstr ""
 
 #: includes/search-insights/admin.php:232
-#: includes/search-insights/admin.php:1367
-#: includes/search-insights/admin.php:1394
+#: includes/search-insights/admin.php:1363
+#: includes/search-insights/admin.php:1390
 #: includes/search-insights/bing.php:465
 #: includes/search-insights/checklist.php:271
 #: includes/search-insights/clarity.php:514
@@ -1394,10 +1375,10 @@ msgstr ""
 #: includes/search-insights/links-import.php:304
 #: includes/search-insights/links.php:147
 #: includes/search-insights/report-email.php:168
-#: includes/search-insights/rising.php:656
-#: includes/search-insights/rising.php:773
-#: includes/search-insights/rising.php:910
-#: includes/search-insights/rising.php:1080
+#: includes/search-insights/rising.php:645
+#: includes/search-insights/rising.php:762
+#: includes/search-insights/rising.php:898
+#: includes/search-insights/rising.php:1068
 #: includes/search-insights/snapshot.php:210
 #: includes/search-insights/tool-imports.php:274
 #: includes/search-insights/visitors.php:409
@@ -1546,7 +1527,7 @@ msgstr ""
 #: includes/search-insights/admin.php:925
 #: includes/search-insights/admin.php:1048
 #: includes/search-insights/admin.php:1083
-#: includes/search-insights/bing-crawl.php:235
+#: includes/search-insights/bing-crawl.php:234
 msgid "Nothing yet."
 msgstr ""
 
@@ -1698,7 +1679,7 @@ msgstr ""
 #: includes/search-insights/admin.php:674
 #: includes/search-insights/class-insightweb-keywords-table.php:91
 #: includes/search-insights/class-insightweb-rising-table.php:53
-#: includes/search-insights/rising.php:1047
+#: includes/search-insights/rising.php:1035
 msgid "Suggested action"
 msgstr ""
 
@@ -1804,7 +1785,7 @@ msgstr ""
 
 #: includes/search-insights/admin.php:905
 #: includes/search-insights/class-insightweb-server-table.php:47
-#: includes/search-insights/insightweb-dash.php:107
+#: includes/search-insights/insightweb-dash.php:106
 #: includes/search-insights/selfcheck.php:244
 #: includes/search-insights/visitors.php:333
 msgid "Day"
@@ -1820,7 +1801,7 @@ msgid "No visits to these pages recorded yet (GA4 runs daily at 07:20, site time
 msgstr ""
 
 #: includes/search-insights/admin.php:999
-#: includes/search-insights/rising.php:860
+#: includes/search-insights/rising.php:848
 msgid "X"
 msgstr ""
 
@@ -1904,7 +1885,7 @@ msgid "404_view events in the 28 days to %1$s, by %2$s. Skipped days and test ad
 msgstr ""
 
 #: includes/search-insights/admin.php:1086
-#: includes/search-insights/class-insightweb-keywords-table.php:505
+#: includes/search-insights/class-insightweb-keywords-table.php:490
 msgid "Gap"
 msgstr ""
 
@@ -1930,8 +1911,8 @@ msgstr ""
 
 #: includes/search-insights/admin.php:1107
 #: includes/search-insights/class-insightweb-rising-table.php:47
-#: includes/search-insights/rising.php:603
-#: includes/search-insights/rising.php:1047
+#: includes/search-insights/rising.php:592
+#: includes/search-insights/rising.php:1035
 msgid "Term"
 msgstr ""
 
@@ -2159,23 +2140,23 @@ msgstr ""
 msgid "Run Clarity"
 msgstr ""
 
-#: includes/search-insights/admin.php:1351
+#: includes/search-insights/admin.php:1347
 msgid "The daily update can take a minute on the first run (it fetches up to 19 days of Search Console)."
 msgstr ""
 
-#: includes/search-insights/admin.php:1353
+#: includes/search-insights/admin.php:1349
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: includes/search-insights/admin.php:1356
+#: includes/search-insights/admin.php:1352
 msgid "Drops the Search Insights tables and settings. Deactivating or deleting the plugin never does this. Type DELETE to confirm."
 msgstr ""
 
-#: includes/search-insights/admin.php:1358
+#: includes/search-insights/admin.php:1354
 msgid "Delete data"
 msgstr ""
 
-#: includes/search-insights/admin.php:1399
+#: includes/search-insights/admin.php:1395
 msgid "Not deleted: type DELETE to confirm."
 msgstr ""
 
@@ -2193,44 +2174,44 @@ msgstr ""
 msgid "Feed %1$d could not be read: %2$s"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:36
+#: includes/search-insights/bing-crawl.php:35
 msgid "Bing crawl (weekly)"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:40
+#: includes/search-insights/bing-crawl.php:39
 msgid "Bing keyword volumes (monthly)"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:243
+#: includes/search-insights/bing-crawl.php:242
 msgid "No Bing crawl figures yet (weekly, Monday 06:45 site time)."
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:247
-#: includes/search-insights/server.php:298
+#: includes/search-insights/bing-crawl.php:246
+#: includes/search-insights/server.php:253
 msgid "Week from"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:247
+#: includes/search-insights/bing-crawl.php:246
 msgid "Pages crawled"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:247
+#: includes/search-insights/bing-crawl.php:246
 msgid "Crawl errors"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:247
+#: includes/search-insights/bing-crawl.php:246
 msgid "Blocked by robots.txt"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:247
+#: includes/search-insights/bing-crawl.php:246
 msgid "In Bing's index"
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:252
+#: includes/search-insights/bing-crawl.php:251
 msgid "Bing Webmaster crawl statistics by week (Monday to Sunday); \"In Bing's index\" is the highest count of the week."
 msgstr ""
 
-#: includes/search-insights/bing-crawl.php:262
+#: includes/search-insights/bing-crawl.php:261
 msgid "Bing crawl (12 weeks)"
 msgstr ""
 
@@ -2378,7 +2359,7 @@ msgstr ""
 msgid "%1$d of %2$d keywords checked this month."
 msgstr ""
 
-#. translators: %d: Directory patterns such as "animal rescue {district}".
+#. translators: %d: Directory patterns such as "{type} {district}".
 #: includes/search-insights/checklist.php:375
 #, php-format
 msgid "%d Directory pattern ({district}) is on the list but is not searched."
@@ -2589,153 +2570,144 @@ msgstr ""
 msgid "Entities"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:227
+#: includes/search-insights/class-insightweb-keywords-table.php:226
 msgid "All roles"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:230
+#: includes/search-insights/class-insightweb-keywords-table.php:229
 msgid "All topics"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:238
+#: includes/search-insights/class-insightweb-keywords-table.php:237
 msgid "Added since the first map"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:240
+#: includes/search-insights/class-insightweb-keywords-table.php:239
 msgid "All page types"
 msgstr ""
 
 #: includes/search-insights/class-insightweb-keywords-table.php:243
-#: includes/search-insights/class-insightweb-keywords-table.php:458
-msgid "English"
-msgstr ""
-
-#: includes/search-insights/class-insightweb-keywords-table.php:249
-msgid "All languages"
-msgstr ""
-
-#: includes/search-insights/class-insightweb-keywords-table.php:254
 msgid "All focus-keyphrase health"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:256
+#: includes/search-insights/class-insightweb-keywords-table.php:245
 #: includes/search-insights/score.php:523
 msgid "Focus keyphrase, poor rank"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:257
+#: includes/search-insights/class-insightweb-keywords-table.php:246
 #: includes/search-insights/score.php:524
 msgid "Should be a focus keyphrase"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:262
+#: includes/search-insights/class-insightweb-keywords-table.php:251
 msgid "All page ownership"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:264
+#: includes/search-insights/class-insightweb-keywords-table.php:253
 #: includes/search-insights/score.php:526
 msgid "No canonical owner"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:268
+#: includes/search-insights/class-insightweb-keywords-table.php:257
 #: includes/search-insights/class-insightweb-rising-table.php:127
 msgid "Filter"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:419
+#: includes/search-insights/class-insightweb-keywords-table.php:408
 msgid "Nothing here yet: the first daily run (07:10, site time) seeds the keyword map and reads Search Console. Settings → Run now starts it at once."
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:422
+#: includes/search-insights/class-insightweb-keywords-table.php:411
 msgid "No keywords match."
 msgstr ""
 
 #. translators: %s: number of listing names.
-#: includes/search-insights/class-insightweb-keywords-table.php:445
+#: includes/search-insights/class-insightweb-keywords-table.php:434
 #, php-format
 msgid "Listing names (%s)"
 msgstr ""
 
 #. translators: %d: number of listing names listed one by one.
-#: includes/search-insights/class-insightweb-keywords-table.php:447
+#: includes/search-insights/class-insightweb-keywords-table.php:436
 #, php-format
 msgid "All Directory listing names in one row. The %d that moved most are listed one by one; the Entities view lists them all."
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:462
+#: includes/search-insights/class-insightweb-keywords-table.php:447
 msgid "Entity, top mover"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:462
+#: includes/search-insights/class-insightweb-keywords-table.php:447
 msgid "Entity"
 msgstr ""
 
 #. translators: %s: priority such as P1.
-#: includes/search-insights/class-insightweb-keywords-table.php:474
+#: includes/search-insights/class-insightweb-keywords-table.php:459
 #, php-format
 msgid "Set %s"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:478
+#: includes/search-insights/class-insightweb-keywords-table.php:463
 msgid "Use calculated"
 msgstr ""
 
 #. translators: 1: owner's priority, 2: calculated priority.
-#: includes/search-insights/class-insightweb-keywords-table.php:491
+#: includes/search-insights/class-insightweb-keywords-table.php:476
 #, php-format
 msgid "%1$s (owner; calculated %2$s)"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:504
+#: includes/search-insights/class-insightweb-keywords-table.php:489
 msgid "Has page"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:506
+#: includes/search-insights/class-insightweb-keywords-table.php:491
 msgid "Conflict"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:510
+#: includes/search-insights/class-insightweb-keywords-table.php:495
 msgid "Directory pattern, not searched"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:512
+#: includes/search-insights/class-insightweb-keywords-table.php:497
 msgid "not ranking"
 msgstr ""
 
 #. translators: %s: positions gained or lost.
-#: includes/search-insights/class-insightweb-keywords-table.php:546
+#: includes/search-insights/class-insightweb-keywords-table.php:531
 #, php-format
 msgid "up %s"
 msgstr ""
 
 #. translators: %s: positions gained or lost.
-#: includes/search-insights/class-insightweb-keywords-table.php:546
+#: includes/search-insights/class-insightweb-keywords-table.php:531
 #, php-format
 msgid "down %s"
 msgstr ""
 
 #. translators: %s: the page path that should own the keyword.
-#: includes/search-insights/class-insightweb-keywords-table.php:610
+#: includes/search-insights/class-insightweb-keywords-table.php:595
 #, php-format
 msgid "Owner: %s"
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:631
+#: includes/search-insights/class-insightweb-keywords-table.php:616
 msgid "Google Trends refused the last request, so there is no figure: this says nothing about demand."
 msgstr ""
 
-#: includes/search-insights/class-insightweb-keywords-table.php:631
+#: includes/search-insights/class-insightweb-keywords-table.php:616
 msgid "source failed"
 msgstr ""
 
 #. translators: %s: searches a month.
-#: includes/search-insights/class-insightweb-keywords-table.php:642
+#: includes/search-insights/class-insightweb-keywords-table.php:627
 #, php-format
 msgid "%s a month"
 msgstr ""
 
 #. translators: %s: searches a week.
-#: includes/search-insights/class-insightweb-keywords-table.php:661
+#: includes/search-insights/class-insightweb-keywords-table.php:646
 #, php-format
 msgid "%s a week (Bing)"
 msgstr ""
@@ -2961,12 +2933,12 @@ msgid "Not indexed"
 msgstr ""
 
 #: includes/search-insights/class-insightweb-rising-table.php:48
-#: includes/search-insights/rising.php:1047
+#: includes/search-insights/rising.php:1035
 msgid "Sources"
 msgstr ""
 
 #: includes/search-insights/class-insightweb-rising-table.php:49
-#: includes/search-insights/rising.php:1047
+#: includes/search-insights/rising.php:1035
 msgid "Growth"
 msgstr ""
 
@@ -3011,7 +2983,7 @@ msgstr ""
 
 #. translators: %s: times the usual level, such as 2.6.
 #: includes/search-insights/class-insightweb-rising-table.php:270
-#: includes/search-insights/rising.php:1054
+#: includes/search-insights/rising.php:1042
 #, php-format
 msgid "×%s"
 msgstr ""
@@ -3021,7 +2993,7 @@ msgid "None"
 msgstr ""
 
 #: includes/search-insights/class-insightweb-server-table.php:48
-#: includes/search-insights/server.php:385
+#: includes/search-insights/server.php:340
 msgid "Crawler requests"
 msgstr ""
 
@@ -3097,7 +3069,7 @@ msgstr ""
 msgid "Check page quality"
 msgstr ""
 
-#: includes/search-insights/compute.php:593
+#: includes/search-insights/compute.php:575
 msgid "Some keyword records could not be updated: "
 msgstr ""
 
@@ -3641,15 +3613,15 @@ msgstr ""
 msgid "Live Google check (bookmarklet)"
 msgstr ""
 
-#: includes/search-insights/insightweb-dash.php:41
+#: includes/search-insights/insightweb-dash.php:40
 msgid "Not working"
 msgstr ""
 
-#: includes/search-insights/insightweb-dash.php:41
+#: includes/search-insights/insightweb-dash.php:40
 msgid "Needs attention"
 msgstr ""
 
-#: includes/search-insights/insightweb-dash.php:107
+#: includes/search-insights/insightweb-dash.php:106
 msgid "Figures"
 msgstr ""
 
@@ -3703,7 +3675,7 @@ msgid "Search Console has no links API: export a table from Search Console → L
 msgstr ""
 
 #: includes/search-insights/links-import.php:292
-#: includes/search-insights/rising.php:849
+#: includes/search-insights/rising.php:837
 msgid "Day read"
 msgstr ""
 
@@ -3716,8 +3688,8 @@ msgid "Up to 2 MB and 2,000 rows. Read once, then deleted."
 msgstr ""
 
 #: includes/search-insights/links-import.php:313
-#: includes/search-insights/rising.php:660
-#: includes/search-insights/rising.php:914
+#: includes/search-insights/rising.php:649
+#: includes/search-insights/rising.php:902
 msgid "Search Insights is off (its data was deleted), so nothing was stored. Settings → Run the daily update starts it again."
 msgstr ""
 
@@ -3792,7 +3764,7 @@ msgid "Top linked pages (Search Console, read %s)"
 msgstr ""
 
 #: includes/search-insights/links-import.php:477
-#: includes/search-insights/rising.php:1047
+#: includes/search-insights/rising.php:1035
 msgid "Our page"
 msgstr ""
 
@@ -3986,7 +3958,7 @@ msgid "First line of the email (optional)"
 msgstr ""
 
 #: includes/search-insights/report-email.php:155
-#: includes/search-insights/rising.php:1070
+#: includes/search-insights/rising.php:1058
 msgid "Save"
 msgstr ""
 
@@ -4019,94 +3991,86 @@ msgid "no date within the last 400 days, or not text (site)"
 msgstr ""
 
 #: includes/search-insights/rising-drops.php:50
-msgid "not English: other languages wait for a later phase"
-msgstr ""
-
-#: includes/search-insights/rising-drops.php:51
 msgid "empty, or longer than 255 characters (site)"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:52
+#: includes/search-insights/rising-drops.php:51
 msgid "could not be stored (database error)"
 msgstr ""
 
+#: includes/search-insights/rising-drops.php:52
+msgid "has an exclude word, such as film or song (worker)"
+msgstr ""
+
 #: includes/search-insights/rising-drops.php:53
-msgid "has an exclude word, such as film, song or cricket (worker)"
+msgid "names none of our topics or keywords (worker)"
 msgstr ""
 
 #: includes/search-insights/rising-drops.php:54
-msgid "names none of our species, topics or keywords (worker)"
-msgstr ""
-
-#: includes/search-insights/rising-drops.php:55
-msgid "not English (worker)"
-msgstr ""
-
-#: includes/search-insights/rising-drops.php:56
 msgid "older than the days asked for (worker)"
 msgstr ""
 
 #. translators: %s: the filter's name as the worker sent it.
-#: includes/search-insights/rising-drops.php:59
+#: includes/search-insights/rising-drops.php:57
 #, php-format
 msgid "worker filter: %s"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:98
+#: includes/search-insights/rising-drops.php:96
 msgid "Latest run per source: kept and dropped"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:100
+#: includes/search-insights/rising-drops.php:98
 msgid "No source has sent terms yet."
 msgstr ""
 
 #. translators: %s: terms.
-#: includes/search-insights/rising-drops.php:109
+#: includes/search-insights/rising-drops.php:107
 #, php-format
-msgid "%s names none of our species, topics or keywords, or is not English or too old"
-msgid_plural "%s name none of our species, topics or keywords, or are not English or too old"
+msgid "%s names none of our topics or keywords, or is too old"
+msgid_plural "%s name none of our topics or keywords, or are too old"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: terms.
-#: includes/search-insights/rising-drops.php:113
+#: includes/search-insights/rising-drops.php:111
 #, php-format
-msgid "%s has an exclude word (film, song, cricket …)"
-msgid_plural "%s have an exclude word (film, song, cricket …)"
+msgid "%s has an exclude word (film, song …)"
+msgid_plural "%s have an exclude word (film, song …)"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: terms sent, 2: terms stored.
-#: includes/search-insights/rising-drops.php:116
+#: includes/search-insights/rising-drops.php:114
 #, php-format
 msgid "%1$s sent, %2$s stored"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:137
+#: includes/search-insights/rising-drops.php:135
 msgid "Run"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:138
+#: includes/search-insights/rising-drops.php:136
 msgid "Terms the source showed"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:139
+#: includes/search-insights/rising-drops.php:137
 msgid "Dropped by the worker"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:140
+#: includes/search-insights/rising-drops.php:138
 msgid "Sent and stored"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:165
+#: includes/search-insights/rising-drops.php:163
 msgid "Dropped term"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:166
+#: includes/search-insights/rising-drops.php:164
 msgid "Filter that dropped it"
 msgstr ""
 
-#: includes/search-insights/rising-drops.php:178
+#: includes/search-insights/rising-drops.php:176
 msgid "The worker sends counts for its own filters; the terms it dropped are listed one by one only once it sends them. Terms the site itself refused are always listed. A term you saw elsewhere can be added by hand below."
 msgstr ""
 
@@ -4119,7 +4083,7 @@ msgid "Wikipedia pageviews"
 msgstr ""
 
 #: includes/search-insights/rising.php:54
-#: includes/search-insights/rising.php:1066
+#: includes/search-insights/rising.php:1054
 msgid "News (GDELT)"
 msgstr ""
 
@@ -4171,194 +4135,190 @@ msgstr ""
 msgid "Earlier content counts (stopped)"
 msgstr ""
 
-#: includes/search-insights/rising.php:598
-#: includes/search-insights/rising.php:613
+#: includes/search-insights/rising.php:587
+#: includes/search-insights/rising.php:602
 msgid "Add term"
 msgstr ""
 
-#: includes/search-insights/rising.php:599
+#: includes/search-insights/rising.php:588
 msgid "A term you saw rising on X, Instagram or elsewhere. It shows in the list above as New, under the source you pick."
 msgstr ""
 
-#: includes/search-insights/rising.php:604
+#: includes/search-insights/rising.php:593
 msgid "Seen on"
 msgstr ""
 
-#: includes/search-insights/rising.php:609
+#: includes/search-insights/rising.php:598
 msgid "Source label"
 msgstr ""
 
-#: includes/search-insights/rising.php:609
+#: includes/search-insights/rising.php:598
 msgid "X scan"
 msgstr ""
 
-#: includes/search-insights/rising.php:609
+#: includes/search-insights/rising.php:598
 msgid "How it was found, such as X scan or Instagram scan."
 msgstr ""
 
-#: includes/search-insights/rising.php:610
-#: includes/search-insights/server.php:390
+#: includes/search-insights/rising.php:599
+#: includes/search-insights/server.php:345
 msgid "Note"
 msgstr ""
 
-#: includes/search-insights/rising.php:610
+#: includes/search-insights/rising.php:599
 msgid "Why it matters, or the link it was seen at. Never personal data."
 msgstr ""
 
-#: includes/search-insights/rising.php:611
+#: includes/search-insights/rising.php:600
 msgid "Date seen"
 msgstr ""
 
 #. translators: 1: source label, 2: date seen, 3: note.
-#: includes/search-insights/rising.php:638
+#: includes/search-insights/rising.php:627
 #, php-format
 msgid "Added by hand (%1$s, %2$s): %3$s"
 msgstr ""
 
-#: includes/search-insights/rising.php:722
+#: includes/search-insights/rising.php:711
 msgid "Rising"
 msgstr ""
 
-#: includes/search-insights/rising.php:755
+#: includes/search-insights/rising.php:744
 msgid "Terms per page"
 msgstr ""
 
-#: includes/search-insights/rising.php:794
+#: includes/search-insights/rising.php:783
 msgid "No term was selected, so nothing changed."
 msgstr ""
 
 #. translators: 1: lines stored, 2: lines skipped.
-#: includes/search-insights/rising.php:798
+#: includes/search-insights/rising.php:787
 #, php-format
 msgid "Pasted: %1$d lines stored, %2$d skipped."
 msgstr ""
 
-#: includes/search-insights/rising.php:801
+#: includes/search-insights/rising.php:790
 msgid "Term added to the one already in the list (its source and dates updated)."
 msgstr ""
 
-#: includes/search-insights/rising.php:801
+#: includes/search-insights/rising.php:790
 msgid "Term added: it shows under New."
 msgstr ""
 
-#: includes/search-insights/rising.php:806
+#: includes/search-insights/rising.php:795
 msgid "the date seen must be today or within the last 400 days"
 msgstr ""
 
-#: includes/search-insights/rising.php:807
+#: includes/search-insights/rising.php:796
 msgid "pick where it was seen"
 msgstr ""
 
-#: includes/search-insights/rising.php:808
+#: includes/search-insights/rising.php:797
 msgid "the term is empty or longer than 255 characters"
 msgstr ""
 
-#: includes/search-insights/rising.php:809
-msgid "only English terms are kept for now"
-msgstr ""
-
 #. translators: %s: the reason.
-#: includes/search-insights/rising.php:813
+#: includes/search-insights/rising.php:801
 #, php-format
 msgid "Term not added: %s."
 msgstr ""
 
 #. translators: %s: the reason.
-#: includes/search-insights/rising.php:813
+#: includes/search-insights/rising.php:801
 msgid "it could not be stored"
 msgstr ""
 
-#: includes/search-insights/rising.php:816
+#: includes/search-insights/rising.php:804
 msgid "Terms rising from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math: mark each term Noted or Dismissed."
 msgstr ""
 
-#: includes/search-insights/rising.php:825
+#: includes/search-insights/rising.php:813
 msgid "Search terms"
 msgstr ""
 
-#: includes/search-insights/rising.php:836
+#: includes/search-insights/rising.php:824
 msgid "Paste Trends figures or topics read elsewhere"
 msgstr ""
 
-#: includes/search-insights/rising.php:837
+#: includes/search-insights/rising.php:825
 msgid "When Google Trends refuses the worker (the notice above says so), copy the figures from trends.google.com (for your site's country) and paste them here, one per line: the search, a comma, then the figure."
 msgstr ""
 
-#: includes/search-insights/rising.php:841
+#: includes/search-insights/rising.php:829
 msgid "What it is"
 msgstr ""
 
-#: includes/search-insights/rising.php:842
+#: includes/search-insights/rising.php:830
 msgid "Rising related searches: the search, then its rise (+250% or Breakout)"
 msgstr ""
 
-#: includes/search-insights/rising.php:843
+#: includes/search-insights/rising.php:831
 msgid "Interest over 12 months: the keyword, then its average with the anchor topic in the same comparison scaled to 100"
 msgstr ""
 
 #. translators: %s: where it was read, such as X or Google News.
-#: includes/search-insights/rising.php:846
+#: includes/search-insights/rising.php:834
 #, php-format
 msgid "Read on %s: the topic, then the link it was read at (never Trends figures)"
 msgstr ""
 
-#: includes/search-insights/rising.php:849
+#: includes/search-insights/rising.php:837
 msgid "For the X, Google News, Instagram, Facebook and other lines."
 msgstr ""
 
-#: includes/search-insights/rising.php:850
+#: includes/search-insights/rising.php:838
 msgid "Lines"
 msgstr ""
 
-#: includes/search-insights/rising.php:851
+#: includes/search-insights/rising.php:839
 msgid "Interest lines are stored only for searches that are keyword records already."
 msgstr ""
 
-#: includes/search-insights/rising.php:853
+#: includes/search-insights/rising.php:841
 msgid "Store the figures"
 msgstr ""
 
-#: includes/search-insights/rising.php:861
+#: includes/search-insights/rising.php:849
 msgid "Google News"
 msgstr ""
 
-#: includes/search-insights/rising.php:862
+#: includes/search-insights/rising.php:850
 msgid "Instagram"
 msgstr ""
 
-#: includes/search-insights/rising.php:863
+#: includes/search-insights/rising.php:851
 msgid "Facebook"
 msgstr ""
 
-#: includes/search-insights/rising.php:864
+#: includes/search-insights/rising.php:852
 msgid "another source"
 msgstr ""
 
 #. translators: 1: where it was read, 2: day read, 3: link.
-#: includes/search-insights/rising.php:936
+#: includes/search-insights/rising.php:924
 #, php-format
 msgid "Read on %1$s, %2$s: %3$s"
 msgstr ""
 
 #. translators: %s: the figure pasted, such as +250% or Breakout.
-#: includes/search-insights/rising.php:995
+#: includes/search-insights/rising.php:983
 #, php-format
 msgid "Trends: rising related search, %s (pasted by the owner)"
 msgstr ""
 
-#: includes/search-insights/rising.php:1043
+#: includes/search-insights/rising.php:1031
 msgid "No rising terms in the last 7 days."
 msgstr ""
 
-#: includes/search-insights/rising.php:1059
+#: includes/search-insights/rising.php:1047
 msgid "All rising terms"
 msgstr ""
 
-#: includes/search-insights/rising.php:1069
+#: includes/search-insights/rising.php:1057
 msgid "Use GDELT for Rising (news counts, daily)"
 msgstr ""
 
-#: includes/search-insights/rising.php:1072
+#: includes/search-insights/rising.php:1060
 msgid "Off by default: GDELT refuses requests from the workers' and the site's addresses (HTTP 429). While it is off its results are not stored, and it is not shown as late or failing."
 msgstr ""
 
@@ -4494,59 +4454,59 @@ msgstr ""
 msgid "Fail"
 msgstr ""
 
-#: includes/search-insights/server.php:295
+#: includes/search-insights/server.php:250
 msgid "Crawler requests by week (12 weeks)"
 msgstr ""
 
-#: includes/search-insights/server.php:299
+#: includes/search-insights/server.php:254
 msgid "All crawlers"
 msgstr ""
 
-#: includes/search-insights/server.php:304
+#: includes/search-insights/server.php:259
 msgid "Others"
 msgstr ""
 
-#: includes/search-insights/server.php:335
+#: includes/search-insights/server.php:290
 msgid "Weeks before counting started show 0."
 msgstr ""
 
-#: includes/search-insights/server.php:344
+#: includes/search-insights/server.php:299
 msgid "Server"
 msgstr ""
 
-#: includes/search-insights/server.php:364
+#: includes/search-insights/server.php:319
 msgid "What the server sees, per day, kept for good. Everything here is counted when a request reaches WordPress: a page the CDN or the server's page cache (LiteSpeed) answers from a stored copy is not counted, unless that cache lets the request through (docs/cdn.md, step C). Bandwidth is only in hPanel. No full IP address or user agent is stored."
 msgstr ""
 
-#: includes/search-insights/server.php:369
+#: includes/search-insights/server.php:324
 msgid "Today"
 msgstr ""
 
-#: includes/search-insights/server.php:370
+#: includes/search-insights/server.php:325
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/search-insights/server.php:371
+#: includes/search-insights/server.php:326
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/search-insights/server.php:372
+#: includes/search-insights/server.php:327
 msgid "All days"
 msgstr ""
 
-#: includes/search-insights/server.php:386
+#: includes/search-insights/server.php:341
 msgid "Crawler"
 msgstr ""
 
-#: includes/search-insights/server.php:408
+#: includes/search-insights/server.php:363
 msgid "robots.txt name only, never visits"
 msgstr ""
 
-#: includes/search-insights/server.php:419
+#: includes/search-insights/server.php:374
 msgid "These are lower bounds. Most crawler hits are answered from a stored copy by a page cache or CDN in front of WordPress; those requests never reach PHP, so they are not counted here. Your host's own traffic report shows the full figure."
 msgstr ""
 
-#: includes/search-insights/server.php:426
+#: includes/search-insights/server.php:381
 msgid "Per day"
 msgstr ""
 

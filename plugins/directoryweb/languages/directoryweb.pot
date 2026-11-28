@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T20:31:22+00:00\n"
+"POT-Creation-Date: 2026-11-28T21:44:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: directoryweb\n"
@@ -18,7 +18,6 @@ msgstr ""
 #: directoryweb.php
 #: includes/directoryweb-ui.php:98
 #: includes/directoryweb-ui.php:103
-#: includes/place-intros.php:175
 msgid "DirectoryWeb"
 msgstr ""
 
@@ -29,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: directoryweb.php
-msgid "The Directory in WordPress: listings with their places and types, a map and Near me, claims from the organisations, Claimed and Verified marks. Enhanced by Kits Core."
+msgid "The Directory in WordPress: listings with their places and types, a map and Near me, claims from the organisations, Claimed and Verified marks."
 msgstr ""
 
 #. Author of the plugin
@@ -51,7 +50,7 @@ msgstr ""
 
 #: includes/bootstrap.php:19
 #: includes/directoryweb-help-tab.php:34
-#: includes/directoryweb-rest.php:409
+#: includes/directoryweb-rest.php:406
 #: includes/directoryweb-ui.php:104
 #: includes/directoryweb-ui.php:199
 msgid "Listings"
@@ -108,8 +107,8 @@ msgid "What should the listing say?"
 msgstr ""
 
 #: includes/claim-native.php:374
-#: includes/directoryweb-rest.php:722
-#: includes/directoryweb-rest.php:1093
+#: includes/directoryweb-rest.php:719
+#: includes/directoryweb-rest.php:1090
 #: includes/listing-template.php:204
 #: includes/listing-template.php:216
 msgid "Phone"
@@ -223,25 +222,25 @@ msgstr ""
 msgid "Fixed in code"
 msgstr ""
 
-#: includes/claims-review.php:441
-#: includes/claims-review.php:486
-#: includes/claims-review.php:498
-#: includes/claims-review.php:517
-#: includes/claims-review.php:519
+#: includes/claims-review.php:438
+#: includes/claims-review.php:483
+#: includes/claims-review.php:495
+#: includes/claims-review.php:514
+#: includes/claims-review.php:516
 #: includes/directoryweb-help-tab.php:35
-#: includes/directoryweb-rest.php:417
-#: includes/directoryweb-rest.php:793
+#: includes/directoryweb-rest.php:414
+#: includes/directoryweb-rest.php:790
 #: includes/directoryweb-ui.php:206
 #: includes/standalone-screens.php:661
 msgid "Claims"
 msgstr ""
 
-#: includes/claims-review.php:520
+#: includes/claims-review.php:517
 #: includes/directoryweb-ui.php:246
 msgid "This screen is not available right now."
 msgstr ""
 
-#: includes/claims-review.php:528
+#: includes/claims-review.php:525
 msgid "The Fluent Forms claim form is not set up. Choose it under DirectoryWeb → Settings, or use the built-in claim form."
 msgstr ""
 
@@ -303,19 +302,19 @@ msgstr ""
 msgid "Filter the directory by place, type, services and verified status."
 msgstr ""
 
-#: includes/directoryweb-dash.php:38
+#: includes/directoryweb-dash.php:37
 msgid "Not working"
 msgstr ""
 
-#: includes/directoryweb-dash.php:38
+#: includes/directoryweb-dash.php:37
 msgid "Needs attention"
 msgstr ""
 
-#: includes/directoryweb-dash.php:107
+#: includes/directoryweb-dash.php:106
 msgid "Figures"
 msgstr ""
 
-#: includes/directoryweb-dash.php:107
+#: includes/directoryweb-dash.php:106
 msgid "Day"
 msgstr ""
 
@@ -353,8 +352,8 @@ msgstr ""
 
 #: includes/directoryweb-help-tab.php:36
 #: includes/directoryweb-ui.php:212
-#: includes/place-intros.php:150
-#: includes/place-intros.php:173
+#: includes/place-intros.php:151
+#: includes/place-intros.php:174
 msgid "Place intros"
 msgstr ""
 
@@ -386,31 +385,31 @@ msgid "(opens in a new tab)"
 msgstr ""
 
 #: includes/directoryweb-listings.php:28
-#: includes/directoryweb-rest.php:405
+#: includes/directoryweb-rest.php:402
 #: includes/standalone-screens.php:667
 msgid "All"
 msgstr ""
 
 #: includes/directoryweb-listings.php:29
-#: includes/directoryweb-rest.php:329
+#: includes/directoryweb-rest.php:326
 #: includes/directoryweb-widget.php:42
 msgid "Published"
 msgstr ""
 
 #: includes/directoryweb-listings.php:30
-#: includes/directoryweb-rest.php:228
+#: includes/directoryweb-rest.php:225
 msgid "Not published"
 msgstr ""
 
 #: includes/directoryweb-listings.php:31
-#: includes/directoryweb-rest.php:984
+#: includes/directoryweb-rest.php:981
 #: includes/directoryweb-status.php:61
 #: includes/listing-profile.php:164
 msgid "Claimed"
 msgstr ""
 
 #: includes/directoryweb-listings.php:32
-#: includes/directoryweb-rest.php:987
+#: includes/directoryweb-rest.php:984
 #: includes/directoryweb-status.php:70
 #: includes/listing-profile.php:167
 msgid "Verified"
@@ -524,11 +523,11 @@ msgid "Closed"
 msgstr ""
 
 #: includes/directoryweb-listings.php:463
-#: includes/directoryweb-rest.php:58
-#: includes/directoryweb-ui.php:358
-#: includes/place-intros.php:168
-#: includes/place-intros.php:283
-#: includes/standalone-fallback.php:396
+#: includes/directoryweb-rest.php:55
+#: includes/directoryweb-ui.php:323
+#: includes/place-intros.php:169
+#: includes/place-intros.php:281
+#: includes/standalone-fallback.php:411
 #: includes/standalone-screens.php:42
 #: includes/standalone-screens.php:539
 #: includes/standalone-screens.php:599
@@ -555,81 +554,81 @@ msgstr ""
 msgid "FluentCRM not active"
 msgstr ""
 
-#: includes/directoryweb-rest.php:43
-#: includes/standalone-fallback.php:381
+#: includes/directoryweb-rest.php:40
+#: includes/standalone-fallback.php:396
 msgid "Sign in to use this."
 msgstr ""
 
-#: includes/directoryweb-rest.php:54
-#: includes/standalone-fallback.php:392
+#: includes/directoryweb-rest.php:51
+#: includes/standalone-fallback.php:407
 msgid "The page has expired. Reload it and try again."
 msgstr ""
 
 #. translators: %s: number of listings.
-#: includes/directoryweb-rest.php:213
+#: includes/directoryweb-rest.php:210
 #, php-format
 msgid "other types %s"
 msgstr ""
 
-#: includes/directoryweb-rest.php:218
+#: includes/directoryweb-rest.php:215
 msgid "Published listings"
 msgstr ""
 
-#: includes/directoryweb-rest.php:220
+#: includes/directoryweb-rest.php:217
 msgid "No listing type counted yet"
 msgstr ""
 
 #. translators: 1: drafts, 2: waiting for review, 3: private.
-#: includes/directoryweb-rest.php:231
+#: includes/directoryweb-rest.php:228
 #, php-format
 msgid "%1$s drafts · %2$s waiting for review · %3$s private"
 msgstr ""
 
-#: includes/directoryweb-rest.php:238
+#: includes/directoryweb-rest.php:235
 msgid "Places covered"
 msgstr ""
 
 #. translators: 1: states with a listing, 2: all states.
-#: includes/directoryweb-rest.php:240
+#: includes/directoryweb-rest.php:237
 #, php-format
 msgid "%1$s of %2$s states"
 msgstr ""
 
 #. translators: 1: districts with a listing, 2: all districts, 3: place file version.
-#: includes/directoryweb-rest.php:242
+#: includes/directoryweb-rest.php:239
 #, php-format
 msgid "%1$s of %2$s districts · place file %3$s"
 msgstr ""
 
-#: includes/directoryweb-rest.php:250
+#: includes/directoryweb-rest.php:247
 msgid "Indexable listings"
 msgstr ""
 
 #. translators: 1: listings with no contact, 2: listings kept indexed.
-#: includes/directoryweb-rest.php:259
+#: includes/directoryweb-rest.php:256
 #, php-format
 msgid "%1$s with no contact (kept out of search) · %2$s kept indexed on purpose"
 msgstr ""
 
-#: includes/directoryweb-rest.php:266
+#: includes/directoryweb-rest.php:263
 msgid "Directory search clicks"
 msgstr ""
 
-#: includes/directoryweb-rest.php:267
+#: includes/directoryweb-rest.php:264
 msgid "In InsightWeb"
 msgstr ""
 
-#: includes/directoryweb-rest.php:268
+#: includes/directoryweb-rest.php:265
 msgid "Search Console clicks for /directory/ pages are in Search Insights"
 msgstr ""
 
-#: includes/directoryweb-rest.php:278
+#: includes/directoryweb-rest.php:275
 #: includes/directoryweb-widget.php:48
 msgid "Claims waiting"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/directoryweb-rest.php:288
+#: includes/directoryweb-rest.php:285
 #, php-format
 msgid "The oldest has waited %s day"
 msgid_plural "The oldest has waited %s days"
@@ -637,601 +636,601 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of days.
-#: includes/directoryweb-rest.php:288
+#: includes/directoryweb-rest.php:285
 msgid "None waiting"
 msgstr ""
 
-#: includes/directoryweb-rest.php:296
+#: includes/directoryweb-rest.php:293
 msgid "Claimed listings"
 msgstr ""
 
 #. translators: 1: Verified listings, 2: listings that need a re-check.
-#: includes/directoryweb-rest.php:299
+#: includes/directoryweb-rest.php:296
 #, php-format
 msgid "%1$s Verified from government records · %2$s need a re-check"
 msgstr ""
 
-#: includes/directoryweb-rest.php:307
+#: includes/directoryweb-rest.php:304
 msgid "Enrichment queue"
 msgstr ""
 
-#: includes/directoryweb-rest.php:315
+#: includes/directoryweb-rest.php:312
 msgid "never"
 msgstr ""
 
 #. translators: 1: listings waiting for Google, 2: date of the newest change.
-#: includes/directoryweb-rest.php:317
+#: includes/directoryweb-rest.php:314
 #, php-format
 msgid "%1$s listings waiting for Google · newest change %2$s"
 msgstr ""
 
-#: includes/directoryweb-rest.php:333
+#: includes/directoryweb-rest.php:330
 #: includes/standalone-screens.php:379
 #: includes/standalone-screens.php:467
 msgid "Draft"
 msgstr ""
 
-#: includes/directoryweb-rest.php:337
+#: includes/directoryweb-rest.php:334
 msgid "Pending"
 msgstr ""
 
-#: includes/directoryweb-rest.php:341
+#: includes/directoryweb-rest.php:338
 msgid "Private"
 msgstr ""
 
-#: includes/directoryweb-rest.php:348
-#: includes/directoryweb-rest.php:528
+#: includes/directoryweb-rest.php:345
+#: includes/directoryweb-rest.php:525
 #: includes/standalone-screens.php:664
 msgid "Waiting"
 msgstr ""
 
-#: includes/directoryweb-rest.php:352
-#: includes/directoryweb-rest.php:529
+#: includes/directoryweb-rest.php:349
+#: includes/directoryweb-rest.php:526
 #: includes/standalone-screens.php:665
 msgid "Approved"
 msgstr ""
 
-#: includes/directoryweb-rest.php:356
-#: includes/directoryweb-rest.php:530
+#: includes/directoryweb-rest.php:353
+#: includes/directoryweb-rest.php:527
 #: includes/standalone-screens.php:666
 msgid "Rejected"
 msgstr ""
 
-#: includes/directoryweb-rest.php:392
+#: includes/directoryweb-rest.php:389
 #: includes/schema/schema.php:43
 #: includes/standalone-screens.php:159
 msgid "Other"
 msgstr ""
 
-#: includes/directoryweb-rest.php:413
-#: includes/directoryweb-rest.php:995
+#: includes/directoryweb-rest.php:410
+#: includes/directoryweb-rest.php:992
 msgid "Indexing"
 msgstr ""
 
-#: includes/directoryweb-rest.php:421
+#: includes/directoryweb-rest.php:418
 msgid "Enrichment"
 msgstr ""
 
-#: includes/directoryweb-rest.php:448
+#: includes/directoryweb-rest.php:445
 msgid "No such tile."
 msgstr ""
 
-#: includes/directoryweb-rest.php:531
+#: includes/directoryweb-rest.php:528
 msgid "Withdrawn"
 msgstr ""
 
-#: includes/directoryweb-rest.php:532
+#: includes/directoryweb-rest.php:529
 msgid "Revoked"
 msgstr ""
 
-#: includes/directoryweb-rest.php:562
-#: includes/directoryweb-rest.php:708
-#: includes/directoryweb-rest.php:1086
+#: includes/directoryweb-rest.php:559
+#: includes/directoryweb-rest.php:705
+#: includes/directoryweb-rest.php:1083
 msgid "(no listing)"
 msgstr ""
 
-#: includes/directoryweb-rest.php:588
+#: includes/directoryweb-rest.php:585
 msgid "Logo"
 msgstr ""
 
-#: includes/directoryweb-rest.php:591
+#: includes/directoryweb-rest.php:588
 msgid "Photos (added before the current ones, 6 at most)"
 msgstr ""
 
-#: includes/directoryweb-rest.php:656
+#: includes/directoryweb-rest.php:653
 msgid "Uploaded with the claim"
 msgstr ""
 
 #. translators: %s: the proposed opening hours.
-#: includes/directoryweb-rest.php:664
+#: includes/directoryweb-rest.php:661
 #, php-format
 msgid "Opening hours proposed: %s. Enter them by hand in the listing’s Opening hours."
 msgstr ""
 
 #. translators: %s: the proposed opening hours.
-#: includes/directoryweb-rest.php:664
+#: includes/directoryweb-rest.php:661
 msgid "(none)"
 msgstr ""
 
-#: includes/directoryweb-rest.php:668
+#: includes/directoryweb-rest.php:665
 msgid "A line of the phone numbers is not a phone number: approving on the Claims screen keeps the list as it is."
 msgstr ""
 
-#: includes/directoryweb-rest.php:674
+#: includes/directoryweb-rest.php:671
 msgid "(remove)"
 msgstr ""
 
-#: includes/directoryweb-rest.php:682
+#: includes/directoryweb-rest.php:679
 msgid "Has a logo"
 msgstr ""
 
-#: includes/directoryweb-rest.php:683
+#: includes/directoryweb-rest.php:680
 msgid "New logo uploaded"
 msgstr ""
 
 #. translators: %s: number of photos.
-#: includes/directoryweb-rest.php:693
+#: includes/directoryweb-rest.php:690
 #, php-format
 msgid "%s now"
 msgstr ""
 
 #. translators: %s: number of photos.
-#: includes/directoryweb-rest.php:695
+#: includes/directoryweb-rest.php:692
 #, php-format
 msgid "%s uploaded"
 msgstr ""
 
-#: includes/directoryweb-rest.php:720
-#: includes/directoryweb-rest.php:1091
+#: includes/directoryweb-rest.php:717
+#: includes/directoryweb-rest.php:1088
 #: includes/standalone-screens.php:677
 msgid "From"
 msgstr ""
 
-#: includes/directoryweb-rest.php:721
-#: includes/directoryweb-rest.php:1092
+#: includes/directoryweb-rest.php:718
+#: includes/directoryweb-rest.php:1089
 #: includes/listing-template.php:195
 #: includes/listing-template.php:204
 #: includes/listing-template.php:220
 msgid "Email"
 msgstr ""
 
-#: includes/directoryweb-rest.php:723
+#: includes/directoryweb-rest.php:720
 msgid "Show name on listing"
 msgstr ""
 
-#: includes/directoryweb-rest.php:723
-#: includes/directoryweb-rest.php:799
-#: includes/directoryweb-ui.php:435
+#: includes/directoryweb-rest.php:720
+#: includes/directoryweb-rest.php:796
+#: includes/directoryweb-ui.php:397
 msgid "Yes"
 msgstr ""
 
-#: includes/directoryweb-rest.php:723
-#: includes/directoryweb-rest.php:799
-#: includes/directoryweb-rest.php:975
-#: includes/directoryweb-ui.php:436
+#: includes/directoryweb-rest.php:720
+#: includes/directoryweb-rest.php:796
+#: includes/directoryweb-rest.php:972
+#: includes/directoryweb-ui.php:398
 msgid "No"
 msgstr ""
 
-#: includes/directoryweb-rest.php:724
-#: includes/directoryweb-rest.php:1094
+#: includes/directoryweb-rest.php:721
+#: includes/directoryweb-rest.php:1091
 msgid "Anything else"
 msgstr ""
 
-#: includes/directoryweb-rest.php:725
+#: includes/directoryweb-rest.php:722
 #: includes/standalone-screens.php:677
 msgid "Sent"
 msgstr ""
 
-#: includes/directoryweb-rest.php:726
-#: includes/directoryweb-rest.php:1095
+#: includes/directoryweb-rest.php:723
+#: includes/directoryweb-rest.php:1092
 msgid "Decided"
 msgstr ""
 
-#: includes/directoryweb-rest.php:749
-#: includes/directoryweb-rest.php:753
+#: includes/directoryweb-rest.php:746
+#: includes/directoryweb-rest.php:750
 msgid "No such claim."
 msgstr ""
 
-#: includes/directoryweb-rest.php:784
+#: includes/directoryweb-rest.php:781
 msgid "Set in code"
 msgstr ""
 
-#: includes/directoryweb-rest.php:794
-#: includes/directoryweb-ui.php:439
+#: includes/directoryweb-rest.php:791
+#: includes/directoryweb-ui.php:401
 msgid "Built-in form"
 msgstr ""
 
-#: includes/directoryweb-rest.php:794
-#: includes/directoryweb-rest.php:868
-#: includes/directoryweb-ui.php:439
+#: includes/directoryweb-rest.php:791
+#: includes/directoryweb-rest.php:865
+#: includes/directoryweb-ui.php:401
 msgid "Fluent Forms"
 msgstr ""
 
 #. translators: 1: pending built-in claims, 2: all built-in claims.
-#: includes/directoryweb-rest.php:797
+#: includes/directoryweb-rest.php:794
 #, php-format
 msgid "%1$s built-in claims waiting for review, %2$s built-in in all. Claims sent through Fluent Forms or another form provider are not counted here."
 msgstr ""
 
-#: includes/directoryweb-rest.php:799
-#: includes/directoryweb-ui.php:441
+#: includes/directoryweb-rest.php:796
+#: includes/directoryweb-ui.php:403
 msgid "Claim page published"
 msgstr ""
 
-#: includes/directoryweb-rest.php:800
-#: includes/directoryweb-ui.php:412
-#: includes/directoryweb-ui.php:442
+#: includes/directoryweb-rest.php:797
+#: includes/directoryweb-ui.php:374
+#: includes/directoryweb-ui.php:404
 msgid "Claim emails"
 msgstr ""
 
-#: includes/directoryweb-rest.php:800
-#: includes/directoryweb-rest.php:976
-#: includes/directoryweb-rest.php:987
-#: includes/directoryweb-rest.php:999
-#: includes/directoryweb-ui.php:442
+#: includes/directoryweb-rest.php:797
+#: includes/directoryweb-rest.php:973
+#: includes/directoryweb-rest.php:984
+#: includes/directoryweb-rest.php:996
+#: includes/directoryweb-ui.php:404
 msgid "On"
 msgstr ""
 
-#: includes/directoryweb-rest.php:800
-#: includes/directoryweb-rest.php:976
-#: includes/directoryweb-rest.php:987
-#: includes/directoryweb-ui.php:442
+#: includes/directoryweb-rest.php:797
+#: includes/directoryweb-rest.php:973
+#: includes/directoryweb-rest.php:984
+#: includes/directoryweb-ui.php:404
 msgid "Off"
 msgstr ""
 
-#: includes/directoryweb-rest.php:801
-#: includes/directoryweb-ui.php:443
+#: includes/directoryweb-rest.php:798
+#: includes/directoryweb-ui.php:405
 msgid "New-claim emails go to"
 msgstr ""
 
-#: includes/directoryweb-rest.php:801
+#: includes/directoryweb-rest.php:798
 msgid "Site admin email, default"
 msgstr ""
 
 #. translators: 1: open claims per email, 2: submissions per hour.
-#: includes/directoryweb-rest.php:803
-#: includes/directoryweb-ui.php:445
+#: includes/directoryweb-rest.php:800
+#: includes/directoryweb-ui.php:407
 msgid "Limits"
 msgstr ""
 
 #. translators: 1: open claims per email, 2: submissions per hour.
-#: includes/directoryweb-rest.php:803
+#: includes/directoryweb-rest.php:800
 #, php-format
 msgid "%1$d open per email; %2$d submissions an hour per connection"
 msgstr ""
 
-#: includes/directoryweb-rest.php:833
+#: includes/directoryweb-rest.php:830
 msgid "Place source"
 msgstr ""
 
 #. translators: %s: file version.
-#: includes/directoryweb-rest.php:835
+#: includes/directoryweb-rest.php:832
 #, php-format
 msgid "File version %s"
 msgstr ""
 
 #. translators: %s: file version.
-#: includes/directoryweb-rest.php:835
+#: includes/directoryweb-rest.php:832
 msgid "No places file"
 msgstr ""
 
 #. translators: 1: states, 2: districts, 3: source.
-#: includes/directoryweb-rest.php:838
+#: includes/directoryweb-rest.php:835
 #, php-format
 msgid "%1$s states / %2$s districts, from %3$s. A data file the site supplies (the directoryweb_places_file filter); the plugin ships none."
 msgstr ""
 
-#: includes/directoryweb-rest.php:843
+#: includes/directoryweb-rest.php:840
 msgid "Geocoder"
 msgstr ""
 
-#: includes/directoryweb-rest.php:844
+#: includes/directoryweb-rest.php:841
 msgid "Nominatim, on"
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/directoryweb-rest.php:847
+#: includes/directoryweb-rest.php:844
 #, php-format
 msgid "Last request %s."
 msgstr ""
 
 #. translators: %s: date and time.
-#: includes/directoryweb-rest.php:847
+#: includes/directoryweb-rest.php:844
 msgid "No request yet."
 msgstr ""
 
-#: includes/directoryweb-rest.php:849
+#: includes/directoryweb-rest.php:846
 msgid "Country"
 msgstr ""
 
-#: includes/directoryweb-rest.php:849
+#: includes/directoryweb-rest.php:846
 msgid "Any"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/directoryweb-rest.php:851
+#: includes/directoryweb-rest.php:848
 msgid "Answers kept"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/directoryweb-rest.php:851
-#: includes/directoryweb-rest.php:974
+#: includes/directoryweb-rest.php:848
+#: includes/directoryweb-rest.php:971
 #, php-format
 msgid "%s days"
 msgstr ""
 
-#: includes/directoryweb-rest.php:852
+#: includes/directoryweb-rest.php:849
 msgid "Contact sent with each request"
 msgstr ""
 
-#: includes/directoryweb-rest.php:857
+#: includes/directoryweb-rest.php:854
 msgid "Map tiles"
 msgstr ""
 
-#: includes/directoryweb-rest.php:858
+#: includes/directoryweb-rest.php:855
 msgid "OpenFreeMap"
 msgstr ""
 
-#: includes/directoryweb-rest.php:860
+#: includes/directoryweb-rest.php:857
 msgid "The tile style and the map library are fixed in code."
 msgstr ""
 
-#: includes/directoryweb-rest.php:862
+#: includes/directoryweb-rest.php:859
 msgid "Tile style"
 msgstr ""
 
-#: includes/directoryweb-rest.php:863
+#: includes/directoryweb-rest.php:860
 msgid "Map library"
 msgstr ""
 
 #. translators: %d: form ID.
-#: includes/directoryweb-rest.php:870
-#: includes/directoryweb-rest.php:890
-#: includes/directoryweb-rest.php:902
-#: includes/directoryweb-rest.php:914
-#: includes/directoryweb-rest.php:925
+#: includes/directoryweb-rest.php:867
+#: includes/directoryweb-rest.php:887
+#: includes/directoryweb-rest.php:899
+#: includes/directoryweb-rest.php:911
+#: includes/directoryweb-rest.php:922
 #: includes/standalone-screens.php:342
 msgid "Not active"
 msgstr ""
 
 #. translators: %d: form ID.
-#: includes/directoryweb-rest.php:870
+#: includes/directoryweb-rest.php:867
 #, php-format
 msgid "Claim form #%d found"
 msgstr ""
 
 #. translators: %d: form ID.
-#: includes/directoryweb-rest.php:870
+#: includes/directoryweb-rest.php:867
 msgid "Claim form missing"
 msgstr ""
 
-#: includes/directoryweb-rest.php:872
+#: includes/directoryweb-rest.php:869
 msgid "Claims cannot be sent until a claim form is chosen."
 msgstr ""
 
 #. translators: 1: form ID, 2: form title.
-#: includes/directoryweb-rest.php:879
+#: includes/directoryweb-rest.php:876
 #, php-format
 msgid "#%1$d %2$s"
 msgstr ""
 
-#: includes/directoryweb-rest.php:889
+#: includes/directoryweb-rest.php:886
 msgid "FluentCRM"
 msgstr ""
 
-#: includes/directoryweb-rest.php:890
-#: includes/directoryweb-rest.php:902
-#: includes/directoryweb-rest.php:914
-#: includes/directoryweb-rest.php:925
+#: includes/directoryweb-rest.php:887
+#: includes/directoryweb-rest.php:899
+#: includes/directoryweb-rest.php:911
+#: includes/directoryweb-rest.php:922
 #: includes/standalone-screens.php:342
 msgid "Active"
 msgstr ""
 
-#: includes/directoryweb-rest.php:892
+#: includes/directoryweb-rest.php:889
 msgid "An approved claimant is tagged and linked to the listing’s people."
 msgstr ""
 
-#: includes/directoryweb-rest.php:892
+#: includes/directoryweb-rest.php:889
 msgid "Approved claimants are not linked to the listing’s people until FluentCRM is active."
 msgstr ""
 
 #. translators: %s: tag slug.
-#: includes/directoryweb-rest.php:895
+#: includes/directoryweb-rest.php:892
 #, php-format
 msgid "Tag %s"
 msgstr ""
 
 #. translators: %s: tag slug.
-#: includes/directoryweb-rest.php:895
+#: includes/directoryweb-rest.php:892
 msgid "Found"
 msgstr ""
 
 #. translators: %s: tag slug.
-#: includes/directoryweb-rest.php:895
+#: includes/directoryweb-rest.php:892
 msgid "Not found"
 msgstr ""
 
 #. translators: %s: number of proposals.
-#: includes/directoryweb-rest.php:905
+#: includes/directoryweb-rest.php:902
 #, php-format
 msgid "%s proposals waiting. Enrichment sources and keys stay in SourceWeb."
 msgstr ""
 
 #. translators: %s: number of proposals.
-#: includes/directoryweb-rest.php:905
+#: includes/directoryweb-rest.php:902
 msgid "Enrichment sources and keys stay in SourceWeb."
 msgstr ""
 
 #. translators: %s: number of proposals.
-#: includes/directoryweb-rest.php:905
+#: includes/directoryweb-rest.php:902
 msgid "Undo of a claimed field needs SourceWeb’s change log."
 msgstr ""
 
-#: includes/directoryweb-rest.php:907
+#: includes/directoryweb-rest.php:904
 msgid "SourceWeb settings"
 msgstr ""
 
-#: includes/directoryweb-rest.php:916
+#: includes/directoryweb-rest.php:913
 msgid "A published listing with no way to reach it is kept out of search."
 msgstr ""
 
-#: includes/directoryweb-rest.php:918
+#: includes/directoryweb-rest.php:915
 msgid "RankWeb settings"
 msgstr ""
 
-#: includes/directoryweb-rest.php:927
+#: includes/directoryweb-rest.php:924
 msgid "Search Console clicks for the Directory pages."
 msgstr ""
 
-#: includes/directoryweb-rest.php:929
+#: includes/directoryweb-rest.php:926
 msgid "Search Insights"
 msgstr ""
 
 #. translators: %s: a WP-CLI command.
-#: includes/directoryweb-rest.php:942
+#: includes/directoryweb-rest.php:939
 #, php-format
 msgid "Set with %s"
 msgstr ""
 
-#: includes/directoryweb-rest.php:948
+#: includes/directoryweb-rest.php:945
 msgid "Listing types"
 msgstr ""
 
-#: includes/directoryweb-rest.php:949
+#: includes/directoryweb-rest.php:946
 msgid "The Directory’s tags that are not services. They come from the sourcing lists (SourceWeb → Sources)."
 msgstr ""
 
-#: includes/directoryweb-rest.php:951
+#: includes/directoryweb-rest.php:948
 msgid "Types"
 msgstr ""
 
-#: includes/directoryweb-rest.php:951
+#: includes/directoryweb-rest.php:948
 msgid "Set in the sourcing lists"
 msgstr ""
 
 #. translators: %s: group name.
-#: includes/directoryweb-rest.php:952
+#: includes/directoryweb-rest.php:949
 #, php-format
 msgid "%s as one filter"
 msgstr ""
 
-#: includes/directoryweb-rest.php:957
-#: includes/directoryweb-ui.php:329
+#: includes/directoryweb-rest.php:954
+#: includes/directoryweb-ui.php:294
 msgid "Places"
 msgstr ""
 
-#: includes/directoryweb-rest.php:960
+#: includes/directoryweb-rest.php:957
 msgid "Content types that carry a place"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:962
+#: includes/directoryweb-rest.php:959
 msgid "District common names"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:962
+#: includes/directoryweb-rest.php:959
 #, php-format
 msgid "%s names"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:964
+#: includes/directoryweb-rest.php:961
 msgid "Cities found in text"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:964
+#: includes/directoryweb-rest.php:961
 #, php-format
 msgid "%s cities"
 msgstr ""
 
-#: includes/directoryweb-rest.php:969
+#: includes/directoryweb-rest.php:966
 msgid "Claim rules"
 msgstr ""
 
-#: includes/directoryweb-rest.php:970
+#: includes/directoryweb-rest.php:967
 msgid "Undo puts one field back and never takes the Claimed mark off."
 msgstr ""
 
-#: includes/directoryweb-rest.php:972
+#: includes/directoryweb-rest.php:969
 msgid "Roles"
 msgstr ""
 
 #. translators: %s: number of days.
-#: includes/directoryweb-rest.php:974
+#: includes/directoryweb-rest.php:971
 msgid "Re-check a Claimed listing after"
 msgstr ""
 
-#: includes/directoryweb-rest.php:975
+#: includes/directoryweb-rest.php:972
 msgid "\"Show my name\" starts as"
 msgstr ""
 
-#: includes/directoryweb-rest.php:975
+#: includes/directoryweb-rest.php:972
 msgid "Set in the claim form"
 msgstr ""
 
-#: includes/directoryweb-rest.php:976
+#: includes/directoryweb-rest.php:973
 msgid "Emails from forms and claims"
 msgstr ""
 
-#: includes/directoryweb-rest.php:981
+#: includes/directoryweb-rest.php:978
 msgid "Badges"
 msgstr ""
 
-#: includes/directoryweb-rest.php:982
+#: includes/directoryweb-rest.php:979
 msgid "Claimed is set by an approved claim. Verified comes from government records."
 msgstr ""
 
-#: includes/directoryweb-rest.php:984
+#: includes/directoryweb-rest.php:981
 msgid "Claimed label"
 msgstr ""
 
-#: includes/directoryweb-rest.php:986
+#: includes/directoryweb-rest.php:983
 msgid "Verified sources"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:990
+#: includes/directoryweb-rest.php:987
 msgid "Phone numbers never published"
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:990
+#: includes/directoryweb-rest.php:987
 #, php-format
 msgid "%s kept as fingerprints only"
 msgstr ""
 
-#: includes/directoryweb-rest.php:998
+#: includes/directoryweb-rest.php:995
 msgid "Listings with no contact are kept out of search"
 msgstr ""
 
-#: includes/directoryweb-rest.php:999
+#: includes/directoryweb-rest.php:996
 msgid "Not applied"
 msgstr ""
 
-#: includes/directoryweb-rest.php:1007
+#: includes/directoryweb-rest.php:1004
 msgid "Directory copy"
 msgstr ""
 
-#: includes/directoryweb-rest.php:1008
+#: includes/directoryweb-rest.php:1005
 msgid "Titles and the intro are neutral by default; a site rewrites them with filters."
 msgstr ""
 
 #. translators: %s: number.
-#: includes/directoryweb-rest.php:1011
+#: includes/directoryweb-rest.php:1008
 msgid "Search aliases"
 msgstr ""
 
-#: includes/directoryweb-rest.php:1031
+#: includes/directoryweb-rest.php:1028
 msgid "No such form."
 msgstr ""
 
-#: includes/directoryweb-rest.php:1042
+#: includes/directoryweb-rest.php:1039
 msgid "Saved."
 msgstr ""
 
-#: includes/directoryweb-rest.php:1042
+#: includes/directoryweb-rest.php:1039
 msgid "Nothing changed."
 msgstr ""
 
@@ -1271,132 +1270,128 @@ msgstr ""
 msgid "Import / Export"
 msgstr ""
 
-#: includes/directoryweb-ui.php:308
+#: includes/directoryweb-ui.php:273
 msgid "DirectoryWeb Dashboard"
 msgstr ""
 
-#: includes/directoryweb-ui.php:314
+#: includes/directoryweb-ui.php:279
 msgid "Published Listings"
 msgstr ""
 
-#: includes/directoryweb-ui.php:316
+#: includes/directoryweb-ui.php:281
 msgid "View Listings"
 msgstr ""
 
-#: includes/directoryweb-ui.php:321
+#: includes/directoryweb-ui.php:286
 msgid "Draft Listings"
 msgstr ""
 
-#: includes/directoryweb-ui.php:323
+#: includes/directoryweb-ui.php:288
 msgid "View Drafts"
 msgstr ""
 
-#: includes/directoryweb-ui.php:331
+#: includes/directoryweb-ui.php:296
 msgid "Manage Places"
 msgstr ""
 
-#: includes/directoryweb-ui.php:339
+#: includes/directoryweb-ui.php:304
 msgid "Quick Actions"
 msgstr ""
 
-#: includes/directoryweb-ui.php:341
+#: includes/directoryweb-ui.php:306
 msgid "Add New Listing"
 msgstr ""
 
-#: includes/directoryweb-ui.php:343
+#: includes/directoryweb-ui.php:308
 msgid "Add New Place"
 msgstr ""
 
-#: includes/directoryweb-ui.php:346
+#: includes/directoryweb-ui.php:311
 msgid "Review Claims"
 msgstr ""
 
-#: includes/directoryweb-ui.php:348
-#: includes/directoryweb-ui.php:391
+#: includes/directoryweb-ui.php:313
+#: includes/directoryweb-ui.php:356
 msgid "DirectoryWeb Settings"
 msgstr ""
 
-#: includes/directoryweb-ui.php:393
+#: includes/directoryweb-ui.php:358
 msgid "Settings saved successfully."
 msgstr ""
 
-#: includes/directoryweb-ui.php:396
-msgid "DirectoryWeb is running on its own. Settings saved here configure the directory and claims."
-msgstr ""
-
-#: includes/directoryweb-ui.php:402
+#: includes/directoryweb-ui.php:364
 msgid "Listing claims"
 msgstr ""
 
-#: includes/directoryweb-ui.php:404
+#: includes/directoryweb-ui.php:366
 msgid "Claims use the built-in claim form. Review them under Claims."
 msgstr ""
 
-#: includes/directoryweb-ui.php:406
+#: includes/directoryweb-ui.php:368
 msgid "View the claim page"
 msgstr ""
 
-#: includes/directoryweb-ui.php:409
+#: includes/directoryweb-ui.php:371
 msgid "Claims come from the selected Fluent Forms form."
 msgstr ""
 
-#: includes/directoryweb-ui.php:412
+#: includes/directoryweb-ui.php:374
 msgid "Email claimants and the site owner about new claims and decisions"
 msgstr ""
 
-#: includes/directoryweb-ui.php:413
+#: includes/directoryweb-ui.php:375
 msgid "Notify"
 msgstr ""
 
-#: includes/directoryweb-ui.php:413
+#: includes/directoryweb-ui.php:375
 msgid "Where new-claim emails go. Empty uses the site admin email."
 msgstr ""
 
-#: includes/directoryweb-ui.php:415
+#: includes/directoryweb-ui.php:377
 msgid "Fluent Forms claim form"
 msgstr ""
 
-#: includes/directoryweb-ui.php:415
+#: includes/directoryweb-ui.php:377
 msgid "None (use the built-in form)"
 msgstr ""
 
-#: includes/directoryweb-ui.php:422
+#: includes/directoryweb-ui.php:384
 msgid "Save Changes"
 msgstr ""
 
-#: includes/directoryweb-ui.php:439
+#: includes/directoryweb-ui.php:401
 msgid "Claim path"
 msgstr ""
 
-#: includes/directoryweb-ui.php:440
+#: includes/directoryweb-ui.php:402
 msgid "Fluent Forms active"
 msgstr ""
 
-#: includes/directoryweb-ui.php:443
+#: includes/directoryweb-ui.php:405
 msgid "site admin email"
 msgstr ""
 
 #. translators: 1: open claims per email, 2: submissions per hour.
-#: includes/directoryweb-ui.php:445
+#: includes/directoryweb-ui.php:407
 #, php-format
 msgid "%1$d open claims per email; %2$d submissions per hour per connection"
 msgstr ""
 
 #. translators: %s: claim state.
-#: includes/directoryweb-ui.php:449
+#: includes/directoryweb-ui.php:411
 #, php-format
 msgid "Built-in claims: %s"
 msgstr ""
 
-#: includes/directoryweb-ui.php:451
+#: includes/directoryweb-ui.php:413
 msgid "Built-in claims: all"
 msgstr ""
 
-#: includes/directoryweb-ui.php:453
+#: includes/directoryweb-ui.php:415
 msgid "Claim status"
 msgstr ""
 
-#: includes/directoryweb-ui.php:459
+#: includes/directoryweb-ui.php:421
 msgid "Read live each time this page opens. Counts are DirectoryWeb’s built-in claims only: claims submitted through Fluent Forms or another form provider are not read and not included."
 msgstr ""
 
@@ -1545,10 +1540,6 @@ msgstr ""
 msgid "Data not yet available"
 msgstr ""
 
-#: includes/listing-template.php:83
-msgid "Suggest an update"
-msgstr ""
-
 #: includes/listing-template.php:94
 msgid "Expired"
 msgstr ""
@@ -1587,7 +1578,7 @@ msgid "Address"
 msgstr ""
 
 #: includes/listing-template.php:244
-#: includes/place-intros.php:229
+#: includes/place-intros.php:227
 msgid "District"
 msgstr ""
 
@@ -1718,36 +1709,36 @@ msgid "In the press"
 msgstr ""
 
 #. translators: %s: organisation.
-#: includes/listing-template.php:526
+#: includes/listing-template.php:522
 #, php-format
 msgid "Opportunities at %s"
 msgstr ""
 
-#: includes/listing-template.php:540
+#: includes/listing-template.php:536
 msgid "Organiser"
 msgstr ""
 
-#: includes/listing-template.php:546
+#: includes/listing-template.php:542
 msgid "Partner"
 msgstr ""
 
-#: includes/listing-template.php:552
+#: includes/listing-template.php:548
 msgid "Supporter"
 msgstr ""
 
 #. translators: %s: organisation.
-#: includes/listing-template.php:574
+#: includes/listing-template.php:570
 #, php-format
 msgid "Campaigns with %s"
 msgstr ""
 
+#: includes/listing-template.php:578
+#: includes/listing-template.php:580
 #: includes/listing-template.php:582
-#: includes/listing-template.php:584
-#: includes/listing-template.php:586
 msgid "Claim your listing"
 msgstr ""
 
-#: includes/listing-template.php:585
+#: includes/listing-template.php:581
 msgid "Run an organisation listed in our Directory? Claim it to correct its details and add your logo and photos."
 msgstr ""
 
@@ -1776,197 +1767,195 @@ msgid "A content and team calendar with reminders and a weekly digest."
 msgstr ""
 
 #: includes/more-from-kits.php:80
-#: includes/more-from-kits.php:95
-#: includes/more-from-kits.php:238
-#: includes/more-from-kits.php:249
-#: includes/more-from-kits.php:262
+#: includes/more-from-kits.php:202
+#: includes/more-from-kits.php:212
+#: includes/more-from-kits.php:225
 msgid "More from Kits"
 msgstr ""
 
-#: includes/more-from-kits.php:105
+#: includes/more-from-kits.php:90
 msgid "Active on this site"
 msgstr ""
 
-#: includes/more-from-kits.php:106
+#: includes/more-from-kits.php:91
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/more-from-kits.php:107
+#: includes/more-from-kits.php:92
 msgid "Not installed"
 msgstr ""
 
-#: includes/more-from-kits.php:116
+#: includes/more-from-kits.php:101
 msgid "Activated."
 msgstr ""
 
-#: includes/more-from-kits.php:116
+#: includes/more-from-kits.php:101
 msgid "That did not work. Nothing was changed."
 msgstr ""
 
-#: includes/more-from-kits.php:123
+#: includes/more-from-kits.php:108
 msgid "The other Kits plugins. Each works on its own, and they work better together."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:131
+#: includes/more-from-kits.php:116
 #, php-format
 msgid "Open %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:131
+#: includes/more-from-kits.php:116
 #: includes/standalone-screens.php:704
 msgid "Open"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:137
+#: includes/more-from-kits.php:122
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:137
+#: includes/more-from-kits.php:122
 msgid "Activate"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:141
+#: includes/more-from-kits.php:126
 #, php-format
 msgid "Get %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:141
+#: includes/more-from-kits.php:126
 msgid "Get it"
 msgstr ""
 
-#: includes/more-from-kits.php:151
+#: includes/more-from-kits.php:136
 msgid "This action needs a form post."
 msgstr ""
 
-#: includes/more-from-kits.php:154
+#: includes/more-from-kits.php:139
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: includes/more-from-kits.php:206
-#: includes/more-from-kits.php:224
+#: includes/more-from-kits.php:187
 msgid "Screens"
 msgstr ""
 
-#: includes/more-from-kits.php:234
+#: includes/more-from-kits.php:198
 msgid "You are not allowed to access this page."
 msgstr ""
 
 #: includes/place-intros.php:73
-#: includes/place-intros.php:182
+#: includes/place-intros.php:180
 msgid "The intro has characters that are not text (often from a paste). Type them again. Nothing was saved."
 msgstr ""
 
 #. translators: %d: number of characters.
 #: includes/place-intros.php:78
-#: includes/place-intros.php:180
+#: includes/place-intros.php:178
 #, php-format
 msgid "The intro is longer than %d characters. Nothing was saved."
 msgstr ""
 
 #. translators: %d: number of characters.
 #: includes/place-intros.php:92
-#: includes/place-intros.php:181
+#: includes/place-intros.php:179
 msgid "The checked date is not a date (YYYY-MM-DD). Nothing was saved."
 msgstr ""
 
-#: includes/place-intros.php:178
+#: includes/place-intros.php:176
 msgid "Intro saved."
 msgstr ""
 
-#: includes/place-intros.php:179
+#: includes/place-intros.php:177
 msgid "Intro removed. The page shows only its usual line."
 msgstr ""
 
-#: includes/place-intros.php:188
-#: includes/place-intros.php:288
+#: includes/place-intros.php:186
+#: includes/place-intros.php:286
 msgid "That place is not in the list of states and districts."
 msgstr ""
 
-#: includes/place-intros.php:200
+#: includes/place-intros.php:198
 msgid "A short paragraph under the usual line on a state or district page of the Directory, on its first page only. A place with no intro shows only its usual line."
 msgstr ""
 
-#: includes/place-intros.php:202
-#: includes/place-intros.php:239
+#: includes/place-intros.php:200
+#: includes/place-intros.php:237
 msgid "Place"
 msgstr ""
 
-#: includes/place-intros.php:202
+#: includes/place-intros.php:200
 msgid "States and union territories"
 msgstr ""
 
-#: includes/place-intros.php:215
+#: includes/place-intros.php:213
 msgid "Write or edit"
 msgstr ""
 
-#: includes/place-intros.php:227
+#: includes/place-intros.php:225
 msgid "Edit"
 msgstr ""
 
-#: includes/place-intros.php:228
-#: includes/place-intros.php:261
+#: includes/place-intros.php:226
+#: includes/place-intros.php:259
 msgid "View page"
 msgstr ""
 
-#: includes/place-intros.php:229
+#: includes/place-intros.php:227
 msgid "State"
 msgstr ""
 
-#: includes/place-intros.php:235
+#: includes/place-intros.php:233
 msgid "Intros on the site"
 msgstr ""
 
-#: includes/place-intros.php:240
+#: includes/place-intros.php:238
 msgid "Kind"
 msgstr ""
 
-#: includes/place-intros.php:241
-#: includes/place-intros.php:266
+#: includes/place-intros.php:239
+#: includes/place-intros.php:264
 msgid "Intro"
 msgstr ""
 
-#: includes/place-intros.php:242
-#: includes/place-intros.php:269
+#: includes/place-intros.php:240
+#: includes/place-intros.php:267
 msgid "Sources"
 msgstr ""
 
-#: includes/place-intros.php:243
-#: includes/place-intros.php:272
+#: includes/place-intros.php:241
+#: includes/place-intros.php:270
 msgid "Checked"
 msgstr ""
 
-#: includes/place-intros.php:246
+#: includes/place-intros.php:244
 msgid "No place has an intro yet."
 msgstr ""
 
-#: includes/place-intros.php:261
+#: includes/place-intros.php:259
 msgid "All place intros"
 msgstr ""
 
 #. translators: %d: number of characters.
-#: includes/place-intros.php:268
+#: includes/place-intros.php:266
 #, php-format
 msgid "One short paragraph, up to %d characters. Links as <a href=\"https://…\">words</a>; no other formatting. Leave empty to remove the intro."
 msgstr ""
 
 #. translators: %d: number of addresses.
-#: includes/place-intros.php:271
+#: includes/place-intros.php:269
 #, php-format
 msgid "Where the facts come from, one address per line (up to %d). Kept for editors; not shown on the page."
 msgstr ""
 
-#: includes/place-intros.php:273
+#: includes/place-intros.php:271
 msgid "The day the facts were last checked against the sources."
 msgstr ""
 
-#: includes/place-intros.php:275
+#: includes/place-intros.php:273
 msgid "Save intro"
 msgstr ""
 
@@ -2073,11 +2062,11 @@ msgstr ""
 msgid "That file has no valid listing types."
 msgstr ""
 
-#: includes/standalone-fallback.php:146
+#: includes/standalone-fallback.php:196
 msgid "No items found."
 msgstr ""
 
-#: includes/standalone-fallback.php:311
+#: includes/standalone-fallback.php:338
 msgid "Claim form not configured. Select a form in DirectoryWeb Settings."
 msgstr ""
 
