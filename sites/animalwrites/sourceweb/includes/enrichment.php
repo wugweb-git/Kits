@@ -55,6 +55,26 @@ add_filter(
 			'reg_12a'   => array( '12A', 'aw_reg_12a', 'Legal' ),
 			'fcra'      => array( 'FCRA', 'aw_fcra', 'Legal' ),
 		);
+		// The registration number, Donate link and Volunteer link: DirectoryWeb no longer holds them, so SourceWeb names
+		// none of them. They come back here in the places they had in the plugin.
+		$back   = array(
+			'reg_type'     => array( 'registration' => array( 'Registration number', 'aw_registration', 'Legal' ) ),
+			'areas_served' => array( 'donate_url' => array( 'Donate link', 'aw_donate_url', 'Action links' ) ),
+			'upi'          => array( 'volunteer_url' => array( 'Volunteer link', 'aw_volunteer_url', 'Action links' ) ),
+		);
+		$put    = array();
+		foreach ( $fields as $key => $row ) {
+			$put[ $key ] = $row;
+			foreach ( $back[ $key ] ?? array() as $k => $r ) {
+				if ( ! isset( $fields[ $k ] ) ) {
+					$put[ $k ] = $r;
+				}
+			}
+		}
+		foreach ( $back as $rows ) { // a field whose neighbour is missing still comes back, at the end
+			$put = $put + array_diff_key( $rows, $put );
+		}
+		$fields = $put;
 		$out    = array();
 		foreach ( $fields as $key => $row ) {
 			$out[ $key ] = $row;

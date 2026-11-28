@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Stat cards.
  *
- * @param array $cards Cards: label, value, href, sub, tone, delta, delta_text (all but label and value optional).
+ * @param array $cards Cards: label, value, button [label, url] (the number is never a link), sub, tone, delta, delta_text (all but label and value optional).
  * @return string HTML.
  */
 function directoryweb_dash_cards( array $cards ): string {
@@ -44,6 +44,9 @@ function directoryweb_dash_cards( array $cards ): string {
 			$word = 'up' === $dir ? 'Up' : ( 'down' === $dir ? 'Down' : 'Same' );
 			$num  = 'flat' === $dir ? '' : ' ' . number_format_i18n( abs( $d ) );
 			$out .= '<span class="directoryweb-dash-delta directoryweb-dash-delta--' . $dir . '"><span aria-hidden="true">' . $mark . '</span> ' . esc_html( $word . $num . ( empty( $c['delta_text'] ) ? '' : ' ' . $c['delta_text'] ) ) . '</span>';
+		}
+		if ( ! empty( $c['button'] ) && is_array( $c['button'] ) && ! empty( $c['button'][1] ) ) {
+			$out .= '<span class="directoryweb-dash-btn"><a class="button button-small" href="' . esc_url( (string) $c['button'][1] ) . '">' . esc_html( (string) $c['button'][0] ) . '</a></span>';
 		}
 		$out .= '</li>';
 	}
@@ -135,6 +138,9 @@ function directoryweb_dash_css(): string {
 			'.directoryweb-dash-chart text{fill:var(--directoryweb-mute);font-size:10px}',
 			'.directoryweb-dash-chart figcaption{margin-top:4px}',
 			'.directoryweb-dash-actions{margin:14px 0 0}',
+			'.directoryweb-dash-empty{margin:0;color:var(--directoryweb-mute)}',
+			'.directoryweb-dash-btn{margin-top:6px}',
+			'.directoryweb-dash-btn .button{white-space:normal;text-align:center;max-width:100%}',
 			'.directoryweb-dash-heading{margin:0 0 8px;font-size:13px;font-weight:700;color:currentColor}',
 			$box . '{border:1px solid var(--directoryweb-line);border-radius:14px;box-shadow:none;overflow:hidden}',
 			$box . ' .postbox-header{border-bottom:1px solid var(--directoryweb-line)}',

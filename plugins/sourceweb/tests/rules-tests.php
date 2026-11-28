@@ -152,18 +152,39 @@ aw_t( '' === $by2['aw_campaign']['inherit'] && 80 === $by2['aw_campaign']['max_w
 $orders = array_map( fn( $g ) => (int) $g['menu_order'], $acf_gs );
 sort( $orders );
 aw_t( 8 === count( $acf_gs ) && range( 0, 7 ) === $orders && $acf['fields'] === sourceweb_enrich_listing_groups_fields( array_reverse( $acf_gs ), 'group_aw_listing' ), 'listing fields: 8 groups, read in menu_order whatever the file order' );
-aw_t( 'aw_email' === $acf['fields'][0]['name'] && 'field_aw_listing_msg_gov_state' === end( $acf['fields'] )['key'] && 54 === count( $acf['fields'] ), 'listing fields: Contact first, the government records message last, 54 fields and messages (DirectoryWeb 1.4.0 holds no registration fields)' );
-aw_t( array( 'x' ) === array_column( sourceweb_enrich_listing_groups_fields( array( array( 'key' => 'group_aw_news', 'fields' => array( array( 'name' => 'n' ) ) ), array( 'key' => 'group_aw_listing_b', 'menu_order' => 1, 'fields' => array( array( 'name' => 'x' ) ) ) ), 'group_aw_listing' ), 'name' ), 'listing fields: other groups left out' );
-$schema = sourceweb_enrich_schema_build( $acf['fields'], $p3['enrich_fields'], 'group_aw_listing', $p3['sections']['aw_listing']['tags'], array( 'rescue' => 'Rescue' ) );
-$mapped = array_filter( $schema['fields'], fn( $f ) => (bool) $f['enrich'] );
-$direct = array_filter( $p3['enrich_fields'], fn( $e ) => in_array( $e[1], array_column( $schema['fields'], 'name' ), true ) );
-aw_t( 26 === count( $direct ) && 16 === count( $schema['special'] ), 'schema: 26 of the 42 enrichment fields stored in an ACF field, 16 in a special store (the four registration fields have no ACF field in the plugin)' );
-aw_t( 29 === count( $mapped ) && array( 'phone', 'whatsapp', 'emergency' ) === array_column( $schema['fields'], 'enrich', 'name' )['aw_phones'], 'the special stores Phone numbers, Opening hours and Photos are their listing fields too' );
-aw_t( array( 'phone', 'whatsapp', 'emergency', 'pincode', 'hours', 'logo', 'photos', 'description', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'services', 'closed', 'place', 'merge_into' ) === array_column( $schema['special'], 'field' ), 'the 16 kept by code' );
+// The plugin alone (DirectoryWeb's acf-json, the enrichment fields SourceWeb itself names) and with the Animal Writes layer
+// (its acf-json group that holds what DirectoryWeb 1.4.0 dropped, its enrichment fields). The second must equal the
+// plugin as it was before 1.4.0, so the layer loses nothing.
+$aw_dir     = dirname( __DIR__, 3 ) . '/sites/animalwrites/directoryweb/acf-json/';
+$aw_groups  = array( json_decode( file_get_contents( $aw_dir . 'group_aw_listing_removed_in.json' ), true ) );
+$aw_enrich  = array( 'registration', 'donate_url', 'volunteer_url', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra' ); // named by the site layer, not by the plugin
+$acf_aw     = array( 'fields' => sourceweb_enrich_listing_groups_fields( array_merge( $acf_gs, $aw_groups ), 'group_aw_listing' ) );
+$enrich_pl  = array_diff_key( $p3['enrich_fields'], array_flip( $aw_enrich ) ); // plugin alone
+$enrich_aw  = $p3['enrich_fields']; // plugin + site layer: the 42 of 25 Oct 2026
+$names_pl   = array_column( $acf['fields'], 'name' );
+$names_aw   = array_column( $acf_aw['fields'], 'name' );
+aw_t( 'aw_email' === $acf['fields'][0]['name'] && 'field_aw_listing_msg_gov_state' === end( $acf['fields'] )['key'] && 51 === count( $acf['fields'] ), 'listing fields (plugin alone): Contact first, the government records message last, 51 fields and messages' );
+aw_t( 'aw_email' === $acf_aw['fields'][0]['name'] && 'field_aw_listing_msg_gov_state' === end( $acf_aw['fields'] )['key'] && 54 === count( $acf_aw['fields'] ), 'listing fields (with the Animal Writes layer): Contact first, the government records message last, 54 fields and messages' );
+aw_t( ! array_intersect( array( 'aw_registration', 'aw_donate_url', 'aw_volunteer_url' ), $names_pl ) && array( 'aw_volunteer_url', 'aw_donate_url', 'aw_registration' ) === array_values( array_diff( $names_aw, $names_pl ) ) && count( $names_pl ) + 3 === count( $names_aw ), 'old vs new: the layer returns exactly the registration number, Donate link and Volunteer link, nothing else' );
+$schema_pl = sourceweb_enrich_schema_build( $acf['fields'], $enrich_pl, 'group_aw_listing', $p3['sections']['aw_listing']['tags'], array( 'rescue' => 'Rescue' ) );
+$schema    = sourceweb_enrich_schema_build( $acf_aw['fields'], $enrich_aw, 'group_aw_listing', $p3['sections']['aw_listing']['tags'], array( 'rescue' => 'Rescue' ) );
+$mapped_pl = array_filter( $schema_pl['fields'], fn( $f ) => (bool) $f['enrich'] );
+$direct_pl = array_filter( $enrich_pl, fn( $e ) => in_array( $e[1], array_column( $schema_pl['fields'], 'name' ), true ) );
+$mapped    = array_filter( $schema['fields'], fn( $f ) => (bool) $f['enrich'] );
+$direct    = array_filter( $enrich_aw, fn( $e ) => in_array( $e[1], array_column( $schema['fields'], 'name' ), true ) );
+aw_t( 35 === count( $enrich_pl ) && count( $enrich_pl ) === count( $direct_pl ) + count( $schema_pl['special'] ) && 23 === count( $direct_pl ) && 12 === count( $schema_pl['special'] ), 'schema (plugin alone): ' . count( $direct_pl ) . ' of the ' . count( $enrich_pl ) . ' enrichment fields stored in an ACF field, ' . count( $schema_pl['special'] ) . ' in a special store' );
+aw_t( 26 === count( $direct ) && 16 === count( $schema['special'] ), 'schema (with the Animal Writes layer): 26 of the 42 enrichment fields stored in an ACF field, 16 in a special store (the four registration fields have no ACF field in the plugin)' );
+aw_t( 26 === count( $mapped_pl ) && array( 'phone', 'whatsapp', 'emergency' ) === array_column( $schema_pl['fields'], 'enrich', 'name' )['aw_phones'], 'the special stores Phone numbers, Opening hours and Photos are their listing fields too (plugin alone)' );
+aw_t( 29 === count( $mapped ) && array( 'phone', 'whatsapp', 'emergency' ) === array_column( $schema['fields'], 'enrich', 'name' )['aw_phones'], 'the special stores Phone numbers, Opening hours and Photos are their listing fields too (with the Animal Writes layer)' );
+aw_t( array( 'phone', 'whatsapp', 'emergency', 'pincode', 'hours', 'logo', 'photos', 'description', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'services', 'closed', 'place', 'merge_into' ) === array_column( $schema['special'], 'field' ), 'the 16 kept by code (with the Animal Writes layer)' );
+aw_t( array( 'phone', 'whatsapp', 'emergency', 'pincode', 'hours', 'logo', 'photos', 'description', 'services', 'closed', 'place', 'merge_into' ) === array_column( $schema_pl['special'], 'field' ), 'the 12 kept by code (plugin alone)' );
 aw_t( 29 === count( $schema['listing_types'] ) && ! in_array( 'tab', array_column( $schema['fields'], 'type' ), true ), 'listing types; tabs and messages left out' );
-$rows = sourceweb_enrich_field_rule_rows( $schema, $p3['enrich_fields'], $plan['field_rules']['fields'] );
+$rows_pl = sourceweb_enrich_field_rule_rows( $schema_pl, $enrich_pl, $plan['field_rules']['fields'] );
+$only_pl = array_filter( $rows_pl, fn( $r ) => 'Listing field' === $r['group'] );
+aw_t( 35 + count( $only_pl ) === count( $rows_pl ) && count( $only_pl ) === count( $schema_pl['fields'] ) - 26, 'field rules (plugin alone): 35 enrichment fields plus every listing field no enrichment fills (' . count( $only_pl ) . ')' );
+$rows = sourceweb_enrich_field_rule_rows( $schema, $enrich_aw, $plan['field_rules']['fields'] );
 $only = array_filter( $rows, fn( $r ) => 'Listing field' === $r['group'] );
-aw_t( 42 + count( $only ) === count( $rows ) && count( $only ) === count( $schema['fields'] ) - 29, 'field rules: 42 enrichment fields plus every listing field no enrichment fills (' . count( $only ) . ')' );
+aw_t( 42 + count( $only ) === count( $rows ) && count( $only ) === count( $schema['fields'] ) - 29 && 20 === count( $only ), 'field rules: 42 enrichment fields plus every listing field no enrichment fills (' . count( $only ) . ')' );
 aw_t( ! array_filter( $only, fn( $r ) => $r['rule']['on'] || $r['set'] ), 'listing fields without an enrichment field: rule off, not set' );
 $acf2   = $acf['fields'];
 $acf2[] = array(

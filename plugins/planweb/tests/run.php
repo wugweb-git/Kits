@@ -780,16 +780,34 @@ require_once dirname( __DIR__ ) . '/includes/planweb-cards.php';
 // Dashboard KPI cards (includes/planweb-cards.php): standalone, from the stored counts.
 $kc = planweb_count_entries( $es, $today );
 $kp = planweb_dash_kpis( $kc, true, fn( $a ) => 'u?' . http_build_query( $a ) );
-check( array( 'Due today', 'Next 7 days', 'Overdue', 'Calendar feed' ) === array_column( $kp, 'label' ), 'kpi: today, next 7 days, overdue, feed (no site card while the site schedule is off)' );
-check( (string) $kc['today'] === $kp[0]['value'] && (string) $kc['ahead'][7]['total'] === $kp[1]['value'] && (string) $kc['overdue']['total'] === $kp[2]['value'], 'kpi: the numbers are the stored counts' );
-check( 'warn' === $kp[2]['tone'] && 'u?view=overdue' === $kp[2]['href'] && 'On' === $kp[3]['value'], 'kpi: overdue warns and links to the overdue list; feed with a key is On' );
-$kz = planweb_dash_kpis( planweb_count_entries( array(), $today ), false, fn() => '' );
-check( '0' === $kz[2]['value'] && '' === $kz[2]['tone'] && 'Off' === $kz[3]['value'], 'kpi: nothing overdue is calm; no feed key is Off' );
-$ks = planweb_dash_kpis( $kc + array( 'site' => array( 'ahead' => array( 7 => 2, 30 => 5, 90 => 9 ), 'missed' => 1, 'next' => null ) ), true, fn() => '' );
-check( 5 === count( $ks ) && 'Scheduled on the site' === $ks[3]['label'] && '2' === $ks[3]['value'] && 'warn' === $ks[3]['tone'] && '1 missed' === $ks[3]['sub'], 'kpi: a site card appears when the site schedule is on; a missed item warns' );
+$kv = fn( $cards ) => array_column( $cards, 'label' );
+$cz = planweb_count_entries( array(), $today );
+check( array() === planweb_dash_kpis( $cz, true, fn() => '' ) && array() === planweb_dash_kpis( $cz, false, fn() => '' ), 'kpi: every figure zero gives no cards at all (a feed that is on does not make a card by itself)' );
+$only = $cz;
+$only['ahead'][7]['total'] = 3;
+$ko   = planweb_dash_kpis( $only, false, fn( $a ) => 'u?' . http_build_query( $a ) );
+check( array( 'Next 7 days' ) === $kv( $ko ) && '3' === $ko[0]['value'] && 'u?when=next7' === $ko[0]['button'][1], 'kpi: only the non-zero figure gets a card, with one button to its screen' );
+check( array( 'Next 7 days', 'Calendar feed' ) === $kv( planweb_dash_kpis( $only, true, fn() => '' ) ), 'kpi: the feed shows (On) only beside other cards' );
+$kc = planweb_count_entries( $es, $today );
+$kp = planweb_dash_kpis( $kc, false, fn( $a ) => 'u?' . http_build_query( $a ) );
+foreach ( $kp as $card ) {
+	check( '0' !== $card['value'] && '' !== $card['value'], 'kpi: no zero card (' . $card['label'] . ')' );
+}
+check( ! in_array( 'Calendar feed', $kv( $kp ), true ), 'kpi: no feed card without a feed' );
+$ov = $cz;
+$ov['overdue']['total'] = 2;
+$kov = planweb_dash_kpis( $ov, false, fn( $a ) => 'u?' . http_build_query( $a ) );
+check( array( 'Overdue' ) === $kv( $kov ) && 'warn' === $kov[0]['tone'] && 'u?view=overdue' === $kov[0]['button'][1], 'kpi: overdue appears only when there is some, warns, and its button opens the overdue list' );
+$ks = planweb_dash_kpis( $ov + array( 'site' => array( 'ahead' => array( 7 => 2, 30 => 5, 90 => 9 ), 'missed' => 1, 'next' => null ) ), false, fn( $a ) => 'u?' . http_build_query( $a ) );
+check( array( 'Overdue', 'Scheduled on the site' ) === $kv( $ks ) && '2' === $ks[1]['value'] && 'warn' === $ks[1]['tone'] && '1 missed' === $ks[1]['sub'], 'kpi: a site card appears when the site schedule has something; a missed item warns' );
+check( array() === planweb_dash_kpis( $cz + array( 'site' => array( 'ahead' => array( 7 => 0 ), 'missed' => 0, 'next' => null ) ), false, fn() => '' ), 'kpi: an empty site schedule gets no card' );
 $kh = planweb_dash_cards( $ks );
-check( 5 === substr_count( $kh, '<li class="planweb-dash-card' ) && ! str_contains( $kh, 'aw-dash' ) && str_contains( $kh, 'planweb-dash-tone--warn' ), 'kpi: own markup and class names; a warning has words and an icon' );
+check( 2 === substr_count( $kh, '<li class="planweb-dash-card' ) && ! str_contains( $kh, 'aw-dash' ) && str_contains( $kh, 'planweb-dash-tone--warn' ), 'kpi: own markup and class names; a warning has words and an icon' );
+check( 1 === substr_count( $kh, '<a ' ) && str_contains( $kh, 'class="button button-small"' ), 'kpi: the figures hold no link; the one button is a button' );
 check( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/planweb-cards.php' ) ), 'kpi: no call into Kits Core' );
+// The box: zero cards and nothing next means one line and one button.
+$dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/dashboard.php' );
+check( str_contains( $dash, 'Nothing is planned yet.' ) && str_contains( $dash, 'Add an entry' ) && ! str_contains( $dash, 'Nothing in the next 7 days.' ), 'box: nothing planned shows one line and an Add button, no "nothing in the next 7 days" filler' );
 $kc2 = planweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) );
 check( ! str_contains( $kc2, '<a ' ) && str_contains( $kc2, '>12</span>' ), 'kpi: a number is text, never a link' );
 $kcss = planweb_dash_css();

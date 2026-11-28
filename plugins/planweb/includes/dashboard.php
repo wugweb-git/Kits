@@ -20,14 +20,16 @@ add_action(
 	}
 );
 
-/** The box. */
+/**
+ * The box. Only what has value: with nothing planned it is one short line and one button; zero figures get no card.
+ */
 function planweb_dashboard_widget() {
 	// KPI cards from the stored counts (planweb-dashboard.php); a missing or yesterday's count is asked for in the
 	// background, never made while the Dashboard loads.
 	$counts = get_transient( PLANWEB_COUNTS );
-	if ( is_array( $counts ) && ( $counts['day'] ?? '' ) === wp_date( 'Y-m-d' ) ) {
-		echo planweb_dash_cards( planweb_dash_kpis( $counts, '' !== planweb_feed_key(), 'planweb_url' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- the cards escape their parts.
-	} else {
+	$ready  = is_array( $counts ) && ( $counts['day'] ?? '' ) === wp_date( 'Y-m-d' );
+	$cards  = $ready ? planweb_dash_kpis( $counts, '' !== planweb_feed_key(), 'planweb_url' ) : array();
+	if ( ! $ready ) {
 		planweb_counts_request();
 		echo '<p class="description">' . esc_html__( 'Counting entries in the background; the numbers appear on the next view.', 'planweb' ) . '</p>';
 	}
@@ -37,9 +39,19 @@ function planweb_dashboard_widget() {
 	$site = array_filter( planweb_site_items( $today, $end ), fn( $i ) => 'published' !== $i['status'] && 'sent' !== $i['status'] );
 	$next = array_merge( planweb_entries( $today, $end ), $site );
 	usort( $next, fn( $a, $b ) => strcmp( $a['date'] . ' ' . ( '' === $a['time'] ? '99:99' : $a['time'] ), $b['date'] . ' ' . ( '' === $b['time'] ? '99:99' : $b['time'] ) ) );
-	if ( ! $next ) {
-		echo '<p>' . esc_html__( 'Nothing in the next 7 days.', 'planweb' ) . '</p>';
-	} else {
+	if ( ! $cards && ! $next ) {
+		// Nothing to report: one line, one button.
+		$any = $ready && (int) ( $counts['total'] ?? 0 ) > 0;
+		if ( $ready ) {
+			echo '<p class="planweb-dash-empty">' . esc_html( $any ? __( 'Nothing is due in the next 7 days.', 'planweb' ) : __( 'Nothing is planned yet.', 'planweb' ) ) . '</p>';
+		}
+		echo '<p class="planweb-dash-actions"><a class="button" href="' . esc_url( $any ? planweb_url() : planweb_url() . '#planweb-form' ) . '">' . esc_html( $any ? __( 'Open the calendar', 'planweb' ) : __( 'Add an entry', 'planweb' ) ) . '</a></p>';
+		return;
+	}
+	if ( $cards ) {
+		echo planweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput -- the cards escape their parts.
+	}
+	if ( $next ) {
 		echo '<ul class="planweb-tiles">';
 		foreach ( array_slice( $next, 0, 10 ) as $e ) {
 			$t = strtotime( $e['date'] . ' 12:00:00' );

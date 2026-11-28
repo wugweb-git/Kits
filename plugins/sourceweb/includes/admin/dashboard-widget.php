@@ -104,7 +104,7 @@ add_action(
 /**
  * Stat cards (the same look as the other Kits Dashboard widgets; its own code, so no other plugin is needed).
  *
- * @param array[] $cards Each: label, value (already formatted), optional sub, href, tone (warn or error).
+ * @param array[] $cards Each: label, value (already formatted), optional sub, button [label, url] (a button, never a link on the number), tone (warn or error).
  * @return string HTML.
  */
 function sourceweb_dash_cards( array $cards ): string {
@@ -118,6 +118,9 @@ function sourceweb_dash_cards( array $cards ): string {
 		if ( in_array( $c['tone'] ?? '', array( 'warn', 'error' ), true ) ) {
 			// Said in words and an icon as well as colour.
 			$out .= '<span class="sourceweb-dash-tone sourceweb-dash-tone--' . esc_attr( $c['tone'] ) . '"><span class="dashicons dashicons-' . ( 'error' === $c['tone'] ? 'dismiss' : 'warning' ) . '" aria-hidden="true"></span> ' . esc_html( 'error' === $c['tone'] ? __( 'Not working', 'sourceweb' ) : __( 'Needs attention', 'sourceweb' ) ) . '</span>';
+		}
+		if ( ! empty( $c['button'] ) && is_array( $c['button'] ) && ! empty( $c['button'][1] ) ) {
+			$out .= '<span class="sourceweb-dash-btn"><a class="button button-small" href="' . esc_url( (string) $c['button'][1] ) . '">' . esc_html( (string) $c['button'][0] ) . '</a></span>';
 		}
 		$out .= '</li>';
 	}
@@ -187,12 +190,43 @@ function sourceweb_dash_bars( array $values, string $label, bool $table = false,
 }
 
 /**
- * The widget's inside.
+ * Whether the widget has anything worth showing: a worker, a report, a failure, or a day with fetched items.
+ *
+ * @param array $d Data from sourceweb_dash_widget_data().
+ * @return bool
+ */
+function sourceweb_dash_widget_has_data( array $d ): bool {
+	$week = array_filter( (array) ( $d['week'] ?? array() ), static fn( $v ) => null !== $v && $v > 0 );
+	return ( (int) ( $d['workers']['total'] ?? 0 ) > 0 ) || ! empty( $d['reported'] ) || ( (int) ( $d['failures']['count'] ?? 0 ) > 0 ) || ! empty( $week );
+}
+
+/**
+ * The widget's inside. Only figures with value: with nothing set up it is one short line and one button; each card or
+ * chart appears only when it has something to say (a failure stays visible whenever there is one).
  *
  * @param array $d Data from sourceweb_dash_widget_data().
  * @return string HTML.
  */
 function sourceweb_dash_widget_html( array $d ): string {
+	$workers_url = admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' );
+	$menu_url    = admin_url( 'admin.php?page=' . ( defined( 'SOURCEWEB_SRC_MENU' ) ? SOURCEWEB_SRC_MENU : 'sourceweb' ) );
+	$can_src     = current_user_can( defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options' );
+	$extra       = apply_filters( 'sourceweb_dashboard_widget_cards', array(), $d );
+	$extra       = array_values(
+		array_filter(
+			is_array( $extra ) ? $extra : array(),
+			static fn( $c ) => is_array( $c ) && isset( $c['label'], $c['value'] )
+		)
+	);
+
+	if ( ! sourceweb_dash_widget_has_data( $d ) && ! $extra ) {
+		$out = '<p class="sourceweb-dash-empty">' . esc_html__( 'No workers are set up yet.', 'sourceweb' ) . '</p>';
+		if ( current_user_can( sourceweb_dash_widget_cap() ) ) {
+			$out .= '<p class="sourceweb-dash-actions"><a class="button" href="' . esc_url( $can_src ? $workers_url : $menu_url ) . '">' . esc_html__( 'Set up workers', 'sourceweb' ) . '</a></p>';
+		}
+		return $out;
+	}
+
 	$states = array(
 		'running' => array( __( 'Running', 'sourceweb' ), '' ),
 		'paused'  => array( __( 'Paused', 'sourceweb' ), 'warn' ),
@@ -200,35 +234,30 @@ function sourceweb_dash_widget_html( array $d ): string {
 	);
 	$st     = $states[ $d['status']['state'] ] ?? $states['stopped'];
 	$wk     = $d['workers'];
-	$cards  = array(
-		array(
+	$cards  = array();
+	if ( ! empty( $d['reported'] ) ) {
+		$cards[] = array(
 			'label' => __( 'Status', 'sourceweb' ),
 			'value' => $st[0],
 			'sub'   => $d['status']['note'],
 			'tone'  => $st[1],
-		),
-		array(
-			'label' => __( 'Workers', 'sourceweb' ),
-			'value' => number_format_i18n( $wk['total'] ),
-			/* translators: 1: workers that use AI, 2: workers that do not. */
-			'sub'   => sprintf( __( '%1$s use AI, %2$s do not', 'sourceweb' ), number_format_i18n( $wk['ai'] ), number_format_i18n( $wk['other'] ) ),
-			'href'  => current_user_can( defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options' ) ? admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' ) : '',
-		),
-	);
-	$extra  = apply_filters( 'sourceweb_dashboard_widget_cards', array(), $d );
-	foreach ( is_array( $extra ) ? $extra : array() as $c ) {
-		if ( is_array( $c ) && isset( $c['label'], $c['value'] ) ) {
-			$cards[] = $c;
-		}
+		);
 	}
-	$out = sourceweb_dash_cards( $cards );
+	if ( $wk['total'] > 0 ) {
+		$cards[] = array(
+			'label'  => __( 'Workers', 'sourceweb' ),
+			'value'  => number_format_i18n( $wk['total'] ),
+			/* translators: 1: workers that use AI, 2: workers that do not. */
+			'sub'    => sprintf( __( '%1$s use AI, %2$s do not', 'sourceweb' ), number_format_i18n( $wk['ai'] ), number_format_i18n( $wk['other'] ) ),
+			'button' => $can_src ? array( __( 'Open workers', 'sourceweb' ), $workers_url ) : null,
+		);
+	}
+	$out = $cards || $extra ? sourceweb_dash_cards( array_merge( $cards, $extra ) ) : '';
 
-	// Efficacy.
-	$e    = $d['efficacy'];
-	$out .= '<h3 class="sourceweb-dash-h">' . esc_html__( 'Efficacy', 'sourceweb' ) . '</h3>';
-	if ( null === $e['pct'] ) {
-		$out .= '<p class="description">' . esc_html__( 'Nothing to measure yet: no scheduled worker has reported.', 'sourceweb' ) . '</p>';
-	} else {
+	// Efficacy: only once a scheduled worker has something to measure.
+	$e = $d['efficacy'];
+	if ( null !== $e['pct'] ) {
+		$out .= '<h3 class="sourceweb-dash-h">' . esc_html__( 'Efficacy', 'sourceweb' ) . '</h3>';
 		$out .= sourceweb_dash_bars(
 			array(
 				__( 'Scheduled', 'sourceweb' ) => $e['capacity'],
@@ -240,27 +269,27 @@ function sourceweb_dash_widget_html( array $d ): string {
 		$out .= '<p>' . esc_html( sprintf( __( '%1$s of %2$s scheduled runs finished successfully (%3$s%%). Runs started by hand are not counted.', 'sourceweb' ), number_format_i18n( $e['output'] ), number_format_i18n( $e['capacity'] ), number_format_i18n( $e['pct'] ) ) ) . '</p>';
 	}
 
-	// Failed jobs.
+	// Failed jobs: shown whenever there is one.
 	$f = $d['failures'];
 	if ( $f['count'] > 0 ) {
 		/* translators: 1: number of failed runs, 2: worker name, 3: date and time. */
 		$msg  = sprintf( _n( '%1$s job failed in the last 7 days. The latest was %2$s, on %3$s.', '%1$s jobs failed in the last 7 days. The latest was %2$s, on %3$s.', $f['count'], 'sourceweb' ), number_format_i18n( $f['count'] ), $f['worker'], wp_date( 'j M, g:i a', $f['latest'] ) );
 		$out .= '<p class="sourceweb-dash-fail"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span> ' . esc_html( $msg ) . '</p>';
-	} elseif ( ! empty( $d['reported'] ) ) {
-		$out .= '<p class="description">' . esc_html__( 'No job failed in the last 7 days.', 'sourceweb' ) . '</p>';
 	}
 
-	// Seven days of work.
-	$out .= '<h3 class="sourceweb-dash-h">' . esc_html__( 'Work done', 'sourceweb' ) . '</h3>';
-	$out .= sourceweb_dash_bars( $d['week'], __( 'Items fetched per day, last 7 days', 'sourceweb' ), true, __( 'Items fetched', 'sourceweb' ) );
+	// Seven days of work: only when some day fetched something.
+	$week = array_filter( (array) $d['week'], static fn( $v ) => null !== $v && $v > 0 );
+	if ( $week ) {
+		$out .= '<h3 class="sourceweb-dash-h">' . esc_html__( 'Work done', 'sourceweb' ) . '</h3>';
+		$out .= sourceweb_dash_bars( $d['week'], __( 'Items fetched per day, last 7 days', 'sourceweb' ), true, __( 'Items fetched', 'sourceweb' ) );
+	}
 
 	ob_start();
 	do_action( 'sourceweb_dashboard_widget_after', $d );
 	$out .= (string) ob_get_clean();
 
-	$link = admin_url( 'admin.php?page=' . ( defined( 'SOURCEWEB_SRC_MENU' ) ? SOURCEWEB_SRC_MENU : 'sourceweb' ) );
 	if ( current_user_can( sourceweb_dash_widget_cap() ) ) {
-		$out .= '<p class="sourceweb-dash-actions"><a class="button" href="' . esc_url( $link ) . '">' . esc_html__( 'Open SourceWeb', 'sourceweb' ) . '</a></p>';
+		$out .= '<p class="sourceweb-dash-actions"><a class="button" href="' . esc_url( $menu_url ) . '">' . esc_html__( 'Open SourceWeb', 'sourceweb' ) . '</a></p>';
 	}
 	return $out;
 }
@@ -298,6 +327,9 @@ add_action(
 				array(
 					$id . ',.sourceweb-dash-cards,.sourceweb-dash-chart{--sourceweb-line:color-mix(in srgb,currentColor 16%,transparent);--sourceweb-card:color-mix(in srgb,currentColor 5%,transparent);--sourceweb-mute:color-mix(in srgb,currentColor 68%,transparent);--sourceweb-err:color-mix(in srgb,#d63638 60%,currentColor)}',
 					'.sourceweb-dash-actions{margin:14px 0 0}',
+					'.sourceweb-dash-empty{margin:0;color:var(--sourceweb-mute)}',
+					'.sourceweb-dash-btn{margin-top:6px}',
+					'.sourceweb-dash-btn .button{white-space:normal;text-align:center;max-width:100%}',
 					'.sourceweb-dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}',
 					'.sourceweb-dash-card{min-width:0;margin:0;padding:14px 14px 12px;border:1px solid var(--sourceweb-line);border-radius:12px;background:var(--sourceweb-card);display:flex;flex-direction:column;gap:4px}',
 					'.sourceweb-dash-label{color:var(--sourceweb-mute);font-size:12px;font-weight:500;letter-spacing:.02em;overflow-wrap:anywhere}',

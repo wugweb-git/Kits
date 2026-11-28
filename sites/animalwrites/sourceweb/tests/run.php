@@ -82,9 +82,18 @@ $run = function ( $tag, ...$args ) {
 };
 $src = $run( 'sourceweb_enrich_sources', array( 'claim' => array( 'C' ), 'social' => array( 'S' ), 'osm' => array( 'O' ), 'wikidata' => array( 'W' ), 'listing' => array( 'L' ), 'google_places' => array( 'G' ) ) );
 aw_t( array( 'claim', 'social', 'darpan', 'osm', 'wikidata', 'awbi', 'listing', 'india_post', 'google_places' ) === array_keys( $src ), 'enrichment: NGO Darpan and AWBI return as sources in their old places, and India Post after the listing\'s own details' );
-// SourceWeb's own field list has none of the Indian registers (they moved here, 28 Nov 2026): the layer puts them back where they were, after the registration number.
-$fl = $run( 'sourceweb_enrich_fields', array( 'registration' => array( 'R' ), 'services' => array( 'S' ), 'pincode' => array( 'Postal code', 'aw_pincode', 'Location' ), 'animals' => array( 'Who is helped', 'aw_animals', 'Work' ), 'upi' => array( 'Payment ID', 'aw_upi', 'Action links' ) ) );
-aw_t( array( 'registration', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'services', 'pincode', 'animals', 'upi' ) === array_keys( $fl ) && 'aw_darpan_id' === $fl['darpan_id'][1] && 'aw_fcra' === $fl['fcra'][1] && '80G' === $fl['reg_80g'][0], 'enrichment: the Darpan ID, 80G, 12A and FCRA fields return after the registration number' );
+// SourceWeb's own field list has none of the Indian registers, nor the registration number, Donate link and Volunteer link (DirectoryWeb 1.4.0
+// dropped them): the layer puts them back where they were, the registers after the registration number.
+$neutral = array( 'reg_type' => array( 'Registered as', 'aw_reg_type', 'Legal' ), 'services' => array( 'S' ), 'pincode' => array( 'Postal code', 'aw_pincode', 'Location' ), 'animals' => array( 'Who is helped', 'aw_animals', 'Work' ), 'areas_served' => array( 'Areas served', 'aw_areas_served', 'Work' ), 'upi' => array( 'Payment ID', 'aw_upi', 'Action links' ), 'adopt_url' => array( 'Adopt link', 'aw_adopt_url', 'Action links' ) );
+$fl = $run( 'sourceweb_enrich_fields', $neutral );
+aw_t( array( 'reg_type', 'registration', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'services', 'pincode', 'animals', 'areas_served', 'donate_url', 'upi', 'volunteer_url', 'adopt_url' ) === array_keys( $fl ) && 'aw_darpan_id' === $fl['darpan_id'][1] && 'aw_fcra' === $fl['fcra'][1] && '80G' === $fl['reg_80g'][0], 'enrichment: the registration number, Donate and Volunteer links and the Darpan ID, 80G, 12A and FCRA fields return in their old places' );
+aw_t( 'aw_registration' === $fl['registration'][1] && 'aw_donate_url' === $fl['donate_url'][1] && 'aw_volunteer_url' === $fl['volunteer_url'][1], 'enrichment: the three fields DirectoryWeb dropped keep their stored keys' );
+$fl2 = $run( 'sourceweb_enrich_fields', $run( 'sourceweb_enrich_fields', $neutral ) );
+aw_t( array_keys( $fl ) === array_keys( $fl2 ), 'enrichment: the field filter is idempotent (no field twice)' );
+$fx = json_decode( file_get_contents( dirname( __DIR__, 4 ) . '/plugins/sourceweb/tests/fixtures/phase3_live_sample.json' ), true )['enrich_fields'];
+$ex = array_diff_key( $fx, array_flip( array( 'registration', 'donate_url', 'volunteer_url', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra' ) ) );
+$fl3 = $run( 'sourceweb_enrich_fields', $ex );
+aw_t( array_keys( $fx ) === array_keys( $fl3 ) && 42 === count( $fl3 ), 'enrichment: the plugin\'s own fields plus this layer give the 42 fields of 25 Oct 2026, in order' );
 aw_t( 'PIN code' === $fl['pincode'][0] && 'Animals helped' === $fl['animals'][0] && 'UPI ID' === $fl['upi'][0], 'enrichment: the earlier labels (PIN code, Animals helped, UPI ID) return' );
 aw_t( array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' ) === $run( 'sourceweb_enrich_seed_priority', array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ) ), 'enrichment: the trust order is the earlier one, with NGO Darpan and AWBI in their places' );
 aw_t( array( 'address' => 'awbi', 'pincode' => 'awbi' ) === $run( 'sourceweb_enrich_seed_official', array() ), 'enrichment: AWBI is the official source for the address and PIN code' );

@@ -208,7 +208,8 @@ aw_t( false === strpos( $evil, '<script' ) && false === strpos( $evil, '<b>' ) &
 $html = sourceweb_dash_widget_html( $b );
 aw_t( false !== strpos( $html, 'Running' ) && false !== strpos( $html, '1 use AI, 1 do not' ), 'html: the status and the AI split are on the page' );
 aw_t( false !== strpos( $html, '3 of 4 scheduled runs' ) && false !== strpos( $html, '75%' ), 'html: efficacy says what it counts' );
-aw_t( false !== strpos( $html, 'No job failed in the last 7 days.' ) && false === strpos( $html, 'sourceweb-dash-fail' ), 'html: no failure says so, in a plain line' );
+aw_t( false === strpos( $html, 'No job failed' ) && false === strpos( $html, 'sourceweb-dash-fail' ), 'html: no failure shows nothing (no "no failure" filler)' );
+aw_t( false === strpos( $html, '<a href' ) && 2 === substr_count( $html, 'class="button' ), 'html: figures are never links; buttons only (Open workers, Open SourceWeb)' );
 aw_t( false !== strpos( $html, 'extra-ran' ), 'html: the extension action runs' );
 
 $bad            = $b;
@@ -222,7 +223,26 @@ $none = $b;
 $none['efficacy'] = sourceweb_dash_efficacy( 0, 0 );
 $none['reported'] = false;
 $h3 = sourceweb_dash_widget_html( $none );
-aw_t( false !== strpos( $h3, 'Nothing to measure yet' ) && false === strpos( $h3, 'NAN' ) && false === strpos( $h3, 'No job failed' ), 'html: zero capacity says so; with no reports it does not claim "no job failed"' );
+aw_t( false === strpos( $h3, 'Nothing to measure' ) && false === strpos( $h3, 'Efficacy' ) && false === strpos( $h3, 'NAN' ) && false === strpos( $h3, 'No job failed' ), 'html: zero capacity shows no efficacy block, and no "no failure" claim' );
+aw_t( false === strpos( $h3, 'Status' ), 'html: no worker has reported, so no Status card' );
+
+// Nothing set up: one short line and one button, no cards, no chart, no headings.
+$empty = sourceweb_dash_widget_build( array( 'now' => $now, 'today' => '2026-11-28' ) );
+$he    = sourceweb_dash_widget_html( $empty );
+aw_t( false !== strpos( $he, 'No workers are set up yet.' ), 'empty: one short setup line' );
+aw_t( 1 === substr_count( $he, '<a ' ) && 1 === substr_count( $he, 'class="button' ) && false !== strpos( $he, 'page=sourceweb-sourcing&amp;tab=workers' ), 'empty: exactly one button, to the workers screen' );
+foreach ( array( 'sourceweb-dash-cards', 'sourceweb-dash-card', '<svg', '<h3', 'Stopped', 'Not working', 'Workers</', 'Efficacy', 'Nothing to measure', 'Work done' ) as $gone ) {
+	aw_t( false === strpos( $he, $gone ), 'empty: no "' . $gone . '"' );
+}
+// A failed job keeps the widget visible even with no worker listed.
+$failed             = $empty;
+$failed['failures'] = array( 'count' => 1, 'latest' => $now, 'worker' => 'Sources sync' );
+$hf                 = sourceweb_dash_widget_html( $failed );
+aw_t( false !== strpos( $hf, '1 job failed' ) && false === strpos( $hf, 'No workers are set up yet.' ), 'failure: a failed job is shown, not hidden by the empty prompt' );
+// Workers set up, nothing reported or fetched yet: the Workers card only (non-zero), no Status, no chart.
+$cfg = sourceweb_dash_widget_build( array( 'now' => $now, 'today' => '2026-11-28', 'workers' => array( array( 'ai' => '' ) ) ) );
+$hc  = sourceweb_dash_widget_html( $cfg );
+aw_t( 1 === substr_count( $hc, 'class="sourceweb-dash-card"' ) && false !== strpos( $hc, 'Workers' ) && false === strpos( $hc, 'Status' ) && false === strpos( $hc, '<svg' ), 'non-zero: only the Workers card' );
 
 // ---- wiring ----
 $src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php' );
