@@ -1,9 +1,9 @@
 {
   "name": "rankweb-admin",
   "private": true,
-  "description": "RankWeb's admin screens on the Kits shell (built with @wordpress/scripts; build/ is committed because the deploy does not run npm).",
+  "description": "RankWeb's breadcrumbs block (built with @wordpress/scripts; build/ is committed because the deploy does not run npm).",
   "scripts": {
-    "build": "wp-scripts build index=./src/index.js blocks/breadcrumbs=./src/blocks/breadcrumbs.js --output-path=build",
+    "build": "wp-scripts build blocks/breadcrumbs=./src/blocks/breadcrumbs.js --output-path=build",
     "lint:js": "wp-scripts lint-js src"
   },
   "devDependencies": {

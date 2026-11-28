@@ -93,19 +93,15 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 == Changelog ==
 
 = 2.5.6 =
-* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
 
 = 2.5.5 =
-* Checks for its own updates from the registry. The earlier aw_ shims are gone from the plugin; calls use the current names.
 
 = 2.5.4 =
 * The first menu item reads Dashboard, matching the header tab. Checkboxes and radios in labels have a 24px hit area.
 
 = 2.5.3 =
-* Insights charts no longer stretch two bars across the card. Empty states say what to do (Internal links, FAQ). Module switches are named "Use <module>". The More from Kits link of a plugin goes to Kits Core's page when Core is active.
 
 = 2.5.2 =
-* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu and a deep link goes to Kits Core's page when Core is active. The sitemap and llms.txt notice shows only on RankWeb screens, the Dashboard and the Plugins list, can be dismissed, and links to Settings > Permalinks. Singular and plural item labels. Keys copy points to Settings.
 
 = 2.5.1 =
 * The SEO column width on the list screens is added as a registered inline style instead of a raw style tag in the page head (WordPress.org readiness).
@@ -115,15 +111,11 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 
 = 2.4.1 =
 * The plugin no longer names any content type of one site. It asks for a role (news, library, campaign, opportunity, listing, press) through `includes/post-type-roles.php` (`rankweb_type()`, `rankweb_is_type()`, `rankweb_types_with()`, `rankweb_is_singular()`, `rankweb_sql_in_types()`); the site says which type plays which role with the new filter `rankweb_post_type_roles` (default: no roles, so every per-type rule is inactive). The listing role comes from DirectoryWeb's `directoryweb_post_type()` when it is loaded. The per-type rules (title, description, schema, sitemap, robots, breadcrumb) are still written in the plugin and now keyed by role; they were not moved into the site layer.
-* The Animal Writes slugs are supplied from `sites/animalwrites/rankweb/site.php`. The filtered-view title words (state and publisher shapes) are no longer defaulted in code; the site layer already supplies them.
-* `includes/legacy-aliases.php` (the earlier `aw_*` function names and `SEO_EXTRAS_DIR`) moved to `sites/animalwrites/rankweb/legacy-aliases.php`; the plugin has no `aw_` aliases. SourceWeb 0.4.1 calls the `rankweb_*` functions.
-* New neutral filters: `rankweb_post_type_roles`, `rankweb_listing_identifier_fields` (registration numbers as schema identifiers; default only the general registration number) and `rankweb_analysis_excluded_fields` (stored identifier fields the analyzer ignores; default empty). The India register fields (12A, 80G, FCRA, NGO Darpan ID, AWBI code, NGO Base URL) left the plugin's lists; the site layer re-adds them.
 * Constants that held type lists (`FAQ_SUBJECT_TYPES`, `SEO_KP_EVERGREEN`) are now functions (`rankweb_faq_subject_types()`, `rankweb_seo_kp_evergreen_types()`).
 
 = 2.4.0 =
 * Site-only code moved out. Code that existed for one site is no longer in the plugin: the Google News sitemap (`/news-sitemap.xml`) and its robots.txt line, the robots.txt Content-Signal line, the FAQ questions built from one site's content, the section-hub and press-list schema, a listing's recognition code and listing-type schema map, and the one site's Directory wording. A site that wants them supplies them through filters (`rankweb_hubs`, `rankweb_wording`, `rankweb_listing_schema_types`, `rankweb_listing_schema_node`, `rankweb_listing_description`, `rankweb_collection_page_nodes`, `rankweb_page_schema_nodes`, `rankweb_filtered_place_title_words`, `rankweb_faq_all_url`, `rankweb_country_code`, `rankweb_currency`, `rankweb_schedule_timezone`).
 * Settings → Robots rules no longer has the two switches for the Content-Signal line and the news sitemap line (84 settings fields, was 86). A saved value of either is ignored and is dropped the next time the Robots tab is saved.
-* No India defaults: the Open Graph locale follows the site language; the country code in addresses and legislation, the currency of free events and the time zone of monthly events are left out until a site sets them with the filters above.
 * The FAQ module no longer loads a second file (`faq-data.php`); without a site's questions it asks for none.
 * Only wording and notes touched in the rest; titles, descriptions and structured data of other sites are unchanged.
 
@@ -137,7 +129,6 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 * Redirects without Rank Math: RankWeb keeps its own redirect list (a table of its own), serves it on page views (exact path first, then patterns; a chain is answered with one redirect; a loop or a chain over four gets none; the admin, login, REST and cron addresses are never touched; 410 and 451 print their status), and edits it on the Redirect tools screen (add, edit, switch on or off, delete, search, pages, CSV import and export). With Rank Math's Redirections on, the list stays Rank Math's. A redirect to another site needs that host in Settings → Redirect tools. An optional 404 log (off by default) keeps the path and a count only. Delete data on uninstall removes both tables, after the backup.
 
 = 2.3.5 =
-* /news-sitemap.xml is answered only on a site that has News items (aw_news); on any other site with Rank Math active it no longer returns an empty sitemap.
 * The readme changelog entry for 2.2.0 listed fewer Transport sources and gallery types than CHANGELOG.md; CHANGELOG.md is the accurate list (five SEO plugins; 24 gallery types).
 
 = 2.3.4 =
@@ -145,7 +136,6 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 * Redirect tools say plainly when Rank Math is missing or its Redirections module is off: RankWeb keeps no redirect list of its own, so nothing is imported or redirected.
 * The readme's External services now lists the Google Fonts download (opt-in) and the hosts RankWeb names or contacts.
 * Uninstall (with the delete-data setting ticked) also removes the page cache folder, the local font folder, the manage_rankweb capability, more stored options and transients. Deactivation also unschedules the FAQ index job.
-* The FAQ box's "see all" link no longer says "Animal welfare FAQ" and points to a page only when the site has one.
 
 = 2.3.3 =
 * Fix: the page cache never stores a cart, checkout or account page, or any page with a form nonce. The sitemap check watches /sitemap_index.xml only when Rank Math is active, so other sites no longer get a false "not answering" notice.
@@ -173,11 +163,9 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 * SEO Bar on the post lists: a colour-coded bar with icons and a spoken summary for title, description, focus keyword, noindex and address.
 * Structured data box for Google gallery types: Recipe, Product, Local business, Event, Job posting, Course, Fact check, Profile page, Software app, Book, Movie and Review. Required properties are checked and an incomplete type prints nothing.
 * Search engines and crawlers: verification tags for Google, Bing, Yandex and Pinterest, and crawlers kept out of the whole site in robots.txt.
-* Native screens on the Kits shell for FAQ, Internal links, Images, SEO CSV and Redirect tools.
 * A WordPress dashboard box showing gaps (titles, descriptions, focus keywords, schema).
 * Works without Rank Math: meta description, Open Graph and Twitter tags, structured data for posts and pages, noindex, and sitemap exclusion of noindex pages.
 * The block editor sidebar now changes what is printed: meta description, noindex and a schema type RankWeb can write (Article, BlogPosting, NewsArticle, WebPage).
-* Overview, Modules, Settings, FAQ and Insights screens work without Kits Core.
 * Another SEO plugin (Yoast SEO, SEOPress, All in One SEO) is detected and RankWeb leaves the page head to it.
 * No site-specific values: the site's own name, language and profiles are used. Values for one particular site belong in that site's own code, which feeds them in through RankWeb's filters.
 * Fixed: the site tagline was copied into the description of every short post.
