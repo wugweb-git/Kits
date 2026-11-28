@@ -1,6 +1,6 @@
 # MailWeb: Pending & Roadmap
 
-## Status, 29 Nov 2026: stands alone (Unreleased, not committed, not run on a live WordPress)
+## Status, 29 Nov 2026: stands alone (committed and pushed on kits-suite, Unreleased: not released, not run on a live WordPress)
 
 Verified here: `php -l` on every file, and the plugin's tests (`tests/*.php`) plus the layer's `site-tests.php` pass.
 
