@@ -83,7 +83,7 @@
             "name": "aw_lat",
             "aria-label": "",
             "type": "text",
-            "instructions": "Decimal degrees from Google Maps, e.g. 28.5797",
+            "instructions": "Decimal degrees from Google Maps, e.g. 51.5007",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -103,7 +103,7 @@
             "name": "aw_lng",
             "aria-label": "",
             "type": "text",
-            "instructions": "e.g. 77.3167",
+            "instructions": "e.g. -0.1246",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {

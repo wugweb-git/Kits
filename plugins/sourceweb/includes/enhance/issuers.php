@@ -21,7 +21,6 @@ function sourceweb_issuers() {
 	$base = array(
 		'supreme-court'           => 'Supreme Court',
 		'high-court'              => 'High Court',
-		'national-green-tribunal' => 'National Green Tribunal',
 		'central-ministry'        => 'Central Ministry',
 		'state-government'        => 'State Government',
 		'municipal-body'          => 'Municipal Body',
@@ -40,7 +39,7 @@ function sourceweb_issuers() {
  */
 function sourceweb_issuer_short( $slug ) {
 	$short = array_merge(
-		(array) apply_filters( 'sourceweb_issuer_short_defaults', array( 'national-green-tribunal' => 'NGT', 'central-ministry' => 'Ministry', 'state-government' => 'State govt', 'municipal-body' => 'Municipal', 'research-journal' => 'Journal' ) ),
+		(array) apply_filters( 'sourceweb_issuer_short_defaults', array( 'central-ministry' => 'Ministry', 'state-government' => 'State govt', 'municipal-body' => 'Municipal', 'research-journal' => 'Journal' ) ),
 		(array) get_option( 'aw_issuer_short', array() )
 	);
 	if ( isset( $short[ $slug ] ) && '' !== $short[ $slug ] ) {

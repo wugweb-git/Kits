@@ -93,7 +93,7 @@ aw_t( $g_old === $g_new && 15 === count( $g_old ), 'the 15 global summary keys u
 aw_t( $plan['seeded'] && 42 === count( $plan['field_rules']['fields'] ), 'field rules seeded: 42 fields' );
 
 // The seed equals the workers' constants (the shared fixture) exactly.
-aw_t( $seedfx['priority'] === $plan['field_rules']['priority'] && array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' ) === SOURCEWEB_ENRICH_SEED_PRIORITY, 'trust order = PRIORITY' );
+aw_t( $seedfx['priority'] === $plan['field_rules']['priority'] && array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' ) === apply_filters( 'sourceweb_enrich_seed_priority', SOURCEWEB_ENRICH_SEED_PRIORITY ) && array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ) === SOURCEWEB_ENRICH_SEED_PRIORITY, 'trust order = PRIORITY with the site layer (NGO Darpan and AWBI in their places); the plugin\'s own is generic' );
 aw_t( $seedfx['field_rules'] === $plan['field_rules']['fields'], 'every seeded field rule equals the workers\' constants (enrich_field_rules_seed.json)' );
 aw_t( 2 === $plan['field_rules']['fields']['phone']['multi'] && 'awbi' === $plan['field_rules']['fields']['pincode']['official'] && $plan['field_rules']['fields']['head']['ai'] && $plan['field_rules']['fields']['hours']['invite'] && $plan['field_rules']['fields']['linkedin']['social'], 'MULTI, OFFICIAL_AWBI, AI_FIELDS, INVITE_FIELDS, SOCIAL_FIELDS in the seed' );
 

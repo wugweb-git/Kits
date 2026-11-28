@@ -628,80 +628,32 @@ function sourceweb_ov_search( $q, $source, $page ) {
 	return $rows;
 }
 
-/** Animals named in titles: regex => query noun. Order matters (first match in the title wins by position). */
-function sourceweb_cc0_nouns() {
-	return array(
-		'(?:stray|street|community|pet)?\s*(?:dogs?|pupp(?:y|ies)|canines?|strays)' => 'dog',
-		'(?:cats?|kittens?)'                                => 'cat',
-		'(?:cows?|cattle|calf|calves|bulls?|bullocks?|oxen|gaushalas?|bovines?)' => 'cow',
-		'buffalo(?:es)?'                                     => 'buffalo',
-		'goats?'                                             => 'goat',
-		'sheep'                                              => 'sheep',
-		'pigs?|piglets?'                                     => 'pig',
-		'horses?|pon(?:y|ies)|mules?'                        => 'horse',
-		'donkeys?'                                           => 'donkey',
-		'camels?'                                            => 'camel',
-		'elephants?|tuskers?|jumbos?|ivory'                        => 'elephant',
-		'tigers?|tigress'                                    => 'tiger',
-		'leopards?'                                          => 'leopard',
-		'lions?|lioness'                                     => 'lion',
-		'cheetahs?'                                          => 'cheetah',
-		'sloth bears?|bears? cubs?|himalayan bears?'         => 'bear',
-		'monkeys?|macaques?|langurs?|primates?'              => 'monkey',
-		'snakes?|cobras?|pythons?|vipers?|kraits?'           => 'snake',
-		'crocodiles?|gharials?|muggers?'                     => 'crocodile',
-		'turtles?|tortoises?'                                => 'turtle',
-		'peacocks?|peafowl|peahens?'                         => 'peacock',
-		'parrots?|parakeets?'                                => 'parrot',
-		'pigeons?'                                           => 'pigeon',
-		'vultures?'                                          => 'vulture',
-		'owls?'                                              => 'owl',
-		'eagles?'                                            => 'eagle',
-		'flamingos?'                                         => 'flamingo',
-		'chickens?|chicks?|poultry|hens?|broilers?'                  => 'chicken',
-		'birds?|avian'                                       => 'bird',
-		'deer|chital|sambar|blackbucks?'                     => 'deer',
-		'rhinos?|rhinoceros'                                 => 'rhinoceros',
-		'wolf|wolves'                                        => 'wolf',
-		'jackals?'                                           => 'jackal',
-		'hyenas?'                                            => 'hyena',
-		'wild boars?|boars?'                                 => 'wild boar',
-		'nilgai'                                             => 'nilgai',
-		'gaur|bison'                                         => 'gaur',
-		'pangolins?'                                         => 'pangolin',
-		'otters?'                                            => 'otter',
-		'dolphins?'                                          => 'dolphin',
-		'whales?'                                            => 'whale',
-		'sharks?'                                            => 'shark',
-		'fish(?:es)?'                                        => 'fish',
-		'frogs?'                                             => 'frog',
-		'lizards?|geckos?'                                   => 'lizard',
-		'rabbits?'                                           => 'rabbit',
-		'squirrels?'                                         => 'squirrel',
-		'bees?|honeybees?'                                   => 'bee',
-		'butterfl(?:y|ies)'                                  => 'butterfly',
-		'rats?|rodents?'                                     => 'rat',
+/**
+ * What the photo finder searches for, from the filter sourceweb_cc0_profile (none by default: SourceWeb names no subject, so
+ * the finder attaches nothing until a site gives it one). Keys: nouns (regex => query noun, in order; the first match in a title
+ * by position wins), category_queries (category slug => query when the title names none), hints (regex => noun), rotation
+ * (nouns rotated by item when nothing matches), expand (a group noun => the nouns it rotates through), words (noun => regex of
+ * the words a result must show), stray (nouns, title regex, categories, queries: the extra searches for a kind of item) and
+ * injury_category (the category whose items may show injuries).
+ *
+ * @return array
+ */
+function sourceweb_cc0_profile() {
+	$p = apply_filters( 'sourceweb_cc0_profile', array() );
+	return array_merge(
+		array( 'nouns' => array(), 'category_queries' => array(), 'hints' => array(), 'rotation' => array(), 'expand' => array(), 'words' => array(), 'stray' => array(), 'injury_category' => '' ),
+		is_array( $p ) ? $p : array()
 	);
 }
 
-/** Category => query, when the title names no animal. */
+/** Subjects named in titles: regex => query noun. Order matters (first match in the title wins by position). */
+function sourceweb_cc0_nouns() {
+	return (array) sourceweb_cc0_profile()['nouns'];
+}
+
+/** Category => query, when the title names no subject. */
 function sourceweb_cc0_category_query( $slug ) {
-	$m = array(
-		'community-dogs'             => 'dog',
-		'animal-birth-control'       => 'dog',
-		'feeders-caregivers'         => 'dog',
-		'rabies-public-health'       => 'dog',
-		'adoption'                   => 'puppy',
-		'pets-breeding'              => 'puppy',
-		'cattle-gaushalas'           => 'cow',
-		'transport-slaughter'        => 'cow',
-		'wildlife'                   => 'wildlife',
-		'birds'                      => 'bird',
-		'performing-captive-animals' => 'elephant',
-		'veterinary-care'            => 'dog',
-		'disaster-rescue'            => 'dog',
-	);
-	return $m[ $slug ] ?? '';
+	return (string) ( sourceweb_cc0_profile()['category_queries'][ $slug ] ?? '' );
 }
 
 /**
@@ -711,6 +663,7 @@ function sourceweb_cc0_category_query( $slug ) {
  * @return array
  */
 function sourceweb_cc0_queries( $post_id ) {
+	$prof   = sourceweb_cc0_profile();
 	$title  = wp_strip_all_tags( html_entity_decode( get_the_title( $post_id ), ENT_QUOTES ) );
 	$best   = null;
 	$at     = PHP_INT_MAX;
@@ -723,8 +676,8 @@ function sourceweb_cc0_queries( $post_id ) {
 	}
 	$cats = wp_get_object_terms( $post_id, 'category', array( 'fields' => 'slugs' ) );
 	$cats = is_wp_error( $cats ) ? array() : $cats;
-	if ( ! $best ) { // words that point to one animal
-		foreach ( array( '/\b(rabi[ed]s|anti-rabies|dog[- ]bites?|animal bites?|bite cases?|sterili[sz]ation|abc programme)\b/i' => 'dog', '/\b(meat|dairy|milk|beef|bovine|jallikattu|kambala|slaughter\w*)\b/i' => 'cow', '/\b(poach\w*|wildlife|forest|tiger reserve|national park|sanctuary|zoo)\b/i' => 'wildlife' ) as $re => $n ) {
+	if ( ! $best ) { // words that point to one subject
+		foreach ( (array) $prof['hints'] as $re => $n ) {
 			if ( preg_match( $re, $title ) ) {
 				$best = $n;
 				break;
@@ -739,39 +692,36 @@ function sourceweb_cc0_queries( $post_id ) {
 			}
 		}
 	}
-	// No animal named: the animals these stories are most often about (rotated by item, so neighbours differ).
-	$best = $best ? $best : array( 'dog', 'cow', 'cat', 'donkey', 'goat', 'buffalo' )[ $post_id % 6 ];
-	if ( 'wildlife' === $best ) {
-		$best = array( 'elephant', 'tiger', 'leopard', 'deer', 'peacock', 'monkey' )[ $post_id % 6 ];
+	// Nothing named: the subjects the site's stories are most often about (rotated by item, so neighbours differ).
+	$rot  = array_values( (array) $prof['rotation'] );
+	$best = $best ? $best : ( $rot ? $rot[ $post_id % count( $rot ) ] : '' );
+	$exp  = array_values( (array) ( $prof['expand'][ $best ] ?? array() ) );
+	if ( $exp ) {
+		$best = $exp[ $post_id % count( $exp ) ];
 	}
-	if ( in_array( $best, array( 'dog', 'puppy' ), true ) ) {
-		$stray = (bool) preg_match( '/\b(stray|street|community|abc|sterili[sz]|feed(?:er|ing)|rabies|bite)/i', $title ) || array_intersect( $cats, array( 'community-dogs', 'animal-birth-control', 'feeders-caregivers', 'rabies-public-health' ) );
+	if ( ! $best ) {
+		return array(); // no subject: nothing to search for
 	}
-	$word = array(
-		'dog'        => 'dogs?|pupp(?:y|ies)|canine',
-		'puppy'      => 'pupp(?:y|ies)|dogs?',
-		'cow'        => 'cows?|cattle|calf|calves|bulls?|oxen|zebu',
-		'monkey'     => 'monkeys?|macaques?|langurs?',
-		'bird'       => 'birds?',
-		'peacock'    => 'peacocks?|peafowl|peahens?',
-		'cat'        => 'cats?|kittens?',
-		'rhinoceros' => 'rhinos?|rhinoceros',
-		'turtle'     => 'turtles?|tortoises?',
-		'deer'       => 'deer|chital|sambar|antelope',
-	)[ $best ] ?? preg_quote( $best, '/' ) . '(?:e?s)?';
-	$main   = 'wordpress';
-	$others = 'flickr,rawpixel,wikimedia';
-	$q      = array();
+	$sx = (array) $prof['stray'];
+	if ( $sx && in_array( $best, (array) ( $sx['nouns'] ?? array() ), true ) ) {
+		$stray = ( ! empty( $sx['title'] ) && preg_match( $sx['title'], $title ) ) || array_intersect( $cats, (array) ( $sx['categories'] ?? array() ) );
+	}
+	$word    = (string) ( $prof['words'][ $best ] ?? preg_quote( $best, '/' ) . '(?:e?s)?' );
+	$main    = 'wordpress';
+	$others  = 'flickr,rawpixel,wikimedia';
+	$stray_q = array_values( (array) ( $sx['queries'] ?? array() ) );
+	$q       = array();
 	if ( $stray ) {
-		$q[] = array( 'stray dog', $main, $word );
-		$q[] = array( 'street dog', $main, $word );
+		foreach ( $stray_q as $sq ) {
+			$q[] = array( $sq, $main, $word );
+		}
 	}
 	$q[] = array( 'puppy' === $best ? 'puppy' : $best, $main, $word );
 	if ( 'puppy' === $best ) {
 		$q[] = array( 'dog', $main, $word );
 	}
-	if ( $stray ) {
-		$q[] = array( 'stray dog', $others, $word );
+	if ( $stray && $stray_q ) {
+		$q[] = array( $stray_q[0], $others, $word );
 	}
 	$q[] = array( $best, $others, $word );
 	return $q;
@@ -836,7 +786,8 @@ function sourceweb_cc0_used() {
  */
 function sourceweb_cc0_assign( $post_id ) {
 	$used   = sourceweb_cc0_used();
-	$injury = has_term( 'veterinary-care', 'category', $post_id );
+	$inj_cat = (string) sourceweb_cc0_profile()['injury_category'];
+	$injury  = '' !== $inj_cat && has_term( $inj_cat, 'category', $post_id );
 	$tried  = array();
 	foreach ( sourceweb_cc0_queries( $post_id ) as $qq ) {
 		list( $q, $source, $word ) = $qq;

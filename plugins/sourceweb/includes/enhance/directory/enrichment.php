@@ -49,7 +49,7 @@ function sourceweb_enrich_sources() {
 		'social'        => array( 'Instagram / Facebook', 'instagram.com', true, 'Public page: bio, contact, followers, posts, last post' ),
 		'osm'           => array( 'OpenStreetMap', 'openstreetmap.org', true, 'Coordinates and tagged hours (ODbL)' ),
 		'wikidata'      => array( 'Wikidata', 'wikidata.org', true, 'Larger organisations: founded, website, social profiles' ),
-		'listing'       => array( 'The listing\'s own details', '', true, 'Clean-up pass: the address, PIN code and place already on the listing, and same-name listings in the same district' ),
+		'listing'       => array( 'The listing\'s own details', '', true, 'Clean-up pass: the address, postal code and place already on the listing, and same-name listings in the same district' ),
 		'google_places' => array( 'Google Maps', 'google.com', true, 'Locator and check only: place ID, Maps link and website lead are kept' ),
 	);
 	// Filter sourceweb_enrich_sources: a site adds (or changes) the sources of its own, key => same row shape as above.
@@ -80,7 +80,7 @@ function sourceweb_enrich_fields() {
 		'email'          => array( 'Email', 'aw_email', 'Contact' ),
 		'website'        => array( 'Website', 'aw_website', 'Contact' ),
 		'address'        => array( 'Full address', 'aw_address', 'Location' ),
-		'pincode'        => array( 'PIN code', 'aw_pincode', 'Location' ),
+		'pincode'        => array( 'Postal code', 'aw_pincode', 'Location' ),
 		'lat'            => array( 'Latitude', 'aw_lat', 'Location' ),
 		'lng'            => array( 'Longitude', 'aw_lng', 'Location' ),
 		'maps_url'       => array( 'Google Maps link', 'aw_maps_url', 'Location' ),
@@ -92,14 +92,11 @@ function sourceweb_enrich_fields() {
 		'founded'        => array( 'Year established', 'aw_founded', 'Identity' ),
 		'reg_type'       => array( 'Registered as', 'aw_reg_type', 'Legal' ),
 		'registration'   => array( 'Registration number', 'aw_registration', 'Legal' ),
-		'reg_80g'        => array( '80G', 'aw_reg_80g', 'Legal' ),
-		'reg_12a'        => array( '12A', 'aw_reg_12a', 'Legal' ),
-		'fcra'           => array( 'FCRA', 'aw_fcra', 'Legal' ),
 		'services'       => array( 'Services', 'services', 'Work' ),
-		'animals'        => array( 'Animals helped', 'aw_animals', 'Work' ),
+		'animals'        => array( 'Who is helped', 'aw_animals', 'Work' ),
 		'areas_served'   => array( 'Areas served', 'aw_areas_served', 'Work' ),
 		'donate_url'     => array( 'Donate link', 'aw_donate_url', 'Action links' ),
-		'upi'            => array( 'UPI ID', 'aw_upi', 'Action links' ),
+		'upi'            => array( 'Payment ID', 'aw_upi', 'Action links' ),
 		'volunteer_url'  => array( 'Volunteer link', 'aw_volunteer_url', 'Action links' ),
 		'adopt_url'      => array( 'Adopt link', 'aw_adopt_url', 'Action links' ),
 		'instagram'      => array( 'Instagram', 'aw_instagram', 'Social' ),
@@ -170,10 +167,9 @@ add_action(
 		}
 		$new = array(
 			'aw_address'       => 'Full address (from the organisation or a named source)',
-			'aw_reg_type'      => 'Registered as (Trust, Society, Section 8 company)',
-			'aw_fcra'          => 'FCRA registration number',
+			'aw_reg_type'      => 'Registered as (for example Trust or Society)',
 			'aw_areas_served'  => 'Areas served (comma separated)',
-			'aw_upi'           => 'UPI ID for donations',
+			'aw_upi'           => 'Payment ID for donations',
 			'aw_adopt_url'     => 'Adopt link',
 			'aw_linkedin'      => 'LinkedIn',
 			'aw_ig_followers'  => 'Instagram followers',
@@ -1332,7 +1328,7 @@ function sourceweb_enrich_rest_results( WP_REST_Request $req ) {
 			$out['failed'][] = $field;
 			continue;
 		}
-		$note = 'merge_into' === $field ? 'Same name and district, shared contact: approve to merge (the other listing becomes a draft with a 301)' : ( 'place' === $field && ! $protected ? ( 'low' === $conf ? 'Check first: the PIN code points to another state or district, or only the name gives the district' : 'The listing has a different state or already a district' ) : null );
+		$note = 'merge_into' === $field ? 'Same name and district, shared contact: approve to merge (the other listing becomes a draft with a 301)' : ( 'place' === $field && ! $protected ? ( 'low' === $conf ? 'Check first: the postal code points to another state or district, or only the name gives the district' : 'The listing has a different state or already a district' ) : null );
 		$note = null !== $note ? $note : ( ! empty( $b['force_review'] ) ? 'From an imported list: approve to apply' : ( $protected ? 'Claimed or verified listing: never changed automatically' : ( 'low' === $conf ? 'Sources disagree' : 'Would replace a value already on the listing' ) ) );
 		$rid = sourceweb_enrich_add_row( $lid, $field, $value, sourceweb_enrich_snapshot( $lid, $field ), $srcs, $conf, 'pending', $run, trim( ( '' !== $svc_note ? $svc_note . '. ' : '' ) . $note, '. ' ) );
 		$dec = apply_filters( 'sourceweb_enrich_queued_decision', '', (int) $rid, $lid, $field ); // autoresolve.php decides the obvious ones at once: approve | reject | ''

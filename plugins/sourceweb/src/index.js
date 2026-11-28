@@ -6246,7 +6246,7 @@ function FieldRuleForm( { field, onDone } ) {
 			<SelectField
 				label={ __( 'Official source', 'sourceweb' ) }
 				help={ __(
-					'Its value alone is high confidence (for example an official register that lists the address and PIN code).',
+					'Its value alone is high confidence (for example an official register that lists the address and postal code).',
 					'sourceweb'
 				) }
 				value={ f.v.official }

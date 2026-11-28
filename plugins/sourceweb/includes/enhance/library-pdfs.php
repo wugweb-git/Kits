@@ -44,7 +44,7 @@ function sourceweb_doc_refetch( $post_id ) {
 	}
 	$url  = (string) get_post_meta( $post_id, 'aw_source_url', true );
 	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
-	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! preg_match( '/(^|\.)(gov\.in|nic\.in)$/i', $host ) ) {
+	if ( ! preg_match( '/\.pdf($|\?)/i', $url ) || ! sourceweb_document_host_match( sourceweb_document_host_patterns()['refetch'], $host ) ) {
 		return 0;
 	}
 	$old  = (int) get_post_meta( $post_id, 'aw_file_archived', true );

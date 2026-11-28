@@ -163,3 +163,11 @@ Menu: Dashboard, Listings, Listing Types, Schema & Fields, Form Integrations, Cl
 ## HOLD: Plugins-screen row links (review of 26 Nov 2026, not released)
 
 The "Upgrade to Premium" link was removed from `includes/plugin-info.php` on 26 Nov 2026 (no premium product exists). "Rate" still points to wugweb.com: point it at the right page before a WordPress.org submission.
+
+## On hold (owner, 29 Nov 2026)
+
+Owner decision: only InsightWeb and RankWeb are worked on now. DirectoryWeb is parked; nothing here is released.
+
+- Done (code and tests, committed together): widget cleanup; a standalone card renderer (`includes/directoryweb-dash.php`); menu-order test; "More from Kits" as the last tab; no visible Kits Core text; no tenant data shipped in the plugin (`tests/no-tenant-shipped-data-test.php`).
+- Not verified: the only checks are the PHP tests under `tests/` and `sites/animalwrites/directoryweb/tests/`, and linting. None of this has been seen in a browser except what the agents reported.
+- Open: the "Connect other plugins" page is reachable only through the More tab; decide whether it also needs its own menu entry when work resumes.

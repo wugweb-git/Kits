@@ -36,8 +36,15 @@ const SOURCEWEB_KW_LISTS = array(
 /** The category the lab check words belong to, and the lab words no category list had (owner's decision 5). */
 const SOURCEWEB_KW_LAB_CATEGORY = 'animal-experimentation';
 
-/** The fixed extra Google News search of before phase 2 (workers run.py EXTRA_SEARCHES, keyword-stats.php). */
-const SOURCEWEB_KW_EXTRA_SEARCHES = array( 'stray dogs' );
+/**
+ * Searches the workers always make besides the Include words (the workers' EXTRA_SEARCHES; keep both in step). None by default;
+ * a site gives its own through the filter sourceweb_extra_searches.
+ *
+ * @return string[]
+ */
+function sourceweb_sourcing_extra_searches() {
+	return array_values( array_filter( array_map( 'strval', (array) apply_filters( 'sourceweb_extra_searches', array() ) ) ) );
+}
 
 /** Press settings dropped with Brave (owner's decision 7; kept in the backup). */
 const SOURCEWEB_KW_PRESS_DROPPED = array( 'sites', 'monthly_requests', 'weekly_requests', 'backfill_requests' );
@@ -311,7 +318,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 		}
 		$searches[ $id ] = $n;
 	}
-	foreach ( SOURCEWEB_KW_EXTRA_SEARCHES as $t ) {
+	foreach ( sourceweb_sourcing_extra_searches() as $t ) {
 		$n = $touch( $t );
 		$put( $n, 'search', count( $searches ), $t, SOURCEWEB_KW_ROLE_SEARCH );
 		$recs[ $n ]['feed_id'] = sourceweb_kw_feed_id( $t );
@@ -716,7 +723,7 @@ function sourceweb_kw_v1_searches( array $sources, array $include ) {
 			$qs[ $q ]                 = true;
 		}
 	}
-	foreach ( array_merge( $include, SOURCEWEB_KW_EXTRA_SEARCHES ) as $kw ) {
+	foreach ( array_merge( $include, sourceweb_sourcing_extra_searches() ) as $kw ) {
 		$kw = trim( (string) $kw );
 		if ( '' === $kw || ! sourceweb_kw_ascii( $kw ) ) {
 			continue;

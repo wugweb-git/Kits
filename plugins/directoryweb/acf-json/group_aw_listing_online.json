@@ -110,7 +110,7 @@
             "name": "aw_wikidata",
             "aria-label": "",
             "type": "text",
-            "instructions": "e.g. Q4929028.",
+            "instructions": "e.g. Q42.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {

@@ -70,6 +70,11 @@ function add_filter( $tag, $cb ) {
 // site's live data (the fixtures) run with its values, like the role map above. The neutral tests at the end switch them off.
 $sw_site_market = dirname( __DIR__, 3 ) . '/sites/animalwrites/sourceweb/includes/market.php';
 is_file( $sw_site_market ) && require $sw_site_market;
+// The other site-layer files that give back what the plugin no longer carries: the Directory enrichment fields and trust order, the
+// workers repository's workflow list, and InsightWeb's word lists (sourceweb tests run the keyword model on this site's data).
+foreach ( array( '/sites/animalwrites/sourceweb/includes/enrichment.php', '/sites/animalwrites/sourceweb/includes/workers-registry.php', '/sites/animalwrites/insightweb/search-paths.php' ) as $sw_site_file ) {
+	is_file( dirname( __DIR__, 3 ) . $sw_site_file ) && require dirname( __DIR__, 3 ) . $sw_site_file;
+}
 /** Stub: the site locale (a test sets sw_test_locale). */
 function get_locale() {
 	return $GLOBALS['sw_test_locale'] ?? 'en_US';

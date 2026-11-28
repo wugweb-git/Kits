@@ -1,7 +1,8 @@
 <?php
 /**
  * DirectoryWeb's WordPress dashboard box: the same counts as DirectoryWeb → Dashboard, read from the stored count
- * (never counted while the dashboard loads). Stat cards from Kits Core when it is active, a plain list when not.
+ * (never counted while the dashboard loads). Stat cards come from the plugin's own renderer (directoryweb-dash.php), so the
+ * box looks the same with or without Kits Core.
  *
  * @package directoryweb
  */
@@ -9,6 +10,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/directoryweb-dash.php';
 
 add_action(
 	'wp_dashboard_setup',
@@ -37,17 +40,9 @@ add_action(
 						array( 'label' => __( 'Claims waiting', 'directoryweb' ), 'value' => number_format_i18n( $clm ), 'href' => directoryweb_ui_url( 'claims' ), 'tone' => $clm ? 'warn' : '' ),
 						array( 'label' => __( 'Need a re-check', 'directoryweb' ), 'value' => number_format_i18n( $rech ), 'tone' => $rech ? 'warn' : '' ),
 					);
-					if ( function_exists( 'kits_dash_cards' ) ) {
-						echo kits_dash_cards( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-					} else {
-						echo '<ul>';
-						foreach ( $rows as $r ) {
-							echo '<li>' . esc_html( $r['label'] . ': ' . $r['value'] ) . '</li>';
-						}
-						echo '</ul>';
-					}
+					echo directoryweb_dash_cards( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 				}
-				echo '<p><a href="' . esc_url( directoryweb_ui_url( 'dashboard' ) ) . '">' . esc_html__( 'Open DirectoryWeb', 'directoryweb' ) . '</a></p>';
+				echo '<p class="directoryweb-dash-actions"><a class="button" href="' . esc_url( directoryweb_ui_url( 'dashboard' ) ) . '">' . esc_html__( 'Open DirectoryWeb', 'directoryweb' ) . '</a></p>';
 			}
 		);
 	},

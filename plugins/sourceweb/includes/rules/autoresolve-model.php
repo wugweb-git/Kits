@@ -112,7 +112,7 @@ function sourceweb_ar_path( $u ) {
 /** The fields the rules cover (the five social fields are one group, "social"). */
 const SOURCEWEB_AR_FIELDS = array(
 	'address'    => 'Address',
-	'pincode'    => 'PIN code',
+	'pincode'    => 'Postal code',
 	'phone'      => 'Phone',
 	'social'     => 'Facebook, Instagram, X, LinkedIn, YouTube',
 	'website'    => 'Website',

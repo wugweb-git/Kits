@@ -1,5 +1,9 @@
 # SourceWeb: Pending & Roadmap
 
+## Dashboard widget, 28 Nov 2026 (unreleased)
+
+The plugin has its own WordPress Dashboard widget (`sourceweb_dashboard`, see CHANGELOG). Unit tests only (`tests/dashboard-widget-test.php`, WordPress stubbed): not opened on a live WordPress or in a browser, so the layout, the dark and narrow views, the first view with no stored runs and the capability behaviour for a non-admin editor are unseen. The status words, "Efficacy" (runs, not items) and "Work done" (items fetched per day, from the hourly log) are definitions chosen here and need the owner's nod. "Paused" only shows while a worker is in the retry back-off, which is written by the server-cron tick (`workers-tick.php`); a site that does not use it will never see Paused. Kits Core's shared Dashboard CSS still names the old `#aw_sourcing_dashboard` id (Core was not touched); the plugin carries its own styles.
+
 ## Status, 28 Nov 2026, second batch (0.7.1)
 
 Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.
@@ -118,4 +122,11 @@ Code is on kits-suite (`includes/ai/ai-router-consent.php`, commit 0ba8c39). It 
 
 ## To do later (owner, 28 Nov 2026)
 
-- **The plugin ships no WordPress dashboard widget.** SourceWeb is the only Kits plugin without one in the distributed code (the other six register one with `wp_add_dashboard_widget`). Animal Writes has one, but only through its site layer (`sites/animalwrites/sourceweb/includes/dashboard-box.php`, id `aw_sourcing_dashboard`: to review, workers needing attention, AI keys refused, workers table), because SourceWeb 0.4.0 took it out of the plugin. A new tenant gets none. Move a neutral version back into the plugin, using the helpers that stayed (`sourceweb_sourcing_dash_workers()`, `sourceweb_sourcing_dash_ai_refused()`, `sourceweb_review_count()`). Found by search, not yet checked in a browser. Build it with the same KPI layout and the same tokens as the admin UI: the numbers a team wants on the front of wp-admin (items to review, sources failing, last run, queue size). Do it together with the shared dashboard-widget pass and the "More from Kits" tab in every plugin's tab bar.
+
+## On hold (owner, 29 Nov 2026)
+
+Owner decision: only InsightWeb and RankWeb are worked on now. SourceWeb is parked; nothing here is released.
+
+- Done (code and tests, committed together): the dashboard widget (`sourceweb_dashboard`, `includes/admin/dashboard-widget*.php`); Animal Writes data moved to the site layer (summary rules, workers registry, CC0 profile, enrichment labels); market and time zone neutral; tab strip work; tenant scan tests (`no-tenant-shipped-data-test.php`, `neutral-layer-test.php`).
+- Not verified: PHP tests and linting only (`tests/run.php` 561 checks, site layer tests). The dashboard widget and tab strip have not been seen in a browser except what the agents reported.
+- Open: source efficacy counts runs, not items; the Paused state only takes effect with a server cron tick; the external workers repository must read the new `market` block and the `sourceweb_workers_registry` filter before the site layer's registry can replace its own file (`tools/ci/workers_registry_check.php` now loads the layer's copy).

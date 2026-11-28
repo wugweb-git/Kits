@@ -182,6 +182,43 @@ add_filter(
 	}
 );
 
+/**
+ * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen. Dashboard, Listings, the
+ * administrator's screens, Claims and Place intros, then More from Kits, always last (more-from-kits.php).
+ *
+ * @param string $screen The open screen's slug ('' when none of them is open).
+ * @return array [ { slug, label, url, current } ].
+ */
+function directoryweb_ui_tabs( string $screen ): array {
+	$tab = static fn( $slug, $label, $url ) => array(
+		'slug'    => $slug,
+		'label'   => $label,
+		'url'     => $url,
+		'current' => $slug === $screen,
+	);
+	$tabs = array(
+		$tab( 'dashboard', __( 'Dashboard', 'directoryweb' ), directoryweb_ui_url( 'dashboard' ) ),
+		$tab( 'listings', __( 'Listings', 'directoryweb' ), current_user_can( DIRECTORYWEB_LISTINGS_CAP ) ? directoryweb_ui_url( 'listings' ) : add_query_arg( 'post_type', directoryweb_post_type(), admin_url( 'edit.php' ) ) ),
+	);
+	if ( current_user_can( 'manage_options' ) ) {
+		$tabs[] = $tab( 'types', __( 'Listing Types', 'directoryweb' ), directoryweb_ui_url( 'types' ) );
+		$tabs[] = $tab( 'schema', __( 'Schema & Fields', 'directoryweb' ), directoryweb_ui_url( 'schema' ) );
+		$tabs[] = $tab( 'forms', __( 'Form Integrations', 'directoryweb' ), directoryweb_ui_url( 'forms' ) );
+	}
+	$tabs[] = $tab( 'claims', __( 'Claims', 'directoryweb' ), directoryweb_ui_url( 'claims' ) );
+	if ( current_user_can( 'manage_options' ) ) {
+		$tabs[] = $tab( 'transfer', __( 'Import / Export', 'directoryweb' ), directoryweb_ui_url( 'transfer' ) );
+		$tabs[] = $tab( 'settings', __( 'Settings', 'directoryweb' ), directoryweb_ui_url( 'settings' ) );
+		$tabs[] = array(
+			'slug'    => 'place-intros',
+			'label'   => __( 'Place intros', 'directoryweb' ),
+			'url'     => directoryweb_place_intros_url(), // a core screen (place-intros.php)
+			'current' => false,
+		);
+	}
+	return function_exists( 'directoryweb_more_tab' ) ? directoryweb_more_tab( $tabs ) : $tabs;
+}
+
 add_action(
 	'admin_enqueue_scripts',
 	function () {
@@ -193,32 +230,7 @@ add_action(
 		if ( ! current_user_can( $caps[ $screen ] ) ) {
 			return;
 		}
-		$tab = static fn( $slug, $label, $url ) => array(
-			'slug'    => $slug,
-			'label'   => $label,
-			'url'     => $url,
-			'current' => $slug === $screen,
-		);
-		$tabs = array(
-			$tab( 'dashboard', __( 'Dashboard', 'directoryweb' ), directoryweb_ui_url( 'dashboard' ) ),
-			$tab( 'listings', __( 'Listings', 'directoryweb' ), current_user_can( DIRECTORYWEB_LISTINGS_CAP ) ? directoryweb_ui_url( 'listings' ) : add_query_arg( 'post_type', directoryweb_post_type(), admin_url( 'edit.php' ) ) ),
-		);
-		if ( current_user_can( 'manage_options' ) ) {
-			$tabs[] = $tab( 'types', __( 'Listing Types', 'directoryweb' ), directoryweb_ui_url( 'types' ) );
-			$tabs[] = $tab( 'schema', __( 'Schema & Fields', 'directoryweb' ), directoryweb_ui_url( 'schema' ) );
-			$tabs[] = $tab( 'forms', __( 'Form Integrations', 'directoryweb' ), directoryweb_ui_url( 'forms' ) );
-		}
-		$tabs[] = $tab( 'claims', __( 'Claims', 'directoryweb' ), directoryweb_ui_url( 'claims' ) );
-		if ( current_user_can( 'manage_options' ) ) {
-			$tabs[] = $tab( 'transfer', __( 'Import / Export', 'directoryweb' ), directoryweb_ui_url( 'transfer' ) );
-			$tabs[] = $tab( 'settings', __( 'Settings', 'directoryweb' ), directoryweb_ui_url( 'settings' ) );
-			$tabs[] = array(
-				'slug'    => 'place-intros',
-				'label'   => __( 'Place intros', 'directoryweb' ),
-				'url'     => directoryweb_place_intros_url(), // a core screen (place-intros.php)
-				'current' => false,
-			);
-		}
+		$tabs = directoryweb_ui_tabs( $screen );
 		$ok = kits_shell_app(
 			array(
 				'handle'      => 'directoryweb-admin',
@@ -290,7 +302,7 @@ function directoryweb_missing_page( string $title, string $screen = '' ): void {
 		return;
 	}
 	echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
-	wp_admin_notice( esc_html__( 'DirectoryWeb needs Kits Core (active, with its build) to show this screen.', 'directoryweb' ), array( 'type' => 'error' ) );
+	wp_admin_notice( esc_html__( 'This screen is not available right now.', 'directoryweb' ), array( 'type' => 'error' ) );
 	echo '</div>';
 }
 
@@ -353,10 +365,6 @@ function directoryweb_dashboard_native_page(): void {
 
 	echo '<div class="wrap">';
 	echo '<h1>' . esc_html__( 'DirectoryWeb Dashboard', 'directoryweb' ) . '</h1>';
-
-	if ( ! defined( 'KITS_CORE_LOADED' ) ) {
-		echo '<div class="notice notice-info"><p>' . esc_html__( 'DirectoryWeb is running in standalone mode with native WordPress admin screens. Install and activate Kits Core to unlock the unified React shell, interactive charts, and quick-filter tabs.', 'directoryweb' ) . '</p></div>';
-	}
 
 	echo '<div style="display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;">';
 

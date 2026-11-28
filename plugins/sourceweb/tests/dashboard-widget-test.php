@@ -1,0 +1,237 @@
+<?php
+/**
+ * The WordPress Dashboard widget "SourceWeb" (includes/admin/dashboard-widget-model.php and dashboard-widget.php):
+ * status, the AI and not-AI split, efficacy (a ratio, zero capacity, cron slots), failed jobs, the 7-day series with
+ * gaps, and what the drawn HTML contains. WordPress is stubbed for the drawing only; the model needs none.
+ *
+ * Usage: php plugins/sourceweb/tests/dashboard-widget-test.php
+ *
+ * @package sourceweb
+ */
+
+if ( ! defined( 'ABSPATH' ) && 'cli' === PHP_SAPI ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security, Squiz.Commenting, Generic.Files.OneObjectStructurePerFile -- a command-line test with stubs.
+
+$fails = 0;
+$count = 0;
+function aw_t( $ok, $what ) {
+	global $fails, $count;
+	++$count;
+	if ( ! $ok ) {
+		++$fails;
+		fwrite( STDERR, "FAIL: $what\n" );
+	}
+}
+
+// Stubs for the drawing.
+function esc_html( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES );
+}
+function esc_attr( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES );
+}
+function esc_url( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES );
+}
+function esc_html__( $s, $d = '' ) {
+	return esc_html( $s );
+}
+function __( $s, $d = '' ) {
+	return $s;
+}
+function _n( $a, $b, $n, $d = '' ) {
+	return 1 === (int) $n ? $a : $b;
+}
+function number_format_i18n( $n, $dec = 0 ) {
+	return number_format( (float) $n, $dec );
+}
+function admin_url( $p = '' ) {
+	return 'https://example.test/wp-admin/' . $p;
+}
+function wp_date( $f, $t = null ) {
+	return gmdate( $f, null === $t ? 1764000000 : (int) $t );
+}
+function current_user_can( $cap ) {
+	return true;
+}
+function apply_filters( $tag, $value = null ) {
+	return $value;
+}
+function do_action( $tag, ...$args ) {
+	if ( 'sourceweb_dashboard_widget_after' === $tag ) {
+		echo '<p class="extra-ran"></p>';
+	}
+}
+function add_action() {}
+function sourceweb_sourcing_overview_link( $label, $url, $cap = '' ) {
+	return '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+}
+const SOURCEWEB_DASH_JOB = 'sourceweb_dashboard_build';
+
+require dirname( __DIR__ ) . '/includes/admin/dashboard-widget-model.php';
+require dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php';
+
+// ---- status ----
+aw_t( 'stopped' === sourceweb_dash_status( array( 'reporting' => 0 ) )['state'], 'status: nothing has reported: stopped' );
+aw_t( 'stopped' === sourceweb_dash_status( array( 'reporting' => 3, 'stalled' => 3 ) )['state'], 'status: every reporting worker late or stuck: stopped' );
+aw_t( 'running' === sourceweb_dash_status( array( 'reporting' => 3, 'stalled' => 1 ) )['state'], 'status: one of three late: still running' );
+aw_t( 'paused' === sourceweb_dash_status( array( 'reporting' => 3, 'stalled' => 0, 'backoff' => 1, 'running' => 0 ) )['state'], 'status: waiting to retry and nothing running: paused' );
+aw_t( 'running' === sourceweb_dash_status( array( 'reporting' => 3, 'backoff' => 1, 'running' => 1 ) )['state'], 'status: a run in progress beats a back-off: running' );
+aw_t( 'stopped' === sourceweb_dash_status( array( 'reporting' => 2, 'stalled' => 2, 'backoff' => 2 ) )['state'], 'status: late beats back-off' );
+aw_t( 'stopped' === sourceweb_dash_status( array() )['state'], 'status: empty input is stopped, not an error' );
+aw_t( false !== strpos( sourceweb_dash_status( array( 'reporting' => 4, 'stalled' => 1 ) )['note'], '3 of 4' ), 'status: the note counts the workers on time' );
+
+// ---- AI and not AI ----
+$sp = sourceweb_dash_ai_split(
+	array(
+		array( 'ai' => 'relevance, summary' ),
+		array( 'ai' => 'titles' ),
+		array( 'ai' => '' ),
+		array( 'ai' => '   ' ),
+		array(),
+		array( 'ai' => 'search', 'planned' => true ),
+	)
+);
+aw_t( 2 === $sp['ai'] && 3 === $sp['other'] && 5 === $sp['total'], 'split: two use AI, three do not, a planned worker is not counted' );
+aw_t( array( 'total' => 0, 'ai' => 0, 'other' => 0 ) === sourceweb_dash_ai_split( array() ), 'split: no workers is all zero' );
+
+// ---- cron slots ----
+$from = gmmktime( 0, 0, 0, 11, 21, 2026 );
+$to   = gmmktime( 0, 0, 0, 11, 28, 2026 );
+aw_t( 7 === sourceweb_dash_cron_slots( array( '23 2 * * *' ), $from, $to ), 'slots: a daily cron fires 7 times in 7 days' );
+aw_t( 336 === sourceweb_dash_cron_slots( array( '7,37 * * * *' ), $from, $to ), 'slots: twice an hour for 7 days is 336' );
+aw_t( 56 === sourceweb_dash_cron_slots( array( '17 */6 * * *', '47 2-23/6 * * *' ), $from, $to ), 'slots: the two Sourcing lines give 8 a day (56)' );
+aw_t( 0 === sourceweb_dash_cron_slots( array( '23 2 * * *' ), $to, $from ), 'slots: an empty or backwards window is 0' );
+aw_t( 1 === sourceweb_dash_cron_slots( array( '0 9 * * 1' ), $from, $to ), 'slots: a weekly Monday cron fires once' );
+aw_t( 0 === sourceweb_dash_cron_slots( array( 'not a cron' ), $from, $to ), 'slots: a bad line counts nothing' );
+aw_t( 7 === sourceweb_dash_cron_slots( array( '23 2 * * *', '23 2 * * *' ), $from, $to ), 'slots: the same minute from two lines counts once' );
+
+// ---- efficacy ----
+$e = sourceweb_dash_efficacy( 45, 56 );
+aw_t( 80 === $e['pct'] && 45 === $e['output'] && 56 === $e['capacity'], 'efficacy: 45 of 56 is 80%' );
+aw_t( null === sourceweb_dash_efficacy( 0, 0 )['pct'], 'efficacy: zero capacity has no percentage (never a divide by zero, never 0% or 100%)' );
+aw_t( null === sourceweb_dash_efficacy( 5, 0 )['pct'] && 0 === sourceweb_dash_efficacy( 5, 0 )['output'], 'efficacy: output with no capacity is held at 0' );
+aw_t( 100 === sourceweb_dash_efficacy( 70, 56 )['pct'] && 56 === sourceweb_dash_efficacy( 70, 56 )['output'], 'efficacy: output above capacity is held at capacity' );
+aw_t( 0 === sourceweb_dash_efficacy( 0, 10 )['pct'], 'efficacy: nothing done with capacity is 0%' );
+aw_t( 0 === sourceweb_dash_efficacy( -3, 10 )['output'], 'efficacy: a negative output is held at 0' );
+
+$now  = $to;
+$runs = array();
+for ( $i = 1; $i <= 7; $i++ ) { // a daily worker: seven days of reports, one missed, one by hand
+	$runs[ $i ] = array(
+		'started' => $now - $i * 86400 + 2 * 3600 + 24 * 60,
+		'result'  => 4 === $i ? 'failed' : 'success',
+		'event'   => 'schedule',
+	);
+}
+$runs[8] = array( 'started' => $now - 3600, 'result' => 'success', 'event' => 'workflow_dispatch' );
+$w       = sourceweb_dash_worker_efficacy( array( '23 2 * * *' ), $runs, $now );
+aw_t( 7 === $w['capacity'] && 6 === $w['output'], 'worker efficacy: 6 successful scheduled runs of 7 slots; the hand run and the failure are not output (got ' . $w['output'] . ' of ' . $w['capacity'] . ')' );
+aw_t( array( 'output' => 0, 'capacity' => 0 ) === sourceweb_dash_worker_efficacy( array(), $runs, $now ), 'worker efficacy: a worker with no schedule has nothing to measure' );
+aw_t( array( 'output' => 0, 'capacity' => 0 ) === sourceweb_dash_worker_efficacy( array( '23 2 * * *' ), array(), $now ), 'worker efficacy: a worker that never reported is not a miss' );
+$young = sourceweb_dash_worker_efficacy( array( '23 2 * * *' ), array( array( 'started' => $now - 2 * 86400 + 2 * 3600 + 24 * 60, 'result' => 'success', 'event' => 'schedule' ) ), $now );
+aw_t( 2 === $young['capacity'] && 1 === $young['output'], 'worker efficacy: the window opens at the first report, not 7 days back (got ' . $young['output'] . ' of ' . $young['capacity'] . ')' );
+
+// ---- failed jobs ----
+$f = sourceweb_dash_failures(
+	array(
+		'Sourcing workers' => array(
+			array( 'started' => $now - 86400, 'ended' => $now - 86400 + 60, 'result' => 'failed' ),
+			array( 'started' => $now - 3 * 86400, 'ended' => $now - 3 * 86400 + 60, 'result' => 'cancelled' ),
+			array( 'started' => $now - 20 * 86400, 'ended' => $now - 20 * 86400 + 60, 'result' => 'failed' ),
+			array( 'started' => $now - 3600, 'result' => 'success' ),
+		),
+		'Sources sync'     => array(
+			array( 'started' => $now - 2 * 3600, 'ended' => $now - 2 * 3600 + 30, 'result' => 'failed' ),
+			array( 'started' => $now - 100, 'result' => 'skipped' ),
+		),
+	),
+	$now
+);
+aw_t( 3 === $f['count'], 'failures: three in the last 7 days; the 20-day-old one, the success and the skip are not counted (got ' . $f['count'] . ')' );
+aw_t( 'Sources sync' === $f['worker'] && $now - 2 * 3600 + 30 === $f['latest'], 'failures: the latest one names its worker and the time it ended' );
+aw_t( array( 'count' => 0, 'latest' => 0, 'worker' => '' ) === sourceweb_dash_failures( array(), $now ), 'failures: none gives zero and no time' );
+
+// ---- the 7 days ----
+$log = array(
+	'2026-11-22' => array( 'new' => 4 ),
+	'2026-11-23' => array( 'new' => 0 ),
+	'2026-11-25' => array( 'new' => 9, 'published' => 2 ),
+	'2026-11-28' => array( 'new' => 3 ),
+	'2026-11-10' => array( 'new' => 99 ),
+);
+$wk = sourceweb_dash_week( $log, '2026-11-28' );
+aw_t( 7 === count( $wk ) && '22 Nov' === array_key_first( $wk ) && '28 Nov' === array_key_last( $wk ), 'week: seven days, oldest first, ending today' );
+aw_t( 4 === $wk['22 Nov'] && 0 === $wk['23 Nov'] && null === $wk['24 Nov'] && 9 === $wk['25 Nov'] && null === $wk['26 Nov'] && null === $wk['27 Nov'] && 3 === $wk['28 Nov'], 'week: a counted zero stays 0, a day with no row is a gap (null)' );
+aw_t( ! in_array( 99, $wk, true ), 'week: a day outside the window is not used' );
+aw_t( array_fill_keys( array_keys( $wk ), null ) === sourceweb_dash_week( array(), '2026-11-28' ), 'week: an empty log is seven gaps' );
+aw_t( null === sourceweb_dash_week( array( '2026-11-28' => array( 'review' => 5 ) ), '2026-11-28' )['28 Nov'], 'week: a row without the new count is a gap' );
+aw_t( 3 === count( sourceweb_dash_week( $log, '2026-11-28', 3 ) ), 'week: the length can be changed' );
+
+// ---- the whole build ----
+$b = sourceweb_dash_widget_build(
+	array(
+		'now'            => $now,
+		'today'          => '2026-11-28',
+		'status'         => array( 'reporting' => 2, 'stalled' => 0 ),
+		'workers'        => array( array( 'ai' => 'summary' ), array( 'ai' => '' ) ),
+		'output'         => 3,
+		'capacity'       => 4,
+		'runs_by_worker' => array(),
+		'log'            => $log,
+		'reported'       => true,
+	)
+);
+aw_t( 'running' === $b['status']['state'] && 1 === $b['workers']['ai'] && 75 === $b['efficacy']['pct'] && 0 === $b['failures']['count'] && 7 === count( $b['week'] ), 'build: the parts come together' );
+
+// ---- the drawing ----
+$bars = sourceweb_dash_bars( $b['week'], 'Items fetched per day, last 7 days', true, 'Items fetched' );
+aw_t( 3 === substr_count( $bars, '<path' ), 'bars: a bar for 22, 25 and 28 Nov; 23 Nov is a counted zero, so no bar: ' . substr_count( $bars, '<path' ) );
+aw_t( 3 === substr_count( $bars, 'class="sourceweb-dash-gap"' ), 'bars: a gap mark for 24, 26 and 27 Nov, the days with no count' );
+aw_t( false !== strpos( $bars, 'no count recorded' ) && false !== strpos( $bars, '–' ), 'bars: gaps are said in words and in the table' );
+aw_t( false !== strpos( $bars, 'aria-label=' ) && false !== strpos( $bars, '<table' ), 'bars: one sentence for screen readers and a table of the figures' );
+aw_t( '' === sourceweb_dash_bars( array(), 'x' ), 'bars: nothing to draw gives nothing' );
+$two = sourceweb_dash_bars( array( 'Scheduled' => 56, 'Completed' => 45 ), 'Runs' );
+aw_t( false !== strpos( $two, '>Scheduled<' ) && false !== strpos( $two, '>Completed<' ), 'bars: a chart of up to three bars names each bar' );
+$zero = sourceweb_dash_bars( array( 'A' => 0, 'B' => 0 ), 'Zero' );
+aw_t( 0 === substr_count( $zero, '<path' ), 'bars: all zero draws no bar and does not divide by zero' );
+$evil = sourceweb_dash_cards( array( array( 'label' => '<b>x</b>', 'value' => '"><script>', 'sub' => '<i>', 'href' => 'https://example.test/?a=1&b=2' ) ) );
+aw_t( false === strpos( $evil, '<a ' ), 'cards: a number is never a link, even with an href' );
+aw_t( false === strpos( $evil, '<script' ) && false === strpos( $evil, '<b>' ) && false === strpos( $evil, '<i>' ), 'cards: label, value and sub are escaped' );
+
+$html = sourceweb_dash_widget_html( $b );
+aw_t( false !== strpos( $html, 'Running' ) && false !== strpos( $html, '1 use AI, 1 do not' ), 'html: the status and the AI split are on the page' );
+aw_t( false !== strpos( $html, '3 of 4 scheduled runs' ) && false !== strpos( $html, '75%' ), 'html: efficacy says what it counts' );
+aw_t( false !== strpos( $html, 'No job failed in the last 7 days.' ) && false === strpos( $html, 'sourceweb-dash-fail' ), 'html: no failure says so, in a plain line' );
+aw_t( false !== strpos( $html, 'extra-ran' ), 'html: the extension action runs' );
+
+$bad            = $b;
+$bad['status']  = sourceweb_dash_status( array( 'reporting' => 2, 'stalled' => 2 ) );
+$bad['failures'] = array( 'count' => 2, 'latest' => $now, 'worker' => 'Sourcing workers' );
+$html2          = sourceweb_dash_widget_html( $bad );
+aw_t( false !== strpos( $html2, 'Stopped' ) && false !== strpos( $html2, 'Not working' ), 'html: a stopped status is said in words' );
+aw_t( false !== strpos( $html2, '2 jobs failed in the last 7 days. The latest was Sourcing workers, on 28 Nov' ), 'html: a failure says how many and when the latest was' );
+
+$none = $b;
+$none['efficacy'] = sourceweb_dash_efficacy( 0, 0 );
+$none['reported'] = false;
+$h3 = sourceweb_dash_widget_html( $none );
+aw_t( false !== strpos( $h3, 'Nothing to measure yet' ) && false === strpos( $h3, 'NAN' ) && false === strpos( $h3, 'No job failed' ), 'html: zero capacity says so; with no reports it does not claim "no job failed"' );
+
+// ---- wiring ----
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php' );
+aw_t( false !== strpos( $src, "'sourceweb_dashboard'" ) && false !== strpos( $src, 'wp_add_dashboard_widget' ) && false !== strpos( $src, 'current_user_can( sourceweb_dash_widget_cap() )' ), 'wiring: the widget is sourceweb_dashboard, behind the menu capability' );
+aw_t( ! preg_match( '/wp_remote_|file_get_contents\(\s*[\'"]http|curl_/', $src ), 'wiring: no outside request' );
+aw_t( ! preg_match( '/kits_dash_|KITS_CORE|function_exists\(\s*[\'"]kits_/', $src . (string) file_get_contents( dirname( __DIR__ ) . '/includes/admin/dashboard-widget-model.php' ) ), 'wiring: no Kits Core function or constant' );
+$main = (string) file_get_contents( dirname( __DIR__ ) . '/sourceweb.php' );
+aw_t( false !== strpos( $main, 'includes/admin/dashboard-widget.php' ) && strpos( $main, 'dashboard-widget-model.php' ) < strpos( $main, 'includes/admin/dashboard-widget.php' ), 'wiring: sourceweb.php loads the model, then the widget' );
+aw_t( false !== strpos( $src, 'SOURCEWEB_DASH_WIDGET_CACHE' ) && false !== strpos( $src, '10 * MINUTE_IN_SECONDS' ), 'wiring: the figures are kept in a transient' );
+
+echo ( $fails ? "FAILED: $fails of $count\n" : "OK: $count checks\n" );
+exit( $fails ? 1 : 0 );

@@ -22,11 +22,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const SOURCEWEB_SUMMARY_RULES_OPTION = 'aw_summary_rules';
 
-/** The defaults (the workers keep the same file). */
+/**
+ * The defaults (the workers keep the same file). The plugin's file is generic; a site that has its own rules (its subject, its
+ * laws and bodies, its searched words) gives the path of its file through the filter sourceweb_summary_rules_defaults_file.
+ */
 function sourceweb_summary_rules_defaults() {
 	static $d = null;
 	if ( null === $d ) {
-		$d = json_decode( (string) file_get_contents( SOURCEWEB_SOURCING_DIR . 'data/summary-rules-default.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$file = (string) apply_filters( 'sourceweb_summary_rules_defaults_file', SOURCEWEB_SOURCING_DIR . 'data/summary-rules-default.json' );
+		$file = is_readable( $file ) ? $file : SOURCEWEB_SOURCING_DIR . 'data/summary-rules-default.json';
+		$d    = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		$d = is_array( $d ) ? $d : array( 'sections' => array() );
 	}
 	return $d;

@@ -38,7 +38,7 @@ aw_t( false === strpos( $p4_mg, 'aw-backups' ) || ! preg_match( '/unlink|wp_dele
 aw_t( substr_count( $p4_mig, '$save();' ) >= 3 && false !== strpos( $p4_mig, "'aw_sourcing_migrating', 4" ), 'the record is saved before each step and the migrating flag is set' );
 
 // The site layer: every file is there and loads its hooks (alerts and seeds are filters and actions only).
-foreach ( array( 'site.php', 'includes/seeds.php', 'includes/alerts.php', 'includes/enrichment.php', 'includes/not-news-rules.php', 'includes/dashboard-box.php', 'includes/kits-hub.php', 'data/sources-seed.json' ) as $f ) {
+foreach ( array( 'site.php', 'includes/seeds.php', 'includes/alerts.php', 'includes/enrichment.php', 'includes/not-news-rules.php', 'includes/kits-hub.php', 'data/sources-seed.json' ) as $f ) {
 	aw_t( is_file( dirname( __DIR__ ) . '/' . $f ), "$f exists" );
 }
 $seed = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/data/sources-seed.json' ), true );
@@ -46,6 +46,18 @@ aw_t( is_array( $seed ) && ! empty( $seed['sources'] ), 'the starter list is val
 $alerts = (string) file_get_contents( dirname( __DIR__ ) . '/includes/alerts.php' );
 aw_t( false !== strpos( $alerts, "'sourceweb_ingest_problems'" ) && false !== strpos( $alerts, "'sourceweb_workers_problems'" ) && false !== strpos( $alerts, "'sourceweb_relevance_alert'" ), 'the alert emails hook the three SourceWeb extension points' );
 aw_t( false === strpos( $alerts . (string) file_get_contents( dirname( __DIR__ ) . '/includes/seeds.php' ), 'sourceweb_animal_writes_context' ), 'the site layer needs no switch' );
+
+// The Dashboard widget is the plugin's (id sourceweb_dashboard). The layer's old box (aw_sourcing_dashboard) is gone, so a site running both shows one widget, not two.
+aw_t( ! is_file( dirname( __DIR__ ) . '/includes/dashboard-box.php' ), 'the layer\'s own Dashboard box file is gone (the plugin\'s widget replaced it)' );
+$layer_php = '';
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ), FilesystemIterator::SKIP_DOTS ) ) as $lf ) {
+	if ( preg_match( '/\.php$/', (string) $lf ) && false === strpos( (string) $lf, '/tests/' ) ) {
+		$layer_php .= (string) file_get_contents( (string) $lf );
+	}
+}
+aw_t( false === strpos( $layer_php, 'wp_add_dashboard_widget' ) && false === strpos( $layer_php, 'aw_sourcing_dashboard' ) && false === strpos( $layer_php, 'dashboard-box' ), 'the layer registers no Dashboard widget of its own and never loads the old box' );
+$plugin_widget = (string) file_get_contents( dirname( __DIR__, 4 ) . '/plugins/sourceweb/includes/admin/dashboard-widget.php' );
+aw_t( false !== strpos( $plugin_widget, "'sourceweb_dashboard'" ) && 1 === substr_count( $plugin_widget, 'wp_add_dashboard_widget(' ), 'the plugin registers exactly one Dashboard widget, sourceweb_dashboard' );
 
 // The role map and the Animal Writes enrichment (second pass, 0.4.1): filters only, answering SourceWeb's neutral filters.
 $site = (string) file_get_contents( dirname( __DIR__ ) . '/site.php' );
@@ -70,8 +82,12 @@ $run = function ( $tag, ...$args ) {
 };
 $src = $run( 'sourceweb_enrich_sources', array( 'claim' => array( 'C' ), 'social' => array( 'S' ), 'osm' => array( 'O' ), 'wikidata' => array( 'W' ), 'listing' => array( 'L' ), 'google_places' => array( 'G' ) ) );
 aw_t( array( 'claim', 'social', 'darpan', 'osm', 'wikidata', 'awbi', 'listing', 'india_post', 'google_places' ) === array_keys( $src ), 'enrichment: NGO Darpan and AWBI return as sources in their old places, and India Post after the listing\'s own details' );
-$fl = $run( 'sourceweb_enrich_fields', array( 'registration' => array( 'R' ), 'reg_80g' => array( 'G' ) ) );
-aw_t( array( 'registration', 'darpan_id', 'reg_80g' ) === array_keys( $fl ) && 'aw_darpan_id' === $fl['darpan_id'][1], 'enrichment: the Darpan ID field returns after the registration number' );
+// SourceWeb's own field list has none of the Indian registers (they moved here, 28 Nov 2026): the layer puts them back where they were, after the registration number.
+$fl = $run( 'sourceweb_enrich_fields', array( 'registration' => array( 'R' ), 'services' => array( 'S' ), 'pincode' => array( 'Postal code', 'aw_pincode', 'Location' ), 'animals' => array( 'Who is helped', 'aw_animals', 'Work' ), 'upi' => array( 'Payment ID', 'aw_upi', 'Action links' ) ) );
+aw_t( array( 'registration', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'services', 'pincode', 'animals', 'upi' ) === array_keys( $fl ) && 'aw_darpan_id' === $fl['darpan_id'][1] && 'aw_fcra' === $fl['fcra'][1] && '80G' === $fl['reg_80g'][0], 'enrichment: the Darpan ID, 80G, 12A and FCRA fields return after the registration number' );
+aw_t( 'PIN code' === $fl['pincode'][0] && 'Animals helped' === $fl['animals'][0] && 'UPI ID' === $fl['upi'][0], 'enrichment: the earlier labels (PIN code, Animals helped, UPI ID) return' );
+aw_t( array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' ) === $run( 'sourceweb_enrich_seed_priority', array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ) ), 'enrichment: the trust order is the earlier one, with NGO Darpan and AWBI in their places' );
+aw_t( array( 'address' => 'awbi', 'pincode' => 'awbi' ) === $run( 'sourceweb_enrich_seed_official', array() ), 'enrichment: AWBI is the official source for the address and PIN code' );
 aw_t( array( 'awbi_code', 'awbi_recognised', 'awbi_renewed', 'awbi_valid' ) === array_keys( $run( 'sourceweb_enrich_claim_fields', array() ) ), 'enrichment: the four AWBI claim fields return' );
 $steps = $run( 'sourceweb_enrich_queue_steps', array( 'new', 'claimed', 'none', 'google', 'all' ), '', array( 'm' => 'pm' ) );
 aw_t( 6 === count( $steps ) && false !== strpos( $steps[3], "aw_awbi_code" ) && 'google' === $steps[4], 'enrichment: the AWBI step comes after new, claimed and no way to reach' );

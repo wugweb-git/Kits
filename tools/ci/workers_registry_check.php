@@ -9,6 +9,12 @@
  */
 
 define( 'ABSPATH', __DIR__ );
+// The plugin's registry is empty; the Animal Writes site layer holds the copy of the workers repository's file.
+if ( ! function_exists( 'add_filter' ) ) {
+	function add_filter() {}
+}
+require dirname( __DIR__, 2 ) . '/sites/animalwrites/sourceweb/includes/workers-registry.php';
+define( 'SOURCEWEB_WORKERS', animalwrites_sourceweb_workers() );
 require dirname( __DIR__, 2 ) . '/plugins/sourceweb/includes/workers/workers-registry.php';
 
 $src = $argv[1] ?? 'https://raw.githubusercontent.com/wugweb-git/sourceweb-workers/main/docs/workers.json';

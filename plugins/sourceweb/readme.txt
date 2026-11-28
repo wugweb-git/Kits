@@ -28,7 +28,7 @@ SourceWeb operates standalone with no mandatory plugin dependencies, and optiona
 
 **Who may push items, and what goes live.** The worker routes need the SourceWeb capability (`manage_sourceweb`, held by administrators and by roles that can edit others' posts), or administrator rights; Authors and Contributors cannot use them. Change it with the `sourceweb_ingest_capability` filter. Every item arrives as Pending and waits in To review: nothing is published without a person unless an administrator ticks **Publishing** in SourceWeb → Settings (or a site returns true from the `sourceweb_allow_publish` filter).
 
-**Site-specific extras.** The starter list of animal-welfare sources and keywords, the alert emails to the site administrator (ingestion, workers and relevance problems) and the Dashboard box are off unless **Site-specific extras** is ticked in SourceWeb → Settings or a site returns true from the `sourceweb_animal_writes_context` filter. No alert email is sent from a site that has not switched it on.
+**Site-specific extras.** The starter list of sources and keywords, the alert emails to the site administrator (ingestion, workers and relevance problems) and the Dashboard box are off unless **Site-specific extras** is ticked in SourceWeb → Settings or a site returns true from the `sourceweb_animal_writes_context` filter. No alert email is sent from a site that has not switched it on.
 
 **Content types.** SourceWeb does not register the `aw_news`, `aw_legal`, `aw_listing` or `aw_opportunity` content types; another plugin or theme must. On a site without a type, the ingest route answers with an error for that kind of item and creates nothing.
 

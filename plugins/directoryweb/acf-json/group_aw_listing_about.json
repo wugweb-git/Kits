@@ -8,7 +8,7 @@
             "name": "aw_aliases",
             "aria-label": "",
             "type": "text",
-            "instructions": "Other names people use for this organisation, comma separated (e.g. CUPA, Compassion Unlimited). Each is matched as a whole word in News, Library, Resources, Campaigns and Media & PR for \"In the press\"; set by an editor only.",
+            "instructions": "Other names people use for this organisation, comma separated (e.g. Riverside Trust, Riverside). Each is matched as a whole word in News, Library, Resources, Campaigns and Media & PR for \"In the press\"; set by an editor only.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {

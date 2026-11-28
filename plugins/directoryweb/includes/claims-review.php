@@ -487,7 +487,7 @@ function directoryweb_claims_screen() {
 			directoryweb_missing_page( __( 'Claims', 'directoryweb' ), 'claims' );
 		} else {
 			echo '<div class="wrap"><h1>' . esc_html__( 'Claims', 'directoryweb' ) . '</h1>';
-			wp_admin_notice( esc_html__( 'DirectoryWeb needs Kits Core (active, with its build) to show this screen.', 'directoryweb' ), array( 'type' => 'error' ) );
+			wp_admin_notice( esc_html__( 'This screen is not available right now.', 'directoryweb' ), array( 'type' => 'error' ) );
 			echo '</div>';
 		}
 		return;

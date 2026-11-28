@@ -138,15 +138,23 @@ function sourceweb_relevance_sections() {
 	return $out;
 }
 
-/** Directory organisations (animal-welfare organisations, ABC centres, wildlife rescue): published names. */
+/**
+ * Directory organisations of the kinds a site names (filter sourceweb_relevance_directory_tags: the slugs of the tags that mark
+ * them; none by default, so none are read): published names.
+ */
 function sourceweb_relevance_directory() {
 	global $wpdb;
+	$tags = array_values( array_filter( array_map( 'sanitize_title', (array) apply_filters( 'sourceweb_relevance_directory_tags', array() ) ) ) );
+	if ( ! $tags ) {
+		return array();
+	}
+	$in   = "'" . implode( "','", array_map( 'esc_sql', $tags ) ) . "'";
 	$is_l = sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) ); // 1=0 without a listing type
 	return $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
 		"SELECT DISTINCT p.post_title FROM {$wpdb->posts} p
 		 JOIN {$wpdb->term_relationships} tr ON tr.object_id = p.ID
 		 JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id AND tt.taxonomy = 'post_tag'
-		 JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN ('animal-welfare-organisation','abc-centre','wildlife-rescue')
+		 JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN ({$in})
 		 WHERE {$is_l} AND p.post_status = 'publish'" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- needed here and bounded; see the surrounding code.
 	);
 }

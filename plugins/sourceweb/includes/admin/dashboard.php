@@ -2,7 +2,7 @@
 /**
  * Helpers for the Overview and for a WordPress Dashboard box: the workers with their last run and status (problems
  * first) and the AI keys refused. Read-only: the workers' stored run reports and the AI models' saved statuses; no
- * remote calls. SourceWeb adds no Dashboard box itself; a site that wants one adds it with these helpers.
+ * remote calls. The WordPress Dashboard widget itself is in dashboard-widget.php.
  *
  * @package aw-sourcing
  */

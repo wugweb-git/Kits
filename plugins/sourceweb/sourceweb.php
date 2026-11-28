@@ -160,6 +160,8 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/dashboard.php'; // helpers
 // The screens, on the Kits admin shell (sourceweb-ui.php), and their sourceweb/v1 routes.
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-model.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-dashboard.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/dashboard-widget-model.php'; // the WordPress Dashboard widget: what each line says (pure)
+require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/dashboard-widget.php'; // the WordPress Dashboard widget sourceweb_dashboard (no other plugin needed)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest-pages.php'; // the routes of Sources, Keywords, Rules, Workers, Settings
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest-workers.php';

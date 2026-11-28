@@ -370,7 +370,7 @@ function sourceweb_sa_screen_rules(): void {
 	sourceweb_sa_rules_sections( $edit_section );
 
 	echo '<h2>' . esc_html__( 'Not on this screen', 'sourceweb' ) . '</h2>';
-	sourceweb_sa_limit( __( 'Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are set on the Kits shell and need Kits Core. The workers use their built-in defaults for these until then.', 'sourceweb' ) );
+	sourceweb_sa_limit( __( 'Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are not editable on this screen. The workers use their built-in defaults for these.', 'sourceweb' ) );
 }
 
 /** Domain trust: the publishers marked Allowed or Blocked by hand. */

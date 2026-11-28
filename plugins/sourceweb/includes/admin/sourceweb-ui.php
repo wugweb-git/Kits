@@ -100,6 +100,46 @@ function sourceweb_ui_url( string $screen ): string {
 	return add_query_arg( $q, admin_url( 'admin.php' ) );
 }
 
+/**
+ * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen, in menu order, with More
+ * from Kits last (more-from-kits.php).
+ *
+ * @param string $screen The open screen's slug ('' when none of them is open).
+ * @return array [ { slug, label, url, current } ].
+ */
+function sourceweb_ui_tabs( string $screen ): array {
+	// The header's tabs in menu order, with the menu's names (admin-menu.php, menu-model.php): Kits Core hides its own tab row when this lists every item.
+	$order = array(
+		'dashboard'  => __( 'Dashboard', 'sourceweb' ),
+		'review'     => __( 'To review', 'sourceweb' ),
+		'enrichment' => __( 'Enrichment review', 'sourceweb' ),
+		'sources'    => __( 'Sources', 'sourceweb' ),
+		'keywords'   => __( 'Keywords', 'sourceweb' ),
+		'rules'      => __( 'Rules', 'sourceweb' ),
+		'ai'         => __( 'AI models', 'sourceweb' ),
+		'places'     => __( 'Places', 'sourceweb' ),
+		'workers'    => __( 'Workers', 'sourceweb' ),
+		'rejected'   => __( 'Rejected', 'sourceweb' ),
+		'relay-log'  => __( 'Relay log', 'sourceweb' ),
+		'log'        => __( 'Change log', 'sourceweb' ),
+		'settings'   => __( 'Settings', 'sourceweb' ),
+	);
+	$caps  = sourceweb_ui_caps();
+	$tabs  = array();
+	foreach ( $order as $slug => $label ) {
+		if ( ! current_user_can( $caps[ $slug ] ) ) {
+			continue;
+		}
+		$tabs[] = array(
+			'slug'    => $slug,
+			'label'   => $label,
+			'url'     => sourceweb_ui_url( $slug ),
+			'current' => $slug === $screen,
+		);
+	}
+	return function_exists( 'sourceweb_more_tab' ) ? sourceweb_more_tab( $tabs ) : $tabs;
+}
+
 add_action(
 	'admin_enqueue_scripts',
 	function () {
@@ -109,35 +149,7 @@ add_action(
 		}
 		$main_file = defined( 'SOURCEWEB_FILE' ) ? SOURCEWEB_FILE : ( file_exists( SOURCEWEB_SOURCING_DIR . 'sourceweb.php' ) ? SOURCEWEB_SOURCING_DIR . 'sourceweb.php' : SOURCEWEB_SOURCING_DIR . 'aw-sourcing.php' );
 		$head      = get_file_data( $main_file, array( 'Version' => 'Version' ) );
-		// The header's tabs in menu order, with the menu's names (admin-menu.php, menu-model.php): Kits Core hides its own tab row when this lists every item.
-		$order = array(
-			'dashboard'  => __( 'Dashboard', 'sourceweb' ),
-			'review'     => __( 'To review', 'sourceweb' ),
-			'enrichment' => __( 'Enrichment review', 'sourceweb' ),
-			'sources'    => __( 'Sources', 'sourceweb' ),
-			'keywords'   => __( 'Keywords', 'sourceweb' ),
-			'rules'      => __( 'Rules', 'sourceweb' ),
-			'ai'         => __( 'AI models', 'sourceweb' ),
-			'places'     => __( 'Places', 'sourceweb' ),
-			'workers'    => __( 'Workers', 'sourceweb' ),
-			'rejected'   => __( 'Rejected', 'sourceweb' ),
-			'relay-log'  => __( 'Relay log', 'sourceweb' ),
-			'log'        => __( 'Change log', 'sourceweb' ),
-			'settings'   => __( 'Settings', 'sourceweb' ),
-		);
-		$caps  = sourceweb_ui_caps();
-		$tabs  = array();
-		foreach ( $order as $slug => $label ) {
-			if ( ! current_user_can( $caps[ $slug ] ) ) {
-				continue;
-			}
-			$tabs[] = array(
-				'slug'    => $slug,
-				'label'   => $label,
-				'url'     => sourceweb_ui_url( $slug ),
-				'current' => $slug === $screen,
-			);
-		}
+		$tabs = sourceweb_ui_tabs( $screen );
 		$ok = kits_shell_app(
 			array(
 				'handle'      => 'sourceweb-admin',
@@ -203,12 +215,10 @@ function sourceweb_ui_fallback_page( string $screen, string $title ): void {
 	echo '<h1>' . esc_html( $title ) . '</h1>';
 
 	if ( ! defined( 'KITS_CORE_LOADED' ) ) {
-		echo '<div class="notice notice-info"><p>' . esc_html__( 'SourceWeb is running without Kits Core, so its screens are plain WordPress screens. SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site.', 'sourceweb' ) . '</p></div>';
-	} else {
-		wp_admin_notice( esc_html__( 'SourceWeb needs Kits Core (active, with its build) to show this screen.', 'sourceweb' ), array( 'type' => 'error' ) );
+		echo '<div class="notice notice-info"><p>' . esc_html__( 'SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site.', 'sourceweb' ) . '</p></div>';
 	}
 
-	if ( in_array( $screen, array( 'sources', 'ai' ), true ) && ! defined( 'KITS_CORE_LOADED' ) && current_user_can( 'manage_options' ) && function_exists( 'sourceweb_standalone_sources_screen' ) ) {
+	if ( in_array( $screen, array( 'sources', 'ai' ), true ) && current_user_can( 'manage_options' ) && function_exists( 'sourceweb_standalone_sources_screen' ) ) {
 		'sources' === $screen ? sourceweb_standalone_sources_screen() : sourceweb_standalone_ai_screen();
 	} elseif ( 'settings' === $screen && current_user_can( 'manage_options' ) ) {
 		echo '<div class="card" style="max-width:800px; padding:20px; margin-top:20px;">';

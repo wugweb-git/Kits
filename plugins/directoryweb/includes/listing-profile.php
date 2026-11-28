@@ -36,8 +36,8 @@ function directoryweb_listing_fields_base() {
 		'Online'  => array(
 			'aw_website'   => array( 'Website', 'url', '' ),
 			'aw_maps_url'  => array( 'Google Maps link', 'url', 'Share → Copy link in Google Maps' ),
-			'aw_lat'       => array( 'Latitude', 'text', 'From Google Maps, e.g. 28.5797' ),
-			'aw_lng'       => array( 'Longitude', 'text', 'e.g. 77.3167' ),
+			'aw_lat'       => array( 'Latitude', 'text', 'From Google Maps, e.g. 51.5007' ),
+			'aw_lng'       => array( 'Longitude', 'text', 'e.g. -0.1246' ),
 			'aw_place_id'  => array( 'Google place ID', 'text', '' ),
 			'aw_g_rating'  => array( 'Google rating', 'text', 'Out of 5, e.g. 4.6' ),
 			'aw_g_reviews' => array( 'Google reviews', 'text', 'How many reviews' ),

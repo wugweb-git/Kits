@@ -85,13 +85,10 @@ const SOURCEWEB_ENRICH_SEED_MULTI    = array(
 	'emergency' => 1,
 );
 const SOURCEWEB_ENRICH_SEED_AI       = array( 'services', 'animals', 'areas_served', 'description', 'reg_type', 'head' );
-const SOURCEWEB_ENRICH_SEED_PRIORITY = array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' );
+const SOURCEWEB_ENRICH_SEED_PRIORITY = array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ); // a site's own sources: filter sourceweb_enrich_seed_priority
 const SOURCEWEB_ENRICH_SEED_INVITE   = array( 'phone', 'hours', 'address', 'website' );
 const SOURCEWEB_ENRICH_SEED_SOCIAL   = array( 'instagram', 'facebook', 'x', 'youtube', 'linkedin' );
-const SOURCEWEB_ENRICH_SEED_OFFICIAL = array(
-	'address' => 'awbi',
-	'pincode' => 'awbi',
-);
+const SOURCEWEB_ENRICH_SEED_OFFICIAL = array(); // field => the official source for it: a site's own, filter sourceweb_enrich_seed_official
 
 /** Phone fields (one list on the listing), and fields that can keep a second value (enrichment.php SOURCEWEB_ENRICH_ALT, list fields). */
 const SOURCEWEB_ENRICH_PHONE_FIELDS = array( 'phone', 'whatsapp', 'emergency' );
@@ -311,7 +308,7 @@ function sourceweb_enrich_rule_seed( $field ) {
 		'on'       => true,
 		'sources'  => array(),
 		'multi'    => (int) ( SOURCEWEB_ENRICH_SEED_MULTI[ $field ] ?? 0 ),
-		'official' => (string) ( SOURCEWEB_ENRICH_SEED_OFFICIAL[ $field ] ?? '' ),
+		'official' => (string) ( ( (array) apply_filters( 'sourceweb_enrich_seed_official', SOURCEWEB_ENRICH_SEED_OFFICIAL ) )[ $field ] ?? '' ),
 		'ai'       => in_array( $field, SOURCEWEB_ENRICH_SEED_AI, true ),
 		'invite'   => in_array( $field, SOURCEWEB_ENRICH_SEED_INVITE, true ),
 		'social'   => in_array( $field, SOURCEWEB_ENRICH_SEED_SOCIAL, true ),
@@ -327,7 +324,7 @@ function sourceweb_enrich_rule_seed( $field ) {
  */
 function sourceweb_enrich_field_rules_seed( array $fields ) {
 	$out = array(
-		'priority' => SOURCEWEB_ENRICH_SEED_PRIORITY,
+		'priority' => array_values( array_map( 'strval', (array) apply_filters( 'sourceweb_enrich_seed_priority', SOURCEWEB_ENRICH_SEED_PRIORITY ) ) ),
 		'fields'   => array(),
 	);
 	foreach ( $fields as $f ) {

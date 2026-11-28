@@ -171,6 +171,7 @@ function sourceweb_document_host_patterns(): array {
 	return array(
 		'hostable' => (string) ( $in['hostable'] ?? '' ),
 		'mirror'   => (string) ( $in['mirror'] ?? '' ),
+		'refetch'  => (string) ( $in['refetch'] ?? '' ), // hosts whose lost PDF is fetched again (a narrower set than the mirror's)
 	);
 }
 

@@ -45,6 +45,7 @@ function animalwrites_sourceweb_market_values(): array {
 		'document_hosts' => array(
 			'hostable' => '/(^|\.)(sci\.gov\.in|egazette\.gov\.in|egazette\.nic\.in|indiacode\.nic\.in|indiacode\.gov\.in|ecourts\.gov\.in)$|^indian-(supreme|high)-court-judgments\.s3\.ap-south-1\.amazonaws\.com$/i',
 			'mirror'   => '/(^|\.)(gov\.in|nic\.in)$|^indian-(supreme|high)-court-judgments\.s3\.ap-south-1\.amazonaws\.com$/i',
+			'refetch'  => '/(^|\.)(gov\.in|nic\.in)$/i',
 		),
 		'ca_hosts'       => array( 'egazette.gov.in' ),
 		'relay_map'      => array( 'substack.com' => 'peopleforanimals.substack.com' ),
@@ -118,17 +119,36 @@ add_filter(
 		$out = array();
 		foreach ( (array) $base as $slug => $name ) {
 			$out[ $slug ] = $name;
+			if ( 'high-court' === $slug ) { // the National Green Tribunal sat after the High Court (moved out of SourceWeb, 28 Nov 2026)
+				$out['national-green-tribunal'] = 'National Green Tribunal';
+			}
 			if ( 'parliament' === $slug ) {
 				$out['gazette'] = 'Gazette of India';
 				$out['pib']     = 'Press Information Bureau';
 			}
 		}
-		return isset( $out['gazette'] ) ? $out : $out + array( 'gazette' => 'Gazette of India', 'pib' => 'Press Information Bureau' );
+		return isset( $out['gazette'] ) ? $out + array_diff_key( array( 'national-green-tribunal' => 'National Green Tribunal' ), $out ) : $out + array( 'national-green-tribunal' => 'National Green Tribunal', 'gazette' => 'Gazette of India', 'pib' => 'Press Information Bureau' );
 	}
 );
 add_filter(
 	'sourceweb_issuer_short_defaults',
 	function ( $short ) {
-		return array_merge( (array) $short, array( 'pib' => 'PIB', 'gazette' => 'Gazette' ) );
+		return array_merge( (array) $short, array( 'national-green-tribunal' => 'NGT', 'pib' => 'PIB', 'gazette' => 'Gazette' ) );
+	}
+);
+
+// The one Google News search the workers always make besides the Include words (their EXTRA_SEARCHES).
+add_filter(
+	'sourceweb_extra_searches',
+	function ( $searches ) {
+		return array_merge( (array) $searches, array( 'stray dogs' ) );
+	}
+);
+
+// The Directory's kinds of organisation the relevance check reads names of: animal welfare organisations, ABC centres, wildlife rescue.
+add_filter(
+	'sourceweb_relevance_directory_tags',
+	function ( $tags ) {
+		return array_merge( (array) $tags, array( 'animal-welfare-organisation', 'abc-centre', 'wildlife-rescue' ) );
 	}
 );

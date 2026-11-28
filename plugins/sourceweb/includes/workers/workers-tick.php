@@ -212,7 +212,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			$dry = ! empty( $assoc['dry-run'] );
 			$now = time();
 			if ( ! function_exists( 'kits_dispatch_workflow' ) ) {
-				WP_CLI::error( 'kits_dispatch_workflow (Kits Core ops/cron-health.php) is needed.' );
+				WP_CLI::error( 'kits_dispatch_workflow is needed.' );
 			}
 			// One tick at a time: two ticks at once would both start the same slot. add_option fails when the lock exists.
 			$held = (int) get_option( 'aw_workers_tick_lock', 0 );

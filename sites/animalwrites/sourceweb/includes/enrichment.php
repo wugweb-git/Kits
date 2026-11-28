@@ -43,19 +43,60 @@ add_filter(
 	}
 );
 
-// The field NGO Darpan fills.
+// The fields this site's sources and registers fill, in the order they had in the plugin (the NGO Darpan ID after the
+// registration number, then the 80G, 12A and FCRA numbers), and the wording this site gave the generic ones.
 add_filter(
 	'sourceweb_enrich_fields',
 	function ( $fields ) {
 		$fields = (array) $fields;
+		$extra  = array(
+			'darpan_id' => array( 'NGO Darpan ID', 'aw_darpan_id', 'Legal' ),
+			'reg_80g'   => array( '80G', 'aw_reg_80g', 'Legal' ),
+			'reg_12a'   => array( '12A', 'aw_reg_12a', 'Legal' ),
+			'fcra'      => array( 'FCRA', 'aw_fcra', 'Legal' ),
+		);
 		$out    = array();
 		foreach ( $fields as $key => $row ) {
 			$out[ $key ] = $row;
 			if ( 'registration' === $key ) {
-				$out['darpan_id'] = array( 'NGO Darpan ID', 'aw_darpan_id', 'Legal' );
+				foreach ( $extra as $k => $r ) {
+					if ( ! isset( $fields[ $k ] ) ) {
+						$out[ $k ] = $r;
+					}
+				}
 			}
 		}
-		return isset( $out['darpan_id'] ) ? $out : $out + array( 'darpan_id' => array( 'NGO Darpan ID', 'aw_darpan_id', 'Legal' ) );
+		$out = $out + array_diff_key( $extra, $out );
+		foreach ( array( 'pincode' => 'PIN code', 'animals' => 'Animals helped', 'upi' => 'UPI ID' ) as $k => $label ) {
+			if ( isset( $out[ $k ] ) ) {
+				$out[ $k ][0] = $label;
+			}
+		}
+		return $out;
+	}
+);
+
+// The trust order and the official source for the address, with the AWBI register and NGO Darpan where they were.
+add_filter(
+	'sourceweb_enrich_seed_priority',
+	function ( $priority ) {
+		$out = array();
+		foreach ( (array) $priority as $k ) {
+			if ( 'wikidata' === $k ) {
+				$out[] = 'darpan';
+			}
+			$out[] = $k;
+			if ( 'social' === $k ) {
+				$out[] = 'awbi';
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+);
+add_filter(
+	'sourceweb_enrich_seed_official',
+	function ( $official ) {
+		return array_merge( (array) $official, array( 'address' => 'awbi', 'pincode' => 'awbi' ) );
 	}
 );
 
