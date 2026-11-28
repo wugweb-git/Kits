@@ -823,14 +823,14 @@ function planweb_rest_import() {
 /* ---------- Connected services ---------- */
 
 /**
- * The services the plan names (4.4), and the posting tools used by hand outside PlanWeb (14 Nov 2026). None is
+ * The services the plan names (4.4), and the posting tools a site names through the filter planweb_services. None is
  * connected; nothing is posted or sent from PlanWeb (D6).
  */
 function planweb_services(): array {
 	$fluent = defined( 'FLUENTCRM' ) || class_exists( '\FluentCrm\App\Models\Campaign' );
 	$social = function_exists( 'aw_social_on' ) ? aw_social_on() : null;
 	$later  = __( 'PlanWeb does not read it yet: the read-only feed comes in a later step.', 'planweb' );
-	return array(
+	$services = array(
 		array(
 			'slug'    => 'fluentcrm',
 			'name'    => 'FluentCRM',
@@ -845,35 +845,9 @@ function planweb_services(): array {
 			'tone'    => $social ? '' : 'warn',
 			'summary' => $social ? $later : __( 'Social posts is off, so there are no social drafts to show.', 'planweb' ),
 		),
-		array(
-			'slug'    => 'meta-business-suite',
-			'name'    => 'Meta Business Suite',
-			'status'  => __( 'Used outside PlanWeb', 'planweb' ),
-			'tone'    => '',
-			'summary' => __( 'Facebook, Instagram and Threads posts are scheduled there by hand. Nothing is posted from here.', 'planweb' ),
-		),
-		array(
-			'slug'    => 'buffer',
-			'name'    => __( 'Buffer (free plan)', 'planweb' ),
-			'status'  => __( 'Used outside PlanWeb', 'planweb' ),
-			'tone'    => '',
-			'summary' => __( 'LinkedIn and X posts are scheduled there by hand. Nothing is posted from here.', 'planweb' ),
-		),
-		array(
-			'slug'    => 'metricool',
-			'name'    => 'Metricool',
-			'status'  => __( 'Rejected', 'planweb' ),
-			'tone'    => 'warn',
-			'summary' => __( 'Rejected on 13 Nov 2026. Not used.', 'planweb' ),
-		),
-		array(
-			'slug'    => 'postiz',
-			'name'    => 'Postiz',
-			'status'  => __( 'Rejected', 'planweb' ),
-			'tone'    => 'warn',
-			'summary' => __( 'Rejected on 13 Nov 2026. Not used.', 'planweb' ),
-		),
 	);
+	// Posting tools a site uses outside PlanWeb are named by the site through this filter (none by default).
+	return array_values( array_filter( (array) apply_filters( 'planweb_services', $services ), 'is_array' ) );
 }
 
 /**

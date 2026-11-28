@@ -1,6 +1,6 @@
 <?php
 /**
- * Monthly snapshot (plan §10): search-insights-YYYY-MM.csv in the columns of the 21 Oct rankings CSV (docs/seo/rankings-2026-10-21.csv, now in git history) plus
+ * Monthly snapshot (plan §10): search-insights-YYYY-MM.csv in the columns of the rankings CSV (docs/seo/rankings-2026-10-21.csv, now in git history) plus
  * demand, priority, status and action, and keyword-map.md rebuilt from the keyword table. Both are downloads (Settings)
  * and `wp aw-si snapshot csv|map`; a session commits them to docs/seo/ each month. Nothing is committed from the site.
  *
@@ -159,7 +159,7 @@ function insightweb_si_keyword_map_md(): string {
 		'topic'     => __( 'Topics', 'insightweb' ),
 		'guide'     => __( 'Resources guides', 'insightweb' ),
 		'key-page'  => __( 'Key pages', 'insightweb' ),
-		'new-row'   => __( 'Rows added since 20 Oct 2026', 'insightweb' ),
+		'new-row'   => __( 'Rows added since the first map', 'insightweb' ),
 		'other'     => __( 'Other', 'insightweb' ),
 	);
 	$md     = '# Keyword map — ' . wp_strip_all_tags( get_bloginfo( 'name' ) ) . "\n\n";

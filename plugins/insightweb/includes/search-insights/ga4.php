@@ -12,13 +12,13 @@
  *   parameter (custom dimension customEvent:path); while that dimension is not registered in GA4, or any event in the
  *   window has no path ("(not set)", sent before it was registered), the report uses pagePath, the same address on a
  *   404 page;
- * - camp: campaign_view, objection_sent and objection_confirmed on campaign pages (pagePath begins /campaigns/) by
- *   session source, for the last 28 days, one report per run (2 Nov 2026: what X and other sources bring to each
- *   campaign; keyEvents alone mixes every key event). campaign_view counts sessions, the other two count events.
+ * - camp: the campaign events a site declares through the filter insightweb_campaign_events (none by default: no camp
+ *   report runs), on the pages whose path begins with the declared prefix, by session source, for the last 28 days, one
+ *   report per run (keyEvents alone mixes every key event). The view event counts sessions, the other two count events.
  *
  * Rows in obs: src ga4, period day; search (txt = term, page_key = md5 of the term), ai (page = landing path,
  * txt = source), organic (page = landing path), ref / ref_eng / ref_key (page = landing path, txt = source). value =
- * events or sessions. Referral counts leave out INSIGHTWEB_SI_GA4_SKIP_DAYS (22 Oct 2026: test events). nf rows: period 28d,
+ * events or sessions. Referral counts leave out the days from insightweb_si_ga4_skip_days() (filter insightweb_ga4_skip_days, none by default). nf rows: period 28d,
  * d = the last day of the window, page = txt = path, value = events; each run replaces the earlier window, and a failed
  * report keeps it.
  * camp rows: period 28d, d = the last day of the window, metric camp_view (sessions), camp_sent or camp_conf (events),
@@ -35,8 +35,108 @@ const INSIGHTWEB_SI_GA4_DAYS = 3;
 const INSIGHTWEB_SI_GA4_CRON = 'aw_si_ga4';
 const INSIGHTWEB_SI_GA4_ROWS = 10000; // Rows per report; a report that returns this many is marked truncated.
 
-/** Days left out of referral counts: 22 Oct 2026 has GA4 test events (owner, 31 Oct 2026). */
-const INSIGHTWEB_SI_GA4_SKIP_DAYS = array( '2026-10-22' );
+/**
+ * Days left out of referral counts (Y-m-d), for example a day of GA4 test events. None by default: a site names its own
+ * through the filter insightweb_ga4_skip_days.
+ *
+ * @return string[]
+ */
+function insightweb_si_ga4_skip_days(): array {
+	$days = array();
+	foreach ( (array) apply_filters( 'insightweb_ga4_skip_days', array() ) as $d ) {
+		if ( is_string( $d ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) ) {
+			$days[] = $d;
+		}
+	}
+	return array_values( array_unique( $days ) );
+}
+
+/**
+ * Notes about the GA4 figures a site wants shown under them (for example a change of tag). None by default: a site
+ * adds its own through the filter insightweb_ga4_notes.
+ *
+ * @return string[]
+ */
+function insightweb_si_ga4_notes(): array {
+	return array_values( array_filter( array_map( 'strval', (array) apply_filters( 'insightweb_ga4_notes', array() ) ), fn( $n ) => '' !== trim( $n ) ) );
+}
+
+/**
+ * The campaign events a site declares for the campaign reports, through the filter insightweb_campaign_events. Empty by
+ * default: with none declared no campaign report is fetched and the campaign tables are not shown.
+ *
+ * A declaration is an array:
+ * - path_prefix: the pages the events happen on, for example '/offers/' (required);
+ * - view, sent, confirmed: each array( 'event' => GA4 event name, 'label' => column heading ); at least one needs an event.
+ *   view counts sessions, sent and confirmed count events;
+ * - title: the Overview box title; rate_label: heading of confirmed ÷ sent (shown when both are declared);
+ * - notes: array( 'referrers' => text under the referrers table, 'detail' => text under the rate tables,
+ *   'campaigns' => text under the campaign table ).
+ *
+ * @return array{path_prefix: string, roles: array<string, array{event: string, label: string, metric: string}>, title: string, rate_label: string, notes: array<string, string>}|array{}
+ */
+function insightweb_si_campaign_events(): array {
+	$c = apply_filters( 'insightweb_campaign_events', array() );
+	if ( ! is_array( $c ) || ! $c ) {
+		return array();
+	}
+	$prefix = trim( (string) ( $c['path_prefix'] ?? '' ), "/ \t" );
+	if ( '' === $prefix ) {
+		return array();
+	}
+	$roles   = array();
+	$metrics = array(
+		'view'      => 'camp_view',
+		'sent'      => 'camp_sent',
+		'confirmed' => 'camp_conf',
+	);
+	$default = array(
+		'view'      => __( 'Sessions (viewed)', 'insightweb' ),
+		'sent'      => __( 'Events', 'insightweb' ),
+		'confirmed' => __( 'Confirmed', 'insightweb' ),
+	);
+	foreach ( $metrics as $role => $metric ) {
+		$event = sanitize_text_field( (string) ( $c[ $role ]['event'] ?? '' ) );
+		if ( '' === $event ) {
+			continue;
+		}
+		$label          = sanitize_text_field( (string) ( $c[ $role ]['label'] ?? '' ) );
+		$roles[ $role ] = array(
+			'event'  => $event,
+			'label'  => '' !== $label ? $label : $default[ $role ],
+			'metric' => $metric,
+		);
+	}
+	if ( ! $roles ) {
+		return array();
+	}
+	$notes = array();
+	foreach ( array( 'referrers', 'detail', 'campaigns' ) as $k ) {
+		$notes[ $k ] = sanitize_text_field( (string) ( $c['notes'][ $k ] ?? '' ) );
+	}
+	$title = sanitize_text_field( (string) ( $c['title'] ?? '' ) );
+	$rate  = sanitize_text_field( (string) ( $c['rate_label'] ?? '' ) );
+	return array(
+		'path_prefix' => '/' . $prefix . '/',
+		'roles'       => $roles,
+		'title'       => '' !== $title ? $title : __( 'Campaign events by source (GA4, 28 days)', 'insightweb' ),
+		'rate_label'  => '' !== $rate ? $rate : __( 'Rate', 'insightweb' ),
+		'notes'       => $notes,
+	);
+}
+
+/**
+ * GA4 event name => stored metric for the declared campaign events (empty when none are declared).
+ *
+ * @return array<string, string>
+ */
+function insightweb_si_ga4_camp_events(): array {
+	$out = array();
+	foreach ( (array) ( insightweb_si_campaign_events()['roles'] ?? array() ) as $r ) {
+		$out[ $r['event'] ] = $r['metric'];
+	}
+	return $out;
+}
 
 /** Addresses opened on purpose to test the 404 page; never counted as 404s (12 Nov 2026). */
 const INSIGHTWEB_SI_NF_TEST_PATHS = array( '/no-such-page/', '/no-such-page-xyz/' );
@@ -56,16 +156,10 @@ function insightweb_si_x_sources(): array {
 	return (array) apply_filters( 'insightweb_si_x_sources', array( 't.co', 'x.com', 'twitter.com' ) );
 }
 
-/** Campaign events in the camp report => obs metric. */
-const INSIGHTWEB_SI_GA4_CAMP_EVENTS = array(
-	'campaign_view'       => 'camp_view',
-	'objection_sent'      => 'camp_sent',
-	'objection_confirmed' => 'camp_conf',
-);
-
-/** SQL condition that leaves out INSIGHTWEB_SI_GA4_SKIP_DAYS (column d). */
+/** SQL condition that leaves out the days from insightweb_si_ga4_skip_days() (column d). */
 function insightweb_si_ga4_skip_sql(): string {
-	return INSIGHTWEB_SI_GA4_SKIP_DAYS ? " AND d NOT IN ('" . implode( "', '", array_map( 'esc_sql', INSIGHTWEB_SI_GA4_SKIP_DAYS ) ) . "')" : '';
+	$days = insightweb_si_ga4_skip_days();
+	return $days ? " AND d NOT IN ('" . implode( "', '", array_map( 'esc_sql', $days ) ) . "')" : '';
 }
 
 /** Session sources counted as AI referrals. Filter insightweb_si_ai_sources adds more. */
@@ -217,7 +311,7 @@ function insightweb_si_ga4_obs_rows( array $data ): array {
 }
 
 /**
- * 404_view events by path for the 28 days up to $end, without INSIGHTWEB_SI_GA4_SKIP_DAYS.
+ * 404_view events by path for the 28 days up to $end, without the days from insightweb_si_ga4_skip_days().
  *
  * @param object $module Site Kit's analytics-4 module.
  * @param string $end    Last day (Y-m-d).
@@ -247,7 +341,7 @@ function insightweb_si_ga4_fetch_nf( $module, string $end ) {
 	if ( is_wp_error( $res ) ) {
 		return $err;
 	}
-	$skip = array_map( fn( $d ) => str_replace( '-', '', $d ), INSIGHTWEB_SI_GA4_SKIP_DAYS );
+	$skip = array_map( fn( $d ) => str_replace( '-', '', $d ), insightweb_si_ga4_skip_days() );
 	$out  = array();
 	foreach ( $res as $r ) {
 		$path = insightweb_si_landing_path( (string) ( $r[0][0] ?? '' ) );
@@ -286,8 +380,8 @@ function insightweb_si_ga4_store_nf( string $end, array $rows ) {
 }
 
 /**
- * Campaign events by session source and page for the 28 days up to $end, without INSIGHTWEB_SI_GA4_SKIP_DAYS: sessions with a
- * campaign_view, and objection_sent and objection_confirmed events.
+ * Campaign events by session source and page for the 28 days up to $end, without the skipped days: the events a site
+ * declares through insightweb_campaign_events (see insightweb_si_campaign_events()).
  *
  * @param object $module Site Kit's analytics-4 module.
  * @param string $end    Last day (Y-m-d).
@@ -295,6 +389,15 @@ function insightweb_si_ga4_store_nf( string $end, array $rows ) {
  *                        Rows as [metric, path, source, value]; days as path => Ymd => [camp_sent, camp_conf].
  */
 function insightweb_si_ga4_fetch_camp( $module, string $end ) {
+	$events = insightweb_si_ga4_camp_events();
+	$conf   = insightweb_si_campaign_events();
+	if ( ! $events || ! $conf ) {
+		return array(
+			'rows'      => array(),
+			'days'      => array(),
+			'truncated' => false,
+		);
+	}
 	$res = insightweb_si_ga4_report(
 		$module,
 		array(
@@ -303,11 +406,11 @@ function insightweb_si_ga4_fetch_camp( $module, string $end ) {
 			'dimensions'       => array( 'sessionSource', 'eventName', 'pagePath', 'date' ),
 			'metrics'          => array( 'eventCount', 'sessions' ),
 			'dimensionFilters' => array(
-				'eventName' => array_keys( INSIGHTWEB_SI_GA4_CAMP_EVENTS ),
+				'eventName' => array_keys( $events ),
 				'pagePath'  => array(
 					'filterType' => 'stringFilter',
 					'matchType'  => 'BEGINS_WITH',
-					'value'      => '/campaigns/',
+					'value'      => $conf['path_prefix'],
 				),
 			),
 		)
@@ -315,11 +418,11 @@ function insightweb_si_ga4_fetch_camp( $module, string $end ) {
 	if ( is_wp_error( $res ) ) {
 		return $res;
 	}
-	$skip = array_map( fn( $d ) => str_replace( '-', '', $d ), INSIGHTWEB_SI_GA4_SKIP_DAYS );
+	$skip = array_map( fn( $d ) => str_replace( '-', '', $d ), insightweb_si_ga4_skip_days() );
 	$out  = array();
 	$days = array();
 	foreach ( $res as $r ) {
-		$metric = INSIGHTWEB_SI_GA4_CAMP_EVENTS[ (string) ( $r[0][1] ?? '' ) ] ?? '';
+		$metric = $events[ (string) ( $r[0][1] ?? '' ) ] ?? '';
 		$path   = mb_substr( insightweb_si_landing_path( (string) ( $r[0][2] ?? '' ) ), 0, 255 );
 		$src    = mb_substr( strtolower( (string) ( $r[0][0] ?? '' ) ), 0, 100 );
 		if ( '' === $metric || '' === $path || '' === $src || in_array( (string) ( $r[0][3] ?? '' ), $skip, true ) ) {
@@ -352,7 +455,7 @@ function insightweb_si_ga4_fetch_camp( $module, string $end ) {
  */
 function insightweb_si_ga4_store_camp( string $end, array $rows ) {
 	global $wpdb;
-	$metrics = array_values( INSIGHTWEB_SI_GA4_CAMP_EVENTS );
+	$metrics = array( 'camp_view', 'camp_sent', 'camp_conf' ); // every campaign metric, so rows of an event no longer declared are replaced too.
 	$obs     = array();
 	foreach ( $rows as $r ) {
 		$obs[] = array( 0, $r[1], md5( $r[0] . '|' . $r[1] . '|' . $r[2] ), $r[0], (float) $r[3], $r[2] );
@@ -473,12 +576,15 @@ function insightweb_si_ga4_run( array $args = array() ): array {
 					}
 				}
 				// Campaign events, the same 28 days. A failure is a warning: the earlier window stays.
-				$camp = insightweb_si_ga4_fetch_camp( $module, $end );
-				if ( ! is_wp_error( $camp ) && ! $dry ) {
+				// With no campaign events declared nothing is fetched or stored, and earlier rows stay.
+				$camp = insightweb_si_campaign_events() ? insightweb_si_ga4_fetch_camp( $module, $end ) : null;
+				if ( ! is_wp_error( $camp ) && ! is_null( $camp ) && ! $dry ) {
 					$w    = insightweb_si_ga4_store_camp( $end, $camp['rows'] );
 					$camp = is_wp_error( $w ) ? $w : $camp;
 				}
-				if ( is_wp_error( $camp ) ) {
+				if ( null === $camp ) {
+					unset( $rep['camp'] );
+				} elseif ( is_wp_error( $camp ) ) {
 					$rep['camp_error'] = $camp->get_error_message();
 				} else {
 					$rep['camp'] = array(

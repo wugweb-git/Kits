@@ -50,3 +50,26 @@ add_filter(
 		return array( 'aw_news', 'aw_listing' );
 	}
 );
+
+// The posting tools this site uses (or turned down) outside PlanWeb; PlanWeb names none of them.
+add_filter(
+	'planweb_services',
+	function ( $services ) {
+		$out = (array) $services;
+		foreach ( array(
+			array( 'meta-business-suite', 'Meta Business Suite', __( 'Used outside PlanWeb', 'animalwrites-site' ), '', __( 'Facebook, Instagram and Threads posts are scheduled there by hand. Nothing is posted from here.', 'animalwrites-site' ) ),
+			array( 'buffer', __( 'Buffer (free plan)', 'animalwrites-site' ), __( 'Used outside PlanWeb', 'animalwrites-site' ), '', __( 'LinkedIn and X posts are scheduled there by hand. Nothing is posted from here.', 'animalwrites-site' ) ),
+			array( 'metricool', 'Metricool', __( 'Rejected', 'animalwrites-site' ), 'warn', __( 'Rejected on 13 Nov 2026. Not used.', 'animalwrites-site' ) ),
+			array( 'postiz', 'Postiz', __( 'Rejected', 'animalwrites-site' ), 'warn', __( 'Rejected on 13 Nov 2026. Not used.', 'animalwrites-site' ) ),
+		) as $r ) {
+			$out[] = array(
+				'slug'    => $r[0],
+				'name'    => $r[1],
+				'status'  => $r[2],
+				'tone'    => $r[3],
+				'summary' => $r[4],
+			);
+		}
+		return $out;
+	}
+);

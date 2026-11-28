@@ -4,6 +4,7 @@
 
 Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.
 
+- Unreleased, 28 Nov 2026: site content out of the plugin (campaign events, skipped GA4 days, GA4 notes through filters; site layer holds Animal Writes values). Not run on a live WordPress. Not done: the path-based defaults in psi.php, crawlcheck.php, score.php, compute.php (`/library/`, `/campaigns/`, `kerala`/`pune`) still name one site's addresses.
 - Done: Plugins-screen row (Version | By | View details | Getting Started | Documentation) and the View details modal (Description, Installation, FAQ, Changelog, Screenshots, Reviews) from readme.txt and assets/screenshot-N.png; screenshots and captions; .pot regenerated; UX audit fixes 01, 07, 08, 09, 10 that touch this plugin; More from Kits registered after the plugin's own menu with a redirect to Kits Core's page when Core is active.
 - Fixed, Unreleased (28 Nov 2026): the jobs headline (one function, `insightweb_health_verdict()`) and the import tile beside figures (`insightweb_import_tile_text()`), both tested in `tests/run.php`. Not run on a live WordPress.
 - Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.

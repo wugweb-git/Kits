@@ -145,7 +145,8 @@ function insightweb_si_load(): void {
 function insightweb_si_overview_boxes(): array {
 	// A setup step first, only while it is not done (12 Nov 2026: the Google Alerts feeds were never set).
 	$setup = function_exists( 'insightweb_si_alerts_feeds' ) && ! insightweb_si_alerts_feeds() ? array( 'setup' => array( __( 'Setup step', 'insightweb' ), 'insightweb_si_box_setup' ) ) : array();
-	return $setup + array(
+	$camp  = insightweb_si_campaign_events();
+	$boxes = $setup + array(
 		'priorities'  => array( __( 'Priorities', 'insightweb' ), 'insightweb_si_box_priorities' ),
 		/* translators: %d: minimum impressions. */
 		'quick'       => array( sprintf( __( 'Quick wins (position 8–20, at least %d impressions)', 'insightweb' ), INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_si_box_quick' ),
@@ -154,7 +155,7 @@ function insightweb_si_overview_boxes(): array {
 		'brand'       => array( __( 'Brand', 'insightweb' ), 'insightweb_si_box_brand' ),
 		'ai'          => array( __( 'AI referrals (GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_ai' ),
 		'referrers'   => array( __( 'Top referrers (GA4)', 'insightweb' ), 'insightweb_si_box_referrers' ),
-		'campaigns'   => array( __( 'Campaigns by source (GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_campaigns' ),
+		'campaigns'   => array( (string) ( $camp['title'] ?? '' ), 'insightweb_si_box_campaigns' ),
 		'nf'          => array( __( 'Not found (404s, GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_nf' ),
 		'index'       => array( __( 'Index status (Search Console totals, and the pages we inspected)', 'insightweb' ), 'insightweb_si_box_index' ),
 		'request'     => array( __( 'Request indexing (10 a day)', 'insightweb' ), 'insightweb_si_box_request' ),
@@ -165,6 +166,10 @@ function insightweb_si_overview_boxes(): array {
 		'crawl'       => array( __( 'Crawler access (weekly)', 'insightweb' ), 'insightweb_si_box_crawl' ),
 		'bing-crawl'  => array( __( 'Bing crawl (12 weeks)', 'insightweb' ), 'insightweb_si_box_bing_crawl' ),
 	);
+	if ( ! $camp ) {
+		unset( $boxes['campaigns'] ); // No campaign events declared: no campaign table.
+	}
+	return $boxes;
 }
 
 /** Bulk and row priority overrides. The only write this screen makes, and only to Search Insights' own table. */
@@ -258,7 +263,7 @@ function insightweb_si_source_notices(): void {
 		$cut = array_filter(
 			array(
 				__( '404s', 'insightweb' )            => ! empty( $r['info']['nf']['truncated'] ),
-				__( 'campaign events', 'insightweb' ) => ! empty( $r['info']['camp']['truncated'] ),
+				__( 'campaign events', 'insightweb' ) => ! empty( $r['info']['camp']['truncated'] ), // Only set when events are declared.
 			)
 		);
 		if ( 'ga4' === $src && $cut ) {
@@ -708,28 +713,58 @@ function insightweb_si_box_referrers(): void {
 	$rows = insightweb_si_ref_merge( $rows, array( 's28', 'e28', 'k28', 's90' ) );
 	usort( $rows, fn( $a, $b ) => array( (float) $b->s28, (float) $b->s90 ) <=> array( (float) $a->s28, (float) $a->s90 ) );
 	$rows = array_slice( $rows, 0, 20 );
-	// Objections sent and confirmed per site, from the 28-day campaign rows (every campaign), merged the same way.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$obj = (array) $wpdb->get_results( $wpdb->prepare( "SELECT txt, SUM(IF(metric = 'camp_sent', value, 0)) sent, SUM(IF(metric = 'camp_conf', value, 0)) conf FROM %i WHERE src = 'ga4' AND period = '28d' AND metric IN ('camp_sent', 'camp_conf') GROUP BY txt", $o ) );
+	// Declared campaign events per site, from the 28-day campaign rows (every campaign), merged the same way.
+	$cfg  = insightweb_si_campaign_events();
+	$cr   = (array) ( $cfg['roles'] ?? array() );
 	$objs = array();
-	foreach ( insightweb_si_ref_merge( $obj, array( 'sent', 'conf' ) ) as $m ) {
-		$objs[ strtolower( (string) $m->label ) ] = $m;
+	if ( $cfg ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$obj = (array) $wpdb->get_results( $wpdb->prepare( "SELECT txt, SUM(IF(metric = 'camp_sent', value, 0)) sent, SUM(IF(metric = 'camp_conf', value, 0)) conf FROM %i WHERE src = 'ga4' AND period = '28d' AND metric IN ('camp_sent', 'camp_conf') GROUP BY txt", $o ) );
+		foreach ( insightweb_si_ref_merge( $obj, array( 'sent', 'conf' ) ) as $m ) {
+			$objs[ strtolower( (string) $m->label ) ] = $m;
+		}
 	}
 	if ( ! $rows ) {
 		echo '<p>' . esc_html__( 'No referrals recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
 	} else {
 		$since = min( wp_list_pluck( $rows, 'since' ) );
-		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (28 days)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Engaged', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'All key events', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Objections sent', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirmed', 'insightweb' ) . '</th><th scope="col">' . esc_html( sprintf( /* translators: %d: days. */ __( 'Sessions (%d days)', 'insightweb' ), $keep ) ) . '</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (28 days)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Engaged', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'All key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( sprintf( /* translators: %d: days. */ __( 'Sessions (%d days)', 'insightweb' ), $keep ) ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $r ) {
 			$m = $objs[ strtolower( insightweb_si_referrer_label( (string) $r->txt ) ) ] ?? null;
-			echo '<tr><td>' . insightweb_si_ref_html( (string) $r->txt ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->s28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->e28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->k28 ) ) . '</td><td>' . esc_html( $m ? number_format_i18n( (int) $m->sent ) : '–' ) . '</td><td>' . esc_html( $m ? number_format_i18n( (int) $m->conf ) : '–' ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->s90 ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_si_ref_html() escapes.
+			echo '<tr><td>' . insightweb_si_ref_html( (string) $r->txt ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->s28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->e28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->k28 ) ) . '</td>' . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->sent ) : '–' ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->conf ) : '–' ) . '</td>' : '' ) . '<td>' . esc_html( number_format_i18n( (int) $r->s90 ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_si_ref_html() escapes.
 		}
 		echo '</tbody></table>';
 		/* translators: %s: first date with referral figures. */
 		echo '<p class="description">' . esc_html( sprintf( __( 'Figures from %s.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( $since ) ) ) ) . '</p>';
 	}
-	echo '<p class="description">' . esc_html__( 'Referral and social sessions by source (GA4 channels Referral, Organic Social and Paid Social, plus Instagram, Facebook, X, LinkedIn, Reddit, WhatsApp, Telegram and Linktree). 22 Oct 2026 is left out (GA4 test events). GA4 page views changed on 25 Oct 2026, when the site moved to one GA4 tag.', 'insightweb' ) . '</p>';
-	echo '<p class="description">' . esc_html__( 'All key events counts every GA4 key event in those sessions, so one letter can count twice (objection_sent and newsletter_optin). Objections sent and confirmed are the campaign events on campaign pages, 28 days, every campaign: judge a source by these.', 'insightweb' ) . '</p>';
+	echo '<p class="description">' . esc_html__( 'Referral and social sessions by source (GA4 channels Referral, Organic Social and Paid Social, plus common social sources).', 'insightweb' ) . '</p>';
+	$skipped = insightweb_si_ga4_skip_days();
+	if ( $skipped ) {
+		/* translators: %s: list of dates left out of the figures. */
+		echo '<p class="description">' . esc_html( sprintf( __( 'Left out of these figures: %s.', 'insightweb' ), implode( ', ', array_map( fn( $d ) => wp_date( get_option( 'date_format' ), strtotime( $d ) ), $skipped ) ) ) ) . '</p>';
+	}
+	foreach ( insightweb_si_ga4_notes() as $note ) {
+		echo '<p class="description">' . esc_html( $note ) . '</p>';
+	}
+	if ( ! empty( $cfg['notes']['referrers'] ) ) {
+		echo '<p class="description">' . esc_html( $cfg['notes']['referrers'] ) . '</p>';
+	}
+}
+
+/**
+ * Column headings (th) for the declared campaign roles, in the order given.
+ *
+ * @param array    $roles Declared roles, as insightweb_si_campaign_events()['roles'].
+ * @param string[] $want  Role keys.
+ */
+function insightweb_si_camp_th( array $roles, array $want ): string {
+	$out = '';
+	foreach ( $want as $k ) {
+		if ( isset( $roles[ $k ] ) ) {
+			$out .= '<th scope="col">' . esc_html( $roles[ $k ]['label'] ) . '</th>';
+		}
+	}
+	return $out;
 }
 
 /**
@@ -741,28 +776,36 @@ function insightweb_si_box_referrers(): void {
  */
 function insightweb_si_campaign_of( string $path, array $slugs ): string {
 	static $seen = array();
-	if ( ! isset( $seen[ $path ] ) ) {
-		$seen[ $path ] = '';
+	$prefix      = (string) ( insightweb_si_campaign_events()['path_prefix'] ?? '' );
+	if ( '' === $prefix ) {
+		return '';
+	}
+	if ( ! isset( $seen[ $prefix . $path ] ) ) {
+		$seen[ $prefix . $path ] = '';
 		foreach ( array( $path, insightweb_si_final_path( $path ) ) as $p ) {
-			if ( preg_match( '#^/campaigns/([^/]+)#', $p, $m ) && isset( $slugs[ $m[1] ] ) ) {
-				$seen[ $path ] = $m[1];
+			if ( 0 === strpos( $p, $prefix ) && preg_match( '#^' . preg_quote( $prefix, '#' ) . '([^/]+)#', $p, $m ) && isset( $slugs[ $m[1] ] ) ) {
+				$seen[ $prefix . $path ] = $m[1];
 				break;
 			}
 		}
 	}
-	return $seen[ $path ];
+	return $seen[ $prefix . $path ];
 }
 
 /**
- * Confirm rate (confirmed ÷ sent) per source and per day, for each campaign with objections sent in the window
- * (12 Nov 2026). "Sent" is objection_sent (the letter opened in Gmail or the mail app, or copied); "confirmed" is
- * objection_confirmed (the person came back and said "Yes, I sent it"). Sources: the 10 with the most sent.
+ * Rate (confirmed ÷ sent) per source and per day, for each campaign with declared "sent" events in the window; the
+ * labels and events are the site's own (insightweb_campaign_events). Sources: the 10 with the most sent.
  *
  * @param array    $camp  The 28-day campaign rows (page, txt = source, metric, value).
  * @param array    $slugs Campaign slug => title.
  * @param callable $rate  fn( sent, conf ): string.
  */
 function insightweb_si_box_campaigns_rates( array $camp, array $slugs, callable $rate ): void {
+	$cfg = insightweb_si_campaign_events();
+	$cr  = (array) ( $cfg['roles'] ?? array() );
+	if ( ! isset( $cr['sent'], $cr['confirmed'] ) ) {
+		return; // The rate needs both events.
+	}
 	$by = array();
 	foreach ( $camp as $r ) {
 		$slug = insightweb_si_campaign_of( (string) $r->page, $slugs );
@@ -778,9 +821,9 @@ function insightweb_si_box_campaigns_rates( array $camp, array $slugs, callable 
 		if ( ! $srcs ) {
 			continue;
 		}
-		/* translators: %s: campaign title. */
-		echo '<h3>' . esc_html( sprintf( __( 'Confirm rate by source: %s', 'insightweb' ), $slugs[ $slug ] ) ) . '</h3>';
-		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Objections sent', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirmed', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirm rate', 'insightweb' ) . '</th></tr></thead><tbody>';
+		/* translators: 1: rate heading, 2: campaign title. */
+		echo '<h3>' . esc_html( sprintf( __( '%1$s by source: %2$s', 'insightweb' ), $cfg['rate_label'], $slugs[ $slug ] ) ) . '</h3>';
+		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Source', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th></tr></thead><tbody>';
 		foreach ( array_slice( $srcs, 0, 10, true ) as $src => $v ) {
 			echo '<tr><td>' . esc_html( $src ) . '</td><td>' . esc_html( $num( $v['camp_sent'] ?? 0 ) ) . '</td><td>' . esc_html( $num( $v['camp_conf'] ?? 0 ) ) . '</td><td>' . esc_html( $rate( (float) ( $v['camp_sent'] ?? 0 ), (float) ( $v['camp_conf'] ?? 0 ) ) ) . '</td></tr>';
 		}
@@ -800,23 +843,23 @@ function insightweb_si_box_campaigns_rates( array $camp, array $slugs, callable 
 			continue; // Daily figures arrive with the next GA4 run.
 		}
 		krsort( $daily );
-		/* translators: %s: campaign title. */
-		echo '<h3>' . esc_html( sprintf( __( 'Confirm rate by day: %s', 'insightweb' ), $slugs[ $slug ] ) ) . '</h3>';
-		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Day', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Objections sent', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirmed', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirm rate', 'insightweb' ) . '</th></tr></thead><tbody>';
+		/* translators: 1: rate heading, 2: campaign title. */
+		echo '<h3>' . esc_html( sprintf( __( '%1$s by day: %2$s', 'insightweb' ), $cfg['rate_label'], $slugs[ $slug ] ) ) . '</h3>';
+		echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Day', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'sent', 'confirmed' ) ) . '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th></tr></thead><tbody>';
 		foreach ( $daily as $d => $v ) {
 			$ts = strtotime( (string) $d );
 			echo '<tr><td>' . esc_html( $ts ? wp_date( get_option( 'date_format' ), $ts ) : (string) $d ) . '</td><td>' . esc_html( $num( $v['s'] ) ) . '</td><td>' . esc_html( $num( $v['c'] ) ) . '</td><td>' . esc_html( $rate( (float) $v['s'], (float) $v['c'] ) ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
-	if ( $by ) {
-		echo '<p class="description">' . esc_html__( 'Sent: the letter was opened in Gmail or the mail app, or copied (objection_sent). Confirmed: the person came back to the page and said "Yes, I sent it" (objection_confirmed). Someone who sends from the mail app and never comes back is sent but not confirmed, so the true number of letters lies between the two.', 'insightweb' ) . '</p>';
+	if ( $by && ! empty( $cfg['notes']['detail'] ) ) {
+		echo '<p class="description">' . esc_html( $cfg['notes']['detail'] ) . '</p>';
 	}
 }
 
 /**
  * Overview box: what X, all social sources and all sources bring to each campaign (owner, 2 Nov 2026). Landed sessions
- * and key events come from the daily referral rows (ref, ref_key); viewed sessions, objections sent and confirmed from
+ * and key events come from the daily referral rows (ref, ref_key); viewed sessions and the declared events from
  * the 28-day campaign rows (camp_view, camp_sent, camp_conf).
  */
 function insightweb_si_box_campaigns(): void {
@@ -825,6 +868,11 @@ function insightweb_si_box_campaigns(): void {
 		echo '<p>' . esc_html__( 'Nothing yet.', 'insightweb' ) . '</p>';
 		return;
 	}
+	$cfg = insightweb_si_campaign_events();
+	if ( ! $cfg ) {
+		return; // No campaign events declared: nothing to show.
+	}
+	$cr = (array) $cfg['roles'];
 	if ( '' === insightweb_type( 'campaign' ) ) { // this site has no campaign content type
 		echo '<p>' . esc_html__( 'No published campaigns.', 'insightweb' ) . '</p>';
 		return;
@@ -886,7 +934,7 @@ function insightweb_si_box_campaigns(): void {
 		}
 	}
 	if ( ! $t ) {
-		echo '<p>' . esc_html__( 'No campaign visits recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'No visits to these pages recorded yet (GA4 runs daily at 07:20 IST).', 'insightweb' ) . '</p>';
 		return;
 	}
 	uasort( $t, fn( $a, $b ) => ( ( $b['all']['viewed'] ?? 0 ) <=> ( $a['all']['viewed'] ?? 0 ) ) ?: ( ( $b['all']['landed'] ?? 0 ) <=> ( $a['all']['landed'] ?? 0 ) ) );
@@ -896,15 +944,16 @@ function insightweb_si_box_campaigns(): void {
 		'all'    => __( 'All sources', 'insightweb' ),
 	);
 	$num  = fn( $v ) => null === $v ? '–' : number_format_i18n( (int) round( (float) $v ) );
-	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Campaign', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'From', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (landed)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Key events', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (viewed)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Objections sent', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirmed', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Confirm rate', 'insightweb' ) . '</th></tr></thead><tbody>';
+	$rates = isset( $cr['sent'], $cr['confirmed'] );
+	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Campaign', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'From', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Sessions (landed)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Key events', 'insightweb' ) . '</th>' . insightweb_si_camp_th( $cr, array( 'view', 'sent', 'confirmed' ) ) . ( $rates ? '<th scope="col">' . esc_html( $cfg['rate_label'] ) . '</th>' : '' ) . '</tr></thead><tbody>';
 	$rate = fn( $sent, $conf ) => $sent > 0 ? number_format_i18n( 100 * $conf / $sent, 0 ) . '%' : '–';
 	foreach ( $t as $slug => $b ) {
 		$first = true;
 		foreach ( $rows as $key => $label ) {
 			$v    = $b[ $key ] ?? array();
-			$cell = $first ? '<a href="' . esc_url( home_url( '/campaigns/' . $slug . '/' ) ) . '" target="_blank" rel="noopener">' . esc_html( $slugs[ $slug ] ) . '</a>' : '';
+			$cell = $first ? '<a href="' . esc_url( home_url( $cfg['path_prefix'] . $slug . '/' ) ) . '" target="_blank" rel="noopener">' . esc_html( $slugs[ $slug ] ) . '</a>' : '';
 			$all  = 'all' === $key; // Landed sessions and key events are stored for referral and social sources only.
-			echo '<tr><td>' . $cell . '</td><td>' . esc_html( $label ) . '</td><td>' . esc_html( $all ? '–' : $num( $v['landed'] ?? 0 ) ) . '</td><td>' . esc_html( $all ? '–' : $num( $v['key'] ?? 0 ) ) . '</td><td>' . esc_html( $camp ? $num( $v['viewed'] ?? 0 ) : '–' ) . '</td><td>' . esc_html( $camp ? $num( $v['sent'] ?? 0 ) : '–' ) . '</td><td>' . esc_html( $camp ? $num( $v['conf'] ?? 0 ) : '–' ) . '</td><td>' . esc_html( $camp ? $rate( (float) ( $v['sent'] ?? 0 ), (float) ( $v['conf'] ?? 0 ) ) : '–' ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $cell is escaped above.
+			echo '<tr><td>' . $cell . '</td><td>' . esc_html( $label ) . '</td><td>' . esc_html( $all ? '–' : $num( $v['landed'] ?? 0 ) ) . '</td><td>' . esc_html( $all ? '–' : $num( $v['key'] ?? 0 ) ) . '</td>' . ( isset( $cr['view'] ) ? '<td>' . esc_html( $camp ? $num( $v['viewed'] ?? 0 ) : '–' ) . '</td>' : '' ) . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $camp ? $num( $v['sent'] ?? 0 ) : '–' ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $camp ? $num( $v['conf'] ?? 0 ) : '–' ) . '</td>' : '' ) . ( $rates ? '<td>' . esc_html( $camp ? $rate( (float) ( $v['sent'] ?? 0 ), (float) ( $v['conf'] ?? 0 ) ) : '–' ) . '</td>' : '' ) . '</tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $cell is escaped above.
 			$first = false;
 		}
 	}
@@ -913,11 +962,12 @@ function insightweb_si_box_campaigns(): void {
 	$from = $since && $since > $start ? $since : $start;
 	/* translators: 1: first day, 2: last day. */
 	echo '<p class="description">' . esc_html( sprintf( __( '%1$s to %2$s. X: t.co, x.com and twitter.com. All social includes X.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( $from ) ), wp_date( get_option( 'date_format' ), strtotime( $end ) ) ) ) . '</p>';
-	echo '<p class="description">' . esc_html__( 'Sessions (landed) and key events: sessions that started on the campaign page or a short link to it, from referral and social sources (direct, search and email visits are not in these rows). Key events count every GA4 key event in those sessions, not only objections.', 'insightweb' ) . '</p>';
-	if ( $camp ) {
-		echo '<p class="description">' . esc_html__( 'Sessions (viewed), objections sent and confirmed: sessions with a campaign_view, and objection_sent and objection_confirmed events, on the campaign page, by the session\'s source, from every source. 22 Oct 2026 is left out (GA4 test events).', 'insightweb' ) . '</p>';
-	} else {
-		echo '<p class="description">' . esc_html__( 'Sessions (viewed), objections sent and confirmed arrive with the next GA4 run (daily at 07:20 IST).', 'insightweb' ) . '</p>';
+	echo '<p class="description">' . esc_html__( 'Sessions (landed) and key events: sessions that started on the campaign page or a short link to it, from referral and social sources (direct, search and email visits are not in these rows). Key events count every GA4 key event in those sessions.', 'insightweb' ) . '</p>';
+	if ( ! $camp ) {
+		echo '<p class="description">' . esc_html__( 'The declared campaign events arrive with the next GA4 run (daily at 07:20 IST).', 'insightweb' ) . '</p>';
+	}
+	if ( ! empty( $cfg['notes']['campaigns'] ) ) {
+		echo '<p class="description">' . esc_html( $cfg['notes']['campaigns'] ) . '</p>';
 	}
 }
 
@@ -966,7 +1016,7 @@ function insightweb_si_box_nf(): void {
 	$info = insightweb_si_runs()['ga4']['info']['nf'] ?? array();
 	$dim  = 'pagePath' === ( $info['dim'] ?? '' ) ? __( 'page path (some events in the window were sent before the "path" dimension was registered; on a 404 page it is the same address)', 'insightweb' ) : __( 'the event\'s path parameter', 'insightweb' );
 	/* translators: 1: last day of the window, 2: what the path comes from. */
-	echo '<p class="description">' . esc_html( sprintf( __( '404_view events in the 28 days to %1$s, by %2$s. 22 Oct 2026 (GA4 test events) and the test addresses /no-such-page/ and /no-such-page-xyz/ are left out. Status follows Rank Math redirects (exact and regex) and old slugs; "Loads now" means the address opens a published page today (the 404s came before it existed or during an update); "Still 404" means neither, not that the address was checked again.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( (string) $rows[0]->d ) ), $dim ) ) . '</p>';
+	echo '<p class="description">' . esc_html( sprintf( __( '404_view events in the 28 days to %1$s, by %2$s. Skipped days and test addresses (/no-such-page/ and /no-such-page-xyz/) are left out. Status follows Rank Math redirects (exact and regex) and old slugs; "Loads now" means the address opens a published page today (the 404s came before it existed or during an update); "Still 404" means neither, not that the address was checked again.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( (string) $rows[0]->d ) ), $dim ) ) . '</p>';
 }
 
 /** Overview box: content gaps (the keyword map's demand gaps and every P2 keyword), with the suggested page type. */
@@ -1190,14 +1240,14 @@ function insightweb_si_settings_tab(): void {
 		),
 		array(
 			'title'  => __( 'Google Analytics 4', 'insightweb' ),
-			'desc'   => __( 'Fetches site search, AI referrals, referral & social sources, and campaign events.', 'insightweb' ),
+			'desc'   => __( 'Fetches site search, AI referrals, referral & social sources, and any campaign events the site declares.', 'insightweb' ),
 			'status' => __( 'Daily at 07:20 IST', 'insightweb' ),
 			'icon'   => '📈',
 			'button' => '<button type="submit" name="what" value="ga4" class="button button-secondary">' . esc_html__( 'Run GA4', 'insightweb' ) . '</button>',
 		),
 		array(
 			'title'  => __( 'PageSpeed Insights', 'insightweb' ),
-			'desc'   => __( 'Lab scores and Chrome users Core Web Vitals for key pages and campaigns.', 'insightweb' ),
+			'desc'   => __( 'Lab scores and Chrome users Core Web Vitals for key pages.', 'insightweb' ),
 			'status' => __( 'Sundays at 06:00 IST', 'insightweb' ),
 			'icon'   => '⚡',
 			'button' => '<button type="submit" name="what" value="psi" class="button button-secondary">' . esc_html__( 'Start PageSpeed', 'insightweb' ) . '</button>',

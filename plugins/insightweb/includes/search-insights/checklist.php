@@ -376,7 +376,7 @@ add_action(
 		if ( $token && insightweb_si_live_token_ok( (string) $token ) ) {
 			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Drag this button to your bookmarks bar (it works for 2 hours), open google.com in this browser and click it. A small window opens here and the check runs in the Google tab, 8–15 seconds per keyword. Nothing is sent to GA4.', 'insightweb' ) . '</p>';
 			// The javascript: link is the bookmarklet itself; esc_url() would strip it, so it is built from rawurlencode() only.
-			echo '<p><a class="button button-primary" href="' . esc_attr( insightweb_si_bookmarklet( (string) $token ) ) . '">' . esc_html__( 'AW live check', 'insightweb' ) . '</a></p></div>';
+			echo '<p><a class="button button-primary" href="' . esc_attr( insightweb_si_bookmarklet( (string) $token ) ) . '">' . esc_html__( 'Live check', 'insightweb' ) . '</a></p></div>';
 		}
 		echo '<form method="post">';
 		wp_nonce_field( 'bulk-checklist' );

@@ -332,7 +332,7 @@ function insightweb_si_srv_weeks_table( array $days ): void {
 			'sortable' => array_fill_keys( array_keys( $cols ), true ),
 		)
 	);
-	echo '<p class="description">' . esc_html__( 'Weeks before counting started (3 Nov 2026) show 0.', 'insightweb' ) . '</p>';
+	echo '<p class="description">' . esc_html__( 'Weeks before counting started show 0.', 'insightweb' ) . '</p>';
 }
 
 /* ---------- The tab ---------- */

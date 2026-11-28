@@ -123,7 +123,7 @@ function insightweb_si_rising_sources(): array {
 			'manual' => true,
 		),
 		'sourcing'        => array( // Removed 3 Nov 2026: only its old rows show, as history.
-			'label'   => __( 'Our News counts (stopped 3 Nov 2026)', 'insightweb' ),
+			'label'   => __( 'Earlier content counts (stopped)', 'insightweb' ),
 			'every'   => DAY_IN_SECONDS,
 			'worker'  => false,
 			'history' => true,

@@ -62,7 +62,7 @@ Entries are a private post type, readable only by signed-in people who hold the 
 
 PlanWeb does not connect to, call, or send any data to an external service, and it makes no outbound HTTP requests.
 
-The iCalendar feed it serves is read by your own calendar app (Google, Apple or Outlook) pulling from this site; the plugin itself never contacts those apps. Any social tools named elsewhere in PlanWeb (for example Meta Business Suite or Buffer) are used by the team outside the plugin — nothing is sent to them from PlanWeb.
+The iCalendar feed it serves is read by your own calendar app (Google, Apple or Outlook) pulling from this site; the plugin itself never contacts those apps. Any social tools a site names in PlanWeb are used by the team outside the plugin — nothing is sent to them from PlanWeb.
 * **More from Kits install (direct build only, only when you click Install):** the "More from Kits" page makes no request when it is viewed. When an administrator clicks Install, WordPress fetches the Wugweb registry (`https://wugweb-git.github.io/Kits/registry/index.json`, GitHub Pages) and then downloads that plugin's zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/`), checked against the registry's SHA-256 before it installs. No site data is sent. This page is not in the WordPress.org build. Turn the Install button off with `define( 'KITS_NO_PLUGIN_INSTALLS', true );`. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 
 == Screenshots ==
@@ -94,15 +94,15 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 * The shell has a Timeline of entries by type, with Earlier and Later.
 
 = 0.5.0 =
-* PlanWeb no longer carries anything for one site. The team's Dates calendar (`includes/team-dates.php`, `aw_team_dates()`, the seeded and campaign dates, their migrations, the one-time 14 Nov entry move and the Kits → Dates screen) is removed from the plugin and kept for the Animal Writes site in its own site layer, `sites/animalwrites/planweb/`, outside the plugin package.
+* PlanWeb no longer carries anything for one site. The team's Dates calendar (`includes/team-dates.php`, `aw_team_dates()`, the seeded and campaign dates, their migrations, the one-time 14 Nov entry move and the Kits → Dates screen) is removed from the plugin and kept for that site in its own site layer, outside the plugin package.
 * The import from an earlier Dates list is now generic: the option is named through the filter `planweb_import_source` and is empty by default, so a site without one has no import, no Import settings group and no import status row. The stored `planweb_source` value on entries already imported is unchanged.
 * The site schedule no longer leaves two post types out by default (the default is none); a site lists bulk-imported types through the filter `planweb_site_skip_types`. The settings now send `import.enabled`.
 * Wording that pointed to Kits → Dates (switch description, off notice, confirm) is neutral.
-* Needs the Animal Writes site layer on that site: PlanWeb 0.5.0 alone does not restore the old Dates screen there.
+* Needs that site's own layer: PlanWeb 0.5.0 alone does not restore the old Dates screen there.
 
 = 0.4.1 =
 * The shell calendar's disabled "Today" button is readable (#646970 on white, 5.7:1, was 3.03:1). The control is drawn by Kits Core and fixed there (Kits Core 1.3.4).
-* Checked: no visible "Animal Writes" text outside the team-dates data for the live site, which stays as it was.
+* Checked: no visible site name outside the team-dates data for the live site, which stays as it was.
 
 = 0.4.0 =
 * New Timeline view on the Calendar page: a lane for each entry type, each entry a marker placed along the chosen date range, with a plain list of the same entries below. It only reads; nothing is changed or sent.
@@ -112,7 +112,7 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 = 0.3.2 =
 * The Calendar menu page no longer says "needs Kits Core" when Kits Core is missing: it shows a plain WordPress page with the upcoming entries and the add-entry form, and Settings holds the calendar feed key and the scheduled jobs.
 * The Repeat field (none, weekly, monthly) is now in the entry form of the Dashboard and Entries screens, bound to the existing Repeat setting.
-* The Animal Writes sample and campaign dates are only added on an Animal Writes site (Animal Writes Core loaded, the planweb_animal_writes_context option set to 1, or the planweb_animal_writes_context filter). Elsewhere nothing is written to options and the old Dates dashboard box is not shown. Dates already stored are kept.
+* The sample and campaign dates are only added on the one site that has them (its core plugin loaded, the planweb_animal_writes_context option set to 1, or the planweb_animal_writes_context filter). Elsewhere nothing is written to options and the old Dates dashboard box is not shown. Dates already stored are kept.
 * The "Kits Core is not loaded" notice on PlanWeb's own screen is gone.
 * An unused calendar-grid file (calendar-views.php) is no longer loaded.
 
@@ -135,7 +135,7 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 * The read-only calendar feed, with a key made in Settings and filters by type and status.
 * An entry may have several channels; Threads and Bluesky are on the list.
 * The Done status.
-* Connected services: Metricool and Postiz rejected; Meta Business Suite and Buffer (free) listed as used outside PlanWeb.
+* Connected services: posting tools used outside PlanWeb can be listed by a site.
 * Opening the Dashboard writes nothing; the permission check without Kits Core matches Kits Core's.
 
 = 0.1.0 =

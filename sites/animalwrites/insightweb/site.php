@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/config-names.php'; // earlier wp-config.php names -> InsightWeb's INSIGHTWEB_ constants (before the plugin loads).
 require_once __DIR__ . '/links-seed.php';
+require_once __DIR__ . '/campaign-events.php'; // campaign events, skipped GA4 day and GA4 notes.
 
 // Which content type plays which role for InsightWeb (scoring ladder, crawl check, indexing order, PageSpeed sample): the
 // plugin names none of them.

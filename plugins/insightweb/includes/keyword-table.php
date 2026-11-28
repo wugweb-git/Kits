@@ -47,7 +47,7 @@ function insightweb_si_roles(): array {
 		INSIGHTWEB_SI_ROLE_TRACKED  => __( 'Tracked', 'insightweb' ),
 		INSIGHTWEB_SI_ROLE_FOCUS    => __( 'Focus keyphrase', 'insightweb' ),
 		INSIGHTWEB_SI_ROLE_SOURCING => __( 'Include', 'insightweb' ),
-		INSIGHTWEB_KW_ROLE_ANIMAL   => __( 'Animal', 'insightweb' ),
+		INSIGHTWEB_KW_ROLE_ANIMAL   => __( 'Anchor topic', 'insightweb' ),
 		INSIGHTWEB_KW_ROLE_CONTEXT  => __( 'Context', 'insightweb' ),
 		INSIGHTWEB_KW_ROLE_EXCLUDE  => __( 'Exclude', 'insightweb' ),
 		INSIGHTWEB_KW_ROLE_SEARCH   => __( 'Search', 'insightweb' ),

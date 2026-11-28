@@ -116,7 +116,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 = 1.2.1 =
 * The plugin no longer names any content type of one site. The scoring ladder's page class, the crawl check, the Request indexing order, the PageSpeed sample, the keyword and Rising title searches and the campaign box ask for a role (news, library, campaign, opportunity, listing) through `includes/post-type-roles.php`; the site says which type plays which role with the new filter `insightweb_post_type_roles` (default: none, so a type-specific step is skipped). The listing role comes from DirectoryWeb's `directoryweb_post_type()` when it is loaded.
-* The Animal Writes slugs are supplied from `sites/animalwrites/insightweb/site.php`. The path-based page class (`/library/`, `/directory/`, `/news/`) is unchanged.
+* The slugs are supplied by the site's own layer. The path-based page class (`/library/`, `/directory/`, `/news/`) is unchanged.
 
 = 1.2.0 =
 * Site-only code moved out. The links seed (one site's known links) and its data file are no longer in the plugin; the starter rows a site wants are added through the action `insightweb_si_links_seed`. `wp aw-si links seed` is gone with it.
@@ -136,7 +136,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 * Every tab now has a native WordPress screen without Kits Core (Overview boxes, Rising, Pages, Clarity, Check list, Links, Server, plus the numbers form on Settings). The Kits Core install notice is gone. The readme says which sources each tab needs.
 * External services: added DB-IP (monthly country file), favicon fetching and the real PageSpeed behaviour (the key is optional).
 * A missing keyword-map seed file is no longer reported as an error on every daily run.
-* Neutral wording: the keyword map download and the Google Alerts notice use the site's name; no Animal Writes text by default.
+* Neutral wording: the keyword map download and the Google Alerts notice use the site's name; no site-specific text by default.
 * The seven numbers are written to RankWeb's option only while RankWeb is active; otherwise to InsightWeb's own option `insightweb_numbers`.
 
 = 1.1.3 =
