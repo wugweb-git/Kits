@@ -172,3 +172,8 @@ body.pw-ui p.submit { margin: 18px 0 0; padding: 0; }
 body.pw-ui .postbox .postbox-header h2, body.pw-ui .postbox h2.hndle { margin: 0; padding: 14px 20px; font-size: 15px; }
 body.pw-ui .nav-tab-wrapper { flex-wrap: nowrap; overflow-x: auto; gap: 4px 20px; scrollbar-width: thin; }
 body.pw-ui .nav-tab-wrapper .nav-tab { flex: none; white-space: nowrap; }
+
+/* Empty list: the message sits at the left in full, the repeated header goes, and the tab row wraps instead of clipping. */
+body.pw-ui .wp-list-table tr.no-items td { text-align: left; white-space: normal; max-width: 720px; padding: 28px 20px; }
+body.pw-ui .wp-list-table:has(tr.no-items) tfoot { display: none; }
+body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; gap: 4px 18px; }
