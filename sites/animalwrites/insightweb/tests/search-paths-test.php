@@ -202,8 +202,8 @@ function old_decide( ?int $trends, int $impr, ?float $pos28, ?float $live, array
 		$action = 'faq-answer';
 	} elseif ( ! $has_page && $impr >= INSIGHTWEB_SI_QUICK_MIN && insightweb_si_is_news( $label ) ) {
 		$action = 'news-explainer';
-	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && 'en' === ( $ctx['lang'] ?? 'en' ) && empty( $ctx['sourcing'] ) && 0 === strpos( $shown, '/news/' ) && insightweb_si_is_news( $label ) ) {
-		$action = 'sourcing'; // Our news items already show for it: more of them would help. Never for Hindi or Hinglish.
+	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && empty( $ctx['sourcing'] ) && 0 === strpos( $shown, '/news/' ) && insightweb_si_is_news( $label ) ) {
+		$action = 'sourcing'; // Our news items already show for it: more of them would help.
 	}
 	return compact( 'priority', 'status', 'action', 'conflict', 'pos', 'owners', 'shown' );
 }
@@ -246,7 +246,7 @@ $ok = true;
 $n  = 0;
 foreach ( array( '/news/a/', '/library/a/', '/', '' ) as $shown ) {
 	foreach ( array( 10, 60 ) as $impr ) {
-		foreach ( array( array( 'label' => 'dog attack', 'lang' => 'en' ), array( 'label' => 'dog attack', 'lang' => 'hi' ), array( 'label' => 'dog attack', 'lang' => 'en', 'sourcing' => true ), array( 'label' => 'rabies', 'lang' => 'en' ), array( 'label' => 'dog attack', 'lang' => 'en', 'shown_minor' => true ) ) as $ctx ) {
+		foreach ( array( array( 'label' => 'dog attack', 'lang' => 'en' ), array( 'label' => 'dog attack', 'lang' => 'en', 'sourcing' => true ), array( 'label' => 'rabies', 'lang' => 'en' ), array( 'label' => 'dog attack', 'lang' => 'en', 'shown_minor' => true ) ) as $ctx ) {
 			foreach ( array( array( '/p/' ), array( '/news/a/' ), array() ) as $owners ) {
 				foreach ( array( 'has' => true, 'no' => false ) as $has ) {
 					$args = array( null, $impr, 30.0, null, $owners, $has, array( $shown, 100 ), $ctx );

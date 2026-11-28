@@ -77,7 +77,7 @@ foreach ( $rankweb_seo_options as $rankweb_seo_option ) {
 	delete_option( $rankweb_seo_option );
 }
 
-foreach ( array( 'rankweb_health', 'rankweb_faq_counts', 'rankweb_faq_index', 'rankweb_html_sitemap', 'rankweb_seed_redirects_wait', 'rankweb_sitemap_dir_pairs' ) as $rankweb_seo_transient ) {
+foreach ( array( 'rankweb_health', 'rankweb_faq_counts', 'rankweb_faq_index', 'rankweb_html_sitemap', 'rankweb_html_sitemap_v2', 'rankweb_seed_redirects_wait', 'rankweb_sitemap_dir_pairs' ) as $rankweb_seo_transient ) {
 	delete_transient( $rankweb_seo_transient );
 }
 global $wpdb;

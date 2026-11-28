@@ -299,7 +299,7 @@ const RANKWEB_HTML_SITEMAP_SLUG = 'sitemap';
  */
 function rankweb_html_sitemap() {
 	rankweb_front_style(); // before the cache check: a cached page still needs the stylesheet
-	$cached = get_transient( 'rankweb_html_sitemap' );
+	$cached = get_transient( 'rankweb_html_sitemap_v2' );
 	if ( is_string( $cached ) && '' !== $cached ) {
 		return $cached;
 	}
@@ -400,10 +400,10 @@ function rankweb_html_sitemap() {
 		$html .= '<section class="rankweb-more-group" aria-labelledby="rankweb-sitemap-' . esc_attr( rankweb_type( 'listing' ) ) . '">' . $head( rankweb_type( 'listing' ), $name, $url ) . $body . '</section>';
 	}
 
-	set_transient( 'rankweb_html_sitemap', $html, 12 * HOUR_IN_SECONDS );
+	set_transient( 'rankweb_html_sitemap_v2', $html, 12 * HOUR_IN_SECONDS );
 	return $html;
 }
-add_action( 'save_post', fn() => delete_transient( 'rankweb_html_sitemap' ) );
+add_action( 'save_post', fn() => delete_transient( 'rankweb_html_sitemap_v2' ) );
 
 add_shortcode(
 	'rankweb_html_sitemap',
@@ -431,5 +431,15 @@ add_action(
 			)
 		);
 		update_option( 'rankweb_html_sitemap_page', $id ?: -1, false );
+	}
+);
+
+// The HTML sitemap's markup changed (own class names): the copy cached under the earlier key is dropped once.
+add_action(
+	'init',
+	static function () {
+		if ( false !== get_transient( 'rankweb_html_sitemap' ) ) {
+			delete_transient( 'rankweb_html_sitemap' );
+		}
 	}
 );
