@@ -28,7 +28,7 @@ function insightweb_si_actions(): array {
 		'add-secondary'  => __( 'Add as secondary keyphrase', 'insightweb' ),
 		'faq-answer'     => __( 'FAQ answer', 'insightweb' ),
 		'news-explainer' => __( 'News explainer', 'insightweb' ),
-		'sourcing'       => __( 'Consider as Sourcing keyword', 'insightweb' ),
+		'sourcing'       => __( 'Consider adding as an included keyword', 'insightweb' ),
 		'page-quality'   => __( 'Check page quality', 'insightweb' ),
 	);
 }

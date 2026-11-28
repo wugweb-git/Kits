@@ -400,7 +400,7 @@ function insightweb_si_canonical_owner( array $candidates, string $intent ): arr
 		$flag = 'no-owner';
 	}
 
-	// "Owned by News, should be Resource/Library": evergreen query where a news page currently ranks best but an
+	// "Owned by a news page, should be an evergreen page": evergreen query where a news page currently ranks best but an
 	// evergreen page should own it.
 	if ( 'evergreen' === $intent ) {
 		$best_ranked = $candidates[0];
@@ -506,9 +506,9 @@ function insightweb_si_use_labels(): array {
 		'focus-page'        => __( 'Focus keyphrase → page', 'insightweb' ),
 		'write-page'        => __( 'Write a new page', 'insightweb' ),
 		'secondary'         => __( 'Secondary keyphrase', 'insightweb' ),
-		'sourcing:news'     => __( 'Sourcing candidate: news', 'insightweb' ),
-		'sourcing:library'  => __( 'Sourcing candidate: library', 'insightweb' ),
-		'sourcing:campaign' => __( 'Sourcing candidate: campaign', 'insightweb' ),
+		'sourcing:news'     => __( 'Candidate: news', 'insightweb' ),
+		'sourcing:library'  => __( 'Candidate: library', 'insightweb' ),
+		'sourcing:campaign' => __( 'Candidate: campaign', 'insightweb' ),
 		'exclude'           => __( 'Exclude', 'insightweb' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
 }
@@ -522,7 +522,7 @@ function insightweb_si_flag_labels(): array {
 	return array(
 		'poor-rank'                => __( 'Focus keyphrase, poor rank', 'insightweb' ),
 		'should-be'                => __( 'Should be a focus keyphrase', 'insightweb' ),
-		'news-should-be-evergreen' => __( 'Owned by News, should be Resource/Library', 'insightweb' ),
+		'news-should-be-evergreen' => __( 'Owned by a news page, should be an evergreen page', 'insightweb' ),
 		'no-owner'                 => __( 'No canonical owner', 'insightweb' ),
 	);
 }

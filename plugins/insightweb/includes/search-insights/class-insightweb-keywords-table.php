@@ -228,27 +228,26 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		global $wpdb;
 		$topics = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$this->dropdown( 'topic', __( 'All topics', 'insightweb' ), array_combine( $topics, $topics ), true );
-		$this->dropdown(
-			'page_type',
-			__( 'All page types', 'insightweb' ),
-			array(
-				'hub'       => __( 'Hub', 'insightweb' ),
-				'directory' => __( 'Directory', 'insightweb' ),
-				'topic'     => __( 'Topic', 'insightweb' ),
-				'guide'     => __( 'Guide', 'insightweb' ),
-				'key-page'  => __( 'Key page', 'insightweb' ),
-				'new-row'   => __( 'Added since the first map', 'insightweb' ),
-			)
+		/**
+		 * The page types a site offers in the Keywords filter (slug => label). Neutral by default: only the rows added since the first map.
+		 *
+		 * @param array<string,string> $types Page types.
+		 */
+		$page_types = (array) apply_filters(
+			'insightweb_keyword_page_types',
+			array( 'new-row' => __( 'Added since the first map', 'insightweb' ) )
 		);
-		$this->dropdown(
-			'lang',
-			__( 'All languages', 'insightweb' ),
-			array(
-				'en'       => __( 'English', 'insightweb' ),
-				'hi'       => __( 'Hindi', 'insightweb' ),
-				'hinglish' => __( 'Hinglish', 'insightweb' ),
-			)
-		);
+		$this->dropdown( 'page_type', __( 'All page types', 'insightweb' ), $page_types );
+		// Languages: the ones the keyword table actually holds, named by code unless a site names them (filter insightweb_keyword_languages).
+		$codes = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT lang FROM %i WHERE lang <> '' ORDER BY lang", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- a fixed table name.
+		$names = (array) apply_filters( 'insightweb_keyword_languages', array( 'en' => __( 'English', 'insightweb' ) ) );
+		$langs = array();
+		foreach ( $codes as $code ) {
+			$langs[ $code ] = (string) ( $names[ $code ] ?? strtoupper( (string) $code ) );
+		}
+		if ( count( $langs ) > 1 ) {
+			$this->dropdown( 'lang', __( 'All languages', 'insightweb' ), $langs );
+		}
 		if ( insightweb_si_ready() ) {
 			$this->dropdown(
 				'focus_health',
@@ -262,8 +261,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				'owner_flag',
 				__( 'All page ownership', 'insightweb' ),
 				array(
-					'news-should-be-evergreen' => __( 'Owned by News, should be Resource/Library', 'insightweb' ),
-					'no-owner'                 => __( 'No canonical owner', 'insightweb' ),
+					'no-owner' => __( 'No canonical owner', 'insightweb' ),
 				)
 			);
 		}
