@@ -65,7 +65,7 @@ if ( ! function_exists( 'rankweb_legacy_redirect' ) ) {
 	function rankweb_legacy_redirect(): void {
 		global $pagenow;
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET redirect, nothing saved; the page value is cleaned in rankweb_legacy_redirect_url() and the rest is only passed on.
-		if ( 'admin.php' !== $pagenow || 'GET' !== strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || ! isset( $_GET['page'] ) ) {
+		if ( 'admin.php' !== $pagenow || 'GET' !== strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) || ! isset( $_GET['page'] ) ) {
 			return;
 		}
 		$url = rankweb_legacy_redirect_url( (array) wp_unslash( $_GET ), admin_url( 'admin.php' ) );

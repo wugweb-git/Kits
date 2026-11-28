@@ -52,7 +52,7 @@ if ( ! function_exists( 'directoryweb_legacy_redirect' ) ) {
 	function directoryweb_legacy_redirect(): void {
 		global $pagenow;
 		// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a GET redirect, nothing saved; the page value is cleaned in directoryweb_legacy_redirect_url() and the rest is only passed on.
-		if ( ! in_array( $pagenow, array( 'admin.php', 'edit.php' ), true ) || 'GET' !== strtoupper( (string) ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) || ! isset( $_GET['page'] ) ) {
+		if ( ! in_array( $pagenow, array( 'admin.php', 'edit.php' ), true ) || 'GET' !== strtoupper( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) || ! isset( $_GET['page'] ) ) {
 			return;
 		}
 		$url = directoryweb_legacy_redirect_url( (array) wp_unslash( $_GET ), admin_url( $pagenow ) );
