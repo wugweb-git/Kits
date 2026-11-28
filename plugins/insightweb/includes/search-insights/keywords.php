@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// The role constants, insightweb_si_brand_pattern(), INSIGHTWEB_SI_NOT_PLURAL, insightweb_si_roles(), insightweb_si_is_brand(), insightweb_si_norm() and insightweb_si_lang() moved
+// The role constants, insightweb_si_brand_pattern(), INSIGHTWEB_SI_NOT_PLURAL, insightweb_si_roles(), insightweb_si_is_brand(), insightweb_si_norm()  moved
 // out with the keyword table (owner's decision 3, 25 Oct 2026); since 18 Nov 2026 they are in InsightWeb's
 // includes/keyword-model.php and keyword-table.php, loaded by includes/keywords.php before Search Insights itself.
 
@@ -51,15 +51,15 @@ function insightweb_si_kw_ids( array $labels, int $role, array $extra = array() 
 	foreach ( array_chunk( $new, 200, true ) as $chunk ) {
 		$args = array();
 		foreach ( $chunk as $norm => $label ) {
-			array_push( $args, (string) $norm, mb_substr( $label, 0, 255 ), insightweb_si_lang( $label ), $role | ( insightweb_si_is_brand( $label ) ? INSIGHTWEB_SI_ROLE_BRAND : 0 ), (string) ( $extra['page_type'] ?? '' ), (string) ( $extra['intent'] ?? '' ), (int) ( $extra['entity'] ?? 0 ), $now, $now );
+			array_push( $args, (string) $norm, mb_substr( $label, 0, 255 ), $role | ( insightweb_si_is_brand( $label ) ? INSIGHTWEB_SI_ROLE_BRAND : 0 ), (string) ( $extra['page_type'] ?? '' ), (string) ( $extra['intent'] ?? '' ), (int) ( $extra['entity'] ?? 0 ), $now, $now );
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one placeholder group per row.
-		$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (norm, label, lang, roles, page_type, intent, entity, created, updated) VALUES ' . implode( ', ', array_fill( 0, count( $chunk ), '(%s, %s, %s, %d, %s, %s, %d, %s, %s)' ) ), array_merge( array( $t ), $args ) ) );
+		$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (norm, label, roles, page_type, intent, entity, created, updated) VALUES ' . implode( ', ', array_fill( 0, count( $chunk ), '(%s, %s, %d, %s, %s, %d, %s, %s)' ) ), array_merge( array( $t ), $args ) ) );
 	}
 	if ( $new ) {
 		$map = insightweb_si_kw_map();
 		// Variants and plural forms share one record already (same norm); group_id points a new record at itself until
-		// the owner groups Hindi / Hinglish forms under an English parent.
+		// the owner groups it under another record.
 		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET group_id = id WHERE group_id = 0', $t ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 	$ids = array_intersect_key( $map, $want );

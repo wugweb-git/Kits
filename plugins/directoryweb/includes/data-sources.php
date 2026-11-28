@@ -81,8 +81,9 @@ function directoryweb_source_labels( $id, $full = false ) {
 		if ( in_array( $slug, $hidden, true ) ) {
 			continue; // kept as a source in the data, not shown on the site
 		}
+		directoryweb_use_style( 'directoryweb-front' );
 		$title = $label . ( $on ? ', as on ' . wp_date( 'j M Y', strtotime( $on ) ) : '' );
-		$tag   = '<span class="kit-tag directoryweb-datasrc' . ( ! empty( $variant[ $slug ] ) ? ' kit-tag--' . $variant[ $slug ] : '' ) . '" title="' . esc_attr( $title ) . '"><span class="directoryweb-datasrc-mark" aria-hidden="true">' . ( $marks[ $slug ] ?? esc_html( $mark ) ) . '</span><span class="screen-reader-text">' . esc_html( 'Source: ' . $title ) . '</span></span>';
+		$tag   = '<span class="directoryweb-tag directoryweb-datasrc' . ( ! empty( $variant[ $slug ] ) ? ' directoryweb-tag--' . $variant[ $slug ] : '' ) . '" title="' . esc_attr( $title ) . '"><span class="directoryweb-datasrc-mark" aria-hidden="true">' . ( $marks[ $slug ] ?? esc_html( $mark ) ) . '</span><span class="screen-reader-text">' . esc_html( 'Source: ' . $title ) . '</span></span>';
 		if ( $full ) { // "Details from": the source's logo, like publishers on News
 			$logo = directoryweb_source_logo( $slug, $id, $link );
 			$tag  = $logo ? '<span class="directoryweb-datasrc-logo" title="' . esc_attr( $title ) . '">' . $logo . '</span>' : $tag;

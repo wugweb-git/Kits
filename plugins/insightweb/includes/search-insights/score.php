@@ -242,7 +242,7 @@ function insightweb_si_focus_health( bool $in_a, bool $in_b ): string {
  * The content class of a page, from its post type and path (insightweb_post_type_roles, then insightweb_si_page_class_paths): library, campaign, news, directory, a class the site names, or other.
  * Used by the canonical-owner ladder.
  *
- * @param string $path      Page path (e.g. /resources/rabies/).
+ * @param string $path      Page path (e.g. /resources/some-guide/).
  * @param string $post_type Post type (page, post, or a type the site maps with insightweb_post_type_roles).
  * @return string
  */

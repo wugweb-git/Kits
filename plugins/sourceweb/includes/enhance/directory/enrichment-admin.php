@@ -60,8 +60,8 @@ function sourceweb_enrich_icon( $src, $lid = 0 ) {
 	}
 	$name = (string) ( $src['name'] ?? $key );
 	return $url
-		? '<img class="kit-src-icon sourceweb-src-icon" src="' . esc_url( $url ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">'
-		: '<span class="kit-src-icon kit-src-icon--letter sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
+		? '<img class="sourceweb-src-icon" src="' . esc_url( $url ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">'
+		: '<span class="sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
 }
 
 /** Icon + name of each source, linked to the exact page, with the date on hover. */
@@ -150,7 +150,7 @@ function sourceweb_enrich_prov_box( $post ) {
 	if ( $flags ) {
 		echo '<p>' . esc_html( implode( ' · ', array_map( fn( $k ) => sourceweb_enrich_flag_label( $k ), array_keys( $flags ) ) ) ) . '</p>';
 	}
-	echo '<p class="description">' . ( $chk ? 'Last checked ' . esc_html( wp_date( 'j M Y', strtotime( $chk ) ) ) . '. ' : '' ) . '<a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-enrich-review&listing=' . $post->ID . '&status=all' ) ) . '">Changes and proposals</a></p>';
+	echo '<p class="description">' . ( $chk ? 'Last checked ' . esc_html( wp_date( 'j M Y', strtotime( $chk ) ) ) . '. ' : '' ) . '<a href="' . esc_url( add_query_arg( array( 'listing' => $post->ID, 'status' => 'all' ), sourceweb_ui_url( 'enrichment' ) ) ) . '">Changes and proposals</a></p>';
 	wp_nonce_field( 'sourceweb_enrich_identity', 'sourceweb_enrich_identity_nonce' );
 	echo '<p><label><input type="checkbox" name="sourceweb_enrich_identity" value="1"' . checked( ! empty( $flags['identity'] ), true, false ) . '> Identity unresolved</label></p>';
 	echo '<p class="description">Tick when it is not known which organisation this listing is: enrichment then proposes nothing for it.</p>';
@@ -175,20 +175,16 @@ function sourceweb_enrich_flag_label( $k ) {
 	return array( 'invite_claim' => 'Invite to claim', 'reported_closed' => 'Reported closed', 'duplicate' => 'Possible duplicate', 'identity' => 'Identity unresolved' )[ $k ] ?? $k;
 }
 
-/* ---------- Sourcing → Enrichment review ---------- */
+/* ---------- To review → Enrichment review (a view of the To review tab, drawn by sourceweb-ui.php) ---------- */
 
-add_action(
-	'admin_menu',
-	function () {
-		$n = 0;
-		if ( get_option( 'sourceweb_enrich_db' ) ) {
-			global $wpdb;
-			$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'pending'", sourceweb_enrich_table() ) ); // phpcs:ignore WordPress.DB
-		}
-		add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review', 'Enrichment review' . sourceweb_menu_count( (int) $n ), SOURCEWEB_ENRICH_CAP, 'sourceweb-enrich-review', 'sourceweb_enrich_review_page' );
-	},
-	11 // after To review (review-queue.php, 10)
-);
+/** Proposals waiting for a decision: the count beside the Enrichment review link. */
+function sourceweb_enrich_pending_count(): int {
+	if ( ! get_option( 'sourceweb_enrich_db' ) ) {
+		return 0;
+	}
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'pending'", sourceweb_enrich_table() ) ); // phpcs:ignore WordPress.DB
+}
 
 /**
  * SQL filter from the request: status, source, confidence, field, flag, listing.
@@ -230,14 +226,6 @@ function sourceweb_enrich_where( $q ) {
 		$args[] = 1;
 	}
 	return array( implode( ' AND ', $w ), $args );
-}
-
-/** Sourcing → Enrichment review: drawn by sourceweb-ui.php. */
-function sourceweb_enrich_review_page() {
-	if ( ! current_user_can( SOURCEWEB_ENRICH_CAP ) ) {
-		return;
-	}
-	sourceweb_ui_page( 'enrichment' );
 }
 
 /* ---------- Directory enrichment settings: their options and checks (set on SourceWeb → Settings) ---------- */

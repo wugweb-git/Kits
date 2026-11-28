@@ -86,7 +86,7 @@ function directoryweb_claim_current( $lid, $key ) {
 	}
 	$val = (string) get_post_meta( $lid, $key, true );
 	if ( in_array( $key, array( 'directoryweb_about', 'l_about', 'post_content', 'directoryweb_area', 'directoryweb_services' ), true ) ) {
-		// Strip tags and convert kit-date time chips to plain text (Plan 19 Nov B1)
+		// Strip tags and convert directoryweb-date time chips to plain text (Plan 19 Nov B1)
 		$val = preg_replace( '/<time[^>]*>(.*?)<\/time>/is', '$1', $val );
 		$val = wp_strip_all_tags( $val );
 		$val = html_entity_decode( $val, ENT_QUOTES, 'UTF-8' );

@@ -658,6 +658,8 @@ function rankweb_faq_html( $faq = null ) {
 	if ( ! $faq ) {
 		return '';
 	}
+	rankweb_front_style();
+	rankweb_front_faq_script();
 	$key = $faq['ctx']['kind'] . ':' . $faq['ctx']['id'];
 	if ( isset( $html[ $key ] ) ) {
 		return $html[ $key ];
@@ -665,8 +667,8 @@ function rankweb_faq_html( $faq = null ) {
 	$body = '';
 	foreach ( $faq['items'] as $i => $it ) {
 		$n     = $i + 1;
-		$body .= '<div class="kit-faq-item"><h3 class="kit-faq-q"><button type="button" class="kit-faq-btn" id="kit-faq-q' . $n . '" aria-expanded="true" aria-controls="kit-faq-a' . $n . '">' . esc_html( $it['q'] ) . '</button></h3>'
-			. '<div class="kit-faq-a" id="kit-faq-a' . $n . '" role="region" aria-labelledby="kit-faq-q' . $n . '"><p>' . $it['a'] . '</p></div></div>'; // answers: escaped parts (registry) or kses-cleaned (topic items)
+		$body .= '<div class="rankweb-faq-item"><h3 class="rankweb-faq-q"><button type="button" class="rankweb-faq-btn" id="rankweb-faq-q' . $n . '" aria-expanded="true" aria-controls="rankweb-faq-a' . $n . '">' . esc_html( $it['q'] ) . '</button></h3>'
+			. '<div class="rankweb-faq-a" id="rankweb-faq-a' . $n . '" role="region" aria-labelledby="rankweb-faq-q' . $n . '"><p>' . $it['a'] . '</p></div></div>'; // answers: escaped parts (registry) or kses-cleaned (topic items)
 	}
 	// wptexturize as the block template does to the whole page (" - " → " – ", "24x7" → "24×7"), so the text the schema is
 	// parsed from is the text the page shows; texturizing it again later changes nothing.
@@ -675,9 +677,9 @@ function rankweb_faq_html( $faq = null ) {
 	$line = $here ? '' : $line; // on the full FAQ page itself: neither the default line that points to it nor the link
 	$own  = trim( (string) ( $faq['ctx']['line'] ?? '' ) );
 	$line = '' !== $own ? $own : $line; // the page's own line, wherever it is
-	$head = '<div class="kit-sec-head"><div><h2 id="kit-faq-h">' . esc_html( $faq['ctx']['head'] ) . '</h2>' . ( '' !== $line ? '<p>' . esc_html( $line ) . '</p>' : '' ) . '</div>'
-		. ( '' !== $all && '' !== $label && ! $here ? '<a class="kit-btn kit-btn--ghost kit-btn--sm" href="' . esc_url( $all ) . '">' . esc_html( $label ) . '</a>' : '' ) . '</div>';
-	return $html[ $key ] = wptexturize( '<section class="kit-faq" id="faq" aria-labelledby="kit-faq-h" data-faq="' . esc_attr( $faq['ctx']['kind'] ) . '">' . $head . $body . '</section>' );
+	$head = '<div class="rankweb-sec-head"><div><h2 id="rankweb-faq-h">' . esc_html( $faq['ctx']['head'] ) . '</h2>' . ( '' !== $line ? '<p>' . esc_html( $line ) . '</p>' : '' ) . '</div>'
+		. ( '' !== $all && '' !== $label && ! $here ? '<a class="rankweb-btn rankweb-btn--ghost rankweb-btn--sm" href="' . esc_url( $all ) . '">' . esc_html( $label ) . '</a>' : '' ) . '</div>';
+	return $html[ $key ] = wptexturize( '<section class="rankweb-faq" id="faq" aria-labelledby="rankweb-faq-h" data-faq="' . esc_attr( $faq['ctx']['kind'] ) . '">' . $head . $body . '</section>' );
 }
 
 /**
@@ -697,9 +699,9 @@ function rankweb_faq_parse( $html ) {
 	libxml_clear_errors();
 	$xp  = new DOMXPath( $dom );
 	$out = array();
-	foreach ( $xp->query( '//div[contains(concat(" ", normalize-space(@class), " "), " kit-faq-item ")]' ) as $item ) {
-		$q = $xp->query( './/button[contains(@class, "kit-faq-btn")]', $item )->item( 0 );
-		$a = $xp->query( './/div[contains(@class, "kit-faq-a")]', $item )->item( 0 );
+	foreach ( $xp->query( '//div[contains(concat(" ", normalize-space(@class), " "), " rankweb-faq-item ")]' ) as $item ) {
+		$q = $xp->query( './/button[contains(@class, "rankweb-faq-btn")]', $item )->item( 0 );
+		$a = $xp->query( './/div[contains(@class, "rankweb-faq-a")]', $item )->item( 0 );
 		if ( ! $q || ! $a ) {
 			continue;
 		}

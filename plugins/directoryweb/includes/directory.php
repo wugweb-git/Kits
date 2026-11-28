@@ -296,11 +296,11 @@ add_filter(
 add_filter(
 	'render_block_core/paragraph',
 	function ( $html ) {
-		if ( ! directoryweb_is_directory_view() || false === strpos( $html, 'kit-section-desc' ) || ! directoryweb_current_place() ) {
+		if ( ! directoryweb_is_directory_view() || false === strpos( $html, 'directoryweb-section-desc' ) || ! directoryweb_current_place() ) {
 			return $html;
 		}
 		$intro = directoryweb_directory_intro();
-		$html  = '' !== $intro ? preg_replace( '#(<p[^>]*kit-section-desc[^>]*>)(.*?)(</p>)#s', '$1' . esc_html( $intro ) . '$3', $html, 1 ) : $html;
+		$html  = '' !== $intro ? preg_replace( '#(<p[^>]*directoryweb-section-desc[^>]*>)(.*?)(</p>)#s', '$1' . esc_html( $intro ) . '$3', $html, 1 ) : $html;
 		return function_exists( 'directoryweb_place_intro_html' ) ? $html . directoryweb_place_intro_html() : $html; // the place's own intro, when it has one (place-intros.php)
 	}
 );
@@ -548,7 +548,7 @@ function directoryweb_directory_service_field( $field ) {
 
 /**
  * The search field and the State choice that the Home "Find help near you" block and the Directory search share (one
- * markup, one look: kit-field at --kit-size-control, the search icon, the same state list with listings only).
+ * markup, one look: directoryweb-field, the search icon, the same state list with listings only).
  *
  * @param array $args {
  *     @type string $prefix      Id prefix ('directoryweb-ed' on Home, 'directoryweb-dir' on the Directory).
@@ -577,7 +577,7 @@ function directoryweb_dir_search_controls( $args ) {
 		)
 	);
 	$label = fn( $id, $text ) => '<label' . ( $a['show_labels'] ? '' : ' class="screen-reader-text"' ) . ' for="' . esc_attr( $id ) . '">' . esc_html( $text ) . '</label>';
-	$field = fn( $cls, $id, $text, $control ) => '<div class="kit-field ' . esc_attr( $a['cls'] . $cls ) . '">' . $label( $id, $text ) . '<div class="kit-field-control">' . $control . '</div></div>';
+	$field = fn( $cls, $id, $text, $control ) => '<div class="directoryweb-field ' . esc_attr( $a['cls'] . $cls ) . '">' . $label( $id, $text ) . '<div class="directoryweb-field-control">' . $control . '</div></div>';
 	$opts  = '<option value="">All states and UTs</option>';
 	foreach ( (array) directoryweb_place_states() as $st ) {
 		if ( directoryweb_place_count( $st ) ) { // states and UTs with no listings are left out, so the list and the counts match
@@ -587,7 +587,7 @@ function directoryweb_dir_search_controls( $args ) {
 	$q_id = $a['prefix'] . '-q';
 	$s_id = $a['prefix'] . '-state';
 	return array(
-		'q'     => $field( 'q', $q_id, $a['q_label'], '<span class="kit-ico kit-ico--search kit-field-icon" aria-hidden="true"></span><input type="search" id="' . esc_attr( $q_id ) . '" name="q" value="' . esc_attr( $a['q'] ) . '" placeholder="' . esc_attr( $a['placeholder'] ) . '" autocomplete="off">' ),
+		'q'     => $field( 'q', $q_id, $a['q_label'], '' . directoryweb_icon( 'search', 'directoryweb-field-icon' ) . '<input type="search" id="' . esc_attr( $q_id ) . '" name="q" value="' . esc_attr( $a['q'] ) . '" placeholder="' . esc_attr( $a['placeholder'] ) . '" autocomplete="off">' ),
 		'state' => $field( 'state', $s_id, $a['state_label'], '<select id="' . esc_attr( $s_id ) . '" name="state">' . $opts . '</select>' ),
 	);
 }
@@ -649,7 +649,7 @@ function directoryweb_directory_filter( $type = '' ) {
 	foreach ( $opts as $slug => $o ) {
 		$t_opts .= '<option value="' . esc_attr( $slug ) . '"' . selected( $cur_type, $slug, false ) . '>' . esc_html( $o[0] . ' (' . number_format_i18n( $o[1] ) . ')' ) . '</option>';
 	}
-	$field    = fn( $id, $label, $control, $cls = '' ) => '<div class="kit-field directoryweb-dir-' . $cls . '"><label for="' . $id . '">' . $label . '</label><div class="kit-field-control">' . $control . '</div></div>';
+	$field    = fn( $id, $label, $control, $cls = '' ) => '<div class="directoryweb-field directoryweb-dir-' . $cls . '"><label for="' . $id . '">' . $label . '</label><div class="directoryweb-field-control">' . $control . '</div></div>';
 	$shared   = directoryweb_dir_search_controls(
 		array(
 			'q'     => $text,
@@ -658,8 +658,8 @@ function directoryweb_directory_filter( $type = '' ) {
 	);
 	$service  = directoryweb_directory_service_field( $field );
 	$n_active = count( array_filter( array( $district ? $district : $state, $cur_type, $service && directoryweb_request_services(), $verified, $gov ) ) );
-	$checks   = ( directoryweb_verified_count() ? '<label class="kit-checkbox directoryweb-dir-check"><input type="checkbox" name="verified" value="1"' . checked( $verified, true, false ) . '> Claimed only</label>' : '' )
-		. ( function_exists( 'directoryweb_gov_verified_count' ) && directoryweb_gov_verified_count() ? '<label class="kit-checkbox directoryweb-dir-check"><input type="checkbox" name="gov" value="1"' . checked( $gov, true, false ) . '> Verified only</label>' : '' );
+	$checks   = ( directoryweb_verified_count() ? '<label class="directoryweb-checkbox directoryweb-dir-check"><input type="checkbox" name="verified" value="1"' . checked( $verified, true, false ) . '> Claimed only</label>' : '' )
+		. ( function_exists( 'directoryweb_gov_verified_count' ) && directoryweb_gov_verified_count() ? '<label class="directoryweb-checkbox directoryweb-dir-check"><input type="checkbox" name="gov" value="1"' . checked( $gov, true, false ) . '> Verified only</label>' : '' );
 
 	// Active filter chips (WPBDP / modern directory faceted search standard)
 	$active_chips = array();
@@ -709,11 +709,11 @@ function directoryweb_directory_filter( $type = '' ) {
 			$chips_html .= '<span class="directoryweb-dir-active-chip">'
 				. '<span class="directoryweb-dir-active-text">' . esc_html( $c['label'] ) . '</span>'
 				. '<a href="' . esc_url( $c['url'] ) . '" class="directoryweb-dir-active-remove" aria-label="' . esc_attr( 'Remove filter ' . $c['label'] ) . '">'
-				. '<span class="kit-ico kit-ico--x" aria-hidden="true"></span>'
+				. '' . directoryweb_icon( 'x' ) . ''
 				. '</a></span>';
 		}
 		$chips_html .= '</div>'
-			. '<a href="' . esc_url( $hub_url ) . '" class="kit-btn kit-btn--ghost kit-btn--xs directoryweb-dir-active-clear">Clear all</a>'
+			. '<a href="' . esc_url( $hub_url ) . '" class="directoryweb-btn directoryweb-btn--ghost directoryweb-btn--xs directoryweb-dir-active-clear">Clear all</a>'
 			. '</div>';
 	}
 
@@ -722,19 +722,19 @@ function directoryweb_directory_filter( $type = '' ) {
 	// sheet, kit.js), applied only with "Apply filters". On phones Filters and Near me share one row under the search
 	// (owner's Directory mobile spec, 14 Nov 2026); Near me there opens the toolbar's Near me (aw.js), and shows only
 	// where that toolbar is on the page. Without JavaScript the filters stay inline at every width.
-	return '<form class="directoryweb-dir-search kit-section-search" role="search" method="get" action="' . esc_url( directoryweb_hub_url() ) . '">'
+	return '<form class="directoryweb-dir-search directoryweb-section-search" role="search" method="get" action="' . esc_url( directoryweb_hub_url() ) . '">'
 		. '<div class="directoryweb-dir-row">' . $shared['q']
-		. '<div class="directoryweb-dir-submit"><button type="submit" class="kit-btn kit-btn--ico-search">Search</button></div></div>'
-		. '<div class="directoryweb-dir-actions"><details class="kit-filter-sheet directoryweb-dir-sheet" open><summary class="directoryweb-dir-sheet-open"><span class="kit-ico kit-ico--sliders" aria-hidden="true"></span>Filters' . ( $n_active ? ' (' . (int) $n_active . ')' : '' ) . '</summary>'
-		. '<div class="kit-filters directoryweb-dir-filters" role="group" aria-labelledby="directoryweb-dir-sheet-h">'
-		. '<div class="directoryweb-dir-sheet-head"><p class="directoryweb-dir-sheet-title" id="directoryweb-dir-sheet-h">Filters</p><button type="button" class="directoryweb-dir-sheet-x" data-directoryweb-sheet-close aria-label="Close filters"><span class="kit-ico kit-ico--x" aria-hidden="true"></span></button><p class="screen-reader-text" role="status" data-directoryweb-sheet-status></p></div>'
+		. '<div class="directoryweb-dir-submit"><button type="submit" class="directoryweb-btn">' . directoryweb_icon( 'search' ) . 'Search</button></div></div>'
+		. '<div class="directoryweb-dir-actions"><details class="directoryweb-filter-sheet directoryweb-dir-sheet" open><summary class="directoryweb-dir-sheet-open">' . directoryweb_icon( 'sliders' ) . 'Filters' . ( $n_active ? ' (' . (int) $n_active . ')' : '' ) . '</summary>'
+		. '<div class="directoryweb-filters directoryweb-dir-filters" role="group" aria-labelledby="directoryweb-dir-sheet-h">'
+		. '<div class="directoryweb-dir-sheet-head"><p class="directoryweb-dir-sheet-title" id="directoryweb-dir-sheet-h">Filters</p><button type="button" class="directoryweb-dir-sheet-x" data-directoryweb-sheet-close aria-label="Close filters">' . directoryweb_icon( 'x' ) . '</button><p class="screen-reader-text" role="status" data-directoryweb-sheet-status></p></div>'
 		. '<div class="directoryweb-dir-selects">' . $shared['state']
 		. $field( 'directoryweb-dir-district', 'District', '<select id="directoryweb-dir-district" name="district"' . ( $state ? '' : ' disabled' ) . '>' . $d_opts . '</select>', 'district' )
 		. $field( 'directoryweb-dir-type', 'Type', '<select id="directoryweb-dir-type" name="tag[]">' . $t_opts . '</select>', 'type' )
 		. $service . '</div>'
 		. ( $checks ? '<fieldset class="directoryweb-dir-checks"><legend class="screen-reader-text">Show only</legend>' . $checks . '</fieldset>' : '' )
-		. '<div class="kit-filter-sheet-actions"><a class="kit-btn kit-btn--secondary kit-btn--label" href="' . esc_url( directoryweb_hub_url() ) . '" data-directoryweb-sheet-reset>Reset</a><button type="submit" class="kit-btn">Apply filters</button></div>'
-		. '</div></details><button type="button" class="kit-btn kit-btn--secondary kit-btn--ico-map-pin directoryweb-near-proxy" aria-controls="directoryweb-near" hidden>Near me</button></div>' // a sheet before the first paint on phones (no layout shift)
+		. '<div class="directoryweb-filter-sheet-actions"><a class="directoryweb-btn directoryweb-btn--secondary directoryweb-btn--label" href="' . esc_url( directoryweb_hub_url() ) . '" data-directoryweb-sheet-reset>Reset</a><button type="submit" class="directoryweb-btn">Apply filters</button></div>'
+		. '</div></details><button type="button" class="directoryweb-btn directoryweb-btn--secondary directoryweb-near-proxy" aria-controls="directoryweb-near" hidden>' . directoryweb_icon( 'map-pin' ) . 'Near me</button></div>' // a sheet before the first paint on phones (no layout shift)
 		. '<input type="hidden" name="directoryweb_filter" value="1">'
 		. '</form>'
 		. $chips_html;

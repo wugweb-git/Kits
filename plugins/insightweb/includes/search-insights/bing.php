@@ -1,6 +1,6 @@
 <?php
 /**
- * Bing Webmaster (owner, 31 Oct 2026), free JSON API, monthly on the 2nd at 07:40 IST. Only with
+ * Bing Webmaster (owner, 31 Oct 2026), free JSON API, monthly on the 2nd at 07:40 site time. Only with
  * INSIGHTWEB_BING_WEBMASTER_KEY under InsightWeb → Settings → Keys or in wp-config.php (the Webmaster API key, not an IndexNow key); without it nothing runs and the
  * source is not listed. The key is never logged or shown.
  *
@@ -396,7 +396,7 @@ function insightweb_si_bing_run( array $args = array() ): array {
 }
 add_action( INSIGHTWEB_SI_BING_CRON, fn() => get_option( 'insightweb_off' ) || ! insightweb_si_bing_on() ? null : insightweb_si_bing_run() );
 
-/** Next 2nd of the month at 07:40 IST (site time). */
+/** Next 2nd of the month at 07:40 site time (site time). */
 function insightweb_si_bing_next(): int {
 	$tz   = wp_timezone();
 	$next = ( new DateTimeImmutable( 'first day of this month 07:40', $tz ) )->modify( '+1 day' );

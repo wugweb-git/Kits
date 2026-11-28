@@ -53,6 +53,20 @@ function sourceweb_favicon_url( $host ) {
 }
 
 /**
+ * The plugin's own small front-end stylesheet (assets/css/sourceweb-front.css): loaded only where the plugin prints its
+ * source row or card date, so a page without them gets nothing extra. It needs no theme and no other plugin.
+ */
+function sourceweb_front_style(): void {
+	if ( ! defined( 'SOURCEWEB_FILE' ) ) {
+		return;
+	}
+	if ( ! wp_style_is( 'sourceweb-front', 'registered' ) ) {
+		wp_register_style( 'sourceweb-front', plugins_url( 'assets/css/sourceweb-front.css', SOURCEWEB_FILE ), array(), defined( 'SOURCEWEB_VERSION' ) ? SOURCEWEB_VERSION : false );
+	}
+	wp_enqueue_style( 'sourceweb-front' ); // enqueued while the page is drawn, it prints with the footer styles
+}
+
+/**
  * Source row: favicon + publisher.
  *
  * @param int  $id   Post ID.
@@ -64,16 +78,17 @@ function sourceweb_source_row_html( $id, $link = false ) {
 	if ( '' === $name ) {
 		return '';
 	}
+	sourceweb_front_style();
 	$icon = $host ? sourceweb_favicon_url( $host ) : '';
 	$mark = $icon
-		? '<img class="kit-src-icon sourceweb-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' // the name is printed beside it (kit-src-name), so the icon is decorative
-		: '<span class="kit-src-icon kit-src-icon--letter sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
+		? '<img class="sourceweb-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' // the name is printed beside it (sourceweb-src-name), so the icon is decorative
+		: '<span class="sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
 	$url  = (string) sourceweb_source_meta( $id, 'url' );
-	$text = '<span class="kit-src-name sourceweb-src-name">' . esc_html( $name ) . '</span>';
+	$text = '<span class="sourceweb-src-name">' . esc_html( $name ) . '</span>';
 	if ( $link && $url ) {
-		return '<p class="kit-src kit-src--link sourceweb-src sourceweb-src--link"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener nofollow">' . $mark . $text . '</a></p>';
+		return '<p class="sourceweb-src sourceweb-src--link"><a href="' . esc_url( $url ) . '" target="_blank" rel="noopener nofollow">' . $mark . $text . '</a></p>';
 	}
-	return '<p class="kit-src sourceweb-src">' . $mark . $text . '</p>';
+	return '<p class="sourceweb-src">' . $mark . $text . '</p>';
 }
 
 add_shortcode(
@@ -128,7 +143,8 @@ add_filter(
 		if ( ! $id || sourceweb_news_type() !== get_post_type( $id ) || ( is_singular() && get_queried_object_id() === $id ) ) {
 			return $html;
 		}
-		return '<div class="wp-block-post-date kit-meta-item kit-meta-item--time sourceweb-card-time">' . sourceweb_rel_time_html( $id ) . '</div>';
+		sourceweb_front_style();
+		return '<div class="wp-block-post-date sourceweb-card-time">' . sourceweb_rel_time_html( $id ) . '</div>';
 	},
 	20,
 	3

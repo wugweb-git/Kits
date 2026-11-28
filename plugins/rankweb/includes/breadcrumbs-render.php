@@ -68,14 +68,15 @@ function rankweb_breadcrumbs_html() {
 	$last = count( $trail ) - 1;
 	$here = is_singular() ? (string) get_permalink( get_queried_object_id() ) : '';
 	$self = ! $here || untrailingslashit( $trail[ $last ][1] ) === untrailingslashit( $here ); // News and Library end at the category, a link.
-	$html = '<nav class="kit-crumbs" aria-label="Breadcrumb"><ol>';
+	rankweb_front_style();
+	$html = '<nav class="rankweb-crumbs" aria-label="Breadcrumb"><ol>';
 	foreach ( $trail as $i => $c ) {
 		if ( $last > 3 && $i > 0 && $i < $last - 1 ) { // longer than Home + 2 levels: the middle folds into "…" (schema keeps the full trail).
-			$html .= 1 === $i ? '<li class="kit-crumbs-more"><span aria-hidden="true">…</span><span class="screen-reader-text">' . esc_html( implode( ', ', array_map( fn( $x ) => wp_strip_all_tags( $x[0] ), array_slice( $trail, 1, $last - 2 ) ) ) ) . '</span></li>' : '';
+			$html .= 1 === $i ? '<li class="rankweb-crumbs-more"><span aria-hidden="true">…</span><span class="screen-reader-text">' . esc_html( implode( ', ', array_map( fn( $x ) => wp_strip_all_tags( $x[0] ), array_slice( $trail, 1, $last - 2 ) ) ) ) . '</span></li>' : '';
 			continue;
 		}
 		if ( 0 === $i && $i !== $last ) { // Home is an icon.
-			$html .= '<li class="kit-crumbs-home"><a href="' . esc_url( $c[1] ) . '" aria-label="Home"><span class="kit-ico kit-ico--home" aria-hidden="true"></span></a></li>';
+			$html .= '<li class="rankweb-crumbs-home"><a href="' . esc_url( $c[1] ) . '" aria-label="Home">' . rankweb_icon( 'home' ) . '</a></li>';
 			continue;
 		}
 		$html .= $i === $last && $self
@@ -129,11 +130,11 @@ function rankweb_breadcrumbs_prepend( $html ) {
 function rankweb_breadcrumbs_block() {
 	global $post;
 	if ( defined( 'REST_REQUEST' ) && REST_REQUEST && $post ) {
-		$trail = '<li class="kit-crumbs-home"><a href="' . esc_url( home_url( '/' ) ) . '" aria-label="Home"><span class="kit-ico kit-ico--home" aria-hidden="true"></span></a></li>';
+		$trail = '<li class="rankweb-crumbs-home"><a href="' . esc_url( home_url( '/' ) ) . '" aria-label="Home">' . rankweb_icon( 'home' ) . '</a></li>';
 		foreach ( array_reverse( get_post_ancestors( $post ) ) as $a ) {
 			$trail .= '<li><a href="' . esc_url( get_permalink( $a ) ) . '">' . esc_html( get_the_title( $a ) ) . '</a></li>';
 		}
-		return '<nav class="kit-crumbs" aria-label="Breadcrumb"><ol>' . $trail . '<li><span aria-current="page">' . esc_html( get_the_title( $post ) ) . '</span></li></ol></nav>';
+		return '<nav class="rankweb-crumbs" aria-label="Breadcrumb"><ol>' . $trail . '<li><span aria-current="page">' . esc_html( get_the_title( $post ) ) . '</span></li></ol></nav>';
 	}
 	return rankweb_breadcrumbs_claim();
 }

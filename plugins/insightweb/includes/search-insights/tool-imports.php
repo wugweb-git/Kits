@@ -8,7 +8,7 @@
  * - A term that is one of our keywords stores the tool's figure on that keyword (period month, d = first of the month;
  *   OpenSEO's 12-month trend one row per month). Importing the same month again replaces it.
  * - A term that is not a keyword yet goes to Rising (source = the tool), never into the keyword table, with the figure
- *   as its note. English only, as for the other Rising sources.
+ *   as its note.
  * - Seeds for the tools: a list on Settings (option insightweb_si_tool_seeds), also given to the workers' GET as tool_seeds.
  * - Each import is a run in the run log (Rising source rising_<tool>), listed once the tool has sent something.
  * - No email, nothing fetched from the tools here, no keys stored.

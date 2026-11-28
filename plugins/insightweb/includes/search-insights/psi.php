@@ -1,6 +1,6 @@
 <?php
 /**
- * PageSpeed (plan §5.1): mobile and desktop for the key pages and every campaign page, weekly on Sunday 06:00 IST, through Site Kit's
+ * PageSpeed (plan §5.1): mobile and desktop for the key pages and every campaign page, weekly on Sunday 06:00 site time, through Site Kit's
  * pagespeed-insights module as its owner; when the module can't be used (no owner, not connected), the public PageSpeed
  * API directly, with the free INSIGHTWEB_PSI_KEY (InsightWeb → Settings → Keys or wp-config.php) when set (keyless calls have a small shared quota). One PageSpeed call can take 10–40 seconds, so the 32 calls run as a queue: a few per cron run, the next run
  * five minutes later, until the queue is empty.

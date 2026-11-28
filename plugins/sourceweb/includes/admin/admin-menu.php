@@ -6,8 +6,8 @@
  * Plugins → SourceWeb (one item since 11 Nov 2026) opens the Overview (this file). Its screens, at the same addresses
  * as before and shown as tabs on each: Overview, To review (review-queue.php), Enrichment review (enrichment-admin.php),
  * then one per screen of the Sourcing page (admin.php?page=sourceweb-sourcing&tab=…, sourcing-policy.php sourceweb_sourcing_page): the
- * settings screens (Sources, Keywords, Rules, AI models), the reports and jobs (Workers, Rejected, Relay log, Change
- * log), and Settings. Every screen is a plain WordPress admin page (sourceweb-ui.php). The order and the addresses are in
+ * settings screens (Sources, Keywords, Rules, AI models), the reports and jobs (Workers, Logs: Rejected, Relay log and
+ * Change log as its views), and Settings. Every screen is a plain WordPress admin page (sourceweb-ui.php). The order and the addresses are in
  * menu-model.php. Until 25 Oct 2026 the screens were Settings → Sourcing (tabs), Inbox → To review and
  * Directory → Enrichment review.
  *
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The Sourcing page's tabs in menu order: slug => [label]. Sources, Keywords and the Change log are here; every other
+ * The Sourcing page's tabs in menu order: slug => [label]. Sources, Keywords and Logs are here; every other
  * tab comes from the sourceweb_sourcing_tabs filter.
  *
  * @return array
@@ -32,7 +32,7 @@ function sourceweb_sourcing_tabs() {
 	$all = array(
 		'sources'  => array( 'Sources' ),
 		'keywords' => array( 'Keywords' ),
-	) + (array) apply_filters( 'sourceweb_sourcing_tabs', array() ) + array( 'log' => array( 'Change log' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core or another plugin
+	) + (array) apply_filters( 'sourceweb_sourcing_tabs', array() ) + array( SOURCEWEB_SRC_LOGS_TAB => array( 'Logs' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core or another plugin
 	$out = array();
 	foreach ( array_keys( sourceweb_src_menu_order( array_map( fn( $t ) => (string) $t[0], $all ) ) ) as $k ) {
 		$out[ $k ] = $all[ $k ];

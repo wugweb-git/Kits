@@ -321,22 +321,9 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 		if ( '' === $r['label'] ) {
 			$r['label'] = sourceweb_kw_new_label( $r['spellings'] );
 		}
-		if ( '' === $r['lang'] ) {
-			$r['lang'] = insightweb_si_lang( $r['label'] );
-		}
+		$r['lang'] = 'en';
 		$want = (int) $r['want'];
-		if ( 'en' !== $r['lang'] && ( $want & SOURCEWEB_KW_WORKER_ROLES ) ) {
-			foreach ( (array) ( $r['src']['lists'] ?? array() ) as $list => $places ) {
-				foreach ( $places as $p ) {
-					$other[] = array( $list, $p[1], $r['lang'] );
-				}
-			}
-			$want &= ~SOURCEWEB_KW_WORKER_ROLES;
-		}
-		if ( 'en' !== $r['lang'] ) {
-			$r['roles'] &= ~SOURCEWEB_KW_WORKER_ROLES; // e.g. Include set on a non-English word by Search Insights' daily sync before phase 2
-		}
-		list( $roles, $why ) = insightweb_kw_roles_check( $r['roles'], $want, 0, $r['lang'] );
+		list( $roles, $why ) = insightweb_kw_roles_check( $r['roles'], $want, 0 );
 		if ( '' !== $why ) {
 			$conflicts[] = $r['label'] . ': ' . $why;
 		}

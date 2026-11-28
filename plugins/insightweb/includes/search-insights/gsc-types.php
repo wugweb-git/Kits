@@ -2,10 +2,10 @@
 /**
  * Search Console beyond web search (3 Nov 2026), through Site Kit's own Google client (no new key):
  *
- * - Discover and Google News, daily at 07:15 IST: clicks and impressions per page for the last 3 days Search Console
+ * - Discover and Google News, daily at 07:15 site time: clicks and impressions per page for the last 3 days Search Console
  *   has (each day replaced). Rows in obs: src gsc-types (not gsc: the daily Search Console run
  *   replaces every gsc row of the days it reads), metric discover or gnews, period day, page = path.
- * - URL Inspection, daily from 07:40 IST: up to INSIGHTWEB_SI_INSPECT_CAP pages a day (Google allows 2,000 a day per site),
+ * - URL Inspection, daily from 07:40 site time: up to INSIGHTWEB_SI_INSPECT_CAP pages a day (Google allows 2,000 a day per site),
  *   never-checked pages first, then pages not indexed, then the oldest checks. A few calls per cron step, the next
  *   step five minutes later. A refused call (HTTP 403 or 429) stops it for the day. Rows in obs: src inspect, metric
  *   index, period state, d 2000-01-01 (one row per page, replaced at each check), value 1 indexed / 0 not, txt = Google's

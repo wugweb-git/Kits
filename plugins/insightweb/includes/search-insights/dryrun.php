@@ -39,7 +39,6 @@ function insightweb_si_dry_report( string $day ): array {
 			$rec[ $norm ] = array(
 				'label'    => $label,
 				'roles'    => insightweb_si_is_brand( $label ) ? INSIGHTWEB_SI_ROLE_BRAND : 0,
-				'lang'     => insightweb_si_lang( $label ),
 				'trends'   => null,
 				'live'     => null,
 				'owners'   => array(),
@@ -250,7 +249,6 @@ function insightweb_si_dry_report( string $day ): array {
 	// Decide every record with the daily calculation's rule.
 	$views = array_fill_keys( array( 'all', 'P1', 'P2', 'P3', 'gap', 'conflict', 'quick', 'notranked', 'entity' ), 0 );
 	$roles = array_fill_keys( array_keys( insightweb_si_roles() ), 0 );
-	$langs = array();
 	$quick = array();
 	$brand = array();
 	$acts  = array();
@@ -274,7 +272,6 @@ function insightweb_si_dry_report( string $day ): array {
 		foreach ( array_keys( $roles ) as $bit ) {
 			$roles[ $bit ] += ( $r['roles'] & $bit ) ? 1 : 0;
 		}
-		$langs[ $r['lang'] ] = ( $langs[ $r['lang'] ] ?? 0 ) + 1;
 		if ( $d['action'] ) {
 			$acts[ $d['action'] ] = ( $acts[ $d['action'] ] ?? 0 ) + 1;
 		}
@@ -323,7 +320,6 @@ function insightweb_si_dry_report( string $day ): array {
 		'Keywords' => array(
 			'views'     => $views,
 			'roles'     => $role_names,
-			'languages' => $langs,
 			'actions'   => $acts,
 		),
 		'Content gaps' => array(

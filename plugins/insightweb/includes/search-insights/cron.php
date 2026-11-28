@@ -1,6 +1,6 @@
 <?php
 /**
- * Schedule (plan §6, IST): the daily run at 07:10 (after the Search demand refresh at 07:00) and the rollup at 23:30.
+ * Schedule (plan §6, site time): the daily run at 07:10 (after the Search demand refresh at 07:00) and the rollup at 23:30.
  * Each step records its own result in the run log, so one failure never hides the others.
  *
  * @package insightweb

@@ -34,7 +34,7 @@ function insightweb_si_table( string $name ): string {
 	return $wpdb->prefix . 'insightweb_' . $name;
 }
 
-/** Current time in MySQL format, site time zone (IST). */
+/** Current time in MySQL format, site time zone. */
 function insightweb_si_now(): string {
 	return current_time( 'mysql' );
 }
@@ -45,7 +45,6 @@ function insightweb_si_roles(): array {
 		INSIGHTWEB_SI_ROLE_TRACKED  => __( 'Tracked', 'insightweb' ),
 		INSIGHTWEB_SI_ROLE_FOCUS    => __( 'Focus keyphrase', 'insightweb' ),
 		INSIGHTWEB_SI_ROLE_SOURCING => __( 'Include', 'insightweb' ),
-		INSIGHTWEB_KW_ROLE_ANIMAL   => __( 'Anchor topic', 'insightweb' ),
 		INSIGHTWEB_KW_ROLE_CONTEXT  => __( 'Context', 'insightweb' ),
 		INSIGHTWEB_KW_ROLE_EXCLUDE  => __( 'Exclude', 'insightweb' ),
 		INSIGHTWEB_KW_ROLE_SEARCH   => __( 'Search', 'insightweb' ),
@@ -76,7 +75,6 @@ function insightweb_kw_install(): void {
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 		norm varchar(191) NOT NULL,
 		label varchar(255) NOT NULL DEFAULT '',
-		lang varchar(8) NOT NULL DEFAULT 'en',
 		group_id bigint(20) unsigned NOT NULL DEFAULT 0,
 		roles int(10) unsigned NOT NULL DEFAULT 0,
 		topic varchar(100) NOT NULL DEFAULT '',
@@ -156,15 +154,14 @@ function insightweb_kw_decode( $r ) {
  * Records with any of these roles (all records for 0), each with its category and section maps.
  *
  * @param int  $mask    Role bits (0: every record; careful, about 4,700).
- * @param bool $en_only Only lang = en.
  * @return array[] id => record.
  */
-function insightweb_kw_rows( $mask = INSIGHTWEB_KW_OWNER_ROLES, $en_only = false ) {
+function insightweb_kw_rows( $mask = INSIGHTWEB_KW_OWNER_ROLES ) {
 	global $wpdb;
 	$k    = insightweb_si_table( 'keywords' );
 	$args = $mask ? array( $k, (int) $mask ) : array( $k );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- fixed SQL; placeholders match $args.
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, norm, label, lang, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE 1=1' . ( $mask ? ' AND roles & %d' : '' ) . ( $en_only ? " AND lang = 'en'" : '' ) . ' ORDER BY id', $args ), ARRAY_A );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, norm, label, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE 1=1' . ( $mask ? ' AND roles & %d' : '' ) . ' ORDER BY id', $args ), ARRAY_A );
 	return insightweb_kw_attach_maps( $rows );
 }
 
@@ -199,7 +196,7 @@ function insightweb_kw_attach_maps( array $rows ) {
 function insightweb_kw_get( $id ) {
 	global $wpdb;
 	$k = insightweb_si_table( 'keywords' );
-	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT id, norm, label, lang, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE id = %d', $k, (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT id, norm, label, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE id = %d', $k, (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	if ( ! $r ) {
 		return null;
 	}
@@ -265,7 +262,6 @@ function insightweb_kw_create( $label, array $fields = array() ) {
 	$row = array(
 		'norm'    => $norm,
 		'label'   => mb_substr( $label, 0, 255 ),
-		'lang'    => isset( $fields['lang'] ) ? (string) $fields['lang'] : insightweb_si_lang( $label ),
 		'roles'   => insightweb_si_is_brand( $label ) ? INSIGHTWEB_SI_ROLE_BRAND : 0,
 		'created' => $now,
 		'updated' => $now,
@@ -292,8 +288,7 @@ function insightweb_kw_create( $label, array $fields = array() ) {
 }
 
 /**
- * Set roles on a record: the one role setter (owner, 25 Oct 2026). Refuses Sourcing and Press roles on a record that is
- * not English, and Include with Exclude (insightweb_kw_roles_check()).
+ * Set roles on a record: the one role setter (owner, 25 Oct 2026). Refuses Include with Exclude (insightweb_kw_roles_check()).
  *
  * @param int $id     Record id.
  * @param int $add    Bits to add.
@@ -303,11 +298,11 @@ function insightweb_kw_create( $label, array $fields = array() ) {
 function insightweb_kw_set_roles( $id, $add, $remove = 0 ) {
 	global $wpdb;
 	$k   = insightweb_si_table( 'keywords' );
-	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT roles, lang FROM %i WHERE id = %d', $k, (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT roles FROM %i WHERE id = %d', $k, (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	if ( ! $row ) {
 		return new WP_Error( 'insightweb_kw_missing', 'No such keyword.' );
 	}
-	list( $new, $why ) = insightweb_kw_roles_check( (int) $row->roles, (int) $add, (int) $remove, (string) $row->lang );
+	list( $new, $why ) = insightweb_kw_roles_check( (int) $row->roles, (int) $add, (int) $remove );
 	if ( '' !== $why ) {
 		return new WP_Error( 'insightweb_kw_refused', $why );
 	}
@@ -319,11 +314,10 @@ function insightweb_kw_set_roles( $id, $add, $remove = 0 ) {
 }
 
 /**
- * Update a record's own columns (not roles: insightweb_kw_set_roles()). A language change that would leave Sourcing or Press
- * roles on a record that is not English is refused.
+ * Update a record's own columns (not roles: insightweb_kw_set_roles()).
  *
  * @param int   $id     Record id.
- * @param array $fields Any of label, lang, variants (list or lines), query, feed_id, search_on, dismissed, src_note.
+ * @param array $fields Any of label, variants (list or lines), query, feed_id, search_on, dismissed, src_note.
  * @return bool|WP_Error Whether anything was written.
  */
 function insightweb_kw_update( $id, array $fields ) {
@@ -333,12 +327,6 @@ function insightweb_kw_update( $id, array $fields ) {
 		return new WP_Error( 'insightweb_kw_missing', 'No such keyword.' );
 	}
 	$set = array();
-	if ( isset( $fields['lang'] ) && in_array( $fields['lang'], array( 'en', 'hi', 'hinglish' ), true ) && $fields['lang'] !== $cur['lang'] ) {
-		if ( 'en' !== $fields['lang'] && ( $cur['roles'] & INSIGHTWEB_KW_WORKER_ROLES ) ) {
-			return new WP_Error( 'insightweb_kw_refused', 'Remove its Sourcing and Press roles first: they are for English keywords only.' );
-		}
-		$set['lang'] = $fields['lang'];
-	}
 	if ( isset( $fields['variants'] ) ) {
 		$v = implode( "\n", insightweb_kw_variants_list( $fields['variants'] ) );
 		if ( $v !== implode( "\n", $cur['variants'] ) ) {

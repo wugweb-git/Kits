@@ -265,9 +265,9 @@ function directoryweb_block_org_details( $a, $id ) {
 	foreach ( array( 'directoryweb_maps_url' => array( 'map-pin', 'Directions' ), 'directoryweb_instagram' => array( 'instagram', 'Instagram' ), 'directoryweb_facebook' => array( 'facebook', 'Facebook' ), 'directoryweb_x' => array( 'x-brand', 'X' ), 'directoryweb_youtube' => array( 'youtube', 'YouTube' ), 'directoryweb_linkedin' => array( 'link', 'LinkedIn' ), 'directoryweb_volunteer_url' => array( 'name', 'Volunteer' ), 'directoryweb_adopt_url' => array( 'home', 'Adopt' ) ) as $k => $l ) {
 		if ( $m( $k ) ) {
 			$rel    = 'noopener' . ( $m( 'directoryweb_rel_nofollow' ) || get_post_meta( $id, 'directoryweb_sponsored', true ) ? ' nofollow sponsored' : '' );
-			$links .= '<a class="kit-btn kit-btn--secondary kit-btn--sm" href="' . esc_url( $m( $k ) ) . '" rel="' . esc_attr( $rel ) . '" data-act="' . esc_attr( substr( $k, 3 ) ) . '">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</a>'; // data-act: analytics (directoryweb-analytics.js)
+			$links .= '<a class="directoryweb-btn directoryweb-btn--secondary directoryweb-btn--sm" href="' . esc_url( $m( $k ) ) . '" rel="' . esc_attr( $rel ) . '" data-act="' . esc_attr( substr( $k, 3 ) ) . '">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</a>'; // data-act: analytics (directoryweb-analytics.js)
 		} elseif ( 'directoryweb_maps_url' === $k ) { // no map link yet: Directions stays, greyed out and not a link (owner, 15 Oct 2026)
-			$links .= '<span class="kit-btn kit-btn--secondary kit-btn--sm" aria-disabled="true" data-act="maps_url">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</span>';
+			$links .= '<span class="directoryweb-btn directoryweb-btn--secondary directoryweb-btn--sm" aria-disabled="true" data-act="maps_url">' . directoryweb_icon( $l[0] ) . esc_html( $l[1] ) . '</span>';
 		}
 	}
 	$photos = '';
@@ -316,7 +316,7 @@ function directoryweb_block_org_details( $a, $id ) {
 				$note = '<span class="directoryweb-org-fact-note">As stated by ' . esc_html( 'organisation' === $m( 'directoryweb_services_source' ) ? 'the organisation' : $m( 'directoryweb_services_source' ) ) . ( $m( 'directoryweb_services_on' ) ? ', ' . directoryweb_date( $m( 'directoryweb_services_on' ), null, 'directoryweb-date' ) : '' ) . '</span>';
 			}
 			$val = 'directoryweb_g_rating' === $k ? $m( 'directoryweb_g_rating' ) . ' out of 5' . ( $m( 'directoryweb_g_reviews' ) ? ' (' . number_format_i18n( (int) $m( 'directoryweb_g_reviews' ) ) . ' reviews)' : '' ) : ( 'directoryweb_area' === $k && $m( 'directoryweb_address' ) ? $m( 'directoryweb_address' ) : ( 'directoryweb_area' === $k && function_exists( 'directoryweb_listing_place' ) ? directoryweb_listing_location_text( $m( 'directoryweb_area' ), directoryweb_listing_place( $id ), $m( 'directoryweb_pincode' ) ) : $m( $k ) ) );
-			$shown  = 'directoryweb_services' === $k && $svc ? '<span class="kit-tags directoryweb-org-services">' . implode( '', array_map( fn( $n ) => '<span class="kit-tag kit-tag--type">' . esc_html( $n ) . '</span>', $svc ) ) . '</span>' : esc_html( $val );
+			$shown  = 'directoryweb_services' === $k && $svc ? '<span class="directoryweb-tags directoryweb-org-services">' . implode( '', array_map( fn( $n ) => '<span class="directoryweb-tag directoryweb-tag--type">' . esc_html( $n ) . '</span>', $svc ) ) . '</span>' : esc_html( $val );
 			$facts .= '<div class="directoryweb-org-fact"><dt><span class="directoryweb-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . $shown . $note . '</dd></div>';
 		} elseif ( isset( $na[ $k ] ) ) {
 			$facts .= '<div class="directoryweb-org-fact"><dt><span class="directoryweb-org-fact-ico">' . directoryweb_icon( $icons[ $k ] ) . '</span>' . esc_html( $label ) . '</dt><dd>' . $missing( $k ) . '</dd></div>';

@@ -71,11 +71,14 @@
 		b.addEventListener( 'click', function () { setView( b.getAttribute( 'data-view' ) ); } );
 	} );
 
-	/** A type icon (its kit-ico--type-{slug} CSS mask SVG, directoryweb-type-icons.css) drawn in a white disc, as a map image. */
+	/** A type icon (the inline SVG in .directoryweb-dir-icons) drawn in a white disc, as a map image. */
 	function iconImage( slug ) {
-		var span = document.querySelector( '.directoryweb-dir-icons .kit-ico--type-' + ( window.CSS && CSS.escape ? CSS.escape( slug ) : slug ) );
-		var css = span ? getComputedStyle( span ).getPropertyValue( '--i' ).trim() : '';
-		var m = css.match( /^url\(\s*"(.*)"\s*\)$/ ) || css.match( /^url\(\s*'(.*)'\s*\)$/ ) || css.match( /^url\((.*)\)$/ );
+		var span = document.querySelector( '.directoryweb-dir-icons .directoryweb-ico--type-' + ( window.CSS && CSS.escape ? CSS.escape( slug ) : slug ) );
+		var m = null;
+		if ( span && window.XMLSerializer ) {
+			var svg = new XMLSerializer().serializeToString( span ).replace( /currentColor/g, '#191919' ).replace( /width="[^"]*"/, 'width="32"' ).replace( /height="[^"]*"/, 'height="32"' );
+			m = [ '', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent( svg ) ];
+		}
 		return new Promise( function ( ok ) {
 			var size = 64;
 			var c = document.createElement( 'canvas' );

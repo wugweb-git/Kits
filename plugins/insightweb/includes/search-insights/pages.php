@@ -179,7 +179,7 @@ add_action(
 
 /**
  * A GA4 landing path as the Pages tab keys it (12 Nov 2026): GA4 reports landing pages without the trailing slash
- * (/campaigns/lab-animals-rules-2026), the site's addresses have one, so only / matched and every other page showed
+ * (/campaigns/some-campaign-2026), the site's addresses have one, so only / matched and every other page showed
  * no organic, AI or referral sessions. Paths with a file extension (.pdf, .xml) stay as they are.
  *
  * @param string $path Stored GA4 landing path.

@@ -3,7 +3,7 @@
  * Crawler access (owner, 31 Oct 2026; Search Insights step 3). On 26 Oct an SEO tool's crawler got no answer on 17 of 20
  * pages, while the same pages answered 200 from the owner's Mac and from the server. Two weekly checks:
  * - inside: this server asks the home page and five sample pages (a Directory listing, a News item, a Library item, a
- *   Resources guide, an Opportunity) with each search and AI crawler's user agent (Monday 08:45 IST). A request from the
+ *   Resources guide, an Opportunity) with each search and AI crawler's user agent (Monday 08:45 site time). A request from the
  *   server to itself does not show blocks that depend on the caller's address, so it only catches user-agent rules;
  * - outside: the workers job crawl-check.yml asks the same pages from a GitHub runner (an outside data-centre address),
  *   plus a 20-page burst, and posts here (insightweb/v1/search-insights/crawl, the ingest user's application password).

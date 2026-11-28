@@ -2,11 +2,10 @@
 /**
  * Bing Webmaster beyond searches and links (3 Nov 2026), with the same free key as bing.php:
  *
- * - Crawl, weekly on Monday 06:45 IST: GetCrawlStats (one row a day: pages crawled, crawl errors, pages in Bing's index,
+ * - Crawl, weekly on Monday 06:45 site time: GetCrawlStats (one row a day: pages crawled, crawl errors, pages in Bing's index,
  *   4xx and 5xx answers, blocked by robots.txt) into obs src bing, period day, metrics crawl-pages, crawl-errors,
  *   in-index, code-4xx, code-5xx, robots-blocked; GetCrawlIssues counted in the run log.
- * - Keyword stats, monthly on the 1st at 07:00 IST: GetKeywordStats (Bing's weekly searches across all sites, India,
- *   English) for the P1 and quick-win keywords, at most INSIGHTWEB_SI_BING_KW a run, into obs src bing, period week, metric
+ * - Keyword stats, monthly on the 1st at 07:00 site time: GetKeywordStats (Bing's weekly searches across all sites, in the site's market) for the P1 and quick-win keywords, at most INSIGHTWEB_SI_BING_KW a run, into obs src bing, period week, metric
  *   kw-volume (value = Impressions, txt = broad impressions), kw_id set. Only the last 12 weeks are kept.
  *
  * @package insightweb
@@ -118,7 +117,7 @@ add_action( INSIGHTWEB_SI_BING_CRAWL_CRON, fn() => insightweb_si_bing_crawl_run(
 /**
  * The market Bing keyword stats are asked for: country and language. Default: the site language (WordPress locale, such
  * as en_GB gives gb and en-GB; a locale with no country gives us and en-US). A site says otherwise with the filter
- * insightweb_si_bing_kw_market, returning array( 'country' => 'in', 'language' => 'en-IN' ); an empty or partial answer
+ * insightweb_si_bing_kw_market, returning array( 'country' => 'gb', 'language' => 'en-GB' ); an empty or partial answer
  * keeps the default for the missing part.
  *
  * @return array{country: string, language: string}
@@ -140,7 +139,7 @@ function insightweb_si_bing_kw_market(): array {
 }
 
 /**
- * The monthly keyword-volume run for the P1 and quick-win keywords (English only).
+ * The monthly keyword-volume run for the P1 and quick-win keywords.
  *
  * @param bool $dry Read, do not write.
  */

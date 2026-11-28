@@ -3,7 +3,7 @@
  * Search Insights, phase 3: rising terms (plan §3 `rising`, §5.3, §5.5, §7–8; owner, 24 Oct 2026).
  *
  * - REST route insightweb/v1/search-insights for the workers' search-insights job (the workers plugin's search-insights job), signed in as the ingest user (insightweb_si_api_allowed()):
- *   GET gives the job its lists (English keywords, topics, species, watchlists, seeds); POST takes one source's rising
+ *   GET gives the job its lists (keywords, topics, watchlists, seeds); POST takes one source's rising
  *   terms and figures and records that source's run (Trends trending now, Wikipedia, GDELT daily; autocomplete and
  *   Trends related queries weekly; Trends interest monthly).
  * - News spikes (counts across our own News items) were removed on 3 Nov 2026; their Noted rows stay as history.
@@ -12,7 +12,7 @@
  *   refused.
  *
  * Read-only towards everything else: it writes only wp_insightweb_rising and wp_insightweb_obs (never Rank Math or the Sourcing
- * lists). English only until phase 5. The Search Console part of Rising (new queries) stays off until 8 weeks of
+ * lists). The Search Console part of Rising (new queries) stays off until 8 weeks of
  * history (owner, 24 Oct 2026).
  *
  * Figures that belong to a term rather than a keyword record are stored in obs with page "#<source>:<norm>" (never a site
@@ -213,13 +213,6 @@ add_filter(
 	}
 );
 
-/** Topic words counted in the Sourcing spikes and sent to the worker's Trends filter (singular; plurals fold). None by default: a
- * site lists its own with the filter insightweb_si_species. */
-function insightweb_si_species(): array {
-	$list = array();
-	return array_values( array_unique( array_map( 'strval', (array) apply_filters( 'insightweb_si_species', $list ) ) ) );
-}
-
 /**
  * The market of the Rising worker (Google Trends trending now, related searches and interest; GDELT; the Google News
  * edition; autocomplete) and of the live position check. Default: the site language, from the WordPress locale (en_GB gives
@@ -266,16 +259,15 @@ function insightweb_si_rising_lists(): array {
 		$roles = (int) ( INSIGHTWEB_SI_ROLE_TRACKED | INSIGHTWEB_SI_ROLE_SOURCING | INSIGHTWEB_SI_ROLE_FOCUS );
 		$eff   = insightweb_si_eff_sql();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers and insightweb_si_eff_sql() (a fixed expression) only.
-		$keywords = $wpdb->get_col( $wpdb->prepare( "SELECT label FROM %i WHERE lang = 'en' AND entity = 0 AND roles & %d AND label NOT LIKE %s ORDER BY impr28 DESC, id LIMIT 3000", $k, $roles, '%{%' ) );
-		$topics   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' AND lang = 'en' ORDER BY topic", $k ) );
+		$keywords = $wpdb->get_col( $wpdb->prepare( "SELECT label FROM %i WHERE entity = 0 AND roles & %d AND label NOT LIKE %s ORDER BY impr28 DESC, id LIMIT 3000", $k, $roles, '%{%' ) );
+		$topics   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", $k ) );
 		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $eff is insightweb_si_eff_sql(), a fixed column expression.
-		$interest = $wpdb->get_col( $wpdb->prepare( "SELECT label FROM %i WHERE lang = 'en' AND entity = 0 AND roles & %d AND {$eff} IN ('P1', 'P2') AND label NOT LIKE %s ORDER BY {$eff}, impr28 DESC, id LIMIT 40", $k, INSIGHTWEB_SI_ROLE_TRACKED, '%{%' ) );
+		$interest = $wpdb->get_col( $wpdb->prepare( "SELECT label FROM %i WHERE entity = 0 AND roles & %d AND {$eff} IN ('P1', 'P2') AND label NOT LIKE %s ORDER BY {$eff}, impr28 DESC, id LIMIT 40", $k, INSIGHTWEB_SI_ROLE_TRACKED, '%{%' ) );
 		// phpcs:enable
 	}
 	$lists = array(
 		'keywords'       => array_values( array_filter( array_map( 'strval', (array) $keywords ), fn( $s ) => ! insightweb_si_is_brand( $s ) ) ),
 		'topics'         => array_values( array_map( 'strval', (array) $topics ) ),
-		'species'        => insightweb_si_species(),
 		'wikipedia'      => array(), // Canonical page titles: redirects count apart.
 		'gdelt'          => array(),
 		'autocomplete'   => array_values( array_unique( array_slice( (array) $interest, 0, 15 ) ) ),
@@ -306,7 +298,7 @@ function insightweb_si_rising_match( string $norm, string $term, bool $look_up_p
 	if ( null === $kw ) {
 		$kw = array();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, norm, page, action FROM %i WHERE entity = 0 AND lang = 'en'", $k ) ) as $r ) {
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, norm, page, action FROM %i WHERE entity = 0", $k ) ) as $r ) {
 			$kw[ (string) $r->norm ] = array( (int) $r->id, (string) $r->page, (string) $r->action );
 		}
 		uksort( $kw, fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) ); // Longest first: the most specific match wins.
@@ -370,9 +362,6 @@ function insightweb_si_rising_put( string $term, string $source, ?float $growth,
 	$norm = insightweb_si_norm( $term );
 	if ( '' === $norm || mb_strlen( $term ) > 255 ) {
 		return 'empty';
-	}
-	if ( 'en' !== insightweb_si_lang( $term ) ) {
-		return 'not-english'; // Hindi and Hinglish wait for phase 5 (owner, 24 Oct 2026).
 	}
 	$t   = insightweb_si_table( 'rising' );
 	$old = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE norm = %s', $t, $norm ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -513,7 +502,7 @@ function insightweb_si_rising_receive( array $body ): array {
 		$result                   = insightweb_si_rising_put( $term, $source, $g, $d, sanitize_text_field( (string) ( $r['note'] ?? '' ) ) );
 		$out['rising'][ $result ] = ( $out['rising'][ $result ] ?? 0 ) + 1;
 		if ( ! in_array( $result, array( 'created', 'updated' ), true ) ) {
-			$refused[] = array( $term, $result ); // not-english, empty or db-error
+			$refused[] = array( $term, $result ); // empty or db-error
 		}
 	}
 	$map = insightweb_si_kw_map();
@@ -622,7 +611,7 @@ function insightweb_si_rising_add_form(): void {
  * @param string $label Source label, such as X scan.
  * @param string $note  Note.
  * @param string $day   Date seen (Y-m-d), within the last 400 days.
- * @return string created, updated, or why it was not stored (where, day, not-english, empty, db-error).
+ * @return string created, updated, or why it was not stored (where, day, empty, db-error).
  */
 function insightweb_si_rising_add( string $term, string $where, string $label, string $note, string $day ): string {
 	$kinds = insightweb_si_rising_add_where();
@@ -703,7 +692,7 @@ add_action(
 	}
 );
 
-// News spikes ("In the news": species, states and laws frequent in our own News) were removed on 3 Nov 2026 (owner):
+// News spikes ("In the news": words frequent in our own News) were removed on 3 Nov 2026 (owner):
 // they measured our feed, not search demand. Their rows stay as history (Noted rows included); the old daily event is
 // cleared.
 add_action(
@@ -806,7 +795,6 @@ function insightweb_si_rising_tab(): void {
 			'day'         => __( 'the date seen must be today or within the last 400 days', 'insightweb' ),
 			'where'       => __( 'pick where it was seen', 'insightweb' ),
 			'empty'       => __( 'the term is empty or longer than 255 characters', 'insightweb' ),
-			'not-english' => __( 'only English terms are kept for now', 'insightweb' ),
 		);
 		$key = sanitize_key( wp_unslash( $_GET['not_added'] ) );
 		/* translators: %s: the reason. */

@@ -226,14 +226,7 @@ add_filter(
 	}
 );
 
-// Sourcing → Relay log. Each source's relay switch is on Sources.
-add_filter(
-	'sourceweb_sourcing_tabs',
-	function ( $tabs ) {
-		$tabs['relay-log'] = array( 'Relay log' );
-		return $tabs;
-	}
-);
+// Sourcing → Logs → Relay log (a view of the Logs tab). Each source's relay switch is on Sources.
 
 /*
  * The old Relay form posted to options.php (sourceweb_sources[_sourceweb_tab] = relay). A copy still open in another browser tab must

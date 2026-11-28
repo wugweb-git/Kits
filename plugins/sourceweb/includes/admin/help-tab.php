@@ -22,7 +22,7 @@ function sourceweb_src_help_tab( $screen ) {
 	if ( '' === $page || ! is_object( $screen ) ) {
 		return;
 	}
-	$ours = in_array( $page, array( 'sourceweb-review', 'sourceweb-enrich-review' ), true );
+	$ours = in_array( $page, array( 'sourceweb-review' ), true );
 	foreach ( array( 'sourceweb' ) as $start ) {
 		$ours = $ours || 0 === strpos( $page, $start );
 	}

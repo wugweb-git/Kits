@@ -1,6 +1,6 @@
 <?php
 /**
- * Phase 2 sources (plan §5.1, §5.2, §5.5): their entries in the run log and Site Health, their schedule (IST), how the
+ * Phase 2 sources (plan §5.1, §5.2, §5.5): their entries in the run log and Site Health, their schedule (site time), how the
  * rollup keeps their monthly values, and the redirect map that counts an old address as the page it redirects to.
  *
  * @package insightweb

@@ -47,7 +47,7 @@ function insightweb_si_searches_gaps(): array {
 }
 
 /**
- * Whether a keyword-map label written with alternatives ("supreme court stray dogs order/judgement") is covered: one
+ * Whether a keyword-map label written with alternatives ("court ruling order/judgement") is covered: one
  * of its phrases ("… order", "… judgement") is a keyword with a page of ours.
  *
  * @param string $label Keyword label.

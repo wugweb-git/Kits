@@ -12,7 +12,7 @@
  *   Only street, locality and PIN points are ranked (locality and PIN distances shown as "~N km"); listings placed
  *   only at their district's centre are never ranked: they follow as "In your district (location approximate)". The
  *   nearest district's Directory page is always offered.
- * - REST: GET /aw/v1/dir-points (filtered points for the map), GET /aw/v1/dir-near (nearest listings). Both read one
+ * - REST: GET /directoryweb/v1/dir-points (filtered points for the map), GET /directoryweb/v1/dir-near (nearest listings). Both read one
  *   cached list of every published listing's point (12 hours; cleared when a listing is saved or geocoded).
  * The map's text alternative is the list itself (the switch returns to it; the map says so).
  *
@@ -182,7 +182,7 @@ add_action(
 			'q'        => array( 'type' => 'string' ),
 		);
 		register_rest_route(
-			'aw/v1',
+			'directoryweb/v1',
 			'/dir-points',
 			array(
 				'methods'             => 'GET',
@@ -205,7 +205,7 @@ add_action(
 			)
 		);
 		register_rest_route(
-			'aw/v1',
+			'directoryweb/v1',
 			'/dir-near',
 			array(
 				'methods'             => 'GET',
@@ -222,7 +222,7 @@ add_action(
 	}
 );
 
-/** GET /aw/v1/dir-near: the nearest listings to a point or a PIN code. */
+/** GET /directoryweb/v1/dir-near: the nearest listings to a point or a PIN code. */
 function directoryweb_dir_near( WP_REST_Request $r ) {
 	$km     = in_array( (int) $r->get_param( 'km' ), array( 5, 10, 25, 50 ), true ) ? (int) $r->get_param( 'km' ) : 10;
 	$pin    = trim( sanitize_text_field( (string) $r->get_param( 'pin' ) ) );
@@ -337,11 +337,12 @@ function directoryweb_dir_view_filters() {
 
 /** The view controls in the Directory toolbar (directoryweb_block_result_head()): List / Map and Near me. */
 function directoryweb_dir_tools_html() {
+	directoryweb_front_style();
 	wp_enqueue_script( 'directoryweb-dir-map' );
 	wp_enqueue_style( 'directoryweb-dir-map' );
 	return '<div class="directoryweb-dir-tools" data-filters="' . esc_attr( wp_json_encode( (object) directoryweb_dir_view_filters() ) ) . '">'
-		. '<div class="kit-segment" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>'
-		. '<button type="button" class="kit-btn kit-btn--sm kit-btn--ghost kit-btn--ico-map-pin directoryweb-near-open" aria-expanded="false" aria-controls="directoryweb-near">Near me</button>'
+		. '<div class="directoryweb-segment" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="true">List</button><button type="button" data-view="map" aria-pressed="false">Map</button></div>'
+		. '<button type="button" class="directoryweb-btn directoryweb-btn--sm directoryweb-btn--ghost directoryweb-near-open" aria-expanded="false" aria-controls="directoryweb-near">' . directoryweb_icon( 'map-pin' ) . 'Near me</button>'
 		. '</div>';
 }
 
@@ -349,14 +350,13 @@ function directoryweb_dir_tools_html() {
 function directoryweb_dir_panels_html() {
 	$icons = ''; // one icon per type; dir-map.js reads each one's picture (--i) for the map's markers
 	foreach ( directoryweb_listing_type_slugs() as $slug ) {
-		directoryweb_use_style( 'directoryweb-type-icons' ); // the type pictures (directoryweb-type-icons.css)
-		$icons .= directoryweb_icon( 'type-' . $slug, 'kit-ico--type' ); // as Core's directoryweb_type_icon(): kit-ico--type keeps its 1em size, spacing and the text colour
+		$icons .= directoryweb_icon( 'type-' . $slug, 'directoryweb-ico--type' ); // one tag picture per type; dir-map.js draws it as the map marker
 	}
 	return '<section id="directoryweb-near" class="directoryweb-near" hidden aria-label="Near me">'
-		. '<form class="directoryweb-near-form"><button type="button" class="kit-btn directoryweb-near-locate">Use my location</button>'
+		. '<form class="directoryweb-near-form"><button type="button" class="directoryweb-btn directoryweb-near-locate">Use my location</button>'
 		. (string) apply_filters( 'directoryweb_near_code_input', '' )
 		. '<label class="screen-reader-text" for="directoryweb-near-km">Distance</label><select id="directoryweb-near-km" class="directoryweb-near-km"><option value="5">Within 5 km</option><option value="10" selected>Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option></select>'
-		. '<button type="submit" class="kit-btn kit-btn--brand">Find</button></form>'
+		. '<button type="submit" class="directoryweb-btn directoryweb-btn--brand">Find</button></form>'
 		. '<p class="directoryweb-near-note">Your location is used only to sort this list, in your browser and on this request; it is not stored.</p>'
 		. '<div class="directoryweb-near-results" role="status" aria-live="polite"></div></section>'
 		. '<section class="directoryweb-dir-map" hidden aria-label="Map"><p class="directoryweb-dir-map-note"></p><div class="directoryweb-dir-map-canvas" aria-hidden="true"></div></section>'
@@ -478,8 +478,8 @@ add_action(
 			'directoryweb-dir-map',
 			'awDirMap',
 			array(
-				'points' => rest_url( 'aw/v1/dir-points' ),
-				'near'   => rest_url( 'aw/v1/dir-near' ),
+				'points' => rest_url( 'directoryweb/v1/dir-points' ),
+				'near'   => rest_url( 'directoryweb/v1/dir-near' ),
 				'lib'    => plugin_dir_url( __DIR__ ) . DIRECTORYWEB_DIR_MAP_LIB, // loaded by dir-map.js only when the map opens
 				'style'  => DIRECTORYWEB_DIR_STYLE,
 				'text'   => directoryweb_map_text(),

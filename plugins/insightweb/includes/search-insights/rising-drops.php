@@ -2,7 +2,7 @@
 /**
  * Rising: what each source's latest run kept and dropped, and why (12 Nov 2026: Rising showed New (0) for days with no
  * way to see what the sources had seen). The workers send counts for their own filters (trending, kept, excluded) and
- * may send dropped: [ { term, filter } ]; terms the site itself refuses (not English, empty, no valid date) are
+ * may send dropped: [ { term, filter } ]; terms the site itself refuses (empty, no valid date) are
  * always recorded. Kept in the run log (insightweb_si_runs), at most INSIGHTWEB_SI_RISING_MAX_DROPPED terms per run. Loaded by
  * rising.php.
  *
@@ -42,17 +42,15 @@ function insightweb_si_rising_worker_dropped( $list ): array {
 /**
  * A dropped term's filter in plain words.
  *
- * @param string $why bad-row, not-english, empty, db-error, or worker:<filter>.
+ * @param string $why bad-row, empty, db-error, or worker:<filter>.
  */
 function insightweb_si_rising_drop_label( string $why ): string {
 	$words = array(
 		'bad-row'            => __( 'no date within the last 400 days, or not text (site)', 'insightweb' ),
-		'not-english'        => __( 'not English: other languages wait for a later phase', 'insightweb' ),
 		'empty'              => __( 'empty, or longer than 255 characters (site)', 'insightweb' ),
 		'db-error'           => __( 'could not be stored (database error)', 'insightweb' ),
-		'worker:exclude'     => __( 'has an exclude word, such as film, song or cricket (worker)', 'insightweb' ),
-		'worker:vocabulary'  => __( 'names none of our species, topics or keywords (worker)', 'insightweb' ),
-		'worker:not-english' => __( 'not English (worker)', 'insightweb' ),
+		'worker:exclude'     => __( 'has an exclude word, such as film or song (worker)', 'insightweb' ),
+		'worker:vocabulary'  => __( 'names none of our topics or keywords (worker)', 'insightweb' ),
 		'worker:old'         => __( 'older than the days asked for (worker)', 'insightweb' ),
 	);
 	/* translators: %s: the filter's name as the worker sent it. */
@@ -106,11 +104,11 @@ function insightweb_si_rising_drops_section(): void {
 		$why = array();
 		if ( null !== $c['worker_dropped'] ) {
 			/* translators: %s: terms. */
-			$why[] = sprintf( _n( '%s names none of our species, topics or keywords, or is not English or too old', '%s name none of our species, topics or keywords, or are not English or too old', (int) $c['worker_dropped'], 'insightweb' ), number_format_i18n( $c['worker_dropped'] ) );
+			$why[] = sprintf( _n( '%s names none of our topics or keywords, or is too old', '%s name none of our topics or keywords, or are too old', (int) $c['worker_dropped'], 'insightweb' ), number_format_i18n( $c['worker_dropped'] ) );
 		}
 		if ( $c['excluded'] ) {
 			/* translators: %s: terms. */
-			$why[] = sprintf( _n( '%s has an exclude word (film, song, cricket …)', '%s have an exclude word (film, song, cricket …)', (int) $c['excluded'], 'insightweb' ), number_format_i18n( $c['excluded'] ) );
+			$why[] = sprintf( _n( '%s has an exclude word (film, song …)', '%s have an exclude word (film, song …)', (int) $c['excluded'], 'insightweb' ), number_format_i18n( $c['excluded'] ) );
 		}
 		/* translators: 1: terms sent, 2: terms stored. */
 		$sent = sprintf( __( '%1$s sent, %2$s stored', 'insightweb' ), number_format_i18n( $c['sent'] ), number_format_i18n( $c['stored'] ) );

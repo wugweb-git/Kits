@@ -70,20 +70,86 @@ if ( ! function_exists( 'directoryweb_count' ) ) {
 	 * @return string
 	 */
 	function directoryweb_count( $n ) {
-		return '<span class="kit-count">' . esc_html( number_format_i18n( (int) $n ) ) . '</span>';
+		directoryweb_front_style();
+		return '<span class="directoryweb-count">' . esc_html( number_format_i18n( (int) $n ) ) . '</span>';
+	}
+}
+
+if ( ! function_exists( 'directoryweb_front_style' ) ) {
+	/**
+	 * Loads the plugin's own front-end stylesheet (buttons, tags, cards, fields, icons, filter sheet) on the page that
+	 * prints its markup. Safe to call many times, and a no-op in wp-admin and outside WordPress (tests, CLI).
+	 */
+	function directoryweb_front_style(): void {
+		if ( ! function_exists( 'wp_enqueue_style' ) || ( function_exists( 'is_admin' ) && is_admin() ) ) {
+			return;
+		}
+		$file = defined( 'DIRECTORYWEB_DIR' ) ? DIRECTORYWEB_DIR . 'assets/css/directoryweb-front.css' : '';
+		$ver  = ( defined( 'DIRECTORYWEB_VERSION' ) ? DIRECTORYWEB_VERSION : '1' ) . ( '' !== $file && is_readable( $file ) ? '-' . (string) filemtime( $file ) : '' );
+		if ( ! wp_style_is( 'directoryweb-front', 'registered' ) ) {
+			wp_register_style( 'directoryweb-front', defined( 'DIRECTORYWEB_FILE' ) ? plugins_url( 'assets/css/directoryweb-front.css', DIRECTORYWEB_FILE ) : '', array(), $ver );
+		}
+		wp_enqueue_style( 'directoryweb-front' );
+	}
+}
+
+if ( ! function_exists( 'directoryweb_icon_paths' ) ) {
+	/**
+	 * The plugin's own icon set: inner SVG markup (24x24 grid, 2px round strokes) by icon name. Static, trusted markup.
+	 *
+	 * @return array<string,string>
+	 */
+	function directoryweb_icon_paths(): array {
+		static $set = null;
+		if ( null === $set ) {
+			$tag = '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>';
+			$set = array(
+				'map-pin'        => '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+				'phone'          => '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/>',
+				'mail'           => '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+				'world'          => '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+				'calendar'       => '<path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+				'search'         => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+				'x'              => '<path d="M18 6 6 18M6 6l12 12"/>',
+				'check'          => '<path d="M20 6 9 17l-5-5"/>',
+				'clock'          => '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+				'arrow-right'    => '<path d="M5 12h14M12 5l7 7-7 7"/>',
+				'external-link'  => '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+				'sliders'        => '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+				'star'           => '<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+				'heart'          => '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>',
+				'name'           => '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+				'research'       => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+				'home'           => '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+				'alert'          => '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/>',
+				'link'           => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+				'instagram'      => '<rect width="20" height="20" x="2" y="2" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+				'facebook'       => '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+				'x-brand'        => '<path d="M4 4l16 16M20 4 4 20"/>',
+				'youtube'        => '<path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>',
+				'brand-whatsapp' => '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+				'tag'            => $tag,
+			);
+		}
+		return $set;
 	}
 }
 
 if ( ! function_exists( 'directoryweb_icon' ) ) {
 	/**
-	 * Renders an icon span.
+	 * Renders an inline SVG icon (decorative: aria-hidden). Unknown names, and every `type-*` name, get the generic tag icon.
 	 *
 	 * @param string $name  Icon name.
 	 * @param string $class Additional CSS classes.
 	 * @return string
 	 */
 	function directoryweb_icon( $name, $class = '' ) {
-		return '<span class="kit-ico kit-ico--' . esc_attr( $name ) . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '" aria-hidden="true"></span>';
+		directoryweb_front_style();
+		$name  = (string) $name;
+		$set   = directoryweb_icon_paths();
+		$inner = $set[ $name ] ?? $set['tag'];
+		$cls   = 'directoryweb-ico directoryweb-ico--' . preg_replace( '/[^a-z0-9_-]/i', '', $name ) . ( '' !== $class ? ' ' . esc_attr( $class ) : '' );
+		return '<svg class="' . $cls . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $inner . '</svg>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $inner is static markup from the table above.
 	}
 }
 
@@ -103,7 +169,7 @@ if ( ! function_exists( 'directoryweb_date' ) ) {
 			return '';
 		}
 		$fmt = null === $fmt ? (string) get_option( 'date_format', 'Y-m-d' ) : (string) $fmt;
-		return '<span class="kit-date' . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '">' . directoryweb_icon( 'calendar' ) . '<time datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '">' . esc_html( wp_date( $fmt, $ts ) ) . '</time></span>';
+		return '<span class="directoryweb-date' . ( '' !== $class && 'directoryweb-date' !== $class ? ' ' . esc_attr( $class ) : '' ) . '">' . directoryweb_icon( 'calendar' ) . '<time datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '">' . esc_html( wp_date( $fmt, $ts ) ) . '</time></span>';
 	}
 }
 

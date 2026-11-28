@@ -1,6 +1,6 @@
 <?php
 /**
- * To review, Enrichment review, Rejected, Relay log and Change log as
+ * To review, Enrichment review and Logs (Rejected, Relay log, Change log) as
  * plain WordPress admin screens drawn on the server. Keywords, Rules, Places and Workers are in
  * sourceweb-screens-config.php. Part one (Sources and AI models) is sourceweb-screens-basic.php.
  *
@@ -31,10 +31,62 @@ function sourceweb_scr_screens(): array {
 		'rules'      => array( 'sourceweb_scr_screen_rules', $src ),
 		'places'     => array( 'sourceweb_scr_screen_places', $src ),
 		'workers'    => array( 'sourceweb_scr_screen_workers', $src ),
-		'rejected'   => array( 'sourceweb_scr_screen_rejected', $src ),
-		'relay-log'  => array( 'sourceweb_scr_screen_relay', $src ),
-		'log'        => array( 'sourceweb_scr_screen_changes', $src ),
+		'logs'       => array( 'sourceweb_scr_screen_logs', $src ),
 	);
+}
+
+/**
+ * The views of the Logs screen: view => [ label, callback, capability ], in the order of the sub-navigation. The first is
+ * the one shown when the address names none.
+ *
+ * @return array<string, array{0: string, 1: callable, 2: string}>
+ */
+function sourceweb_scr_log_views(): array {
+	$src = defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options';
+	return array(
+		'rejected'  => array( __( 'Rejected', 'sourceweb' ), 'sourceweb_scr_screen_rejected', $src ),
+		'relay-log' => array( __( 'Relay log', 'sourceweb' ), 'sourceweb_scr_screen_relay', $src ),
+		'log'       => array( __( 'Change log', 'sourceweb' ), 'sourceweb_scr_screen_changes', $src ),
+	);
+}
+
+/**
+ * The view the address asks for (&view=…): one the person may open, else the first of those they may.
+ *
+ * @param array $views sourceweb_scr_log_views().
+ * @return string The view, or '' when they may open none.
+ */
+function sourceweb_scr_log_view( array $views ): string {
+	$ask = sanitize_key( wp_unslash( $_GET['view'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which view to show; nothing is saved here
+	if ( isset( $views[ $ask ] ) && current_user_can( $views[ $ask ][2] ) ) {
+		return $ask;
+	}
+	foreach ( $views as $k => $v ) {
+		if ( current_user_can( $v[2] ) ) {
+			return $k;
+		}
+	}
+	return '';
+}
+
+/** Logs: a small sub-navigation (links) over the Rejected, Relay log and Change log views; each view keeps its own capability. */
+function sourceweb_scr_screen_logs(): void {
+	$views = sourceweb_scr_log_views();
+	$now   = sourceweb_scr_log_view( $views );
+	if ( '' === $now ) {
+		return;
+	}
+	$links = array();
+	foreach ( $views as $k => $v ) {
+		if ( ! current_user_can( $v[2] ) ) {
+			continue;
+		}
+		$links[] = $k === $now
+			? '<strong aria-current="page">' . esc_html( $v[0] ) . '</strong>'
+			: '<a href="' . esc_url( sourceweb_ui_url( $k ) ) . '">' . esc_html( $v[0] ) . '</a>';
+	}
+	echo '<nav class="sourceweb-logs-nav" aria-label="' . esc_attr__( 'Logs', 'sourceweb' ) . '"><p>' . implode( ' | ', $links ) . '</p></nav>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
+	call_user_func( $views[ $now ][1] );
 }
 
 /**

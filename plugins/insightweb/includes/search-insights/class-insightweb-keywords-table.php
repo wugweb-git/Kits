@@ -156,7 +156,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/** Whether the list is the plain All view: no filter, no search. The combined listing-names row shows only there. */
 	private function plain_all(): bool {
-		foreach ( array( 'role', 'page_type', 'lang', 'topic' ) as $f ) {
+		foreach ( array( 'role', 'page_type', 'topic' ) as $f ) {
 			if ( '' !== $this->arg( $f ) ) {
 				return false;
 			}
@@ -178,7 +178,6 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'id'                => 0,
 			'label'             => '',
 			'roles'             => 0,
-			'lang'              => 'en',
 			'entity'            => 1,
 			'note'              => '',
 			'topic'             => '',
@@ -238,16 +237,6 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			array( 'new-row' => __( 'Added since the first map', 'insightweb' ) )
 		);
 		$this->dropdown( 'page_type', __( 'All page types', 'insightweb' ), $page_types );
-		// Languages: the ones the keyword table actually holds, named by code unless a site names them (filter insightweb_keyword_languages).
-		$codes = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT lang FROM %i WHERE lang <> '' ORDER BY lang", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,PluginCheck.Security.DirectDB.UnescapedDBParameter -- a fixed table name.
-		$names = (array) apply_filters( 'insightweb_keyword_languages', array( 'en' => __( 'English', 'insightweb' ) ) );
-		$langs = array();
-		foreach ( $codes as $code ) {
-			$langs[ $code ] = (string) ( $names[ $code ] ?? strtoupper( (string) $code ) );
-		}
-		if ( count( $langs ) > 1 ) {
-			$this->dropdown( 'lang', __( 'All languages', 'insightweb' ), $langs );
-		}
 		if ( insightweb_si_ready() ) {
 			$this->dropdown(
 				'focus_health',
@@ -302,7 +291,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$where[] = 'roles & %d';
 			$args[]  = $role;
 		}
-		foreach ( array( 'page_type', 'lang' ) as $col ) {
+		foreach ( array( 'page_type' ) as $col ) {
 			if ( '' !== $this->arg( $col ) ) {
 				$where[] = "{$col} = %s";
 				$args[]  = $this->arg( $col );
@@ -454,10 +443,6 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				$roles[] = $name;
 			}
 		}
-		if ( 'en' !== $item->lang ) {
-			$names   = (array) apply_filters( 'insightweb_keyword_languages', array( 'en' => __( 'English', 'insightweb' ) ) );
-			$roles[] = (string) ( $names[ $item->lang ] ?? strtoupper( (string) $item->lang ) );
-		}
 		if ( (int) $item->entity ) {
 			$roles[] = in_array( (int) $item->id, $this->movers(), true ) && 'entity' !== $this->arg( 'view' ) ? __( 'Entity, top mover', 'insightweb' ) : __( 'Entity', 'insightweb' );
 		}
@@ -495,7 +480,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/**
 	 * Status, and "not ranking" for a tracked keyword with no impressions. A Directory pattern such as
-	 * "gaushala in {district}" is never searched as typed, so it says so instead of "not ranking".
+	 * "{type} in {district}" is never searched as typed, so it says so instead of "not ranking".
 	 *
 	 * @param object $item Keyword record.
 	 */

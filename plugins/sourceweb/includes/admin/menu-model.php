@@ -6,7 +6,7 @@
  *
  * Sourcing → Overview (the menu's own page), To review, Enrichment review, then one item per screen of the Sourcing
  * page (admin.php?page=sourceweb-sourcing&tab=…): the settings screens in their order, then the reports and jobs (Workers,
- * Rejected, Relay log, Change log), then Settings.
+ * Logs), then Settings. Logs is one tab with three views (Rejected, Relay log, Change log: &tab=logs&view=…).
  *
  * @package sourceweb
  */
@@ -28,7 +28,11 @@ const SOURCEWEB_SRC_PAGE = 'sourceweb-sourcing';
 const SOURCEWEB_SRC_SCREEN = 'sourcing_page_sourceweb-sourcing';
 
 /** The tabs that are reports or jobs, not settings, in their menu order. */
-const SOURCEWEB_SRC_REPORT_TABS = array( 'workers', 'rejected', 'relay-log', 'log' );
+const SOURCEWEB_SRC_REPORT_TABS = array( 'workers', 'logs' );
+
+/** The tab of the log screens, and its views (&view=…): the refused items, the workers' relay requests, the change log. */
+const SOURCEWEB_SRC_LOGS_TAB   = 'logs';
+const SOURCEWEB_SRC_LOG_VIEWS = array( 'rejected', 'relay-log', 'log' );
 
 /** The tab with the plugin's own switches; always the last item. */
 const SOURCEWEB_SRC_SETTINGS_TAB = 'settings';
@@ -67,14 +71,20 @@ function sourceweb_src_menu_order( array $tabs ): array {
  */
 function sourceweb_src_tab_path( string $tab = '', array $args = array() ): string {
 	$q = array( 'page' => SOURCEWEB_SRC_PAGE );
-	if ( '' !== $tab && 'sources' !== $tab ) {
+	if ( in_array( $tab, SOURCEWEB_SRC_LOG_VIEWS, true ) ) { // a log view is a view of the Logs tab
+		$q['tab']  = SOURCEWEB_SRC_LOGS_TAB;
+		$q['view'] = $tab;
+	} elseif ( '' !== $tab && 'sources' !== $tab ) {
 		$q['tab'] = $tab;
 	}
 	return 'admin.php?' . http_build_query( $q + $args, '', '&' );
 }
 
-/** The menu item a tab belongs to: the page's own slug for Sources, the tab's address for the others. */
+/** The menu item a tab belongs to: the page's own slug for Sources, the tab's address for the others (a log view: Logs). */
 function sourceweb_src_tab_menu_slug( string $tab ): string {
+	if ( in_array( $tab, SOURCEWEB_SRC_LOG_VIEWS, true ) ) {
+		$tab = SOURCEWEB_SRC_LOGS_TAB;
+	}
 	return '' === $tab || 'sources' === $tab ? SOURCEWEB_SRC_PAGE : sourceweb_src_tab_path( $tab );
 }
 

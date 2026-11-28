@@ -73,9 +73,9 @@ foreach ( array( '/resources/a/', '/news/a/', '/directory/a/', '/library/a/', '/
 	chk( 'other' === insightweb_si_page_class( $p, 'page' ), 'fresh site: ' . $p . ' is not given a class by its path' );
 }
 chk( array( 'library' => array(), 'library_old' => array(), 'listing' => array() ) === insightweb_si_subject_paths(), 'fresh site: no subject paths' );
-chk( ! insightweb_si_same_subject( '/library/x/', array( '/resources/y/' ) ) && ! insightweb_si_same_subject( '/directory/a/b/dog/', array( '/tag/dog/' ) ), 'fresh site: no shown page is the owner\'s own subject' );
+chk( ! insightweb_si_same_subject( '/library/x/', array( '/resources/y/' ) ) && ! insightweb_si_same_subject( '/directory/a/b/type/', array( '/tag/type/' ) ), 'fresh site: no shown page is the owner\'s own subject' );
 chk( ! insightweb_si_library_of_owner( '/library/x/', array( '/resources/y/' ) ), 'fresh site: no Library link' );
-$d = insightweb_si_decide( null, 100, 30.0, null, array( '/p/' ), true, array( '/news/a/', 100 ), array( 'label' => 'dog attack', 'lang' => 'en' ) );
+$d = insightweb_si_decide( null, 100, 30.0, null, array( '/p/' ), true, array( '/news/a/', 100 ), array( 'label' => 'event report' ) );
 chk( 'sourcing' !== $d['action'], 'fresh site: no Sourcing action from a /news/ page' );
 
 // Rising market: the site language.

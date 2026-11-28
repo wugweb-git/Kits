@@ -1,6 +1,6 @@
 <?php
 /**
- * GA4 through Site Kit (plan §5.1), read only, daily at 07:20 IST, as the analytics-4 module's own owner. Nothing is sent
+ * GA4 through Site Kit (plan §5.1), read only, daily at 07:20 site time, as the analytics-4 module's own owner. Nothing is sent
  * to GA4 and nothing in GA4 or GTM changes. Three reports per day, for the last 3 days (GA4 finishes processing late;
  * stored days are replaced):
  * - search: view_search_results events by search term (terms that look like personal data are dropped);

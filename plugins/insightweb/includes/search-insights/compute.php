@@ -81,30 +81,13 @@ function insightweb_si_is_news( string $label ): bool {
 }
 
 /**
- * Whether a search names a place (a district or state of India, a Directory pattern, or "near me"), so a gap fits a
+ * Whether a search names a place (a Directory pattern or "near me"), so a gap fits a
  * Directory district or state page.
  *
  * @param string $label Search phrase.
  */
 function insightweb_si_is_place( string $label ): bool {
-	static $re = null;
-	if ( preg_match( '/\{(district|city|state)\}|\bnear me\b/i', $label ) ) {
-		return true;
-	}
-	if ( null === $re ) {
-		$names = array();
-		if ( function_exists( 'directoryweb_lgd' ) ) {
-			$lgd = directoryweb_lgd();
-			foreach ( array_merge( (array) $lgd['states'], (array) $lgd['districts'] ) as $p ) {
-				$n = strtolower( (string) $p->name );
-				if ( strlen( $n ) >= 4 ) { // Short names (Mau, Una …) match ordinary words too often.
-					$names[] = preg_quote( $n, '/' );
-				}
-			}
-		}
-		$re = $names ? '/\b(' . implode( '|', array_unique( $names ) ) . ')\b/i' : '';
-	}
-	return '' !== $re && (bool) preg_match( $re, $label );
+	return (bool) preg_match( '/\{(district|city|state)\}|\bnear me\b/i', $label );
 }
 
 /**
@@ -242,7 +225,7 @@ function insightweb_si_view_sql( string $view = '' ) {
  * @param string[]   $owners   Paths of the pages that own the keyword.
  * @param bool       $has_page Some page owns or carries it.
  * @param array      $top      [path, impressions] of the page Google showed most.
- * @param array      $ctx      label (search phrase), lang, sourcing (already a Sourcing keyword), quality (paths
+ * @param array      $ctx      label (search phrase), sourcing (already a Sourcing keyword), quality (paths
  *                             flagged for page quality, as path => true), main (the owners that are not News items
  *                             or archives; all owners when missing), shown_minor (the shown page is a News item or
  *                             an archive).
@@ -275,15 +258,15 @@ function insightweb_si_decide( ?int $trends, int $impr, ?float $pos28, ?float $l
 		$action = 'faq-answer';
 	} elseif ( ! $has_page && $impr >= INSIGHTWEB_SI_QUICK_MIN && insightweb_si_is_news( $label ) ) {
 		$action = 'news-explainer';
-	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && 'en' === ( $ctx['lang'] ?? 'en' ) && empty( $ctx['sourcing'] ) && insightweb_path_in( $shown, insightweb_si_news_paths() ) && insightweb_si_is_news( $label ) ) {
-		$action = 'sourcing'; // Our news items already show for it: more of them would help. Never for Hindi or Hinglish.
+	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && empty( $ctx['sourcing'] ) && insightweb_path_in( $shown, insightweb_si_news_paths() ) && insightweb_si_is_news( $label ) ) {
+		$action = 'sourcing'; // Our news items already show for it: more of them would help.
 	}
 	return compact( 'priority', 'status', 'action', 'conflict', 'pos', 'owners', 'shown' );
 }
 
 /**
  * Whether the shown page is the owner's own subject: a Directory place × type page whose type is the slug of an owning
- * tag or category (/directory/maharashtra/mumbai/animal-ambulance/ for /tag/animal-ambulance/), or a Library item an
+ * tag or category (/directory/region/city/type-slug/ for /tag/type-slug/), or a Library item an
  * owning guide lists by hand (owner, 10 Nov 2026).
  *
  * @param string   $shown  Path Google showed most.
@@ -391,14 +374,13 @@ function insightweb_si_is_minor_path( string $path, array $archives ): bool {
 /**
  * What insightweb_si_decide() needs to know about a keyword besides its figures.
  *
- * @param object|array $r       Keyword record (label, lang, roles).
+ * @param object|array $r       Keyword record (label, roles).
  * @param array        $quality Paths flagged for page quality (insightweb_si_quality_pages()).
  */
 function insightweb_si_ctx( $r, array $quality ): array {
 	$r = (object) $r;
 	return array(
 		'label'    => (string) $r->label,
-		'lang'     => (string) $r->lang,
 		'sourcing' => (bool) ( (int) $r->roles & INSIGHTWEB_SI_ROLE_SOURCING ),
 		'quality'  => $quality,
 	);
@@ -446,7 +428,7 @@ function insightweb_si_compute(): array {
 	$trend = $wpdb->get_results( $wpdb->prepare( "SELECT o.kw_id, o.value FROM %i o JOIN (SELECT kw_id, MAX(d) d FROM %i WHERE src = 'trends' AND metric = 'index' GROUP BY kw_id) l ON l.kw_id = o.kw_id AND l.d = o.d WHERE o.src = 'trends' AND o.metric = 'index'", $o, $o ), OBJECT_K );
 	$links = $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, obj_type, path, role, src FROM %i', $p ) );
 	$qw    = function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready(); // the quick_win column (keyword table version 3)
-	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, label, lang, topic, roles, priority, priority_override, status, action, page, impr28, clicks28, pos28, pos_prev, live_pos, live_txt, live_date, trends' . ( $qw ? ', quick_win' : '' ) . ' FROM %i', $k ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed column name, no input
+	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, label, topic, roles, priority, priority_override, status, action, page, impr28, clicks28, pos28, pos_prev, live_pos, live_txt, live_date, trends' . ( $qw ? ', quick_win' : '' ) . ' FROM %i', $k ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed column name, no input
 	// Score inputs: the latest imported monthly volume per keyword, and the rising growth, for the score store.
 	$vol = array();
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, value FROM %i WHERE src = 'kp' AND metric = 'volume' ORDER BY d", $o ) ) as $v ) {

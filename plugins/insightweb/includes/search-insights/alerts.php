@@ -1,7 +1,7 @@
 <?php
 /**
  * Google Alerts → Links (3 Nov 2026): the owner creates up to two alerts (Google Alerts → Deliver to: RSS feed) and pastes
- * each feed address on InsightWeb → Settings → Keys. Daily at 08:10 IST each feed is read and every item is a Links row of type
+ * each feed address on InsightWeb → Settings → Keys. Daily at 08:10 site time each feed is read and every item is a Links row of type
  * "Mention": the page that mentions us (Google's redirect removed), its title as the anchor, source "Google Alerts",
  * linked page = our home page (a mention, not necessarily a link). The owner's type and hidden flag are never changed.
  *

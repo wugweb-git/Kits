@@ -6,15 +6,16 @@
  * Addresses:
  *   admin.php?page=sourceweb                            Dashboard          (manage_sourceweb)
  *   admin.php?page=sourceweb-review                     To review          (manage_sourceweb)
- *   admin.php?page=sourceweb-enrich-review              Enrichment review  (manage_sourceweb)
+ *   admin.php?page=sourceweb-review&view=enrichment     Enrichment review  (manage_sourceweb; a view of To review)
  *   admin.php?page=sourceweb-sourcing                   Sources            (manage_options; &feed=<id|new>: the feed form)
  *   admin.php?page=sourceweb-sourcing&tab=keywords      Keywords           (manage_options)
  *   admin.php?page=sourceweb-sourcing&tab=rules         Rules              (manage_options)
  *   admin.php?page=sourceweb-sourcing&tab=ai            AI models          (manage_options)
  *   admin.php?page=sourceweb-sourcing&tab=workers       Workers            (manage_options)
- *   admin.php?page=sourceweb-sourcing&tab=rejected      Rejected           (manage_options; read-only)
- *   admin.php?page=sourceweb-sourcing&tab=relay-log     Relay log          (manage_options; read-only)
- *   admin.php?page=sourceweb-sourcing&tab=log           Change log         (manage_options; read-only)
+ *   admin.php?page=sourceweb-sourcing&tab=logs          Logs               (manage_options; read-only), three views:
+ *   admin.php?page=sourceweb-sourcing&tab=logs&view=rejected   Rejected (the default view)
+ *   admin.php?page=sourceweb-sourcing&tab=logs&view=relay-log  Relay log
+ *   admin.php?page=sourceweb-sourcing&tab=logs&view=log        Change log
  *   admin.php?page=sourceweb-sourcing&tab=settings      Settings           (manage_options)
  *
  * The sourceweb/v1 routes (sourceweb-rest.php) stay for the workers and for API clients; the screens call the same
@@ -28,11 +29,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** The Sourcing page's tabs. */
-const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' );
+const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'logs', 'settings' );
 
 /**
  * Which screen this request asks for: 'dashboard', 'review', 'enrichment', a tab of SOURCEWEB_UI_TABS or ''. An
- * unknown tab of the Sourcing page is Sources, its first screen.
+ * unknown tab of the Sourcing page is Sources, its first screen. Enrichment review is To review's &view=enrichment (To
+ * review itself for someone who may not open it).
  */
 function sourceweb_ui_wanted(): string {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- which screen to show; nothing is saved here
@@ -42,11 +44,11 @@ function sourceweb_ui_wanted(): string {
 	if ( SOURCEWEB_SRC_PAGE === $page ) {
 		return in_array( $tab, SOURCEWEB_UI_TABS, true ) ? $tab : 'sources';
 	}
-	return array(
-		SOURCEWEB_SRC_MENU        => 'dashboard',
-		'sourceweb-review'        => 'review',
-		'sourceweb-enrich-review' => 'enrichment',
-	)[ $page ] ?? '';
+	if ( 'sourceweb-review' === $page ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which view to show; nothing is saved here
+		return 'enrichment' === sanitize_key( wp_unslash( $_GET['view'] ?? '' ) ) && current_user_can( SOURCEWEB_ENRICH_CAP ) ? 'enrichment' : 'review';
+	}
+	return array( SOURCEWEB_SRC_MENU => 'dashboard' )[ $page ] ?? '';
 }
 
 /** The capability each screen needs. */
@@ -61,9 +63,7 @@ function sourceweb_ui_caps(): array {
 		'places'     => SOURCEWEB_SRC_CAP,
 		'ai'         => SOURCEWEB_SRC_CAP,
 		'workers'    => SOURCEWEB_SRC_CAP,
-		'rejected'   => SOURCEWEB_SRC_CAP,
-		'relay-log'  => SOURCEWEB_SRC_CAP,
-		'log'        => SOURCEWEB_SRC_CAP,
+		'logs'       => SOURCEWEB_SRC_CAP,
 		'settings'   => SOURCEWEB_SRC_CAP,
 	);
 }
@@ -71,23 +71,32 @@ function sourceweb_ui_caps(): array {
 /**
  * The address of a screen.
  *
- * @param string $screen 'dashboard', 'review', 'enrichment' or a tab of SOURCEWEB_UI_TABS.
+ * @param string $screen 'dashboard', 'review', 'enrichment', a tab of SOURCEWEB_UI_TABS or a log view (SOURCEWEB_SRC_LOG_VIEWS:
+ *                       the Logs tab on that view).
  */
 function sourceweb_ui_url( string $screen ): string {
 	$q = array(
 		'dashboard'  => array( 'page' => SOURCEWEB_SRC_MENU ),
 		'review'     => array( 'page' => 'sourceweb-review' ),
-		'enrichment' => array( 'page' => 'sourceweb-enrich-review' ),
+		'enrichment' => array(
+			'page' => 'sourceweb-review',
+			'view' => 'enrichment',
+		),
 		'sources'    => array( 'page' => SOURCEWEB_SRC_PAGE ),
 	)[ $screen ] ?? ( in_array( $screen, SOURCEWEB_UI_TABS, true ) ? array(
 		'page' => SOURCEWEB_SRC_PAGE,
 		'tab'  => $screen,
-	) : array( 'page' => SOURCEWEB_SRC_MENU ) );
+	) : ( in_array( $screen, SOURCEWEB_SRC_LOG_VIEWS, true ) ? array(
+		'page' => SOURCEWEB_SRC_PAGE,
+		'tab'  => SOURCEWEB_SRC_LOGS_TAB,
+		'view' => $screen,
+	) : array( 'page' => SOURCEWEB_SRC_MENU ) ) );
 	return add_query_arg( $q, admin_url( 'admin.php' ) );
 }
 
 /**
- * The plugin's tab bar, in menu order, with More from Kits last (more-from-kits.php).
+ * The plugin's tab bar, in menu order, with More from Kits last (more-from-kits.php). Enrichment review is not a tab: it is
+ * a view of To review (sourceweb_ui_review_nav()), so the bar stays on one row.
  *
  * @param string $screen The open screen's slug ('' when none of them is open).
  * @return array [ { slug, label, url, current } ].
@@ -96,17 +105,14 @@ function sourceweb_ui_tabs( string $screen ): array {
 	// The tabs in menu order, with the menu's names (admin-menu.php, menu-model.php).
 	$order = array(
 		'dashboard'  => __( 'Dashboard', 'sourceweb' ),
-		'review'     => __( 'To review', 'sourceweb' ),
-		'enrichment' => __( 'Enrichment review', 'sourceweb' ),
+		'review'     => __( 'To review', 'sourceweb' ), // also the tab of its Enrichment review view
 		'sources'    => __( 'Sources', 'sourceweb' ),
 		'keywords'   => __( 'Keywords', 'sourceweb' ),
 		'rules'      => __( 'Rules', 'sourceweb' ),
 		'ai'         => __( 'AI models', 'sourceweb' ),
 		'places'     => __( 'Places', 'sourceweb' ),
 		'workers'    => __( 'Workers', 'sourceweb' ),
-		'rejected'   => __( 'Rejected', 'sourceweb' ),
-		'relay-log'  => __( 'Relay log', 'sourceweb' ),
-		'log'        => __( 'Change log', 'sourceweb' ),
+		'logs'       => __( 'Logs', 'sourceweb' ),
 		'settings'   => __( 'Settings', 'sourceweb' ),
 	);
 	$caps  = sourceweb_ui_caps();
@@ -119,7 +125,7 @@ function sourceweb_ui_tabs( string $screen ): array {
 			'slug'    => $slug,
 			'label'   => $label,
 			'url'     => sourceweb_ui_url( $slug ),
-			'current' => $slug === $screen,
+			'current' => $slug === $screen || ( 'review' === $slug && 'enrichment' === $screen ),
 		);
 	}
 	return function_exists( 'sourceweb_more_tab' ) ? sourceweb_more_tab( $tabs ) : $tabs;
@@ -141,9 +147,7 @@ function sourceweb_ui_page( string $screen ): void {
 		'places'     => __( 'Places', 'sourceweb' ),
 		'ai'         => __( 'AI models', 'sourceweb' ),
 		'workers'    => __( 'Workers', 'sourceweb' ),
-		'rejected'   => __( 'Rejected', 'sourceweb' ),
-		'relay-log'  => __( 'Relay log', 'sourceweb' ),
-		'log'        => __( 'Change log', 'sourceweb' ),
+		'logs'       => __( 'Logs', 'sourceweb' ),
 		'settings'   => __( 'SourceWeb settings', 'sourceweb' ),
 	);
 	$title = $titles[ $screen ] ?? $titles['dashboard'];
@@ -158,6 +162,10 @@ function sourceweb_ui_page( string $screen ): void {
 		echo '</nav>';
 	}
 
+	if ( in_array( $screen, array( 'review', 'enrichment' ), true ) ) {
+		sourceweb_ui_review_nav( $screen );
+	}
+
 	if ( 'sources' === $screen && current_user_can( SOURCEWEB_SRC_CAP ) && '' !== sourceweb_ui_feed_arg() && function_exists( 'sourceweb_sources_edit_form' ) ) {
 		sourceweb_ui_feed_form();
 	} elseif ( in_array( $screen, array( 'sources', 'ai' ), true ) && current_user_can( 'manage_options' ) && function_exists( 'sourceweb_scr_basic_sources_screen' ) ) {
@@ -165,11 +173,34 @@ function sourceweb_ui_page( string $screen ): void {
 	} elseif ( 'settings' === $screen && current_user_can( 'manage_options' ) ) {
 		sourceweb_ui_settings_screen();
 	} elseif ( function_exists( 'sourceweb_scr_render' ) && sourceweb_scr_render( $screen ) ) {
-		// Drawn: To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log and Change log (sourceweb-screens.php, sourceweb-screens-config.php).
+		// Drawn: To review, Enrichment review, Keywords, Rules, Places, Workers and Logs (Rejected, Relay log, Change log) (sourceweb-screens.php, sourceweb-screens-config.php).
 	} else {
 		sourceweb_ui_dashboard();
 	}
 	echo '</div>';
+}
+
+/**
+ * To review's sub-navigation (links): the queue, and Enrichment review with its count, for someone who may open it.
+ *
+ * @param string $screen 'review' or 'enrichment'.
+ */
+function sourceweb_ui_review_nav( string $screen ): void {
+	if ( ! current_user_can( SOURCEWEB_ENRICH_CAP ) || ! current_user_can( SOURCEWEB_REVIEW_CAP ) ) {
+		return;
+	}
+	$n     = function_exists( 'sourceweb_enrich_pending_count' ) ? sourceweb_enrich_pending_count() : 0;
+	$views = array(
+		'review'     => __( 'To review', 'sourceweb' ),
+		'enrichment' => __( 'Enrichment review', 'sourceweb' ) . ( $n > 0 ? ' (' . number_format_i18n( $n ) . ')' : '' ),
+	);
+	$links = array();
+	foreach ( $views as $k => $label ) {
+		$links[] = $k === $screen
+			? '<strong aria-current="page">' . esc_html( $label ) . '</strong>'
+			: '<a href="' . esc_url( sourceweb_ui_url( $k ) ) . '">' . esc_html( $label ) . '</a>';
+	}
+	echo '<nav class="sourceweb-review-nav" aria-label="' . esc_attr__( 'To review views', 'sourceweb' ) . '"><p>' . implode( ' | ', $links ) . '</p></nav>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
 }
 
 /** The feed in the address (Sources &feed=<id|new>), or ''. */

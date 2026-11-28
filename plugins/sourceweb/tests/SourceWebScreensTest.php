@@ -183,7 +183,21 @@ function t_run( callable $fn ): string {
 
 // 1. The nine screens, each with a capability.
 $screens = sourceweb_scr_screens();
-t( array( 'review', 'enrichment', 'keywords', 'rules', 'places', 'workers', 'rejected', 'relay-log', 'log' ) === array_keys( $screens ), 'the nine screens are listed' );
+t( array( 'review', 'enrichment', 'keywords', 'rules', 'places', 'workers', 'logs' ) === array_keys( $screens ), 'the seven screens are listed (Logs holds Rejected, Relay log and Change log)' );
+$log_views = sourceweb_scr_log_views();
+t( array( 'rejected', 'relay-log', 'log' ) === array_keys( $log_views ), 'Logs has three views: Rejected, Relay log, Change log' );
+foreach ( $log_views as $k => $v ) {
+	t( is_callable( $v[1] ) && 'manage_options' === $v[2], "log view $k has a callable and its own capability" );
+}
+unset( $_GET['view'] );
+t( 'rejected' === sourceweb_scr_log_view( $log_views ), 'Logs: no view in the address shows Rejected' );
+$_GET['view'] = 'relay-log';
+t( 'relay-log' === sourceweb_scr_log_view( $log_views ), 'Logs: &view=relay-log shows the Relay log' );
+$_GET['view'] = 'log';
+t( 'log' === sourceweb_scr_log_view( $log_views ), 'Logs: &view=log shows the Change log' );
+$_GET['view'] = 'nope';
+t( 'rejected' === sourceweb_scr_log_view( $log_views ), 'Logs: an unknown view shows the first (no error page)' );
+unset( $_GET['view'] );
 t( 'manage_sourceweb' === $screens['review'][1] && 'manage_options' === $screens['keywords'][1], 'review uses the SourceWeb capability, the settings screens manage_options' );
 foreach ( $screens as $k => $s ) {
 	t( is_callable( $s[0] ), "screen $k has a callable" );

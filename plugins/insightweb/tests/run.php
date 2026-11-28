@@ -94,7 +94,7 @@ function wp_list_pluck( $items, $key ) {
 }
 
 require dirname( __DIR__ ) . '/includes/post-type-roles.php';
-$GLOBALS['iw_filters']['insightweb_post_type_roles'] = array( 'news' => 'aw_news', 'library' => 'aw_legal', 'campaign' => 'aw_campaign', 'opportunity' => 'aw_opportunity', 'listing' => 'aw_listing' ); // what the site layer feeds
+$GLOBALS['iw_filters']['insightweb_post_type_roles'] = array( 'news' => 'site_news', 'library' => 'site_legal', 'campaign' => 'site_campaign', 'opportunity' => 'site_opportunity', 'listing' => 'site_listing' ); // what the site layer feeds
 require dirname( __DIR__ ) . '/includes/settings.php';
 require dirname( __DIR__ ) . '/includes/insightweb-rest.php';
 
@@ -191,7 +191,7 @@ $range = array(
 		'2026-11-02' => 20,
 	),
 	'topPages'   => array( array( '/news/x/', 30, 400, 4.2 ), array( 'https://other.invalid/', 1, 2, null ) ),
-	'topQueries' => array( array( 'stray dogs', 12, 100, 6.0 ) ),
+	'topQueries' => array( array( 'sample query', 12, 100, 6.0 ) ),
 );
 $s     = insightweb_dash_shape(
 	$range,
@@ -397,12 +397,12 @@ $dc = insightweb_si_rising_drop_counts(
 			'kept'     => '3',
 			'excluded' => '1',
 		),
-		'dropped' => array( array( 'चाय', 'not-english' ), array( 'x', 'worker:vocabulary' ) ),
+		'dropped' => array( array( 'y', 'empty' ), array( 'x', 'worker:vocabulary' ) ),
 	)
 );
 iw_check( 20 === $dc['seen'] && 17 === $dc['worker_dropped'] && 1 === $dc['excluded'] && 2 === $dc['sent'] && 1 === $dc['stored'] && 2 === count( $dc['terms'] ), 'drop counts: seen, dropped by the worker, excluded, sent and stored' );
 iw_check( null === insightweb_si_rising_drop_counts( array( 'rising' => 0 ) )['seen'] && null === insightweb_si_rising_drop_counts( array() )['worker_dropped'], 'drop counts: unknown without the worker counts' );
-iw_check( false !== strpos( insightweb_si_rising_drop_label( 'not-english' ), 'not English' ) && 'worker filter: odd' === insightweb_si_rising_drop_label( 'worker:odd' ), 'drop labels in plain words' );
+iw_check( 'worker filter: not-english' === insightweb_si_rising_drop_label( 'worker:not-english' ) && 'worker filter: odd' === insightweb_si_rising_drop_label( 'worker:odd' ), 'drop labels in plain words' );
 
 // 8. Links import (12 Nov 2026): Search Console's Links exports and a pasted list with DR.
 /** Stub. */
@@ -424,7 +424,7 @@ iw_check( 'latest' === $ll['kind'] && '2026-11-02' === $ll['rows'][0]['last_seen
 $lx = insightweb_si_links_import_parse( "Linking page\tLinked page\tAnchor\tDR\nhttps://a.example.org/x\thttps://ownsite.example/about/\tExample Site\t54\nhttps://b.example.org/\thttps://evil.example/\tx\t20\nhttps://c.example.org/\t\t\t140\n", $home, 'Pasted list, read 12 Nov 2026', '2026-11-12', '2026-11-12' );
 iw_check( 'list' === $lx['kind'] && 2 === count( $lx['rows'] ) && 1 === $lx['skipped'] && 'https://ownsite.example/about/' === $lx['rows'][0]['linked_url'] && 'Example Site' === $lx['rows'][0]['anchor'], 'list: tab separated; a linked page not ours is skipped' );
 iw_check( array( 'a.example.org' => 54 ) === $lx['dr'], 'list: DR kept per domain, only 0–100' );
-iw_check( '' !== insightweb_si_links_import_parse( "Keyword,Volume\ndog,10\n", $home, $src, '2026-11-12', '2026-11-12' )['error'] && '' !== insightweb_si_links_import_parse( 'just text', $home, $src, '2026-11-12', '2026-11-12' )['error'], 'unknown columns or no header: an error, nothing stored' );
+iw_check( '' !== insightweb_si_links_import_parse( "Keyword,Volume\nterm,10\n", $home, $src, '2026-11-12', '2026-11-12' )['error'] && '' !== insightweb_si_links_import_parse( 'just text', $home, $src, '2026-11-12', '2026-11-12' )['error'], 'unknown columns or no header: an error, nothing stored' );
 iw_check( 'Search Console Links' === insightweb_si_link_source_key( 'Search Console Links, read 2 Nov 2026' ) && 'Bing Webmaster' === insightweb_si_link_source_key( 'Bing Webmaster' ), 'reads group by source without the read date' );
 $l1 = insightweb_si_links_import_parse( "Site\nexample.org\nwww.xn--p1ai.xn--p1ai\nownsite.example\n", $home, $src, '2026-11-12', '2026-11-12' );
 iw_check( 'list' === $l1['kind'] && 2 === count( $l1['rows'] ) && 'xn--p1ai.xn--p1ai' === $l1['rows'][1]['domain'] && 1 === $l1['skipped'], 'one-column list; an IDN (punycode) domain is a domain' );
@@ -605,16 +605,16 @@ iw_check(
 iw_check( 'poor-rank' === insightweb_si_focus_health( true, false ) && 'should-be' === insightweb_si_focus_health( false, true ) && '' === insightweb_si_focus_health( true, true ) && '' === insightweb_si_focus_health( false, false ), 'focus health: in-A-not-B / in-B-not-A / agree' );
 iw_check( insightweb_si_is_focus_candidate( 60, 12.0, true ) && ! insightweb_si_is_focus_candidate( 40, 12.0, true ) && ! insightweb_si_is_focus_candidate( 60, 2.0, true ) && ! insightweb_si_is_focus_candidate( 60, 12.0, false ), 'focus candidate: strong score + winnable position + a page' );
 
-iw_check( 'evergreen' === insightweb_si_query_intent( 'rabies symptoms' ) && 'dated' === insightweb_si_query_intent( 'dog attack 2024' ) && 'local' === insightweb_si_query_intent( 'animal shelter near me' ) && 'campaign' === insightweb_si_query_intent( 'donate to animals' ), 'query intent: evergreen / dated / local / campaign' );
+iw_check( 'evergreen' === insightweb_si_query_intent( 'guide to tools' ) && 'dated' === insightweb_si_query_intent( 'event report 2024' ) && 'local' === insightweb_si_query_intent( 'repair shop near me' ) && 'campaign' === insightweb_si_query_intent( 'donate to charity' ), 'query intent: evergreen / dated / local / campaign' );
 iw_check( '' === insightweb_type( 'press' ) && ! insightweb_is_type( '', 'press' ) && array( 'post' ) === insightweb_types_with( array( 'press' ), array( 'post' ) ) && '1=0' === insightweb_sql_in_types( 'p.post_type', array() ), 'an unfilled role never matches and drops out of lists' );
 $GLOBALS['iw_filters']['insightweb_si_page_class_paths'] = array( 'resource' => array( '*/resources/' ), 'news' => array( '/news/' ) ); // what a site layer feeds
-iw_check( 'library' === insightweb_si_page_class( '/x/', 'aw_legal' ) && 'resource' === insightweb_si_page_class( '/resources/y/', 'page' ) && 'news' === insightweb_si_page_class( '/news/z/', '' ) && 'directory' === insightweb_si_page_class( '/d/', 'aw_listing' ), 'page class from post type and path' );
+iw_check( 'library' === insightweb_si_page_class( '/x/', 'site_legal' ) && 'resource' === insightweb_si_page_class( '/resources/y/', 'page' ) && 'news' === insightweb_si_page_class( '/news/z/', '' ) && 'directory' === insightweb_si_page_class( '/d/', 'site_listing' ), 'page class from post type and path' );
 
 $own = insightweb_si_canonical_owner(
 	array(
 		array(
 			'path'      => '/news/x',
-			'post_type' => 'aw_news',
+			'post_type' => 'site_news',
 			'pos'       => 3.0,
 			'impr'      => 100,
 		),
@@ -788,42 +788,42 @@ iw_check( ! $iw_named, 'no runtime file names the site content types ' . implode
 
 /* ---------- Dashboard by country (insightweb-country.php) ---------- */
 require dirname( __DIR__ ) . '/includes/insightweb-country.php';
-iw_check( 'ind' === insightweb_country_code( ' IND ' ) && '' === insightweb_country_code( 'in' ) && '' === insightweb_country_code( 'india' ) && '' === insightweb_country_code( "ind'--" ) && '' === insightweb_country_code( '' ), 'country: a code is three letters, anything else is refused' );
-iw_check( 'India' === insightweb_country_name( 'ind' ) && 'United States' === insightweb_country_name( 'USA' ), 'country: the names of common codes' );
+iw_check( 'deu' === insightweb_country_code( ' DEU ' ) && '' === insightweb_country_code( 'in' ) && '' === insightweb_country_code( 'germany' ) && '' === insightweb_country_code( "deu'--" ) && '' === insightweb_country_code( '' ), 'country: a code is three letters, anything else is refused' );
+iw_check( 'Germany' === insightweb_country_name( 'deu' ) && 'United States' === insightweb_country_name( 'USA' ), 'country: the names of common codes' );
 iw_check( 'ZZZ' === insightweb_country_name( 'zzz' ) && '' === insightweb_country_name( 'x1' ), 'country: a code with no name shows the code; a bad code shows nothing' );
-$cr = insightweb_country_store_rows( array( array( array( '2026-11-20', 'ind' ), 12, 340, 7.5 ), array( array( '2026-11-20', 'USA' ), 3, 90, 12.1 ), array( array( '2026-11-20', '' ), 9, 9, 1 ), array( array( '2026-11-20', "x'; DROP" ), 9, 9, 1 ) ) );
-iw_check( 2 === count( $cr ) && array( 0, 'ind', 'c', 12, 340, 7.5 ) === $cr[0] && 'usa' === $cr[1][1], 'country: rows are stored under metric c with the lower-case code; blank and bad codes are dropped' );
+$cr = insightweb_country_store_rows( array( array( array( '2026-11-20', 'deu' ), 12, 340, 7.5 ), array( array( '2026-11-20', 'USA' ), 3, 90, 12.1 ), array( array( '2026-11-20', '' ), 9, 9, 1 ), array( array( '2026-11-20', "x'; DROP" ), 9, 9, 1 ) ) );
+iw_check( 2 === count( $cr ) && array( 0, 'deu', 'c', 12, 340, 7.5 ) === $cr[0] && 'usa' === $cr[1][1], 'country: rows are stored under metric c with the lower-case code; blank and bad codes are dropped' );
 iw_check( array() === insightweb_country_store_rows( array() ), 'country: no rows, nothing stored' );
 
 
 // Pages and searches by country: stored rows and the REST payload.
 $day_rows = array(
-	array( array( '2026-11-20', 'ind', 'https://example.invalid/news/a/' ), 10, 200, 4.0 ),
+	array( array( '2026-11-20', 'deu', 'https://example.invalid/news/a/' ), 10, 200, 4.0 ),
 	array( array( '2026-11-20', 'USA', 'https://example.invalid/news/a/' ), 2, 50, 9.0 ),
-	array( array( '2026-11-20', 'ind', 'https://other.invalid/x/' ), 5, 500, 2.0 ),
+	array( array( '2026-11-20', 'deu', 'https://other.invalid/x/' ), 5, 500, 2.0 ),
 	array( array( '2026-11-20', '', 'https://example.invalid/news/b/' ), 1, 1, 1.0 ),
 	array( array( '2026-11-20', "x'; DROP", 'https://example.invalid/news/b/' ), 1, 1, 1.0 ),
 );
 $to_path = fn( $u ) => 0 === strpos( $u, 'https://example.invalid' ) ? (string) substr( $u, strlen( 'https://example.invalid' ) ) : '';
 $cpr     = insightweb_country_page_store_rows( $day_rows, $to_path );
-iw_check( 2 === count( $cpr ) && array( 0, 'ind/news/a/', 'cp', 10, 200, 4.0 ) === $cpr[0] && 'usa/news/a/' === $cpr[1][1], 'country pages: rows under metric cp, code then path, most impressions first; off-site pages, blank and bad codes dropped' );
+iw_check( 2 === count( $cpr ) && array( 0, 'deu/news/a/', 'cp', 10, 200, 4.0 ) === $cpr[0] && 'usa/news/a/' === $cpr[1][1], 'country pages: rows under metric cp, code then path, most impressions first; off-site pages, blank and bad codes dropped' );
 $many = array();
 for ( $i = 0; $i < INSIGHTWEB_COUNTRY_DETAIL_ROWS + 25; $i++ ) {
-	$many[] = array( array( '2026-11-20', 'ind', 'https://example.invalid/p' . $i . '/' ), 1, $i + 1, 5.0 );
+	$many[] = array( array( '2026-11-20', 'deu', 'https://example.invalid/p' . $i . '/' ), 1, $i + 1, 5.0 );
 }
 $cpm = insightweb_country_page_store_rows( $many, $to_path );
 iw_check( INSIGHTWEB_COUNTRY_DETAIL_ROWS === count( $cpm ) && 525 === $cpm[0][4], 'country pages: only the most-shown rows of a day are kept' );
-$ids = array( 'dog food' => 7, 'cat toys' => 8 );
+$ids = array( 'tool kit' => 7, 'wall art' => 8 );
 $cqr = insightweb_country_query_store_rows(
 	array(
-		array( array( '2026-11-20', 'ind', 'Dog Food' ), 4, 90, 3.0 ),
-		array( array( '2026-11-20', 'ind', 'unknown search' ), 9, 900, 1.0 ),
-		array( array( '2026-11-20', 'gbr', 'cat toys' ), 1, 120, 6.0 ),
-		array( array( '2026-11-20', 'b4d', 'cat toys' ), 1, 1, 6.0 ),
+		array( array( '2026-11-20', 'deu', 'Tool Kit' ), 4, 90, 3.0 ),
+		array( array( '2026-11-20', 'deu', 'unknown search' ), 9, 900, 1.0 ),
+		array( array( '2026-11-20', 'gbr', 'wall art' ), 1, 120, 6.0 ),
+		array( array( '2026-11-20', 'b4d', 'wall art' ), 1, 1, 6.0 ),
 	),
 	fn( $q ) => $ids[ strtolower( $q ) ] ?? 0
 );
-iw_check( 2 === count( $cqr ) && array( 8, 'gbr', 'cq', 1, 120, 6.0 ) === $cqr[0] && array( 7, 'ind', 'cq', 4, 90, 3.0 ) === $cqr[1], 'country searches: rows under metric cq with the keyword id and the code; searches with no record and bad codes dropped' );
+iw_check( 2 === count( $cqr ) && array( 8, 'gbr', 'cq', 1, 120, 6.0 ) === $cqr[0] && array( 7, 'deu', 'cq', 4, 90, 3.0 ) === $cqr[1], 'country searches: rows under metric cq with the keyword id and the code; searches with no record and bad codes dropped' );
 iw_check( array() === insightweb_country_page_store_rows( array(), $to_path ) && array() === insightweb_country_query_store_rows( array(), fn() => 1 ), 'country detail: no rows, nothing stored' );
 iw_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/search-insights/schema.php' ), "const INSIGHTWEB_SI_DB_VERSION = '4'" ), 'schema version is 4 (country detail)' );
 
@@ -842,10 +842,10 @@ $wpdb = new class() {
 	public function get_results( $q ) {
 		$GLOBALS['iw_sql'][] = $q;
 		if ( false !== strpos( $q, "metric = 'cp'" ) ) {
-			return false !== strpos( $q, "= 'ind'" ) ? array( (object) array( 'path' => '/news/a/', 'c' => '30', 'i' => '600', 'p' => '4.04' ) ) : array();
+			return false !== strpos( $q, "= 'deu'" ) ? array( (object) array( 'path' => '/news/a/', 'c' => '30', 'i' => '600', 'p' => '4.04' ) ) : array();
 		}
 		if ( false !== strpos( $q, "metric = 'cq'" ) ) {
-			return false !== strpos( $q, "= 'ind'" ) ? array( (object) array( 'label' => 'dog food', 'c' => '12', 'i' => '250', 'p' => null ) ) : array();
+			return false !== strpos( $q, "= 'deu'" ) ? array( (object) array( 'label' => 'tool kit', 'c' => '12', 'i' => '250', 'p' => null ) ) : array();
 		}
 		return array( (object) array( 'd' => '2026-11-20', 'c' => '5', 'i' => '100', 'pw' => '400' ) );
 	}
@@ -854,19 +854,19 @@ function wp_timezone() {
 	return new DateTimeZone( 'UTC' );
 }
 function insightweb_si_table( $n ) {
-	return 'wp_aw_si_' . $n;
+	return 'wp_iw_si_' . $n;
 }
-$f = insightweb_country_figures( 'ind' );
+$f = insightweb_country_figures( 'deu' );
 $r = (array) $f['ranges'];
 $r = array_map( fn( $x ) => (array) $x, $r );
 iw_check( null !== $f && array( 'clicks', 'impr', 'ctr', 'pos' ) === array_column( $r['28']['tiles'], 'key' ), 'country payload: four tiles, no page or search counts' );
 iw_check( 1 === count( $r['28']['topPages'] ) && '/news/a/' === $r['28']['topPages'][0]['title'] && '30' === $r['28']['topPages'][0]['clicks'] && '4.0' === $r['28']['topPages'][0]['pos'] && 'https://example.invalid/news/a/' === $r['28']['topPages'][0]['url'], 'country payload: top pages of the country from the cp rows' );
-iw_check( 1 === count( $r['28']['topQueries'] ) && 'dog food' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && '–' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
+iw_check( 1 === count( $r['28']['topQueries'] ) && 'tool kit' === $r['28']['topQueries'][0]['title'] && '12' === $r['28']['topQueries'][0]['clicks'] && '–' === $r['28']['topQueries'][0]['pos'], 'country payload: top searches of the country from the cq rows' );
 $g = insightweb_country_figures( 'usa' );
 $g7 = (array) $g['ranges']->{'7'};
 iw_check( array() === $g7['topPages'] && array() === $g7['topQueries'], 'country payload: a country with no detail rows has empty lists, its totals still show' );
 $sql = implode( "\n", $GLOBALS['iw_sql'] );
-iw_check( false !== strpos( $sql, "LEFT(page, 3) = 'ind'" ) && false === strpos( $sql, '%s' ), 'country payload: the code goes into the query as a prepared value' );
+iw_check( false !== strpos( $sql, "LEFT(page, 3) = 'deu'" ) && false === strpos( $sql, '%s' ), 'country payload: the code goes into the query as a prepared value' );
 
 
 // 9. The box cache (insightweb-cache.php) and the Dashboard's distinct counts (28 Nov 2026: the cold Overview took 44 s).
@@ -937,5 +937,14 @@ if ( extension_loaded( 'pdo_sqlite' ) ) {
 	list( $sel ) = insightweb_dash_distinct_select( 'name; DROP TABLE x', array( 'a' => array( '2026-01-01', '2026-01-02' ) ) );
 	iw_check( false === strpos( $sel, 'DROP' ) && false !== strpos( $sel, 'page_key' ), 'dashboard distinct: only the two known columns are ever put in the query' );
 }
+
+/* ---------- Removed: the Animal role and language handling ---------- */
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', '/' );
+}
+require_once dirname( __DIR__ ) . '/includes/keyword-model.php';
+iw_check( ! defined( 'INSIGHTWEB_KW_ROLE_ANIMAL' ) && ! function_exists( 'insightweb_si_lang' ), 'the Animal role constant and the language detector are gone' );
+iw_check( ! in_array( 32, array_keys( insightweb_kw_role_slugs() ), true ) && 0 === ( INSIGHTWEB_KW_WORKER_ROLES & 32 ), 'bit 32 is unused: no worker slug, not a worker role' );
+iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insightweb_kw_roles_check( 1, INSIGHTWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles check: other roles still work, Include with Exclude refused' );
 
 exit( $GLOBALS['iw_fail'] );

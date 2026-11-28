@@ -165,7 +165,7 @@ function sourceweb_review_page() {
 	if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) ) {
 		return;
 	}
-	sourceweb_ui_page( 'review' );
+	sourceweb_ui_page( sourceweb_ui_wanted() ); // To review, or its Enrichment review view (&view=enrichment)
 }
 
 /* ---------- News and Library lists (edit.php): bulk Publish / Approve on every ticked item, and "Publish all" ---------- */

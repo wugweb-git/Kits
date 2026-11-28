@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Removed the "Animal" keyword role (bit 32; the bit stays unused and is not renumbered) from the role lists, filters, labels, the worker role slugs and the Include/Context grouping, and all Hindi and Hinglish handling: language detection (`insightweb_si_lang()`), the Devanagari and Hindi word lists, the language filter and column on the Keywords list, the English-only check on Sourcing and Press roles and the "not English" Rising refusals. The keyword table no longer has a language column in new installs (existing tables keep theirs, unused). No migration. Also removed the empty species word list and its filter `insightweb_si_species`, the India district lookup in `insightweb_si_is_place()`, and country and niche wording from comments, labels and examples. Tests updated; not run on a live WordPress with data.
 - No site addresses or market in the plugin: the PageSpeed sample, the crawl check's pages, the content-class paths of the scoring ladder, the News paths, the owner's-own-subject paths and the Rising market are filters with neutral defaults (the home page, the blog page, the public archives; the site language and time zone). Filters: insightweb_si_psi_fixed_paths, insightweb_si_psi_place_slugs, insightweb_si_crawl_paths, insightweb_si_crawl_resource_path, insightweb_si_page_class_paths, insightweb_si_news_paths, insightweb_si_subject_paths, insightweb_si_library_link, insightweb_si_rising_market. The Rising lists the worker reads carry a market block, and the live position check asks Google for that market.
 - The Daily jobs headline comes from one function and says what the sources did ("No source has run yet", "4 of 9 have run", "2 need attention: 5 of 9 have run, 2 failing", "All working" only when every source ran).
 - The Last Search Console import tile never says "Never" beside figures: it says the time was not recorded and names the date the figures run to.
@@ -39,8 +40,8 @@ Each version's notes also sit in `readme.txt`. Newest first.
 ## 1.2.0
 
 
-- Moved out, unchanged: `includes/search-insights/links-seed.php` and `data/links-2026-11-02.php` (the known-links seed, run through the new action `insightweb_si_links_seed`; markers cleared on the new action `insightweb_si_dropped`); `insightweb_si_vis_migrate()` (the carry-over that kept visitor counting on where the table had rows); the brand regex (now the filter `insightweb_brand_pattern`); the Rising and species word lists and the GitHub repository link for PHP errors (now filters).
-- Neutral defaults: brand pattern from the site name and host; Rising lists, species list and anchor topic empty; the "animal welfare = 100" wording is "the anchor topic = 100".
+- Moved out, unchanged: `includes/search-insights/links-seed.php` and `data/links-2026-11-02.php` (the known-links seed, run through the new action `insightweb_si_links_seed`; markers cleared on the new action `insightweb_si_dropped`); `insightweb_si_vis_migrate()` (the carry-over that kept visitor counting on where the table had rows); the brand regex (now the filter `insightweb_brand_pattern`); the Rising word lists and the GitHub repository link for PHP errors (now filters).
+- Neutral defaults: brand pattern from the site name and host; Rising lists and anchor topic empty; the comparison wording is "the anchor topic = 100".
 
 ## 1.1.6
 

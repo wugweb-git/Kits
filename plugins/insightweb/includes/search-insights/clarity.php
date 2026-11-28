@@ -1,6 +1,6 @@
 <?php
 /**
- * Microsoft Clarity Data Export API (plan §5.2), daily at 06:30 IST, only when the owner has put a project API token in
+ * Microsoft Clarity Data Export API (plan §5.2), daily at 06:30 site time, only when the owner has put a project API token in
  * InsightWeb → Settings → Keys or wp-config.php as INSIGHTWEB_CLARITY_TOKEN (never in the repo). Two calls a day for the last 24 hours:
  * by URL and device, then by device. The API allows 10 a day per project, so the job stops itself at 8. Only totals
  * per page and per device are stored: never recordings, session IDs or anything per session.

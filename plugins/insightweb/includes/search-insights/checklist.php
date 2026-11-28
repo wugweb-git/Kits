@@ -371,7 +371,7 @@ add_action(
 		/* translators: 1: keywords checked this month, 2: searchable keywords on the list. */
 		$line = sprintf( __( '%1$d of %2$d keywords checked this month.', 'insightweb' ), $total - $pending, $total );
 		if ( $patterns ) {
-			/* translators: %d: Directory patterns such as "animal rescue {district}". */
+			/* translators: %d: Directory patterns such as "{type} {district}". */
 			$line .= ' ' . sprintf( _n( '%d Directory pattern ({district}) is on the list but is not searched.', '%d Directory patterns ({district}) are on the list but are not searched.', $patterns, 'insightweb' ), $patterns );
 		}
 		echo '<p>' . esc_html( $line ) . '</p>';

@@ -9,7 +9,7 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 
 function more_test_stubs() {
-	function sourceweb_ui_caps() { return array_fill_keys( array( 'dashboard', 'review', 'enrichment', 'sources', 'keywords', 'rules', 'ai', 'places', 'workers', 'rejected', 'relay-log', 'log', 'settings' ), 'read' ); }
+	function sourceweb_ui_caps() { return array_fill_keys( array( 'dashboard', 'review', 'enrichment', 'sources', 'keywords', 'rules', 'ai', 'places', 'workers', 'logs', 'settings' ), 'read' ); }
 	function sourceweb_ui_url( $s ) { return "http://example.test/wp-admin/admin.php?page=sourceweb&tab=$s"; }
 }
 $argv = array( '', 'sourceweb', 'sourceweb', 'includes/more-from-kits.php', 'sourceweb_ui_tabs', 'includes/admin/sourceweb-ui.php' );

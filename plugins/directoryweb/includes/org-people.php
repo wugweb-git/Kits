@@ -221,14 +221,14 @@ function directoryweb_org_people_backfill( $apply = false ) {
 }
 
 /*
- * The same backfill from a signed-in administrator's browser (no SSH write): GET /wp-json/aw/v1/claim-people is the dry
+ * The same backfill from a signed-in administrator's browser (no SSH write): GET /wp-json/directoryweb/v1/claim-people is the dry
  * run, POST with apply=1 writes the links. Counts and claim references only; no email or name.
  */
 add_action(
 	'rest_api_init',
 	function () {
 		register_rest_route(
-			'aw/v1',
+			'directoryweb/v1',
 			'/claim-people',
 			array(
 				'methods'             => array( 'GET', 'POST' ),

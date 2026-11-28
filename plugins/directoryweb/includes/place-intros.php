@@ -139,7 +139,8 @@ function directoryweb_place_intro_html(): string {
 	if ( ! $entry ) {
 		return '';
 	}
-	return '<p class="kit-section-desc">' . directoryweb_place_intro_kses( $entry['text'] ) . '</p>';
+	directoryweb_use_style( 'directoryweb-front' );
+	return '<p class="directoryweb-section-desc">' . directoryweb_place_intro_kses( $entry['text'] ) . '</p>';
 }
 
 /* ---------- DirectoryWeb → Place intros ---------- */

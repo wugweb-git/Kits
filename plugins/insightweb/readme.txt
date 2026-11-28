@@ -113,8 +113,8 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 * Site-only code moved out. The links seed (one site's known links) and its data file are no longer in the plugin; the starter rows a site wants are added through the action `insightweb_si_links_seed`. `wp insightweb links seed` is gone with it.
 * Visitor counting: the one-time rule that kept counting on for a site that already held counted rows is gone. Counting is off until it is switched on under Settings → Visitor counting; a site that relied on the old rule must switch it on once.
 * Brand searches are the site's name and host name (and anything the `insightweb_brand_pattern` filter adds), no longer a fixed pattern.
-* The Rising lists (Wikipedia pages, news terms, autocomplete seeds, related searches, the comparison topic), the topic words counted in spikes and the Server tab's links to a public repository are empty until a site sets them (`insightweb_rising_lists`, `insightweb_si_species`, `insightweb_srv_repo_dirs`, `insightweb_srv_repo_url`). The Server tab's cache note no longer names one host's tools.
-* Wording says "the anchor topic" where it said "animal welfare".
+* The Rising lists (Wikipedia pages, news terms, autocomplete seeds, related searches, the comparison topic), the Server tab's links to a public repository are empty until a site sets them (`insightweb_rising_lists`, `insightweb_srv_repo_dirs`, `insightweb_srv_repo_url`). The Server tab's cache note no longer names one host's tools.
+* Wording says "the anchor topic" for the comparison topic.
 
 = 1.1.6 =
 * The links seed uses the site's own name for the anchor and note text it writes, instead of a fixed name. Seeding and its gating are unchanged.

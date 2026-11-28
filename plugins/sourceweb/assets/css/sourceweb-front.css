@@ -1,0 +1,76 @@
+/*
+ * SourceWeb front end: the source row (favicon + publisher) and the relative date on news cards.
+ * Plain, neutral and self-contained: every value has a hard default, and a theme can set the variables below.
+ * It uses no theme class or variable and no other plugin's. Text inherits the theme's font.
+ */
+:root {
+	--sourceweb-text: #1d2327;
+	--sourceweb-muted: #50575e;
+	--sourceweb-link: #1d2327;
+	--sourceweb-chip-bg: #dcdcde;
+	--sourceweb-chip-text: #1d2327;
+	--sourceweb-icon-size: 16px;
+	--sourceweb-radius: 3px;
+	--sourceweb-gap: 6px;
+}
+
+.sourceweb-src {
+	display: flex;
+	align-items: center;
+	gap: var(--sourceweb-gap, 6px);
+	margin: 0;
+	font-family: inherit;
+	font-size: 0.875em;
+	line-height: 1.4;
+	color: var(--sourceweb-muted, #50575e);
+}
+
+.sourceweb-src a,
+.sourceweb-src--link a {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--sourceweb-gap, 6px);
+	color: var(--sourceweb-link, #1d2327);
+	text-decoration: none;
+}
+
+.sourceweb-src a:hover,
+.sourceweb-src a:focus {
+	text-decoration: underline;
+}
+
+.sourceweb-src-icon {
+	flex: 0 0 auto;
+	width: var(--sourceweb-icon-size, 16px);
+	height: var(--sourceweb-icon-size, 16px);
+	border-radius: var(--sourceweb-radius, 3px);
+	object-fit: contain;
+}
+
+.sourceweb-src-icon--letter {
+	display: inline-grid;
+	place-items: center;
+	background: var(--sourceweb-chip-bg, #dcdcde);
+	color: var(--sourceweb-chip-text, #1d2327);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.sourceweb-src-name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.sourceweb-card-time {
+	margin: 0;
+	font-family: inherit;
+	font-size: 0.875em;
+	line-height: 1.4;
+	color: var(--sourceweb-muted, #50575e);
+}
+
+.sourceweb-rel-time {
+	color: inherit;
+	white-space: nowrap;
+}

@@ -298,6 +298,7 @@ const RANKWEB_HTML_SITEMAP_SLUG = 'sitemap';
  * @return string HTML.
  */
 function rankweb_html_sitemap() {
+	rankweb_front_style(); // before the cache check: a cached page still needs the stylesheet
 	$cached = get_transient( 'rankweb_html_sitemap' );
 	if ( is_string( $cached ) && '' !== $cached ) {
 		return $cached;
@@ -306,9 +307,9 @@ function rankweb_html_sitemap() {
 		if ( ! $links ) {
 			return '';
 		}
-		$out = $chips ? '<ul class="kit-tags rankweb-term-chips">' : '<ul class="wp-block-list kit-links">';
+		$out = $chips ? '<ul class="rankweb-tags rankweb-term-chips">' : '<ul class="wp-block-list rankweb-links">';
 		foreach ( $links as $l ) {
-			$out .= '<li><a' . ( $chips ? ' class="kit-chip"' : '' ) . ' href="' . esc_url( $l[0] ) . '">' . esc_html( $l[1] ) . '</a></li>';
+			$out .= '<li><a' . ( $chips ? ' class="rankweb-chip"' : '' ) . ' href="' . esc_url( $l[0] ) . '">' . esc_html( $l[1] ) . '</a></li>';
 		}
 		return $out . '</ul>';
 	};

@@ -89,9 +89,6 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 		if ( ! empty( $r['dismissed'] ) ) {
 			$dismiss += $norms;
 		}
-		if ( 'en' !== (string) ( $r['lang'] ?? 'en' ) ) {
-			continue; // the standing rule: no Sourcing or Press role on non-English records
-		}
 		foreach ( array( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_CONTEXT, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_PRESS, SOURCEWEB_KW_ROLE_CATEGORY ) as $bit ) {
 			if ( (int) $r['roles'] & $bit ) {
 				$by_role[ $bit ] = ( $by_role[ $bit ] ?? array() ) + $norms;
@@ -106,7 +103,6 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 	$conflicts = array();
 	$planned   = array();
 	$check     = function ( $where, array $words, array $have ) use ( &$conflicts, &$planned ) {
-		$other = array();
 		$miss  = array();
 		foreach ( $words as $w ) {
 			$w = trim( (string) $w );
@@ -114,14 +110,7 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 			if ( '' === $n || isset( $have[ $n ] ) ) {
 				continue;
 			}
-			if ( 'en' !== insightweb_si_lang( $w ) ) {
-				$other[] = $w;
-			} else {
-				$miss[] = $w;
-			}
-		}
-		if ( $other ) {
-			$planned[] = $where . ': ' . implode( ', ', $other ) . ' (not English: no Sourcing role, the standing rule; kept in the backup)';
+			$miss[] = $w;
 		}
 		if ( $miss ) {
 			$conflicts[] = $where . ': ' . implode( ', ', $miss ) . ' (no keyword record with that role)';

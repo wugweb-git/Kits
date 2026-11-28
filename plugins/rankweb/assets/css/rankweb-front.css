@@ -1,0 +1,72 @@
+/*
+ * RankWeb front-end styles: breadcrumbs, FAQ and the HTML sitemap. A small neutral look that depends on nothing
+ * from the theme or another plugin: every colour, size and radius is a --rankweb-* custom property with its own
+ * default (override them in Additional CSS to restyle). Font and text colour are inherited.
+ */
+:root {
+	--rankweb-ink: #1d2327;
+	--rankweb-muted: #50575e;
+	--rankweb-line: #dcdcde;
+	--rankweb-surface: #f6f7f7;
+	--rankweb-raised: #fff;
+	--rankweb-focus: #2271b1;
+	--rankweb-radius: 6px;
+	--rankweb-control-h: 44px;
+	--rankweb-gap: 12px;
+}
+
+.rankweb-ico { display: inline-block; flex: none; width: 1em; height: 1em; vertical-align: -.125em; }
+
+/* Breadcrumbs */
+.rankweb-crumbs { margin: 0 0 var(--rankweb-gap); font-size: .9em; color: var(--rankweb-muted); }
+.rankweb-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; }
+.rankweb-crumbs li { display: inline-flex; align-items: center; }
+.rankweb-crumbs li + li::before { content: "/"; margin: 0 .5em; color: var(--rankweb-line); }
+.rankweb-crumbs a { display: inline-flex; align-items: center; min-height: var(--rankweb-control-h); color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rankweb-crumbs a:hover { color: var(--rankweb-ink); }
+.rankweb-crumbs a:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; border-radius: 2px; }
+.rankweb-crumbs [aria-current="page"] { color: var(--rankweb-ink); font-weight: 600; }
+.rankweb-crumbs-home a { min-width: var(--rankweb-control-h); justify-content: center; text-decoration: none; }
+
+/* Buttons (the FAQ header's "all questions" link) */
+.rankweb-btn {
+	box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+	min-height: var(--rankweb-control-h); min-width: var(--rankweb-control-h); padding: .5em 1em;
+	border: 1px solid var(--rankweb-ink); border-radius: var(--rankweb-radius); background: var(--rankweb-ink); color: #fff;
+	font: inherit; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+}
+.rankweb-btn:hover { background: #000; color: #fff; }
+.rankweb-btn:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; }
+.rankweb-btn--ghost { background: transparent; color: var(--rankweb-ink); border-color: var(--rankweb-line); }
+.rankweb-btn--ghost:hover { background: var(--rankweb-surface); color: var(--rankweb-ink); border-color: var(--rankweb-ink); }
+.rankweb-btn--sm { padding: .35em .8em; font-size: .9em; }
+
+/* FAQ */
+.rankweb-faq { margin: 2em 0; }
+.rankweb-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--rankweb-gap); margin: 0 0 var(--rankweb-gap); }
+.rankweb-sec-head h2 { margin: 0; }
+.rankweb-sec-head p { margin: .25em 0 0; color: var(--rankweb-muted); }
+.rankweb-faq-item { border-top: 1px solid var(--rankweb-line); }
+.rankweb-faq-item:last-child { border-bottom: 1px solid var(--rankweb-line); }
+.rankweb-faq-q { margin: 0; font-size: 1.05em; }
+.rankweb-faq-btn {
+	box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--rankweb-gap); width: 100%;
+	min-height: var(--rankweb-control-h); padding: .6em 0; border: 0; background: transparent; color: var(--rankweb-ink);
+	font: inherit; font-weight: 600; text-align: start; cursor: pointer;
+}
+.rankweb-faq-btn::after { content: "+"; flex: none; font-weight: 400; font-size: 1.3em; line-height: 1; }
+.rankweb-faq-btn[aria-expanded="true"]::after { content: "\2212"; }
+.rankweb-faq-btn:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; }
+.rankweb-faq-a { padding: 0 0 var(--rankweb-gap); }
+.rankweb-faq-a[hidden] { display: none; }
+.rankweb-faq-a p { margin: 0; }
+
+/* HTML sitemap lists and chips */
+.rankweb-links { margin: 0 0 var(--rankweb-gap); }
+.rankweb-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--rankweb-gap); padding: 0; list-style: none; }
+.rankweb-chip {
+	display: inline-flex; align-items: center; min-height: var(--rankweb-control-h); padding: 0 1em;
+	border: 1px solid var(--rankweb-line); border-radius: 999px; background: var(--rankweb-surface); color: var(--rankweb-ink); text-decoration: none;
+}
+.rankweb-chip:hover { border-color: var(--rankweb-ink); background: var(--rankweb-raised); }
+.rankweb-chip:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; }

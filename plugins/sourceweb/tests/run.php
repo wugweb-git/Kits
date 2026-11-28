@@ -272,15 +272,11 @@ sourceweb_t( null === sourceweb_src_relay_last( $log, 'dailyherald.example' ), '
 // ==== Phase 2: the keyword table ====
 
 // The one role check: Sourcing and Press roles English only; never Include with Exclude; removing always allowed.
-sourceweb_t( array( 1, '' ) === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'en' ), 'roles: Include on an English keyword' );
-sourceweb_t( '' !== insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'hi' )[1] && 0 === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0, 'hi' )[0], 'roles: Include refused on a Hindi keyword' );
-sourceweb_t( '' !== insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_PRESS, 0, 'hinglish' )[1], 'roles: Press refused on a Hinglish keyword' );
-sourceweb_t( array( 4, '' ) === insightweb_kw_roles_check( 4, 4, 0, 'hi' ), 'roles: other roles still allowed on Hindi' );
-sourceweb_t( array( 0, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE, 'hi' ), 'roles: a Sourcing role can always be removed' );
-sourceweb_t( '' !== insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0, 'en' )[1], 'roles: Include + Exclude refused' );
+sourceweb_t( array( 1, '' ) === insightweb_kw_roles_check( 0, SOURCEWEB_KW_ROLE_INCLUDE, 0 ), 'roles: Include on an English keyword' );
+sourceweb_t( array( 0, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE ), 'roles: a Sourcing role can always be removed' );
+sourceweb_t( '' !== insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles: Include + Exclude refused' );
 sourceweb_t( array( SOURCEWEB_KW_ROLE_EXCLUDE, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_INCLUDE, 'en' ), 'roles: Include moved to Exclude' );
 sourceweb_t( 'grant' === insightweb_si_norm( 'Grants' ) && 'ref 864' === insightweb_si_norm( 'Ref. 864' ) && 'samplesite' === insightweb_si_norm( '#samplesite' ) && 'bus' === insightweb_si_norm( 'bus' ), 'insightweb_si_norm folds plurals and punctuation' );
-sourceweb_t( 'hi' === insightweb_si_lang( 'शब्द' ) && 'en' === insightweb_si_lang( 'spare grant' ), 'sourceweb_si_lang' );
 sourceweb_t( array( 'include', 'search' ) === insightweb_kw_roles_to_slugs( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH | 8 ), 'role slugs for the workers' );
 sourceweb_t( array( 'a', 'b*' ) === insightweb_kw_variants_list( "a\n\n A \nb*\r\n" ), 'other spellings: one per line, no repeats' );
 
@@ -301,7 +297,7 @@ sourceweb_t( 11 === $L['press']['items'] && 10 === $L['press']['distinct'] && ar
 sourceweb_t( 134 === $plan['new'] && 56 === $plan['existing'], 'records: 134 new, 56 existing (' . $plan['new'] . ', ' . $plan['existing'] . ')' );
 sourceweb_t( 101 === $plan['cat_maps'], 'category mappings: 101 (' . $plan['cat_maps'] . ')' );
 sourceweb_t( array() === $plan['conflicts'], 'no Include + Exclude conflicts' );
-sourceweb_t( 6 === count( $plan['other'] ), '6 non-English spellings lose the Sourcing role (decision 13)' );
+sourceweb_t( 0 === count( $plan['other'] ), 'no spelling loses a role for its language' );
 sourceweb_t( array( 'gnews-school-funding', 'gnews-grant-misuse', 'gnews-draft-rules' ) === array_keys( $plan['searches'] ), 'searches: the 3 open-web feeds keep their feed ids' );
 sourceweb_t( 4 === count( $plan['checks'] ) && array( 'include' ) === $plan['checks']['courtwatch-top']['roles'] && ! isset( $plan['checks']['advocacy-group'] ), 'keyword checks: 4 on Include (decision 4); a list that is not the seed list gets none' );
 $other_ok = true;
@@ -339,7 +335,7 @@ $mir             = sourceweb_kw_mirrors( $recs );
 $mir['categories'] = sourceweb_kw_categories_in_order( $mir['categories'], $cfg['categories'] );
 $cmp             = sourceweb_kw_compare_mirrors( $old, $mir, $plan['other'] );
 sourceweb_t( array() === $cmp['diffs'], 'mirrors: the old lists rebuilt exactly (' . implode( '; ', $cmp['diffs'] ) . ')' );
-sourceweb_t( 4 === count( $cmp['planned'] ), 'mirrors: 4 lists lose non-English words (no Sourcing role)' );
+sourceweb_t( 0 === count( $cmp['planned'] ), 'mirrors: no list loses words for their language' );
 sourceweb_t( $mir['press'] === $cfg['press']['queries'], 'press queries rebuilt in order' );
 sourceweb_t( array_keys( $mir['categories'] ) === array_keys( $cfg['categories'] ), 'categories in the old order' );
 $bad   = $recs;
@@ -349,7 +345,7 @@ sourceweb_t( (bool) sourceweb_kw_compare_mirrors( $old, sourceweb_kw_mirrors( $b
 
 // The workers' keywords: Sourcing and Press roles, English only; the same searches and press queries as before.
 $pay = sourceweb_kw_payload( $recs, $cfg['sources'] );
-sourceweb_t( 181 === count( $pay ), 'keywords for the workers: 181 (' . count( $pay ) . ')' );
+sourceweb_t( 186 === count( $pay ), 'keywords for the workers: 186 (' . count( $pay ) . ')' );
 sourceweb_t( ! array_filter( $pay, fn( $k ) => 'en' !== $k['lang'] || ! $k['roles'] ), 'only English keywords with a Sourcing or Press role' );
 $on   = array_values( array_filter( $cfg['sources'], fn( $s ) => ! empty( $s['on'] ) ) );
 $open = sourceweb_kw_open_searches( $cfg['sources'] );
@@ -375,7 +371,7 @@ $blocks  = sourceweb_kw_policy_blocks( $srcs, $recs, array( 'standardsboard.gov.
 $v2ids   = array_column( $blocks['sources_v2'], null, 'id' );
 sourceweb_t( 16 === count( $blocks['sources_v2'] ) && ! isset( $v2ids['gnews-school-funding'] ), 'sources_v2: the 16 feeds that are on, without the 3 that are keywords now' );
 sourceweb_t( array( 'include' ) === $v2ids['dailyherald-environment']['check']['roles'] && array( 'roles' => array(), 'categories' => array() ) === $v2ids['voices-substack']['check'], 'sources_v2 carries the stored keyword checks' );
-sourceweb_t( 'word' === $blocks['match'] && 2 === $blocks['schema']['keywords'] && 181 === count( $blocks['keywords_v2'] ), 'match "word", schema keywords 2' );
+sourceweb_t( 'word' === $blocks['match'] && 2 === $blocks['schema']['keywords'] && 186 === count( $blocks['keywords_v2'] ), 'match "word", schema keywords 2' );
 
 // Running the plan again on the migrated records changes nothing (idempotent).
 $again = sourceweb_kw_phase2_plan( $rel, $cfg, $p2['dismissed'], $recs );
@@ -443,19 +439,37 @@ sourceweb_t( 'sourcing_page_' . SOURCEWEB_SRC_PAGE === SOURCEWEB_SRC_SCREEN, 'th
 sourceweb_t( false !== strpos( $menu, "add_menu_page( 'SourceWeb', 'SourceWeb' . \$count, SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page', \$icon, '58.3' );" ) && false !== strpos( $menu, "\$GLOBALS['admin_page_hooks'][ SOURCEWEB_SRC_MENU ] = 'sourcing';" ), 'SourceWeb: its own top-level menu (core add_menu_page, at 58.3 in the Wugweb block), with the To review count, opening the Overview; the hook prefix stays "sourcing" (the screen id depends on it)' );
 sourceweb_t( false === strpos( $menu, 'kits_admin_fold_menu' ) && false !== strpos( $menu, "'separator-wugweb'" ), 'the menu needs no shared shell: no fold helper, its own separator above the block' );
 sourceweb_t( false === strpos( $menu, "'menu_order'" ), 'no top-level menu order of its own' );
-foreach ( array( 'admin/admin-menu.php', 'review/review-queue.php', 'enhance/directory/enrichment-admin.php', 'sources/sourcing-policy.php' ) as $f ) {
+foreach ( array( 'admin/admin-menu.php', 'review/review-queue.php', 'sources/sourcing-policy.php' ) as $f ) {
 	sourceweb_t( false !== strpos( (string) file_get_contents( $inc . $f ), 'sourceweb_ui_page( ' ), "the screen in $f is drawn by sourceweb_ui_page()" );
 }
 sourceweb_t( false !== strpos( $menu, "add_submenu_page( SOURCEWEB_SRC_MENU, 'SourceWeb', 'Dashboard', SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page' )" ), 'Dashboard (the Overview) is the first item, at the menu\'s slug' );
 sourceweb_t( false !== strpos( (string) file_get_contents( $inc . 'review/review-queue.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'To review'" ), 'To review is a SourceWeb screen' );
-sourceweb_t( false !== strpos( (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review'" ), 'Enrichment review is a SourceWeb screen' );
+$enr = (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' );
+$uiq = (string) file_get_contents( $inc . 'admin/sourceweb-ui.php' );
+sourceweb_t( false === strpos( $enr, "add_submenu_page(" ) && false === strpos( $enr, 'sourceweb-enrich-review' ) && false === strpos( $uiq, 'sourceweb-enrich-review' ) && false !== strpos( $uiq, "'view' => 'enrichment'" ) && false !== strpos( $uiq, 'function sourceweb_ui_review_nav(' ), 'Enrichment review is a view of To review (&view=enrichment, sub-navigation), not a tab or a menu item of its own' );
+sourceweb_t( false === strpos( $all_inc_early = (string) file_get_contents( $inc . 'rules/relevance.php' ) . (string) file_get_contents( $inc . 'workers/relay.php' ), "\$tabs['rejected']" ) && false === strpos( $all_inc_early, "\$tabs['relay-log']" ) && false !== strpos( $menu, "SOURCEWEB_SRC_LOGS_TAB => array( 'Logs' )" ), 'one Logs tab is registered; Rejected and Relay log do not register tabs of their own' );
+preg_match( '/\$order = array\((.*?)\n\t\);/s', $uiq, $ord_m );
+sourceweb_t( false === strpos( (string) ( $ord_m[1] ?? '' ), "'enrichment'" ), 'the tab bar has no Enrichment review tab' );
+sourceweb_t( 10 === preg_match_all( '/=> __\(/', (string) ( $ord_m[1] ?? '' ) ), 'tab bar: 10 tabs of its own (Dashboard, To review, Sources, Keywords, Rules, AI models, Places, Workers, Logs, Settings) + More from Kits = 11, one row at 1200px' );
+sourceweb_t( false === strpos( $uiq, "'rejected'   => __(" ) && false === strpos( $uiq, "'relay-log'  => __(" ), 'tab bar and titles: Rejected and Relay log are views of Logs, not tabs' );
+$front = (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/sourceweb-front.css' );
+$attr  = (string) file_get_contents( $inc . 'enhance/attribution.php' );
+sourceweb_t( 1 === preg_match( '/\bkit-|--kit-/', $attr . (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' ) . $front ) ? false : true, 'front end: no kit- class or --kit- variable in the plugin\'s markup or its stylesheet (no theme dependency)' );
+sourceweb_t( false !== strpos( $front, '--sourceweb-text: #' ) && 0 === preg_match( '/var\(--(?!sourceweb-)/', $front ), 'front stylesheet: its own --sourceweb-* variables with hard defaults, no other variable' );
+foreach ( array( 'sourceweb-src', 'sourceweb-src--link', 'sourceweb-src-icon', 'sourceweb-src-icon--letter', 'sourceweb-src-name', 'sourceweb-card-time', 'sourceweb-rel-time' ) as $cls ) {
+	sourceweb_t( false !== strpos( $front, '.' . $cls ) && false !== strpos( $attr, $cls ), "front: class $cls is printed and styled by the plugin's stylesheet" );
+}
+sourceweb_t( 2 === substr_count( $attr, 'sourceweb_front_style();' ) && false !== strpos( $attr, "assets/css/sourceweb-front.css" ), 'front: the stylesheet is enqueued only where the source row or the card date is printed' );
+sourceweb_t( false === strpos( $front, 'mask' ) && false === strpos( $front, 'url(' ), 'front: no theme icon mask and no external image' );
 // Phase 2 as on live, 25 Oct 2026 (kits_sourcing_tabs), plus the Relay log and Settings.
-$tabs  = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'press' => 'Press queries', 'categories' => 'Categories', 'sections' => 'Sections', 'summary' => 'Summary rules', 'enrich' => 'Directory enrichment', 'relay-log' => 'Relay log', 'settings' => 'Settings', 'ai' => 'AI models', 'workers' => 'Workers', 'rejected' => 'Rejected', 'log' => 'Change log' );
-sourceweb_t( array( 'sources', 'keywords', 'press', 'categories', 'sections', 'summary', 'enrich', 'ai', 'workers', 'rejected', 'relay-log', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $tabs ) ), 'menu order: settings screens, then reports and jobs, then Settings' );
-$p3 = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'rules' => 'Rules', 'press' => 'Press queries', 'log' => 'Change log', 'workers' => 'Workers', 'settings' => 'Settings' );
-sourceweb_t( array( 'sources', 'keywords', 'rules', 'press', 'workers', 'log', 'settings' ) === array_keys( sourceweb_src_menu_order( $p3 ) ), 'phase 3: Rules after Keywords; a missing report is skipped' );
+$tabs  = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'press' => 'Press queries', 'categories' => 'Categories', 'sections' => 'Sections', 'summary' => 'Summary rules', 'enrich' => 'Directory enrichment', 'settings' => 'Settings', 'ai' => 'AI models', 'workers' => 'Workers', 'logs' => 'Logs' );
+sourceweb_t( array( 'sources', 'keywords', 'press', 'categories', 'sections', 'summary', 'enrich', 'ai', 'workers', 'logs', 'settings' ) === array_keys( sourceweb_src_menu_order( $tabs ) ), 'menu order: settings screens, then reports and jobs (Workers, Logs), then Settings' );
+$p3 = array( 'sources' => 'Sources', 'keywords' => 'Keywords', 'rules' => 'Rules', 'press' => 'Press queries', 'logs' => 'Logs', 'workers' => 'Workers', 'settings' => 'Settings' );
+sourceweb_t( array( 'sources', 'keywords', 'rules', 'press', 'workers', 'logs', 'settings' ) === array_keys( sourceweb_src_menu_order( $p3 ) ), 'phase 3: Rules after Keywords; a missing report is skipped' );
 sourceweb_t( 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path( 'sources' ) && 'admin.php?page=sourceweb-sourcing' === sourceweb_src_tab_path(), 'Sources is the page\'s own address' );
-sourceweb_t( 'admin.php?page=sourceweb-sourcing&tab=workers' === sourceweb_src_tab_path( 'workers' ) && 'admin.php?page=sourceweb-sourcing&tab=relay-log' === sourceweb_src_tab_menu_slug( 'relay-log' ), 'a tab\'s address and menu slug' );
+sourceweb_t( 'admin.php?page=sourceweb-sourcing&tab=workers' === sourceweb_src_tab_path( 'workers' ) && 'admin.php?page=sourceweb-sourcing&tab=logs' === sourceweb_src_tab_menu_slug( 'logs' ), 'a tab\'s address and menu slug' );
+sourceweb_t( 'admin.php?page=sourceweb-sourcing&tab=logs&view=relay-log' === sourceweb_src_tab_path( 'relay-log' ) && 'admin.php?page=sourceweb-sourcing&tab=logs&view=rejected&sw_s=a' === sourceweb_src_tab_path( 'rejected', array( 'sw_s' => 'a' ) ) && 'admin.php?page=sourceweb-sourcing&tab=logs' === sourceweb_src_tab_menu_slug( 'log' ), 'a log view is the Logs tab with &view=, and its menu item is Logs' );
+sourceweb_t( array( 'rejected', 'relay-log', 'log' ) === SOURCEWEB_SRC_LOG_VIEWS && array( 'workers', 'logs' ) === SOURCEWEB_SRC_REPORT_TABS && ! in_array( 'rejected', SOURCEWEB_SRC_REPORT_TABS, true ), 'the three log views are one report tab' );
 sourceweb_t( SOURCEWEB_SRC_PAGE === sourceweb_src_tab_menu_slug( 'sources' ), 'the Sources item is the page itself' );
 sourceweb_t( array( 'Overview' => 'admin.php?page=sourceweb', 'Settings' => 'admin.php?page=sourceweb-sourcing&tab=settings' ) === sourceweb_src_action_link_paths(), 'Plugins screen links: Overview, Settings' );
 sourceweb_t( false !== strpos( $menu, "'plugin_action_links_' . plugin_basename(" ), 'the links are added under SourceWeb on the Plugins screen' );
