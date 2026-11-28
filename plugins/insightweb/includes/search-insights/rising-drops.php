@@ -47,7 +47,7 @@ function insightweb_si_rising_worker_dropped( $list ): array {
 function insightweb_si_rising_drop_label( string $why ): string {
 	$words = array(
 		'bad-row'            => __( 'no date within the last 400 days, or not text (site)', 'insightweb' ),
-		'not-english'        => __( 'not English: Hindi and Hinglish wait for a later phase (site)', 'insightweb' ),
+		'not-english'        => __( 'not English: other languages wait for a later phase', 'insightweb' ),
 		'empty'              => __( 'empty, or longer than 255 characters (site)', 'insightweb' ),
 		'db-error'           => __( 'could not be stored (database error)', 'insightweb' ),
 		'worker:exclude'     => __( 'has an exclude word, such as film, song or cricket (worker)', 'insightweb' ),

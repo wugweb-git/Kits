@@ -455,7 +455,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			}
 		}
 		if ( 'en' !== $item->lang ) {
-			$roles[] = 'hi' === $item->lang ? __( 'Hindi', 'insightweb' ) : __( 'Hinglish', 'insightweb' );
+			$names   = (array) apply_filters( 'insightweb_keyword_languages', array( 'en' => __( 'English', 'insightweb' ) ) );
+			$roles[] = (string) ( $names[ $item->lang ] ?? strtoupper( (string) $item->lang ) );
 		}
 		if ( (int) $item->entity ) {
 			$roles[] = in_array( (int) $item->id, $this->movers(), true ) && 'entity' !== $this->arg( 'view' ) ? __( 'Entity, top mover', 'insightweb' ) : __( 'Entity', 'insightweb' );
