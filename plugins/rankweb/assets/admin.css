@@ -69,3 +69,12 @@ body.pw-ui table.widefat tr:first-child td, body.pw-ui table.widefat tr:first-ch
 body.pw-ui table.widefat thead th { background: var(--pw-soft); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--pw-line); }
 body.pw-ui table.widefat a { color: var(--pw-ink); font-weight: 600; text-decoration: none; }
 body.pw-ui table.widefat a:hover { text-decoration: underline; }
+
+/* Empty lists read in full without a repeated header; short cells keep their line. */
+body.pw-ui .wp-list-table tr.no-items td { text-align: left; white-space: normal; padding: 28px 20px; }
+body.pw-ui .wp-list-table:has(tr.no-items) tfoot { display: none; }
+body.pw-ui .wp-list-table td.column-source, body.pw-ui .wp-list-table td.column-destination, body.pw-ui .wp-list-table td.column-type, body.pw-ui .wp-list-table td.column-match, body.pw-ui .wp-list-table td.column-hits { white-space: nowrap; }
+body.pw-ui .bulkactions select, body.pw-ui .tablenav select { min-width: 120px; }
+body.pw-ui .rankweb-rl-url { white-space: nowrap; }
+body.pw-ui .rankweb-rl-scroll { overflow-x: auto; }
+body.pw-ui .rankweb-rl-scroll table.widefat { min-width: 720px; }
