@@ -254,7 +254,7 @@ function directoryweb_rest_hide_private_meta( $response ) {
 	}
 	return $response;
 }
-add_filter( 'rest_prepare_aw_listing', 'directoryweb_rest_hide_private_meta', 99 );
+add_filter( 'rest_prepare_directoryweb_listing', 'directoryweb_rest_hide_private_meta', 99 );
 add_filter( 'rest_prepare_revision', 'directoryweb_rest_hide_private_meta', 99 );
 add_filter( 'rest_prepare_autosave', 'directoryweb_rest_hide_private_meta', 99 );
 
@@ -327,15 +327,15 @@ const DIRECTORYWEB_WEEKDAYS = array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday
 /** Sub-fields of the two lists: name => SCF field key (the keys of the SCF groups, unchanged). */
 const DIRECTORYWEB_LIST_FIELDS = array(
 	'directoryweb_phones'        => array(
-		'number'   => 'field_aw_listing_phones_number',
-		'label'    => 'field_aw_listing_phones_label',
-		'whatsapp' => 'field_aw_listing_phones_whatsapp',
+		'number'   => 'field_directoryweb_listing_phones_number',
+		'label'    => 'field_directoryweb_listing_phones_label',
+		'whatsapp' => 'field_directoryweb_listing_phones_whatsapp',
 	),
 	'directoryweb_opening_hours' => array(
-		'day'    => 'field_aw_listing_opening_hours_day',
-		'open'   => 'field_aw_listing_opening_hours_open',
-		'close'  => 'field_aw_listing_opening_hours_close',
-		'closed' => 'field_aw_listing_opening_hours_closed',
+		'day'    => 'field_directoryweb_listing_opening_hours_day',
+		'open'   => 'field_directoryweb_listing_opening_hours_open',
+		'close'  => 'field_directoryweb_listing_opening_hours_close',
+		'closed' => 'field_directoryweb_listing_opening_hours_closed',
 	),
 );
 
@@ -459,7 +459,7 @@ function directoryweb_set_listing_list( $id, $key, array $rows ) {
 		}
 	}
 	update_post_meta( $id, $key, count( $rows ) );
-	update_post_meta( $id, '_' . $key, $phones ? 'field_aw_listing_phones' : 'field_aw_listing_opening_hours' );
+	update_post_meta( $id, '_' . $key, $phones ? 'field_directoryweb_listing_phones' : 'field_directoryweb_listing_opening_hours' );
 }
 
 /**

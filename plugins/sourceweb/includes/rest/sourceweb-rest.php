@@ -533,9 +533,6 @@ function sourceweb_rest_review_publish_all( WP_REST_Request $request ) {
  * @param mixed  $v     Value.
  */
 function sourceweb_enrich_text( string $field, $v ): string {
-	if ( 'place' === $field ) {
-		return '' !== $v && array() !== $v && function_exists( 'sourceweb_enrich_place_label' ) ? (string) sourceweb_enrich_place_label( $v ) : '';
-	}
 	if ( 'merge_into' === $field ) {
 		return is_array( $v ) || ! (int) $v ? '' : '#' . (int) $v . ' ' . html_entity_decode( get_the_title( (int) $v ), ENT_QUOTES, 'UTF-8' );
 	}
@@ -603,7 +600,7 @@ function sourceweb_enrich_before( array $r ) {
 	if ( 'photos' === $r['field'] ) {
 		return array_map( fn( $p ) => (string) wp_get_attachment_url( (int) $p ), array_filter( explode( ',', (string) $cur ) ) );
 	}
-	if ( in_array( $r['field'], array( 'phone', 'whatsapp', 'emergency' ), true ) && is_array( $cur ) && isset( $cur[0]['number'] ) ) {
+	if ( in_array( $r['field'], array( 'phone', 'whatsapp' ), true ) && is_array( $cur ) && isset( $cur[0]['number'] ) ) {
 		return wp_list_pluck( $cur, 'number' );
 	}
 	return $cur;
@@ -617,7 +614,7 @@ function sourceweb_enrich_before( array $r ) {
  */
 function sourceweb_enrich_query( WP_REST_Request $request, string $status ): array {
 	$q = array( 'status' => isset( SOURCEWEB_ENRICH_VIEWS[ $status ] ) ? $status : 'pending' );
-	foreach ( array( 'source', 'confidence', 'field', 'flag', 'state' ) as $k ) {
+	foreach ( array( 'source', 'confidence', 'field', 'flag' ) as $k ) {
 		if ( '' !== (string) $request[ $k ] ) {
 			$q[ $k ] = (string) $request[ $k ];
 		}
@@ -770,10 +767,6 @@ function sourceweb_enrich_filters( array $q ): array {
 			array_keys( $opts )
 		)
 	);
-	$states = array();
-	foreach ( function_exists( 'directoryweb_place_states' ) ? (array) directoryweb_place_states() : array() as $s ) {
-		$states[ (string) $s->code ] = (string) $s->name;
-	}
 	$out = array(
 		array( 'source', __( 'Source', 'sourceweb' ), $list( array_map( fn( $s ) => $s[0], sourceweb_enrich_sources() ), __( 'All sources', 'sourceweb' ) ) ),
 		array(
@@ -803,9 +796,6 @@ function sourceweb_enrich_filters( array $q ): array {
 			),
 		),
 	);
-	if ( $states ) {
-		$out[] = array( 'state', __( 'State', 'sourceweb' ), $list( $states, __( 'All states', 'sourceweb' ) ) );
-	}
 	return array_map(
 		fn( $f ) => array(
 			'key'     => $f[0],

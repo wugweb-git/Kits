@@ -35,7 +35,7 @@
     "Dates: give a date only when the source says the event happened on it. The publication date of the report is never the date of the event, and never say when a report was published.",
     "Length: never pad to reach the minimum. If the source gives too little, write only what it says, from the source and other reports of the same event; a short accurate summary is published.",
     "Plain text only: no heading, list, bold, link, URL or line break. Never write 'click here', 'read more' or 'here'.",
-    "Actions (read the PDF, download it, read at the source, apply) are buttons on the page. The summary may say what a reader can do (for example 'feeders can cite the rules to the resident welfare association'), never as a link.",
+    "Actions (read the PDF, download it, read at the source, apply) are buttons on the page. The summary may say what a reader can do (for example 'readers can cite the rules to their local council'), never as a link.",
     "No AI marker: no 'here is a summary', 'this article', 'as an AI', disclaimer or label.",
     "English only: no other script in the output. A term in another language that people use is written in English letters.",
     "Searched words: use the words people search for. Where the source uses a common name for something, use that name rather than a formal synonym, and keep a formal term alongside it only when the source does.",

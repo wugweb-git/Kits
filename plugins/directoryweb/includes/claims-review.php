@@ -782,7 +782,7 @@ function directoryweb_claim_apply_field( $c, $key ) {
 }
 
 add_action(
-	'admin_post_aw_claim_ff_decide',
+	'admin_post_directoryweb_claim_ff_decide',
 	function () {
 		$id = absint( wp_unslash( $_POST['entry'] ?? 0 ) );
 		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( 'directoryweb_claim_ff_decide_' . $id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)

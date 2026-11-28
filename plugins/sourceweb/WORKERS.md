@@ -123,3 +123,13 @@ Source: the Workers Union page's 17 Nov audit (19 workflows: six proposed for re
 **Move to a manual Tools task (2)**: submit (URLs found by hand) and relevance-existing (re-check on demand). Both are person-triggered, not workers.
 
 Still to do: merge the workers repo branch, then build the manual Tools task for submit and relevance-existing (not built). The twelfth keeper (backup-offsite) was confirmed with the approval.
+
+## Contract changes, 29 Nov 2026 (unreleased)
+
+The workers repository must follow these changes to the site's routes; nothing on the site keeps the old shapes:
+
+- `GET sourceweb/v1/sourcing-policy`: `relevance` carries `enabled`, `strong`, `context` and `exclude` only (no `animal` list). A keyword is kept when it has a `strong` word (and a `context` word when that list has words) and no `exclude` word.
+- `GET sourceweb/v1/enrich/queue`: a listing's payload has no `state` or `district`. The route `GET sourceweb/v1/enrich/index` is removed.
+- `GET sourceweb/v1/enrich/cleanup`: items have `postal_code` (was a country-specific name) and no state or district codes; page 1 no longer carries a place file.
+- `POST sourceweb/v1/enrich/results`: the fields are the generic ones in `sourceweb_enrich_fields()` (phone, whatsapp, email, website, address, postal_code, lat, lng, maps_url, place_id, hours, logo, photos, description, founded, services, the social fields, head, wikidata, closed, merge_into). A proposal for a removed field is refused as an unknown field. A site that needs more adds them through the filter `sourceweb_enrich_fields`.
+- Ingest: `city` and `place` are handed to the action `sourceweb_ingest_place`; nothing is matched by the plugin itself.

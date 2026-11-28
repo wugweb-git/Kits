@@ -102,7 +102,7 @@ function directoryweb_dir_points_all() {
 	return $all;
 }
 
-add_action( 'save_post_aw_listing', fn() => delete_transient( 'directoryweb_dir_points' ) );
+add_action( 'save_post_directoryweb_listing', fn() => delete_transient( 'directoryweb_dir_points' ) );
 
 /**
  * The rows matching a Directory view's filters.

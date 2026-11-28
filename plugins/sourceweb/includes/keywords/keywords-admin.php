@@ -4,11 +4,11 @@
  * phase 2 is migrated (sourceweb_sourcing_phase() >= 2).
  *
  * - The screen is drawn by sourceweb-screens-config.php (its routes in sourceweb-rest-pages.php): the records with a
- *   Sourcing or Press role, views by role, the Press view with its settings, Category words, Hindi (no Sourcing role),
+ *   Sourcing or Press role, views by role, the Press view with its settings, Category words, Other languages (no Sourcing role),
  *   Suggestions from Search Insights, and each keyword's edit form. This file has their saves and help tabs.
  * - Every add, edit and delete goes through Core's one role setter (insightweb_kw_set_roles: English only, never Include with
  *   Exclude) and is logged in the Change log with old → new.
- * - The mirrors: after any keyword change the old lists (sourceweb_relevance strong / animal / context / exclude,
+ * - The mirrors: after any keyword change the old lists (sourceweb_relevance strong / context / exclude,
  *   sourceweb_sources.press.queries and .categories, and the old copy of each search that was a feed) are rebuilt from the
  *   table, once per request, so old readers and old workers see the same words until phase 4. Writing them starts
  *   Sources sync, as any list save does. From phase 4 (owner, 25 Oct 2026) the old lists are archived and no longer
@@ -34,7 +34,6 @@ function sourceweb_sourcing_kw_on() {
 function sourceweb_sourcing_kw_roles() {
 	return array(
 		SOURCEWEB_KW_ROLE_INCLUDE  => 'Include',
-		SOURCEWEB_KW_ROLE_ANIMAL   => 'Topic',
 		SOURCEWEB_KW_ROLE_CONTEXT  => 'Context',
 		SOURCEWEB_KW_ROLE_EXCLUDE  => 'Exclude',
 		SOURCEWEB_KW_ROLE_SEARCH   => 'Search',
@@ -46,9 +45,8 @@ function sourceweb_sourcing_kw_roles() {
 /** What each role does, for the form and the help tab. */
 function sourceweb_sourcing_kw_role_help() {
 	return array(
-		SOURCEWEB_KW_ROLE_INCLUDE  => 'Keeps an item on its own. An English one is also a Google News search every run (unless its search is off).',
-		SOURCEWEB_KW_ROLE_ANIMAL   => 'Keeps an item together with a Context word.',
-		SOURCEWEB_KW_ROLE_CONTEXT  => 'Keeps an item together with a Topic word.',
+		SOURCEWEB_KW_ROLE_INCLUDE  => 'Keeps an item (with a Context word, when the Context list has words). An English one is also a Google News search every run (unless its search is off).',
+		SOURCEWEB_KW_ROLE_CONTEXT  => 'When this list has words, an item needs one of them as well as an Include word.',
 		SOURCEWEB_KW_ROLE_EXCLUDE  => 'Drops an item, whatever else it has (always, also with the relevance filter off).',
 		SOURCEWEB_KW_ROLE_SEARCH   => 'Its own Google News search every run (its query, or the keyword itself).',
 		SOURCEWEB_KW_ROLE_PRESS    => 'A weekly press-discovery query (coverage of this site): Google News and Google Search.',
@@ -73,15 +71,15 @@ function sourceweb_sourcing_kw_worker_rows() {
 /**
  * The keyword lists the site's checks use, from the table: role => every spelling.
  *
- * @return array{strong: string[], animal: string[], context: string[], exclude: string[]}
+ * @return array{strong: string[], context: string[], exclude: string[]}
  */
 function sourceweb_sourcing_kw_lists() {
 	$out = wp_cache_get( 'lists', 'sourceweb_kw' );
 	if ( is_array( $out ) ) {
 		return $out;
 	}
-	$out = array( 'strong' => array(), 'animal' => array(), 'context' => array(), 'exclude' => array(), 'search' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
-	$map = array( 'strong' => SOURCEWEB_KW_ROLE_INCLUDE, 'animal' => SOURCEWEB_KW_ROLE_ANIMAL, 'context' => SOURCEWEB_KW_ROLE_CONTEXT, 'exclude' => SOURCEWEB_KW_ROLE_EXCLUDE, 'search' => SOURCEWEB_KW_ROLE_SEARCH ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
+	$out = array( 'strong' => array(), 'context' => array(), 'exclude' => array(), 'search' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
+	$map = array( 'strong' => SOURCEWEB_KW_ROLE_INCLUDE, 'context' => SOURCEWEB_KW_ROLE_CONTEXT, 'exclude' => SOURCEWEB_KW_ROLE_EXCLUDE, 'search' => SOURCEWEB_KW_ROLE_SEARCH ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	foreach ( sourceweb_sourcing_kw_worker_rows() as $r ) {
 		foreach ( $map as $k => $bit ) {
 			if ( $r['roles'] & $bit ) {
@@ -131,7 +129,7 @@ function sourceweb_sourcing_kw_write_mirrors() {
 	$old  = sourceweb_sourcing_phase() < 4; // phase 4: the old lists are archived and no longer rebuilt (nor changed)
 	$rel  = sourceweb_relevance();
 	$new  = $rel;
-	foreach ( $old ? array( 'strong', 'animal', 'context', 'exclude' ) : array() as $k ) {
+	foreach ( $old ? array( 'strong', 'context', 'exclude' ) : array() as $k ) {
 		$new[ $k ] = $m[ $k ];
 	}
 	if ( $new !== $rel ) {
@@ -322,17 +320,16 @@ function sourceweb_sourcing_kw_add( $label, array $set ) {
 	return is_wp_error( $r ) ? $r : $id;
 }
 
-/** The Keywords list's views: slug => [label, role bit (0: the Hindi view)]. */
+/** The Keywords list's views: slug => [label, role bit (0: the other-languages view)]. */
 function sourceweb_sourcing_kw_views() {
 	return array(
 		'include'  => array( 'Include', SOURCEWEB_KW_ROLE_INCLUDE ),
-		'animal'   => array( 'Topic', SOURCEWEB_KW_ROLE_ANIMAL ),
 		'context'  => array( 'Context', SOURCEWEB_KW_ROLE_CONTEXT ),
 		'exclude'  => array( 'Exclude', SOURCEWEB_KW_ROLE_EXCLUDE ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 		'search'   => array( 'Search', SOURCEWEB_KW_ROLE_SEARCH ),
 		'press'    => array( 'Press', SOURCEWEB_KW_ROLE_PRESS ),
 		'category' => array( 'Category words', SOURCEWEB_KW_ROLE_CATEGORY ),
-		'hindi'    => array( 'Hindi (no Sourcing role)', 0 ),
+		'other'    => array( 'Other languages (no Sourcing role)', 0 ),
 	);
 }
 
@@ -343,7 +340,7 @@ function sourceweb_sourcing_kw_views() {
  * @param string $v View.
  */
 function sourceweb_sourcing_kw_in_view( array $r, $v ) {
-	if ( 'hindi' === $v ) {
+	if ( 'other' === $v ) {
 		return 'en' !== $r['lang'];
 	}
 	if ( 'en' !== $r['lang'] ) {
@@ -354,7 +351,7 @@ function sourceweb_sourcing_kw_in_view( array $r, $v ) {
 }
 
 /**
- * Every record the Keywords list shows in some view (the worker roles, and the Hindi words the old lists had), each with
+ * Every record the Keywords list shows in some view (the worker roles, and the non-English words the old lists had), each with
  * its searches and the items they fetched and published in 30 days.
  *
  * @return array[] id => record, plus searches and items [fetched, published].
@@ -362,9 +359,9 @@ function sourceweb_sourcing_kw_in_view( array $r, $v ) {
 function sourceweb_sourcing_kw_records() {
 	global $wpdb;
 	$k         = insightweb_si_table( 'keywords' );
-	$hindi_ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE lang <> 'en' AND src_note IS NOT NULL AND src_note <> ''", $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the Hindi words the lists had
+	$other_ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE lang <> 'en' AND src_note IS NOT NULL AND src_note <> ''", $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the Hindi words the lists had
 	$all       = insightweb_kw_rows( SOURCEWEB_KW_WORKER_ROLES );
-	foreach ( insightweb_kw_attach_maps( $hindi_ids ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, norm, label, lang, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE id IN (' . implode( ',', array_map( 'intval', $hindi_ids ) ) . ')', $k ), ARRAY_A ) : array() ) as $id => $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- table name and integers only.
+	foreach ( insightweb_kw_attach_maps( $other_ids ? (array) $wpdb->get_results( $wpdb->prepare( 'SELECT id, norm, label, lang, roles, variants, query, feed_id, search_on, dismissed, src_note, impr28 FROM %i WHERE id IN (' . implode( ',', array_map( 'intval', $other_ids ) ) . ')', $k ), ARRAY_A ) : array() ) as $id => $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared -- table name and integers only.
 		$all[ $id ] = $r;
 	}
 	$stats = array();
@@ -458,7 +455,7 @@ add_action(
 				'title'   => 'Overview',
 				'content' => '<p>An item from an <strong>allowed</strong> publisher goes live when it has an Include keyword (or a Topic keyword with a Context keyword) and no Exclude keyword; otherwise it waits in review. Blocked publishers are refused. Exclude always applies.</p>'
 					. '<p>Every keyword is one record in the keyword table, which Search Insights shares (its figures show here: impressions in 28 days). Only records with a Sourcing or Press role, in English, go to the workers. Deleting a keyword here removes those roles; the record stays for Search Insights.</p>'
-					. '<p>Hindi and Hinglish keywords never get a Sourcing role (no Hindi content); they show in the Hindi view.</p>',
+					. '<p>Keywords that are not English never get a Sourcing role; they show in the Other languages view.</p>',
 			)
 		);
 		$screen->add_help_tab( array( 'id' => 'sourceweb-kw-roles', 'title' => 'Roles', 'content' => '<ul>' . $roles . '</ul><p>Include and Exclude cannot go together on one keyword.</p>' ) );
@@ -466,7 +463,7 @@ add_action(
 			array(
 				'id'      => 'sourceweb-kw-matching',
 				'title'   => 'Matching',
-				'content' => '<p>Keywords match whole words, with a plural allowed: "dog" matches "dogs" but not "dogma". A trailing * on a spelling matches the start of a word: "steriliz*" matches "sterilized" and "sterilization". Hindi matches anywhere in the text (it has no word boundaries).</p><p>Every spelling of a keyword counts for every role it has.</p>',
+				'content' => '<p>Keywords match whole words, with a plural allowed: "grant" matches "grants" but not "grantee". A trailing * on a spelling matches the start of a word: "donat*" matches "donate" and "donation". Words in scripts without word boundaries match anywhere in the text.</p><p>Every spelling of a keyword counts for every role it has.</p>',
 			)
 		);
 		$screen->add_help_tab(

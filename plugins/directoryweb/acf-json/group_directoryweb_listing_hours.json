@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing_hours",
+    "key": "group_directoryweb_listing_hours",
     "title": "Opening hours",
     "fields": [
         {
-            "key": "field_aw_listing_opening_hours",
+            "key": "field_directoryweb_listing_opening_hours",
             "label": "Opening hours by day",
             "name": "directoryweb_opening_hours",
             "aria-label": "",
@@ -25,7 +25,7 @@
             "rows_per_page": 20,
             "sub_fields": [
                 {
-                    "key": "field_aw_listing_opening_hours_day",
+                    "key": "field_directoryweb_listing_opening_hours_day",
                     "label": "Day",
                     "name": "day",
                     "aria-label": "",
@@ -54,10 +54,10 @@
                     "ui": 0,
                     "ajax": 0,
                     "placeholder": "",
-                    "parent_repeater": "field_aw_listing_opening_hours"
+                    "parent_repeater": "field_directoryweb_listing_opening_hours"
                 },
                 {
-                    "key": "field_aw_listing_opening_hours_open",
+                    "key": "field_directoryweb_listing_opening_hours_open",
                     "label": "Opens",
                     "name": "open",
                     "aria-label": "",
@@ -67,7 +67,7 @@
                     "conditional_logic": [
                         [
                             {
-                                "field": "field_aw_listing_opening_hours_closed",
+                                "field": "field_directoryweb_listing_opening_hours_closed",
                                 "operator": "!=",
                                 "value": "1"
                             }
@@ -80,10 +80,10 @@
                     },
                     "display_format": "H:i",
                     "return_format": "H:i",
-                    "parent_repeater": "field_aw_listing_opening_hours"
+                    "parent_repeater": "field_directoryweb_listing_opening_hours"
                 },
                 {
-                    "key": "field_aw_listing_opening_hours_close",
+                    "key": "field_directoryweb_listing_opening_hours_close",
                     "label": "Closes",
                     "name": "close",
                     "aria-label": "",
@@ -93,7 +93,7 @@
                     "conditional_logic": [
                         [
                             {
-                                "field": "field_aw_listing_opening_hours_closed",
+                                "field": "field_directoryweb_listing_opening_hours_closed",
                                 "operator": "!=",
                                 "value": "1"
                             }
@@ -106,10 +106,10 @@
                     },
                     "display_format": "H:i",
                     "return_format": "H:i",
-                    "parent_repeater": "field_aw_listing_opening_hours"
+                    "parent_repeater": "field_directoryweb_listing_opening_hours"
                 },
                 {
-                    "key": "field_aw_listing_opening_hours_closed",
+                    "key": "field_directoryweb_listing_opening_hours_closed",
                     "label": "Closed",
                     "name": "closed",
                     "aria-label": "",
@@ -127,7 +127,7 @@
                     "ui": 1,
                     "ui_on_text": "Yes",
                     "ui_off_text": "No",
-                    "parent_repeater": "field_aw_listing_opening_hours"
+                    "parent_repeater": "field_directoryweb_listing_opening_hours"
                 }
             ]
         }

@@ -4,11 +4,11 @@
  * functions over arrays (no WordPress calls), so tests/run.php checks them without WordPress (owner rule: no local
  * WordPress or MySQL).
  *
- * - The migration plan (sourceweb_kw_phase2_plan): every word of the Include, Animal, Context and Exclude lists, the press
- *   queries, the category words, the two lab words and the open-web Google News searches becomes a role on the record
+ * - The migration plan (sourceweb_kw_phase2_plan): every word of the Include, Context and Exclude lists, the press
+ *   queries, the category words and the open-web Google News searches becomes a role on the record
  *   of its normal form (insightweb_si_norm). Roles add up; nothing is removed by a merge. Every original spelling is kept, in
  *   the record's other spellings and, with its list and place, in src_note, so the old lists are rebuilt exactly.
- *   Hindi and Hinglish records get no Sourcing or Press role (the standing rule; owner's decision 13).
+ *   Non-English records get no Sourcing or Press role (the standing rule; owner's decision 13).
  * - The mirrors (sourceweb_kw_mirrors): the old lists rebuilt from the records, written back to the old options on every save
  *   until phase 4 (read-only copies for old readers and old workers).
  * - The workers' keywords block (sourceweb_kw_payload): only records with a Sourcing or Press role, English only.
@@ -27,14 +27,10 @@ require_once dirname( __DIR__ ) . '/compat/post-type-roles.php'; // which post t
 /** The old lists and the role each gives: list key => [role bit, where it lives, label]. */
 const SOURCEWEB_KW_LISTS = array(
 	'strong'  => array( SOURCEWEB_KW_ROLE_INCLUDE, 'sourceweb_relevance.strong', 'Include' ),
-	'animal'  => array( SOURCEWEB_KW_ROLE_ANIMAL, 'sourceweb_relevance.animal', 'Animal' ),
 	'context' => array( SOURCEWEB_KW_ROLE_CONTEXT, 'sourceweb_relevance.context', 'Context' ),
 	'exclude' => array( SOURCEWEB_KW_ROLE_EXCLUDE, 'sourceweb_relevance.exclude', 'Exclude' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	'press'   => array( SOURCEWEB_KW_ROLE_PRESS, 'sourceweb_sources.press.queries', 'Press queries' ),
 );
-
-/** The category the lab check words belong to, and the lab words no category list had (owner's decision 5). */
-const SOURCEWEB_KW_LAB_CATEGORY = 'animal-experimentation';
 
 /**
  * Searches the workers always make besides the Include words (the workers' EXTRA_SEARCHES; keep both in step). None by default;
@@ -104,7 +100,7 @@ function sourceweb_kw_feed_id( $term ) {
 }
 
 /**
- * Only printable ASCII (an English search; Hindi words are never searched).
+ * Only printable ASCII (an English search; other-script words are never searched).
  *
  * @param string $s Text.
  * @return bool
@@ -115,7 +111,7 @@ function sourceweb_kw_ascii( $s ) {
 
 /**
  * The open-web Google News searches among the sources (owner's decision 2: the ones limited to one site stay feeds):
- * source id => keyword label ("Google News – dog bites <term>" → "dog bites", the term being the market's query term).
+ * source id => keyword label ("Google News – school grants <term>" → "school grants", the term being the market's query term).
  *
  * @param array $sources sourceweb_sources.sources.
  * @return array<string, string>
@@ -161,20 +157,13 @@ function sourceweb_kw_new_label( array $spellings ) {
 
 /**
  * Which of the sources' own keyword lists the migration turns into a keyword check (owner's decisions 4 and 5): a
- * source whose list is the seed list gets "Include role"; one whose list is the lab list (the words of the Google
- * News lab search) gets "keywords mapped to Animal Experimentation". Other lists (other bodies' opportunities) stay.
+ * source whose list is the seed list gets "Include role". Other lists (other bodies' opportunities) stay.
  *
  * @param array    $sources sourceweb_sources.sources.
  * @param string[] $seed    sourceweb_sources.keywords.
  * @return array<string, array> source id => check {roles, categories}.
  */
 function sourceweb_kw_feed_checks( array $sources, array $seed ) {
-	$lab = array();
-	foreach ( $sources as $s ) {
-		if ( is_array( $s ) && 'press' === ( $s['file_as'] ?? '' ) && ! empty( $s['keywords'] ) ) {
-			$lab = array_values( (array) $s['keywords'] ); // the lab search's words
-		}
-	}
 	$out = array();
 	foreach ( $sources as $s ) {
 		if ( ! is_array( $s ) || empty( $s['keywords'] ) || 'opportunity' === ( $s['type'] ?? '' ) ) {
@@ -183,8 +172,6 @@ function sourceweb_kw_feed_checks( array $sources, array $seed ) {
 		$k = array_values( (array) $s['keywords'] );
 		if ( $seed && $k === array_values( $seed ) ) {
 			$out[ (string) $s['id'] ] = array( 'roles' => array( 'include' ), 'categories' => array() );
-		} elseif ( $lab && $k === $lab ) {
-			$out[ (string) $s['id'] ] = array( 'roles' => array(), 'categories' => array( SOURCEWEB_KW_LAB_CATEGORY ) );
 		}
 	}
 	return $out;
@@ -193,7 +180,7 @@ function sourceweb_kw_feed_checks( array $sources, array $seed ) {
 /**
  * The phase 2 migration, computed (nothing written).
  *
- * @param array $rel       sourceweb_relevance (strong, animal, context, exclude).
+ * @param array $rel       sourceweb_relevance (strong, context, exclude).
  * @param array $cfg       sourceweb_sources (keywords, sources, categories, press).
  * @param array $dismissed sourceweb_sourcing_dismissed.
  * @param array $rows      Keyword records that exist: id, norm, label, lang, roles, variants (list), query, feed_id,
@@ -208,7 +195,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 	}
 	$recs  = array(); // norm => planned record
 	$lists = array(); // list => counts
-	$hindi = array();
+	$other = array();
 	$touch = function ( $spelling ) use ( &$recs, $by_norm ) {
 		$norm = insightweb_si_norm( (string) $spelling );
 		if ( '' === $norm ) {
@@ -232,7 +219,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 				'dismissed'  => $old ? (int) ( $old['dismissed'] ?? 0 ) : 0,
 				'categories' => $old ? array_values( (array) ( $old['categories'] ?? array() ) ) : array(),
 				'sections'   => $old ? array_values( (array) ( $old['sections'] ?? array() ) ) : array(),
-				'want'       => 0, // roles asked for (a Hindi record does not get the Sourcing ones)
+				'want'       => 0, // roles asked for (a non-English record does not get the Sourcing ones)
 			);
 		}
 		if ( ! in_array( (string) $spelling, $recs[ $norm ]['spellings'], true ) ) {
@@ -281,22 +268,6 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 	foreach ( (array) ( $cfg['categories'] ?? array() ) as $slug => $words ) {
 		$count( 'cat:' . $slug, (array) $words, SOURCEWEB_KW_ROLE_CATEGORY, (string) $slug );
 	}
-	// Lab check words no category list has (owner's decision 5): mapped to Animal Experimentation.
-	$catnorms = array();
-	foreach ( (array) ( $cfg['categories'][ SOURCEWEB_KW_LAB_CATEGORY ] ?? array() ) as $w ) {
-		$catnorms[ insightweb_si_norm( (string) $w ) ] = true;
-	}
-	$labwords = array();
-	foreach ( (array) ( $cfg['sources'] ?? array() ) as $s ) {
-		if ( is_array( $s ) && 'press' === ( $s['file_as'] ?? '' ) ) {
-			foreach ( (array) ( $s['keywords'] ?? array() ) as $w ) {
-				if ( ! isset( $catnorms[ insightweb_si_norm( (string) $w ) ] ) ) {
-					$labwords[] = (string) $w;
-				}
-			}
-		}
-	}
-	$count( 'lab', $labwords, SOURCEWEB_KW_ROLE_CATEGORY, SOURCEWEB_KW_LAB_CATEGORY );
 
 	// The open-web Google News searches (owner's decision 2) and the fixed extra search: the Search role, feed ids kept.
 	$searches = array();
@@ -357,13 +328,13 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 		if ( 'en' !== $r['lang'] && ( $want & SOURCEWEB_KW_WORKER_ROLES ) ) {
 			foreach ( (array) ( $r['src']['lists'] ?? array() ) as $list => $places ) {
 				foreach ( $places as $p ) {
-					$hindi[] = array( $list, $p[1], $r['lang'] );
+					$other[] = array( $list, $p[1], $r['lang'] );
 				}
 			}
 			$want &= ~SOURCEWEB_KW_WORKER_ROLES;
 		}
 		if ( 'en' !== $r['lang'] ) {
-			$r['roles'] &= ~SOURCEWEB_KW_WORKER_ROLES; // e.g. Include set on a Hindi word by Search Insights' daily sync before phase 2
+			$r['roles'] &= ~SOURCEWEB_KW_WORKER_ROLES; // e.g. Include set on a non-English word by Search Insights' daily sync before phase 2
 		}
 		list( $roles, $why ) = insightweb_kw_roles_check( $r['roles'], $want, 0, $r['lang'] );
 		if ( '' !== $why ) {
@@ -391,7 +362,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
 	return array(
 		'records'   => $recs,
 		'lists'     => $lists,
-		'hindi'     => $hindi,
+		'other'     => $other,
 		'conflicts' => $conflicts,
 		'searches'  => $searches,
 		'dismissed' => $dis,
@@ -408,7 +379,7 @@ function sourceweb_kw_phase2_plan( array $rel, array $cfg, array $dismissed, arr
  * a category, the mapping). Press: its Press spellings.
  *
  * @param array $rows Records (id, label, roles, src, categories), with a Sourcing or Press role or a src note.
- * @return array{strong: string[], animal: string[], context: string[], exclude: string[], press: string[], categories: array<string, string[]>}
+ * @return array{strong: string[], context: string[], exclude: string[], press: string[], categories: array<string, string[]>}
  */
 function sourceweb_kw_mirrors( array $rows ) {
 	$acc = array();
@@ -432,7 +403,7 @@ function sourceweb_kw_mirrors( array $rows ) {
 		}
 		if ( $roles & SOURCEWEB_KW_ROLE_CATEGORY ) {
 			foreach ( (array) ( $r['categories'] ?? array() ) as $slug ) {
-				$places = $src[ 'cat:' . $slug ] ?? ( SOURCEWEB_KW_LAB_CATEGORY === $slug && ! empty( $src['lab'] ) ? array( array( 1e5, $src['lab'][0][1] ) ) : array() );
+				$places = $src[ 'cat:' . $slug ] ?? array();
 				if ( $places ) {
 					foreach ( $places as $p ) {
 						$add( 'cat:' . $slug, $p[0], $r['id'], $p[1] );
@@ -443,7 +414,7 @@ function sourceweb_kw_mirrors( array $rows ) {
 			}
 		}
 	}
-	$out = array( 'strong' => array(), 'animal' => array(), 'context' => array(), 'exclude' => array(), 'press' => array(), 'categories' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
+	$out = array( 'strong' => array(), 'context' => array(), 'exclude' => array(), 'press' => array(), 'categories' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	foreach ( $acc as $list => $items ) {
 		usort( $items, fn( $a, $b ) => ( $a[0] <=> $b[0] ) ?: ( $a[1] <=> $b[1] ) );
 		$words = array_values( array_unique( array_map( fn( $i ) => $i[2], $items ) ) );
@@ -612,7 +583,7 @@ function sourceweb_kw_legacy_match( $hay, $word ) {
  * words, and, when whole words lose hits, the hits with a trailing * (which the migration then adds as a spelling, when
  * it wins hits back).
  *
- * @param string[] $words Words (category words and lab words).
+ * @param string[] $words Words (category words).
  * @param string[] $texts Items' title and summary.
  * @return array[] word => [before, after, star_after, star] (star: true when * is added).
  */
@@ -664,18 +635,18 @@ function sourceweb_kw_plan_add_stars( array $plan, array $report ) {
 
 /**
  * Compare the mirrors rebuilt from the records with the old lists (verify): the same words in the same order, apart
- * from the planned changes (Hindi words that lost their Sourcing role, new lab category words).
+ * from the planned changes (non-English words that lost their Sourcing role).
  *
- * @param array $old    The old lists: strong, animal, context, exclude, press (queries), categories.
+ * @param array $old    The old lists: strong, context, exclude, press (queries), categories.
  * @param array $mirror sourceweb_kw_mirrors().
- * @param array $hindi  Hindi spellings the migration left without a Sourcing role: [list, spelling, lang].
+ * @param array $other  Non-English spellings the migration left without a Sourcing role: [list, spelling, lang].
  * @return array{diffs: string[], planned: string[]}
  */
-function sourceweb_kw_compare_mirrors( array $old, array $mirror, array $hindi ) {
+function sourceweb_kw_compare_mirrors( array $old, array $mirror, array $other ) {
 	$diffs   = array();
 	$planned = array();
 	$gone    = array();
-	foreach ( $hindi as $h ) {
+	foreach ( $other as $h ) {
 		$gone[ $h[0] ][] = $h[1];
 	}
 	$check = function ( $name, $key, array $was, array $now ) use ( &$diffs, &$planned, $gone ) {
@@ -688,13 +659,9 @@ function sourceweb_kw_compare_mirrors( array $old, array $mirror, array $hindi )
 		}
 		$extra = array_values( array_diff( $now, $expect ) );
 		$lost  = array_values( array_diff( $expect, $now ) );
-		if ( 'cat:' . SOURCEWEB_KW_LAB_CATEGORY === $key && ! $lost && array_values( array_intersect( $now, $expect ) ) === $expect ) {
-			$planned[] = $name . ': lab words added ' . implode( ', ', $extra ) . ' (decision 5)';
-			return;
-		}
 		$diffs[] = $name . ( $lost ? ': missing ' . implode( ', ', $lost ) : '' ) . ( $extra ? ': extra ' . implode( ', ', $extra ) : '' ) . ( ! $lost && ! $extra ? ': order differs' : '' );
 	};
-	foreach ( array( 'strong', 'animal', 'context', 'exclude', 'press' ) as $k ) {
+	foreach ( array( 'strong', 'context', 'exclude', 'press' ) as $k ) {
 		$check( SOURCEWEB_KW_LISTS[ $k ][1], $k, array_values( (array) ( $old[ $k ] ?? array() ) ), array_values( (array) ( $mirror[ $k ] ?? array() ) ) );
 	}
 	$slugs = array_unique( array_merge( array_keys( (array) ( $old['categories'] ?? array() ) ), array_keys( (array) ( $mirror['categories'] ?? array() ) ) ) );

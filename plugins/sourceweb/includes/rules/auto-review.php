@@ -36,51 +36,23 @@ function sourceweb_title_words( $title ) {
 }
 
 /**
- * States and districts a title names (LGD names in capitalised words, one to three at a time), as 'd' => district
- * codes and 's' => state codes (a district's state included).
+ * The places a title names, as 'd' => narrower place ids (districts, towns) and 's' => wider place ids (states, regions).
+ * None by default: a site supplies them through the filter sourceweb_title_places (title in, array{d:string[],s:string[]} out).
  *
  * @param string $title Title.
  * @return array{d:string[],s:string[]}
  */
 function sourceweb_title_places( $title ) {
-	static $index = null;
-	if ( null === $index ) {
-		$index = array();
-		if ( function_exists( 'directoryweb_lgd' ) ) {
-			$lgd = directoryweb_lgd();
-			foreach ( $lgd['districts'] as $p ) {
-				foreach ( array_unique( array( directoryweb_place_key( $p->name ), directoryweb_place_key( $p->lgd ) ) ) as $k ) { // common and LGD spelling (Angul, Anugola)
-					$index[ $k ][] = array( 'd' . $p->code, 's' . $p->state );
-				}
-			}
-			foreach ( $lgd['states'] as $p ) {
-				$index[ directoryweb_place_key( $p->name, 'state' ) ][] = array( '', 's' . $p->code );
-			}
-		}
-	}
-	$out   = array( 'd' => array(), 's' => array() );
-	$words = preg_split( '/[^\p{L}]+/u', wp_strip_all_tags( (string) $title ), -1, PREG_SPLIT_NO_EMPTY );
-	$count = count( $words );
-	for ( $i = 0; $i < $count; $i++ ) {
-		for ( $n = 1; $n <= 3 && $i + $n <= $count; $n++ ) {
-			$run = array_slice( $words, $i, $n );
-			if ( array_filter( $run, fn( $w ) => ! preg_match( '/^\p{Lu}/u', $w ) ) ) {
-				break; // place names are capitalised
-			}
-			foreach ( $index[ directoryweb_place_key( implode( ' ', $run ) ) ] ?? array() as $hit ) {
-				if ( $hit[0] ) {
-					$out['d'][] = $hit[0];
-				}
-				$out['s'][] = $hit[1];
-			}
-		}
-	}
-	return array( 'd' => array_values( array_unique( $out['d'] ) ), 's' => array_values( array_unique( $out['s'] ) ) );
+	$out = (array) apply_filters( 'sourceweb_title_places', array( 'd' => array(), 's' => array() ), (string) $title );
+	return array(
+		'd' => array_values( array_unique( array_map( 'strval', (array) ( $out['d'] ?? array() ) ) ) ),
+		's' => array_values( array_unique( array_map( 'strval', (array) ( $out['s'] ?? array() ) ) ) ),
+	);
 }
 
 /**
- * Two titles name different places (both name districts and share none, or both name states and share none), so they
- * are different stories however many words they share ("stray dog attack in X / in Y", audit of 12 Oct 2026).
+ * Two titles name different places (both name narrower places and share none, or both name wider places and share none), so they
+ * are different stories however many words they share ("flood in X / flood in Y").
  *
  * @param string $a Title.
  * @param string $b Title.
@@ -212,7 +184,7 @@ function sourceweb_review_reason( $id ) {
 			$other  = sourceweb_title_words( $r->post_title );
 			$shared = count( array_intersect( $mine, $other ) );
 			$union  = count( array_unique( array_merge( $mine, $other ) ) );
-			// 0.45 merged different stories ("stray dog attack in X / in Y"); different places are never the same story.
+			// 0.45 merged different stories ("flood in X / flood in Y"); different places are never the same story.
 			if ( $union && $shared / $union >= 0.6 && ! sourceweb_titles_differ_in_place( $post->post_title, $r->post_title ) ) {
 				return 'same story as #' . $r->ID . ' (' . wp_trim_words( $r->post_title, 8 ) . ')';
 			}
@@ -223,7 +195,7 @@ function sourceweb_review_reason( $id ) {
 
 /**
  * Which sourcing rule and keyword an item met (S3.4), kept on the item and shown in the admin list:
- * "Publisher allowed (news.example.com) · strong term: stray dog".
+ * "Publisher allowed (news.example.com) · strong term: grant".
  *
  * @param int $id Post ID.
  */

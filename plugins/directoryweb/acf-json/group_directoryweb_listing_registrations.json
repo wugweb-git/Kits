@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing_registrations",
+    "key": "group_directoryweb_listing_registrations",
     "title": "Registrations",
     "fields": [
         {
-            "key": "field_aw_listing_reg_type",
+            "key": "field_directoryweb_listing_reg_type",
             "label": "Registered as",
             "name": "directoryweb_reg_type",
             "aria-label": "",
@@ -23,7 +23,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_reg_date",
+            "key": "field_directoryweb_listing_reg_date",
             "label": "Registration date",
             "name": "directoryweb_reg_date",
             "aria-label": "",

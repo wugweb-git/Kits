@@ -154,10 +154,10 @@ function sourceweb_relay_fetch( $url ) {
 		// Pins the request to the address just checked, so a name that changes its answer between our check and the request
 		// (DNS rebinding) cannot reach an internal address. It runs through WordPress's own http_api_curl hook; the URL cannot be
 		// rewritten to the address instead, because the HTTPS certificate is checked against the host name.
-		$pin  = function ( $handle ) use ( $host, $port, $ip ) {
+		$bind  = function ( $handle ) use ( $host, $port, $ip ) {
 			curl_setopt( $handle, CURLOPT_RESOLVE, array( $host . ':' . $port . ':' . ( str_contains( $ip, ':' ) ? '[' . $ip . ']' : $ip ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		};
-		add_action( 'http_api_curl', $pin );
+		add_action( 'http_api_curl', $bind );
 		$resp = wp_remote_get(
 			$url,
 			array(
@@ -170,7 +170,7 @@ function sourceweb_relay_fetch( $url ) {
 				'sslcertificates'     => sourceweb_relay_ca_bundle(),
 			)
 		);
-		remove_action( 'http_api_curl', $pin );
+		remove_action( 'http_api_curl', $bind );
 		if ( is_wp_error( $resp ) ) {
 			return $done( new WP_Error( 'sourceweb_relay_fetch', $resp->get_error_message(), array( 'status' => 502 ) ) );
 		}

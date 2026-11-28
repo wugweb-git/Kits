@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing_about",
+    "key": "group_directoryweb_listing_about",
     "title": "About and services",
     "fields": [
         {
-            "key": "field_aw_listing_aliases",
+            "key": "field_directoryweb_listing_aliases",
             "label": "Also known as",
             "name": "directoryweb_aliases",
             "aria-label": "",
@@ -23,7 +23,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_founded",
+            "key": "field_directoryweb_listing_founded",
             "label": "Year established",
             "name": "directoryweb_founded",
             "aria-label": "",
@@ -43,7 +43,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_head",
+            "key": "field_directoryweb_listing_head",
             "label": "Head of the organisation",
             "name": "directoryweb_head",
             "aria-label": "",
@@ -63,7 +63,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_animals",
+            "key": "field_directoryweb_listing_animals",
             "label": "Who is helped",
             "name": "directoryweb_animals",
             "aria-label": "",
@@ -83,7 +83,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_areas_served",
+            "key": "field_directoryweb_listing_areas_served",
             "label": "Areas served",
             "name": "directoryweb_areas_served",
             "aria-label": "",
@@ -103,7 +103,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_services",
+            "key": "field_directoryweb_listing_services",
             "label": "Services (as stated)",
             "name": "directoryweb_services",
             "aria-label": "",
@@ -123,7 +123,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_services_source",
+            "key": "field_directoryweb_listing_services_source",
             "label": "Stated by",
             "name": "directoryweb_services_source",
             "aria-label": "",
@@ -133,7 +133,7 @@
             "conditional_logic": [
                 [
                     {
-                        "field": "field_aw_listing_services",
+                        "field": "field_directoryweb_listing_services",
                         "operator": "!=empty"
                     }
                 ]
@@ -150,7 +150,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_services_on",
+            "key": "field_directoryweb_listing_services_on",
             "label": "Stated on",
             "name": "directoryweb_services_on",
             "aria-label": "",
@@ -160,7 +160,7 @@
             "conditional_logic": [
                 [
                     {
-                        "field": "field_aw_listing_services",
+                        "field": "field_directoryweb_listing_services",
                         "operator": "!=empty"
                     }
                 ]
@@ -175,7 +175,7 @@
             "first_day": 1
         },
         {
-            "key": "field_aw_listing_languages",
+            "key": "field_directoryweb_listing_languages",
             "label": "Languages",
             "name": "directoryweb_languages",
             "aria-label": "",

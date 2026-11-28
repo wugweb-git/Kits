@@ -5,11 +5,21 @@
 Done in code, checked with `php -l` and the plugin's own tests only; nothing was looked at in a browser on a live site:
 
 - The React shell is gone; every screen is a plain WordPress page. Not looked at on a live WordPress yet: the screens' layout with `assets/admin.css`.
-- Every stored name is `sourceweb_*` and nothing migrates the earlier names. A site that holds data under them has to move it. The workers repository still calls the earlier REST namespace and must be pointed at `sourceweb/v1`; the site layer and DirectoryWeb's ACF group keys (`group_aw_listing`, read by the enrichment screens) still use the earlier spelling and follow their own files.
+- Every stored name is `sourceweb_*` and nothing migrates the earlier names. A site that holds data under them has to move it. The workers repository still calls the earlier REST namespace and must be pointed at `sourceweb/v1`; the site layer and DirectoryWeb's ACF group keys (`group_directoryweb_listing`, read by the enrichment screens) still use the earlier spelling and follow their own files.
 - The phase migrations (sourcing restructure phases 1 to 4, their WP-CLI steps live in the site layer) are still in the plugin as they were; they are SourceWeb's own data steps, not a migration of earlier names.
-- 34 test checks need a site layer and are skipped unless `SOURCEWEB_SITE_LAYER_DIR` names one; they were not run in this pass.
+- 3 test checks need a site layer and are skipped unless `SOURCEWEB_SITE_LAYER_DIR` names one; they were not run in this pass.
 - `languages/sourceweb.pot` was not regenerated.
 - Not done: comments in the code still mention places and bodies of one market (the shipped strings do not; `tests/no-tenant-shipped-data-test.php` passes).
+
+## Neutral clean-up, 29 Nov 2026 (unreleased)
+
+Removed (no migration, no compatibility layer): the postal-code reader of the review-queue rules, place matching against a government place file, the animal keyword role (Topic, bit 32), the enrichment fields for one kind of organisation, the built-in careers source of one organisation, and the fixed region of the Google Places live check. Checked with `php -l` and the plugin's own tests only; not run on a live WordPress.
+
+- Kept on purpose, because DirectoryWeb documents it: the listing meta key `directoryweb_pincode` (the postal code, any 2 to 12 letters, digits, spaces or hyphens). SourceWeb's own field key is `postal_code`.
+- Outside SourceWeb and not changed: InsightWeb still defines its own animal role (`INSIGHTWEB_KW_ROLE_ANIMAL`, 32) and its bit in `INSIGHTWEB_KW_SOURCING_ROLES`; the keyword language codes `hi` and `hinglish` belong to InsightWeb's table (SourceWeb only shows them as "Other language"); DirectoryWeb's `acf-json` listing groups (read by `tests/rules-tests.php`) and its place functions are untouched.
+- Rows already stored under the removed enrichment fields (`pincode`, `place`, `emergency` and the rest) are left in the table and shown by their stored key; nothing renames or deletes them.
+- The keyword relevance rule changed with the role: Include keeps an item on its own, or with a Context word when the Context list has words. A site that relied on "Topic word plus Context word" has to add those words as Include words.
+- Phone numbers are still compared by their last 10 digits (a rule of thumb that suits most numbers; not changed).
 
 ## Status, 28 Nov 2026, second batch (0.7.1)
 
@@ -33,7 +43,7 @@ Released from kits-suite with CI green on a3db44c. Tests run: version, held-code
 
 
 
-The ACF group key `group_aw_listing` (`SOURCEWEB_ENRICH_LISTING_GROUP`, `rules.php`) is the one place the plugin still spells a listing name: it is the key of DirectoryWeb's field group file; it should come from a DirectoryWeb accessor.
+The ACF group key `group_directoryweb_listing` (`SOURCEWEB_ENRICH_LISTING_GROUP`, `rules.php`) is the one place the plugin still spells a listing name: it is the key of DirectoryWeb's field group file; it should come from a DirectoryWeb accessor.
 
 ## 0.4.0: site-specific code removed (27 Nov 2026)
 

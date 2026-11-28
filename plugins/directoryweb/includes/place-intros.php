@@ -274,7 +274,7 @@ function directoryweb_place_intro_form( $place ): void {
 }
 
 add_action(
-	'admin_post_aw_place_intro_save',
+	'admin_post_directoryweb_place_intro_save',
 	function () {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do this.', 'directoryweb' ), 403 );

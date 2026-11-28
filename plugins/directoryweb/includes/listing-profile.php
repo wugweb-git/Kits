@@ -73,10 +73,10 @@ if ( ! function_exists( 'directoryweb_scf_active' ) ) {
 	}
 }
 
-// With SCF active the listing field groups (acf-json/group_aw_listing*.json: Contact and seven more) edit these same keys; this box
+// With SCF active the listing field groups (acf-json/group_directoryweb_listing*.json: Contact and seven more) edit these same keys; this box
 // is the fallback when SCF is off.
 add_action(
-	'add_meta_boxes_aw_listing',
+	'add_meta_boxes_directoryweb_listing',
 	function () {
 		if ( directoryweb_scf_active() ) {
 			return;
@@ -225,7 +225,7 @@ function directoryweb_listing_details_box( $post ) {
 }
 
 add_action(
-	'save_post_aw_listing',
+	'save_post_directoryweb_listing',
 	function ( $id ) {
 		if ( ! isset( $_POST['directoryweb_listing_details_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['directoryweb_listing_details_nonce'] ) ), 'directoryweb_listing_details' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
 			return;

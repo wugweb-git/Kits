@@ -82,17 +82,16 @@ const SOURCEWEB_RULES_NOT_SECTIONS = array( 'page', 'attachment' );
 const SOURCEWEB_ENRICH_SEED_MULTI    = array(
 	'phone'     => 2,
 	'whatsapp'  => 1,
-	'emergency' => 1,
 );
-const SOURCEWEB_ENRICH_SEED_AI       = array( 'services', 'animals', 'areas_served', 'description', 'reg_type', 'head' );
+const SOURCEWEB_ENRICH_SEED_AI       = array( 'services', 'description', 'head' );
 const SOURCEWEB_ENRICH_SEED_PRIORITY = array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ); // a site's own sources: filter sourceweb_enrich_seed_priority
 const SOURCEWEB_ENRICH_SEED_INVITE   = array( 'phone', 'hours', 'address', 'website' );
 const SOURCEWEB_ENRICH_SEED_SOCIAL   = array( 'instagram', 'facebook', 'x', 'youtube', 'linkedin' );
 const SOURCEWEB_ENRICH_SEED_OFFICIAL = array(); // field => the official source for it: a site's own, filter sourceweb_enrich_seed_official
 
 /** Phone fields (one list on the listing), and fields that can keep a second value (enrichment.php SOURCEWEB_ENRICH_ALT, list fields). */
-const SOURCEWEB_ENRICH_PHONE_FIELDS = array( 'phone', 'whatsapp', 'emergency' );
-const SOURCEWEB_ENRICH_TWO_FIELDS   = array( 'phone', 'whatsapp', 'emergency', 'email', 'website', 'services', 'animals', 'areas_served' );
+const SOURCEWEB_ENRICH_PHONE_FIELDS = array( 'phone', 'whatsapp' );
+const SOURCEWEB_ENRICH_TWO_FIELDS   = array( 'phone', 'whatsapp', 'email', 'website', 'services' );
 
 /** Fields a person always decides (enrichment.php sourceweb_enrich_mode before phase 3). */
 const SOURCEWEB_ENRICH_REVIEW_FIELDS = array( 'closed', 'merge_into' );
@@ -428,15 +427,11 @@ function sourceweb_enrich_priority_from_positions( array $positions, array $sour
  * @param callable $is_empty    Whether the field is empty on the listing.
  * @param callable $has_phones  Whether the listing has a phone number.
  * @param callable $alt_empty   Whether the field's second-value slot is empty (email, website).
- * @param callable $place_fills Whether a place value fills the listing's place.
  * @return string apply, both or queue.
  */
-function sourceweb_enrich_mode_decide( $field, $apply, $conf, $protected, callable $is_empty, callable $has_phones, callable $alt_empty, callable $place_fills ) {
+function sourceweb_enrich_mode_decide( $field, $apply, $conf, $protected, callable $is_empty, callable $has_phones, callable $alt_empty ) {
 	if ( $protected || 'low' === $conf || 'review' === $apply || in_array( $field, SOURCEWEB_ENRICH_REVIEW_FIELDS, true ) ) {
 		return 'queue'; // closed and merge_into: always a person, whatever the rule says (a merge is the owner's decision)
-	}
-	if ( 'place' === $field ) {
-		return $place_fills() ? 'apply' : 'queue';
 	}
 	if ( in_array( $field, SOURCEWEB_ENRICH_PHONE_FIELDS, true ) ) {
 		if ( ! $has_phones() ) {
@@ -447,7 +442,7 @@ function sourceweb_enrich_mode_decide( $field, $apply, $conf, $protected, callab
 	if ( $is_empty() ) {
 		return 'apply';
 	}
-	if ( 'both' === $apply && in_array( $field, array( 'services', 'animals', 'areas_served' ), true ) ) {
+	if ( 'both' === $apply && 'services' === $field ) {
 		return 'both'; // the value is the union: it only adds
 	}
 	if ( 'both' === $apply && in_array( $field, array( 'email', 'website' ), true ) && $alt_empty() ) {

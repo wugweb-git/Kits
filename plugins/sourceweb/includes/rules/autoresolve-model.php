@@ -7,13 +7,12 @@
  * difference: the owner decides). A field with no value yet follows the plugin's own rules, not these.
  *
  * - Address: adds nothing (same words, spelling variants, "No." prefixes): reject. Holds everything now there and more:
- *   approve. A different PIN is another place: reject. A low-tier source that differs: keep the current address.
- * - PIN code: the same digits: reject.
+ *   approve. A low-tier source that differs: keep the current address.
+ * - Postal code: the same code (case, spaces and hyphens aside): reject.
  * - Phone: an extra number, never a replacement: approve.
  * - Facebook, Instagram, X, LinkedIn, YouTube: a post, photo or video link is not the page: reject. The same page with a
  *   suffix, query string or www: reject. A current link with no page name: approve. A low-tier different link: reject.
- * - Website, donate link, adopt link: the same page or site: reject. A donate link that names the donation page where the
- *   current one does not: approve; the home page is not a donate link: reject.
+ * - Website: the same page or site: reject.
  * - Email: the same address: reject. A near-identical one is a typo fix only when the proposal carries the organisation's
  *   own website name and the current one does not: approve; any other near-identical one: reject.
  *
@@ -25,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Words an address match ignores, before a site's own (filter sourceweb_address_stop_words: its country, its local address words). */
-const SOURCEWEB_AR_STOP = array( 'post', 'po', 'p', 'o', 'dist', 'district', 'near', 'opp', 'opposite', 'behind', 'the', 'of', 'and', 'at', 'state', 'no', 'h', 'hno', 'house', 'plot', 'flat' );
+const SOURCEWEB_AR_STOP = array( 'near', 'opposite', 'behind', 'the', 'of', 'and', 'at', 'no', 'house', 'plot', 'flat' );
 
 /** Mail domains a typo may be fixed to, before a site's own (filter sourceweb_mail_domains). */
 const SOURCEWEB_AR_MAIL_DOMAINS = array( 'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com' );
@@ -34,24 +33,13 @@ const SOURCEWEB_AR_MAIL_DOMAINS = array( 'gmail.com', 'yahoo.com', 'hotmail.com'
 const SOURCEWEB_AR_GENERIC = array( 'people', 'pages', 'pg', 'profile.php', 'groups', 'public', 'p', 'in', 'company', 'user', 'channel', 'c', 'id', 'sharer', 'share.php', 'login', 'home', 'watch' );
 
 /**
- * The 6-digit PIN code in a text, or ''.
- *
- * @param string $s Text.
- * @return string
- */
-function sourceweb_ar_pin( $s ) {
-	return preg_match( '/\b([1-9]\d{2})\s?(\d{3})\b/', (string) $s, $m ) ? $m[1] . $m[2] : '';
-}
-
-/**
- * The words of an address (lower case, PIN and stop words removed, each once).
+ * The words of an address (lower case, stop words removed, each once).
  *
  * @param string $s Address.
  * @return string[]
  */
 function sourceweb_ar_tokens( $s ) {
 	$s   = strtolower( html_entity_decode( wp_strip_all_tags( (string) $s ) ) );
-	$s   = preg_replace( '/\b\d{3}\s?\d{3}\b/', ' ', $s );
 	$s   = preg_replace( '/[^a-z0-9\/ ]+/', ' ', $s );
 	$out  = array();
 	$stop = array_merge( SOURCEWEB_AR_STOP, array_map( 'strtolower', sourceweb_site_words( 'sourceweb_address_stop_words' ) ) );
@@ -99,25 +87,13 @@ function sourceweb_ar_url( $u ) {
 	return (string) preg_replace( '#/(about|about_us|info|posts|photos|videos|home|featured|community|reviews|contact|contact_us|reels|events)$#', '', $u );
 }
 
-/**
- * The path of a link, '' for the home page.
- *
- * @param string $u Link.
- * @return string
- */
-function sourceweb_ar_path( $u ) {
-	return trim( (string) preg_replace( '#^(https?://)?[^/]+#i', '', (string) $u ), '/' );
-}
-
 /** The fields the rules cover (the five social fields are one group, "social"). */
 const SOURCEWEB_AR_FIELDS = array(
 	'address'    => 'Address',
-	'pincode'    => 'Postal code',
+	'postal_code' => 'Postal code',
 	'phone'      => 'Phone',
 	'social'     => 'Facebook, Instagram, X, LinkedIn, YouTube',
 	'website'    => 'Website',
-	'donate_url' => 'Donate link',
-	'adopt_url'  => 'Adopt link',
 	'email'      => 'Email',
 );
 
@@ -143,17 +119,14 @@ function sourceweb_ar_conditions() {
 		'any'            => array( 'label' => 'always (anything that reaches this rule)', 'fields' => array_keys( SOURCEWEB_AR_FIELDS ) ),
 		'low_tier'       => array( 'label' => 'the source is low tier', 'fields' => array_keys( SOURCEWEB_AR_FIELDS ) ),
 		'unusable'       => array( 'label' => 'nothing readable is proposed', 'fields' => array( 'address' ) ),
-		'pin_differs'    => array( 'label' => 'its PIN differs from the current one (another place)', 'fields' => array( 'address' ) ),
 		'adds_nothing'   => array( 'label' => 'it adds nothing (same words, spelling variants, "No." prefixes)', 'fields' => array( 'address' ) ),
 		'fuller'         => array( 'label' => 'it holds everything now there, and more', 'fields' => array( 'address' ) ),
-		'same_value'     => array( 'label' => 'it is the same value (case and spaces aside)', 'fields' => array( 'pincode', 'email' ) ),
-		'same_link'      => array( 'label' => 'it is the same page (suffix, query string or www aside)', 'fields' => array_merge( $social, array( 'website', 'donate_url', 'adopt_url' ) ) ),
+		'same_value'     => array( 'label' => 'it is the same value (case and spaces aside)', 'fields' => array( 'postal_code', 'email' ) ),
+		'same_link'      => array( 'label' => 'it is the same page (suffix, query string or www aside)', 'fields' => array_merge( $social, array( 'website' ) ) ),
 		'content_link'   => array( 'label' => 'it is a post, photo or video link, not the page', 'fields' => $social ),
 		'bare_link'      => array( 'label' => 'the current link has no page name (facebook.com/people)', 'fields' => $social ),
 		'same_handle'    => array( 'label' => 'it is the same handle (dots and underscores aside)', 'fields' => $social ),
 		'same_site'      => array( 'label' => 'it is on the same site', 'fields' => array( 'website' ) ),
-		'home_page'      => array( 'label' => 'it is only the home page', 'fields' => array( 'donate_url', 'adopt_url' ) ),
-		'names_donation' => array( 'label' => 'it names the donation page and the current link does not', 'fields' => array( 'donate_url' ) ),
 		'typo_own_site'  => array( 'label' => 'it fixes a typo and carries the organisation\'s own website name', 'fields' => array( 'email' ) ),
 		'near_duplicate' => array( 'label' => 'it is almost the same address (one or two letters off)', 'fields' => array( 'email' ) ),
 		'domain_typo'    => array( 'label' => 'it fixes a typo in the domain (a known mail domain or the organisation\'s own)', 'fields' => array( 'email' ) ),
@@ -168,11 +141,10 @@ function sourceweb_ar_conditions() {
 function sourceweb_ar_default_rules() {
 	$rows = array(
 		array( 'address', 'unusable', 'reject' ),
-		array( 'address', 'pin_differs', 'reject' ),
 		array( 'address', 'adds_nothing', 'reject' ),
 		array( 'address', 'fuller', 'approve' ),
 		array( 'address', 'low_tier', 'reject' ),
-		array( 'pincode', 'same_value', 'reject' ),
+		array( 'postal_code', 'same_value', 'reject' ),
 		array( 'phone', 'any', 'approve' ),
 		array( 'social', 'content_link', 'reject' ),
 		array( 'social', 'same_link', 'reject' ),
@@ -181,13 +153,6 @@ function sourceweb_ar_default_rules() {
 		array( 'social', 'low_tier', 'reject' ),
 		array( 'website', 'same_link', 'reject' ),
 		array( 'website', 'same_site', 'reject' ),
-		array( 'donate_url', 'same_link', 'reject' ),
-		array( 'donate_url', 'home_page', 'reject' ),
-		array( 'donate_url', 'names_donation', 'approve' ),
-		array( 'donate_url', 'any', 'reject' ),
-		array( 'adopt_url', 'same_link', 'reject' ),
-		array( 'adopt_url', 'home_page', 'reject' ),
-		array( 'adopt_url', 'any', 'reject' ),
 		array( 'email', 'same_value', 'reject' ),
 		array( 'email', 'typo_own_site', 'approve' ),
 		array( 'email', 'near_duplicate', 'reject' ),
@@ -219,10 +184,6 @@ function sourceweb_ar_test( $cond, $field, $now, $value, $conf, array $ctx ) {
 			return 'low' === $conf;
 		case 'unusable':
 			return ! sourceweb_ar_tokens( $value );
-		case 'pin_differs':
-			$pp = sourceweb_ar_pin( $value );
-			$np = sourceweb_ar_pin( $now );
-			return '' !== $pp && '' !== $np && $pp !== $np;
 		case 'adds_nothing':
 			$nt = sourceweb_ar_tokens( $now );
 			return ! array_filter( sourceweb_ar_tokens( $value ), fn( $w ) => ! sourceweb_ar_in( $w, $nt ) );
@@ -231,7 +192,7 @@ function sourceweb_ar_test( $cond, $field, $now, $value, $conf, array $ctx ) {
 			$nt = sourceweb_ar_tokens( $now );
 			return $nt && ! array_filter( $nt, fn( $w ) => ! sourceweb_ar_in( $w, $pt ) );
 		case 'same_value':
-			return 'pincode' === $field ? preg_replace( '/\D/', '', $value ) === preg_replace( '/\D/', '', $now ) : strtolower( $value ) === strtolower( $now );
+			return 'postal_code' === $field ? strtolower( preg_replace( '/[\s\-]+/', '', $value ) ) === strtolower( preg_replace( '/[\s\-]+/', '', $now ) ) : strtolower( $value ) === strtolower( $now );
 		case 'same_link':
 			return sourceweb_ar_url( $value ) === sourceweb_ar_url( $now );
 		case 'content_link':
@@ -246,10 +207,6 @@ function sourceweb_ar_test( $cond, $field, $now, $value, $conf, array $ctx ) {
 			return '' !== $bh && $bh === preg_replace( '/[._\-]/', '', $ap[1] ?? "\0" );
 		case 'same_site':
 			return preg_replace( '#/.*$#', '', sourceweb_ar_url( $value ) ) === preg_replace( '#/.*$#', '', sourceweb_ar_url( $now ) );
-		case 'home_page':
-			return '' === sourceweb_ar_path( $value );
-		case 'names_donation':
-			return false !== stripos( sourceweb_ar_path( $value ), 'donat' ) && false === stripos( sourceweb_ar_path( $now ), 'donat' );
 		case 'typo_own_site':
 		case 'near_duplicate':
 		case 'domain_typo':
@@ -277,13 +234,13 @@ function sourceweb_ar_test( $cond, $field, $now, $value, $conf, array $ctx ) {
 /**
  * One decision: the first switched-on rule for the field whose condition holds.
  *
- * @param string     $field Field key (address, pincode, phone, facebook, instagram, x, linkedin, youtube, website,
- *                          donate_url, adopt_url, email).
+ * @param string     $field Field key (address, postal_code, phone, facebook, instagram, x, linkedin, youtube, website,
+ *                          email).
  * @param string     $now   What the listing holds.
  * @param string     $value The waiting value.
  * @param string     $conf  high | medium | low.
  * @param array      $ctx   own_site (read on the organisation's own website), site_stem (the first word of its
- *                          website's name, e.g. wildcer), site_host (its host without www).
+ *                          website's name, e.g. acme), site_host (its host without www).
  * @param array|null $rules The rules in order (sourceweb_ar_default_rules() when null).
  * @return array{act: string, why: string} act is approve, reject or leave.
  */

@@ -171,8 +171,9 @@ function sourceweb_glive_data( $place_id ) {
 	if ( '' === $ua || preg_match( '/bot|crawl|spider|slurp|preview|fetch|headless|lighthouse/i', $ua ) || ! sourceweb_glive_ready() ) {
 		return null;
 	}
-	$resp = wp_remote_get(
-		'https://places.googleapis.com/v1/places/' . rawurlencode( $place_id ) . '?languageCode=en&regionCode=IN',
+	$market = sourceweb_market(); // the site's own country and language, never a fixed one
+	$resp   = wp_remote_get(
+		'https://places.googleapis.com/v1/places/' . rawurlencode( $place_id ) . '?languageCode=' . rawurlencode( $market['language'] ) . '&regionCode=' . rawurlencode( $market['country'] ),
 		array(
 			'timeout' => 8,
 			'headers' => array(

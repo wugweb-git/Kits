@@ -8,7 +8,7 @@
  * brings everything back as it was.
  *
  * From phase 4:
- * - option sourceweb_relevance: only its two switches (enabled, gnews_allow_only) are read; its lists strong / animal /
+ * - option sourceweb_relevance: only its two switches (enabled, gnews_allow_only) are read; its lists strong /
  *   context / exclude are no longer rebuilt from the keyword table or sent (the table's roles hold them since phase 2).
  * - option sourceweb_sources: categories (the Category word role), keywords (the old seed list, read by nothing since phase 2)
  *   and press.queries (the Press role) are no longer rebuilt or sent.
@@ -17,8 +17,8 @@
  *   (sources_v2, the keyword table and sections_v2 carry them).
  * - the old Press queries, Categories and Sections tabs are hidden (their code stays; a rollback shows them again).
  *
- * The migration refuses while a word of an old list has no keyword record with that role (apart from the Hindi and
- * Hinglish words the standing rule keeps without a Sourcing role) or a dismissed search no dismissed record, so nothing
+ * The migration refuses while a word of an old list has no keyword record with that role (apart from the non-English
+ * words the standing rule keeps without a Sourcing role) or a dismissed search no dismissed record, so nothing
  * only the old lists hold stops being used unnoticed. Pure functions (no database), tested in tests/retire-tests.php;
  * the WP-CLI steps are supplied by the site.
  *
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** The sourceweb_relevance lists no longer used from phase 4 (its switches stay in use). */
-const SOURCEWEB_RETIRE_REL_LISTS = array( 'strong', 'animal', 'context', 'exclude' );
+const SOURCEWEB_RETIRE_REL_LISTS = array( 'strong', 'context', 'exclude' );
 
 /** The sourceweb_sources keys no longer used from phase 4 ('press.queries' is the queries inside press). */
 const SOURCEWEB_RETIRE_SOURCES_KEYS = array( 'categories', 'keywords', 'press.queries' );
@@ -41,7 +41,6 @@ const SOURCEWEB_RETIRE_V1_CONFIG = array( 'keywords', 'sources', 'categories', '
 /** The role of each old relevance list. */
 const SOURCEWEB_RETIRE_LIST_ROLE = array(
 	'strong'  => SOURCEWEB_KW_ROLE_INCLUDE,
-	'animal'  => SOURCEWEB_KW_ROLE_ANIMAL,
 	'context' => SOURCEWEB_KW_ROLE_CONTEXT,
 	'exclude' => SOURCEWEB_KW_ROLE_EXCLUDE, // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 );
@@ -91,9 +90,9 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 			$dismiss += $norms;
 		}
 		if ( 'en' !== (string) ( $r['lang'] ?? 'en' ) ) {
-			continue; // the standing rule: no Sourcing or Press role on Hindi or Hinglish records
+			continue; // the standing rule: no Sourcing or Press role on non-English records
 		}
-		foreach ( array( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_ANIMAL, SOURCEWEB_KW_ROLE_CONTEXT, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_PRESS, SOURCEWEB_KW_ROLE_CATEGORY ) as $bit ) {
+		foreach ( array( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_CONTEXT, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_PRESS, SOURCEWEB_KW_ROLE_CATEGORY ) as $bit ) {
 			if ( (int) $r['roles'] & $bit ) {
 				$by_role[ $bit ] = ( $by_role[ $bit ] ?? array() ) + $norms;
 			}
@@ -107,7 +106,7 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 	$conflicts = array();
 	$planned   = array();
 	$check     = function ( $where, array $words, array $have ) use ( &$conflicts, &$planned ) {
-		$hindi = array();
+		$other = array();
 		$miss  = array();
 		foreach ( $words as $w ) {
 			$w = trim( (string) $w );
@@ -116,13 +115,13 @@ function sourceweb_retire_plan( array $rel, array $cfg, array $dismissed, array 
 				continue;
 			}
 			if ( 'en' !== insightweb_si_lang( $w ) ) {
-				$hindi[] = $w;
+				$other[] = $w;
 			} else {
 				$miss[] = $w;
 			}
 		}
-		if ( $hindi ) {
-			$planned[] = $where . ': ' . implode( ', ', $hindi ) . ' (not English: no Sourcing role, the standing rule; kept in the backup)';
+		if ( $other ) {
+			$planned[] = $where . ': ' . implode( ', ', $other ) . ' (not English: no Sourcing role, the standing rule; kept in the backup)';
 		}
 		if ( $miss ) {
 			$conflicts[] = $where . ': ' . implode( ', ', $miss ) . ' (no keyword record with that role)';

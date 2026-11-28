@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing_address",
+    "key": "group_directoryweb_listing_address",
     "title": "Address and place",
     "fields": [
         {
-            "key": "field_aw_listing_msg_place",
+            "key": "field_directoryweb_listing_msg_place",
             "label": "",
             "name": "",
             "aria-label": "",
@@ -21,7 +21,7 @@
             "esc_html": 0
         },
         {
-            "key": "field_aw_listing_area",
+            "key": "field_directoryweb_listing_area",
             "label": "Area or landmark",
             "name": "directoryweb_area",
             "aria-label": "",
@@ -41,7 +41,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_address",
+            "key": "field_directoryweb_listing_address",
             "label": "Full address",
             "name": "directoryweb_address",
             "aria-label": "",
@@ -61,7 +61,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_maps_url",
+            "key": "field_directoryweb_listing_maps_url",
             "label": "Google Maps link",
             "name": "directoryweb_maps_url",
             "aria-label": "",
@@ -78,7 +78,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_lat",
+            "key": "field_directoryweb_listing_lat",
             "label": "Latitude",
             "name": "directoryweb_lat",
             "aria-label": "",
@@ -98,7 +98,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_lng",
+            "key": "field_directoryweb_listing_lng",
             "label": "Longitude",
             "name": "directoryweb_lng",
             "aria-label": "",
@@ -118,7 +118,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_place_id",
+            "key": "field_directoryweb_listing_place_id",
             "label": "Google place ID",
             "name": "directoryweb_place_id",
             "aria-label": "",

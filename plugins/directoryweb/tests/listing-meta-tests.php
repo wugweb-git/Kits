@@ -96,7 +96,7 @@ check( '2026-01-02' === directoryweb_sanitize_meta( '2026-01-02', 'directoryweb_
 
 // Lists: storage in SCF's repeater format, read back in order, through Core's old names.
 directoryweb_set_listing_list( 7, 'directoryweb_phones', array( array( 'number' => '98765 43210', 'label' => 'Office', 'whatsapp' => true ) ) );
-check( 1 === get_post_meta( 7, 'directoryweb_phones' ) && 'field_aw_listing_phones_number' === get_post_meta( 7, '_aw_phones_0_number' ), 'phones stored as SCF stores them' );
+check( 1 === get_post_meta( 7, 'directoryweb_phones' ) && 'field_directoryweb_listing_phones_number' === get_post_meta( 7, '_directoryweb_phones_0_number' ), 'phones stored as SCF stores them' );
 directoryweb_listing_put_phone( 7, '011 2222 3333', '' );
 check( '011 2222 3333' === directoryweb_listing_first_phone( 7 ) && '011 2222 3333' === directoryweb_listing_first_phone( 7 ), 'put phone replaces the first number' );
 directoryweb_set_listing_list( 7, 'directoryweb_opening_hours', array( array( 'day' => 'Sunday', 'closed' => 1 ), array( 'day' => 'Monday', 'open' => '09:00', 'close' => '17:00' ) ) );

@@ -6,8 +6,8 @@
  * - Publishers: every host the workers send is recorded automatically. Each is Allowed, Neutral or Blocked.
  *   Blocked hosts are refused by the ingest endpoint. With "Only allowed publishers from aggregator feeds" on
  *   (off by default), aggregator items (Google News, Apple News...) from hosts that are not Allowed are refused too.
- * - Keywords: strong / animal / context / exclude lists. When the relevance filter is on, an item is kept if
- *   it has a strong term, or an animal term and a context term, and no exclude term.
+ * - Keywords: strong (Include) / context / exclude lists. When the relevance filter is on, an item is kept if
+ *   it has a strong term, and (when the context list has words) a context term too, and no exclude term.
  * - The workers read the same policy from GET /wp-json/sourceweb/v1/sourcing-policy before each run, so blocked or
  *   irrelevant items are skipped before they are summarised; the endpoint enforces it again on arrival.
  *
@@ -93,7 +93,7 @@ function sourceweb_src_diff( $label, $old, $new ) {
 /** Relevance settings. */
 function sourceweb_relevance() {
 	$r = get_option( SOURCEWEB_REL_OPTION );
-	return is_array( $r ) ? $r : array( 'enabled' => false, 'gnews_allow_only' => false, 'strong' => array(), 'animal' => array(), 'context' => array(), 'exclude' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
+	return is_array( $r ) ? $r : array( 'enabled' => false, 'gnews_allow_only' => false, 'strong' => array(), 'context' => array(), 'exclude' => array() ); // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 }
 
 /** Seed once: empty relevance lists (filter off), and the publisher lists a site supplies through filters; the hosts already in the content are counted. */
@@ -134,7 +134,6 @@ add_action(
 				'enabled'          => false,
 				'gnews_allow_only' => false,
 				'strong'           => array(),
-				'animal'           => array(),
 				'context'          => array(),
 				'exclude'          => array(), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 			),
@@ -144,7 +143,7 @@ add_action(
 );
 
 /**
- * Does text contain a term? Whole-word for short ASCII terms, substring otherwise (Hindi, phrases).
+ * Does text contain a term? Whole-word for short ASCII terms, substring otherwise (other scripts, phrases).
  *
  * @param string $hay  Lowercased text.
  * @param string $term Term.
@@ -155,7 +154,7 @@ function sourceweb_has_term( $hay, $term ) {
 	if ( '' === $t ) {
 		return false;
 	}
-	if ( str_ends_with( $t, '*' ) ) { // a prefix ("steriliz*"): the shared matcher, as in the workers (policy.has_term)
+	if ( str_ends_with( $t, '*' ) ) { // a prefix ("donat*"): the shared matcher, as in the workers (policy.has_term)
 		return sourceweb_match_term( $hay, $t );
 	}
 	if ( preg_match( "/^[a-z0-9 \\-'’]+$/u", $t ) ) { // Latin terms: whole words only, plural allowed ("hen" no longer matches "when")
@@ -178,27 +177,26 @@ function sourceweb_relevance_verdict( $text ) {
 			return array( false, 'exclude term: ' . $t );
 		}
 	}
+	$strong = null;
 	foreach ( (array) $r['strong'] as $t ) {
 		if ( sourceweb_has_term( $hay, $t ) ) {
-			return array( true, 'strong term: ' . $t );
-		}
-	}
-	$a = null;
-	foreach ( (array) $r['animal'] as $t ) {
-		if ( sourceweb_has_term( $hay, $t ) ) {
-			$a = $t;
+			$strong = $t;
 			break;
 		}
 	}
-	if ( $a ) {
-		foreach ( (array) $r['context'] as $t ) {
-			if ( sourceweb_has_term( $hay, $t ) ) {
-				return array( true, "animal term: {$a} + context term: {$t}" );
-			}
-		}
-		return array( false, "animal term ({$a}) without a context term" );
+	if ( null === $strong ) {
+		return array( false, 'no strong term' );
 	}
-	return array( false, 'no animal or strong term' );
+	$context = array_filter( (array) ( $r['context'] ?? array() ), 'strlen' );
+	if ( ! $context ) {
+		return array( true, 'strong term: ' . $strong );
+	}
+	foreach ( $context as $t ) {
+		if ( sourceweb_has_term( $hay, $t ) ) {
+			return array( true, "strong term: {$strong} + context term: {$t}" );
+		}
+	}
+	return array( false, "strong term ({$strong}) without a context term" );
 }
 
 /**
@@ -280,7 +278,7 @@ function sourceweb_sourcing_policy_payload() {
 	$by   = fn( $s ) => array_values( array_keys( array_filter( $pubs, fn( $p ) => ( $p['status'] ?? '' ) === $s ) ) );
 	$data = array(
 		'publishers' => array( 'blocked' => $by( 'block' ), 'allowed' => $by( 'allow' ), 'gnews_allow_only' => ! empty( $rel['gnews_allow_only'] ) ),
-		'relevance'  => array( 'enabled' => ! empty( $rel['enabled'] ), 'strong' => $rel['strong'] ?? array(), 'animal' => $rel['animal'] ?? array(), 'context' => $rel['context'] ?? array(), 'exclude' => $rel['exclude'] ?? array() ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
+		'relevance'  => array( 'enabled' => ! empty( $rel['enabled'] ), 'strong' => $rel['strong'] ?? array(), 'context' => $rel['context'] ?? array(), 'exclude' => $rel['exclude'] ?? array() ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
 	$data['market'] = sourceweb_market(); // country, language, hl, ceid, timezone, tz_label, query_term, places: what the workers should ask Google News for and how they should word a query
 	$data = apply_filters( 'sourceweb_sourcing_policy', $data ); // a site adds its source lists here

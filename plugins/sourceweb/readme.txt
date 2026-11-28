@@ -80,6 +80,9 @@ Deleting the plugin deletes no data by default: sources, keywords, rules, review
 
 == Changelog ==
 
+= Unreleased =
+* Tenant-neutral clean-up: the postal-code reader, place matching against a government place file, the animal keyword role (Topic) and the enrichment fields for one kind of organisation (emergency number, registration type, animals helped, areas served, payment ID, adopt link, state and district) are removed. SourceWeb finds and reviews items and enriches listings for any niche and country; a site supplies places through the filters `sourceweb_title_places` and `sourceweb_summary_places` and the action `sourceweb_ingest_place`, and service names through `sourceweb_enrich_service_map`. An item is kept when it has an Include word (and a Context word when that list has words) and no Exclude word. No migration is provided.
+
 = 0.7.5 =
 * Plugin Check clean-up: hook names, variables and request-method reads carry the plugin's own prefix, and the update code no longer touches WordPress's update cache.
 
@@ -116,8 +119,8 @@ Deleting the plugin deletes no data by default: sources, keywords, rules, review
 = 0.4.0 =
 * No code written for one site is in the plugin any more.
 * Alert emails are now actions and a filter: `sourceweb_ingest_problems`, `sourceweb_workers_problems` and `sourceweb_relevance_alert` (the dashboard notice for held items is still stored). SourceWeb sends no email itself. The relevance-alert route answers `noted` instead of `email off`.
-* Neutral defaults, with a filter for a site to supply its own: starter sources (`sourceweb_starter_sources`, empty), relay allow list (`sourceweb_relay_default_hosts`, empty; the earlier `RELAY_DEFAULT` constant is now that function), legal hosts for Legal Watch (`sourceweb_legal_hosts`; the earlier `LEGAL_HOSTS` constant is now that function), issuers (`sourceweb_issuers_base`, `sourceweb_issuer_short_defaults`; the built-in list no longer has the Animal Welfare Board of India), blocked and allowed publishers and the keyword lists seeded on a new site (`sourceweb_default_blocked_publishers`, `sourceweb_default_allowed_publishers`; the keyword lists start empty), and the workers' repository for the links on the Workers screen (`sourceweb_workers_repo`; no links when none is named). A site that already has these options stored is unchanged.
-* The keyword role shown as Animal is now labelled Topic (stored key unchanged). The auto-review reason reads "not clearly about this site's subject".
+* Neutral defaults, with a filter for a site to supply its own: starter sources (`sourceweb_starter_sources`, empty), relay allow list (`sourceweb_relay_default_hosts`, empty; the earlier `RELAY_DEFAULT` constant is now that function), legal hosts for Legal Watch (`sourceweb_legal_hosts`; the earlier `LEGAL_HOSTS` constant is now that function), issuers (`sourceweb_issuers_base`, `sourceweb_issuer_short_defaults`; the built-in list names no particular body), blocked and allowed publishers and the keyword lists seeded on a new site (`sourceweb_default_blocked_publishers`, `sourceweb_default_allowed_publishers`; the keyword lists start empty), and the workers' repository for the links on the Workers screen (`sourceweb_workers_repo`; no links when none is named). A site that already has these options stored is unchanged.
+* The auto-review reason reads "not clearly about this site's subject".
 * Their file-reading tests moved with them.
 * `languages/sourceweb.pot` is regenerated (it was last built on 13 Nov and still carried the old text domain).
 

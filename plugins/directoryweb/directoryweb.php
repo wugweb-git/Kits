@@ -113,7 +113,7 @@ add_action( 'deactivate_directoryweb/directoryweb.php', 'directoryweb_deactivate
 add_action( 'init', 'directoryweb_register_listing_type' );
 
 /** The listing field groups: this plugin's acf-json/, read and saved here (the keys are the same as ever). */
-const DIRECTORYWEB_SCF_GROUPS = array( 'group_aw_listing', 'group_aw_listing_address', 'group_aw_listing_hours', 'group_aw_listing_registrations', 'group_aw_listing_about', 'group_aw_listing_online', 'group_aw_listing_photos', 'group_aw_listing_claimed' );
+const DIRECTORYWEB_SCF_GROUPS = array( 'group_directoryweb_listing', 'group_directoryweb_listing_address', 'group_directoryweb_listing_hours', 'group_directoryweb_listing_registrations', 'group_directoryweb_listing_about', 'group_directoryweb_listing_online', 'group_directoryweb_listing_photos', 'group_directoryweb_listing_claimed' );
 
 add_filter(
 	'acf/settings/load_json',

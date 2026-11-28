@@ -381,20 +381,19 @@ add_filter(
 			return $data;
 		}
 		$rel     = function_exists( 'sourceweb_relevance' ) ? sourceweb_relevance() : array();
-		$words   = array_values( array_unique( array_merge( (array) ( $rel['strong'] ?? array() ), (array) ( $rel['animal'] ?? array() ) ) ) );
+		$words   = array_values( array_unique( (array) ( $rel['strong'] ?? array() ) ) );
 		$sources = array();
 		foreach ( (array) $c['sources'] as $s ) {
 			if ( empty( $s['on'] ) ) {
 				continue;
 			}
 			if ( ! empty( $s['filter'] ) ) {
-				$s['keywords'] = $words; // one keyword list: the Keywords tab's include and animal words
+				$s['keywords'] = $words; // one keyword list: the Keywords tab's Include words
 			}
 			unset( $s['on'], $s['filter'], $s['check'], $s['keyword_id'] ); // phase 2 keys: sent in sources_v2 and keywords, never in v1
 			$sources[] = $s;
 		}
-		// Search words: the Keywords tab's Include list. Each English one is a Google News search per run; the animal words
-		// (dog, cat, pet ...) are for checking feed items, never searches (77 words would be 71 searches, 20 Oct 2026).
+		// Search words: the Keywords tab's Include list. Each English one is a Google News search per run.
 		$search = array_values( array_unique( (array) ( $rel['strong'] ?? array() ) ) );
 		$data['config'] = array( 'defaults' => $c['defaults'], 'keywords' => $search, 'sources' => $sources, 'categories' => $c['categories'], 'sections' => $c['sections'], 'press' => $c['press'], 'topic_tags' => (array) ( $c['topic_tags'] ?? array() ) );
 		if ( function_exists( 'sourceweb_relevance_categories' ) ) {

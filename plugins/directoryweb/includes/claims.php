@@ -148,9 +148,9 @@ function directoryweb_claim_logo_store( $tmp, $name = '' ) {
 
 /* ---------- Admin review ---------- */
 
-add_filter( 'manage_aw_claim_posts_columns', fn( $c ) => array( 'cb' => $c['cb'], 'title' => 'Listing and claimant', 'directoryweb_status' => 'Status', 'directoryweb_changes' => 'Changes', 'date' => 'Received' ) );
+add_filter( 'manage_directoryweb_claim_posts_columns', fn( $c ) => array( 'cb' => $c['cb'], 'title' => 'Listing and claimant', 'directoryweb_status' => 'Status', 'directoryweb_changes' => 'Changes', 'date' => 'Received' ) );
 add_action(
-	'manage_aw_claim_posts_custom_column',
+	'manage_directoryweb_claim_posts_custom_column',
 	function ( $col, $id ) {
 		if ( '' !== (string) get_post_meta( $id, '_dw_claim_status', true ) ) {
 			return; // a native claim: claim-native.php draws these columns
@@ -171,7 +171,7 @@ add_action(
 );
 
 add_action(
-	'add_meta_boxes_aw_claim',
+	'add_meta_boxes_directoryweb_claim',
 	function () {
 		add_meta_box( 'directoryweb_claim_review', 'Review', 'directoryweb_claim_review_box', 'directoryweb_claim', 'normal', 'high' );
 	}
@@ -220,7 +220,7 @@ function directoryweb_claim_review_box( $post ) {
 
 /** Stream a private proposed logo to administrators. */
 add_action(
-	'admin_post_aw_claim_logo',
+	'admin_post_directoryweb_claim_logo',
 	function () {
 		$id = absint( $_GET['claim'] ?? 0 );
 		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'directoryweb_claim_logo' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
@@ -238,7 +238,7 @@ add_action(
 
 /** Approve or reject. */
 add_action(
-	'admin_post_aw_claim_decide',
+	'admin_post_directoryweb_claim_decide',
 	function () {
 		$id = absint( $_GET['claim'] ?? 0 );
 		if ( ! current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( 'directoryweb_claim_decide_' . $id ) || 'directoryweb_claim' !== get_post_type( $id ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)

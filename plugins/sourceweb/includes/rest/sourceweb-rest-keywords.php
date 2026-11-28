@@ -56,7 +56,7 @@ function sourceweb_keyword_row( array $r, array $cats ): array {
 		'id'         => (int) $r['id'],
 		'title'      => (string) $r['label'],
 		'lang'       => (string) $r['lang'],
-		'langLabel'  => 'en' === $r['lang'] ? '' : ( 'hi' === $r['lang'] ? 'Hindi' : 'Hinglish' ),
+		'langLabel'  => 'en' === $r['lang'] ? '' : ( 'hi' === $r['lang'] ? 'Other language' : 'Other language, mixed with English' ),
 		'spellings'  => $r['variants'] ? implode( ', ', $r['variants'] ) : '—',
 		'spell'      => implode( ' ', insightweb_kw_spellings( $r ) ),
 		'roles'      => (int) ( $r['roles'] & SOURCEWEB_KW_WORKER_ROLES ),

@@ -457,7 +457,7 @@ add_action( 'admin_post_directoryweb_claim_submit', 'directoryweb_claim_handle_s
 /* ---------- Admin: decide on the claim's edit screen ---------- */
 
 add_action(
-	'add_meta_boxes_aw_claim',
+	'add_meta_boxes_directoryweb_claim',
 	function ( $post ) {
 		if ( '' !== (string) get_post_meta( $post->ID, '_dw_claim_status', true ) ) {
 			remove_meta_box( 'directoryweb_claim_review', 'directoryweb_claim', 'normal' ); // the old-form box reads directoryweb_c_* meta a native claim does not have
@@ -468,7 +468,7 @@ add_action(
 );
 
 add_action(
-	'manage_aw_claim_posts_custom_column',
+	'manage_directoryweb_claim_posts_custom_column',
 	function ( $col, $id ) {
 		$c = directoryweb_claim_get( (int) $id );
 		if ( ! $c ) {

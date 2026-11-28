@@ -78,7 +78,7 @@ function directoryweb_place_box( $post ) {
 
 // On a listing the box is inside SCF's "Address and place" group (a message field); same markup, nonce and save.
 add_action(
-	'acf/render_field/key=field_aw_listing_msg_place',
+	'acf/render_field/key=field_directoryweb_listing_msg_place',
 	function () {
 		$post = get_post();
 		if ( $post && 'directoryweb_listing' === $post->post_type ) {

@@ -14,7 +14,7 @@
  *   rating and status are never stored here (shown live, enrichment-front.php). A field whose only source is Google is
  *   flagged "Invite to claim". Google reporting the place permanently closed: the listing stays in search and
  *   carries a "Reported closed" note (owner, 21 Oct 2026); logged, nothing to review. Two listings with the same place ID (or another identifier a site adds): "Possible duplicate" (never merged).
- * - List fields (services, animals helped, areas served; owner, 24 Oct 2026): a proposal is the union of what the
+ * - List fields (services; owner, 24 Oct 2026): a proposal is the union of what the
  *   listing has and what was found, so a value is never dropped; when it adds something it is applied like a second
  *   phone (claimed, verified and low-confidence still wait for review).
  * - Identity unresolved (owner, 24 Oct 2026): while an editor has ticked it on the listing (it is not known which
@@ -45,11 +45,11 @@ const SOURCEWEB_ENRICH_REFRESH_DAYS = 90;
 function sourceweb_enrich_sources() {
 	$sources = array(
 		'claim'         => array( 'The organisation (claim)', '', true, 'Values the organisation sent with the claim or update form (highest trust)' ),
-		'website'       => array( 'The organisation\'s website', '', true, 'Home, contact, about, donate, volunteer and adopt pages (up to 8)' ),
+		'website'       => array( 'The organisation\'s website', '', true, 'Home, contact and about pages (up to 8)' ),
 		'social'        => array( 'Instagram / Facebook', 'instagram.com', true, 'Public page: bio, contact, followers, posts, last post' ),
 		'osm'           => array( 'OpenStreetMap', 'openstreetmap.org', true, 'Coordinates and tagged hours (ODbL)' ),
 		'wikidata'      => array( 'Wikidata', 'wikidata.org', true, 'Larger organisations: founded, website, social profiles' ),
-		'listing'       => array( 'The listing\'s own details', '', true, 'Clean-up pass: the address, postal code and place already on the listing, and same-name listings in the same district' ),
+		'listing'       => array( 'The listing\'s own details', '', true, 'Clean-up pass: the address and postal code already on the listing, and same-name listings in the same area' ),
 		'google_places' => array( 'Google Maps', 'google.com', true, 'Locator and check only: place ID, Maps link and website lead are kept' ),
 	);
 	// Filter sourceweb_enrich_sources: a site adds (or changes) the sources of its own, key => same row shape as above.
@@ -76,11 +76,10 @@ function sourceweb_enrich_fields() {
 	$fields = array(
 		'phone'          => array( 'Phone', 'phones', 'Contact' ),
 		'whatsapp'       => array( 'WhatsApp', 'phones', 'Contact' ),
-		'emergency'      => array( 'Emergency / ambulance', 'phones', 'Contact' ),
 		'email'          => array( 'Email', 'directoryweb_email', 'Contact' ),
 		'website'        => array( 'Website', 'directoryweb_website', 'Contact' ),
 		'address'        => array( 'Full address', 'directoryweb_address', 'Location' ),
-		'pincode'        => array( 'Postal code', 'directoryweb_pincode', 'Location' ),
+		'postal_code'    => array( 'Postal code', 'directoryweb_pincode', 'Location' ),
 		'lat'            => array( 'Latitude', 'directoryweb_lat', 'Location' ),
 		'lng'            => array( 'Longitude', 'directoryweb_lng', 'Location' ),
 		'maps_url'       => array( 'Google Maps link', 'directoryweb_maps_url', 'Location' ),
@@ -90,12 +89,7 @@ function sourceweb_enrich_fields() {
 		'photos'         => array( 'Photos', 'photos', 'Identity' ),
 		'description'    => array( 'About (short bio)', 'excerpt', 'Identity' ),
 		'founded'        => array( 'Year established', 'directoryweb_founded', 'Identity' ),
-		'reg_type'       => array( 'Registered as', 'directoryweb_reg_type', 'Legal' ),
 		'services'       => array( 'Services', 'services', 'Work' ),
-		'animals'        => array( 'Who is helped', 'directoryweb_animals', 'Work' ),
-		'areas_served'   => array( 'Areas served', 'directoryweb_areas_served', 'Work' ),
-		'upi'            => array( 'Payment ID', 'directoryweb_upi', 'Action links' ),
-		'adopt_url'      => array( 'Adopt link', 'directoryweb_adopt_url', 'Action links' ),
 		'instagram'      => array( 'Instagram', 'directoryweb_instagram', 'Social' ),
 		'facebook'       => array( 'Facebook', 'directoryweb_facebook', 'Social' ),
 		'x'              => array( 'X', 'directoryweb_x', 'Social' ),
@@ -107,7 +101,6 @@ function sourceweb_enrich_fields() {
 		'head'           => array( 'Founder / key contact', 'directoryweb_head', 'People' ),
 		'wikidata'       => array( 'Wikidata ID', 'directoryweb_wikidata', 'Signals' ),
 		'closed'         => array( 'Reported closed', 'directoryweb_reported_closed', 'Signals' ),
-		'place'          => array( 'State and district', 'place', 'Location' ),
 		'merge_into'     => array( 'Duplicate: merge into', 'merge', 'Identity' ),
 	);
 	// Filter sourceweb_enrich_fields: a site adds the fields its own sources fill, key => [label, store, group].
@@ -164,10 +157,6 @@ add_action(
 		}
 		$new = array(
 			'directoryweb_address'       => 'Full address (from the organisation or a named source)',
-			'directoryweb_reg_type'      => 'Registered as (for example Trust or Society)',
-			'directoryweb_areas_served'  => 'Areas served (comma separated)',
-			'directoryweb_upi'           => 'Payment ID for donations',
-			'directoryweb_adopt_url'     => 'Adopt link',
 			'directoryweb_linkedin'      => 'LinkedIn',
 			'directoryweb_ig_followers'  => 'Instagram followers',
 			'directoryweb_ig_posts'      => 'Instagram posts',
@@ -193,7 +182,7 @@ add_action(
 
 /** Clean one value for its meta key. */
 function sourceweb_enrich_sanitize( $key, $v ) {
-	if ( in_array( $key, array( 'directoryweb_adopt_url', 'directoryweb_linkedin' ), true ) ) {
+	if ( in_array( $key, array( 'directoryweb_linkedin' ), true ) ) {
 		return esc_url_raw( (string) $v );
 	}
 	if ( in_array( $key, array( 'directoryweb_ig_followers', 'directoryweb_ig_posts' ), true ) ) {
@@ -204,9 +193,6 @@ function sourceweb_enrich_sanitize( $key, $v ) {
 	}
 	if ( 'directoryweb_wikidata' === $key ) {
 		return preg_match( '/^Q\d+$/', trim( (string) $v ) ) ? trim( (string) $v ) : '';
-	}
-	if ( 'directoryweb_upi' === $key ) {
-		return preg_match( '/^[\w.\-]{2,256}@[a-zA-Z]{2,64}$/', trim( (string) $v ) ) ? trim( (string) $v ) : '';
 	}
 	return function_exists( 'sourceweb_sanitize_meta' ) ? sourceweb_sanitize_meta( $v, $key ) : sanitize_text_field( (string) $v );
 }
@@ -231,9 +217,6 @@ function sourceweb_enrich_current( $lid, $field ) {
 			if ( 'whatsapp' === $field ) {
 				return implode( ', ', wp_list_pluck( array_filter( $rows, fn( $r ) => $r['whatsapp'] ), 'number' ) );
 			}
-			if ( 'emergency' === $field ) {
-				return implode( ', ', wp_list_pluck( array_filter( $rows, fn( $r ) => 'Emergency' === $r['label'] ), 'number' ) );
-			}
 			return implode( ', ', wp_list_pluck( $rows, 'number' ) );
 		case 'hours':
 			return function_exists( 'directoryweb_listing_hours' ) ? directoryweb_listing_hours( $lid ) : '';
@@ -246,8 +229,6 @@ function sourceweb_enrich_current( $lid, $field ) {
 			return $t ? (string) wp_get_attachment_url( $t ) : '';
 		case 'photos':
 			return array_values( array_filter( array_map( fn( $p ) => (string) wp_get_attachment_url( (int) $p ), array_filter( explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) ) ) );
-		case 'place':
-			return sourceweb_enrich_place_current( $lid );
 		case 'merge':
 			return (int) get_post_meta( $lid, 'sourceweb_merged_into', true ) ? (int) get_post_meta( $lid, 'sourceweb_merged_into', true ) : '';
 		default:
@@ -256,7 +237,7 @@ function sourceweb_enrich_current( $lid, $field ) {
 }
 
 /**
- * Fields only an approved claim writes (animal-writes-core claims-review.php, owner 31 Oct 2026): field => [label, store,
+ * Fields only an approved claim writes (the claims review, owner 31 Oct 2026): field => [label, store,
  * group]. Kept out of sourceweb_enrich_fields_all() so the workers are never asked for them; used for the change log's
  * snapshot, Undo and labels.
  */
@@ -266,9 +247,6 @@ function sourceweb_enrich_claim_fields() {
 		'about'           => array( 'About', 'content', 'Identity' ),
 		'aliases'         => array( 'Also known as', 'directoryweb_aliases', 'Identity' ),
 		'languages'       => array( 'Languages', 'directoryweb_languages', 'Work' ),
-		'reg_authority'   => array( 'Registration authority', 'sourceweb_reg_authority', 'Legal' ),
-		'reg_act'         => array( 'Registration act', 'sourceweb_reg_act', 'Legal' ),
-		'reg_date'        => array( 'Date of registration', 'directoryweb_reg_date', 'Legal' ),
 	);
 	// Filter sourceweb_enrich_claim_fields: a site adds the claim-only fields of its own, key => [label, store, group].
 	$filtered = apply_filters( 'sourceweb_enrich_claim_fields', $fields );
@@ -300,9 +278,6 @@ function sourceweb_enrich_snapshot( $lid, $field ) {
 			return (int) get_post_thumbnail_id( $lid );
 		case 'photos':
 			return (string) get_post_meta( $lid, 'directoryweb_gallery', true );
-		case 'place':
-			list( $states, $districts ) = directoryweb_item_codes( $lid );
-			return array( 'states' => $states, 'districts' => $districts );
 		case 'merge':
 			return '';
 		default:
@@ -349,9 +324,6 @@ function sourceweb_enrich_restore( $lid, $field, $snap ) {
 			break;
 		case 'photos':
 			'' === (string) $snap ? delete_post_meta( $lid, 'directoryweb_gallery' ) : update_post_meta( $lid, 'directoryweb_gallery', (string) $snap );
-			break;
-		case 'place':
-			sourceweb_enrich_place_restore( $lid, (array) $snap );
 			break;
 		case 'merge':
 			break; // a merge is undone by sourceweb_enrich_unmerge()
@@ -402,11 +374,9 @@ function sourceweb_enrich_write( $lid, $field, $value, $mode = 'apply', $sources
 				if ( 'both' === $mode && $rows ) { // another number is already there: both are shown as unverified
 					directoryweb_unverified_add( $lid, array_merge( wp_list_pluck( $rows, 'number' ), array( $num ) ) );
 				}
-				$rows[] = array( 'number' => $num, 'label' => 'emergency' === $field ? 'Emergency' : '', 'whatsapp' => 'whatsapp' === $field );
+				$rows[] = array( 'number' => $num, 'label' => '', 'whatsapp' => 'whatsapp' === $field );
 			} elseif ( 'whatsapp' === $field ) {
 				$rows[ $hit ]['whatsapp'] = true;
-			} elseif ( 'emergency' === $field && '' === $rows[ $hit ]['label'] ) {
-				$rows[ $hit ]['label'] = 'Emergency';
 			}
 			if ( function_exists( 'directoryweb_set_listing_list' ) ) {
 				directoryweb_set_listing_list( $lid, 'directoryweb_phones', $rows );
@@ -459,11 +429,6 @@ function sourceweb_enrich_write( $lid, $field, $value, $mode = 'apply', $sources
 				return false;
 			}
 			update_post_meta( $lid, 'directoryweb_gallery', implode( ',', $ids ) );
-			break;
-		case 'place':
-			if ( ! sourceweb_enrich_place_write( $lid, $value ) ) {
-				return false;
-			}
 			break;
 		case 'merge':
 			return false; // never written as a value: an approved merge runs sourceweb_enrich_merge()
@@ -575,7 +540,7 @@ function sourceweb_enrich_sideload( $url, $lid, $alt, $referer = '' ) {
 function sourceweb_enrich_after_change( $lid ) {
 	clean_post_cache( $lid );
 	do_action( 'litespeed_purge_post', $lid ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core or another plugin
-	do_action( 'sourceweb_enrich_changed', $lid ); // autoresolve.php: a PIN in the address fills an empty PIN field
+	do_action( 'sourceweb_enrich_changed', $lid ); // a site may react to a change on a listing
 }
 
 /** Values compared loosely: phones by the last 10 digits, links without scheme / www / slash, text lower-case. */
@@ -584,7 +549,7 @@ function sourceweb_enrich_norm( $field, $v ) {
 		$v = wp_json_encode( $v );
 	}
 	$v = strtolower( trim( (string) $v ) );
-	if ( in_array( $field, array( 'phone', 'whatsapp', 'emergency' ), true ) ) {
+	if ( in_array( $field, array( 'phone', 'whatsapp' ), true ) ) {
 		return substr( preg_replace( '/\D+/', '', $v ), -10 );
 	}
 	if ( preg_match( '#^https?://#', $v ) ) {
@@ -595,11 +560,8 @@ function sourceweb_enrich_norm( $field, $v ) {
 
 /** Whether a listing already holds this value (for phones: any of its numbers). */
 function sourceweb_enrich_has_value( $lid, $field, $value ) {
-	if ( 'place' === $field ) {
-		return sourceweb_enrich_place_held( $lid, $value );
-	}
 	$now = sourceweb_enrich_current( $lid, $field );
-	if ( in_array( $field, array( 'phone', 'whatsapp', 'emergency' ), true ) ) {
+	if ( in_array( $field, array( 'phone', 'whatsapp' ), true ) ) {
 		$want = sourceweb_enrich_norm( $field, $value );
 		foreach ( explode( ',', (string) $now ) as $n ) {
 			if ( '' !== $want && sourceweb_enrich_norm( $field, $n ) === $want ) {
@@ -632,10 +594,7 @@ function sourceweb_enrich_hours_key( $rows ) {
 
 /** Whether a field is empty on the listing. */
 function sourceweb_enrich_is_empty( $lid, $field ) {
-	if ( 'place' === $field ) {
-		return ! directoryweb_item_codes( $lid )[1]; // a state without a district is a place still to fill
-	}
-	if ( in_array( $field, array( 'whatsapp', 'emergency' ), true ) ) {
+	if ( in_array( $field, array( 'whatsapp' ), true ) ) {
 		return true; // adding a marked number never removes one
 	}
 	$now = sourceweb_enrich_current( $lid, $field );
@@ -681,8 +640,7 @@ function sourceweb_enrich_mode( $lid, $field, $conf, $protected, $value = null )
 		$protected,
 		fn() => sourceweb_enrich_is_empty( $lid, $field ),
 		fn() => (bool) ( function_exists( 'directoryweb_listing_phones' ) && directoryweb_listing_phones( $lid ) ),
-		fn() => isset( SOURCEWEB_ENRICH_ALT[ $field ] ) && '' === trim( (string) get_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ], true ) ),
-		fn() => sourceweb_enrich_place_fills( $lid, $value )
+		fn() => isset( SOURCEWEB_ENRICH_ALT[ $field ] ) && '' === trim( (string) get_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ], true ) )
 	);
 }
 
@@ -938,7 +896,7 @@ function sourceweb_enrich_identity_unresolved( $lid ) {
 }
 
 /** List fields: a proposal adds to what is there and never drops a value. */
-const SOURCEWEB_ENRICH_LIST_FIELDS = array( 'services', 'animals', 'areas_served' );
+const SOURCEWEB_ENRICH_LIST_FIELDS = array( 'services' );
 
 /**
  * The items of a list field's value: an array (services) or comma-separated text.
@@ -952,16 +910,17 @@ function sourceweb_enrich_list_items( $v ) {
 }
 
 /**
- * Words the worker uses for a service that are not services on the site, and the service each one is stored as
- * (owner, 25 Oct 2026). "wildlife-rescue" and "emergency-rescue" are listing types, not services (directoryweb_service_slugs()).
+ * Words the worker uses for a service that are not services on the site, and the service each one is stored as: a site
+ * supplies them through the filter sourceweb_enrich_service_map (worker word => site service slug). None by default.
+ *
+ * @return array<string, string>
  */
-const SOURCEWEB_ENRICH_SERVICE_MAP = array(
-	'wildlife-rescue'  => 'rescue',
-	'emergency-rescue' => 'rescue',
-);
+function sourceweb_enrich_service_map() {
+	return array_map( 'strval', (array) apply_filters( 'sourceweb_enrich_service_map', array() ) );
+}
 
 /**
- * A services proposal as the site's service slugs: known ones kept, mapped ones (SOURCEWEB_ENRICH_SERVICE_MAP) replaced,
+ * A services proposal as the site's service slugs: known ones kept, mapped ones (sourceweb_enrich_service_map()) replaced,
  * others dropped. Returns the slugs and a note for the change-log row naming what was mapped or dropped ('' if none).
  *
  * @param mixed $value Proposed services (list or comma-separated text).
@@ -969,14 +928,15 @@ const SOURCEWEB_ENRICH_SERVICE_MAP = array(
  */
 function sourceweb_enrich_services_norm( $value ) {
 	$known  = function_exists( 'directoryweb_service_slugs' ) ? directoryweb_service_slugs() : array();
+	$map    = sourceweb_enrich_service_map();
 	$out    = array();
 	$mapped = array();
 	$drop   = array();
 	foreach ( sourceweb_enrich_list_items( $value ) as $item ) {
 		$slug = sanitize_title( $item );
-		if ( isset( SOURCEWEB_ENRICH_SERVICE_MAP[ $slug ] ) && in_array( SOURCEWEB_ENRICH_SERVICE_MAP[ $slug ], $known, true ) ) {
-			$mapped[] = $slug . ' as ' . SOURCEWEB_ENRICH_SERVICE_MAP[ $slug ];
-			$slug     = SOURCEWEB_ENRICH_SERVICE_MAP[ $slug ];
+		if ( isset( $map[ $slug ] ) && in_array( $map[ $slug ], $known, true ) ) {
+			$mapped[] = $slug . ' as ' . $map[ $slug ];
+			$slug     = $map[ $slug ];
 		} elseif ( ! in_array( $slug, $known, true ) ) {
 			if ( '' !== $slug ) {
 				$drop[] = $slug;
@@ -1075,7 +1035,6 @@ add_action(
 		register_rest_route( 'sourceweb/v1', '/enrich/config', array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => 'sourceweb_enrich_rest_config' ) );
 		register_rest_route( 'sourceweb/v1', '/enrich/queue', array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => 'sourceweb_enrich_rest_queue' ) );
 		register_rest_route( 'sourceweb/v1', '/enrich/results', array( 'methods' => 'POST', 'permission_callback' => $can, 'callback' => 'sourceweb_enrich_rest_results' ) );
-		register_rest_route( 'sourceweb/v1', '/enrich/index', array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => 'sourceweb_enrich_rest_index' ) );
 		register_rest_route( 'sourceweb/v1', '/enrich/cleanup', array( 'methods' => 'GET', 'permission_callback' => $can, 'callback' => 'sourceweb_enrich_rest_cleanup' ) );
 	}
 );
@@ -1106,39 +1065,6 @@ function sourceweb_enrich_progress() {
 	$checked = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'sourceweb_enrich_checked' WHERE {$is_l} AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
 	$pending = get_option( 'sourceweb_enrich_db' ) ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'pending'", sourceweb_enrich_table() ) ) : 0; // phpcs:ignore WordPress.DB
 	return array( 'total' => $total, 'checked' => $checked, 'pending' => $pending );
-}
-
-/**
- * GET enrich/index?state=Haryana&page=1: the published listings of one state (id, name, district, whether they have any
- * contact), for matching an outside list to listings (a site may add an identifier: filter sourceweb_enrich_index_item). 1,000 a page.
- */
-function sourceweb_enrich_rest_index( WP_REST_Request $req ) {
-	global $wpdb;
-	$want = strtolower( trim( (string) $req['state'] ) );
-	$page = max( 1, (int) ( $req['page'] ?? 1 ) );
-	$out  = array();
-	$code = 0;
-	foreach ( directoryweb_place_states() as $st ) {
-		if ( strtolower( $st->name ) === $want ) {
-			$code = (int) $st->code;
-		}
-	}
-	if ( ! $code ) {
-		return array( 'items' => array(), 'state' => (string) $req['state'] );
-	}
-	$is_l = sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) );
-	$ids = $wpdb->get_col( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'directoryweb_state_code' AND m.meta_value = %d WHERE {$is_l} AND p.post_status = 'publish' ORDER BY p.ID LIMIT 1000 OFFSET %d", $code, ( $page - 1 ) * 1000 ) ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
-	foreach ( $ids as $id ) {
-		$pl    = function_exists( 'directoryweb_listing_place' ) ? directoryweb_listing_place( (int) $id ) : array( '', '' );
-		$out[] = (array) apply_filters( 'sourceweb_enrich_index_item', array(
-			'id'        => (int) $id,
-			'name'      => html_entity_decode( get_the_title( (int) $id ), ENT_QUOTES ),
-			'district'  => (string) ( $pl[1] ?? '' ),
-			'state'     => (string) ( $pl[0] ?? '' ),
-			'contact'   => (bool) ( ( function_exists( 'directoryweb_listing_phones' ) && directoryweb_listing_phones( (int) $id ) ) || get_post_meta( $id, 'directoryweb_email', true ) || get_post_meta( $id, 'directoryweb_website', true ) || get_post_meta( $id, 'directoryweb_facebook', true ) ),
-		), (int) $id );
-	}
-	return array( 'items' => $out, 'state' => (string) $req['state'], 'page' => $page );
 }
 
 /**
@@ -1195,7 +1121,6 @@ function sourceweb_enrich_rest_queue( WP_REST_Request $req ) {
 
 /** What the worker needs to know about one listing. */
 function sourceweb_enrich_listing_payload( $id ) {
-	list( $state, $district ) = function_exists( 'directoryweb_listing_place' ) ? directoryweb_listing_place( $id ) : array( '', '' );
 	$now = array();
 	foreach ( array_keys( sourceweb_enrich_fields_all() ) as $f ) {
 		$v = sourceweb_enrich_current( $id, $f );
@@ -1212,8 +1137,6 @@ function sourceweb_enrich_listing_payload( $id ) {
 		'id'           => $id,
 		'name'         => html_entity_decode( get_the_title( $id ), ENT_QUOTES ),
 		'url'          => get_permalink( $id ),
-		'state'        => $state,
-		'district'     => $district,
 		'area'         => (string) get_post_meta( $id, 'directoryweb_area', true ),
 		'types'        => function_exists( 'directoryweb_listing_types' ) ? wp_list_pluck( directoryweb_listing_types( $id ), 'slug' ) : array(),
 		'protected'    => sourceweb_enrich_is_protected( $id ),
@@ -1325,7 +1248,7 @@ function sourceweb_enrich_rest_results( WP_REST_Request $req ) {
 			$out['failed'][] = $field;
 			continue;
 		}
-		$note = 'merge_into' === $field ? 'Same name and district, shared contact: approve to merge (the other listing becomes a draft with a 301)' : ( 'place' === $field && ! $protected ? ( 'low' === $conf ? 'Check first: the postal code points to another state or district, or only the name gives the district' : 'The listing has a different state or already a district' ) : null );
+		$note = 'merge_into' === $field ? 'Same name and area, shared contact: approve to merge (the other listing is trashed with a 301)' : null;
 		$note = null !== $note ? $note : ( ! empty( $b['force_review'] ) ? 'From an imported list: approve to apply' : ( $protected ? 'Claimed or verified listing: never changed automatically' : ( 'low' === $conf ? 'Sources disagree' : 'Would replace a value already on the listing' ) ) );
 		$rid = sourceweb_enrich_add_row( $lid, $field, $value, sourceweb_enrich_snapshot( $lid, $field ), $srcs, $conf, 'pending', $run, trim( ( '' !== $svc_note ? $svc_note . '. ' : '' ) . $note, '. ' ) );
 		$dec = apply_filters( 'sourceweb_enrich_queued_decision', '', (int) $rid, $lid, $field ); // autoresolve.php decides the obvious ones at once: approve | reject | ''

@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const SOURCEWEB_ENRICH_RULES_OPTION = 'sourceweb_enrich_field_rules';
 
 /** The listing's first ACF field group; every group whose key starts with it is a listing group (one box each). */
-const SOURCEWEB_ENRICH_LISTING_GROUP = 'group_aw_listing';
+const SOURCEWEB_ENRICH_LISTING_GROUP = 'group_directoryweb_listing';
 
 // Media & PR is a section (owner's decision 12): it is not public, so it opts in. After press.php registers it.
 add_action(

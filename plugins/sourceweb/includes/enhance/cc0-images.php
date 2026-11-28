@@ -13,7 +13,7 @@
  *     readable. A publisher's logo or stock picture is still the publisher's image and is used (owner, 14 Oct 2026). Stored as
  *     sourceweb_source_image_ok = 1/0 and sourceweb_source_image_checked = date; failures are re-checked weekly.
  *  2. Items with no usable publisher image and no featured image: search Openverse (cc0, pdm; WordPress Photo
- *     Directory first, then Flickr / rawpixel / Wikimedia) for the animal named in the title, else the category's animal.
+ *     Directory first, then Flickr / rawpixel / Wikimedia) for the subject named in the title, else the category's subject.
  *     Each Openverse image is used once on the whole site (sourceweb_openverse_id and the file's md5 are checked).
  *     The photo is resized to 1600 px wide, added to the Media Library and set as the item's featured image.
  *     No match: tried again after 7 days, at most 3 times (sourceweb_cc0_status, sourceweb_cc0_attempts).
@@ -630,15 +630,15 @@ function sourceweb_ov_search( $q, $source, $page ) {
  * the finder attaches nothing until a site gives it one). Keys: nouns (regex => query noun, in order; the first match in a title
  * by position wins), category_queries (category slug => query when the title names none), hints (regex => noun), rotation
  * (nouns rotated by item when nothing matches), expand (a group noun => the nouns it rotates through), words (noun => regex of
- * the words a result must show), stray (nouns, title regex, categories, queries: the extra searches for a kind of item) and
- * injury_category (the category whose items may show injuries).
+ * the words a result must show), extra (nouns, title regex, categories, queries: the extra searches for a kind of item) and
+ * injury_category (the category whose items may show injuries or illness).
  *
  * @return array
  */
 function sourceweb_cc0_profile() {
 	$p = apply_filters( 'sourceweb_cc0_profile', array() );
 	return array_merge(
-		array( 'nouns' => array(), 'category_queries' => array(), 'hints' => array(), 'rotation' => array(), 'expand' => array(), 'words' => array(), 'stray' => array(), 'injury_category' => '' ),
+		array( 'nouns' => array(), 'category_queries' => array(), 'hints' => array(), 'rotation' => array(), 'expand' => array(), 'words' => array(), 'extra' => array(), 'injury_category' => '' ),
 		is_array( $p ) ? $p : array()
 	);
 }
@@ -664,7 +664,7 @@ function sourceweb_cc0_queries( $post_id ) {
 	$title  = wp_strip_all_tags( html_entity_decode( get_the_title( $post_id ), ENT_QUOTES ) );
 	$best   = null;
 	$at     = PHP_INT_MAX;
-	$stray  = false;
+	$extra  = false;
 	foreach ( sourceweb_cc0_nouns() as $re => $noun ) {
 		if ( preg_match( '/\b(?:' . $re . ')\b/i', $title, $m, PREG_OFFSET_CAPTURE ) && $m[0][1] < $at ) {
 			$at   = $m[0][1];
@@ -699,26 +699,23 @@ function sourceweb_cc0_queries( $post_id ) {
 	if ( ! $best ) {
 		return array(); // no subject: nothing to search for
 	}
-	$sx = (array) $prof['stray'];
+	$sx = (array) $prof['extra'];
 	if ( $sx && in_array( $best, (array) ( $sx['nouns'] ?? array() ), true ) ) {
-		$stray = ( ! empty( $sx['title'] ) && preg_match( $sx['title'], $title ) ) || array_intersect( $cats, (array) ( $sx['categories'] ?? array() ) );
+		$extra = ( ! empty( $sx['title'] ) && preg_match( $sx['title'], $title ) ) || array_intersect( $cats, (array) ( $sx['categories'] ?? array() ) );
 	}
 	$word    = (string) ( $prof['words'][ $best ] ?? preg_quote( $best, '/' ) . '(?:e?s)?' );
 	$main    = 'wordpress';
 	$others  = 'flickr,rawpixel,wikimedia';
-	$stray_q = array_values( (array) ( $sx['queries'] ?? array() ) );
+	$extra_q = array_values( (array) ( $sx['queries'] ?? array() ) );
 	$q       = array();
-	if ( $stray ) {
-		foreach ( $stray_q as $sq ) {
+	if ( $extra ) {
+		foreach ( $extra_q as $sq ) {
 			$q[] = array( $sq, $main, $word );
 		}
 	}
-	$q[] = array( 'puppy' === $best ? 'puppy' : $best, $main, $word );
-	if ( 'puppy' === $best ) {
-		$q[] = array( 'dog', $main, $word );
-	}
-	if ( $stray && $stray_q ) {
-		$q[] = array( $stray_q[0], $others, $word );
+	$q[] = array( $best, $main, $word );
+	if ( $extra && $extra_q ) {
+		$q[] = array( $extra_q[0], $others, $word );
 	}
 	$q[] = array( $best, $others, $word );
 	return $q;
@@ -729,7 +726,7 @@ function sourceweb_cc0_queries( $post_id ) {
  *
  * @param array $x      Result row.
  * @param string $word  Regex of words that must appear in title or tags.
- * @param bool   $injury Whether injury pictures are allowed (veterinary care).
+ * @param bool   $injury Whether injury pictures are allowed (for example a health category).
  * @return int
  */
 function sourceweb_cc0_score( $x, $word, $injury ) {
@@ -741,19 +738,19 @@ function sourceweb_cc0_score( $x, $word, $injury ) {
 		return -1;
 	}
 	if ( ! preg_match( '/\b(?:' . $word . ')\b/i', $x['title'] ) && ! preg_match( '/(^|, )(?:' . $word . ')(,|$)/i', $x['tags'] ) ) {
-		return -1; // the animal is named in the title, or is a tag on its own
+		return -1; // the subject is named in the title, or is a tag on its own
 	}
 	// People, non-photos and graphic pictures are never used.
-	if ( preg_match( '/\b(person|people|persons|man|woman|men|women|girls?|boys?|child|children|kids|lady|ladies|portrait|selfie|wedding|bride|groom|crowd|tourists?|farmers?|owner|hands?|legs|feet|fingers|holding|family portrait|festival|nepalphotofestival\d*)\b/i', $text ) ) {
+	if ( preg_match( '/\b(person|people|persons|man|woman|men|women|girls?|boys?|child|children|kids|lady|ladies|portrait|selfie|wedding|bride|groom|crowd|tourists?|owner|hands?|legs|feet|fingers|holding|family portrait|festival)\b/i', $text ) ) {
 		return -1;
 	}
 	if ( preg_match( '/\b(clip ?art|png|illustrations?|drawings?|vectors?|sketch|icons?|logos?|cartoons?|paintings?|posters?|sculptures?|statues?|toys?|figurines?|stamps?|coins?|maps?|diagrams?|signs?|text|prints?|patterns?|vintage|engravings?|lithographs?|book|page|plate|museum|skeletons?|fossils?|mural|graffiti|plush|costume|mask|emoji|art|bag|dispenser|fabric|textile|machine|stuffed|manhole|cover|rod|landscape|scenery|ornament|decoration|carving|bronze|ceramic|cutout|silhouette|coop|shed|barn|hut|kennel sign|enclosure sign)\b/i', $text ) ) {
 		return -1;
 	}
-	if ( preg_match( '/\b(dead|death|died|blood|bloody|carcass(es)?|slaughter\w*|meat|butcher\w*|hunt\w*|kill\w*|skulls?|bones?|taxiderm\w*|roadkill|corpse|attack\w*|fight\w*|eating a|prey|hide|leather|fur coat|food|dish|cooked|curry|market)\b/i', $text ) ) {
+	if ( preg_match( '/\b(dead|death|died|blood|bloody|corpse|kill\w*|attack\w*|fight\w*)\b/i', $text ) ) {
 		return -1;
 	}
-	if ( ! $injury && preg_match( '/\b(injur\w*|wound\w*|sick|disease\w*|mange|surgery)\b/i', $text ) ) {
+	if ( ! $injury && preg_match( '/\b(injur\w*|wound\w*|sick|disease\w*|surgery)\b/i', $text ) ) {
 		return -1;
 	}
 	$s  = array( 'wordpress' => 30, 'rawpixel' => 15, 'flickr' => 12, 'wikimedia' => 10 )[ $x['source'] ] ?? 0;

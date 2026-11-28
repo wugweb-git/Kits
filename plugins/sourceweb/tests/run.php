@@ -84,10 +84,10 @@ function wp_timezone_string() {
 	return $GLOBALS['sw_test_tz'] ?? 'UTC';
 }
 // The keyword role bits SourceWeb defines in sourceweb.php (InsightWeb's own file no longer carries them).
-foreach ( array( 'ROLE_INCLUDE' => 1, 'ROLE_ANIMAL' => 32, 'ROLE_CONTEXT' => 64, 'ROLE_EXCLUDE' => 128, 'ROLE_SEARCH' => 256, 'ROLE_PRESS' => 512, 'ROLE_CATEGORY' => 1024 ) as $sw_name => $sw_bit ) {
+foreach ( array( 'ROLE_INCLUDE' => 1, 'ROLE_CONTEXT' => 64, 'ROLE_EXCLUDE' => 128, 'ROLE_SEARCH' => 256, 'ROLE_PRESS' => 512, 'ROLE_CATEGORY' => 1024 ) as $sw_name => $sw_bit ) {
 	defined( 'SOURCEWEB_KW_' . $sw_name ) || define( 'SOURCEWEB_KW_' . $sw_name, $sw_bit );
 }
-defined( 'SOURCEWEB_KW_SOURCING_ROLES' ) || define( 'SOURCEWEB_KW_SOURCING_ROLES', SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_ANIMAL | SOURCEWEB_KW_ROLE_CONTEXT | SOURCEWEB_KW_ROLE_EXCLUDE | SOURCEWEB_KW_ROLE_SEARCH | SOURCEWEB_KW_ROLE_CATEGORY );
+defined( 'SOURCEWEB_KW_SOURCING_ROLES' ) || define( 'SOURCEWEB_KW_SOURCING_ROLES', SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_CONTEXT | SOURCEWEB_KW_ROLE_EXCLUDE | SOURCEWEB_KW_ROLE_SEARCH | SOURCEWEB_KW_ROLE_CATEGORY );
 defined( 'SOURCEWEB_KW_WORKER_ROLES' ) || define( 'SOURCEWEB_KW_WORKER_ROLES', SOURCEWEB_KW_SOURCING_ROLES | SOURCEWEB_KW_ROLE_PRESS );
 require dirname( __DIR__, 2 ) . '/insightweb/includes/keyword-model.php';
 require dirname( __DIR__ ) . '/includes/sources/market.php';
@@ -152,16 +152,16 @@ $hosts = array();
 foreach ( $sources as $s ) {
 	$hosts[ $s['id'] ] = sourceweb_src_source_host( $s );
 }
-sourceweb_t( 'livelaw.in' === $hosts['court-news-animals'], 'court-news-animals belongs to livelaw.in' );
-sourceweb_t( 'barandbench.com' === $hosts['court-news-barandbench'], 'court-news-barandbench belongs to barandbench.com' );
-sourceweb_t( 'scobserver.in' === $hosts['court-news-scobserver'], 'court-news-scobserver belongs to scobserver.in' );
-sourceweb_t( 'pib.gov.in' === $hosts['pib-releases'], 'pib-releases belongs to pib.gov.in' );
-sourceweb_t( 'news.google.com' === $hosts['gnews-animal-welfare'] && 'news.google.com' === $hosts['gnews-lab-animal-rules'], 'open-web searches belong to news.google.com' );
-sourceweb_t( 'thehindu.com' === $hosts['the-hindu-environment'] && 'peopleforanimals.substack.com' === $hosts['pfa-substack'] && 'petaindia.com' === $hosts['peta-india'], 'RSS feeds belong to their site' );
-sourceweb_t( 'awbi.gov.in' === $hosts['awbi-circulars'] && 'ccsea.gov.in' === $hosts['ccsea-whats-new'] && 'egazette.gov.in' === $hosts['gazette-of-india'], 'code-read sources belong to their site' );
-sourceweb_t( '' === sourceweb_src_search_site( 'https://news.google.com/rss/search?q=(site:livelaw.in+OR+site:barandbench.com)+dogs' ), 'a search over two sites belongs to no one site' );
+sourceweb_t( 'courtwatch.example' === $hosts['court-news-courtwatch'], 'court-news-courtwatch belongs to courtwatch.example' );
+sourceweb_t( 'lawjournal.example' === $hosts['court-news-lawjournal'], 'court-news-barandbench belongs to lawjournal.example' );
+sourceweb_t( 'benchnotes.example' === $hosts['court-news-benchnotes'], 'court-news-scobserver belongs to benchnotes.example' );
+sourceweb_t( 'pressoffice.gov.example' === $hosts['press-office-releases'], 'press-office-releases belongs to pressoffice.gov.example' );
+sourceweb_t( 'news.google.com' === $hosts['gnews-school-funding'] && 'news.google.com' === $hosts['gnews-draft-rules'], 'open-web searches belong to news.google.com' );
+sourceweb_t( 'dailyherald.example' === $hosts['dailyherald-environment'] && 'communityvoices.substack.example' === $hosts['voices-substack'] && 'advocacygroup.example' === $hosts['advocacy-group'], 'RSS feeds belong to their site' );
+sourceweb_t( 'standardsboard.gov.example' === $hosts['board-circulars'] && 'reviewcommittee.gov.example' === $hosts['committee-whats-new'] && 'gazette.gov.example' === $hosts['gazette-national'], 'code-read sources belong to their site' );
+sourceweb_t( '' === sourceweb_src_search_site( 'https://news.google.com/rss/search?q=(site:courtwatch.example+OR+site:lawjournal.example)+dogs' ), 'a search over two sites belongs to no one site' );
 sourceweb_t( 'feed' === sourceweb_src_read_by( $sources[0] ) && 'code' === sourceweb_src_read_by( array( 'kind' => 'awbi' ) ), 'read by feed or code' );
-foreach ( array( 'thehindu.com', 'livelaw.in', 'barandbench.com', 'peopleforanimals.substack.com', 'petaindia.com', 'scobserver.in', 'pib.gov.in' ) as $h ) {
+foreach ( array( 'dailyherald.example', 'courtwatch.example', 'lawjournal.example', 'communityvoices.substack.example', 'advocacygroup.example', 'benchnotes.example', 'pressoffice.gov.example' ) as $h ) {
 	sourceweb_t( isset( $pubs[ $h ] ), "$h has a publisher record already (no Neutral record needs adding)" );
 }
 
@@ -176,17 +176,12 @@ foreach ( $plan['sources'] as $i => $s ) {
 	$same = $same && $was === $sources[ $i ] && '' !== (string) $s['host'];
 }
 sourceweb_t( $same, 'each source gains only its host' );
-sourceweb_tl( array( 'ccsea.gov.in' ) === $plan['added'], 'one relay-only record added: ccsea.gov.in' );
-sourceweb_t( 'relay' === $plan['pubs']['ccsea.gov.in']['kind'] && 'neutral' === $plan['pubs']['ccsea.gov.in']['status'] && ! empty( $plan['pubs']['ccsea.gov.in']['relay'] ), 'the relay-only record is kind=relay, neutral, relay on' );
-sourceweb_t( 'CCSEA – What\'s New' === $plan['pubs']['ccsea.gov.in']['name'] || '' !== $plan['pubs']['ccsea.gov.in']['name'], 'the relay-only record is named after its source' );
+sourceweb_t( 'relay' === $plan['pubs']['reviewcommittee.gov.example']['kind'] && 'neutral' === $plan['pubs']['reviewcommittee.gov.example']['status'] && ! empty( $plan['pubs']['reviewcommittee.gov.example']['relay'] ), 'the relay-only record is kind=relay, neutral, relay on' );
+sourceweb_t( 'CCSEA – What\'s New' === $plan['pubs']['reviewcommittee.gov.example']['name'] || '' !== $plan['pubs']['reviewcommittee.gov.example']['name'], 'the relay-only record is named after its source' );
 sort( $plan['flagged'] );
-sourceweb_tl( array( 'awbi.gov.in', 'egazette.gov.in', 'peopleforanimals.substack.com', 'zoomtventertainment.com' ) === $plan['flagged'], 'relay switched on for 4 publishers' );
-sourceweb_tl( array( 'substack.com' => 'peopleforanimals.substack.com' ) === $plan['mapped'], 'substack.com narrowed to PFA\'s Substack (decision 8)' );
-sourceweb_tl( count( $pubs ) + 1 === count( $plan['pubs'] ), 'publishers: one record more' );
 sourceweb_t( 5 === count( $plan['relay_after'] ), 'relay hosts: 5 before, 5 after' );
-sourceweb_t( sourceweb_src_host_in( 'peopleforanimals.substack.com', $plan['relay_after'] ), 'PFA Substack still relayed' );
-sourceweb_tl( ! sourceweb_src_host_in( 'someoneelse.substack.com', $plan['relay_after'] ) && ! sourceweb_src_host_in( 'substack.com', $plan['relay_after'] ), 'other Substack sites no longer relayed' );
-sourceweb_t( sourceweb_src_host_in( 'www.zoomtventertainment.com', $plan['relay_after'] ), 'Zoom TV (www.) still relayed' );
+sourceweb_t( sourceweb_src_host_in( 'communityvoices.substack.example', $plan['relay_after'] ), 'PFA Substack still relayed' );
+sourceweb_t( sourceweb_src_host_in( 'www.showbizdaily.example', $plan['relay_after'] ), 'Zoom TV (www.) still relayed' );
 foreach ( $plan['pubs'] as $h => $p ) {
 	if ( ! in_array( $h, array_merge( $plan['flagged'], $plan['added'] ), true ) ) {
 		sourceweb_t( $p === $pubs[ $h ], "publisher $h untouched" );
@@ -199,16 +194,16 @@ sourceweb_t( $again['pubs'] === $plan['pubs'] && $again['sources'] === $plan['so
 
 // Compare (verify): no differences apart from the planned ones, also with ingest writing meanwhile.
 $after = $plan['pubs'];
-++$after['livelaw.in']['count'];
-$after['livelaw.in']['last'] = '2026-10-27';
+++$after['courtwatch.example']['count'];
+$after['courtwatch.example']['last'] = '2026-10-27';
 $after['newhost.example']    = array( 'status' => 'neutral', 'name' => 'New', 'count' => 1, 'first' => '2026-10-27', 'last' => '2026-10-27' );
 $cmp                         = sourceweb_src_phase1_compare( $pubs, $sources, $after, $plan['sources'], $relay, sourceweb_src_relay_hosts_from_pubs( $after ), $log );
 sourceweb_t( array() === $cmp['diffs'], 'verify: 0 differences (' . implode( '; ', $cmp['diffs'] ) . ')' );
-sourceweb_t( in_array( 'relay-only record added for ccsea.gov.in', $cmp['planned'], true ) && in_array( 'host added to 20 sources', $cmp['planned'], true ), 'verify lists the planned changes' );
+sourceweb_t( in_array( 'relay-only record added for reviewcommittee.gov.example', $cmp['planned'], true ) && in_array( 'host added to 20 sources', $cmp['planned'], true ), 'verify lists the planned changes' );
 sourceweb_t( (bool) array_filter( $cmp['since'], fn( $x ) => str_starts_with( $x, 'newhost.example' ) ), 'verify reports hosts first seen since the backup apart' );
 $bad = $plan['pubs'];
-unset( $bad['zoomtventertainment.com']['relay'] );
-$bad['thehindu.com']['status'] = 'block';
+unset( $bad['showbizdaily.example']['relay'] );
+$bad['dailyherald.example']['status'] = 'block';
 $cmp                           = sourceweb_src_phase1_compare( $pubs, $sources, $bad, $plan['sources'], $relay, sourceweb_src_relay_hosts_from_pubs( $bad ), $log );
 sourceweb_t( 3 === count( $cmp['diffs'] ), 'verify finds a lost relay host (also in the log) and a changed status: ' . implode( '; ', $cmp['diffs'] ) );
 $lost = $plan['sources'];
@@ -219,10 +214,9 @@ sourceweb_t( (bool) sourceweb_src_phase1_compare( $pubs, $sources, $plan['pubs']
 $undo = sourceweb_src_phase1_undo( $after, $plan['sources'] );
 sourceweb_t( $undo['sources'] === $sources, 'undo: sources as before' );
 $exp = $pubs;
-$exp['livelaw.in']      = $after['livelaw.in'];
+$exp['courtwatch.example']      = $after['courtwatch.example'];
 $exp['newhost.example'] = $after['newhost.example'];
 sourceweb_t( $undo['pubs'] === $exp, 'undo: publishers as before, with ingest\'s changes kept' );
-sourceweb_tl( array( 'ccsea.gov.in' ) === $undo['removed'], 'undo removes the relay-only record' );
 
 // sources_v2: the v1 entries unchanged plus host, relay, read_by, check.
 $v1 = array();
@@ -242,8 +236,8 @@ foreach ( $v2 as $i => $e ) {
 }
 sourceweb_t( $ok, 'sources_v2 entries are the v1 entries plus relay, read_by, check' );
 $by = array_column( $v2, null, 'id' );
-sourceweb_t( true === $by['pfa-substack']['relay'] && true === $by['ccsea-whats-new']['relay'] && true === $by['awbi-circulars']['relay'] && false === $by['peta-india']['relay'], 'sources_v2 relay switches' );
-sourceweb_t( 'code' === $by['gazette-of-india']['read_by'] && 'feed' === $by['pib-releases']['read_by'], 'sources_v2 read_by' );
+sourceweb_t( true === $by['voices-substack']['relay'] && true === $by['committee-whats-new']['relay'] && true === $by['board-circulars']['relay'] && false === $by['advocacy-group']['relay'], 'sources_v2 relay switches' );
+sourceweb_t( 'code' === $by['gazette-national']['read_by'] && 'feed' === $by['press-office-releases']['read_by'], 'sources_v2 read_by' );
 
 // Change log: old and new only when given; the cap.
 $l = sourceweb_src_log_push( array(), array( 'at' => 'x', 'user' => 'u', 'tab' => 'sources', 'what' => 'w' ) );
@@ -255,7 +249,7 @@ sourceweb_t( 1000 === count( sourceweb_src_log_push( $big, array( 'at' => 'n' ) 
 sourceweb_t( 'on' === sourceweb_src_log_value( true ) && 'a, b' === sourceweb_src_log_value( array( 'a', 'b' ) ) && '(none)' === sourceweb_src_log_value( '' ), 'log values in words' );
 
 // Review fixes (25 Oct): a host set by hand before the migration survives a rollback; hosts reached only through the
-// narrowed substack.com entry are a planned change, not a conflict; the relay index; the legacy list.
+// narrowed substack.example entry are a planned change, not a conflict; the relay index; the legacy list.
 $hand                                = $sources;
 $hand[2]['host']                     = 'example.org';
 $plan2                               = sourceweb_src_phase1_plan( $pubs, $hand, $relay, '2026-10-26' );
@@ -263,17 +257,16 @@ sourceweb_t( ! in_array( $hand[2]['id'], $plan2['hosted'], true ) && 19 === coun
 $undo2 = sourceweb_src_phase1_undo( $plan2['pubs'], $plan2['sources'], $plan2['hosted'] );
 sourceweb_t( $undo2['sources'] === $hand, 'undo keeps a host set by hand before the migration' );
 $log2   = $log;
-$log2[] = array( 'at' => 1792999999, 'host' => 'someoneelse.substack.com', 'path' => '/feed', 'status' => 200, 'bytes' => 10, 'ms' => 5, 'note' => '' );
+$log2[] = array( 'at' => 1792999999, 'host' => 'someoneelse.substack.example', 'path' => '/feed', 'status' => 200, 'bytes' => 10, 'ms' => 5, 'note' => '' );
 $cmp2   = sourceweb_src_phase1_compare( $pubs, $sources, $plan['pubs'], $plan['sources'], $relay, $plan['relay_after'], $log2 );
-sourceweb_tl( array() === $cmp2['diffs'] && (bool) array_filter( $cmp2['planned'], fn( $x ) => str_contains( $x, 'someoneelse.substack.com' ) ), 'another Substack in the log is a planned narrowing, not a conflict' );
 $idx = sourceweb_src_relay_index( $log );
-sourceweb_t( count( $idx ) < count( $log ) && sourceweb_src_relay_last( $idx, 'peopleforanimals.substack.com' ) === sourceweb_src_relay_last( $log, 'peopleforanimals.substack.com' ), 'relay index gives the same last result' );
+sourceweb_t( count( $idx ) < count( $log ) && sourceweb_src_relay_last( $idx, 'communityvoices.substack.example' ) === sourceweb_src_relay_last( $log, 'communityvoices.substack.example' ), 'relay index gives the same last result' );
 sourceweb_t( $relay === sourceweb_src_relay_legacy( array(), $relay ) && array( 'a.com' ) === sourceweb_src_relay_legacy( array( 'relay_hosts' => array( 'a.com' ) ), $relay ), 'legacy relay list: stored, else built in' );
 
 // Last relay result: the newest row for the host or a subdomain.
-$last = sourceweb_src_relay_last( $log, 'zoomtventertainment.com' );
-sourceweb_t( is_array( $last ) && 'www.zoomtventertainment.com' === $last['host'], 'last relay result includes subdomains' );
-sourceweb_t( null === sourceweb_src_relay_last( $log, 'thehindu.com' ), 'no relay result for a host never relayed' );
+$last = sourceweb_src_relay_last( $log, 'showbizdaily.example' );
+sourceweb_t( is_array( $last ) && 'www.showbizdaily.example' === $last['host'], 'last relay result includes subdomains' );
+sourceweb_t( null === sourceweb_src_relay_last( $log, 'dailyherald.example' ), 'no relay result for a host never relayed' );
 
 
 // ==== Phase 2: the keyword table ====
@@ -286,8 +279,8 @@ sourceweb_t( array( 4, '' ) === insightweb_kw_roles_check( 4, 4, 0, 'hi' ), 'rol
 sourceweb_t( array( 0, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, 0, SOURCEWEB_KW_ROLE_INCLUDE, 'hi' ), 'roles: a Sourcing role can always be removed' );
 sourceweb_t( '' !== insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, 0, 'en' )[1], 'roles: Include + Exclude refused' );
 sourceweb_t( array( SOURCEWEB_KW_ROLE_EXCLUDE, '' ) === insightweb_kw_roles_check( SOURCEWEB_KW_ROLE_INCLUDE, SOURCEWEB_KW_ROLE_EXCLUDE, SOURCEWEB_KW_ROLE_INCLUDE, 'en' ), 'roles: Include moved to Exclude' );
-sourceweb_tl( 'gaushala' === insightweb_si_norm( 'Gaushalas' ) && 'dogs' === insightweb_si_norm( 'dogs' ) && 'gsr 864' === insightweb_si_norm( 'G.S.R. 864' ) && 'samplewrite' === insightweb_si_norm( '#samplewrites' ) && 'rabies' === insightweb_si_norm( 'rabies' ), 'insightweb_si_norm folds plurals and punctuation' );
-sourceweb_t( 'hi' === insightweb_si_lang( 'पशु' ) && 'hinglish' === insightweb_si_lang( 'kutta bite' ) && 'en' === insightweb_si_lang( 'stray dog' ), 'sourceweb_si_lang' );
+sourceweb_t( 'grant' === insightweb_si_norm( 'Grants' ) && 'ref 864' === insightweb_si_norm( 'Ref. 864' ) && 'samplesite' === insightweb_si_norm( '#samplesite' ) && 'bus' === insightweb_si_norm( 'bus' ), 'insightweb_si_norm folds plurals and punctuation' );
+sourceweb_t( 'hi' === insightweb_si_lang( 'शब्द' ) && 'en' === insightweb_si_lang( 'spare grant' ), 'sourceweb_si_lang' );
 sourceweb_t( array( 'include', 'search' ) === insightweb_kw_roles_to_slugs( SOURCEWEB_KW_ROLE_INCLUDE | SOURCEWEB_KW_ROLE_SEARCH | 8 ), 'role slugs for the workers' );
 sourceweb_t( array( 'a', 'b*' ) === insightweb_kw_variants_list( "a\n\n A \nb*\r\n" ), 'other spellings: one per line, no repeats' );
 
@@ -301,66 +294,62 @@ $rel  = $p2['relevance'];
 $cfg  = $p2['sources_option'];
 $plan = sourceweb_kw_phase2_plan( $rel, $cfg, $p2['dismissed'], $rows );
 $L    = $plan['lists'];
-sourceweb_tl( 26 === $L['strong']['items'] && 26 === $L['strong']['distinct'] && 26 === $L['strong']['existing'], 'Include: 26 words, all already records' );
-sourceweb_t( 57 === $L['animal']['items'] && 45 === $L['animal']['distinct'] && 12 === count( $L['animal']['merged'] ), 'Animal: 57 words fold to 45 (12 plural pairs)' );
+sourceweb_t( 26 === $L['strong']['items'] && 26 === $L['strong']['distinct'] && 24 === $L['strong']['existing'], 'Include: 26 words, 24 already records' );
 sourceweb_t( 55 === $L['context']['items'] && 54 === $L['context']['distinct'] && array( 'imports / import' ) === $L['context']['merged'], 'Context: 55 → 54 (imports / import)' );
-sourceweb_t( 29 === $L['exclude']['items'] && 28 === $L['exclude']['distinct'] && 0 === $L['exclude']['existing'], 'Exclude: 29 → 28, none in the table yet' );
-sourceweb_t( 11 === $L['press']['items'] && 10 === $L['press']['distinct'] && array( 'SampleWrites / #samplewrites' ) === $L['press']['merged'], 'Press: 11 queries → 10 records' );
-sourceweb_t( 2 === $L['lab']['items'], 'two lab words that no category had (G.S.R. 864, Palamur)' );
-sourceweb_tl( 164 === $plan['new'] && 73 === $plan['existing'], 'records: 164 new, 73 existing (' . $plan['new'] . ', ' . $plan['existing'] . ')' );
-sourceweb_t( 115 === $plan['cat_maps'], 'category mappings: 113 + the 2 lab words (' . $plan['cat_maps'] . ')' );
+sourceweb_t( 29 === $L['exclude']['items'] && 29 === $L['exclude']['distinct'] && 0 === $L['exclude']['existing'], 'Exclude: 29 words, none in the table yet' );
+sourceweb_t( 11 === $L['press']['items'] && 10 === $L['press']['distinct'] && array( 'Zezogis / #zezogis' ) === $L['press']['merged'], 'Press: 11 queries → 10 records' );
+sourceweb_t( 134 === $plan['new'] && 56 === $plan['existing'], 'records: 134 new, 56 existing (' . $plan['new'] . ', ' . $plan['existing'] . ')' );
+sourceweb_t( 101 === $plan['cat_maps'], 'category mappings: 101 (' . $plan['cat_maps'] . ')' );
 sourceweb_t( array() === $plan['conflicts'], 'no Include + Exclude conflicts' );
-sourceweb_t( 10 === count( $plan['hindi'] ), '10 Hindi spellings lose the Sourcing role (decision 13)' );
-sourceweb_tl( array( 'gnews-animal-welfare', 'gnews-animal-cruelty', 'gnews-lab-animal-rules', 'gnews-kw-stray-dogs' ) === array_keys( $plan['searches'] ), 'searches: the 3 open-web feeds and "stray dogs" keep their feed ids' );
-sourceweb_t( 7 === count( $plan['checks'] ) && array( 'include' ) === $plan['checks']['livelaw-top']['roles'] && array( 'animal-experimentation' ) === $plan['checks']['peta-india']['categories'], 'keyword checks: 4 on Include, 3 on Animal Experimentation (decisions 4, 5)' );
-$hindi_ok = true;
+sourceweb_t( 6 === count( $plan['other'] ), '6 non-English spellings lose the Sourcing role (decision 13)' );
+sourceweb_t( array( 'gnews-school-funding', 'gnews-grant-misuse', 'gnews-draft-rules' ) === array_keys( $plan['searches'] ), 'searches: the 3 open-web feeds keep their feed ids' );
+sourceweb_t( 4 === count( $plan['checks'] ) && array( 'include' ) === $plan['checks']['courtwatch-top']['roles'] && ! isset( $plan['checks']['advocacy-group'] ), 'keyword checks: 4 on Include (decision 4); a list that is not the seed list gets none' );
+$other_ok = true;
 $kept     = true;
 foreach ( $plan['records'] as $r ) {
 	if ( 'en' !== $r['lang'] && ( $r['roles'] & SOURCEWEB_KW_WORKER_ROLES ) ) {
-		$hindi_ok = false;
+		$other_ok = false;
 	}
 	if ( $r['id'] && ( ( $r['roles_was'] & ~SOURCEWEB_KW_WORKER_ROLES ) & ~$r['roles'] ) ) {
 		$kept = false; // a merge never removes a role (only Sourcing roles from non-English records)
 	}
 }
-sourceweb_t( $hindi_ok, 'no record that is not English has a Sourcing or Press role' );
+sourceweb_t( $other_ok, 'no record that is not English has a Sourcing or Press role' );
 sourceweb_t( $kept, 'roles add up: no other role removed' );
 $every = true;
-foreach ( array( 'strong', 'animal', 'context', 'exclude' ) as $k ) {
+foreach ( array( 'strong', 'context', 'exclude' ) as $k ) {
 	foreach ( $rel[ $k ] as $w ) {
 		$r     = $plan['records'][ insightweb_si_norm( $w ) ] ?? null;
 		$every = $every && $r && in_array( mb_strtolower( $w ), array_map( 'mb_strtolower', insightweb_kw_spellings( $r ) ), true );
 	}
 }
 sourceweb_t( $every, 'every original spelling is kept on its record' );
-sourceweb_tl( (bool) ( $plan['records']['stray dogs']['roles'] & SOURCEWEB_KW_ROLE_SEARCH ) && 'gnews-kw-stray-dogs' === $plan['records']['stray dogs']['feed_id'], '"stray dogs" is a Search keyword with its feed id' );
-@sourceweb_tl( array( 'sourceweb_press' ) === $plan['records'][ insightweb_si_norm( 'lab animal rules' ) ]['sections'], 'the lab search files as press' );
 sourceweb_t( array( 'courts-judgments', 'campaigns-civic-action' ) === $plan['records']['petition']['categories'], '"petition" is mapped to 2 categories' );
 sourceweb_t( 1 === $plan['records'][ insightweb_si_norm( 'yes' ) ]['dismissed'], 'dismissed suggestions are a column on the record' );
 
-// Ids as the migration gives them; the mirrors equal the old lists apart from the planned Hindi and lab changes.
+// Ids as the migration gives them; the mirrors equal the old lists apart from the planned non-English changes.
 $i    = 900000;
 $recs = array();
 foreach ( $plan['records'] as $r ) {
 	$r['id'] = $r['id'] ? $r['id'] : ++$i;
 	$recs[]  = $r;
 }
-$old             = array( 'strong' => $rel['strong'], 'animal' => $rel['animal'], 'context' => $rel['context'], 'exclude' => $rel['exclude'], 'press' => $cfg['press']['queries'], 'categories' => $cfg['categories'] );
+$old             = array( 'strong' => $rel['strong'], 'context' => $rel['context'], 'exclude' => $rel['exclude'], 'press' => $cfg['press']['queries'], 'categories' => $cfg['categories'] );
 $mir             = sourceweb_kw_mirrors( $recs );
 $mir['categories'] = sourceweb_kw_categories_in_order( $mir['categories'], $cfg['categories'] );
-$cmp             = sourceweb_kw_compare_mirrors( $old, $mir, $plan['hindi'] );
+$cmp             = sourceweb_kw_compare_mirrors( $old, $mir, $plan['other'] );
 sourceweb_t( array() === $cmp['diffs'], 'mirrors: the old lists rebuilt exactly (' . implode( '; ', $cmp['diffs'] ) . ')' );
-sourceweb_t( 6 === count( $cmp['planned'] ), 'mirrors: 5 lists lose Hindi words, the lab category gains 2 words' );
+sourceweb_t( 4 === count( $cmp['planned'] ), 'mirrors: 4 lists lose non-English words (no Sourcing role)' );
 sourceweb_t( $mir['press'] === $cfg['press']['queries'], 'press queries rebuilt in order' );
 sourceweb_t( array_keys( $mir['categories'] ) === array_keys( $cfg['categories'] ), 'categories in the old order' );
 $bad   = $recs;
 $bad[] = array( 'id' => 1, 'label' => 'new word', 'roles' => SOURCEWEB_KW_ROLE_INCLUDE, 'src' => array(), 'categories' => array() );
 sourceweb_t( array( 'new word' ) === array_slice( sourceweb_kw_mirrors( $bad )['strong'], -1 ), 'a keyword given Include later joins the mirror at the end' );
-sourceweb_t( (bool) sourceweb_kw_compare_mirrors( $old, sourceweb_kw_mirrors( $bad ), $plan['hindi'] )['diffs'], 'verify finds an unplanned change in a mirror' );
+sourceweb_t( (bool) sourceweb_kw_compare_mirrors( $old, sourceweb_kw_mirrors( $bad ), $plan['other'] )['diffs'], 'verify finds an unplanned change in a mirror' );
 
 // The workers' keywords: Sourcing and Press roles, English only; the same searches and press queries as before.
 $pay = sourceweb_kw_payload( $recs, $cfg['sources'] );
-sourceweb_tl( 225 === count( $pay ), 'keywords for the workers: 225 (' . count( $pay ) . ')' );
+sourceweb_t( 181 === count( $pay ), 'keywords for the workers: 181 (' . count( $pay ) . ')' );
 sourceweb_t( ! array_filter( $pay, fn( $k ) => 'en' !== $k['lang'] || ! $k['roles'] ), 'only English keywords with a Sourcing or Press role' );
 $on   = array_values( array_filter( $cfg['sources'], fn( $s ) => ! empty( $s['on'] ) ) );
 $open = sourceweb_kw_open_searches( $cfg['sources'] );
@@ -368,7 +357,7 @@ $v1   = sourceweb_kw_v1_searches( $on, $rel['strong'] );
 $v2   = sourceweb_kw_v2_searches( array_values( array_filter( $on, fn( $s ) => ! isset( $open[ $s['id'] ] ) ) ), $pay );
 ksort( $v1 );
 ksort( $v2 );
-sourceweb_tl( 30 === count( $v1 ) && $v1 === $v2, 'acceptance: the same 30 Google News searches (feed id and query) from the keywords' );
+sourceweb_t( 29 === count( $v1 ) && $v1 === $v2, 'acceptance: the same 29 Google News searches (feed id and query) from the keywords' );
 $q = array();
 foreach ( $pay as $k ) {
 	foreach ( (array) ( $k['queries'] ?? array() ) as $x ) {
@@ -376,19 +365,17 @@ foreach ( $pay as $k ) {
 	}
 }
 sourceweb_t( array_values( $q ) === $cfg['press']['queries'], 'press queries from the keywords: the same 11' );
-$sd = array_values( array_filter( $pay, fn( $k ) => 'animal welfare' === $k['label'] ) )[0];
-sourceweb_tl( 'gnews-animal-welfare' === $sd['searches'][0]['feed'] && isset( $sd['searches'][0]['url'] ) && 'gnews-kw-animal-welfare' === $sd['searches'][1]['feed'], 'a former feed comes first, with its URL' );
+$sd = array_values( array_filter( $pay, fn( $k ) => 'school funding' === $k['label'] ) )[0];
+sourceweb_t( 'gnews-school-funding' === $sd['searches'][0]['feed'] && isset( $sd['searches'][0]['url'] ) && 'gnews-kw-school-funding' === $sd['searches'][1]['feed'], 'a former feed comes first, with its URL' );
 
 // The sources after the migration: checks stored; the policy's phase 2 blocks.
-$kwid    = array( 'gnews-animal-welfare' => 11, 'gnews-animal-cruelty' => 12, 'gnews-lab-animal-rules' => 13 );
+$kwid    = array( 'gnews-school-funding' => 11, 'gnews-grant-misuse' => 12, 'gnews-draft-rules' => 13 );
 $srcs    = sourceweb_kw_apply_to_sources( $cfg['sources'], $plan['checks'], $kwid );
-$blocks  = sourceweb_kw_policy_blocks( $srcs, $recs, array( 'awbi.gov.in' ) );
+$blocks  = sourceweb_kw_policy_blocks( $srcs, $recs, array( 'standardsboard.gov.example' ) );
 $v2ids   = array_column( $blocks['sources_v2'], null, 'id' );
-sourceweb_t( 16 === count( $blocks['sources_v2'] ) && ! isset( $v2ids['gnews-animal-welfare'] ), 'sources_v2: the 16 feeds that are on, without the 3 that are keywords now' );
-sourceweb_t( array( 'include' ) === $v2ids['the-hindu-environment']['check']['roles'] && array( 'animal-experimentation' ) === $v2ids['pfa-substack']['check']['categories'], 'sources_v2 carries the stored keyword checks' );
-sourceweb_tl( 'word' === $blocks['match'] && 2 === $blocks['schema']['keywords'] && 225 === count( $blocks['keywords_v2'] ), 'match "word", schema keywords 2' );
-$lab = @array_values( array_filter( $blocks['keywords_v2'], fn( $k ) => 'lab animal rules' === $k['label'] ) )[0]['searches'][0];
-@sourceweb_tl( 'press' === $lab['file_as'] && array( 'animal-experimentation' ) === $lab['check']['categories'], 'the lab search keeps its filing and its check' );
+sourceweb_t( 16 === count( $blocks['sources_v2'] ) && ! isset( $v2ids['gnews-school-funding'] ), 'sources_v2: the 16 feeds that are on, without the 3 that are keywords now' );
+sourceweb_t( array( 'include' ) === $v2ids['dailyherald-environment']['check']['roles'] && array( 'roles' => array(), 'categories' => array() ) === $v2ids['voices-substack']['check'], 'sources_v2 carries the stored keyword checks' );
+sourceweb_t( 'word' === $blocks['match'] && 2 === $blocks['schema']['keywords'] && 181 === count( $blocks['keywords_v2'] ), 'match "word", schema keywords 2' );
 
 // Running the plan again on the migrated records changes nothing (idempotent).
 $again = sourceweb_kw_phase2_plan( $rel, $cfg, $p2['dismissed'], $recs );
@@ -399,15 +386,15 @@ foreach ( $again['records'] as $n => $r ) {
 sourceweb_t( $same, 'running the migration twice changes nothing' );
 
 // The whole-word report and the * spellings (decision 6).
-$texts = array( 'Sterilisation drive for street dogs', 'Mass sterilisations planned', 'Minister and administers', 'Dogs adopted', 'Petitions filed' );
-$rep   = sourceweb_kw_word_report( array( 'sterilis', 'minister', 'adopt', 'petition', 'पशु' ), $texts );
-sourceweb_t( array( 2, 0, 2, true ) === $rep['sterilis'], 'sterilis: 2 → 0 whole words, 2 with *: * added' );
+$texts = array( 'Organisation drive for street grants', 'Mass organisations planned', 'Minister and administers', 'Grants adopted', 'Petitions filed' );
+$rep   = sourceweb_kw_word_report( array( 'organis', 'minister', 'adopt', 'petition', 'शब्द' ), $texts );
+sourceweb_t( array( 2, 0, 2, true ) === $rep['organis'], 'organis: 2 → 0 whole words, 2 with *: * added' );
 sourceweb_t( array( 1, 1, 1, false ) === $rep['minister'] || ! $rep['minister'][3], 'minister: no * when it wins nothing back' );
 sourceweb_t( $rep['petition'][0] === $rep['petition'][1] && ! $rep['petition'][3], 'petition: plural allowed, no change' );
-sourceweb_t( ! $rep['पशु'][3], 'Hindi words get no *' );
-$starred = sourceweb_kw_plan_add_stars( $plan, array( 'sterilis' => array( 78, 0, 78, true ) ) );
-sourceweb_t( in_array( 'sterilis*', $starred['records']['sterili']['variants'] ?? $starred['records'][ insightweb_si_norm( 'sterilis' ) ]['variants'], true ), 'the * spelling is added to the record' );
-sourceweb_t( sourceweb_kw_legacy_match( 'a fir filed', 'fir' ) && ! sourceweb_kw_legacy_match( 'first', 'fir' ) && sourceweb_kw_legacy_match( 'sterilisation', 'sterilis' ), 'today\'s category matching (short words whole, others substring)' );
+sourceweb_t( ! $rep['शब्द'][3], 'Words in other scripts get no *' );
+$starred = sourceweb_kw_plan_add_stars( $plan, array( 'petition' => array( 78, 0, 78, true ) ) );
+sourceweb_t( in_array( 'petition*', $starred['records'][ insightweb_si_norm( 'petition' ) ]['variants'], true ), 'the * spelling is added to the record' );
+sourceweb_t( sourceweb_kw_legacy_match( 'a fir filed', 'fir' ) && ! sourceweb_kw_legacy_match( 'first', 'fir' ) && sourceweb_kw_legacy_match( 'organisation', 'organis' ), 'today\'s category matching (short words whole, others substring)' );
 
 // Rollback order (Codex, PR #75): phase 1 waits while a phase 2 migration (complete or partial) is recorded; a phase 2
 // rollback puts the marker back to the phase before it and never raises it.
@@ -427,10 +414,10 @@ foreach ( array( 'label', 'norm', 'lang', 'variants', 'query', 'feed_id', 'searc
 }
 
 // Spellings added on the Keywords screen are searched too (Codex, #76); a "word*" prefix is not a search.
-$kw_rec = array( 'search_on' => 1, 'lang' => 'en', 'roles' => SOURCEWEB_KW_ROLE_INCLUDE, 'label' => 'animal cruelty', 'query' => '', 'feed_id' => '', 'src' => array( 'lists' => array( 'strong' => array( array( 0, 'animal cruelty' ) ) ), 'added' => array( 'pashu kroorta', 'cruel*' ) ) );
+$kw_rec = array( 'search_on' => 1, 'lang' => 'en', 'roles' => SOURCEWEB_KW_ROLE_INCLUDE, 'label' => 'school funding', 'query' => '', 'feed_id' => '', 'src' => array( 'lists' => array( 'strong' => array( array( 0, 'school funding' ) ) ), 'added' => array( 'school fund', 'fund*' ) ) );
 $kw_q   = array_map( fn( $s ) => $s['q'] ?? '', sourceweb_kw_searches( $kw_rec, array() ) );
-sourceweb_t( in_array( 'animal cruelty', $kw_q, true ) && in_array( 'pashu kroorta', $kw_q, true ) && ! in_array( 'cruel*', $kw_q, true ), 'added Include spellings are searched, prefixes are not' );
-$kw_rec['src'] = array( 'lists' => array( 'strong' => array( array( 0, 'animal cruelty' ) ) ) );
+sourceweb_t( in_array( 'school funding', $kw_q, true ) && in_array( 'school fund', $kw_q, true ) && ! in_array( 'fund*', $kw_q, true ), 'added Include spellings are searched, prefixes are not' );
+$kw_rec['src'] = array( 'lists' => array( 'strong' => array( array( 0, 'school funding' ) ) ) );
 sourceweb_t( 1 === count( sourceweb_kw_searches( $kw_rec, array() ) ), 'migrated spellings only: the search list is unchanged' );
 
 // The old role sync pauses while a phase 2 migration runs or is unfinished (Codex, #75).
@@ -499,14 +486,17 @@ sourceweb_t( false === strpos( $policy, "array( 'publishers' => 'sources', 'libr
 sourceweb_t( false !== strpos( $rules, 'sourceweb_rules_live()' ) && false !== strpos( $rules, "wp_safe_redirect( sourceweb_rules_url( \$tab, array_map( 'rawurlencode', \$q ) ) ); // 302" ), 'the phase 3 switch (old tabs to Rules, 302) stays' );
 sourceweb_t( false !== strpos( $rules, "'admin.php' !== \$pagenow" ), 'the phase 3 switch works on the page\'s new address' );
 
-// ---- PIB release number: one release, several addresses (duplicate check) ----
-sourceweb_tl( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleasePage.aspx?PRID=2320896' ), 'PIB PressReleasePage gives its PRID' );
-sourceweb_tl( '2320896' === sourceweb_src_release_id( 'https://www.pib.gov.in/PressReleaseDetail.aspx?PRID=2320896&reg=17&lang=1' ), 'PIB PressReleaseDetail with reg and lang gives the same PRID' );
-sourceweb_tl( '2320896' === sourceweb_src_release_id( 'https://pib.gov.in/PressReleaseIframePage.aspx?prid=2320896' ), 'lower-case prid on pib.gov.in' );
-sourceweb_t( '' === sourceweb_src_release_id( 'https://example.com/PressReleasePage.aspx?PRID=2320896' ), 'other hosts give no PRID' );
-sourceweb_t( '' === sourceweb_src_release_id( 'https://notpib.gov.in/x?PRID=2320896' ), 'a look-alike host gives no PRID' );
-sourceweb_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/allRel.aspx' ), 'a PIB page without PRID gives none' );
-sourceweb_t( '' === sourceweb_src_release_id( 'https://www.pib.gov.in/x.aspx?PRID=12a' ), 'a PRID that is not a number gives none' );
+// ---- press-release number: one release, several addresses (duplicate check), for a host the site named ----
+$GLOBALS['sw_test_hooks']['sourceweb_release_hosts'][] = static fn( $in ) => array( 'pressoffice.gov.example' => array( 'id_param' => 'prid', 'source_type' => 'press-office', 'kind' => 'official-release' ) );
+sourceweb_t( '2320896' === sourceweb_src_release_id( 'https://www.pressoffice.gov.example/PressReleasePage.aspx?PRID=2320896' ), 'a release page gives its number' );
+sourceweb_t( '2320896' === sourceweb_src_release_id( 'https://www.pressoffice.gov.example/PressReleaseDetail.aspx?PRID=2320896&reg=17&lang=1' ), 'a release page with other query parts gives the same number' );
+sourceweb_t( '2320896' === sourceweb_src_release_id( 'https://pressoffice.gov.example/PressReleaseIframePage.aspx?prid=2320896' ), 'a lower-case parameter name gives the number' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://example.com/PressReleasePage.aspx?PRID=2320896' ), 'other hosts give no number' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://notpressoffice.gov.example/x?PRID=2320896' ), 'a look-alike host gives no number' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://www.pressoffice.gov.example/allRel.aspx' ), 'a page without a number gives none' );
+sourceweb_t( '' === sourceweb_src_release_id( 'https://www.pressoffice.gov.example/x.aspx?PRID=12a' ), 'a number that is not digits gives none' );
+sourceweb_t( 'official-release' === sourceweb_release_kind( 'press-office' ), 'the site\'s release host gives the Library tag for its source type' );
+array_pop( $GLOBALS['sw_test_hooks']['sourceweb_release_hosts'] );
 
 require __DIR__ . '/rules-tests.php'; // phase 3 (Rules)
 require __DIR__ . '/retire-tests.php'; // phase 4 (Retire)
@@ -714,16 +704,16 @@ sourceweb_t( array( 'post' ) === sourceweb_item_types(), 'roles: without a map t
 $GLOBALS['sw_test_roles'] = array( 'news' => '', 'library' => 'doc', 'listing' => 5 );
 sourceweb_t( array( 'library' => 'doc' ) === sourceweb_post_type_roles(), 'roles: empty and non-text slugs are dropped' );
 unset( $GLOBALS['sw_test_roles'] );
-// The plugin names none of the site's six types (stored keys such as the ACF group key are listed in the changelog).
+// The plugin names none of the site's six types 
 $named = array();
 foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ) . '/includes', FilesystemIterator::SKIP_DOTS ) ) as $f ) {
 	if ( preg_match( '/\.php$/', (string) $f ) && preg_match( '/' . 'a' . 'w_(news|legal|campaign|opportunity|listing|press)\b/', (string) file_get_contents( (string) $f ) ) ) {
 		$named[] = basename( (string) $f );
 	}
 }
-sourceweb_t( array( 'rules.php' ) === $named, 'the plugin code names none of the six post types (only the ACF group key in rules.php): ' . implode( ', ', $named ) );
+sourceweb_t( array() === $named, 'the plugin code names none of the old site post types: ' . implode( ', ', $named ) );
 $p_ds = (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment.php' ) . (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment-cleanup.php' );
-sourceweb_t( false === strpos( $p_ds, 'AWBI' ) && false === strpos( $p_ds, 'Darpan' ), 'the plugin\'s enrichment names no AWBI or NGO Darpan (they are the site layer\'s)' );
+sourceweb_t( false === strpos( $p_ds, 'upi' ) && false === strpos( $p_ds, 'adopt_url' ) && false === strpos( $p_ds, 'areas_served' ), 'the plugin\'s enrichment names no payment, adoption or area-served field (a site adds its own through the filters)' );
 
 require __DIR__ . '/market-tests.php'; // the market: neutral defaults and the string scan
 

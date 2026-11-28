@@ -5,7 +5,7 @@
  * - The sourcing keyword results report (sourceweb_sourcing_results_html()), for SourceWeb's own Keywords screen. It is not an
  *   InsightWeb tab. The page figures come from InsightWeb (insightweb_si_page_metrics) only when it is active.
  * - The searches behind Sourcing → Keywords → Suggestions (filter sourceweb_search_demand_terms): Search
- *   Insights' keywords with their 28-day figures, English only (owner: no Hindi or Hinglish suggestions).
+ *   Insights' keywords with their 28-day figures, English only (owner: no other-language suggestions).
  * - Soft link both ways: without InsightWeb the suggestions get no searches; Search Insights' own screens do not depend on this file.
  *
  * @package sourceweb

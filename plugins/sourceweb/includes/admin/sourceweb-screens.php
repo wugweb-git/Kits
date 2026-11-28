@@ -576,7 +576,7 @@ function sourceweb_scr_screen_enrichment(): void {
 		'search' => $q['search'],
 		'page'   => $q['page'],
 	);
-	foreach ( array( 'source', 'confidence', 'field', 'flag', 'state' ) as $k ) {
+	foreach ( array( 'source', 'confidence', 'field', 'flag' ) as $k ) {
 		$params[ $k ] = sanitize_key( wp_unslash( $_GET[ 'sw_' . $k ] ?? '' ) );
 	}
 	$params['listing'] = absint( $_GET['sw_listing'] ?? 0 );

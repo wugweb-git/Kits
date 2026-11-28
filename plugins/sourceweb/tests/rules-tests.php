@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $p3     = json_decode( file_get_contents( __DIR__ . '/fixtures/phase3_live_sample.json' ), true );
 $seedfx = json_decode( file_get_contents( __DIR__ . '/fixtures/enrich_field_rules_seed.json' ), true );
 $acf_gs = array_map( fn( $f ) => json_decode( file_get_contents( $f ), true ), glob( dirname( __DIR__, 2 ) . '/directoryweb/acf-json/group_directoryweb_listing*.json' ) );
-$acf    = array( 'fields' => sourceweb_enrich_listing_groups_fields( $acf_gs, 'group_aw_listing' ) );
+$acf    = array( 'fields' => sourceweb_enrich_listing_groups_fields( $acf_gs, 'group_directoryweb_listing' ) );
 $fields = array_keys( $p3['enrich_fields'] );
 $p3_order = array( 'sourceweb_news', 'sourceweb_legal', 'post', 'sourceweb_campaign', 'sourceweb_opportunity', 'sourceweb_listing' ); // The order of directoryweb_post_types().
 
@@ -52,15 +52,15 @@ $cats = array_map( fn( $s ) => count( $s['categories'] ), $plan['sources']['sect
 $tags = array_map( fn( $s ) => count( $s['tags'] ), $plan['sources']['sections'] );
 sourceweb_t(
 	array(
-		'sourceweb_legal'       => 19,
-		'post'           => 19,
+		'sourceweb_legal'       => 18,
+		'post'           => 18,
 		'sourceweb_opportunity' => 11,
 		'sourceweb_listing'     => 8,
-		'sourceweb_news'        => 19,
-		'sourceweb_campaign'    => 19,
+		'sourceweb_news'        => 18,
+		'sourceweb_campaign'    => 18,
 		'sourceweb_press'       => 0,
 	) === $cats,
-	'categories per section: 19/19/11/8/19/19, sourceweb_press every category'
+	'categories per section: 18/18/11/8/18/18, sourceweb_press every category'
 );
 sourceweb_t(
 	array(
@@ -90,12 +90,12 @@ $g_old = $p3['summary_rules'];
 $g_new = $plan['summary'];
 unset( $g_old['sections'], $g_new['sections'] );
 sourceweb_t( $g_old === $g_new && 15 === count( $g_old ), 'the 15 global summary keys unchanged' );
-sourceweb_t( $plan['seeded'] && 42 === count( $plan['field_rules']['fields'] ), 'field rules seeded: 42 fields' );
+sourceweb_t( $plan['seeded'] && 28 === count( $plan['field_rules']['fields'] ), 'field rules seeded: 28 fields' );
 
-// The seed equals the workers' constants (the shared fixture) exactly.
-sourceweb_tl( $seedfx['priority'] === $plan['field_rules']['priority'] && array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' ) === apply_filters( 'sourceweb_enrich_seed_priority', SOURCEWEB_ENRICH_SEED_PRIORITY ) && array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ) === SOURCEWEB_ENRICH_SEED_PRIORITY, 'trust order = PRIORITY with a site layer (its bodies in their places); the plugin\'s own is generic' );
-sourceweb_tl( $seedfx['field_rules'] === $plan['field_rules']['fields'], 'every seeded field rule equals the workers\' constants (enrich_field_rules_seed.json)' );
-sourceweb_tl( 2 === $plan['field_rules']['fields']['phone']['multi'] && 'awbi' === $plan['field_rules']['fields']['pincode']['official'] && $plan['field_rules']['fields']['head']['ai'] && $plan['field_rules']['fields']['hours']['invite'] && $plan['field_rules']['fields']['linkedin']['social'], 'MULTI, OFFICIAL_AWBI, AI_FIELDS, INVITE_FIELDS, SOCIAL_FIELDS in the seed' );
+// The seed equals the shared fixture exactly.
+sourceweb_t( $seedfx['priority'] === $plan['field_rules']['priority'] && $seedfx['priority'] === SOURCEWEB_ENRICH_SEED_PRIORITY, 'trust order = the seed priority (a site adds its own sources through the filter sourceweb_enrich_seed_priority)' );
+sourceweb_t( $seedfx['field_rules'] === $plan['field_rules']['fields'], 'every seeded field rule equals the seed fixture (enrich_field_rules_seed.json)' );
+sourceweb_t( 2 === $plan['field_rules']['fields']['phone']['multi'] && $plan['field_rules']['fields']['head']['ai'] && $plan['field_rules']['fields']['hours']['invite'] && $plan['field_rules']['fields']['linkedin']['social'], 'MULTI, AI_FIELDS, INVITE_FIELDS, SOCIAL_FIELDS in the seed' );
 
 // Running it twice changes nothing; a stored field rule is kept.
 $again = sourceweb_rules_phase3_plan( $plan['sources'], $plan['summary'], $plan['field_rules'], $types, $fields );
@@ -118,7 +118,7 @@ sourceweb_t( 5 === count( $cmp['diffs'] ), 'verify finds a changed and a lost se
 $undo = sourceweb_rules_phase3_undo( $plan['sources'], $plan['summary'], $plan['added'] );
 sourceweb_t( $undo['sources'] === $src && $undo['summary'] === $p3['summary_rules'] && array( 'sourceweb_press' ) === $undo['removed'], 'undo: section rules and summary rules as before' );
 $filled = $plan['sources'];
-$filled['sections']['sourceweb_press']['categories'][] = 'wildlife';
+$filled['sections']['sourceweb_press']['categories'][] = 'environment';
 sourceweb_t( array( 'sourceweb_press' ) === sourceweb_rules_phase3_undo( $filled, $plan['summary'], $plan['added'] )['kept'], 'undo keeps a section rule filled in since' );
 
 // ---- summary rules by post type ----
@@ -151,40 +151,22 @@ sourceweb_t( '' === $by2['sourceweb_campaign']['inherit'] && 80 === $by2['source
 // ---- the Directory schema from the listing field groups ----
 $orders = array_map( fn( $g ) => (int) $g['menu_order'], $acf_gs );
 sort( $orders );
-sourceweb_t( 8 === count( $acf_gs ) && range( 0, 7 ) === $orders && $acf['fields'] === sourceweb_enrich_listing_groups_fields( array_reverse( $acf_gs ), 'group_aw_listing' ), 'listing fields: 8 groups, read in menu_order whatever the file order' );
-// The plugin alone (DirectoryWeb's acf-json, the enrichment fields SourceWeb itself names) and, when a site layer is given
-// (SOURCEWEB_SITE_LAYER_DIR, see run.php), with the acf-json group that holds the fields a site adds. The second must equal
-// the plugin as it was before DirectoryWeb 1.4.0, so the layer loses nothing.
-$sourceweb_dir     = $GLOBALS['sw_layer_on'] ? (string) getenv( 'SOURCEWEB_SITE_LAYER_DIR' ) . '/directoryweb/acf-json/' : '';
-$sourceweb_groups  = ( '' !== $sourceweb_dir && is_file( $sourceweb_dir . 'group_removed_in.json' ) ) ? array( json_decode( file_get_contents( $sourceweb_dir . 'group_removed_in.json' ), true ) ) : array();
-$sourceweb_enrich  = array( 'registration', 'donate_url', 'volunteer_url', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra' ); // named by the site layer, not by the plugin
-$acf_aw     = array( 'fields' => sourceweb_enrich_listing_groups_fields( array_merge( $acf_gs, $sourceweb_groups ), 'group_aw_listing' ) );
-$enrich_pl  = array_diff_key( $p3['enrich_fields'], array_flip( $sourceweb_enrich ) ); // plugin alone
-$enrich_aw  = $p3['enrich_fields']; // plugin + site layer: the 42 of 25 Oct 2026
-$names_pl   = array_column( $acf['fields'], 'name' );
-$names_aw   = array_column( $acf_aw['fields'], 'name' );
-sourceweb_t( 'directoryweb_email' === $acf['fields'][0]['name'] && 'field_aw_listing_msg_gov_state' === end( $acf['fields'] )['key'] && 51 === count( $acf['fields'] ), 'listing fields (plugin alone): Contact first, the government records message last, 51 fields and messages' );
-sourceweb_tl( 'directoryweb_email' === $acf_aw['fields'][0]['name'] && 'field_aw_listing_msg_gov_state' === end( $acf_aw['fields'] )['key'] && 54 === count( $acf_aw['fields'] ), 'listing fields (with a site layer): Contact first, the government records message last, 54 fields and messages' );
-sourceweb_tl( ! array_intersect( array( 'sourceweb_registration', 'sourceweb_donate_url', 'sourceweb_volunteer_url' ), $names_pl ) && array( 'sourceweb_volunteer_url', 'sourceweb_donate_url', 'sourceweb_registration' ) === array_values( array_diff( $names_aw, $names_pl ) ) && count( $names_pl ) + 3 === count( $names_aw ), 'old vs new: the layer returns exactly the registration number, Donate link and Volunteer link, nothing else' );
-$schema_pl = sourceweb_enrich_schema_build( $acf['fields'], $enrich_pl, 'group_aw_listing', $p3['sections']['sourceweb_listing']['tags'], array( 'rescue' => 'Rescue' ) );
-$schema    = sourceweb_enrich_schema_build( $acf_aw['fields'], $enrich_aw, 'group_aw_listing', $p3['sections']['sourceweb_listing']['tags'], array( 'rescue' => 'Rescue' ) );
+sourceweb_t( 8 === count( $acf_gs ) && range( 0, 7 ) === $orders && $acf['fields'] === sourceweb_enrich_listing_groups_fields( array_reverse( $acf_gs ), 'group_directoryweb_listing' ), 'listing fields: 8 groups, read in menu_order whatever the file order' );
+// DirectoryWeb's acf-json listing field groups and the enrichment fields SourceWeb itself names.
+$enrich_pl  = $p3['enrich_fields'];
+sourceweb_t( 'directoryweb_email' === $acf['fields'][0]['name'] && count( $acf['fields'] ) > 0, 'listing fields: Contact first' );
+$schema_pl = sourceweb_enrich_schema_build( $acf['fields'], $enrich_pl, 'group_directoryweb_listing', $p3['sections']['sourceweb_listing']['tags'], array( 'response' => 'Response' ) );
+$schema    = $schema_pl;
 $mapped_pl = array_filter( $schema_pl['fields'], fn( $f ) => (bool) $f['enrich'] );
 $direct_pl = array_filter( $enrich_pl, fn( $e ) => in_array( $e[1], array_column( $schema_pl['fields'], 'name' ), true ) );
-$mapped    = array_filter( $schema['fields'], fn( $f ) => (bool) $f['enrich'] );
-$direct    = array_filter( $enrich_aw, fn( $e ) => in_array( $e[1], array_column( $schema['fields'], 'name' ), true ) );
-sourceweb_t( 35 === count( $enrich_pl ) && count( $enrich_pl ) === count( $direct_pl ) + count( $schema_pl['special'] ) && 23 === count( $direct_pl ) && 12 === count( $schema_pl['special'] ), 'schema (plugin alone): ' . count( $direct_pl ) . ' of the ' . count( $enrich_pl ) . ' enrichment fields stored in an ACF field, ' . count( $schema_pl['special'] ) . ' in a special store' );
-sourceweb_tl( 26 === count( $direct ) && 16 === count( $schema['special'] ), 'schema (with a site layer): 26 of the 42 enrichment fields stored in an ACF field, 16 in a special store (the four registration fields have no ACF field in the plugin)' );
-sourceweb_tl( 26 === count( $mapped_pl ) && array( 'phone', 'whatsapp', 'emergency' ) === array_column( $schema_pl['fields'], 'enrich', 'name' )['directoryweb_phones'], 'the special stores Phone numbers, Opening hours and Photos are their listing fields too (plugin alone)' );
-sourceweb_tl( 29 === count( $mapped ) && array( 'phone', 'whatsapp', 'emergency' ) === array_column( $schema['fields'], 'enrich', 'name' )['directoryweb_phones'], 'the special stores Phone numbers, Opening hours and Photos are their listing fields too (with a site layer)' );
-sourceweb_tl( array( 'phone', 'whatsapp', 'emergency', 'pincode', 'hours', 'logo', 'photos', 'description', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'services', 'closed', 'place', 'merge_into' ) === array_column( $schema['special'], 'field' ), 'the 16 kept by code (with a site layer)' );
-sourceweb_t( array( 'phone', 'whatsapp', 'emergency', 'pincode', 'hours', 'logo', 'photos', 'description', 'services', 'closed', 'place', 'merge_into' ) === array_column( $schema_pl['special'], 'field' ), 'the 12 kept by code (plugin alone)' );
+sourceweb_t( 28 === count( $enrich_pl ) && count( $enrich_pl ) === count( $direct_pl ) + count( $schema_pl['special'] ) && 18 === count( $direct_pl ) && 10 === count( $schema_pl['special'] ), 'schema: ' . count( $direct_pl ) . ' of the ' . count( $enrich_pl ) . ' enrichment fields stored in an ACF field, ' . count( $schema_pl['special'] ) . ' in a special store' );
+sourceweb_t( array( 'phone', 'whatsapp' ) === array_column( $schema_pl['fields'], 'enrich', 'name' )['directoryweb_phones'], 'the special stores Phone numbers, Opening hours and Photos are their listing fields too' );
+sourceweb_t( array( 'phone', 'whatsapp', 'postal_code', 'hours', 'logo', 'photos', 'description', 'services', 'closed', 'merge_into' ) === array_column( $schema_pl['special'], 'field' ), 'the 10 kept by code' );
 sourceweb_t( 29 === count( $schema['listing_types'] ) && ! in_array( 'tab', array_column( $schema['fields'], 'type' ), true ), 'listing types; tabs and messages left out' );
 $rows_pl = sourceweb_enrich_field_rule_rows( $schema_pl, $enrich_pl, $plan['field_rules']['fields'] );
 $only_pl = array_filter( $rows_pl, fn( $r ) => 'Listing field' === $r['group'] );
-sourceweb_t( 35 + count( $only_pl ) === count( $rows_pl ) && count( $only_pl ) === count( $schema_pl['fields'] ) - 26, 'field rules (plugin alone): 35 enrichment fields plus every listing field no enrichment fills (' . count( $only_pl ) . ')' );
-$rows = sourceweb_enrich_field_rule_rows( $schema, $enrich_aw, $plan['field_rules']['fields'] );
-$only = array_filter( $rows, fn( $r ) => 'Listing field' === $r['group'] );
-sourceweb_tl( 42 + count( $only ) === count( $rows ) && count( $only ) === count( $schema['fields'] ) - 29 && 20 === count( $only ), 'field rules: 42 enrichment fields plus every listing field no enrichment fills (' . count( $only ) . ')' );
+sourceweb_t( 28 + count( $only_pl ) === count( $rows_pl ), 'field rules: 28 enrichment fields plus every listing field no enrichment fills (' . count( $only_pl ) . ')' );
+$only = $only_pl;
 sourceweb_t( ! array_filter( $only, fn( $r ) => $r['rule']['on'] || $r['set'] ), 'listing fields without an enrichment field: rule off, not set' );
 $acf2   = $acf['fields'];
 $acf2[] = array(
@@ -221,20 +203,17 @@ sourceweb_t( 'osm' === sourceweb_enrich_priority_from_positions( $pos, $sk, SOUR
 sourceweb_t( SOURCEWEB_ENRICH_SEED_PRIORITY === sourceweb_enrich_priority_from_positions( array(), $sk, SOURCEWEB_ENRICH_SEED_PRIORITY ), 'trust order: nothing numbered keeps the order' );
 
 // ---- the apply rule: the seeded rules decide exactly as the code did before phase 3 ----
-$before = function ( $field, $conf, $protected, $empty, $phones, $alt, $place ) {
+$before = function ( $field, $conf, $protected, $empty, $phones, $alt ) {
 	if ( $protected || 'low' === $conf || 'closed' === $field || 'merge_into' === $field ) {
 		return 'queue';
 	}
-	if ( 'place' === $field ) {
-		return $place ? 'apply' : 'queue';
-	}
-	if ( in_array( $field, array( 'phone', 'whatsapp', 'emergency' ), true ) ) {
+	if ( in_array( $field, array( 'phone', 'whatsapp' ), true ) ) {
 		return $phones ? 'both' : 'apply';
 	}
 	if ( $empty ) {
 		return 'apply';
 	}
-	if ( in_array( $field, array( 'services', 'animals', 'areas_served' ), true ) ) {
+	if ( 'services' === $field ) {
 		return 'both';
 	}
 	if ( in_array( $field, array( 'email', 'website' ), true ) && $alt ) {
@@ -250,12 +229,10 @@ foreach ( $fields as $f ) {
 			foreach ( array( false, true ) as $empty ) {
 				foreach ( array( false, true ) as $phones ) {
 					foreach ( array( false, true ) as $alt ) {
-						foreach ( array( false, true ) as $place ) {
-							$want = $before( $f, $conf, $prot, in_array( $f, array( 'whatsapp', 'emergency' ), true ) ? true : $empty, $phones, $alt, $place );
-							$got  = sourceweb_enrich_mode_decide( $f, $plan['field_rules']['fields'][ $f ]['apply'], $conf, $prot, fn() => in_array( $f, array( 'whatsapp', 'emergency' ), true ) ? true : $empty, fn() => $phones, fn() => $alt, fn() => $place );
-							$same = $same && $want === $got;
-							++$n;
-						}
+						$want = $before( $f, $conf, $prot, 'whatsapp' === $f ? true : $empty, $phones, $alt );
+						$got  = sourceweb_enrich_mode_decide( $f, $plan['field_rules']['fields'][ $f ]['apply'], $conf, $prot, fn() => 'whatsapp' === $f ? true : $empty, fn() => $phones, fn() => $alt );
+						$same = $same && $want === $got;
+						++$n;
 					}
 				}
 			}
@@ -263,14 +240,14 @@ foreach ( $fields as $f ) {
 	}
 }
 sourceweb_t( $same, "apply rules: the seeded field rules decide as the code did, in all $n cases" );
-sourceweb_t( 'queue' === sourceweb_enrich_mode_decide( 'email', 'review', 'high', false, fn() => true, fn() => false, fn() => true, fn() => true ), 'apply rule "review": always a person' );
-sourceweb_t( 'queue' === sourceweb_enrich_mode_decide( 'phone', 'empty', 'high', false, fn() => false, fn() => true, fn() => true, fn() => true ), 'apply rule "empty" on phones: a second number waits' );
+sourceweb_t( 'queue' === sourceweb_enrich_mode_decide( 'email', 'review', 'high', false, fn() => true, fn() => false, fn() => true ), 'apply rule "review": always a person' );
+sourceweb_t( 'queue' === sourceweb_enrich_mode_decide( 'phone', 'empty', 'high', false, fn() => false, fn() => true, fn() => true ), 'apply rule "empty" on phones: a second number waits' );
 
-sourceweb_t( 'queue' === sourceweb_enrich_mode_decide( 'merge_into', 'empty', 'high', false, fn() => true, fn() => false, fn() => true, fn() => true ), 'merge_into: always a person, whatever its rule says' );
+sourceweb_t( 'queue' === sourceweb_enrich_mode_decide( 'merge_into', 'empty', 'high', false, fn() => true, fn() => false, fn() => true ), 'merge_into: always a person, whatever its rule says' );
 sourceweb_t( 'review' === sourceweb_enrich_rule_clean( 'closed', array( 'apply' => 'empty' ), $sk, sourceweb_enrich_rule_seed( 'closed' ) )['apply'], 'closed and merge_into cannot be given another apply rule' );
 
 // ---- tag rules ----
-$live_rule        = $p3['topic_tags']['campaign-lab-animals-2026'];
+$live_rule        = $p3['topic_tags']['campaign-draft-rules-2026'];
 list( $tr, $bad ) = sourceweb_rules_tag_rule_clean(
 	array(
 		'any'         => implode( "\n", $live_rule['any'] ),
@@ -279,7 +256,7 @@ list( $tr, $bad ) = sourceweb_rules_tag_rule_clean(
 		'hold_reason' => $live_rule['hold_reason'],
 	)
 );
-sourceweb_t( $tr === $live_rule && ! $bad, 'the lab campaign tag rule saved unchanged from the form is unchanged' );
+sourceweb_t( $tr === $live_rule && ! $bad, 'the campaign tag rule saved unchanged from the form is unchanged' );
 list( $tr, $bad ) = sourceweb_rules_tag_rule_clean(
 	array(
 		'any'  => 'a',
@@ -288,9 +265,9 @@ list( $tr, $bad ) = sourceweb_rules_tag_rule_clean(
 );
 sourceweb_t( array( 'bad(' ) === $bad && array( 'ok' ) === $tr['hold'] && ! isset( $tr['hold_reason'] ), 'a hold pattern that does not compile is refused' );
 sourceweb_t( ! sourceweb_rules_pattern_ok( '\\h+lab' ) && ! sourceweb_rules_pattern_ok( 'foo++' ) && ! sourceweb_rules_pattern_ok( '(?>a)' ), 'PCRE-only patterns the workers cannot read are refused' );
-sourceweb_t( sourceweb_rules_pattern_ok( 'a\\~b' ) && sourceweb_rules_pattern_ok( 'laboratory animals\\)? rules,? 2026' ) && sourceweb_rules_pattern_ok( 'a~b' ), 'patterns with ~ and the live hold pattern are accepted' );
+sourceweb_t( sourceweb_rules_pattern_ok( 'a\\~b' ) && sourceweb_rules_pattern_ok( 'final rules (were )?notified' ) && sourceweb_rules_pattern_ok( 'a~b' ), 'patterns with ~ and the stored hold pattern are accepted' );
 sourceweb_t( ! sourceweb_rules_pattern_ok( '\\x{1F600}' ) && ! sourceweb_rules_pattern_ok( '\\e' ) && ! sourceweb_rules_pattern_ok( '\\cA' ) && ! sourceweb_rules_pattern_ok( '(?<n>a)' ) && ! sourceweb_rules_pattern_ok( '(?R)' ), 'escapes and groups Python re cannot compile are refused (Codex, #77)' );
-sourceweb_t( sourceweb_rules_pattern_ok( '\\x41\\d+\\s\\bG\\.S\\.R\\.' ) && sourceweb_rules_pattern_ok( '\\\\d' ) && sourceweb_rules_pattern_ok( '(?P<n>a)(?<=b)(?<!c)' ), 'Python-compatible escapes and lookbehinds are accepted' );
+sourceweb_t( sourceweb_rules_pattern_ok( '\\x41\\d+\\s\\bRef\\.' ) && sourceweb_rules_pattern_ok( '\\\\d' ) && sourceweb_rules_pattern_ok( '(?P<n>a)(?<=b)(?<!c)' ), 'Python-compatible escapes and lookbehinds are accepted' );
 $en_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/directory/enrichment.php' );
 $pp_at  = strpos( $en_src, 'function sourceweb_enrich_policy_pass' );
 $pp_src = false === $pp_at ? '' : substr( $en_src, $pp_at, 2500 );

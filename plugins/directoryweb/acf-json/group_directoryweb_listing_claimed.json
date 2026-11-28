@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing_claimed",
+    "key": "group_directoryweb_listing_claimed",
     "title": "Claimed and sources",
     "fields": [
         {
-            "key": "field_aw_listing_verified",
+            "key": "field_directoryweb_listing_verified",
             "label": "Claimed",
             "name": "directoryweb_verified",
             "aria-label": "",
@@ -23,7 +23,7 @@
             "ui_off_text": "No"
         },
         {
-            "key": "field_aw_listing_verified_on",
+            "key": "field_directoryweb_listing_verified_on",
             "label": "Claimed on",
             "name": "directoryweb_verified_on",
             "aria-label": "",
@@ -33,7 +33,7 @@
             "conditional_logic": [
                 [
                     {
-                        "field": "field_aw_listing_verified",
+                        "field": "field_directoryweb_listing_verified",
                         "operator": "==",
                         "value": "1"
                     }
@@ -49,7 +49,7 @@
             "first_day": 1
         },
         {
-            "key": "field_aw_listing_needs_reverify",
+            "key": "field_directoryweb_listing_needs_reverify",
             "label": "Needs re-check",
             "name": "directoryweb_needs_reverify",
             "aria-label": "",
@@ -69,7 +69,7 @@
             "ui_off_text": "No"
         },
         {
-            "key": "field_aw_listing_source_url",
+            "key": "field_directoryweb_listing_source_url",
             "label": "Source URL",
             "name": "directoryweb_source_url",
             "aria-label": "",
@@ -86,7 +86,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_source_name",
+            "key": "field_directoryweb_listing_source_name",
             "label": "Source name",
             "name": "directoryweb_source_name",
             "aria-label": "",
@@ -106,7 +106,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_source_date",
+            "key": "field_directoryweb_listing_source_date",
             "label": "Source date",
             "name": "directoryweb_source_date",
             "aria-label": "",
@@ -124,7 +124,7 @@
             "first_day": 1
         },
         {
-            "key": "field_aw_listing_detail_sources",
+            "key": "field_directoryweb_listing_detail_sources",
             "label": "Where each detail comes from",
             "name": "directoryweb_detail_sources",
             "aria-label": "",
@@ -146,7 +146,7 @@
             "rows_per_page": 20,
             "sub_fields": [
                 {
-                    "key": "field_aw_listing_detail_sources_detail",
+                    "key": "field_directoryweb_listing_detail_sources_detail",
                     "label": "Detail",
                     "name": "detail",
                     "aria-label": "",
@@ -181,10 +181,10 @@
                     "ui": 0,
                     "ajax": 0,
                     "placeholder": "",
-                    "parent_repeater": "field_aw_listing_detail_sources"
+                    "parent_repeater": "field_directoryweb_listing_detail_sources"
                 },
                 {
-                    "key": "field_aw_listing_detail_sources_url",
+                    "key": "field_directoryweb_listing_detail_sources_url",
                     "label": "Source URL",
                     "name": "url",
                     "aria-label": "",
@@ -199,10 +199,10 @@
                     },
                     "default_value": "",
                     "placeholder": "https://",
-                    "parent_repeater": "field_aw_listing_detail_sources"
+                    "parent_repeater": "field_directoryweb_listing_detail_sources"
                 },
                 {
-                    "key": "field_aw_listing_detail_sources_checked",
+                    "key": "field_directoryweb_listing_detail_sources_checked",
                     "label": "Checked on",
                     "name": "checked",
                     "aria-label": "",
@@ -218,12 +218,12 @@
                     "display_format": "j F Y",
                     "return_format": "Y-m-d",
                     "first_day": 1,
-                    "parent_repeater": "field_aw_listing_detail_sources"
+                    "parent_repeater": "field_directoryweb_listing_detail_sources"
                 }
             ]
         },
         {
-            "key": "field_aw_listing_msg_provenance",
+            "key": "field_directoryweb_listing_msg_provenance",
             "label": "Where these details come from",
             "name": "",
             "aria-label": "",
@@ -241,7 +241,7 @@
             "esc_html": 0
         },
         {
-            "key": "field_aw_listing_msg_gov_state",
+            "key": "field_directoryweb_listing_msg_gov_state",
             "label": "From government records",
             "name": "",
             "aria-label": "",

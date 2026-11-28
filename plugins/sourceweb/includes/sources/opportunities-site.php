@@ -1,7 +1,8 @@
 <?php
 /**
- * Opportunity sources the site fetches itself, once a day. Used where a source blocks the GitHub worker's servers
- * (Wildlife SOS sits behind Cloudflare, which refuses GitHub Actions but answers this host).
+ * Opportunity sources the site fetches itself, once a day. Used where a source blocks the workers' servers
+ * but answers this host. None by default: a site lists its own through the filter sourceweb_site_opportunity_sources
+ * (each: name, org, url, kind 'sjm', type).
  *
  * Same rules as the worker (sourceweb-workers, sources.yaml): factual listing only (title, organisation,
  * place, link), published directly, duplicates skipped by source URL. Items go through sourceweb_ingest().
@@ -13,17 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Site-fetched sources. */
+/** Site-fetched sources: none by default; a site adds its own (name, org, url, kind, type). */
 function sourceweb_site_opportunity_sources() {
-	return array(
-		array(
-			'name' => 'Wildlife SOS careers',
-			'org'  => 'Wildlife SOS',
-			'url'  => 'https://wildlifesos.org/about-us/careers/',
-			'kind' => 'sjm', // WordPress "Simple Job Manager" accordion: .sjm-item > .sjm-title, .sjm-location
-			'type' => 'job',
-		),
-	);
+	return array_values( array_filter( (array) apply_filters( 'sourceweb_site_opportunity_sources', array() ), 'is_array' ) );
 }
 
 /**

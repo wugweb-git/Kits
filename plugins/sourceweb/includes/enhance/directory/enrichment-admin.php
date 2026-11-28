@@ -127,7 +127,7 @@ add_action(
 // Every field the worker set, with its source, in one place (also covers the short bio, logo, services): a message
 // field at the end of SCF's "Claimed and sources" group.
 add_action(
-	'acf/render_field/key=field_aw_listing_msg_provenance',
+	'acf/render_field/key=field_directoryweb_listing_msg_provenance',
 	function () {
 		$post = get_post();
 		if ( $post && sourceweb_is_type( $post->post_type, 'listing' ) ) {
@@ -191,7 +191,7 @@ add_action(
 );
 
 /**
- * SQL filter from the request: status, source, confidence, state, field, flag, listing.
+ * SQL filter from the request: status, source, confidence, field, flag, listing.
  *
  * @return array{0: string, 1: array}
  */
@@ -219,10 +219,6 @@ function sourceweb_enrich_where( $q ) {
 	if ( ! empty( $q['listing'] ) ) {
 		$w[]    = 'e.listing_id = %d';
 		$args[] = absint( $q['listing'] );
-	}
-	if ( ! empty( $q['state'] ) ) {
-		$w[]    = "e.listing_id IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'directoryweb_state_code' AND meta_value = %s)";
-		$args[] = sanitize_text_field( $q['state'] );
 	}
 	if ( ! empty( $q['flag'] ) ) {
 		$w[]    = "e.listing_id IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'sourceweb_enrich_flags' AND meta_value LIKE %s)";

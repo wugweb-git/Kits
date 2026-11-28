@@ -44,7 +44,7 @@ function directoryweb_fields_block_render( $attributes ) {
     }
 
     // Get the field group settings
-    $group_key = 'group_aw_listing_' . $group; // e.g. group_aw_listing_about
+    $group_key = 'group_directoryweb_listing_' . $group; // e.g. group_directoryweb_listing_about
     $group_fields = get_option( $group_key, array() );
 
     if ( empty( $group_fields ) ) {

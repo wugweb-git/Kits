@@ -14,7 +14,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.4.0
 
-- Moved to the site layer: `acf-json/group_aw_listing_registrations_in.json` (same field keys), `data/lgd.json` and `data/district-centroids.json`.
+- Moved to the site layer: `acf-json/group_directoryweb_listing_registrations_in.json` (same field keys), `data/lgd.json` and `data/district-centroids.json`.
 - New filters (empty by default): `directoryweb_meta_fields`, `directoryweb_protected_meta_names` (existed), `directoryweb_private_meta_names` (existed), `directoryweb_date_meta_names`, `directoryweb_expiry_meta_names`, `directoryweb_claim_fields` (every reader now calls `directoryweb_claim_fields()` instead of the constant), `directoryweb_claim_date_meta_keys`, `directoryweb_ff_dates`, `directoryweb_listing_fields`, `directoryweb_org_facts`, `directoryweb_listing_registration_rows`, `directoryweb_listing_registration_pairs`, `directoryweb_listing_template_intro_prefixes`, `directoryweb_places_file`, `directoryweb_district_centroids_file`. The default places file is none: the place lists are empty and the Settings row says "No places file".
 
 ## 1.3.0

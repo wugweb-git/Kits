@@ -119,10 +119,10 @@ sourceweb_t( '2026-01-15 12:00' === gmdate( 'Y-m-d H:i', sourceweb_market_noon( 
 
 // Nothing is added for any country, publisher or place.
 sourceweb_t( '"dog bites"' === sourceweb_kw_search_query( 'dog bites' ), 'keyword search query is the quoted keyword and nothing else' );
-$tail = sourceweb_news_title_tail( 'Council votes on new shelter funding - Delhi news' );
-sourceweb_t( 'Council votes on new shelter funding - Delhi news' === $tail, 'news titles: a place tail is stripped only where the site named the place' );
-sourceweb_t( 'Council votes on new shelter funding' === sourceweb_news_title_tail( 'Council votes on new shelter funding - World news' ), 'news titles: the generic "World news" tail is stripped' );
-sourceweb_t( array( 'india', 'dogs' ) === array_values( sourceweb_title_words( 'India dogs' ) ), 'title words: no country is a stop word' );
+$tail = sourceweb_news_title_tail( 'Council votes on new library funding - Springfield news' );
+sourceweb_t( 'Council votes on new library funding - Springfield news' === $tail, 'news titles: a place tail is stripped only where the site named the place' );
+sourceweb_t( 'Council votes on new library funding' === sourceweb_news_title_tail( 'Council votes on new library funding - World news' ), 'news titles: the generic "World news" tail is stripped' );
+sourceweb_t( array( 'ruritania', 'cats' ) === array_values( sourceweb_title_words( 'Ruritania cats' ) ), 'title words: no country is a stop word' );
 sourceweb_t( array() === sourceweb_release_hosts() && null === sourceweb_release_host_of( 'https://example.org/a?id=12345' ) && '' === sourceweb_src_release_id( 'https://example.org/a?id=12345' ) && '' === sourceweb_release_kind( 'any' ), 'release hosts: none by default' );
 $pat = sourceweb_document_host_patterns();
 sourceweb_t( '' === $pat['hostable'] && '' === $pat['mirror'] && ! sourceweb_document_host_match( $pat['mirror'], 'example.gov' ), 'document hosts: none by default' );

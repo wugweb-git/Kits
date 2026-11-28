@@ -27,8 +27,8 @@ function sourceweb_news_title_case_only( $before, $after ) {
 /**
  * A News headline without a trailing section label or publisher tail (owner, 20 Oct 2026), applied on ingest:
  * "| World News", "| City news", "| Watch", "| Videos", "| Trending", "- Blog",
- * the publisher's own name after " | " or " - ", and after " | " a tail that starts with it ("| DIPR Nagaland
- * Department of …"). A real headline part ("– go vegan", "| World Farm Animals Day 2026") stays. The workers do the same
+ * the publisher's own name after " | " or " - ", and after " | " a tail that starts with it ("| Acme Press
+ * Department of …"). A real headline part ("– read more", "| World Book Day 2026") stays. The workers do the same
  * (titles.no_section) and fetch the full headline when a feed cut it off with "…".
  *
  * @param string $title     Headline.

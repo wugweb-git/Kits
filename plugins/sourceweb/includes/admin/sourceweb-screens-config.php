@@ -40,11 +40,10 @@ function sourceweb_scr_post_lines( string $key ): string {
 
 /* ============================== Keywords ============================== */
 
-/** The four keyword lists: key => label. */
+/** The keyword lists: key => label. */
 function sourceweb_scr_kw_list_defs(): array {
 	return array(
 		'strong'  => __( 'Include', 'sourceweb' ),
-		'animal'  => __( 'Topic', 'sourceweb' ),
 		'context' => __( 'Context', 'sourceweb' ),
 		'exclude' => __( 'Exclude', 'sourceweb' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
@@ -56,7 +55,7 @@ function sourceweb_scr_kw_table(): bool {
 }
 
 /**
- * Keywords: the keyword check's switches, the words (the four lists, or the keyword table when InsightWeb has made it),
+ * Keywords: the keyword check's switches, the words (the lists, or the keyword table when InsightWeb has made it),
  * the Press settings and a headline test.
  */
 function sourceweb_scr_screen_keywords(): void {
@@ -65,7 +64,7 @@ function sourceweb_scr_screen_keywords(): void {
 	$cfg   = (array) sourceweb_sources_config();
 	$press = (array) ( $cfg['press'] ?? array() );
 
-	echo '<p>' . esc_html__( 'The words the workers and this site use to decide whether an item is about your subject. An item is kept when it has an Include word, or a Topic word together with a Context word, and no Exclude word. Exclude words always apply.', 'sourceweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'The words the workers and this site use to decide whether an item is about your subject. An item is kept when it has an Include word (and a Context word, when that list has words) and no Exclude word. Exclude words always apply.', 'sourceweb' ) . '</p>';
 
 	echo '<h2>' . esc_html__( 'The check', 'sourceweb' ) . '</h2>';
 	sourceweb_scr_form( 'sourceweb_scr_kw_switches' );
@@ -119,7 +118,7 @@ function sourceweb_scr_screen_keywords(): void {
 }
 
 /**
- * The four lists as text areas (the keyword table is not there).
+ * The lists as text areas (the keyword table is not there).
  *
  * @param array $rel The relevance option.
  */
@@ -130,9 +129,8 @@ function sourceweb_scr_kw_lists_part( array $rel ): void {
 	sourceweb_scr_form( 'sourceweb_scr_kw_lists' );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	$help = array(
-		'strong'  => __( 'Keeps an item on its own. Each English one is also searched on Google News every run.', 'sourceweb' ),
-		'animal'  => __( 'Keeps an item together with a Context word.', 'sourceweb' ),
-		'context' => __( 'Keeps an item together with a Topic word.', 'sourceweb' ),
+		'strong'  => __( 'Keeps an item (with a Context word, when that list has words). Each English one is also searched on Google News every run.', 'sourceweb' ),
+		'context' => __( 'When this list has words, an item needs one of them as well as an Include word.', 'sourceweb' ),
 		'exclude' => __( 'Drops an item, whatever else it has.', 'sourceweb' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
 	foreach ( sourceweb_scr_kw_list_defs() as $k => $label ) {
@@ -181,7 +179,7 @@ function sourceweb_scr_kw_table_part(): void {
 		echo '<label style="display:block"><input type="checkbox" name="roles[]" value="' . esc_attr( (string) $bit ) . '"> ' . esc_html( $label ) . ' <span class="description">' . esc_html( (string) ( sourceweb_sourcing_kw_role_help()[ $bit ] ?? '' ) ) . '</span></label>';
 	}
 	echo '</td></tr>';
-	echo '<tr><th scope="row"><label for="sw_kw_lang">' . esc_html__( 'Language', 'sourceweb' ) . '</label></th><td><select id="sw_kw_lang" name="lang"><option value="en">English</option><option value="hi">Hindi</option><option value="hinglish">Hinglish</option></select></td></tr>';
+	echo '<tr><th scope="row"><label for="sw_kw_lang">' . esc_html__( 'Language', 'sourceweb' ) . '</label></th><td><select id="sw_kw_lang" name="lang"><option value="en">English</option><option value="hi">Other language</option><option value="hinglish">Other language mixed with English</option></select></td></tr>';
 	echo '</tbody></table>';
 	submit_button( __( 'Add keyword', 'sourceweb' ) );
 	echo '</form>';
@@ -227,9 +225,9 @@ function sourceweb_scr_handle_kw_switches(): void {
 }
 
 /**
- * Save the four lists. A list whose words did not change is left as it is.
+ * Save the lists. A list whose words did not change is left as it is.
  *
- * @param array $in key (strong, animal, context, exclude) => text, one word per line.
+ * @param array $in key (strong, context, exclude) => text, one word per line.
  * @return string[] The labels of the lists that changed.
  */
 function sourceweb_scr_kw_lists_save( array $in ): array {
@@ -257,7 +255,7 @@ function sourceweb_scr_kw_lists_save( array $in ): array {
 	return $changed;
 }
 
-/** The four lists. */
+/** The lists. */
 function sourceweb_scr_handle_kw_lists(): void {
 	sourceweb_scr_guard( 'sourceweb_scr_kw_lists', sourceweb_scr_cap() );
 	if ( sourceweb_scr_kw_table() ) {

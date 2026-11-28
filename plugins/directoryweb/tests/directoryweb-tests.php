@@ -220,7 +220,7 @@ $cl  = '';
 foreach ( array( 'claims.php', 'claims-review.php', 'directoryweb-rest.php', 'directoryweb-ui.php' ) as $f ) {
 	$cl .= (string) file_get_contents( $inc . $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 }
-check( false === strpos( $cl, "'edit_aw_volunteers'" ), 'Claims: no check on edit_aw_volunteers' );
+check( false === strpos( $cl, "'edit_directoryweb_volunteers'" ), 'Claims: no check on edit_directoryweb_volunteers' );
 check( 3 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) ||' ), 'Claims: the two decide handlers and the logo on DIRECTORYWEB_CAP' );
 check( 1 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( \'directoryweb_claim_ff_decide_' ), 'Claims: Directory → Claims review on DIRECTORYWEB_CAP' );
 check( false !== strpos( $cl, "'directoryweb-claims'       => array( 'claims', DIRECTORYWEB_CAP )" ), 'Claims: new screen on DIRECTORYWEB_CAP' );

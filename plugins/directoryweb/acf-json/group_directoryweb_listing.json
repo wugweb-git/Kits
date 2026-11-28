@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing",
+    "key": "group_directoryweb_listing",
     "title": "Contact",
     "fields": [
         {
-            "key": "field_aw_listing_email",
+            "key": "field_directoryweb_listing_email",
             "label": "Email",
             "name": "directoryweb_email",
             "aria-label": "",
@@ -22,7 +22,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_phones",
+            "key": "field_directoryweb_listing_phones",
             "label": "Phone numbers",
             "name": "directoryweb_phones",
             "aria-label": "",
@@ -44,7 +44,7 @@
             "rows_per_page": 20,
             "sub_fields": [
                 {
-                    "key": "field_aw_listing_phones_number",
+                    "key": "field_directoryweb_listing_phones_number",
                     "label": "Number",
                     "name": "number",
                     "aria-label": "",
@@ -62,10 +62,10 @@
                     "placeholder": "",
                     "prepend": "",
                     "append": "",
-                    "parent_repeater": "field_aw_listing_phones"
+                    "parent_repeater": "field_directoryweb_listing_phones"
                 },
                 {
-                    "key": "field_aw_listing_phones_label",
+                    "key": "field_directoryweb_listing_phones_label",
                     "label": "Label",
                     "name": "label",
                     "aria-label": "",
@@ -83,10 +83,10 @@
                     "placeholder": "Helpline, Ambulance, Office",
                     "prepend": "",
                     "append": "",
-                    "parent_repeater": "field_aw_listing_phones"
+                    "parent_repeater": "field_directoryweb_listing_phones"
                 },
                 {
-                    "key": "field_aw_listing_phones_whatsapp",
+                    "key": "field_directoryweb_listing_phones_whatsapp",
                     "label": "WhatsApp",
                     "name": "whatsapp",
                     "aria-label": "",
@@ -104,7 +104,7 @@
                     "ui": 1,
                     "ui_on_text": "Yes",
                     "ui_off_text": "No",
-                    "parent_repeater": "field_aw_listing_phones"
+                    "parent_repeater": "field_directoryweb_listing_phones"
                 }
             ]
         }

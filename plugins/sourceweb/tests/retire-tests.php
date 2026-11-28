@@ -39,23 +39,23 @@ $p4cfg['categories']       = sourceweb_kw_categories_in_order( $p4mir['categorie
 
 $rp = sourceweb_retire_plan( $p4rel, $p4cfg, $p4['dismissed'], $p4recs );
 sourceweb_t( array() === $rp['conflicts'], 'phase 4 on the live lists: every word has its keyword record and role (' . implode( '; ', $rp['conflicts'] ) . ')' );
-sourceweb_t( array( 'sourceweb_relevance.strong', 'sourceweb_relevance.animal', 'sourceweb_relevance.context', 'sourceweb_relevance.exclude', 'sourceweb_sources.categories', 'sourceweb_sources.keywords', 'sourceweb_sources.press.queries', 'sourceweb_sourcing_dismissed' ) === array_keys( $rp['counts'] ), 'phase 4 archives the 4 lists, the category words, the seed keywords, the press queries and the dismissed searches' );
+sourceweb_t( array( 'sourceweb_relevance.strong', 'sourceweb_relevance.context', 'sourceweb_relevance.exclude', 'sourceweb_sources.categories', 'sourceweb_sources.keywords', 'sourceweb_sources.press.queries', 'sourceweb_sourcing_dismissed' ) === array_keys( $rp['counts'] ), 'phase 4 archives the 3 lists, the category words, the seed keywords, the press queries and the dismissed searches' );
 sourceweb_t( 11 === $rp['counts']['sourceweb_sources.press.queries'] && 4 === $rp['counts']['sourceweb_sourcing_dismissed'], 'the 11 press queries and the 4 dismissed searches' );
 sourceweb_t( $rp['archive']['sourceweb_relevance']['strong'] === $p4rel['strong'] && $rp['archive']['sourceweb_sources']['categories'] === $p4cfg['categories'], 'the archive holds the lists exactly as stored' );
 
-// The lists as they were before phase 2 (with the Hindi words): those are planned, never conflicts.
+// The lists as they were before phase 2 (with the non-English words): those are planned, never conflicts.
 $rp1 = sourceweb_retire_plan( $p4['relevance'], $p4['sources_option'], $p4['dismissed'], $p4recs );
-sourceweb_t( array() === $rp1['conflicts'] && (bool) array_filter( $rp1['planned'], fn( $x ) => false !== strpos( $x, 'पशु' ) ), 'Hindi words have no Sourcing role (standing rule): planned, not a conflict' );
+sourceweb_t( array() === $rp1['conflicts'] && (bool) array_filter( $rp1['planned'], fn( $x ) => false !== strpos( $x, 'शब्द' ) ), 'Non-English words have no Sourcing role (standing rule): planned, not a conflict' );
 
 // What only the old lists hold stops the migration.
 $bad           = $p4rel;
 $bad['strong'] = array_merge( $bad['strong'], array( 'zebra crossing ban' ) );
 sourceweb_t( 1 === count( sourceweb_retire_plan( $bad, $p4cfg, $p4['dismissed'], $p4recs )['conflicts'] ), 'a word only the old list has is a conflict' );
 sourceweb_t( 1 === count( sourceweb_retire_plan( $p4rel, $p4cfg, array_merge( $p4['dismissed'], array( 'never dismissed here' ) ), $p4recs )['conflicts'] ), 'a dismissed search with no keyword record is a conflict' );
-$p4shown = sourceweb_retire_plan( $p4rel, $p4cfg, array_merge( $p4['dismissed'], array( 'animal welfare' ) ), $p4recs );
+$p4shown = sourceweb_retire_plan( $p4rel, $p4cfg, array_merge( $p4['dismissed'], array( 'school funding' ) ), $p4recs );
 sourceweb_t( array() === $p4shown['conflicts'] && (bool) array_filter( $p4shown['planned'], fn( $x ) => false !== strpos( $x, 'shown again' ) ), 'a search shown again since phase 2 (its record not dismissed) is planned: the record decides' );
 $badc                             = $p4cfg;
-$badc['categories']['wildlife'][] = 'unmapped word';
+$badc['categories']['environment'][] = 'unmapped word';
 sourceweb_t( 1 === count( sourceweb_retire_plan( $p4rel, $badc, $p4['dismissed'], $p4recs )['conflicts'] ), 'a category word with no Category record for that category is a conflict' );
 
 // The archive: checked against the options, and its checksums.
@@ -71,8 +71,8 @@ sourceweb_t( (bool) sourceweb_retire_archive_problems( $ar3, $rp ), 'an archive 
 // The policy from phase 4: no v1 keys, every v2 block; the v1 policy is found as such.
 $pol = array(
 	'publishers'  => array( 'blocked' => array(), 'allowed' => array(), 'gnews_allow_only' => false ),
-	'relevance'   => array( 'enabled' => false, 'strong' => array( 'a' ), 'animal' => array(), 'context' => array(), 'exclude' => array() ),
-	'relay_hosts' => array( 'awbi.gov.in' ),
+	'relevance'   => array( 'enabled' => false, 'strong' => array( 'a' ), 'context' => array(), 'exclude' => array() ),
+	'relay_hosts' => array( 'standardsboard.gov.example' ),
 	'keywords'    => array( array( 'label' => 'a' ) ),
 	'config'      => array(
 		'defaults'       => array(),
@@ -85,12 +85,12 @@ $pol = array(
 		'category_names' => array(),
 		'schema'         => array( 'sources' => 2, 'keywords' => 2, 'rules' => 2 ),
 		'match'          => 'word',
-		'sources_v2'     => array( array( 'id' => 'livelaw-top' ) ),
+		'sources_v2'     => array( array( 'id' => 'courtwatch-top' ) ),
 		'keywords_v2'    => array(),
 		'sections_v2'    => array(),
 	),
 );
-sourceweb_t( 9 === count( sourceweb_retire_policy_problems( $pol ) ), 'the v1 policy: 4 relevance lists, 4 config keys and the press queries still sent' );
+sourceweb_t( 8 === count( sourceweb_retire_policy_problems( $pol ) ), 'the v1 policy: 3 relevance lists, 4 config keys and the press queries still sent' );
 $p4pol = sourceweb_retire_policy( $pol );
 sourceweb_t( array() === sourceweb_retire_policy_problems( $p4pol ), 'the phase 4 policy has no v1 keys and every v2 block' );
 sourceweb_t( array( 'enabled' => false ) === $p4pol['relevance'] && array( 'enabled' => true, 'date_floor' => '2025-11-01', 'every_days' => 7 ) === $p4pol['config']['press'] && $p4pol['relay_hosts'] === $pol['relay_hosts'] && $p4pol['publishers'] === $pol['publishers'], 'the switches, publishers, relay hosts, press settings and tag rules stay' );

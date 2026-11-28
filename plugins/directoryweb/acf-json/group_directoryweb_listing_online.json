@@ -1,9 +1,9 @@
 {
-    "key": "group_aw_listing_online",
+    "key": "group_directoryweb_listing_online",
     "title": "Online",
     "fields": [
         {
-            "key": "field_aw_listing_website",
+            "key": "field_directoryweb_listing_website",
             "label": "Website",
             "name": "directoryweb_website",
             "aria-label": "",
@@ -20,7 +20,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_instagram",
+            "key": "field_directoryweb_listing_instagram",
             "label": "Instagram",
             "name": "directoryweb_instagram",
             "aria-label": "",
@@ -37,7 +37,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_facebook",
+            "key": "field_directoryweb_listing_facebook",
             "label": "Facebook",
             "name": "directoryweb_facebook",
             "aria-label": "",
@@ -54,7 +54,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_x",
+            "key": "field_directoryweb_listing_x",
             "label": "X (Twitter)",
             "name": "directoryweb_x",
             "aria-label": "",
@@ -71,7 +71,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_youtube",
+            "key": "field_directoryweb_listing_youtube",
             "label": "YouTube",
             "name": "directoryweb_youtube",
             "aria-label": "",
@@ -88,7 +88,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_linkedin",
+            "key": "field_directoryweb_listing_linkedin",
             "label": "LinkedIn",
             "name": "directoryweb_linkedin",
             "aria-label": "",
@@ -105,7 +105,7 @@
             "placeholder": ""
         },
         {
-            "key": "field_aw_listing_wikidata",
+            "key": "field_directoryweb_listing_wikidata",
             "label": "Wikidata ID",
             "name": "directoryweb_wikidata",
             "aria-label": "",
@@ -125,7 +125,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_ig_followers",
+            "key": "field_directoryweb_listing_ig_followers",
             "label": "Instagram followers",
             "name": "directoryweb_ig_followers",
             "aria-label": "",
@@ -145,7 +145,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_ig_posts",
+            "key": "field_directoryweb_listing_ig_posts",
             "label": "Instagram posts",
             "name": "directoryweb_ig_posts",
             "aria-label": "",
@@ -165,7 +165,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_last_post",
+            "key": "field_directoryweb_listing_last_post",
             "label": "Latest social post",
             "name": "directoryweb_last_post",
             "aria-label": "",
@@ -185,7 +185,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_ngobase_url",
+            "key": "field_directoryweb_listing_ngobase_url",
             "label": "Profile on another directory",
             "name": "directoryweb_ngobase_url",
             "aria-label": "",
@@ -202,7 +202,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_g_profile",
+            "key": "field_directoryweb_listing_g_profile",
             "label": "Google Business Profile link",
             "name": "directoryweb_g_profile",
             "aria-label": "",
@@ -219,7 +219,7 @@
             "placeholder": "https://"
         },
         {
-            "key": "field_aw_listing_g_category",
+            "key": "field_directoryweb_listing_g_category",
             "label": "Google category",
             "name": "directoryweb_g_category",
             "aria-label": "",
@@ -239,7 +239,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_g_rating",
+            "key": "field_directoryweb_listing_g_rating",
             "label": "Google rating",
             "name": "directoryweb_g_rating",
             "aria-label": "",
@@ -259,7 +259,7 @@
             "append": ""
         },
         {
-            "key": "field_aw_listing_g_reviews",
+            "key": "field_directoryweb_listing_g_reviews",
             "label": "Google reviews",
             "name": "directoryweb_g_reviews",
             "aria-label": "",

@@ -12,7 +12,7 @@
  *   "type": "news|legal|research|listing",
  *   "title": "...", "summary": "2–3 lines in our own words",
  *   "source_url": "...", "source_name": "...", "source_date": "YYYY-MM-DD",
- *   "categories": ["..."], "tags": ["judgment"], "source_type": "Supreme Court", "city": "delhi",
+ *   "categories": ["..."], "tags": ["judgment"], "source_type": "Supreme Court", "city": "springfield",
  *   "court": "supreme-court", "document_url": "https://...pdf"   (Library only; its type is a tag, e.g. "judgment"),
  *   "listing": { "phone": "", "whatsapp": "", "email": "", "website": "", "area": "", "services": "" }
  * }
@@ -214,7 +214,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		}
 	}
 	if ( $is_news && function_exists( 'sourceweb_news_title_tail' ) ) {
-		$title = sourceweb_news_title_tail( $title, (string) $req->get_param( 'source_name' ) ); // no "| India News", "- Blog" tail
+		$title = sourceweb_news_title_tail( $title, (string) $req->get_param( 'source_name' ) ); // no "| World News", "- Blog" tail
 	}
 
 	// Backfill (owner, 9 Oct 2026): older items for review only — never before the floor, never published or merged here.
@@ -339,14 +339,9 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 			sourceweb_set_issuer( $post_id, (string) $req->get_param( 'court' ) );
 		}
 	}
-	// Place: names are matched to the LGD file (places.php); an unknown name is ignored, never added.
+	// Place: none is matched here. A site that keeps places answers the action sourceweb_ingest_place( $post_id, $text, $kind ).
 	if ( $req->get_param( 'city' ) && ( $is_listing || $is_news ) ) {
-		$places = directoryweb_places_from_text( (string) $req->get_param( 'city' ) );
-		if ( $places ) {
-			directoryweb_set_item_places( $post_id, $places );
-		} else {
-			$ignored[] = 'city: ' . sanitize_text_field( (string) $req->get_param( 'city' ) );
-		}
+		do_action( 'sourceweb_ingest_place', $post_id, sanitize_text_field( (string) $req->get_param( 'city' ) ), 'city' );
 	}
 
 	if ( $is_opportunity ) {
@@ -362,11 +357,8 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 		if ( $emp ) {
 			update_post_meta( $post_id, 'sourceweb_employment_type', $emp );
 		}
-		// Place as published ("CityA/CityB", "CityC, State D"): every part that names an LGD state or district.
-		$places = directoryweb_places_from_text( (string) $req->get_param( 'place' ) );
-		if ( $places ) {
-			directoryweb_set_item_places( $post_id, $places );
-		}
+		// Place as published ("CityA/CityB", "CityC, Region D"): handed to the site's own sourceweb_ingest_place action.
+		do_action( 'sourceweb_ingest_place', $post_id, sanitize_text_field( (string) $req->get_param( 'place' ) ), 'place' );
 	}
 
 	if ( $is_listing ) {

@@ -353,7 +353,7 @@ function directoryweb_block_listing_support( $a, $id ) {
 /** Whether an attachment is a stock or CC image (the CC0 worker marks those), never one of an organisation's own photos. */
 function directoryweb_is_stock_image( $att ) {
 	return '' !== (string) get_post_meta( (int) $att, 'directoryweb_cc0_source', true ) || '' !== (string) get_post_meta( (int) $att, 'directoryweb_openverse_id', true )
-		|| (bool) preg_match( '#(unsplash|rawpixel|wikimedia|pexels|pixabay|openverse|flickr)\.#i', (string) get_post_meta( (int) $att, '_aw_source_url', true ) . ' ' . (string) wp_get_attachment_url( (int) $att ) );
+		|| (bool) preg_match( '#(unsplash|rawpixel|wikimedia|pexels|pixabay|openverse|flickr)\.#i', (string) get_post_meta( (int) $att, '_directoryweb_source_url', true ) . ' ' . (string) wp_get_attachment_url( (int) $att ) );
 }
 
 /** A listing's own photos (gallery IDs without stock images). */

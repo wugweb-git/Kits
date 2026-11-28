@@ -173,7 +173,7 @@ function sourceweb_summary_entity_page( $name ) {
 }
 
 /**
- * The linkable entities a summary names: laws (Library), organisations and bodies (Directory), places (LGD codes),
+ * The linkable entities a summary names: laws (Library), organisations and bodies (Directory), places (a site's own, through a filter),
  * and named entities with no page yet.
  *
  * @param string $text The summary.
@@ -196,29 +196,8 @@ function sourceweb_summary_entities( $text ) {
 			$out[ sourceweb_is_type( $page[0], 'library' ) ? 'laws' : 'organisations' ][] = array( 'name' => $parts[0], 'id' => $page[1] );
 		}
 	}
-	if ( function_exists( 'directoryweb_lgd' ) ) {
-		$lgd    = directoryweb_lgd();
-		$states = array();
-		foreach ( $lgd['states'] as $s ) {
-			if ( sourceweb_summary_names( $text, $s->name ) ) {
-				$states[ $s->code ]  = true;
-				$out['places'][]     = array( 'name' => $s->name, 'state' => $s->code, 'district' => 0 );
-			}
-		}
-		$seen = array();
-		foreach ( $lgd['districts'] as $d ) {
-			if ( strlen( $d->name ) > 3 && preg_match( '/^\p{Lu}/u', $d->name ) && preg_match( '/(?<![\p{L}-])' . preg_quote( $d->name, '/' ) . '(?![\p{L}-])/u', (string) $text ) ) {
-				$seen[ $d->name ][] = $d;
-			}
-		}
-		foreach ( $seen as $name => $hits ) {
-			$in = array_values( array_filter( $hits, fn( $d ) => isset( $states[ $d->state ] ) ) );
-			$d  = 1 === count( $hits ) ? $hits[0] : ( 1 === count( $in ) ? $in[0] : null ); // a name in two states: only with its state named
-			if ( $d ) {
-				$out['places'][] = array( 'name' => $d->name, 'state' => $d->state, 'district' => $d->code );
-			}
-		}
-	}
+	// A site names the places a summary mentions through the filter sourceweb_summary_places (array of arrays with a 'name' key; none by default).
+	$out['places'] = array_values( array_filter( (array) apply_filters( 'sourceweb_summary_places', array(), (string) $text ), 'is_array' ) );
 	return $out;
 }
 

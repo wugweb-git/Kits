@@ -1,22 +1,17 @@
 <?php
 /**
  * Directory clean-up proposals (owner, 25 Oct 2026): the Directory worker's clean-up pass (sourceweb-workers,
- * sourceweb_workers/directory/cleanup.py) sends two kinds of proposal through sourceweb/v1/enrich/results, and they are reviewed in
+ * sourceweb_workers/directory/cleanup.py) sends a merge proposal through sourceweb/v1/enrich/results, and it is reviewed in
  * Sourcing → Enrichment review like every other value.
  *
- * - place = {state, district} (LGD codes), from the listing's own PIN code (India Post) or address. It fills an
- *   empty place only: a listing with no state, or a state and no district, when the proposed district is in that
- *   state. Anything else (another state, a district already set, low confidence, claimed or verified) waits for
- *   review. Undo puts the old codes back.
- * - merge_into = the ID of the listing to keep (same name in the same district and a shared phone, email, website or
+ * - merge_into = the ID of the listing to keep (same name in the same area and a shared phone, email, website or
  *   address). Never applied by itself. Approving it merges: the kept listing's values stand; the other's fill its
  *   empty fields, and a second phone, email or website is kept beside the first (fill-empty + keep-both, each logged
  *   as an applied row with Undo); its types are added; links from other items (Featured in, organiser) move; the other
  *   listing goes to the trash with sourceweb_merged_into and a 301 to the kept one (owner, 25 Oct: trash, not draft; WordPress empties the trash after 30 days). Undo
  *   reverses all of it.
  *
- * GET sourceweb/v1/enrich/cleanup?page=N: the published listings (1,000 a page) with their place codes, their own place text
- * and contacts; page 1 also carries the LGD states, districts and spelling aliases the worker matches against.
+ * GET sourceweb/v1/enrich/cleanup?page=N: the published listings (1,000 a page) with their own place text and contacts.
  *
  * @package sourceweb
  */
@@ -25,80 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* ---------- place ---------- */
-
-/** A listing's place as a proposal is shaped: {state, district} (first codes), or '' when it has none. */
-function sourceweb_enrich_place_current( $lid ) {
-	list( $states, $districts ) = directoryweb_item_codes( $lid );
-	return $states ? array( 'state' => (int) $states[0], 'district' => (int) ( $districts[0] ?? 0 ) ) : '';
-}
-
-/** A proposed place, checked against the LGD file: [state, district or 0], or null. */
-function sourceweb_enrich_place_value( $value ) {
-	$v = is_array( $value ) ? $value : (array) json_decode( (string) $value, true );
-	$s = function_exists( 'directoryweb_place_state' ) ? directoryweb_place_state( (int) ( $v['state'] ?? 0 ) ) : null;
-	$d = ! empty( $v['district'] ) && function_exists( 'directoryweb_place_district' ) ? directoryweb_place_district( (int) $v['district'] ) : null;
-	if ( ! $s || ( ! empty( $v['district'] ) && ( ! $d || (int) $d->state !== (int) $s->code ) ) ) {
-		return null;
-	}
-	return array( (int) $s->code, $d ? (int) $d->code : 0 );
-}
-
-/** Whether the listing already has this place (or a more precise one in the same state when only a state is proposed). */
-function sourceweb_enrich_place_held( $lid, $value ) {
-	$p = sourceweb_enrich_place_value( $value );
-	if ( ! $p ) {
-		return false;
-	}
-	list( $states, $districts ) = directoryweb_item_codes( $lid );
-	return in_array( $p[0], $states, true ) && ( 0 === $p[1] || in_array( $p[1], $districts, true ) );
-}
-
-/** Whether a proposed place only fills what is empty: no district yet, and no state or the same state. */
-function sourceweb_enrich_place_fills( $lid, $value ) {
-	$p = sourceweb_enrich_place_value( $value );
-	list( $states, $districts ) = directoryweb_item_codes( $lid );
-	return $p && ! $districts && count( $states ) <= 1 && ( ! $states || $states[0] === $p[0] );
-}
-
-/** Store a place (refused when the codes are not in the LGD file). */
-function sourceweb_enrich_place_write( $lid, $value ) {
-	$p = sourceweb_enrich_place_value( $value );
-	return $p && function_exists( 'directoryweb_set_item_places' ) && directoryweb_set_item_places( $lid, array( $p ) );
-}
-
-/** Put a place snapshot back: {states: [...], districts: [...]}. */
-function sourceweb_enrich_place_restore( $lid, $snap ) {
-	delete_post_meta( $lid, 'directoryweb_state_code' );
-	delete_post_meta( $lid, 'directoryweb_district_code' );
-	foreach ( array_map( 'intval', (array) ( $snap['states'] ?? array() ) ) as $c ) {
-		add_post_meta( $lid, 'directoryweb_state_code', $c );
-	}
-	foreach ( array_map( 'intval', (array) ( $snap['districts'] ?? array() ) ) as $c ) {
-		add_post_meta( $lid, 'directoryweb_district_code', $c );
-	}
-	if ( function_exists( 'directoryweb_place_counts_reset' ) ) {
-		directoryweb_place_counts_reset();
-	}
-}
-
-/** "District, State" for a place value or a snapshot. */
-function sourceweb_enrich_place_label( $v ) {
-	$v = (array) $v;
-	if ( isset( $v['states'] ) ) {
-		$v = array( 'state' => (int) ( $v['states'][0] ?? 0 ), 'district' => (int) ( $v['districts'][0] ?? 0 ) );
-	}
-	$s = ! empty( $v['state'] ) && function_exists( 'directoryweb_place_state' ) ? directoryweb_place_state( (int) $v['state'] ) : null;
-	$d = ! empty( $v['district'] ) && function_exists( 'directoryweb_place_district' ) ? directoryweb_place_district( (int) $v['district'] ) : null;
-	return $s ? ( $d ? $d->name . ', ' : '' ) . $s->name : '';
-}
-
 /* ---------- merge ---------- */
 
 /** Meta never copied by a merge (its own state, scores, flags and the lists handled field by field). */
 function sourceweb_enrich_merge_skip( $key ) {
 	return '_' === $key[0] || 0 === strpos( $key, 'rank_math' ) || 0 === strpos( $key, 'directoryweb_phones' ) || 0 === strpos( $key, 'directoryweb_opening_hours' )
-		|| 0 === strpos( $key, 'sourceweb_enrich' ) || in_array( $key, array( 'sourceweb_featured', 'sourceweb_contact_score', 'sourceweb_review', 'sourceweb_import_batch', 'sourceweb_link_checked', 'sourceweb_merged_into', 'directoryweb_state_code', 'directoryweb_district_code', 'directoryweb_verified', 'directoryweb_verified_on', 'directoryweb_unverified', 'directoryweb_reported_closed', 'directoryweb_email_alt', 'directoryweb_website_alt' ), true );
+		|| 0 === strpos( $key, 'sourceweb_enrich' ) || in_array( $key, array( 'sourceweb_featured', 'sourceweb_contact_score', 'sourceweb_review', 'sourceweb_import_batch', 'sourceweb_link_checked', 'sourceweb_merged_into', 'directoryweb_verified', 'directoryweb_verified_on', 'directoryweb_unverified', 'directoryweb_reported_closed', 'directoryweb_email_alt', 'directoryweb_website_alt' ), true );
 }
 
 /**
@@ -147,13 +74,13 @@ function sourceweb_enrich_merge( $from, $into, $rid ) {
 		}
 		$mode = ( function_exists( 'directoryweb_listing_phones' ) && directoryweb_listing_phones( $into ) ) ? 'both' : 'apply';
 		$snap = sourceweb_enrich_snapshot( $into, 'phone' );
-		if ( sourceweb_enrich_write( $into, $row['whatsapp'] ? 'whatsapp' : ( 'Emergency' === $row['label'] ? 'emergency' : 'phone' ), $row['number'], $mode ) ) {
+		if ( sourceweb_enrich_write( $into, $row['whatsapp'] ? 'whatsapp' : 'phone', $row['number'], $mode ) ) {
 			$log( 'phone', $row['number'], $snap, $mode );
 		}
 	}
 	// The other fields: fill what is empty; email and website kept beside the first; list fields add.
 	foreach ( sourceweb_enrich_fields() as $field => $def ) {
-		if ( in_array( $field, array( 'phone', 'whatsapp', 'emergency', 'logo', 'photos', 'place', 'merge_into', 'closed', 'place_id', 'maps_url' ), true ) ) {
+		if ( in_array( $field, array( 'phone', 'whatsapp', 'logo', 'photos', 'merge_into', 'closed', 'place_id', 'maps_url' ), true ) ) {
 			continue;
 		}
 		$value = sourceweb_enrich_current( $from, $field );
@@ -286,7 +213,7 @@ function sourceweb_enrich_unmerge( $from, $u ) {
 /* ---------- REST: what the clean-up pass reads ---------- */
 
 /**
- * GET enrich/cleanup?page=1: published listings with their place codes, own place text and contacts (1,000 a page).
+ * GET enrich/cleanup?page=1: published listings with their own place text and contacts (1,000 a page).
  *
  * @param WP_REST_Request $req Request.
  * @return array
@@ -300,14 +227,11 @@ function sourceweb_enrich_rest_cleanup( WP_REST_Request $req ) {
 	$m     = fn( $id, $k ) => (string) get_post_meta( $id, $k, true );
 	$items = array();
 	foreach ( $ids as $id ) {
-		list( $states, $districts ) = directoryweb_item_codes( $id );
 		$items[] = (array) apply_filters( 'sourceweb_enrich_cleanup_item', array(
 			'id'             => (int) $id,
 			'name'           => html_entity_decode( get_the_title( $id ), ENT_QUOTES ),
 			'url'            => get_permalink( $id ),
-			'states'         => $states,
-			'districts'      => $districts,
-			'pincode'        => $m( $id, 'directoryweb_pincode' ),
+			'postal_code'    => $m( $id, 'directoryweb_pincode' ),
 			'area'           => $m( $id, 'directoryweb_area' ),
 			'city'           => $m( $id, 'sourceweb_place_city' ),
 			'address'        => $m( $id, 'directoryweb_address' ),
@@ -326,13 +250,5 @@ function sourceweb_enrich_rest_cleanup( WP_REST_Request $req ) {
 		), (int) $id ); // filter sourceweb_enrich_cleanup_item( array $item, int $id ): a site adds the values it keeps for its own sources
 	}
 	$out = array( 'items' => $items, 'page' => $page, 'pages' => max( 1, (int) ceil( $total / 1000 ) ), 'total' => $total );
-	if ( 1 === $page && function_exists( 'directoryweb_lgd' ) ) {
-		$lgd          = directoryweb_lgd();
-		$out['places'] = array(
-			'states'    => array_values( array_map( fn( $s ) => array( 'code' => $s->code, 'name' => $s->name ), $lgd['states'] ) ),
-			'districts' => array_values( array_map( fn( $d ) => array( 'code' => $d->code, 'state' => $d->state, 'name' => $d->name ), $lgd['districts'] ) ),
-			'aliases'   => $lgd['aliases'],
-		);
-	}
 	return $out;
 }

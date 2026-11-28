@@ -1,39 +1,209 @@
 {
-  "about": "Shared keyword matcher cases (sourcing restructure, owner 25 Oct 2026). Word mode: Latin words match whole words with a plural (s/es) allowed; a trailing * matches the start of a word; other scripts match as substrings; case and repeated spaces do not matter. Tested in animal-writes-workers (tests/test_matcher.py) and sourceweb-wordpress (plugins/sourceweb-sourcing/tests/run.php, copy in plugins/sourceweb-sourcing/tests/fixtures/). Change both copies together.",
+  "about": "Keyword matcher cases (sourcing restructure, owner 25 Oct 2026; neutral wording). Word mode: Latin words match whole words with a plural (s/es) allowed; a trailing * matches the start of a word; other scripts match as substrings; case and repeated spaces do not matter.",
   "cases": [
-    {"text": "Stray dogs attacked a child", "term": "dog", "word": true, "note": "plural s"},
-    {"text": "The old dogma of the party", "term": "dog", "word": false, "note": "not inside a longer word"},
-    {"text": "when the rains came", "term": "hen", "word": false, "note": "the 'hen' in 'when'"},
-    {"text": "Hens rescued from a truck", "term": "hen", "word": true, "note": "plural, capital letter"},
-    {"text": "Boxes of turtles seized", "term": "box", "word": true, "note": "plural es"},
-    {"text": "A sterilization drive in Pune", "term": "steriliz*", "word": true, "note": "prefix"},
-    {"text": "Sterilised dogs returned", "term": "sterilis*", "word": true, "note": "prefix, British spelling"},
-    {"text": "They desterilize the tools", "term": "steriliz*", "word": false, "note": "prefix must start a word"},
-    {"text": "A sterilization drive in Pune", "term": "sterilis", "word": false, "note": "no * means a whole word"},
-    {"text": "Poaching gangs held", "term": "poach*", "word": true, "note": "prefix"},
-    {"text": "Poaching gangs held", "term": "poach", "word": false, "note": "whole word only"},
-    {"text": "New Animal Birth Control rules notified", "term": "animal birth control", "word": true, "note": "phrase"},
-    {"text": "New Animal  Birth\tControl rules", "term": "animal birth control", "word": true, "note": "repeated spaces in the text"},
-    {"text": "Charged under the PCA ACT", "term": "pca act", "word": true, "note": "case"},
-    {"text": "Swift action by police", "term": "act", "word": false, "note": "not inside 'action'"},
-    {"text": "Two acts were amended", "term": "act", "word": true, "note": "plural"},
-    {"text": "The ABC-programme restarts", "term": "abc", "word": true, "note": "a hyphen is a word boundary"},
-    {"text": "#samplewrites is trending", "term": "#samplewrites", "word": true, "note": "symbol at the start"},
-    {"text": "#samplewrites is trending", "term": "samplewrites", "word": true, "note": "# is not a letter"},
-    {"text": "Notification G.S.R. 864(E) published", "term": "g.s.r. 864", "word": true, "note": "dots kept as written"},
-    {"text": "Petitions filed in the High Court", "term": "petition", "word": true, "note": "plural"},
-    {"text": "The petitioner argued", "term": "petition", "word": false, "note": "longer word"},
-    {"text": "Birdwatching season opens", "term": "bird", "word": false, "note": "compound word"},
-    {"text": "Birds die of heat", "term": "bird", "word": true, "note": "plural"},
-    {"text": "A coward's attack", "term": "cow", "word": false, "note": "longer word"},
-    {"text": "The cat's bowl", "term": "cat", "word": true, "note": "apostrophe ends the word"},
-    {"text": "He catches the ball", "term": "cat", "word": false, "note": "longer word"},
-    {"text": "Veterinary college opens", "term": "Veterinary", "word": true, "note": "term case does not matter"},
-    {"text": "पशु क्रूरता के मामले बढ़े", "term": "पशु क्रूरता", "word": true, "note": "Hindi phrase, substring"},
-    {"text": "आवारा कुत्तों का आतंक", "term": "कुत्त", "word": true, "note": "Hindi stem, substring"},
-    {"text": "Stray dogs attacked", "term": "रेबीज", "word": false, "note": "Hindi term not in text"},
-    {"text": "Stray dogs attacked", "term": "", "word": false, "note": "empty term"},
-    {"text": "Stray dogs attacked", "term": "*", "word": false, "note": "a lone * matches nothing"},
-    {"text": "Stray dogs attacked", "term": "  stray  dog ", "word": true, "note": "spaces in the term are trimmed and folded"}
+    {
+      "text": "Spare grants were allocated",
+      "term": "grant",
+      "word": true,
+      "note": "plural s"
+    },
+    {
+      "text": "The grantee of the fund",
+      "term": "grant",
+      "word": false,
+      "note": "not inside a longer word"
+    },
+    {
+      "text": "when the rains came",
+      "term": "hen",
+      "word": false,
+      "note": "the 'hen' in 'when'"
+    },
+    {
+      "text": "Hens sold at a market",
+      "term": "hen",
+      "word": true,
+      "note": "plural, capital letter"
+    },
+    {
+      "text": "Boxes of books delivered",
+      "term": "box",
+      "word": true,
+      "note": "plural es"
+    },
+    {
+      "text": "An organization drive in Springfield",
+      "term": "organiz*",
+      "word": true,
+      "note": "prefix"
+    },
+    {
+      "text": "Organised grants returned",
+      "term": "organis*",
+      "word": true,
+      "note": "prefix, British spelling"
+    },
+    {
+      "text": "They disorganize the files",
+      "term": "organiz*",
+      "word": false,
+      "note": "prefix must start a word"
+    },
+    {
+      "text": "An organization drive in Springfield",
+      "term": "organis",
+      "word": false,
+      "note": "no * means a whole word"
+    },
+    {
+      "text": "Funding gangs held",
+      "term": "fund*",
+      "word": true,
+      "note": "prefix"
+    },
+    {
+      "text": "Funding gangs held",
+      "term": "fund",
+      "word": false,
+      "note": "whole word only"
+    },
+    {
+      "text": "New School Funding rules notified",
+      "term": "school funding",
+      "word": true,
+      "note": "phrase"
+    },
+    {
+      "text": "New School  Funding\trules",
+      "term": "school funding",
+      "word": true,
+      "note": "repeated spaces in the text"
+    },
+    {
+      "text": "Charged under the ESA ACT",
+      "term": "esa act",
+      "word": true,
+      "note": "case"
+    },
+    {
+      "text": "Swift action by police",
+      "term": "act",
+      "word": false,
+      "note": "not inside 'action'"
+    },
+    {
+      "text": "Two acts were amended",
+      "term": "act",
+      "word": true,
+      "note": "plural"
+    },
+    {
+      "text": "The TT-programme restarts",
+      "term": "tt",
+      "word": true,
+      "note": "a hyphen is a word boundary"
+    },
+    {
+      "text": "#samplesite is trending",
+      "term": "#samplesite",
+      "word": true,
+      "note": "symbol at the start"
+    },
+    {
+      "text": "#samplesite is trending",
+      "term": "samplesite",
+      "word": true,
+      "note": "# is not a letter"
+    },
+    {
+      "text": "Notification Ref. 864(E) published",
+      "term": "ref. 864",
+      "word": true,
+      "note": "dots kept as written"
+    },
+    {
+      "text": "Petitions filed in the High Court",
+      "term": "petition",
+      "word": true,
+      "note": "plural"
+    },
+    {
+      "text": "The petitioner argued",
+      "term": "petition",
+      "word": false,
+      "note": "longer word"
+    },
+    {
+      "text": "Bookworm club opens",
+      "term": "book",
+      "word": false,
+      "note": "compound word"
+    },
+    {
+      "text": "Books sold out",
+      "term": "book",
+      "word": true,
+      "note": "plural"
+    },
+    {
+      "text": "A scoreboard's fault",
+      "term": "score",
+      "word": false,
+      "note": "longer word"
+    },
+    {
+      "text": "The ban's effect",
+      "term": "ban",
+      "word": true,
+      "note": "apostrophe ends the word"
+    },
+    {
+      "text": "A banner flew",
+      "term": "ban",
+      "word": false,
+      "note": "longer word"
+    },
+    {
+      "text": "Library college opens",
+      "term": "Library",
+      "word": true,
+      "note": "term case does not matter"
+    },
+    {
+      "text": "शब्द१ शब्द२ के मामले बढ़े",
+      "term": "शब्द१ शब्द२",
+      "word": true,
+      "note": "non-Latin phrase, substring"
+    },
+    {
+      "text": "शब्दों का आतंक",
+      "term": "शब्द",
+      "word": true,
+      "note": "non-Latin stem, substring"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "शब्द४",
+      "word": false,
+      "note": "non-Latin term not in text"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "",
+      "word": false,
+      "note": "empty term"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "*",
+      "word": false,
+      "note": "a lone * matches nothing"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "  spare  grant ",
+      "word": true,
+      "note": "spaces in the term are trimmed and folded"
+    }
   ]
 }

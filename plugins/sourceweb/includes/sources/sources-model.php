@@ -483,7 +483,7 @@ function sourceweb_src_sources_v2( array $v1, array $relay ) {
 
 /**
  * Does the text contain the keyword? The shared matcher (the workers' sourceweb_workers/matcher.py): Latin words and phrases
- * match whole words with a plural (s/es) allowed, a trailing * matches the start of a word, other scripts (Hindi)
+ * match whole words with a plural (s/es) allowed, a trailing * matches the start of a word, other scripts
  * match as substrings; case and repeated spaces do not matter.
  *
  * @param string $hay  Text.

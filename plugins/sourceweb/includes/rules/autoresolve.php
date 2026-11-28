@@ -6,8 +6,6 @@
  * - When a value is queued for review (sourceweb_enrich_queued) it is decided at once: approved, rejected as no change or
  *   another place, or left for the owner. The row shows its reason ("Auto: ...") in the change log.
  * - POST sourceweb/v1/enrichment/autoresolve {dry, limit} decides the rows already waiting (dry run by default).
- * - A PIN code in a listing's address fills an empty PIN field (so the address schema has postalCode), after every
- *   write to the address and in the sweep.
  * - Never on a claimed or verified listing. Off with the option sourceweb_enrich_autoresolve = 0 or the filter
  *   sourceweb_enrich_autoresolve.
  *
@@ -113,42 +111,6 @@ add_filter(
 );
 
 /**
- * The PIN code in the address, when the PIN field is empty.
- *
- * @param int $lid Listing.
- * @return bool Whether the PIN field was filled.
- */
-function sourceweb_ar_fill_pin( $lid ) {
-	static $busy = false;
-	$lid = (int) $lid;
-	if ( $busy || ! sourceweb_is_type( get_post_type( $lid ), 'listing' ) || sourceweb_enrich_is_protected( $lid ) || '' !== trim( (string) get_post_meta( $lid, 'directoryweb_pincode', true ) ) ) {
-		return false;
-	}
-	$pin = sourceweb_ar_pin( (string) get_post_meta( $lid, 'directoryweb_address', true ) );
-	if ( '' === $pin ) {
-		return false;
-	}
-	$src  = array( array( 'key' => 'listing', 'name' => 'The listing\'s own address', 'url' => '', 'fetched_at' => wp_date( 'Y-m-d' ) ) );
-	$busy = true; // writing the PIN calls sourceweb_enrich_changed again
-	$ok   = sourceweb_enrich_write( $lid, 'pincode', $pin, 'apply', $src );
-	$busy = false;
-	if ( $ok ) {
-		sourceweb_enrich_add_row( $lid, 'pincode', $pin, '', $src, 'high', 'auto-applied', 'autoresolve', 'From the listing\'s own address' );
-	}
-	return (bool) $ok;
-}
-
-// After every write to a listing from the enrichment: its address may now hold a PIN the field lacks.
-add_action(
-	'sourceweb_enrich_changed',
-	function ( $lid ) {
-		if ( sourceweb_ar_on() ) {
-			sourceweb_ar_fill_pin( (int) $lid );
-		}
-	}
-);
-
-/**
  * Decide the rows already waiting.
  *
  * @param WP_REST_Request $req dry (default true), limit (default 300, at most 1000).
@@ -159,7 +121,7 @@ function sourceweb_ar_rest_sweep( WP_REST_Request $req ) {
 	$dry   = ! ( false === $req->get_param( 'dry' ) || 'false' === $req->get_param( 'dry' ) || '0' === (string) $req->get_param( 'dry' ) );
 	$limit = max( 1, min( 1000, (int) ( $req->get_param( 'limit' ) ? $req->get_param( 'limit' ) : 300 ) ) );
 	$t     = sourceweb_enrich_table();
-	$ids   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE status = 'pending' AND field NOT IN ( 'closed', 'merge_into', 'place' ) ORDER BY id ASC LIMIT %d", $t, $limit ) ) ); // phpcs:ignore WordPress.DB
+	$ids   = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE status = 'pending' AND field NOT IN ( 'closed', 'merge_into' ) ORDER BY id ASC LIMIT %d", $t, $limit ) ) ); // phpcs:ignore WordPress.DB
 	$count = array();
 	$seen  = array();
 	foreach ( $ids as $id ) {
@@ -172,13 +134,6 @@ function sourceweb_ar_rest_sweep( WP_REST_Request $req ) {
 
 		$seen[ $d['act'] ][] = $id;
 	}
-	$pins = 0;
-	if ( ! $dry && '' !== sourceweb_type( 'listing' ) ) {
-		$is_l = sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) );
-		foreach ( (array) $wpdb->get_col( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} a ON a.post_id = p.ID AND a.meta_key = 'directoryweb_address' LEFT JOIN {$wpdb->postmeta} c ON c.post_id = p.ID AND c.meta_key = 'directoryweb_pincode' WHERE {$is_l} AND p.post_status IN ( 'publish', 'pending' ) AND ( c.meta_value IS NULL OR c.meta_value = '' ) AND a.meta_value REGEXP '[1-9][0-9]{2} ?[0-9]{3}' LIMIT 500" ) as $lid ) { // phpcs:ignore WordPress.DB
-			$pins += sourceweb_ar_fill_pin( (int) $lid ) ? 1 : 0;
-		}
-	}
 	ksort( $count );
 	return rest_ensure_response(
 		array(
@@ -188,7 +143,6 @@ function sourceweb_ar_rest_sweep( WP_REST_Request $req ) {
 			'approve'   => count( $seen['approve'] ?? array() ),
 			'reject'    => count( $seen['reject'] ?? array() ),
 			'leave'     => count( $seen['leave'] ?? array() ),
-			'pins'      => $pins,
 		)
 	);
 }
@@ -474,7 +428,7 @@ add_action(
 /* ---------- Enrichment review: edit a waiting value, or delete it ---------- */
 
 /** Fields whose waiting value is not plain text, so it is not edited by hand here. */
-const SOURCEWEB_AR_NOT_EDITABLE = array( 'logo', 'photos', 'hours', 'services', 'place', 'merge_into', 'closed', 'animals', 'areas_served' );
+const SOURCEWEB_AR_NOT_EDITABLE = array( 'logo', 'photos', 'hours', 'services', 'merge_into', 'closed' );
 
 /**
  * Change what a waiting value says (the person checking it corrects a typo, then applies it).
@@ -491,7 +445,7 @@ function sourceweb_ar_value_edit( $id, $value ) {
 	}
 	$f   = (string) $r['field'];
 	$new = trim( (string) $value );
-	if ( in_array( $f, array( 'website', 'facebook', 'instagram', 'x', 'linkedin', 'youtube', 'donate_url', 'adopt_url' ), true ) ) {
+	if ( in_array( $f, array( 'website', 'facebook', 'instagram', 'x', 'linkedin', 'youtube' ), true ) ) {
 		$new = esc_url_raw( $new );
 	} elseif ( 'email' === $f ) {
 		$new = sanitize_email( $new );

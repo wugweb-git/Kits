@@ -229,15 +229,19 @@ $log = get_option( 'sourceweb_sourcing_log' );
 t( is_array( $log ) && count( $log ) === 2, 'each change is in the change log' );
 
 // 4. Keyword lists.
-t( array( 'Include', 'Exclude' ) === sourceweb_scr_kw_lists_save( array( 'strong' => "dog\ncat\ndog", 'exclude' => 'vacancy', 'animal' => '' ) ), 'lists that changed are named; duplicates and empty lines go' );
+t( array( 'Include', 'Exclude' ) === sourceweb_scr_kw_lists_save( array( 'strong' => "grant\nfund\ngrant", 'exclude' => 'vacancy' ) ), 'lists that changed are named; duplicates and empty lines go' );
 $rel = get_option( SOURCEWEB_REL_OPTION );
-t( array( 'dog', 'cat' ) === $rel['strong'] && array( 'vacancy' ) === $rel['exclude'], 'the lists are stored as clean arrays' );
+t( array( 'grant', 'fund' ) === $rel['strong'] && array( 'vacancy' ) === $rel['exclude'], 'the lists are stored as clean arrays' );
 t( true === $rel['enabled'] && true === $rel['gnews_allow_only'], 'saving lists keeps the switches' );
-t( array() === sourceweb_scr_kw_lists_save( array( 'strong' => "dog\ncat" ) ), 'the same list again changes nothing' );
-t( array( 'Include' ) === sourceweb_scr_kw_lists_save( array( 'strong' => "cat\ndog" ) ), 'a list in a new order is a change' );
-$v = sourceweb_relevance_verdict( 'A stray dog was rescued' );
+t( array() === sourceweb_scr_kw_lists_save( array( 'strong' => "grant\nfund" ) ), 'the same list again changes nothing' );
+t( array( 'Include' ) === sourceweb_scr_kw_lists_save( array( 'strong' => "fund\ngrant" ) ), 'a list in a new order is a change' );
+$v = sourceweb_relevance_verdict( 'A new grant was announced' );
 t( true === $v[0], 'the verdict reads the saved lists' );
-t( false === sourceweb_relevance_verdict( 'Dog vacancy at the shelter' )[0], 'an Exclude word refuses' );
+t( false === sourceweb_relevance_verdict( 'Grant vacancy at the office' )[0], 'an Exclude word refuses' );
+sourceweb_scr_kw_lists_save( array( 'context' => 'school' ) );
+t( false === sourceweb_relevance_verdict( 'A new grant was announced' )[0] && true === sourceweb_relevance_verdict( 'A new school grant was announced' )[0], 'with Context words, an Include word needs one of them too' );
+sourceweb_scr_kw_lists_save( array( 'context' => '' ) );
+t( true === sourceweb_relevance_verdict( 'A new grant was announced' )[0] && false === sourceweb_relevance_verdict( 'Nothing to see' )[0], 'with no Context words, an Include word is enough; no Include word never keeps an item' );
 
 // 5. Press settings.
 t( true === sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '14', 'queries' => "a\nb" ), false ), 'press settings save' );
@@ -258,13 +262,13 @@ $posted = array(
 	array( 'pos' => '2', 'orig' => '1', 'op' => 'always', 'field' => '', 'value' => '', 'place' => 'sourceweb_news' ),
 	array( 'pos' => '1', 'orig' => '0', 'op' => 'keep', 'field' => 'type', 'value' => 'attack', 'place' => 'gallery', 'keep' => array( 'eq', 'type', 'evil' ) ),
 	array( 'pos' => '3', 'orig' => '', 'op' => 'always', 'field' => '', 'value' => '', 'place' => '' ),
-	array( 'pos' => '4', 'orig' => '', 'op' => 'contains', 'field' => 'title', 'value' => 'puppy', 'place' => 'gallery' ),
+	array( 'pos' => '4', 'orig' => '', 'op' => 'contains', 'field' => 'title', 'value' => 'garden', 'place' => 'gallery' ),
 	array( 'pos' => '5', 'orig' => '1', 'op' => 'always', 'field' => '', 'value' => '', 'place' => 'sourceweb_news', 'remove' => '1' ),
 );
 $rows = sourceweb_scr_routes_from_post( $posted, $stored );
 t( 3 === count( $rows ), 'a blank row and a removed row are left out' );
 t( 'gallery' === $rows[0]['place'] && $stored[0]['when'] === $rows[0]['keep'], 'a kept test comes from the stored route, not from the post' );
-t( 'sourceweb_news' === $rows[1]['place'] && 'puppy' === $rows[2]['value'], 'rows follow their order numbers' );
+t( 'sourceweb_news' === $rows[1]['place'] && 'garden' === $rows[2]['value'], 'rows follow their order numbers' );
 list( $routes, $notes ) = sourceweb_routes_from_rows( $rows, sourceweb_places() );
 t( ! $notes && 3 === count( $routes ) && $stored[0]['when'] === $routes[0]['when'], 'the rows make routes' );
 $none = sourceweb_scr_routes_from_post( array( array( 'op' => 'keep', 'orig' => '9', 'place' => 'gallery' ) ), $stored );

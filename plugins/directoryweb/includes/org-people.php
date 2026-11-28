@@ -263,9 +263,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 /* ---------- WP Admin: the Volunteers box on a listing (read-only) ---------- */
 
 add_action(
-	'add_meta_boxes_aw_listing',
+	'add_meta_boxes_directoryweb_listing',
 	function () {
-		if ( current_user_can( 'edit_aw_volunteers' ) ) {
+		if ( current_user_can( 'edit_directoryweb_volunteers' ) ) {
 			add_meta_box( 'directoryweb_org_people', 'Volunteers', 'directoryweb_org_people_box', 'directoryweb_listing', 'normal', 'low' );
 		}
 	}
@@ -320,8 +320,8 @@ function directoryweb_org_search_public() {
 	}
 	wp_send_json_success( $out );
 }
-add_action( 'wp_ajax_nopriv_aw_org_search', 'directoryweb_org_search_public' );
-add_action( 'wp_ajax_aw_org_search', 'directoryweb_org_search_public' );
+add_action( 'wp_ajax_nopriv_directoryweb_org_search', 'directoryweb_org_search_public' );
+add_action( 'wp_ajax_directoryweb_org_search', 'directoryweb_org_search_public' );
 
 /** A picked organisation: the published listing's ID, or 0. */
 function directoryweb_org_listing_ok( $id ) {
