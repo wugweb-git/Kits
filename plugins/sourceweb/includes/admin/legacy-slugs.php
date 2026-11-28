@@ -68,4 +68,5 @@ if ( ! function_exists( 'sourceweb_legacy_redirect' ) ) {
 		}
 	}
 	add_action( 'admin_init', 'sourceweb_legacy_redirect', 1 );
+	add_action( 'admin_page_access_denied', 'sourceweb_legacy_redirect', 1 ); // WordPress checks page access before admin_init: an old slug is denied first, so catch it here too
 }

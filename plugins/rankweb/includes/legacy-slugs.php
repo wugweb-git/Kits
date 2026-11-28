@@ -70,4 +70,5 @@ if ( ! function_exists( 'rankweb_legacy_redirect' ) ) {
 		}
 	}
 	add_action( 'admin_init', 'rankweb_legacy_redirect', 1 );
+	add_action( 'admin_page_access_denied', 'rankweb_legacy_redirect', 1 ); // WordPress checks page access before admin_init: an old slug is denied first, so catch it here too
 }
