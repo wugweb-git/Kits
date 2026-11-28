@@ -524,8 +524,7 @@ function mailweb_render_logs_screen(): void {
 	}
 	$logs = mailweb_logs_list( 50 );
 	$fb   = mailweb_smtp_fallback_settings();
-	echo '<div class="wrap">';
-	echo '<h1>' . esc_html__( 'MailWeb: Email Logs', 'mailweb' ) . '</h1>';
+	mailweb_native_open( __( 'MailWeb email logs', 'mailweb' ), 'logs' );
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result flag only, nothing is changed.
 	if ( isset( $_GET['mailweb_resent'] ) ) {
 		$ok = '1' === sanitize_text_field( wp_unslash( $_GET['mailweb_resent'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- needed here and bounded; see the surrounding code.

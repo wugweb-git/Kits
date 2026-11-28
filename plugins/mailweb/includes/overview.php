@@ -230,7 +230,7 @@ add_action(
 	'wp_dashboard_setup',
 	function () {
 		if ( current_user_can( MAILWEB_CAP ) ) {
-			wp_add_dashboard_widget( 'mailweb_widget', __( 'Mail', 'mailweb' ), 'mailweb_overview_widget' );
+			wp_add_dashboard_widget( 'mailweb_widget', __( 'MailWeb', 'mailweb' ), 'mailweb_overview_widget' );
 		}
 	}
 );
