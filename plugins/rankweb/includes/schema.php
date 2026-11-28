@@ -1314,6 +1314,9 @@ add_filter(
 				$data['WebPage'] = array_merge( $data['WebPage'], array( '@type' => 'AboutPage', 'mainEntity' => $node['mainEntity'] ) ); // Rank Math's page, as an About page
 				continue;
 			}
+			if ( 'BreadcrumbList' === ( $node['@type'] ?? '' ) && ! empty( $data['BreadcrumbList'] ) ) {
+				continue; // Rank Math's own trail is already in the graph (same @id): one BreadcrumbList per page.
+			}
 			$data[ 'aw_node_' . $i ] = $node;
 		}
 		$faq = function_exists( 'rankweb_faq_schema' ) ? rankweb_faq_schema() : null; // parsed from the page's own FAQ accordion (the earlier Core plugin faq.php)

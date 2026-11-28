@@ -26,9 +26,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( function_exists( 'rankweb_breadcrumbs' ) ) {
-	return; // Loaded already from another path: one trail per page.
+if ( defined( 'RANKWEB_BREADCRUMBS_RENDER_LOADED' ) ) {
+	return; // Loaded already from another path: one trail per page. (A function_exists() check here is always true: PHP defines this file's functions when it compiles the file, before this line runs.)
 }
+define( 'RANKWEB_BREADCRUMBS_RENDER_LOADED', true );
 
 /**
  * The trail for the current page: list of [name, url]; the last entry is the page itself. Empty when there is none.

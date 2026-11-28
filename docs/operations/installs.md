@@ -8,7 +8,8 @@ Sites that do not update from the registry feed (the Update URI), so installs ar
 | musiclinkd.com | RankWeb | 2.5.6 | not installed | d9176f0 | 4bee9f718f52ea0f | 28 Nov 2026 | active, Rank Math stays the page-head owner |
 | test.wugweb.com | InsightWeb | 1.4.4 | 1.1.1 | d9176f0 | eb568414943d7b4d | 28 Nov 2026 | active |
 | test.wugweb.com | RankWeb | 2.5.6 | 2.3.6 | d9176f0 | 4bee9f718f52ea0f | 28 Nov 2026 | active, Rank Math stays the page-head owner |
-| ikanhealth.in | InsightWeb 1.4.4, RankWeb 2.5.6 | n/a | n/a | n/a | n/a | n/a | uploaded and activated by hand in wp-admin, 28 Nov 2026 (InsightWeb will be re-uploaded once its tenant-neutral wording lands) |
+| ikanhealth.in | InsightWeb | 1.4.4 | not installed | d9176f0 | eb568414943d7b4d | 28 Nov 2026 | active; to be re-uploaded once its tenant-neutral wording lands |
+| ikanhealth.in | RankWeb | 2.5.6 | not installed | d9176f0 | 4bee9f718f52ea0f | 28 Nov 2026 | active, Rank Math stays the page-head owner |
 | staging.animalwrites.in | all seven plugins, theme 2.2.2, Animal Writes site layers | see commit | production copy | 0e04f70 and later | n/a | 28 Nov 2026 | staging only; not production |
 
 ## Other Kits plugins already on test.wugweb.com (older, inactive, not touched)

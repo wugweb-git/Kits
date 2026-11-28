@@ -1,5 +1,5 @@
 /* Kits primitives (Phase 11 B.2): one component per role. Values come from tokens only:
-   v4.2 (--s-*, --r-*/--radius-*, --fluid-*, --opacity-*) and the semantic --kit-* tokens a child theme overrides.
+   v4.2 (--s-*, --r-*, --radius-*, --fluid-*, --opacity-*) and the semantic --kit-* tokens a child theme overrides.
    Rules for every interactive primitive: visible focus ring (--kit-focus-width), hover only where hover exists,
    disabled = --opacity-disabled + aria-disabled, targets at least --kit-size-target, reduced motion = opacity only. */
 
