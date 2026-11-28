@@ -201,7 +201,25 @@ add_action(
 		if ( ! $tabs ) {
 			return;
 		}
-		$tabs = rankweb_more_tab( $tabs, $is_more );
+		// Five main screens stay as tabs; the working tools (links, images, CSV, redirects, transport, WebP) are one Tools tab.
+		$main     = array( RANKWEB_SEO_MENU, 'rankweb-insights', 'rankweb-modules', 'rankweb-faq', 'rankweb-settings' );
+		$kept     = array();
+		$in_tools = false;
+		foreach ( $tabs as $t ) {
+			if ( in_array( $t['slug'], $main, true ) ) {
+				$kept[] = $t;
+			} elseif ( ! empty( $t['current'] ) ) {
+				$in_tools = true;
+			}
+		}
+		$tools_tab = array(
+			'slug'    => 'rankweb-tools',
+			'label'   => __( 'Tools', 'rankweb' ),
+			'url'     => admin_url( 'admin.php?page=' . RANKWEB_SEO_MENU . '#rankweb-tools' ),
+			'current' => $in_tools,
+		);
+		array_splice( $kept, min( 4, count( $kept ) ), 0, array( $tools_tab ) );
+		$tabs = rankweb_more_tab( $kept, $is_more );
 		echo '<style>.rankweb-tabs .nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf}.rankweb-tabs .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}.rankweb-tabs .nav-tab:hover,.rankweb-tabs .nav-tab:focus{background:none;color:#141414}.rankweb-tabs .nav-tab-active,.rankweb-tabs .nav-tab-active:hover,.rankweb-tabs .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}</style>';
 		echo '<div class="wrap rankweb-tabs"><nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Screens', 'rankweb' ) . '">';
 		foreach ( $tabs as $t ) {

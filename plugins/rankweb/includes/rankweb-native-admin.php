@@ -136,7 +136,7 @@ function rankweb_native_overview(): void {
 	if ( function_exists( 'rankweb_ui_tools' ) ) {
 		$tools = rankweb_ui_tools();
 		if ( $tools ) {
-			echo '<h2>' . esc_html__( 'Tools', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
+			echo '<h2 id="rankweb-tools">' . esc_html__( 'Tools', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
 			foreach ( $tools as $tool ) {
 				echo '<tr><th scope="row" style="width:240px"><a href="' . esc_url( $tool['url'] ) . '">' . esc_html( $tool['label'] ) . '</a></th><td>' . esc_html( $tool['desc'] ) . '</td></tr>';
 			}
