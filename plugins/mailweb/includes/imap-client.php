@@ -288,7 +288,7 @@ final class Mailweb_Imap_Client {
 				}
 				$st = strtoupper( $m[1] );
 				if ( 'OK' !== $st ) {
-					throw new Mailweb_Imap_Exception( 'The mail server said: ' . ( '' !== $m[2] ? preg_replace( '/[^\x20-\x7e]/', '', $m[2] ) : $st ) );
+					throw new Mailweb_Imap_Exception( esc_html( 'The mail server said: ' . ( '' !== $m[2] ? preg_replace( '/[^\x20-\x7e]/', '', $m[2] ) : $st ) ) );
 				}
 				return array( 'status' => $st, 'text' => $m[2], 'untagged' => $untagged );
 			}

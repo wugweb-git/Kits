@@ -217,8 +217,8 @@ function rankweb_redirect_native_list( array $q ): array {
 	$dir     = 'asc' === strtolower( (string) ( $q['order'] ?? 'desc' ) ) ? 'ASC' : 'DESC';
 	$clause  = implode( ' AND ', $where );
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- $clause is built from the fixed fragments above (each value is a placeholder), $dir is ASC or DESC, the column is a %i.
-	$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$clause}", array_merge( array( $table ), $args ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table
-	$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$clause} ORDER BY %i {$dir}, id DESC LIMIT %d OFFSET %d", array_merge( array( $table ), $args, array( $orderby, $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table
+	$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$clause}", array_merge( array( $table ), $args ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- RankWeb's own table
+	$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$clause} ORDER BY %i {$dir}, id DESC LIMIT %d OFFSET %d", array_merge( array( $table ), $args, array( $orderby, $per_page, ( $page - 1 ) * $per_page ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter -- RankWeb's own table
 	// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 	return array(
 		'items' => array_map( 'rankweb_redirect_native_shape', $rows ),
@@ -540,7 +540,7 @@ function rankweb_redirect_send( array $res ): void {
 		wp_die(
 			esc_html( 451 === $code ? __( 'This page is not available for legal reasons.', 'rankweb' ) : __( 'This page is gone.', 'rankweb' ) ),
 			esc_html( 451 === $code ? __( 'Unavailable for legal reasons', 'rankweb' ) : __( 'Gone', 'rankweb' ) ),
-			array( 'response' => $code )
+			array( 'response' => (int) $code )
 		);
 	}
 	if ( $res['external'] ) {

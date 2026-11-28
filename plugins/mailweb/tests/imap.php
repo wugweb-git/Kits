@@ -44,6 +44,9 @@ function absint( $n ) {
 	return abs( (int) $n );
 }
 function add_action() {}
+function esc_html( $s ) {
+	return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' );
+}
 function mailweb_decrypt( $s ) {
 	return (string) $s;
 }
