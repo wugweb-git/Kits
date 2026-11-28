@@ -118,7 +118,7 @@ unset( $sourceweb_review_hook );
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( SOURCEWEB_SRC_MENU, 'To review', 'To review' . ( function_exists( 'kits_menu_count' ) ? kits_menu_count( sourceweb_review_count() ) : '' ), SOURCEWEB_REVIEW_CAP, 'aw-review', 'sourceweb_review_page' );
+		add_submenu_page( SOURCEWEB_SRC_MENU, 'To review', 'To review' . ( function_exists( 'kits_menu_count' ) ? kits_menu_count( sourceweb_review_count() ) : '' ), SOURCEWEB_REVIEW_CAP, 'sourceweb-review', 'sourceweb_review_page' );
 	},
 	10 // after the menu and its Overview (admin-menu.php, 9)
 );
@@ -231,7 +231,7 @@ add_action(
 			wp_die( 'Not allowed.', 403 );
 		}
 		sourceweb_review_apply( array( $id ), $action );
-		$back = wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=aw-review' );
+		$back = wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=sourceweb-review' );
 		wp_safe_redirect( add_query_arg( 'aw_reviewed', 1, $back ) );
 		exit;
 	}

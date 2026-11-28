@@ -388,7 +388,7 @@ function kits_media_webp_undo( $id ) {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( 'upload.php', 'Make WebP', 'Make WebP', 'manage_options', 'aw-media-webp', 'kits_media_webp_screen' );
+		add_submenu_page( 'upload.php', 'Make WebP', 'Make WebP', 'manage_options', 'kits-media-webp', 'kits_media_webp_screen' );
 	}
 );
 
@@ -400,7 +400,7 @@ add_action(
 		}
 		check_admin_referer( 'aw_media_webp' );
 		$do   = sanitize_text_field( wp_unslash( $_POST['do'] ?? '' ) );
-		$args = array( 'page' => 'aw-media-webp' );
+		$args = array( 'page' => 'kits-media-webp' );
 		if ( 'batch' === $do ) {
 			if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/webp' ) ) ) {
 				$args['aw_mw_off'] = 1;
@@ -435,7 +435,7 @@ add_action(
 add_filter(
 	'kits_frame_extra_screens',
 	function ( $screens ) {
-		$screens['aw-media-webp'] = array( 'manage_options', 'kits-tools' );
+		$screens['kits-media-webp'] = array( 'manage_options', 'kits-tools' );
 		return $screens;
 	}
 );
@@ -445,7 +445,7 @@ function kits_media_webp_screen() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	kits_frame_screen( 'aw-media-webp', 'Make WebP', 'kits_media_webp_body' );
+	kits_frame_screen( 'kits-media-webp', 'Make WebP', 'kits_media_webp_body' );
 }
 
 /** What the Make WebP screen prints inside the frame. */
@@ -522,7 +522,7 @@ function kits_media_webp_body(): void {
 		);
 	}
 	kits_simple_table(
-		'aw-media-webp',
+		'kits-media-webp',
 		array(
 			'image'  => 'Image',
 			'sizes'  => 'Old sizes kept',

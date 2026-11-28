@@ -99,6 +99,7 @@ if ( file_exists( KITS_CORE_DIR . 'includes/more-products.php' ) ) { // More fro
 require_once KITS_CORE_DIR . 'includes/header-footer-scripts.php'; // Header and Footer Custom Scripts & Pixels (WPCode/Insert Headers benchmark).
 require_once KITS_CORE_DIR . 'includes/admin-screens.php';
 require_once KITS_CORE_DIR . 'includes/admin-menu.php';
+require_once KITS_CORE_DIR . 'includes/legacy-slugs.php'; // the old aw-* page slugs (28 Nov 2026)
 require_once KITS_CORE_DIR . 'includes/admin-fold.php';
 require_once KITS_CORE_DIR . 'includes/blocks-dynamic.php';
 require_once KITS_CORE_DIR . 'includes/admin-bar-products.php'; // The Wugweb menu in the admin bar.

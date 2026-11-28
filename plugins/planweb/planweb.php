@@ -62,6 +62,7 @@ require_once PLANWEB_DIR . 'includes/store.php';
 require_once PLANWEB_DIR . 'includes/import.php';
 require_once PLANWEB_DIR . 'includes/admin-table.php';
 require_once PLANWEB_DIR . 'includes/admin.php';
+require_once PLANWEB_DIR . 'includes/legacy-slugs.php'; // the old aw-dates address (28 Nov 2026)
 require_once PLANWEB_DIR . 'includes/help-tab.php';
 require_once PLANWEB_DIR . 'includes/plugin-info.php';
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).

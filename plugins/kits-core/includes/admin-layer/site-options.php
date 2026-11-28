@@ -87,16 +87,16 @@ add_action(
 				'show_in_rest'      => false,
 			)
 		);
-		add_settings_section( 'aw_modules_forms', 'Forms and sample listings', 'kits_site_options_intro', 'aw-modules' );
-		add_settings_field( 'aw_ff_send_email', 'Emails from forms', 'kits_site_options_send_email', 'aw-modules', 'aw_modules_forms', array( 'label_for' => 'aw_ff_send_email' ) );
-		add_settings_field( 'aw_nl_ff_form_full', 'Full newsletter form', 'kits_site_options_form_full', 'aw-modules', 'aw_modules_forms', array( 'label_for' => 'aw_nl_ff_form_full' ) );
-		add_settings_field( 'aw_sample_listing_ids', 'Sample listings', 'kits_site_options_samples', 'aw-modules', 'aw_modules_forms', array( 'label_for' => 'aw_sample_listing_ids' ) );
-		add_settings_section( 'aw_modules_lists', 'Directory and Library lists', 'kits_site_options_lists_intro', 'aw-modules' );
-		add_settings_field( 'aw_district_helplines', 'District helplines', 'kits_site_options_helplines', 'aw-modules', 'aw_modules_lists', array( 'label_for' => 'aw_district_helplines' ) );
-		add_settings_field( 'aw_issuer_short', 'Issuer short names', 'kits_site_options_short', 'aw-modules', 'aw_modules_lists', array( 'label_for' => 'aw_issuer_short' ) );
-		add_settings_section( 'aw_modules_follow', 'Follow us accounts', 'kits_site_options_follow_intro', 'aw-modules' );
+		add_settings_section( 'aw_modules_forms', 'Forms and sample listings', 'kits_site_options_intro', 'kits-modules' );
+		add_settings_field( 'aw_ff_send_email', 'Emails from forms', 'kits_site_options_send_email', 'kits-modules', 'aw_modules_forms', array( 'label_for' => 'aw_ff_send_email' ) );
+		add_settings_field( 'aw_nl_ff_form_full', 'Full newsletter form', 'kits_site_options_form_full', 'kits-modules', 'aw_modules_forms', array( 'label_for' => 'aw_nl_ff_form_full' ) );
+		add_settings_field( 'aw_sample_listing_ids', 'Sample listings', 'kits_site_options_samples', 'kits-modules', 'aw_modules_forms', array( 'label_for' => 'aw_sample_listing_ids' ) );
+		add_settings_section( 'aw_modules_lists', 'Directory and Library lists', 'kits_site_options_lists_intro', 'kits-modules' );
+		add_settings_field( 'aw_district_helplines', 'District helplines', 'kits_site_options_helplines', 'kits-modules', 'aw_modules_lists', array( 'label_for' => 'aw_district_helplines' ) );
+		add_settings_field( 'aw_issuer_short', 'Issuer short names', 'kits_site_options_short', 'kits-modules', 'aw_modules_lists', array( 'label_for' => 'aw_issuer_short' ) );
+		add_settings_section( 'aw_modules_follow', 'Follow us accounts', 'kits_site_options_follow_intro', 'kits-modules' );
 		foreach ( KITS_FOLLOW_EXTRA as $opt_name => $opt_row ) {
-			add_settings_field( $opt_name, $opt_row[0], 'kits_site_options_follow_url', 'aw-modules', 'aw_modules_follow', array( 'label_for' => $opt_name ) );
+			add_settings_field( $opt_name, $opt_row[0], 'kits_site_options_follow_url', 'kits-modules', 'aw_modules_follow', array( 'label_for' => $opt_name ) );
 		}
 	}
 );
@@ -395,18 +395,18 @@ function kits_site_reset_button( string $section ): void {
 function kits_modules_sections(): void {
 	global $wp_settings_sections, $wp_settings_fields;
 	$resets = kits_site_reset_sections();
-	foreach ( (array) ( $wp_settings_sections['aw-modules'] ?? array() ) as $section ) {
+	foreach ( (array) ( $wp_settings_sections['kits-modules'] ?? array() ) as $section ) {
 		if ( '' !== (string) $section['title'] ) {
 			echo '<h2>' . esc_html( (string) $section['title'] ) . "</h2>\n";
 		}
 		if ( $section['callback'] ) {
 			call_user_func( $section['callback'], $section );
 		}
-		if ( empty( $wp_settings_fields['aw-modules'][ $section['id'] ] ) ) {
+		if ( empty( $wp_settings_fields['kits-modules'][ $section['id'] ] ) ) {
 			continue;
 		}
 		echo '<table class="form-table" role="presentation">';
-		do_settings_fields( 'aw-modules', $section['id'] );
+		do_settings_fields( 'kits-modules', $section['id'] );
 		echo '</table>';
 		if ( isset( $resets[ $section['id'] ] ) ) {
 			kits_site_reset_button( (string) $section['id'] );
@@ -418,7 +418,7 @@ function kits_modules_sections(): void {
 function kits_modules_reset_forms(): void {
 	global $wp_settings_sections;
 	foreach ( array_keys( kits_site_reset_sections() ) as $id ) {
-		if ( isset( $wp_settings_sections['aw-modules'][ $id ] ) ) {
+		if ( isset( $wp_settings_sections['kits-modules'][ $id ] ) ) {
 			kits_site_reset_form( (string) $id );
 		}
 	}
@@ -443,7 +443,7 @@ add_action(
 		add_settings_error( 'general', 'settings_updated', 'Defaults restored.', 'success' );
 		set_transient( 'settings_errors', get_settings_errors(), 30 ); // as options.php does, for settings_errors() on the screen.
 		$back = wp_get_referer();
-		$back = $back ? $back : admin_url( 'admin.php?page=aw-modules' );
+		$back = $back ? $back : admin_url( 'admin.php?page=kits-modules' );
 		$args = array( 'settings-updated' => 'true' );
 		if ( false !== strpos( $back, 'page=kits-settings' ) ) {
 			$args['kits_section'] = 'cdn'; // Kits → Settings opens the section again.

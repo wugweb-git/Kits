@@ -284,7 +284,7 @@ function rankweb_dashboard_payload(): array {
 		'dist'   => rankweb_dist( (array) ( $f['by'] ?? array() ) ),
 	);
 	$q       = (array) ( $c['faq'] ?? array() );
-	$faq_url = add_query_arg( 'page', 'aw-faq', admin_url( 'admin.php' ) );
+	$faq_url = add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) );
 	$tiles[] = array(
 		'key'    => 'faq',
 		'label'  => __( 'Pages with an FAQ', 'rankweb' ),
@@ -329,7 +329,7 @@ function rankweb_dashboard_payload(): array {
 			'sub'    => $la['at'] ? sprintf( __( 'orphans; %s items have a finding', 'rankweb' ), $num( $la['flagged'] ) ) : __( 'The first audit runs within a day', 'rankweb' ),
 			/* translators: %s: number of items. */
 			'detail' => $la['at'] ? array( sprintf( __( '%s items with an anchor mix over a limit', 'rankweb' ), $num( $la['anchor_warn'] ) ) ) : array(),
-			'href'   => add_query_arg( 'page', 'aw-links', admin_url( 'admin.php' ) ),
+			'href'   => add_query_arg( 'page', 'rankweb-links', admin_url( 'admin.php' ) ),
 			'tone'   => $la['flagged'] ? 'warn' : '',
 		);
 	}

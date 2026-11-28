@@ -242,7 +242,7 @@ function rankweb_anchor_screen(): void {
 	$per    = 25;
 	$labels = rankweb_anchor_labels();
 	$limits = rankweb_anchor_limits();
-	$base   = add_query_arg( 'view', 'anchors', admin_url( 'admin.php?page=aw-links' ) );
+	$base   = add_query_arg( 'view', 'anchors', admin_url( 'admin.php?page=rankweb-links' ) );
 	$data   = rankweb_anchor_page( $warn, $paged, $per );
 	/* translators: 1: limit for exact match in percent, 2: limit for any other type in percent, 3: fewest links. */
 	echo '<p>' . esc_html( sprintf( __( 'The share of each anchor type among the links to an item. A warning shows when exact match is over %1$s%% or another type is over %2$s%% (only for items with %3$s links or more). Change the limits under RankWeb → Settings → Internal links.', 'rankweb' ), number_format_i18n( $limits['exact_max'] ), number_format_i18n( $limits['type_max'] ), number_format_i18n( $limits['min_links'] ) ) ) . '</p>';

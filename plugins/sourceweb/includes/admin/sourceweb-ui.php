@@ -3,14 +3,14 @@
  * SourceWeb's screens on the Kits admin shell.
  *
  * Addresses:
- *   admin.php?page=sourceweb              Dashboard          (manage_sourceweb)
- *   admin.php?page=aw-review                     To review          (manage_sourceweb)
- *   admin.php?page=aw-enrich-review              Enrichment review  (manage_sourceweb)
+ *   admin.php?page=sourceweb                            Dashboard          (manage_sourceweb)
+ *   admin.php?page=sourceweb-review                     To review          (manage_sourceweb)
+ *   admin.php?page=sourceweb-enrich-review              Enrichment review  (manage_sourceweb)
  *   admin.php?page=sourceweb-sourcing                   Sources            (manage_options; &edit=<host|new>, &view=feeds,
- *                                                &feed=<id|new>: the feed form, sourceweb_feed_parts())
+ *                                                          &feed=<id|new>: the feed form, sourceweb_feed_parts())
  *   admin.php?page=sourceweb-sourcing&tab=keywords      Keywords           (manage_options; &edit=<id|new>, &kw=suggestions)
  *   admin.php?page=sourceweb-sourcing&tab=rules         Rules              (manage_options; &part=sections|summary|enrich, &edit=<type>,
- *                                                &tagrule=<tag|new>, &field=<key>)
+ *                                                          &tagrule=<tag|new>, &field=<key>)
  *   admin.php?page=sourceweb-sourcing&tab=ai            AI models          (manage_options; &edit=<key id|new>, &overview=1)
  *   admin.php?page=sourceweb-sourcing&tab=workers       Workers            (manage_options; &edit=<id|new>, &runs=<id>)
  *   admin.php?page=sourceweb-sourcing&tab=rejected      Rejected           (manage_options; read-only)
@@ -45,8 +45,8 @@ function sourceweb_ui_wanted(): string {
 	}
 	return array(
 		SOURCEWEB_SRC_MENU        => 'dashboard',
-		'aw-review'        => 'review',
-		'aw-enrich-review' => 'enrichment',
+		'sourceweb-review'        => 'review',
+		'sourceweb-enrich-review' => 'enrichment',
 	)[ $page ] ?? '';
 }
 
@@ -90,8 +90,8 @@ function sourceweb_ui_ready( ?bool $set = null ): bool {
 function sourceweb_ui_url( string $screen ): string {
 	$q = array(
 		'dashboard'  => array( 'page' => SOURCEWEB_SRC_MENU ),
-		'review'     => array( 'page' => 'aw-review' ),
-		'enrichment' => array( 'page' => 'aw-enrich-review' ),
+		'review'     => array( 'page' => 'sourceweb-review' ),
+		'enrichment' => array( 'page' => 'sourceweb-enrich-review' ),
 		'sources'    => array( 'page' => SOURCEWEB_SRC_PAGE ),
 	)[ $screen ] ?? ( in_array( $screen, SOURCEWEB_UI_TABS, true ) ? array(
 		'page' => SOURCEWEB_SRC_PAGE,
@@ -258,7 +258,7 @@ function sourceweb_ui_fallback_page( string $screen, string $title ): void {
 		echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
 		echo '<h2 style="margin-top:0;">' . esc_html__( 'To Review', 'sourceweb' ) . '</h2>';
 		echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $review_count ) ) . '</p>';
-		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=aw-review' ) ) . '" class="button button-secondary">' . esc_html__( 'Review Queue', 'sourceweb' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-review' ) ) . '" class="button button-secondary">' . esc_html__( 'Review Queue', 'sourceweb' ) . '</a></p>';
 		echo '</div>';
 
 		echo '</div>';
@@ -441,7 +441,7 @@ add_action(
 	function () {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen is open; nothing is saved here.
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( 0 !== strpos( $page, 'sourceweb' ) && ! in_array( $page, array( 'aw-review', 'aw-enrich-review' ), true ) ) {
+		if ( 0 !== strpos( $page, 'sourceweb' ) && ! in_array( $page, array( 'sourceweb-review', 'sourceweb-enrich-review' ), true ) ) {
 			return;
 		}
 		wp_register_style( 'sourceweb-hit-area', false, array(), '1' );

@@ -627,7 +627,7 @@ function directoryweb_native_claims_list(): void {
 			$url = add_query_arg(
 				array(
 					'post_type' => directoryweb_post_type(),
-					'page'      => 'aw-claims',
+					'page'      => 'directoryweb-claims',
 					'entry'     => (int) $r['entry'],
 				),
 				admin_url( 'edit.php' )

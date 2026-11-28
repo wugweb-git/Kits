@@ -305,7 +305,7 @@ function directoryweb_dashboard_payload(): array {
 		'key'     => 'enrichment',
 		'section' => 'enrichment',
 		'label'   => __( 'Enrichment queue', 'directoryweb' ),
-		'href'    => function_exists( 'sourceweb_enrich_review_page' ) ? add_query_arg( 'page', 'aw-enrich-review', admin_url( 'admin.php' ) ) : '',
+		'href'    => function_exists( 'sourceweb_enrich_review_page' ) ? add_query_arg( 'page', 'sourceweb-enrich-review', admin_url( 'admin.php' ) ) : '',
 	);
 	if ( ! $counting && null === $e ) {
 		$tile['missing'] = 'SourceWeb';
@@ -711,7 +711,7 @@ function directoryweb_claim_detail( int $id ): ?array {
 		'oldScreen'  => add_query_arg(
 			array(
 				'post_type' => 'aw_listing',
-				'page'      => 'aw-claims',
+				'page'      => 'directoryweb-claims',
 				'entry'     => (int) $c['id'],
 			),
 			admin_url( 'edit.php' )

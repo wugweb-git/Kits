@@ -82,7 +82,7 @@ add_action(
 			function () {
 				echo '<p>' . esc_html__( 'The team\'s calendar as its own plugin. Nothing is posted to any social network; email goes out only if you switch a reminder or the digest on in PlanWeb, Settings.', 'planweb' ) . '</p>';
 			},
-			'aw-modules'
+			'kits-modules'
 		);
 		add_settings_field(
 			'planweb_on',
@@ -94,7 +94,7 @@ add_action(
 					esc_html__( 'On: the calendar is Plugins → PlanWeb → Calendar. Off: the PlanWeb screens are hidden; entries are kept.', 'planweb' )
 				);
 			},
-			'aw-modules',
+			'kits-modules',
 			'planweb_module',
 			array( 'label_for' => 'planweb_on' )
 		);
@@ -108,7 +108,7 @@ add_action(
 					esc_html__( 'On: published, scheduled and missed posts and FluentCRM newsletters show beside the entries (read only; nothing is copied). Off: PlanWeb shows only its own entries.', 'planweb' )
 				);
 			},
-			'aw-modules',
+			'kits-modules',
 			'planweb_module',
 			array( 'label_for' => 'planweb_site_on' )
 		);
@@ -122,7 +122,7 @@ add_action(
 					esc_html__( 'Off: everything stays in the database if the plugin is deleted.', 'planweb' )
 				);
 			},
-			'aw-modules',
+			'kits-modules',
 			'planweb_module',
 			array( 'label_for' => 'planweb_delete_data_on_uninstall' )
 		);

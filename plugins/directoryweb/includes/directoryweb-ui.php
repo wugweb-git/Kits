@@ -4,7 +4,7 @@
  *
  * Addresses:
  *   admin.php?page=directoryweb                              Dashboard   manage_directoryweb (directoryweb-caps.php)
- *   edit.php?post_type=<listing type>&page=aw-claims              Claims      manage_directoryweb (menu: Fluent Forms → Claims)
+ *   edit.php?post_type=<listing type>&page=directoryweb-claims              Claims      manage_directoryweb (menu: Fluent Forms → Claims)
  *   admin.php?page=directoryweb-settings                      Settings    manage_options
  *
  * One claim (&entry=) and the notice after a review (&done=) are server-rendered on the Claims address
@@ -26,7 +26,7 @@ const DIRECTORYWEB_SETTINGS_PAGE = 'directoryweb-settings';
 function directoryweb_ui_screens(): array {
 	return array(
 		DIRECTORYWEB_PAGE          => array( 'dashboard', DIRECTORYWEB_CAP ),
-		'aw-claims'                => array( 'claims', DIRECTORYWEB_CAP ),
+		'directoryweb-claims'       => array( 'claims', DIRECTORYWEB_CAP ),
 		DIRECTORYWEB_SETTINGS_PAGE => array( 'settings', 'manage_options' ),
 		DIRECTORYWEB_LISTINGS_PAGE => array( 'listings', DIRECTORYWEB_LISTINGS_CAP ),
 		'directoryweb-types'       => array( 'types', 'manage_options' ),
@@ -42,7 +42,7 @@ function directoryweb_ui_screens(): array {
 function directoryweb_ui_wanted(): string {
 	$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; nothing is saved here
 	// One claim to review, and the notice after a review, are server-rendered (claims-review.php).
-	if ( 'aw-claims' === $page && ( isset( $_GET['entry'] ) || isset( $_GET['done'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same
+	if ( 'directoryweb-claims' === $page && ( isset( $_GET['entry'] ) || isset( $_GET['done'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same
 		return '';
 	}
 	return directoryweb_ui_screens()[ $page ][0] ?? '';
@@ -79,7 +79,7 @@ function directoryweb_ui_url( string $screen ): string {
 		return add_query_arg(
 			array(
 				'post_type' => directoryweb_post_type(),
-				'page'      => 'aw-claims',
+				'page'      => 'directoryweb-claims',
 			),
 			admin_url( 'edit.php' )
 		);
@@ -137,7 +137,7 @@ add_action(
 		if ( empty( $submenu[ DIRECTORYWEB_PAGE ] ) ) {
 			return;
 		}
-		$order = array( DIRECTORYWEB_PAGE, DIRECTORYWEB_LISTINGS_PAGE, 'directoryweb-types', 'directoryweb-schema', 'directoryweb-forms', 'aw-claims', DIRECTORYWEB_CLAIMS_LINK, 'directoryweb-transfer', DIRECTORYWEB_SETTINGS_PAGE );
+		$order = array( DIRECTORYWEB_PAGE, DIRECTORYWEB_LISTINGS_PAGE, 'directoryweb-types', 'directoryweb-schema', 'directoryweb-forms', 'directoryweb-claims', DIRECTORYWEB_CLAIMS_LINK, 'directoryweb-transfer', DIRECTORYWEB_SETTINGS_PAGE );
 		$rank  = static function ( $item ) use ( $order ) {
 			$i = array_search( $item[2], $order, true );
 			return false === $i ? count( $order ) : $i;

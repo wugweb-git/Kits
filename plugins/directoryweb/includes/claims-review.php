@@ -377,12 +377,12 @@ function directoryweb_claim_changes( $c ) {
 /* ---------- Fluent Forms → Claims (with the other form entries) ---------- */
 
 /** The Claims screen's address (registered under Directory, so every old link keeps working). */
-const DIRECTORYWEB_CLAIMS_LINK = 'edit.php?post_type=aw_listing&page=aw-claims';
+const DIRECTORYWEB_CLAIMS_LINK = 'edit.php?post_type=aw_listing&page=directoryweb-claims';
 
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( 'edit.php?post_type=aw_listing', 'Claims', 'Claims', DIRECTORYWEB_CAP, 'aw-claims', 'directoryweb_claims_screen' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
+		add_submenu_page( 'edit.php?post_type=aw_listing', 'Claims', 'Claims', DIRECTORYWEB_CAP, 'directoryweb-claims', 'directoryweb_claims_screen' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 	}
 );
 
@@ -412,7 +412,7 @@ add_action(
 			}
 			return;
 		}
-		remove_submenu_page( 'edit.php?post_type=aw_listing', 'aw-claims' ); // the screen stays registered at its address
+		remove_submenu_page( 'edit.php?post_type=aw_listing', 'directoryweb-claims' ); // the screen stays registered at its address
 		$items = array_values( (array) ( $submenu['fluent_forms'] ?? array() ) );
 		$at    = count( $items );
 		foreach ( $items as $i => $item ) {
@@ -431,7 +431,7 @@ add_filter(
 	'parent_file',
 	function ( $parent ) {
 		global $plugin_page;
-		if ( 'aw-claims' === $plugin_page ) {
+		if ( 'directoryweb-claims' === $plugin_page ) {
 			return directoryweb_claims_in_forms() ? 'fluent_forms' : DIRECTORYWEB_PAGE;
 		}
 		return $parent;
@@ -442,7 +442,7 @@ add_filter(
 	'submenu_file',
 	function ( $file ) {
 		global $plugin_page;
-		return 'aw-claims' === $plugin_page ? DIRECTORYWEB_CLAIMS_LINK : $file;
+		return 'directoryweb-claims' === $plugin_page ? DIRECTORYWEB_CLAIMS_LINK : $file;
 	},
 	PHP_INT_MAX - 1
 );
@@ -452,7 +452,7 @@ add_filter(
 	'admin_title',
 	function ( $admin_title, $title ) {
 		global $plugin_page;
-		if ( 'aw-claims' === $plugin_page && '' === trim( (string) $title ) ) {
+		if ( 'directoryweb-claims' === $plugin_page && '' === trim( (string) $title ) ) {
 			return sprintf( '%1$s ‹ %2$s — WordPress', __( 'Claims', 'directoryweb' ), get_bloginfo( 'name' ) );
 		}
 		return $admin_title;
@@ -464,7 +464,7 @@ add_action(
 	'admin_head',
 	function () {
 		global $plugin_page, $title;
-		if ( 'aw-claims' === $plugin_page && empty( $title ) ) {
+		if ( 'directoryweb-claims' === $plugin_page && empty( $title ) ) {
 			$title = __( 'Claims', 'directoryweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the screen has no menu title of its own.
 		}
 	},
@@ -506,7 +506,7 @@ function directoryweb_claims_screen() {
 	}
 	echo '<h1>Claims</h1>';
 	wp_admin_notice( esc_html( 'approved' === $done ? 'Claim approved: the ticked fields are on the listing (Undo in Plugins → SourceWeb → Enrichment review).' : 'Claim rejected.' ), array( 'type' => 'success', 'dismissible' => true ) );
-	echo '<p><a href="' . esc_url( add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'aw-claims' ), admin_url( 'edit.php' ) ) ) . '">All claims</a></p>';
+	echo '<p><a href="' . esc_url( add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) ) ) . '">All claims</a></p>';
 	echo '</div>';
 }
 
@@ -519,7 +519,7 @@ function directoryweb_claim_review_screen( $entry_id ) {
 	}
 	$lid    = $c['listing'];
 	$status = directoryweb_claim_status( (array) $c['review'] ); // older stored keys read as the current ones
-	$back   = add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'aw-claims' ), admin_url( 'edit.php' ) );
+	$back   = add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) );
 	echo '<h1>Claim: ' . esc_html( $lid ? get_the_title( $lid ) : '(no listing)' ) . ' <span class="subtitle">' . esc_html( $c['ref'] ) . '</span></h1>';
 	echo '<p><a href="' . esc_url( $back ) . '">All claims</a>' . ( $lid ? ' · <a href="' . esc_url( (string) get_edit_post_link( $lid ) ) . '">Edit listing</a> · <a href="' . esc_url( (string) get_permalink( $lid ) ) . '" target="_blank">View listing</a>' : '' ) . '</p>';
 	$who = array(
@@ -801,7 +801,7 @@ add_action(
 			\FluentForm\App\Helpers\Helper::setSubmissionMeta( $id, 'aw_claim_review', wp_json_encode( $review ), directoryweb_claim_ff_id() );
 		}
 		delete_transient( 'directoryweb_claim_rows' ); // DirectoryWeb's Claims list reads it again.
-		wp_safe_redirect( add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'aw-claims', 'done' => $review['status'] ), admin_url( 'edit.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'post_type' => 'aw_listing', 'page' => 'directoryweb-claims', 'done' => $review['status'] ), admin_url( 'edit.php' ) ) );
 		exit;
 	}
 );

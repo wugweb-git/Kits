@@ -44,7 +44,7 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 	}
 
 	protected function get_views() {
-		$base  = add_query_arg( 'page', 'aw-faq', admin_url( 'admin.php' ) );
+		$base  = add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) );
 		$n_all = count( array_filter( $this->all, fn( $r ) => $r['shown'] > 0 ) );
 		$n_wt  = count( array_filter( $this->all, fn( $r ) => $r['drafts'] > 0 ) );
 		return array(

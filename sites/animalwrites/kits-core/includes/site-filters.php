@@ -130,3 +130,18 @@ add_filter(
 		return defined( 'AW_CONTACT_PLACEHOLDER' ) && is_array( AW_CONTACT_PLACEHOLDER ) ? AW_CONTACT_PLACEHOLDER : $placeholders;
 	}
 );
+
+// The old page slugs of this layer's screens (Kits Core includes/legacy-slugs.php redirects them): Media → Reuse pictures
+// and Campaigns → Letter report were aw-media-reuse and aw-letter-report until 28 Nov 2026.
+add_filter(
+	'kits_legacy_page_map',
+	function ( $map ) {
+		return array_merge(
+			(array) $map,
+			array(
+				'aw-media-reuse'   => 'kits-media-reuse',
+				'aw-letter-report' => 'kits-letter-report',
+			)
+		);
+	}
+);

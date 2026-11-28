@@ -51,7 +51,7 @@ add_filter(
 	function ( $links ) {
 		$own = array(
 			'<a href="' . esc_url( add_query_arg( 'page', RANKWEB_SEO_MENU, admin_url( 'admin.php' ) ) ) . '">Overview</a>',
-			'<a href="' . esc_url( add_query_arg( 'page', 'aw-faq', admin_url( 'admin.php' ) ) ) . '">FAQ</a>',
+			'<a href="' . esc_url( add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ) ) . '">FAQ</a>',
 		);
 		return array_merge( $own, (array) $links );
 	}

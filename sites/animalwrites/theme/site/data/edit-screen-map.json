@@ -1292,7 +1292,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: To review",
 			"types": [
-				"aw-review"
+				"sourceweb-review"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -1315,7 +1315,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: To review",
 			"types": [
-				"aw-review"
+				"sourceweb-review"
 			],
 			"runtime": "map-only",
 			"kind": "notice",
@@ -1333,7 +1333,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Enrichment review",
 			"types": [
-				"aw-enrich-review"
+				"sourceweb-enrich-review"
 			],
 			"runtime": "map-only",
 			"kind": "panel",
@@ -1355,7 +1355,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Enrichment review",
 			"types": [
-				"aw-enrich-review"
+				"sourceweb-enrich-review"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -1376,7 +1376,7 @@
 			"screen": "admin",
 			"page": "SourceWeb: Enrichment review",
 			"types": [
-				"aw-enrich-review"
+				"sourceweb-enrich-review"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -2104,7 +2104,7 @@
 			"screen": "admin",
 			"page": "RankWeb: FAQ",
 			"types": [
-				"aw-faq"
+				"rankweb-faq"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -2124,7 +2124,7 @@
 			"screen": "admin",
 			"page": "RankWeb: FAQ",
 			"types": [
-				"aw-faq"
+				"rankweb-faq"
 			],
 			"runtime": "map-only",
 			"kind": "list-table",
@@ -2145,7 +2145,7 @@
 			"screen": "admin",
 			"page": "RankWeb: FAQ",
 			"types": [
-				"aw-faq"
+				"rankweb-faq"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2479,7 +2479,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Edit screens",
 			"types": [
-				"aw-edit-screens"
+				"kits-edit-screens"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2499,7 +2499,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Edit screens",
 			"types": [
-				"aw-edit-screens"
+				"kits-edit-screens"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2519,7 +2519,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Dates",
 			"types": [
-				"aw-dates"
+				"planweb-dates"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2539,7 +2539,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Dates",
 			"types": [
-				"aw-dates"
+				"planweb-dates"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2559,7 +2559,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Dates",
 			"types": [
-				"aw-dates"
+				"planweb-dates"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -2680,7 +2680,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Check site",
 			"types": [
-				"aw-site-check"
+				"kits-site-check"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2701,7 +2701,7 @@
 			"screen": "admin",
 			"page": "Animal Writes: Contact links",
 			"types": [
-				"aw-elsewhere"
+				"kits-elsewhere"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -2721,7 +2721,7 @@
 			"screen": "admin",
 			"page": "Directory: Claims",
 			"types": [
-				"aw-claims"
+				"directoryweb-claims"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2742,7 +2742,7 @@
 			"screen": "admin",
 			"page": "Directory: Claims",
 			"types": [
-				"aw-claims"
+				"directoryweb-claims"
 			],
 			"runtime": "map-only",
 			"kind": "form",
@@ -2766,7 +2766,7 @@
 			"screen": "admin",
 			"page": "Campaigns: Letter report",
 			"types": [
-				"aw-letter-report"
+				"kits-letter-report"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2786,7 +2786,7 @@
 			"screen": "admin",
 			"page": "Media: Duplicate files",
 			"types": [
-				"aw-media-duplicates"
+				"kits-media-duplicates"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -2809,7 +2809,7 @@
 			"screen": "admin",
 			"page": "Media: Make WebP",
 			"types": [
-				"aw-media-webp"
+				"kits-media-webp"
 			],
 			"runtime": "map-only",
 			"kind": "table",
@@ -3047,7 +3047,7 @@
 			"screen": "admin",
 			"page": "Media: Reuse pictures",
 			"types": [
-				"aw-media-reuse"
+				"kits-media-reuse"
 			],
 			"runtime": "map-only",
 			"kind": "table",

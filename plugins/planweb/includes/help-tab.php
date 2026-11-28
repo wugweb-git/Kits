@@ -22,7 +22,7 @@ function planweb_help_tab( $screen ) {
 	if ( '' === $page || ! is_object( $screen ) ) {
 		return;
 	}
-	$ours = in_array( $page, array( 'aw-dates' ), true );
+	$ours = in_array( $page, array( 'planweb-dates' ), true );
 	foreach ( array( 'planweb' ) as $start ) {
 		$ours = $ours || 0 === strpos( $page, $start );
 	}

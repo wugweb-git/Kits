@@ -349,10 +349,10 @@ function kits_transfer_parts(): array {
 function kits_tools_media_part(): void {
 	echo '<p>' . esc_html( 'One-off tools for the Media Library. Nothing is deleted: merged copies keep their files, and every change has Undo.' ) . '</p><ul>';
 	if ( function_exists( 'kits_media_merge_screen' ) ) {
-		echo '<li><a href="' . esc_url( admin_url( 'upload.php?page=aw-media-duplicates' ) ) . '">' . esc_html( 'Duplicate files' ) . '</a>: ' . esc_html( 'merge copies of the same file into one, one group at a time.' ) . '</li>';
+		echo '<li><a href="' . esc_url( admin_url( 'upload.php?page=kits-media-duplicates' ) ) . '">' . esc_html( 'Duplicate files' ) . '</a>: ' . esc_html( 'merge copies of the same file into one, one group at a time.' ) . '</li>';
 	}
 	if ( function_exists( 'kits_media_reuse_screen' ) ) {
-		echo '<li><a href="' . esc_url( admin_url( 'upload.php?page=aw-media-reuse' ) ) . '">' . esc_html( 'Reuse pictures' ) . '</a>: ' . esc_html( 'recycle pictures already in the Media Library as covers of pages that have none.' ) . '</li>';
+		echo '<li><a href="' . esc_url( admin_url( 'upload.php?page=kits-media-reuse' ) ) . '">' . esc_html( 'Reuse pictures' ) . '</a>: ' . esc_html( 'recycle pictures already in the Media Library as covers of pages that have none.' ) . '</li>';
 	}
 	echo '</ul>';
 }

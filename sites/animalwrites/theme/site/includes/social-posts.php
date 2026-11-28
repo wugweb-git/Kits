@@ -71,9 +71,9 @@ add_action(
 		$flag = array( 'type' => 'string', 'default' => '', 'sanitize_callback' => fn( $v ) => $v ? '1' : '', 'show_in_rest' => false );
 		register_setting( 'aw_modules', 'aw_social_on', $flag );
 		register_setting( 'aw_modules', 'aw_social_show', $flag );
-		add_settings_section( 'aw_modules_social', 'Social posts', 'aw_social_settings_intro', 'aw-modules' );
-		add_settings_field( 'aw_social_on', 'Social posts type', 'aw_social_settings_field', 'aw-modules', 'aw_modules_social', array( 'label_for' => 'aw_social_on', 'note' => 'The Social posts list under News, its intake (paste a link in SourceWeb → To review, the CSV import, the workers\' routes) and the hashtag box on each campaign. Off: hidden; saved records are kept.' ) );
-		add_settings_field( 'aw_social_show', 'Show on pages', 'aw_social_settings_field', 'aw-modules', 'aw_modules_social', array( 'label_for' => 'aw_social_show', 'note' => 'Approved social posts as "What people are saying" on the campaign, News, Library and Directory pages they are linked to. Needs the type on.' ) );
+		add_settings_section( 'aw_modules_social', 'Social posts', 'aw_social_settings_intro', 'kits-modules' );
+		add_settings_field( 'aw_social_on', 'Social posts type', 'aw_social_settings_field', 'kits-modules', 'aw_modules_social', array( 'label_for' => 'aw_social_on', 'note' => 'The Social posts list under News, its intake (paste a link in SourceWeb → To review, the CSV import, the workers\' routes) and the hashtag box on each campaign. Off: hidden; saved records are kept.' ) );
+		add_settings_field( 'aw_social_show', 'Show on pages', 'aw_social_settings_field', 'kits-modules', 'aw_modules_social', array( 'label_for' => 'aw_social_show', 'note' => 'Approved social posts as "What people are saying" on the campaign, News, Library and Directory pages they are linked to. Needs the type on.' ) );
 	}
 );
 
@@ -82,8 +82,8 @@ add_action(
 	function () {
 		add_action(
 			'admin_menu',
-			fn() => add_submenu_page( kits_site_menu_parent(), 'Modules', 'Modules', kits_site_screen_cap( 'aw-modules' ), 'aw-modules', 'aw_modules_screen' ),
-			kits_site_menu_priority( 'aw-modules' ) // order: kits_site_screens() (admin-home.php)
+			fn() => add_submenu_page( kits_site_menu_parent(), 'Modules', 'Modules', kits_site_screen_cap( 'kits-modules' ), 'kits-modules', 'aw_modules_screen' ),
+			kits_site_menu_priority( 'kits-modules' ) // order: kits_site_screens() (admin-home.php)
 		);
 	},
 	20
@@ -112,7 +112,7 @@ function aw_social_settings_field( $args ) {
 add_filter(
 	'kits_frame_extra_screens',
 	function ( $screens ) {
-		$screens['aw-modules'] = array( 'manage_options', 'kits-settings' );
+		$screens['kits-modules'] = array( 'manage_options', 'kits-settings' );
 		return $screens;
 	}
 );
@@ -122,14 +122,14 @@ function aw_modules_screen() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'kits-core' ), 403 );
 	}
-	kits_frame_screen( 'aw-modules', 'Modules', 'aw_modules_body' );
+	kits_frame_screen( 'kits-modules', 'Modules', 'aw_modules_body' );
 }
 
 /** What the Modules screen prints inside the frame (Settings API, core markup). */
 function aw_modules_body(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 	settings_fields( 'aw_modules' );
-	kits_modules_sections(); // do_settings_sections( 'aw-modules' ), with "Reset this section" (site-options.php)
+	kits_modules_sections(); // do_settings_sections( 'kits-modules' ), with "Reset this section" (site-options.php)
 	submit_button();
 	echo '</form>';
 	kits_modules_reset_forms();
@@ -724,7 +724,7 @@ add_action(
 			),
 			'link'
 		);
-		$back = add_query_arg( array( 'aw_social' => $r['status'], 'aw_social_id' => $r['id'] ), admin_url( 'admin.php?page=aw-review&type=' . AW_SOCIAL_TYPE ) );
+		$back = add_query_arg( array( 'aw_social' => $r['status'], 'aw_social_id' => $r['id'] ), admin_url( 'admin.php?page=sourceweb-review&type=' . AW_SOCIAL_TYPE ) );
 		wp_safe_redirect( $back );
 		exit;
 	}

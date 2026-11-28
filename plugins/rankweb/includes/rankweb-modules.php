@@ -73,7 +73,7 @@ function rankweb_module_where(): array {
 		'faq'              => array(
 			array(
 				'label' => __( 'RankWeb → FAQ', 'rankweb' ),
-				'url'   => add_query_arg( 'page', 'aw-faq', admin_url( 'admin.php' ) ),
+				'url'   => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
 			),
 			array( 'text' => __( 'each item’s FAQ box', 'rankweb' ) ),
 		),

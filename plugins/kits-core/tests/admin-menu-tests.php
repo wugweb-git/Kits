@@ -97,7 +97,7 @@ foreach ( $want as $old => $to ) {
 	kits_t( kits_menu_redirect_target( $old, array( 'page' => $old ), $map ) === $to, "$old redirects to $to" );
 }
 // They stay where they are: the six, Keys, Modules, Dates (owner, 11 Nov 2026), and anything unknown.
-foreach ( array( 'kits', 'kits-options', 'kits-settings', 'kits-tools', 'kits-help', 'aw-keys', 'aw-modules', 'aw-dates', 'planweb', 'something-else', '' ) as $stay ) {
+foreach ( array( 'kits', 'kits-options', 'kits-settings', 'kits-tools', 'kits-help', 'aw-keys', 'kits-modules', 'planweb-dates', 'planweb', 'something-else', '' ) as $stay ) {
 	kits_t( '' === kits_menu_redirect_target( $stay, array( 'page' => $stay ), $map ), "$stay does not redirect" );
 }
 // Other query values are kept, the section goes last, and odd values are encoded.
@@ -121,15 +121,15 @@ $items = array(
 	array( 'Keys', 'manage_options', 'aw-keys', 'Keys' ),
 	array( 'Help', 'manage_options', 'kits-help', 'Help' ),
 	array( 'Theme Options', 'manage_options', 'kits-options', 'Theme Options' ),
-	array( 'Modules', 'manage_options', 'aw-modules', 'Modules' ),
+	array( 'Modules', 'manage_options', 'kits-modules', 'Modules' ),
 	array( 'Settings', 'manage_options', 'kits-settings', 'Settings' ),
-	array( 'Dates', 'edit_others_posts', 'aw-dates', 'Dates' ),
+	array( 'Dates', 'edit_others_posts', 'planweb-dates', 'Dates' ),
 	array( 'Tools', 'manage_options', 'kits-tools', 'Tools' ),
 	array( 'Home again', 'manage_options', 'kits', 'Home again' ),
 );
 list( $kept, $hidden ) = kits_menu_split( $items, $six );
 kits_t( array_keys( $six ) === array_column( $kept, 2 ), 'menu is the five in order' );
-kits_t( array( 'kits-plugins', 'aw-keys', 'aw-modules', 'aw-dates', 'kits' ) === array_column( $hidden, 2 ), 'Plugins, Keys, Modules, Dates and a second Home leave the menu' );
+kits_t( array( 'kits-plugins', 'aw-keys', 'kits-modules', 'planweb-dates', 'kits' ) === array_column( $hidden, 2 ), 'Plugins, Keys, Modules, Dates and a second Home leave the menu' );
 list( $kept ) = kits_menu_split( array_slice( $items, 0, 3 ), $six );
 kits_t( array( 'kits' ) === array_column( $kept, 2 ), 'a missing item leaves no gap' );
 

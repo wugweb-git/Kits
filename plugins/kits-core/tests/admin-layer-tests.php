@@ -209,11 +209,11 @@ kits_t( ! function_exists( 'kits_library_post_type' ) && ! function_exists( 'kit
 /* ---------- The site's screens and their menu positions ---------- */
 
 $screens = kits_site_screens( true );
-kits_t( array( 'kits-overview', 'aw-dates', 'aw-site-check', 'aw-elsewhere', 'aw-modules', 'aw-edit-screens' ) === array_keys( $screens ), 'site screens in the same order, without the retired Keys' );
-kits_t( array( 20, 21, 22, 23, 24, 25, 29 ) === array_map( 'kits_site_menu_priority', array( 'kits-overview', 'aw-dates', 'aw-site-check', 'aw-elsewhere', 'aw-modules', 'aw-edit-screens', 'unknown' ) ), 'menu positions 20 to 25, unknown 29' );
-kits_t( 'manage_options' === kits_site_screen_cap( 'aw-modules' ) && 'edit_pages' === kits_site_screen_cap( 'aw-elsewhere' ) && 'edit_others_posts' === kits_site_screen_cap( 'aw-dates' ), 'capabilities as before' );
+kits_t( array( 'kits-overview', 'planweb-dates', 'kits-site-check', 'kits-elsewhere', 'kits-modules', 'kits-edit-screens' ) === array_keys( $screens ), 'site screens in the same order, without the retired Keys' );
+kits_t( array( 20, 21, 22, 23, 24, 25, 29 ) === array_map( 'kits_site_menu_priority', array( 'kits-overview', 'planweb-dates', 'kits-site-check', 'kits-elsewhere', 'kits-modules', 'kits-edit-screens', 'unknown' ) ), 'menu positions 20 to 25, unknown 29' );
+kits_t( 'manage_options' === kits_site_screen_cap( 'kits-modules' ) && 'edit_pages' === kits_site_screen_cap( 'kits-elsewhere' ) && 'edit_others_posts' === kits_site_screen_cap( 'planweb-dates' ), 'capabilities as before' );
 kits_t( 'kits' === kits_site_menu_parent(), 'the menu parent is Kits' );
-kits_t( 24 === kits_site_menu_priority( 'aw-modules' ), 'the Modules screen position' );
+kits_t( 24 === kits_site_menu_priority( 'kits-modules' ), 'the Modules screen position' );
 
 /* ---------- Tidy: labels and the hidden links ---------- */
 
@@ -277,8 +277,8 @@ if ( ! defined( 'KITS_CAP' ) ) {
 require dirname( __DIR__ ) . '/includes/admin-kits-frame.php';
 // The joins are read once per request, so they are all registered before the first read.
 $joined = array(
-	'includes/media-webp.php'          => array( 'aw-media-webp', 'manage_options', 'kits-tools' ),
-	'includes/tools/media-merge.php'   => array( 'aw-media-duplicates', 'manage_options', 'kits-tools' ),
+	'includes/media-webp.php'          => array( 'kits-media-webp', 'manage_options', 'kits-tools' ),
+	'includes/tools/media-merge.php'   => array( 'kits-media-duplicates', 'manage_options', 'kits-tools' ),
 	// The Social posts, Reuse pictures and Letter report screens moved to the site layer; their joins are tested in
 	// sites/animalwrites/kits-core/tests/site-layer-tests.php.
 );
@@ -304,8 +304,8 @@ add_filter(
 );
 $frame_after = kits_frame_screens();
 kits_t( array( 'kits', 'kits-settings', 'kits-tools', 'kits-help' ) === array_slice( array_keys( $frame_after ), 0, 4 ), 'frame: the four Kits screens come first' );
-kits_t( 'manage_options' === $frame_after['kits-tools'] && 'manage_options' === $frame_after['aw-media-webp'] && 'manage_options' === $frame_after['aw-media-duplicates'], 'frame: joined screens keep their capability; the Kits four cannot be replaced' );
-kits_t( 'kits-tools' === kits_frame_extra_tab( 'aw-media-webp' ) && 'kits-tools' === kits_frame_extra_tab( 'aw-media-duplicates' ) && '' === kits_frame_extra_tab( 'nope' ), 'frame: the media screens sit under the Tools tab' );
+kits_t( 'manage_options' === $frame_after['kits-tools'] && 'manage_options' === $frame_after['kits-media-webp'] && 'manage_options' === $frame_after['kits-media-duplicates'], 'frame: joined screens keep their capability; the Kits four cannot be replaced' );
+kits_t( 'kits-tools' === kits_frame_extra_tab( 'kits-media-webp' ) && 'kits-tools' === kits_frame_extra_tab( 'kits-media-duplicates' ) && '' === kits_frame_extra_tab( 'nope' ), 'frame: the media screens sit under the Tools tab' );
 
 echo "$count checks, $fails failed\n";
 exit( $fails ? 1 : 0 );

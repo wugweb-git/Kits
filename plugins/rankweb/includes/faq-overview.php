@@ -113,7 +113,7 @@ function rankweb_faq_can_edit( $store, $id ) {
 add_action(
 	'admin_menu',
 	function () {
-		$hook = add_submenu_page( RANKWEB_SEO_MENU, 'FAQ', 'FAQ', RANKWEB_CAP, 'aw-faq', 'rankweb_faq_admin_page' ); // RankWeb → FAQ (overview.php has the menu)
+		$hook = add_submenu_page( RANKWEB_SEO_MENU, 'FAQ', 'FAQ', RANKWEB_CAP, 'rankweb-faq', 'rankweb_faq_admin_page' ); // RankWeb → FAQ (overview.php has the menu)
 		if ( $hook ) {
 			add_action( 'load-' . $hook, 'rankweb_faq_admin_load' );
 		}
@@ -394,13 +394,13 @@ function rankweb_faq_admin_load() {
 	if ( 'approve' === $action ) {
 		check_admin_referer( 'bulk-aw-faq-items' );
 		$r = rankweb_faq_approve( array_map( 'sanitize_text_field', (array) wp_unslash( $_GET['item'] ?? array() ) ) );
-		wp_safe_redirect( add_query_arg( array( 'page' => 'aw-faq', 'view' => 'waiting', 'approved' => $r['approved'] ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'rankweb-faq', 'view' => 'waiting', 'approved' => $r['approved'] ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 	if ( isset( $_GET['recount'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- checked below
 		check_admin_referer( 'aw_faq_recount' );
 		rankweb_faq_recount();
-		wp_safe_redirect( add_query_arg( array( 'page' => 'aw-faq', 'counted' => 1 ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'rankweb-faq', 'counted' => 1 ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 }
@@ -456,7 +456,7 @@ add_action(
 		$all     = array_merge( array_keys( $choices['post'] ), array_keys( $choices['term'] ) );
 		update_option( 'aw_faq_off_types', array_values( array_diff( $all, $on ) ), false ); // only the unticked: a type registered later has the box
 		delete_transient( 'aw_faq_index' );
-		wp_safe_redirect( add_query_arg( array( 'page' => 'aw-faq', 'types_saved' => 1 ), admin_url( 'admin.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'rankweb-faq', 'types_saved' => 1 ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 );
@@ -488,7 +488,7 @@ function rankweb_faq_admin_body() {
 	rankweb_faq_types_form();
 	echo '<h2>Pages with an FAQ</h2>';
 	$table->views();
-	echo '<form method="get"><input type="hidden" name="page" value="aw-faq">';
+	echo '<form method="get"><input type="hidden" name="page" value="rankweb-faq">';
 	if ( 'waiting' === $table->view ) {
 		echo '<input type="hidden" name="view" value="waiting">';
 	}
@@ -511,5 +511,5 @@ function rankweb_faq_admin_body() {
 		);
 	}
 	rankweb_seo_extras_simple_table( 'faq-counts', array( 'type' => 'Type', 'published' => 'Published', 'faq' => 'Show an FAQ', 'below' => 'Questions, but fewer than the minimum (no FAQ)', 'drafts' => 'Draft questions waiting' ), $cells );
-	echo '<p>' . esc_html( sprintf( 'Counted %s.', wp_date( 'j M Y, H:i', (int) $ix['at'] ) ) ) . ' <a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'aw-faq', 'recount' => 1 ), admin_url( 'admin.php' ) ), 'aw_faq_recount' ) ) . '">Recount</a></p>';
+	echo '<p>' . esc_html( sprintf( 'Counted %s.', wp_date( 'j M Y, H:i', (int) $ix['at'] ) ) ) . ' <a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'page' => 'rankweb-faq', 'recount' => 1 ), admin_url( 'admin.php' ) ), 'aw_faq_recount' ) ) . '">Recount</a></p>';
 }

@@ -510,7 +510,7 @@ function rankweb_silo_save_post(): void {
 			'items' => wp_unslash( $_POST['items'] ?? '' ), // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised in rankweb_silo_save_request().
 		)
 	);
-	$url = admin_url( 'admin.php?page=aw-links&view=silos' );
+	$url = admin_url( 'admin.php?page=rankweb-links&view=silos' );
 	if ( is_wp_error( $res ) ) {
 		set_transient( 'aw_silo_error_' . get_current_user_id(), $res->get_error_message(), MINUTE_IN_SECONDS ); // shown once, on the form (not carried in the address)
 		wp_safe_redirect( add_query_arg( 'silo', $id ? $id : 'new', $url ) );
@@ -527,7 +527,7 @@ function rankweb_silo_delete_post(): void {
 		wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 	}
 	rankweb_silo_remove( absint( wp_unslash( $_POST['silo'] ?? 0 ) ) );
-	wp_safe_redirect( add_query_arg( 'deleted', '1', admin_url( 'admin.php?page=aw-links&view=silos' ) ) );
+	wp_safe_redirect( add_query_arg( 'deleted', '1', admin_url( 'admin.php?page=rankweb-links&view=silos' ) ) );
 	exit;
 }
 
@@ -550,7 +550,7 @@ function rankweb_silo_item_label( int $id ): string {
 /** The "Silos" view of RankWeb → Internal links. */
 function rankweb_silo_screen(): void {
 	$admin = current_user_can( 'manage_options' );
-	$base  = admin_url( 'admin.php?page=aw-links&view=silos' );
+	$base  = admin_url( 'admin.php?page=rankweb-links&view=silos' );
 	$d     = rankweb_silo_data();
 	$edit  = isset( $_GET['silo'] ) ? sanitize_text_field( wp_unslash( $_GET['silo'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- shows a form, changes nothing.
 	if ( isset( $_GET['saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- only a notice.

@@ -197,7 +197,7 @@ def main() -> int:
         files = json.loads(http(base + '/?directoryweb_t=dir')[2])
         check('the stored names are random, in directoryweb-private', len(files) == 2 and all(re.match(r'^[a-z0-9]{24}\.(png|pdf)$', f) for f in files), files)
 
-        page = lambda e: http(base + f'/wp-admin/edit.php?post_type=aw_listing&page=aw-claims&entry={e}')[2]
+        page = lambda e: http(base + f'/wp-admin/edit.php?post_type=aw_listing&page=directoryweb-claims&entry={e}')[2]
         html = page(eid)
         m = re.search(r'name="_wpnonce" value="([a-z0-9]+)"', html)
         scr = {'html': html, 'nonce': m.group(1) if m else ''}
@@ -224,9 +224,9 @@ def main() -> int:
         st, h, body = http(base + '/wp-admin/admin-post.php', {'action': 'aw_claim_ff_decide', 'entry': str(eid), '_wpnonce': scr['nonce'], 'do_approve': 'Approve'}, NOFOLLOW)
         check('a second decision on the same claim is refused', st == 409 or 'already decided' in body, st)
         # the Claims admin screens over HTTP
-        st, h, body = http(base + f'/wp-admin/edit.php?post_type=aw_listing&page=aw-claims&entry={eid}')
+        st, h, body = http(base + f'/wp-admin/edit.php?post_type=aw_listing&page=directoryweb-claims&entry={eid}')
         check('the Claims entry screen loads over HTTP without Kits Core', st == 200 and 'Fatal error' not in body and 'Asha Rao' in body, st)
-        st, h, body = http(base + '/wp-admin/edit.php?post_type=aw_listing&page=aw-claims')
+        st, h, body = http(base + '/wp-admin/edit.php?post_type=aw_listing&page=directoryweb-claims')
         check('the Claims list loads over HTTP', st == 200 and 'Fatal error' not in body, st)
     finally:
         proc.terminate()

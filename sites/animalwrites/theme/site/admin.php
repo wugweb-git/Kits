@@ -89,7 +89,7 @@ add_filter(
 			),
 			'Campaigns'              => array(
 				array( 'Campaign tools', 'Countdown, letter tool, Campaign form, live counts, Real-world impact, campaign record.', $link( 'Campaigns', 'edit.php?post_type=aw_campaign' ), $auto ),
-				array( 'Letter report', 'Anonymous letter statistics per campaign.', $link( 'Campaigns → Letter report', 'edit.php?post_type=aw_campaign&page=aw-letter-report' ), $auto ),
+				array( 'Letter report', 'Anonymous letter statistics per campaign.', $link( 'Campaigns → Letter report', 'edit.php?post_type=aw_campaign&page=kits-letter-report' ), $auto ),
 				array( 'Linked campaigns', 'Which campaign a News, Library, Resources, Press or Opportunities item belongs to.', 'Linked campaigns box on those items', $auto ),
 			),
 			'People, forms and mail' => array(
@@ -104,12 +104,12 @@ add_filter(
 			'Running the site'       => array(
 				function_exists( 'aw_team_dates_moved' ) && aw_team_dates_moved()
 					? array( 'Dates', 'Dates moved to PlanWeb: the team\'s calendar, plans and reminders, and the Next 7 days dashboard box.', $link( 'Plugins → PlanWeb → Calendar', 'admin.php?page=planweb' ), $st['dates'] )
-					: array( 'Dates', 'The team\'s calendar (observance days, deadlines) and the Dates dashboard widget.', $link( 'Dates', 'admin.php?page=aw-dates' ), $st['dates'] ),
-				array( 'Check site', 'Loads one page of every kind and reports any that do not open cleanly; also in the admin bar.', $admin ? $link( 'Appearance → Kits → Home → Page check', $url( 'aw-site-check' ) ) : 'Administrators', $st['check'] ),
-				array( 'Contact links', 'The "Elsewhere" links on the Contact page.', $link( 'Contact links', $url( 'aw-elsewhere' ) ), $auto ),
+					: array( 'Dates', 'The team\'s calendar (observance days, deadlines) and the Dates dashboard widget.', $link( 'Dates', 'admin.php?page=planweb-dates' ), $st['dates'] ),
+				array( 'Check site', 'Loads one page of every kind and reports any that do not open cleanly; also in the admin bar.', $admin ? $link( 'Appearance → Kits → Home → Page check', $url( 'kits-site-check' ) ) : 'Administrators', $st['check'] ),
+				array( 'Contact links', 'The "Elsewhere" links on the Contact page.', $link( 'Contact links', $url( 'kits-elsewhere' ) ), $auto ),
 				array( 'Keys', 'Each plugin keeps its own service keys on its own Settings (InsightWeb: Clarity, Bing Webmaster, PageSpeed, Google Alerts): paste once, never shown again; a wp-config.php constant wins.', $admin ? $link( 'InsightWeb → Settings → Keys', 'admin.php?page=insightweb&tab=settings' ) : 'Administrators', $auto ),
-				array( 'Edit screens', 'Every box on each edit screen (WordPress, plugins and ours), the keys it stores and where each key is used.', $admin ? $link( 'Edit screens', $url( 'aw-edit-screens' ) ) : 'Administrators', $auto ),
-				array( 'To review', 'Items waiting for a person (from SourceWeb).', $link( 'Plugins → SourceWeb → To review', 'admin.php?page=aw-review' ), $st['review'] ),
+				array( 'Edit screens', 'Every box on each edit screen (WordPress, plugins and ours), the keys it stores and where each key is used.', $admin ? $link( 'Edit screens', $url( 'kits-edit-screens' ) ) : 'Administrators', $auto ),
+				array( 'To review', 'Items waiting for a person (from SourceWeb).', $link( 'Plugins → SourceWeb → To review', 'admin.php?page=sourceweb-review' ), $st['review'] ),
 				array( 'Scheduled tasks', 'Who triggers WP-Cron (Hostinger, GitHub, UptimeRobot) and the longest gap; dashboard widget.', $link( 'Dashboard', 'index.php' ), $st['cron'] ),
 				array( 'Daily backup', 'Database and deployed code into ~/backups on the server, kept 14 days.', $admin ? $link( 'UpdraftPlus', 'options-general.php?page=updraftplus' ) : '—', $st['backup'] ),
 				array( 'Deploys and cache', 'LiteSpeed purged once after each deploy; CDN lifetime for anonymous public pages.', $admin ? $link( 'CDN cache times', $url( 'cdn' ) ) : '—', $st['deploy'] . ' ' . $st['cdn'] ),

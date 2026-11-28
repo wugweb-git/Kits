@@ -91,7 +91,7 @@ function rankweb_redirect_category_counts(): array {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, __( 'Redirect tools', 'rankweb' ), __( 'Redirect tools', 'rankweb' ), 'manage_options', 'aw-redirects', 'rankweb_redirect_tools_screen' );
+		add_submenu_page( RANKWEB_SEO_MENU, __( 'Redirect tools', 'rankweb' ), __( 'Redirect tools', 'rankweb' ), 'manage_options', 'rankweb-redirects', 'rankweb_redirect_tools_screen' );
 	}
 );
 
@@ -211,7 +211,7 @@ add_action(
 		$file   = isset( $_FILES['aw_csv'] ) && is_array( $_FILES['aw_csv'] ) ? array_map( 'wp_unslash', $_FILES['aw_csv'] ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- an upload; tmp_name and size are only read by rankweb_redirect_import_file(), which checks is_uploaded_file()
 		$report = rankweb_redirect_import_file( $file, isset( $_POST['aw_apply'] ) );
 		set_transient( 'aw_seo_redirect_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( admin_url( 'admin.php?page=aw-redirects' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=rankweb-redirects' ) );
 		exit;
 	}
 );
@@ -380,7 +380,7 @@ add_action(
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
 		set_transient( 'aw_seo_redirect_report_' . get_current_user_id(), rankweb_redirect_htaccess_write( isset( $_POST['aw_confirm'] ), isset( $_POST['aw_remove'] ) ), 5 * MINUTE_IN_SECONDS ); // the tick box is the confirmation, checked here
-		wp_safe_redirect( admin_url( 'admin.php?page=aw-redirects' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=rankweb-redirects' ) );
 		exit;
 	}
 );

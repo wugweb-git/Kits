@@ -2,7 +2,7 @@
 /**
  * "Check site" (admin bar, administrators): loads one page of every kind, as the deploy check does, and lists each
  * with its status and time. A page fails on anything but 200, a PHP error or WordPress's "critical error" page.
- * Results show on Kits → Home → Page check (Check site, aw-site-check, without Kits), with the time of the check and
+ * Results show on Kits → Home → Page check (Check site, kits-site-check, without Kits), with the time of the check and
  * the commit it ran on. Nothing is changed.
  *
  * It also runs by itself after each deploy (owner, 11 Nov 2026): the request that first sees a new deployed commit

@@ -2,7 +2,7 @@
 /**
  * PlanWeb's menu and the Calendar: the month grid from Dates, the add and edit form, and the import check, reached
  * with m, edit, done or error (the plain page is the shell, planweb-ui.php). Server-rendered with core markup.
- * The old address admin.php?page=aw-dates opens the Calendar on its month.
+ * The old address admin.php?page=planweb-dates opens the Calendar on its month.
  *
  * @package planweb
  */
@@ -33,7 +33,7 @@ add_action(
 		}
 		add_submenu_page( PLANWEB_MENU, __( 'Calendar', 'planweb' ), __( 'Calendar', 'planweb' ), 'edit_planweb_entries', PLANWEB_MENU, 'planweb_screen' );
 		// Dates (once Kits → Dates) moved here: the old address (with its month) opens the Calendar.
-		$hook = add_submenu_page( '', __( 'Dates', 'planweb' ), '', 'edit_planweb_entries', 'aw-dates', '__return_empty_string' );
+		$hook = add_submenu_page( '', __( 'Dates', 'planweb' ), '', 'edit_planweb_entries', 'planweb-dates', '__return_empty_string' );
 		add_action(
 			'load-' . $hook,
 			function () {

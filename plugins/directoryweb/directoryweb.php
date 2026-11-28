@@ -81,6 +81,7 @@ $directoryweb_includes = array(
 	'directoryweb-caps',
 	'schema/csv', // listing CSV import and export through the schema
 	'directoryweb-ui',
+	'legacy-slugs', // the old aw-claims address (28 Nov 2026)
 	'standalone-screens', // plain admin screens for the five that otherwise need Kits Core's shell
 	'place-intros',
 	'unverified',

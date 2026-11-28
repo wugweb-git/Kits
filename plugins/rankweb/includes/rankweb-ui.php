@@ -2,8 +2,8 @@
 /**
  * RankWeb's screens on the Kits admin shell: admin.php?page=rankweb (Dashboard: the counts and the tools),
  * rankweb-insights (Insights: trends and gaps), rankweb-modules (Modules: switches, the modules table, where things
- * are), rankweb-settings (Settings) and the working tools aw-faq (FAQ), aw-links (Internal links), aw-images (Image SEO),
- * rankweb-csv (SEO CSV) and aw-redirects (Redirect tools), each a native React screen with its own routes. The screens are one
+ * are), rankweb-settings (Settings) and the working tools rankweb-faq (FAQ), rankweb-links (Internal links), rankweb-images (Image SEO),
+ * rankweb-csv (SEO CSV) and rankweb-redirects (Redirect tools), each a native React screen with its own routes. The screens are one
  * script (build/index.js, from src/), drawn with Kits Core's shell parts (kits-core/includes/admin-shell.php) and fed
  * by the rankweb/v1 routes (rankweb-rest.php).
  *
@@ -23,17 +23,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 function rankweb_ui_wanted(): string {
 	$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; nothing is saved here
 	return array(
-		RANKWEB_SEO_MENU       => 'dashboard',
-		'rankweb-insights' => 'insights',
-		'rankweb-modules'  => 'modules',
-		'aw-faq'          => 'faq',
-		'rankweb-settings' => 'settings',
-		'aw-links'        => 'links',
-		'aw-images'       => 'images',
-		'rankweb-csv'      => 'csv',
-		'aw-redirects'    => 'redirects',
-		'aw-transport'    => 'transport',
-		'aw-webp'         => 'webp',
+		RANKWEB_SEO_MENU    => 'dashboard',
+		'rankweb-insights'  => 'insights',
+		'rankweb-modules'   => 'modules',
+		'rankweb-faq'       => 'faq',
+		'rankweb-settings'  => 'settings',
+		'rankweb-links'     => 'links',
+		'rankweb-images'    => 'images',
+		'rankweb-csv'       => 'csv',
+		'rankweb-redirects' => 'redirects',
+		'rankweb-transport' => 'transport',
+		'rankweb-webp'      => 'webp',
 	)[ $page ] ?? '';
 }
 
@@ -101,12 +101,12 @@ function rankweb_ui_url( string $screen ): string {
  */
 function rankweb_ui_tools(): array {
 	$about = array(
-		'aw-links'     => __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ),
-		'aw-images'    => __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ),
-		'rankweb-csv'   => __( 'Export and import SEO fields as a CSV file.', 'rankweb' ),
-		'aw-redirects' => __( 'Redirect imports, exports and the 404 log.', 'rankweb' ),
-		'aw-webp'      => __( 'Make WebP copies of the media library images.', 'rankweb' ),
-		'aw-transport' => __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ),
+		'rankweb-links'     => __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ),
+		'rankweb-images'    => __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ),
+		'rankweb-csv'       => __( 'Export and import SEO fields as a CSV file.', 'rankweb' ),
+		'rankweb-redirects' => __( 'Redirect imports, exports and the 404 log.', 'rankweb' ),
+		'rankweb-webp'      => __( 'Make WebP copies of the media library images.', 'rankweb' ),
+		'rankweb-transport' => __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ),
 	);
 	$items = (array) ( $GLOBALS['submenu'][ RANKWEB_SEO_MENU ] ?? array() );
 	$tools = array();
@@ -156,7 +156,7 @@ add_action(
 			array(
 				'slug'    => 'faq',
 				'label'   => __( 'FAQ', 'rankweb' ),
-				'url'     => add_query_arg( 'page', 'aw-faq', admin_url( 'admin.php' ) ),
+				'url'     => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
 				'current' => 'faq' === $screen,
 			),
 		);
@@ -186,7 +186,7 @@ add_action(
 					'icon'      => plugins_url( 'assets/icon.svg', $main_file ),
 					'tabs'      => $tabs,
 					'rest'      => RANKWEB_REST,
-					'faqUrl'    => add_query_arg( 'page', 'aw-faq', admin_url( 'admin.php' ) ),
+					'faqUrl'    => add_query_arg( 'page', 'rankweb-faq', admin_url( 'admin.php' ) ),
 					// The Dashboard's module switches save through settings/modules (manage_options).
 					'canSwitch' => current_user_can( 'manage_options' ),
 					// Empty states point at the next step (administrators only: Settings is theirs).

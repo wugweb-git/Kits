@@ -219,11 +219,11 @@ add_action(
 	'admin_menu',
 	function () {
 		if ( aw_team_dates_moved() || ! function_exists( 'kits_site_menu_parent' ) || ! function_exists( 'kits_site_screen_cap' ) ) {
-			return; // PlanWeb opens admin.php?page=aw-dates as its Calendar; without Kits Core there is no Kits menu to join.
+			return; // PlanWeb opens admin.php?page=planweb-dates as its Calendar; without Kits Core there is no Kits menu to join.
 		}
-		add_submenu_page( kits_site_menu_parent(), 'Dates', 'Dates', kits_site_screen_cap( 'aw-dates' ), 'aw-dates', 'aw_team_dates_screen' ); // Kits → Dates
+		add_submenu_page( kits_site_menu_parent(), 'Dates', 'Dates', kits_site_screen_cap( 'planweb-dates' ), 'planweb-dates', 'aw_team_dates_screen' ); // Kits → Dates
 	},
-	function_exists( 'kits_site_menu_priority' ) ? kits_site_menu_priority( 'aw-dates' ) : 21 // order: kits_site_screens() (admin-home.php)
+	function_exists( 'kits_site_menu_priority' ) ? kits_site_menu_priority( 'planweb-dates' ) : 21 // order: kits_site_screens() (admin-home.php)
 );
 
 /** Kits → Dates. */
@@ -241,12 +241,12 @@ function aw_team_dates_screen() {
 	foreach ( $dates as $d ) {
 		$by[ $d['date'] ][] = $d;
 	}
-	$base  = admin_url( 'admin.php?page=aw-dates' );
+	$base  = admin_url( 'admin.php?page=planweb-dates' );
 	$lead  = (int) wp_date( 'N', $first ) - 1; // Monday first
 	$days  = (int) wp_date( 't', $first );
 	$today = wp_date( 'Y-m-d' );
 	echo '<div class="wrap"><h1>Dates</h1>';
-	kits_site_screen_nav( 'aw-dates' );
+	kits_site_screen_nav( 'planweb-dates' );
 	echo '<p><a class="button" href="' . esc_url( add_query_arg( 'm', $prev, $base ) ) . '">‹ ' . esc_html( wp_date( 'F', strtotime( $prev . '-01 12:00:00' ) ) ) . '</a> <strong>' . esc_html( wp_date( 'F Y', $first ) ) . '</strong> <a class="button" href="' . esc_url( add_query_arg( 'm', $next, $base ) ) . '">' . esc_html( wp_date( 'F', strtotime( $next . '-01 12:00:00' ) ) ) . ' ›</a> <a class="button" href="' . esc_url( $base ) . '">Today</a></p>';
 	echo '<table class="widefat fixed"><thead><tr>';
 	foreach ( array( 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun' ) as $h ) {
@@ -305,7 +305,7 @@ add_action(
 			$all[] = array( 'date' => $date, 'title' => $name, 'note' => sanitize_textarea_field( wp_unslash( $_POST['note'] ?? '' ) ) );
 			update_option( 'aw_team_dates', $all, false );
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=aw-dates&m=' . substr( $date, 0, 7 ) ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=planweb-dates&m=' . substr( $date, 0, 7 ) ) );
 		exit;
 	}
 );
@@ -325,7 +325,7 @@ add_action(
 			unset( $all[ $i ] );
 			update_option( 'aw_team_dates', array_values( $all ), false );
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=aw-dates' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=planweb-dates' ) );
 		exit;
 	}
 );
@@ -360,7 +360,7 @@ add_action(
 					}
 					echo '</ul>';
 				}
-				echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=aw-dates' ) ) . '">Open the calendar</a></p>';
+				echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=planweb-dates' ) ) . '">Open the calendar</a></p>';
 			}
 		);
 	}

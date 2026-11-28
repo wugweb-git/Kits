@@ -99,7 +99,7 @@ function rankweb_media_caption_for( int $id ): string {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, __( 'Images', 'rankweb' ), __( 'Images', 'rankweb' ), 'manage_options', 'aw-images', 'rankweb_media_screen' );
+		add_submenu_page( RANKWEB_SEO_MENU, __( 'Images', 'rankweb' ), __( 'Images', 'rankweb' ), 'manage_options', 'rankweb-images', 'rankweb_media_screen' );
 	}
 );
 
@@ -174,7 +174,7 @@ add_action(
 		$replace = isset( $_POST['replace'] ) ? (string) wp_unslash( $_POST['replace'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a replacement string, stored via wp_update_post/update_post_meta and escaped on output
 		$report  = rankweb_media_replace( $search, $replace, (array) ( $_POST['fields'] ?? array() ), isset( $_POST['regex'] ), isset( $_POST['ci'] ), isset( $_POST['aw_apply'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- each field is sanitize_key'd in rankweb_media_replace()
 		set_transient( 'aw_seo_media_report_' . get_current_user_id(), $report, 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( add_query_arg( 'done', '1', admin_url( 'admin.php?page=aw-images' ) ) );
+		wp_safe_redirect( add_query_arg( 'done', '1', admin_url( 'admin.php?page=rankweb-images' ) ) );
 		exit;
 	}
 );
@@ -227,7 +227,7 @@ add_action(
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
 		set_transient( 'aw_seo_media_report_' . get_current_user_id(), rankweb_media_fill_captions( isset( $_POST['aw_apply'] ) ), 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( add_query_arg( 'done', '1', admin_url( 'admin.php?page=aw-images' ) ) );
+		wp_safe_redirect( add_query_arg( 'done', '1', admin_url( 'admin.php?page=rankweb-images' ) ) );
 		exit;
 	}
 );

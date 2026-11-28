@@ -98,12 +98,12 @@ def main() -> int:
         print(f'DirectoryWeb menu entries: {len(menu)}')
         if not menu:
             bad.append(('menu', 'DirectoryWeb menu not found'))
-        if not any('page=aw-claims' in u for u in menu):
+        if not any('page=directoryweb-claims' in u for u in menu):
             bad.append(('menu', 'no Claims entry in the DirectoryWeb menu'))
             print('FAIL menu has no Claims entry')
         queue = [(u, 'menu') for u in menu]
         # the Claims screen is part of the product even where the menu hides it
-        queue.append((base + '/wp-admin/edit.php?post_type=aw_listing&page=aw-claims', 'known'))
+        queue.append((base + '/wp-admin/edit.php?post_type=aw_listing&page=directoryweb-claims', 'known'))
         queue.append((base + '/wp-admin/admin.php?page=directoryweb-settings', 'known'))
         queue.append((base + '/wp-admin/edit.php?post_type=aw_claim', 'known'))
         links = []

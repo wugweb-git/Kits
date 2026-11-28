@@ -223,7 +223,7 @@ foreach ( array( 'claims.php', 'claims-review.php', 'directoryweb-rest.php', 'di
 check( false === strpos( $cl, "'edit_aw_volunteers'" ), 'Claims: no check on edit_aw_volunteers' );
 check( 3 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) ||' ), 'Claims: the two decide handlers and the logo on DIRECTORYWEB_CAP' );
 check( 1 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( \'aw_claim_ff_decide_' ), 'Claims: Directory → Claims review on DIRECTORYWEB_CAP' );
-check( false !== strpos( $cl, "'aw-claims'                => array( 'claims', DIRECTORYWEB_CAP )" ), 'Claims: new screen on DIRECTORYWEB_CAP' );
+check( false !== strpos( $cl, "'directoryweb-claims'       => array( 'claims', DIRECTORYWEB_CAP )" ), 'Claims: new screen on DIRECTORYWEB_CAP' );
 check( false !== strpos( $cl, '$claims = directoryweb_rest_can( DIRECTORYWEB_CAP );' ), 'Claims: routes on DIRECTORYWEB_CAP' );
 $rest = (string) file_get_contents( $inc . 'directoryweb-rest.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( 2 === substr_count( $rest, "'permission_callback' => \$claims," ), 'Claims: both claims routes use the claims check' );

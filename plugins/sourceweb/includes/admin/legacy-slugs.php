@@ -6,8 +6,8 @@
  * before opens the same screen at the new address, with every other query argument kept (tab, edit, view, …). The
  * destination checks the capability, so nobody gets in who could not before.
  *
- * Only the slugs of the screens renamed are here. To review and Enrichment review (aw-review, aw-enrich-review) keep
- * theirs.
+ * To review and Enrichment review followed on 28 Nov 2026: aw-review and aw-enrich-review are sourceweb-review and
+ * sourceweb-enrich-review.
  *
  * @package sourceweb
  */
@@ -26,6 +26,8 @@ if ( ! function_exists( 'sourceweb_legacy_page_map' ) ) {
 		return array(
 			'aw-sourcing-menu' => 'sourceweb',
 			'aw-sourcing'      => 'sourceweb-sourcing',
+			'aw-review'        => 'sourceweb-review',
+			'aw-enrich-review' => 'sourceweb-enrich-review',
 		);
 	}
 }

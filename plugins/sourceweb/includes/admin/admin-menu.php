@@ -206,6 +206,9 @@ function sourceweb_sourcing_moved_redirect() {
 	}
 	// phpcs:enable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	unset( $q['post_type'] );
+	if ( 'aw-enrich-review' === ( $q['page'] ?? '' ) ) {
+		$q['page'] = 'sourceweb-enrich-review'; // renamed 28 Nov 2026 (legacy-slugs.php): straight to the new address, one redirect
+	}
 	wp_safe_redirect( add_query_arg( array_map( 'rawurlencode', $q ), admin_url( 'admin.php' ) ) ); // 302: browsers keep no copy, so a rollback of this change is clean
 	exit;
 }

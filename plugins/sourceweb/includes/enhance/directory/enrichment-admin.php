@@ -150,7 +150,7 @@ function sourceweb_enrich_prov_box( $post ) {
 	if ( $flags ) {
 		echo '<p>' . esc_html( implode( ' · ', array_map( fn( $k ) => sourceweb_enrich_flag_label( $k ), array_keys( $flags ) ) ) ) . '</p>';
 	}
-	echo '<p class="description">' . ( $chk ? 'Last checked ' . esc_html( wp_date( 'j M Y', strtotime( $chk ) ) ) . '. ' : '' ) . '<a href="' . esc_url( admin_url( 'admin.php?page=aw-enrich-review&listing=' . $post->ID . '&status=all' ) ) . '">Changes and proposals</a></p>';
+	echo '<p class="description">' . ( $chk ? 'Last checked ' . esc_html( wp_date( 'j M Y', strtotime( $chk ) ) ) . '. ' : '' ) . '<a href="' . esc_url( admin_url( 'admin.php?page=sourceweb-enrich-review&listing=' . $post->ID . '&status=all' ) ) . '">Changes and proposals</a></p>';
 	wp_nonce_field( 'aw_enrich_identity', 'aw_enrich_identity_nonce' );
 	echo '<p><label><input type="checkbox" name="aw_enrich_identity" value="1"' . checked( ! empty( $flags['identity'] ), true, false ) . '> Identity unresolved</label></p>';
 	echo '<p class="description">Tick when it is not known which organisation this listing is: enrichment then proposes nothing for it.</p>';
@@ -185,7 +185,7 @@ add_action(
 			global $wpdb;
 			$n = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'pending'", sourceweb_enrich_table() ) ); // phpcs:ignore WordPress.DB
 		}
-		add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review', 'Enrichment review' . ( $n && function_exists( 'kits_menu_count' ) ? kits_menu_count( $n ) : '' ), SOURCEWEB_ENRICH_CAP, 'aw-enrich-review', 'sourceweb_enrich_review_page' );
+		add_submenu_page( SOURCEWEB_SRC_MENU, 'Enrichment review', 'Enrichment review' . ( $n && function_exists( 'kits_menu_count' ) ? kits_menu_count( $n ) : '' ), SOURCEWEB_ENRICH_CAP, 'sourceweb-enrich-review', 'sourceweb_enrich_review_page' );
 	},
 	11 // after To review (review-queue.php, 10)
 );

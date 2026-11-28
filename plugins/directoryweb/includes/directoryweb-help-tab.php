@@ -22,7 +22,7 @@ function directoryweb_help_tab( $screen ) {
 	if ( '' === $page || ! is_object( $screen ) ) {
 		return;
 	}
-	$ours = in_array( $page, array( 'aw-claims' ), true );
+	$ours = in_array( $page, array( 'directoryweb-claims' ), true );
 	foreach ( array( 'directoryweb' ) as $start ) {
 		$ours = $ours || 0 === strpos( $page, $start );
 	}

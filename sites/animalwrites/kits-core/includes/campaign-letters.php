@@ -271,7 +271,7 @@ add_action(
 /* ---------- WP Admin: Campaigns → Letter report ---------- */
 add_action(
 	'admin_menu',
-	fn() => add_submenu_page( 'edit.php?post_type=aw_campaign', 'Letter report', 'Letter report', 'edit_posts', 'aw-letter-report', 'aw_cl_report_page' )
+	fn() => add_submenu_page( 'edit.php?post_type=aw_campaign', 'Letter report', 'Letter report', 'edit_posts', 'kits-letter-report', 'aw_cl_report_page' )
 );
 
 /** Campaigns with letters, newest first: [id => title]. */
@@ -287,14 +287,14 @@ function aw_cl_campaigns() {
 add_filter(
 	'kits_frame_extra_screens',
 	function ( $screens ) {
-		$screens['aw-letter-report'] = array( 'edit_posts', '' );
+		$screens['kits-letter-report'] = array( 'edit_posts', '' );
 		return $screens;
 	}
 );
 
 /** Campaigns → Letter report, in the Kits frame (admin-kits-frame.php). */
 function aw_cl_report_page() {
-	kits_frame_screen( 'aw-letter-report', 'Letter report', 'aw_cl_report_body' );
+	kits_frame_screen( 'kits-letter-report', 'Letter report', 'aw_cl_report_body' );
 }
 
 /** What the Letter report prints inside the frame. */
@@ -308,7 +308,7 @@ function aw_cl_report_body() {
 		echo '<p>No letters recorded yet.</p>';
 		return;
 	}
-	echo '<form method="get"><input type="hidden" name="post_type" value="aw_campaign"><input type="hidden" name="page" value="aw-letter-report"><label for="aw-cl-c">Campaign </label><select id="aw-cl-c" name="campaign">';
+	echo '<form method="get"><input type="hidden" name="post_type" value="aw_campaign"><input type="hidden" name="page" value="kits-letter-report"><label for="aw-cl-c">Campaign </label><select id="aw-cl-c" name="campaign">';
 	foreach ( $all as $id => $title ) {
 		echo '<option value="' . (int) $id . '"' . selected( $cid, $id, false ) . '>' . esc_html( $title ) . '</option>';
 	}
@@ -443,5 +443,5 @@ function aw_cl_widget() {
 	}
 	$list( 'Top grounds', $top, 'Ground', true );
 	$list( 'Top cities', $cities, 'City', false );
-	echo '<p style="margin-top:12px"><a href="' . esc_url( admin_url( 'edit.php?post_type=aw_campaign&page=aw-letter-report&campaign=' . $cid ) ) . '">Full letter report →</a></p>';
+	echo '<p style="margin-top:12px"><a href="' . esc_url( admin_url( 'edit.php?post_type=aw_campaign&page=kits-letter-report&campaign=' . $cid ) ) . '">Full letter report →</a></p>';
 }

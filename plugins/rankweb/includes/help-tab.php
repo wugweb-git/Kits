@@ -22,7 +22,7 @@ function rankweb_seo_help_tab( $screen ) {
 	if ( '' === $page || ! is_object( $screen ) ) {
 		return;
 	}
-	$ours = in_array( $page, array( 'aw-faq' ), true );
+	$ours = in_array( $page, array( 'rankweb-faq' ), true );
 	foreach ( array( 'rankweb' ) as $start ) {
 		$ours = $ours || 0 === strpos( $page, $start );
 	}

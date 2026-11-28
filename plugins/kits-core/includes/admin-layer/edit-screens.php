@@ -854,7 +854,7 @@ add_action(
 			);
 		}
 	},
-	kits_site_menu_priority( 'aw-edit-screens' ) // order: kits_site_screens() (site-screens.php).
+	kits_site_menu_priority( 'kits-edit-screens' ) // order: kits_site_screens() (site-screens.php).
 );
 
 /** The note on rows that are listed from the map, not read live (page and command). */
@@ -1011,7 +1011,7 @@ function kits_edit_screens_render( array $all ): void {
 	$twice    = kits_edit_screen_twice( $all );
 
 	echo '<div class="wrap"><h1>Edit screens</h1>';
-	kits_site_screen_nav( 'aw-edit-screens' );
+	kits_site_screen_nav( 'kits-edit-screens' );
 	echo '<p>Reference for developers: every box on each edit screen, the keys it stores and where each key is used. Boxes are read from the plugins as they run now; what each key does comes from the map in <code>' . esc_html( '' !== kits_edit_screen_map_file() ? basename( dirname( kits_edit_screen_map_file(), 2 ) ) . '/' . basename( dirname( kits_edit_screen_map_file() ) ) . '/' . basename( kits_edit_screen_map_file() ) : 'none' ) . '</code> (see <code>docs/edit-screens.md</code>). Read-only.</p>';
 	$n_box = count( $ids );
 	$n_scr = count( $screens );

@@ -25,13 +25,13 @@ final class ToolScreensUiTest extends PHPUnit\Framework\TestCase {
 
 	public function testEveryToolSlugIsAScreen(): void {
 		$want = array(
-			'aw-faq'       => 'faq',
-			'aw-links'     => 'links',
-			'aw-images'    => 'images',
-			'rankweb-csv'   => 'csv',
-			'aw-redirects' => 'redirects',
-			'aw-transport' => 'transport',
-			'aw-webp'      => 'webp',
+			'rankweb-faq'       => 'faq',
+			'rankweb-links'     => 'links',
+			'rankweb-images'    => 'images',
+			'rankweb-csv'       => 'csv',
+			'rankweb-redirects' => 'redirects',
+			'rankweb-transport' => 'transport',
+			'rankweb-webp'      => 'webp',
 		);
 		foreach ( $want as $page => $screen ) {
 			$_GET['page'] = $page;

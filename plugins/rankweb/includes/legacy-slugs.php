@@ -5,8 +5,8 @@
  * link or a Plugins-screen link of before opens the same screen at the new address, with every other query argument
  * kept. The destination checks the capability, so nobody gets in who could not before.
  *
- * Only the slugs of the screens renamed are here. The tool screens (aw-faq, aw-links, aw-images, aw-redirects,
- * aw-transport, aw-webp) keep theirs.
+ * The tool screens followed on 28 Nov 2026: aw-faq, aw-links, aw-images, aw-redirects, aw-transport and aw-webp are
+ * rankweb-faq, rankweb-links, rankweb-images, rankweb-redirects, rankweb-transport and rankweb-webp.
  *
  * @package rankweb
  */
@@ -28,6 +28,12 @@ if ( ! function_exists( 'rankweb_legacy_page_map' ) ) {
 			'aw-seo-modules'  => 'rankweb-modules',
 			'aw-seo-settings' => 'rankweb-settings',
 			'aw-seo-csv'      => 'rankweb-csv',
+			'aw-faq'          => 'rankweb-faq',
+			'aw-links'        => 'rankweb-links',
+			'aw-images'       => 'rankweb-images',
+			'aw-redirects'    => 'rankweb-redirects',
+			'aw-transport'    => 'rankweb-transport',
+			'aw-webp'         => 'rankweb-webp',
 		);
 	}
 }

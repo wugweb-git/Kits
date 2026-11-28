@@ -464,7 +464,7 @@ function kits_media_merge_undo( $keep ) {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( 'upload.php', 'Duplicate files', 'Duplicate files', 'manage_options', 'aw-media-duplicates', 'kits_media_merge_screen' );
+		add_submenu_page( 'upload.php', 'Duplicate files', 'Duplicate files', 'manage_options', 'kits-media-duplicates', 'kits_media_merge_screen' );
 	}
 );
 
@@ -476,7 +476,7 @@ add_action(
 		}
 		check_admin_referer( 'aw_media_merge' );
 		$do   = sanitize_text_field( wp_unslash( $_POST['do'] ?? '' ) );
-		$args = array( 'page' => 'aw-media-duplicates' );
+		$args = array( 'page' => 'kits-media-duplicates' );
 		if ( 'batch' === $do ) {
 			$done  = 0;
 			$stop  = microtime( true ) + 40;
@@ -526,7 +526,7 @@ add_action(
 add_filter(
 	'kits_frame_extra_screens',
 	function ( $screens ) {
-		$screens['aw-media-duplicates'] = array( 'manage_options', 'kits-tools' );
+		$screens['kits-media-duplicates'] = array( 'manage_options', 'kits-tools' );
 		return $screens;
 	}
 );
@@ -536,7 +536,7 @@ function kits_media_merge_screen() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	kits_frame_screen( 'aw-media-duplicates', 'Duplicate files', 'kits_media_merge_body' );
+	kits_frame_screen( 'kits-media-duplicates', 'Duplicate files', 'kits_media_merge_body' );
 }
 
 /** What the Duplicate files screen prints inside the frame. */
@@ -617,7 +617,7 @@ function kits_media_merge_body(): void {
 		);
 	}
 	kits_simple_table(
-		'aw-media-duplicates',
+		'kits-media-duplicates',
 		array(
 			'keep'   => 'Copy kept',
 			'extras' => 'Extra copies (IDs)',

@@ -350,7 +350,7 @@ function kits_media_reuse_refresh( $target = 0 ) {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( 'upload.php', 'Reuse pictures', 'Reuse pictures', 'manage_options', 'aw-media-reuse', 'kits_media_reuse_screen' );
+		add_submenu_page( 'upload.php', 'Reuse pictures', 'Reuse pictures', 'manage_options', 'kits-media-reuse', 'kits_media_reuse_screen' );
 	}
 );
 
@@ -377,7 +377,7 @@ add_action(
 			}
 			set_transient( 'aw_media_reuse_notice_' . get_current_user_id(), $msg, 120 );
 		}
-		wp_safe_redirect( add_query_arg( array( 'page' => 'aw-media-reuse' ), admin_url( 'upload.php' ) ) );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'kits-media-reuse' ), admin_url( 'upload.php' ) ) );
 		exit;
 	}
 );
@@ -385,7 +385,7 @@ add_action(
 add_filter(
 	'kits_frame_extra_screens',
 	function ( $screens ) {
-		$screens['aw-media-reuse'] = array( 'manage_options', 'kits-tools' );
+		$screens['kits-media-reuse'] = array( 'manage_options', 'kits-tools' );
 		return $screens;
 	}
 );
@@ -396,7 +396,7 @@ function kits_media_reuse_screen() {
 		return;
 	}
 	kits_media_reuse_recover(); // Before the page prints: it may redirect or set the notice.
-	kits_frame_screen( 'aw-media-reuse', 'Reuse pictures', 'kits_media_reuse_body' );
+	kits_frame_screen( 'kits-media-reuse', 'Reuse pictures', 'kits_media_reuse_body' );
 }
 
 /** What the Reuse pictures screen prints inside the frame. */
@@ -444,7 +444,7 @@ function kits_media_reuse_body(): void {
 		);
 	}
 	kits_simple_table(
-		'aw-media-reuse',
+		'kits-media-reuse',
 		array(
 			'picture'    => 'Picture',
 			'target'     => 'Page',

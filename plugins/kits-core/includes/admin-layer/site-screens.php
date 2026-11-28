@@ -3,7 +3,7 @@
  * The site's rows on the Kits screens (docs/design-system/admin-ui-spec.md §B, §C, §E3). There is no site tab or menu item: the site's parts join
  * the Kits screens through Kits' own filters.
  * - Home: Page check, Deployed commit, Joined files, Email sending (each only when the part that prints it is loaded;
- *   Thumbnails and Pictures are added by Kits Core's thumbs.php and SourceWeb's cc0-images.php themselves); Dates is linked from Home and keeps its address (aw-dates) until PlanWeb has it.
+ *   Thumbnails and Pictures are added by Kits Core's thumbs.php and SourceWeb's cc0-images.php themselves); Dates is linked from Home and keeps its address (planweb-dates) until PlanWeb has it.
  * - Settings: CDN cache times (Performance), and where keys and the optional parts are set.
  * - Theme Options → Socials: Contact links. Help: the site's Overview (Docs, from the kits_site_overview filter),
  *   Edit screens and Theme parts (Developer).
@@ -32,15 +32,15 @@ function kits_site_menu_parent(): string {
  */
 function kits_site_screens( bool $all = false ): array {
 	$screens = array(
-		'kits-overview'   => array( 'Overview', 'edit_posts' ),
-		'aw-dates'        => array( 'Dates', (string) apply_filters( 'kits_dates_cap', 'edit_others_posts' ) ), // a site layer sets who may edit the dates
-		'aw-site-check'   => array( 'Check site', 'manage_options' ),
-		'aw-elsewhere'    => array( 'Contact links', 'edit_pages' ),
-		'aw-modules'      => array( 'Modules', 'manage_options' ),
-		'aw-edit-screens' => array( 'Edit screens', 'manage_options' ),
+		'kits-overview'     => array( 'Overview', 'edit_posts' ),
+		'planweb-dates'     => array( 'Dates', (string) apply_filters( 'kits_dates_cap', 'edit_others_posts' ) ), // a site layer sets who may edit the dates
+		'kits-site-check'   => array( 'Check site', 'manage_options' ),
+		'kits-elsewhere'    => array( 'Contact links', 'edit_pages' ),
+		'kits-modules'      => array( 'Modules', 'manage_options' ),
+		'kits-edit-screens' => array( 'Edit screens', 'manage_options' ),
 	);
 	if ( ! $all && function_exists( 'aw_team_dates_moved' ) && aw_team_dates_moved() ) {
-		unset( $screens['aw-dates'] );
+		unset( $screens['planweb-dates'] );
 	}
 	/**
 	 * Filters the site's screens that keep their own address.
@@ -89,7 +89,7 @@ add_filter(
 	}
 );
 
-// Old addresses (docs/design-system/admin-ui-spec.md §E1). Dates and Modules keep theirs; Keys redirects to InsightWeb's own Keys.
+// Old addresses (docs/design-system/admin-ui-spec.md §E1; the aw-dates and aw-modules ones are in legacy-slugs.php). Keys redirects to InsightWeb's own Keys.
 add_filter(
 	'kits_admin_redirects',
 	fn( $map ) => array_merge(
@@ -111,8 +111,8 @@ add_filter(
 	fn( $tabs ) => array_merge(
 		(array) $tabs,
 		array(
-			'aw-dates'   => KITS_MENU,
-			'aw-modules' => 'kits-settings',
+			'planweb-dates' => KITS_MENU,
+			'kits-modules'  => 'kits-settings',
 		)
 	)
 );
@@ -123,7 +123,7 @@ add_filter( 'kits_help_sections', 'kits_site_help_sections' );
 add_action(
 	'kits_options_legacy_section',
 	function ( $slug ) {
-		if ( 'socials' === $slug && function_exists( 'aw_elsewhere_screen' ) && current_user_can( kits_site_screen_cap( 'aw-elsewhere' ) ) ) {
+		if ( 'socials' === $slug && function_exists( 'aw_elsewhere_screen' ) && current_user_can( kits_site_screen_cap( 'kits-elsewhere' ) ) ) {
 			echo '<h3>' . esc_html( 'Contact links' ) . '</h3>';
 			kits_admin_embed( 'aw_elsewhere_screen' );
 		}
@@ -197,7 +197,7 @@ function kits_site_settings_sections( $sections ) {
 		function () {
 			echo '<ul>';
 			echo '<li>' . kits_site_link( 'InsightWeb → Settings → Keys', 'admin.php?page=insightweb&tab=settings' ) . ': ' . esc_html( 'the service keys Search Insights uses (Clarity, Bing Webmaster, PageSpeed, Google Alerts). Each plugin keeps its own keys.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
-			echo '<li>' . kits_site_link( 'Modules', 'admin.php?page=aw-modules' ) . ': ' . esc_html( 'optional parts of the site (Social posts, the PlanWeb calendar), emails from forms, sample listings, district helplines and issuer short names.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
+			echo '<li>' . kits_site_link( 'Modules', 'admin.php?page=kits-modules' ) . ': ' . esc_html( 'optional parts of the site (Social posts, the PlanWeb calendar), emails from forms, sample listings, district helplines and issuer short names.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
 			echo '<li>' . kits_site_link( 'RankWeb → Settings', 'admin.php?page=rankweb-settings' ) . ': ' . esc_html( 'connected services for search.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
 			echo '<li>' . kits_site_link( 'SourceWeb → Settings', 'admin.php?page=sourceweb-sourcing&tab=settings' ) . ': ' . esc_html( 'Social posts, sourcing lists and Directory enrichment.' ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_site_link() escapes.
 			echo '</ul>';
@@ -228,14 +228,14 @@ function kits_site_help_sections( $sections ) {
 /**
  * Where a site screen is now, relative to wp-admin: its place in the Kits screens.
  *
- * @param string $slug aw-site-check, aw-elsewhere, aw-edit-screens or cdn.
+ * @param string $slug kits-site-check, kits-elsewhere, kits-edit-screens or cdn.
  */
 function kits_site_screen_url( string $slug ): string {
 	$map = array(
-		'aw-site-check'   => 'admin.php?page=' . KITS_MENU . '#page-check',
-		'aw-elsewhere'    => 'admin.php?page=kits-options#socials',
-		'aw-edit-screens' => 'admin.php?page=kits-help#developer/edit-screens',
-		'cdn'             => 'admin.php?page=kits-settings#cdn',
+		'kits-site-check'   => 'admin.php?page=' . KITS_MENU . '#page-check',
+		'kits-elsewhere'    => 'admin.php?page=kits-options#socials',
+		'kits-edit-screens' => 'admin.php?page=kits-help#developer/edit-screens',
+		'cdn'               => 'admin.php?page=kits-settings#cdn',
 	);
 	return $map[ $slug ] ?? 'admin.php?page=' . KITS_MENU;
 }

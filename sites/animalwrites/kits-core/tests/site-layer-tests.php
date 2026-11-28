@@ -85,8 +85,8 @@ check( 'the plugin no longer ships assets/site', ! is_dir( KITS_CORE_DIR . 'asse
 /* ---------- The moved screens still join the Kits frame with their own capability ---------- */
 
 $joined = array(
-	'includes/tools/media-reuse.php' => array( 'aw-media-reuse', 'manage_options', 'kits-tools' ),
-	'includes/campaign-letters.php'  => array( 'aw-letter-report', 'edit_posts', '' ),
+	'includes/tools/media-reuse.php' => array( 'kits-media-reuse', 'manage_options', 'kits-tools' ),
+	'includes/campaign-letters.php'  => array( 'kits-letter-report', 'edit_posts', '' ),
 	'includes/taxonomy-rename.php'   => array( 'kits-taxonomy-rename', 'manage_options', 'kits-tools' ),
 );
 foreach ( $joined as $file => $def ) {
@@ -114,6 +114,12 @@ foreach ( $GLOBALS['t_hooks']['init'] ?? array() as $h ) { // the carry-over is 
 }
 require KITS_CORE_DIR . 'includes/media-groups.php';
 require KITS_CORE_DIR . 'includes/error-pages.php';
+
+/* The old page slugs of the layer's own screens join Kits Core's legacy map (28 Nov 2026) */
+require KITS_CORE_DIR . 'includes/legacy-slugs.php';
+$legacy = kits_legacy_page_map();
+check( 'legacy slugs: Reuse pictures and Letter report are renamed through the filter', 'kits-media-reuse' === ( $legacy['aw-media-reuse'] ?? '' ) && 'kits-letter-report' === ( $legacy['aw-letter-report'] ?? '' ) && 'kits-media-webp' === ( $legacy['aw-media-webp'] ?? '' ) );
+check( 'legacy slugs: the layer keeps the campaign post type on the letter report address', 'http://x.test/wp-admin/edit.php?post_type=aw_campaign&page=kits-letter-report&campaign=7' === kits_legacy_redirect_url( array( 'post_type' => 'aw_campaign', 'page' => 'aw-letter-report', 'campaign' => '7' ), 'http://x.test/wp-admin/edit.php' ) );
 
 check( 'error pages: the folder is this layer\'s', $site . 'assets/site/dropins/' === kits_error_pages_dir() && kits_error_pages_here() );
 check( 'error pages: the marker is the live one', 'Animal Writes error page' === kits_error_page_marker() );

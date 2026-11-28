@@ -25,7 +25,7 @@ add_action(
 				$need    = count( array_filter( $rows, fn( $r ) => $r['problem'] ) );
 				$refused = sourceweb_sourcing_dash_ai_refused();
 				$review  = sourceweb_review_count();
-				$to_rev  = sourceweb_sourcing_overview_link( 'To review', admin_url( 'admin.php?page=aw-review' ), SOURCEWEB_REVIEW_CAP );
+				$to_rev  = sourceweb_sourcing_overview_link( 'To review', admin_url( 'admin.php?page=sourceweb-review' ), SOURCEWEB_REVIEW_CAP );
 				if ( function_exists( 'kits_dash_cards' ) ) {
 					echo kits_dash_cards( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 						array(

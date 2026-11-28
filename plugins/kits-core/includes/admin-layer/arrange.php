@@ -22,8 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** The Classification menu's slug: admin.php?page=aw-classification, the address it has had since Phase 11 J. */
-const KITS_CLASSIFICATION_MENU = 'aw-classification';
+/** The Classification menu's slug: admin.php?page=kits-classification (aw-classification until 28 Nov 2026: legacy-slugs.php redirects it). */
+const KITS_CLASSIFICATION_MENU = 'kits-classification';
 
 /** Whether comments are off sitewide (the tenant says so with the kits_comments_off filter). */
 function kits_comments_off(): bool {

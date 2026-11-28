@@ -602,7 +602,7 @@ function rankweb_link_audit_page( string $flag, int $page, int $per_page ): arra
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, __( 'Internal links', 'rankweb' ), __( 'Internal links', 'rankweb' ), RANKWEB_CAP, 'aw-links', 'rankweb_link_audit_page_html' );
+		add_submenu_page( RANKWEB_SEO_MENU, __( 'Internal links', 'rankweb' ), __( 'Internal links', 'rankweb' ), RANKWEB_CAP, 'rankweb-links', 'rankweb_link_audit_page_html' );
 	}
 );
 
@@ -615,7 +615,7 @@ add_action(
 			wp_die( esc_html__( 'You are not allowed to do this.', 'rankweb' ), '', array( 'response' => 403 ) );
 		}
 		rankweb_link_audit_start();
-		wp_safe_redirect( add_query_arg( 'started', '1', admin_url( 'admin.php?page=aw-links' ) ) );
+		wp_safe_redirect( add_query_arg( 'started', '1', admin_url( 'admin.php?page=rankweb-links' ) ) );
 		exit;
 	}
 );
@@ -637,7 +637,7 @@ function rankweb_link_audit_body(): void {
 	$labels = rankweb_link_audit_labels();
 	$sum    = rankweb_link_audit_summary();
 	$prog   = $sum['progress'];
-	$base   = admin_url( 'admin.php?page=aw-links' );
+	$base   = admin_url( 'admin.php?page=rankweb-links' );
 
 	$view = sanitize_key( wp_unslash( $_GET['view'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a tab on a read-only screen.
 	$view = 'anchors' === $view && function_exists( 'rankweb_anchor_screen' ) ? 'anchors' : ( 'silos' === $view && function_exists( 'rankweb_silo_screen' ) ? 'silos' : 'audit' );
