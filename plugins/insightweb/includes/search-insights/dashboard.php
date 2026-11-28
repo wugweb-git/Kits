@@ -326,6 +326,8 @@ add_action(
 			'#insightweb_dashboard .iw-seo-range a:last-child{border-right:0}' .
 			'#insightweb_dashboard .iw-seo-range a.is-on{background:#0a0a0a;color:#fff}' .
 			'#insightweb_dashboard .iw-seo-sources table th,#insightweb_dashboard .iw-seo-sources table td{padding:4px;font-size:12px}' .
+			'#insightweb_dashboard .insightweb-dash-cards{grid-template-columns:repeat(2,minmax(0,1fr))}' .
+			'#insightweb_dashboard .insightweb-dash-card{background:#fff}' .
 			'#insightweb_dashboard.is-busy .inside{opacity:.5}'
 		);
 		wp_register_script( 'insightweb-seo-dash', false, array(), INSIGHTWEB_VERSION, true );
@@ -354,7 +356,7 @@ add_action(
 		}
 		wp_add_dashboard_widget(
 			'insightweb_dashboard',
-			__( 'SEO', 'insightweb' ),
+			__( 'InsightWeb for SEO', 'insightweb' ),
 			function () {
 				insightweb_seo_dash_render( insightweb_seo_dash_user_range() );
 			}
