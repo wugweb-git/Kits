@@ -27,19 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Standalone compatibility layer: provides fallback implementations when Kits Core is inactive.
+// REST permission callback (nonce, application password, capability).
 require_once __DIR__ . '/includes/standalone-fallback.php';
-
-// Track standalone mode dynamically on plugins_loaded so boot order between plugins does not matter.
-add_action(
-	'plugins_loaded',
-	function () {
-		if ( ! defined( 'MAILWEB_STANDALONE' ) ) {
-			define( 'MAILWEB_STANDALONE', ! defined( 'KITS_CORE_LOADED' ) );
-		}
-	},
-	1
-);
 
 define( 'MAILWEB_VERSION', '3.7.5' );
 define( 'MAILWEB_FILE', __FILE__ );
@@ -130,13 +119,12 @@ add_action(
 require_once MAILWEB_DIR . 'includes/mailweb-cards.php'; // the dashboard cards, MailWeb's own.
 require_once MAILWEB_DIR . 'includes/overview.php';
 require_once MAILWEB_DIR . 'includes/home.php';
-require_once MAILWEB_DIR . 'includes/mailweb-ui.php'; // the screens on the Kits shell.
-require_once MAILWEB_DIR . 'includes/native-screens.php'; // the same screens drawn by WordPress alone, without Kits Core.
+require_once MAILWEB_DIR . 'includes/mailweb-ui.php'; // screen addresses and the tab bar.
+require_once MAILWEB_DIR . 'includes/native-screens.php'; // the Dashboard, Inbox list and Settings, drawn by WordPress.
 require_once MAILWEB_DIR . 'includes/mailweb-rest.php';
 require_once MAILWEB_DIR . 'includes/mailweb-dashboard.php';
 require_once MAILWEB_DIR . 'includes/mailweb-fluentsmtp.php';
 require_once MAILWEB_DIR . 'includes/mail-delivery.php'; // the delivery log, the fallback SMTP connection, failure alerts, the pause-notice dismiss.
-require_once MAILWEB_DIR . 'includes/kits-hub.php'; // a tab and a status row in the Kits admin, when Kits Core is loaded.
 
 // Deactivation stops MailWeb's scheduled jobs; settings, the queue and the mailboxes are left as they are. Deleting
 // the plugin with "Delete MailWeb's data" ticked removes the data too (uninstall.php).

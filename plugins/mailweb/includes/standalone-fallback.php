@@ -1,7 +1,6 @@
 <?php
 /**
- * Standalone compatibility layer for MailWeb when Kits Core is inactive.
- * Provides fallback implementations for REST permissions.
+ * REST permission callback for MailWeb's routes.
  *
  * @package mailweb
  */
@@ -12,15 +11,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! function_exists( 'mailweb_rest_can' ) ) {
 	/**
-	 * Fallback REST permission callback for MailWeb routes.
+	 * REST permission callback for MailWeb routes.
 	 *
 	 * @param string $cap Capability.
 	 * @return callable
 	 */
 	function mailweb_rest_can( string $cap ): callable {
-		if ( function_exists( 'kits_shell_rest_can' ) ) {
-			return kits_shell_rest_can( $cap );
-		}
 		return function ( $request = null ) use ( $cap ) {
 			if ( ! is_user_logged_in() ) {
 				return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'mailweb' ), array( 'status' => 401 ) );

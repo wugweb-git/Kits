@@ -1,9 +1,8 @@
 <?php
 /**
- * Dashboard stat cards, the plugin's own (owner, 28 Nov 2026: every plugin stands alone and looks the same with or
- * without Kits Core). Plain HTML, no script, no chart library, and no call into any other plugin. Same look as the
+ * Dashboard stat cards, the plugin's own (owner, 28 Nov 2026: every plugin stands alone). Plain HTML, no script, no chart library, and no call into any other plugin. Same look as the
  * Kits cards (black, white and greys; red only for a fault); a state is said in words and an icon, never by colour alone.
- * Class names carry the plugin's prefix so nothing clashes when Kits Core's cards are on the same screen.
+ * Class names carry the plugin's prefix so nothing clashes with another plugin's cards on the same screen.
  *
  * Each card: label, value (already formatted), and optionally sub (one small line), and
  * tone ('warn' or 'error'; 'tone_text' replaces the words shown with it, '' shows the icon only).

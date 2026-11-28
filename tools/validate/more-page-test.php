@@ -197,10 +197,13 @@ if ( $tab_only ) {
 }
 // The row Kits Core prints above plain screens: last there too, and only for this plugin's menu.
 $rows = array( array( 'Dashboard', 'admin.php?page=x', true ), array( 'Settings', 'admin.php?page=y', false ) );
-$flt  = $GLOBALS['hooks']['kits_fold_row_tabs'][0];
-$r    = $flt( $rows, $slug );
-$ok( 'the fold row gets the tab last', 3 === count( $r ) && 'More from Kits' === $r[2][0] && $f( 'rel' )() === $r[2][1] );
-$ok( 'another menu\'s row is left alone', $rows === $flt( $rows, 'some-other-menu' ) );
+// A plugin that does not integrate with that row (MailWeb) registers no hook, and then there is nothing to check.
+if ( ! empty( $GLOBALS['hooks']['kits_fold_row_tabs'][0] ) ) {
+	$flt = $GLOBALS['hooks']['kits_fold_row_tabs'][0];
+	$r   = $flt( $rows, $slug );
+	$ok( 'the fold row gets the tab last', 3 === count( $r ) && 'More from Kits' === $r[2][0] && $f( 'rel' )() === $r[2][1] );
+	$ok( 'another menu\'s row is left alone', $rows === $flt( $rows, 'some-other-menu' ) );
+}
 
 // The plugin's own tab list (where it has one): More from Kits is its last tab, once.
 if ( '' !== $tabs_fn ) {

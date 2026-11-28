@@ -19,7 +19,7 @@
  *   POST services/smtp              manage_options  the SMTP mailbox (an empty password keeps the saved one)
  *   POST services/fluentcrm         manage_options  the FluentCRM feed
  *
- * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (kits_shell_rest_can()). None of
+ * Every route checks the capability and, for a signed-in browser, the wp_rest nonce (mailweb_rest_can()). None of
  * them sends an email. Keys and passwords are only ever written: the screens see "set", "not set" or "set in
  * wp-config".
  *
@@ -33,10 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'rest_api_init',
 	function () {
-		if ( ! function_exists( 'mailweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) {
-			return; // the screens need Kits Core's shell or standalone fallback; without it they show a notice.
-		}
-		$can   = function_exists( 'mailweb_rest_can' ) ? 'mailweb_rest_can' : 'kits_shell_rest_can';
+		$can   = 'mailweb_rest_can';
 		$cap   = $can( MAILWEB_CAP );
 		$admin = $can( 'manage_options' );
 		$route = function ( string $path, string $method, callable $perm, callable $cb, array $args = array() ) {

@@ -44,9 +44,9 @@ MailWeb puts a site's Hostinger mailboxes inside WordPress, so the team reads an
 * Not built yet: a Status column (New, Read, Replied, Forwarded) in the Inbox lists, and a resend button.
 * All mail settings in one place: Mail, then Settings.
 
-= Without Kits Core =
+= The screens =
 
-Kits Core is optional. Without it MailWeb draws the Dashboard (a status table), the Inbox (folders, search, paging, reading, replying, forwarding and writing) and Settings (Mail API token, which mailboxes may send, default From, aliases, Site sending) with plain WordPress screens. The richer layout, bulk actions in the Inbox list and the Profiles editor (names, signatures, pictures) need Kits Core.
+MailWeb draws the Dashboard (a status table and cards), the Inbox (folders, search, paging, reading, replying, forwarding and writing) and Settings (Mail API token, which mailboxes may send, default From, aliases, Site sending) with plain WordPress screens. It needs no other plugin. The bulk actions in the Inbox list and the Profiles editor (names, signatures, pictures) are not on these screens.
 
 = FluentCRM =
 
@@ -90,9 +90,9 @@ No. Messages are read live from the mailboxes. For the site's own outgoing email
 
 No. The forced From address, the daily limit and the logging of email text are each a switch, off on a new install. It also stands down when FluentSMTP, Post SMTP or WP Mail SMTP is active.
 
-= Does it need Kits Core? =
+= Does it need another plugin? =
 
-No. Without it the Dashboard, Inbox and Settings are drawn by WordPress itself (see "Without Kits Core"). FluentCRM and Fluent Forms are optional: the code for them loads only when they are active.
+No. The Dashboard, Inbox and Settings are drawn by WordPress itself. FluentCRM and Fluent Forms are optional: the code for them loads only when they are active.
 
 = Can it send as an alias? =
 
@@ -120,9 +120,6 @@ Hook names and variables now carry the plugin prefix.
 
 = 3.7.4 =
 Checks for its own updates from the registry. Log lines go through one helper and are written only with WP_DEBUG_LOG on. The bundled vendor/ ships with its composer.json.
-
-= 3.5.0 =
-Site-specific code left the plugin. A site that relied on it (website forms in the Inbox, the newsletter shortcode, volunteer fields, `wp aw crm-setup`) needs its own site layer loaded; nothing changes for other sites.
 
 = 3.4.1 =
 Wording fixes only: the sender name in FluentCRM emails and setup is the site's name, the Inbox names Hostinger only on a Hostinger mailbox, and an empty Inbox no longer asks you to choose a message.
@@ -153,8 +150,11 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 
 == Changelog ==
 
+= Unreleased =
+
+* MailWeb stands alone: its screens are drawn by WordPress and it no longer reads or hooks into any other Kits plugin. The shell-drawn screens and their script are removed, so the bulk actions in the Inbox list, the Profiles editor and the FluentCRM feed switches are no longer on a screen.
+
 = 3.7.5 =
-* Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named aw_si_*, aw_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
 
 = 3.7.4 =
 * Checks for its own updates from the registry. Log lines go through one helper and are written only with WP_DEBUG_LOG on. The bundled vendor/ ships with its composer.json.
@@ -163,10 +163,10 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 * The first screens read Inbox, Dashboard, Settings in the menu and the header, and the Overview item reads Dashboard. Checkboxes and radios in labels have a 24px hit area.
 
 = 3.7.2 =
-* The Dashboard and queue show "No limit" instead of a huge number when the daily limit is off. The provider picker preselects the saved provider. DNS values are visible text. Inbox and Email Logs empty states link to the setting that fixes them. Resend buttons are named for the message. The More from Kits link of a plugin goes to Kits Core's page when Core is active.
+* The Dashboard and queue show "No limit" instead of a huge number when the daily limit is off. The provider picker preselects the saved provider. DNS values are visible text. Inbox and Email Logs empty states link to the setting that fixes them. Resend buttons are named for the message.
 
 = 3.7.1 =
-* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu and a deep link goes to Kits Core's page when Core is active. The Dashboard says "No daily limit set" instead of a huge number when the limit is off.
+* The Plugins screen now shows Version, By, View details (Description, Installation, FAQ, Changelog, Screenshots, Reviews), Getting Started and Documentation for this plugin, and the plugin carries its screenshots. The More from Kits page registers after the plugin's own menu. The Dashboard says "No daily limit set" instead of a huge number when the limit is off.
 
 = 3.7.0 =
 * A new More from Kits page lists the other Wugweb plugins with their release version and lets an administrator install and activate one (direct build only; nothing is requested until Install is clicked; the download is checked against its SHA-256; not in the WordPress.org build).
@@ -177,13 +177,8 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 * A Provider picker on Site sending fills the SMTP server and port.
 
 = 3.5.0 =
-* MailWeb no longer carries anything for one site. The code that served only the Animal Writes site is removed from the plugin and kept in that site's own layer (`sites/animalwrites/mailweb/`, outside the plugin package): the Website forms folder and its Fluent Forms entries, the `[aw_newsletter]` shortcode and old list links, the volunteer fields, update link and `{{aw.*}}` smart code, the contact-form and claim notes, `wp aw crm-setup`, a block list of junk addresses, the old `aw_*` function names and the `AW_HOSTINGER_MAIL_TOKEN` bridge.
-* The generic FluentCRM helpers stay (`includes/fluentcrm.php`): the Newsletter list, tags, subscribing a person, a contact for an address, UTM tags on campaign links and the dashboard tidy-up. The block list is empty by default and is added through the filter `mailweb_fcrm_blocked_emails`; tag titles come from `mailweb_fcrm_tag_titles` (DirectoryWeb's two organisation tags are built in).
-* The `mailweb_forms_source` filter is unchanged, so any site can still add a Website forms folder.
-* Needs the Animal Writes site layer on that site: MailWeb 3.5.0 alone does not restore the above there. The sending switches, delivery log, fallback SMTP and alerts are untouched.
 
 = 3.4.1 =
-* The FluentCRM Reply-To name, the {{aw.*}} smart-code group name and the `wp aw crm-setup` sender and business name use the site's name instead of a fixed one (a site called Animal Writes reads exactly as before).
 * The Inbox line "In step with Hostinger webmail" names Hostinger only when the mailbox is Hostinger's; otherwise it reads "In step with your webmail".
 * An empty Inbox says "No messages yet." and no longer also says "Choose a message to read it.".
 * The Inbox page heading is "MailWeb", with "Inbox" as a section heading under it.
@@ -204,7 +199,6 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 = 3.3.4 =
 * Activating MailWeb no longer takes over the site's email. Forcing the From address, the daily limit and queue, and keeping the text of sent emails are separate switches in Mail → Settings → Site sending, off on a new install. A site that already had MailWeb settings keeps the From address and limit on; the text of sent emails is kept only if you turn that on, for 1 to 365 days (default 30), and a daily job deletes older text.
 * MailWeb stands down while FluentSMTP, Post SMTP or WP Mail SMTP is active (filter `mailweb_defer_to_external_smtp`).
-* Without Kits Core the Dashboard, Inbox and Settings are drawn by WordPress itself instead of showing an error.
 * The FluentCRM helpers load only when FluentCRM or Fluent Forms is active, and the "New form entries" notice on every admin screen is gone (the Mail menu badge still counts them).
 * Only administrators can read the mailboxes; editors need the filter `mailweb_caps_from`. Editors who had access lose it on this update unless the filter is set.
 * Uninstall with "delete data" ticked now also removes the sending switches, email log, fallback SMTP and alert webhook settings, the capability, the pause marker and every scheduled job; deactivation stops all jobs. The readme now matches the code on uninstall, logging and who can read mailboxes, and lists the SMTP presets and DNS lookups under External services.
@@ -225,7 +219,6 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 
 = 3.2.1 =
 * Shown as MailWeb (was Mailweb). The folder, text domain, settings, webhook address and everything saved stay the same.
-* With Kits Core: a MailWeb tab on the Kits screens and a MailWeb row in Kits → Welcome → System Status.
 * Update URI header, so WordPress.org never offers another plugin as an update.
 
 = 3.2.0 =
@@ -272,7 +265,6 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 * Renamed from Wug Mail to Mailweb. The folder, settings, webhook address and everything saved stay the same.
 
 = 2.7.0 =
-* The SMTP connection (mailbox, password, server, port, sender name, default Reply-To) moved here from Kits Core: all of a site's mail is now in Mailweb. Same saved settings; nothing to re-enter.
 
 = 2.6.0 =
 * Plugin Check fixes: output escaped where it is printed, request values sanitised, nonce checks where uploads are read, translator comment for the unread count.

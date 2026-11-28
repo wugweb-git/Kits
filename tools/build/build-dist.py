@@ -247,7 +247,7 @@ def build(target: str, track: str, out_dir: pathlib.Path) -> pathlib.Path:
     else:
         # "More from Kits" is the suite's cross-promotion tab (links to the other plugins' product pages); the WordPress.org build leaves it out. Every call to it is guarded with function_exists().
         patterns.extend(["more-from-kits.php", "more-products.php", "registry-updates.php", "theme-updates.php"])
-        if slug in ("insightweb", "rankweb", "directoryweb"):
+        if slug in ("insightweb", "rankweb", "directoryweb", "mailweb"):
             patterns.append("plugin-info.php")  # the direct build's own update row and details window: WordPress.org supplies both
         # Icons, banners and screenshots go to the WordPress.org assets folder (SVN /assets), not into the zip: see below.
         patterns.extend(["assets/banner-*.png", "assets/icon-128x128.png", "assets/icon-256x256.png", "assets/screenshot-*.png", "assets/screenshots.json"])

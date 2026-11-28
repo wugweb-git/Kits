@@ -1,27 +1,64 @@
-/*
- * MailWeb admin layout — loaded only on MailWeb's own shell screens (includes/mailweb-ui.php),
- * so no other plugin's Kits admin shell screens are touched. This is LAYOUT ONLY: the live Kits
- * Core shell (handle "kits-shell") keeps its own tokens, greyscale, type and components. It
- * overrides nothing in the shell stylesheet; it only adjusts how MailWeb's own screens use the
- * space.
- *
- * 1) Full-width data: MailWeb's screens use the full content width instead of the shell's default
- *    reading cap (.kits-shell__body max-width 1280px), so the Inbox reads like an email app and
- *    the data tables (Inbox list, Queue, Sent and failed) span the content area rather than
- *    sitting narrow.
- * 2) Dashboard tiles fill the wider space as a flexible grid (a comfortable minimum each) rather
- *    than four stretched boxes, keeping a consistent rhythm at every width. The shell's own
- *    narrower-viewport rules still apply below 1200px.
- *
- * Scoped under body.kits-shell-screen (the shell's body class, kits_shell_body_class()) so the
- * rules beat the shell's own defaults by specificity, and loaded on MailWeb screens only so
- * nothing else is affected.
- */
+/* Plugin screens: one plain white / grey / black layout on the WordPress admin. Scoped to body.pw-ui. */
+body.pw-ui { --pw-line: #dcdcde; --pw-soft: #f6f7f7; --pw-ink: #111; --pw-mute: #5f6368; --pw-r: 10px; }
+body.pw-ui #wpbody-content > .wrap, body.pw-ui .wrap { max-width: 1280px; }
+body.pw-ui .wrap > h1, body.pw-ui .wrap > h1.wp-heading-inline { font-size: 22px; font-weight: 600; color: var(--pw-ink); padding: 18px 0 6px; margin: 0; }
+body.pw-ui .wrap > h1 + .page-title-action, body.pw-ui .page-title-action { border-radius: 6px; }
+body.pw-ui .wrap h2 { font-size: 15px; font-weight: 600; color: var(--pw-ink); margin: 28px 0 10px; padding: 0; }
+body.pw-ui .wrap > p, body.pw-ui .wrap > .description { color: var(--pw-mute); max-width: 80ch; }
 
-body.kits-shell-screen .kits-shell__body {
-	max-width: none;
-}
+/* Tabs: a plain row, a 2px black bar under the open one. */
+body.pw-ui .nav-tab-wrapper { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 20px; padding: 0; border-bottom: 1px solid var(--pw-line); }
+body.pw-ui .nav-tab-wrapper .nav-tab { float: none; margin: 0; padding: 8px 2px 11px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--pw-mute); font-size: 14px; font-weight: 500; }
+body.pw-ui .nav-tab-wrapper .nav-tab:hover { color: var(--pw-ink); background: none; }
+body.pw-ui .nav-tab-wrapper .nav-tab-active, body.pw-ui .nav-tab-wrapper .nav-tab-active:hover { color: var(--pw-ink); border-bottom-color: var(--pw-ink); font-weight: 600; background: none; }
 
-body.kits-shell-screen .kits-shell-tiles {
-	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-}
+/* Cards: postboxes and settings tables sit on white with a hairline and a soft radius. */
+body.pw-ui .postbox, body.pw-ui .form-table, body.pw-ui .card, body.pw-ui .iw-box { background: #fff; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; }
+body.pw-ui .card { max-width: none; padding: 16px 20px; }
+body.pw-ui .form-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; margin-top: 0; }
+body.pw-ui .form-table th { width: 240px; padding: 16px 20px; vertical-align: top; color: var(--pw-ink); font-weight: 600; font-size: 13px; }
+body.pw-ui .form-table td { padding: 14px 20px; }
+body.pw-ui .form-table tr + tr th, body.pw-ui .form-table tr + tr td { border-top: 1px solid #eee; }
+body.pw-ui .form-table .description, body.pw-ui .description { color: var(--pw-mute); font-size: 12px; }
+body.pw-ui .postbox .postbox-header { border-bottom: 1px solid #eee; }
+body.pw-ui .postbox .inside { padding: 4px 20px 18px; }
+
+/* Controls */
+body.pw-ui input[type="text"], body.pw-ui input[type="url"], body.pw-ui input[type="number"], body.pw-ui input[type="password"], body.pw-ui input[type="search"], body.pw-ui select, body.pw-ui textarea { border: 1px solid #8c8f94; border-radius: 6px; padding: 6px 10px; min-height: 36px; box-shadow: none; }
+body.pw-ui input:focus, body.pw-ui select:focus, body.pw-ui textarea:focus { border-color: var(--pw-ink); box-shadow: 0 0 0 1px var(--pw-ink); outline: 0; }
+body.pw-ui .button, body.pw-ui .button-secondary { border-radius: 6px; border-color: #8c8f94; color: var(--pw-ink); background: #fff; min-height: 34px; line-height: 32px; padding: 0 14px; }
+body.pw-ui .button:hover { border-color: var(--pw-ink); background: var(--pw-soft); color: var(--pw-ink); }
+body.pw-ui .button-primary, body.pw-ui .button-primary:focus { background: var(--pw-ink); border-color: var(--pw-ink); color: #fff; }
+body.pw-ui .button-primary:hover { background: #333; border-color: #333; color: #fff; }
+body.pw-ui .notice { border-radius: 8px; border: 1px solid var(--pw-line); border-left-width: 4px; box-shadow: none; }
+
+/* List tables: a white card, a grey head, quiet rows. */
+body.pw-ui .wp-list-table { border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; }
+body.pw-ui .wp-list-table.striped > tbody > :nth-child(odd) { background: #fff; }
+body.pw-ui .wp-list-table thead th, body.pw-ui .wp-list-table tfoot th, body.pw-ui .wp-list-table thead td, body.pw-ui .wp-list-table tfoot td { background: var(--pw-soft); color: #3c434a; font-weight: 600; font-size: 12px; border-bottom: 1px solid var(--pw-line); padding: 10px 12px; }
+body.pw-ui .wp-list-table tfoot th, body.pw-ui .wp-list-table tfoot td { border-top: 1px solid var(--pw-line); border-bottom: 0; }
+body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { padding: 10px 12px; border-top: 1px solid #f0f0f1; }
+body.pw-ui .wp-list-table tbody tr:hover { background: #fafafa; }
+body.pw-ui .wp-list-table tr.no-items td { padding: 28px 12px; color: var(--pw-mute); text-align: center; }
+body.pw-ui .tablenav { margin: 10px 0; }
+body.pw-ui .search-box { margin: 0 0 8px; }
+
+/* Status views (All | P1 | P2 …) as quiet chips. */
+body.pw-ui .subsubsub { float: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; font-size: 13px; }
+body.pw-ui .subsubsub li { margin: 0; padding: 0; font-size: 0; }
+body.pw-ui .subsubsub li > a, body.pw-ui .subsubsub li > span { display: inline-block; font-size: 13px; padding: 5px 12px; border: 1px solid var(--pw-line); border-radius: 999px; background: #fff; color: var(--pw-ink); text-decoration: none; line-height: 1.4; }
+body.pw-ui .subsubsub a.current { background: var(--pw-ink); border-color: var(--pw-ink); color: #fff; }
+body.pw-ui .subsubsub .count { color: inherit; opacity: .65; }
+
+/* Settings page footer */
+body.pw-ui p.submit { margin: 18px 0 0; padding: 0; }
+@media (max-width: 782px) { body.pw-ui .form-table th, body.pw-ui .form-table td { display: block; width: auto; padding: 12px 16px; } body.pw-ui .form-table tr + tr th { border-top: 1px solid #eee; } }
+
+/* Box headings keep their padding; the tab row wraps; empty lists read in full. */
+body.pw-ui .postbox .postbox-header h2, body.pw-ui .postbox h2.hndle { margin: 0; padding: 14px 20px; font-size: 15px; }
+body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; gap: 4px 18px; }
+body.pw-ui .wp-list-table tr.no-items td { text-align: left; white-space: normal; padding: 28px 20px; }
+body.pw-ui .wp-list-table:has(tr.no-items) tfoot { display: none; }
+body.pw-ui table.widefat { max-width: none !important; width: 100%; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; border-collapse: separate; border-spacing: 0; }
+body.pw-ui table.widefat td, body.pw-ui table.widefat th { padding: 12px 16px; border-top: 1px solid #f0f0f1; }
+body.pw-ui table.widefat thead th { background: var(--pw-soft); font-size: 12px; font-weight: 600; }

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The other plugins (the six products, never Kits Core): folder => name, one line, public address, admin screen (menu slug).
+ * The other plugins (the six products): folder => name, one line, public address, admin screen (menu slug).
  *
  * @return array<string, array{0:string,1:string,2:string,3:string}>
  */
@@ -83,21 +83,6 @@ function mailweb_more_tab( array $tabs, bool $current = false ): array {
 	);
 	return $tabs;
 }
-
-// The rows of tabs Kits Core prints above this plugin's plain screens: the tab goes last in those too.
-add_filter(
-	'kits_fold_row_tabs',
-	function ( $tabs, $menu ) {
-		if ( 'mailweb' !== $menu || ! mailweb_more_allowed() ) {
-			return $tabs;
-		}
-		$tabs   = array_values( array_filter( (array) $tabs, fn( $t ) => ! is_array( $t ) || mailweb_more_rel() !== ( $t[1] ?? '' ) ) );
-		$tabs[] = array( __( 'More from Kits', 'mailweb' ), mailweb_more_rel(), false );
-		return $tabs;
-	},
-	10,
-	2
-);
 
 /** The cards: one for each of the other plugins. */
 function mailweb_more_body(): void {
@@ -220,7 +205,7 @@ add_action(
 	}
 );
 
-// The sidebar keeps this plugin's item lit on the screen: Kits Core's one item under Plugins or Appearance when it folds the menu, otherwise the plugin's own menu.
+// The sidebar keeps this plugin's item lit on the More from Kits screen.
 add_filter(
 	'parent_file',
 	function ( $file ) {
@@ -228,8 +213,7 @@ add_filter(
 		if ( 'mailweb-more' !== $plugin_page ) {
 			return $file;
 		}
-		$folds = function_exists( 'kits_folded_menus' ) ? kits_folded_menus() : array();
-		return $folds['mailweb'] ?? 'mailweb';
+		return 'mailweb';
 	},
 	100
 );
@@ -240,7 +224,7 @@ add_filter(
 		if ( 'mailweb-more' !== $plugin_page ) {
 			return $file;
 		}
-		return function_exists( 'kits_folded_menus' ) && isset( kits_folded_menus()['mailweb'] ) ? 'admin.php?page=mailweb' : 'mailweb';
+		return 'mailweb';
 	},
 	100
 );

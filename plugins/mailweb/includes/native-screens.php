@@ -1,12 +1,12 @@
 <?php
 /**
- * MailWeb's screens drawn by WordPress itself, for a site without Kits Core (or without Kits Core's build): the
+ * MailWeb's screens, drawn by WordPress itself: the
  * Dashboard (the status table), the Inbox list (folders, search, paging, open a message) and Settings (Mail API token,
  * mailboxes, default From, aliases, and a link to Site sending). Core markup, nonces, capability checks and escaping
- * only. With Kits Core the shell screens (mailweb-ui.php) are used instead.
+ * only.
  *
- * What the plain screens do not have: bulk actions in the list (open a message to archive, move or delete it),
- * the Profiles editor (names, signatures, pictures) and the FluentCRM feed switches; those need Kits Core.
+ * What these screens do not have: bulk actions in the list (open a message to archive, move or delete it),
+ * the Profiles editor (names, signatures, pictures) and the FluentCRM feed switches.
  *
  * @package mailweb
  */
@@ -42,7 +42,7 @@ function mailweb_native_open( string $title, string $current ): void {
 	echo '</nav>';
 }
 
-/** The Dashboard without Kits Core: the status table (no mailbox call is made). */
+/** The Dashboard: the status table (no mailbox call is made). */
 function mailweb_native_dashboard(): void {
 	mailweb_native_open( __( 'MailWeb', 'mailweb' ), 'dashboard' );
 	$other = function_exists( 'mailweb_external_smtp_plugin' ) ? mailweb_external_smtp_plugin() : '';
@@ -69,7 +69,7 @@ function mailweb_native_list_url( array $args = array() ): string {
 }
 
 /**
- * The Inbox list without Kits Core: folder links, mailbox choice, search, the page of messages and paging.
+ * The Inbox list: folder links, mailbox choice, search, the page of messages and paging.
  *
  * @param array $s The state (mailweb_state()).
  */

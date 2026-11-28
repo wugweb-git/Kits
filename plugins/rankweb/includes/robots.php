@@ -15,7 +15,7 @@
  * - Rank Math's sitemaps leave out what these rules keep out of the index: closed opportunities, profiles with no
  *   contact, items merged into another story, items without a slug. Always on, as the rules themselves. Private, draft and noindex items and the empty Web
  *   Stories type are left out by Rank Math itself; fixed exclusions are Rank Math settings (Sitemap → Exclude posts:
- *   the search page). Claim forms (/claim/, page 12587) are noindex, follow and out of every sitemap.
+ *   the search page). Claim forms (the /claim/ page) are noindex, follow and out of every sitemap.
  *
  * @package rankweb
  */

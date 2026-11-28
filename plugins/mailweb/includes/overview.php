@@ -200,7 +200,7 @@ function mailweb_overview_widget( $max = 0 ) {
 }
 
 // Plugins → MailWeb with the unread badge (hidden at 0), opening the inbox (owner, 11 Nov 2026: "all plugins" under
-// Plugins); Overview and Settings are its tabs (mailweb_screen_tabs()). Without Kits Core, a menu of its own as before.
+// Plugins); Overview and Settings are its tabs (mailweb_screen_tabs()).
 add_action(
 	'admin_menu',
 	function () {
@@ -210,7 +210,7 @@ add_action(
 		$n     = mailweb_overview_unread() + ( function_exists( 'mailweb_forms_unread' ) ? mailweb_forms_unread() : 0 );
 		$badge = $n ? ' <span class="awaiting-mod count-' . (int) $n . '"><span class="pending-count">' . (int) $n . '</span></span>' : '';
 		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
-		// after one separator (58.05), before WordPress's second separator (59); the same with or without Kits Core.
+		// after one separator (58.05), before WordPress's second separator (59).
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
 		$icon = dirname( __DIR__ ) . '/assets/menu-icon.svg';
 		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-email'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.
@@ -238,9 +238,11 @@ add_action(
 // FluentCRM's dashboard: no "Set Up FluentSMTP" card; MailWeb sends the site's email.
 add_filter( 'fluent_crm/fluentmail_suggest', '__return_true' );
 
-/** MailWeb's screens as tabs under a screen's heading (Inbox, Overview, Settings; those the user may open). */
+/** MailWeb's screens as tabs under a screen's heading (Inbox, Dashboard, Settings; those the user may open). */
 function mailweb_screen_tabs() {
-	if ( function_exists( 'kits_admin_fold_tabs' ) ) {
-		kits_admin_fold_tabs( 'mailweb', __( 'MailWeb screens', 'mailweb' ) );
+	echo '<nav class="nav-tab-wrapper mailweb-native-nav" aria-label="' . esc_attr__( 'MailWeb screens', 'mailweb' ) . '">';
+	foreach ( mailweb_ui_tabs( '' ) as $t ) {
+		echo '<a class="nav-tab" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['label'] ) . '</a>';
 	}
+	echo '</nav>';
 }

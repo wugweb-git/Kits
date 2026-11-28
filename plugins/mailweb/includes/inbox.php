@@ -442,13 +442,10 @@ function mailweb_inbox_page() {
 	if ( ! current_user_can( MAILWEB_CAP ) ) {
 		wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 	}
-	if ( mailweb_ui_page( 'inbox' ) ) {
-		return; // the list (mailweb-ui.php).
-	}
 	$s    = mailweb_state();
 	$view = mailweb_inbox_view( $s );
 	if ( '' === $view ) {
-		mailweb_native_inbox( $s ); // no Kits Core: the plain list (native-screens.php)
+		mailweb_native_inbox( $s ); // the list (native-screens.php)
 		return;
 	}
 	echo '<div class="wrap" id="mailweb">';

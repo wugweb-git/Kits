@@ -34,13 +34,10 @@ function mailweb_home_status( $ok, $text ) {
 	return '<span class="dashicons dashicons-' . ( $ok ? 'yes' : 'warning' ) . '" aria-hidden="true"></span> ' . esc_html( $text );
 }
 
-/** MailWeb → Overview: the shell Dashboard. */
+/** MailWeb → Dashboard. */
 function mailweb_home_page() {
 	if ( ! current_user_can( MAILWEB_CAP ) ) {
 		wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
-	}
-	if ( mailweb_ui_page( 'dashboard' ) ) {
-		return;
 	}
 	mailweb_native_dashboard();
 }
@@ -126,14 +123,4 @@ function mailweb_home_body() {
 		'foot'    => false,
 	);
 	mailweb_simple_table( 'mailweb-overview', array( 'feature' => __( 'Feature', 'mailweb' ), 'what' => __( 'What it does', 'mailweb' ), 'status' => __( 'On this site', 'mailweb' ) ), $cells, $opts );
-}
-
-/** The feature table as Kits page parts (admin-shell-parts.php), for the Dashboard. */
-function mailweb_home_parts(): array {
-	if ( ! function_exists( 'kits_shell_html_parts' ) ) {
-		return array();
-	}
-	ob_start();
-	mailweb_home_body();
-	return kits_shell_html_parts( (string) ob_get_clean() );
 }

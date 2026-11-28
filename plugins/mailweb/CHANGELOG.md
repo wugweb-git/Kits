@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## Unreleased
 
+- Stands alone: the screens are drawn by WordPress and the plugin no longer hooks into any other Kits plugin (the Kits admin tab, status row, settings export and tab-row hooks are gone, and so are the shell-drawn screens, their script and build files). Removed from the screens with them: the bulk actions in the Inbox list, the Profiles editor and the FluentCRM feed switches. The saved settings are untouched.
 - Site sending form: fields run provider, server, port, mailbox, password, sender name, each with help text; a bad mailbox, server or port is refused with a message under the field and what was typed is kept; the buttons turn off and say "Saving…" or "Sending the test email…" while it works; a test without a password says so instead of sending the server's default way.
 - Replied: a message in the Inbox shows Replied when a message in Sent names its Message-ID in In-Reply-To or References (newest 100 Sent messages, cached five minutes); the server's Answered flag still counts as the fallback.
 - A new Mail provider setting (Mail → Settings → Mail provider): the Hostinger Mail API (unchanged) or Generic IMAP with its own server, port, TLS or STARTTLS, mailbox and password (MAILWEB_IMAP_PASSWORD or stored encrypted), a Hostinger IMAP preset that only fills the form, and an optional copy of sent mail in Sent; no provider shows "Not connected: choose a provider" with what is missing, in the Inbox, Dashboard and Connected services.
