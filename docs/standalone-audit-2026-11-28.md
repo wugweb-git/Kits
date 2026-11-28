@@ -19,7 +19,7 @@ Replaces `standalone-audit-2026-11-26.md` (kept for history; its versions and mo
 
 ## What changed since the 26 Nov report
 
-- **Held code removed** (MailWeb retry queue, InsightWeb 404 and search logs). Stored data is deleted once on upgrade.
+- **Held code removed** (InsightWeb 404 and search logs; MailWeb's retry queue is not: `includes/tenant-profiles.php` is still in the plugin folder, not loaded, as of 29 Nov). Stored data is deleted once on upgrade.
 - **Animal Writes code is out of every plugin.** It lives in `sites/animalwrites/<plugin>/` (loaded as must-use plugins, not packaged in the plugin zips). A CI guard (`check-visible-brand.py`) fails if "Animal Writes", AWBI, NGO Darpan or the domain appears in a plugin string. The allow list is empty.
 - **Neutral extension points:** `rankweb_post_type_roles`, `sourceweb_post_type_roles`, `insightweb_post_type_roles`, `sourceweb_starter_sources`, `planweb_import_source`, `directoryweb_meta_fields`, `directoryweb_claim_fields`, `directoryweb_ff_dates`, `mailweb_fcrm_blocked_emails`, `kits_error_page_marker`, `kits_features`, `kits_settings_fields`.
 - **Kits Core 1.4.1:** hardening (form-key endpoint, atomic ALTCHA single use, preview token out of the query string, single-use settings download token, theme update package checked by SHA-256), `kits/socials` block, `kits/v1/site-check` route, 609 translatable strings.
