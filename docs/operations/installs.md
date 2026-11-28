@@ -5,11 +5,11 @@ Sites that do not update from the registry feed (the Update URI), so installs ar
 | Site | Plugin | Version | Was | Build | sha256 | Date | State |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | musiclinkd.com | DirectoryWeb | 1.5.4 | not installed | d9176f0 | f9be0383a90d8ecb | 28 Nov 2026 | active, built-in claim form, no listings yet |
-| musiclinkd.com | RankWeb | 2.5.6 | not installed | d9176f0 | 4bee9f718f52ea0f | 28 Nov 2026 | active, Rank Math stays the page-head owner |
-| test.wugweb.com | InsightWeb | 1.4.4 | 1.1.1 | eeff387 | 9f753ac8ca7a9e6d | 28 Nov 2026 | active; replaced with the build that has no site content (campaign tables, skipped days, notes come from filters) |
-| test.wugweb.com | RankWeb | 2.5.6 | 2.3.6 | d9176f0 | 4bee9f718f52ea0f | 28 Nov 2026 | active, Rank Math stays the page-head owner |
-| ikanhealth.in | InsightWeb | 1.4.4 | not installed | eeff387 | 9f753ac8ca7a9e6d | 28 Nov 2026 | active; build with no site content; Google Alerts feed, Clarity token and Site Kit sign-in still to be entered by the owner |
-| ikanhealth.in | RankWeb | 2.5.6 | not installed | d9176f0 | 4bee9f718f52ea0f | 28 Nov 2026 | active, Rank Math stays the page-head owner |
+| musiclinkd.com | RankWeb | 2.5.6 | not installed | ac12670 | edd071f7c722ba41 | 28 Nov 2026 | active, Rank Math stays the page-head owner; admin address is ?page=rankweb (old aw-seo-* redirect); directory-sitemap notice gone; real robots.txt file still blocks the sitemap line |
+| test.wugweb.com | InsightWeb | 1.4.4 | 1.1.1 | ac12670 | 66c8b0b9f7966c18 | 28 Nov 2026 | active; no site content; ?page=insightweb |
+| test.wugweb.com | RankWeb | 2.5.6 | 2.3.6 | ac12670 | edd071f7c722ba41 | 28 Nov 2026 | active, Rank Math stays the page-head owner; ?page=rankweb |
+| ikanhealth.in | InsightWeb | 1.4.4 | not installed | ac12670 | 66c8b0b9f7966c18 | 28 Nov 2026 | active; no site content; ?page=insightweb; Google Alerts feed, Clarity token and Site Kit sign-in still to be entered by the owner |
+| ikanhealth.in | RankWeb | 2.5.6 | not installed | ac12670 | edd071f7c722ba41 | 28 Nov 2026 | active, Rank Math stays the page-head owner; ?page=rankweb |
 | staging.animalwrites.in | all seven plugins, theme 2.2.2, Animal Writes site layers | see commit | production copy | 0e04f70 and later | n/a | 28 Nov 2026 | staging only; not production |
 
 ## Other Kits plugins already on test.wugweb.com (older, inactive, not touched)
