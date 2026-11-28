@@ -30,7 +30,7 @@ function insightweb_si_help_tab( $screen ) {
 		return;
 	}
 	$screens = array(
-		__( 'Dashboard', 'insightweb' ) => __( 'the last 28 days at a glance', 'insightweb' ),
+		__( 'Overview', 'insightweb' ) => __( 'the last 28 days at a glance', 'insightweb' ),
 		__( 'Keywords', 'insightweb' ) => __( 'every search the site showed for, with its role and topic', 'insightweb' ),
 		__( 'Pages, Links, Rising', 'insightweb' ) => __( 'pages, links to the site and searches that are growing', 'insightweb' ),
 		__( 'Settings', 'insightweb' ) => __( 'the services and their keys', 'insightweb' ),

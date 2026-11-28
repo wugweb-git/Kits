@@ -24,7 +24,7 @@ function insightweb_si_sources(): array {
 			'every' => DAY_IN_SECONDS,
 		),
 		'roles'  => array(
-			'label' => __( 'Keyword roles (Rank Math, Sourcing)', 'insightweb' ),
+			'label' => __( 'Keyword roles (Rank Math)', 'insightweb' ),
 			'every' => DAY_IN_SECONDS,
 		),
 		'rollup' => array(
