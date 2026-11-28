@@ -18,6 +18,7 @@ Status: plan only, 28 Nov 2026. Nothing here has been run on production. Every s
 
 ## Rules for every step
 
+- **The data stays.** Production's database and uploads are never overwritten, truncated or cleaned up in any step. Plugin files are replaced; options, tables, post meta, users and uploads are kept. Schema changes may only add (new tables, new columns, new options), never drop or rename existing ones, and a plugin's own tables and option names stay as they are (this is why RankWeb keeps `aw_link_keywords` and InsightWeb its stored keys). Nobody runs a plugin's "Delete data" action, an uninstall, or a staging-to-production database copy. The 47 production-only tables from inactive plugins stay. A full database dump and an uploads check (file count) are taken before each step and compared after: post, user, listing, comment and attachment counts must match to the row, apart from what the live site adds meanwhile. If a plugin cannot keep a table or setting without a rename, the step stops and the owner decides.
 - **No staging pass, no production.** A plugin goes to production only if it ran fine on staging: its screens load, the front-end sample pages are unchanged or better, the PHP error log is empty, and its tests and the owner's own look at staging agree. If anything fails, the step stops there, production is untouched, and the fix goes through staging again.
 
 - One plugin per step. Do not start the next until the owner says the last one is good.
