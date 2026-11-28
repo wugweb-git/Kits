@@ -32,6 +32,16 @@ function aw_post_types() {
 }
 
 /**
+ * The same list under the name the plugins read (RankWeb's breadcrumbs, SourceWeb's rules and content helpers ask
+ * for directoryweb_post_types() when it exists). The plugins hold no site content, so this site's list is given here.
+ *
+ * @return array slug => [ singular, plural, rewrite slug, supports ]
+ */
+function directoryweb_post_types() {
+	return aw_post_types();
+}
+
+/**
  * The full label set for a content type, so wp-admin says "No news items found", not "No posts found".
  *
  * @param string $singular Singular name.

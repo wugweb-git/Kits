@@ -248,13 +248,6 @@ if ( ! function_exists( 'aw_places_from_text' ) ) {
 	}
 }
 
-if ( ! function_exists( 'aw_post_types' ) ) {
-	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
-	function aw_post_types( ...$args ) {
-		return function_exists( 'directoryweb_post_types' ) ? directoryweb_post_types( ...$args ) : null;
-	}
-}
-
 if ( ! function_exists( 'aw_review_count' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
 	function aw_review_count( ...$args ) {
