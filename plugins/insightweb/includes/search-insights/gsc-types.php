@@ -95,7 +95,7 @@ function insightweb_si_gsc_http_code( Throwable $e ): int {
  * @return array What was read.
  */
 function insightweb_si_gsc_types_run( bool $dry = false ): array {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return array( 'off' => true );
 	}
 	if ( ! $dry ) {
@@ -275,7 +275,7 @@ function insightweb_si_inspect_todo( int $cap, ?int &$never = null ): array {
 
 /** Start today's URL Inspection queue. */
 function insightweb_si_inspect_start(): void {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return;
 	}
 	$q = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
@@ -315,7 +315,7 @@ add_action( INSIGHTWEB_SI_INSPECT_CRON, 'insightweb_si_inspect_start' );
  */
 function insightweb_si_inspect_step(): array {
 	$q = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
-	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) || get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) || get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return is_array( $q ) ? $q : array();
 	}
 	if ( ! wp_next_scheduled( INSIGHTWEB_SI_INSPECT_MORE ) ) {
@@ -659,19 +659,22 @@ function insightweb_si_request_build( int $n ): array {
 	return array_slice( $rows, 0, $n );
 }
 
-/** Overview box: today's Request indexing list. */
+/** Overview box: today's Request indexing list, as a table: page, why it is not indexed, impressions. At most 10 rows. */
 function insightweb_si_box_request(): void {
 	$rows = insightweb_si_request_list( 10 );
 	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'Nothing to ask for: URL Inspection has found no page that is not indexed.', 'insightweb' ) . '</p>';
-		return;
+		return; // nothing to ask for: no card
 	}
-	echo '<p class="description">' . esc_html__( 'Ten pages a day to ask Google for by hand: Search Console → URL Inspection → Request indexing. Not indexed (URL Inspection); no link in from another item first, then the most impressions, then guides, Library and campaigns before listings.', 'insightweb' ) . '</p>';
-	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Links in', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Google\'s reason', 'insightweb' ) . '</th></tr></thead><tbody>';
-	foreach ( $rows as $r ) {
-		echo '<tr><td><a href="' . esc_url( home_url( $r['path'] ) ) . '">' . esc_html( $r['path'] ) . '</a></td><td>' . esc_html( null === $r['links_in'] ? '—' : number_format_i18n( $r['links_in'] ) ) . '</td><td>' . esc_html( number_format_i18n( $r['impr'] ) ) . '</td><td>' . esc_html( $r['reason'] ) . '</td></tr>';
+	echo '<p class="description">' . esc_html__( 'Ask Google for these by hand: Search Console → URL Inspection → Request indexing.', 'insightweb' ) . '</p>';
+	echo '<div class="iw-table-wrap"><table class="iw-table"><thead><tr><th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'State', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th></tr></thead><tbody>';
+	foreach ( array_slice( $rows, 0, 10 ) as $r ) {
+		$why = '' !== (string) $r['reason'] ? (string) $r['reason'] : __( 'Not indexed', 'insightweb' );
+		echo '<tr><td><a href="' . esc_url( home_url( $r['path'] ) ) . '">' . esc_html( $r['path'] ) . '</a></td><td>' . esc_html( $why ) . '</td><td>' . esc_html( number_format_i18n( (int) $r['impr'] ) ) . '</td></tr>';
 	}
-	echo '</tbody></table>';
+	echo '</tbody></table></div>';
+	if ( isset( insightweb_si_extra_tabs()['pages'] ) ) {
+		echo '<p><a class="button" role="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'View all', 'insightweb' ) . '</a></p>';
+	}
 }
 
 /**
@@ -709,52 +712,33 @@ function insightweb_si_inspect_info_eta( array $info ): string {
  * latest result (the Pages tab's Not indexed view counts the same pages); the queue's state; Google's reasons.
  */
 function insightweb_si_box_index(): void {
-	$tot = insightweb_si_coverage_totals( insightweb_si_coverage() );
-	if ( $tot ) {
-		$day = '' !== $tot[2] ? wp_date( 'j M Y', (int) strtotime( $tot[2] . ' 12:00:00' ) ) : __( 'date not entered', 'insightweb' );
-		$msg = $tot[3]
-			/* translators: 1: date read, 2: indexed, 3: not indexed. */
-			? __( 'Search Console Page indexing, read %1$s: %2$s indexed, %3$s not indexed (the reasons entered below added up; enter the report\'s Not indexed total for the exact figure).', 'insightweb' )
-			/* translators: 1: date read, 2: indexed, 3: not indexed. */
-			: __( 'Search Console Page indexing, read %1$s: %2$s indexed, %3$s not indexed.', 'insightweb' );
-		echo '<p><strong>' . esc_html( sprintf( $msg, $day, number_format_i18n( $tot[0] ), number_format_i18n( $tot[1] ) ) ) . '</strong></p>';
-		echo '<p class="description">' . esc_html__( 'The whole site as Google counts it. Copied by hand from Search Console → Pages (Settings tab, or the form below).', 'insightweb' ) . '</p>';
-	} else {
-		echo '<p><strong>' . esc_html__( 'Search Console Page indexing totals are not entered yet, so there is no whole-site figure: copy them from Search Console → Pages (Settings tab, or the form below). The figures here are only the pages we inspected.', 'insightweb' ) . '</strong></p>';
-	}
+	$tot    = insightweb_si_coverage_totals( insightweb_si_coverage() );
 	$states = insightweb_si_index_states();
-	if ( ! $states ) {
-		echo '<p>' . esc_html__( 'No pages inspected yet (URL Inspection, daily from 07:40 site time, up to 2,000 pages a day).', 'insightweb' ) . '</p>';
-		echo insightweb_si_coverage_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_si_coverage_html().
-		return;
-	}
-	list( $all, $yes, $not, $latest ) = insightweb_si_inspect_summary();
-	echo '<h3>' . esc_html__( 'URL Inspection: pages we inspected, latest result', 'insightweb' ) . '</h3>';
-	/* translators: 1: pages inspected, 2: indexed, 3: not indexed, 4: date of the latest check. */
-	echo '<p>' . esc_html( sprintf( __( 'Pages we inspected, latest result: %1$s pages, %2$s indexed, %3$s not indexed (latest check %4$s).', 'insightweb' ), number_format_i18n( $all ), number_format_i18n( $yes ), number_format_i18n( $not ), '' !== $latest ? mysql2date( 'j M Y', $latest ) : '–' ) ) . '</p>';
-	/* translators: %s: pages inspected a day at most. */
-	echo '<p class="description">' . esc_html( sprintf( __( 'Each page counts once, by its latest check (up to %s a day, never-checked and not-indexed pages first), so these figures lean to pages that are not indexed and are not the whole site.', 'insightweb' ), number_format_i18n( INSIGHTWEB_SI_INSPECT_CAP ) ) ) . '</p>';
-	$queue = insightweb_si_inspect_queue_lines( (array) ( insightweb_si_runs()['inspect']['info'] ?? array() ) );
-	if ( $queue ) {
-		echo '<p class="description">' . esc_html( implode( ' ', array_map( fn( $l ) => rtrim( ucfirst( $l ), '.' ) . '.', $queue ) ) ) . '</p>';
-	}
-	$by = array();
-	foreach ( $states as $s ) {
-		if ( ! $s[0] ) {
-			$reason        = '' !== $s[1] ? $s[1] : __( 'No reason given', 'insightweb' );
+	$by     = array();
+	foreach ( $states as $st ) {
+		if ( ! $st[0] ) {
+			$reason        = '' !== $st[1] ? $st[1] : __( 'No reason given', 'insightweb' );
 			$by[ $reason ] = ( $by[ $reason ] ?? 0 ) + 1;
 		}
 	}
 	arsort( $by );
+	if ( $tot ) { // Search Console's Page indexing totals, entered by hand: the whole site as Google counts it.
+		$yes   = (int) $tot[0];
+		$not   = (int) $tot[1];
+		$basis = '' !== $tot[2] ? sprintf( /* translators: %s: date. */ __( 'Search Console, read %s', 'insightweb' ), wp_date( 'j M Y', (int) strtotime( $tot[2] . ' 12:00:00' ) ) ) : __( 'Search Console', 'insightweb' );
+	} elseif ( $states ) {
+		list( , $yes, $not ) = insightweb_si_inspect_summary();
+		$basis               = __( 'Pages we inspected, latest result', 'insightweb' );
+	} else {
+		return; // no totals and nothing inspected: no card
+	}
+	echo '<div class="iw-stats"><div class="iw-stat"><strong>' . esc_html( number_format_i18n( $yes ) ) . '</strong><span>' . esc_html__( 'Indexed', 'insightweb' ) . '</span></div><div class="iw-stat"><strong>' . esc_html( number_format_i18n( $not ) ) . '</strong><span>' . esc_html__( 'Not indexed', 'insightweb' ) . '</span></div></div>';
+	echo '<p class="description">' . esc_html( $basis ) . '</p>';
 	if ( $by ) {
-		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Not indexed: Google\'s reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>';
-		foreach ( $by as $reason => $n ) {
+		echo '<details class="iw-details"><summary class="button">' . esc_html__( 'Details', 'insightweb' ) . '</summary><div class="iw-table-wrap"><table class="iw-table"><thead><tr><th scope="col">' . esc_html__( 'Reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>';
+		foreach ( array_slice( $by, 0, 10, true ) as $reason => $n ) {
 			echo '<tr><td>' . esc_html( $reason ) . '</td><td>' . esc_html( number_format_i18n( $n ) ) . '</td></tr>';
 		}
-		echo '</tbody></table>';
+		echo '</tbody></table></div></details>';
 	}
-	if ( isset( insightweb_si_extra_tabs()['pages'] ) ) {
-		echo '<p class="description">' . esc_html__( 'Each page\'s state is on the Pages tab (Google index column); its "Not indexed (URL Inspection)" view counts the same pages as the not-indexed figure above.', 'insightweb' ) . '</p>';
-	}
-	echo insightweb_si_coverage_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in insightweb_si_coverage_html().
 }

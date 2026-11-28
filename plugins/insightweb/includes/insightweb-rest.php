@@ -104,7 +104,7 @@ add_action(
 			array(
 				'methods'             => 'GET',
 				'permission_callback' => $can( $cap ),
-				'callback'            => fn() => rest_ensure_response( array( 'services' => insightweb_services() ) ),
+				'callback'            => fn() => rest_ensure_response( array( 'services' => insightweb_services() ) ), // the old list, kept for callers; the Settings screen reads /connections
 			)
 		);
 	}
@@ -429,6 +429,79 @@ function insightweb_health_shape( array $sources, array $gsc, string $state, arr
 	);
 }
 
+/**
+ * What the Overview shows besides the figures: small counters that each answer a decision, or one setup prompt when
+ * nothing is set up. A counter with a zero or no value is not shown (owner, 28 Nov 2026). Pure.
+ *
+ * @param array $f gsc_ok (time of the last good import or 0), figures (bool), problems (int), blocked (int),
+ *                 gsc_conn (Search Console connection state), links (settings, server), at (time).
+ * @return array{setup: array|null, counters: array}
+ */
+function insightweb_overview_shape( array $f ): array {
+	$links = (array) ( $f['links'] ?? array() );
+	$set   = (string) ( $links['settings'] ?? '' );
+	if ( empty( $f['gsc_ok'] ) && empty( $f['figures'] ) ) {
+		$connect = in_array( (string) ( $f['gsc_conn'] ?? '' ), array( 'needs_provider', 'not_connected', 'signin' ), true );
+		return array(
+			'setup'    => array(
+				'text'   => $connect ? __( 'Connect Search Console to see how your pages do in Google.', 'insightweb' ) : __( 'Search Console is connected. Run the first import to fill this page.', 'insightweb' ),
+				'button' => array(
+					'label' => $connect ? __( 'Connect Search Console', 'insightweb' ) : __( 'Run first import', 'insightweb' ),
+					'href'  => $set . ( $connect ? '#services' : '#more' ),
+				),
+			),
+			'counters' => array(),
+		);
+	}
+	$c = array();
+	if ( ! empty( $f['problems'] ) ) {
+		$c[] = array(
+			'key'     => 'jobs',
+			'label'   => __( 'Jobs needing attention', 'insightweb' ),
+			'value'   => (string) (int) $f['problems'],
+			'purpose' => __( 'Imports that failed or are late. A failed run keeps the figures it had.', 'insightweb' ),
+			'button'  => array(
+				'label' => __( 'Open Schedule', 'insightweb' ),
+				'href'  => $set . '#schedule',
+			),
+		);
+	}
+	if ( ! empty( $f['blocked'] ) ) {
+		$c[] = array(
+			'key'     => 'crawler',
+			'label'   => __( 'Crawler blocked', 'insightweb' ),
+			'value'   => (string) (int) $f['blocked'],
+			'purpose' => __( 'A weekly check found a search or AI crawler that cannot reach a page.', 'insightweb' ),
+			'button'  => array(
+				'label' => __( 'Open Server', 'insightweb' ),
+				'href'  => (string) ( $links['server'] ?? '' ),
+			),
+		);
+	}
+	return array(
+		'setup'    => null,
+		'counters' => $c,
+	);
+}
+
+/** The facts the Overview's counters and setup prompt are built from, from stored state. */
+function insightweb_overview_facts(): array {
+	$runs    = insightweb_si_runs();
+	$c       = get_transient( INSIGHTWEB_DASH );
+	$gsc     = function_exists( 'insightweb_connections' ) && isset( insightweb_connections()['gsc'] ) ? insightweb_conn_row( insightweb_connections()['gsc'] )['state'] : '';
+	return array(
+		'gsc_ok'   => (int) ( $runs['gsc']['ok'] ?? 0 ),
+		'figures'  => is_array( $c ) && ! empty( $c['ranges'] ),
+		'problems' => count( array_filter( insightweb_seo_dash_sources(), fn( $s ) => ! empty( $s['problem'] ) ) ),
+		'blocked'  => function_exists( 'insightweb_si_crawl_blocked_count' ) ? insightweb_si_crawl_blocked_count() : 0,
+		'gsc_conn' => $gsc,
+		'links'    => array(
+			'settings' => insightweb_si_url( 'settings' ),
+			'server'   => insightweb_si_url( 'server' ),
+		),
+	);
+}
+
 /** The Dashboard: every range from the stored counts, the health tiles and the sources. */
 function insightweb_dashboard_payload(): array {
 	$off = (bool) get_option( 'aw_si_off' );
@@ -470,6 +543,17 @@ function insightweb_dashboard_payload(): array {
 		'endText'  => '' !== $end ? wp_date( 'j M Y', strtotime( $end . ' 12:00:00' ) ) : '',
 		'ranges'   => (object) $ranges,
 		'health'   => insightweb_health_shape( insightweb_seo_dash_sources(), (array) ( $runs['gsc'] ?? array() ), $state, $links, $figures, $end ),
+		'overview' => insightweb_overview_shape(
+			array(
+				'gsc_ok'   => (int) ( $runs['gsc']['ok'] ?? 0 ),
+				'figures'  => $figures,
+				'problems' => count( array_filter( insightweb_seo_dash_sources(), fn( $s ) => ! empty( $s['problem'] ) ) ),
+				'blocked'  => function_exists( 'insightweb_si_crawl_blocked_count' ) ? insightweb_si_crawl_blocked_count() : 0,
+				'gsc_conn' => function_exists( 'insightweb_conn_row' ) && isset( insightweb_connections()['gsc'] ) ? insightweb_conn_row( insightweb_connections()['gsc'] )['state'] : '',
+				'links'    => $links + array( 'server' => insightweb_si_url( 'server' ) ),
+				'at'       => $runs['gsc']['ok'] ?? 0,
+			)
+		),
 		'countries' => function_exists( 'insightweb_country_list' ) ? insightweb_country_list() : array(),
 		'links'    => $links,
 	);

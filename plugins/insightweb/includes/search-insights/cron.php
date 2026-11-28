@@ -28,7 +28,9 @@ function insightweb_si_daily( bool $by_hand = false ): array {
 		delete_option( 'aw_si_off' );
 	}
 	insightweb_si_install();
-	insightweb_si_run_start( 'gsc' );
+	if ( ! function_exists( 'insightweb_conn_blocked' ) || ! insightweb_conn_blocked( 'gsc' ) ) {
+		insightweb_si_run_start( 'gsc' );
+	}
 	$out        = array( 'seed' => insightweb_si_seed() );
 	$gsc        = insightweb_si_gsc_run();
 	$out['gsc'] = $gsc;

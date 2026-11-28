@@ -85,7 +85,18 @@ function insightweb_si_reset_sql( $keep ) {
 }
 
 // Words ending in s that are not plurals: never folded ("news" must not become "new").
-const INSIGHTWEB_SI_NOT_PLURAL = array( 'news', 'rabies', 'species', 'series', 'scabies', 'diabetes', 'herpes', 'mumps', 'measles', 'always', 'perhaps', 'whereas', 'christmas' );
+const INSIGHTWEB_SI_NOT_PLURAL = array( 'news', 'species', 'series', 'scabies', 'diabetes', 'herpes', 'mumps', 'measles', 'always', 'perhaps', 'whereas', 'christmas' );
+
+/**
+ * The words ending in s that are never folded: the list above plus a site's own (filter insightweb_si_not_plural_words, e.g. a
+ * subject's disease names).
+ *
+ * @return string[]
+ */
+function insightweb_si_not_plural_words() {
+	$extra = function_exists( 'apply_filters' ) ? apply_filters( 'insightweb_si_not_plural_words', array() ) : array();
+	return array_merge( INSIGHTWEB_SI_NOT_PLURAL, is_array( $extra ) ? $extra : array() );
+}
 
 /**
  * The worker roles by bit: bit => slug the workers read (sourcing policy keywords_v2[].roles).
@@ -168,7 +179,7 @@ function insightweb_si_norm( string $s ): string {
 	$s = (string) preg_replace( '/[^\p{L}\p{M}\p{N}{}]+/u', ' ', $s );
 	$w = preg_split( '/\s+/u', trim( $s ) );
 	foreach ( (array) $w as $i => $word ) {
-		if ( preg_match( '/^[a-z]{4,}s$/', $word ) && ! preg_match( '/(ss|us|is|ous)$/', $word ) && ! in_array( $word, INSIGHTWEB_SI_NOT_PLURAL, true ) ) {
+		if ( preg_match( '/^[a-z]{4,}s$/', $word ) && ! preg_match( '/(ss|us|is|ous)$/', $word ) && ! in_array( $word, insightweb_si_not_plural_words(), true ) ) {
 			$w[ $i ] = substr( $word, 0, -1 );
 		}
 	}

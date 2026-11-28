@@ -1,0 +1,899 @@
+<?php
+/**
+ * Connections: one registry of the services InsightWeb reads, each with an icon, a provider, a ready check, a state
+ * and Connect / Disconnect. Adding a service later is one entry in the filter insightweb_connections.
+ *
+ * An entry is an array:
+ *   id            string  Unique, lower case (the option is insightweb_conn_<id>).
+ *   label         string  The service name.
+ *   icon          string  File name (no extension) in assets/icons/, or a full URL from the site's own uploads.
+ *   provider      string  Key of insightweb_connection_providers(): sitekit, rankmath, key, or one added by the filter.
+ *   summary       string  One line: what is read, and how often.
+ *   source        string  Run-log key (insightweb_si_runs()) for "last data" and the last error. Optional.
+ *   module        string  Site Kit module slug (search-console, analytics-4, pagespeed-insights). Optional.
+ *   keys          array   Key ids (insightweb_keys) this service needs; it is "ready" when any one is set. Optional.
+ *   key_fallback  bool    A key can stand in for the provider (PageSpeed: Site Kit, or its own key).
+ *   ready         callable|null  fn( array $entry ): bool|null|string. Provider-specific "signed in / usable" check:
+ *                         true, false (needs sign-in), or null (cannot tell). Default: by provider.
+ *   check         callable|null  fn( array $entry ): true|WP_Error. The light "Check now" call. Default: by provider.
+ *   default_on    callable|bool|null  Whether reading is on before anyone pressed Connect or Disconnect.
+ *
+ * Reading is on when the stored flag (option insightweb_conn_<id>, '1' or '0') says so; with no flag stored, when the
+ * service already supplied data (a good run in the run log), its key is set (key services), or Rank Math is active
+ * (the Rank Math entry). So a site where a service already works keeps working, and nothing is turned off by the update.
+ * Disconnect turns reading off and never deletes stored data.
+ *
+ * @package insightweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const INSIGHTWEB_CONN_OPTION_PREFIX = 'insightweb_conn_';
+
+/* ---------- Pure parts (no WordPress calls): the state machine ---------- */
+
+/**
+ * The state of one connection, from facts. No WordPress calls: tests feed it every case.
+ *
+ * @param array $in {
+ *     @type string      $provider_label Name of the provider, e.g. "Site Kit".
+ *     @type string      $plugin         'active' | 'inactive' | 'missing' | 'none' (the provider is not a plugin).
+ *     @type bool        $needs_key      A key must be set for this service (key services).
+ *     @type bool        $key_set        At least one needed key is set.
+ *     @type bool|null   $authed         Signed in at the provider: true, false, or null (cannot tell).
+ *     @type bool        $enabled        Reading is on.
+ *     @type string      $error          The last run's error message, or ''.
+ *     @type int         $last           Time of the last good data, or 0.
+ *     @type bool        $can_install    The user may install plugins here.
+ *     @type bool        $can_activate   The user may activate plugins.
+ * }
+ * @return array{state: string, label: string, tone: string, button: array{kind: string, label: string}|null, note: string}
+ */
+function insightweb_conn_resolve( array $in ): array {
+	$in   = $in + array(
+		'provider_label' => '',
+		'plugin'         => 'none',
+		'needs_key'      => false,
+		'key_set'        => false,
+		'authed'         => null,
+		'enabled'        => false,
+		'error'          => '',
+		'last'           => 0,
+		'can_install'    => true,
+		'can_activate'   => true,
+	);
+	$name = (string) $in['provider_label'];
+	$out  = static function ( string $state, string $label, string $tone, ?array $button, string $note = '' ): array {
+		return array(
+			'state'  => $state,
+			'label'  => $label,
+			'tone'   => $tone,
+			'button' => $button,
+			'note'   => $note,
+		);
+	};
+	if ( 'missing' === $in['plugin'] ) {
+		/* translators: %s: provider name, e.g. Site Kit. */
+		$label = sprintf( __( 'Needs %s', 'insightweb' ), $name );
+		return $out(
+			'needs_provider',
+			$label,
+			'warn',
+			$in['can_install'] ? array(
+				'kind'  => 'install',
+				/* translators: %s: provider name. */
+				'label' => sprintf( __( 'Install %s', 'insightweb' ), $name ),
+			) : null,
+			$in['can_install'] ? '' : __( 'Ask an administrator to install it.', 'insightweb' )
+		);
+	}
+	if ( 'inactive' === $in['plugin'] ) {
+		/* translators: %s: provider name. */
+		$label = sprintf( __( 'Needs %s', 'insightweb' ), $name );
+		return $out(
+			'needs_provider',
+			$label,
+			'warn',
+			$in['can_activate'] ? array(
+				'kind'  => 'activate',
+				/* translators: %s: provider name. */
+				'label' => sprintf( __( 'Activate %s', 'insightweb' ), $name ),
+			) : null,
+			$in['can_activate'] ? '' : __( 'Ask an administrator to activate it.', 'insightweb' )
+		);
+	}
+	if ( $in['needs_key'] && ! $in['key_set'] ) {
+		return $out(
+			'needs_key',
+			__( 'Needs a key', 'insightweb' ),
+			'warn',
+			array(
+				'kind'  => 'keys',
+				'label' => __( 'Add key', 'insightweb' ),
+			)
+		);
+	}
+	if ( ! $in['enabled'] ) {
+		return $out(
+			'not_connected',
+			__( 'Not connected', 'insightweb' ),
+			'',
+			array(
+				'kind'  => 'connect',
+				'label' => __( 'Connect', 'insightweb' ),
+			),
+			$in['last'] ? __( 'Reading is paused. Stored data is kept.', 'insightweb' ) : ''
+		);
+	}
+	if ( false === $in['authed'] ) {
+		return $out(
+			'signin',
+			__( 'Not connected', 'insightweb' ),
+			'warn',
+			array(
+				'kind'  => 'signin',
+				/* translators: %s: provider name. */
+				'label' => sprintf( __( 'Finish sign-in in %s', 'insightweb' ), $name ),
+			)
+		);
+	}
+	$disconnect = array(
+		'kind'  => 'disconnect',
+		'label' => __( 'Disconnect', 'insightweb' ),
+	);
+	if ( '' !== (string) $in['error'] ) {
+		return $out( 'error', __( 'Error', 'insightweb' ), 'error', $disconnect, (string) $in['error'] );
+	}
+	return $out( 'connected', __( 'Connected', 'insightweb' ), 'ok', $disconnect );
+}
+
+/**
+ * Check a request to change a connection: the nonce first, then the capability, then the action and the id.
+ * Pure: the caller says whether the nonce and capability passed.
+ *
+ * @param string   $id       Connection id.
+ * @param string   $action   connect | disconnect | check.
+ * @param bool     $nonce_ok The nonce is valid.
+ * @param bool     $can      The user may manage options.
+ * @param string[] $known    Known connection ids.
+ * @return true|WP_Error
+ */
+function insightweb_conn_request_ok( string $id, string $action, bool $nonce_ok, bool $can, array $known ) {
+	if ( ! $nonce_ok ) {
+		return new WP_Error( 'insightweb_bad_nonce', __( 'The page has expired. Reload it and try again.', 'insightweb' ), array( 'status' => 403 ) );
+	}
+	if ( ! $can ) {
+		return new WP_Error( 'insightweb_forbidden', __( 'You are not allowed to do this.', 'insightweb' ), array( 'status' => 403 ) );
+	}
+	if ( ! in_array( $action, array( 'connect', 'disconnect', 'check' ), true ) ) {
+		return new WP_Error( 'insightweb_bad_action', __( 'Unknown action.', 'insightweb' ), array( 'status' => 400 ) );
+	}
+	if ( ! in_array( $id, $known, true ) ) {
+		return new WP_Error( 'insightweb_unknown_connection', __( 'Unknown service.', 'insightweb' ), array( 'status' => 404 ) );
+	}
+	return true;
+}
+
+/**
+ * Normalise what the filter returned: entries without an id or a label are dropped, defaults filled, ids unique.
+ *
+ * @param mixed $list The filtered list.
+ * @return array<string, array> id => entry.
+ */
+function insightweb_conn_normalise( $list ): array {
+	$out = array();
+	foreach ( (array) $list as $entry ) {
+		if ( ! is_array( $entry ) ) {
+			continue;
+		}
+		$id = strtolower( preg_replace( '/[^a-z0-9_-]/i', '', (string) ( $entry['id'] ?? '' ) ) );
+		if ( '' === $id || '' === (string) ( $entry['label'] ?? '' ) || isset( $out[ $id ] ) ) {
+			continue;
+		}
+		$out[ $id ] = array_merge(
+			array(
+				'icon'         => 'key',
+				'provider'     => 'key',
+				'summary'      => '',
+				'source'       => '',
+				'module'       => '',
+				'keys'         => array(),
+				'key_fallback' => false,
+				'ready'        => null,
+				'check'        => null,
+				'default_on'   => null,
+			),
+			$entry,
+			array(
+				'id'   => $id,
+				'keys' => array_values( array_map( 'strval', (array) ( $entry['keys'] ?? array() ) ) ),
+			)
+		);
+	}
+	return $out;
+}
+
+/* ---------- Providers ---------- */
+
+/**
+ * The providers a connection can come through. Each: label, plugin (file) and slug when it is a plugin, search (the
+ * plugin-install search words), dashboard (page of the provider to finish signing in), active (callable).
+ */
+function insightweb_connection_providers(): array {
+	$list = array(
+		'sitekit'  => array(
+			'label'     => __( 'Site Kit', 'insightweb' ),
+			'full'      => __( 'Site Kit by Google', 'insightweb' ),
+			'icon'      => 'site-kit',
+			'plugin'    => 'google-site-kit/google-site-kit.php',
+			'search'    => 'site kit',
+			'dashboard' => 'admin.php?page=googlesitekit-splash',
+			'active'    => static fn() => class_exists( '\Google\Site_Kit\Plugin' ),
+		),
+		'rankmath' => array(
+			'label'     => __( 'Rank Math', 'insightweb' ),
+			'full'      => __( 'Rank Math SEO', 'insightweb' ),
+			'icon'      => 'rank-math',
+			'plugin'    => 'seo-by-rank-math/rank-math.php',
+			'search'    => 'rank math seo',
+			'dashboard' => 'admin.php?page=rank-math',
+			'active'    => static fn() => defined( 'RANK_MATH_VERSION' ),
+		),
+		'key'      => array(
+			'label' => __( 'Own key', 'insightweb' ),
+			'full'  => __( 'Own key', 'insightweb' ),
+			'icon'  => 'key',
+		),
+	);
+	return (array) apply_filters( 'insightweb_connection_providers', $list );
+}
+
+/**
+ * Whether a provider plugin is active, installed but off, or missing. Filter insightweb_conn_plugin_state lets tests
+ * and unusual hosts say it.
+ *
+ * @param array  $provider A provider from insightweb_connection_providers().
+ * @param string $name     The provider key.
+ * @return string 'active' | 'inactive' | 'missing' | 'none'
+ */
+function insightweb_conn_plugin_state( array $provider, string $name = '' ): string {
+	$pre = apply_filters( 'insightweb_conn_plugin_state', null, $name, $provider );
+	if ( is_string( $pre ) && in_array( $pre, array( 'active', 'inactive', 'missing', 'none' ), true ) ) {
+		return $pre;
+	}
+	if ( empty( $provider['plugin'] ) ) {
+		return 'none';
+	}
+	if ( isset( $provider['active'] ) && is_callable( $provider['active'] ) && call_user_func( $provider['active'] ) ) {
+		return 'active';
+	}
+	if ( ! function_exists( 'get_plugins' ) && defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	if ( function_exists( 'is_plugin_active' ) && is_plugin_active( (string) $provider['plugin'] ) ) {
+		return 'active';
+	}
+	$all = function_exists( 'get_plugins' ) ? get_plugins() : array();
+	return isset( $all[ $provider['plugin'] ] ) ? 'inactive' : 'missing';
+}
+
+/**
+ * Where the Install / Activate / Finish sign-in buttons go, with the capability each needs. '' when the user may not.
+ *
+ * @param array  $provider A provider.
+ * @param string $kind     install | activate | signin.
+ */
+function insightweb_conn_provider_url( array $provider, string $kind ): string {
+	if ( 'install' === $kind ) {
+		if ( ! current_user_can( 'install_plugins' ) || ( function_exists( 'wp_is_file_mod_allowed' ) && ! wp_is_file_mod_allowed( 'install_plugins' ) ) ) {
+			return '';
+		}
+		return add_query_arg(
+			array(
+				's'    => (string) ( $provider['search'] ?? '' ),
+				'tab'  => 'search',
+				'type' => 'term',
+			),
+			admin_url( 'plugin-install.php' )
+		);
+	}
+	if ( 'activate' === $kind ) {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return '';
+		}
+		$file = (string) ( $provider['plugin'] ?? '' );
+		return wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $file ) ), 'activate-plugin_' . $file );
+	}
+	return admin_url( (string) ( $provider['dashboard'] ?? 'index.php' ) );
+}
+
+/* ---------- The registry ---------- */
+
+/** The built-in connections. Every one goes through the same filter below, so a site or another plugin can change or add. */
+function insightweb_connections_builtin(): array {
+	$custom = function_exists( 'insightweb_custom_connection_entries' ) ? insightweb_custom_connection_entries() : array();
+	return array_merge( insightweb_connections_builtin_list(), $custom );
+}
+
+/** The connections that ship with the plugin. */
+function insightweb_connections_builtin_list(): array {
+	return array(
+		array(
+			'id'       => 'gsc',
+			'label'    => __( 'Search Console', 'insightweb' ),
+			'icon'     => 'search-console',
+			'provider' => 'sitekit',
+			'summary'  => __( 'Clicks, impressions and positions by search and page, every day.', 'insightweb' ),
+			'source'   => 'gsc',
+			'module'   => 'search-console',
+		),
+		array(
+			'id'       => 'ga4',
+			'label'    => __( 'Google Analytics 4', 'insightweb' ),
+			'icon'     => 'analytics',
+			'provider' => 'sitekit',
+			'summary'  => __( 'Site searches, referrals and landing pages, every day.', 'insightweb' ),
+			'source'   => 'ga4',
+			'module'   => 'analytics-4',
+		),
+		array(
+			'id'           => 'psi',
+			'label'        => __( 'PageSpeed Insights', 'insightweb' ),
+			'icon'         => 'pagespeed',
+			'provider'     => 'sitekit',
+			'summary'      => __( 'Lab scores and real-user figures for the key pages, every week. Its own key also works.', 'insightweb' ),
+			'source'       => 'psi',
+			'module'       => 'pagespeed-insights',
+			'keys'         => array( 'INSIGHTWEB_PSI_KEY' ),
+			'key_fallback' => true,
+		),
+		array(
+			'id'       => 'rankmath',
+			'label'    => __( 'Rank Math', 'insightweb' ),
+			'icon'     => 'rank-math',
+			'provider' => 'rankmath',
+			'summary'  => __( 'SEO scores and focus keywords, read only. Nothing is written to Rank Math.', 'insightweb' ),
+			'source'   => 'roles',
+		),
+		array(
+			'id'       => 'adsense',
+			'label'    => __( 'AdSense', 'insightweb' ),
+			'icon'     => 'adsense',
+			'provider' => 'sitekit',
+			'summary'  => __( 'Through Site Kit. Switch it on now; no import reads AdSense yet.', 'insightweb' ),
+			'source'   => '',
+			'module'   => 'adsense',
+		),
+		array(
+			'id'       => 'clarity',
+			'label'    => __( 'Microsoft Clarity', 'insightweb' ),
+			'icon'     => 'clarity',
+			'provider' => 'key',
+			'summary'  => __( 'Page behaviour totals, every day. Uses 2 of the 10 free calls.', 'insightweb' ),
+			'source'   => 'clarity',
+			'keys'     => array( 'INSIGHTWEB_CLARITY_TOKEN' ),
+		),
+		array(
+			'id'       => 'bing',
+			'label'    => __( 'Bing Webmaster', 'insightweb' ),
+			'icon'     => 'bing',
+			'provider' => 'key',
+			'summary'  => __( 'Links to us, clicks and impressions, every month.', 'insightweb' ),
+			'source'   => 'bing',
+			'keys'     => array( 'INSIGHTWEB_BING_WEBMASTER_KEY' ),
+		),
+		array(
+			'id'       => 'ahrefs',
+			'label'    => __( 'Ahrefs', 'insightweb' ),
+			'icon'     => 'ahrefs',
+			'provider' => 'key',
+			'summary'  => __( 'Own key. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+			'keys'     => array( 'INSIGHTWEB_AHREFS_KEY' ),
+		),
+		array(
+			'id'       => 'semrush',
+			'label'    => __( 'Semrush', 'insightweb' ),
+			'icon'     => 'semrush',
+			'provider' => 'key',
+			'summary'  => __( 'Own key. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+			'keys'     => array( 'INSIGHTWEB_SEMRUSH_KEY' ),
+		),
+		array(
+			'id'       => 'alerts',
+			'label'    => __( 'Google Alerts', 'insightweb' ),
+			'icon'     => 'alerts',
+			'provider' => 'key',
+			'summary'  => __( 'Up to two alert feeds, as mentions on the Links tab, every day.', 'insightweb' ),
+			'source'   => 'alerts',
+			'keys'     => array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' ),
+		),
+	);
+}
+
+/**
+ * Every connection, by id. Filter insightweb_connections: add, change or remove entries (see the file header).
+ *
+ * @param bool $fresh Rebuild (tests change the filter between calls).
+ * @return array<string, array>
+ */
+function insightweb_connections( bool $fresh = false ): array {
+	static $cache = null;
+	if ( $fresh ) {
+		$cache = null;
+	}
+	if ( null !== $cache ) {
+		return $cache;
+	}
+	$list = insightweb_conn_normalise( apply_filters( 'insightweb_connections', insightweb_connections_builtin() ) );
+	if ( did_action( 'init' ) ) {
+		$cache = $list; // before init the translations are not ready: nothing is kept.
+	}
+	return $list;
+}
+
+/** The option that holds a connection's on/off flag. */
+function insightweb_conn_option( string $id ): string {
+	return INSIGHTWEB_CONN_OPTION_PREFIX . strtolower( preg_replace( '/[^a-z0-9_]/i', '_', $id ) );
+}
+
+/** Whether a good run is logged for a source. */
+function insightweb_conn_has_data( string $source ): bool {
+	if ( '' === $source || ! function_exists( 'insightweb_si_runs' ) ) {
+		return false;
+	}
+	return (int) ( insightweb_si_runs()[ $source ]['ok'] ?? 0 ) > 0;
+}
+
+/** Whether any of the entry's keys is set. */
+function insightweb_conn_key_set( array $entry ): bool {
+	foreach ( (array) $entry['keys'] as $key ) {
+		if ( function_exists( 'insightweb_key' ) && '' !== insightweb_key( $key ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * What reading is when no flag was stored: on when this service already works here.
+ *
+ * @param array $entry A normalised entry.
+ */
+function insightweb_conn_default_on( array $entry ): bool {
+	$d = $entry['default_on'];
+	if ( is_callable( $d ) ) {
+		return (bool) call_user_func( $d, $entry );
+	}
+	if ( is_bool( $d ) ) {
+		return $d;
+	}
+	if ( 'sitekit' === $entry['provider'] ) {
+		return insightweb_conn_has_data( (string) $entry['source'] ) || ( $entry['key_fallback'] && insightweb_conn_key_set( $entry ) );
+	}
+	if ( 'rankmath' === $entry['provider'] ) {
+		return defined( 'RANK_MATH_VERSION' ); // always read before: nothing turns off.
+	}
+	if ( $entry['keys'] ) {
+		return insightweb_conn_key_set( $entry ); // a key that is set was already being used.
+	}
+	return insightweb_conn_has_data( (string) $entry['source'] );
+}
+
+/**
+ * Whether reading is on for a connection. Unknown ids are on (code that asks about a service this registry no longer
+ * lists must not stop working).
+ *
+ * @param string $id Connection id.
+ */
+function insightweb_conn_enabled( string $id ): bool {
+	$flag = get_option( insightweb_conn_option( $id ), null );
+	if ( '1' === (string) $flag ) {
+		return true;
+	}
+	if ( '0' === (string) $flag ) {
+		return false;
+	}
+	$all = insightweb_connections();
+	if ( ! isset( $all[ $id ] ) ) {
+		return true;
+	}
+	return insightweb_conn_default_on( $all[ $id ] );
+}
+
+/**
+ * The scheduled imports and reads call this first: true when the connection is switched off.
+ *
+ * @param string $id Connection id.
+ */
+function insightweb_conn_blocked( string $id ): bool {
+	return ! insightweb_conn_enabled( $id );
+}
+
+/** The connection id that reads a Site Kit module, or ''. */
+function insightweb_conn_id_for_module( string $slug ): string {
+	foreach ( insightweb_connections() as $id => $entry ) {
+		if ( 'sitekit' === $entry['provider'] && $slug === $entry['module'] ) {
+			return $id;
+		}
+	}
+	return '';
+}
+
+/**
+ * Whether Site Kit is signed in for a module: true, false, or null when Site Kit cannot be asked. Only Site Kit's own
+ * module layer is used, and only when it is there (the same layer the imports use).
+ *
+ * @param string $slug Module slug.
+ * @return bool|null
+ */
+function insightweb_conn_sitekit_authed( string $slug ): ?bool {
+	$pre = apply_filters( 'insightweb_conn_sitekit_authed', null, $slug );
+	if ( null !== $pre ) {
+		return (bool) $pre;
+	}
+	if ( ! class_exists( '\Google\Site_Kit\Core\Modules\Modules' ) || ! function_exists( 'insightweb_si_with_module' ) ) {
+		return null;
+	}
+	return true === insightweb_si_with_module( $slug, static fn() => true, true );
+}
+
+/**
+ * The light check for a connection (the "Check now" button). Never changes stored data.
+ *
+ * @param array $entry A normalised entry.
+ * @return true|WP_Error
+ */
+function insightweb_conn_check( array $entry ) {
+	if ( is_callable( $entry['check'] ) ) {
+		$r = call_user_func( $entry['check'], $entry );
+		return true === $r ? true : ( is_wp_error( $r ) ? $r : new WP_Error( 'insightweb_check', (string) $r ) );
+	}
+	$providers = insightweb_connection_providers();
+	$provider  = $providers[ $entry['provider'] ] ?? array();
+	if ( 'sitekit' === $entry['provider'] ) {
+		if ( 'active' !== insightweb_conn_plugin_state( $provider, 'sitekit' ) ) {
+			return new WP_Error( 'insightweb_check', __( 'Site Kit is not active.', 'insightweb' ) );
+		}
+		$ok = $entry['module'] ? insightweb_conn_sitekit_authed( (string) $entry['module'] ) : null;
+		if ( null === $ok ) {
+			return new WP_Error( 'insightweb_check', __( 'Site Kit cannot be asked from here. Open its dashboard to see its state.', 'insightweb' ) );
+		}
+		if ( ! $ok && $entry['key_fallback'] && insightweb_conn_key_set( $entry ) ) {
+			return true;
+		}
+		return $ok ? true : new WP_Error( 'insightweb_check', __( 'Site Kit is not signed in for this service yet.', 'insightweb' ) );
+	}
+	if ( 'rankmath' === $entry['provider'] ) {
+		return 'active' === insightweb_conn_plugin_state( $provider, 'rankmath' ) ? true : new WP_Error( 'insightweb_check', __( 'Rank Math is not active.', 'insightweb' ) );
+	}
+	if ( $entry['keys'] && function_exists( 'insightweb_key_test_first' ) ) {
+		return insightweb_key_test_first( $entry['keys'] );
+	}
+	return true;
+}
+
+/**
+ * Turn reading on or off. Never touches stored data.
+ *
+ * @param string $id     Connection id.
+ * @param bool   $on     On or off.
+ * @return bool Whether the flag changed.
+ */
+function insightweb_conn_set( string $id, bool $on ): bool {
+	$opt = insightweb_conn_option( $id );
+	if ( (string) get_option( $opt, '' ) === ( $on ? '1' : '0' ) ) {
+		return false;
+	}
+	update_option( $opt, $on ? '1' : '0', false );
+	return true;
+}
+
+/**
+ * One row for the screen: the entry and its state.
+ *
+ * @param array $entry A normalised entry.
+ */
+function insightweb_conn_row( array $entry ): array {
+	$providers = insightweb_connection_providers();
+	$provider  = $providers[ $entry['provider'] ] ?? array(
+		'label' => (string) $entry['provider'],
+		'full'  => (string) $entry['provider'],
+	);
+	$plugin    = insightweb_conn_plugin_state( $provider, (string) $entry['provider'] );
+	$key_set   = $entry['keys'] ? insightweb_conn_key_set( $entry ) : false;
+	$via_key   = 'sitekit' === $entry['provider'] && $entry['key_fallback'] && $key_set && 'active' !== $plugin;
+	$enabled   = insightweb_conn_enabled( (string) $entry['id'] );
+	$authed    = null;
+	if ( 'active' === $plugin && 'sitekit' === $entry['provider'] && $entry['module'] && $enabled ) {
+		$authed = insightweb_conn_sitekit_authed( (string) $entry['module'] );
+		if ( is_callable( $entry['ready'] ) ) {
+			$authed = call_user_func( $entry['ready'], $entry );
+		}
+	} elseif ( is_callable( $entry['ready'] ) && 'active' === $plugin && $enabled ) {
+		$authed = call_user_func( $entry['ready'], $entry );
+	}
+	if ( $via_key ) {
+		$plugin = 'none';
+		$authed = null;
+	}
+	$source = (string) $entry['source'];
+	$error  = $enabled && $source && function_exists( 'insightweb_si_run_problem' ) ? insightweb_si_run_problem( $source ) : '';
+	$last   = $source && function_exists( 'insightweb_si_runs' ) ? (int) ( insightweb_si_runs()[ $source ]['ok'] ?? 0 ) : 0;
+	$state  = insightweb_conn_resolve(
+		array(
+			'provider_label' => (string) $provider['label'],
+			'plugin'         => $plugin,
+			'needs_key'      => 'key' === $entry['provider'] && $entry['keys'],
+			'key_set'        => $key_set,
+			'authed'         => $authed,
+			'enabled'        => $enabled,
+			'error'          => $error,
+			'last'           => $last,
+			'can_install'    => '' !== insightweb_conn_provider_url( $provider, 'install' ),
+			'can_activate'   => '' !== insightweb_conn_provider_url( $provider, 'activate' ),
+		)
+	);
+	$button = $state['button'];
+	if ( $button && in_array( $button['kind'], array( 'install', 'activate', 'signin' ), true ) ) {
+		$button['href'] = insightweb_conn_provider_url( $provider, $button['kind'] );
+	}
+	$line = $via_key ? __( 'Own key', 'insightweb' ) : (string) ( $provider['full'] ?? $provider['label'] );
+	$custom = ! empty( $entry['custom'] ) && function_exists( 'insightweb_custom_edit_fields' ) ? insightweb_custom_edit_fields( (string) $entry['id'] ) : null;
+	return array(
+		'custom'   => null !== $custom,
+		'edit'     => $custom,
+		'id'       => (string) $entry['id'],
+		'label'    => (string) $entry['label'],
+		'icon'     => insightweb_conn_icon_url( (string) $entry['icon'] ),
+		'provider' => $line,
+		'summary'  => (string) $entry['summary'],
+		'state'    => $state['state'],
+		'status'   => $state['label'],
+		'tone'     => $state['tone'],
+		'note'     => $state['note'],
+		'last'     => $last ? wp_date( 'j M Y, H:i', $last ) : '',
+		'button'   => $button,
+		'canCheck' => in_array( $state['state'], array( 'connected', 'error', 'not_connected', 'signin' ), true ),
+	);
+}
+
+/** All rows for the screen. */
+function insightweb_conn_rows(): array {
+	return array_values( array_map( 'insightweb_conn_row', insightweb_connections( true ) ) );
+}
+
+/** The bundled icons an owner can pick for an integration: name => url. Never a remote image. */
+function insightweb_conn_icon_choices(): array {
+	$out = array();
+	foreach ( (array) glob( INSIGHTWEB_DIR . 'assets/icons/*.svg' ) as $f ) {
+		$name         = basename( $f, '.svg' );
+		$out[ $name ] = insightweb_conn_icon_url( $name );
+	}
+	return $out;
+}
+
+/**
+ * Icon URL: a file of assets/icons/ shipped in this plugin (inline SVG files, never a remote image), or a URL on this site.
+ *
+ * @param string $icon File name or a URL.
+ */
+function insightweb_conn_icon_url( string $icon ): string {
+	if ( preg_match( '#^https?://#i', $icon ) ) {
+		return 0 === strpos( $icon, home_url() ) || 0 === strpos( $icon, content_url() ) ? $icon : plugins_url( 'assets/icons/key.svg', INSIGHTWEB_DIR . 'insightweb.php' ); // not a remote image
+	}
+	$name = preg_replace( '/[^a-z0-9_-]/i', '', $icon );
+	$file = INSIGHTWEB_DIR . 'assets/icons/' . $name . '.svg';
+	return plugins_url( 'assets/icons/' . ( file_exists( $file ) ? $name : 'key' ) . '.svg', INSIGHTWEB_DIR . 'insightweb.php' );
+}
+
+/* ---------- Doing it ---------- */
+
+/**
+ * Apply connect / disconnect / check for one connection. The caller has checked the nonce and capability.
+ *
+ * @param string $id     Connection id.
+ * @param string $action connect | disconnect | check.
+ * @return array|WP_Error { message, row, check? }
+ */
+function insightweb_conn_apply( string $id, string $action ) {
+	$all = insightweb_connections();
+	if ( ! isset( $all[ $id ] ) ) {
+		return new WP_Error( 'insightweb_unknown_connection', __( 'Unknown service.', 'insightweb' ), array( 'status' => 404 ) );
+	}
+	$entry   = $all[ $id ];
+	$message = '';
+	$check   = null;
+	if ( 'connect' === $action ) {
+		insightweb_conn_set( $id, true );
+		$message = __( 'Connected. It is read from the next scheduled run.', 'insightweb' );
+	} elseif ( 'disconnect' === $action ) {
+		insightweb_conn_set( $id, false );
+		$message = __( 'Disconnected. Nothing new is read; the stored data is kept.', 'insightweb' );
+	} else {
+		$r       = insightweb_conn_check( $entry );
+		$check   = is_wp_error( $r ) ? array(
+			'ok'      => false,
+			'message' => $r->get_error_message(),
+		) : array(
+			'ok'      => true,
+			'message' => __( 'OK', 'insightweb' ),
+		);
+		$message = $check['message'];
+	}
+	return array(
+		'message' => $message,
+		'check'   => $check,
+		'row'     => insightweb_conn_row( $entry ),
+	);
+}
+
+/** REST: POST insightweb/v1/connections/<id>/<action>. The route's permission callback has checked nonce and capability. */
+function insightweb_conn_rest_apply( WP_REST_Request $request ) {
+	$id     = (string) $request['id'];
+	$action = (string) $request['action'];
+	$ok     = insightweb_conn_request_ok( $id, $action, true, current_user_can( 'manage_options' ), array_keys( insightweb_connections() ) );
+	if ( is_wp_error( $ok ) ) {
+		return $ok;
+	}
+	$r = insightweb_conn_apply( $id, $action );
+	return is_wp_error( $r ) ? $r : rest_ensure_response( $r );
+}
+
+add_action(
+	'rest_api_init',
+	function () {
+		if ( ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) || ! defined( 'INSIGHTWEB_REST' ) ) {
+			return;
+		}
+		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
+		register_rest_route(
+			INSIGHTWEB_REST,
+			'/connections',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $can( 'manage_options' ),
+				'callback'            => fn() => rest_ensure_response(
+					array(
+						'connections' => insightweb_conn_rows(),
+						'icons'       => insightweb_conn_icon_choices(),
+					)
+				),
+			)
+		);
+		register_rest_route(
+			INSIGHTWEB_REST,
+			'/connections/(?P<id>[a-z0-9_-]+)/(?P<action>[a-z]+)',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $can( 'manage_options' ), // the wp_rest nonce and manage_options, as every InsightWeb route
+				'callback'            => 'insightweb_conn_rest_apply',
+			)
+		);
+	}
+);
+
+// The same, for a plain form post (no script): admin-post.php?action=insightweb_conn, nonce insightweb_conn.
+add_action(
+	'admin_post_insightweb_conn',
+	function () {
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		$id    = isset( $_POST['id'] ) ? sanitize_key( wp_unslash( $_POST['id'] ) ) : '';
+		$act   = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+		$ok    = insightweb_conn_request_ok( $id, $act, (bool) wp_verify_nonce( $nonce, 'insightweb_conn' ), current_user_can( 'manage_options' ), array_keys( insightweb_connections() ) );
+		if ( is_wp_error( $ok ) ) {
+			wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) ( $ok->get_error_data()['status'] ?? 403 ) ) );
+		}
+		insightweb_conn_apply( $id, $act );
+		wp_safe_redirect( add_query_arg( 'connected', $id, insightweb_si_url( 'settings' ) ) );
+		exit;
+	}
+);
+
+/* ---------- Without the Kits shell: the same panel as plain WordPress admin HTML ---------- */
+
+/** The Connections panel as HTML (one row per service, buttons only), for the Settings screen when the shell is not there. */
+function insightweb_conn_html(): string {
+	$url   = admin_url( 'admin-post.php' );
+	$nonce = wp_nonce_field( 'insightweb_conn', '_wpnonce', true, false );
+	$out   = '<ul class="iw-conn-list">';
+	foreach ( insightweb_conn_rows() as $r ) {
+		$out .= '<li class="iw-conn"><img class="iw-conn__icon" src="' . esc_url( $r['icon'] ) . '" alt="" width="36" height="36">';
+		$out .= '<div class="iw-conn__main"><strong class="iw-conn__name">' . esc_html( $r['label'] ) . '</strong><span class="iw-conn__meta">' . esc_html( $r['provider'] . ' · ' . $r['summary'] ) . '</span>';
+		$detail = 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'];
+		if ( '' !== $detail ) {
+			$out .= '<span class="iw-conn__detail iw-conn__detail--' . esc_attr( $r['tone'] ) . '">' . esc_html( $detail ) . '</span>';
+		}
+		$out .= '</div><span class="iw-status iw-status--' . esc_attr( $r['tone'] ?: 'none' ) . '">' . esc_html( $r['status'] ) . '</span><div class="iw-conn__actions">';
+		$b    = $r['button'];
+		if ( $b ) {
+			if ( in_array( $b['kind'], array( 'connect', 'disconnect' ), true ) ) {
+				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '"><button class="button ' . ( 'connect' === $b['kind'] ? 'button-primary' : '' ) . '" name="do" value="' . esc_attr( $b['kind'] ) . '">' . esc_html( $b['label'] ) . '</button></form>';
+			} elseif ( 'keys' === $b['kind'] ) {
+				$out .= '<a class="button button-primary" role="button" href="#iw-keys">' . esc_html( $b['label'] ) . '</a>';
+			} elseif ( ! empty( $b['href'] ) ) {
+				$out .= '<a class="button button-primary" role="button" href="' . esc_url( $b['href'] ) . '">' . esc_html( $b['label'] ) . '</a>';
+			}
+		}
+		if ( $r['canCheck'] ) {
+			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '"><button class="button" name="do" value="check">' . esc_html( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ) ) . '</button></form>';
+		}
+		if ( $r['custom'] ) {
+			$out .= '<form method="post" action="' . esc_url( $url ) . '" onsubmit="return confirm(\'' . esc_js( __( 'Remove it and its saved key?', 'insightweb' ) ) . '\');">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( preg_replace( '/^custom-/', '', $r['id'] ) ) . '"><button class="button">' . esc_html__( 'Remove', 'insightweb' ) . '</button></form>';
+		}
+		$out .= '</div></li>';
+	}
+	$out .= '</ul>';
+	// Add integration (the owner's own).
+	$out .= '<details class="iw-add"><summary class="button">' . esc_html__( 'Add integration', 'insightweb' ) . '</summary><form class="iw-form" method="post" action="' . esc_url( $url ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="add">';
+	$out .= '<p class="iw-form__help">' . esc_html__( 'The plugin stores it, tests it, and hands it to code or another plugin through the insightweb_custom_integration_data filter. It does not map or import any data by itself.', 'insightweb' ) . '</p>';
+	$out .= '<label>' . esc_html__( 'Name', 'insightweb' ) . '<input type="text" name="label" maxlength="60" required></label>';
+	$out .= '<label>' . esc_html__( 'Type', 'insightweb' ) . '<select name="type"><option value="key">' . esc_html__( 'API key or token', 'insightweb' ) . '</option><option value="url">' . esc_html__( 'Feed or endpoint address', 'insightweb' ) . '</option><option value="sitekit">' . esc_html__( 'Site Kit service', 'insightweb' ) . '</option></select></label>';
+	$out .= '<label>' . esc_html__( 'Key, token or address (masked)', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password"></label>';
+	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense"></label>';
+	$out .= '<label>' . esc_html__( 'Test address (optional)', 'insightweb' ) . '<input type="url" name="test_url"></label>';
+	$out .= '<label>' . esc_html__( 'Header name for the key (optional, else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key"></label>';
+	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Icon', 'insightweb' ) . '</legend>';
+	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
+		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . ( 'key' === $name ? ' checked' : '' ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
+	}
+	$out .= '</fieldset><button class="button button-primary">' . esc_html__( 'Add integration', 'insightweb' ) . '</button></form></details>';
+	return $out;
+}
+
+add_action(
+	'admin_post_insightweb_custom',
+	function () {
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		$ok    = insightweb_custom_request_ok( (bool) wp_verify_nonce( $nonce, 'insightweb_custom' ), current_user_can( 'manage_options' ) );
+		if ( is_wp_error( $ok ) ) {
+			wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => 403 ) );
+		}
+		$do  = isset( $_POST['do'] ) ? sanitize_key( wp_unslash( $_POST['do'] ) ) : '';
+		$msg = '';
+		if ( 'remove' === $do ) {
+			insightweb_custom_remove( sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) ) );
+			$msg = 'removed';
+		} elseif ( 'add' === $do ) {
+			$in = array();
+			foreach ( array( 'label', 'type', 'value', 'module', 'test_url', 'header', 'icon' ) as $f ) {
+				$in[ $f ] = isset( $_POST[ $f ] ) ? sanitize_text_field( wp_unslash( $_POST[ $f ] ) ) : '';
+			}
+			$r   = insightweb_custom_save( $in );
+			$msg = is_wp_error( $r ) ? 'error:' . rawurlencode( $r->get_error_message() ) : 'added';
+		}
+		wp_safe_redirect( add_query_arg( 'iw_conn', $msg, insightweb_si_url( 'settings' ) ) );
+		exit;
+	}
+);
+
+add_action(
+	'insightweb_si_settings_rows',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ( function_exists( 'insightweb_ui_ready' ) && insightweb_ui_ready() ) ) {
+			return; // on the shell screen the panel is the Connections chip
+		}
+		$m = isset( $_GET['iw_conn'] ) ? sanitize_text_field( wp_unslash( $_GET['iw_conn'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result message only.
+		echo '<tr><th scope="row">' . esc_html__( 'Connections', 'insightweb' ) . '</th><td>';
+		if ( '' !== $m ) {
+			echo '<div class="notice notice-' . ( 0 === strpos( $m, 'error:' ) ? 'error' : 'success' ) . ' inline"><p>' . esc_html( 0 === strpos( $m, 'error:' ) ? rawurldecode( substr( $m, 6 ) ) : ( 'removed' === $m ? __( 'Removed.', 'insightweb' ) : __( 'Saved.', 'insightweb' ) ) ) . '</p></div>';
+		}
+		echo '<p class="description">' . esc_html__( 'Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored.', 'insightweb' ) . '</p>';
+		echo insightweb_conn_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+		echo '</td></tr>';
+	},
+	1
+);
+
+add_action(
+	'admin_enqueue_scripts',
+	function () {
+		if ( ! function_exists( 'insightweb_ui_ready' ) || insightweb_ui_ready() ) {
+			return;
+		}
+		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css6' );
+		}
+	}
+);

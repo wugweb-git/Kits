@@ -29,8 +29,6 @@ import {
 	SecretField,
 	SectionCard,
 	Select,
-	ServiceList,
-	ServiceRow,
 	SettingsBlock,
 	SettingsGroup,
 	Switch,
@@ -187,6 +185,20 @@ function Dashboard() {
 	const health = data.health || { tiles: [], sources: [] };
 	const attention = health.tiles.filter( ( t ) => t.tone );
 	const noRows = ! data.counting && ! range;
+	if ( data.overview?.setup ) {
+		const st = data.overview.setup;
+		return (
+			<SectionCard id="setup" title={ __( 'Get started', 'insightweb' ) }>
+				<p>{ st.text }</p>
+				<Button
+					variant="primary"
+					onClick={ () => window.location.assign( st.button.href ) }
+				>
+					{ st.button.label }
+				</Button>
+			</SectionCard>
+		);
+	}
 
 	return (
 		<>
@@ -291,17 +303,35 @@ function Dashboard() {
 						loading={ data.counting }
 					/>
 				) ) }
-				{ health.tiles.map( ( t ) => (
-					<Tile
-						key={ t.key }
-						label={ t.label }
-						value={ t.value }
-						sub={ t.sub }
-						href={ t.href }
-						tone={ t.tone }
-					/>
-				) ) }
 			</TileGrid>
+			{ ( data.overview?.counters || [] ).length > 0 && (
+				<ul className="iw-counters">
+					{ data.overview.counters.map( ( c ) => (
+						<li key={ c.key } className="iw-counter">
+							<strong className="iw-counter__value">
+								{ c.value }
+							</strong>
+							<span className="iw-counter__body">
+								<span className="iw-counter__label">
+									{ c.label }
+								</span>
+								<span className="iw-counter__purpose">
+									{ c.purpose }
+								</span>
+							</span>
+							<Button
+								variant="secondary"
+								size="small"
+								onClick={ () =>
+									window.location.assign( c.button.href )
+								}
+							>
+								{ c.button.label }
+							</Button>
+						</li>
+					) ) }
+				</ul>
+			) }
 			{ range && range.chart.length > 1 && (
 				<SectionCard
 					id="clicks-per-day"
@@ -383,44 +413,6 @@ function Dashboard() {
 					</SectionCard>
 				</>
 			) }
-			<SectionCard
-				id="sources"
-				title={ __( 'Daily jobs', 'insightweb' ) }
-				description={ __(
-					'Each source’s last good run. A failed run keeps the figures it had.',
-					'insightweb'
-				) }
-			>
-				<DataList
-					label={ __( 'Daily jobs', 'insightweb' ) }
-					columns={ [
-						{
-							key: 'title',
-							label: __( 'Source', 'insightweb' ),
-							primary: true,
-						},
-						{
-							key: 'last',
-							label: __( 'Last good run', 'insightweb' ),
-						},
-						{
-							key: 'status',
-							label: __( 'State', 'insightweb' ),
-							render: ( r ) =>
-								r.tone ? (
-									<>
-										<strong>{ r.status }</strong>
-										{ r.why ? ` ${ r.why }` : '' }
-									</>
-								) : (
-									r.status
-								),
-						},
-					] }
-					rows={ health.sources }
-					emptyTitle={ __( 'No sources yet.', 'insightweb' ) }
-				/>
-			</SectionCard>
 			<OverviewBoxes />
 		</>
 	);
@@ -481,8 +473,17 @@ function OverviewBoxes() {
 					</p>
 				</>
 			);
-		} else if ( ! g.blocks.length ) {
-			body = <p>{ __( 'Nothing yet.', 'insightweb' ) }</p>;
+		} else if (
+			! g.blocks.length ||
+			g.blocks.every(
+				( x ) =>
+					'p' === x.type &&
+					/nothing yet|not run yet|not recorded|no .* yet|^no /i.test(
+						x.text || ''
+					)
+			)
+		) {
+			return null; // no data: no card (owner: a card shows only when it has something to say)
 		} else {
 			body = <BlockParts blocks={ g.blocks } title={ b.title } />;
 		}
@@ -511,6 +512,7 @@ const PLACEHOLDER = [
 /* ---------- Settings ---------- */
 
 const SERVICES = 'services';
+const SCHEDULE = 'schedule';
 const MORE = 'more'; // Run now, imports, Delete data: the Settings tab's own rows
 const KEYS = 'keys'; // [A] admin: the service keys, administrators only
 
@@ -523,6 +525,7 @@ function hashGroup( groups ) {
 	const h = window.location.hash.replace( '#', '' );
 	if (
 		SERVICES === h ||
+		SCHEDULE === h ||
 		MORE === h ||
 		( KEYS === h && app.admin ) ||
 		groups.some( ( g ) => g.slug === h )
@@ -751,13 +754,367 @@ function Group( { group, onSaved, onDirty } ) {
 	);
 }
 
-function Services() {
+/**
+ * One connection: icon, name, provider line, status and the button at the right. No loose links: every action is a button.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.row      A row from insightweb/v1/connections.
+ * @param {Function} props.onChange ( row ) when an action returned the new row.
+ */
+function ConnectionRow( { row, onChange, onEdit, onRemoved } ) {
+	const [ busy, setBusy ] = useState( '' );
+	const [ confirm, setConfirm ] = useState( false );
+	const [ msg, setMsg ] = useState( null );
+	const post = ( action ) => {
+		setBusy( action );
+		setMsg( null );
+		apiFetch( {
+			path: path( `connections/${ row.id }/${ action }` ),
+			method: 'POST',
+		} )
+			.then( ( r ) => {
+				onChange( r.row );
+				setMsg(
+					r.check
+						? { ok: r.check.ok, text: r.check.message }
+						: { ok: true, text: r.message }
+				);
+			} )
+			.catch( ( e ) => setMsg( { ok: false, text: errText( e ) } ) )
+			.finally( () => setBusy( '' ) );
+	};
+	const press = () => {
+		const b = row.button;
+		if ( ! b ) {
+			return;
+		}
+		if ( [ 'connect', 'disconnect' ].includes( b.kind ) ) {
+			post( b.kind );
+		} else if ( 'keys' === b.kind ) {
+			window.location.hash = KEYS;
+		} else if ( b.href ) {
+			window.location.assign( b.href );
+		}
+	};
+	const detail =
+		'connected' === row.state
+			? row.last
+				? sprintf(
+						/* translators: %s: date and time. */
+						__( 'Last data %s', 'insightweb' ),
+						row.last
+				  )
+				: __( 'No data yet. The first read is at the next run.', 'insightweb' )
+			: row.note;
+	return (
+		<li className="iw-conn">
+			<img
+				className="iw-conn__icon"
+				src={ row.icon }
+				alt=""
+				width="36"
+				height="36"
+			/>
+			<div className="iw-conn__main">
+				<strong className="iw-conn__name">{ row.label }</strong>
+				<span className="iw-conn__meta">
+					{ row.provider } · { row.summary }
+				</span>
+				{ detail && (
+					<span
+						className={ `iw-conn__detail iw-conn__detail--${ row.tone }` }
+					>
+						{ detail }
+					</span>
+				) }
+				{ msg && (
+					<span
+						className={ `iw-conn__detail iw-conn__detail--${
+							msg.ok ? 'ok' : 'error'
+						}` }
+						aria-live="polite"
+					>
+						{ msg.text }
+					</span>
+				) }
+			</div>
+			<span className={ `iw-status iw-status--${ row.tone || 'none' }` }>
+				{ row.status }
+			</span>
+			<div className="iw-conn__actions">
+				{ row.button && (
+					<Button
+						variant={
+							'disconnect' === row.button.kind
+								? 'secondary'
+								: 'primary'
+						}
+						busy={ busy === row.button.kind }
+						disabled={
+							!! busy ||
+							( [ 'install', 'activate', 'signin' ].includes(
+								row.button.kind
+							) &&
+								! row.button.href )
+						}
+						onClick={ press }
+					>
+						{ row.button.label }
+					</Button>
+				) }
+				{ row.canCheck && (
+					<Button
+						variant="secondary"
+						size="small"
+						busy={ 'check' === busy }
+						disabled={ !! busy }
+						onClick={ () => post( 'check' ) }
+					>
+						{ row.custom
+							? __( 'Test', 'insightweb' )
+							: __( 'Check now', 'insightweb' ) }
+					</Button>
+				) }
+				{ row.custom && ! confirm && (
+					<>
+						<Button
+							variant="secondary"
+							size="small"
+							onClick={ () => onEdit( row ) }
+						>
+							{ __( 'Edit', 'insightweb' ) }
+						</Button>
+						<Button
+							variant="secondary"
+							size="small"
+							onClick={ () => setConfirm( true ) }
+						>
+							{ __( 'Remove', 'insightweb' ) }
+						</Button>
+					</>
+				) }
+				{ row.custom && confirm && (
+					<span className="iw-confirm">
+						{ __( 'Remove it and its saved key?', 'insightweb' ) }{ ' ' }
+						<Button
+							variant="primary"
+							size="small"
+							busy={ 'remove' === busy }
+							onClick={ () => {
+								setBusy( 'remove' );
+								apiFetch( {
+									path: path(
+										`integrations/${ row.id.replace(
+											/^custom-/,
+											''
+										) }`
+									),
+									method: 'DELETE',
+								} )
+									.then( ( r ) => onRemoved( r ) )
+									.catch( ( e ) => {
+										setMsg( { ok: false, text: errText( e ) } );
+										setBusy( '' );
+										setConfirm( false );
+									} );
+							} }
+						>
+							{ __( 'Yes, remove', 'insightweb' ) }
+						</Button>{ ' ' }
+						<Button
+							variant="secondary"
+							size="small"
+							onClick={ () => setConfirm( false ) }
+						>
+							{ __( 'Cancel', 'insightweb' ) }
+						</Button>
+					</span>
+				) }
+			</div>
+		</li>
+	);
+}
+
+const BLANK = {
+	label: '',
+	type: 'key',
+	value: '',
+	test_url: '',
+	header: '',
+	icon: 'key',
+	module: '',
+};
+
+/**
+ * Add or edit an integration of your own. The key or token is masked, sent once and never shown again; leaving it empty
+ * when editing keeps the saved one.
+ *
+ * @param {Object}   props
+ * @param {Object}   props.edit   The row being edited, or null when adding.
+ * @param {Object}   props.icons  Bundled icons: name => url.
+ * @param {Function} props.onDone ( response ) after a save.
+ * @param {Function} props.onCancel
+ */
+function IntegrationForm( { edit, icons, onDone, onCancel } ) {
+	const [ f, setF ] = useState(
+		edit ? { ...BLANK, ...edit.edit, value: '' } : BLANK
+	);
+	const [ err, setErr ] = useState( '' );
+	const [ busy, setBusy ] = useState( false );
+	const set = ( k ) => ( e ) => setF( { ...f, [ k ]: e.target.value } );
+	const save = ( e ) => {
+		e.preventDefault();
+		setBusy( true );
+		setErr( '' );
+		apiFetch( {
+			path: path(
+				edit ? `integrations/${ edit.id.replace( /^custom-/, '' ) }` : 'integrations'
+			),
+			method: 'POST',
+			data: f,
+		} )
+			.then( onDone )
+			.catch( ( x ) => setErr( errText( x ) ) )
+			.finally( () => setBusy( false ) );
+	};
+	const kind = f.type;
+	return (
+		<form className="iw-form" onSubmit={ save }>
+			<p className="iw-form__help">
+				{ __(
+					'The plugin stores it, tests it, and hands it to code or another plugin through the insightweb_custom_integration_data filter. It does not map or import any data by itself.',
+					'insightweb'
+				) }
+			</p>
+			{ err && <Notice tone="error">{ err }</Notice> }
+			<label>
+				{ __( 'Name', 'insightweb' ) }
+				<input
+					type="text"
+					value={ f.label }
+					maxLength="60"
+					disabled={ !! edit }
+					onChange={ set( 'label' ) }
+					required
+				/>
+			</label>
+			<label>
+				{ __( 'Type', 'insightweb' ) }
+				<select
+					value={ kind }
+					disabled={ !! edit }
+					onChange={ set( 'type' ) }
+				>
+					<option value="key">
+						{ __( 'API key or token', 'insightweb' ) }
+					</option>
+					<option value="url">
+						{ __( 'Feed or endpoint address', 'insightweb' ) }
+					</option>
+					<option value="sitekit">
+						{ __( 'Site Kit service', 'insightweb' ) }
+					</option>
+				</select>
+			</label>
+			{ 'sitekit' === kind ? (
+				<label>
+					{ __( 'Site Kit service name', 'insightweb' ) }
+					<input
+						type="text"
+						value={ f.module }
+						placeholder="adsense"
+						onChange={ set( 'module' ) }
+					/>
+				</label>
+			) : (
+				<label>
+					{ 'url' === kind
+						? __( 'Address', 'insightweb' )
+						: __( 'Key or token', 'insightweb' ) }
+					<input
+						type="password"
+						autoComplete="new-password"
+						value={ f.value }
+						placeholder={
+							edit && edit.edit?.hasValue
+								? __( 'Saved. Leave empty to keep it.', 'insightweb' )
+								: ''
+						}
+						onChange={ set( 'value' ) }
+					/>
+				</label>
+			) }
+			{ 'sitekit' !== kind && (
+				<>
+					<label>
+						{ __( 'Test address (optional)', 'insightweb' ) }
+						<input
+							type="url"
+							value={ f.test_url }
+							onChange={ set( 'test_url' ) }
+						/>
+					</label>
+					{ 'key' === kind && (
+						<label>
+							{ __(
+								'Header name for the key (optional, else Authorization: Bearer)',
+								'insightweb'
+							) }
+							<input
+								type="text"
+								value={ f.header }
+								placeholder="X-API-Key"
+								onChange={ set( 'header' ) }
+							/>
+						</label>
+					) }
+				</>
+			) }
+			<fieldset className="iw-icons">
+				<legend>{ __( 'Icon', 'insightweb' ) }</legend>
+				{ Object.entries( icons ).map( ( [ name, url ] ) => (
+					<label
+						key={ name }
+						className={ name === f.icon ? 'is-on' : '' }
+						title={ name }
+					>
+						<input
+							type="radio"
+							name="iw-icon"
+							checked={ name === f.icon }
+							onChange={ () => setF( { ...f, icon: name } ) }
+						/>
+						<img src={ url } alt={ name } width="28" height="28" />
+					</label>
+				) ) }
+			</fieldset>
+			<div className="iw-form__actions">
+				<Button variant="primary" type="submit" busy={ busy }>
+					{ edit
+						? __( 'Save changes', 'insightweb' )
+						: __( 'Add integration', 'insightweb' ) }
+				</Button>
+				<Button variant="secondary" onClick={ onCancel }>
+					{ __( 'Cancel', 'insightweb' ) }
+				</Button>
+			</div>
+		</form>
+	);
+}
+
+function Connections() {
 	const [ list, setList ] = useState( null );
+	const [ icons, setIcons ] = useState( {} );
+	const [ form, setForm ] = useState( null ); // null | { edit: row|null }
 	const [ error, setError ] = useState( '' );
+	const take = ( r ) => {
+		setList( r.connections );
+		setIcons( r.icons || {} );
+	};
 	const load = () => {
 		setError( '' );
-		apiFetch( { path: path( 'services' ) } )
-			.then( ( r ) => setList( r.services ) )
+		apiFetch( { path: path( 'connections' ) } )
+			.then( take )
 			.catch( ( e ) => setError( errText( e ) ) );
 	};
 	useEffect( load, [] );
@@ -767,49 +1124,116 @@ function Services() {
 	if ( ! list ) {
 		return <LoadingState />;
 	}
-	if ( ! list.length ) {
-		return (
-			<EmptyState
-				title={ __( 'No connected services.', 'insightweb' ) }
-			/>
-		);
-	}
 	return (
 		<SectionCard
 			id={ `insightweb-group-${ SERVICES }` }
-			title={ __( 'Connected services', 'insightweb' ) }
+			title={ __( 'Connections', 'insightweb' ) }
 			description={ __(
-				'Where the figures come from. Search Insights only reads them. Keys are set in Settings and are never shown.',
+				'Where the figures come from. Connect to keep reading a service every day; Disconnect pauses it and keeps what is stored. Keys are set under Keys.',
 				'insightweb'
 			) }
 		>
-			<ServiceList label={ __( 'Connected services', 'insightweb' ) }>
-				{ list.map( ( s ) => (
-					<ServiceRow
-						key={ s.slug }
-						name={ s.name }
-						status={ s.status }
-						tone={ s.tone }
-						summary={ s.summary }
-					>
-						<ul className="kits-shell-list">
-							{ s.lines.map( ( l ) => (
-								<li key={ l }>{ l }</li>
-							) ) }
-						</ul>
-						{ s.links.length > 0 && (
-							<p>
-								{ s.links.map( ( l, i ) => (
-									<span key={ l.url + l.label }>
-										{ i > 0 && ' · ' }
-										<a href={ l.url }>{ l.label }</a>
-									</span>
-								) ) }
-							</p>
-						) }
-					</ServiceRow>
+			<div className="iw-conn-head">
+				<Button
+					variant="secondary"
+					onClick={ () => setForm( { edit: null } ) }
+				>
+					{ __( 'Add integration', 'insightweb' ) }
+				</Button>
+			</div>
+			{ form && (
+				<IntegrationForm
+					key={ form.edit ? form.edit.id : 'new' }
+					edit={ form.edit }
+					icons={ icons }
+					onDone={ ( r ) => {
+						take( r );
+						setForm( null );
+					} }
+					onCancel={ () => setForm( null ) }
+				/>
+			) }
+			<ul className="iw-conn-list">
+				{ list.map( ( row ) => (
+					<ConnectionRow
+						key={ row.id }
+						row={ row }
+						onEdit={ ( r ) => setForm( { edit: r } ) }
+						onRemoved={ take }
+						onChange={ ( nr ) =>
+							setList( ( l ) =>
+								l.map( ( x ) => ( x.id === nr.id ? nr : x ) )
+							)
+						}
+					/>
 				) ) }
-			</ServiceList>
+			</ul>
+		</SectionCard>
+	);
+}
+
+/** The Schedule: one table from the job registry and the real cron events (insightweb/v1/jobs). */
+function Schedule() {
+	const [ data, setData ] = useState( null );
+	const [ error, setError ] = useState( '' );
+	const load = () => {
+		setError( '' );
+		apiFetch( { path: path( 'jobs' ) } )
+			.then( setData )
+			.catch( ( e ) => setError( errText( e ) ) );
+	};
+	useEffect( load, [] );
+	if ( error ) {
+		return <ErrorState message={ error } onRetry={ load } />;
+	}
+	if ( ! data ) {
+		return <LoadingState />;
+	}
+	return (
+		<SectionCard
+			id={ `insightweb-group-${ SCHEDULE }` }
+			title={ __( 'Schedule', 'insightweb' ) }
+			description={ data.note }
+		>
+			<div className="iw-table-wrap">
+				<table className="iw-table">
+					<thead>
+						<tr>
+							<th scope="col">{ __( 'Job', 'insightweb' ) }</th>
+							<th scope="col">{ __( 'When', 'insightweb' ) }</th>
+							<th scope="col">
+								{ __( 'Last run', 'insightweb' ) }
+							</th>
+							<th scope="col">{ __( 'Status', 'insightweb' ) }</th>
+						</tr>
+					</thead>
+					{ data.groups.map( ( g ) => (
+						<tbody key={ g.key }>
+							<tr className="iw-table__group">
+								<th colSpan="4" scope="colgroup">
+									{ g.label }
+								</th>
+							</tr>
+							{ g.rows.map( ( r ) => (
+								<tr key={ r.id }>
+									<td>{ r.job }</td>
+									<td>{ r.when }</td>
+									<td>{ r.last }</td>
+									<td title={ r.why }>
+										<span
+											className={ `iw-status iw-status--${
+												r.tone || 'none'
+											}` }
+										>
+											{ r.status }
+										</span>
+									</td>
+								</tr>
+							) ) }
+						</tbody>
+					) ) }
+				</table>
+			</div>
 		</SectionCard>
 	);
 }
@@ -822,6 +1246,67 @@ function Services() {
  * @param {Object}   props
  * @param {Function} props.onDirty ( slug, unsaved ) when that changes.
  */
+function KeyTest( { k } ) {
+	const [ res, setRes ] = useState( null );
+	const [ busy, setBusy ] = useState( false );
+	const run = () => {
+		setBusy( true );
+		setRes( null );
+		apiFetch( {
+			path: path( 'keys/test' ),
+			method: 'POST',
+			data: { id: k.name },
+		} )
+			.then( ( r ) => setRes( r ) )
+			.catch( ( e ) => setRes( { ok: false, message: errText( e ) } ) )
+			.finally( () => setBusy( false ) );
+	};
+	return (
+		<div className="iw-keytest">
+			<span
+				className={ `iw-status iw-status--${
+					'' === k.where ? 'none' : 'ok'
+				}` }
+			>
+				{ '' === k.where
+					? __( 'Not set', 'insightweb' )
+					: __( 'Saved', 'insightweb' ) }
+			</span>
+			{ k.usedBy && (
+				<span className="iw-keytest__by">
+					{ sprintf(
+						/* translators: %s: service name. */
+						__( 'Used by %s', 'insightweb' ),
+						k.usedBy
+					) }
+				</span>
+			) }
+			{ k.testable && (
+				<Button
+					variant="secondary"
+					size="small"
+					busy={ busy }
+					disabled={ busy || '' === k.where }
+					onClick={ run }
+				>
+					{ __( 'Test', 'insightweb' ) }
+				</Button>
+			) }
+			<span aria-live="polite">
+				{ res && (
+					<span
+						className={ `iw-conn__detail iw-conn__detail--${
+							res.ok ? 'ok' : 'error'
+						}` }
+					>
+						{ res.message }
+					</span>
+				) }
+			</span>
+		</div>
+	);
+}
+
 function Keys( { onDirty } ) {
 	const [ list, setList ] = useState( null );
 	const [ error, setError ] = useState( '' );
@@ -897,7 +1382,7 @@ function Keys( { onDirty } ) {
 			<SettingsBlock
 				title={ __( 'Service keys', 'insightweb' ) }
 				description={ __(
-					'Paste a key and save; it is never shown again, only whether it is set. A wp-config.php constant of the same name always wins. Keys still under Kits → Keys keep working until they are copied here.',
+					'Paste a key and save; it is never shown again, only whether it is set. A wp-config.php constant of the same name always wins. Test makes one light call with the saved key and says OK or what went wrong.',
 					'insightweb'
 				) }
 			>
@@ -919,6 +1404,7 @@ function Keys( { onDirty } ) {
 								} ) )
 							}
 						/>
+						<KeyTest k={ k } />
 						{ 'insightweb' === k.where && (
 							<label
 								htmlFor={ `insightweb-key-clear-${ k.name }` }
@@ -1011,8 +1497,13 @@ function Settings() {
 	const chips = [
 		{
 			value: SERVICES,
-			label: __( 'Connected services', 'insightweb' ),
+			label: __( 'Connections', 'insightweb' ),
 			href: `#${ SERVICES }`,
+		},
+		{
+			value: SCHEDULE,
+			label: __( 'Schedule', 'insightweb' ),
+			href: `#${ SCHEDULE }`,
 		},
 		...( app.admin
 			? [
@@ -1042,7 +1533,8 @@ function Settings() {
 				value={ open }
 				onChange={ setOpen }
 			/>
-			{ SERVICES === open && <Services /> }
+			{ SERVICES === open && <Connections /> }
+			{ SCHEDULE === open && <Schedule /> }
 			{ app.admin && (
 				<div hidden={ KEYS !== open }>
 					<Keys onDirty={ markDirty } />

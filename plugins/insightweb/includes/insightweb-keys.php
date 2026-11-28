@@ -24,26 +24,391 @@ const INSIGHTWEB_KEYS_OPTION = 'insightweb_keys';
 /** The old shared vault's option (the earlier Core plugin's includes/keys.php), read only, until it is retired. */
 const INSIGHTWEB_KEYS_OLD_OPTION = 'aw_keys';
 
-/** InsightWeb's key names (the wp-config.php constants), as insightweb_key_fields() lists them. */
-const INSIGHTWEB_KEY_NAMES = array( 'INSIGHTWEB_CLARITY_TOKEN', 'INSIGHTWEB_BING_WEBMASTER_KEY', 'INSIGHTWEB_PSI_KEY', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' );
+/**
+ * The registry of keys. Filter insightweb_keys adds, changes or removes entries; Settings → Keys is drawn from it, and
+ * the save and Test routes accept only the ids in it. An entry:
+ *   id       string    The wp-config.php constant name (INSIGHTWEB_…); the name used everywhere else.
+ *   label    string    What the field is called.
+ *   help     string    Where to find it (one line).
+ *   option   string    The option that stores it: always insightweb_keys (the one option Settings → Keys writes).
+ *   test     callable  fn( string $value, array $entry ): true|WP_Error. The lightest real call, or a check of the address.
+ *   used_by  string    The connection id (insightweb_connections) or job that reads it.
+ *   kind     string    'secret' (default) or 'url'.
+ *
+ * @return array<string, array> id => entry.
+ */
+function insightweb_key_registry(): array {
+	$list = array(
+		array(
+			'id'      => 'INSIGHTWEB_CLARITY_TOKEN',
+			'label'   => __( 'Clarity Data Export token', 'insightweb' ),
+			'help'    => __( 'Clarity → Settings → Data Export → Generate new API token. A test uses 1 of the 10 free calls a day.', 'insightweb' ),
+			'test'    => 'insightweb_key_test_clarity',
+			'used_by' => 'clarity',
+		),
+		array(
+			'id'      => 'INSIGHTWEB_BING_WEBMASTER_KEY',
+			'label'   => __( 'Bing Webmaster API key', 'insightweb' ),
+			'help'    => __( 'Bing Webmaster Tools → Settings (gear) → API access. Not an IndexNow key.', 'insightweb' ),
+			'test'    => 'insightweb_key_test_bing',
+			'used_by' => 'bing',
+		),
+		array(
+			'id'      => 'INSIGHTWEB_PSI_KEY',
+			'label'   => __( 'PageSpeed Insights API key (Google, optional)', 'insightweb' ),
+			'help'    => __( 'Google Cloud → APIs → PageSpeed Insights API → Credentials. Only needed if Site Kit\'s PageSpeed can\'t be used. A test takes about ten seconds.', 'insightweb' ),
+			'test'    => 'insightweb_key_test_psi',
+			'used_by' => 'psi',
+		),
+	);
+	foreach ( array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' ) as $i => $name ) {
+		$list[] = array(
+			'id'      => $name,
+			/* translators: %d: 1 or 2. */
+			'label'   => sprintf( __( 'Google Alerts feed %d (RSS address)', 'insightweb' ), $i + 1 ),
+			'help'    => __( 'google.com/alerts → create an alert → Show options → Deliver to: RSS feed → copy the feed address (https://www.google.com/alerts/feeds/…).', 'insightweb' ),
+			'test'    => 'insightweb_key_test_feed',
+			'used_by' => 'alerts',
+			'kind'    => 'url',
+		);
+	}
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_AHREFS_KEY',
+		'label'   => __( 'Ahrefs API key', 'insightweb' ),
+		'help'    => __( 'Ahrefs → Account settings → API keys. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+		'test'    => 'insightweb_key_test_ahrefs',
+		'used_by' => 'ahrefs',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_SEMRUSH_KEY',
+		'label'   => __( 'Semrush API key', 'insightweb' ),
+		'help'    => __( 'Semrush → Profile → API. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+		'test'    => 'insightweb_key_test_semrush',
+		'used_by' => 'semrush',
+	);
+	if ( function_exists( 'insightweb_custom_key_entries' ) ) {
+		$list = array_merge( $list, insightweb_custom_key_entries() ); // the integrations the owner added on Settings → Connections
+	}
+	return insightweb_key_normalise( apply_filters( 'insightweb_keys', $list ) );
+}
+
+/**
+ * Ahrefs: the subscription limits call (no units used).
+ *
+ * @param string $value Key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_ahrefs( string $value ) {
+	$res = wp_remote_get(
+		'https://api.ahrefs.com/v3/subscription-info/limits-and-usage',
+		array(
+			'timeout' => 20,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $value,
+				'Accept'        => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	/* translators: %d: HTTP status. */
+	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Ahrefs answered %d. The key is wrong, expired or has no API access.', 'insightweb' ), $code ) );
+}
+
+/**
+ * Semrush: the API units balance call (no units used).
+ *
+ * @param string $value Key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_semrush( string $value ) {
+	$res = wp_remote_get( add_query_arg( 'key', rawurlencode( $value ), 'https://www.semrush.com/users/countapiunits.html' ), array( 'timeout' => 20 ) );
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$body = trim( (string) wp_remote_retrieve_body( $res ) );
+	if ( 200 === $code && ctype_digit( $body ) ) {
+		return true;
+	}
+	/* translators: 1: HTTP status, 2: Semrush's reply. */
+	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( sprintf( __( 'Semrush answered %1$d. %2$s', 'insightweb' ), $code, mb_substr( wp_strip_all_tags( $body ), 0, 120 ) ), $value ) );
+}
+
+/**
+ * Entries with an id and a label, defaults filled, ids unique.
+ *
+ * @param mixed $list What the filter returned.
+ * @return array<string, array>
+ */
+function insightweb_key_normalise( $list ): array {
+	$out = array();
+	foreach ( (array) $list as $e ) {
+		$id = is_array( $e ) ? preg_replace( '/[^A-Za-z0-9_]/', '', (string) ( $e['id'] ?? '' ) ) : '';
+		if ( '' === $id || '' === (string) ( $e['label'] ?? '' ) || isset( $out[ $id ] ) ) {
+			continue;
+		}
+		$out[ $id ] = array_merge(
+			array(
+				'help'    => '',
+				'test'    => null,
+				'used_by' => '',
+				'kind'    => 'secret',
+			),
+			$e,
+			array(
+				'id'     => $id,
+				'option' => INSIGHTWEB_KEYS_OPTION,
+			)
+		);
+	}
+	return $out;
+}
 
 /**
  * InsightWeb's keys: constant name => [label, where to find it]. The names are the wp-config.php constants already in
- * use, so a constant set today keeps working.
+ * use, so a constant set today keeps working. Drawn from insightweb_key_registry().
  *
  * @return array<string, array{0: string, 1: string}>
  */
 function insightweb_key_fields(): array {
-	$keys = array(
-		'INSIGHTWEB_CLARITY_TOKEN'      => array( __( 'Clarity Data Export token', 'insightweb' ), __( 'Clarity → Settings → Data Export → Generate new API token.', 'insightweb' ) ),
-		'INSIGHTWEB_BING_WEBMASTER_KEY' => array( __( 'Bing Webmaster API key', 'insightweb' ), __( 'Bing Webmaster Tools → Settings (gear) → API access. Not an IndexNow key.', 'insightweb' ) ),
-		'INSIGHTWEB_PSI_KEY'            => array( __( 'PageSpeed Insights API key (Google, optional)', 'insightweb' ), __( 'Google Cloud → APIs → PageSpeed Insights API → Credentials. Only needed if Site Kit\'s PageSpeed can\'t be used.', 'insightweb' ) ),
-	);
-	foreach ( array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' ) as $i => $name ) {
-		/* translators: %d: 1 or 2. */
-		$keys[ $name ] = array( sprintf( __( 'Google Alerts feed %d (RSS address)', 'insightweb' ), $i + 1 ), __( 'google.com/alerts → create an alert → Show options → Deliver to: RSS feed → copy the feed address (https://www.google.com/alerts/feeds/…).', 'insightweb' ) );
+	$keys = array();
+	foreach ( insightweb_key_registry() as $id => $e ) {
+		$keys[ $id ] = array( (string) $e['label'], (string) $e['help'] );
 	}
 	return $keys;
+}
+
+/**
+ * Take a secret out of a message before it is shown.
+ *
+ * @param string $message Message.
+ * @param string $value   The secret.
+ */
+function insightweb_key_scrub( string $message, string $value ): string {
+	if ( '' === $value ) {
+		return $message;
+	}
+	return str_replace( array( $value, rawurlencode( $value ) ), '…', $message );
+}
+
+/**
+ * Clarity: the call the daily job makes, without dimensions (one of the day's 10).
+ *
+ * @param string $value Token.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_clarity( string $value ) {
+	$res = wp_remote_get(
+		add_query_arg( array( 'numOfDays' => 1 ), defined( 'INSIGHTWEB_SI_CLARITY_API' ) ? INSIGHTWEB_SI_CLARITY_API : 'https://www.clarity.ms/export-data/api/v1/project-live-insights' ),
+		array(
+			'timeout' => 30,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $value,
+				'Content-Type'  => 'application/json',
+			),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$why  = array(
+		401 => __( 'the token is wrong or expired', 'insightweb' ),
+		403 => __( 'the token may not export data (use a token made under Data Export)', 'insightweb' ),
+		429 => __( 'the daily limit of 10 calls is used up (the key itself may be fine)', 'insightweb' ),
+	);
+	/* translators: 1: HTTP status, 2: reason. */
+	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Clarity answered %1$d: %2$s.', 'insightweb' ), $code, $why[ $code ] ?? __( 'unexpected answer', 'insightweb' ) ) );
+}
+
+/**
+ * Bing Webmaster: the first call the monthly job makes (GetLinkCounts, first page).
+ *
+ * @param string $value Key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_bing( string $value ) {
+	$url = add_query_arg(
+		array_map(
+			'rawurlencode',
+			array(
+				'siteUrl' => home_url( '/' ),
+				'page'    => 0,
+				'apikey'  => $value,
+			)
+		),
+		( defined( 'INSIGHTWEB_SI_BING_API' ) ? INSIGHTWEB_SI_BING_API : 'https://ssl.bing.com/webmaster/api.svc/json/' ) . 'GetLinkCounts'
+	);
+	$res = wp_remote_get(
+		$url,
+		array(
+			'timeout' => 20,
+			'headers' => array( 'Accept' => 'application/json' ),
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	if ( 200 === $code && is_array( $body ) && array_key_exists( 'd', $body ) ) {
+		return true;
+	}
+	$msg = is_array( $body ) && ! empty( $body['Message'] ) ? ' ' . mb_substr( (string) $body['Message'], 0, 200 ) : '';
+	/* translators: 1: HTTP status, 2: Bing's message. */
+	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( trim( sprintf( __( 'Bing answered %1$d.%2$s', 'insightweb' ), $code, $msg ) ), $value ) );
+}
+
+/**
+ * PageSpeed Insights: one mobile run of the home page, performance only.
+ *
+ * @param string $value Key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_psi( string $value ) {
+	$res = wp_remote_get(
+		add_query_arg(
+			array_map(
+				'rawurlencode',
+				array(
+					'url'      => home_url( '/' ),
+					'strategy' => 'mobile',
+					'category' => 'performance',
+					'key'      => $value,
+				)
+			),
+			'https://www.googleapis.com/pagespeedonline/v5/runPagespeed'
+		),
+		array( 'timeout' => 60 )
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 === $code ) {
+		return true;
+	}
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$msg  = is_array( $body ) && ! empty( $body['error']['message'] ) ? ' ' . mb_substr( (string) $body['error']['message'], 0, 220 ) : '';
+	/* translators: 1: HTTP status, 2: Google's message. */
+	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( trim( sprintf( __( 'Google answered %1$d.%2$s', 'insightweb' ), $code, $msg ) ), $value ) );
+}
+
+/**
+ * Google Alerts feed: the address must look like a feed (the rule the daily job uses), and it must answer with a feed.
+ *
+ * @param string $value Feed address.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_feed( string $value ) {
+	if ( ! preg_match( '#^https://www\.google\.[a-z.]+/alerts/feeds/#', trim( $value ) ) ) {
+		return new WP_Error( 'insightweb_key_test', __( 'This is not a Google Alerts feed address. It starts https://www.google.com/alerts/feeds/', 'insightweb' ) );
+	}
+	$res = wp_remote_get(
+		trim( $value ),
+		array(
+			'timeout'             => 20,
+			'limit_response_size' => 65536,
+		)
+	);
+	if ( is_wp_error( $res ) ) {
+		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $res );
+	if ( 200 !== $code ) {
+		/* translators: %d: HTTP status. */
+		return new WP_Error( 'insightweb_key_test', sprintf( __( 'The feed answered %d.', 'insightweb' ), $code ) );
+	}
+	$body = (string) wp_remote_retrieve_body( $res );
+	return false !== stripos( $body, '<feed' ) || false !== stripos( $body, '<rss' ) ? true : new WP_Error( 'insightweb_key_test', __( 'The address answered, but not with a feed.', 'insightweb' ) );
+}
+
+/**
+ * Run a key's test on the value in use (never one sent by the browser).
+ *
+ * @param string $id Key id.
+ * @return array{ok: bool, message: string}
+ */
+function insightweb_key_test( string $id ): array {
+	$all = insightweb_key_registry();
+	if ( ! isset( $all[ $id ] ) ) {
+		return array(
+			'ok'      => false,
+			'message' => __( 'Unknown key.', 'insightweb' ),
+		);
+	}
+	$value = insightweb_key( $id );
+	if ( '' === $value ) {
+		return array(
+			'ok'      => false,
+			'message' => __( 'Not set. Save a key first.', 'insightweb' ),
+		);
+	}
+	if ( ! is_callable( $all[ $id ]['test'] ) ) {
+		return array(
+			'ok'      => true,
+			'message' => __( 'Saved. This key has no test.', 'insightweb' ),
+		);
+	}
+	$r = call_user_func( $all[ $id ]['test'], $value, $all[ $id ] );
+	if ( is_wp_error( $r ) ) {
+		return array(
+			'ok'      => false,
+			'message' => insightweb_key_scrub( wp_strip_all_tags( $r->get_error_message() ), $value ),
+		);
+	}
+	return array(
+		'ok'      => true,
+		'message' => __( 'OK', 'insightweb' ),
+	);
+}
+
+/**
+ * Test the first key of a list that is set (the Connections "Check now" for a key service).
+ *
+ * @param string[] $ids Key ids.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_first( array $ids ) {
+	foreach ( $ids as $id ) {
+		if ( '' !== insightweb_key( $id ) ) {
+			$r = insightweb_key_test( $id );
+			return $r['ok'] ? true : new WP_Error( 'insightweb_key_test', $r['message'] );
+		}
+	}
+	return new WP_Error( 'insightweb_key_test', __( 'No key is set.', 'insightweb' ) );
+}
+
+/**
+ * Request check for Test: nonce, then capability, then a known id.
+ *
+ * @param string   $id       Key id.
+ * @param bool     $nonce_ok The nonce is valid.
+ * @param bool     $can      The user may manage options.
+ * @param string[] $known    Known key ids.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_request_ok( string $id, bool $nonce_ok, bool $can, array $known ) {
+	if ( ! $nonce_ok ) {
+		return new WP_Error( 'insightweb_bad_nonce', __( 'The page has expired. Reload it and try again.', 'insightweb' ), array( 'status' => 403 ) );
+	}
+	if ( ! $can ) {
+		return new WP_Error( 'insightweb_forbidden', __( 'You are not allowed to do this.', 'insightweb' ), array( 'status' => 403 ) );
+	}
+	return in_array( $id, $known, true ) ? true : new WP_Error( 'insightweb_unknown_key', __( 'Unknown key.', 'insightweb' ), array( 'status' => 404 ) );
+}
+
+/** REST: POST insightweb/v1/keys/test. The route's permission callback has checked the nonce and manage_options. */
+function insightweb_rest_test_key( WP_REST_Request $request ) {
+	$id = (string) $request->get_param( 'id' );
+	$ok = insightweb_key_test_request_ok( $id, true, current_user_can( 'manage_options' ), array_keys( insightweb_key_registry() ) );
+	if ( is_wp_error( $ok ) ) {
+		return $ok;
+	}
+	return rest_ensure_response( array( 'id' => $id ) + insightweb_key_test( $id ) );
 }
 
 /**
@@ -263,8 +628,8 @@ function insightweb_check_service_status( string $name ): array {
 	if ( '' === $val ) {
 		return array(
 			'status' => 'not_configured',
-			'label'  => __( 'Not Configured', 'insightweb' ),
-			'detail' => __( 'No API credential configured.', 'insightweb' ),
+			'label'  => __( 'Not set', 'insightweb' ),
+			'detail' => '',
 		);
 	}
 
@@ -313,9 +678,9 @@ function insightweb_check_service_status( string $name ): array {
 	}
 
 	return array(
-		'status' => 'connected',
-		'label'  => __( 'Connected', 'insightweb' ),
-		'detail' => __( 'Credential configured and active.', 'insightweb' ),
+		'status' => 'saved',
+		'label'  => __( 'Saved', 'insightweb' ),
+		'detail' => __( 'Saved. Use Test to try it.', 'insightweb' ),
 	);
 }
 
@@ -326,13 +691,17 @@ function insightweb_check_service_status( string $name ): array {
  */
 function insightweb_keys_payload(): array {
 	$out = array();
-	foreach ( insightweb_key_fields() as $name => $f ) {
+	foreach ( insightweb_key_registry() as $name => $e ) {
 		$where  = insightweb_key_where( $name );
 		$status = insightweb_check_service_status( $name );
+		$conn   = function_exists( 'insightweb_connections' ) ? ( insightweb_connections()[ $e['used_by'] ]['label'] ?? '' ) : '';
 		$out[]  = array(
 			'name'         => $name,
-			'label'        => $f[0],
-			'help'         => $f[1],
+			'label'        => $e['label'],
+			'help'         => $e['help'],
+			'usedBy'       => (string) $conn,
+			'testable'     => is_callable( $e['test'] ),
+			'kind'         => $e['kind'],
 			'where'        => $where,
 			'state'        => insightweb_key_where_label( $where ),
 			'status'       => $status['status'],
@@ -379,6 +748,21 @@ add_action(
 		}
 		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
 		// Administrators only, with the wp_rest nonce (insightweb_rest_can), as Kits → Keys was.
+		register_rest_route(
+			INSIGHTWEB_REST,
+			'/keys/test',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $can( 'manage_options' ),
+				'args'                => array(
+					'id' => array(
+						'type'     => 'string',
+						'required' => true,
+					),
+				),
+				'callback'            => 'insightweb_rest_test_key',
+			)
+		);
 		register_rest_route(
 			INSIGHTWEB_REST,
 			'/keys',
@@ -441,10 +825,10 @@ add_action(
 add_action(
 	'insightweb_si_settings_rows',
 	function () {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
+		if ( ! current_user_can( 'manage_options' ) || ( function_exists( 'insightweb_ui_ready' ) && insightweb_ui_ready() ) ) {
+			return; // On the shell screen the keys are the Keys tab (drawn from the registry), not a second form here.
 		}
-		echo '<tr><th scope="row"><label>' . esc_html__( 'Service Credentials', 'insightweb' ) . '</label></th><td>';
+		echo '<tr id="iw-keys"><th scope="row"><label>' . esc_html__( 'Service Credentials', 'insightweb' ) . '</label></th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'insightweb_keys_save' );
 		echo '<input type="hidden" name="action" value="insightweb_save_keys">';
@@ -458,19 +842,23 @@ add_action(
 		echo '</tr></thead><tbody>';
 
 		$status_colors = array(
-			'connected'      => array( '#007017', '#e7f7ed' ),
+			'saved'          => array( '#007017', '#e7f7ed' ),
 			'invalid_key'    => array( '#d63638', '#fcf0f1' ),
 			'quota_exceeded' => array( '#dba617', '#fef7e0' ),
 			'not_configured' => array( '#50575e', '#f0f0f1' ),
 		);
 
+		$last      = get_transient( 'insightweb_keytest_' . get_current_user_id() );
+		$test_note = static function ( string $name ) use ( $last ): string {
+			return is_array( $last ) && ( $last['id'] ?? '' ) === $name ? '<br><strong style="color:' . ( $last['ok'] ? '#111' : '#b32d2e' ) . '">' . esc_html( (string) $last['message'] ) . '</strong>' : '';
+		};
 		foreach ( insightweb_key_fields() as $name => $f ) {
 			$where  = insightweb_key_where( $name );
 			$diag   = insightweb_check_service_status( $name );
 			$colors = $status_colors[ $diag['status'] ] ?? $status_colors['not_configured'];
 
 			echo '<tr>';
-			echo '<td><strong>' . esc_html( $f[0] ) . '</strong><br><small class="description">' . esc_html( $name ) . '</small></td>';
+			echo '<td><strong>' . esc_html( $f[0] ) . '</strong><br><small class="description">' . esc_html( $name ) . '</small>' . $test_note( $name ) . ( '' !== $where && is_callable( insightweb_key_registry()[ $name ]['test'] ?? null ) ? '<br><button class="button" style="margin-top:6px" name="insightweb_test" value="' . esc_attr( $name ) . '" formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">' . esc_html__( 'Test', 'insightweb' ) . '</button>' : '' ) . '</td>';
 			echo '<td><span style="display:inline-block; padding:3px 8px; border-radius:4px; font-weight:600; font-size:12px; color:' . esc_attr( $colors[0] ) . '; background:' . esc_attr( $colors[1] ) . ';">' . esc_html( $diag['label'] ) . '</span></td>';
 			echo '<td>' . ( '' !== $where ? esc_html( ucfirst( $where ) ) : '–' ) . '</td>';
 			echo '<td>';
@@ -492,5 +880,20 @@ add_action(
 		echo '</tbody></table>';
 		submit_button( __( 'Save Credentials', 'insightweb' ), 'primary', 'submit', false );
 		echo '</form></td></tr>';
+	}
+);
+
+add_action(
+	'admin_post_insightweb_key_test',
+	function () {
+		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+		$id    = isset( $_POST['insightweb_test'] ) ? sanitize_text_field( wp_unslash( $_POST['insightweb_test'] ) ) : '';
+		$ok    = insightweb_key_test_request_ok( $id, (bool) wp_verify_nonce( $nonce, 'insightweb_keys_save' ), current_user_can( 'manage_options' ), array_keys( insightweb_key_registry() ) );
+		if ( is_wp_error( $ok ) ) {
+			wp_die( esc_html( $ok->get_error_message() ), '', array( 'response' => (int) ( $ok->get_error_data()['status'] ?? 403 ) ) );
+		}
+		set_transient( 'insightweb_keytest_' . get_current_user_id(), array( 'id' => $id ) + insightweb_key_test( $id ), 60 );
+		wp_safe_redirect( insightweb_si_url( 'settings' ) . '#iw-keys' );
+		exit;
 	}
 );

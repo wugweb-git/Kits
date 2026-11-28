@@ -1,0 +1,351 @@
+<?php
+/**
+ * The scheduled jobs, in one registry, and the Schedule table on Settings that is built from it.
+ *
+ * "When" is read from the real WP-Cron event (its next time and its recurrence), "Last run" and "Status" from the run
+ * log, and the label from the run-log source's own label, so the table cannot drift from what runs. Adding a job later
+ * is one entry in the filter insightweb_jobs:
+ *   id      string  Unique.
+ *   label   string  What it does, in a few words. Optional: the run-log source's label is used when it is left out.
+ *   hook    string  The WP-Cron hook (the event the schedule is read from).
+ *   source  string  Run-log key (insightweb_si_runs()). Optional.
+ *   group   string  daily | weekly | monthly: used when the event cannot say (one-off events booked again after each run).
+ *   needs   string  A connection id (insightweb_connections): the job is "Off" while it is disconnected, "Needs key" without one.
+ *
+ * @package insightweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** The built-in jobs. The hooks are the constants the jobs register their events with. */
+function insightweb_jobs_builtin(): array {
+	$h = static fn( string $const, string $fallback ): string => defined( $const ) ? (string) constant( $const ) : $fallback;
+	return array(
+		array(
+			'id'     => 'gsc',
+			'hook'   => 'aw_si_daily',
+			'source' => 'gsc',
+			'group'  => 'daily',
+			'needs'  => 'gsc',
+		),
+		array(
+			'id'     => 'roles',
+			'hook'   => 'aw_si_daily',
+			'source' => 'roles',
+			'group'  => 'daily',
+		),
+		array(
+			'id'     => 'gsc_types',
+			'hook'   => $h( 'INSIGHTWEB_SI_GSC_TYPES_CRON', 'aw_si_gsc_types' ),
+			'source' => 'gsc_types',
+			'group'  => 'daily',
+			'needs'  => 'gsc',
+		),
+		array(
+			'id'     => 'inspect',
+			'hook'   => $h( 'INSIGHTWEB_SI_INSPECT_CRON', 'aw_si_inspect' ),
+			'source' => 'inspect',
+			'group'  => 'daily',
+			'needs'  => 'gsc',
+		),
+		array(
+			'id'     => 'ga4',
+			'hook'   => $h( 'INSIGHTWEB_SI_GA4_CRON', 'aw_si_ga4' ),
+			'source' => 'ga4',
+			'group'  => 'daily',
+			'needs'  => 'ga4',
+		),
+		array(
+			'id'     => 'clarity',
+			'hook'   => $h( 'INSIGHTWEB_SI_CLARITY_CRON', 'aw_si_clarity' ),
+			'source' => 'clarity',
+			'label'  => __( 'Clarity', 'insightweb' ),
+			'group'  => 'daily',
+			'needs'  => 'clarity',
+		),
+		array(
+			'id'     => 'alerts',
+			'hook'   => $h( 'INSIGHTWEB_SI_ALERTS_CRON', 'aw_si_alerts' ),
+			'source' => 'alerts',
+			'label'  => __( 'Google Alerts', 'insightweb' ),
+			'group'  => 'daily',
+			'needs'  => 'alerts',
+		),
+		array(
+			'id'     => 'rollup',
+			'hook'   => $h( 'INSIGHTWEB_SI_CRON_ROLLUP', 'aw_si_rollup' ),
+			'source' => 'rollup',
+			'group'  => 'daily',
+		),
+		array(
+			'id'     => 'psi',
+			'hook'   => $h( 'INSIGHTWEB_SI_PSI_CRON', 'aw_si_psi' ),
+			'source' => 'psi',
+			'group'  => 'weekly',
+			'needs'  => 'psi',
+		),
+		array(
+			'id'     => 'bing_crawl',
+			'hook'   => $h( 'INSIGHTWEB_SI_BING_CRAWL_CRON', 'aw_si_bing_crawl' ),
+			'source' => 'bing_crawl',
+			'label'  => __( 'Bing crawl figures', 'insightweb' ),
+			'group'  => 'weekly',
+		),
+		array(
+			'id'     => 'crawl',
+			'hook'   => $h( 'INSIGHTWEB_SI_CRAWL_CRON', 'aw_si_crawl' ),
+			'source' => 'crawl-in',
+			'label'  => __( 'Crawler access, from the server', 'insightweb' ),
+			'group'  => 'weekly',
+		),
+		array(
+			'id'     => 'bing',
+			'hook'   => $h( 'INSIGHTWEB_SI_BING_CRON', 'aw_si_bing' ),
+			'source' => 'bing',
+			'label'  => __( 'Bing Webmaster', 'insightweb' ),
+			'group'  => 'monthly',
+			'needs'  => 'bing',
+		),
+		array(
+			'id'     => 'bing_kw',
+			'hook'   => $h( 'INSIGHTWEB_SI_BING_KW_CRON', 'aw_si_bing_kw' ),
+			'source' => 'bing_kw',
+			'label'  => __( 'Bing keyword volumes', 'insightweb' ),
+			'group'  => 'monthly',
+		),
+	);
+}
+
+/** Every job, by id. Filter insightweb_jobs. */
+function insightweb_jobs(): array {
+	$out = array();
+	foreach ( (array) apply_filters( 'insightweb_jobs', insightweb_jobs_builtin() ) as $job ) {
+		$id = is_array( $job ) ? preg_replace( '/[^a-z0-9_-]/i', '', (string) ( $job['id'] ?? '' ) ) : '';
+		if ( '' === $id || '' === (string) ( $job['hook'] ?? '' ) || isset( $out[ $id ] ) ) {
+			continue;
+		}
+		$out[ $id ] = array_merge(
+			array(
+				'label'  => '',
+				'source' => '',
+				'group'  => 'daily',
+				'needs'  => '',
+			),
+			$job,
+			array( 'id' => $id )
+		);
+	}
+	return $out;
+}
+
+/**
+ * The "When" text from a real event. Pure.
+ *
+ * @param array|null    $event {timestamp: int, schedule: string|false}, or null when nothing is booked.
+ * @param string        $group daily | weekly | monthly (the definition's, for events that cannot say).
+ * @param DateTimeZone  $tz    Site time zone.
+ */
+function insightweb_job_when( ?array $event, string $group, DateTimeZone $tz ): string {
+	if ( ! $event || empty( $event['timestamp'] ) ) {
+		return '';
+	}
+	$at   = ( new DateTimeImmutable( '@' . (int) $event['timestamp'] ) )->setTimezone( $tz );
+	$time = $at->format( 'H:i' );
+	$kind = (string) ( $event['schedule'] ?: '' );
+	if ( 'weekly' === $kind || ( 'weekly' === $group && '' === $kind ) ) {
+		/* translators: 1: weekday name in the plural, e.g. Mondays, 2: time. */
+		return sprintf( __( '%1$s at %2$s', 'insightweb' ), $at->format( 'l' ) . 's', $time );
+	}
+	if ( 'monthly' === $group && '' === $kind ) {
+		/* translators: 1: day of the month, e.g. 2nd, 2: time. */
+		return sprintf( __( '%1$s of the month at %2$s', 'insightweb' ), $at->format( 'jS' ), $time );
+	}
+	if ( 'hourly' === $kind ) {
+		return __( 'Every hour', 'insightweb' );
+	}
+	if ( 'twicedaily' === $kind ) {
+		return __( 'Twice a day', 'insightweb' );
+	}
+	/* translators: %s: time. */
+	return sprintf( __( 'Every day at %s', 'insightweb' ), $time );
+}
+
+/**
+ * The group a job belongs to: from its real recurrence when it has one, else the definition's. Pure.
+ *
+ * @param array|null $event Event.
+ * @param string     $group Definition's group.
+ */
+function insightweb_job_group( ?array $event, string $group ): string {
+	$kind = $event ? (string) ( $event['schedule'] ?: '' ) : '';
+	if ( 'weekly' === $kind ) {
+		return 'weekly';
+	}
+	if ( in_array( $kind, array( 'daily', 'twicedaily', 'hourly' ), true ) ) {
+		return 'daily';
+	}
+	return in_array( $group, array( 'daily', 'weekly', 'monthly' ), true ) ? $group : 'daily';
+}
+
+/**
+ * The Status words and tone for a job. Pure.
+ *
+ * @param array $f {off: string (''|'off'|'key'), scheduled: bool, run: array (ok, error, started), stale: bool, problem: string}
+ * @return array{0: string, 1: string} [word, tone]
+ */
+function insightweb_job_status( array $f ): array {
+	if ( 'off' === ( $f['off'] ?? '' ) ) {
+		return array( __( 'Off (disconnected)', 'insightweb' ), '' );
+	}
+	if ( 'key' === ( $f['off'] ?? '' ) ) {
+		return array( __( 'Needs a key', 'insightweb' ), 'warn' );
+	}
+	if ( '' !== (string) ( $f['problem'] ?? '' ) ) {
+		return array( __( 'Failed', 'insightweb' ), 'error' );
+	}
+	$ok = (int) ( $f['run']['ok'] ?? 0 );
+	if ( $ok && ! empty( $f['stale'] ) ) {
+		return array( __( 'Late', 'insightweb' ), 'warn' );
+	}
+	if ( $ok ) {
+		return array( __( 'OK', 'insightweb' ), 'ok' );
+	}
+	return array( empty( $f['scheduled'] ) ? __( 'Not scheduled', 'insightweb' ) : __( 'Waiting for first run', 'insightweb' ), '' );
+}
+
+/**
+ * The table: groups of one-line rows. Pure; the WordPress facts come in through the callables.
+ *
+ * @param array        $jobs   insightweb_jobs().
+ * @param callable     $event  fn( string $hook ): array|null  {timestamp, schedule}.
+ * @param callable     $facts  fn( array $job ): array  {off, run, stale, problem, label}.
+ * @param DateTimeZone $tz     Site time zone.
+ * @return array<int, array{key: string, label: string, rows: array}>
+ */
+function insightweb_jobs_table( array $jobs, callable $event, callable $facts, DateTimeZone $tz ): array {
+	$groups = array(
+		'daily'   => array(),
+		'weekly'  => array(),
+		'monthly' => array(),
+	);
+	foreach ( $jobs as $job ) {
+		$ev    = call_user_func( $event, (string) $job['hook'] );
+		$f     = call_user_func( $facts, $job ) + array(
+			'label' => '',
+			'run'   => array(),
+		);
+		$g     = insightweb_job_group( $ev, (string) $job['group'] );
+		$word  = insightweb_job_status( $f + array( 'scheduled' => (bool) $ev ) );
+		$last  = (int) ( $f['run']['ok'] ?? 0 );
+		$when  = insightweb_job_when( $ev, (string) $job['group'], $tz );
+		$groups[ $g ][] = array(
+			'id'     => (string) $job['id'],
+			'job'    => '' !== (string) $job['label'] ? (string) $job['label'] : (string) $f['label'],
+			'when'   => '' !== $when ? $when : '—',
+			'last'   => $last ? ( new DateTimeImmutable( '@' . $last ) )->setTimezone( $tz )->format( 'j M, H:i' ) : '—',
+			'status' => $word[0],
+			'tone'   => $word[1],
+			'why'    => (string) ( $f['problem'] ?? '' ),
+		);
+	}
+	$labels = array(
+		'daily'   => __( 'Daily', 'insightweb' ),
+		'weekly'  => __( 'Weekly', 'insightweb' ),
+		'monthly' => __( 'Monthly', 'insightweb' ),
+	);
+	$out    = array();
+	foreach ( $groups as $key => $rows ) {
+		if ( $rows ) {
+			usort( $rows, fn( $a, $b ) => strcmp( (string) $a['when'], (string) $b['when'] ) ?: strcmp( $a['job'], $b['job'] ) );
+			$out[] = array(
+				'key'   => $key,
+				'label' => $labels[ $key ],
+				'rows'  => $rows,
+			);
+		}
+	}
+	return $out;
+}
+
+/** The facts for one job from the live site. */
+function insightweb_jobs_live_facts( array $job ): array {
+	$src    = (string) $job['source'];
+	$off    = '';
+	$needs  = (string) $job['needs'];
+	$all    = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
+	if ( '' !== $needs && isset( $all[ $needs ] ) ) {
+		$entry = $all[ $needs ];
+		if ( function_exists( 'insightweb_conn_enabled' ) && ! insightweb_conn_enabled( $needs ) ) {
+			$off = 'off';
+		} elseif ( 'key' === $entry['provider'] && $entry['keys'] && function_exists( 'insightweb_conn_key_set' ) && ! insightweb_conn_key_set( $entry ) ) {
+			$off = 'key';
+		}
+	}
+	$label = '';
+	if ( '' !== $src && function_exists( 'insightweb_si_sources' ) ) {
+		$label = (string) ( insightweb_si_sources()[ $src ]['label'] ?? '' );
+	}
+	if ( '' === $label ) {
+		$label = (string) $job['id'];
+	}
+	$runs = function_exists( 'insightweb_si_runs' ) ? insightweb_si_runs() : array();
+	return array(
+		'off'     => $off,
+		'run'     => (array) ( $runs[ $src ] ?? array() ),
+		'stale'   => '' !== $src && function_exists( 'insightweb_si_stale' ) && insightweb_si_stale( $src ),
+		'problem' => '' !== $src && function_exists( 'insightweb_si_run_problem' ) ? insightweb_si_run_problem( $src ) : '',
+		'label'   => $label,
+	);
+}
+
+/** The real event for a hook: {timestamp, schedule}, or null. */
+function insightweb_jobs_live_event( string $hook ): ?array {
+	$ev = function_exists( 'wp_get_scheduled_event' ) ? wp_get_scheduled_event( $hook ) : false;
+	return $ev ? array(
+		'timestamp' => (int) $ev->timestamp,
+		'schedule'  => $ev->schedule,
+	) : null;
+}
+
+/** The Schedule table for the screen. */
+function insightweb_jobs_payload(): array {
+	return array(
+		'note'   => __( 'Times are site time.', 'insightweb' ),
+		'groups' => insightweb_jobs_table( insightweb_jobs(), 'insightweb_jobs_live_event', 'insightweb_jobs_live_facts', wp_timezone() ),
+	);
+}
+
+/** The same table as HTML, for the plain Settings screen (no shell). */
+function insightweb_jobs_html(): string {
+	$p   = insightweb_jobs_payload();
+	$out = '<p class="description">' . esc_html( $p['note'] ) . '</p>';
+	$out .= '<table class="widefat striped insightweb-jobs"><thead><tr><th>' . esc_html__( 'Job', 'insightweb' ) . '</th><th>' . esc_html__( 'When', 'insightweb' ) . '</th><th>' . esc_html__( 'Last run', 'insightweb' ) . '</th><th>' . esc_html__( 'Status', 'insightweb' ) . '</th></tr></thead><tbody>';
+	foreach ( $p['groups'] as $g ) {
+		$out .= '<tr><th colspan="4" scope="colgroup">' . esc_html( $g['label'] ) . '</th></tr>';
+		foreach ( $g['rows'] as $r ) {
+			$out .= '<tr><td>' . esc_html( $r['job'] ) . '</td><td>' . esc_html( $r['when'] ) . '</td><td>' . esc_html( $r['last'] ) . '</td><td title="' . esc_attr( $r['why'] ) . '">' . esc_html( $r['status'] ) . '</td></tr>';
+		}
+	}
+	return $out . '</tbody></table>';
+}
+
+add_action(
+	'rest_api_init',
+	function () {
+		if ( ( ! function_exists( 'insightweb_rest_can' ) && ! function_exists( 'kits_shell_rest_can' ) ) || ! defined( 'INSIGHTWEB_REST' ) ) {
+			return;
+		}
+		$can = function_exists( 'insightweb_rest_can' ) ? 'insightweb_rest_can' : 'kits_shell_rest_can';
+		register_rest_route(
+			INSIGHTWEB_REST,
+			'/jobs',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $can( insightweb_si_cap() ),
+				'callback'            => fn() => rest_ensure_response( insightweb_jobs_payload() ),
+			)
+		);
+	}
+);

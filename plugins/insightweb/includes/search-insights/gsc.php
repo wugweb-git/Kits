@@ -289,6 +289,12 @@ function insightweb_si_gsc_days( ?DateTimeImmutable $today = null, int $per_run 
  * @return array Report: days, rows, truncated, error, per-day row counts.
  */
 function insightweb_si_gsc_run( array $args = array() ): array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) && empty( $args['days'] ) ) {
+		return array(
+			'off'   => true,
+			'error' => '',
+		); // Disconnected (Settings → Connections): no read, nothing logged as a failure, stored data stays.
+	}
 	@set_time_limit( 600 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, Squiz.PHP.DiscouragedFunctions.Discouraged -- long import/AI run
 	$days   = $args['days'] ?? insightweb_si_gsc_days();
 	$dry    = ! empty( $args['dry'] );

@@ -77,6 +77,13 @@ foreach ( $insightweb_hooks as $insightweb_hook ) {
 }
 unset( $insightweb_hooks, $insightweb_hook );
 
+// The 404 and search log holds visitor words: it goes on every uninstall, whatever the delete-data switch says.
+foreach ( array( 'insightweb_404_log', 'insightweb_internal_searches', 'insightweb_404_log_on', 'insightweb_404_last_write' ) as $insightweb_log_opt ) {
+	delete_option( $insightweb_log_opt );
+}
+delete_transient( 'insightweb_404_pending' );
+unset( $insightweb_log_opt );
+
 if ( ! get_option( 'insightweb_delete_data', 0 ) ) {
 	return; // The default: keep everything else.
 }

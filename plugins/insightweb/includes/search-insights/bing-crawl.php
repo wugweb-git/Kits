@@ -251,3 +251,16 @@ function insightweb_si_box_bing_crawl(): void {
 	echo '</tbody></table>';
 	echo '<p class="description">' . esc_html__( 'Bing Webmaster crawl statistics by week (Monday to Sunday); "In Bing\'s index" is the highest count of the week.', 'insightweb' ) . '</p>';
 }
+
+// Bing crawl appears on the Server tab only, and only once Bing Webmaster is connected (hidden entirely until then).
+add_action(
+	'aw_si_tab_server',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
+			return;
+		}
+		echo '<h3>' . esc_html__( 'Bing crawl (12 weeks)', 'insightweb' ) . '</h3>';
+		insightweb_si_box_bing_crawl();
+	},
+	21
+);

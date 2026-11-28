@@ -32,7 +32,7 @@ const INSIGHTWEB_SI_BING_DAYS   = 85; // Figures stored: at most this many days,
 
 /** Whether the Webmaster API key is set. */
 function insightweb_si_bing_on(): bool {
-	return '' !== insightweb_si_key( 'INSIGHTWEB_BING_WEBMASTER_KEY' );
+	return '' !== insightweb_si_key( 'INSIGHTWEB_BING_WEBMASTER_KEY' ) && ! ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'bing' ) ); // a key that is set, and not disconnected on Settings → Connections
 }
 
 add_filter(

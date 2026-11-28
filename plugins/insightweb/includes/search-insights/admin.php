@@ -77,9 +77,50 @@ function insightweb_si_extra_tabs(): array {
 	return function_exists( 'insightweb_tab_order' ) ? insightweb_tab_order( $out ) : $out;
 }
 
+/**
+ * The submenu entries, key => label, in the order of the tab bar: Overview, Keywords, the other tabs, Settings. "More from
+ * Kits" stays the last tab only (no entry here). Pure apart from the tab filter.
+ *
+ * @return array<string, string>
+ */
+function insightweb_si_submenu_items(): array {
+	$items = array(
+		'overview' => __( 'Overview', 'insightweb' ),
+		'keywords' => __( 'Keywords', 'insightweb' ),
+	);
+	foreach ( insightweb_si_extra_tabs() as $key => $label ) {
+		if ( ! in_array( $key, array( 'more', 'sourcing' ), true ) ) {
+			$items[ $key ] = $label;
+		}
+	}
+	$items['settings'] = __( 'Settings', 'insightweb' );
+	return $items;
+}
+
+/** The submenu slug of a tab: the tab's own address, so WordPress links straight to it. */
+function insightweb_si_submenu_slug( string $key ): string {
+	return 'overview' === $key ? INSIGHTWEB_SI_SLUG : 'admin.php?page=' . INSIGHTWEB_SI_SLUG . '&tab=' . $key;
+}
+
+// The entry of the tab being shown is the highlighted one.
+add_filter(
+	'submenu_file',
+	function ( $file ) {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- highlighting only.
+		if ( INSIGHTWEB_SI_SLUG !== $page ) {
+			return $file;
+		}
+		$tab = insightweb_si_tab();
+		return isset( insightweb_si_submenu_items()[ $tab ] ) ? insightweb_si_submenu_slug( $tab ) : INSIGHTWEB_SI_SLUG;
+	}
+);
+
 /** The current tab. */
 function insightweb_si_tab(): string {
 	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+	if ( 'sourcing' === $tab ) {
+		$tab = 'keywords'; // the old Sourcing keywords tab moved to SourceWeb's own Keywords screen; its old address lands on Keywords
+	}
 	return in_array( $tab, array_merge( array( 'overview', 'keywords', 'settings' ), array_keys( insightweb_si_extra_tabs() ) ), true ) ? $tab : 'overview';
 }
 
@@ -99,7 +140,17 @@ add_action(
 		if ( ! isset( $GLOBALS['menu']['58.05'] ) ) {
 			$GLOBALS['menu']['58.05'] = array( '', 'read', 'separator-wugweb', '', 'wp-menu-separator', 'separator-wugweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- one separator above the block, as core adds its own.
 		}
-		$hook = add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), __( 'Search Insights', 'insightweb' ), insightweb_si_cap(), INSIGHTWEB_SI_SLUG, 'insightweb_si_screen' );
+		// One submenu entry per tab, in the order of the tab bar (owner, 28 Nov 2026), same capability as the tab. The first is the
+		// screen itself (Overview) and carries the load hook; the others are links to its tabs.
+		$hook = null;
+		foreach ( insightweb_si_submenu_items() as $key => $label ) {
+			$slug = 'overview' === $key ? INSIGHTWEB_SI_SLUG : insightweb_si_submenu_slug( $key );
+			if ( 'overview' === $key ) {
+				$hook = add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $label, insightweb_si_cap(), $slug, 'insightweb_si_screen' );
+			} else {
+				add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $label, insightweb_si_cap(), $slug );
+			}
+		}
 		if ( $hook ) {
 			add_action( 'load-' . $hook, 'insightweb_si_load' );
 		}
@@ -122,6 +173,7 @@ function insightweb_si_load(): void {
 	$tab = insightweb_si_tab();
 	if ( isset( insightweb_si_extra_tabs()[ $tab ] ) ) {
 		do_action( 'insightweb_si_load_tab_' . $tab );
+		do_action( 'aw_si_load_tab_' . $tab );
 	}
 	if ( 'keywords' === $tab ) {
 		add_screen_option(
@@ -143,16 +195,11 @@ function insightweb_si_load(): void {
  * @return array[]
  */
 function insightweb_si_overview_boxes(): array {
-	// A setup step first, only while it is not done (12 Nov 2026: the Google Alerts feeds were never set).
-	$setup = function_exists( 'insightweb_si_alerts_feeds' ) && ! insightweb_si_alerts_feeds() ? array( 'setup' => array( __( 'Setup step', 'insightweb' ), 'insightweb_si_box_setup' ) ) : array();
 	$camp  = insightweb_si_campaign_events();
-	$boxes = $setup + array(
-		'priorities'  => array( __( 'Priorities', 'insightweb' ), 'insightweb_si_box_priorities' ),
-		/* translators: %d: minimum impressions. */
-		'quick'       => array( sprintf( __( 'Quick wins (position 8–20, at least %d impressions)', 'insightweb' ), INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_si_box_quick' ),
+	// Owner, 28 Nov 2026: the Overview keeps what answers a decision. Priorities, Quick wins, Movers, Brand, Content gaps and the
+	// setup step are gone from it; Crawler access and Bing crawl live on the Server tab.
+	$boxes = array(
 		'rising-week' => array( __( 'Rising this week', 'insightweb' ), 'insightweb_si_box_rising_week' ),
-		'movers'      => array( __( 'Movers (28 days against the 28 before)', 'insightweb' ), 'insightweb_si_box_movers' ),
-		'brand'       => array( __( 'Brand', 'insightweb' ), 'insightweb_si_box_brand' ),
 		'ai'          => array( __( 'AI referrals (GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_ai' ),
 		'referrers'   => array( __( 'Top referrers (GA4)', 'insightweb' ), 'insightweb_si_box_referrers' ),
 		'campaigns'   => array( (string) ( $camp['title'] ?? '' ), 'insightweb_si_box_campaigns' ),
@@ -162,9 +209,6 @@ function insightweb_si_overview_boxes(): array {
 		'gsc-types'   => array( __( 'Discover and Google News (Search Console, 28 days)', 'insightweb' ), 'insightweb_si_box_gsc_types' ),
 		'clarity'     => array( __( 'Clarity (28 days)', 'insightweb' ), 'insightweb_si_box_clarity' ),
 		'site-search' => array( __( 'Searches on our site (28 days, minimum)', 'insightweb' ), 'insightweb_si_box_site_search' ),
-		'gaps'        => array( __( 'Content gaps (keyword map gaps and P2)', 'insightweb' ), 'insightweb_si_box_gaps' ),
-		'crawl'       => array( __( 'Crawler access (weekly)', 'insightweb' ), 'insightweb_si_box_crawl' ),
-		'bing-crawl'  => array( __( 'Bing crawl (12 weeks)', 'insightweb' ), 'insightweb_si_box_bing_crawl' ),
 	);
 	if ( ! $camp ) {
 		unset( $boxes['campaigns'] ); // No campaign events declared: no campaign table.
@@ -296,6 +340,7 @@ function insightweb_si_screen(): void {
 function insightweb_si_screen_fallback(): void {
 	$tab    = insightweb_si_tab();
 	$labels = array( 'overview' => __( 'Overview', 'insightweb' ) ) + insightweb_si_tab_labels_native() + array( 'settings' => __( 'Settings', 'insightweb' ) );
+	$labels = function_exists( 'insightweb_more_last' ) ? insightweb_more_last( $labels ) : $labels; // More from Kits is the last tab, after Settings.
 	echo '<div class="wrap">';
 	echo '<h1>' . esc_html__( 'Search Insights', 'insightweb' ) . '</h1>';
 	echo '<nav class="nav-tab-wrapper wp-clearfix" aria-label="' . esc_attr__( 'Search Insights tabs', 'insightweb' ) . '">';
@@ -305,7 +350,7 @@ function insightweb_si_screen_fallback(): void {
 	echo '</nav>';
 
 	if ( 'overview' === $tab ) {
-		insightweb_si_screen_notices();
+		insightweb_si_action_notices(); // the per-source "last updated" notices are the Schedule on Settings now; the Overview shows only what needs a decision
 		insightweb_si_overview_native();
 	} elseif ( 'keywords' === $tab ) {
 		insightweb_si_action_notices();
@@ -321,6 +366,7 @@ function insightweb_si_screen_fallback(): void {
 		insightweb_si_action_notices();
 		ob_start();
 		do_action( 'insightweb_si_tab_' . $tab );
+		do_action( 'aw_si_tab_' . $tab ); // the tabs' files still register under this name (aw_si_tab_{key}, documented above)
 		$html = (string) ob_get_clean();
 		if ( '' === trim( $html ) ) {
 			wp_admin_notice( esc_html__( 'This tab has nothing to show yet.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
@@ -342,13 +388,29 @@ function insightweb_si_overview_native(): void {
 	if ( get_option( 'aw_si_off' ) ) {
 		return; // the notice above says it is off.
 	}
+	$shape = insightweb_overview_shape( insightweb_overview_facts() );
+	if ( $shape['setup'] ) { // nothing is set up: one short prompt with one button, and nothing else
+		echo '<div class="postbox"><div class="inside"><p>' . esc_html( $shape['setup']['text'] ) . '</p><p><a class="button button-primary" role="button" href="' . esc_url( $shape['setup']['button']['href'] ) . '">' . esc_html( $shape['setup']['button']['label'] ) . '</a></p></div></div>';
+		return;
+	}
+	if ( function_exists( 'insightweb_overview_native_top' ) ) {
+		insightweb_overview_native_top( insightweb_dashboard_payload() );
+	}
+	foreach ( $shape['counters'] as $c ) {
+		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span><a class="button" role="button" href="' . esc_url( $c['button']['href'] ) . '">' . esc_html( $c['button']['label'] ) . '</a></div></div>';
+	}
 	foreach ( insightweb_si_overview_boxes() as $box ) {
 		if ( ! is_callable( $box[1] ) ) {
 			continue;
 		}
-		echo '<div class="postbox"><div class="postbox-header"><h2 class="hndle">' . esc_html( $box[0] ) . '</h2></div><div class="inside">';
+		ob_start();
 		call_user_func( $box[1] );
-		echo '</div></div>';
+		$html = (string) ob_get_clean();
+		$text = trim( wp_strip_all_tags( $html ) );
+		if ( '' === $text || preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no rising terms)/i', $text ) ) {
+			continue; // a card shows only when it has something to say
+		}
+		echo '<div class="postbox"><div class="postbox-header"><h2 class="hndle">' . esc_html( $box[0] ) . '</h2></div><div class="inside">' . $html . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each box escapes its own output.
 	}
 }
 
@@ -692,6 +754,7 @@ function insightweb_si_box_ai(): void {
 		echo '<tr><td><a href="' . esc_url( home_url( $r->page ) ) . '" target="_blank" rel="noopener">' . esc_html( $r->page ) . '</a></td><td>' . esc_html( number_format_i18n( (int) $r->n ) ) . '</td></tr>';
 	}
 	echo '</tbody></table>';
+	echo '<p><a class="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'View all', 'insightweb' ) . '</a></p>';
 }
 
 /** Overview box: every referring site and social source, 28 days and 3 months (owner, 31 Oct 2026). */
@@ -712,7 +775,7 @@ function insightweb_si_box_referrers(): void {
 	// One row per site ("ig" and l.instagram.com are both Instagram), then the top 20.
 	$rows = insightweb_si_ref_merge( $rows, array( 's28', 'e28', 'k28', 's90' ) );
 	usort( $rows, fn( $a, $b ) => array( (float) $b->s28, (float) $b->s90 ) <=> array( (float) $a->s28, (float) $a->s90 ) );
-	$rows = array_slice( $rows, 0, 20 );
+	$rows = array_slice( $rows, 0, 10 ); // ten rows (owner, 28 Nov 2026)
 	// Declared campaign events per site, from the 28-day campaign rows (every campaign), merged the same way.
 	$cfg  = insightweb_si_campaign_events();
 	$cr   = (array) ( $cfg['roles'] ?? array() );
@@ -734,6 +797,7 @@ function insightweb_si_box_referrers(): void {
 			echo '<tr><td>' . insightweb_si_ref_html( (string) $r->txt ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->s28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->e28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->k28 ) ) . '</td>' . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->sent ) : '–' ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->conf ) : '–' ) . '</td>' : '' ) . '<td>' . esc_html( number_format_i18n( (int) $r->s90 ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_si_ref_html() escapes.
 		}
 		echo '</tbody></table>';
+		echo '<p><a class="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'View all', 'insightweb' ) . '</a></p>';
 		/* translators: %s: first date with referral figures. */
 		echo '<p class="description">' . esc_html( sprintf( __( 'Figures from %s.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( $since ) ) ) ) . '</p>';
 	}
@@ -1043,9 +1107,10 @@ function insightweb_si_box_site_search(): void {
 	$where = array(
 		'wp'       => __( 'Site search (WordPress or GA4, the higher count)', 'insightweb' ),
 		'dir-q'    => __( 'Directory search', 'insightweb' ),
-		'dir-pin'  => __( 'Directory PIN code', 'insightweb' ),
+		'dir-pin'  => __( 'Directory postal code', 'insightweb' ),
 		'dir-near' => __( 'Near me (district found)', 'insightweb' ),
 	);
+	$where = (array) apply_filters( 'insightweb_si_search_places', $where ); // a site names the postal code its own way
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Term', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Where', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Searches', 'insightweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $rows as $r ) {
 		echo '<tr><td>' . esc_html( $r->txt ) . '</td><td>' . esc_html( $where[ $r->metric ] ?? $r->metric ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->n ) ) . '</td></tr>';
@@ -1108,8 +1173,7 @@ function insightweb_si_clarity_empty_line(): string {
 function insightweb_si_box_clarity(): void {
 	$s = function_exists( 'insightweb_si_clarity_summary' ) && function_exists( 'insightweb_si_clarity_on' ) && insightweb_si_clarity_on() ? (array) insightweb_si_clarity_summary( 28 ) : array();
 	if ( empty( $s['days'] ) ) {
-		echo '<p>' . esc_html( insightweb_si_clarity_empty_line() ) . '</p>';
-		return;
+		return; // Owner, 28 Nov 2026: no card without a value; the Clarity tab and Settings say what is missing.
 	}
 	$flagged = '<a href="' . esc_url( add_query_arg( 'view', 'flagged', insightweb_si_url( 'clarity' ) ) ) . '">' . esc_html( number_format_i18n( (int) ( $s['flagged'] ?? 0 ) ) ) . '</a>';
 	$rows    = array(
@@ -1213,7 +1277,10 @@ function insightweb_si_settings_tab(): void {
 	$seeded = (int) get_option( 'aw_si_seeded' );
 	do_action( 'insightweb_si_settings_notices' );
 	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td><p>' . esc_html( sprintf( /* translators: 1: days of daily figures stored, 2: the same. */ __( 'Times are site time. Daily at 06:30: Clarity (once the token is set). Daily at 07:10: Search Console (the last 4 days again, plus up to 15 older days until %1$d days are stored), keyword roles from Rank Math and Sourcing, then priorities; at 07:15 Discover and Google News; from 07:40 URL Inspection (up to 2,000 pages a day, not indexed and never checked first). Daily at 07:20: GA4 (site search, AI referrals, all referral and social sources, organic landing pages; the last 3 days; 404s and campaign events for the last 28 days). Daily at 08:10: Google Alerts feeds (once set on Keys). Sundays at 06:00: PageSpeed (lab scores and Chrome users\' figures) for the key pages and every campaign page, a few at a time. Mondays at 06:45: Bing crawl figures; at 08:45 crawler access from the server; at 09:15 from outside (workers). Daily at 23:30: rows older than %2$d days become monthly totals. The 2nd of each month at 07:40: Bing Webmaster (links to us, and clicks and impressions by search and by page; once the key is set); once a month Bing search volumes for the top keywords. Searches on the site are counted as they happen.', 'insightweb' ), insightweb_si_keep_days(), insightweb_si_keep_days() ) ) . '</p></td></tr>';
+	// The Schedule is a table built from the job registry and the real cron events (insightweb-jobs.php); on the shell screen it is its own card.
+	if ( ! function_exists( 'insightweb_ui_ready' ) || ! insightweb_ui_ready() ) {
+		echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td>' . insightweb_jobs_html() . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+	}
 	echo '<tr><th scope="row">' . esc_html__( 'Keyword map seed', 'insightweb' ) . '</th><td><p>';
 	echo $seeded
 		/* translators: %s: date. */

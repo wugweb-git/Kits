@@ -60,7 +60,8 @@ function insightweb_si_priority( ?int $trends, int $impr, ?float $pos, bool $has
  */
 function insightweb_si_is_question( string $label ): bool {
 	$label = trim( $label );
-	if ( preg_match( '/^who\b.*\b(rabies|guidelines?|report|recommend\w*|vaccin\w*)\b/i', $label ) ) {
+	$extra = array_filter( array_map( 'preg_quote', array_map( 'strval', (array) apply_filters( 'insightweb_si_who_words', array() ) ) ) ); // a site's subject words (a disease name) after "who"
+	if ( preg_match( '/^who\b.*\b(' . implode( '|', array_merge( $extra, array( 'guidelines?', 'report', 'recommend\w*', 'vaccin\w*' ) ) ) . ')\b/i', $label ) ) {
 		return false; // WHO, the World Health Organization, not "who".
 	}
 	return false !== strpos( $label, '?' ) || (bool) preg_match( '/^(how|what|why|when|where|which|who|whom|whose|can|could|is|are|was|were|does|do|did|should|will|would)\b/i', $label );

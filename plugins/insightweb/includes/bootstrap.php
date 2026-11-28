@@ -40,6 +40,9 @@ if ( ! function_exists( 'insightweb_caps_grant' ) ) { // Loaded by insightweb.ph
 }
 require_once INSIGHTWEB_DIR . 'includes/settings.php'; // the seven numbers (constants) and the API rule, first
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
+require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
+require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
+require_once INSIGHTWEB_DIR . 'includes/insightweb-jobs.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
 
 foreach ( array( 'schema', 'runs', 'sitekit', 'keywords', 'gsc', 'compute', 'score', 'sourcing-push', 'rollup', 'cron', 'health', 'searches', 'dryrun', 'admin-table', 'rising', 'admin', 'cli' ) as $insightweb_si_file ) {
 	require_once __DIR__ . '/search-insights/' . $insightweb_si_file . '.php';
@@ -55,11 +58,11 @@ foreach ( array( 'schema', 'runs', 'sitekit', 'keywords', 'gsc', 'compute', 'sco
 // Search Console types (3 Nov 2026): Discover and Google News per page, and URL Inspection index status.
 // Bing crawl (3 Nov 2026): Bing's crawl statistics weekly and keyword volumes monthly.
 // Google Alerts (3 Nov 2026): up to two alert feeds from Settings → Keys, as Mention rows on the Links tab.
-foreach ( array( 'sitesearch', 'ga4', 'psi', 'clarity', 'bing', 'sources', 'pages', 'checklist', 'imports', 'snapshot', 'rankmath', 'links', 'crawlcheck', 'server', 'visitors', 'selfcheck', 'dashboard', 'referrer-icons', 'gsc-types', 'bing-crawl', 'alerts', 'report-email', 'tool-imports', 'openseo-positions' ) as $insightweb_si_file ) {
+foreach ( array( 'sitesearch', 'ga4', 'psi', 'clarity', 'bing', 'sources', 'pages', 'checklist', 'imports', 'snapshot', 'rankmath', 'links', 'crawlcheck', 'server', 'visitors', 'selfcheck', 'dashboard', 'referrer-icons', 'gsc-types', 'bing-crawl', 'alerts', 'report-email', 'tool-imports', 'openseo-positions', 'telemetry-404' ) as $insightweb_si_file ) {
 	require_once __DIR__ . '/search-insights/' . $insightweb_si_file . '.php';
 }
 unset( $insightweb_si_file );
-// 404 and search logging is on HOLD (not loaded). Version 1.1.2 loaded it by mistake: remove what it stored (raw 404 paths and visitor search terms), once.
+// 404 and search logging is off until the owner turns it on (Settings, 404 and search log). Version 1.1.2 loaded it by mistake: remove what it stored (raw 404 paths and visitor search terms), once.
 add_action(
 	'admin_init',
 	function () {
@@ -80,4 +83,5 @@ require_once INSIGHTWEB_DIR . 'includes/help-tab.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-cache.php'; // the heavy boxes' parts and the Request indexing list, kept between views
 require_once INSIGHTWEB_DIR . 'includes/insightweb-boxes.php'; // the Overview boxes on the Dashboard
 require_once INSIGHTWEB_DIR . 'includes/insightweb-tabs.php'; // the other tabs on the shell
+require_once INSIGHTWEB_DIR . 'includes/insightweb-overview-native.php'; // the Overview top section without the Kits shell
 require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php';

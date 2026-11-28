@@ -540,3 +540,28 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		}
 	);
 }
+
+// Crawler access is shown on the Server tab only (owner, 28 Nov 2026); the Overview only counts a block.
+add_action(
+	'aw_si_tab_server',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) ) {
+			return;
+		}
+		echo '<h3>' . esc_html__( 'Crawler access (weekly)', 'insightweb' ) . '</h3>';
+		insightweb_si_box_crawl();
+	},
+	20
+);
+
+/** How many crawler checks found a block, from the server and from outside. 0 when fine or not run yet. */
+function insightweb_si_crawl_blocked_count(): int {
+	$n = 0;
+	foreach ( array( INSIGHTWEB_SI_CRAWL_IN, INSIGHTWEB_SI_CRAWL_OUT ) as $opt ) {
+		$run = insightweb_si_crawl_last( $opt );
+		if ( ! empty( $run['at'] ) ) {
+			$n += count( insightweb_si_crawl_problems( $run ) );
+		}
+	}
+	return $n;
+}

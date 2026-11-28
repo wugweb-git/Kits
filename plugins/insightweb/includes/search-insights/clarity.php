@@ -33,7 +33,7 @@ const INSIGHTWEB_SI_CLARITY_KEEP  = 35; // Daily clarity and clarity-dev rows ar
 
 /** Whether the Clarity token is set in wp-config.php. */
 function insightweb_si_clarity_on(): bool {
-	return '' !== insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' );
+	return '' !== insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) && ! ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'clarity' ) ); // a key that is set, and not disconnected on Settings → Connections
 }
 
 /**

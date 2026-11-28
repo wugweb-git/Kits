@@ -22,6 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<string, int> path => score (0–100).
  */
 function insightweb_si_rankmath_scores(): array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'rankmath' ) ) {
+		return array(); // disconnected on Settings → Connections: the stored scores stay in Rank Math, none are read.
+	}
 	$cached = get_transient( 'aw_si_rm_scores' );
 	if ( is_array( $cached ) ) {
 		return $cached;
@@ -113,6 +116,9 @@ function insightweb_si_rankmath_gsc_day( string $day ) {
  * @return array|null The run report, or null when Rank Math has none of the days (the caller then logs the failure).
  */
 function insightweb_si_rankmath_gsc_run( array $days, bool $dry, string $sitekit ): ?array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'rankmath' ) ) {
+		return null;
+	}
 	if ( '' === insightweb_si_rankmath_gsc_table() ) {
 		return null;
 	}

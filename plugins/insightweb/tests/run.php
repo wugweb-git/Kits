@@ -761,9 +761,9 @@ iw_check( ! in_array( 'old-clarity', array_map( 'strval', array_values( $res ) )
 // Tab order: reading screens, then site screens; unknown tabs last; missing tabs skipped.
 require_once dirname( __DIR__ ) . '/includes/insightweb-tabs.php';
 $in = array( 'pages' => 'P', 'checklist' => 'C', 'rising' => 'R', 'links' => 'L', 'sourcing' => 'S', 'clarity' => 'Cl', 'server' => 'Sv', 'mine' => 'M' );
-iw_check( array( 'rising', 'pages', 'sourcing', 'links', 'clarity', 'server', 'checklist', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: rising, pages, sourcing, links, clarity, server, check list, then other plugins\' tabs' );
+iw_check( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist', 'sourcing', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: rising, pages, links, clarity, server, check list, then other tabs (InsightWeb itself has no Sourcing tab any more)' );
 unset( $in['sourcing'] );
-iw_check( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: without SourceWeb the Sourcing tab is skipped' );
+iw_check( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: the rest keeps its order' );
 iw_check( 'R' === insightweb_tab_order( $in )['rising'] && 'M' === insightweb_tab_order( $in )['mine'], 'tab order: labels are kept' );
 
 require_once dirname( __DIR__ ) . '/includes/insightweb-dashboard.php'; // the ranges and the window sums (also defines INSIGHTWEB_DASH)

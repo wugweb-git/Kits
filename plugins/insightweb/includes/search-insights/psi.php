@@ -187,7 +187,7 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 
 /** Start this week's queue: every key page, mobile and desktop. */
 function insightweb_si_psi_start(): void {
-	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
 		return;
 	}
 	$q = get_option( INSIGHTWEB_SI_PSI_QUEUE );
@@ -221,7 +221,7 @@ function insightweb_si_psi_start(): void {
  */
 function insightweb_si_psi_step(): array {
 	$q = get_option( INSIGHTWEB_SI_PSI_QUEUE );
-	if ( ! is_array( $q ) || empty( $q['todo'] ) || get_option( 'aw_si_off' ) || ! insightweb_si_ready() ) {
+	if ( ! is_array( $q ) || empty( $q['todo'] ) || get_option( 'aw_si_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
 		return is_array( $q ) ? $q : array();
 	}
 	// The next step is booked before any call (25 Oct 2026): a step the host's time limit cuts off mid-call never reached

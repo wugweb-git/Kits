@@ -848,7 +848,7 @@ function insightweb_si_rising_paste_form(): void {
 	}
 	echo '</fieldset></td></tr>';
 	echo '<tr><th scope="row"><label for="aw-si-paste-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="aw-si-paste-day" name="day" value="' . esc_attr( ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' ) ) . '"> <span class="description">' . esc_html__( 'For the X, Google News, Instagram, Facebook and other lines.', 'insightweb' ) . '</span></td></tr>';
-	echo '<tr><th scope="row"><label for="aw-si-paste">' . esc_html__( 'Lines', 'insightweb' ) . '</label></th><td><textarea id="aw-si-paste" name="lines" rows="8" class="large-text code" placeholder="stray dog bite, +140%&#10;stray dog bite, https://x.com/…"></textarea>';
+	echo '<tr><th scope="row"><label for="aw-si-paste">' . esc_html__( 'Lines', 'insightweb' ) . '</label></th><td><textarea id="aw-si-paste" name="lines" rows="8" class="large-text code" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>';
 	echo '<p class="description">' . esc_html__( 'Interest lines are stored only for searches that are keyword records already.', 'insightweb' ) . '</p></td></tr>';
 	echo '</tbody></table>';
 	submit_button( __( 'Store the figures', 'insightweb' ), 'secondary' );

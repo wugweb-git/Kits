@@ -63,6 +63,9 @@ function get_option( $name, $fallback = false ) { // phpcs:ignore
 function delete_option( $name ) { // phpcs:ignore
 	return true;
 }
+function delete_transient( $name ) { // phpcs:ignore
+	return true;
+}
 function wp_unschedule_hook( $hook ) { // phpcs:ignore
 	$GLOBALS['iw_unscheduled'][] = $hook;
 	return 1;

@@ -18,6 +18,9 @@ const INSIGHTWEB_SI_ALERTS_KEYS = array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INS
 /** The feed addresses that are set and look like Google Alerts feeds. */
 function insightweb_si_alerts_feeds(): array {
 	$out = array();
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'alerts' ) ) {
+		return $out; // disconnected on Settings → Connections
+	}
 	foreach ( INSIGHTWEB_SI_ALERTS_KEYS as $name ) {
 		$url = trim( insightweb_si_key( $name ) );
 		if ( preg_match( '#^https://www\.google\.[a-z.]+/alerts/feeds/#', $url ) ) {

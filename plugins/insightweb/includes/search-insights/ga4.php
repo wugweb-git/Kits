@@ -507,6 +507,12 @@ function insightweb_si_landing_path( string $lp ): string {
  * @return array Report: days, rows, error.
  */
 function insightweb_si_ga4_run( array $args = array() ): array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'ga4' ) && empty( $args['days'] ) ) {
+		return array(
+			'off'   => true,
+			'error' => '',
+		); // Disconnected: nothing is read or logged.
+	}
 	$dry  = ! empty( $args['dry'] );
 	$days = $args['days'] ?? array_map( fn( $i ) => ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( "-{$i} days" )->format( 'Y-m-d' ), range( 1, INSIGHTWEB_SI_GA4_DAYS ) );
 	if ( ! $dry ) {

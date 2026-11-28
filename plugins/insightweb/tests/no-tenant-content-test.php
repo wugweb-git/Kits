@@ -18,6 +18,8 @@ function __( $s ) { return $s; }
 function esc_html__( $s ) { return $s; }
 function esc_html( $s ) { return htmlspecialchars( (string) $s ); }
 function esc_url( $s ) { return (string) $s; }
+function admin_url( $p = '' ) { return 'https://site.example/wp-admin/' . $p; }
+function add_query_arg( $a, $u ) { return $u . '?' . http_build_query( $a ); }
 function esc_sql( $s ) { return $s; }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function get_option( $k, $d = false ) { return $d; }

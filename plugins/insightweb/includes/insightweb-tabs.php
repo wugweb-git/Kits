@@ -1,7 +1,7 @@
 <?php
 /**
  * Search Insights' other tabs on the shell screen: Keywords, Pages, Check list, Rising, Clarity, Links,
- * Server, Sourcing keywords and any tab added later through the aw_si_tabs filter.
+ * Server and any tab added later through the aw_si_tabs filter.
  *
  * On the tab's own address, after its load hook (which still handles every bulk and row action, then redirects back),
  * the tab draws its usual output into a buffer, and Kits Core's page parts (kits_shell_html_parts(),
@@ -21,16 +21,15 @@ function insightweb_tab_keys(): array {
 }
 
 /**
- * The order of the tabs after Keywords (Dashboard comes first and Settings last): reading screens first (Rising, Pages,
- * Sourcing keywords), then the site screens (Links, Clarity, Server, Check list). Tabs other plugins add through the
- * aw_si_tabs filter keep their order and come last; a tab that is not there (Sourcing without SourceWeb) is skipped.
+ * The order of the tabs after Keywords (Dashboard comes first and Settings last): reading screens first (Rising, Pages), then the site screens (Links, Clarity, Server, Check list). Tabs other plugins add through the
+ * aw_si_tabs filter keep their order and come last; a tab that is not there is skipped.
  *
  * @param array $tabs Key => label, in the order the filter returned them.
  * @return array
  */
 function insightweb_tab_order( array $tabs ): array {
 	$out = array();
-	foreach ( array( 'rising', 'pages', 'sourcing', 'links', 'clarity', 'server', 'checklist' ) as $key ) {
+	foreach ( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist' ) as $key ) {
 		if ( isset( $tabs[ $key ] ) ) {
 			$out[ $key ] = $tabs[ $key ];
 		}
@@ -59,6 +58,7 @@ function insightweb_tab_parts( string $tab ): array {
 		insightweb_si_keywords_tab();
 	} else {
 		do_action( 'insightweb_si_tab_' . $tab );
+		do_action( 'aw_si_tab_' . $tab ); // the tabs' files register under this name
 	}
 	$html = (string) ob_get_clean();
 	return function_exists( 'kits_shell_html_parts' ) ? kits_shell_html_parts( $html ) : array();

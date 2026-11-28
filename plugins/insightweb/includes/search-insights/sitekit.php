@@ -36,12 +36,19 @@ function insightweb_si_sitekit_context() {
  *
  * @param string   $slug     Site Kit module slug.
  * @param callable $callback Receives the module.
+ * @param bool     $ignore_off Used by the Connections screen to ask whether Site Kit is signed in, also while reading is switched off.
  * @return mixed|WP_Error What $callback returned, or a WP_Error saying in plain words why the module cannot be used.
  */
-function insightweb_si_with_module( string $slug, callable $callback ) {
+function insightweb_si_with_module( string $slug, callable $callback, bool $ignore_off = false ) {
 	$fake = apply_filters( 'insightweb_si_sitekit_module', null, $slug );
 	if ( $fake ) {
 		return $callback( $fake );
+	}
+	if ( ! $ignore_off && function_exists( 'insightweb_conn_id_for_module' ) ) {
+		$conn = insightweb_conn_id_for_module( $slug );
+		if ( '' !== $conn && insightweb_conn_blocked( $conn ) ) { // Disconnected on Settings → Connections: nothing is read.
+			return new WP_Error( 'insightweb_conn_off', __( 'Reading is switched off on Settings → Connections.', 'insightweb' ) );
+		}
 	}
 	if ( ! class_exists( '\Google\Site_Kit\Core\Modules\Modules' ) ) {
 		return new WP_Error( 'aw_si_sitekit', __( 'Site Kit by Google is not active.', 'insightweb' ) );

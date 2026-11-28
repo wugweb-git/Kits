@@ -207,10 +207,10 @@ $GLOBALS['test_options'][ INSIGHTWEB_KEYS_OPTION ] = array(
 	insightweb_stored_name( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' ) => 'invalid-feed-url',
 );
 $stat_clarity = insightweb_check_service_status( 'INSIGHTWEB_CLARITY_TOKEN' );
-check( 'connected' === $stat_clarity['status'], 'Configured key returns connected' );
+check( 'saved' === $stat_clarity['status'], 'Configured key returns saved (not "connected": only a Test proves that)' );
 
 $stat_feed_ok = insightweb_check_service_status( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1' );
-check( 'connected' === $stat_feed_ok['status'], 'Valid alerts feed URL returns connected' );
+check( 'saved' === $stat_feed_ok['status'], 'Valid alerts feed URL returns saved' );
 
 $stat_feed_bad = insightweb_check_service_status( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' );
 check( 'invalid_key' === $stat_feed_bad['status'], 'Invalid alerts feed URL returns invalid_key' );

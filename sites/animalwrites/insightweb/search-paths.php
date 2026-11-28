@@ -66,3 +66,20 @@ add_filter(
 		'timezone' => 'Asia/Kolkata',
 	)
 );
+
+// Wording and lists the plugin keeps generic: restored here exactly as InsightWeb 1.2.0 carried them.
+add_filter( 'insightweb_si_not_plural_words', fn( $w ) => array_merge( (array) $w, array( 'rabies', 'scabies' ) ) ); // 'rabies' sat in the plugin's list; 'scabies' was already there
+add_filter( 'insightweb_si_who_words', fn( $w ) => array_merge( (array) $w, array( 'rabies' ) ) ); // "who rabies guidelines" is the WHO, not a question
+add_filter( 'insightweb_si_paste_placeholder', fn() => "stray dog bite, +140%\nstray dog bite, https://x.com/…" );
+add_filter( 'insightweb_si_live_origins', fn( $o ) => array_merge( (array) $o, array( 'https://www.google.co.in' ) ) );
+add_filter( 'insightweb_si_search_places', fn( $w ) => array_merge( (array) $w, array( 'dir-pin' => 'Directory PIN code' ) ) );
+add_filter(
+	'insightweb_si_import_kinds',
+	function ( $k ) {
+		$k = (array) $k;
+		if ( isset( $k['gov'] ) ) {
+			$k['gov'] = 'data.gov.in / IDSP figures (paste: state, measure, value, as of, source URL)';
+		}
+		return $k;
+	}
+);

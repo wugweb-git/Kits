@@ -311,7 +311,7 @@ function insightweb_si_live_window(): void {
 		'nonce'   => wp_create_nonce( 'aw_si_live' ),
 		'token'   => $token,
 		'queries' => $pending,
-		'google'  => (array) apply_filters( 'insightweb_si_live_origins', array( 'https://www.google.com', 'https://www.google.co.in' ) ),
+		'google'  => (array) apply_filters( 'insightweb_si_live_origins', array( 'https://www.google.com' ) ),
 		'text'    => array(
 			/* translators: %d: keywords left. */
 			'left'    => __( '%d left.', 'insightweb' ),

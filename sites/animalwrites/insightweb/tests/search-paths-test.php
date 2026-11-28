@@ -266,5 +266,13 @@ chk( array( 'country' => 'IN', 'language' => 'en', 'hl' => 'en-IN', 'ceid' => 'I
 $js = insightweb_si_bookmarklet( 'tok' );
 chk( false !== strpos( rawurldecode( $js ), '"/search?q="+encodeURIComponent(s)+"&gl=in&hl=en&num=20&pws=0"' ), 'the live-check bookmarklet still asks Google for gl=in&hl=en' );
 
+// Wording the plugin now keeps generic returns with the layer, exactly as it was.
+chk( in_array( 'rabies', array_merge( array( 'news', 'species', 'series', 'scabies', 'diabetes', 'herpes', 'mumps', 'measles', 'always', 'perhaps', 'whereas', 'christmas' ), apply_filters( 'insightweb_si_not_plural_words', array() ) ), true ), 'rabies is still a word that is not folded to "rabie"' );
+chk( array( 'rabies' ) === apply_filters( 'insightweb_si_who_words', array() ), 'the WHO check still knows "rabies"' );
+chk( "stray dog bite, +140%\nstray dog bite, https://x.com/…" === apply_filters( 'insightweb_si_paste_placeholder', 'x' ), 'the paste box placeholder is the old one' );
+chk( array( 'https://www.google.com', 'https://www.google.co.in' ) === apply_filters( 'insightweb_si_live_origins', array( 'https://www.google.com' ) ), 'the live check still opens google.co.in' );
+chk( 'Directory PIN code' === apply_filters( 'insightweb_si_search_places', array( 'dir-pin' => 'Directory postal code' ) )['dir-pin'], 'the search table says Directory PIN code' );
+chk( 'data.gov.in / IDSP figures (paste: state, measure, value, as of, source URL)' === apply_filters( 'insightweb_si_import_kinds', array( 'gov' => 'Official figures' ) )['gov'], 'the gov import is labelled data.gov.in / IDSP again' );
+
 echo $fails ? "FAILED\n" : "all ok\n";
 exit( $fails ? 1 : 0 );
