@@ -202,7 +202,7 @@ add_action(
 		$n = (int) ( wp_count_posts( $type )->$status ?? 0 );
 		if ( $n ) {
 			$url = wp_nonce_url( admin_url( 'admin-post.php?action=sourceweb_publish_all&post_type=' . $type . '&status=' . $status ), 'sourceweb_publish_all' );
-			echo '<a class="button" href="' . esc_url( $url ) . '" onclick="return confirm(' . esc_attr( wp_json_encode( sprintf( 'Publish all %d items in this view?', $n ) ) ) . ')">' . esc_html( sprintf( 'Publish all %d', $n ) ) . '</a>';
+			echo '<a class="button" href="' . esc_url( $url ) . '" data-sourceweb-confirm="' . esc_attr( sprintf( 'Publish all %d items in this view?', $n ) ) . '">' . esc_html( sprintf( 'Publish all %d', $n ) ) . '</a>';
 		}
 	},
 	10,

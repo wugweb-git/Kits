@@ -1,0 +1,5 @@
+/* RankWeb: classes printed on its screens. */
+body.pw-ui .rankweb-more { max-width: var(--pw-w-page); }
+body.pw-ui .rankweb-dash-source { color: var(--pw-mute); font-size: var(--pw-fs-xs); margin: var(--pw-s2) 0 0; }
+body.pw-ui .rankweb-links-views, body.pw-ui .rankweb-links-flags { display: flex; flex-wrap: wrap; gap: var(--pw-s2) var(--pw-s5); list-style: none; margin: 0 0 var(--pw-s4); padding: 0; }
+body.pw-ui .rankweb-seo-field { box-sizing: border-box; width: 100%; }

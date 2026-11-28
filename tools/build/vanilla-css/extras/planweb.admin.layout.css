@@ -1,0 +1,11 @@
+/* PlanWeb: month / week navigation, the week table, timeline bars, the jobs block (classes the screens print). */
+body.pw-ui .planweb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pw-s2); margin: var(--pw-s3) 0; }
+body.pw-ui .planweb-week { table-layout: fixed; }
+body.pw-ui .planweb-week td, body.pw-ui .planweb-week th { vertical-align: top; overflow-wrap: anywhere; }
+body.pw-ui .planweb-jobs { max-width: var(--pw-w-page); }
+body.pw-ui .planweb-timeline-empty { margin: var(--pw-s3) 0; padding: var(--pw-s4) var(--pw-s5); border: var(--pw-bw) dashed var(--pw-line); border-radius: var(--pw-r-card); color: var(--pw-mute); }
+body.pw-ui .planweb-timeline-bar { position: absolute; top: 6px; height: 12px; min-width: 6px; border: var(--pw-bw) solid var(--pw-neutral-border); border-radius: var(--pw-r-chip); background: var(--pw-neutral-bg); box-sizing: border-box; }
+body.pw-ui .planweb-timeline-bar.is-sent, body.pw-ui .planweb-timeline-bar.is-done { background: var(--pw-success-bg); border-color: var(--pw-success-border); }
+body.pw-ui .planweb-timeline-bar.is-missed { background: var(--pw-error-bg); border-color: var(--pw-error-border); }
+body.pw-ui .planweb-timeline-bar.is-due, body.pw-ui .planweb-timeline-bar.is-scheduled, body.pw-ui .planweb-timeline-bar.is-sending, body.pw-ui .planweb-timeline-bar.is-approved { background: var(--pw-info-bg); border-color: var(--pw-info-border); }
+body.pw-ui .planweb-timeline-bar.is-idea, body.pw-ui .planweb-timeline-bar.is-draft, body.pw-ui .planweb-timeline-bar.is-paused { border-style: dashed; }

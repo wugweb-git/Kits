@@ -353,11 +353,11 @@ function insightweb_custom_edit_url( string $slug ): string {
  * @param string $form_id Form id for a button elsewhere, or '' for the form with its own Remove button.
  */
 function insightweb_custom_remove_form( string $slug, string $form_id = '' ): string {
-	$confirm = ' onsubmit="return confirm(\'' . esc_js( __( 'Remove it and its saved key?', 'insightweb' ) ) . '\');"';
+	$confirm = ' data-insightweb-confirm="' . esc_attr( __( 'Remove it and its saved key?', 'insightweb' ) ) . '"'; // asked by assets/js/insightweb-ui.js; the nonce and capability check on save stay the real guard
 	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '" hidden' : '' ) . $confirm . '>'
 		. wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false )
 		. '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">'
-		. ( '' === $form_id ? '<button class="button">' . esc_html__( 'Remove', 'insightweb' ) . '</button>' : '' )
+		. ( '' === $form_id ? '<button class="button">' . insightweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'insightweb' ) . '</button>' : '' )
 		. '</form>';
 }
 

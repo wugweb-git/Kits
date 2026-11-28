@@ -86,6 +86,10 @@ Deleting the plugin deletes no data by default: sources, keywords, rules, review
 5. Keywords: the Include, Topic, Context, Exclude, Search and Press words the relevance check uses.
 6. Workers: one row per scheduled workflow, with its group, workflow file, schedule and a run now button.
 
+== Credits ==
+
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+
 == Changelog ==
 
 = Unreleased =

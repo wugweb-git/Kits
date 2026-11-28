@@ -161,7 +161,7 @@ function sourceweb_scr_kw_table_part(): void {
 				static function ( $r ) {
 					ob_start();
 					sourceweb_scr_form( 'sourceweb_scr_kw_remove', array( 'id' => (int) $r['id'] ), 'sw-inline' );
-					echo '<button type="submit" class="button button-small button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Remove this keyword from sourcing? The record stays in the table.', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form>';
+					echo '<button type="submit" class="button button-small button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Remove this keyword from sourcing? The record stays in the table.', 'sourceweb' ) . '">' . sourceweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form>';
 					return (string) ob_get_clean();
 				},
 			),
@@ -429,7 +429,7 @@ function sourceweb_scr_rules_tags( string $edit ): void {
 		$slug = (string) $slug;
 		echo '<tr><td><code>' . esc_html( urldecode( $slug ) ) . '</code></td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['any'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['hold'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['unless'] ?? array() ) ) ) ) . '</td><td><a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'rules', array( 'sw_tag' => $slug ) ) . '#sw-tag-form' ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a> ';
 		sourceweb_scr_form( 'sourceweb_scr_rules_tag_delete', array( 'tag' => $slug ), 'sw-inline' );
-		echo '<button type="submit" class="button button-small button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Delete this tag rule? The tag itself stays.', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Delete', 'sourceweb' ) . '</button></form></td></tr>';
+		echo '<button type="submit" class="button button-small button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Delete this tag rule? The tag itself stays.', 'sourceweb' ) . '">' . sourceweb_icon( 'delete' ) . ' ' . esc_html__( 'Delete', 'sourceweb' ) . '</button></form></td></tr>';
 	}
 	echo '</tbody></table>';
 	echo '<h3 id="sw-tag-form">' . esc_html( '' !== $edit ? __( 'Edit the tag rule', 'sourceweb' ) : __( 'Add a tag rule', 'sourceweb' ) ) . '</h3>';
@@ -1014,7 +1014,7 @@ function sourceweb_scr_workers_form( string $id ): void {
 	echo '</form>';
 	if ( ! $new && $planned ) {
 		sourceweb_scr_form( 'sourceweb_scr_worker_delete', array( 'id' => (string) $w['id'] ) );
-		echo '<p><button type="submit" class="button button-link-delete" onclick="return confirm(' . esc_attr( (string) wp_json_encode( __( 'Delete this planned worker?', 'sourceweb' ) ) ) . ');">' . esc_html__( 'Delete this planned worker', 'sourceweb' ) . '</button></p></form>';
+		echo '<p><button type="submit" class="button button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Delete this planned worker?', 'sourceweb' ) . '">' . esc_html__( 'Delete this planned worker', 'sourceweb' ) . '</button></p></form>';
 	}
 	echo '<p class="description">' . esc_html__( 'Which AI keys a worker may use is set on AI models.', 'sourceweb' ) . '</p>';
 }

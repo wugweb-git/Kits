@@ -542,7 +542,7 @@ function sourceweb_scr_screen_review(): void {
 	if ( $res['count'] > 0 ) {
 		sourceweb_scr_form( 'sourceweb_scr_review_all', array( 'sw_type' => $type, 'sw_count' => (int) $res['count'] ) );
 		/* translators: %d: number of items. */
-		echo '<p><button type="submit" class="button" onclick="return confirm(' . esc_attr( (string) wp_json_encode( sprintf( __( 'Publish all %d items in this view?', 'sourceweb' ), (int) $res['count'] ) ) ) . ');">' . esc_html( sprintf( __( 'Publish all %d in this view', 'sourceweb' ), (int) $res['count'] ) ) . '</button></p></form>';
+		echo '<p><button type="submit" class="button" data-sourceweb-confirm="' . esc_attr( sprintf( __( 'Publish all %d items in this view?', 'sourceweb' ), (int) $res['count'] ) ) . '">' . esc_html( sprintf( __( 'Publish all %d in this view', 'sourceweb' ), (int) $res['count'] ) ) . '</button></p></form>';
 	}
 	if ( has_action( 'sourceweb_review_intake' ) ) {
 		do_action( 'sourceweb_review_intake' ); // other plugins' intake forms (add an item by its link)

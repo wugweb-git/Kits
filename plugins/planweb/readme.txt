@@ -68,6 +68,10 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 3. Settings, Connected services: FluentCRM, social posts and the outside tools the team uses by hand.
 4. The Add an entry form, with date, time, title, note, type, channels, owner, status, repeat and link.
 
+== Credits ==
+
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+
 == Changelog ==
 
 = Unreleased =

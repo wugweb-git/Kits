@@ -356,7 +356,7 @@ function rankweb_redirect_list_render(): void {
 		echo '<td class="rankweb-rl-actions">';
 		echo '<button type="submit" class="button" name="row_action" value="edit:' . esc_attr( (string) $id ) . '">' . esc_html__( 'Edit', 'rankweb' ) . '</button>';
 		echo '<button type="submit" class="button" name="row_action" value="' . ( $on ? 'disable' : 'enable' ) . ':' . esc_attr( (string) $id ) . '">' . esc_html( $on ? __( 'Switch off', 'rankweb' ) : __( 'Switch on', 'rankweb' ) ) . '</button>';
-		echo '<button type="submit" class="button" name="row_action" value="delete:' . esc_attr( (string) $id ) . '" onclick="return confirm(this.getAttribute(\'data-confirm\'))" data-confirm="' . esc_attr__( 'Delete this redirect?', 'rankweb' ) . '">' . esc_html__( 'Delete', 'rankweb' ) . '</button>';
+		echo '<button type="submit" class="button" name="row_action" value="delete:' . esc_attr( (string) $id ) . '" data-rankweb-confirm="' . esc_attr__( 'Delete this redirect?', 'rankweb' ) . '">' . esc_html__( 'Delete', 'rankweb' ) . '</button>';
 		echo '</td></tr>';
 	}
 	echo '</tbody></table></div></form>';

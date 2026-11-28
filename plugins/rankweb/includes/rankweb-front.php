@@ -25,6 +25,7 @@ if ( ! function_exists( 'rankweb_front_style' ) ) {
 			wp_register_style( 'rankweb-front', defined( 'RANKWEB_FILE' ) ? plugins_url( 'assets/css/rankweb-front.css', RANKWEB_FILE ) : '', array(), $ver );
 		}
 		wp_enqueue_style( 'rankweb-front' );
+		wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', defined( 'RANKWEB_FILE' ) ? RANKWEB_FILE : '' ), array(), $ver, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 }
 

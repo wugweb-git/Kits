@@ -280,7 +280,7 @@ function insightweb_si_source_notices(): void {
 		} elseif ( $err ) {
 			/* translators: 1: source, 2: the problem, 3: date of the data still shown. */
 			$msg = sprintf( __( '%1$s: %2$s The figures shown are from %3$s.', 'insightweb' ), $s['label'], $err, $ok ? wp_date( 'j M, H:i', $ok ) : __( 'no earlier run', 'insightweb' ) );
-			wp_admin_notice( '<span class="dashicons dashicons-warning" aria-hidden="true"></span> ' . esc_html( $msg ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
+			wp_admin_notice( insightweb_icon( 'warning' ) . ' ' . esc_html( $msg ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
 		} elseif ( $ok && in_array( $r['info']['status'] ?? '', array( 'baseline', 'no rows' ), true ) ) {
 			$msg = 'baseline' === $r['info']['status']
 				/* translators: 1: source, 2: date and time. */
@@ -290,7 +290,7 @@ function insightweb_si_source_notices(): void {
 			wp_admin_notice( esc_html( sprintf( $msg, $s['label'], wp_date( 'j M, H:i', $ok ) ) ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 		} elseif ( $ok && insightweb_si_stale( $src ) ) {
 			/* translators: %s: source. */
-			wp_admin_notice( '<span class="dashicons dashicons-clock" aria-hidden="true"></span> ' . esc_html( sprintf( __( '%s has not updated on schedule.', 'insightweb' ), $s['label'] ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
+			wp_admin_notice( insightweb_icon( 'clock' ) . ' ' . esc_html( sprintf( __( '%s has not updated on schedule.', 'insightweb' ), $s['label'] ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 		}
 		if ( ! empty( $r['info']['truncated'] ) ) {
 			$days = implode( ', ', array_keys( (array) $r['info']['truncated'] ) );

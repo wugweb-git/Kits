@@ -464,7 +464,7 @@ sourceweb_t( false === strpos( $uiq, "'rejected'   => __(" ) && false === strpos
 $front = (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/sourceweb-front.css' );
 $attr  = (string) file_get_contents( $inc . 'enhance/attribution.php' );
 sourceweb_t( 1 === preg_match( '/\bkit-|--kit-/', $attr . (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' ) . $front ) ? false : true, 'front end: no kit- class or --kit- variable in the plugin\'s markup or its stylesheet (no theme dependency)' );
-sourceweb_t( false !== strpos( $front, '--sourceweb-text: #' ) && 0 === preg_match( '/var\(--(?!sourceweb-)/', $front ), 'front stylesheet: its own --sourceweb-* variables with hard defaults, no other variable' );
+sourceweb_t( false !== strpos( $front, '--sourceweb-ink: #' ) && 0 === preg_match( '/var\(--(?!sourceweb-)/', $front ), 'front stylesheet: its own --sourceweb-* variables with hard defaults, no other variable' );
 foreach ( array( 'sourceweb-src', 'sourceweb-src--link', 'sourceweb-src-icon', 'sourceweb-src-icon--letter', 'sourceweb-src-name', 'sourceweb-card-time', 'sourceweb-rel-time' ) as $cls ) {
 	sourceweb_t( false !== strpos( $front, '.' . $cls ) && false !== strpos( $attr, $cls ), "front: class $cls is printed and styled by the plugin's stylesheet" );
 }

@@ -37,7 +37,7 @@ function insightweb_dash_cards( array $cards ): string {
 		}
 		if ( in_array( $c['tone'] ?? '', array( 'warn', 'error' ), true ) ) {
 			// A tone is said in words and an icon as well as colour.
-			$out .= '<span class="insightweb-dash-tone insightweb-dash-tone--' . esc_attr( $c['tone'] ) . '"><span class="dashicons dashicons-' . ( 'error' === $c['tone'] ? 'dismiss' : 'warning' ) . '" aria-hidden="true"></span> ' . esc_html( 'error' === $c['tone'] ? __( 'Not working', 'insightweb' ) : __( 'Needs attention', 'insightweb' ) ) . '</span>';
+			$out .= '<span class="insightweb-dash-tone insightweb-dash-tone--' . esc_attr( $c['tone'] ) . '">' . insightweb_icon( 'error' === $c['tone'] ? 'error' : 'warning' ) . ' ' . esc_html( 'error' === $c['tone'] ? __( 'Not working', 'insightweb' ) : __( 'Needs attention', 'insightweb' ) ) . '</span>';
 		}
 		if ( isset( $c['delta'] ) && is_numeric( $c['delta'] ) ) {
 			$d    = (float) $c['delta'];
@@ -114,44 +114,47 @@ function insightweb_dash_bars( array $values, string $label, bool $table = false
  * @return string CSS.
  */
 function insightweb_dash_css(): string {
-	$box = '#insightweb_dashboard';
+	$box  = '#insightweb_dashboard';
+	$root = $box . ',.insightweb-dash-cards,.insightweb-dash-chart,.insightweb-dash-heading';
 	return implode(
 		"\n",
 		array(
-			'.insightweb-dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}',
-			'.insightweb-dash-card{min-width:0;margin:0;padding:14px 14px 12px;border:1px solid #e6e6e6;border-radius:12px;background:#fafafa;display:flex;flex-direction:column;gap:4px}',
-			'.insightweb-dash-label{color:#6b6b6b;font-size:12px;font-weight:500;letter-spacing:.02em;overflow-wrap:anywhere}',
-			'.insightweb-dash-value{color:#0a0a0a;font-size:22px;font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}',
+			// Tokens, declared once; every rule below reads them.
+			$root . '{--insightweb-ink:#1a1a1a;--insightweb-mute:#52575c;--insightweb-line:#d0d0d0;--insightweb-line-soft:#ececec;--insightweb-soft:#f6f6f6;--insightweb-surface:#fff;--insightweb-r-card:16px;--insightweb-r-btn:8px;--insightweb-s1:4px;--insightweb-s2:8px;--insightweb-s3:12px;--insightweb-s4:16px;--insightweb-fs-xs:12px;--insightweb-fs-s:13px;--insightweb-fs-m:14px;--insightweb-fs-xl:22px;--insightweb-warning-ink:#6a4300;--insightweb-error-ink:#9f1f1c}',
+			'.insightweb-dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));gap:var(--insightweb-s3);margin:0 0 var(--insightweb-s4);padding:0;list-style:none}',
+			'.insightweb-dash-card{min-width:0;margin:0;padding:var(--insightweb-s3);border:1px solid var(--insightweb-line);border-radius:var(--insightweb-r-card);background:var(--insightweb-surface);display:flex;flex-direction:column;gap:var(--insightweb-s1)}',
+			'.insightweb-dash-label{color:var(--insightweb-mute);font-size:var(--insightweb-fs-xs);font-weight:500;overflow-wrap:anywhere}',
+			'.insightweb-dash-value{color:var(--insightweb-ink);font-size:var(--insightweb-fs-xl);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}',
 			'.insightweb-dash-value a{color:inherit;text-decoration:none}',
-			'.insightweb-dash-value a:hover,.insightweb-dash-value a:focus{text-decoration:underline}',
-			'.insightweb-dash-sub{color:#6b6b6b;font-size:12px}',
-			'.insightweb-dash-tone{font-size:12px;font-weight:600}',
-			'.insightweb-dash-tone .dashicons{font-size:14px;width:14px;height:14px;vertical-align:text-bottom}',
-			'.insightweb-dash-tone--warn{color:#0a0a0a}',
-			'.insightweb-dash-tone--error{color:#0a0a0a}',
-			'.insightweb-dash-delta{font-size:12px;color:#6b6b6b}',
-			'.insightweb-dash-delta--up{color:#0a0a0a}',
-			'.insightweb-dash-delta--down{color:#0a0a0a}',
-			'.insightweb-dash-chart{margin:0 0 14px}',
-			'.insightweb-dash-chart svg{display:block;width:100%;height:auto;max-height:120px;fill:#0a0a0a;overflow:visible}',
-			'.insightweb-dash-chart line{stroke:#e6e6e6;stroke-width:1}',
-			'.insightweb-dash-chart text{fill:#6b6b6b;font-size:10px}',
-			'.insightweb-dash-chart figcaption{margin-top:4px}',
-			'.insightweb-dash-heading{margin:0 0 8px;font-size:13px;font-weight:700;color:#0a0a0a}',
-			$box . '{border:1px solid #e6e6e6;border-radius:14px;box-shadow:none;background:#fff;overflow:hidden}',
-			$box . ' .postbox-header{border-bottom:1px solid #efefef}',
-			$box . ' .postbox-header .hndle{font-size:14px;font-weight:700;color:#0a0a0a;letter-spacing:-.01em;padding:12px 16px}',
-			$box . ' .inside{margin:0;padding:16px;color:#2b2b2b}',
-			$box . ' a{color:#0a0a0a;text-decoration:underline;text-underline-offset:2px}',
-			$box . ' a:hover,' . $box . ' a:focus{color:#000;text-decoration-thickness:2px}',
+			'.insightweb-dash-value a:hover{text-decoration:underline}',
+			'.insightweb-dash-value a:focus-visible,' . $box . ' a:focus-visible{outline:2px solid var(--insightweb-ink);outline-offset:2px}',
+			'.insightweb-dash-sub{color:var(--insightweb-mute);font-size:var(--insightweb-fs-xs)}',
+			'.insightweb-dash-tone{font-size:var(--insightweb-fs-xs);font-weight:600}',
+			'.insightweb-ico{display:inline-block;flex:none;width:1em;height:1em;vertical-align:-.125em}',
+			'.insightweb-dash-tone--warn{color:var(--insightweb-warning-ink)}',
+			'.insightweb-dash-tone--error{color:var(--insightweb-error-ink)}',
+			'.insightweb-dash-delta{font-size:var(--insightweb-fs-xs);color:var(--insightweb-mute)}',
+			'.insightweb-dash-delta--up,.insightweb-dash-delta--down{color:var(--insightweb-ink)}',
+			'.insightweb-dash-chart{margin:0 0 var(--insightweb-s3)}',
+			'.insightweb-dash-chart svg{display:block;width:100%;height:auto;max-height:120px;fill:var(--insightweb-ink);overflow:visible}',
+			'.insightweb-dash-chart line{stroke:var(--insightweb-line);stroke-width:1}',
+			'.insightweb-dash-chart text{fill:var(--insightweb-mute);font-size:10px}',
+			'.insightweb-dash-chart figcaption{margin-top:var(--insightweb-s1)}',
+			'.insightweb-dash-heading{margin:0 0 var(--insightweb-s2);font-size:var(--insightweb-fs-s);font-weight:600;color:var(--insightweb-ink)}',
+			$box . '{border:1px solid var(--insightweb-line);border-radius:var(--insightweb-r-card);box-shadow:none;background:var(--insightweb-surface);overflow:hidden}',
+			$box . ' .postbox-header{border-bottom:1px solid var(--insightweb-line-soft)}',
+			$box . ' .postbox-header .hndle{font-size:var(--insightweb-fs-m);font-weight:600;color:var(--insightweb-ink);padding:var(--insightweb-s3) var(--insightweb-s4)}',
+			$box . ' .inside{margin:0;padding:var(--insightweb-s4);color:var(--insightweb-ink)}',
+			$box . ' a{color:var(--insightweb-ink);text-decoration:underline;text-underline-offset:2px}',
+			$box . ' a:hover{text-decoration-thickness:2px}',
 			$box . ' .insightweb-dash-value a,' . $box . ' .insightweb-dash-value a:hover{text-decoration:none}',
 			$box . ' table.widefat{border:0;box-shadow:none;background:transparent}',
-			$box . ' table.widefat th{color:#6b6b6b;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid #e6e6e6;padding:8px 4px}',
-			$box . ' table.widefat td{padding:9px 4px;border-bottom:1px solid #f1f1f1}',
+			$box . ' table.widefat th{color:var(--insightweb-mute);font-size:var(--insightweb-fs-xs);font-weight:600;border-bottom:1px solid var(--insightweb-line);padding:var(--insightweb-s2) var(--insightweb-s1)}',
+			$box . ' table.widefat td{padding:var(--insightweb-s2) var(--insightweb-s1);border-bottom:1px solid var(--insightweb-line-soft);font-variant-numeric:tabular-nums}',
 			$box . ' table.widefat tr:last-child td{border-bottom:0}',
 			$box . ' table.widefat.striped>tbody>:nth-child(odd){background:transparent}',
-			$box . ' details>summary{cursor:pointer;font-weight:600;color:#0a0a0a;margin:0 0 8px}',
-			$box . ' .description{color:#6b6b6b}',
+			$box . ' details>summary{cursor:pointer;font-weight:600;color:var(--insightweb-ink);margin:0 0 var(--insightweb-s2)}',
+			$box . ' .description{color:var(--insightweb-mute)}',
 		)
 	);
 }

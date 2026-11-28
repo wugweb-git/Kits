@@ -1,0 +1,23 @@
+/* DirectoryWeb: mini cards, heading band, view switch and the filter sheet's close button. */
+.directoryweb-ico--type { margin: 0; }
+.directoryweb-dir-icons[hidden] { display: none; }
+.directoryweb-minicard-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--directoryweb-gap); margin: 0; padding: 0; list-style: none; }
+.directoryweb-minicard { display: flex; flex-direction: column; gap: var(--directoryweb-gap-s); padding: 0; overflow: hidden; min-width: 0; }
+.directoryweb-minicard-body { padding: var(--directoryweb-gap); }
+.directoryweb-minicard-title { margin: 0; font-size: var(--directoryweb-fs-m); line-height: 1.3; text-wrap: balance; }
+.directoryweb-minicard-title a { color: inherit; text-decoration: none; }
+.directoryweb-minicard-title a:hover { text-decoration: underline; }
+.directoryweb-minicard-title a:focus-visible { outline: 2px solid var(--directoryweb-focus); outline-offset: 2px; }
+.directoryweb-minicard-meta { margin: 0 0 var(--directoryweb-s1); color: var(--directoryweb-muted); font-size: var(--directoryweb-fs-s); }
+.directoryweb-head-band { box-sizing: border-box; max-width: var(--directoryweb-width); margin: 0 auto var(--directoryweb-space); padding: var(--directoryweb-space) 0; }
+.directoryweb-head-band-main { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap); }
+.directoryweb-section-desc { margin: 0 0 var(--directoryweb-space); max-width: var(--directoryweb-prose); color: var(--directoryweb-muted); }
+.directoryweb-section-search { display: block; margin: 0 0 var(--directoryweb-space); }
+.directoryweb-segment { display: inline-flex; border: var(--directoryweb-border) solid var(--directoryweb-line); border-radius: var(--directoryweb-radius); overflow: hidden; }
+.directoryweb-segment button { min-height: var(--directoryweb-control-h); min-width: var(--directoryweb-control-h); padding: 0 1em; border: 0; background: var(--directoryweb-raised); color: var(--directoryweb-ink); font: inherit; cursor: pointer; touch-action: manipulation; }
+.directoryweb-segment button:hover { background: var(--directoryweb-surface); }
+.directoryweb-segment button:focus-visible { outline: 2px solid var(--directoryweb-focus); outline-offset: -2px; }
+.directoryweb-segment button + button { border-inline-start: var(--directoryweb-border) solid var(--directoryweb-line); }
+.directoryweb-segment button[aria-pressed="true"] { background: var(--directoryweb-accent); color: var(--directoryweb-accent-ink); }
+.directoryweb-dir-sheet-x { min-height: var(--directoryweb-control-h); min-width: var(--directoryweb-control-h); border: 0; background: transparent; color: var(--directoryweb-ink); cursor: pointer; touch-action: manipulation; }
+.directoryweb-dir-sheet-x:focus-visible { outline: 2px solid var(--directoryweb-focus); outline-offset: 2px; }

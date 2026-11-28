@@ -90,6 +90,10 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 4. Internal links, Audit: items with their links in and out, clicks from the home page and the findings for each.
 5. Modules: each RankWeb module with where it is set up, its status and an on or off switch.
 
+== Credits ==
+
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+
 == Changelog ==
 
 = 2.5.4 =

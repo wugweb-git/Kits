@@ -29,6 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // REST permission callback (nonce, application password, capability).
 require_once __DIR__ . '/includes/standalone-fallback.php';
+require_once __DIR__ . '/includes/mailweb-icons.php'; // MailWeb's own icon set and brand marks (generated).
 
 define( 'MAILWEB_VERSION', '3.7.5' );
 define( 'MAILWEB_FILE', __FILE__ );

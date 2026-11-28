@@ -356,8 +356,8 @@ function sourceweb_reset_form( string $section ): void {
 	echo '<input type="hidden" name="action" value="sourceweb_reset_section"><input type="hidden" name="section" value="' . esc_attr( $section ) . '">';
 	wp_nonce_field( 'sourceweb_reset_section_' . $section, '_wpnonce', false );
 	printf(
-		'<p><button type="submit" class="button" onclick="return window.confirm(%1$s);">%2$s</button></p>',
-		esc_attr( (string) wp_json_encode( 'Reset this section to its defaults?' ) ),
+		'<p><button type="submit" class="button" data-sourceweb-confirm="%1$s">%2$s</button></p>',
+		esc_attr( 'Reset this section to its defaults?' ),
 		esc_html( 'Reset this section' )
 	);
 	echo '</form>';
@@ -421,7 +421,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( sourceweb_is_own_screen() ) {
-			wp_enqueue_style( 'sourceweb-admin-ui', plugins_url( 'assets/admin.css', SOURCEWEB_FILE ), array(), SOURCEWEB_VERSION . '-ui1' );
+			wp_enqueue_style( 'sourceweb-admin-ui', plugins_url( 'assets/admin.css', SOURCEWEB_FILE ), array(), SOURCEWEB_VERSION . '-ui2' );
+			wp_enqueue_script( 'sourceweb-ui', plugins_url( 'assets/js/sourceweb-ui.js', SOURCEWEB_FILE ), array(), SOURCEWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

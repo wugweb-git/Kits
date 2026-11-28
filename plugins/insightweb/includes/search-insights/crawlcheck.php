@@ -508,7 +508,7 @@ function insightweb_si_box_crawl(): void {
 		$fakes    = insightweb_si_crawl_refused_fakes( $run );
 		/* translators: 1: date, 2: checks. */
 		$line = sprintf( __( '%1$s, %2$d checks', 'insightweb' ), wp_date( 'j M, H:i', (int) $run['at'] ), count( (array) $run['checks'] ) );
-		echo '<p><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $line ) . ' — ' . ( $problems ? '<span class="dashicons dashicons-warning" aria-hidden="true"></span> ' . esc_html( implode( '; ', array_slice( $problems, 0, 8 ) ) ) : '<span class="dashicons dashicons-yes" aria-hidden="true"></span> ' . esc_html__( 'every agent got every page.', 'insightweb' ) ) . '</p>';
+		echo '<p><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( $line ) . ' — ' . ( $problems ? insightweb_icon( 'warning' ) . ' ' . esc_html( implode( '; ', array_slice( $problems, 0, 8 ) ) ) : insightweb_icon( 'success' ) . ' ' . esc_html__( 'every agent got every page.', 'insightweb' ) ) . '</p>';
 		if ( $fakes ) {
 			/* translators: %d: refused requests. */
 			echo '<p class="description">' . esc_html( sprintf( _n( '%d request with a search or AI crawler\'s name was refused as a fake (expected: the CDN lets the real crawlers in by their own addresses).', '%d requests with a search or AI crawler\'s name were refused as fakes (expected: the CDN lets the real crawlers in by their own addresses).', count( $fakes ), 'insightweb' ), count( $fakes ) ) ) . '</p>';

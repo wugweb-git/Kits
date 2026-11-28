@@ -33,6 +33,7 @@ if ( defined( 'DIRECTORYWEB_LOADED' ) ) {
 }
 
 require_once __DIR__ . '/includes/standalone-fallback.php';
+require_once __DIR__ . '/includes/directoryweb-icons.php'; // DirectoryWeb's own icon set and brand marks (generated).
 
 add_action(
 	'plugins_loaded',

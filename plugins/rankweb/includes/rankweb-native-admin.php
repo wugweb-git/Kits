@@ -289,7 +289,7 @@ function rankweb_native_settings( bool $modules_only ): void {
 		}
 	}
 	echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save changes', 'rankweb' ) . '</button> ';
-	echo '<button type="submit" name="reset" value="1" class="button" onclick="return confirm(\'' . esc_js( __( 'Restore the defaults on this tab?', 'rankweb' ) ) . '\')">' . esc_html__( 'Restore defaults', 'rankweb' ) . '</button></p></form>';
+	echo '<button type="submit" name="reset" value="1" class="button" data-rankweb-confirm="' . esc_attr__( 'Restore the defaults on this tab?', 'rankweb' ) . '">' . esc_html__( 'Restore defaults', 'rankweb' ) . '</button></p></form>';
 }
 
 /** RankWeb's own screens: the shared admin styles load on them alone. */
@@ -307,7 +307,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( rankweb_is_own_screen() ) {
-			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui5' );
+			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui6' );
+			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

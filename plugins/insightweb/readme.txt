@@ -92,6 +92,10 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 5. Pages: each page with its impressions, clicks, average position and the number of keywords it owns.
 6. Backlinks: sites that link to this site, with the linked page, anchor text and number of links.
 
+== Credits ==
+
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+
 == Changelog ==
 
 = Unreleased =

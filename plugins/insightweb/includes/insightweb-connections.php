@@ -771,7 +771,8 @@ function insightweb_conn_html(): string {
 		if ( '' !== $detail ) {
 			$out .= '<span class="iw-conn__detail iw-conn__detail--' . esc_attr( $r['tone'] ) . '">' . esc_html( $detail ) . '</span>';
 		}
-		$out .= '</div><span class="iw-status iw-status--' . esc_attr( $r['tone'] ?: 'none' ) . '">' . esc_html( $r['status'] ) . '</span><div class="iw-conn__actions">';
+		$tone = array( 'ok' => array( 'success', 'success' ), 'warn' => array( 'warning', 'warning' ), 'error' => array( 'error', 'error' ) )[ $r['tone'] ] ?? array( 'neutral', 'info' ); // state in words and an icon as well as colour
+		$out .= '</div><span class="insightweb-status insightweb-status--' . esc_attr( $tone[0] ) . '">' . insightweb_icon( $tone[1] ) . ' ' . esc_html( $r['status'] ) . '</span><div class="iw-conn__actions">';
 		$b    = $r['button'];
 		if ( $b ) {
 			if ( in_array( $b['kind'], array( 'connect', 'disconnect' ), true ) ) {
@@ -786,7 +787,7 @@ function insightweb_conn_html(): string {
 			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '"><button class="button" name="do" value="check">' . esc_html( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ) ) . '</button></form>';
 		}
 		if ( $r['custom'] ) {
-			$out .= '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( (string) preg_replace( '/^custom-/', '', $r['id'] ) ) ) . '">' . esc_html__( 'Edit', 'insightweb' ) . '</a>';
+			$out .= '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( (string) preg_replace( '/^custom-/', '', $r['id'] ) ) ) . '">' . insightweb_icon( 'edit' ) . ' ' . esc_html__( 'Edit', 'insightweb' ) . '</a>';
 			$out .= insightweb_custom_remove_form( (string) preg_replace( '/^custom-/', '', $r['id'] ), '' );
 		}
 		$out .= '</div></li>';
@@ -851,7 +852,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css10' );
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css11' );
+			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css11', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

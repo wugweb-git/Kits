@@ -1,0 +1,27 @@
+/* RankWeb: the FAQ block and the HTML sitemap lists and chips. */
+.rankweb-faq { margin: 2em 0; }
+.rankweb-sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--rankweb-gap); margin: 0 0 var(--rankweb-gap); }
+.rankweb-sec-head h2 { margin: 0; text-wrap: balance; }
+.rankweb-sec-head p { margin: .25em 0 0; color: var(--rankweb-muted); max-width: var(--rankweb-prose); }
+.rankweb-faq-item { border-top: var(--rankweb-border) solid var(--rankweb-line); }
+.rankweb-faq-item:last-child { border-bottom: var(--rankweb-border) solid var(--rankweb-line); }
+.rankweb-faq-q { margin: 0; font-size: var(--rankweb-fs-m); }
+.rankweb-faq-btn {
+	box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--rankweb-gap); width: 100%;
+	min-height: var(--rankweb-control-h); padding: .6em 0; border: 0; background: transparent; color: var(--rankweb-ink);
+	font: inherit; font-weight: var(--rankweb-strong); text-align: start; cursor: pointer; touch-action: manipulation;
+}
+.rankweb-faq-btn::after { content: "+"; flex: none; font-weight: 400; font-size: var(--rankweb-fs-l); line-height: 1; }
+.rankweb-faq-btn[aria-expanded="true"]::after { content: "\2212"; }
+.rankweb-faq-btn:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; }
+.rankweb-faq-a { padding: 0 0 var(--rankweb-gap); max-width: var(--rankweb-prose); }
+.rankweb-faq-a[hidden] { display: none; }
+.rankweb-faq-a p { margin: 0; }
+.rankweb-links { margin: 0 0 var(--rankweb-gap); }
+.rankweb-tags { margin: 0 0 var(--rankweb-gap); }
+.rankweb-chip {
+	display: inline-flex; align-items: center; min-height: var(--rankweb-control-h); padding: 0 1em;
+	border: var(--rankweb-border) solid var(--rankweb-line); border-radius: var(--rankweb-radius-chip); background: var(--rankweb-surface); color: var(--rankweb-ink); text-decoration: none; touch-action: manipulation;
+}
+.rankweb-chip:hover { border-color: var(--rankweb-ink); background: var(--rankweb-raised); }
+.rankweb-chip:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; }

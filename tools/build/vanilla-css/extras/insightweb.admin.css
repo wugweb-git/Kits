@@ -1,0 +1,114 @@
+/* InsightWeb screens. */
+
+/*
+ * Target size (WCAG 2.5.8, minimum 24 x 24 CSS px; UX audit 28 Nov 2026, item 16): the text links InsightWeb draws
+ * itself (the Priorities box counts such as "P1: 0")
+ * get a 24 px hit area without changing how they look in a line of text.
+ */
+.insightweb-prio-list a {
+	display: inline-block;
+	box-sizing: border-box;
+	min-width: 24px;
+	min-height: 24px;
+	padding: 2px 4px;
+	line-height: 20px;
+}
+
+/* Connections, Keys tests and the Schedule table (Settings). White, grey and black; one row per service. */
+.iw-conn-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--pw-line); border-radius: 8px; background: var(--pw-surface); }
+.iw-conn { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 8px 14px; align-items: center; padding: 14px 16px; margin: 0; border-top: 1px solid var(--pw-line); }
+.iw-conn:first-child { border-top: 0; }
+.iw-conn__icon { width: 36px; height: 36px; display: block; border-radius: 8px; }
+.iw-conn__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.iw-conn__name { color: var(--pw-ink); font-size: 14px; }
+.iw-conn__meta, .iw-conn__detail { color: var(--pw-mute); font-size: 12px; line-height: 1.4; }
+.iw-conn__detail--error { color: var(--pw-error-ink); }
+.iw-conn__detail--warn { color: var(--pw-warning-ink); }
+.iw-conn__detail--ok { color: var(--pw-ink); }
+.iw-conn__actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.iw-keytest { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 0 12px; }
+.iw-keytest__by { color: var(--pw-mute); font-size: 12px; }
+.iw-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--pw-line); border-radius: 8px; background: var(--pw-surface); }
+.iw-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.iw-table th, .iw-table td { padding: 8px 12px; text-align: left; border-top: 1px solid var(--pw-line-soft); white-space: nowrap; vertical-align: middle; }
+.iw-table thead th { border-top: 0; background: var(--pw-soft); color: var(--pw-ink); font-weight: 600; }
+.iw-table__group th { background: var(--pw-surface); color: var(--pw-ink); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 700px) {
+	.iw-conn { grid-template-columns: 36px minmax(0, 1fr); }
+	.iw-conn .insightweb-status, .iw-conn__actions { grid-column: 2; justify-self: start; }
+}
+.iw-conn-head { margin: 0 0 12px; }
+.iw-confirm { font-size: 12px; color: var(--pw-ink); }
+.iw-form { display: grid; gap: 12px; max-width: 520px; margin: 0 0 16px; padding: 16px; border: 1px solid var(--pw-line); border-radius: 8px; background: var(--pw-surface); }
+.iw-form label { display: grid; gap: 4px; font-size: 13px; color: var(--pw-ink); }
+.iw-form input[type="text"], .iw-form input[type="password"], .iw-form input[type="url"], .iw-form select { width: 100%; }
+.iw-form__help { margin: 0; color: var(--pw-mute); font-size: 12px; }
+.iw-form__actions { display: flex; gap: 8px; }
+.iw-icons { display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; }
+.iw-icons legend { font-size: 13px; margin-bottom: 4px; }
+.iw-icons label { display: block; padding: 4px; border: 1px solid var(--pw-line); border-radius: 8px; cursor: pointer; }
+.iw-icons label.is-on { border-color: var(--pw-ink); box-shadow: 0 0 0 1px var(--pw-ink); }
+.iw-icons label { position: relative; }
+.iw-icons input { position: absolute; opacity: 0; pointer-events: none; }
+.iw-icons label:has(input:checked) { border-color: var(--pw-ink); box-shadow: 0 0 0 1px var(--pw-ink); }
+.iw-icons label:has(input:focus-visible) { outline: 2px solid var(--pw-ink); outline-offset: 2px; }
+.iw-add { margin: 12px 0 0; }
+.iw-add > summary { display: inline-block; cursor: pointer; list-style: none; }
+.iw-add > summary::-webkit-details-marker { display: none; }
+.iw-add[open] > summary { margin-bottom: 12px; }
+.iw-masked { white-space: nowrap; }
+.iw-counters { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+.iw-counter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; background: var(--pw-surface); border: 1px solid var(--pw-line); border-radius: 8px; }
+.iw-counter__value { font-size: 18px; line-height: 1; color: var(--pw-ink); min-width: 28px; }
+.iw-counter__body { display: flex; flex-direction: column; min-width: 0; }
+.iw-counter__label { font-size: 13px; font-weight: 600; color: var(--pw-ink); }
+.iw-counter__purpose { font-size: 12px; color: var(--pw-mute); }
+@media (max-width: 700px) { .iw-counter { grid-template-columns: auto minmax(0, 1fr); } .iw-counter .button, .iw-counter button { grid-column: 1 / -1; justify-self: start; } }
+
+/* Narrow screens: list tables scroll sideways inside the page instead of stacking cell by cell (owner, 28 Nov 2026). */
+@media (max-width: 782px) {
+	.toplevel_page_insightweb .wp-list-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+	.toplevel_page_insightweb .wp-list-table thead { display: table-header-group; }
+	.toplevel_page_insightweb .wp-list-table tbody { display: table-row-group; }
+	.toplevel_page_insightweb .wp-list-table tr { display: table-row; }
+	.toplevel_page_insightweb .wp-list-table th,
+	.toplevel_page_insightweb .wp-list-table td,
+	.toplevel_page_insightweb .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell !important; white-space: nowrap; width: auto; }
+	.toplevel_page_insightweb .wp-list-table td::before,
+	.toplevel_page_insightweb .wp-list-table .toggle-row { display: none !important; }
+	.toplevel_page_insightweb .wp-list-table .check-column { width: 2.2em; }
+	.toplevel_page_insightweb .wp-list-table .column-primary { padding-right: 12px; }
+	.toplevel_page_insightweb .wp-list-table .is-expanded td { display: table-cell !important; }
+}
+.iw-chips { margin: 12px 0; }
+.iw-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 16px; }
+.iw-kpi { background: var(--pw-surface); border: 1px solid var(--pw-line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.iw-kpi__label { font-size: 12px; color: var(--pw-mute); }
+.iw-kpi__value { font-size: 22px; line-height: 1.2; color: var(--pw-ink); }
+.iw-kpi__delta { font-size: 12px; color: var(--pw-ink); }
+.iw-chart { width: 100%; height: 120px; display: block; }
+.iw-stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.iw-stat { background: var(--pw-soft); border: 1px solid var(--pw-line); border-radius: 8px; padding: 8px 14px; display: flex; flex-direction: column; }
+.iw-stat strong { font-size: 20px; color: var(--pw-ink); }
+.iw-stat span { font-size: 12px; color: var(--pw-mute); }
+.toplevel_page_insightweb .postbox .iw-counter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; }
+
+/* A table inside a Settings row keeps its columns on a narrow screen (WordPress stacks every .form-table cell at 782px). */
+.form-table .iw-table, .form-table table.widefat { display: table; }
+.form-table .iw-table thead, .form-table table.widefat thead { display: table-header-group; }
+.form-table .iw-table tbody, .form-table table.widefat tbody { display: table-row-group; }
+.form-table .iw-table tr, .form-table table.widefat tr { display: table-row; }
+.form-table .iw-table th, .form-table .iw-table td, .form-table table.widefat th, .form-table table.widefat td { display: table-cell; width: auto; padding: 8px 12px; box-sizing: border-box; }
+
+.iw-empty { color: var(--pw-mute); margin: var(--pw-s2) 0; padding: var(--pw-s4); border: var(--pw-bw) dashed var(--pw-line); border-radius: var(--pw-r-card); }
+.iw-chips .button.disabled { pointer-events: none; opacity: .6; }
+
+/* The keyword and other list tables: columns keep their width and the table scrolls sideways instead of wrapping letter by letter. */
+.toplevel_page_insightweb .wp-list-table { display: block; overflow-x: auto; table-layout: auto; width: 100%; }
+.toplevel_page_insightweb .wp-list-table thead, .toplevel_page_insightweb .wp-list-table tbody, .toplevel_page_insightweb .wp-list-table tfoot { display: table; width: 100%; min-width: 1100px; table-layout: auto; }
+.toplevel_page_insightweb .wp-list-table th, .toplevel_page_insightweb .wp-list-table td { white-space: nowrap; }
+.toplevel_page_insightweb .wp-list-table td.column-keyword, .toplevel_page_insightweb .wp-list-table td.column-page { white-space: normal; min-width: 220px; }
+.toplevel_page_insightweb .wp-list-table tr.no-items td { white-space: normal; }
+
+body.pw-ui .iw-box { background: var(--pw-surface); border: var(--pw-bw) solid var(--pw-line); border-radius: var(--pw-r-card); box-shadow: none; }
+body.pw-ui .wp-list-table tr.no-items td { max-width: 720px; }

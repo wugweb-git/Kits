@@ -195,7 +195,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			$out .= ' — <span class="post-state"><span class="dashicons dashicons-flag" aria-hidden="true"></span> ' . esc_html( sprintf( __( 'Page quality (%s)', 'insightweb' ), implode( ', ', $why ) ) ) . '</span>';
 		}
 		$actions = array(
-			'note' => '<a href="' . esc_url( add_query_arg( 'note', rawurlencode( $item['path'] ), insightweb_si_url( 'pages' ) ) ) . '">' . esc_html__( 'Add Clarity note', 'insightweb' ) . '</a>',
+			'note' => '<a href="' . esc_url( add_query_arg( 'note', rawurlencode( $item['path'] ), insightweb_si_url( 'pages' ) ) ) . '">' . insightweb_icon( 'add' ) . ' ' . esc_html__( 'Add Clarity note', 'insightweb' ) . '</a>',
 		);
 		return $out . $this->row_actions( $actions );
 	}
@@ -334,7 +334,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			return esc_html__( 'Not checked yet', 'insightweb' );
 		}
 		$word = $item['index'] ? __( 'Indexed', 'insightweb' ) : __( 'Not indexed', 'insightweb' );
-		$out  = '<span class="dashicons dashicons-' . ( $item['index'] ? 'yes-alt' : 'warning' ) . '" aria-hidden="true"></span> ' . esc_html( $word );
+		$out  = insightweb_icon( $item['index'] ? 'success' : 'warning' ) . ' ' . esc_html( $word );
 		if ( ! $item['index'] && '' !== (string) ( $item['index_t'] ?? '' ) ) {
 			$out .= '<br><span class="description">' . esc_html( (string) $item['index_t'] ) . '</span>';
 		}

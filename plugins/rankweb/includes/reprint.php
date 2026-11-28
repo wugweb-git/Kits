@@ -209,7 +209,10 @@ add_filter(
 		/* translators: %s: formatted publication date */
 		$date_str    = ! empty( $orig_date ) ? ' ' . sprintf( esc_html__( 'on %s', 'rankweb' ), esc_html( wp_date( get_option( 'date_format' ), strtotime( $orig_date ) ) ) ) : '';
 
-		$badge = '<div class="rankweb-reprint-badge" style="margin-top:24px;padding:12px 16px;background:#f8fafc;border-left:4px solid #3b82f6;border-radius:4px;font-size:14px;color:#475569;">'
+		if ( function_exists( 'rankweb_front_style' ) ) {
+			rankweb_front_style(); // the badge is styled by the plugin's own stylesheet
+		}
+		$badge = '<div class="rankweb-reprint-badge">'
 			/* translators: 1: original source name or link, 2: original publication date */
 			. '<em>' . sprintf( wp_kses_post( __( 'This article was originally published by %1$s%2$s and is republished here with attribution.', 'rankweb' ) ), $source_link, $date_str ) . '</em>'
 			. '</div>';

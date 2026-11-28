@@ -38,6 +38,7 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) { // already set by the bootstrap on the re
 	define( 'INSIGHTWEB_DIR', plugin_dir_path( __FILE__ ) );
 }
 
+require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // InsightWeb's own icon set and brand marks (generated).
 require_once INSIGHTWEB_DIR . 'includes/keywords.php'; // the keyword table SourceWeb shares; needs no other plugin
 require_once INSIGHTWEB_DIR . 'includes/sourceweb-handshake.php'; // answers other plugins' search data filters (optional; hooks filter names only)
 require_once INSIGHTWEB_DIR . 'includes/insightweb-caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).

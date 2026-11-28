@@ -222,7 +222,7 @@ function directoryweb_claim_finder() {
 					. '</div>'
 					. '</div>'
 					. '<div class="directoryweb-claim-card-action">'
-					. '<a href="' . $claim_url . '" class="directoryweb-btn directoryweb-btn--sm directoryweb-btn--primary directoryweb-claim-btn">Claim this listing &rarr;</a>'
+					. '<a href="' . $claim_url . '" class="directoryweb-btn directoryweb-btn--sm directoryweb-btn--primary directoryweb-claim-btn">Claim this listing</a>'
 					. '</div>'
 					. '</article>';
 			}
@@ -232,7 +232,7 @@ function directoryweb_claim_finder() {
 				. '<div class="directoryweb-claim-empty-icon">' . directoryweb_icon( 'search' ) . '</div>'
 				. '<h3 class="directoryweb-claim-empty-title">No listings match “' . esc_html( $q ) . '”</h3>'
 				. '<p class="directoryweb-claim-empty-desc">If your organisation is newly founded or not yet present in our national directory, you can submit your details to be added.</p>'
-				. '<a class="directoryweb-btn directoryweb-btn--secondary" href="' . esc_url( home_url( '/contact/?about=listing' ) ) . '">Add your organisation &rarr;</a>'
+				. '<a class="directoryweb-btn directoryweb-btn--secondary" href="' . esc_url( home_url( '/contact/?about=listing' ) ) . '">Add your organisation</a>'
 				. '</div>';
 		}
 	} else {

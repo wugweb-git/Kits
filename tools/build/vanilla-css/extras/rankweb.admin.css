@@ -1,0 +1,12 @@
+/* RankWeb: eleven tabs wrap to a second row instead of being cut off; number cards are white; plain tables are cards. */
+body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; gap: var(--pw-s1) 18px; }
+body.pw-ui .rankweb-dash-card { background: var(--pw-surface); border: var(--pw-bw) solid var(--pw-line); border-radius: var(--pw-r-card); }
+body.pw-ui table.widefat.striped > tbody > :nth-child(odd) { background: var(--pw-surface); }
+body.pw-ui table.widefat tr:first-child td, body.pw-ui table.widefat tr:first-child th { border-top: 0; }
+body.pw-ui table.widefat a { color: var(--pw-ink); font-weight: 600; text-decoration: none; }
+body.pw-ui table.widefat a:hover { text-decoration: underline; }
+body.pw-ui .wp-list-table td.column-source, body.pw-ui .wp-list-table td.column-destination, body.pw-ui .wp-list-table td.column-type, body.pw-ui .wp-list-table td.column-match, body.pw-ui .wp-list-table td.column-hits { white-space: nowrap; }
+body.pw-ui .bulkactions select, body.pw-ui .tablenav select { min-width: 120px; }
+body.pw-ui .rankweb-rl-url { white-space: nowrap; }
+body.pw-ui .rankweb-rl-scroll { overflow-x: auto; }
+body.pw-ui .rankweb-rl-scroll table.widefat { min-width: 720px; }

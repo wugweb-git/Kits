@@ -1,0 +1,3 @@
+/* DirectoryWeb: classes printed on its screens. */
+body.pw-ui .directoryweb-more { max-width: var(--pw-w-page); }
+body.pw-ui .directoryweb-fields-group { margin: 0 0 var(--pw-s4); }

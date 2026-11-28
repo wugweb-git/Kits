@@ -148,6 +148,10 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 4. Email Logs: recent messages with time, recipient, subject, delivery status and the route they were sent through.
 5. A website form message open in the Inbox, with the sender's fields and Reply, Mark unread and Move to Trash.
 
+== Credits ==
+
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+
 == Changelog ==
 
 = Unreleased =

@@ -114,7 +114,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( planweb_is_own_screen() ) {
-			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui1' );
+			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui2' );
+			wp_enqueue_script( 'planweb-ui', plugins_url( 'assets/js/planweb-ui.js', PLANWEB_FILE ), array(), PLANWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

@@ -438,7 +438,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( directoryweb_is_own_screen() ) {
-			wp_enqueue_style( 'directoryweb-admin-ui', plugins_url( 'assets/css/directoryweb-admin.css', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION . '-ui1' );
+			wp_enqueue_style( 'directoryweb-admin-ui', plugins_url( 'assets/admin.css', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION . '-ui2' );
+			wp_enqueue_script( 'directoryweb-ui', plugins_url( 'assets/js/directoryweb-ui.js', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

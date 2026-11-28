@@ -63,7 +63,8 @@ function sourceweb_front_style(): void {
 	if ( ! wp_style_is( 'sourceweb-front', 'registered' ) ) {
 		wp_register_style( 'sourceweb-front', plugins_url( 'assets/css/sourceweb-front.css', SOURCEWEB_FILE ), array(), defined( 'SOURCEWEB_VERSION' ) ? SOURCEWEB_VERSION : false );
 	}
-	wp_enqueue_style( 'sourceweb-front' ); // enqueued while the page is drawn, it prints with the footer styles
+	wp_enqueue_style( 'sourceweb-front' );
+	wp_enqueue_script( 'sourceweb-ui', plugins_url( 'assets/js/sourceweb-ui.js', SOURCEWEB_FILE ), array(), defined( 'SOURCEWEB_VERSION' ) ? SOURCEWEB_VERSION : false, array( 'in_footer' => true, 'strategy' => 'defer' ) ); // enqueued while the page is drawn, it prints with the footer styles
 }
 
 /**
@@ -83,6 +84,7 @@ function sourceweb_source_row_html( $id, $link = false ) {
 	$mark = $icon
 		? '<img class="sourceweb-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' // the name is printed beside it (sourceweb-src-name), so the icon is decorative
 		: '<span class="sourceweb-src-icon sourceweb-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $name, 0, 1 ) ) ) . '</span>';
+	$mark = sourceweb_brand_icon( (string) $host, 'source', $mark, $name ); // the source's own icon first, else the letter chip; a site can supply a logo through the sourceweb_brand_icon filter
 	$url  = (string) sourceweb_source_meta( $id, 'url' );
 	$text = '<span class="sourceweb-src-name">' . esc_html( $name ) . '</span>';
 	if ( $link && $url ) {

@@ -92,6 +92,10 @@ By default, deleting the plugin removes nothing: listings, places, claims, setti
 4. The Claims list, showing claims sent through the claim form with status filters, claimant, contact and number of fields changed.
 5. Schema & Fields: every field a listing can hold, with its label, key, type and whether it is required.
 
+== Credits ==
+
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+
 == Changelog ==
 
 = 1.5.4 =

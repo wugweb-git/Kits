@@ -64,6 +64,7 @@ if ( ! defined( 'SOURCEWEB_KW_ROLE_INCLUDE' ) ) {
 }
 
 // Which content type plays which role (news, library, campaign, opportunity, listing, press): the site answers through a filter, never named here.
+require_once __DIR__ . '/includes/sourceweb-icons.php'; // SourceWeb's own icon set and brand marks (generated).
 require_once __DIR__ . '/includes/compat/post-type-roles.php';
 // The market (country, language, time zone) and the lists a site supplies through filters; plain functions, no WordPress needed.
 require_once __DIR__ . '/includes/sources/market.php';

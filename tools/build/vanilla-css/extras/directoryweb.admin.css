@@ -1,0 +1,3 @@
+/* DirectoryWeb has ten tabs: a little tighter than the base. */
+body.pw-ui .nav-tab-wrapper { gap: 0 14px; }
+body.pw-ui .nav-tab-wrapper .nav-tab { font-size: var(--pw-fs-s); }

@@ -66,9 +66,10 @@ function insightweb_si_ref_icon( string $src ): string {
 		$url = $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
 	}
 	if ( '' === $url ) {
-		return '<span class="dashicons dashicons-admin-site-alt3" aria-hidden="true"></span>';
+		// No icon of the source's own: a neutral monogram (or a plain globe for a source that is not a site). A site can supply a logo through the insightweb_brand_icon filter.
+		return insightweb_brand_icon( $host, 'source', '' !== $host ? '' : insightweb_icon( 'globe' ), $host );
 	}
-	return '<img src="' . esc_url( $url ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">';
+	return insightweb_brand_icon( $host, 'source', '<img src="' . esc_url( $url ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' );
 }
 
 /**

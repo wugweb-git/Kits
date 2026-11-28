@@ -679,16 +679,16 @@ add_action(
 		echo '<th>' . esc_html__( 'Clear', 'insightweb' ) . '</th>';
 		echo '</tr></thead><tbody>';
 
-		$status_colors = array(
-			'saved'          => array( '#007017', '#e7f7ed' ),
-			'invalid_key'    => array( '#d63638', '#fcf0f1' ),
-			'quota_exceeded' => array( '#dba617', '#fef7e0' ),
-			'not_configured' => array( '#50575e', '#f0f0f1' ),
+		$status_pill = array( // state in words and an icon as well as colour
+			'saved'          => array( 'success', 'success' ),
+			'invalid_key'    => array( 'error', 'error' ),
+			'quota_exceeded' => array( 'warning', 'warning' ),
+			'not_configured' => array( 'neutral', 'info' ),
 		);
 
 		$last      = get_transient( 'insightweb_keytest_' . get_current_user_id() );
 		$test_note = static function ( string $name ) use ( $last ): string {
-			return is_array( $last ) && ( $last['id'] ?? '' ) === $name ? '<br><strong style="color:' . ( $last['ok'] ? '#111' : '#b32d2e' ) . '">' . esc_html( (string) $last['message'] ) . '</strong>' : '';
+			return is_array( $last ) && ( $last['id'] ?? '' ) === $name ? '<br><strong class="insightweb-status insightweb-status--' . ( $last['ok'] ? 'success' : 'error' ) . '">' . insightweb_icon( $last['ok'] ? 'success' : 'error' ) . ' ' . esc_html( (string) $last['message'] ) . '</strong>' : '';
 		};
 		$hidden   = '';
 		$registry = insightweb_key_registry();
@@ -696,11 +696,11 @@ add_action(
 			$custom = 0 === strpos( $name, 'INSIGHTWEB_CUSTOM_' ) && 0 === strpos( (string) ( $registry[ $name ]['used_by'] ?? '' ), 'custom-' ) ? substr( (string) $registry[ $name ]['used_by'], 7 ) : '';
 			$where  = insightweb_key_where( $name );
 			$diag   = insightweb_check_service_status( $name );
-			$colors = $status_colors[ $diag['status'] ] ?? $status_colors['not_configured'];
+			$pill   = $status_pill[ $diag['status'] ] ?? $status_pill['not_configured'];
 
 			echo '<tr>';
-			echo '<td><strong>' . esc_html( $f[0] ) . '</strong><br><small class="description">' . esc_html( $name ) . '</small>' . $test_note( $name ) . ( '' !== $where && is_callable( insightweb_key_registry()[ $name ]['test'] ?? null ) ? '<br><button class="button" style="margin-top:6px" name="insightweb_test" value="' . esc_attr( $name ) . '" formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">' . esc_html__( 'Test', 'insightweb' ) . '</button>' : '' ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
-			echo '<td><span style="display:inline-block; padding:3px 8px; border-radius:4px; font-weight:600; font-size:12px; color:' . esc_attr( $colors[0] ) . '; background:' . esc_attr( $colors[1] ) . ';">' . esc_html( $diag['label'] ) . '</span></td>';
+			echo '<td><strong>' . esc_html( $f[0] ) . '</strong><br><small class="description">' . esc_html( $name ) . '</small>' . $test_note( $name ) . ( '' !== $where && is_callable( insightweb_key_registry()[ $name ]['test'] ?? null ) ? '<br><button class="button" style="margin-top:6px" name="insightweb_test" value="' . esc_attr( $name ) . '" formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '">' . insightweb_icon( 'play' ) . ' ' . esc_html__( 'Test', 'insightweb' ) . '</button>' : '' ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
+			echo '<td><span class="insightweb-status insightweb-status--' . esc_attr( $pill[0] ) . '">' . insightweb_icon( $pill[1] ) . ' ' . esc_html( $diag['label'] ) . '</span></td>';
 			echo '<td>' . ( '' !== $where ? esc_html( ucfirst( $where ) ) : '–' ) . '</td>';
 			echo '<td>';
 			if ( 'config' === $where ) {
@@ -709,13 +709,13 @@ add_action(
 				if ( '' !== $custom && '' !== $where ) {
 					echo '<code class="iw-masked">' . esc_html( insightweb_custom_mask( insightweb_key( $name ) ) ) . '</code> ';
 				}
-				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="regular-text code" style="width:100%;" placeholder="' . ( '' !== $where ? ( '' !== $custom ? esc_attr__( 'Replace key...', 'insightweb' ) : '•••••••• (saved)' ) : esc_attr__( 'Paste key...', 'insightweb' ) ) . '" autocomplete="new-password">';
+				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="regular-text code" style="width:100%;" placeholder="' . ( '' !== $where ? ( '' !== $custom ? esc_attr__( 'Replace key…', 'insightweb' ) : '•••••••• (saved)' ) : esc_attr__( 'Paste key...', 'insightweb' ) ) . '" autocomplete="new-password">';
 			}
 			echo '</td>';
 			echo '<td style="text-align:center;">';
 			if ( '' !== $custom ) {
 				$hidden .= insightweb_custom_remove_form( $custom, 'iw-rm-' . $custom );
-				echo '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( $custom ) ) . '">' . esc_html__( 'Edit', 'insightweb' ) . '</a> <button class="button" form="iw-rm-' . esc_attr( $custom ) . '">' . esc_html__( 'Remove', 'insightweb' ) . '</button>';
+				echo '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( $custom ) ) . '">' . insightweb_icon( 'edit' ) . ' ' . esc_html__( 'Edit', 'insightweb' ) . '</a> <button class="button" form="iw-rm-' . esc_attr( $custom ) . '">' . insightweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'insightweb' ) . '</button>';
 			} elseif ( 'config' !== $where && '' !== $where ) {
 				echo '<input type="checkbox" name="clear[]" value="' . esc_attr( $name ) . '" title="' . esc_attr__( 'Remove saved key', 'insightweb' ) . '">';
 			} else {

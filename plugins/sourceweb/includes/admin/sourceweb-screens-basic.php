@@ -68,15 +68,19 @@ function sourceweb_scr_basic_sources_screen(): void {
 	}
 	foreach ( $sources as $s ) {
 		$id = (string) ( $s['id'] ?? '' );
-		echo '<tr><td>' . esc_html( (string) ( $s['name'] ?? $id ) ) . '</td>';
+		$host = (string) wp_parse_url( (string) ( $s['url'] ?? '' ), PHP_URL_HOST );
+		$host = preg_replace( '/^www\./', '', strtolower( $host ) );
+		$mark = '' !== $host && function_exists( 'sourceweb_favicon_url' ) && '' !== sourceweb_favicon_url( $host ) ? '<img class="sourceweb-src-icon" src="' . esc_url( sourceweb_favicon_url( $host ) ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' : '';
+		echo '<tr><td><span class="sourceweb-src">' . sourceweb_brand_icon( $host, 'source', $mark, (string) ( $s['name'] ?? $id ) ) . '<span class="sourceweb-src-name">' . esc_html( (string) ( $s['name'] ?? $id ) ) . '</span></span></td>';
 		echo '<td>' . esc_html( (string) ( $s['type'] ?? '' ) ) . '</td>';
 		echo '<td>' . ( ! empty( $s['url'] ) ? '<a href="' . esc_url( (string) $s['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) $s['url'] ) . '</a>' : '–' ) . '</td>';
-		echo '<td>' . esc_html( ! empty( $s['on'] ) ? __( 'On', 'sourceweb' ) : __( 'Off', 'sourceweb' ) ) . '</td><td>';
+		echo '<td><span class="sourceweb-status sourceweb-status--' . ( ! empty( $s['on'] ) ? 'success' : 'neutral' ) . '">' . esc_html( ! empty( $s['on'] ) ? __( 'On', 'sourceweb' ) : __( 'Off', 'sourceweb' ) ) . '</span></td><td>';
 		foreach ( array( 'toggle' => ! empty( $s['on'] ) ? __( 'Turn off', 'sourceweb' ) : __( 'Turn on', 'sourceweb' ), 'remove' => __( 'Remove', 'sourceweb' ) ) as $op => $label ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 			echo '<input type="hidden" name="action" value="sourceweb_scr_source_op"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">';
 			wp_nonce_field( 'sourceweb_scr_source_op' );
-			echo '<button type="submit" class="button button-small' . ( 'remove' === $op ? ' button-link-delete' : '' ) . '">' . esc_html( $label ) . '</button></form> ';
+			$ico = 'remove' === $op ? 'delete' : ( ! empty( $s['on'] ) ? 'pause' : 'play' );
+			echo '<button type="submit" class="button button-small' . ( 'remove' === $op ? ' button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Remove this source?', 'sourceweb' ) : '' ) . '">' . sourceweb_icon( $ico ) . ' ' . esc_html( $label ) . '</button></form> ';
 		}
 		echo '</td></tr>';
 	}
@@ -115,11 +119,11 @@ function sourceweb_scr_basic_ai_screen(): void {
 		}
 		$any   = true;
 		$label = '' !== (string) $r['name'] ? (string) $r['name'] : __( 'No label', 'sourceweb' );
-		echo '<tr><td><code>…' . esc_html( (string) $r['last4'] ) . '</code></td><td>' . esc_html( $label ) . '</td><td>' . esc_html( (string) $r['status'] ) . '</td><td>';
+		echo '<tr><td><code>…' . esc_html( (string) $r['last4'] ) . '</code></td><td><span class="sourceweb-src">' . sourceweb_brand_icon( (string) $r['id'], 'ai', '', $label ) . '<span class="sourceweb-src-name">' . esc_html( $label ) . '</span></span></td><td>' . esc_html( (string) $r['status'] ) . '</td><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="sourceweb_scr_key_remove"><input type="hidden" name="id" value="' . esc_attr( (string) $r['id'] ) . '">';
 		wp_nonce_field( 'sourceweb_scr_key_remove' );
-		echo '<button type="submit" class="button button-small button-link-delete">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form></td></tr>';
+		echo '<button type="submit" class="button button-small button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Remove this key?', 'sourceweb' ) . '">' . sourceweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form></td></tr>';
 	}
 	if ( ! $any ) {
 		echo '<tr><td colspan="4">' . esc_html__( 'No keys saved yet.', 'sourceweb' ) . '</td></tr>';

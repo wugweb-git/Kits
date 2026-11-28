@@ -1,0 +1,6 @@
+/* SourceWeb: classes printed on its screens. */
+body.pw-ui .sourceweb-logs-nav p, body.pw-ui .sourceweb-review-nav p { margin: 0 0 var(--pw-s3); }
+body.pw-ui .sourceweb-enrich-conf { display: inline-block; padding: 0 var(--pw-s2); border: var(--pw-bw) solid var(--pw-neutral-border); border-radius: var(--pw-r-chip); background: var(--pw-neutral-bg); color: var(--pw-neutral-ink); font-size: var(--pw-fs-xs); }
+body.pw-ui .sourceweb-enrich-conf--high { background: var(--pw-success-bg); border-color: var(--pw-success-border); color: var(--pw-success-ink); }
+body.pw-ui .sourceweb-enrich-conf--low { background: var(--pw-warning-bg); border-color: var(--pw-warning-border); color: var(--pw-warning-ink); }
+body.pw-ui .sw-inline { display: inline-block; margin: 0; }
