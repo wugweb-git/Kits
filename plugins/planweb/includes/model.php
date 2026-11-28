@@ -408,23 +408,6 @@ function planweb_reschedule_check( string $current, $new ): string {
 }
 
 /**
- * The date a drop lands on: the day of the range under a horizontal position along its track. Pure; the client does the
- * same sum, this keeps the rule tested.
- *
- * @param string $from  First day of the range, Y-m-d.
- * @param int    $days  Days in the range.
- * @param float  $ratio Position along the track, 0 (start) to 1 (end).
- * @return string Y-m-d, or '' when the range is not a real one.
- */
-function planweb_timeline_drop_date( string $from, int $days, float $ratio ): string {
-	if ( ! planweb_is_date( $from ) || $days < 1 ) {
-		return '';
-	}
-	$day = (int) floor( max( 0.0, min( 0.999999, $ratio ) ) * $days );
-	return gmdate( 'Y-m-d', strtotime( $from . ' 12:00:00 UTC' ) + $day * 86400 );
-}
-
-/**
  * The Timeline's lanes: one lane for each Type that has an entry in the range, each entry placed along the range as a
  * percentage (the middle of its day). Pure: no query. An entry has one date, so it is a marker, not a span. Entries
  * outside the range or without a real date are left out; lanes follow the Types' order, entries in each lane the

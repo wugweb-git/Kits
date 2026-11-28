@@ -1,6 +1,6 @@
 <?php
 /**
- * PlanWeb editorial calendar views (monthly, weekly), drag-and-drop reschedule AJAX/REST,
+ * PlanWeb editorial calendar views (monthly, weekly),
  * lightweight CSS campaign timeline visualization, and author/category/campaign-tag filters.
  *
  * @package planweb
@@ -251,36 +251,4 @@ function planweb_render_campaign_timeline( array $entries, array $filters = arra
 	}
 	$html .= '</div>';
 	return $html;
-}
-
-if ( function_exists( 'add_action' ) ) {
-	/**
-	 * Nonce-verified AJAX handler for drag-and-drop calendar schedule adjustment.
-	 */
-	add_action(
-		'wp_ajax_planweb_reschedule_entry',
-		function () {
-			check_ajax_referer( 'planweb_calendar_reschedule', 'nonce' );
-			$post_id = isset( $_POST['entry_id'] ) ? (int) $_POST['entry_id'] : 0;
-			$date    = isset( $_POST['date'] ) ? sanitize_text_field( wp_unslash( $_POST['date'] ) ) : '';
-			$time    = isset( $_POST['time'] ) ? sanitize_text_field( wp_unslash( $_POST['time'] ) ) : '';
-
-			// Only a PlanWeb entry can be moved: without this a user could write a date onto any post they can edit.
-			if ( $post_id <= 0 || PLANWEB_TYPE !== get_post_type( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
-				wp_send_json_error( array( 'message' => __( 'Permission denied.', 'planweb' ) ), 403 );
-			}
-			if ( ! planweb_is_date( $date ) || ! planweb_is_time( $time ) ) {
-				wp_send_json_error( array( 'message' => __( 'Invalid date or time.', 'planweb' ) ), 400 );
-			}
-
-			update_post_meta( $post_id, 'planweb_date', $date );
-			if ( '' !== $time ) {
-				update_post_meta( $post_id, 'planweb_time', $time );
-			}
-			if ( function_exists( 'planweb_counts_invalidate' ) ) {
-				planweb_counts_invalidate();
-			}
-			wp_send_json_success( array( 'id' => $post_id, 'date' => $date, 'time' => $time ) );
-		}
-	);
 }

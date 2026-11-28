@@ -105,3 +105,22 @@ Code is on kits-suite (`includes/tenant-profiles.php`, commit 207df6a) but MUST 
 - `from_name` and `label` are only trimmed: a newline can inject a header.
 - `mailweb_retry_queue_tick` and the options `mailweb_tenant_profiles`, `mailweb_retry_queue` and the `mailweb_rate_*` transients are not cleaned up on deactivation or in `uninstall.php`; the option is read, changed and written back with no lock.
 - Fix shape: reuse the `mailweb_queue` table instead of a second queue; a real hold or cancel for over-limit mail; carry the attempt count; sanitise headers; retention; uninstall cleanup; tests for retry, loop and duplicate. Readme must then describe profiles and what is kept.
+
+## On hold (owner, 29 Nov 2026): work saved, not finished
+
+Owner decision: only InsightWeb and RankWeb are worked on now. MailWeb and PlanWeb are parked. State when parked:
+
+Done and committed with this note
+- Dashboard widget `mailweb_widget`: one combined row of cards (Mailboxes, Unread across inboxes, Trash, Spam, Status) with a compact line per mailbox when there is more than one; stored counts only, no live mail call on page view; own card renderer (`includes/mailweb-cards.php`), no Kits Core needed. Trash and Spam counts come from the folder list the background count already fetches (`mailweb_folder_counts()`).
+- Widget cleanup: no number links, one Open Mail button, colours inherit from the admin page, tabular numbers.
+- "More from Kits" as the last tab (hidden screen `mailweb-more`, no sidebar entry; lists the other five plugins; Open / Activate / Get it).
+- No visible "Kits Core" text; tenant-data scan test (`tests/no-tenant-shipped-data-test.php`).
+- Fallback SMTP, failure alerts and the Status column were already built (3.4.0 / 3.6.0); log lines show only after the log switch is on.
+
+Not verified
+- Trash and Spam counts on a real mailbox (Hostinger folder list `messageCount`); Google and other providers.
+- The cards on a mailbox with a server error; narrow widths on a real device.
+- The generic IMAP client has only run against the simulator.
+
+Open when work resumes
+- Check against the owner's earlier MailWeb feedback in `docs/operations/owner-feedback-audit.md`.

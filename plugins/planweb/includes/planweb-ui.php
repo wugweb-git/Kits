@@ -69,6 +69,32 @@ function planweb_ui_url( string $screen, array $args = array() ): string {
 	return planweb_url( array_merge( $base, $args ) );
 }
 
+/**
+ * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen, with More from Kits last
+ * (more-from-kits.php).
+ *
+ * @param string $screen The open screen's slug ('' when none of them is open).
+ * @return array [ { slug, label, url, current } ].
+ */
+function planweb_ui_tabs( string $screen ): array {
+	$tabs = array();
+	foreach ( array(
+		'dashboard' => __( 'Dashboard', 'planweb' ),
+		'entries'   => __( 'Entries', 'planweb' ),
+		'settings'  => __( 'Settings', 'planweb' ),
+	) as $slug => $label ) {
+		if ( current_user_can( planweb_ui_cap( $slug ) ) ) {
+			$tabs[] = array(
+				'slug'    => $slug,
+				'label'   => $label,
+				'url'     => planweb_ui_url( $slug ),
+				'current' => $slug === $screen,
+			);
+		}
+	}
+	return function_exists( 'planweb_more_tab' ) ? planweb_more_tab( $tabs ) : $tabs;
+}
+
 add_action(
 	'admin_enqueue_scripts',
 	function ( $hook ) {
@@ -76,21 +102,7 @@ add_action(
 		if ( '' === $screen || 'toplevel_page_' . PLANWEB_MENU !== $hook || ! planweb_on() || ! function_exists( 'kits_shell_app' ) || ! current_user_can( planweb_ui_cap( $screen ) ) ) {
 			return;
 		}
-		$tabs = array();
-		foreach ( array(
-			'dashboard' => __( 'Dashboard', 'planweb' ),
-			'entries'   => __( 'Entries', 'planweb' ),
-			'settings'  => __( 'Settings', 'planweb' ),
-		) as $slug => $label ) {
-			if ( current_user_can( planweb_ui_cap( $slug ) ) ) {
-				$tabs[] = array(
-					'slug'    => $slug,
-					'label'   => $label,
-					'url'     => planweb_ui_url( $slug ),
-					'current' => $slug === $screen,
-				);
-			}
-		}
+		$tabs = planweb_ui_tabs( $screen );
 		$list = fn( array $values ) => array_map(
 			fn( $slug, $label ) => array(
 				'value' => (string) $slug,

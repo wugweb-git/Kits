@@ -69,6 +69,7 @@ require_once PLANWEB_DIR . 'includes/plugin-info.php';
 if ( file_exists( PLANWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once PLANWEB_DIR . 'includes/registry-updates.php';
 }
+require_once PLANWEB_DIR . 'includes/planweb-cards.php'; // the dashboard cards, PlanWeb's own.
 require_once PLANWEB_DIR . 'includes/dashboard.php';
 require_once PLANWEB_DIR . 'includes/kits-hub.php';
 require_once PLANWEB_DIR . 'includes/planweb-dashboard.php';

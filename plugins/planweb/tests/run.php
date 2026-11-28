@@ -604,7 +604,7 @@ check( array( 3, 1 ) === array_column( $tl['social'], 'id' ), 'timeline lanes: b
 check( 15.0 === $tl['content'][0]['left_pct'] && 5.0 === $tl['reminder'][0]['left_pct'], 'timeline lanes: marker at the middle of its day (10 days: day 1 = 15%, day 0 = 5%)' );
 check( array() === planweb_timeline_lanes( array(), '2026-11-10', '2026-11-19' ), 'timeline lanes: none for no entries' );
 
-// Rescheduling from the Timeline (drag and drop, or the Move form): the date alone, checked before anything is saved.
+// Rescheduling from the Timeline (the Move form): the date alone, checked before anything is saved.
 check( planweb_is_reschedule_only( array( 'date' => '2026-12-01' ) ), 'reschedule: a date alone is a reschedule' );
 check( planweb_is_reschedule_only( array( 'date' => '2026-12-01', '_locale' => 'user' ) ), 'reschedule: the route\'s own keys do not count' );
 check( ! planweb_is_reschedule_only( array( 'date' => '2026-12-01', 'title' => 'x' ) ), 'reschedule: a date with a title is a full edit' );
@@ -615,12 +615,6 @@ check( 'same' === planweb_reschedule_check( '2026-11-20', '2026-11-20' ), 'resch
 check( 'invalid' === planweb_reschedule_check( '2026-11-20', '2026-02-30' ), 'reschedule: 30 Feb is refused' );
 check( 'invalid' === planweb_reschedule_check( '2026-11-20', '' ) && 'invalid' === planweb_reschedule_check( '2026-11-20', null ) && 'invalid' === planweb_reschedule_check( '2026-11-20', array( '2026-11-25' ) ), 'reschedule: empty, null or a list is refused' );
 check( 'invalid' === planweb_reschedule_check( '2026-11-20', '25 Nov 2026' ), 'reschedule: only Y-m-d' );
-check( '2026-11-10' === planweb_timeline_drop_date( '2026-11-10', 10, 0.0 ), 'drop date: the start of the track is the first day' );
-check( '2026-11-11' === planweb_timeline_drop_date( '2026-11-10', 10, 0.15 ), 'drop date: 15% of 10 days is day 1' );
-check( '2026-11-19' === planweb_timeline_drop_date( '2026-11-10', 10, 1.0 ), 'drop date: the end of the track is the last day' );
-check( '2026-11-10' === planweb_timeline_drop_date( '2026-11-10', 10, -0.4 ) && '2026-11-19' === planweb_timeline_drop_date( '2026-11-10', 10, 7.0 ), 'drop date: a drop outside the track is clamped to its ends' );
-check( '' === planweb_timeline_drop_date( 'nonsense', 10, 0.5 ) && '' === planweb_timeline_drop_date( '2026-11-10', 0, 0.5 ), 'drop date: no real range, no date' );
-check( '2026-12-31' === planweb_timeline_drop_date( '2026-12-30', 3, 0.5 ), 'drop date: the middle of a three-day range over a month end' );
 
 check( '2026-11-23' === planweb_week_start( '2026-11-26' ) && '2026-11-23' === planweb_week_start( '2026-11-23' ) && '2026-11-23' === planweb_week_start( '2026-11-29' ), 'week start: Monday of the week, Sunday belongs to the week before' );
 check( '2026-12-28' === planweb_week_start( '2027-01-01' ), 'week start: across a year end' );
@@ -759,6 +753,48 @@ check( ( new DateTimeImmutable( '2026-11-27 08:00', $tz ) )->getTimestamp() === 
 check( ( new DateTimeImmutable( '2026-11-30 08:30', $tz ) )->getTimestamp() === planweb_job_next_run( new DateTimeImmutable( '2026-11-26 12:00', $tz ), '08:30', 1 ), 'schedule: the next Monday 08:30' );
 check( ( new DateTimeImmutable( '2026-12-07 08:30', $tz ) )->getTimestamp() === planweb_job_next_run( new DateTimeImmutable( '2026-11-30 09:00', $tz ), '08:30', 1 ), 'schedule: a week on when Monday 08:30 has passed' );
 
+if ( ! function_exists( 'esc_html' ) ) {
+	/** Stand-in. */
+	function esc_html( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'esc_attr' ) ) {
+	/** Stand-in. */
+	function esc_attr( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'esc_url' ) ) {
+	/** Stand-in. */
+	function esc_url( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'add_action' ) ) {
+	/** Stand-in. */
+	function add_action() {}
+}
+require_once dirname( __DIR__ ) . '/includes/planweb-cards.php';
+
+// Dashboard KPI cards (includes/planweb-cards.php): standalone, from the stored counts.
+$kc = planweb_count_entries( $es, $today );
+$kp = planweb_dash_kpis( $kc, true, fn( $a ) => 'u?' . http_build_query( $a ) );
+check( array( 'Due today', 'Next 7 days', 'Overdue', 'Calendar feed' ) === array_column( $kp, 'label' ), 'kpi: today, next 7 days, overdue, feed (no site card while the site schedule is off)' );
+check( (string) $kc['today'] === $kp[0]['value'] && (string) $kc['ahead'][7]['total'] === $kp[1]['value'] && (string) $kc['overdue']['total'] === $kp[2]['value'], 'kpi: the numbers are the stored counts' );
+check( 'warn' === $kp[2]['tone'] && 'u?view=overdue' === $kp[2]['href'] && 'On' === $kp[3]['value'], 'kpi: overdue warns and links to the overdue list; feed with a key is On' );
+$kz = planweb_dash_kpis( planweb_count_entries( array(), $today ), false, fn() => '' );
+check( '0' === $kz[2]['value'] && '' === $kz[2]['tone'] && 'Off' === $kz[3]['value'], 'kpi: nothing overdue is calm; no feed key is Off' );
+$ks = planweb_dash_kpis( $kc + array( 'site' => array( 'ahead' => array( 7 => 2, 30 => 5, 90 => 9 ), 'missed' => 1, 'next' => null ) ), true, fn() => '' );
+check( 5 === count( $ks ) && 'Scheduled on the site' === $ks[3]['label'] && '2' === $ks[3]['value'] && 'warn' === $ks[3]['tone'] && '1 missed' === $ks[3]['sub'], 'kpi: a site card appears when the site schedule is on; a missed item warns' );
+$kh = planweb_dash_cards( $ks );
+check( 5 === substr_count( $kh, '<li class="planweb-dash-card' ) && ! str_contains( $kh, 'aw-dash' ) && str_contains( $kh, 'planweb-dash-tone--warn' ), 'kpi: own markup and class names; a warning has words and an icon' );
+check( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/planweb-cards.php' ) ), 'kpi: no call into Kits Core' );
+$kc2 = planweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) );
+check( ! str_contains( $kc2, '<a ' ) && str_contains( $kc2, '>12</span>' ), 'kpi: a number is text, never a link' );
+$kcss = planweb_dash_css();
+check( ! str_contains( $kcss, 'underline' ) && str_contains( $kcss, 'tabular-nums' ) && str_contains( $kcss, '--planweb-mute:' ) && ! preg_match( '/#(0a0a0a|6b6b6b|e6e6e6|fafafa)/i', $kcss ), 'kpi: CSS keeps numbers whole, uses scheme-aware greys and no underline' );
+
 
 // 0.5.0: no site-specific name anywhere in the plugin's PHP or React source (those live in sites/<site>/planweb/).
 $named = 0;
@@ -766,6 +802,14 @@ foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( di
 	$named += (int) preg_match( '/animal\s*writes|animalwrites|aw_team_dates/i', (string) file_get_contents( $f ) );
 }
 check( 0 === $named, 'no Animal Writes name or aw_team_dates in the plugin source' );
+
+// Owner: "no dragging". No drag-and-drop code anywhere in the plugin (the Move form is the way to change a date).
+$drag_hits = 0;
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/src/index.js', dirname( __DIR__ ) . '/build/index.js', dirname( __DIR__ ) . '/assets/admin.css' ) ) as $drag_file ) {
+	$drag_src = (string) file_get_contents( $drag_file );
+	$drag_hits += (int) preg_match( '/draggable|dataTransfer|onDrop|onDragStart|wp_ajax_planweb_reschedule_entry|planweb_timeline_drop_date|is-dragging/', $drag_src );
+}
+check( 0 === $drag_hits, 'no drag-and-drop code in the plugin (owner: no dragging)' );
 
 echo $fails ? "$fails of $count checks failed.\n" : "All $count checks passed.\n";
 exit( $fails ? 1 : 0 );

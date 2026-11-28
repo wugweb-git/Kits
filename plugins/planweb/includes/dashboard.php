@@ -22,6 +22,15 @@ add_action(
 
 /** The box. */
 function planweb_dashboard_widget() {
+	// KPI cards from the stored counts (planweb-dashboard.php); a missing or yesterday's count is asked for in the
+	// background, never made while the Dashboard loads.
+	$counts = get_transient( PLANWEB_COUNTS );
+	if ( is_array( $counts ) && ( $counts['day'] ?? '' ) === wp_date( 'Y-m-d' ) ) {
+		echo planweb_dash_cards( planweb_dash_kpis( $counts, '' !== planweb_feed_key(), 'planweb_url' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- the cards escape their parts.
+	} else {
+		planweb_counts_request();
+		echo '<p class="description">' . esc_html__( 'Counting entries in the background; the numbers appear on the next view.', 'planweb' ) . '</p>';
+	}
 	$today = wp_date( 'Y-m-d' );
 	$end   = wp_date( 'Y-m-d', time() + 6 * DAY_IN_SECONDS );
 	// One schedule: PlanWeb's entries and the site's own (scheduled posts, missed ones, newsletters), by date and time.
@@ -44,7 +53,7 @@ function planweb_dashboard_widget() {
 			echo '<p>' . esc_html( sprintf( __( 'And %d more.', 'planweb' ), count( $next ) - 10 ) ) . '</p>';
 		}
 	}
-	echo '<p><a href="' . esc_url( planweb_url() ) . '">' . esc_html__( 'Open the calendar', 'planweb' ) . '</a></p>';
+	echo '<p class="planweb-dash-actions"><a class="button" href="' . esc_url( planweb_url() ) . '">' . esc_html__( 'Open the calendar', 'planweb' ) . '</a></p>';
 }
 
 /**

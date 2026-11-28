@@ -64,6 +64,41 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
 	return add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
 }
 
+/**
+ * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen, with More from Kits last
+ * (more-from-kits.php).
+ *
+ * @param string $screen The open screen's slug ('' when none of them is open).
+ * @return array [ { slug, label, url, current } ].
+ */
+function mailweb_ui_tabs( string $screen ): array {
+	// Same names and order as the WordPress menu (overview.php: Inbox, Dashboard, Settings; then Email Logs, which has no
+	// shell screen), so the tab row Kits Core prints above the screen matches this one where they share screens.
+	$tabs = array(
+		array(
+			'slug'    => 'inbox',
+			'label'   => __( 'Inbox', 'mailweb' ),
+			'url'     => mailweb_ui_url( 'inbox' ),
+			'current' => 'inbox' === $screen,
+		),
+		array(
+			'slug'    => 'dashboard',
+			'label'   => __( 'Dashboard', 'mailweb' ),
+			'url'     => mailweb_ui_url( 'dashboard' ),
+			'current' => 'dashboard' === $screen,
+		),
+	);
+	if ( current_user_can( 'manage_options' ) ) {
+		$tabs[] = array(
+			'slug'    => 'settings',
+			'label'   => __( 'Settings', 'mailweb' ),
+			'url'     => mailweb_ui_url( 'settings' ),
+			'current' => 'settings' === $screen,
+		);
+	}
+	return function_exists( 'mailweb_more_tab' ) ? mailweb_more_tab( $tabs ) : $tabs;
+}
+
 add_action(
 	'admin_enqueue_scripts',
 	function () {
@@ -75,30 +110,7 @@ add_action(
 		if ( 'settings' === $screen ) {
 			wp_enqueue_media(); // The Profiles picture picker (MediaField).
 		}
-		// Same names and order as the WordPress menu (overview.php: Inbox, Dashboard, Settings; then Email Logs, which has no
-		// shell screen), so the tab row Kits Core prints above the screen matches this one where they share screens.
-		$tabs = array(
-			array(
-				'slug'    => 'inbox',
-				'label'   => __( 'Inbox', 'mailweb' ),
-				'url'     => mailweb_ui_url( 'inbox' ),
-				'current' => 'inbox' === $screen,
-			),
-			array(
-				'slug'    => 'dashboard',
-				'label'   => __( 'Dashboard', 'mailweb' ),
-				'url'     => mailweb_ui_url( 'dashboard' ),
-				'current' => 'dashboard' === $screen,
-			),
-		);
-		if ( $admin ) {
-			$tabs[] = array(
-				'slug'    => 'settings',
-				'label'   => __( 'Settings', 'mailweb' ),
-				'url'     => mailweb_ui_url( 'settings' ),
-				'current' => 'settings' === $screen,
-			);
-		}
+		$tabs = mailweb_ui_tabs( $screen );
 		$ok = kits_shell_app(
 			array(
 				'handle'      => 'mailweb-admin',
@@ -174,7 +186,7 @@ function mailweb_ui_page( string $screen ): bool {
  */
 function mailweb_ui_missing( string $title ) {
 	echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
-	wp_admin_notice( esc_html__( 'MailWeb needs Kits Core (active, with its build) to show this screen.', 'mailweb' ), array( 'type' => 'error' ) );
+	wp_admin_notice( esc_html__( 'This screen is not available right now.', 'mailweb' ), array( 'type' => 'error' ) );
 	echo '</div>';
 }
 

@@ -127,6 +127,7 @@ add_action(
 	},
 	5
 );
+require_once MAILWEB_DIR . 'includes/mailweb-cards.php'; // the dashboard cards, MailWeb's own.
 require_once MAILWEB_DIR . 'includes/overview.php';
 require_once MAILWEB_DIR . 'includes/home.php';
 require_once MAILWEB_DIR . 'includes/mailweb-ui.php'; // the screens on the Kits shell.

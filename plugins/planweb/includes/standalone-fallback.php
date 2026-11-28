@@ -64,7 +64,13 @@ function planweb_standalone_screen( string $screen ) {
 			echo '<a class="nav-tab' . ( $slug === $screen ? ' nav-tab-active' : '' ) . '"' . ( $slug === $screen ? ' aria-current="page"' : '' ) . ' href="' . esc_url( planweb_ui_url( $slug ) ) . '">' . esc_html( $label ) . '</a>';
 		}
 	}
-	echo '<a class="nav-tab" href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) . '">' . esc_html__( 'Calendar', 'planweb' ) . '</a></nav>';
+	echo '<a class="nav-tab" href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) . '">' . esc_html__( 'Calendar', 'planweb' ) . '</a>';
+	if ( function_exists( 'planweb_more_tab' ) ) { // More from Kits, always the last tab.
+		foreach ( planweb_more_tab( array() ) as $t ) {
+			echo '<a class="nav-tab" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['label'] ) . '</a>';
+		}
+	}
+	echo '</nav>';
 
 	if ( 'settings' === $screen ) {
 		planweb_standalone_settings();

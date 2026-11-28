@@ -6,7 +6,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - The calendar feed no longer fixes `Asia/Kolkata`: entry times are read in the site's own time zone (Settings, General), or in the zone the constant `PLANWEB_FEED_TZ` or the filter `planweb_feed_timezone` names; an unknown zone falls back to UTC, and a bare offset writes no `X-WR-TIMEZONE`. The words "(IST)" in the time field's help are now "(site time)". Animal Writes keeps Asia/Kolkata through its site layer.
 - The Connected services list no longer names one site's posting tools (Meta Business Suite, Buffer, and the two rejected with a date): a site adds its own through the filter `planweb_services` (none by default). Animal Writes' list moved to its site layer.
-- Drag a Timeline marker to another day to change an entry's date (it moves at once and goes back with the reason if the save fails); a Move form with an entry list and a date field does the same from the keyboard or a phone. Only the date is sent to the existing entry route (now a date alone is accepted), and the route still checks that the user may edit that entry.
+- A Move form under the Timeline (an entry list and a date field) changes an entry's date; it goes back with the reason if the save fails. There is no drag-and-drop, by owner decision. Only the date is sent to the existing entry route (now a date alone is accepted), and the route still checks that the user may edit that entry.
 
 ## 0.7.4
 
@@ -52,7 +52,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - New Timeline view on the Calendar page (the one used without Kits Core): a lane for each entry type, each entry a marker placed by its date along the range, plus a plain list of the same entries. Default range is eight weeks from this week's Monday; at most one year. Read-only.
 - New From / To date-range filter on the Calendar page (month, week and Timeline views), combined with the existing type, status, owner and channel filters. Pure helpers `planweb_timeline_range()` and `planweb_timeline_lanes()` and the From / To keys of `planweb_calendar_filter()` are in `includes/model.php`, covered by `tests/run.php`.
-- Not built: the Timeline and a custom date range in the shell (React) Entries screen (it has date presets only), drag-and-drop rescheduling, author / category / campaign-tag filters. `includes/calendar-views.php` stays unloaded.
+- Built in the shell (React) Entries screen from 0.6.0: a Timeline and a From / To range. Not built: drag-and-drop rescheduling (the owner said no dragging), author / category / campaign-tag filters. `includes/calendar-views.php` stays unloaded and no longer holds a drag AJAX handler.
 
 ## 0.3.2
 

@@ -484,6 +484,78 @@ $ub_t( false !== strpos( $src( 'src/inbox.js' ), "'No messages yet.'" ) && false
 $ub_t( false !== strpos( $src( 'includes/mailweb-ui.php' ), "'inbox'     => __( 'MailWeb', 'mailweb' )" ) && false !== strpos( $src( 'src/inbox.js' ), "<h2 className=\"screen-reader-text\">{ __( 'Inbox'" ), 'inbox: page h1 is "MailWeb", the section is an h2' );
 $ub_t( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/build/index.js' ), 'No messages yet.' ), 'build: index.js was rebuilt from src' );
 
+if ( ! function_exists( 'esc_html' ) ) {
+	/** Stand-in. */
+	function esc_html( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'esc_html__' ) ) {
+	/** Stand-in. */
+	function esc_html__( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'esc_attr' ) ) {
+	/** Stand-in. */
+	function esc_attr( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'esc_url' ) ) {
+	/** Stand-in. */
+	function esc_url( $s ) {
+		return htmlspecialchars( (string) $s, ENT_QUOTES );
+	}
+}
+if ( ! function_exists( 'wp_date' ) ) {
+	/** Stand-in. */
+	function wp_date( $f, $t = null ) {
+		return gmdate( $f, null === $t ? time() : (int) $t );
+	}
+}
+require_once dirname( __DIR__ ) . '/includes/mailweb-cards.php';
+
+// 4. The Dashboard widget cards (includes/mailweb-cards.php): standalone, from stored figures, no mail-server call.
+$fold = mailweb_folder_counts(
+	array(
+		array( 'path' => 'INBOX', 'unreadCount' => 4, 'messageCount' => 90 ),
+		array( 'path' => 'INBOX.Trash', 'unreadCount' => 0, 'messageCount' => 12 ),
+		array( 'path' => 'INBOX.Junk', 'unreadCount' => 2, 'messageCount' => 7 ),
+		array( 'path' => 'INBOX.Sent', 'messageCount' => 30 ),
+	)
+);
+check( 'cards: Inbox unread, Trash and Spam totals come from the folder list', array( 'unread' => 4, 'trash' => 12, 'spam' => 7 ) === $fold );
+$fold = mailweb_folder_counts( array( array( 'path' => 'Deleted', 'specialUse' => '\\Trash', 'messageCount' => 3 ), array( 'path' => 'INBOX', 'unreadCount' => 1 ) ) );
+check( 'cards: a folder is found by its role too; a missing Spam folder is null, not 0', 3 === $fold['trash'] && null === $fold['spam'] && 1 === $fold['unread'] );
+$A  = array( 'address' => 'a@example.org', 'ok' => true, 'unread' => 1200, 'trash' => 5, 'spam' => 1 );
+$B  = array( 'address' => 'b@example.org', 'ok' => true, 'unread' => 34, 'trash' => 7, 'spam' => 0 );
+$cards = mailweb_dash_total_cards( array( 'a' => $A, 'b' => $B ) );
+$ub_t( array( 'Mailboxes', 'Unread', 'Trash', 'Spam', 'Status' ) === array_column( $cards, 'label' ), 'cards: Mailboxes, Unread, Trash, Spam, Status in that order' );
+$ub_t( array( '2', '1,234', '12', '1', 'OK' ) === array_column( $cards, 'value' ) && empty( $cards[4]['tone'] ) && empty( $cards[1]['sub'] ), 'cards: totals over all mailboxes, all answering is OK' );
+$cards = mailweb_dash_total_cards( array( 'a' => $A, 'b' => array( 'address' => 'b@example.org', 'ok' => false ) ) );
+$ub_t( array( '2', '1,200', '5', '1', '1 not answering' ) === array_column( $cards, 'value' ) && 'error' === $cards[4]['tone'] && 'b@example.org' === $cards[4]['sub'], 'cards: a mailbox without figures adds nothing, status names it' );
+$ub_t( str_contains( (string) $cards[1]['sub'], 'Partial' ) && str_contains( (string) $cards[2]['sub'], 'Partial' ) && str_contains( (string) $cards[3]['sub'], 'Partial' ), 'cards: each total with a missing mailbox is marked partial' );
+$cards = mailweb_dash_total_cards( array( 'a' => $A, 'b' => array( 'address' => 'b@example.org', 'ok' => true, 'unread' => 3, 'trash' => null, 'spam' => 2, 'stale' => true, 'staleAt' => 1795000000 ) ) );
+$ub_t( '1,203' === $cards[1]['value'] && '5' === $cards[2]['value'] && 'Partial: some mailboxes are not counted' === $cards[2]['sub'] && empty( $cards[1]['sub'] ) && '1 not answering' === $cards[4]['value'], 'cards: an unknown count is left out of that total only; old figures still count, status says not answering' );
+$cards = mailweb_dash_total_cards( array( 'a' => $A, 'b' => array( 'address' => 'b@example.org', 'ok' => false ), 'c' => array( 'address' => 'c@example.org', 'ok' => true, 'stale' => true, 'unread' => 1, 'trash' => 1, 'spam' => 1 ) ) );
+$ub_t( '2 not answering' === $cards[4]['value'] && 'b@example.org' === $cards[4]['sub'], 'cards: status names the worst case (no figures at all before old figures)' );
+$cards = mailweb_dash_total_cards( array( 'a' => $A ) );
+$ub_t( array( '1', '1,200', '5', '1', 'OK' ) === array_column( $cards, 'value' ), 'cards: one mailbox, the same cards' );
+$ub_t( '' === mailweb_dash_box_lines( array( 'a' => $A ) ) && '' === mailweb_dash_box_lines( array() ), 'lines: none for one mailbox or none' );
+$lines = mailweb_dash_box_lines( array( 'a' => $A, 'b' => array( 'address' => 'b@example.org', 'ok' => false ) ) );
+$ub_t( 2 === substr_count( $lines, '<li>' ) && str_contains( $lines, 'a@example.org' ) && str_contains( $lines, '1,200 unread' ) && str_contains( $lines, '– unread' ) && str_contains( $lines, 'mailweb-dash-dot--bad' ) && str_contains( $lines, 'Not answering' ), 'lines: a line per mailbox with unread and a status dot that also has words' );
+$cards = mailweb_dash_total_cards( array() );
+$ub_t( '0' === $cards[0]['value'] && array( '–', '–', '–', '–' ) === array_slice( array_column( $cards, 'value' ), 1 ), 'cards: no mailboxes, zero and dashes' );
+$cards = mailweb_dash_total_cards( array( 'a' => array( 'address' => 'a@example.org', 'ok' => null ) ) );
+$ub_t( 'Checking…' === $cards[4]['value'] && '–' === $cards[1]['value'] && empty( $cards[4]['tone'] ), 'cards: before the first count the status says it is checking' );
+$html = mailweb_dash_cards( mailweb_dash_total_cards( array( 'a' => array( 'address' => 'a@example.org', 'ok' => false ) ) ) );
+$ub_t( 5 === substr_count( $html, '<li class="mailweb-dash-card' ) && str_contains( $html, 'mailweb-dash-card--error' ) && str_contains( $html, 'screen-reader-text' ) && ! str_contains( $html, 'aw-dash' ) && ! str_contains( $html, 'kits' ), 'cards: own markup and class names, a fault also has an icon and words for screen readers' );
+$ub_t( str_contains( mailweb_dash_cards( array( array( 'label' => '<b>x</b>', 'value' => '1' ) ) ), '&lt;b&gt;' ), 'cards: labels are escaped' );
+$ub_t( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/mailweb-cards.php' ) ), 'cards: no call into Kits Core' );
+$ub_t( ! str_contains( mailweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) ), '<a ' ), 'cards: a number is text, never a link' );
+$ub_t( ! str_contains( mailweb_dash_css(), 'underline' ) && str_contains( mailweb_dash_css(), 'tabular-nums' ) && str_contains( mailweb_dash_css(), '--mailweb-mute:' ) && ! preg_match( '/#(0a0a0a|6b6b6b|e6e6e6|fafafa)/i', mailweb_dash_css() ), 'cards: CSS keeps numbers whole, uses scheme-aware greys and no underline' );
+
 // 3.5.0: nothing site-specific left in the plugin (it lives in sites/<site>/mailweb/).
 $named = array();
 foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/mailweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {

@@ -34,11 +34,12 @@ function mailweb_native_open( string $title, string $current ): void {
 	foreach ( $tabs as $slug => $label ) {
 		echo '<a class="nav-tab' . ( $slug === $current ? ' nav-tab-active' : '' ) . '" href="' . esc_url( mailweb_ui_url( $slug ) ) . '"' . ( $slug === $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 	}
+	if ( function_exists( 'mailweb_more_tab' ) ) { // More from Kits, always the last tab.
+		foreach ( mailweb_more_tab( array() ) as $t ) {
+			echo '<a class="nav-tab" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['label'] ) . '</a>';
+		}
+	}
 	echo '</nav>';
-	wp_admin_notice(
-		esc_html__( 'Kits Core is not active, so this is the plain version of the screen. Everything on it works; Kits Core adds the richer layout, bulk actions in the Inbox and the Profiles editor.', 'mailweb' ),
-		array( 'type' => 'info', 'additional_classes' => array( 'inline' ) )
-	);
 }
 
 /** The Dashboard without Kits Core: the status table (no mailbox call is made). */

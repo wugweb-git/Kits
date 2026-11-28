@@ -41,12 +41,8 @@ function mailweb_overview_box( $key ) {
 		set_transient( 'mailweb_overview_down_' . $key, 1, MAILWEB_CACHE );
 		return $last ? $last + array( 'stale' => true ) : null;
 	}
-	$unread = 0;
-	foreach ( $folders as $f ) {
-		if ( 'INBOX' === ( $f['path'] ?? '' ) ) {
-			$unread = (int) ( $f['unreadCount'] ?? 0 );
-		}
-	}
+	$counts = mailweb_folder_counts( $folders ); // Inbox unread, Trash and Spam totals from the same folder list: no extra call.
+	$unread = $counts['unread'];
 	$list = mailweb_api( '/api/v1/mailboxes/' . rawurlencode( $box ) . '/folders/INBOX/messages?perPage=10&sort=-date&page=1' );
 	$msgs = array();
 	foreach ( is_array( $list ) ? $list : array() as $m ) {
@@ -64,7 +60,7 @@ function mailweb_overview_box( $key ) {
 			'unseen'  => ! empty( $m['unseen'] ),
 		);
 	}
-	$out = array( 'unread' => $unread, 'messages' => $msgs );
+	$out = array( 'unread' => $unread, 'trash' => $counts['trash'], 'spam' => $counts['spam'], 'messages' => $msgs );
 	set_transient( 'mailweb_overview_' . $key, $out, MAILWEB_CACHE );
 	update_option( 'mailweb_overview_last_' . $key, $out + array( 'at' => time() ), false );
 	return $out;
@@ -151,56 +147,56 @@ function mailweb_overview_render( $max, $compact = false ) {
 }
 
 /**
- * The dashboard widget (owner, 3 Nov 2026: shorter): per mailbox one line with its unread count and a short list of
- * the newest emails (sender, bold when unread; date; subject on one line), then one link to the inbox. Core list
- * markup only.
+ * What the dashboard widget shows per mailbox, from stored figures only (owner, 28 Nov 2026: no mail-server call while
+ * the Dashboard loads). The hourly job mailweb_dashboard_build keeps them in the transient mailweb_dashboard; before its
+ * first run the last good answer kept by mailweb_overview_box() is used. When the stored counts are missing or older
+ * than 15 minutes, a count is asked for in the background (a scheduled event), never made here.
  *
- * @param int $max Emails per mailbox.
+ * @return array key => { address, ok (bool|null), unread, trash, spam, stale, staleAt }
  */
-function mailweb_overview_widget( $max ) {
-	// One table (owner, 3 Nov 2026: "some columns, some rows, status and dropdown"): a row per mailbox with its unread
-	// count and status; the mailbox opens to its latest messages.
-	$inbox = admin_url( 'admin.php?page=mailweb' );
-	$rows  = array();
-	foreach ( mailweb_all_boxes() as $key => $addr ) {
-		$box  = mailweb_overview_box( $key );
-		$msgs = $box ? array_slice( (array) $box['messages'], 0, $max ) : array();
-		if ( ! $box ) {
-			$status = array( 'warning', 'bad', __( 'Not reachable', 'mailweb' ) );
-		} elseif ( ! empty( $box['stale'] ) ) {
-			/* translators: %s: time of the last good answer. */
-			$status = array( 'clock', 'muted', sprintf( __( 'Shown from %s', 'mailweb' ), wp_date( 'g:i a', (int) ( $box['at'] ?? 0 ) ) ) );
-		} elseif ( ! $msgs ) {
-			$status = array( 'minus', 'muted', __( 'Empty', 'mailweb' ) );
-		} else {
-			$status = array( 'yes-alt', 'good', __( 'OK', 'mailweb' ) );
-		}
-		$list = '';
-		foreach ( $msgs as $m ) {
-			$t     = $m['date'] ? strtotime( $m['date'] ) : false;
-			$subj  = '' !== $m['subject'] ? $m['subject'] : __( '(no subject)', 'mailweb' );
-			$name  = esc_html( (string) ( $m['name'] ?? $m['from'] ) );
-			$list .= '<li>' . ( $m['unseen'] ? '<strong>' . $name . '</strong> <span class="screen-reader-text">' . esc_html__( '(unread)', 'mailweb' ) . '</span>' : $name ) . ( $t ? ' <span class="description">' . esc_html( wp_date( 'j M', $t ) ) . '</span>' : '' ) . '<br><a href="' . esc_url( $inbox ) . '" title="' . esc_attr( $subj ) . '">' . esc_html( mb_strimwidth( $subj, 0, 60, '…' ) ) . '</a></li>';
-		}
-		$who  = ( function_exists( 'mailweb_profile_picture' ) ? wp_kses_post( mailweb_profile_picture( $addr, 20 ) ) : '' ) . esc_html( $addr );
-		$cell = $list ? '<details><summary>' . $who . '</summary><ul>' . $list . '</ul></details>' : $who;
-		$rows[] = array(
-			'mailbox' => '<div class="mailweb-wrap">' . $cell . '</div>',
-			'unread'  => $box ? esc_html( number_format_i18n( (int) ( $box['unread'] ?? 0 ) ) ) : '–',
-			'status'  => '<span class="dashicons dashicons-' . esc_attr( $status[0] ) . ' mailweb-st-' . esc_attr( $status[1] ) . '" aria-hidden="true"></span> ' . esc_html( $status[2] ),
-		);
+function mailweb_widget_boxes(): array {
+	$c      = get_transient( MAILWEB_DASH );
+	$stored = is_array( $c ) ? (array) ( $c['boxes'] ?? array() ) : array();
+	if ( ! is_array( $c ) || time() - (int) ( $c['at'] ?? 0 ) > MAILWEB_DASH_FRESH ) {
+		mailweb_dashboard_request();
 	}
-	mailweb_simple_table(
-		'mailboxes',
-		array(
-			'mailbox' => esc_html__( 'Mailbox', 'mailweb' ),
-			'unread'  => esc_html__( 'Unread', 'mailweb' ),
-			'status'  => esc_html__( 'Status', 'mailweb' ),
-		),
-		$rows,
-		array( 'foot' => false ) // a short table in the dashboard box: no repeated header row
-	);
-	echo '<p><a href="' . esc_url( $inbox ) . '">' . esc_html__( 'Open Mail', 'mailweb' ) . '</a></p>';
+	$out = array();
+	foreach ( mailweb_all_boxes() as $key => $addr ) {
+		$row = isset( $stored[ $key ] ) && is_array( $stored[ $key ] ) ? $stored[ $key ] : null;
+		if ( ! $row ) {
+			$last = get_option( 'mailweb_overview_last_' . $key );
+			$row  = is_array( $last ) ? array(
+				'ok'      => true,
+				'unread'  => $last['unread'] ?? null,
+				'trash'   => $last['trash'] ?? null,
+				'spam'    => $last['spam'] ?? null,
+				'stale'   => true,
+				'staleAt' => (int) ( $last['at'] ?? 0 ),
+			) : array( 'ok' => null );
+		}
+		$out[ $key ] = $row + array( 'address' => $addr );
+	}
+	return $out;
+}
+
+/**
+ * The dashboard widget (owner, 28 Nov 2026: simple KPI cards): one row of combined cards (Mailboxes, Unread, Trash, Spam,
+ * Status) for all mailboxes, a compact line per mailbox when there are several, then one link to the inbox. The newest messages are not listed here (the Inbox shows them).
+ *
+ * @param int $max Unused; kept so the caller's signature stays.
+ */
+function mailweb_overview_widget( $max = 0 ) {
+	unset( $max );
+	$inbox = admin_url( 'admin.php?page=mailweb' );
+	$boxes = mailweb_widget_boxes();
+	if ( ! $boxes ) {
+		echo '<p>' . esc_html__( 'No mailboxes yet.', 'mailweb' ) . '</p>';
+	}
+	if ( $boxes ) {
+		echo mailweb_dash_cards( mailweb_dash_total_cards( $boxes ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- the cards escape their parts.
+		echo mailweb_dash_box_lines( $boxes ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the builder.
+	}
+	echo '<p class="mailweb-dash-actions"><a class="button" href="' . esc_url( $inbox ) . '">' . esc_html__( 'Open Mail', 'mailweb' ) . '</a></p>';
 }
 
 // Plugins → MailWeb with the unread badge (hidden at 0), opening the inbox (owner, 11 Nov 2026: "all plugins" under
@@ -229,12 +225,12 @@ add_action(
 	}
 );
 
-// Dashboard widget "Mail": the same counts and the last 3 per mailbox.
+// Dashboard widget "Mail": one row of combined cards, from stored counts.
 add_action(
 	'wp_dashboard_setup',
 	function () {
 		if ( current_user_can( MAILWEB_CAP ) ) {
-			wp_add_dashboard_widget( 'mailweb_widget', __( 'Mail', 'mailweb' ), fn() => mailweb_overview_render( 3, true ) );
+			wp_add_dashboard_widget( 'mailweb_widget', __( 'Mail', 'mailweb' ), 'mailweb_overview_widget' );
 		}
 	}
 );

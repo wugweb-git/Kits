@@ -886,8 +886,6 @@ function Timeline( { args, onMoved } ) {
 	const [ moveMsg, setMoveMsg ] = useState( null );
 	const [ moveId, setMoveId ] = useState( '' );
 	const [ moveDate, setMoveDate ] = useState( '' );
-	const [ dragging, setDragging ] = useState( 0 );
-	const [ over, setOver ] = useState( '' );
 	const [ moving, setMoving ] = useState( false );
 	const marks = data
 		? data.lanes.flatMap( ( lane ) =>
@@ -897,7 +895,7 @@ function Timeline( { args, onMoved } ) {
 
 	/**
 	 * Change one entry's date. The marker moves at once; when the server refuses, it goes back and the reason is said
-	 * (the same words for a drop and for the Move form). Only the date is sent: the route keeps every other field.
+	 * (the Move form). Only the date is sent: the route keeps every other field.
 	 *
 	 * @param {number} id   Entry.
 	 * @param {string} date Y-m-d.
@@ -981,29 +979,6 @@ function Timeline( { args, onMoved } ) {
 			} )
 			.finally( () => setMoving( false ) );
 	};
-	const dropOn = ( e ) => {
-		e.preventDefault();
-		setOver( '' );
-		const id =
-			parseInt( e.dataTransfer.getData( 'text/plain' ), 10 ) || dragging;
-		setDragging( 0 );
-		const rect = e.currentTarget.getBoundingClientRect();
-		if ( ! data || ! id || rect.width <= 0 ) {
-			return;
-		}
-		// The day under the pointer: the same sum as planweb_timeline_drop_date().
-		const ratio = Math.max(
-			0,
-			Math.min( 0.999999, ( e.clientX - rect.left ) / rect.width )
-		);
-		const day = Math.floor( ratio * data.days );
-		const date = new Date(
-			new Date( data.from + 'T12:00:00Z' ).getTime() + day * 86400000
-		)
-			.toISOString()
-			.slice( 0, 10 );
-		moveTo( id, date );
-	};
 	const submitMove = ( e ) => {
 		e.preventDefault();
 		if ( ! moveId || ! moveDate ) {
@@ -1077,51 +1052,17 @@ function Timeline( { args, onMoved } ) {
 										</span>
 									</span>
 									<div
-										className={ `planweb-timeline-track${
-											over === lane.type ? ' is-drop' : ''
-										}` }
-										onDragOver={ ( e ) => {
-											if ( dragging ) {
-												e.preventDefault();
-												e.dataTransfer.dropEffect =
-													'move';
-												setOver( lane.type );
-											}
-										} }
-										onDragLeave={ () => setOver( '' ) }
-										onDrop={ dropOn }
+										className="planweb-timeline-track"
 									>
 										{ lane.marks.map( ( m ) => (
 											<a
 												key={ m.id }
-												className={ `planweb-timeline-mark planweb-status--${ m.status }${
-													dragging === m.id
-														? ' is-dragging'
-														: ''
-												}` }
+												className={ `planweb-timeline-mark planweb-status--${ m.status }` }
 												style={ {
 													left: `${ m.left }%`,
 												} }
 												href={ m.editUrl }
 												title={ `${ m.date }: ${ m.title }` }
-												draggable={
-													m.canEdit
-														? 'true'
-														: undefined
-												}
-												onDragStart={ ( e ) => {
-													e.dataTransfer.setData(
-														'text/plain',
-														String( m.id )
-													);
-													e.dataTransfer.effectAllowed =
-														'move';
-													setDragging( m.id );
-												} }
-												onDragEnd={ () => {
-													setDragging( 0 );
-													setOver( '' );
-												} }
 											>
 												<span className="screen-reader-text">
 													{ `${ m.date }: ${ m.title }` }
@@ -1135,7 +1076,7 @@ function Timeline( { args, onMoved } ) {
 					) }
 					<p className="description">
 						{ __(
-							'Drag a marker along its lane to change the entry’s date. On a phone or with the keyboard, use the form below. Only the date changes.',
+							'To change an entry’s date, pick the entry and a new date in the form below. Only the date changes.',
 							'planweb'
 						) }
 					</p>

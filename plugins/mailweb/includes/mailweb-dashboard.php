@@ -71,7 +71,7 @@ function mailweb_dashboard_build( $why = '' ) {
 }
 
 /**
- * Each mailbox: address, aliases, unread, whether the figures are the last good ones, and the newest five (sender,
+ * Each mailbox: address, aliases, unread, Trash and Spam totals, whether the figures are the last good ones, and the newest five (sender,
  * subject, date, unread; no message text).
  *
  * @return array key => box.
@@ -85,6 +85,8 @@ function mailweb_dashboard_boxes(): array {
 			'aliases' => mailweb_aliases_of( $addr ),
 			'ok'      => is_array( $box ),
 			'unread'  => is_array( $box ) ? (int) ( $box['unread'] ?? 0 ) : null,
+			'trash'   => is_array( $box ) && isset( $box['trash'] ) ? (int) $box['trash'] : null,
+			'spam'    => is_array( $box ) && isset( $box['spam'] ) ? (int) $box['spam'] : null,
 			'stale'   => is_array( $box ) && ! empty( $box['stale'] ),
 			'staleAt' => is_array( $box ) ? (int) ( $box['at'] ?? 0 ) : 0,
 			'newest'  => array_map(
