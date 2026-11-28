@@ -6,6 +6,8 @@ Sites that do not update from the registry feed (the Update URI), so installs ar
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | musiclinkd.com | DirectoryWeb | 1.5.4 | not installed | d9176f0 | f9be0383a90d8ecb | 28 Nov 2026 | active, built-in claim form, no listings yet |
 | musiclinkd.com | RankWeb | 2.5.6 | not installed | ac12670 | edd071f7c722ba41 | 28 Nov 2026 | active, Rank Math stays the page-head owner; admin address is ?page=rankweb (old aw-seo-* redirect); directory-sitemap notice gone; real robots.txt file still blocks the sitemap line |
+| musiclinkd.com | RankWeb | 2.5.6 | 2.5.6 (28 Nov build) | 9e8907d | 25a86950185c | 29 Nov 2026 | replaced the 28 Nov build with the standalone build (stored names rankweb_*, no Kits Core, shared admin layout, one-row nav with a Tools tab); before and after: 0 redirects, 22 of 22 modules on, module switches kept |
+| musiclinkd.com | InsightWeb | 1.4.4 | not installed | 6ef51c7 | 16b046094543 | 29 Nov 2026 | active; Overview, Settings and Connections load; Rank Math read; Search Console, GA4 and PageSpeed not connected (Site Kit not set up on this site), nothing imported yet |
 | test.wugweb.com | InsightWeb | 1.4.4 | 1.1.1 | ac12670 | 66c8b0b9f7966c18 | 28 Nov 2026 | active; no site content; ?page=insightweb |
 | test.wugweb.com | RankWeb | 2.5.6 | 2.3.6 | ac12670 | edd071f7c722ba41 | 28 Nov 2026 | active, Rank Math stays the page-head owner; ?page=rankweb |
 | ikanhealth.in | InsightWeb | 1.4.4 | not installed | ac12670 | 66c8b0b9f7966c18 | 28 Nov 2026 | active; no site content; ?page=insightweb; Google Alerts feed, Clarity token and Site Kit sign-in still to be entered by the owner |
