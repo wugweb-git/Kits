@@ -180,5 +180,17 @@ kits_t( array( false, false, true, false ) === array_column( $tabs, 2 ), 'the cu
 kits_t( 'More from Kits &lsaquo; Site &#8212; WordPress' === kits_fold_screen_title( 'Site &#8212; WordPress', '', 'More from Kits' ), 'a screen with no menu name gets its name, a separator and the site title' );
 kits_t( 'Home &lsaquo; Site' === kits_fold_screen_title( 'Home &lsaquo; Site', 'Home', 'More from Kits' ), 'a screen WordPress already names keeps its title' );
 
+// More from Kits is a tab, never a menu item (owner, 28 Nov 2026): not in the Kits menu, not under Plugins, not a folded menu.
+$fold_src = file_get_contents( dirname( __DIR__ ) . '/includes/admin-fold.php' );
+$menu_src = file_get_contents( dirname( __DIR__ ) . '/includes/admin-menu.php' );
+$more_src = file_get_contents( dirname( __DIR__ ) . '/includes/more-products.php' );
+kits_t( ! preg_match( '/add_submenu_page\(\s*\'plugins\.php\'[^;]*more/i', $fold_src ), 'no More from Kits entry under Plugins' );
+kits_t( false === strpos( $fold_src, 'kits-core-more' ) && false === strpos( $menu_src, 'kits-core-more' ), 'the fold and the menu do not mention the More screen: it is not listed anywhere' );
+kits_t( false === strpos( $menu_src, 'kits_home_more' ), 'no More from Kits section on Home either' );
+kits_t( ! preg_match( '/add_submenu_page\(\s*+(?!\'\'\s*,)/', $more_src ), 'the More screen is registered hidden (no parent), so no menu lists it' );
+kits_t( ! in_array( 'kits-core-more', array_keys( $six ), true ) && 5 === count( $six ), 'the five items stay five' );
+kits_t( false !== strpos( file_get_contents( dirname( __DIR__ ) . '/includes/admin-kits-frame.php' ), "kits_more_tab( \$tabs, 'kits-core-more' === \$current )" ), 'the Kits tab bar ends with More from Kits' );
+kits_t( false !== strpos( $menu_src, "apply_filters( 'kits_fold_row_tabs'" ), 'the tab rows above the plugins\' plain screens take More from Kits last (kits_fold_row_tabs)' );
+
 echo "$count checks, $fails failed\n";
 exit( $fails ? 1 : 0 );

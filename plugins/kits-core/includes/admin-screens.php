@@ -104,6 +104,12 @@ function kits_admin_tabs( string $current ): void {
 		$on = $slug === $current || kits_screen_tab( $current ) === $slug;
 		echo '<a class="nav-tab' . ( $on ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( $t[1] ) ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $t[0] ) . '</a>';
 	}
+	// More from Kits (more-products.php), always the last tab. It is not one of the five: it is not in the menu.
+	if ( function_exists( 'kits_more_tab' ) ) {
+		foreach ( kits_more_tab( array(), 'kits-core-more' === $current ) as $t ) {
+			echo '<a class="nav-tab' . ( $t['current'] ? ' nav-tab-active' : '' ) . '" href="' . esc_url( $t['url'] ) . '"' . ( $t['current'] ? ' aria-current="page"' : '' ) . '>' . esc_html( $t['label'] ) . '</a>';
+		}
+	}
 	echo '</nav>';
 }
 

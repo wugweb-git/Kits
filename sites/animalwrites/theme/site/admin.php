@@ -110,7 +110,7 @@ add_filter(
 				array( 'Keys', 'Each plugin keeps its own service keys on its own Settings (InsightWeb: Clarity, Bing Webmaster, PageSpeed, Google Alerts): paste once, never shown again; a wp-config.php constant wins.', $admin ? $link( 'InsightWeb → Settings → Keys', 'admin.php?page=insightweb&tab=settings' ) : 'Administrators', $auto ),
 				array( 'Edit screens', 'Every box on each edit screen (WordPress, plugins and ours), the keys it stores and where each key is used.', $admin ? $link( 'Edit screens', $url( 'kits-edit-screens' ) ) : 'Administrators', $auto ),
 				array( 'To review', 'Items waiting for a person (from SourceWeb).', $link( 'Plugins → SourceWeb → To review', 'admin.php?page=sourceweb-review' ), $st['review'] ),
-				array( 'Scheduled tasks', 'Who triggers WP-Cron (Hostinger, GitHub, UptimeRobot) and the longest gap; dashboard widget.', $link( 'Dashboard', 'index.php' ), $st['cron'] ),
+				array( 'Scheduled tasks', 'Whether WP-Cron is being called (Hostinger, GitHub, UptimeRobot); the owner is emailed when it stops.', '—', $st['cron'] ),
 				array( 'Daily backup', 'Database and deployed code into ~/backups on the server, kept 14 days.', $admin ? $link( 'UpdraftPlus', 'options-general.php?page=updraftplus' ) : '—', $st['backup'] ),
 				array( 'Deploys and cache', 'LiteSpeed purged once after each deploy; CDN lifetime for anonymous public pages.', $admin ? $link( 'CDN cache times', $url( 'cdn' ) ) : '—', $st['deploy'] . ' ' . $st['cdn'] ),
 				array( 'Staging', 'staging.animalwrites.in: same code, database without personal data, marked in the admin bar.', '—', $st['stage'] ),
@@ -126,10 +126,6 @@ add_filter(
 				array(
 					'widget' => 'Dates',
 					'what'   => 'The next dates in the team calendar.',
-				),
-				array(
-					'widget' => 'Scheduled tasks',
-					'what'   => 'WP-Cron triggers in the last 24 hours (administrators).',
 				),
 				array(
 					'widget' => 'Campaign letters',

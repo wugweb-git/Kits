@@ -6,10 +6,10 @@
  * - github: the workers repository's "WordPress cron" workflow, every 15 minutes, often late (adds ?aw_tick=)
  * - uptimerobot / cron-job.org: an outside monitor calling https://example.com/wp-cron.php
  * Each call is recorded per trigger (last 48 hours). No run for 30 minutes is an ingestion-watchdog problem
- * (relevance.php), checked by any request that reaches PHP, so the alert does not depend on cron or GitHub. A dashboard
- * box shows each trigger's last run, runs in 24 hours and longest gap.
+ * (relevance.php), checked by any request that reaches PHP, so the alert does not depend on cron or GitHub.
  *
- * The options (aw_cron_runs, aw_dispatch_log), the dashboard box id and the ?aw_tick= flag keep their names.
+ * The options (aw_cron_runs, aw_dispatch_log) and the ?aw_tick= flag keep their names. There is no Dashboard box
+ * (removed 28 Nov 2026, owner's order): the data stays for the ingestion alert and the Versions and limits row.
  *
  * @package kits-core
  */
@@ -105,107 +105,6 @@ function kits_cron_span( $s ) {
 	return $m >= 60 ? sprintf( '%d h %02d min', intdiv( $m, 60 ), $m % 60 ) : $m . ' min';
 }
 
-add_action(
-	'wp_dashboard_setup',
-	function () {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		// Hostinger cron, GitHub Actions and UptimeRobot are the owner's setup: show the box only once a trigger has called in (or a filter says so).
-		if ( ! apply_filters( 'kits_cron_health_widget', (bool) ( kits_cron_last() || kits_cron_runs() ) ) ) {
-			return;
-		}
-		wp_add_dashboard_widget(
-			'aw_cron_health',
-			'Scheduled tasks',
-			function () {
-				$now     = time();
-				$runs    = kits_cron_runs();
-				$last    = kits_cron_last();
-				$running = $last && $now - $last < KITS_CRON_STALE;
-				$names   = array(
-					'hostinger'    => 'Hostinger server cron',
-					'github'       => 'GitHub Actions',
-					'uptimerobot'  => 'UptimeRobot',
-					'cron-job.org' => 'cron-job.org',
-					'other'        => 'Other',
-				);
-				$marks   = array(
-					'ok'   => array( 'dashicons-yes-alt', '#007017', 'OK' ),
-					'late' => array( 'dashicons-warning', '#b32d2e', 'Late' ),
-					'none' => array( 'dashicons-minus', '#50575e', 'Not used' ),
-				);
-				$rows    = array();
-				$total   = 0;
-				foreach ( array_unique( array_merge( array( 'hostinger', 'github', 'uptimerobot' ), array_keys( $runs ) ) ) as $k ) {
-					$t      = (array) ( $runs[ $k ] ?? array() );
-					$t_last = $t ? (int) max( $t ) : 0;
-					$st     = kits_cron_stats( $t, $now - DAY_IN_SECONDS, $now );
-					$total += (int) $st['runs'];
-					if ( ! $t_last ) {
-						$state = 'none';
-					} elseif ( $now - $t_last >= KITS_CRON_STALE || $st['gap'] > KITS_CRON_STALE ) {
-						$state = 'late';
-					} else {
-						$state = 'ok';
-					}
-					$rows[] = array(
-						'name'  => $names[ $k ] ?? $k,
-						'last'  => $t_last ? wp_date( 'j M Y, g:i a', $t_last ) : 'Never',
-						'runs'  => (int) $st['runs'],
-						'gap'   => $st['runs'] ? kits_cron_span( $st['gap'] ) : '',
-						'state' => $state,
-					);
-				}
-				if ( function_exists( 'kits_dash_cards' ) ) {
-					echo kits_dash_cards( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside kits_dash_cards().
-						array(
-							array(
-								'label' => 'Status',
-								'value' => $running ? 'Running' : 'Stopped',
-							),
-							array(
-								'label' => 'Last run',
-								'value' => $last ? kits_cron_span( $now - $last ) . ' ago' : 'Never',
-							),
-							array(
-								'label' => 'Runs, 24 h',
-								'value' => number_format_i18n( $total ),
-							),
-						)
-					);
-				}
-				$cells = array();
-				$used  = array_filter( $rows, fn( $r ) => 'none' !== $r['state'] );
-				foreach ( $used ? $used : $rows as $r ) { // triggers never used are left out once one has called in.
-					$m       = $marks[ $r['state'] ];
-					$cells[] = array(
-						'trigger' => esc_html( $r['name'] ) . ( '' !== $r['gap'] ? '<br><span class="description">' . esc_html( 'Longest gap, 24 h: ' . $r['gap'] ) . '</span>' : '' ),
-						'last'    => esc_html( $r['last'] ),
-						'runs'    => esc_html( number_format_i18n( $r['runs'] ) ),
-						'status'  => '<span class="dashicons ' . esc_attr( $m[0] ) . '" aria-hidden="true" style="color:' . esc_attr( $m[1] ) . '"></span> ' . esc_html( $m[2] ),
-					);
-				}
-				kits_simple_table(
-					'aw-cron-triggers',
-					array(
-						'trigger' => 'Trigger',
-						'last'    => 'Last run',
-						'runs'    => 'Runs, 24 h',
-						'status'  => 'Status',
-					),
-					$cells,
-					array( 'foot' => false ) // a short table in a Dashboard widget: no repeated header row.
-				);
-				do_action( 'kits_cron_health_after' );
-				if ( ! $running ) {
-					echo '<p><strong>No run for 30 minutes or more.</strong> The owner is emailed.</p>';
-				}
-			}
-		);
-	}
-);
-
 /*
  * Starting scheduled workflows on time: GitHub's own schedule can run late, so a server cron may start a workflow
  * through GitHub's API instead:
@@ -266,21 +165,3 @@ function kits_dispatch_workflow( $file, $inputs = array() ) {
 	}
 	return $res;
 }
-
-// The dashboard box also shows the last start of each workflow from the server.
-add_action(
-	'wp_dashboard_setup',
-	function () {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		add_action(
-			'kits_cron_health_after',
-			function () {
-				foreach ( (array) get_option( 'aw_dispatch_log', array() ) as $file => $r ) {
-					echo '<p>' . esc_html( $file ) . ' started from the server: ' . esc_html( wp_date( 'j M Y, g:i a', (int) $r['at'] ) ) . ' — ' . ( $r['ok'] ? 'started' : '<strong>' . esc_html( $r['msg'] ) . '</strong>' ) . '</p>';
-				}
-			}
-		);
-	}
-);

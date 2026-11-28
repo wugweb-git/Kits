@@ -137,7 +137,8 @@ function kits_frame_tabs( string $current ): array {
 			'current' => $current === (string) $slug,
 		);
 	}
-	return $tabs;
+	// More from Kits (more-products.php) is always the last tab; it is not one of the five and not in the menu.
+	return function_exists( 'kits_more_tab' ) ? kits_more_tab( $tabs, 'kits-core-more' === $current ) : $tabs;
 }
 
 /** The Kits icon (the theme's, as on today's Kits screens), name and version the header shows. */

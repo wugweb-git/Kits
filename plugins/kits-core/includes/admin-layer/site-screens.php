@@ -101,7 +101,7 @@ add_filter(
 			'aw-keys'         => defined( 'INSIGHTWEB_LOADED' ) ? 'insightweb#keys' : 'kits-settings', // the shared Keys screen is retired (19 Nov 2026): each plugin keeps its own keys on its own Settings.
 			'aw-theme-parts'  => 'kits-help#developer/theme-parts',
 			'aw-core'         => KITS_MENU, // 12 Nov 2026: these two answered 403
-			'aw-cron-health'  => 'index.php', // the Scheduled tasks box is on the Dashboard.
+			'aw-cron-health'  => 'index.php', // old address of the retired Scheduled tasks box: lands on the Dashboard.
 		)
 	)
 );

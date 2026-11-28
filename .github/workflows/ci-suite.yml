@@ -180,6 +180,7 @@ jobs:
             echo "Running $f"
             php "$f"
           done
+          php plugins/kits-core/tests/no-tenant-shipped-data-test.php
 
       - name: Test DirectoryWeb
         if: ${{ needs.changes.outputs.directoryweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -204,6 +205,7 @@ jobs:
           php plugins/directoryweb/tests/generic-defaults-tests.php
           php plugins/directoryweb/tests/no-india-registration-test.php
           php plugins/directoryweb/tests/legacy-slugs-test.php
+          php plugins/directoryweb/tests/no-tenant-shipped-data-test.php
 
       - name: Test InsightWeb
         if: ${{ needs.changes.outputs.insightweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -213,6 +215,7 @@ jobs:
           php plugins/insightweb/tests/no-aw-functions-test.php
           php plugins/insightweb/tests/favicon-hosts-test.php
           php plugins/insightweb/tests/uninstall-cron-test.php
+          php plugins/insightweb/tests/no-tenant-shipped-data-test.php
 
       - name: Test RankWeb
         if: ${{ needs.changes.outputs.rankweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -225,6 +228,7 @@ jobs:
           node plugins/rankweb/tests/chart-layout.test.js
           php plugins/rankweb/tests/uninstall-test.php
           php plugins/rankweb/tests/redirect-store-test.php
+          php plugins/rankweb/tests/no-tenant-shipped-data-test.php
           # RedirectEngineTest.php and the redirect route tests (ToolScreensRedirectsTest.php) run inside phpunit-lite.php above
 
       - name: Test MailWeb
@@ -234,6 +238,7 @@ jobs:
           php plugins/mailweb/tests/sending-mode.php
           php plugins/mailweb/tests/delivery.php
           php plugins/mailweb/tests/imap.php
+          php plugins/mailweb/tests/no-tenant-shipped-data-test.php
 
       - name: Test PlanWeb
         if: ${{ needs.changes.outputs.planweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
@@ -241,11 +246,13 @@ jobs:
           php plugins/planweb/tests/run.php
           php plugins/planweb/tests/uninstall-cron-test.php
           php plugins/planweb/tests/legacy-slugs-test.php
+          php plugins/planweb/tests/no-tenant-shipped-data-test.php
 
       - name: Test SourceWeb
         if: ${{ needs.changes.outputs.sourceweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
         run: |
           php plugins/sourceweb/tests/run.php
+          php plugins/sourceweb/tests/dashboard-widget-test.php
           php plugins/sourceweb/tests/SourceWebStandaloneTest.php
           php plugins/sourceweb/tests/SourceWebStandaloneScreensTest.php
           php plugins/sourceweb/tests/no-aw-functions-test.php
@@ -254,6 +261,7 @@ jobs:
           php plugins/sourceweb/tests/uninstall-cron-test.php
           php plugins/sourceweb/tests/places-add-test.php
           php plugins/sourceweb/tests/ai-connection-test.php
+          php plugins/sourceweb/tests/no-tenant-shipped-data-test.php
       - name: SourceWeb workflow list matches the workers repository
         # Not gating until the workers repo's chore/retire-eight-workflows is merged to its main.
         continue-on-error: true

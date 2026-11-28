@@ -738,20 +738,6 @@
 			"runtime": "map-only",
 			"notes": "Counts and the last 5 messages per mailbox; stores nothing. Users with the MailWeb capability only."
 		},
-		"aw_activity": {
-			"title": "Activity",
-			"source": "Animal Writes core",
-			"plugin": "Animal Writes core",
-			"purpose": "Activity",
-			"file": "core/dashboard-activity.php:63",
-			"screen": "admin",
-			"page": "Dashboard (widgets)",
-			"types": [
-				"dashboard"
-			],
-			"runtime": "map-only",
-			"notes": "Reads post counts and the newest items; stores nothing. Replaces WordPress's Activity box."
-		},
 		"aw_seo_dashboard": {
 			"title": "SEO",
 			"source": "RankWeb",
@@ -780,20 +766,6 @@
 			"runtime": "map-only",
 			"notes": "Reads worker reports, the To review count and AI key status; stores nothing."
 		},
-		"aw_form_entries": {
-			"title": "Form entries",
-			"source": "Animal Writes core",
-			"plugin": "Animal Writes core",
-			"purpose": "Form entries",
-			"file": "core/dashboard-forms.php:42",
-			"screen": "admin",
-			"page": "Dashboard (widgets)",
-			"types": [
-				"dashboard"
-			],
-			"runtime": "map-only",
-			"notes": "Reads Fluent Forms submissions (counts only); stores nothing. Replaces fluentform_stat_widget. Fluent Forms entry viewers only."
-		},
 		"aw_team_dates": {
 			"title": "Dates",
 			"source": "Animal Writes core",
@@ -821,20 +793,6 @@
 			],
 			"runtime": "map-only",
 			"notes": "Letters sent in the last 7 days; stores nothing. Editors, when aw_cl_campaigns() lists a campaign."
-		},
-		"aw_cron_health": {
-			"title": "Scheduled tasks",
-			"source": "Animal Writes core",
-			"plugin": "Animal Writes core",
-			"purpose": "Scheduled tasks",
-			"file": "kits-core/includes/ops/cron-health.php (kits_cron_*)",
-			"screen": "admin",
-			"page": "Dashboard (widgets)",
-			"types": [
-				"dashboard"
-			],
-			"runtime": "map-only",
-			"notes": "Stores nothing; read-only. Administrators only."
 		},
 		"rank_math_dashboard_widget": {
 			"title": "Rank Math Overview",

@@ -23,6 +23,18 @@ Deploy this layer alongside RankWeb 2.4.0 and InsightWeb 1.2.0: those versions n
 
 Not restored (shorter generic copy now): the media caption and description wording. The directory place description gets its scope words back through `rankweb_directory_scope`.
 
+## Moved out of the plugins on 28 Nov 2026 ("wipe the Animal Writes data from the plugins")
+
+A fresh install of the seven plugins shows no Animal Writes, India or animal-welfare data. Each plugin has `tests/no-tenant-shipped-data-test.php` (shared scan: `tests/lib/tenant-scan.php`) that fails when a shipped data file or PHP string holds one of those words. What this layer gives back, through filters:
+
+- `sourceweb/data/summary-rules-default.json` (the summary rules' defaults, byte for byte the old file; the plugin's own is generic) through `sourceweb_summary_rules_defaults_file`.
+- `sourceweb/includes/workers-registry.php`: the workflow list of the `sourceweb-workers` repository through `sourceweb_workers_registry` (the plugin's `SOURCEWEB_WORKERS` is empty by default). `tools/ci/workers_registry_check.php` compares this copy with the repository's `docs/workers.json`.
+- `sourceweb/includes/cc0-profile.php`: what the CC0 photo finder searches for (animals, stray-dog searches, categories) through `sourceweb_cc0_profile`; without it the finder attaches nothing.
+- `sourceweb/includes/enrichment.php`: the 80G, 12A and FCRA fields and the earlier labels (PIN code, Animals helped, UPI ID), and the trust order and official source with NGO Darpan and AWBI (`sourceweb_enrich_seed_priority`, `sourceweb_enrich_seed_official`).
+- `sourceweb/includes/market.php`: the National Green Tribunal as an issuer, the "stray dogs" extra search (`sourceweb_extra_searches`), the Directory tags the relevance check reads (`sourceweb_relevance_directory_tags`) and the `refetch` document host pattern.
+- `rankweb/listings.php`, `insightweb/search-paths.php`: the Directory wording and type tables, the official hosts and the `NGO` schema type (RankWeb); the rabies and PIN code wording, the placeholder and Google India origin (InsightWeb).
+- Tests: `sourceweb/tests/neutral-layer-test.php` (old values back, exactly), plus the checks added to `sourceweb/tests/run.php`, `rankweb/tests/site-layer-test.php` and `insightweb/tests/search-paths-test.php`.
+
 ## Site operations list (retired 26 Nov 2026)
 
 `docs/org/pending.md` also held the Animal Writes site's own task list: campaign pages (Diwali, community dogs, Supreme Court strays, lab rules), Home and Directory content, search and keyword fixes, social accounts, help-now and FIR state pages, owner-only server steps (`WP_MEMORY_LIMIT`, hPanel cron for `wp aw workers-tick`, Rank Math 404 log), dates and a done log. That is site content and operations, not product code; the product items from it are in each plugin's `PENDING.md`. The full text is in git history at `docs/org/pending.md`.

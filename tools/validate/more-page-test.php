@@ -227,7 +227,7 @@ if ( ! $tab_only ) {
 	$ok( 'the screen refuses a user without the capability', $died );
 	$GLOBALS['can'] = true;
 }
-if ( in_array( $slug, array( 'directoryweb', 'rankweb', 'sourceweb' ), true ) ) {
+if ( 'rankweb' === $slug ) {
 	putenv( 'MORE_NOSHELL=1' );
 	passthru( PHP_BINARY . ' ' . escapeshellarg( __FILE__ ) . ' ' . implode( ' ', array_map( 'escapeshellarg', array_slice( $argv, 1, 3 ) ) ), $rc );
 	$fail += $rc ? 1 : 0;

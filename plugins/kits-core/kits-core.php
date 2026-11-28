@@ -51,9 +51,9 @@ require_once KITS_CORE_DIR . 'includes/altcha.php';
 require_once KITS_CORE_DIR . 'includes/forms.php';
 require_once KITS_CORE_DIR . 'includes/form-kit.php';
 require_once KITS_CORE_DIR . 'includes/private-dir.php'; // kits_private_dir(): the private upload folder for claim logos and proofs
-// The Fluent Forms integration: the custom fields, checks and look, and the Dashboard box. A site adds its own forms
-// (volunteer, report, campaign sign-up …) from its site layer.
-foreach ( array( 'fluentforms', 'dashboard-forms' ) as $kits_forms_file ) {
+// The Fluent Forms integration: the custom fields, checks and look. A site adds its own forms (volunteer, report,
+// campaign sign-up …) from its site layer.
+foreach ( array( 'fluentforms' ) as $kits_forms_file ) {
 	require_once KITS_CORE_DIR . 'includes/forms/' . $kits_forms_file . '.php';
 }
 unset( $kits_forms_file );
@@ -126,7 +126,6 @@ require_once KITS_CORE_DIR . 'includes/error-pages.php'; // the branded 500 and 
 // Site operations: scheduled-task health and Run now, the daily event, deploy purge and status, technical saves keeping
 // the modified date, CDN cache times, Check site, the PHP error count and the 404 page. A site's own values (page lists,
 // sections, repository) come through filters.
-require_once KITS_CORE_DIR . 'includes/dashboard-activity.php'; // the Dashboard Activity box, off unless the site switches it on.
 foreach ( array( 'cron-health', 'daily', 'deploy-purge', 'deploy-status', 'keep-modified', 'cdn-cache', 'site-check', 'error-count', 'not-found' ) as $kits_ops_file ) {
 	require_once KITS_CORE_DIR . 'includes/ops/' . $kits_ops_file . '.php';
 }

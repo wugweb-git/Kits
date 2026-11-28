@@ -119,8 +119,3 @@ function kits_site_litespeed_crawler_night_only() {
 	}
 }
 add_action( 'init', 'kits_site_litespeed_crawler_night_only', PHP_INT_MAX );
-
-/* ---------- Dashboard ---------- */
-
-// Our Activity box (cards and one table of the newest items) replaces WordPress's own.
-add_filter( 'kits_dashboard_activity', '__return_true' );

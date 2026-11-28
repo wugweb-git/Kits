@@ -173,9 +173,6 @@ function kits_screen_sections( string $screen ): array {
 		$own = array(
 			'theme' => array( __( 'Edit the theme', 'kits-core' ), 'kits_home_theme', 'edit_theme_options', 10 ),
 		);
-		if ( function_exists( 'kits_more_page' ) ) { // The direct-download build only (more-products.php).
-			$own['more'] = array( __( 'More from Kits', 'kits-core' ), 'kits_home_more', 'install_plugins', 90 );
-		}
 	} elseif ( 'kits-settings' === $screen ) {
 		$filter = 'kits_settings_sections';
 		$own    = array(
@@ -355,12 +352,6 @@ JS;
 /** Kits → Home. */
 function kits_home_page() {
 	kits_sections_page( KITS_MENU, 'Home', 'Kits by Wugweb is the site\'s design system: the theme draws every page, Kits Core adds the features every Kits site shares. This site\'s versions and checks, then where to change things.' );
-}
-
-/** Kits → Home → More from Kits: the way to the page that lists the other Kits plugins (the Kits menu keeps five items). */
-function kits_home_more(): void {
-	echo '<p>' . esc_html__( 'The other Kits plugins, what each does and whether it is on this site.', 'kits-core' ) . '</p>';
-	echo '<p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=kits-core-more' ) ) . '">' . esc_html__( 'More from Kits', 'kits-core' ) . '</a></p>';
 }
 
 /** Kits → Home → Edit the theme: the Site Editor screens that hold the theme's settings. */
@@ -550,6 +541,13 @@ function kits_admin_fold_tabs( string $menu, string $label, string $current = ''
 	if ( count( $tabs ) < 2 ) {
 		return;
 	}
+	/**
+	 * Filters the tab row of a folded menu, after the screens: each plugin adds "More from Kits" as the last tab.
+	 *
+	 * @param array  $tabs List of [label, address relative to wp-admin, is it the open one].
+	 * @param string $menu The menu's slug.
+	 */
+	$tabs    = (array) apply_filters( 'kits_fold_row_tabs', $tabs, $menu );
 	$printed = true;
 	echo '<div class="wrap kits-fold-tabs"><nav class="nav-tab-wrapper wp-clearfix" aria-label="' . esc_attr( $label ) . '">';
 	foreach ( $tabs as $t ) {

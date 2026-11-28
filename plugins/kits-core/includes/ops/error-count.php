@@ -7,7 +7,7 @@
  *   fatal ("PHP Fatal error" / "PHP Parse error"), "PHP Warning", "PHP Notice" and "PHP Deprecated", each counted
  *   apart. (The host gives PHP no access log, so 5xx responses are not counted.)
  * - The result (time, counts per kind, files read, up to 5 samples per kind) is kept in the option aw_error_count (not
- *   autoloaded) and shown in the "Scheduled tasks" dashboard box. A log that cannot be found or read shows
+ *   autoloaded); no screen shows it any more (the Dashboard box was removed 28 Nov 2026). A log that cannot be found or read shows
  *   "Not found", never 0.
  * - When the fatal count is above zero, the admin email gets one plain-text message for that run (with the other
  *   kinds' counts). Warnings, notices and deprecations alone send nothing.
@@ -467,55 +467,6 @@ add_action(
 		if ( ! $booked ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'aw_error_count_daily' );
 		}
-	}
-);
-
-// A table under the "Scheduled tasks" dashboard box (cron-health.php).
-add_action(
-	'wp_dashboard_setup',
-	function () {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		add_action(
-			'kits_cron_health_after',
-			function () {
-				$run = (array) get_option( 'aw_error_count', array() );
-				if ( empty( $run['at'] ) ) {
-					echo '<p>Server errors: not counted yet (counted once a day).</p>';
-					return;
-				}
-				echo '<p><strong>Server errors, last 24 hours</strong> (counted ' . esc_html( wp_date( 'j M Y, g:i a', (int) $run['at'] ) ) . ')</p>';
-				$rows  = array();
-				$r     = (array) ( $run['php'] ?? array() );
-				$ok    = 'ok' === ( $r['status'] ?? '' );
-				$files = array_map( 'wp_basename', array_keys( (array) ( $r['files'] ?? array() ) ) );
-				foreach ( kits_error_count_kinds() as $k => $name ) {
-					$kind  = kits_error_count_kind( $r, $k );
-					$label = kits_error_count_label( $r, $k );
-					$top   = array();
-					foreach ( $kind['samples'] as $s => $n ) {
-						$top[] = esc_html( $s ) . ' (' . (int) $n . ')';
-					}
-					$rows[] = array(
-						'check' => esc_html( $name ),
-						'count' => $ok && ! $kind['count'] ? esc_html( $label ) : '<strong>' . esc_html( $label ) . '</strong>',
-						'from'  => $files ? esc_html( implode( ', ', $files ) ) : '—',
-						'top'   => $top ? implode( '<br>', $top ) : '—',
-					);
-				}
-				kits_simple_table(
-					'error-count',
-					array(
-						'check' => 'Check',
-						'count' => 'Count',
-						'from'  => 'Read from',
-						'top'   => 'Most frequent',
-					),
-					$rows
-				);
-			}
-		);
 	}
 );
 

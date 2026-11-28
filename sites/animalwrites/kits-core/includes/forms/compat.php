@@ -12,18 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'aw_forms_widget_allowed' ) ) {
-	/** Back-compat: kits_forms_widget_allowed(). */
-	function aw_forms_widget_allowed( ...$args ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- back-compat name
-		return kits_forms_widget_allowed( ...$args );
-	}
-}
-if ( ! function_exists( 'aw_forms_widget_rows' ) ) {
-	/** Back-compat: kits_forms_widget_rows(). */
-	function aw_forms_widget_rows( ...$args ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- back-compat name
-		return kits_forms_widget_rows( ...$args );
-	}
-}
 if ( ! function_exists( 'aw_volunteer_source' ) ) {
 	/** Back-compat: kits_volunteer_source(). */
 	function aw_volunteer_source( ...$args ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- back-compat name

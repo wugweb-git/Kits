@@ -245,7 +245,7 @@ def build(target: str, track: str, out_dir: pathlib.Path) -> pathlib.Path:
     if track != "wporg":
         patterns.extend(SRC_EXCLUDE)
     else:
-        # "More from Kits" installs other plugins from GitHub releases; WordPress.org does not allow that, so its build leaves the page out.
+        # "More from Kits" is the suite's cross-promotion tab (links to the other plugins' product pages); the WordPress.org build leaves it out. Every call to it is guarded with function_exists().
         patterns.extend(["more-from-kits.php", "more-products.php", "registry-updates.php", "theme-updates.php"])
         # Icons, banners and screenshots go to the WordPress.org assets folder (SVN /assets), not into the zip: see below.
         patterns.extend(["assets/banner-*.png", "assets/icon-128x128.png", "assets/icon-256x256.png", "assets/screenshot-*.png", "assets/screenshots.json"])

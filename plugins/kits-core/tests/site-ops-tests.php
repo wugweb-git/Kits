@@ -29,7 +29,9 @@ $GLOBALS['t_meta']    = array();
 $GLOBALS['t_posts']   = array();
 $GLOBALS['t_request'] = '';
 
-$GLOBALS['t_actions'] = array();
+$GLOBALS['t_actions']      = array();
+$GLOBALS['t_dash_setup']   = array();
+$GLOBALS['t_dash_widgets'] = array();
 $GLOBALS['t_options'] = array();
 function do_action( $hook ) {
 	$GLOBALS['t_actions'][] = $hook;
@@ -41,7 +43,17 @@ function update_option( $n, $v ) {
 	$GLOBALS['t_options'][ $n ] = $v;
 	return true;
 }
-function add_action() {}
+function add_action( $hook = '', $cb = null ) {
+	if ( 'wp_dashboard_setup' === $hook && is_callable( $cb ) ) {
+		$GLOBALS['t_dash_setup'][] = $cb;
+	}
+}
+function wp_add_dashboard_widget( $id ) {
+	$GLOBALS['t_dash_widgets'][] = $id;
+}
+function current_user_can() {
+	return true;
+}
 function add_filter() {}
 function add_shortcode() {}
 function register_rest_route() {}
@@ -116,6 +128,28 @@ $st = kits_cron_stats( array(), $now - 7200, $now );
 check( 'stats: no run is one gap as long as the window', 0 === $st['runs'] && 7200 === $st['gap'] );
 check( 'a command-line call is the server cron', 'hostinger' === kits_cron_trigger() );
 check( 'the stale limit is 30 minutes', 1800 === KITS_CRON_STALE );
+
+/* ---------- No Dashboard widgets from Kits Core's ops (owner's order, 28 Nov 2026) ---------- */
+
+// The three boxes are gone: Scheduled tasks (aw_cron_health), Form entries (aw_form_entries), Activity (aw_activity).
+// Load every ops file that once registered one, then run what they hooked on wp_dashboard_setup.
+require $ops . 'error-count.php';
+foreach ( $GLOBALS['t_dash_setup'] as $cb ) {
+	$cb();
+}
+$real = dirname( __DIR__ ) . '/includes/';
+$gone = array( 'aw_cron_health', 'aw_form_entries', 'aw_activity' );
+check( 'no dashboard widget with the ids aw_cron_health, aw_form_entries, aw_activity is registered (found: ' . implode( ', ', array_intersect( $gone, $GLOBALS['t_dash_widgets'] ) ) . ')', ! array_intersect( $gone, $GLOBALS['t_dash_widgets'] ) );
+check( 'the box files are gone and not loaded', ! is_file( $real . 'forms/dashboard-forms.php' ) && ! is_file( $real . 'dashboard-activity.php' ) && false === strpos( (string) file_get_contents( dirname( __DIR__ ) . '/kits-core.php' ), 'dashboard-forms' ) && false === strpos( (string) file_get_contents( dirname( __DIR__ ) . '/kits-core.php' ), 'dashboard-activity' ) );
+$reg = array();
+$it  = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $real, FilesystemIterator::SKIP_DOTS ) );
+foreach ( $it as $f ) {
+	if ( 'php' === $f->getExtension() && preg_match( '/wp_add_dashboard_widget\(\s*[\'"](?:aw_cron_health|aw_form_entries|aw_activity)[\'"]/', (string) file_get_contents( $f->getPathname() ) ) ) {
+		$reg[] = $f->getFilename();
+	}
+}
+check( 'no file in Kits Core includes/ registers one of them (found: ' . implode( ', ', $reg ) . ')', ! $reg );
+check( 'the cron data stays: runs, last call and the workflow dispatch', function_exists( 'kits_cron_runs' ) && function_exists( 'kits_cron_last' ) && function_exists( 'kits_dispatch_workflow' ) );
 
 /* ---------- 404 page ---------- */
 
