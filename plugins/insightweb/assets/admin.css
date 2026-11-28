@@ -167,3 +167,8 @@ body.pw-ui .subsubsub .count { color: inherit; opacity: .65; }
 /* Settings page footer */
 body.pw-ui p.submit { margin: 18px 0 0; padding: 0; }
 @media (max-width: 782px) { body.pw-ui .form-table th, body.pw-ui .form-table td { display: block; width: auto; padding: 12px 16px; } body.pw-ui .form-table tr + tr th { border-top: 1px solid #eee; } }
+
+/* Box headings keep their padding; the tab row stays on one line and scrolls when it is too long. */
+body.pw-ui .postbox .postbox-header h2, body.pw-ui .postbox h2.hndle { margin: 0; padding: 14px 20px; font-size: 15px; }
+body.pw-ui .nav-tab-wrapper { flex-wrap: nowrap; overflow-x: auto; gap: 4px 20px; scrollbar-width: thin; }
+body.pw-ui .nav-tab-wrapper .nav-tab { flex: none; white-space: nowrap; }

@@ -307,7 +307,7 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( rankweb_is_own_screen() ) {
-			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui1' );
+			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui3' );
 		}
 	}
 );

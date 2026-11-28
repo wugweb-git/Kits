@@ -53,3 +53,19 @@ body.pw-ui .subsubsub .count { color: inherit; opacity: .65; }
 /* Settings page footer */
 body.pw-ui p.submit { margin: 18px 0 0; padding: 0; }
 @media (max-width: 782px) { body.pw-ui .form-table th, body.pw-ui .form-table td { display: block; width: auto; padding: 12px 16px; } body.pw-ui .form-table tr + tr th { border-top: 1px solid #eee; } }
+
+/* Box headings keep their padding; the tab row stays on one line and scrolls when it is too long. */
+body.pw-ui .postbox .postbox-header h2, body.pw-ui .postbox h2.hndle { margin: 0; padding: 14px 20px; font-size: 15px; }
+body.pw-ui .nav-tab-wrapper { flex-wrap: nowrap; overflow-x: auto; gap: 4px 20px; scrollbar-width: thin; }
+body.pw-ui .nav-tab-wrapper .nav-tab { flex: none; white-space: nowrap; }
+
+/* RankWeb: eleven tabs wrap to a second row instead of being cut off; number cards are white; plain tables are cards. */
+body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; }
+body.pw-ui .rankweb-dash-card { background: #fff; border: 1px solid var(--pw-line); border-radius: var(--pw-r); }
+body.pw-ui table.widefat { max-width: none !important; width: 100%; border: 1px solid var(--pw-line); border-radius: var(--pw-r); box-shadow: none; overflow: hidden; background: #fff; border-collapse: separate; border-spacing: 0; }
+body.pw-ui table.widefat.striped > tbody > :nth-child(odd) { background: #fff; }
+body.pw-ui table.widefat td, body.pw-ui table.widefat th { padding: 12px 16px; border-top: 1px solid #f0f0f1; }
+body.pw-ui table.widefat tr:first-child td, body.pw-ui table.widefat tr:first-child th { border-top: 0; }
+body.pw-ui table.widefat thead th { background: var(--pw-soft); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--pw-line); }
+body.pw-ui table.widefat a { color: var(--pw-ink); font-weight: 600; text-decoration: none; }
+body.pw-ui table.widefat a:hover { text-decoration: underline; }
