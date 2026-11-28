@@ -55,15 +55,16 @@ function rankweb_health_build( $why = '' ) {
 	unset( $why );
 	$types = array_values( array_filter( (array) RANKWEB_SEO_ITEM_TYPES, 'post_type_exists' ) );
 	$c     = array(
-		'at'      => time(),
-		'items'   => rankweb_count_items( $types ),
-		'titles'  => rankweb_count_missing_meta( $types, 'rank_math_title' ),
-		'descs'   => rankweb_count_missing_meta( $types, 'rank_math_description' ),
-		'filled'  => rankweb_count_filled_descriptions( $types ),
-		'focus'   => rankweb_count_missing_meta( $types, 'rank_math_focus_keyword' ),
-		'schema'  => rankweb_count_schema_gaps(),
-		'faq'     => rankweb_count_faq(),
-		'noindex' => rankweb_count_noindex(),
+		'at'        => time(),
+		'items'     => rankweb_count_items( $types ),
+		'titles'    => rankweb_count_missing_meta( $types, 'rank_math_title' ),
+		'descs'     => rankweb_count_missing_meta( $types, 'rank_math_description' ),
+		'filled'    => rankweb_count_filled_descriptions( $types ),
+		'focus'     => rankweb_count_missing_meta( $types, 'rank_math_focus_keyword' ),
+		'schema'    => rankweb_count_schema_gaps(),
+		'faq'       => rankweb_count_faq(),
+		'noindex'   => rankweb_count_noindex(),
+		'redirects' => rankweb_count_redirects(),
 	);
 	set_transient( RANKWEB_HEALTH, $c, 3 * HOUR_IN_SECONDS );
 	rankweb_health_log( $c );
@@ -220,6 +221,23 @@ function rankweb_count_faq(): array {
 		'on'     => true,
 		'pages'  => (int) array_sum( wp_list_pluck( (array) $ix['counts'], 'faq' ) ),
 		'drafts' => (int) array_sum( wp_list_pluck( (array) $ix['counts'], 'drafts' ) ),
+	);
+}
+
+/**
+ * Hits on RankWeb's own redirect rules and the paths in its 404 log: two sums over its own two small tables (the log is
+ * capped), once an hour in the background. Nothing when Rank Math keeps the list.
+ *
+ * @return array [ 'hits' => n, 'log404' => n|null (null while the log is off) ], or [] when not RankWeb's list.
+ */
+function rankweb_count_redirects(): array {
+	global $wpdb;
+	if ( ! function_exists( 'rankweb_redirect_store' ) || 'native' !== rankweb_redirect_store() || RANKWEB_REDIRECT_DB_VERSION !== (string) get_option( 'rankweb_redirect_db', '' ) ) {
+		return array();
+	}
+	return array(
+		'hits'   => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE( SUM( hits ), 0 ) FROM %i', rankweb_redirect_table() ) ), // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background, RankWeb's own table
+		'log404' => rankweb_404_enabled() ? (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', rankweb_404_table() ) ) : null, // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- hourly count in the background, a capped table
 	);
 }
 
