@@ -393,8 +393,8 @@ function insightweb_si_vis_settings_row(): void {
 	echo '<form class="insightweb-setting__actions" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( $on ? ' data-insightweb-confirm="' . esc_attr__( 'Turn off and delete the counts?', 'insightweb' ) . '"' : '' ) . '><input type="hidden" name="action" value="insightweb_vis_switch">';
 	wp_nonce_field( 'insightweb_vis_switch' );
 	echo $on // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		? insightweb_btn( __( 'Turn off and delete the counts', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'off', 'variant' => 'danger' ) )
-		: insightweb_btn( __( 'Turn on', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'on', 'variant' => 'primary' ) );
+		? insightweb_btn( __( 'Turn off and delete the counts', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'off', 'variant' => 'danger' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		: insightweb_btn( __( 'Turn on', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'on', 'variant' => 'primary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form></div>';
 	echo '<p class="insightweb-setting__sum">' . esc_html( $on ? __( 'Counting visits per day by country and shortened address.', 'insightweb' ) : __( 'Nothing about visitors is stored.', 'insightweb' ) ) . '</p>';
 	echo '<details class="insightweb-more"><summary>' . esc_html__( 'What is stored', 'insightweb' ) . '</summary><ul>';

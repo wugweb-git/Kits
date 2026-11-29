@@ -142,8 +142,8 @@ function mailweb_overview_widget( $max = 0 ) {
 	} else {
 		$st = function_exists( 'mailweb_provider_state' ) ? mailweb_provider_state() : array( 'configured' => false, 'message' => '' );
 		echo $st['configured'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			? mailweb_state( 'empty', __( 'No mailboxes yet', 'mailweb' ), __( 'The provider reported no mailbox.', 'mailweb' ) )
-			: mailweb_state( 'disconnected', __( 'Not connected', 'mailweb' ), (string) $st['message'] );
+			? mailweb_state( 'empty', __( 'No mailboxes yet', 'mailweb' ), __( 'The provider reported no mailbox.', 'mailweb' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			: mailweb_state( 'disconnected', __( 'Not connected', 'mailweb' ), (string) $st['message'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '<p class="mailweb-dash-actions">' . mailweb_btn( __( 'Open MailWeb', 'mailweb' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=mailweb' ), 'variant' => 'primary', 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }

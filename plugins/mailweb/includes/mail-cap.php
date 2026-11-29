@@ -533,10 +533,10 @@ add_action(
 		}
 		echo '<p>' . esc_html__( 'Mail plans limit how many emails a mailbox may send in any 24 hours. The site keeps under the limit below; anything over it waits in the queue and is sent as the limit frees: replies typed in FluentCRM first, then notices, then sign-up confirmations, then newsletter campaigns.', 'mailweb' ) . '</p>';
 		echo '<div class="mailweb-cards">'
-			. mailweb_kpi( __( 'Sent in the last 24 hours', 'mailweb' ), 'mail', sprintf( /* translators: 1: emails sent in the last 24 hours, 2: the daily limit */ __( '%1$d of %2$d', 'mailweb' ), mailweb_sent_24h(), $s['budget'] ) )
-			. mailweb_kpi( __( 'Queued', 'mailweb' ), 'clock', (string) (int) ( $by['queued'] ?? 0 ) )
-			. mailweb_kpi( __( 'Failed, will be retried', 'mailweb' ), 'refresh', (string) (int) ( $by['failed'] ?? 0 ) )
-			. mailweb_kpi( __( 'Held after 4 failed tries', 'mailweb' ), 'pause', (string) (int) ( $by['held'] ?? 0 ) )
+			. mailweb_kpi( __( 'Sent in the last 24 hours', 'mailweb' ), 'mail', sprintf( /* translators: 1: emails sent in the last 24 hours, 2: the daily limit */ __( '%1$d of %2$d', 'mailweb' ), mailweb_sent_24h(), $s['budget'] ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			. mailweb_kpi( __( 'Queued', 'mailweb' ), 'clock', (string) (int) ( $by['queued'] ?? 0 ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			. mailweb_kpi( __( 'Failed, will be retried', 'mailweb' ), 'refresh', (string) (int) ( $by['failed'] ?? 0 ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			. mailweb_kpi( __( 'Held after 4 failed tries', 'mailweb' ), 'pause', (string) (int) ( $by['held'] ?? 0 ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			. '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		$rows = array(
 			__( 'Waiting: replies from FluentCRM', 'mailweb' ) => (int) ( $q[0] ?? 0 ),
@@ -560,10 +560,10 @@ add_action(
 		echo mailweb_field( 'mailweb-cap-budget', __( 'Emails per 24 hours', 'mailweb' ), '<input id="mailweb-cap-budget" name="budget" type="number" min="1" max="10000" value="' . (int) $s['budget'] . '" aria-describedby="mailweb-cap-budget-hint">', __( 'Your mail plan\'s daily limit, less a margin (Hostinger Business Email free: 100, so 90).', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo mailweb_field( 'mailweb-cap-reserve', __( 'Kept back from campaigns', 'mailweb' ), '<input id="mailweb-cap-reserve" name="reserve" type="number" min="0" max="99" value="' . (int) $s['reserve'] . '" aria-describedby="mailweb-cap-reserve-hint">', __( 'Campaigns use at most the limit minus this, so notices and confirmations always have room.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</div><p class="mailweb-actions">'
-			. mailweb_btn( __( 'Save limit', 'mailweb' ), 'save', array( 'type' => 'submit', 'name' => 'do', 'value' => 'save', 'variant' => 'primary' ) )
-			. mailweb_btn( __( 'Send queued emails now (within the limit)', 'mailweb' ), 'play', array( 'type' => 'submit', 'name' => 'do', 'value' => 'flush' ) )
-			. mailweb_btn( __( 'Retry held emails', 'mailweb' ), 'refresh', array( 'type' => 'submit', 'name' => 'do', 'value' => 'retry' ) )
-			. mailweb_btn( __( 'Clear held emails', 'mailweb' ), 'trash', array( 'type' => 'submit', 'name' => 'do', 'value' => 'clear', 'variant' => 'danger', 'attrs' => ' data-mailweb-confirm="' . esc_attr__( 'Clear the held emails? Their text is removed and they cannot be sent again.', 'mailweb' ) . '"' ) )
+			. mailweb_btn( __( 'Save limit', 'mailweb' ), 'save', array( 'type' => 'submit', 'name' => 'do', 'value' => 'save', 'variant' => 'primary' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			. mailweb_btn( __( 'Send queued emails now (within the limit)', 'mailweb' ), 'play', array( 'type' => 'submit', 'name' => 'do', 'value' => 'flush' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			. mailweb_btn( __( 'Retry held emails', 'mailweb' ), 'refresh', array( 'type' => 'submit', 'name' => 'do', 'value' => 'retry' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			. mailweb_btn( __( 'Clear held emails', 'mailweb' ), 'trash', array( 'type' => 'submit', 'name' => 'do', 'value' => 'clear', 'variant' => 'danger', 'attrs' => ' data-mailweb-confirm="' . esc_attr__( 'Clear the held emails? Their text is removed and they cannot be sent again.', 'mailweb' ) . '"' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			. '</p></form></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 );

@@ -392,7 +392,7 @@ function insightweb_si_overview_native(): void {
 		insightweb_overview_native_top( insightweb_dashboard_payload() );
 	}
 	foreach ( $shape['counters'] as $c ) {
-		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . insightweb_icon( 'warning' ) . ' ' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span>' . insightweb_btn( (string) $c['button']['label'], 'arrow-right', array( 'href' => $c['button']['href'] ) ) . '</div></div>';
+		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . insightweb_icon( 'warning' ) . ' ' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span>' . insightweb_btn( (string) $c['button']['label'], 'arrow-right', array( 'href' => $c['button']['href'] ) ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	foreach ( insightweb_si_overview_boxes() as $box ) {
 		if ( ! is_callable( $box[1] ) ) {

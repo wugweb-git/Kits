@@ -331,7 +331,7 @@ function mailweb_per_page_arg( $default ): int {
 function mailweb_table_toolbar( $table, string $search_label, string $search_id, array $filter_keys = array(), string $extra = '' ): void {
 	$active = 0;
 	foreach ( array_merge( $filter_keys, array( 's' ) ) as $k ) {
-		$v = isset( $_REQUEST[ $k ] ) ? trim( (string) wp_unslash( $_REQUEST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+		$v = isset( $_REQUEST[ $k ] ) ? trim( sanitize_text_field( wp_unslash( (string) $_REQUEST[ $k ] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
 		if ( '' !== $v && 'all' !== $v ) {
 			++$active;
 		}

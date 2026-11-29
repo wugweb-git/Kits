@@ -369,8 +369,11 @@ function rankweb_redirect_list_render(): void {
 		echo '<td><span class="rankweb-rl-actions">';
 		/* translators: %s: the redirect's source path. */
 		$of = static fn( string $t ): string => sprintf( $t, $r['source'] );
+		/* translators: %s: the redirect's source path (the placeholder is filled in by $of above). */
 		echo rankweb_ibtn( 'edit', $of( __( 'Edit %s', 'rankweb' ) ), array( 'type' => 'submit', 'name' => 'row_action', 'value' => 'edit:' . $id, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+		/* translators: %s: the redirect's source path (the placeholder is filled in by $of above). */
 		echo rankweb_ibtn( $on ? 'pause' : 'play', $of( $on ? __( 'Switch off %s', 'rankweb' ) : __( 'Switch on %s', 'rankweb' ) ), array( 'type' => 'submit', 'name' => 'row_action', 'value' => ( $on ? 'disable:' : 'enable:' ) . $id, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+		/* translators: %s: the redirect's source path (the placeholder is filled in by $of above). */
 		echo rankweb_ibtn( 'delete', $of( __( 'Delete %s', 'rankweb' ) ), array( 'type' => 'submit', 'name' => 'row_action', 'value' => 'delete:' . $id, 'size' => 'sm', 'variant' => 'danger', 'attrs' => ' data-rankweb-confirm="' . esc_attr__( 'Delete this redirect?', 'rankweb' ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
 		echo '</span></td></tr>';
 	}

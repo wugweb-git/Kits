@@ -286,7 +286,7 @@ function rankweb_per_page_arg( $default ): int {
 function rankweb_table_toolbar( $table, string $search_label, string $search_id, array $filter_keys = array() ): void {
 	$active = 0;
 	foreach ( array_merge( $filter_keys, array( 's' ) ) as $k ) {
-		if ( isset( $_REQUEST[ $k ] ) && '' !== trim( (string) wp_unslash( $_REQUEST[ $k ] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+		if ( isset( $_REQUEST[ $k ] ) && '' !== trim( sanitize_text_field( wp_unslash( (string) $_REQUEST[ $k ] ) ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
 			++$active;
 		}
 	}
