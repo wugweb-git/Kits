@@ -13,8 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'kits_profiles_exist' ) || ! kits_profiles_exist() ) {
-	return;
+if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag' => 'profile', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true ) ) ) {
+	return; // no published profile yet: the row is not shown
 }
 ?>
 <!-- wp:group {"tagName":"section","metadata":{"name":"People and the law"},"align":"full","className":"is-style-kits-section kit-section kit-ed-people","layout":{"type":"constrained","contentSize":"1200px"}} -->
