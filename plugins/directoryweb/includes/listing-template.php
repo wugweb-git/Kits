@@ -34,6 +34,17 @@ function directoryweb_listing_rel( $id ) {
 	return 'noopener' . ( directoryweb_lf( $id, 'directoryweb_rel_nofollow' ) || get_post_meta( $id, 'directoryweb_sponsored', true ) ? ' nofollow sponsored' : '' );
 }
 
+/**
+ * Whether $id is the page's own listing (not a card in a list). A site may define its own directoryweb_item_here() first;
+ * without one the plugin answers for its own post type, so the listing sections print without a theme layer.
+ */
+if ( ! function_exists( 'directoryweb_item_here' ) ) {
+	function directoryweb_item_here( $id = 0 ) {
+		$q = get_queried_object_id();
+		return $q && is_singular( 'directoryweb_listing' ) && ( ! $id || (int) $id === $q );
+	}
+}
+
 /** Whether this block runs on a listing's own page (else the editor shows what it is). */
 function directoryweb_listing_here( $id ) {
 	return function_exists( 'directoryweb_item_here' ) && directoryweb_item_here( $id ) && 'directoryweb_listing' === get_post_type( $id );
