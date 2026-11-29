@@ -1,0 +1,8 @@
+.kits-accordion__item{border-bottom:1px solid currentColor}
+.kits-accordion__item summary{display:flex;justify-content:space-between;gap:1rem;padding:1rem 0;font-weight:600;cursor:pointer;list-style:none}
+.kits-accordion__item summary::-webkit-details-marker{display:none}
+.kits-accordion__item summary::after{content:"+";font-size:1.4em;line-height:1}
+.kits-accordion__item[open] summary::after{content:"\2212"}
+.kits-accordion__item summary:focus-visible{outline:2px solid var(--wp--preset--color--primary,#FFBE1A);outline-offset:2px}
+.kits-accordion__body{padding:0 0 1rem}
+@media (max-width:781px){.kits-accordion__item summary{padding:.85rem 0}}

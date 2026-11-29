@@ -1,0 +1,50 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/accordion",
+	"title": "Accordion",
+	"category": "kits-cards",
+	"description": "Expandable questions and answers (FAQ). One item per line as 'Question | Answer'. Opens with the native details element, so it works without scripts.",
+	"keywords": [
+		"accordion",
+		"faq",
+		"toggle",
+		"details",
+		"questions"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "list-view",
+	"attributes": {
+		"items": {
+			"type": "string",
+			"default": "What is this? | Add your own questions and answers, one per line.\nCan several be open? | Yes, unless 'One open at a time' is on."
+		},
+		"openFirst": {
+			"type": "boolean",
+			"default": false
+		},
+		"singleOpen": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}
