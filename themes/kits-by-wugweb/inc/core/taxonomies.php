@@ -72,6 +72,38 @@ add_action(
 	5
 );
 
+/**
+ * The content types every site has beside the ones it adds: a Profile and a Page are content types too (owner, 29 Nov 2026).
+ * Created once per list version, and only when the term is missing, so a site that renamed or removed one is not overruled
+ * more than once. A site adds its own through the filter kits_content_type_seed_terms ( array $slug_to_name ).
+ *
+ * @return array<string, string> Slug => name.
+ */
+function kits_content_type_seed_terms(): array {
+	return array_filter( (array) apply_filters( 'kits_content_type_seed_terms', array( 'profile' => 'Profile', 'page' => 'Page' ) ), 'is_string' );
+}
+
+add_action(
+	'init',
+	function () {
+		if ( ! taxonomy_exists( 'kits_content_type' ) ) {
+			return;
+		}
+		$seed    = kits_content_type_seed_terms();
+		$version = md5( wp_json_encode( $seed ) );
+		if ( get_option( 'kits_content_type_seeded' ) === $version ) {
+			return;
+		}
+		foreach ( $seed as $slug => $name ) {
+			if ( ! term_exists( $slug, 'kits_content_type' ) ) {
+				wp_insert_term( $name, 'kits_content_type', array( 'slug' => $slug ) );
+			}
+		}
+		update_option( 'kits_content_type_seeded', $version, false );
+	},
+	20
+);
+
 /* ---------- Classifications: one item in the admin menu, one screen per taxonomy (core's own term screens) ---------- */
 
 add_action(
