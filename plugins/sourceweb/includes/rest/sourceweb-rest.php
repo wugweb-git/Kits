@@ -654,7 +654,7 @@ function sourceweb_rest_enrichment( WP_REST_Request $request ) {
 
 	// phpcs:disable WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the plugin's own table (%i); $where/$vwhere are sourceweb_enrich_where() clauses whose every value is a placeholder
 	$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT( DISTINCT e.listing_id ) FROM %i e WHERE {$where}", array_merge( array( $t ), $args ) ) );
-	$per   = SOURCEWEB_ENRICH_PER_PAGE;
+	$per   = in_array( (int) $request['per'], array( 20, 50, 100 ), true ) ? (int) $request['per'] : SOURCEWEB_ENRICH_PER_PAGE; // a person's choice on the toolbar, one of the offered numbers
 	$pages = max( 1, (int) ceil( $total / $per ) );
 	$page  = min( $pages, max( 1, (int) $request['page'] ) );
 	$lids  = array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT e.listing_id FROM %i e WHERE {$where} GROUP BY e.listing_id ORDER BY MIN( FIELD( e.confidence, 'high', 'medium', 'low' ) ), e.listing_id LIMIT %d OFFSET %d", array_merge( array( $t ), $args, array( $per, ( $page - 1 ) * $per ) ) ) ) );
@@ -740,6 +740,7 @@ function sourceweb_rest_enrichment( WP_REST_Request $request ) {
 				'total' => $total,
 				'page'  => $page,
 				'pages' => $pages,
+				'per'   => $per,
 				'views' => $views,
 			)
 		)

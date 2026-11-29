@@ -197,9 +197,7 @@ class SourceWeb_Sourcing_Keyword_Results_Table extends WP_List_Table {
 		if ( ! $item['is_search'] ) {
 			return '—';
 		}
-		return $item['search_on']
-			? '<span class="post-state" style="color:#007017">On</span>'
-			: '<span class="post-state" style="color:#b32d2e">Off</span>';
+		return $item['search_on'] ? sourceweb_pill( 'success', __( 'On', 'sourceweb' ), 'play', 'sm' ) : sourceweb_pill( 'neutral', __( 'Off', 'sourceweb' ), 'pause', 'sm' );
 	}
 
 	/**

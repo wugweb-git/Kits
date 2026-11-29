@@ -137,6 +137,8 @@ function sourceweb_review_list( array $items, array $q, array $labels, int $per 
 		);
 	}
 
+	$ask   = (int) ( $q['per'] ?? 0 ); // a person's choice on the toolbar (rows per page), only one of the offered numbers
+	$per   = in_array( $ask, array( 20, 50, 100 ), true ) ? $ask : $per;
 	$total = count( $rows );
 	$pages = max( 1, (int) ceil( $total / max( 1, $per ) ) );
 	$page  = min( $pages, max( 1, (int) ( $q['page'] ?? 1 ) ) );
@@ -162,6 +164,7 @@ function sourceweb_review_list( array $items, array $q, array $labels, int $per 
 		'total'   => $total,
 		'page'    => $page,
 		'pages'   => $pages,
+		'per'     => $per,
 		'count'   => $count,
 		'type'    => $type,
 		'views'   => $views,
@@ -518,6 +521,8 @@ function sourceweb_list( array $rows, array $q, array $o ): array {
 		$rows = array_column( $rows, 2 );
 	}
 	$per   = max( 1, (int) ( $o['per'] ?? 20 ) );
+	$ask   = (int) ( $q['per'] ?? 0 ); // a person's choice on a screen's toolbar (rows per page), only one of the offered numbers
+	$per   = in_array( $ask, array( 20, 50, 100 ), true ) ? $ask : $per;
 	$total = count( $rows );
 	$pages = max( 1, (int) ceil( $total / $per ) );
 	$page  = min( $pages, max( 1, (int) ( $q['page'] ?? 1 ) ) );
@@ -526,6 +531,7 @@ function sourceweb_list( array $rows, array $q, array $o ): array {
 		'total' => $total,
 		'page'  => $page,
 		'pages' => $pages,
+		'per'   => $per,
 		'view'  => $view,
 		'views' => $out,
 	);

@@ -202,7 +202,7 @@ function sourceweb_head_meta( string $screen ): string {
  * @param string $html Screen markup.
  */
 function sourceweb_wrap_tables( string $html ): string {
-	$html = sourceweb_decorate_headings( $html );
+	$html = sourceweb_form_rows( sourceweb_decorate_headings( $html ) );
 	// Hand-written notices get their status icon too.
 	$html = (string) preg_replace_callback(
 		'#(<div class="notice notice-(success|error|warning|info)[^"]*"[^>]*>\s*<p>)(?!\s*<svg)#',
@@ -244,9 +244,11 @@ function sourceweb_field( string $id, string $label, string $control, string $hi
  * @param bool   $checked Whether it is ticked.
  * @param string $value   Value sent.
  * @param string $hint    Small text after the label.
+ * @param string $id      Control id (the name when empty and the name has no brackets).
  */
-function sourceweb_check( string $name, string $label, bool $checked, string $value = '1', string $hint = '' ): string {
-	return '<label class="sourceweb-check"><input type="checkbox" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . checked( $checked, true, false ) . '> <span>' . esc_html( $label ) . ( '' !== $hint ? ' <span class="sourceweb-hint">' . esc_html( $hint ) . '</span>' : '' ) . '</span></label>';
+function sourceweb_check( string $name, string $label, bool $checked, string $value = '1', string $hint = '', string $id = '' ): string {
+	$id = '' === $id && false === strpos( $name, '[' ) ? $name : $id;
+	return '<label class="sourceweb-check"><input type="checkbox"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . ' name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . checked( $checked, true, false ) . '> <span>' . esc_html( $label ) . ( '' !== $hint ? ' <span class="sourceweb-hint">' . esc_html( $hint ) . '</span>' : '' ) . '</span></label>';
 }
 
 /**
@@ -259,6 +261,32 @@ function sourceweb_check( string $name, string $label, bool $checked, string $va
  */
 function sourceweb_section( string $title, string $icon, string $body, string $id = '' ): string {
 	return '<section class="sourceweb-section"' . ( '' !== $id ? ' id="' . esc_attr( $id ) . '"' : '' ) . '>' . sourceweb_h( 2, $title, $icon ) . '<div class="sourceweb-section__body">' . $body . '</div></section>';
+}
+
+/**
+ * Turn a settings-style form table (a label cell and a control cell per row) into the label/field layout: one .sourceweb-field per
+ * row inside a card. Controls, hints and ids stay as the screen printed them; a "description" paragraph becomes the hint.
+ *
+ * @param string $html Screen markup.
+ */
+function sourceweb_form_rows( string $html ): string {
+	return (string) preg_replace_callback(
+		'#<table class="form-table"[^>]*>\s*<tbody>(.*?)</tbody>\s*</table>#s',
+		function ( $t ) {
+			$out = '';
+			if ( ! preg_match_all( '#<tr[^>]*>\s*<th scope="row">(.*?)</th>\s*<td>(.*?)</td>\s*</tr>#s', $t[1], $rows, PREG_SET_ORDER ) ) {
+				return $t[0];
+			}
+			foreach ( $rows as $r ) {
+				$label = trim( $r[1] );
+				$label = 0 === strpos( $label, '<label' ) ? $label : '<span class="sourceweb-label">' . $label . '</span>';
+				$body  = (string) preg_replace( '#<p class="(?:description|sourceweb-meta)">(.*?)</p>#s', '<span class="sourceweb-hint">$1</span>', $r[2] );
+				$out  .= '<div class="sourceweb-field">' . $label . '<div class="sourceweb-field__body">' . $body . '</div></div>';
+			}
+			return '<div class="sourceweb-card">' . $out . '</div>';
+		},
+		$html
+	);
 }
 
 /* ---------- Table toolbar ---------- */

@@ -74,11 +74,11 @@ function sourceweb_set_issuer( $id, $value ) {
 function sourceweb_issuer_box( $post ) {
 	wp_nonce_field( 'sourceweb_issuer_save', 'sourceweb_issuer_nonce' );
 	$cur = (string) get_post_meta( $post->ID, 'sourceweb_issuer', true );
-	echo '<p><select name="sourceweb_issuer" style="width:100%"><option value="">None</option>';
+	echo '<p><select name="sourceweb_issuer" class="widefat"><option value="">None</option>';
 	foreach ( sourceweb_issuers() as $slug => $name ) {
 		echo '<option value="' . esc_attr( $slug ) . '"' . selected( $cur, $slug, false ) . '>' . esc_html( $name ) . '</option>';
 	}
-	echo '</select></p><p><label for="sourceweb-issuer-new">Not in the list? Add it:</label><br><input type="text" id="sourceweb-issuer-new" name="sourceweb_issuer_new" maxlength="80" style="width:100%"></p>';
+	echo '</select></p><p><label for="sourceweb-issuer-new">Not in the list? Add it:</label><br><input type="text" id="sourceweb-issuer-new" name="sourceweb_issuer_new" maxlength="80" class="widefat"></p>';
 }
 
 add_action(

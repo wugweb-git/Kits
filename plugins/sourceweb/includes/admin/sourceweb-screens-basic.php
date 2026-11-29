@@ -50,96 +50,221 @@ function sourceweb_scr_basic_notice(): void {
 	}
 }
 
-/** Sources: the list, with add, switch on or off, and remove. */
-function sourceweb_scr_basic_sources_screen(): void {
-	sourceweb_scr_basic_notice();
-	$cfg     = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : array();
-	$sources = array_values( array_filter( (array) ( $cfg['sources'] ?? array() ), 'is_array' ) );
-	$types   = sourceweb_scr_basic_source_types();
+/** The words of an AI key's status, with the pill's state. */
+function sourceweb_scr_basic_ai_status( string $status ): array {
+	$words = array(
+		'works'     => __( 'Works', 'sourceweb' ),
+		'tool'      => __( 'Tool', 'sourceweb' ),
+		'paid'      => __( 'Paid', 'sourceweb' ),
+		'limited'   => __( 'Rate-limited', 'sourceweb' ),
+		'unchecked' => __( 'Not checked yet', 'sourceweb' ),
+		'card'      => __( 'Needs a card', 'sourceweb' ),
+		'invalid'   => __( 'Key refused', 'sourceweb' ),
+		'no-credit' => __( 'No credit', 'sourceweb' ),
+		'no-model'  => __( 'Model not found', 'sourceweb' ),
+		'incomplete' => __( 'Incomplete', 'sourceweb' ),
+		'failed'    => __( 'Failed', 'sourceweb' ),
+	);
+	$tone  = function_exists( 'sourceweb_ai_key_tone' ) ? sourceweb_ai_key_tone( $status ) : 'wait';
+	return array(
+		'ok' === $tone ? 'success' : ( 'wait' === $tone ? 'warning' : 'error' ),
+		$words[ $status ] ?? ucfirst( str_replace( '-', ' ', $status ) ),
+	);
+}
 
-	echo '<p>' . esc_html__( 'These are the feeds your workers read. WordPress does not fetch them: an external worker reads this list and sends each item to this site (SourceWeb → Workers).', 'sourceweb' ) . '</p>';
-	echo '<table class="widefat striped"><thead><tr>';
-	foreach ( array( __( 'Name', 'sourceweb' ), __( 'Type', 'sourceweb' ), __( 'Address', 'sourceweb' ), __( 'Status', 'sourceweb' ), __( 'Actions', 'sourceweb' ) ) as $h ) {
-		echo '<th scope="col">' . esc_html( $h ) . '</th>';
+/**
+ * The list controls of Sources from the address (read only): search, status, type, rows per page, page.
+ *
+ * @return array{s: string, status: string, type: string, per: int, page: int}
+ */
+function sourceweb_scr_basic_sources_query(): array {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- list controls only; nothing is saved.
+	$status = sanitize_key( wp_unslash( $_GET['sw_status'] ?? '' ) );
+	return array(
+		's'      => sanitize_text_field( wp_unslash( $_GET['sw_s'] ?? '' ) ),
+		'status' => in_array( $status, array( 'on', 'off' ), true ) ? $status : '',
+		'type'   => sanitize_key( wp_unslash( $_GET['sw_type'] ?? '' ) ),
+		'per'    => sourceweb_per_page_arg( 20 ),
+		'page'   => max( 1, absint( $_GET['sw_page'] ?? 1 ) ),
+	);
+	// phpcs:enable WordPress.Security.NonceVerification.Recommended
+}
+
+/** Sources: one compact row each (mark, name over its address, state, buttons), with the table toolbar, and add. */
+function sourceweb_scr_basic_sources_screen(): void {
+	$cfg     = function_exists( 'sourceweb_sources_config' ) ? sourceweb_sources_config() : array();
+	$all     = array_values( array_filter( (array) ( $cfg['sources'] ?? array() ), 'is_array' ) );
+	$types   = sourceweb_scr_basic_source_types();
+	$q       = sourceweb_scr_basic_sources_query();
+	$kinds   = array_values( array_unique( array_filter( array_map( static fn( $s ) => (string) ( $s['type'] ?? '' ), $all ) ) ) );
+	$sources = array_values(
+		array_filter(
+			$all,
+			static function ( $s ) use ( $q ) {
+				if ( 'on' === $q['status'] && empty( $s['on'] ) ) {
+					return false;
+				}
+				if ( 'off' === $q['status'] && ! empty( $s['on'] ) ) {
+					return false;
+				}
+				if ( '' !== $q['type'] && (string) ( $s['type'] ?? '' ) !== $q['type'] ) {
+					return false;
+				}
+				return '' === $q['s'] || false !== stripos( (string) ( $s['name'] ?? '' ) . ' ' . (string) ( $s['url'] ?? '' ) . ' ' . (string) ( $s['type'] ?? '' ), $q['s'] );
+			}
+		)
+	);
+	$total = count( $sources );
+	$pages = max( 1, (int) ceil( $total / $q['per'] ) );
+	$page  = min( $pages, $q['page'] );
+
+	echo '<p class="sourceweb-help">' . esc_html__( 'These are the feeds your workers read. WordPress does not fetch them: an external worker reads this list and sends each item to this site (SourceWeb → Workers).', 'sourceweb' ) . '</p>';
+	$type_options = array( '' => __( 'All types', 'sourceweb' ) );
+	foreach ( $kinds as $k ) {
+		$type_options[ $k ] = $types[ $k ] ?? ucfirst( $k );
 	}
-	echo '</tr></thead><tbody>';
-	if ( ! $sources ) {
-		echo '<tr><td colspan="5">' . esc_html__( 'No sources yet. Add one below.', 'sourceweb' ) . '</td></tr>';
-	}
-	foreach ( $sources as $s ) {
-		$id = (string) ( $s['id'] ?? '' );
-		$host = (string) wp_parse_url( (string) ( $s['url'] ?? '' ), PHP_URL_HOST );
-		$host = preg_replace( '/^www\./', '', strtolower( $host ) );
-		$mark = '' !== $host && function_exists( 'sourceweb_favicon_url' ) && '' !== sourceweb_favicon_url( $host ) ? '<img class="sourceweb-src-icon" src="' . esc_url( sourceweb_favicon_url( $host ) ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' : '';
-		echo '<tr><td><span class="sourceweb-src">' . sourceweb_brand_icon( $host, 'source', $mark, (string) ( $s['name'] ?? $id ) ) . '<span class="sourceweb-src-name">' . esc_html( (string) ( $s['name'] ?? $id ) ) . '</span></span></td>';
-		echo '<td>' . esc_html( (string) ( $s['type'] ?? '' ) ) . '</td>';
-		echo '<td>' . ( ! empty( $s['url'] ) ? '<a href="' . esc_url( (string) $s['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) $s['url'] ) . '</a>' : '–' ) . '</td>';
-		echo '<td><span class="sourceweb-status sourceweb-status--' . ( ! empty( $s['on'] ) ? 'success' : 'neutral' ) . '">' . esc_html( ! empty( $s['on'] ) ? __( 'On', 'sourceweb' ) : __( 'Off', 'sourceweb' ) ) . '</span></td><td>';
-		foreach ( array( 'toggle' => ! empty( $s['on'] ) ? __( 'Turn off', 'sourceweb' ) : __( 'Turn on', 'sourceweb' ), 'remove' => __( 'Remove', 'sourceweb' ) ) as $op => $label ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-			echo '<input type="hidden" name="action" value="sourceweb_scr_source_op"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">';
-			wp_nonce_field( 'sourceweb_scr_source_op' );
-			$ico = 'remove' === $op ? 'delete' : ( ! empty( $s['on'] ) ? 'pause' : 'play' );
-			echo '<button type="submit" class="button button-small' . ( 'remove' === $op ? ' button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Remove this source?', 'sourceweb' ) : '' ) . '">' . sourceweb_icon( $ico ) . ' ' . esc_html( $label ) . '</button></form> ';
+	sourceweb_toolbar(
+		array(
+			'id'           => 'sw-src',
+			'hidden'       => sourceweb_scr_args( 'sources' ),
+			'search_label' => __( 'Search sources', 'sourceweb' ),
+			'search'       => $q['s'],
+			'filters'      => array(
+				array(
+					'name'    => 'sw_status',
+					'label'   => __( 'Status', 'sourceweb' ),
+					'value'   => $q['status'],
+					'options' => array( '' => __( 'On and off', 'sourceweb' ), 'on' => __( 'On', 'sourceweb' ), 'off' => __( 'Off', 'sourceweb' ) ),
+				),
+				array(
+					'name'    => 'sw_type',
+					'label'   => __( 'Type', 'sourceweb' ),
+					'value'   => $q['type'],
+					'options' => $type_options,
+				),
+			),
+			'per'          => $q['per'],
+			'total'        => $total,
+			'page'         => $page,
+			'clear'        => sourceweb_scr_url( 'sources' ),
+		)
+	);
+
+	if ( ! $all ) {
+		echo sourceweb_state( 'empty', __( 'No sources yet', 'sourceweb' ), __( 'Add the first one below. The workers read it from their next run.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} elseif ( ! $sources ) {
+		echo sourceweb_state( 'empty', __( 'No source matches', 'sourceweb' ), __( 'Change the search or the filters.', 'sourceweb' ), sourceweb_btn( __( 'Clear filters', 'sourceweb' ), 'x', array( 'href' => sourceweb_scr_url( 'sources' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} else {
+		echo '<ul class="sourceweb-rows">';
+		foreach ( array_slice( $sources, ( $page - 1 ) * $q['per'], $q['per'] ) as $s ) {
+			$id   = (string) ( $s['id'] ?? '' );
+			$name = (string) ( $s['name'] ?? $id );
+			$host = (string) wp_parse_url( (string) ( $s['url'] ?? '' ), PHP_URL_HOST );
+			$host = (string) preg_replace( '/^www\./', '', strtolower( $host ) );
+			$icon = '' !== $host && function_exists( 'sourceweb_favicon_url' ) ? (string) sourceweb_favicon_url( $host ) : '';
+			$on   = ! empty( $s['on'] );
+			$kind = (string) ( $s['type'] ?? '' );
+			echo '<li class="sourceweb-row"><span class="sourceweb-row__mark">' . sourceweb_brand_chip_img( '' !== $host ? $host : $id, $name, $icon ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			$addr = (string) ( $s['url'] ?? '' );
+			echo '<div class="sourceweb-row__main"><h3 class="sourceweb-row__name">' . esc_html( $name ) . '</h3><p class="sourceweb-row__desc" title="' . esc_attr( $addr ) . '">' . esc_html( $types[ $kind ] ?? ucfirst( $kind ) ) . ( '' !== $addr ? ' · <a href="' . esc_url( $addr ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $addr ) . '</a>' : '' ) . '</p></div>';
+			echo '<div class="sourceweb-row__status">' . ( $on ? sourceweb_pill( 'success', __( 'On', 'sourceweb' ), 'play' ) : sourceweb_pill( 'neutral', __( 'Off', 'sourceweb' ), 'pause' ) ) . '</div><div class="sourceweb-row__actions">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			foreach ( array( 'toggle' => $on ? __( 'Turn off', 'sourceweb' ) : __( 'Turn on', 'sourceweb' ), 'remove' => __( 'Remove', 'sourceweb' ) ) as $op => $label ) {
+				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+				echo '<input type="hidden" name="action" value="sourceweb_scr_source_op"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="id" value="' . esc_attr( $id ) . '">';
+				wp_nonce_field( 'sourceweb_scr_source_op' );
+				/* translators: 1: action, 2: source name. */
+				$aria = sprintf( __( '%1$s: %2$s', 'sourceweb' ), $label, $name );
+				echo sourceweb_btn( $label, 'remove' === $op ? 'delete' : ( $on ? 'pause' : 'play' ), array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'remove' === $op ? 'danger' : '', 'aria_label' => $aria, 'attrs' => 'remove' === $op ? ' data-sourceweb-confirm="' . esc_attr__( 'Remove this source?', 'sourceweb' ) . '"' : '' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			}
+			echo sourceweb_logo_controls( '' !== $host ? $host : $id, $name ) . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		echo '</td></tr>';
+		echo '</ul>';
+		sourceweb_scr_basic_pager( $total, $page, $pages, $q );
 	}
-	echo '</tbody></table>';
 
 	echo '<h2>' . esc_html__( 'Add a source', 'sourceweb' ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="sourceweb_scr_source_add">';
 	wp_nonce_field( 'sourceweb_scr_source_add' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="sw_src_name">' . esc_html__( 'Name', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_src_name" name="name" class="regular-text" required></td></tr>';
-	echo '<tr><th scope="row"><label for="sw_src_url">' . esc_html__( 'Feed address', 'sourceweb' ) . '</label></th><td><input type="url" id="sw_src_url" name="url" class="regular-text code" placeholder="https://example.com/feed" required></td></tr>';
-	echo '<tr><th scope="row"><label for="sw_src_type">' . esc_html__( 'Type', 'sourceweb' ) . '</label></th><td><select id="sw_src_type" name="type">';
+	echo '<div class="sourceweb-card">';
+	echo sourceweb_field( 'sw_src_name', __( 'Name', 'sourceweb' ), '<input type="text" id="sw_src_name" name="name" required>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo sourceweb_field( 'sw_src_url', __( 'Feed address', 'sourceweb' ), '<input type="url" id="sw_src_url" name="url" placeholder="https://example.com/feed" required>', __( 'The address of the RSS or Atom feed, starting with http or https.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$opts = '';
 	foreach ( $types as $v => $l ) {
-		echo '<option value="' . esc_attr( $v ) . '">' . esc_html( $l ) . '</option>';
+		$opts .= '<option value="' . esc_attr( $v ) . '">' . esc_html( $l ) . '</option>';
 	}
-	echo '</select></td></tr></tbody></table>';
-	submit_button( __( 'Add source', 'sourceweb' ) );
+	echo sourceweb_field( 'sw_src_type', __( 'Type', 'sourceweb' ), '<select id="sw_src_type" name="type">' . $opts . '</select>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
+	echo sourceweb_actions( sourceweb_btn( __( 'Add source', 'sourceweb' ), 'add', array( 'type' => 'submit', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 
-/** AI models: the saved keys (never more than their last 4 characters), add, remove. */
-function sourceweb_scr_basic_ai_screen(): void {
-	sourceweb_scr_basic_notice();
-	$rows = function_exists( 'sourceweb_ai_key_records' ) ? sourceweb_ai_key_records() : array();
-	echo '<p>' . esc_html__( 'Connections for the AI services your workers use to check relevance and write summaries: a label, the OpenAI-compatible address, a model name and a key, all entered by you. A key is sent to the address you gave and to your workers when they ask for it; it is shown here only as its last four characters. Stored in the WordPress database as saved (not encrypted).', 'sourceweb' ) . '</p>';
-	echo '<table class="widefat striped"><thead><tr>';
-	foreach ( array( __( 'Key', 'sourceweb' ), __( 'Label', 'sourceweb' ), __( 'Status', 'sourceweb' ), __( 'Actions', 'sourceweb' ) ) as $h ) {
-		echo '<th scope="col">' . esc_html( $h ) . '</th>';
+/**
+ * The page links under Sources (the toolbar's own choices are kept).
+ *
+ * @param int   $total Rows in all.
+ * @param int   $page  Page now.
+ * @param int   $pages Pages.
+ * @param array $q     sourceweb_scr_basic_sources_query().
+ */
+function sourceweb_scr_basic_pager( int $total, int $page, int $pages, array $q ): void {
+	if ( $pages < 2 ) {
+		return;
 	}
-	echo '</tr></thead><tbody>';
+	$keep = array_filter(
+		array(
+			'sw_s'      => $q['s'],
+			'sw_status' => $q['status'],
+			'sw_type'   => $q['type'],
+			'sw_per'    => (string) $q['per'],
+		),
+		'strlen'
+	);
+	echo '<div class="tablenav"><div class="tablenav-pages"><span class="displaying-num">' . esc_html( sprintf( /* translators: %s: number of rows. */ _n( '%s row', '%s rows', $total, 'sourceweb' ), number_format_i18n( $total ) ) ) . '</span> ' . wp_kses_post( (string) paginate_links( array( 'base' => add_query_arg( array_map( 'rawurlencode', $keep ), sourceweb_scr_url( 'sources' ) ) . '&sw_page=%#%', 'format' => '', 'current' => $page, 'total' => $pages, 'type' => 'plain', 'prev_text' => '&laquo;', 'next_text' => '&raquo;' ) ) ) . '</div></div>';
+}
+
+/** AI models: one compact row per saved key (the key only as its last four characters), add, remove. */
+function sourceweb_scr_basic_ai_screen(): void {
+	$rows = function_exists( 'sourceweb_ai_key_records' ) ? sourceweb_ai_key_records() : array();
+	echo '<p class="sourceweb-help">' . esc_html__( 'Connections for the AI services your workers use to check relevance and write summaries: a label, the OpenAI-compatible address, a model name and a key, all entered by you. A key is sent to the address you gave and to your workers when they ask for it; it is shown here only as its last four characters. Stored in the WordPress database as saved (not encrypted).', 'sourceweb' ) . '</p>';
 	$any = false;
+	$out = '';
 	foreach ( $rows as $r ) {
 		if ( ! empty( $r['secret'] ) ) {
 			continue; // a key only the workers hold (GitHub secrets): not editable here
 		}
-		$any   = true;
-		$label = '' !== (string) $r['name'] ? (string) $r['name'] : __( 'No label', 'sourceweb' );
-		echo '<tr><td><code>…' . esc_html( (string) $r['last4'] ) . '</code></td><td><span class="sourceweb-src">' . sourceweb_brand_icon( (string) $r['id'], 'ai', '', $label ) . '<span class="sourceweb-src-name">' . esc_html( $label ) . '</span></span></td><td>' . esc_html( (string) $r['status'] ) . '</td><td>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-		echo '<input type="hidden" name="action" value="sourceweb_scr_key_remove"><input type="hidden" name="id" value="' . esc_attr( (string) $r['id'] ) . '">';
-		wp_nonce_field( 'sourceweb_scr_key_remove' );
-		echo '<button type="submit" class="button button-small button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Remove this key?', 'sourceweb' ) . '">' . sourceweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form></td></tr>';
+		$any    = true;
+		$label  = '' !== (string) $r['name'] ? (string) $r['name'] : __( 'No label', 'sourceweb' );
+		$host   = function_exists( 'sourceweb_ai_host' ) ? sourceweb_ai_host( (string) $r['url'] ) : '';
+		$slug   = '' !== $host ? $host : (string) $r['id'];
+		$icon   = '' !== $host && function_exists( 'sourceweb_favicon_url' ) ? (string) sourceweb_favicon_url( $host ) : '';
+		$status = sourceweb_scr_basic_ai_status( (string) $r['status'] );
+		$bits   = array_filter( array( '' !== (string) $r['model'] ? (string) $r['model'] : __( 'Tool', 'sourceweb' ), $host, /* translators: %s: last four characters of a key. */ sprintf( __( 'key …%s', 'sourceweb' ), (string) $r['last4'] ) ) );
+		$out   .= '<li class="sourceweb-row"><span class="sourceweb-row__mark">' . sourceweb_brand_chip_img( $slug, $label, $icon, 'ai' ) . '</span>';
+		$out   .= '<div class="sourceweb-row__main"><h3 class="sourceweb-row__name">' . esc_html( $label ) . '</h3><p class="sourceweb-row__desc" title="' . esc_attr( implode( ' · ', $bits ) ) . '">' . esc_html( implode( ' · ', $bits ) ) . '</p></div>';
+		$out   .= '<div class="sourceweb-row__status">' . sourceweb_pill( $status[0], $status[1] ) . '</div><div class="sourceweb-row__actions">';
+		$out   .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="sourceweb_scr_key_remove"><input type="hidden" name="id" value="' . esc_attr( (string) $r['id'] ) . '">' . wp_nonce_field( 'sourceweb_scr_key_remove', '_wpnonce', true, false );
+		/* translators: %s: key label. */
+		$out .= sourceweb_btn( __( 'Remove', 'sourceweb' ), 'delete', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'danger', 'aria_label' => sprintf( __( 'Remove key: %s', 'sourceweb' ), $label ), 'attrs' => ' data-sourceweb-confirm="' . esc_attr__( 'Remove this key?', 'sourceweb' ) . '"' ) ) . '</form>';
+		$out .= sourceweb_logo_controls( $slug, $label ) . '</div></li>';
 	}
-	if ( ! $any ) {
-		echo '<tr><td colspan="4">' . esc_html__( 'No keys saved yet.', 'sourceweb' ) . '</td></tr>';
+	if ( $any ) {
+		echo '<ul class="sourceweb-rows">' . $out . '</ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} else {
+		echo sourceweb_state( 'empty', __( 'No keys saved yet', 'sourceweb' ), __( 'Add a key below. It is checked in the background.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</tbody></table>';
 
 	echo '<h2>' . esc_html__( 'Add a key', 'sourceweb' ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="sourceweb_scr_key_add">';
 	wp_nonce_field( 'sourceweb_scr_key_add' );
-	echo '<p><label for="sw_ai_label">' . esc_html__( 'Label', 'sourceweb' ) . '</label><br><input type="text" id="sw_ai_label" name="label" class="regular-text" maxlength="80"></p>';
-	echo '<p><label for="sw_ai_url">' . esc_html__( 'Address (OpenAI-compatible, https)', 'sourceweb' ) . '</label><br><input type="url" id="sw_ai_url" name="url" class="regular-text code" required></p>';
-	echo '<p><label for="sw_ai_model">' . esc_html__( 'Model name (leave empty for a tool)', 'sourceweb' ) . '</label><br><input type="text" id="sw_ai_model" name="model" class="regular-text code"></p>';
-	echo '<p><label for="sw_ai_keys">' . esc_html__( 'Paste one key, or several separated by spaces or new lines', 'sourceweb' ) . '</label><br>';
-	echo '<textarea id="sw_ai_keys" name="keys" rows="3" class="large-text code" autocomplete="off" spellcheck="false"></textarea></p>';
-	submit_button( __( 'Save keys', 'sourceweb' ) );
+	echo '<div class="sourceweb-card">';
+	echo sourceweb_field( 'sw_ai_label', __( 'Label', 'sourceweb' ), '<input type="text" id="sw_ai_label" name="label" maxlength="80">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo sourceweb_field( 'sw_ai_url', __( 'Address', 'sourceweb' ), '<input type="url" id="sw_ai_url" name="url" required>', __( 'OpenAI-compatible, https.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo sourceweb_field( 'sw_ai_model', __( 'Model name', 'sourceweb' ), '<input type="text" id="sw_ai_model" name="model">', __( 'Leave empty for a tool.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo sourceweb_field( 'sw_ai_keys', __( 'Keys', 'sourceweb' ), '<textarea id="sw_ai_keys" name="keys" rows="3" autocomplete="off" spellcheck="false"></textarea>', __( 'Paste one key, or several separated by spaces or new lines.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
+	echo sourceweb_actions( sourceweb_btn( __( 'Save keys', 'sourceweb' ), 'save', array( 'type' => 'submit', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 

@@ -111,16 +111,16 @@ function sourceweb_dash_cards( array $cards ): string {
 	$out = '<ul class="sourceweb-dash-cards">';
 	foreach ( $cards as $c ) {
 		$val = esc_html( (string) ( $c['value'] ?? '' ) ); // a number is text, never a link.
-		$out .= '<li class="sourceweb-dash-card"><span class="sourceweb-dash-label">' . esc_html( (string) ( $c['label'] ?? '' ) ) . '</span><span class="sourceweb-dash-value">' . $val . '</span>';
+		$out .= '<li class="sourceweb-dash-card"><span class="sourceweb-dash-label">' . sourceweb_icon( (string) ( $c['icon'] ?? 'activity' ) ) . '<span>' . esc_html( (string) ( $c['label'] ?? '' ) ) . '</span></span><span class="sourceweb-dash-value">' . $val . '</span>';
 		if ( ! empty( $c['sub'] ) ) {
 			$out .= '<span class="sourceweb-dash-sub">' . esc_html( (string) $c['sub'] ) . '</span>';
 		}
 		if ( in_array( $c['tone'] ?? '', array( 'warn', 'error' ), true ) ) {
 			// Said in words and an icon as well as colour.
-			$out .= '<span class="sourceweb-dash-tone sourceweb-dash-tone--' . esc_attr( $c['tone'] ) . '"><span class="dashicons dashicons-' . ( 'error' === $c['tone'] ? 'dismiss' : 'warning' ) . '" aria-hidden="true"></span> ' . esc_html( 'error' === $c['tone'] ? __( 'Not working', 'sourceweb' ) : __( 'Needs attention', 'sourceweb' ) ) . '</span>';
+			$out .= '<span class="sourceweb-dash-tone">' . sourceweb_pill( 'error' === $c['tone'] ? 'error' : 'warning', 'error' === $c['tone'] ? __( 'Not working', 'sourceweb' ) : __( 'Needs attention', 'sourceweb' ) ) . '</span>';
 		}
 		if ( ! empty( $c['button'] ) && is_array( $c['button'] ) && ! empty( $c['button'][1] ) ) {
-			$out .= '<span class="sourceweb-dash-btn"><a class="button button-small" href="' . esc_url( (string) $c['button'][1] ) . '">' . esc_html( (string) $c['button'][0] ) . '</a></span>';
+			$out .= '<span class="sourceweb-dash-btn">' . sourceweb_btn( (string) $c['button'][0], 'arrow-right', array( 'href' => (string) $c['button'][1], 'size' => 'sm' ) ) . '</span>';
 		}
 		$out .= '</li>';
 	}
@@ -164,27 +164,27 @@ function sourceweb_dash_bars( array $values, string $label, bool $table = false,
 			$y     = $h - $bh;
 			$r     = min( 4, $bw / 2, $bh );
 			$d     = sprintf( 'M%1$s %2$sV%3$sQ%1$s %4$s %5$s %4$sH%6$sQ%7$s %4$s %7$s %3$sV%2$sZ', $x, $h, $y + $r, $y, $x + $r, $x + $bw - $r, $x + $bw );
-			$bars .= '<path d="' . esc_attr( $d ) . '">' . $tip . '</path>';
+			$bars .= '<path class="sourceweb-mark-bar" d="' . esc_attr( $d ) . '">' . $tip . '</path>';
 			if ( '' === $peak && $v >= $max ) {
-				$peak = '<text x="' . round( $x + $bw / 2, 1 ) . '" y="' . max( 10, $y - 3 ) . '" text-anchor="middle">' . esc_html( number_format_i18n( (float) $v ) ) . '</text>';
+				$peak = '<text class="sourceweb-axis-label" x="' . round( $x + $bw / 2, 1 ) . '" y="' . max( 10, $y - 3 ) . '" text-anchor="middle">' . esc_html( number_format_i18n( (float) $v ) ) . '</text>';
 			}
 		} elseif ( null === $v ) {
 			$bars .= '<rect class="sourceweb-dash-gap" x="' . $x . '" y="' . ( $h - 2 ) . '" width="' . $bw . '" height="2">' . $tip . '</rect>'; // a gap is a thin hollow mark, never a zero bar
 		}
 		if ( $named ) {
-			$names .= '<text x="' . round( $x + $bw / 2, 1 ) . '" y="' . ( $h + 12 ) . '" text-anchor="middle">' . esc_html( (string) $k ) . '</text>';
+			$names .= '<text class="sourceweb-axis-label" x="' . round( $x + $bw / 2, 1 ) . '" y="' . ( $h + 12 ) . '" text-anchor="middle">' . esc_html( (string) $k ) . '</text>';
 		}
 		++$i;
 	}
 	$vh   = $h + 1 + ( $named ? 14 : 0 );
-	$base = '<line x1="0" y1="' . $h . '" x2="' . $w . '" y2="' . $h . '"></line>';
+	$base = '<line class="sourceweb-axis-line" x1="0" y1="' . $h . '" x2="' . $w . '" y2="' . $h . '"></line>';
 	$out  = '<figure class="sourceweb-dash-chart"><svg viewBox="0 0 ' . $w . ' ' . $vh . '" role="img" aria-label="' . esc_attr( $sum ) . '">' . $bars . $base . $peak . $names . '</svg><figcaption class="description">' . esc_html( $label ) . '</figcaption></figure>';
 	if ( $table ) {
 		$rows = '';
 		foreach ( array_reverse( $values, true ) as $k => $v ) {
 			$rows .= '<tr><td>' . esc_html( (string) $k ) . '</td><td>' . esc_html( null === $v ? '–' : number_format_i18n( (float) $v ) ) . '</td></tr>';
 		}
-		$out .= '<details><summary>' . esc_html__( 'Figures', 'sourceweb' ) . '</summary><table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Day', 'sourceweb' ) . '</th><th scope="col">' . esc_html( '' !== $unit ? $unit : $label ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table><p class="description">' . esc_html__( '– means no count was recorded that day.', 'sourceweb' ) . '</p></details>';
+		$out .= '<details class="sourceweb-more"><summary>' . esc_html__( 'Figures', 'sourceweb' ) . '</summary><table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Day', 'sourceweb' ) . '</th><th scope="col">' . esc_html( '' !== $unit ? $unit : $label ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table><p class="sourceweb-meta">' . esc_html__( '– means no count was recorded that day.', 'sourceweb' ) . '</p></details>';
 	}
 	return $out;
 }
@@ -222,7 +222,7 @@ function sourceweb_dash_widget_html( array $d ): string {
 	if ( ! sourceweb_dash_widget_has_data( $d ) && ! $extra ) {
 		$out = '<p class="sourceweb-dash-empty">' . esc_html__( 'No workers are set up yet.', 'sourceweb' ) . '</p>';
 		if ( current_user_can( sourceweb_dash_widget_cap() ) ) {
-			$out .= '<p class="sourceweb-dash-actions"><a class="button" href="' . esc_url( $can_src ? $workers_url : $menu_url ) . '">' . esc_html__( 'Set up workers', 'sourceweb' ) . '</a></p>';
+			$out .= '<p class="sourceweb-dash-actions">' . sourceweb_btn( __( 'Set up workers', 'sourceweb' ), 'bot', array( 'href' => $can_src ? $workers_url : $menu_url ) ) . '</p>';
 		}
 		return $out;
 	}
@@ -238,6 +238,7 @@ function sourceweb_dash_widget_html( array $d ): string {
 	if ( ! empty( $d['reported'] ) ) {
 		$cards[] = array(
 			'label' => __( 'Status', 'sourceweb' ),
+			'icon'  => 'activity',
 			'value' => $st[0],
 			'sub'   => $d['status']['note'],
 			'tone'  => $st[1],
@@ -246,6 +247,7 @@ function sourceweb_dash_widget_html( array $d ): string {
 	if ( $wk['total'] > 0 ) {
 		$cards[] = array(
 			'label'  => __( 'Workers', 'sourceweb' ),
+			'icon'   => 'bot',
 			'value'  => number_format_i18n( $wk['total'] ),
 			/* translators: 1: workers that use AI, 2: workers that do not. */
 			'sub'    => sprintf( __( '%1$s use AI, %2$s do not', 'sourceweb' ), number_format_i18n( $wk['ai'] ), number_format_i18n( $wk['other'] ) ),
@@ -257,7 +259,7 @@ function sourceweb_dash_widget_html( array $d ): string {
 	// Efficacy: only once a scheduled worker has something to measure.
 	$e = $d['efficacy'];
 	if ( null !== $e['pct'] ) {
-		$out .= '<h3 class="sourceweb-dash-h">' . esc_html__( 'Efficacy', 'sourceweb' ) . '</h3>';
+		$out .= '<h3 class="sourceweb-dash-h">' . sourceweb_icon( 'gauge' ) . ' ' . esc_html__( 'Efficacy', 'sourceweb' ) . '</h3>';
 		$out .= sourceweb_dash_bars(
 			array(
 				__( 'Scheduled', 'sourceweb' ) => $e['capacity'],
@@ -274,13 +276,13 @@ function sourceweb_dash_widget_html( array $d ): string {
 	if ( $f['count'] > 0 ) {
 		/* translators: 1: number of failed runs, 2: worker name, 3: date and time. */
 		$msg  = sprintf( _n( '%1$s job failed in the last 7 days. The latest was %2$s, on %3$s.', '%1$s jobs failed in the last 7 days. The latest was %2$s, on %3$s.', $f['count'], 'sourceweb' ), number_format_i18n( $f['count'] ), $f['worker'], wp_date( 'j M, g:i a', $f['latest'] ) );
-		$out .= '<p class="sourceweb-dash-fail"><span class="dashicons dashicons-dismiss" aria-hidden="true"></span> ' . esc_html( $msg ) . '</p>';
+		$out .= '<p class="sourceweb-dash-fail">' . sourceweb_icon( 'error' ) . ' ' . esc_html( $msg ) . '</p>';
 	}
 
 	// Seven days of work: only when some day fetched something.
 	$week = array_filter( (array) $d['week'], static fn( $v ) => null !== $v && $v > 0 );
 	if ( $week ) {
-		$out .= '<h3 class="sourceweb-dash-h">' . esc_html__( 'Work done', 'sourceweb' ) . '</h3>';
+		$out .= '<h3 class="sourceweb-dash-h">' . sourceweb_icon( 'bar-chart' ) . ' ' . esc_html__( 'Work done', 'sourceweb' ) . '</h3>';
 		$out .= sourceweb_dash_bars( $d['week'], __( 'Items fetched per day, last 7 days', 'sourceweb' ), true, __( 'Items fetched', 'sourceweb' ) );
 	}
 
@@ -289,7 +291,7 @@ function sourceweb_dash_widget_html( array $d ): string {
 	$out .= (string) ob_get_clean();
 
 	if ( current_user_can( sourceweb_dash_widget_cap() ) ) {
-		$out .= '<p class="sourceweb-dash-actions"><a class="button" href="' . esc_url( $menu_url ) . '">' . esc_html__( 'Open SourceWeb', 'sourceweb' ) . '</a></p>';
+		$out .= '<p class="sourceweb-dash-actions">' . sourceweb_btn( __( 'Open SourceWeb', 'sourceweb' ), 'arrow-right', array( 'href' => $menu_url ) ) . '</p>';
 	}
 	return $out;
 }
@@ -310,56 +312,52 @@ add_action(
 	}
 );
 
-// The styles, once, on the Dashboard only (black, white and greys; red only for a fault).
+// The styles, once, on the Dashboard only: the plugin's own admin layer scoped to this box (assets/dashboard.css), then the box's own rules, tokens only.
 add_action(
 	'admin_enqueue_scripts',
 	static function ( $hook ) {
-		if ( 'index.php' !== $hook ) {
+		if ( 'index.php' !== $hook || ! current_user_can( sourceweb_dash_widget_cap() ) ) {
 			return;
 		}
-		wp_register_style( 'sourceweb-dash-widget', false, array(), defined( 'SOURCEWEB_VERSION' ) ? SOURCEWEB_VERSION : false ); // no file: the rules below only.
-		wp_enqueue_style( 'sourceweb-dash-widget' );
-		$id = '#' . SOURCEWEB_DASH_WIDGET_ID;
-		wp_add_inline_style(
-			'sourceweb-dash-widget',
-			implode(
-				"\n",
-				array(
-					$id . ',.sourceweb-dash-cards,.sourceweb-dash-chart{--sourceweb-line:color-mix(in srgb,currentColor 16%,transparent);--sourceweb-card:color-mix(in srgb,currentColor 5%,transparent);--sourceweb-mute:color-mix(in srgb,currentColor 68%,transparent);--sourceweb-err:color-mix(in srgb,#d63638 60%,currentColor)}',
-					'.sourceweb-dash-actions{margin:14px 0 0}',
-					'.sourceweb-dash-empty{margin:0;color:var(--sourceweb-mute)}',
-					'.sourceweb-dash-btn{margin-top:6px}',
-					'.sourceweb-dash-btn .button{white-space:normal;text-align:center;max-width:100%}',
-					'.sourceweb-dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:10px;margin:0 0 16px;padding:0;list-style:none}',
-					'.sourceweb-dash-card{min-width:0;margin:0;padding:14px 14px 12px;border:1px solid var(--sourceweb-line);border-radius:12px;background:var(--sourceweb-card);display:flex;flex-direction:column;gap:4px}',
-					'.sourceweb-dash-label{color:var(--sourceweb-mute);font-size:12px;font-weight:500;letter-spacing:.02em;overflow-wrap:anywhere}',
-					'.sourceweb-dash-value{color:currentColor;font-size:clamp(18px,5.5vw,28px);font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal;max-width:100%}',
-					'.sourceweb-dash-sub{color:var(--sourceweb-mute);font-size:12px}',
-					'.sourceweb-dash-tone{font-size:12px;font-weight:600}',
-					'.sourceweb-dash-tone .dashicons{font-size:14px;width:14px;height:14px;vertical-align:text-bottom}',
-					'.sourceweb-dash-tone--warn{color:currentColor}',
-					'.sourceweb-dash-tone--error,.sourceweb-dash-fail{color:var(--sourceweb-err)}',
-					'.sourceweb-dash-fail{font-weight:600}',
-					'.sourceweb-dash-h{margin:18px 0 8px;font-size:12px;font-weight:600;color:var(--sourceweb-mute);text-transform:uppercase;letter-spacing:.04em}',
-					'.sourceweb-dash-chart{margin:0 0 14px}',
-					'.sourceweb-dash-chart svg{display:block;width:100%;height:auto;max-height:130px;fill:currentColor;overflow:visible}',
-					'.sourceweb-dash-chart line{stroke:var(--sourceweb-line);stroke-width:1}',
-					'.sourceweb-dash-chart text{fill:var(--sourceweb-mute);font-size:10px}',
-					'.sourceweb-dash-chart .sourceweb-dash-gap{fill:var(--sourceweb-mute)}',
-					'.sourceweb-dash-chart figcaption{margin-top:4px}',
-					$id . '{border:1px solid var(--sourceweb-line);border-radius:14px;box-shadow:none;overflow:hidden}',
-					$id . ' .postbox-header{border-bottom:1px solid var(--sourceweb-line)}',
-					$id . ' .postbox-header .hndle{font-size:14px;font-weight:700;color:currentColor;letter-spacing:-.01em;padding:12px 16px}',
-					$id . ' .inside{margin:0;padding:16px;color:inherit}',  
-					$id . ' table.widefat{border:0;box-shadow:none;background:transparent}',
-					$id . ' table.widefat th{color:var(--sourceweb-mute);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--sourceweb-line);padding:8px 4px}',
-					$id . ' table.widefat td{padding:9px 4px;border-bottom:1px solid var(--sourceweb-line)}',
-					$id . ' table.widefat tr:last-child td{border-bottom:0}',
-					$id . ' table.widefat.striped>tbody>:nth-child(odd){background:transparent}',
-					$id . ' details>summary{cursor:pointer;font-weight:600;color:currentColor;margin:0 0 8px}',
-					$id . ' .description{color:var(--sourceweb-mute)}',
-				)
-			)
-		);
+		$v = defined( 'SOURCEWEB_VERSION' ) ? SOURCEWEB_VERSION . '-ui3' : false;
+		wp_enqueue_style( 'sourceweb-dashboard-box', plugins_url( 'assets/dashboard.css', SOURCEWEB_FILE ), array(), $v );
+		wp_add_inline_style( 'sourceweb-dashboard-box', sourceweb_dash_css() );
 	}
 );
+
+/**
+ * The rules of the cards and the chart in the Dashboard box. Every size, space and colour is a token of assets/dashboard.css.
+ *
+ * @return string CSS.
+ */
+function sourceweb_dash_css(): string {
+	$box = '#' . SOURCEWEB_DASH_WIDGET_ID;
+	return implode(
+		"\n",
+		array(
+			$box . '{border:var(--sourceweb-bw) solid var(--sourceweb-border);border-radius:var(--sourceweb-radius-card);box-shadow:none;background:var(--sourceweb-surface);overflow:hidden}',
+			$box . ' .postbox-header{border-bottom:var(--sourceweb-bw) solid var(--sourceweb-border-soft)}',
+			$box . ' .postbox-header .hndle{font:var(--sourceweb-text-heading);color:var(--sourceweb-text);margin:0;padding:var(--sourceweb-gap) var(--sourceweb-gap-loose)}',
+			$box . ' .inside{margin:0;padding:var(--sourceweb-gap-loose);font:var(--sourceweb-text-body);color:var(--sourceweb-text)}',
+			$box . ' .sourceweb-dash-empty{margin:0;color:var(--sourceweb-text-muted)}',
+			$box . ' .sourceweb-dash-actions{margin:var(--sourceweb-gap-loose) 0 0}',
+			$box . ' .sourceweb-dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--sourceweb-gap);margin:0 0 var(--sourceweb-gap-loose);padding:0;list-style:none}',
+			$box . ' .sourceweb-dash-card{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sourceweb-gap-icon);min-width:0;margin:0;padding:var(--sourceweb-gap);border:var(--sourceweb-bw) solid var(--sourceweb-border);border-radius:var(--sourceweb-radius-card);background:var(--sourceweb-surface)}',
+			$box . ' .sourceweb-dash-label{display:flex;align-items:center;gap:var(--sourceweb-gap-icon);font:var(--sourceweb-text-meta);color:var(--sourceweb-text-muted)}',
+			$box . ' .sourceweb-dash-value{font:var(--sourceweb-text-display);font-variant-numeric:tabular-nums;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}',
+			$box . ' .sourceweb-dash-sub{font:var(--sourceweb-text-meta);color:var(--sourceweb-text-muted)}',
+			$box . ' .sourceweb-dash-btn{margin-top:var(--sourceweb-gap-icon)}',
+			$box . ' .sourceweb-dash-fail{display:flex;gap:var(--sourceweb-gap-icon);align-items:flex-start;margin:0 0 var(--sourceweb-gap-loose);font:var(--sourceweb-text-label-strong);color:var(--sourceweb-error-text)}',
+			$box . ' .sourceweb-dash-fail .sourceweb-ico{flex:none;color:var(--sourceweb-error-icon)}',
+			$box . ' .sourceweb-dash-h{display:flex;align-items:center;gap:var(--sourceweb-gap-icon);margin:var(--sourceweb-gap-loose) 0 var(--sourceweb-gap-tight);font:var(--sourceweb-text-subheading)}',
+			$box . ' .sourceweb-dash-chart{margin:0 0 var(--sourceweb-gap-loose)}',
+			$box . ' .sourceweb-dash-chart svg{display:block;width:100%;height:auto;overflow:visible}',
+			$box . ' .sourceweb-dash-chart .sourceweb-mark-bar{fill:var(--sourceweb-series-1)}',
+			$box . ' .sourceweb-dash-chart .sourceweb-axis-label{font:var(--sourceweb-text-caption);fill:var(--sourceweb-text-muted)}',
+			$box . ' .sourceweb-dash-chart .sourceweb-axis-line{stroke:var(--sourceweb-border);stroke-width:var(--sourceweb-bw)}',
+			$box . ' .sourceweb-dash-chart .sourceweb-dash-gap{fill:var(--sourceweb-text-muted)}',
+			$box . ' .sourceweb-dash-chart figcaption{margin-top:var(--sourceweb-gap-icon)}',
+			$box . ' details.sourceweb-more>summary{cursor:pointer;font:var(--sourceweb-text-label);margin:0 0 var(--sourceweb-gap-tight)}',
+		)
+	);
+}

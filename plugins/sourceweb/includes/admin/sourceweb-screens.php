@@ -76,16 +76,18 @@ function sourceweb_scr_screen_logs(): void {
 	if ( '' === $now ) {
 		return;
 	}
-	$links = array();
+	$items = array();
 	foreach ( $views as $k => $v ) {
-		if ( ! current_user_can( $v[2] ) ) {
-			continue;
+		if ( current_user_can( $v[2] ) ) {
+			$items[] = array(
+				'url'     => sourceweb_ui_url( $k ),
+				'label'   => $v[0],
+				'current' => $k === $now,
+				'count'   => null,
+			);
 		}
-		$links[] = $k === $now
-			? '<strong aria-current="page">' . esc_html( $v[0] ) . '</strong>'
-			: '<a href="' . esc_url( sourceweb_ui_url( $k ) ) . '">' . esc_html( $v[0] ) . '</a>';
 	}
-	echo '<nav class="sourceweb-logs-nav" aria-label="' . esc_attr__( 'Logs', 'sourceweb' ) . '"><p>' . implode( ' | ', $links ) . '</p></nav>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
+	sourceweb_ui_pills( $items, __( 'Logs', 'sourceweb' ) );
 	call_user_func( $views[ $now ][1] );
 }
 
@@ -100,7 +102,6 @@ function sourceweb_scr_render( string $screen ): bool {
 	if ( ! isset( $all[ $screen ] ) || ! current_user_can( $all[ $screen ][1] ) ) {
 		return false;
 	}
-	sourceweb_scr_notice();
 	call_user_func( $all[ $screen ][0] );
 	return true;
 }
@@ -204,7 +205,7 @@ function sourceweb_scr_form( string $action, array $hidden = array(), string $cl
  * @param string $text Plain words, already translated.
  */
 function sourceweb_scr_limit( string $text ): void {
-	echo '<div class="notice notice-info inline"><p>' . esc_html( $text ) . '</p></div>';
+	wp_admin_notice( esc_html( $text ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 }
 
 /* ---------- A list: views, search, sortable columns, pages ---------- */
@@ -219,6 +220,7 @@ function sourceweb_scr_query(): array {
 		'orderby' => sanitize_key( wp_unslash( $_GET['sw_orderby'] ?? '' ) ),
 		'order'   => 'desc' === $order ? 'desc' : 'asc',
 		'page'    => max( 1, absint( $_GET['sw_page'] ?? 1 ) ),
+		'per'     => sourceweb_per_page_arg( 0 ), // 0: the list's own number
 	);
 	// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	return $q;
@@ -244,10 +246,11 @@ function sourceweb_scr_data( callable $cb, array $params ): array {
 }
 
 /**
- * Draw a list the way the sourceweb_list() answer has it.
+ * Draw a list the way the sourceweb_list() answer has it: the views as pills, the table toolbar (search, rows, filters in use,
+ * result count), then the table.
  *
  * @param string $screen Screen key (where the links go).
- * @param array  $res    { rows, total, page, pages, view, views: [ { value, label, count } ] }.
+ * @param array  $res    { rows, total, page, pages, per, view, views: [ { value, label, count } ] }.
  * @param array  $cols   key => [ label, sortable (bool), cell: callable( row ): string of HTML already escaped ].
  * @param array  $q      sourceweb_scr_query().
  * @param string $label  The search box's label.
@@ -255,45 +258,56 @@ function sourceweb_scr_data( callable $cb, array $params ): array {
  * @param array  $keep   More address arguments to keep (view, search and sort are kept by this function).
  */
 function sourceweb_scr_list( string $screen, array $res, array $cols, array $q, string $label, string $empty, array $keep = array() ): void {
-	$base = sourceweb_scr_url( $screen, $keep );
-	$view = (string) ( $res['view'] ?? '' );
+	$base  = sourceweb_scr_url( $screen, $keep );
+	$view  = (string) ( $res['view'] ?? '' );
+	$per   = (int) ( $res['per'] ?? 0 );
 	$keepq = array(
 		'sw_view'    => $view,
 		'sw_s'       => $q['search'],
 		'sw_orderby' => $q['orderby'],
 		'sw_order'   => '' !== $q['orderby'] ? $q['order'] : '',
+		'sw_per'     => (string) ( $q['per'] ?: '' ),
 	);
 	if ( ! empty( $res['views'] ) && count( $res['views'] ) > 1 ) {
-		$links = array();
+		$items = array();
 		foreach ( $res['views'] as $v ) {
-			$links[] = '<li><a href="' . esc_url( add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => (string) $v['value'], 'sw_s' => $q['search'] ), 'strlen' ) ), $base ) ) . '"' . ( (string) $v['value'] === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( (string) $v['label'] ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) $v['count'] ) ) . ')</span></a>';
+			$items[] = array(
+				'url'     => add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => (string) $v['value'], 'sw_s' => $q['search'], 'sw_per' => $keepq['sw_per'] ), 'strlen' ) ), $base ),
+				'label'   => (string) $v['label'],
+				'current' => (string) $v['value'] === $view,
+				'count'   => (int) $v['count'],
+			);
 		}
-		echo '<ul class="subsubsub">' . implode( ' | </li>', $links ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
+		sourceweb_ui_pills( $items, $label );
 	}
-	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><p class="search-box">';
-	foreach ( sourceweb_scr_args( $screen ) + $keep as $k => $v ) {
-		echo '<input type="hidden" name="' . esc_attr( (string) $k ) . '" value="' . esc_attr( (string) $v ) . '">';
-	}
-	echo '<input type="hidden" name="sw_view" value="' . esc_attr( $view ) . '">';
-	echo '<label class="screen-reader-text" for="sw-search">' . esc_html( $label ) . '</label>';
-	echo '<input type="search" id="sw-search" name="sw_s" value="' . esc_attr( $q['search'] ) . '"> ';
-	echo '<input type="submit" class="button" value="' . esc_attr__( 'Search', 'sourceweb' ) . '"></p></form>';
-	echo '<div class="clear"></div>';
+	sourceweb_toolbar(
+		array(
+			'id'           => 'sw-' . $screen,
+			'hidden'       => sourceweb_scr_args( $screen ) + $keep + array( 'sw_view' => $view, 'sw_orderby' => $q['orderby'], 'sw_order' => '' !== $q['orderby'] ? $q['order'] : '' ),
+			'search_label' => $label,
+			'search'       => $q['search'],
+			'per'          => $per,
+			'total'        => (int) ( $res['total'] ?? 0 ),
+			'page'         => (int) ( $res['page'] ?? 1 ),
+			'clear'        => sourceweb_scr_url( $screen, $keep ),
+		)
+	);
 
+	if ( empty( $res['rows'] ) ) {
+		echo sourceweb_state( 'empty', $empty, '' !== $q['search'] ? __( 'Nothing matches the search. Change the words or clear the filters.', 'sourceweb' ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return;
+	}
 	echo '<table class="widefat striped"><thead><tr>';
 	foreach ( $cols as $key => $c ) {
 		if ( ! empty( $c[1] ) ) {
 			$dir  = $q['orderby'] === $key && 'asc' === $q['order'] ? 'desc' : 'asc';
-			$href = add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => $view, 'sw_s' => $q['search'], 'sw_orderby' => $key, 'sw_order' => $dir ), 'strlen' ) ), $base );
-			echo '<th scope="col"' . ( $q['orderby'] === $key ? ' aria-sort="' . ( 'asc' === $q['order'] ? 'ascending' : 'descending' ) . '"' : '' ) . '><a href="' . esc_url( $href ) . '">' . esc_html( (string) $c[0] ) . '</a></th>';
+			$href = add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => $view, 'sw_s' => $q['search'], 'sw_per' => $keepq['sw_per'], 'sw_orderby' => $key, 'sw_order' => $dir ), 'strlen' ) ), $base );
+			echo '<th scope="col"' . ( $q['orderby'] === $key ? ' aria-sort="' . ( 'asc' === $q['order'] ? 'ascending' : 'descending' ) . '"' : '' ) . '><a href="' . esc_url( $href ) . '">' . esc_html( (string) $c[0] ) . ( $q['orderby'] === $key ? ' ' . sourceweb_icon( 'asc' === $q['order'] ? 'arrow-up' : 'arrow-down' ) : '' ) . '</a></th>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an icon.
 		} else {
 			echo '<th scope="col">' . esc_html( (string) $c[0] ) . '</th>';
 		}
 	}
 	echo '</tr></thead><tbody>';
-	if ( empty( $res['rows'] ) ) {
-		echo '<tr><td colspan="' . esc_attr( (string) count( $cols ) ) . '">' . esc_html( $empty ) . '</td></tr>';
-	}
 	foreach ( (array) ( $res['rows'] ?? array() ) as $r ) {
 		echo '<tr>';
 		foreach ( $cols as $c ) {
@@ -316,8 +330,6 @@ function sourceweb_scr_list( string $screen, array $res, array $cols, array $q, 
  */
 function sourceweb_scr_pages( string $base, array $keepq, int $page, int $pages, int $total ): void {
 	if ( $pages < 2 ) {
-		/* translators: %s: number of rows. */
-		echo '<p class="description">' . esc_html( sprintf( _n( '%s row', '%s rows', $total, 'sourceweb' ), number_format_i18n( $total ) ) ) . '</p>';
 		return;
 	}
 	$links = paginate_links(
@@ -370,9 +382,9 @@ function sourceweb_scr_screen_rejected(): void {
 	if ( is_array( $found ) ) {
 		if ( ! $found['flagged'] ) {
 			/* translators: %d: items looked at. */
-			echo '<p>' . esc_html( sprintf( __( 'Checked %d items: none would be refused.', 'sourceweb' ), (int) $found['checked'] ) ) . '</p>';
+			echo sourceweb_state( 'empty', sprintf( __( 'Checked %d items: none would be refused.', 'sourceweb' ), (int) $found['checked'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		} else {
-			echo '<table class="widefat striped"><tbody>';
+			echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Item', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Reason', 'sourceweb' ) . '</th></tr></thead><tbody>';
 			foreach ( $found['flagged'] as $f ) {
 				echo '<tr><td><a href="' . esc_url( (string) $f['edit'] ) . '">' . esc_html( (string) $f['title'] ) . '</a></td><td>' . esc_html( (string) $f['reason'] ) . '</td></tr>';
 			}
@@ -380,7 +392,7 @@ function sourceweb_scr_screen_rejected(): void {
 		}
 	}
 	sourceweb_scr_form( 'sourceweb_scr_recheck' );
-	submit_button( __( 'Check now', 'sourceweb' ), 'secondary', 'submit', false );
+	echo sourceweb_actions( sourceweb_btn( __( 'Check now', 'sourceweb' ), 'checklist', array( 'type' => 'submit' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 
@@ -454,6 +466,7 @@ function sourceweb_scr_screen_review(): void {
 		'orderby' => $q['orderby'],
 		'order'   => $q['order'],
 		'page'    => $q['page'],
+		'per'     => $q['per'],
 		'source'  => sanitize_text_field( wp_unslash( $_GET['sw_source'] ?? '' ) ),
 		'why'     => sanitize_text_field( wp_unslash( $_GET['sw_why'] ?? '' ) ),
 	);
@@ -471,34 +484,57 @@ function sourceweb_scr_screen_review(): void {
 	);
 	echo '<p>' . esc_html__( 'Everything that came in automatically and is waiting for a person: news, Library items, opportunities, press and research, with why each was held. Publish puts an item live. Reject moves it to Drafts with a note (nothing is deleted).', 'sourceweb' ) . '</p>';
 	if ( ! $items ) {
-		echo '<div class="notice notice-info inline"><p><strong>' . esc_html__( 'Review queue is clear.', 'sourceweb' ) . '</strong> ' . esc_html__( 'There are currently no pending or held items waiting for editorial review.', 'sourceweb' ) . '</p></div>';
+		echo sourceweb_state( 'empty', __( 'Review queue is clear', 'sourceweb' ), __( 'There are currently no pending or held items waiting for editorial review.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
+	$per  = (int) ( $res['per'] ?? SOURCEWEB_REVIEW_PER_PAGE );
 	$keep = array_filter( array( 'sw_source' => $q['source'], 'sw_why' => $q['why'] ), 'strlen' );
-	// Filters of this screen: source and reason (a GET form; the type views are links above it).
-	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><p class="search-box">';
-	foreach ( sourceweb_scr_args( 'review' ) as $k => $v ) {
-		echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
-	}
-	echo '<input type="hidden" name="sw_view" value="' . esc_attr( $type ) . '">';
-	foreach ( array( 'source' => array( 'sw_source', __( 'All sources', 'sourceweb' ) ), 'why' => array( 'sw_why', __( 'Any reason', 'sourceweb' ) ) ) as $fk => $f ) {
-		echo '<label class="screen-reader-text" for="' . esc_attr( $f[0] ) . '">' . esc_html( $f[1] ) . '</label><select id="' . esc_attr( $f[0] ) . '" name="' . esc_attr( $f[0] ) . '">';
-		foreach ( (array) ( $res['filters'][ $fk ] ?? array() ) as $o ) {
-			echo '<option value="' . esc_attr( (string) $o['value'] ) . '"' . selected( (string) $q[ $fk ], (string) $o['value'], false ) . '>' . esc_html( '' === (string) $o['value'] ? $f[1] : (string) $o['label'] ) . '</option>';
-		}
-		echo '</select> ';
-	}
-	echo '<input type="search" name="sw_s" value="' . esc_attr( $q['search'] ) . '" aria-label="' . esc_attr__( 'Search waiting items', 'sourceweb' ) . '"> <input type="submit" class="button" value="' . esc_attr__( 'Filter', 'sourceweb' ) . '"></p></form>';
-
 	$base = sourceweb_scr_url( 'review' );
-	$links = array();
+
+	// The type views (pills), then the toolbar: search, source and reason filters, rows per page, filters in use, result count.
+	$pills = array();
 	foreach ( $view as $v ) {
-		$links[] = '<li><a href="' . esc_url( add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => (string) $v['value'] ), 'strlen' ) ), $base ) ) . '"' . ( (string) $v['value'] === $type ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( (string) $v['label'] ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) $v['count'] ) ) . ')</span></a>';
+		$pills[] = array(
+			'url'     => add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => (string) $v['value'], 'sw_per' => (string) ( $q['per'] ?? '' ) ) , 'strlen' ) ), $base ),
+			'label'   => (string) $v['label'],
+			'current' => (string) $v['value'] === $type,
+			'count'   => (int) $v['count'],
+		);
 	}
-	echo '<ul class="subsubsub">' . implode( ' | </li>', $links ) . '</li></ul><div class="clear"></div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
+	sourceweb_ui_pills( $pills, __( 'Type of item', 'sourceweb' ) );
+	$filters = array();
+	foreach ( array( 'source' => array( 'sw_source', __( 'Source', 'sourceweb' ) ), 'why' => array( 'sw_why', __( 'Reason', 'sourceweb' ) ) ) as $fk => $f ) {
+		$opts = array();
+		foreach ( (array) ( $res['filters'][ $fk ] ?? array() ) as $o ) {
+			$opts[ (string) $o['value'] ] = (string) $o['label'];
+		}
+		$filters[] = array(
+			'name'    => $f[0],
+			'label'   => $f[1],
+			'value'   => (string) $q[ $fk ],
+			'options' => $opts,
+		);
+	}
+	sourceweb_toolbar(
+		array(
+			'id'           => 'sw-review',
+			'hidden'       => sourceweb_scr_args( 'review' ) + array( 'sw_view' => $type, 'sw_orderby' => $q['orderby'], 'sw_order' => '' !== $q['orderby'] ? $q['order'] : '' ),
+			'search_label' => __( 'Search waiting items', 'sourceweb' ),
+			'search'       => $q['search'],
+			'filters'      => $filters,
+			'per'          => $per,
+			'total'        => (int) $res['total'],
+			'page'         => (int) $res['page'],
+			'clear'        => add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => $type ), 'strlen' ) ), $base ),
+		)
+	);
 
 	sourceweb_scr_form( 'sourceweb_scr_review', array( 'sw_type' => $type ) );
-	echo '<p><label for="sw-review-bulk" class="screen-reader-text">' . esc_html__( 'Action for ticked items', 'sourceweb' ) . '</label><select id="sw-review-bulk" name="sw_bulk"><option value="publish">' . esc_html__( 'Publish ticked', 'sourceweb' ) . '</option><option value="reject">' . esc_html__( 'Reject ticked', 'sourceweb' ) . '</option></select> <button type="submit" class="button" name="sw_go" value="bulk">' . esc_html__( 'Apply', 'sourceweb' ) . '</button></p>';
+	echo '<p class="sourceweb-actions"><label for="sw-review-bulk" class="screen-reader-text">' . esc_html__( 'Action for ticked items', 'sourceweb' ) . '</label><select id="sw-review-bulk" name="sw_bulk"><option value="publish">' . esc_html__( 'Publish ticked', 'sourceweb' ) . '</option><option value="reject">' . esc_html__( 'Reject ticked', 'sourceweb' ) . '</option></select> ' . sourceweb_btn( __( 'Apply', 'sourceweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm', 'name' => 'sw_go', 'value' => 'bulk' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( ! $res['rows'] ) {
+		echo sourceweb_state( 'empty', __( 'Nothing matches this filter', 'sourceweb' ), __( 'Change the search or clear the filters.', 'sourceweb' ), sourceweb_btn( __( 'Clear filters', 'sourceweb' ), 'x', array( 'href' => add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => $type ), 'strlen' ) ), $base ) ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return;
+	}
 	echo '<table class="widefat striped"><thead><tr><td class="check-column"></td>';
 	$cols = array(
 		'title' => array( __( 'Title', 'sourceweb' ), true ),
@@ -511,38 +547,37 @@ function sourceweb_scr_screen_review(): void {
 	foreach ( $cols as $k => $c ) {
 		if ( $c[1] ) {
 			$dir  = $q['orderby'] === $k && 'asc' === $q['order'] ? 'desc' : 'asc';
-			$href = add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => $type, 'sw_s' => $q['search'], 'sw_orderby' => $k, 'sw_order' => $dir ) + $keep, 'strlen' ) ), $base );
-			echo '<th scope="col"><a href="' . esc_url( $href ) . '">' . esc_html( $c[0] ) . '</a></th>';
+			$href = add_query_arg( array_map( 'rawurlencode', array_filter( array( 'sw_view' => $type, 'sw_s' => $q['search'], 'sw_per' => (string) ( $q['per'] ?? '' ), 'sw_orderby' => $k, 'sw_order' => $dir ) + $keep, 'strlen' ) ), $base );
+			echo '<th scope="col"' . ( $q['orderby'] === $k ? ' aria-sort="' . ( 'asc' === $q['order'] ? 'ascending' : 'descending' ) . '"' : '' ) . '><a href="' . esc_url( $href ) . '">' . esc_html( $c[0] ) . ( $q['orderby'] === $k ? ' ' . sourceweb_icon( 'asc' === $q['order'] ? 'arrow-up' : 'arrow-down' ) : '' ) . '</a></th>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an icon.
 		} else {
 			echo '<th scope="col">' . esc_html( $c[0] ) . '</th>';
 		}
 	}
 	echo '</tr></thead><tbody>';
-	if ( ! $res['rows'] ) {
-		echo '<tr><td colspan="7">' . esc_html__( 'Nothing matches this filter.', 'sourceweb' ) . '</td></tr>';
-	}
 	foreach ( $res['rows'] as $r ) {
 		$id = (int) $r['id'];
 		echo '<tr><th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="' . esc_attr( (string) $id ) . '" aria-label="' . esc_attr( (string) $r['title'] ) . '"></th>';
-		echo '<td><strong><a href="' . esc_url( (string) $r['editUrl'] ) . '">' . esc_html( (string) $r['title'] ) . '</a></strong>' . ( '' !== (string) $r['excerpt'] ? '<br><span class="description">' . esc_html( (string) $r['excerpt'] ) . '</span>' : '' ) . '</td>';
+		echo '<td><strong><a href="' . esc_url( (string) $r['editUrl'] ) . '">' . esc_html( (string) $r['title'] ) . '</a></strong>' . ( '' !== (string) $r['excerpt'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $r['excerpt'] ) . '</span>' : '' ) . '</td>';
 		echo '<td>' . esc_html( (string) $r['typeLabel'] ) . '</td>';
 		echo '<td>' . ( '' !== (string) $r['url'] ? '<a href="' . esc_url( (string) $r['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( (string) $r['host'] ) . '</a>' : '–' ) . '</td>';
 		echo '<td>' . esc_html( (string) $r['dateText'] ) . '</td>';
-		echo '<td>' . esc_html( (string) $r['why'] ) . '</td><td>';
+		echo '<td>' . sourceweb_pill( 'warning', (string) $r['why'] ) . '</td><td><span class="sourceweb-btn-group">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the pill escapes its text.
 		if ( empty( $r['noPublish'] ) ) {
-			echo '<button type="submit" class="button button-small button-primary" name="sw_go" value="' . esc_attr( 'publish-' . $id ) . '">' . esc_html__( 'Publish', 'sourceweb' ) . '</button> ';
+			/* translators: %s: item title. */
+			echo sourceweb_btn( __( 'Publish', 'sourceweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'primary', 'name' => 'sw_go', 'value' => 'publish-' . $id, 'aria_label' => sprintf( __( 'Publish: %s', 'sourceweb' ), (string) $r['title'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		} else {
-			echo '<span class="description">' . esc_html__( 'Needs its staff summary first', 'sourceweb' ) . '</span> ';
+			echo sourceweb_pill( 'neutral', __( 'Needs its staff summary first', 'sourceweb' ), 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		echo '<button type="submit" class="button button-small" name="sw_go" value="' . esc_attr( 'reject-' . $id ) . '">' . esc_html__( 'Reject', 'sourceweb' ) . '</button></td></tr>';
+		/* translators: %s: item title. */
+		echo sourceweb_btn( __( 'Reject', 'sourceweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'name' => 'sw_go', 'value' => 'reject-' . $id, 'aria_label' => sprintf( __( 'Reject: %s', 'sourceweb' ), (string) $r['title'] ) ) ) . '</span></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</tbody></table></form>';
-	sourceweb_scr_pages( $base, array( 'sw_view' => $type, 'sw_s' => $q['search'], 'sw_orderby' => $q['orderby'], 'sw_order' => '' !== $q['orderby'] ? $q['order'] : '' ) + $keep, (int) $res['page'], (int) $res['pages'], (int) $res['total'] );
+	sourceweb_scr_pages( $base, array( 'sw_view' => $type, 'sw_s' => $q['search'], 'sw_per' => (string) ( $q['per'] ?? '' ), 'sw_orderby' => $q['orderby'], 'sw_order' => '' !== $q['orderby'] ? $q['order'] : '' ) + $keep, (int) $res['page'], (int) $res['pages'], (int) $res['total'] );
 
 	if ( $res['count'] > 0 ) {
 		sourceweb_scr_form( 'sourceweb_scr_review_all', array( 'sw_type' => $type, 'sw_count' => (int) $res['count'] ) );
 		/* translators: %d: number of items. */
-		echo '<p><button type="submit" class="button" data-sourceweb-confirm="' . esc_attr( sprintf( __( 'Publish all %d items in this view?', 'sourceweb' ), (int) $res['count'] ) ) . '">' . esc_html( sprintf( __( 'Publish all %d in this view', 'sourceweb' ), (int) $res['count'] ) ) . '</button></p></form>';
+		echo sourceweb_actions( sourceweb_btn( sprintf( __( 'Publish all %d in this view', 'sourceweb' ), (int) $res['count'] ), 'check', array( 'type' => 'submit', 'attrs' => ' data-sourceweb-confirm="' . esc_attr( sprintf( __( 'Publish all %d items in this view?', 'sourceweb' ), (int) $res['count'] ) ) . '"' ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	if ( has_action( 'sourceweb_review_intake' ) ) {
 		do_action( 'sourceweb_review_intake' ); // other plugins' intake forms (add an item by its link)
@@ -627,6 +662,7 @@ function sourceweb_scr_screen_enrichment(): void {
 		'status' => $status,
 		'search' => $q['search'],
 		'page'   => $q['page'],
+		'per'    => $q['per'],
 	);
 	foreach ( array( 'source', 'confidence', 'field', 'flag' ) as $k ) {
 		$params[ $k ] = sanitize_key( wp_unslash( $_GET[ 'sw_' . $k ] ?? '' ) );
@@ -636,53 +672,73 @@ function sourceweb_scr_screen_enrichment(): void {
 	$res = sourceweb_scr_data( 'sourceweb_rest_enrichment', $params );
 	if ( empty( $res['views'] ) && empty( $res['rows'] ) ) {
 		$p = (array) ( $res['progress'] ?? array() );
-		echo '<p>' . esc_html__( 'No proposals have been stored yet. They appear after the Directory enrichment worker has run on this site.', 'sourceweb' ) . '</p>';
+		echo sourceweb_state( 'empty', __( 'No proposals have been stored yet', 'sourceweb' ), __( 'They appear after the Directory enrichment worker has run on this site.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		if ( $p ) {
 			/* translators: 1: listings checked, 2: listings in all. */
-			echo '<p class="description">' . esc_html( sprintf( __( '%1$d of %2$d listings checked so far.', 'sourceweb' ), (int) ( $p['checked'] ?? 0 ), (int) ( $p['total'] ?? 0 ) ) ) . '</p>';
+			echo '<p class="sourceweb-meta">' . esc_html( sprintf( __( '%1$d of %2$d listings checked so far.', 'sourceweb' ), (int) ( $p['checked'] ?? 0 ), (int) ( $p['total'] ?? 0 ) ) ) . '</p>';
 		}
 		return;
 	}
-	$base  = sourceweb_scr_url( 'enrichment' );
-	$links = array();
+	$base   = sourceweb_scr_url( 'enrichment' );
+	$pills  = array();
 	foreach ( (array) $res['views'] as $v ) {
-		$links[] = '<li><a href="' . esc_url( add_query_arg( array( 'sw_view' => rawurlencode( (string) $v['value'] ) ), $base ) ) . '"' . ( (string) $v['value'] === $status ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( (string) $v['label'] ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) $v['count'] ) ) . ')</span></a>';
+		$pills[] = array(
+			'url'     => add_query_arg( array( 'sw_view' => rawurlencode( (string) $v['value'] ) ), $base ),
+			'label'   => (string) $v['label'],
+			'current' => (string) $v['value'] === $status,
+			'count'   => (int) $v['count'],
+		);
 	}
-	echo '<ul class="subsubsub">' . implode( ' | </li>', $links ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each link is escaped above.
+	sourceweb_ui_pills( $pills, __( 'Enrichment views', 'sourceweb' ) );
 
-	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><p class="search-box">';
-	foreach ( sourceweb_scr_args( 'enrichment' ) as $k => $v ) {
-		echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
-	}
-	echo '<input type="hidden" name="sw_view" value="' . esc_attr( $status ) . '">';
+	$filters = array();
 	foreach ( (array) ( $res['filters'] ?? array() ) as $f ) {
-		echo '<label class="screen-reader-text" for="sw_' . esc_attr( (string) $f['key'] ) . '">' . esc_html( (string) $f['label'] ) . '</label><select id="sw_' . esc_attr( (string) $f['key'] ) . '" name="sw_' . esc_attr( (string) $f['key'] ) . '">';
+		$opts = array();
 		foreach ( (array) $f['options'] as $o ) {
-			echo '<option value="' . esc_attr( (string) $o['value'] ) . '"' . selected( (string) $f['value'], (string) $o['value'], false ) . '>' . esc_html( (string) $o['label'] ) . '</option>';
+			$opts[ (string) $o['value'] ] = (string) $o['label'];
 		}
-		echo '</select> ';
+		$filters[] = array(
+			'name'    => 'sw_' . (string) $f['key'],
+			'label'   => (string) $f['label'],
+			'value'   => (string) $f['value'],
+			'options' => $opts,
+		);
 	}
-	echo '<input type="search" name="sw_s" value="' . esc_attr( $q['search'] ) . '" aria-label="' . esc_attr__( 'Search listings', 'sourceweb' ) . '"> <input type="submit" class="button" value="' . esc_attr__( 'Filter', 'sourceweb' ) . '"></p></form><div class="clear"></div>';
+	sourceweb_toolbar(
+		array(
+			'id'           => 'sw-enrich',
+			'hidden'       => sourceweb_scr_args( 'enrichment' ) + array( 'sw_view' => $status ),
+			'search_label' => __( 'Search listings', 'sourceweb' ),
+			'search'       => $q['search'],
+			'filters'      => $filters,
+			'per'          => (int) ( $res['per'] ?? 0 ),
+			'total'        => (int) ( $res['total'] ?? 0 ),
+			'page'         => (int) ( $res['page'] ?? 1 ),
+			'clear'        => add_query_arg( array( 'sw_view' => rawurlencode( $status ) ), $base ),
+		)
+	);
 
 	if ( empty( $res['rows'] ) ) {
-		echo '<p>' . esc_html__( 'Nothing in this view.', 'sourceweb' ) . '</p>';
+		echo sourceweb_state( 'empty', __( 'Nothing in this view', 'sourceweb' ), __( 'Change the search or clear the filters.', 'sourceweb' ), sourceweb_btn( __( 'Clear filters', 'sourceweb' ), 'x', array( 'href' => add_query_arg( array( 'sw_view' => rawurlencode( $status ) ), $base ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	sourceweb_scr_form( 'sourceweb_scr_enrich', array( 'sw_view' => $status ) );
 	foreach ( (array) $res['rows'] as $g ) {
 		echo '<h2><a href="' . esc_url( (string) $g['editUrl'] ) . '">' . esc_html( (string) $g['title'] ) . '</a>';
 		foreach ( (array) $g['flags'] as $fl ) {
-			echo ' <span class="description">[' . esc_html( (string) $fl ) . ']</span>';
+			echo ' ' . sourceweb_pill( 'neutral', (string) $fl, 'info', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the pill escapes its text.
 		}
 		echo '</h2>';
 		echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Field', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Now', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Proposed', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Confidence', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Source', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Status', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Actions', 'sourceweb' ) . '</th></tr></thead><tbody>';
 		foreach ( array_merge( (array) $g['fields'], (array) $g['others'] ) as $f ) {
 			$id = (int) $f['key'];
-			echo '<tr><td>' . esc_html( (string) $f['label'] ) . '</td><td>' . esc_html( (string) $f['current'] ) . '</td><td>' . esc_html( (string) $f['proposed'] ) . '</td><td>' . esc_html( (string) $f['confidence'] ) . '</td><td>' . esc_html( (string) $f['source'] ) . ( '' !== (string) $f['note'] ? '<br><span class="description">' . esc_html( (string) $f['note'] ) . '</span>' : '' ) . '</td><td>' . esc_html( (string) $f['status'] ) . '</td><td>';
+			echo '<tr><td>' . esc_html( (string) $f['label'] ) . '</td><td>' . esc_html( (string) $f['current'] ) . '</td><td>' . esc_html( (string) $f['proposed'] ) . '</td><td>' . esc_html( (string) $f['confidence'] ) . '</td><td>' . esc_html( (string) $f['source'] ) . ( '' !== (string) $f['note'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $f['note'] ) . '</span>' : '' ) . '</td><td>' . esc_html( (string) $f['status'] ) . '</td><td>';
 			if ( ! empty( $f['waiting'] ) ) {
-				echo '<button type="submit" class="button button-small button-primary" name="sw_go" value="' . esc_attr( 'approve-' . $id ) . '">' . esc_html__( 'Approve', 'sourceweb' ) . '</button> <button type="submit" class="button button-small" name="sw_go" value="' . esc_attr( 'reject-' . $id ) . '">' . esc_html__( 'Reject', 'sourceweb' ) . '</button>';
+				/* translators: %s: field name. */
+				echo '<span class="sourceweb-btn-group">' . sourceweb_btn( __( 'Approve', 'sourceweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'primary', 'name' => 'sw_go', 'value' => 'approve-' . $id, 'aria_label' => sprintf( __( 'Approve: %s', 'sourceweb' ), (string) $f['label'] ) ) ) . sourceweb_btn( __( 'Reject', 'sourceweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'name' => 'sw_go', 'value' => 'reject-' . $id, 'aria_label' => sprintf( __( 'Reject: %s', 'sourceweb' ), (string) $f['label'] ) ) ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			} elseif ( ! empty( $f['applied'] ) ) {
-				echo '<button type="submit" class="button button-small" name="sw_go" value="' . esc_attr( 'undo-' . $id ) . '">' . esc_html__( 'Undo', 'sourceweb' ) . '</button>';
+				/* translators: %s: field name. */
+				echo sourceweb_btn( __( 'Undo', 'sourceweb' ), 'restore', array( 'type' => 'submit', 'size' => 'sm', 'name' => 'sw_go', 'value' => 'undo-' . $id, 'aria_label' => sprintf( __( 'Undo: %s', 'sourceweb' ), (string) $f['label'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			} else {
 				echo '–';
 			}

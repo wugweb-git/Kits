@@ -1,4 +1,4 @@
-/* SourceWeb: choose a service logo from the Media Library. Plain buttons carry data-sourceweb-logo (service id), data-act (choose, remove, fetch).
+/* SourceWeb: choose a logo for a source or an AI model from the Media Library. Plain buttons carry data-sourceweb-logo (source host or model id), data-act (choose, remove).
    A hidden form is posted to admin-post.php, so the buttons work inside other forms. */
 ( function () {
 	'use strict';
@@ -33,7 +33,7 @@
 				if ( a ) { post( { service: svc, act: 'choose', attachment: a.get( 'id' ) } ); }
 			} );
 			frame.open();
-		} else if ( 'remove' === act || 'fetch' === act ) {
+		} else if ( 'remove' === act ) {
 			post( { service: svc, act: act } );
 		}
 	} );

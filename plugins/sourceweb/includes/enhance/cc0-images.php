@@ -916,7 +916,7 @@ function sourceweb_cc0_counts() {
 /** The Pictures box on the Dashboard: publisher images and CC0 photos. */
 function sourceweb_cc0_site_check() {
 	$c = sourceweb_cc0_counts();
-	echo '<p>On News, Library and research items:</p><table class="form-table" role="presentation"><tbody>';
+	echo '<p>On News, Library and research items:</p><table class="widefat striped"><thead><tr><th scope="col">What</th><th scope="col">Items</th></tr></thead><tbody>';
 	foreach (
 		array(
 			'Items (published, without a document page)'          => $c['total'] ?? 0,
@@ -932,10 +932,10 @@ function sourceweb_cc0_site_check() {
 		echo '<tr><th scope="row">' . esc_html( $k ) . '</th><td>' . (int) $v . '</td></tr>';
 	}
 	$q = (array) get_option( 'sourceweb_ov_quota', array() );
-	echo '</tbody></table><p>Openverse requests today: ' . (int) ( ( $q['d'] ?? '' ) === gmdate( 'Y-m-d' ) ? $q['n'] : 0 ) . ' of ' . (int) SOURCEWEB_CC0_DAILY_REQUESTS . '. Next run: ' . esc_html( wp_next_scheduled( 'sourceweb_cc0_run' ) ? wp_date( 'j M H:i', wp_next_scheduled( 'sourceweb_cc0_run' ) ) : 'not scheduled' ) . '.</p>';
+	echo '</tbody></table><p class="sourceweb-meta">Openverse requests today: ' . (int) ( ( $q['d'] ?? '' ) === gmdate( 'Y-m-d' ) ? $q['n'] : 0 ) . ' of ' . (int) SOURCEWEB_CC0_DAILY_REQUESTS . '. Next run: ' . esc_html( wp_next_scheduled( 'sourceweb_cc0_run' ) ? wp_date( 'j M H:i', wp_next_scheduled( 'sourceweb_cc0_run' ) ) : 'not scheduled' ) . '.</p>';
 	$log = array_slice( (array) get_option( 'sourceweb_cc0_log', array() ), -15 );
 	if ( $log ) {
-		echo '<details><summary>Last log lines</summary><pre style="white-space:pre-wrap;max-width:900px">' . esc_html( implode( "\n", array_reverse( $log ) ) ) . '</pre></details>';
+		echo '<details class="sourceweb-more"><summary>Last log lines</summary><pre class="sourceweb-pre">' . esc_html( implode( "\n", array_reverse( $log ) ) ) . '</pre></details>';
 	}
 }
 /*

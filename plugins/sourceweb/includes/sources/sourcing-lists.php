@@ -105,12 +105,12 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 		: admin_url( 'admin.php?page=sourceweb-sourcing&tab=sources&view=feeds' );
 	if ( ! $new && ! $src ) {
 		wp_admin_notice( 'No such feed.', array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
-		echo '<p><a href="' . esc_url( $back ) . '">Back to Feeds</a></p>';
+		echo sourceweb_actions( sourceweb_btn( 'Back to Feeds', 'chevron-left', array( 'href' => $back ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	if ( $new && 'opportunity' === $type ) {
 		wp_admin_notice( 'New kinds of opportunity site need code.', array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
-		echo '<p><a href="' . esc_url( $back ) . '">Back to Feeds</a></p>';
+		echo sourceweb_actions( sourceweb_btn( 'Back to Feeds', 'chevron-left', array( 'href' => $back ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	$src = $src ? $src : array( 'id' => '', 'name' => '', 'kind' => 'rss', 'type' => in_array( $type, array( 'news', 'legal' ), true ) ? $type : 'news', 'url' => '', 'on' => true, 'filter' => true );
@@ -138,13 +138,12 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 		echo '<code>' . esc_html( sourceweb_src_source_host( $src ) ) . '</code>';
 	}
 	echo '</td></tr>';
-	echo '<tr><th scope="row">Status</th><td><label><input type="checkbox" name="src[0][on]" value="1"' . checked( ! empty( $src['on'] ), true, false ) . '> On</label></td></tr>';
+	echo '<tr><th scope="row">Status</th><td><label class="sourceweb-check"><input type="checkbox" name="src[0][on]" value="1"' . checked( ! empty( $src['on'] ), true, false ) . '> On</label></td></tr>';
 	if ( $rss ) {
 		echo '<tr><th scope="row">Keyword check</th><td><label><input type="checkbox" name="src[0][filter]" value="1"' . checked( ! empty( $src['filter'] ), true, false ) . '> Keep only items with a word from the Keywords tab</label></td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( $new ? 'Add Feed' : 'Update', 'primary', 'submit', false );
-	echo ' <a href="' . esc_url( $back ) . '" class="button">Cancel</a></form>';
+	echo sourceweb_actions( sourceweb_btn( $new ? 'Add Feed' : 'Update', $new ? 'add' : 'save', array( 'type' => 'submit', 'variant' => 'primary' ) ) . sourceweb_btn( 'Cancel', 'x', array( 'href' => $back ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /**

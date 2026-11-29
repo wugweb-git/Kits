@@ -162,6 +162,8 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest-rules.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest-ai.php'; // AI models
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest-logs.php'; // Rejected, Relay log, Change log
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/sourceweb-rest-tools.php'; // manual tools: re-check published items
+require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-components.php'; // the screen components: header, buttons, pills, states, charts, brand chips, field rows, table toolbar
+require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-logos.php'; // sources' and AI models' logos from the Media Library
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-ui.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-screens-basic.php'; // Sources and AI models as plain admin screens
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/sourceweb-screens.php'; // To review, Enrichment review, Rejected, Relay log and Change log as plain admin screens (0.3.0)

@@ -477,9 +477,66 @@ body.pw-ui .sourceweb-name { display: inline-flex; align-items: center; gap: var
 }
 
 /* Plugin-specific rules (tools/build/vanilla-css/extras/sourceweb). */
-/* SourceWeb: classes printed on its screens. */
-body.pw-ui .sourceweb-logs-nav p, body.pw-ui .sourceweb-review-nav p { margin: 0 0 var(--pw-s3); }
-body.pw-ui .sourceweb-enrich-conf { display: inline-block; padding: 0 var(--pw-s2); border: var(--pw-bw) solid var(--pw-neutral-border); border-radius: var(--pw-r-chip); background: var(--pw-neutral-bg); color: var(--pw-neutral-ink); font-size: var(--pw-fs-xs); }
-body.pw-ui .sourceweb-enrich-conf--high { background: var(--pw-success-bg); border-color: var(--pw-success-border); color: var(--pw-success-ink); }
-body.pw-ui .sourceweb-enrich-conf--low { background: var(--pw-warning-bg); border-color: var(--pw-warning-border); color: var(--pw-warning-ink); }
-body.pw-ui .sw-inline { display: inline-block; margin: 0; }
+/* SourceWeb screens: only what the shared layer does not already give. Tokens only. */
+
+/* H2 is 20px: the shared scale has no step between 18 and 24, so this plugin adds one primitive and points the heading token at it. */
+body.pw-ui { --sourceweb-fs-h2: 1.25rem; --sourceweb-text-heading: var(--sourceweb-fw-semibold) var(--sourceweb-fs-h2)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans); }
+
+/* Sections of Settings: stacked, each with an h2 and its content at full width. */
+body.pw-ui .sourceweb-sections { display: flex; flex-direction: column; gap: var(--sourceweb-section-space); }
+body.pw-ui .sourceweb-section { display: block; }
+body.pw-ui .sourceweb-section > h2 { margin-top: 0; }
+body.pw-ui .sourceweb-section__body > :first-child { margin-top: 0; }
+body.pw-ui .sourceweb-section__body > :last-child { margin-bottom: 0; }
+body.pw-ui .sourceweb-section__body form + form { margin-top: var(--sourceweb-gap-loose); }
+
+/* A form that sits inside a row or a table cell, next to other buttons. */
+body.pw-ui .sourceweb-inline { display: inline-flex; margin: 0; }
+body.pw-ui .sourceweb-btn-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); }
+
+/* A long list of choices (categories, tags) scrolls inside its own box. */
+body.pw-ui .sourceweb-scrollbox { max-height: 14rem; overflow: auto; padding: var(--sourceweb-gap-tight); border: var(--sourceweb-bw) solid var(--sourceweb-border); border-radius: var(--sourceweb-radius-btn); background: var(--sourceweb-surface); }
+body.pw-ui .sourceweb-pre { white-space: pre-wrap; max-width: var(--sourceweb-w-prose); margin: 0; padding: var(--sourceweb-gap); border: var(--sourceweb-bw) solid var(--sourceweb-border-soft); border-radius: var(--sourceweb-radius-btn); background: var(--sourceweb-surface-soft); overflow: auto; }
+body.pw-ui details.sourceweb-more > summary { cursor: pointer; font: var(--sourceweb-text-label); margin: 0 0 var(--sourceweb-gap-tight); }
+body.pw-ui .sourceweb-help { display: block; font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); max-width: var(--sourceweb-w-prose); margin: 0 0 var(--sourceweb-gap); }
+body.pw-ui fieldset { border: 0; margin: 0 0 var(--sourceweb-gap); padding: 0; }
+body.pw-ui fieldset legend { font: var(--sourceweb-text-label); margin: 0 0 var(--sourceweb-gap-icon); padding: 0; }
+
+/* Cards of one figure keep their button under the number. */
+body.pw-ui .sourceweb-kpi__delta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); }
+
+/* Tables the screens draw: a wide table scrolls inside its wrapper; figures and text sit on the left. */
+body.pw-ui .sourceweb-table-wrap table.widefat { min-width: 36rem; }
+body.pw-ui table.widefat th, body.pw-ui table.widefat td { text-align: left; vertical-align: middle; font-variant-numeric: tabular-nums; }
+body.pw-ui table.widefat td .sourceweb-meta { display: block; }
+body.pw-ui table.widefat td .sourceweb-btn-group { flex-wrap: nowrap; }
+body.pw-ui table.widefat .check-column { width: var(--sourceweb-space-6); padding: var(--sourceweb-gap) var(--sourceweb-gap-tight); }
+body.pw-ui .tablenav { margin: var(--sourceweb-gap) 0 var(--sourceweb-section-space); }
+body.pw-ui .tablenav .tablenav-pages { float: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); font: var(--sourceweb-text-meta); }
+body.pw-ui .tablenav .tablenav-pages .page-numbers { display: inline-flex; align-items: center; justify-content: center; min-width: var(--sourceweb-h-control-sm); min-height: var(--sourceweb-h-control-sm); padding: 0 var(--sourceweb-gap-tight); border: var(--sourceweb-bw) solid var(--sourceweb-border); border-radius: var(--sourceweb-radius-btn); color: var(--sourceweb-text); text-decoration: none; box-sizing: border-box; }
+body.pw-ui .tablenav .tablenav-pages .page-numbers.current { background: var(--sourceweb-accent); border-color: var(--sourceweb-accent); color: var(--sourceweb-accent-text); }
+
+/* Confidence of a proposed value (Enrichment review). */
+body.pw-ui .sourceweb-enrich-conf { display: inline-block; padding: 0 var(--sourceweb-gap-tight); border: var(--sourceweb-bw) solid var(--sourceweb-neutral-border); border-radius: var(--sourceweb-radius-chip); background: var(--sourceweb-neutral-bg); color: var(--sourceweb-neutral-text); font: var(--sourceweb-text-caption); }
+body.pw-ui .sourceweb-enrich-conf--high { background: var(--sourceweb-success-bg); border-color: var(--sourceweb-success-border); color: var(--sourceweb-success-text); }
+body.pw-ui .sourceweb-enrich-conf--low { background: var(--sourceweb-warning-bg); border-color: var(--sourceweb-warning-border); color: var(--sourceweb-warning-text); }
+
+/* Room for the select arrow so a long choice is not drawn under it. */
+body.pw-ui select { padding-right: var(--sourceweb-space-6); }
+
+/* A checkbox with a hint: the hint sits under the label, the box stays on the first line. */
+body.pw-ui .sourceweb-check { align-items: flex-start; }
+body.pw-ui .sourceweb-check > input[type="checkbox"] { margin-top: var(--sourceweb-space-1); }
+body.pw-ui .sourceweb-check .sourceweb-hint { display: block; }
+body.pw-ui .sourceweb-check + br { display: none; }
+body.pw-ui .sourceweb-check { margin-bottom: var(--sourceweb-gap); }
+
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+body.pw-ui { --sourceweb-w-row-status: 6rem; --sourceweb-w-row-actions: 31rem; }
+@media (min-width: 1000px) {
+	body.pw-ui .sourceweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--sourceweb-w-row-status) var(--sourceweb-w-row-actions); }
+	body.pw-ui .sourceweb-row__actions { justify-content: flex-end; }
+}
+
+/* One line of description under a name; the rest is cut with an ellipsis. */
+body.pw-ui .sourceweb-row__desc { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }

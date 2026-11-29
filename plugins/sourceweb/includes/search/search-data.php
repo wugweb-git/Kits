@@ -249,33 +249,33 @@ function sourceweb_search_when( int $at ): string {
 	return $at > 0 ? wp_date( 'j M Y, g:i a', $at ) : __( 'never', 'sourceweb' );
 }
 
-/** The Search data section of Settings. */
+/** The Search data section of Settings (the screen prints the section's heading). */
 function sourceweb_search_settings_section(): void {
 	$m = sourceweb_search_manual();
-	echo '<h2>' . esc_html__( 'Search data (optional)', 'sourceweb' ) . '</h2>';
-	echo '<p><strong>' . esc_html( sourceweb_search_provider_line() ) . '</strong></p>';
-	echo '<p class="description">' . esc_html__( 'With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows.', 'sourceweb' ) . '</p>';
+	echo '<p>' . ( sourceweb_search_active() ? sourceweb_pill( 'success', sourceweb_search_provider_line() ) : sourceweb_pill( 'neutral', sourceweb_search_provider_line() ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the pill escapes its text.
+	echo '<p class="sourceweb-help">' . esc_html__( 'With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows.', 'sourceweb' ) . '</p>';
 	$kinds = array(
 		'pages'    => array( __( 'Page figures', 'sourceweb' ), 'path,impressions,clicks,window', '/news/a-story/,1200,34,28d' ),
 		'keywords' => array( __( 'Keyword figures', 'sourceweb' ), 'keyword,impressions,clicks,position,window', 'example phrase,900,21,7.4,28d' ),
 	);
 	foreach ( $kinds as $kind => $def ) {
 		$count = sourceweb_search_pack_count( $m[ $kind ] );
-		echo '<h3>' . esc_html( $def[0] ) . '</h3>';
+		echo sourceweb_h( 3, $def[0], 'upload' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		/* translators: 1: number of rows, 2: date. */
 		echo '<p>' . esc_html( sprintf( _n( '%1$s row stored. Last updated: %2$s.', '%1$s rows stored. Last updated: %2$s.', $count, 'sourceweb' ), number_format_i18n( $count ), sourceweb_search_when( (int) $m[ $kind . '_at' ] ) ) ) . '</p>';
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="sourceweb_search_import"><input type="hidden" name="kind" value="' . esc_attr( $kind ) . '">';
 		wp_nonce_field( 'sourceweb_search_import' );
 		/* translators: 1: header row, 2: an example row. */
-		echo '<p class="description">' . esc_html( sprintf( __( 'First row: %1$s. Then one row each, for example %2$s. Window is 28d or 3m. Up to 5,000 rows and 1 MB. Importing replaces what was stored for these figures.', 'sourceweb' ), $def[1], $def[2] ) ) . '</p>';
-		echo '<p><label for="sourceweb-search-text-' . esc_attr( $kind ) . '">' . esc_html__( 'Paste CSV', 'sourceweb' ) . '</label><br><textarea id="sourceweb-search-text-' . esc_attr( $kind ) . '" name="sourceweb_search_text" rows="5" class="large-text code" spellcheck="false"></textarea></p>';
-		echo '<p><label for="sourceweb-search-file-' . esc_attr( $kind ) . '">' . esc_html__( 'Or upload a .csv file', 'sourceweb' ) . '</label><br><input type="file" id="sourceweb-search-file-' . esc_attr( $kind ) . '" name="sourceweb_search_file" accept=".csv,text/csv,text/plain"></p>';
-		echo '<p><button type="submit" class="button button-secondary">' . esc_html__( 'Import', 'sourceweb' ) . '</button></p></form>';
+		echo '<p class="sourceweb-help">' . esc_html( sprintf( __( 'First row: %1$s. Then one row each, for example %2$s. Window is 28d or 3m. Up to 5,000 rows and 1 MB. Importing replaces what was stored for these figures.', 'sourceweb' ), $def[1], $def[2] ) ) . '</p>';
+		echo sourceweb_field( 'sourceweb-search-text-' . $kind, __( 'Paste CSV', 'sourceweb' ), '<textarea id="sourceweb-search-text-' . esc_attr( $kind ) . '" name="sourceweb_search_text" rows="5" spellcheck="false" autocomplete="off"></textarea>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo sourceweb_field( 'sourceweb-search-file-' . $kind, __( 'Or upload a .csv file', 'sourceweb' ), '<input type="file" id="sourceweb-search-file-' . esc_attr( $kind ) . '" name="sourceweb_search_file" accept=".csv,text/csv,text/plain">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo sourceweb_actions( sourceweb_btn( __( 'Import', 'sourceweb' ), 'upload', array( 'type' => 'submit', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '</form>';
 	}
 	if ( sourceweb_search_manual_count() > 0 ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="sourceweb_search_clear">';
 		wp_nonce_field( 'sourceweb_search_clear' );
-		echo '<p><button type="submit" class="button button-link-delete">' . esc_html__( 'Clear manual search data', 'sourceweb' ) . '</button></p></form>';
+		echo sourceweb_actions( sourceweb_btn( __( 'Clear manual search data', 'sourceweb' ), 'delete', array( 'type' => 'submit', 'variant' => 'danger', 'attrs' => ' data-sourceweb-confirm="' . esc_attr__( 'Clear the pasted search data?', 'sourceweb' ) . '"' ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }

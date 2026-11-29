@@ -69,11 +69,14 @@ function do_action( $tag, ...$args ) {
 	}
 }
 function add_action() {}
+function add_filter() {}
 function sourceweb_sourcing_overview_link( $label, $url, $cap = '' ) {
 	return '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
 }
 const SOURCEWEB_DASH_JOB = 'sourceweb_dashboard_build';
 
+require dirname( __DIR__ ) . '/includes/sourceweb-icons.php'; // the icons and the pill and button helpers the cards print
+require dirname( __DIR__ ) . '/includes/admin/sourceweb-components.php';
 require dirname( __DIR__ ) . '/includes/admin/dashboard-widget-model.php';
 require dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php';
 
@@ -209,7 +212,7 @@ $html = sourceweb_dash_widget_html( $b );
 sourceweb_t( false !== strpos( $html, 'Running' ) && false !== strpos( $html, '1 use AI, 1 do not' ), 'html: the status and the AI split are on the page' );
 sourceweb_t( false !== strpos( $html, '3 of 4 scheduled runs' ) && false !== strpos( $html, '75%' ), 'html: efficacy says what it counts' );
 sourceweb_t( false === strpos( $html, 'No job failed' ) && false === strpos( $html, 'sourceweb-dash-fail' ), 'html: no failure shows nothing (no "no failure" filler)' );
-sourceweb_t( false === strpos( $html, '<a href' ) && 2 === substr_count( $html, 'class="button' ), 'html: figures are never links; buttons only (Open workers, Open SourceWeb)' );
+sourceweb_t( false === strpos( $html, '<a href' ) && 2 === substr_count( $html, 'class="sourceweb-btn' ), 'html: figures are never links; buttons only (Open workers, Open SourceWeb)' );
 sourceweb_t( false !== strpos( $html, 'extra-ran' ), 'html: the extension action runs' );
 
 $bad            = $b;
@@ -230,8 +233,8 @@ sourceweb_t( false === strpos( $h3, 'Status' ), 'html: no worker has reported, s
 $empty = sourceweb_dash_widget_build( array( 'now' => $now, 'today' => '2026-11-28' ) );
 $he    = sourceweb_dash_widget_html( $empty );
 sourceweb_t( false !== strpos( $he, 'No workers are set up yet.' ), 'empty: one short setup line' );
-sourceweb_t( 1 === substr_count( $he, '<a ' ) && 1 === substr_count( $he, 'class="button' ) && false !== strpos( $he, 'page=sourceweb-sourcing&amp;tab=workers' ), 'empty: exactly one button, to the workers screen' );
-foreach ( array( 'sourceweb-dash-cards', 'sourceweb-dash-card', '<svg', '<h3', 'Stopped', 'Not working', 'Workers</', 'Efficacy', 'Nothing to measure', 'Work done' ) as $gone ) {
+sourceweb_t( 1 === substr_count( $he, '<a ' ) && 1 === substr_count( $he, 'class="sourceweb-btn' ) && false !== strpos( $he, 'page=sourceweb-sourcing&amp;tab=workers' ), 'empty: exactly one button, to the workers screen' );
+foreach ( array( 'sourceweb-dash-cards', 'sourceweb-dash-card', '<figure', '<h3', 'Stopped', 'Not working', 'Workers</', 'Efficacy', 'Nothing to measure', 'Work done' ) as $gone ) {
 	sourceweb_t( false === strpos( $he, $gone ), 'empty: no "' . $gone . '"' );
 }
 // A failed job keeps the widget visible even with no worker listed.
@@ -242,7 +245,7 @@ sourceweb_t( false !== strpos( $hf, '1 job failed' ) && false === strpos( $hf, '
 // Workers set up, nothing reported or fetched yet: the Workers card only (non-zero), no Status, no chart.
 $cfg = sourceweb_dash_widget_build( array( 'now' => $now, 'today' => '2026-11-28', 'workers' => array( array( 'ai' => '' ) ) ) );
 $hc  = sourceweb_dash_widget_html( $cfg );
-sourceweb_t( 1 === substr_count( $hc, 'class="sourceweb-dash-card"' ) && false !== strpos( $hc, 'Workers' ) && false === strpos( $hc, 'Status' ) && false === strpos( $hc, '<svg' ), 'non-zero: only the Workers card' );
+sourceweb_t( 1 === substr_count( $hc, 'class="sourceweb-dash-card"' ) && false !== strpos( $hc, 'Workers' ) && false === strpos( $hc, 'Status' ) && false === strpos( $hc, '<figure' ), 'non-zero: only the Workers card' );
 
 // ---- wiring ----
 $src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php' );

@@ -54,15 +54,11 @@ add_action(
 	}
 );
 
-/** The switch, as a form for the Settings screen (administrators only; the caller checks). */
+/** The switch, as a form for the Settings screen (administrators only; the caller checks). The caller prints the section's heading. */
 function sourceweb_modes_form(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 	settings_fields( 'sourceweb_src_modes' );
-	echo '<h2>' . esc_html__( 'Publishing', 'sourceweb' ) . '</h2>';
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row">' . esc_html__( 'Publishing', 'sourceweb' ) . '</th><td><label for="sourceweb_allow_publish"><input type="checkbox" id="sourceweb_allow_publish" name="sourceweb_allow_publish" value="1"' . checked( (bool) get_option( 'sourceweb_allow_publish', false ), true, false ) . '> ' . esc_html__( 'Let items that pass the checks go live without a person', 'sourceweb' ) . '</label>';
-	echo '<p class="description">' . esc_html__( 'Off: every item the workers send waits in To review as Pending. A person can still approve it there.', 'sourceweb' ) . '</p></td></tr>';
-	echo '</tbody></table>';
-	submit_button( __( 'Save', 'sourceweb' ) );
+	echo sourceweb_field( '', __( 'Publishing', 'sourceweb' ), sourceweb_check( 'sourceweb_allow_publish', __( 'Let items that pass the checks go live without a person', 'sourceweb' ), (bool) get_option( 'sourceweb_allow_publish', false ) ), __( 'Off: every item the workers send waits in To review as Pending. A person can still approve it there.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo sourceweb_actions( sourceweb_btn( __( 'Save', 'sourceweb' ), 'save', array( 'type' => 'submit', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }

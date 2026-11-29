@@ -15,6 +15,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * The row of buttons under a form: one submit button with an icon.
+ *
+ * @param string $label   Button text.
+ * @param string $icon    Icon name.
+ * @param string $variant '' (secondary) or primary.
+ */
+function sourceweb_scr_submit( string $label, string $icon = 'save', string $variant = 'primary' ): void {
+	echo sourceweb_actions( sourceweb_btn( $label, $icon, array( 'type' => 'submit', 'variant' => $variant ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+
 /** The capability of the settings screens. */
 function sourceweb_scr_cap(): string {
 	return defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options';
@@ -72,7 +83,7 @@ function sourceweb_scr_screen_keywords(): void {
 	echo '<tr><th scope="row">' . esc_html__( 'Keyword check', 'sourceweb' ) . '</th><td><label><input type="checkbox" name="enabled" value="1"' . checked( ! empty( $rel['enabled'] ), true, false ) . '> ' . esc_html__( 'Refuse items that fail the check (off: every item arrives, except those with an Exclude word)', 'sourceweb' ) . '</label></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Aggregators', 'sourceweb' ) . '</th><td><label><input type="checkbox" name="gnews_allow_only" value="1"' . checked( ! empty( $rel['gnews_allow_only'] ), true, false ) . '> ' . esc_html__( 'From aggregator feeds (Google News and the like) accept only publishers marked Allowed (Rules → Domain trust)', 'sourceweb' ) . '</label></td></tr>';
 	echo '</tbody></table>';
-	submit_button( __( 'Save the check', 'sourceweb' ), 'secondary' );
+	sourceweb_scr_submit( __( 'Save the check', 'sourceweb' ), 'save', '' );
 	echo '</form>';
 
 	echo '<h2>' . esc_html__( 'Keywords', 'sourceweb' ) . '</h2>';
@@ -89,12 +100,12 @@ function sourceweb_scr_screen_keywords(): void {
 	echo '<tr><th scope="row">' . esc_html__( 'Press discovery', 'sourceweb' ) . '</th><td><label><input type="checkbox" name="enabled" value="1"' . checked( ! empty( $press['enabled'] ), true, false ) . '> ' . esc_html__( 'On', 'sourceweb' ) . '</label></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_press_days">' . esc_html__( 'Look every (days)', 'sourceweb' ) . '</label></th><td><input type="number" id="sw_press_days" name="every_days" min="1" max="60" value="' . esc_attr( (string) (int) ( $press['every_days'] ?? 7 ) ) . '" class="small-text"></td></tr>';
 	if ( ! $table ) {
-		echo '<tr><th scope="row"><label for="sw_press_q">' . esc_html__( 'Queries', 'sourceweb' ) . '</label></th><td><textarea id="sw_press_q" name="queries" rows="4" class="large-text code">' . esc_textarea( implode( "\n", array_map( 'strval', (array) ( $press['queries'] ?? array() ) ) ) ) . '</textarea><p class="description">' . esc_html__( 'One per line.', 'sourceweb' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"><label for="sw_press_q">' . esc_html__( 'Queries', 'sourceweb' ) . '</label></th><td><textarea id="sw_press_q" name="queries" rows="4" class="large-text code">' . esc_textarea( implode( "\n", array_map( 'strval', (array) ( $press['queries'] ?? array() ) ) ) ) . '</textarea><p class="sourceweb-meta">' . esc_html__( 'One per line.', 'sourceweb' ) . '</p></td></tr>';
 	} else {
 		echo '<tr><th scope="row">' . esc_html__( 'Queries', 'sourceweb' ) . '</th><td>' . esc_html__( 'Press queries are keywords with the Press role (in the list above).', 'sourceweb' ) . '</td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( __( 'Save press settings', 'sourceweb' ), 'secondary' );
+	sourceweb_scr_submit( __( 'Save press settings', 'sourceweb' ), 'save', '' );
 	echo '</form>';
 
 	echo '<h2>' . esc_html__( 'Test a headline', 'sourceweb' ) . '</h2>';
@@ -106,7 +117,7 @@ function sourceweb_scr_screen_keywords(): void {
 		echo '<input type="hidden" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
 	}
 	echo '<p><label for="sw_test" class="screen-reader-text">' . esc_html__( 'A headline', 'sourceweb' ) . '</label><input type="text" id="sw_test" name="sw_test" class="large-text" value="' . esc_attr( $text ) . '" placeholder="' . esc_attr__( 'Paste a headline', 'sourceweb' ) . '"></p>';
-	submit_button( __( 'Test', 'sourceweb' ), 'secondary', '', false );
+	sourceweb_scr_submit( __( 'Test', 'sourceweb' ), 'test', '' );
 	echo '</form>';
 	if ( '' !== $text ) {
 		$v = sourceweb_relevance_verdict( $text );
@@ -134,10 +145,10 @@ function sourceweb_scr_kw_lists_part( array $rel ): void {
 		'exclude' => __( 'Drops an item, whatever else it has.', 'sourceweb' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
 	);
 	foreach ( sourceweb_scr_kw_list_defs() as $k => $label ) {
-		echo '<tr><th scope="row"><label for="sw_kw_' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td><textarea id="sw_kw_' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" rows="5" class="large-text code">' . esc_textarea( implode( "\n", array_map( 'strval', (array) ( $rel[ $k ] ?? array() ) ) ) ) . '</textarea><p class="description">' . esc_html( $help[ $k ] ) . ' ' . esc_html__( 'One word or phrase per line; a trailing * matches a prefix.', 'sourceweb' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"><label for="sw_kw_' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td><textarea id="sw_kw_' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" rows="5" class="large-text code">' . esc_textarea( implode( "\n", array_map( 'strval', (array) ( $rel[ $k ] ?? array() ) ) ) ) . '</textarea><p class="sourceweb-meta">' . esc_html( $help[ $k ] ) . ' ' . esc_html__( 'One word or phrase per line; a trailing * matches a prefix.', 'sourceweb' ) . '</p></td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( __( 'Save keywords', 'sourceweb' ) );
+	sourceweb_scr_submit( __( 'Save keywords', 'sourceweb' ), 'save' );
 	echo '</form>';
 }
 
@@ -160,8 +171,8 @@ function sourceweb_scr_kw_table_part(): void {
 				false,
 				static function ( $r ) {
 					ob_start();
-					sourceweb_scr_form( 'sourceweb_scr_kw_remove', array( 'id' => (int) $r['id'] ), 'sw-inline' );
-					echo '<button type="submit" class="button button-small button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Remove this keyword from sourcing? The record stays in the table.', 'sourceweb' ) . '">' . sourceweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form>';
+					sourceweb_scr_form( 'sourceweb_scr_kw_remove', array( 'id' => (int) $r['id'] ), 'sourceweb-inline' );
+					echo sourceweb_btn( __( 'Remove', 'sourceweb' ), 'delete', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'danger', 'attrs' => ' data-sourceweb-confirm="' . esc_attr__( 'Remove this keyword from sourcing? The record stays in the table.', 'sourceweb' ) . '"' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 					return (string) ob_get_clean();
 				},
 			),
@@ -176,11 +187,11 @@ function sourceweb_scr_kw_table_part(): void {
 	echo '<tr><th scope="row"><label for="sw_kw_label">' . esc_html__( 'Keyword', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_kw_label" name="label" class="regular-text" required></td></tr>';
 	echo '<tr><th scope="row">' . esc_html__( 'Roles', 'sourceweb' ) . '</th><td>';
 	foreach ( sourceweb_sourcing_kw_roles() as $bit => $label ) {
-		echo '<label style="display:block"><input type="checkbox" name="roles[]" value="' . esc_attr( (string) $bit ) . '"> ' . esc_html( $label ) . ' <span class="description">' . esc_html( (string) ( sourceweb_sourcing_kw_role_help()[ $bit ] ?? '' ) ) . '</span></label>';
+		echo sourceweb_check( 'roles[]', $label, false, (string) $bit, (string) ( sourceweb_sourcing_kw_role_help()[ $bit ] ?? '' ), 'sw_role_' . (int) $bit ) . '<br>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</td></tr>';
 	echo '</tbody></table>';
-	submit_button( __( 'Add keyword', 'sourceweb' ) );
+	sourceweb_scr_submit( __( 'Add keyword', 'sourceweb' ), 'add' );
 	echo '</form>';
 }
 
@@ -379,8 +390,8 @@ function sourceweb_scr_rules_domains(): void {
 	}
 	foreach ( $rows as $host => $r ) {
 		echo '<tr><td><strong>' . esc_html( (string) $host ) . '</strong></td><td>' . esc_html( (string) $r['name'] ) . '</td><td>' . esc_html( (string) ( SOURCEWEB_DOMAIN_TRUST_STATUSES[ $r['status'] ] ?? $r['status'] ) ) . '</td><td>' . esc_html( '' !== (string) $r['last'] ? (string) $r['last'] : '–' ) . '</td><td>';
-		sourceweb_scr_form( 'sourceweb_scr_rules_domain_reset', array( 'host' => (string) $host ), 'sw-inline' );
-		echo '<button type="submit" class="button button-small button-link-delete">' . esc_html__( 'Reset to neutral', 'sourceweb' ) . '</button></form></td></tr>';
+		sourceweb_scr_form( 'sourceweb_scr_rules_domain_reset', array( 'host' => (string) $host ), 'sourceweb-inline' );
+		echo sourceweb_btn( __( 'Reset to neutral', 'sourceweb' ), 'restore', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</tbody></table>';
 	sourceweb_scr_form( 'sourceweb_scr_rules_domain' );
@@ -393,7 +404,7 @@ function sourceweb_scr_rules_domains(): void {
 	echo '</select></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_dom_name">' . esc_html__( 'Name (optional)', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_dom_name" name="name" class="regular-text"></td></tr>';
 	echo '</tbody></table>';
-	submit_button( __( 'Save domain', 'sourceweb' ), 'secondary' );
+	sourceweb_scr_submit( __( 'Save domain', 'sourceweb' ), 'save', '' );
 	echo '</form>';
 }
 
@@ -404,8 +415,8 @@ function sourceweb_scr_rules_excluded(): void {
 	echo '<p>' . esc_html__( 'Category or tag slugs. A feed item that carries one of them is held for review instead of being published.', 'sourceweb' ) . '</p>';
 	sourceweb_scr_form( 'sourceweb_scr_rules_excluded' );
 	echo '<p><label for="sw_excl" class="screen-reader-text">' . esc_html__( 'Slugs to leave out', 'sourceweb' ) . '</label><textarea id="sw_excl" name="excluded_tags" rows="4" class="large-text code" placeholder="politics, gossip, sports">' . esc_textarea( implode( "\n", $tags ) ) . '</textarea></p>';
-	echo '<p class="description">' . esc_html__( 'One per line, or separated by commas.', 'sourceweb' ) . '</p>';
-	submit_button( __( 'Save', 'sourceweb' ), 'secondary' );
+	echo '<p class="sourceweb-meta">' . esc_html__( 'One per line, or separated by commas.', 'sourceweb' ) . '</p>';
+	sourceweb_scr_submit( __( 'Save', 'sourceweb' ), 'save', '' );
 	echo '</form>';
 }
 
@@ -427,9 +438,9 @@ function sourceweb_scr_rules_tags( string $edit ): void {
 	}
 	foreach ( $rules as $slug => $row ) {
 		$slug = (string) $slug;
-		echo '<tr><td><code>' . esc_html( urldecode( $slug ) ) . '</code></td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['any'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['hold'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['unless'] ?? array() ) ) ) ) . '</td><td><a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'rules', array( 'sw_tag' => $slug ) ) . '#sw-tag-form' ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a> ';
-		sourceweb_scr_form( 'sourceweb_scr_rules_tag_delete', array( 'tag' => $slug ), 'sw-inline' );
-		echo '<button type="submit" class="button button-small button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Delete this tag rule? The tag itself stays.', 'sourceweb' ) . '">' . sourceweb_icon( 'delete' ) . ' ' . esc_html__( 'Delete', 'sourceweb' ) . '</button></form></td></tr>';
+		echo '<tr><td><code>' . esc_html( urldecode( $slug ) ) . '</code></td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['any'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['hold'] ?? array() ) ) ) ) . '</td><td>' . esc_html( implode( ', ', array_map( 'strval', (array) ( $row['unless'] ?? array() ) ) ) ) . '</td><td><span class="sourceweb-btn-group">' . sourceweb_btn( __( 'Edit', 'sourceweb' ), 'edit', array( 'href' => sourceweb_scr_url( 'rules', array( 'sw_tag' => $slug ) ) . '#sw-tag-form', 'size' => 'sm' ) ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		sourceweb_scr_form( 'sourceweb_scr_rules_tag_delete', array( 'tag' => $slug ), 'sourceweb-inline' );
+		echo sourceweb_btn( __( 'Delete', 'sourceweb' ), 'delete', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'danger', 'attrs' => ' data-sourceweb-confirm="' . esc_attr__( 'Delete this tag rule? The tag itself stays.', 'sourceweb' ) . '"' ) ) . '</form></span></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</tbody></table>';
 	echo '<h3 id="sw-tag-form">' . esc_html( '' !== $edit ? __( 'Edit the tag rule', 'sourceweb' ) : __( 'Add a tag rule', 'sourceweb' ) ) . '</h3>';
@@ -442,12 +453,12 @@ function sourceweb_scr_rules_tags( string $edit ): void {
 		}
 	}
 	echo '</datalist></td></tr>';
-	echo '<tr><th scope="row"><label for="sw_tr_any">' . esc_html__( 'Any of these phrases', 'sourceweb' ) . '</label></th><td><textarea id="sw_tr_any" name="any" rows="4" class="large-text code" required>' . esc_textarea( $lines( 'any' ) ) . '</textarea><p class="description">' . esc_html__( 'One per line.', 'sourceweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="sw_tr_hold">' . esc_html__( 'Hold when (patterns)', 'sourceweb' ) . '</label></th><td><textarea id="sw_tr_hold" name="hold" rows="3" class="large-text code">' . esc_textarea( $lines( 'hold' ) ) . '</textarea><p class="description">' . esc_html__( 'Regular expressions, one per line. Optional.', 'sourceweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="sw_tr_any">' . esc_html__( 'Any of these phrases', 'sourceweb' ) . '</label></th><td><textarea id="sw_tr_any" name="any" rows="4" class="large-text code" required>' . esc_textarea( $lines( 'any' ) ) . '</textarea><p class="sourceweb-meta">' . esc_html__( 'One per line.', 'sourceweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="sw_tr_hold">' . esc_html__( 'Hold when (patterns)', 'sourceweb' ) . '</label></th><td><textarea id="sw_tr_hold" name="hold" rows="3" class="large-text code">' . esc_textarea( $lines( 'hold' ) ) . '</textarea><p class="sourceweb-meta">' . esc_html__( 'Regular expressions, one per line. Optional.', 'sourceweb' ) . '</p></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_tr_unless">' . esc_html__( 'Unless these words', 'sourceweb' ) . '</label></th><td><textarea id="sw_tr_unless" name="unless" rows="3" class="large-text code">' . esc_textarea( $lines( 'unless' ) ) . '</textarea></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_tr_reason">' . esc_html__( 'Hold reason', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_tr_reason" name="hold_reason" class="large-text" value="' . esc_attr( (string) ( $r['hold_reason'] ?? '' ) ) . '"></td></tr>';
 	echo '</tbody></table>';
-	submit_button( '' !== $edit ? __( 'Save tag rule', 'sourceweb' ) : __( 'Add tag rule', 'sourceweb' ) );
+	sourceweb_scr_submit( '' !== $edit ? __( 'Save tag rule', 'sourceweb' ) : __( 'Add tag rule', 'sourceweb' ), 'add' );
 	echo '</form>';
 }
 
@@ -498,20 +509,20 @@ function sourceweb_scr_rules_sections( string $edit ): void {
 				}
 			}
 		}
-		echo '<fieldset><legend><strong>' . esc_html( 'categories' === $key ? __( 'Categories', 'sourceweb' ) : __( 'Tags', 'sourceweb' ) ) . '</strong></legend><div style="max-height:220px;overflow:auto;border:1px solid #c3c4c7;padding:8px;background:#fff">';
+		echo '<fieldset><legend><strong>' . esc_html( 'categories' === $key ? __( 'Categories', 'sourceweb' ) : __( 'Tags', 'sourceweb' ) ) . '</strong></legend><div class="sourceweb-scrollbox">';
 		if ( ! $slugs ) {
-			echo '<span class="description">' . esc_html__( 'None yet.', 'sourceweb' ) . '</span>';
+			echo '<span class="sourceweb-meta">' . esc_html__( 'None yet.', 'sourceweb' ) . '</span>';
 		}
 		foreach ( $slugs as $slug => $name ) {
 			$term = get_term_by( 'slug', (string) $slug, $tax );
 			if ( ! $term ) {
 				continue; // a slug with no term travels in the hidden field above
 			}
-			echo '<label style="display:block"><input type="checkbox" name="' . esc_attr( $key ) . '[]" value="' . esc_attr( (string) $term->term_id ) . '"' . checked( in_array( (string) $slug, $have[ $key ], true ), true, false ) . '> ' . esc_html( (string) $name ) . '</label>';
+			echo sourceweb_check( $key . '[]', (string) $name, in_array( (string) $slug, $have[ $key ], true ), (string) $term->term_id, '', $key . '_' . (int) $term->term_id ) . '<br>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		echo '</div></fieldset>';
 	}
-	submit_button( __( 'Save section', 'sourceweb' ) );
+	sourceweb_scr_submit( __( 'Save section', 'sourceweb' ), 'save' );
 	echo '</form>';
 }
 
@@ -642,7 +653,7 @@ function sourceweb_scr_screen_places(): void {
 		echo '<tr>';
 		echo '<td><input type="number" class="small-text" min="1" name="route[' . esc_attr( (string) $i ) . '][pos]" value="' . esc_attr( (string) ( $i + 1 ) ) . '" aria-label="' . esc_attr__( 'Order', 'sourceweb' ) . '"><input type="hidden" name="route[' . esc_attr( (string) $i ) . '][orig]" value="' . esc_attr( $new ? '' : (string) $i ) . '"></td>';
 		if ( $custom ) {
-			echo '<td colspan="3"><input type="hidden" name="route[' . esc_attr( (string) $i ) . '][op]" value="keep"><code>' . esc_html( (string) $r['custom'] ) . '</code> <span class="description">' . esc_html__( 'A test made of several parts: kept as it is.', 'sourceweb' ) . '</span></td>';
+			echo '<td colspan="3"><input type="hidden" name="route[' . esc_attr( (string) $i ) . '][op]" value="keep"><code>' . esc_html( (string) $r['custom'] ) . '</code> <span class="sourceweb-meta">' . esc_html__( 'A test made of several parts: kept as it is.', 'sourceweb' ) . '</span></td>';
 		} else {
 			echo '<td><select name="route[' . esc_attr( (string) $i ) . '][field]" aria-label="' . esc_attr__( 'Field', 'sourceweb' ) . '"><option value=""></option>';
 			foreach ( SOURCEWEB_ROUTE_FIELDS as $f ) {
@@ -661,8 +672,8 @@ function sourceweb_scr_screen_places(): void {
 		echo '</select></td><td>' . ( $new ? '' : '<input type="checkbox" name="route[' . esc_attr( (string) $i ) . '][remove]" value="1" aria-label="' . esc_attr__( 'Remove this route', 'sourceweb' ) . '">' ) . '</td></tr>';
 	}
 	echo '</tbody></table>';
-	echo '<p class="description">' . esc_html__( 'A blank row is ignored. To move a route, change its order number. "is one of" takes values separated by commas.', 'sourceweb' ) . '</p>';
-	submit_button( __( 'Save routes', 'sourceweb' ) );
+	echo '<p class="sourceweb-meta">' . esc_html__( 'A blank row is ignored. To move a route, change its order number. "is one of" takes values separated by commas.', 'sourceweb' ) . '</p>';
+	sourceweb_scr_submit( __( 'Save routes', 'sourceweb' ), 'save' );
 	echo '</form>';
 
 	echo '<h2>' . esc_html__( 'Places', 'sourceweb' ) . '</h2>';
@@ -671,24 +682,24 @@ function sourceweb_scr_screen_places(): void {
 	sourceweb_scr_form( 'sourceweb_scr_places_enhance' );
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Place', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Kind', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Does this to each item', 'sourceweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $places as $p ) {
-		echo '<tr><td><strong>' . esc_html( (string) $p['label'] ) . '</strong><br><code>' . esc_html( (string) $p['id'] ) . '</code></td><td>' . esc_html( (string) ( $kinds[ $p['kind'] ] ?? $p['kind'] ) ) . ( '' !== (string) $p['owner'] ? '<br><span class="description">' . esc_html( (string) $p['owner'] ) . '</span>' : '' ) . '</td><td>';
+		echo '<tr><td><strong>' . esc_html( (string) $p['label'] ) . '</strong><br><code>' . esc_html( (string) $p['id'] ) . '</code></td><td>' . esc_html( (string) ( $kinds[ $p['kind'] ] ?? $p['kind'] ) ) . ( '' !== (string) $p['owner'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $p['owner'] ) . '</span>' : '' ) . '</td><td>';
 		if ( ! $enh ) {
-			echo '<span class="description">' . esc_html__( 'No enhancements are available.', 'sourceweb' ) . '</span>';
+			echo '<span class="sourceweb-meta">' . esc_html__( 'No enhancements are available.', 'sourceweb' ) . '</span>';
 		}
 		foreach ( $enh as $e ) {
-			echo '<label style="display:block"><input type="checkbox" name="enhance[' . esc_attr( (string) $p['id'] ) . '][]" value="' . esc_attr( (string) $e['id'] ) . '"' . checked( in_array( $e['id'], (array) $p['enhance'], true ), true, false ) . '> ' . esc_html( (string) $e['label'] ) . '</label>';
+			echo sourceweb_check( 'enhance[' . (string) $p['id'] . '][]', (string) $e['label'], in_array( $e['id'], (array) $p['enhance'], true ), (string) $e['id'], '', 'sw_enh_' . sanitize_key( (string) $p['id'] . '_' . (string) $e['id'] ) ) . '<br>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		echo '</td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( __( 'Save enhancements', 'sourceweb' ), 'secondary' );
+	sourceweb_scr_submit( __( 'Save enhancements', 'sourceweb' ), 'save', '' );
 	echo '</form>';
 
 	echo '<h2>' . esc_html__( 'Add a place', 'sourceweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'A place is where items can go: a content type, another plugin, a workflow or something else. Add one here and it can be chosen in a route above.', 'sourceweb' ) . '</p>';
 	sourceweb_scr_form( 'sourceweb_scr_place_add' );
 	echo '<table class="form-table" role="presentation"><tr><th scope="row"><label for="sw-place-label">' . esc_html__( 'Name', 'sourceweb' ) . '</label></th><td><input type="text" class="regular-text" id="sw-place-label" name="label" required></td></tr>';
-	echo '<tr><th scope="row"><label for="sw-place-id">' . esc_html__( 'Id (optional)', 'sourceweb' ) . '</label></th><td><input type="text" class="regular-text" id="sw-place-id" name="id" pattern="[a-z0-9_-]*"><p class="description">' . esc_html__( 'Lower-case letters, digits, dash and underscore. Left empty, it is made from the name. It cannot be changed later.', 'sourceweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="sw-place-id">' . esc_html__( 'Id (optional)', 'sourceweb' ) . '</label></th><td><input type="text" class="regular-text" id="sw-place-id" name="id" pattern="[a-z0-9_-]*"><p class="sourceweb-meta">' . esc_html__( 'Lower-case letters, digits, dash and underscore. Left empty, it is made from the name. It cannot be changed later.', 'sourceweb' ) . '</p></td></tr>';
 	echo '<tr><th scope="row"><label for="sw-place-kind">' . esc_html__( 'Kind', 'sourceweb' ) . '</label></th><td><select id="sw-place-kind" name="kind">';
 	foreach ( $kinds as $k => $l ) {
 		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>';
@@ -698,16 +709,17 @@ function sourceweb_scr_screen_places(): void {
 	foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $pt ) {
 		echo '<option value="' . esc_attr( $pt->name ) . '">' . esc_html( $pt->label . ' (' . $pt->name . ')' ) . '</option>';
 	}
-	echo '</select><p class="description">' . esc_html__( 'Only for the kind "Content type".', 'sourceweb' ) . '</p></td></tr></table>';
-	submit_button( __( 'Add place', 'sourceweb' ), 'secondary' );
+	echo '</select><p class="sourceweb-meta">' . esc_html__( 'Only for the kind "Content type".', 'sourceweb' ) . '</p></td></tr></table>';
+	sourceweb_scr_submit( __( 'Add place', 'sourceweb' ), 'add', '' );
 	echo '</form>';
 	$mine = (array) get_option( SOURCEWEB_CUSTOM_PLACES_OPTION, array() );
 	if ( $mine ) {
-		echo '<h3>' . esc_html__( 'Places made here', 'sourceweb' ) . '</h3><ul>';
+		echo '<h3>' . esc_html__( 'Places made here', 'sourceweb' ) . '</h3><ul class="sourceweb-rows">';
 		foreach ( $mine as $p ) {
-			echo '<li>';
-			sourceweb_scr_form( 'sourceweb_scr_place_remove', array( 'place' => (string) ( $p['id'] ?? '' ) ), 'sw-inline' );
-			echo esc_html( (string) ( $p['label'] ?? '' ) ) . ' <code>' . esc_html( (string) ( $p['id'] ?? '' ) ) . '</code> <button type="submit" class="button-link button-link-delete">' . esc_html__( 'Remove', 'sourceweb' ) . '</button></form></li>';
+			echo '<li class="sourceweb-row"><span class="sourceweb-row__mark"><span class="sourceweb-brand" aria-hidden="true">' . sourceweb_icon( 'map-pin' ) . '</span></span><div class="sourceweb-row__main"><h3 class="sourceweb-row__name">' . esc_html( (string) ( $p['label'] ?? '' ) ) . '</h3><p class="sourceweb-row__desc"><code>' . esc_html( (string) ( $p['id'] ?? '' ) ) . '</code></p></div><div class="sourceweb-row__status"></div><div class="sourceweb-row__actions">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an icon and escaped text.
+			sourceweb_scr_form( 'sourceweb_scr_place_remove', array( 'place' => (string) ( $p['id'] ?? '' ) ), 'sourceweb-inline' );
+			/* translators: %s: place name. */
+			echo sourceweb_btn( __( 'Remove', 'sourceweb' ), 'delete', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'danger', 'aria_label' => sprintf( __( 'Remove place: %s', 'sourceweb' ), (string) ( $p['label'] ?? '' ) ) ) ) . '</form></div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		echo '</ul>';
 	}
@@ -879,7 +891,7 @@ function sourceweb_scr_screen_workers(): void {
 	if ( ! empty( $res['runOff'] ) ) {
 		sourceweb_scr_limit( __( 'Run now is off: it needs a GitHub token and the workers repository. Add SOURCEWEB_GITHUB_TOKEN (a fine-grained token for that repository only, with Actions read and write) and SOURCEWEB_WORKERS_REPO (owner/name) to wp-config.php. Until then, start a worker from GitHub Actions.', 'sourceweb' ) );
 	}
-	echo '<p><a class="button" href="' . esc_url( sourceweb_scr_url( 'workers', array( 'sw_edit' => 'new' ) ) ) . '">' . esc_html__( 'Add a planned worker', 'sourceweb' ) . '</a></p>';
+	echo sourceweb_actions( sourceweb_btn( __( 'Add a planned worker', 'sourceweb' ), 'add', array( 'href' => sourceweb_scr_url( 'workers', array( 'sw_edit' => 'new' ) ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	sourceweb_scr_list(
 		'workers',
 		$res,
@@ -887,10 +899,10 @@ function sourceweb_scr_screen_workers(): void {
 			'title'    => array(
 				__( 'Worker', 'sourceweb' ),
 				true,
-				static fn( $r ) => '<strong>' . esc_html( (string) $r['title'] ) . '</strong>' . ( '' !== (string) $r['what'] ? '<br><span class="description">' . esc_html( (string) $r['what'] ) . '</span>' : '' ),
+				static fn( $r ) => '<strong>' . esc_html( (string) $r['title'] ) . '</strong>' . ( '' !== (string) $r['what'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $r['what'] ) . '</span>' : '' ),
 			),
 			'group'    => array( __( 'Group', 'sourceweb' ), true, static fn( $r ) => esc_html( (string) $r['groupLabel'] ) ),
-			'schedule' => array( __( 'Schedule', 'sourceweb' ), false, static fn( $r ) => esc_html( (string) $r['schedule'] ) . ( '' !== (string) $r['late'] ? '<br><span class="description">' . esc_html( (string) $r['late'] ) . '</span>' : '' ) ),
+			'schedule' => array( __( 'Schedule', 'sourceweb' ), false, static fn( $r ) => esc_html( (string) $r['schedule'] ) . ( '' !== (string) $r['late'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $r['late'] ) . '</span>' : '' ) ),
 			'last_run' => array(
 				__( 'Last run', 'sourceweb' ),
 				true,
@@ -899,27 +911,30 @@ function sourceweb_scr_screen_workers(): void {
 					if ( ! is_array( $l ) ) {
 						return '–';
 					}
-					return esc_html( (string) $l['label'] ) . '<br><span class="description">' . esc_html( trim( (string) $l['when'] . ( '' !== (string) $l['took'] ? ' · ' . $l['took'] : '' ) ) ) . ( '' !== (string) $l['counts'] ? '<br>' . esc_html( (string) $l['counts'] ) : '' ) . '</span>';
+					return esc_html( (string) $l['label'] ) . '<br><span class="sourceweb-meta">' . esc_html( trim( (string) $l['when'] . ( '' !== (string) $l['took'] ? ' · ' . $l['took'] : '' ) ) ) . ( '' !== (string) $l['counts'] ? '<br>' . esc_html( (string) $l['counts'] ) : '' ) . '</span>';
 				},
 			),
 			'status'   => array(
 				__( 'Status', 'sourceweb' ),
 				true,
-				static fn( $r ) => ( in_array( $r['status'], array( 'late', 'failing' ), true ) ? '<strong>' : '' ) . esc_html( (string) $r['statusLabel'] ) . ( in_array( $r['status'], array( 'late', 'failing' ), true ) ? '</strong>' : '' ) . ( '' !== (string) $r['statusNote'] ? '<br><span class="description">' . esc_html( (string) $r['statusNote'] ) . '</span>' : '' ) . ( '' !== (string) $r['problem'] ? '<br><span class="description">' . esc_html( (string) $r['problem'] ) . '</span>' : '' ),
+				static fn( $r ) => sourceweb_pill( 'failing' === $r['status'] ? 'error' : ( 'late' === $r['status'] ? 'warning' : ( 'active' === $r['status'] ? 'success' : ( 'waiting' === $r['status'] ? 'info' : 'neutral' ) ) ), (string) $r['statusLabel'] ) . ( '' !== (string) $r['statusNote'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $r['statusNote'] ) . '</span>' : '' ) . ( '' !== (string) $r['problem'] ? '<br><span class="sourceweb-meta">' . esc_html( (string) $r['problem'] ) . '</span>' : '' ),
 			),
 			'keys'     => array( __( 'AI keys', 'sourceweb' ), false, static fn( $r ) => esc_html( (string) $r['keys'] ) ),
 			'act'      => array(
 				__( 'Actions', 'sourceweb' ),
 				false,
 				static function ( $r ) {
-					$out = '';
+					$out = '<span class="sourceweb-btn-group">';
 					if ( empty( $r['planned'] ) || (int) $r['lastAt'] > 0 ) {
-						$out .= '<a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'workers', array( 'sw_runs' => (string) $r['id'] ) ) ) . '">' . esc_html__( 'Runs', 'sourceweb' ) . '</a> ';
+						/* translators: %s: worker name. */
+						$out .= sourceweb_btn( __( 'Runs', 'sourceweb' ), 'history', array( 'href' => sourceweb_scr_url( 'workers', array( 'sw_runs' => (string) $r['id'] ) ), 'size' => 'sm', 'aria_label' => sprintf( __( 'Runs of %s', 'sourceweb' ), (string) $r['title'] ) ) );
 					}
 					if ( ! empty( $r['canRun'] ) ) {
-						$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="sw-inline" style="display:inline"><input type="hidden" name="action" value="sourceweb_scr_worker_run"><input type="hidden" name="worker" value="' . esc_attr( (string) $r['id'] ) . '">' . wp_nonce_field( 'sourceweb_scr_worker_run', '_wpnonce', true, false ) . '<button type="submit" class="button button-small">' . esc_html__( 'Run now', 'sourceweb' ) . '</button></form> ';
+						/* translators: %s: worker name. */
+						$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="sourceweb-inline"><input type="hidden" name="action" value="sourceweb_scr_worker_run"><input type="hidden" name="worker" value="' . esc_attr( (string) $r['id'] ) . '">' . wp_nonce_field( 'sourceweb_scr_worker_run', '_wpnonce', true, false ) . sourceweb_btn( __( 'Run now', 'sourceweb' ), 'play', array( 'type' => 'submit', 'size' => 'sm', 'aria_label' => sprintf( __( 'Run now: %s', 'sourceweb' ), (string) $r['title'] ) ) ) . '</form>';
 					}
-					return $out . '<a class="button button-small" href="' . esc_url( sourceweb_scr_url( 'workers', array( 'sw_edit' => (string) $r['id'] ) ) ) . '">' . esc_html__( 'Edit', 'sourceweb' ) . '</a>';
+					/* translators: %s: worker name. */
+					return $out . sourceweb_btn( __( 'Edit', 'sourceweb' ), 'edit', array( 'href' => sourceweb_scr_url( 'workers', array( 'sw_edit' => (string) $r['id'] ) ), 'size' => 'sm', 'aria_label' => sprintf( __( 'Edit %s', 'sourceweb' ), (string) $r['title'] ) ) ) . '</span>';
 				},
 			),
 		),
@@ -952,15 +967,15 @@ function sourceweb_scr_workers_runs( string $id ): void {
 	$w = sourceweb_worker( $id );
 	if ( ! $w ) {
 		sourceweb_scr_limit( __( 'No such worker.', 'sourceweb' ) );
-		echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( 'Back to Workers', 'sourceweb' ) . '</a></p>';
+		echo sourceweb_actions( sourceweb_btn( __( 'Back to Workers', 'sourceweb' ), 'chevron-left', array( 'href' => sourceweb_scr_url( 'workers' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	$res = sourceweb_scr_data( 'sourceweb_rest_worker_runs', array( 'id' => $id ) );
 	/* translators: %s: worker name. */
 	echo '<h2>' . esc_html( sprintf( __( 'Runs of %s', 'sourceweb' ), (string) $w['name'] ) ) . '</h2>';
-	echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( '← Back to Workers', 'sourceweb' ) . '</a>' . ( ! empty( $res['githubUrl'] ) ? ' · <a href="' . esc_url( (string) $res['githubUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'All runs on GitHub', 'sourceweb' ) . '</a>' : '' ) . '</p>';
+	echo sourceweb_actions( sourceweb_btn( __( 'Back to Workers', 'sourceweb' ), 'chevron-left', array( 'href' => sourceweb_scr_url( 'workers' ) ) ) . ( ! empty( $res['githubUrl'] ) ? sourceweb_btn( __( 'All runs on GitHub', 'sourceweb' ), 'external-link', array( 'href' => (string) $res['githubUrl'], 'target' => '_blank' ) ) : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	/* translators: %d: number of runs kept. */
-	echo '<p class="description">' . esc_html( sprintf( __( 'The last %d runs the workflow reported are kept.', 'sourceweb' ), (int) ( $res['keep'] ?? 0 ) ) ) . '</p>';
+	echo '<p class="sourceweb-meta">' . esc_html( sprintf( __( 'The last %d runs the workflow reported are kept.', 'sourceweb' ), (int) ( $res['keep'] ?? 0 ) ) ) . '</p>';
 	echo '<table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'When', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Result', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Took', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Started', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Counts', 'sourceweb' ) . '</th><th scope="col">' . esc_html__( 'Commit', 'sourceweb' ) . '</th></tr></thead><tbody>';
 	if ( empty( $res['rows'] ) ) {
 		echo '<tr><td colspan="6">' . esc_html__( 'No run has been reported yet.', 'sourceweb' ) . '</td></tr>';
@@ -981,21 +996,21 @@ function sourceweb_scr_workers_form( string $id ): void {
 	$w   = $new ? null : sourceweb_worker( $id );
 	if ( ! $new && ! $w ) {
 		sourceweb_scr_limit( __( 'No such worker.', 'sourceweb' ) );
-		echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( 'Back to Workers', 'sourceweb' ) . '</a></p>';
+		echo sourceweb_actions( sourceweb_btn( __( 'Back to Workers', 'sourceweb' ), 'chevron-left', array( 'href' => sourceweb_scr_url( 'workers' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	$planned = $new || $w['planned'];
 	echo '<h2>' . esc_html( $new ? __( 'Add a planned worker', 'sourceweb' ) : (string) $w['name'] ) . '</h2>';
-	echo '<p><a href="' . esc_url( sourceweb_scr_url( 'workers' ) ) . '">' . esc_html__( '← Back to Workers', 'sourceweb' ) . '</a></p>';
+	echo sourceweb_actions( sourceweb_btn( __( 'Back to Workers', 'sourceweb' ), 'chevron-left', array( 'href' => sourceweb_scr_url( 'workers' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $new ) {
 		echo '<p>' . esc_html__( 'A planned worker is a note of one you mean to build. It shows "Not built yet" until a workflow with the same ID reports a run.', 'sourceweb' ) . '</p>';
 	} elseif ( ! $planned ) {
-		echo '<p class="description">' . esc_html__( 'Its ID, workflow and schedule are read from the workflow and cannot be changed here.', 'sourceweb' ) . '</p>';
+		echo '<p class="sourceweb-meta">' . esc_html__( 'Its ID, workflow and schedule are read from the workflow and cannot be changed here.', 'sourceweb' ) . '</p>';
 	}
 	sourceweb_scr_form( 'sourceweb_scr_worker_save', array( 'edit' => $new ? 'new' : (string) $w['id'] ) );
 	echo '<table class="form-table" role="presentation"><tbody>';
 	if ( $new ) {
-		echo '<tr><th scope="row"><label for="sw_w_id">' . esc_html__( 'ID', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_w_id" name="id" class="regular-text" required pattern="[a-z0-9-]+"><p class="description">' . esc_html__( 'Lowercase letters, digits and hyphens: the workflow file name without .yml. It never changes.', 'sourceweb' ) . '</p></td></tr>';
+		echo '<tr><th scope="row"><label for="sw_w_id">' . esc_html__( 'ID', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_w_id" name="id" class="regular-text" required pattern="[a-z0-9-]+"><p class="sourceweb-meta">' . esc_html__( 'Lowercase letters, digits and hyphens: the workflow file name without .yml. It never changes.', 'sourceweb' ) . '</p></td></tr>';
 	}
 	echo '<tr><th scope="row"><label for="sw_w_name">' . esc_html__( 'Name', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_w_name" name="name" class="regular-text" maxlength="120" value="' . esc_attr( $w ? (string) $w['name'] : '' ) . '"' . ( $planned ? ' required' : '' ) . '></td></tr>';
 	echo '<tr><th scope="row"><label for="sw_w_what">' . esc_html__( 'What it does', 'sourceweb' ) . '</label></th><td><textarea id="sw_w_what" name="what" rows="3" class="large-text" maxlength="500">' . esc_textarea( $w ? (string) $w['what'] : '' ) . '</textarea></td></tr>';
@@ -1005,18 +1020,18 @@ function sourceweb_scr_workers_form( string $id ): void {
 	}
 	echo '</select></td></tr>';
 	$late = $w && null !== $w['late_after_h'] && '' !== $w['late_after_h'] ? (string) (int) $w['late_after_h'] : '';
-	echo '<tr><th scope="row"><label for="sw_w_late">' . esc_html__( 'Late after (hours)', 'sourceweb' ) . '</label></th><td><input type="number" id="sw_w_late" name="late" min="1" class="small-text" value="' . esc_attr( $late ) . '"><p class="description">' . esc_html__( 'Hours without a report before the worker is late. Empty: never late.', 'sourceweb' ) . '</p></td></tr>';
+	echo '<tr><th scope="row"><label for="sw_w_late">' . esc_html__( 'Late after (hours)', 'sourceweb' ) . '</label></th><td><input type="number" id="sw_w_late" name="late" min="1" class="small-text" value="' . esc_attr( $late ) . '"><p class="sourceweb-meta">' . esc_html__( 'Hours without a report before the worker is late. Empty: never late.', 'sourceweb' ) . '</p></td></tr>';
 	if ( $planned ) {
 		echo '<tr><th scope="row"><label for="sw_w_sched">' . esc_html__( 'Schedule wanted', 'sourceweb' ) . '</label></th><td><input type="text" id="sw_w_sched" name="schedule" class="regular-text" maxlength="200" value="' . esc_attr( $w ? (string) $w['schedule'] : '' ) . '"></td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( $new ? __( 'Add worker', 'sourceweb' ) : __( 'Save worker', 'sourceweb' ) );
+	sourceweb_scr_submit( $new ? __( 'Add worker', 'sourceweb' ) : __( 'Save worker', 'sourceweb' ), 'add' );
 	echo '</form>';
 	if ( ! $new && $planned ) {
 		sourceweb_scr_form( 'sourceweb_scr_worker_delete', array( 'id' => (string) $w['id'] ) );
-		echo '<p><button type="submit" class="button button-link-delete" data-sourceweb-confirm="' . esc_attr__( 'Delete this planned worker?', 'sourceweb' ) . '">' . esc_html__( 'Delete this planned worker', 'sourceweb' ) . '</button></p></form>';
+		echo sourceweb_actions( sourceweb_btn( __( 'Delete this planned worker', 'sourceweb' ), 'delete', array( 'type' => 'submit', 'variant' => 'danger', 'attrs' => ' data-sourceweb-confirm="' . esc_attr__( 'Delete this planned worker?', 'sourceweb' ) . '"' ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '<p class="description">' . esc_html__( 'Which AI keys a worker may use is set on AI models.', 'sourceweb' ) . '</p>';
+	echo '<p class="sourceweb-meta">' . esc_html__( 'Which AI keys a worker may use is set on AI models.', 'sourceweb' ) . '</p>';
 }
 
 add_action( 'admin_post_sourceweb_scr_worker_save', 'sourceweb_scr_handle_worker_save' );
