@@ -30,7 +30,7 @@ function kits_scripts_menu() {
 		return;
 	}
 	add_submenu_page(
-		KITS_MENU,
+		defined( 'KITS_MENU' ) ? KITS_MENU : 'options-general.php', // under Kits when it exists, else under Settings (Kits Core no longer defines the menu).
 		__( 'Header & Footer Scripts', 'kits-core' ),
 		__( 'Scripts & Pixels', 'kits-core' ),
 		'manage_options',
