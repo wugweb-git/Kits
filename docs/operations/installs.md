@@ -71,3 +71,11 @@ Backup of what was changed in the database: `~/aw-backups/20261129-stored-postty
 - **Cause found for `/news/` and the home page**: production registers `aw_news`, `aw_legal`, `aw_campaign`, `aw_opportunity` (and `aw_press`) through Kits Core, which is active there; on staging Kits Core is inactive, so those types are not registered (2,085 `aw_news` posts exist in the staging database but are not served). Not changed: activating Kits Core on staging is a decision for the owner.
 - **Not found yet**: why the listing page lacks its sections and why `/directory/` is thin; the page title "Listings" comes from a different source than production's.
 - **Pages and synced blocks compared with production (read only, by ID)**: all 26 pages and 9 synced blocks (and the trashed ones) have the same title, slug, status, excerpt and modified date on staging; the content is the same apart from the host name (`staging.` for `animalwrites.in` in image and link URLs) and the `postType` attribute set above. Nothing needed importing.
+
+
+### Staging, 29 Nov 2026 (late): the six plugins with the shared admin UI
+
+- Deployed to staging.animalwrites.in by the staging session from kits-suite (`7c00994` plus the `59318e7` guard fix), plain file sync, Kits Core untouched. The first PlanWeb deploy returned a 500 and was rolled back (cause: `plugin-info.php` required unguarded, fixed in `59318e7`); DirectoryWeb also needed a second attempt after a 500 and a rollback. That session's own report; sha256 values were not re-checked here.
+- Seen by screenshot (owner's Chrome, one screen per plugin): PlanWeb Dashboard, InsightWeb Overview, RankWeb Dashboard, DirectoryWeb Dashboard, MailWeb Inbox, SourceWeb Dashboard. Each shows the shared header and one tab row. MailWeb's Inbox shows "The mail server could not be reached".
+- Not checked: sub-tabs, 663px, dark mode, real Brandfetch key. Production is untouched.
+- testwugweb.com: the owner asked for Rank Math and InsightWeb to be installed there; the domain did not resolve from this machine or from the owner's Chrome, so nothing was installed.

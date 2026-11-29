@@ -1,6 +1,6 @@
 # Owner feedback audit: plugin screens and tabs
 
-> Superseded on 29 Nov 2026. This table was written on 28 Nov against a half-changed tree. The jobs file and the Sourcing tab warnings below are fixed, the shell React code is deleted, and InsightWeb and RankWeb are standalone with native screens. The rows for those two plugins are history, not current status; SourceWeb, PlanWeb, DirectoryWeb and MailWeb rows were not re-checked.
+> Superseded on 29 Nov 2026 (and again later that day: the shared admin UI is in all six plugins, see each plugin's PENDING.md). This table was written on 28 Nov against a half-changed tree. The jobs file and the Sourcing tab warnings below are fixed, the shell React code is deleted, and InsightWeb and RankWeb are standalone with native screens. The rows for those two plugins are history, not current status; SourceWeb, PlanWeb, DirectoryWeb and MailWeb rows were not re-checked.
 
 Read-only audit of the working tree (uncommitted changes included), 28 Nov 2026, late evening. No plugin code was edited.
 Sources: the session transcript (owner messages, quoted briefly), `/Users/abcom/.claude/plans/harmonic-beaming-rabbit-of-...md`, each plugin's `PENDING.md`, code comments that cite the owner.

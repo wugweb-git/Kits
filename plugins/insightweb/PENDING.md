@@ -1,5 +1,14 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 29 Nov 2026 (late): shared UI, staging
+
+- Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
+- Checks run: plugin tests, `php -l`, `gen-vanilla-css.py --check`, vanilla-css validator, held-code and brand checks; Plugin Check on a local WordPress at `7c00994`: 0 errors, 0 warnings (not re-run after `59318e7`).
+- `59318e7`: the WordPress.org-style build leaves out `plugin-info.php`; PlanWeb, MailWeb and SourceWeb required it unguarded and fataled on load (a 500 on the first staging deploy of PlanWeb). Now guarded with `file_exists()`. WordPress.org-style builds of the three load on the local site.
+- Staging (staging.animalwrites.in), 29 Nov 2026: the staging session reports all six deployed (DirectoryWeb needed a second attempt after a 500 and a rollback). Seen by screenshot in the owner's Chrome: the main screen of each plugin shows the new header and a single tab row (no second row). Not seen: every sub-tab, 663px width, dark mode.
+- Not run anywhere: real Brandfetch key, WP-Cron and real mail delivery, Safari, screen reader, real phones, live Search Console / GA4 / Site Kit data. Not installed on production; nothing sent to WordPress.org.
+- Open: SourceWeb still calls `insightweb_si_lang()` and passes the removed language argument; the site-layer test `search-paths-test.php` still uses a Hindi context.
+
 ## Status, 29 Nov 2026 (1.4.4)
 
 - Standalone and neutral: no shared core plugin, no shell, no tenant layer; stored names are `insightweb_*` with no migration from old names; the shell React code is deleted and every screen is a native server-rendered screen with one shared admin layout (`assets/admin.css`).

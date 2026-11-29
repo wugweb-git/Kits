@@ -1,5 +1,14 @@
 # PlanWeb: Pending & Roadmap
 
+## Status, 29 Nov 2026 (late): shared UI, staging
+
+- Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
+- Checks run: plugin tests, `php -l`, `gen-vanilla-css.py --check`, vanilla-css validator, held-code and brand checks; Plugin Check on a local WordPress at `7c00994`: 0 errors, 0 warnings (not re-run after `59318e7`).
+- `59318e7`: the WordPress.org-style build leaves out `plugin-info.php`; PlanWeb, MailWeb and SourceWeb required it unguarded and fataled on load (a 500 on the first staging deploy of PlanWeb). Now guarded with `file_exists()`. WordPress.org-style builds of the three load on the local site.
+- Staging (staging.animalwrites.in), 29 Nov 2026: the staging session reports all six deployed (DirectoryWeb needed a second attempt after a 500 and a rollback). Seen by screenshot in the owner's Chrome: the main screen of each plugin shows the new header and a single tab row (no second row). Not seen: every sub-tab, 663px width, dark mode.
+- Not run anywhere: real Brandfetch key, WP-Cron and real mail delivery, Safari, screen reader, real phones, live Search Console / GA4 / Site Kit data. Not installed on production; nothing sent to WordPress.org.
+- Open: the four screenshots still show the earlier screens.
+
 ## Status, 29 Nov 2026
 
 PlanWeb is a standalone plugin: the Dashboard, Entries, Settings and Calendar screens are plain WordPress admin screens (`includes/screens.php`, `includes/admin.php`), with the shared admin layout (`assets/admin.css`, body class `pw-ui`, enqueued on PlanWeb's own pages only). The React screens and their build are gone. Stored names carry the `planweb_` prefix; there is no migration or compatibility layer for earlier names or addresses.
