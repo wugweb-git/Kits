@@ -447,14 +447,13 @@ function planweb_jobs_panel( bool $wrap = false, string $back = '' ) {
 		}
 		// phpcs:enable
 	}
-	echo '<h2 id="planweb-jobs">' . esc_html__( 'Scheduled jobs', 'planweb' ) . '</h2>';
-	echo '<p>' . esc_html__( 'Four small jobs that run once a day or once a week, all off until you switch them on. Nothing is posted to any social network. The two emails go only to people with an account on this site, sent by this site\'s own email (wp_mail), and only when switched on here.', 'planweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_jobs_save">';
+	echo planweb_h( 2, __( 'Scheduled jobs', 'planweb' ), 'clock', 'planweb-jobs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="planweb-help">' . esc_html__( 'Four small jobs that run once a day or once a week, all off until you switch them on. Nothing is posted to any social network. The two emails go only to people with an account on this site, sent by this site\'s own email (wp_mail), and only when switched on here.', 'planweb' ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_jobs_save"><div class="planweb-card">';
 	wp_nonce_field( 'planweb_jobs_save' );
 	if ( '' !== $back ) {
 		echo '<input type="hidden" name="back" value="' . esc_attr( $back ) . '">';
 	}
-	echo '<table class="form-table" role="presentation"><tbody>';
 	$rows = array(
 		'overdue'   => array( __( 'Overdue sweep', 'planweb' ), __( 'Every day at 06:00 (site time), mark entries whose date has passed and that are still open (idea, draft, approved or due) as overdue, so the Calendar and Dashboard show them. Dates are never changed and nothing is deleted.', 'planweb' ) ),
 		'repeats'   => array( __( 'Repeats', 'planweb' ), __( 'Every day at 06:15, make the next entry for an entry set to repeat every week or month, once its date has passed. One is made, with status Idea, and the old entry is marked so it never repeats twice. At most 50 a day.', 'planweb' ) ),
@@ -462,18 +461,19 @@ function planweb_jobs_panel( bool $wrap = false, string $back = '' ) {
 		'digest'    => array( __( 'Weekly digest by email', 'planweb' ), __( 'Every Monday at 08:30, email the site administrator address (Settings, General) the next 7 days and what is overdue.', 'planweb' ) ),
 	);
 	foreach ( $rows as $key => $r ) {
-		echo '<tr><th scope="row">' . esc_html( $r[0] ) . '</th><td><label><input type="checkbox" name="' . esc_attr( $key ) . '" value="1" aria-label="' . esc_attr( sprintf( /* translators: %s: the job's name. */ __( '%s: on', 'planweb' ), $r[0] ) ) . '"' . checked( $s[ $key ], true, false ) . '> ' . esc_html__( 'On', 'planweb' ) . '</label><p class="description">' . esc_html( $r[1] ) . '</p>';
+		$on = $s[ $key ] ? planweb_pill( 'success', __( 'On', 'planweb' ) ) : planweb_pill( 'neutral', __( 'Off', 'planweb' ), 'power' );
+		$ctl = '<span class="planweb-actions"><label class="planweb-check"><input type="checkbox" name="' . esc_attr( $key ) . '" value="1" aria-label="' . esc_attr( sprintf( /* translators: %s: the job's name. */ __( '%s: on', 'planweb' ), $r[0] ) ) . '"' . checked( $s[ $key ], true, false ) . '> ' . esc_html__( 'On', 'planweb' ) . '</label>' . $on . '</span>';
+		echo planweb_field( '', $r[0], $ctl, $r[1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		if ( 'reminders' === $key ) {
-			echo '<p><label for="planweb-jobs-days">' . esc_html__( 'Remind this many days ahead (1 to 14)', 'planweb' ) . '</label> <input type="number" id="planweb-jobs-days" name="days" min="1" max="14" step="1" class="small-text" value="' . (int) $s['days'] . '"></p>';
+			$in = '<input type="number" id="planweb-jobs-days" name="days" min="1" max="14" step="1" class="small-text" value="' . (int) $s['days'] . '">';
+			echo planweb_field( 'planweb-jobs-days', __( 'Remind this many days ahead (1 to 14)', 'planweb' ), $in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		if ( 'digest' === $key ) {
-			echo '<p><label for="planweb-jobs-brand">' . esc_html__( 'First line of the email (optional)', 'planweb' ) . '</label><br><input type="text" id="planweb-jobs-brand" name="brand" class="regular-text" maxlength="120" value="' . esc_attr( $s['brand'] ) . '"></p>';
+			$in = '<input type="text" id="planweb-jobs-brand" name="brand" class="regular-text" maxlength="120" value="' . esc_attr( $s['brand'] ) . '">';
+			echo planweb_field( 'planweb-jobs-brand', __( 'First line of the email (optional)', 'planweb' ), $in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		echo '</td></tr>';
 	}
-	echo '</tbody></table>';
-	submit_button( __( 'Save scheduled jobs', 'planweb' ), 'primary', 'submit', false );
-	echo '</form>';
+	echo '<p class="planweb-actions">' . planweb_submit( __( 'Save scheduled jobs', 'planweb' ), 'save', 'primary' ) . '</p></div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $wrap ) {
 		echo '</div>';
 	}

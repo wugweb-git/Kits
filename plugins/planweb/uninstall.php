@@ -50,7 +50,7 @@ if ( true !== (bool) get_option( 'planweb_delete_data_on_uninstall', false ) ) {
 	return; // The default: keep everything.
 }
 
-$planweb_options = array( 'planweb_on', 'planweb_setup', 'planweb_import_done', 'planweb_import_lock', 'planweb_import_result', 'planweb_import_tried', 'planweb_feed_key', 'planweb_site_types', 'planweb_site_on', 'planweb_migrate_1114', 'planweb_migrate_1114_lock', 'planweb_jobs_overdue', 'planweb_jobs_repeats', 'planweb_reminders_on', 'planweb_reminder_days', 'planweb_digest_on', 'planweb_digest_brand', 'planweb_jobs_sent', 'planweb_digest_sent' );
+$planweb_options = array( 'planweb_on', 'planweb_setup', 'planweb_import_done', 'planweb_import_lock', 'planweb_import_result', 'planweb_import_tried', 'planweb_feed_key', 'planweb_site_types', 'planweb_site_on', 'planweb_migrate_1114', 'planweb_migrate_1114_lock', 'planweb_jobs_overdue', 'planweb_jobs_repeats', 'planweb_reminders_on', 'planweb_reminder_days', 'planweb_digest_on', 'planweb_digest_brand', 'planweb_jobs_sent', 'planweb_digest_sent', 'planweb_brand_logos' );
 
 require_once __DIR__ . '/includes/uninstall-backup.php';
 if ( ! planweb_uninstall_backup( 'planweb', __DIR__ . '/planweb.php', array_merge( $planweb_options, array( 'planweb_delete_data_on_uninstall' ) ), array(), array() ) ) {

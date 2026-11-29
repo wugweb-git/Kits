@@ -43,6 +43,7 @@ define( 'PLANWEB_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PLANWEB_DIR . 'includes/planweb-icons.php'; // PlanWeb's own icon set and brand marks (generated).
 require_once PLANWEB_DIR . 'includes/planweb-components.php'; // the screen components: header, labels, buttons, pills, states, fields, brand chips
+require_once PLANWEB_DIR . 'includes/planweb-logos.php'; // channel logos from the Media Library
 require_once PLANWEB_DIR . 'includes/model.php';
 require_once PLANWEB_DIR . 'includes/ui-model.php';
 require_once PLANWEB_DIR . 'includes/switch.php';

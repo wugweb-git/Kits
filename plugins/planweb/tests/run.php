@@ -775,6 +775,15 @@ if ( ! function_exists( 'add_action' ) ) {
 	/** Stand-in. */
 	function add_action() {}
 }
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+if ( ! function_exists( 'add_filter' ) ) {
+	/** Stand-in. */
+	function add_filter() {}
+}
+require_once dirname( __DIR__ ) . '/includes/planweb-icons.php';
+require_once dirname( __DIR__ ) . '/includes/planweb-components.php';
 require_once dirname( __DIR__ ) . '/includes/planweb-cards.php';
 
 // Dashboard KPI cards (includes/planweb-cards.php): standalone, from the stored counts.
@@ -802,16 +811,16 @@ $ks = planweb_dash_kpis( $ov + array( 'site' => array( 'ahead' => array( 7 => 2,
 check( array( 'Overdue', 'Scheduled on the site' ) === $kv( $ks ) && '2' === $ks[1]['value'] && 'warn' === $ks[1]['tone'] && '1 missed' === $ks[1]['sub'], 'kpi: a site card appears when the site schedule has something; a missed item warns' );
 check( array() === planweb_dash_kpis( $cz + array( 'site' => array( 'ahead' => array( 7 => 0 ), 'missed' => 0, 'next' => null ) ), false, fn() => '' ), 'kpi: an empty site schedule gets no card' );
 $kh = planweb_dash_cards( $ks );
-check( 2 === substr_count( $kh, '<li class="planweb-dash-card' ) && ! str_contains( $kh, 'class="aw' ) && str_contains( $kh, 'planweb-dash-tone--warn' ), 'kpi: own markup and class names; a warning has words and an icon' );
-check( 1 === substr_count( $kh, '<a ' ) && str_contains( $kh, 'class="button button-small"' ), 'kpi: the figures hold no link; the one button is a button' );
+check( 2 === substr_count( $kh, '<div class="planweb-kpi"' ) && ! str_contains( $kh, 'class="aw' ) && str_contains( $kh, 'planweb-status--warning' ) && str_contains( $kh, 'Needs attention' ), 'kpi: shared card markup and class names; a warning has words and an icon' );
+check( 1 === substr_count( $kh, '<a ' ) && str_contains( $kh, 'class="planweb-btn planweb-btn--sm"' ), 'kpi: the figures hold no link; the one button is a shared button' );
 check( ! preg_match( '/\b(?:kits|aw)_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/planweb-cards.php' ) ), 'kpi: no call into another plugin' );
 // The box: zero cards and nothing next means one line and one button.
 $dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/dashboard.php' );
 check( str_contains( $dash, 'Nothing is planned yet.' ) && str_contains( $dash, 'Add an entry' ) && ! str_contains( $dash, 'Nothing in the next 7 days.' ), 'box: nothing planned shows one line and an Add button, no "nothing in the next 7 days" filler' );
 $kc2 = planweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) );
-check( ! str_contains( $kc2, '<a ' ) && str_contains( $kc2, '>12</span>' ), 'kpi: a number is text, never a link' );
-$kcss = planweb_dash_css();
-check( ! str_contains( $kcss, 'underline' ) && str_contains( $kcss, 'tabular-nums' ) && str_contains( $kcss, '--planweb-mute:' ) && ! preg_match( '/#(0a0a0a|6b6b6b|e6e6e6|fafafa)/i', $kcss ), 'kpi: CSS keeps numbers whole, uses scheme-aware greys and no underline' );
+check( ! str_contains( $kc2, '<a ' ) && str_contains( $kc2, '>12</strong>' ), 'kpi: a number is text, never a link' );
+$kcss = (string) file_get_contents( dirname( __DIR__ ) . '/assets/admin.css' );
+check( str_contains( $kcss, 'tabular-nums' ) && str_contains( $kcss, '.planweb-kpi__value' ) && ! preg_match( '/\\.planweb-kpi[^{]*\\{[^}]*#[0-9a-f]{3,6}\\b/i', $kcss ), 'kpi: CSS (the shared admin.css) keeps numbers whole and the card rules hold no raw colour' );
 
 
 // No site-specific name anywhere in the plugin's PHP (the pattern is built from parts so this file does not name it either).
@@ -835,7 +844,7 @@ check( ! file_exists( dirname( __DIR__ ) . '/src' ) && ! file_exists( dirname( _
 
 // Owner: "no dragging". No drag-and-drop code anywhere in the plugin (the Move form is the way to change a date).
 $drag_hits = 0;
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/assets/admin.css', dirname( __DIR__ ) . '/assets/screens.css' ) ) as $drag_file ) {
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/assets/admin.css'  ) ) as $drag_file ) {
 	$drag_src = (string) file_get_contents( $drag_file );
 	$drag_hits += (int) preg_match( '/draggable|dataTransfer|onDrop|onDragStart|wp_ajax_planweb_reschedule_entry|planweb_timeline_drop_date|is-dragging/', $drag_src );
 }

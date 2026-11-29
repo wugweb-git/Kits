@@ -61,3 +61,19 @@ body.pw-ui .planweb-channel-boxes label { display: inline-flex; align-items: cen
 
 /* The calendar feed addresses */
 body.pw-ui .planweb-feed-url { width: 100%; max-width: var(--planweb-w-prose); font: var(--planweb-text-code); }
+
+/* Dashboard box: the card extras */
+body.pw-ui .planweb-dash-tone, body.pw-ui .planweb-dash-btn { display: block; margin-top: var(--planweb-gap-tight); }
+body.pw-ui .planweb-logo-table td { vertical-align: middle; font: var(--planweb-text-body); }
+body.pw-ui td .planweb-actions, body.pw-ui .planweb-field__body .planweb-actions { margin: 0; }
+
+/* Filters and help lines: room for the select arrow and a gap under a help line */
+body.pw-ui .planweb-filters select { min-width: 9rem; }
+body.pw-ui .planweb-help { margin: 0 0 var(--planweb-gap); }
+
+/* The time field: the shared field rules name text, url, number, password, search, email and date, not time */
+body.pw-ui input[type="time"] { box-sizing: border-box; width: 100%; max-width: var(--planweb-w-field-m); border: var(--planweb-bw) solid var(--planweb-border-strong); border-radius: var(--planweb-radius-btn); padding: var(--planweb-pad-field-y) var(--planweb-pad-field-x); min-height: var(--planweb-h-control); font: var(--planweb-text-body); box-shadow: none; background-color: var(--planweb-surface); color: var(--planweb-text); }
+
+/* Week view: a narrow day column, the entries use the rest */
+body.pw-ui .planweb-week th, body.pw-ui .planweb-timeline-list th { width: 9rem; }
+body.pw-ui .planweb-week th, body.pw-ui .planweb-week td, body.pw-ui .planweb-timeline-list th, body.pw-ui .planweb-timeline-list td { font: var(--planweb-text-body); }

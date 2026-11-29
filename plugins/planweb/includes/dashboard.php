@@ -1,7 +1,7 @@
 <?php
 /**
  * The WordPress Dashboard box (replaces Dates' box): the next 7 days, each with its Type and Status, as calendar tiles
- * (owner, 3 Nov 2026: "simple calendar block layout"). Server-rendered, no script; styles in assets/screens.css.
+ * (owner, 3 Nov 2026: "simple calendar block layout"). Server-rendered, no script; styles from assets/admin.css, derived and scoped to the box (planweb_dashboard_style()).
  *
  * @package planweb
  */
@@ -31,7 +31,7 @@ function planweb_dashboard_widget() {
 	$cards  = $ready ? planweb_dash_kpis( $counts, '' !== planweb_feed_key(), 'planweb_url' ) : array();
 	if ( ! $ready ) {
 		planweb_counts_request();
-		echo '<p class="description">' . esc_html__( 'Counting entries in the background; the numbers appear on the next view.', 'planweb' ) . '</p>';
+		echo planweb_state( 'loading', __( 'Counting entries in the background', 'planweb' ), __( 'The numbers appear on the next view.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	$today = wp_date( 'Y-m-d' );
 	$end   = wp_date( 'Y-m-d', time() + 6 * DAY_IN_SECONDS );
@@ -43,9 +43,8 @@ function planweb_dashboard_widget() {
 		// Nothing to report: one line, one button.
 		$any = $ready && (int) ( $counts['total'] ?? 0 ) > 0;
 		if ( $ready ) {
-			echo '<p class="planweb-dash-empty">' . esc_html( $any ? __( 'Nothing is due in the next 7 days.', 'planweb' ) : __( 'Nothing is planned yet.', 'planweb' ) ) . '</p>';
+			echo planweb_state( 'empty', $any ? __( 'Nothing is due in the next 7 days.', 'planweb' ) : __( 'Nothing is planned yet.', 'planweb' ), '', planweb_btn( $any ? __( 'Open the calendar', 'planweb' ) : __( 'Add an entry', 'planweb' ), $any ? 'calendar' : 'plus', array( 'href' => $any ? planweb_url() : planweb_url() . '#planweb-form', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		echo '<p class="planweb-dash-actions"><a class="button" href="' . esc_url( $any ? planweb_url() : planweb_url() . '#planweb-form' ) . '">' . esc_html( $any ? __( 'Open the calendar', 'planweb' ) : __( 'Add an entry', 'planweb' ) ) . '</a></p>';
 		return;
 	}
 	if ( $cards ) {
@@ -57,7 +56,7 @@ function planweb_dashboard_widget() {
 			$t = strtotime( $e['date'] . ' 12:00:00' );
 			echo '<li class="planweb-tile-row' . ( $e['date'] === $today ? ' planweb-tile-row--today' : '' ) . '"><span class="planweb-tile" aria-hidden="true"><span class="planweb-tile-mon">' . esc_html( wp_date( 'M', $t ) ) . '</span><span class="planweb-tile-day">' . esc_html( wp_date( 'j', $t ) ) . '</span></span>'
 				. '<span class="planweb-tile-text"><span class="screen-reader-text">' . esc_html( planweb_date_label( $e['date'] ) ) . ': </span><strong>' . esc_html( ( '' !== $e['time'] ? $e['time'] . ' ' : '' ) . $e['title'] ) . '</strong>'
-				. '<span class="planweb-tile-meta">' . ( isset( $e['source'] ) ? planweb_site_badges( $e ) : planweb_type_badge( $e['type'] ) . ' ' . planweb_status_badge( $e['status'] ) ) . ' · ' . esc_html( planweb_when( $e['date'] ) ) . '</span></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the badges escape their parts.
+				. '<span class="planweb-tile-meta">' . ( isset( $e['source'] ) ? planweb_site_badges( $e ) : planweb_type_badge( $e['type'] ) . ' ' . planweb_status_badge( $e['status'] ) ) . ' <span>' . esc_html( planweb_when( $e['date'] ) ) . '</span>' . '</span></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the badges escape their parts.
 		}
 		echo '</ul>';
 		if ( count( $next ) > 10 ) {
@@ -65,7 +64,7 @@ function planweb_dashboard_widget() {
 			echo '<p>' . esc_html( sprintf( __( 'And %d more.', 'planweb' ), count( $next ) - 10 ) ) . '</p>';
 		}
 	}
-	echo '<p class="planweb-dash-actions"><a class="button" href="' . esc_url( planweb_url() ) . '">' . esc_html__( 'Open the calendar', 'planweb' ) . '</a></p>';
+	echo '<p class="planweb-actions">' . planweb_btn( __( 'Open the calendar', 'planweb' ), 'calendar', array( 'href' => planweb_url() ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /**
@@ -74,5 +73,25 @@ function planweb_dashboard_widget() {
  * @param array $i planweb_site_items() row.
  */
 function planweb_site_badges( array $i ): string {
-	return '<span class="planweb-type planweb-type--site"><span class="planweb-mark" aria-hidden="true"></span>' . esc_html( $i['typeText'] ) . '</span> <span class="planweb-status planweb-status--' . esc_attr( $i['status'] ) . '">' . esc_html( $i['statusText'] ) . '</span>';
+	return planweb_type_pill( 'site', (string) $i['typeText'] ) . ' ' . planweb_status_pill( (string) $i['status'], (string) $i['statusText'] );
+}
+
+/**
+ * The box's styles: the plugin's admin.css, with its screen scope swapped for the box's own, so the Dashboard (where
+ * the plugin's body class is not set) shows the same cards, pills, buttons and tiles. Derived once per file version.
+ */
+function planweb_dashboard_style(): void {
+	$file = PLANWEB_DIR . 'assets/admin.css';
+	if ( ! is_readable( $file ) ) {
+		return;
+	}
+	$key = 'planweb_dash_css_' . (int) filemtime( $file );
+	$css = get_transient( $key );
+	if ( ! is_string( $css ) || '' === $css ) {
+		$css = str_replace( 'body.pw-ui', '#planweb_next', (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file.
+		set_transient( $key, $css, DAY_IN_SECONDS );
+	}
+	wp_register_style( 'planweb-dashboard', false, array(), PLANWEB_VERSION );
+	wp_enqueue_style( 'planweb-dashboard' );
+	wp_add_inline_style( 'planweb-dashboard', $css );
 }

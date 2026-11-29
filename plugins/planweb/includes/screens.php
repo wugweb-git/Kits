@@ -107,24 +107,23 @@ function planweb_page_settings() {
 	echo planweb_h( 2, __( 'Calendar feed', 'planweb' ), 'rss', 'planweb-feed' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="planweb-help">' . esc_html__( 'A read-only feed for Google Calendar, Apple Calendar or Outlook, with date, time, title, type, channels, status and link, never the note. Anyone with the address can read it, so keep it private. Nothing comes back from the calendar app and nothing is posted.', 'planweb' ) . '</p>';
 	$payload = planweb_feed_payload();
-	echo '<div class="planweb-card">';
+	$form    = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_feed_key">' . wp_nonce_field( 'planweb_feed_key', '_wpnonce', true, false );
+	$form   .= '<p class="planweb-actions">' . planweb_btn( $payload['on'] ? __( 'Make a new key', 'planweb' ) : __( 'Turn the feed on', 'planweb' ), $payload['on'] ? 'key' : 'power', array( 'type' => 'submit', 'name' => 'feed', 'value' => 'new', 'variant' => $payload['on'] ? '' : 'primary', 'attrs' => $payload['on'] ? ' data-planweb-confirm="' . esc_attr__( 'Make a new key? The old feed address stops working.', 'planweb' ) . '"' : '' ) );
 	if ( $payload['on'] ) {
-		echo '<p>' . planweb_pill( 'success', __( 'Feed on', 'planweb' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		$form .= planweb_btn( __( 'Turn the feed off', 'planweb' ), 'power', array( 'type' => 'submit', 'name' => 'feed', 'value' => 'off', 'variant' => 'danger', 'attrs' => ' data-planweb-confirm="' . esc_attr__( 'Turn the feed off? Calendars subscribed to it stop updating.', 'planweb' ) . '"' ) );
+	}
+	$form .= '</p></form>';
+	if ( $payload['on'] ) {
+		echo '<div class="planweb-card"><p>' . planweb_pill( 'success', __( 'Feed on', 'planweb' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		foreach ( $payload['urls'] as $u ) {
 			$id = 'planweb-feed-' . sanitize_key( substr( md5( $u['url'] ), 0, 8 ) );
 			$in = '<input type="text" readonly class="planweb-feed-url" id="' . esc_attr( $id ) . '" value="' . esc_attr( $u['url'] ) . '"> ' . planweb_ibtn( 'duplicate', sprintf( /* translators: %s: the feed's name. */ __( 'Copy the address of %s', 'planweb' ), $u['label'] ), array( 'attrs' => ' data-planweb-copy="' . esc_attr( $u['url'] ) . '"', 'variant' => 'outline' ) );
 			echo planweb_field( $id, (string) $u['label'], $in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
+		echo $form . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
-		echo planweb_state( 'disconnected', __( 'The feed is off', 'planweb' ), __( 'There is no key, so no calendar can subscribe.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo planweb_state( 'disconnected', __( 'The feed is off', 'planweb' ), __( 'There is no key, so no calendar can subscribe.', 'planweb' ), $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_feed_key">';
-	wp_nonce_field( 'planweb_feed_key' );
-	echo '<p class="planweb-actions">' . planweb_btn( $payload['on'] ? __( 'Make a new key', 'planweb' ) : __( 'Turn the feed on', 'planweb' ), $payload['on'] ? 'key' : 'power', array( 'type' => 'submit', 'name' => 'feed', 'value' => 'new', 'variant' => $payload['on'] ? '' : 'primary', 'attrs' => $payload['on'] ? ' data-planweb-confirm="' . esc_attr__( 'Make a new key? The old feed address stops working.', 'planweb' ) . '"' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	if ( $payload['on'] ) {
-		echo planweb_btn( __( 'Turn the feed off', 'planweb' ), 'power', array( 'type' => 'submit', 'name' => 'feed', 'value' => 'off', 'variant' => 'danger', 'attrs' => ' data-planweb-confirm="' . esc_attr__( 'Turn the feed off? Calendars subscribed to it stop updating.', 'planweb' ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	}
-	echo '</p></form></div>';
 	planweb_jobs_panel( false, 'settings' );
 	planweb_page_options();
 	planweb_logos_section();
