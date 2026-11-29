@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function kits_is_profile( $id ) {
-	return 'post' === get_post_type( $id ) && has_term( 'profile', 'post_tag', $id );
+	return 'post' === get_post_type( $id ) && ( has_term( 'profile', 'kits_content_type', $id ) || has_term( 'profile', 'post_tag', $id ) );
 }
 
 /**
@@ -775,4 +775,82 @@ add_action(
 		$q->set( 'tax_query', $tax );
 	},
 	20
+);
+
+/**
+ * A profile is classified by its content type "Profile" (taxonomy kits_content_type), not as a Resource type. The old tag
+ * "profile" still marks existing profiles; saving one gives it the content type, so both agree.
+ */
+add_action(
+	'save_post_post',
+	function ( $id ) {
+		if ( wp_is_post_revision( $id ) || ! taxonomy_exists( 'kits_content_type' ) ) {
+			return;
+		}
+		if ( has_term( 'profile', 'post_tag', $id ) && ! has_term( 'profile', 'kits_content_type', $id ) ) {
+			wp_set_object_terms( $id, array( 'profile' ), 'kits_content_type', true );
+		}
+	}
+);
+
+/** A profile has its own template (templates/single-profile.html): not the item page of a News story or a guide. */
+add_filter(
+	'single_template_hierarchy',
+	function ( $templates ) {
+		if ( is_singular( 'post' ) && kits_is_profile( get_queried_object_id() ) ) {
+			array_unshift( $templates, 'single-profile' );
+		}
+		return $templates;
+	}
+);
+
+/**
+ * Search data: a profile is a ProfilePage about a Person, not an Article. Rank Math's Article becomes the Person and the
+ * page's WebPage becomes a ProfilePage whose main entity is that person.
+ */
+add_filter(
+	'rank_math/json_ld',
+	function ( $data ) {
+		if ( is_admin() || ! is_singular( 'post' ) || ! kits_is_profile( get_queried_object_id() ) || ! is_array( $data ) ) {
+			return $data;
+		}
+		$id = get_queried_object_id();
+		$f  = kits_profile_fields( $id );
+		$nm = trim( $f['prefix'] . ' ' . ( '' !== $f['name'] ? $f['name'] : get_the_title( $id ) ) );
+		$url = get_permalink( $id );
+		$person = array_filter(
+			array(
+				'@type'       => 'Person',
+				'@id'         => $url . '#person',
+				'name'        => $nm,
+				'jobTitle'    => $f['role'],
+				'description' => wp_strip_all_tags( get_the_excerpt( $id ) ),
+				'url'         => $url,
+				'image'       => get_the_post_thumbnail_url( $id, 'large' ),
+				'homeLocation' => '' !== $f['place'] ? array( '@type' => 'Place', 'name' => $f['place'] ) : null,
+				'sameAs'      => array_values( $f['links'] ),
+			)
+		);
+		$walk = function ( $node ) use ( &$walk, $person ) {
+			if ( ! is_array( $node ) ) {
+				return $node;
+			}
+			foreach ( $node as $k => $v ) {
+				if ( is_array( $v ) && isset( $v['@type'] ) && 'Article' === $v['@type'] ) {
+					unset( $node[ $k ] ); // a person's page is not an Article
+					continue;
+				}
+				if ( is_array( $v ) && isset( $v['@type'] ) && 'WebPage' === $v['@type'] ) {
+					$v['@type']      = 'ProfilePage';
+					$v['mainEntity'] = array( '@id' => $person['@id'] );
+				}
+				$node[ $k ] = $walk( $v );
+			}
+			return $node;
+		};
+		$data = $walk( $data );
+		$data['kitsPerson'] = $person;
+		return $data;
+	},
+	PHP_INT_MAX
 );
