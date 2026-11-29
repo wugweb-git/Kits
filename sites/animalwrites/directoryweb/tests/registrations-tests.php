@@ -24,6 +24,8 @@ function add_action( ...$a ) {}
 function apply_filters( $h, $v, ...$rest ) { global $filters; foreach ( $filters[ $h ] ?? array() as $cb ) { $v = $cb( $v, ...$rest ); } return $v; }
 function __( $t ) { return $t; }
 function esc_html( $v ) { return (string) $v; }
+function sanitize_text_field( $v ) { return trim( strip_tags( (string) $v ) ); }
+function wp_unslash( $v ) { return $v; }
 function directoryweb_lf( $id, $k ) { global $lf; return $lf[ $k ] ?? ''; }
 function directoryweb_date( $d ) { return '<d>' . $d . '</d>'; }
 function directoryweb_listing_parts( $p ) { return implode( '|', array_filter( $p ) ); }
@@ -49,7 +51,7 @@ foreach ( array( 'awbi_recognised', 'awbi_renewed', 'awbi_valid', 'awbi_code', '
 check( array( 'needs_reverify', 'gov_verified_by', 'darpan_blacklisted_by', 'darpan_blacklisted_on', 'reg_authority', 'reg_act', 'sectors', 'awbi_list_on' ) === directoryweb_private_meta_names(), 'team-only list: the same eight, in the same order' );
 check( array( 'awbi_valid' ) === apply_filters( 'directoryweb_expiry_meta_names', array() ), 'daily re-check: AWBI valid until' );
 foreach ( array( 'awbi_recognised', 'awbi_renewed', 'awbi_valid' ) as $n ) {
-	check( '2026-02-03' === directoryweb_sanitize_meta( '2026-02-03', 'aw_' . $n ) && '' === directoryweb_sanitize_meta( 'soon', 'aw_' . $n ), "date kept as Y-m-d: $n" );
+	check( '2026-02-03' === directoryweb_sanitize_meta( '2026-02-03', 'directoryweb_' . $n ) && '' === directoryweb_sanitize_meta( 'soon', 'directoryweb_' . $n ), "date kept as Y-m-d: $n" );
 }
 
 // The claim form: the table as it was, rows, order and labels (through the plugin's claim label rule).
@@ -67,6 +69,10 @@ $ok = true;
 foreach ( $was as $k => $def ) {
 	if ( 'l_animals' === $k ) {
 		continue; // its wording is checked in labels-aw-tests.php
+	}
+	// The fixture is the table under the old stored names: the neutral build names the same fields directoryweb_{name}.
+	if ( is_string( $def[1] ) && 0 === strpos( $def[1], 'aw_' ) ) { // DirectoryWeb names every field directoryweb_{name}; the stored aw_ ones are reached through includes/stored-keys.php
+		$def[1] = 'directoryweb_' . substr( $def[1], 3 );
 	}
 	$mine = $rows[ $k ];
 	$mine[0] = directoryweb_claim_label( $k, $mine[0] );
@@ -109,8 +115,8 @@ $n = array_column( $g['fields'], 'name' );
 foreach ( array( 'aw_reg_12a', 'aw_reg_80g', 'aw_darpan_id', 'aw_fcra', 'aw_awbi_code', 'aw_awbi_valid', 'aw_awbi_recognised', 'aw_awbi_renewed', 'aw_reg_authority', 'aw_reg_act', 'aw_sectors' ) as $f ) {
 	check( in_array( $f, $n, true ), "field group has $f" );
 }
-$kept = json_decode( (string) file_get_contents( $plugin . '/acf-json/group_aw_listing_registrations.json' ), true );
-check( array( 'aw_reg_type', 'aw_reg_date' ) === array_column( $kept['fields'], 'name' ), 'the plugin keeps only the neutral registered-as and date fields' );
+$kept = json_decode( (string) file_get_contents( $plugin . '/acf-json/group_directoryweb_listing_registrations.json' ), true );
+check( array( 'directoryweb_reg_type', 'directoryweb_reg_date' ) === array_column( $kept['fields'], 'name' ), 'the plugin keeps only the neutral registered-as and date fields' );
 $moved = json_decode( (string) file_get_contents( dirname( __DIR__ ) . '/acf-json/group_aw_listing_removed_in.json' ), true );
 check( array( 'aw_volunteer_url', 'aw_donate_url', 'aw_registration' ) === array_column( $moved['fields'], 'name' ), 'the site layer holds the registration number, Volunteer and Donate fields the plugin no longer carries' );
 $keys = array_merge( array_column( $g['fields'], 'key' ), array_column( $kept['fields'], 'key' ), array_column( $moved['fields'], 'key' ) );

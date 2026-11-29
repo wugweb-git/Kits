@@ -45,9 +45,13 @@ foreach ( $want as $k => $v ) {
 check( 'AWBI list' === aw_directoryweb_label( 'accreditor_list' ), 'Animal Writes accreditor list' );
 check( 'Animals helped' === directoryweb_claim_label( 'l_animals', 'plain' ), 'Animal Writes claim label l_animals' );
 // The whole listing schema is exactly what the plugin gave before 1.4.0 (keys, order, types, post types, texts).
-$before = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/meta-schema-before-1.4.0.json' ), true );
+$before = array();
+foreach ( json_decode( (string) file_get_contents( __DIR__ . '/fixtures/meta-schema-before-1.4.0.json' ), true ) as $k => $def ) { // the old names -> the neutral ones (the stored names changed, nothing else)
+	$def[1]                                                       = array( 'directoryweb_listing' );
+	$before[ 'directoryweb_' . substr( $k, 3 ) ] = $def;
+}
 $schema = directoryweb_meta_schema();
-check( array_keys( $before ) === array_keys( $schema ), 'Animal Writes schema: the same 48 keys in the same order' );
+check( array_keys( $before ) === array_keys( $schema ), 'Animal Writes schema: the same 48 keys in the same order (under the neutral names)' );
 $same = true;
 foreach ( $before as $k => $def ) {
 	if ( ! isset( $schema[ $k ] ) || array_slice( $schema[ $k ], 0, 3 ) !== $def ) {

@@ -139,28 +139,28 @@ add_filter(
 			(array) $rows,
 			'l_reg',
 			array(
-				'l_12a'    => array( 'Tax exemption number', 'aw_reg_12a', 'reg_12a', true ),
-				'l_80g'    => array( 'Donor tax relief number', 'aw_reg_80g', 'reg_80g', true ),
-				'l_darpan' => array( 'Registry ID', 'aw_darpan_id', 'darpan_id', true ),
+				'l_12a'    => array( 'Tax exemption number', 'directoryweb_reg_12a', 'reg_12a', true ),
+				'l_80g'    => array( 'Donor tax relief number', 'directoryweb_reg_80g', 'reg_80g', true ),
+				'l_darpan' => array( 'Registry ID', 'directoryweb_darpan_id', 'darpan_id', true ),
 			)
 		);
 		$rows = aw_directoryweb_insert_after(
 			$rows,
 			'l_reg_type',
 			array(
-				'l_reg_auth' => array( 'Registration authority', 'aw_reg_authority', 'reg_authority', false ),
-				'l_reg_act'  => array( 'Registration act', 'aw_reg_act', 'reg_act', false ),
+				'l_reg_auth' => array( 'Registration authority', 'directoryweb_reg_authority', 'reg_authority', false ),
+				'l_reg_act'  => array( 'Registration act', 'directoryweb_reg_act', 'reg_act', false ),
 			)
 		);
 		$rows = aw_directoryweb_insert_after(
 			$rows,
 			'l_reg_date',
 			array(
-				'l_fcra'       => array( 'Foreign funding registration', 'aw_fcra', 'fcra', true ),
-				'l_awbi_code'  => array( 'Accreditation code', 'aw_awbi_code', 'awbi_code', true ),
-				'l_awbi_rec'   => array( 'Accredited on', 'aw_awbi_recognised', 'awbi_recognised', true ),
-				'l_awbi_ren'   => array( 'Accreditation renewed on', 'aw_awbi_renewed', 'awbi_renewed', true ),
-				'l_awbi_valid' => array( 'Accreditation valid until', 'aw_awbi_valid', 'awbi_valid', true ),
+				'l_fcra'       => array( 'Foreign funding registration', 'directoryweb_fcra', 'fcra', true ),
+				'l_awbi_code'  => array( 'Accreditation code', 'directoryweb_awbi_code', 'awbi_code', true ),
+				'l_awbi_rec'   => array( 'Accredited on', 'directoryweb_awbi_recognised', 'awbi_recognised', true ),
+				'l_awbi_ren'   => array( 'Accreditation renewed on', 'directoryweb_awbi_renewed', 'awbi_renewed', true ),
+				'l_awbi_valid' => array( 'Accreditation valid until', 'directoryweb_awbi_valid', 'awbi_valid', true ),
 			)
 		);
 		// The words the claim review showed (the plain table labels above were replaced by these).

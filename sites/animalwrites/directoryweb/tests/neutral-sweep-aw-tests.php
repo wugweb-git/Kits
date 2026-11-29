@@ -103,7 +103,7 @@ check( $old === directoryweb_district_common_names(), 'district display names: t
 // Labels.
 check( 'ngobase.org profile' === directoryweb_label( 'external_profile' ) && 'UPI ID' === directoryweb_label( 'payment_id' ), 'labels: ngobase.org profile and UPI ID' );
 $schema = directoryweb_meta_schema();
-$ngo    = $schema['aw_ngobase_url'] ?? $schema['ngobase_url'] ?? array();
+$ngo    = $schema['directoryweb_ngobase_url'] ?? $schema['ngobase_url'] ?? array();
 check( in_array( 'ngobase.org profile', $ngo, true ) || 'ngobase.org profile' === ( $ngo['description'] ?? '' ), 'listing meta: the ngobase field is described as before' );
 check( 'Local Government Directory' === apply_filters( 'directoryweb_places_source_label', 'Local Government Directory (lgdirectory.gov.in)' ), 'place box: names the Local Government Directory as before' );
 $f = $filters;
@@ -111,7 +111,7 @@ check( 'Animals helped' === directoryweb_label( 'animals' ), 'labels: Animals he
 
 // The claim card hook on the saved block name.
 check( ! empty( $filters['render_block_animal-writes/listing-help'] ), 'claim card: the site layer registers the hook on animal-writes/listing-help' );
-$GLOBALS['meta'] = array( 5 => array( 'aw_verified' => '1' ), 6 => array() );
+$GLOBALS['meta'] = array( 5 => array( 'directoryweb_verified' => '1' ), 6 => array() );
 $cb = $filters['render_block_animal-writes/listing-help'][0];
 check( '' === $cb( '<p>claim</p>', array(), null ), 'claim card: hidden on a verified listing' );
 $GLOBALS['meta'] = array( 5 => array() );
