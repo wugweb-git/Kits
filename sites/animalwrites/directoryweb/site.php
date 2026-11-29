@@ -113,7 +113,7 @@ add_action(
 		if ( ! defined( 'DIRECTORYWEB_LOADED' ) ) {
 			return; // DirectoryWeb is not active: nothing to extend.
 		}
-		foreach ( array( 'registrations', 'types', 'copy', 'sources', 'pin-lookup', 'local-cards', 'district-helplines', 'find-help', 'directoryweb-local-card', 'directoryweb-helplines', 'directoryweb-find-help', 'gov-verified', 'featured' ) as $directoryweb_aw_file ) {
+		foreach ( array( 'registrations', 'types', 'copy', 'sources', 'pin-lookup', 'local-cards', 'district-helplines', 'find-help', 'directoryweb-local-card', 'directoryweb-helplines', 'directoryweb-find-help', 'gov-verified', 'featured', 'stored-keys' ) as $directoryweb_aw_file ) {
 			require_once __DIR__ . '/includes/' . $directoryweb_aw_file . '.php';
 		}
 	},
