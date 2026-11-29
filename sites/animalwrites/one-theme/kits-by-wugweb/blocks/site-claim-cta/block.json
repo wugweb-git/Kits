@@ -11,7 +11,7 @@
 		"site"
 	],
 	"textdomain": "kits-by-wugweb",
-	"icon": "pets",
+	"icon": "yes-alt",
 	"supports": {
 		"autoRegister": true,
 		"anchor": true,
@@ -25,5 +25,6 @@
 		"postId",
 		"postType"
 	],
-	"render": "file:./render.php"
+	"render": "file:./render.php",
+	"style": "file:./style.css"
 }

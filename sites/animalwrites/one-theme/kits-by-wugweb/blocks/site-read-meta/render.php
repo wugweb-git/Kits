@@ -1,6 +1,6 @@
 <?php
 /**
- * Card meta row (date, read time, place): the theme's block; its output comes from the Animal Writes site layer (animal-writes/read-meta).
+ * read-meta: the theme's own block (kits/meta-row) with the item's context.
  * @package kits-by-wugweb
  * @var array    $attributes
  * @var WP_Block $block
@@ -8,4 +8,4 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-echo kits_render_plugin_block( 'animal-writes/read-meta', $attributes, 'kits-site-read-meta', $block->context ); // phpcs:ignore WordPress.Security.EscapeOutput
+echo kits_render_plugin_block( 'kits/meta-row', array(), 'kits-site-read-meta', $block->context ); // phpcs:ignore WordPress.Security.EscapeOutput

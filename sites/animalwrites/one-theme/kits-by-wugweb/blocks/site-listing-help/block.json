@@ -11,7 +11,7 @@
 		"site"
 	],
 	"textdomain": "kits-by-wugweb",
-	"icon": "pets",
+	"icon": "sos",
 	"supports": {
 		"autoRegister": true,
 		"anchor": true,
