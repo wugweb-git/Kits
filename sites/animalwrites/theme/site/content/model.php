@@ -33,10 +33,10 @@ const AW_SERVICES = array( 'rescue' => 'Rescue Work', 'treatment' => 'Treatment 
 function aw_relations() {
 	return array(
 		'aw_rel_legal'    => array( array( 'aw_news' ), 'aw_legal', 'Legal Watch items in this story', 'News about this', 0 ),
-		'aw_rel_org'      => array( array( 'aw_news', 'aw_legal', 'post', 'aw_press', 'aw_campaign' ), 'aw_listing', 'Organisations featured', 'Featured in', 0 ), // "Featured in" on the organisation's page (featured.php)
-		'aw_organiser'    => array( array( 'aw_campaign' ), 'aw_listing', 'Organiser', 'Campaigns organised', 1, array(), true ), // older key: a campaign's organiser is aw_organisation, this is read when that is empty
-		'aw_participant'  => array( array( 'aw_campaign' ), 'aw_listing', 'Participating organisations', 'Campaigns joined', 0, array(), true ), // older key: partners are edited in the Organisations box (aw_campaign_partners); rows here are still read
-		'aw_organisation' => array( array( 'aw_opportunity', 'aw_campaign' ), 'aw_listing', 'Organisation', 'Opportunities', 1, array( 'aw_campaign' => array( 'Organiser', 'Campaigns organised' ) ) ),
+		'aw_rel_org'      => array( array( 'aw_news', 'aw_legal', 'post', 'aw_press', 'aw_campaign' ), 'directoryweb_listing', 'Organisations featured', 'Featured in', 0 ), // "Featured in" on the organisation's page (featured.php)
+		'aw_organiser'    => array( array( 'aw_campaign' ), 'directoryweb_listing', 'Organiser', 'Campaigns organised', 1, array(), true ), // older key: a campaign's organiser is aw_organisation, this is read when that is empty
+		'aw_participant'  => array( array( 'aw_campaign' ), 'directoryweb_listing', 'Participating organisations', 'Campaigns joined', 0, array(), true ), // older key: partners are edited in the Organisations box (aw_campaign_partners); rows here are still read
+		'aw_organisation' => array( array( 'aw_opportunity', 'aw_campaign' ), 'directoryweb_listing', 'Organisation', 'Opportunities', 1, array( 'aw_campaign' => array( 'Organiser', 'Campaigns organised' ) ) ),
 		'aw_rel_resource' => array( array( 'post' ), 'aw_legal', 'Library items (templates, documents)', 'Guides using this', 0 ),
 		'aw_rel_guide'    => array( array( 'post', 'aw_news' ), 'post', 'Guides on this (shown at the end of the page)', 'Linked from (research)', 0, array( 'aw_news' => array( 'Guides on this (shown at the end of the page)', 'Linked from (news)' ) ) ), // e.g. dog-bite studies → the dog-bite guide (owner, 22 Oct 2026); News items too (owner, 10 Nov 2026)
 	);
@@ -87,11 +87,11 @@ add_action(
 
 /** ID of the private "Animal Writes" listing, created on first use. */
 function aw_internal_org_id() {
-	$ids = get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'any', 'meta_key' => 'aw_internal', 'meta_value' => '1', 'fields' => 'ids', 'numberposts' => 1 ) ); // phpcs:ignore
+	$ids = get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'any', 'meta_key' => 'aw_internal', 'meta_value' => '1', 'fields' => 'ids', 'numberposts' => 1 ) ); // phpcs:ignore
 	if ( $ids ) {
 		return (int) $ids[0];
 	}
-	$id = wp_insert_post( array( 'post_type' => 'aw_listing', 'post_status' => 'private', 'post_title' => 'Animal Writes' ) );
+	$id = wp_insert_post( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'private', 'post_title' => 'Animal Writes' ) );
 	if ( $id && ! is_wp_error( $id ) ) {
 		update_post_meta( $id, 'aw_internal', '1' );
 		return (int) $id;
@@ -107,7 +107,7 @@ add_action(
 			return;
 		}
 		$types = (array) $q->get( 'post_type' );
-		if ( in_array( 'aw_listing', $types, true ) || $q->is_search() ) {
+		if ( in_array( 'directoryweb_listing', $types, true ) || $q->is_search() ) {
 			$id = (int) get_option( 'aw_internal_org' ); // set when the model is seeded; never created here (this runs inside queries)
 			if ( $id ) {
 				$q->set( 'post__not_in', array_merge( (array) $q->get( 'post__not_in' ), array( $id ) ) );

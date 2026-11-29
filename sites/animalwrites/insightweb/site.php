@@ -27,7 +27,7 @@ add_filter(
 		'library'     => 'aw_legal',
 		'campaign'    => 'aw_campaign',
 		'opportunity' => 'aw_opportunity',
-		'listing'     => 'aw_listing',
+		'listing'     => 'directoryweb_listing',
 	)
 );
 

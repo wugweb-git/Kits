@@ -45,7 +45,8 @@ function directoryweb_gov_value_official( $id, $enrich_field ) {
 }
 
 /** The listing fields whose change can change Verified. */
-const AW_GOV_WATCH = array( 'aw_awbi_code', 'aw_awbi_dropped', 'aw_awbi_list_on', 'directoryweb_data_sources', 'aw_source_name', 'aw_source_date', 'aw_registration', 'aw_reg_12a', 'aw_reg_80g', 'aw_fcra', 'aw_darpan_id' );
+// The key as it is stored: DirectoryWeb's own fields are stored under directoryweb_ (awbi_*, reg_12a, reg_80g, darpan_id), the site's under aw_ (see includes/stored-keys.php).
+const AW_GOV_WATCH = array( 'directoryweb_awbi_code', 'directoryweb_awbi_dropped', 'directoryweb_awbi_list_on', 'aw_data_sources', 'directoryweb_data_sources', 'aw_source_name', 'aw_source_date', 'aw_registration', 'directoryweb_reg_12a', 'directoryweb_reg_80g', 'aw_fcra', 'directoryweb_darpan_id' );
 
 /**
  * The government documents behind a listing: source slug => the document's date (Y-m-d, or '' when unknown).
@@ -82,19 +83,19 @@ function directoryweb_gov_verification( $id ) {
  * @return array the sources (empty: not Verified)
  */
 function directoryweb_gov_verified_sync( $id, $dry = false ) {
-	$docs = 'aw_listing' === get_post_type( $id ) ? directoryweb_gov_verification( $id ) : array();
+	$docs = 'directoryweb_listing' === get_post_type( $id ) ? directoryweb_gov_verification( $id ) : array();
 	if ( $dry ) {
 		return $docs;
 	}
-	$was = (string) get_post_meta( $id, 'aw_gov_verified_on', true );
+	$was = (string) get_post_meta( $id, 'directoryweb_gov_verified_on', true );
 	$on  = $docs ? max( array_map( fn( $d ) => '' !== $d ? $d : '0000-00-00', $docs ) ) : '';
 	$on  = '0000-00-00' === $on ? ( '' !== $was ? $was : wp_date( 'Y-m-d' ) ) : $on; // no date on the document: the day it was first given, kept on later checks
 	if ( $docs ) {
-		update_post_meta( $id, 'aw_gov_verified_on', $on );
-		update_post_meta( $id, 'aw_gov_verified_by', implode( ',', array_keys( $docs ) ) );
+		update_post_meta( $id, 'directoryweb_gov_verified_on', $on );
+		update_post_meta( $id, 'directoryweb_gov_verified_by', implode( ',', array_keys( $docs ) ) );
 	} else {
-		delete_post_meta( $id, 'aw_gov_verified_on' );
-		delete_post_meta( $id, 'aw_gov_verified_by' );
+		delete_post_meta( $id, 'directoryweb_gov_verified_on' );
+		delete_post_meta( $id, 'directoryweb_gov_verified_by' );
 	}
 	if ( $was !== $on ) {
 		delete_transient( 'aw_gov_verified_count' );
@@ -105,7 +106,7 @@ function directoryweb_gov_verified_sync( $id, $dry = false ) {
 
 // Kept in step: a change to an AWBI, import or registration field of a listing re-checks it once, at the end of the request.
 $aw_gov_touch = function ( $meta_id, $post_id, $key ) {
-	if ( in_array( $key, AW_GOV_WATCH, true ) && 'aw_listing' === get_post_type( $post_id ) ) {
+	if ( in_array( $key, AW_GOV_WATCH, true ) && 'directoryweb_listing' === get_post_type( $post_id ) ) {
 		$GLOBALS['aw_gov_pending'][ (int) $post_id ] = true;
 	}
 };
@@ -128,7 +129,7 @@ add_action(
 add_action(
 	'transition_post_status',
 	function ( $new, $old, $post ) {
-		if ( $new !== $old && 'aw_listing' === $post->post_type ) {
+		if ( $new !== $old && 'directoryweb_listing' === $post->post_type ) {
 			delete_transient( 'aw_gov_verified_count' );
 		}
 	},
@@ -141,8 +142,8 @@ function directoryweb_gov_verified_count() {
 	$n = get_transient( 'aw_gov_verified_count' );
 	if ( false === $n ) {
 		global $wpdb;
-		$n = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'aw_gov_verified_on' WHERE p.post_type = 'aw_listing' AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$n -= count( array_filter( function_exists( 'directoryweb_preview_only_ids' ) ? (array) directoryweb_preview_only_ids() : array(), fn( $p ) => 'aw_listing' === get_post_type( $p ) && 'publish' === get_post_status( $p ) && '' !== (string) get_post_meta( $p, 'aw_gov_verified_on', true ) ) ); // as for Claimed: preview-only listings do not count
+		$n = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'directoryweb_gov_verified_on' WHERE p.post_type = 'directoryweb_listing' AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$n -= count( array_filter( function_exists( 'directoryweb_preview_only_ids' ) ? (array) directoryweb_preview_only_ids() : array(), fn( $p ) => 'directoryweb_listing' === get_post_type( $p ) && 'publish' === get_post_status( $p ) && '' !== (string) get_post_meta( $p, 'directoryweb_gov_verified_on', true ) ) ); // as for Claimed: preview-only listings do not count
 		set_transient( 'aw_gov_verified_count', $n, HOUR_IN_SECONDS );
 	}
 	return (int) $n;
@@ -155,7 +156,7 @@ function directoryweb_gov_verified_mark() {
 
 /** "Verified on {date}" for the profile's meta row, or ''. */
 function directoryweb_gov_verified_line( $id ) {
-	$on = (string) get_post_meta( $id, 'aw_gov_verified_on', true );
+	$on = (string) get_post_meta( $id, 'directoryweb_gov_verified_on', true );
 	if ( '' === $on ) {
 		return '';
 	}
@@ -168,7 +169,7 @@ add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
-		if ( ! $id || 'aw_listing' !== get_post_type( $id ) || '' === (string) get_post_meta( $id, 'aw_gov_verified_on', true ) ) {
+		if ( ! $id || 'directoryweb_listing' !== get_post_type( $id ) || '' === (string) get_post_meta( $id, 'directoryweb_gov_verified_on', true ) ) {
 			return $html;
 		}
 		if ( function_exists( 'directoryweb_listing_here' ) && directoryweb_listing_here( $id ) && 1 === (int) ( $block['attrs']['level'] ?? 2 ) ) {
@@ -200,7 +201,7 @@ function directoryweb_gov_state_lines( $id ) {
 	$verified = wp_strip_all_tags( directoryweb_gov_verified_line( $id ) ); // Verified on {date}
 	if ( '' !== $verified ) {
 		$lines[] = $verified;
-		foreach ( array_filter( explode( ',', $m( 'aw_gov_verified_by' ) ) ) as $slug ) {
+		foreach ( array_filter( explode( ',', $m( 'directoryweb_gov_verified_by' ) ) ) as $slug ) {
 			$lines[] = $srcs[ $slug ] ?? ( directoryweb_data_sources()[ $slug ][1] ?? $slug );
 		}
 	}
@@ -223,7 +224,7 @@ add_action(
 	'acf/render_field/key=field_aw_listing_msg_gov_state',
 	function () {
 		$post  = get_post();
-		$lines = $post && 'aw_listing' === $post->post_type ? directoryweb_gov_state_lines( $post->ID ) : array();
+		$lines = $post && 'directoryweb_listing' === $post->post_type ? directoryweb_gov_state_lines( $post->ID ) : array();
 		if ( $lines ) {
 			echo '<ul><li>' . implode( '</li><li>', array_map( 'esc_html', $lines ) ) . '</li></ul>';
 		}
@@ -238,8 +239,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 		function ( $args, $assoc ) {
 			if ( ! empty( $assoc['off'] ) ) {
 				delete_option( 'aw_gov_verified_live' );
-				delete_post_meta_by_key( 'aw_gov_verified_on' );
-				delete_post_meta_by_key( 'aw_gov_verified_by' );
+				delete_post_meta_by_key( 'directoryweb_gov_verified_on' );
+				delete_post_meta_by_key( 'directoryweb_gov_verified_by' );
 				delete_transient( 'aw_gov_verified_count' );
 				delete_transient( 'aw_dir_points' );
 				WP_CLI::success( 'Verified is off; removed from every listing.' );
@@ -249,7 +250,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			if ( ! $dry ) {
 				update_option( 'aw_gov_verified_live', 1, false );
 			}
-			$ids = get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids' ) );
+			$ids = get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids' ) );
 			update_meta_cache( 'post', $ids );
 			$by  = array();
 			$yes = 0;

@@ -40,7 +40,7 @@ function kits_report_reasons() {
 const KITS_REPORT_OLD_REASONS = array( 'contact' => 'Phone, email or website is wrong', 'location' => 'Location is wrong' );
 
 /** Item types a report can be about: post type => Type column. */
-const KITS_REPORT_TYPES = array( 'aw_listing' => 'Listing', 'aw_news' => 'News', 'aw_legal' => 'Library', 'post' => 'Resource' );
+const KITS_REPORT_TYPES = array( 'directoryweb_listing' => 'Listing', 'aw_news' => 'News', 'aw_legal' => 'Library', 'post' => 'Resource' );
 
 /** Statuses: New → Fixed / No change ("resolved" from before 21 Oct 2026 shows as Fixed). */
 const KITS_REPORT_STATUSES = array( 'new' => 'New', 'fixed' => 'Fixed', 'no_change' => 'No change' );
@@ -113,7 +113,7 @@ add_filter(
 /** The report form (S7.3), the Fluent Forms form. $item: the item it is about, or null (then it asks for the page link). */
 function kits_report_form( $item, $reason = '' ) {
 	$reason = isset( kits_report_reasons()[ $reason ] ) ? $reason : '';
-	return kits_ff_form( 'report', array( 'item' => $item, 'listing' => $item && 'aw_listing' === $item->post_type ? $item : null, 'reason' => $reason ) );
+	return kits_ff_form( 'report', array( 'item' => $item, 'listing' => $item && 'directoryweb_listing' === $item->post_type ? $item : null, 'reason' => $reason ) );
 }
 
 /** Back-compat: [aw_report_box] prints the report form of the current item. */

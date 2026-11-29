@@ -25,7 +25,7 @@ function directoryweb_local_card( $head, $line, $actions ) {
 add_filter(
 	'render_block_core/query',
 	function ( $html, $block ) {
-		if ( 'aw_listing' !== ( $block['attrs']['query']['postType'] ?? '' ) || ! function_exists( 'directoryweb_is_directory_view' ) || ! directoryweb_is_directory_view() ) {
+		if ( 'directoryweb_listing' !== ( $block['attrs']['query']['postType'] ?? '' ) || ! function_exists( 'directoryweb_is_directory_view' ) || ! directoryweb_is_directory_view() ) {
 			return $html;
 		}
 		$d = directoryweb_dir_place( (string) get_query_var( 'aw_place' ) );

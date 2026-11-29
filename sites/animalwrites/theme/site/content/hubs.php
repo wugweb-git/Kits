@@ -27,7 +27,7 @@ const AW_HUBS = array(
 	'aw_legal'       => array( 'library', 103, 20, 'Library list' ),
 	'aw_opportunity' => array( 'opportunities', 104, 24, 'Opportunities list' ),
 	'aw_campaign'    => array( 'campaigns', 105, 20, 'Campaigns list' ),
-	'aw_listing'     => array( 'directory', 106, 24, 'Directory list' ),
+	'directoryweb_listing'     => array( 'directory', 106, 24, 'Directory list' ),
 	'aw_press'       => array( 'press-coverage', 107, 100, 'Press list' ), // was /media/ until 18 Oct 2026 (301 kept)
 );
 
@@ -93,7 +93,7 @@ add_action(
 	function () {
 		foreach ( AW_HUBS as $type => $h ) {
 			add_rewrite_rule( '^' . $h[0] . '/page/([0-9]+)/?$', 'index.php?pagename=' . $h[0] . '&paged=$matches[1]', 'top' );
-			if ( 'aw_press' !== $type && 'aw_listing' !== $type ) {
+			if ( 'aw_press' !== $type && 'directoryweb_listing' !== $type ) {
 				// Feeds stay where they were.
 				add_rewrite_rule( '^' . $h[0] . '/feed/?$', 'index.php?post_type=' . $type . '&feed=rss2', 'top' );
 			}
@@ -217,7 +217,7 @@ function aw_hub_query_vars( $type, $page = 1 ) {
 		if ( $aw1 && $page instanceof WP_Post && false !== strpos( (string) $page->post_content, 'animal-writes/aw1-story' ) ) {
 			$v['post__not_in'] = array( $aw1->ID );
 		}
-	} elseif ( 'aw_listing' === $type ) {
+	} elseif ( 'directoryweb_listing' === $type ) {
 		$v = aw_directory_query_vars( $v );
 	} elseif ( 'aw_press' === $type ) {
 		// Newest first, undated last.
@@ -460,7 +460,7 @@ function aw_hub_item( $type ) {
 <!-- wp:post-date {"className":"aw-story-meta"} /--></div>
 <!-- /wp:group --></article>
 <!-- /wp:group -->';
-		case 'aw_listing':
+		case 'directoryweb_listing':
 			return '<!-- wp:group {"tagName":"article","className":"aw-org","layout":{"type":"default"}} -->
 <article class="wp-block-group aw-org"><!-- wp:animal-writes/org-mark /-->
 
@@ -490,7 +490,7 @@ function aw_hub_empty( $type ) {
 		'post'           => '<p>No guides match this filter yet.</p>',
 		'aw_opportunity' => '<p>No open opportunities of this kind right now.</p>',
 		'aw_campaign'    => '',
-		'aw_listing'     => '<p>No organisations match. Try another district, or clear the filters.</p><p><a class="kit-btn kit-btn--secondary" href="/directory/">Clear filters</a></p>',
+		'directoryweb_listing'     => '<p>No organisations match. Try another district, or clear the filters.</p><p><a class="kit-btn kit-btn--secondary" href="/directory/">Clear filters</a></p>',
 		'aw_press'       => '<p><strong>No coverage yet.</strong></p><p>Written about Animal Writes? <a href="/contact/?about=general">Send us the link.</a></p>',
 	);
 	return $t[ $type ] ? '<!-- wp:query-no-results -->
@@ -503,7 +503,7 @@ function aw_hub_empty( $type ) {
 /** The list section (saved as a synced pattern). */
 function aw_hub_list( $type ) {
 	$h     = AW_HUBS[ $type ];
-	$lists = array( 'aw_news' => 'aw-news-list', 'aw_legal' => 'aw-cases', 'post' => 'kit-tasks aw-tasks', 'aw_opportunity' => 'aw-opps', 'aw_campaign' => 'aw-news-grid', 'aw_listing' => 'aw-orgs', 'aw_press' => 'aw-news-grid' );
+	$lists = array( 'aw_news' => 'aw-news-list', 'aw_legal' => 'aw-cases', 'post' => 'kit-tasks aw-tasks', 'aw_opportunity' => 'aw-opps', 'aw_campaign' => 'aw-news-grid', 'directoryweb_listing' => 'aw-orgs', 'aw_press' => 'aw-news-grid' );
 	$cls   = 'aw-hub-list aw-hub-' . $h[0] . ( 'aw_campaign' === $type ? ' aw-camp-more aw-hide-empty' : '' );
 	$head  = 'aw_campaign' === $type ? '<!-- wp:heading -->
 <h2 class="wp-block-heading">More campaigns for animals</h2>
@@ -513,7 +513,7 @@ function aw_hub_list( $type ) {
 <h2 class="wp-block-heading screen-reader-text">Latest press coverage</h2>
 <!-- /wp:heading -->
 
-' : ( 'aw_listing' === $type ? '<!-- wp:animal-writes/result-head /-->
+' : ( 'directoryweb_listing' === $type ? '<!-- wp:animal-writes/result-head /-->
 
 ' : '' ) );
 	$pager = in_array( $type, array( 'aw_press', 'aw_campaign' ), true ) ? '' : '
@@ -546,7 +546,7 @@ function aw_hub_after( $type ) {
 <section class="aw-camp-next"><div><h2>Bring a campaign to Animal Writes</h2><p>Running a letter drive, petition or day of action for animals? Tell us and we will help you plan, publish and count it.</p></div><a class="kit-btn" href="/contact/">Talk to us</a></section>
 <!-- /wp:html -->';
 	}
-	if ( 'aw_listing' === $type ) {
+	if ( 'directoryweb_listing' === $type ) {
 		return '<!-- wp:animal-writes/browse-states /-->';
 	}
 	return '';
@@ -575,7 +575,7 @@ add_action(
 		if ( AW_HUBS_VERSION === get_option( 'aw_hubs_version' ) || ! did_action( 'init' ) ) {
 			return;
 		}
-		$titles = array( 'aw_news' => 'News', 'post' => 'Resources', 'aw_legal' => 'Library', 'aw_opportunity' => 'Opportunities', 'aw_campaign' => 'Campaigns', 'aw_listing' => 'Directory', 'aw_press' => 'Media & PR' );
+		$titles = array( 'aw_news' => 'News', 'post' => 'Resources', 'aw_legal' => 'Library', 'aw_opportunity' => 'Opportunities', 'aw_campaign' => 'Campaigns', 'directoryweb_listing' => 'Directory', 'aw_press' => 'Media & PR' );
 		$made   = (array) get_option( 'aw_hub_pages', array() );
 		$hashes = (array) get_option( 'aw_hub_hashes', array() );
 		foreach ( AW_HUBS as $type => $h ) {
@@ -658,7 +658,7 @@ add_filter(
 		}
 		$done  = true;
 		$type  = '' !== $type ? $type : ( is_tag() && function_exists( 'aw_tag_section' ) ? ( aw_tag_section( (string) get_queried_object()->slug ) ?: 'aw_news' ) : 'aw_news' );
-		$label = array( 'aw_news' => 'News stories', 'aw_legal' => 'Library documents', 'post' => 'Resources', 'aw_opportunity' => 'Opportunities', 'aw_listing' => 'Organisations', 'aw_campaign' => 'Campaigns', 'aw_press' => 'Press coverage' );
+		$label = array( 'aw_news' => 'News stories', 'aw_legal' => 'Library documents', 'post' => 'Resources', 'aw_opportunity' => 'Opportunities', 'directoryweb_listing' => 'Organisations', 'aw_campaign' => 'Campaigns', 'aw_press' => 'Press coverage' );
 		return '<h2 class="screen-reader-text">' . esc_html( $label[ $type ] ?? 'Items' ) . '</h2>' . $html;
 	},
 	10,

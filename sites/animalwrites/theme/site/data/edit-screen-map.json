@@ -186,7 +186,7 @@
 			"types": [
 				"post",
 				"aw_legal",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "live",
 			"notes": "Read-only list of items that point here; stores nothing. Collapsed by default (core/edit-screens.php, aw_edit_screen_collapsed_boxes)."
@@ -205,7 +205,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "live"
 		},
@@ -217,7 +217,7 @@
 			"file": "directoryweb/org-people.php (aw_org_people_box)",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "live",
 			"notes": "Read-only list of FluentCRM contacts for this listing; needs edit_aw_volunteers."
@@ -268,7 +268,7 @@
 			"file": "directoryweb/listing-profile.php (aw_listing_details_box)",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "fallback",
 			"notes": "Only when SCF is off."
@@ -445,7 +445,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing.json",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf"
 		},
@@ -457,7 +457,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_address.json; directoryweb/places-admin.php (aw_place_box)",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf",
 			"notes": "PIN code, State, District and Town are drawn at the top by a message field (acf/render_field); their own nonce and save (directoryweb/places-admin.php)."
@@ -470,7 +470,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_hours.json",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf"
 		},
@@ -482,7 +482,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_registrations.json",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf"
 		},
@@ -494,7 +494,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_about.json",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf"
 		},
@@ -506,7 +506,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_online.json",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf"
 		},
@@ -518,7 +518,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_photos.json",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf",
 			"notes": "The logo is the Featured image (a message field says so)."
@@ -531,7 +531,7 @@
 			"file": "directoryweb/acf-json/group_aw_listing_claimed.json; src/enrichment-admin.php (aw_enrich_prov_box); directoryweb/gov-verified.php (aw_gov_state_lines)",
 			"screen": "post",
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "scf",
 			"notes": "Ends with two message fields (acf/render_field): \"Where these details come from\", the per-field sources, mostly read-only, and the Identity unresolved tick; then \"From government records\", the Verified state and the AWBI and NGO Darpan records it is worked out from, as text (nothing saved)."
@@ -550,7 +550,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "edit-screen-only",
 			"notes": "Sidebar in the block editor, a box on News (classic editor)."
@@ -618,7 +618,7 @@
 				"page",
 				"aw_legal",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "edit-screen-only",
 			"notes": "JavaScript sidebar panel in the block editor, not a box; listed from the map. It edits the rank_math_* keys listed under the box \"Rank Math SEO\" (rank_math_metabox)."
@@ -649,7 +649,7 @@
 				"page",
 				"aw_legal",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"runtime": "edit-screen-only",
 			"notes": "JavaScript sidebar panel in the block editor, not a box; listed from the map. A binding is saved in the block itself (post content), not as a meta key."
@@ -3483,7 +3483,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -3538,7 +3538,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -3588,7 +3588,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -3628,7 +3628,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -3663,7 +3663,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -3689,7 +3689,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -3997,7 +3997,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing",
+				"directoryweb_listing",
 				"category",
 				"post_tag"
 			],
@@ -4133,7 +4133,7 @@
 				"aw_news",
 				"aw_legal",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -4194,7 +4194,7 @@
 				"aw_news",
 				"aw_legal",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -4245,7 +4245,7 @@
 				"aw_news",
 				"aw_legal",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -4675,7 +4675,7 @@
 			],
 			"types": [
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5146,7 +5146,7 @@
 				"acf-group_aw_listing"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5174,7 +5174,7 @@
 				"acf-group_aw_listing"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5207,7 +5207,7 @@
 				"acf-group_aw_listing_address"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5235,7 +5235,7 @@
 				"acf-group_aw_listing_address"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5268,7 +5268,7 @@
 				"acf-group_aw_listing_address"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5296,7 +5296,7 @@
 				"acf-group_aw_listing_address"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5319,7 +5319,7 @@
 				"acf-group_aw_listing_address"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5342,7 +5342,7 @@
 				"acf-group_aw_listing_address"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5365,7 +5365,7 @@
 				"acf-group_aw_listing_hours"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5393,7 +5393,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5426,7 +5426,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5459,7 +5459,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5492,7 +5492,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5525,7 +5525,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5558,7 +5558,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5581,7 +5581,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5599,7 +5599,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5620,7 +5620,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5641,7 +5641,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5662,7 +5662,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5698,7 +5698,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5726,7 +5726,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5747,7 +5747,7 @@
 				"acf-group_aw_listing_registrations"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5768,7 +5768,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5786,7 +5786,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5809,7 +5809,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5832,7 +5832,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5855,7 +5855,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5878,7 +5878,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5911,7 +5911,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5929,7 +5929,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5947,7 +5947,7 @@
 				"acf-group_aw_listing_about"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5970,7 +5970,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -5998,7 +5998,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6026,7 +6026,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6054,7 +6054,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6082,7 +6082,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6110,7 +6110,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6128,7 +6128,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6151,7 +6151,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6174,7 +6174,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6192,7 +6192,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6213,7 +6213,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6231,7 +6231,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6254,7 +6254,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6277,7 +6277,7 @@
 				"acf-group_aw_listing_online"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6300,7 +6300,7 @@
 				"acf-group_aw_listing_photos"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6331,7 +6331,7 @@
 				"acf-group_aw_listing_photos"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6359,7 +6359,7 @@
 				"acf-group_aw_listing_photos"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6382,7 +6382,7 @@
 				"acf-group_aw_listing_photos"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6403,7 +6403,7 @@
 				"acf-group_aw_listing_photos"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6424,7 +6424,7 @@
 				"acf-group_aw_listing_photos"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6442,7 +6442,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6473,7 +6473,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6491,7 +6491,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6514,7 +6514,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6532,7 +6532,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6550,7 +6550,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6574,7 +6574,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6621,7 +6621,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6653,7 +6653,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6680,7 +6680,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6717,7 +6717,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -6744,7 +6744,7 @@
 				"acf-group_aw_listing_claimed"
 			],
 			"types": [
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7449,7 +7449,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7478,7 +7478,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7507,7 +7507,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7531,7 +7531,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7555,7 +7555,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7579,7 +7579,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7603,7 +7603,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7627,7 +7627,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7651,7 +7651,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7675,7 +7675,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7699,7 +7699,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7723,7 +7723,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{
@@ -7747,7 +7747,7 @@
 				"aw_legal",
 				"aw_campaign",
 				"aw_opportunity",
-				"aw_listing"
+				"directoryweb_listing"
 			],
 			"uses": [
 				{

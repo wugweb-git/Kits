@@ -27,7 +27,7 @@ function aw_post_types() {
 		'post'           => array( 'Resource', 'Resources', 'resources', array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'revisions' ) ),
 		'aw_campaign'    => array( 'Campaign', 'Campaign Hub', 'campaigns', array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'revisions' ) ),
 		'aw_opportunity' => array( 'Opportunity', 'Opportunities', 'opportunities', array( 'title', 'editor', 'excerpt', 'custom-fields', 'revisions' ) ),
-		'aw_listing'     => array( 'Listing', 'Directory', 'directory', array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'revisions' ) ),
+		'directoryweb_listing'     => array( 'Listing', 'Directory', 'directory', array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'revisions' ) ),
 	);
 }
 
@@ -90,7 +90,7 @@ function aw_content_type_args( string $type ): array {
 	list( $singular, $plural, $slug, $supports ) = $def;
 
 	$rewrite = array( 'slug' => $slug, 'with_front' => false );
-	if ( 'aw_listing' === $type ) {
+	if ( 'directoryweb_listing' === $type ) {
 		// Singles live under /directory/org/ so /directory/{city}/{type}/ stays free.
 		$rewrite['slug'] = 'directory/org';
 	}
@@ -102,7 +102,7 @@ function aw_content_type_args( string $type ): array {
 		'has_archive'  => $slug,
 		'rewrite'      => $rewrite,
 		'supports'     => $supports,
-		'menu_icon'    => array( 'aw_listing' => 'dashicons-location', 'aw_news' => 'dashicons-media-text', 'post' => 'dashicons-book', 'aw_legal' => 'dashicons-bank', 'aw_opportunity' => 'dashicons-businessperson', 'aw_campaign' => 'dashicons-flag' )[ $type ] ?? 'dashicons-pets', // one icon each
+		'menu_icon'    => array( 'directoryweb_listing' => 'dashicons-location', 'aw_news' => 'dashicons-media-text', 'post' => 'dashicons-book', 'aw_legal' => 'dashicons-bank', 'aw_opportunity' => 'dashicons-businessperson', 'aw_campaign' => 'dashicons-flag' )[ $type ] ?? 'dashicons-pets', // one icon each
 	);
 }
 
@@ -114,7 +114,7 @@ function aw_register_content_types() {
 		if ( 'post' === $type ) {
 			continue; // built in; relabelled by aw_resources_post_args()
 		}
-		if ( 'aw_listing' === $type && defined( 'DIRECTORYWEB_LOADED' ) ) {
+		if ( 'directoryweb_listing' === $type && defined( 'DIRECTORYWEB_LOADED' ) ) {
 			continue; // DirectoryWeb registers the listing type itself (directoryweb.php), with these same arguments
 		}
 		register_post_type( $type, aw_content_type_args( $type ) );
@@ -124,7 +124,7 @@ function aw_register_content_types() {
 
 	// Categories are WordPress's own (owner, 15 Oct 2026): the core category, on every section, at /category/{slug}/.
 	foreach ( $all as $type ) {
-		if ( 'aw_listing' === $type && defined( 'DIRECTORYWEB_LOADED' ) ) {
+		if ( 'directoryweb_listing' === $type && defined( 'DIRECTORYWEB_LOADED' ) ) {
 			continue; // attached by DirectoryWeb right after it registers the type
 		}
 		register_taxonomy_for_object_type( 'category', $type );

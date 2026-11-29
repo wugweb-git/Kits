@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<!-- wp:query {"queryId":106,"query":{"perPage":24,"pages":0,"offset":0,"postType":"aw_listing","order":"desc","orderBy":"date","inherit":false},"namespace":"animal-writes/hub","className":"aw-hub-list aw-hub-directory","layout":{"type":"default"}} -->
+<!-- wp:query {"queryId":106,"query":{"perPage":24,"pages":0,"offset":0,"postType":"directoryweb_listing","order":"desc","orderBy":"date","inherit":false},"namespace":"animal-writes/hub","className":"aw-hub-list aw-hub-directory","layout":{"type":"default"}} -->
 <div class="wp-block-query aw-hub-list aw-hub-directory"><!-- wp:animal-writes/result-head /-->
 
 <!-- wp:post-template {"className":"aw-orgs","layout":{"type":"default"}} -->

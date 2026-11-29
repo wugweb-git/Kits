@@ -4,7 +4,7 @@
  * and Services are tags (post_tag) on every section, at /tag/{slug}/, filtered on the hubs by ?tag=.
  *
  * Which tags (and categories) a section uses is a Sourcing setting (Sourcing → Sections), not a WordPress
- * list: aw_section_tags( 'aw_listing' ) are the Directory's tags, and so on. Listing types are the Directory's tags
+ * list: aw_section_tags( 'directoryweb_listing' ) are the Directory's tags, and so on. Listing types are the Directory's tags
  * that are not services.
  *
  * Old addresses keep working with one 301: /directory-type/{slug}/ and /opportunity-type/{slug}/ → /tag/{slug}/;
@@ -110,7 +110,7 @@ function aw_service_slugs() {
 
 /** Listing-type slugs: the Directory's tags that are not services. */
 function aw_listing_type_slugs() {
-	return array_values( array_diff( aw_section_tags( 'aw_listing' ), aw_service_slugs() ) );
+	return array_values( array_diff( aw_section_tags( 'directoryweb_listing' ), aw_service_slugs() ) );
 }
 
 /** The section a tag belongs to (the first that uses it), or ''. */
@@ -229,7 +229,7 @@ add_filter(
 		$id    = (int) ( $instance->context['postId'] ?? get_the_ID() );
 		$terms = get_the_terms( $id, 'post_tag' );
 		foreach ( ( $terms && ! is_wp_error( $terms ) ) ? $terms : array() as $t ) {
-			if ( 'aw_listing' === get_post_type( $id ) && in_array( $t->slug, aw_service_slugs(), true ) ) { // services are listed with the details, not under the name
+			if ( 'directoryweb_listing' === get_post_type( $id ) && in_array( $t->slug, aw_service_slugs(), true ) ) { // services are listed with the details, not under the name
 				$html = preg_replace( '#(<span class="wp-block-post-terms__separator">[^<]*</span>)?<a\b[^>]*>' . preg_quote( esc_html( $t->name ), '#' ) . '</a>#u', '', $html, 1 );
 				continue;
 			}
@@ -249,7 +249,7 @@ add_filter(
 	'render_block_core/post-date',
 	function ( $html, $block, $instance ) {
 		$id = (int) ( $instance->context['postId'] ?? 0 );
-		return ( $id && ! is_singular() && 'aw_listing' === get_post_type( $id ) ) ? '' : $html;
+		return ( $id && ! is_singular() && 'directoryweb_listing' === get_post_type( $id ) ) ? '' : $html;
 	},
 	20,
 	3

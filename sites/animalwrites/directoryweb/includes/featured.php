@@ -39,7 +39,7 @@ function directoryweb_featured_names() {
 		return $names;
 	}
 	global $wpdb;
-	$rows  = $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'aw_listing' AND post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows  = $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'directoryweb_listing' AND post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$count = array();
 	$by    = array();
 	foreach ( $rows as $r ) {
@@ -69,7 +69,7 @@ function directoryweb_featured_names() {
 	set_transient( 'aw_featured_names', $names, DAY_IN_SECONDS );
 	return $names;
 }
-add_action( 'save_post_aw_listing', fn() => function_exists( 'directoryweb_featured_flush' ) ? directoryweb_featured_flush() : delete_transient( 'aw_featured_names' ) );
+add_action( 'save_post_directoryweb_listing', fn() => function_exists( 'directoryweb_featured_flush' ) ? directoryweb_featured_flush() : delete_transient( 'aw_featured_names' ) );
 
 /** Text for matching: lower case, letters, digits and & only, single spaces, padded with a space each side. */
 function directoryweb_featured_norm( $s ) {
@@ -113,7 +113,7 @@ function directoryweb_featured_shared() {
 	global $wpdb;
 	$distinct = directoryweb_featured_names();
 	$shared   = array();
-	foreach ( $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'aw_listing' AND post_status = 'publish'" ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( $wpdb->get_results( "SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'directoryweb_listing' AND post_status = 'publish'" ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$n = directoryweb_featured_title_key( $r->post_title );
 		if ( '' === $n || isset( $distinct[ $n ] ) || str_word_count( $n ) < 2 || in_array( (int) $r->ID, function_exists( 'kits_preview_only_ids' ) ? kits_preview_only_ids() : array(), true ) ) {
 			continue;
@@ -135,7 +135,7 @@ function directoryweb_featured_aliases() {
 	}
 	global $wpdb;
 	$al = array();
-	foreach ( $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = 'aw_aliases' AND m.meta_value <> '' AND p.post_type = 'aw_listing' AND p.post_status = 'publish'" ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = 'aw_aliases' AND m.meta_value <> '' AND p.post_type = 'directoryweb_listing' AND p.post_status = 'publish'" ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( in_array( (int) $r->post_id, function_exists( 'kits_preview_only_ids' ) ? kits_preview_only_ids() : array(), true ) ) {
 			continue;
 		}
@@ -196,8 +196,8 @@ function directoryweb_featured_link_keys() {
 		return $keys;
 	}
 	global $wpdb;
-	$fields = array( 'aw_website', 'aw_instagram', 'aw_facebook', 'aw_x', 'aw_youtube', 'aw_linkedin', 'aw_g_profile' );
-	$rows   = $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key IN ('" . implode( "','", $fields ) . "') AND m.meta_value <> '' AND p.post_type = 'aw_listing' AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB
+	$fields = array( 'directoryweb_website', 'directoryweb_instagram', 'directoryweb_facebook', 'directoryweb_x', 'directoryweb_youtube', 'aw_linkedin', 'directoryweb_g_profile' ); // stored keys: the first five and the Google profile are DirectoryWeb's own, LinkedIn is the site's
+	$rows   = $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key IN ('" . implode( "','", $fields ) . "') AND m.meta_value <> '' AND p.post_type = 'directoryweb_listing' AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB
 	$by     = array();
 	$skip   = function_exists( 'kits_preview_only_ids' ) ? kits_preview_only_ids() : array();
 	foreach ( $rows as $r ) {

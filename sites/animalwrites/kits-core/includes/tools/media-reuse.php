@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Page types the screen may change. */
 function kits_media_reuse_types() {
-	return array( 'aw_news', 'aw_legal', 'aw_listing', 'post' );
+	return array( 'aw_news', 'aw_legal', 'directoryweb_listing', 'post' );
 }
 
 /** Types whose page may show the publisher's image ahead of the cover (media.php). */

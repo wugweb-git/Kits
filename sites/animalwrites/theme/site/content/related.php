@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** How many cards per group. */
-const AW_RELATED_COUNT = array( 'aw_news' => 3, 'aw_legal' => 3, 'post' => 3, 'aw_opportunity' => 3, 'aw_listing' => 6 );
+const AW_RELATED_COUNT = array( 'aw_news' => 3, 'aw_legal' => 3, 'post' => 3, 'aw_opportunity' => 3, 'directoryweb_listing' => 6 );
 
 /** First queryId used by the related lists (the hubs use 101–107). */
 const AW_RELATED_QUERY_ID = 151;
@@ -168,7 +168,7 @@ function aw_related_state_pool( $state ) {
 	}
 	global $wpdb;
 	$slugs = function_exists( 'aw_listing_type_slugs' ) ? aw_listing_type_slugs() : array();
-	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID id, p.post_title title, MIN(CAST(dm.meta_value AS UNSIGNED)) district, GROUP_CONCAT(DISTINCT t.slug) types FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} sm ON sm.post_id = p.ID AND sm.meta_key = 'aw_state_code' AND sm.meta_value = %s LEFT JOIN {$wpdb->postmeta} dm ON dm.post_id = p.ID AND dm.meta_key = 'aw_district_code' LEFT JOIN {$wpdb->term_relationships} rt ON rt.object_id = p.ID LEFT JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = rt.term_taxonomy_id AND tt.taxonomy = 'post_tag' LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN (" . ( $slugs ? implode( ',', array_fill( 0, count( $slugs ), '%s' ) ) : "''" ) . ") WHERE p.post_type = 'aw_listing' AND p.post_status = 'publish' AND p.post_name <> '' GROUP BY p.ID", array_merge( array( (string) (int) $state ), array_values( $slugs ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per listing type
+	$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT p.ID id, p.post_title title, MIN(CAST(dm.meta_value AS UNSIGNED)) district, GROUP_CONCAT(DISTINCT t.slug) types FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} sm ON sm.post_id = p.ID AND sm.meta_key = 'aw_state_code' AND sm.meta_value = %s LEFT JOIN {$wpdb->postmeta} dm ON dm.post_id = p.ID AND dm.meta_key = 'aw_district_code' LEFT JOIN {$wpdb->term_relationships} rt ON rt.object_id = p.ID LEFT JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = rt.term_taxonomy_id AND tt.taxonomy = 'post_tag' LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id AND t.slug IN (" . ( $slugs ? implode( ',', array_fill( 0, count( $slugs ), '%s' ) ) : "''" ) . ") WHERE p.post_type = 'directoryweb_listing' AND p.post_status = 'publish' AND p.post_name <> '' GROUP BY p.ID", array_merge( array( (string) (int) $state ), array_values( $slugs ) ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per listing type
 	$pool  = array();
 	foreach ( $rows as $r ) {
 		$pool[] = array( (int) $r['id'], (int) $r['district'], (string) $r['title'], array_filter( explode( ',', (string) $r['types'] ) ) );
@@ -252,14 +252,14 @@ function aw_related_groups( $id ) {
 			$open     = function_exists( 'aw_open_opportunities_meta_query' ) ? array( 'meta_query' => aw_open_opportunities_meta_query() ) : array(); // phpcs:ignore WordPress.DB.SlowDBQuery
 			$groups[] = array( 'More opportunities', 'aw_opportunity', aw_related_pick( $id, 'aw_opportunity', $c['aw_opportunity'], array(), $open ) );
 			break;
-		case 'aw_listing':
+		case 'directoryweb_listing':
 			$p = function_exists( 'aw_item_place' ) ? aw_item_place( $id ) : null;
 			if ( $p ) {
-				$local    = aw_related_pick( $id, 'aw_listing', $c['aw_listing'], array(), array( 'orderby' => 'title', 'order' => 'ASC', 'posts_per_page' => 300 ), true );
-				$groups[] = array( sprintf( 'More organisations in %s', $p->name ), 'aw_listing', $local );
+				$local    = aw_related_pick( $id, 'directoryweb_listing', $c['directoryweb_listing'], array(), array( 'orderby' => 'title', 'order' => 'ASC', 'posts_per_page' => 300 ), true );
+				$groups[] = array( sprintf( 'More organisations in %s', $p->name ), 'directoryweb_listing', $local );
 				$state    = 'district' === $p->kind ? aw_place_state( $p->state ) : null;
 				if ( $state ) { // too few in the district: fill up from the state
-					$groups[] = array( sprintf( 'More organisations in %s', $state->name ), 'aw_listing', aw_related_state_fill( $id, $p, $c['aw_listing'] - count( $local ), $local ) );
+					$groups[] = array( sprintf( 'More organisations in %s', $state->name ), 'directoryweb_listing', aw_related_state_fill( $id, $p, $c['directoryweb_listing'] - count( $local ), $local ) );
 				}
 				$groups[] = array( sprintf( 'News from %s', $p->name ), 'aw_news', aw_related_pick( $id, 'aw_news', $c['aw_news'], aw_related_back( $id, 'aw_rel_org', 'aw_news' ), array(), true ) );
 			}
@@ -318,7 +318,7 @@ function aw_related_group_html( $head, $type, $ids ) {
 		return '';
 	}
 	$qid   = AW_RELATED_QUERY_ID + ( $n++ );
-	$lists = array( 'aw_news' => 'aw-news-list', 'aw_legal' => 'aw-cases', 'post' => 'kit-tasks aw-tasks', 'aw_opportunity' => 'aw-opps', 'aw_listing' => 'aw-orgs' );
+	$lists = array( 'aw_news' => 'aw-news-list', 'aw_legal' => 'aw-cases', 'post' => 'kit-tasks aw-tasks', 'aw_opportunity' => 'aw-opps', 'directoryweb_listing' => 'aw-orgs' );
 	aw_related_queries( $qid, array_map( 'intval', $ids ) );
 	$item  = str_replace( '"level":2', '"level":3', aw_hub_item( $type ) ); // under the group's h2
 	$block = '<!-- wp:query {"queryId":' . $qid . ',"query":{"perPage":' . count( $ids ) . ',"pages":1,"offset":0,"postType":"' . $type . '","order":"desc","orderBy":"date","inherit":false},"className":"aw-hub-list aw-related-list","layout":{"type":"default"}} -->

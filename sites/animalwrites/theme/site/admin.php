@@ -45,7 +45,7 @@ add_filter( 'kits_admin_read_marks', fn( $marks ) => array_merge( (array) $marks
 add_filter(
 	'kits_admin_content_menus',
 	fn() => array(
-		'edit.php?post_type=aw_listing',
+		'edit.php?post_type=directoryweb_listing',
 		'edit.php?post_type=aw_news',
 		'edit.php',
 		'edit.php?post_type=aw_legal',

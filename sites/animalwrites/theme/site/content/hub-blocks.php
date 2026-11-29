@@ -102,7 +102,7 @@ function aw_block_hub_count( $a ) {
 
 /** "23 stories": the number of items in a hub list with the current filters. */
 function aw_hub_count_label( $type ) {
-	$noun = array( 'post' => array( 'guide', 'guides' ), 'aw_opportunity' => array( 'opportunity', 'opportunities' ), 'aw_campaign' => array( 'campaign', 'campaigns' ), 'aw_legal' => array( 'document', 'documents' ), 'aw_news' => array( 'story', 'stories' ), 'aw_listing' => array( 'organisation', 'organisations' ), 'aw_press' => array( 'item', 'items' ) );
+	$noun = array( 'post' => array( 'guide', 'guides' ), 'aw_opportunity' => array( 'opportunity', 'opportunities' ), 'aw_campaign' => array( 'campaign', 'campaigns' ), 'aw_legal' => array( 'document', 'documents' ), 'aw_news' => array( 'story', 'stories' ), 'directoryweb_listing' => array( 'organisation', 'organisations' ), 'aw_press' => array( 'item', 'items' ) );
 	if ( ! isset( $noun[ $type ] ) ) {
 		return '';
 	}
@@ -124,7 +124,7 @@ add_filter(
 	'render_block_core/query-no-results',
 	function ( $html ) {
 		$type = function_exists( 'aw_hub_type' ) ? aw_hub_type() : '';
-		if ( ! $type || 'aw_listing' === $type || 'aw_campaign' === $type || ! function_exists( 'aw_active_filters' ) || ! aw_active_filters( $type ) ) {
+		if ( ! $type || 'directoryweb_listing' === $type || 'aw_campaign' === $type || ! function_exists( 'aw_active_filters' ) || ! aw_active_filters( $type ) ) {
 			return $html;
 		}
 		$noun = array( 'post' => 'guides', 'aw_opportunity' => 'opportunities', 'aw_legal' => 'documents', 'aw_news' => 'stories', 'aw_press' => 'items' );
@@ -175,7 +175,7 @@ function aw_block_hub_visual( $a ) {
 		return '';
 	}
 	$tiles = '';
-	if ( 'aw_listing' === $type ) { // Directory: the photos of three categories it serves
+	if ( 'directoryweb_listing' === $type ) { // Directory: the photos of three categories it serves
 		foreach ( array( 'veterinary-care', 'community-dogs', 'cattle-gaushalas' ) as $slug ) {
 			$t   = get_term_by( 'slug', $slug, 'category' );
 			$tid = $t && function_exists( 'kits_category_image_id' ) ? (int) kits_category_image_id( $t ) : 0;
@@ -211,10 +211,10 @@ function aw_block_hub_visual( $a ) {
 /** Kits filter bar driving the hub Query Loop through URL query vars; the Directory gets its search bar. */
 function aw_block_list_filters( $a ) {
 	$type = (string) ( $a['postType'] ?? '' );
-	$out  = 'aw_listing' === $type ? aw_directory_filter() : ( function_exists( 'aw_list_filters' ) && isset( AW_LIST_FILTERS[ $type ] ) ? aw_list_filters( $type ) : '' );
+	$out  = 'directoryweb_listing' === $type ? aw_directory_filter() : ( function_exists( 'aw_list_filters' ) && isset( AW_LIST_FILTERS[ $type ] ) ? aw_list_filters( $type ) : '' );
 	if ( function_exists( 'aw_list_page' ) && ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) && aw_list_page( $type, false ) ) { // list pages: filters › count under the band (owner, 20 Oct 2026); the Directory's count stays with its results
-		$count                    = 'aw_listing' !== $type ? aw_hub_count_label( $type ) : '';
-		$GLOBALS['aw_head_below'] = aw_head_below( $out, $count, 'aw_listing' !== $type ? $type : '' );
+		$count                    = 'directoryweb_listing' !== $type ? aw_hub_count_label( $type ) : '';
+		$GLOBALS['aw_head_below'] = aw_head_below( $out, $count, 'directoryweb_listing' !== $type ? $type : '' );
 		return '';
 	}
 	return $out ? '<div class="kit-section-filters">' . $out . '</div>' : '';
@@ -328,7 +328,7 @@ function aw_block_org_mark( $a, $id ) {
 
 /** Up to two listing types (the card's labels); on every other card, its chips (aw_card_chips()). */
 function aw_block_badges( $a, $id ) {
-	if ( 'aw_listing' !== get_post_type( $id ) ) {
+	if ( 'directoryweb_listing' !== get_post_type( $id ) ) {
 		return aw_card_chips( $id, (string) ( $a['state'] ?? 'block-md' ) );
 	}
 	$out = '';
@@ -394,7 +394,7 @@ function aw_block_result_head() {
 	if ( ! aw_is_directory_view() ) {
 		return '';
 	}
-	$n = aw_hub_total( 'aw_listing' );
+	$n = aw_hub_total( 'directoryweb_listing' );
 	if ( ! $n ) {
 		return '';
 	}
@@ -459,7 +459,7 @@ add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
-		if ( ! $id || 'aw_listing' !== get_post_type( $id ) || ! get_post_meta( $id, 'aw_darpan_blacklisted_on', true ) || ( is_singular( 'aw_listing' ) && get_queried_object_id() === $id ) ) {
+		if ( ! $id || 'directoryweb_listing' !== get_post_type( $id ) || ! get_post_meta( $id, 'aw_darpan_blacklisted_on', true ) || ( is_singular( 'directoryweb_listing' ) && get_queried_object_id() === $id ) ) {
 			return $html; // its own page has the badge in the header instead
 		}
 		$end = strrpos( $html, '</h' );
@@ -475,7 +475,7 @@ add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
-		$on = $id && 'aw_listing' === get_post_type( $id ) ? (string) get_post_meta( $id, 'aw_reported_closed', true ) : '';
+		$on = $id && 'directoryweb_listing' === get_post_type( $id ) ? (string) get_post_meta( $id, 'aw_reported_closed', true ) : '';
 		if ( '' === $on ) {
 			return $html;
 		}
@@ -496,7 +496,7 @@ add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
-		if ( ! $id || 'aw_listing' !== get_post_type( $id ) || ! get_post_meta( $id, 'aw_verified', true ) ) {
+		if ( ! $id || 'directoryweb_listing' !== get_post_type( $id ) || ! get_post_meta( $id, 'aw_verified', true ) ) {
 			return $html;
 		}
 		$end = strrpos( $html, '</a>' );

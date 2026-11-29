@@ -48,7 +48,7 @@ function aw_primary_category( $id ) {
 /** Whether $id is the page's own item (not a card in a list). */
 function aw_item_here( $id = 0 ) {
 	$q = get_queried_object_id();
-	return $q && is_singular( array_merge( AW_ITEM_TYPES, array( 'aw_listing' ) ) ) && ( ! $id || (int) $id === $q );
+	return $q && is_singular( array_merge( AW_ITEM_TYPES, array( 'directoryweb_listing' ) ) ) && ( ! $id || (int) $id === $q );
 }
 
 /** In the block editor (a preview): blocks say what they are instead of showing nothing. */
@@ -75,7 +75,7 @@ function aw_item_kind( $id ) {
 			return has_term( 'research', 'post_tag', $id ) ? 'research' : 'guide';
 		case 'aw_opportunity':
 			return 'opportunity';
-		case 'aw_listing':
+		case 'directoryweb_listing':
 			return 'listing';
 	}
 	return '';
@@ -86,7 +86,7 @@ function aw_item_type_terms( $id ) {
 	switch ( get_post_type( $id ) ) {
 		case 'aw_legal':
 			return function_exists( 'aw_legal_kinds' ) ? aw_legal_kinds( $id ) : array();
-		case 'aw_listing':
+		case 'directoryweb_listing':
 			return function_exists( 'aw_listing_types' ) ? aw_listing_types( $id ) : array();
 		case 'post':
 		case 'aw_opportunity':
@@ -199,7 +199,7 @@ add_filter(
 	'render_block_core/post-excerpt',
 	function ( $html, $block, $instance ) {
 		$pid = (int) ( $instance->context['postId'] ?? 0 );
-		if ( isset( $instance->context['queryId'] ) || ! aw_item_here( $pid ) || 'aw_listing' === get_post_type( $pid ) ) {
+		if ( isset( $instance->context['queryId'] ) || ! aw_item_here( $pid ) || 'directoryweb_listing' === get_post_type( $pid ) ) {
 			return $html; // a listing's bio is below row 4, unchanged
 		}
 		return aw_item_shows_summary( $pid ) ? $html : '';
@@ -239,7 +239,7 @@ add_filter(
 	'the_content',
 	function ( $content ) {
 		$id = (int) get_the_ID();
-		if ( ! aw_item_state( 'in_content' ) || ! aw_item_here( $id ) || 'aw_listing' === get_post_type( $id ) ) {
+		if ( ! aw_item_state( 'in_content' ) || ! aw_item_here( $id ) || 'directoryweb_listing' === get_post_type( $id ) ) {
 			return $content;
 		}
 		aw_item_state( 'in_content', 0 );
@@ -279,7 +279,7 @@ add_filter(
 add_filter(
 	'render_block_core/post-content',
 	function ( $html, $block, $instance ) {
-		if ( ! aw_item_here( (int) ( $instance->context['postId'] ?? 0 ) ) || is_singular( 'aw_listing' ) ) {
+		if ( ! aw_item_here( (int) ( $instance->context['postId'] ?? 0 ) ) || is_singular( 'directoryweb_listing' ) ) {
 			return $html;
 		}
 		return '' === trim( wp_strip_all_tags( $html ) ) && ! preg_match( '#<(img|iframe|object|form|video|table|aside)\b#i', $html ) ? '' : $html;
@@ -461,10 +461,10 @@ function aw_item_more_groups( $id ) {
 			$open     = function_exists( 'aw_open_opportunities_meta_query' ) ? array( 'meta_query' => aw_open_opportunities_meta_query() ) : array(); // phpcs:ignore WordPress.DB.SlowDBQuery
 			$groups[] = array( __( 'More opportunities', 'kits-by-wugweb' ), aw_related_pick( $id, 'aw_opportunity', 3, array(), $open ) );
 			break;
-		case 'aw_listing': // its district first, filled from the state up to 6 (same type in the nearest districts first)
+		case 'directoryweb_listing': // its district first, filled from the state up to 6 (same type in the nearest districts first)
 			$p = function_exists( 'aw_item_place' ) ? aw_item_place( $id ) : null;
 			if ( $p ) {
-				$local = aw_related_pick( $id, 'aw_listing', 6, array(), array( 'orderby' => 'title', 'order' => 'ASC', 'posts_per_page' => 300 ), true );
+				$local = aw_related_pick( $id, 'directoryweb_listing', 6, array(), array( 'orderby' => 'title', 'order' => 'ASC', 'posts_per_page' => 300 ), true );
 				$fill  = 'district' === $p->kind && count( $local ) < 6 ? aw_related_state_fill( $id, $p, 6 - count( $local ), $local ) : array();
 				/* translators: %s: district or state. */
 				$groups[] = array( sprintf( __( 'More organisations in %s', 'kits-by-wugweb' ), $p->name ), array_merge( $local, $fill ) );
@@ -495,7 +495,7 @@ function aw_item_more_card( $pid ) {
 	aw_use_component_style( 'aw-single' ); // aw-more-card
 	$type = aw_item_type_terms( $pid );
 	$name = $type ? $type[0]->name : ( 'aw_news' === get_post_type( $pid ) ? __( 'News', 'kits-by-wugweb' ) : '' );
-	if ( 'aw_listing' === get_post_type( $pid ) ) { // an organisation: its logo whole in the 4:3 box (or its initials), type and place
+	if ( 'directoryweb_listing' === get_post_type( $pid ) ) { // an organisation: its logo whole in the 4:3 box (or its initials), type and place
 		$logo  = get_the_post_thumbnail( $pid, 'medium', array( 'alt' => '', 'loading' => 'lazy' ) );
 		$words = array_values( array_filter( preg_split( '/\s+/', preg_replace( '/[^\p{L}\s]/u', '', get_the_title( $pid ) ) ) ) );
 		$mark  = $logo ? $logo : '<span class="kit-minicard-initials aw-more-initials" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $words[0] ?? '', 0, 1 ) . mb_substr( $words[1] ?? '', 0, 1 ) ) ) . '</span>';

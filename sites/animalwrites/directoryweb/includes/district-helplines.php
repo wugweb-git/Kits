@@ -52,7 +52,7 @@ function directoryweb_district_helpline_listings( $code, $max = 6 ) {
 	}
 	$ids = get_posts(
 		array(
-			'post_type'   => 'aw_listing',
+			'post_type'   => 'directoryweb_listing',
 			'post_status' => 'publish',
 			'numberposts' => 200,
 			'fields'      => 'ids',
@@ -99,7 +99,7 @@ function directoryweb_helpline_card( $head, $num, $line, $src, $href = '' ) {
 /** The state's published "1962 Mobile Veterinary Unit" listing for a district place, or null. */
 function directoryweb_district_mvu( $d ) {
 	$state = directoryweb_place_state( $d->state );
-	$mvu   = $state ? get_page_by_path( '1962-mobile-veterinary-unit-' . $state->slug, OBJECT, 'aw_listing' ) : null;
+	$mvu   = $state ? get_page_by_path( '1962-mobile-veterinary-unit-' . $state->slug, OBJECT, 'directoryweb_listing' ) : null;
 	return $mvu && 'publish' === $mvu->post_status ? $mvu : null;
 }
 
@@ -178,7 +178,7 @@ function directoryweb_district_helplines_html( $d ) {
 add_filter(
 	'render_block_core/query',
 	function ( $html, $block ) {
-		if ( ! function_exists( 'aw_hub_of_query' ) || 'aw_listing' !== aw_hub_of_query( $block['attrs']['queryId'] ?? 0 ) ) { // the hub Query Loops belong to the legacy Core plugin
+		if ( ! function_exists( 'aw_hub_of_query' ) || 'directoryweb_listing' !== aw_hub_of_query( $block['attrs']['queryId'] ?? 0 ) ) { // the hub Query Loops belong to the legacy Core plugin
 			return $html;
 		}
 		$d = directoryweb_district_helplines_place();

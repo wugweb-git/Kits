@@ -521,7 +521,7 @@ add_shortcode(
 		$ids = $id ? aw_campaign_partner_ids( $id ) : array();
 		$out = '';
 		foreach ( $ids as $pid ) {
-			if ( 'aw_listing' !== get_post_type( $pid ) || 'publish' !== get_post_status( $pid ) ) {
+			if ( 'directoryweb_listing' !== get_post_type( $pid ) || 'publish' !== get_post_status( $pid ) ) {
 				continue;
 			}
 			$logo = get_the_post_thumbnail( $pid, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) );

@@ -968,7 +968,7 @@ function aw_social_for_item( int $id ): array {
 			return array();
 		}
 		$args['tax_query'] = array( array( 'taxonomy' => KITS_CAMPAIGN_LINK, 'terms' => array_map( 'intval', $terms ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
-	} elseif ( in_array( $type, array( 'aw_news', 'aw_legal', 'aw_listing' ), true ) ) {
+	} elseif ( in_array( $type, array( 'aw_news', 'aw_legal', 'directoryweb_listing' ), true ) ) {
 		$args['meta_query'] = array( array( 'key' => 'aw_social_related', 'value' => '(^|,)' . (int) $id . '(,|$)', 'compare' => 'REGEXP' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 	} else {
 		return array();
@@ -1137,7 +1137,7 @@ add_filter(
 	'render_block_animal-writes/item-share',
 	function ( $html ) {
 		$id = get_queried_object_id();
-		if ( ! aw_social_show() || ! function_exists( 'aw_item_here' ) || ! aw_item_here( $id ) || ! in_array( get_post_type( $id ), array( 'aw_news', 'aw_legal', 'aw_listing' ), true ) ) {
+		if ( ! aw_social_show() || ! function_exists( 'aw_item_here' ) || ! aw_item_here( $id ) || ! in_array( get_post_type( $id ), array( 'aw_news', 'aw_legal', 'directoryweb_listing' ), true ) ) {
 			return $html;
 		}
 		return aw_block_social_posts( array(), $id ) . $html;

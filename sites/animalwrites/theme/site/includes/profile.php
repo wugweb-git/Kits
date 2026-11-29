@@ -108,7 +108,7 @@ function kits_profile_help_url( $place ) {
 	if ( ! isset( $seen[ $place ] ) ) { // only when the Directory has a listing in that city, so the link never leads to a missing page
 		$seen[ $place ] = (bool) get_posts(
 			array(
-				'post_type'     => 'aw_listing',
+				'post_type'     => 'directoryweb_listing',
 				'post_status'   => 'publish',
 				'numberposts'   => 1,
 				'fields'        => 'ids',

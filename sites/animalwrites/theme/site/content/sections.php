@@ -16,7 +16,7 @@ const AW_SECTION_DESC = array(
 	'post'           => 'Practical guides for the moments that matter: an injured animal, a cruelty case, a community dog.',
 	'aw_campaign'    => 'Citizen campaigns for animals, starting with the letters of India Writes for Its Community Dogs.',
 	'aw_opportunity' => 'Volunteer, foster, intern or find a job with animal welfare organisations across India.',
-	'aw_listing'     => 'Animal welfare organisations, Gaushalas and government vets across India.', // OWNER to approve (Phase 11 E1)
+	'directoryweb_listing'     => 'Animal welfare organisations, Gaushalas and government vets across India.', // OWNER to approve (Phase 11 E1)
 );
 
 /**
@@ -52,7 +52,7 @@ function aw_section_tile( $p ) {
 		$img = (string) get_the_post_thumbnail_url( $p, 'medium_large' );
 	}
 	if ( $img ) {
-		$fit = 'aw_listing' === $p->post_type ? ' class="aw-tile-logo"' : ''; // an organisation's logo stays whole (aw.css)
+		$fit = 'directoryweb_listing' === $p->post_type ? ' class="aw-tile-logo"' : ''; // an organisation's logo stays whole (aw.css)
 		return '<img src="' . esc_url( $img ) . '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"' . $fit . '>';
 	}
 	return function_exists( 'kits_placard_html' ) ? kits_placard_html( $p->ID ) : '';
@@ -103,17 +103,17 @@ function aw_section_head_archive() {
 		$type      = is_category() ? 'aw_news' : ( is_tag() ? ( aw_tag_section( (string) get_queried_object()->slug ) ?: 'aw_news' ) : (string) get_query_var( 'post_type' ) ); // a category page leads with its news; a tag page is its section's
 		$type      = $type ? $type : ( $term_page ? (string) ( get_taxonomy( get_queried_object()->taxonomy )->object_type[0] ?? '' ) : '' );
 		$title     = $term_page ? single_term_title( '', false ) : post_type_archive_title( '', false );
-		if ( ( 'aw_listing' === $type && ! $term_page ) && ( get_query_var( 'aw_place' ) || get_query_var( 'aw_dir_type' ) ) ) {
+		if ( ( 'directoryweb_listing' === $type && ! $term_page ) && ( get_query_var( 'aw_place' ) || get_query_var( 'aw_dir_type' ) ) ) {
 			$city  = aw_current_place();
 			$tname = function_exists( 'aw_current_type_name' ) ? aw_current_type_name() : '';
 			$title = function_exists( 'aw_directory_h1' ) && ( $city || $tname ) ? aw_directory_h1() : ( $tname ? ( $city ? $tname . ' in ' . $city->name : $tname ) : 'Help in ' . ( $city ? $city->name : '' ) ); // one H1 rule (directory.php)
 		}
 		$desc = $term_page && term_description() ? trim( wp_kses( term_description(), array( 'a' => array( 'href' => true ) ) ) ) : ( AW_SECTION_DESC[ $type ] ?? '' ); // plain links kept (aw_head_band allows them)
-		if ( ( 'aw_listing' === $type && ! $term_page ) && function_exists( 'aw_directory_intro' ) ) {
+		if ( ( 'directoryweb_listing' === $type && ! $term_page ) && function_exists( 'aw_directory_intro' ) ) {
 			$desc = aw_directory_intro();
 		}
 		$count = (int) $wp_query->found_posts;
-		$noun  = array( 'aw_listing' => 'organisations', 'post' => 'guides', 'aw_opportunity' => 'opportunities', 'aw_campaign' => 'campaigns', 'aw_legal' => 'documents', 'aw_news' => 'stories' );
+		$noun  = array( 'directoryweb_listing' => 'organisations', 'post' => 'guides', 'aw_opportunity' => 'opportunities', 'aw_campaign' => 'campaigns', 'aw_legal' => 'documents', 'aw_news' => 'stories' );
 		$count_label = number_format_i18n( $count ) . ' ' . ( 1 === $count ? rtrim( preg_replace( '/ies$/', 'y', $noun[ $type ] ?? 'items' ), 's' ) : ( $noun[ $type ] ?? 'items' ) );
 		if ( 'post' === $type && $count && function_exists( 'aw_resources_kinds_label' ) ) { // Resources: guides, FAQ pages and research summaries counted apart
 			$scope       = array( 'post_type' => 'post', 'post_status' => 'publish' );
@@ -156,7 +156,7 @@ function aw_section_head_archive() {
 			$tiles = '<img src="' . esc_url( (string) wp_get_attachment_image_url( $cat_img, 'medium_large' ) ) . '" alt="" loading="lazy">' . implode( '', array_slice( preg_split( '/(?=<img|<div class="kit-placard)/', $tiles, -1, PREG_SPLIT_NO_EMPTY ), 0, 2 ) );
 		}
 		$visual = $tiles ? '<div class="kit-section-visual" aria-hidden="true">' . $tiles . '</div>' : '';
-		if ( ( 'aw_listing' === $type && ! $term_page ) ) {
+		if ( ( 'directoryweb_listing' === $type && ! $term_page ) ) {
 			// Directory: the search bar is the main element and the count sits with the results (Phase 11 E1, E3).
 			$visual = '';
 			$count  = 0;
@@ -164,7 +164,7 @@ function aw_section_head_archive() {
 		// The band holds the breadcrumb, the heading and the page's search or filters (Directory search bar; list filters).
 		$crumbs  = function_exists( 'rankweb_breadcrumbs_claim' ) ? rankweb_breadcrumbs_claim() : '';
 		$filters = '';
-		if ( ( 'aw_listing' === $type && ! $term_page ) && function_exists( 'aw_directory_filter' ) ) {
+		if ( ( 'directoryweb_listing' === $type && ! $term_page ) && function_exists( 'aw_directory_filter' ) ) {
 			$filters = aw_directory_filter();
 		} elseif ( is_post_type_archive() && function_exists( 'aw_list_filters' ) ) {
 			$filters = aw_list_filters( $type );
@@ -181,7 +181,7 @@ function aw_section_head_archive() {
 				'count'   => $count ? $count_label : '',
 				'visual'  => $visual,
 				'filters' => $filters ? $filters : '',
-				'compact' => 'aw_listing' === $type && ! $term_page,
+				'compact' => 'directoryweb_listing' === $type && ! $term_page,
 				'below'   => aw_list_page( $type, $term_page ),
 				'type'    => $term_page ? ( is_tag() && in_array( (string) get_queried_object()->slug, aw_listing_type_slugs(), true ) ? '' : 'term' ) : $type, // an organisation type's page keeps the Directory's own order
 			)
@@ -213,7 +213,7 @@ function aw_block_section_head( $a ) {
 	$hub  = '' !== $type;
 	$filt = '';
 	if ( $hub ) {
-		$filt = 'aw_listing' === $type ? ( function_exists( 'aw_directory_filter' ) ? aw_directory_filter() : '' ) : ( function_exists( 'aw_list_filters' ) && defined( 'AW_LIST_FILTERS' ) && isset( AW_LIST_FILTERS[ $type ] ) ? aw_list_filters( $type ) : '' );
+		$filt = 'directoryweb_listing' === $type ? ( function_exists( 'aw_directory_filter' ) ? aw_directory_filter() : '' ) : ( function_exists( 'aw_list_filters' ) && defined( 'AW_LIST_FILTERS' ) && isset( AW_LIST_FILTERS[ $type ] ) ? aw_list_filters( $type ) : '' );
 	}
 	return aw_head_band(
 		array(
@@ -222,10 +222,10 @@ function aw_block_section_head( $a ) {
 			'title_class' => ( $hub ? 'wp-block-query-title wp-block-post-title' : 'wp-block-post-title' ) . ( function_exists( 'kits_page_option' ) && 'hide' === kits_page_option( 'title' ) ? ' screen-reader-text' : '' ), // Page Options: title hidden on screen, H1 kept
 			'desc'        => $hub && function_exists( 'aw_hub_intro' ) ? aw_hub_intro( $type ) : trim( (string) get_post_meta( get_the_ID(), 'aw_page_intro', true ) ), // a Page's own intro (meta aw_page_intro), as a section's
 			'filters'     => (string) $filt,
-			'count'       => $hub && 'aw_listing' !== $type && aw_list_page( $type, false ) && function_exists( 'aw_hub_count_label' ) ? aw_hub_count_label( $type ) : '', // the Directory's count stays with its results
-			'compact'     => 'aw_listing' === $type,
+			'count'       => $hub && 'directoryweb_listing' !== $type && aw_list_page( $type, false ) && function_exists( 'aw_hub_count_label' ) ? aw_hub_count_label( $type ) : '', // the Directory's count stays with its results
+			'compact'     => 'directoryweb_listing' === $type,
 			'below'       => $hub && aw_list_page( $type, false ),
-			'type'        => $hub && 'aw_listing' !== $type ? $type : '',
+			'type'        => $hub && 'directoryweb_listing' !== $type ? $type : '',
 		)
 	);
 }
@@ -280,7 +280,7 @@ function aw_list_page( $type, $term_page ) {
 	if ( $term_page ) {
 		return true;
 	}
-	if ( 'aw_listing' === $type ) {
+	if ( 'directoryweb_listing' === $type ) {
 		return (bool) ( get_query_var( 'aw_place' ) || get_query_var( 'aw_dir_type' ) );
 	}
 	return '' !== $type;
@@ -309,7 +309,7 @@ function aw_find_help_top_types( $n = 6 ) {
 			"SELECT t.slug, t.name, COUNT(DISTINCT p.ID) AS n FROM {$wpdb->terms} t
 			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_id = t.term_id AND tt.taxonomy = 'post_tag'
 			INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
-			INNER JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_type = 'aw_listing' AND p.post_status = 'publish'
+			INNER JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_type = 'directoryweb_listing' AND p.post_status = 'publish'
 			WHERE t.slug IN ($in) GROUP BY t.term_id, t.slug, t.name ORDER BY n DESC, t.name ASC LIMIT 12", // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %s placeholders
 			$slugs
 		)
@@ -321,7 +321,7 @@ function aw_find_help_top_types( $n = 6 ) {
 	set_transient( 'aw_find_help_types', $out, DAY_IN_SECONDS ); // a day at most, so a change to the type list shows too
 	return array_slice( $out, 0, $n );
 }
-add_action( 'save_post_aw_listing', fn() => delete_transient( 'aw_find_help_types' ) );
+add_action( 'save_post_directoryweb_listing', fn() => delete_transient( 'aw_find_help_types' ) );
 
 /**
  * [aw_find_help] Directory discovery for the home page (the section heading is a core Heading in the pattern): the total,
@@ -348,7 +348,7 @@ add_shortcode(
 			$opts    .= '<option value="' . esc_attr( $st->slug ) . '">' . esc_html( $st->name ) . '</option>';
 		}
 		$with = count( $counts );
-		$dir  = aw_hub_url( 'aw_listing' );
+		$dir  = aw_hub_url( 'directoryweb_listing' );
 		$form = '<form class="aw-ed-search" role="search" method="get" action="' . esc_url( $dir ) . '">'
 			. '<input type="hidden" name="aw_filter" value="1">'
 			. '<label class="screen-reader-text" for="aw-ed-q">Organisation name</label><span class="kit-ico kit-ico--search" aria-hidden="true"></span><input id="aw-ed-q" type="search" name="q" placeholder="Search by name">'

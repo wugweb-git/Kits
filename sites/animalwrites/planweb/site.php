@@ -56,7 +56,7 @@ add_filter(
 add_filter(
 	'planweb_site_skip_types',
 	function () {
-		return array( 'aw_news', 'aw_listing' );
+		return array( 'aw_news', 'directoryweb_listing' );
 	}
 );
 

@@ -97,5 +97,24 @@ $q2 = clone $q; $q2->v = array( 'post_type' => array( 'directoryweb_listing', 'a
 $filters['pre_get_posts']( $q2 );
 check( 'directoryweb_phones' === $q2->v['meta_query'][0]['key'], 'a mixed-type query is left alone' );
 
+// The other way: the site's code asks for aw_{name} where DirectoryWeb stores directoryweb_{name} (listings only).
+$meta[1]['directoryweb_email']   = array( 'a@b.c' );
+$meta[1]['directoryweb_website'] = array( 'https://w.test' );
+$meta[2]['aw_email']             = array( 'news@b.c' );
+check( 'a@b.c' === get_post_meta( 1, 'aw_email', true ), 'aw_email on a listing is answered from directoryweb_email' );
+check( 'https://w.test' === get_post_meta( 1, 'aw_website', true ), 'aw_website on a listing is answered from directoryweb_website' );
+check( 'news@b.c' === get_post_meta( 2, 'aw_email', true ), 'aw_email on another type keeps its own value' );
+check( '' === get_post_meta( 1, 'aw_phones_nope', true ), 'an unbridged aw_ key is left alone' );
+update_post_meta( 1, 'aw_email', 'new@b.c' );
+check( 'new@b.c' === $meta[1]['directoryweb_email'][0] && ! isset( $meta[1]['aw_email'] ), 'a write to aw_email on a listing lands on directoryweb_email' );
+update_post_meta( 2, 'aw_email', 'x@b.c' );
+check( 'x@b.c' === $meta[2]['aw_email'][0] && ! isset( $meta[2]['directoryweb_email'] ), 'a write to aw_email on another type is untouched' );
+check( 'directoryweb_reg_12a' === directoryweb_aw_stored_key( 'aw_reg_12a' ), 'aw_reg_12a maps to directoryweb_reg_12a' );
+check( '' === directoryweb_aw_stored_key( 'aw_phones' ), 'aw_phones (stored under aw_) is not mapped back' );
+check( 'aw_phones' === directoryweb_aw_stored_key( 'directoryweb_phones' ), 'directoryweb_phones still maps to aw_phones' );
+$q3 = clone $q; $q3->v = array( 'post_type' => 'directoryweb_listing', 'meta_query' => array( array( 'key' => 'aw_website', 'compare' => 'EXISTS' ), array( 'key' => 'aw_state_code', 'value' => '33' ) ) );
+$filters['pre_get_posts']( $q3 );
+check( 'directoryweb_website' === $q3->v['meta_query'][0]['key'] && 'aw_state_code' === $q3->v['meta_query'][1]['key'], 'a listings query on aw_website is rewritten, aw_state_code is kept' );
+
 echo "$count checks, $fails failed\n";
 exit( $fails ? 1 : 0 );

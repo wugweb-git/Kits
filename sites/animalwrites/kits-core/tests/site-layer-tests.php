@@ -103,11 +103,11 @@ define( 'ANIMALWRITES_KITS_CORE_SITE_DIR', $site );
 require dirname( KITS_CORE_DIR, 2 ) . '/themes/kits-by-wugweb/inc/core/media-groups.php';
 
 
-check( 'media groups: a listing\'s photo', 'Listing photo' === kits_media_group_for( 'x', 'x.jpg', 'image/jpeg', 'aw_listing' ) );
+check( 'media groups: a listing\'s photo', 'Listing photo' === kits_media_group_for( 'x', 'x.jpg', 'image/jpeg', 'directoryweb_listing' ) );
 check( 'media groups: a Library file beats the PDF rule', 'Library document' === kits_media_group_for( 'x', 'x.pdf', 'application/pdf', 'aw_legal' ) );
 check( 'media groups: a press image', 'Press image' === kits_media_group_for( 'x', 'x.jpg', 'image/jpeg', 'aw_press' ) );
 check( 'media groups: a campaign photo by title or by file name', 'Campaign photo' === kits_media_group_for( 'Animal Writes campaign photo 3', 'z.jpg', 'image/jpeg', '' ) && 'Campaign photo' === kits_media_group_for( 'z', 'aw1-im-9.jpg', 'image/jpeg', '' ) );
-check( 'media groups: the generic rules still decide the rest', 'Stock photo' === kits_media_group_for( 'z', 'photo-3.jpg', 'image/jpeg', '' ) && 'Document' === kits_media_group_for( 'z', 'z.pdf', 'application/pdf', '' ) && 'Guide image' === kits_media_group_for( 'z', 'z.jpg', 'image/jpeg', 'post' ) && 'Other' === kits_media_group_for( 'z', 'z.jpg', 'image/jpeg', '' ) && 'Logo' === kits_media_group_for( 'Site logo', 'z.jpg', 'image/jpeg', 'aw_listing' ) );
+check( 'media groups: the generic rules still decide the rest', 'Stock photo' === kits_media_group_for( 'z', 'photo-3.jpg', 'image/jpeg', '' ) && 'Document' === kits_media_group_for( 'z', 'z.pdf', 'application/pdf', '' ) && 'Guide image' === kits_media_group_for( 'z', 'z.jpg', 'image/jpeg', 'post' ) && 'Other' === kits_media_group_for( 'z', 'z.jpg', 'image/jpeg', '' ) && 'Logo' === kits_media_group_for( 'Site logo', 'z.jpg', 'image/jpeg', 'directoryweb_listing' ) );
 
 $prefix = apply_filters( 'kits_ff_ref_prefixes', array() );
 check( 'form references read AW-, AW-V-, AW-C-, AW-R-', array( 'AW-', 'AW-V-', 'AW-C-', 'AW-R-' ) === array_values( $prefix ) );

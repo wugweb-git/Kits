@@ -235,7 +235,7 @@ add_filter(
 	'kits_post_field_empty',
 	function ( $out, $content, $block, $key, $post_id ) {
 		$act = ANIMAL_WRITES_CONTACT_ACTS[ $key ] ?? '';
-		if ( $act && 'core/button' === ( $block['blockName'] ?? '' ) && 'aw_listing' === get_post_type( $post_id ) ) {
+		if ( $act && 'core/button' === ( $block['blockName'] ?? '' ) && 'directoryweb_listing' === get_post_type( $post_id ) ) {
 			$name = ANIMAL_WRITES_CONTACT_NAMES[ $act ];
 			return preg_replace( array( '#<a\b[^>]*>#', '#</a>#' ), array( '<span class="wp-block-button__link wp-element-button" role="link" aria-disabled="true" aria-label="' . esc_attr( $name . ': not available yet' ) . '" title="Not available yet" data-act="' . $act . '">', '</span>' ), $content, 1 );
 		}
@@ -253,7 +253,7 @@ add_filter(
 	'render_block',
 	function ( $content, $block, $instance = null ) {
 		$bindings = $block['attrs']['metadata']['bindings'] ?? array();
-		if ( ! $bindings || 'core/button' !== ( $block['blockName'] ?? '' ) || 'aw_listing' !== get_post_type( kits_post_field_post_id( $instance ) ) ) {
+		if ( ! $bindings || 'core/button' !== ( $block['blockName'] ?? '' ) || 'directoryweb_listing' !== get_post_type( kits_post_field_post_id( $instance ) ) ) {
 			return $content;
 		}
 		$sources = kits_post_field_sources(); // the same sources as the greyed rule, so both behave alike
@@ -278,7 +278,7 @@ add_filter(
  * @return string
  */
 function aw_profile_actions_note( $content ) {
-	if ( false === strpos( $content, 'aw-profile-actions' ) || ! is_singular( 'aw_listing' ) || ! preg_match_all( '#aria-disabled="true"[^>]*data-act="([a-z]+)"#', $content, $m ) ) {
+	if ( false === strpos( $content, 'aw-profile-actions' ) || ! is_singular( 'directoryweb_listing' ) || ! preg_match_all( '#aria-disabled="true"[^>]*data-act="([a-z]+)"#', $content, $m ) ) {
 		return $content;
 	}
 	$list  = implode( ', ', array_map( fn( $a ) => ANIMAL_WRITES_CONTACT_NAMES[ $a ] ?? $a, $m[1] ) );

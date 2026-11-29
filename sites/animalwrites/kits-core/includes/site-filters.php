@@ -28,7 +28,7 @@ add_filter(
 	'kits_media_group_for',
 	function ( $name, $title, $base, $mime, $parent_type ) {
 		unset( $mime );
-		if ( 'aw_listing' === $parent_type ) {
+		if ( 'directoryweb_listing' === $parent_type ) {
 			return 'Listing photo';
 		}
 		if ( 'aw_legal' === $parent_type ) {

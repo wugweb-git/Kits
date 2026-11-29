@@ -62,7 +62,7 @@ add_filter(
 add_filter(
 	'kits_page_context',
 	function ( $c ) {
-		$hub_types = array( 'aw_news' => 'news', 'aw_legal' => 'library', 'post' => 'resources', 'aw_opportunity' => 'opportunities', 'aw_campaign' => 'campaigns', 'aw_listing' => 'directory', 'aw_press' => 'press-coverage' );
+		$hub_types = array( 'aw_news' => 'news', 'aw_legal' => 'library', 'post' => 'resources', 'aw_opportunity' => 'opportunities', 'aw_campaign' => 'campaigns', 'directoryweb_listing' => 'directory', 'aw_press' => 'press-coverage' );
 		$hub       = function_exists( 'aw_hub_type' ) ? aw_hub_type() : '';
 		if ( is_page( 'search' ) ) {
 			$c['page_type'] = 'search';
@@ -82,7 +82,7 @@ add_filter(
 			if ( function_exists( 'aw_item_place_names' ) ) {
 				list( $c['state'], $c['district'] ) = aw_item_place_names( $id );
 			}
-			$lt                = 'aw_listing' === $type ? aw_listing_types( $id ) : array();
+			$lt                = 'directoryweb_listing' === $type ? aw_listing_types( $id ) : array();
 			$c['listing_type'] = $lt ? $lt[0]->name : '';
 			$iss               = function_exists( 'aw_item_issuer' ) ? aw_item_issuer( $id ) : null;
 			$c['issuer']       = $iss ? $iss->name : '';
@@ -100,15 +100,15 @@ add_filter(
 			$c['page_type'] = 'home'; // the homepage is also a Page; keep it apart (kits-core default)
 		}
 		// Analytics audit, 17 Oct 2026. Directory type pages and ?tag= filters: the type shown.
-		if ( 'aw_listing' === ( function_exists( 'aw_hub_type' ) ? aw_hub_type() : '' ) && function_exists( 'aw_current_type_name' ) ) {
+		if ( 'directoryweb_listing' === ( function_exists( 'aw_hub_type' ) ? aw_hub_type() : '' ) && function_exists( 'aw_current_type_name' ) ) {
 			$c['listing_type'] = (string) aw_current_type_name();
 		}
 		// The listing a page is about: its profile, or the Claim, Report and thank-you pages opened for it (?listing=).
-		$listing = is_singular( 'aw_listing' ) ? get_queried_object() : ( is_page( array( 'claim', 'report', 'thank-you' ) ) && function_exists( 'aw_form_page_listing' ) ? aw_form_page_listing() : null );
+		$listing = is_singular( 'directoryweb_listing' ) ? get_queried_object() : ( is_page( array( 'claim', 'report', 'thank-you' ) ) && function_exists( 'aw_form_page_listing' ) ? aw_form_page_listing() : null );
 		if ( $listing instanceof WP_Post ) {
 			$c['listing_id']   = (string) $listing->ID;
 			$c['listing_name'] = html_entity_decode( get_the_title( $listing ), ENT_QUOTES, 'UTF-8' );
-			if ( ! is_singular( 'aw_listing' ) ) {
+			if ( ! is_singular( 'directoryweb_listing' ) ) {
 				$lt                = aw_listing_types( $listing->ID );
 				$c['listing_type'] = $lt ? $lt[0]->name : '';
 				if ( function_exists( 'aw_item_place_names' ) ) {

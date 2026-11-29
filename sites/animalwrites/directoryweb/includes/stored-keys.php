@@ -5,6 +5,10 @@
  * `directoryweb_{name}` is answered from, and written to, `aw_{name}` when {name} is one of the names below. The site's
  * other post types share some of these names (aw_source_url, aw_state_code, aw_district_code ...), so the stored keys stay.
  *
+ * The other way too: the 44 fields DirectoryWeb defines itself are stored under `directoryweb_` (renamed on staging, 29 Nov 2026),
+ * and the site's theme layer still reads them as `aw_{name}` (aw_email, aw_website, aw_verified ...): on a listing post `aw_{name}`
+ * is answered from, and written to, `directoryweb_{name}` for those names.
+ *
  * Covers get/add/update/delete of post meta, and the meta_key / meta_query keys of a WP_Query for listings. Not covered:
  * SQL written by hand against wp_postmeta (pin-lookup.php reads its own keys).
  *
@@ -39,18 +43,45 @@ function directoryweb_aw_stored_names(): array {
 }
 
 /**
- * The stored `aw_` key for a `directoryweb_` key, or '' when the key is not one of the bridged names.
+ * The names DirectoryWeb defines itself and stores under `directoryweb_`; the site's own code still asks for them as `aw_{name}`.
+ *
+ * @return array<string, true>
+ */
+function directoryweb_aw_renamed_names(): array {
+	static $names = null;
+	if ( null === $names ) {
+		$list  = array(
+			'verified', 'verified_on', 'awbi_recognised', 'awbi_renewed', 'awbi_valid', 'awbi_code', 'awbi_dropped', 'awbi_list_on', 'needs_reverify',
+			'gov_verified_on', 'gov_verified_by', 'email', 'website', 'area', 'services', 'services_source', 'services_on', 'maps_url', 'lat', 'lng',
+			'place_id', 'g_rating', 'g_reviews', 'g_category', 'g_profile', 'instagram', 'facebook', 'ngobase_url', 'x', 'youtube', 'gallery', 'founded',
+			'head', 'reg_date', 'sectors', 'animals', 'languages', 'reg_12a', 'reg_80g', 'darpan_id', 'darpan_blacklisted_by', 'darpan_blacklisted_on',
+			'reg_authority', 'reg_act',
+		);
+		$names = array_fill_keys( $list, true );
+	}
+	return $names;
+}
+
+/**
+ * The key to use instead of this one on a listing, or '' when the key is not bridged: `directoryweb_{name}` -> `aw_{name}` for the
+ * names the site stores itself, and `aw_{name}` -> `directoryweb_{name}` for the names DirectoryWeb stores.
  *
  * @param mixed $key Meta key.
  * @return string
  */
 function directoryweb_aw_stored_key( $key ): string {
-	if ( ! is_string( $key ) || 0 !== strpos( $key, 'directoryweb_' ) ) {
+	if ( ! is_string( $key ) ) {
 		return '';
 	}
-	$name = substr( $key, 13 );
-	if ( isset( directoryweb_aw_stored_names()[ $name ] ) || preg_match( '/^(?:phones|opening_hours|detail_sources)_\d+_[a-z]+$/', $name ) ) {
-		return 'aw_' . $name;
+	if ( 0 === strpos( $key, 'directoryweb_' ) ) {
+		$name = substr( $key, 13 );
+		if ( isset( directoryweb_aw_stored_names()[ $name ] ) || preg_match( '/^(?:phones|opening_hours|detail_sources)_\d+_[a-z]+$/', $name ) ) {
+			return 'aw_' . $name;
+		}
+		return '';
+	}
+	if ( 0 === strpos( $key, 'aw_' ) && isset( directoryweb_aw_renamed_names()[ substr( $key, 3 ) ] ) ) {
+		return 'directoryweb_' . substr( $key, 3 );
 	}
 	return '';
 }

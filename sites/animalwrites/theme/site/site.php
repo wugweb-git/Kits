@@ -127,7 +127,7 @@ function kits_site_component_files(): array {
 		),
 		'aw-single' => array( // Single items, plus a flag from the code that prints More, Sources, share, take-part, find-help and the rest elsewhere.
 			'file' => 'css/aw-single.css',
-			'when' => fn() => is_singular( array( 'post', 'aw_news', 'aw_legal', 'aw_listing', 'aw_opportunity' ) ),
+			'when' => fn() => is_singular( array( 'post', 'aw_news', 'aw_legal', 'directoryweb_listing', 'aw_opportunity' ) ),
 		),
 		'aw-forms' => array( // Fluent Forms skin of the site's own forms (aw_ff_form()) and the form-for line; the newsletter keeps its skin in aw.css.
 			'file' => 'css/aw-forms.css',
@@ -149,11 +149,11 @@ function kits_site_component_files(): array {
 		),
 		'dw-listing' => array( // Directory listing pages and the claim page (dw-listing.css).
 			'file' => 'css/dw-listing.css',
-			'when' => fn() => is_singular( 'aw_listing' ) || is_page( 'claim' ),
+			'when' => fn() => is_singular( 'directoryweb_listing' ) || is_page( 'claim' ),
 		),
 		'aw-listing' => array( // Back-compat alias for dw-listing.
 			'file' => 'css/dw-listing.css',
-			'when' => fn() => is_singular( 'aw_listing' ) || is_page( 'claim' ),
+			'when' => fn() => is_singular( 'directoryweb_listing' ) || is_page( 'claim' ),
 		),
 		'aw-hubs' => array( // Hub pages, the category hub and index, term chips, the adoption page; flags print it elsewhere.
 			'file' => 'css/aw-hubs.css',
