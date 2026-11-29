@@ -24,7 +24,7 @@ if ( 'textarea' === $a['type'] ) {
 }
 printf(
 	'<div %s><label for="%s">%s%s</label>%s%s</div>',
-	get_block_wrapper_attributes( array( 'class' => 'kits-field' ) ),
+	get_block_wrapper_attributes( array( 'class' => 'kits-field kit-form' ) ),
 	esc_attr( $i ),
 	esc_html( $a['label'] ),
 	$a['required'] ? ' <span aria-hidden="true">*</span>' : '',

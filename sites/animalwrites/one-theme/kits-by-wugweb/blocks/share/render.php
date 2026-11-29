@@ -20,6 +20,6 @@ if ( $a['showFacebook'] ) { $links['Facebook'] = 'https://www.facebook.com/share
 if ( $a['showEmail'] ) { $links['Email'] = 'mailto:?subject=' . $et . '&body=' . $eu; }
 $out = '';
 foreach ( $links as $n => $href ) {
-	$out .= '<li><a href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $n ) . '</a></li>';
+	$out .= '<li><a class="kit-btn kit-btn--secondary kit-btn--sm" href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $n ) . '</a></li>';
 }
 printf( '<div %s><span class="kits-share__label">%s</span><ul class="kits-share__list">%s</ul></div>', get_block_wrapper_attributes( array( 'class' => 'kits-share' ) ), esc_html( $a['label'] ), $out ); // phpcs:ignore WordPress.Security.EscapeOutput

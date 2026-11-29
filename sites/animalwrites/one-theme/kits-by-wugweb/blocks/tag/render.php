@@ -23,6 +23,6 @@ if ( ! $terms ) {
 $li = '';
 foreach ( $terms as $t ) {
 	$l = get_term_link( $t );
-	$li .= '<li><a href="' . esc_url( is_wp_error( $l ) ? '#' : $l ) . '" rel="tag">' . esc_html( $t->name ) . '</a></li>';
+	$li .= '<li><a class="kit-tag" href="' . esc_url( is_wp_error( $l ) ? '#' : $l ) . '" rel="tag">' . esc_html( $t->name ) . '</a></li>';
 }
-printf( '<ul %s>%s</ul>', get_block_wrapper_attributes( array( 'class' => 'kits-tag' ) ), $li ); // phpcs:ignore WordPress.Security.EscapeOutput
+printf( '<ul %s>%s</ul>', get_block_wrapper_attributes( array( 'class' => 'kits-tag kit-tags' ) ), $li ); // phpcs:ignore WordPress.Security.EscapeOutput

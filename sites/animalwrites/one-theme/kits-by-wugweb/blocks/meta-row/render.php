@@ -18,14 +18,14 @@ if ( ! $id ) {
 }
 $parts = array();
 if ( $a['showDate'] ) {
-	$parts[] = '<time class="kits-meta-date" datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time>';
+	$parts[] = '<time class="kits-meta-date kit-meta-item" datetime="' . esc_attr( get_the_date( 'c', $id ) ) . '">' . esc_html( get_the_date( '', $id ) ) . '</time>';
 }
 if ( $a['showTags'] ) {
 	$tags = get_the_terms( $id, 'post_tag' );
 	if ( is_array( $tags ) && $tags ) {
 		$out = array();
 		foreach ( array_slice( $tags, 0, max( 1, (int) $a['tagLimit'] ) ) as $t ) {
-			$out[] = '<a class="kits-meta-tag" href="' . esc_url( (string) get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a>';
+			$out[] = '<a class="kits-meta-tag kit-tag" href="' . esc_url( (string) get_term_link( $t ) ) . '">' . esc_html( $t->name ) . '</a>';
 		}
 		$parts[] = '<span class="kits-meta-tags">' . implode( ' ', $out ) . '</span>';
 	}

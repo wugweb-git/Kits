@@ -11,7 +11,7 @@ $out   = '';
 foreach ( $names as $k => $n ) {
 	$u = isset( $attributes[ $k ] ) ? trim( (string) $attributes[ $k ] ) : '';
 	if ( '' !== $u ) {
-		$out .= '<li><a class="kits-social__' . esc_attr( $k ) . '" href="' . esc_url( $u ) . '" target="_blank" rel="noopener noreferrer me">' . esc_html( $n ) . '</a></li>';
+		$out .= '<li><a class="kit-btn kit-btn--secondary kit-btn--sm kits-social__' . esc_attr( $k ) . '" href="' . esc_url( $u ) . '" target="_blank" rel="noopener noreferrer me">' . esc_html( $n ) . '</a></li>';
 	}
 }
 if ( '' === $out ) {

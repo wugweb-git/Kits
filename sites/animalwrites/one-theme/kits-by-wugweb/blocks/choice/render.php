@@ -21,7 +21,7 @@ foreach ( $opts as $k => $o ) {
 }
 printf(
 	'<fieldset %s><legend>%s%s</legend>%s</fieldset>',
-	get_block_wrapper_attributes( array( 'class' => 'kits-choice' . ( $a['inline'] ? ' kits-choice--inline' : '' ) ) ),
+	get_block_wrapper_attributes( array( 'class' => 'kits-choice kit-form' . ( $a['inline'] ? ' kits-choice--inline' : '' ) ) ),
 	esc_html( $a['legend'] ),
 	$a['required'] ? ' <span aria-hidden="true">*</span>' : '',
 	$out // phpcs:ignore WordPress.Security.EscapeOutput

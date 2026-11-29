@@ -15,7 +15,7 @@ foreach ( $opts as $v ) {
 }
 printf(
 	'<div %s><label for="%s">%s%s</label><select id="%s" name="%s"%s>%s</select></div>',
-	get_block_wrapper_attributes( array( 'class' => 'kits-select' ) ),
+	get_block_wrapper_attributes( array( 'class' => 'kits-select kit-form' ) ),
 	esc_attr( $id ),
 	esc_html( $a['label'] ),
 	$a['required'] ? ' <span aria-hidden="true">*</span>' : '',

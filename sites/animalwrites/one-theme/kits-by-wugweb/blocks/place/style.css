@@ -1,1 +1,1 @@
-.kits-place{display:inline-flex;align-items:center;gap:.3em;font-size:.9em}
+.kits-place{display:inline-flex;align-items:center;gap:var(--kit-space-1)}

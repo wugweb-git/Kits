@@ -10,8 +10,8 @@ $a  = wp_parse_args( $attributes, array( 'label' => 'Search', 'placeholder' => '
 $id = 'kits-s-' . wp_unique_id();
 $pt = sanitize_key( $a['postType'] );
 printf(
-	'<form %s role="search" method="get" action="%s"><label for="%s">%s</label><div class="kits-search__row"><input id="%s" type="search" name="s" value="%s" placeholder="%s">%s<button type="submit">%s</button></div></form>',
-	get_block_wrapper_attributes( array( 'class' => 'kits-search' ) ),
+	'<form %s role="search" method="get" action="%s"><label for="%s">%s</label><div class="kits-search__row"><input id="%s" type="search" name="s" value="%s" placeholder="%s">%s<button type="submit" class="kit-btn kit-btn--brand">%s</button></div></form>',
+	get_block_wrapper_attributes( array( 'class' => 'kits-search kit-form' ) ),
 	esc_url( home_url( '/' ) ),
 	esc_attr( $id ),
 	esc_html( $a['label'] ),

@@ -12,4 +12,4 @@ $p  = ( $id && function_exists( 'directoryweb_item_place' ) ) ? directoryweb_ite
 if ( ! $p || empty( $p->name ) ) {
 	return;
 }
-printf( '<span %s>%s</span>', get_block_wrapper_attributes( array( 'class' => 'kits-place' ) ), esc_html( $p->name ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+printf( '<span %s><span class="kit-ico kit-ico--directory" aria-hidden="true"></span>%s</span>', get_block_wrapper_attributes( array( 'class' => 'kits-place kit-meta-item' ) ), esc_html( $p->name ) ); // phpcs:ignore WordPress.Security.EscapeOutput
