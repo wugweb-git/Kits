@@ -42,3 +42,21 @@
 
 .kit-footer ul.kit-legal-links { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
 @media (min-width: 900px) { .kit-footer ul.kit-legal-links { flex-wrap: nowrap; white-space: nowrap; } }
+
+/* Spacing and size pass: tighter link rows, smaller link text, larger social icons, even rhythm in the brand column */
+.kit-footer ul.kit-footer-list { display: grid; gap: .125rem; }
+.kit-footer ul.kit-footer-list li { margin: 0; }
+.kit-footer ul.kit-footer-list a { display: inline-flex; align-items: center; min-height: 2rem; font-size: .9375rem; line-height: 1.35; }
+.kit-footer p.kit-footer-head { margin: 0 0 var(--kit-space-3, .75rem); font-size: .9375rem; }
+.kit-footer .kit-footer-col .wp-block-details > .wp-block-group { margin: 0; }
+.kit-footer .kit-footer-brand { display: grid; gap: var(--kit-space-3, .75rem); align-content: start; }
+.kit-footer .kit-footer-brand > p { margin: 0; font-size: .9375rem; line-height: 1.5; }
+.kit-footer .kit-footer-brand .kit-socials { margin-block: var(--kit-space-2, .5rem); gap: .625rem; }
+.kit-footer .kit-socials .wp-social-link { width: 3rem; height: 3rem; }
+.kit-footer .kit-socials .wp-social-link svg { width: 1.375rem; height: 1.375rem; }
+.kit-footer .kit-footer-helprow { display: grid; gap: .5rem; padding-top: var(--kit-space-3, .75rem); }
+.kit-footer .kit-footer-helprow > * { margin: 0; }
+.kit-footer .kit-footer-helplines { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.kit-footer .kit-footer-help-num { font-size: 1rem; }
+.kit-footer p.kit-footer-help-more a { font-size: .9375rem; min-height: 2rem; }
+.kit-footer .kit-badge { font-size: .625rem; }
