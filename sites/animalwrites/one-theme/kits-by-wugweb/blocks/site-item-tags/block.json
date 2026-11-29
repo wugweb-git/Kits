@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/site-item-tags",
+	"title": "Item: tags",
+	"category": "kits-cards",
+	"description": "Item: tags (Animal Writes site block, the theme's own copy.)",
+	"keywords": [
+		"item-tags",
+		"animal writes",
+		"site"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "pets",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"render": "file:./render.php"
+}

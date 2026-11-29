@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/site-contact",
+	"title": "Contact icons",
+	"category": "kits-cards",
+	"description": "Contact icons (Animal Writes site block, the theme's own copy.)",
+	"keywords": [
+		"contact",
+		"animal writes",
+		"site"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "pets",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"render": "file:./render.php"
+}

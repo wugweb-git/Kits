@@ -376,13 +376,15 @@ add_filter( 'register_block_type_args', 'kits_group_plugin_blocks', 10, 2 );
  * @param string $name       Plugin block name, e.g. directoryweb/map.
  * @param array  $attributes Attributes to pass on.
  * @param string $class      Wrapper class.
+ * @param array  $context    Block context (postId, postType) to pass on.
  * @return string
  */
-function kits_render_plugin_block( $name, $attributes, $class ) {
+function kits_render_plugin_block( $name, $attributes, $class, $context = array() ) {
 	if ( ! WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
 		return ( is_admin() || defined( 'REST_REQUEST' ) ) ? '<p style="opacity:.6">' . esc_html( $name ) . ' (plugin not active)</p>' : '';
 	}
-	$out = render_block( array( 'blockName' => $name, 'attrs' => (array) $attributes, 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	$parsed = array( 'blockName' => $name, 'attrs' => (array) $attributes, 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() );
+	$out    = $context ? ( new WP_Block( $parsed, (array) $context ) )->render() : render_block( $parsed );
 	return '' === trim( (string) $out ) ? '' : '<div class="' . esc_attr( $class ) . '">' . $out . '</div>';
 }
 
@@ -396,7 +398,7 @@ function kits_render_plugin_block( $name, $attributes, $class ) {
  */
 function kits_hide_plugin_blocks( $args, $name ) {
 	$hide = array( 'directoryweb/map', 'directoryweb/fields', 'directoryweb/status', 'directoryweb/people', 'directoryweb/featured-in', 'directoryweb/listing-finder', 'directoryweb/collection-filter', 'directoryweb/local-card', 'directoryweb/helplines', 'directoryweb/find-help', 'fluentfom/guten-block', 'mailweb/newsletter', 'rankweb/breadcrumbs', 'rank-math/faq-block' );
-	if ( in_array( $name, $hide, true ) ) {
+	if ( in_array( $name, $hide, true ) || 0 === strpos( $name, 'animal-writes/' ) ) {
 		$args['supports']             = isset( $args['supports'] ) && is_array( $args['supports'] ) ? $args['supports'] : array();
 		$args['supports']['inserter'] = false;
 	}
