@@ -81,7 +81,7 @@ add_action(
 					'attributes'           => $b[2],
 					'uses_context'         => array( 'postId', 'postType', 'queryId' ),
 					'render_callback'      => function ( $attrs, $content, $block ) use ( $b ) {
-						if ( ! is_callable( $b[1] ) ) { // its function is in a file that loads with Kits Core
+						if ( ! defined( 'KITS_CORE_LOADED' ) || ! is_callable( $b[1] ) ) { // these blocks use Kits Core functions: without it they show nothing instead of an error
 							return '';
 						}
 						return (string) call_user_func( $b[1], $attrs, (int) ( $block->context['postId'] ?? get_the_ID() ), $block );
@@ -436,6 +436,9 @@ add_action(
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		$id = (int) ( $instance->context['postId'] ?? 0 );
 		if ( ! $id || 'aw_press' !== get_post_type( $id ) ) {
 			return $html;
@@ -461,6 +464,9 @@ add_filter(
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
 		if ( ! $id || 'directoryweb_listing' !== get_post_type( $id ) || ! get_post_meta( $id, 'aw_darpan_blacklisted_on', true ) || ( is_singular( 'directoryweb_listing' ) && get_queried_object_id() === $id ) ) {
 			return $html; // its own page has the badge in the header instead
@@ -477,6 +483,9 @@ add_filter(
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
 		$on = $id && 'directoryweb_listing' === get_post_type( $id ) ? (string) get_post_meta( $id, 'aw_reported_closed', true ) : '';
 		if ( '' === $on ) {
@@ -498,6 +507,9 @@ function aw_verified_mark() {
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
 		if ( ! $id || 'directoryweb_listing' !== get_post_type( $id ) || ! get_post_meta( $id, 'aw_verified', true ) ) {
 			return $html;
@@ -530,7 +542,7 @@ function aw_card_ts( $id ) {
 		$d = (string) get_post_meta( $id, 'aw_press_date', true );
 		return $d ? (int) strtotime( $d . ' 12:00:00 Asia/Kolkata' ) : (int) get_post_time( 'U', true, $id );
 	}
-	if ( 'post' === $type && ! kits_is_ingested( $id ) ) {
+	if ( 'post' === $type && function_exists( 'kits_is_ingested' ) && ! kits_is_ingested( $id ) ) {
 		return (int) get_post_modified_time( 'U', true, $id ); // our own guides: when they were last updated
 	}
 	return function_exists( 'aw_published_ts' ) ? (int) aw_published_ts( $id ) : (int) get_post_time( 'U', true, $id );
@@ -541,6 +553,9 @@ function aw_card_ts( $id ) {
 add_filter(
 	'render_block_core/group',
 	function ( $html, $block ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		if ( false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'kit-card-body' ) || false === strpos( $html, 'kit-card-chips' ) ) {
 			return $html;
 		}
@@ -710,6 +725,9 @@ function aw_in_card( $block ) {
 add_filter(
 	'render_block_core/post-excerpt',
 	function ( $html, $block ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		if ( ! aw_in_card( $block ) ) {
 			return $html;
 		}
@@ -727,6 +745,9 @@ add_filter(
 add_filter(
 	'render_block_core/post-featured-image',
 	function ( $html, $block, $instance ) {
+		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+			return $html;
+		}
 		if ( ! aw_in_card( $block ) ) {
 			return $html;
 		}
