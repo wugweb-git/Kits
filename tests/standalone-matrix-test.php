@@ -54,7 +54,7 @@ $plugins = array(
 				&& function_exists( 'sourceweb_item_tags' )
 				&& function_exists( 'sourceweb_sanitize_meta' );
 		},
-		'test'  => dirname( __DIR__ ) . '/plugins/sourceweb/tests/SourceWebStandaloneTest.php',
+		'test'  => dirname( __DIR__ ) . '/plugins/sourceweb/tests/run.php',
 	),
 	'insightweb'   => array(
 		'name'  => 'InsightWeb',
@@ -65,7 +65,7 @@ $plugins = array(
 				&& function_exists( 'insightweb_dash_count' )
 				&& function_exists( 'aw_si_keywords_active' );
 		},
-		'test'  => dirname( __DIR__ ) . '/plugins/insightweb/tests/StandaloneInsightsTest.php',
+		'test'  => dirname( __DIR__ ) . '/plugins/insightweb/tests/run.php',
 	),
 	'mailweb'      => array(
 		'name'  => 'MailWeb',
