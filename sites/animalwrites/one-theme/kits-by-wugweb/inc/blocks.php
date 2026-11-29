@@ -339,3 +339,31 @@ add_filter(
 );
 
 // The six card states are pattern files (patterns/card-{state}.php, Kits: Lists), since 18 Nov 2026.
+
+/**
+ * Plugin blocks that belong with the theme's own blocks (cards, forms, FAQ, newsletter, breadcrumbs, directory)
+ * are listed under the same "Kits: Blocks" group in the inserter.
+ *
+ * @param array  $args Block type arguments.
+ * @param string $name Block name.
+ * @return array
+ */
+function kits_group_plugin_blocks( $args, $name ) {
+	$use = array(
+		'directoryweb/',
+		'mailweb/newsletter',
+		'rankweb/breadcrumbs',
+		'fluentfom/guten-block',
+		'rank-math/faq-block',
+		'rank-math/howto-block',
+		'rank-math/toc-block',
+	);
+	foreach ( $use as $prefix ) {
+		if ( 0 === strpos( $name, $prefix ) ) {
+			$args['category'] = 'kits-cards';
+			break;
+		}
+	}
+	return $args;
+}
+add_filter( 'register_block_type_args', 'kits_group_plugin_blocks', 10, 2 );
