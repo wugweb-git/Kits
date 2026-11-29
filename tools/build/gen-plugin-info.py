@@ -15,7 +15,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # slug -> dict(prefix, name, file expression, admin page expression, output file, works-with list)
 TARGETS = {
-    'kits-core': dict(p='kits_plugin', name='Kits Core', file="KITS_CORE_DIR . 'kits-core.php'", page="defined( 'KITS_MENU' ) ? KITS_MENU : 'kits'", out='includes/plugin-info.php', works=[]),
     'directoryweb': dict(p='directoryweb_plugin', name='DirectoryWeb', file='DIRECTORYWEB_FILE', page="defined( 'DIRECTORYWEB_PAGE' ) ? DIRECTORYWEB_PAGE : 'directoryweb'", out='includes/plugin-info.php',
                          works=[('Fluent Forms', 'fluentform', 'the claim form is a Fluent Forms form')]),
     'rankweb': dict(p='rankweb_seo_plugin', name='RankWeb', file="defined( 'RANKWEB_FILE' ) ? RANKWEB_FILE : RANKWEB_DIR . 'rankweb.php'", page="defined( 'RANKWEB_SEO_MENU' ) ? RANKWEB_SEO_MENU : 'rankweb'", out='includes/plugin-info.php',
