@@ -1,0 +1,47 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/card-slider",
+	"title": "Card slider",
+	"category": "kits-cards",
+	"description": "Heading, intro and previous/next buttons above a horizontally scrolling row of cards (Industry cards, Topic cards or Story cards).",
+	"keywords": [
+		"slider",
+		"carousel",
+		"cards",
+		"row",
+		"scroll"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "slides",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": "Industries we transform"
+		},
+		"intro": {
+			"type": "string",
+			"default": ""
+		},
+		"dark": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true
+		}
+	},
+	"style": "file:./style.css",
+	"editorScript": "file:./edit.js",
+	"editorStyle": "file:./style.css",
+	"viewScript": "file:./view.js",
+	"render": "file:./render.php"
+}

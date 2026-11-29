@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/topic-card",
+	"title": "Topic card",
+	"category": "kits-cards",
+	"description": "White card with a picture, kicker (Topic \u2022 count), title and a last-updated line.",
+	"keywords": [
+		"topic",
+		"card",
+		"category",
+		"hub"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "category",
+	"attributes": {
+		"kickerOne": {
+			"type": "string",
+			"default": "Topic"
+		},
+		"kickerTwo": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"updated": {
+			"type": "string",
+			"default": ""
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"usesContext": [
+		"postId"
+	],
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

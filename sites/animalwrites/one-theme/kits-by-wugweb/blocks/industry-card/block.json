@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/industry-card",
+	"title": "Industry card",
+	"category": "kits-cards",
+	"description": "Tall rounded card. Brand tone: solid red with text and a button. Image tone: full picture with a label at the bottom.",
+	"keywords": [
+		"industry",
+		"card",
+		"tall",
+		"slider"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "cover-image",
+	"attributes": {
+		"tone": {
+			"type": "string",
+			"default": "brand"
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"ctaLabel": {
+			"type": "string",
+			"default": "Explore more"
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"usesContext": [
+		"postId"
+	],
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}
