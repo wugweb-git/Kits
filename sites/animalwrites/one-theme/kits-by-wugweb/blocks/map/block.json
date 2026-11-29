@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/map",
+	"title": "Map",
+	"category": "kits-cards",
+	"description": "A map of directory listings near the visitor, with radius, zoom and a Near me button. The theme's own block; it shows the directoryweb output.",
+	"keywords": [
+		"map",
+		"directoryweb"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "location",
+	"attributes": {
+		"radius": {
+			"type": "number",
+			"default": 25
+		},
+		"zoom": {
+			"type": "number",
+			"default": 11
+		},
+		"showNearMe": {
+			"type": "boolean",
+			"default": true
+		},
+		"height": {
+			"type": "string",
+			"default": "500px"
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"render": "file:./render.php"
+}

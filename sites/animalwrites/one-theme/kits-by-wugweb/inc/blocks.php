@@ -368,3 +368,38 @@ function kits_group_plugin_blocks( $args, $name ) {
 	return $args;
 }
 add_filter( 'register_block_type_args', 'kits_group_plugin_blocks', 10, 2 );
+
+/**
+ * Render a plugin's block from a theme block. The theme block owns the editor UI; the plugin supplies the output.
+ * Nothing is shown (a note in the editor) when the plugin is not active.
+ *
+ * @param string $name       Plugin block name, e.g. directoryweb/map.
+ * @param array  $attributes Attributes to pass on.
+ * @param string $class      Wrapper class.
+ * @return string
+ */
+function kits_render_plugin_block( $name, $attributes, $class ) {
+	if ( ! WP_Block_Type_Registry::get_instance()->is_registered( $name ) ) {
+		return ( is_admin() || defined( 'REST_REQUEST' ) ) ? '<p style="opacity:.6">' . esc_html( $name ) . ' (plugin not active)</p>' : '';
+	}
+	$out = render_block( array( 'blockName' => $name, 'attrs' => (array) $attributes, 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	return '' === trim( (string) $out ) ? '' : '<div class="' . esc_attr( $class ) . '">' . $out . '</div>';
+}
+
+/**
+ * The plugin versions of blocks the theme provides itself are kept out of the inserter (existing content still renders),
+ * so the theme's own block is the one that is offered.
+ *
+ * @param array  $args Block type arguments.
+ * @param string $name Block name.
+ * @return array
+ */
+function kits_hide_plugin_blocks( $args, $name ) {
+	$hide = array( 'directoryweb/map', 'directoryweb/fields', 'directoryweb/status', 'directoryweb/people', 'directoryweb/featured-in', 'directoryweb/listing-finder', 'directoryweb/collection-filter', 'directoryweb/local-card', 'directoryweb/helplines', 'directoryweb/find-help', 'fluentfom/guten-block', 'mailweb/newsletter', 'rankweb/breadcrumbs', 'rank-math/faq-block' );
+	if ( in_array( $name, $hide, true ) ) {
+		$args['supports']             = isset( $args['supports'] ) && is_array( $args['supports'] ) ? $args['supports'] : array();
+		$args['supports']['inserter'] = false;
+	}
+	return $args;
+}
+add_filter( 'register_block_type_args', 'kits_hide_plugin_blocks', 20, 2 );

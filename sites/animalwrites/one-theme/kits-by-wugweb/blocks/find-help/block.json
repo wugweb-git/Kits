@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/find-help",
+	"title": "Find help",
+	"category": "kits-cards",
+	"description": "A find-help box; compact or full. The theme's own block; it shows the directoryweb output.",
+	"keywords": [
+		"find-help",
+		"directoryweb"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "sos",
+	"attributes": {
+		"compact": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"render": "file:./render.php"
+}

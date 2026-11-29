@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/collection-filter",
+	"title": "Collection filter",
+	"category": "kits-cards",
+	"description": "Filters for a directory collection, optionally one type. The theme's own block; it shows the directoryweb output.",
+	"keywords": [
+		"collection-filter",
+		"directoryweb"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "filter",
+	"attributes": {
+		"type": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"render": "file:./render.php"
+}

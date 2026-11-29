@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/listing-finder",
+	"title": "Listing finder",
+	"category": "kits-cards",
+	"description": "A search for directory listings. The theme's own block; it shows the directoryweb output.",
+	"keywords": [
+		"listing-finder",
+		"directoryweb"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "search",
+	"attributes": {},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"render": "file:./render.php"
+}
