@@ -466,3 +466,21 @@ function kits_bento_style() {
 	);
 }
 add_action( 'init', 'kits_bento_style' );
+
+/**
+ * The site's component stylesheets (css/aw-*.css, css/dw-*.css) load on every page. Each used to load only where Kits Core's
+ * PHP printed its component (campaign band, story, festive card, countdown and so on); without Kits Core nothing flagged them,
+ * so those blocks lost their design. Every rule is scoped to its own component classes, so loading them everywhere is safe.
+ *
+ * @param array $styles Component styles.
+ * @return array
+ */
+function kits_site_styles_everywhere( $styles ) {
+	foreach ( $styles as $handle => $args ) {
+		if ( is_array( $args ) && ( 0 === strpos( (string) $handle, 'aw-' ) || 0 === strpos( (string) $handle, 'dw-' ) ) && empty( $args['when'] ) ) {
+			$styles[ $handle ]['when'] = '__return_true';
+		}
+	}
+	return $styles;
+}
+add_filter( 'kits_component_styles', 'kits_site_styles_everywhere', 20 );
