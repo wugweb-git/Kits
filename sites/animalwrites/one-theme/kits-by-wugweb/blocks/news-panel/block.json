@@ -26,11 +26,7 @@
 		"html": false,
 		"spacing": {
 			"margin": true
-		},
-		"align": [
-			"wide",
-			"full"
-		]
+		}
 	},
 	"style": "file:./style.css",
 	"editorScript": "file:./edit.js",

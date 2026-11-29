@@ -21,4 +21,3 @@
 .kits-news-row__link:focus-visible { outline: var(--kit-focus-width, 2px) solid var(--kit-color-focus, #0062b8); outline-offset: var(--kit-focus-offset, 2px); border-radius: var(--kit-radius-card, 1rem); }
 @media (max-width: 480px) { .kits-news-row__media { width: 5rem; height: 5rem; } }
 @media (max-width: 480px) { .kits-news-row__title { font-size: 1.125rem; } }
-.kits-news-row { box-sizing: border-box; width: 100%; max-width: none; }

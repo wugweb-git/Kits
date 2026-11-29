@@ -17,5 +17,3 @@
 .kits-news-panel__list > * { margin: 0; }
 .kits-news-panel__list :is(.wp-block-query, .wp-block-post-template) { padding: 0 !important; margin: 0 !important; list-style: none; display: grid; gap: var(--kit-space-1, .25rem); }
 .kits-news-panel__list .wp-block-post-template > li { margin: 0; padding: 0; }
-.kits-news-panel { box-sizing: border-box; width: 100%; max-width: none; }
-.kits-news-panel > .kits-news-panel__list, .kits-news-panel__list > .kits-news-row, .kits-news-panel__list .kits-news-row { width: 100%; max-width: none; }

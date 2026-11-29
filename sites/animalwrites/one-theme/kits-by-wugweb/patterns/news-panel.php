@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<!-- wp:kits/news-panel {"heading":"Finance","align":"wide"} -->
+<!-- wp:kits/news-panel {"heading":"Finance"} -->
 <!-- wp:kits/news-row {"source": "Source", "date": "25 Nov 2026", "title": "Headline of the first story runs to two lines at most", "excerpt": "A short summary of the story, cut to two lines so every row has the same rhythm.", "imageUrl": "<?php echo esc_url( get_theme_file_uri( 'blocks/news-row/img/ph-1.svg' ) ); ?>", "linkUrl": "#"} /-->
 
 <!-- wp:kits/news-row {"source": "Source", "date": "25 Nov 2026", "title": "Headline of the second story, a little shorter", "excerpt": "A short summary of the story, cut to two lines so every row has the same rhythm.", "imageUrl": "<?php echo esc_url( get_theme_file_uri( 'blocks/news-row/img/ph-2.svg' ) ); ?>", "linkUrl": "#"} /-->

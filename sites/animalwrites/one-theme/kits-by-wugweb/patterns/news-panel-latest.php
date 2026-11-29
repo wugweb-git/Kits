@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<!-- wp:kits/news-panel {"heading":"Latest news","align":"wide"} -->
+<!-- wp:kits/news-panel {"heading":"Latest news"} -->
 <!-- wp:query {"queryId":77,"query":{"perPage":3,"pages":0,"offset":0,"postType":"aw_news","order":"desc","orderBy":"date","inherit":false}} -->
 <div class="wp-block-query"><!-- wp:post-template -->
 <!-- wp:kits/news-row /-->
