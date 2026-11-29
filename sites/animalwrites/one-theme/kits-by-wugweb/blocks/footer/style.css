@@ -60,3 +60,16 @@
 .kit-footer .kit-footer-help-num { font-size: 1rem; }
 .kit-footer p.kit-footer-help-more a { font-size: .9375rem; min-height: 2rem; }
 .kit-footer .kit-badge { font-size: .625rem; }
+
+/* Balance pass: socials on one row, tight helplines, columns start level with the logo */
+.kit-footer .kit-footer-grid > * { margin-block: 0; }
+.kit-footer .kit-footer-grid { align-items: start; }
+@media (min-width: 720px) { .kit-footer .kit-footer-grid { grid-template-columns: minmax(20rem, 1.6fr) 1fr 1fr; } }
+.kit-footer .wp-block-social-links.kit-socials { flex-wrap: nowrap; gap: .5rem; margin-inline-start: 0; }
+.kit-footer .kit-socials .wp-social-link { flex: none; }
+.kit-footer .kit-footer-helprow { gap: .25rem; }
+.kit-footer ul.kit-footer-helplines { gap: .125rem .75rem; margin: 0; }
+.kit-footer ul.kit-footer-helplines li { margin: 0; }
+.kit-footer ul.kit-footer-helplines a { display: inline-flex; align-items: center; min-height: 2rem; }
+.kit-footer .kit-footer-brand p.kit-footer-mail { margin-block: .25rem; }
+.kit-footer .kit-footer-col p.kit-footer-head { margin-top: 0; padding-top: .5rem; }
