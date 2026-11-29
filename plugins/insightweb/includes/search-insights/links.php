@@ -189,8 +189,7 @@ function insightweb_si_links_tab(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	$table->search_box( __( 'Search links', 'insightweb' ), 'insightweb-links' );
-	$table->display();
+	insightweb_table_toolbar( $table, __( 'Search links', 'insightweb' ), 'insightweb-links' );
 	echo '</form>';
 	insightweb_si_links_import_form();
 }

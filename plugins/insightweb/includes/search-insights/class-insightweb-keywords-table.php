@@ -456,11 +456,11 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		foreach ( array( 'P1', 'P2', 'P3' ) as $p ) {
 			if ( $p !== $item->priority_override ) {
 				/* translators: %s: priority such as P1. */
-				$actions[ 'set_' . strtolower( $p ) ] = '<a href="' . esc_url( insightweb_si_kw_action_url( 'override_' . strtolower( $p ), (int) $item->id ) ) . '">' . esc_html( sprintf( __( 'Set %s', 'insightweb' ), $p ) ) . '</a>';
+				$actions[ 'set_' . strtolower( $p ) ] = insightweb_btn( sprintf( __( 'Set %s', 'insightweb' ), $p ), 'tag', array( 'href' => insightweb_si_kw_action_url( 'override_' . strtolower( $p ), (int) $item->id ), 'size' => 'sm' ) );
 			}
 		}
 		if ( '' !== $item->priority_override ) {
-			$actions['clear'] = '<a href="' . esc_url( insightweb_si_kw_action_url( 'override_clear', (int) $item->id ) ) . '">' . esc_html__( 'Use calculated', 'insightweb' ) . '</a>';
+			$actions['clear'] = insightweb_btn( __( 'Use calculated', 'insightweb' ), 'restore', array( 'href' => insightweb_si_kw_action_url( 'override_clear', (int) $item->id ), 'size' => 'sm' ) );
 		}
 		return $out . $this->row_actions( $actions );
 	}

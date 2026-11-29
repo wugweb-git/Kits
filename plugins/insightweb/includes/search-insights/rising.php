@@ -588,17 +588,17 @@ function insightweb_si_rising_add_form(): void {
 	echo '<p>' . esc_html__( 'A term you saw rising on X, Instagram or elsewhere. It shows in the list above as New, under the source you pick.', 'insightweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_add">';
 	wp_nonce_field( 'insightweb_rising_add' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="insightweb-add-term">' . esc_html__( 'Term', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-term" name="term" class="regular-text" maxlength="255" required></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-add-where">' . esc_html__( 'Seen on', 'insightweb' ) . '</label></th><td><select id="insightweb-add-where" name="where">';
+	echo '<div class="insightweb-card">';
+	echo insightweb_field( 'insightweb-add-term', __( 'Term', 'insightweb' ), '<input type="text" id="insightweb-add-term" name="term" maxlength="255" required>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$where = '<select id="insightweb-add-where" name="where">';
 	foreach ( insightweb_si_rising_add_where() as $k => $label ) {
-		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( ucfirst( $label ) ) . '</option>';
+		$where .= '<option value="' . esc_attr( $k ) . '">' . esc_html( ucfirst( $label ) ) . '</option>';
 	}
-	echo '</select></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-add-label">' . esc_html__( 'Source label', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-label" name="label" class="regular-text" maxlength="60" placeholder="' . esc_attr__( 'X scan', 'insightweb' ) . '"><p class="description">' . esc_html__( 'How it was found, such as X scan or Instagram scan.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-add-note">' . esc_html__( 'Note', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-note" name="note" class="large-text" maxlength="160"><p class="description">' . esc_html__( 'Why it matters, or the link it was seen at. Never personal data.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-add-day">' . esc_html__( 'Date seen', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-add-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"></td></tr>';
-	echo '</tbody></table>';
+	echo insightweb_field( 'insightweb-add-where', __( 'Seen on', 'insightweb' ), $where . '</select>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-add-label', __( 'Source label', 'insightweb' ), '<input type="text" id="insightweb-add-label" name="label" maxlength="60" placeholder="' . esc_attr__( 'X scan', 'insightweb' ) . '">', __( 'How it was found, such as X scan or Instagram scan.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-add-note', __( 'Note', 'insightweb' ), '<input type="text" id="insightweb-add-note" name="note" maxlength="160">', __( 'Why it matters, or the link it was seen at. Never personal data.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-add-day', __( 'Date seen', 'insightweb' ), '<input type="date" id="insightweb-add-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
 	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Add term', 'insightweb' ), 'add', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
@@ -810,8 +810,7 @@ function insightweb_si_rising_tab(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	$table->search_box( __( 'Search terms', 'insightweb' ), 'insightweb-rising' );
-	$table->display();
+	insightweb_table_toolbar( $table, __( 'Search terms', 'insightweb' ), 'insightweb-rising', array( 'source' ) );
 	echo '</form>';
 	insightweb_si_rising_drops_section();
 	insightweb_si_rising_add_form();
@@ -825,19 +824,17 @@ function insightweb_si_rising_paste_form(): void {
 	echo '<p>' . esc_html__( 'When Google Trends refuses the worker (the notice above says so), copy the figures from trends.google.com (for your site\'s country) and paste them here, one per line: the search, a comma, then the figure.', 'insightweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_paste">';
 	wp_nonce_field( 'insightweb_rising_paste' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row">' . esc_html__( 'What it is', 'insightweb' ) . '</th><td><fieldset>';
-	echo '<label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label><br>';
-	echo '<label><input type="radio" name="kind" value="interest"> ' . esc_html__( 'Interest over 12 months: the keyword, then its average with the anchor topic in the same comparison scaled to 100', 'insightweb' ) . '</label>';
+	echo '<div class="insightweb-card">';
+	$kinds  = '<fieldset class="insightweb-choices"><label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label>';
+	$kinds .= '<label><input type="radio" name="kind" value="interest"> ' . esc_html__( 'Interest over 12 months: the keyword, then its average with the anchor topic in the same comparison scaled to 100', 'insightweb' ) . '</label>';
 	foreach ( insightweb_si_rising_paste_kinds() as $key => $label ) {
 		/* translators: %s: where it was read, such as X or Google News. */
-		echo '<br><label><input type="radio" name="kind" value="' . esc_attr( $key ) . '"> ' . esc_html( sprintf( __( 'Read on %s: the topic, then the link it was read at (never Trends figures)', 'insightweb' ), $label ) ) . '</label>';
+		$kinds .= '<label><input type="radio" name="kind" value="' . esc_attr( $key ) . '"> ' . esc_html( sprintf( __( 'Read on %s: the topic, then the link it was read at (never Trends figures)', 'insightweb' ), $label ) ) . '</label>';
 	}
-	echo '</fieldset></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-paste-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-paste-day" name="day" value="' . esc_attr( ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' ) ) . '"> <span class="description">' . esc_html__( 'For the X, Google News, Instagram, Facebook and other lines.', 'insightweb' ) . '</span></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-paste">' . esc_html__( 'Lines', 'insightweb' ) . '</label></th><td><textarea id="insightweb-paste" name="lines" rows="8" class="large-text code" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
-	echo '<p class="description">' . esc_html__( 'Interest lines are stored only for searches that are keyword records already.', 'insightweb' ) . '</p></td></tr>';
-	echo '</tbody></table>';
+	echo insightweb_field( '', __( 'What it is', 'insightweb' ), $kinds . '</fieldset>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-paste-day', __( 'Day read', 'insightweb' ), '<input type="date" id="insightweb-paste-day" name="day" value="' . esc_attr( ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' ) ) . '">', __( 'For the X, Google News, Instagram, Facebook and other lines.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-paste', __( 'Lines', 'insightweb' ), '<textarea id="insightweb-paste" name="lines" rows="8" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>', __( 'Interest lines are stored only for searches that are keyword records already.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
 	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Store the figures', 'insightweb' ), 'save', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }

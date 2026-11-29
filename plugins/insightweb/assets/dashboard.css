@@ -169,6 +169,23 @@
 #insightweb_dashboard .insightweb-field > label, #insightweb_dashboard .insightweb-label { font: var(--insightweb-text-label); color: var(--insightweb-text); padding-top: var(--insightweb-space-2); }
 #insightweb_dashboard #contextual-help-wrap a { color: var(--insightweb-text); text-decoration: underline; }
 #insightweb_dashboard #contextual-help-wrap a:hover { text-decoration-thickness: 2px; }
+#insightweb_dashboard .insightweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; }
+#insightweb_dashboard .insightweb-field--inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); border-top: 0; padding: var(--insightweb-gap) 0; }
+#insightweb_dashboard .insightweb-choices { display: flex; flex-direction: column; gap: var(--insightweb-gap-tight); border: 0; margin: 0; padding: 0; }
+#insightweb_dashboard .insightweb-choices label { display: flex; align-items: flex-start; gap: var(--insightweb-gap-tight); font: var(--insightweb-text-body); }
+/* Row actions are small buttons under the row's name, on their own line; WordPress's "|" separators and hover-only reveal are switched off. */
+#insightweb_dashboard .wp-list-table .row-actions { position: static; left: auto; display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: var(--insightweb-gap-tight) 0 0; padding: 0; font-size: 0; color: transparent; }
+#insightweb_dashboard .wp-list-table th.column-primary, #insightweb_dashboard .wp-list-table td.column-primary { min-width: 20rem; }
+#insightweb_dashboard .wp-list-table .row-actions > span { font-size: 0; padding: 0; }
+#insightweb_dashboard .wp-list-table .row-actions .insightweb-btn, #insightweb_dashboard .wp-list-table .row-actions .insightweb-btn span { font-size: var(--insightweb-fs-2); color: var(--insightweb-text); }
+/* Table toolbar: search, rows per page, active filters, result count. */
+#insightweb_dashboard .insightweb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); margin: 0 0 var(--insightweb-gap); }
+#insightweb_dashboard .insightweb-toolbar .search-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight); float: none; margin: 0; position: static; width: auto; }
+#insightweb_dashboard .insightweb-toolbar .search-box input[type="search"] { width: 16rem; max-width: 100%; }
+#insightweb_dashboard .insightweb-table-wrap tfoot { display: none; }
+#insightweb_dashboard .insightweb-toolbar select { min-width: 4.75rem; }
+#insightweb_dashboard .insightweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--insightweb-gap-tight); font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .insightweb-toolbar__count { margin-left: auto; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 #insightweb_dashboard .insightweb-hint { font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 #insightweb_dashboard .insightweb-card:has(> .insightweb-field) { padding: var(--insightweb-gap) var(--insightweb-space-5); margin-bottom: var(--insightweb-section-space); }
 #insightweb_dashboard .insightweb-field__body { display: flex; flex-direction: column; gap: var(--insightweb-gap-icon); min-width: 0; }
@@ -348,6 +365,7 @@
 #insightweb_dashboard .wp-list-table .sorting-indicators { display: inline-flex; flex-direction: column; margin: 0; }
 #insightweb_dashboard .wp-list-table .sorting-indicator::before { color: var(--insightweb-text); }
 #insightweb_dashboard .tablenav { margin: var(--insightweb-gap) 0; padding: 0; height: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight); font: var(--insightweb-text-meta); }
+#insightweb_dashboard .tablenav .alignleft, #insightweb_dashboard .tablenav .alignright { float: none; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight); margin: 0; }
 #insightweb_dashboard .tablenav .tablenav-pages { margin: 0; display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); float: none; }
 #insightweb_dashboard .tablenav .tablenav-pages a, #insightweb_dashboard .tablenav .tablenav-pages .button { color: var(--insightweb-text); }
 #insightweb_dashboard .search-box { margin: 0 0 var(--insightweb-gap-tight); }
@@ -528,7 +546,6 @@
 #insightweb_dashboard .wp-list-table tr.no-items td, #insightweb_dashboard .wp-list-table .column-primary { text-align: left; }
 #insightweb_dashboard .insightweb-table-wrap .wp-list-table { min-width: 44rem; }
 #insightweb_dashboard .wp-list-table tbody tr, #insightweb_dashboard .wp-list-table tbody tr td { vertical-align: middle; }
-#insightweb_dashboard .wp-list-table .row-actions { position: static; display: inline-flex; gap: var(--insightweb-gap-tight); margin: 0; padding: 0; left: auto; color: var(--insightweb-text); font: var(--insightweb-text-meta); }
 
 /* Wide tables sit in the settings form-table without WordPress stacking their cells. */
 #insightweb_dashboard .form-table table.widefat, #insightweb_dashboard .form-table .insightweb-table { display: table; }

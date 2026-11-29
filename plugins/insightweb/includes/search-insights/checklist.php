@@ -392,8 +392,7 @@ add_action(
 		$table = new InsightWeb_SI_Checklist_Table();
 		$table->prepare_items();
 		echo '<form method="post"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="checklist">';
-		$table->search_box( __( 'Search the list', 'insightweb' ), 'insightweb-cl' );
-		$table->display();
+		insightweb_table_toolbar( $table, __( 'Search the list', 'insightweb' ), 'insightweb-cl' );
 		echo '</form>';
 	}
 );

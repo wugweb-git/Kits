@@ -67,7 +67,6 @@ body.pw-ui .wp-list-table tr.no-items td { white-space: normal; }
 body.pw-ui .wp-list-table tr.no-items td, body.pw-ui .wp-list-table .column-primary { text-align: left; }
 body.pw-ui .insightweb-table-wrap .wp-list-table { min-width: 44rem; }
 body.pw-ui .wp-list-table tbody tr, body.pw-ui .wp-list-table tbody tr td { vertical-align: middle; }
-body.pw-ui .wp-list-table .row-actions { position: static; display: inline-flex; gap: var(--insightweb-gap-tight); margin: 0; padding: 0; left: auto; color: var(--insightweb-text); font: var(--insightweb-text-meta); }
 
 /* Wide tables sit in the settings form-table without WordPress stacking their cells. */
 body.pw-ui .form-table table.widefat, body.pw-ui .form-table .insightweb-table { display: table; }

@@ -26,6 +26,7 @@ LUCIDE = {
     "refresh": "refresh-cw", "rss": "rss", "search": "search", "settings": "settings", "success": "circle-check",
     "tag": "tag", "upload": "upload", "view": "eye", "warning": "triangle-alert", "x": "x",
     # added for InsightWeb's screens
+    "image": "image", "wifi-off": "wifi-off", "chevron-left": "chevron-left", "chevron-right": "chevron-right",
     "trending-up": "trending-up", "trending-down": "trending-down", "bar-chart": "chart-column", "line-chart": "chart-line",
     "file": "file", "file-text": "file-text", "chevron-up": "chevron-up", "chevron-down": "chevron-down",
     "chevron-left": "chevron-left", "chevron-right": "chevron-right", "arrow-up": "arrow-up", "arrow-down": "arrow-down",

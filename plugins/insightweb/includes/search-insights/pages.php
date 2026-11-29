@@ -156,13 +156,11 @@ add_action(
 		if ( '' !== $note ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_note"><input type="hidden" name="path" value="' . esc_attr( $note ) . '">';
 			wp_nonce_field( 'insightweb_note' );
-			echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="insightweb-note">';
 			/* translators: %s: page path. */
-			echo esc_html( sprintf( __( 'Clarity note for %s', 'insightweb' ), $note ) );
-			echo '</label></th><td><textarea id="insightweb-note" name="note" rows="3" class="large-text" maxlength="255"></textarea>';
-			echo '<p class="description">' . esc_html__( 'A short summary of what the recordings show (Clarity Copilot or your own), dated today. Never paste personal data.', 'insightweb' ) . '</p>';
-			echo insightweb_submit( __( 'Save note', 'insightweb' ), 'save', 'primary', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			echo ' ' . insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</td></tr></tbody></table></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			$note_label = sprintf( __( 'Clarity note for %s', 'insightweb' ), $note );
+			echo '<div class="insightweb-card">';
+			echo insightweb_field( 'insightweb-note', $note_label, '<textarea id="insightweb-note" name="note" rows="3" maxlength="255"></textarea>', __( 'A short summary of what the recordings show (Clarity Copilot or your own), dated today. Never paste personal data.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save note', 'insightweb' ), 'save', 'primary', 'submit' ) . insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</p></div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		$table = new InsightWeb_SI_Pages_Table();
 		$table->prepare_items();
@@ -171,8 +169,7 @@ add_action(
 			echo '<p class="description">' . esc_html__( 'Pages whose latest URL Inspection result is not indexed: the same rule, and the same count, as the Overview\'s "pages we inspected, latest result" figure. Pages with no search figures in 28 days are listed too. Search Console\'s own Page indexing total counts the whole site, so it differs.', 'insightweb' ) . '</p>';
 		}
 		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="pages">';
-		$table->search_box( __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
-		$table->display();
+		insightweb_table_toolbar( $table, __( 'Search pages', 'insightweb' ), 'insightweb-pages' );
 		echo '</form>';
 	}
 );

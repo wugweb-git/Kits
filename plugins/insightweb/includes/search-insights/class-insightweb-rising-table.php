@@ -236,7 +236,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		$acts   = array();
 		foreach ( $labels as $status => $label ) {
 			if ( $status !== $item->status ) {
-				$acts[ $status ] = '<a href="' . esc_url( $this->action_url( $status, (int) $item->id ) ) . '">' . esc_html( $label ) . '</a>';
+				$acts[ $status ] = insightweb_btn( $label, array( 'noted' => 'check', 'dismissed' => 'x', 'new' => 'refresh' )[ $status ] ?? 'check', array( 'href' => $this->action_url( $status, (int) $item->id ), 'size' => 'sm' ) );
 			}
 		}
 		$out = '<strong>' . esc_html( (string) $item->term ) . '</strong>';

@@ -235,6 +235,81 @@ function insightweb_wrap_tables( string $html ): string {
 	);
 }
 
+/**
+ * One form row in the label/field layout (label left, control and hint right).
+ *
+ * @param string $id      The control's id ('' for a group: the label is then plain text).
+ * @param string $label   Label text.
+ * @param string $control Control markup, already escaped.
+ * @param string $hint    Hint text (plain, escaped here).
+ */
+function insightweb_field( string $id, string $label, string $control, string $hint = '' ): string {
+	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="insightweb-label">' . esc_html( $label ) . '</span>';
+	return '<div class="insightweb-field">' . $l . '<div class="insightweb-field__body">' . $control . ( '' !== $hint ? '<span class="insightweb-hint">' . esc_html( $hint ) . '</span>' : '' ) . '</div></div>';
+}
+
+/* ---------- Table toolbar ---------- */
+
+/** Rows per page a table offers. */
+function insightweb_per_page_choices(): array {
+	return array( 20, 50, 100 );
+}
+
+/**
+ * The rows per page the request asks for, only when it is one of the choices; the table's own number otherwise.
+ *
+ * @param mixed $default The table's number.
+ */
+function insightweb_per_page_arg( $default ): int {
+	$want = isset( $_REQUEST['per_page'] ) ? absint( wp_unslash( $_REQUEST['per_page'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a list's page size; read only.
+	return in_array( $want, insightweb_per_page_choices(), true ) ? $want : (int) $default;
+}
+foreach ( array( 'keywords', 'pages', 'rising', 'links', 'clarity', 'checklist' ) as $insightweb_pp_table ) {
+	add_filter( 'insightweb_' . $insightweb_pp_table . '_per_page', 'insightweb_per_page_arg' );
+}
+unset( $insightweb_pp_table );
+
+/**
+ * Print a list table with its toolbar: search, rows per page, the number of active filters with a Clear button, and the result count.
+ * It goes inside the screen's GET form, so every choice lands in the address (page, tab, s, filters, per_page, orderby, order, paged).
+ * The table class sanitises and whitelists what it reads; sorting, bulk actions and pagination are the table's own.
+ *
+ * @param WP_List_Table $table        Prepared table.
+ * @param string        $search_label Label of the search button.
+ * @param string        $search_id    Search input id.
+ * @param string[]      $filter_keys  Request fields that filter this table.
+ */
+function insightweb_table_toolbar( $table, string $search_label, string $search_id, array $filter_keys = array() ): void {
+	$active = 0;
+	foreach ( array_merge( $filter_keys, array( 's' ) ) as $k ) {
+		if ( isset( $_REQUEST[ $k ] ) && '' !== trim( (string) wp_unslash( $_REQUEST[ $k ] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+			++$active;
+		}
+	}
+	$total = (int) $table->get_pagination_arg( 'total_items' );
+	$per   = (int) $table->get_pagination_arg( 'per_page' );
+	$paged = max( 1, (int) $table->get_pagination_arg( 'paged' ) ?: (int) ( isset( $_GET['paged'] ) ? absint( wp_unslash( $_GET['paged'] ) ) : 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+	echo '<div class="insightweb-toolbar">';
+	$table->search_box( $search_label, $search_id );
+	echo '<label class="insightweb-toolbar__per" for="' . esc_attr( $search_id ) . '-per">' . esc_html__( 'Rows', 'insightweb' ) . ' <select id="' . esc_attr( $search_id ) . '-per" name="per_page">';
+	foreach ( insightweb_per_page_choices() as $n ) {
+		echo '<option value="' . (int) $n . '"' . selected( $per, $n, false ) . '>' . (int) $n . '</option>';
+	}
+	echo '</select></label> ' . insightweb_btn( __( 'Apply', 'insightweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( $active > 0 ) {
+		$clear = remove_query_arg( array_merge( $filter_keys, array( 's', 'paged', 'per_page', 'filter_action', 'orderby', 'order' ) ) );
+		/* translators: %d: number of filters in use. */
+		echo ' ' . insightweb_pill( 'info', sprintf( _n( '%d filter active', '%d filters active', $active, 'insightweb' ), $active ), 'filter' ) . ' ' . insightweb_btn( __( 'Clear filters', 'insightweb' ), 'x', array( 'href' => $clear, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
+	if ( $total > 0 && $per > 0 ) {
+		$from = ( $paged - 1 ) * $per + 1;
+		/* translators: 1: first row, 2: last row, 3: total rows. */
+		echo '<span class="insightweb-toolbar__count" role="status">' . esc_html( sprintf( __( 'Rows %1$s to %2$s of %3$s', 'insightweb' ), number_format_i18n( $from ), number_format_i18n( min( $total, $from + $per - 1 ) ), number_format_i18n( $total ) ) ) . '</span>';
+	}
+	echo '</div>';
+	$table->display();
+}
+
 /* ---------- Charts ---------- */
 
 /** A text alternative: a table that only screen readers see. */

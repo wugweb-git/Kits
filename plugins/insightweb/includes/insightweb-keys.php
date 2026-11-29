@@ -697,7 +697,7 @@ add_action(
 			echo '<li class="insightweb-row"><span class="insightweb-row__mark">' . insightweb_brand_chip( $slug, (string) $f[0] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			echo '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' ) ) . '"><code>' . esc_html( $name ) . '</code>' . ( '' !== $where ? ' · ' . esc_html( ucfirst( $where ) ) : '' ) . '</p></div>';
 			echo '<div class="insightweb-row__status">' . insightweb_pill( $pill[0], (string) $diag['label'], $pill[1] ) . $test_note( $name ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			echo '<div class="insightweb-row__actions">';
+			echo '<div class="insightweb-row__actions">' . insightweb_logo_controls( $slug, (string) $f[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			if ( 'config' === $where ) {
 				echo '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			} else {

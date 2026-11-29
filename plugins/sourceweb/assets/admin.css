@@ -169,6 +169,23 @@ body.pw-ui .sourceweb-field:first-child { border-top: 0; }
 body.pw-ui .sourceweb-field > label, body.pw-ui .sourceweb-label { font: var(--sourceweb-text-label); color: var(--sourceweb-text); padding-top: var(--sourceweb-space-2); }
 body.pw-ui #contextual-help-wrap a { color: var(--sourceweb-text); text-decoration: underline; }
 body.pw-ui #contextual-help-wrap a:hover { text-decoration-thickness: 2px; }
+body.pw-ui .sourceweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--sourceweb-gap-tight); align-items: center; }
+body.pw-ui .sourceweb-field--inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight) var(--sourceweb-gap); border-top: 0; padding: var(--sourceweb-gap) 0; }
+body.pw-ui .sourceweb-choices { display: flex; flex-direction: column; gap: var(--sourceweb-gap-tight); border: 0; margin: 0; padding: 0; }
+body.pw-ui .sourceweb-choices label { display: flex; align-items: flex-start; gap: var(--sourceweb-gap-tight); font: var(--sourceweb-text-body); }
+/* Row actions are small buttons under the row's name, on their own line; WordPress's "|" separators and hover-only reveal are switched off. */
+body.pw-ui .wp-list-table .row-actions { position: static; left: auto; display: flex; flex-wrap: wrap; gap: var(--sourceweb-gap-tight); margin: var(--sourceweb-gap-tight) 0 0; padding: 0; font-size: 0; color: transparent; }
+body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 20rem; }
+body.pw-ui .wp-list-table .row-actions > span { font-size: 0; padding: 0; }
+body.pw-ui .wp-list-table .row-actions .sourceweb-btn, body.pw-ui .wp-list-table .row-actions .sourceweb-btn span { font-size: var(--sourceweb-fs-2); color: var(--sourceweb-text); }
+/* Table toolbar: search, rows per page, active filters, result count. */
+body.pw-ui .sourceweb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight) var(--sourceweb-gap); margin: 0 0 var(--sourceweb-gap); }
+body.pw-ui .sourceweb-toolbar .search-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); float: none; margin: 0; position: static; width: auto; }
+body.pw-ui .sourceweb-toolbar .search-box input[type="search"] { width: 16rem; max-width: 100%; }
+body.pw-ui .sourceweb-table-wrap tfoot { display: none; }
+body.pw-ui .sourceweb-toolbar select { min-width: 4.75rem; }
+body.pw-ui .sourceweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--sourceweb-gap-tight); font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
+body.pw-ui .sourceweb-toolbar__count { margin-left: auto; font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
 body.pw-ui .sourceweb-hint { font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
 body.pw-ui .sourceweb-card:has(> .sourceweb-field) { padding: var(--sourceweb-gap) var(--sourceweb-space-5); margin-bottom: var(--sourceweb-section-space); }
 body.pw-ui .sourceweb-field__body { display: flex; flex-direction: column; gap: var(--sourceweb-gap-icon); min-width: 0; }
@@ -348,6 +365,7 @@ body.pw-ui .wp-list-table th.sortable a:hover, body.pw-ui .wp-list-table th.sort
 body.pw-ui .wp-list-table .sorting-indicators { display: inline-flex; flex-direction: column; margin: 0; }
 body.pw-ui .wp-list-table .sorting-indicator::before { color: var(--sourceweb-text); }
 body.pw-ui .tablenav { margin: var(--sourceweb-gap) 0; padding: 0; height: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); font: var(--sourceweb-text-meta); }
+body.pw-ui .tablenav .alignleft, body.pw-ui .tablenav .alignright { float: none; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); margin: 0; }
 body.pw-ui .tablenav .tablenav-pages { margin: 0; display: inline-flex; align-items: center; gap: var(--sourceweb-gap-icon); float: none; }
 body.pw-ui .tablenav .tablenav-pages a, body.pw-ui .tablenav .tablenav-pages .button { color: var(--sourceweb-text); }
 body.pw-ui .search-box { margin: 0 0 var(--sourceweb-gap-tight); }

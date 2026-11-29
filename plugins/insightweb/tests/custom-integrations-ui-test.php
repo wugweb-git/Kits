@@ -73,6 +73,7 @@ function wp_date( $f, $t ) { return gmdate( $f, $t ); }
 function submit_button( $t = '' ) { echo '<button class="button button-primary">' . esc_html( $t ) . '</button>'; }
 function insightweb_si_runs() { return array(); }
 function wp_get_attachment_image_url() { return ''; }
+function insightweb_logo_controls() { return ''; } // the Media Library buttons are tested in brand-logos-wp-test.php
 function wp_kses( $s ) { return $s; }
 
 $fails = 0;

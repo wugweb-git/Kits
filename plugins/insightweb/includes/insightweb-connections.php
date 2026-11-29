@@ -770,7 +770,7 @@ function insightweb_conn_html(): string {
 		$icon   = 'connected' === $r['state'] ? 'success' : ( 'error' === $r['tone'] ? 'error' : ( 'warn' === $r['tone'] ? 'warning' : 'power' ) );
 		$out   .= '<li class="insightweb-row"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
 		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p></div>';
-		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">';
+		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">' . insightweb_logo_controls( (string) $r['id'], (string) $r['label'] );
 		$b      = $r['button'];
 		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
 		if ( $b ) {
@@ -852,8 +852,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css12' );
-			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css12', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css17' );
+			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css17', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

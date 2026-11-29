@@ -169,6 +169,23 @@ body.pw-ui .directoryweb-field:first-child { border-top: 0; }
 body.pw-ui .directoryweb-field > label, body.pw-ui .directoryweb-label { font: var(--directoryweb-text-label); color: var(--directoryweb-text); padding-top: var(--directoryweb-space-2); }
 body.pw-ui #contextual-help-wrap a { color: var(--directoryweb-text); text-decoration: underline; }
 body.pw-ui #contextual-help-wrap a:hover { text-decoration-thickness: 2px; }
+body.pw-ui .directoryweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--directoryweb-gap-tight); align-items: center; }
+body.pw-ui .directoryweb-field--inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight) var(--directoryweb-gap); border-top: 0; padding: var(--directoryweb-gap) 0; }
+body.pw-ui .directoryweb-choices { display: flex; flex-direction: column; gap: var(--directoryweb-gap-tight); border: 0; margin: 0; padding: 0; }
+body.pw-ui .directoryweb-choices label { display: flex; align-items: flex-start; gap: var(--directoryweb-gap-tight); font: var(--directoryweb-text-body); }
+/* Row actions are small buttons under the row's name, on their own line; WordPress's "|" separators and hover-only reveal are switched off. */
+body.pw-ui .wp-list-table .row-actions { position: static; left: auto; display: flex; flex-wrap: wrap; gap: var(--directoryweb-gap-tight); margin: var(--directoryweb-gap-tight) 0 0; padding: 0; font-size: 0; color: transparent; }
+body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 20rem; }
+body.pw-ui .wp-list-table .row-actions > span { font-size: 0; padding: 0; }
+body.pw-ui .wp-list-table .row-actions .directoryweb-btn, body.pw-ui .wp-list-table .row-actions .directoryweb-btn span { font-size: var(--directoryweb-fs-2); color: var(--directoryweb-text); }
+/* Table toolbar: search, rows per page, active filters, result count. */
+body.pw-ui .directoryweb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight) var(--directoryweb-gap); margin: 0 0 var(--directoryweb-gap); }
+body.pw-ui .directoryweb-toolbar .search-box { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight); float: none; margin: 0; position: static; width: auto; }
+body.pw-ui .directoryweb-toolbar .search-box input[type="search"] { width: 16rem; max-width: 100%; }
+body.pw-ui .directoryweb-table-wrap tfoot { display: none; }
+body.pw-ui .directoryweb-toolbar select { min-width: 4.75rem; }
+body.pw-ui .directoryweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--directoryweb-gap-tight); font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
+body.pw-ui .directoryweb-toolbar__count { margin-left: auto; font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
 body.pw-ui .directoryweb-hint { font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
 body.pw-ui .directoryweb-card:has(> .directoryweb-field) { padding: var(--directoryweb-gap) var(--directoryweb-space-5); margin-bottom: var(--directoryweb-section-space); }
 body.pw-ui .directoryweb-field__body { display: flex; flex-direction: column; gap: var(--directoryweb-gap-icon); min-width: 0; }
@@ -348,6 +365,7 @@ body.pw-ui .wp-list-table th.sortable a:hover, body.pw-ui .wp-list-table th.sort
 body.pw-ui .wp-list-table .sorting-indicators { display: inline-flex; flex-direction: column; margin: 0; }
 body.pw-ui .wp-list-table .sorting-indicator::before { color: var(--directoryweb-text); }
 body.pw-ui .tablenav { margin: var(--directoryweb-gap) 0; padding: 0; height: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight); font: var(--directoryweb-text-meta); }
+body.pw-ui .tablenav .alignleft, body.pw-ui .tablenav .alignright { float: none; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight); margin: 0; }
 body.pw-ui .tablenav .tablenav-pages { margin: 0; display: inline-flex; align-items: center; gap: var(--directoryweb-gap-icon); float: none; }
 body.pw-ui .tablenav .tablenav-pages a, body.pw-ui .tablenav .tablenav-pages .button { color: var(--directoryweb-text); }
 body.pw-ui .search-box { margin: 0 0 var(--directoryweb-gap-tight); }

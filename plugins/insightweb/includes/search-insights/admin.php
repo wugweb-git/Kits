@@ -422,17 +422,12 @@ function insightweb_si_numbers_form_native(): void {
 	echo insightweb_h( 2, __( 'Numbers', 'insightweb' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_settings">';
 	wp_nonce_field( 'insightweb_settings' );
-	echo '<table class="form-table" role="presentation"><tbody>';
+	echo '<div class="insightweb-card">';
 	foreach ( insightweb_si_setting_fields() as $const => $f ) {
 		$id = 'insightweb-' . strtolower( $const );
-		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $f['label'] ) . '</label></th><td>';
-		echo '<input type="number" min="0" step="1" class="small-text" id="' . esc_attr( $id ) . '" name="f[' . esc_attr( $const ) . ']" value="' . esc_attr( (string) ( $have[ $const ] ?? $f['default'] ) ) . '">';
-		if ( '' !== $f['help'] ) {
-			echo ' <span class="description">' . esc_html( $f['help'] ) . '</span>';
-		}
-		echo '</td></tr>';
+		echo insightweb_field( $id, (string) $f['label'], '<input type="number" min="0" step="1" id="' . esc_attr( $id ) . '" name="f[' . esc_attr( $const ) . ']" value="' . esc_attr( (string) ( $have[ $const ] ?? $f['default'] ) ) . '">', (string) $f['help'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</tbody></table>';
+	echo '</div>';
 	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save numbers', 'insightweb' ), 'save', 'primary' ) . insightweb_submit( __( 'Restore defaults', 'insightweb' ), 'restore', '', 'reset' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
@@ -466,8 +461,7 @@ function insightweb_si_keywords_tab(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	$table->search_box( __( 'Search keywords', 'insightweb' ), 'insightweb-kw' );
-	$table->display();
+	insightweb_table_toolbar( $table, __( 'Search keywords', 'insightweb' ), 'insightweb-kw', array( 'role', 'topic', 'page_type', 'focus_health', 'owner_flag' ) );
 	echo '</form>';
 }
 
@@ -1256,8 +1250,7 @@ add_action(
 		if ( $view ) {
 			echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 		}
-		$table->search_box( __( 'Search pages', 'insightweb' ), 'insightweb-clarity' );
-		$table->display();
+		insightweb_table_toolbar( $table, __( 'Search pages', 'insightweb' ), 'insightweb-clarity' );
 		echo '</form>';
 	}
 );

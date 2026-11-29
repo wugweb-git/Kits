@@ -195,7 +195,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			$out .= ' — <span class="post-state"><span class="dashicons dashicons-flag" aria-hidden="true"></span> ' . esc_html( sprintf( __( 'Page quality (%s)', 'insightweb' ), implode( ', ', $why ) ) ) . '</span>';
 		}
 		$actions = array(
-			'note' => '<a href="' . esc_url( add_query_arg( 'note', rawurlencode( $item['path'] ), insightweb_si_url( 'pages' ) ) ) . '">' . insightweb_icon( 'add' ) . ' ' . esc_html__( 'Add Clarity note', 'insightweb' ) . '</a>',
+			'note' => insightweb_btn( __( 'Add Clarity note', 'insightweb' ), 'add', array( 'href' => add_query_arg( 'note', rawurlencode( $item['path'] ), insightweb_si_url( 'pages' ) ), 'size' => 'sm' ) ),
 		);
 		return $out . $this->row_actions( $actions );
 	}

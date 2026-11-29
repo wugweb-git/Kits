@@ -155,7 +155,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 			),
 			'bulk-checklist'
 		);
-		return '<strong>' . esc_html( $item->label ) . '</strong>' . $this->row_actions( array( 'remove' => '<a href="' . esc_url( $url ) . '">' . insightweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'insightweb' ) . '</a>' ) );
+		return '<strong>' . esc_html( $item->label ) . '</strong>' . $this->row_actions( array( 'remove' => insightweb_btn( __( 'Remove', 'insightweb' ), 'delete', array( 'href' => $url, 'size' => 'sm' ) ) ) );
 	}
 
 	/**

@@ -36,6 +36,7 @@ require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // the icon set a
 require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
 require_once INSIGHTWEB_DIR . 'includes/settings.php'; // the seven numbers (constants) and the API rule, first
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
+require_once INSIGHTWEB_DIR . 'includes/insightweb-logos.php'; // logos for services: Media Library first, shipped icon second, monogram last; optional Brandfetch
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
 require_once INSIGHTWEB_DIR . 'includes/insightweb-jobs.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
