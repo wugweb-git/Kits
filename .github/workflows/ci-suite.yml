@@ -301,6 +301,10 @@ jobs:
         run: sh tools/validate/plugin-info-test.sh
       - name: Each plugin's own registry update check is generated and works alone
         run: sh tools/validate/registry-updates-plugin-test.sh
+      - name: Each plugin's own plain CSS, icon set and UI script are generated (no drift) and valid
+        run: |
+          python3 tools/build/gen-vanilla-css.py --check
+          php tools/validate/vanilla-css-test.php
       - name: Animal Writes site layer tests
         run: |
           for f in sites/animalwrites/*/tests/*.php; do echo "== $f"; php "$f" || exit 1; done

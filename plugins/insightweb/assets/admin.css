@@ -29,7 +29,7 @@ body.pw-ui {
 	--insightweb-mono-0: #e6e6e6; --insightweb-mono-1: #dcdcdc; --insightweb-mono-2: #d2d2d2; --insightweb-mono-3: #ececec; --insightweb-mono-4: #e0e0e0; --insightweb-mono-5: #d8d8d8;
 	--insightweb-space-1: 4px; --insightweb-space-2: 8px; --insightweb-space-3: 12px; --insightweb-space-4: 16px; --insightweb-space-5: 24px; --insightweb-space-6: 32px; --insightweb-space-7: 48px; --insightweb-space-8: 64px;
 	--insightweb-radius-1: 8px; --insightweb-radius-2: 16px; --insightweb-radius-3: 24px; --insightweb-radius-full: 999px;
-	--insightweb-fs-1: .75rem; --insightweb-fs-2: .8125rem; --insightweb-fs-3: .875rem; --insightweb-fs-4: 1rem; --insightweb-fs-5: 1.125rem; --insightweb-fs-6: 1.5rem; --insightweb-fs-7: 2rem;
+	--insightweb-fs-1: .75rem; --insightweb-fs-2: .8125rem; --insightweb-fs-3: .875rem; --insightweb-fs-4: 1rem; --insightweb-fs-5: 1.125rem; --insightweb-fs-6: 1.5rem; --insightweb-fs-7: 2rem; --insightweb-fs-h2: 1.25rem;
 	--insightweb-fw-regular: 400; --insightweb-fw-medium: 500; --insightweb-fw-semibold: 600; --insightweb-fw-bold: 700;
 	--insightweb-lh-none: 1; --insightweb-lh-tight: 1.2; --insightweb-lh-snug: 1.35; --insightweb-lh-body: 1.5; --insightweb-ls-normal: 0; --insightweb-ls-tight: -.01em;
 	--insightweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -47,7 +47,7 @@ body.pw-ui {
 	/* Aliases: type roles (font shorthand: weight size/line-height family) */
 	--insightweb-text-display: var(--insightweb-fw-semibold) var(--insightweb-fs-7)/var(--insightweb-lh-tight) var(--insightweb-font-sans);
 	--insightweb-text-title: var(--insightweb-fw-semibold) var(--insightweb-fs-6)/var(--insightweb-lh-tight) var(--insightweb-font-sans);
-	--insightweb-text-heading: var(--insightweb-fw-semibold) var(--insightweb-fs-5)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
+	--insightweb-text-heading: var(--insightweb-fw-semibold) var(--insightweb-fs-h2)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
 	--insightweb-text-subheading: var(--insightweb-fw-semibold) var(--insightweb-fs-4)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
 	--insightweb-text-label-strong: var(--insightweb-fw-semibold) var(--insightweb-fs-3)/var(--insightweb-lh-snug) var(--insightweb-font-sans);
 	--insightweb-text-body: var(--insightweb-fw-regular) var(--insightweb-fs-3)/var(--insightweb-lh-body) var(--insightweb-font-sans);

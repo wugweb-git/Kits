@@ -29,7 +29,7 @@ body.pw-ui {
 	--rankweb-mono-0: #e6e6e6; --rankweb-mono-1: #dcdcdc; --rankweb-mono-2: #d2d2d2; --rankweb-mono-3: #ececec; --rankweb-mono-4: #e0e0e0; --rankweb-mono-5: #d8d8d8;
 	--rankweb-space-1: 4px; --rankweb-space-2: 8px; --rankweb-space-3: 12px; --rankweb-space-4: 16px; --rankweb-space-5: 24px; --rankweb-space-6: 32px; --rankweb-space-7: 48px; --rankweb-space-8: 64px;
 	--rankweb-radius-1: 8px; --rankweb-radius-2: 16px; --rankweb-radius-3: 24px; --rankweb-radius-full: 999px;
-	--rankweb-fs-1: .75rem; --rankweb-fs-2: .8125rem; --rankweb-fs-3: .875rem; --rankweb-fs-4: 1rem; --rankweb-fs-5: 1.125rem; --rankweb-fs-6: 1.5rem; --rankweb-fs-7: 2rem;
+	--rankweb-fs-1: .75rem; --rankweb-fs-2: .8125rem; --rankweb-fs-3: .875rem; --rankweb-fs-4: 1rem; --rankweb-fs-5: 1.125rem; --rankweb-fs-6: 1.5rem; --rankweb-fs-7: 2rem; --rankweb-fs-h2: 1.25rem;
 	--rankweb-fw-regular: 400; --rankweb-fw-medium: 500; --rankweb-fw-semibold: 600; --rankweb-fw-bold: 700;
 	--rankweb-lh-none: 1; --rankweb-lh-tight: 1.2; --rankweb-lh-snug: 1.35; --rankweb-lh-body: 1.5; --rankweb-ls-normal: 0; --rankweb-ls-tight: -.01em;
 	--rankweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -47,7 +47,7 @@ body.pw-ui {
 	/* Aliases: type roles (font shorthand: weight size/line-height family) */
 	--rankweb-text-display: var(--rankweb-fw-semibold) var(--rankweb-fs-7)/var(--rankweb-lh-tight) var(--rankweb-font-sans);
 	--rankweb-text-title: var(--rankweb-fw-semibold) var(--rankweb-fs-6)/var(--rankweb-lh-tight) var(--rankweb-font-sans);
-	--rankweb-text-heading: var(--rankweb-fw-semibold) var(--rankweb-fs-5)/var(--rankweb-lh-snug) var(--rankweb-font-sans);
+	--rankweb-text-heading: var(--rankweb-fw-semibold) var(--rankweb-fs-h2)/var(--rankweb-lh-snug) var(--rankweb-font-sans);
 	--rankweb-text-subheading: var(--rankweb-fw-semibold) var(--rankweb-fs-4)/var(--rankweb-lh-snug) var(--rankweb-font-sans);
 	--rankweb-text-label-strong: var(--rankweb-fw-semibold) var(--rankweb-fs-3)/var(--rankweb-lh-snug) var(--rankweb-font-sans);
 	--rankweb-text-body: var(--rankweb-fw-regular) var(--rankweb-fs-3)/var(--rankweb-lh-body) var(--rankweb-font-sans);

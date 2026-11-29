@@ -29,7 +29,7 @@ body.pw-ui {
 	--sourceweb-mono-0: #e6e6e6; --sourceweb-mono-1: #dcdcdc; --sourceweb-mono-2: #d2d2d2; --sourceweb-mono-3: #ececec; --sourceweb-mono-4: #e0e0e0; --sourceweb-mono-5: #d8d8d8;
 	--sourceweb-space-1: 4px; --sourceweb-space-2: 8px; --sourceweb-space-3: 12px; --sourceweb-space-4: 16px; --sourceweb-space-5: 24px; --sourceweb-space-6: 32px; --sourceweb-space-7: 48px; --sourceweb-space-8: 64px;
 	--sourceweb-radius-1: 8px; --sourceweb-radius-2: 16px; --sourceweb-radius-3: 24px; --sourceweb-radius-full: 999px;
-	--sourceweb-fs-1: .75rem; --sourceweb-fs-2: .8125rem; --sourceweb-fs-3: .875rem; --sourceweb-fs-4: 1rem; --sourceweb-fs-5: 1.125rem; --sourceweb-fs-6: 1.5rem; --sourceweb-fs-7: 2rem;
+	--sourceweb-fs-1: .75rem; --sourceweb-fs-2: .8125rem; --sourceweb-fs-3: .875rem; --sourceweb-fs-4: 1rem; --sourceweb-fs-5: 1.125rem; --sourceweb-fs-6: 1.5rem; --sourceweb-fs-7: 2rem; --sourceweb-fs-h2: 1.25rem;
 	--sourceweb-fw-regular: 400; --sourceweb-fw-medium: 500; --sourceweb-fw-semibold: 600; --sourceweb-fw-bold: 700;
 	--sourceweb-lh-none: 1; --sourceweb-lh-tight: 1.2; --sourceweb-lh-snug: 1.35; --sourceweb-lh-body: 1.5; --sourceweb-ls-normal: 0; --sourceweb-ls-tight: -.01em;
 	--sourceweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -47,7 +47,7 @@ body.pw-ui {
 	/* Aliases: type roles (font shorthand: weight size/line-height family) */
 	--sourceweb-text-display: var(--sourceweb-fw-semibold) var(--sourceweb-fs-7)/var(--sourceweb-lh-tight) var(--sourceweb-font-sans);
 	--sourceweb-text-title: var(--sourceweb-fw-semibold) var(--sourceweb-fs-6)/var(--sourceweb-lh-tight) var(--sourceweb-font-sans);
-	--sourceweb-text-heading: var(--sourceweb-fw-semibold) var(--sourceweb-fs-5)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans);
+	--sourceweb-text-heading: var(--sourceweb-fw-semibold) var(--sourceweb-fs-h2)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans);
 	--sourceweb-text-subheading: var(--sourceweb-fw-semibold) var(--sourceweb-fs-4)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans);
 	--sourceweb-text-label-strong: var(--sourceweb-fw-semibold) var(--sourceweb-fs-3)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans);
 	--sourceweb-text-body: var(--sourceweb-fw-regular) var(--sourceweb-fs-3)/var(--sourceweb-lh-body) var(--sourceweb-font-sans);
@@ -478,9 +478,6 @@ body.pw-ui .sourceweb-name { display: inline-flex; align-items: center; gap: var
 
 /* Plugin-specific rules (tools/build/vanilla-css/extras/sourceweb). */
 /* SourceWeb screens: only what the shared layer does not already give. Tokens only. */
-
-/* H2 is 20px: the shared scale has no step between 18 and 24, so this plugin adds one primitive and points the heading token at it. */
-body.pw-ui { --sourceweb-fs-h2: 1.25rem; --sourceweb-text-heading: var(--sourceweb-fw-semibold) var(--sourceweb-fs-h2)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans); }
 
 /* Sections of Settings: stacked, each with an h2 and its content at full width. */
 body.pw-ui .sourceweb-sections { display: flex; flex-direction: column; gap: var(--sourceweb-section-space); }

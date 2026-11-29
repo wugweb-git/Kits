@@ -128,26 +128,6 @@ function directoryweb_dash_css(): string {
 	);
 }
 
-/**
- * The plugin's admin layer scoped to the box: assets/admin.css with the page class replaced by the box id, so the box has the same
- * tokens and components as the plugin's screens without the layer touching the rest of the WordPress Dashboard.
- *
- * @return string CSS ('' when the file cannot be read).
- */
-function directoryweb_dash_base_css(): string {
-	$file = DIRECTORYWEB_DIR . 'assets/admin.css';
-	if ( ! is_readable( $file ) ) {
-		return '';
-	}
-	$key = 'directoryweb_dash_css_' . md5( DIRECTORYWEB_VERSION . (string) filemtime( $file ) );
-	$css = get_transient( $key );
-	if ( ! is_string( $css ) || '' === $css ) {
-		$css = str_replace( 'body.pw-ui', '#' . DIRECTORYWEB_DASH_BOX, (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own stylesheet.
-		set_transient( $key, $css, DAY_IN_SECONDS );
-	}
-	return $css;
-}
-
 // The styles, once, on the Dashboard only.
 add_action(
 	'admin_enqueue_scripts',
@@ -155,8 +135,7 @@ add_action(
 		if ( 'index.php' !== $hook ) {
 			return;
 		}
-		wp_register_style( 'directoryweb-dashboard-box', false, array(), defined( 'DIRECTORYWEB_VERSION' ) ? DIRECTORYWEB_VERSION : false ); // No file: the rules only.
-		wp_enqueue_style( 'directoryweb-dashboard-box' );
-		wp_add_inline_style( 'directoryweb-dashboard-box', directoryweb_dash_base_css() . "\n" . directoryweb_dash_css() );
+		wp_enqueue_style( 'directoryweb-dashboard-box', plugins_url( 'assets/dashboard.css', DIRECTORYWEB_DIR . 'directoryweb.php' ), array(), defined( 'DIRECTORYWEB_VERSION' ) ? DIRECTORYWEB_VERSION : false );
+		wp_add_inline_style( 'directoryweb-dashboard-box', directoryweb_dash_css() );
 	}
 );

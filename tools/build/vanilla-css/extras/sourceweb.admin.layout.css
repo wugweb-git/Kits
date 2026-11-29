@@ -1,8 +1,5 @@
 /* SourceWeb screens: only what the shared layer does not already give. Tokens only. */
 
-/* H2 is 20px: the shared scale has no step between 18 and 24, so this plugin adds one primitive and points the heading token at it. */
-body.pw-ui { --sourceweb-fs-h2: 1.25rem; --sourceweb-text-heading: var(--sourceweb-fw-semibold) var(--sourceweb-fs-h2)/var(--sourceweb-lh-snug) var(--sourceweb-font-sans); }
-
 /* Sections of Settings: stacked, each with an h2 and its content at full width. */
 body.pw-ui .sourceweb-sections { display: flex; flex-direction: column; gap: var(--sourceweb-section-space); }
 body.pw-ui .sourceweb-section { display: block; }

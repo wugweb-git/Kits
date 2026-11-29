@@ -36,6 +36,8 @@ LUCIDE = {
     "activity": "activity", "gauge": "gauge", "zap": "zap", "users": "users", "power": "power", "sparkles": "sparkles",
     "import": "file-up", "export": "file-down", "wifi-off": "wifi-off", "ban": "ban", "alert-circle": "circle-alert",
     "list": "list", "mouse": "mouse-pointer-click", "database": "database", "history": "history", "clipboard": "clipboard-check", "stale": "history", "eye-off": "eye-off", "pen-line": "pen-line", "circle": "circle",
+    # added for MailWeb's screens and the shared back/forward arrows
+    "reply": "reply", "forward": "forward", "archive": "archive", "paperclip": "paperclip", "send": "send", "folder": "folder", "arrow-left": "arrow-left",
 }
 ALIASES = {
     "trash": "delete", "eye": "view", "plus": "add", "copy": "duplicate", "feed": "rss", "check-circle": "success",

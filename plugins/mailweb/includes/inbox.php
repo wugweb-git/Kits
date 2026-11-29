@@ -518,8 +518,8 @@ function mailweb_message_screen( $s ) {
 	$back = add_query_arg( array( 'page' => 'mailweb', 'box' => $view, 'folder' => $s['folder'] ), admin_url( 'admin.php' ) );
 	mailweb_notice();
 	if ( ! $msg ) {
-		echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Back to the list', 'mailweb' ), 'chevron-left', array( 'href' => $back, 'size' => 'sm' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo mailweb_state( 'error', __( 'This message could not be opened', 'mailweb' ), __( 'It may have been moved or deleted in webmail.', 'mailweb' ), mailweb_btn( __( 'Back to the list', 'mailweb' ), 'chevron-left', array( 'href' => $back, 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Back to the list', 'mailweb' ), 'arrow-left', array( 'href' => $back, 'size' => 'sm' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo mailweb_state( 'error', __( 'This message could not be opened', 'mailweb' ), __( 'It may have been moved or deleted in webmail.', 'mailweb' ), mailweb_btn( __( 'Back to the list', 'mailweb' ), 'arrow-left', array( 'href' => $back, 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	mailweb_mark_seen( $s['box'], $path, (int) $s['uid'], $msg );
@@ -530,8 +530,8 @@ function mailweb_message_screen( $s ) {
 	$c                    = fn( $mode ) => add_query_arg( array( 'page' => 'mailweb', 'box' => $s['box'], 'folder' => $s['folder'], 'uid' => $s['uid'], 'compose' => $mode, 'view' => $view ), admin_url( 'admin.php' ) );
 
 	echo '<div class="mailweb-actions">';
-	echo mailweb_btn( __( 'Back to the list', 'mailweb' ), 'chevron-left', array( 'href' => $back, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo mailweb_btn( __( 'Reply', 'mailweb' ), 'pen-line', array( 'href' => $c( 'reply' ), 'variant' => 'primary', 'size' => 'sm' ) ) . mailweb_btn( __( 'Reply all', 'mailweb' ), 'users', array( 'href' => $c( 'all' ), 'size' => 'sm' ) ) . mailweb_btn( __( 'Forward', 'mailweb' ), 'arrow-right', array( 'href' => $c( 'forward' ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_btn( __( 'Back to the list', 'mailweb' ), 'arrow-left', array( 'href' => $back, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_btn( __( 'Reply', 'mailweb' ), 'reply', array( 'href' => $c( 'reply' ), 'variant' => 'primary', 'size' => 'sm' ) ) . mailweb_btn( __( 'Reply all', 'mailweb' ), 'users', array( 'href' => $c( 'all' ), 'size' => 'sm' ) ) . mailweb_btn( __( 'Forward', 'mailweb' ), 'forward', array( 'href' => $c( 'forward' ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( 'archive' !== $s['folder'] && 'trash' !== $s['folder'] ) {
 		echo mailweb_act_form( 'archive', $u, __( 'Archive', 'mailweb' ), 'download', array( 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
@@ -554,7 +554,7 @@ function mailweb_message_screen( $s ) {
 		foreach ( $others as $p => $f ) {
 			echo '<option value="' . esc_attr( $p ) . '">' . esc_html( $f[0] ) . '</option>';
 		}
-		echo '</select>' . mailweb_btn( __( 'Move', 'mailweb' ), 'export', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '</select>' . mailweb_btn( __( 'Move', 'mailweb' ), 'folder', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</div>';
 
@@ -575,7 +575,7 @@ function mailweb_message_screen( $s ) {
 	echo '<iframe class="awm-frame" title="' . esc_attr__( 'Message', 'mailweb' ) . '" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="' . esc_attr( $doc ) . '"></iframe>';
 	$files = array_filter( (array) ( $m['attachments'] ?? array() ), fn( $a ) => empty( $a['inline'] ) || empty( $a['contentId'] ) );
 	if ( $files ) {
-		echo '<section class="mailweb-section">' . mailweb_h( 2, __( 'Attachments', 'mailweb' ), 'file' ) . '<ul class="mailweb-rows">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<section class="mailweb-section">' . mailweb_h( 2, __( 'Attachments', 'mailweb' ), 'paperclip' ) . '<ul class="mailweb-rows">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		foreach ( $files as $a ) {
 			echo mailweb_row( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 				'<span class="mailweb-brand mailweb-brand--sm" aria-hidden="true">' . mailweb_icon( 'file' ) . '</span>',
@@ -666,8 +666,8 @@ function mailweb_compose_screen( $s, $mode ) {
 	}
 	echo '</div></section>';
 
-	echo '<section class="mailweb-section">' . mailweb_h( 2, __( 'Attachments', 'mailweb' ), 'file' ) . '<div class="mailweb-card">' . mailweb_field( 'awm-files', __( 'Files', 'mailweb' ), '<input type="file" id="awm-files" name="files[]" multiple>', __( 'Up to 10 MB in total.', 'mailweb' ) . ( 'forward' === $mode ? ' ' . __( 'The forwarded message\'s attachments are included.', 'mailweb' ) : '' ) ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Send', 'mailweb' ), 'arrow-right', array( 'type' => 'submit', 'variant' => 'primary' ) ) . mailweb_btn( __( 'Discard', 'mailweb' ), 'x', array( 'href' => $cancel ) ) . '</div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<section class="mailweb-section">' . mailweb_h( 2, __( 'Attachments', 'mailweb' ), 'paperclip' ) . '<div class="mailweb-card">' . mailweb_field( 'awm-files', __( 'Files', 'mailweb' ), '<input type="file" id="awm-files" name="files[]" multiple>', __( 'Up to 10 MB in total.', 'mailweb' ) . ( 'forward' === $mode ? ' ' . __( 'The forwarded message\'s attachments are included.', 'mailweb' ) : '' ) ) . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Send', 'mailweb' ), 'send', array( 'type' => 'submit', 'variant' => 'primary' ) ) . mailweb_btn( __( 'Discard', 'mailweb' ), 'x', array( 'href' => $cancel ) ) . '</div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( function_exists( 'mailweb_profile' ) ) {
 		// Switching From swaps in that mailbox's signature.
 		$sigs = array();
@@ -688,13 +688,13 @@ function mailweb_form_item_screen( $s ) {
 	mailweb_notice();
 	$f = $src ? call_user_func( $src['get'], $id ) : null;
 	if ( ! is_array( $f ) ) {
-		echo mailweb_state( 'error', __( 'Not found', 'mailweb' ), __( 'This form message is no longer there.', 'mailweb' ), mailweb_btn( __( 'Back to the list', 'mailweb' ), 'chevron-left', array( 'href' => $back, 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo mailweb_state( 'error', __( 'Not found', 'mailweb' ), __( 'This form message is no longer there.', 'mailweb' ), mailweb_btn( __( 'Back to the list', 'mailweb' ), 'arrow-left', array( 'href' => $back, 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	call_user_func( $src['mark'], $id, 'read' );
-	echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Back to the list', 'mailweb' ), 'chevron-left', array( 'href' => $back, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="mailweb-actions">' . mailweb_btn( __( 'Back to the list', 'mailweb' ), 'arrow-left', array( 'href' => $back, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( is_email( (string) ( $f['email'] ?? '' ) ) ) {
-		echo mailweb_btn( __( 'Reply', 'mailweb' ), 'pen-line', array( 'href' => add_query_arg( array( 'page' => 'mailweb', 'box' => $s['box'], 'folder' => MAILWEB_FORMS, 'item' => $id, 'compose' => 'reply' ), admin_url( 'admin.php' ) ), 'variant' => 'primary', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo mailweb_btn( __( 'Reply', 'mailweb' ), 'reply', array( 'href' => add_query_arg( array( 'page' => 'mailweb', 'box' => $s['box'], 'folder' => MAILWEB_FORMS, 'item' => $id, 'compose' => 'reply' ), admin_url( 'admin.php' ) ), 'variant' => 'primary', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo mailweb_act_form( 'formunread', array( 'item' => $id ), __( 'Mark unread', 'mailweb' ), 'mail', array( 'size' => 'sm' ) ) . mailweb_act_form( 'formtrash', array( 'item' => $id ), __( 'Move to Trash', 'mailweb' ), 'trash', array( 'size' => 'sm', 'variant' => 'danger' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$facts = array();

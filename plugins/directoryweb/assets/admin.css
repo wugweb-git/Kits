@@ -29,7 +29,7 @@ body.pw-ui {
 	--directoryweb-mono-0: #e6e6e6; --directoryweb-mono-1: #dcdcdc; --directoryweb-mono-2: #d2d2d2; --directoryweb-mono-3: #ececec; --directoryweb-mono-4: #e0e0e0; --directoryweb-mono-5: #d8d8d8;
 	--directoryweb-space-1: 4px; --directoryweb-space-2: 8px; --directoryweb-space-3: 12px; --directoryweb-space-4: 16px; --directoryweb-space-5: 24px; --directoryweb-space-6: 32px; --directoryweb-space-7: 48px; --directoryweb-space-8: 64px;
 	--directoryweb-radius-1: 8px; --directoryweb-radius-2: 16px; --directoryweb-radius-3: 24px; --directoryweb-radius-full: 999px;
-	--directoryweb-fs-1: .75rem; --directoryweb-fs-2: .8125rem; --directoryweb-fs-3: .875rem; --directoryweb-fs-4: 1rem; --directoryweb-fs-5: 1.125rem; --directoryweb-fs-6: 1.5rem; --directoryweb-fs-7: 2rem;
+	--directoryweb-fs-1: .75rem; --directoryweb-fs-2: .8125rem; --directoryweb-fs-3: .875rem; --directoryweb-fs-4: 1rem; --directoryweb-fs-5: 1.125rem; --directoryweb-fs-6: 1.5rem; --directoryweb-fs-7: 2rem; --directoryweb-fs-h2: 1.25rem;
 	--directoryweb-fw-regular: 400; --directoryweb-fw-medium: 500; --directoryweb-fw-semibold: 600; --directoryweb-fw-bold: 700;
 	--directoryweb-lh-none: 1; --directoryweb-lh-tight: 1.2; --directoryweb-lh-snug: 1.35; --directoryweb-lh-body: 1.5; --directoryweb-ls-normal: 0; --directoryweb-ls-tight: -.01em;
 	--directoryweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -47,7 +47,7 @@ body.pw-ui {
 	/* Aliases: type roles (font shorthand: weight size/line-height family) */
 	--directoryweb-text-display: var(--directoryweb-fw-semibold) var(--directoryweb-fs-7)/var(--directoryweb-lh-tight) var(--directoryweb-font-sans);
 	--directoryweb-text-title: var(--directoryweb-fw-semibold) var(--directoryweb-fs-6)/var(--directoryweb-lh-tight) var(--directoryweb-font-sans);
-	--directoryweb-text-heading: var(--directoryweb-fw-semibold) var(--directoryweb-fs-5)/var(--directoryweb-lh-snug) var(--directoryweb-font-sans);
+	--directoryweb-text-heading: var(--directoryweb-fw-semibold) var(--directoryweb-fs-h2)/var(--directoryweb-lh-snug) var(--directoryweb-font-sans);
 	--directoryweb-text-subheading: var(--directoryweb-fw-semibold) var(--directoryweb-fs-4)/var(--directoryweb-lh-snug) var(--directoryweb-font-sans);
 	--directoryweb-text-label-strong: var(--directoryweb-fw-semibold) var(--directoryweb-fs-3)/var(--directoryweb-lh-snug) var(--directoryweb-font-sans);
 	--directoryweb-text-body: var(--directoryweb-fw-regular) var(--directoryweb-fs-3)/var(--directoryweb-lh-body) var(--directoryweb-font-sans);

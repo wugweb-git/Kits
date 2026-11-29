@@ -1,7 +1,7 @@
 <?php
 /**
  * The WordPress Dashboard box (replaces Dates' box): the next 7 days, each with its Type and Status, as calendar tiles
- * (owner, 3 Nov 2026: "simple calendar block layout"). Server-rendered, no script; styles from assets/admin.css, derived and scoped to the box (planweb_dashboard_style()).
+ * (owner, 3 Nov 2026: "simple calendar block layout"). Server-rendered, no script; styles from assets/admin.css, generated assets/dashboard.css (planweb_dashboard_style()).
  *
  * @package planweb
  */
@@ -77,21 +77,8 @@ function planweb_site_badges( array $i ): string {
 }
 
 /**
- * The box's styles: the plugin's admin.css, with its screen scope swapped for the box's own, so the Dashboard (where
- * the plugin's body class is not set) shows the same cards, pills, buttons and tiles. Derived once per file version.
+ * The box's styles: assets/dashboard.css (generated: the plugin's admin.css scoped to the box), on the Dashboard only.
  */
 function planweb_dashboard_style(): void {
-	$file = PLANWEB_DIR . 'assets/admin.css';
-	if ( ! is_readable( $file ) ) {
-		return;
-	}
-	$key = 'planweb_dash_css_' . (int) filemtime( $file );
-	$css = get_transient( $key );
-	if ( ! is_string( $css ) || '' === $css ) {
-		$css = str_replace( 'body.pw-ui', '#planweb_next', (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file.
-		set_transient( $key, $css, DAY_IN_SECONDS );
-	}
-	wp_register_style( 'planweb-dashboard', false, array(), PLANWEB_VERSION );
-	wp_enqueue_style( 'planweb-dashboard' );
-	wp_add_inline_style( 'planweb-dashboard', $css );
+	wp_enqueue_style( 'planweb-dashboard', plugins_url( 'assets/dashboard.css', PLANWEB_FILE ), array(), PLANWEB_VERSION );
 }

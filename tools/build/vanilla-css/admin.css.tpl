@@ -20,7 +20,7 @@ body.pw-ui {
 	--@P@mono-0: #e6e6e6; --@P@mono-1: #dcdcdc; --@P@mono-2: #d2d2d2; --@P@mono-3: #ececec; --@P@mono-4: #e0e0e0; --@P@mono-5: #d8d8d8;
 	--@P@space-1: 4px; --@P@space-2: 8px; --@P@space-3: 12px; --@P@space-4: 16px; --@P@space-5: 24px; --@P@space-6: 32px; --@P@space-7: 48px; --@P@space-8: 64px;
 	--@P@radius-1: 8px; --@P@radius-2: 16px; --@P@radius-3: 24px; --@P@radius-full: 999px;
-	--@P@fs-1: .75rem; --@P@fs-2: .8125rem; --@P@fs-3: .875rem; --@P@fs-4: 1rem; --@P@fs-5: 1.125rem; --@P@fs-6: 1.5rem; --@P@fs-7: 2rem;
+	--@P@fs-1: .75rem; --@P@fs-2: .8125rem; --@P@fs-3: .875rem; --@P@fs-4: 1rem; --@P@fs-5: 1.125rem; --@P@fs-6: 1.5rem; --@P@fs-7: 2rem; --@P@fs-h2: 1.25rem;
 	--@P@fw-regular: 400; --@P@fw-medium: 500; --@P@fw-semibold: 600; --@P@fw-bold: 700;
 	--@P@lh-none: 1; --@P@lh-tight: 1.2; --@P@lh-snug: 1.35; --@P@lh-body: 1.5; --@P@ls-normal: 0; --@P@ls-tight: -.01em;
 	--@P@font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -38,7 +38,7 @@ body.pw-ui {
 	/* Aliases: type roles (font shorthand: weight size/line-height family) */
 	--@P@text-display: var(--@P@fw-semibold) var(--@P@fs-7)/var(--@P@lh-tight) var(--@P@font-sans);
 	--@P@text-title: var(--@P@fw-semibold) var(--@P@fs-6)/var(--@P@lh-tight) var(--@P@font-sans);
-	--@P@text-heading: var(--@P@fw-semibold) var(--@P@fs-5)/var(--@P@lh-snug) var(--@P@font-sans);
+	--@P@text-heading: var(--@P@fw-semibold) var(--@P@fs-h2)/var(--@P@lh-snug) var(--@P@font-sans);
 	--@P@text-subheading: var(--@P@fw-semibold) var(--@P@fs-4)/var(--@P@lh-snug) var(--@P@font-sans);
 	--@P@text-label-strong: var(--@P@fw-semibold) var(--@P@fs-3)/var(--@P@lh-snug) var(--@P@font-sans);
 	--@P@text-body: var(--@P@fw-regular) var(--@P@fs-3)/var(--@P@lh-body) var(--@P@font-sans);

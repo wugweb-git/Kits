@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The way back from a Settings sub-screen. */
 function mailweb_settings_back(): string {
-	return '<div class="mailweb-actions">' . mailweb_btn( __( 'All settings', 'mailweb' ), 'chevron-left', array( 'href' => mailweb_ui_url( 'settings' ), 'size' => 'sm' ) ) . '</div>';
+	return '<div class="mailweb-actions">' . mailweb_btn( __( 'All settings', 'mailweb' ), 'arrow-left', array( 'href' => mailweb_ui_url( 'settings' ), 'size' => 'sm' ) ) . '</div>';
 }
 
 /** MailWeb → Settings. */

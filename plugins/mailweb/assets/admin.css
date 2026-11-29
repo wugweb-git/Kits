@@ -29,7 +29,7 @@ body.pw-ui {
 	--mailweb-mono-0: #e6e6e6; --mailweb-mono-1: #dcdcdc; --mailweb-mono-2: #d2d2d2; --mailweb-mono-3: #ececec; --mailweb-mono-4: #e0e0e0; --mailweb-mono-5: #d8d8d8;
 	--mailweb-space-1: 4px; --mailweb-space-2: 8px; --mailweb-space-3: 12px; --mailweb-space-4: 16px; --mailweb-space-5: 24px; --mailweb-space-6: 32px; --mailweb-space-7: 48px; --mailweb-space-8: 64px;
 	--mailweb-radius-1: 8px; --mailweb-radius-2: 16px; --mailweb-radius-3: 24px; --mailweb-radius-full: 999px;
-	--mailweb-fs-1: .75rem; --mailweb-fs-2: .8125rem; --mailweb-fs-3: .875rem; --mailweb-fs-4: 1rem; --mailweb-fs-5: 1.125rem; --mailweb-fs-6: 1.5rem; --mailweb-fs-7: 2rem;
+	--mailweb-fs-1: .75rem; --mailweb-fs-2: .8125rem; --mailweb-fs-3: .875rem; --mailweb-fs-4: 1rem; --mailweb-fs-5: 1.125rem; --mailweb-fs-6: 1.5rem; --mailweb-fs-7: 2rem; --mailweb-fs-h2: 1.25rem;
 	--mailweb-fw-regular: 400; --mailweb-fw-medium: 500; --mailweb-fw-semibold: 600; --mailweb-fw-bold: 700;
 	--mailweb-lh-none: 1; --mailweb-lh-tight: 1.2; --mailweb-lh-snug: 1.35; --mailweb-lh-body: 1.5; --mailweb-ls-normal: 0; --mailweb-ls-tight: -.01em;
 	--mailweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
@@ -47,7 +47,7 @@ body.pw-ui {
 	/* Aliases: type roles (font shorthand: weight size/line-height family) */
 	--mailweb-text-display: var(--mailweb-fw-semibold) var(--mailweb-fs-7)/var(--mailweb-lh-tight) var(--mailweb-font-sans);
 	--mailweb-text-title: var(--mailweb-fw-semibold) var(--mailweb-fs-6)/var(--mailweb-lh-tight) var(--mailweb-font-sans);
-	--mailweb-text-heading: var(--mailweb-fw-semibold) var(--mailweb-fs-5)/var(--mailweb-lh-snug) var(--mailweb-font-sans);
+	--mailweb-text-heading: var(--mailweb-fw-semibold) var(--mailweb-fs-h2)/var(--mailweb-lh-snug) var(--mailweb-font-sans);
 	--mailweb-text-subheading: var(--mailweb-fw-semibold) var(--mailweb-fs-4)/var(--mailweb-lh-snug) var(--mailweb-font-sans);
 	--mailweb-text-label-strong: var(--mailweb-fw-semibold) var(--mailweb-fs-3)/var(--mailweb-lh-snug) var(--mailweb-font-sans);
 	--mailweb-text-body: var(--mailweb-fw-regular) var(--mailweb-fs-3)/var(--mailweb-lh-body) var(--mailweb-font-sans);
