@@ -37,8 +37,8 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 
 <!-- wp:column {"width":"60%"} -->
 <div class="wp-block-column" style="flex-basis:60%"><!-- wp:group {"className":"kit-pb-tiles","layout":{"type":"grid","columnCount":2}} -->
-<div class="wp-block-group kit-pb-tiles"><!-- wp:group {"className":"kit-pb kit-pb--ink","layout":{"type":"default"}} -->
-<div class="wp-block-group kit-pb kit-pb--ink"><!-- wp:heading {"level":3} -->
+<div class="wp-block-group kit-pb-tiles"><!-- wp:group {"className":"kit-pb kit-pb--ink kit-pb--legal","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--ink kit-pb--legal"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading"><a href="/library/?tag=act,rule">Acts and Rules</a></h3>
 <!-- /wp:heading -->
 
@@ -47,8 +47,8 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"kit-pb kit-pb--white","layout":{"type":"default"}} -->
-<div class="wp-block-group kit-pb kit-pb--white"><!-- wp:heading {"level":3} -->
+<!-- wp:group {"className":"kit-pb kit-pb--white kit-pb--research","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--white kit-pb--research"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading"><a href="/library/?tag=judgment">Court orders and judgments</a></h3>
 <!-- /wp:heading -->
 
@@ -57,8 +57,8 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"kit-pb kit-pb--white","layout":{"type":"default"}} -->
-<div class="wp-block-group kit-pb kit-pb--white"><!-- wp:heading {"level":3} -->
+<!-- wp:group {"className":"kit-pb kit-pb--white kit-pb--file","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--white kit-pb--file"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading"><a href="/library/?tag=circular">Circulars and notices</a></h3>
 <!-- /wp:heading -->
 
@@ -67,8 +67,8 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"kit-pb kit-pb--grey","layout":{"type":"default"}} -->
-<div class="wp-block-group kit-pb kit-pb--grey"><!-- wp:heading {"level":3} -->
+<!-- wp:group {"className":"kit-pb kit-pb--grey kit-pb--mail","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--grey kit-pb--mail"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading"><a href="/library/?tag=template">Letters and templates</a></h3>
 <!-- /wp:heading -->
 
