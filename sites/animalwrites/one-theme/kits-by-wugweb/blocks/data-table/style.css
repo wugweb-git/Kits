@@ -1,0 +1,6 @@
+.kits-data-table{overflow-x:auto}
+.kits-data-table table{width:100%;border-collapse:collapse}
+.kits-data-table th{background:var(--wp--preset--color--secondary,#1f1f1f);color:#fff;text-align:left}
+.kits-data-table th,.kits-data-table td{padding:.65rem .8rem;border-bottom:1px solid rgba(0,0,0,.15)}
+.kits-data-table tbody tr:nth-child(even){background:rgba(0,0,0,.04)}
+.kits-data-table caption{caption-side:bottom;padding:.5rem;opacity:.7;font-size:.9em}

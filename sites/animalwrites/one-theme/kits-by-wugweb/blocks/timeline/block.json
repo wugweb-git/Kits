@@ -1,0 +1,41 @@
+{
+	"title": "Campaign timeline",
+	"description": "Dated milestones in order. One per line as 'Date | What happened'.",
+	"keywords": [
+		"timeline",
+		"campaign",
+		"milestones",
+		"dates"
+	],
+	"icon": "clock",
+	"attributes": {
+		"items": {
+			"type": "string",
+			"default": "January | Campaign announced\nMarch | Petition opens\nJune | Meeting with the authorities"
+		}
+	},
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/timeline",
+	"category": "kits-cards",
+	"textdomain": "kits-by-wugweb",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

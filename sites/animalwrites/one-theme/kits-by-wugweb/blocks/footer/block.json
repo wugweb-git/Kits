@@ -1,0 +1,40 @@
+{
+	"title": "Footer",
+	"description": "The site footer: brand and helplines, Explore, Animal Writes, Legal and Trust, and the copyright line. Built from the footer pattern, so editing the pattern changes it here.",
+	"keywords": [
+		"footer",
+		"links",
+		"site footer"
+	],
+	"icon": "align-pull-left",
+	"attributes": {
+		"pattern": {
+			"type": "string",
+			"default": "kits-by-wugweb/footer-blocks"
+		}
+	},
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/footer",
+	"category": "kits-cards",
+	"textdomain": "kits-by-wugweb",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}
