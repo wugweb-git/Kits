@@ -374,7 +374,3 @@ details.aw-camp-card-fold > summary::after { content: none !important; }
 .kit-card-media.is-placeholder .kit-card-media-tile, .kit-card-media.is-placeholder > a { position: absolute; inset: 0; display: block; }
 .kit-card-media.is-placeholder .kit-card-media-tile::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: #2d3b2f; opacity: .6; clip-path: polygon(0 40%, 35% 0, 60% 35%, 100% 10%, 100% 100%, 0 100%); }
 .kit-card[class*="kit-card--"] > .kit-card-media.is-placeholder { background: linear-gradient(135deg, #f6c453, #e8590c) !important; }
-
-/* Home news list: each card spans its column (the 600px stacked-card cap leaves the list narrower than its heading row), and the picture fills the card's full height */
-.aw-news-mosaic.aw-news-mosaic > li { max-width: none !important; width: 100%; }
-.aw-news-mosaic .kit-card--stacked-md > .kit-card-media { align-self: stretch; height: auto; min-height: 96px; }
