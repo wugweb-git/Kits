@@ -2,9 +2,9 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "kits/site-item-sources",
-	"title": "Item: sources",
+	"title": "Sources",
 	"category": "kits-cards",
-	"description": "Item: sources (Animal Writes site block, the theme's own copy.)",
+	"description": "Who published it, the original, notes, Editorial policy and Report a mistake. On a profile: who checked it, then the sources with each outlet's mark. Reads the item it is on.",
 	"keywords": [
 		"item-sources",
 		"animal writes",
@@ -25,5 +25,6 @@
 		"postId",
 		"postType"
 	],
-	"render": "file:./render.php"
+	"render": "file:./render.php",
+	"style": "file:./style.css"
 }

@@ -319,7 +319,7 @@ function kits_profile_org_card( $org, $f ) {
 function kits_profile_head_html( $id ) {
 	$f   = kits_profile_fields( $id );
 	$org = $f['org'] && 'publish' === get_post_status( $f['org'] ) ? $f['org'] : 0;
-	$out = kits_profile_hero_html( $id, $f );
+	$out = apply_filters( 'kits_profile_hero_inline', '', $id ); // the hero is the Profile banner block (templates/single-profile.html); nothing is printed here
 
 	// No organisation card here (owner, 28 Nov 2026): the organisation is linked by the tile in the links grid below.
 	return $out;
