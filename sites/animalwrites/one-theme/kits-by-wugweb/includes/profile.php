@@ -745,3 +745,34 @@ function kits_people_about_block( $heading, $lead ) {
 		. '</section>';
 	return '<!-- wp:html -->' . "\n" . $html . "\n" . '<!-- /wp:html -->';
 }
+
+/**
+ * A profile is not a Resource (owner, 29 Nov 2026): it stays out of the Resources list, category and search results,
+ * the home page lists and every other listing of Posts. It is still found by its own address, by the people row
+ * (which asks for the tag "profile") and in the admin.
+ */
+add_action(
+	'pre_get_posts',
+	function ( $q ) {
+		if ( is_admin() || $q->is_singular() || $q->get( 'p' ) || $q->get( 'name' ) || $q->get( 'pagename' ) || $q->get( 'post__in' ) ) {
+			return;
+		}
+		if ( $q->get( 'kits_keep_profiles' ) || 'profile' === $q->get( 'tag' ) || in_array( 'profile', (array) $q->get( 'tag_slug__in' ), true ) ) {
+			return;
+		}
+		$types = (array) $q->get( 'post_type' );
+		$types = array_filter( $types );
+		if ( $types && ! in_array( 'post', $types, true ) && ! in_array( 'any', $types, true ) ) {
+			return;
+		}
+		$tax   = (array) $q->get( 'tax_query' );
+		$tax[] = array(
+			'taxonomy' => 'post_tag',
+			'field'    => 'slug',
+			'terms'    => array( 'profile' ),
+			'operator' => 'NOT IN',
+		);
+		$q->set( 'tax_query', $tax );
+	},
+	20
+);

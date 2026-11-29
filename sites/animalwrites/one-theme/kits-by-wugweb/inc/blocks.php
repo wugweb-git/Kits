@@ -398,7 +398,9 @@ function kits_render_plugin_block( $name, $attributes, $class, $context = array(
  */
 function kits_hide_plugin_blocks( $args, $name ) {
 	$hide = array( 'directoryweb/map', 'directoryweb/fields', 'directoryweb/status', 'directoryweb/people', 'directoryweb/featured-in', 'directoryweb/listing-finder', 'directoryweb/collection-filter', 'directoryweb/local-card', 'directoryweb/helplines', 'directoryweb/find-help', 'fluentfom/guten-block', 'mailweb/newsletter', 'rankweb/breadcrumbs', 'rank-math/faq-block' );
-	if ( in_array( $name, $hide, true ) || 0 === strpos( $name, 'animal-writes/' ) ) {
+	// An Animal Writes site block stays out of the inserter only when the theme has its own copy (blocks/site-<name>); the others (page head band, item meta, related, term blocks...) are still the only way to add that part, so they show (owner, 29 Nov 2026).
+	$site_dup = 0 === strpos( $name, 'animal-writes/' ) && is_dir( get_template_directory() . '/blocks/site-' . substr( $name, 14 ) );
+	if ( in_array( $name, $hide, true ) || $site_dup ) {
 		$args['supports']             = isset( $args['supports'] ) && is_array( $args['supports'] ) ? $args['supports'] : array();
 		$args['supports']['inserter'] = false;
 	}
