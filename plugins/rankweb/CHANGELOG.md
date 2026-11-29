@@ -2,7 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## Unreleased
+## 2.6.0 (29 Nov 2026)
+
+- One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 
 - Insights charts: each bar gets one fixed-width slot (`src/chart-layout.js`), so one to three data points draw as normal bars, not slabs; the first and last labels and the table stay.
 - Redirects work without Rank Math. RankWeb keeps its own list in `{prefix}rankweb_redirects` (dbDelta, version option `rankweb_redirect_db`: source, match type exact or regex, destination, status 301, 302, 307, 308, 410, 451, hits, last hit, active, created) and serves it at `template_redirect` priority 1 (`includes/redirect-store.php`, matcher in `includes/class-rankweb-redirect-engine.php`). With Rank Math's Redirections on, the list stays Rank Math's and nothing here runs (`rankweb_redirect_store()` decides; import, dry run, `.htaccess`, 404 listing and CSV export all go through it).

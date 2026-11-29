@@ -2,7 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## Unreleased
+## 0.8.0 (29 Nov 2026)
+
+- One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 
 - PlanWeb stands alone. The Dashboard, Entries and Settings screens are drawn with plain WordPress admin markup (`includes/screens.php`; the entries are a core list table). The React screens (source, build, `package.json`, `webpack.config.js`), the admin-hub file and the old-address redirect file are deleted, and no code calls into another plugin's admin code.
 - REST permission check (`planweb_rest_can()`) is one plain implementation in `includes/planweb-rest.php`: signed in, the `wp_rest` nonce (an application password needs none), then the capability.

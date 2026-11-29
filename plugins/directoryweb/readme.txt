@@ -4,7 +4,7 @@ Tags: directory, listings, places, claims, map
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.5.4
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -98,6 +98,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 
 == Changelog ==
 
+= 1.6.0 =
+* One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 = 1.5.4 =
 * Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named directoryweb_si_*, directoryweb_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
 
@@ -147,6 +150,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * The Directory becomes its own plugin. Same pages, data, field groups, blocks, shortcodes and routes; nothing changes on the site.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+New shared admin layout.
 
 = 1.5.4 =
 Hook names and variables now carry the plugin prefix.

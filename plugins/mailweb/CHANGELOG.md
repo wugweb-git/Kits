@@ -2,7 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## Unreleased
+## 3.8.0 (29 Nov 2026)
+
+- One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 
 - Stands alone: the screens are drawn by WordPress and the plugin no longer hooks into any other Kits plugin (the Kits admin tab, status row, settings export and tab-row hooks are gone, and so are the shell-drawn screens, their script and build files). Removed from the screens with them: the bulk actions in the Inbox list, the Profiles editor and the FluentCRM feed switches. The saved settings are untouched.
 - Site sending form: fields run provider, server, port, mailbox, password, sender name, each with help text; a bad mailbox, server or port is refused with a message under the field and what was typed is kept; the buttons turn off and say "Saving…" or "Sending the test email…" while it works; a test without a password says so instead of sending the server's default way.

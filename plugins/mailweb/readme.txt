@@ -4,7 +4,7 @@ Tags: email, inbox, hostinger, smtp, signature
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 3.7.5
+Stable tag: 3.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,9 @@ MailWeb connects to external services only when configured by the site administr
 
 == Upgrade Notice ==
 
+= 3.8.0 =
+New shared admin layout.
+
 = 3.7.5 =
 Hook names and variables now carry the plugin prefix.
 
@@ -153,6 +156,9 @@ Sources: https://packagist.org/packages/hostinger/mail-api-php-sdk and each pack
 Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
 
 == Changelog ==
+
+= 3.8.0 =
+* One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 = Unreleased =
 

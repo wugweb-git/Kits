@@ -2,7 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## Unreleased
+## 0.8.0 (29 Nov 2026)
+
+- One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 
 - Search data through an external handshake (optional, filters only, no call into any other plugin; `tests/no-other-plugin-test.php` still passes). The features that were removed with the Search Console import are back, shown only when a provider answers:
   - Contract (documented in `ARCHITECTURE.md`, "Search data"): `sourceweb_search_providers` (`[ id, label ]` descriptors), `sourceweb_search_page_metrics( $metrics, $paths, $window )` (path => `impressions`, `clicks`; windows `28d`, `3m`) and `sourceweb_search_keyword_metrics( $metrics, $norms, $window )` (norm => `impressions`, `clicks`, `position`). `sourceweb_search_demand_terms` stays for suggestions. Every answer is cleaned on receipt (whole numbers, floats, only what was asked, labels without markup); no provider, no change.

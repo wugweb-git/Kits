@@ -4,7 +4,7 @@ Tags: search console, analytics, keywords, pagespeed, seo
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.4.4
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -99,6 +99,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 
 == Changelog ==
 
+= 1.5.0 =
+* One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 = Unreleased =
 * Answers the search data filters of other plugins from its own Search Console tables (page figures for 28 days and 3 months, keyword figures for 28 days, demand terms), only when Search Console data is ready, by hooking filter names (`includes/sourceweb-handshake.php`); no direct reference to another plugin's code. Replaces the feed that plugin used to read from InsightWeb's tables.
 
@@ -157,6 +160,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Standalone release with native admin UI fallback, daily telemetry cron, credential status diagnostics, and honest empty-state dashboard tiles.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+New shared admin layout.
 
 = 1.4.4 =
 Hook names and variables now carry the plugin prefix.

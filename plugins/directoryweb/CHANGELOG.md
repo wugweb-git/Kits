@@ -2,7 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## Unreleased
+## 1.6.0 (29 Nov 2026)
+
+- One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+
 
 - Claims: a stray "0" no longer prints above the Claims list (the open-claim panel is drawn only when a claim is open; already fixed in 1.5.2, checked in src and build).
 - Claims: a claim stored with an older status key (for example accepted or declined) is listed, filtered and counted as approved, rejected or pending on read, for form, old-form and native claims alike; stored data is not rewritten.

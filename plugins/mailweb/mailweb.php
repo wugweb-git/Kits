@@ -11,7 +11,7 @@
  * Plugin Name:       MailWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/mailweb/
  * Description:       Hostinger Mail inside WordPress: read, reply and send from your mailboxes, website form messages in the same inbox, plus SMTP sending with a daily limit and queue and a FluentCRM feed. Own menu: Mail (Inbox, Overview, Settings).
- * Version:           3.7.5
+ * Version:           3.8.0
  * Update URI:           https://wugweb-git.github.io/Kits/plugins/mailweb/
  * Requires at least: 7.1
  * Requires PHP:      8.0
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/includes/standalone-fallback.php';
 require_once __DIR__ . '/includes/mailweb-icons.php'; // MailWeb's own icon set and brand marks (generated).
 
-define( 'MAILWEB_VERSION', '3.7.5' );
+define( 'MAILWEB_VERSION', '3.8.0' );
 define( 'MAILWEB_FILE', __FILE__ );
 define( 'MAILWEB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MAILWEB_WEBMAIL', 'https://mail.hostinger.com' );

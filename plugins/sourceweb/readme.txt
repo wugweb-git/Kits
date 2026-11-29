@@ -4,7 +4,7 @@ Tags: news, sources, feeds, curation, ai
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.7.5
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,9 @@ Deleting the plugin deletes no data by default: sources, keywords, rules, review
 Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
 
 == Changelog ==
+
+= 0.8.0 =
+* One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 = Unreleased =
 * Search data (optional): an external handshake of three WordPress filters, so the Search value column on Sources, the keyword impressions in the keyword results report and the Keywords list, and the keyword suggestions can use figures from any search tool. SourceWeb calls no other plugin and shows none of it without a provider. A built-in Manual import (SourceWeb, Settings, Search data) takes a CSV of page or keyword figures.
@@ -179,6 +182,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Standalone release with native admin UI fallback, domain trust overrides, and feed tag exclusions. (Corrected in 0.2.7: this entry also said 'worker/feed retry backoff'. The backoff code exists but nothing calls it, so there is no retry backoff.)
 
 == Upgrade Notice ==
+
+= 0.8.0 =
+New shared admin layout.
 
 = 0.7.5 =
 Hook names and variables now carry the plugin prefix.
