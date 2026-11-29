@@ -239,10 +239,10 @@ function insightweb_si_snapshot_row(): void {
 		),
 		'insightweb_download'
 	);
-	echo '<tr><th scope="row">' . esc_html__( 'Monthly snapshot', 'insightweb' ) . '</th><td><p>';
+	echo '<tr><th scope="row">' . esc_html__( 'Monthly snapshot', 'insightweb' ) . '</th><td>';
 	/* translators: %s: month such as 2026-10. */
-	echo '<a class="button" href="' . esc_url( $url( 'csv' ) ) . '">' . esc_html( sprintf( __( 'Download search-insights-%s.csv', 'insightweb' ), wp_date( 'Y-m' ) ) ) . '</a> ';
-	echo '<a class="button" href="' . esc_url( $url( 'map' ) ) . '">' . esc_html__( 'Download keyword-map.md', 'insightweb' ) . '</a></p>';
+	echo '<p class="insightweb-actions">' . insightweb_btn( sprintf( __( 'Download search-insights-%s.csv', 'insightweb' ), wp_date( 'Y-m' ) ), 'download', array( 'href' => $url( 'csv' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_btn( __( 'Download keyword-map.md', 'insightweb' ), 'download', array( 'href' => $url( 'map' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="description">' . esc_html__( 'The check list and every tracked P1/P2 keyword, in the rankings CSV columns plus demand, priority, status and action; and the keyword map rebuilt from the table. Keep a copy each month (also: wp insightweb snapshot csv|map).', 'insightweb' ) . '</p></td></tr>';
 }
 add_action( 'insightweb_si_settings_rows', 'insightweb_si_snapshot_row', 5 );

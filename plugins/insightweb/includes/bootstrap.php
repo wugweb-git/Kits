@@ -33,6 +33,7 @@ if ( ! function_exists( 'insightweb_caps_grant' ) ) { // Loaded by insightweb.ph
 	require_once INSIGHTWEB_DIR . 'includes/insightweb-caps.php';
 }
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // the icon set and brand marks; once only, whoever loads first
+require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
 require_once INSIGHTWEB_DIR . 'includes/settings.php'; // the seven numbers (constants) and the API rule, first
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)

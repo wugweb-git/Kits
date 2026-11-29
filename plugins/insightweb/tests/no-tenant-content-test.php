@@ -57,6 +57,13 @@ $GLOBALS['wpdb'] = new FakeDb();
 define( 'INSIGHTWEB_SI_QUICK_MIN', 50 );
 
 $dir = dirname( __DIR__ );
+if ( ! function_exists( 'add_filter' ) ) { function add_filter() {} }
+if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } }
+if ( ! function_exists( 'esc_url' ) ) { function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } }
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } }
+if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } }
+require_once $dir . '/includes/insightweb-icons.php';
+require_once $dir . '/includes/insightweb-ui.php';
 require $dir . '/includes/search-insights/ga4.php';
 require $dir . '/includes/search-insights/admin.php';
 

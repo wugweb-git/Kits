@@ -124,7 +124,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 			echo '<option value="' . esc_attr( $key ) . '"' . selected( $cur, $key, false ) . '>' . esc_html( $s['label'] ) . '</option>';
 		}
 		echo '</select>';
-		submit_button( __( 'Filter', 'insightweb' ), '', 'filter_action', false );
+		echo insightweb_submit( __( 'Filter', 'insightweb' ), 'filter', '', 'filter_action' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</div>';
 	}
 
@@ -191,7 +191,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 
 	/** Message when the list is empty. */
 	public function no_items() {
-		echo esc_html__( 'No rising terms here yet. The workers send them daily (and weekly for autocomplete and Trends related searches).', 'insightweb' );
+		echo insightweb_state( 'empty', __( 'No rising terms here yet', 'insightweb' ), __( 'They arrive daily (and weekly for autocomplete and Trends related searches).', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

@@ -451,8 +451,8 @@ add_action(
 		echo '<tr><th scope="row">' . esc_html__( 'Bing searches', 'insightweb' ) . '</th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_bing_kw">';
 		wp_nonce_field( 'insightweb_bing_kw' );
-		echo '<p><button type="submit" name="what" value="count" class="button">' . esc_html__( 'Count Bing searches without a keyword record', 'insightweb' ) . '</button> ';
-		echo '<button type="submit" name="what" value="add" class="button">' . esc_html__( 'Add keyword records for them', 'insightweb' ) . '</button></p>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Count Bing searches without a keyword record', 'insightweb' ), 'search', array( 'type' => 'submit', 'name' => 'what', 'value' => 'count' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo insightweb_btn( __( 'Add keyword records for them', 'insightweb' ), 'add', array( 'type' => 'submit', 'name' => 'what', 'value' => 'add' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
 		echo '<p class="description">' . esc_html__( 'Bing\'s figures are stored only for searches that have a keyword record. Adding records (role: seen in search) runs Bing Webmaster again, so their figures are stored too. Nothing is added to Rank Math or Sourcing.', 'insightweb' ) . '</p></td></tr>';
 	}

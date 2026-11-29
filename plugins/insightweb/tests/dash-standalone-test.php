@@ -134,6 +134,13 @@ $chk   = function ( $ok, $msg ) use ( &$fails ) {
 };
 
 $chk( ! function_exists( 'kits_dash_cards' ) && ! function_exists( 'kits_dash_bars' ), 'Kits Core functions are undefined in this run' );
+if ( ! function_exists( 'add_filter' ) ) { function add_filter() {} }
+if ( ! function_exists( 'esc_attr' ) ) { function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } }
+if ( ! function_exists( 'esc_url' ) ) { function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } }
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } }
+if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } }
+require_once dirname( __DIR__ ) . '/includes/insightweb-icons.php';
+require_once dirname( __DIR__ ) . '/includes/insightweb-ui.php';
 require dirname( __DIR__ ) . '/includes/search-insights/dashboard.php';
 foreach ( $GLOBALS['iw_actions']['wp_dashboard_setup'] as $fn ) {
 	$fn();
@@ -144,10 +151,10 @@ ob_start();
 $html = ob_get_clean();
 $chk( false !== strpos( $html, 'class="insightweb-dash-cards"' ) && 2 === substr_count( $html, 'class="insightweb-dash-card"' ), 'cards, not a plain list: clicks and impressions only (the zero 404 and source cards are hidden)' );
 $chk( false !== strpos( $html, 'insightweb-dash-delta' ), 'the change against the window before is shown' );
-$chk( false !== strpos( $html, '<figure class="insightweb-dash-chart">' ) && false !== strpos( $html, '<svg' ), 'clicks per day bars are drawn without Kits Core' );
+$chk( false !== strpos( $html, 'class="insightweb-dash-chart"' ) && false !== strpos( $html, '<svg' ) && false !== strpos( $html, 'insightweb-mark-bar' ), 'clicks per day bars are drawn without Kits Core' );
 $chk( false === strpos( $html, '<ul><li>' ), 'no plain-list fallback' );
 $css = insightweb_dash_css();
-$chk( false !== strpos( $css, '.insightweb-dash-card{' ) && false !== strpos( $css, '#insightweb_dashboard{' ), 'own CSS for the cards and the box' );
+$chk( false !== strpos( $css, '.insightweb-dash-card{' ) && false !== strpos( $css, '#insightweb_dashboard{' ) && is_file( dirname( __DIR__ ) . '/assets/dashboard.css' ) && false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/assets/dashboard.css' ), '#insightweb_dashboard {' ), 'own CSS for the cards and the box, and the shared tokens scoped to the box (assets/dashboard.css)' );
 
 // No Kits Core call and no aw_ widget id or selector anywhere in the plugin's PHP.
 $bad = array();

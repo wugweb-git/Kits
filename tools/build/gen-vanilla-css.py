@@ -15,6 +15,7 @@ Output:     plugins/<slug>/assets/admin.css
             plugins/<slug>/LICENSE-icons.txt
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -30,21 +31,39 @@ PLUGINS = {
     "insightweb": {"name": "InsightWeb", "front": False},
 }
 
-# Status colours: (background, border, ink). Ink must reach 4.5:1 on its background and on white.
+# Status colours: (background, border, text, icon). Text must reach 4.5:1 on its background and on white; the icon 3:1 on both.
 STATUS = {
-    "success": ("#e8f5ed", "#7fbf98", "#0b5a2a"),
-    "error": ("#fdeded", "#e29a98", "#9f1f1c"),
-    "warning": ("#fff4dc", "#d9ac4a", "#6a4300"),
-    "info": ("#e8f1fa", "#8db3d6", "#0a4a7d"),
-    "neutral": ("#f0f0f0", "#b5b5b5", "#3a3a3a"),
+    "success": ("#e8f5ed", "#7fbf98", "#0b5a2a", "#157a3c"),
+    "error": ("#fdeded", "#e29a98", "#9f1f1c", "#c62828"),
+    "warning": ("#fff4dc", "#d9ac4a", "#6a4300", "#935f00"),
+    "info": ("#e8f1fa", "#8db3d6", "#0a4a7d", "#1565a8"),
+    "neutral": ("#f0f0f0", "#b5b5b5", "#3a3a3a", "#5c5c5c"),
+}
+# Chart palette: six series colours (3:1 or better on white; no two closer than DELTA_E_MIN under normal, protan, deutan or
+# tritan vision), a sequential ramp (light to dark) and a diverging ramp (one hue each side of a light middle).
+SERIES = ["#3213ae", "#1788d3", "#bc2f67", "#7a1f1f", "#561f7a", "#d31717"]
+SEQ = ["#eaf1f8", "#bcd4ea", "#7fa9d1", "#3f78ad", "#174a7a"]
+DIV = ["#b45309", "#e8a35e", "#f2f2f2", "#7fa9d1", "#174a7a"]
+DELTA_E_MIN = 15
+SIM = {
+    "protan": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    "deutan": [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
+    "tritan": [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]],
 }
 
 
-def lum(h):
+def _rgb(h):
     h = h.lstrip("#")
-    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def _lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def lum(h):
+    r, g, b = [_lin(x) for x in _rgb(h)]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
 def ratio(a, b):
@@ -52,25 +71,74 @@ def ratio(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
+def _lab(h):
+    r, g, b = [_lin(x) for x in _rgb(h)]
+    x, y, z = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+    return 116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))
+
+
+def _sim(h, m):
+    c = [_lin(x) for x in _rgb(h)]
+    o = [max(0, min(1, sum(m[i][j] * c[j] for j in range(3)))) for i in range(3)]
+    g = lambda v: 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
+    return "#%02x%02x%02x" % tuple(round(g(v) * 255) for v in o)
+
+
+def _de(a, b):
+    return sum((p - q) ** 2 for p, q in zip(_lab(a), _lab(b))) ** 0.5
+
+
+def series_separation():
+    worst = 1e9
+    for i, a in enumerate(SERIES):
+        for b in SERIES[i + 1:]:
+            worst = min(worst, _de(a, b), *[_de(_sim(a, m), _sim(b, m)) for m in SIM.values()])
+    return worst
+
+
 def contrast_rows():
     rows = []
-    for k, (bg, bd, ink) in STATUS.items():
+    for k, (bg, bd, ink, ic) in STATUS.items():
         r1, r2 = ratio(ink, bg), ratio(ink, "#ffffff")
         if r1 < 4.5 or r2 < 4.5:
             sys.exit("status colour %s fails AA: %.2f on its background, %.2f on white" % (k, r1, r2))
-        rows.append(" *   %-8s ink %s on %s = %.1f:1 (on white %.1f:1)" % (k, ink, bg, r1, r2))
-    for label, fg, bg in (("body ink", "#1a1a1a", "#ffffff"), ("muted text", "#52575c", "#ffffff"), ("muted on grey", "#52575c", "#f6f6f6"), ("button text", "#ffffff", "#1a1a1a")):
+        if ratio(ic, bg) < 3 or ratio(ic, "#ffffff") < 3:
+            sys.exit("status icon colour %s fails 3:1" % k)
+        rows.append(" *   %-8s text %s on %s = %.1f:1 (on white %.1f:1); icon %s %.1f:1" % (k, ink, bg, r1, r2, ic, ratio(ic, bg)))
+    for label, fg, bg in (("body text", "#1a1a1a", "#ffffff"), ("muted text", "#52575c", "#ffffff"), ("muted on grey", "#52575c", "#f6f6f6"), ("button text", "#ffffff", "#1a1a1a")):
         r = ratio(fg, bg)
         if r < 4.5:
             sys.exit("%s fails AA: %.2f" % (label, r))
         rows.append(" *   %-13s %s on %s = %.1f:1" % (label, fg, bg, r))
+    for c in SERIES:
+        if ratio(c, "#ffffff") < 3:
+            sys.exit("chart series colour %s fails 3:1 on white" % c)
+    sep = series_separation()
+    if sep < DELTA_E_MIN:
+        sys.exit("chart series colours are too close for colour-blind readers (min CIE76 delta E %.1f < %d)" % (sep, DELTA_E_MIN))
+    for name, ramp in (("sequential", SEQ), ("diverging", DIV)):
+        ls = [lum(c) for c in ramp]
+        if name == "sequential" and ls != sorted(ls, reverse=True):
+            sys.exit("sequential ramp is not monotonic in lightness")
+        if name == "diverging" and not (ls[0] < ls[1] < ls[2] and ls[2] > ls[3] > ls[4]):
+            sys.exit("diverging ramp does not pass through a light middle")
+    rows.append(" *   chart series: 6 colours, 3:1 or better on white, min colour-blind separation delta E %.0f (>= %d)" % (sep, DELTA_E_MIN))
     return "\n".join(rows)
 
 
 def fill(tpl, slug, cfg):
     out = tpl.replace("@CONTRAST@", contrast_rows())
-    for k, (bg, bd, ink) in STATUS.items():
-        out = out.replace("@%s_BG@" % k.upper(), bg).replace("@%s_BORDER@" % k.upper(), bd).replace("@%s_INK@" % k.upper(), ink)
+    for k, (bg, bd, ink, ic) in STATUS.items():
+        out = out.replace("@%s_BG@" % k.upper(), bg).replace("@%s_BORDER@" % k.upper(), bd).replace("@%s_INK@" % k.upper(), ink).replace("@%s_ICON@" % k.upper(), ic)
+    for i, c in enumerate(SERIES):
+        out = out.replace("@SERIES_%d@" % (i + 1), c)
+    for i, c in enumerate(SEQ):
+        out = out.replace("@SEQ_%d@" % (i + 1), c)
+    for i, c in enumerate(DIV):
+        out = out.replace("@DIV_%d@" % (i + 1), c)
+    icons = json.loads(read(SRC / "icons.json"))["icons"]
+    out = re.sub(r"@ICON:([a-z-]+)@", lambda m: icons[m.group(1)], out)
     return out.replace("@NAME@", cfg["name"]).replace("@P@", slug + "-").replace("@S@", slug)
 
 
@@ -110,6 +178,13 @@ def icons_php(slug, cfg):
     return out.replace("@ICON_ROWS@", rows).replace("@ALIAS_ROWS@", arows).replace("@PREFIX_ROWS@", prows)
 
 
+def _lucide_version():
+    try:
+        return json.loads(read(SRC / "icons.json"))["_source"]["version"]
+    except Exception:
+        return "unknown"
+
+
 def license_note(cfg):
     return (
         "%s icons\n\n"
@@ -123,7 +198,8 @@ def license_note(cfg):
         "DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN\n"
         "CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n\n"
         "No third-party brand logos are bundled. Sources and AI models get a neutral monogram; a site can supply its own\n"
-        "mark through the <slug>_brand_icon filter.\n" % cfg["name"]
+        "mark through the <slug>_brand_icon filter.\n\n"
+        "Upstream: lucide-static %s (ISC), vendored by tools/build/vendor-icons.py.\n" % (cfg["name"], _lucide_version())
     )
 
 
@@ -135,11 +211,14 @@ def outputs():
     for slug, cfg in PLUGINS.items():
         base = ROOT / "plugins" / slug
         res[base / "assets" / "admin.css"] = with_extras(fill(admin_tpl, slug, cfg), extras_of(slug, "admin"), slug)
+        if slug == "insightweb":
+            # The WordPress Dashboard box: the same tokens and components, scoped to the box instead of body.pw-ui.
+            res[base / "assets" / "dashboard.css"] = res[base / "assets" / "admin.css"].replace("body.pw-ui", "#insightweb_dashboard").replace("(generated by tools/build/gen-vanilla-css.py from admin.css.tpl", "(Dashboard box; generated by tools/build/gen-vanilla-css.py from admin.css.tpl", 1)
         if cfg["front"]:
             res[base / "assets" / "css" / (slug + "-front.css")] = with_extras(fill(front_tpl, slug, cfg), extras_of(slug, "front"), slug)
         res[base / "includes" / (slug + "-icons.php")] = icons_php(slug, cfg)
         res[base / "assets" / "js" / (slug + "-ui.js")] = fill(js_tpl, slug, cfg)
-        res[base / "LICENSE-icons.txt"] = license_note(cfg).replace("<slug>", slug)
+        res[base / "LICENSE-icons.txt"] = license_note(cfg).replace("<slug>", slug) + read(SRC / "extras" / (slug + ".license.txt"))
     return res
 
 

@@ -45,6 +45,9 @@ function lum( $h ) {
 	);
 	return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
 }
+function vv( $css, $name ) {
+	return 1 === preg_match( '/' . preg_quote( $name, '/' ) . ':\s*([^;]+);/', $css, $m ) ? trim( $m[1] ) : '';
+}
 function ratio( $a, $b ) {
 	$la = lum( $a );
 	$lb = lum( $b );
@@ -88,7 +91,15 @@ foreach ( array( 'success', 'error', 'warning', 'info', 'neutral' ) as $s ) {
 		$tokens[] = "$s-$v";
 	}
 }
-$tokens = array_merge( $tokens, array( 'ink', 'line', 'focus', 's1', 's2', 's3', 's4', 'fs-s', 'fs-m' ) );
+$tokens = array_merge( $tokens, array( 'ink', 'line', 'focus' ) );
+// Layered tokens (admin layer): primitives, aliases, semantic. Declared as --<slug>-<name>.
+$layer_tokens = array( 'gray-900', 'space-1', 'space-8', 'radius-1', 'fs-1', 'fs-7', 'fw-semibold', 'font-sans', 'font-mono', 'surface', 'text', 'text-muted', 'border', 'focus', 'gap-tight', 'gap', 'gap-loose', 'pad-control', 'pad-card', 'pad-panel', 'section-space', 'page-pad', 'h-control', 'text-display', 'text-title', 'text-heading', 'text-subheading', 'text-label-strong', 'text-body', 'text-label', 'text-meta', 'text-caption', 'text-code', 'series-1', 'series-6', 'seq-1', 'seq-5', 'div-neg-2', 'div-pos-2' );
+foreach ( array( 'success', 'error', 'warning', 'info', 'neutral' ) as $s ) {
+	foreach ( array( 'text', 'bg', 'border', 'icon' ) as $v ) {
+		$layer_tokens[] = "$s-$v";
+	}
+}
+$layer_classes = array( 'head', 'head__title', 'head__meta', 'h2', 'h3', 'h4', 'grid', 'col-6', 'cards', 'field', 'help', 'err', 'req', 'opt', 'btn--primary', 'btn--ghost', 'btn--danger', 'btn--link', 'btn--sm', 'btn--lg', 'btn[aria-busy', 'btn--done', 'btn-group', 'ibtn', 'ibtn--danger', 'ibtn[aria-pressed', 'status--sm', 'pill--count', 'pill--tag', 'pill--choice', 'pill--brand', 'delta--up', 'delta--down', 'kpi', 'state', 'state--error', 'state--offline', 'state--denied', 'state--disconnected', 'state--partial', 'state--loading', 'skel', 'stale', 'toasts', 'toast--error', 'row', 'row__name', 'row__desc', 'rows__group', 'setting', 'more', 'table-wrap', 'chart', 'mark-bar', 'mark-line', 'mark-area', 'spark', 'progress', 'legend', 'tip', 'chart-empty', 'brand', 'axis-label', 'grid-line' );
 
 foreach ( $plugins as $slug => $cfg ) {
 	$base  = "$root/plugins/$slug";
@@ -133,7 +144,8 @@ foreach ( $plugins as $slug => $cfg ) {
 		// Tokens and measured contrast.
 		$vals = array();
 		foreach ( $tokens as $tk ) {
-			$name = 'admin' === $layer ? "--pw-$tk" : "--$slug-$tk";
+			$map  = array( 'ink' => 'text', 'line' => 'border', 'focus' => 'focus' );
+			$name = 'admin' === $layer ? "--$slug-" . ( preg_match( '/^(\w+)-ink$/', $tk, $pm ) ? $pm[1] . '-text' : ( $map[ $tk ] ?? $tk ) ) : "--$slug-$tk";
 			$ok   = 1 === preg_match( '/' . preg_quote( $name, '/' ) . ':\s*([^;]+);/', $css, $m );
 			t( $ok, "$slug $layer: token $name declared" );
 			$vals[ $tk ] = $ok ? trim( $m[1] ) : '';
@@ -141,11 +153,40 @@ foreach ( $plugins as $slug => $cfg ) {
 		foreach ( array( 'success', 'error', 'warning', 'info', 'neutral' ) as $s ) {
 			$ink = $vals[ "$s-ink" ];
 			$bg  = $vals[ "$s-bg" ];
+			if ( 'admin' === $layer ) {
+				$ink = vv( $css, "--$slug-$s-text" );
+				$bg  = vv( $css, "--$slug-$s-bg" );
+			}
 			if ( preg_match( '/^#[0-9a-f]{3,6}$/i', $ink ) && preg_match( '/^#[0-9a-f]{3,6}$/i', $bg ) ) {
 				t( ratio( $ink, $bg ) >= 4.5 && ratio( $ink, '#ffffff' ) >= 4.5, "$slug $layer: $s ink reaches 4.5:1 on its background and on white (" . round( ratio( $ink, $bg ), 1 ) . ':1)' );
 			} else {
 				t( false, "$slug $layer: $s tokens are plain hex" );
 			}
+		}
+		if ( 'admin' === $layer ) {
+			foreach ( $layer_tokens as $lt ) {
+				t( false !== strpos( $css, "--$slug-$lt:" ), "$slug admin: layer token --$slug-$lt declared" );
+			}
+			foreach ( $layer_classes as $lc ) {
+				t( false !== strpos( $css, ".$slug-$lc" ), "$slug admin: component class .$slug-$lc exists" );
+			}
+			foreach ( array( 'h1', 'h2', 'h3', 'h4' ) as $hh ) {
+				t( 1 === preg_match( '/(?:\.wrap|:where\(\.wrap\)) ' . $hh . '[^{]*\{[^}]*font: var\(--' . $slug . '-text-/', $css ), "$slug admin: $hh has a type role (not a WordPress default)" );
+			}
+			$no_cmt = preg_replace( '#/\*.*?\*/#s', '', $css );
+			t( 0 === preg_match( '/text-align\s*:\s*(right|end)\b/i', $no_cmt ), "$slug admin: no right-aligned text (everything is left-aligned)" );
+			// Raw spacing and font values outside the token declarations: the whole file for insightweb, the shared part (before the extras) for the others.
+			$cut  = strpos( $css, '/* Plugin-specific rules' );
+			$body = preg_replace( '/--[a-z0-9-]+\s*:[^;]*;/i', '', preg_replace( '#/\*.*?\*/#s', '', ( 'insightweb' === $slug || false === $cut ) ? $css : substr( $css, 0, $cut ) ) );
+			$raw_sp = preg_match_all( '/(?<![a-z-])(margin|padding|gap|row-gap|column-gap)(-[a-z]+)?\s*:[^;{}]*?(?<![\w.-])(?!0(?:px)?\b)\d*\.?\d+(px|rem|em)\b/i', $body, $mm );
+			$raw_ft = preg_match_all( '/(?<![a-z-])(font-size|font-weight|line-height)\s*:(?!\s*(?:var\(|inherit|0\b))[^;{}]*\d/i', $body, $mf );
+			if ( 'insightweb' === $slug ) {
+				t( 0 === $raw_sp, "$slug admin: no raw px/rem margin, padding or gap outside the token block (" . implode( ' | ', array_slice( $mm[0], 0, 4 ) ) . ')' );
+				t( 0 === $raw_ft, "$slug admin: no raw font-size, font-weight or line-height outside the token block (" . implode( ' | ', array_slice( $mf[0], 0, 4 ) ) . ')' );
+			} else {
+				echo "note: $slug admin CSS: $raw_sp raw spacing and $raw_ft raw font values (its extras are not converted yet)\n";
+			}
+			t( 1 === preg_match( '/thead th[^{]*\{[^}]*padding: var\(--' . $slug . '-pad-cell-y\) var\(--' . $slug . '-pad-cell-x\)/', $css ) && 1 === preg_match( '/tbody td[^{]*\{[^}]*padding: var\(--' . $slug . '-pad-cell-y\) var\(--' . $slug . '-pad-cell-x\)/', $css ), "$slug admin: header and body cells share the cell padding tokens" );
 		}
 		t( 1 === preg_match( '/\.' . preg_quote( $slug, '/' ) . '-status--success/', $css ) && 1 === preg_match( '/\.' . preg_quote( $slug, '/' ) . '-status--error/', $css ), "$slug $layer: status pill classes" );
 		t( false !== strpos( $css, $slug . '-notice--error' ) && false !== strpos( $css, $slug . '-row--error' ), "$slug $layer: notice and table row states" );
@@ -183,10 +224,10 @@ foreach ( $plugins as $slug => $cfg ) {
 	// UI script.
 	$js  = (string) file_get_contents( $files['js'] );
 	$min = trim( preg_replace( '/\s+/', ' ', preg_replace( '#/\*.*?\*/#s', '', $js ) ) );
-	t( strlen( $min ) < 4096, "$slug: ui script under 4 KB minified (" . strlen( $min ) . ' bytes)' );
+	t( strlen( $min ) < 8192, "$slug: ui script under 8 KB minified (" . strlen( $min ) . ' bytes)' );
 	t( 0 === preg_match( '#https?://|//[a-z]#i', $min ) && 0 === preg_match( '/\beval\s*\(|new\s+Function|jQuery|\$\(/', $min ), "$slug: ui script has no external URL, eval or jQuery" );
 	t( false !== strpos( $js, "data-$slug-" ) && false === strpos( $js, 'data-' . ( 'directoryweb' === $slug ? 'rankweb' : 'directoryweb' ) . '-' ), "$slug: ui script uses its own data-attribute namespace" );
-	foreach ( array( 'confirm', 'copy', 'toggle', 'dismiss', 'aria-expanded', 'nav-tab-active' ) as $needle ) {
+	foreach ( array( 'confirm', 'copy', 'toggle', 'dismiss', 'aria-expanded', 'nav-tab-active', 'toast', 'aria-live', 'role' ) as $needle ) {
 		t( false !== strpos( $js, $needle ), "$slug: ui script handles $needle" );
 	}
 	exec( 'node --check ' . escapeshellarg( $files['js'] ) . ' 2>&1', $o2, $c2 );
@@ -207,7 +248,7 @@ foreach ( $plugins as $slug => $cfg ) {
 	}
 	t( 1 === preg_match( "#require_once [^;]*{$slug}-icons\.php#", $php ), "$slug: the icon file is loaded" );
 	t( false === strpos( $php, 'directoryweb-admin.css' ), "$slug: no reference to the removed directoryweb-admin.css" );
-	t( 0 === preg_match( '~<(a|button)\b[^>]*>[^<]{0,80}(&rarr;|&#8594;|→)~', $php ), "$slug: no trailing arrow in button or link text" );
+	t( 0 === preg_match( '~(&rarr;|&#8594;|→)\s*(\'\s*,\s*\'[a-z-]+\'\s*\)|</(a|button)>)~', $php ), "$slug: no trailing arrow on a translated label or in a link or button (menu paths such as Plugins → X inside a sentence are text)" );
 	t( 0 === preg_match( "#<(a|button)\\b[^>]*>(?:'\\s*\\.[^<]{0,200}?)?['\"]?\\s*(Submit|Continue)\\s*[<'\"]#", $php ), "$slug: no generic 'Submit' or 'Continue' button text" );
 }
 

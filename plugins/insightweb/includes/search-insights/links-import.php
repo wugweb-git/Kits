@@ -283,17 +283,17 @@ function insightweb_si_links_import_form(): void {
 	echo '<p>' . esc_html__( 'Search Console has no links API: export a table from Search Console → Links and upload the CSV or paste it here. A list of your own works too: a header row with Linking page or Site, plus Linked page, Anchor, Links or DR if you have them. DR is a domain rating you type in by hand; nothing is fetched from any service.', 'insightweb' ) . '</p>';
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_links_import">';
 	wp_nonce_field( 'insightweb_links_import' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="insightweb-li-source">' . esc_html__( 'Source', 'insightweb' ) . '</label></th><td><select id="insightweb-li-source" name="source">';
+	echo '<div class="insightweb-card">';
+	echo '<div class="insightweb-field"><label for="insightweb-li-source">' . esc_html__( 'Source', 'insightweb' ) . '</label><div class="insightweb-field__body"><select id="insightweb-li-source" name="source">';
 	foreach ( insightweb_si_links_import_sources() as $k => $label ) {
 		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $label ) . '</option>';
 	}
-	echo '</select></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-li-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-li-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"><p class="description">' . esc_html__( 'First and last seen for rows without a date of their own.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-li-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label></th><td><input type="file" id="insightweb-li-file" name="file" accept=".csv,.txt,text/csv,text/plain"><p class="description">' . esc_html__( 'Up to 2 MB and 2,000 rows. Read once, then deleted.', 'insightweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="insightweb-li-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label></th><td><textarea id="insightweb-li-paste" name="paste" rows="6" class="large-text code" placeholder="Site,Linking pages,Target pages&#10;example.org,3,1"></textarea></td></tr>';
-	echo '</tbody></table>';
-	submit_button( __( 'Import links', 'insightweb' ), 'secondary' );
+	echo '</select></div></div>';
+	echo '<div class="insightweb-field"><label for="insightweb-li-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label><div class="insightweb-field__body"><input type="date" id="insightweb-li-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"><span class="insightweb-hint">' . esc_html__( 'First and last seen for rows without a date of their own.', 'insightweb' ) . '</span></div></div>';
+	echo '<div class="insightweb-field"><label for="insightweb-li-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label><div class="insightweb-field__body"><input type="file" id="insightweb-li-file" name="file" accept=".csv,.txt,text/csv,text/plain"><span class="insightweb-hint">' . esc_html__( 'Up to 2 MB and 2,000 rows. Read once, then deleted.', 'insightweb' ) . '</span></div></div>';
+	echo '<div class="insightweb-field"><label for="insightweb-li-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label><div class="insightweb-field__body"><textarea id="insightweb-li-paste" name="paste" rows="6" placeholder="Site,Linking pages,Target pages&#10;example.org,3,1"></textarea></div></div>';
+	echo '</div>';
+	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Import links', 'insightweb' ), 'upload', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 

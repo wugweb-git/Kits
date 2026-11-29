@@ -227,7 +227,7 @@ function insightweb_si_import_rows(): void {
 	echo '</select></p>';
 	echo '<p><label for="insightweb-import-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label> <input type="file" id="insightweb-import-file" name="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></p>';
 	echo '<p><label for="insightweb-import-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label><br><textarea id="insightweb-import-paste" name="paste" rows="5" class="large-text"></textarea></p>';
-	submit_button( __( 'Import', 'insightweb' ), 'secondary', 'submit', false );
+	echo insightweb_submit( __( 'Import', 'insightweb' ), 'upload', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="description">' . esc_html__( 'Files are read once and deleted. Volumes and positions are stored for this month; a second import in the same month replaces the first.', 'insightweb' ) . '</p>';
 	echo '</form>';
 	global $wpdb;

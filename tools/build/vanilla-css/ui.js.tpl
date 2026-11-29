@@ -3,6 +3,8 @@
  * data-@S@-copy="Text"        copy the text (or the element's own text) to the clipboard; data-@S@-copied="Copied" names the result
  * data-@S@-toggle="id"        show or hide the element with that id and keep aria-expanded in step
  * data-@S@-dismiss            remove the closest notice
+ * data-@S@-toast="success|info|warning|error"  turn this (transient) notice into a toast
+ * @S@UI.toast({type, message, action:{label, href|onClick}})  one stack of at most 3; success and info leave by themselves
  * The open tab in an overflowing tab bar is scrolled into view. */
 (function () {
 	'use strict';
@@ -20,7 +22,7 @@
 			var v = t.getAttribute(N + 'copy') || t.textContent.trim(), done = t.getAttribute(N + 'copied');
 			if (navigator.clipboard && navigator.clipboard.writeText) {
 				navigator.clipboard.writeText(v).then(function () {
-					if (done) { var o = t.textContent; t.textContent = done; setTimeout(function () { t.textContent = o; }, 1600); }
+					if (done) { var o = t.innerHTML; t.innerHTML = svg('check') + ' ' + done; t.classList.add('is-copied'); setTimeout(function () { t.innerHTML = o; t.classList.remove('is-copied'); }, 1600); }
 				}, function () {});
 			}
 		}
@@ -37,6 +39,45 @@
 		var f = e.target;
 		if (f && f.hasAttribute && f.hasAttribute(N + 'confirm')) { ask(e, f.getAttribute(N + 'confirm')); }
 	}, true);
+	var IC = { success: '@ICON:success@', error: '@ICON:error@', warning: '@ICON:warning@', info: '@ICON:info@', x: '@ICON:x@', check: '@ICON:check@' };
+	function svg(k) { return '<svg class="@P@ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IC[k] + '</svg>'; }
+	function stack() {
+		var s = d.querySelector('.@P@toasts');
+		if (!s) { s = d.createElement('ul'); s.className = '@P@toasts'; s.setAttribute('aria-live', 'polite'); d.body.appendChild(s); }
+		return s;
+	}
+	function toast(o) {
+		var t = IC[o.type] && o.type !== 'x' ? o.type : 'info', s = stack(), li = d.createElement('li'), timer = null, m, x;
+		li.className = '@P@toast @P@toast--' + t;
+		li.setAttribute('role', t === 'error' ? 'alert' : 'status');
+		li.innerHTML = svg(t);
+		m = d.createElement('p'); m.className = '@P@toast__msg'; m.textContent = o.message || ''; li.appendChild(m);
+		x = d.createElement('button'); x.type = 'button'; x.className = '@P@toast__x'; x.setAttribute('aria-label', o.closeLabel || 'Close'); x.innerHTML = svg('x'); li.appendChild(x);
+		if (o.action && o.action.label) {
+			var a = d.createElement(o.action.href ? 'a' : 'button'); a.className = '@P@btn @P@btn--sm @P@toast__act'; a.textContent = o.action.label;
+			if (o.action.href) { a.href = o.action.href; } else { a.type = 'button'; a.addEventListener('click', function () { if (o.action.onClick) { o.action.onClick(); } kill(); }); }
+			li.appendChild(a);
+		}
+		function kill() { clearTimeout(timer); if (li.parentNode) { li.parentNode.removeChild(li); } }
+		function arm() { if (t === 'success' || t === 'info') { clearTimeout(timer); timer = setTimeout(kill, 4000); } }
+		x.addEventListener('click', kill);
+		li.addEventListener('mouseenter', function () { clearTimeout(timer); });
+		li.addEventListener('focusin', function () { clearTimeout(timer); });
+		li.addEventListener('mouseleave', arm);
+		li.addEventListener('focusout', arm);
+		s.appendChild(li);
+		while (s.children.length > 3) { s.removeChild(s.firstChild); }
+		arm();
+		return li;
+	}
+	window['@S@UI'] = { toast: toast };
+	function notices() {
+		var a = d.querySelectorAll(q('toast'));
+		for (var i = 0; i < a.length; i++) {
+			toast({ type: a[i].getAttribute(N + 'toast'), message: a[i].textContent.trim() });
+			a[i].parentNode.removeChild(a[i]);
+		}
+	}
 	function tabs() {
 		var a = d.querySelectorAll('.nav-tab-wrapper .nav-tab-active');
 		for (var i = 0; i < a.length; i++) {
@@ -44,5 +85,6 @@
 			if (b.scrollWidth > b.clientWidth) { b.scrollLeft = a[i].offsetLeft - (b.clientWidth - a[i].offsetWidth) / 2; }
 		}
 	}
-	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', tabs); } else { tabs(); }
+	function init() { tabs(); notices(); }
+	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

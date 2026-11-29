@@ -1,3 +1,2 @@
-/* InsightWeb: the Jobs table and the More tab wrapper print these classes. */
-body.pw-ui .insightweb-jobs { max-width: var(--pw-w-page); }
-body.pw-ui .insightweb-more { max-width: var(--pw-w-page); }
+/* InsightWeb: wrapper classes the Jobs table and the More tab print. */
+body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }

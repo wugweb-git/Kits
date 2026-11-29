@@ -389,16 +389,25 @@ function insightweb_si_vis_section(): void {
 function insightweb_si_vis_settings_row(): void {
 	$on = insightweb_si_vis_enabled();
 	echo '<tr><th scope="row">' . esc_html__( 'Visitor counting', 'insightweb' ) . '</th><td>';
-	echo '<p>' . esc_html( $on ? __( 'On.', 'insightweb' ) : __( 'Off. Nothing about visitors is stored.', 'insightweb' ) ) . '</p>';
-	echo '<p class="description">' . esc_html__( 'When on, each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits). No full address, user agent or cookie is stored. Shortened addresses are deleted after 30 days; country counts are kept until you turn this off or delete the plugin. Country comes from the CDN\'s country header when sent, otherwise from a free DB-IP Lite file (db-ip.com) downloaded about once a month to wp-content/uploads/insightweb-geo/. Turning this off deletes the counts and that file.', 'insightweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_vis_switch">';
+	echo '<div class="insightweb-setting"><div class="insightweb-setting__head"><span class="insightweb-setting__title">' . insightweb_pill( $on ? 'success' : 'neutral', $on ? __( 'On', 'insightweb' ) : __( 'Off', 'insightweb' ), $on ? 'success' : 'power' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<form class="insightweb-setting__actions" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( $on ? ' data-insightweb-confirm="' . esc_attr__( 'Turn off and delete the counts?', 'insightweb' ) . '"' : '' ) . '><input type="hidden" name="action" value="insightweb_vis_switch">';
 	wp_nonce_field( 'insightweb_vis_switch' );
-	if ( $on ) {
-		echo '<button type="submit" name="vis" value="off" class="button button-secondary">' . esc_html__( 'Turn off and delete the counts', 'insightweb' ) . '</button>';
-	} else {
-		echo '<button type="submit" name="vis" value="on" class="button button-secondary">' . esc_html__( 'Turn on', 'insightweb' ) . '</button>';
+	echo $on // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		? insightweb_btn( __( 'Turn off and delete the counts', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'off', 'variant' => 'danger' ) )
+		: insightweb_btn( __( 'Turn on', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'on', 'variant' => 'primary' ) );
+	echo '</form></div>';
+	echo '<p class="insightweb-setting__sum">' . esc_html( $on ? __( 'Counting visits per day by country and shortened address.', 'insightweb' ) : __( 'Nothing about visitors is stored.', 'insightweb' ) ) . '</p>';
+	echo '<details class="insightweb-more"><summary>' . esc_html__( 'What is stored', 'insightweb' ) . '</summary><ul>';
+	foreach ( array(
+		__( 'Each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits).', 'insightweb' ),
+		__( 'No full address, user agent or cookie is stored.', 'insightweb' ),
+		__( 'Shortened addresses are deleted after 30 days; country counts are kept until you turn this off or delete the plugin.', 'insightweb' ),
+		__( 'Country comes from the CDN\'s country header when sent, otherwise from a free DB-IP Lite file (db-ip.com) downloaded about once a month to wp-content/uploads/insightweb-geo/.', 'insightweb' ),
+		__( 'Turning this off deletes the counts and that file.', 'insightweb' ),
+	) as $line ) {
+		echo '<li>' . esc_html( $line ) . '</li>';
 	}
-	echo '</form></td></tr>';
+	echo '</ul></details></div></td></tr>';
 }
 add_action( 'insightweb_si_settings_rows', 'insightweb_si_vis_settings_row', 6 );
 

@@ -74,7 +74,7 @@ class InsightWeb_SI_Server_Table extends WP_List_Table {
 
 	/** Shown when nothing is stored yet. */
 	public function no_items() {
-		esc_html_e( 'Nothing counted yet. Counting starts with the first crawler request or error after this update.', 'insightweb' );
+		echo insightweb_state( 'empty', __( 'Nothing counted yet', 'insightweb' ), __( 'Counting starts with the first crawler request or error after this update.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

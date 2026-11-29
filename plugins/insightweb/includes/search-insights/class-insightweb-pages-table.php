@@ -173,7 +173,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 
 	/** Message for an empty list. */
 	public function no_items() {
-		esc_html_e( 'No pages yet: they appear after the daily runs of Search Console, GA4, Clarity and PageSpeed.', 'insightweb' );
+		echo insightweb_state( 'empty', __( 'No pages yet', 'insightweb' ), __( 'They appear after the daily runs of Search Console, GA4, Clarity and PageSpeed.', 'insightweb' ), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

@@ -94,7 +94,7 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 == Credits ==
 
-Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. Small service tiles under assets/icons are used only when no logo is set for a service; their origin and licence are not verified and need an owner decision before release. Services without a tile get a neutral monogram.
 
 == Changelog ==
 

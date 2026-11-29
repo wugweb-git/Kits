@@ -14,3 +14,5 @@ CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 No third-party brand logos are bundled. Sources and AI models get a neutral monogram; a site can supply its own
 mark through the mailweb_brand_icon filter.
+
+Upstream: lucide-static 1.83.0 (ISC), vendored by tools/build/vendor-icons.py.

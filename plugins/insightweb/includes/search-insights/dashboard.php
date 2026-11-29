@@ -214,14 +214,14 @@ function insightweb_seo_dash_render( int $range ): void {
 				array( 'label' => __( 'Sources with a problem', 'insightweb' ), 'value' => '–' ),
 			)
 		);
-		echo '<p class="description">' . esc_html__( 'No figures yet. They appear after the first Search Console import.', 'insightweb' ) . '</p>';
+		echo insightweb_state( 'empty', __( 'No figures yet', 'insightweb' ), __( 'They appear after the first Search Console import.', 'insightweb' ), insightweb_btn( __( 'Open InsightWeb', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 
 	// The range picker: links (they work without script and save the choice), swapped in place by the small script.
 	$nonce = wp_create_nonce( 'insightweb_seo_dash' );
 	if ( $gsc ) {
-	echo '<div class="iw-seo-range" role="group" aria-label="' . esc_attr__( 'Range for clicks and impressions', 'insightweb' ) . '">';
+	echo '<div class="insightweb-pills iw-seo-range" role="group" aria-label="' . esc_attr__( 'Range for clicks and impressions', 'insightweb' ) . '">';
 	foreach ( INSIGHTWEB_SEO_DASH_RANGES as $r ) {
 		$url = add_query_arg(
 			array(
@@ -232,7 +232,7 @@ function insightweb_seo_dash_render( int $range ): void {
 		);
 		/* translators: %d: number of days. */
 		$text = 1 === $r ? __( '1 day', 'insightweb' ) : sprintf( __( '%d days', 'insightweb' ), $r );
-		echo '<a href="' . esc_url( $url ) . '" data-range="' . (int) $r . '"' . ( $r === $range ? ' aria-current="true" class="is-on"' : '' ) . '>' . esc_html( $text ) . '</a>';
+		echo '<a class="insightweb-pill insightweb-pill--choice' . ( $r === $range ? ' is-on' : '' ) . '" href="' . esc_url( $url ) . '" data-range="' . (int) $r . '"' . ( $r === $range ? ' aria-current="true"' : '' ) . '>' . esc_html( $text ) . '</a>';
 	}
 	echo '</div>';
 	}
@@ -319,17 +319,7 @@ add_action(
 		}
 		wp_register_style( 'insightweb-seo-dash', false, array(), INSIGHTWEB_VERSION );
 		wp_enqueue_style( 'insightweb-seo-dash' );
-		wp_add_inline_style(
-			'insightweb-seo-dash',
-			'#insightweb_dashboard .iw-seo-range{display:inline-flex;margin:0 0 12px;border:1px solid #e6e6e6;border-radius:8px;overflow:hidden}' .
-			'#insightweb_dashboard .iw-seo-range a{padding:4px 12px;font-size:12px;text-decoration:none;color:#6b6b6b;border-right:1px solid #e6e6e6}' .
-			'#insightweb_dashboard .iw-seo-range a:last-child{border-right:0}' .
-			'#insightweb_dashboard .iw-seo-range a.is-on{background:#0a0a0a;color:#fff}' .
-			'#insightweb_dashboard .iw-seo-sources table th,#insightweb_dashboard .iw-seo-sources table td{padding:4px;font-size:12px}' .
-			'#insightweb_dashboard .insightweb-dash-cards{grid-template-columns:repeat(2,minmax(0,1fr))}' .
-			'#insightweb_dashboard .insightweb-dash-card{background:#fff}' .
-			'#insightweb_dashboard.is-busy .inside{opacity:.5}'
-		);
+		wp_add_inline_style( 'insightweb-seo-dash', '#insightweb_dashboard.is-busy .inside{opacity:.5}' );
 		wp_register_script( 'insightweb-seo-dash', false, array(), INSIGHTWEB_VERSION, true );
 		wp_enqueue_script( 'insightweb-seo-dash' );
 		wp_add_inline_script(
@@ -356,7 +346,7 @@ add_action(
 		}
 		wp_add_dashboard_widget(
 			'insightweb_dashboard',
-			__( 'InsightWeb for SEO', 'insightweb' ),
+			__( 'InsightWeb', 'insightweb' ),
 			function () {
 				insightweb_seo_dash_render( insightweb_seo_dash_user_range() );
 			}

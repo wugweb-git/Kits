@@ -200,6 +200,6 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 			parent::no_items();
 			return;
 		}
-		echo esc_html( $this->opts['empty'] );
+		echo insightweb_state( 'empty', __( 'Nothing here yet', 'insightweb' ), (string) $this->opts['empty'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }

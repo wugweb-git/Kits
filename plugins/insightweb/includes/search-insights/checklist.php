@@ -304,7 +304,7 @@ function insightweb_si_live_window(): void {
 	echo '<h2>' . esc_html__( 'Live Google check', 'insightweb' ) . '</h2>';
 	/* translators: %d: keywords left to check this month. */
 	echo '<p id="insightweb-live-status">' . esc_html( sprintf( __( '%d keywords to check this month. Keep this window and the Google tab open.', 'insightweb' ), count( $pending ) ) ) . '</p>';
-	echo '<p><button type="button" class="button" id="insightweb-live-stop">' . esc_html__( 'Stop', 'insightweb' ) . '</button></p>';
+	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Stop', 'insightweb' ), 'pause', array( 'attrs' => ' id="insightweb-live-stop"' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<ol id="insightweb-live-log"></ol>';
 	$cfg = array(
 		'ajax'    => admin_url( 'admin-ajax.php' ),
@@ -379,15 +379,15 @@ add_action(
 		if ( $token && insightweb_si_live_token_ok( (string) $token ) ) {
 			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Drag this button to your bookmarks bar (it works for 2 hours), open google.com in this browser and click it. A small window opens here and the check runs in the Google tab, 8–15 seconds per keyword. Nothing is sent to GA4.', 'insightweb' ) . '</p>';
 			// The javascript: link is the bookmarklet itself; esc_url() would strip it, so it is built from rawurlencode() only.
-			echo '<p><a class="button button-primary" href="' . esc_attr( insightweb_si_bookmarklet( (string) $token ) ) . '">' . esc_html__( 'Live check', 'insightweb' ) . '</a></p></div>';
+			echo '<p class="insightweb-actions"><a class="insightweb-btn insightweb-btn--primary" href="' . esc_attr( insightweb_si_bookmarklet( (string) $token ) ) . '">' . insightweb_label( 'play', __( 'Live check', 'insightweb' ) ) . '</a></p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		echo '<form method="post">';
 		wp_nonce_field( 'bulk-checklist' );
-		echo '<p><button type="submit" name="insightweb_cl" value="start" class="button button-primary">' . esc_html__( 'Start live check', 'insightweb' ) . '</button> ';
-		echo '<button type="submit" name="insightweb_cl" value="rebuild" class="button">' . esc_html__( 'Rebuild the list from the rules', 'insightweb' ) . '</button></p>';
-		echo '<table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="insightweb-add">' . esc_html__( 'Add keywords', 'insightweb' ) . '</label></th><td>';
-		echo '<textarea id="insightweb-add" name="keywords" rows="3" class="large-text" placeholder="' . esc_attr__( 'One keyword per line', 'insightweb' ) . '"></textarea>';
-		echo '<p><button type="submit" name="insightweb_cl" value="add" class="button">' . esc_html__( 'Add to the list', 'insightweb' ) . '</button></p></td></tr></tbody></table>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Start live check', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'insightweb_cl', 'value' => 'start', 'variant' => 'primary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo insightweb_btn( __( 'Rebuild the list from the rules', 'insightweb' ), 'refresh', array( 'type' => 'submit', 'name' => 'insightweb_cl', 'value' => 'rebuild' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<div class="insightweb-card"><div class="insightweb-field"><label for="insightweb-add">' . esc_html__( 'Add keywords', 'insightweb' ) . '</label><div class="insightweb-field__body">';
+		echo '<textarea id="insightweb-add" name="keywords" rows="3" placeholder="' . esc_attr__( 'One keyword per line', 'insightweb' ) . '"></textarea>';
+		echo '<span class="insightweb-actions">' . insightweb_btn( __( 'Add to the list', 'insightweb' ), 'add', array( 'type' => 'submit', 'name' => 'insightweb_cl', 'value' => 'add' ) ) . '</span></div></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
 		$table = new InsightWeb_SI_Checklist_Table();
 		$table->prepare_items();

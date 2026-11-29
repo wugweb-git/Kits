@@ -335,13 +335,14 @@ function insightweb_si_screen_native(): void {
 	$tab    = insightweb_si_tab();
 	$labels = array( 'overview' => __( 'Overview', 'insightweb' ) ) + insightweb_si_tab_labels_native() + array( 'settings' => __( 'Settings', 'insightweb' ) );
 	$labels = function_exists( 'insightweb_more_last' ) ? insightweb_more_last( $labels ) : $labels; // More from Kits is the last tab, after Settings.
+	ob_start();
 	echo '<div class="wrap">';
-	echo '<h1>' . esc_html__( 'Search Insights', 'insightweb' ) . '</h1>';
-	echo '<nav class="nav-tab-wrapper wp-clearfix" aria-label="' . esc_attr__( 'Search Insights tabs', 'insightweb' ) . '">';
+	echo '<header class="insightweb-head"><h1 class="insightweb-head__title">' . esc_html__( 'InsightWeb', 'insightweb' ) . '</h1><p class="insightweb-head__meta">' . insightweb_head_meta( (string) ( $labels[ $tab ] ?? '' ) ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+	echo '<nav class="nav-tab-wrapper insightweb-tabs" aria-label="' . esc_attr__( 'InsightWeb tabs', 'insightweb' ) . '">';
 	foreach ( $labels as $key => $label ) {
-		echo '<a href="' . esc_url( insightweb_si_url( $key ) ) . '" class="nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' ) . '"' . ( $key === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		echo '<a href="' . esc_url( insightweb_si_url( $key ) ) . '" class="nav-tab' . ( $key === $tab ? ' nav-tab-active' : '' ) . '"' . ( $key === $tab ? ' aria-current="page"' : '' ) . '>' . insightweb_label( insightweb_tab_icon( (string) $key ), (string) $label ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped label.
 	}
-	echo '</nav>';
+	echo '</nav><hr class="wp-header-end">';
 
 	if ( 'overview' === $tab ) {
 		insightweb_si_action_notices(); // the per-source "last updated" notices are the Schedule on Settings now; the Overview shows only what needs a decision
@@ -369,6 +370,7 @@ function insightweb_si_screen_native(): void {
 	}
 
 	echo '</div>';
+	echo insightweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
 }
 
 /** The tabs between Overview and Settings: Keywords, then the ones other files add (key => label). */
@@ -390,7 +392,7 @@ function insightweb_si_overview_native(): void {
 		insightweb_overview_native_top( insightweb_dashboard_payload() );
 	}
 	foreach ( $shape['counters'] as $c ) {
-		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span><a class="button" role="button" href="' . esc_url( $c['button']['href'] ) . '">' . esc_html( $c['button']['label'] ) . '</a></div></div>';
+		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . insightweb_icon( 'warning' ) . ' ' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span>' . insightweb_btn( (string) $c['button']['label'], 'arrow-right', array( 'href' => $c['button']['href'] ) ) . '</div></div>';
 	}
 	foreach ( insightweb_si_overview_boxes() as $box ) {
 		if ( ! is_callable( $box[1] ) ) {
@@ -417,7 +419,7 @@ function insightweb_si_numbers_form_native(): void {
 		wp_admin_notice( esc_html( 'reset' === $saved ? __( 'Numbers set back to their defaults.', 'insightweb' ) : __( 'Numbers saved.', 'insightweb' ) ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 	}
 	$have = insightweb_si_settings_saved();
-	echo '<h2>' . esc_html__( 'Numbers', 'insightweb' ) . '</h2>';
+	echo insightweb_h( 2, __( 'Numbers', 'insightweb' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_settings">';
 	wp_nonce_field( 'insightweb_settings' );
 	echo '<table class="form-table" role="presentation"><tbody>';
@@ -431,9 +433,7 @@ function insightweb_si_numbers_form_native(): void {
 		echo '</td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( __( 'Save numbers', 'insightweb' ), 'primary', 'submit', false );
-	echo ' ';
-	submit_button( __( 'Restore defaults', 'insightweb' ), 'secondary', 'reset', false );
+	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save numbers', 'insightweb' ), 'save', 'primary' ) . insightweb_submit( __( 'Restore defaults', 'insightweb' ), 'restore', '', 'reset' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 
@@ -527,7 +527,7 @@ function insightweb_si_box_setup(): void {
 	/* translators: %s: the site's name. */
 	echo '<p>' . esc_html( sprintf( __( 'Google Alerts feeds are not set, so mentions of %s on the web are not read. Create an alert at google.com/alerts, choose Deliver to: RSS feed, and paste the feed address under Settings → Keys. This box goes once a feed is set.', 'insightweb' ), get_bloginfo( 'name' ) ) ) . '</p>';
 	if ( current_user_can( 'manage_options' ) ) {
-		echo '<p><a class="button" href="' . esc_url( insightweb_si_url( 'settings' ) . '#keys' ) . '">' . esc_html__( 'Settings → Keys', 'insightweb' ) . '</a></p>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Settings → Keys', 'insightweb' ), 'key', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-keys' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }
 
@@ -747,7 +747,7 @@ function insightweb_si_box_ai(): void {
 		echo '<tr><td><a href="' . esc_url( home_url( $r->page ) ) . '" target="_blank" rel="noopener">' . esc_html( $r->page ) . '</a></td><td>' . esc_html( number_format_i18n( (int) $r->n ) ) . '</td></tr>';
 	}
 	echo '</tbody></table>';
-	echo '<p><a class="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'View all', 'insightweb' ) . '</a></p>';
+	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'View all', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /** Overview box: every referring site and social source, 28 days and 3 months (owner, 31 Oct 2026). */
@@ -790,7 +790,7 @@ function insightweb_si_box_referrers(): void {
 			echo '<tr><td>' . insightweb_si_ref_html( (string) $r->txt ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->s28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->e28 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r->k28 ) ) . '</td>' . ( isset( $cr['sent'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->sent ) : '–' ) . '</td>' : '' ) . ( isset( $cr['confirmed'] ) ? '<td>' . esc_html( $m ? number_format_i18n( (int) $m->conf ) : '–' ) . '</td>' : '' ) . '<td>' . esc_html( number_format_i18n( (int) $r->s90 ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- insightweb_si_ref_html() escapes.
 		}
 		echo '</tbody></table>';
-		echo '<p><a class="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'View all', 'insightweb' ) . '</a></p>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'View all', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		/* translators: %s: first date with referral figures. */
 		echo '<p class="description">' . esc_html( sprintf( __( 'Figures from %s.', 'insightweb' ), wp_date( get_option( 'date_format' ), strtotime( $since ) ) ) ) . '</p>';
 	}
@@ -1195,7 +1195,7 @@ function insightweb_si_box_clarity(): void {
 		$line .= ' · ' . sprintf( __( 'last day %s', 'insightweb' ), mysql2date( 'j M Y', (string) $s['last'] ) );
 	}
 	echo '<p class="description">' . esc_html( $line ) . '</p>';
-	echo '<p><a class="button" href="' . esc_url( insightweb_si_url( 'clarity' ) ) . '">' . esc_html__( 'Clarity', 'insightweb' ) . '</a></p>';
+	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Clarity', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'clarity' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 // Clarity tab: after Pages when Pages is there, else at the end.
@@ -1269,6 +1269,7 @@ add_action(
 function insightweb_si_settings_tab(): void {
 	$seeded = (int) get_option( 'insightweb_seeded' );
 	do_action( 'insightweb_si_settings_notices' );
+	ob_start();
 	echo '<table class="form-table" role="presentation"><tbody>';
 	// The Schedule is a table built from the job registry and the real cron events (insightweb-jobs.php).
 	echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td>' . insightweb_jobs_html() . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
@@ -1287,28 +1288,32 @@ function insightweb_si_settings_tab(): void {
 			'desc'   => __( 'Fetches Search Console (4–15 days), keyword roles from Rank Math, Discover and Google News.', 'insightweb' ),
 			'status' => __( 'Daily at 07:10 (site time)', 'insightweb' ),
 			'icon'   => '⟳',
-			'button' => '<button type="submit" name="what" value="daily" class="button button-primary">' . esc_html__( 'Run daily update', 'insightweb' ) . '</button>',
+			'button' => insightweb_btn( __( 'Run daily update', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'daily', 'variant' => 'primary', 'size' => 'sm' ) ),
+			'brand'  => 'search-console',
 		),
 		array(
 			'title'  => sprintf( /* translators: %d: days. */ __( '%d-Day Rollup', 'insightweb' ), insightweb_si_keep_days() ),
 			'desc'   => __( 'Rolls up older daily figures into monthly totals.', 'insightweb' ),
 			'status' => __( 'Daily at 23:30 (site time)', 'insightweb' ),
 			'icon'   => '📊',
-			'button' => '<button type="submit" name="what" value="rollup" class="button button-secondary">' . esc_html__( 'Run rollup', 'insightweb' ) . '</button>',
+			'button' => insightweb_btn( __( 'Run rollup', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'rollup', 'size' => 'sm' ) ),
+			'util'   => 'database',
 		),
 		array(
 			'title'  => __( 'Google Analytics 4', 'insightweb' ),
 			'desc'   => __( 'Fetches site search, AI referrals, referral & social sources, and any campaign events the site declares.', 'insightweb' ),
 			'status' => __( 'Daily at 07:20 (site time)', 'insightweb' ),
 			'icon'   => '📈',
-			'button' => '<button type="submit" name="what" value="ga4" class="button button-secondary">' . esc_html__( 'Run GA4', 'insightweb' ) . '</button>',
+			'button' => insightweb_btn( __( 'Run GA4', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'ga4', 'size' => 'sm' ) ),
+			'brand'  => 'ga4',
 		),
 		array(
 			'title'  => __( 'PageSpeed Insights', 'insightweb' ),
 			'desc'   => __( 'Lab scores and Chrome users Core Web Vitals for key pages.', 'insightweb' ),
 			'status' => __( 'Sundays at 06:00 (site time)', 'insightweb' ),
 			'icon'   => '⚡',
-			'button' => '<button type="submit" name="what" value="psi" class="button button-secondary">' . esc_html__( 'Start PageSpeed', 'insightweb' ) . '</button>',
+			'button' => insightweb_btn( __( 'Start PageSpeed', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'psi', 'size' => 'sm' ) ),
+			'brand'  => 'psi',
 		),
 	);
 	if ( insightweb_si_bing_on() ) {
@@ -1317,7 +1322,8 @@ function insightweb_si_settings_tab(): void {
 			'desc'   => __( 'Crawl figures, backlink discovery and search metrics from Bing.', 'insightweb' ),
 			'status' => __( 'Mondays at 06:45 (site time)', 'insightweb' ),
 			'icon'   => '🔍',
-			'button' => '<button type="submit" name="what" value="bing" class="button button-secondary">' . esc_html__( 'Run Bing', 'insightweb' ) . '</button>',
+			'button' => insightweb_btn( __( 'Run Bing', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'bing', 'size' => 'sm' ) ),
+			'brand'  => 'bing',
 		);
 		if ( function_exists( 'insightweb_si_bing_kw_run' ) ) {
 			$action_rows[] = array(
@@ -1325,7 +1331,8 @@ function insightweb_si_settings_tab(): void {
 				'desc'   => __( 'Monthly keyword volume estimates for top tracked search terms.', 'insightweb' ),
 				'status' => __( 'Monthly (2nd at 07:40, site time)', 'insightweb' ),
 				'icon'   => '🏷️',
-				'button' => '<button type="submit" name="what" value="bing_kw" class="button button-secondary">' . esc_html__( 'Fetch volumes', 'insightweb' ) . '</button>',
+				'button' => insightweb_btn( __( 'Fetch volumes', 'insightweb' ), 'download', array( 'type' => 'submit', 'name' => 'what', 'value' => 'bing_kw', 'size' => 'sm' ) ),
+				'brand'  => 'bing',
 			);
 		}
 	}
@@ -1335,14 +1342,16 @@ function insightweb_si_settings_tab(): void {
 			'desc'   => __( 'Session replays and click engagement telemetry (uses 2 of 10 daily API calls).', 'insightweb' ),
 			'status' => __( 'Daily at 06:30 (site time)', 'insightweb' ),
 			'icon'   => '👁',
-			'button' => '<button type="submit" name="what" value="clarity" class="button button-secondary">' . esc_html__( 'Run Clarity', 'insightweb' ) . '</button>',
+			'button' => insightweb_btn( __( 'Run Clarity', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'clarity', 'size' => 'sm' ) ),
+			'brand'  => 'clarity',
 		);
 	}
-	echo '<p>';
+	echo '<ul class="insightweb-rows">';
 	foreach ( $action_rows as $row ) {
-		echo $row['button'] . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		$mark = isset( $row['brand'] ) ? insightweb_brand_chip( $row['brand'], $row['title'] ) : '<span class="insightweb-brand" aria-hidden="true">' . insightweb_icon( $row['util'] ?? 'play' ) . '</span>';
+		echo '<li class="insightweb-row"><span class="insightweb-row__mark">' . $mark . '</span><div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $row['title'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $row['desc'] ) . '">' . esc_html( $row['desc'] ) . '</p></div><div class="insightweb-row__status"><span class="insightweb-meta">' . insightweb_icon( 'clock' ) . ' ' . esc_html( $row['status'] ) . '</span></div><div class="insightweb-row__actions">' . $row['button'] . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</p>';
+	echo '</ul>';
 	echo '</form>';
 	echo '<p class="description">' . esc_html__( 'The daily update can take a minute on the first run (it fetches up to 19 days of Search Console).', 'insightweb' ) . '</p></td></tr>';
 	do_action( 'insightweb_si_settings_rows' ); // More rows: imports and paste forms (imports.php).
@@ -1351,9 +1360,10 @@ function insightweb_si_settings_tab(): void {
 	wp_nonce_field( 'insightweb_delete' );
 	echo '<p>' . esc_html__( 'Drops the Search Insights tables and settings. Deactivating or deleting the plugin never does this. Type DELETE to confirm.', 'insightweb' ) . '</p>';
 	echo '<input type="text" id="insightweb-confirm" name="confirm" class="regular-text" autocomplete="off"> ';
-	submit_button( __( 'Delete data', 'insightweb' ), 'delete', 'submit', false );
+	echo insightweb_btn( __( 'Delete data', 'insightweb' ), 'delete', array( 'type' => 'submit', 'name' => 'submit', 'value' => '1', 'variant' => 'danger' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form></td></tr>';
 	echo '</tbody></table>';
+	echo insightweb_settings_sections( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every row escapes its own output.
 }
 
 add_action(

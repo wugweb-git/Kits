@@ -6,15 +6,16 @@
  * override the properties (for example in Additional CSS) to restyle; nothing else needs to change.
  * Radius scale: buttons 8px, chips / pills / badges full, cards 16px, panels 24px. Shadow only on overlays.
  * Status colour pairs (ink on its own background, WCAG 2.x contrast, measured by the generator):
- *   success  ink #0b5a2a on #e8f5ed = 7.5:1 (on white 8.4:1)
- *   error    ink #9f1f1c on #fdeded = 6.9:1 (on white 7.8:1)
- *   warning  ink #6a4300 on #fff4dc = 8.0:1 (on white 8.7:1)
- *   info     ink #0a4a7d on #e8f1fa = 8.0:1 (on white 9.2:1)
- *   neutral  ink #3a3a3a on #f0f0f0 = 10.0:1 (on white 11.4:1)
- *   body ink      #1a1a1a on #ffffff = 17.4:1
+ *   success  text #0b5a2a on #e8f5ed = 7.5:1 (on white 8.4:1); icon #157a3c 4.8:1
+ *   error    text #9f1f1c on #fdeded = 6.9:1 (on white 7.8:1); icon #c62828 5.0:1
+ *   warning  text #6a4300 on #fff4dc = 8.0:1 (on white 8.7:1); icon #935f00 5.0:1
+ *   info     text #0a4a7d on #e8f1fa = 8.0:1 (on white 9.2:1); icon #1565a8 5.3:1
+ *   neutral  text #3a3a3a on #f0f0f0 = 10.0:1 (on white 11.4:1); icon #5c5c5c 5.9:1
+ *   body text     #1a1a1a on #ffffff = 17.4:1
  *   muted text    #52575c on #ffffff = 7.3:1
  *   muted on grey #52575c on #f6f6f6 = 6.8:1
  *   button text   #ffffff on #1a1a1a = 17.4:1
+ *   chart series: 6 colours, 3:1 or better on white, min colour-blind separation delta E 24 (>= 15)
  * Not covered: dark mode and right-to-left layouts have not been checked visually on a non-default theme.
  */
 :root {

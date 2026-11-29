@@ -72,6 +72,34 @@ function insightweb_si_srv_bots(): array {
 }
 
 /**
+ * The brand and the kind of a crawler: [ brand slug, kind label ]. The brand slug is the one insightweb_brand_icon() resolves
+ * (the owner's logo from the Media Library, else a monogram); an unknown crawler gets '' and the generic bot icon.
+ * Kinds: AI (assistants and model trainers), Search (search engines), SEO tool, or '' when not known. Filter insightweb_crawler_brand.
+ *
+ * @param string $name Crawler name as on the watch list.
+ * @return array{0: string, 1: string}
+ */
+function insightweb_crawler_brand( string $name ): array {
+	$n   = strtolower( $name );
+	$map = array(
+		'oai-' => array( 'openai', 'AI' ), 'chatgpt' => array( 'openai', 'AI' ), 'gptbot' => array( 'openai', 'AI' ), 'claude' => array( 'anthropic', 'AI' ),
+		'perplexity' => array( 'perplexity', 'AI' ), 'mistral' => array( 'mistral', 'AI' ), 'cohere' => array( 'cohere', 'AI' ), 'youbot' => array( 'youcom', 'AI' ),
+		'google-extended' => array( 'google', 'AI' ), 'google' => array( 'google', 'Search' ), 'bingbot' => array( 'bing', 'Search' ), 'applebot-extended' => array( 'apple', 'AI' ), 'applebot' => array( 'apple', 'Search' ),
+		'amazonbot' => array( 'amazon', 'AI' ), 'duckduck' => array( 'duckduckgo', 'Search' ), 'yandex' => array( 'yandex', 'Search' ), 'baidu' => array( 'baidu', 'Search' ),
+		'meta-' => array( 'meta', 'AI' ), 'bytespider' => array( 'bytedance', 'AI' ), 'ccbot' => array( 'commoncrawl', 'AI' ), 'petalbot' => array( 'huawei', 'Search' ), 'diffbot' => array( 'diffbot', 'AI' ),
+		'semrush' => array( 'semrush', 'SEO tool' ), 'ahrefs' => array( 'ahrefs', 'SEO tool' ),
+	);
+	$out = array( '', '' );
+	foreach ( $map as $k => $v ) {
+		if ( 0 === strpos( $n, $k ) || ( 'google' === $k && false !== strpos( $n, 'google' ) ) ) {
+			$out = $v;
+			break;
+		}
+	}
+	return (array) apply_filters( 'insightweb_crawler_brand', $out, $name );
+}
+
+/**
  * The crawler a user agent belongs to, or ''.
  *
  * @param string $ua User agent.
@@ -349,16 +377,26 @@ add_action(
 				$names[] = $b; // a crawler counted under a name since taken off the list.
 			}
 		}
-		$cells = array();
+		$cells  = array();
+		$max_by = array();
+		foreach ( array_keys( $periods ) as $pk ) {
+			$max_by[ $pk ] = 0;
+			foreach ( $names as $b ) {
+				$max_by[ $pk ] = max( $max_by[ $pk ], (int) ( $sums[ $b ][ $pk ] ?? 0 ) );
+			}
+		}
 		foreach ( $names as $b ) {
 			$only = '' === (string) ( insightweb_si_srv_bots()[ $b ] ?? 'x' );
+			$br   = insightweb_crawler_brand( (string) $b );
+			$mark = '' !== $br[0] ? insightweb_brand_chip( $br[0], ucfirst( $br[0] ), 'sm', 'ai' ) : '<span class="insightweb-brand insightweb-brand--sm" aria-hidden="true">' . insightweb_icon( 'bot' ) . '</span>';
 			$row  = array(
-				'crawler' => esc_html( $b ),
+				'crawler' => '<span class="insightweb-name">' . $mark . '<span>' . esc_html( $b ) . '</span>' . ( '' !== $br[1] ? ' <span class="insightweb-pill insightweb-pill--count">' . esc_html( $br[1] ) . '</span>' : '' ) . '</span>', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 				'_sort'   => array(),
 			);
 			foreach ( array_keys( $periods ) as $pk ) {
-				$row[ $pk ]          = esc_html( number_format_i18n( (int) ( $sums[ $b ][ $pk ] ?? 0 ) ) );
-				$row['_sort'][ $pk ] = (int) ( $sums[ $b ][ $pk ] ?? 0 );
+				$v                   = (int) ( $sums[ $b ][ $pk ] ?? 0 );
+				$row[ $pk ]          = '<span class="insightweb-barcell"><span>' . esc_html( number_format_i18n( $v ) ) . '</span>' . ( $max_by[ $pk ] > 0 ? insightweb_progress( 100 * $v / $max_by[ $pk ], sprintf( /* translators: 1: crawler, 2: share of the busiest crawler in percent. */ __( '%1$s: %2$d%% of the busiest crawler', 'insightweb' ), $b, round( 100 * $v / $max_by[ $pk ] ) ) ) : '' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+				$row['_sort'][ $pk ] = $v;
 			}
 			$row['note'] = $only ? esc_html__( 'robots.txt name only, never visits', 'insightweb' ) : '';
 			$cells[]     = $row;

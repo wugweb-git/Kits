@@ -1,0 +1,6 @@
+
+Service icons in assets/icons/*.svg (Search Console, Analytics, Bing, Clarity, Rank Math, Site Kit, PageSpeed, AdSense,
+Ahrefs, Semrush, alerts, key) are simple placeholder tiles drawn for this plugin; they are not the services' own logos
+and their origin before this plugin is not recorded: licence unknown, treat as all rights reserved by the plugin author.
+Branded logos are never bundled: they come from the site's own Media Library (Settings, Connections, Logo) or, when the
+owner turns it on, from Brandfetch (see readme.txt, External services).

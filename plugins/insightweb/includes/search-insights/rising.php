@@ -599,7 +599,7 @@ function insightweb_si_rising_add_form(): void {
 	echo '<tr><th scope="row"><label for="insightweb-add-note">' . esc_html__( 'Note', 'insightweb' ) . '</label></th><td><input type="text" id="insightweb-add-note" name="note" class="large-text" maxlength="160"><p class="description">' . esc_html__( 'Why it matters, or the link it was seen at. Never personal data.', 'insightweb' ) . '</p></td></tr>';
 	echo '<tr><th scope="row"><label for="insightweb-add-day">' . esc_html__( 'Date seen', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-add-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"></td></tr>';
 	echo '</tbody></table>';
-	submit_button( __( 'Add term', 'insightweb' ), 'secondary' );
+	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Add term', 'insightweb' ), 'add', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 
@@ -838,7 +838,7 @@ function insightweb_si_rising_paste_form(): void {
 	echo '<tr><th scope="row"><label for="insightweb-paste">' . esc_html__( 'Lines', 'insightweb' ) . '</label></th><td><textarea id="insightweb-paste" name="lines" rows="8" class="large-text code" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each part is escaped where it is built.
 	echo '<p class="description">' . esc_html__( 'Interest lines are stored only for searches that are keyword records already.', 'insightweb' ) . '</p></td></tr>';
 	echo '</tbody></table>';
-	submit_button( __( 'Store the figures', 'insightweb' ), 'secondary' );
+	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Store the figures', 'insightweb' ), 'save', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 
@@ -1055,7 +1055,7 @@ add_action(
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_gdelt">';
 		wp_nonce_field( 'insightweb_gdelt' );
 		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Rising (news counts, daily)', 'insightweb' ) . '</label> ';
-		submit_button( __( 'Save', 'insightweb' ), 'secondary', 'submit', false );
+		echo insightweb_submit( __( 'Save', 'insightweb' ), 'save', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
 		echo '<p class="description">' . esc_html__( 'Off by default: GDELT refuses requests from the workers\' and the site\'s addresses (HTTP 429). While it is off its results are not stored, and it is not shown as late or failing.', 'insightweb' ) . '</p></td></tr>';
 	}

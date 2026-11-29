@@ -127,7 +127,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 
 	/** Message for an empty list. */
 	public function no_items() {
-		esc_html_e( 'The check list is empty. Add keywords above, or rebuild it from the rules.', 'insightweb' );
+		echo insightweb_state( 'empty', __( 'The check list is empty', 'insightweb' ), __( 'Add keywords above, or rebuild it from the rules.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

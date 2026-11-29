@@ -357,7 +357,7 @@ function insightweb_custom_remove_form( string $slug, string $form_id = '' ): st
 	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '" hidden' : '' ) . $confirm . '>'
 		. wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false )
 		. '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">'
-		. ( '' === $form_id ? '<button class="button">' . insightweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove', 'insightweb' ) . '</button>' : '' )
+		. ( '' === $form_id ? insightweb_btn( __( 'Remove', 'insightweb' ), 'delete', array( 'type' => 'submit', 'variant' => 'danger', 'size' => 'sm' ) ) : '' )
 		. '</form>';
 }
 
@@ -385,7 +385,7 @@ function insightweb_custom_form_html(): string {
 		'url'     => __( 'Feed or endpoint address', 'insightweb' ),
 		'sitekit' => __( 'Site Kit service', 'insightweb' ),
 	);
-	$out  = '<details class="iw-add" id="iw-add"' . ( $edit ? ' open' : '' ) . '><summary class="button">' . esc_html( $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</summary>';
+	$out  = '<details class="iw-add" id="iw-add"' . ( $edit ? ' open' : '' ) . '><summary class="insightweb-btn">' . insightweb_label( $edit ? 'edit' : 'add', $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</summary>';
 	$out .= '<form class="iw-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="' . ( $edit ? 'edit' : 'add' ) . '">';
 	if ( $edit ) {
 		$out .= '<input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">';
@@ -405,9 +405,9 @@ function insightweb_custom_form_html(): string {
 	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
 		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . checked( $f['icon'], $name, false ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
 	}
-	$out .= '</fieldset><div class="iw-form__actions"><button class="button button-primary">' . esc_html( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</button>';
+	$out .= '</fieldset><div class="iw-form__actions">' . insightweb_btn( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ), $edit ? 'save' : 'add', array( 'type' => 'submit', 'variant' => 'primary' ) );
 	if ( $edit ) {
-		$out .= '<a class="button" role="button" href="' . esc_url( insightweb_si_url( 'settings' ) . '#iw-conn' ) . '">' . esc_html__( 'Cancel', 'insightweb' ) . '</a>';
+		$out .= insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn' ) );
 	}
 	return $out . '</div></form></details>';
 }

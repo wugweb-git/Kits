@@ -319,15 +319,23 @@ function insightweb_jobs_payload(): array {
 
 /** The same table as HTML, for the plain Settings screen (no shell). */
 function insightweb_jobs_html(): string {
-	$p   = insightweb_jobs_payload();
-	$out = '<p class="description">' . esc_html( $p['note'] ) . '</p>';
-	$out .= '<table class="widefat striped insightweb-jobs"><thead><tr><th>' . esc_html__( 'Job', 'insightweb' ) . '</th><th>' . esc_html__( 'When', 'insightweb' ) . '</th><th>' . esc_html__( 'Last run', 'insightweb' ) . '</th><th>' . esc_html__( 'Status', 'insightweb' ) . '</th></tr></thead><tbody>';
+	$p     = insightweb_jobs_payload();
+	$marks = array(
+		'gsc' => array( 'search-console', 'Search Console' ), 'gsc_types' => array( 'search-console', 'Search Console' ), 'inspect' => array( 'search-console', 'Search Console' ),
+		'ga4' => array( 'ga4', 'Google Analytics' ), 'psi' => array( 'psi', 'PageSpeed Insights' ), 'bing' => array( 'bing', 'Bing' ), 'bing_crawl' => array( 'bing', 'Bing' ), 'bing_kw' => array( 'bing', 'Bing' ),
+		'clarity' => array( 'clarity', 'Clarity' ), 'roles' => array( 'rankmath', 'Rank Math' ), 'alerts' => array( 'alerts', 'Google Alerts' ),
+	);
+	$util  = array( 'rollup' => 'database', 'crawl' => 'shield' );
+	$out   = '<p class="description">' . esc_html( $p['note'] ) . '</p><ul class="insightweb-rows insightweb-jobs">';
 	foreach ( $p['groups'] as $g ) {
-		$out .= '<tr><th colspan="4" scope="colgroup">' . esc_html( $g['label'] ) . '</th></tr>';
+		$out .= '<li class="insightweb-rows__group"><h3>' . esc_html( $g['label'] ) . '</h3></li>';
 		foreach ( $g['rows'] as $r ) {
-			$out .= '<tr><td>' . esc_html( $r['job'] ) . '</td><td>' . esc_html( $r['when'] ) . '</td><td>' . esc_html( $r['last'] ) . '</td><td title="' . esc_attr( $r['why'] ) . '">' . esc_html( $r['status'] ) . '</td></tr>';
+			$mark = isset( $marks[ $r['id'] ] ) ? insightweb_brand_chip( $marks[ $r['id'] ][0], $marks[ $r['id'] ][1] ) : '<span class="insightweb-brand" aria-hidden="true">' . insightweb_icon( $util[ $r['id'] ] ?? 'clock' ) . '</span>';
+			$icon = array( 'ok' => 'success', 'warn' => 'warning', 'error' => 'error' )[ $r['tone'] ] ?? ( false !== stripos( $r['status'], 'off' ) ? 'power' : 'clock' );
+			$text = 'OK' === $r['status'] ? __( 'Ran', 'insightweb' ) : $r['status'];
+			$out .= '<li class="insightweb-row"><span class="insightweb-row__mark">' . $mark . '</span><div class="insightweb-row__main"><h4 class="insightweb-row__name">' . esc_html( $r['job'] ) . '</h4><p class="insightweb-row__desc" title="' . esc_attr( $r['when'] ) . '">' . insightweb_icon( 'calendar' ) . ' ' . esc_html( $r['when'] ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			$out .= '<div class="insightweb-row__status" title="' . esc_attr( $r['why'] ) . '">' . insightweb_tone_pill( (string) $r['tone'], $text, $icon ) . ( '—' !== $r['last'] ? '<span class="insightweb-meta">' . esc_html( sprintf( /* translators: %s: date and time. */ __( 'Last run %s', 'insightweb' ), $r['last'] ) ) . '</span>' : '' ) . '</div></li>';
 		}
 	}
-	return $out . '</tbody></table>';
+	return $out . '</ul>';
 }
-

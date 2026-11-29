@@ -118,7 +118,7 @@ function rankweb_schema_custom_box( WP_Post $post ): void {
 
 	if ( 'publish' === $post->post_status ) {
 		$test = 'https://search.google.com/test/rich-results?url=' . rawurlencode( (string) get_permalink( $id ) );
-		echo '<p><a href="' . esc_url( $test ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Test this page in Google Rich Results →', 'rankweb' ) . '</a></p>';
+		echo '<p><a href="' . esc_url( $test ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Test this page in Google Rich Results', 'rankweb' ) . '</a></p>';
 	}
 }
 

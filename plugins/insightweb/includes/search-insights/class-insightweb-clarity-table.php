@@ -166,7 +166,7 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 
 	/** Message for an empty list: no token, or no data yet. */
 	public function no_items() {
-		echo esc_html( insightweb_si_clarity_empty_line() );
+		echo insightweb_state( 'empty', __( 'No Clarity rows yet', 'insightweb' ), insightweb_si_clarity_empty_line(), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

@@ -567,7 +567,7 @@ function insightweb_si_coverage_html(): string {
 		$out .= '<tr><th scope="row"><label for="insightweb-cov-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label></th><td><input type="text" inputmode="numeric" class="small-text" id="insightweb-cov-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" value="' . esc_attr( isset( $c[ $k ] ) ? (string) $c[ $k ] : '' ) . '"></td></tr>';
 	}
 	$out .= '<tr><th scope="row"><label for="insightweb-cov-day">' . esc_html__( 'Report date', 'insightweb' ) . '</label></th><td><input type="date" id="insightweb-cov-day" name="day" value="' . esc_attr( (string) ( $c['day'] ?? '' ) ) . '"></td></tr>';
-	$out .= '</tbody></table>' . '<p class="submit"><button type="submit" class="button button-small">' . esc_html__( 'Save the totals', 'insightweb' ) . '</button></p>' . '</form>';
+	$out .= '</tbody></table>' . '<p class="insightweb-actions">' . insightweb_btn( __( 'Save the totals', 'insightweb' ), 'save', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</p>' . '</form>';
 	return $out;
 }
 
@@ -666,14 +666,14 @@ function insightweb_si_box_request(): void {
 		return; // nothing to ask for: no card
 	}
 	echo '<p class="description">' . esc_html__( 'Ask Google for these by hand: Search Console → URL Inspection → Request indexing.', 'insightweb' ) . '</p>';
-	echo '<div class="iw-table-wrap"><table class="iw-table"><thead><tr><th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'State', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th></tr></thead><tbody>';
+	echo '<table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'State', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th></tr></thead><tbody>';
 	foreach ( array_slice( $rows, 0, 10 ) as $r ) {
 		$why = '' !== (string) $r['reason'] ? (string) $r['reason'] : __( 'Not indexed', 'insightweb' );
 		echo '<tr><td><a href="' . esc_url( home_url( $r['path'] ) ) . '">' . esc_html( $r['path'] ) . '</a></td><td>' . esc_html( $why ) . '</td><td>' . esc_html( number_format_i18n( (int) $r['impr'] ) ) . '</td></tr>';
 	}
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
 	if ( isset( insightweb_si_extra_tabs()['pages'] ) ) {
-		echo '<p><a class="button" role="button" href="' . esc_url( insightweb_si_url( 'pages' ) ) . '">' . esc_html__( 'View all', 'insightweb' ) . '</a></p>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'View all', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }
 
@@ -732,13 +732,13 @@ function insightweb_si_box_index(): void {
 	} else {
 		return; // no totals and nothing inspected: no card
 	}
-	echo '<div class="iw-stats"><div class="iw-stat"><strong>' . esc_html( number_format_i18n( $yes ) ) . '</strong><span>' . esc_html__( 'Indexed', 'insightweb' ) . '</span></div><div class="iw-stat"><strong>' . esc_html( number_format_i18n( $not ) ) . '</strong><span>' . esc_html__( 'Not indexed', 'insightweb' ) . '</span></div></div>';
+	echo '<div class="insightweb-cards">' . insightweb_kpi( __( 'Indexed', 'insightweb' ), 'success', number_format_i18n( $yes ) ) . insightweb_kpi( __( 'Not indexed', 'insightweb' ), 'warning', number_format_i18n( $not ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="description">' . esc_html( $basis ) . '</p>';
 	if ( $by ) {
-		echo '<details class="iw-details"><summary class="button">' . esc_html__( 'Details', 'insightweb' ) . '</summary><div class="iw-table-wrap"><table class="iw-table"><thead><tr><th scope="col">' . esc_html__( 'Reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>';
+		echo '<details class="iw-details"><summary class="insightweb-btn">' . insightweb_label( 'chevron-down', __( 'Details', 'insightweb' ) ) . '</summary><table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>';
 		foreach ( array_slice( $by, 0, 10, true ) as $reason => $n ) {
 			echo '<tr><td>' . esc_html( $reason ) . '</td><td>' . esc_html( number_format_i18n( $n ) ) . '</td></tr>';
 		}
-		echo '</tbody></table></div></details>';
+		echo '</tbody></table></details>';
 	}
 }

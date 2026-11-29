@@ -254,7 +254,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				)
 			);
 		}
-		submit_button( __( 'Filter', 'insightweb' ), '', 'filter_action', false );
+		echo insightweb_submit( __( 'Filter', 'insightweb' ), 'filter', '', 'filter_action' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</div>';
 	}
 
@@ -405,10 +405,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	/** Message for an empty list. */
 	public function no_items() {
 		if ( ! get_option( 'insightweb_seeded' ) ) {
-			esc_html_e( 'Nothing here yet: the first daily run (07:10, site time) seeds the keyword map and reads Search Console. Settings → Run now starts it at once.', 'insightweb' );
+			echo insightweb_state( 'empty', __( 'Nothing here yet', 'insightweb' ), __( 'The first daily run (07:10, site time) seeds the keyword map and reads Search Console. Settings, Action list, Run daily update starts it at once.', 'insightweb' ), insightweb_btn( __( 'Open Settings', 'insightweb' ), 'settings', array( 'href' => insightweb_si_url( 'settings' ), 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
-		esc_html_e( 'No keywords match.', 'insightweb' );
+		echo insightweb_state( 'empty', __( 'No keywords match', 'insightweb' ), __( 'No keyword fits these filters.', 'insightweb' ), insightweb_btn( __( 'Clear filters', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'keywords' ), 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

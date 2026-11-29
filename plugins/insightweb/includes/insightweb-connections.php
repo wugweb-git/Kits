@@ -763,32 +763,32 @@ add_action(
 function insightweb_conn_html(): string {
 	$url   = admin_url( 'admin-post.php' );
 	$nonce = wp_nonce_field( 'insightweb_conn', '_wpnonce', true, false );
-	$out   = '<ul class="iw-conn-list">';
+	$out   = '<ul class="insightweb-rows">';
 	foreach ( insightweb_conn_rows() as $r ) {
-		$out .= '<li class="iw-conn"><img class="iw-conn__icon" src="' . esc_url( $r['icon'] ) . '" alt="" width="36" height="36">';
-		$out .= '<div class="iw-conn__main"><strong class="iw-conn__name">' . esc_html( $r['label'] ) . '</strong><span class="iw-conn__meta">' . esc_html( $r['provider'] . ' · ' . $r['summary'] ) . '</span>';
 		$detail = 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'];
-		if ( '' !== $detail ) {
-			$out .= '<span class="iw-conn__detail iw-conn__detail--' . esc_attr( $r['tone'] ) . '">' . esc_html( $detail ) . '</span>';
-		}
-		$tone = array( 'ok' => array( 'success', 'success' ), 'warn' => array( 'warning', 'warning' ), 'error' => array( 'error', 'error' ) )[ $r['tone'] ] ?? array( 'neutral', 'info' ); // state in words and an icon as well as colour
-		$out .= '</div><span class="insightweb-status insightweb-status--' . esc_attr( $tone[0] ) . '">' . insightweb_icon( $tone[1] ) . ' ' . esc_html( $r['status'] ) . '</span><div class="iw-conn__actions">';
-		$b    = $r['button'];
+		$desc   = trim( $r['provider'] . ' · ' . $r['summary'] . ( '' !== $detail ? ' · ' . $detail : '' ), ' ·' );
+		$icon   = 'connected' === $r['state'] ? 'success' : ( 'error' === $r['tone'] ? 'error' : ( 'warn' === $r['tone'] ? 'warning' : 'power' ) );
+		$out   .= '<li class="insightweb-row"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
+		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p></div>';
+		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">';
+		$b      = $r['button'];
+		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
 		if ( $b ) {
 			if ( in_array( $b['kind'], array( 'connect', 'disconnect' ), true ) ) {
-				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '"><button class="button ' . ( 'connect' === $b['kind'] ? 'button-primary' : '' ) . '" name="do" value="' . esc_attr( $b['kind'] ) . '">' . esc_html( $b['label'] ) . '</button></form>';
+				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( (string) $b['label'], 'connect' === $b['kind'] ? 'plug' : 'unplug', array( 'type' => 'submit', 'name' => 'do', 'value' => $b['kind'], 'variant' => 'connect' === $b['kind'] ? 'primary' : '', 'size' => 'sm' ) ) . '</form>';
 			} elseif ( 'keys' === $b['kind'] ) {
-				$out .= '<a class="button button-primary" role="button" href="#iw-keys">' . esc_html( $b['label'] ) . '</a>';
+				$out .= insightweb_btn( (string) $b['label'], 'key', array( 'href' => '#iw-keys', 'variant' => 'primary', 'size' => 'sm' ) );
 			} elseif ( ! empty( $b['href'] ) ) {
-				$out .= '<a class="button button-primary" role="button" href="' . esc_url( $b['href'] ) . '">' . esc_html( $b['label'] ) . '</a>';
+				$out .= insightweb_btn( (string) $b['label'], in_array( $b['kind'], array( 'install', 'activate' ), true ) ? 'download' : 'external-link', array( 'href' => $b['href'], 'variant' => 'primary', 'size' => 'sm' ) );
 			}
 		}
 		if ( $r['canCheck'] ) {
-			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '"><button class="button" name="do" value="check">' . esc_html( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ) ) . '</button></form>';
+			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
 		}
 		if ( $r['custom'] ) {
-			$out .= '<a class="button" role="button" href="' . esc_url( insightweb_custom_edit_url( (string) preg_replace( '/^custom-/', '', $r['id'] ) ) ) . '">' . insightweb_icon( 'edit' ) . ' ' . esc_html__( 'Edit', 'insightweb' ) . '</a>';
-			$out .= insightweb_custom_remove_form( (string) preg_replace( '/^custom-/', '', $r['id'] ), '' );
+			$slug = (string) preg_replace( '/^custom-/', '', $r['id'] );
+			$out .= insightweb_ibtn( 'edit', sprintf( /* translators: %s: integration name. */ __( 'Edit %s', 'insightweb' ), $r['label'] ), array( 'href' => insightweb_custom_edit_url( $slug ), 'variant' => 'outline', 'size' => 'sm' ) );
+			$out .= insightweb_custom_remove_form( $slug, '' );
 		}
 		$out .= '</div></li>';
 	}
@@ -832,14 +832,14 @@ add_action(
 				'added'   => __( 'Added.', 'insightweb' ),
 				'saved'   => __( 'Saved.', 'insightweb' ),
 			);
-			echo '<div class="notice notice-' . ( $bad ? 'error' : 'success' ) . ' inline"><p>' . esc_html( $bad ? rawurldecode( substr( $m, 6 ) ) : ( $texts[ $m ] ?? __( 'Saved.', 'insightweb' ) ) ) . '</p></div>';
+			echo '<div class="notice notice-' . ( $bad ? 'error' : 'success' ) . ' inline"' . ( $bad ? '' : ' data-insightweb-toast="success"' ) . '><p>' . esc_html( $bad ? rawurldecode( substr( $m, 6 ) ) : ( $texts[ $m ] ?? __( 'Saved.', 'insightweb' ) ) ) . '</p></div>';
 		}
 		$test = get_transient( 'insightweb_conntest_' . get_current_user_id() );
 		if ( is_array( $test ) && isset( $_GET['connected'] ) && sanitize_key( wp_unslash( $_GET['connected'] ) ) === ( $test['id'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result message only.
 			delete_transient( 'insightweb_conntest_' . get_current_user_id() );
 			$label = (string) ( insightweb_connections()[ $test['id'] ]['label'] ?? $test['id'] );
 			/* translators: 1: service name, 2: result of the test. */
-			echo '<div class="notice notice-' . ( $test['ok'] ? 'success' : 'error' ) . ' inline"><p>' . esc_html( sprintf( __( '%1$s: %2$s', 'insightweb' ), $label, (string) $test['message'] ) ) . '</p></div>';
+			echo '<div class="notice notice-' . ( $test['ok'] ? 'success' : 'error' ) . ' inline"' . ( $test['ok'] ? ' data-insightweb-toast="success"' : '' ) . '><p>' . esc_html( sprintf( __( '%1$s: %2$s', 'insightweb' ), $label, (string) $test['message'] ) ) . '</p></div>';
 		}
 		echo '<p class="description">' . esc_html__( 'Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored.', 'insightweb' ) . '</p>';
 		echo insightweb_conn_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
@@ -852,8 +852,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css11' );
-			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css11', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css12' );
+			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css12', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

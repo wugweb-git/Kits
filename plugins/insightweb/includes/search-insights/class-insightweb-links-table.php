@@ -148,7 +148,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 
 	/** Message when the list is empty. */
 	public function no_items() {
-		echo esc_html__( 'No links here.', 'insightweb' );
+		echo insightweb_state( 'empty', __( 'No links here', 'insightweb' ), __( 'Import links below, or change the filter.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

@@ -3,6 +3,8 @@
  * data-insightweb-copy="Text"        copy the text (or the element's own text) to the clipboard; data-insightweb-copied="Copied" names the result
  * data-insightweb-toggle="id"        show or hide the element with that id and keep aria-expanded in step
  * data-insightweb-dismiss            remove the closest notice
+ * data-insightweb-toast="success|info|warning|error"  turn this (transient) notice into a toast
+ * insightwebUI.toast({type, message, action:{label, href|onClick}})  one stack of at most 3; success and info leave by themselves
  * The open tab in an overflowing tab bar is scrolled into view. */
 (function () {
 	'use strict';
@@ -20,7 +22,7 @@
 			var v = t.getAttribute(N + 'copy') || t.textContent.trim(), done = t.getAttribute(N + 'copied');
 			if (navigator.clipboard && navigator.clipboard.writeText) {
 				navigator.clipboard.writeText(v).then(function () {
-					if (done) { var o = t.textContent; t.textContent = done; setTimeout(function () { t.textContent = o; }, 1600); }
+					if (done) { var o = t.innerHTML; t.innerHTML = svg('check') + ' ' + done; t.classList.add('is-copied'); setTimeout(function () { t.innerHTML = o; t.classList.remove('is-copied'); }, 1600); }
 				}, function () {});
 			}
 		}
@@ -37,6 +39,45 @@
 		var f = e.target;
 		if (f && f.hasAttribute && f.hasAttribute(N + 'confirm')) { ask(e, f.getAttribute(N + 'confirm')); }
 	}, true);
+	var IC = { success: '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>', error: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>', warning: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>', info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', check: '<path d="M20 6 9 17l-5-5"/>' };
+	function svg(k) { return '<svg class="insightweb-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IC[k] + '</svg>'; }
+	function stack() {
+		var s = d.querySelector('.insightweb-toasts');
+		if (!s) { s = d.createElement('ul'); s.className = 'insightweb-toasts'; s.setAttribute('aria-live', 'polite'); d.body.appendChild(s); }
+		return s;
+	}
+	function toast(o) {
+		var t = IC[o.type] && o.type !== 'x' ? o.type : 'info', s = stack(), li = d.createElement('li'), timer = null, m, x;
+		li.className = 'insightweb-toast insightweb-toast--' + t;
+		li.setAttribute('role', t === 'error' ? 'alert' : 'status');
+		li.innerHTML = svg(t);
+		m = d.createElement('p'); m.className = 'insightweb-toast__msg'; m.textContent = o.message || ''; li.appendChild(m);
+		x = d.createElement('button'); x.type = 'button'; x.className = 'insightweb-toast__x'; x.setAttribute('aria-label', o.closeLabel || 'Close'); x.innerHTML = svg('x'); li.appendChild(x);
+		if (o.action && o.action.label) {
+			var a = d.createElement(o.action.href ? 'a' : 'button'); a.className = 'insightweb-btn insightweb-btn--sm insightweb-toast__act'; a.textContent = o.action.label;
+			if (o.action.href) { a.href = o.action.href; } else { a.type = 'button'; a.addEventListener('click', function () { if (o.action.onClick) { o.action.onClick(); } kill(); }); }
+			li.appendChild(a);
+		}
+		function kill() { clearTimeout(timer); if (li.parentNode) { li.parentNode.removeChild(li); } }
+		function arm() { if (t === 'success' || t === 'info') { clearTimeout(timer); timer = setTimeout(kill, 4000); } }
+		x.addEventListener('click', kill);
+		li.addEventListener('mouseenter', function () { clearTimeout(timer); });
+		li.addEventListener('focusin', function () { clearTimeout(timer); });
+		li.addEventListener('mouseleave', arm);
+		li.addEventListener('focusout', arm);
+		s.appendChild(li);
+		while (s.children.length > 3) { s.removeChild(s.firstChild); }
+		arm();
+		return li;
+	}
+	window['insightwebUI'] = { toast: toast };
+	function notices() {
+		var a = d.querySelectorAll(q('toast'));
+		for (var i = 0; i < a.length; i++) {
+			toast({ type: a[i].getAttribute(N + 'toast'), message: a[i].textContent.trim() });
+			a[i].parentNode.removeChild(a[i]);
+		}
+	}
 	function tabs() {
 		var a = d.querySelectorAll('.nav-tab-wrapper .nav-tab-active');
 		for (var i = 0; i < a.length; i++) {
@@ -44,5 +85,6 @@
 			if (b.scrollWidth > b.clientWidth) { b.scrollLeft = a[i].offsetLeft - (b.clientWidth - a[i].offsetWidth) / 2; }
 		}
 	}
-	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', tabs); } else { tabs(); }
+	function init() { tabs(); notices(); }
+	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

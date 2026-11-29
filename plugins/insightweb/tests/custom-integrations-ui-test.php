@@ -72,12 +72,16 @@ function wp_nonce_url( $u, $a ) { return $u . "&_wpnonce=x"; }
 function wp_date( $f, $t ) { return gmdate( $f, $t ); }
 function submit_button( $t = '' ) { echo '<button class="button button-primary">' . esc_html( $t ) . '</button>'; }
 function insightweb_si_runs() { return array(); }
+function wp_get_attachment_image_url() { return ''; }
+function wp_kses( $s ) { return $s; }
 
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 function rows_html( $hook ) { ob_start(); foreach ( $GLOBALS['A'][ $hook ] ?? array() as $cb ) { if ( $cb ) { $cb(); } } return (string) ob_get_clean(); }
 
 const INSIGHTWEB_REST = 'insightweb/v1';
+require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php';
+require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php';
@@ -87,26 +91,31 @@ $panel  = function () { return rows_html( 'insightweb_si_settings_rows' ); };
 
 /* The form is there, built from the bundled icons. */
 $html = $panel();
-t( false !== strpos( $html, '<details class="iw-add"' ) && false !== strpos( $html, '>Add integration</summary>' ), 'form: an Add integration button opens a details element' );
+t( false !== strpos( $html, '<details class="iw-add"' ) && false !== strpos( $html, 'Add integration</summary>' ), 'form: an Add integration button opens a details element' );
 t( false !== strpos( $html, 'name="label"' ) && false !== strpos( $html, 'name="type"' ) && false !== strpos( $html, 'type="password" name="value"' ), 'form: name, type and a masked key field' );
 t( false !== strpos( $html, 'value="insightweb_custom"' ) && false !== strpos( $html, 'nonce-insightweb_custom' ), 'form: posts to admin-post with its nonce' );
 preg_match_all( '#type="radio" name="icon" value="([^"]+)"#', $html, $m );
-t( $m[1] && ! array_diff( $m[1], array_keys( insightweb_conn_icon_choices() ) ) && false === strpos( $html, 'http://' ), 'form: only bundled icons, no remote image' );
-t( 0 === substr_count( $html, '>Remove<' ) && substr_count( $html, 'class="iw-conn"' ) >= 5, 'built-in rows have no Remove' );
+t( $m[1] && ! array_diff( $m[1], array_keys( insightweb_conn_icon_choices() ) ) && false === strpos( preg_replace( '#xmlns="[^"]*"#', '', $html ), 'http://' ), 'form: only bundled icons, no remote image' );
+t( 0 === substr_count( $html, '>Remove<' ) && substr_count( $html, 'class="insightweb-row"' ) >= 5, 'built-in rows have no Remove' );
 
 /* Add a valid one. */
 $msg = insightweb_custom_handle( 'add', '', array( 'label' => 'Demo Service', 'type' => 'key', 'value' => $SECRET, 'icon' => 'bing', 'test_url' => 'https://api.example/ping', 'header' => 'X-API-Key' ) );
 t( 'added' === $msg, 'add: valid integration is accepted' );
 $html = $panel();
 t( false !== strpos( $html, 'Demo Service' ) && false !== strpos( $html, 'icons/bing.svg' ), 'add: it is in the Connections list with its icon' );
-preg_match( '#<li class="iw-conn">(?:(?!</li>).)*Demo Service.*?</li>#s', $html, $row );
-$row = $row[0] ?? '';
-t( false !== strpos( $row, '>Test</button>' ) && false !== strpos( $row, '>Edit</a>' ) && false !== strpos( $row, '>Remove</button>' ), 'add: its row has Test, Edit and Remove buttons' );
-t( false !== strpos( $row, 'confirm(' ), 'add: Remove asks first' );
+preg_match_all( '#<li class="insightweb-row">(?:(?!</li>).)*Demo Service.*?</li>#s', $html, $rows );
+$row = '';
+foreach ( $rows[0] as $cand ) {
+	if ( false === strpos( $cand, 'form="iw-rm-' ) ) {
+		$row = $cand; // the Connections row: its Remove form sits inside it
+	}
+}
+t( false !== strpos( $row, 'Test</span></button>' ) && false !== strpos( $row, 'aria-label="Edit Demo Service"' ) && false !== strpos( $row, 'Remove</span></button>' ), 'add: its row has Test, Edit and Remove buttons' );
+t( false !== strpos( $row, 'data-insightweb-confirm' ), 'add: Remove asks first' );
 t( isset( insightweb_key_fields()['INSIGHTWEB_CUSTOM_DEMO_SERVICE'] ) && false !== strpos( $html, 'name="keys[INSIGHTWEB_CUSTOM_DEMO_SERVICE]"' ), 'add: it is in the Keys table with a Replace field' );
-preg_match( '#<tr><td><strong>Demo Service</strong>.*?</tr>#s', $html, $kr );
+preg_match( '#<li class="insightweb-row">(?:(?!</li>).)*<h3 class="insightweb-row__name">Demo Service</h3>.*?</li>#s', $html, $kr );
 $kr = $kr[0] ?? '';
-t( false !== strpos( $kr, 'name="insightweb_test"' ) && false !== strpos( $kr, '>Edit</a>' ) && false !== strpos( $kr, 'form="iw-rm-demo-service"' ) && false !== strpos( $html, 'id="iw-rm-demo-service"' ), 'add: Keys row has Test, Edit and Remove (Remove outside the keys form)' );
+t( false !== strpos( $kr, 'name="insightweb_test"' ) && false !== strpos( $kr, 'aria-label="Edit Demo Service"' ) && false !== strpos( $kr, 'form="iw-rm-demo-service"' ) && false !== strpos( $html, 'id="iw-rm-demo-service"' ), 'add: Keys row has Test, Edit and Remove (Remove outside the keys form)' );
 t( false !== strpos( $kr, '••••••••GHIJ' ), 'masked: dots and only the last four characters shown' );
 t( false === strpos( $html, $SECRET ) && false === strpos( json_encode( insightweb_conn_rows() ), $SECRET ) && false === strpos( json_encode( $GLOBALS['O']['insightweb_custom_integrations'] ), $SECRET ), 'masked: the saved key is never printed in full' );
 t( '••••••••' === insightweb_custom_mask( 'short-token' ) && '' === insightweb_custom_mask( '' ), 'masked: a short key shows dots only' );

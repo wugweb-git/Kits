@@ -302,35 +302,39 @@ function insightweb_404_card_html(): string {
 	$total = count( $rows );
 	$rows  = array_slice( $rows, 0, 10 );
 
-	$btn = function ( string $do, string $label, string $class = 'button' ): string {
-		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">' . wp_nonce_field( 'insightweb_404_log', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_404_log"><input type="hidden" name="do" value="' . esc_attr( $do ) . '"><button type="submit" class="' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form> ';
+	$btn = function ( string $do, string $label, string $icon, string $variant = '', string $confirm = '' ): string {
+		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $confirm ? ' data-insightweb-confirm="' . esc_attr( $confirm ) . '"' : '' ) . '>' . wp_nonce_field( 'insightweb_404_log', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_404_log"><input type="hidden" name="do" value="' . esc_attr( $do ) . '">' . insightweb_btn( $label, $icon, array( 'type' => 'submit', 'variant' => $variant ) ) . '</form>';
 	};
 
-	$out  = '<div class="iw-conn__row"><strong>' . esc_html( $on ? __( 'On', 'insightweb' ) : __( 'Off', 'insightweb' ) ) . '</strong> ';
+	$out  = '<div class="insightweb-setting"><div class="insightweb-setting__head"><span class="insightweb-setting__title">' . insightweb_pill( $on ? 'success' : 'neutral', $on ? __( 'On', 'insightweb' ) : __( 'Off', 'insightweb' ), $on ? 'success' : 'power' ) . '</span><div class="insightweb-setting__actions">';
 	if ( $on ) {
-		$out .= $btn( 'off', __( 'Turn off', 'insightweb' ) ); // off and empty: the one button is the empty state's.
+		$out .= $btn( 'off', __( 'Turn off', 'insightweb' ), 'power' ); // off and empty: the one button is the empty state's.
 	}
 	if ( $total ) {
-		$out .= $btn( 'clear', __( 'Clear the log', 'insightweb' ) );
+		$out .= $btn( 'clear', __( 'Clear the log', 'insightweb' ), 'delete', 'danger', __( 'Clear the 404 and search log?', 'insightweb' ) );
 	}
-	$out .= '</div><p class="description">' . esc_html(
-		sprintf(
-			/* translators: 1: days kept. */
-			__( 'Stores the address of each page that was not found and the words visitors typed in your site search, with a count and the last time seen. Nothing leaves your site. No visitor, cookie or IP is stored; addresses and words that look like an email or a token are hidden. Entries not seen for %d days are removed, and the log keeps at most 100 of each.', 'insightweb' ),
-			INSIGHTWEB_TELEMETRY_DAYS
-		)
-	) . '</p>';
+	$out .= '</div></div><p class="insightweb-setting__sum">' . esc_html__( 'Counts pages that were not found and searches on your site. Nothing leaves your site.', 'insightweb' ) . '</p>';
+	$out .= '<details class="insightweb-more"><summary>' . esc_html__( 'What is stored', 'insightweb' ) . '</summary><ul>';
+	foreach ( array(
+		__( 'The address of each page that was not found and the words visitors typed in your site search, with a count and the last time seen.', 'insightweb' ),
+		__( 'No visitor, cookie or IP is stored; addresses and words that look like an email or a token are hidden.', 'insightweb' ),
+		/* translators: %d: days. */
+		sprintf( __( 'Entries not seen for %d days are removed.', 'insightweb' ), INSIGHTWEB_TELEMETRY_DAYS ),
+	) as $line ) {
+		$out .= '<li>' . esc_html( $line ) . '</li>';
+	}
+	$out .= '</ul></details></div>';
 
 	if ( ! $rows ) {
-		$out .= '<p>' . esc_html( $on ? __( 'Nothing logged yet. A page that is not found, or a search on your site, will show here.', 'insightweb' ) : __( 'The log is off, so nothing is stored. Turn it on to see which addresses visitors reach that do not exist.', 'insightweb' ) ) . '</p>';
+		$out .= insightweb_state( 'empty', $on ? __( 'Nothing logged yet', 'insightweb' ) : __( 'The log is off', 'insightweb' ), $on ? __( 'A page that is not found, or a search on your site, will show here.', 'insightweb' ) : __( 'Nothing is stored. Turn it on to see which addresses visitors reach that do not exist.', 'insightweb' ) );
 		if ( ! $on ) {
-			$out .= $btn( 'on', __( 'Turn on the log', 'insightweb' ), 'button button-primary' );
+			$out .= $btn( 'on', __( 'Turn on the log', 'insightweb' ), 'power', 'primary' );
 		}
 		return $out;
 	}
-	$out .= '<div class="iw-table-wrap"><table class="iw-table"><thead><tr><th scope="col">' . esc_html__( 'Type', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Address or words', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Hits', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Last seen', 'insightweb' ) . '</th></tr></thead><tbody>';
+	$out .= '<table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Type', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Address or words', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Hits', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Last seen', 'insightweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $rows as $r ) {
 		$out .= '<tr><td>' . esc_html( $r[0] ) . '</td><td>' . esc_html( $r[1] ) . '</td><td>' . esc_html( number_format_i18n( $r[2] ) ) . '</td><td>' . esc_html( human_time_diff( $r[3] ) . ' ' . __( 'ago', 'insightweb' ) ) . '</td></tr>';
 	}
-	return $out . '</tbody></table></div>';
+	return $out . '</tbody></table>';
 }
