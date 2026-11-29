@@ -47,17 +47,55 @@ function kits_sidebar_template_part_area( $areas ) {
 add_filter( 'default_wp_template_part_areas', 'kits_sidebar_template_part_area', 20 );
 
 /**
- * Register theme blocks (kits/hero).
+ * Register the theme's blocks: every folder in blocks/ with a block.json (hero, the cards, banner, newsletter, help,
+ * meta row, breadcrumbs). They are server-rendered, so each shows in the inserter, under Styles > Blocks and in the
+ * editor without a build step (supports.autoRegister), in the "Kits: Blocks" group.
  */
 function kits_theme_blocks() {
-	if ( function_exists( 'register_block_type_from_metadata' ) ) {
-		$hero_dir = get_template_directory() . '/blocks/hero';
-		if ( file_exists( $hero_dir . '/block.json' ) && ! WP_Block_Type_Registry::get_instance()->is_registered( 'kits/hero' ) ) {
-			register_block_type_from_metadata( $hero_dir );
+	if ( ! function_exists( 'register_block_type_from_metadata' ) ) {
+		return;
+	}
+	foreach ( (array) glob( get_template_directory() . '/blocks/*/block.json' ) as $file ) {
+		$dir  = dirname( $file );
+		$meta = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( is_array( $meta ) && ! empty( $meta['name'] ) && ! WP_Block_Type_Registry::get_instance()->is_registered( $meta['name'] ) ) {
+			register_block_type_from_metadata( $dir );
 		}
 	}
 }
 add_action( 'init', 'kits_theme_blocks' );
+
+/**
+ * Two block styles that are whole components, edited as ordinary blocks: Data table (core/table: header band, ruled rows,
+ * zebra, scrolls on a phone) and Campaign timeline (core/list: a vertical line with a dot per step, dates in bold; write
+ * each step as "Date. What happens").
+ */
+function kits_component_block_styles() {
+	register_block_style(
+		'core/table',
+		array(
+			'name'         => 'kits-data',
+			'label'        => __( 'Data table', 'kits-by-wugweb' ),
+			'inline_style' => '.wp-block-table.is-style-kits-data { overflow-x: auto; } .is-style-kits-data table { width: 100%; border-collapse: collapse; font-size: var(--wp--preset--font-size--small, .9rem); } .is-style-kits-data thead th { background: var(--wp--preset--color--secondary, #141414); color: var(--wp--preset--color--background, #fff); text-align: left; font-weight: 600; } .is-style-kits-data th, .is-style-kits-data td { padding: .6rem .8rem; border: 0; border-bottom: 1px solid var(--wp--preset--color--border, #e4ddd0); } .is-style-kits-data tbody tr:nth-child(even) { background: var(--wp--preset--color--surface, #f6f1e7); } .is-style-kits-data tbody tr:hover { background: var(--wp--preset--color--canvas, #f4f4f4); }',
+		)
+	);
+	register_block_style(
+		'core/list',
+		array(
+			'name'         => 'kits-timeline',
+			'label'        => __( 'Campaign timeline', 'kits-by-wugweb' ),
+			'inline_style' => 'ul.is-style-kits-timeline, ol.is-style-kits-timeline { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--wp--preset--color--border, #e4ddd0); } .is-style-kits-timeline > li { position: relative; padding: 0 0 1.25rem 1rem; margin: 0; } .is-style-kits-timeline > li::before { content: ""; position: absolute; left: calc(-1.5rem - 7px); top: .35em; width: 12px; height: 12px; border-radius: 50%; background: var(--wp--preset--color--primary, #ffbe1a); border: 2px solid var(--wp--preset--color--background, #fff); box-shadow: 0 0 0 2px var(--wp--preset--color--border, #e4ddd0); } .is-style-kits-timeline > li:last-child { padding-bottom: 0; } .is-style-kits-timeline > li strong { display: block; }',
+		)
+	);
+}
+add_action( 'init', 'kits_component_block_styles' );
+
+/** The inserter group the theme's blocks are filed in. */
+function kits_block_category( $categories ) {
+	$categories[] = array( 'slug' => 'kits-cards', 'title' => __( 'Kits: Blocks', 'kits-by-wugweb' ) );
+	return $categories;
+}
+add_filter( 'block_categories_all', 'kits_block_category' );
 
 /**
  * Block styles (Appearance > Editor > Styles > Blocks lists them under each block). Their colours, borders, padding and

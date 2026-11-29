@@ -1,0 +1,5 @@
+.kits-search label{display:block;font-weight:600;margin-block-end:.35rem}
+.kits-search__row{display:flex;gap:.5rem}
+.kits-search input[type=search]{flex:1;min-width:0;padding:.7em .9em;border:1px solid currentColor;border-radius:8px;font:inherit;background:#fff;color:#000}
+.kits-search button{padding:.7em 1.2em;border:0;border-radius:8px;background:var(--wp--preset--color--primary,#FFBE1A);color:#000;font:inherit;font-weight:600;cursor:pointer}
+@media (max-width:480px){.kits-search__row{flex-direction:column}.kits-search input[type=search]{font-size:16px}}

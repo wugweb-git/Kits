@@ -1,0 +1,11 @@
+.kits-helpline-card { padding: var(--kit-space-4, 1rem); display: grid; gap: .25rem; }
+.kits-helpline-name { margin: 0; font-weight: 600; }
+.kits-helpline-number { margin: 0; font-size: var(--wp--preset--font-size--x-large, 2rem); line-height: 1.1; }
+.kits-helpline-number a { text-decoration: none; color: inherit; }
+.kits-helpline-hours, .kits-helpline-note { margin: 0; opacity: .8; }
+.kits-helpline-card.is-urgent { border-color: var(--wp--preset--color--primary, currentColor); }
+.kits-card--stacked { display: block; }
+.kits-card--normal:not(.kits-library-card) { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; align-items: start; }
+.kits-library-card.kits-card--normal > .kit-card { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; align-items: start; }
+@media (max-width: 600px) { .kits-card--normal:not(.kits-library-card), .kits-library-card.kits-card--normal > .kit-card { display: block; } }
+.kits-helpline-card.kits-card--normal { display: grid; grid-template-columns: 1fr; }

@@ -1,0 +1,77 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/hero-banner",
+	"title": "Hero banner",
+	"category": "kits-cards",
+	"description": "A banner for the top of a page: small label, heading, one line, one button and a background picture.",
+	"keywords": [
+		"hero",
+		"banner",
+		"page head"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "cover-image",
+	"attributes": {
+		"eyebrow": {
+			"type": "string",
+			"default": ""
+		},
+		"heading": {
+			"type": "string",
+			"default": "Heading"
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"headingLevel": {
+			"type": "string",
+			"default": "h1",
+			"enum": [
+				"h1",
+				"h2"
+			]
+		}
+	},
+	"usesContext": [],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		},
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

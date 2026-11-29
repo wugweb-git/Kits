@@ -1,0 +1,58 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/newsletter",
+	"title": "Newsletter sign-up",
+	"category": "kits-cards",
+	"description": "The newsletter band: icon, heading, one line and the sign-up form. The form is the [aw_newsletter] shortcode unless you change it.",
+	"keywords": [
+		"newsletter",
+		"subscribe",
+		"email",
+		"sign-up"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "email",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": "Get Animal Writes updates"
+		},
+		"line": {
+			"type": "string",
+			"default": "News, important developments and practical guides — no spam."
+		},
+		"form": {
+			"type": "string",
+			"default": "[aw_newsletter]"
+		}
+	},
+	"usesContext": [],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		},
+		"align": [
+			"wide",
+			"full"
+		]
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

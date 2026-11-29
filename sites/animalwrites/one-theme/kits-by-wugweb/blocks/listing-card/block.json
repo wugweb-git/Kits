@@ -1,0 +1,82 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/listing-card",
+	"title": "Listing card",
+	"category": "kits-cards",
+	"description": "A directory listing as a card: logo, name, chips, contact icons and buttons. Inside a Query Loop it shows each listing; on a listing page it shows that listing. Two layouts: normal (picture beside the text) and stacked (picture above).",
+	"keywords": [
+		"listing",
+		"directory",
+		"organisation",
+		"card"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "location",
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"default": "normal",
+			"enum": [
+				"normal",
+				"stacked"
+			]
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css",
+	"variations": [
+		{
+			"name": "organisation",
+			"title": "Organisation card",
+			"description": "A directory organisation: image, name, area and phone.",
+			"isDefault": false,
+			"icon": "building",
+			"attributes": {
+				"layout": "normal"
+			},
+			"scope": [
+				"inserter",
+				"transform"
+			]
+		},
+		{
+			"name": "organisation-stacked",
+			"title": "Organisation card (stacked)",
+			"description": "The organisation card with the image above.",
+			"icon": "building",
+			"attributes": {
+				"layout": "stacked"
+			},
+			"scope": [
+				"inserter",
+				"transform"
+			]
+		}
+	]
+}

@@ -1,0 +1,6 @@
+.kits-hero-banner { box-sizing: border-box; background-size: cover; background-position: center; min-height: 360px; display: flex; align-items: flex-end; padding: var(--wp--preset--spacing--60, 3rem) var(--wp--style--root--padding-right, 1.5rem); }
+.kits-hero-banner.has-image { color: #fff; }
+.kits-hero-banner-inner { max-width: 720px; }
+.kits-hero-banner-eyebrow { margin: 0 0 .5rem; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+.kits-hero-banner-title { margin: 0 0 .5rem; }
+.kits-hero-banner-text { margin: 0 0 1rem; }

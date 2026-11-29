@@ -1,0 +1,77 @@
+{
+	"title": "Field (label + input)",
+	"description": "A form field: a label with an input, textarea or select. Label, name, type, placeholder and required are set in the block settings.",
+	"keywords": [
+		"input",
+		"label",
+		"form",
+		"field",
+		"text",
+		"email"
+	],
+	"icon": "edit",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Your name"
+		},
+		"name": {
+			"type": "string",
+			"default": "name"
+		},
+		"type": {
+			"type": "string",
+			"enum": [
+				"text",
+				"email",
+				"tel",
+				"url",
+				"number",
+				"textarea",
+				"select"
+			],
+			"default": "text"
+		},
+		"placeholder": {
+			"type": "string",
+			"default": ""
+		},
+		"options": {
+			"type": "string",
+			"default": "",
+			"description": "Select options, one per line."
+		},
+		"required": {
+			"type": "boolean",
+			"default": false
+		},
+		"help": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/field",
+	"category": "kits-cards",
+	"textdomain": "kits-by-wugweb",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

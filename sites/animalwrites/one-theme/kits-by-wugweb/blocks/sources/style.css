@@ -1,0 +1,4 @@
+.kits-sources{border-top:1px solid currentColor;padding-top:var(--wp--preset--spacing--40,1rem);font-size:.9em}
+.kits-sources__title{font-size:1.1em;margin:0 0 .5rem}
+.kits-sources__list{margin:0;padding-inline-start:1.4em}
+.kits-sources__list li{margin-block:.25em;overflow-wrap:anywhere}

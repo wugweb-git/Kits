@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/title-block",
+	"title": "Title block",
+	"category": "kits-cards",
+	"description": "The head of an item or page: breadcrumbs, the title and the meta row (date and tags), as one block. Each part can be switched off.",
+	"keywords": [
+		"title",
+		"head",
+		"breadcrumbs",
+		"meta",
+		"heading"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "heading",
+	"attributes": {
+		"showBreadcrumbs": {
+			"type": "boolean",
+			"default": true
+		},
+		"showMeta": {
+			"type": "boolean",
+			"default": true
+		},
+		"level": {
+			"type": "integer",
+			"default": 1
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		],
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}
