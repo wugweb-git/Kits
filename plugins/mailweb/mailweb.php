@@ -69,7 +69,9 @@ require_once MAILWEB_DIR . 'includes/sending-mode.php';
 require_once MAILWEB_DIR . 'includes/mailweb-caps.php'; // MailWeb's own capability, MAILWEB_CAP = manage_mailweb (granted from edit_others_posts).
 require_once MAILWEB_DIR . 'includes/admin-table.php';
 require_once MAILWEB_DIR . 'includes/help-tab.php';
-require_once MAILWEB_DIR . 'includes/plugin-info.php';
+if ( file_exists( MAILWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
+	require_once MAILWEB_DIR . 'includes/plugin-info.php';
+}
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).
 if ( file_exists( MAILWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once MAILWEB_DIR . 'includes/registry-updates.php';

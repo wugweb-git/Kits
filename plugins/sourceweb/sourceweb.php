@@ -86,7 +86,9 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sources-config.php'; // 
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/attribution.php'; // [sourceweb_source_row], publisher icons and the favicon run, news slugs
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/summary-rules.php'; // the summary rules (option sourceweb_summary_rules)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/help-tab.php';
-require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/plugin-info.php';
+if ( file_exists( SOURCEWEB_SOURCING_DIR . 'includes/admin/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
+	require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/plugin-info.php';
+}
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).
 if ( file_exists( SOURCEWEB_SOURCING_DIR . 'includes/admin/registry-updates.php' ) ) {
 	require_once SOURCEWEB_SOURCING_DIR . 'includes/admin/registry-updates.php';
