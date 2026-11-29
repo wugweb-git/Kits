@@ -1,0 +1,61 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/story-card",
+	"title": "Story card",
+	"category": "kits-cards",
+	"description": "A soft grey card: red badge, two-part kicker, bold headline and an author line with avatar. Empty fields fill from the current post.",
+	"keywords": [
+		"story",
+		"article",
+		"card",
+		"author",
+		"badge"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "id-alt",
+	"attributes": {
+		"badge": {
+			"type": "string",
+			"default": ""
+		},
+		"kickerOne": {
+			"type": "string",
+			"default": ""
+		},
+		"kickerTwo": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"authorName": {
+			"type": "string",
+			"default": ""
+		},
+		"avatarUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"autoRegister": true,
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

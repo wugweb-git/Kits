@@ -60,6 +60,6 @@ $class = 'kits-news-row' . ( ! empty( $a['unread'] ) ? ' is-unread' : '' );
 			<span class="kits-news-row__title"><?php echo esc_html( $a['title'] ); ?></span>
 			<?php if ( '' !== (string) $a['excerpt'] ) : ?><span class="kits-news-row__excerpt"><?php echo esc_html( $a['excerpt'] ); ?></span><?php endif; ?>
 		</span>
-		<?php if ( '' !== (string) $a['imageUrl'] ) : ?><span class="kits-news-row__media"><img src="<?php echo esc_url( $a['imageUrl'] ); ?>" alt="" loading="lazy" decoding="async" /></span><?php endif; ?>
+		<?php if ( '' !== (string) $a['imageUrl'] ) : ?><span class="kits-news-row__media"><img src="<?php echo esc_url( $a['imageUrl'] ); ?>" alt="" loading="lazy" decoding="async" /></span><?php else : ?><span class="kits-news-row__media is-placeholder" aria-hidden="true"></span><?php endif; ?>
 	</<?php echo $tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>>
 </article>
