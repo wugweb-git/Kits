@@ -126,7 +126,7 @@ if ( ! function_exists( 'directoryweb_simple_table' ) ) {
 	 * @param array  $opts   Options (empty, caption, etc.).
 	 */
 	function directoryweb_simple_table( $plural, array $cols, array $rows, array $opts = array() ) {
-		echo '<table class="widefat striped ' . esc_attr( $plural ) . '">';
+		echo '<table class="wp-list-table widefat striped ' . esc_attr( $plural ) . '">';
 		if ( ! empty( $opts['caption'] ) ) {
 			echo '<caption class="screen-reader-text">' . esc_html( $opts['caption'] ) . '</caption>';
 		}

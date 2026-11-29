@@ -171,7 +171,7 @@ function directoryweb_place_intros_page(): void {
 	$key   = sanitize_text_field( wp_unslash( $_GET['place'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which form to show; saving checks its own nonce
 	$place = '' !== $key ? directoryweb_place_intro_place_of( $key ) : null;
 	$msg   = sanitize_key( wp_unslash( $_GET['directoryweb_msg'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the notice after a save
-	echo '<div class="wrap"><h1>' . esc_html__( 'Place intros', 'directoryweb' ) . '</h1>';
+	directoryweb_screen_open();
 	$notices = array(
 		'saved'   => array( 'success', __( 'Intro saved.', 'directoryweb' ) ),
 		'removed' => array( 'success', __( 'Intro removed. The page shows only its usual line.', 'directoryweb' ) ),
@@ -185,67 +185,86 @@ function directoryweb_place_intros_page(): void {
 	if ( '' !== $key && ! $place ) {
 		wp_admin_notice( esc_html__( 'That place is not in the list of states and districts.', 'directoryweb' ), array( 'type' => 'error' ) );
 	}
+	echo directoryweb_h( 2, __( 'Place intros', 'directoryweb' ), 'map-pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $place ) {
 		directoryweb_place_intro_form( $place );
 	} else {
 		directoryweb_place_intros_list();
 	}
-	echo '</div>';
+	directoryweb_screen_close();
 }
 
-/** The stored intros as a core list table, and the picker that opens a place's form. */
+/** The stored intros as a table with its toolbar, and the picker that opens a place's form. */
 function directoryweb_place_intros_list(): void {
 	echo '<p>' . esc_html__( 'A short paragraph under the usual line on a state or district page of the Directory, on its first page only. A place with no intro shows only its usual line.', 'directoryweb' ) . '</p>';
-	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="' . esc_attr( DIRECTORYWEB_PLACE_INTROS_PAGE ) . '">';
-	echo '<label for="directoryweb-pi-place">' . esc_html__( 'Place', 'directoryweb' ) . '</label> <select id="directoryweb-pi-place" name="place"><optgroup label="' . esc_attr__( 'States and union territories', 'directoryweb' ) . '">';
+	$pick = '<select id="directoryweb-pi-place" name="place"><optgroup label="' . esc_attr__( 'States and union territories', 'directoryweb' ) . '">';
 	foreach ( directoryweb_place_states() as $s ) {
-		echo '<option value="' . esc_attr( directoryweb_place_intro_key( $s ) ) . '">' . esc_html( $s->name ) . '</option>';
+		$pick .= '<option value="' . esc_attr( directoryweb_place_intro_key( $s ) ) . '">' . esc_html( $s->name ) . '</option>';
 	}
-	echo '</optgroup>';
+	$pick .= '</optgroup>';
 	foreach ( directoryweb_place_states() as $s ) {
-		echo '<optgroup label="' . esc_attr( $s->name ) . '">';
+		$pick .= '<optgroup label="' . esc_attr( $s->name ) . '">';
 		foreach ( directoryweb_place_districts( $s->code ) as $d ) {
-			echo '<option value="' . esc_attr( directoryweb_place_intro_key( $d ) ) . '">' . esc_html( $d->name ) . '</option>';
+			$pick .= '<option value="' . esc_attr( directoryweb_place_intro_key( $d ) ) . '">' . esc_html( $d->name ) . '</option>';
 		}
-		echo '</optgroup>';
+		$pick .= '</optgroup>';
 	}
-	echo '</select> ';
-	submit_button( __( 'Write or edit', 'directoryweb' ), 'secondary', '', false );
-	echo '</form>';
+	$pick .= '</select>';
+	echo '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="directoryweb-card">';
+	echo directoryweb_field( 'directoryweb-pi-place', __( 'Place', 'directoryweb' ), $pick ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<input type="hidden" name="page" value="' . esc_attr( DIRECTORYWEB_PLACE_INTROS_PAGE ) . '">';
+	echo '<p class="submit">' . directoryweb_submit_btn( __( 'Write or edit', 'directoryweb' ), 'pen-line', 'primary', '' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
-	$rows = array();
+	$all  = array();
+	$hay  = array();
 	foreach ( directoryweb_place_intros() as $k => $e ) {
 		$p = directoryweb_place_intro_place_of( (string) $k );
 		if ( ! $p || ! is_array( $e ) ) {
 			continue;
 		}
-		$text   = wp_strip_all_tags( (string) ( $e['text'] ?? '' ) );
+		$text  = wp_strip_all_tags( (string) ( $e['text'] ?? '' ) );
+		$all[] = array( $k, $p, $e, $text );
+		$hay[] = directoryweb_place_intro_label( $p ) . ' ' . $text;
+	}
+	echo directoryweb_h( 3, __( 'Intros on the site', 'directoryweb' ), 'map-pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$w = directoryweb_list_window( $hay, 20 );
+	directoryweb_list_toolbar( $w, __( 'Search intros', 'directoryweb' ), 'directoryweb-pi-s', array( 'page' => DIRECTORYWEB_PLACE_INTROS_PAGE ) );
+	$rows = array();
+	foreach ( $all as $i => $row ) {
+		if ( empty( $w['show'][ $i ] ) ) {
+			continue;
+		}
+		list( $k, $p, $e, $text ) = $row;
+		$label  = directoryweb_place_intro_label( $p );
 		$rows[] = array(
-			'place'   => '<strong><a href="' . esc_url( directoryweb_place_intros_url( array( 'place' => $k ) ) ) . '">' . esc_html( directoryweb_place_intro_label( $p ) ) . '</a></strong>'
-				. '<div class="row-actions"><span class="edit"><a href="' . esc_url( directoryweb_place_intros_url( array( 'place' => $k ) ) ) . '">' . esc_html__( 'Edit', 'directoryweb' ) . '</a> | </span>'
-				. '<span class="view"><a href="' . esc_url( directoryweb_directory_url( $p->slug ) ) . '">' . esc_html__( 'View page', 'directoryweb' ) . '</a></span></div>',
+			'place'   => '<strong>' . esc_html( $label ) . '</strong>',
 			'kind'    => esc_html( 'district' === $p->kind ? __( 'District', 'directoryweb' ) : __( 'State', 'directoryweb' ) ),
 			'text'    => esc_html( wp_trim_words( $text, 24 ) ),
 			'sources' => esc_html( number_format_i18n( count( (array) ( $e['sources'] ?? array() ) ) ) ),
 			'checked' => esc_html( (string) ( $e['checked'] ?? '' ) ),
+			'actions' => '<span class="directoryweb-btn-group">' . directoryweb_btn( __( 'Edit', 'directoryweb' ), 'edit', array( 'href' => directoryweb_place_intros_url( array( 'place' => $k ) ), 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: place name. */ __( 'Edit the intro of %s', 'directoryweb' ), $label ) ) ) . directoryweb_btn( __( 'View page', 'directoryweb' ), 'external-link', array( 'href' => directoryweb_directory_url( $p->slug ), 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: place name. */ __( 'View the page of %s', 'directoryweb' ), $label ) ) ) . '</span>',
 		);
 	}
-	echo '<h2>' . esc_html__( 'Intros on the site', 'directoryweb' ) . '</h2>';
+	if ( ! $rows ) {
+		echo directoryweb_state( 'empty', '' !== $w['s'] ? __( 'No intro matches that search', 'directoryweb' ) : __( 'No place has an intro yet', 'directoryweb' ), __( 'Pick a place above and write its first intro.', 'directoryweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return;
+	}
 	directoryweb_simple_table(
 		'directoryweb-place-intros',
 		array(
-			'place'   => __( 'Place', 'directoryweb' ),
-			'kind'    => __( 'Kind', 'directoryweb' ),
-			'text'    => __( 'Intro', 'directoryweb' ),
-			'sources' => __( 'Sources', 'directoryweb' ),
-			'checked' => __( 'Checked', 'directoryweb' ),
+			'place'   => esc_html__( 'Place', 'directoryweb' ),
+			'kind'    => esc_html__( 'Kind', 'directoryweb' ),
+			'text'    => esc_html__( 'Intro', 'directoryweb' ),
+			'sources' => esc_html__( 'Sources', 'directoryweb' ),
+			'checked' => esc_html__( 'Checked', 'directoryweb' ),
+			'actions' => '<span class="screen-reader-text">' . esc_html__( 'Actions', 'directoryweb' ) . '</span>',
 		),
 		$rows,
 		array( 'empty' => __( 'No place has an intro yet.', 'directoryweb' ) )
 	);
 }
 
-/** One place's form (core form table). */
+/** One place's form (label and field rows). */
 function directoryweb_place_intro_form( $place ): void {
 	$key   = directoryweb_place_intro_key( $place );
 	$entry = directoryweb_place_intros()[ $key ] ?? array();
@@ -255,22 +274,19 @@ function directoryweb_place_intro_form( $place ): void {
 		delete_transient( 'directoryweb_place_intro_draft_' . get_current_user_id() );
 		$entry = $draft;
 	}
-	echo '<h2>' . esc_html( directoryweb_place_intro_label( $place ) ) . '</h2>';
-	echo '<p><a href="' . esc_url( directoryweb_place_intros_url() ) . '">' . esc_html__( 'All place intros', 'directoryweb' ) . '</a> | <a href="' . esc_url( directoryweb_directory_url( $place->slug ) ) . '">' . esc_html__( 'View page', 'directoryweb' ) . '</a></p>';
+	echo directoryweb_h( 3, directoryweb_place_intro_label( $place ), 'map-pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="directoryweb-actions">' . directoryweb_btn( __( 'All place intros', 'directoryweb' ), 'chevron-left', array( 'href' => directoryweb_place_intros_url(), 'size' => 'sm' ) ) . directoryweb_btn( __( 'View page', 'directoryweb' ), 'external-link', array( 'href' => directoryweb_directory_url( $place->slug ), 'size' => 'sm' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	echo '<input type="hidden" name="action" value="directoryweb_place_intro_save"><input type="hidden" name="place" value="' . esc_attr( $key ) . '">';
 	wp_nonce_field( 'directoryweb_place_intro_save_' . $key );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="directoryweb-pi-text">' . esc_html__( 'Intro', 'directoryweb' ) . '</label></th><td><textarea id="directoryweb-pi-text" name="directoryweb_text" rows="6" class="large-text" aria-describedby="directoryweb-pi-text-d">' . esc_textarea( (string) ( $entry['text'] ?? '' ) ) . '</textarea>';
+	echo '<div class="directoryweb-card">';
 	/* translators: %d: number of characters. */
-	echo '<p class="description" id="directoryweb-pi-text-d">' . esc_html( sprintf( __( 'One short paragraph, up to %d characters. Links as <a href="https://…">words</a>; no other formatting. Leave empty to remove the intro.', 'directoryweb' ), DIRECTORYWEB_PLACE_INTRO_MAX ) ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="directoryweb-pi-src">' . esc_html__( 'Sources', 'directoryweb' ) . '</label></th><td><textarea id="directoryweb-pi-src" name="directoryweb_sources" rows="4" class="large-text code" aria-describedby="directoryweb-pi-src-d">' . esc_textarea( implode( "\n", (array) ( $entry['sources'] ?? array() ) ) ) . '</textarea>';
+	echo directoryweb_field( 'directoryweb-pi-text', __( 'Intro', 'directoryweb' ), '<textarea id="directoryweb-pi-text" name="directoryweb_text" rows="6">' . esc_textarea( (string) ( $entry['text'] ?? '' ) ) . '</textarea>', sprintf( __( 'One short paragraph, up to %d characters. Links as <a href="https://…">words</a>; no other formatting. Leave empty to remove the intro.', 'directoryweb' ), DIRECTORYWEB_PLACE_INTRO_MAX ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	/* translators: %d: number of addresses. */
-	echo '<p class="description" id="directoryweb-pi-src-d">' . esc_html( sprintf( __( 'Where the facts come from, one address per line (up to %d). Kept for editors; not shown on the page.', 'directoryweb' ), DIRECTORYWEB_PLACE_INTRO_SRCS ) ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="directoryweb-pi-checked">' . esc_html__( 'Checked', 'directoryweb' ) . '</label></th><td><input type="date" id="directoryweb-pi-checked" name="directoryweb_checked" value="' . esc_attr( (string) ( $entry['checked'] ?? '' ) ) . '">';
-	echo '<p class="description">' . esc_html__( 'The day the facts were last checked against the sources.', 'directoryweb' ) . '</p></td></tr>';
-	echo '</tbody></table>';
-	submit_button( __( 'Save intro', 'directoryweb' ) );
+	echo directoryweb_field( 'directoryweb-pi-src', __( 'Sources', 'directoryweb' ), '<textarea id="directoryweb-pi-src" name="directoryweb_sources" rows="4" class="code">' . esc_textarea( implode( "\n", (array) ( $entry['sources'] ?? array() ) ) ) . '</textarea>', sprintf( __( 'Where the facts come from, one address per line (up to %d). Kept for editors; not shown on the page.', 'directoryweb' ), DIRECTORYWEB_PLACE_INTRO_SRCS ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo directoryweb_field( 'directoryweb-pi-checked', __( 'Checked', 'directoryweb' ), '<input type="date" id="directoryweb-pi-checked" name="directoryweb_checked" value="' . esc_attr( (string) ( $entry['checked'] ?? '' ) ) . '">', __( 'The day the facts were last checked against the sources.', 'directoryweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
+	echo '<p class="submit">' . directoryweb_submit_btn( __( 'Save intro', 'directoryweb' ), 'save', 'primary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 }
 

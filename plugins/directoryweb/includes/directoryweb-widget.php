@@ -1,8 +1,8 @@
 <?php
 /**
- * DirectoryWeb's WordPress dashboard box: the same counts as DirectoryWeb → Dashboard, read from the stored count
- * (never counted while the dashboard loads). Stat cards come from the plugin's own renderer (directoryweb-dash.php), so the
- * box looks the same everywhere.
+ * DirectoryWeb's WordPress dashboard box, titled with the plugin's name: the same counts as DirectoryWeb → Dashboard, read from the
+ * stored count (never counted while the dashboard loads). The figure cards and buttons are the plugin's own components
+ * (directoryweb-dash.php), so the box looks the same everywhere.
  *
  * @package directoryweb
  */
@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/directoryweb-icons.php';
+require_once __DIR__ . '/directoryweb-components.php';
 require_once __DIR__ . '/directoryweb-dash.php';
 
 add_action(
@@ -20,13 +22,13 @@ add_action(
 			return;
 		}
 		wp_add_dashboard_widget(
-			'directoryweb_dashboard',
-			'DirectoryWeb',
+			DIRECTORYWEB_DASH_BOX,
+			__( 'DirectoryWeb', 'directoryweb' ),
 			function () {
 				$c = get_transient( DIRECTORYWEB_STATS );
 				if ( ! is_array( $c ) ) {
 					directoryweb_stats_request(); // one background count; this view writes nothing else
-					echo '<p class="directoryweb-dash-empty">' . esc_html__( 'Counting. Come back in a minute.', 'directoryweb' ) . '</p>';
+					echo directoryweb_state( 'loading', __( 'Counting', 'directoryweb' ), __( 'Come back in a minute.', 'directoryweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 					return;
 				}
 				$s    = (array) ( $c['listings']['status'] ?? array() );
@@ -39,25 +41,24 @@ add_action(
 				// Only figures with value: a zero gets no card. Each card is the number, its label and one button.
 				$rows = array();
 				if ( $pub > 0 ) {
-					$rows[] = array( 'label' => __( 'Published', 'directoryweb' ), 'value' => number_format_i18n( $pub ), 'button' => array( __( 'See listings', 'directoryweb' ), directoryweb_ui_url( 'listings' ) ) );
+					$rows[] = array( 'label' => __( 'Published', 'directoryweb' ), 'value' => number_format_i18n( $pub ), 'icon' => 'success', 'button' => array( __( 'See listings', 'directoryweb' ), directoryweb_ui_url( 'listings' ) ) );
 				}
 				if ( $wait > 0 ) {
-					$rows[] = array( 'label' => __( 'Waiting for review', 'directoryweb' ), 'value' => number_format_i18n( $wait ), 'tone' => 'warn', 'button' => array( __( 'Review', 'directoryweb' ), directoryweb_ui_url( 'listings' ) ) );
+					$rows[] = array( 'label' => __( 'Waiting for review', 'directoryweb' ), 'value' => number_format_i18n( $wait ), 'tone' => 'warn', 'icon' => 'clock', 'button' => array( __( 'Review', 'directoryweb' ), directoryweb_ui_url( 'listings' ) ) );
 				}
 				if ( $clm > 0 ) {
-					$rows[] = array( 'label' => __( 'Claims waiting', 'directoryweb' ), 'value' => number_format_i18n( $clm ), 'tone' => 'warn', 'button' => array( __( 'Review claims', 'directoryweb' ), directoryweb_ui_url( 'claims' ) ) );
+					$rows[] = array( 'label' => __( 'Claims waiting', 'directoryweb' ), 'value' => number_format_i18n( $clm ), 'tone' => 'warn', 'icon' => 'shield-check', 'button' => array( __( 'Review claims', 'directoryweb' ), directoryweb_ui_url( 'claims' ) ) );
 				}
 				if ( $rech > 0 ) {
-					$rows[] = array( 'label' => __( 'Need a re-check', 'directoryweb' ), 'value' => number_format_i18n( $rech ), 'tone' => 'warn', 'button' => array( __( 'Check', 'directoryweb' ), directoryweb_ui_url( 'listings' ) ) );
+					$rows[] = array( 'label' => __( 'Need a re-check', 'directoryweb' ), 'value' => number_format_i18n( $rech ), 'tone' => 'warn', 'icon' => 'refresh', 'button' => array( __( 'Check', 'directoryweb' ), directoryweb_ui_url( 'listings' ) ) );
 				}
 				if ( ! $rows ) {
 					// Nothing to report: one line, one button.
-					echo '<p class="directoryweb-dash-empty">' . esc_html__( 'No listings yet.', 'directoryweb' ) . '</p>';
-					echo '<p class="directoryweb-dash-actions"><a class="button" href="' . esc_url( admin_url( 'post-new.php?post_type=' . directoryweb_post_type() ) ) . '">' . esc_html__( 'Add a listing', 'directoryweb' ) . '</a></p>';
+					echo directoryweb_state( 'empty', __( 'No listings yet', 'directoryweb' ), __( 'Add the first listing to start the directory.', 'directoryweb' ), directoryweb_btn( __( 'Add a listing', 'directoryweb' ), 'add', array( 'href' => admin_url( 'post-new.php?post_type=' . directoryweb_post_type() ), 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 					return;
 				}
 				echo directoryweb_dash_cards( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-				echo '<p class="directoryweb-dash-actions"><a class="button" href="' . esc_url( directoryweb_ui_url( 'dashboard' ) ) . '">' . esc_html__( 'Open DirectoryWeb', 'directoryweb' ) . '</a></p>';
+				echo '<p class="directoryweb-actions">' . directoryweb_btn( __( 'Open DirectoryWeb', 'directoryweb' ), 'external-link', array( 'href' => directoryweb_ui_url( 'dashboard' ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			}
 		);
 	},

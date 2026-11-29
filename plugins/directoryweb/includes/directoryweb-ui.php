@@ -181,41 +181,69 @@ add_filter(
 );
 
 /**
- * The plugin's tab bar: the one the shell header shows and More from Kits shows on its own screen. Dashboard, Listings, the
- * administrator's screens, Claims and Place intros, then More from Kits, always last (more-from-kits.php).
+ * The plugin's tab bar, one row: Dashboard, Listings, Setup, Claims, Import / Export and Settings, then More from Kits, always
+ * last (more-from-kits.php). Setup holds Listing Types, Schema & Fields, Form Integrations and Place intros: they show as a
+ * row of buttons under the tab bar while one of them is open (directoryweb-components.php).
  *
- * @param string $screen The open screen's slug ('' when none of them is open).
+ * @param string $screen The open screen's slug ('' when none of them is open; a Setup screen opens the Setup tab).
  * @return array [ { slug, label, url, current } ].
  */
 function directoryweb_ui_tabs( string $screen ): array {
-	$tab = static fn( $slug, $label, $url ) => array(
+	$in_setup = in_array( $screen, array( 'types', 'schema', 'forms', 'place-intros' ), true );
+	$tab      = static fn( $slug, $label, $url ) => array(
 		'slug'    => $slug,
 		'label'   => $label,
 		'url'     => $url,
-		'current' => $slug === $screen,
+		'current' => $slug === $screen || ( 'setup' === $slug && $in_setup ),
 	);
-	$tabs = array(
+	$tabs     = array(
 		$tab( 'dashboard', __( 'Dashboard', 'directoryweb' ), directoryweb_ui_url( 'dashboard' ) ),
 		$tab( 'listings', __( 'Listings', 'directoryweb' ), current_user_can( DIRECTORYWEB_LISTINGS_CAP ) ? directoryweb_ui_url( 'listings' ) : add_query_arg( 'post_type', directoryweb_post_type(), admin_url( 'edit.php' ) ) ),
 	);
 	if ( current_user_can( 'manage_options' ) ) {
-		$tabs[] = $tab( 'types', __( 'Listing Types', 'directoryweb' ), directoryweb_ui_url( 'types' ) );
-		$tabs[] = $tab( 'schema', __( 'Schema & Fields', 'directoryweb' ), directoryweb_ui_url( 'schema' ) );
-		$tabs[] = $tab( 'forms', __( 'Form Integrations', 'directoryweb' ), directoryweb_ui_url( 'forms' ) );
+		$tabs[] = $tab( 'setup', __( 'Setup', 'directoryweb' ), directoryweb_ui_url( 'types' ) );
 	}
 	$tabs[] = $tab( 'claims', __( 'Claims', 'directoryweb' ), directoryweb_ui_url( 'claims' ) );
 	if ( current_user_can( 'manage_options' ) ) {
 		$tabs[] = $tab( 'transfer', __( 'Import / Export', 'directoryweb' ), directoryweb_ui_url( 'transfer' ) );
 		$tabs[] = $tab( 'settings', __( 'Settings', 'directoryweb' ), directoryweb_ui_url( 'settings' ) );
-		$tabs[] = array(
-			'slug'    => 'place-intros',
-			'label'   => __( 'Place intros', 'directoryweb' ),
-			'url'     => directoryweb_place_intros_url(), // a core screen (place-intros.php)
-			'current' => false,
-		);
 	}
 	return function_exists( 'directoryweb_more_tab' ) ? directoryweb_more_tab( $tabs ) : $tabs;
 }
+
+// The shared page top on every DirectoryWeb screen (H1 = plugin name, meta line, one row of icon tabs, the Setup sub-row).
+// more-from-kits.php (generated, shared by the Kits plugins) prints a flat strip of one tab for each menu item: it is taken off
+// here, so a screen has one top and the ten menu items fold into the seven tabs.
+add_action(
+	'in_admin_header',
+	function () {
+		global $wp_filter;
+		if ( isset( $wp_filter['in_admin_header'] ) ) {
+			foreach ( $wp_filter['in_admin_header']->callbacks as $priority => $callbacks ) {
+				foreach ( $callbacks as $cb ) {
+					if ( $cb['function'] instanceof Closure && 'more-from-kits.php' === basename( (string) ( new ReflectionFunction( $cb['function'] ) )->getFileName() ) ) {
+						remove_action( 'in_admin_header', $cb['function'], $priority );
+					}
+				}
+			}
+		}
+	},
+	0
+);
+add_action(
+	'in_admin_header',
+	function () {
+		$screen = directoryweb_current_screen();
+		if ( '' === $screen ) {
+			return;
+		}
+		if ( 'more' === $screen && function_exists( 'directoryweb_more_allowed' ) && ! directoryweb_more_allowed() ) {
+			return;
+		}
+		directoryweb_print_head( $screen );
+	},
+	5
+);
 
 /**
  * Draw the new screen in place of the current one, when it is ready. The page callbacks call this first.
@@ -242,9 +270,10 @@ function directoryweb_missing_page( string $title, string $screen = '' ): void {
 		directoryweb_native_claims_list();
 		return;
 	}
-	echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
-	wp_admin_notice( esc_html__( 'This screen is not available right now.', 'directoryweb' ), array( 'type' => 'error' ) );
-	echo '</div>';
+	directoryweb_screen_open();
+	echo directoryweb_h( 2, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo directoryweb_state( 'error', __( 'This screen is not available right now.', 'directoryweb' ), __( 'Reload the page. If it stays, deactivate and activate DirectoryWeb again.', 'directoryweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	directoryweb_screen_close();
 }
 
 
@@ -263,58 +292,55 @@ function directoryweb_dashboard_page(): void {
 
 /** Standalone native Dashboard page. */
 function directoryweb_dashboard_native_page(): void {
-	$listing_counts = function_exists( 'wp_count_posts' ) ? wp_count_posts( directoryweb_post_type() ) : (object) array( 'publish' => 0 );
+	$type           = directoryweb_post_type();
+	$listing_counts = function_exists( 'wp_count_posts' ) ? wp_count_posts( $type ) : (object) array( 'publish' => 0 );
 	$published      = (int) ( $listing_counts->publish ?? 0 );
 	$drafts         = (int) ( $listing_counts->draft ?? 0 );
-	$places_count   = function_exists( 'wp_count_posts' ) ? wp_count_posts( 'directoryweb_place' ) : (object) array( 'publish' => 0 );
-	$places         = (int) ( $places_count->publish ?? 0 );
+	$pending        = (int) ( $listing_counts->pending ?? 0 );
+	$has_places     = post_type_exists( 'directoryweb_place' );
+	$places         = $has_places ? (int) ( wp_count_posts( 'directoryweb_place' )->publish ?? 0 ) : 0;
+	$stats          = get_transient( DIRECTORYWEB_STATS );
+	$claims_wait    = is_array( $stats ) && is_array( $stats['claims'] ?? null ) ? (int) ( $stats['claims']['pending'] ?? 0 ) : null;
+	$listings_url   = admin_url( 'edit.php?post_type=' . $type );
 
-	echo '<div class="wrap">';
-	echo '<h1>' . esc_html__( 'DirectoryWeb Dashboard', 'directoryweb' ) . '</h1>';
-
-	echo '<div style="display:flex; gap:16px; margin-top:20px; flex-wrap:wrap;">';
-
-	// Published listings card
-	echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
-	echo '<h2 style="margin-top:0;">' . esc_html__( 'Published Listings', 'directoryweb' ) . '</h2>';
-	echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $published ) ) . '</p>';
-	echo '<p><a href="' . esc_url( admin_url( 'edit.php?post_type=' . directoryweb_post_type() ) ) . '" class="button button-secondary">' . esc_html__( 'View Listings', 'directoryweb' ) . '</a></p>';
-	echo '</div>';
-
-	// Draft listings card
-	echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
-	echo '<h2 style="margin-top:0;">' . esc_html__( 'Draft Listings', 'directoryweb' ) . '</h2>';
-	echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $drafts ) ) . '</p>';
-	echo '<p><a href="' . esc_url( admin_url( 'edit.php?post_status=draft&post_type=' . directoryweb_post_type() ) ) . '" class="button button-secondary">' . esc_html__( 'View Drafts', 'directoryweb' ) . '</a></p>';
-	echo '</div>';
-
-	// Places card: only where the place type exists (it is not registered on a standalone site), or its links lead nowhere.
-	if ( post_type_exists( 'directoryweb_place' ) ) {
-		echo '<div class="card" style="flex:1; min-width:200px; padding:16px;">';
-		echo '<h2 style="margin-top:0;">' . esc_html__( 'Places', 'directoryweb' ) . '</h2>';
-		echo '<p style="font-size:32px; font-weight:600; margin:10px 0;">' . esc_html( number_format_i18n( $places ) ) . '</p>';
-		echo '<p><a href="' . esc_url( admin_url( 'edit.php?post_type=directoryweb_place' ) ) . '" class="button button-secondary">' . esc_html__( 'Manage Places', 'directoryweb' ) . '</a></p>';
+	directoryweb_screen_open();
+	echo directoryweb_h( 2, __( 'Overview', 'directoryweb' ), 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( $published + $drafts + $pending < 1 ) {
+		echo directoryweb_state( 'empty', __( 'No listings yet', 'directoryweb' ), __( 'Add the first listing, or import a CSV file of them.', 'directoryweb' ), directoryweb_btn( __( 'Add a listing', 'directoryweb' ), 'add', array( 'href' => admin_url( 'post-new.php?post_type=' . $type ), 'variant' => 'primary' ) ) . directoryweb_btn( __( 'Import listings', 'directoryweb' ), 'upload', array( 'href' => directoryweb_ui_url( 'transfer' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} else {
+		echo '<div class="directoryweb-cards">';
+		echo directoryweb_kpi( __( 'Published listings', 'directoryweb' ), 'success', number_format_i18n( $published ), directoryweb_btn( __( 'View listings', 'directoryweb' ), 'list', array( 'href' => $listings_url, 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo directoryweb_kpi( __( 'Draft listings', 'directoryweb' ), 'pen-line', number_format_i18n( $drafts ), directoryweb_btn( __( 'View drafts', 'directoryweb' ), 'list', array( 'href' => admin_url( 'edit.php?post_status=draft&post_type=' . $type ), 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo directoryweb_kpi( __( 'Waiting for review', 'directoryweb' ), 'clock', number_format_i18n( $pending ), $pending > 0 ? directoryweb_btn( __( 'Review', 'directoryweb' ), 'view', array( 'href' => admin_url( 'edit.php?post_status=pending&post_type=' . $type ), 'size' => 'sm' ) ) : directoryweb_pill( 'success', __( 'Nothing waiting', 'directoryweb' ), 'success', 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		if ( $has_places ) {
+			echo directoryweb_kpi( __( 'Places', 'directoryweb' ), 'map-pin', number_format_i18n( $places ), directoryweb_btn( __( 'Manage places', 'directoryweb' ), 'map-pin', array( 'href' => admin_url( 'edit.php?post_type=directoryweb_place' ), 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		if ( current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
+			if ( null === $claims_wait ) {
+				directoryweb_stats_request(); // one background count; this view writes nothing else
+				echo directoryweb_kpi( __( 'Claims waiting', 'directoryweb' ), 'shield-check', '–', directoryweb_pill( 'info', __( 'Counting', 'directoryweb' ), 'loading', 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			} else {
+				echo directoryweb_kpi( __( 'Claims waiting', 'directoryweb' ), 'shield-check', number_format_i18n( $claims_wait ), $claims_wait > 0 ? directoryweb_btn( __( 'Review claims', 'directoryweb' ), 'shield-check', array( 'href' => directoryweb_ui_url( 'claims' ), 'size' => 'sm' ) ) : directoryweb_pill( 'success', __( 'Nothing waiting', 'directoryweb' ), 'success', 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			}
+		}
 		echo '</div>';
 	}
 
-	echo '</div>';
-
-	// Quick actions box
-	echo '<div class="card" style="margin-top:20px; max-width:800px; padding:16px;">';
-	echo '<h2 style="margin-top:0;">' . esc_html__( 'Quick Actions', 'directoryweb' ) . '</h2>';
-	echo '<p>';
-	echo '<a href="' . esc_url( admin_url( 'post-new.php?post_type=' . directoryweb_post_type() ) ) . '" class="button button-primary" style="margin-right:8px;">' . esc_html__( 'Add New Listing', 'directoryweb' ) . '</a> ';
-	if ( post_type_exists( 'directoryweb_place' ) ) {
-		echo '<a href="' . esc_url( admin_url( 'post-new.php?post_type=directoryweb_place' ) ) . '" class="button button-secondary" style="margin-right:8px;">' . esc_html__( 'Add New Place', 'directoryweb' ) . '</a> ';
+	echo directoryweb_h( 2, __( 'Quick actions', 'directoryweb' ), 'zap' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="directoryweb-actions">';
+	echo directoryweb_btn( __( 'Add a listing', 'directoryweb' ), 'add', array( 'href' => admin_url( 'post-new.php?post_type=' . $type ), 'variant' => 'primary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( $has_places ) {
+		echo directoryweb_btn( __( 'Add a place', 'directoryweb' ), 'map-pin', array( 'href' => admin_url( 'post-new.php?post_type=directoryweb_place' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	if ( current_user_can( DIRECTORYWEB_CAP ) && defined( 'DIRECTORYWEB_CLAIMS_LINK' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
-		echo '<a href="' . esc_url( admin_url( DIRECTORYWEB_CLAIMS_LINK ) ) . '" class="button button-secondary" style="margin-right:8px;">' . esc_html__( 'Review Claims', 'directoryweb' ) . '</a> ';
+	if ( current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
+		echo directoryweb_btn( __( 'Review claims', 'directoryweb' ), 'shield-check', array( 'href' => directoryweb_ui_url( 'claims' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '<a href="' . esc_url( admin_url( 'admin.php?page=' . DIRECTORYWEB_SETTINGS_PAGE ) ) . '" class="button button-secondary">' . esc_html__( 'DirectoryWeb Settings', 'directoryweb' ) . '</a>';
-	echo '</p>';
+	if ( current_user_can( 'manage_options' ) ) {
+		echo directoryweb_btn( __( 'Import listings', 'directoryweb' ), 'upload', array( 'href' => directoryweb_ui_url( 'transfer' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo directoryweb_btn( __( 'Settings', 'directoryweb' ), 'settings', array( 'href' => directoryweb_ui_url( 'settings' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
 	echo '</div>';
-
-	echo '</div>';
+	directoryweb_screen_close();
 }
 
 /** Settings page callback. */
@@ -352,81 +378,72 @@ function directoryweb_settings_native_page(): void {
 	$notify        = (string) get_option( 'directoryweb_claim_notify_to', '' );
 	$page_id       = (int) get_option( 'directoryweb_claim_page', 0 );
 
-	echo '<div class="wrap">';
-	echo '<h1>' . esc_html__( 'DirectoryWeb Settings', 'directoryweb' ) . '</h1>';
+	directoryweb_screen_open();
 	if ( $saved ) {
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved successfully.', 'directoryweb' ) . '</p></div>';
+		wp_admin_notice( esc_html__( 'Settings saved successfully.', 'directoryweb' ), array( 'type' => 'success', 'dismissible' => true ) );
 	}
-
-	echo '<form method="post" action="">';
-	wp_nonce_field( 'directoryweb_standalone_settings' );
-	echo '<div class="card" style="max-width:800px; margin-top:20px; padding:20px;">';
-	echo '<h2 style="margin-top:0;">' . esc_html__( 'Listing claims', 'directoryweb' ) . '</h2>';
+	echo '<section class="directoryweb-section">';
+	echo directoryweb_h( 2, __( 'Listing claims', 'directoryweb' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $native ) {
-		echo '<p>' . esc_html__( 'Claims use the built-in claim form. Review them under Claims.', 'directoryweb' ) . '</p>';
+		echo '<p>' . directoryweb_pill( 'success', __( 'Built-in claim form', 'directoryweb' ), 'success' ) . ' ' . esc_html__( 'Claims use the built-in claim form. Review them under Claims.', 'directoryweb' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		if ( $page_id && 'publish' === get_post_status( $page_id ) ) {
-			echo '<p><a href="' . esc_url( get_permalink( $page_id ) ) . '">' . esc_html__( 'View the claim page', 'directoryweb' ) . '</a></p>';
+			echo '<p>' . directoryweb_btn( __( 'View the claim page', 'directoryweb' ), 'external-link', array( 'href' => get_permalink( $page_id ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	} else {
-		echo '<p class="description">' . esc_html__( 'Claims come from the selected Fluent Forms form.', 'directoryweb' ) . '</p>';
+		echo '<p>' . directoryweb_pill( 'info', __( 'Fluent Forms', 'directoryweb' ), 'plug' ) . ' ' . esc_html__( 'Claims come from the selected Fluent Forms form.', 'directoryweb' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '<table class="form-table">';
-	echo '<tr><th scope="row">' . esc_html__( 'Claim emails', 'directoryweb' ) . '</th><td><label><input type="checkbox" name="directoryweb_claim_mail" value="1"' . checked( $mail_on, true, false ) . '> ' . esc_html__( 'Email claimants and the site owner about new claims and decisions', 'directoryweb' ) . '</label></td></tr>';
-	echo '<tr><th scope="row"><label for="directoryweb_claim_notify_to">' . esc_html__( 'Notify', 'directoryweb' ) . '</label></th><td><input type="email" class="regular-text" name="directoryweb_claim_notify_to" id="directoryweb_claim_notify_to" value="' . esc_attr( $notify ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email' ) ) . '"><p class="description">' . esc_html__( 'Where new-claim emails go. Empty uses the site admin email.', 'directoryweb' ) . '</p></td></tr>';
+	echo '<form method="post" action="">';
+	wp_nonce_field( 'directoryweb_standalone_settings' );
+	echo '<div class="directoryweb-card">';
+	echo directoryweb_field( '', __( 'Claim emails', 'directoryweb' ), '<label class="directoryweb-check"><input type="checkbox" name="directoryweb_claim_mail" value="1"' . checked( $mail_on, true, false ) . '> ' . esc_html__( 'Email claimants and the site owner about new claims and decisions', 'directoryweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo directoryweb_field( 'directoryweb_claim_notify_to', __( 'Notify', 'directoryweb' ), '<input type="email" name="directoryweb_claim_notify_to" id="directoryweb_claim_notify_to" value="' . esc_attr( $notify ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email' ) ) . '">', __( 'Where new-claim emails go. Empty uses the site admin email.', 'directoryweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( ! empty( $all_forms ) ) {
-		echo '<tr><th scope="row"><label for="directoryweb_claim_form_id">' . esc_html__( 'Fluent Forms claim form', 'directoryweb' ) . '</label></th><td><select name="directoryweb_claim_form_id" id="directoryweb_claim_form_id"><option value="0">' . esc_html__( 'None (use the built-in form)', 'directoryweb' ) . '</option>';
+		$sel = '<select name="directoryweb_claim_form_id" id="directoryweb_claim_form_id"><option value="0">' . esc_html__( 'None (use the built-in form)', 'directoryweb' ) . '</option>';
 		foreach ( $all_forms as $id => $title ) {
-			echo '<option value="' . esc_attr( (string) $id ) . '" ' . selected( $current_claim, (int) $id, false ) . '>' . esc_html( sprintf( '#%d — %s', $id, $title ) ) . '</option>';
+			$sel .= '<option value="' . esc_attr( (string) $id ) . '" ' . selected( $current_claim, (int) $id, false ) . '>' . esc_html( sprintf( '#%d — %s', $id, $title ) ) . '</option>';
 		}
-		echo '</select></td></tr>';
+		echo directoryweb_field( 'directoryweb_claim_form_id', __( 'Fluent Forms claim form', 'directoryweb' ), $sel . '</select>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</table>';
-	echo '<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="' . esc_attr__( 'Save Changes', 'directoryweb' ) . '"></p>';
 	echo '</div>';
-	echo '</form>';
+	echo '<p class="submit">' . directoryweb_submit_btn( __( 'Save changes', 'directoryweb' ), 'save', 'primary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form></section>';
 	directoryweb_claim_status_card();
-	echo '</div>';
+	directoryweb_screen_close();
 }
 
-/** Standalone Settings: a read-only card with the live state of the claim path. */
+/** Standalone Settings: a read-only section with the live state of the claim path. */
 function directoryweb_claim_status_card(): void {
 	if ( ! function_exists( 'directoryweb_claim_diagnostics' ) ) {
 		return;
 	}
 	$d    = directoryweb_claim_diagnostics();
-	$yes  = __( 'Yes', 'directoryweb' );
-	$no   = __( 'No', 'directoryweb' );
-	$src  = fn( string $k ) => ' (' . directoryweb_claim_source_label( (string) $d['sources'][ $k ] ) . ')';
+	$yes  = directoryweb_pill( 'success', __( 'Yes', 'directoryweb' ), 'success', 'sm' );
+	$no   = directoryweb_pill( 'neutral', __( 'No', 'directoryweb' ), 'minus', 'sm' );
+	$src  = fn( string $k ) => ' <span class="directoryweb-hint">(' . esc_html( directoryweb_claim_source_label( (string) $d['sources'][ $k ] ) ) . ')</span>';
 	$rows = array(
-		__( 'Claim path', 'directoryweb' )              => 'built-in' === $d['mode'] ? __( 'Built-in form', 'directoryweb' ) : __( 'Fluent Forms', 'directoryweb' ),
+		__( 'Claim path', 'directoryweb' )              => esc_html( 'built-in' === $d['mode'] ? __( 'Built-in form', 'directoryweb' ) : __( 'Fluent Forms', 'directoryweb' ) ),
 		__( 'Fluent Forms active', 'directoryweb' )     => $d['fluent_forms'] ? $yes : $no,
 		__( 'Claim page published', 'directoryweb' )    => ( $d['page_live'] ? $yes : $no ) . $src( 'page' ),
-		__( 'Claim emails', 'directoryweb' )            => ( $d['mail_on'] ? __( 'On', 'directoryweb' ) : __( 'Off', 'directoryweb' ) ) . $src( 'mail' ),
-		__( 'New-claim emails go to', 'directoryweb' )  => $d['notify_to'] . ' (' . ( 'option' === $d['sources']['notify'] ? directoryweb_claim_source_label( 'option' ) : __( 'site admin email', 'directoryweb' ) . ', ' . directoryweb_claim_source_label( 'default' ) ) . ')',
+		__( 'Claim emails', 'directoryweb' )            => ( $d['mail_on'] ? directoryweb_pill( 'success', __( 'On', 'directoryweb' ), 'success', 'sm' ) : directoryweb_pill( 'neutral', __( 'Off', 'directoryweb' ), 'minus', 'sm' ) ) . $src( 'mail' ),
+		__( 'New-claim emails go to', 'directoryweb' )  => esc_html( $d['notify_to'] ) . ' <span class="directoryweb-hint">(' . esc_html( 'option' === $d['sources']['notify'] ? directoryweb_claim_source_label( 'option' ) : __( 'site admin email', 'directoryweb' ) . ', ' . directoryweb_claim_source_label( 'default' ) ) . ')</span>',
 		/* translators: 1: open claims per email, 2: submissions per hour. */
-		__( 'Limits', 'directoryweb' )                  => sprintf( __( '%1$d open claims per email; %2$d submissions per hour per connection', 'directoryweb' ), $d['max_open_per_email'], $d['max_sends_per_hour'] ) . $src( 'limits' ),
+		__( 'Limits', 'directoryweb' )                  => esc_html( sprintf( __( '%1$d open claims per email; %2$d submissions per hour per connection', 'directoryweb' ), $d['max_open_per_email'], $d['max_sends_per_hour'] ) ) . $src( 'limits' ),
 	);
 	foreach ( $d['counts'] as $state => $n ) {
 		/* translators: %s: claim state. */
-		$rows[ sprintf( __( 'Built-in claims: %s', 'directoryweb' ), $state ) ] = number_format_i18n( $n );
+		$rows[ sprintf( __( 'Built-in claims: %s', 'directoryweb' ), $state ) ] = esc_html( number_format_i18n( $n ) );
 	}
-	$rows[ __( 'Built-in claims: all', 'directoryweb' ) ] = number_format_i18n( $d['total'] );
-	echo '<div class="card" id="directoryweb-claim-status" style="max-width:800px; margin-top:20px; padding:20px;">';
-	echo '<h2 style="margin-top:0;">' . esc_html__( 'Claim status', 'directoryweb' ) . '</h2>';
-	echo '<table class="widefat striped" role="presentation"><tbody>';
-	foreach ( $rows as $label => $value ) {
-		echo '<tr><th scope="row" style="width:40%">' . esc_html( $label ) . '</th><td>' . esc_html( $value ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
+	$rows[ __( 'Built-in claims: all', 'directoryweb' ) ] = esc_html( number_format_i18n( $d['total'] ) );
+	echo '<section class="directoryweb-section" id="directoryweb-claim-status">';
+	echo directoryweb_h( 2, __( 'Claim status', 'directoryweb' ), 'info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo directoryweb_pairs_table( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped above.
 	echo '<p class="description">' . esc_html__( 'Read live each time this page opens. Counts are DirectoryWeb’s built-in claims only: claims submitted through Fluent Forms or another form provider are not read and not included.', 'directoryweb' ) . '</p>';
-	echo '</div>';
+	echo '</section>';
 }
 
 /** DirectoryWeb's own screens: the shared admin layout loads on them alone. */
 function directoryweb_is_own_screen(): bool {
-	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
-	$type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( $_GET['post_type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
-	return ( '' !== $page && 0 === strpos( $page, 'directoryweb' ) ) || ( function_exists( 'directoryweb_post_type' ) && '' !== $type && directoryweb_post_type() === $type && '' !== $page );
+	return '' !== directoryweb_current_screen();
 }
 add_filter(
 	'admin_body_class',
@@ -438,8 +455,52 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( directoryweb_is_own_screen() ) {
-			wp_enqueue_style( 'directoryweb-admin-ui', plugins_url( 'assets/admin.css', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION . '-ui2' );
+			wp_enqueue_style( 'directoryweb-admin-ui', plugins_url( 'assets/admin.css', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION . '-ui3' );
 			wp_enqueue_script( 'directoryweb-ui', plugins_url( 'assets/js/directoryweb-ui.js', DIRECTORYWEB_FILE ), array(), DIRECTORYWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
+);
+
+// The list of listings is WordPress's own screen: under the shared page top its title is a second-level heading, so the page has one H1.
+add_action(
+	'load-edit.php',
+	function () {
+		if ( 'listings' !== directoryweb_current_screen() ) {
+			return;
+		}
+		ob_start(
+			static function ( $html ) {
+				return (string) preg_replace( '#<h1 class="wp-heading-inline">(.*?)</h1>#s', '<h2 class="wp-heading-inline">$1</h2>', (string) $html, 1 );
+			}
+		);
+	}
+);
+
+/** The screen at admin.php?page=directoryweb-more: the other Kits plugins as rows, under the shared page top. */
+function directoryweb_more_screen(): void {
+	if ( ! function_exists( 'directoryweb_more_allowed' ) || ! directoryweb_more_allowed() ) {
+		wp_die( esc_html__( 'You are not allowed to access this page.', 'directoryweb' ), 403 );
+	}
+	directoryweb_screen_open();
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result word only; nothing is changed by reading it.
+	$done = isset( $_GET['directoryweb_more'] ) ? sanitize_key( wp_unslash( $_GET['directoryweb_more'] ) ) : '';
+	if ( 'activated' === $done || 'failed' === $done ) {
+		wp_admin_notice( esc_html( 'activated' === $done ? __( 'Activated.', 'directoryweb' ) : __( 'That did not work. Nothing was changed.', 'directoryweb' ) ), array( 'type' => 'activated' === $done ? 'success' : 'error', 'dismissible' => true ) );
+	}
+	echo directoryweb_h( 2, __( 'More from Kits', 'directoryweb' ), 'sparkles' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p>' . esc_html__( 'The other Kits plugins. Each works on its own, and they work better together.', 'directoryweb' ) . '</p>';
+	echo directoryweb_more_cards(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	directoryweb_screen_close();
+}
+// The generated More from Kits screen prints its own heading and cards; this one prints the shared components instead.
+add_action(
+	'admin_menu',
+	function () {
+		if ( function_exists( 'directoryweb_more_page' ) ) {
+			$hook = get_plugin_page_hookname( 'directoryweb-more', '' );
+			remove_all_actions( $hook );
+			add_action( $hook, 'directoryweb_more_screen' );
+		}
+	},
+	102
 );

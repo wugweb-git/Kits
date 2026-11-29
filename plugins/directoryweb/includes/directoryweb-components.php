@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Icon and text for a button, link or heading. The text is escaped here. */
-function directoryweb_label( string $icon, string $text ): string {
+function directoryweb_icon_text( string $icon, string $text ): string {
 	return directoryweb_icon( $icon ) . ' ' . esc_html( $text );
 }
 
@@ -77,7 +77,7 @@ function directoryweb_btn( string $label, string $icon, array $a = array() ): st
 }
 
 /** A submit button with an icon (replaces submit_button() on DirectoryWeb's screens). */
-function directoryweb_submit( string $label, string $icon, string $variant = '', string $name = 'submit', string $attrs = '' ): string {
+function directoryweb_submit_btn( string $label, string $icon, string $variant = '', string $name = 'submit', string $attrs = '' ): string {
 	return directoryweb_btn(
 		$label,
 		$icon,
@@ -264,7 +264,7 @@ function directoryweb_print_head( string $screen ): void {
 	echo '<div class="wrap directoryweb-shell"><header class="directoryweb-head"><h1 class="directoryweb-head__title">' . esc_html__( 'DirectoryWeb', 'directoryweb' ) . '</h1><p class="directoryweb-head__meta">' . directoryweb_head_meta( $name ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 	echo '<nav class="nav-tab-wrapper directoryweb-tabs" aria-label="' . esc_attr__( 'DirectoryWeb tabs', 'directoryweb' ) . '">';
 	foreach ( $tabs as $t ) {
-		echo '<a href="' . esc_url( (string) $t['url'] ) . '" class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . directoryweb_label( directoryweb_tab_icon( (string) $t['slug'] ), (string) $t['label'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped label.
+		echo '<a href="' . esc_url( (string) $t['url'] ) . '" class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . directoryweb_icon_text( directoryweb_tab_icon( (string) $t['slug'] ), (string) $t['label'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped label.
 	}
 	echo '</nav>';
 	if ( $setup ) {
@@ -283,14 +283,15 @@ function directoryweb_print_head( string $screen ): void {
 
 /** Start a screen's body: the output is collected until directoryweb_screen_close(), so its tables and headings can be completed. */
 function directoryweb_screen_open(): void {
-	echo '<div class="wrap directoryweb-screen">';
+	// The inner div keeps a screen's first heading from being the first child of .wrap, which WordPress sizes as a page title.
+	echo '<div class="wrap directoryweb-screen"><div class="directoryweb-body">';
 	ob_start();
 }
 
 /** End a screen's body: every table in a scroll region, every heading with its icon, every notice with its status icon. */
 function directoryweb_screen_close(): void {
 	echo directoryweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
-	echo '</div>';
+	echo '</div></div>';
 }
 
 /**

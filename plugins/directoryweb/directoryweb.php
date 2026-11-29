@@ -81,6 +81,7 @@ $directoryweb_includes = array(
 	'directoryweb-listings',
 	'directoryweb-caps',
 	'schema/csv', // listing CSV import and export through the schema
+	'directoryweb-components', // the shared screen components: header, buttons, pills, states, field rows, list toolbar (class prefix directoryweb-)
 	'directoryweb-ui',
 	'standalone-screens', // plain admin screens for Listing Types, Schema, Forms, Import / Export and Claims
 	'place-intros',

@@ -513,65 +513,67 @@ function directoryweb_claims_screen() {
 		if ( function_exists( 'directoryweb_missing_page' ) ) {
 			directoryweb_missing_page( __( 'Claims', 'directoryweb' ), 'claims' );
 		} else {
-			echo '<div class="wrap"><h1>' . esc_html__( 'Claims', 'directoryweb' ) . '</h1>';
+			echo '<div class="wrap"><h2>' . esc_html__( 'Claims', 'directoryweb' ) . '</h2>';
 			wp_admin_notice( esc_html__( 'This screen is not available right now.', 'directoryweb' ), array( 'type' => 'error' ) );
 			echo '</div>';
 		}
 		return;
 	}
-	echo '<div class="wrap">';
+	directoryweb_screen_open();
 	if ( ! directoryweb_claim_ff_id() ) {
-		echo '<h1>Claims</h1>';
-		wp_admin_notice( esc_html__( 'The Fluent Forms claim form is not set up. Choose it under DirectoryWeb → Settings, or use the built-in claim form.', 'directoryweb' ), array( 'type' => 'warning' ) );
-		echo '</div>';
+		echo directoryweb_h( 2, __( 'Claims', 'directoryweb' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo directoryweb_state( 'disconnected', __( 'The Fluent Forms claim form is not set up', 'directoryweb' ), __( 'Choose it under DirectoryWeb → Settings, or use the built-in claim form.', 'directoryweb' ), directoryweb_btn( __( 'Open Settings', 'directoryweb' ), 'settings', array( 'href' => directoryweb_ui_url( 'settings' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		directoryweb_screen_close();
 		return;
 	}
 	if ( $entry ) {
 		directoryweb_claim_review_screen( $entry );
-		echo '</div>';
+		directoryweb_screen_close();
 		return;
 	}
-	echo '<h1>Claims</h1>';
-	wp_admin_notice( esc_html( 'approved' === $done ? 'Claim approved: the ticked fields are on the listing (Undo in Plugins → SourceWeb → Enrichment review).' : 'Claim rejected.' ), array( 'type' => 'success', 'dismissible' => true ) );
-	echo '<p><a href="' . esc_url( add_query_arg( array( 'post_type' => 'directoryweb_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) ) ) . '">All claims</a></p>';
-	echo '</div>';
+	echo directoryweb_h( 2, __( 'Claims', 'directoryweb' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	wp_admin_notice( esc_html( 'approved' === $done ? __( 'Claim approved: the ticked fields are on the listing (Undo in Plugins → SourceWeb → Enrichment review).', 'directoryweb' ) : __( 'Claim rejected.', 'directoryweb' ) ), array( 'type' => 'success', 'dismissible' => true ) );
+	echo '<p>' . directoryweb_btn( __( 'All claims', 'directoryweb' ), 'list', array( 'href' => directoryweb_ui_url( 'claims' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	directoryweb_screen_close();
 }
 
 /** One claim: who sent it, the changed fields with a tick each, uploads, and Approve / Reject. */
 function directoryweb_claim_review_screen( $entry_id ) {
 	$c = directoryweb_claim_entry( $entry_id );
 	if ( ! $c ) {
-		echo '<h1>Claim</h1><p>Not found.</p>';
+		echo directoryweb_state( 'empty', __( 'Claim not found', 'directoryweb' ), __( 'It may have been removed. Go back to the list of claims.', 'directoryweb' ), directoryweb_btn( __( 'All claims', 'directoryweb' ), 'list', array( 'href' => directoryweb_ui_url( 'claims' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	$lid    = $c['listing'];
 	$status = directoryweb_claim_status( (array) $c['review'] ); // older stored keys read as the current ones
-	$back   = add_query_arg( array( 'post_type' => 'directoryweb_listing', 'page' => 'directoryweb-claims' ), admin_url( 'edit.php' ) );
-	echo '<h1>Claim: ' . esc_html( $lid ? get_the_title( $lid ) : '(no listing)' ) . ' <span class="subtitle">' . esc_html( $c['ref'] ) . '</span></h1>';
-	echo '<p><a href="' . esc_url( $back ) . '">All claims</a>' . ( $lid ? ' · <a href="' . esc_url( (string) get_edit_post_link( $lid ) ) . '">Edit listing</a> · <a href="' . esc_url( (string) get_permalink( $lid ) ) . '" target="_blank">View listing</a>' : '' ) . '</p>';
+	echo directoryweb_h( 2, sprintf( /* translators: %s: listing name. */ __( 'Claim: %s', 'directoryweb' ), $lid ? get_the_title( $lid ) : __( '(no listing)', 'directoryweb' ) ), 'shield-check' ) . '<p class="description">' . esc_html( $c['ref'] ) . ' ' . directoryweb_claim_pill( $status, ucfirst( $status ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="directoryweb-actions">' . directoryweb_btn( __( 'All claims', 'directoryweb' ), 'chevron-left', array( 'href' => directoryweb_ui_url( 'claims' ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( $lid ) {
+		echo directoryweb_btn( __( 'Edit listing', 'directoryweb' ), 'edit', array( 'href' => (string) get_edit_post_link( $lid, 'raw' ), 'size' => 'sm' ) ) . directoryweb_btn( __( 'View listing', 'directoryweb' ), 'external-link', array( 'href' => (string) get_permalink( $lid ), 'size' => 'sm', 'attrs' => ' target="_blank" rel="noopener"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
+	echo '</div>';
 	$who = array(
-		'From'                 => $c['name'] . ( '' !== $c['role'] ? ', ' . $c['role'] : '' ),
-		'Email'                => $c['email'],
-		'Phone'                => $c['phone'],
-		'Show name on listing' => $c['show'] ? 'Yes' : 'No',
-		'Anything else'        => $c['notes'],
-		'Sent'                 => mysql2date( 'j M Y, H:i', $c['sent'] ),
-		'Status'               => ucfirst( $status ),
+		__( 'From', 'directoryweb' )                 => $c['name'] . ( '' !== $c['role'] ? ', ' . $c['role'] : '' ),
+		__( 'Email', 'directoryweb' )                => $c['email'],
+		__( 'Phone', 'directoryweb' )                => $c['phone'],
+		__( 'Show name on listing', 'directoryweb' ) => $c['show'] ? __( 'Yes', 'directoryweb' ) : __( 'No', 'directoryweb' ),
+		__( 'Anything else', 'directoryweb' )        => $c['notes'],
+		__( 'Sent', 'directoryweb' )                 => mysql2date( 'j M Y, H:i', $c['sent'] ),
 	);
-	echo '<table class="form-table" role="presentation"><tbody>';
+	$pairs = array();
 	foreach ( $who as $k => $v ) {
-		echo '<tr><th scope="row">' . esc_html( $k ) . '</th><td>' . nl2br( esc_html( '' !== (string) $v ? (string) $v : '—' ) ) . '</td></tr>';
+		$pairs[ $k ] = nl2br( esc_html( '' !== (string) $v ? (string) $v : '—' ) );
 	}
-	$proofs = $c['proofs'] ? $c['proofs'] : ( '' !== $c['proof'] ? array( $c['proof'] ) : array() );
-	echo '<tr><th scope="row">Proof</th><td>' . wp_kses( $proofs ? implode( '<br>', array_map( fn( $u, $i ) => '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener">Open document ' . ( $i + 1 ) . '</a>', $proofs, array_keys( $proofs ) ) ) : '—', array( 'a' => array( 'href' => true, 'target' => true, 'rel' => true ), 'br' => array() ) ) . '</td></tr>';
+	$proofs                          = $c['proofs'] ? $c['proofs'] : ( '' !== $c['proof'] ? array( $c['proof'] ) : array() );
+	$pairs[ __( 'Proof', 'directoryweb' ) ] = $proofs ? implode( '<br>', array_map( fn( $u, $i ) => '<a href="' . esc_url( $u ) . '" target="_blank" rel="noopener">' . esc_html( sprintf( /* translators: %d: number. */ __( 'Open document %d', 'directoryweb' ), $i + 1 ) ) . '</a>', $proofs, array_keys( $proofs ) ) ) : '—';
 	if ( $c['problems'] ) {
-		echo '<tr><th scope="row">Files not accepted</th><td>' . implode( '<br>', array_map( 'esc_html', $c['problems'] ) ) . '</td></tr>';
+		$pairs[ __( 'Files not accepted', 'directoryweb' ) ] = implode( '<br>', array_map( 'esc_html', $c['problems'] ) );
 	}
-	echo '</tbody></table>';
+	echo directoryweb_pairs_table( $pairs ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped above.
 
 	$changes = directoryweb_claim_changes( $c );
 	$pending = 'pending' === $status && $lid;
-	echo '<h2>Changes</h2>';
+	echo directoryweb_h( 3, __( 'Changes', 'directoryweb' ), 'edit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'directoryweb_claim_ff_decide_' . $c['id'] );
 	echo '<input type="hidden" name="action" value="directoryweb_claim_ff_decide"><input type="hidden" name="entry" value="' . (int) $c['id'] . '">';
@@ -581,38 +583,39 @@ function directoryweb_claim_review_screen( $entry_id ) {
 		$hand   = 'l_hours' === $key; // entered by hand in the listing's Opening hours
 		$bad    = 'phones' === $key && array_filter( explode( "\n", (string) $ch[2] ), fn( $l ) => '' !== trim( $l ) && ! directoryweb_claim_phone_ok( explode( '|', $l )[0] ) );
 		$rows[] = array(
-			'cb'    => $pending && ! $hand ? '<input type="checkbox" name="fields[]" value="' . esc_attr( $key ) . '"' . ( $bad ? '' : ' checked' ) . '>' : '',
-			'field' => esc_html( $ch[0] ) . ( $hand ? '<br><span class="description">Enter by hand in the listing\'s Opening hours.</span>' : '' ) . ( $bad ? '<br><span class="description">A line is not a phone number: approving keeps the list as it is.</span>' : '' ),
+			'cb'    => $pending && ! $hand ? '<input type="checkbox" name="fields[]" value="' . esc_attr( $key ) . '"' . ( $bad ? '' : ' checked' ) . ' aria-label="' . esc_attr( $ch[0] ) . '">' : '',
+			'field' => esc_html( $ch[0] ) . ( $hand ? '<br><span class="description">' . esc_html__( 'Enter by hand in the listing\'s Opening hours.', 'directoryweb' ) . '</span>' : '' ) . ( $bad ? '<br><span class="description">' . esc_html__( 'A line is not a phone number: approving keeps the list as it is.', 'directoryweb' ) . '</span>' : '' ),
 			'now'   => nl2br( esc_html( '' !== $ch[1] ? $ch[1] : '—' ) ),
-			'new'   => nl2br( esc_html( '' !== $ch[2] ? $ch[2] : '(remove)' ) ),
+			'new'   => nl2br( esc_html( '' !== $ch[2] ? $ch[2] : __( '(remove)', 'directoryweb' ) ) ),
 		);
 	}
 	if ( '' !== $c['logo'] ) {
 		$rows[] = array(
-			'cb'    => $pending ? '<input type="checkbox" name="fields[]" value="logo" checked>' : '',
-			'field' => 'Logo',
+			'cb'    => $pending ? '<input type="checkbox" name="fields[]" value="logo" checked aria-label="' . esc_attr__( 'Logo', 'directoryweb' ) . '">' : '',
+			'field' => esc_html__( 'Logo', 'directoryweb' ),
 			'now'   => $lid && has_post_thumbnail( $lid ) ? get_the_post_thumbnail( $lid, array( 80, 80 ) ) : '—',
-			'new'   => '<img src="' . esc_url( $file( $c['logo'] ) ) . '" alt="" width="80" height="80" style="object-fit:contain">',
+			'new'   => '<img src="' . esc_url( $file( $c['logo'] ) ) . '" alt="" width="80" height="80" class="directoryweb-thumb">',
 		);
 	}
 	if ( $c['photos'] ) {
 		$rows[] = array(
-			'cb'    => $pending ? '<input type="checkbox" name="fields[]" value="photos" checked>' : '',
-			'field' => 'Photos (added before the current ones, 6 at most)',
-			'now'   => esc_html( (string) count( array_filter( explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) ) . ' now' ),
-			'new'   => implode( ' ', array_map( fn( $f ) => '<img src="' . esc_url( $file( $f ) ) . '" alt="" width="80" height="80" style="object-fit:cover">', $c['photos'] ) ),
+			'cb'    => $pending ? '<input type="checkbox" name="fields[]" value="photos" checked aria-label="' . esc_attr__( 'Photos', 'directoryweb' ) . '">' : '',
+			'field' => esc_html__( 'Photos (added before the current ones, 6 at most)', 'directoryweb' ),
+			/* translators: %d: number of photos. */
+			'now'   => esc_html( sprintf( __( '%d now', 'directoryweb' ), count( array_filter( explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) ) ) ),
+			'new'   => implode( ' ', array_map( fn( $f ) => '<img src="' . esc_url( $file( $f ) ) . '" alt="" width="80" height="80" class="directoryweb-thumb">', $c['photos'] ) ),
 		);
 	}
-	directoryweb_simple_table( 'directoryweb-claim-changes', array( 'cb' => '<span class="screen-reader-text">Approve</span>', 'field' => 'Field', 'now' => 'Now', 'new' => 'Proposed' ), $rows, array( 'primary' => 'field', 'empty' => 'Nothing differs from the listing.' ) );
+	if ( ! $rows ) {
+		echo directoryweb_state( 'empty', __( 'Nothing differs from the listing', 'directoryweb' ), __( 'This claim proposes no change to the listing.', 'directoryweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} else {
+		directoryweb_simple_table( 'directoryweb-claim-changes', array( 'cb' => '<span class="screen-reader-text">' . esc_html__( 'Approve', 'directoryweb' ) . '</span>', 'field' => esc_html__( 'Field', 'directoryweb' ), 'now' => esc_html__( 'Now', 'directoryweb' ), 'new' => esc_html__( 'Proposed', 'directoryweb' ) ), $rows, array( 'primary' => 'field', 'empty' => __( 'Nothing differs from the listing.', 'directoryweb' ) ) );
+	}
 	if ( $pending ) {
-		echo '<p class="description">Approve writes the ticked fields to the listing (source "Claimed by organisation", today) and marks it claimed. Each field can be undone in Plugins → SourceWeb → Enrichment review.</p>';
-		echo '<p>';
-		submit_button( 'Approve ticked fields', 'primary', 'do_approve', false );
-		echo ' ';
-		submit_button( 'Reject', 'secondary', 'do_reject', false );
-		echo '</p>';
+		echo '<p class="description">' . esc_html__( 'Approve writes the ticked fields to the listing (source "Claimed by organisation", today) and marks it claimed. Each field can be undone in Plugins → SourceWeb → Enrichment review.', 'directoryweb' ) . '</p>';
+		echo '<p class="submit">' . directoryweb_submit_btn( __( 'Approve ticked fields', 'directoryweb' ), 'check', 'primary', 'do_approve' ) . directoryweb_submit_btn( __( 'Reject', 'directoryweb' ), 'x', 'danger', 'do_reject' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} elseif ( ! empty( $c['review']['fields'] ) ) {
-		echo '<p>Approved fields: ' . esc_html( implode( ', ', (array) $c['review']['fields'] ) ) . '.</p>';
+		echo '<p>' . esc_html( sprintf( /* translators: %s: field names. */ __( 'Approved fields: %s.', 'directoryweb' ), implode( ', ', (array) $c['review']['fields'] ) ) ) . '</p>';
 	}
 	echo '</form>';
 }

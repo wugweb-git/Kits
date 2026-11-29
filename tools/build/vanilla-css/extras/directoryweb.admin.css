@@ -1,3 +1,2 @@
-/* DirectoryWeb has ten tabs: a little tighter than the base. */
-body.pw-ui .nav-tab-wrapper { gap: 0 14px; }
-body.pw-ui .nav-tab-wrapper .nav-tab { font-size: var(--pw-fs-s); }
+/* DirectoryWeb: classes printed on its screens (see the layout file). */
+body.pw-ui .directoryweb-fields-group { margin: 0 0 var(--directoryweb-space-4); }

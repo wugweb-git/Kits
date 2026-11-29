@@ -462,6 +462,7 @@ function directoryweb_rest_claims( WP_REST_Request $request ) {
 	$types = directoryweb_listing_type_slugs();
 	foreach ( $light as &$r ) {
 		$lid                = 'directoryweb_listing' === get_post_type( $r['listing'] ) ? (int) $r['listing'] : 0;
+		$r['claim_state']   = (string) ( $r['state'] ?? '' ); // a built-in claim's own state: 'state' below is the listing's place code
 		$r['listing']       = $lid;
 		$r['listing_title'] = $lid ? html_entity_decode( get_the_title( $lid ), ENT_QUOTES, 'UTF-8' ) : '';
 		$r['state']         = $lid ? (int) get_post_meta( $lid, 'directoryweb_state_code', true ) : 0;
@@ -567,7 +568,7 @@ function directoryweb_claim_row( array $r ): array {
 		'phone'      => (string) $r['phone'],
 		'changes'    => $changes,
 		'status'     => $r['status'],
-		'statusText' => directoryweb_status_text( ! empty( $r['native'] ) ? (string) $r['state'] : $r['status'] ),
+		'statusText' => directoryweb_status_text( ! empty( $r['native'] ) ? (string) ( $r['claim_state'] ?? $r['state'] ) : $r['status'] ),
 		'sent'       => (string) $r['sent'],
 		'sentText'   => mysql2date( 'j M Y', (string) $r['sent'] ),
 		'decidedBy'  => $u ? (string) $u->display_name : '',

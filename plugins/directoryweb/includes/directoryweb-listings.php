@@ -469,7 +469,8 @@ function directoryweb_listings_page(): void {
 		wp_safe_redirect( admin_url( 'edit.php?post_type=directoryweb_listing' ) );
 		exit;
 	}
-	echo '<div class="wrap"><h1>' . esc_html__( 'Directory listings', 'directoryweb' ) . '</h1>';
-	echo '<p><a class="button button-primary" href="' . esc_url( admin_url( 'edit.php?post_type=directoryweb_listing' ) ) . '">' . esc_html__( 'Open All Listings', 'directoryweb' ) . '</a></p>';
-	echo '</div>';
+	directoryweb_screen_open();
+	echo directoryweb_h( 2, __( 'Directory listings', 'directoryweb' ), 'list' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p>' . directoryweb_btn( __( 'Open all listings', 'directoryweb' ), 'list', array( 'href' => admin_url( 'edit.php?post_type=directoryweb_listing' ), 'variant' => 'primary' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	directoryweb_screen_close();
 }

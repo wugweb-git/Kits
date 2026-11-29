@@ -16,8 +16,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 function directoryweb_register_listing_type(): void {
 	$args = array(
 		'labels'       => array(
-			'name'          => __( 'Listings', 'directoryweb' ),
-			'singular_name' => __( 'Listing', 'directoryweb' ),
+			'name'               => __( 'Listings', 'directoryweb' ),
+			'singular_name'      => __( 'Listing', 'directoryweb' ),
+			'add_new'            => __( 'Add listing', 'directoryweb' ),
+			'add_new_item'       => __( 'Add listing', 'directoryweb' ),
+			'edit_item'          => __( 'Edit listing', 'directoryweb' ),
+			'new_item'           => __( 'New listing', 'directoryweb' ),
+			'view_item'          => __( 'View listing', 'directoryweb' ),
+			'search_items'       => __( 'Search listings', 'directoryweb' ),
+			'not_found'          => __( 'No listings found.', 'directoryweb' ),
+			'not_found_in_trash' => __( 'No listings in the trash.', 'directoryweb' ),
+			'all_items'          => __( 'All listings', 'directoryweb' ),
+			'items_list'         => __( 'Listings list', 'directoryweb' ),
+			'filter_items_list'  => __( 'Filter listings list', 'directoryweb' ),
+			'items_list_navigation' => __( 'Listings list navigation', 'directoryweb' ),
 		),
 		'public'       => true,
 		'show_in_rest' => true,
