@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function directoryweb_register_status_block() {
     register_block_type( 'directoryweb/status', array(
         'attributes' => array(),
+        'title'           => 'Listing status',
+        'supports'        => array( 'autoRegister' => true ), // shown in the editor without its own script (WordPress 6.8+)
         'render_callback' => 'directoryweb_status_block_render',
     ) );
 }

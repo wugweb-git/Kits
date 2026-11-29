@@ -23,6 +23,8 @@ function directoryweb_register_people_block() {
                 'default' => '',
             ),
         ),
+        'title'           => 'People',
+        'supports'        => array( 'autoRegister' => true ), // shown in the editor without its own script (WordPress 6.8+)
         'render_callback' => 'directoryweb_people_render',
     ) );
 }
