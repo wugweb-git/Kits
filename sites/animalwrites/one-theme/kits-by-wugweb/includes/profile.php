@@ -760,6 +760,19 @@ add_action(
 		if ( $q->get( 'kits_keep_profiles' ) || 'profile' === $q->get( 'tag' ) || in_array( 'profile', (array) $q->get( 'tag_slug__in' ), true ) ) {
 			return;
 		}
+		$ptag = get_term_by( 'slug', 'profile', 'post_tag' );
+		$ptyp = taxonomy_exists( 'kits_content_type' ) ? get_term_by( 'slug', 'profile', 'kits_content_type' ) : false;
+		foreach ( (array) $q->get( 'tax_query' ) as $clause ) { // a query that asks for profiles (the people row, a Query Loop on the tag or the type) keeps them
+			if ( is_array( $clause ) && isset( $clause['taxonomy'] ) && ( 'NOT IN' !== ( $clause['operator'] ?? 'IN' ) ) ) {
+				$want = array_map( 'strval', (array) ( $clause['terms'] ?? array() ) );
+				if ( ( $ptag && 'post_tag' === $clause['taxonomy'] && ( in_array( (string) $ptag->term_id, $want, true ) || in_array( 'profile', $want, true ) ) ) || ( $ptyp && 'kits_content_type' === $clause['taxonomy'] && ( in_array( (string) $ptyp->term_id, $want, true ) || in_array( 'profile', $want, true ) ) ) ) {
+					return;
+				}
+			}
+		}
+		if ( $ptag && ( in_array( $ptag->term_id, array_map( 'intval', (array) $q->get( 'tag__in' ) ), true ) || (int) $q->get( 'tag_id' ) === (int) $ptag->term_id ) ) {
+			return;
+		}
 		$types = (array) $q->get( 'post_type' );
 		$types = array_filter( $types );
 		if ( $types && ! in_array( 'post', $types, true ) && ! in_array( 'any', $types, true ) ) {

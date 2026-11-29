@@ -80,3 +80,8 @@
 /* Group blocks add a gap between their children; the bento sets its own spacing. */
 .aw-bento.is-layout-flow > *, .aw-bento-tile.is-layout-flow > *, .aw-bento-head.is-layout-flow > *, .aw-bento-ico.is-layout-flow > * { margin-block-start: 0; }
 .aw-bento-tile .wp-block-heading { margin-block: 0; }
+
+/* People row tiles made of core blocks: headings and links take the tile's own colour (the dark tile reads light) */
+.kit-pb :is(h3, h3 a) { color: inherit; text-decoration: none; }
+.kit-pb--ink :is(h3, h3 a, p) { color: var(--kit-color-on-ink); }
+main .kit-pb--ink :is(h2, h3, h4) a { color: var(--kit-color-on-ink) !important; }
