@@ -28,15 +28,163 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:group --></div>
 <!-- /wp:group -->
 
-<!-- wp:html {"metadata":{"name":"Help bento"}} -->
-<div class="aw-bento" role="group" aria-labelledby="aw-help-h">
-<div class="aw-bento-tile aw-bento--sos"><p class="aw-bento-eyebrow"><span class="kit-ico kit-ico--siren" aria-hidden="true"></span>Emergency</p><h3 class="aw-bento-num"><a href="tel:112" aria-label="Call 112, emergency">112</a></h3><p>Danger right now. Police, fire and ambulance, free.</p><span class="aw-bento-cta" aria-hidden="true"><span class="kit-ico kit-ico--phone-call"></span>Call 112</span></div>
-<div class="aw-bento-tile aw-bento--injured"><span class="aw-bento-ico aw-bento-ico--accent" aria-hidden="true"><span class="kit-ico kit-ico--paw"></span></span><h3><a href="/resources/found-an-injured-animal-what-to-do/">Found an injured animal?</a></h3><p>Keep it safe and calm. What to do, step by step.</p></div>
-<div class="aw-bento-tile aw-bento--vet1962"><div class="aw-bento-head"><span class="aw-bento-ico aw-bento-ico--accent" aria-hidden="true"><span class="kit-ico kit-ico--ambulance"></span></span><p class="aw-bento-eyebrow">Mobile vet</p></div><h3 class="aw-bento-num"><a href="tel:1962" aria-label="Call 1962, mobile vet">1962</a></h3><p>A vet at your door, in most states.</p></div>
-<div class="aw-bento-tile aw-bento--awbi"><div class="aw-bento-head"><span class="aw-bento-ico" aria-hidden="true"><span class="kit-ico kit-ico--file-warning"></span></span><p class="aw-bento-eyebrow">Cruelty complaints</p></div><h3 class="aw-bento-num"><a href="tel:01292555700" aria-label="Call 0129-2555700, Animal Welfare Board of India, cruelty complaints">0129-2555700</a></h3><p>Animal Welfare Board of India, office hours.</p></div>
-<div class="aw-bento-tile aw-bento--cruelty"><span class="aw-bento-ico aw-bento-ico--accent" aria-hidden="true"><span class="kit-ico kit-ico--alert-fill"></span></span><h3><a href="/resources/how-to-report-animal-cruelty/">Report cruelty</a></h3><p>Where to complain, and how to record evidence.</p></div>
-<div class="aw-bento-tile aw-bento--vets"><span class="aw-bento-ico" aria-hidden="true"><span class="kit-ico kit-ico--hospital"></span></span><h3><a href="/directory/?tag=veterinary">Find a vet</a></h3><p>Government vet hospitals and mobile units.</p></div>
-<div class="aw-bento-tile aw-bento--orgs"><span class="aw-bento-ico" aria-hidden="true"><span class="kit-ico kit-ico--map-pin-house"></span></span><h3><a href="/directory/">Find an organisation</a></h3><p>Welfare groups, gaushalas and ABC centres.</p></div>
+<!-- wp:group {"className":"aw-bento","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento">
+<!-- wp:group {"className":"aw-bento-tile aw-bento--sos","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--sos">
+<!-- wp:paragraph {"className":"aw-bento-eyebrow"} -->
+<p class="aw-bento-eyebrow">Emergency</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
+<h3 class="wp-block-heading aw-bento-num"><a href="tel:112" aria-label="Call 112, emergency">112</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Danger right now. Police, fire and ambulance, free.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph {"className":"aw-bento-cta"} -->
+<p class="aw-bento-cta">Call 112</p>
+<!-- /wp:paragraph -->
 </div>
-<!-- /wp:html --></section>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"aw-bento-tile aw-bento--injured","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--injured">
+<!-- wp:group {"className":"aw-bento-ico aw-bento-ico--accent","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-ico aw-bento-ico--accent">
+<!-- wp:paragraph {"className":"kit-ico kit-ico--paw"} -->
+<p class="kit-ico kit-ico--paw"></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/resources/found-an-injured-animal-what-to-do/">Found an injured animal?</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep it safe and calm. What to do, step by step.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"aw-bento-tile aw-bento--vet1962","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--vet1962">
+<!-- wp:group {"className":"aw-bento-head","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-head">
+<!-- wp:group {"className":"aw-bento-ico aw-bento-ico--accent","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-ico aw-bento-ico--accent">
+<!-- wp:paragraph {"className":"kit-ico kit-ico--ambulance"} -->
+<p class="kit-ico kit-ico--ambulance"></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph {"className":"aw-bento-eyebrow"} -->
+<p class="aw-bento-eyebrow">Mobile vet</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
+<h3 class="wp-block-heading aw-bento-num"><a href="tel:1962" aria-label="Call 1962, mobile vet">1962</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A vet at your door, in most states.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"aw-bento-tile aw-bento--awbi","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--awbi">
+<!-- wp:group {"className":"aw-bento-head","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-head">
+<!-- wp:group {"className":"aw-bento-ico","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-ico">
+<!-- wp:paragraph {"className":"kit-ico kit-ico--file-warning"} -->
+<p class="kit-ico kit-ico--file-warning"></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:paragraph {"className":"aw-bento-eyebrow"} -->
+<p class="aw-bento-eyebrow">Cruelty complaints</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
+<h3 class="wp-block-heading aw-bento-num"><a href="tel:01292555700" aria-label="Call 0129-2555700, Animal Welfare Board of India, cruelty complaints">0129-2555700</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Animal Welfare Board of India, office hours.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"aw-bento-tile aw-bento--cruelty","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--cruelty">
+<!-- wp:group {"className":"aw-bento-ico aw-bento-ico--accent","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-ico aw-bento-ico--accent">
+<!-- wp:paragraph {"className":"kit-ico kit-ico--alert-fill"} -->
+<p class="kit-ico kit-ico--alert-fill"></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/resources/how-to-report-animal-cruelty/">Report cruelty</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Where to complain, and how to record evidence.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"aw-bento-tile aw-bento--vets","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--vets">
+<!-- wp:group {"className":"aw-bento-ico","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-ico">
+<!-- wp:paragraph {"className":"kit-ico kit-ico--hospital"} -->
+<p class="kit-ico kit-ico--hospital"></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/directory/?tag=veterinary">Find a vet</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Government vet hospitals and mobile units.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"aw-bento-tile aw-bento--orgs","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-tile aw-bento--orgs">
+<!-- wp:group {"className":"aw-bento-ico","layout":{"type":"default"}} -->
+<div class="wp-block-group aw-bento-ico">
+<!-- wp:paragraph {"className":"kit-ico kit-ico--map-pin-house"} -->
+<p class="kit-ico kit-ico--map-pin-house"></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/directory/">Find an organisation</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Welfare groups, gaushalas and ABC centres.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group --></section>
 <!-- /wp:group -->
