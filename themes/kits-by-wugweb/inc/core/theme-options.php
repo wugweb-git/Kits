@@ -272,12 +272,3 @@ add_action(
 	20
 );
 
-// The settings file carries Theme Options.
-add_filter(
-	'kits_settings_transfer_options',
-	function ( $names ) {
-		$names   = (array) $names;
-		$names[] = 'kits_theme_options';
-		return array_values( array_unique( $names ) );
-	}
-);

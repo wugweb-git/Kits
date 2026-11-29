@@ -2303,8 +2303,7 @@
 			"reads": [
 				"option:aw_si_seeded",
 				"option:aw_si_off",
-				"option:insightweb_keys",
-				"option:aw_keys"
+				"option:insightweb_keys"
 			],
 			"limits": "Key values are never shown.",
 			"decision": "",
@@ -2407,26 +2406,6 @@
 			"limits": "",
 			"decision": "",
 			"notes": "Stores nothing."
-		},
-		"ap-core-keys": {
-			"title": "Keys",
-			"source": "Animal Writes core",
-			"plugin": "Animal Writes core",
-			"purpose": "Service keys",
-			"file": "retired 19 Nov 2026: each plugin keeps its own keys (insightweb/includes/insightweb-keys.php); the Kits → Keys screen is gone",
-			"screen": "admin",
-			"page": "Animal Writes: Keys",
-			"types": [
-				"aw-keys"
-			],
-			"runtime": "map-only",
-			"kind": "form",
-			"reads": [
-				"option:aw_keys"
-			],
-			"limits": "wp-config.php constants win; values are never shown; AI keys are not here.",
-			"decision": "",
-			"notes": "Saves changed keys in option aw_keys."
 		},
 		"ap-core-edit-screens": {
 			"title": "Boxes on edit screens",

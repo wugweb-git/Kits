@@ -208,20 +208,6 @@ if ( ! function_exists( 'aw_district_helplines_row' ) ) {
 	}
 }
 
-if ( ! function_exists( 'aw_edit_screen_boxes' ) ) {
-	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
-	function aw_edit_screen_boxes( ...$args ) {
-		return function_exists( 'kits_edit_screen_boxes' ) ? kits_edit_screen_boxes( ...$args ) : null;
-	}
-}
-
-if ( ! function_exists( 'aw_edit_screen_map' ) ) {
-	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
-	function aw_edit_screen_map( ...$args ) {
-		return function_exists( 'kits_edit_screen_map' ) ? kits_edit_screen_map( ...$args ) : null;
-	}
-}
-
 if ( ! function_exists( 'aw_enrich_field_rules' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
 	function aw_enrich_field_rules( ...$args ) {
@@ -233,13 +219,6 @@ if ( ! function_exists( 'aw_enrich_sources' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
 	function aw_enrich_sources( ...$args ) {
 		return function_exists( 'sourceweb_enrich_sources' ) ? sourceweb_enrich_sources( ...$args ) : null;
-	}
-}
-
-if ( ! function_exists( 'aw_error_count_daily' ) ) {
-	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
-	function aw_error_count_daily( ...$args ) {
-		return function_exists( 'kits_error_count_daily' ) ? kits_error_count_daily( ...$args ) : null;
 	}
 }
 

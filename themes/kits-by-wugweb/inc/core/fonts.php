@@ -43,12 +43,10 @@ function kits_inter_hooks_on(): bool {
 }
 
 /*
- * Added at setup_theme (after every plugin, before the theme's functions.php), the place a child theme's hooks have, so
- * they keep the order the child theme gave them among other hooks of the same priority. Priority 11 is after the
- * Customizer's own setup_theme (10).
+ * Added at after_setup_theme (this file moved from Kits Core to the theme, where setup_theme has already run).
  */
 add_action(
-	'setup_theme',
+	'after_setup_theme',
 	function () {
 		add_action(
 			'wp_head',
@@ -65,7 +63,7 @@ add_action(
 					echo '<link rel="preload" href="' . esc_url( $font ) . '" as="font" type="font/woff2" crossorigin' . ( 'all' === $mode ? '' : ' media="(min-width: 1200px)"' ) . '>' . "\n";
 				}
 				// The fallback face, printed with the page's styles (wp_print_styles, wp_head at 8: this runs at 2).
-				wp_register_style( 'kits-inter-fallback', false, array(), KITS_CORE_LOADED ); // No file: the rule below only.
+				wp_register_style( 'kits-inter-fallback', false, array(), wp_get_theme( get_template() )->get( 'Version' ) ); // No file: the rule below only.
 				wp_enqueue_style( 'kits-inter-fallback' );
 				wp_add_inline_style( 'kits-inter-fallback', '@font-face{font-family:"Inter Fallback";src:local("Arial"),local("ArialMT");size-adjust:107.48%;ascent-override:90.14%;descent-override:22.44%;line-gap-override:0%;unicode-range:U+0000,U+0020-007E,U+00A0-00AC,U+00AE-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+FEFF}' );
 			},

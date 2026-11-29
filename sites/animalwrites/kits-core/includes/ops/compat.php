@@ -15,49 +15,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals -- the older names, kept for their callers.
 
-if ( ! function_exists( 'aw_dispatch_workflow' ) ) {
-	/**
-	 * Older name of kits_dispatch_workflow().
-	 *
-	 * @param string $file   Workflow file.
-	 * @param array  $inputs Inputs.
-	 * @return true|WP_Error
-	 */
-	function aw_dispatch_workflow( $file, $inputs = array() ) {
-		return kits_dispatch_workflow( $file, $inputs );
-	}
-}
-
-if ( ! function_exists( 'aw_cron_last' ) ) {
-	/** Older name of kits_cron_last(). */
-	function aw_cron_last() {
-		return kits_cron_last();
-	}
-}
-
-if ( ! function_exists( 'aw_cron_span' ) ) {
-	/**
-	 * Older name of kits_cron_span().
-	 *
-	 * @param int $s Seconds.
-	 */
-	function aw_cron_span( $s ) {
-		return kits_cron_span( $s );
-	}
-}
-
-if ( ! function_exists( 'aw_keep_modified' ) ) {
-	/**
-	 * Older name of kits_keep_modified().
-	 *
-	 * @param callable $save The save.
-	 * @return mixed
-	 */
-	function aw_keep_modified( callable $save ) {
-		return kits_keep_modified( $save );
-	}
-}
-
 if ( ! function_exists( 'aw_retention_state' ) ) {
 	/**
 	 * Older name of kits_retention_state().

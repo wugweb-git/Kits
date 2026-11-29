@@ -32,7 +32,6 @@ function check( $what, $ok ) {
 // Allowed exceptions, each with its reason: field names stored in existing Fluent Forms claim forms (KITS_FF_DATES). (The Library "Dated" and campaign Metrics edit fields, which named
 // aw_legal, moved to the site layer in 1.4.1: no exception for them any more.)
 $allowed = array(
-	'includes/forms/fluentforms.php' => array( 'l_awbi_' ),
 );
 
 $words = '/animal|awbi|darpan|aw_news|aw_press|aw_opportunity|aw_campaign_link|aw_campaign_metrics|aw_legal|animalwrites|aw1-im/i';
@@ -116,7 +115,6 @@ foreach ( array(
 
 // Every include file is required by kits-core.php (directly or through its lists), so none is orphaned or missing.
 $main = (string) file_get_contents( $root . 'kits-core.php' );
-$main .= (string) file_get_contents( $root . 'includes/admin-shell.php' );
 $missing = array();
 foreach ( glob( $root . 'includes/*.php' ) as $f ) {
 	$base = basename( $f, '.php' );

@@ -10,11 +10,11 @@
  *   kits_theme_options, kits_page_defaults, kits_settings_backup, kits_settings_backup_defaults, kits_altcha_key,
  *   kits_ga4_via_gtm, kits_preview_devices, kits_preview_ips, kits_preview_links, kits_spot_map, kits_presets_enabled,
  *   kits_presets_rewrite, kits_presets_consent, kits_core_joined,
- *   kits_daily_backup (the daily backup's switch) and aw_backup_last (its last run, backups.php), aw_error_pages (the error pages' state, error-pages.php),
+ *   kits_daily_backup (the daily backup's switch) and aw_backup_last (its last run, backups.php), aw_error_pages (left by the removed error pages),
  *   kits_cli_commands (the Help commands list, cli-commands.php),
- *   the site operations (includes/ops/): aw_cdn_ttl, aw_cdn_ttl_long,
+ *   left by the removed site operations (ops jobs, removed 29 Nov 2026): aw_cdn_ttl, aw_cdn_ttl_long,
  *   aw_cron_runs, aw_deployed_head, aw_dispatch_log, aw_error_count, aw_site_check_last,
- *   the media records: aw_media_merge_log, aw_media_merge_data_*, aw_media_webp_log; kits_delete_data_on_uninstall.
+ *   left by the removed media tools: aw_media_merge_log, aw_media_merge_data_*, aw_media_webp_log; kits_delete_data_on_uninstall.
  * The used ALTCHA answers (option rows kits_altcha_used_*, 1.4.1), deleted by prefix.
  * Transients (they expire anyway): kits_preview_link_*, kits_thanks_*, kits_transfer_result_*, kits_altcha_*, kits_dl_*,
  *   aw_error_count_mailed, aw_error_pages_checked, and the site transient kits_update_release.
@@ -121,7 +121,7 @@ global $wpdb;
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'aw_media_merge_data_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall: the merge tool's per-group records, once.
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'kits_altcha_used_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall: used ALTCHA challenges, once.
 delete_transient( 'kits_brand_theme_data' );
-delete_transient( 'aw_error_count_mailed' ); // includes/ops/error-count.php.
+delete_transient( 'aw_error_count_mailed' ); // left by the removed error count.
 foreach ( array( 'kits_preview_link_', 'kits_thanks_', 'kits_transfer_result_', 'kits_altcha_', 'kits_dl_' ) as $kits_prefix ) {
 	foreach ( array( '_transient_', '_transient_timeout_' ) as $kits_kind ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( $kits_kind . $kits_prefix ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- uninstall: transients by prefix, once.
@@ -134,9 +134,9 @@ delete_site_transient( 'kits_registry' );
 do_action( 'kits_core_uninstall_data' ); // a site layer deletes its own tables and transients here.
 
 wp_unschedule_hook( 'kits_spot_map_daily' );
-wp_unschedule_hook( 'aw_error_count_daily' ); // includes/ops/error-count.php.
-wp_unschedule_hook( 'aw_site_check_deploy' ); // includes/ops/site-check.php.
+wp_unschedule_hook( 'aw_error_count_daily' ); // left by the removed error count.
+wp_unschedule_hook( 'aw_site_check_deploy' ); // left by the removed site check.
 wp_unschedule_hook( 'aw_daily_backup' ); // the daily backup (backups.php); the backup files in ~/backups stay.
-delete_transient( 'aw_error_pages_checked' ); // error-pages.php; the drop-ins in wp-content stay.
+delete_transient( 'aw_error_pages_checked' ); // left by the removed error pages; the drop-ins in wp-content stay.
 
 delete_option( 'kits_delete_data_on_uninstall' ); // Last, so a run that stops half-way can be repeated.

@@ -32,7 +32,7 @@ function kits_preset_scf_group_key( string $id ): string {
  * @param string $id Preset id.
  */
 function kits_preset_scf_folder( string $id ): string {
-	$dir = KITS_CORE_DIR . 'acf-json/' . sanitize_key( $id );
+	$dir = get_theme_file_path( 'acf-json/' . sanitize_key( $id ) );
 	return is_readable( $dir . '/' . kits_preset_scf_group_key( $id ) . '.json' ) ? $dir : '';
 }
 

@@ -4,8 +4,7 @@
  *
  * Everything Kits Core used to carry for the Animal Writes site only: the campaign letters and campaign form, the
  * volunteer and report forms and their pages, the campaign link taxonomy, the taxonomy rename tool, the thumbnail and
- * category picture code, the media reuse tool, opportunity retention, the older aw_ function names, the Animal Writes error
- * pages, and the filters that give Kits Core's generic features Animal Writes' values. Code moved here unchanged; option names,
+ * category picture code, the media reuse tool, opportunity retention, the older aw_ function names, and the filters that give Kits Core's generic features Animal Writes' values. Code moved here unchanged; option names,
  * meta keys, hooks, routes and slugs are the same as before.
  *
  * This folder is NOT part of the Kits Core plugin zip. Deploy it next to Kits Core 1.4.0 and load it as a must-use
@@ -41,6 +40,11 @@ function animalwrites_kits_core_site_load(): void {
 	require_once $dir . 'aw-names.php'; // the earlier aw_* names for the theme and layers; the plugins no longer define them
 	// The same order Kits Core loaded them in before 1.4.0.
 	foreach ( array(
+		'forms/form-kit.php', // the form component moved here from Kits Core (29 Nov 2026)
+		'forms/forms.php',
+		'forms/altcha.php',
+		'forms/private-dir.php',
+		'forms/fluentforms.php',
 		'taxonomy-rename.php',
 		'category-images.php',
 		'thumbs.php',
@@ -55,7 +59,6 @@ function animalwrites_kits_core_site_load(): void {
 		'campaign-letters.php',
 		'ops/retention.php',
 		'ops/compat.php',
-		'compat-backups-error-pages.php',
 		'site-filters.php',
 	) as $file ) {
 		require_once $dir . $file;

@@ -11,6 +11,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Enqueues the forms script (multi-step forms, the ALTCHA widget loader), deferred in the footer. */
+function kits_forms_use_script(): void {
+	$path = ANIMALWRITES_KITS_CORE_SITE_DIR . 'assets/js/forms.js';
+	if ( ! is_readable( $path ) ) {
+		return;
+	}
+	wp_enqueue_script(
+		'kits-core-forms',
+		plugins_url( 'assets/js/forms.js', ANIMALWRITES_KITS_CORE_SITE_DIR . 'kits-core-site.php' ),
+		array(),
+		(string) filemtime( $path ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+}
+
 /**
  * The phone calling code the site's numbers carry, as "+NN" (or '' when numbers are kept as typed). None by default: a
  * site sets it with the kits_phone_country_code filter ("+44", "44" and "+44 " all read the same).
@@ -369,7 +387,7 @@ function kits_form_nonce_json() {
  * @return string
  */
 function kits_disclosure( $id, $label, $content, $variant = '', $group = '' ) {
-	kits_core_use_script( 'kits-core-forms' );
+	kits_forms_use_script();
 	$open = ! empty( $_GET['aw_err'] ) && false !== strpos( $content, 'aria-invalid' ); // phpcs:ignore WordPress.Security.NonceVerification -- reopen after a failed plain POST
 	return '<details class="kit-disclosure" id="' . esc_attr( $id ) . '"' . ( $group ? ' data-group="' . esc_attr( $group ) . '"' : '' ) . ( $open ? ' open' : '' ) . '>'
 		. '<summary class="kit-btn' . ( $variant ? ' kit-btn--' . esc_attr( $variant ) : '' ) . '"><span class="kit-disclosure-open">' . esc_html( $label ) . '</span><span class="kit-disclosure-close">Close</span></summary>'
@@ -385,7 +403,7 @@ function kits_disclosure( $id, $label, $content, $variant = '', $group = '' ) {
  * @return string
  */
 function kits_form_steps( $steps, $submit ) {
-	kits_core_use_script( 'kits-core-forms' );
+	kits_forms_use_script();
 	$steps = array_values( $steps );
 	$n     = count( $steps );
 	$out   = '<div class="kit-steps" data-steps="' . (int) $n . '">';

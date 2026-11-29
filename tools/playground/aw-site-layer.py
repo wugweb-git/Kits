@@ -30,7 +30,6 @@ chk('InsightWeb: post-type roles filled', !empty(apply_filters('insightweb_post_
 chk('PlanWeb: team dates back', function_exists('aw_team_dates_context'));
 chk('MailWeb: newsletter shortcode back', shortcode_exists('aw_newsletter'));
 chk('Kits Core: campaign letters code back', function_exists('kits_cl_optin_text'));
-chk('Kits Core: error page marker kept for installed drop-ins', 'Animal Writes error page' === apply_filters('kits_error_page_marker', KITS_ERROR_PAGE_MARKER), (string) apply_filters('kits_error_page_marker', KITS_ERROR_PAGE_MARKER));
 if (!is_dir('/wordpress/wp-content/uploads')) mkdir('/wordpress/wp-content/uploads', 0777, true);
 file_put_contents('/wordpress/wp-content/uploads/aw-layer.json', json_encode($R));
 """

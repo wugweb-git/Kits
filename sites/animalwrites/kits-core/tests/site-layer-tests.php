@@ -77,7 +77,7 @@ foreach ( $m[1] as $f ) {
 	check( "loader file exists: $f", is_file( $site . 'includes/' . $f ) );
 }
 check( 'it waits for Kits Core 1.4.0 (plugins_loaded, version check)', false !== strpos( $loader, "version_compare( KITS_CORE_VERSION, '1.4.0', '<' )" ) && false !== strpos( $loader, "'plugins_loaded', 'animalwrites_kits_core_site_load', 1" ) );
-foreach ( array( 'assets/site/dropins/maintenance.php', 'assets/site/dropins/php-error.php', 'assets/site/error/404-wide.webp', 'assets/site/error/404-phone.webp', 'assets/js/sponsored-blocks.js', 'README.md' ) as $f ) {
+foreach ( array( 'assets/js/sponsored-blocks.js', 'README.md' ) as $f ) {
 	check( "file exists: $f", is_file( $site . $f ) );
 }
 check( 'the plugin no longer ships assets/site', ! is_dir( KITS_CORE_DIR . 'assets/site' ) );
@@ -95,39 +95,13 @@ foreach ( $joined as $file => $def ) {
 	check( "frame: {$def[0]} prints through kits_frame_screen()", false !== strpos( $src, "kits_frame_screen( '{$def[0]}'" ) );
 }
 
-/* ---------- The drop-ins keep the marker the installed pages carry ---------- */
-
-foreach ( array( 'php-error.php', 'maintenance.php' ) as $name ) {
-	$src = (string) file_get_contents( $site . 'assets/site/dropins/' . $name );
-	check( "dropins/$name carries the marker", false !== strpos( $src, 'Animal Writes error page' ) );
-	check( "dropins/$name looks for its pictures in the same place as before", false !== strpos( $src, "'/plugins/kits-core/assets/site/dropins/'" ) );
-}
-
 /* ---------- Kits Core's generic features, with Animal Writes' values ---------- */
 
 require $site . 'includes/site-uninstall.php';
 require $site . 'includes/site-filters.php';
 define( 'ANIMALWRITES_KITS_CORE_SITE_DIR', $site );
-$carry = null;
-foreach ( $GLOBALS['t_hooks']['init'] ?? array() as $h ) { // the carry-over is the layer's only init hook
-	$carry = $h[0];
-}
-require KITS_CORE_DIR . 'includes/media-groups.php';
-require KITS_CORE_DIR . 'includes/error-pages.php';
+require dirname( KITS_CORE_DIR, 2 ) . '/themes/kits-by-wugweb/inc/core/media-groups.php';
 
-/* The old page slugs of the layer's own screens join Kits Core's legacy map (28 Nov 2026) */
-require KITS_CORE_DIR . 'includes/legacy-slugs.php';
-$legacy = kits_legacy_page_map();
-check( 'legacy slugs: Reuse pictures and Letter report are renamed through the filter', 'kits-media-reuse' === ( $legacy['aw-media-reuse'] ?? '' ) && 'kits-letter-report' === ( $legacy['aw-letter-report'] ?? '' ) && 'kits-media-webp' === ( $legacy['aw-media-webp'] ?? '' ) );
-check( 'legacy slugs: the layer keeps the campaign post type on the letter report address', 'http://x.test/wp-admin/edit.php?post_type=aw_campaign&page=kits-letter-report&campaign=7' === kits_legacy_redirect_url( array( 'post_type' => 'aw_campaign', 'page' => 'aw-letter-report', 'campaign' => '7' ), 'http://x.test/wp-admin/edit.php' ) );
-
-check( 'error pages: the folder is this layer\'s', $site . 'assets/site/dropins/' === kits_error_pages_dir() && kits_error_pages_here() );
-check( 'error pages: the marker is the live one', 'Animal Writes error page' === kits_error_page_marker() );
-foreach ( KITS_ERROR_PAGE_FILES as $name ) {
-	check( "the source dropins/$name carries the marker, so it would install", false !== strpos( (string) file_get_contents( kits_error_pages_dir() . $name ), kits_error_page_marker() ) );
-}
-$pic = apply_filters( 'kits_error_picture_source', array() );
-check( 'the 404 pictures are served from this layer', is_file( $pic['dir'] . '404-wide.webp' ) && is_file( $pic['dir'] . '404-phone.webp' ) && 0 === strpos( $pic['url'], 'https://example.test/' ) );
 
 check( 'media groups: a listing\'s photo', 'Listing photo' === kits_media_group_for( 'x', 'x.jpg', 'image/jpeg', 'aw_listing' ) );
 check( 'media groups: a Library file beats the PDF rule', 'Library document' === kits_media_group_for( 'x', 'x.pdf', 'application/pdf', 'aw_legal' ) );
@@ -140,30 +114,13 @@ check( 'form references read AW-, AW-V-, AW-C-, AW-R-', array( 'AW-', 'AW-V-', '
 check( 'private claim files: edit_aw_volunteers', 'edit_aw_volunteers' === apply_filters( 'kits_ff_file_capability', 'manage_options' ) );
 check( 'the Overview\'s old address redirects to Kits', 'kits' === apply_filters( 'kits_admin_redirects', array() )['animal-writes'] );
 check( 'Edit screens: the site\'s own source name and plugin folders', in_array( 'Animal Writes core', apply_filters( 'kits_edit_screen_own_plugins', array( 'Kits Core' ) ), true ) && in_array( 'aw-sourcing', apply_filters( 'kits_edit_screen_own_folders', array( 'rankweb' ) ), true ) );
-check( 'Overview counts the animal-writes pattern category', in_array( 'animal-writes', apply_filters( 'kits_overview_pattern_categories', array( 'kits-lists' ) ), true ) );
-check( 'media merge: the groups file is read and the share image keys are added', is_array( apply_filters( 'kits_media_merge_groups', array() ) ) && in_array( 'aw_campaign_share_image', apply_filters( 'kits_media_merge_meta_keys', array() ), true ) );
 
-check( 'backup: no evidence, no first choice', '0' === apply_filters( 'kits_daily_backup_first_choice', '0' ) );
-$GLOBALS['t_options']['aw_backup_last'] = array( 'at' => 'x' );
-check( 'backup: where it already ran, the first choice is on', '1' === apply_filters( 'kits_daily_backup_first_choice', '0' ) );
 $GLOBALS['t_options'] = array();
-$GLOBALS['t_cron']['aw_daily_backup'] = 1;
-check( 'backup: where a run is booked, the first choice is on', '1' === apply_filters( 'kits_daily_backup_first_choice', '0' ) );
-
-/* ---------- Carry-over (once) ---------- */
 
 function update_option( $n, $v, $autoload = null ) {
 	$GLOBALS['t_options'][ $n ] = $v;
 	return true;
 }
-$GLOBALS['t_options'] = array();
-$GLOBALS['t_cron']    = array( 'aw_error_count_daily' => 1 );
-$carry();
-check( 'carry-over: a site that books aw_error_count_daily keeps the five options on', '1' === $GLOBALS['t_options']['kits_tidy_menus'] && '1' === $GLOBALS['t_options']['kits_error_count_daily'] && '1' === $GLOBALS['t_options']['kits_daily_event'] && '1' === $GLOBALS['t_options']['kits_public_gate_routes'] && '1' === $GLOBALS['t_options']['kits_form_raw_capture'] && '1' === $GLOBALS['t_options']['kits_aw_carryover_done'] );
-$GLOBALS['t_options'] = array();
-$GLOBALS['t_cron']    = array();
-$carry();
-check( 'carry-over: any other site finds them all off, and it runs once', ! isset( $GLOBALS['t_options']['kits_tidy_menus'] ) && '1' === $GLOBALS['t_options']['kits_aw_carryover_done'] );
 
 /* ---------- Region values: old output == new output (Kits Core 1.5.6 took the India values out of the plugin) ---------- */
 
@@ -190,11 +147,10 @@ if ( ! function_exists( 'wp_http_validate_url' ) ) {
 		return $u;
 	}
 }
-require KITS_CORE_DIR . 'includes/form-kit.php';
-require KITS_CORE_DIR . 'includes/primitives.php';
-require KITS_CORE_DIR . 'includes/forms.php';
-require KITS_CORE_DIR . 'includes/backups.php';
-require KITS_CORE_DIR . 'includes/forms/fluentforms.php';
+require ANIMALWRITES_KITS_CORE_SITE_DIR . 'includes/forms/form-kit.php';
+require dirname( KITS_CORE_DIR, 2 ) . '/themes/kits-by-wugweb/inc/core/primitives.php';
+require ANIMALWRITES_KITS_CORE_SITE_DIR . 'includes/forms/forms.php';
+require ANIMALWRITES_KITS_CORE_SITE_DIR . 'includes/forms/fluentforms.php';
 
 // The code Kits Core carried before (kits_clean_phone in form-kit.php, kits_ff_phone10 and kits_ff_phone_store in forms/fluentforms.php).
 function old_clean_phone( $v ) {
@@ -245,8 +201,6 @@ check( 'region: the known phones are the theme\'s when it has them, else none', 
 $ist = new DateTimeZone( 'Asia/Kolkata' );
 check( 'region: the time zone is Asia/Kolkata', 'Asia/Kolkata' === kits_timezone()->getName() );
 check( 'region: today is today in Asia/Kolkata', ( new DateTimeImmutable( 'now', $ist ) )->format( 'Y-m-d' ) === kits_timeline_today() );
-check( 'region: the backup is next at tomorrow 03:30 Asia/Kolkata (the old strtotime)', strtotime( 'tomorrow 03:30 Asia/Kolkata' ) === kits_daily_backup_next() && '03:30' === kits_daily_backup_time() );
-check( 'region: the Backup box says "03:30 (India time)"', 'India time' === kits_daily_backup_zone_label() );
 check( 'region: a Unix time becomes its Asia/Kolkata day (kits_datecard)', false !== strpos( kits_datecard( gmmktime( 20, 0, 0, 5, 1, 2026 ) ), '2026-05-02' ) );
 
 /* ---------- Uninstall extensions ---------- */

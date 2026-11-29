@@ -371,7 +371,7 @@ function kits_class_usage() {
 }
 
 /*
- * Kits → Help → Design system (admin-menu.php): read-only. Its old address, kits-system, redirects there.
+ * Kits → Design system (admin-menu.php): read-only.
  */
 
 /**
@@ -400,36 +400,8 @@ function kits_system_contrast_table( array $reg, array $vals ): void {
 	}
 	$pass_count  = count( array_filter( $cells, fn( $c ) => false !== strpos( (string) $c['aa'], '✓ pass' ) ) );
 	$total_count = count( $cells );
-	if ( function_exists( 'kits_frame_kpi_grid' ) && $total_count > 0 ) {
-		echo '<div class="kits-kpi-grid">';
-		echo kits_frame_kpi_card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_frame_kpi_card() escapes every part.
-			'Audited Color Pairs',
-			(string) $total_count,
-			array(
-				'unit'      => 'pairs',
-				'trend'     => 'WCAG AA',
-				'trend_dir' => 'up',
-			)
-		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo kits_frame_kpi_card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_frame_kpi_card() escapes every part.
-			'Compliance Rate',
-			(string) round( ( $pass_count / $total_count ) * 100 ) . '%',
-			array(
-				'unit'      => 'passing',
-				'trend'     => $pass_count . '/' . $total_count . ' pass',
-				'trend_dir' => 'up',
-			)
-		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo kits_frame_kpi_card( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kits_frame_kpi_card() escapes every part.
-			'Minimum AA Standard',
-			'4.5:1',
-			array(
-				'unit'      => 'contrast ratio',
-				'trend'     => 'WCAG 2.1 AA',
-				'trend_dir' => 'neutral',
-			)
-		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo '</div>';
+	if ( $total_count > 0 ) {
+		echo '<p>' . esc_html( sprintf( '%d colour pairs audited, %d%% pass WCAG AA (4.5:1 for text).', $total_count, round( ( $pass_count / $total_count ) * 100 ) ) ) . '</p>';
 	}
 	kits_simple_table(
 		'contrast',
@@ -444,12 +416,12 @@ function kits_system_contrast_table( array $reg, array $vals ): void {
 	);
 }
 
-/** Kits → Help → Design system. */
+/** Kits → Design system. */
 function kits_system_page() {
 	$reg  = kits_registry();
 	$tab  = sanitize_key( $_GET['tab'] ?? 'components' ); // phpcs:ignore WordPress.Security.NonceVerification
 	$type = sanitize_key( $_GET['type'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
-	$base = admin_url( 'admin.php?page=kits-help' ) . '#design-system';
+	$base = admin_url( 'admin.php?page=kits' );
 	$used = kits_class_usage();
 	$vals = kits_token_values();
 	$demo = get_page_by_path( 'kits-demo' );
@@ -459,6 +431,8 @@ function kits_system_page() {
 		'menus'      => 'Menu types',
 		'contrast'   => 'Colour contrast',
 		'tokens'     => 'Tokens',
+		'themejson'  => 'theme.json',
+		'brand'      => 'Brand',
 	);
 	$pref = array();
 	foreach ( $reg['items'] as $it ) {
@@ -467,7 +441,6 @@ function kits_system_page() {
 	$missing = array_filter( array_keys( $used ), fn( $c ) => ! array_filter( $pref, fn( $p ) => $c === $p || 0 === strpos( $c, $p . '-' ) ) );
 
 	echo '<div class="wrap"><h1 class="wp-heading-inline">Design system</h1><hr class="wp-header-end">';
-	kits_admin_tabs( 'kits-system' );
 	echo '<p>The design system as it is in the code: ' . count( $reg['items'] ) . ' entries from the Kits master and this site\'s theme. Read-only; change a component in its file, then its entry in <code>kits-registry.json</code>. Colours, fonts and sizes: Appearance → Editor → Styles. Patterns: Editor → Patterns. Menus: Editor → Navigation.</p>';
 	if ( $missing ) {
 		wp_admin_notice(
@@ -520,6 +493,98 @@ function kits_system_page() {
 		echo '</div>';
 		return;
 	}
+	if ( 'themejson' === $tab ) { // What the theme's theme.json declares (merged with the style variation and Styles), by section.
+		$cells    = array();
+		$settings = function_exists( 'wp_get_global_settings' ) ? (array) wp_get_global_settings() : array();
+		$list     = function ( $v ) {
+			if ( ! is_array( $v ) ) {
+				return '';
+			}
+			$names = array();
+			foreach ( $v as $row ) {
+				if ( is_array( $row ) && isset( $row['slug'] ) ) {
+					$names[] = (string) $row['slug'];
+				}
+			}
+			return implode( ', ', $names );
+		};
+		$rows     = array(
+			'Colour palette'   => array( 'settings.color.palette', $settings['color']['palette']['theme'] ?? array() ),
+			'Gradients'        => array( 'settings.color.gradients', $settings['color']['gradients']['theme'] ?? array() ),
+			'Font families'    => array( 'settings.typography.fontFamilies', $settings['typography']['fontFamilies']['theme'] ?? array() ),
+			'Font sizes'       => array( 'settings.typography.fontSizes', $settings['typography']['fontSizes']['theme'] ?? array() ),
+			'Spacing sizes'    => array( 'settings.spacing.spacingSizes', $settings['spacing']['spacingSizes']['theme'] ?? array() ),
+			'Shadows'          => array( 'settings.shadow.presets', $settings['shadow']['presets']['theme'] ?? array() ),
+		);
+		foreach ( $rows as $label => $r ) {
+			$cells[] = array(
+				'part'  => esc_html( $label ),
+				'path'  => '<code>' . esc_html( $r[0] ) . '</code>',
+				'value' => esc_html( count( (array) $r[1] ) . ' — ' . $list( $r[1] ) ),
+			);
+		}
+		$layout = (array) ( $settings['layout'] ?? array() );
+		foreach ( array( 'contentSize', 'wideSize' ) as $k ) {
+			if ( isset( $layout[ $k ] ) ) {
+				$cells[] = array(
+					'part'  => esc_html( 'Layout: ' . $k ),
+					'path'  => '<code>' . esc_html( 'settings.layout.' . $k ) . '</code>',
+					'value' => '<code>' . esc_html( (string) $layout[ $k ] ) . '</code>',
+				);
+			}
+		}
+		foreach ( kits_styles_root() as $label => $v ) {
+			$cells[] = array(
+				'part'  => esc_html( $label ),
+				'path'  => '<code>styles</code>',
+				'value' => '<code>' . esc_html( $v ) . '</code>',
+			);
+		}
+		$file = get_stylesheet_directory() . '/theme.json';
+		kits_simple_table(
+			'theme-json',
+			array(
+				'part'  => 'Part',
+				'path'  => 'In theme.json',
+				'value' => 'Value on this site',
+			),
+			$cells
+		);
+		echo '<p>Read from the merged theme.json (the parent theme, the child theme' . ( is_readable( $file ) ? ' at <code>' . esc_html( basename( dirname( $file ) ) ) . '/theme.json</code>' : '' ) . ', the style variation and Appearance → Editor → Styles). Change a value in the file or in Styles; this page does not edit it.</p></div>';
+		return;
+	}
+	if ( 'brand' === $tab ) { // The Brand Customizer's tokens against the theme's own defaults.
+		$cells = array();
+		if ( function_exists( 'kits_brand_token_definitions' ) && function_exists( 'kits_get_brand_tokens' ) ) {
+			$saved    = kits_get_brand_tokens();
+			$defaults = function_exists( 'kits_get_brand_defaults' ) ? kits_get_brand_defaults() : array();
+			$swatch   = fn( $r ) => preg_match( '/^#[0-9a-f]{3,8}$/i', (string) $r ) ? '<span class="dashicons" aria-hidden="true" style="background:' . esc_attr( $r ) . '"></span> ' : '';
+			foreach ( kits_brand_token_definitions() as $key => $def ) {
+				$theme_v = (string) ( $defaults[ $key ] ?? $def['default'] ?? '' );
+				$now     = isset( $saved[ $key ] ) && '' !== $saved[ $key ] ? (string) $saved[ $key ] : $theme_v;
+				$cells[] = array(
+					'token'   => '<strong>' . esc_html( (string) $def['label'] ) . '</strong>',
+					'group'   => esc_html( (string) ( $def['category'] ?? '' ) ),
+					'css'     => '<code>' . esc_html( (string) ( $def['css_var'] ?? '' ) ) . '</code>' . ( ! empty( $def['wp_preset'] ) ? '<br><code>' . esc_html( (string) $def['wp_preset'] ) . '</code>' : '' ),
+					'theme'   => $swatch( $theme_v ) . '<code>' . esc_html( $theme_v ) . '</code>',
+					'now'     => $swatch( $now ) . '<code>' . esc_html( $now ) . '</code>' . ( $now !== $theme_v ? ' <em>' . esc_html( '(changed)' ) . '</em>' : '' ),
+				);
+			}
+		}
+		kits_simple_table(
+			'brand-tokens',
+			array(
+				'token' => 'Brand token',
+				'group' => 'Group',
+				'css'   => 'CSS variable and theme.json preset',
+				'theme' => 'Theme default',
+				'now'   => 'On this site',
+			),
+			$cells
+		);
+		echo '<p>The Brand Customizer\'s tokens and the theme.json colour or font preset each one writes to. "Theme default" is what the theme declares; "On this site" is the value saved in the Brand Customizer. <a href="' . esc_url( admin_url( 'admin.php?page=kits-brand' ) ) . '">Change them in the Brand Customizer</a>.</p></div>';
+		return;
+	}
 	if ( 'tokens' === $tab ) {
 		$cells  = array();
 		$swatch = fn( $r ) => preg_match( '/^#[0-9a-f]{3,8}$/', $r ) ? '<span class="dashicons" aria-hidden="true" style="background:' . esc_attr( $r ) . '"></span> ' : '';
@@ -559,7 +624,7 @@ function kits_system_page() {
 	}
 	if ( 'contrast' === $tab ) {
 		kits_system_contrast_table( $reg, $vals );
-		echo '<p>Change the colours, and see this table update before saving, in <a href="' . esc_url( admin_url( 'admin.php?page=kits-options#colours' ) ) . '">Theme Options → Colours</a>.</p></div>';
+		echo '<p>Change the colours, and see this table update before saving, in <a href="' . esc_url( admin_url( 'admin.php?page=kits-brand' ) ) . '">Theme Options → Colours</a>.</p></div>';
 		return;
 	}
 

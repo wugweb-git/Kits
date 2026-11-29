@@ -218,7 +218,7 @@ function kits_form_back( $fallback ) {
  * @return string
  */
 function kits_form_open( $form, $attrs = array() ) {
-	kits_core_use_script( 'kits-core-forms' );
+	kits_forms_use_script();
 	$GLOBALS['kits_form_copies'][ $form ] = ( $GLOBALS['kits_form_copies'][ $form ] ?? 0 ) + 1; // the same form twice on a page (a page's own and the footer's).
 	$state                                = kits_form_state( $form );
 	$altcha                               = (string) ( $attrs['data-altcha'] ?? '' ); // "invisible": the check runs on send, no check box

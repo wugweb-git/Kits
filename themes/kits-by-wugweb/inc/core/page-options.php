@@ -384,9 +384,9 @@ add_action(
 		}
 		wp_enqueue_script(
 			'kits-page-options',
-			plugins_url( 'assets/js/page-options.js', KITS_CORE_DIR . 'kits-core.php' ),
+			get_theme_file_uri( 'assets/js/core/page-options.js' ),
 			array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data' ),
-			(string) filemtime( KITS_CORE_DIR . 'assets/js/page-options.js' ),
+			(string) filemtime( get_theme_file_path( 'assets/js/core/page-options.js' ) ),
 			true
 		);
 		// Inherit names what the front end falls back to, so it uses the same context as the page drawn.

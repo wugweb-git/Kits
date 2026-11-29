@@ -5,7 +5,7 @@
  * and it has exactly the preset's fields, in order, each with the field type its format calls for. A preset that gains,
  * loses or renames a field fails here until its group is changed too.
  *
- * Usage: php plugins/kits-core/tests/presets-scf-tests.php
+ * Usage: php themes/kits-by-wugweb/tests/presets-scf-tests.php
  *
  * @package kits-core
  */
@@ -49,7 +49,7 @@ function add_action( ...$args ) {
 	return true;
 }
 
-require KITS_CORE_DIR . 'includes/presets-scf.php';
+require KITS_CORE_DIR . 'inc/core/presets-scf.php';
 
 $fails = 0;
 $count = 0;
@@ -70,7 +70,7 @@ function kits_t( bool $ok, string $name ) {
 }
 
 // The built-in preset files, as includes/presets.php lists them (read from the file, so the list cannot drift).
-preg_match_all( "/'(kits-[a-z-]+)'\s*=>\s*'([a-z-]+\.php)'/", (string) file_get_contents( KITS_CORE_DIR . 'includes/presets.php' ), $m );
+preg_match_all( "/'(kits-[a-z-]+)'\s*=>\s*'([a-z-]+\.php)'/", (string) file_get_contents( KITS_CORE_DIR . 'inc/core/presets.php' ), $m );
 $files = array_combine( $m[1], $m[2] );
 kits_t( 7 === count( $files ), 'seven built-in presets' );
 
@@ -86,7 +86,7 @@ $want_type = array(
 );
 $keys      = array();
 foreach ( $files as $id => $file ) {
-	$preset = include KITS_CORE_DIR . 'includes/presets/' . $file;
+	$preset = include KITS_CORE_DIR . 'inc/core/presets/' . $file;
 	$key    = kits_preset_scf_group_key( $id );
 	$path   = KITS_CORE_DIR . 'acf-json/' . $id . '/' . $key . '.json';
 	kits_t( is_readable( $path ), "$id: $path exists" );

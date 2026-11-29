@@ -19,6 +19,21 @@ add_filter( 'kits_clarity_id', fn() => 'yy09ekj2dp' ); // Microsoft Clarity (own
 add_filter( 'kits_campaign_post_type', fn() => 'aw_campaign' ); // Campaign pages keep their own share bar and no sticky bar.
 add_filter( 'kits_share_post_types', fn() => array() ); // sharing: the Scriptless Social Sharing plugin (owner, 8 Oct 2026)
 add_filter( 'kits_sourced_post_types', fn() => array( 'aw_news', 'aw_legal' ) ); // first one holds the Sourcing menu
+// The theme's taxonomies (inc/core/taxonomies.php) on this site's post types, as the data has them (production, 29 Nov 2026).
+add_filter(
+	'kits_taxonomy_object_types',
+	function ( $types, $taxonomy ) {
+		$on = array(
+			'kits_place'        => array( 'directoryweb_listing' ),
+			'kits_animal'       => array( 'directoryweb_listing' ),
+			'kits_source'       => array( 'post', 'aw_news', 'aw_legal', 'aw_opportunity' ),
+			'kits_content_type' => array( 'post', 'page', 'directoryweb_listing', 'aw_news', 'aw_legal', 'aw_opportunity', 'aw_press' ),
+		);
+		return $on[ $taxonomy ] ?? $types;
+	},
+	10,
+	2
+);
 /*
  * Ads: Advanced Ads alone (owner, 21 Oct 2026). Its placements carry the old slot names and its ads carry the rules
  * (where, and no ads on forms, search, crisis guides…): tools/advanced-ads/setup.php. Nothing here.

@@ -48,9 +48,6 @@ add_action(
 		if ( false === strpos( $hook, 'kits-scripts' ) ) {
 			return;
 		}
-		if ( wp_style_is( 'kits-shell', 'registered' ) ) {
-			wp_enqueue_style( 'kits-shell' );
-		}
 	}
 );
 

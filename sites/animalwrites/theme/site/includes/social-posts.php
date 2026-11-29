@@ -80,6 +80,9 @@ add_action(
 add_action(
 	'after_setup_theme', // the menu position reads the site's screens (kits_site_screens), registered by assets/site/admin.php, which loads after this file; this file loads at theme load, after plugins_loaded has fired
 	function () {
+		if ( ! function_exists( 'kits_modules_sections' ) ) {
+			return; // the Modules settings screen came with Kits Core's admin layer, deleted 29 Nov 2026.
+		}
 		add_action(
 			'admin_menu',
 			fn() => add_submenu_page( kits_site_menu_parent(), 'Modules', 'Modules', kits_site_screen_cap( 'kits-modules' ), 'kits-modules', 'aw_modules_screen' ),

@@ -3,7 +3,7 @@
 /**
  * Tests that need no WordPress: the Animal Writes site layer's ops files (sites/animalwrites/kits-core/includes/ops/),
  * moved out of Kits Core 1.4.0 unchanged. Retention's closed opportunities, and the older aw_ names that still answer
- * (the ops functions, the backup and error page functions) over Kits Core's kits_ functions.
+ * (the retention and backup functions) over Kits Core's kits_ functions.
  *
  * Usage: php sites/animalwrites/kits-core/tests/site-ops-tests.php
  *
@@ -88,10 +88,7 @@ function check( $what, $ok ) {
 
 $core = KITS_CORE_DIR . 'includes/';
 $site = dirname( __DIR__ ) . '/includes/';
-require $core . 'ops/cron-health.php';
-require $core . 'ops/keep-modified.php';
 require $core . 'backups.php';
-require $core . 'error-pages.php';
 require $site . 'ops/retention.php';
 require $site . 'ops/compat.php';
 require $site . 'compat-backups-error-pages.php';
@@ -109,11 +106,10 @@ check( 'news is never closed', '' === kits_retention_state( 2 ) );
 
 /* ---------- The old names still answer ---------- */
 
-check( 'old names: aw_retention_state and aw_keep_modified forward', 'closed' === aw_retention_state( 1 ) && 'x' === aw_keep_modified( fn() => 'x' ) );
-check( 'old names: aw_cron_span forwards', '5 min' === aw_cron_span( 300 ) );
-check( 'old name: aw_dispatch_workflow exists for the server\'s cron line', function_exists( 'aw_dispatch_workflow' ) && function_exists( 'aw_cron_last' ) && function_exists( 'aw_core_simple_table' ) );
-
-check( 'old names: backup and error page functions forward', function_exists( 'aw_backup_dir' ) && function_exists( 'aw_run_backup' ) && function_exists( 'aw_error_pages_sync' ) && function_exists( 'aw_error_page_sync_one' ) && function_exists( 'aw_backup_problem' ) );
+check( 'old name: aw_retention_state forwards', 'closed' === aw_retention_state( 1 ) );
+check( 'old names: aw_core_simple_table still answers', function_exists( 'aw_core_simple_table' ) );
+check( 'old names: the backup functions forward', function_exists( 'aw_backup_dir' ) && function_exists( 'aw_run_backup' ) && function_exists( 'aw_backup_site_check' ) );
+check( 'old names: the removed ops and error page functions are gone', ! function_exists( 'aw_dispatch_workflow' ) && ! function_exists( 'aw_cron_last' ) && ! function_exists( 'aw_error_pages_sync' ) && ! function_exists( 'aw_backup_problem' ) );
 
 echo "\n" . $n . ' checks, ' . $fails . " failed\n";
 exit( $fails ? 1 : 0 );

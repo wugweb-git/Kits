@@ -47,12 +47,11 @@ function wp_get_theme( $s = '' ) {
 	};
 }
 
-require dirname( __DIR__ ) . '/includes/form-kit.php';
+require dirname( __DIR__, 3 ) . '/sites/animalwrites/kits-core/includes/forms/form-kit.php';
 require dirname( __DIR__ ) . '/includes/registry-updates.php';
 require dirname( __DIR__ ) . '/includes/theme-updates.php';
-require dirname( __DIR__ ) . '/includes/altcha.php';
+require dirname( __DIR__, 3 ) . '/sites/animalwrites/kits-core/includes/forms/altcha.php';
 require dirname( __DIR__ ) . '/includes/preview.php';
-require dirname( __DIR__ ) . '/includes/settings-transfer.php';
 
 ob_start(); // cookies and headers in the preview tests
 
@@ -251,39 +250,5 @@ try {
 unset( $_SERVER['REQUEST_METHOD'] );
 $_POST = $_GET = $_REQUEST = array();
 
-// ================= 5. settings download =================
-t_reset();
-$GLOBALS['t_user'] = 7;
-$dl                = kits_settings_transfer_url();
-parse_str( (string) wp_parse_url( $dl, PHP_URL_QUERY ), $q );
-t( 'kits_settings_download' === ( $q['action'] ?? '' ) && preg_match( '/^[0-9a-f]{32}$/', $q['kits_dl'] ?? '' ), '5: the link names the download action and carries a 32-hex token' );
-t( ! isset( $q['_wpnonce'] ) && false === strpos( $dl, 'wp_rest' ) && false === strpos( $dl, '/wp-json/' ), '5: the reusable REST nonce is gone from the link' );
-t( true === kits_settings_transfer_claim( $q['kits_dl'], 7 ), '5: the token works once for the user it was made for' );
-t( false === kits_settings_transfer_claim( $q['kits_dl'], 7 ), '5: the token cannot be used twice' );
-parse_str( (string) wp_parse_url( kits_settings_transfer_url(), PHP_URL_QUERY ), $q2 );
-t( $q2['kits_dl'] !== $q['kits_dl'], '5: every link gets a new token' );
-t( false === kits_settings_transfer_claim( $q2['kits_dl'], 8 ), '5: another user cannot use it' );
-t( false === kits_settings_transfer_claim( $q2['kits_dl'], 7 ), '5: and a wrong try spends the token' );
-t( false === kits_settings_transfer_claim( 'x', 7 ) && false === kits_settings_transfer_claim( '', 7 ) && false === kits_settings_transfer_claim( str_repeat( 'g', 32 ), 7 ), '5: malformed tokens are refused' );
-parse_str( (string) wp_parse_url( kits_settings_transfer_url(), PHP_URL_QUERY ), $q3 );
-t( false === kits_settings_transfer_claim( $q3['kits_dl'], 0 ), '5: a signed-out visitor (user 0) is refused' );
-// The handler refuses without capability or a token, and exports nothing.
-$handlers = t_hook_callbacks( 'admin_post_kits_settings_download' );
-t( 1 === count( $handlers ), '5: the download is registered on admin-post' );
-$_GET = array( 'kits_dl' => 'f' );
-try {
-	$handlers[0]();
-	t( false, '5: no capability, no file' );
-} catch ( T_Die $e ) {
-	t( 403 === $e->status, '5: a user without manage_options gets 403' );
-}
-$GLOBALS['t_caps']['manage_options'] = true;
-try {
-	$handlers[0]();
-	t( false, '5: a bad token, no file' );
-} catch ( T_Die $e ) {
-	t( 403 === $e->status, '5: an administrator with a bad token gets 403' );
-}
-$_GET = array();
 ob_end_clean();
 t_done();

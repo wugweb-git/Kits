@@ -115,7 +115,7 @@ class WP_Block {
 }
 
 $root = dirname( __DIR__, 2 );
-require $root . '/kits-core/includes/primitives.php';
+require dirname( $root ) . '/themes/kits-by-wugweb/inc/core/primitives.php';
 require $root . '/kits-core/includes/bindings.php';
 defined( 'KITS_CAMPAIGN_LINK' ) || define( 'KITS_CAMPAIGN_LINK', 'kits_campaign_link' ); // which systems.php reads (a site defines them)
 defined( 'KITS_MEDIA_GROUP' ) || define( 'KITS_MEDIA_GROUP', 'kits_media_group' );

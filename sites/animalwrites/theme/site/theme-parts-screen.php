@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Kits → Help → Developer → Theme parts: a section added in admin-home.php (kits_help_sections); its old address
+// Kits → Design system → Developer → Theme parts: a section added through kits_system_sections; its old address
 // aw-theme-parts redirects there.
 
 /**
@@ -154,7 +154,7 @@ function kits_site_theme_parts_screen() {
 	}
 	$intro = 'What the Animal Writes child theme held, where each part lives now that Kits by Wugweb runs on its own, and where to change it. The Kits theme serves these parts from its site folder (assets/site/), which the distributed theme leaves out.';
 	if ( function_exists( 'kits_admin_head' ) ) {
-		kits_admin_head( 'kits-help', 'Theme parts', $intro ); // Opens .wrap (inside Help: a plain box).
+		kits_admin_head( 'kits-system', 'Theme parts', $intro ); // Opens .wrap (inside Design system: a plain box).
 	} else {
 		echo '<div class="wrap"><h1>' . esc_html( 'Theme parts' ) . '</h1><p>' . esc_html( $intro ) . '</p>';
 	}

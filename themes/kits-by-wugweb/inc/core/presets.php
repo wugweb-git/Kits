@@ -984,19 +984,30 @@ add_action(
 	}
 );
 
-add_filter(
-	'kits_settings_sections',
-	function ( $sections ) {
-		$sections                  = (array) $sections;
-		$sections['content-types'] = array(
-			'title'  => 'Content types',
-			'render' => 'kits_presets_form',
-			'cap'    => 'manage_options',
-			'order'  => 25,
-		);
-		return $sections;
-	}
+// A native screen: under the Kits menu when Kits Core is active, else under Settings.
+add_action(
+	'admin_menu',
+	function () {
+		global $admin_page_hooks;
+		$parent = isset( $admin_page_hooks['kits'] ) ? 'kits' : '';
+		if ( '' !== $parent ) {
+			add_submenu_page( $parent, 'Content types', 'Content types', 'manage_options', 'kits-content-types', 'kits_presets_screen' );
+		} else {
+			add_options_page( 'Content types', 'Content types', 'manage_options', 'kits-content-types', 'kits_presets_screen' );
+		}
+	},
+	20
 );
+
+/** The Content types screen. */
+function kits_presets_screen(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( esc_html( 'Sorry, you are not allowed to do this.' ) );
+	}
+	echo '<div class="wrap"><h1>Content types</h1>';
+	kits_presets_form();
+	echo '</div>';
+}
 
 /**
  * A type's public address base, or '' when it has no pages of its own.
@@ -1074,9 +1085,9 @@ function kits_presets_form(): void {
 	echo '<form method="post" action="options.php">';
 	echo '<input type="hidden" name="option_page" value="kits_presets"><input type="hidden" name="action" value="update">';
 	wp_nonce_field( 'kits_presets-options', '_wpnonce', false );
-	echo '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( wp_make_link_relative( admin_url( 'admin.php?page=kits-settings&kits_section=content-types' ) ) ) . '">';
+	echo '<input type="hidden" name="_wp_http_referer" value="' . esc_attr( wp_make_link_relative( admin_url( 'admin.php?page=kits-content-types' ) ) ) . '">';
 	do_settings_sections( 'kits-presets' );
-	kits_submit_button( 'Save content types', 'kits-save-content-types' );
+	submit_button( 'Save content types' );
 	echo '</form>';
 }
 

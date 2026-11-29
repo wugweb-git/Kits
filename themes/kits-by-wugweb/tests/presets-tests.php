@@ -233,8 +233,8 @@ function t_check( $ok, $name ) {
 	}
 }
 
-require dirname( __DIR__ ) . '/includes/bindings.php';
-require dirname( __DIR__ ) . '/includes/presets.php';
+require dirname( __DIR__, 3 ) . '/plugins/kits-core/includes/bindings.php';
+require dirname( __DIR__ ) . '/inc/core/presets.php';
 
 $all = array( 'kits-portfolio', 'kits-card', 'kits-infographic', 'kits-case-study', 'kits-event', 'kits-person', 'kits-testimonial' );
 
@@ -350,7 +350,7 @@ $map = apply_filters( 'kits_schema_map', array() );
 t_check( array( 'kits_event', 'kits_testimonial' ) === array_keys( $map ) && 'Event' === $map['kits_event']['type'] && 'kits_event_start' === $map['kits_event']['fields']['startDate'], 'schema map: switched-on types' );
 t_check( in_array( 'itemReviewed', $map['kits_testimonial']['requires'], true ), 'schema: Review only with a reviewed item' );
 t_check( 'Custom' === apply_filters( 'kits_schema_map', array( 'kits_event' => array( 'type' => 'Custom' ) ) )['kits_event']['type'], 'schema: a site\'s own map for a type wins' );
-$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/presets.php' );
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/inc/core/presets.php' );
 t_check( false === strpos( $src, 'application/ld+json' ) && false === strpos( $src, 'wp_head' ), 'no JSON-LD and no head output in the loader' );
 
 // Schema values for machines: ISO 8601 dates, and the map says to read them that way.

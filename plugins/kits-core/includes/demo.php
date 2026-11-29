@@ -280,7 +280,7 @@ add_action(
 	'template_redirect',
 	function () {
 		if ( is_page( 'kits-demo' ) && ! isset( $_GET['kits_embed'] ) && current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-			wp_safe_redirect( admin_url( 'admin.php?page=kits-help&tab=states' ) . '#design-system' );
+			wp_safe_redirect( admin_url( 'admin.php?page=kits&tab=states' ) );
 			exit;
 		}
 	}

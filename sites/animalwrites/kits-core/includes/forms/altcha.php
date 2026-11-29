@@ -122,7 +122,7 @@ add_action(
 		}
 		header( 'Content-Type: application/javascript; charset=utf-8' );
 		header( 'Cache-Control: public, max-age=31536000, immutable' );
-		readfile( KITS_CORE_DIR . 'assets/altcha.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		readfile( ANIMALWRITES_KITS_CORE_SITE_DIR . 'assets/altcha.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		exit;
 	},
 	0

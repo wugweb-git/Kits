@@ -322,7 +322,7 @@ if ( ! function_exists( 'kits_ff_form' ) ) {
 			return kits_ff_missing( KITS_FF_FORMS[ $key ]['title'] ?? $key, 'wp aw ff-form ' . $key . ' <form ID>' );
 		}
 		kits_ff_style( 'aw-forms' ); // the kit-form aw-form-ff wrapper.
-		kits_core_use_script( 'kits-core-forms' );
+		kits_forms_use_script();
 		if ( 'volunteer' === $key ) {
 			kits_ff_style( 'aw-volunteer' ); // aw-volunteer-form, aw-vol-roles, aw-vol-role.
 		}
@@ -515,7 +515,7 @@ function kits_ff_render_places( $element, $form ) {
 	$sid  = $f . '-state';
 	$did  = $f . '-district';
 	$opts = '<option value="">Choose a state</option>';
-	foreach ( directoryweb_place_states() as $st ) {
+	foreach ( function_exists( 'directoryweb_place_states' ) ? directoryweb_place_states() : array() as $st ) { // empty without a places source
 		$opts .= '<option value="' . esc_attr( $st->slug ) . '"' . selected( (string) ( $cf['vol_state'] ?? '' ), $st->name, false ) . '>' . esc_html( $st->name ) . '</option>';
 	}
 	$html .= kits_ff_group(
@@ -528,9 +528,9 @@ function kits_ff_render_places( $element, $form ) {
 		)
 	);
 	$opts  = '<option value="" data-none="Choose a state first" data-all="Choose a district">Choose a state first</option>';
-	foreach ( directoryweb_place_states() as $st ) {
+	foreach ( function_exists( 'directoryweb_place_states' ) ? directoryweb_place_states() : array() as $st ) { // empty without a places source
 		$opts .= '<optgroup label="' . esc_attr( $st->name ) . '" data-state="' . esc_attr( $st->slug ) . '" hidden disabled>';
-		foreach ( directoryweb_place_districts( $st->code ) as $d ) {
+		foreach ( function_exists( 'directoryweb_place_districts' ) ? directoryweb_place_districts( $st->code ) : array() as $d ) {
 			$opts .= '<option value="' . esc_attr( $d->slug ) . '">' . esc_html( $d->name ) . '</option>';
 		}
 		$opts .= '</optgroup>';

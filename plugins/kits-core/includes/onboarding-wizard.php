@@ -42,9 +42,6 @@ add_action(
 			return;
 		}
 		wp_enqueue_media();
-		if ( wp_style_is( 'kits-shell', 'registered' ) ) {
-			wp_enqueue_style( 'kits-shell' );
-		}
 		// The wizard in the Kits look (black, white, greys): cards, big step titles, black buttons.
 		wp_register_style( 'kits-onboarding-look', false, array(), KITS_CORE_LOADED );
 		wp_enqueue_style( 'kits-onboarding-look' );
