@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- wp:group {"className":"aw-bento-tile aw-bento--sos","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-tile aw-bento--sos">
 <!-- wp:paragraph {"className":"aw-bento-eyebrow"} -->
-<p class="aw-bento-eyebrow">Emergency</p>
+<p class="aw-bento-eyebrow"><span class="kit-ico kit-ico--siren" aria-hidden="true"></span>Emergency</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"className":"aw-bento-cta"} -->
-<p class="aw-bento-cta">Call 112</p>
+<p class="aw-bento-cta"><span class="kit-ico kit-ico--phone-call" aria-hidden="true"></span>Call 112</p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -40,8 +40,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wp-block-group aw-bento-tile aw-bento--injured">
 <!-- wp:group {"className":"aw-bento-ico aw-bento-ico--accent","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-ico aw-bento-ico--accent">
-<!-- wp:paragraph {"className":"kit-ico kit-ico--paw"} -->
-<p class="kit-ico kit-ico--paw"></p>
+<!-- wp:paragraph -->
+<p><span class="kit-ico kit-ico--paw" aria-hidden="true"></span></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -62,8 +62,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wp-block-group aw-bento-head">
 <!-- wp:group {"className":"aw-bento-ico aw-bento-ico--accent","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-ico aw-bento-ico--accent">
-<!-- wp:paragraph {"className":"kit-ico kit-ico--ambulance"} -->
-<p class="kit-ico kit-ico--ambulance"></p>
+<!-- wp:paragraph -->
+<p><span class="kit-ico kit-ico--ambulance" aria-hidden="true"></span></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -90,8 +90,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wp-block-group aw-bento-head">
 <!-- wp:group {"className":"aw-bento-ico","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-ico">
-<!-- wp:paragraph {"className":"kit-ico kit-ico--file-warning"} -->
-<p class="kit-ico kit-ico--file-warning"></p>
+<!-- wp:paragraph -->
+<p><span class="kit-ico kit-ico--file-warning" aria-hidden="true"></span></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -116,8 +116,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wp-block-group aw-bento-tile aw-bento--cruelty">
 <!-- wp:group {"className":"aw-bento-ico aw-bento-ico--accent","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-ico aw-bento-ico--accent">
-<!-- wp:paragraph {"className":"kit-ico kit-ico--alert-fill"} -->
-<p class="kit-ico kit-ico--alert-fill"></p>
+<!-- wp:paragraph -->
+<p><span class="kit-ico kit-ico--alert-fill" aria-hidden="true"></span></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -136,8 +136,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wp-block-group aw-bento-tile aw-bento--vets">
 <!-- wp:group {"className":"aw-bento-ico","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-ico">
-<!-- wp:paragraph {"className":"kit-ico kit-ico--hospital"} -->
-<p class="kit-ico kit-ico--hospital"></p>
+<!-- wp:paragraph -->
+<p><span class="kit-ico kit-ico--hospital" aria-hidden="true"></span></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -156,8 +156,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <div class="wp-block-group aw-bento-tile aw-bento--orgs">
 <!-- wp:group {"className":"aw-bento-ico","layout":{"type":"default"}} -->
 <div class="wp-block-group aw-bento-ico">
-<!-- wp:paragraph {"className":"kit-ico kit-ico--map-pin-house"} -->
-<p class="kit-ico kit-ico--map-pin-house"></p>
+<!-- wp:paragraph -->
+<p><span class="kit-ico kit-ico--map-pin-house" aria-hidden="true"></span></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

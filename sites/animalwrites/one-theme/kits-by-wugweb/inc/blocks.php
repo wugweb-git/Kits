@@ -452,3 +452,17 @@ function kits_accordion_styles() {
 	);
 }
 add_action( 'init', 'kits_accordion_styles' );
+
+/** The help bento's CSS loads with any Group block (front end and editor), so the bento looks the same wherever it is placed. */
+function kits_bento_style() {
+	wp_enqueue_block_style(
+		'core/group',
+		array(
+			'handle' => 'kits-bento',
+			'src'    => get_theme_file_uri( 'css/kits-bento.css' ),
+			'path'   => get_theme_file_path( 'css/kits-bento.css' ),
+			'ver'    => (string) filemtime( get_theme_file_path( 'css/kits-bento.css' ) ),
+		)
+	);
+}
+add_action( 'init', 'kits_bento_style' );

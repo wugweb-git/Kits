@@ -1,0 +1,82 @@
+.aw-ed-help .kit-sec-head p { color: inherit; }
+.aw-ed-help { container: aw-help / inline-size; }
+.aw-bento { display: grid; gap: var(--kit-space-5); grid-template-columns: minmax(0, 1fr); grid-template-areas: "sos" "injured" "vet1962" "awbi" "cruelty" "vets" "orgs"; }
+.aw-bento--sos { grid-area: sos; }
+.aw-bento--injured { grid-area: injured; }
+.aw-bento--vet1962 { grid-area: vet1962; }
+.aw-bento--awbi { grid-area: awbi; }
+.aw-bento--cruelty { grid-area: cruelty; }
+.aw-bento--vets { grid-area: vets; }
+.aw-bento--orgs { grid-area: orgs; }
+@media (min-width: 768px) {
+	.aw-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "sos injured" "sos vet1962" "awbi cruelty" "vets orgs"; }
+}
+@container aw-help (min-width: 56.5rem) {
+	.aw-bento { gap: var(--kit-space-4); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "sos injured vet1962 awbi" "sos cruelty vets orgs"; }
+}
+@container aw-help not (min-width: 56.5rem) {
+	.aw-bento { gap: var(--kit-space-4); }
+	.aw-bento-tile:is(.aw-bento--injured, .aw-bento--cruelty, .aw-bento--vets, .aw-bento--orgs) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; column-gap: var(--kit-space-4); row-gap: var(--kit-space-1); }
+	.aw-bento-tile:is(.aw-bento--injured, .aw-bento--cruelty, .aw-bento--vets, .aw-bento--orgs) > .aw-bento-ico { grid-row: 1 / span 2; margin-bottom: 0; }
+	.aw-bento-tile:is(.aw-bento--injured, .aw-bento--cruelty, .aw-bento--vets, .aw-bento--orgs) > :is(h3, p) { grid-column: 2; }
+}
+.aw-bento-tile { container-type: inline-size; position: relative; display: flex; flex-direction: column; gap: var(--kit-space-3); min-width: 0; min-height: var(--kit-size-target); padding: var(--kit-space-5); border: var(--kit-border-width) solid color-mix(in srgb, var(--kit-color-on-ink) 8%, transparent); border-radius: var(--kit-radius-card); background: linear-gradient(180deg, color-mix(in srgb, var(--kit-color-on-ink) 7%, transparent), color-mix(in srgb, var(--kit-color-on-ink) 4%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--kit-color-on-ink) 10%, transparent), 0 1px 2px rgb(0 0 0 / 30%); color: var(--kit-color-on-ink); transition: transform 240ms var(--kit-motion-ease), border-color 240ms var(--kit-motion-ease), box-shadow 240ms var(--kit-motion-ease); }
+@media (hover:hover){.aw-bento-tile:hover{ transform: translateY(var(--kit-motion-lift)); border-color: color-mix(in srgb, var(--kit-color-on-ink) 28%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--kit-color-on-ink) 9%, transparent), color-mix(in srgb, var(--kit-color-on-ink) 5%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--kit-color-on-ink) 12%, transparent), 0 14px 30px -12px rgb(0 0 0 / 70%); }}
+.aw-bento-tile:active { transform: scale(.98); transition-duration: 90ms; }
+.aw-bento-tile:has(a:focus-visible) { outline: var(--kit-focus-width) solid var(--kit-color-focus); outline-offset: var(--kit-focus-offset); }
+.aw-bento-tile h3 { margin: 0; font-size: var(--kit-type-h3); font-weight: var(--kit-weight-bold); line-height: var(--kit-leading-heading); }
+.aw-bento-tile h3 a{ color: inherit !important; text-decoration: none; }@media (hover:hover){.aw-bento-tile h3 a:hover{ color: inherit !important; text-decoration: none; }}
+.aw-bento-tile h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.aw-bento-tile h3 a:focus-visible { outline: none; }
+.aw-bento-tile p { margin: 0; font-size: var(--kit-type-sm); line-height: var(--kit-leading-body); color: color-mix(in srgb, var(--kit-color-on-ink) 82%, transparent); }
+.aw-bento-tile .aw-bento-eyebrow { display: flex; align-items: center; gap: var(--kit-space-2); font-size: var(--kit-type-xs); font-weight: var(--kit-weight-strong); letter-spacing: 0.08em; text-transform: uppercase; }
+.aw-bento-eyebrow .kit-ico { --kit-ico-size: var(--kit-icon-md); }
+.aw-bento-ico { display: inline-flex; align-self: flex-start; align-items: center; justify-content: center; flex: none; width: calc(var(--kit-size-target) + var(--kit-space-1)); height: calc(var(--kit-size-target) + var(--kit-space-1)); border-radius: var(--kit-radius-control); background: color-mix(in srgb, currentColor 14%, transparent); color: color-mix(in srgb, var(--kit-color-on-ink) 88%, transparent); }
+.aw-bento-ico .kit-ico { --kit-ico-size: var(--kit-icon-xl); }
+.aw-bento-ico--accent { color: var(--kit-color-accent); }
+.aw-bento-head { display: flex; align-items: center; gap: var(--kit-space-3); }
+.aw-bento-tile .aw-bento-num { font-size: min(var(--kit-type-h2), 12cqi); font-weight: var(--kit-weight-display); letter-spacing: -0.03em; line-height: var(--kit-leading-display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.aw-bento-tile .aw-bento-num a { display: inline-flex; align-items: center; min-height: var(--kit-size-target); margin-block: calc((1lh - var(--kit-size-target)) / 2); }
+.aw-bento-tile > :first-child { margin-bottom: auto; }
+.aw-bento-tile.aw-bento--sos { border-color: transparent; background: linear-gradient(180deg, color-mix(in srgb, var(--kit-color-accent) 82%, var(--kit-color-on-ink)), color-mix(in srgb, var(--kit-color-accent) 90%, var(--color-peach))); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--kit-color-on-ink) 45%, transparent), 0 10px 30px -8px color-mix(in srgb, var(--kit-color-accent) 45%, transparent); color: var(--kit-color-on-accent); }
+@media (hover:hover){.aw-bento-tile.aw-bento--sos:hover{ transform: translateY(calc(var(--kit-motion-lift) - 2px)) scale(1.01); background: linear-gradient(180deg, color-mix(in srgb, var(--kit-color-accent) 74%, var(--kit-color-on-ink)), var(--kit-color-accent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--kit-color-on-ink) 45%, transparent), 0 20px 48px -12px color-mix(in srgb, var(--kit-color-accent) 70%, transparent); }}
+.aw-bento-tile.aw-bento--sos:active { transform: scale(.98); }
+.aw-bento-tile.aw-bento--sos .aw-bento-eyebrow { gap: var(--kit-space-3); }
+.aw-bento--sos .aw-bento-eyebrow .kit-ico { --kit-ico-size: calc(var(--kit-icon-xl) + var(--kit-space-1)); }
+.aw-bento--sos p, .aw-bento-tile.aw-bento--sos .aw-bento-eyebrow { color: var(--kit-color-on-accent); }
+.aw-bento--sos p:not(.aw-bento-eyebrow) { font-size: var(--kit-type-base); max-width: 34ch; }
+.aw-bento-tile.aw-bento--sos .aw-bento-num { font-size: var(--kit-type-display); font-weight: var(--kit-weight-display); }
+.aw-bento--sos:has(a:focus-visible) { outline-color: var(--kit-color-on-ink); }
+.aw-bento-cta { display: inline-flex; align-self: flex-start; align-items: center; gap: var(--kit-space-2); min-height: var(--kit-size-target); padding: 0 var(--kit-space-5); border-radius: var(--kit-radius-pill); background: var(--kit-color-on-accent); color: var(--kit-color-accent); font-weight: var(--kit-weight-strong); box-shadow: var(--kit-elevation-1); transition: transform var(--kit-motion-base) var(--kit-motion-ease), background-color var(--kit-motion-base) var(--kit-motion-ease), box-shadow var(--kit-motion-base) var(--kit-motion-ease); }
+@media (hover:hover){.aw-bento--sos:hover .aw-bento-cta{ transform: scale(1.04); background: color-mix(in srgb, var(--kit-color-on-accent) 60%, black); box-shadow: 0 6px 16px -4px rgb(20 20 20 / 45%); }}
+.aw-bento--sos:active .aw-bento-cta { transform: scale(.96); box-shadow: none; }
+.aw-bento-cta .kit-ico { --kit-ico-size: var(--kit-icon-sm); }
+/* Bento surfaces (owner, 13 Nov 2026): a mix, never one dark tile with the rest white. 112 is the yellow lead; Injured
+   animal and Find a vet are picture tiles; 1962 is ink; AWBI is ash (ink mixed with muted grey); Report cruelty and Find
+   an organisation are white. Stacked on phones the order alternates (no two white tiles meet). Picture tiles: the photo
+   (720x480 WebP, assets/img/tiles) under ink at --kit-action-scrim-mix, the same scrim as the Actions photo cards, so
+   white text keeps AA on the photo's lightest pixel; plain ink until the grid nears the screen (.is-near, aw.js), so the
+   photos never load with the hero. Focus ring: the yellow accent, on the ink section around every tile (112 keeps white). */
+.aw-bento-tile:not(.aw-bento--sos):has(a:focus-visible) { outline-color: var(--kit-color-accent); }
+.aw-bento-tile:is(.aw-bento--injured, .aw-bento--vets){ background: var(--kit-color-ink) center / cover no-repeat; }@media (hover:hover){.aw-bento-tile:is(.aw-bento--injured, .aw-bento--vets):hover{ background: var(--kit-color-ink) center / cover no-repeat; }}
+.aw-bento.is-near .aw-bento--injured{ background-image: linear-gradient(color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent), color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent)), url(../img/tiles/help-injured-dog-water-bowls.webp); }@media (hover:hover){.aw-bento.is-near .aw-bento--injured:hover{ background-image: linear-gradient(color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent), color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent)), url(../img/tiles/help-injured-dog-water-bowls.webp); }}
+.aw-bento.is-near .aw-bento--vets{ background-image: linear-gradient(color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent), color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent)), url(../img/tiles/help-vets-cow-quiet-road.webp); }@media (hover:hover){.aw-bento.is-near .aw-bento--vets:hover{ background-image: linear-gradient(color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent), color-mix(in srgb, var(--kit-color-ink) var(--kit-action-scrim-mix), transparent)), url(../img/tiles/help-vets-cow-quiet-road.webp); }}
+.aw-bento-tile.aw-bento--vet1962{ background: var(--kit-color-ink); }@media (hover:hover){.aw-bento-tile.aw-bento--vet1962:hover{ background: var(--kit-color-ink); }}
+.aw-bento-tile.aw-bento--vet1962 { border-color: color-mix(in srgb, var(--kit-color-on-ink) 16%, transparent); }
+.aw-bento-tile.aw-bento--awbi{ background: color-mix(in srgb, var(--kit-color-ink), var(--kit-color-muted)); }@media (hover:hover){.aw-bento-tile.aw-bento--awbi:hover{ background: color-mix(in srgb, var(--kit-color-ink), var(--kit-color-muted)); }}
+.aw-bento-tile:is(.aw-bento--cruelty, .aw-bento--orgs){ border-color: transparent; background: var(--kit-color-raised); color: var(--kit-color-ink); }@media (hover:hover){.aw-bento-tile:is(.aw-bento--cruelty, .aw-bento--orgs):hover{ border-color: transparent; background: var(--kit-color-raised); color: var(--kit-color-ink); }}
+.aw-bento-tile:is(.aw-bento--cruelty, .aw-bento--orgs) p { color: var(--kit-color-muted); }
+.aw-bento-tile:is(.aw-bento--cruelty, .aw-bento--orgs) .aw-bento-ico { background: var(--kit-surface-section-alt); color: var(--kit-color-ink); }
+.aw-bento-tile:is(.aw-bento--cruelty, .aw-bento--orgs) .aw-bento-ico--accent { background: var(--kit-color-accent); }
+@media (prefers-reduced-motion: reduce) {
+	.aw-bento-tile, .aw-bento-cta { transition: none; }
+	 .aw-bento-tile:active, .aw-bento-tile.aw-bento--sos:active, .aw-bento--sos:active .aw-bento-cta { transform: none; }@media (hover:hover){.aw-bento-tile:hover,.aw-bento-tile.aw-bento--sos:hover,.aw-bento--sos:hover .aw-bento-cta{ transform: none; }}
+}
+.aw-bento-tile p.aw-bento-cta{color:var(--kit-color-accent);margin:0}
+.aw-bento-tile p.aw-bento-cta .kit-ico{margin-right:var(--kit-space-2)}
+.aw-bento-ico p,.aw-bento-head p{margin:0}
+.aw-bento-ico p{line-height:0;display:flex;align-items:center;justify-content:center}
+.aw-bento-tile > .wp-block-heading,.aw-bento-tile p{margin-block-start:0}
+/* Group blocks add a gap between their children; the bento sets its own spacing. */
+.aw-bento.is-layout-flow > *, .aw-bento-tile.is-layout-flow > *, .aw-bento-head.is-layout-flow > *, .aw-bento-ico.is-layout-flow > * { margin-block-start: 0; }
+.aw-bento-tile .wp-block-heading { margin-block: 0; }
