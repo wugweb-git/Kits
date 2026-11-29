@@ -79,3 +79,20 @@ Backup of what was changed in the database: `~/aw-backups/20261129-stored-postty
 - Seen by screenshot (owner's Chrome, one screen per plugin): PlanWeb Dashboard, InsightWeb Overview, RankWeb Dashboard, DirectoryWeb Dashboard, MailWeb Inbox, SourceWeb Dashboard. Each shows the shared header and one tab row. MailWeb's Inbox shows "The mail server could not be reached".
 - Not checked: sub-tabs, 663px, dark mode, real Brandfetch key. Production is untouched.
 - testwugweb.com: the owner asked for Rank Math and InsightWeb to be installed there; the domain did not resolve from this machine or from the owner's Chrome, so nothing was installed.
+
+
+### 29 Nov 2026 (late): new builds on test.wugweb.com, musiclinkd.com and ikanhealth.in
+
+Uploaded from `releases/2026-11-29/` (commit `a9f9acc`; sha256 in `SHA256SUMS.txt`) through Plugins, Add Plugin, Upload Plugin, "Replace current with uploaded", in the owner's signed-in Chrome. No SSH was used. No backup was taken first (the installer's own warning was shown).
+
+| Site | Plugin | Version | Was | Result |
+| --- | --- | --- | --- | --- |
+| test.wugweb.com | InsightWeb | 1.5.0 | an old 1.4.4 that disappeared from the site before the upload (not removed by this session) | installed and activated; Overview loads (no data: Search Console not connected) |
+| test.wugweb.com | RankWeb | 2.6.0 | not installed (a 2.5.6 had disappeared) | installed and activated; Dashboard loads |
+| musiclinkd.com | InsightWeb | 1.5.0 | 1.4.4 | replaced; Overview loads, figures kept (1 click, 6 impressions) |
+| musiclinkd.com | RankWeb | 2.6.0 | 2.5.6 | replaced; Dashboard loads, 22 of 22 modules on |
+| musiclinkd.com | DirectoryWeb | 1.6.0 | 1.5.4 | replaced; Dashboard loads; front page 200 |
+| ikanhealth.in | InsightWeb | 1.5.0 | 1.4.4 | replaced; Overview loads, figures kept (2 clicks, 383 impressions) |
+| ikanhealth.in | RankWeb | 2.6.0 | 2.5.6 | replaced; Dashboard loads, 22 of 22 modules on; front page loads |
+
+Checked by screenshot: the main screen of each plugin on each site and the front page of musiclinkd.com and ikanhealth.in. Not checked: sub-tabs, error logs, any form or settings save. MailWeb, PlanWeb and SourceWeb were not on these sites and were not installed.
