@@ -324,7 +324,7 @@ add_filter(
 			return $html;
 		}
 		// If already present or disabled via filter, do not inject
-		if ( false !== strpos( $html, 'data-kit-theme-toggle' ) || ! apply_filters( 'kits_header_theme_toggle_enabled', true ) ) {
+		if ( false !== strpos( $html, 'data-kit-theme-toggle' ) || ! apply_filters( 'kits_header_theme_toggle_enabled', false ) ) {
 			return $html;
 		}
 		$toggle = sprintf(

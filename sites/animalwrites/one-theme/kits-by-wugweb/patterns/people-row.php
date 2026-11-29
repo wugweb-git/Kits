@@ -22,15 +22,17 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 <div class="wp-block-columns kit-people-bento"><!-- wp:column {"width":"40%"} -->
 <div class="wp-block-column" style="flex-basis:40%"><!-- wp:query {"queryId":41,"query":{"perPage":1,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false,"taxQuery":{"post_tag":[<?php $t = get_term_by( 'slug', 'profile', 'post_tag' ); echo (int) ( $t ? $t->term_id : 0 ); ?>]}}} -->
 <div class="wp-block-query"><!-- wp:post-template -->
+<!-- wp:group {"className":"kit-pb kit-pb--photo","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--photo"><!-- wp:post-featured-image {"aspectRatio":"auto","className":"kit-pb-bg"} /-->
+
 <!-- wp:paragraph {"className":"kit-pb-label"} -->
 <p class="kit-pb-label">People who make a difference</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"4/3"} /-->
+<!-- wp:post-title {"level":3,"isLink":true,"className":"kit-pb-name"} /-->
 
-<!-- wp:post-title {"level":3,"isLink":true} /-->
-
-<!-- wp:post-excerpt {"excerptLength":20} /-->
+<!-- wp:post-excerpt {"excerptLength":18,"className":"kit-pb-role"} /--></div>
+<!-- /wp:group -->
 <!-- /wp:post-template --></div>
 <!-- /wp:query --></div>
 <!-- /wp:column -->
