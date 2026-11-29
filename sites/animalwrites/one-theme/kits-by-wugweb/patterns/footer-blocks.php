@@ -94,10 +94,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li><a href="/claim/">Claim your listing</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
 <li><a href="/opportunities/">Opportunities<span class="kit-badge kit-badge--beta"><span class="screen-reader-text">, </span>Beta</span></a></li>
 <!-- /wp:list-item -->
 
@@ -139,6 +135,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:list-item -->
 <li><a href="/volunteer/">Register as Volunteer</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/claim/">Claim your listing</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></details>
