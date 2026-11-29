@@ -22,9 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 <p class="aw-bento-eyebrow"><span class="kit-ico kit-ico--siren" aria-hidden="true"></span>Emergency</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
-<h3 class="wp-block-heading aw-bento-num"><a href="tel:112" aria-label="Call 112, emergency">112</a></h3>
-<!-- /wp:heading -->
+<!-- wp:paragraph {"className":"aw-bento-num"} -->
+<p class="aw-bento-num"><a href="tel:112" aria-label="Call 112, emergency">112</a></p>
+<!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
 <p>Danger right now. Police, fire and ambulance, free.</p>
@@ -74,9 +74,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 </div>
 <!-- /wp:group -->
 
-<!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
-<h3 class="wp-block-heading aw-bento-num"><a href="tel:1962" aria-label="Call 1962, mobile vet">1962</a></h3>
-<!-- /wp:heading -->
+<!-- wp:paragraph {"className":"aw-bento-num"} -->
+<p class="aw-bento-num"><a href="tel:1962" aria-label="Call 1962, mobile vet">1962</a></p>
+<!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
 <p>A vet at your door, in most states.</p>
@@ -102,9 +102,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 </div>
 <!-- /wp:group -->
 
-<!-- wp:heading {"level":3,"className":"aw-bento-num"} -->
-<h3 class="wp-block-heading aw-bento-num"><a href="tel:01292555700" aria-label="Call 0129-2555700, Animal Welfare Board of India, cruelty complaints">0129-2555700</a></h3>
-<!-- /wp:heading -->
+<!-- wp:paragraph {"className":"aw-bento-num"} -->
+<p class="aw-bento-num"><a href="tel:01292555700" aria-label="Call 0129-2555700, Animal Welfare Board of India, cruelty complaints">0129-2555700</a></p>
+<!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
 <p>Animal Welfare Board of India, office hours.</p>

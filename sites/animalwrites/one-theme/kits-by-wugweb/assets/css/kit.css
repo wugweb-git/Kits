@@ -1533,3 +1533,19 @@ header.wp-block-template-part.kit-header-hidden { transform: translateY(calc(-10
 .post-password-form { display: flex; flex-wrap: wrap; gap: var(--kit-space-3); align-items: flex-end; margin: var(--kit-space-5) 0; }
 .post-password-form label { display: flex; flex-direction: column; gap: var(--kit-space-1); font-size: var(--kit-type-sm); }
 .post-password-form input[type="password"] { min-height: var(--kit-size-control); padding: 0 var(--kit-space-3); border: var(--kit-border-width) solid var(--kit-color-line); border-radius: var(--kit-radius-card); }
+
+/* RankWeb's newer breadcrumb (nav.rankweb-crumbs) looks like the site's own (.kit-crumbs): same size, colour, separators and Home icon (owner, 29 Nov 2026) */
+nav.rankweb-crumbs { margin: 0 0 var(--kit-space-2, .5rem); font-size: var(--kit-type-sm, .875rem); color: var(--kit-color-muted); }
+.kit-section-inner > nav.rankweb-crumbs { margin: 0 0 var(--kit-space-head); }
+.kit-item > nav.rankweb-crumbs { margin-bottom: var(--kit-space-head); }
+.kit-item > nav.rankweb-crumbs + .wp-block-post-title { margin-top: var(--kit-space-head); }
+nav.rankweb-crumbs ol { display: flex; flex-wrap: wrap; gap: 0 .4em; margin: 0; padding: 0; list-style: none; }
+nav.rankweb-crumbs li { display: inline-flex; align-items: center; min-width: 0; }
+nav.rankweb-crumbs li + li::before { content: "\203A"; margin-right: .4em; color: var(--kit-color-muted); }
+nav.rankweb-crumbs a { color: inherit; text-decoration: underline; text-underline-offset: .15em; text-decoration-color: var(--kit-color-line); }
+nav.rankweb-crumbs [aria-current] { color: var(--kit-color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+nav.rankweb-crumbs .rankweb-crumbs-home a { display: inline-flex; align-items: center; justify-content: center; min-height: var(--kit-size-target); min-width: var(--kit-size-target); text-decoration: none; }
+nav.rankweb-crumbs .rankweb-ico { width: 1rem; height: 1rem; }
+
+/* Head band printed as HTML by the page head (not through the block renderer): its style variation must not depend on core printing the group CSS (owner, 29 Nov 2026) */
+.kit-section-band.is-style-kits-head-band { background: var(--wp--preset--color--surface); padding: var(--kit-space-head) var(--kit-space-gutter); }
