@@ -1,0 +1,5 @@
+.kits-select{display:flex;flex-direction:column;gap:.35rem;margin-block-end:var(--wp--preset--spacing--40,1rem)}
+.kits-select label{font-weight:600}
+.kits-select select{width:100%;padding:.7em .9em;border:1px solid currentColor;border-radius:8px;font:inherit;background:#fff;color:#000}
+.kits-select select:focus{outline:2px solid var(--wp--preset--color--primary,#FFBE1A);outline-offset:1px}
+@media (max-width:781px){.kits-select select{font-size:16px}}
