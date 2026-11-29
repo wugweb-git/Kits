@@ -44,9 +44,24 @@ if ( defined( 'KITS_CORE_LOADED' ) ) { // these files call Kits Core's functions
 	}
 	unset( $kits_site_content_file );
 } else {
-	// Without Kits Core the animal-writes/* blocks (section head, item meta and the rest) still register, so the editor and
-	// the front end know them. hub-blocks.php loads without Kits Core (tried on staging, 29 Nov 2026); the other content files stay off.
-	require_once __DIR__ . '/content/hub-blocks.php';
+	// Without Kits Core the site's content layer still loads, so its post types, taxonomies, cards and blocks exist: the Kits
+	// Core names the files call are stood in for by inc/site-shims.php, and a file that cannot load is skipped, not fatal.
+	require_once get_template_directory() . '/inc/site-shims.php';
+	foreach ( array( 'systems', 'content-types', 'category-moves', 'tags', 'meta', 'summary-display', 'news-article', 'also-reported', 'display', 'sections', 'hubs', 'hub-blocks', 'term-page', 'faq-data', 'model', 'helpers-public', 'related', 'law-links', 'near-opps', 'entity-links' ) as $kits_site_content_file ) {
+		try {
+			require_once __DIR__ . '/content/' . $kits_site_content_file . '.php';
+		} catch ( \Throwable $kits_e ) { // a file that needs Kits Core is left out
+			continue;
+		}
+	}
+	foreach ( array( 'press', 'campaigns', 'campaign-record', 'campaign-tools', 'item-head', 'profile', 'home' ) as $kits_site_content_file ) { // the site's modules and Home sections
+		try {
+			require_once __DIR__ . '/includes/' . $kits_site_content_file . '.php';
+		} catch ( \Throwable $kits_e ) {
+			continue;
+		}
+	}
+	unset( $kits_site_content_file, $kits_e );
 }
 
 /**

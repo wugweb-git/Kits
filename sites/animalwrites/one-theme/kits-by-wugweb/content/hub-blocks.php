@@ -81,7 +81,7 @@ add_action(
 					'attributes'           => $b[2],
 					'uses_context'         => array( 'postId', 'postType', 'queryId' ),
 					'render_callback'      => function ( $attrs, $content, $block ) use ( $b ) {
-						if ( ! defined( 'KITS_CORE_LOADED' ) || ! is_callable( $b[1] ) ) { // these blocks use Kits Core functions: without it they show nothing instead of an error
+						if ( ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) || ! is_callable( $b[1] ) ) { // these blocks use Kits Core functions: without it they show nothing instead of an error
 							return '';
 						}
 						return (string) call_user_func( $b[1], $attrs, (int) ( $block->context['postId'] ?? get_the_ID() ), $block );
@@ -436,7 +436,7 @@ add_action(
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		$id = (int) ( $instance->context['postId'] ?? 0 );
@@ -464,7 +464,7 @@ add_filter(
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
@@ -483,7 +483,7 @@ add_filter(
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
@@ -507,7 +507,7 @@ function aw_verified_mark() {
 add_filter(
 	'render_block_core/post-title',
 	function ( $html, $block, $instance ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		$id = (int) ( $instance->context['postId'] ?? get_the_ID() );
@@ -553,7 +553,7 @@ function aw_card_ts( $id ) {
 add_filter(
 	'render_block_core/group',
 	function ( $html, $block ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		if ( false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'kit-card-body' ) || false === strpos( $html, 'kit-card-chips' ) ) {
@@ -725,7 +725,7 @@ function aw_in_card( $block ) {
 add_filter(
 	'render_block_core/post-excerpt',
 	function ( $html, $block ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		if ( ! aw_in_card( $block ) ) {
@@ -745,7 +745,7 @@ add_filter(
 add_filter(
 	'render_block_core/post-featured-image',
 	function ( $html, $block, $instance ) {
-		if ( ! defined( 'KITS_CORE_LOADED' ) ) { // these card filters use Kits Core functions
+		if ( ! defined( 'KITS_CORE_LOADED' ) && ! defined( 'KITS_SITE_FALLBACK' ) ) { // these card filters use Kits Core functions
 			return $html;
 		}
 		if ( ! aw_in_card( $block ) ) {
