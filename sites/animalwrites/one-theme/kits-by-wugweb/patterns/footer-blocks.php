@@ -67,11 +67,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:group {"tagName":"nav","className":"kit-footer-col","layout":{"type":"default"}} -->
 <nav class="wp-block-group kit-footer-col"><!-- wp:paragraph {"className":"kit-footer-head"} -->
-<p class="kit-footer-head">Explore</p>
+<p class="kit-footer-head">Find &amp; learn</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:details {"showContent":true,"className":"kit-footer-fold"} -->
-<details class="wp-block-details kit-footer-fold" open><summary>Explore</summary><!-- wp:group {"layout":{"type":"default"}} -->
+<details class="wp-block-details kit-footer-fold" open><summary>Find &amp; learn</summary><!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
 <ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
 <li><a href="/directory/">Directory</a></li>
@@ -107,11 +107,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:group {"tagName":"nav","className":"kit-footer-col","layout":{"type":"default"}} -->
 <nav class="wp-block-group kit-footer-col"><!-- wp:paragraph {"className":"kit-footer-head"} -->
-<p class="kit-footer-head">Animal Writes</p>
+<p class="kit-footer-head">Get involved &amp; about</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:details {"showContent":true,"className":"kit-footer-fold"} -->
-<details class="wp-block-details kit-footer-fold" open><summary>Animal Writes</summary><!-- wp:group {"layout":{"type":"default"}} -->
+<details class="wp-block-details kit-footer-fold" open><summary>Get involved &amp; about</summary><!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
 <ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
 <li><a href="/campaigns/">Campaigns</a></li>
