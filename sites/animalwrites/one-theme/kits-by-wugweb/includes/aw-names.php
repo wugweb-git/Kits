@@ -414,7 +414,15 @@ if ( ! function_exists( 'aw_published_ts' ) ) {
 if ( ! function_exists( 'aw_publisher_of' ) ) {
 	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- earlier name
 	function aw_publisher_of( ...$args ) {
-		return function_exists( 'sourceweb_publisher_of' ) ? sourceweb_publisher_of( ...$args ) : null;
+		$r = function_exists( 'sourceweb_publisher_of' ) ? sourceweb_publisher_of( ...$args ) : array( '', '' );
+		if ( ! empty( $r[0] ) || empty( $args[0] ) ) {
+			return $r;
+		}
+		// Items saved before the sourceweb_ meta rename still carry aw_source_name / aw_source_url: read those so the card keeps its source.
+		$name = (string) get_post_meta( (int) $args[0], 'aw_source_name', true );
+		$host = (string) wp_parse_url( (string) get_post_meta( (int) $args[0], 'aw_source_url', true ), PHP_URL_HOST );
+		$host = preg_replace( '/^www\./', '', $host );
+		return array( '' !== $name ? $name : $host, $host );
 	}
 }
 

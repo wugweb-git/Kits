@@ -344,3 +344,22 @@ details.aw-camp-card-fold > summary { cursor: default; }
 details.aw-camp-card-fold > summary::after { content: none !important; }
 .wp-block-details.aw-more.aw-more > summary { display: none; }
 .kit-card-body > .aw-opp-actions { position: relative; z-index: 1; margin-top: auto !important; padding-top: var(--kit-space-2); }
+
+/* Cards and lists: keyword/meta chips are plain text in the meta row's font, joined by a dot separator (no outline, no box) */
+.kit-tag:not(.kit-tag--success, .kit-tag--warning, .kit-tag--danger, .kit-tag--closed, .kit-tag--featured),
+.kit-tags .kit-tag:not(.kit-tag--success, .kit-tag--warning, .kit-tag--danger, .kit-tag--closed, .kit-tag--featured) { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 0 !important; min-height: 0 !important; border-radius: 0; font: inherit; font-size: var(--fluid-label, .75rem); font-weight: var(--kit-weight-regular, 400); color: inherit; }
+.kit-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0; }
+.kit-tags > .kit-tag + .kit-tag::before { content: ""; display: inline-block; width: 3px; height: 3px; margin-inline: .5rem; border-radius: 50%; background: currentColor; opacity: .5; vertical-align: middle; }
+.kit-card-metarow { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 0; }
+.kit-card-metarow > .kit-card-chips::before { content: ""; display: inline-block; width: 3px; height: 3px; margin-inline: .5rem; border-radius: 50%; background: currentColor; opacity: .5; }
+.kit-card-metarow > .kit-card-chips:empty::before, .kit-card-metarow > .kit-card-chips:not(:has(.kit-tag:not([style*="display:none"]):not(.kit-tag--category)))::before { content: none; }
+
+/* Card pictures: the link around the image fills the picture box so the image is no longer 0px tall */
+.kit-card[class*="kit-card--"] > .kit-card-media > a { position: absolute; inset: 0; display: block; }
+.kit-card[class*="kit-card--"] > .kit-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kit-card[class*="kit-card--"] > .kit-card-media > a { position: absolute !important; inset: 0 !important; height: auto !important; width: auto !important; }
+.kit-card[class*="kit-card--"] > .kit-card-media > a > img { height: 100% !important; width: 100% !important; }
+/* Source mark in the card meta: a 16px round logo (or first letter) that sits level with the source name */
+.kit-card .kit-tag--source { gap: .375rem; }
+.kit-card .kit-tag--source .kit-src-icon { width: 1rem; height: 1rem; flex: none; border-radius: 50%; object-fit: contain; font-size: .625rem; }
+.kit-card .kit-tag--source .kit-src-icon:not(.kit-src-icon--letter) { box-sizing: border-box; padding: 0 !important; border: 0 !important; background: transparent !important; }

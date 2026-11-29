@@ -673,7 +673,9 @@ function aw_card_chips( $id, $state = 'block-md' ) {
 	$chips = array();
 	list( $short, $full, $icon ) = aw_card_source( $id );
 	if ( '' !== $short ) {
-		$mark    = $icon ? '<img class="kit-src-icon aw-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">' : '';
+		$mark    = $icon
+			? '<img class="kit-src-icon aw-src-icon" src="' . esc_url( $icon ) . '" alt="" width="16" height="16" loading="lazy" decoding="async">'
+			: '<span class="kit-src-icon kit-src-icon--letter aw-src-icon aw-src-icon--letter" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $short, 0, 1 ) ) ) . '</span>'; // no favicon on file: the first letter, as on the also-reported row
 		$chips[] = '<span class="kit-tag kit-tag--source"' . ( $full !== $short ? ' title="' . esc_attr( $full ) . '"' : '' ) . '>' . $mark . '<span class="kit-tag-text">' . esc_html( $short ) . '</span></span>';
 	}
 	$kind = array();
