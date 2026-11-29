@@ -1558,3 +1558,16 @@ nav.rankweb-crumbs .rankweb-ico { width: 1rem; height: 1rem; }
 @media (hover:hover) { .kit-header-utility .wp-block-button.kit-header-search .wp-block-button__link:hover { background: transparent; opacity: .8; } }
 .kit-header-utility .kit-header-contact .wp-block-button__link { display: inline-flex; align-items: center; gap: var(--kit-space-2); min-height: var(--kit-size-target); }
 .kit-header-utility .kit-header-contact .wp-block-button__link::before { content: ""; width: 1.25rem; height: 1.25rem; background-color: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2220%22%20height%3D%2216%22%20x%3D%222%22%20y%3D%224%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22m22%207-8.97%205.7a1.94%201.94%200%200%201-2.06%200L2%207%22/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2220%22%20height%3D%2216%22%20x%3D%222%22%20y%3D%224%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22m22%207-8.97%205.7a1.94%201.94%200%200%201-2.06%200L2%207%22/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Header, as production's: 44px wordmark, 44px search and Contact (mail icon, no arrow) (owner, 29 Nov 2026) */
+.kit-site-header .kit-wordmark { margin: 0; }
+.kit-site-header .kit-wordmark img { width: auto; height: 44px; border-radius: 0; display: block; }
+.kit-header-utility .wp-block-button.kit-header-search .wp-block-button__link { height: var(--kit-size-target); min-height: 0; line-height: 0; }
+.kit-header-search-wrap { margin: 0; align-items: center; }
+.kit-header-utility .kit-header-contact { display: flex; }
+.kit-header-utility .kit-header-contact .wp-block-button__link { min-height: var(--kit-size-target); height: var(--kit-size-target); padding-block: 0; }
+.kit-header-utility .kit-header-contact .wp-block-button__link::after { content: none !important; }
+.kit-site-header .kit-wordmark img { width: auto !important; height: 44px !important; }
+.kit-header-utility .wp-block-button.kit-header-search .wp-block-button__link { border: 0; outline: 0; }
+.kit-header-utility .wp-block-button.kit-header-search .wp-block-button__link:focus-visible { outline: var(--kit-focus-width) solid var(--kit-color-focus); outline-offset: var(--kit-focus-offset); }
+.kit-header-utility .kit-header-contact .wp-block-button__link { padding-inline: var(--kit-space-4); }
