@@ -69,7 +69,7 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 			echo '<option value="' . esc_attr( $t ) . '"' . selected( $cur, $t, false ) . '>' . esc_html( rankweb_faq_type_label( $t ) ) . '</option>';
 		}
 		echo '</select>';
-		submit_button( 'Filter', '', 'filter_action', false );
+		echo rankweb_btn( __( 'Filter', 'rankweb' ), 'filter', array( 'type' => 'submit', 'name' => 'filter_action', 'value' => '1', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</div>';
 	}
 
@@ -80,7 +80,7 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 		$orderby = sanitize_key( wp_unslash( $_GET['orderby'] ?? 'name' ) );
 		$order   = 'desc' === strtolower( sanitize_key( wp_unslash( $_GET['order'] ?? 'asc' ) ) ) ? -1 : 1;
 		// phpcs:enable
-		$per  = 50;
+		$per  = rankweb_per_page_arg( 50 );
 		$q    = rankweb_faq_query( $this->all, array( 'view' => $this->view, 'type' => $type, 's' => $s, 'orderby' => $orderby, 'order' => 1 === $order ? 'asc' : 'desc', 'page' => $this->get_pagenum(), 'per_page' => $per ) );
 		$this->set_pagination_args( array( 'total_items' => $q['total'], 'per_page' => $per ) );
 		$this->items           = $q['rows'];
@@ -88,7 +88,7 @@ class RankWeb_FAQ_List_Table extends WP_List_Table {
 	}
 
 	public function no_items() {
-		echo esc_html( 'waiting' === $this->view ? 'No draft questions waiting.' : 'No page shows an FAQ yet.' );
+		echo rankweb_state( 'empty', 'waiting' === $this->view ? __( 'No draft questions waiting', 'rankweb' ) : __( 'No page shows an FAQ yet', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
 
 	protected function column_cb( $item ) {

@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php'; // the icon set (function_exists guards inside).
+
 /** Icon and text for a button, link or heading. The text is escaped here. */
 function rankweb_label( string $icon, string $text ): string {
 	return rankweb_icon( $icon ) . ' ' . esc_html( $text );
@@ -156,7 +158,8 @@ function rankweb_state( string $variant, string $title, string $text = '', strin
 
 /** A card of one figure: label with icon, value, optional delta markup. */
 function rankweb_kpi( string $label, string $icon, string $value, string $delta_html = '' ): string {
-	return '<div class="rankweb-kpi"><span class="rankweb-kpi__label">' . rankweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="rankweb-kpi__value">' . esc_html( $value ) . '</strong><span class="rankweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by rankweb_delta().
+	$word = ! preg_match( '/^[\d.,%\s\x{2026}+\x{2212}-]*$/u', $value ); // a word ("Not active") wraps instead of being cut
+	return '<div class="rankweb-kpi"><span class="rankweb-kpi__label">' . rankweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="rankweb-kpi__value' . ( $word ? ' rankweb-kpi__value--word' : '' ) . '">' . esc_html( $value ) . '</strong><span class="rankweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by rankweb_delta().
 }
 
 /* ---------- Header and tabs ---------- */
@@ -633,7 +636,7 @@ add_action(
  * @return string HTML of one li.
  */
 function rankweb_row( string $mark, string $name, string $desc = '', string $status = '', string $actions = '' ): string {
-	return '<li class="rankweb-row"><span class="rankweb-row__mark">' . $mark . '</span><div class="rankweb-row__main"><h3 class="rankweb-row__name">' . esc_html( $name ) . '</h3>' . ( '' !== $desc ? '<p class="rankweb-row__desc">' . esc_html( $desc ) . '</p>' : '' ) . '</div><div class="rankweb-row__status">' . $status . '</div><div class="rankweb-row__actions">' . $actions . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the parts are escaped where they are built.
+	return '<li class="rankweb-row"><span class="rankweb-row__mark">' . $mark . '</span><div class="rankweb-row__main"><h3 class="rankweb-row__name">' . esc_html( $name ) . '</h3>' . ( '' !== $desc ? '<p class="rankweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p>' : '' ) . '</div><div class="rankweb-row__status">' . $status . '</div><div class="rankweb-row__actions">' . $actions . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the parts are escaped where they are built.
 }
 
 /**
@@ -644,4 +647,42 @@ function rankweb_row( string $mark, string $name, string $desc = '', string $sta
  */
 function rankweb_rows( array $rows ): string {
 	return $rows ? '<ul class="rankweb-rows">' . implode( '', $rows ) . '</ul>' : '';
+}
+
+/* ---------- A toolbar for a table that is not a WP_List_Table ---------- */
+
+/**
+ * The toolbar of a read-only table the screen fetches itself: search, rows per page, the number of filters in use with Clear, and the
+ * result count. It prints its own GET form; the hidden fields carry the screen (page, view, flag).
+ *
+ * @param array $a hidden (name => value), search (current text), search_id, search_label, per (rows per page now), total (rows in all),
+ *                 paged (current page), active (filters in use besides the search: count), clear (address that clears them).
+ */
+function rankweb_list_toolbar( array $a ): void {
+	$id     = (string) ( $a['search_id'] ?? 'rankweb-search' );
+	$search = (string) ( $a['search'] ?? '' );
+	$per    = (int) ( $a['per'] ?? 20 );
+	$total  = (int) ( $a['total'] ?? 0 );
+	$paged  = max( 1, (int) ( $a['paged'] ?? 1 ) );
+	$active = (int) ( $a['active'] ?? 0 ) + ( '' !== $search ? 1 : 0 );
+	echo '<form class="rankweb-toolbar" method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '">';
+	foreach ( (array) ( $a['hidden'] ?? array() ) as $k => $v ) {
+		echo '<input type="hidden" name="' . esc_attr( (string) $k ) . '" value="' . esc_attr( (string) $v ) . '">';
+	}
+	echo '<p class="search-box"><label class="screen-reader-text" for="' . esc_attr( $id ) . '">' . esc_html( (string) ( $a['search_label'] ?? __( 'Search', 'rankweb' ) ) ) . '</label><input type="search" id="' . esc_attr( $id ) . '" name="s" value="' . esc_attr( $search ) . '"> ' . rankweb_btn( (string) ( $a['search_label'] ?? __( 'Search', 'rankweb' ) ), 'search', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<label class="rankweb-toolbar__per" for="' . esc_attr( $id ) . '-per">' . esc_html__( 'Rows', 'rankweb' ) . ' <select id="' . esc_attr( $id ) . '-per" name="per_page">';
+	foreach ( rankweb_per_page_choices() as $n ) {
+		echo '<option value="' . (int) $n . '"' . selected( $per, $n, false ) . '>' . (int) $n . '</option>';
+	}
+	echo '</select></label>';
+	if ( $active > 0 ) {
+		/* translators: %d: number of filters in use. */
+		echo ' ' . rankweb_pill( 'info', sprintf( _n( '%d filter active', '%d filters active', $active, 'rankweb' ), $active ), 'filter' ) . ' ' . rankweb_btn( __( 'Clear filters', 'rankweb' ), 'x', array( 'href' => (string) ( $a['clear'] ?? '' ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
+	if ( $total > 0 && $per > 0 ) {
+		$from = ( $paged - 1 ) * $per + 1;
+		/* translators: 1: first row, 2: last row, 3: total rows. */
+		echo '<span class="rankweb-toolbar__count" role="status">' . esc_html( sprintf( __( 'Rows %1$s to %2$s of %3$s', 'rankweb' ), number_format_i18n( $from ), number_format_i18n( min( $total, $from + $per - 1 ) ), number_format_i18n( $total ) ) ) . '</span>';
+	}
+	echo '</form>';
 }

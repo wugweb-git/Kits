@@ -14,6 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-webp.php';
 
 const RANKWEB_WEBP_BATCH = 15;
@@ -156,7 +159,6 @@ function rankweb_webp_body(): void {
 	}
 	echo '<form method="post">';
 	wp_nonce_field( 'rankweb_webp' );
-	echo '<p><label><input type="checkbox" name="apply" value="1" /> ' . esc_html__( 'Write the copies (leave empty for a dry run)', 'rankweb' ) . '</label></p>';
-	submit_button( __( 'Run', 'rankweb' ), 'primary', 'submit', false );
-	echo '</form>';
+	echo '<div class="rankweb-card">' . rankweb_field( '', __( 'Mode', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" name="apply" value="1"> ' . esc_html__( 'Write the copies (leave empty for a dry run)', 'rankweb' ) . '</label>' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="submit">' . rankweb_submit( __( 'Run', 'rankweb' ), 'play', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }

@@ -161,28 +161,20 @@ add_action(
 );
 
 /**
- * The same card as plain HTML, for the Settings screen without the Kits shell. Escaped here.
+ * The same card as plain HTML, for the Settings screen: one row with the service's mark, its state and its button. Escaped here.
  */
 function rankweb_rm_card_html(): string {
 	$r = rankweb_rm_row();
-	wp_register_style( 'rankweb-rm-card', false, array(), RANKWEB_VERSION );
-	wp_enqueue_style( 'rankweb-rm-card' );
-	wp_add_inline_style( 'rankweb-rm-card', '.rw-conn-list{list-style:none;margin:0 0 16px;padding:0;border:1px solid #e2e4e7;border-radius:8px;background:#fff;max-width:760px}.rw-conn{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:8px 14px;align-items:center;padding:14px 16px;margin:0}.rw-conn__icon{width:36px;height:36px;display:block;border-radius:8px}.rw-conn__main{display:flex;flex-direction:column;gap:2px;min-width:0}.rw-conn__meta{color:#5f6368;font-size:12px;line-height:1.4}.rw-status{display:inline-block;padding:2px 10px;border-radius:999px;background:#f0f0f1;color:#3c434a;font-size:12px;font-weight:600;white-space:nowrap}.rw-status--ok{background:#111;color:#fff}.rw-status--warn{box-shadow:inset 0 0 0 1px #8c8f94;color:#111}@media(max-width:460px){.rw-conn{grid-template-columns:36px minmax(0,1fr)}.rw-conn .rw-status,.rw-conn>form,.rw-conn>a{grid-column:2;justify-self:start}}' );
-
-	$out  = '<h2>' . esc_html__( 'Connected services', 'rankweb' ) . '</h2><ul class="rw-conn-list"><li class="rw-conn">';
-	$out .= '<img class="rw-conn__icon" src="' . esc_url( $r['icon'] ) . '" alt="" width="36" height="36">';
-	$out .= '<span class="rw-conn__main"><strong>' . esc_html( $r['provider'] ) . '</strong>';
-	if ( '' !== $r['note'] ) {
-		$out .= '<span class="rw-conn__meta">' . esc_html( $r['note'] ) . '</span>';
-	}
-	$out .= '</span><span class="rw-status' . ( '' !== $r['tone'] ? ' rw-status--' . esc_attr( $r['tone'] ) : '' ) . '">' . esc_html( $r['status'] ) . '</span>';
 	$b = $r['button'];
+	$a = '';
 	if ( $b && ! empty( $b['href'] ) ) {
-		$out .= '<a class="button" href="' . esc_url( $b['href'] ) . '">' . esc_html( $b['label'] ) . '</a>';
+		$a = rankweb_btn( (string) $b['label'], 'arrow-right', array( 'href' => (string) $b['href'], 'size' => 'sm' ) );
 	} elseif ( $b ) {
-		$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'rankweb_rm', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="rankweb_rm"><input type="hidden" name="do" value="' . esc_attr( $b['kind'] ) . '"><button type="submit" class="button' . ( 'connect' === $b['kind'] ? ' button-primary' : '' ) . '">' . esc_html( $b['label'] ) . '</button></form>';
+		$a = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'rankweb_rm', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="rankweb_rm"><input type="hidden" name="do" value="' . esc_attr( $b['kind'] ) . '">' . rankweb_btn( (string) $b['label'], 'connect' === $b['kind'] ? 'plug' : 'unplug', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'connect' === $b['kind'] ? 'primary' : '' ) ) . '</form>';
 	}
-	return $out . '</li></ul>';
+	$a   .= rankweb_logo_controls( 'rank-math', (string) $r['provider'] );
+	$mark = rankweb_brand_chip( 'rank-math', (string) $r['provider'] );
+	return '<h2>' . rankweb_icon( 'plug' ) . ' ' . esc_html__( 'Connected services', 'rankweb' ) . '</h2>' . rankweb_rows( array( rankweb_row( $mark, (string) $r['provider'], (string) $r['note'], rankweb_tone_pill( (string) $r['tone'], (string) $r['status'] ), $a ) ) );
 }
 
 add_action(

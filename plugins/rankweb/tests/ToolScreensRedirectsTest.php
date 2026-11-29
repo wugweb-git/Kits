@@ -320,7 +320,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$this->assertStringContainsString( 'name="bulk"', $html );
 		$this->assertStringContainsString( 'name="s"', $html, 'the search box' );
 		$this->assertStringContainsString( 'name="status"', $html, 'the status filter' );
-		$this->assertStringContainsString( 'No redirects found.', $html );
+		$this->assertStringContainsString( 'No redirects yet', $html, 'the one empty state' );
 		$this->assertStringNotContainsString( 'Open Rank Math redirections', $html );
 		$this->assertStringNotContainsString( 'Kits Core', $html );
 	}
@@ -328,7 +328,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 	public function testWithRankMathTheListGivesWayToAButtonToRankMath(): void {
 		$GLOBALS['rw_rm_on'] = true;
 		$html                = $this->list_html();
-		$this->assertStringContainsString( 'class="button button-primary"', $html );
+		$this->assertStringContainsString( 'rankweb-btn--primary', $html );
 		$this->assertStringContainsString( 'page=rank-math-redirections', $html );
 		$this->assertStringContainsString( 'Open Rank Math redirections', $html );
 		$this->assertStringNotContainsString( 'rankweb_redirect_list', $html, 'no form: Rank Math\'s list is not edited here' );

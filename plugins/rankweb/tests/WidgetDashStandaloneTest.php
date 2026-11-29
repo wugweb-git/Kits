@@ -44,30 +44,29 @@ final class DashStandaloneTest extends PHPUnit\Framework\TestCase {
 		foreach ( rankweb_widget_kpis( $d ) as $g ) {
 			$html .= rankweb_dash_cards( $g['rows'] );
 		}
-		$this->assertStringContainsString( 'class="rankweb-dash-cards"', $html );
-		$this->assertStringContainsString( 'class="rankweb-dash-card"', $html );
+		$this->assertStringContainsString( 'class="rankweb-cards rankweb-dash-cards"', $html );
+		$this->assertStringContainsString( 'class="rankweb-kpi"', $html );
 		$this->assertStringContainsString( 'Needs attention', $html );
-		$this->assertStringContainsString( '>4</span>', $html );
+		$this->assertStringContainsString( '>4</strong>', $html );
 		$this->assertStringNotContainsString( '<a ', $html, 'a number is never a link' );
 		$this->assertStringNotContainsString( '<ul><li>', $html );
 	}
 
-	public function testStylesHoldInEveryAdminColourScheme(): void {
-		$css = rankweb_dash_css();
-		$this->assertStringContainsString( 'font-variant-numeric:tabular-nums', $css );
-		$this->assertStringContainsString( 'white-space:nowrap', $css );
-		$this->assertStringContainsString( '--rankweb-mute:', $css );
-		$this->assertStringNotContainsString( 'underline', $css );
-		foreach ( array( '#0a0a0a', '#6b6b6b', '#e6e6e6', '#fafafa', '#fff;' ) as $hex ) {
-			$this->assertStringNotContainsString( $hex, $css, "fixed colour $hex" );
-		}
+	public function testTheBoxLooksLikeTheScreens(): void {
+		// The box has no CSS of its own in PHP any more: assets/dashboard.css is the plugin's admin layer scoped to the box.
+		$this->assertFalse( function_exists( 'rankweb_dash_css' ) );
+		$css = (string) file_get_contents( dirname( __DIR__ ) . '/assets/dashboard.css' );
+		$this->assertStringContainsString( '#rankweb_dashboard .rankweb-kpi__value', $css );
+		$this->assertStringContainsString( 'font-variant-numeric: tabular-nums', $css );
+		$this->assertStringNotContainsString( 'body.pw-ui', $css, 'scoped to the box, not to the page' );
+		$this->assertStringNotContainsString( 'underline', substr( $css, (int) strpos( $css, '.rankweb-kpi {' ), 400 ) );
 	}
 
 	public function testBarsRenderAnSvgAndTheFigures(): void {
 		$html = rankweb_dash_bars( array( '1 Nov' => 5, '2 Nov' => 9, '3 Nov' => 0 ), 'Missing, per day', true );
 		$this->assertStringContainsString( '<svg', $html );
 		$this->assertStringContainsString( 'rankweb-dash-chart', $html );
-		$this->assertStringContainsString( '<table', $html );
+		$this->assertStringContainsString( '<table', $html, 'the exact figures follow the chart as a table' );
 		$this->assertSame( '', rankweb_dash_bars( array(), 'x' ) );
 	}
 
@@ -85,18 +84,20 @@ final class DashStandaloneTest extends PHPUnit\Framework\TestCase {
 			$bars = array_values( array_filter( $g['rows'], static fn( $r ) => isset( $r['total'] ) ) );
 			$all .= $bars ? rankweb_dash_meters( $bars ) : '';
 		}
-		$this->assertStringContainsString( 'aria-valuenow="25" aria-valuetext="25 of 100"', $all );
-		$this->assertStringContainsString( 'width:25%', $all );
-		$this->assertStringContainsString( 'aria-valuetext="4 of 10"', $all, 'FAQ drafts out of every question' );
-		$this->assertStringContainsString( 'aria-valuetext="8 of 40"', $all, 'orphans out of pages audited' );
-		$this->assertStringContainsString( 'width:100%', $all, 'redirect hits are the largest of the three' );
+		$this->assertStringContainsString( 'aria-valuenow="25"', $all );
+		$this->assertStringContainsString( 'aria-label="Missing a title: 25 of 100"', $all );
+		$this->assertStringContainsString( 'width="25"', $all, 'the bar is drawn with an attribute, not a style' );
+		$this->assertStringContainsString( ': 4 of 10"', $all, 'FAQ drafts out of every question' );
+		$this->assertStringContainsString( ': 8 of 40"', $all, 'orphans out of pages audited' );
+		$this->assertStringContainsString( 'width="100"', $all, 'redirect hits are the largest of the three' );
 		$this->assertStringNotContainsString( 'of 200', $all, 'relative bars say no total' );
+		$this->assertStringNotContainsString( 'style=', $all, 'no inline style' );
 	}
 
-	public function testOwnCssAndWidgetId(): void {
-		$css = rankweb_dash_css();
-		$this->assertStringContainsString( '.rankweb-dash-card{', $css );
-		$this->assertStringContainsString( '#rankweb_dashboard{', $css );
+	public function testTheBoxStylesAreScopedToItsId(): void {
+		$css = (string) file_get_contents( dirname( __DIR__ ) . '/assets/dashboard.css' );
+		$this->assertStringContainsString( '#rankweb_dashboard {', $css );
+		$this->assertStringContainsString( '#rankweb_dashboard .rankweb-meter', $css );
 	}
 
 	public function testNoKitsDashCallLeftInThePlugin(): void {

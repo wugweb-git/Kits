@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-bulk.php';
 
 const RANKWEB_MEDIA_BATCH = 500; // attachments touched in one run
@@ -350,27 +353,24 @@ function rankweb_media_body(): void {
 	echo '<h2>' . esc_html__( 'Find and replace', 'rankweb' ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_media_replace">';
 	wp_nonce_field( 'rankweb_media_replace' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="rankweb-media-search">' . esc_html__( 'Find', 'rankweb' ) . '</label></th><td><input type="text" id="rankweb-media-search" name="search" class="regular-text"></td></tr>';
-	echo '<tr><th scope="row"><label for="rankweb-media-replace">' . esc_html__( 'Replace with', 'rankweb' ) . '</label></th><td><input type="text" id="rankweb-media-replace" name="replace" class="regular-text"></td></tr>';
-	echo '<tr><th scope="row">' . esc_html__( 'Fields', 'rankweb' ) . '</th><td>';
+	echo '<div class="rankweb-card">';
+	echo rankweb_field( 'rankweb-media-search', __( 'Find', 'rankweb' ), '<input type="text" id="rankweb-media-search" name="search">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( 'rankweb-media-replace', __( 'Replace with', 'rankweb' ), '<input type="text" id="rankweb-media-replace" name="replace">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$fields = '<div class="rankweb-choices">';
 	foreach ( rankweb_media_fields() as $key => $label ) {
-		echo '<label style="margin-right:1em"><input type="checkbox" name="fields[]" value="' . esc_attr( $key ) . '"' . checked( 'caption' !== $key, true, false ) . '> ' . esc_html( $label ) . '</label>';
+		$fields .= '<label class="rankweb-check"><input type="checkbox" name="fields[]" value="' . esc_attr( $key ) . '"' . checked( 'caption' !== $key, true, false ) . '> ' . esc_html( $label ) . '</label>';
 	}
-	echo '</td></tr>';
-	echo '<tr><th scope="row">' . esc_html__( 'Options', 'rankweb' ) . '</th><td><label style="margin-right:1em"><input type="checkbox" name="regex" value="1"> ' . esc_html__( 'Regular expression', 'rankweb' ) . '</label><label><input type="checkbox" name="ci" value="1"> ' . esc_html__( 'Ignore case', 'rankweb' ) . '</label></td></tr>';
-	echo '<tr><th scope="row">' . esc_html__( 'Apply', 'rankweb' ) . '</th><td><label><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label></td></tr>';
-	echo '</tbody></table>';
-	submit_button( __( 'Find and replace', 'rankweb' ), 'primary', 'submit', false );
-	echo '</form>';
+	echo rankweb_field( '', __( 'Fields', 'rankweb' ), $fields . '</div>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( '', __( 'Options', 'rankweb' ), '<div class="rankweb-choices"><label class="rankweb-check"><input type="checkbox" name="regex" value="1"> ' . esc_html__( 'Regular expression', 'rankweb' ) . '</label><label class="rankweb-check"><input type="checkbox" name="ci" value="1"> ' . esc_html__( 'Ignore case', 'rankweb' ) . '</label></div>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( '', __( 'Apply', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="submit">' . rankweb_submit( __( 'Find and replace', 'rankweb' ), 'search', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
-	echo '<h2 style="margin-top:2em">' . esc_html__( 'Fill missing captions', 'rankweb' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Fill missing captions', 'rankweb' ) . '</h2>';
 	echo '<p>' . esc_html( sprintf( /* translators: %s: the caption pattern. */ __( 'Fills the caption of attachments that have none, from the pattern: %s. Existing captions are left alone. Change the pattern in RankWeb → Settings → Images.', 'rankweb' ), (string) RANKWEB_MEDIA_CAPTION ) ) . '</p>';
 	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_media_captions">';
 	wp_nonce_field( 'rankweb_media_captions' );
-	echo '<p><label><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
-	submit_button( __( 'Fill captions', 'rankweb' ), 'secondary', 'submit', false );
-	echo '</form>';
+	echo '<div class="rankweb-card">' . rankweb_field( '', __( 'Apply', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label>' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="submit">' . rankweb_submit( __( 'Fill captions', 'rankweb' ), 'pen-line' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /**
@@ -392,7 +392,7 @@ function rankweb_media_report( array $report ): void {
 	if ( empty( $report['changes'] ) ) {
 		return;
 	}
-	echo '<table class="widefat striped" style="max-width:60em"><thead><tr><th>' . esc_html__( 'Attachment', 'rankweb' ) . '</th><th>' . esc_html__( 'Field', 'rankweb' ) . '</th><th>' . esc_html__( 'From', 'rankweb' ) . '</th><th>' . esc_html__( 'To', 'rankweb' ) . '</th></tr></thead><tbody>';
+	echo '<table class="widefat rankweb-table"><thead><tr><th scope="col">' . esc_html__( 'Attachment', 'rankweb' ) . '</th><th scope="col">' . esc_html__( 'Field', 'rankweb' ) . '</th><th scope="col">' . esc_html__( 'From', 'rankweb' ) . '</th><th scope="col">' . esc_html__( 'To', 'rankweb' ) . '</th></tr></thead><tbody>';
 	$fields = rankweb_media_fields();
 	foreach ( (array) $report['changes'] as $c ) {
 		echo '<tr><td><a href="' . esc_url( (string) get_edit_post_link( (int) $c['id'] ) ) . '">' . esc_html( '#' . (int) $c['id'] ) . '</a></td><td>' . esc_html( $fields[ $c['field'] ] ?? $c['field'] ) . '</td><td>' . esc_html( (string) $c['from'] ) . '</td><td>' . esc_html( (string) $c['to'] ) . '</td></tr>';

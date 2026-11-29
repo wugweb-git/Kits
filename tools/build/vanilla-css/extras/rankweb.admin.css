@@ -1,12 +1,67 @@
-/* RankWeb: eleven tabs wrap to a second row instead of being cut off; number cards are white; plain tables are cards. */
-body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow-x: visible; gap: var(--pw-s1) 18px; }
-body.pw-ui .rankweb-dash-card { background: var(--pw-surface); border: var(--pw-bw) solid var(--pw-line); border-radius: var(--pw-r-card); }
-body.pw-ui table.widefat.striped > tbody > :nth-child(odd) { background: var(--pw-surface); }
-body.pw-ui table.widefat tr:first-child td, body.pw-ui table.widefat tr:first-child th { border-top: 0; }
-body.pw-ui table.widefat a { color: var(--pw-ink); font-weight: 600; text-decoration: none; }
-body.pw-ui table.widefat a:hover { text-decoration: underline; }
-body.pw-ui .wp-list-table td.column-source, body.pw-ui .wp-list-table td.column-destination, body.pw-ui .wp-list-table td.column-type, body.pw-ui .wp-list-table td.column-match, body.pw-ui .wp-list-table td.column-hits { white-space: nowrap; }
-body.pw-ui .bulkactions select, body.pw-ui .tablenav select { min-width: 120px; }
-body.pw-ui .rankweb-rl-url { white-space: nowrap; }
-body.pw-ui .rankweb-rl-scroll { overflow-x: auto; }
-body.pw-ui .rankweb-rl-scroll table.widefat { min-width: 720px; }
+/* RankWeb screens: only what the shared layer does not already give. Tokens only. */
+
+/* The row of tools, Settings groups and views under the tab bar: buttons that wrap inside the page; the open one is filled. */
+body.pw-ui .rankweb-subnav { display: flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight); margin: 0 0 var(--rankweb-section-space); }
+body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"] { background: var(--rankweb-accent); border-color: var(--rankweb-accent); color: var(--rankweb-accent-text); }
+body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"]:hover { background: var(--rankweb-accent-hover); border-color: var(--rankweb-accent-hover); color: var(--rankweb-accent-text); }
+body.pw-ui .rankweb-tabs + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap-loose)); }
+body.pw-ui .rankweb-subnav + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap)); }
+
+/* A card with no note under its figure is not padded for one. */
+body.pw-ui .rankweb-kpi__delta:empty { display: none; }
+
+/* A card figure that is a word, not a number, wraps and uses the heading size. */
+body.pw-ui .rankweb-kpi__value--word { font: var(--rankweb-text-heading); white-space: normal; overflow: visible; }
+
+/* Plain tables (the Insights gaps, a report of changes, the redirect list) share the list-table look. */
+body.pw-ui table.rankweb-table { width: 100%; border-collapse: separate; border-spacing: 0; border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-card); background: var(--rankweb-surface); font: var(--rankweb-text-body); overflow: hidden; margin: 0 0 var(--rankweb-gap-loose); }
+body.pw-ui table.rankweb-table thead th, body.pw-ui table.rankweb-table thead td { background: var(--rankweb-surface-soft); font: var(--rankweb-text-label); text-align: left; padding: var(--rankweb-pad-cell-y) var(--rankweb-pad-cell-x); border-bottom: var(--rankweb-bw) solid var(--rankweb-border); vertical-align: middle; }
+body.pw-ui table.rankweb-table tbody td, body.pw-ui table.rankweb-table tbody th { text-align: left; padding: var(--rankweb-pad-cell-y) var(--rankweb-pad-cell-x); border-top: var(--rankweb-bw) solid var(--rankweb-border-soft); vertical-align: middle; font: var(--rankweb-text-body); font-variant-numeric: tabular-nums; }
+body.pw-ui table.rankweb-table tbody tr:first-child td, body.pw-ui table.rankweb-table tbody tr:first-child th { border-top: 0; }
+body.pw-ui table.rankweb-table tbody tr:hover { background: var(--rankweb-surface-hover); }
+body.pw-ui table.rankweb-table tbody th.check-column, body.pw-ui table.rankweb-table thead td.check-column { padding-left: var(--rankweb-pad-cell-x); }
+body.pw-ui table.rankweb-table td > .rankweb-state { border: 0; padding: var(--rankweb-gap) 0; }
+body.pw-ui .rankweb-table-wrap table.rankweb-table { min-width: 28rem; }
+body.pw-ui .rankweb-barcell { display: inline-flex; align-items: center; gap: var(--rankweb-gap); font-variant-numeric: tabular-nums; }
+body.pw-ui .rankweb-barcell > span:first-child { min-width: var(--rankweb-space-6); }
+body.pw-ui .rankweb-barcell .rankweb-progress { width: 5rem; }
+
+/* Redirects: one line to a row, the actions as icon buttons. */
+body.pw-ui #rankweb-rl-bulk { min-width: var(--rankweb-w-field-s); }
+body.pw-ui table.rankweb-table--two th:first-child, body.pw-ui table.rankweb-table--two td:first-child { width: 50%; }
+body.pw-ui .rankweb-rl-url { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.pw-ui .rankweb-rl-actions { display: inline-flex; gap: var(--rankweb-gap-icon); align-items: center; }
+body.pw-ui .rankweb-table th, body.pw-ui .rankweb-table td { white-space: nowrap; }
+body.pw-ui .rankweb-table td.column-wrap { white-space: normal; }
+
+/* Groups of checkboxes in a field. */
+body.pw-ui .rankweb-choices { display: flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight) var(--rankweb-gap-loose); border: 0; margin: 0; padding: 0; }
+body.pw-ui label:has(> input[type="checkbox"]), body.pw-ui label:has(> input[type="radio"]) { display: inline-flex; align-items: center; gap: var(--rankweb-gap-icon); min-height: var(--rankweb-space-5); }
+body.pw-ui .wp-list-table label:has(> input[type="checkbox"]) { display: revert; min-height: 0; }
+body.pw-ui .rankweb-row__actions .rankweb-check { white-space: nowrap; }
+body.pw-ui .rankweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight); }
+body.pw-ui .rankweb-actions form { display: inline-flex; }
+
+/* Plain tools: the full width of the page. */
+body.pw-ui .rankweb-rl { max-width: var(--rankweb-w-page); }
+body.pw-ui .rankweb-card > .rankweb-field { max-width: var(--rankweb-w-page); }
+body.pw-ui .rankweb-seo-field { box-sizing: border-box; width: 100%; }
+
+/* Ratio bars in the WordPress Dashboard box. */
+body.pw-ui .rankweb-meters { list-style: none; margin: 0 0 var(--rankweb-gap-loose); padding: 0; display: grid; gap: var(--rankweb-gap); }
+body.pw-ui .rankweb-meter { margin: 0; display: flex; flex-direction: column; gap: var(--rankweb-gap-icon); align-items: flex-start; }
+body.pw-ui .rankweb-meter__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--rankweb-gap-tight); width: 100%; }
+body.pw-ui .rankweb-meter__label { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+body.pw-ui .rankweb-meter__num { font: var(--rankweb-text-label-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.pw-ui .rankweb-meter .rankweb-progress { width: 100%; }
+body.pw-ui .rankweb-dash-chart { margin: 0 0 var(--rankweb-gap-loose); }
+
+/* The More from Kits fold-out of a list (a report's lines, the list behind each number). */
+body.pw-ui .rankweb-more { max-width: var(--rankweb-w-page); margin: 0 0 var(--rankweb-section-space); }
+
+/* The WordPress Dashboard box: headings in the box carry the same type roles as a screen. */
+#rankweb_dashboard h3 { font: var(--rankweb-text-subheading); margin: 0 0 var(--rankweb-gap-tight); }
+#rankweb_dashboard .rankweb-cards { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--rankweb-gap); }
+
+/* Every table cell and caption reads from the left, including the hidden chart tables. */
+body.pw-ui th, body.pw-ui caption { text-align: left; }

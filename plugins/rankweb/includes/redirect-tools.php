@@ -25,6 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-redirects.php';
 require_once __DIR__ . '/redirect-store.php'; // the list in use (Rank Math's or RankWeb's own), the matcher, the 404 log
 require_once __DIR__ . '/redirect-list.php'; // the plain list on the Redirect tools screen (RankWeb's own list)
@@ -787,40 +790,40 @@ function rankweb_redirect_tools_body(): void {
 		}
 		echo '<p>' . esc_html__( 'Categories in the CSV:', 'rankweb' ) . ' ' . esc_html( implode( ', ', $line ) ) . '</p>';
 	}
-	echo '<h2>' . esc_html__( 'Export and import', 'rankweb' ) . '</h2>';
-	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block;margin-right:1em"><input type="hidden" name="action" value="rankweb_redirect_export">';
+	echo rankweb_h( 2, __( 'Export and import', 'rankweb' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	echo '<div class="rankweb-actions"><form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_export">';
 	wp_nonce_field( 'rankweb_redirect_export' );
-	submit_button( __( 'Export redirects CSV', 'rankweb' ), 'secondary', 'submit', false );
+	echo rankweb_submit( __( 'Export redirects CSV', 'rankweb' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
-	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block"><input type="hidden" name="action" value="rankweb_redirect_404export">';
+	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_404export">';
 	wp_nonce_field( 'rankweb_redirect_404export' );
-	submit_button( __( 'Export 404 log CSV', 'rankweb' ), 'secondary', 'submit', false );
-	echo '</form>';
+	echo rankweb_submit( __( 'Export 404 log CSV', 'rankweb' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form></div>';
 	echo '<p>' . esc_html__( 'Import a CSV with a "source" column, and target, code (301, 302, 307, 308, 410, 451), comparison (exact or regex) and category (a label of your own; it stays in RankWeb; the Rank Math list is not changed). The dry run reports what would be added and writes nothing.', 'rankweb' ) . '</p>';
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_import">';
 	wp_nonce_field( 'rankweb_redirect_import' );
-	echo '<p><input type="file" name="rankweb_csv" accept=".csv,text/csv" required></p>';
-	echo '<p><label><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Add the redirects (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
-	submit_button( __( 'Import redirects', 'rankweb' ), 'primary', 'submit', false );
-	echo '</form>';
+	echo '<div class="rankweb-card">';
+	echo rankweb_field( 'rankweb-redirect-csv', __( 'CSV file', 'rankweb' ), '<input type="file" id="rankweb-redirect-csv" name="rankweb_csv" accept=".csv,text/csv" required>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( 'rankweb-redirect-apply', __( 'Mode', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" id="rankweb-redirect-apply" name="rankweb_apply" value="1"> ' . esc_html__( 'Add the redirects (otherwise it is a dry run)', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="submit">' . rankweb_submit( __( 'Import redirects', 'rankweb' ), 'upload', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
-	echo '<h2 style="margin-top:2em">' . esc_html__( 'Apache .htaccess', 'rankweb' ) . '</h2>';
+	echo rankweb_h( 2, __( 'Apache .htaccess', 'rankweb' ), 'file-text' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	$count = count( rankweb_redirect_htaccess_lines() );
 	/* translators: %d: number of redirects. */
 	echo '<p>' . esc_html( sprintf( __( '%d exact redirects can go in .htaccess (regex rules stay in Rank Math).', 'rankweb' ), $count ) ) . '</p>';
-	echo '<form method="post" action="' . esc_url( $post ) . '" style="display:inline-block;margin-right:1em"><input type="hidden" name="action" value="rankweb_redirect_htaccess_download">';
+	echo '<div class="rankweb-actions"><form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_htaccess_download">';
 	wp_nonce_field( 'rankweb_redirect_htaccess' );
-	submit_button( __( 'Download the .htaccess block', 'rankweb' ), 'secondary', 'submit', false );
-	echo '</form>';
+	echo rankweb_submit( __( 'Download the .htaccess block', 'rankweb' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form></div>';
 	if ( RANKWEB_REDIRECT_HTACCESS && rankweb_redirect_apache() ) {
 		echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_htaccess_write">';
 		wp_nonce_field( 'rankweb_redirect_htaccess' );
-		echo '<p><label><input type="checkbox" name="rankweb_confirm" value="1"> ' . esc_html__( 'Yes, edit .htaccess (a backup is made first)', 'rankweb' ) . '</label></p>';
-		echo '<p><label><input type="checkbox" name="rankweb_remove" value="1"> ' . esc_html__( 'Remove the block instead of writing it', 'rankweb' ) . '</label></p>';
-		submit_button( __( 'Write to .htaccess now', 'rankweb' ), 'delete', 'submit', false );
-		echo '</form>';
+		echo '<div class="rankweb-card">';
+		echo rankweb_field( 'rankweb-ht-confirm', __( 'Write', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" id="rankweb-ht-confirm" name="rankweb_confirm" value="1"> ' . esc_html__( 'Yes, edit .htaccess (a backup is made first)', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo rankweb_field( 'rankweb-ht-remove', __( 'Remove', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" id="rankweb-ht-remove" name="rankweb_remove" value="1"> ' . esc_html__( 'Remove the block instead of writing it', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '</div><p class="submit">' . rankweb_submit( __( 'Write to .htaccess now', 'rankweb' ), 'save', 'danger' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
-		echo '<p class="description">' . esc_html__( 'Writing to .htaccess is off, or this server is not Apache or LiteSpeed. Turn it on in RankWeb → Settings → Redirect tools. The downloaded block can be pasted by hand.', 'rankweb' ) . '</p>';
+		echo rankweb_state( 'partial', __( 'Writing to .htaccess is not available', 'rankweb' ), __( 'It is off, or this server is not Apache or LiteSpeed. Turn it on in RankWeb → Settings → Redirect tools. The downloaded block can be pasted by hand.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
 }
 
@@ -849,7 +852,7 @@ function rankweb_redirect_report( array $report ): void {
 		'skipped' => __( 'Skipped', 'rankweb' ),
 	) as $key => $label ) {
 		if ( ! empty( $report[ $key ] ) ) {
-			echo '<details open><summary><strong>' . esc_html( $label ) . '</strong> (' . esc_html( number_format_i18n( count( $report[ $key ] ) ) ) . ')</summary><ul style="list-style:disc;margin-left:2em">';
+			echo '<details class="rankweb-more" open><summary>' . esc_html( $label ) . ' (' . esc_html( number_format_i18n( count( $report[ $key ] ) ) ) . ')</summary><ul>';
 			foreach ( (array) $report[ $key ] as $line ) {
 				echo '<li>' . esc_html( (string) $line ) . '</li>';
 			}

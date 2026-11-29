@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-silo.php';
 require_once __DIR__ . '/admin-table.php';
 
@@ -560,7 +563,7 @@ function rankweb_silo_screen(): void {
 	}
 	echo '<p>' . esc_html__( 'A silo is one hub item and its supporting items. Supporting items link to the hub and to each other; an item in one silo links to another silo\'s hub only. An item is in one silo only.', 'rankweb' ) . '</p>';
 	if ( $admin ) {
-		echo '<p><a class="button" href="' . esc_url( add_query_arg( 'silo', 'new', $base ) ) . '">' . esc_html__( 'Add a silo', 'rankweb' ) . '</a></p>';
+		echo '<p>' . rankweb_btn( __( 'Add a silo', 'rankweb' ), 'add', array( 'href' => add_query_arg( 'silo', 'new', $base ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	if ( '' !== $edit && $admin && ( 'new' === $edit || isset( $d['silos'][ (int) $edit ] ) ) ) {
 		rankweb_silo_form( 'new' === $edit ? 0 : (int) $edit, $d, $base );
@@ -623,22 +626,20 @@ function rankweb_silo_form( int $id, array $d, string $base ): void {
 	echo '<h2>' . esc_html( $id ? __( 'Change the silo', 'rankweb' ) : __( 'Add a silo', 'rankweb' ) ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_silo_save"><input type="hidden" name="silo" value="' . esc_attr( (string) $id ) . '">';
 	wp_nonce_field( 'rankweb_silo_save' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="rankweb-silo-name">' . esc_html__( 'Name', 'rankweb' ) . '</label></th><td><input type="text" id="rankweb-silo-name" name="name" class="regular-text" maxlength="120" value="' . esc_attr( $s['name'] ) . '"></td></tr>';
-	echo '<tr><th scope="row"><label for="rankweb-silo-hub">' . esc_html__( 'Hub item ID', 'rankweb' ) . '</label></th><td><input type="number" id="rankweb-silo-hub" name="hub" class="small-text" min="1" value="' . esc_attr( $s['hub'] ? (string) $s['hub'] : '' ) . '">' . ( $s['hub'] ? ' <span class="description">' . esc_html( rankweb_silo_item_label( $s['hub'] ) ) . '</span>' : '' ) . '</td></tr>';
-	echo '<tr><th scope="row"><label for="rankweb-silo-mode">' . esc_html__( 'Mode', 'rankweb' ) . '</label></th><td><select id="rankweb-silo-mode" name="mode"><option value="virtual"' . selected( $s['mode'], 'virtual', false ) . '>' . esc_html__( 'Virtual: each links to the hub and the others', 'rankweb' ) . '</option><option value="circle"' . selected( $s['mode'], 'circle', false ) . '>' . esc_html__( 'Circle: each links to the next and back to the hub', 'rankweb' ) . '</option></select></td></tr>';
-	echo '<tr><th scope="row"><label for="rankweb-silo-items">' . esc_html__( 'Supporting item IDs', 'rankweb' ) . '</label></th><td><textarea id="rankweb-silo-items" name="items" rows="8" class="large-text code">' . esc_textarea( implode( "\n", $s['items'] ) ) . '</textarea><p class="description">' . esc_html__( 'One item ID per line, in the order of the circle. Published items with their own page only.', 'rankweb' ) . '</p>';
+	echo '<div class="rankweb-card">';
+	echo rankweb_field( 'rankweb-silo-name', __( 'Name', 'rankweb' ), '<input type="text" id="rankweb-silo-name" name="name" maxlength="120" value="' . esc_attr( $s['name'] ) . '">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( 'rankweb-silo-hub', __( 'Hub item ID', 'rankweb' ), '<input type="number" id="rankweb-silo-hub" name="hub" min="1" value="' . esc_attr( $s['hub'] ? (string) $s['hub'] : '' ) . '">', $s['hub'] ? rankweb_silo_item_label( $s['hub'] ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( 'rankweb-silo-mode', __( 'Mode', 'rankweb' ), '<select id="rankweb-silo-mode" name="mode"><option value="virtual"' . selected( $s['mode'], 'virtual', false ) . '>' . esc_html__( 'Virtual: each links to the hub and the others', 'rankweb' ) . '</option><option value="circle"' . selected( $s['mode'], 'circle', false ) . '>' . esc_html__( 'Circle: each links to the next and back to the hub', 'rankweb' ) . '</option></select>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$hint = __( 'One item ID per line, in the order of the circle. Published items with their own page only.', 'rankweb' );
 	if ( $s['items'] ) {
-		echo '<p class="description">' . esc_html( implode( ' · ', array_map( 'rankweb_silo_item_label', array_slice( $s['items'], 0, 30 ) ) ) ) . ( count( $s['items'] ) > 30 ? '…' : '' ) . '</p>';
+		$hint .= ' ' . implode( ' · ', array_map( 'rankweb_silo_item_label', array_slice( $s['items'], 0, 30 ) ) ) . ( count( $s['items'] ) > 30 ? '…' : '' );
 	}
-	echo '</td></tr></tbody></table>';
-	submit_button( __( 'Save the silo', 'rankweb' ), 'primary', 'submit', false );
-	echo ' <a class="button-link" href="' . esc_url( $base ) . '">' . esc_html__( 'Cancel', 'rankweb' ) . '</a></form>';
+	echo rankweb_field( 'rankweb-silo-items', __( 'Supporting item IDs', 'rankweb' ), '<textarea id="rankweb-silo-items" name="items" rows="8">' . esc_textarea( implode( "\n", $s['items'] ) ) . '</textarea>', $hint ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="submit">' . rankweb_submit( __( 'Save the silo', 'rankweb' ), 'save', 'primary' ) . ' ' . rankweb_btn( __( 'Cancel', 'rankweb' ), 'x', array( 'href' => $base ) ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $id ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_silo_delete"><input type="hidden" name="silo" value="' . esc_attr( (string) $id ) . '">';
 		wp_nonce_field( 'rankweb_silo_delete' );
 		echo '<p class="description">' . esc_html__( 'Deleting a silo removes its settings only. No item is changed or deleted.', 'rankweb' ) . '</p>';
-		submit_button( __( 'Delete this silo', 'rankweb' ), 'delete', 'submit', false );
-		echo '</form>';
+		echo '<p class="submit">' . rankweb_submit( __( 'Delete this silo', 'rankweb' ), 'delete', 'danger' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }

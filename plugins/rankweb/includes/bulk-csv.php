@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-bulk.php';
 
 /** CSV column => the meta key it reads and writes (id is the post, not a meta). */
@@ -297,17 +300,17 @@ function rankweb_bulk_csv_body(): void {
 	echo '<h2>' . esc_html__( 'Export', 'rankweb' ) . '</h2><p>' . esc_html__( 'Download every item\'s SEO fields as a CSV.', 'rankweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_bulk_export">';
 	wp_nonce_field( 'rankweb_bulk_export' );
-	submit_button( __( 'Export CSV', 'rankweb' ), 'secondary', 'submit', false );
+	echo rankweb_submit( __( 'Export CSV', 'rankweb' ), 'download' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
 
-	echo '<h2 style="margin-top:2em">' . esc_html__( 'Import', 'rankweb' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Import', 'rankweb' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Upload a CSV with an "id" column. Only the columns in the file are written; a blank cell clears that field. The dry run reports what would change and writes nothing.', 'rankweb' ) . '</p>';
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_bulk_import">';
 	wp_nonce_field( 'rankweb_bulk_import' );
-	echo '<p><input type="file" name="rankweb_csv" accept=".csv,text/csv" required></p>';
-	echo '<p><label><input type="checkbox" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label></p>';
-	submit_button( __( 'Import CSV', 'rankweb' ), 'primary', 'submit', false );
-	echo '</form>';
+	echo '<div class="rankweb-card">';
+	echo rankweb_field( 'rankweb-bulk-csv', __( 'CSV file', 'rankweb' ), '<input type="file" id="rankweb-bulk-csv" name="rankweb_csv" accept=".csv,text/csv" required>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( 'rankweb-bulk-apply', __( 'Mode', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" id="rankweb-bulk-apply" name="rankweb_apply" value="1"> ' . esc_html__( 'Apply the changes (otherwise it is a dry run)', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="submit">' . rankweb_submit( __( 'Import CSV', 'rankweb' ), 'upload', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /**
@@ -331,7 +334,7 @@ function rankweb_bulk_csv_report( array $report ): void {
 		'skipped' => __( 'Skipped', 'rankweb' ),
 	) as $key => $label ) {
 		if ( ! empty( $report[ $key ] ) ) {
-			echo '<details open><summary><strong>' . esc_html( $label ) . '</strong> (' . esc_html( number_format_i18n( count( $report[ $key ] ) ) ) . ')</summary><ul style="list-style:disc;margin-left:2em">';
+			echo '<details class="rankweb-more" open><summary>' . esc_html( $label ) . ' (' . esc_html( number_format_i18n( count( $report[ $key ] ) ) ) . ')</summary><ul>';
 			foreach ( (array) $report[ $key ] as $line ) {
 				echo '<li>' . esc_html( (string) $line ) . '</li>';
 			}

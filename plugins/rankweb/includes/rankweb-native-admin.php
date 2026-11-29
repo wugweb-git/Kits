@@ -50,53 +50,63 @@ function rankweb_native_diagnostics(): array {
 	return $rows;
 }
 
-/** One screen. */
+/**
+ * One screen: the shared top (name, meta line, tab bar, tool row), then the body. Every screen goes through here.
+ *
+ * @param string $screen A screen from rankweb_ui_wanted().
+ * @param string $title  The screen's name.
+ */
 function rankweb_native_screen( string $screen, string $title ): void {
-	echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
-	switch ( $screen ) {
-		case 'settings':
-			rankweb_native_settings( false );
-			break;
-		case 'modules':
-			rankweb_native_settings( true );
-			break;
-		case 'faq':
-			if ( function_exists( 'rankweb_faq_admin_body' ) ) {
-				rankweb_faq_admin_body();
-			}
-			break;
-		case 'links':
-		case 'images':
-		case 'csv':
-		case 'webp':
-		case 'transport':
-		case 'redirects':
-			$body = array(
-				'links'     => 'rankweb_link_audit_body',
-				'images'    => 'rankweb_media_body',
-				'csv'       => 'rankweb_bulk_csv_body',
-				'redirects' => 'rankweb_redirect_tools_body',
-				'transport' => 'rankweb_transport_body',
-				'webp'      => 'rankweb_webp_body',
-			)[ $screen ];
-			if ( function_exists( $body ) ) {
-				$body();
-			}
-			break;
-		case 'insights':
-			rankweb_native_insights();
-			break;
-		default:
-			rankweb_native_overview();
+	$extra       = array();
+	$extra_label = '';
+	if ( 'settings' === $screen ) {
+		$extra       = rankweb_native_settings_nav();
+		$extra_label = __( 'Settings groups', 'rankweb' );
 	}
-	echo '</div>';
-}
-
-/** The card and chart styles on a RankWeb screen (the rules only; no file). */
-function rankweb_native_dash_style(): void {
-	wp_register_style( 'rankweb-dash-cards', false, array(), RANKWEB_VERSION );
-	wp_enqueue_style( 'rankweb-dash-cards' );
-	wp_add_inline_style( 'rankweb-dash-cards', rankweb_dash_css() );
+	rankweb_screen(
+		$screen,
+		$title,
+		function () use ( $screen ) {
+			switch ( $screen ) {
+				case 'settings':
+					rankweb_native_settings( false );
+					break;
+				case 'modules':
+					rankweb_native_settings( true );
+					break;
+				case 'faq':
+					if ( function_exists( 'rankweb_faq_admin_body' ) ) {
+						rankweb_faq_admin_body();
+					}
+					break;
+				case 'links':
+				case 'images':
+				case 'csv':
+				case 'webp':
+				case 'transport':
+				case 'redirects':
+					$body = array(
+						'links'     => 'rankweb_link_audit_body',
+						'images'    => 'rankweb_media_body',
+						'csv'       => 'rankweb_bulk_csv_body',
+						'redirects' => 'rankweb_redirect_tools_body',
+						'transport' => 'rankweb_transport_body',
+						'webp'      => 'rankweb_webp_body',
+					)[ $screen ];
+					if ( function_exists( $body ) ) {
+						$body();
+					}
+					break;
+				case 'insights':
+					rankweb_native_insights();
+					break;
+				default:
+					rankweb_native_overview();
+			}
+		},
+		$extra,
+		$extra_label
+	);
 }
 
 /** The Dashboard's payload (the stored counts; nothing is counted while the page loads). */
@@ -104,51 +114,52 @@ function rankweb_native_payload(): array {
 	return function_exists( 'rankweb_dashboard_payload' ) ? rankweb_dashboard_payload() : array();
 }
 
-/** Dashboard: the counts, the trend, the tools, what RankWeb is doing on this site, and where things are. */
+/** Dashboard: the counts, the tools, what RankWeb is doing on this site, and where things are. */
 function rankweb_native_overview(): void {
-	rankweb_native_dash_style();
 	$p = rankweb_native_payload();
 	if ( ! empty( $p['counting'] ) ) {
-		echo '<p class="description">' . esc_html__( 'Counting in the background. Reload in a minute.', 'rankweb' ) . '</p>';
-	} elseif ( ! empty( $p['atText'] ) ) {
-		/* translators: %s: date and time of the last count. */
-		echo '<p class="description">' . esc_html( sprintf( __( 'From the hourly count, updated %s.', 'rankweb' ), $p['atText'] ) ) . '</p>';
+		echo rankweb_state( 'loading', __( 'Counting in the background', 'rankweb' ), __( 'Reload in a minute.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
 	if ( ! empty( $p['tiles'] ) ) {
-		$cards = array();
-		$links = '';
+		echo rankweb_h( 2, __( 'What needs attention', 'rankweb' ), 'checklist' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		echo '<div class="rankweb-cards">';
+		$links = array();
 		foreach ( $p['tiles'] as $t ) {
-			$cards[] = array(
-				'label' => (string) ( $t['label'] ?? '' ),
-				'value' => '' === (string) ( $t['value'] ?? '' ) ? '…' : (string) $t['value'],
-				'sub'   => (string) ( $t['sub'] ?? '' ),
-				'tone'  => (string) ( $t['tone'] ?? '' ),
-			);
+			$tone  = (string) ( $t['tone'] ?? '' );
+			$delta = '';
+			if ( in_array( $tone, array( 'warn', 'error' ), true ) ) {
+				$delta = rankweb_pill( 'error' === $tone ? 'error' : 'warning', 'error' === $tone ? __( 'Not working', 'rankweb' ) : __( 'Needs attention', 'rankweb' ) );
+			} elseif ( ! empty( $t['sub'] ) ) {
+				$delta = '<span class="rankweb-meta">' . esc_html( (string) $t['sub'] ) . '</span>';
+			}
+			echo rankweb_kpi( (string) ( $t['label'] ?? '' ), rankweb_heading_icon( (string) ( $t['label'] ?? '' ) ), '' === (string) ( $t['value'] ?? '' ) ? '…' : (string) $t['value'], $delta ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 			if ( ! empty( $t['href'] ) ) {
-				$links .= '<li><a href="' . esc_url( (string) $t['href'] ) . '">' . esc_html( (string) $t['label'] ) . '</a></li>';
+				$links[] = rankweb_btn( (string) $t['label'], 'arrow-right', array( 'href' => (string) $t['href'], 'size' => 'sm' ) );
 			}
 		}
-		echo rankweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-		if ( '' !== $links ) {
-			echo '<details><summary>' . esc_html__( 'Open the list behind each number', 'rankweb' ) . '</summary><ul>' . $links . '</ul></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+		echo '</div>';
+		if ( $links ) {
+			echo '<details class="rankweb-more"><summary>' . esc_html__( 'Open the list behind each number', 'rankweb' ) . '</summary><div class="rankweb-btn-group">' . implode( '', $links ) . '</div></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 		}
 	}
-	if ( function_exists( 'rankweb_ui_tools' ) ) {
-		$tools = rankweb_ui_tools();
+	if ( function_exists( 'rankweb_ui_tool_screens' ) ) {
+		$tools = rankweb_ui_tool_screens();
 		if ( $tools ) {
-			echo '<h2 id="rankweb-tools">' . esc_html__( 'Tools', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
-			foreach ( $tools as $tool ) {
-				echo '<tr><th scope="row" style="width:240px"><a href="' . esc_url( $tool['url'] ) . '">' . esc_html( $tool['label'] ) . '</a></th><td>' . esc_html( $tool['desc'] ) . '</td></tr>';
+			echo '<h2 id="rankweb-tools">' . rankweb_icon( 'zap' ) . ' ' . esc_html__( 'Tools', 'rankweb' ) . '</h2>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup.
+			$rows = array();
+			foreach ( $tools as $slug => $tool ) {
+				$rows[] = rankweb_row( rankweb_icon( rankweb_tab_icon( $slug ) ), $tool['label'], $tool['desc'], '', rankweb_btn( __( 'Open', 'rankweb' ), 'arrow-right', array( 'href' => $tool['url'], 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: tool name. */ __( 'Open %s', 'rankweb' ), $tool['label'] ) ) ) );
 			}
-			echo '</tbody></table>';
+			echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
-	echo '<h2>' . esc_html__( 'Search files and page head', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
+	echo rankweb_h( 2, __( 'Search files and page head', 'rankweb' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	$rows = array();
 	foreach ( rankweb_native_diagnostics() as $row ) {
-		$mark = null === $row[1] ? '•' : ( $row[1] ? '✔' : '✖' );
-		echo '<tr><th scope="row" style="width:240px">' . esc_html( $row[0] ) . '</th><td><span aria-hidden="true">' . esc_html( $mark ) . '</span> ' . esc_html( (string) $row[2] ) . '</td></tr>';
+		$pill   = null === $row[1] ? rankweb_pill( 'info', __( 'Note', 'rankweb' ) ) : ( $row[1] ? rankweb_pill( 'success', __( 'OK', 'rankweb' ) ) : rankweb_pill( 'warning', __( 'Check', 'rankweb' ) ) );
+		$rows[] = rankweb_row( rankweb_icon( null === $row[1] ? 'info' : ( $row[1] ? 'success' : 'warning' ) ), (string) $row[0], (string) $row[2], $pill );
 	}
-	echo '</tbody></table>';
+	echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$mods = rankweb_seo_modules();
 	$on   = 0;
 	$sw   = 0;
@@ -159,69 +170,91 @@ function rankweb_native_overview(): void {
 		++$sw;
 		$on += rankweb_seo_module_on( $key ) ? 1 : 0;
 	}
-	echo '<h2>' . esc_html__( 'Modules', 'rankweb' ) . '</h2><p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . ' <a href="' . esc_url( rankweb_native_url( 'rankweb-modules' ) ) . '">' . esc_html__( 'Manage modules', 'rankweb' ) . '</a> · <a href="' . esc_url( rankweb_native_url( 'rankweb-settings' ) ) . '">' . esc_html__( 'Settings', 'rankweb' ) . '</a></p>';
+	echo rankweb_h( 2, __( 'Modules', 'rankweb' ), 'plug' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	echo '<p>' . esc_html( sprintf( /* translators: 1: modules on, 2: modules */ __( '%1$d of %2$d switchable modules are on.', 'rankweb' ), $on, $sw ) ) . '</p><div class="rankweb-btn-group">' . rankweb_btn( __( 'Manage modules', 'rankweb' ), 'plug', array( 'href' => rankweb_native_url( 'rankweb-modules' ) ) ) . ( current_user_can( 'manage_options' ) ? rankweb_btn( __( 'Settings', 'rankweb' ), 'settings', array( 'href' => rankweb_native_url( 'rankweb-settings' ) ) ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$where = (array) ( $p['where'] ?? array() );
 	if ( $where ) {
-		echo '<h2>' . esc_html__( 'Where things are', 'rankweb' ) . '</h2><table class="widefat striped" style="max-width:900px"><tbody>';
+		echo rankweb_h( 2, __( 'Where things are', 'rankweb' ), 'map-pin' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		$rows = array();
 		foreach ( (array) ( $where['boxes'] ?? array() ) as $row ) {
-			echo '<tr><th scope="row" style="width:240px">' . esc_html( (string) $row[0] ) . '</th><td>' . esc_html( (string) $row[1] ) . '</td></tr>';
+			$rows[] = rankweb_row( rankweb_icon( 'file-text' ), (string) $row[0], (string) $row[1] );
 		}
 		foreach ( (array) ( $where['commands'] ?? array() ) as $row ) {
-			echo '<tr><th scope="row" style="width:240px"><code>' . esc_html( (string) $row[0] ) . '</code></th><td>' . esc_html( (string) $row[1] ) . '</td></tr>';
+			$rows[] = rankweb_row( rankweb_icon( 'bot' ), (string) $row[0], (string) $row[1] );
 		}
 		foreach ( (array) ( $where['rankMath'] ?? array() ) as $row ) {
-			echo '<tr><th scope="row" style="width:240px"><a href="' . esc_url( (string) $row['url'] ) . '">' . esc_html( (string) $row['label'] ) . '</a></th><td>' . esc_html( (string) $row['what'] ) . '</td></tr>';
+			$rows[] = rankweb_row( rankweb_icon( 'link' ), (string) $row['label'], (string) $row['what'], '', rankweb_btn( __( 'Open', 'rankweb' ), 'external-link', array( 'href' => (string) $row['url'], 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: screen name. */ __( 'Open %s', 'rankweb' ), (string) $row['label'] ) ) ) );
 		}
-		echo '</tbody></table>';
+		echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }
 
-/** Insights: the trend of what is missing, where the gaps are by content type, and a pointer to InsightWeb. */
+/** Insights: the trend of what is missing and where the gaps are by content type. */
 function rankweb_native_insights(): void {
-	rankweb_native_dash_style();
 	$p     = rankweb_native_payload();
 	$trend = function_exists( 'rankweb_widget_trend' ) ? rankweb_widget_trend( (array) get_option( RANKWEB_HEALTH_LOG, array() ) ) : array();
-	echo '<h2>' . esc_html__( 'Trend', 'rankweb' ) . '</h2>';
+	echo rankweb_h( 2, __( 'Trend', 'rankweb' ), 'trending-up' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	if ( $trend ) {
-		echo rankweb_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		$points = array();
+		foreach ( $trend as $day => $n ) {
+			$points[] = array( 'label' => (string) $day, 'value' => (int) $n );
+		}
+		echo '<div class="rankweb-card">' . rankweb_chart( $points, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	} else {
-		echo '<p>' . esc_html__( 'The trend appears after two days of counts.', 'rankweb' ) . '</p>';
+		echo rankweb_state( 'empty', __( 'No trend yet', 'rankweb' ), __( 'The trend appears after two days of counts.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
-	echo '<h2>' . esc_html__( 'Gaps by content type', 'rankweb' ) . '</h2>';
+	echo rankweb_h( 2, __( 'Gaps by content type', 'rankweb' ), 'bar-chart' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	$any = false;
 	foreach ( (array) ( $p['tiles'] ?? array() ) as $t ) {
 		if ( empty( $t['dist'] ) ) {
 			continue;
 		}
-		$any    = true;
-		$values = array();
+		$any = true;
+		$max = 1;
 		foreach ( $t['dist'] as $d ) {
-			$values[ (string) $d['label'] ] = (int) $d['value'];
+			$max = max( $max, (int) $d['value'] );
 		}
-		echo '<h3>' . esc_html( (string) $t['label'] ) . '</h3>';
-		echo rankweb_dash_bars( $values, (string) $t['label'], true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		echo rankweb_h( 3, (string) $t['label'], rankweb_heading_icon( (string) $t['label'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		echo '<table class="rankweb-table rankweb-table--two"><thead><tr><th scope="col">' . esc_html__( 'Content type', 'rankweb' ) . '</th><th scope="col">' . esc_html( (string) $t['label'] ) . '</th></tr></thead><tbody>';
+		foreach ( $t['dist'] as $d ) {
+			echo '<tr><th scope="row">' . esc_html( (string) $d['label'] ) . '</th><td><span class="rankweb-barcell"><span>' . esc_html( number_format_i18n( (int) $d['value'] ) ) . '</span>' . rankweb_progress( 100 * (int) $d['value'] / $max, sprintf( /* translators: 1: content type, 2: count. */ __( '%1$s: %2$s', 'rankweb' ), (string) $d['label'], number_format_i18n( (int) $d['value'] ) ) ) . '</span></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		}
+		echo '</tbody></table>';
 	}
 	if ( ! $any ) {
-		echo '<p>' . esc_html__( 'No gaps counted yet.', 'rankweb' ) . '</p>';
+		echo rankweb_state( 'empty', __( 'No gaps counted yet', 'rankweb' ), __( 'The counts run every hour. Come back after the first one.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
 	if ( defined( 'INSIGHTWEB_DIR' ) ) {
-		echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are in InsightWeb.', 'rankweb' ) . ' <a class="button" href="' . esc_url( admin_url( 'admin.php?page=insightweb' ) ) . '">' . esc_html__( 'Open InsightWeb', 'rankweb' ) . '</a></p>';
+		echo '<p>' . esc_html__( 'Search insights (impressions, clicks and keyword scores) are in InsightWeb.', 'rankweb' ) . '</p><div class="rankweb-btn-group">' . rankweb_btn( __( 'Open InsightWeb', 'rankweb' ), 'external-link', array( 'href' => admin_url( 'admin.php?page=insightweb' ) ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }
 
-/** The tab row of the plain Settings screen: 8px above, 12px below, a 3px bar under the open one. */
-function rankweb_native_nav_style(): void {
-	wp_register_style( 'rankweb-native-nav', false, array(), RANKWEB_VERSION );
-	wp_enqueue_style( 'rankweb-native-nav' );
-	wp_add_inline_style( 'rankweb-native-nav', '/* The tab row on the plain screens: 8px above, 12px below, a 3px bar under the open one. */\n.rankweb-native-nav.nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf}\n.rankweb-native-nav .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}\n.rankweb-native-nav .nav-tab:hover,.rankweb-native-nav .nav-tab:focus{background:none;color:#141414}\n.rankweb-native-nav .nav-tab-active,.rankweb-native-nav .nav-tab-active:hover,.rankweb-native-nav .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}\n' );
+/** The row of Settings groups (titles, indexing and so on), one button each; the open one is marked. */
+function rankweb_native_settings_nav(): array {
+	$tab  = sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- which group; nothing is saved here.
+	$tabs = rankweb_seo_setting_tabs();
+	$tab  = isset( $tabs[ $tab ] ) && 'modules' !== $tab ? $tab : 'titles';
+	$out  = array();
+	foreach ( $tabs as $k => $t ) {
+		if ( 'modules' === $k ) {
+			continue;
+		}
+		$out[] = array(
+			'url'     => rankweb_native_url( 'rankweb-settings', array( 'tab' => $k ) ),
+			'label'   => (string) $t['label'],
+			'icon'    => 'settings',
+			'current' => $k === $tab,
+		);
+	}
+	return $out;
 }
 
-/** Settings (all tabs) or the Modules tab alone. */
+/** Settings (one group at a time) or the Modules screen. */
 function rankweb_native_settings( bool $modules_only ): void {
 	$tabs = rankweb_seo_setting_tabs();
 	$page = $modules_only ? 'rankweb-modules' : 'rankweb-settings';
 	$tab  = $modules_only ? 'modules' : sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification
-	if ( ! isset( $tabs[ $tab ] ) ) {
+	if ( ! isset( $tabs[ $tab ] ) || ( ! $modules_only && 'modules' === $tab ) ) {
 		$tab = $modules_only ? 'modules' : 'titles';
 	}
 	if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) && check_admin_referer( 'rankweb_native_' . $tab ) && current_user_can( 'manage_options' ) ) {
@@ -234,62 +267,54 @@ function rankweb_native_settings( bool $modules_only ): void {
 			$on[ sanitize_key( (string) $k ) ] = (bool) $v;
 		}
 		rankweb_seo_settings_save( $tab, $posted, ! empty( $_POST['reset'] ), $on );
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'rankweb' ) . '</p></div>';
+		wp_admin_notice( esc_html__( 'Settings saved.', 'rankweb' ), array( 'type' => 'success' ) );
 	}
-	if ( ! $modules_only ) {
-		if ( function_exists( 'rankweb_rm_card_html' ) ) {
-			echo rankweb_rm_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
-		}
-		rankweb_native_nav_style();
-		echo '<nav class="nav-tab-wrapper rankweb-native-nav" style="margin-bottom:16px">';
-		foreach ( $tabs as $k => $t ) {
-			if ( 'modules' === $k ) {
-				continue;
-			}
-			echo '<a class="nav-tab' . ( $k === $tab ? ' nav-tab-active' : '' ) . '" href="' . esc_url( rankweb_native_url( $page, array( 'tab' => $k ) ) ) . '">' . esc_html( $t['label'] ) . '</a>';
-		}
-		echo '</nav>';
+	if ( ! $modules_only && function_exists( 'rankweb_rm_card_html' ) ) {
+		echo rankweb_rm_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 	}
+	echo '<h2>' . esc_html( 'modules' === $tab ? __( 'Modules', 'rankweb' ) : (string) ( $tabs[ $tab ]['label'] ?? '' ) ) . '</h2>';
 	echo '<form method="post" action="' . esc_url( rankweb_native_url( $page, $modules_only ? array() : array( 'tab' => $tab ) ) ) . '">';
 	wp_nonce_field( 'rankweb_native_' . $tab );
 	if ( 'modules' === $tab ) {
-		echo '<table class="form-table"><tbody>';
+		$rows = array();
 		foreach ( rankweb_seo_modules() as $key => $m ) {
 			if ( empty( $m['switch'] ) ) {
 				continue;
 			}
-			echo '<tr><th scope="row">' . esc_html( (string) ( $m['label'] ?? $key ) ) . '</th><td><label><input type="checkbox" name="on[' . esc_attr( $key ) . ']" value="1"' . checked( rankweb_seo_module_on( $key ), true, false ) . '> ' . esc_html__( 'On', 'rankweb' ) . '</label>' . ( ! empty( $m['desc'] ) ? '<p class="description">' . esc_html( (string) $m['desc'] ) . '</p>' : '' ) . '</td></tr>';
+			$is_on  = rankweb_seo_module_on( $key );
+			$label  = (string) ( $m['label'] ?? $key );
+			$rows[] = rankweb_row(
+				rankweb_icon( 'plug' ),
+				$label,
+				(string) ( $m['desc'] ?? '' ),
+				$is_on ? rankweb_pill( 'success', __( 'On', 'rankweb' ) ) : rankweb_pill( 'neutral', __( 'Off', 'rankweb' ), 'power' ),
+				'<label class="rankweb-check"><input type="checkbox" name="on[' . esc_attr( $key ) . ']" value="1"' . checked( $is_on, true, false ) . '><span class="screen-reader-text">' . esc_html( sprintf( /* translators: %s: module name. */ __( 'Switch on %s', 'rankweb' ), $label ) ) . '</span></label>'
+			);
 		}
-		echo '</tbody></table>';
+		echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
-		$any = false;
-		echo '<table class="form-table"><tbody>';
+		$fields = '';
 		foreach ( rankweb_seo_tab_fields( $tab ) as $key => $list ) {
 			foreach ( $list as $const => $f ) {
-				$any   = true;
 				$saved = rankweb_seo_saved();
 				$value = array_key_exists( $const, (array) ( $saved[ $key ] ?? array() ) ) ? $saved[ $key ][ $const ] : $f['default']; // what is stored now, not the constant fixed at the start of this request
 				$text  = rankweb_seo_field_text( (string) $f['type'], $value );
 				$name  = 'f[' . esc_attr( $const ) . ']';
-				echo '<tr><th scope="row"><label for="' . esc_attr( $const ) . '">' . esc_html( (string) ( $f['label'] ?? $const ) ) . '</label></th><td>';
 				if ( in_array( $f['type'], array( 'int', 'text' ), true ) ) {
-					echo '<input id="' . esc_attr( $const ) . '" type="' . ( 'int' === $f['type'] ? 'number' : 'text' ) . '" class="regular-text" name="' . $name . '" value="' . esc_attr( $text ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput
+					$control = '<input id="' . esc_attr( $const ) . '" type="' . ( 'int' === $f['type'] ? 'number' : 'text' ) . '" name="' . $name . '" value="' . esc_attr( $text ) . '">';
 				} else {
-					echo '<textarea id="' . esc_attr( $const ) . '" class="large-text code" rows="' . (int) min( 12, max( 3, substr_count( $text, "\n" ) + 2 ) ) . '" name="' . $name . '">' . esc_textarea( $text ) . '</textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput
+					$control = '<textarea id="' . esc_attr( $const ) . '" rows="' . (int) min( 12, max( 3, substr_count( $text, "\n" ) + 2 ) ) . '" name="' . $name . '">' . esc_textarea( $text ) . '</textarea>';
 				}
-				if ( ! empty( $f['help'] ) ) {
-					echo '<p class="description">' . esc_html( (string) $f['help'] ) . '</p>';
-				}
-				echo '</td></tr>';
+				$fields .= rankweb_field( (string) $const, (string) ( $f['label'] ?? $const ), $control, (string) ( $f['help'] ?? '' ) );
 			}
 		}
-		echo '</tbody></table>';
-		if ( ! $any ) {
-			echo '<p>' . esc_html__( 'Nothing to set on this tab.', 'rankweb' ) . '</p>';
+		if ( '' === $fields ) {
+			echo rankweb_state( 'empty', __( 'Nothing to set here', 'rankweb' ), __( 'This group has no settings of its own.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		} else {
+			echo '<div class="rankweb-card">' . $fields . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each field escapes its own parts.
 		}
 	}
-	echo '<p class="submit"><button type="submit" class="button button-primary">' . esc_html__( 'Save changes', 'rankweb' ) . '</button> ';
-	echo '<button type="submit" name="reset" value="1" class="button" data-rankweb-confirm="' . esc_attr__( 'Restore the defaults on this tab?', 'rankweb' ) . '">' . esc_html__( 'Restore defaults', 'rankweb' ) . '</button></p></form>';
+	echo '<p class="submit">' . rankweb_submit( __( 'Save changes', 'rankweb' ), 'save', 'primary', 'save' ) . ' ' . rankweb_btn( __( 'Restore defaults', 'rankweb' ), 'restore', array( 'type' => 'submit', 'name' => 'reset', 'value' => '1', 'attrs' => ' data-rankweb-confirm="' . esc_attr__( 'Restore the defaults on this tab?', 'rankweb' ) . '"' ) ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /** RankWeb's own screens: the shared admin styles load on them alone. */
@@ -307,8 +332,64 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( rankweb_is_own_screen() ) {
-			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui6' );
+			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui8' );
 			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
+);
+
+/**
+ * More from Kits, the last tab. The list and the activation come from more-from-kits.php; this prints them in the plugin's own
+ * screen: the same top as every other screen, one compact row for each other plugin.
+ */
+function rankweb_more_screen(): void {
+	if ( ! function_exists( 'rankweb_more_allowed' ) || ! rankweb_more_allowed() ) {
+		wp_die( esc_html__( 'You are not allowed to access this page.', 'rankweb' ), 403 );
+	}
+	rankweb_screen(
+		'more',
+		__( 'More from Kits', 'rankweb' ),
+		function () {
+			$done = isset( $_GET['rankweb_more'] ) ? sanitize_key( wp_unslash( $_GET['rankweb_more'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result word only; nothing is changed by reading it.
+			if ( 'activated' === $done || 'failed' === $done ) {
+				wp_admin_notice( esc_html( 'activated' === $done ? __( 'Activated.', 'rankweb' ) : __( 'That did not work. Nothing was changed.', 'rankweb' ) ), array( 'type' => 'activated' === $done ? 'success' : 'error' ) );
+			}
+			echo '<h2>' . esc_html__( 'Other Kits plugins', 'rankweb' ) . '</h2><p>' . esc_html__( 'Each works on its own, and they work better together.', 'rankweb' ) . '</p>';
+			$rows = array();
+			foreach ( rankweb_more_products() as $folder => $p ) {
+				list( $state ) = rankweb_more_state( $folder );
+				$name          = $p[0];
+				if ( 'active' === $state ) {
+					$pill = rankweb_pill( 'success', __( 'Active on this site', 'rankweb' ) );
+					/* translators: %s: plugin name. */
+					$act = rankweb_btn( __( 'Open', 'rankweb' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=' . $p[3] ), 'size' => 'sm', 'aria_label' => sprintf( __( 'Open %s', 'rankweb' ), $name ) ) );
+				} elseif ( 'installed' === $state ) {
+					$pill = rankweb_pill( 'warning', __( 'Installed, not active', 'rankweb' ), 'pause' );
+					$act  = '';
+					if ( current_user_can( 'activate_plugins' ) ) {
+						/* translators: %s: plugin name. */
+						$act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_more_activate"><input type="hidden" name="folder" value="' . esc_attr( $folder ) . '">' . wp_nonce_field( 'rankweb_more_activate_' . $folder, '_wpnonce', true, false ) . rankweb_btn( __( 'Activate', 'rankweb' ), 'power', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'primary', 'aria_label' => sprintf( __( 'Activate %s', 'rankweb' ), $name ) ) ) . '</form>';
+					}
+				} else {
+					$pill = rankweb_pill( 'neutral', __( 'Not installed', 'rankweb' ), 'minus' );
+					/* translators: %s: plugin name. */
+					$act = rankweb_btn( __( 'Get it', 'rankweb' ), 'external-link', array( 'href' => $p[2], 'size' => 'sm', 'attrs' => ' target="_blank" rel="noopener noreferrer"', 'aria_label' => sprintf( __( 'Get %s', 'rankweb' ), $name ) ) );
+				}
+				$rows[] = rankweb_row( rankweb_brand_chip( $folder, $name ), $name, $p[1], $pill, $act );
+			}
+			echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+	);
+}
+
+// The More from Kits address (a hidden page, registered in more-from-kits.php) prints through the plugin's own screen.
+add_action(
+	'admin_menu',
+	function () {
+		if ( function_exists( 'rankweb_more_page' ) ) {
+			remove_action( 'admin_page_rankweb-more', 'rankweb_more_page' );
+			add_action( 'admin_page_rankweb-more', 'rankweb_more_screen' );
+		}
+	},
+	102
 );

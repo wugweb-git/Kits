@@ -15,6 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-transport.php';
 require_once __DIR__ . '/class-rankweb-term-seo.php';
 
@@ -382,11 +385,22 @@ function rankweb_transport_body(): void {
 	}
 	echo '<form method="post">';
 	wp_nonce_field( 'rankweb_transport' );
-	echo '<p><label>' . esc_html__( 'Copy from', 'rankweb' ) . ' <select name="source">';
+	$sel = '<select id="rankweb-transport-source" name="source">';
 	foreach ( RankWeb_Transport::sources() as $key => $name ) {
-		echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $name ) . '</option>';
+		$sel .= '<option value="' . esc_attr( $key ) . '">' . esc_html( $name ) . '</option>';
 	}
-	echo '</select></label></p><p><label>' . esc_html__( 'What to copy', 'rankweb' ) . ' <select name="kind"><option value="posts">' . esc_html__( 'Posts and pages', 'rankweb' ) . '</option><option value="terms">' . esc_html__( 'Categories and tags (title, description, noindex)', 'rankweb' ) . '</option><option value="users">' . esc_html__( 'Authors (title, description, noindex)', 'rankweb' ) . '</option></select></label></p><p><label><input type="checkbox" name="apply" value="1" /> ' . esc_html__( 'Write the changes (leave empty for a dry run)', 'rankweb' ) . '</label></p>';
-	submit_button( __( 'Run', 'rankweb' ), 'primary', 'submit', false );
-	echo '</form>';
+	$sel .= '</select>';
+	$kind = '<select id="rankweb-transport-kind" name="kind"><option value="posts">' . esc_html__( 'Posts and pages', 'rankweb' ) . '</option><option value="terms">' . esc_html__( 'Categories and tags (title, description, noindex)', 'rankweb' ) . '</option><option value="users">' . esc_html__( 'Authors (title, description, noindex)', 'rankweb' ) . '</option></select>';
+	echo '<div class="rankweb-card">';
+	echo rankweb_field( 'rankweb-transport-source', __( 'Copy from', 'rankweb' ), $sel ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( 'rankweb-transport-kind', __( 'What to copy', 'rankweb' ), $kind ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo rankweb_field( '', __( 'Mode', 'rankweb' ), '<label class="rankweb-check"><input type="checkbox" name="apply" value="1"> ' . esc_html__( 'Write the changes (leave empty for a dry run)', 'rankweb' ) . '</label>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="submit">' . rankweb_submit( __( 'Run', 'rankweb' ), 'play', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	// The services named above, with their marks: an owner can put their own logo for each in the Media Library.
+	echo rankweb_h( 2, __( 'Sources', 'rankweb' ), 'import' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	$rows = array();
+	foreach ( RankWeb_Transport::sources() as $key => $name ) {
+		$rows[] = rankweb_logo_row( 'rankmath' === $key ? 'rank-math' : $key, $name );
+	}
+	echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }

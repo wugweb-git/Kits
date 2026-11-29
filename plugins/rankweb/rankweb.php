@@ -37,6 +37,8 @@ if ( ! defined( 'RANKWEB_FILE' ) ) {
 }
 
 require_once RANKWEB_DIR . 'includes/rankweb-icons.php'; // RankWeb's own icon set and brand marks (generated).
+require_once RANKWEB_DIR . 'includes/rankweb-components.php'; // the screen components: page top, buttons, pills, states, rows, charts, brand chips.
+require_once RANKWEB_DIR . 'includes/rankweb-logos.php'; // the logo picker for the services RankWeb names (Media Library).
 require_once RANKWEB_DIR . 'includes/post-type-roles.php'; // which content type plays news, library, campaign, opportunity, listing, press (the site says; filter rankweb_post_type_roles).
 require_once RANKWEB_DIR . 'includes/text.php'; // rankweb_plain_text(), used by every file.
 require_once RANKWEB_DIR . 'includes/rankweb-caps.php'; // RankWeb's own capability, manage_rankweb (granted from manage_categories).

@@ -200,6 +200,6 @@ class RankWeb_SEO_Extras_Simple_Table extends WP_List_Table {
 			parent::no_items();
 			return;
 		}
-		echo esc_html( $this->opts['empty'] );
+		echo function_exists( 'rankweb_state' ) ? rankweb_state( 'empty', (string) $this->opts['empty'] ) : esc_html( $this->opts['empty'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 	}
 }

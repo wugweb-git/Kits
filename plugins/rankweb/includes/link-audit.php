@@ -25,6 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-link-audit.php';
 require_once __DIR__ . '/admin-table.php';
 
@@ -563,9 +566,10 @@ function rankweb_link_audit_summary(): array {
  * @param string $flag     A finding, or '' for every item with one.
  * @param int    $page     Page, from 1.
  * @param int    $per_page Rows per page.
+ * @param string $search   Words in the title ('' for all).
  * @return array items (post_id, title, url, edit, links_in, links_out, depth, flags, detail), total.
  */
-function rankweb_link_audit_page( string $flag, int $page, int $per_page ): array {
+function rankweb_link_audit_page( string $flag, int $page, int $per_page, string $search = '' ): array {
 	global $wpdb;
 	$table = rankweb_link_table( 'audit' );
 	if ( get_option( RANKWEB_LINK_AUDIT_DB ) !== RANKWEB_LINK_AUDIT_DB_VER ) {
@@ -575,8 +579,9 @@ function rankweb_link_audit_page( string $flag, int $page, int $per_page ): arra
 		);
 	}
 	$like  = '' === $flag ? '%,%' : '%,' . $wpdb->esc_like( $flag ) . ',%';
-	$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE flags LIKE %s', $table, $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table.
-	$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT a.post_id, a.links_in, a.links_out, a.depth, a.flags, a.detail, p.post_title FROM %i a JOIN %i p ON p.ID = a.post_id WHERE a.flags LIKE %s ORDER BY a.links_in, a.depth DESC, a.post_id LIMIT %d OFFSET %d', $table, $wpdb->posts, $like, $per_page, ( max( 1, $page ) - 1 ) * $per_page ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table.
+	$words = '' === trim( $search ) ? '%' : '%' . $wpdb->esc_like( substr( trim( $search ), 0, 100 ) ) . '%';
+	$total = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i a JOIN %i p ON p.ID = a.post_id WHERE a.flags LIKE %s AND p.post_title LIKE %s', $table, $wpdb->posts, $like, $words ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table.
+	$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT a.post_id, a.links_in, a.links_out, a.depth, a.flags, a.detail, p.post_title FROM %i a JOIN %i p ON p.ID = a.post_id WHERE a.flags LIKE %s AND p.post_title LIKE %s ORDER BY a.links_in, a.depth DESC, a.post_id LIMIT %d OFFSET %d', $table, $wpdb->posts, $like, $words, $per_page, ( max( 1, $page ) - 1 ) * $per_page ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table.
 	$items = array();
 	foreach ( $rows as $r ) {
 		$items[] = array(
@@ -633,7 +638,8 @@ function rankweb_link_audit_body(): void {
 	$flag   = sanitize_key( wp_unslash( $_GET['flag'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a filter on a read-only list.
 	$flag   = in_array( $flag, RankWeb_Link_Audit::FLAGS, true ) ? $flag : '';
 	$paged  = max( 1, absint( wp_unslash( $_GET['paged'] ?? 1 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a filter on a read-only list.
-	$per    = 25;
+	$per    = rankweb_per_page_arg( 25 );
+	$search = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a filter on a read-only list.
 	$labels = rankweb_link_audit_labels();
 	$sum    = rankweb_link_audit_summary();
 	$prog   = $sum['progress'];
@@ -641,16 +647,32 @@ function rankweb_link_audit_body(): void {
 
 	$view = sanitize_key( wp_unslash( $_GET['view'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a tab on a read-only screen.
 	$view = 'anchors' === $view && function_exists( 'rankweb_anchor_screen' ) ? 'anchors' : ( 'silos' === $view && function_exists( 'rankweb_silo_screen' ) ? 'silos' : 'audit' );
-	// The three views as a plain list of links: the shell's page parts draw a list with links, and keep no nav bar.
-	echo '<ul class="rankweb-links-views">';
-	echo '<li>' . ( 'audit' === $view ? '<strong>' . esc_html__( 'Audit', 'rankweb' ) . '</strong>' : '<a href="' . esc_url( $base ) . '">' . esc_html__( 'Audit', 'rankweb' ) . '</a>' ) . '</li>';
+	// The views of the screen: a row of buttons (the tool row is above, in the page top).
+	$views = array(
+		array(
+			'url'     => $base,
+			'label'   => __( 'Audit', 'rankweb' ),
+			'icon'    => 'checklist',
+			'current' => 'audit' === $view,
+		),
+	);
 	if ( function_exists( 'rankweb_anchor_screen' ) ) {
-		echo '<li>' . ( 'anchors' === $view ? '<strong>' . esc_html__( 'Anchor mix', 'rankweb' ) . '</strong>' : '<a href="' . esc_url( add_query_arg( 'view', 'anchors', $base ) ) . '">' . esc_html__( 'Anchor mix', 'rankweb' ) . '</a>' ) . '</li>';
+		$views[] = array(
+			'url'     => add_query_arg( 'view', 'anchors', $base ),
+			'label'   => __( 'Anchor mix', 'rankweb' ),
+			'icon'    => 'bar-chart',
+			'current' => 'anchors' === $view,
+		);
 	}
 	if ( function_exists( 'rankweb_silo_screen' ) ) {
-		echo '<li>' . ( 'silos' === $view ? '<strong>' . esc_html__( 'Silos', 'rankweb' ) . '</strong>' : '<a href="' . esc_url( add_query_arg( 'view', 'silos', $base ) ) . '">' . esc_html__( 'Silos', 'rankweb' ) . '</a>' ) . '</li>';
+		$views[] = array(
+			'url'     => add_query_arg( 'view', 'silos', $base ),
+			'label'   => __( 'Silos', 'rankweb' ),
+			'icon'    => 'list',
+			'current' => 'silos' === $view,
+		);
 	}
-	echo '</ul>';
+	echo rankweb_subnav( $views, __( 'Internal links views', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( 'anchors' === $view || 'silos' === $view ) {
 		if ( 'anchors' === $view ) {
 			rankweb_anchor_screen();
@@ -679,20 +701,38 @@ function rankweb_link_audit_body(): void {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		echo '<input type="hidden" name="action" value="rankweb_link_audit_run">';
 		wp_nonce_field( 'rankweb_link_audit_run' );
-		submit_button( __( 'Run the audit now', 'rankweb' ), 'secondary', 'submit', false );
+		echo rankweb_submit( __( 'Run the audit now', 'rankweb' ), 'play' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
 	}
 
-	// The findings as core's subsubsub filter.
+	// The findings as a filter: each with its count; the open one is marked.
 	$by      = (array) $sum['by'];
 	$views   = array();
-	$views[] = ( '' === $flag ? '<strong>' : '<a href="' . esc_url( $base ) . '">' ) . esc_html__( 'All findings', 'rankweb' ) . ' (' . esc_html( number_format_i18n( $sum['flagged'] ) ) . ')' . ( '' === $flag ? '</strong>' : '</a>' );
+	$views[] = ( '' === $flag ? '<a class="current" aria-current="page" href="' : '<a href="' ) . esc_url( $base ) . '">' . esc_html__( 'All findings', 'rankweb' ) . ' <span class="count">(' . esc_html( number_format_i18n( $sum['flagged'] ) ) . ')</span></a>';
 	foreach ( $labels as $key => $label ) {
-		$views[] = ( $key === $flag ? '<strong>' : '<a href="' . esc_url( add_query_arg( 'flag', $key, $base ) ) . '">' ) . esc_html( $label ) . ' (' . esc_html( number_format_i18n( (int) ( $by[ $key ] ?? 0 ) ) ) . ')' . ( $key === $flag ? '</strong>' : '</a>' );
+		$views[] = '<a' . ( $key === $flag ? ' class="current" aria-current="page"' : '' ) . ' href="' . esc_url( add_query_arg( 'flag', $key, $base ) ) . '">' . esc_html( $label ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) ( $by[ $key ] ?? 0 ) ) ) . ')</span></a>';
 	}
-	echo '<ul class="rankweb-links-flags"><li>' . implode( '</li><li>', $views ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each part is escaped above.
+	echo '<ul class="subsubsub"><li>' . implode( '</li><li>', $views ) . '</li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each part is escaped above.
 
-	$data  = rankweb_link_audit_page( $flag, $paged, $per );
+	$data = rankweb_link_audit_page( $flag, $paged, $per, $search );
+	rankweb_list_toolbar(
+		array(
+			'hidden'       => array_filter(
+				array(
+					'page' => 'rankweb-links',
+					'flag' => $flag,
+				)
+			),
+			'search'       => $search,
+			'search_id'    => 'rankweb-audit-search',
+			'search_label' => __( 'Search items', 'rankweb' ),
+			'per'          => $per,
+			'total'        => $data['total'],
+			'paged'        => $paged,
+			'active'       => '' !== $flag ? 1 : 0,
+			'clear'        => $base,
+		)
+	);
 	$cells = array();
 	foreach ( $data['items'] as $it ) {
 		$issues = array();
@@ -703,7 +743,7 @@ function rankweb_link_audit_body(): void {
 			$issues[] = esc_html( $text ) . ( $det ? ': ' . esc_html( implode( ', ', array_map( 'esc_url_raw', $det ) ) ) : '' );
 		}
 		$cells[] = array(
-			'item'   => '<a href="' . esc_url( (string) get_edit_post_link( $it['post_id'] ) ) . '">' . esc_html( '' !== $it['title'] ? $it['title'] : __( '(no title)', 'rankweb' ) ) . '</a> <a href="' . esc_url( $it['url'] ) . '">' . esc_html__( 'View', 'rankweb' ) . '</a>',
+			'item'   => '<a href="' . esc_url( (string) get_edit_post_link( $it['post_id'] ) ) . '">' . esc_html( '' !== $it['title'] ? $it['title'] : __( '(no title)', 'rankweb' ) ) . '</a> ' . rankweb_ibtn( 'view', sprintf( /* translators: %s: item title. */ __( 'View %s', 'rankweb' ), '' !== $it['title'] ? $it['title'] : __( '(no title)', 'rankweb' ) ), array( 'href' => $it['url'], 'size' => 'sm' ) ),
 			'in'     => esc_html( number_format_i18n( $it['links_in'] ) ),
 			'out'    => esc_html( number_format_i18n( $it['links_out'] ) ),
 			'depth'  => $it['depth'] ? esc_html( number_format_i18n( $it['depth'] ) ) : esc_html__( 'Not reached', 'rankweb' ),

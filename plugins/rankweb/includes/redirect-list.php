@@ -18,6 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 /** Rules on a page of the list. */
 const RANKWEB_REDIRECT_LIST_PER_PAGE = 20;
 
@@ -45,6 +48,9 @@ function rankweb_redirect_list_url( array $state = array(), array $extra = array
 	if ( (int) ( $state['paged'] ?? 1 ) > 1 ) {
 		$args['paged'] = (int) $state['paged'];
 	}
+	if ( in_array( (int) ( $state['per'] ?? 0 ), array( 50, 100 ), true ) ) {
+		$args['per_page'] = (int) $state['per'];
+	}
 	return add_query_arg( $extra + $args, admin_url( 'admin.php' ) );
 }
 
@@ -52,14 +58,16 @@ function rankweb_redirect_list_url( array $state = array(), array $extra = array
  * The search, status filter and page from a request's fields.
  *
  * @param array $in $_GET, or the hidden fields of a posted form.
- * @return array{search: string, status: string, paged: int}
+ * @return array{search: string, status: string, paged: int, per: int}
  */
 function rankweb_redirect_list_state( array $in ): array {
 	$status = sanitize_key( (string) ( $in['status'] ?? 'all' ) );
+	$per    = (int) ( $in['per_page'] ?? RANKWEB_REDIRECT_LIST_PER_PAGE );
 	return array(
 		'search' => substr( sanitize_text_field( wp_unslash( (string) ( $in['s'] ?? '' ) ) ), 0, 100 ),
 		'status' => in_array( $status, array( 'active', 'inactive' ), true ) ? $status : 'all',
 		'paged'  => max( 1, (int) ( $in['paged'] ?? 1 ) ),
+		'per'    => in_array( $per, array( 20, 50, 100 ), true ) ? $per : RANKWEB_REDIRECT_LIST_PER_PAGE,
 	);
 }
 
@@ -203,6 +211,7 @@ add_action(
 			's'      => $post['s'] ?? '',
 			'status' => $post['status'] ?? '',
 			'paged'  => $post['paged'] ?? 1,
+			'per_page' => $post['per_page'] ?? 0,
 		) );
 		$op    = rankweb_redirect_list_op( $post );
 		$extra = array();
@@ -226,37 +235,29 @@ add_action(
 	}
 );
 
-/** The few rules this list needs; scoped to .rankweb-rl, white, grey and black. */
-function rankweb_redirect_list_style(): void {
-	wp_register_style( 'rankweb-redirect-list', false, array(), defined( 'RANKWEB_VERSION' ) ? RANKWEB_VERSION : '1' );
-	wp_enqueue_style( 'rankweb-redirect-list' );
-	wp_add_inline_style(
-		'rankweb-redirect-list',
-		'.rankweb-rl{max-width:1100px;margin:0 0 2em}.rankweb-rl h2{margin:1.2em 0 .6em;font-size:16px;color:#141414}.rankweb-rl .rankweb-rl-box{background:#fff;border:1px solid #dcdcde;padding:12px 16px;margin:0 0 12px}.rankweb-rl .rankweb-rl-fields{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end}.rankweb-rl .rankweb-rl-fields label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#50575e}.rankweb-rl .rankweb-rl-fields input[type=text],.rankweb-rl .rankweb-rl-fields select{min-width:160px;max-width:100%}.rankweb-rl .rankweb-rl-wide{flex:1 1 220px}.rankweb-rl .rankweb-rl-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.rankweb-rl .rankweb-rl-scroll{overflow-x:auto}.rankweb-rl td,.rankweb-rl th{vertical-align:top}.rankweb-rl .rankweb-rl-url{word-break:break-all}.rankweb-rl .rankweb-rl-actions{min-width:92px}.rankweb-rl .rankweb-rl-actions .button{margin:0 4px 4px 0}.rankweb-rl .rankweb-rl-off{color:#6b6b6b}.rankweb-rl .tablenav-pages{margin:8px 0}'
-	);
-}
-
 /** A hidden field. */
 function rankweb_redirect_list_hidden( string $name, string $value ): string {
 	return '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
 }
 
-/** The form's code and match type menus, with the current values chosen. */
+/** The form's code and match type menus (as fields), with the current values chosen. */
 function rankweb_redirect_list_menus( int $code, string $type ): string {
-	$out = '<label>' . esc_html__( 'Type', 'rankweb' ) . '<select name="status_code">';
+	$codes = '<select id="rankweb-rl-code" name="status_code">';
 	foreach ( rankweb_redirect_list_codes() as $c => $label ) {
-		$out .= '<option value="' . (int) $c . '"' . ( $c === $code ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
+		$codes .= '<option value="' . (int) $c . '"' . ( $c === $code ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
 	}
-	$out .= '</select></label><label>' . esc_html__( 'Match', 'rankweb' ) . '<select name="match_type">';
+	$codes .= '</select>';
+	$match  = '<select id="rankweb-rl-match" name="match_type">';
 	foreach (
 		array(
 			'exact' => __( 'Exact path', 'rankweb' ),
 			'regex' => __( 'Pattern (regex)', 'rankweb' ),
 		) as $k => $label
 	) {
-		$out .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $type ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
+		$match .= '<option value="' . esc_attr( $k ) . '"' . ( $k === $type ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
 	}
-	return $out . '</select></label>';
+	$match .= '</select>';
+	return rankweb_field( 'rankweb-rl-code', __( 'Type', 'rankweb' ), $codes ) . rankweb_field( 'rankweb-rl-match', __( 'Match', 'rankweb' ), $match );
 }
 
 /**
@@ -265,11 +266,10 @@ function rankweb_redirect_list_menus( int $code, string $type ): string {
  */
 function rankweb_redirect_list_render(): void {
 	if ( 'native' !== rankweb_redirect_store() ) {
-		echo '<div class="rankweb-rl"><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=rank-math-redirections' ) ) . '">' . esc_html__( 'Open Rank Math redirections', 'rankweb' ) . '</a></p></div>';
+		echo '<div class="rankweb-rl">' . rankweb_state( 'partial', __( 'Rank Math keeps the redirects', 'rankweb' ), __( 'Rank Math\'s list is in use, so redirects are added, edited and deleted there.', 'rankweb' ), rankweb_btn( __( 'Open Rank Math redirections', 'rankweb' ), 'external-link', array( 'href' => admin_url( 'admin.php?page=rank-math-redirections' ), 'variant' => 'primary' ) ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	rankweb_redirect_maybe_install();
-	rankweb_redirect_list_style();
 	$post = admin_url( 'admin-post.php' );
 	$get  = (array) $_GET; // phpcs:ignore WordPress.Security.NonceVerification -- the search, filter, page and the id of the row to edit: read only, each cleaned below
 	$st   = rankweb_redirect_list_state( $get );
@@ -278,7 +278,7 @@ function rankweb_redirect_list_render(): void {
 			'search'   => $st['search'],
 			'status'   => $st['status'],
 			'page'     => $st['paged'],
-			'per_page' => RANKWEB_REDIRECT_LIST_PER_PAGE,
+			'per_page' => $st['per'],
 		)
 	);
 
@@ -289,34 +289,35 @@ function rankweb_redirect_list_render(): void {
 		wp_admin_notice(
 			esc_html( (string) ( $notice['message'] ?? '' ) ),
 			array(
-				'type'        => 'error' === ( $notice['type'] ?? '' ) ? 'error' : 'success',
-				'dismissible' => true,
+				'type' => 'error' === ( $notice['type'] ?? '' ) ? 'error' : 'success',
 			)
 		);
 	}
 
 	$edit_id = (int) ( $get['edit'] ?? 0 );
 	$editing = $edit_id > 0 ? rankweb_redirect_native_get( $edit_id ) : null;
-	$state_h = rankweb_redirect_list_hidden( 's', $st['search'] ) . rankweb_redirect_list_hidden( 'status', $st['status'] ) . rankweb_redirect_list_hidden( 'paged', (string) $st['paged'] );
+	$state_h = rankweb_redirect_list_hidden( 's', $st['search'] ) . rankweb_redirect_list_hidden( 'status', $st['status'] ) . rankweb_redirect_list_hidden( 'paged', (string) $st['paged'] ) . rankweb_redirect_list_hidden( 'per_page', (string) $st['per'] );
 
-	echo '<h2>' . esc_html( $editing ? __( 'Edit redirect', 'rankweb' ) : __( 'Add a redirect', 'rankweb' ) ) . '</h2>';
-	echo '<form class="rankweb-rl-box" method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_list">';
+	echo rankweb_h( 2, $editing ? __( 'Edit redirect', 'rankweb' ) : __( 'Add a redirect', 'rankweb' ), $editing ? 'edit' : 'add' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_list">';
 	wp_nonce_field( 'rankweb_redirect_list' );
 	echo $state_h . rankweb_redirect_list_hidden( 'do', $editing ? 'save' : 'add' ) . ( $editing ? rankweb_redirect_list_hidden( 'id', (string) $editing['id'] ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput -- built from esc_attr() above
-	echo '<div class="rankweb-rl-fields">';
-	echo '<label class="rankweb-rl-wide">' . esc_html__( 'Source (path, or a pattern)', 'rankweb' ) . '<input type="text" name="source" required maxlength="500" placeholder="/old-page/" value="' . esc_attr( $editing ? $editing['source'] : '' ) . '"></label>';
-	echo '<label class="rankweb-rl-wide">' . esc_html__( 'Destination (empty for 410 and 451)', 'rankweb' ) . '<input type="text" name="destination" maxlength="2000" placeholder="/new-page/" value="' . esc_attr( $editing ? $editing['destination'] : '' ) . '"></label>';
+	echo '<div class="rankweb-card">';
+	echo rankweb_field( 'rankweb-rl-source', __( 'Source', 'rankweb' ), '<input type="text" id="rankweb-rl-source" name="source" required maxlength="500" placeholder="/old-page/" value="' . esc_attr( $editing ? $editing['source'] : '' ) . '">', __( 'A path, or a pattern.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+	echo rankweb_field( 'rankweb-rl-dest', __( 'Destination', 'rankweb' ), '<input type="text" id="rankweb-rl-dest" name="destination" maxlength="2000" placeholder="/new-page/" value="' . esc_attr( $editing ? $editing['destination'] : '' ) . '">', __( 'Leave empty for 410 and 451.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
 	echo rankweb_redirect_list_menus( $editing ? $editing['status_code'] : 301, $editing ? $editing['match_type'] : 'exact' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
-	echo '<button type="submit" class="button button-primary">' . esc_html( $editing ? __( 'Save redirect', 'rankweb' ) : __( 'Add redirect', 'rankweb' ) ) . '</button>';
+	echo '</div><p class="submit">' . rankweb_submit( $editing ? __( 'Save redirect', 'rankweb' ) : __( 'Add redirect', 'rankweb' ), $editing ? 'save' : 'add', 'primary', 'save' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
 	if ( $editing ) {
-		echo '<a class="button" href="' . esc_url( rankweb_redirect_list_url( $st ) ) . '">' . esc_html__( 'Cancel', 'rankweb' ) . '</a>';
+		echo ' ' . rankweb_btn( __( 'Cancel', 'rankweb' ), 'x', array( 'href' => rankweb_redirect_list_url( $st ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
 	}
-	echo '</div></form>';
+	echo '</p></form>';
 
-	echo '<h2>' . esc_html__( 'Redirects', 'rankweb' ) . '</h2>';
-	echo '<form class="rankweb-rl-bar" method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="rankweb-redirects">';
+	echo rankweb_h( 2, __( 'Redirects', 'rankweb' ), 'arrow-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	// The toolbar: search, status, rows per page, the number of filters in use with Clear, and the result count.
+	$active = ( '' !== $st['search'] ? 1 : 0 ) + ( 'all' !== $st['status'] ? 1 : 0 );
+	echo '<form class="rankweb-toolbar" method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="rankweb-redirects">';
 	echo '<label class="screen-reader-text" for="rankweb-rl-s">' . esc_html__( 'Search redirects', 'rankweb' ) . '</label><input type="search" id="rankweb-rl-s" name="s" value="' . esc_attr( $st['search'] ) . '" placeholder="' . esc_attr__( 'Search source or destination', 'rankweb' ) . '">';
-	echo '<label class="screen-reader-text" for="rankweb-rl-status">' . esc_html__( 'Status', 'rankweb' ) . '</label><select id="rankweb-rl-status" name="status">';
+	echo '<label class="rankweb-toolbar__per" for="rankweb-rl-status">' . esc_html__( 'Status', 'rankweb' ) . ' <select id="rankweb-rl-status" name="status">';
 	foreach (
 		array(
 			'all'      => __( 'All', 'rankweb' ),
@@ -326,40 +327,54 @@ function rankweb_redirect_list_render(): void {
 	) {
 		echo '<option value="' . esc_attr( $k ) . '"' . ( $k === $st['status'] ? ' selected="selected"' : '' ) . '>' . esc_html( $label ) . '</option>';
 	}
-	echo '</select><button type="submit" class="button">' . esc_html__( 'Filter', 'rankweb' ) . '</button>';
-	/* translators: %s: number of redirects. */
-	echo '<span>' . esc_html( sprintf( _n( '%s redirect', '%s redirects', $list['total'], 'rankweb' ), number_format_i18n( $list['total'] ) ) ) . '</span></form>';
+	echo '</select></label><label class="rankweb-toolbar__per" for="rankweb-rl-per">' . esc_html__( 'Rows', 'rankweb' ) . ' <select id="rankweb-rl-per" name="per_page">';
+	foreach ( rankweb_per_page_choices() as $n ) {
+		echo '<option value="' . (int) $n . '"' . ( (int) $n === (int) $st['per'] ? ' selected="selected"' : '' ) . '>' . (int) $n . '</option>';
+	}
+	echo '</select></label> ' . rankweb_btn( __( 'Apply', 'rankweb' ), 'filter', array( 'type' => 'submit', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+	if ( $active > 0 ) {
+		/* translators: %d: number of filters in use. */
+		echo ' ' . rankweb_pill( 'info', sprintf( _n( '%d filter active', '%d filters active', $active, 'rankweb' ), $active ), 'filter' ) . ' ' . rankweb_btn( __( 'Clear filters', 'rankweb' ), 'x', array( 'href' => rankweb_redirect_list_url( array() ), 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+	}
+	if ( $list['total'] > 0 ) {
+		$from = ( $list['page'] - 1 ) * $st['per'] + 1;
+		/* translators: 1: first row, 2: last row, 3: total rows. */
+		echo '<span class="rankweb-toolbar__count" role="status">' . esc_html( sprintf( __( 'Rows %1$s to %2$s of %3$s', 'rankweb' ), number_format_i18n( $from ), number_format_i18n( min( $list['total'], $from + $st['per'] - 1 ) ), number_format_i18n( $list['total'] ) ) ) . '</span>';
+	}
+	echo '</form>';
 
 	echo '<form method="post" action="' . esc_url( $post ) . '"><input type="hidden" name="action" value="rankweb_redirect_list">';
 	wp_nonce_field( 'rankweb_redirect_list' );
 	echo $state_h; // phpcs:ignore WordPress.Security.EscapeOutput -- built from esc_attr() above
-	echo '<div class="rankweb-rl-bar"><label class="screen-reader-text" for="rankweb-rl-bulk">' . esc_html__( 'Bulk action', 'rankweb' ) . '</label><select id="rankweb-rl-bulk" name="bulk"><option value="">' . esc_html__( 'Bulk actions', 'rankweb' ) . '</option><option value="enable">' . esc_html__( 'Switch on', 'rankweb' ) . '</option><option value="disable">' . esc_html__( 'Switch off', 'rankweb' ) . '</option><option value="delete">' . esc_html__( 'Delete', 'rankweb' ) . '</option></select><button type="submit" class="button" name="do" value="bulk">' . esc_html__( 'Apply', 'rankweb' ) . '</button></div>';
-	echo '<div class="rankweb-rl-scroll"><table class="widefat striped"><thead><tr><td class="check-column"><span class="screen-reader-text">' . esc_html__( 'Select', 'rankweb' ) . '</span></td>';
-	foreach ( array( __( 'Source', 'rankweb' ), __( 'Destination', 'rankweb' ), __( 'Type', 'rankweb' ), __( 'Match', 'rankweb' ), __( 'Hits', 'rankweb' ), __( 'Active', 'rankweb' ), __( 'Actions', 'rankweb' ) ) as $h ) {
+	echo '<div class="rankweb-toolbar"><label class="screen-reader-text" for="rankweb-rl-bulk">' . esc_html__( 'Bulk action', 'rankweb' ) . '</label><select id="rankweb-rl-bulk" name="bulk"><option value="">' . esc_html__( 'Bulk actions', 'rankweb' ) . '</option><option value="enable">' . esc_html__( 'Switch on', 'rankweb' ) . '</option><option value="disable">' . esc_html__( 'Switch off', 'rankweb' ) . '</option><option value="delete">' . esc_html__( 'Delete', 'rankweb' ) . '</option></select> ' . rankweb_btn( __( 'Apply', 'rankweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+	echo '<table class="widefat rankweb-table"><thead><tr><td class="check-column"><span class="screen-reader-text">' . esc_html__( 'Select', 'rankweb' ) . '</span></td>';
+	foreach ( array( __( 'Source', 'rankweb' ), __( 'Destination', 'rankweb' ), __( 'Type', 'rankweb' ), __( 'Match', 'rankweb' ), __( 'Hits', 'rankweb' ), __( 'Status', 'rankweb' ), __( 'Actions', 'rankweb' ) ) as $h ) {
 		echo '<th scope="col">' . esc_html( $h ) . '</th>';
 	}
 	echo '</tr></thead><tbody>';
 	if ( ! $list['items'] ) {
-		echo '<tr><td colspan="8">' . esc_html__( 'No redirects found.', 'rankweb' ) . '</td></tr>';
+		echo '<tr class="no-items"><td colspan="8">' . rankweb_state( $active ? 'partial' : 'empty', $active ? __( 'No redirect matches', 'rankweb' ) : __( 'No redirects yet', 'rankweb' ), $active ? __( 'Clear the filters to see every redirect.', 'rankweb' ) : __( 'Add one above.', 'rankweb' ) ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
 	}
 	foreach ( $list['items'] as $r ) {
-		$id  = (int) $r['id'];
-		$on  = (bool) $r['active'];
+		$id   = (int) $r['id'];
+		$on   = (bool) $r['active'];
 		$gone = in_array( (int) $r['status_code'], RankWeb_Redirects::GONE, true );
-		echo '<tr' . ( $on ? '' : ' class="rankweb-rl-off"' ) . '><th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="' . esc_attr( (string) $id ) . '" aria-label="' . esc_attr( $r['source'] ) . '"></th>';
-		echo '<td class="rankweb-rl-url">' . esc_html( $r['source'] ) . '</td>';
-		echo '<td class="rankweb-rl-url">' . ( $gone || '' === $r['destination'] ? '—' : esc_html( $r['destination'] ) ) . '</td>';
+		echo '<tr><th scope="row" class="check-column"><input type="checkbox" name="ids[]" value="' . esc_attr( (string) $id ) . '" aria-label="' . esc_attr( $r['source'] ) . '"></th>';
+		echo '<td class="rankweb-rl-url" title="' . esc_attr( $r['source'] ) . '">' . esc_html( $r['source'] ) . '</td>';
+		echo '<td class="rankweb-rl-url" title="' . esc_attr( $gone ? '' : $r['destination'] ) . '">' . ( $gone || '' === $r['destination'] ? '—' : esc_html( $r['destination'] ) ) . '</td>';
 		echo '<td>' . esc_html( (string) (int) $r['status_code'] ) . '</td>';
 		echo '<td>' . esc_html( 'regex' === $r['match_type'] ? __( 'Pattern', 'rankweb' ) : __( 'Exact', 'rankweb' ) ) . '</td>';
 		echo '<td>' . esc_html( number_format_i18n( (int) $r['hits'] ) ) . '</td>';
-		echo '<td>' . esc_html( $on ? __( 'On', 'rankweb' ) : __( 'Off', 'rankweb' ) ) . '</td>';
-		echo '<td class="rankweb-rl-actions">';
-		echo '<button type="submit" class="button" name="row_action" value="edit:' . esc_attr( (string) $id ) . '">' . esc_html__( 'Edit', 'rankweb' ) . '</button>';
-		echo '<button type="submit" class="button" name="row_action" value="' . ( $on ? 'disable' : 'enable' ) . ':' . esc_attr( (string) $id ) . '">' . esc_html( $on ? __( 'Switch off', 'rankweb' ) : __( 'Switch on', 'rankweb' ) ) . '</button>';
-		echo '<button type="submit" class="button" name="row_action" value="delete:' . esc_attr( (string) $id ) . '" data-rankweb-confirm="' . esc_attr__( 'Delete this redirect?', 'rankweb' ) . '">' . esc_html__( 'Delete', 'rankweb' ) . '</button>';
-		echo '</td></tr>';
+		echo '<td>' . ( $on ? rankweb_pill( 'success', __( 'On', 'rankweb' ), '', 'sm' ) : rankweb_pill( 'neutral', __( 'Off', 'rankweb' ), 'power', 'sm' ) ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+		echo '<td><span class="rankweb-rl-actions">';
+		/* translators: %s: the redirect's source path. */
+		$of = static fn( string $t ): string => sprintf( $t, $r['source'] );
+		echo rankweb_ibtn( 'edit', $of( __( 'Edit %s', 'rankweb' ) ), array( 'type' => 'submit', 'name' => 'row_action', 'value' => 'edit:' . $id, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+		echo rankweb_ibtn( $on ? 'pause' : 'play', $of( $on ? __( 'Switch off %s', 'rankweb' ) : __( 'Switch on %s', 'rankweb' ) ), array( 'type' => 'submit', 'name' => 'row_action', 'value' => ( $on ? 'disable:' : 'enable:' ) . $id, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+		echo rankweb_ibtn( 'delete', $of( __( 'Delete %s', 'rankweb' ) ), array( 'type' => 'submit', 'name' => 'row_action', 'value' => 'delete:' . $id, 'size' => 'sm', 'variant' => 'danger', 'attrs' => ' data-rankweb-confirm="' . esc_attr__( 'Delete this redirect?', 'rankweb' ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped where built.
+		echo '</span></td></tr>';
 	}
-	echo '</tbody></table></div></form>';
+	echo '</tbody></table></form>';
 
 	if ( $list['pages'] > 1 ) {
 		$links = paginate_links(

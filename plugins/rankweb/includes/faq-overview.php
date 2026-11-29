@@ -16,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 // The RankWeb Overview's FAQ status asks for this when the hourly count has run out (5 Nov 2026).
 add_action( 'rankweb_faq_index_build', fn() => rankweb_faq_index( true ) );
 
@@ -427,17 +430,17 @@ function rankweb_faq_types_form() {
 	echo '<h2>FAQ box on</h2>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_faq_types">';
 	wp_nonce_field( 'rankweb_faq_types' );
-	echo '<table class="form-table" role="presentation"><tbody>';
+	echo '<div class="rankweb-card">';
 	foreach ( array( 'post' => 'Post types', 'term' => 'Taxonomies' ) as $store => $label ) {
-		echo '<tr><th scope="row">' . esc_html( $label ) . '</th><td><fieldset><legend class="screen-reader-text"><span>' . esc_html( $label ) . '</span></legend>';
+		$boxes = '<fieldset class="rankweb-choices"><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
 		foreach ( $choices[ $store ] as $slug => $name ) {
-			echo '<label><input type="checkbox" name="on[]" value="' . esc_attr( $slug ) . '"' . checked( ! in_array( $slug, $off, true ), true, false ) . disabled( $can, false, false ) . '> ' . esc_html( $name ) . '</label><br>';
+			$boxes .= '<label class="rankweb-check"><input type="checkbox" name="on[]" value="' . esc_attr( $slug ) . '"' . checked( ! in_array( $slug, $off, true ), true, false ) . disabled( $can, false, false ) . '> ' . esc_html( $name ) . '</label>';
 		}
-		echo '</fieldset></td></tr>';
+		echo rankweb_field( '', $label, $boxes . '</fieldset>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</tbody></table>';
+	echo '</div>';
 	if ( $can ) {
-		submit_button( 'Save' );
+		echo '<p class="submit">' . rankweb_submit( __( 'Save', 'rankweb' ), 'save', 'primary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
 		echo '<p class="description">Only administrators can change this.</p>';
 	}
@@ -492,8 +495,7 @@ function rankweb_faq_admin_body() {
 	if ( 'waiting' === $table->view ) {
 		echo '<input type="hidden" name="view" value="waiting">';
 	}
-	$table->search_box( 'Search', 'rankweb-faq' );
-	$table->display();
+	rankweb_table_toolbar( $table, __( 'Search', 'rankweb' ), 'rankweb-faq', array( 'rankweb_type' ) );
 	echo '</form>';
 
 	echo '<h2>Counts</h2>';

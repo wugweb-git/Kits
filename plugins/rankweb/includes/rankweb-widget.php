@@ -197,12 +197,12 @@ add_action(
 					if ( function_exists( 'rankweb_health_request' ) ) {
 						rankweb_health_request(); // one background count; this view writes nothing else
 					}
-					echo '<p>' . esc_html__( 'Counting. Come back in a minute.', 'rankweb' ) . '</p>';
+					echo rankweb_state( 'loading', __( 'Counting', 'rankweb' ), __( 'Come back in a minute.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 				} else {
 					$d      = rankweb_widget_gather( $c );
 					$groups = rankweb_widget_kpis( $d );
 					foreach ( $groups as $g ) {
-						echo '<h3 class="rankweb-dash-heading">' . esc_html( $g['heading'] ) . '</h3>';
+						echo '<h3>' . esc_html( $g['heading'] ) . '</h3>';
 						$bars  = array_values( array_filter( $g['rows'], static fn( array $r ): bool => isset( $r['total'] ) ) );
 						$cards = array_values( array_filter( $g['rows'], static fn( array $r ): bool => ! isset( $r['total'] ) ) );
 						if ( $bars ) {
@@ -214,14 +214,14 @@ add_action(
 					}
 					if ( ! empty( $c['at'] ) ) {
 						/* translators: %s: time of the last hourly count, e.g. 2:05 pm. */
-						echo '<p class="description rankweb-dash-source">' . esc_html( sprintf( __( 'From the hourly count, updated %s', 'rankweb' ), wp_date( 'g:i a', (int) $c['at'] ) ) ) . '</p>';
+						echo '<p class="rankweb-meta">' . rankweb_icon( 'clock' ) . ' ' . esc_html( sprintf( __( 'From the hourly count, updated %s', 'rankweb' ), wp_date( 'g:i a', (int) $c['at'] ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped text.
 					}
 					$trend = rankweb_widget_trend( (array) get_option( defined( 'RANKWEB_HEALTH_LOG' ) ? RANKWEB_HEALTH_LOG : 'rankweb_health_log', array() ) );
 					if ( $trend ) {
 						echo rankweb_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 					}
 				}
-				echo '<p class="rankweb-dash-actions"><a class="button" href="' . esc_url( function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) . '">' . esc_html__( 'Open RankWeb', 'rankweb' ) . '</a></p>';
+				echo '<p class="rankweb-actions">' . rankweb_btn( __( 'Open RankWeb', 'rankweb' ), 'arrow-right', array( 'href' => function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			}
 		);
 	},

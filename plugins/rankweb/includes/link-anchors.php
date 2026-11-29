@@ -21,6 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rankweb-icons.php';
+require_once __DIR__ . '/rankweb-components.php';
+
 require_once __DIR__ . '/class-rankweb-anchor.php';
 
 /** The limits as RankWeb_Anchor::mix() reads them. */
@@ -246,7 +249,7 @@ function rankweb_anchor_screen(): void {
 	$data   = rankweb_anchor_page( $warn, $paged, $per );
 	/* translators: 1: limit for exact match in percent, 2: limit for any other type in percent, 3: fewest links. */
 	echo '<p>' . esc_html( sprintf( __( 'The share of each anchor type among the links to an item. A warning shows when exact match is over %1$s%% or another type is over %2$s%% (only for items with %3$s links or more). Change the limits under RankWeb → Settings → Internal links.', 'rankweb' ), number_format_i18n( $limits['exact_max'] ), number_format_i18n( $limits['type_max'] ), number_format_i18n( $limits['min_links'] ) ) ) . '</p>';
-	echo '<ul class="subsubsub"><li>' . ( $warn ? '<a href="' . esc_url( $base ) . '">' : '<strong>' ) . esc_html__( 'All items', 'rankweb' ) . ( $warn ? '</a>' : '</strong>' ) . ' | </li><li>' . ( $warn ? '<strong>' : '<a href="' . esc_url( add_query_arg( 'warn', '1', $base ) ) . '">' ) . esc_html__( 'With a warning', 'rankweb' ) . ( $warn ? '</strong>' : '</a>' ) . '</li></ul><br class="clear">'; // phpcs:ignore WordPress.Security.EscapeOutput -- each part is escaped above.
+	echo '<ul class="subsubsub"><li><a' . ( $warn ? '' : ' class="current" aria-current="page"' ) . ' href="' . esc_url( $base ) . '">' . esc_html__( 'All items', 'rankweb' ) . '</a></li><li><a' . ( $warn ? ' class="current" aria-current="page"' : '' ) . ' href="' . esc_url( add_query_arg( 'warn', '1', $base ) ) . '">' . esc_html__( 'With a warning', 'rankweb' ) . '</a></li></ul>'; // phpcs:ignore WordPress.Security.EscapeOutput -- each part is escaped above.
 	$cols         = array(
 		'item'  => __( 'Item', 'rankweb' ),
 		'total' => __( 'Links in', 'rankweb' ),
@@ -257,7 +260,7 @@ function rankweb_anchor_screen(): void {
 	foreach ( $data['items'] as $it ) {
 		$pct  = (array) $it['pct'];
 		$cell = array(
-			'item'  => '<a href="' . esc_url( (string) get_edit_post_link( $it['post_id'] ) ) . '">' . esc_html( '' !== $it['title'] ? $it['title'] : __( '(no title)', 'rankweb' ) ) . '</a> <a href="' . esc_url( $it['url'] ) . '">' . esc_html__( 'View', 'rankweb' ) . '</a>',
+			'item'  => '<a href="' . esc_url( (string) get_edit_post_link( $it['post_id'] ) ) . '">' . esc_html( '' !== $it['title'] ? $it['title'] : __( '(no title)', 'rankweb' ) ) . '</a> ' . rankweb_ibtn( 'view', sprintf( /* translators: %s: item title. */ __( 'View %s', 'rankweb' ), '' !== $it['title'] ? $it['title'] : __( '(no title)', 'rankweb' ) ), array( 'href' => $it['url'], 'size' => 'sm' ) ),
 			'total' => esc_html( number_format_i18n( $it['total'] ) ),
 		);
 		foreach ( array_keys( $labels ) as $t ) {
