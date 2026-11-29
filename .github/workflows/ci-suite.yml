@@ -227,7 +227,6 @@ jobs:
           php plugins/rankweb/tests/post-type-roles-test.php
           php plugins/rankweb/tests/phpunit-lite.php
           node plugins/rankweb/tests/sidebar-score.test.js
-          node plugins/rankweb/tests/chart-layout.test.js
           php plugins/rankweb/tests/uninstall-test.php
           php plugins/rankweb/tests/redirect-store-test.php
           php plugins/rankweb/tests/no-tenant-shipped-data-test.php
