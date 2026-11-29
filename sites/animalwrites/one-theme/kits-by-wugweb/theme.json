@@ -813,6 +813,13 @@
 			"postTypes": [
 				"directoryweb_listing"
 			]
+		},
+		{
+			"name": "single-aw_listing",
+			"title": "Directory listing (profile), earlier post type name",
+			"postTypes": [
+				"aw_listing"
+			]
 		}
 	],
 	"templateParts": [
