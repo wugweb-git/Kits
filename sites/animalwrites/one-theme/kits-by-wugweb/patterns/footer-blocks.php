@@ -134,30 +134,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li><a href="/volunteer/">Register as Volunteer</a></li>
-<!-- /wp:list-item --></ul>
-<!-- /wp:list --></div>
-<!-- /wp:group --></details>
-<!-- /wp:details --></nav>
-<!-- /wp:group -->
-
-<!-- wp:group {"tagName":"nav","className":"kit-footer-col","layout":{"type":"default"}} -->
-<nav class="wp-block-group kit-footer-col"><!-- wp:paragraph {"className":"kit-footer-head"} -->
-<p class="kit-footer-head">Legal &amp; Trust</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:details {"showContent":true,"className":"kit-footer-fold"} -->
-<details class="wp-block-details kit-footer-fold" open><summary>Legal &amp; Trust</summary><!-- wp:group {"layout":{"type":"default"}} -->
-<div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
-<ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
-<li><a href="/corrections/">Corrections</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
 <li><a href="/disclaimer/">Disclaimer</a></li>
 <!-- /wp:list-item -->
 
-</ul>
+<!-- wp:list-item -->
+<li><a href="/volunteer/">Register as Volunteer</a></li>
+<!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></details>
 <!-- /wp:details --></nav>
@@ -171,11 +153,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:list {"className":"kit-legal-links is-style-no-bullets"} -->
 <ul class="wp-block-list kit-legal-links is-style-no-bullets"><!-- wp:list-item -->
+<li><a href="/privacy-policy/">Privacy</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
 <li><a href="/terms/">Terms</a></li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li><a href="/privacy-policy/">Privacy</a></li>
+<li><a href="/corrections/">Corrections</a></li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
