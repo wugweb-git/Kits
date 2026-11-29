@@ -67,17 +67,45 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:group {"tagName":"nav","className":"kit-footer-col","layout":{"type":"default"}} -->
 <nav class="wp-block-group kit-footer-col"><!-- wp:paragraph {"className":"kit-footer-head"} -->
-<p class="kit-footer-head">Find &amp; learn</p>
+<p class="kit-footer-head">Help &amp; take part</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:details {"showContent":true,"className":"kit-footer-fold"} -->
-<details class="wp-block-details kit-footer-fold" open><summary>Find &amp; learn</summary><!-- wp:group {"layout":{"type":"default"}} -->
+<details class="wp-block-details kit-footer-fold" open><summary>Help &amp; take part</summary><!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
 <ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
 <li><a href="/directory/">Directory</a></li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
+<li><a href="/adoption/">Adoption<span class="kit-badge kit-badge--beta"><span class="screen-reader-text">, </span>Beta</span></a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/opportunities/">Opportunities<span class="kit-badge kit-badge--beta"><span class="screen-reader-text">, </span>Beta</span></a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/claim/">Claim your listing</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/volunteer/">Register as Volunteer</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list --></div>
+<!-- /wp:group --></details>
+<!-- /wp:details --></nav>
+<!-- /wp:group -->
+
+<!-- wp:group {"tagName":"nav","className":"kit-footer-col","layout":{"type":"default"}} -->
+<nav class="wp-block-group kit-footer-col"><!-- wp:paragraph {"className":"kit-footer-head"} -->
+<p class="kit-footer-head">Read &amp; learn</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:details {"showContent":true,"className":"kit-footer-fold"} -->
+<details class="wp-block-details kit-footer-fold" open><summary>Read &amp; learn</summary><!-- wp:group {"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
+<ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
 <li><a href="/news/">News</a></li>
 <!-- /wp:list-item -->
 
@@ -94,11 +122,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li><a href="/opportunities/">Opportunities<span class="kit-badge kit-badge--beta"><span class="screen-reader-text">, </span>Beta</span></a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
-<li><a href="/adoption/">Adoption<span class="kit-badge kit-badge--beta"><span class="screen-reader-text">, </span>Beta</span></a></li>
+<li><a href="/campaigns/">Campaigns</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></details>
@@ -107,17 +131,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:group {"tagName":"nav","className":"kit-footer-col","layout":{"type":"default"}} -->
 <nav class="wp-block-group kit-footer-col"><!-- wp:paragraph {"className":"kit-footer-head"} -->
-<p class="kit-footer-head">Get involved &amp; about</p>
+<p class="kit-footer-head">About us</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:details {"showContent":true,"className":"kit-footer-fold"} -->
-<details class="wp-block-details kit-footer-fold" open><summary>Get involved &amp; about</summary><!-- wp:group {"layout":{"type":"default"}} -->
+<details class="wp-block-details kit-footer-fold" open><summary>About us</summary><!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
 <ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
-<li><a href="/campaigns/">Campaigns</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
 <li><a href="/about/">About</a></li>
 <!-- /wp:list-item -->
 
@@ -131,14 +151,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:list-item -->
 <li><a href="/disclaimer/">Disclaimer</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
-<li><a href="/volunteer/">Register as Volunteer</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
-<li><a href="/claim/">Claim your listing</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></details>
