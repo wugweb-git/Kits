@@ -19,8 +19,8 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 ?>
 <!-- wp:group {"tagName":"section","metadata":{"name":"People and the law"},"align":"full","className":"is-style-kits-section kit-section kit-ed-people","layout":{"type":"constrained","contentSize":"1200px"}} -->
 <section class="wp-block-group alignfull is-style-kits-section kit-section kit-ed-people"><!-- wp:columns {"className":"kit-people-bento"} -->
-<div class="wp-block-columns kit-people-bento"><!-- wp:column {"width":"40%"} -->
-<div class="wp-block-column" style="flex-basis:40%"><!-- wp:query {"queryId":41,"query":{"perPage":1,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false,"taxQuery":{"post_tag":[<?php $t = get_term_by( 'slug', 'profile', 'post_tag' ); echo (int) ( $t ? $t->term_id : 0 ); ?>]}}} -->
+<div class="wp-block-columns kit-people-bento"><!-- wp:column {"width":"50%"} -->
+<div class="wp-block-column" style="flex-basis:50%"><!-- wp:query {"queryId":41,"query":{"perPage":1,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false,"taxQuery":{"post_tag":[<?php $t = get_term_by( 'slug', 'profile', 'post_tag' ); echo (int) ( $t ? $t->term_id : 0 ); ?>]}}} -->
 <div class="wp-block-query"><!-- wp:post-template -->
 <!-- wp:group {"className":"kit-pb kit-pb--photo","layout":{"type":"default"}} -->
 <div class="wp-block-group kit-pb kit-pb--photo"><!-- wp:post-featured-image {"aspectRatio":"auto","className":"kit-pb-bg"} /-->
@@ -31,14 +31,16 @@ if ( ! get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'tag
 
 <!-- wp:post-title {"level":3,"isLink":true,"className":"kit-pb-name"} /-->
 
-<!-- wp:post-excerpt {"excerptLength":18,"className":"kit-pb-role"} /--></div>
+<!-- wp:post-excerpt {"excerptLength":18,"className":"kit-pb-role"} /-->
+
+<!-- wp:read-more {"content":"Read the story","className":"kit-pb-cta"} /--></div>
 <!-- /wp:group -->
 <!-- /wp:post-template --></div>
 <!-- /wp:query --></div>
 <!-- /wp:column -->
 
-<!-- wp:column {"width":"60%"} -->
-<div class="wp-block-column" style="flex-basis:60%"><!-- wp:group {"className":"kit-pb-tiles","layout":{"type":"grid","columnCount":2}} -->
+<!-- wp:column {"width":"50%"} -->
+<div class="wp-block-column" style="flex-basis:50%"><!-- wp:group {"className":"kit-pb-tiles","layout":{"type":"grid","columnCount":2}} -->
 <div class="wp-block-group kit-pb-tiles"><!-- wp:group {"className":"kit-pb kit-pb--ink kit-pb--legal","layout":{"type":"default"}} -->
 <div class="wp-block-group kit-pb kit-pb--ink kit-pb--legal"><!-- wp:heading {"level":3} -->
 <h3 class="wp-block-heading"><a href="/library/?tag=act,rule">Acts and Rules</a></h3>
