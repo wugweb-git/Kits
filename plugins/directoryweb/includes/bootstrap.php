@@ -22,7 +22,7 @@ function directoryweb_register_listing_type(): void {
 		'public'       => true,
 		'show_in_rest' => true,
 		'has_archive'  => 'directory',
-		'rewrite'      => array( 'slug' => 'directory' ),
+		'rewrite'      => array( 'slug' => 'directory/org', 'with_front' => false ), // singles at /directory/org/{slug}/ so the place pages /directory/{state}/ stay free (directory.php)
 		'menu_icon'    => 'dashicons-location',
 		'supports'     => array( 'title', 'editor', 'thumbnail', 'excerpt', 'custom-fields', 'revisions' ),
 		'taxonomies'   => array( 'category' ),
