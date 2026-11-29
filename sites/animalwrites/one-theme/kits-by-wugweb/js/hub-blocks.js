@@ -11,7 +11,7 @@
 		var note = function () { return el( 'p', { style: { opacity: 0.6 } }, b.title ); };
 		wp.blocks.registerBlockType( b.name, {
 			title: b.title,
-			category: 'widgets',
+			category: 'kits-cards',
 			icon: 'pets',
 			edit: function ( props ) {
 				return el( 'div', wp.blockEditor.useBlockProps(), el( wp.serverSideRender, { block: b.name, attributes: props.attributes, urlQueryArgs: postArgs(), EmptyResponsePlaceholder: note, ErrorResponsePlaceholder: note } ) );

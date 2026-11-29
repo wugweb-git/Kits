@@ -357,6 +357,7 @@ function kits_group_plugin_blocks( $args, $name ) {
 		'rank-math/faq-block',
 		'rank-math/howto-block',
 		'rank-math/toc-block',
+		'animal-writes/',
 	);
 	foreach ( $use as $prefix ) {
 		if ( 0 === strpos( $name, $prefix ) ) {
