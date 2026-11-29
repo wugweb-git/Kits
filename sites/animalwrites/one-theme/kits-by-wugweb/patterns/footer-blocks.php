@@ -144,7 +144,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:group {"className":"kit-footer-bar","layout":{"type":"default"}} -->
 <div class="wp-block-group kit-footer-bar"><!-- wp:paragraph {"className":"kit-footer-copy"} -->
-<p class="kit-footer-copy">© 2026 Animal Writes. All rights reserved. Made with <span>♥</span> for India’s animals.</p>
+<p class="kit-footer-copy">© 2026 Animal Writes. All rights reserved.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:list {"className":"kit-legal-links is-style-no-bullets"} -->
