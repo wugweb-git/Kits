@@ -150,24 +150,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 <details class="wp-block-details kit-footer-fold" open><summary>Legal &amp; Trust</summary><!-- wp:group {"layout":{"type":"default"}} -->
 <div class="wp-block-group"><!-- wp:list {"className":"kit-footer-list is-style-no-bullets"} -->
 <ul class="wp-block-list kit-footer-list is-style-no-bullets"><!-- wp:list-item -->
-<li><a href="/editorial-policy/">Editorial Policy</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
 <li><a href="/corrections/">Corrections</a></li>
 <!-- /wp:list-item -->
 
 <!-- wp:list-item -->
-<li><a href="/privacy-policy/">Privacy</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
-<li><a href="/terms/">Terms</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
 <li><a href="/disclaimer/">Disclaimer</a></li>
-<!-- /wp:list-item --></ul>
+<!-- /wp:list-item -->
+
+</ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></details>
 <!-- /wp:details --></nav>
@@ -179,9 +169,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 <p class="kit-footer-copy">© 2026 Animal Writes. All rights reserved. Made with <span>♥</span> for India’s animals.</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:paragraph {"className":"kit-footer-top"} -->
-<p class="kit-footer-top"><a href="#top">Back to top</a></p>
-<!-- /wp:paragraph -->
+<!-- wp:list {"className":"kit-legal-links is-style-no-bullets"} -->
+<ul class="wp-block-list kit-legal-links is-style-no-bullets"><!-- wp:list-item -->
+<li><a href="/terms/">Terms</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/privacy-policy/">Privacy</a></li>
+<!-- /wp:list-item -->
+
+<!-- wp:list-item -->
+<li><a href="/editorial-policy/">Editorial</a></li>
+<!-- /wp:list-item --></ul>
+<!-- /wp:list -->
 
 <!-- wp:paragraph {"className":"kit-powered"} -->
 <p class="kit-powered">Powered by <a href="https://wugweb.com" rel="noopener"><strong>Wugweb</strong></a></p>
