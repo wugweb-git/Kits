@@ -6,6 +6,7 @@
  * - admin.php?page=mailweb-overview   Dashboard (MAILWEB_CAP)
  * - admin.php?page=mailweb            Inbox, the working list (MAILWEB_CAP)
  * - admin.php?page=mailweb-settings   Settings (manage_options)
+ * - admin.php?page=mailweb-logs       Email Logs (MAILWEB_CAP)
  *
  * The mailweb/v1 routes (mailweb-rest.php) stay for the mail webhook and for API clients.
  *
@@ -21,7 +22,7 @@ const MAILWEB_REST = 'mailweb/v1';
 /**
  * The address of one of the screens.
  *
- * @param string $screen 'dashboard', 'inbox' or 'settings'.
+ * @param string $screen 'dashboard', 'inbox', 'settings' or 'logs'.
  * @param array  $args   More query arguments.
  */
 function mailweb_ui_url( string $screen, array $args = array() ): string {
@@ -29,6 +30,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
 		'dashboard' => 'mailweb-overview',
 		'inbox'     => 'mailweb',
 		'settings'  => 'mailweb-settings',
+		'logs'      => 'mailweb-logs',
 	)[ $screen ] ?? 'mailweb-overview';
 	return add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
 }
@@ -40,7 +42,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function mailweb_ui_tabs( string $screen ): array {
-	// Same names and order as the WordPress menu (overview.php: Inbox, Dashboard, Settings; then Email Logs).
+	// Same names and order as the WordPress menu (overview.php: Inbox, Dashboard, Settings; mailweb-fluentsmtp.php: Email Logs).
 	$tabs = array(
 		array(
 			'slug'    => 'inbox',
@@ -63,19 +65,14 @@ function mailweb_ui_tabs( string $screen ): array {
 			'current' => 'settings' === $screen,
 		);
 	}
+	$tabs[] = array(
+		'slug'    => 'logs',
+		'label'   => __( 'Email Logs', 'mailweb' ),
+		'url'     => mailweb_ui_url( 'logs' ),
+		'current' => 'logs' === $screen,
+	);
 	return function_exists( 'mailweb_more_tab' ) ? mailweb_more_tab( $tabs ) : $tabs;
 }
-
-/** The styles of MailWeb's screens (assets/native.css), on every MailWeb screen. */
-add_action(
-	'admin_enqueue_scripts',
-	function () {
-		$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen this is; nothing is saved
-		if ( 0 === strpos( $page, 'mailweb' ) && file_exists( MAILWEB_DIR . 'assets/native.css' ) ) {
-			wp_enqueue_style( 'mailweb-native', plugins_url( 'assets/native.css', MAILWEB_FILE ), array(), MAILWEB_VERSION );
-		}
-	}
-);
 
 /** MailWeb's own screens: the shared admin layout loads on them alone. */
 function mailweb_is_own_screen(): bool {
@@ -92,8 +89,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( mailweb_is_own_screen() ) {
-			wp_enqueue_style( 'mailweb-admin-ui', plugins_url( 'assets/admin.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui2' );
-			wp_enqueue_script( 'mailweb-ui', plugins_url( 'assets/js/mailweb-ui.js', MAILWEB_FILE ), array(), MAILWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_style( 'mailweb-admin-ui', plugins_url( 'assets/admin.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui3' );
+			wp_enqueue_script( 'mailweb-ui', plugins_url( 'assets/js/mailweb-ui.js', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui3', array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

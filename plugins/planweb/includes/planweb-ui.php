@@ -86,19 +86,6 @@ function planweb_ui_tabs( string $screen ): array {
 	return function_exists( 'planweb_more_tab' ) ? planweb_more_tab( $tabs ) : $tabs;
 }
 
-/**
- * Print the tab bar above a screen.
- *
- * @param string $screen The open screen's slug.
- */
-function planweb_ui_tab_bar( string $screen ) {
-	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'PlanWeb', 'planweb' ) . '">';
-	foreach ( planweb_ui_tabs( $screen ) as $t ) {
-		echo '<a class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . ' href="' . esc_url( (string) $t['url'] ) . '">' . esc_html( (string) $t['label'] ) . '</a>';
-	}
-	echo '</nav>';
-}
-
 /** PlanWeb's own screens: the shared admin layout loads on them alone. */
 function planweb_is_own_screen(): bool {
 	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
@@ -114,7 +101,7 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( planweb_is_own_screen() ) {
-			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui2' );
+			wp_enqueue_style( 'planweb-admin-ui', plugins_url( 'assets/admin.css', PLANWEB_FILE ), array(), PLANWEB_VERSION . '-ui3' );
 			wp_enqueue_script( 'planweb-ui', plugins_url( 'assets/js/planweb-ui.js', PLANWEB_FILE ), array(), PLANWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}

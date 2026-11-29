@@ -38,8 +38,8 @@ add_action(
 add_action(
 	'admin_enqueue_scripts',
 	function ( $hook ) {
-		if ( planweb_on() && ( 'toplevel_page_' . PLANWEB_MENU === $hook || 'index.php' === $hook ) ) {
-			wp_enqueue_style( 'planweb-admin', PLANWEB_URL . 'assets/screens.css', array(), PLANWEB_VERSION );
+		if ( planweb_on() && 'index.php' === $hook ) {
+			planweb_dashboard_style(); // the Dashboard box's styles (dashboard.php); PlanWeb's own screens load assets/admin.css (planweb-ui.php)
 		}
 	}
 );
@@ -90,22 +90,22 @@ function planweb_when( string $ymd ): string {
 }
 
 /**
- * The Type label with its mark (shape and text, so colour is never the only signal).
+ * The Type as a pill: an icon and the word, so colour is never the only signal.
  *
  * @param string $type Type slug.
  */
 function planweb_type_badge( string $type ): string {
 	$type = isset( PLANWEB_TYPES[ $type ] ) ? $type : 'reminder';
-	return '<span class="planweb-type planweb-type--' . esc_attr( $type ) . '"><span class="planweb-mark" aria-hidden="true"></span>' . esc_html( PLANWEB_TYPES[ $type ] ) . '</span>';
+	return planweb_type_pill( $type, PLANWEB_TYPES[ $type ] );
 }
 
 /**
- * The Status label.
+ * The Status as a status pill (icon, word and tone).
  *
  * @param string $status Status slug.
  */
 function planweb_status_badge( string $status ): string {
-	return '<span class="planweb-status planweb-status--' . esc_attr( $status ) . '">' . esc_html( PLANWEB_STATUSES[ $status ] ?? $status ) . '</span>';
+	return planweb_status_pill( $status, PLANWEB_STATUSES[ $status ] ?? $status );
 }
 
 /** PlanWeb: the Dashboard, Entries or Settings (screens.php), or the Calendar for a month, an edit form or a notice. */
@@ -132,32 +132,20 @@ function planweb_screen() {
 	$error = isset( $_GET['error'] ) ? sanitize_text_field( wp_unslash( $_GET['error'] ) ) : '';
 	// phpcs:enable
 
-	echo '<div class="wrap planweb"><h1 class="wp-heading-inline">' . esc_html__( 'Calendar', 'planweb' ) . '</h1> <a class="page-title-action" href="' . esc_url( planweb_url( array( 'm' => $month ) ) . '#planweb-form' ) . '">' . esc_html__( 'Add entry', 'planweb' ) . '</a><hr class="wp-header-end">';
-	planweb_ui_tab_bar( 'calendar' );
+	planweb_page_open( 'calendar', __( 'Calendar', 'planweb' ) );
+	echo '<p class="planweb-actions">' . planweb_btn( __( 'Add entry', 'planweb' ), 'add', array( 'href' => planweb_url( array( 'm' => $month ) ) . '#planweb-form', 'variant' => 'primary' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$messages = array(
 		'saved'  => __( 'Entry saved.', 'planweb' ),
 		'import' => __( 'Import run.', 'planweb' ),
 		'jobs'   => __( 'Scheduled jobs saved.', 'planweb' ),
 	);
 	if ( isset( $messages[ $done ] ) ) {
-		wp_admin_notice(
-			esc_html( $messages[ $done ] ),
-			array(
-				'type'        => 'success',
-				'dismissible' => true,
-			)
-		);
+		wp_admin_notice( esc_html( $messages[ $done ] ), array( 'type' => 'success' ) ); // becomes a toast
 	}
 	if ( '' !== $error ) {
-		wp_admin_notice(
-			esc_html( $error ),
-			array(
-				'type'        => 'error',
-				'dismissible' => true,
-			)
-		);
+		wp_admin_notice( esc_html( $error ), array( 'type' => 'error' ) );
 	}
-	echo '<p class="description">' . esc_html__( 'Nothing on this calendar is posted to any social network: it is the team\'s plan. Approved and Sent are set by an administrator.', 'planweb' ) . '</p>';
+	echo '<p class="planweb-help">' . esc_html__( 'Nothing on this calendar is posted to any social network: it is the team\'s plan. Approved and Sent are set by an administrator.', 'planweb' ) . '</p>';
 
 	planweb_calendar_filter_form( $month, $week, $f, $line );
 	if ( $line ) {
@@ -168,7 +156,7 @@ function planweb_screen() {
 		planweb_month_grid( $month, $f );
 	}
 
-	echo '<p><a href="' . esc_url( planweb_ui_url( 'entries' ) ) . '">' . esc_html__( 'All entries', 'planweb' ) . '</a></p>';
+	echo '<p class="planweb-actions">' . planweb_btn( __( 'All entries', 'planweb' ), 'list', array( 'href' => planweb_ui_url( 'entries' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	if ( '' !== $error ) {
 		$draft = get_transient( 'planweb_draft_' . get_current_user_id() );
@@ -182,7 +170,7 @@ function planweb_screen() {
 		planweb_import_panel();
 		planweb_jobs_panel();
 	}
-	echo '</div>';
+	planweb_page_close();
 }
 
 /**
@@ -201,22 +189,25 @@ function planweb_month_grid( string $month, array $f = array() ) {
 	foreach ( planweb_calendar_filter( planweb_entries( $month . '-01', sprintf( '%s-%02d', $month, $days ) ), $f ) as $e ) {
 		$by[ $e['date'] ][] = $e;
 	}
-	echo '<p class="planweb-nav"><a class="button" href="' . esc_url( planweb_url( array( 'm' => $prev ) + array_filter( $f ) ) ) . '">‹ ' . esc_html( wp_date( 'F', strtotime( $prev . '-01 12:00:00' ) ) ) . '</a> <strong>' . esc_html( wp_date( 'F Y', $first ) ) . '</strong> <a class="button" href="' . esc_url( planweb_url( array( 'm' => $next ) + array_filter( $f ) ) ) . '">' . esc_html( wp_date( 'F', strtotime( $next . '-01 12:00:00' ) ) ) . ' ›</a> <a class="button" href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ) ) + array_filter( $f ) ) ) . '">' . esc_html__( 'Today', 'planweb' ) . '</a></p>';
-	echo '<div class="planweb-scroll"><table class="widefat fixed planweb-month"><caption class="screen-reader-text">' . esc_html( wp_date( 'F Y', $first ) ) . '</caption><thead><tr>';
+	$keep = array_filter( $f );
+	$pm   = wp_date( 'F', strtotime( $prev . '-01 12:00:00' ) );
+	$nm   = wp_date( 'F', strtotime( $next . '-01 12:00:00' ) );
+	echo '<p class="planweb-nav">' . planweb_btn( $pm, 'chevron-left', array( 'href' => planweb_url( array( 'm' => $prev ) + $keep ), 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: month name. */ __( 'Previous month, %s', 'planweb' ), $pm ) ) ) . '<span>' . esc_html( wp_date( 'F Y', $first ) ) . '</span>' . planweb_btn( $nm, 'chevron-right', array( 'href' => planweb_url( array( 'm' => $next ) + $keep ), 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: month name. */ __( 'Next month, %s', 'planweb' ), $nm ) ) ) . planweb_btn( __( 'Today', 'planweb' ), 'calendar', array( 'href' => planweb_url( array( 'm' => wp_date( 'Y-m' ) ) + $keep ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<table class="widefat fixed planweb-month"><caption class="screen-reader-text">' . esc_html( wp_date( 'F Y', $first ) ) . '</caption><thead><tr>';
 	foreach ( array( __( 'Mon', 'planweb' ), __( 'Tue', 'planweb' ), __( 'Wed', 'planweb' ), __( 'Thu', 'planweb' ), __( 'Fri', 'planweb' ), __( 'Sat', 'planweb' ), __( 'Sun', 'planweb' ) ) as $h ) {
 		echo '<th scope="col">' . esc_html( $h ) . '</th>';
 	}
 	echo '</tr></thead><tbody><tr>';
 	for ( $i = 0; $i < $lead; $i++ ) {
-		echo '<td class="alternate"></td>';
+		echo '<td class="planweb-blank"></td>';
 	}
 	for ( $day = 1; $day <= $days; $day++ ) {
 		$ymd = sprintf( '%s-%02d', $month, $day );
 		if ( 0 === ( $lead + $day - 1 ) % 7 && $day > 1 ) {
 			echo '</tr><tr>';
 		}
-		$class = $ymd === $today ? 'highlight' : ( $ymd < $today ? 'planweb-past' : '' );
-		echo '<td class="' . esc_attr( $class ) . '"' . ( $ymd === $today ? ' aria-current="date"' : '' ) . '><strong>' . (int) $day . '</strong>';
+		$class = $ymd === $today ? 'planweb-today' : ( $ymd < $today ? 'planweb-past' : '' );
+		echo '<td class="' . esc_attr( $class ) . '"' . ( $ymd === $today ? ' aria-current="date"' : '' ) . '><strong class="planweb-daynum">' . (int) $day . ( $ymd === $today ? ' <span class="screen-reader-text">' . esc_html__( '(today)', 'planweb' ) . '</span>' : '' ) . '</strong>';
 		foreach ( $by[ $ymd ] ?? array() as $e ) {
 			$href = planweb_url(
 				array(
@@ -230,9 +221,9 @@ function planweb_month_grid( string $month, array $f = array() ) {
 		echo '</td>';
 	}
 	for ( $i = ( 7 - ( $lead + $days ) % 7 ) % 7; $i > 0; $i-- ) {
-		echo '<td class="alternate"></td>';
+		echo '<td class="planweb-blank"></td>';
 	}
-	echo '</tr></tbody></table></div>';
+	echo '</tr></tbody></table>';
 }
 
 /**
@@ -286,7 +277,7 @@ function planweb_calendar_filter_form( string $month, string $week, array $f, bo
 		'owner'   => PLANWEB_OWNERS,
 		'channel' => PLANWEB_CHANNELS,
 	);
-	echo '<form method="get" class="planweb-filters"><input type="hidden" name="page" value="' . esc_attr( PLANWEB_MENU ) . '">';
+	echo '<form method="get" class="planweb-filters planweb-toolbar"><input type="hidden" name="page" value="' . esc_attr( PLANWEB_MENU ) . '">';
 	echo '<input type="hidden" name="m" value="' . esc_attr( $month ) . '">';
 	if ( '' !== $week && ! $line ) {
 		echo '<input type="hidden" name="w" value="' . esc_attr( $week ) . '">';
@@ -299,9 +290,10 @@ function planweb_calendar_filter_form( string $month, string $week, array $f, bo
 	}
 	echo '<label for="planweb-from">' . esc_html__( 'From', 'planweb' ) . '</label> <input type="date" name="from" id="planweb-from" value="' . esc_attr( $f['from'] ) . '"> ';
 	echo '<label for="planweb-to">' . esc_html__( 'To', 'planweb' ) . '</label> <input type="date" name="to" id="planweb-to" value="' . esc_attr( $f['to'] ) . '"> ';
-	echo '<button class="button">' . esc_html__( 'Filter', 'planweb' ) . '</button> ';
+	echo planweb_submit( __( 'Filter', 'planweb' ), 'filter', '', '' ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( array_filter( $f ) ) {
-		echo '<a href="' . esc_url( planweb_url( array_filter( array( 'm' => $month, 'w' => $line ? '' : $week, 'view' => $line ? 'timeline' : '' ) ) ) ) . '">' . esc_html__( 'Clear filters', 'planweb' ) . '</a> ';
+		/* translators: %d: number of filters in use. */
+		echo planweb_pill( 'info', sprintf( _n( '%d filter active', '%d filters active', count( array_filter( $f ) ), 'planweb' ), count( array_filter( $f ) ) ), 'filter' ) . ' ' . planweb_btn( __( 'Clear filters', 'planweb' ), 'x', array( 'href' => planweb_url( array_filter( array( 'm' => $month, 'w' => $line ? '' : $week, 'view' => $line ? 'timeline' : '' ) ) ) ) ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	$keep  = array_filter( $f );
 	$views = array(
@@ -310,12 +302,14 @@ function planweb_calendar_filter_form( string $month, string $week, array $f, bo
 		'timeline' => array( __( 'Timeline', 'planweb' ), array( 'm' => $month, 'view' => 'timeline' ) ),
 	);
 	$now = $line ? 'timeline' : ( '' !== $week ? 'week' : 'month' );
+	$view_icons = array( 'month' => 'calendar', 'week' => 'list', 'timeline' => 'history' );
+	echo '<span class="planweb-filters__views">';
 	foreach ( $views as $key => $v ) {
 		if ( $key !== $now ) {
-			echo '<a class="button" href="' . esc_url( planweb_url( $v[1] + $keep ) ) . '">' . esc_html( $v[0] ) . '</a> ';
+			echo planweb_btn( $v[0], $view_icons[ $key ], array( 'href' => planweb_url( $v[1] + $keep ) ) ) . ' '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
-	echo '</form>';
+	echo '</span></form>';
 }
 
 /**
@@ -333,12 +327,12 @@ function planweb_timeline_view( array $f ) {
 	$lanes = planweb_timeline_lanes( $all, $r['from'], $r['to'] );
 	$step  = $r['days'] * DAY_IN_SECONDS;
 	$at    = strtotime( $r['from'] . ' 12:00:00 UTC' );
-	$link  = static function ( int $from_ts, string $label ) use ( $r, $rest ) {
-		return '<a class="button" href="' . esc_url( planweb_url( array( 'view' => 'timeline', 'from' => gmdate( 'Y-m-d', $from_ts ), 'to' => gmdate( 'Y-m-d', $from_ts + ( $r['days'] - 1 ) * DAY_IN_SECONDS ) ) + $rest ) ) . '">' . esc_html( $label ) . '</a>';
+	$link  = static function ( int $from_ts, string $label, string $icon ) use ( $r, $rest ) {
+		return planweb_btn( $label, $icon, array( 'href' => planweb_url( array( 'view' => 'timeline', 'from' => gmdate( 'Y-m-d', $from_ts ), 'to' => gmdate( 'Y-m-d', $from_ts + ( $r['days'] - 1 ) * DAY_IN_SECONDS ) ) + $rest ), 'size' => 'sm' ) );
 	};
-	echo '<p class="planweb-nav">' . $link( $at - $step, '‹ ' . __( 'Earlier', 'planweb' ) ) . ' <strong>' . esc_html( planweb_date_label( $r['from'] ) . ' – ' . planweb_date_label( $r['to'] ) ) . '</strong> ' . $link( $at + $step, __( 'Later', 'planweb' ) . ' ›' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $link() escapes.
+	echo '<p class="planweb-nav">' . $link( $at - $step, __( 'Earlier', 'planweb' ), 'chevron-left' ) . '<span>' . esc_html( planweb_date_label( $r['from'] ) . ' – ' . planweb_date_label( $r['to'] ) ) . '</span>' . $link( $at + $step, __( 'Later', 'planweb' ), 'chevron-right' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $link() escapes.
 	if ( ! $lanes ) {
-		echo '<p>' . esc_html__( 'No entries in this range.', 'planweb' ) . '</p>';
+		echo planweb_state( 'empty', __( 'No entries in this range', 'planweb' ), __( 'Change the dates, or clear the filters.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
 	// Axis ticks: a mark each Monday in the range, so the weeks can be counted.
@@ -348,7 +342,7 @@ function planweb_timeline_view( array $f ) {
 		if ( $day < 0 ) {
 			continue;
 		}
-		$ticks .= '<span class="planweb-timeline-tick" style="left:' . esc_attr( (string) round( ( $day / $r['days'] ) * 100, 2 ) ) . '%">' . esc_html( wp_date( 'j M', $t ) ) . '</span>';
+		$ticks .= '<span class="planweb-timeline-tick" style="--planweb-x:' . esc_attr( (string) round( ( $day / $r['days'] ) * 100, 2 ) ) . '">' . esc_html( wp_date( 'j M', $t ) ) . '</span>';
 	}
 	echo '<div class="planweb-timeline"><div class="planweb-timeline-row planweb-timeline-axis"><span class="planweb-timeline-label"></span><div class="planweb-timeline-track" aria-hidden="true">' . $ticks . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built above with esc_attr / esc_html.
 	foreach ( $lanes as $slug => $rows ) {
@@ -356,17 +350,17 @@ function planweb_timeline_view( array $f ) {
 		foreach ( $rows as $e ) {
 			$href  = planweb_url( array( 'm' => substr( $e['date'], 0, 7 ), 'edit' => $e['id'] ) ) . '#planweb-form';
 			$title = planweb_date_label( $e['date'] ) . ': ' . $e['title'];
-			echo '<a class="planweb-timeline-mark planweb-status--' . esc_attr( $e['status'] ) . '" style="left:' . esc_attr( (string) $e['left_pct'] ) . '%" href="' . esc_url( $href ) . '" title="' . esc_attr( $title ) . '"><span class="screen-reader-text">' . esc_html( $title ) . '</span></a>';
+			echo '<a class="planweb-timeline-mark is-' . esc_attr( $e['status'] ) . '" style="--planweb-x:' . esc_attr( (string) $e['left_pct'] ) . '" href="' . esc_url( $href ) . '" title="' . esc_attr( $title ) . '"><span class="screen-reader-text">' . esc_html( $title ) . '</span></a>';
 		}
 		echo '</div></div>';
 	}
 	echo '</div>';
-	echo '<div class="planweb-scroll"><table class="widefat striped planweb-timeline-list"><caption class="screen-reader-text">' . esc_html__( 'Entries in this range', 'planweb' ) . '</caption><tbody>';
+	echo '<table class="widefat striped planweb-timeline-list"><caption class="screen-reader-text">' . esc_html__( 'Entries in this range', 'planweb' ) . '</caption><tbody>';
 	foreach ( $all as $e ) {
 		$href = planweb_url( array( 'm' => substr( $e['date'], 0, 7 ), 'edit' => $e['id'] ) ) . '#planweb-form';
 		echo '<tr><th scope="row">' . esc_html( planweb_date_label( $e['date'] ) . ( '' !== $e['time'] ? ' ' . $e['time'] : '' ) ) . '</th><td>' . planweb_type_badge( $e['type'] ) . ' <a href="' . esc_url( $href ) . '">' . esc_html( $e['title'] ) . '</a> ' . planweb_status_badge( $e['status'] ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the badges escape their parts.
 	}
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
 }
 
 /**
@@ -386,18 +380,18 @@ function planweb_week_view( string $week, array $f ) {
 		$by[ $e['date'] ][] = $e;
 	}
 	$m = substr( $week, 0, 7 );
-	echo '<p class="planweb-nav"><a class="button" href="' . esc_url( planweb_url( array( 'm' => $m, 'w' => $prev ) + array_filter( $f ) ) ) . '">‹ ' . esc_html__( 'Previous week', 'planweb' ) . '</a> <strong>' . esc_html( planweb_date_label( $week ) . ' – ' . planweb_date_label( $end ) ) . '</strong> <a class="button" href="' . esc_url( planweb_url( array( 'm' => $m, 'w' => $next ) + array_filter( $f ) ) ) . '">' . esc_html__( 'Next week', 'planweb' ) . ' ›</a> <a class="button" href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ), 'w' => planweb_week_start( $today ) ) + array_filter( $f ) ) ) . '">' . esc_html__( 'This week', 'planweb' ) . '</a></p>';
-	echo '<div class="planweb-scroll"><table class="widefat striped planweb-week"><caption class="screen-reader-text">' . esc_html( planweb_date_label( $week ) . ' – ' . planweb_date_label( $end ) ) . '</caption><tbody>';
+	echo '<p class="planweb-nav">' . planweb_btn( __( 'Previous week', 'planweb' ), 'chevron-left', array( 'href' => planweb_url( array( 'm' => $m, 'w' => $prev ) + array_filter( $f ) ), 'size' => 'sm' ) ) . '<span>' . esc_html( planweb_date_label( $week ) . ' – ' . planweb_date_label( $end ) ) . '</span>' . planweb_btn( __( 'Next week', 'planweb' ), 'chevron-right', array( 'href' => planweb_url( array( 'm' => $m, 'w' => $next ) + array_filter( $f ) ), 'size' => 'sm' ) ) . planweb_btn( __( 'This week', 'planweb' ), 'calendar', array( 'href' => planweb_url( array( 'm' => wp_date( 'Y-m' ), 'w' => planweb_week_start( $today ) ) + array_filter( $f ) ), 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<table class="widefat striped planweb-week"><caption class="screen-reader-text">' . esc_html( planweb_date_label( $week ) . ' – ' . planweb_date_label( $end ) ) . '</caption><tbody>';
 	for ( $i = 0; $i < 7; $i++ ) {
 		$ymd = gmdate( 'Y-m-d', $start + $i * DAY_IN_SECONDS );
-		echo '<tr' . ( $ymd === $today ? ' class="highlight" aria-current="date"' : '' ) . '><th scope="row">' . esc_html( wp_date( 'D j M', strtotime( $ymd . ' 12:00:00' ) ) ) . '</th><td>';
+		echo '<tr' . ( $ymd === $today ? ' class="planweb-today" aria-current="date"' : '' ) . '><th scope="row">' . esc_html( wp_date( 'D j M', strtotime( $ymd . ' 12:00:00' ) ) ) . '</th><td>';
 		foreach ( $by[ $ymd ] ?? array() as $e ) {
 			$href = planweb_url( array( 'm' => $m, 'w' => $week, 'edit' => $e['id'] ) ) . '#planweb-form';
 			echo '<p class="planweb-item">' . planweb_type_badge( $e['type'] ) . ' <a href="' . esc_url( $href ) . '">' . esc_html( ( '' !== $e['time'] ? $e['time'] . ' ' : '' ) . $e['title'] ) . '</a> ' . planweb_status_badge( $e['status'] ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the badges escape their parts.
 		}
 		echo '</td></tr>';
 	}
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
 }
 
 /**
@@ -426,9 +420,9 @@ function planweb_select( string $name, array $values, string $value, string $non
  * @param string[] $checked Ticked slugs.
  */
 function planweb_channel_boxes( array $checked ): string {
-	$h = '<fieldset id="planweb-channel"><legend class="screen-reader-text">' . esc_html__( 'Channels', 'planweb' ) . '</legend>';
+	$h = '<fieldset id="planweb-channel" class="planweb-channel-boxes"><legend class="screen-reader-text">' . esc_html__( 'Channels', 'planweb' ) . '</legend>';
 	foreach ( PLANWEB_CHANNELS as $slug => $label ) {
-		$h .= '<label class="planweb-channel-box"><input type="checkbox" name="channels[]" value="' . esc_attr( $slug ) . '"' . checked( in_array( $slug, $checked, true ), true, false ) . '> ' . esc_html( $label ) . '</label> ';
+		$h .= '<label class="planweb-channel-box"><input type="checkbox" name="channels[]" value="' . esc_attr( $slug ) . '"' . checked( in_array( $slug, $checked, true ), true, false ) . '> ' . planweb_brand_chip( $slug, $label ) . esc_html( $label ) . '</label>';
 	}
 	return $h . '<input type="hidden" name="channels[]" value=""></fieldset>';
 }
@@ -458,34 +452,25 @@ function planweb_form( $e, string $month ) {
 	if ( ! current_user_can( 'planweb_approve' ) ) {
 		$off = array_merge( $off, PLANWEB_APPROVE_STATUSES );
 	}
-	echo '<h2 id="planweb-form">' . esc_html( $e['id'] ? __( 'Edit entry', 'planweb' ) : __( 'Add an entry', 'planweb' ) ) . '</h2>';
+	echo '<div class="planweb-card">';
+	echo planweb_h( 2, $e['id'] ? __( 'Edit entry', 'planweb' ) : __( 'Add an entry', 'planweb' ), $e['id'] ? 'pen-line' : 'add', 'planweb-form' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_save"><input type="hidden" name="id" value="' . (int) $e['id'] . '"><input type="hidden" name="m" value="' . esc_attr( $month ) . '">';
 	wp_nonce_field( 'planweb_save_' . (int) $e['id'] );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	$rows = array(
-		'date'    => array( __( 'Date', 'planweb' ), '<input type="date" name="date" id="planweb-date" required value="' . esc_attr( $e['date'] ) . '"> <label for="planweb-time" class="screen-reader-text">' . esc_html__( 'Time', 'planweb' ) . '</label><input type="time" name="time" id="planweb-time" value="' . esc_attr( $e['time'] ) . '"> <span class="description">' . esc_html__( 'Time is optional (site time).', 'planweb' ) . '</span>' ),
-		'title'   => array( __( 'Title', 'planweb' ), '<input type="text" name="title" id="planweb-title" class="regular-text" required maxlength="120" value="' . esc_attr( $e['title'] ) . '">' ),
-		'note'    => array( __( 'Note', 'planweb' ), '<textarea name="note" id="planweb-note" rows="3" class="large-text">' . esc_textarea( $e['note'] ) . '</textarea><p class="description">' . esc_html__( 'No email addresses, names or phone numbers.', 'planweb' ) . '</p>' ),
-		'type'    => array( __( 'Type', 'planweb' ), planweb_select( 'type', PLANWEB_TYPES, $e['type'] ) ),
-		'channel' => array( __( 'Channels', 'planweb' ), planweb_channel_boxes( (array) ( $e['channels'] ?? array( $e['channel'] ) ) ) ),
-		'owner'   => array( __( 'Owner', 'planweb' ), planweb_select( 'owner', PLANWEB_OWNERS, $e['owner'], __( '—', 'planweb' ) ) ),
-		'status'  => array( __( 'Status', 'planweb' ), planweb_select( 'status', PLANWEB_STATUSES, $e['status'], '', $off ) ),
-		'repeat'  => array( __( 'Repeat', 'planweb' ), planweb_select( 'repeat', planweb_repeat_labels(), (string) ( $e['repeat'] ?? 'none' ) ) . '<p class="description">' . esc_html__( 'Once the date has passed, PlanWeb makes the next one, a week or a month later, if "Repeats" is switched on under Scheduled jobs in Settings. It is made once and the old entry is left as it is.', 'planweb' ) . '</p>' ),
-		'link'    => array( __( 'Link', 'planweb' ), '<input type="url" name="link" id="planweb-link" class="regular-text" value="' . esc_attr( $e['link'] ) . '"><p class="description">' . esc_html__( 'A page on this site, or an X, LinkedIn, Instagram, Facebook, Threads, Bluesky, Reddit or WhatsApp channel address.', 'planweb' ) . '</p>' ),
-	);
-	foreach ( $rows as $k => $r ) {
-		if ( 'channel' === $k ) { // A group of boxes: its own legend, no single label.
-			echo '<tr><th scope="row">' . esc_html( $r[0] ) . '</th><td>' . $r[1] . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-			continue;
-		}
-		echo '<tr><th scope="row"><label for="planweb-' . esc_attr( $k ) . '">' . esc_html( $r[0] ) . '</label></th><td>' . $r[1] . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
-	}
-	echo '</tbody></table>';
-	submit_button( $e['id'] ? __( 'Save entry', 'planweb' ) : __( 'Add entry', 'planweb' ), 'primary', 'submit', false );
+	$date = '<input type="date" name="date" id="planweb-date" required value="' . esc_attr( $e['date'] ) . '"> <label for="planweb-time" class="screen-reader-text">' . esc_html__( 'Time', 'planweb' ) . '</label><input type="time" name="time" id="planweb-time" value="' . esc_attr( $e['time'] ) . '">';
+	echo planweb_field( 'planweb-date', __( 'Date', 'planweb' ), $date, __( 'Time is optional (site time).', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-title', __( 'Title', 'planweb' ), '<input type="text" name="title" id="planweb-title" required maxlength="120" value="' . esc_attr( $e['title'] ) . '">' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-note', __( 'Note', 'planweb' ), '<textarea name="note" id="planweb-note" rows="3">' . esc_textarea( $e['note'] ) . '</textarea>', __( 'No email addresses, names or phone numbers.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-type', __( 'Type', 'planweb' ), planweb_select( 'type', PLANWEB_TYPES, $e['type'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( '', __( 'Channels', 'planweb' ), planweb_channel_boxes( (array) ( $e['channels'] ?? array( $e['channel'] ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-owner', __( 'Owner', 'planweb' ), planweb_select( 'owner', PLANWEB_OWNERS, $e['owner'], __( '—', 'planweb' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-status', __( 'Status', 'planweb' ), planweb_select( 'status', PLANWEB_STATUSES, $e['status'], '', $off ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-repeat', __( 'Repeat', 'planweb' ), planweb_select( 'repeat', planweb_repeat_labels(), (string) ( $e['repeat'] ?? 'none' ) ), __( 'Once the date has passed, PlanWeb makes the next one, a week or a month later, if "Repeats" is switched on under Scheduled jobs in Settings. It is made once and the old entry is left as it is.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( 'planweb-link', __( 'Link', 'planweb' ), '<input type="url" name="link" id="planweb-link" value="' . esc_attr( $e['link'] ) . '">', __( 'A page on this site, or an X, LinkedIn, Instagram, Facebook, Threads, Bluesky, Reddit or WhatsApp channel address.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="planweb-actions">' . planweb_submit( $e['id'] ? __( 'Save entry', 'planweb' ) : __( 'Add entry', 'planweb' ), 'save', 'primary' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $e['id'] ) {
-		echo ' <a class="button" href="' . esc_url( planweb_url( array( 'm' => $month ) ) ) . '">' . esc_html__( 'Cancel', 'planweb' ) . '</a>';
+		echo planweb_btn( __( 'Cancel', 'planweb' ), 'x', array( 'href' => planweb_url( array( 'm' => $month ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</form>';
+	echo '</p></form></div>';
 }
 
 /**
@@ -606,11 +591,11 @@ function planweb_import_panel() {
 	);
 	foreach ( $v['invalid'] as $bad ) {
 		/* translators: 1: position in the Dates list, 2: the stored value. */
-		echo '<p>' . esc_html( sprintf( __( 'Dates element %1$d is not a date and was not imported: %2$s', 'planweb' ), (int) $bad['index'] + 1, (string) $bad['value'] ) ) . '</p>';
+		echo '<p>' . planweb_pill( 'warning', sprintf( __( 'Dates element %1$d is not a date and was not imported: %2$s', 'planweb' ), (int) $bad['index'] + 1, (string) $bad['value'] ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	$odd = array_filter( $v['lines'], fn( $l ) => 'same' !== $l['state'] );
 	if ( $odd ) {
-		$side  = fn( $x ) => $x ? esc_html( $x['date'] . ' · ' . $x['title'] ) . ( '' !== $x['note'] ? '<br><span class="description">' . esc_html( $x['note'] ) . '</span>' : '' ) : '—';
+		$side  = fn( $x ) => $x ? esc_html( $x['date'] . ' · ' . $x['title'] ) . ( '' !== $x['note'] ? '<br><span class="planweb-hint">' . esc_html( $x['note'] ) . '</span>' : '' ) : '—';
 		$cells = array();
 		foreach ( $odd as $l ) {
 			$cells[] = array(
@@ -643,5 +628,5 @@ function planweb_import_panel() {
 	}
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_import">';
 	wp_nonce_field( 'planweb_import' );
-	echo '<p><button class="button">' . esc_html__( 'Run the import again', 'planweb' ) . '</button> <span class="description">' . esc_html__( 'Adds only dates not imported yet; changes nothing in Dates.', 'planweb' ) . '</span></p></form>';
+	echo '<p class="planweb-actions">' . planweb_submit( __( 'Run the import again', 'planweb' ), 'refresh' ) . '<span class="planweb-hint">' . esc_html__( 'Adds only dates not imported yet; changes nothing in Dates.', 'planweb' ) . '</span></p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }

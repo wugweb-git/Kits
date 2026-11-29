@@ -77,46 +77,81 @@ function rankweb_ui_url( string $screen ): string {
 }
 
 /**
- * RankWeb's working screens (the classic pages under the RankWeb menu) the current user can open, for the Dashboard's
- * Tools card. Read from the menu itself, so a screen of a module switched off is not listed.
+ * The working tools: screen => { label, desc, url }, the ones the current user can open. Read from the menu itself, so a screen
+ * of a module switched off is not listed. They are one tab of the tab bar (Tools) with a row of buttons under it.
  *
- * @return array[] [ { label, desc, url } ].
+ * @return array[] Keyed by screen ('links', 'images', 'csv', 'redirects', 'transport', 'webp').
  */
-function rankweb_ui_tools(): array {
-	$about = array(
-		'rankweb-links'     => __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ),
-		'rankweb-images'    => __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ),
-		'rankweb-csv'       => __( 'Export and import SEO fields as a CSV file.', 'rankweb' ),
-		'rankweb-redirects' => __( 'Redirect imports, exports and the 404 log.', 'rankweb' ),
-		'rankweb-webp'      => __( 'Make WebP copies of the media library images.', 'rankweb' ),
-		'rankweb-transport' => __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ),
+function rankweb_ui_tool_screens(): array {
+	$tools = array(
+		'rankweb-links'     => array( 'links', __( 'Internal links', 'rankweb' ), __( 'The internal-link audit, anchor mix and silos.', 'rankweb' ) ),
+		'rankweb-images'    => array( 'images', __( 'Image SEO', 'rankweb' ), __( 'Find and replace alt text, titles and captions across the media library.', 'rankweb' ) ),
+		'rankweb-csv'       => array( 'csv', __( 'SEO CSV', 'rankweb' ), __( 'Export and import SEO fields as a CSV file.', 'rankweb' ) ),
+		'rankweb-redirects' => array( 'redirects', __( 'Redirect tools', 'rankweb' ), __( 'Redirect imports, exports and the 404 log.', 'rankweb' ) ),
+		'rankweb-transport' => array( 'transport', __( 'Transport', 'rankweb' ), __( 'Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO.', 'rankweb' ) ),
+		'rankweb-webp'      => array( 'webp', __( 'Convert to WebP', 'rankweb' ), __( 'Make WebP copies of the media library images.', 'rankweb' ) ),
 	);
 	$items = (array) ( $GLOBALS['submenu'][ RANKWEB_SEO_MENU ] ?? array() );
-	$tools = array();
-	foreach ( $about as $slug => $desc ) {
+	$out   = array();
+	foreach ( $tools as $slug => $t ) {
 		foreach ( $items as $item ) {
 			if ( ( $item[2] ?? '' ) === $slug && current_user_can( (string) $item[1] ) ) {
-				$tools[] = array(
-					'label' => wp_strip_all_tags( (string) $item[0] ),
-					'desc'  => $desc,
+				$out[ $t[0] ] = array(
+					'label' => $t[1],
+					'desc'  => $t[2],
 					'url'   => add_query_arg( 'page', $slug, admin_url( 'admin.php' ) ),
 				);
 				break;
 			}
 		}
 	}
-	return $tools;
+	return $out;
 }
 
 /**
- * The plugin's tab bar, which More from Kits also shows on its own screen. More from Kits is always
- * last (more-from-kits.php).
+ * The tools as a flat list for the Dashboard card (label, desc, url).
+ *
+ * @return array[] [ { label, desc, url } ].
+ */
+function rankweb_ui_tools(): array {
+	return array_values( rankweb_ui_tool_screens() );
+}
+
+/**
+ * The name of a screen, for the meta line and the browser tab title.
+ *
+ * @param string $screen A screen from rankweb_ui_wanted(), or 'more'.
+ */
+function rankweb_ui_screen_label( string $screen ): string {
+	$tools = rankweb_ui_tool_screens();
+	if ( isset( $tools[ $screen ] ) ) {
+		return $tools[ $screen ]['label'];
+	}
+	return array(
+		'dashboard' => __( 'Dashboard', 'rankweb' ),
+		'insights'  => __( 'Insights', 'rankweb' ),
+		'modules'   => __( 'Modules', 'rankweb' ),
+		'faq'       => __( 'FAQ', 'rankweb' ),
+		'settings'  => __( 'Settings', 'rankweb' ),
+		'more'      => __( 'More from Kits', 'rankweb' ),
+		'links'     => __( 'Internal links', 'rankweb' ),
+		'images'    => __( 'Image SEO', 'rankweb' ),
+		'csv'       => __( 'SEO CSV', 'rankweb' ),
+		'redirects' => __( 'Redirect tools', 'rankweb' ),
+		'transport' => __( 'Transport', 'rankweb' ),
+		'webp'      => __( 'Convert to WebP', 'rankweb' ),
+	)[ $screen ] ?? '';
+}
+
+/**
+ * The plugin's tab bar: Dashboard, Insights, Modules, FAQ, Tools (the tools are its sub-navigation), Settings, then More from Kits
+ * last (more-from-kits.php). One row; the bar scrolls sideways when the window is narrow.
  *
  * @param string $screen The open screen's slug ('' when none of them is open).
  * @return array [ { slug, label, url, current } ].
  */
 function rankweb_ui_tabs( string $screen ): array {
-	$tabs = array(
+	$tabs  = array(
 		array(
 			'slug'    => 'dashboard',
 			'label'   => __( 'Dashboard', 'rankweb' ),
@@ -142,6 +177,16 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'faq' === $screen,
 		),
 	);
+	$tools = function_exists( 'rankweb_ui_tool_screens' ) ? rankweb_ui_tool_screens() : array();
+	if ( $tools ) {
+		$first  = reset( $tools );
+		$tabs[] = array(
+			'slug'    => 'tools',
+			'label'   => __( 'Tools', 'rankweb' ),
+			'url'     => $first['url'],
+			'current' => isset( $tools[ $screen ] ),
+		);
+	}
 	// No Search Insights tab: it is InsightWeb's, with its own menu (owner, 11 Nov 2026).
 	if ( current_user_can( 'manage_options' ) ) {
 		$tabs[] = array(
@@ -151,48 +196,21 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => 'settings' === $screen,
 		);
 	}
-	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs ) : $tabs;
+	return function_exists( 'rankweb_more_tab' ) ? rankweb_more_tab( $tabs, 'more' === $screen ) : $tabs;
 }
 
 /**
  * Draw a screen (rankweb-native-admin.php). The page callbacks call this.
  *
- * @param string $screen 'dashboard', 'insights', 'modules', 'faq' or 'settings'.
+ * @param string $screen 'dashboard', 'insights', 'modules', 'faq', 'settings' or a tool.
  */
 function rankweb_ui_page( string $screen ): void {
-	$title = array(
-		'settings' => __( 'RankWeb settings', 'rankweb' ),
-		'faq'      => __( 'FAQ', 'rankweb' ),
-		'insights' => __( 'RankWeb insights', 'rankweb' ),
-		'modules'  => __( 'RankWeb modules', 'rankweb' ),
-		'links'    => __( 'Internal links', 'rankweb' ),
-		'images'   => __( 'Image SEO', 'rankweb' ),
-		'csv'      => __( 'SEO CSV', 'rankweb' ),
-		'redirects' => __( 'Redirect tools', 'rankweb' ),
-		'transport' => __( 'Transport', 'rankweb' ),
-		'webp'      => __( 'Convert to WebP', 'rankweb' ),
-	)[ $screen ] ?? __( 'RankWeb', 'rankweb' );
-	if ( function_exists( 'rankweb_native_screen' ) ) { 
-		rankweb_native_screen( $screen, $title );
+	$title = rankweb_ui_screen_label( $screen );
+	if ( function_exists( 'rankweb_native_screen' ) ) {
+		rankweb_native_screen( $screen, '' !== $title ? $title : __( 'RankWeb', 'rankweb' ) );
 		return;
 	}
-	echo '<div class="wrap"><h1>' . esc_html( $title ) . '</h1>';
+	echo '<div class="wrap"><h1>' . esc_html__( 'RankWeb', 'rankweb' ) . '</h1>';
 	wp_admin_notice( esc_html__( 'This screen is not available right now.', 'rankweb' ), array( 'type' => 'error' ) );
 	echo '</div>';
 }
-
-// Checkboxes and radios on this plugin's classic admin screens: a label that wraps one is at least 24 x 24 px to hit
-// (WCAG 2.5.8). The input keeps WordPress's look, and a core list table's own check column is left as it is.
-add_action(
-	'admin_enqueue_scripts',
-	function () {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen is open; nothing is saved here.
-		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-		if ( '' === $page || 0 !== strpos( $page, 'rankweb-' ) ) {
-			return;
-		}
-		wp_register_style( 'rankweb-hit-area', false, array(), '1' );
-		wp_enqueue_style( 'rankweb-hit-area' );
-		wp_add_inline_style( 'rankweb-hit-area', '.wrap label:has(> input[type=checkbox]):not(.screen-reader-text),.wrap label:has(> input[type=radio]):not(.screen-reader-text){display:inline-flex;align-items:center;gap:6px;min-height:24px;min-width:24px;padding-block:4px;box-sizing:border-box}.wrap .wp-list-table label:has(> input[type=checkbox]),.wrap .wp-list-table label:has(> input[type=radio]){display:revert;min-height:0;min-width:0;padding-block:0;gap:0}' );
-	}
-);

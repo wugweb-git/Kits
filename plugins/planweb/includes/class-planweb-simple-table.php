@@ -68,7 +68,7 @@ class PlanWeb_Simple_Table extends WP_List_Table {
 		echo '<div>';
 		$this->display_tablenav( 'top' );
 		$this->screen->render_screen_reader_content( 'heading_list' );
-		echo '<div class="planweb-scroll"><table class="wp-list-table ' . esc_attr( implode( ' ', $this->get_table_classes() ) ) . '">';
+		echo '<table class="wp-list-table ' . esc_attr( implode( ' ', $this->get_table_classes() ) ) . '">';
 		$this->print_table_description();
 		echo '<thead><tr>';
 		$this->print_column_headers();
@@ -80,7 +80,7 @@ class PlanWeb_Simple_Table extends WP_List_Table {
 			$this->print_column_headers( false );
 			echo '</tr></tfoot>';
 		}
-		echo '</table></div>';
+		echo '</table>';
 		$this->display_tablenav( 'bottom' );
 		echo '</div>';
 	}
@@ -217,10 +217,6 @@ class PlanWeb_Simple_Table extends WP_List_Table {
 	}
 
 	public function no_items() {
-		if ( null === $this->opts['empty'] ) {
-			parent::no_items();
-			return;
-		}
-		echo esc_html( $this->opts['empty'] );
+		echo planweb_state( 'empty', null === $this->opts['empty'] ? __( 'Nothing here yet', 'planweb' ) : (string) $this->opts['empty'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the state escapes its parts.
 	}
 }

@@ -17,16 +17,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @param string $screen 'dashboard', 'entries' or 'settings'.
  */
 function planweb_page_screen( string $screen ) {
-	echo '<div class="wrap planweb"><h1 class="wp-heading-inline">' . esc_html__( 'PlanWeb', 'planweb' ) . '</h1><hr class="wp-header-end">';
-	planweb_ui_tab_bar( $screen );
+	$labels = array(
+		'dashboard' => __( 'Dashboard', 'planweb' ),
+		'entries'   => __( 'Entries', 'planweb' ),
+		'settings'  => __( 'Settings', 'planweb' ),
+	);
+	planweb_page_open( $screen, $labels[ $screen ] ?? '' );
 
 	if ( 'settings' === $screen ) {
 		planweb_page_settings();
-		echo '</div>';
+		planweb_page_close();
 		return;
 	}
 
-	echo '<p class="description">' . esc_html__( 'Nothing on this calendar is posted to any social network: it is the team\'s plan.', 'planweb' ) . '</p>';
+	echo '<p class="planweb-help">' . esc_html__( 'Nothing on this calendar is posted to any social network: it is the team\'s plan.', 'planweb' ) . '</p>';
 	$today = wp_date( 'Y-m-d' );
 	if ( 'entries' === $screen ) {
 		$from  = wp_date( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
@@ -38,9 +42,9 @@ function planweb_page_screen( string $screen ) {
 		$title = __( 'Coming up (next 60 days)', 'planweb' );
 	}
 	$entries = planweb_entries( $from, $to );
-	echo '<h2>' . esc_html( $title ) . '</h2>';
+	echo planweb_h( 2, $title, 'entries' === $screen ? 'list' : 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( ! $entries ) {
-		echo '<p>' . esc_html__( 'Nothing here yet. Add an entry below.', 'planweb' ) . '</p>';
+		echo planweb_state( 'empty', __( 'Nothing here yet', 'planweb' ), __( 'Add an entry below.', 'planweb' ), planweb_btn( __( 'Add an entry', 'planweb' ), 'add', array( 'href' => '#planweb-form', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
 		$rows = array();
 		foreach ( $entries as $e ) {
@@ -51,10 +55,11 @@ function planweb_page_screen( string $screen ) {
 				)
 			) . '#planweb-form';
 			$rows[] = array(
-				'date'   => esc_html( planweb_date_label( $e['date'] ) . ( '' !== $e['time'] ? ' ' . $e['time'] : '' ) ) . '<br><span class="description">' . esc_html( planweb_when( $e['date'] ) ) . '</span>',
+				'date'   => esc_html( planweb_date_label( $e['date'] ) . ( '' !== $e['time'] ? ' ' . $e['time'] : '' ) ) . '<span class="planweb-when">' . esc_html( planweb_when( $e['date'] ) ) . '</span>',
 				'entry'  => '<a href="' . esc_url( $href ) . '">' . esc_html( $e['title'] ) . '</a>',
 				'type'   => planweb_type_badge( $e['type'] ),
 				'status' => planweb_status_badge( $e['status'] ),
+				'edit'   => planweb_ibtn( 'pen-line', sprintf( /* translators: %s: entry title. */ __( 'Edit %s', 'planweb' ), $e['title'] ), array( 'href' => $href, 'variant' => 'outline', 'size' => 'sm' ) ),
 			);
 		}
 		planweb_simple_table(
@@ -64,6 +69,7 @@ function planweb_page_screen( string $screen ) {
 				'entry'  => __( 'Entry', 'planweb' ),
 				'type'   => __( 'Type', 'planweb' ),
 				'status' => __( 'Status', 'planweb' ),
+				'edit'   => __( 'Edit', 'planweb' ),
 			),
 			$rows,
 			array(
@@ -73,9 +79,9 @@ function planweb_page_screen( string $screen ) {
 			)
 		);
 	}
-	echo '<p><a class="button" href="' . esc_url( planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) . '">' . esc_html__( 'Open the month calendar', 'planweb' ) . '</a></p>';
+	echo '<p class="planweb-actions">' . planweb_btn( __( 'Open the month calendar', 'planweb' ), 'calendar', array( 'href' => planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	planweb_form( null, wp_date( 'Y-m' ) ); // Nonce, capability check and escaping are in the form and its admin-post handler.
-	echo '</div>';
+	planweb_page_close();
 }
 
 /** Settings: the calendar feed key (administrators) and the scheduled jobs. */
@@ -98,41 +104,42 @@ function planweb_page_settings() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	echo '<h2 id="planweb-feed">' . esc_html__( 'Calendar feed', 'planweb' ) . '</h2>';
-	echo '<p>' . esc_html__( 'A read-only feed for Google Calendar, Apple Calendar or Outlook, with date, time, title, type, channels, status and link, never the note. Anyone with the address can read it, so keep it private. Nothing comes back from the calendar app and nothing is posted.', 'planweb' ) . '</p>';
+	echo planweb_h( 2, __( 'Calendar feed', 'planweb' ), 'rss', 'planweb-feed' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="planweb-help">' . esc_html__( 'A read-only feed for Google Calendar, Apple Calendar or Outlook, with date, time, title, type, channels, status and link, never the note. Anyone with the address can read it, so keep it private. Nothing comes back from the calendar app and nothing is posted.', 'planweb' ) . '</p>';
 	$payload = planweb_feed_payload();
+	echo '<div class="planweb-card">';
 	if ( $payload['on'] ) {
-		echo '<div class="planweb-scroll"><table class="widefat striped" role="presentation"><tbody>';
+		echo '<p>' . planweb_pill( 'success', __( 'Feed on', 'planweb' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		foreach ( $payload['urls'] as $u ) {
 			$id = 'planweb-feed-' . sanitize_key( substr( md5( $u['url'] ), 0, 8 ) );
-			echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $u['label'] ) . '</label></th><td><input type="text" readonly class="large-text code" id="' . esc_attr( $id ) . '" value="' . esc_attr( $u['url'] ) . '"></td></tr>';
+			$in = '<input type="text" readonly class="planweb-feed-url" id="' . esc_attr( $id ) . '" value="' . esc_attr( $u['url'] ) . '"> ' . planweb_ibtn( 'duplicate', sprintf( /* translators: %s: the feed's name. */ __( 'Copy the address of %s', 'planweb' ), $u['label'] ), array( 'attrs' => ' data-planweb-copy="' . esc_attr( $u['url'] ) . '"', 'variant' => 'outline' ) );
+			echo planweb_field( $id, (string) $u['label'], $in ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		echo '</tbody></table></div>';
 	} else {
-		echo '<p>' . esc_html__( 'The feed is off: there is no key.', 'planweb' ) . '</p>';
+		echo planweb_state( 'disconnected', __( 'The feed is off', 'planweb' ), __( 'There is no key, so no calendar can subscribe.', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="planweb_feed_key">';
 	wp_nonce_field( 'planweb_feed_key' );
-	echo '<p><button class="button" name="feed" value="new">' . esc_html( $payload['on'] ? __( 'Make a new key', 'planweb' ) : __( 'Turn the feed on', 'planweb' ) ) . '</button>';
+	echo '<p class="planweb-actions">' . planweb_btn( $payload['on'] ? __( 'Make a new key', 'planweb' ) : __( 'Turn the feed on', 'planweb' ), $payload['on'] ? 'key' : 'power', array( 'type' => 'submit', 'name' => 'feed', 'value' => 'new', 'variant' => $payload['on'] ? '' : 'primary', 'attrs' => $payload['on'] ? ' data-planweb-confirm="' . esc_attr__( 'Make a new key? The old feed address stops working.', 'planweb' ) . '"' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $payload['on'] ) {
-		echo ' <button class="button" name="feed" value="off">' . esc_html__( 'Turn the feed off', 'planweb' ) . '</button>';
+		echo planweb_btn( __( 'Turn the feed off', 'planweb' ), 'power', array( 'type' => 'submit', 'name' => 'feed', 'value' => 'off', 'variant' => 'danger', 'attrs' => ' data-planweb-confirm="' . esc_attr__( 'Turn the feed off? Calendars subscribed to it stop updating.', 'planweb' ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</p></form>';
+	echo '</p></form></div>';
 	planweb_jobs_panel( false, 'settings' );
 	planweb_page_options();
+	planweb_logos_section();
 }
 
 /** The two switches: the site schedule and "Delete this plugin's data" (core's options screen saves them). */
 function planweb_page_options() {
-	echo '<h2 id="planweb-options">' . esc_html__( 'Site schedule and data', 'planweb' ) . '</h2>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
+	echo planweb_h( 2, __( 'Site schedule and data', 'planweb' ), 'database', 'planweb-options' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '"><div class="planweb-card">';
 	settings_fields( 'planweb' );
-	echo '<table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row">' . esc_html__( 'Site schedule', 'planweb' ) . '</th><td><input type="hidden" name="planweb_site_on" value=""><label><input type="checkbox" name="planweb_site_on" value="1"' . checked( planweb_site_on(), true, false ) . '> ' . esc_html__( 'Show published, scheduled and missed posts and FluentCRM newsletters beside the entries (read only; nothing is copied).', 'planweb' ) . '</label></td></tr>';
-	echo '<tr><th scope="row">' . esc_html__( 'Delete this plugin\'s data', 'planweb' ) . '</th><td><input type="hidden" name="planweb_delete_data_on_uninstall" value="0"><label><input type="checkbox" name="planweb_delete_data_on_uninstall" value="1"' . checked( planweb_delete_data_on(), true, false ) . '> ' . esc_html__( 'Delete PlanWeb\'s own settings when the plugin is deleted. Off: everything stays in the database.', 'planweb' ) . '</label></td></tr>';
-	echo '</tbody></table>';
-	submit_button();
-	echo '</form>';
+	$site = '<input type="hidden" name="planweb_site_on" value=""><label class="planweb-check"><input type="checkbox" name="planweb_site_on" value="1"' . checked( planweb_site_on(), true, false ) . '> ' . esc_html__( 'Show published, scheduled and missed posts and FluentCRM newsletters beside the entries (read only; nothing is copied).', 'planweb' ) . '</label>';
+	$del  = '<input type="hidden" name="planweb_delete_data_on_uninstall" value="0"><label class="planweb-check"><input type="checkbox" name="planweb_delete_data_on_uninstall" value="1"' . checked( planweb_delete_data_on(), true, false ) . '> ' . esc_html__( 'Delete PlanWeb\'s own settings when the plugin is deleted. Off: everything stays in the database.', 'planweb' ) . '</label>';
+	echo planweb_field( '', __( 'Site schedule', 'planweb' ), $site ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo planweb_field( '', __( 'Delete this plugin\'s data', 'planweb' ), $del ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="planweb-actions">' . planweb_submit( __( 'Save changes', 'planweb' ), 'save', 'primary' ) . '</p></div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 add_action(
