@@ -81,6 +81,9 @@ add_action(
 					'attributes'           => $b[2],
 					'uses_context'         => array( 'postId', 'postType', 'queryId' ),
 					'render_callback'      => function ( $attrs, $content, $block ) use ( $b ) {
+						if ( ! is_callable( $b[1] ) ) { // its function is in a file that loads with Kits Core
+							return '';
+						}
 						return (string) call_user_func( $b[1], $attrs, (int) ( $block->context['postId'] ?? get_the_ID() ), $block );
 					},
 					'editor_script_handles' => array( 'aw-hub-blocks' ),
