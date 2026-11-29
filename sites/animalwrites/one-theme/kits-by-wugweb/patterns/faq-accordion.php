@@ -3,9 +3,9 @@
  * Title: FAQ: accordion
  * Slug: kits-by-wugweb/faq-accordion
  * Categories: kits-components
- * Description: A heading and an Accordion block of questions and answers. Edit the items in the block settings, one per line as Question | Answer.
- * Keywords: faq, accordion, questions, toggle
- * Viewport Width: 800
+ * Description: Questions and answers in the core Accordion block. Click a question in the editor to edit it; add items with the + inside the accordion.
+ * Keywords: faq, accordion, questions
+ * Viewport Width: 1000
  *
  * @package kits-by-wugweb
  */
@@ -18,5 +18,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 <h2 class="wp-block-heading">Frequently asked questions</h2>
 <!-- /wp:heading -->
 
-<!-- wp:kits/accordion {"openFirst":true,"items":"What should I do if I find an injured animal? | Keep it calm and safe, then call a local rescue or the 1962 mobile vet.\nHow do I report cruelty? | Call the Animal Welfare Board of India on 0129-2555700 or the police on 112 in an emergency.\nHow do I list my organisation? | Use the Claim your listing page."} /--></div>
+<!-- wp:accordion {"className":"is-style-kits-faq"} -->
+<div class="wp-block-accordion is-style-kits-faq"><!-- wp:accordion-item {"openByDefault":true} -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">How can I help an injured animal?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Keep it calm and safe, and call 1962 or a local rescue.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item -->
+
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">Who do I call about cruelty?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>The Animal Welfare Board of India on 0129-2555700, or 112 in an emergency.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item -->
+
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item"><!-- wp:accordion-heading -->
+<h3 class="wp-block-accordion-heading"><button class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">How do I list my organisation?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+
+<!-- wp:accordion-panel -->
+<div role="region" class="wp-block-accordion-panel"><!-- wp:paragraph -->
+<p>Use the Claim your listing page.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:accordion-panel --></div>
+<!-- /wp:accordion-item --></div>
+<!-- /wp:accordion --></div>
 <!-- /wp:group -->

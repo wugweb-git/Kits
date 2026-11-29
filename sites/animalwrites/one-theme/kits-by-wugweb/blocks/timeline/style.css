@@ -1,5 +1,0 @@
-.kits-timeline{list-style:none;margin:0;padding:0 0 0 1.5rem;border-left:3px solid var(--wp--preset--color--primary,#FFBE1A)}
-.kits-timeline li{position:relative;padding:0 0 1.25rem 1rem;display:flex;flex-direction:column}
-.kits-timeline li::before{content:"";position:absolute;left:calc(-1.5rem - 8px);top:.3rem;width:13px;height:13px;border-radius:50%;background:var(--wp--preset--color--primary,#FFBE1A)}
-.kits-timeline__date{font-weight:700}
-@media (min-width:782px){.kits-timeline li{flex-direction:row;gap:1rem}.kits-timeline__date{min-width:9rem}}

@@ -45,8 +45,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:query-pagination -->
 
 <!-- wp:query-no-results -->
-<!-- wp:html -->
-<div class="kit-empty"><p>No organisations match. Try another district, or clear the filters.</p><p><a class="kit-btn kit-btn--secondary" href="/directory/">Clear filters</a></p></div>
-<!-- /wp:html -->
+<!-- wp:group {"className":"kit-empty","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-empty">
+<!-- wp:paragraph -->
+<p>No organisations match. Try another district, or clear the filters.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-outline kit-btn kit-btn--secondary"} -->
+<div class="wp-block-button is-style-outline kit-btn kit-btn--secondary"><a class="wp-block-button__link wp-element-button" href="/directory/">Clear filters</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons -->
+</div>
+<!-- /wp:group -->
 <!-- /wp:query-no-results --></div>
 <!-- /wp:query -->

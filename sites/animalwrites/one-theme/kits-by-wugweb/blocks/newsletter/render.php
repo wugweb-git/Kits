@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$a = wp_parse_args( $attributes, array( 'heading' => '', 'line' => '', 'form' => '[aw_newsletter]' ) );
+$a = wp_parse_args( $attributes, array( 'heading' => '', 'line' => '' ) );
 ?>
 <section <?php echo get_block_wrapper_attributes( array( 'class' => 'kit-nl-band-inner kits-newsletter', 'id' => 'newsletter' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?> aria-labelledby="kits-nl-head">
 	<div class="kit-nl-band-text">
@@ -19,5 +19,5 @@ $a = wp_parse_args( $attributes, array( 'heading' => '', 'line' => '', 'form' =>
 		<h2 class="kit-nl-band-head" id="kits-nl-head"><?php echo esc_html( $a['heading'] ); ?></h2>
 		<p class="kit-nl-band-line"><?php echo esc_html( $a['line'] ); ?></p>
 	</div>
-	<div class="kit-nl-band-form kit-ico--mail"><?php echo do_shortcode( wp_kses_post( $a['form'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
+	<div class="kit-nl-band-form kit-ico--mail"><?php echo kits_render_plugin_block( 'mailweb/newsletter', array(), 'kits-newsletter__form' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 </section>

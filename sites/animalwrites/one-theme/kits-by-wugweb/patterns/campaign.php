@@ -14,9 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 ?>
 <!-- wp:group {"align":"full","className":"aw-camp-hero","style":{"spacing":{"padding":{"top":"var:preset|spacing|60","bottom":"var:preset|spacing|60"}}},"backgroundColor":"surface","layout":{"type":"constrained","contentSize":"900px"}} -->
-<div class="wp-block-group alignfull aw-camp-hero has-surface-background-color has-background" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:shortcode -->
-[aw_countdown date="2026-11-29" label="Posting day"]
-<!-- /wp:shortcode -->
+<div class="wp-block-group alignfull aw-camp-hero has-surface-background-color has-background" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)"><!-- wp:kits/countdown {"date":"2026-11-29","label":"days to Posting day","pastLabel":"Posting day has passed"} /-->
 
 <!-- wp:paragraph {"fontSize":"large"} -->
 <p class="has-large-font-size">Say in one or two sentences what this campaign asks for, and who it is addressed to.</p>

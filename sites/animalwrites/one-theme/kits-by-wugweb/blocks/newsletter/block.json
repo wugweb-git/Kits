@@ -4,7 +4,7 @@
 	"name": "kits/newsletter",
 	"title": "Newsletter sign-up",
 	"category": "kits-cards",
-	"description": "The newsletter band: icon, heading, one line and the sign-up form. The form is the [aw_newsletter] shortcode unless you change it.",
+	"description": "The newsletter band: icon, heading, one line and the sign-up form. The form is the MailWeb sign-up when that plugin is active.",
 	"keywords": [
 		"newsletter",
 		"subscribe",
@@ -20,11 +20,7 @@
 		},
 		"line": {
 			"type": "string",
-			"default": "News, important developments and practical guides — no spam."
-		},
-		"form": {
-			"type": "string",
-			"default": "[aw_newsletter]"
+			"default": "News, important developments and practical guides \u2014 no spam."
 		}
 	},
 	"usesContext": [],

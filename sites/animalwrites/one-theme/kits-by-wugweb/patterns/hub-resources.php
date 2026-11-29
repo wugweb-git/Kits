@@ -39,8 +39,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:query-pagination -->
 
 <!-- wp:query-no-results -->
-<!-- wp:html -->
-<div class="kit-empty"><p>No guides match this filter yet.</p></div>
-<!-- /wp:html -->
+<!-- wp:group {"className":"kit-empty","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-empty">
+<!-- wp:paragraph -->
+<p>No guides match this filter yet.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
 <!-- /wp:query-no-results --></div>
 <!-- /wp:query -->

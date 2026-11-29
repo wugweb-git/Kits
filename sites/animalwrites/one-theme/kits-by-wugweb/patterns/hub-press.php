@@ -35,8 +35,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 <!-- /wp:post-template -->
 
 <!-- wp:query-no-results -->
-<!-- wp:html -->
-<div class="kit-empty"><p><strong>No coverage yet.</strong></p><p>Written about Animal Writes? <a href="/contact/?about=general">Send us the link.</a></p></div>
-<!-- /wp:html -->
+<!-- wp:group {"className":"kit-empty","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-empty">
+<!-- wp:paragraph -->
+<p><strong>No coverage yet.</strong></p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Written about Animal Writes? <a href="/contact/?about=general">Send us the link.</a></p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
 <!-- /wp:query-no-results --></div>
 <!-- /wp:query -->

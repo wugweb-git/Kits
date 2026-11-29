@@ -18,7 +18,65 @@ if ( ! function_exists( 'kits_profiles_exist' ) || ! kits_profiles_exist() ) {
 }
 ?>
 <!-- wp:group {"tagName":"section","metadata":{"name":"People and the law"},"align":"full","className":"is-style-kits-section kit-section kit-ed-people","layout":{"type":"constrained","contentSize":"1200px"}} -->
-<section class="wp-block-group alignfull is-style-kits-section kit-section kit-ed-people"><!-- wp:html -->
-<?php echo kits_people_bento_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup built and escaped in includes/profile.php ?>
-<!-- /wp:html --></section>
+<section class="wp-block-group alignfull is-style-kits-section kit-section kit-ed-people"><!-- wp:columns {"className":"kit-people-bento"} -->
+<div class="wp-block-columns kit-people-bento"><!-- wp:column {"width":"40%"} -->
+<div class="wp-block-column" style="flex-basis:40%"><!-- wp:query {"queryId":41,"query":{"perPage":1,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","inherit":false,"taxQuery":{"post_tag":[<?php $t = get_term_by( 'slug', 'profile', 'post_tag' ); echo (int) ( $t ? $t->term_id : 0 ); ?>]}}} -->
+<div class="wp-block-query"><!-- wp:post-template -->
+<!-- wp:paragraph {"className":"kit-pb-label"} -->
+<p class="kit-pb-label">People who make a difference</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:post-featured-image {"isLink":true,"aspectRatio":"4/3"} /-->
+
+<!-- wp:post-title {"level":3,"isLink":true} /-->
+
+<!-- wp:post-excerpt {"excerptLength":20} /-->
+<!-- /wp:post-template --></div>
+<!-- /wp:query --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"width":"60%"} -->
+<div class="wp-block-column" style="flex-basis:60%"><!-- wp:group {"className":"kit-pb-tiles","layout":{"type":"grid","columnCount":2}} -->
+<div class="wp-block-group kit-pb-tiles"><!-- wp:group {"className":"kit-pb kit-pb--ink","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--ink"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/library/?tag=act,rule">Acts and Rules</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The law in full, from the official text.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"kit-pb kit-pb--white","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--white"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/library/?tag=judgment">Court orders and judgments</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>What the courts have ordered, summarised.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"kit-pb kit-pb--white","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--white"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/library/?tag=circular">Circulars and notices</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>From the Animal Welfare Board and government departments.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
+
+<!-- wp:group {"className":"kit-pb kit-pb--grey","layout":{"type":"default"}} -->
+<div class="wp-block-group kit-pb kit-pb--grey"><!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading"><a href="/library/?tag=template">Letters and templates</a></h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Letters you can send today.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group --></div>
+<!-- /wp:group --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></section>
 <!-- /wp:group -->

@@ -405,3 +405,50 @@ function kits_hide_plugin_blocks( $args, $name ) {
 	return $args;
 }
 add_filter( 'register_block_type_args', 'kits_hide_plugin_blocks', 20, 2 );
+
+/**
+ * FAQ structured data from a core Accordion: an Accordion with the class "kits-faq-schema" gets FAQPage data built from
+ * its items (the heading is the question, the panel the answer), so the questions are plain blocks in the editor.
+ *
+ * @param string $html  Rendered accordion.
+ * @param array  $block Parsed block.
+ * @return string
+ */
+function kits_accordion_faq_schema( $html, $block ) {
+	if ( false === strpos( (string) ( $block['attrs']['className'] ?? '' ), 'kits-faq-schema' ) ) {
+		return $html;
+	}
+	$q = array();
+	foreach ( (array) $block['innerBlocks'] as $item ) {
+		$title  = '';
+		$answer = '';
+		foreach ( (array) $item['innerBlocks'] as $part ) {
+			if ( 'core/accordion-heading' === $part['blockName'] ) {
+				$title = trim( wp_strip_all_tags( (string) ( $part['attrs']['title'] ?? $part['innerHTML'] ) ) );
+			} elseif ( 'core/accordion-panel' === $part['blockName'] ) {
+				$answer = trim( wp_strip_all_tags( render_block( $part ) ) );
+			}
+		}
+		if ( $title && $answer ) {
+			$q[] = array( '@type' => 'Question', 'name' => $title, 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $answer ) );
+		}
+	}
+	if ( ! $q ) {
+		return $html;
+	}
+	return $html . '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $q ), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . '</script>';
+}
+add_filter( 'render_block_core/accordion', 'kits_accordion_faq_schema', 10, 2 );
+
+/** A "kits-faq" look for the core Accordion. */
+function kits_accordion_styles() {
+	register_block_style(
+		'core/accordion',
+		array(
+			'name'         => 'kits-faq',
+			'label'        => __( 'FAQ', 'kits-by-wugweb' ),
+			'inline_style' => '.wp-block-accordion.is-style-kits-faq .wp-block-accordion-item{border-bottom:1px solid currentColor}.wp-block-accordion.is-style-kits-faq .wp-block-accordion-heading__toggle{padding:1rem 0;font-weight:600}',
+		)
+	);
+}
+add_action( 'init', 'kits_accordion_styles' );

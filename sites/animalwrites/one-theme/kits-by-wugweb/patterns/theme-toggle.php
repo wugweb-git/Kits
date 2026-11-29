@@ -16,10 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <!-- wp:group {"className":"kit-theme-toggle-wrap","layout":{"type":"flex","flexWrap":"nowrap"}} -->
 <div class="wp-block-group kit-theme-toggle-wrap">
-<!-- wp:html -->
-<button type="button" class="kit-theme-toggle" data-kit-theme-toggle aria-label="<?php esc_attr_e( 'Toggle dark/light theme', 'kits-by-wugweb' ); ?>" aria-pressed="false" style="background:none;border:none;color:inherit;cursor:pointer;padding:6px 8px;display:inline-flex;align-items:center;min-height:36px;font-size:16px;">
-<span class="kit-ico kit-ico--theme" aria-hidden="true">◐</span>
-</button>
-<!-- /wp:html -->
+<!-- wp:buttons -->
+<div class="wp-block-buttons"><!-- wp:button {"className":"kit-theme-toggle is-style-fill"} -->
+<div class="wp-block-button kit-theme-toggle"><a class="wp-block-button__link wp-element-button" href="#theme" role="button" aria-pressed="false" aria-label="Toggle dark or light theme">◐</a></div>
+<!-- /wp:button --></div>
+<!-- /wp:buttons -->
 </div>
 <!-- /wp:group -->
