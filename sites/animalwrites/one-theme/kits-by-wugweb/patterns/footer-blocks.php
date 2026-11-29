@@ -135,10 +135,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <!-- wp:list-item -->
 <li><a href="/press-coverage/">Media &amp; PR</a></li>
-<!-- /wp:list-item -->
-
-<!-- wp:list-item -->
-<li><a href="/disclaimer/">Disclaimer</a></li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list --></div>
 <!-- /wp:group --></details>
