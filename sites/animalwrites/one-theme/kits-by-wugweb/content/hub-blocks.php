@@ -762,6 +762,11 @@ add_filter(
 		if ( '' === trim( $html ) ) {
 			$logo = 'aw_press' === get_post_type( $id ) ? (int) get_post_meta( $id, 'aw_press_logo', true ) : 0;
 			$src  = $logo ? (string) wp_get_attachment_image_url( $logo, 'medium' ) : $fall;
+			if ( ! $logo && $id && 'aw_news' === get_post_type( $id ) ) { // a news story with no picture: the News row's coloured placeholder tile (owner, 29 Nov 2026)
+				$tile = '<span class="kit-card-media-tile" aria-hidden="true"></span>';
+				$tile = ! empty( $block['attrs']['isLink'] ) ? '<a href="' . esc_url( get_permalink( $id ) ) . '" tabindex="-1" aria-hidden="true">' . $tile . '</a>' : $tile;
+				return '<figure class="wp-block-post-featured-image kit-card-media is-placeholder ' . esc_attr( (string) $block['attrs']['className'] ) . '">' . $tile . '</figure>';
+			}
 			if ( '' === $src ) {
 				return '';
 			}
