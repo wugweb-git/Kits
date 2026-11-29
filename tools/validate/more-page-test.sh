@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 python3 tools/build/gen-more-page.py --check
-for slug in directoryweb rankweb insightweb sourceweb mailweb planweb kits-core; do
+for slug in directoryweb rankweb insightweb sourceweb mailweb planweb; do
   php "plugins/$slug/tests/more-from-kits-test.php"
 done
 for slug in directoryweb rankweb insightweb sourceweb mailweb planweb; do

@@ -8,14 +8,15 @@
  * Usage: php plugins/directoryweb/tests/tab-strip-test.php
  */
 $root   = dirname( __DIR__ );
-$strip  = (string) file_get_contents( $root . '/includes/more-from-kits.php' );
+$strip  = (string) file_get_contents( $root . '/includes/directoryweb-components.php' );
 $claims = (string) file_get_contents( $root . '/includes/claims-review.php' );
 $ui     = (string) file_get_contents( $root . '/includes/directoryweb-ui.php' );
 $intros = (string) file_get_contents( $root . '/includes/place-intros.php' );
 $fails  = 0; $count = 0;
 function check( $ok, $label ) { global $fails, $count; ++$count; if ( ! $ok ) { ++$fails; echo "FAIL: $label\n"; } }
 
-check( false !== strpos( $strip, "DIRECTORYWEB_PAGE !== \$parent_file" ), 'the strip is keyed on the DirectoryWeb parent menu' );
+check( false !== strpos( $strip, 'function directoryweb_current_screen' ) && false !== strpos( $strip, 'DIRECTORYWEB_PAGE          =>' ), 'the header is keyed on the DirectoryWeb page slugs' );
+check( (bool) preg_match( "/'in_admin_header',\\s*function \\(\\) \\{\\s*\\\$screen = directoryweb_current_screen\\(\\);.*?directoryweb_print_head\\( \\\$screen \\);.*?\\},\\s*5\\s*\\);/s", $ui ), 'one header is printed per DirectoryWeb screen at priority 5' );
 // Every screen but Claims is a submenu of DIRECTORYWEB_PAGE.
 foreach ( array( 'DIRECTORYWEB_PAGE, __( \'DirectoryWeb\'', 'DIRECTORYWEB_LISTINGS_PAGE', 'DIRECTORYWEB_SETTINGS_PAGE', "'directoryweb-types'", "'directoryweb-schema'", "'directoryweb-forms'", "'directoryweb-transfer'" ) as $needle ) {
 	check( false !== strpos( $ui, $needle ), "registered under the DirectoryWeb menu: $needle" );

@@ -159,6 +159,7 @@ function sourceweb_tab_icon( string $key ): string {
 		'enrichment' => 'sparkles',
 		'sources'    => 'rss',
 		'keywords'   => 'search',
+		'setup'      => 'server',
 		'rules'      => 'checklist',
 		'ai'         => 'cpu',
 		'places'     => 'map-pin',

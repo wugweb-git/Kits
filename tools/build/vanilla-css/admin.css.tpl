@@ -56,7 +56,7 @@ body.pw-ui {
 	--@P@section-space: var(--@P@space-6); --@P@page-pad: var(--@P@space-4);
 	--@P@h-control: 36px; --@P@h-control-sm: 32px; --@P@h-control-lg: 44px; --@P@h-row: 44px; --@P@h-row-dense: 36px;
 	--@P@bw: 1px; --@P@nudge: .15em; --@P@space-half: 2px; --@P@bw-bar: 4px;
-	--@P@w-page: 1280px; --@P@w-label: 220px; --@P@w-prose: 70ch; --@P@w-field-s: 6rem; --@P@w-field-m: 20rem;
+	--@P@w-row-status: 11rem; --@P@w-row-actions: 20rem; --@P@w-page: 1280px; --@P@w-label: 220px; --@P@w-prose: 70ch; --@P@w-field-s: 6rem; --@P@w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--@P@success-bg: @SUCCESS_BG@; --@P@success-border: @SUCCESS_BORDER@; --@P@success-text: @SUCCESS_INK@; --@P@success-icon: @SUCCESS_ICON@;
 	--@P@error-bg: @ERROR_BG@; --@P@error-border: @ERROR_BORDER@; --@P@error-text: @ERROR_INK@; --@P@error-icon: @ERROR_ICON@;
@@ -176,7 +176,7 @@ body.pw-ui .@P@toolbar .search-box input[type="search"] { width: 16rem; max-widt
 body.pw-ui .@P@table-wrap tfoot { display: none; }
 body.pw-ui .@P@toolbar select { min-width: 4.75rem; }
 body.pw-ui .@P@toolbar__per { display: inline-flex; align-items: center; gap: var(--@P@gap-tight); font: var(--@P@text-meta); color: var(--@P@text-muted); }
-body.pw-ui .@P@toolbar__count { margin-left: auto; font: var(--@P@text-meta); color: var(--@P@text-muted); }
+body.pw-ui .@P@toolbar__count { font: var(--@P@text-meta); color: var(--@P@text-muted); }
 body.pw-ui .@P@hint { font: var(--@P@text-meta); color: var(--@P@text-muted); }
 body.pw-ui .@P@card:has(> .@P@field) { padding: var(--@P@gap) var(--@P@space-5); margin-bottom: var(--@P@section-space); }
 body.pw-ui .@P@field__body { display: flex; flex-direction: column; gap: var(--@P@gap-icon); min-width: 0; }
@@ -394,6 +394,31 @@ body.pw-ui .@P@row__actions form { display: inline-flex; margin: 0; }
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table th::before { content: none !important; display: none !important; } body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--@P@pad-cell-y) var(--@P@pad-cell-x) !important; } }
 @media (max-width: 600px) { body.pw-ui .@P@row__actions .@P@btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+body.pw-ui .@P@subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--@P@gap-tight); margin: 0 0 var(--@P@section-space); }
+body.pw-ui .@P@subnav .@P@btn[aria-current="page"] { background: var(--@P@accent); border-color: var(--@P@accent); color: var(--@P@accent-text); }
+body.pw-ui .@P@subnav .@P@btn[aria-current="page"]:hover { background: var(--@P@accent-hover); border-color: var(--@P@accent-hover); color: var(--@P@accent-text); }
+/* Every table cell and caption reads from the left. */
+body.pw-ui th, body.pw-ui caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+body.pw-ui .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--@P@h-control-sm); margin: 0; padding: 0 var(--@P@gap); top: 0; border: var(--@P@bw) solid var(--@P@border-strong); border-radius: var(--@P@radius-btn); background: var(--@P@surface); color: var(--@P@text); font: var(--@P@text-button); text-decoration: none; }
+body.pw-ui .wrap .page-title-action:hover { border-color: var(--@P@text); background: var(--@P@surface-soft); color: var(--@P@text); }
+body.pw-ui .wrap .page-title-action:focus-visible { outline: 2px solid var(--@P@focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	body.pw-ui .wp-list-table thead { display: table-header-group; }
+	body.pw-ui .wp-list-table tbody { display: table-row-group; }
+	body.pw-ui .wp-list-table tr { display: table-row; }
+	body.pw-ui .wp-list-table tr[hidden] { display: none; }
+	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
+	body.pw-ui .wp-list-table td .@P@btn, body.pw-ui .wp-list-table td .@P@status { white-space: nowrap; }
+	body.pw-ui .@P@table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	body.pw-ui .@P@row { grid-template-columns: 2rem minmax(0, 1fr) var(--@P@w-row-status) var(--@P@w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 body.pw-ui .@P@setting { display: grid; gap: var(--@P@gap-tight); padding: var(--@P@gap-loose) var(--@P@space-5); margin: 0 0 var(--@P@section-space); background: var(--@P@surface); border: var(--@P@bw) solid var(--@P@border); border-radius: var(--@P@radius-card); }

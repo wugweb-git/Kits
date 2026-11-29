@@ -47,13 +47,6 @@ body.pw-ui table.widefat td { font: var(--mailweb-text-body); font-variant-numer
 body.pw-ui .mailweb-dns-value { display: block; width: 100%; font: var(--mailweb-text-code); word-break: break-all; user-select: all; }
 body.pw-ui .mailweb-note { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 body.pw-ui .mailweb-name { font: var(--mailweb-text-label-strong); }
-@media (max-width: 782px) {
-	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; white-space: nowrap; width: auto; }
-	body.pw-ui .wp-list-table thead { display: table-header-group; }
-	body.pw-ui .wp-list-table tbody { display: table-row-group; }
-	body.pw-ui .wp-list-table tr { display: table-row; }
-	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
-}
 
 /* Logos: the controls sit in the row's actions. */
 body.pw-ui .mailweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--mailweb-gap-tight); }

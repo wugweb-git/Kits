@@ -65,7 +65,7 @@ body.pw-ui {
 	--rankweb-section-space: var(--rankweb-space-6); --rankweb-page-pad: var(--rankweb-space-4);
 	--rankweb-h-control: 36px; --rankweb-h-control-sm: 32px; --rankweb-h-control-lg: 44px; --rankweb-h-row: 44px; --rankweb-h-row-dense: 36px;
 	--rankweb-bw: 1px; --rankweb-nudge: .15em; --rankweb-space-half: 2px; --rankweb-bw-bar: 4px;
-	--rankweb-w-page: 1280px; --rankweb-w-label: 220px; --rankweb-w-prose: 70ch; --rankweb-w-field-s: 6rem; --rankweb-w-field-m: 20rem;
+	--rankweb-w-row-status: 11rem; --rankweb-w-row-actions: 20rem; --rankweb-w-page: 1280px; --rankweb-w-label: 220px; --rankweb-w-prose: 70ch; --rankweb-w-field-s: 6rem; --rankweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--rankweb-success-bg: #e8f5ed; --rankweb-success-border: #7fbf98; --rankweb-success-text: #0b5a2a; --rankweb-success-icon: #157a3c;
 	--rankweb-error-bg: #fdeded; --rankweb-error-border: #e29a98; --rankweb-error-text: #9f1f1c; --rankweb-error-icon: #c62828;
@@ -185,7 +185,7 @@ body.pw-ui .rankweb-toolbar .search-box input[type="search"] { width: 16rem; max
 body.pw-ui .rankweb-table-wrap tfoot { display: none; }
 body.pw-ui .rankweb-toolbar select { min-width: 4.75rem; }
 body.pw-ui .rankweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--rankweb-gap-tight); font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
-body.pw-ui .rankweb-toolbar__count { margin-left: auto; font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+body.pw-ui .rankweb-toolbar__count { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
 body.pw-ui .rankweb-hint { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
 body.pw-ui .rankweb-card:has(> .rankweb-field) { padding: var(--rankweb-gap) var(--rankweb-space-5); margin-bottom: var(--rankweb-section-space); }
 body.pw-ui .rankweb-field__body { display: flex; flex-direction: column; gap: var(--rankweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@ body.pw-ui .rankweb-row__actions form { display: inline-flex; margin: 0; }
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table th::before { content: none !important; display: none !important; } body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--rankweb-pad-cell-y) var(--rankweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { body.pw-ui .rankweb-row__actions .rankweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+body.pw-ui .rankweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rankweb-gap-tight); margin: 0 0 var(--rankweb-section-space); }
+body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"] { background: var(--rankweb-accent); border-color: var(--rankweb-accent); color: var(--rankweb-accent-text); }
+body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"]:hover { background: var(--rankweb-accent-hover); border-color: var(--rankweb-accent-hover); color: var(--rankweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+body.pw-ui th, body.pw-ui caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+body.pw-ui .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--rankweb-h-control-sm); margin: 0; padding: 0 var(--rankweb-gap); top: 0; border: var(--rankweb-bw) solid var(--rankweb-border-strong); border-radius: var(--rankweb-radius-btn); background: var(--rankweb-surface); color: var(--rankweb-text); font: var(--rankweb-text-button); text-decoration: none; }
+body.pw-ui .wrap .page-title-action:hover { border-color: var(--rankweb-text); background: var(--rankweb-surface-soft); color: var(--rankweb-text); }
+body.pw-ui .wrap .page-title-action:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	body.pw-ui .wp-list-table thead { display: table-header-group; }
+	body.pw-ui .wp-list-table tbody { display: table-row-group; }
+	body.pw-ui .wp-list-table tr { display: table-row; }
+	body.pw-ui .wp-list-table tr[hidden] { display: none; }
+	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
+	body.pw-ui .wp-list-table td .rankweb-btn, body.pw-ui .wp-list-table td .rankweb-status { white-space: nowrap; }
+	body.pw-ui .rankweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	body.pw-ui .rankweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--rankweb-w-row-status) var(--rankweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 body.pw-ui .rankweb-setting { display: grid; gap: var(--rankweb-gap-tight); padding: var(--rankweb-gap-loose) var(--rankweb-space-5); margin: 0 0 var(--rankweb-section-space); background: var(--rankweb-surface); border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-card); }
@@ -480,9 +505,6 @@ body.pw-ui .rankweb-name { display: inline-flex; align-items: center; gap: var(-
 /* RankWeb screens: only what the shared layer does not already give. Tokens only. */
 
 /* The row of tools, Settings groups and views under the tab bar: buttons that wrap inside the page; the open one is filled. */
-body.pw-ui .rankweb-subnav { display: flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight); margin: 0 0 var(--rankweb-section-space); }
-body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"] { background: var(--rankweb-accent); border-color: var(--rankweb-accent); color: var(--rankweb-accent-text); }
-body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"]:hover { background: var(--rankweb-accent-hover); border-color: var(--rankweb-accent-hover); color: var(--rankweb-accent-text); }
 body.pw-ui .rankweb-tabs + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap-loose)); }
 body.pw-ui .rankweb-subnav + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap)); }
 
@@ -542,5 +564,7 @@ body.pw-ui .rankweb-more { max-width: var(--rankweb-w-page); margin: 0 0 var(--r
 #rankweb_dashboard h3 { font: var(--rankweb-text-subheading); margin: 0 0 var(--rankweb-gap-tight); }
 #rankweb_dashboard .rankweb-cards { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--rankweb-gap); }
 
-/* Every table cell and caption reads from the left, including the hidden chart tables. */
-body.pw-ui th, body.pw-ui caption { text-align: left; }
+
+/* "Open the list behind each number": a button that shows the row of list buttons. */
+body.pw-ui .rankweb-more .rankweb-btn-group { margin-top: var(--rankweb-gap); }
+body.pw-ui .rankweb-more .rankweb-btn-group[hidden] { display: none; }

@@ -108,14 +108,11 @@ function sourceweb_ui_tabs( string $screen ): array {
 		'review'     => __( 'To review', 'sourceweb' ), // also the tab of its Enrichment review view
 		'sources'    => __( 'Sources', 'sourceweb' ),
 		'keywords'   => __( 'Keywords', 'sourceweb' ),
-		'rules'      => __( 'Rules', 'sourceweb' ),
-		'ai'         => __( 'AI models', 'sourceweb' ),
-		'places'     => __( 'Places', 'sourceweb' ),
-		'workers'    => __( 'Workers', 'sourceweb' ),
+		'setup'      => __( 'Setup', 'sourceweb' ), // Rules, Places, AI models and Workers (sourceweb_ui_setup_screens()), one tab with a sub-navigation
 		'logs'       => __( 'Logs', 'sourceweb' ),
 		'settings'   => __( 'Settings', 'sourceweb' ),
 	);
-	$caps  = sourceweb_ui_caps();
+	$caps  = sourceweb_ui_caps() + array( 'setup' => SOURCEWEB_SRC_CAP );
 	$tabs  = array();
 	foreach ( $order as $slug => $label ) {
 		if ( ! current_user_can( $caps[ $slug ] ) ) {
@@ -124,11 +121,37 @@ function sourceweb_ui_tabs( string $screen ): array {
 		$tabs[] = array(
 			'slug'    => $slug,
 			'label'   => $label,
-			'url'     => sourceweb_ui_url( $slug ),
-			'current' => $slug === $screen || ( 'review' === $slug && 'enrichment' === $screen ),
+			'url'     => sourceweb_ui_url( 'setup' === $slug ? 'rules' : $slug ),
+			'current' => $slug === $screen || ( 'review' === $slug && 'enrichment' === $screen ) || ( 'setup' === $slug && isset( sourceweb_ui_setup_screens()[ $screen ] ) ),
 		);
 	}
 	return function_exists( 'sourceweb_more_tab' ) ? sourceweb_more_tab( $tabs, 'more' === $screen ) : $tabs;
+}
+
+/** The screens folded under the Setup tab, in order: slug => label. Their addresses (admin.php?page=sourceweb-sourcing&tab=<slug>) are unchanged. */
+function sourceweb_ui_setup_screens(): array {
+	return array(
+		'rules'   => __( 'Rules', 'sourceweb' ),
+		'places'  => __( 'Places', 'sourceweb' ),
+		'ai'      => __( 'AI models', 'sourceweb' ),
+		'workers' => __( 'Workers', 'sourceweb' ),
+	);
+}
+
+/**
+ * The Setup sub-navigation: one button for each folded screen, the open one filled.
+ *
+ * @param string $screen The open screen's slug.
+ */
+function sourceweb_ui_setup_nav( string $screen ): void {
+	if ( ! current_user_can( SOURCEWEB_SRC_CAP ) ) {
+		return;
+	}
+	echo '<nav class="sourceweb-subnav" aria-label="' . esc_attr__( 'Setup screens', 'sourceweb' ) . '">';
+	foreach ( sourceweb_ui_setup_screens() as $slug => $label ) {
+		echo sourceweb_btn( $label, sourceweb_tab_icon( $slug ), array( 'href' => sourceweb_ui_url( $slug ), 'size' => 'sm', 'attrs' => $slug === $screen ? ' aria-current="page"' : '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
+	echo '</nav>';
 }
 
 /** The name of each screen, as the meta line, the Help tab and the browser tab say it. */
@@ -177,9 +200,12 @@ function sourceweb_ui_page( string $screen ): void {
 	if ( in_array( $screen, array( 'review', 'enrichment' ), true ) ) {
 		sourceweb_ui_review_nav( $screen );
 	}
+	if ( isset( sourceweb_ui_setup_screens()[ $screen ] ) ) {
+		sourceweb_ui_setup_nav( $screen );
+	}
 
 	if ( 'more' === $screen ) {
-		sourceweb_ui_more_screen();
+		sourceweb_more_body();
 	} elseif ( 'sources' === $screen && current_user_can( SOURCEWEB_SRC_CAP ) && '' !== sourceweb_ui_feed_arg() && function_exists( 'sourceweb_sources_edit_form' ) ) {
 		sourceweb_ui_feed_form();
 	} elseif ( in_array( $screen, array( 'sources', 'ai' ), true ) && current_user_can( 'manage_options' ) && function_exists( 'sourceweb_scr_basic_sources_screen' ) ) {
@@ -481,65 +507,4 @@ add_filter(
 		return "SourceWeb \u{2039} " . ( '' !== $label ? $label . " \u{2039} " : '' ) . get_bloginfo( 'name' );
 	},
 	20
-);
-
-/* ---------- More from Kits, in the same page frame ---------- */
-
-/** The cards of More from Kits: one for each of the other plugins, with one button. */
-function sourceweb_ui_more_screen(): void {
-	$words = array(
-		'active'    => array( 'success', __( 'Active on this site', 'sourceweb' ) ),
-		'installed' => array( 'warning', __( 'Installed, not active', 'sourceweb' ) ),
-		'none'      => array( 'neutral', __( 'Not installed', 'sourceweb' ) ),
-	);
-	echo '<p class="sourceweb-meta">' . esc_html__( 'The other Kits plugins. Each works on its own, and they work better together.', 'sourceweb' ) . '</p>';
-	echo '<ul class="sourceweb-rows">';
-	foreach ( sourceweb_more_products() as $folder => $p ) {
-		list( $state ) = sourceweb_more_state( $folder );
-		echo '<li class="sourceweb-row"><span class="sourceweb-row__mark">' . sourceweb_brand_chip( 'kits-' . $folder, $p[0] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo '<div class="sourceweb-row__main"><h3 class="sourceweb-row__name">' . esc_html( $p[0] ) . '</h3><p class="sourceweb-row__desc">' . esc_html( $p[1] ) . '</p></div>';
-		echo '<div class="sourceweb-row__status">' . sourceweb_pill( $words[ $state ][0], $words[ $state ][1] ) . '</div><div class="sourceweb-row__actions">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		if ( 'active' === $state ) {
-			/* translators: %s: plugin name. */
-			echo sourceweb_btn( __( 'Open', 'sourceweb' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=' . $p[3] ), 'size' => 'sm', 'aria_label' => sprintf( __( 'Open %s', 'sourceweb' ), $p[0] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		} elseif ( 'installed' === $state ) {
-			if ( current_user_can( 'activate_plugins' ) ) {
-				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="sourceweb_more_activate"><input type="hidden" name="folder" value="' . esc_attr( $folder ) . '">';
-				wp_nonce_field( 'sourceweb_more_activate_' . $folder );
-				/* translators: %s: plugin name. */
-				echo sourceweb_btn( __( 'Activate', 'sourceweb' ), 'power', array( 'type' => 'submit', 'variant' => 'primary', 'size' => 'sm', 'aria_label' => sprintf( __( 'Activate %s', 'sourceweb' ), $p[0] ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			}
-		} else {
-			/* translators: %s: plugin name. */
-			echo sourceweb_btn( __( 'Get it', 'sourceweb' ), 'external-link', array( 'href' => $p[2], 'target' => '_blank', 'size' => 'sm', 'aria_label' => sprintf( __( 'Get %s', 'sourceweb' ), $p[0] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		}
-		echo '</div></li>';
-	}
-	echo '</ul>';
-}
-
-/** The screen at admin.php?page=sourceweb-more, drawn in the plugin's own page frame (the header and tabs of every screen). */
-function sourceweb_ui_more_page(): void {
-	if ( ! function_exists( 'sourceweb_more_allowed' ) || ! sourceweb_more_allowed() ) {
-		wp_die( esc_html__( 'You are not allowed to access this page.', 'sourceweb' ), 403 );
-	}
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result word only; nothing is changed by reading it.
-	$done = isset( $_GET['sourceweb_more'] ) ? sanitize_key( wp_unslash( $_GET['sourceweb_more'] ) ) : '';
-	if ( 'activated' === $done || 'failed' === $done ) {
-		sourceweb_scr_flash( 'activated' === $done ? 'success' : 'error', 'activated' === $done ? __( 'Activated.', 'sourceweb' ) : __( 'That did not work. Nothing was changed.', 'sourceweb' ) );
-	}
-	sourceweb_ui_page( 'more' );
-}
-
-// The page is registered with no parent by more-from-kits.php (a generated file); its page callback is swapped for the frame above.
-add_action(
-	'admin_menu',
-	function () {
-		if ( function_exists( 'sourceweb_more_allowed' ) && sourceweb_more_allowed() ) {
-			remove_submenu_page( '', 'sourceweb-more' );
-			remove_action( get_plugin_page_hookname( 'sourceweb-more', '' ), 'sourceweb_more_page' ); // The generated page callback stays on its hook until it is removed here.
-			add_submenu_page( '', __( 'More from Kits', 'sourceweb' ), '', 'install_plugins', 'sourceweb-more', 'sourceweb_ui_more_page' );
-		}
-	},
-	102
 );

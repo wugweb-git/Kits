@@ -65,7 +65,7 @@
 	--sourceweb-section-space: var(--sourceweb-space-6); --sourceweb-page-pad: var(--sourceweb-space-4);
 	--sourceweb-h-control: 36px; --sourceweb-h-control-sm: 32px; --sourceweb-h-control-lg: 44px; --sourceweb-h-row: 44px; --sourceweb-h-row-dense: 36px;
 	--sourceweb-bw: 1px; --sourceweb-nudge: .15em; --sourceweb-space-half: 2px; --sourceweb-bw-bar: 4px;
-	--sourceweb-w-page: 1280px; --sourceweb-w-label: 220px; --sourceweb-w-prose: 70ch; --sourceweb-w-field-s: 6rem; --sourceweb-w-field-m: 20rem;
+	--sourceweb-w-row-status: 11rem; --sourceweb-w-row-actions: 20rem; --sourceweb-w-page: 1280px; --sourceweb-w-label: 220px; --sourceweb-w-prose: 70ch; --sourceweb-w-field-s: 6rem; --sourceweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--sourceweb-success-bg: #e8f5ed; --sourceweb-success-border: #7fbf98; --sourceweb-success-text: #0b5a2a; --sourceweb-success-icon: #157a3c;
 	--sourceweb-error-bg: #fdeded; --sourceweb-error-border: #e29a98; --sourceweb-error-text: #9f1f1c; --sourceweb-error-icon: #c62828;
@@ -110,8 +110,8 @@
 #sourceweb_dashboard :where(.wrap) :is(code, kbd, pre) { font: var(--sourceweb-text-code); }
 #sourceweb_dashboard .page-title-action { border-radius: var(--sourceweb-radius-btn); }
 #sourceweb_dashboard .wrap h2 .sourceweb-ico, #sourceweb_dashboard .wrap h3 .sourceweb-ico, #sourceweb_dashboard .wrap h4 .sourceweb-ico { margin-right: var(--sourceweb-gap-icon); vertical-align: -.15em; }
-#sourceweb_dashboard .wrap > :first-child, #sourceweb_dashboard .postbox .inside > :first-child, #sourceweb_dashboard .sourceweb-card > :first-child { margin-top: 0; }
-#sourceweb_dashboard .postbox .inside > :last-child, #sourceweb_dashboard .sourceweb-card > :last-child { margin-bottom: 0; }
+#sourceweb_dashboard .wrap > :first-child, #sourceweb_dashboard .inside > :first-child, #sourceweb_dashboard .sourceweb-card > :first-child { margin-top: 0; }
+#sourceweb_dashboard .inside > :last-child, #sourceweb_dashboard .sourceweb-card > :last-child { margin-bottom: 0; }
 /* Links: ink, underlined, never the WordPress or admin-colour-scheme blue. */
 #sourceweb_dashboard :where(.wrap a:not(.button, .nav-tab, .sourceweb-btn, .sourceweb-tab, .sourceweb-pill, .sourceweb-ibtn, .sourceweb-act)) { color: var(--sourceweb-text); text-decoration: underline; text-underline-offset: 2px; }
 #sourceweb_dashboard :where(.wrap a:not(.button, .nav-tab, .sourceweb-btn, .sourceweb-tab, .sourceweb-pill, .sourceweb-ibtn, .sourceweb-act)):hover { color: var(--sourceweb-accent-hover); text-decoration-thickness: 2px; }
@@ -150,13 +150,13 @@
 @media (max-width: 600px) { #sourceweb_dashboard .sourceweb-cards--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Cards: one hairline border, no shadow. */
-#sourceweb_dashboard .postbox, #sourceweb_dashboard .form-table, #sourceweb_dashboard .card, #sourceweb_dashboard .sourceweb-card { background: var(--sourceweb-surface); border: var(--sourceweb-bw) solid var(--sourceweb-border); border-radius: var(--sourceweb-radius-card); box-shadow: none; }
-#sourceweb_dashboard .postbox { margin: 0 0 var(--sourceweb-section-space); }
+#sourceweb_dashboard, #sourceweb_dashboard .form-table, #sourceweb_dashboard .card, #sourceweb_dashboard .sourceweb-card { background: var(--sourceweb-surface); border: var(--sourceweb-bw) solid var(--sourceweb-border); border-radius: var(--sourceweb-radius-card); box-shadow: none; }
+#sourceweb_dashboard { margin: 0 0 var(--sourceweb-section-space); }
 #sourceweb_dashboard .card, #sourceweb_dashboard .sourceweb-card { max-width: none; padding: var(--sourceweb-pad-card); }
 #sourceweb_dashboard .sourceweb-panel { background: var(--sourceweb-surface); border: var(--sourceweb-bw) solid var(--sourceweb-border); border-radius: var(--sourceweb-radius-panel); padding: var(--sourceweb-pad-panel); }
-#sourceweb_dashboard .postbox .postbox-header { border-bottom: var(--sourceweb-bw) solid var(--sourceweb-border-soft); }
-#sourceweb_dashboard .postbox .inside { margin: 0; padding: var(--sourceweb-gap-loose) var(--sourceweb-space-5); }
-#sourceweb_dashboard .postbox .postbox-header h2, #sourceweb_dashboard .postbox h2.hndle { font: var(--sourceweb-text-heading); margin: 0; padding: var(--sourceweb-gap) var(--sourceweb-space-5); display: flex; align-items: center; gap: var(--sourceweb-gap-tight); }
+#sourceweb_dashboard .postbox-header { border-bottom: var(--sourceweb-bw) solid var(--sourceweb-border-soft); }
+#sourceweb_dashboard .inside { margin: 0; padding: var(--sourceweb-gap-loose) var(--sourceweb-space-5); }
+#sourceweb_dashboard .postbox-header h2, #sourceweb_dashboard h2.hndle { font: var(--sourceweb-text-heading); margin: 0; padding: var(--sourceweb-gap) var(--sourceweb-space-5); display: flex; align-items: center; gap: var(--sourceweb-gap-tight); }
 
 /* Form layout: label column fixed, field column flexible, stacked at 600px. */
 #sourceweb_dashboard .form-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; margin: 0 0 var(--sourceweb-section-space); }
@@ -185,7 +185,7 @@
 #sourceweb_dashboard .sourceweb-table-wrap tfoot { display: none; }
 #sourceweb_dashboard .sourceweb-toolbar select { min-width: 4.75rem; }
 #sourceweb_dashboard .sourceweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--sourceweb-gap-tight); font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
-#sourceweb_dashboard .sourceweb-toolbar__count { margin-left: auto; font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
+#sourceweb_dashboard .sourceweb-toolbar__count { font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
 #sourceweb_dashboard .sourceweb-hint { font: var(--sourceweb-text-meta); color: var(--sourceweb-text-muted); }
 #sourceweb_dashboard .sourceweb-card:has(> .sourceweb-field) { padding: var(--sourceweb-gap) var(--sourceweb-space-5); margin-bottom: var(--sourceweb-section-space); }
 #sourceweb_dashboard .sourceweb-field__body { display: flex; flex-direction: column; gap: var(--sourceweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { #sourceweb_dashboard .wp-list-table td::before, #sourceweb_dashboard .wp-list-table th::before { content: none !important; display: none !important; } #sourceweb_dashboard .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--sourceweb-pad-cell-y) var(--sourceweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { #sourceweb_dashboard .sourceweb-row__actions .sourceweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+#sourceweb_dashboard .sourceweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sourceweb-gap-tight); margin: 0 0 var(--sourceweb-section-space); }
+#sourceweb_dashboard .sourceweb-subnav .sourceweb-btn[aria-current="page"] { background: var(--sourceweb-accent); border-color: var(--sourceweb-accent); color: var(--sourceweb-accent-text); }
+#sourceweb_dashboard .sourceweb-subnav .sourceweb-btn[aria-current="page"]:hover { background: var(--sourceweb-accent-hover); border-color: var(--sourceweb-accent-hover); color: var(--sourceweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+#sourceweb_dashboard th, #sourceweb_dashboard caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+#sourceweb_dashboard .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--sourceweb-h-control-sm); margin: 0; padding: 0 var(--sourceweb-gap); top: 0; border: var(--sourceweb-bw) solid var(--sourceweb-border-strong); border-radius: var(--sourceweb-radius-btn); background: var(--sourceweb-surface); color: var(--sourceweb-text); font: var(--sourceweb-text-button); text-decoration: none; }
+#sourceweb_dashboard .wrap .page-title-action:hover { border-color: var(--sourceweb-text); background: var(--sourceweb-surface-soft); color: var(--sourceweb-text); }
+#sourceweb_dashboard .wrap .page-title-action:focus-visible { outline: 2px solid var(--sourceweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	#sourceweb_dashboard .wp-list-table th, #sourceweb_dashboard .wp-list-table td, #sourceweb_dashboard .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	#sourceweb_dashboard .wp-list-table thead { display: table-header-group; }
+	#sourceweb_dashboard .wp-list-table tbody { display: table-row-group; }
+	#sourceweb_dashboard .wp-list-table tr { display: table-row; }
+	#sourceweb_dashboard .wp-list-table tr[hidden] { display: none; }
+	#sourceweb_dashboard .wp-list-table td::before, #sourceweb_dashboard .wp-list-table .toggle-row { display: none; }
+	#sourceweb_dashboard .wp-list-table td .sourceweb-btn, #sourceweb_dashboard .wp-list-table td .sourceweb-status { white-space: nowrap; }
+	#sourceweb_dashboard .sourceweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	#sourceweb_dashboard .sourceweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--sourceweb-w-row-status) var(--sourceweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 #sourceweb_dashboard .sourceweb-setting { display: grid; gap: var(--sourceweb-gap-tight); padding: var(--sourceweb-gap-loose) var(--sourceweb-space-5); margin: 0 0 var(--sourceweb-section-space); background: var(--sourceweb-surface); border: var(--sourceweb-bw) solid var(--sourceweb-border); border-radius: var(--sourceweb-radius-card); }
@@ -528,12 +553,8 @@
 #sourceweb_dashboard .sourceweb-check + br { display: none; }
 #sourceweb_dashboard .sourceweb-check { margin-bottom: var(--sourceweb-gap); }
 
-/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
-#sourceweb_dashboard { --sourceweb-w-row-status: 6rem; --sourceweb-w-row-actions: 31rem; }
-@media (min-width: 1000px) {
-	#sourceweb_dashboard .sourceweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--sourceweb-w-row-status) var(--sourceweb-w-row-actions); }
-	#sourceweb_dashboard .sourceweb-row__actions { justify-content: flex-end; }
-}
+/* List rows: SourceWeb's rows carry up to four buttons. */
+#sourceweb_dashboard { --sourceweb-w-row-actions: 31rem; }
 
 /* One line of description under a name; the rest is cut with an ellipsis. */
 #sourceweb_dashboard .sourceweb-row__desc { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }

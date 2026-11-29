@@ -49,12 +49,8 @@ body.pw-ui .sourceweb-check .sourceweb-hint { display: block; }
 body.pw-ui .sourceweb-check + br { display: none; }
 body.pw-ui .sourceweb-check { margin-bottom: var(--sourceweb-gap); }
 
-/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
-body.pw-ui { --sourceweb-w-row-status: 6rem; --sourceweb-w-row-actions: 31rem; }
-@media (min-width: 1000px) {
-	body.pw-ui .sourceweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--sourceweb-w-row-status) var(--sourceweb-w-row-actions); }
-	body.pw-ui .sourceweb-row__actions { justify-content: flex-end; }
-}
+/* List rows: SourceWeb's rows carry up to four buttons. */
+body.pw-ui { --sourceweb-w-row-actions: 31rem; }
 
 /* One line of description under a name; the rest is cut with an ellipsis. */
 body.pw-ui .sourceweb-row__desc { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }

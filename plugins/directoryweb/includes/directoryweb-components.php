@@ -511,42 +511,6 @@ function directoryweb_pairs_table( array $rows ): string {
 	return $out . '</tbody></table>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- values are escaped by the caller.
 }
 
-/** The other Kits plugins as cards (the Screen of More from Kits): name, one line, state, one button. */
-function directoryweb_more_cards(): string {
-	if ( ! function_exists( 'directoryweb_more_products' ) ) {
-		return '';
-	}
-	$words = array(
-		'active'    => array( 'success', __( 'Active on this site', 'directoryweb' ), 'success' ),
-		'installed' => array( 'warning', __( 'Installed, not active', 'directoryweb' ), 'warning' ),
-		'none'      => array( 'neutral', __( 'Not installed', 'directoryweb' ), 'minus' ),
-	);
-	$out   = '<ul class="directoryweb-rows">';
-	foreach ( directoryweb_more_products() as $folder => $p ) {
-		list( $state ) = directoryweb_more_state( $folder );
-		$out          .= '<li class="directoryweb-row"><span class="directoryweb-row__mark">' . directoryweb_brand_chip( (string) $folder, $p[0] ) . '</span>';
-		$out          .= '<div class="directoryweb-row__main"><h3 class="directoryweb-row__name">' . esc_html( $p[0] ) . '</h3><p class="directoryweb-row__desc">' . esc_html( $p[1] ) . '</p></div>';
-		$out          .= '<div class="directoryweb-row__status">' . directoryweb_pill( $words[ $state ][0], $words[ $state ][1], $words[ $state ][2] ) . '</div><div class="directoryweb-row__actions">';
-		/* translators: %s: plugin name. */
-		$aria = array(
-			'active'    => sprintf( __( 'Open %s', 'directoryweb' ), $p[0] ),
-			'installed' => sprintf( __( 'Activate %s', 'directoryweb' ), $p[0] ),
-			'none'      => sprintf( __( 'Get %s', 'directoryweb' ), $p[0] ),
-		);
-		if ( 'active' === $state ) {
-			$out .= directoryweb_btn( __( 'Open', 'directoryweb' ), 'external-link', array( 'href' => admin_url( 'admin.php?page=' . $p[3] ), 'size' => 'sm', 'aria_label' => $aria['active'] ) );
-		} elseif ( 'installed' === $state ) {
-			if ( current_user_can( 'activate_plugins' ) ) {
-				$out .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="directoryweb_more_activate"><input type="hidden" name="folder" value="' . esc_attr( (string) $folder ) . '">' . wp_nonce_field( 'directoryweb_more_activate_' . $folder, '_wpnonce', true, false ) . directoryweb_btn( __( 'Activate', 'directoryweb' ), 'power', array( 'type' => 'submit', 'variant' => 'primary', 'size' => 'sm', 'aria_label' => $aria['installed'] ) ) . '</form>';
-			}
-		} else {
-			$out .= directoryweb_btn( __( 'Get it', 'directoryweb' ), 'external-link', array( 'href' => $p[2], 'size' => 'sm', 'aria_label' => $aria['none'], 'attrs' => ' target="_blank" rel="noopener noreferrer"' ) );
-		}
-		$out .= '</div></li>';
-	}
-	return $out . '</ul>';
-}
-
 /* ---------- Notices, tab title ---------- */
 
 // Notices on DirectoryWeb's own screens: the status icon in front of the text, and a result message ("Saved") becomes a toast.

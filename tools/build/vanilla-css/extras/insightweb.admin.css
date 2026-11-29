@@ -30,7 +30,7 @@ body.pw-ui .iw-icons { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap
 body.pw-ui .iw-icons legend { font: var(--insightweb-text-label); margin-bottom: var(--insightweb-gap-icon); }
 body.pw-ui .iw-icons label { position: relative; display: block; padding: var(--insightweb-gap-icon); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-btn); cursor: pointer; }
 body.pw-ui .iw-icons input { position: absolute; opacity: 0; pointer-events: none; }
-body.pw-ui .iw-icons label:has(input:checked) { border-color: var(--insightweb-text); box-shadow: 0 0 0 1px var(--insightweb-text); }
+body.pw-ui .iw-icons label:has(input:checked) { border-color: var(--insightweb-text); box-shadow: 0 0 0 var(--insightweb-bw) var(--insightweb-text); }
 body.pw-ui .iw-icons label:has(input:focus-visible) { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
 body.pw-ui .iw-add { margin: var(--insightweb-gap) 0 0; }
 body.pw-ui .iw-add > summary { display: inline-flex; list-style: none; }
@@ -52,15 +52,8 @@ body.pw-ui .iw-counter__label .insightweb-ico { color: var(--insightweb-warning-
 body.pw-ui .iw-counter__purpose { font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 @media (max-width: 782px) { body.pw-ui .iw-counter { grid-template-columns: auto minmax(0, 1fr); } body.pw-ui .iw-counter .insightweb-btn { grid-column: 1 / -1; justify-self: start; } }
 
-/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
-@media (max-width: 782px) {
-	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; white-space: nowrap; width: auto; }
-	body.pw-ui .wp-list-table thead { display: table-header-group; }
-	body.pw-ui .wp-list-table tbody { display: table-row-group; }
-	body.pw-ui .wp-list-table tr { display: table-row; }
-	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
-	body.pw-ui .wp-list-table .check-column { width: var(--insightweb-space-5); }
-}
+/* List tables: cells do not wrap (the table scrolls inside its wrapper, see the shared narrow-screen block). */
+@media (max-width: 782px) { body.pw-ui .wp-list-table .check-column { width: var(--insightweb-space-5); } }
 body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td { white-space: nowrap; }
 body.pw-ui .wp-list-table td.column-keyword, body.pw-ui .wp-list-table td.column-page { white-space: normal; min-width: 14rem; }
 body.pw-ui .wp-list-table tr.no-items td { white-space: normal; }

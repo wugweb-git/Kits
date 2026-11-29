@@ -65,7 +65,7 @@
 	--planweb-section-space: var(--planweb-space-6); --planweb-page-pad: var(--planweb-space-4);
 	--planweb-h-control: 36px; --planweb-h-control-sm: 32px; --planweb-h-control-lg: 44px; --planweb-h-row: 44px; --planweb-h-row-dense: 36px;
 	--planweb-bw: 1px; --planweb-nudge: .15em; --planweb-space-half: 2px; --planweb-bw-bar: 4px;
-	--planweb-w-page: 1280px; --planweb-w-label: 220px; --planweb-w-prose: 70ch; --planweb-w-field-s: 6rem; --planweb-w-field-m: 20rem;
+	--planweb-w-row-status: 11rem; --planweb-w-row-actions: 20rem; --planweb-w-page: 1280px; --planweb-w-label: 220px; --planweb-w-prose: 70ch; --planweb-w-field-s: 6rem; --planweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--planweb-success-bg: #e8f5ed; --planweb-success-border: #7fbf98; --planweb-success-text: #0b5a2a; --planweb-success-icon: #157a3c;
 	--planweb-error-bg: #fdeded; --planweb-error-border: #e29a98; --planweb-error-text: #9f1f1c; --planweb-error-icon: #c62828;
@@ -110,8 +110,8 @@
 #planweb_next :where(.wrap) :is(code, kbd, pre) { font: var(--planweb-text-code); }
 #planweb_next .page-title-action { border-radius: var(--planweb-radius-btn); }
 #planweb_next .wrap h2 .planweb-ico, #planweb_next .wrap h3 .planweb-ico, #planweb_next .wrap h4 .planweb-ico { margin-right: var(--planweb-gap-icon); vertical-align: -.15em; }
-#planweb_next .wrap > :first-child, #planweb_next .postbox .inside > :first-child, #planweb_next .planweb-card > :first-child { margin-top: 0; }
-#planweb_next .postbox .inside > :last-child, #planweb_next .planweb-card > :last-child { margin-bottom: 0; }
+#planweb_next .wrap > :first-child, #planweb_next .inside > :first-child, #planweb_next .planweb-card > :first-child { margin-top: 0; }
+#planweb_next .inside > :last-child, #planweb_next .planweb-card > :last-child { margin-bottom: 0; }
 /* Links: ink, underlined, never the WordPress or admin-colour-scheme blue. */
 #planweb_next :where(.wrap a:not(.button, .nav-tab, .planweb-btn, .planweb-tab, .planweb-pill, .planweb-ibtn, .planweb-act)) { color: var(--planweb-text); text-decoration: underline; text-underline-offset: 2px; }
 #planweb_next :where(.wrap a:not(.button, .nav-tab, .planweb-btn, .planweb-tab, .planweb-pill, .planweb-ibtn, .planweb-act)):hover { color: var(--planweb-accent-hover); text-decoration-thickness: 2px; }
@@ -150,13 +150,13 @@
 @media (max-width: 600px) { #planweb_next .planweb-cards--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Cards: one hairline border, no shadow. */
-#planweb_next .postbox, #planweb_next .form-table, #planweb_next .card, #planweb_next .planweb-card { background: var(--planweb-surface); border: var(--planweb-bw) solid var(--planweb-border); border-radius: var(--planweb-radius-card); box-shadow: none; }
-#planweb_next .postbox { margin: 0 0 var(--planweb-section-space); }
+#planweb_next, #planweb_next .form-table, #planweb_next .card, #planweb_next .planweb-card { background: var(--planweb-surface); border: var(--planweb-bw) solid var(--planweb-border); border-radius: var(--planweb-radius-card); box-shadow: none; }
+#planweb_next { margin: 0 0 var(--planweb-section-space); }
 #planweb_next .card, #planweb_next .planweb-card { max-width: none; padding: var(--planweb-pad-card); }
 #planweb_next .planweb-panel { background: var(--planweb-surface); border: var(--planweb-bw) solid var(--planweb-border); border-radius: var(--planweb-radius-panel); padding: var(--planweb-pad-panel); }
-#planweb_next .postbox .postbox-header { border-bottom: var(--planweb-bw) solid var(--planweb-border-soft); }
-#planweb_next .postbox .inside { margin: 0; padding: var(--planweb-gap-loose) var(--planweb-space-5); }
-#planweb_next .postbox .postbox-header h2, #planweb_next .postbox h2.hndle { font: var(--planweb-text-heading); margin: 0; padding: var(--planweb-gap) var(--planweb-space-5); display: flex; align-items: center; gap: var(--planweb-gap-tight); }
+#planweb_next .postbox-header { border-bottom: var(--planweb-bw) solid var(--planweb-border-soft); }
+#planweb_next .inside { margin: 0; padding: var(--planweb-gap-loose) var(--planweb-space-5); }
+#planweb_next .postbox-header h2, #planweb_next h2.hndle { font: var(--planweb-text-heading); margin: 0; padding: var(--planweb-gap) var(--planweb-space-5); display: flex; align-items: center; gap: var(--planweb-gap-tight); }
 
 /* Form layout: label column fixed, field column flexible, stacked at 600px. */
 #planweb_next .form-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; margin: 0 0 var(--planweb-section-space); }
@@ -185,7 +185,7 @@
 #planweb_next .planweb-table-wrap tfoot { display: none; }
 #planweb_next .planweb-toolbar select { min-width: 4.75rem; }
 #planweb_next .planweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--planweb-gap-tight); font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
-#planweb_next .planweb-toolbar__count { margin-left: auto; font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
+#planweb_next .planweb-toolbar__count { font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
 #planweb_next .planweb-hint { font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
 #planweb_next .planweb-card:has(> .planweb-field) { padding: var(--planweb-gap) var(--planweb-space-5); margin-bottom: var(--planweb-section-space); }
 #planweb_next .planweb-field__body { display: flex; flex-direction: column; gap: var(--planweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { #planweb_next .wp-list-table td::before, #planweb_next .wp-list-table th::before { content: none !important; display: none !important; } #planweb_next .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--planweb-pad-cell-y) var(--planweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { #planweb_next .planweb-row__actions .planweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+#planweb_next .planweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--planweb-gap-tight); margin: 0 0 var(--planweb-section-space); }
+#planweb_next .planweb-subnav .planweb-btn[aria-current="page"] { background: var(--planweb-accent); border-color: var(--planweb-accent); color: var(--planweb-accent-text); }
+#planweb_next .planweb-subnav .planweb-btn[aria-current="page"]:hover { background: var(--planweb-accent-hover); border-color: var(--planweb-accent-hover); color: var(--planweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+#planweb_next th, #planweb_next caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+#planweb_next .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--planweb-h-control-sm); margin: 0; padding: 0 var(--planweb-gap); top: 0; border: var(--planweb-bw) solid var(--planweb-border-strong); border-radius: var(--planweb-radius-btn); background: var(--planweb-surface); color: var(--planweb-text); font: var(--planweb-text-button); text-decoration: none; }
+#planweb_next .wrap .page-title-action:hover { border-color: var(--planweb-text); background: var(--planweb-surface-soft); color: var(--planweb-text); }
+#planweb_next .wrap .page-title-action:focus-visible { outline: 2px solid var(--planweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	#planweb_next .wp-list-table th, #planweb_next .wp-list-table td, #planweb_next .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	#planweb_next .wp-list-table thead { display: table-header-group; }
+	#planweb_next .wp-list-table tbody { display: table-row-group; }
+	#planweb_next .wp-list-table tr { display: table-row; }
+	#planweb_next .wp-list-table tr[hidden] { display: none; }
+	#planweb_next .wp-list-table td::before, #planweb_next .wp-list-table .toggle-row { display: none; }
+	#planweb_next .wp-list-table td .planweb-btn, #planweb_next .wp-list-table td .planweb-status { white-space: nowrap; }
+	#planweb_next .planweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	#planweb_next .planweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--planweb-w-row-status) var(--planweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 #planweb_next .planweb-setting { display: grid; gap: var(--planweb-gap-tight); padding: var(--planweb-gap-loose) var(--planweb-space-5); margin: 0 0 var(--planweb-section-space); background: var(--planweb-surface); border: var(--planweb-bw) solid var(--planweb-border); border-radius: var(--planweb-radius-card); }
@@ -484,7 +509,7 @@
 #planweb_next .planweb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--planweb-gap-tight) var(--planweb-gap); margin: var(--planweb-gap) 0; font: var(--planweb-text-label-strong); }
 #planweb_next .planweb-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--planweb-gap-tight) var(--planweb-gap); margin: 0 0 var(--planweb-gap); }
 #planweb_next .planweb-filters label { font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
-#planweb_next .planweb-filters__views { display: inline-flex; flex-wrap: wrap; gap: var(--planweb-gap-tight); margin-left: auto; }
+#planweb_next .planweb-filters__views { display: inline-flex; flex-wrap: wrap; gap: var(--planweb-gap-tight); }
 
 /* Month grid: seven equal columns, today marked by a border and a word for screen readers, past days muted */
 #planweb_next .planweb-month { table-layout: fixed; min-width: 44rem; }
@@ -493,13 +518,13 @@
 #planweb_next .planweb-month td:first-child { border-left: 0; }
 #planweb_next .planweb-month td.planweb-blank { background: var(--planweb-surface-soft); }
 #planweb_next .planweb-month td.planweb-past { color: var(--planweb-text-muted); }
-#planweb_next .planweb-month td.planweb-today { box-shadow: inset 0 0 0 2px var(--planweb-text); }
+#planweb_next .planweb-month td.planweb-today { box-shadow: inset 0 0 0 calc(var(--planweb-bw) * 2) var(--planweb-text); }
 #planweb_next .planweb-daynum { display: block; margin: 0 0 var(--planweb-gap-icon); font: var(--planweb-text-label-strong); }
 #planweb_next .planweb-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--planweb-gap-icon) var(--planweb-gap-tight); margin: 0 0 var(--planweb-gap-tight); font: var(--planweb-text-meta); }
 #planweb_next .planweb-item a { font: var(--planweb-text-label); }
 #planweb_next .planweb-week { table-layout: fixed; }
 #planweb_next .planweb-week th, #planweb_next .planweb-week td { vertical-align: top; overflow-wrap: anywhere; }
-#planweb_next .planweb-week tr.planweb-today th { box-shadow: inset 3px 0 0 var(--planweb-text); }
+#planweb_next .planweb-week tr.planweb-today th { box-shadow: inset calc(var(--planweb-bw) * 3) 0 0 var(--planweb-text); }
 
 /* Entry marks: a Type is an icon and a word in a neutral pill; a Status is a status pill (planweb-components.php) */
 #planweb_next .planweb-type { white-space: nowrap; }
@@ -514,7 +539,7 @@
 #planweb_next .planweb-timeline-axis .planweb-timeline-track { height: 1.25rem; }
 #planweb_next .planweb-timeline-tick { position: absolute; top: 0; left: calc(var(--planweb-x, 0) * 1%); padding-left: var(--planweb-gap-icon); border-left: var(--planweb-bw) solid var(--planweb-border-strong); font: var(--planweb-text-meta); color: var(--planweb-text-muted); white-space: nowrap; }
 #planweb_next .planweb-timeline-mark { position: absolute; top: 0; left: calc(var(--planweb-x, 0) * 1%); width: 1.5rem; height: 1.5rem; margin-left: -.75rem; display: grid; place-items: center; border-radius: var(--planweb-radius-full); color: var(--planweb-text); }
-#planweb_next .planweb-timeline-mark::before { content: ""; box-sizing: border-box; width: .75rem; height: .75rem; border: 2px solid var(--planweb-text); border-radius: var(--planweb-radius-full); background: var(--planweb-surface); }
+#planweb_next .planweb-timeline-mark::before { content: ""; box-sizing: border-box; width: .75rem; height: .75rem; border: calc(var(--planweb-bw) * 2) solid var(--planweb-text); border-radius: var(--planweb-radius-full); background: var(--planweb-surface); }
 #planweb_next .planweb-timeline-mark.is-approved::before, #planweb_next .planweb-timeline-mark.is-due::before, #planweb_next .planweb-timeline-mark.is-scheduled::before { border-color: var(--planweb-info-icon); background: var(--planweb-info-bg); }
 #planweb_next .planweb-timeline-mark.is-sent::before, #planweb_next .planweb-timeline-mark.is-done::before, #planweb_next .planweb-timeline-mark.is-published::before { border-color: var(--planweb-success-icon); background: var(--planweb-success-icon); }
 #planweb_next .planweb-timeline-mark.is-missed::before, #planweb_next .planweb-timeline-mark.is-overdue::before { border-color: var(--planweb-error-icon); background: var(--planweb-error-bg); }
@@ -529,7 +554,7 @@
 #planweb_next .planweb-tile { flex: 0 0 auto; width: 3rem; border: var(--planweb-bw) solid var(--planweb-border); border-radius: var(--planweb-radius-btn); text-align: left; background: var(--planweb-surface); overflow: hidden; }
 #planweb_next .planweb-tile-mon { display: block; padding: 0 var(--planweb-gap-tight); background: var(--planweb-surface-soft); color: var(--planweb-text-muted); font: var(--planweb-text-meta); text-transform: uppercase; }
 #planweb_next .planweb-tile-day { display: block; padding: 0 var(--planweb-gap-tight); font: var(--planweb-text-subheading); }
-#planweb_next .planweb-tile-row--today .planweb-tile { border-color: var(--planweb-text); box-shadow: inset 0 0 0 1px var(--planweb-text); }
+#planweb_next .planweb-tile-row--today .planweb-tile { border-color: var(--planweb-text); box-shadow: inset 0 0 0 var(--planweb-bw) var(--planweb-text); }
 #planweb_next .planweb-tile-text { min-width: 0; overflow-wrap: anywhere; font: var(--planweb-text-body); }
 #planweb_next .planweb-tile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--planweb-gap-icon) var(--planweb-gap-tight); margin-top: var(--planweb-gap-icon); font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
 #planweb_next .planweb-dash-empty { margin: 0 0 var(--planweb-gap); color: var(--planweb-text-muted); }

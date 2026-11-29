@@ -12,8 +12,7 @@
  */
 // phpcs:disable -- a command-line test runner with WordPress stubs.
 list( , $slug, $p, $rel ) = $argv + array( '', '', '', '' );
-$noshell  = (bool) getenv( 'MORE_NOSHELL' ); // the child run: no Kits shell, the plugin's own strip
-$tabs_fn  = $noshell ? '' : ( $argv[4] ?? '' );
+$tabs_fn  = $argv[4] ?? '';
 $tabs_src = $argv[5] ?? '';
 define( 'ABSPATH', __DIR__ . '/' );
 $GLOBALS['hooks']   = array();
@@ -35,9 +34,6 @@ function admin_url( $s = '' ) { return 'http://example.test/wp-admin/' . $s; }
 function current_user_can( $c ) { return $GLOBALS['can'] && ( $GLOBALS['can_cap'][ $c ] ?? true ); }
 function get_plugins() { return $GLOBALS['plugins']; }
 function is_plugin_active( $f ) { return in_array( $f, $GLOBALS['active'], true ); }
-if ( ! $noshell ) {
-	function kits_shell_app() {}
-}
 function wp_nonce_field( $a ) { echo '<input type="hidden" name="_wpnonce" value="nonce-' . $a . '">'; }
 function check_admin_referer( $a ) { $GLOBALS['checked'] = $a; return true; }
 function activate_plugin( $f ) { $GLOBALS['activated'][] = $f; return null; }
@@ -66,43 +62,19 @@ if ( '' !== $tabs_fn ) {
 	$ok( "$tabs_fn is in $tabs_src", (bool) preg_match( '/^function ' . preg_quote( $tabs_fn, '/' ) . '\(.*?^}\n/ms', $src, $m ) );
 	eval( $m[0] );
 }
+// The plugin's own shared components, as small stand-ins (the real ones are in its includes/*-components.php).
+eval( strtr( '
+function @P@_h( $l, $t, $i = "" ) { return "<h$l>" . htmlspecialchars( $t ) . "</h$l>"; }
+function @P@_pill( $s, $t, $i = "", $z = "" ) { return "<span class=\"pill pill-$s\">" . htmlspecialchars( $t ) . "</span>"; }
+function @P@_brand_chip( $s, $n = "" ) { return "<span class=\"chip\">" . htmlspecialchars( $n ) . "</span>"; }
+function @P@_btn( $label, $icon, $a = array() ) {
+	$attr = ( isset( $a["aria_label"] ) ? " aria-label=\"" . htmlspecialchars( $a["aria_label"] ) . "\"" : "" ) . ( $a["attrs"] ?? "" );
+	return isset( $a["href"] ) ? "<a class=\"btn\" href=\"" . htmlspecialchars( $a["href"] ) . "\"$attr>" . htmlspecialchars( $label ) . "</a>" : "<button type=\"" . ( $a["type"] ?? "button" ) . "\"$attr>" . htmlspecialchars( $label ) . "</button>";
+}', array( '@P@' => $p ) ) );
 $file = "$root/plugins/$slug/$rel";
 $code = file_get_contents( $file );
 require $file;
 $f = fn( $name ) => $p . '_more_' . $name;
-if ( $noshell ) {
-	// Without Kits Core's shell: the plugin's own strip above its screens, one tab per menu item, More from Kits last.
-	global $submenu, $parent_file, $submenu_file, $plugin_page;
-	$parent = $slug; // the plugin's menu slug
-	define( strtoupper( $p ) . ( 'rankweb' === $p ? '_SEO_MENU' : ( 'sourceweb' === $p ? '_SRC_MENU' : '_PAGE' ) ), $parent );
-	$submenu[ $parent ] = array(
-		array( 'Dashboard', 'read', $parent ),
-		array( 'Things <span class="count">3</span>', 'read', $parent . '-things' ),
-		array( 'Admin only', 'manage_everything', $parent . '-admin' ),
-		array( 'Posts', 'read', 'edit.php?post_type=x' ),
-	);
-	$strip = function ( $page, $pf, $sf ) use ( $parent ) {
-		global $parent_file, $submenu_file, $plugin_page;
-		list( $plugin_page, $parent_file, $submenu_file ) = array( $page, $pf, $sf );
-		ob_start();
-		foreach ( $GLOBALS['hooks']['in_admin_header'] ?? array() as $cb ) { $cb(); }
-		return ob_get_clean();
-	};
-	$GLOBALS['can_cap'] = array( 'manage_everything' => false );
-	$h = $strip( $parent . '-things', $parent, $parent . '-things' );
-	preg_match_all( '#<a class="nav-tab( nav-tab-active)?" href="([^"]*)"[^>]*>([^<]*)</a>#', $h, $m, PREG_SET_ORDER );
-	$labels = array_column( $m, 3 );
-	if ( 'rankweb' !== $p ) { $ok( 'strip: one tab per menu item (no count bubble text, no tab for a screen the user may not open), More from Kits last', array( 'Dashboard', 'Things', 'Posts', 'More from Kits' ) === $labels ); } // RankWeb's bar is a fixed list, not built from the menu
-	if ( 'rankweb' !== $p ) { $ok( 'strip: the open screen is the highlighted tab, only one', 1 === substr_count( $h, 'class="nav-tab nav-tab-active"' ) && 'Things' === $m[1][3] && ' nav-tab-active' === $m[1][1] ); } // RankWeb's bar is a fixed list, not built from the menu
-	if ( 'rankweb' !== $p ) { $ok( 'strip: addresses are the menu\'s (page= or a file address), More goes to its screen', false !== strpos( $m[0][2], 'admin.php?page=' . $parent ) && false !== strpos( $m[2][2], 'edit.php?post_type=x' ) && false !== strpos( $m[3][2], $f( 'rel' )() ) ); } // RankWeb's bar is a fixed list, not built from the menu
-	$ok( 'strip: not printed on another plugin\'s screen', '' === $strip( 'other', 'other-menu', 'other' ) );
-	$h = $strip( $slug . '-more', 'whatever', 'x' );
-	$ok( 'strip: on the More screen More from Kits is the open tab', 1 === substr_count( $h, 'class="nav-tab nav-tab-active"' ) && (bool) preg_match( '#nav-tab nav-tab-active" href="[^"]*" aria-current="page">More from Kits</a>#', $h ) );
-	$ok( 'strip: black, white and grey only (no colour but the plugin-neutral accent bar)', false === stripos( $h, 'gradient' ) );
-	echo $fail ? "$fail failed\n" : "$slug: strip ok\n";
-	exit( $fail ? 1 : 0 );
-}
-
 // No menu entry: nothing but the hidden screen (no parent), and for a tab-only plugin nothing at all.
 foreach ( $GLOBALS['hooks']['admin_menu'] ?? array() as $cb ) {
 	$cb();
@@ -132,11 +104,11 @@ ob_start();
 $f( 'body' )();
 $html = ob_get_clean();
 foreach ( $prods as $k => $x ) {
-	$ok( "the card for $k is there", false !== strpos( $html, '<h2>' . $x[0] . '</h2>' ) );
+	$ok( "the row for $k is there", false !== strpos( $html, '<h3 class="' . $p . '-row__name">' . $x[0] . '</h3>' ) );
 }
-$ok( 'does not list itself or Kits Core', ! preg_match( '#<h2>' . preg_quote( ucfirst( $slug ), '#' ) . '</h2>#i', $html ) && false === stripos( $html, 'Kits Core' ) );
+$ok( 'does not list itself or Kits Core', ! preg_match( '#row__name">' . preg_quote( ucfirst( $slug ), '#' ) . '</h3>#i', $html ) && false === stripos( $html, 'Kits Core' ) );
 // The three states: active -> Open, installed -> Activate (a nonce form), not installed -> Get it (the public page).
-$card = function ( $name ) use ( $html ) { return preg_match( '#<h2>' . $name . '</h2>.*?</div>#s', $html, $m ) ? $m[0] : ''; };
+$card = function ( $name ) use ( $html ) { return preg_match( '#row__name">' . $name . '</h3>.*?</li>#s', $html, $m ) ? $m[0] : ''; };
 $cm = $card( 'MailWeb' ); $cp = $card( 'PlanWeb' ); $cr = $card( 'RankWeb' );
 if ( 'mailweb' !== $slug ) { $ok( 'active: Open, to its admin screen, no form', false !== strpos( $cm, '>Open<' ) && false !== strpos( $cm, 'href="http://example.test/wp-admin/admin.php?page=mailweb"' ) && false === strpos( $cm, '<form' ) ); }
 if ( 'planweb' !== $slug ) { $ok( 'installed, not active: Activate, a post form with a nonce, no link out', false !== strpos( $cp, '>Activate<' ) && false !== strpos( $cp, 'admin-post.php' ) && false !== strpos( $cp, 'nonce-' . $p . '_more_activate_planweb' ) && false !== strpos( $cp, 'value="' . $p . '_more_activate"' ) && false === strpos( $cp, 'wugweb.com' ) ); }
@@ -193,16 +165,6 @@ if ( $tab_only ) {
 	$ok( 'more_last puts the tab after Settings in a tab list', array( 'a', 'settings', 'more' ) === array_column( $f( 'last' )( $mixed ), 'slug' ) );
 	$ok( 'more_last puts the tab last in a label map', array( 'a', 'settings', 'more' ) === array_keys( $f( 'last' )( array( 'a' => 'A', 'more' => 'M', 'settings' => 'S' ) ) ) );
 }
-// The row Kits Core prints above plain screens: last there too, and only for this plugin's menu.
-$rows = array( array( 'Dashboard', 'admin.php?page=x', true ), array( 'Settings', 'admin.php?page=y', false ) );
-// A plugin that does not integrate with that row (MailWeb) registers no hook, and then there is nothing to check.
-if ( ! empty( $GLOBALS['hooks']['kits_fold_row_tabs'][0] ) ) {
-	$flt = $GLOBALS['hooks']['kits_fold_row_tabs'][0];
-	$r   = $flt( $rows, $slug );
-	$ok( 'the fold row gets the tab last', 3 === count( $r ) && 'More from Kits' === $r[2][0] && $f( 'rel' )() === $r[2][1] );
-	$ok( 'another menu\'s row is left alone', $rows === $flt( $rows, 'some-other-menu' ) );
-}
-
 // The plugin's own tab list (where it has one): More from Kits is its last tab, once.
 if ( '' !== $tabs_fn ) {
 	$own = $tabs_fn( '' );
@@ -214,15 +176,6 @@ if ( '' !== $tabs_fn ) {
 	$none = $tabs_fn( '' );
 	$ok( "$tabs_fn: no More tab without the capability", ! array_filter( $none, fn( $x ) => 'more' === $x['slug'] ) );
 	$GLOBALS['can'] = true;
-	if ( ! $tab_only ) {
-		ob_start();
-		$f( 'page' )();
-		$page = ob_get_clean();
-		if ( false === strpos( $page, 'nav-tab' ) ) {
-			$page = ''; // the bar is printed by the plugin's in_admin_header hook, not inside the screen: the strip checks of the child run cover it
-		}
-		$ok( 'the screen shows the plugin\'s tab bar with More from Kits last and open', '' === $page || ( (bool) preg_match( '#nav-tab nav-tab-active" href="[^"]*" aria-current="page">More from Kits</a></nav>#', $page ) && 1 === substr_count( $page, 'nav-tab-active' ) ) );
-	}
 }
 if ( ! $tab_only ) {
 	$GLOBALS['can'] = false;
@@ -230,11 +183,6 @@ if ( ! $tab_only ) {
 	try { $f( 'page' )(); } catch ( Exception $e ) { $died = true; }
 	$ok( 'the screen refuses a user without the capability', $died );
 	$GLOBALS['can'] = true;
-}
-if ( 'rankweb' === $slug ) {
-	putenv( 'MORE_NOSHELL=1' );
-	passthru( PHP_BINARY . ' ' . escapeshellarg( __FILE__ ) . ' ' . implode( ' ', array_map( 'escapeshellarg', array_slice( $argv, 1, 3 ) ) ), $rc );
-	$fail += $rc ? 1 : 0;
 }
 echo $fail ? "$fail failed\n" : "$slug: more tab ok\n";
 exit( $fail ? 1 : 0 );

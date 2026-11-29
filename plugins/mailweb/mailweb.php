@@ -143,5 +143,4 @@ register_deactivation_hook(
 // More from Kits: one quiet page that lists the other Kits plugins. The WordPress.org build leaves this file out.
 if ( file_exists( __DIR__ . '/includes/more-from-kits.php' ) ) {
 	require_once __DIR__ . '/includes/more-from-kits.php';
-	require_once __DIR__ . '/includes/mailweb-more-screen.php'; // the screen drawn under the shared header
 }

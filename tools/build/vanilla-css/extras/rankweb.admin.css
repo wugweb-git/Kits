@@ -1,9 +1,6 @@
 /* RankWeb screens: only what the shared layer does not already give. Tokens only. */
 
 /* The row of tools, Settings groups and views under the tab bar: buttons that wrap inside the page; the open one is filled. */
-body.pw-ui .rankweb-subnav { display: flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight); margin: 0 0 var(--rankweb-section-space); }
-body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"] { background: var(--rankweb-accent); border-color: var(--rankweb-accent); color: var(--rankweb-accent-text); }
-body.pw-ui .rankweb-subnav .rankweb-btn[aria-current="page"]:hover { background: var(--rankweb-accent-hover); border-color: var(--rankweb-accent-hover); color: var(--rankweb-accent-text); }
 body.pw-ui .rankweb-tabs + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap-loose)); }
 body.pw-ui .rankweb-subnav + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap)); }
 
@@ -63,5 +60,7 @@ body.pw-ui .rankweb-more { max-width: var(--rankweb-w-page); margin: 0 0 var(--r
 #rankweb_dashboard h3 { font: var(--rankweb-text-subheading); margin: 0 0 var(--rankweb-gap-tight); }
 #rankweb_dashboard .rankweb-cards { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--rankweb-gap); }
 
-/* Every table cell and caption reads from the left, including the hidden chart tables. */
-body.pw-ui th, body.pw-ui caption { text-align: left; }
+
+/* "Open the list behind each number": a button that shows the row of list buttons. */
+body.pw-ui .rankweb-more .rankweb-btn-group { margin-top: var(--rankweb-gap); }
+body.pw-ui .rankweb-more .rankweb-btn-group[hidden] { display: none; }

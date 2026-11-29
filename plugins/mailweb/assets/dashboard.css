@@ -65,7 +65,7 @@
 	--mailweb-section-space: var(--mailweb-space-6); --mailweb-page-pad: var(--mailweb-space-4);
 	--mailweb-h-control: 36px; --mailweb-h-control-sm: 32px; --mailweb-h-control-lg: 44px; --mailweb-h-row: 44px; --mailweb-h-row-dense: 36px;
 	--mailweb-bw: 1px; --mailweb-nudge: .15em; --mailweb-space-half: 2px; --mailweb-bw-bar: 4px;
-	--mailweb-w-page: 1280px; --mailweb-w-label: 220px; --mailweb-w-prose: 70ch; --mailweb-w-field-s: 6rem; --mailweb-w-field-m: 20rem;
+	--mailweb-w-row-status: 11rem; --mailweb-w-row-actions: 20rem; --mailweb-w-page: 1280px; --mailweb-w-label: 220px; --mailweb-w-prose: 70ch; --mailweb-w-field-s: 6rem; --mailweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--mailweb-success-bg: #e8f5ed; --mailweb-success-border: #7fbf98; --mailweb-success-text: #0b5a2a; --mailweb-success-icon: #157a3c;
 	--mailweb-error-bg: #fdeded; --mailweb-error-border: #e29a98; --mailweb-error-text: #9f1f1c; --mailweb-error-icon: #c62828;
@@ -110,8 +110,8 @@
 #mailweb_widget :where(.wrap) :is(code, kbd, pre) { font: var(--mailweb-text-code); }
 #mailweb_widget .page-title-action { border-radius: var(--mailweb-radius-btn); }
 #mailweb_widget .wrap h2 .mailweb-ico, #mailweb_widget .wrap h3 .mailweb-ico, #mailweb_widget .wrap h4 .mailweb-ico { margin-right: var(--mailweb-gap-icon); vertical-align: -.15em; }
-#mailweb_widget .wrap > :first-child, #mailweb_widget .postbox .inside > :first-child, #mailweb_widget .mailweb-card > :first-child { margin-top: 0; }
-#mailweb_widget .postbox .inside > :last-child, #mailweb_widget .mailweb-card > :last-child { margin-bottom: 0; }
+#mailweb_widget .wrap > :first-child, #mailweb_widget .inside > :first-child, #mailweb_widget .mailweb-card > :first-child { margin-top: 0; }
+#mailweb_widget .inside > :last-child, #mailweb_widget .mailweb-card > :last-child { margin-bottom: 0; }
 /* Links: ink, underlined, never the WordPress or admin-colour-scheme blue. */
 #mailweb_widget :where(.wrap a:not(.button, .nav-tab, .mailweb-btn, .mailweb-tab, .mailweb-pill, .mailweb-ibtn, .mailweb-act)) { color: var(--mailweb-text); text-decoration: underline; text-underline-offset: 2px; }
 #mailweb_widget :where(.wrap a:not(.button, .nav-tab, .mailweb-btn, .mailweb-tab, .mailweb-pill, .mailweb-ibtn, .mailweb-act)):hover { color: var(--mailweb-accent-hover); text-decoration-thickness: 2px; }
@@ -150,13 +150,13 @@
 @media (max-width: 600px) { #mailweb_widget .mailweb-cards--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Cards: one hairline border, no shadow. */
-#mailweb_widget .postbox, #mailweb_widget .form-table, #mailweb_widget .card, #mailweb_widget .mailweb-card { background: var(--mailweb-surface); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-card); box-shadow: none; }
-#mailweb_widget .postbox { margin: 0 0 var(--mailweb-section-space); }
+#mailweb_widget, #mailweb_widget .form-table, #mailweb_widget .card, #mailweb_widget .mailweb-card { background: var(--mailweb-surface); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-card); box-shadow: none; }
+#mailweb_widget { margin: 0 0 var(--mailweb-section-space); }
 #mailweb_widget .card, #mailweb_widget .mailweb-card { max-width: none; padding: var(--mailweb-pad-card); }
 #mailweb_widget .mailweb-panel { background: var(--mailweb-surface); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-panel); padding: var(--mailweb-pad-panel); }
-#mailweb_widget .postbox .postbox-header { border-bottom: var(--mailweb-bw) solid var(--mailweb-border-soft); }
-#mailweb_widget .postbox .inside { margin: 0; padding: var(--mailweb-gap-loose) var(--mailweb-space-5); }
-#mailweb_widget .postbox .postbox-header h2, #mailweb_widget .postbox h2.hndle { font: var(--mailweb-text-heading); margin: 0; padding: var(--mailweb-gap) var(--mailweb-space-5); display: flex; align-items: center; gap: var(--mailweb-gap-tight); }
+#mailweb_widget .postbox-header { border-bottom: var(--mailweb-bw) solid var(--mailweb-border-soft); }
+#mailweb_widget .inside { margin: 0; padding: var(--mailweb-gap-loose) var(--mailweb-space-5); }
+#mailweb_widget .postbox-header h2, #mailweb_widget h2.hndle { font: var(--mailweb-text-heading); margin: 0; padding: var(--mailweb-gap) var(--mailweb-space-5); display: flex; align-items: center; gap: var(--mailweb-gap-tight); }
 
 /* Form layout: label column fixed, field column flexible, stacked at 600px. */
 #mailweb_widget .form-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; margin: 0 0 var(--mailweb-section-space); }
@@ -185,7 +185,7 @@
 #mailweb_widget .mailweb-table-wrap tfoot { display: none; }
 #mailweb_widget .mailweb-toolbar select { min-width: 4.75rem; }
 #mailweb_widget .mailweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--mailweb-gap-tight); font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
-#mailweb_widget .mailweb-toolbar__count { margin-left: auto; font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+#mailweb_widget .mailweb-toolbar__count { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 #mailweb_widget .mailweb-hint { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 #mailweb_widget .mailweb-card:has(> .mailweb-field) { padding: var(--mailweb-gap) var(--mailweb-space-5); margin-bottom: var(--mailweb-section-space); }
 #mailweb_widget .mailweb-field__body { display: flex; flex-direction: column; gap: var(--mailweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { #mailweb_widget .wp-list-table td::before, #mailweb_widget .wp-list-table th::before { content: none !important; display: none !important; } #mailweb_widget .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--mailweb-pad-cell-y) var(--mailweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { #mailweb_widget .mailweb-row__actions .mailweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+#mailweb_widget .mailweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mailweb-gap-tight); margin: 0 0 var(--mailweb-section-space); }
+#mailweb_widget .mailweb-subnav .mailweb-btn[aria-current="page"] { background: var(--mailweb-accent); border-color: var(--mailweb-accent); color: var(--mailweb-accent-text); }
+#mailweb_widget .mailweb-subnav .mailweb-btn[aria-current="page"]:hover { background: var(--mailweb-accent-hover); border-color: var(--mailweb-accent-hover); color: var(--mailweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+#mailweb_widget th, #mailweb_widget caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+#mailweb_widget .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--mailweb-h-control-sm); margin: 0; padding: 0 var(--mailweb-gap); top: 0; border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-surface); color: var(--mailweb-text); font: var(--mailweb-text-button); text-decoration: none; }
+#mailweb_widget .wrap .page-title-action:hover { border-color: var(--mailweb-text); background: var(--mailweb-surface-soft); color: var(--mailweb-text); }
+#mailweb_widget .wrap .page-title-action:focus-visible { outline: 2px solid var(--mailweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	#mailweb_widget .wp-list-table th, #mailweb_widget .wp-list-table td, #mailweb_widget .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	#mailweb_widget .wp-list-table thead { display: table-header-group; }
+	#mailweb_widget .wp-list-table tbody { display: table-row-group; }
+	#mailweb_widget .wp-list-table tr { display: table-row; }
+	#mailweb_widget .wp-list-table tr[hidden] { display: none; }
+	#mailweb_widget .wp-list-table td::before, #mailweb_widget .wp-list-table .toggle-row { display: none; }
+	#mailweb_widget .wp-list-table td .mailweb-btn, #mailweb_widget .wp-list-table td .mailweb-status { white-space: nowrap; }
+	#mailweb_widget .mailweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	#mailweb_widget .mailweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--mailweb-w-row-status) var(--mailweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 #mailweb_widget .mailweb-setting { display: grid; gap: var(--mailweb-gap-tight); padding: var(--mailweb-gap-loose) var(--mailweb-space-5); margin: 0 0 var(--mailweb-section-space); background: var(--mailweb-surface); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-card); }
@@ -526,13 +551,6 @@
 #mailweb_widget .mailweb-dns-value { display: block; width: 100%; font: var(--mailweb-text-code); word-break: break-all; user-select: all; }
 #mailweb_widget .mailweb-note { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 #mailweb_widget .mailweb-name { font: var(--mailweb-text-label-strong); }
-@media (max-width: 782px) {
-	#mailweb_widget .wp-list-table th, #mailweb_widget .wp-list-table td, #mailweb_widget .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; white-space: nowrap; width: auto; }
-	#mailweb_widget .wp-list-table thead { display: table-header-group; }
-	#mailweb_widget .wp-list-table tbody { display: table-row-group; }
-	#mailweb_widget .wp-list-table tr { display: table-row; }
-	#mailweb_widget .wp-list-table td::before, #mailweb_widget .wp-list-table .toggle-row { display: none; }
-}
 
 /* Logos: the controls sit in the row's actions. */
 #mailweb_widget .mailweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--mailweb-gap-tight); }

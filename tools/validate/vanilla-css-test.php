@@ -175,17 +175,16 @@ foreach ( $plugins as $slug => $cfg ) {
 			}
 			$no_cmt = preg_replace( '#/\*.*?\*/#s', '', $css );
 			t( 0 === preg_match( '/text-align\s*:\s*(right|end)\b/i', $no_cmt ), "$slug admin: no right-aligned text (everything is left-aligned)" );
-			// Raw spacing and font values outside the token declarations: the whole file for insightweb, the shared part (before the extras) for the others.
-			$cut  = strpos( $css, '/* Plugin-specific rules' );
-			$body = preg_replace( '/--[a-z0-9-]+\s*:[^;]*;/i', '', preg_replace( '#/\*.*?\*/#s', '', ( 'insightweb' === $slug || false === $cut ) ? $css : substr( $css, 0, $cut ) ) );
+			// Raw spacing and font values outside the token declarations: the whole file, extras included, for every plugin.
+			$body = preg_replace( '/--[a-z0-9-]+\s*:[^;]*;/i', '', preg_replace( '#/\*.*?\*/#s', '', $css ) );
 			$raw_sp = preg_match_all( '/(?<![a-z-])(margin|padding|gap|row-gap|column-gap)(-[a-z]+)?\s*:[^;{}]*?(?<![\w.-])(?!0(?:px)?\b)\d*\.?\d+(px|rem|em)\b/i', $body, $mm );
 			$raw_ft = preg_match_all( '/(?<![a-z-])(font-size|font-weight|line-height)\s*:(?!\s*(?:var\(|inherit|0\b))[^;{}]*\d/i', $body, $mf );
-			if ( 'insightweb' === $slug ) {
-				t( 0 === $raw_sp, "$slug admin: no raw px/rem margin, padding or gap outside the token block (" . implode( ' | ', array_slice( $mm[0], 0, 4 ) ) . ')' );
-				t( 0 === $raw_ft, "$slug admin: no raw font-size, font-weight or line-height outside the token block (" . implode( ' | ', array_slice( $mf[0], 0, 4 ) ) . ')' );
-			} else {
-				echo "note: $slug admin CSS: $raw_sp raw spacing and $raw_ft raw font values (its extras are not converted yet)\n";
-			}
+			// The plugin-specific part (after the extras marker): no raw px at all outside media conditions and focus outlines, and no raw hex.
+			$cut_x  = strpos( $css, '/* Plugin-specific rules' );
+			$extras = false === $cut_x ? '' : preg_replace( '/@media[^{]*\{/', '{', preg_replace( '/outline(-offset)?\s*:[^;]*;/i', '', preg_replace( '/--[a-z0-9-]+\s*:[^;]*;/i', '', preg_replace( '#/\*.*?\*/#s', '', substr( $css, $cut_x ) ) ) ) );
+			t( 0 === preg_match( '/\d\.?\d*px\b/', $extras ) && 0 === preg_match( '/#[0-9a-f]{3,8}\b/i', $extras ), "$slug admin: the extras hold no raw px and no raw hex" );
+			t( 0 === $raw_sp, "$slug admin: no raw px/rem margin, padding or gap outside the token block (" . implode( ' | ', array_slice( $mm[0], 0, 4 ) ) . ')' );
+			t( 0 === $raw_ft, "$slug admin: no raw font-size, font-weight or line-height outside the token block (" . implode( ' | ', array_slice( $mf[0], 0, 4 ) ) . ')' );
 			t( 1 === preg_match( '/thead th[^{]*\{[^}]*padding: var\(--' . $slug . '-pad-cell-y\) var\(--' . $slug . '-pad-cell-x\)/', $css ) && 1 === preg_match( '/tbody td[^{]*\{[^}]*padding: var\(--' . $slug . '-pad-cell-y\) var\(--' . $slug . '-pad-cell-x\)/', $css ), "$slug admin: header and body cells share the cell padding tokens" );
 		}
 		t( 1 === preg_match( '/\.' . preg_quote( $slug, '/' ) . '-status--success/', $css ) && 1 === preg_match( '/\.' . preg_quote( $slug, '/' ) . '-status--error/', $css ), "$slug $layer: status pill classes" );

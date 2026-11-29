@@ -65,7 +65,7 @@
 	--rankweb-section-space: var(--rankweb-space-6); --rankweb-page-pad: var(--rankweb-space-4);
 	--rankweb-h-control: 36px; --rankweb-h-control-sm: 32px; --rankweb-h-control-lg: 44px; --rankweb-h-row: 44px; --rankweb-h-row-dense: 36px;
 	--rankweb-bw: 1px; --rankweb-nudge: .15em; --rankweb-space-half: 2px; --rankweb-bw-bar: 4px;
-	--rankweb-w-page: 1280px; --rankweb-w-label: 220px; --rankweb-w-prose: 70ch; --rankweb-w-field-s: 6rem; --rankweb-w-field-m: 20rem;
+	--rankweb-w-row-status: 11rem; --rankweb-w-row-actions: 20rem; --rankweb-w-page: 1280px; --rankweb-w-label: 220px; --rankweb-w-prose: 70ch; --rankweb-w-field-s: 6rem; --rankweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--rankweb-success-bg: #e8f5ed; --rankweb-success-border: #7fbf98; --rankweb-success-text: #0b5a2a; --rankweb-success-icon: #157a3c;
 	--rankweb-error-bg: #fdeded; --rankweb-error-border: #e29a98; --rankweb-error-text: #9f1f1c; --rankweb-error-icon: #c62828;
@@ -110,8 +110,8 @@
 #rankweb_dashboard :where(.wrap) :is(code, kbd, pre) { font: var(--rankweb-text-code); }
 #rankweb_dashboard .page-title-action { border-radius: var(--rankweb-radius-btn); }
 #rankweb_dashboard .wrap h2 .rankweb-ico, #rankweb_dashboard .wrap h3 .rankweb-ico, #rankweb_dashboard .wrap h4 .rankweb-ico { margin-right: var(--rankweb-gap-icon); vertical-align: -.15em; }
-#rankweb_dashboard .wrap > :first-child, #rankweb_dashboard .postbox .inside > :first-child, #rankweb_dashboard .rankweb-card > :first-child { margin-top: 0; }
-#rankweb_dashboard .postbox .inside > :last-child, #rankweb_dashboard .rankweb-card > :last-child { margin-bottom: 0; }
+#rankweb_dashboard .wrap > :first-child, #rankweb_dashboard .inside > :first-child, #rankweb_dashboard .rankweb-card > :first-child { margin-top: 0; }
+#rankweb_dashboard .inside > :last-child, #rankweb_dashboard .rankweb-card > :last-child { margin-bottom: 0; }
 /* Links: ink, underlined, never the WordPress or admin-colour-scheme blue. */
 #rankweb_dashboard :where(.wrap a:not(.button, .nav-tab, .rankweb-btn, .rankweb-tab, .rankweb-pill, .rankweb-ibtn, .rankweb-act)) { color: var(--rankweb-text); text-decoration: underline; text-underline-offset: 2px; }
 #rankweb_dashboard :where(.wrap a:not(.button, .nav-tab, .rankweb-btn, .rankweb-tab, .rankweb-pill, .rankweb-ibtn, .rankweb-act)):hover { color: var(--rankweb-accent-hover); text-decoration-thickness: 2px; }
@@ -150,13 +150,13 @@
 @media (max-width: 600px) { #rankweb_dashboard .rankweb-cards--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Cards: one hairline border, no shadow. */
-#rankweb_dashboard .postbox, #rankweb_dashboard .form-table, #rankweb_dashboard .card, #rankweb_dashboard .rankweb-card { background: var(--rankweb-surface); border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-card); box-shadow: none; }
-#rankweb_dashboard .postbox { margin: 0 0 var(--rankweb-section-space); }
+#rankweb_dashboard, #rankweb_dashboard .form-table, #rankweb_dashboard .card, #rankweb_dashboard .rankweb-card { background: var(--rankweb-surface); border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-card); box-shadow: none; }
+#rankweb_dashboard { margin: 0 0 var(--rankweb-section-space); }
 #rankweb_dashboard .card, #rankweb_dashboard .rankweb-card { max-width: none; padding: var(--rankweb-pad-card); }
 #rankweb_dashboard .rankweb-panel { background: var(--rankweb-surface); border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-panel); padding: var(--rankweb-pad-panel); }
-#rankweb_dashboard .postbox .postbox-header { border-bottom: var(--rankweb-bw) solid var(--rankweb-border-soft); }
-#rankweb_dashboard .postbox .inside { margin: 0; padding: var(--rankweb-gap-loose) var(--rankweb-space-5); }
-#rankweb_dashboard .postbox .postbox-header h2, #rankweb_dashboard .postbox h2.hndle { font: var(--rankweb-text-heading); margin: 0; padding: var(--rankweb-gap) var(--rankweb-space-5); display: flex; align-items: center; gap: var(--rankweb-gap-tight); }
+#rankweb_dashboard .postbox-header { border-bottom: var(--rankweb-bw) solid var(--rankweb-border-soft); }
+#rankweb_dashboard .inside { margin: 0; padding: var(--rankweb-gap-loose) var(--rankweb-space-5); }
+#rankweb_dashboard .postbox-header h2, #rankweb_dashboard h2.hndle { font: var(--rankweb-text-heading); margin: 0; padding: var(--rankweb-gap) var(--rankweb-space-5); display: flex; align-items: center; gap: var(--rankweb-gap-tight); }
 
 /* Form layout: label column fixed, field column flexible, stacked at 600px. */
 #rankweb_dashboard .form-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; margin: 0 0 var(--rankweb-section-space); }
@@ -185,7 +185,7 @@
 #rankweb_dashboard .rankweb-table-wrap tfoot { display: none; }
 #rankweb_dashboard .rankweb-toolbar select { min-width: 4.75rem; }
 #rankweb_dashboard .rankweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--rankweb-gap-tight); font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
-#rankweb_dashboard .rankweb-toolbar__count { margin-left: auto; font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+#rankweb_dashboard .rankweb-toolbar__count { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
 #rankweb_dashboard .rankweb-hint { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
 #rankweb_dashboard .rankweb-card:has(> .rankweb-field) { padding: var(--rankweb-gap) var(--rankweb-space-5); margin-bottom: var(--rankweb-section-space); }
 #rankweb_dashboard .rankweb-field__body { display: flex; flex-direction: column; gap: var(--rankweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { #rankweb_dashboard .wp-list-table td::before, #rankweb_dashboard .wp-list-table th::before { content: none !important; display: none !important; } #rankweb_dashboard .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--rankweb-pad-cell-y) var(--rankweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { #rankweb_dashboard .rankweb-row__actions .rankweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+#rankweb_dashboard .rankweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rankweb-gap-tight); margin: 0 0 var(--rankweb-section-space); }
+#rankweb_dashboard .rankweb-subnav .rankweb-btn[aria-current="page"] { background: var(--rankweb-accent); border-color: var(--rankweb-accent); color: var(--rankweb-accent-text); }
+#rankweb_dashboard .rankweb-subnav .rankweb-btn[aria-current="page"]:hover { background: var(--rankweb-accent-hover); border-color: var(--rankweb-accent-hover); color: var(--rankweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+#rankweb_dashboard th, #rankweb_dashboard caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+#rankweb_dashboard .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--rankweb-h-control-sm); margin: 0; padding: 0 var(--rankweb-gap); top: 0; border: var(--rankweb-bw) solid var(--rankweb-border-strong); border-radius: var(--rankweb-radius-btn); background: var(--rankweb-surface); color: var(--rankweb-text); font: var(--rankweb-text-button); text-decoration: none; }
+#rankweb_dashboard .wrap .page-title-action:hover { border-color: var(--rankweb-text); background: var(--rankweb-surface-soft); color: var(--rankweb-text); }
+#rankweb_dashboard .wrap .page-title-action:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	#rankweb_dashboard .wp-list-table th, #rankweb_dashboard .wp-list-table td, #rankweb_dashboard .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	#rankweb_dashboard .wp-list-table thead { display: table-header-group; }
+	#rankweb_dashboard .wp-list-table tbody { display: table-row-group; }
+	#rankweb_dashboard .wp-list-table tr { display: table-row; }
+	#rankweb_dashboard .wp-list-table tr[hidden] { display: none; }
+	#rankweb_dashboard .wp-list-table td::before, #rankweb_dashboard .wp-list-table .toggle-row { display: none; }
+	#rankweb_dashboard .wp-list-table td .rankweb-btn, #rankweb_dashboard .wp-list-table td .rankweb-status { white-space: nowrap; }
+	#rankweb_dashboard .rankweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	#rankweb_dashboard .rankweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--rankweb-w-row-status) var(--rankweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 #rankweb_dashboard .rankweb-setting { display: grid; gap: var(--rankweb-gap-tight); padding: var(--rankweb-gap-loose) var(--rankweb-space-5); margin: 0 0 var(--rankweb-section-space); background: var(--rankweb-surface); border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-card); }
@@ -480,9 +505,6 @@
 /* RankWeb screens: only what the shared layer does not already give. Tokens only. */
 
 /* The row of tools, Settings groups and views under the tab bar: buttons that wrap inside the page; the open one is filled. */
-#rankweb_dashboard .rankweb-subnav { display: flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight); margin: 0 0 var(--rankweb-section-space); }
-#rankweb_dashboard .rankweb-subnav .rankweb-btn[aria-current="page"] { background: var(--rankweb-accent); border-color: var(--rankweb-accent); color: var(--rankweb-accent-text); }
-#rankweb_dashboard .rankweb-subnav .rankweb-btn[aria-current="page"]:hover { background: var(--rankweb-accent-hover); border-color: var(--rankweb-accent-hover); color: var(--rankweb-accent-text); }
 #rankweb_dashboard .rankweb-tabs + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap-loose)); }
 #rankweb_dashboard .rankweb-subnav + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap)); }
 
@@ -542,5 +564,7 @@
 #rankweb_dashboard h3 { font: var(--rankweb-text-subheading); margin: 0 0 var(--rankweb-gap-tight); }
 #rankweb_dashboard .rankweb-cards { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--rankweb-gap); }
 
-/* Every table cell and caption reads from the left, including the hidden chart tables. */
-#rankweb_dashboard th, #rankweb_dashboard caption { text-align: left; }
+
+/* "Open the list behind each number": a button that shows the row of list buttons. */
+#rankweb_dashboard .rankweb-more .rankweb-btn-group { margin-top: var(--rankweb-gap); }
+#rankweb_dashboard .rankweb-more .rankweb-btn-group[hidden] { display: none; }

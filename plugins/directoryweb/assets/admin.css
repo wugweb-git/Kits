@@ -65,7 +65,7 @@ body.pw-ui {
 	--directoryweb-section-space: var(--directoryweb-space-6); --directoryweb-page-pad: var(--directoryweb-space-4);
 	--directoryweb-h-control: 36px; --directoryweb-h-control-sm: 32px; --directoryweb-h-control-lg: 44px; --directoryweb-h-row: 44px; --directoryweb-h-row-dense: 36px;
 	--directoryweb-bw: 1px; --directoryweb-nudge: .15em; --directoryweb-space-half: 2px; --directoryweb-bw-bar: 4px;
-	--directoryweb-w-page: 1280px; --directoryweb-w-label: 220px; --directoryweb-w-prose: 70ch; --directoryweb-w-field-s: 6rem; --directoryweb-w-field-m: 20rem;
+	--directoryweb-w-row-status: 11rem; --directoryweb-w-row-actions: 20rem; --directoryweb-w-page: 1280px; --directoryweb-w-label: 220px; --directoryweb-w-prose: 70ch; --directoryweb-w-field-s: 6rem; --directoryweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--directoryweb-success-bg: #e8f5ed; --directoryweb-success-border: #7fbf98; --directoryweb-success-text: #0b5a2a; --directoryweb-success-icon: #157a3c;
 	--directoryweb-error-bg: #fdeded; --directoryweb-error-border: #e29a98; --directoryweb-error-text: #9f1f1c; --directoryweb-error-icon: #c62828;
@@ -185,7 +185,7 @@ body.pw-ui .directoryweb-toolbar .search-box input[type="search"] { width: 16rem
 body.pw-ui .directoryweb-table-wrap tfoot { display: none; }
 body.pw-ui .directoryweb-toolbar select { min-width: 4.75rem; }
 body.pw-ui .directoryweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--directoryweb-gap-tight); font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
-body.pw-ui .directoryweb-toolbar__count { margin-left: auto; font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
+body.pw-ui .directoryweb-toolbar__count { font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
 body.pw-ui .directoryweb-hint { font: var(--directoryweb-text-meta); color: var(--directoryweb-text-muted); }
 body.pw-ui .directoryweb-card:has(> .directoryweb-field) { padding: var(--directoryweb-gap) var(--directoryweb-space-5); margin-bottom: var(--directoryweb-section-space); }
 body.pw-ui .directoryweb-field__body { display: flex; flex-direction: column; gap: var(--directoryweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@ body.pw-ui .directoryweb-row__actions form { display: inline-flex; margin: 0; }
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table th::before { content: none !important; display: none !important; } body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--directoryweb-pad-cell-y) var(--directoryweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { body.pw-ui .directoryweb-row__actions .directoryweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+body.pw-ui .directoryweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight); margin: 0 0 var(--directoryweb-section-space); }
+body.pw-ui .directoryweb-subnav .directoryweb-btn[aria-current="page"] { background: var(--directoryweb-accent); border-color: var(--directoryweb-accent); color: var(--directoryweb-accent-text); }
+body.pw-ui .directoryweb-subnav .directoryweb-btn[aria-current="page"]:hover { background: var(--directoryweb-accent-hover); border-color: var(--directoryweb-accent-hover); color: var(--directoryweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+body.pw-ui th, body.pw-ui caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+body.pw-ui .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--directoryweb-h-control-sm); margin: 0; padding: 0 var(--directoryweb-gap); top: 0; border: var(--directoryweb-bw) solid var(--directoryweb-border-strong); border-radius: var(--directoryweb-radius-btn); background: var(--directoryweb-surface); color: var(--directoryweb-text); font: var(--directoryweb-text-button); text-decoration: none; }
+body.pw-ui .wrap .page-title-action:hover { border-color: var(--directoryweb-text); background: var(--directoryweb-surface-soft); color: var(--directoryweb-text); }
+body.pw-ui .wrap .page-title-action:focus-visible { outline: 2px solid var(--directoryweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	body.pw-ui .wp-list-table thead { display: table-header-group; }
+	body.pw-ui .wp-list-table tbody { display: table-row-group; }
+	body.pw-ui .wp-list-table tr { display: table-row; }
+	body.pw-ui .wp-list-table tr[hidden] { display: none; }
+	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
+	body.pw-ui .wp-list-table td .directoryweb-btn, body.pw-ui .wp-list-table td .directoryweb-status { white-space: nowrap; }
+	body.pw-ui .directoryweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	body.pw-ui .directoryweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--directoryweb-w-row-status) var(--directoryweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 body.pw-ui .directoryweb-setting { display: grid; gap: var(--directoryweb-gap-tight); padding: var(--directoryweb-gap-loose) var(--directoryweb-space-5); margin: 0 0 var(--directoryweb-section-space); background: var(--directoryweb-surface); border: var(--directoryweb-bw) solid var(--directoryweb-border); border-radius: var(--directoryweb-radius-card); }
@@ -485,9 +510,6 @@ body.pw-ui .directoryweb-screen { max-width: var(--directoryweb-w-page); }
 body.pw-ui .directoryweb-shell .nav-tab-wrapper { margin-bottom: var(--directoryweb-gap); }
 
 /* The Setup sub-row: buttons under the tab bar while one of the Setup screens is open. */
-body.pw-ui .directoryweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-tight); margin: 0 0 var(--directoryweb-section-space); }
-body.pw-ui .directoryweb-subnav .directoryweb-btn[aria-current="page"] { background: var(--directoryweb-accent); border-color: var(--directoryweb-accent); color: var(--directoryweb-accent-text); }
-body.pw-ui .directoryweb-subnav .directoryweb-btn[aria-current="page"]:hover { background: var(--directoryweb-accent-hover); }
 
 /* Sections, action rows and the page buttons of a list. */
 body.pw-ui .directoryweb-section { display: block; margin: 0 0 var(--directoryweb-section-space); }
@@ -527,18 +549,5 @@ body.pw-ui .directoryweb-body > :first-child { margin-top: 0; }
 
 /* WordPress's own list screen under the shared top: its title is a second-level heading, its "Add" link a button. */
 body.pw-ui .wrap h2.wp-heading-inline { font: var(--directoryweb-text-heading); margin: var(--directoryweb-section-space) var(--directoryweb-gap) var(--directoryweb-gap) 0; padding: 0; }
-body.pw-ui .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--directoryweb-h-control-sm); margin: 0; padding: 0 var(--directoryweb-gap); top: 0; border: var(--directoryweb-bw) solid var(--directoryweb-border-strong); border-radius: var(--directoryweb-radius-btn); background: var(--directoryweb-surface); color: var(--directoryweb-text); font: var(--directoryweb-text-button); text-decoration: none; }
-body.pw-ui .wrap .page-title-action:hover { border-color: var(--directoryweb-text); background: var(--directoryweb-surface-soft); color: var(--directoryweb-text); }
-body.pw-ui .wrap .page-title-action:focus-visible { outline: 2px solid var(--directoryweb-focus); outline-offset: 2px; box-shadow: none; }
 body.pw-ui .directoryweb-body > .directoryweb-state { margin: 0 0 var(--directoryweb-gap-loose); }
 body.pw-ui .directoryweb-field input[type="email"] { width: 100%; max-width: var(--directoryweb-w-field-m); }
-
-/* The tables the plugin draws scroll sideways inside their wrapper on narrow screens instead of stacking cell by cell. */
-@media (max-width: 782px) {
-	body.pw-ui .directoryweb-table-wrap .wp-list-table th, body.pw-ui .directoryweb-table-wrap .wp-list-table td, body.pw-ui .directoryweb-table-wrap .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
-	body.pw-ui .directoryweb-table-wrap .wp-list-table thead { display: table-header-group; }
-	body.pw-ui .directoryweb-table-wrap .wp-list-table tbody { display: table-row-group; }
-	body.pw-ui .directoryweb-table-wrap .wp-list-table tr { display: table-row; }
-	body.pw-ui .directoryweb-table-wrap .wp-list-table tr[hidden] { display: none; }
-}
-body.pw-ui .directoryweb-table-wrap .wp-list-table td .directoryweb-btn, body.pw-ui .directoryweb-table-wrap .wp-list-table td .directoryweb-status { white-space: nowrap; }

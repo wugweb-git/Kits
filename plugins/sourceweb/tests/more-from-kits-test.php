@@ -9,6 +9,8 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 
 function more_test_stubs() {
+	define( 'SOURCEWEB_SRC_CAP', 'read' );
+	function sourceweb_ui_setup_screens() { return array( 'rules' => 'Rules', 'places' => 'Places', 'ai' => 'AI models', 'workers' => 'Workers' ); }
 	function sourceweb_ui_caps() { return array_fill_keys( array( 'dashboard', 'review', 'enrichment', 'sources', 'keywords', 'rules', 'ai', 'places', 'workers', 'logs', 'settings' ), 'read' ); }
 	function sourceweb_ui_url( $s ) { return "http://example.test/wp-admin/admin.php?page=sourceweb&tab=$s"; }
 }

@@ -212,24 +212,6 @@ function directoryweb_ui_tabs( string $screen ): array {
 }
 
 // The shared page top on every DirectoryWeb screen (H1 = plugin name, meta line, one row of icon tabs, the Setup sub-row).
-// more-from-kits.php (generated, shared by the Kits plugins) prints a flat strip of one tab for each menu item: it is taken off
-// here, so a screen has one top and the ten menu items fold into the seven tabs.
-add_action(
-	'in_admin_header',
-	function () {
-		global $wp_filter;
-		if ( isset( $wp_filter['in_admin_header'] ) ) {
-			foreach ( $wp_filter['in_admin_header']->callbacks as $priority => $callbacks ) {
-				foreach ( $callbacks as $cb ) {
-					if ( $cb['function'] instanceof Closure && 'more-from-kits.php' === basename( (string) ( new ReflectionFunction( $cb['function'] ) )->getFileName() ) ) {
-						remove_action( 'in_admin_header', $cb['function'], $priority );
-					}
-				}
-			}
-		}
-	},
-	0
-);
 add_action(
 	'in_admin_header',
 	function () {
@@ -474,33 +456,4 @@ add_action(
 			}
 		);
 	}
-);
-
-/** The screen at admin.php?page=directoryweb-more: the other Kits plugins as rows, under the shared page top. */
-function directoryweb_more_screen(): void {
-	if ( ! function_exists( 'directoryweb_more_allowed' ) || ! directoryweb_more_allowed() ) {
-		wp_die( esc_html__( 'You are not allowed to access this page.', 'directoryweb' ), 403 );
-	}
-	directoryweb_screen_open();
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result word only; nothing is changed by reading it.
-	$done = isset( $_GET['directoryweb_more'] ) ? sanitize_key( wp_unslash( $_GET['directoryweb_more'] ) ) : '';
-	if ( 'activated' === $done || 'failed' === $done ) {
-		wp_admin_notice( esc_html( 'activated' === $done ? __( 'Activated.', 'directoryweb' ) : __( 'That did not work. Nothing was changed.', 'directoryweb' ) ), array( 'type' => 'activated' === $done ? 'success' : 'error', 'dismissible' => true ) );
-	}
-	echo directoryweb_h( 2, __( 'More from Kits', 'directoryweb' ), 'sparkles' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<p>' . esc_html__( 'The other Kits plugins. Each works on its own, and they work better together.', 'directoryweb' ) . '</p>';
-	echo directoryweb_more_cards(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	directoryweb_screen_close();
-}
-// The generated More from Kits screen prints its own heading and cards; this one prints the shared components instead.
-add_action(
-	'admin_menu',
-	function () {
-		if ( function_exists( 'directoryweb_more_page' ) ) {
-			$hook = get_plugin_page_hookname( 'directoryweb-more', '' );
-			remove_all_actions( $hook );
-			add_action( $hook, 'directoryweb_more_screen' );
-		}
-	},
-	102
 );

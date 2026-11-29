@@ -65,7 +65,7 @@ body.pw-ui {
 	--mailweb-section-space: var(--mailweb-space-6); --mailweb-page-pad: var(--mailweb-space-4);
 	--mailweb-h-control: 36px; --mailweb-h-control-sm: 32px; --mailweb-h-control-lg: 44px; --mailweb-h-row: 44px; --mailweb-h-row-dense: 36px;
 	--mailweb-bw: 1px; --mailweb-nudge: .15em; --mailweb-space-half: 2px; --mailweb-bw-bar: 4px;
-	--mailweb-w-page: 1280px; --mailweb-w-label: 220px; --mailweb-w-prose: 70ch; --mailweb-w-field-s: 6rem; --mailweb-w-field-m: 20rem;
+	--mailweb-w-row-status: 11rem; --mailweb-w-row-actions: 20rem; --mailweb-w-page: 1280px; --mailweb-w-label: 220px; --mailweb-w-prose: 70ch; --mailweb-w-field-s: 6rem; --mailweb-w-field-m: 20rem;
 	/* 3. Semantic: text, bg, border, icon per state */
 	--mailweb-success-bg: #e8f5ed; --mailweb-success-border: #7fbf98; --mailweb-success-text: #0b5a2a; --mailweb-success-icon: #157a3c;
 	--mailweb-error-bg: #fdeded; --mailweb-error-border: #e29a98; --mailweb-error-text: #9f1f1c; --mailweb-error-icon: #c62828;
@@ -185,7 +185,7 @@ body.pw-ui .mailweb-toolbar .search-box input[type="search"] { width: 16rem; max
 body.pw-ui .mailweb-table-wrap tfoot { display: none; }
 body.pw-ui .mailweb-toolbar select { min-width: 4.75rem; }
 body.pw-ui .mailweb-toolbar__per { display: inline-flex; align-items: center; gap: var(--mailweb-gap-tight); font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
-body.pw-ui .mailweb-toolbar__count { margin-left: auto; font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+body.pw-ui .mailweb-toolbar__count { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 body.pw-ui .mailweb-hint { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 body.pw-ui .mailweb-card:has(> .mailweb-field) { padding: var(--mailweb-gap) var(--mailweb-space-5); margin-bottom: var(--mailweb-section-space); }
 body.pw-ui .mailweb-field__body { display: flex; flex-direction: column; gap: var(--mailweb-gap-icon); min-width: 0; }
@@ -403,6 +403,31 @@ body.pw-ui .mailweb-row__actions form { display: inline-flex; margin: 0; }
 /* Tables scroll sideways on small screens; WordPress's stacked-cell labels are switched off so the header stays the only label. */
 @media (max-width: 782px) { body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table th::before { content: none !important; display: none !important; } body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { padding: var(--mailweb-pad-cell-y) var(--mailweb-pad-cell-x) !important; } }
 @media (max-width: 600px) { body.pw-ui .mailweb-row__actions .mailweb-btn { flex: 1 1 100%; } }
+/* Sub-navigation: a row of buttons under the tabs, the open one filled. */
+body.pw-ui .mailweb-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mailweb-gap-tight); margin: 0 0 var(--mailweb-section-space); }
+body.pw-ui .mailweb-subnav .mailweb-btn[aria-current="page"] { background: var(--mailweb-accent); border-color: var(--mailweb-accent); color: var(--mailweb-accent-text); }
+body.pw-ui .mailweb-subnav .mailweb-btn[aria-current="page"]:hover { background: var(--mailweb-accent-hover); border-color: var(--mailweb-accent-hover); color: var(--mailweb-accent-text); }
+/* Every table cell and caption reads from the left. */
+body.pw-ui th, body.pw-ui caption { text-align: left; }
+/* WordPress's own "Add" link beside a list screen's title is a button. */
+body.pw-ui .wrap .page-title-action { box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--mailweb-h-control-sm); margin: 0; padding: 0 var(--mailweb-gap); top: 0; border: var(--mailweb-bw) solid var(--mailweb-border-strong); border-radius: var(--mailweb-radius-btn); background: var(--mailweb-surface); color: var(--mailweb-text); font: var(--mailweb-text-button); text-decoration: none; }
+body.pw-ui .wrap .page-title-action:hover { border-color: var(--mailweb-text); background: var(--mailweb-surface-soft); color: var(--mailweb-text); }
+body.pw-ui .wrap .page-title-action:focus-visible { outline: 2px solid var(--mailweb-focus); outline-offset: 2px; box-shadow: none; }
+/* List tables on narrow screens scroll sideways inside their wrapper instead of stacking cell by cell. */
+@media (max-width: 782px) {
+	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; width: auto; }
+	body.pw-ui .wp-list-table thead { display: table-header-group; }
+	body.pw-ui .wp-list-table tbody { display: table-row-group; }
+	body.pw-ui .wp-list-table tr { display: table-row; }
+	body.pw-ui .wp-list-table tr[hidden] { display: none; }
+	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
+	body.pw-ui .wp-list-table td .mailweb-btn, body.pw-ui .wp-list-table td .mailweb-status { white-space: nowrap; }
+	body.pw-ui .mailweb-table-wrap .wp-list-table { min-width: 40rem; }
+}
+/* List rows: the status and the buttons sit in the same columns on every row, whatever buttons a row has. */
+@media (min-width: 1000px) {
+	body.pw-ui .mailweb-row { grid-template-columns: 2rem minmax(0, 1fr) var(--mailweb-w-row-status) var(--mailweb-w-row-actions); }
+}
 
 /* A setting: title row with its state and action, a short summary, details folded away. */
 body.pw-ui .mailweb-setting { display: grid; gap: var(--mailweb-gap-tight); padding: var(--mailweb-gap-loose) var(--mailweb-space-5); margin: 0 0 var(--mailweb-section-space); background: var(--mailweb-surface); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-card); }
@@ -526,13 +551,6 @@ body.pw-ui table.widefat td { font: var(--mailweb-text-body); font-variant-numer
 body.pw-ui .mailweb-dns-value { display: block; width: 100%; font: var(--mailweb-text-code); word-break: break-all; user-select: all; }
 body.pw-ui .mailweb-note { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
 body.pw-ui .mailweb-name { font: var(--mailweb-text-label-strong); }
-@media (max-width: 782px) {
-	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; white-space: nowrap; width: auto; }
-	body.pw-ui .wp-list-table thead { display: table-header-group; }
-	body.pw-ui .wp-list-table tbody { display: table-row-group; }
-	body.pw-ui .wp-list-table tr { display: table-row; }
-	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
-}
 
 /* Logos: the controls sit in the row's actions. */
 body.pw-ui .mailweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--mailweb-gap-tight); }

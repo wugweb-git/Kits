@@ -139,7 +139,7 @@ function rankweb_native_overview(): void {
 		}
 		echo '</div>';
 		if ( $links ) {
-			echo '<details class="rankweb-more"><summary>' . esc_html__( 'Open the list behind each number', 'rankweb' ) . '</summary><div class="rankweb-btn-group">' . implode( '', $links ) . '</div></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+			echo '<div class="rankweb-more">' . rankweb_btn( __( 'Open the list behind each number', 'rankweb' ), 'list', array( 'attrs' => ' data-rankweb-toggle="rankweb-lists" aria-expanded="false" aria-controls="rankweb-lists"' ) ) . '<div id="rankweb-lists" class="rankweb-btn-group" hidden>' . implode( '', $links ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
 	if ( function_exists( 'rankweb_ui_tool_screens' ) ) {
@@ -336,60 +336,4 @@ add_action(
 			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
-);
-
-/**
- * More from Kits, the last tab. The list and the activation come from more-from-kits.php; this prints them in the plugin's own
- * screen: the same top as every other screen, one compact row for each other plugin.
- */
-function rankweb_more_screen(): void {
-	if ( ! function_exists( 'rankweb_more_allowed' ) || ! rankweb_more_allowed() ) {
-		wp_die( esc_html__( 'You are not allowed to access this page.', 'rankweb' ), 403 );
-	}
-	rankweb_screen(
-		'more',
-		__( 'More from Kits', 'rankweb' ),
-		function () {
-			$done = isset( $_GET['rankweb_more'] ) ? sanitize_key( wp_unslash( $_GET['rankweb_more'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result word only; nothing is changed by reading it.
-			if ( 'activated' === $done || 'failed' === $done ) {
-				wp_admin_notice( esc_html( 'activated' === $done ? __( 'Activated.', 'rankweb' ) : __( 'That did not work. Nothing was changed.', 'rankweb' ) ), array( 'type' => 'activated' === $done ? 'success' : 'error' ) );
-			}
-			echo '<h2>' . esc_html__( 'Other Kits plugins', 'rankweb' ) . '</h2><p>' . esc_html__( 'Each works on its own, and they work better together.', 'rankweb' ) . '</p>';
-			$rows = array();
-			foreach ( rankweb_more_products() as $folder => $p ) {
-				list( $state ) = rankweb_more_state( $folder );
-				$name          = $p[0];
-				if ( 'active' === $state ) {
-					$pill = rankweb_pill( 'success', __( 'Active on this site', 'rankweb' ) );
-					/* translators: %s: plugin name. */
-					$act = rankweb_btn( __( 'Open', 'rankweb' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=' . $p[3] ), 'size' => 'sm', 'aria_label' => sprintf( __( 'Open %s', 'rankweb' ), $name ) ) );
-				} elseif ( 'installed' === $state ) {
-					$pill = rankweb_pill( 'warning', __( 'Installed, not active', 'rankweb' ), 'pause' );
-					$act  = '';
-					if ( current_user_can( 'activate_plugins' ) ) {
-						/* translators: %s: plugin name. */
-						$act = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="rankweb_more_activate"><input type="hidden" name="folder" value="' . esc_attr( $folder ) . '">' . wp_nonce_field( 'rankweb_more_activate_' . $folder, '_wpnonce', true, false ) . rankweb_btn( __( 'Activate', 'rankweb' ), 'power', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'primary', 'aria_label' => sprintf( __( 'Activate %s', 'rankweb' ), $name ) ) ) . '</form>';
-					}
-				} else {
-					$pill = rankweb_pill( 'neutral', __( 'Not installed', 'rankweb' ), 'minus' );
-					/* translators: %s: plugin name. */
-					$act = rankweb_btn( __( 'Get it', 'rankweb' ), 'external-link', array( 'href' => $p[2], 'size' => 'sm', 'attrs' => ' target="_blank" rel="noopener noreferrer"', 'aria_label' => sprintf( __( 'Get %s', 'rankweb' ), $name ) ) );
-				}
-				$rows[] = rankweb_row( rankweb_brand_chip( $folder, $name ), $name, $p[1], $pill, $act );
-			}
-			echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		}
-	);
-}
-
-// The More from Kits address (a hidden page, registered in more-from-kits.php) prints through the plugin's own screen.
-add_action(
-	'admin_menu',
-	function () {
-		if ( function_exists( 'rankweb_more_page' ) ) {
-			remove_action( 'admin_page_rankweb-more', 'rankweb_more_page' );
-			add_action( 'admin_page_rankweb-more', 'rankweb_more_screen' );
-		}
-	},
-	102
 );

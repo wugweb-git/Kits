@@ -20,14 +20,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 # slug -> function prefix, menu parent expression, output file, the plugin's own tab-list function ('' when it has none),
 #         whether the tab bar only exists with Kits Core's shell, the tab's address relative to wp-admin, tab-only (no own page)
 TARGETS = {
-    'directoryweb': dict(p='directoryweb', parent='DIRECTORYWEB_PAGE', out='includes/more-from-kits.php', tabs='directoryweb_ui_tabs', shell=True),
-    'rankweb': dict(p='rankweb', parent='RANKWEB_SEO_MENU', out='includes/more-from-kits.php', tabs='rankweb_ui_tabs', shell=True, strip=True),
-    'insightweb': dict(p='insightweb', parent='INSIGHTWEB_SI_SLUG', out='includes/more-from-kits.php', tabs='', shell=False,
+    'directoryweb': dict(p='directoryweb', parent='DIRECTORYWEB_PAGE', out='includes/more-from-kits.php', tabs='directoryweb_ui_tabs',
+                         page="directoryweb_screen_open();\n\t@BODY@\n\tdirectoryweb_screen_close();"),
+    'rankweb': dict(p='rankweb', parent='RANKWEB_SEO_MENU', out='includes/more-from-kits.php', tabs='rankweb_ui_tabs',
+                    page="rankweb_screen( 'more', __( 'More from Kits', 'rankweb' ), '@P@_more_body' );"),
+    'insightweb': dict(p='insightweb', parent='INSIGHTWEB_SI_SLUG', out='includes/more-from-kits.php', tabs='',
                        rel="admin.php?page=insightweb&tab=more", tab_only=True),
-    'sourceweb': dict(p='sourceweb', parent='SOURCEWEB_SRC_MENU', out='includes/more-from-kits.php', tabs='sourceweb_ui_tabs', shell=True),
-    'mailweb': dict(p='mailweb', parent="'mailweb'", out='includes/more-from-kits.php', tabs='mailweb_ui_tabs', shell=False),
-    'planweb': dict(p='planweb', parent='PLANWEB_MENU', out='includes/more-from-kits.php', tabs='planweb_ui_tabs', shell=False),
-    'kits-core': dict(p='kits', parent='KITS_MENU', out='includes/more-products.php', tabs='kits_frame_tabs', shell=False),
+    'sourceweb': dict(p='sourceweb', parent='SOURCEWEB_SRC_MENU', out='includes/more-from-kits.php', tabs='sourceweb_ui_tabs',
+                      page="sourceweb_ui_page( 'more' ); // draws the header and tabs, then @P@_more_body()"),
+    'mailweb': dict(p='mailweb', parent="'mailweb'", out='includes/more-from-kits.php', tabs='mailweb_ui_tabs',
+                    page="mailweb_screen_open( 'more' );\n\t@BODY@\n\tmailweb_screen_close();"),
+    'planweb': dict(p='planweb', parent='PLANWEB_MENU', out='includes/more-from-kits.php', tabs='planweb_ui_tabs',
+                    page="planweb_page_open( 'more', __( 'More from Kits', 'planweb' ) );\n\t@BODY@\n\tplanweb_page_close();"),
 }
 
 # The admin screen of each product (its menu slug), for the link when it is installed and active. Kits Core is never listed.
@@ -49,7 +53,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The other plugins (the six products, never Kits Core): folder => name, one line, public address, admin screen (menu slug).
+ * The other plugins (the six products): folder => name, one line, public address, admin screen (menu slug).
  *
  * @return array<string, array{0:string,1:string,2:string,3:string}>
  */
@@ -115,65 +119,50 @@ function @P@_more_tab( array $tabs, bool $current = false ): array {
 	return $tabs;
 }
 
-// The rows of tabs Kits Core prints above this plugin's plain screens: the tab goes last in those too.
-add_filter(
-	'kits_fold_row_tabs',
-	function ( $tabs, $menu ) {
-		if ( '@SLUG@' !== $menu || ! @P@_more_allowed() ) {
-			return $tabs;
-		}
-		$tabs   = array_values( array_filter( (array) $tabs, fn( $t ) => ! is_array( $t ) || @P@_more_rel() !== ( $t[1] ?? '' ) ) );
-		$tabs[] = array( __( 'More from Kits', '@TD@' ), @P@_more_rel(), false );
-		return $tabs;
-	},
-	10,
-	2
-);
-
-/** The cards: one for each of the other plugins. */
+/**
+ * The list: one row for each of the other plugins, built from the plugin's own shared components (chip, pill, button), so it looks
+ * like every other screen. The page header (name, meta line, one row of tabs) is drawn by the caller.
+ */
 function @P@_more_body(): void {
 	$words = array(
-		'active'    => __( 'Active on this site', '@TD@' ),
-		'installed' => __( 'Installed, not active', '@TD@' ),
-		'none'      => __( 'Not installed', '@TD@' ),
+		'active'    => array( 'success', __( 'Active on this site', '@TD@' ), '' ),
+		'installed' => array( 'warning', __( 'Installed, not active', '@TD@' ), 'pause' ),
+		'none'      => array( 'neutral', __( 'Not installed', '@TD@' ), '' ),
 	);
-	wp_register_style( '@P@-more', false, array(), '1' );
-	wp_enqueue_style( '@P@-more' );
-	wp_add_inline_style( '@P@-more', '.@P@-more__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px;max-width:1000px}.@P@-more__card{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:16px 20px}.@P@-more__card h2{margin:0 0 8px;font-size:18px}.@P@-more__state{font-weight:600}' );
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a result word only; nothing is changed by reading it.
 	$done = isset( $_GET['@P@_more'] ) ? sanitize_key( wp_unslash( $_GET['@P@_more'] ) ) : '';
 	if ( 'activated' === $done || 'failed' === $done ) {
 		wp_admin_notice(
 			esc_html( 'activated' === $done ? __( 'Activated.', '@TD@' ) : __( 'That did not work. Nothing was changed.', '@TD@' ) ),
-			array(
-				'type'        => 'activated' === $done ? 'success' : 'error',
-				'dismissible' => true,
-			)
+			array( 'type' => 'activated' === $done ? 'success' : 'error' )
 		);
 	}
-	echo '<div class="@P@-more"><p class="description">' . esc_html__( 'The other Kits plugins. Each works on its own, and they work better together.', '@TD@' ) . '</p>';
-	echo '<div class="@P@-more__grid">';
+	echo @P@_h( 2, __( 'Other Kits plugins', '@TD@' ), 'sparkles' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="@P@-help">' . esc_html__( 'Each works on its own, and they work better together.', '@TD@' ) . '</p>';
+	echo '<ul class="@P@-rows">';
 	foreach ( @P@_more_products() as $folder => $p ) {
-		list( $state ) = @P@_more_state( $folder );
-		echo '<div class="@P@-more__card"><h2>' . esc_html( $p[0] ) . '</h2><p>' . esc_html( $p[1] ) . '</p>';
-		echo '<p class="@P@-more__state">' . esc_html( $words[ $state ] ) . '</p>';
+		list( $state ) = @P@_more_state( (string) $folder );
+		$w             = $words[ $state ];
+		echo '<li class="@P@-row"><span class="@P@-row__mark">' . @P@_brand_chip( (string) $folder, $p[0] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<div class="@P@-row__main"><h3 class="@P@-row__name">' . esc_html( $p[0] ) . '</h3><p class="@P@-row__desc">' . esc_html( $p[1] ) . '</p></div>';
+		echo '<div class="@P@-row__status">' . @P@_pill( $w[0], $w[1], $w[2] ) . '</div><div class="@P@-row__actions">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		if ( 'active' === $state ) {
 			/* translators: %s: plugin name. */
-			echo '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=' . $p[3] ) ) . '" aria-label="' . esc_attr( sprintf( __( 'Open %s', '@TD@' ), $p[0] ) ) . '">' . esc_html__( 'Open', '@TD@' ) . '</a>';
+			echo @P@_btn( __( 'Open', '@TD@' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=' . $p[3] ), 'size' => 'sm', 'aria_label' => sprintf( __( 'Open %s', '@TD@' ), $p[0] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		} elseif ( 'installed' === $state ) {
 			if ( current_user_can( 'activate_plugins' ) ) {
-				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="@P@_more_activate"><input type="hidden" name="folder" value="' . esc_attr( $folder ) . '">';
+				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="@P@_more_activate"><input type="hidden" name="folder" value="' . esc_attr( (string) $folder ) . '">';
 				wp_nonce_field( '@P@_more_activate_' . $folder );
 				/* translators: %s: plugin name. */
-				echo '<button type="submit" class="button button-primary" aria-label="' . esc_attr( sprintf( __( 'Activate %s', '@TD@' ), $p[0] ) ) . '">' . esc_html__( 'Activate', '@TD@' ) . '</button></form>';
+				echo @P@_btn( __( 'Activate', '@TD@' ), 'power', array( 'type' => 'submit', 'variant' => 'primary', 'size' => 'sm', 'aria_label' => sprintf( __( 'Activate %s', '@TD@' ), $p[0] ) ) ) . '</form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			}
 		} else {
 			/* translators: %s: plugin name. */
-			echo '<a class="button" href="' . esc_url( $p[2] ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( sprintf( __( 'Get %s', '@TD@' ), $p[0] ) ) . '">' . esc_html__( 'Get it', '@TD@' ) . '</a>';
+			echo @P@_btn( __( 'Get it', '@TD@' ), 'external-link', array( 'href' => $p[2], 'size' => 'sm', 'attrs' => ' target="_blank" rel="noopener noreferrer"', 'aria_label' => sprintf( __( 'Get %s', '@TD@' ), $p[0] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		echo '</div>';
+		echo '</div></li>';
 	}
-	echo '</div></div>';
+	echo '</ul>';
 }
 
 /** Activate a plugin that is installed: a form post with a nonce, for an administrator who may activate plugins; back to the tab. No request is made. */
@@ -198,81 +187,13 @@ function @P@_more_activate(): void {
 }
 add_action( 'admin_post_@P@_more_activate', '@P@_more_activate' );
 /*PAGE*/
-/*STRIP*/
 
-/**
- * This plugin's own tab strip for a site without the Kits shell (no Kits Core): one tab for each screen in the plugin's
- * menu, in menu order and with the menu's capabilities, then More from Kits last. Printed above the screen; not printed when
- * the shell or Kits Core's own row of tabs already provides them.
- */
-add_action(
-	'in_admin_header',
-	function () {
-		global $submenu, $parent_file, $submenu_file, $plugin_page;
-		if ( function_exists( 'kits_shell_app' ) || function_exists( 'kits_admin_fold_tabs' ) ) {
-			return;
-		}
-		$is_more = '@SLUG@-more' === $plugin_page;
-		if ( ! $is_more && @PARENT@ !== $parent_file ) {
-			return; // Not one of this plugin's screens.
-		}
-		$cur  = (string) ( $submenu_file ? $submenu_file : $plugin_page );
-		$tabs = array();
-		foreach ( (array) ( $submenu[ @PARENT@ ] ?? array() ) as $item ) {
-			if ( ! is_array( $item ) || ! isset( $item[0], $item[1], $item[2] ) || ! current_user_can( (string) $item[1] ) ) {
-				continue;
-			}
-			$slug     = (string) $item[2];
-			$label    = trim( html_entity_decode( explode( '<', (string) $item[0], 2 )[0], ENT_QUOTES, 'UTF-8' ) );
-			$tabs[] = array(
-				'slug'    => $slug,
-				'label'   => '' !== $label ? $label : $slug,
-				'url'     => admin_url( false !== strpos( $slug, '.php' ) ? $slug : 'admin.php?page=' . $slug ),
-				'current' => ! $is_more && $cur === $slug,
-			);
-		}
-		if ( ! $tabs ) {
-			return;
-		}
-		$tabs = @P@_more_tab( $tabs, $is_more );
-		echo '<style>.@P@-tabs .nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf}.@P@-tabs .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}.@P@-tabs .nav-tab:hover,.@P@-tabs .nav-tab:focus{background:none;color:#141414}.@P@-tabs .nav-tab-active,.@P@-tabs .nav-tab-active:hover,.@P@-tabs .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}</style>';
-		echo '<div class="wrap @P@-tabs"><nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Screens', '@TD@' ) . '">';
-		foreach ( $tabs as $t ) {
-			echo '<a class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '" href="' . esc_url( (string) $t['url'] ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) $t['label'] ) . '</a>';
-		}
-		echo '</nav></div>';
-	}
-);
-/*END STRIP*/
-
-/** The plugin's tab bar on this screen, with More from Kits open. Only where the plugin has a tab bar. */
-function @P@_more_bar(): void {
-	if ( ! ( @BAR@ ) || ! function_exists( '@TABS@' ) ) {
-		return;
-	}
-	$tabs = @P@_more_tab( (array) @TABS@( 'more' ), true );
-	if ( count( $tabs ) < 2 ) {
-		return;
-	}
-	wp_add_inline_style( '@P@-more', '.@P@-more .nav-tab-wrapper{display:flex;flex-wrap:nowrap;gap:24px;max-width:100%;overflow-x:auto;padding:12px 0 0;border-bottom:1px solid #dfdfdf;margin-bottom:16px}.@P@-more .nav-tab{flex:none;float:none;margin:0;padding:8px 0 12px;border:0;border-bottom:3px solid transparent;background:none;color:#4a4a4a;font-size:14px;font-weight:500;line-height:1.5;white-space:nowrap}.@P@-more .nav-tab:hover,.@P@-more .nav-tab:focus{background:none;color:#141414}.@P@-more .nav-tab-active,.@P@-more .nav-tab-active:hover,.@P@-more .nav-tab-active:focus{border-bottom-color:#ffc300;background:none;color:#141414;font-weight:600}' );
-	echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'Screens', '@TD@' ) . '">';
-	foreach ( $tabs as $t ) {
-		echo '<a class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '" href="' . esc_url( (string) $t['url'] ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . esc_html( (string) $t['label'] ) . '</a>';
-	}
-	echo '</nav>';
-}
-
-/** The screen at admin.php?page=@SLUG@-more. */
+/** The screen at admin.php?page=@SLUG@-more: the plugin's own page frame (shared header, tabs), then the list. */
 function @P@_more_page(): void {
 	if ( ! @P@_more_allowed() ) {
 		wp_die( esc_html__( 'You are not allowed to access this page.', '@TD@' ), 403 );
 	}
-	wp_register_style( '@P@-more', false, array(), '1' );
-	wp_enqueue_style( '@P@-more' );
-	echo '<div class="wrap @P@-more"><h1>' . esc_html__( 'More from Kits', '@TD@' ) . '</h1>';
-	@P@_more_bar();
-	@P@_more_body();
-	echo '</div>';
+	@PAGE@
 }
 
 // Registered with no parent: the screen opens at its address and has no entry in the sidebar or in any submenu.
@@ -298,7 +219,7 @@ add_action(
 	}
 );
 
-// The sidebar keeps this plugin's item lit on the screen: Kits Core's one item under Plugins or Appearance when it folds the menu, otherwise the plugin's own menu.
+// The sidebar keeps this plugin's item lit on the More from Kits screen.
 add_filter(
 	'parent_file',
 	function ( $file ) {
@@ -306,8 +227,7 @@ add_filter(
 		if ( '@SLUG@-more' !== $plugin_page ) {
 			return $file;
 		}
-		$folds = function_exists( 'kits_folded_menus' ) ? kits_folded_menus() : array();
-		return $folds['@SLUG@'] ?? @PARENT@;
+		return @PARENT@;
 	},
 	100
 );
@@ -318,7 +238,7 @@ add_filter(
 		if ( '@SLUG@-more' !== $plugin_page ) {
 			return $file;
 		}
-		return function_exists( 'kits_folded_menus' ) && isset( kits_folded_menus()['@SLUG@'] ) ? 'admin.php?page=@SLUG@' : @PARENT@;
+		return @PARENT@;
 	},
 	100
 );
@@ -406,13 +326,9 @@ def render(slug: str) -> str:
     else:
         t = re.sub(r'/\*TABONLY\*/.*?/\*END TABONLY\*/\n', '', t, flags=re.S)
         t = t.replace('/*PAGE*/\n', '').replace('/*END PAGE*/\n', '')
-    if not c.get('strip'):
-        t = re.sub(r'/\*STRIP\*/.*?/\*END STRIP\*/\n', '', t, flags=re.S)
-    else:
-        t = t.replace('/*STRIP*/\n', '').replace('/*END STRIP*/\n', '')
     rel = c.get('rel', 'admin.php?page=%s-more' % slug)
-    bar = "function_exists( 'kits_shell_app' )" if c['shell'] else 'true'
-    return (t.replace('@REL@', rel).replace('@BAR@', bar).replace('@TABS@', c['tabs'] or 'none').replace('@PARENT@', c['parent'])
+    page = c.get('page', '').replace('@BODY@', c['p'] + '_more_body();')
+    return (t.replace('@REL@', rel).replace('@PAGE@', page).replace('@PARENT@', c['parent'])
              .replace('@SLUG@', slug).replace('@TD@', slug).replace('@P@', c['p']))
 
 def main() -> int:
