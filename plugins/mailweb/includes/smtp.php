@@ -82,7 +82,7 @@ add_action(
 	}
 );
 
-/** Mail → Settings → Site sending: the SMTP mailbox (then the daily limit and queue, mail-cap.php). */
+/** Mail → Settings → Site sending: the SMTP mailbox (then the DNS records, the switches, the daily limit and queue, the delivery log). */
 function mailweb_smtp_screen() {
 	$s     = mailweb_smtp_settings();
 	$note  = sanitize_key( $_GET['mailweb_smtp'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -103,25 +103,33 @@ function mailweb_smtp_screen() {
 		$s     = array_merge( $s, array_intersect_key( $draft, array( 'user' => 1, 'name' => 1, 'host' => 1, 'port' => 1 ) ) );
 		$msgs['invalid'] = array( 'error', __( 'Nothing was saved. Fix the fields marked below and try again.', 'mailweb' ) );
 	}
-	echo '<h2>' . esc_html__( 'Site sending', 'mailweb' ) . '</h2>';
 	if ( isset( $msgs[ $note ] ) ) {
-		wp_admin_notice( esc_html( $msgs[ $note ][1] ), array( 'type' => $msgs[ $note ][0] ) );
+		// A result: a toast (the error stays until it is closed). The warning is a lasting fact, so it stays on the page; so does the one about the fields below.
+		$toast = in_array( $note, array( 'saved', 'sent', 'failed' ), true );
+		wp_admin_notice( esc_html( $msgs[ $note ][1] ), array( 'type' => $msgs[ $note ][0], 'additional_classes' => $toast ? array() : array( 'inline' ), 'attributes' => $toast ? array( 'data-mailweb-toast' => $msgs[ $note ][0] ) : array() ) );
 	}
+	$presets = mailweb_smtp_presets();
+	$chosen  = mailweb_smtp_preset_for( (string) $s['host'], (int) $s['port'] );
+	$on      = '' !== $s['pass'];
 	/* translators: %s: the sending mailbox address. */
-	$status = '' === $s['pass'] ? __( 'not set up, using the server default', 'mailweb' ) : sprintf( __( 'sending through %s', 'mailweb' ), $s['user'] );
-	/* translators: %s: sending status. */
-	echo '<p>' . esc_html__( 'Every email the site sends (form notices, confirmations, newsletters) goes from this mailbox.', 'mailweb' ) . ' <strong>' . esc_html( sprintf( __( 'Status: %s', 'mailweb' ), $status ) ) . '</strong></p>';
+	$status  = $on ? mailweb_pill( 'success', sprintf( __( 'Sending through %s', 'mailweb' ), $s['user'] ), 'mail' ) : mailweb_pill( 'neutral', __( 'Not set up, using the server default', 'mailweb' ), 'minus' );
+	echo mailweb_h( 2, __( 'Site sending', 'mailweb' ), 'mail' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<ul class="mailweb-rows">' . mailweb_row( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		mailweb_brand_chip( '' !== $chosen ? $chosen : 'smtp', isset( $presets[ $chosen ] ) ? (string) $presets[ $chosen ]['label'] : 'SMTP' ),
+		isset( $presets[ $chosen ] ) ? (string) $presets[ $chosen ]['label'] : __( 'SMTP mailbox', 'mailweb' ),
+		__( 'Every email the site sends (form notices, confirmations, newsletters) goes from this mailbox.', 'mailweb' ),
+		$status
+	) . '</ul>';
 	echo '<form method="post" id="mailweb-smtp-form" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'mailweb_smtp' );
-	echo '<input type="hidden" name="action" value="mailweb_smtp_save"><table class="form-table">';
+	echo '<input type="hidden" name="action" value="mailweb_smtp_save">';
 	// A provider picker: choosing one fills the server and port below (nothing is saved until Save). It has no name, so it is not submitted.
-	$presets = mailweb_smtp_presets();
-	echo '<tr><th scope="row"><label for="mailweb-smtp-preset">' . esc_html__( 'Provider', 'mailweb' ) . '</label></th><td><select id="mailweb-smtp-preset"><option value="">' . esc_html__( 'Choose a provider', 'mailweb' ) . '</option>';
-	$chosen = mailweb_smtp_preset_for( (string) $s['host'], (int) $s['port'] );
+	$pick = '<select id="mailweb-smtp-preset" aria-describedby="mailweb-smtp-preset-hint"><option value="">' . esc_html__( 'Choose a provider', 'mailweb' ) . '</option>';
 	foreach ( $presets as $pk => $p ) {
-		echo '<option value="' . esc_attr( $pk ) . '"' . selected( $chosen, $pk, false ) . '>' . esc_html( $p['label'] ) . '</option>';
+		$pick .= '<option value="' . esc_attr( $pk ) . '"' . selected( $chosen, $pk, false ) . '>' . esc_html( $p['label'] ) . '</option>';
 	}
-	echo '</select><p class="description">' . esc_html__( 'Fills in the SMTP server and port below. Then check the mailbox and password and press Save.', 'mailweb' ) . '</p></td></tr>';
+	$pick .= '</select>';
+	$card  = mailweb_field( 'mailweb-smtp-preset', __( 'Provider', 'mailweb' ), $pick, __( 'Fills in the SMTP server and port below. Then check the mailbox and password and press Save.', 'mailweb' ) );
 	wp_register_script( 'mailweb-smtp-preset', false, array(), MAILWEB_VERSION, true );
 	wp_enqueue_script( 'mailweb-smtp-preset' );
 	wp_add_inline_script( 'mailweb-smtp-preset', '(function(){var p=' . wp_json_encode( array_map( fn( $x ) => array( 'host' => $x['host'], 'port' => $x['port'] ), $presets ) ) . ',sel=document.getElementById("mailweb-smtp-preset"),h=document.getElementById("mailweb-smtp-host"),o=document.getElementById("mailweb-smtp-port");if(!sel||!h||!o)return;sel.addEventListener("change",function(){var x=p[sel.value];if(!x||!x.host)return;h.value=x.host;o.value=x.port;});})();' );
@@ -133,50 +141,48 @@ function mailweb_smtp_screen() {
 		'name' => array( __( 'Sender name', 'mailweb' ), 'text', $s['name'], '', __( 'The name recipients see next to the address.', 'mailweb' ) ),
 	);
 	foreach ( $rows as $k => $r ) {
-		echo '<tr><th scope="row"><label for="mailweb-smtp-' . esc_attr( $k ) . '">' . esc_html( $r[0] ) . '</label></th><td>';
 		if ( 'pass' === $k && $fixed ) {
-			echo '<p>' . esc_html__( 'Set in wp-config or the server environment.', 'mailweb' ) . '</p></td></tr>';
+			$card .= mailweb_field( '', $r[0], '<span class="mailweb-hint">' . mailweb_icon( 'lock' ) . ' ' . esc_html__( 'Set in wp-config or the server environment.', 'mailweb' ) . '</span>' );
 			continue;
 		}
-		$ph = ' placeholder="' . esc_attr( 'pass' === $k && '' !== $s['pass'] ? __( 'Saved. Leave empty to keep it.', 'mailweb' ) : $r[3] ) . '"';
-		$ex = 'port' === $k ? ' min="1" max="65535" inputmode="numeric"' : ( 'user' === $k ? ' inputmode="email"' : '' );
-		$ex .= ' aria-describedby="mailweb-smtp-' . esc_attr( $k ) . '-help' . ( isset( $bad[ $k ] ) ? ' mailweb-smtp-' . esc_attr( $k ) . '-err' : '' ) . '"' . ( isset( $bad[ $k ] ) ? ' aria-invalid="true"' : '' );
-		echo '<input class="regular-text" id="mailweb-smtp-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( (string) $r[2] ) . '"' . $ph . $ex . ' autocomplete="' . ( 'pass' === $k ? 'new-password' : 'off' ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ph and $ex are escaped above
+		$ph  = ' placeholder="' . esc_attr( 'pass' === $k && '' !== $s['pass'] ? __( 'Saved. Leave empty to keep it.', 'mailweb' ) : $r[3] ) . '"';
+		$ex  = 'port' === $k ? ' min="1" max="65535" inputmode="numeric"' : ( 'user' === $k ? ' inputmode="email"' : '' );
+		$ex .= ' aria-describedby="mailweb-smtp-' . esc_attr( $k ) . '-hint' . ( isset( $bad[ $k ] ) ? ' mailweb-smtp-' . esc_attr( $k ) . '-err' : '' ) . '"' . ( isset( $bad[ $k ] ) ? ' aria-invalid="true"' : '' );
+		$ctl = '<input id="mailweb-smtp-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( (string) $r[2] ) . '"' . $ph . $ex . ' autocomplete="' . ( 'pass' === $k ? 'new-password' : 'off' ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ph and $ex are escaped above
 		if ( isset( $bad[ $k ] ) ) {
-			echo '<p class="mailweb-warn" id="mailweb-smtp-' . esc_attr( $k ) . '-err" role="alert"><strong>' . esc_html( (string) $bad[ $k ] ) . '</strong></p>';
+			$ctl .= '<p class="mailweb-err" id="mailweb-smtp-' . esc_attr( $k ) . '-err" role="alert">' . mailweb_icon( 'error' ) . '<span>' . esc_html( (string) $bad[ $k ] ) . '</span></p>';
 		}
-		echo '<p class="description" id="mailweb-smtp-' . esc_attr( $k ) . '-help">' . esc_html( $r[4] ) . '</p></td></tr>';
+		$card .= mailweb_field( 'mailweb-smtp-' . $k, $r[0], $ctl, $r[4] );
 	}
-	echo '</table><p><button class="button button-primary" name="do" value="save">' . esc_html__( 'Save', 'mailweb' ) . '</button> <button class="button" name="do" value="test">' . esc_html__( 'Save and send a test email', 'mailweb' ) . '</button> <span class="spinner" id="mailweb-smtp-spin" aria-hidden="true"></span><span class="screen-reader-text" id="mailweb-smtp-busy" role="status" aria-live="polite"></span></p></form>';
+	echo '<div class="mailweb-card">' . $card . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<p class="mailweb-actions">' . mailweb_btn( __( 'Save', 'mailweb' ), 'save', array( 'type' => 'submit', 'name' => 'do', 'value' => 'save', 'variant' => 'primary' ) ) . mailweb_btn( __( 'Save and send a test email', 'mailweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'test' ) ) . '<span class="screen-reader-text" id="mailweb-smtp-busy" role="status" aria-live="polite"></span></p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	// While a save or test is under way the buttons are off and say what is happening; the test can take many seconds.
 	wp_register_script( 'mailweb-smtp-busy', false, array(), MAILWEB_VERSION, true );
 	wp_enqueue_script( 'mailweb-smtp-busy' );
-	wp_add_inline_script( 'mailweb-smtp-busy', '(function(){var f=document.getElementById("mailweb-smtp-form");if(!f)return;var t=' . wp_json_encode( array( 'save' => __( 'Saving…', 'mailweb' ), 'test' => __( 'Sending the test email…', 'mailweb' ) ) ) . ';f.addEventListener("submit",function(e){var b=e.submitter,w=b&&b.value==="test"?"test":"save";setTimeout(function(){f.setAttribute("aria-busy","true");f.querySelectorAll("button").forEach(function(x){x.disabled=true;});if(b){b.dataset.was=b.textContent;b.textContent=t[w];}var s=document.getElementById("mailweb-smtp-spin"),m=document.getElementById("mailweb-smtp-busy");if(s)s.classList.add("is-active");if(m)m.textContent=t[w];},0);});window.addEventListener("pageshow",function(){f.removeAttribute("aria-busy");f.querySelectorAll("button").forEach(function(x){x.disabled=false;if(x.dataset.was){x.textContent=x.dataset.was;}});var s=document.getElementById("mailweb-smtp-spin");if(s)s.classList.remove("is-active");});})();' );
+	wp_add_inline_script( 'mailweb-smtp-busy', '(function(){var f=document.getElementById("mailweb-smtp-form");if(!f)return;var t=' . wp_json_encode( array( 'save' => __( 'Saving…', 'mailweb' ), 'test' => __( 'Sending the test email…', 'mailweb' ) ) ) . ';function lab(b){return b.querySelector("span");}f.addEventListener("submit",function(e){var b=e.submitter,w=b&&b.value==="test"?"test":"save";setTimeout(function(){f.setAttribute("aria-busy","true");f.querySelectorAll("button").forEach(function(x){x.disabled=true;});if(b&&lab(b)){b.dataset.was=lab(b).textContent;lab(b).textContent=t[w];}var m=document.getElementById("mailweb-smtp-busy");if(m)m.textContent=t[w];},0);});window.addEventListener("pageshow",function(){f.removeAttribute("aria-busy");f.querySelectorAll("button").forEach(function(x){x.disabled=false;if(x.dataset.was&&lab(x)){lab(x).textContent=x.dataset.was;}});});})();' );
 
 	// The Hostinger endpoints and DNS values only belong to a site that sends through Hostinger.
 	if ( false === stripos( (string) $s['host'], 'hostinger' ) ) {
-		echo '<div class="card mailweb-card"><h3>' . esc_html__( 'DNS records', 'mailweb' ) . '</h3><p>' . esc_html__( 'The SPF and DKIM records to add depend on the provider chosen above. Your provider shows them in its own dashboard; add them where the domain\'s DNS is managed.', 'mailweb' ) . '</p></div>';
+		echo mailweb_section( __( 'DNS records', 'mailweb' ), 'globe', '<p>' . esc_html__( 'The SPF and DKIM records to add depend on the provider chosen above. Your provider shows them in its own dashboard; add them where the domain\'s DNS is managed.', 'mailweb' ) . '</p>', 'dns' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		mailweb_sending_mode_form();
 		do_action( 'mailweb_smtp_screen_after' ); // the daily limit and queue (mail-cap.php)
 		return;
 	}
 	// 1. Hostinger Mail Server Connectivity Configuration.
 	$servers = mailweb_server_protocols();
-	echo '<div class="card mailweb-card">';
-	echo '<h3>' . esc_html__( 'Hostinger Mail Server Connectivity (IMAP, SMTP, POP3)', 'mailweb' ) . '</h3>';
-	echo '<p class="description">' . esc_html__( 'Standard protocol endpoints and ports for incoming and outgoing mailbox synchronization.', 'mailweb' ) . '</p>';
-	echo '<table class="widefat striped mailweb-table">';
-	echo '<thead><tr><th>' . esc_html__( 'Protocol', 'mailweb' ) . '</th><th>' . esc_html__( 'Hostname', 'mailweb' ) . '</th><th>' . esc_html__( 'Port', 'mailweb' ) . '</th><th>' . esc_html__( 'TLS/SSL', 'mailweb' ) . '</th><th>' . esc_html__( 'Status / Recommendation', 'mailweb' ) . '</th></tr></thead><tbody>';
+	$table   = '<table class="widefat striped mailweb-table">';
+	$table  .= '<thead><tr><th scope="col">' . esc_html__( 'Protocol', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Hostname', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Port', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'TLS/SSL', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Status / Recommendation', 'mailweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $servers as $srv ) {
-		echo '<tr>';
-		echo '<td><strong>' . esc_html( $srv['protocol'] ) . '</strong></td>';
-		echo '<td><code>' . esc_html( $srv['hostname'] ) . '</code></td>';
-		echo '<td><strong>' . esc_html( $srv['port'] ) . '</strong></td>';
-		echo '<td>' . esc_html( $srv['security'] ) . '</td>';
-		echo '<td class="mailweb-note' . ( ! empty( $srv['warning'] ) ? ' mailweb-warn' : ' mailweb-ok' ) . '">' . esc_html( $srv['note'] ) . '</td>';
-		echo '</tr>';
+		$table .= '<tr>';
+		$table .= '<td><strong>' . esc_html( $srv['protocol'] ) . '</strong></td>';
+		$table .= '<td><code>' . esc_html( $srv['hostname'] ) . '</code></td>';
+		$table .= '<td>' . esc_html( $srv['port'] ) . '</td>';
+		$table .= '<td>' . esc_html( $srv['security'] ) . '</td>';
+		$table .= '<td>' . mailweb_pill( ! empty( $srv['warning'] ) ? 'warning' : 'success', (string) $srv['note'], '', 'sm' ) . '</td>';
+		$table .= '</tr>';
 	}
-	echo '</tbody></table></div>';
+	$table .= '</tbody></table>';
+	echo mailweb_section( __( 'Hostinger Mail Server Connectivity (IMAP, SMTP, POP3)', 'mailweb' ), 'server', $table, 'servers', __( 'Standard protocol endpoints and ports for incoming and outgoing mailbox synchronization.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	// 2. DNS & Deliverability verification section (DKIM, SPF).
 	$dns   = mailweb_dns_records();
@@ -185,26 +191,21 @@ function mailweb_smtp_screen() {
 		'DKIM' => mailweb_verify_dkim(),
 		'SPF'  => mailweb_verify_spf(),
 	) as $mailweb_name => $mailweb_res ) {
-		$badge .= 'valid' === $mailweb_res['status']
-			? '<span class="mailweb-ok mailweb-strong">✓ ' . esc_html( $mailweb_name . ': ' . $mailweb_res['message'] ) . '</span> '
-			: '<span class="mailweb-warn mailweb-strong">⚠ ' . esc_html( $mailweb_name . ': ' . $mailweb_res['message'] ) . '</span> ';
+		$badge .= mailweb_pill( 'valid' === $mailweb_res['status'] ? 'success' : 'warning', $mailweb_name . ': ' . $mailweb_res['message'] ) . ' ';
 	}
 	unset( $mailweb_name, $mailweb_res );
-
-	echo '<div class="card mailweb-card">';
-	echo '<h3>' . esc_html__( 'DNS & Deliverability Records (DKIM, SPF)', 'mailweb' ) . '</h3>';
-	echo '<p>' . esc_html__( 'Add these DNS records to your domain DNS provider to ensure maximum inbox delivery and prevent spoofing.', 'mailweb' ) . ' ' . $badge . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	echo '<table class="widefat striped mailweb-table">';
-	echo '<thead><tr><th>' . esc_html__( 'Record Type', 'mailweb' ) . '</th><th>' . esc_html__( 'Host / Name', 'mailweb' ) . '</th><th>' . esc_html__( 'Value', 'mailweb' ) . '</th><th>' . esc_html__( 'Notes', 'mailweb' ) . '</th></tr></thead><tbody>';
+	$table  = '<table class="widefat striped mailweb-table">';
+	$table .= '<thead><tr><th scope="col">' . esc_html__( 'Record Type', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Host / Name', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Value', 'mailweb' ) . '</th><th scope="col">' . esc_html__( 'Notes', 'mailweb' ) . '</th></tr></thead><tbody>';
 	foreach ( $dns as $rec ) {
-		echo '<tr>';
-		echo '<td><strong>' . esc_html( $rec['type'] ) . '</strong></td>';
-		echo '<td><code>' . esc_html( $rec['host'] ) . '</code></td>';
-		echo '<td><code class="mailweb-dns-value" tabindex="0">' . esc_html( $rec['value'] ) . '</code></td>';
-		echo '<td class="mailweb-note">' . esc_html( $rec['note'] ) . '</td>';
-		echo '</tr>';
+		$table .= '<tr>';
+		$table .= '<td><strong>' . esc_html( $rec['type'] ) . '</strong></td>';
+		$table .= '<td><code>' . esc_html( $rec['host'] ) . '</code></td>';
+		$table .= '<td><code class="mailweb-dns-value" tabindex="0">' . esc_html( $rec['value'] ) . '</code></td>';
+		$table .= '<td class="mailweb-note">' . esc_html( $rec['note'] ) . '</td>';
+		$table .= '</tr>';
 	}
-	echo '</tbody></table></div>';
+	$table .= '</tbody></table>';
+	echo mailweb_section( __( 'DNS & Deliverability Records (DKIM, SPF)', 'mailweb' ), 'globe', '<div class="mailweb-pills">' . $badge . '</div>' . $table, 'dns', __( 'Add these DNS records to your domain DNS provider to ensure maximum inbox delivery and prevent spoofing.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	mailweb_sending_mode_form();
 	do_action( 'mailweb_smtp_screen_after' ); // the daily limit and queue (mail-cap.php)

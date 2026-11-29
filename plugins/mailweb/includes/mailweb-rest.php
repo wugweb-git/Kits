@@ -433,7 +433,7 @@ function mailweb_dashboard_payload(): array {
 /* ---------- Inbox ---------- */
 
 /**
- * The list's state from a request, checked as the message views check it (mailweb_state()).
+ * The list's state from a request, checked as the message views check it (mailweb_view_state()).
  *
  * @param WP_REST_Request $r Request.
  */

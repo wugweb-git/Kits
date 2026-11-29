@@ -181,9 +181,9 @@ add_action(
 function mailweb_sending_mode_form(): void {
 	$s     = mailweb_sending_settings();
 	$other = mailweb_external_smtp_plugin();
-	echo '<hr><h2 id="mode">' . esc_html__( 'How MailWeb handles the site\'s email', 'mailweb' ) . '</h2>';
+	echo '<section class="mailweb-section" id="mode">' . mailweb_h( 2, __( 'How MailWeb handles the site\'s email', 'mailweb' ), 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( 'saved' === sanitize_key( wp_unslash( $_GET['mailweb_sending'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after the nonced save.
-		wp_admin_notice( esc_html__( 'Saved.', 'mailweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+		wp_admin_notice( esc_html__( 'Saved.', 'mailweb' ), array( 'type' => 'success' ) );
 	}
 	if ( mailweb_defer_to_external_smtp() ) {
 		wp_admin_notice(
@@ -196,10 +196,10 @@ function mailweb_sending_mode_form(): void {
 			array( 'type' => 'info', 'additional_classes' => array( 'inline' ) )
 		);
 	}
-	echo '<p>' . esc_html__( 'These switches decide how much of the site\'s email MailWeb takes over. A new install has them all off.', 'mailweb' ) . '</p>';
+	echo '<p class="mailweb-meta">' . esc_html__( 'These switches decide how much of the site\'s email MailWeb takes over. A new install has them all off.', 'mailweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'mailweb_sending_save' );
-	echo '<input type="hidden" name="action" value="mailweb_sending_save"><table class="form-table" role="presentation"><tbody>';
+	echo '<input type="hidden" name="action" value="mailweb_sending_save"><div class="mailweb-card">';
 	$rows = array(
 		'force_from'  => array( __( 'Force the From address', 'mailweb' ), __( 'Every email leaves as the mailbox and sender name above. Off: WordPress and other plugins choose the From address (with a saved mailbox password, mail is still sent through that mailbox).', 'mailweb' ) ),
 		'cap'         => array( __( 'Daily sending limit and queue', 'mailweb' ), __( 'Keep under the limit below; anything over waits in a queue table (with its text) until it can be sent, and a refusal by the mail server pauses sending. Off: emails are sent at once.', 'mailweb' ) ),
@@ -208,8 +208,8 @@ function mailweb_sending_mode_form(): void {
 	);
 	foreach ( $rows as $key => $r ) {
 		$on = 'delete_data' === $key ? mailweb_delete_data_on() : ! empty( $s[ $key ] );
-		echo '<tr><th scope="row">' . esc_html( $r[0] ) . '</th><td><label for="mailweb-mode-' . esc_attr( $key ) . '"><input type="checkbox" id="mailweb-mode-' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="1"' . checked( $on, true, false ) . '> ' . esc_html( $r[0] ) . '</label><p class="description">' . esc_html( $r[1] ) . '</p></td></tr>';
+		echo mailweb_field( 'mailweb-mode-' . $key, $r[0], mailweb_check( 'mailweb-mode-' . $key, $key, __( 'On', 'mailweb' ), (bool) $on ), $r[1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '<tr><th scope="row"><label for="mailweb-mode-days">' . esc_html__( 'Keep email text for (days)', 'mailweb' ) . '</label></th><td><input id="mailweb-mode-days" name="log_days" type="number" min="1" max="365" value="' . (int) $s['log_days'] . '"><p class="description">' . esc_html__( 'Applies to kept text of sent emails and to held emails that were never sent: after this many days their text is deleted, daily. The log rows themselves go after 30 days or this many, whichever is longer.', 'mailweb' ) . '</p></td></tr>';
-	echo '</tbody></table><p><button class="button button-primary" type="submit">' . esc_html__( 'Save', 'mailweb' ) . '</button></p></form>';
+	echo mailweb_field( 'mailweb-mode-days', __( 'Keep email text for (days)', 'mailweb' ), '<input id="mailweb-mode-days" name="log_days" type="number" min="1" max="365" value="' . (int) $s['log_days'] . '" aria-describedby="mailweb-mode-days-hint">', __( 'Applies to kept text of sent emails and to held emails that were never sent: after this many days their text is deleted, daily. The log rows themselves go after 30 days or this many, whichever is longer.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="mailweb-actions">' . mailweb_submit( __( 'Save', 'mailweb' ), 'save', 'primary' ) . '</p></form></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }

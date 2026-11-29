@@ -274,62 +274,67 @@ function mailweb_provider_screen(): void {
 	$kind  = $st['kind'];
 	$imap  = mailweb_imap_settings();
 	$fixed = mailweb_imap_password_fixed();
-	$note  = sanitize_key( wp_unslash( $_GET['mailweb_provider'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification -- a notice after the nonced save
-	echo '<h2>' . esc_html__( 'Mail provider', 'mailweb' ) . '</h2>';
+	$note  = sanitize_key( wp_unslash( $_GET['mailweb_provider'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after the nonced save
+	echo mailweb_h( 2, __( 'Mail provider', 'mailweb' ), 'plug' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( 'saved' === $note ) {
 		wp_admin_notice( esc_html__( 'Saved.', 'mailweb' ), array( 'type' => 'success' ) );
 	} elseif ( 'invalid' === $note ) {
 		$p = get_transient( 'mailweb_imap_problems_' . get_current_user_id() );
-		wp_admin_notice( esc_html( is_array( $p ) && $p ? implode( ' ', $p ) : __( 'Check the fields and try again.', 'mailweb' ) ), array( 'type' => 'error' ) );
+		wp_admin_notice( esc_html( is_array( $p ) && $p ? implode( ' ', $p ) : __( 'Check the fields and try again.', 'mailweb' ) ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
 	}
-	wp_admin_notice( esc_html( $st['message'] ), array( 'type' => $st['configured'] ? 'info' : 'warning', 'additional_classes' => array( 'inline' ) ) );
+	echo '<ul class="mailweb-rows">' . mailweb_row( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		mailweb_brand_chip( 'hostinger' === $kind ? 'hostinger' : ( 'imap' === $kind ? 'imap' : 'provider' ), (string) $st['label'] ),
+		(string) $st['label'],
+		(string) $st['message'],
+		$st['configured'] ? mailweb_pill( 'success', __( 'Connected', 'mailweb' ), 'plug' ) : mailweb_pill( 'warning', __( 'Not connected', 'mailweb' ), 'unplug' )
+	) . '</ul>';
 	echo '<p>' . esc_html__( 'Where MailWeb reads and files your mail. Sending still uses Site sending.', 'mailweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="mailweb-provider-form">';
 	wp_nonce_field( 'mailweb_provider' );
-	echo '<input type="hidden" name="action" value="mailweb_provider_save"><table class="form-table" role="presentation"><tbody>';
-	echo '<tr><th scope="row"><label for="mailweb-provider-kind">' . esc_html__( 'Provider', 'mailweb' ) . '</label></th><td><select id="mailweb-provider-kind" name="kind">';
+	echo '<input type="hidden" name="action" value="mailweb_provider_save"><div class="mailweb-card">';
+	$pick = '<select id="mailweb-provider-kind" name="kind" aria-describedby="mailweb-provider-kind-hint">';
 	foreach ( array( '' => __( 'Choose a provider', 'mailweb' ), 'hostinger' => __( 'Hostinger Mail API', 'mailweb' ), 'imap' => __( 'Generic IMAP', 'mailweb' ) ) as $k => $label ) {
-		echo '<option value="' . esc_attr( $k ) . '"' . selected( $kind, $k, false ) . '>' . esc_html( $label ) . '</option>';
+		$pick .= '<option value="' . esc_attr( $k ) . '"' . selected( $kind, $k, false ) . '>' . esc_html( $label ) . '</option>';
 	}
-	echo '</select><p class="description">' . esc_html__( 'The Hostinger Mail API token is saved on the Settings screen. Generic IMAP works with any mailbox that has IMAP.', 'mailweb' ) . '</p></td></tr>';
-	echo '<tr class="mailweb-imap-row"><th scope="row"><label for="mailweb-imap-preset">' . esc_html__( 'IMAP preset', 'mailweb' ) . '</label></th><td><select id="mailweb-imap-preset"><option value="">' . esc_html__( 'Choose to fill in the server and port', 'mailweb' ) . '</option>';
+	$pick .= '</select>';
+	echo mailweb_field( 'mailweb-provider-kind', __( 'Provider', 'mailweb' ), $pick, __( 'The Hostinger Mail API token is saved on the Settings screen. Generic IMAP works with any mailbox that has IMAP.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$presets = mailweb_imap_presets();
+	$pre     = '<select id="mailweb-imap-preset" aria-describedby="mailweb-imap-preset-hint"><option value="">' . esc_html__( 'Choose to fill in the server and port', 'mailweb' ) . '</option>';
 	foreach ( $presets as $pk => $p ) {
-		echo '<option value="' . esc_attr( $pk ) . '">' . esc_html( $p['label'] ) . '</option>';
+		$pre .= '<option value="' . esc_attr( $pk ) . '">' . esc_html( $p['label'] ) . '</option>';
 	}
-	echo '</select><p class="description">' . esc_html__( 'Only fills in the server, port and security below. Nothing is saved until you press Save.', 'mailweb' ) . '</p></td></tr>';
+	$pre .= '</select>';
+	echo '<div class="mailweb-imap-row">' . mailweb_field( 'mailweb-imap-preset', __( 'IMAP preset', 'mailweb' ), $pre, __( 'Only fills in the server, port and security below. Nothing is saved until you press Save.', 'mailweb' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$rows = array(
 		'host' => array( __( 'IMAP server', 'mailweb' ), 'text', $imap['host'], 'imap.example.com' ),
 		'port' => array( __( 'Port', 'mailweb' ), 'number', (string) $imap['port'], '993' ),
 		'user' => array( __( 'Mailbox (email address)', 'mailweb' ), 'email', $imap['user'], 'name@yourdomain.com' ),
 	);
 	foreach ( $rows as $k => $r ) {
-		echo '<tr class="mailweb-imap-row"><th scope="row"><label for="mailweb-imap-' . esc_attr( $k ) . '">' . esc_html( $r[0] ) . '</label></th><td><input class="regular-text" id="mailweb-imap-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( $r[2] ) . '" placeholder="' . esc_attr( $r[3] ) . '" autocomplete="off"' . ( 'port' === $k ? ' min="1" max="65535"' : '' ) . '></td></tr>';
+		echo '<div class="mailweb-imap-row">' . mailweb_field( 'mailweb-imap-' . $k, $r[0], '<input id="mailweb-imap-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( $r[2] ) . '" placeholder="' . esc_attr( $r[3] ) . '" autocomplete="off"' . ( 'port' === $k ? ' min="1" max="65535"' : '' ) . '>' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '<tr class="mailweb-imap-row"><th scope="row"><label for="mailweb-imap-security">' . esc_html__( 'Security', 'mailweb' ) . '</label></th><td><select id="mailweb-imap-security" name="security"><option value="ssl"' . selected( $imap['security'], 'ssl', false ) . '>' . esc_html__( 'TLS from the start (port 993)', 'mailweb' ) . '</option><option value="starttls"' . selected( $imap['security'], 'starttls', false ) . '>' . esc_html__( 'STARTTLS (port 143)', 'mailweb' ) . '</option></select><p class="description">' . esc_html__( 'The server\'s certificate is always checked.', 'mailweb' ) . '</p></td></tr>';
-	echo '<tr class="mailweb-imap-row"><th scope="row"><label for="mailweb-imap-pass">' . esc_html__( 'Mailbox password', 'mailweb' ) . '</label></th><td>';
+	$sec = '<select id="mailweb-imap-security" name="security" aria-describedby="mailweb-imap-security-hint"><option value="ssl"' . selected( $imap['security'], 'ssl', false ) . '>' . esc_html__( 'TLS from the start (port 993)', 'mailweb' ) . '</option><option value="starttls"' . selected( $imap['security'], 'starttls', false ) . '>' . esc_html__( 'STARTTLS (port 143)', 'mailweb' ) . '</option></select>';
+	echo '<div class="mailweb-imap-row">' . mailweb_field( 'mailweb-imap-security', __( 'Security', 'mailweb' ), $sec, __( 'The server\'s certificate is always checked.', 'mailweb' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $fixed ) {
-		echo '<p>' . esc_html__( 'Set in wp-config or the server environment (MAILWEB_IMAP_PASSWORD).', 'mailweb' ) . '</p>';
+		$pass = mailweb_field( '', __( 'Mailbox password', 'mailweb' ), '<span class="mailweb-hint">' . mailweb_icon( 'lock' ) . ' ' . esc_html__( 'Set in wp-config or the server environment (MAILWEB_IMAP_PASSWORD).', 'mailweb' ) . '</span>' );
 	} else {
-		$has = '' !== mailweb_decrypt( (string) get_option( 'mailweb_imap_pass', '' ) );
-		echo '<input class="regular-text" id="mailweb-imap-pass" name="pass" type="password" value="" autocomplete="new-password"' . ( $has ? ' placeholder="' . esc_attr__( 'Saved. Leave empty to keep it.', 'mailweb' ) . '"' : '' ) . '>';
-		echo '<p class="description">' . esc_html__( 'Stored encrypted and never shown again.', 'mailweb' ) . '</p>';
-		if ( $has ) {
-			echo '<label><input type="checkbox" name="clear_pass" value="1"> ' . esc_html__( 'Remove the saved password', 'mailweb' ) . '</label>';
-		}
+		$has  = '' !== mailweb_decrypt( (string) get_option( 'mailweb_imap_pass', '' ) );
+		$ctl  = '<input id="mailweb-imap-pass" name="pass" type="password" value="" autocomplete="new-password" aria-describedby="mailweb-imap-pass-hint"' . ( $has ? ' placeholder="' . esc_attr__( 'Saved. Leave empty to keep it.', 'mailweb' ) . '"' : '' ) . '>';
+		$ctl .= $has ? mailweb_check( 'mailweb-imap-clear', 'clear_pass', __( 'Remove the saved password', 'mailweb' ), false ) : '';
+		$pass = mailweb_field( 'mailweb-imap-pass', __( 'Mailbox password', 'mailweb' ), $ctl, __( 'Stored encrypted and never shown again.', 'mailweb' ) );
 	}
-	echo '</td></tr>';
-	echo '<tr class="mailweb-imap-row"><th scope="row">' . esc_html__( 'Sent copy', 'mailweb' ) . '</th><td><label><input type="checkbox" name="append_sent" value="1"' . checked( $imap['append_sent'], true, false ) . '> ' . esc_html__( 'Keep a copy of each message sent from the Inbox in the Sent folder', 'mailweb' ) . '</label><p class="description">' . esc_html__( 'Turn this off if your mail provider already saves sent messages by itself.', 'mailweb' ) . '</p></td></tr>';
-	echo '</tbody></table><p><button type="submit" class="button button-primary" id="mailweb-provider-save">' . esc_html__( 'Save', 'mailweb' ) . '</button></p></form>';
+	echo '<div class="mailweb-imap-row">' . $pass . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<div class="mailweb-imap-row">' . mailweb_field( 'mailweb-imap-sent', __( 'Sent copy', 'mailweb' ), mailweb_check( 'mailweb-imap-sent', 'append_sent', __( 'Keep a copy of each message sent from the Inbox in the Sent folder', 'mailweb' ), (bool) $imap['append_sent'] ), __( 'Turn this off if your mail provider already saves sent messages by itself.', 'mailweb' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="mailweb-actions">' . mailweb_btn( __( 'Save', 'mailweb' ), 'save', array( 'type' => 'submit', 'variant' => 'primary', 'attrs' => ' id="mailweb-provider-save"' ) ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	wp_register_script( 'mailweb-provider', false, array(), MAILWEB_VERSION, true );
 	wp_enqueue_script( 'mailweb-provider' );
 	wp_add_inline_script(
 		'mailweb-provider',
 		'(function(){var p=' . wp_json_encode( $presets ) . ',k=document.getElementById("mailweb-provider-kind"),s=document.getElementById("mailweb-imap-preset"),f=document.getElementById("mailweb-provider-form");if(!k||!f)return;'
-		. 'function show(){var on=k.value==="imap";f.querySelectorAll(".mailweb-imap-row").forEach(function(r){r.style.display=on?"":"none";});}'
+		. 'function show(){var on=k.value==="imap";f.querySelectorAll(".mailweb-imap-row").forEach(function(r){r.hidden=!on;});}'
 		. 'k.addEventListener("change",show);show();'
 		. 'if(s){s.addEventListener("change",function(){var x=p[s.value];if(!x||!x.host)return;document.getElementById("mailweb-imap-host").value=x.host;document.getElementById("mailweb-imap-port").value=x.port;document.getElementById("mailweb-imap-security").value=x.security;});}'
-		. 'f.addEventListener("submit",function(){var b=document.getElementById("mailweb-provider-save");setTimeout(function(){b.disabled=true;b.textContent=' . wp_json_encode( __( 'Saving…', 'mailweb' ) ) . ';},0);});})();'
+		. 'f.addEventListener("submit",function(){var b=document.getElementById("mailweb-provider-save"),l=b.querySelector("span");setTimeout(function(){b.disabled=true;if(l){l.textContent=' . wp_json_encode( __( 'Saving…', 'mailweb' ) ) . ';}},0);});})();'
 	);
 }
 

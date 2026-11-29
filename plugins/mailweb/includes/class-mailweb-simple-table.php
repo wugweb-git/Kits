@@ -25,7 +25,8 @@ class Mailweb_Simple_Table extends WP_List_Table {
 
 	/**
 	 * @var array per_page (0: all on one page), total (rows are already that page), primary, fixed (bool), empty
-	 * (text when there are no rows; null: core's "No items found."), foot (bool: the footer header row), sortable
+	 * (text when there are no rows; null: core's "No items found."), empty_state (escaped markup of the shared empty state,
+	 * printed instead of that text), foot (bool: the footer header row), sortable
 	 * (column => true to sort descending first, false ascending first; the rows keep their own order until a heading
 	 * is clicked), caption (a screen-reader caption).
 	 */
@@ -41,7 +42,7 @@ class Mailweb_Simple_Table extends WP_List_Table {
 		parent::__construct( array( 'singular' => $plural, 'plural' => $plural, 'ajax' => false, 'screen' => get_current_screen() ) );
 		$this->cols = $cols;
 		$this->rows = $rows;
-		$this->opts = $opts + array( 'per_page' => 0, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => __( 'Nothing yet.', 'mailweb' ), 'foot' => true, 'sortable' => array(), 'caption' => '' );
+		$this->opts = $opts + array( 'per_page' => 0, 'total' => null, 'primary' => (string) array_key_first( $cols ), 'fixed' => false, 'empty' => __( 'Nothing yet.', 'mailweb' ), 'empty_state' => '', 'foot' => true, 'sortable' => array(), 'caption' => '' );
 	}
 
 	/**
@@ -196,6 +197,10 @@ class Mailweb_Simple_Table extends WP_List_Table {
 	}
 
 	public function no_items() {
+		if ( '' !== (string) $this->opts['empty_state'] ) {
+			echo $this->opts['empty_state']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the shared state escapes its own parts.
+			return;
+		}
 		if ( null === $this->opts['empty'] ) {
 			parent::no_items();
 			return;

@@ -475,3 +475,90 @@ body.pw-ui .mailweb-name { display: inline-flex; align-items: center; gap: var(-
 	body.pw-ui .mailweb-ico--spin, body.pw-ui .mailweb-skel, body.pw-ui .mailweb-btn[aria-busy="true"]::after, .mailweb-toast { animation: none; }
 	body.pw-ui .mailweb-btn, body.pw-ui .mailweb-ibtn { transition: none; }
 }
+
+/* Plugin-specific rules (tools/build/vanilla-css/extras/mailweb). */
+/* MailWeb screens: only what the shared layer does not already give. Tokens only. */
+
+/* Sections of a screen: a real h2, then the content at full width. */
+body.pw-ui .mailweb-section { display: block; margin: 0 0 var(--mailweb-section-space); }
+body.pw-ui .mailweb-section > h2 { margin-top: 0; }
+body.pw-ui .mailweb-section > .mailweb-meta { margin: 0 0 var(--mailweb-gap); }
+body.pw-ui .mailweb-section__body > :first-child { margin-top: 0; }
+body.pw-ui .mailweb-section__body > :last-child, body.pw-ui .mailweb-section > :last-child { margin-bottom: 0; }
+body.pw-ui .mailweb-card { margin: 0 0 var(--mailweb-gap-loose); }
+body.pw-ui .mailweb-card > .mailweb-field:first-child { padding-top: 0; }
+body.pw-ui .mailweb-card > .mailweb-field:last-child { padding-bottom: 0; }
+body.pw-ui .mailweb-nowrap { white-space: nowrap; }
+
+/* Small forms that sit among buttons: one action, one button. */
+body.pw-ui .mailweb-inline-form { display: inline-flex; align-items: center; gap: var(--mailweb-gap-tight); margin: 0; }
+body.pw-ui .mailweb-move select { min-width: 8rem; max-width: 100%; }
+body.pw-ui .mailweb-actions { margin: 0 0 var(--mailweb-gap-loose); }
+body.pw-ui .mailweb-compose .mailweb-actions, body.pw-ui form > .mailweb-actions { margin-top: var(--mailweb-gap-loose); }
+body.pw-ui .mailweb-folders { margin-bottom: var(--mailweb-gap); }
+body.pw-ui .mailweb-folders .mailweb-pill--count { min-width: 0; }
+
+/* A message: its facts, its frame, its text. */
+body.pw-ui .mailweb-subject { font: var(--mailweb-text-heading); margin: 0 0 var(--mailweb-gap); overflow-wrap: anywhere; }
+body.pw-ui .mailweb-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--mailweb-gap-icon) var(--mailweb-gap-loose); margin: 0 0 var(--mailweb-gap); font: var(--mailweb-text-body); }
+body.pw-ui .mailweb-facts dt { font: var(--mailweb-text-label); color: var(--mailweb-text-muted); text-align: left; }
+body.pw-ui .mailweb-facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+body.pw-ui .mailweb-facts .mailweb-ico, body.pw-ui .mailweb-nowrap .mailweb-ico { vertical-align: -.15em; }
+@media (max-width: 600px) { body.pw-ui .mailweb-facts { grid-template-columns: minmax(0, 1fr); } }
+body.pw-ui .awm-frame { display: block; width: 100%; height: 65vh; margin: 0 0 var(--mailweb-section-space); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-card); background: var(--mailweb-surface); }
+body.pw-ui .mailweb-text { overflow-wrap: anywhere; }
+body.pw-ui .mailweb-text > :last-child { margin-bottom: 0; }
+body.pw-ui .mailweb-editor { max-width: none; }
+body.pw-ui .mailweb-editor .wp-editor-wrap { margin: 0; }
+body.pw-ui .mailweb-after-sig { margin: var(--mailweb-gap) 0 var(--mailweb-gap-icon); }
+
+/* The Inbox list: the subject is the primary column; the figures and dates stay left. */
+body.pw-ui .wp-list-table td.column-subject, body.pw-ui .wp-list-table td.column-error { white-space: normal; min-width: 14rem; overflow-wrap: anywhere; }
+body.pw-ui .wp-list-table td.column-date, body.pw-ui .wp-list-table td.column-at { white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.pw-ui .wp-list-table tr.no-items td > .mailweb-state { border: 0; padding: 0; background: none; }
+body.pw-ui .wp-list-table tr.no-items td { max-width: none; }
+body.pw-ui .wp-list-table tbody tr, body.pw-ui .wp-list-table tbody tr td { vertical-align: middle; }
+body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td { white-space: nowrap; }
+body.pw-ui .mailweb-table-wrap .wp-list-table { min-width: 44rem; }
+body.pw-ui .mailweb-table-wrap table.widefat { min-width: 28rem; }
+body.pw-ui table.widefat tbody th { text-align: left; font: var(--mailweb-text-label-strong); font-variant-numeric: tabular-nums; }
+body.pw-ui table.widefat td { font: var(--mailweb-text-body); font-variant-numeric: tabular-nums; }
+body.pw-ui .mailweb-dns-value { display: block; width: 100%; font: var(--mailweb-text-code); word-break: break-all; user-select: all; }
+body.pw-ui .mailweb-note { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+body.pw-ui .mailweb-name { font: var(--mailweb-text-label-strong); }
+@media (max-width: 782px) {
+	body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td, body.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) td:not(.check-column) { display: table-cell; white-space: nowrap; width: auto; }
+	body.pw-ui .wp-list-table thead { display: table-header-group; }
+	body.pw-ui .wp-list-table tbody { display: table-row-group; }
+	body.pw-ui .wp-list-table tr { display: table-row; }
+	body.pw-ui .wp-list-table td::before, body.pw-ui .wp-list-table .toggle-row { display: none; }
+}
+
+/* Logos: the controls sit in the row's actions. */
+body.pw-ui .mailweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--mailweb-gap-tight); }
+body.pw-ui .mailweb-row__actions .mailweb-check { white-space: nowrap; }
+body.pw-ui .mailweb-brand img { width: var(--mailweb-space-5); height: var(--mailweb-space-5); object-fit: contain; }
+
+/* The mail provider's IMAP rows stay hidden until Generic IMAP is chosen. */
+body.pw-ui .mailweb-imap-row[hidden] { display: none; }
+
+/* Dashboard cards and the widget (the same rules apply in the Dashboard widget: assets/dashboard.css is this layer scoped to the box). */
+body.pw-ui .mailweb-dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--mailweb-gap); margin: 0 0 var(--mailweb-section-space); padding: 0; list-style: none; }
+body.pw-ui .mailweb-dash-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--mailweb-gap-icon); min-width: 0; margin: 0; padding: var(--mailweb-pad-card); background: var(--mailweb-surface); border: var(--mailweb-bw) solid var(--mailweb-border); border-radius: var(--mailweb-radius-card); box-sizing: border-box; }
+body.pw-ui .mailweb-dash-card--warn { border-color: var(--mailweb-warning-border); }
+body.pw-ui .mailweb-dash-card--error { border-color: var(--mailweb-error-border); }
+body.pw-ui .mailweb-dash-label { display: flex; align-items: center; gap: var(--mailweb-gap-icon); font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); overflow-wrap: anywhere; }
+body.pw-ui .mailweb-dash-label .mailweb-ico { flex: none; }
+body.pw-ui .mailweb-dash-value { font: var(--mailweb-text-display); font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.pw-ui .mailweb-dash-card--error .mailweb-dash-value { font: var(--mailweb-text-subheading); white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+body.pw-ui .mailweb-dash-sub { font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); overflow-wrap: anywhere; }
+body.pw-ui .mailweb-dash-lines { margin: 0 0 var(--mailweb-gap-loose); padding: 0; list-style: none; }
+body.pw-ui .mailweb-dash-lines li { display: flex; align-items: center; gap: var(--mailweb-gap-tight); margin: 0; padding: var(--mailweb-gap-tight) 0; border-top: var(--mailweb-bw) solid var(--mailweb-border-soft); font: var(--mailweb-text-meta); }
+body.pw-ui .mailweb-dash-addr { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--mailweb-text); }
+body.pw-ui .mailweb-dash-n { color: var(--mailweb-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+body.pw-ui .mailweb-dash-dot { display: inline-flex; }
+body.pw-ui .mailweb-dash-dot--good { color: var(--mailweb-success-icon); }
+body.pw-ui .mailweb-dash-dot--bad { color: var(--mailweb-error-icon); }
+body.pw-ui .mailweb-dash-dot--wait { color: var(--mailweb-text-muted); }
+body.pw-ui .mailweb-dash-actions { margin: var(--mailweb-gap-loose) 0 0; }
+body.pw-ui .mailweb-dash-box { margin: 0 0 var(--mailweb-gap-icon); font: var(--mailweb-text-label-strong); overflow-wrap: anywhere; }

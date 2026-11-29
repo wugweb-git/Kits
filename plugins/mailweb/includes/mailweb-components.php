@@ -198,6 +198,9 @@ function mailweb_screen_name(): string {
 	if ( isset( $_GET['compose'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
 		return __( 'New message', 'mailweb' );
 	}
+	if ( isset( $_GET['uid'] ) || isset( $_GET['item'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
+		return __( 'Message', 'mailweb' );
+	}
 	return __( 'Inbox', 'mailweb' );
 }
 

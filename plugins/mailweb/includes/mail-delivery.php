@@ -323,27 +323,27 @@ add_action( 'mailweb_smtp_screen_after', 'mailweb_delivery_form', 20 );
 function mailweb_delivery_form(): void {
 	$d  = mailweb_delivery_settings();
 	$fb = mailweb_smtp_fallback_settings();
-	echo '<hr><h2 id="delivery">' . esc_html__( 'Delivery log, fallback and alerts', 'mailweb' ) . '</h2>';
+	echo '<section class="mailweb-section" id="delivery">' . mailweb_h( 2, __( 'Delivery log, fallback and alerts', 'mailweb' ), 'history' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( 'saved' === sanitize_key( wp_unslash( $_GET['mailweb_delivery'] ?? '' ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a notice after the nonced save.
-		wp_admin_notice( esc_html__( 'Saved.', 'mailweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+		wp_admin_notice( esc_html__( 'Saved.', 'mailweb' ), array( 'type' => 'success' ) );
 	}
 	if ( function_exists( 'mailweb_defer_to_external_smtp' ) && mailweb_defer_to_external_smtp() ) {
 		wp_admin_notice( esc_html__( 'Another SMTP plugin is sending the site\'s email, so the fallback connection below is not used. The log and alerts still record what WordPress reports.', 'mailweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 	}
-	echo '<p>' . esc_html__( 'All off on a new install. "Accepted" means the mail server took the message; it does not say it reached the inbox.', 'mailweb' ) . '</p>';
+	echo '<p class="mailweb-meta">' . esc_html__( 'All off on a new install. "Accepted" means the mail server took the message; it does not say it reached the inbox.', 'mailweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'mailweb_delivery_save' );
-	echo '<input type="hidden" name="action" value="mailweb_delivery_save"><table class="form-table" role="presentation"><tbody>';
+	echo '<input type="hidden" name="action" value="mailweb_delivery_save"><div class="mailweb-card">';
 
-	echo '<tr><th scope="row">' . esc_html__( 'Delivery log', 'mailweb' ) . '</th><td><label for="mailweb-log-mail"><input type="checkbox" id="mailweb-log-mail" name="log_mail" value="1"' . checked( ! empty( $d['log_mail'] ), true, false ) . '> ' . esc_html__( 'Keep a log line for every email', 'mailweb' ) . '</label><p class="description">' . esc_html__( 'Time, recipients, subject, what WordPress reported (accepted, failed, sent by the fallback, held in the queue) and the error. Never the text. The last 200 lines are kept, for the days set under "Keep email text for" (at least 1), and deleted with the plugin\'s data. Recipients are personal data.', 'mailweb' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=mailweb-logs' ) ) . '">' . esc_html__( 'Open the log', 'mailweb' ) . '</a></p></td></tr>';
-
-	echo '<tr><th scope="row">' . esc_html__( 'Failure alerts', 'mailweb' ) . '</th><td><label for="mailweb-alerts"><input type="checkbox" id="mailweb-alerts" name="alerts" value="1"' . checked( ! empty( $d['alerts'] ), true, false ) . '> ' . esc_html__( 'Email me when an email cannot be sent', 'mailweb' ) . '</label><p class="description">' . esc_html__( 'At most one alert an hour, with the count and the last error (no recipient, no text). It goes out through the same mail system, so if all sending is down it can fail too; the fallback connection helps there.', 'mailweb' ) . '</p></td></tr>';
-	echo '<tr><th scope="row"><label for="mailweb-alert-to">' . esc_html__( 'Send alerts to', 'mailweb' ) . '</label></th><td><input class="regular-text" type="email" id="mailweb-alert-to" name="alert_to" value="' . esc_attr( $d['alert_to'] ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email', '' ) ) . '"><p class="description">' . esc_html__( 'Empty: the site\'s administration email address.', 'mailweb' ) . '</p></td></tr>';
+	$log_hint = __( 'Time, recipients, subject, what WordPress reported (accepted, failed, sent by the fallback, held in the queue) and the error. Never the text. The last 200 lines are kept, for the days set under "Keep email text for" (at least 1), and deleted with the plugin\'s data. Recipients are personal data.', 'mailweb' );
+	echo mailweb_field( 'mailweb-log-mail', __( 'Delivery log', 'mailweb' ), mailweb_check( 'mailweb-log-mail', 'log_mail', __( 'Keep a log line for every email', 'mailweb' ), ! empty( $d['log_mail'] ) ) . ' ' . mailweb_btn( __( 'Open the log', 'mailweb' ), 'history', array( 'href' => admin_url( 'admin.php?page=mailweb-logs' ), 'size' => 'sm' ) ), $log_hint ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_field( 'mailweb-alerts', __( 'Failure alerts', 'mailweb' ), mailweb_check( 'mailweb-alerts', 'alerts', __( 'Email me when an email cannot be sent', 'mailweb' ), ! empty( $d['alerts'] ) ), __( 'At most one alert an hour, with the count and the last error (no recipient, no text). It goes out through the same mail system, so if all sending is down it can fail too; the fallback connection helps there.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo mailweb_field( 'mailweb-alert-to', __( 'Send alerts to', 'mailweb' ), '<input type="email" id="mailweb-alert-to" name="alert_to" value="' . esc_attr( $d['alert_to'] ) . '" placeholder="' . esc_attr( (string) get_option( 'admin_email', '' ) ) . '" aria-describedby="mailweb-alert-to-hint">', __( 'Empty: the site\'s administration email address.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	$state = ! empty( $fb['enabled'] )
 		? ( mailweb_fallback_active() ? __( 'On: used when the primary send fails.', 'mailweb' ) : __( 'Switched on but not used: it needs a server, a mailbox and a password, and no other SMTP plugin active.', 'mailweb' ) )
 		: __( 'Off.', 'mailweb' );
-	echo '<tr><th scope="row">' . esc_html__( 'Fallback SMTP', 'mailweb' ) . '</th><td><label for="mailweb-fb-enabled"><input type="checkbox" id="mailweb-fb-enabled" name="fb_enabled" value="1"' . checked( ! empty( $fb['enabled'] ), true, false ) . '> ' . esc_html__( 'If the primary send fails, try this SMTP connection once', 'mailweb' ) . '</label><p class="description">' . esc_html( $state ) . ' ' . esc_html__( 'The message leaves from the fallback mailbox (your original From address becomes the Reply-To). Email, including recipients and text, goes to this server when it is used.', 'mailweb' ) . '</p></td></tr>';
+	echo mailweb_field( 'mailweb-fb-enabled', __( 'Fallback SMTP', 'mailweb' ), mailweb_check( 'mailweb-fb-enabled', 'fb_enabled', __( 'If the primary send fails, try this SMTP connection once', 'mailweb' ), ! empty( $fb['enabled'] ) ), $state . ' ' . __( 'The message leaves from the fallback mailbox (your original From address becomes the Reply-To). Email, including recipients and text, goes to this server when it is used.', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$rows = array(
 		'fb_host' => array( __( 'Fallback SMTP server', 'mailweb' ), 'text', $fb['host'] ),
 		'fb_port' => array( __( 'Fallback port', 'mailweb' ), 'number', $fb['port'] ),
@@ -351,14 +351,14 @@ function mailweb_delivery_form(): void {
 		'fb_pass' => array( __( 'Fallback mailbox password', 'mailweb' ), 'password', '' ),
 	);
 	foreach ( $rows as $k => $r ) {
-		$ph = 'fb_pass' === $k && '' !== $fb['pass'] ? ' placeholder="' . esc_attr__( 'Saved. Leave empty to keep it.', 'mailweb' ) . '"' : '';
-		echo '<tr><th scope="row"><label for="mailweb-' . esc_attr( $k ) . '">' . esc_html( $r[0] ) . '</label></th><td><input class="regular-text" id="mailweb-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( (string) $r[2] ) . '"' . $ph . ' autocomplete="' . ( 'fb_pass' === $k ? 'new-password' : 'off' ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ph is escaped above
+		$ph  = 'fb_pass' === $k && '' !== $fb['pass'] ? ' placeholder="' . esc_attr__( 'Saved. Leave empty to keep it.', 'mailweb' ) . '"' : '';
+		$ctl = '<input id="mailweb-' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" type="' . esc_attr( $r[1] ) . '" value="' . esc_attr( (string) $r[2] ) . '"' . $ph . ' autocomplete="' . ( 'fb_pass' === $k ? 'new-password' : 'off' ) . '">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $ph is escaped above
 		if ( 'fb_pass' === $k && '' !== $fb['pass'] ) {
-			echo '<p><label for="mailweb-fb-clear"><input type="checkbox" id="mailweb-fb-clear" name="fb_clear_pass" value="1"> ' . esc_html__( 'Remove the saved password', 'mailweb' ) . '</label></p>';
+			$ctl .= mailweb_check( 'mailweb-fb-clear', 'fb_clear_pass', __( 'Remove the saved password', 'mailweb' ), false );
 		}
-		echo '</td></tr>';
+		echo mailweb_field( 'mailweb-' . $k, $r[0], $ctl ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	echo '</tbody></table><p><button class="button button-primary" type="submit">' . esc_html__( 'Save', 'mailweb' ) . '</button></p></form>';
+	echo '</div><p class="mailweb-actions">' . mailweb_submit( __( 'Save', 'mailweb' ), 'save', 'primary' ) . '</p></form></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 add_action(

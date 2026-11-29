@@ -510,6 +510,7 @@ if ( ! function_exists( 'wp_date' ) ) {
 		return gmdate( $f, null === $t ? time() : (int) $t );
 	}
 }
+require_once dirname( __DIR__ ) . '/includes/mailweb-icons.php'; // the cards carry icons now
 require_once dirname( __DIR__ ) . '/includes/mailweb-cards.php';
 
 // 4. The Dashboard widget cards (includes/mailweb-cards.php): standalone, from stored figures, no mail-server call.
@@ -546,11 +547,12 @@ $ub_t( '0' === $cards[0]['value'] && array( '–', '–', '–', '–' ) === arr
 $cards = mailweb_dash_total_cards( array( 'a' => array( 'address' => 'a@example.org', 'ok' => null ) ) );
 $ub_t( 'Checking…' === $cards[4]['value'] && '–' === $cards[1]['value'] && empty( $cards[4]['tone'] ), 'cards: before the first count the status says it is checking' );
 $html = mailweb_dash_cards( mailweb_dash_total_cards( array( 'a' => array( 'address' => 'a@example.org', 'ok' => false ) ) ) );
-$ub_t( 5 === substr_count( $html, '<li class="mailweb-dash-card' ) && str_contains( $html, 'mailweb-dash-card--error' ) && str_contains( $html, 'screen-reader-text' ) && ! str_contains( $html, 'aw-dash' ) && ! str_contains( $html, 'kits' ), 'cards: own markup and class names, a fault also has an icon and words for screen readers' );
+$ub_t( 5 === substr_count( $html, '<li class="mailweb-dash-card' ) && str_contains( $html, 'mailweb-dash-card--error' ) && str_contains( $html, 'mailweb-status--error' ) && str_contains( $html, 'Not working' ) && ! str_contains( $html, 'aw-dash' ) && ! str_contains( $html, 'kits' ), 'cards: own markup and class names, a fault also has an icon and visible words' );
 $ub_t( str_contains( mailweb_dash_cards( array( array( 'label' => '<b>x</b>', 'value' => '1' ) ) ), '&lt;b&gt;' ), 'cards: labels are escaped' );
 $ub_t( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/mailweb-cards.php' ) ), 'cards: no call into Kits Core' );
 $ub_t( ! str_contains( mailweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) ), '<a ' ), 'cards: a number is text, never a link' );
-$ub_t( ! str_contains( mailweb_dash_css(), 'underline' ) && str_contains( mailweb_dash_css(), 'tabular-nums' ) && str_contains( mailweb_dash_css(), '--mailweb-mute:' ) && ! preg_match( '/#(0a0a0a|6b6b6b|e6e6e6|fafafa)/i', mailweb_dash_css() ), 'cards: CSS keeps numbers whole, uses scheme-aware greys and no underline' );
+$dash_css = (string) file_get_contents( dirname( __DIR__, 3 ) . '/tools/build/vanilla-css/extras/mailweb.admin.css' ); // the card rules moved into the shared layer's extras (tokens), no inline <style> any more
+$ub_t( ! function_exists( 'mailweb_dash_css' ) && str_contains( $dash_css, '.mailweb-dash-card ' ) && str_contains( $dash_css, 'tabular-nums' ) && ! str_contains( $dash_css, 'underline' ) && ! preg_match( '/#[0-9a-f]{3,6}\b/i', $dash_css ) && ! preg_match( '/\b\d+px\b/', preg_replace( array( '#/\*.*?\*/#s', '/@media[^{]*/' ), '', $dash_css ) ), 'cards: CSS (the shared layer\'s extras) keeps numbers whole, uses tokens only (no hex, no raw px) and no underline' );
 
 // 3.5.0: nothing site-specific left in the plugin (it lives in sites/<site>/mailweb/).
 $named = array();

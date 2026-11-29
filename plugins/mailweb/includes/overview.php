@@ -83,67 +83,15 @@ function mailweb_overview_flush() {
 	}
 }
 
-/** A message date as "j M Y" (the site's one date format) with the calendar icon. */
-function mailweb_overview_date( $date ) {
-	$t = $date ? strtotime( $date ) : false;
-	return $t ? '<span class="dashicons dashicons-calendar-alt mailweb-icon-sm" aria-hidden="true"></span> ' . esc_html( wp_date( 'j M Y', $t ) ) : '–';
-}
-
 /**
- * Per mailbox: heading with the unread count and a table of the newest $max messages. The Mail page shows the full
- * sender and a webmail link on each row; the narrow dashboard widget shows the sender's name and one link per mailbox.
+ * The Dashboard widget. Kept under its old name: it draws the compact widget, which reads stored figures only (no mail-server call).
  *
- * @param int  $max     Messages per mailbox.
- * @param bool $compact Dashboard widget layout.
+ * @param int  $max     Unused.
+ * @param bool $compact Unused.
  */
 function mailweb_overview_render( $max, $compact = false ) {
-	if ( $compact ) {
-		mailweb_overview_widget( $max );
-		return;
-	}
-	$link = '<a href="' . esc_url( admin_url( 'admin.php?page=mailweb' ) ) . '">' . esc_html__( 'Open Mail', 'mailweb' ) . '</a>';
-	foreach ( mailweb_all_boxes() as $key => $addr ) {
-		$box   = mailweb_overview_box( $key );
-		$alias = mailweb_aliases_of( $addr );
-		$n      = (int) ( $box['unread'] ?? 0 );
-		/* translators: %d: number of unread messages. */
-		$unread = sprintf( _n( '%d unread', '%d unread', $n, 'mailweb' ), $n );
-		/* translators: %s: comma-separated list of the mailbox's alias addresses. */
-		$also = $alias ? ' ' . sprintf( __( '(also %s)', 'mailweb' ), implode( ', ', $alias ) ) : '';
-		if ( $box && ! empty( $box['stale'] ) ) {
-			/* translators: %s: time of the last good answer. */
-			$unread .= ' ' . sprintf( __( '(the mail server is not answering; shown from %s)', 'mailweb' ), wp_date( 'g:i a', (int) ( $box['at'] ?? 0 ) ) );
-		}
-		echo '<h3>' . ( function_exists( 'mailweb_profile_picture' ) ? wp_kses_post( mailweb_profile_picture( $addr, 24 ) ) : '' ) . esc_html( $addr . $also ) . ' — ' . ( $box ? esc_html( $unread ) : esc_html__( 'not available', 'mailweb' ) ) . '</h3>';
-		if ( ! $box ) {
-			echo '<p>' . esc_html__( 'The mail server could not be reached for this mailbox (check the provider settings and credentials).', 'mailweb' ) . ' ' . $link . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
-			continue;
-		}
-		$msgs = array_slice( $box['messages'], 0, $max );
-		if ( ! $msgs ) {
-			echo '<p>' . esc_html__( 'No messages in the Inbox.', 'mailweb' ) . '</p>';
-			continue;
-		}
-		$cols = array( 'from' => esc_html__( 'From', 'mailweb' ), 'subject' => esc_html__( 'Subject', 'mailweb' ), 'date' => esc_html__( 'Date', 'mailweb' ) );
-		if ( ! $compact ) {
-			$cols['webmail'] = '<span class="screen-reader-text">' . esc_html__( 'Webmail', 'mailweb' ) . '</span>';
-		}
-		$rows = array();
-		foreach ( $msgs as $m ) {
-			$b      = $m['unseen'] ? array( '<strong>', '</strong>' ) : array( '', '' );
-			$from   = $compact ? (string) ( $m['name'] ?? $m['from'] ) : $m['from'];
-			$rows[] = array(
-				'from'    => $b[0] . esc_html( $from ) . $b[1],
-				'subject' => $b[0] . esc_html( '' !== $m['subject'] ? $m['subject'] : __( '(no subject)', 'mailweb' ) ) . $b[1] . ( $m['unseen'] ? ' <span class="screen-reader-text">' . esc_html__( '(unread)', 'mailweb' ) . '</span>' : '' ),
-				'date'    => mailweb_overview_date( $m['date'] ),
-				'webmail' => $link,
-			);
-		}
-		mailweb_simple_table( 'mail-' . sanitize_key( $key ), $cols, $rows, array( 'fixed' => true ) ); // fixed: long addresses wrap in the narrow dashboard box
-		if ( $compact ) {
-			echo '<p>' . $link . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
-		}
-	}
+	unset( $compact );
+	mailweb_overview_widget( $max );
 }
 
 /**
@@ -181,26 +129,27 @@ function mailweb_widget_boxes(): array {
 
 /**
  * The dashboard widget (owner, 28 Nov 2026: simple KPI cards): one row of combined cards (Mailboxes, Unread, Trash, Spam,
- * Status) for all mailboxes, a compact line per mailbox when there are several, then one link to the inbox. The newest messages are not listed here (the Inbox shows them).
+ * Status) for all mailboxes, a compact line per mailbox when there are several, then one button to the inbox. The newest messages are not listed here (the Inbox shows them).
  *
  * @param int $max Unused; kept so the caller's signature stays.
  */
 function mailweb_overview_widget( $max = 0 ) {
 	unset( $max );
-	$inbox = admin_url( 'admin.php?page=mailweb' );
 	$boxes = mailweb_widget_boxes();
-	if ( ! $boxes ) {
-		echo '<p>' . esc_html__( 'No mailboxes yet.', 'mailweb' ) . '</p>';
-	}
 	if ( $boxes ) {
 		echo mailweb_dash_cards( mailweb_dash_total_cards( $boxes ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- the cards escape their parts.
 		echo mailweb_dash_box_lines( $boxes ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the builder.
+	} else {
+		$st = function_exists( 'mailweb_provider_state' ) ? mailweb_provider_state() : array( 'configured' => false, 'message' => '' );
+		echo $st['configured'] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			? mailweb_state( 'empty', __( 'No mailboxes yet', 'mailweb' ), __( 'The provider reported no mailbox.', 'mailweb' ) )
+			: mailweb_state( 'disconnected', __( 'Not connected', 'mailweb' ), (string) $st['message'] );
 	}
-	echo '<p class="mailweb-dash-actions"><a class="button" href="' . esc_url( $inbox ) . '">' . esc_html__( 'Open Mail', 'mailweb' ) . '</a></p>';
+	echo '<p class="mailweb-dash-actions">' . mailweb_btn( __( 'Open MailWeb', 'mailweb' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=mailweb' ), 'variant' => 'primary', 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 // Plugins → MailWeb with the unread badge (hidden at 0), opening the inbox (owner, 11 Nov 2026: "all plugins" under
-// Plugins); Overview and Settings are its tabs (mailweb_screen_tabs()).
+// Plugins); Dashboard, Settings and Email Logs are its tabs (mailweb_ui_tabs()).
 add_action(
 	'admin_menu',
 	function () {
@@ -237,12 +186,3 @@ add_action(
 
 // FluentCRM's dashboard: no "Set Up FluentSMTP" card; MailWeb sends the site's email.
 add_filter( 'fluent_crm/fluentmail_suggest', '__return_true' );
-
-/** MailWeb's screens as tabs under a screen's heading (Inbox, Dashboard, Settings; those the user may open). */
-function mailweb_screen_tabs() {
-	echo '<nav class="nav-tab-wrapper mailweb-native-nav" aria-label="' . esc_attr__( 'MailWeb screens', 'mailweb' ) . '">';
-	foreach ( mailweb_ui_tabs( '' ) as $t ) {
-		echo '<a class="nav-tab" href="' . esc_url( $t['url'] ) . '">' . esc_html( $t['label'] ) . '</a>';
-	}
-	echo '</nav>';
-}

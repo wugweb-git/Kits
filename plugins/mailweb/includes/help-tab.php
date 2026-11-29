@@ -31,8 +31,9 @@ function mailweb_help_tab( $screen ) {
 	}
 	$screens = array(
 		__( 'Inbox', 'mailweb' ) => __( 'every mailbox and folder, with reply, forward and bulk actions', 'mailweb' ),
-		__( 'Overview', 'mailweb' ) => __( 'sending today, the queue and the mailboxes', 'mailweb' ),
-		__( 'Settings', 'mailweb' ) => __( 'mailboxes, profiles and signatures, SMTP, the daily limit and FluentCRM', 'mailweb' ),
+		__( 'Dashboard', 'mailweb' ) => __( 'the mailboxes, sending today, the queue and each feature', 'mailweb' ),
+		__( 'Settings', 'mailweb' ) => __( 'the mail provider, mailboxes and aliases, logos, SMTP, the daily limit and the delivery log', 'mailweb' ),
+		__( 'Email Logs', 'mailweb' ) => __( 'each email the site sent, with what the mail server reported', 'mailweb' ),
 	);
 	$list = '';
 	foreach ( $screens as $label => $what ) {

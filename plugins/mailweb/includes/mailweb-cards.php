@@ -1,8 +1,9 @@
 <?php
 /**
- * Dashboard stat cards, the plugin's own (owner, 28 Nov 2026: every plugin stands alone). Plain HTML, no script, no chart library, and no call into any other plugin. Same look as the
- * Kits cards (black, white and greys; red only for a fault); a state is said in words and an icon, never by colour alone.
- * Class names carry the plugin's prefix so nothing clashes with another plugin's cards on the same screen.
+ * Dashboard stat cards, the plugin's own (owner, 28 Nov 2026: every plugin stands alone). Plain HTML, no script, no chart library, and no call into any other plugin. The look is the
+ * shared admin layer's (tokens and status colours, assets/admin.css on MailWeb's screens, assets/dashboard.css on the WordPress
+ * Dashboard); a state is said in words and an icon, never by colour alone. Class names carry the plugin's prefix so nothing
+ * clashes with another plugin's cards on the same screen.
  *
  * Each card: label, value (already formatted), and optionally sub (one small line), and
  * tone ('warn' or 'error'; 'tone_text' replaces the words shown with it, '' shows the icon only).
@@ -24,15 +25,17 @@ function mailweb_dash_cards( array $cards ): string {
 	$out = '<ul class="mailweb-dash-cards">';
 	foreach ( $cards as $c ) {
 		$tone = in_array( $c['tone'] ?? '', array( 'warn', 'error' ), true ) ? (string) $c['tone'] : '';
-		$out .= '<li class="mailweb-dash-card' . ( '' !== $tone ? ' mailweb-dash-card--' . $tone : '' ) . '"><span class="mailweb-dash-label">' . esc_html( (string) ( $c['label'] ?? '' ) ) . '</span>';
-		$val  = esc_html( (string) ( $c['value'] ?? '' ) );
-		$out .= '<span class="mailweb-dash-value">' . $val . '</span>';
+		$icon = (string) ( $c['icon'] ?? '' );
+		$out .= '<li class="mailweb-dash-card' . ( '' !== $tone ? ' mailweb-dash-card--' . $tone : '' ) . '"><span class="mailweb-dash-label">' . ( '' !== $icon ? mailweb_icon( $icon ) : '' ) . '<span>' . esc_html( (string) ( $c['label'] ?? '' ) ) . '</span></span>';
+		$out .= '<span class="mailweb-dash-value">' . esc_html( (string) ( $c['value'] ?? '' ) ) . '</span>';
 		if ( ! empty( $c['sub'] ) ) {
 			$out .= '<span class="mailweb-dash-sub">' . esc_html( (string) $c['sub'] ) . '</span>';
 		}
 		if ( '' !== $tone ) {
-			$text = array_key_exists( 'tone_text', $c ) ? (string) $c['tone_text'] : ( 'error' === $tone ? __( 'Not working', 'mailweb' ) : __( 'Needs attention', 'mailweb' ) );
-			$out .= '<span class="mailweb-dash-tone mailweb-dash-tone--' . esc_attr( $tone ) . '"><span class="dashicons dashicons-' . ( 'error' === $tone ? 'dismiss' : 'warning' ) . '" aria-hidden="true"></span>' . ( '' !== $text ? ' ' . esc_html( $text ) : '<span class="screen-reader-text">' . esc_html( 'error' === $tone ? __( 'Not working', 'mailweb' ) : __( 'Needs attention', 'mailweb' ) ) . '</span>' ) . '</span>';
+			$words = 'error' === $tone ? __( 'Not working', 'mailweb' ) : __( 'Needs attention', 'mailweb' );
+			$text  = array_key_exists( 'tone_text', $c ) ? (string) $c['tone_text'] : $words;
+			$state = 'error' === $tone ? 'error' : 'warning';
+			$out  .= '<span class="mailweb-status mailweb-status--' . $state . ' mailweb-status--sm">' . mailweb_icon( $state ) . ( '' !== $text ? ' ' . esc_html( $text ) : '<span class="screen-reader-text">' . esc_html( $words ) . '</span>' ) . '</span>';
 		}
 		$out .= '</li>';
 	}
@@ -96,8 +99,10 @@ function mailweb_dash_total_cards( array $boxes ): array {
 		array(
 			'label' => __( 'Mailboxes', 'mailweb' ),
 			'value' => $num( $n ),
+			'icon'  => 'inbox',
 		),
 	);
+	$icons = array( 'unread' => 'mail', 'trash' => 'trash', 'spam' => 'ban' );
 	foreach ( array(
 		'unread' => __( 'Unread', 'mailweb' ),
 		'trash'  => __( 'Trash', 'mailweb' ),
@@ -114,6 +119,7 @@ function mailweb_dash_total_cards( array $boxes ): array {
 		$card = array(
 			'label' => $label,
 			'value' => $known ? $num( $sum ) : '–',
+			'icon'  => $icons[ $metric ],
 		);
 		if ( $known && $known < $n ) {
 			$card['sub'] = $partial;
@@ -141,18 +147,20 @@ function mailweb_dash_total_cards( array $boxes ): array {
 			'value' => sprintf( __( '%d not answering', 'mailweb' ), count( $bad ) ),
 			'sub'   => $bad[0],
 			'tone'  => 'error',
-			'tone_text' => '',
+			'icon'  => 'activity',
 		);
 	} elseif ( $wait ) {
 		$status = array(
 			'label' => __( 'Status', 'mailweb' ),
 			'value' => __( 'Checking…', 'mailweb' ),
 			'sub'   => __( 'The first count runs in the background', 'mailweb' ),
+			'icon'  => 'activity',
 		);
 	} else {
 		$status = array(
 			'label' => __( 'Status', 'mailweb' ),
 			'value' => $n ? __( 'OK', 'mailweb' ) : '–',
+			'icon'  => 'activity',
 		);
 	}
 	$cards[] = $status;
@@ -178,52 +186,22 @@ function mailweb_dash_box_lines( array $boxes ): string {
 			'bad'  => __( 'Not answering', 'mailweb' ),
 			'good' => __( 'OK', 'mailweb' ),
 		)[ $state ];
-		$out  .= '<li><span class="mailweb-dash-dot mailweb-dash-dot--' . $state . '" aria-hidden="true">●</span><span class="screen-reader-text">' . esc_html( $words ) . ': </span>'
+		$icon  = array( 'wait' => 'clock', 'bad' => 'error', 'good' => 'success' )[ $state ];
+		$out  .= '<li><span class="mailweb-dash-dot mailweb-dash-dot--' . $state . '">' . mailweb_icon( $icon ) . '<span class="screen-reader-text">' . esc_html( $words ) . ': </span></span>'
 			. '<span class="mailweb-dash-addr">' . esc_html( (string) ( $b['address'] ?? '' ) ) . '</span>'
 			. '<span class="mailweb-dash-n">' . esc_html( mailweb_dash_known( (array) $b, 'unread' ) ? number_format_i18n( (int) $b['unread'] ) : '–' ) . ' ' . esc_html__( 'unread', 'mailweb' ) . '</span></li>';
 	}
 	return $out . '</ul>';
 }
 
-/** The card rules, one string. */
-function mailweb_dash_css(): string {
-	return implode(
-		"\n",
-		array(
-			'#mailweb_widget' . ',.mailweb-dash-cards,.mailweb-dash-lines' . '{--mailweb-line:color-mix(in srgb,currentColor 16%,transparent);--mailweb-card:color-mix(in srgb,currentColor 5%,transparent);--mailweb-mute:color-mix(in srgb,currentColor 68%,transparent);--mailweb-err:color-mix(in srgb,#d63638 60%,currentColor)}',
-			'.mailweb-dash-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr));gap:10px;margin:0 0 14px;padding:0;list-style:none}',
-			'.mailweb-dash-card{min-width:0;margin:0;padding:12px 12px 10px;border:1px solid var(--mailweb-line);border-radius:12px;background:var(--mailweb-card);display:flex;flex-direction:column;gap:4px}',
-			'.mailweb-dash-label{color:var(--mailweb-mute);font-size:12px;font-weight:500;letter-spacing:.02em;overflow-wrap:anywhere}',
-			'.mailweb-dash-value{color:currentColor;font-size:clamp(18px,5.5vw,26px);font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal;max-width:100%}',
-			'.mailweb-dash-card--error .mailweb-dash-value{color:var(--mailweb-err);font-size:18px}',
-			'.mailweb-dash-sub{color:var(--mailweb-mute);font-size:12px}',
-			'.mailweb-dash-tone{font-size:12px;font-weight:600}',
-			'.mailweb-dash-tone .dashicons{font-size:14px;width:14px;height:14px;vertical-align:text-bottom}',
-			'.mailweb-dash-tone--warn{color:currentColor}',
-			'.mailweb-dash-tone--error{color:var(--mailweb-err)}',
-			'.mailweb-dash-lines{margin:0 0 10px;padding:0;list-style:none}',
-			'.mailweb-dash-lines li{display:flex;gap:6px;align-items:baseline;margin:0;padding:5px 0;border-top:1px solid var(--mailweb-line);font-size:13px}',
-			'.mailweb-dash-addr{flex:1;min-width:0;overflow-wrap:anywhere;color:currentColor}',
-			'.mailweb-dash-n{color:var(--mailweb-mute);white-space:nowrap}',
-			'.mailweb-dash-dot{font-size:10px}',
-			'.mailweb-dash-dot--good{color:currentColor}',
-			'.mailweb-dash-dot--bad{color:var(--mailweb-err)}',
-			'.mailweb-dash-dot--wait{color:var(--mailweb-mute)}',
-			'.mailweb-dash-actions{margin:14px 0 0}',
-			'.mailweb-dash-box{margin:0 0 6px;font-size:13px;font-weight:600;color:currentColor;overflow-wrap:anywhere}',
-		)
-	);
-}
-
-// The styles, once, on the Dashboard only.
+// The shared layer's tokens and components for the widget, on the WordPress Dashboard only (assets/dashboard.css is the same layer
+// as assets/admin.css, scoped to the widget's box).
 add_action(
 	'admin_enqueue_scripts',
 	function ( $hook ) {
-		if ( 'index.php' !== $hook ) {
+		if ( 'index.php' !== $hook || ! current_user_can( MAILWEB_CAP ) ) {
 			return;
 		}
-		wp_register_style( 'mailweb-dash-cards', false, array(), MAILWEB_VERSION ); // No file: the rules above only.
-		wp_enqueue_style( 'mailweb-dash-cards' );
-		wp_add_inline_style( 'mailweb-dash-cards', mailweb_dash_css() );
+		wp_enqueue_style( 'mailweb-dashboard', plugins_url( 'assets/dashboard.css', MAILWEB_FILE ), array(), MAILWEB_VERSION . '-ui3' );
 	}
 );

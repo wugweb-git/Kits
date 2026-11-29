@@ -121,6 +121,8 @@ require_once MAILWEB_DIR . 'includes/mailweb-cards.php'; // the dashboard cards,
 require_once MAILWEB_DIR . 'includes/overview.php';
 require_once MAILWEB_DIR . 'includes/home.php';
 require_once MAILWEB_DIR . 'includes/mailweb-ui.php'; // screen addresses and the tab bar.
+require_once MAILWEB_DIR . 'includes/mailweb-components.php'; // the shared page header, buttons, pills, states, rows, table toolbar, brand marks.
+require_once MAILWEB_DIR . 'includes/mailweb-logos.php'; // provider logos from the Media Library (Settings → Logos).
 require_once MAILWEB_DIR . 'includes/native-screens.php'; // the Dashboard, Inbox list and Settings, drawn by WordPress.
 require_once MAILWEB_DIR . 'includes/mailweb-rest.php';
 require_once MAILWEB_DIR . 'includes/mailweb-dashboard.php';
@@ -141,4 +143,5 @@ register_deactivation_hook(
 // More from Kits: one quiet page that lists the other Kits plugins. The WordPress.org build leaves this file out.
 if ( file_exists( __DIR__ . '/includes/more-from-kits.php' ) ) {
 	require_once __DIR__ . '/includes/more-from-kits.php';
+	require_once __DIR__ . '/includes/mailweb-more-screen.php'; // the screen drawn under the shared header
 }
