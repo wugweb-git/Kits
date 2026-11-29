@@ -54,7 +54,11 @@
 		"anchor": true,
 		"spacing": {
 			"margin": true
-		}
+		},
+		"align": [
+			"wide",
+			"full"
+		]
 	},
 	"style": "file:./style.css",
 	"render": "file:./render.php"
