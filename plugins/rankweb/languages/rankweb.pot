@@ -1,23 +1,25 @@
 # Copyright (C) 2026 Wugweb
-# This file is distributed under the GPLv2 or later.
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: RankWeb 2.5.6\n"
+"Project-Id-Version: RankWeb 2.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rankweb\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T21:44:58+00:00\n"
+"POT-Creation-Date: 2026-11-30T07:19:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rankweb\n"
 
 #. Plugin Name of the plugin
 #: rankweb.php
+#: admin/header.php:55
+#: admin/pages/main-page.php:154
+#: admin/pages/main-page.php:157
 #: includes/modules/agent/agent-tools.php:33
-#: admin/pages/main-page.php:174
 msgid "RankWeb"
 msgstr ""
 
@@ -39,6 +41,1108 @@ msgstr ""
 #. Author URI of the plugin
 #: rankweb.php
 msgid "https://wugweb.com/"
+msgstr ""
+
+#: admin/dashboard/overview.php:36
+msgid "Not checked yet (hourly check)."
+msgstr ""
+
+#. translators: 1: count, 2: total.
+#: admin/dashboard/widget-cards.php:35
+#: admin/dashboard/widget-cards.php:88
+#: admin/pages/native-screens.php:136
+msgid "Not working"
+msgstr ""
+
+#. translators: 1: count, 2: total.
+#: admin/dashboard/widget-cards.php:35
+#: admin/dashboard/widget-cards.php:88
+#: admin/pages/native-screens.php:136
+msgid "Needs attention"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:39
+msgid "Up"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:39
+msgid "Down"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:39
+msgid "Same"
+msgstr ""
+
+#. translators: %s: the total.
+#: admin/dashboard/widget-cards.php:86
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#. translators: 1: count, 2: total.
+#: admin/dashboard/widget-cards.php:87
+#, php-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#: admin/dashboard/widget.php:54
+msgid "Missing a title"
+msgstr ""
+
+#: admin/dashboard/widget.php:54
+msgid "Missing a description"
+msgstr ""
+
+#: admin/dashboard/widget.php:54
+msgid "Missing a focus keyword"
+msgstr ""
+
+#: admin/dashboard/widget.php:58
+msgid "Schema gaps"
+msgstr ""
+
+#: admin/dashboard/widget.php:61
+#: includes/rest/routes.php:302
+msgid "Kept out of search"
+msgstr ""
+
+#: admin/dashboard/widget.php:63
+msgid "Titles, descriptions and schema"
+msgstr ""
+
+#: admin/dashboard/widget.php:68
+msgid "Orphan pages"
+msgstr ""
+
+#: admin/dashboard/widget.php:69
+msgid "Broken internal links"
+msgstr ""
+
+#: admin/dashboard/widget.php:71
+#: admin/pages/main-page.php:87
+#: admin/pages/main-page.php:137
+#: includes/modules/internal-links/link-audit.php:614
+#: includes/rest/routes.php:325
+msgid "Internal links"
+msgstr ""
+
+#: admin/dashboard/widget.php:75
+msgid "Questions waiting for approval"
+msgstr ""
+
+#: admin/dashboard/widget.php:77
+#: admin/help-tab.php:34
+#: admin/pages/main-page.php:134
+#: admin/tab-nav.php:60
+msgid "FAQ"
+msgstr ""
+
+#: admin/dashboard/widget.php:82
+msgid "Active redirects"
+msgstr ""
+
+#: admin/dashboard/widget.php:85
+msgid "Redirect hits"
+msgstr ""
+
+#: admin/dashboard/widget.php:88
+msgid "Missing pages logged"
+msgstr ""
+
+#: admin/dashboard/widget.php:98
+#: admin/pages/redirects-page.php:315
+#: includes/modules/redirects/redirect-tools.php:851
+msgid "Redirects"
+msgstr ""
+
+#: admin/dashboard/widget.php:103
+msgid "Filtered list URLs in the sitemap"
+msgstr ""
+
+#: admin/dashboard/widget.php:106
+msgid "Sitemap or llms.txt not answering"
+msgstr ""
+
+#: admin/dashboard/widget.php:108
+msgid "Sitemaps and files"
+msgstr ""
+
+#: admin/dashboard/widget.php:200
+msgid "Counting"
+msgstr ""
+
+#: admin/dashboard/widget.php:200
+msgid "Come back in a minute."
+msgstr ""
+
+#. translators: %s: time of the last hourly count, e.g. 2:05 pm.
+#: admin/dashboard/widget.php:217
+#, php-format
+msgid "From the hourly count, updated %s"
+msgstr ""
+
+#: admin/dashboard/widget.php:221
+#: admin/pages/native-screens.php:210
+msgid "Titles, descriptions and keywords missing, per day"
+msgstr ""
+
+#: admin/dashboard/widget.php:224
+msgid "Open RankWeb"
+msgstr ""
+
+#. translators: 1: modules switched on, 2: modules that can be switched.
+#: admin/header.php:31
+#, php-format
+msgid "%1$d of %2$d modules on"
+msgstr ""
+
+#. translators: %s: date and time of the last count.
+#: admin/header.php:37
+#, php-format
+msgid "Counted %s"
+msgstr ""
+
+#: admin/header.php:56
+msgid "RankWeb tabs"
+msgstr ""
+
+#: admin/header.php:72
+msgid "RankWeb tools"
+msgstr ""
+
+#: admin/help-tab.php:33
+msgid "Overview"
+msgstr ""
+
+#: admin/help-tab.php:33
+msgid "every module, where it is set up and its status"
+msgstr ""
+
+#: admin/help-tab.php:34
+msgid "which content has the FAQ box, and questions waiting for approval"
+msgstr ""
+
+#. translators: 1: modules on, 2: modules
+#: admin/help-tab.php:35
+#: admin/pages/main-page.php:135
+#: admin/pages/native-screens.php:182
+#: admin/tab-nav.php:79
+msgid "Settings"
+msgstr ""
+
+#: admin/help-tab.php:35
+msgid "every rule, by module, with its default"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: admin/help-tab.php:45
+#, php-format
+msgid "About %s"
+msgstr ""
+
+#: admin/help-tab.php:46
+msgid "Everything Rank Math does not do, or keeps for Premium: the FAQ system, canonical rules, breadcrumbs, content analysis on what visitors see, focus keywords and the content panel in the editor. It works only while Rank Math is active."
+msgstr ""
+
+#: admin/help-tab.php:54
+#: includes/rest/routes.php:737
+msgid "Plugins"
+msgstr ""
+
+#: admin/help-tab.php:55
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: admin/pages/faq-page.php:278
+msgid "With an FAQ"
+msgstr ""
+
+#: admin/pages/faq-page.php:283
+msgid "Waiting for approval"
+msgstr ""
+
+#. translators: %d: number of questions.
+#: admin/pages/faq-page.php:374
+#, php-format
+msgid "%d question approved."
+msgid_plural "%d questions approved."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages/faq-page.php:386
+msgid "Counted again."
+msgstr ""
+
+#: admin/pages/faq-page.php:443
+msgid "Save"
+msgstr ""
+
+#: admin/pages/faq-page.php:498
+#: admin/views/components.php:588
+msgid "Search"
+msgstr ""
+
+#: admin/pages/main-page.php:87
+msgid "The internal-link audit, anchor mix and silos."
+msgstr ""
+
+#: admin/pages/main-page.php:88
+#: admin/pages/main-page.php:138
+msgid "Image SEO"
+msgstr ""
+
+#: admin/pages/main-page.php:88
+msgid "Find and replace alt text, titles and captions across the media library."
+msgstr ""
+
+#: admin/pages/main-page.php:89
+#: admin/pages/main-page.php:139
+#: includes/modules/bulk/bulk-csv.php:49
+msgid "SEO CSV"
+msgstr ""
+
+#: admin/pages/main-page.php:89
+msgid "Export and import SEO fields as a CSV file."
+msgstr ""
+
+#: admin/pages/main-page.php:90
+#: admin/pages/main-page.php:140
+#: includes/modules/redirects/redirect-tools.php:99
+msgid "Redirect tools"
+msgstr ""
+
+#: admin/pages/main-page.php:90
+msgid "Redirect imports, exports and the 404 log."
+msgstr ""
+
+#: admin/pages/main-page.php:91
+#: admin/pages/main-page.php:141
+#: includes/modules/transport/transport.php:29
+msgid "Transport"
+msgstr ""
+
+#: admin/pages/main-page.php:91
+msgid "Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO."
+msgstr ""
+
+#: admin/pages/main-page.php:92
+#: admin/pages/main-page.php:142
+#: includes/modules/webp/webp-convert.php:27
+msgid "Convert to WebP"
+msgstr ""
+
+#: admin/pages/main-page.php:92
+msgid "Make WebP copies of the media library images."
+msgstr ""
+
+#: admin/pages/main-page.php:131
+#: admin/tab-nav.php:42
+msgid "Dashboard"
+msgstr ""
+
+#: admin/pages/main-page.php:132
+#: admin/tab-nav.php:48
+msgid "Insights"
+msgstr ""
+
+#: admin/pages/main-page.php:133
+#: admin/pages/native-screens.php:181
+#: admin/pages/native-screens.php:283
+#: admin/tab-nav.php:54
+msgid "Modules"
+msgstr ""
+
+#: admin/pages/main-page.php:136
+#: includes/more-from-kits.php:80
+#: includes/more-from-kits.php:160
+#: includes/more-from-kits.php:168
+#: includes/more-from-kits.php:181
+msgid "More from Kits"
+msgstr ""
+
+#: admin/pages/main-page.php:158
+msgid "This screen is not available right now."
+msgstr ""
+
+#: admin/pages/native-screens.php:30
+msgid "RankWeb prints the page head (description, Open Graph, Twitter, robots, structured data)."
+msgstr ""
+
+#: admin/pages/native-screens.php:31
+msgid "Rank Math prints the page head; RankWeb adds its own tools to it."
+msgstr ""
+
+#. translators: %s: plugin name
+#: admin/pages/native-screens.php:32
+#, php-format
+msgid "%s prints the page head; RankWeb leaves it alone."
+msgstr ""
+
+#. translators: %s: plugin name
+#: admin/pages/native-screens.php:32
+msgid "Another SEO plugin"
+msgstr ""
+
+#: admin/pages/native-screens.php:34
+msgid "Who prints the page head"
+msgstr ""
+
+#: admin/pages/native-screens.php:35
+msgid "Search engine visibility"
+msgstr ""
+
+#: admin/pages/native-screens.php:35
+msgid "The site asks search engines to index it."
+msgstr ""
+
+#: admin/pages/native-screens.php:35
+msgid "Settings → Reading asks search engines NOT to index this site. Nothing else here will matter until that is off."
+msgstr ""
+
+#: admin/pages/native-screens.php:37
+msgid "Permalinks"
+msgstr ""
+
+#: admin/pages/native-screens.php:37
+msgid "Readable addresses are on."
+msgstr ""
+
+#: admin/pages/native-screens.php:37
+msgid "Plain permalinks: the sitemap and canonical addresses are less useful. Use Settings → Permalinks."
+msgstr ""
+
+#: admin/pages/native-screens.php:40
+#: admin/pages/native-screens.php:42
+#: admin/pages/native-screens.php:44
+msgid "XML sitemap"
+msgstr ""
+
+#: admin/pages/native-screens.php:40
+msgid "Rank Math builds the sitemap (sitemap_index.xml)."
+msgstr ""
+
+#: admin/pages/native-screens.php:42
+msgid "The other SEO plugin or WordPress builds the sitemap."
+msgstr ""
+
+#: admin/pages/native-screens.php:44
+msgid "(pages marked \"Keep out of search results\" are left out)."
+msgstr ""
+
+#: admin/pages/native-screens.php:44
+msgid "WordPress sitemaps are switched off by something on this site."
+msgstr ""
+
+#: admin/pages/native-screens.php:47
+msgid "robots.txt"
+msgstr ""
+
+#: admin/pages/native-screens.php:47
+msgid "A real robots.txt file exists in the site folder, so WordPress cannot add the sitemap line to it."
+msgstr ""
+
+#: admin/pages/native-screens.php:47
+msgid "(built by WordPress; lists the sitemap)."
+msgstr ""
+
+#: admin/pages/native-screens.php:50
+msgid "Pages kept out of search"
+msgstr ""
+
+#. translators: %d: count
+#: admin/pages/native-screens.php:50
+#, php-format
+msgid "%d page"
+msgid_plural "%d pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages/native-screens.php:69
+msgid "Settings groups"
+msgstr ""
+
+#: admin/pages/native-screens.php:126
+msgid "Counting in the background"
+msgstr ""
+
+#: admin/pages/native-screens.php:126
+msgid "Reload in a minute."
+msgstr ""
+
+#: admin/pages/native-screens.php:129
+msgid "What needs attention"
+msgstr ""
+
+#: admin/pages/native-screens.php:147
+msgid "Open the list behind each number"
+msgstr ""
+
+#: admin/pages/native-screens.php:153
+#: admin/tab-nav.php:70
+msgid "Tools"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: admin/pages/native-screens.php:156
+#: admin/pages/native-screens.php:194
+#: includes/more-from-kits.php:116
+msgid "Open"
+msgstr ""
+
+#. translators: %s: tool name.
+#. translators: %s: screen name.
+#. translators: %s: plugin name.
+#: admin/pages/native-screens.php:156
+#: admin/pages/native-screens.php:194
+#: includes/more-from-kits.php:116
+#, php-format
+msgid "Open %s"
+msgstr ""
+
+#: admin/pages/native-screens.php:161
+msgid "Search files and page head"
+msgstr ""
+
+#: admin/pages/native-screens.php:164
+msgid "Note"
+msgstr ""
+
+#: admin/pages/native-screens.php:164
+msgid "OK"
+msgstr ""
+
+#: admin/pages/native-screens.php:164
+#: includes/modules/bulk/bulk-edit.php:85
+msgid "Check"
+msgstr ""
+
+#. translators: 1: modules on, 2: modules
+#: admin/pages/native-screens.php:182
+#, php-format
+msgid "%1$d of %2$d switchable modules are on."
+msgstr ""
+
+#. translators: 1: modules on, 2: modules
+#: admin/pages/native-screens.php:182
+msgid "Manage modules"
+msgstr ""
+
+#: admin/pages/native-screens.php:185
+msgid "Where things are"
+msgstr ""
+
+#: admin/pages/native-screens.php:204
+msgid "Trend"
+msgstr ""
+
+#: admin/pages/native-screens.php:212
+msgid "No trend yet"
+msgstr ""
+
+#: admin/pages/native-screens.php:212
+msgid "The trend appears after two days of counts."
+msgstr ""
+
+#: admin/pages/native-screens.php:214
+msgid "Gaps by content type"
+msgstr ""
+
+#: admin/pages/native-screens.php:226
+msgid "Content type"
+msgstr ""
+
+#. translators: 1: content type, 2: count.
+#. translators: 1: item title, 2: the fields copied.
+#. translators: 1: term or user name, 2: the fields copied.
+#: admin/pages/native-screens.php:228
+#: includes/modules/transport/transport.php:192
+#: includes/modules/transport/transport.php:298
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: admin/pages/native-screens.php:233
+msgid "No gaps counted yet"
+msgstr ""
+
+#: admin/pages/native-screens.php:233
+msgid "The counts run every hour. Come back after the first one."
+msgstr ""
+
+#: admin/pages/native-screens.php:236
+msgid "Search insights (impressions, clicks and keyword scores) are in InsightWeb."
+msgstr ""
+
+#: admin/pages/native-screens.php:236
+msgid "Open InsightWeb"
+msgstr ""
+
+#: admin/pages/native-screens.php:278
+msgid "Settings saved."
+msgstr ""
+
+#: admin/pages/native-screens.php:298
+#: admin/pages/redirects-page.php:324
+#: admin/pages/redirects-page.php:368
+msgid "On"
+msgstr ""
+
+#: admin/pages/native-screens.php:298
+#: admin/pages/redirects-page.php:325
+#: admin/pages/redirects-page.php:368
+#: includes/rest/routes.php:252
+#: includes/rest/routes.php:291
+#: includes/rest/routes.php:339
+msgid "Off"
+msgstr ""
+
+#. translators: %s: module name.
+#. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
+#: admin/pages/native-screens.php:299
+#: admin/pages/redirects-page.php:375
+#, php-format
+msgid "Switch on %s"
+msgstr ""
+
+#: admin/pages/native-screens.php:320
+msgid "Nothing to set here"
+msgstr ""
+
+#: admin/pages/native-screens.php:320
+msgid "This group has no settings of its own."
+msgstr ""
+
+#: admin/pages/native-screens.php:325
+msgid "Save changes"
+msgstr ""
+
+#: admin/pages/native-screens.php:325
+msgid "Restore defaults"
+msgstr ""
+
+#: admin/pages/native-screens.php:325
+msgid "Restore the defaults on this tab?"
+msgstr ""
+
+#: admin/pages/redirects-page.php:30
+msgid "301 Moved permanently"
+msgstr ""
+
+#: admin/pages/redirects-page.php:31
+msgid "302 Found (temporary)"
+msgstr ""
+
+#: admin/pages/redirects-page.php:32
+msgid "307 Temporary"
+msgstr ""
+
+#: admin/pages/redirects-page.php:33
+msgid "308 Permanent"
+msgstr ""
+
+#: admin/pages/redirects-page.php:34
+msgid "410 Gone"
+msgstr ""
+
+#: admin/pages/redirects-page.php:35
+msgid "451 Unavailable for legal reasons"
+msgstr ""
+
+#: admin/pages/redirects-page.php:86
+msgid "Rank Math's list is in use. Add, edit and delete redirects in Rank Math → Redirections."
+msgstr ""
+
+#: admin/pages/redirects-page.php:100
+msgid "That redirect does not exist."
+msgstr ""
+
+#: admin/pages/redirects-page.php:121
+msgid "Redirect added."
+msgstr ""
+
+#: admin/pages/redirects-page.php:121
+msgid "Redirect saved."
+msgstr ""
+
+#: admin/pages/redirects-page.php:128
+msgid "Choose an action."
+msgstr ""
+
+#: admin/pages/redirects-page.php:134
+msgid "Select at least one redirect."
+msgstr ""
+
+#: admin/pages/redirects-page.php:156
+msgid "deleted"
+msgstr ""
+
+#: admin/pages/redirects-page.php:157
+msgid "switched on"
+msgstr ""
+
+#: admin/pages/redirects-page.php:158
+msgid "switched off"
+msgstr ""
+
+#. translators: 1: number of redirects, 2: deleted, switched on or switched off.
+#: admin/pages/redirects-page.php:161
+#, php-format
+msgid "%1$d redirect %2$s."
+msgid_plural "%1$d redirects %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages/redirects-page.php:207
+#: admin/settings-ui/rank-math-card.php:185
+#: includes/modules/bulk/bulk-csv.php:81
+#: includes/modules/bulk/bulk-csv.php:136
+#: includes/modules/internal-links/internal-links.php:712
+#: includes/modules/internal-links/link-audit.php:624
+#: includes/modules/internal-links/silos.php:504
+#: includes/modules/internal-links/silos.php:530
+#: includes/modules/media/media-seo.php:174
+#: includes/modules/media/media-seo.php:230
+#: includes/modules/redirects/redirect-tools.php:110
+#: includes/modules/redirects/redirect-tools.php:214
+#: includes/modules/redirects/redirect-tools.php:308
+#: includes/modules/redirects/redirect-tools.php:350
+#: includes/modules/redirects/redirect-tools.php:385
+#: includes/rest/routes.php:48
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: admin/pages/redirects-page.php:253
+msgid "Exact path"
+msgstr ""
+
+#: admin/pages/redirects-page.php:254
+msgid "Pattern (regex)"
+msgstr ""
+
+#: admin/pages/redirects-page.php:260
+#: admin/pages/redirects-page.php:351
+msgid "Type"
+msgstr ""
+
+#: admin/pages/redirects-page.php:260
+#: admin/pages/redirects-page.php:351
+msgid "Match"
+msgstr ""
+
+#: admin/pages/redirects-page.php:269
+msgid "Rank Math keeps the redirects"
+msgstr ""
+
+#: admin/pages/redirects-page.php:269
+msgid "Rank Math's list is in use, so redirects are added, edited and deleted there."
+msgstr ""
+
+#: admin/pages/redirects-page.php:269
+msgid "Open Rank Math redirections"
+msgstr ""
+
+#: admin/pages/redirects-page.php:301
+msgid "Edit redirect"
+msgstr ""
+
+#: admin/pages/redirects-page.php:301
+msgid "Add a redirect"
+msgstr ""
+
+#: admin/pages/redirects-page.php:306
+#: admin/pages/redirects-page.php:351
+msgid "Source"
+msgstr ""
+
+#: admin/pages/redirects-page.php:306
+msgid "A path, or a pattern."
+msgstr ""
+
+#: admin/pages/redirects-page.php:307
+#: admin/pages/redirects-page.php:351
+msgid "Destination"
+msgstr ""
+
+#: admin/pages/redirects-page.php:307
+msgid "Leave empty for 410 and 451."
+msgstr ""
+
+#: admin/pages/redirects-page.php:309
+msgid "Save redirect"
+msgstr ""
+
+#: admin/pages/redirects-page.php:309
+#: includes/modules/agent/agent-tools.php:133
+msgid "Add redirect"
+msgstr ""
+
+#: admin/pages/redirects-page.php:311
+#: includes/modules/internal-links/silos.php:638
+msgid "Cancel"
+msgstr ""
+
+#: admin/pages/redirects-page.php:319
+msgid "Search redirects"
+msgstr ""
+
+#: admin/pages/redirects-page.php:319
+msgid "Search source or destination"
+msgstr ""
+
+#: admin/pages/redirects-page.php:320
+#: admin/pages/redirects-page.php:351
+msgid "Status"
+msgstr ""
+
+#: admin/pages/redirects-page.php:323
+msgid "All"
+msgstr ""
+
+#: admin/pages/redirects-page.php:330
+#: admin/views/components.php:249
+#: admin/views/components.php:589
+msgid "Rows"
+msgstr ""
+
+#: admin/pages/redirects-page.php:334
+#: admin/pages/redirects-page.php:349
+#: admin/views/components.php:253
+#: includes/modules/media/media-seo.php:365
+#: includes/modules/media/media-seo.php:372
+msgid "Apply"
+msgstr ""
+
+#. translators: %d: number of filters in use.
+#: admin/pages/redirects-page.php:337
+#: admin/views/components.php:257
+#: admin/views/components.php:596
+#, php-format
+msgid "%d filter active"
+msgid_plural "%d filters active"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of filters in use.
+#: admin/pages/redirects-page.php:337
+#: admin/views/components.php:257
+#: admin/views/components.php:596
+msgid "Clear filters"
+msgstr ""
+
+#. translators: 1: first row, 2: last row, 3: total rows.
+#: admin/pages/redirects-page.php:342
+#: admin/views/components.php:262
+#: admin/views/components.php:601
+#, php-format
+msgid "Rows %1$s to %2$s of %3$s"
+msgstr ""
+
+#: admin/pages/redirects-page.php:349
+msgid "Bulk action"
+msgstr ""
+
+#: admin/pages/redirects-page.php:349
+msgid "Bulk actions"
+msgstr ""
+
+#: admin/pages/redirects-page.php:349
+msgid "Switch on"
+msgstr ""
+
+#: admin/pages/redirects-page.php:349
+msgid "Switch off"
+msgstr ""
+
+#: admin/pages/redirects-page.php:349
+msgid "Delete"
+msgstr ""
+
+#: admin/pages/redirects-page.php:350
+msgid "Select"
+msgstr ""
+
+#: admin/pages/redirects-page.php:351
+msgid "Hits"
+msgstr ""
+
+#: admin/pages/redirects-page.php:351
+msgid "Actions"
+msgstr ""
+
+#: admin/pages/redirects-page.php:356
+msgid "No redirect matches"
+msgstr ""
+
+#: admin/pages/redirects-page.php:356
+msgid "No redirects yet"
+msgstr ""
+
+#: admin/pages/redirects-page.php:356
+msgid "Clear the filters to see every redirect."
+msgstr ""
+
+#: admin/pages/redirects-page.php:356
+msgid "Add one above."
+msgstr ""
+
+#: admin/pages/redirects-page.php:366
+msgid "Pattern"
+msgstr ""
+
+#: admin/pages/redirects-page.php:366
+#: includes/modules/internal-links/link-anchors.php:145
+msgid "Exact"
+msgstr ""
+
+#. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
+#: admin/pages/redirects-page.php:373
+#, php-format
+msgid "Edit %s"
+msgstr ""
+
+#. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
+#: admin/pages/redirects-page.php:375
+#, php-format
+msgid "Switch off %s"
+msgstr ""
+
+#. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
+#: admin/pages/redirects-page.php:377
+#, php-format
+msgid "Delete %s"
+msgstr ""
+
+#. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
+#: admin/pages/redirects-page.php:377
+msgid "Delete this redirect?"
+msgstr ""
+
+#. translators: %s: service name.
+#: admin/settings-ui/logos.php:79
+#, php-format
+msgid "Replace logo of %s"
+msgstr ""
+
+#. translators: %s: service name.
+#: admin/settings-ui/logos.php:79
+#, php-format
+msgid "Choose logo for %s"
+msgstr ""
+
+#: admin/settings-ui/logos.php:80
+msgid "Replace logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:80
+msgid "Choose logo"
+msgstr ""
+
+#. translators: %s: service name.
+#: admin/settings-ui/logos.php:83
+msgid "Remove logo"
+msgstr ""
+
+#. translators: %s: service name.
+#: admin/settings-ui/logos.php:83
+#, php-format
+msgid "Remove logo of %s"
+msgstr ""
+
+#: admin/settings-ui/logos.php:98
+msgid "Your logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:99
+msgid "Shipped icon"
+msgstr ""
+
+#: admin/settings-ui/logos.php:100
+msgid "Letter"
+msgstr ""
+
+#: admin/settings-ui/logos.php:119
+msgid "Choose a logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:120
+msgid "Use this logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:129
+msgid "Logo saved."
+msgstr ""
+
+#: admin/settings-ui/logos.php:130
+msgid "Logo removed. The shipped icon or the letter shows instead."
+msgstr ""
+
+#: admin/settings-ui/logos.php:131
+msgid "That file is not a PNG, SVG, JPEG, WebP or GIF image of yours."
+msgstr ""
+
+#: admin/settings-ui/logos.php:173
+#: includes/modules/site-checks/site-checks.php:130
+msgid "Not allowed."
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:32
+#: admin/settings-ui/rank-math-card.php:44
+msgid "Needs Rank Math"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:36
+msgid "Install Rank Math"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:38
+#: admin/settings-ui/rank-math-card.php:50
+msgid "RankWeb works without it."
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:48
+msgid "Activate Rank Math"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:56
+msgid "Not connected"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:60
+msgid "Connect"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:62
+msgid "RankWeb does not read Rank Math. Nothing stored is changed."
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:67
+msgid "Connected"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:71
+msgid "Disconnect"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:122
+#: includes/rest/routes.php:705
+msgid "Rank Math SEO"
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:139
+msgid "Unknown action."
+msgstr ""
+
+#: admin/settings-ui/rank-math-card.php:177
+msgid "Connected services"
+msgstr ""
+
+#: admin/tables/class-rankweb-faq-list-table.php:72
+msgid "Filter"
+msgstr ""
+
+#: admin/tables/class-rankweb-faq-list-table.php:91
+msgid "No draft questions waiting"
+msgstr ""
+
+#: admin/tables/class-rankweb-faq-list-table.php:91
+msgid "No page shows an FAQ yet"
+msgstr ""
+
+#: admin/views/components.php:149
+msgid "Stale"
+msgstr ""
+
+#: admin/views/components.php:191
+msgid "Table (scrolls sideways)"
+msgstr ""
+
+#: admin/views/components.php:276
+msgid "Day"
+msgstr ""
+
+#: admin/views/components.php:291
+msgid "Not enough days yet to draw a chart."
+msgstr ""
+
+#. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
+#: admin/views/components.php:302
+#, php-format
+msgid "%1$s, %2$s to %3$s, highest %4$s."
+msgstr ""
+
+#: includes/core/modules.php:53
+#: includes/rest/routes.php:458
+msgid "Rank Math → Titles & Meta"
+msgstr ""
+
+#: includes/core/modules.php:54
+#: includes/rest/routes.php:459
+#: includes/rest/routes.php:462
+msgid "Rank Math → General Settings"
+msgstr ""
+
+#: includes/core/modules.php:56
+msgid "for single items"
+msgstr ""
+
+#: includes/core/modules.php:60
+#: includes/rest/routes.php:460
+msgid "Rank Math → Sitemap Settings"
+msgstr ""
+
+#: includes/core/modules.php:63
+#: includes/core/modules.php:67
+#: includes/rest/routes.php:461
+msgid "Rank Math → Redirections"
+msgstr ""
+
+#: includes/core/modules.php:64
+msgid "RankWeb → Settings → Page speed"
+msgstr ""
+
+#: includes/core/modules.php:65
+msgid "RankWeb → Settings → Social and feeds"
+msgstr ""
+
+#: includes/core/modules.php:66
+msgid "RankWeb → Transport"
+msgstr ""
+
+#: includes/core/modules.php:67
+msgid "or RankWeb → Redirect tools when Rank Math is off"
+msgstr ""
+
+#: includes/core/modules.php:68
+#: includes/core/modules.php:69
+msgid "Each item’s Rank Math Schema tab (read-only for these types)"
+msgstr ""
+
+#: includes/core/modules.php:70
+msgid "Each item’s Rank Math Social tab"
+msgstr ""
+
+#: includes/core/modules.php:71
+msgid "Each item’s Rank Math box"
+msgstr ""
+
+#: includes/core/modules.php:72
+msgid "Rank Math box in the editor"
+msgstr ""
+
+#: includes/core/modules.php:75
+msgid "RankWeb → FAQ"
+msgstr ""
+
+#: includes/core/modules.php:78
+msgid "each item’s FAQ box"
+msgstr ""
+
+#: includes/cron/health-watchdog.php:114
+msgid "Sitemap or llms.txt is not answering."
+msgstr ""
+
+#: includes/cron/health-watchdog.php:114
+msgid "Check Settings → Permalinks"
 msgstr ""
 
 #: includes/modules/agent/agent-tools.php:34
@@ -65,11 +1169,6 @@ msgstr ""
 msgid "Set SEO"
 msgstr ""
 
-#: includes/modules/agent/agent-tools.php:133
-#: admin/pages/redirects-page.php:310
-msgid "Add redirect"
-msgstr ""
-
 #: includes/modules/agent/agent-tools.php:150
 msgid "Set custom schema"
 msgstr ""
@@ -93,118 +1192,108 @@ msgstr ""
 msgid "The redirect was already in the list or could not be saved."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:46
-#: admin/pages/main-page.php:170
-msgid "SEO CSV"
-msgstr ""
-
-#: includes/modules/bulk/bulk-csv.php:78
-#: includes/modules/bulk/bulk-csv.php:133
-#: includes/modules/internal-links/internal-links.php:712
-#: includes/modules/internal-links/link-audit.php:615
-#: includes/modules/media/media-seo.php:171
-#: includes/modules/media/media-seo.php:227
-#: admin/settings-ui/rank-math-card.php:193
-#: includes/rest/routes.php:48
-#: admin/pages/redirects-page.php:199
-#: includes/modules/redirects/redirect-tools.php:107
-#: includes/modules/redirects/redirect-tools.php:211
-#: includes/modules/redirects/redirect-tools.php:305
-#: includes/modules/redirects/redirect-tools.php:347
-#: includes/modules/redirects/redirect-tools.php:382
-#: includes/modules/internal-links/silos.php:501
-#: includes/modules/internal-links/silos.php:527
-msgid "You are not allowed to do this."
-msgstr ""
-
-#: includes/modules/bulk/bulk-csv.php:112
+#: includes/modules/bulk/bulk-csv.php:115
 msgid "Choose a CSV file to import."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:116
-#: includes/modules/redirects/redirect-tools.php:147
+#: includes/modules/bulk/bulk-csv.php:119
+#: includes/modules/redirects/redirect-tools.php:150
 msgid "The file is larger than 5 MB."
 msgstr ""
 
 #. translators: %s: the id from the file.
-#: includes/modules/bulk/bulk-csv.php:226
+#: includes/modules/bulk/bulk-csv.php:229
 #, php-format
 msgid "Row %s: not an item of a supported type."
 msgstr ""
 
 #. translators: %d: item ID.
-#: includes/modules/bulk/bulk-csv.php:231
+#: includes/modules/bulk/bulk-csv.php:234
 #, php-format
 msgid "Item %d: you may not edit it."
 msgstr ""
 
 #. translators: 1: item ID, 2: list of fields.
-#: includes/modules/bulk/bulk-csv.php:268
+#: includes/modules/bulk/bulk-csv.php:271
 #, php-format
 msgid "Item %1$d: %2$s"
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:280
-#: includes/modules/internal-links/link-audit.php:626
-#: includes/modules/media/media-seo.php:335
-#: includes/modules/redirects/redirect-tools.php:760
-#: includes/modules/transport/transport.php:33
-#: includes/modules/webp/webp-convert.php:31
+#: includes/modules/bulk/bulk-csv.php:283
+#: includes/modules/internal-links/link-audit.php:635
+#: includes/modules/media/media-seo.php:338
+#: includes/modules/redirects/redirect-tools.php:763
+#: includes/modules/transport/transport.php:36
+#: includes/modules/webp/webp-convert.php:34
 msgid "You are not allowed to see this."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:289
+#: includes/modules/bulk/bulk-csv.php:292
 msgid "No post types are set for bulk SEO work (RankWeb → Settings → Bulk edit)."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:297
+#: includes/modules/bulk/bulk-csv.php:300
 msgid "Export"
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:297
+#: includes/modules/bulk/bulk-csv.php:300
 msgid "Download every item's SEO fields as a CSV."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:300
+#: includes/modules/bulk/bulk-csv.php:303
 msgid "Export CSV"
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:303
+#: includes/modules/bulk/bulk-csv.php:306
 msgid "Import"
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:304
+#: includes/modules/bulk/bulk-csv.php:307
 msgid "Upload a CSV with an \"id\" column. Only the columns in the file are written; a blank cell clears that field. The dry run reports what would change and writes nothing."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:308
-#: includes/modules/media/media-seo.php:362
-#: includes/modules/media/media-seo.php:371
+#: includes/modules/bulk/bulk-csv.php:311
+#: includes/modules/redirects/redirect-tools.php:806
+msgid "CSV file"
+msgstr ""
+
+#: includes/modules/bulk/bulk-csv.php:312
+#: includes/modules/internal-links/silos.php:600
+#: includes/modules/internal-links/silos.php:632
+#: includes/modules/redirects/redirect-tools.php:807
+#: includes/modules/transport/transport.php:397
+#: includes/modules/webp/webp-convert.php:162
+msgid "Mode"
+msgstr ""
+
+#: includes/modules/bulk/bulk-csv.php:312
+#: includes/modules/media/media-seo.php:365
+#: includes/modules/media/media-seo.php:372
 msgid "Apply the changes (otherwise it is a dry run)"
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:309
+#: includes/modules/bulk/bulk-csv.php:313
 msgid "Import CSV"
 msgstr ""
 
 #. translators: %d: number of items.
-#: includes/modules/bulk/bulk-csv.php:325
+#: includes/modules/bulk/bulk-csv.php:328
 #, php-format
 msgid "Dry run: %d items would change. Nothing was written."
 msgstr ""
 
 #. translators: %d: number of items.
-#: includes/modules/bulk/bulk-csv.php:327
+#: includes/modules/bulk/bulk-csv.php:330
 #, php-format
 msgid "%d items updated."
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:330
+#: includes/modules/bulk/bulk-csv.php:333
 msgid "Changes"
 msgstr ""
 
-#: includes/modules/bulk/bulk-csv.php:331
-#: includes/modules/redirects/redirect-tools.php:849
+#: includes/modules/bulk/bulk-csv.php:334
+#: includes/modules/redirects/redirect-tools.php:852
 msgid "Skipped"
 msgstr ""
 
@@ -217,10 +1306,6 @@ msgstr ""
 
 #: includes/modules/bulk/bulk-edit.php:84
 msgid "Good"
-msgstr ""
-
-#: includes/modules/bulk/bulk-edit.php:85
-msgid "Check"
 msgstr ""
 
 #: includes/modules/bulk/bulk-edit.php:86
@@ -356,81 +1441,14 @@ msgstr ""
 msgid "Leave empty for no rule, -1 for no limit."
 msgstr ""
 
-#: admin/pages/faq-page.php:275
-msgid "With an FAQ"
+#: includes/modules/content-analysis/primary-term.php:61
+#: assets/admin/editor-sidebar.js:362
+msgid "Primary category"
 msgstr ""
 
-#: admin/pages/faq-page.php:280
-msgid "Waiting for approval"
-msgstr ""
-
-#. translators: %d: number of questions.
-#: admin/pages/faq-page.php:371
-#, php-format
-msgid "%d question approved."
-msgid_plural "%d questions approved."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/pages/faq-page.php:383
-msgid "Counted again."
-msgstr ""
-
-#: includes/cron/health-watchdog.php:114
-msgid "Sitemap or llms.txt is not answering."
-msgstr ""
-
-#: includes/cron/health-watchdog.php:114
-msgid "Check Settings → Permalinks"
-msgstr ""
-
-#: admin/help-tab.php:33
-msgid "Overview"
-msgstr ""
-
-#: admin/help-tab.php:33
-msgid "every module, where it is set up and its status"
-msgstr ""
-
-#: admin/help-tab.php:34
-#: admin/pages/main-page.php:140
-#: admin/pages/main-page.php:165
-#: admin/dashboard/widget.php:77
-msgid "FAQ"
-msgstr ""
-
-#: admin/help-tab.php:34
-msgid "which content has the FAQ box, and questions waiting for approval"
-msgstr ""
-
-#. translators: 1: modules on, 2: modules
-#: admin/help-tab.php:35
-#: admin/pages/native-screens.php:162
-#: admin/pages/main-page.php:149
-msgid "Settings"
-msgstr ""
-
-#: admin/help-tab.php:35
-msgid "every rule, by module, with its default"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: admin/help-tab.php:45
-#, php-format
-msgid "About %s"
-msgstr ""
-
-#: admin/help-tab.php:46
-msgid "Everything Rank Math does not do, or keeps for Premium: the FAQ system, canonical rules, breadcrumbs, content analysis on what visitors see, focus keywords and the content panel in the editor. It works only while Rank Math is active."
-msgstr ""
-
-#: admin/help-tab.php:54
-#: includes/rest/routes.php:737
-msgid "Plugins"
-msgstr ""
-
-#: admin/help-tab.php:55
-msgid "(opens in a new tab)"
+#: includes/modules/content-analysis/primary-term.php:61
+#: assets/admin/editor-sidebar.js:365
+msgid "Automatic"
 msgstr ""
 
 #: includes/modules/internal-links/internal-links.php:184
@@ -461,290 +1479,411 @@ msgstr ""
 msgid "Sign in to use this."
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:142
-#: admin/pages/redirects-page.php:353
-msgid "Exact"
-msgstr ""
-
-#: includes/modules/internal-links/link-anchors.php:143
+#: includes/modules/internal-links/link-anchors.php:146
 msgid "Partial"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:144
+#: includes/modules/internal-links/link-anchors.php:147
 msgid "Branded"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:145
+#: includes/modules/internal-links/link-anchors.php:148
 msgid "Generic"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:146
+#: includes/modules/internal-links/link-anchors.php:149
 msgid "Naked URL"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:147
+#: includes/modules/internal-links/link-anchors.php:150
 msgid "Image"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:148
+#: includes/modules/internal-links/link-anchors.php:151
 msgid "Long-tail"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:149
+#: includes/modules/internal-links/link-anchors.php:152
 msgid "Other"
 msgstr ""
 
 #. translators: 1: limit for exact match in percent, 2: limit for any other type in percent, 3: fewest links.
-#: includes/modules/internal-links/link-anchors.php:248
+#: includes/modules/internal-links/link-anchors.php:251
 #, php-format
 msgid "The share of each anchor type among the links to an item. A warning shows when exact match is over %1$s%% or another type is over %2$s%% (only for items with %3$s links or more). Change the limits under RankWeb → Settings → Internal links."
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:249
+#: includes/modules/internal-links/link-anchors.php:252
 msgid "All items"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:249
+#: includes/modules/internal-links/link-anchors.php:252
 msgid "With a warning"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:251
-#: includes/modules/internal-links/link-audit.php:716
+#: includes/modules/internal-links/link-anchors.php:254
+#: includes/modules/internal-links/link-audit.php:760
 msgid "Item"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:252
-#: includes/modules/internal-links/link-audit.php:717
+#: includes/modules/internal-links/link-anchors.php:255
+#: includes/modules/internal-links/link-audit.php:761
 msgid "Links in"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:255
+#: includes/modules/internal-links/link-anchors.php:258
 msgid "Warning"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:260
-#: includes/modules/internal-links/link-audit.php:706
-#: includes/modules/internal-links/silos.php:354
-#: includes/modules/internal-links/silos.php:541
+#. translators: %s: item title.
+#: includes/modules/internal-links/link-anchors.php:263
+#: includes/modules/internal-links/link-audit.php:750
+#: includes/modules/internal-links/silos.php:357
+#: includes/modules/internal-links/silos.php:544
 msgid "(no title)"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:260
-#: includes/modules/internal-links/link-audit.php:706
-msgid "View"
+#. translators: %s: item title.
+#: includes/modules/internal-links/link-anchors.php:263
+#: includes/modules/internal-links/link-audit.php:750
+#, php-format
+msgid "View %s"
 msgstr ""
 
 #. translators: 1: anchor type, 2: its limit in percent.
-#: includes/modules/internal-links/link-anchors.php:269
+#: includes/modules/internal-links/link-anchors.php:272
 #, php-format
 msgid "%1$s over %2$s%%"
 msgstr ""
 
-#: includes/modules/internal-links/link-anchors.php:282
+#: includes/modules/internal-links/link-anchors.php:285
 msgid "No links to items are recorded yet. Run the audit first."
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:70
+#: includes/modules/internal-links/link-audit.php:74
 msgid "Orphan: no link in"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:71
+#: includes/modules/internal-links/link-audit.php:75
 msgid "Too many clicks from the home page"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:72
+#: includes/modules/internal-links/link-audit.php:76
 msgid "Too many links in the item"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:73
+#: includes/modules/internal-links/link-audit.php:77
 msgid "Broken link"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:74
+#: includes/modules/internal-links/link-audit.php:78
 msgid "Link through a redirect"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:75
+#: includes/modules/internal-links/link-audit.php:79
 msgid "Internal link set to nofollow"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:76
+#: includes/modules/internal-links/link-audit.php:80
 msgid "Link to an item whose canonical is elsewhere"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:77
+#: includes/modules/internal-links/link-audit.php:81
+msgid "Link to another form of the address (http, www or the trailing slash)"
+msgstr ""
+
+#: includes/modules/internal-links/link-audit.php:82
 msgid "Link to a page on the do-not-link list"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:78
+#: includes/modules/internal-links/link-audit.php:83
 msgid "Link into another silo's supporting item"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:605
-#: includes/rest/routes.php:325
-#: admin/pages/main-page.php:168
-#: admin/dashboard/widget.php:71
-msgid "Internal links"
-msgstr ""
-
-#: includes/modules/internal-links/link-audit.php:646
+#: includes/modules/internal-links/link-audit.php:658
 msgid "Audit"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:648
+#: includes/modules/internal-links/link-audit.php:666
 msgid "Anchor mix"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:651
+#: includes/modules/internal-links/link-audit.php:674
 msgid "Silos"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:663
+#: includes/modules/internal-links/link-audit.php:679
+msgid "Internal links views"
+msgstr ""
+
+#: includes/modules/internal-links/link-audit.php:689
 msgid "The audit starts in a few seconds and runs in the background."
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:666
+#: includes/modules/internal-links/link-audit.php:692
 msgid "No post type is linked yet, so there is nothing to audit. Add post types under RankWeb → Settings → Internal links."
 msgstr ""
 
 #. translators: 1: step (collect, check or analyse), 2: items done, 3: items in all.
-#: includes/modules/internal-links/link-audit.php:670
+#: includes/modules/internal-links/link-audit.php:696
 #, php-format
 msgid "Audit running: %1$s (%2$s of %3$s items)."
 msgstr ""
 
 #. translators: 1: step (collect, check or analyse), 2: items done, 3: items in all.
-#: includes/modules/internal-links/link-audit.php:670
+#: includes/modules/internal-links/link-audit.php:696
 msgid "reading the items"
 msgstr ""
 
 #. translators: 1: step (collect, check or analyse), 2: items done, 3: items in all.
-#: includes/modules/internal-links/link-audit.php:670
+#: includes/modules/internal-links/link-audit.php:696
 msgid "checking addresses"
 msgstr ""
 
 #. translators: 1: step (collect, check or analyse), 2: items done, 3: items in all.
-#: includes/modules/internal-links/link-audit.php:670
+#: includes/modules/internal-links/link-audit.php:696
 msgid "working out the results"
 msgstr ""
 
 #. translators: 1: date and time, 2: items audited, 3: items with a finding.
-#: includes/modules/internal-links/link-audit.php:673
+#: includes/modules/internal-links/link-audit.php:699
 #, php-format
 msgid "Last audit %1$s: %2$s items, %3$s with a finding."
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:675
+#: includes/modules/internal-links/link-audit.php:701
 msgid "The audit has not run yet. It runs once a day."
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:682
+#: includes/modules/internal-links/link-audit.php:708
 msgid "Run the audit now"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:689
+#: includes/modules/internal-links/link-audit.php:715
 msgid "All findings"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:709
+#: includes/modules/internal-links/link-audit.php:732
+msgid "Search items"
+msgstr ""
+
+#: includes/modules/internal-links/link-audit.php:753
 msgid "Not reached"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:718
+#: includes/modules/internal-links/link-audit.php:762
 msgid "Links out"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:719
+#: includes/modules/internal-links/link-audit.php:763
 msgid "Clicks from home"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:720
+#: includes/modules/internal-links/link-audit.php:764
 msgid "Findings"
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:727
+#: includes/modules/internal-links/link-audit.php:771
 msgid "Nothing to list here."
 msgstr ""
 
-#: includes/modules/internal-links/link-audit.php:727
+#: includes/modules/internal-links/link-audit.php:771
 msgid "The audit has not run yet."
 msgstr ""
 
-#: includes/modules/media/media-seo.php:28
+#. translators: %s: the silo's name.
+#: includes/modules/internal-links/silos.php:193
+#, php-format
+msgid "More in %s"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:239
+msgid "The silo needs a name."
+msgstr ""
+
+#. translators: %d: an item ID.
+#: includes/modules/internal-links/silos.php:248
+#, php-format
+msgid "Item %d is not a published item with its own page."
+msgstr ""
+
+#. translators: 1: item ID, 2: the other silo's name.
+#: includes/modules/internal-links/silos.php:257
+#, php-format
+msgid "Item %1$d is already in the silo \"%2$s\". An item is in one silo only."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:286
+msgid "The silo could not be saved."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:416
+msgid "There is no such silo."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:474
+#: includes/modules/internal-links/silos.php:554
+msgid "Silo saved."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:491
+#: includes/modules/internal-links/silos.php:557
+msgid "Silo deleted. No item was changed."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:564
+msgid "A silo is one hub item and its supporting items. Supporting items link to the hub and to each other; an item in one silo links to another silo's hub only. An item is in one silo only."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:566
+#: includes/modules/internal-links/silos.php:626
+msgid "Add a silo"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:572
+#: includes/modules/internal-links/silos.php:632
+msgid "Virtual: each links to the hub and the others"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:573
+#: includes/modules/internal-links/silos.php:632
+msgid "Circle: each links to the next and back to the hub"
+msgstr ""
+
+#. translators: 1: items in the silo, 2: fewest items.
+#: includes/modules/internal-links/silos.php:581
+#, php-format
+msgid "Only %1$s items; at least %2$s are better."
+msgstr ""
+
+#. translators: 1: item IDs, 2: most folders deep.
+#: includes/modules/internal-links/silos.php:585
+#, php-format
+msgid "Deeper than %2$s folders: %1$s."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:598
+msgid "Silo"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:599
+msgid "Hub"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:601
+msgid "Supporting items"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:602
+msgid "Address checks"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:607
+msgid "No silos yet."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:626
+msgid "Change the silo"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:630
+msgid "Name"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:631
+msgid "Hub item ID"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:633
+msgid "One item ID per line, in the order of the circle. Published items with their own page only."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:637
+msgid "Supporting item IDs"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:638
+msgid "Save the silo"
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:642
+msgid "Deleting a silo removes its settings only. No item is changed or deleted."
+msgstr ""
+
+#: includes/modules/internal-links/silos.php:643
+msgid "Delete this silo"
+msgstr ""
+
+#: includes/modules/media/media-seo.php:31
 msgid "Alt text"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:29
+#: includes/modules/media/media-seo.php:32
 msgid "Title"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:30
+#: includes/modules/media/media-seo.php:33
 msgid "Caption"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:102
+#: includes/modules/media/media-seo.php:105
 msgid "Images"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:129
+#: includes/modules/media/media-seo.php:132
 msgid "Enter something to search for."
 msgstr ""
 
-#: includes/modules/media/media-seo.php:133
+#: includes/modules/media/media-seo.php:136
 msgid "Choose at least one field."
 msgstr ""
 
 #. translators: %s: a number.
-#: includes/modules/media/media-seo.php:343
+#: includes/modules/media/media-seo.php:346
 #, php-format
 msgid "Each run works on the %s most recent attachments."
 msgstr ""
 
-#: includes/modules/media/media-seo.php:350
-#: includes/modules/media/media-seo.php:364
+#: includes/modules/media/media-seo.php:353
+#: includes/modules/media/media-seo.php:366
 msgid "Find and replace"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:354
+#: includes/modules/media/media-seo.php:357
 msgid "Find"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:355
+#: includes/modules/media/media-seo.php:358
 msgid "Replace with"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:356
+#: includes/modules/media/media-seo.php:363
 msgid "Fields"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:361
+#: includes/modules/media/media-seo.php:364
 msgid "Options"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:361
+#: includes/modules/media/media-seo.php:364
 msgid "Regular expression"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:361
+#: includes/modules/media/media-seo.php:364
 msgid "Ignore case"
 msgstr ""
 
-#: includes/modules/media/media-seo.php:362
-#: admin/pages/redirects-page.php:336
-msgid "Apply"
-msgstr ""
-
-#: includes/modules/media/media-seo.php:367
+#: includes/modules/media/media-seo.php:368
 msgid "Fill missing captions"
 msgstr ""
 
 #. translators: %s: the caption pattern.
-#: includes/modules/media/media-seo.php:368
+#: includes/modules/media/media-seo.php:369
 #, php-format
 msgid "Fills the caption of attachments that have none, from the pattern: %s. Existing captions are left alone. Change the pattern in RankWeb → Settings → Images."
 msgstr ""
 
-#: includes/modules/media/media-seo.php:372
+#: includes/modules/media/media-seo.php:373
 msgid "Fill captions"
 msgstr ""
 
@@ -776,6 +1915,638 @@ msgstr ""
 msgid "To"
 msgstr ""
 
+#: includes/modules/redirects/redirect-store.php:541
+msgid "This page is not available for legal reasons."
+msgstr ""
+
+#: includes/modules/redirects/redirect-store.php:541
+msgid "This page is gone."
+msgstr ""
+
+#: includes/modules/redirects/redirect-store.php:542
+msgid "Unavailable for legal reasons"
+msgstr ""
+
+#: includes/modules/redirects/redirect-store.php:542
+msgid "Gone"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:146
+msgid "Choose a CSV file."
+msgstr ""
+
+#. translators: 1: row number, 2: the reason.
+#: includes/modules/redirects/redirect-tools.php:165
+#: includes/modules/redirects/redirect-tools.php:182
+#, php-format
+msgid "Row %1$d: %2$s"
+msgstr ""
+
+#. translators: %d: row number.
+#: includes/modules/redirects/redirect-tools.php:198
+#, php-format
+msgid "Row %d: already in the list, not allowed (see Settings → Redirect tools for other hosts) or could not be saved."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:373
+msgid "Nothing was changed: confirm that .htaccess may be edited."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:402
+msgid "The .htaccess option is off (RankWeb → Settings → Redirect tools)."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:408
+msgid "This server does not read .htaccess (not Apache or LiteSpeed)."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:418
+msgid "The .htaccess file could not be opened."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:425
+msgid "The .htaccess file is not writable."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:431
+msgid "A backup of .htaccess could not be written, so nothing was changed."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:436
+msgid "There was nothing to remove."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:442
+msgid "The .htaccess file could not be written."
+msgstr ""
+
+#. translators: %d: number of redirects.
+#: includes/modules/redirects/redirect-tools.php:449
+msgid "RankWeb's .htaccess block was removed (a backup is at .htaccess.rankweb-bak)."
+msgstr ""
+
+#. translators: %d: number of redirects.
+#: includes/modules/redirects/redirect-tools.php:449
+#, php-format
+msgid "%d redirects written to .htaccess (a backup is at .htaccess.rankweb-bak)."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:772
+msgid "Using Rank Math's list: redirects live in Rank Math → Redirections. These tools read and write that one list."
+msgstr ""
+
+#. translators: %d: number of redirects.
+#: includes/modules/redirects/redirect-tools.php:777
+#, php-format
+msgid "Rank Math is not active, so RankWeb keeps this site's redirect list (%d active). The list is above; below you can import a CSV, export, and write .htaccess."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:791
+msgid "Categories in the CSV:"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:793
+msgid "Export and import"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:796
+msgid "Export redirects CSV"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:800
+msgid "Export 404 log CSV"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:802
+msgid "Import a CSV with a \"source\" column, and target, code (301, 302, 307, 308, 410, 451), comparison (exact or regex) and category (a label of your own; it stays in RankWeb; the Rank Math list is not changed). The dry run reports what would be added and writes nothing."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:807
+msgid "Add the redirects (otherwise it is a dry run)"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:808
+msgid "Import redirects"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:810
+msgid "Apache .htaccess"
+msgstr ""
+
+#. translators: %d: number of redirects.
+#: includes/modules/redirects/redirect-tools.php:813
+#, php-format
+msgid "%d exact redirects can go in .htaccess (regex rules stay in Rank Math)."
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:816
+msgid "Download the .htaccess block"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:822
+msgid "Write"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:822
+msgid "Yes, edit .htaccess (a backup is made first)"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:823
+msgid "Remove"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:823
+msgid "Remove the block instead of writing it"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:824
+msgid "Write to .htaccess now"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:826
+msgid "Writing to .htaccess is not available"
+msgstr ""
+
+#: includes/modules/redirects/redirect-tools.php:826
+msgid "It is off, or this server is not Apache or LiteSpeed. Turn it on in RankWeb → Settings → Redirect tools. The downloaded block can be pasted by hand."
+msgstr ""
+
+#. translators: %d: number of redirects.
+#: includes/modules/redirects/redirect-tools.php:846
+#, php-format
+msgid "Dry run: %d redirects would be added. Nothing was written."
+msgstr ""
+
+#. translators: %d: number of redirects.
+#: includes/modules/redirects/redirect-tools.php:848
+#, php-format
+msgid "%d redirects added."
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:26
+msgid "Reprint & Canonical Attribution (RankWeb)"
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:52
+msgid "This article was originally published elsewhere (Reprint / Syndicated)"
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:57
+msgid "Original Publication URL"
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:62
+msgid "Original Publisher / Publication Name"
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:67
+msgid "Original Publication Date"
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:72
+msgid "Set rel=\"canonical\" pointing to the original URL (SEO protection)"
+msgstr ""
+
+#: includes/modules/reprint/reprint.php:73
+msgid "Display formatted attribution badge at end of post"
+msgstr ""
+
+#. translators: %s: formatted publication date
+#: includes/modules/reprint/reprint.php:210
+#, php-format
+msgid "on %s"
+msgstr ""
+
+#. translators: 1: original source name or link, 2: original publication date
+#: includes/modules/reprint/reprint.php:217
+#, php-format
+msgid "This article was originally published by %1$s%2$s and is republished here with attribution."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:63
+msgid "Custom schema (JSON-LD)"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:93
+msgid "JSON-LD"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:94
+msgid "One object, a list of objects, or a { \"@graph\": [ … ] }. Added to the page's schema. Checked when you save."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:97
+msgid "Speakable (CSS selectors)"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:98
+msgid "One CSS selector per line (for example .entry-title or .lead). Added as SpeakableSpecification."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:101
+msgid "About"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:101
+#: includes/modules/schema/schema-custom.php:103
+msgid "Names or URLs, one per line."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:103
+msgid "Mentions"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:109
+msgid "Import JSON-LD from a URL"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:110
+msgid "Import and save reads the page's schema into the JSON-LD box above, replacing what is there, to adapt. Your other changes are saved with it."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:113
+msgid "Import and save"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:116
+msgid "Fill with a Dataset template and save"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:116
+msgid "Replace the JSON-LD above with a Dataset template?"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:121
+msgid "Test this page in Google Rich Results"
+msgstr ""
+
+#. translators: %s: the JSON error.
+#: includes/modules/schema/schema-custom.php:148
+#, php-format
+msgid "The custom JSON-LD was not saved: %s"
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:170
+msgid "Dataset template filled in. Complete it and Update the item."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:174
+msgid "Enter a full URL (https://…) to import from."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:212
+msgid "The page could not be fetched."
+msgstr ""
+
+#: includes/modules/schema/schema-custom.php:217
+msgid "No JSON-LD was found on that page."
+msgstr ""
+
+#. translators: %d: number of nodes.
+#: includes/modules/schema/schema-custom.php:223
+#, php-format
+msgid "Imported %d node and saved it. Review it below."
+msgid_plural "Imported %d nodes and saved them. Review them below."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/modules/schema/schema-gallery.php:58
+msgid "Structured data (Google)"
+msgstr ""
+
+#: includes/modules/schema/schema-gallery.php:82
+msgid "What is this page?"
+msgstr ""
+
+#: includes/modules/schema/schema-gallery.php:83
+msgid "None"
+msgstr ""
+
+#: includes/modules/schema/schema-gallery.php:92
+msgid "Complete. This page prints the markup."
+msgstr ""
+
+#. translators: %s: the fields still to fill.
+#: includes/modules/schema/schema-gallery.php:95
+#, php-format
+msgid "Nothing is printed yet. Still needed: %s."
+msgstr ""
+
+#: includes/modules/schema/schema-gallery.php:107
+msgid "(required)"
+msgstr ""
+
+#: includes/modules/schema/schema-gallery.php:124
+msgid "Test this page in Google’s Rich Results Test"
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/modules/schema/schema.php:478
+#, php-format
+msgid "%s editorial team"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:141
+msgid "one permanent redirect to the right address"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:142
+msgid "no answer (this address is not in use)"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:143
+msgid "a temporary redirect (302 or 307): make it a 301"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:144
+msgid "more than one redirect: send it to the right address in one step"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:145
+msgid "ends on another address"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:146
+msgid "answers with the page itself: the same page under two addresses"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:147
+msgid "answers with an error"
+msgstr ""
+
+#. translators: %s: crawler names.
+#: includes/modules/site-checks/site-checks.php:185
+#, php-format
+msgid "Let in: %s."
+msgstr ""
+
+#. translators: %s: crawler names.
+#: includes/modules/site-checks/site-checks.php:189
+#, php-format
+msgid "Kept out as chosen in RankWeb: %s."
+msgstr ""
+
+#. translators: %s: crawler names.
+#: includes/modules/site-checks/site-checks.php:193
+#, php-format
+msgid "Kept out by robots.txt, not by RankWeb's setting: %s. Check this is wanted."
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:195
+msgid "Crawlers in robots.txt"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:199
+#: includes/modules/site-checks/site-checks.php:211
+msgid "Crawlers reaching the site (InsightWeb)"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:199
+msgid "InsightWeb has not run its crawler-access check yet."
+msgstr ""
+
+#. translators: 1: date, 2: crawler names.
+#: includes/modules/site-checks/site-checks.php:215
+#, php-format
+msgid "InsightWeb's check of %1$s: refused or challenged: %2$s. See InsightWeb → Server."
+msgstr ""
+
+#. translators: %s: date.
+#: includes/modules/site-checks/site-checks.php:217
+#, php-format
+msgid "InsightWeb's check of %s: the crawlers got the pages."
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:324
+msgid "IndexNow"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:326
+msgid "Off. When on, Bing and other IndexNow engines are told each time a public item is published or updated (RankWeb → Settings → Indexing)."
+msgstr ""
+
+#. translators: %s: key file address.
+#: includes/modules/site-checks/site-checks.php:331
+#, php-format
+msgid "Key file: %s."
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:333
+msgid "Nothing sent yet: the first ping goes a couple of minutes after an item is published or updated."
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:339
+msgid "no answer"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:340
+msgid "the request was not understood"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:341
+msgid "the key was not accepted: check the key file opens"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:342
+msgid "the addresses do not belong to this host or key"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:343
+msgid "too many requests: it will try again with the next item"
+msgstr ""
+
+#. translators: 1: date, 2: number of addresses.
+#: includes/modules/site-checks/site-checks.php:347
+#, php-format
+msgid "Last sent %1$s: %2$d address accepted."
+msgid_plural "Last sent %1$s: %2$d addresses accepted."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: date, 2: status code, 3: reason.
+#: includes/modules/site-checks/site-checks.php:349
+#, php-format
+msgid "Last sent %1$s: answer %2$d, %3$s."
+msgstr ""
+
+#. translators: 1: date, 2: status code, 3: reason.
+#: includes/modules/site-checks/site-checks.php:349
+msgid "not accepted"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:360
+#: includes/modules/site-checks/site-checks.php:373
+#: assets/admin/editor-sidebar.js:304
+msgid "Canonical address"
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:360
+msgid "Not checked yet. It runs weekly, or use Check addresses now below."
+msgstr ""
+
+#. translators: 1: date, 2: list of problems.
+#: includes/modules/site-checks/site-checks.php:377
+#, php-format
+msgid "Checked %1$s. %2$s Fix this on the server or CDN: every other address should answer one 301 to the address in Settings → General."
+msgstr ""
+
+#. translators: 1: date, 2: number of addresses.
+#: includes/modules/site-checks/site-checks.php:379
+#, php-format
+msgid "Checked %1$s: all %2$d other addresses (http, www and the trailing slash) reach the right one."
+msgstr ""
+
+#: includes/modules/site-checks/site-checks.php:393
+msgid "Check addresses now"
+msgstr ""
+
+#: includes/modules/sitemap/sitemap.php:428
+#: includes/rest/routes.php:696
+msgid "Sitemap"
+msgstr ""
+
+#: includes/modules/speed/speed-pipeline.php:62
+msgid "Clear page cache"
+msgstr ""
+
+#. translators: %s: SEO plugin name
+#: includes/modules/titles-meta/standalone-seo.php:548
+#, php-format
+msgid "%s is active, so RankWeb leaves the page head (title, description, robots, Open Graph, schema) to it. RankWeb's own tools keep working."
+msgstr ""
+
+#: includes/modules/titles-meta/term-seo.php:52
+msgid "Search title (RankWeb)"
+msgstr ""
+
+#: includes/modules/titles-meta/term-seo.php:52
+msgid "Leave empty to use the name."
+msgstr ""
+
+#: includes/modules/titles-meta/term-seo.php:53
+msgid "Search description (RankWeb)"
+msgstr ""
+
+#: includes/modules/titles-meta/term-seo.php:53
+msgid "Leave empty to use the description above."
+msgstr ""
+
+#: includes/modules/titles-meta/term-seo.php:54
+msgid "Search visibility (RankWeb)"
+msgstr ""
+
+#: includes/modules/titles-meta/term-seo.php:54
+msgid "Keep this archive out of search results"
+msgstr ""
+
+#: includes/modules/titles-meta/user-seo.php:51
+msgid "Search title of the author page"
+msgstr ""
+
+#: includes/modules/titles-meta/user-seo.php:52
+msgid "Search description of the author page"
+msgstr ""
+
+#: includes/modules/titles-meta/user-seo.php:53
+msgid "Search visibility"
+msgstr ""
+
+#: includes/modules/titles-meta/user-seo.php:53
+msgid "Keep the author page out of search results"
+msgstr ""
+
+#: includes/modules/transport/transport.php:141
+msgid "Choose where to copy from."
+msgstr ""
+
+#: includes/modules/transport/transport.php:148
+msgid "No post types are set for the editor box."
+msgstr ""
+
+#: includes/modules/transport/transport.php:222
+msgid "No taxonomies have the SEO fields."
+msgstr ""
+
+#: includes/modules/transport/transport.php:357
+msgid "Copy SEO titles, descriptions, focus keywords and robots settings from another SEO plugin. A field that already has a value is never overwritten. Nothing is deleted from the other plugin."
+msgstr ""
+
+#. translators: 1: items changed or that would change, 2: items looked at, 3: values left because the field was filled.
+#: includes/modules/transport/transport.php:382
+#, php-format
+msgid "%1$d items of %2$d looked at; %3$d values left because the field already had one."
+msgstr ""
+
+#: includes/modules/transport/transport.php:383
+#: includes/modules/webp/webp-convert.php:158
+msgid "Dry run, nothing was written. "
+msgstr ""
+
+#: includes/modules/transport/transport.php:383
+msgid "Copied. "
+msgstr ""
+
+#: includes/modules/transport/transport.php:393
+msgid "Posts and pages"
+msgstr ""
+
+#: includes/modules/transport/transport.php:393
+msgid "Categories and tags (title, description, noindex)"
+msgstr ""
+
+#: includes/modules/transport/transport.php:393
+msgid "Authors (title, description, noindex)"
+msgstr ""
+
+#: includes/modules/transport/transport.php:395
+msgid "Copy from"
+msgstr ""
+
+#: includes/modules/transport/transport.php:396
+msgid "What to copy"
+msgstr ""
+
+#: includes/modules/transport/transport.php:397
+msgid "Write the changes (leave empty for a dry run)"
+msgstr ""
+
+#: includes/modules/transport/transport.php:398
+#: includes/modules/webp/webp-convert.php:163
+msgid "Run"
+msgstr ""
+
+#: includes/modules/transport/transport.php:400
+msgid "Sources"
+msgstr ""
+
+#: includes/modules/webp/webp-convert.php:61
+msgid "This server cannot write WebP files (its image library has no WebP support)."
+msgstr ""
+
+#. translators: 1: image title, 2: number of files.
+#: includes/modules/webp/webp-convert.php:85
+#, php-format
+msgid "%1$s: %2$d files"
+msgstr ""
+
+#: includes/modules/webp/webp-convert.php:132
+msgid "Makes a .webp copy next to each JPEG and PNG in the media library. Originals are never changed. Turn on \"Serve WebP copies of images\" in Settings → Page speed to use them."
+msgstr ""
+
+#: includes/modules/webp/webp-convert.php:134
+msgid "This server cannot write WebP files."
+msgstr ""
+
+#. translators: 1: images that need copies, 2: files made, 3: images looked at.
+#: includes/modules/webp/webp-convert.php:157
+#, php-format
+msgid "%1$d images need copies; %2$d files made; %3$d images looked at."
+msgstr ""
+
+#: includes/modules/webp/webp-convert.php:162
+msgid "Write the copies (leave empty for a dry run)"
+msgstr ""
+
 #: includes/more-from-kits.php:22
 msgid "A searchable directory of places and listings, with claims and review."
 msgstr ""
@@ -800,22 +2571,15 @@ msgstr ""
 msgid "A content and team calendar with reminders and a weekly digest."
 msgstr ""
 
-#: includes/more-from-kits.php:80
-#: includes/more-from-kits.php:220
-#: includes/more-from-kits.php:230
-#: includes/more-from-kits.php:243
-msgid "More from Kits"
-msgstr ""
-
-#: includes/more-from-kits.php:90
+#: includes/more-from-kits.php:93
 msgid "Active on this site"
 msgstr ""
 
-#: includes/more-from-kits.php:91
+#: includes/more-from-kits.php:94
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/more-from-kits.php:92
+#: includes/more-from-kits.php:95
 msgid "Not installed"
 msgstr ""
 
@@ -827,19 +2591,17 @@ msgstr ""
 msgid "That did not work. Nothing was changed."
 msgstr ""
 
-#: includes/more-from-kits.php:108
-msgid "The other Kits plugins. Each works on its own, and they work better together."
+#: includes/more-from-kits.php:105
+msgid "Other Kits plugins"
+msgstr ""
+
+#: includes/more-from-kits.php:106
+msgid "Each works on its own, and they work better together."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:116
-#, php-format
-msgid "Open %s"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:116
-msgid "Open"
+#: includes/more-from-kits.php:122
+msgid "Activate"
 msgstr ""
 
 #. translators: %s: plugin name.
@@ -849,19 +2611,14 @@ msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:122
-msgid "Activate"
+#: includes/more-from-kits.php:126
+msgid "Get it"
 msgstr ""
 
 #. translators: %s: plugin name.
 #: includes/more-from-kits.php:126
 #, php-format
 msgid "Get %s"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:126
-msgid "Get it"
 msgstr ""
 
 #: includes/more-from-kits.php:136
@@ -872,21 +2629,8 @@ msgstr ""
 msgid "You are not allowed to do that."
 msgstr ""
 
-#: includes/more-from-kits.php:198
-#: admin/pages/native-screens.php:139
-msgid "Tools"
-msgstr ""
-
-#: includes/more-from-kits.php:205
-msgid "Screens"
-msgstr ""
-
-#: includes/more-from-kits.php:216
+#: includes/more-from-kits.php:158
 msgid "You are not allowed to access this page."
-msgstr ""
-
-#: admin/dashboard/overview.php:73
-msgid "Not checked yet (hourly check)."
 msgstr ""
 
 #: includes/plugin-info.php:88
@@ -913,346 +2657,12 @@ msgstr ""
 msgid "Open the RankWeb page"
 msgstr ""
 
-#: includes/modules/content-analysis/primary-term.php:61
-#: assets/admin/editor-sidebar.js:362
-msgid "Primary category"
+#: includes/registry-updates.php:150
+msgid "The update was not installed: the registry has no checksum for it."
 msgstr ""
 
-#: includes/modules/content-analysis/primary-term.php:61
-#: assets/admin/editor-sidebar.js:365
-msgid "Automatic"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:37
-msgid "Not working"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:37
-msgid "Needs attention"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:103
-msgid "Figures"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:103
-msgid "Day"
-msgstr ""
-
-#. translators: %s: the total.
-#: admin/dashboard/widget-cards.php:124
-#, php-format
-msgid "of %s"
-msgstr ""
-
-#. translators: 1: count, 2: total.
-#: admin/dashboard/widget-cards.php:126
-#, php-format
-msgid "%1$s of %2$s"
-msgstr ""
-
-#: includes/core/modules.php:53
-#: includes/rest/routes.php:458
-msgid "Rank Math → Titles & Meta"
-msgstr ""
-
-#: includes/core/modules.php:54
-#: includes/rest/routes.php:459
-#: includes/rest/routes.php:462
-msgid "Rank Math → General Settings"
-msgstr ""
-
-#: includes/core/modules.php:56
-msgid "for single items"
-msgstr ""
-
-#: includes/core/modules.php:60
-#: includes/rest/routes.php:460
-msgid "Rank Math → Sitemap Settings"
-msgstr ""
-
-#: includes/core/modules.php:63
-#: includes/core/modules.php:67
-#: includes/rest/routes.php:461
-msgid "Rank Math → Redirections"
-msgstr ""
-
-#: includes/core/modules.php:64
-msgid "RankWeb → Settings → Page speed"
-msgstr ""
-
-#: includes/core/modules.php:65
-msgid "RankWeb → Settings → Social and feeds"
-msgstr ""
-
-#: includes/core/modules.php:66
-msgid "RankWeb → Transport"
-msgstr ""
-
-#: includes/core/modules.php:67
-msgid "or RankWeb → Redirect tools when Rank Math is off"
-msgstr ""
-
-#: includes/core/modules.php:68
-#: includes/core/modules.php:69
-msgid "Each item’s Rank Math Schema tab (read-only for these types)"
-msgstr ""
-
-#: includes/core/modules.php:70
-msgid "Each item’s Rank Math Social tab"
-msgstr ""
-
-#: includes/core/modules.php:71
-msgid "Each item’s Rank Math box"
-msgstr ""
-
-#: includes/core/modules.php:72
-msgid "Rank Math box in the editor"
-msgstr ""
-
-#: includes/core/modules.php:75
-msgid "RankWeb → FAQ"
-msgstr ""
-
-#: includes/core/modules.php:78
-msgid "each item’s FAQ box"
-msgstr ""
-
-#: admin/pages/native-screens.php:28
-msgid "RankWeb prints the page head (description, Open Graph, Twitter, robots, structured data)."
-msgstr ""
-
-#: admin/pages/native-screens.php:29
-msgid "Rank Math prints the page head; RankWeb adds its own tools to it."
-msgstr ""
-
-#. translators: %s: plugin name
-#: admin/pages/native-screens.php:30
-#, php-format
-msgid "%s prints the page head; RankWeb leaves it alone."
-msgstr ""
-
-#. translators: %s: plugin name
-#: admin/pages/native-screens.php:30
-msgid "Another SEO plugin"
-msgstr ""
-
-#: admin/pages/native-screens.php:32
-msgid "Who prints the page head"
-msgstr ""
-
-#: admin/pages/native-screens.php:33
-msgid "Search engine visibility"
-msgstr ""
-
-#: admin/pages/native-screens.php:33
-msgid "The site asks search engines to index it."
-msgstr ""
-
-#: admin/pages/native-screens.php:33
-msgid "Settings → Reading asks search engines NOT to index this site. Nothing else here will matter until that is off."
-msgstr ""
-
-#: admin/pages/native-screens.php:35
-msgid "Permalinks"
-msgstr ""
-
-#: admin/pages/native-screens.php:35
-msgid "Readable addresses are on."
-msgstr ""
-
-#: admin/pages/native-screens.php:35
-msgid "Plain permalinks: the sitemap and canonical addresses are less useful. Use Settings → Permalinks."
-msgstr ""
-
-#: admin/pages/native-screens.php:38
-#: admin/pages/native-screens.php:40
-#: admin/pages/native-screens.php:42
-msgid "XML sitemap"
-msgstr ""
-
-#: admin/pages/native-screens.php:38
-msgid "Rank Math builds the sitemap (sitemap_index.xml)."
-msgstr ""
-
-#: admin/pages/native-screens.php:40
-msgid "The other SEO plugin or WordPress builds the sitemap."
-msgstr ""
-
-#: admin/pages/native-screens.php:42
-msgid "(pages marked \"Keep out of search results\" are left out)."
-msgstr ""
-
-#: admin/pages/native-screens.php:42
-msgid "WordPress sitemaps are switched off by something on this site."
-msgstr ""
-
-#: admin/pages/native-screens.php:45
-msgid "robots.txt"
-msgstr ""
-
-#: admin/pages/native-screens.php:45
-msgid "A real robots.txt file exists in the site folder, so WordPress cannot add the sitemap line to it."
-msgstr ""
-
-#: admin/pages/native-screens.php:45
-msgid "(built by WordPress; lists the sitemap)."
-msgstr ""
-
-#: admin/pages/native-screens.php:48
-msgid "Pages kept out of search"
-msgstr ""
-
-#. translators: %d: count
-#: admin/pages/native-screens.php:48
-#, php-format
-msgid "%d page"
-msgid_plural "%d pages"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/pages/native-screens.php:112
-msgid "Counting in the background. Reload in a minute."
-msgstr ""
-
-#. translators: %s: date and time of the last count.
-#: admin/pages/native-screens.php:115
-#, php-format
-msgid "From the hourly count, updated %s."
-msgstr ""
-
-#: admin/pages/native-screens.php:133
-msgid "Open the list behind each number"
-msgstr ""
-
-#: admin/pages/native-screens.php:146
-msgid "Search files and page head"
-msgstr ""
-
-#: admin/pages/native-screens.php:162
-#: admin/pages/main-page.php:134
-msgid "Modules"
-msgstr ""
-
-#. translators: 1: modules on, 2: modules
-#: admin/pages/native-screens.php:162
-#, php-format
-msgid "%1$d of %2$d switchable modules are on."
-msgstr ""
-
-#. translators: 1: modules on, 2: modules
-#: admin/pages/native-screens.php:162
-msgid "Manage modules"
-msgstr ""
-
-#: admin/pages/native-screens.php:165
-msgid "Where things are"
-msgstr ""
-
-#: admin/pages/native-screens.php:184
-msgid "Trend"
-msgstr ""
-
-#: admin/pages/native-screens.php:186
-#: admin/dashboard/widget.php:221
-msgid "Titles, descriptions and keywords missing, per day"
-msgstr ""
-
-#: admin/pages/native-screens.php:188
-msgid "The trend appears after two days of counts."
-msgstr ""
-
-#: admin/pages/native-screens.php:190
-msgid "Gaps by content type"
-msgstr ""
-
-#: admin/pages/native-screens.php:205
-msgid "No gaps counted yet."
-msgstr ""
-
-#: admin/pages/native-screens.php:208
-msgid "Search insights (impressions, clicks and keyword scores) are in InsightWeb."
-msgstr ""
-
-#: admin/pages/native-screens.php:208
-msgid "Open InsightWeb"
-msgstr ""
-
-#: admin/pages/native-screens.php:237
-msgid "Settings saved."
-msgstr ""
-
-#: admin/pages/native-screens.php:261
-#: admin/pages/redirects-page.php:323
-#: admin/pages/redirects-page.php:355
-msgid "On"
-msgstr ""
-
-#: admin/pages/native-screens.php:288
-msgid "Nothing to set on this tab."
-msgstr ""
-
-#: admin/pages/native-screens.php:291
-msgid "Save changes"
-msgstr ""
-
-#: admin/pages/native-screens.php:292
-msgid "Restore the defaults on this tab?"
-msgstr ""
-
-#: admin/pages/native-screens.php:292
-msgid "Restore defaults"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:32
-#: admin/settings-ui/rank-math-card.php:44
-msgid "Needs Rank Math"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:36
-msgid "Install Rank Math"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:38
-#: admin/settings-ui/rank-math-card.php:50
-msgid "RankWeb works without it."
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:48
-msgid "Activate Rank Math"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:56
-msgid "Not connected"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:60
-msgid "Connect"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:62
-msgid "RankWeb does not read Rank Math. Nothing stored is changed."
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:67
-msgid "Connected"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:71
-msgid "Disconnect"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:122
-#: includes/rest/routes.php:705
-msgid "Rank Math SEO"
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:139
-msgid "Unknown action."
-msgstr ""
-
-#: admin/settings-ui/rank-math-card.php:172
-msgid "Connected services"
+#: includes/registry-updates.php:158
+msgid "The update was not installed: the downloaded file does not match the published checksum."
 msgstr ""
 
 #: includes/rest/routes.php:44
@@ -1283,14 +2693,6 @@ msgstr ""
 #: includes/rest/routes.php:244
 #, php-format
 msgid "%s filled by the daily job"
-msgstr ""
-
-#: includes/rest/routes.php:252
-#: includes/rest/routes.php:291
-#: includes/rest/routes.php:339
-#: admin/pages/redirects-page.php:324
-#: admin/pages/redirects-page.php:355
-msgid "Off"
 msgstr ""
 
 #: includes/rest/routes.php:253
@@ -1336,11 +2738,6 @@ msgstr[1] ""
 #. translators: %s: number of questions.
 #: includes/rest/routes.php:294
 msgid "No drafts waiting"
-msgstr ""
-
-#: includes/rest/routes.php:302
-#: admin/dashboard/widget.php:61
-msgid "Kept out of search"
 msgstr ""
 
 #. translators: %s: number of pages.
@@ -1423,7 +2820,6 @@ msgid "Rank Math"
 msgstr ""
 
 #: includes/rest/routes.php:368
-#: admin/pages/redirects-page.php:338
 msgid "Active"
 msgstr ""
 
@@ -1549,11 +2945,6 @@ msgstr[1] ""
 msgid "Choose an image from the media library."
 msgstr ""
 
-#: includes/rest/routes.php:696
-#: includes/modules/sitemap/sitemap.php:428
-msgid "Sitemap"
-msgstr ""
-
 #: includes/rest/routes.php:698
 msgid "llms.txt"
 msgstr ""
@@ -1589,952 +2980,6 @@ msgstr ""
 
 #: includes/rest/routes.php:741
 msgid "Read only: RankWeb changes nothing in Rank Math from here. No key is stored."
-msgstr ""
-
-#: admin/pages/main-page.php:87
-msgid "The internal-link audit, anchor mix and silos."
-msgstr ""
-
-#: admin/pages/main-page.php:88
-msgid "Find and replace alt text, titles and captions across the media library."
-msgstr ""
-
-#: admin/pages/main-page.php:89
-msgid "Export and import SEO fields as a CSV file."
-msgstr ""
-
-#: admin/pages/main-page.php:90
-msgid "Redirect imports, exports and the 404 log."
-msgstr ""
-
-#: admin/pages/main-page.php:91
-msgid "Make WebP copies of the media library images."
-msgstr ""
-
-#: admin/pages/main-page.php:92
-msgid "Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO."
-msgstr ""
-
-#: admin/pages/main-page.php:122
-msgid "Dashboard"
-msgstr ""
-
-#: admin/pages/main-page.php:128
-msgid "Insights"
-msgstr ""
-
-#: admin/pages/main-page.php:164
-msgid "RankWeb settings"
-msgstr ""
-
-#: admin/pages/main-page.php:166
-msgid "RankWeb insights"
-msgstr ""
-
-#: admin/pages/main-page.php:167
-msgid "RankWeb modules"
-msgstr ""
-
-#: admin/pages/main-page.php:169
-msgid "Image SEO"
-msgstr ""
-
-#: admin/pages/main-page.php:171
-#: includes/modules/redirects/redirect-tools.php:96
-msgid "Redirect tools"
-msgstr ""
-
-#: admin/pages/main-page.php:172
-#: includes/modules/transport/transport.php:26
-msgid "Transport"
-msgstr ""
-
-#: admin/pages/main-page.php:173
-#: includes/modules/webp/webp-convert.php:24
-msgid "Convert to WebP"
-msgstr ""
-
-#: admin/pages/main-page.php:180
-msgid "This screen is not available right now."
-msgstr ""
-
-#: admin/dashboard/widget.php:54
-msgid "Missing a title"
-msgstr ""
-
-#: admin/dashboard/widget.php:54
-msgid "Missing a description"
-msgstr ""
-
-#: admin/dashboard/widget.php:54
-msgid "Missing a focus keyword"
-msgstr ""
-
-#: admin/dashboard/widget.php:58
-msgid "Schema gaps"
-msgstr ""
-
-#: admin/dashboard/widget.php:63
-msgid "Titles, descriptions and schema"
-msgstr ""
-
-#: admin/dashboard/widget.php:68
-msgid "Orphan pages"
-msgstr ""
-
-#: admin/dashboard/widget.php:69
-msgid "Broken internal links"
-msgstr ""
-
-#: admin/dashboard/widget.php:75
-msgid "Questions waiting for approval"
-msgstr ""
-
-#: admin/dashboard/widget.php:82
-msgid "Active redirects"
-msgstr ""
-
-#: admin/dashboard/widget.php:85
-msgid "Redirect hits"
-msgstr ""
-
-#: admin/dashboard/widget.php:88
-msgid "Missing pages logged"
-msgstr ""
-
-#: admin/dashboard/widget.php:98
-#: admin/pages/redirects-page.php:316
-#: includes/modules/redirects/redirect-tools.php:848
-msgid "Redirects"
-msgstr ""
-
-#: admin/dashboard/widget.php:103
-msgid "Filtered list URLs in the sitemap"
-msgstr ""
-
-#: admin/dashboard/widget.php:106
-msgid "Sitemap or llms.txt not answering"
-msgstr ""
-
-#: admin/dashboard/widget.php:108
-msgid "Sitemaps and files"
-msgstr ""
-
-#: admin/dashboard/widget.php:200
-msgid "Counting. Come back in a minute."
-msgstr ""
-
-#. translators: %s: time of the last hourly count, e.g. 2:05 pm.
-#: admin/dashboard/widget.php:217
-#, php-format
-msgid "From the hourly count, updated %s"
-msgstr ""
-
-#: admin/dashboard/widget.php:224
-msgid "Open RankWeb"
-msgstr ""
-
-#: admin/pages/redirects-page.php:27
-msgid "301 Moved permanently"
-msgstr ""
-
-#: admin/pages/redirects-page.php:28
-msgid "302 Found (temporary)"
-msgstr ""
-
-#: admin/pages/redirects-page.php:29
-msgid "307 Temporary"
-msgstr ""
-
-#: admin/pages/redirects-page.php:30
-msgid "308 Permanent"
-msgstr ""
-
-#: admin/pages/redirects-page.php:31
-msgid "410 Gone"
-msgstr ""
-
-#: admin/pages/redirects-page.php:32
-msgid "451 Unavailable for legal reasons"
-msgstr ""
-
-#: admin/pages/redirects-page.php:78
-msgid "Rank Math's list is in use. Add, edit and delete redirects in Rank Math → Redirections."
-msgstr ""
-
-#: admin/pages/redirects-page.php:92
-msgid "That redirect does not exist."
-msgstr ""
-
-#: admin/pages/redirects-page.php:113
-msgid "Redirect added."
-msgstr ""
-
-#: admin/pages/redirects-page.php:113
-msgid "Redirect saved."
-msgstr ""
-
-#: admin/pages/redirects-page.php:120
-msgid "Choose an action."
-msgstr ""
-
-#: admin/pages/redirects-page.php:126
-msgid "Select at least one redirect."
-msgstr ""
-
-#: admin/pages/redirects-page.php:148
-msgid "deleted"
-msgstr ""
-
-#: admin/pages/redirects-page.php:149
-msgid "switched on"
-msgstr ""
-
-#: admin/pages/redirects-page.php:150
-msgid "switched off"
-msgstr ""
-
-#. translators: 1: number of redirects, 2: deleted, switched on or switched off.
-#: admin/pages/redirects-page.php:153
-#, php-format
-msgid "%1$d redirect %2$s."
-msgid_plural "%1$d redirects %2$s."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/pages/redirects-page.php:246
-#: admin/pages/redirects-page.php:338
-msgid "Type"
-msgstr ""
-
-#: admin/pages/redirects-page.php:250
-#: admin/pages/redirects-page.php:338
-msgid "Match"
-msgstr ""
-
-#: admin/pages/redirects-page.php:253
-msgid "Exact path"
-msgstr ""
-
-#: admin/pages/redirects-page.php:254
-msgid "Pattern (regex)"
-msgstr ""
-
-#: admin/pages/redirects-page.php:268
-msgid "Open Rank Math redirections"
-msgstr ""
-
-#: admin/pages/redirects-page.php:302
-msgid "Edit redirect"
-msgstr ""
-
-#: admin/pages/redirects-page.php:302
-msgid "Add a redirect"
-msgstr ""
-
-#: admin/pages/redirects-page.php:307
-msgid "Source (path, or a pattern)"
-msgstr ""
-
-#: admin/pages/redirects-page.php:308
-msgid "Destination (empty for 410 and 451)"
-msgstr ""
-
-#: admin/pages/redirects-page.php:310
-msgid "Save redirect"
-msgstr ""
-
-#: admin/pages/redirects-page.php:312
-#: includes/modules/internal-links/silos.php:636
-msgid "Cancel"
-msgstr ""
-
-#: admin/pages/redirects-page.php:318
-msgid "Search redirects"
-msgstr ""
-
-#: admin/pages/redirects-page.php:318
-msgid "Search source or destination"
-msgstr ""
-
-#: admin/pages/redirects-page.php:319
-msgid "Status"
-msgstr ""
-
-#: admin/pages/redirects-page.php:322
-msgid "All"
-msgstr ""
-
-#: admin/pages/redirects-page.php:329
-msgid "Filter"
-msgstr ""
-
-#. translators: %s: number of redirects.
-#: admin/pages/redirects-page.php:331
-#, php-format
-msgid "%s redirect"
-msgid_plural "%s redirects"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/pages/redirects-page.php:336
-msgid "Bulk action"
-msgstr ""
-
-#: admin/pages/redirects-page.php:336
-msgid "Bulk actions"
-msgstr ""
-
-#: admin/pages/redirects-page.php:336
-#: admin/pages/redirects-page.php:358
-msgid "Switch on"
-msgstr ""
-
-#: admin/pages/redirects-page.php:336
-#: admin/pages/redirects-page.php:358
-msgid "Switch off"
-msgstr ""
-
-#: admin/pages/redirects-page.php:336
-#: admin/pages/redirects-page.php:359
-msgid "Delete"
-msgstr ""
-
-#: admin/pages/redirects-page.php:337
-msgid "Select"
-msgstr ""
-
-#: admin/pages/redirects-page.php:338
-msgid "Source"
-msgstr ""
-
-#: admin/pages/redirects-page.php:338
-msgid "Destination"
-msgstr ""
-
-#: admin/pages/redirects-page.php:338
-msgid "Hits"
-msgstr ""
-
-#: admin/pages/redirects-page.php:338
-msgid "Actions"
-msgstr ""
-
-#: admin/pages/redirects-page.php:343
-msgid "No redirects found."
-msgstr ""
-
-#: admin/pages/redirects-page.php:353
-msgid "Pattern"
-msgstr ""
-
-#: admin/pages/redirects-page.php:357
-msgid "Edit"
-msgstr ""
-
-#: admin/pages/redirects-page.php:359
-msgid "Delete this redirect?"
-msgstr ""
-
-#: includes/modules/redirects/redirect-store.php:541
-msgid "This page is not available for legal reasons."
-msgstr ""
-
-#: includes/modules/redirects/redirect-store.php:541
-msgid "This page is gone."
-msgstr ""
-
-#: includes/modules/redirects/redirect-store.php:542
-msgid "Unavailable for legal reasons"
-msgstr ""
-
-#: includes/modules/redirects/redirect-store.php:542
-msgid "Gone"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:143
-msgid "Choose a CSV file."
-msgstr ""
-
-#. translators: 1: row number, 2: the reason.
-#: includes/modules/redirects/redirect-tools.php:162
-#: includes/modules/redirects/redirect-tools.php:179
-#, php-format
-msgid "Row %1$d: %2$s"
-msgstr ""
-
-#. translators: %d: row number.
-#: includes/modules/redirects/redirect-tools.php:195
-#, php-format
-msgid "Row %d: already in the list, not allowed (see Settings → Redirect tools for other hosts) or could not be saved."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:370
-msgid "Nothing was changed: confirm that .htaccess may be edited."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:399
-msgid "The .htaccess option is off (RankWeb → Settings → Redirect tools)."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:405
-msgid "This server does not read .htaccess (not Apache or LiteSpeed)."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:415
-msgid "The .htaccess file could not be opened."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:422
-msgid "The .htaccess file is not writable."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:428
-msgid "A backup of .htaccess could not be written, so nothing was changed."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:433
-msgid "There was nothing to remove."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:439
-msgid "The .htaccess file could not be written."
-msgstr ""
-
-#. translators: %d: number of redirects.
-#: includes/modules/redirects/redirect-tools.php:446
-msgid "RankWeb's .htaccess block was removed (a backup is at .htaccess.rankweb-bak)."
-msgstr ""
-
-#. translators: %d: number of redirects.
-#: includes/modules/redirects/redirect-tools.php:446
-#, php-format
-msgid "%d redirects written to .htaccess (a backup is at .htaccess.rankweb-bak)."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:769
-msgid "Using Rank Math's list: redirects live in Rank Math → Redirections. These tools read and write that one list."
-msgstr ""
-
-#. translators: %d: number of redirects.
-#: includes/modules/redirects/redirect-tools.php:774
-#, php-format
-msgid "Rank Math is not active, so RankWeb keeps this site's redirect list (%d active). The list is above; below you can import a CSV, export, and write .htaccess."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:788
-msgid "Categories in the CSV:"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:790
-msgid "Export and import"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:793
-msgid "Export redirects CSV"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:797
-msgid "Export 404 log CSV"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:799
-msgid "Import a CSV with a \"source\" column, and target, code (301, 302, 307, 308, 410, 451), comparison (exact or regex) and category (a label of your own; it stays in RankWeb; the Rank Math list is not changed). The dry run reports what would be added and writes nothing."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:803
-msgid "Add the redirects (otherwise it is a dry run)"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:804
-msgid "Import redirects"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:807
-msgid "Apache .htaccess"
-msgstr ""
-
-#. translators: %d: number of redirects.
-#: includes/modules/redirects/redirect-tools.php:810
-#, php-format
-msgid "%d exact redirects can go in .htaccess (regex rules stay in Rank Math)."
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:813
-msgid "Download the .htaccess block"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:818
-msgid "Yes, edit .htaccess (a backup is made first)"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:819
-msgid "Remove the block instead of writing it"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:820
-msgid "Write to .htaccess now"
-msgstr ""
-
-#: includes/modules/redirects/redirect-tools.php:823
-msgid "Writing to .htaccess is off, or this server is not Apache or LiteSpeed. Turn it on in RankWeb → Settings → Redirect tools. The downloaded block can be pasted by hand."
-msgstr ""
-
-#. translators: %d: number of redirects.
-#: includes/modules/redirects/redirect-tools.php:843
-#, php-format
-msgid "Dry run: %d redirects would be added. Nothing was written."
-msgstr ""
-
-#. translators: %d: number of redirects.
-#: includes/modules/redirects/redirect-tools.php:845
-#, php-format
-msgid "%d redirects added."
-msgstr ""
-
-#: includes/registry-updates.php:150
-msgid "The update was not installed: the registry has no checksum for it."
-msgstr ""
-
-#: includes/registry-updates.php:158
-msgid "The update was not installed: the downloaded file does not match the published checksum."
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:26
-msgid "Reprint & Canonical Attribution (RankWeb)"
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:52
-msgid "This article was originally published elsewhere (Reprint / Syndicated)"
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:57
-msgid "Original Publication URL"
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:62
-msgid "Original Publisher / Publication Name"
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:67
-msgid "Original Publication Date"
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:72
-msgid "Set rel=\"canonical\" pointing to the original URL (SEO protection)"
-msgstr ""
-
-#: includes/modules/reprint/reprint.php:73
-msgid "Display formatted attribution badge at end of post"
-msgstr ""
-
-#. translators: %s: formatted publication date
-#: includes/modules/reprint/reprint.php:210
-#, php-format
-msgid "on %s"
-msgstr ""
-
-#. translators: 1: original source name or link, 2: original publication date
-#: includes/modules/reprint/reprint.php:214
-#, php-format
-msgid "This article was originally published by %1$s%2$s and is republished here with attribution."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:63
-msgid "Custom schema (JSON-LD)"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:93
-msgid "JSON-LD"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:94
-msgid "One object, a list of objects, or a { \"@graph\": [ … ] }. Added to the page's schema. Checked when you save."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:97
-msgid "Speakable (CSS selectors)"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:98
-msgid "One CSS selector per line (for example .entry-title or .lead). Added as SpeakableSpecification."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:101
-msgid "About"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:101
-#: includes/modules/schema/schema-custom.php:103
-msgid "Names or URLs, one per line."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:103
-msgid "Mentions"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:109
-msgid "Import JSON-LD from a URL"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:110
-msgid "Import and save reads the page's schema into the JSON-LD box above, replacing what is there, to adapt. Your other changes are saved with it."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:113
-msgid "Import and save"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:116
-msgid "Fill with a Dataset template and save"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:116
-msgid "Replace the JSON-LD above with a Dataset template?"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:121
-msgid "Test this page in Google Rich Results →"
-msgstr ""
-
-#. translators: %s: the JSON error.
-#: includes/modules/schema/schema-custom.php:148
-#, php-format
-msgid "The custom JSON-LD was not saved: %s"
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:170
-msgid "Dataset template filled in. Complete it and Update the item."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:174
-msgid "Enter a full URL (https://…) to import from."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:212
-msgid "The page could not be fetched."
-msgstr ""
-
-#: includes/modules/schema/schema-custom.php:217
-msgid "No JSON-LD was found on that page."
-msgstr ""
-
-#. translators: %d: number of nodes.
-#: includes/modules/schema/schema-custom.php:223
-#, php-format
-msgid "Imported %d node and saved it. Review it below."
-msgid_plural "Imported %d nodes and saved them. Review them below."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/modules/schema/schema-gallery.php:58
-msgid "Structured data (Google)"
-msgstr ""
-
-#: includes/modules/schema/schema-gallery.php:82
-msgid "What is this page?"
-msgstr ""
-
-#: includes/modules/schema/schema-gallery.php:83
-msgid "None"
-msgstr ""
-
-#: includes/modules/schema/schema-gallery.php:92
-msgid "Complete. This page prints the markup."
-msgstr ""
-
-#. translators: %s: the fields still to fill.
-#: includes/modules/schema/schema-gallery.php:95
-#, php-format
-msgid "Nothing is printed yet. Still needed: %s."
-msgstr ""
-
-#: includes/modules/schema/schema-gallery.php:107
-msgid "(required)"
-msgstr ""
-
-#: includes/modules/schema/schema-gallery.php:124
-msgid "Test this page in Google’s Rich Results Test"
-msgstr ""
-
-#. translators: %s: site name.
-#: includes/modules/schema/schema.php:478
-#, php-format
-msgid "%s editorial team"
-msgstr ""
-
-#. translators: %s: the silo's name.
-#: includes/modules/internal-links/silos.php:190
-#, php-format
-msgid "More in %s"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:236
-msgid "The silo needs a name."
-msgstr ""
-
-#. translators: %d: an item ID.
-#: includes/modules/internal-links/silos.php:245
-#, php-format
-msgid "Item %d is not a published item with its own page."
-msgstr ""
-
-#. translators: 1: item ID, 2: the other silo's name.
-#: includes/modules/internal-links/silos.php:254
-#, php-format
-msgid "Item %1$d is already in the silo \"%2$s\". An item is in one silo only."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:283
-msgid "The silo could not be saved."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:413
-msgid "There is no such silo."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:471
-#: includes/modules/internal-links/silos.php:551
-msgid "Silo saved."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:488
-#: includes/modules/internal-links/silos.php:554
-msgid "Silo deleted. No item was changed."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:561
-msgid "A silo is one hub item and its supporting items. Supporting items link to the hub and to each other; an item in one silo links to another silo's hub only. An item is in one silo only."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:563
-#: includes/modules/internal-links/silos.php:623
-msgid "Add a silo"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:569
-#: includes/modules/internal-links/silos.php:629
-msgid "Virtual: each links to the hub and the others"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:570
-#: includes/modules/internal-links/silos.php:629
-msgid "Circle: each links to the next and back to the hub"
-msgstr ""
-
-#. translators: 1: items in the silo, 2: fewest items.
-#: includes/modules/internal-links/silos.php:578
-#, php-format
-msgid "Only %1$s items; at least %2$s are better."
-msgstr ""
-
-#. translators: 1: item IDs, 2: most folders deep.
-#: includes/modules/internal-links/silos.php:582
-#, php-format
-msgid "Deeper than %2$s folders: %1$s."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:595
-msgid "Silo"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:596
-msgid "Hub"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:597
-#: includes/modules/internal-links/silos.php:629
-msgid "Mode"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:598
-msgid "Supporting items"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:599
-msgid "Address checks"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:604
-msgid "No silos yet."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:623
-msgid "Change the silo"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:627
-msgid "Name"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:628
-msgid "Hub item ID"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:630
-msgid "Supporting item IDs"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:630
-msgid "One item ID per line, in the order of the circle. Published items with their own page only."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:635
-msgid "Save the silo"
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:640
-msgid "Deleting a silo removes its settings only. No item is changed or deleted."
-msgstr ""
-
-#: includes/modules/internal-links/silos.php:641
-msgid "Delete this silo"
-msgstr ""
-
-#: includes/modules/speed/speed-pipeline.php:62
-msgid "Clear page cache"
-msgstr ""
-
-#. translators: %s: SEO plugin name
-#: includes/modules/titles-meta/standalone-seo.php:548
-#, php-format
-msgid "%s is active, so RankWeb leaves the page head (title, description, robots, Open Graph, schema) to it. RankWeb's own tools keep working."
-msgstr ""
-
-#: includes/modules/titles-meta/term-seo.php:52
-msgid "Search title (RankWeb)"
-msgstr ""
-
-#: includes/modules/titles-meta/term-seo.php:52
-msgid "Leave empty to use the name."
-msgstr ""
-
-#: includes/modules/titles-meta/term-seo.php:53
-msgid "Search description (RankWeb)"
-msgstr ""
-
-#: includes/modules/titles-meta/term-seo.php:53
-msgid "Leave empty to use the description above."
-msgstr ""
-
-#: includes/modules/titles-meta/term-seo.php:54
-msgid "Search visibility (RankWeb)"
-msgstr ""
-
-#: includes/modules/titles-meta/term-seo.php:54
-msgid "Keep this archive out of search results"
-msgstr ""
-
-#: includes/modules/transport/transport.php:138
-msgid "Choose where to copy from."
-msgstr ""
-
-#: includes/modules/transport/transport.php:145
-msgid "No post types are set for the editor box."
-msgstr ""
-
-#. translators: 1: item title, 2: the fields copied.
-#. translators: 1: term or user name, 2: the fields copied.
-#: includes/modules/transport/transport.php:189
-#: includes/modules/transport/transport.php:295
-#, php-format
-msgid "%1$s: %2$s"
-msgstr ""
-
-#: includes/modules/transport/transport.php:219
-msgid "No taxonomies have the SEO fields."
-msgstr ""
-
-#: includes/modules/transport/transport.php:354
-msgid "Copy SEO titles, descriptions, focus keywords and robots settings from another SEO plugin. A field that already has a value is never overwritten. Nothing is deleted from the other plugin."
-msgstr ""
-
-#. translators: 1: items changed or that would change, 2: items looked at, 3: values left because the field was filled.
-#: includes/modules/transport/transport.php:379
-#, php-format
-msgid "%1$d items of %2$d looked at; %3$d values left because the field already had one."
-msgstr ""
-
-#: includes/modules/transport/transport.php:380
-#: includes/modules/webp/webp-convert.php:155
-msgid "Dry run, nothing was written. "
-msgstr ""
-
-#: includes/modules/transport/transport.php:380
-msgid "Copied. "
-msgstr ""
-
-#: includes/modules/transport/transport.php:385
-msgid "Copy from"
-msgstr ""
-
-#: includes/modules/transport/transport.php:389
-msgid "What to copy"
-msgstr ""
-
-#: includes/modules/transport/transport.php:389
-msgid "Posts and pages"
-msgstr ""
-
-#: includes/modules/transport/transport.php:389
-msgid "Categories and tags (title, description, noindex)"
-msgstr ""
-
-#: includes/modules/transport/transport.php:389
-msgid "Authors (title, description, noindex)"
-msgstr ""
-
-#: includes/modules/transport/transport.php:389
-msgid "Write the changes (leave empty for a dry run)"
-msgstr ""
-
-#: includes/modules/transport/transport.php:390
-#: includes/modules/webp/webp-convert.php:160
-msgid "Run"
-msgstr ""
-
-#: includes/modules/titles-meta/user-seo.php:51
-msgid "Search title of the author page"
-msgstr ""
-
-#: includes/modules/titles-meta/user-seo.php:52
-msgid "Search description of the author page"
-msgstr ""
-
-#: includes/modules/titles-meta/user-seo.php:53
-msgid "Search visibility"
-msgstr ""
-
-#: includes/modules/titles-meta/user-seo.php:53
-msgid "Keep the author page out of search results"
-msgstr ""
-
-#: includes/modules/webp/webp-convert.php:58
-msgid "This server cannot write WebP files (its image library has no WebP support)."
-msgstr ""
-
-#. translators: 1: image title, 2: number of files.
-#: includes/modules/webp/webp-convert.php:82
-#, php-format
-msgid "%1$s: %2$d files"
-msgstr ""
-
-#: includes/modules/webp/webp-convert.php:129
-msgid "Makes a .webp copy next to each JPEG and PNG in the media library. Originals are never changed. Turn on \"Serve WebP copies of images\" in Settings → Page speed to use them."
-msgstr ""
-
-#: includes/modules/webp/webp-convert.php:131
-msgid "This server cannot write WebP files."
-msgstr ""
-
-#. translators: 1: images that need copies, 2: files made, 3: images looked at.
-#: includes/modules/webp/webp-convert.php:154
-#, php-format
-msgid "%1$d images need copies; %2$d files made; %3$d images looked at."
-msgstr ""
-
-#: includes/modules/webp/webp-convert.php:159
-msgid "Write the copies (leave empty for a dry run)"
 msgstr ""
 
 #: assets/admin/content-panel.js:37
@@ -2743,10 +3188,6 @@ msgstr ""
 
 #: assets/admin/editor-sidebar.js:295
 msgid "Adds max-snippet. Leave empty for no rule, -1 for no limit."
-msgstr ""
-
-#: assets/admin/editor-sidebar.js:304
-msgid "Canonical address"
 msgstr ""
 
 #: assets/admin/editor-sidebar.js:307

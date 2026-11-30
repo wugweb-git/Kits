@@ -133,6 +133,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 		$chart[] = array(
 			'label' => wp_date( 'j M', strtotime( (string) $d . ' 12:00:00' ) ),
 			'value' => (int) $v,
+			'd'     => (string) $d,
 		);
 	}
 	// The same days for the other two chart chips (older stored counts have only clicks: those chips then stay hidden).
@@ -146,6 +147,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 			$series[ $name ][] = array(
 				'label' => wp_date( 'j M', strtotime( (string) $d . ' 12:00:00' ) ),
 				'value' => null === $v ? 0 : (float) $v,
+				'd'     => (string) $d,
 			);
 		}
 	}

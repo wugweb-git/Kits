@@ -467,8 +467,9 @@ function insightweb_chart_table( array $points, string $caption, string $col ): 
  * @param string $title  Name of the chart (aria-label caption).
  * @param string $type   bar, line or area.
  * @param string $series Series class 1-6.
+ * @param array  $notes  Y-m-d => note: a dashed line on the day of a point whose d matches (site notes, 1.6.0).
  */
-function insightweb_chart( array $points, string $title, string $type = 'bar', int $series = 1 ): string {
+function insightweb_chart( array $points, string $title, string $type = 'bar', int $series = 1, array $notes = array() ): string {
 	$points = array_values( $points );
 	$n      = count( $points );
 	if ( $n < 2 ) {
@@ -507,7 +508,15 @@ function insightweb_chart( array $points, string $title, string $type = 'bar', i
 		$out .= '<polyline class="insightweb-mark-line" points="' . esc_attr( implode( ' ', $pts ) ) . '"/>';
 	}
 	$out .= '<line class="insightweb-axis-line" x1="' . $l . '" x2="' . $w . '" y1="' . ( 4 + $ph ) . '" y2="' . ( 4 + $ph ) . '"/>';
-	$out .= '</svg><ul class="insightweb-legend"><li>' . esc_html( $title ) . '</li></ul>';
+	foreach ( $points as $i => $p ) {
+		$d = (string) ( $p['d'] ?? '' );
+		if ( '' === $d || ! isset( $notes[ $d ] ) ) {
+			continue;
+		}
+		$x    = 'bar' === $type ? round( $l + $i * $step + $step / 2, 1 ) : round( $l + $i * ( $pw / ( $n - 1 ) ), 1 );
+		$out .= '<line class="insightweb-axis-line" stroke-dasharray="3 3" x1="' . $x . '" x2="' . $x . '" y1="4" y2="' . ( 4 + $ph ) . '"><title>' . esc_html( $p['label'] . ': ' . $notes[ $d ] ) . '</title></line>';
+	}
+	$out .= '</svg><ul class="insightweb-legend"><li>' . esc_html( $title ) . '</li>' . ( $notes ? '<li>' . esc_html__( 'Dashed line: a site note', 'insightweb' ) . '</li>' : '' ) . '</ul>';
 	return $out . insightweb_chart_table( $points, $title, $title ) . '</figure>';
 }
 

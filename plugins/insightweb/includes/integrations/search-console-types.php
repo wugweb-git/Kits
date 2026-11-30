@@ -66,6 +66,9 @@ add_action(
  * @return array{0: object, 1: string}|WP_Error [service, property].
  */
 function insightweb_si_gsc_service( $module ) {
+	if ( $module instanceof InsightWeb_Google_SA ) {
+		return array( new InsightWeb_GSA_Service(), insightweb_gsa_property( 'search-console' ) ); // the service account's own calls
+	}
 	$cls = '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole';
 	if ( ! class_exists( $cls ) || ! method_exists( $module, 'get_client' ) ) {
 		return new WP_Error( 'insightweb_gsc', __( 'This Site Kit version has no Search Console client to call.', 'insightweb' ) );
@@ -114,7 +117,7 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 				return $svc;
 			}
 			list( $service, $property ) = $svc;
-			$req_cls = '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole\SearchAnalyticsQueryRequest';
+			$req_cls = $service instanceof InsightWeb_GSA_Service ? 'InsightWeb_GSA_Req' : '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole\SearchAnalyticsQueryRequest';
 			$rep     = array(
 				'rows'  => 0,
 				'up_to' => '',
@@ -329,7 +332,7 @@ function insightweb_si_inspect_step(): array {
 				return $svc;
 			}
 			list( $service, $property ) = $svc;
-			$req_cls = '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole\InspectUrlIndexRequest';
+			$req_cls = $service instanceof InsightWeb_GSA_Service ? 'InsightWeb_GSA_Req' : '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole\InspectUrlIndexRequest';
 			$start   = microtime( true );
 			while ( $q['todo'] && microtime( true ) - $start < INSIGHTWEB_SI_INSPECT_BUDGET ) {
 				$path = (string) $q['todo'][0];

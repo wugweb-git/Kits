@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** The settings numbers: constant => [label, help, default]. As RankWeb's module list had them. */
+/** The settings numbers: constant => [label, help, default]. As RankWeb's module list had them, plus the quick-win positions (1.6.0). */
 function insightweb_si_setting_fields(): array {
 	return array(
 		'INSIGHTWEB_SI_HIGH_TRENDS'       => array(
@@ -30,8 +30,18 @@ function insightweb_si_setting_fields(): array {
 		),
 		'INSIGHTWEB_SI_QUICK_MIN'         => array(
 			'label'   => 'Quick win: impressions at least',
-			'help'    => 'At position 8 to 20.',
+			'help'    => 'Fewer impressions than this: the position is marked "too few impressions".',
 			'default' => 10,
+		),
+		'INSIGHTWEB_SI_QUICK_FROM'        => array(
+			'label'   => 'Quick win: position from',
+			'help'    => 'Striking distance starts here (default 4).',
+			'default' => 4,
+		),
+		'INSIGHTWEB_SI_QUICK_TO'          => array(
+			'label'   => 'Quick win: position up to',
+			'help'    => 'And ends here (default 20).',
+			'default' => 20,
 		),
 		'INSIGHTWEB_SI_MOVERS'            => array(
 			'label'   => 'Listing names shown one by one',

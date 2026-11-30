@@ -4,7 +4,7 @@ Tags: search console, analytics, keywords, pagespeed, seo
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -72,6 +72,8 @@ Its scheduled jobs stop, while tables and options remain intact by default. Only
 
 InsightWeb connects to external services only when the corresponding integration or API key is configured by an administrator, except where noted. Every host below was found by searching the code for remote calls and downloads.
 
+* Google OAuth, Search Console API and Google Analytics Data API (only when a service-account key is saved under Settings → Connections) — the server signs a token request with the key and sends it to https://oauth2.googleapis.com/token, then asks https://searchconsole.googleapis.com and https://analyticsdata.googleapis.com for the property's figures (dates, pages, queries, metrics). No visitor data is sent. Terms: https://developers.google.com/terms . Privacy: https://policies.google.com/privacy .
+
 * **An address you enter for an added integration (Settings → Connections → Read automatically), off until you save it:** the plugin sends your own key to that address, once a day, only after you saved the setup. Nothing about the site is sent except the site's domain when your request body contains the `{domain}` placeholder. The service's terms and privacy policy are those of the service you chose.
 * **Google Search Console & Google Analytics 4 (via Site Kit by Google):** Reads search performance, URL inspection, and analytics metrics when Site Kit is connected. The calls are made by Site Kit. Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy).
 * **Google PageSpeed Insights API (`https://www.googleapis.com/pagespeedonline/v5/runPagespeed`):** Runs weekly (Sundays) and when you press Start PageSpeed, for the key pages and campaign pages of your own site. It uses Site Kit's PageSpeed module when that is connected, and otherwise calls the API directly. It sends the page address and, if you set one, your PageSpeed API key; the key is optional (without it Google allows fewer requests). Terms & Privacy: [https://policies.google.com/privacy](https://policies.google.com/privacy).
@@ -101,6 +103,13 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. Small service tiles under assets/admin/icons are used only when no logo is set for a service; their origin and licence: unknown, owner to confirm. Services without a tile get a neutral monogram.
 
 == Changelog ==
+
+= 1.6.0 =
+* Google service account (optional): read Search Console and GA4 with a service-account key instead of Site Kit (Settings → Connections). Read-only scopes; the key is stored encrypted, or kept in a file named by INSIGHTWEB_GOOGLE_SA_FILE. Site Kit stays the fallback.
+* One form per page address: the trailing slash follows the site's permalinks and the host's case is ignored. Stored rows of one page under two forms are merged once in the background.
+* Two imports: AI citations (page, query, engine, count) and a prompt panel (prompt, engine, mentioned, position, cited pages), from any source by column names. An Overview box shows the most-cited pages and the monthly mention rate.
+* Striking distance is a setting, positions 4 to 20 by default (was 8 to 20). A position with too few impressions says so; a click rate under half of this site's usual rate at that position is marked.
+* Site notes: a dated line about a change on the site, shown on the Overview chart and under it.
 
 = 1.5.0 =
 * Licence changed to GPLv3 or later.
@@ -171,6 +180,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Standalone release with native admin UI fallback, daily telemetry cron, credential status diagnostics, and honest empty-state dashboard tiles.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+Optional Google service account, AI citation and prompt imports, striking distance 4 to 20, site notes.
 
 = 1.5.0 =
 New shared admin layout.

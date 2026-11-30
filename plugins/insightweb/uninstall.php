@@ -23,7 +23,7 @@
  *   results, Bing keyword volumes, …)
  * Scheduled events (taken off on every uninstall, see above):
  *   insightweb_daily, insightweb_rollup, insightweb_daily_telemetry_cron, insightweb_alerts, insightweb_ga4, insightweb_psi, insightweb_psi_more, insightweb_clarity, insightweb_clarity_retry,
- *   insightweb_bing, insightweb_bing_kw, insightweb_bing_crawl, insightweb_gsc_types, insightweb_inspect, insightweb_inspect_more, insightweb_crawl,
+ *   insightweb_bing, insightweb_bing_kw, insightweb_bing_crawl, insightweb_gsc_types, insightweb_inspect, insightweb_inspect_more, insightweb_crawl, insightweb_path_merge,
  *   insightweb_geo_refresh, insightweb_rising_spikes, insightweb_srv_ai, insightweb_srv_speed, insightweb_dash_build, insightweb_report_cron, insightweb_fetch_favicons, insightweb_fetch_bot_icons — every event of
  *   these hooks, whatever its arguments
  *
@@ -69,7 +69,7 @@ unset( $insightweb_geo_dir, $insightweb_geo_file );
 // gone nothing would run them. wp_unschedule_hook() takes every event of a hook whatever its arguments. This list is the
 // plugin's own hooks (each constant that is scheduled somewhere under includes/); tests/uninstall-cron-test.php checks it
 // against the code.
-$insightweb_hooks = array( 'insightweb_fetch_favicons', 'insightweb_fetch_bot_icons', 'insightweb_reader_run', 'insightweb_daily', 'insightweb_rollup', 'insightweb_daily_telemetry_cron', 'insightweb_alerts', 'insightweb_ga4', 'insightweb_psi', 'insightweb_psi_more', 'insightweb_clarity', 'insightweb_clarity_retry', 'insightweb_bing', 'insightweb_bing_kw', 'insightweb_bing_crawl', 'insightweb_gsc_types', 'insightweb_inspect', 'insightweb_inspect_more', 'insightweb_crawl', 'insightweb_geo_refresh', 'insightweb_rising_spikes', 'insightweb_srv_ai', 'insightweb_srv_speed', 'insightweb_dash_build', 'insightweb_report_cron' );
+$insightweb_hooks = array( 'insightweb_fetch_favicons', 'insightweb_fetch_bot_icons', 'insightweb_reader_run', 'insightweb_daily', 'insightweb_rollup', 'insightweb_daily_telemetry_cron', 'insightweb_alerts', 'insightweb_ga4', 'insightweb_psi', 'insightweb_psi_more', 'insightweb_clarity', 'insightweb_clarity_retry', 'insightweb_bing', 'insightweb_bing_kw', 'insightweb_bing_crawl', 'insightweb_gsc_types', 'insightweb_inspect', 'insightweb_inspect_more', 'insightweb_crawl', 'insightweb_geo_refresh', 'insightweb_rising_spikes', 'insightweb_srv_ai', 'insightweb_srv_speed', 'insightweb_dash_build', 'insightweb_report_cron', 'insightweb_path_merge' );
 foreach ( $insightweb_hooks as $insightweb_hook ) {
 	wp_unschedule_hook( $insightweb_hook );
 }
@@ -91,25 +91,31 @@ $insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, 
 // The service keys go out of the database before the backup reads the insightweb_… options, so no key value reaches
 // the file. They are put back as they were if the backup fails (nothing is deleted then), also when the backup dies
 // on a fatal error or a time limit (the shutdown function below, cleared once the backup is written).
-$insightweb_keys = get_option( 'insightweb_keys', null );
-if ( null !== $insightweb_keys ) {
-	$GLOBALS['insightweb_keys_restore'] = $insightweb_keys;
-	register_shutdown_function(
-		function () {
-			if ( isset( $GLOBALS['insightweb_keys_restore'] ) && false === get_option( 'insightweb_keys' ) ) {
-				add_option( 'insightweb_keys', $GLOBALS['insightweb_keys_restore'], '', false );
+$GLOBALS['insightweb_keys_restore'] = array();
+foreach ( array( 'insightweb_keys', 'insightweb_google_sa' ) as $insightweb_secret ) { // the service keys and the Google service account key
+	$insightweb_had = get_option( $insightweb_secret, null );
+	if ( null !== $insightweb_had ) {
+		$GLOBALS['insightweb_keys_restore'][ $insightweb_secret ] = $insightweb_had;
+	}
+	delete_option( $insightweb_secret );
+}
+unset( $insightweb_secret, $insightweb_had );
+register_shutdown_function(
+	function () {
+		foreach ( (array) ( $GLOBALS['insightweb_keys_restore'] ?? array() ) as $name => $value ) {
+			if ( false === get_option( $name ) ) {
+				add_option( $name, $value, '', false );
 			}
 		}
-	);
-}
-delete_option( 'insightweb_keys' );
+	}
+);
 delete_option( 'insightweb_readers' );
 
 require_once __DIR__ . '/includes/core/uninstall-backup.php';
 if ( ! insightweb_uninstall_backup( 'insightweb', __DIR__ . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {
 	return; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
 }
-unset( $insightweb_keys, $GLOBALS['insightweb_keys_restore'] ); // Backup written: the keys stay deleted.
+unset( $GLOBALS['insightweb_keys_restore'] ); // Backup written: the keys stay deleted.
 
 foreach ( $insightweb_tables as $insightweb_table ) {
 	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $insightweb_table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table names.

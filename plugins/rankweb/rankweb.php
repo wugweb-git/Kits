@@ -11,7 +11,7 @@
  * Plugin Name:       RankWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/rankweb/
  * Description:       Complete SEO suite for WordPress: structured schema, canonicals, robots directives, sitemaps, breadcrumbs, internal links, media optimization, and content analysis. Integrates with Rank Math when active.
- * Version:           2.6.0
+ * Version:           2.7.0
  * Requires at least: 7.1
  * Requires PHP:      8.0
  * Author:            Wugweb
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-defined( 'RANKWEB_VERSION' ) || define( 'RANKWEB_VERSION', '2.6.0' ); // keep equal to the Version header above
+defined( 'RANKWEB_VERSION' ) || define( 'RANKWEB_VERSION', '2.7.0' ); // keep equal to the Version header above
 
 if ( ! defined( 'RANKWEB_DIR' ) ) {
 	define( 'RANKWEB_DIR', plugin_dir_path( __FILE__ ) );
@@ -101,6 +101,7 @@ add_action(
 			'schema-custom' => 'includes/modules/schema/schema-custom.php',
 			'schema-gallery' => 'includes/modules/schema/schema-gallery.php',
 			'site-tags' => 'includes/modules/titles-meta/site-tags.php',
+			'site-checks' => 'includes/modules/site-checks/site-checks.php',
 			'bulk-edit' => 'includes/modules/bulk/bulk-edit.php',
 			'bulk-csv' => 'includes/modules/bulk/bulk-csv.php',
 			'media-seo' => 'includes/modules/media/media-seo.php',
@@ -122,7 +123,7 @@ add_action(
 			'rankweb-modules' => 'includes/core/modules.php',
 			'help-tab' => 'admin/help-tab.php',
 		);
-		foreach ( array( 'helpers', 'overview', 'faq', 'hub-fallbacks', 'titles', 'canonical', 'filtered-views', 'robots', 'schema', 'rank-math-schema', 'opengraph', 'standalone-head', 'sitemap', 'redirects', 'breadcrumbs', 'focus-keywords', 'health', 'llms', 'markdown', 'analysis', 'content-advice', 'internal-links', 'link-audit', 'link-anchors', 'silos', 'video', 'schema-custom', 'schema-gallery', 'site-tags', 'bulk-edit', 'bulk-csv', 'media-seo', 'redirect-tools', 'transport', 'speed', 'speed-pipeline', 'webp-convert', 'social', 'term-seo', 'user-seo', 'primary-term', 'agent-tools', 'rankweb-dashboard', 'rankweb-widget', 'rankweb-rest', 'rankweb-ui', 'rankweb-native-admin', 'rankweb-modules', 'help-tab' ) as $file ) {
+		foreach ( array( 'helpers', 'overview', 'faq', 'hub-fallbacks', 'titles', 'canonical', 'filtered-views', 'robots', 'schema', 'rank-math-schema', 'opengraph', 'standalone-head', 'sitemap', 'redirects', 'breadcrumbs', 'focus-keywords', 'health', 'llms', 'markdown', 'analysis', 'content-advice', 'internal-links', 'link-audit', 'link-anchors', 'silos', 'video', 'schema-custom', 'schema-gallery', 'site-tags', 'site-checks', 'bulk-edit', 'bulk-csv', 'media-seo', 'redirect-tools', 'transport', 'speed', 'speed-pipeline', 'webp-convert', 'social', 'term-seo', 'user-seo', 'primary-term', 'agent-tools', 'rankweb-dashboard', 'rankweb-widget', 'rankweb-rest', 'rankweb-ui', 'rankweb-native-admin', 'rankweb-modules', 'help-tab' ) as $file ) {
 			if ( 'rank-math-schema' === $file && ( ! rankweb_seo_extras_rank_math() || ! rankweb_rm_enabled() ) ) {
 				continue; // Rank Math schema bridge is only loaded when Rank Math is active and the card says Connected.
 			}
@@ -137,6 +138,7 @@ add_action(
 			'sitemap'        => 'rankweb_seo_sitemap_daily',
 			'internal-links' => array( 'rankweb_link_index_build', 'rankweb_link_audit' ),
 			'video'          => 'rankweb_video_sync',
+			'site-checks'    => array( 'rankweb_host_check', 'rankweb_indexnow_send' ),
 		);
 		$idle = array_intersect_key( $jobs, array_flip( $off ) );
 		if ( $idle ) {
@@ -165,7 +167,7 @@ register_deactivation_hook(
 	__FILE__,
 	function () {
 		// The SEO jobs: titles.php, health-watchdog.php, sitemap.php; the Dashboard counts: dashboard-counts.php.
-		foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync', 'rankweb_faq_index_build' ) as $hook ) {
+		foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync', 'rankweb_faq_index_build', 'rankweb_host_check', 'rankweb_indexnow_send' ) as $hook ) {
 			wp_clear_scheduled_hook( $hook ); // repeating (no-argument) events only, as Core
 		}
 		wp_clear_scheduled_hook( 'rankweb_health_build', array( 'now' ) ); // A Count now that has not run yet.

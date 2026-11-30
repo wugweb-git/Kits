@@ -49,6 +49,9 @@ function rankweb_native_diagnostics(): array {
 		$noindex = (int) ( new WP_Query( array( 'post_type' => 'any', 'post_status' => 'publish', 'meta_key' => '_rankweb_noindex', 'meta_value' => '1', 'fields' => 'ids', 'posts_per_page' => 1, 'no_found_rows' => false ) ) )->found_posts; // phpcs:ignore WordPress.DB.SlowDBQuery
 		$rows[]  = array( __( 'Pages kept out of search', 'rankweb' ), null, sprintf( /* translators: %d: count */ _n( '%d page', '%d pages', $noindex, 'rankweb' ), $noindex ) );
 	}
+	if ( function_exists( 'rankweb_site_check_rows' ) ) {
+		$rows = array_merge( $rows, rankweb_site_check_rows() ); // site-checks.php: canonical address, crawlers, IndexNow
+	}
 	return $rows;
 }
 
@@ -162,6 +165,9 @@ function rankweb_native_overview(): void {
 		$rows[] = rankweb_row( rankweb_icon( null === $row[1] ? 'info' : ( $row[1] ? 'success' : 'warning' ) ), (string) $row[0], (string) $row[2], $pill );
 	}
 	echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( function_exists( 'rankweb_site_check_button' ) ) {
+		echo rankweb_site_check_button(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
 	$mods = rankweb_seo_modules();
 	$on   = 0;
 	$sw   = 0;

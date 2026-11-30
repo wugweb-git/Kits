@@ -157,6 +157,7 @@ function rankweb_seo_modules(): array {
 			'desc'   => 'The site\'s own JSON-LD nodes in Rank Math\'s graph (organisations, Library documents, campaigns, opportunities, lists).',
 			'fields' => array(
 				'RANKWEB_SITE_ALT_NAMES' => array( 'type' => 'list', 'label' => 'Other names of the site', 'help' => 'The WebSite node\'s alternateName. One per line.', 'default' => array() ),
+				'RANKWEB_SAME_AS'        => array( 'type' => 'list', 'label' => 'Profiles of the organisation (sameAs)', 'help' => 'Full addresses of the organisation\'s own profiles (LinkedIn, Clutch, Google Business Profile, Wikidata). One per line. Added to the profiles set in Rank Math.', 'default' => array() ),
 			),
 		),
 		'schema-plus' => array(
@@ -261,6 +262,15 @@ function rankweb_seo_modules(): array {
 				'RANKWEB_VERIFY_YANDEX'    => array( 'type' => 'text', 'label' => 'Yandex code', 'help' => '', 'default' => '' ),
 				'RANKWEB_VERIFY_PINTEREST' => array( 'type' => 'text', 'label' => 'Pinterest code', 'help' => '', 'default' => '' ),
 				'RANKWEB_BLOCK_CRAWLERS'   => array( 'type' => 'list', 'label' => 'Crawlers kept out of the whole site', 'help' => 'One name per line, e.g. GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider. A crawler that ignores robots.txt is not stopped.', 'default' => array() ),
+			),
+		),
+		'site-checks' => array(
+			'label'  => 'Address, crawler and IndexNow checks',
+			'switch' => true,
+			'files'  => array( 'site-checks' ),
+			'desc'   => 'Weekly: whether the http, www and trailing-slash forms of the site\'s addresses reach the right one in one 301, and whether robots.txt lets the search and AI crawlers in. Shown on the Dashboard. IndexNow pings are off until switched on.',
+			'fields' => array(
+				'RANKWEB_INDEXNOW' => array( 'type' => 'int', 'label' => 'Tell IndexNow about new and updated items (1 on, 0 off)', 'help' => 'Sends the address of each public item published or updated to api.indexnow.org (Bing, Yandex and others share it). A key file is served at the site root. Off by default.', 'default' => 0 ),
 			),
 		),
 		'markdown' => array(
@@ -451,7 +461,7 @@ function rankweb_seo_setting_tabs(): array {
 		),
 		'indexing'        => array(
 			'label'   => 'Indexing',
-			'modules' => array( 'canonical', 'robots', 'filtered', 'sitemap', 'redirects', 'redirect-tools', 'speed', 'social', 'health', 'video' ),
+			'modules' => array( 'canonical', 'robots', 'filtered', 'sitemap', 'redirects', 'redirect-tools', 'speed', 'social', 'health', 'site-checks', 'video' ),
 		),
 		'schema'          => array(
 			'label'   => 'Schema and FAQ',

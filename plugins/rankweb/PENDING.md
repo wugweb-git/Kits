@@ -1,5 +1,12 @@
 # RankWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026 (2.7.0, Kits repo only)
+
+Built and checked locally; not deployed anywhere. Module site-checks (canonical address check, crawler access rows, IndexNow off by default), link-audit flag `host`, sameAs list. Checks: `tests/phpunit-lite.php` (331 tests), `tests/run.php`, validators, Plugin Check 0 errors, 0 warnings.
+
+- Not exercised: the address check against a real host (wp_safe_remote_head refuses local addresses, so it says "no answer" on a local site); a real IndexNow ping and the key file on a live site; the Dashboard rows on screen.
+
+
 ## Status, 30 Nov 2026: final 2.6.0 layout (no version change)
 
 - 2.6.0 is final; the version does not change from here.

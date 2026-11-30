@@ -130,14 +130,42 @@ function insightweb_si_link_pages( array $links, bool $keep = false ): bool {
  * @param string $url Full URL.
  */
 function insightweb_si_path( string $url ): string {
-	$host = wp_parse_url( home_url(), PHP_URL_HOST );
-	$u    = wp_parse_url( $url );
-	$owned = (array) apply_filters( 'insightweb_owned_hosts', array( preg_replace( '/^www\./', '', (string) $host ) ) );
-	if ( ! empty( $u['host'] ) && ! in_array( preg_replace( '/^www\./', '', (string) $u['host'] ), $owned, true ) ) {
+	$host  = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$u     = wp_parse_url( $url );
+	$owned = array_map( 'strtolower', (array) apply_filters( 'insightweb_owned_hosts', array( preg_replace( '/^www\./', '', $host ) ) ) );
+	if ( ! empty( $u['host'] ) && ! in_array( preg_replace( '/^www\./', '', strtolower( (string) $u['host'] ) ), $owned, true ) ) {
 		return '';
 	}
 	$path = (string) ( $u['path'] ?? '/' );
-	return '' === $path ? '/' : $path;
+	return insightweb_si_path_slash( '' === $path ? '/' : $path, insightweb_si_slash_mode() );
+}
+
+/**
+ * The site's trailing slash rule: 'add' when its permalinks end in /, 'strip' when they do not, '' with plain
+ * permalinks (paths are left as they come). Filter insightweb_si_trailing_slash.
+ */
+function insightweb_si_slash_mode(): string {
+	static $mode = null;
+	if ( null === $mode ) {
+		$perma = (string) get_option( 'permalink_structure', '' );
+		$mode  = '' === $perma ? '' : ( '/' === substr( $perma, -1 ) ? 'add' : 'strip' );
+		$mode  = (string) apply_filters( 'insightweb_si_trailing_slash', $mode );
+	}
+	return $mode;
+}
+
+/**
+ * One form of a path: with or without the trailing slash, as the site's permalinks have it. The home page (/) and
+ * file addresses (/sitemap.xml, /a.pdf) are left as they are. The case of the path is kept.
+ *
+ * @param string $path Site path.
+ * @param string $mode add, strip or ''.
+ */
+function insightweb_si_path_slash( string $path, string $mode ): string {
+	if ( '/' === $path || '' === $mode || preg_match( '#\.[a-z0-9]{1,5}$#i', $path ) || false !== strpos( $path, '{' ) ) {
+		return $path;
+	}
+	return 'add' === $mode ? rtrim( $path, '/' ) . '/' : rtrim( $path, '/' );
 }
 
 /**

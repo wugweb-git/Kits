@@ -44,7 +44,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 // Scheduled events go on every uninstall, with the data kept or not: a deleted plugin must leave no event that fires into nothing.
-foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_faq_index_build', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync' ) as $rankweb_seo_hook ) {
+foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_faq_index_build', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync', 'rankweb_host_check', 'rankweb_indexnow_send' ) as $rankweb_seo_hook ) {
 	wp_clear_scheduled_hook( $rankweb_seo_hook );
 }
 wp_clear_scheduled_hook( 'rankweb_health_build', array( 'now' ) );
@@ -56,7 +56,7 @@ if ( ! get_option( 'rankweb_seo_delete_data', 0 ) ) {
 	return; // The default: keep all data (the events above are already off).
 }
 
-$rankweb_seo_options = array( 'rankweb_faq_off_types', 'rankweb_seo_keep_listings', 'rankweb_default_share_image', 'rankweb_seo_endpoints_last', 'rankweb_seo_cache_gen', 'rankweb_seo_press_kw_1103', 'rankweb_seed_redirects_version', 'rankweb_sitemap_filtered', 'rankweb_html_sitemap_page', 'rankweb_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'rankweb_link_db', 'rankweb_link_index_version', 'rankweb_link_page_version', 'rankweb_link_index_built', 'rankweb_link_audit_db', 'rankweb_silo_db', 'rankweb_link_audit_state', 'rankweb_link_audit_summary', 'rankweb_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'rankweb_seo_delete_data' );
+$rankweb_seo_options = array( 'rankweb_faq_off_types', 'rankweb_seo_keep_listings', 'rankweb_default_share_image', 'rankweb_seo_endpoints_last', 'rankweb_seo_cache_gen', 'rankweb_seo_press_kw_1103', 'rankweb_seed_redirects_version', 'rankweb_sitemap_filtered', 'rankweb_html_sitemap_page', 'rankweb_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'rankweb_link_db', 'rankweb_link_index_version', 'rankweb_link_page_version', 'rankweb_link_index_built', 'rankweb_link_audit_db', 'rankweb_silo_db', 'rankweb_link_audit_state', 'rankweb_link_audit_summary', 'rankweb_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'rankweb_host_check', 'rankweb_indexnow_key', 'rankweb_indexnow_queue', 'rankweb_indexnow_last', 'rankweb_seo_delete_data' );
 
 require_once __DIR__ . '/includes/core/uninstall-backup.php';
 $rankweb_uninst_slug = file_exists( __DIR__ . '/rankweb.php' ) ? 'rankweb' : 'rankweb-seo-extras';

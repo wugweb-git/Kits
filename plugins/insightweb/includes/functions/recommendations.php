@@ -2,7 +2,7 @@
 /**
  * Recommendations on the Overview: a short list of things worth doing, worked out from the stored Search Console rows by
  * rules, with no AI and no request. Three kinds:
- *  - striking distance: a search term that ranks just off page one (positions 8–20) and is shown often. Ordered by the
+ *  - striking distance: a search term that ranks just off page one (positions 4–20 by default, set on Settings) and is shown often. Ordered by the
  *    keyword score of includes/functions/score.php (demand, opportunity, engagement, momentum).
  *  - low click rate: a page that ranks in the top 10 but is clicked far less than that position usually is.
  *  - duplicate address: one page that Search Console reports under more than one spelling (trailing slash, capitals,
@@ -60,11 +60,13 @@ function insightweb_rec_path_key( string $path ): string {
  *
  * @param array<int,array{label:string,impr:int,clicks:int,pos:float|null,roles?:int,dismissed?:int,growth?:float|null,trends?:int|null}> $keywords Search terms, 28 days.
  * @param array<string,array{clicks:int,impr:int,pos:float|null}>                                                                          $pages    path => figures, 28 days.
- * @param array{min_impr?:int,min_page_impr?:int,limit?:int}                                                                               $opt      Thresholds.
+ * @param array{min_impr?:int,min_page_impr?:int,limit?:int,from?:int,to?:int}                                                             $opt      Thresholds.
  * @return array<int,array{id:string,type:string,title:string,detail:string,target:string,score:int,facts:string}>
  */
 function insightweb_rec_build( array $keywords, array $pages, array $opt = array() ): array {
 	$min_impr      = (int) ( $opt['min_impr'] ?? 50 );
+	$from          = (float) ( $opt['from'] ?? 8 ); // striking distance; the Overview passes the Settings range
+	$to            = (float) ( $opt['to'] ?? 20 );
 	$min_page_impr = (int) ( $opt['min_page_impr'] ?? 100 );
 	$limit         = (int) ( $opt['limit'] ?? 10 );
 	$exclude       = defined( 'INSIGHTWEB_KW_ROLE_EXCLUDE' ) ? (int) INSIGHTWEB_KW_ROLE_EXCLUDE : 128;
@@ -73,7 +75,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 	foreach ( $keywords as $k ) {
 		$pos  = isset( $k['pos'] ) && null !== $k['pos'] ? (float) $k['pos'] : null;
 		$impr = (int) ( $k['impr'] ?? 0 );
-		if ( null === $pos || $pos <= 7 || $pos > 20 || $impr < $min_impr || ! empty( $k['dismissed'] ) || ( (int) ( $k['roles'] ?? 0 ) & $exclude ) ) {
+		if ( null === $pos || $pos < $from || $pos > $to || $impr < $min_impr || ! empty( $k['dismissed'] ) || ( (int) ( $k['roles'] ?? 0 ) & $exclude ) ) {
 			continue;
 		}
 		$clicks = (int) ( $k['clicks'] ?? 0 );
@@ -165,7 +167,8 @@ function insightweb_recommendations( int $limit = 10 ): array {
 	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
 		return array();
 	}
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 > 7 AND pos28 <= 20 ORDER BY impr28 DESC LIMIT 200', insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	list( $from, $to ) = function_exists( 'insightweb_si_quick_range' ) ? insightweb_si_quick_range() : array( 8, 20 );
+	$rows              = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC LIMIT 200', insightweb_si_table( 'keywords' ), $from, $to ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$kw   = array();
 	foreach ( $rows as $r ) {
 		$kw[] = array(
@@ -178,7 +181,15 @@ function insightweb_recommendations( int $limit = 10 ): array {
 		);
 	}
 	$pages = function_exists( 'insightweb_si_page_metrics' ) ? insightweb_si_page_metrics( array(), 28 ) : array();
-	$list  = insightweb_rec_build( $kw, $pages, array( 'limit' => $limit ) );
+	$list  = insightweb_rec_build(
+		$kw,
+		$pages,
+		array(
+			'limit' => $limit,
+			'from'  => $from,
+			'to'    => $to,
+		)
+	);
 	return (array) apply_filters( 'insightweb_recommendations', $list );
 }
 

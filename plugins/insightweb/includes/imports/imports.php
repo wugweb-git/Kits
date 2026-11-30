@@ -354,6 +354,10 @@ function insightweb_si_import_read( string $kind, string $raw ): array {
 		'cols'  => array(),
 		'recs'  => array(),
 	);
+	$pre = apply_filters( 'insightweb_si_import_read_pre', null, $kind, $raw ); // a kind read by another file (ai-imports.php)
+	if ( is_array( $pre ) ) {
+		return $pre + $out;
+	}
 	$rec = fn( int $n, string $term, ?float $value, string $why, array $more = array() ) => $more + array(
 		'n'     => $n,
 		'term'  => $term,

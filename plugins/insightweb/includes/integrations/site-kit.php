@@ -50,6 +50,14 @@ function insightweb_si_with_module( string $slug, callable $callback, bool $igno
 			return new WP_Error( 'insightweb_conn_off', __( 'Reading is switched off on Settings → Connections.', 'insightweb' ) );
 		}
 	}
+	if ( in_array( $slug, array( 'search-console', 'analytics-4' ), true ) && function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( $slug ) ) {
+		try {
+			return $callback( new InsightWeb_Google_SA( $slug ) ); // the Google service account (google-sa.php), before Site Kit
+		} catch ( Throwable $e ) {
+			/* translators: %s: error message. */
+			return new WP_Error( 'insightweb_gsa', sprintf( __( 'The Google service account could not be used: %s', 'insightweb' ), wp_strip_all_tags( $e->getMessage() ) ) );
+		}
+	}
 	if ( ! class_exists( '\Google\Site_Kit\Core\Modules\Modules' ) ) {
 		return new WP_Error( 'insightweb_sitekit', __( 'Site Kit by Google is not active.', 'insightweb' ) );
 	}

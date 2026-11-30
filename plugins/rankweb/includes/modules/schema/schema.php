@@ -216,7 +216,7 @@ function rankweb_seo_rm_setting( $key ) {
  * @return array
  */
 function rankweb_publisher_profiles() {
-	$list = array_merge( array( (string) rankweb_seo_rm_setting( 'social_url_facebook' ) ), preg_split( '/\s+/', (string) rankweb_seo_rm_setting( 'social_additional_profiles' ) ) );
+	$list = array_merge( array( (string) rankweb_seo_rm_setting( 'social_url_facebook' ) ), preg_split( '/\s+/', (string) rankweb_seo_rm_setting( 'social_additional_profiles' ) ), defined( 'RANKWEB_SAME_AS' ) ? array_map( 'strval', (array) RANKWEB_SAME_AS ) : array() ); // Rank Math's profiles, then RankWeb's own list
 	$list = array_values( array_unique( array_filter( array_map( 'trim', $list ), fn( $u ) => (bool) wp_http_validate_url( $u ) ) ) );
 	return $list ? $list : (array) rankweb_site_default( 'same_as', array() ); // the site's profiles, set in Rank Math or RankWeb; none by default
 }

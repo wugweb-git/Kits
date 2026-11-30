@@ -50,16 +50,19 @@ function insightweb_si_overview_boxes(): array {
 	// A setup step first, only while it is not done (the Google Alerts feeds are not set).
 	$setup = function_exists( 'insightweb_si_alerts_feeds' ) && ! insightweb_si_alerts_feeds() ? array( 'setup' => array( __( 'Setup step', 'insightweb' ), 'insightweb_si_box_setup' ) ) : array();
 	$camp  = insightweb_si_campaign_events();
+	$qr    = function_exists( 'insightweb_si_quick_range' ) ? insightweb_si_quick_range() : array( 4, 20 );
 	// Owner, 29 Nov 2026: the old Overview was better. Priorities, Quick wins, Movers, Brand, Content gaps and the setup step are
 	// back; Crawler access and Bing crawl stay on the Server tab, with a counter on the Overview.
 	$boxes = array( 'jobs' => array( __( 'Daily jobs', 'insightweb' ), 'insightweb_si_box_jobs' ) ) + $setup + array(
+		'notes'       => array( __( 'Site notes', 'insightweb' ), 'insightweb_si_box_notes' ),
 		'priorities'  => array( __( 'Priorities', 'insightweb' ), 'insightweb_si_box_priorities' ),
-		/* translators: %d: minimum impressions. */
-		'quick'       => array( sprintf( __( 'Quick wins (position 8–20, at least %d impressions)', 'insightweb' ), INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_si_box_quick' ),
+		/* translators: 1: first position, 2: last position, 3: minimum impressions. */
+		'quick'       => array( sprintf( __( 'Quick wins (position %1$d–%2$d, at least %3$d impressions)', 'insightweb' ), $qr[0], $qr[1], INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_si_box_quick' ),
 		'rising-week' => array( __( 'Rising this week', 'insightweb' ), 'insightweb_si_box_rising_week' ),
 		'movers'      => array( __( 'Movers (28 days against the 28 before)', 'insightweb' ), 'insightweb_si_box_movers' ),
 		'brand'       => array( __( 'Brand', 'insightweb' ), 'insightweb_si_box_brand' ),
 		'ai'          => array( __( 'AI referrals (GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_ai' ),
+		'ai-cited'    => array( __( 'AI citations and prompts (imported)', 'insightweb' ), 'insightweb_si_box_ai_visibility' ),
 		'referrers'   => array( __( 'Top referrers (GA4)', 'insightweb' ), 'insightweb_si_box_referrers' ),
 		'campaigns'   => array( (string) ( $camp['title'] ?? '' ), 'insightweb_si_box_campaigns' ),
 		'nf'          => array( __( 'Not found (404s, GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_nf' ),
@@ -522,15 +525,25 @@ function insightweb_si_prio_all_line(): string {
 
 /** Overview box: quick wins. */
 function insightweb_si_box_quick(): void {
+	$rows  = insightweb_si_rows( insightweb_si_view_sql( 'quick' ) . ' AND ' . insightweb_si_entity_sql(), 'impr28 DESC' ); // The same rows as the Quick wins view.
+	$curve = insightweb_si_ctr_curve();
+	foreach ( $rows as $r ) {
+		$impr   = (int) $r->impr28;
+		$r->ctr = $impr ? number_format_i18n( 100 * (int) $r->clicks28 / $impr, 1 ) . '%' . ( insightweb_si_ctr_low( null === $r->pos28 ? null : (float) $r->pos28, (int) $r->clicks28, $impr, $curve ) ? ' · ' . __( 'low for this position', 'insightweb' ) : '' ) : '';
+	}
 	insightweb_si_mini_table(
-		insightweb_si_rows( insightweb_si_view_sql( 'quick' ) . ' AND ' . insightweb_si_entity_sql(), 'impr28 DESC' ), // The same rows as the Quick wins view.
+		$rows,
 		array(
 			'pos28'  => __( 'Position', 'insightweb' ),
 			'impr28' => __( 'Impressions', 'insightweb' ),
+			'ctr'    => __( 'Click rate', 'insightweb' ),
 			'page'   => __( 'Page', 'insightweb' ),
 			'action' => __( 'Suggested action', 'insightweb' ),
 		)
 	);
+	if ( $curve ) {
+		echo '<p class="description">' . esc_html__( '"Low for this position": clicked less than half as often as this site\'s own search terms at the same position (the median over 28 days).', 'insightweb' ) . '</p>';
+	}
 }
 
 /** Overview box: biggest position changes. */

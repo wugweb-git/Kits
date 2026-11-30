@@ -35,6 +35,10 @@ function insightweb_si_import_detect( string $raw ): array {
 		);
 	}
 	list( $head, $rows ) = insightweb_si_parse_table( $raw );
+	$pre                 = $head ? apply_filters( 'insightweb_si_import_detect_pre', null, $head ) : null; // a kind another file recognises first (ai-imports.php)
+	if ( is_array( $pre ) ) {
+		return $pre;
+	}
 	$has                 = function ( array $names ) use ( $head ): bool {
 		foreach ( $names as $n ) {
 			foreach ( $head as $h ) {
@@ -196,13 +200,14 @@ function insightweb_si_import_preview( string $kind, string $raw, ?array $map = 
 	if ( '' !== $read['error'] ) {
 		return $out;
 	}
-	$map   = null === $map ? ( 'gov' === $kind ? array() : insightweb_si_kw_map() ) : $map;
+	$plain = in_array( $kind, (array) apply_filters( 'insightweb_si_import_plain_kinds', array( 'gov' ) ), true ); // figures, not keywords
+	$map   = null === $map ? ( $plain ? array() : insightweb_si_kw_map() ) : $map;
 	$tools = function_exists( 'insightweb_si_tools' ) ? insightweb_si_tools() : array();
 	if ( isset( $tools[ $kind ] ) ) {
 		$out['fresh_to'] = __( 'go to Rising (they are not keywords yet)', 'insightweb' );
 	} elseif ( 'openseo_serp' === $kind ) {
 		$out['fresh_to'] = __( 'are skipped (only your own keywords are stored)', 'insightweb' );
-	} elseif ( 'gov' === $kind ) {
+	} elseif ( $plain ) {
 		$out['fresh_to'] = '';
 	} else {
 		$out['fresh_to'] = __( 'are added as keywords', 'insightweb' );
@@ -224,8 +229,8 @@ function insightweb_si_import_preview( string $kind, string $raw, ?array $map = 
 		}
 		$norm  = insightweb_si_norm( $r['term'] );
 		$known = isset( $map[ $norm ] );
-		if ( 'gov' === $kind ) {
-			$status = __( 'figure', 'insightweb' );
+		if ( $plain ) {
+			$status = 'gov' === $kind ? __( 'figure', 'insightweb' ) : (string) ( $r['extra']['engine'] ?? __( 'row', 'insightweb' ) );
 			++$out['known'];
 		} elseif ( $known ) {
 			$status = 'keywords' === $kind ? __( 'already a keyword', 'insightweb' ) : __( 'your keyword', 'insightweb' );

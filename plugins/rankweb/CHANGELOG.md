@@ -2,6 +2,15 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## 2.7.0 (30 Nov 2026)
+
+- Module `site-checks` (`includes/modules/site-checks/`, switchable, Settings → Indexing). Pure class `RankWeb_Site_Checks` (tests: `tests/SiteChecksTest.php`): address variants and verdicts, `off_form()`, `robots_allows()`, the IndexNow body.
+- Canonical address check: HEAD with `redirection => 0`, up to three hops by hand; weekly job `rankweb_host_check` and `admin_post_rankweb_host_check`; result in option `rankweb_host_check`. Rows under "Search files and page head".
+- Crawler access rows: robots.txt as served (the file, or WordPress's filtered output) for Googlebot, Bingbot and `RankWeb_Site_Tags::KNOWN_AI`; `RANKWEB_BLOCK_CRAWLERS` blocks marked as chosen; InsightWeb's `insightweb_si_crawl_last( INSIGHTWEB_SI_CRAWL_IN )` when present.
+- IndexNow: `RANKWEB_INDEXNOW` (0), key in `rankweb_indexnow_key`, served at `/<key>.txt`; queue `rankweb_indexnow_queue`, one-off `rankweb_indexnow_send` two minutes after a publish or update; last answer in `rankweb_indexnow_last`. Not exercised: a real ping.
+- Link audit flag `host`. Schema field `RANKWEB_SAME_AS`, merged into `rankweb_publisher_profiles()`.
+- Uninstall and deactivation clear the new jobs and options.
+
 ## 2.6.0 (29 Nov 2026)
 
 - Code layout (30 Nov 2026, no version change) follows the WordPress plugin handbook. `includes/core/` (caps, text, modules, uninstall-backup), `includes/settings/`, `includes/models/`, `includes/functions/helpers.php`, `includes/rest/` (routes, dashboard-counts), `includes/cron/health-watchdog.php`, `includes/compat/`, `includes/integrations/` (Rank Math, import columns), and one folder per module under `includes/modules/<module>/` holding its WordPress code and its classes. `admin/` has the global parts at its root (`menu.php`, `header.php`, `tab-nav.php`, `assets.php`, `plugin-links.php`, `help-tab.php`), then `pages/`, `dashboard/`, `settings-ui/`, `views/` and `tables/`. `public/front.php`. Scripts and styles are in `assets/admin/` and `assets/public/`. `src/`, `build/` and `blocks/` stay at the root. Files are named for their role (no plugin prefix; class files keep `class-rankweb-`). The loader in `rankweb.php` maps each module slug to its file. No function, option, hook, table, REST route or module slug changed.

@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, faq, breadcrumbs
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -71,9 +71,10 @@ RankWeb contacts these third-party services, only when the matching feature is u
 * Import schema from a URL — when an editor uses "Import from a URL" in the Custom schema box, RankWeb fetches that editor-supplied URL to read its JSON-LD. No request is made unless the editor enters a URL and clicks Import.
 
 * Google Fonts, local copy (off until switched on: RankWeb → Settings → Page speed, "Serve Google Fonts from this site") — when a page links a Google Fonts stylesheet, the server downloads that stylesheet from https://fonts.googleapis.com and its font files from https://fonts.gstatic.com once, and saves them in wp-content/uploads/rankweb-fonts/. The request carries the stylesheet address and the server's IP address; no visitor data is sent. https://policies.google.com/terms , https://policies.google.com/privacy . With the option off, RankWeb makes no request to these hosts. (The separate "show text at once" option only adds display=swap to a Google Fonts address in the page; visitors' browsers then load the font from Google exactly as the theme already asked.)
+* IndexNow (off until switched on: RankWeb → Settings → Indexing) — when a public item is published or updated, its address, this site's host and its IndexNow key are sent to https://api.indexnow.org/indexnow, which shares them with the search engines that take part in IndexNow (Bing, Yandex and others). Terms: https://www.indexnow.org/terms . Privacy: https://privacy.microsoft.com/privacystatement .
 * Video thumbnails — a YouTube video's structured data names its thumbnail on https://i.ytimg.com. The server does not fetch it; it is only written into the page's JSON-LD and the video sitemap.
 
-RankWeb's link audit, content analysis, sitemap check and llms.txt check request URLs on your own site only. No other host is contacted by the plugin code. The scripts and styles it loads in the admin are in the plugin folder.
+RankWeb's link audit, content analysis, sitemap check, llms.txt check and address check request URLs on your own site only (the address check also asks the http and www forms of the site's own host). No other host is contacted by the plugin code. The scripts and styles it loads in the admin are in the plugin folder.
 * **More from Kits install (direct build only, only when you click Install):** the "More from Kits" page makes no request when it is viewed. When an administrator clicks Install, WordPress fetches the Wugweb registry (`https://wugweb-git.github.io/Kits/registry/index.json`, GitHub Pages) and then downloads that plugin's zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/`), checked against the registry's SHA-256 before it installs. No site data is sent. This page is not in the WordPress.org build. Turn the Install button off with `define( 'KITS_NO_PLUGIN_INSTALLS', true );`. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
 
 == Uninstall ==
@@ -95,6 +96,13 @@ Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Mo
 Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
 
 == Changelog ==
+
+= 2.7.0 =
+* Canonical address check on the Dashboard: the http, www and trailing-slash forms of the home page and one page should each reach the right address in one 301. Weekly, or Check addresses now.
+* Crawler access on the Dashboard: whether robots.txt lets the search and AI crawlers in, with RankWeb's own "kept out" choices marked. With InsightWeb active, its last crawler-access result too.
+* IndexNow (off by default): a key file at the site root and a ping when a public item is published or updated.
+* Link audit: a link to another form of an address (http, www or the trailing slash) is a finding.
+* Schema: the organisation's own profiles (sameAs) can be listed in RankWeb, added to Rank Math's.
 
 = 2.6.0 =
 * Code layout follows the WordPress plugin handbook: includes/ (core, settings, models, functions, rest, cron, compat, integrations, and one folder per module under includes/modules/), admin/ (menu, header, tab bar, assets and plugin links at its root; pages, dashboard, settings-ui, views and tables below), public/, and assets/admin and assets/public. Files are named for their role. No function, option, hook, table, REST route or module slug changed.

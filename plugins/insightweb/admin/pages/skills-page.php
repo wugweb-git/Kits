@@ -208,7 +208,7 @@ function insightweb_skills_builtin(): array {
 			'id'     => 'recommendations',
 			'group'  => 'calculate',
 			'name'   => __( 'Recommendations', 'insightweb' ),
-			'what'   => __( 'Applies three rules to the stored figures: a search term at positions 8 to 20 with enough impressions (ordered by the keyword score); a page in the top 10 whose click rate is less than half of what that position usually gets; and one page that Search Console counts under more than one address (slash, capitals, index file). It lists the best ten.', 'insightweb' ),
+			'what'   => __( 'Applies three rules to the stored figures: a search term in striking distance (positions 4 to 20 unless Settings say otherwise) with enough impressions (ordered by the keyword score); a page in the top 10 whose click rate is less than half of what that position usually gets; and one page that Search Console counts under more than one address (slash, capitals, index file). It lists the best ten.', 'insightweb' ),
 			'why'    => __( 'Turns the numbers into a short list of things to do this week.', 'insightweb' ),
 			'when'   => __( 'When the Overview is opened.', 'insightweb' ),
 			'reads'  => __( 'The keyword table and the daily page rows.', 'insightweb' ),

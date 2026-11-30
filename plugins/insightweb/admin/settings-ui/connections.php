@@ -561,6 +561,9 @@ function insightweb_conn_check( array $entry ) {
 	$providers = insightweb_connection_providers();
 	$provider  = $providers[ $entry['provider'] ] ?? array();
 	if ( 'sitekit' === $entry['provider'] ) {
+		if ( $entry['module'] && function_exists( 'insightweb_gsa_active' ) && insightweb_gsa_active( (string) $entry['module'] ) ) {
+			return insightweb_gsa_test(); // read through the Google service account (google-sa.php), not Site Kit
+		}
 		if ( 'active' !== insightweb_conn_plugin_state( $provider, 'sitekit' ) ) {
 			return new WP_Error( 'insightweb_check', __( 'Site Kit is not active.', 'insightweb' ) );
 		}

@@ -176,12 +176,91 @@ function insightweb_si_view_count( string $view, ?array $movers = null ): int {
  * @param int        $impr Impressions, 28 days.
  */
 function insightweb_si_quick_win( ?float $pos, int $impr ): bool {
-	return null !== $pos && $pos >= 8 && $pos <= 20 && $impr >= INSIGHTWEB_SI_QUICK_MIN;
+	list( $from, $to ) = insightweb_si_quick_range();
+	return null !== $pos && $pos >= $from && $pos <= $to && $impr >= INSIGHTWEB_SI_QUICK_MIN;
+}
+
+/**
+ * The striking-distance positions: from and to (Settings, default 4 to 20). A from above to is read the other way round.
+ *
+ * @return array{0: int, 1: int}
+ */
+function insightweb_si_quick_range(): array {
+	$from = max( 1, (int) ( defined( 'INSIGHTWEB_SI_QUICK_FROM' ) ? INSIGHTWEB_SI_QUICK_FROM : 4 ) );
+	$to   = max( 1, (int) ( defined( 'INSIGHTWEB_SI_QUICK_TO' ) ? INSIGHTWEB_SI_QUICK_TO : 20 ) );
+	return $from <= $to ? array( $from, $to ) : array( $to, $from );
+}
+
+/**
+ * Whether a position stands on too few impressions to mean much (under the quick-win floor), such as position 1.0
+ * from three impressions.
+ *
+ * @param int $impr Impressions, 28 days.
+ */
+function insightweb_si_thin( int $impr ): bool {
+	return $impr > 0 && $impr < (int) INSIGHTWEB_SI_QUICK_MIN;
+}
+
+/**
+ * This site's own typical click rate by rounded position (1 to 20): the median of its search terms with at least the
+ * quick-win impressions over 28 days, for positions with at least 5 such terms. Kept for a day.
+ *
+ * @param array|null $rows For tests: rows of [pos, clicks, impr]; null reads the keyword table.
+ * @return array<int, float> position => click rate.
+ */
+function insightweb_si_ctr_curve( ?array $rows = null ): array {
+	global $wpdb;
+	if ( null === $rows ) {
+		$kept = get_transient( 'insightweb_si_ctr_curve' );
+		if ( is_array( $kept ) ) {
+			return $kept;
+		}
+		$rows = insightweb_si_ready() ? array_map( fn( $r ) => array( (float) $r[0], (int) $r[1], (int) $r[2] ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT pos28, clicks28, impr28 FROM %i WHERE pos28 IS NOT NULL AND pos28 <= 20.5 AND impr28 >= %d', insightweb_si_table( 'keywords' ), (int) INSIGHTWEB_SI_QUICK_MIN ), ARRAY_N ) ) : array(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$save = true;
+	}
+	$by = array();
+	foreach ( $rows as $r ) {
+		$b = (int) round( (float) $r[0] );
+		if ( $b >= 1 && $b <= 20 && (int) $r[2] > 0 ) {
+			$by[ $b ][] = (int) $r[1] / (int) $r[2];
+		}
+	}
+	$out = array();
+	foreach ( $by as $b => $list ) {
+		if ( count( $list ) < 5 ) {
+			continue;
+		}
+		sort( $list );
+		$n         = count( $list );
+		$out[ $b ] = $n % 2 ? $list[ intdiv( $n, 2 ) ] : ( $list[ $n / 2 - 1 ] + $list[ $n / 2 ] ) / 2;
+	}
+	ksort( $out );
+	if ( ! empty( $save ) ) {
+		set_transient( 'insightweb_si_ctr_curve', $out, DAY_IN_SECONDS );
+	}
+	return $out;
+}
+
+/**
+ * Whether a search term is clicked far less than this site's own terms at that position: under half the median.
+ * False when the site has too few terms at that position to say.
+ *
+ * @param float|null $pos    Position.
+ * @param int        $clicks Clicks.
+ * @param int        $impr   Impressions.
+ * @param array      $curve  insightweb_si_ctr_curve().
+ */
+function insightweb_si_ctr_low( ?float $pos, int $clicks, int $impr, array $curve ): bool {
+	$b = null === $pos ? 0 : (int) round( $pos );
+	if ( $impr < (int) INSIGHTWEB_SI_QUICK_MIN || ! isset( $curve[ $b ] ) || $curve[ $b ] <= 0 ) {
+		return false;
+	}
+	return $clicks / $impr < $curve[ $b ] / 2;
 }
 
 /** SQL condition of a quick win: the stored flag (keyword table version 3), else the same rule on the stored figures. */
 function insightweb_si_quick_sql(): string {
-	return function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready() ? 'quick_win = 1' : 'pos28 BETWEEN 8 AND 20 AND impr28 >= ' . (int) INSIGHTWEB_SI_QUICK_MIN;
+	return function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready() ? 'quick_win = 1' : 'pos28 BETWEEN ' . (int) insightweb_si_quick_range()[0] . ' AND ' . (int) insightweb_si_quick_range()[1] . ' AND impr28 >= ' . (int) INSIGHTWEB_SI_QUICK_MIN;
 }
 
 /**

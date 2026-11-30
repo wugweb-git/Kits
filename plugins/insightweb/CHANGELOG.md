@@ -2,6 +2,14 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## 1.6.0 (30 Nov 2026)
+
+- Google service account (`includes/integrations/google-sa.php`): an RS256 JWT signed with `openssl_sign()`, exchanged at oauth2.googleapis.com with read-only scopes, token cached 50 minutes. The key is sealed with sodium (key from `wp_salt( 'auth' )`, option not autoloaded) or read from `INSIGHTWEB_GOOGLE_SA_FILE`. An adapter answers Site Kit's `get_data( 'searchanalytics' | 'report' )`, so every reader works unchanged; URL Inspection, Discover and News go through it too. Site Kit stays the fallback. Tests: `tests/google-sa-test.php`. Not exercised: a real Google project.
+- One form per page: `insightweb_si_path()` lowercases the host and follows the permalink slash rule (filter `insightweb_si_trailing_slash`); file addresses and patterns are left alone. Job `insightweb_path_merge` merges stored Search Console rows of one page (clicks and impressions summed, position weighted by impressions). Tests: `tests/path-form-test.php`.
+- Imports `ai_citations` and `prompt_panel` (`includes/imports/ai-imports.php`), any source by column names (filter `insightweb_si_ai_import_aliases`); new Import hooks `insightweb_si_import_read_pre`, `insightweb_si_import_plain_kinds`, `insightweb_si_import_detect_pre`. Overview box "AI citations". Tests: `tests/ai-imports-test.php`. Not exercised: real Bing AI Performance and Search Console Generative AI files.
+- Striking distance: `INSIGHTWEB_SI_QUICK_FROM` (4) and `INSIGHTWEB_SI_QUICK_TO` (20); "too few impressions" under `INSIGHTWEB_SI_QUICK_MIN`; click rate under half the site's own median at that position (`insightweb_si_ctr_curve()`).
+- Site notes (`includes/functions/site-notes.php`): stored in obs (src note), dashed markers on the Overview chart.
+
 ## 1.5.0 (29 Nov 2026)
 
 - Licence is now GPL-3.0-or-later (`https://www.gnu.org/licenses/gpl-3.0.html`) in the plugin header, `readme.txt` and `composer.json`; copyright "Copyright (C) 2020-2026, Wugweb | Digital Experience Agency". The bundled PDF.js (Apache 2.0) and the Lucide-based icons (ISC) are GPLv3-compatible.

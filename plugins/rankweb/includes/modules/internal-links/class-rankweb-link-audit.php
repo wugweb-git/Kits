@@ -9,7 +9,7 @@
  * - clicks from the home page: a breadth-first search that starts at the items the home page and the menus link to
  *   (one click) and follows the links between items;
  * - orphan (nothing links in), too deep (more clicks than the limit, or no way to reach it), too many links out;
- * - links out that are broken, go through a redirect, are nofollow, point to an item whose canonical points elsewhere,
+ * - links out that are broken, go through a redirect, are nofollow, point to an item whose canonical points elsewhere, use another form of a page's address (http, www, slash),
  *   point to an address on the "do not link" list (thank-you and download pages), or leave a silo for another silo's
  *   supporting item.
  *
@@ -26,7 +26,7 @@ require_once __DIR__ . '/class-rankweb-silo.php';
 final class RankWeb_Link_Audit {
 
 	/** The findings, in the order they are listed. */
-	const FLAGS = array( 'orphan', 'deep', 'too_many', 'broken', 'redirect', 'nofollow', 'canonical', 'avoided', 'silo' );
+	const FLAGS = array( 'orphan', 'deep', 'too_many', 'broken', 'redirect', 'nofollow', 'canonical', 'host', 'avoided', 'silo' );
 
 	/** Most addresses kept as the detail of one finding. */
 	const DETAIL_MAX = 5;
@@ -92,6 +92,9 @@ final class RankWeb_Link_Audit {
 			}
 			if ( $tgt > 0 && '' !== (string) ( $items[ $tgt ]['canonical'] ?? '' ) ) {
 				self::note( $res, $detail, $src, 'canonical', $url );
+			}
+			if ( ! empty( $e['host'] ) ) {
+				self::note( $res, $detail, $src, 'host', $url ); // http, the www twin or the other trailing-slash form
 			}
 			if ( $tgt > 0 && $opt['silo'] && ! RankWeb_Silo::may_link( (array) $opt['silo'], $src, $tgt ) ) {
 				self::note( $res, $detail, $src, 'silo', $url );

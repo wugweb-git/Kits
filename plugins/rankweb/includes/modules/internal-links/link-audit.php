@@ -29,6 +29,7 @@ require_once __DIR__ . '/../../rankweb-icons.php';
 require_once __DIR__ . '/../../../admin/views/components.php';
 
 require_once __DIR__ . '/class-rankweb-link-audit.php';
+require_once __DIR__ . '/../site-checks/class-rankweb-site-checks.php'; // the address-form check, also when the site-checks module is off
 require_once __DIR__ . '/../../../admin/tables/admin-table.php';
 
 const RANKWEB_LINK_AUDIT_JOB     = 'rankweb_link_audit';
@@ -77,6 +78,7 @@ function rankweb_link_audit_labels(): array {
 		'redirect'  => __( 'Link through a redirect', 'rankweb' ),
 		'nofollow'  => __( 'Internal link set to nofollow', 'rankweb' ),
 		'canonical' => __( 'Link to an item whose canonical is elsewhere', 'rankweb' ),
+		'host'      => __( 'Link to another form of the address (http, www or the trailing slash)', 'rankweb' ),
 		'avoided'   => __( 'Link to a page on the do-not-link list', 'rankweb' ),
 		'silo'      => __( 'Link into another silo\'s supporting item', 'rankweb' ),
 	);
@@ -353,6 +355,7 @@ function rankweb_link_audit_analyse( array $ids, int $started ): void {
 		);
 	}
 	$checks = (array) get_option( RANKWEB_LINK_AUDIT_CHECKS, array() );
+	$slash  = RankWeb_Site_Checks::slash_mode( (string) get_option( 'permalink_structure' ) );
 	$edges  = array();
 	$rows   = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT source_id, target_id, url, rel FROM %i', rankweb_link_table( 'links' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- RankWeb's own table, once per audit.
 	foreach ( $rows as $r ) {
@@ -375,6 +378,7 @@ function rankweb_link_audit_analyse( array $ids, int $started ): void {
 			'url'    => $url,
 			'rel'    => (string) $r['rel'],
 			'status' => $status,
+			'host'   => RankWeb_Site_Checks::off_form( $url, home_url( '/' ), $slash ),
 		);
 	}
 	// Silo links are shown on the page, not saved in the content: they count as links here.

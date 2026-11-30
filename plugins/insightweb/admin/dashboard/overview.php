@@ -101,12 +101,25 @@ function insightweb_overview_native_top( array $p ): void {
 	}
 	$points = array();
 	foreach ( (array) $series[ $metric ] as $c ) {
-		$points[] = array( 'label' => (string) $c['label'], 'value' => (float) $c['value'] );
+		$points[] = array(
+			'label' => (string) $c['label'],
+			'value' => (float) $c['value'],
+			'd'     => (string) ( $c['d'] ?? '' ),
+		);
 	}
+	$days  = array_filter( array_column( $points, 'd' ) );
+	$notes = $days && function_exists( 'insightweb_si_site_notes' ) ? insightweb_si_site_notes( (string) min( $days ), (string) max( $days ) ) : array();
 	echo '<div class="postbox"><div class="postbox-header">' . insightweb_h( 2, $names[ $metric ], 'bar-chart' ) . '</div><div class="inside">' . $chips; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo count( $points ) > 1
-		? insightweb_chart( $points, $names[ $metric ], 'pos' === $metric ? 'line' : 'bar' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		? insightweb_chart( $points, $names[ $metric ], 'pos' === $metric ? 'line' : 'bar', 1, insightweb_si_site_notes_by_day( $notes ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		: insightweb_state( 'empty', __( 'Not enough days yet', 'insightweb' ), __( 'The chart draws once two days of Search Console figures are stored.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	if ( $notes ) {
+		$items = array();
+		foreach ( array_reverse( $notes ) as $nt ) {
+			$items[] = '<li><strong>' . esc_html( wp_date( 'j M', strtotime( $nt['d'] . ' 12:00:00' ) ) ) . '</strong> ' . esc_html( $nt['txt'] ) . '</li>';
+		}
+		echo '<ul class="insightweb-legend">' . implode( '', $items ) . '</ul>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	}
 	echo '</div></div>';
 	$pages = array();
 	foreach ( (array) $r['topPages'] as $x ) {
