@@ -107,3 +107,14 @@ Built with `tools/build/build-dist.py --track commercial` at `b7f64e3`, unpacked
 | test.wugweb.com | RankWeb | 2.6.0 (new layout) | 2.6.0 (old layout) | active; Dashboard and every RankWeb screen linked from the menu return 200 with no PHP error text; 22 of 22 modules on |
 
 Checked: 32 admin addresses fetched in the owner's signed-in Chrome (both plugins' screens, Dashboard, new post, Plugins) and a screenshot of the RankWeb Dashboard. Not checked: forms or settings saves. Site Kit on this site still answers "you haven't granted all permissions requested during setup" for Search Console, GA4 and PageSpeed; that needs a new Google sign-in in Site Kit. No other site was touched.
+
+### 30 Nov 2026: InsightWeb 1.6.0 and RankWeb 2.7.0 on test.wugweb.com, over SSH
+
+Built with `tools/build/build-dist.py --track commercial` at `16c6c05`, unpacked locally and copied with `rsync -a --delete` over SSH (Hostinger, port 65002) into `domains/test.wugweb.com/public_html/wp-content/plugins/{insightweb,rankweb}`. Backups first: `~/aw-backups/20261130-130916-testwugweb-{insightweb,rankweb}.tgz`. A checksum dry run after the copy shows 0 differences for both.
+
+| Site | Plugin | Version | Was | Result |
+| --- | --- | --- | --- | --- |
+| test.wugweb.com | InsightWeb | 1.6.0 | 1.5.0 | active; Overview loads with the Site notes and AI citations boxes and "Quick wins (position 4–20)" |
+| test.wugweb.com | RankWeb | 2.7.0 | 2.6.0 | active; Dashboard shows the new rows: Canonical address OK (all 7 other addresses reach the right one), Crawlers in robots.txt OK, InsightWeb crawler check not run yet, IndexNow off; 23 of 23 modules on |
+
+Checked: the host check run once from the server with `wp eval`; both screens opened in the owner's signed-in Chrome. Not checked: the service account (no key saved), the AI imports with real files, IndexNow on, settings saves. No other site was touched.
