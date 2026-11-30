@@ -348,7 +348,7 @@ $rest_checkers = array(
 		'cap'  => 'manage_planweb',
 	),
 	'sourceweb'    => array(
-		'file' => '/plugins/sourceweb/includes/rest/sourceweb-rest.php',
+		'file' => '/plugins/sourceweb/includes/rest/routes.php',
 		'func' => 'sourceweb_rest_can',
 		'cap'  => 'manage_sourceweb',
 	),

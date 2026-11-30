@@ -65,3 +65,89 @@ function sourceweb_source_types_clean( array $types ): array {
 	}
 	return $out;
 }
+
+/**
+ * Item types: what a source's items are and where they land. The site keeps its own list (Sources → Types); these are
+ * the starting list. A type lands in a content type by its role on this site (post-type-roles.php) or by name.
+ * `log` is the tab its changes were logged under before 24 Oct 2026 (feeds, library, opportunities).
+ */
+const SOURCEWEB_ITEM_KINDS = array(
+	array( 'id' => 'news', 'label' => 'News', 'role' => 'news', 'log' => 'feeds' ),
+	array( 'id' => 'legal', 'label' => 'Legal', 'role' => 'library', 'log' => 'library' ),
+	array( 'id' => 'research', 'label' => 'Research', 'post_type' => 'post', 'log' => 'feeds' ),
+	array( 'id' => 'opportunity', 'label' => 'Opportunity', 'role' => 'opportunity', 'log' => 'opportunities' ),
+	array( 'id' => 'listing', 'label' => 'Listing', 'role' => 'listing', 'log' => 'feeds' ),
+);
+
+/**
+ * One item type, tidied, or null when it cannot be one (no id, or neither a role nor a content type).
+ *
+ * @param array $k id, label, role or post_type, log.
+ * @return array{id:string,label:string,role:string,post_type:string,log:string}|null
+ */
+function sourceweb_item_kind_clean( array $k ): ?array {
+	$key  = static fn( $v ) => strtolower( (string) preg_replace( '/[^a-z0-9_-]/i', '', (string) $v ) );
+	$id   = $key( $k['id'] ?? '' );
+	$role = $key( $k['role'] ?? '' );
+	$type = substr( $key( $k['post_type'] ?? '' ), 0, 20 );
+	if ( '' === $id || ( '' === $role && '' === $type ) ) {
+		return null;
+	}
+	$label = trim( (string) ( $k['label'] ?? '' ) );
+	$log   = $key( $k['log'] ?? '' );
+	return array(
+		'id'        => $id,
+		'label'     => '' !== $label ? $label : $id,
+		'role'      => '' !== $type ? '' : $role,
+		'post_type' => $type,
+		'log'       => '' !== $log ? $log : 'feeds',
+	);
+}
+
+/**
+ * A list of item types, tidied: bad ones dropped, a later one with the same id replaces an earlier one.
+ *
+ * @param array $kinds Raw types.
+ * @return array<string, array> id => type.
+ */
+function sourceweb_item_kinds_clean( array $kinds ): array {
+	$out = array();
+	foreach ( $kinds as $k ) {
+		$c = is_array( $k ) ? sourceweb_item_kind_clean( $k ) : null;
+		if ( $c ) {
+			$out[ $c['id'] ] = $c;
+		}
+	}
+	return $out;
+}
+
+/**
+ * One coverage watch, tidied, or null without a name: what the workers look for in the news and on the web, how
+ * often, and the item type the finds become. The site names it (press, mentions of a product, a campaign, anything).
+ *
+ * @param array $w id, name, enabled, every_days (1 to 60, default 7), queries (list or text, one per line), type.
+ * @return array{id:string,name:string,enabled:bool,every_days:int,queries:string[],type:string}|null
+ */
+function sourceweb_coverage_clean( array $w ): ?array {
+	$name = trim( (string) ( $w['name'] ?? '' ) );
+	$id   = strtolower( (string) preg_replace( '/[^a-z0-9_-]/i', '', (string) ( $w['id'] ?? '' ) ) );
+	if ( '' === $name && '' === $id ) {
+		return null;
+	}
+	if ( '' === $id ) {
+		$id = trim( strtolower( (string) preg_replace( '/[^a-z0-9]+/i', '-', $name ) ), '-' );
+		$id = '' !== $id ? $id : 'coverage-' . substr( md5( $name ), 0, 6 );
+	}
+	$q    = $w['queries'] ?? array();
+	$q    = is_array( $q ) ? $q : preg_split( '/\R/', (string) $q );
+	$q    = array_values( array_unique( array_filter( array_map( static fn( $s ) => trim( (string) $s ), (array) $q ), 'strlen' ) ) );
+	$days = (int) ( $w['every_days'] ?? 7 );
+	return array(
+		'id'         => $id,
+		'name'       => '' !== $name ? $name : $id,
+		'enabled'    => ! empty( $w['enabled'] ),
+		'every_days' => $days >= 1 && $days <= 60 ? $days : 7,
+		'queries'    => $q,
+		'type'       => strtolower( (string) preg_replace( '/[^a-z0-9_-]/i', '', (string) ( $w['type'] ?? '' ) ) ),
+	);
+}

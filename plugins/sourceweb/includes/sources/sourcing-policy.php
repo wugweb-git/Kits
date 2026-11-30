@@ -293,10 +293,10 @@ function sourceweb_sourcing_policy_payload() {
 	return sourceweb_retire_policy( $data );
 }
 
-/* ---------- WP Admin: the Sourcing page (admin-menu.php); its screens are drawn by sourceweb-ui.php ---------- */
+/* ---------- WP Admin: the Sourcing page (overview.php); its screens are drawn by main-page.php ---------- */
 
 /**
- * A Sources list action on some hosts (the Sources screen, sourceweb-rest-pages.php): allow, neutral or block (publishers
+ * A Sources list action on some hosts (the Sources screen, pages.php): allow, neutral or block (publishers
  * and relay-only sites), press_add / press_remove (before phase 2), relay_on / relay_off (from phase 1), delete (a
  * source with nothing attached). Logged as each was before. The caller writes the records.
  *
@@ -489,7 +489,7 @@ function sourceweb_sourcing_change_rows(): array {
 	return $rows;
 }
 
-/** The Sourcing page: each tab is a screen drawn by sourceweb-ui.php. */
+/** The Sourcing page: each tab is a screen drawn by main-page.php. */
 function sourceweb_sourcing_page() {
 	if ( ! current_user_can( SOURCEWEB_SRC_CAP ) ) {
 		return;

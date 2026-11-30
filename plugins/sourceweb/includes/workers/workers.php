@@ -2,7 +2,7 @@
 /**
  * Sourcing → Workers (owner, 24 Oct 2026): every workflow of the workers repository, its last run, counts,
  * problems and Run now. Schedules are changed in the workflows, never here; names, groups, descriptions and late limits
- * can be overridden, and Planned workers added (workers-meta.php; the Workers screen is sourceweb-screens-config.php).
+ * can be overridden, and Planned workers added (workers-meta.php; the Workers screen is config.php).
  *
  * Data: each workflow reports its start and end (POST sourceweb/v1/worker-run, the workers' application password) from
  * .github/actions/report in wugweb-git/sourceweb-workers. Nothing polls GitHub.

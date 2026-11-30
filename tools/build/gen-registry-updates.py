@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 TARGETS = {
     'directoryweb': ('directoryweb_reg', 'includes/registry-updates.php'),
     'rankweb': ('rankweb_reg', 'includes/registry-updates.php'),
-    'sourceweb': ('sourceweb_reg', 'includes/admin/registry-updates.php'),
+    'sourceweb': ('sourceweb_reg', 'includes/registry-updates.php'),
     'insightweb': ('insightweb_reg', 'includes/registry-updates.php'),
     'mailweb': ('mailweb_reg', 'includes/registry-updates.php'),
     'planweb': ('planweb_reg', 'includes/registry-updates.php'),

@@ -62,7 +62,7 @@ sources ──> workers ──> rules ──> review ──> enrichment / output
 
 SourceWeb has no search data of its own and calls no other plugin. A plugin that has search figures (a Search Console importer, an SEO plugin, a script) answers WordPress filters; SourceWeb asks them. Nothing is required: with no provider no column, sort or field below exists and nothing else changes. The shape is the same as how an SEO plugin hooks another plugin's filters.
 
-Code: `includes/search/search-model.php` (pure: cleaning, path rule, CSV parser) and `search-data.php` (the filters' callers, the Manual import, the Settings section).
+Code: `includes/integrations/search-model.php` (pure: cleaning, path rule, CSV parser) and `search-data.php` (the filters' callers, the Manual import, the Settings section).
 
 **Windows.** `'28d'` is the last 28 days and `'3m'` the last 90 days. Any other value means `'28d'`. A provider may leave a window empty.
 
@@ -125,7 +125,7 @@ add_filter( 'sourceweb_search_keyword_metrics', function ( $metrics, $norms, $wi
 - **Step 5 has no home.** Where an item goes should be one `outputs/` folder with a registry of destinations. A destination has a kind (content type, plugin, or workflow), a label, a test for "is it available", and a handler that takes the finished item. Settings choose which kind of item goes to which destination; today's routing is the default. Adding a destination (another plugin, a webhook, a workflow) touches one registration, not the intake. Today the routing is spread across the three files above and assumes a content type.
 - **Step 1 has no list of source types.** Feed, keyword search, API, site-fetched page, manual link, social and pushed candidate are handled in different places. A source-type registry (type, label, which worker or screen runs it) would let Sources show them all in one place.
 - Names: `sourcing-*`, `sourceweb-*` and plain names mix inside folders; `sourcing-basics.php` is loaded first and used everywhere.
-- `rest/sourceweb-rest-pages.php` is now the route list; the callbacks are split into `sourceweb-rest-workers/-sources/-keywords/-rules.php`. Moving each next to its model is still open.
+- `rest/pages.php` is now the route list; the callbacks are split into `rest/workers.php`, `sources.php`, `keywords.php` and `rules.php`. Moving each next to its model is still open.
 - `rules/` and `keywords/` each hold a model, an admin file and a WP side with overlapping helpers; they could share one small settings layer.
 - The workers repo (`sourceweb-workers`) is separate. `workers/workers-registry.php` mirrors its workflow list by hand and can drift; a generated registry would remove that.
 

@@ -4,7 +4,7 @@
  * tests/fixtures/match_cases.json (the same file as the workers' tests) and the phase 1 Sources model (sources-model.php)
  * against the live shapes of 25 Oct 2026 (tests/fixtures/phase1_live_sample.json), and the phase 2 keyword model
  * (keyword-store-model.php, keywords-model.php) against the live lists and keyword records
- * (tests/fixtures/phase2_live_sample.json), and the Sourcing menu's shape (menu-model.php, admin-menu.php). Run by the
+ * (tests/fixtures/phase2_live_sample.json), and the Sourcing menu's shape (menu-model.php, overview.php). Run by the
  * Deploy check.
  *
  * Usage: php plugins/sourceweb-sourcing/tests/run.php
@@ -93,9 +93,9 @@ require dirname( __DIR__ ) . '/includes/sources/market.php';
 require dirname( __DIR__ ) . '/includes/sources/sources-model.php';
 require dirname( __DIR__ ) . '/includes/keywords/keywords-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
-require dirname( __DIR__ ) . '/includes/lifecycle/retire-model.php';
+require dirname( __DIR__ ) . '/includes/core/retire-model.php';
 require dirname( __DIR__ ) . '/includes/rules/autoresolve-model.php';
-require dirname( __DIR__ ) . '/includes/admin/menu-model.php';
+require dirname( __DIR__ ) . '/admin/menu-model.php';
 
 $fails = 0;
 $count = 0;
@@ -441,20 +441,20 @@ sourceweb_t( isset( $kw_us[0]['url'] ) && ! isset( $kw_us[0]['q'] ), 'an HTTPS:/
 // ---- the SourceWeb screens (owner, 25 Oct 2026: Overview first, Plugins screen links, retired addresses gone; 11 Nov
 // 2026: one item under Plugins, the screens as tabs, the same addresses) ----
 $inc   = dirname( __DIR__ ) . '/includes/';
-$menu  = (string) file_get_contents( $inc . 'admin/admin-menu.php' );
+$menu  = (string) file_get_contents( $inc . '../admin/menu.php' ) . (string) file_get_contents( $inc . '../admin/dashboard/overview.php' );
 sourceweb_t( 'sourceweb' === SOURCEWEB_SRC_MENU, 'the menu has its own slug' );
 sourceweb_t( ! in_array( SOURCEWEB_SRC_MENU, array( SOURCEWEB_SRC_PAGE, 'sourceweb-review', 'sourceweb-enrich-review', 'sourceweb-inbox' ), true ), 'the menu slug is no screen\'s slug' );
 sourceweb_t( 'sourcing_page_' . SOURCEWEB_SRC_PAGE === SOURCEWEB_SRC_SCREEN, 'the page\'s screen id follows the menu\'s hook prefix ("sourcing")' );
 sourceweb_t( false !== strpos( $menu, "add_menu_page( 'SourceWeb', 'SourceWeb' . \$count, SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page', \$icon, '58.3' );" ) && false !== strpos( $menu, "\$GLOBALS['admin_page_hooks'][ SOURCEWEB_SRC_MENU ] = 'sourcing';" ), 'SourceWeb: its own top-level menu (core add_menu_page, at 58.3 in the Wugweb block), with the To review count, opening the Overview; the hook prefix stays "sourcing" (the screen id depends on it)' );
 sourceweb_t( false === strpos( $menu, 'kits_admin_fold_menu' ) && false !== strpos( $menu, "'separator-wugweb'" ), 'the menu needs no shared shell: no fold helper, its own separator above the block' );
 sourceweb_t( false === strpos( $menu, "'menu_order'" ), 'no top-level menu order of its own' );
-foreach ( array( 'admin/admin-menu.php', 'review/review-queue.php', 'sources/sourcing-policy.php' ) as $f ) {
+foreach ( array( '../admin/dashboard/overview.php', 'review/review-queue.php', 'sources/sourcing-policy.php' ) as $f ) {
 	sourceweb_t( false !== strpos( (string) file_get_contents( $inc . $f ), 'sourceweb_ui_page( ' ), "the screen in $f is drawn by sourceweb_ui_page()" );
 }
 sourceweb_t( false !== strpos( $menu, "add_submenu_page( SOURCEWEB_SRC_MENU, 'SourceWeb', 'Dashboard', SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page' )" ), 'Dashboard (the Overview) is the first item, at the menu\'s slug' );
 sourceweb_t( false !== strpos( (string) file_get_contents( $inc . 'review/review-queue.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'To review'" ), 'To review is a SourceWeb screen' );
 $enr = (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' );
-$uiq = (string) file_get_contents( $inc . 'admin/sourceweb-ui.php' );
+$uiq = (string) file_get_contents( $inc . '../admin/pages/main-page.php' ) . (string) file_get_contents( $inc . '../admin/tab-nav.php' );
 sourceweb_t( false === strpos( $enr, "add_submenu_page(" ) && false === strpos( $enr, 'sourceweb-enrich-review' ) && false === strpos( $uiq, 'sourceweb-enrich-review' ) && false !== strpos( $uiq, "'view' => 'enrichment'" ) && false !== strpos( $uiq, 'function sourceweb_ui_review_nav(' ), 'Enrichment review is a view of To review (&view=enrichment, sub-navigation), not a tab or a menu item of its own' );
 sourceweb_t( false === strpos( $all_inc_early = (string) file_get_contents( $inc . 'rules/relevance.php' ) . (string) file_get_contents( $inc . 'workers/relay.php' ), "\$tabs['rejected']" ) && false === strpos( $all_inc_early, "\$tabs['relay-log']" ) && false !== strpos( $menu, "SOURCEWEB_SRC_LOGS_TAB => array( 'Logs' )" ), 'one Logs tab is registered; Rejected and Relay log do not register tabs of their own' );
 preg_match( '/\$order = array\((.*?)\n\t\);/s', $uiq, $ord_m );
@@ -481,7 +481,7 @@ sourceweb_t( 'admin.php?page=sourceweb-sourcing&tab=logs&view=relay-log' === sou
 sourceweb_t( array( 'rejected', 'relay-log', 'log' ) === SOURCEWEB_SRC_LOG_VIEWS && array( 'workers', 'logs' ) === SOURCEWEB_SRC_REPORT_TABS && ! in_array( 'rejected', SOURCEWEB_SRC_REPORT_TABS, true ), 'the three log views are one report tab' );
 sourceweb_t( SOURCEWEB_SRC_PAGE === sourceweb_src_tab_menu_slug( 'sources' ), 'the Sources item is the page itself' );
 sourceweb_t( array( 'Overview' => 'admin.php?page=sourceweb', 'Settings' => 'admin.php?page=sourceweb-sourcing&tab=settings' ) === sourceweb_src_action_link_paths(), 'Plugins screen links: Overview, Settings' );
-sourceweb_t( false !== strpos( $menu, "'plugin_action_links_' . plugin_basename(" ), 'the links are added under SourceWeb on the Plugins screen' );
+sourceweb_t( false !== strpos( (string) file_get_contents( $inc . '../admin/plugin-links.php' ), "'plugin_action_links_' . plugin_basename(" ), 'the links are added under SourceWeb on the Plugins screen' );
 // No screen is under Settings or Inbox any more, and no old screen id is used.
 $all_inc = '';
 foreach ( glob( $inc . '*/*.php' ) as $f ) {
@@ -526,8 +526,8 @@ require __DIR__ . '/retire-tests.php'; // phase 4 (Retire)
 require __DIR__ . '/sourceweb-tests.php'; // The new screens.
 require __DIR__ . '/autoresolve-tests.php'; // The review-queue rules (14 Nov 2026)
 
-// Backup before uninstall deletes (includes/lifecycle/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
-require_once dirname( __DIR__ ) . '/includes/lifecycle/uninstall-backup.php';
+// Backup before uninstall deletes (includes/core/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
+require_once dirname( __DIR__ ) . '/includes/core/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
 	sourceweb_t( $ok, $what );
 };
@@ -649,7 +649,7 @@ list( $r2 ) = sourceweb_routes_from_rows( array( array( 'place' => 'a', 'op' => 
 sourceweb_t( array( 'or', array( 'has', 'title' ) ) === $r2[0]['when'], 'rows to routes: a kept custom test is stored unchanged' );
 
 // AI jobs: keys ordered by capability.
-require_once dirname( __DIR__ ) . '/includes/ai/ai-jobs.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/ai/jobs.php';
 $jc = array( 'groq' => array( 'text', 'fast' ), 'nvidia' => array( 'text', 'reasoning', 'slow' ), 'gemini' => array( 'text', 'long', 'search' ) );
 $jr = array( array( 'provider' => 'nvidia' ), array( 'provider' => 'groq' ), array( 'provider' => 'gemini' ) );
 sourceweb_t( 'groq' === sourceweb_ai_order_for_job( $jr, 'relevance', $jc )[0]['provider'], 'ai job: relevance puts the fast key first' );
@@ -667,6 +667,15 @@ sourceweb_t( count( SOURCEWEB_SOURCE_TYPES ) === count( $st ), 'source types: ev
 sourceweb_t( isset( $st['manual-link'] ) && 'person' === $st['manual-link']['runner'], 'source types: Add by link is run by a person' );
 $more = sourceweb_source_types_clean( array_merge( SOURCEWEB_SOURCE_TYPES, array( array( 'id' => 'gallery-api', 'method' => 'api' ), array( 'id' => '', 'method' => 'api' ), array( 'id' => 'bad', 'method' => 'carrier-pigeon' ), array( 'id' => 'feed', 'label' => 'Replaced', 'method' => 'feed' ) ) ) );
 sourceweb_t( isset( $more['gallery-api'] ) && ! isset( $more['bad'] ) && 'Replaced' === $more['feed']['label'], 'source types: a plugin can add; bad ones are dropped; a later one replaces' );
+
+// Item types and coverage watches (the site's own).
+$ik = sourceweb_item_kinds_clean( SOURCEWEB_ITEM_KINDS );
+sourceweb_t( count( SOURCEWEB_ITEM_KINDS ) === count( $ik ) && 'post' === $ik['research']['post_type'] && 'library' === $ik['legal']['role'] && 'library' === $ik['legal']['log'], 'item types: every starting type is valid, by role or content type' );
+$ik = sourceweb_item_kinds_clean( array( array( 'id' => 'Case Notes!', 'label' => 'Case notes', 'post_type' => 'case_study', 'role' => 'news' ), array( 'id' => 'x' ), array( 'id' => 'news', 'label' => 'Stories', 'role' => 'news' ) ) );
+sourceweb_t( array( 'casenotes', 'news' ) === array_keys( $ik ) && '' === $ik['casenotes']['role'] && 'feeds' === $ik['casenotes']['log'] && 'Stories' === $ik['news']['label'], 'item types: any name and content type; one without a destination is dropped' );
+$cw = sourceweb_coverage_clean( array( 'name' => 'Product mentions', 'queries' => " widget \n\nwidget\ngadget", 'every_days' => 99, 'enabled' => 1, 'type' => 'News!' ) );
+sourceweb_t( 'product-mentions' === $cw['id'] && array( 'widget', 'gadget' ) === $cw['queries'] && 7 === $cw['every_days'] && true === $cw['enabled'] && 'news' === $cw['type'], 'coverage: a named watch, tidy queries, days kept in 1 to 60' );
+sourceweb_t( null === sourceweb_coverage_clean( array( 'queries' => 'a' ) ), 'coverage: a watch needs a name' );
 
 // Per-place enhancement and the closed loop.
 sourceweb_t( 'One. Two.' === sourceweb_summary_short( 'One. Two. Three is much longer than the rest of them all.', 3 ), 'short summary: whole sentences that fit' );
@@ -704,7 +713,7 @@ $fl = sourceweb_outcome_flags( array( 'A' => array( 'accepted' => 2, 'rejected' 
 sourceweb_t( array( 'A' ) === $fl, 'outcome flags: only a source with enough decisions and a low accepted share' );
 sourceweb_t( array( 'C' ) === sourceweb_outcome_flags( array( 'C' => array( 'accepted' => 0, 'rejected' => 3 ) ), 3, 0.3 ), 'outcome flags: the thresholds can be changed' );
 
-require_once dirname( __DIR__ ) . '/includes/ai/ai-router-consent.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/ai/router-consent.php';
 $all_p = array( 'openai' => array(), 'openrouter' => array(), 'requesty' => array(), 'huggingface' => array() );
 sourceweb_t( 4 === count( sourceweb_ai_filter_router_models( $all_p, false ) ), 'ai consent: the code names no router, so with no list from a site nothing is hidden' );
 sourceweb_t( 4 === count( sourceweb_ai_filter_router_models( $all_p, true ) ), 'ai consent: free/open providers exposed with owner consent' );
@@ -713,7 +722,7 @@ $q_bad  = sourceweb_evaluate_source_quality( array( 'fetched' => 20, 'accepted' 
 sourceweb_t( true === $q_good['passes'] && 'healthy' === $q_good['grade'], 'source quality: healthy feed passes threshold' );
 sourceweb_t( false === $q_bad['passes'] && 'poor' === $q_bad['grade'] && ! empty( $q_bad['reasons'] ), 'source quality: poor feed fails with reasons' );
 
-// ---- post type roles (includes/compat/post-type-roles.php): the site names its types, the plugin asks by role ----
+// ---- post type roles (includes/models/post-type-roles.php): the site names its types, the plugin asks by role ----
 sourceweb_t( 'sourceweb_news' === sourceweb_type( 'news' ) && 'sourceweb_legal' === sourceweb_type( 'library' ) && '' === sourceweb_type( 'nonsense' ), 'roles: a role gives the site\'s type, an unknown role gives \'\'' );
 sourceweb_t( sourceweb_is_type( 'sourceweb_legal', 'library' ) && ! sourceweb_is_type( 'sourceweb_news', 'library' ), 'roles: sourceweb_is_type matches only the role\'s own type' );
 sourceweb_t( array( 'sourceweb_news', 'sourceweb_legal', 'post' ) === sourceweb_types_with( array( 'news', 'library', 'news' ), array( 'post' ) ), 'roles: types are de-duplicated, with plain types after' );

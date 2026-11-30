@@ -16,8 +16,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: sourceweb.php
-#: includes/admin/dashboard-widget.php:305
-#: includes/admin/sourceweb-ui.php:141
+#: admin/dashboard/widget.php:305
+#: admin/pages/main-page.php:141
 msgid "SourceWeb"
 msgstr ""
 
@@ -41,1530 +41,1530 @@ msgstr ""
 msgid "https://wugweb.com"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:120
+#: admin/dashboard/widget.php:120
 msgid "Not working"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:120
+#: admin/dashboard/widget.php:120
 msgid "Needs attention"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:187
+#: admin/dashboard/widget.php:187
 msgid "Figures"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:187
+#: admin/dashboard/widget.php:187
 msgid "Day"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:187
+#: admin/dashboard/widget.php:187
 msgid "– means no count was recorded that day."
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:223
+#: admin/dashboard/widget.php:223
 msgid "No workers are set up yet."
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:225
+#: admin/dashboard/widget.php:225
 msgid "Set up workers"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:231
+#: admin/dashboard/widget.php:231
 msgid "Running"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:232
+#: admin/dashboard/widget.php:232
 msgid "Paused"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:233
+#: admin/dashboard/widget.php:233
 msgid "Stopped"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:240
-#: includes/admin/sourceweb-screens-basic.php:62
-#: includes/admin/sourceweb-screens-basic.php:107
-#: includes/admin/sourceweb-screens-config.php:906
-#: includes/admin/sourceweb-screens.php:678
-#: includes/admin/sourceweb-ui.php:288
+#: admin/dashboard/widget.php:240
+#: admin/pages/sources-and-ai.php:62
+#: admin/pages/sources-and-ai.php:107
+#: admin/pages/config.php:906
+#: admin/pages/review.php:678
+#: admin/pages/main-page.php:288
 msgid "Status"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:248
-#: includes/admin/sourceweb-ui.php:114
-#: includes/admin/sourceweb-ui.php:149
-#: includes/rest/sourceweb-rest.php:923
-#: includes/rest/sourceweb-rest.php:1004
-#: includes/rest/sourceweb-rest.php:1080
+#: admin/dashboard/widget.php:248
+#: admin/pages/main-page.php:114
+#: admin/pages/main-page.php:149
+#: includes/rest/routes.php:923
+#: includes/rest/routes.php:1004
+#: includes/rest/routes.php:1080
 msgid "Workers"
 msgstr ""
 
 #. translators: 1: workers that use AI, 2: workers that do not.
-#: includes/admin/dashboard-widget.php:251
+#: admin/dashboard/widget.php:251
 #, php-format
 msgid "%1$s use AI, %2$s do not"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:252
+#: admin/dashboard/widget.php:252
 msgid "Open workers"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:260
+#: admin/dashboard/widget.php:260
 msgid "Efficacy"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:263
+#: admin/dashboard/widget.php:263
 msgid "Scheduled"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:264
+#: admin/dashboard/widget.php:264
 msgid "Completed"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:266
+#: admin/dashboard/widget.php:266
 msgid "Runs completed against runs scheduled, last 7 days"
 msgstr ""
 
 #. translators: 1: runs completed, 2: runs scheduled, 3: percent.
-#: includes/admin/dashboard-widget.php:269
+#: admin/dashboard/widget.php:269
 #, php-format
 msgid "%1$s of %2$s scheduled runs finished successfully (%3$s%%). Runs started by hand are not counted."
 msgstr ""
 
 #. translators: 1: number of failed runs, 2: worker name, 3: date and time.
-#: includes/admin/dashboard-widget.php:276
+#: admin/dashboard/widget.php:276
 #, php-format
 msgid "%1$s job failed in the last 7 days. The latest was %2$s, on %3$s."
 msgid_plural "%1$s jobs failed in the last 7 days. The latest was %2$s, on %3$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/dashboard-widget.php:283
+#: admin/dashboard/widget.php:283
 msgid "Work done"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:284
+#: admin/dashboard/widget.php:284
 msgid "Items fetched per day, last 7 days"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:284
+#: admin/dashboard/widget.php:284
 msgid "Items fetched"
 msgstr ""
 
-#: includes/admin/dashboard-widget.php:292
+#: admin/dashboard/widget.php:292
 msgid "Open SourceWeb"
 msgstr ""
 
-#: includes/admin/help-tab.php:33
+#: admin/help-tab.php:33
 msgid "Overview"
 msgstr ""
 
-#: includes/admin/help-tab.php:33
+#: admin/help-tab.php:33
 msgid "what came in, what waits and what the workers did"
 msgstr ""
 
-#: includes/admin/help-tab.php:34
+#: admin/help-tab.php:34
 msgid "To review, Enrichment review"
 msgstr ""
 
-#: includes/admin/help-tab.php:34
+#: admin/help-tab.php:34
 msgid "approve or reject what the workers found"
 msgstr ""
 
-#: includes/admin/help-tab.php:35
+#: admin/help-tab.php:35
 msgid "Sources, Keywords, Rules"
 msgstr ""
 
-#: includes/admin/help-tab.php:35
+#: admin/help-tab.php:35
 msgid "what is fetched and what is kept"
 msgstr ""
 
-#: includes/admin/help-tab.php:36
-#: includes/admin/sourceweb-ui.php:112
-#: includes/admin/sourceweb-ui.php:148
-#: includes/rest/sourceweb-rest.php:968
-#: includes/rest/sourceweb-rest.php:1079
+#: admin/help-tab.php:36
+#: admin/pages/main-page.php:112
+#: admin/pages/main-page.php:148
+#: includes/rest/routes.php:968
+#: includes/rest/routes.php:1079
 msgid "AI models"
 msgstr ""
 
-#: includes/admin/help-tab.php:36
+#: admin/help-tab.php:36
 msgid "which free models do which job, with daily caps"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/admin/help-tab.php:46
+#: admin/help-tab.php:46
 #, php-format
 msgid "About %s"
 msgstr ""
 
-#: includes/admin/help-tab.php:47
+#: admin/help-tab.php:47
 msgid "What the news workers fetch and how it arrives: sources and feeds, keywords, rules, the review queues and the worker endpoints."
 msgstr ""
 
-#: includes/admin/help-tab.php:55
+#: admin/help-tab.php:55
 msgid "Plugins"
 msgstr ""
 
-#: includes/admin/help-tab.php:56
+#: admin/help-tab.php:56
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/admin/plugin-info.php:88
+#: includes/plugin-info.php:88
 msgid "Getting Started"
 msgstr ""
 
-#: includes/admin/plugin-info.php:89
+#: includes/plugin-info.php:89
 msgid "Documentation"
 msgstr ""
 
-#: includes/admin/plugin-info.php:187
+#: includes/plugin-info.php:187
 msgid "Works with"
 msgstr ""
 
-#: includes/admin/plugin-info.php:191
+#: includes/plugin-info.php:191
 msgid "None of these is required to activate the plugin."
 msgstr ""
 
-#: includes/admin/plugin-info.php:240
+#: includes/plugin-info.php:240
 msgid "Tell us how SourceWeb works for you, or what is missing, on the plugin page."
 msgstr ""
 
-#: includes/admin/plugin-info.php:240
+#: includes/plugin-info.php:240
 msgid "Open the SourceWeb page"
 msgstr ""
 
-#: includes/admin/registry-updates.php:150
+#: includes/registry-updates.php:150
 msgid "The update was not installed: the registry has no checksum for it."
 msgstr ""
 
-#: includes/admin/registry-updates.php:158
+#: includes/registry-updates.php:158
 msgid "The update was not installed: the downloaded file does not match the published checksum."
 msgstr ""
 
-#: includes/admin/sourceweb-context.php:61
-#: includes/admin/sourceweb-context.php:63
+#: includes/core/context.php:61
+#: includes/core/context.php:63
 msgid "Publishing"
 msgstr ""
 
-#: includes/admin/sourceweb-context.php:63
+#: includes/core/context.php:63
 msgid "Let items that pass the checks go live without a person"
 msgstr ""
 
-#: includes/admin/sourceweb-context.php:64
+#: includes/core/context.php:64
 msgid "Off: every item the workers send waits in To review as Pending. A person can still approve it there."
 msgstr ""
 
-#: includes/admin/sourceweb-context.php:66
-#: includes/admin/sourceweb-screens-config.php:408
+#: includes/core/context.php:66
+#: admin/pages/config.php:408
 msgid "Save"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:18
+#: admin/pages/sources-and-ai.php:18
 msgid "News"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:19
+#: admin/pages/sources-and-ai.php:19
 msgid "Legal"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:20
-#: includes/rest/sourceweb-rest-rules.php:48
+#: admin/pages/sources-and-ai.php:20
+#: includes/rest/rules.php:48
 msgid "Research"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:39
+#: admin/pages/sources-and-ai.php:39
 msgid "Source added. The workers read it from their next run."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:40
+#: admin/pages/sources-and-ai.php:40
 msgid "A source needs a name and a web address (http or https)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:41
+#: admin/pages/sources-and-ai.php:41
 msgid "That web address is already in the list."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:42
+#: admin/pages/sources-and-ai.php:42
 msgid "Source removed."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:43
+#: admin/pages/sources-and-ai.php:43
 msgid "Source updated."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:44
+#: admin/pages/sources-and-ai.php:44
 msgid "Key saved. It is checked in the background."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:45
+#: admin/pages/sources-and-ai.php:45
 msgid "No new key was saved (empty, or already in the list)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:46
+#: admin/pages/sources-and-ai.php:46
 msgid "Key removed."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:60
+#: admin/pages/sources-and-ai.php:60
 msgid "These are the feeds your workers read. WordPress does not fetch them: an external worker reads this list and sends each item to this site (SourceWeb → Workers)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:62
-#: includes/admin/sourceweb-screens-basic.php:90
-#: includes/admin/sourceweb-screens-config.php:376
-#: includes/admin/sourceweb-screens-config.php:690
-#: includes/admin/sourceweb-screens-config.php:1000
+#: admin/pages/sources-and-ai.php:62
+#: admin/pages/sources-and-ai.php:90
+#: admin/pages/config.php:376
+#: admin/pages/config.php:690
+#: admin/pages/config.php:1000
 msgid "Name"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:62
-#: includes/admin/sourceweb-screens-basic.php:92
-#: includes/admin/sourceweb-screens.php:357
-#: includes/admin/sourceweb-screens.php:505
+#: admin/pages/sources-and-ai.php:62
+#: admin/pages/sources-and-ai.php:92
+#: admin/pages/review.php:357
+#: admin/pages/review.php:505
 msgid "Type"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:62
+#: admin/pages/sources-and-ai.php:62
 msgid "Address"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:62
-#: includes/admin/sourceweb-screens-basic.php:107
-#: includes/admin/sourceweb-screens-config.php:159
-#: includes/admin/sourceweb-screens-config.php:376
-#: includes/admin/sourceweb-screens-config.php:424
-#: includes/admin/sourceweb-screens-config.php:464
-#: includes/admin/sourceweb-screens-config.php:912
-#: includes/admin/sourceweb-screens.php:509
-#: includes/admin/sourceweb-screens.php:678
+#: admin/pages/sources-and-ai.php:62
+#: admin/pages/sources-and-ai.php:107
+#: admin/pages/config.php:159
+#: admin/pages/config.php:376
+#: admin/pages/config.php:424
+#: admin/pages/config.php:464
+#: admin/pages/config.php:912
+#: admin/pages/review.php:509
+#: admin/pages/review.php:678
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:67
+#: admin/pages/sources-and-ai.php:67
 msgid "No sources yet. Add one below."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:74
-#: includes/admin/sourceweb-screens-config.php:89
-#: includes/rest/sourceweb-rest.php:933
-#: includes/rest/sourceweb-rest.php:950
+#: admin/pages/sources-and-ai.php:74
+#: admin/pages/config.php:89
+#: includes/rest/routes.php:933
+#: includes/rest/routes.php:950
 msgid "On"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:74
-#: includes/rest/sourceweb-rest.php:933
-#: includes/rest/sourceweb-rest.php:950
+#: admin/pages/sources-and-ai.php:74
+#: includes/rest/routes.php:933
+#: includes/rest/routes.php:950
 msgid "Off"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:75
+#: admin/pages/sources-and-ai.php:75
 msgid "Turn off"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:75
+#: admin/pages/sources-and-ai.php:75
 msgid "Turn on"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:75
-#: includes/admin/sourceweb-screens-basic.php:122
-#: includes/admin/sourceweb-screens-config.php:164
-#: includes/admin/sourceweb-screens-config.php:635
-#: includes/admin/sourceweb-screens-config.php:710
+#: admin/pages/sources-and-ai.php:75
+#: admin/pages/sources-and-ai.php:122
+#: admin/pages/config.php:164
+#: admin/pages/config.php:635
+#: admin/pages/config.php:710
 msgid "Remove"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:85
+#: admin/pages/sources-and-ai.php:85
 msgid "Add a source"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:91
+#: admin/pages/sources-and-ai.php:91
 msgid "Feed address"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:97
+#: admin/pages/sources-and-ai.php:97
 msgid "Add source"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:105
+#: admin/pages/sources-and-ai.php:105
 msgid "Connections for the AI services your workers use to check relevance and write summaries: a label, the OpenAI-compatible address, a model name and a key, all entered by you. A key is sent to the address you gave and to your workers when they ask for it; it is shown here only as its last four characters. Stored in the WordPress database as saved (not encrypted)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:107
+#: admin/pages/sources-and-ai.php:107
 msgid "Key"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:107
-#: includes/admin/sourceweb-screens-basic.php:133
+#: admin/pages/sources-and-ai.php:107
+#: admin/pages/sources-and-ai.php:133
 msgid "Label"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:117
+#: admin/pages/sources-and-ai.php:117
 msgid "No label"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:125
+#: admin/pages/sources-and-ai.php:125
 msgid "No keys saved yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:129
+#: admin/pages/sources-and-ai.php:129
 msgid "Add a key"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:134
+#: admin/pages/sources-and-ai.php:134
 msgid "Address (OpenAI-compatible, https)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:135
+#: admin/pages/sources-and-ai.php:135
 msgid "Model name (leave empty for a tool)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:136
+#: admin/pages/sources-and-ai.php:136
 msgid "Paste one key, or several separated by spaces or new lines"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:138
+#: admin/pages/sources-and-ai.php:138
 msgid "Save keys"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-basic.php:147
-#: includes/admin/sourceweb-screens-basic.php:180
-#: includes/admin/sourceweb-screens-basic.php:215
-#: includes/admin/sourceweb-screens-basic.php:235
-#: includes/admin/sourceweb-screens.php:180
+#: admin/pages/sources-and-ai.php:147
+#: admin/pages/sources-and-ai.php:180
+#: admin/pages/sources-and-ai.php:215
+#: admin/pages/sources-and-ai.php:235
+#: admin/pages/review.php:180
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:46
+#: admin/pages/config.php:46
 msgid "Include"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:47
+#: admin/pages/config.php:47
 msgid "Context"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:48
+#: admin/pages/config.php:48
 msgid "Exclude"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:67
+#: admin/pages/config.php:67
 msgid "The words the workers and this site use to decide whether an item is about your subject. An item is kept when it has an Include word (and a Context word, when that list has words) and no Exclude word. Exclude words always apply."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:69
+#: admin/pages/config.php:69
 msgid "The check"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:72
+#: admin/pages/config.php:72
 msgid "Keyword check"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:72
+#: admin/pages/config.php:72
 msgid "Refuse items that fail the check (off: every item arrives, except those with an Exclude word)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:73
+#: admin/pages/config.php:73
 msgid "Aggregators"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:73
+#: admin/pages/config.php:73
 msgid "From aggregator feeds (Google News and the like) accept only publishers marked Allowed (Rules → Domain trust)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:75
+#: admin/pages/config.php:75
 msgid "Save the check"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:78
-#: includes/admin/sourceweb-ui.php:110
-#: includes/admin/sourceweb-ui.php:145
-#: includes/rest/sourceweb-rest.php:1077
+#: admin/pages/config.php:78
+#: admin/pages/main-page.php:110
+#: admin/pages/main-page.php:145
+#: includes/rest/routes.php:1077
 msgid "Keywords"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:85
-#: includes/rest/sourceweb-rest-rules.php:50
+#: admin/pages/config.php:85
+#: includes/rest/rules.php:50
 msgid "Press coverage"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:86
+#: admin/pages/config.php:86
 msgid "The workers look weekly for press coverage of your organisation using these queries (Google News and Google Search)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:89
+#: admin/pages/config.php:89
 msgid "Press discovery"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:90
+#: admin/pages/config.php:90
 msgid "Look every (days)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:92
-#: includes/admin/sourceweb-screens-config.php:94
+#: admin/pages/config.php:92
+#: admin/pages/config.php:94
 msgid "Queries"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:92
-#: includes/admin/sourceweb-screens-config.php:445
+#: admin/pages/config.php:92
+#: admin/pages/config.php:445
 msgid "One per line."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:94
+#: admin/pages/config.php:94
 msgid "Press queries are keywords with the Press role (in the list above)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:97
+#: admin/pages/config.php:97
 msgid "Save press settings"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:100
+#: admin/pages/config.php:100
 msgid "Test a headline"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:108
+#: admin/pages/config.php:108
 msgid "A headline"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:108
+#: admin/pages/config.php:108
 msgid "Paste a headline"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:109
-#: includes/admin/sourceweb-screens-config.php:651
+#: admin/pages/config.php:109
+#: admin/pages/config.php:651
 msgid "Test"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:113
+#: admin/pages/config.php:113
 msgid "Kept"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:113
+#: admin/pages/config.php:113
 msgid "Refused"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:116
+#: admin/pages/config.php:116
 msgid "Search suggestions"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:117
+#: admin/pages/config.php:117
 msgid "Suggested keywords come from other plugins that send them to SourceWeb. They are not shown here: this screen has no search data of its own."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:127
+#: admin/pages/config.php:127
 msgid "These lists were moved to the keyword table, which is not ready on this site, so the saved lists below are what is used."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:132
+#: admin/pages/config.php:132
 msgid "Keeps an item (with a Context word, when that list has words). Each English one is also searched on Google News every run."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:133
+#: admin/pages/config.php:133
 msgid "When this list has words, an item needs one of them as well as an Include word."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:134
+#: admin/pages/config.php:134
 msgid "Drops an item, whatever else it has."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:137
+#: admin/pages/config.php:137
 msgid "One word or phrase per line; a trailing * matches a prefix."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:140
+#: admin/pages/config.php:140
 msgid "Save keywords"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:153
-#: includes/admin/sourceweb-screens-config.php:176
+#: admin/pages/config.php:153
+#: admin/pages/config.php:176
 msgid "Keyword"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:154
-#: includes/admin/sourceweb-screens-config.php:177
+#: admin/pages/config.php:154
+#: admin/pages/config.php:177
 msgid "Roles"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:155
-#: includes/admin/sourceweb-screens-config.php:464
-#: includes/admin/sourceweb-screens-config.php:501
+#: admin/pages/config.php:155
+#: admin/pages/config.php:464
+#: admin/pages/config.php:501
 msgid "Categories"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:156
+#: admin/pages/config.php:156
 msgid "Other spellings"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:157
+#: admin/pages/config.php:157
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:164
+#: admin/pages/config.php:164
 msgid "Remove this keyword from sourcing? The record stays in the table."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:170
+#: admin/pages/config.php:170
 msgid "Search keywords"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:171
+#: admin/pages/config.php:171
 msgid "No keywords yet. Add one below."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:173
+#: admin/pages/config.php:173
 msgid "Add a keyword"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:183
+#: admin/pages/config.php:183
 msgid "Add keyword"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:223
-#: includes/admin/sourceweb-screens-config.php:317
-#: includes/admin/sourceweb-screens-config.php:558
-#: includes/rest/sourceweb-rest-keywords.php:377
-#: includes/rest/sourceweb-rest-rules.php:599
-#: includes/rest/sourceweb-rest-sources.php:178
-#: includes/rest/sourceweb-rest-sources.php:294
-#: includes/rest/sourceweb-rest-sources.php:379
-#: includes/rest/sourceweb-rest.php:1166
+#: admin/pages/config.php:223
+#: admin/pages/config.php:317
+#: admin/pages/config.php:558
+#: includes/rest/keywords.php:377
+#: includes/rest/rules.php:599
+#: includes/rest/sources.php:178
+#: includes/rest/sources.php:294
+#: includes/rest/sources.php:379
+#: includes/rest/routes.php:1166
 msgid "Saved. The workers use this from their next run."
 msgstr ""
 
 #. translators: %s: the lists that changed.
 #. translators: %d: number of searches.
-#: includes/admin/sourceweb-screens-config.php:223
-#: includes/admin/sourceweb-screens-config.php:269
-#: includes/admin/sourceweb-screens-config.php:317
-#: includes/admin/sourceweb-screens-config.php:344
-#: includes/admin/sourceweb-screens-config.php:346
-#: includes/admin/sourceweb-screens-config.php:537
-#: includes/admin/sourceweb-screens-config.php:555
-#: includes/admin/sourceweb-screens-config.php:606
-#: includes/admin/sourceweb-screens-config.php:817
-#: includes/rest/sourceweb-rest-keywords.php:283
-#: includes/rest/sourceweb-rest-keywords.php:311
-#: includes/rest/sourceweb-rest-keywords.php:377
-#: includes/rest/sourceweb-rest-keywords.php:471
-#: includes/rest/sourceweb-rest-rules.php:599
-#: includes/rest/sourceweb-rest-sources.php:164
-#: includes/rest/sourceweb-rest-sources.php:178
-#: includes/rest/sourceweb-rest-sources.php:205
-#: includes/rest/sourceweb-rest-sources.php:294
-#: includes/rest/sourceweb-rest-sources.php:379
-#: includes/rest/sourceweb-rest.php:1166
+#: admin/pages/config.php:223
+#: admin/pages/config.php:269
+#: admin/pages/config.php:317
+#: admin/pages/config.php:344
+#: admin/pages/config.php:346
+#: admin/pages/config.php:537
+#: admin/pages/config.php:555
+#: admin/pages/config.php:606
+#: admin/pages/config.php:817
+#: includes/rest/keywords.php:283
+#: includes/rest/keywords.php:311
+#: includes/rest/keywords.php:377
+#: includes/rest/keywords.php:471
+#: includes/rest/rules.php:599
+#: includes/rest/sources.php:164
+#: includes/rest/sources.php:178
+#: includes/rest/sources.php:205
+#: includes/rest/sources.php:294
+#: includes/rest/sources.php:379
+#: includes/rest/routes.php:1166
 #: includes/rules/autoresolve.php:229
 #: includes/rules/autoresolve.php:461
 msgid "Nothing changed."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:261
+#: admin/pages/config.php:261
 msgid "The keyword table is in use: change keywords there, not in the lists."
 msgstr ""
 
 #. translators: %s: the lists that changed.
-#: includes/admin/sourceweb-screens-config.php:269
+#: admin/pages/config.php:269
 #, php-format
 msgid "Saved: %s. The workers use them from their next run."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:324
+#: admin/pages/config.php:324
 msgid "There is no keyword table on this site; use the lists."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:329
-#: includes/rest/sourceweb-rest-keywords.php:249
+#: admin/pages/config.php:329
+#: includes/rest/keywords.php:249
 msgid "Choose at least one role."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:335
-#: includes/rest/sourceweb-rest-keywords.php:261
+#: admin/pages/config.php:335
+#: includes/rest/keywords.php:261
 msgid "Keyword saved. The workers use it from their next run."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:344
+#: admin/pages/config.php:344
 msgid "Keyword removed from sourcing (the record stays in the table)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:360
+#: admin/pages/config.php:360
 msgid "The rules the workers and this site follow when an item arrives. Every change is in the Change log with its value before and after."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:367
+#: admin/pages/config.php:367
 msgid "Not on this screen"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:368
+#: admin/pages/config.php:368
 msgid "Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are not editable on this screen. The workers use their built-in defaults for these."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:374
+#: admin/pages/config.php:374
 msgid "Domain trust"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:375
+#: admin/pages/config.php:375
 msgid "Allow a publisher (its items skip the keyword check), leave it neutral (items wait for review), or block it (its items are refused on arrival)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:376
-#: includes/admin/sourceweb-screens-config.php:388
+#: admin/pages/config.php:376
+#: admin/pages/config.php:388
 msgid "Domain"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:376
-#: includes/admin/sourceweb-screens-config.php:389
+#: admin/pages/config.php:376
+#: admin/pages/config.php:389
 msgid "Policy"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:376
+#: admin/pages/config.php:376
 msgid "Last item"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:378
+#: admin/pages/config.php:378
 msgid "No publisher has been allowed or blocked by hand yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:383
+#: admin/pages/config.php:383
 msgid "Reset to neutral"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:394
+#: admin/pages/config.php:394
 msgid "Name (optional)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:396
+#: admin/pages/config.php:396
 msgid "Save domain"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:403
+#: admin/pages/config.php:403
 msgid "Feed tags to leave out"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:404
+#: admin/pages/config.php:404
 msgid "Category or tag slugs. A feed item that carries one of them is held for review instead of being published."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:406
+#: admin/pages/config.php:406
 msgid "Slugs to leave out"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:407
+#: admin/pages/config.php:407
 msgid "One per line, or separated by commas."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:422
+#: admin/pages/config.php:422
 msgid "Tag rules"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:423
+#: admin/pages/config.php:423
 msgid "Give an item a tag when its title or text has one of the phrases. An item that also matches a \"hold\" pattern, and has none of the \"unless\" words, waits for a person."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:424
+#: admin/pages/config.php:424
 msgid "Tag"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:424
-#: includes/admin/sourceweb-screens-config.php:445
+#: admin/pages/config.php:424
+#: admin/pages/config.php:445
 msgid "Any of these phrases"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:424
+#: admin/pages/config.php:424
 msgid "Hold when"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:424
+#: admin/pages/config.php:424
 msgid "Unless"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:426
+#: admin/pages/config.php:426
 msgid "No tag rules yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:430
-#: includes/admin/sourceweb-screens-config.php:471
-#: includes/admin/sourceweb-screens-config.php:922
+#: admin/pages/config.php:430
+#: admin/pages/config.php:471
+#: admin/pages/config.php:922
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:432
+#: admin/pages/config.php:432
 msgid "Delete this tag rule? The tag itself stays."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:432
+#: admin/pages/config.php:432
 msgid "Delete"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:435
+#: admin/pages/config.php:435
 msgid "Edit the tag rule"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:435
+#: admin/pages/config.php:435
 msgid "Add a tag rule"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:438
+#: admin/pages/config.php:438
 msgid "Tag (slug)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:446
+#: admin/pages/config.php:446
 msgid "Hold when (patterns)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:446
+#: admin/pages/config.php:446
 msgid "Regular expressions, one per line. Optional."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:447
+#: admin/pages/config.php:447
 msgid "Unless these words"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:448
+#: admin/pages/config.php:448
 msgid "Hold reason"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:450
+#: admin/pages/config.php:450
 msgid "Save tag rule"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:450
+#: admin/pages/config.php:450
 msgid "Add tag rule"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:462
+#: admin/pages/config.php:462
 msgid "Section rules"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:463
+#: admin/pages/config.php:463
 msgid "Which categories and tags the workers may file each kind of item under. A section with no category ticked uses every category."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:464
+#: admin/pages/config.php:464
 msgid "Section"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:464
-#: includes/admin/sourceweb-screens-config.php:501
+#: admin/pages/config.php:464
+#: admin/pages/config.php:501
 msgid "Tags"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:466
+#: admin/pages/config.php:466
 msgid "This site has no content types for sourced items yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:471
-#: includes/rest/sourceweb-rest-rules.php:61
+#: admin/pages/config.php:471
+#: includes/rest/rules.php:61
 msgid "Every category"
 msgstr ""
 
 #. translators: %s: section name.
-#: includes/admin/sourceweb-screens-config.php:483
+#: admin/pages/config.php:483
 #, php-format
 msgid "Section: %s"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:495
+#: admin/pages/config.php:495
 msgid "no such term"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:503
-#: includes/admin/sourceweb-screens.php:417
+#: admin/pages/config.php:503
+#: admin/pages/review.php:417
 msgid "None yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:514
+#: admin/pages/config.php:514
 msgid "Save section"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:530
+#: admin/pages/config.php:530
 msgid "Domain saved."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:530
+#: admin/pages/config.php:530
 msgid "Not saved: give a domain and a policy."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:537
+#: admin/pages/config.php:537
 msgid "Domain put back to neutral."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:591
-#: includes/rest/sourceweb-rest-rules.php:144
-#: includes/rest/sourceweb-rest-rules.php:181
+#: admin/pages/config.php:591
+#: includes/rest/rules.php:144
+#: includes/rest/rules.php:181
 msgid "No such section."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:606
+#: admin/pages/config.php:606
 msgid "Section saved. The workers use it from their next run."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:619
-#: includes/admin/sourceweb-screens-config.php:697
+#: admin/pages/config.php:619
+#: admin/pages/config.php:697
 msgid "Content type"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:620
+#: admin/pages/config.php:620
 msgid "Plugin"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:621
+#: admin/pages/config.php:621
 msgid "Workflow"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:622
+#: admin/pages/config.php:622
 msgid "Other"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:625
+#: admin/pages/config.php:625
 msgid "Always"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:626
+#: admin/pages/config.php:626
 msgid "is exactly"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:627
+#: admin/pages/config.php:627
 msgid "contains"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:628
+#: admin/pages/config.php:628
 msgid "is one of"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:629
+#: admin/pages/config.php:629
 msgid "is not empty"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:631
+#: admin/pages/config.php:631
 msgid "Where an item goes when it arrives. The routes are tried from the top and the first whose test matches wins. An item that matches none goes to the content type of its own type, as it always did."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:633
+#: admin/pages/config.php:633
 msgid "Routes"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:635
-#: includes/admin/sourceweb-screens-config.php:643
+#: admin/pages/config.php:635
+#: admin/pages/config.php:643
 msgid "Order"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:635
+#: admin/pages/config.php:635
 msgid "When the item's"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:635
-#: includes/admin/sourceweb-screens-config.php:655
+#: admin/pages/config.php:635
+#: admin/pages/config.php:655
 msgid "Value"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:635
+#: admin/pages/config.php:635
 msgid "Goes to"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:645
+#: admin/pages/config.php:645
 msgid "A test made of several parts: kept as it is."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:647
-#: includes/admin/sourceweb-screens.php:678
-#: includes/rest/sourceweb-rest.php:784
+#: admin/pages/config.php:647
+#: admin/pages/review.php:678
+#: includes/rest/routes.php:784
 msgid "Field"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:657
-#: includes/admin/sourceweb-screens-config.php:672
+#: admin/pages/config.php:657
+#: admin/pages/config.php:672
 msgid "Place"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:661
+#: admin/pages/config.php:661
 msgid "Remove this route"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:664
+#: admin/pages/config.php:664
 msgid "A blank row is ignored. To move a route, change its order number. \"is one of\" takes values separated by commas."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:665
+#: admin/pages/config.php:665
 msgid "Save routes"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:668
-#: includes/admin/sourceweb-ui.php:113
-#: includes/admin/sourceweb-ui.php:147
+#: admin/pages/config.php:668
+#: admin/pages/main-page.php:113
+#: admin/pages/main-page.php:147
 msgid "Places"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:669
+#: admin/pages/config.php:669
 msgid "Every place items can go to, and what is done to an item when it gets there."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:672
-#: includes/admin/sourceweb-screens-config.php:692
+#: admin/pages/config.php:672
+#: admin/pages/config.php:692
 msgid "Kind"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:672
+#: admin/pages/config.php:672
 msgid "Does this to each item"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:676
+#: admin/pages/config.php:676
 msgid "No enhancements are available."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:684
+#: admin/pages/config.php:684
 msgid "Save enhancements"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:687
+#: admin/pages/config.php:687
 msgid "Add a place"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:688
+#: admin/pages/config.php:688
 msgid "A place is where items can go: a content type, another plugin, a workflow or something else. Add one here and it can be chosen in a route above."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:691
+#: admin/pages/config.php:691
 msgid "Id (optional)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:691
+#: admin/pages/config.php:691
 msgid "Lower-case letters, digits, dash and underscore. Left empty, it is made from the name. It cannot be changed later."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:701
+#: admin/pages/config.php:701
 msgid "Only for the kind \"Content type\"."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:702
+#: admin/pages/config.php:702
 msgid "Add place"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:706
+#: admin/pages/config.php:706
 msgid "Places made here"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:715
+#: admin/pages/config.php:715
 msgid "How each source did"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:716
+#: admin/pages/config.php:716
 msgid "Items given to a place, and what the place did with them. A source whose items are mostly rejected is flagged."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:717
-#: includes/admin/sourceweb-screens.php:506
-#: includes/admin/sourceweb-screens.php:678
-#: includes/rest/sourceweb-rest.php:771
+#: admin/pages/config.php:717
+#: admin/pages/review.php:506
+#: admin/pages/review.php:678
+#: includes/rest/routes.php:771
 msgid "Source"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:717
+#: admin/pages/config.php:717
 msgid "Delivered"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:717
+#: admin/pages/config.php:717
 msgid "Accepted"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:717
-#: includes/admin/sourceweb-screens.php:47
-#: includes/rest/sourceweb-rest.php:395
+#: admin/pages/config.php:717
+#: admin/pages/review.php:47
+#: includes/rest/routes.php:395
 msgid "Rejected"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:717
+#: admin/pages/config.php:717
 msgid "Accepted share"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:719
+#: admin/pages/config.php:719
 msgid "Nothing has been delivered to a place yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:722
+#: admin/pages/config.php:722
 msgid "flagged"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:746
+#: admin/pages/config.php:746
 #: includes/places/places.php:290
 msgid "Not added. "
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:748
+#: admin/pages/config.php:748
 msgid "Place added."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:758
+#: admin/pages/config.php:758
 #: includes/places/places.php:307
 msgid "Not removed. "
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:762
+#: admin/pages/config.php:762
 msgid "Place removed."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:814
+#: admin/pages/config.php:814
 msgid "Not saved. "
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:821
+#: admin/pages/config.php:821
 msgid "Routes saved."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:836
+#: admin/pages/config.php:836
 msgid "Enhancements saved."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:849
-#: includes/rest/sourceweb-rest-workers.php:329
+#: admin/pages/config.php:849
+#: includes/rest/workers.php:329
 msgid "Run now is not available for this worker."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:853
+#: admin/pages/config.php:853
 msgid "not started"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:855
+#: admin/pages/config.php:855
 msgid "started on GitHub. Its start report appears here within a minute or two."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:878
+#: admin/pages/config.php:878
 msgid "The scheduled and manual jobs that fetch, check and tidy items, each with its last report and whether it is late or failing. A worker runs outside WordPress (GitHub Actions) and reports to this site when it starts and ends."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:880
+#: admin/pages/config.php:880
 msgid "Run now is off: it needs a GitHub token and the workers repository. Add SOURCEWEB_GITHUB_TOKEN (a fine-grained token for that repository only, with Actions read and write) and SOURCEWEB_WORKERS_REPO (owner/name) to wp-config.php. Until then, start a worker from GitHub Actions."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:882
-#: includes/admin/sourceweb-screens-config.php:988
+#: admin/pages/config.php:882
+#: admin/pages/config.php:988
 msgid "Add a planned worker"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:888
-#: includes/admin/sourceweb-screens-config.php:932
-#: includes/admin/sourceweb-ui.php:288
+#: admin/pages/config.php:888
+#: admin/pages/config.php:932
+#: admin/pages/main-page.php:288
 msgid "Worker"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:892
-#: includes/admin/sourceweb-screens-config.php:1002
+#: admin/pages/config.php:892
+#: admin/pages/config.php:1002
 msgid "Group"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:893
+#: admin/pages/config.php:893
 msgid "Schedule"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:895
-#: includes/rest/sourceweb-rest.php:269
+#: admin/pages/config.php:895
+#: includes/rest/routes.php:269
 msgid "Last run"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:910
+#: admin/pages/config.php:910
 msgid "AI keys"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:917
+#: admin/pages/config.php:917
 msgid "Runs"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:920
+#: admin/pages/config.php:920
 msgid "Run now"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:927
+#: admin/pages/config.php:927
 msgid "Search workers"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:928
+#: admin/pages/config.php:928
 msgid "No workers."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:931
+#: admin/pages/config.php:931
 msgid "Run now log"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:932
-#: includes/admin/sourceweb-screens-config.php:964
-#: includes/admin/sourceweb-screens.php:430
+#: admin/pages/config.php:932
+#: admin/pages/config.php:964
+#: admin/pages/review.php:430
 msgid "When"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:932
-#: includes/admin/sourceweb-screens.php:431
+#: admin/pages/config.php:932
+#: admin/pages/review.php:431
 msgid "Who"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:932
-#: includes/admin/sourceweb-screens-config.php:964
-#: includes/admin/sourceweb-screens.php:410
+#: admin/pages/config.php:932
+#: admin/pages/config.php:964
+#: admin/pages/review.php:410
 msgid "Result"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:934
+#: admin/pages/config.php:934
 msgid "Nothing has been started from this site."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:954
-#: includes/admin/sourceweb-screens-config.php:983
-#: includes/rest/sourceweb-rest-workers.php:184
-#: includes/rest/sourceweb-rest-workers.php:229
+#: admin/pages/config.php:954
+#: admin/pages/config.php:983
+#: includes/rest/workers.php:184
+#: includes/rest/workers.php:229
 msgid "No such worker."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:955
-#: includes/admin/sourceweb-screens-config.php:984
+#: admin/pages/config.php:955
+#: admin/pages/config.php:984
 msgid "Back to Workers"
 msgstr ""
 
 #. translators: %s: worker name.
-#: includes/admin/sourceweb-screens-config.php:960
+#: admin/pages/config.php:960
 #, php-format
 msgid "Runs of %s"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:961
-#: includes/admin/sourceweb-screens-config.php:989
+#: admin/pages/config.php:961
+#: admin/pages/config.php:989
 msgid "← Back to Workers"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:961
+#: admin/pages/config.php:961
 msgid "All runs on GitHub"
 msgstr ""
 
 #. translators: %d: number of runs kept.
-#: includes/admin/sourceweb-screens-config.php:963
+#: admin/pages/config.php:963
 #, php-format
 msgid "The last %d runs the workflow reported are kept."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:964
+#: admin/pages/config.php:964
 msgid "Took"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:964
+#: admin/pages/config.php:964
 msgid "Started"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:964
+#: admin/pages/config.php:964
 msgid "Counts"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:964
+#: admin/pages/config.php:964
 msgid "Commit"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:966
+#: admin/pages/config.php:966
 msgid "No run has been reported yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:991
+#: admin/pages/config.php:991
 msgid "A planned worker is a note of one you mean to build. It shows \"Not built yet\" until a workflow with the same ID reports a run."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:993
+#: admin/pages/config.php:993
 msgid "Its ID, workflow and schedule are read from the workflow and cannot be changed here."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:998
+#: admin/pages/config.php:998
 msgid "ID"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:998
+#: admin/pages/config.php:998
 msgid "Lowercase letters, digits and hyphens: the workflow file name without .yml. It never changes."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1001
+#: admin/pages/config.php:1001
 msgid "What it does"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1008
+#: admin/pages/config.php:1008
 msgid "Late after (hours)"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1008
+#: admin/pages/config.php:1008
 msgid "Hours without a report before the worker is late. Empty: never late."
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1010
+#: admin/pages/config.php:1010
 msgid "Schedule wanted"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1013
+#: admin/pages/config.php:1013
 msgid "Add worker"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1013
+#: admin/pages/config.php:1013
 msgid "Save worker"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1017
+#: admin/pages/config.php:1017
 msgid "Delete this planned worker?"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1017
+#: admin/pages/config.php:1017
 msgid "Delete this planned worker"
 msgstr ""
 
-#: includes/admin/sourceweb-screens-config.php:1019
+#: admin/pages/config.php:1019
 msgid "Which AI keys a worker may use is set on AI models."
 msgstr ""
 
 #. translators: %s: worker name.
-#: includes/admin/sourceweb-screens-config.php:1046
+#: admin/pages/config.php:1046
 #, php-format
 msgid "Planned worker \"%s\" added. It shows \"Not built yet\" until a workflow with its ID reports a run."
 msgstr ""
 
 #. translators: %s: worker name.
-#: includes/admin/sourceweb-screens-config.php:1048
+#: admin/pages/config.php:1048
 #, php-format
 msgid "Worker \"%s\" saved."
 msgstr ""
 
 #. translators: %s: worker name.
-#: includes/admin/sourceweb-screens-config.php:1050
+#: admin/pages/config.php:1050
 #, php-format
 msgid "Nothing changed for \"%s\"."
 msgstr ""
 
 #. translators: %s: worker name.
-#: includes/admin/sourceweb-screens-config.php:1063
+#: admin/pages/config.php:1063
 #, php-format
 msgid "Planned worker \"%s\" deleted."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:48
-#: includes/rest/sourceweb-rest.php:396
-#: includes/rest/sourceweb-rest.php:990
+#: admin/pages/review.php:48
+#: includes/rest/routes.php:396
+#: includes/rest/routes.php:990
 msgid "Relay log"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:49
-#: includes/rest/sourceweb-rest.php:397
+#: admin/pages/review.php:49
+#: includes/rest/routes.php:397
 msgid "Change log"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:88
-#: includes/admin/sourceweb-ui.php:115
-#: includes/admin/sourceweb-ui.php:150
+#: admin/pages/review.php:88
+#: admin/pages/main-page.php:115
+#: admin/pages/main-page.php:150
 msgid "Logs"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:177
+#: admin/pages/review.php:177
 #: includes/more-from-kits.php:136
 msgid "This action needs a form post."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:280
+#: admin/pages/review.php:280
 msgid "Search"
 msgstr ""
 
 #. translators: %s: number of rows.
-#: includes/admin/sourceweb-screens.php:320
-#: includes/admin/sourceweb-screens.php:335
+#: admin/pages/review.php:320
+#: admin/pages/review.php:335
 #, php-format
 msgid "%s row"
 msgid_plural "%s rows"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/sourceweb-screens.php:344
+#: admin/pages/review.php:344
 msgid "Items the relevance check refused, with the reason. They were never created. An item from an allowed publisher is rarely refused: worth a look."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:350
+#: admin/pages/review.php:350
 msgid "Item"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:358
+#: admin/pages/review.php:358
 msgid "Found by"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:359
+#: admin/pages/review.php:359
 msgid "Reason"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:360
-#: includes/admin/sourceweb-screens.php:507
+#: admin/pages/review.php:360
+#: admin/pages/review.php:507
 msgid "Date"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:363
+#: admin/pages/review.php:363
 msgid "Search rejected items"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:364
+#: admin/pages/review.php:364
 msgid "Nothing rejected."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:367
+#: admin/pages/review.php:367
 msgid "Check published items against the rules"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:368
+#: admin/pages/review.php:368
 msgid "Looks at the newest 300 published news items and lists those the current rules would refuse (archive or tag pages, job vacancies). Nothing is changed."
 msgstr ""
 
 #. translators: %d: items looked at.
-#: includes/admin/sourceweb-screens.php:373
+#: admin/pages/review.php:373
 #, php-format
 msgid "Checked %d items: none would be refused."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:383
+#: admin/pages/review.php:383
 msgid "Check now"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:395
+#: admin/pages/review.php:395
 msgid "Checked. The list is below. Nothing was changed."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:402
+#: admin/pages/review.php:402
 msgid "Every request the workers made through this site for a publisher that refuses GitHub (the last 200). Each source has its relay switch on Sources."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:407
+#: admin/pages/review.php:407
 msgid "Time"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:408
+#: admin/pages/review.php:408
 msgid "Host"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:409
+#: admin/pages/review.php:409
 msgid "Path"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:411
+#: admin/pages/review.php:411
 msgid "Size"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:412
+#: admin/pages/review.php:412
 msgid "Time taken"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:413
+#: admin/pages/review.php:413
 msgid "Note"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:416
+#: admin/pages/review.php:416
 msgid "Search requests"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:425
+#: admin/pages/review.php:425
 msgid "Who changed what on these screens and when, with the value before and after (newest first, the last 1,000)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:432
+#: admin/pages/review.php:432
 msgid "Tab"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:433
+#: admin/pages/review.php:433
 msgid "What changed"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:434
+#: admin/pages/review.php:434
 msgid "Old → new"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:437
+#: admin/pages/review.php:437
 msgid "Search changes"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:438
+#: admin/pages/review.php:438
 msgid "No changes yet."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:472
+#: admin/pages/review.php:472
 msgid "Everything that came in automatically and is waiting for a person: news, Library items, opportunities, press and research, with why each was held. Publish puts an item live. Reject moves it to Drafts with a note (nothing is deleted)."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:474
+#: admin/pages/review.php:474
 msgid "Review queue is clear."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:474
+#: admin/pages/review.php:474
 msgid "There are currently no pending or held items waiting for editorial review."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:484
-#: includes/rest/sourceweb-rest.php:771
+#: admin/pages/review.php:484
+#: includes/rest/routes.php:771
 msgid "All sources"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:484
+#: admin/pages/review.php:484
 msgid "Any reason"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:491
+#: admin/pages/review.php:491
 msgid "Search waiting items"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:491
-#: includes/admin/sourceweb-screens.php:665
+#: admin/pages/review.php:491
+#: admin/pages/review.php:665
 msgid "Filter"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:501
+#: admin/pages/review.php:501
 msgid "Action for ticked items"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:501
+#: admin/pages/review.php:501
 msgid "Publish ticked"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:501
+#: admin/pages/review.php:501
 msgid "Reject ticked"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:501
+#: admin/pages/review.php:501
 msgid "Apply"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:504
+#: admin/pages/review.php:504
 msgid "Title"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:508
+#: admin/pages/review.php:508
 msgid "Why it waits"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:522
+#: admin/pages/review.php:522
 msgid "Nothing matches this filter."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:533
+#: admin/pages/review.php:533
 msgid "Publish"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:535
+#: admin/pages/review.php:535
 msgid "Needs its staff summary first"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:537
-#: includes/admin/sourceweb-screens.php:683
+#: admin/pages/review.php:537
+#: admin/pages/review.php:683
 msgid "Reject"
 msgstr ""
 
 #. translators: %d: number of items.
-#: includes/admin/sourceweb-screens.php:545
+#: admin/pages/review.php:545
 #, php-format
 msgid "Publish all %d items in this view?"
 msgstr ""
 
 #. translators: %d: number of items.
-#: includes/admin/sourceweb-screens.php:545
+#: admin/pages/review.php:545
 #, php-format
 msgid "Publish all %d in this view"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:581
+#: admin/pages/review.php:581
 msgid "Nothing was chosen. Tick items first, or use a row's button."
 msgstr ""
 
 #. translators: %d: number of items.
-#: includes/admin/sourceweb-screens.php:586
-#: includes/admin/sourceweb-screens.php:608
-#: includes/rest/sourceweb-rest.php:494
-#: includes/rest/sourceweb-rest.php:522
+#: admin/pages/review.php:586
+#: admin/pages/review.php:608
+#: includes/rest/routes.php:494
+#: includes/rest/routes.php:522
 #: includes/review/review-queue.php:244
 #, php-format
 msgid "%d item published."
@@ -1573,178 +1573,178 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of items.
-#: includes/admin/sourceweb-screens.php:589
-#: includes/rest/sourceweb-rest.php:496
+#: admin/pages/review.php:589
+#: includes/rest/routes.php:496
 #, php-format
 msgid "%d item moved to Drafts."
 msgid_plural "%d items moved to Drafts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/sourceweb-screens.php:591
+#: admin/pages/review.php:591
 msgid "Nothing changed: the items may have been handled already, or you may not edit them."
 msgstr ""
 
 #. translators: %d: number of items.
-#: includes/admin/sourceweb-screens.php:604
-#: includes/rest/sourceweb-rest.php:513
+#: admin/pages/review.php:604
+#: includes/rest/routes.php:513
 #, php-format
 msgid "The list changed: %d items wait now. Nothing was published; check the list and try again."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:618
+#: admin/pages/review.php:618
 msgid "Details the enrichment worker found for Directory listings (phones, hours, website, logo and so on), for a person to approve. A claimed or verified listing is never changed."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:620
+#: admin/pages/review.php:620
 msgid "This site has no Directory listings (the listing content type comes with DirectoryWeb), so the enrichment worker has nothing to propose and nothing can be applied here. Install and activate DirectoryWeb to use this screen."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:639
+#: admin/pages/review.php:639
 msgid "No proposals have been stored yet. They appear after the Directory enrichment worker has run on this site."
 msgstr ""
 
 #. translators: 1: listings checked, 2: listings in all.
-#: includes/admin/sourceweb-screens.php:642
+#: admin/pages/review.php:642
 #, php-format
 msgid "%1$d of %2$d listings checked so far."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:665
+#: admin/pages/review.php:665
 msgid "Search listings"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:668
+#: admin/pages/review.php:668
 msgid "Nothing in this view."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:678
+#: admin/pages/review.php:678
 msgid "Now"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:678
+#: admin/pages/review.php:678
 msgid "Proposed"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:678
-#: includes/rest/sourceweb-rest.php:774
+#: admin/pages/review.php:678
+#: includes/rest/routes.php:774
 msgid "Confidence"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:683
+#: admin/pages/review.php:683
 msgid "Approve"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:685
+#: admin/pages/review.php:685
 msgid "Undo"
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:706
+#: admin/pages/review.php:706
 msgid "Nothing was chosen."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:714
+#: admin/pages/review.php:714
 msgid "Done."
 msgstr ""
 
-#: includes/admin/sourceweb-screens.php:714
+#: admin/pages/review.php:714
 msgid "Not changed: the value may have been handled already, or could not be applied (see its note)."
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:107
+#: admin/pages/main-page.php:107
 msgid "Dashboard"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:108
-#: includes/admin/sourceweb-ui.php:142
-#: includes/admin/sourceweb-ui.php:194
+#: admin/pages/main-page.php:108
+#: admin/pages/main-page.php:142
+#: admin/pages/main-page.php:194
 msgid "To review"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:109
-#: includes/admin/sourceweb-ui.php:144
-#: includes/rest/sourceweb-rest.php:1076
+#: admin/pages/main-page.php:109
+#: admin/pages/main-page.php:144
+#: includes/rest/routes.php:1076
 msgid "Sources"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:111
-#: includes/admin/sourceweb-ui.php:146
-#: includes/rest/sourceweb-rest-rules.php:489
-#: includes/rest/sourceweb-rest.php:1078
+#: admin/pages/main-page.php:111
+#: admin/pages/main-page.php:146
+#: includes/rest/rules.php:489
+#: includes/rest/routes.php:1078
 msgid "Rules"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:116
+#: admin/pages/main-page.php:116
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:143
-#: includes/admin/sourceweb-ui.php:195
+#: admin/pages/main-page.php:143
+#: admin/pages/main-page.php:195
 msgid "Enrichment review"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:151
+#: admin/pages/main-page.php:151
 msgid "SourceWeb settings"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:158
+#: admin/pages/main-page.php:158
 msgid "SourceWeb screens"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:203
+#: admin/pages/main-page.php:203
 msgid "To review views"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:234
+#: admin/pages/main-page.php:234
 msgid "Save backfill date"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:243
+#: admin/pages/main-page.php:243
 msgid "Save uninstall setting"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:256
+#: admin/pages/main-page.php:256
 msgid "SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site."
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:259
+#: admin/pages/main-page.php:259
 msgid "Configured Sources"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:261
+#: admin/pages/main-page.php:261
 msgid "Manage Sources"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:265
+#: admin/pages/main-page.php:265
 msgid "Active Feeds"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:267
+#: admin/pages/main-page.php:267
 msgid "View Rules"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:271
+#: admin/pages/main-page.php:271
 msgid "To Review"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:273
+#: admin/pages/main-page.php:273
 msgid "Review Queue"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:278
+#: admin/pages/main-page.php:278
 msgid "Pictures"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:287
+#: admin/pages/main-page.php:287
 msgid "Worker Status"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:288
+#: admin/pages/main-page.php:288
 msgid "Last Run"
 msgstr ""
 
-#: includes/admin/sourceweb-ui.php:292
-#: includes/search/search-data.php:249
+#: admin/pages/main-page.php:292
+#: includes/integrations/search-data.php:249
 msgid "never"
 msgstr ""
 
@@ -1868,7 +1868,7 @@ msgid "You are not allowed to access this page."
 msgstr ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:370
+#: includes/rest/ai.php:370
 #, php-format
 msgid "%d key added."
 msgid_plural "%d keys added."
@@ -1876,7 +1876,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:373
+#: includes/rest/ai.php:373
 #, php-format
 msgid "%d was already saved and was skipped."
 msgid_plural "%d were already saved and were skipped."
@@ -1884,7 +1884,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:424
+#: includes/rest/ai.php:424
 #, php-format
 msgid "%d key removed. The news workers stop using it from their next run; it is noted in the Change log."
 msgid_plural "%d keys removed. The news workers stop using them from their next run; they are noted in the Change log."
@@ -1892,7 +1892,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:426
+#: includes/rest/ai.php:426
 #, php-format
 msgid "%d key is being checked again in the background: reload in a few minutes."
 msgid_plural "%d keys are being checked again in the background: reload in a few minutes."
@@ -1900,7 +1900,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:430
+#: includes/rest/ai.php:430
 #, php-format
 msgid "%d key attached. A key that was for every worker is now for the workers it is attached to only."
 msgid_plural "%d keys attached. A key that was for every worker is now for the workers it is attached to only."
@@ -1908,7 +1908,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:432
+#: includes/rest/ai.php:432
 #, php-format
 msgid "%d key detached. A key that was for every worker is now for every other worker (not for workers added later)."
 msgid_plural "%d keys detached. A key that was for every worker is now for every other worker (not for workers added later)."
@@ -1916,253 +1916,253 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-ai.php:437
+#: includes/rest/ai.php:437
 #, php-format
 msgid "%d key was not detached: it is for that worker only, and a key needs at least one worker. Remove the key instead."
 msgid_plural "%d keys were not detached: each is for that worker only, and a key needs at least one worker. Remove them instead."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest-keywords.php:16
+#: includes/rest/keywords.php:16
 msgid "The keyword table is not ready yet."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:106
+#: includes/rest/keywords.php:106
 msgid "All"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:207
-#: includes/rest/sourceweb-rest-keywords.php:266
+#: includes/rest/keywords.php:207
+#: includes/rest/keywords.php:266
 msgid "No such keyword."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:220
+#: includes/rest/keywords.php:220
 msgid "none"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:222
+#: includes/rest/keywords.php:222
 msgid "(made from the query)"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:284
+#: includes/rest/keywords.php:284
 msgid "Keyword updated. The workers use it from their next run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:285
+#: includes/rest/keywords.php:285
 msgid "Keyword deleted from sourcing (its Sourcing and Press roles were removed; the record stays in the table)."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:311
+#: includes/rest/keywords.php:311
 msgid "Keywords changed. The workers use them from their next run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:324
+#: includes/rest/keywords.php:324
 msgid "Paste a headline."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:437
+#: includes/rest/keywords.php:437
 msgid "Suggested"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:438
+#: includes/rest/keywords.php:438
 msgid "Dismissed"
 msgstr ""
 
 #. translators: %d: number of searches.
-#: includes/rest/sourceweb-rest-keywords.php:471
+#: includes/rest/keywords.php:471
 #, php-format
 msgid "%d search changed."
 msgid_plural "%d searches changed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest-keywords.php:487
+#: includes/rest/keywords.php:487
 msgid "Pushed keywords are not set up yet."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-keywords.php:501
+#: includes/rest/keywords.php:501
 msgid "Auto-approve rules saved."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:16
+#: includes/rest/rules.php:16
 msgid "Rules is not set up yet (the phase 3 migration)."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:46
+#: includes/rest/rules.php:46
 msgid "News items"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:47
+#: includes/rest/rules.php:47
 msgid "Library items"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:49
+#: includes/rest/rules.php:49
 msgid "Opportunities"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:90
+#: includes/rest/rules.php:90
 msgid "No section allows this tag yet"
 msgstr ""
 
 #. translators: %s: section.
-#: includes/rest/sourceweb-rest-rules.php:210
+#: includes/rest/rules.php:210
 #, php-format
 msgid "Saved the %s section. The workers use this from their next run."
 msgstr ""
 
 #. translators: %s: section.
 #. translators: %s: what it is about.
-#: includes/rest/sourceweb-rest-rules.php:210
-#: includes/rest/sourceweb-rest-rules.php:270
+#: includes/rest/rules.php:210
+#: includes/rest/rules.php:270
 #, php-format
 msgid "Nothing changed for %s."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:228
+#: includes/rest/rules.php:228
 msgid "No such tag rule."
 msgstr ""
 
 #. translators: %s: tag.
-#: includes/rest/sourceweb-rest-rules.php:255
+#: includes/rest/rules.php:255
 #, php-format
 msgid "Tag rule %s added. The workers use it from their next run."
 msgstr ""
 
 #. translators: %s: tag.
-#: includes/rest/sourceweb-rest-rules.php:257
+#: includes/rest/rules.php:257
 #, php-format
 msgid "Tag rule %s saved. The workers use it from their next run."
 msgstr ""
 
 #. translators: %s: tag.
-#: includes/rest/sourceweb-rest-rules.php:259
+#: includes/rest/rules.php:259
 #, php-format
 msgid "Tag rule %s deleted."
 msgstr ""
 
 #. translators: %s: tag.
-#: includes/rest/sourceweb-rest-rules.php:261
+#: includes/rest/rules.php:261
 #, php-format
 msgid "A tag rule for %s exists already: edit it instead."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:262
+#: includes/rest/rules.php:262
 msgid "Choose a tag and give at least one phrase."
 msgstr ""
 
 #. translators: %s: the patterns.
-#: includes/rest/sourceweb-rest-rules.php:264
+#: includes/rest/rules.php:264
 #, php-format
 msgid "Not saved: a hold pattern is not a valid regular expression (%s)."
 msgstr ""
 
 #. translators: %s: field.
-#: includes/rest/sourceweb-rest-rules.php:266
+#: includes/rest/rules.php:266
 #, php-format
 msgid "Field rule %s saved. The enrichment worker uses it from its next run."
 msgstr ""
 
 #. translators: %s: the order.
-#: includes/rest/sourceweb-rest-rules.php:268
+#: includes/rest/rules.php:268
 #, php-format
 msgid "Trust order saved: %s."
 msgstr ""
 
 #. translators: %s: field.
 #. translators: %s: field name.
-#: includes/rest/sourceweb-rest-rules.php:272
+#: includes/rest/rules.php:272
 #: includes/rules/autoresolve.php:403
 #, php-format
 msgid "No such field: %s."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:355
+#: includes/rest/rules.php:355
 msgid "Added in the listing field group: off until its rule is set."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:405
-#: includes/rest/sourceweb-rest-rules.php:473
+#: includes/rest/rules.php:405
+#: includes/rest/rules.php:473
 msgid "No such field."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:482
+#: includes/rest/rules.php:482
 msgid "Lead sentence, about this many words or fewer"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:483
+#: includes/rest/rules.php:483
 msgid "Direct quotes per summary, at most"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:484
+#: includes/rest/rules.php:484
 msgid "Words in a quote, at most"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:485
+#: includes/rest/rules.php:485
 msgid "Words copied in a row outside a quote, at most"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:486
+#: includes/rest/rules.php:486
 msgid "Search description, characters"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:489
+#: includes/rest/rules.php:489
 msgid "One rule per line. The facts-only, date, length, plain-text, no-AI-marker, English-only and searched-words rules are here."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:490
+#: includes/rest/rules.php:490
 msgid "Banned stock and praise wording"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:490
+#: includes/rest/rules.php:490
 msgid "One per line. A summary using any of them is written again."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:491
+#: includes/rest/rules.php:491
 msgid "AI markers"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:491
+#: includes/rest/rules.php:491
 msgid "One per line. A summary containing any of them is written again."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:492
+#: includes/rest/rules.php:492
 msgid "Searched words"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:492
+#: includes/rest/rules.php:492
 msgid "One group per line, words separated by |. When the source names one, the summary keeps one of the group."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:493
+#: includes/rest/rules.php:493
 msgid "Linkable entities: names"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:493
+#: includes/rest/rules.php:493
 msgid "One entity per line: the site's name first, then other spellings, separated by |. A summary using another spelling is written again."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:496
+#: includes/rest/rules.php:496
 msgid "Search description and summary"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:497
+#: includes/rest/rules.php:497
 msgid "Card excerpt"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:498
+#: includes/rest/rules.php:498
 msgid "Same-story merges"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:499
+#: includes/rest/rules.php:499
 msgid "Short fallback"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-rules.php:500
+#: includes/rest/rules.php:500
 msgid "Linkable entities: how summaries name things"
 msgstr ""
 
 #. translators: 1: feeds, 2: feeds that are on.
-#: includes/rest/sourceweb-rest-sources.php:67
+#: includes/rest/sources.php:67
 #, php-format
 msgid "%1$s feed (%2$s on)"
 msgid_plural "%1$s feeds (%2$s on)"
@@ -2170,25 +2170,25 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: impressions, 2: clicks (28 days), 3: impressions, 4: clicks (3 months).
-#: includes/rest/sourceweb-rest-sources.php:86
+#: includes/rest/sources.php:86
 #, php-format
 msgid "28 days: %1$s impr. · %2$s clicks; 3 months: %3$s impr. · %4$s clicks"
 msgstr ""
 
-#: includes/rest/sourceweb-rest-sources.php:157
+#: includes/rest/sources.php:157
 msgid "That action is not available at this phase."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-sources.php:205
+#: includes/rest/sources.php:205
 msgid "Short names saved."
 msgstr ""
 
-#: includes/rest/sourceweb-rest-sources.php:223
+#: includes/rest/sources.php:223
 msgid "No such source."
 msgstr ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-workers.php:82
+#: includes/rest/workers.php:82
 #, php-format
 msgid "%d key attached"
 msgid_plural "%d keys attached"
@@ -2196,7 +2196,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of workers.
-#: includes/rest/sourceweb-rest-workers.php:192
+#: includes/rest/workers.php:192
 #, php-format
 msgid "for %d worker"
 msgid_plural "for %d workers"
@@ -2204,315 +2204,315 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of workers.
-#: includes/rest/sourceweb-rest-workers.php:192
+#: includes/rest/workers.php:192
 msgid "all workers"
 msgstr ""
 
 #. translators: %d: number of keys.
-#: includes/rest/sourceweb-rest-workers.php:299
+#: includes/rest/workers.php:299
 #, php-format
 msgid "%d key was left ticked: it is for this worker only, and a key needs at least one worker. Remove it on AI models instead."
 msgid_plural "%d keys were left ticked: each is for this worker only, and a key needs at least one worker. Remove them on AI models instead."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest.php:38
+#: includes/rest/routes.php:38
 msgid "Sign in to use this."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:49
+#: includes/rest/routes.php:49
 msgid "The page has expired. Reload it and try again."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:52
+#: includes/rest/routes.php:52
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:233
+#: includes/rest/routes.php:233
 msgid "Waiting for review"
 msgstr ""
 
 #. translators: 1: date, 2: type with the most items.
-#: includes/rest/sourceweb-rest.php:238
+#: includes/rest/routes.php:238
 #, php-format
 msgid "Oldest since %1$s; most are %2$s"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:239
+#: includes/rest/routes.php:239
 msgid "Nothing is waiting"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:248
+#: includes/rest/routes.php:248
 msgid "Enrichment queue"
 msgstr ""
 
 #. translators: 1: listings, 2: values applied, 3: of them automatically.
-#: includes/rest/sourceweb-rest.php:252
+#: includes/rest/routes.php:252
 #, php-format
 msgid "Proposals for %1$s listings; %2$s applied in 7 days (%3$s automatically)"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:260
-#: includes/rest/sourceweb-rest.php:384
+#: includes/rest/routes.php:260
+#: includes/rest/routes.php:384
 msgid "No report yet"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:261
+#: includes/rest/routes.php:261
 msgid "The workers have not reported a run"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:263
+#: includes/rest/routes.php:263
 msgid "On time"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:263
+#: includes/rest/routes.php:263
 msgid "Late"
 msgstr ""
 
 #. translators: 1: date and time, 2: new items, 3: published, 4: sources failed.
-#: includes/rest/sourceweb-rest.php:265
+#: includes/rest/routes.php:265
 #, php-format
 msgid "Last run %1$s: %2$s new, %3$s published, %4$s sources failed"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:281
+#: includes/rest/routes.php:281
 msgid "Refused today"
 msgstr ""
 
 #. translators: %s: number of items.
-#: includes/rest/sourceweb-rest.php:285
+#: includes/rest/routes.php:285
 #, php-format
 msgid "%s in the Rejected log; never created"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:294
+#: includes/rest/routes.php:294
 msgid "Sources allowed"
 msgstr ""
 
 #. translators: 1: neutral, 2: blocked, 3: feeds.
-#: includes/rest/sourceweb-rest.php:298
+#: includes/rest/routes.php:298
 #, php-format
 msgid "%1$s neutral, %2$s blocked; %3$s feeds"
 msgstr ""
 
 #. translators: 1: neutral, 2: blocked, 3: feeds.
-#: includes/rest/sourceweb-rest.php:298
-#: includes/rest/sourceweb-rest.php:1010
+#: includes/rest/routes.php:298
+#: includes/rest/routes.php:1010
 msgid "Workers use these lists"
 msgstr ""
 
 #. translators: 1: neutral, 2: blocked, 3: feeds.
-#: includes/rest/sourceweb-rest.php:298
+#: includes/rest/routes.php:298
 msgid "Workers use sources.yaml"
 msgstr ""
 
 #. translators: %s: number of workflows.
-#: includes/rest/sourceweb-rest.php:314
+#: includes/rest/routes.php:314
 #, php-format
 msgid "0 of %s reporting"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:315
+#: includes/rest/routes.php:315
 msgid "Waiting for the first report"
 msgstr ""
 
 #. translators: 1: on time, 2: workflows that have reported.
-#: includes/rest/sourceweb-rest.php:319
+#: includes/rest/routes.php:319
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
 #. translators: 1: workflows that have reported, 2: all workflows.
-#: includes/rest/sourceweb-rest.php:323
+#: includes/rest/routes.php:323
 #, php-format
 msgid "%1$s of %2$s have reported; every one that reports is on time"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:328
+#: includes/rest/routes.php:328
 msgid "Workers on time"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:340
+#: includes/rest/routes.php:340
 msgid "AI keys that work"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:343
+#: includes/rest/routes.php:343
 msgid "No keys saved on the AI models screen yet"
 msgstr ""
 
 #. translators: 1: waiting, 2: refused.
-#: includes/rest/sourceweb-rest.php:345
+#: includes/rest/routes.php:345
 #, php-format
 msgid "%1$s waiting or not checked, %2$s refused or out of credit"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:354
+#: includes/rest/routes.php:354
 msgid "Google Maps spend"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:357
+#: includes/rest/routes.php:357
 msgid "No key set: the live block is hidden"
 msgstr ""
 
 #. translators: 1: monthly cap, 2: the worker's spend.
-#: includes/rest/sourceweb-rest.php:359
+#: includes/rest/routes.php:359
 #, php-format
 msgid "This month, of a $%1$s cap; the worker spent $%2$s"
 msgstr ""
 
 #. translators: %s: the workflow it runs after.
-#: includes/rest/sourceweb-rest.php:387
+#: includes/rest/routes.php:387
 #, php-format
 msgid "After \"%s\""
 msgstr ""
 
 #. translators: %s: the workflow it runs after.
-#: includes/rest/sourceweb-rest.php:387
+#: includes/rest/routes.php:387
 msgid "By hand"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:395
+#: includes/rest/routes.php:395
 msgid "Items the relevance check refused (never created), with the reason."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:396
+#: includes/rest/routes.php:396
 msgid "Requests the workers made through this site (the last 200)."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:397
+#: includes/rest/routes.php:397
 msgid "Who changed what on these screens and when."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:419
+#: includes/rest/routes.php:419
 msgid "The sourcing restructure phases (--phase=n), with --dry-run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:420
+#: includes/rest/routes.php:420
 msgid "Domain Rating values for the Sources list."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:421
+#: includes/rest/routes.php:421
 msgid "Apply corrected News or Press titles from a CSV file."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:422
+#: includes/rest/routes.php:422
 msgid "The workers check, every 15 minutes from the server cron."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:454
+#: includes/rest/routes.php:454
 msgid "(no title)"
 msgstr ""
 
 #. translators: %d: number of pictures.
-#: includes/rest/sourceweb-rest.php:545
+#: includes/rest/routes.php:545
 #, php-format
 msgid "%d picture"
 msgid_plural "%d pictures"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest.php:777
+#: includes/rest/routes.php:777
 msgid "High"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:778
+#: includes/rest/routes.php:778
 msgid "Medium"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:779
+#: includes/rest/routes.php:779
 msgid "Low"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:781
+#: includes/rest/routes.php:781
 msgid "Any confidence"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:784
+#: includes/rest/routes.php:784
 msgid "All fields"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:787
+#: includes/rest/routes.php:787
 msgid "Flag"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:790
+#: includes/rest/routes.php:790
 msgid "Invite to claim"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:791
+#: includes/rest/routes.php:791
 msgid "Reported closed"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:792
+#: includes/rest/routes.php:792
 msgid "Possible duplicate"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:793
+#: includes/rest/routes.php:793
 msgid "Identity unresolved"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:795
+#: includes/rest/routes.php:795
 msgid "Any flag"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:838
+#: includes/rest/routes.php:838
 msgid "No proposals are stored yet."
 msgstr ""
 
 #. translators: %d: number of values.
-#: includes/rest/sourceweb-rest.php:872
+#: includes/rest/routes.php:872
 #, php-format
 msgid "%d updated."
 msgid_plural "%d updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/sourceweb-rest.php:916
+#: includes/rest/routes.php:916
 msgid "Workers (GitHub Actions)"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:917
+#: includes/rest/routes.php:917
 msgid "Run now token set"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:917
+#: includes/rest/routes.php:917
 msgid "Run now token not set"
 msgstr ""
 
 #. translators: 1: workflows, 2: late or failed.
-#: includes/rest/sourceweb-rest.php:920
+#: includes/rest/routes.php:920
 #, php-format
 msgid "%1$d workflows; %2$d late or failed. The token is kept in wp-config.php."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:932
+#: includes/rest/routes.php:932
 msgid "Google Maps (Places)"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:933
+#: includes/rest/routes.php:933
 msgid "Key set"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:933
+#: includes/rest/routes.php:933
 msgid "Key not set"
 msgstr ""
 
 #. translators: 1: spent live this month, 2: monthly cap, 3: the worker's spend.
-#: includes/rest/sourceweb-rest.php:936
+#: includes/rest/routes.php:936
 #, php-format
 msgid "This month: $%1$s live of a $%2$d cap; the worker spent $%3$s."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:955
+#: includes/rest/routes.php:955
 msgid "Used by the enrichment worker from its next run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:961
+#: includes/rest/routes.php:961
 msgid "AI providers"
 msgstr ""
 
 #. translators: %d: keys that work.
-#: includes/rest/sourceweb-rest.php:963
+#: includes/rest/routes.php:963
 #, php-format
 msgid "%d key works"
 msgid_plural "%d keys work"
@@ -2520,20 +2520,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: keys that work.
-#: includes/rest/sourceweb-rest.php:963
+#: includes/rest/routes.php:963
 msgid "No keys"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:965
+#: includes/rest/routes.php:965
 msgid "Free models only. Keys are set on the AI models screen."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:982
+#: includes/rest/routes.php:982
 msgid "Relay"
 msgstr ""
 
 #. translators: %d: hosts.
-#: includes/rest/sourceweb-rest.php:984
+#: includes/rest/routes.php:984
 #, php-format
 msgid "%d host allowed"
 msgid_plural "%d hosts allowed"
@@ -2541,92 +2541,92 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: requests logged.
-#: includes/rest/sourceweb-rest.php:987
+#: includes/rest/routes.php:987
 #, php-format
 msgid "For publishers that refuse GitHub; %d requests in the log."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1005
+#: includes/rest/routes.php:1005
 msgid "What the workers read at the start of every run."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1011
+#: includes/rest/routes.php:1011
 msgid "Off: the workers use sources.yaml in the workers repository. On: they read the lists on these screens, and Sources sync copies them into sources.yaml."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1019
+#: includes/rest/routes.php:1019
 msgid "Directory enrichment"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1020
+#: includes/rest/routes.php:1020
 msgid "The live Google block on listing pages. Each source is switched on or off on its row under Connected services."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1025
+#: includes/rest/routes.php:1025
 msgid "Live block: monthly cap (USD)"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1026
+#: includes/rest/routes.php:1026
 msgid "The live Google rating and hours stop for the month when this is spent. The worker has its own cap on GitHub."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1036
+#: includes/rest/routes.php:1036
 msgid "AI text tasks"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1037
+#: includes/rest/routes.php:1037
 msgid "SourceWeb's text tasks inside WordPress use the AI connection set up under Settings > Connectors. Keys are kept there, not here."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1042
+#: includes/rest/routes.php:1042
 msgid "Model preference"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1043
+#: includes/rest/routes.php:1043
 msgid "Optional. A model name to ask for first; the AI client may use another. Empty: it chooses."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1053
+#: includes/rest/routes.php:1053
 msgid "Social posts"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1054
+#: includes/rest/routes.php:1054
 msgid "Other people’s public posts about a campaign or an item. Every one waits in To review; nothing is published on its own. The block on pages needs the owner’s yes to its design first."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1059
+#: includes/rest/routes.php:1059
 msgid "Social posts type"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1060
+#: includes/rest/routes.php:1060
 msgid "The Social posts list, its intake and the hashtag box on each campaign. Off: hidden; saved records are kept."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1066
+#: includes/rest/routes.php:1066
 msgid "Show on pages"
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1067
+#: includes/rest/routes.php:1067
 msgid "Approved social posts on the pages they are linked to. Needs the type on."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1122
+#: includes/rest/routes.php:1122
 msgid "No such group."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1127
+#: includes/rest/routes.php:1127
 msgid "This section has no reset."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1164
+#: includes/rest/routes.php:1164
 msgid "Defaults restored."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1193
+#: includes/rest/routes.php:1193
 msgid "Key saved."
 msgstr ""
 
-#: includes/rest/sourceweb-rest.php:1193
+#: includes/rest/routes.php:1193
 msgid "Nothing changed: the saved key is kept."
 msgstr ""
 
@@ -2703,65 +2703,65 @@ msgstr ""
 msgid "Value deleted."
 msgstr ""
 
-#: includes/search/search-data.php:145
+#: includes/integrations/search-data.php:145
 msgid "Manual import"
 msgstr ""
 
-#: includes/search/search-data.php:181
+#: includes/integrations/search-data.php:181
 msgid "The file is larger than 1 MB."
 msgstr ""
 
-#: includes/search/search-data.php:195
+#: includes/integrations/search-data.php:195
 msgid "The file could not be read."
 msgstr ""
 
 #. translators: %s: why the import was refused.
-#: includes/search/search-data.php:216
+#: includes/integrations/search-data.php:216
 #, php-format
 msgid "Nothing was imported. %s"
 msgstr ""
 
 #. translators: %s: number of rows imported.
-#: includes/search/search-data.php:223
+#: includes/integrations/search-data.php:223
 #, php-format
 msgid "Imported %s row."
 msgid_plural "Imported %s rows."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/search/search-data.php:233
+#: includes/integrations/search-data.php:233
 msgid "The manual search data was cleared."
 msgstr ""
 
 #. translators: %s: provider names, comma separated.
-#: includes/search/search-data.php:240
+#: includes/integrations/search-data.php:240
 #, php-format
 msgid "Search data: provided by %s."
 msgstr ""
 
 #. translators: %s: provider names, comma separated.
-#: includes/search/search-data.php:240
+#: includes/integrations/search-data.php:240
 msgid "Search data: none connected."
 msgstr ""
 
-#: includes/search/search-data.php:255
+#: includes/integrations/search-data.php:255
 msgid "Search data (optional)"
 msgstr ""
 
-#: includes/search/search-data.php:257
+#: includes/integrations/search-data.php:257
 msgid "With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows."
 msgstr ""
 
-#: includes/search/search-data.php:259
+#: includes/integrations/search-data.php:259
 msgid "Page figures"
 msgstr ""
 
-#: includes/search/search-data.php:260
+#: includes/integrations/search-data.php:260
 msgid "Keyword figures"
 msgstr ""
 
 #. translators: 1: number of rows, 2: date.
-#: includes/search/search-data.php:266
+#: includes/integrations/search-data.php:266
 #, php-format
 msgid "%1$s row stored. Last updated: %2$s."
 msgid_plural "%1$s rows stored. Last updated: %2$s."
@@ -2769,24 +2769,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: header row, 2: an example row.
-#: includes/search/search-data.php:271
+#: includes/integrations/search-data.php:271
 #, php-format
 msgid "First row: %1$s. Then one row each, for example %2$s. Window is 28d or 3m. Up to 5,000 rows and 1 MB. Importing replaces what was stored for these figures."
 msgstr ""
 
-#: includes/search/search-data.php:272
+#: includes/integrations/search-data.php:272
 msgid "Paste CSV"
 msgstr ""
 
-#: includes/search/search-data.php:273
+#: includes/integrations/search-data.php:273
 msgid "Or upload a .csv file"
 msgstr ""
 
-#: includes/search/search-data.php:274
+#: includes/integrations/search-data.php:274
 msgid "Import"
 msgstr ""
 
-#: includes/search/search-data.php:279
+#: includes/integrations/search-data.php:279
 msgid "Clear manual search data"
 msgstr ""
 

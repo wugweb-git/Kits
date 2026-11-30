@@ -2,7 +2,7 @@
 /**
  * Directory enrichment in WP Admin:
  * - Sourcing → Enrichment review (Directory → Enrichment review until 25 Oct 2026): its menu item and the filter its
- *   lists use (sourceweb_enrich_where()); the screen is sourceweb-screens.php.
+ *   lists use (sourceweb_enrich_where()); the screen is review.php.
  * - The Directory enrichment settings (each source on or off, the live Google block's key and monthly cap): their
  *   options and checks; they are set on SourceWeb → Settings.
  * - On each listing: the source icon and name beside every field the worker set (hover: the page and the date).
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const SOURCEWEB_ENRICH_CAP = SOURCEWEB_CAP; // manage_sourceweb (sourceweb-caps.php); was edit_others_posts, which still opens it
+const SOURCEWEB_ENRICH_CAP = SOURCEWEB_CAP; // manage_sourceweb (caps.php); was edit_others_posts, which still opens it
 
 /* ---------- Source icons ---------- */
 
@@ -93,7 +93,8 @@ add_action(
 function sourceweb_enrich_meta_fields() {
 	$out = array();
 	foreach ( sourceweb_enrich_fields_all() as $f => $def ) {
-		$key         = array( 'phones' => 'directoryweb_phones', 'hours' => 'directoryweb_opening_hours', 'photos' => 'directoryweb_gallery' )[ $def[1] ] ?? $def[1];
+		$keys        = (array) apply_filters( 'sourceweb_enrich_store_meta_keys', array( 'photos' => 'sourceweb_gallery' ) ); // an adapter names the meta keys of its own stores
+		$key         = $keys[ $def[1] ] ?? $def[1];
 		$out[ $key ] = $out[ $key ] ?? $f;
 	}
 	return $out;
@@ -113,7 +114,7 @@ add_action(
 	'acf/render_field',
 	function ( $field ) {
 		global $post;
-		if ( ! $post || ! sourceweb_is_type( $post->post_type, 'listing' ) ) {
+		if ( ! $post || ! sourceweb_is_enrich_type( $post->post_type ) ) {
 			return;
 		}
 		$map = sourceweb_enrich_meta_fields();
@@ -130,7 +131,7 @@ add_action(
 	'acf/render_field/key=field_directoryweb_listing_msg_provenance',
 	function () {
 		$post = get_post();
-		if ( $post && sourceweb_is_type( $post->post_type, 'listing' ) ) {
+		if ( $post && sourceweb_is_enrich_type( $post->post_type ) ) {
 			sourceweb_enrich_prov_box( $post );
 		}
 	}
@@ -160,7 +161,7 @@ function sourceweb_enrich_prov_box( $post ) {
 add_action(
 	'save_post',
 	function ( $id ) {
-		if ( ! sourceweb_is_type( get_post_type( $id ), 'listing' ) || ! isset( $_POST['sourceweb_enrich_identity_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['sourceweb_enrich_identity_nonce'] ), 'sourceweb_enrich_identity' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
+		if ( ! sourceweb_is_enrich_type( get_post_type( $id ) ) || ! isset( $_POST['sourceweb_enrich_identity_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['sourceweb_enrich_identity_nonce'] ), 'sourceweb_enrich_identity' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
 			return;
 		}
 		$on  = ! empty( $_POST['sourceweb_enrich_identity'] );
@@ -175,7 +176,7 @@ function sourceweb_enrich_flag_label( $k ) {
 	return array( 'invite_claim' => 'Invite to claim', 'reported_closed' => 'Reported closed', 'duplicate' => 'Possible duplicate', 'identity' => 'Identity unresolved' )[ $k ] ?? $k;
 }
 
-/* ---------- To review → Enrichment review (a view of the To review tab, drawn by sourceweb-ui.php) ---------- */
+/* ---------- To review → Enrichment review (a view of the To review tab, drawn by main-page.php) ---------- */
 
 /** Proposals waiting for a decision: the count beside the Enrichment review link. */
 function sourceweb_enrich_pending_count(): int {

@@ -38,7 +38,7 @@ function sourceweb_enrich_merge_skip( $key ) {
  */
 function sourceweb_enrich_merge( $from, $into, $rid ) {
 	global $wpdb;
-	if ( ! sourceweb_is_type( get_post_type( $from ), 'listing' ) || ! sourceweb_is_type( get_post_type( $into ), 'listing' ) || $from === $into ) {
+	if ( ! sourceweb_is_enrich_type( get_post_type( $from ) ) || ! sourceweb_is_enrich_type( get_post_type( $into ) ) || $from === $into ) {
 		return 'not two listings';
 	}
 	if ( 'publish' !== get_post_status( $from ) || 'publish' !== get_post_status( $into ) ) {
@@ -221,8 +221,8 @@ function sourceweb_enrich_unmerge( $from, $u ) {
 function sourceweb_enrich_rest_cleanup( WP_REST_Request $req ) {
 	global $wpdb;
 	$page  = max( 1, (int) ( $req['page'] ?? 1 ) );
-	$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE " . sourceweb_sql_in_types( 'post_type', array( sourceweb_type( 'listing' ) ) ) . " AND post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the type comes from sourceweb_type() and is escaped
-	$ids   = ! sourceweb_type( 'listing' ) ? array() : get_posts( array( 'post_type' => sourceweb_type( 'listing' ), 'post_status' => 'publish', 'numberposts' => 1000, 'offset' => ( $page - 1 ) * 1000, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids' ) );
+	$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE " . sourceweb_sql_in_types( 'post_type', sourceweb_enrich_types() ) . " AND post_status = 'publish'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the types come from sourceweb_enrich_types() and are escaped
+	$ids   = ! sourceweb_enrich_types() ? array() : get_posts( array( 'post_type' => sourceweb_enrich_types(), 'post_status' => 'publish', 'numberposts' => 1000, 'offset' => ( $page - 1 ) * 1000, 'orderby' => 'ID', 'order' => 'ASC', 'fields' => 'ids' ) );
 	update_meta_cache( 'post', $ids );
 	$m     = fn( $id, $k ) => (string) get_post_meta( $id, $k, true );
 	$items = array();

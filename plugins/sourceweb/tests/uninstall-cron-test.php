@@ -49,7 +49,7 @@ foreach ( $it as $file ) {
 $hooks = array();
 foreach ( $scheduled as $arg ) {
 	if ( '$hook' === $arg ) {
-		array_push( $hooks, 'sourceweb_ai_check_all_now', 'sourceweb_ai_check_new' ); // ai-keys.php picks one of the two.
+		array_push( $hooks, 'sourceweb_ai_check_all_now', 'sourceweb_ai_check_new' ); // keys.php picks one of the two.
 	} else {
 		$hooks[] = "'" === $arg[0] ? trim( $arg, "'" ) : ( $consts[ $arg ] ?? 'UNRESOLVED:' . $arg );
 	}

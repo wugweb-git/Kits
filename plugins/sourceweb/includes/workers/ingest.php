@@ -137,20 +137,14 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 	if ( 'press' === $req->get_param( 'type' ) && function_exists( 'sourceweb_press_ingest' ) ) {
 		return sourceweb_press_ingest( $req ); // coverage of the site found by the press-discovery worker: drafts to review
 	}
-	// The worker's kind of item => the role the site gives a content type (post-type-roles.php); research is WordPress's own post.
-	$roles = array(
-		'news'        => 'news',
-		'legal'       => 'library',
-		'listing'     => 'listing',
-		'opportunity' => 'opportunity',
-	);
-	$kind  = (string) $req->get_param( 'type' );
-	if ( ! isset( $roles[ $kind ] ) && 'research' !== $kind ) {
-		return new WP_Error( 'sourceweb_bad_type', 'type must be news, legal, research, listing or opportunity', array( 'status' => 400 ) );
+	// The worker's kind of item is one of the site's item types (Sources → Types): it names the content type it lands in.
+	$kind = sanitize_key( (string) $req->get_param( 'type' ) );
+	if ( ! sourceweb_item_kind( $kind ) ) {
+		return new WP_Error( 'sourceweb_bad_type', 'type must be one of: ' . implode( ', ', array_keys( sourceweb_item_kinds() ) ), array( 'status' => 400 ) );
 	}
-	$type = 'research' === $kind ? 'post' : sourceweb_type( $roles[ $kind ] ); // Resources; tagged Research below
-	// This plugin does not register the News, Library, Directory or Opportunity types (a site's own plugin or DirectoryWeb do): a site without the type gets a clear answer, not an insert into a type that is not there.
-	if ( '' === $type || ! post_type_exists( $type ) ) {
+	$type = sourceweb_item_kind_post_type( $kind );
+	// This plugin registers no content types (a site's own plugin or another plugin does): a site without the type gets a clear answer, not an insert into a type that is not there.
+	if ( '' === $type ) {
 		return new WP_Error( 'sourceweb_type_missing', 'This site has no content type for that kind of item (' . $kind . ').', array( 'status' => 422 ) );
 	}
 	$is_listing     = sourceweb_is_type( $type, 'listing' );
@@ -244,7 +238,7 @@ function sourceweb_ingest( WP_REST_Request $req ) {
 			'post_type'    => $target_type,
 			// Opportunities from approved sources are factual listings (title, organisation, place, deadline, link)
 			// and go live directly (owner's decision, 7 Oct 2026). Everything else waits for review.
-			'post_status'  => $is_opportunity && sourceweb_publish_allowed() ? 'publish' : 'pending', // everything waits for review unless publishing is switched on (sourceweb-context.php)
+			'post_status'  => $is_opportunity && sourceweb_publish_allowed() ? 'publish' : 'pending', // everything waits for review unless publishing is switched on (context.php)
 			'post_title'   => $title,
 			// A research paper's short keyword slug from its headline (research_titles.py, owner 20 Oct 2026).
 			'post_name'    => 'research' === $req->get_param( 'type' ) ? sanitize_title( (string) $req->get_param( 'slug' ) ) : '',
@@ -496,7 +490,7 @@ add_action(
 			array(
 				'methods'             => 'POST',
 				'callback'            => 'sourceweb_ingest',
-				'permission_callback' => 'sourceweb_ingest_can', // not edit_posts: Authors and Contributors may not push items in (sourceweb-context.php)
+				'permission_callback' => 'sourceweb_ingest_can', // not edit_posts: Authors and Contributors may not push items in (context.php)
 			)
 		);
 	}

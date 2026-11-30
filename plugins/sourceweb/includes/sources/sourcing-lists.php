@@ -2,8 +2,8 @@
 /**
  * Sourcing, the one place for what the workers fetch (S3, 8 Oct 2026): the feeds (News feeds: RSS and Google News
  * queries, Library sources, and Opportunity sources), their form and saves, the Press
- * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are drawn by sourceweb-ui.php
- * (sourceweb-ui.php).
+ * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are drawn by main-page.php
+ * (main-page.php).
  *
  * The lists live in the option sourceweb_sources, in the same shape as the workers' sources.yaml (defaults, keywords,
  * sources, categories, press), empty until a site supplies a starter list (filter sourceweb_starter_sources). The workers read them at the start of every
@@ -33,14 +33,14 @@ function sourceweb_gnews_query( $url ) {
 }
 
 /**
- * Source types of the feeds: type => [label, the tab their changes are logged under]. The log keeps the tab names
- * of before 24 Oct 2026 (feeds, library, opportunities), when each type had its own tab.
+ * The tab an item type's changes are logged under (the log keeps the tab names of before 24 Oct 2026).
+ *
+ * @param string $type Item type id.
  */
-const SOURCEWEB_FEED_SOURCE_TYPES = array(
-	'news'        => array( 'News', 'feeds' ),
-	'legal'       => array( 'Library', 'library' ),
-	'opportunity' => array( 'Opportunity', 'opportunities' ),
-);
+function sourceweb_feed_log_tab( string $type ): string {
+	$k = function_exists( 'sourceweb_item_kind' ) ? sourceweb_item_kind( $type ) : null;
+	return $k ? $k['log'] : 'feeds';
+}
 
 /**
  * Save "Workers use these lists" (SourceWeb → Settings) and log it.
@@ -113,7 +113,7 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 		echo sourceweb_actions( sourceweb_btn( 'Back to Feeds', 'chevron-left', array( 'href' => $back ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;
 	}
-	$src = $src ? $src : array( 'id' => '', 'name' => '', 'kind' => 'rss', 'type' => in_array( $type, array( 'news', 'legal' ), true ) ? $type : 'news', 'url' => '', 'on' => true, 'filter' => true );
+	$src = $src ? $src : array( 'id' => '', 'name' => '', 'kind' => 'rss', 'type' => sourceweb_item_kind( $type ) ? $type : (string) array_key_first( sourceweb_item_kinds() ), 'url' => '', 'on' => true, 'filter' => true );
 	$rss = 'rss' === $src['kind'];
 	$q   = sourceweb_gnews_query( $src['url'] );
 	echo '<h2>' . esc_html( $new ? 'Add New Feed' : 'Edit Feed' ) . '</h2>';
@@ -122,9 +122,9 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 	echo '<input type="hidden" name="src[0][id]" value="' . esc_attr( $src['id'] ) . '"><table class="form-table" role="presentation"><tbody>';
 	echo '<tr><th scope="row"><label for="sourceweb-src-type">Type</label></th><td>';
 	if ( $new ) {
-		echo '<select id="sourceweb-src-type" name="src[0][type]"><option value="news"' . selected( $src['type'], 'news', false ) . '>News</option><option value="legal"' . selected( $src['type'], 'legal', false ) . '>Library</option></select><p class="description">News: news items. Library: Library documents and legal news. New kinds of opportunity site need code.</p>';
+		echo '<select id="sourceweb-src-type" name="src[0][type]">' . sourceweb_item_kind_options( (string) $src['type'] ) . '</select><p class="description">' . esc_html__( 'What this feed\'s items are and where they land. Change the list under Sources, Types.', 'sourceweb' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	} else {
-		echo '<input type="hidden" name="src[0][type]" value="' . esc_attr( (string) $src['type'] ) . '">' . esc_html( SOURCEWEB_FEED_SOURCE_TYPES[ $src['type'] ][0] ?? (string) $src['type'] ) . ( $rss ? '' : ' <span class="description">(read by code)</span>' );
+		echo '<input type="hidden" name="src[0][type]" value="' . esc_attr( (string) $src['type'] ) . '">' . esc_html( sourceweb_item_kind_label( (string) $src['type'] ) ) . ( $rss ? '' : ' <span class="description">(read by code)</span>' );
 	}
 	echo '</td></tr>';
 	echo '<tr><th scope="row"><label for="sourceweb-src-name">Name</label></th><td><input type="text" id="sourceweb-src-name" class="regular-text" name="src[0][name]" value="' . esc_attr( $src['name'] ) . '" required></td></tr>';
@@ -147,7 +147,7 @@ function sourceweb_sources_edit_form( $id, $type, $host = '' ) {
 }
 
 /**
- * A feeds list action of the Sources screen (sourceweb-rest-pages.php): on, off, filter_on, filter_off (the keyword check)
+ * A feeds list action of the Sources screen (pages.php): on, off, filter_on, filter_off (the keyword check)
  * or delete (feeds only; sources read by code are kept). Logged per feed.
  *
  * @param string $op  The action.
@@ -187,7 +187,7 @@ function sourceweb_sources_feed_op( $op, array $ids ) {
 	$log = array();
 	foreach ( $what as $t => $w ) {
 		foreach ( $w as $e ) {
-			$log[] = array( SOURCEWEB_FEED_SOURCE_TYPES[ $t ][1] ?? 'feeds', $e[0], $e[1], $e[2] );
+			$log[] = array( sourceweb_feed_log_tab( (string) $t ), $e[0], $e[1], $e[2] );
 		}
 	}
 	sourceweb_src_log_many( $log );
@@ -213,8 +213,8 @@ add_action(
 			if ( null !== $raw && '' !== $raw && '' === $host ) {
 				$host = null; // not a host (a typo): the publisher stays as it is
 			}
-			if ( '' === $id ) { // a new feed: News or Library (new kinds of opportunity site need code)
-				$type = in_array( $type, array( 'news', 'legal' ), true ) ? $type : 'news';
+			if ( '' === $id ) { // a new feed: one of the site's item types
+				$type = sourceweb_item_kind( $type ) ? $type : (string) array_key_first( sourceweb_item_kinds() );
 				if ( '' === $name || '' === $url ) {
 					continue;
 				}
@@ -280,7 +280,7 @@ add_action(
 		$log = array();
 		foreach ( $what as $t => $w ) {
 			foreach ( $w as $e ) {
-				$log[] = array( SOURCEWEB_FEED_SOURCE_TYPES[ $t ][1] ?? 'feeds', $e[0], $e[1], $e[2] );
+				$log[] = array( sourceweb_feed_log_tab( (string) $t ), $e[0], $e[1], $e[2] );
 			}
 		}
 		sourceweb_src_log_many( $log );
@@ -288,7 +288,7 @@ add_action(
 );
 
 /*
- * The Press settings save through sourceweb_sources_sanitize() (the Keywords screen's Press view, sourceweb-rest-pages.php):
+ * The Press settings save through sourceweb_sources_sanitize() (the Keywords screen's Press view, pages.php):
  * the posted part carries its tab in _sourceweb_tab, and the tab's filter (sourceweb_sources_save_<tab>) merges it into the option,
  * keeping the rest as it is. Every other save of sourceweb_sources (feeds, sources on / off, "Workers use these lists") passes
  * through unchanged. Forms of tabs that no longer exist (Categories, Sections, Relay) change nothing.

@@ -136,9 +136,10 @@ require dirname( __DIR__ ) . '/includes/sources/sourcing-basics.php';
 require dirname( __DIR__ ) . '/includes/sources/sources-model.php';
 require dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php';
 require dirname( __DIR__ ) . '/includes/places/places-model.php';
+require dirname( __DIR__ ) . '/includes/sources/source-types-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
-require dirname( __DIR__ ) . '/includes/admin/sourceweb-screens.php';
-require dirname( __DIR__ ) . '/includes/admin/sourceweb-screens-config.php';
+require dirname( __DIR__ ) . '/admin/pages/review.php';
+require dirname( __DIR__ ) . '/admin/pages/config.php';
 
 const SOURCEWEB_ROUTES_OPTION = 'sourceweb_routes';
 function sourceweb_sources_config() {
@@ -216,7 +217,7 @@ foreach ( $GLOBALS['t_hooks'] as $hook => $cb ) {
 		$handlers[ substr( $hook, strlen( 'admin_post_' ) ) ] = $cb;
 	}
 }
-t( 22 === count( $handlers ), 'the screens register their handlers (' . count( $handlers ) . ')' );
+t( 25 === count( $handlers ), 'the screens register their handlers (' . count( $handlers ) . ')' );
 foreach ( $handlers as $action => $cb ) {
 	t( is_callable( $cb ), "$action: the handler exists" );
 	$_SERVER['REQUEST_METHOD'] = 'GET';
@@ -266,6 +267,15 @@ sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '900', 'q
 t( 14 === sourceweb_sources_config()['press']['every_days'], 'days outside 1 to 60 are ignored' );
 sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '7', 'queries' => 'zzz' ), true );
 t( array( 'a', 'b' ) === sourceweb_sources_config()['press']['queries'], 'with the keyword table, press queries are not written from this form' );
+
+// 5b. Coverage: any watch the site names.
+t( true === sourceweb_scr_coverage_save( 'add', array( 'name' => 'Product mentions', 'enabled' => true, 'every_days' => '3', 'queries' => "widget\ngadget", 'type' => 'news' ) ), 'coverage: a watch is added' );
+$cov = sourceweb_coverage_watches();
+t( array( 'press', 'product-mentions' ) === array_keys( $cov ) && 3 === $cov['product-mentions']['every_days'] && array( 'widget', 'gadget' ) === $cov['product-mentions']['queries'], 'coverage: the press watch first, then the site\'s own' );
+t( false === sourceweb_scr_coverage_save( 'save', array( 'id' => 'product-mentions', 'name' => 'Product mentions', 'enabled' => true, 'every_days' => '3', 'queries' => "widget\ngadget", 'type' => 'news' ) ), 'coverage: the same values change nothing' );
+t( false === sourceweb_scr_coverage_save( 'add', array( 'id' => 'press', 'name' => '' ) ), 'coverage: the press watch is not added twice' );
+t( true === sourceweb_scr_coverage_save( 'remove', array( 'id' => 'product-mentions' ) ) && array( 'press' ) === array_keys( sourceweb_coverage_watches() ), 'coverage: a watch is removed' );
+t( true === sourceweb_scr_kw_press_save( array( 'enabled' => true, 'every_days' => '14', 'name' => 'In the news' ), true ) && 'In the news' === sourceweb_coverage_watches()['press']['name'], 'coverage: the press watch can be renamed' );
 
 // 6. Routes from a post.
 $stored = array(

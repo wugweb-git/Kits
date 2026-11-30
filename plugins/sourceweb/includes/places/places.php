@@ -88,6 +88,12 @@ function sourceweb_enhancers(): array {
 				update_post_meta( $post_id, 'sourceweb_short_summary', sourceweb_summary_short( (string) ( $item['summary'] ?? '' ) ) );
 			},
 		),
+		'enrich'        => array(
+			'Fill in details (enrichment: the content type\'s own fields, from its field groups)',
+			static function ( int $post_id ): void {
+				delete_post_meta( $post_id, 'sourceweb_enrich_checked' ); // new: the enrichment worker looks at it next
+			},
+		),
 		'source-credit' => array(
 			'Source credit line',
 			static function ( int $post_id, array $item ): void {
@@ -195,6 +201,55 @@ function sourceweb_external_services(): array {
 function sourceweb_source_types(): array {
 	$more = apply_filters( 'sourceweb_source_types', SOURCEWEB_SOURCE_TYPES );
 	return sourceweb_source_types_clean( is_array( $more ) ? $more : SOURCEWEB_SOURCE_TYPES );
+}
+
+/** Where the site's own item types are kept (Sources → Types). */
+const SOURCEWEB_ITEM_KINDS_OPTION = 'sourceweb_item_kinds';
+
+/**
+ * The item types a source can have: the site's own list (the starting list until it saves one), then whatever plugins
+ * add through `sourceweb_item_kinds`.
+ *
+ * @return array<string, array> id => type (sourceweb_item_kind_clean()).
+ */
+function sourceweb_item_kinds(): array {
+	$saved = get_option( SOURCEWEB_ITEM_KINDS_OPTION, null );
+	$base  = is_array( $saved ) ? $saved : SOURCEWEB_ITEM_KINDS;
+	$more  = apply_filters( 'sourceweb_item_kinds', $base );
+	return sourceweb_item_kinds_clean( is_array( $more ) ? $more : $base );
+}
+
+/**
+ * One item type by id: the site's list first, else the starting list (so items of a type the site removed still land).
+ *
+ * @param string $id Type id.
+ */
+function sourceweb_item_kind( string $id ): ?array {
+	return sourceweb_item_kinds()[ $id ] ?? ( sourceweb_item_kinds_clean( SOURCEWEB_ITEM_KINDS )[ $id ] ?? null );
+}
+
+/**
+ * The content type an item type lands in on this site, or '' when the site has none.
+ *
+ * @param string $id Type id.
+ */
+function sourceweb_item_kind_post_type( string $id ): string {
+	$k = sourceweb_item_kind( $id );
+	if ( ! $k ) {
+		return '';
+	}
+	$type = '' !== $k['post_type'] ? $k['post_type'] : ( function_exists( 'sourceweb_type' ) ? sourceweb_type( $k['role'] ) : '' );
+	return '' !== $type && post_type_exists( $type ) ? $type : '';
+}
+
+/**
+ * An item type's name, or the id itself for one no longer listed.
+ *
+ * @param string $id Type id.
+ */
+function sourceweb_item_kind_label( string $id ): string {
+	$k = sourceweb_item_kind( $id );
+	return $k ? $k['label'] : ucfirst( $id );
 }
 
 /** The feedback table: one row per source, worst acceptance first. */
@@ -351,3 +406,17 @@ add_action(
 		);
 	}
 );
+
+/**
+ * The <option>s of an item-type select: every type, a type this site has no content type for marked so.
+ *
+ * @param string $selected The chosen type id.
+ */
+function sourceweb_item_kind_options( string $selected = '' ): string {
+	$out = '';
+	foreach ( sourceweb_item_kinds() as $id => $k ) {
+		$note = '' === sourceweb_item_kind_post_type( $id ) ? ' ' . __( '(no content type on this site)', 'sourceweb' ) : '';
+		$out .= '<option value="' . esc_attr( $id ) . '"' . selected( $selected, $id, false ) . '>' . esc_html( $k['label'] . $note ) . '</option>';
+	}
+	return $out;
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate each product's Plugins-screen details (includes/plugin-info.php; SourceWeb: includes/admin/plugin-info.php).
+"""Generate each product's Plugins-screen details (includes/plugin-info.php).
 
 What it gives a plugin: its icon and banner, the row links "Getting Started" and "Documentation" (core WordPress adds
 "Version | By | View details" itself), and a "View details" window with the tabs Description, Installation, FAQ, Changelog,
@@ -19,7 +19,7 @@ TARGETS = {
                          works=[('Fluent Forms', 'fluentform', 'the claim form is a Fluent Forms form')]),
     'rankweb': dict(p='rankweb_seo_plugin', name='RankWeb', file="defined( 'RANKWEB_FILE' ) ? RANKWEB_FILE : RANKWEB_DIR . 'rankweb.php'", page="defined( 'RANKWEB_SEO_MENU' ) ? RANKWEB_SEO_MENU : 'rankweb'", out='includes/plugin-info.php',
                     works=[('Rank Math SEO', 'seo-by-rank-math', 'built to run beside it: focus keywords, titles, schema, bulk edit and the redirect tools read and write its fields. Without it RankWeb prints its own basic SEO tags and several tools have nothing to work on')]),
-    'sourceweb': dict(p='sourceweb_src_plugin', name='SourceWeb', file='SOURCEWEB_FILE', page="defined( 'SOURCEWEB_SRC_MENU' ) ? SOURCEWEB_SRC_MENU : 'sourceweb'", out='includes/admin/plugin-info.php', works=[]),
+    'sourceweb': dict(p='sourceweb_src_plugin', name='SourceWeb', file='SOURCEWEB_FILE', page="defined( 'SOURCEWEB_SRC_MENU' ) ? SOURCEWEB_SRC_MENU : 'sourceweb'", out='includes/plugin-info.php', works=[]),
     'insightweb': dict(p='insightweb_si_plugin', name='InsightWeb', file='INSIGHTWEB_FILE', page="defined( 'INSIGHTWEB_SI_SLUG' ) ? INSIGHTWEB_SI_SLUG : 'insightweb'", out='includes/plugin-info.php',
                        works=[('Site Kit by Google', 'google-site-kit', 'it supplies the Search Console figures; without it the Dashboard shows a setup note')]),
     'mailweb': dict(p='mailweb_plugin', name='MailWeb', file='MAILWEB_FILE', page="'mailweb'", out='includes/plugin-info.php',

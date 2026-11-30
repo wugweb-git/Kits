@@ -74,7 +74,7 @@ function get_permalink( $id ) {
 }
 
 require_once dirname( __DIR__ ) . '/includes/keywords/keyword-store-model.php';
-require_once dirname( __DIR__ ) . '/includes/search/search-data.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/search-data.php';
 
 $fails = 0;
 $total = 0;
@@ -249,9 +249,9 @@ chk( array( 'live', 'second', 'manual' ) === array_column( sourceweb_search_prov
 
 /* 5. Consumers: the shapes that carry search fields */
 $src_rows = array( 'impr' => 10, 'clicks' => 2, 'impr3' => 30, 'clicks3' => 6 );
-$read     = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest-sources.php' );
+$read     = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sources.php' );
 chk( false !== strpos( $read, "if ( \$search ) {" ) && false !== strpos( $read, "\$row['search']" ), 'sources rows: the search fields are added only inside "if search"' );
-$read = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest-keywords.php' );
+$read = file_get_contents( dirname( __DIR__ ) . '/includes/rest/keywords.php' );
 chk( false !== strpos( $read, 'if ( $search )' ) && false !== strpos( $read, "'impr' => fn( \$x ) => \$x['impr'] ) : array()" ), 'keyword rows and sort: impr only with a provider' );
 unset( $src_rows );
 

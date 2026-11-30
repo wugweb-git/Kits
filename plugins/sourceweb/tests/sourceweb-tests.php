@@ -1,6 +1,6 @@
 <?php
 /**
- * SourceWeb's new screens (sourceweb-model.php): the To review list shaper, the Listing details grouping, the day log
+ * SourceWeb's new screens (screen-model.php): the To review list shaper, the Listing details grouping, the day log
  * and "save only what changed". Plain PHP, required by tests/run.php after its helpers.
  *
  * @package sourceweb
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput -- a command-line test runner.
 
-require dirname( __DIR__ ) . '/includes/admin/sourceweb-model.php';
+require dirname( __DIR__ ) . '/admin/views/screen-model.php';
 
 // ---- why it waits ----
 sourceweb_t( 'no keyword hit' === sourceweb_why_text( 'held: no keyword hit', 'draft' ), 'why: "held: " is dropped' );
@@ -250,7 +250,7 @@ $all = sourceweb_dashboard_charts( $clog, '2026-11-17' );
 sourceweb_t( isset( $all['funnel'], $all['throughput'], $all['dupes'], $all['queue'] ) && 14 === count( $all['throughput'] ) && 3 === count( $all['funnel'] ), 'charts: the payload has the funnel and the three daily series' );
 
 // ---- the routes: a capability on every one, none open ----
-$rest = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest.php' );
+$rest = file_get_contents( dirname( __DIR__ ) . '/includes/rest/routes.php' );
 sourceweb_t( false === strpos( $rest, '__return_true' ), 'routes: none is open to everyone' );
 sourceweb_t( 1 === substr_count( $rest, "'permission_callback' => sourceweb_rest_can( \$r[1] )" ), 'routes: every route registers through the one permission check' );
 preg_match_all( "/^\t\t\t'\/[^']+'\s*=> array\(\s*'(GET|POST)',\s*(SOURCEWEB_REVIEW_CAP|SOURCEWEB_ENRICH_CAP|SOURCEWEB_SRC_CAP),/m", $rest, $m );
@@ -295,7 +295,7 @@ sourceweb_t( 2 === $l['page'] && 'd' === $l['rows'][0]['id'], 'list: a page past
 // ---- the rebuilt tabs' routes: administrators only, through the one permission check, no key goes out ----
 $pages = '';
 foreach ( array( 'pages', 'workers', 'sources', 'keywords', 'rules' ) as $part ) { // the routes, and the callbacks split out of the one file
-	$pages .= file_get_contents( dirname( __DIR__ ) . "/includes/rest/sourceweb-rest-$part.php" );
+	$pages .= file_get_contents( dirname( __DIR__ ) . "/includes/rest/$part.php" );
 }
 sourceweb_t( false === strpos( $pages, '__return_true' ), 'page routes: none is open to everyone' );
 sourceweb_t( 1 === substr_count( $pages, "'permission_callback' => sourceweb_rest_can( \$r[1] )" ), 'page routes: every route registers through the one permission check' );
@@ -308,7 +308,7 @@ sourceweb_t( 1 === substr_count( $wa, "if ( \$meta !== \$was ) { // a Save with 
 sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_shorts_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_source_save(' ) && false !== strpos( $pages, 'sourceweb_sources_feed_op(' ), 'sources routes: list actions, short names, source save and feed actions through the shared functions' );
 $pol = file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php' );
 sourceweb_t( false !== strpos( $pol, 'function sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pol, 'function sourceweb_sourcing_shorts_apply(' ) && false === strpos( $pol, "'admin_post_sourceweb_sourcing_keywords'" ), 'sources: the shared list functions stay; the classic list handler is gone' );
-$ui = file_get_contents( dirname( __DIR__ ) . '/includes/admin/sourceweb-ui.php' );
+$ui = file_get_contents( dirname( __DIR__ ) . '/admin/pages/main-page.php' );
 sourceweb_t( false !== strpos( $ui, "const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'logs', 'settings' );" ), 'ui: every Sourcing tab is a screen (Rejected, Relay log and Change log are views of Logs)' );
 sourceweb_t( false === strpos( $ui, "\$_GET['ui']" ) && false === strpos( $ui, 'sourceweb_rules_live' ) && false === strpos( $ui, 'sourceweb_sourcing_kw_on' ), 'ui: no ui switch and no phase fallback: every screen is drawn by the plugin\'s own pages' );
 sourceweb_t( 12 === substr_count( $pages, '$ready = sourceweb_rules_ready();' ), 'rules routes: every route refuses before the phase 3 migration (409)' );
@@ -323,8 +323,8 @@ sourceweb_t( false !== strpos( $kwa, 'function sourceweb_sourcing_kw_bulk(' ) &&
 sourceweb_t( 8 === substr_count( $pages, '$ready = sourceweb_keywords_ready();' ), 'keywords routes: every save and list refuses before the keyword table (409)' );
 
 // ---- AI models: its own routes, no key goes out, the shared saves ----
-$air = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest-ai.php' );
-$aik = file_get_contents( dirname( __DIR__ ) . '/includes/ai/ai-keys.php' );
+$air = file_get_contents( dirname( __DIR__ ) . '/includes/rest/ai.php' );
+$aik = file_get_contents( dirname( __DIR__ ) . '/includes/integrations/ai/keys.php' );
 sourceweb_t( false === strpos( $air, '__return_true' ) && 1 === substr_count( $air, "'permission_callback' => sourceweb_rest_can( SOURCEWEB_SRC_CAP )" ), 'ai routes: every route through the one permission check, manage_options' );
 preg_match_all( "/^\t\t\t'\/ai[^']*'\s*=> array\(\s*'(GET|POST)'/m", $air, $m );
 sourceweb_t( 7 === count( $m[0] ), 'ai routes: 7 routes under sourceweb/v1 (' . count( $m[0] ) . ')' );
@@ -335,7 +335,7 @@ sourceweb_t( false !== strpos( $aik, 'function sourceweb_ai_keys_add(' ) && fals
 sourceweb_t( false !== strpos( $aik, "if ( \$rows !== \$orig ) {\n\t\tupdate_option( 'sourceweb_ai_models', \$rows, false );" ) && false !== strpos( $aik, "if ( ! \$what ) {\n\t\t\treturn 0;" ), 'ai: a list action or edit with no change writes nothing' );
 
 // ---- Rejected, Relay log, Change log: read-only, from the shared row functions ----
-$lg = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest-logs.php' );
+$lg = file_get_contents( dirname( __DIR__ ) . '/includes/rest/logs.php' );
 sourceweb_t( 1 === substr_count( $lg, "'permission_callback' => sourceweb_rest_can( SOURCEWEB_SRC_CAP )" ) && 1 === substr_count( $lg, "'methods'             => 'GET'" ) && false === strpos( $lg, 'update_option' ), 'report routes: GET only, manage_options, nothing written' );
 sourceweb_t( false !== strpos( $lg, 'sourceweb_relevance_rejected_rows()' ) && false !== strpos( $lg, 'sourceweb_relay_log_rows()' ) && false !== strpos( $lg, 'sourceweb_sourcing_change_rows()' ), 'report routes: the shared row functions' );
 $rel = file_get_contents( dirname( __DIR__ ) . '/includes/rules/relevance.php' );
@@ -344,6 +344,6 @@ sourceweb_t( false !== strpos( $rel, 'function sourceweb_relevance_rejected_rows
 
 
 // Enrichment review: thumbnails and source links, http(s) only.
-$er = file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest.php' );
+$er = file_get_contents( dirname( __DIR__ ) . '/includes/rest/routes.php' );
 sourceweb_t( false !== strpos( $er, "\$f['currentPics']  = sourceweb_enrich_pics(" ) && false !== strpos( $er, "\$f['proposedPics'] = sourceweb_enrich_pics(" ), 'enrichment: logo and photos carry their pictures' );
 sourceweb_t( 2 <= substr_count( $er, "preg_match( '#^https?://#'" ), 'enrichment: pictures and source links are http(s) only' );

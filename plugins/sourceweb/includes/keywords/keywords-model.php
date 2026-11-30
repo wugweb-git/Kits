@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/keyword-store-model.php'; // the normal form, the role check, spellings
-require_once dirname( __DIR__ ) . '/compat/post-type-roles.php'; // which post type plays which role (the site says, through a filter)
+require_once dirname( __DIR__, 2 ) . '/includes/models/post-type-roles.php'; // which post type plays which role (the site says, through a filter)
 
 /** The old lists and the role each gives: list key => [role bit, where it lives, label]. */
 const SOURCEWEB_KW_LISTS = array(

@@ -123,9 +123,9 @@ require dirname( __DIR__ ) . '/includes/places/places-model.php';
 require dirname( __DIR__ ) . '/includes/sources/source-types-model.php';
 require dirname( __DIR__ ) . '/includes/sources/external-services-model.php';
 require dirname( __DIR__ ) . '/includes/places/places.php';
-// The real sourceweb_rest_can() (the no-Kits-Core branch), cut out of sourceweb-rest.php: loading that whole file registers
+// The real sourceweb_rest_can() (the no-Kits-Core branch), cut out of routes.php: loading that whole file registers
 // every route and needs the rest of the plugin.
-$rest_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/rest/sourceweb-rest.php' );
+$rest_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/rest/routes.php' );
 preg_match( '/^function sourceweb_rest_can\(.*?^}\n/ms', $rest_src, $m );
 t_eval( $m[0] ?? '' );
 

@@ -3,7 +3,7 @@
  * Sourcing → Keywords on SourceWeb's own keyword table (keyword-store.php; sourcing restructure phase 2, owner 25 Oct 2026). Active
  * once phase 2 is migrated (sourceweb_sourcing_phase() >= 2).
  *
- * - The screen is drawn by sourceweb-screens-config.php (its routes in sourceweb-rest-pages.php): the records with a
+ * - The screen is drawn by config.php (its routes in pages.php): the records with a
  *   Sourcing or Press role, views by role, the Press view with its settings, Category words,
  *   Search suggestions, and each keyword's edit form. This file has their saves and help tabs.
  * - Every add, edit and delete goes through the one role setter (sourceweb_kw_set_roles: never Include with

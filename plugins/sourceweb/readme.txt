@@ -5,31 +5,30 @@ Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
 Stable tag: 0.8.0
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Brings in news from RSS and Atom feeds, applies source trust and keyword rules, and queues items for editors to review.
+Brings in items from sources you define, checks them against your rules and queues them for review, then sends them to the places you choose.
 
 == Description ==
 
 SourceWeb decides what comes into your site and lets your editorial team review it from a dedicated SourceWeb admin menu.
 
-* **Sources:** Manage publisher hosts with trust status (allowed, neutral, or blocked), feeds, optional relay settings, and locally cached site icons.
-* **Keywords & Rules:** Configure include, context, and exclude keyword lists alongside per-section rules, domain trust overrides, and feed tag exclusions.
+* **Sources:** Manage publisher hosts with trust status (allowed, neutral, or blocked), feeds, optional relay settings, and locally cached site icons. Types are your own: a name and the content type each lands in.
+* **Keywords & Rules:** Configure include, context, and exclude keyword lists alongside per-section rules, domain trust overrides, and feed tag exclusions. Coverage lists what the workers look for (press, a product, anything you name).
 * **Review Queues:** Approve, publish, or reject incoming items and enrichment proposals in To review and Enrichment review.
 * **Reports & Jobs:** Monitor worker heartbeats, rejected items, relay logs, and change logs.
 * **Optional AI & Worker Endpoints:** Configure optional AI provider keys with daily caps and REST endpoints for ingestion, relay, relevance, same-story grouping, summaries, and enrichment.
 
-SourceWeb operates on its own with no mandatory plugin dependencies, and works with DirectoryWeb when it is active. Its keywords live in its own table; no other plugin's data is read.
+SourceWeb operates on its own with no mandatory plugin dependencies. Adapters add what another plugin's content types need (one for DirectoryWeb today), only when that plugin is active. Its keywords live in its own table; no other plugin's data is read.
 
-**How items arrive.** SourceWeb does not fetch feeds inside WordPress. The list of sources you keep here is read by external workers (scripts run outside your site, for example GitHub Actions), and they send each item to this site's ingest routes (`/wp-json/sourceweb/v1/ingest`) with an application password.  Without workers, no items arrive. The workers themselves are not part of this plugin.
+**How items arrive.** SourceWeb does not fetch feeds inside WordPress. The list of sources you keep here is read by external workers (scripts run outside your site, for example GitHub Actions), and they send each item to this site's ingest routes (`/wp-json/sourceweb/v1/ingest`) with an application password. Each source has a type from your own list (Sources, Types: a name and the content type it lands in), and Keywords, Coverage lists what the workers look for in the news and on the web (press, mentions of a product, anything you name). Without workers, no items arrive. The workers themselves are not part of this plugin.
 
-**What other plugins add.** Nothing is needed to open a screen: every SourceWeb screen is a plain WordPress admin page (a table or a list with forms). Sources, AI models, To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log, Change log and Settings all open and save. What needs another plugin is said on the screen: Enrichment review needs DirectoryWeb's listings, and search suggestions under Keywords appear only when another plugin sends keywords to SourceWeb. Run now on Workers needs a GitHub token and a workers repository in wp-config.php.
+**What other plugins add.** Nothing is needed to open a screen: every SourceWeb screen is a plain WordPress admin page (a table or a list with forms). Sources, AI models, To review, Enrichment review, Keywords, Rules, Places, Workers, Rejected, Relay log, Change log and Settings all open and save. What needs setting up is said on the screen: Enrichment review needs a content type with "Fill in details" switched on under Setup, Places (its fields come from that type's own field groups), and search suggestions under Keywords appear only when another plugin sends keywords to SourceWeb. Run now on Workers needs a GitHub token and a workers repository in wp-config.php.
 
 **Who may push items, and what goes live.** The worker routes need the SourceWeb capability (`manage_sourceweb`, held by administrators and by roles that can edit others' posts), or administrator rights; Authors and Contributors cannot use them. Change it with the `sourceweb_ingest_capability` filter. Every item arrives as Pending and waits in To review: nothing is published without a person unless an administrator ticks **Publishing** in SourceWeb → Settings (or a site returns true from the `sourceweb_allow_publish` filter).
 
-
-**Content types.** SourceWeb does not register content types. A site (or another plugin or theme) says which type plays which role (news, library, listing, opportunity, press) through the `sourceweb_post_type_roles` filter. On a site with no type for a role, the ingest route answers with an error for that kind of item and creates nothing.
+**Content types.** SourceWeb does not register content types. Each type under Sources, Types names the content type its items land in; the starting types (News, Legal, Opportunity, Listing) find theirs through the `sourceweb_post_type_roles` filter, and Research lands in Posts. A plugin can add types through the `sourceweb_item_kinds` filter. When the site has no content type for an item's type, the ingest route answers with an error and creates nothing.
 
 **API keys.** AI keys and the Google Places key are stored as saved in the WordPress options table (not encrypted). The admin screens and REST routes show a key only as its last four characters. The one route that returns the full keys, `/wp-json/sourceweb/v1/ai-keys`, does so only to a worker signed in with an application password; any other caller gets them masked.
 
@@ -51,7 +50,7 @@ SourceWeb has no search data of its own. When a search tool provides figures, So
 
 = Does SourceWeb require other plugins? =
 
-No. SourceWeb installs and operates independently with native WordPress admin screens. If DirectoryWeb is active, SourceWeb integrates with it automatically.
+No. SourceWeb installs and operates independently with native WordPress admin screens. If DirectoryWeb is active, its adapter adds DirectoryWeb's listings and the fields DirectoryWeb declares.
 
 = What happens if no AI or external API keys are configured? =
 
@@ -93,9 +92,10 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Changelog ==
 
 = 0.8.0 =
+* Licence: GPLv3 or later (was GPLv2 or later).
+* Source types are your own (Sources, Types: a name and the content type it lands in), and Keywords, Coverage replaces Press coverage: rename it, or add any other coverage with its own queries, interval and type. Setup is the second tab.
+* Filling in entries works for any content type: switch on "Fill in details" for a place under Setup, Places. The fields come from that type's own field groups; DirectoryWeb's listings and fields come through an adapter when DirectoryWeb is active.
 * One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
-
-= Unreleased =
 * Search data (optional): an external handshake of three WordPress filters, so the Search value column on Sources, the keyword impressions in the keyword results report and the Keywords list, and the keyword suggestions can use figures from any search tool. SourceWeb calls no other plugin and shows none of it without a provider. A built-in Manual import (SourceWeb, Settings, Search data) takes a CSV of page or keyword figures.
 * Tenant-neutral clean-up: the postal-code reader, place matching against a government place file, the animal keyword role (Topic) and the enrichment fields for one kind of organisation (emergency number, registration type, animals helped, areas served, payment ID, adopt link, state and district) are removed. SourceWeb finds and reviews items and enriches listings for any niche and country; a site supplies places through the filters `sourceweb_title_places` and `sourceweb_summary_places` and the action `sourceweb_ingest_place`, and service names through `sourceweb_enrich_service_map`. An item is kept when it has an Include word (and a Context word when that list has words) and no Exclude word. No migration is provided.
 
@@ -126,7 +126,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 
 = 0.4.1 =
 * The second pass of taking site-specific code out of the plugin.
-* Post types by role. SourceWeb no longer names any site's content types. New `includes/compat/post-type-roles.php`: the filter `sourceweb_post_type_roles` (role => post type; roles news, library, campaign, opportunity, listing, press, social; default empty) and the helpers `sourceweb_type( $role )`, `sourceweb_is_type( $type, $role )`, `sourceweb_is_any_type()`, `sourceweb_types( $roles )`, `sourceweb_types_with()`, `sourceweb_item_types()` and `sourceweb_sql_in_types( $column, $types )` (a quoted `IN (...)` list, or `1=0` when there are none). The listing role comes from DirectoryWeb's `directoryweb_post_type()` when that plugin is active. A role with no type is "not applicable": no query, no notice, no empty `IN ()`.
+* Post types by role. SourceWeb no longer names any site's content types. New `includes/models/post-type-roles.php`: the filter `sourceweb_post_type_roles` (role => post type; roles news, library, campaign, opportunity, listing, press, social; default empty) and the helpers `sourceweb_type( $role )`, `sourceweb_is_type( $type, $role )`, `sourceweb_is_any_type()`, `sourceweb_types( $roles )`, `sourceweb_types_with()`, `sourceweb_item_types()` and `sourceweb_sql_in_types( $column, $types )` (a quoted `IN (...)` list, or `1=0` when there are none). The listing role comes from DirectoryWeb's `directoryweb_post_type()` when that plugin is active. A role with no type is "not applicable": no query, no notice, no empty `IN ()`.
 * The constants that held slugs became functions built from the roles: `REVIEW_TYPES` is `sourceweb_review_types()`, `RELEVANCE_TYPES` is `sourceweb_relevance_types()`, `SAME_STORY_TYPES` is `sourceweb_same_story_types()`, `RULES_SUMMARY_ALIAS`, `RULES_SUMMARY_INHERIT` and `RULES_WORKER_TYPES` are `sourceweb_rules_summary_alias()`, `sourceweb_rules_summary_inherit()` and `sourceweb_rules_worker_types()`, and `SOURCING_PUSH_SECTION` is `sourceweb_sourcing_push_section()`. Hooks that were added at load time for each type (bulk Publish, the Review column, the post meta for the publisher image switch) are added on `init`. `wp aw news-titles apply --type` is now `news` or `press`.
 * The Directory enrichment is generic again. New neutral filters: `sourceweb_enrich_sources`, `sourceweb_enrich_fields`, `sourceweb_enrich_claim_fields`, `sourceweb_enrich_listing_payload`, `sourceweb_enrich_queue_steps`, `sourceweb_enrich_index_item`, `sourceweb_enrich_cleanup_item` and `sourceweb_enrich_duplicate_keys`. Stored meta keys and source keys are unchanged.
 * `tools/validate/check-visible-brand.py` passes for SourceWeb with an empty allowlist.
@@ -184,7 +184,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Upgrade Notice ==
 
 = 0.8.0 =
-New shared admin layout.
+New shared admin layout, your own source types and coverage, and the licence is now GPLv3 or later.
 
 = 0.7.5 =
 Hook names and variables now carry the plugin prefix.

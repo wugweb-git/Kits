@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once dirname( __DIR__ ) . '/compat/post-type-roles.php'; // which post type plays which role (the site says, through a filter)
+require_once dirname( __DIR__, 2 ) . '/includes/models/post-type-roles.php'; // which post type plays which role (the site says, through a filter)
 
 /**
  * Summary rule sections of before phase 3, by the post type that now holds them: post type => the old section name.

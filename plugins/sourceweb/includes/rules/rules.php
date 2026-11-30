@@ -21,7 +21,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 const SOURCEWEB_ENRICH_RULES_OPTION = 'sourceweb_enrich_field_rules';
 
 /** The listing's first ACF field group; every group whose key starts with it is a listing group (one box each). */
-const SOURCEWEB_ENRICH_LISTING_GROUP = 'group_directoryweb_listing';
 
 // Media & PR is a section (owner's decision 12): it is not public, so it opts in. After press.php registers it.
 add_action(
@@ -169,35 +168,32 @@ function sourceweb_enrich_field_rule( $field ) {
 }
 
 /**
- * The listing's fields across its field groups (the first group and its address, … groups; one box each), in
- * menu_order: from ACF (Secure Custom Fields) when it is active, so a field added in wp-admin is there; else from the
- * groups' local JSON.
+ * The field groups of the content types SourceWeb fills in (sourceweb_enrich_types()): from ACF (Secure Custom Fields)
+ * when it is active, the groups whose location is one of those types; an adapter adds groups ACF does not load
+ * (filter sourceweb_enrich_field_groups, e.g. local JSON).
  *
- * @return array
+ * @return array[] Groups: key, title, menu_order, fields.
  */
-function sourceweb_enrich_listing_acf_fields() {
+function sourceweb_enrich_field_groups(): array {
+	$types  = sourceweb_enrich_types();
+	$groups = array();
 	if ( function_exists( 'acf_get_field_groups' ) && function_exists( 'acf_get_fields' ) ) {
-		$groups = array();
-		foreach ( (array) acf_get_field_groups() as $g ) {
-			if ( is_array( $g ) && 0 === strpos( (string) ( $g['key'] ?? '' ), SOURCEWEB_ENRICH_LISTING_GROUP ) ) {
-				$g['fields'] = (array) acf_get_fields( $g['key'] );
-				$groups[]    = $g;
+		foreach ( $types as $type ) {
+			foreach ( (array) acf_get_field_groups( array( 'post_type' => $type ) ) as $g ) {
+				if ( is_array( $g ) && '' !== (string) ( $g['key'] ?? '' ) && ! isset( $groups[ $g['key'] ] ) ) {
+					$g['fields']         = (array) acf_get_fields( $g['key'] );
+					$groups[ $g['key'] ] = $g;
+				}
 			}
 		}
-		$f = sourceweb_enrich_listing_groups_fields( $groups, SOURCEWEB_ENRICH_LISTING_GROUP );
-		if ( $f ) {
-			return $f;
-		}
 	}
-	$groups = array();
-	$dir    = ( defined( 'DIRECTORYWEB_DIR' ) ? DIRECTORYWEB_DIR : dirname( __DIR__, 3 ) . '/directoryweb/' ) . 'acf-json/'; // the listing field groups are DirectoryWeb's
-	foreach ( (array) glob( $dir . SOURCEWEB_ENRICH_LISTING_GROUP . '*.json' ) as $file ) {
-		$json = is_readable( $file ) ? json_decode( (string) file_get_contents( $file ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions -- a local file
-		if ( is_array( $json ) ) {
-			$groups[] = $json;
-		}
-	}
-	return sourceweb_enrich_listing_groups_fields( $groups, SOURCEWEB_ENRICH_LISTING_GROUP );
+	$more = apply_filters( 'sourceweb_enrich_field_groups', array_values( $groups ), $types );
+	return is_array( $more ) ? $more : array_values( $groups );
+}
+
+/** The fields of those groups, one after another (in menu_order, then key). */
+function sourceweb_enrich_listing_acf_fields() {
+	return sourceweb_enrich_listing_groups_fields( sourceweb_enrich_field_groups(), '' );
 }
 
 /** The Directory schema (rules-model.php sourceweb_enrich_schema_build) for enrich/config; built once per request. */
@@ -207,9 +203,12 @@ function sourceweb_enrich_schema() {
 		return $memo;
 	}
 	$secs  = function_exists( 'sourceweb_sources_config' ) ? (array) ( sourceweb_sources_config()['sections'] ?? array() ) : array();
-	$listing = sourceweb_type( 'listing' );
-	$types   = '' !== $listing ? (array) ( $secs[ $listing ]['tags'] ?? array() ) : array();
-	$out   = sourceweb_enrich_schema_build( sourceweb_enrich_listing_acf_fields(), sourceweb_enrich_fields(), SOURCEWEB_ENRICH_LISTING_GROUP, $types, (array) apply_filters( 'sourceweb_enrich_services', array() ) ); // slug => name of the services a listing can offer; a site supplies them
+	$types = array(); // the tags each filled-in content type's section allows
+	foreach ( sourceweb_enrich_types() as $t ) {
+		$types = array_merge( $types, (array) ( $secs[ $t ]['tags'] ?? array() ) );
+	}
+	$types = array_values( array_unique( $types ) );
+	$out   = sourceweb_enrich_schema_build( sourceweb_enrich_listing_acf_fields(), sourceweb_enrich_fields(), implode( ',', array_column( sourceweb_enrich_field_groups(), 'key' ) ), $types, (array) apply_filters( 'sourceweb_enrich_services', array() ) ); // slug => name of the services a listing can offer; a site supplies them
 	if ( did_action( 'init' ) ) {
 		$memo = $out;
 	}

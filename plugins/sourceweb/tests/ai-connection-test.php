@@ -110,9 +110,9 @@ function wp_remote_retrieve_headers( $r ) {
 
 $root = dirname( __DIR__ );
 define( 'SOURCEWEB_SOURCING_DIR', $root . '/' );
-require $root . '/includes/ai/ai-jobs.php';
-require $root . '/includes/ai/ai-keys.php';
-require $root . '/includes/ai/ai-core-client.php';
+require $root . '/includes/integrations/ai/jobs.php';
+require $root . '/includes/integrations/ai/keys.php';
+require $root . '/includes/integrations/ai/core-client.php';
 
 $fails = 0;
 $count = 0;

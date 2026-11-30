@@ -11,7 +11,7 @@
  *
  * Options:
  *   Settings: sourceweb_search_manual (the manually imported search figures), sourceweb_backfill_floor, sourceweb_allow_publish, sourceweb_enrich_sources, sourceweb_enrich_google_key, sourceweb_enrich_live_cap, sourceweb_enrich_field_rules,
- *   sourceweb_summary_rules, sourceweb_sourcing_dismissed, sourceweb_workers_groups.
+ *   sourceweb_summary_rules, sourceweb_sourcing_dismissed, sourceweb_workers_groups, sourceweb_item_kinds (Sources → Types).
  *   Records, logs and markers: sourceweb_ai_free_caps, sourceweb_ai_usage, sourceweb_ai_provider_icons, sourceweb_ai_model_preference, sourceweb_enrich_db, sourceweb_enrich_hosts,
  *   sourceweb_enrich_ledger, sourceweb_ingest_heartbeat, sourceweb_ingest_watchdog_at, sourceweb_ingest_watchdog_last, sourceweb_relay_log,
  *   sourceweb_relevance_alert_notice, sourceweb_relevance_alert_pending, sourceweb_relevance_rejected, sourceweb_site_opportunities_last,
@@ -41,7 +41,7 @@
  *   (SourceWeb's Settings also saves them); the sourceweb_research_citation event (its work is the site's).
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/sourceweb-sourcing-uninstall-<YYYYmmdd-His>.jsonl.gz
- * (includes/lifecycle/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
+ * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept). If the backup cannot be written, nothing is deleted.
  *
  * Runs for the current site only.
@@ -78,6 +78,7 @@ $sourceweb_src_options = array(
 	'sourceweb_summary_rules',
 	'sourceweb_sourcing_dismissed',
 	'sourceweb_workers_groups',
+	'sourceweb_item_kinds',
 	'sourceweb_ai_free_caps',
 	'sourceweb_ai_usage',
 	'sourceweb_ai_provider_icons',
@@ -126,7 +127,7 @@ $sourceweb_src_options = array(
 );
 
 global $wpdb;
-require_once __DIR__ . '/includes/lifecycle/uninstall-backup.php';
+require_once __DIR__ . '/includes/core/uninstall-backup.php';
 $sourceweb_uninst_slug = 'sourceweb';
 $sourceweb_uninst_file = __DIR__ . '/sourceweb.php';
 if ( ! sourceweb_src_uninstall_backup( $sourceweb_uninst_slug, $sourceweb_uninst_file, array_merge( $sourceweb_src_options, array( 'sourceweb_src_delete_data_on_uninstall' ) ), array( 'sourceweb_worker_runs_', 'sourceweb_backup_1_', 'sourceweb_backup_2_', 'sourceweb_backup_3_', 'sourceweb_backup_4_' ), array( $wpdb->prefix . 'sourceweb_enrich', $wpdb->prefix . 'sourceweb_keywords', $wpdb->prefix . 'sourceweb_kw_map' ) ) ) {

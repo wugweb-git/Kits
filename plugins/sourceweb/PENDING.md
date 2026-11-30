@@ -1,5 +1,18 @@
 # SourceWeb: Pending & Roadmap
 
+## Actions (owner, 30 Nov 2026; not started)
+
+- Actions are SourceWeb's six steps, not a separate automation layer (owner): source what, from which origins, via which worker, within which guardrail, to which place, enhanced for that place (ARCHITECTURE.md). A recipe fills in the six; each step can be "my own words" for the AI ("crawl for xyz" is steps 1 to 3, "lint my design system" is a guardrail run on a place, "enrich my data schema" is step 6). Scale like AutomatorWP. The person picks what; SourceWeb picks how it runs (on the site through Action Scheduler or WP-Cron, server cron, outside: a workflow or webhook, or an AI connection). Results go to review. Other plugins add origins, places and enhancements through adapters, never as requirements. Setup is the second tab; Actions would sit under it. Design first, for the owner to approve. MailWeb and PlanWeb are deferred; DirectoryWeb is next.
+
+## Outputs are custom (owner, 30 Nov 2026)
+
+- Every output is a place the owner adds (Setup → Places: a content type from the site, a plugin, a workflow, other), chosen by routes. Possible uses are open (news, a portfolio, testimonials, resources, lead generation into Enquiries or a CRM). Nothing should assume a fixed list.
+- Done (not yet committed): filling in entries is the place enhancement "Fill in details" (`enrich`), for any content type. The fields come from that type's ACF field groups (switched on in Field rules) plus logo, photos, short bio and merge. DirectoryWeb is an adapter (`includes/integrations/adapters/directoryweb.php`) that reads DirectoryWeb's own schema (`directoryweb_meta_schema()`) and its phone and hours lists; its fields are written only on its listings. Seen on test.wugweb.com: Enrichment review says no type is filled in yet; Places shows no place yet (none added), so the switch itself was not seen.
+- For the DirectoryWeb pass: SourceWeb no longer registers `directoryweb_address`, `_linkedin`, `_ig_followers`, `_ig_posts`, `_last_post`, `_wikidata` and no longer fills `_pincode` or `_reported_closed`. DirectoryWeb uses some of them (claims, geocode, status) but does not declare them in its schema; it should, then SourceWeb fills them again.
+- Still to do: ingest, rules and review still ask for fixed roles (news, library, campaign, opportunity, listing, press, social; `includes/models/post-type-roles.php`). Move those onto places.
+- Done (not yet committed): source types (Sources → Types) and coverage watches (Keywords → Coverage) are the site's own. Workers: the press worker still reads only `press`; a watch the site adds under `coverage`, and a type the site adds, need the workers to read them (the workers are in the Animal Writes workers repo, not touched).
+- A fixed-role "Content types" section under Settings was tried and removed the same day: it duplicated Places.
+
 ## Status, 29 Nov 2026 (late): shared UI, staging
 
 - Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
@@ -111,7 +124,7 @@ The content ingestion and syndication plugin owns:
 ## Open Tasks & Enhancements (Resolved 26 Nov 2026)
 
 1. **AI Model Router Parity**:
-   - ✅ Added owner-consent gate for free/open model routers (`includes/ai/ai-router-consent.php`: `sourceweb_ai_open_models_allowed()`, `sourceweb_ai_filter_router_models()`, `/sourceweb/v1/ai/open-consent`).
+   - ✅ Added owner-consent gate for free/open model routers (`includes/integrations/ai/router-consent.php`: `sourceweb_ai_open_models_allowed()`, `sourceweb_ai_filter_router_models()`, `/sourceweb/v1/ai/open-consent`).
    - ✅ Added feed source quality threshold evaluator (`sourceweb_evaluate_source_quality()`, `/sourceweb/v1/sources/evaluate-quality`).
 
 ## Carried over from docs/org (26 Nov 2026)
@@ -134,7 +147,7 @@ Open items from the retired plan docs, each checked against the code on 26 Nov. 
 
 ## HOLD: AI open-model consent gate and quality scorer (review of 26 Nov 2026, not released)
 
-Code is on kits-suite (`includes/ai/ai-router-consent.php`, commit 0ba8c39). It is dead code: `sourceweb_ai_filter_router_models()` and `sourceweb_ai_open_models_allowed()` are called nowhere, `ai-keys.php` and `rules/relevance.php` still route to OpenRouter with no consent check, and nothing shows the scorer. Before release: wire the gate; add an admin control to give consent (today only a REST route); migrate sites that already hold an OpenRouter, Requesty or Hugging Face key (consent defaults to false, which would stop their routing); clamp `threshold` to 0-1; name Requesty and Hugging Face in the readme's External services. The plugin-info slug changed from `sourceweb-sourcing` to `sourceweb`: check the update row on existing sites.
+Code is on kits-suite (`includes/integrations/ai/router-consent.php`, commit 0ba8c39). It is dead code: `sourceweb_ai_filter_router_models()` and `sourceweb_ai_open_models_allowed()` are called nowhere, `integrations/ai/keys.php` and `rules/relevance.php` still route to OpenRouter with no consent check, and nothing shows the scorer. Before release: wire the gate; add an admin control to give consent (today only a REST route); migrate sites that already hold an OpenRouter, Requesty or Hugging Face key (consent defaults to false, which would stop their routing); clamp `threshold` to 0-1; name Requesty and Hugging Face in the readme's External services. The plugin-info slug changed from `sourceweb-sourcing` to `sourceweb`: check the update row on existing sites.
 
 ## On hold (owner, 29 Nov 2026)
 

@@ -11,7 +11,7 @@
  *   the review queue. Otherwise a high-confidence value is applied at once when the field is empty; a value that would
  *   replace something already on the listing, and every medium or low one, waits in the queue.
  * - Google Places is a locator and a check only: the listing keeps its place ID and Maps link; Google's phone, hours,
- *   rating and status are never stored here (shown live, enrichment-front.php). A field whose only source is Google is
+ *   rating and status are never stored here (shown live, enrichment.php). A field whose only source is Google is
  *   flagged "Invite to claim". Google reporting the place permanently closed: the listing stays in search and
  *   carries a "Reported closed" note (owner, 21 Oct 2026); logged, nothing to review. Two listings with the same place ID (or another identifier a site adds): "Possible duplicate" (never merged).
  * - List fields (services; owner, 24 Oct 2026): a proposal is the union of what the
@@ -73,39 +73,76 @@ function sourceweb_enrich_sources_on() {
  * logo (featured image), photos (sourceweb_gallery, sideloaded).
  */
 function sourceweb_enrich_fields() {
+	// The fields every content type has (WordPress's excerpt and featured image, the gallery, a merge). A content type's own
+	// fields come from its field groups (sourceweb_enrich_listing_acf_fields()) and from its adapter (includes/integrations/adapters/).
 	$fields = array(
-		'phone'          => array( 'Phone', 'phones', 'Contact' ),
-		'whatsapp'       => array( 'WhatsApp', 'phones', 'Contact' ),
-		'email'          => array( 'Email', 'directoryweb_email', 'Contact' ),
-		'website'        => array( 'Website', 'directoryweb_website', 'Contact' ),
-		'address'        => array( 'Full address', 'directoryweb_address', 'Location' ),
-		'postal_code'    => array( 'Postal code', 'directoryweb_pincode', 'Location' ),
-		'lat'            => array( 'Latitude', 'directoryweb_lat', 'Location' ),
-		'lng'            => array( 'Longitude', 'directoryweb_lng', 'Location' ),
-		'maps_url'       => array( 'Google Maps link', 'directoryweb_maps_url', 'Location' ),
-		'place_id'       => array( 'Google place ID', 'directoryweb_place_id', 'Location' ),
-		'hours'          => array( 'Opening hours', 'hours', 'Hours' ),
 		'logo'           => array( 'Logo', 'logo', 'Identity' ),
 		'photos'         => array( 'Photos', 'photos', 'Identity' ),
 		'description'    => array( 'About (short bio)', 'excerpt', 'Identity' ),
-		'founded'        => array( 'Year established', 'directoryweb_founded', 'Identity' ),
-		'services'       => array( 'Services', 'services', 'Work' ),
-		'instagram'      => array( 'Instagram', 'directoryweb_instagram', 'Social' ),
-		'facebook'       => array( 'Facebook', 'directoryweb_facebook', 'Social' ),
-		'x'              => array( 'X', 'directoryweb_x', 'Social' ),
-		'youtube'        => array( 'YouTube', 'directoryweb_youtube', 'Social' ),
-		'linkedin'       => array( 'LinkedIn', 'directoryweb_linkedin', 'Social' ),
-		'ig_followers'   => array( 'Instagram followers', 'directoryweb_ig_followers', 'Social' ),
-		'ig_posts'       => array( 'Instagram posts', 'directoryweb_ig_posts', 'Social' ),
-		'last_post'      => array( 'Last post', 'directoryweb_last_post', 'Social' ),
-		'head'           => array( 'Founder / key contact', 'directoryweb_head', 'People' ),
-		'wikidata'       => array( 'Wikidata ID', 'directoryweb_wikidata', 'Signals' ),
-		'closed'         => array( 'Reported closed', 'directoryweb_reported_closed', 'Signals' ),
 		'merge_into'     => array( 'Duplicate: merge into', 'merge', 'Identity' ),
 	);
-	// Filter sourceweb_enrich_fields: a site adds the fields its own sources fill, key => [label, store, group].
+	// Filter sourceweb_enrich_fields: an adapter or a site adds the fields its own sources fill, key => [label, store, group].
 	$filtered = apply_filters( 'sourceweb_enrich_fields', $fields );
 	return is_array( $filtered ) ? $filtered : $fields;
+}
+
+/**
+ * The content types SourceWeb fills in: every content-type place with "Fill in details" switched on (Setup → Places),
+ * the listing role's type, and what an adapter adds (filter sourceweb_enrich_types).
+ *
+ * @return string[]
+ */
+function sourceweb_enrich_types(): array {
+	$out = array( sourceweb_type( 'listing' ) );
+	if ( function_exists( 'sourceweb_places' ) ) {
+		foreach ( sourceweb_places() as $p ) {
+			if ( 'content_type' === ( $p['kind'] ?? '' ) && in_array( 'enrich', (array) ( $p['enhance'] ?? array() ), true ) ) {
+				$out[] = (string) $p['post_type'];
+			}
+		}
+	}
+	$out = (array) apply_filters( 'sourceweb_enrich_types', $out );
+	return array_values( array_unique( array_filter( array_map( 'strval', $out ), 'strlen' ) ) );
+}
+
+/** Whether a content type is one SourceWeb fills in. */
+function sourceweb_is_enrich_type( $post_type ): bool {
+	return is_string( $post_type ) && '' !== $post_type && in_array( $post_type, sourceweb_enrich_types(), true );
+}
+
+/**
+ * Whether a field may be written on this entry (an adapter's own fields only on its own content type).
+ *
+ * @param int    $lid   Entry ID.
+ * @param string $field Field key.
+ */
+function sourceweb_enrich_field_fits( $lid, $field ): bool {
+	return (bool) apply_filters( 'sourceweb_enrich_field_fits', true, (int) $lid, (string) $field );
+}
+
+/** The meta key that holds an entry's photo gallery (attachment ids, comma separated). */
+function sourceweb_enrich_gallery_key( $lid ): string {
+	return (string) apply_filters( 'sourceweb_enrich_gallery_key', 'sourceweb_gallery', (int) $lid );
+}
+
+/** Values shown as "unverified" on an entry (kept by an adapter; none without one). */
+function sourceweb_enrich_unverified_list( $lid ): array {
+	return (array) apply_filters( 'sourceweb_enrich_unverified_list', array(), (int) $lid );
+}
+
+/** Mark values as unverified on an entry (an adapter keeps them). */
+function sourceweb_enrich_unverified_add( $lid, array $values ): void {
+	do_action( 'sourceweb_enrich_unverified_add', (int) $lid, $values );
+}
+
+/** A person confirmed a value: it is no longer unverified. */
+function sourceweb_enrich_unverified_remove( $lid, $value ): void {
+	do_action( 'sourceweb_enrich_unverified_remove', (int) $lid, $value );
+}
+
+/** Replace the whole unverified list of an entry (undo, or [] to clear it). */
+function sourceweb_enrich_unverified_set( $lid, array $values ): void {
+	do_action( 'sourceweb_enrich_unverified_set', (int) $lid, array_values( $values ) );
 }
 
 /** The table. */
@@ -146,39 +183,6 @@ function sourceweb_enrich_install() {
 }
 add_action( 'admin_init', 'sourceweb_enrich_install' );
 add_action( 'rest_api_init', 'sourceweb_enrich_install', 1 );
-
-/** New fields on listings (registered like the others in meta.php: shown in REST, edited by editors). */
-add_action(
-	'init',
-	function () {
-		$listing_type = sourceweb_type( 'listing' );
-		if ( '' === $listing_type ) {
-			return; // no listing type on this site
-		}
-		$new = array(
-			'directoryweb_address'       => 'Full address (from the organisation or a named source)',
-			'directoryweb_linkedin'      => 'LinkedIn',
-			'directoryweb_ig_followers'  => 'Instagram followers',
-			'directoryweb_ig_posts'      => 'Instagram posts',
-			'directoryweb_last_post'     => 'Date of the latest social post (Y-m-d)',
-			'directoryweb_wikidata'      => 'Wikidata ID (Q…)',
-		);
-		foreach ( $new as $key => $desc ) {
-			register_post_meta(
-				$listing_type,
-				$key,
-				array(
-					'type'              => 'string',
-					'description'       => $desc,
-					'single'            => true,
-					'show_in_rest'      => true,
-					'sanitize_callback' => fn( $v ) => sourceweb_enrich_sanitize( $key, $v ),
-					'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
-				)
-			);
-		}
-	}
-);
 
 /** Clean one value for its meta key. */
 function sourceweb_enrich_sanitize( $key, $v ) {
@@ -228,7 +232,7 @@ function sourceweb_enrich_current( $lid, $field ) {
 			$t = (int) get_post_thumbnail_id( $lid );
 			return $t ? (string) wp_get_attachment_url( $t ) : '';
 		case 'photos':
-			return array_values( array_filter( array_map( fn( $p ) => (string) wp_get_attachment_url( (int) $p ), array_filter( explode( ',', (string) get_post_meta( $lid, 'directoryweb_gallery', true ) ) ) ) ) );
+			return array_values( array_filter( array_map( fn( $p ) => (string) wp_get_attachment_url( (int) $p ), array_filter( explode( ',', (string) get_post_meta( $lid, sourceweb_enrich_gallery_key( $lid ), true ) ) ) ) ) );
 		case 'merge':
 			return (int) get_post_meta( $lid, 'sourceweb_merged_into', true ) ? (int) get_post_meta( $lid, 'sourceweb_merged_into', true ) : '';
 		default:
@@ -267,7 +271,7 @@ function sourceweb_enrich_snapshot( $lid, $field ) {
 		case 'content':
 			return (string) get_post_field( 'post_content', $lid );
 		case 'phones':
-			return array( 'rows' => function_exists( 'directoryweb_listing_phones' ) ? directoryweb_listing_phones( $lid ) : array(), 'unv' => directoryweb_unverified_list( $lid ) );
+			return array( 'rows' => function_exists( 'directoryweb_listing_phones' ) ? directoryweb_listing_phones( $lid ) : array(), 'unv' => sourceweb_enrich_unverified_list( $lid ) );
 		case 'hours':
 			return function_exists( 'directoryweb_listing_hours' ) ? directoryweb_listing_hours( $lid ) : array();
 		case 'services':
@@ -277,12 +281,12 @@ function sourceweb_enrich_snapshot( $lid, $field ) {
 		case 'logo':
 			return (int) get_post_thumbnail_id( $lid );
 		case 'photos':
-			return (string) get_post_meta( $lid, 'directoryweb_gallery', true );
+			return (string) get_post_meta( $lid, sourceweb_enrich_gallery_key( $lid ), true );
 		case 'merge':
 			return '';
 		default:
 			if ( isset( SOURCEWEB_ENRICH_ALT[ $field ] ) ) {
-				return array( 'v' => (string) get_post_meta( $lid, $def[1], true ), 'alt' => (string) get_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ], true ), 'unv' => directoryweb_unverified_list( $lid ) );
+				return array( 'v' => (string) get_post_meta( $lid, $def[1], true ), 'alt' => (string) get_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ], true ), 'unv' => sourceweb_enrich_unverified_list( $lid ) );
 			}
 			return (string) get_post_meta( $lid, $def[1], true );
 	}
@@ -303,7 +307,7 @@ function sourceweb_enrich_restore( $lid, $field, $snap ) {
 				directoryweb_set_listing_list( $lid, 'directoryweb_phones', $rows );
 			}
 			if ( isset( $snap['unv'] ) ) {
-				$snap['unv'] ? update_post_meta( $lid, 'directoryweb_unverified', array_values( (array) $snap['unv'] ) ) : delete_post_meta( $lid, 'directoryweb_unverified' );
+				sourceweb_enrich_unverified_set( $lid, (array) $snap['unv'] );
 			}
 			break;
 		case 'hours':
@@ -323,7 +327,7 @@ function sourceweb_enrich_restore( $lid, $field, $snap ) {
 			(int) $snap ? set_post_thumbnail( $lid, (int) $snap ) : delete_post_thumbnail( $lid );
 			break;
 		case 'photos':
-			'' === (string) $snap ? delete_post_meta( $lid, 'directoryweb_gallery' ) : update_post_meta( $lid, 'directoryweb_gallery', (string) $snap );
+			'' === (string) $snap ? delete_post_meta( $lid, sourceweb_enrich_gallery_key( $lid ) ) : update_post_meta( $lid, sourceweb_enrich_gallery_key( $lid ), (string) $snap );
 			break;
 		case 'merge':
 			break; // a merge is undone by sourceweb_enrich_unmerge()
@@ -331,7 +335,7 @@ function sourceweb_enrich_restore( $lid, $field, $snap ) {
 			if ( is_array( $snap ) && isset( $snap['v'] ) ) { // a field that can hold a second value
 				'' === $snap['v'] ? delete_post_meta( $lid, $def[1] ) : update_post_meta( $lid, $def[1], $snap['v'] );
 				'' === $snap['alt'] ? delete_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ] ) : update_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ], $snap['alt'] );
-				$snap['unv'] ? update_post_meta( $lid, 'directoryweb_unverified', array_values( (array) $snap['unv'] ) ) : delete_post_meta( $lid, 'directoryweb_unverified' );
+				sourceweb_enrich_unverified_set( $lid, (array) $snap['unv'] );
 				break;
 			}
 			'' === (string) $snap ? delete_post_meta( $lid, $def[1] ) : update_post_meta( $lid, $def[1], $snap );
@@ -351,7 +355,7 @@ function sourceweb_enrich_restore( $lid, $field, $snap ) {
  */
 function sourceweb_enrich_write( $lid, $field, $value, $mode = 'apply', $sources = array() ) {
 	$def = sourceweb_enrich_fields_all()[ $field ] ?? null;
-	if ( ! $def ) {
+	if ( ! $def || ! sourceweb_enrich_field_fits( $lid, $field ) ) {
 		return false;
 	}
 	$name = get_the_title( $lid );
@@ -372,7 +376,7 @@ function sourceweb_enrich_write( $lid, $field, $value, $mode = 'apply', $sources
 			}
 			if ( null === $hit ) {
 				if ( 'both' === $mode && $rows ) { // another number is already there: both are shown as unverified
-					directoryweb_unverified_add( $lid, array_merge( wp_list_pluck( $rows, 'number' ), array( $num ) ) );
+					sourceweb_enrich_unverified_add( $lid, array_merge( wp_list_pluck( $rows, 'number' ), array( $num ) ) );
 				}
 				$rows[] = array( 'number' => $num, 'label' => '', 'whatsapp' => 'whatsapp' === $field );
 			} elseif ( 'whatsapp' === $field ) {
@@ -428,7 +432,7 @@ function sourceweb_enrich_write( $lid, $field, $value, $mode = 'apply', $sources
 			if ( ! $ids ) {
 				return false;
 			}
-			update_post_meta( $lid, 'directoryweb_gallery', implode( ',', $ids ) );
+			update_post_meta( $lid, sourceweb_enrich_gallery_key( $lid ), implode( ',', $ids ) );
 			break;
 		case 'merge':
 			return false; // never written as a value: an approved merge runs sourceweb_enrich_merge()
@@ -442,7 +446,7 @@ function sourceweb_enrich_write( $lid, $field, $value, $mode = 'apply', $sources
 			if ( 'both' === $mode && isset( SOURCEWEB_ENRICH_ALT[ $field ] ) ) { // keep the value already there, add this one next to it
 				$now = (string) get_post_meta( $lid, $def[1], true );
 				update_post_meta( $lid, SOURCEWEB_ENRICH_ALT[ $field ], $v );
-				directoryweb_unverified_add( $lid, array( $now, $v ) );
+				sourceweb_enrich_unverified_add( $lid, array( $now, $v ) );
 				break;
 			}
 			update_post_meta( $lid, $def[1], $v );
@@ -520,7 +524,7 @@ function sourceweb_enrich_sideload( $url, $lid, $alt, $referer = '' ) {
 	$hash = (string) md5_file( $tmp );
 	global $wpdb;
 	foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'sourceweb_md5' AND meta_value = %s LIMIT 10", $hash ) ) as $used ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$inuse = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_status = 'publish' WHERE ( pm.meta_key = '_thumbnail_id' AND pm.meta_value = %s ) OR ( pm.meta_key = 'directoryweb_gallery' AND FIND_IN_SET( %s, pm.meta_value ) )", (string) $used, (string) $used ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$inuse = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} pm JOIN {$wpdb->posts} p ON p.ID = pm.post_id AND p.post_status = 'publish' WHERE ( pm.meta_key = '_thumbnail_id' AND pm.meta_value = %s ) OR ( pm.meta_key IN ( 'sourceweb_gallery', 'directoryweb_gallery' ) AND FIND_IN_SET( %s, pm.meta_value ) )", (string) $used, (string) $used ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( $inuse ) {
 			wp_delete_file( $tmp );
 			return 0;
@@ -761,7 +765,7 @@ function sourceweb_enrich_approve( $id ) {
 	sourceweb_enrich_set_status( $id, 'approved' );
 	sourceweb_enrich_supersede( $lid, $r['field'], $id );
 	if ( is_scalar( $r['value'] ) ) {
-		directoryweb_unverified_remove( $lid, $r['value'] ); // a person confirmed this value
+		sourceweb_enrich_unverified_remove( $lid, $r['value'] ); // a person confirmed this value
 	}
 	return true;
 }
@@ -992,7 +996,7 @@ add_action(
 	function ( $lid, $proposed, $claim_id ) {
 		sourceweb_enrich_install();
 		$map = array( 'directoryweb_phone' => 'phone', 'directoryweb_whatsapp' => 'whatsapp', 'directoryweb_email' => 'email', 'directoryweb_website' => 'website', 'directoryweb_services' => 'services' );
-		delete_post_meta( $lid, 'directoryweb_unverified' ); // the organisation has spoken: nothing on the listing is "unverified" any more
+		sourceweb_enrich_unverified_set( $lid, array() ); // the organisation has spoken: nothing on the listing is "unverified" any more
 		delete_post_meta( $lid, 'directoryweb_email_alt' );
 		delete_post_meta( $lid, 'directoryweb_website_alt' );
 		$src = array( array( 'key' => 'claim', 'name' => 'The organisation (claim)', 'url' => '', 'fetched_at' => wp_date( 'c' ) ) );
@@ -1060,7 +1064,7 @@ function sourceweb_enrich_rest_config() {
 /** How far the worker has got: listings checked / total, and pending reviews. */
 function sourceweb_enrich_progress() {
 	global $wpdb;
-	$is_l    = sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) ); // 1=0 without a listing type
+	$is_l    = sourceweb_sql_in_types( 'p.post_type', sourceweb_enrich_types() ); // 1=0 without a listing type
 	$total   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p WHERE {$is_l} AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
 	$checked = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'sourceweb_enrich_checked' WHERE {$is_l} AND p.post_status = 'publish'" ); // phpcs:ignore WordPress.DB, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the SQL is built from the plugin's own fixed lists (types escaped by esc_sql()), never request data; a one-off admin/cron read
 	$pending = get_option( 'sourceweb_enrich_db' ) ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE status = 'pending'", sourceweb_enrich_table() ) ) : 0; // phpcs:ignore WordPress.DB
@@ -1081,7 +1085,7 @@ function sourceweb_enrich_rest_queue( WP_REST_Request $req ) {
 	if ( ! $ids ) {
 		$p      = $wpdb->posts;
 		$m      = $wpdb->postmeta;
-		$base   = "FROM {$p} p LEFT JOIN {$m} c ON c.post_id = p.ID AND c.meta_key = 'sourceweb_enrich_checked' WHERE " . sourceweb_sql_in_types( 'p.post_type', array( sourceweb_type( 'listing' ) ) ) . " AND p.post_status = 'publish'"
+		$base   = "FROM {$p} p LEFT JOIN {$m} c ON c.post_id = p.ID AND c.meta_key = 'sourceweb_enrich_checked' WHERE " . sourceweb_sql_in_types( 'p.post_type', sourceweb_enrich_types() ) . " AND p.post_status = 'publish'"
 			. " AND NOT EXISTS (SELECT 1 FROM {$m} f WHERE f.post_id = p.ID AND f.meta_key = 'sourceweb_enrich_flags' AND f.meta_value LIKE '%\"identity\"%')"; // Identity unresolved: left out.
 		// No way to reach them at all (no phone, email, website or Facebook): these go first after new and claimed listings
 		// (SEO, 24 Oct 2026: such profiles are not indexed until a contact is added).
@@ -1112,7 +1116,7 @@ function sourceweb_enrich_rest_queue( WP_REST_Request $req ) {
 	}
 	$items = array();
 	foreach ( array_slice( $ids, 0, $limit ) as $id ) {
-		if ( sourceweb_is_type( get_post_type( $id ), 'listing' ) ) {
+		if ( sourceweb_is_enrich_type( get_post_type( $id ) ) ) {
 			$items[] = sourceweb_enrich_listing_payload( $id );
 		}
 	}
@@ -1123,6 +1127,9 @@ function sourceweb_enrich_rest_queue( WP_REST_Request $req ) {
 function sourceweb_enrich_listing_payload( $id ) {
 	$now = array();
 	foreach ( array_keys( sourceweb_enrich_fields_all() ) as $f ) {
+		if ( ! sourceweb_enrich_field_fits( $id, $f ) ) {
+			continue;
+		}
 		$v = sourceweb_enrich_current( $id, $f );
 		if ( ( is_array( $v ) && $v ) || ( ! is_array( $v ) && '' !== trim( (string) $v ) ) ) {
 			$now[ $f ] = $v;
@@ -1137,8 +1144,7 @@ function sourceweb_enrich_listing_payload( $id ) {
 		'id'           => $id,
 		'name'         => html_entity_decode( get_the_title( $id ), ENT_QUOTES ),
 		'url'          => get_permalink( $id ),
-		'area'         => (string) get_post_meta( $id, 'directoryweb_area', true ),
-		'types'        => function_exists( 'directoryweb_listing_types' ) ? wp_list_pluck( directoryweb_listing_types( $id ), 'slug' ) : array(),
+		'type'         => (string) get_post_type( $id ),
 		'protected'    => sourceweb_enrich_is_protected( $id ),
 		'checked'      => (string) get_post_meta( $id, 'sourceweb_enrich_checked', true ),
 		'now'          => $now,
@@ -1154,12 +1160,12 @@ function sourceweb_enrich_rest_results( WP_REST_Request $req ) {
 	sourceweb_enrich_install();
 	$b   = (array) $req->get_json_params();
 	$lid = (int) ( $b['listing_id'] ?? 0 );
-	if ( ! sourceweb_is_type( get_post_type( $lid ), 'listing' ) ) {
-		return new WP_Error( 'sourceweb_enrich', 'Not a listing', array( 'status' => 400 ) );
+	if ( ! sourceweb_is_enrich_type( get_post_type( $lid ) ) ) {
+		return new WP_Error( 'sourceweb_enrich', 'Not an entry SourceWeb fills in', array( 'status' => 400 ) );
 	}
 	$run       = sanitize_text_field( (string) ( $b['run'] ?? '' ) );
 	$protected = sourceweb_enrich_is_protected( $lid );
-	$fields    = sourceweb_enrich_fields_all(); // with the listing fields whose field rule is on (phase 3)
+	$fields    = array_filter( sourceweb_enrich_fields_all(), fn( $k ) => sourceweb_enrich_field_fits( $lid, $k ), ARRAY_FILTER_USE_KEY ); // the fields this entry's type takes, with the listing fields whose field rule is on (phase 3)
 	$out       = array( 'applied' => array(), 'queued' => array(), 'skipped' => array(), 'failed' => array() ); // skipped: nothing to do (already held, not usable); failed: a write that did not work, logged as a 'failed' row
 	if ( ! empty( $b['google_cost'] ) ) {
 		sourceweb_enrich_spend( (float) $b['google_cost'], 'worker' );
@@ -1318,7 +1324,7 @@ function sourceweb_enrich_duplicates( $lid ) {
 		}
 		foreach ( array_unique( array_filter( $vals ) ) as $v ) {
 			$other = array_merge(
-				$wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = %s AND p.post_status <> 'trash' WHERE m.meta_key = %s AND m.meta_value = %s AND m.post_id <> %d", sourceweb_type( 'listing' ), $key, $v, $lid ) ), // phpcs:ignore WordPress.DB
+				$wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = %s AND p.post_status <> 'trash' WHERE m.meta_key = %s AND m.meta_value = %s AND m.post_id <> %d", (string) get_post_type( $lid ), $key, $v, $lid ) ), // phpcs:ignore WordPress.DB
 				$wpdb->get_col( $wpdb->prepare( "SELECT listing_id FROM %i WHERE field = %s AND value = %s AND status = 'pending' AND listing_id <> %d", sourceweb_enrich_table(), $field, wp_json_encode( $v ), $lid ) ) // phpcs:ignore WordPress.DB
 			);
 			foreach ( array_unique( array_map( 'intval', $other ) ) as $o ) {

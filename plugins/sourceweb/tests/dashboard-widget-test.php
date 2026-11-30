@@ -1,6 +1,6 @@
 <?php
 /**
- * The WordPress Dashboard widget "SourceWeb" (includes/admin/dashboard-widget-model.php and dashboard-widget.php):
+ * The WordPress Dashboard widget "SourceWeb" (admin/dashboard/widget-model.php and widget.php):
  * status, the AI and not-AI split, efficacy (a ratio, zero capacity, cron slots), failed jobs, the 7-day series with
  * gaps, and what the drawn HTML contains. WordPress is stubbed for the drawing only; the model needs none.
  *
@@ -76,9 +76,9 @@ function sourceweb_sourcing_overview_link( $label, $url, $cap = '' ) {
 const SOURCEWEB_DASH_JOB = 'sourceweb_dashboard_build';
 
 require dirname( __DIR__ ) . '/includes/sourceweb-icons.php'; // the icons and the pill and button helpers the cards print
-require dirname( __DIR__ ) . '/includes/admin/sourceweb-components.php';
-require dirname( __DIR__ ) . '/includes/admin/dashboard-widget-model.php';
-require dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php';
+require dirname( __DIR__ ) . '/admin/views/components.php';
+require dirname( __DIR__ ) . '/admin/dashboard/widget-model.php';
+require dirname( __DIR__ ) . '/admin/dashboard/widget.php';
 
 // ---- status ----
 sourceweb_t( 'stopped' === sourceweb_dash_status( array( 'reporting' => 0 ) )['state'], 'status: nothing has reported: stopped' );
@@ -248,12 +248,12 @@ $hc  = sourceweb_dash_widget_html( $cfg );
 sourceweb_t( 1 === substr_count( $hc, 'class="sourceweb-dash-card"' ) && false !== strpos( $hc, 'Workers' ) && false === strpos( $hc, 'Status' ) && false === strpos( $hc, '<figure' ), 'non-zero: only the Workers card' );
 
 // ---- wiring ----
-$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/admin/dashboard-widget.php' );
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget.php' );
 sourceweb_t( false !== strpos( $src, "'sourceweb_dashboard'" ) && false !== strpos( $src, 'wp_add_dashboard_widget' ) && false !== strpos( $src, 'current_user_can( sourceweb_dash_widget_cap() )' ), 'wiring: the widget is sourceweb_dashboard, behind the menu capability' );
 sourceweb_t( ! preg_match( '/wp_remote_|file_get_contents\(\s*[\'"]http|curl_/', $src ), 'wiring: no outside request' );
-sourceweb_t( ! preg_match( '/' . 'kits' . '_dash_|' . 'KITS' . '_CORE|function_exists\(\s*[\'"]' . 'kits' . '_/', $src . (string) file_get_contents( dirname( __DIR__ ) . '/includes/admin/dashboard-widget-model.php' ) ), 'wiring: no function or constant of a shared core plugin' );
+sourceweb_t( ! preg_match( '/' . 'kits' . '_dash_|' . 'KITS' . '_CORE|function_exists\(\s*[\'"]' . 'kits' . '_/', $src . (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget-model.php' ) ), 'wiring: no function or constant of a shared core plugin' );
 $main = (string) file_get_contents( dirname( __DIR__ ) . '/sourceweb.php' );
-sourceweb_t( false !== strpos( $main, 'includes/admin/dashboard-widget.php' ) && strpos( $main, 'dashboard-widget-model.php' ) < strpos( $main, 'includes/admin/dashboard-widget.php' ), 'wiring: sourceweb.php loads the model, then the widget' );
+sourceweb_t( false !== strpos( $main, 'admin/dashboard/widget.php' ) && strpos( $main, 'widget-model.php' ) < strpos( $main, 'admin/dashboard/widget.php' ), 'wiring: sourceweb.php loads the model, then the widget' );
 sourceweb_t( false !== strpos( $src, 'SOURCEWEB_DASH_WIDGET_CACHE' ) && false !== strpos( $src, '10 * MINUTE_IN_SECONDS' ), 'wiring: the figures are kept in a transient' );
 
 echo ( $fails ? "FAILED: $fails of $count\n" : "OK: $count checks\n" );

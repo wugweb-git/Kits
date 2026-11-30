@@ -228,7 +228,7 @@ function sourceweb_auto_review( $id ) {
 		update_post_meta( $id, 'sourceweb_review', 'merged into #' . $keep . ' as "also reported by" ' . wp_date( 'Y-m-d H:i' ) );
 		return 'merged';
 	}
-	if ( '' === $reason && ! sourceweb_publish_allowed() ) { // nothing goes live without a person unless publishing is switched on (sourceweb-context.php)
+	if ( '' === $reason && ! sourceweb_publish_allowed() ) { // nothing goes live without a person unless publishing is switched on (context.php)
 		$reason = 'publishing is off (SourceWeb → Settings)';
 	}
 	if ( '' === $reason ) {

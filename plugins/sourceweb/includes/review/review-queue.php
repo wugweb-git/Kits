@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Who reviews: the To review screen and its Publish and Reject. */
-const SOURCEWEB_REVIEW_CAP = SOURCEWEB_CAP; // manage_sourceweb (sourceweb-caps.php); was edit_others_posts, which still opens it
+const SOURCEWEB_REVIEW_CAP = SOURCEWEB_CAP; // manage_sourceweb (caps.php); was edit_others_posts, which still opens it
 
 /**
  * Types in the queue: post type => label. Built from the site's type roles (sourceweb_post_type_roles); a role with no
@@ -120,7 +120,7 @@ add_action(
 	function () {
 		add_submenu_page( SOURCEWEB_SRC_MENU, 'To review', 'To review' . sourceweb_menu_count( sourceweb_review_count() ), SOURCEWEB_REVIEW_CAP, 'sourceweb-review', 'sourceweb_review_page' );
 	},
-	10 // after the menu and its Overview (admin-menu.php, 9)
+	10 // after the menu and its Overview (overview.php, 9)
 );
 
 /**
@@ -160,7 +160,7 @@ function sourceweb_review_apply( $ids, $action ) {
 	return $n;
 }
 
-/** Sourcing → To review: drawn by sourceweb-ui.php. */
+/** Sourcing → To review: drawn by main-page.php. */
 function sourceweb_review_page() {
 	if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) ) {
 		return;

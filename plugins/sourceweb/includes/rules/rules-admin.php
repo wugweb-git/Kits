@@ -9,7 +9,7 @@
  * - Directory enrichment (&part=enrich): the trust order and Field rules, one per enrichment field and per listing
  *   field (the listing's ACF field groups).
  *
- * The screen is drawn by sourceweb-screens-config.php (its routes in sourceweb-rest-pages.php). This file has the saves
+ * The screen is drawn by config.php (its routes in pages.php). This file has the saves
  * those routes call, the old tabs' redirect and the help tabs. Every add, edit and delete is in the Change log with its
  * value before and after.
  *
