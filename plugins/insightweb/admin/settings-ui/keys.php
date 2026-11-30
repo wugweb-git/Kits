@@ -508,12 +508,16 @@ function insightweb_keys_sanitize( $value ): array {
 	$saved = is_array( $saved ) ? $saved : array();
 	$clear = array_map( 'strval', (array) ( $value['__clear'] ?? array() ) );
 	$out   = array();
+	$kinds = array_map( fn( $e ) => (string) ( $e['kind'] ?? '' ), insightweb_key_registry() );
 	foreach ( array_keys( insightweb_key_fields() ) as $name ) {
 		if ( in_array( $name, $clear, true ) ) {
 			continue;
 		}
 		$in = 'config' === insightweb_key_where( $name ) ? '' : ( $value[ $name ] ?? '' ); // wp-config.php wins: nothing typed is kept for it.
 		$v  = is_scalar( $in ) ? mb_substr( (string) preg_replace( '/\s+/', '', sanitize_text_field( (string) $in ) ), 0, 512 ) : '';
+		if ( '' !== $v && 'url' === ( $kinds[ $name ] ?? '' ) && ( 0 !== strpos( $v, 'https://' ) || ! wp_http_validate_url( $v ) ) ) {
+			$v = ''; // An address field takes an https address only (30 Nov 2026: a key pasted there was kept as the address).
+		}
 		if ( '' !== $v ) {
 			$out[ $name ] = $v;
 		} elseif ( isset( $saved[ $name ] ) && '' !== (string) $saved[ $name ] ) {
