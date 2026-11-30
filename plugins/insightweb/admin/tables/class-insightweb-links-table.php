@@ -195,7 +195,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 		}
 		$act  = (int) $item->hidden ? 'link_unhide' : 'link_hide';
 		$acts = array( $act => insightweb_btn( insightweb_si_link_actions()[ $act ], 'link_unhide' === $act ? 'view' : 'x', array( 'href' => $this->action_url( $act, (int) $item->id ), 'size' => 'sm' ) ) );
-		return $out . $this->row_actions( $acts );
+		return $out . insightweb_row_menu( $acts );
 	}
 
 	/**

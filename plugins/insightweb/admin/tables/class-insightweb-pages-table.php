@@ -197,7 +197,7 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 		$actions = array(
 			'note' => insightweb_btn( __( 'Add Clarity note', 'insightweb' ), 'add', array( 'href' => add_query_arg( 'note', rawurlencode( $item['path'] ), insightweb_si_url( 'pages' ) ), 'size' => 'sm' ) ),
 		);
-		return $out . $this->row_actions( $actions );
+		return $out . insightweb_row_menu( $actions );
 	}
 
 	/**

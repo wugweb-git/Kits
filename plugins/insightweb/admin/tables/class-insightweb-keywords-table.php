@@ -461,7 +461,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( '' !== $item->priority_override ) {
 			$actions['clear'] = insightweb_btn( __( 'Use calculated', 'insightweb' ), 'restore', array( 'href' => insightweb_si_kw_action_url( 'override_clear', (int) $item->id ), 'size' => 'sm' ) );
 		}
-		return $out . $this->row_actions( $actions );
+		return $out . insightweb_row_menu( $actions );
 	}
 
 	/**

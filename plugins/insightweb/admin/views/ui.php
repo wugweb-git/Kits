@@ -145,6 +145,25 @@ function insightweb_ibtn( string $icon, string $label, array $a = array() ): str
 }
 
 /**
+ * A table row's actions in one menu behind a "more" icon button (in place of WP_List_Table::row_actions(), which shows every
+ * action as its own button). Keeps the toggle WordPress adds for small screens. Each action is escaped markup.
+ *
+ * @param array<string, string> $actions Action markup by key.
+ */
+function insightweb_row_menu( array $actions ): string {
+	$toggle = '<button type="button" class="toggle-row"><span class="screen-reader-text">' . esc_html__( 'Show more details', 'insightweb' ) . '</span></button>';
+	$items  = array_filter( array_map( 'strval', $actions ), 'strlen' );
+	if ( ! $items ) {
+		return $toggle;
+	}
+	$list = '';
+	foreach ( $items as $key => $html ) {
+		$list .= '<li class="insightweb-rowmenu__item insightweb-rowmenu__item--' . esc_attr( (string) $key ) . '">' . $html . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped by insightweb_btn().
+	}
+	return '<details class="insightweb-rowmenu"><summary class="insightweb-ibtn insightweb-ibtn--sm" aria-label="' . esc_attr__( 'Actions', 'insightweb' ) . '" data-tip="' . esc_attr__( 'Actions', 'insightweb' ) . '">' . insightweb_icon( 'more' ) . '</summary><ul class="insightweb-rowmenu__list" role="list">' . $list . '</ul></details>' . $toggle;
+}
+
+/**
  * The one empty / error / offline pattern.
  *
  * @param string $variant empty, loading, error, offline, denied, disconnected, partial.

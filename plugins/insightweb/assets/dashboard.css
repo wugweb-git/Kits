@@ -703,5 +703,41 @@
 #insightweb_dashboard .insightweb-row__main .insightweb-row__keys form { display: block; }
 #insightweb_dashboard .insightweb-row__main .insightweb-keyrow + .insightweb-keyrow { margin-top: var(--insightweb-gap); }
 #insightweb_dashboard .insightweb-row__main .insightweb-key-input { width: 13rem; min-width: 0; max-width: 100%; }
+
+
+/* Type scale for the tables (30 Nov 2026; visual reference: shadcn data table). Four steps only: 600 page and section
+   titles, 500 column heads, primary cell text and tags, 400 everything else; muted colour for heads and notes. */
+#insightweb_dashboard .wp-list-table thead th, #insightweb_dashboard .wp-list-table tfoot th, #insightweb_dashboard .wp-list-table thead td, #insightweb_dashboard .wp-list-table tfoot td, #insightweb_dashboard table.widefat thead th, #insightweb_dashboard table.widefat tfoot th { background: var(--insightweb-surface); color: var(--insightweb-text-muted); font-weight: var(--insightweb-fw-medium); font-size: var(--insightweb-fs-3); }
+#insightweb_dashboard .wp-list-table th.sortable a, #insightweb_dashboard .wp-list-table th.sorted a { color: var(--insightweb-text-muted); font-weight: var(--insightweb-fw-medium); }
+#insightweb_dashboard .wp-list-table th.sorted a { color: var(--insightweb-text); font-weight: var(--insightweb-fw-medium); }
+#insightweb_dashboard .wp-list-table tbody td, #insightweb_dashboard .wp-list-table tbody th { font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-3); color: var(--insightweb-text); }
+#insightweb_dashboard .wp-list-table tbody :is(td, th) strong, #insightweb_dashboard .wp-list-table tbody :is(td, th) b { font-weight: var(--insightweb-fw-medium); }
+#insightweb_dashboard .wp-list-table tbody .post-state, #insightweb_dashboard .wp-list-table tbody .description { font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-2); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .wp-list-table .insightweb-status, #insightweb_dashboard .insightweb-drv-labels .insightweb-status { font-weight: var(--insightweb-fw-medium); font-size: var(--insightweb-fs-1); }
+#insightweb_dashboard .wp-list-table .insightweb-score strong { font-weight: var(--insightweb-fw-medium); font-variant-numeric: tabular-nums; }
+#insightweb_dashboard .insightweb-drv-labels { display: inline-flex; flex-wrap: wrap; gap: var(--insightweb-gap-icon); margin-top: var(--insightweb-gap-icon); }
+
+/* Tables: the look of a shadcn data table (visual reference only): one bordered box, plain header row, 8px cells, a soft
+   hover and selected tint, badges as small rounded rectangles, and the row actions in a "more" menu. */
+#insightweb_dashboard .wp-list-table { border-radius: var(--insightweb-radius-card); }
+#insightweb_dashboard .wp-list-table thead th, #insightweb_dashboard .wp-list-table thead td, #insightweb_dashboard table.widefat thead th { height: 2.5rem; padding: 0 var(--insightweb-space-2); color: var(--insightweb-text); white-space: nowrap; }
+#insightweb_dashboard .wp-list-table th.sortable a, #insightweb_dashboard .wp-list-table th.sorted a { color: var(--insightweb-text); padding: var(--insightweb-space-1) var(--insightweb-space-2); margin-left: calc(-1 * var(--insightweb-space-2)); border-radius: var(--insightweb-radius-btn); }
+#insightweb_dashboard .wp-list-table th.sortable a:hover, #insightweb_dashboard .wp-list-table th.sorted a:hover { background: var(--insightweb-surface-hover); color: var(--insightweb-text); text-decoration: none; }
+#insightweb_dashboard .wp-list-table tbody td, #insightweb_dashboard .wp-list-table tbody th { padding: var(--insightweb-space-2); border-top: 0; border-bottom: var(--insightweb-bw) solid var(--insightweb-border-soft); }
+#insightweb_dashboard .wp-list-table tbody tr:last-child > td, #insightweb_dashboard .wp-list-table tbody tr:last-child > th { border-bottom: 0; }
+#insightweb_dashboard .wp-list-table tbody tr:hover > td, #insightweb_dashboard .wp-list-table tbody tr:hover > th { background: var(--insightweb-surface-hover); }
+#insightweb_dashboard .wp-list-table tbody tr:has(> .check-column input:checked) > td, #insightweb_dashboard .wp-list-table tbody tr:has(> .check-column input:checked) > th { background: var(--insightweb-surface-soft); }
+#insightweb_dashboard .wp-list-table .insightweb-status, #insightweb_dashboard .insightweb-drv-labels .insightweb-status { border-radius: var(--insightweb-radius-btn); padding: 0.125rem var(--insightweb-space-2); line-height: 1rem; }
+
+/* Row actions menu. */
+#insightweb_dashboard .insightweb-rowmenu { position: relative; display: inline-block; vertical-align: middle; margin-left: var(--insightweb-gap-icon); }
+#insightweb_dashboard .insightweb-rowmenu > summary { list-style: none; cursor: pointer; color: var(--insightweb-text-muted); }
+#insightweb_dashboard .insightweb-rowmenu > summary::-webkit-details-marker { display: none; }
+#insightweb_dashboard .insightweb-rowmenu > summary:hover, #insightweb_dashboard .insightweb-rowmenu[open] > summary { background: var(--insightweb-surface-hover); color: var(--insightweb-text); }
+#insightweb_dashboard .insightweb-rowmenu__list { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 10rem; margin: 0; padding: var(--insightweb-space-1); list-style: none; background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); box-shadow: var(--insightweb-shadow-overlay); }
+#insightweb_dashboard .insightweb-rowmenu__item { margin: 0; }
+#insightweb_dashboard .insightweb-rowmenu__list .insightweb-btn { display: flex; width: 100%; justify-content: flex-start; min-height: 2rem; padding: var(--insightweb-space-1) var(--insightweb-space-2); border: 0; background: transparent; box-shadow: none; color: var(--insightweb-text); font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-3); border-radius: var(--insightweb-radius-btn); }
+#insightweb_dashboard .insightweb-rowmenu__list .insightweb-btn:hover, #insightweb_dashboard .insightweb-rowmenu__list .insightweb-btn:focus-visible { background: var(--insightweb-surface-hover); }
+#insightweb_dashboard .insightweb-rowmenu__item--remove .insightweb-btn, #insightweb_dashboard .insightweb-rowmenu__item--delete .insightweb-btn { color: var(--insightweb-error-text); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }

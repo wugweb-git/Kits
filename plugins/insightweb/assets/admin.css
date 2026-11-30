@@ -703,5 +703,41 @@ body.pw-ui .insightweb-skill__remove { margin-top: var(--insightweb-gap-tight); 
 body.pw-ui .insightweb-row__main .insightweb-row__keys form { display: block; }
 body.pw-ui .insightweb-row__main .insightweb-keyrow + .insightweb-keyrow { margin-top: var(--insightweb-gap); }
 body.pw-ui .insightweb-row__main .insightweb-key-input { width: 13rem; min-width: 0; max-width: 100%; }
+
+
+/* Type scale for the tables (30 Nov 2026; visual reference: shadcn data table). Four steps only: 600 page and section
+   titles, 500 column heads, primary cell text and tags, 400 everything else; muted colour for heads and notes. */
+body.pw-ui .wp-list-table thead th, body.pw-ui .wp-list-table tfoot th, body.pw-ui .wp-list-table thead td, body.pw-ui .wp-list-table tfoot td, body.pw-ui table.widefat thead th, body.pw-ui table.widefat tfoot th { background: var(--insightweb-surface); color: var(--insightweb-text-muted); font-weight: var(--insightweb-fw-medium); font-size: var(--insightweb-fs-3); }
+body.pw-ui .wp-list-table th.sortable a, body.pw-ui .wp-list-table th.sorted a { color: var(--insightweb-text-muted); font-weight: var(--insightweb-fw-medium); }
+body.pw-ui .wp-list-table th.sorted a { color: var(--insightweb-text); font-weight: var(--insightweb-fw-medium); }
+body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-3); color: var(--insightweb-text); }
+body.pw-ui .wp-list-table tbody :is(td, th) strong, body.pw-ui .wp-list-table tbody :is(td, th) b { font-weight: var(--insightweb-fw-medium); }
+body.pw-ui .wp-list-table tbody .post-state, body.pw-ui .wp-list-table tbody .description { font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-2); color: var(--insightweb-text-muted); }
+body.pw-ui .wp-list-table .insightweb-status, body.pw-ui .insightweb-drv-labels .insightweb-status { font-weight: var(--insightweb-fw-medium); font-size: var(--insightweb-fs-1); }
+body.pw-ui .wp-list-table .insightweb-score strong { font-weight: var(--insightweb-fw-medium); font-variant-numeric: tabular-nums; }
+body.pw-ui .insightweb-drv-labels { display: inline-flex; flex-wrap: wrap; gap: var(--insightweb-gap-icon); margin-top: var(--insightweb-gap-icon); }
+
+/* Tables: the look of a shadcn data table (visual reference only): one bordered box, plain header row, 8px cells, a soft
+   hover and selected tint, badges as small rounded rectangles, and the row actions in a "more" menu. */
+body.pw-ui .wp-list-table { border-radius: var(--insightweb-radius-card); }
+body.pw-ui .wp-list-table thead th, body.pw-ui .wp-list-table thead td, body.pw-ui table.widefat thead th { height: 2.5rem; padding: 0 var(--insightweb-space-2); color: var(--insightweb-text); white-space: nowrap; }
+body.pw-ui .wp-list-table th.sortable a, body.pw-ui .wp-list-table th.sorted a { color: var(--insightweb-text); padding: var(--insightweb-space-1) var(--insightweb-space-2); margin-left: calc(-1 * var(--insightweb-space-2)); border-radius: var(--insightweb-radius-btn); }
+body.pw-ui .wp-list-table th.sortable a:hover, body.pw-ui .wp-list-table th.sorted a:hover { background: var(--insightweb-surface-hover); color: var(--insightweb-text); text-decoration: none; }
+body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { padding: var(--insightweb-space-2); border-top: 0; border-bottom: var(--insightweb-bw) solid var(--insightweb-border-soft); }
+body.pw-ui .wp-list-table tbody tr:last-child > td, body.pw-ui .wp-list-table tbody tr:last-child > th { border-bottom: 0; }
+body.pw-ui .wp-list-table tbody tr:hover > td, body.pw-ui .wp-list-table tbody tr:hover > th { background: var(--insightweb-surface-hover); }
+body.pw-ui .wp-list-table tbody tr:has(> .check-column input:checked) > td, body.pw-ui .wp-list-table tbody tr:has(> .check-column input:checked) > th { background: var(--insightweb-surface-soft); }
+body.pw-ui .wp-list-table .insightweb-status, body.pw-ui .insightweb-drv-labels .insightweb-status { border-radius: var(--insightweb-radius-btn); padding: 0.125rem var(--insightweb-space-2); line-height: 1rem; }
+
+/* Row actions menu. */
+body.pw-ui .insightweb-rowmenu { position: relative; display: inline-block; vertical-align: middle; margin-left: var(--insightweb-gap-icon); }
+body.pw-ui .insightweb-rowmenu > summary { list-style: none; cursor: pointer; color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rowmenu > summary::-webkit-details-marker { display: none; }
+body.pw-ui .insightweb-rowmenu > summary:hover, body.pw-ui .insightweb-rowmenu[open] > summary { background: var(--insightweb-surface-hover); color: var(--insightweb-text); }
+body.pw-ui .insightweb-rowmenu__list { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 10rem; margin: 0; padding: var(--insightweb-space-1); list-style: none; background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); box-shadow: var(--insightweb-shadow-overlay); }
+body.pw-ui .insightweb-rowmenu__item { margin: 0; }
+body.pw-ui .insightweb-rowmenu__list .insightweb-btn { display: flex; width: 100%; justify-content: flex-start; min-height: 2rem; padding: var(--insightweb-space-1) var(--insightweb-space-2); border: 0; background: transparent; box-shadow: none; color: var(--insightweb-text); font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-3); border-radius: var(--insightweb-radius-btn); }
+body.pw-ui .insightweb-rowmenu__list .insightweb-btn:hover, body.pw-ui .insightweb-rowmenu__list .insightweb-btn:focus-visible { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rowmenu__item--remove .insightweb-btn, body.pw-ui .insightweb-rowmenu__item--delete .insightweb-btn { color: var(--insightweb-error-text); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }

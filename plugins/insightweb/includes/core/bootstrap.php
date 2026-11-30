@@ -111,6 +111,7 @@ foreach ( array(
 	'includes/integrations/trends.php',
 	'includes/integrations/brightdata.php',
 	'includes/integrations/glimpse.php',
+	'includes/integrations/serp-drivers.php',
 	'includes/cron/report-email.php',
 	'includes/imports/tool-imports.php',
 	'includes/imports/openseo-positions.php',

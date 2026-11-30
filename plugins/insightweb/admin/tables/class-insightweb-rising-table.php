@@ -243,7 +243,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		if ( '' !== (string) $item->note ) {
 			$out .= '<br><span class="description">' . esc_html( (string) $item->note ) . '</span>';
 		}
-		return $out . $this->row_actions( $acts );
+		return $out . insightweb_row_menu( $acts );
 	}
 
 	/**
