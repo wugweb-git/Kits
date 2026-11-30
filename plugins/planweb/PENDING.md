@@ -1,5 +1,11 @@
 # PlanWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026: handbook code layout
+
+- Code layout follows the WordPress plugin handbook, as RankWeb 2.6.0 does (commit `042c511`, no version change). The file map is in CHANGELOG.md. No function, option, hook or REST route changed.
+- Checks run at `042c511`: every test in `tests/`, `php -l` on each changed file, repo `remediation-verification-test.php`, check-versions, brand, held-code, vanilla-css, plugin-info and registry-updates tests; Plugin Check (local WordPress): 0 errors, 0 warnings. The commercial build zip has the new folders.
+- Not on test.wugweb.com: PlanWeb is not installed there, so the new layout has not loaded on a hosted site. Not seen in a browser.
+
 ## Status, 29 Nov 2026 (late): shared UI, staging
 
 - Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).

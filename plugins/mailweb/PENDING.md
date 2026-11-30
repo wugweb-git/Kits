@@ -1,5 +1,12 @@
 # MailWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026: handbook code layout
+
+- Code layout follows the WordPress plugin handbook, as RankWeb 2.6.0 does (commit `042c511`, no version change). The file map is in CHANGELOG.md. No function, option, hook or REST route changed.
+- Checks run at `042c511`: every test in `tests/`, `php -l` on each changed file, repo `remediation-verification-test.php`, check-versions, brand, held-code, vanilla-css, plugin-info and registry-updates tests; Plugin Check (local WordPress): 0 errors, 0 warnings. The commercial build zip has the new folders.
+- Not on test.wugweb.com: MailWeb is not installed there, so the new layout has not loaded on a hosted site. Not seen in a browser.
+- The held `includes/modules/mailboxes/tenant-profiles.php` is not in the commercial build zip (checked 30 Nov 2026).
+
 ## Status, 29 Nov 2026 (late): shared UI, staging
 
 - Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
@@ -7,7 +14,7 @@
 - `59318e7`: the WordPress.org-style build leaves out `plugin-info.php`; PlanWeb, MailWeb and SourceWeb required it unguarded and fataled on load (a 500 on the first staging deploy of PlanWeb). Now guarded with `file_exists()`. WordPress.org-style builds of the three load on the local site.
 - Staging (staging.animalwrites.in), 29 Nov 2026: the staging session reports all six deployed (DirectoryWeb needed a second attempt after a 500 and a rollback). Seen by screenshot in the owner's Chrome: the main screen of each plugin shows the new header and a single tab row (no second row). Not seen: every sub-tab, 663px width, dark mode.
 - Not run anywhere: real Brandfetch key, WP-Cron and real mail delivery, Safari, screen reader, real phones, live Search Console / GA4 / Site Kit data. Not installed on production; nothing sent to WordPress.org.
-- Open: on staging the Inbox shows "The mail server could not be reached" (provider connection; cause not looked into). The `.pot` still holds strings of removed screens. `includes/modules/mailboxes/tenant-profiles.php` is held code and not loaded; the build exclusion was not checked.
+- Open: on staging the Inbox shows "The mail server could not be reached" (provider connection; cause not looked into). The `.pot` still holds strings of removed screens. `includes/modules/mailboxes/tenant-profiles.php` is held code and not loaded; the commercial build leaves it out (checked 30 Nov 2026).
 
 ## Status, 29 Nov 2026: stands alone (committed and pushed on kits-suite, Unreleased: not released, not run on a live WordPress)
 
