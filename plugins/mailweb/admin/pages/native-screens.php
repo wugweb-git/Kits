@@ -15,6 +15,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/skills-page.php'; // the Skills tab
+
 /** The Dashboard: the figures kept by the hourly job, the mailboxes and the status table (no mailbox call is made). */
 function mailweb_native_dashboard(): void {
 	mailweb_screen_open( 'dashboard' );

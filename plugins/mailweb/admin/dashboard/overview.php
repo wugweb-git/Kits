@@ -174,6 +174,15 @@ add_action(
 	}
 );
 
+// MailWeb → Skills (admin/pages/skills-page.php), after Email Logs (includes/integrations/fluentsmtp.php, priority 30).
+add_action(
+	'admin_menu',
+	function () {
+		add_submenu_page( 'mailweb', __( 'MailWeb skills', 'mailweb' ), __( 'Skills', 'mailweb' ), MAILWEB_CAP, 'mailweb-skills', 'mailweb_skills_page' );
+	},
+	31
+);
+
 // Dashboard widget "Mail": one row of combined cards, from stored counts.
 add_action(
 	'wp_dashboard_setup',

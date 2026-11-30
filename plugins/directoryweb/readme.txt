@@ -4,7 +4,7 @@ Tags: directory, listings, places, claims, map
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -98,6 +98,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 
 == Changelog ==
 
+= 1.7.0 =
+* A new Skills tab lists everything DirectoryWeb does by itself or when asked: what happens, why, when, what it reads and stores, and what leaves the site, with the file that does it. It describes and runs nothing. Download the list as a SKILL.md file for an AI assistant, and add your own entries (kept in a setting that is not loaded on every page).
+
 = 1.6.0 =
 * Files follow the WordPress plugin handbook layout: admin screens in admin/, the public templates in public/, the rest in includes/ by area, and the stylesheets and scripts in assets/admin, assets/public and assets/shared. No function, option, hook, meta key, route or block name changes.
 * The listing editor's Organisation profile box uses named colour tokens, and its logo placeholder reaches 3.7:1 contrast (it was 2.8:1).
@@ -152,6 +155,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * The Directory becomes its own plugin. Same pages, data, field groups, blocks, shortcodes and routes; nothing changes on the site.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Adds a Skills tab that lists what the plugin does, downloadable as a SKILL.md file.
 
 = 1.6.0 =
 Handbook file layout, and the licence is now GPLv3 or later.

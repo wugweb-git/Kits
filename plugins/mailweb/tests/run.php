@@ -582,5 +582,44 @@ foreach ( array_merge( mailweb_tests_code_files( dirname( __DIR__ ) ), array( di
 $ub_t( array() === $named, 'no Animal Writes name, aw_ name or X-AW header in the plugin PHP' . ( $named ? ' (' . implode( '; ', $named ) . ')' : '' ) );
 $ub_t( ! file_exists( dirname( __DIR__ ) . '/includes/website-forms.php' ) && ! file_exists( dirname( __DIR__ ) . '/includes/newsletter.php' ) && ! file_exists( dirname( __DIR__ ) . '/includes/fluentcrm-compat.php' ), 'the Animal Writes files are not in the plugin' );
 
+/* ---------- 3.9.0: the Skills tab registry ---------- */
+if ( ! function_exists( 'apply_filters' ) ) {
+	/** Stub: no filters run here. */
+	function apply_filters( $hook, $value = null ) {
+		unset( $hook );
+		return $value;
+	}
+}
+require_once dirname( __DIR__ ) . '/admin/pages/skills-page.php';
+$sk     = mailweb_skills();
+$sk_ids = array_column( $sk, 'id' );
+$sk_ok  = true;
+foreach ( $sk as $e ) {
+	foreach ( array( 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' ) as $f ) {
+		$sk_ok = $sk_ok && '' !== $e[ $f ];
+	}
+	$sk_ok = $sk_ok && isset( mailweb_skills_groups()[ $e['group'] ] );
+}
+$sk_raw_groups = array_column( mailweb_skills_builtin(), 'group' );
+check( 'skills: at least 15 entries, every id unique (' . count( $sk ) . ')', count( $sk ) >= 15 && count( mailweb_skills_builtin() ) === count( $sk ) && count( $sk_ids ) === count( array_unique( $sk_ids ) ) );
+check( 'skills: every entry says what, why, when, reads, stores, leaves the site and the code file, in a known group', $sk_ok && array() === array_diff( $sk_raw_groups, array_keys( mailweb_skills_groups() ) ) );
+check( 'skills: the list names no tenant or site', 0 === preg_match( '/animal\s*writes|animalwrites|wugweb\.com/i', (string) json_encode( $sk ) ) );
+$sk_missing = array();
+foreach ( $sk as $e ) {
+	foreach ( explode( ',', $e['code'] ) as $c ) {
+		$c = trim( $c );
+		if ( '' === $c || ! file_exists( dirname( __DIR__ ) . '/' . $c ) ) {
+			$sk_missing[] = $c;
+		}
+	}
+}
+check( 'skills: every code file named exists (' . implode( ', ', $sk_missing ) . ')', array() === $sk_missing );
+check( 'skills: the SKILL.md download is named mailweb', 0 === strpos( mailweb_skills_markdown(), "---\nname: mailweb\n" ) );
+reset_options( array( 'mailweb_skills_own' => array( array( 'id' => 'own-x-abc123', 'group' => 'nope', 'name' => 'Own', 'what' => 'W' ), 'bad', array( 'id' => 'smtp', 'name' => 'Dup' ) ) ) );
+$sk2 = mailweb_skills();
+$own = array_values( array_filter( $sk2, 'mailweb_skill_is_own' ) );
+check( 'skills: an own entry is listed, marked as added, an unknown group falls back; a duplicate id and a non-entry are dropped', 1 === count( $own ) && 'report' === $own[0]['group'] && count( $sk ) + 1 === count( $sk2 ) );
+reset_options();
+
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

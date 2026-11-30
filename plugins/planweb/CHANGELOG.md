@@ -2,6 +2,12 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## 0.9.0 (30 Nov 2026)
+
+- New Skills tab (PlanWeb → Skills, `admin/pages/skills-page.php`): one plain list of everything PlanWeb does by itself or when asked, grouped as the calendar and its entries, the scheduled jobs, the dashboard and counts, the calendar feed and site schedule, routes and command line, and import, updates and uninstall. Each entry says what happens, why, when, what it reads, what it stores, what leaves the site and the code file. Jobs and features switched off on this site are marked. It describes; it runs nothing. The built-in entries are written by hand from the code (`admin/pages/skills-entries.php`); the filter `planweb_skills` adds, changes or removes entries.
+- "Download as a skill" saves the same list as a SKILL.md file (`name: planweb`). "Add a skill" keeps the owner's own entries in the option `planweb_skills_own` (not autoloaded, `admin/pages/skills-own.php`), which uninstall removes when "Delete this plugin's data" is ticked. The tab needs `edit_planweb_entries`, like the Dashboard and Entries.
+- `tests/run.php` checks the list: unique ids, every field filled, a known group, no tenant name, and every code file named exists.
+
 ## 0.8.0 (29 Nov 2026)
 
 - Code layout (30 Nov 2026, no version change) follows the WordPress plugin handbook, like RankWeb. `includes/core/` (store, switch, uninstall-backup), `includes/models/` (model, ui-model, jobs-model, feed-model), `includes/rest/rest.php`, `includes/cron/dashboard-counts.php`, `includes/cli/class-planweb-cli.php`, and one folder per module under `includes/modules/` (import, jobs, feed). `admin/` has `menu.php`, `tab-nav.php` and `help-tab.php` at its root, then `pages/screens.php`, `dashboard/` (widget, widget-cards), `settings-ui/logos.php`, `views/` (components, calendar-views, still not loaded) and `tables/`. The generated files stay where the build tools write them (`includes/plugin-info.php`, `registry-updates.php`, `more-from-kits.php`, `planweb-icons.php`, `assets/admin.css`, `assets/js/`). No function, option, hook, post type or REST route changed.

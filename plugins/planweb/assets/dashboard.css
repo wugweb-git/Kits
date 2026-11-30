@@ -581,3 +581,16 @@
 /* Week view: a narrow day column, the entries use the rest */
 #planweb_next .planweb-week th, #planweb_next .planweb-timeline-list th { width: 9rem; }
 #planweb_next .planweb-week th, #planweb_next .planweb-week td, #planweb_next .planweb-timeline-list th, #planweb_next .planweb-timeline-list td { font: var(--planweb-text-body); }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+#planweb_next .planweb-skill { margin: 0 0 var(--planweb-gap); padding: var(--planweb-gap) var(--planweb-space-4); }
+#planweb_next .planweb-skill h3 { margin: 0 0 var(--planweb-gap-tight); font: var(--planweb-text-subheading); }
+#planweb_next .planweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--planweb-gap-tight) var(--planweb-gap); margin: 0; }
+#planweb_next .planweb-skill__facts dt { color: var(--planweb-text-muted); font: var(--planweb-text-meta); padding-top: var(--planweb-space-half); }
+#planweb_next .planweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { #planweb_next .planweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+#planweb_next .planweb-skill-add summary { cursor: pointer; font: var(--planweb-text-subheading); }
+#planweb_next .planweb-skill-add[open] summary { margin-bottom: var(--planweb-gap-tight); }
+#planweb_next .planweb-skill-add .planweb-skill__facts { margin-bottom: var(--planweb-gap); }
+#planweb_next .planweb-skill__remove { margin-top: var(--planweb-gap-tight); }

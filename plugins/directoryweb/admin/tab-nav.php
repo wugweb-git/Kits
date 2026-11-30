@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The plugin's tab bar, one row: Dashboard, Listings, Setup, Claims, Import / Export and Settings, then More from Kits, always
+ * The plugin's tab bar, one row: Dashboard, Listings, Setup, Claims, Import / Export, Skills and Settings, then More from Kits, always
  * last (more-from-kits.php). Setup holds Listing Types, Schema & Fields, Form Integrations and Place intros: they show as a
  * row of buttons under the tab bar while one of them is open (directoryweb-components.php).
  *
@@ -35,6 +35,11 @@ function directoryweb_ui_tabs( string $screen ): array {
 	$tabs[] = $tab( 'claims', __( 'Claims', 'directoryweb' ), directoryweb_ui_url( 'claims' ) );
 	if ( current_user_can( 'manage_options' ) ) {
 		$tabs[] = $tab( 'transfer', __( 'Import / Export', 'directoryweb' ), directoryweb_ui_url( 'transfer' ) );
+	}
+	if ( current_user_can( defined( 'DIRECTORYWEB_CAP' ) ? DIRECTORYWEB_CAP : 'manage_options' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
+		$tabs[] = $tab( 'skills', __( 'Skills', 'directoryweb' ), directoryweb_ui_url( 'skills' ) );
+	}
+	if ( current_user_can( 'manage_options' ) ) {
 		$tabs[] = $tab( 'settings', __( 'Settings', 'directoryweb' ), directoryweb_ui_url( 'settings' ) );
 	}
 	return function_exists( 'directoryweb_more_tab' ) ? directoryweb_more_tab( $tabs ) : $tabs;

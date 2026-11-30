@@ -504,6 +504,19 @@
 /* Plugin-specific rules (tools/build/vanilla-css/extras/directoryweb). */
 /* DirectoryWeb: classes printed on its screens (see the layout file). */
 #dashboard_directoryweb .directoryweb-fields-group { margin: 0 0 var(--directoryweb-space-4); }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+#dashboard_directoryweb .directoryweb-skill { margin: 0 0 var(--directoryweb-gap); padding: var(--directoryweb-gap) var(--directoryweb-space-4); }
+#dashboard_directoryweb .directoryweb-skill h3 { margin: 0 0 var(--directoryweb-gap-tight); font: var(--directoryweb-text-subheading); }
+#dashboard_directoryweb .directoryweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--directoryweb-gap-tight) var(--directoryweb-gap); margin: 0; }
+#dashboard_directoryweb .directoryweb-skill__facts dt { color: var(--directoryweb-text-muted); font: var(--directoryweb-text-meta); padding-top: var(--directoryweb-space-half); }
+#dashboard_directoryweb .directoryweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { #dashboard_directoryweb .directoryweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+#dashboard_directoryweb .directoryweb-skill-add summary { cursor: pointer; font: var(--directoryweb-text-subheading); }
+#dashboard_directoryweb .directoryweb-skill-add[open] summary { margin-bottom: var(--directoryweb-gap-tight); }
+#dashboard_directoryweb .directoryweb-skill-add .directoryweb-skill__facts { margin-bottom: var(--directoryweb-gap); }
+#dashboard_directoryweb .directoryweb-skill__remove { margin-top: var(--directoryweb-gap-tight); }
 /* DirectoryWeb screens: the page shell, the Setup sub-row and the classes its screens print. Tokens only. */
 #dashboard_directoryweb .directoryweb-shell { max-width: var(--directoryweb-w-page); }
 #dashboard_directoryweb .directoryweb-screen { max-width: var(--directoryweb-w-page); }

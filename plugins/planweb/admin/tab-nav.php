@@ -5,9 +5,10 @@
  * Address, screen and capability:
  *   admin.php?page=planweb               Dashboard  edit_planweb_entries
  *   admin.php?page=planweb&tab=entries   Entries    edit_planweb_entries
+ *   admin.php?page=planweb&tab=skills    Skills     edit_planweb_entries
  *   admin.php?page=planweb&tab=settings  Settings   manage_options
  *
- * A month (m), an edit form (edit) or a notice after a save (done, error) shows the Calendar (admin.php). The three
+ * A month (m), an edit form (edit) or a notice after a save (done, error) shows the Calendar (admin.php). The four
  * screens are drawn by WordPress (screens.php). The planweb/v1 routes (includes/rest/rest.php) stay for API clients.
  *
  * @package planweb
@@ -18,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Which new screen this request asks for: 'dashboard', 'entries', 'settings' or ''.
+ * Which new screen this request asks for: 'dashboard', 'entries', 'skills', 'settings' or ''.
  */
 function planweb_ui_wanted(): string {
 	$page = sanitize_key( wp_unslash( $_GET['page'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen to show; nothing is saved here.
@@ -32,13 +33,13 @@ function planweb_ui_wanted(): string {
 			return '';
 		}
 	}
-	return in_array( $tab, array( 'entries', 'settings' ), true ) ? $tab : 'dashboard';
+	return in_array( $tab, array( 'entries', 'skills', 'settings' ), true ) ? $tab : 'dashboard';
 }
 
 /**
  * The capability a new screen needs.
  *
- * @param string $screen 'dashboard', 'entries' or 'settings'.
+ * @param string $screen 'dashboard', 'entries', 'skills' or 'settings'.
  */
 function planweb_ui_cap( string $screen ): string {
 	return 'settings' === $screen ? 'manage_options' : 'edit_planweb_entries';
@@ -47,7 +48,7 @@ function planweb_ui_cap( string $screen ): string {
 /**
  * The address of a new screen.
  *
- * @param string $screen 'dashboard', 'entries' or 'settings'.
+ * @param string $screen 'dashboard', 'entries', 'skills' or 'settings'.
  * @param array  $args   More query arguments (the list's filters).
  */
 function planweb_ui_url( string $screen, array $args = array() ): string {
@@ -58,7 +59,7 @@ function planweb_ui_url( string $screen, array $args = array() ): string {
 /**
  * The plugin's tab bar, with More from Kits last (more-from-kits.php).
  *
- * @param string $screen The open screen's slug ('calendar', 'dashboard', 'entries', 'settings'; '' when none is open).
+ * @param string $screen The open screen's slug ('calendar', 'dashboard', 'entries', 'skills', 'settings'; '' when none is open).
  * @return array [ { slug, label, url, current } ].
  */
 function planweb_ui_tabs( string $screen ): array {
@@ -66,6 +67,7 @@ function planweb_ui_tabs( string $screen ): array {
 	foreach ( array(
 		'dashboard' => __( 'Dashboard', 'planweb' ),
 		'entries'   => __( 'Entries', 'planweb' ),
+		'skills'    => __( 'Skills', 'planweb' ),
 		'settings'  => __( 'Settings', 'planweb' ),
 	) as $slug => $label ) {
 		if ( current_user_can( planweb_ui_cap( $slug ) ) ) {
@@ -123,6 +125,7 @@ add_filter(
 		$names = array(
 			'dashboard' => __( 'PlanWeb', 'planweb' ),
 			'entries'   => __( 'PlanWeb entries', 'planweb' ),
+			'skills'    => __( 'PlanWeb skills', 'planweb' ),
 			'settings'  => __( 'PlanWeb settings', 'planweb' ),
 		);
 		return $names[ $screen ] . substr( (string) $admin_title, strlen( (string) $title ) );

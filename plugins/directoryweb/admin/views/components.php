@@ -167,6 +167,7 @@ function directoryweb_tab_icon( string $key ): string {
 		'setup'        => 'sliders',
 		'claims'       => 'shield-check',
 		'transfer'     => 'upload',
+		'skills'       => 'file-text',
 		'settings'     => 'settings',
 		'more'         => 'sparkles',
 		'types'        => 'tag',
@@ -187,6 +188,7 @@ function directoryweb_screen_labels(): array {
 		'place-intros' => __( 'Place intros', 'directoryweb' ),
 		'claims'       => __( 'Claims', 'directoryweb' ),
 		'transfer'     => __( 'Import / Export', 'directoryweb' ),
+		'skills'       => __( 'Skills', 'directoryweb' ),
 		'settings'     => __( 'Settings', 'directoryweb' ),
 		'more'         => __( 'More from Kits', 'directoryweb' ),
 	);
@@ -211,6 +213,7 @@ function directoryweb_current_screen(): string {
 		'directoryweb-forms'       => 'forms',
 		'directoryweb-claims'      => 'claims',
 		'directoryweb-transfer'    => 'transfer',
+		'directoryweb-skills'      => 'skills',
 		DIRECTORYWEB_SETTINGS_PAGE => 'settings',
 		'directoryweb-more'        => 'more',
 	);

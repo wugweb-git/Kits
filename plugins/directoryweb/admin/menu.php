@@ -7,6 +7,7 @@
  *   admin.php?page=directoryweb                              Dashboard   manage_directoryweb (includes/core/caps.php)
  *   edit.php?post_type=<listing type>&page=directoryweb-claims              Claims      manage_directoryweb (menu: Fluent Forms → Claims)
  *   admin.php?page=directoryweb-settings                      Settings    manage_options
+ *   admin.php?page=directoryweb-skills                        Skills      manage_directoryweb
  *
  * @package directoryweb
  */
@@ -29,6 +30,7 @@ function directoryweb_ui_screens(): array {
 		'directoryweb-schema'      => array( 'schema', 'manage_options' ),
 		'directoryweb-forms'       => array( 'forms', 'manage_options' ),
 		'directoryweb-transfer'    => array( 'transfer', 'manage_options' ),
+		'directoryweb-skills'      => array( 'skills', DIRECTORYWEB_CAP ),
 	);
 }
 
@@ -70,6 +72,7 @@ function directoryweb_ui_url( string $screen ): string {
 		'schema'   => 'directoryweb-schema',
 		'forms'    => 'directoryweb-forms',
 		'transfer' => 'directoryweb-transfer',
+		'skills'   => 'directoryweb-skills',
 	);
 	if ( 'claims' === $screen ) {
 		return add_query_arg(
@@ -101,6 +104,7 @@ add_action(
 		add_submenu_page( DIRECTORYWEB_PAGE, __( 'DirectoryWeb', 'directoryweb' ), __( 'Dashboard', 'directoryweb' ), DIRECTORYWEB_CAP, DIRECTORYWEB_PAGE, 'directoryweb_dashboard_page' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- as above
 		add_submenu_page( DIRECTORYWEB_PAGE, __( 'Directory listings', 'directoryweb' ), __( 'Listings', 'directoryweb' ), DIRECTORYWEB_LISTINGS_CAP, DIRECTORYWEB_LISTINGS_PAGE, 'directoryweb_listings_page' );
 		add_submenu_page( DIRECTORYWEB_PAGE, __( 'DirectoryWeb settings', 'directoryweb' ), __( 'Settings', 'directoryweb' ), 'manage_options', DIRECTORYWEB_SETTINGS_PAGE, 'directoryweb_settings_page' );
+		add_submenu_page( DIRECTORYWEB_PAGE, __( 'DirectoryWeb skills', 'directoryweb' ), __( 'Skills', 'directoryweb' ), DIRECTORYWEB_CAP, 'directoryweb-skills', 'directoryweb_skills_page' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
 		foreach ( array(
 			'types'    => array( 'directoryweb-types', __( 'Listing Types', 'directoryweb' ) ),
 			'schema'   => array( 'directoryweb-schema', __( 'Schema & Fields', 'directoryweb' ) ),

@@ -11,7 +11,7 @@
  * Plugin Name:       DirectoryWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/directoryweb/
  * Description:       The Directory in WordPress: listings with their places and types, a map and Near me, claims from the organisations, Claimed and Verified marks.
- * Version:           1.6.0
+ * Version:           1.7.0
  * Requires at least: 7.1
  * Requires PHP:      8.0
  * Author:            Wugweb
@@ -46,7 +46,7 @@ add_action(
 );
 
 define( 'DIRECTORYWEB_LOADED', '1.1.0' );
-define( 'DIRECTORYWEB_VERSION', '1.6.0' );
+define( 'DIRECTORYWEB_VERSION', '1.7.0' );
 define( 'DIRECTORYWEB_FILE', __FILE__ );
 define( 'DIRECTORYWEB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DIRECTORYWEB_URL', plugin_dir_url( __FILE__ ) );
@@ -87,6 +87,7 @@ $directoryweb_includes = array(
 	'admin/tab-nav',
 	'admin/header',
 	'admin/pages/main-page', // Dashboard and Settings
+	'admin/pages/skills-page', // the Skills tab: what DirectoryWeb does, and the same list as a SKILL.md file
 	'admin/assets',
 	'admin/pages/setup', // plain admin screens for Listing Types, Schema, Forms, Import / Export and Claims
 	'includes/directory/place-intros',

@@ -171,6 +171,7 @@ function mailweb_tab_icon( string $key ): string {
 		'dashboard' => 'dashboard',
 		'settings'  => 'settings',
 		'logs'      => 'history',
+		'skills'    => 'file-text',
 		'more'      => 'sparkles',
 	)[ $key ] ?? 'dot';
 }
@@ -191,6 +192,9 @@ function mailweb_screen_name(): string {
 	}
 	if ( 'mailweb-logs' === $page ) {
 		return __( 'Email Logs', 'mailweb' );
+	}
+	if ( 'mailweb-skills' === $page ) {
+		return __( 'Skills', 'mailweb' );
 	}
 	if ( 'mailweb-more' === $page ) {
 		return __( 'More from Kits', 'mailweb' );
@@ -236,7 +240,7 @@ function mailweb_head_meta( string $screen ): string {
  * Start a MailWeb screen: the shared page header (H1 = MailWeb, meta line, one-row tab bar with icons), then the place where
  * WordPress moves its notices. Everything printed until mailweb_screen_close() is wrapped by it.
  *
- * @param string $current The open tab: inbox, dashboard, settings, logs or more.
+ * @param string $current The open tab: inbox, dashboard, settings, logs, skills or more.
  * @param string $screen  Name of the open screen for the meta line ('' reads it from the address).
  */
 function mailweb_screen_open( string $current, string $screen = '' ): void {

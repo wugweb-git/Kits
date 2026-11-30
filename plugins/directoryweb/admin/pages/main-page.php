@@ -111,6 +111,17 @@ function directoryweb_dashboard_native_page(): void {
 	directoryweb_screen_close();
 }
 
+/** DirectoryWeb → Skills: what DirectoryWeb does, and the same list as a SKILL.md file (skills-page.php). */
+function directoryweb_skills_page(): void {
+	if ( ! current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
+		wp_die( esc_html__( 'You are not allowed to do this.', 'directoryweb' ), 403 );
+	}
+	directoryweb_screen_open();
+	echo directoryweb_h( 2, __( 'Skills', 'directoryweb' ), directoryweb_tab_icon( 'skills' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	directoryweb_skills_render();
+	directoryweb_screen_close();
+}
+
 /** Settings page callback. */
 function directoryweb_settings_page(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {

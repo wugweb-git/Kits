@@ -247,5 +247,43 @@ if ( ! function_exists( 'directoryweb_claim_caps' ) ) {
 $cc = directoryweb_claim_caps();
 check( 'do_not_allow' === $cc['create_posts'] && 10 === count( array_filter( $cc, fn( $v ) => 'manage_directoryweb' === $v ) ), 'Claims: every claim capability is manage_directoryweb, none can be created by hand' );
 
+/* ---------- The Skills tab registry ---------- */
+if ( ! function_exists( '__' ) ) {
+	function __( $t ) { return $t; }
+}
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( $h, $v ) { return $v; }
+}
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( $k, $d = false ) { return $d; }
+}
+if ( ! function_exists( 'add_action' ) ) {
+	function add_action() {}
+}
+require_once $inc . 'admin/pages/skills-page.php';
+$sk     = directoryweb_skills();
+$sk_ids = array_column( $sk, 'id' );
+$sk_ok  = true;
+foreach ( $sk as $e ) {
+	foreach ( array( 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' ) as $f ) {
+		$sk_ok = $sk_ok && '' !== $e[ $f ];
+	}
+	$sk_ok = $sk_ok && isset( directoryweb_skills_groups()[ $e['group'] ] );
+}
+check( count( $sk ) >= 15 && count( $sk_ids ) === count( array_unique( $sk_ids ) ), 'skills: every entry has a unique id' );
+check( $sk_ok, 'skills: every entry says what, why, when, reads, stores, leaves the site and the code file, in a known group' );
+check( 0 === preg_match( '/animal ?writes|wugweb\.com|\baw_/i', json_encode( $sk ) ), 'skills: the list names no tenant or site' );
+$sk_missing = array();
+foreach ( $sk as $e ) {
+	foreach ( explode( ',', $e['code'] ) as $c ) {
+		$c = trim( $c );
+		if ( ! file_exists( $inc . $c ) ) {
+			$sk_missing[] = $c;
+		}
+	}
+}
+check( array() === $sk_missing, 'skills: every code file named exists (' . implode( ', ', $sk_missing ) . ')' );
+check( false !== strpos( directoryweb_skills_markdown(), "name: directoryweb\n" ), 'skills: the SKILL.md frontmatter names directoryweb' );
+
 echo "{$count} checks, {$fails} failed\n";
 exit( $fails ? 1 : 0 );

@@ -1,2 +1,15 @@
 /* DirectoryWeb: classes printed on its screens (see the layout file). */
 body.pw-ui .directoryweb-fields-group { margin: 0 0 var(--directoryweb-space-4); }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .directoryweb-skill { margin: 0 0 var(--directoryweb-gap); padding: var(--directoryweb-gap) var(--directoryweb-space-4); }
+body.pw-ui .directoryweb-skill h3 { margin: 0 0 var(--directoryweb-gap-tight); font: var(--directoryweb-text-subheading); }
+body.pw-ui .directoryweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--directoryweb-gap-tight) var(--directoryweb-gap); margin: 0; }
+body.pw-ui .directoryweb-skill__facts dt { color: var(--directoryweb-text-muted); font: var(--directoryweb-text-meta); padding-top: var(--directoryweb-space-half); }
+body.pw-ui .directoryweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .directoryweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+body.pw-ui .directoryweb-skill-add summary { cursor: pointer; font: var(--directoryweb-text-subheading); }
+body.pw-ui .directoryweb-skill-add[open] summary { margin-bottom: var(--directoryweb-gap-tight); }
+body.pw-ui .directoryweb-skill-add .directoryweb-skill__facts { margin-bottom: var(--directoryweb-gap); }
+body.pw-ui .directoryweb-skill__remove { margin-top: var(--directoryweb-gap-tight); }

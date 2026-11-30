@@ -580,3 +580,16 @@ body.pw-ui .mailweb-dash-dot--bad { color: var(--mailweb-error-icon); }
 body.pw-ui .mailweb-dash-dot--wait { color: var(--mailweb-text-muted); }
 body.pw-ui .mailweb-dash-actions { margin: var(--mailweb-gap-loose) 0 0; }
 body.pw-ui .mailweb-dash-box { margin: 0 0 var(--mailweb-gap-icon); font: var(--mailweb-text-label-strong); overflow-wrap: anywhere; }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .mailweb-skill { margin: 0 0 var(--mailweb-gap); padding: var(--mailweb-gap) var(--mailweb-space-4); }
+body.pw-ui .mailweb-skill h3 { margin: 0 0 var(--mailweb-gap-tight); font: var(--mailweb-text-subheading); }
+body.pw-ui .mailweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--mailweb-gap-tight) var(--mailweb-gap); margin: 0; }
+body.pw-ui .mailweb-skill__facts dt { color: var(--mailweb-text-muted); font: var(--mailweb-text-meta); padding-top: var(--mailweb-space-half); }
+body.pw-ui .mailweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .mailweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+body.pw-ui .mailweb-skill-add summary { cursor: pointer; font: var(--mailweb-text-subheading); }
+body.pw-ui .mailweb-skill-add[open] summary { margin-bottom: var(--mailweb-gap-tight); }
+body.pw-ui .mailweb-skill-add .mailweb-skill__facts { margin-bottom: var(--mailweb-gap); }
+body.pw-ui .mailweb-skill__remove { margin-top: var(--mailweb-gap-tight); }

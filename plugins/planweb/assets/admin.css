@@ -581,3 +581,16 @@ body.pw-ui input[type="time"] { box-sizing: border-box; width: 100%; max-width: 
 /* Week view: a narrow day column, the entries use the rest */
 body.pw-ui .planweb-week th, body.pw-ui .planweb-timeline-list th { width: 9rem; }
 body.pw-ui .planweb-week th, body.pw-ui .planweb-week td, body.pw-ui .planweb-timeline-list th, body.pw-ui .planweb-timeline-list td { font: var(--planweb-text-body); }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .planweb-skill { margin: 0 0 var(--planweb-gap); padding: var(--planweb-gap) var(--planweb-space-4); }
+body.pw-ui .planweb-skill h3 { margin: 0 0 var(--planweb-gap-tight); font: var(--planweb-text-subheading); }
+body.pw-ui .planweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--planweb-gap-tight) var(--planweb-gap); margin: 0; }
+body.pw-ui .planweb-skill__facts dt { color: var(--planweb-text-muted); font: var(--planweb-text-meta); padding-top: var(--planweb-space-half); }
+body.pw-ui .planweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .planweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+body.pw-ui .planweb-skill-add summary { cursor: pointer; font: var(--planweb-text-subheading); }
+body.pw-ui .planweb-skill-add[open] summary { margin-bottom: var(--planweb-gap-tight); }
+body.pw-ui .planweb-skill-add .planweb-skill__facts { margin-bottom: var(--planweb-gap); }
+body.pw-ui .planweb-skill__remove { margin-top: var(--planweb-gap-tight); }

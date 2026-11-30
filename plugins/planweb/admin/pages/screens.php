@@ -1,6 +1,6 @@
 <?php
 /**
- * PlanWeb's Dashboard, Entries and Settings screens, drawn with WordPress's own admin markup (the Calendar is in
+ * PlanWeb's Dashboard, Entries, Skills and Settings screens, drawn with WordPress's own admin markup (the Calendar is in
  * admin/menu.php, the tab bar and the addresses in admin/tab-nav.php).
  *
  * @package planweb
@@ -10,19 +10,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/skills-page.php'; // the Skills tab
+
 /**
  * Dashboard and Entries show what is coming up and the add form; Settings holds the calendar feed key and the scheduled
- * jobs. Core markup only.
+ * jobs; Skills describes what PlanWeb does (skills-page.php). Core markup only.
  *
- * @param string $screen 'dashboard', 'entries' or 'settings'.
+ * @param string $screen 'dashboard', 'entries', 'skills' or 'settings'.
  */
 function planweb_page_screen( string $screen ) {
 	$labels = array(
 		'dashboard' => __( 'Dashboard', 'planweb' ),
 		'entries'   => __( 'Entries', 'planweb' ),
+		'skills'    => __( 'Skills', 'planweb' ),
 		'settings'  => __( 'Settings', 'planweb' ),
 	);
 	planweb_page_open( $screen, $labels[ $screen ] ?? '' );
+
+	if ( 'skills' === $screen ) {
+		planweb_skills_render();
+		planweb_page_close();
+		return;
+	}
 
 	if ( 'settings' === $screen ) {
 		planweb_page_settings();

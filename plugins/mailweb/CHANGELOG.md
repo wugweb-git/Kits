@@ -2,6 +2,12 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## 3.9.0 (30 Nov 2026)
+
+- New Skills tab (MailWeb → Skills, `admin.php?page=mailweb-skills`, `MAILWEB_CAP`): one plain list of everything MailWeb does by itself or when asked, 30 entries in seven groups (reading and answering mail; how the site's email is sent; daily limit, queue and pause; logs, alerts and checks; FluentCRM; Dashboard and counts; access, updates and removal). Each entry says what happens, why, when, what it reads, what it stores, what leaves the site and the code file. Entries behind a switch that is off on the site are marked. Written by hand from the code in `admin/pages/skills-entries.php`; the filter `mailweb_skills` adds, changes or removes entries.
+- Download as a skill: the same list as a SKILL.md file (`name: mailweb`). Add a skill keeps the owner's own entries in the option `mailweb_skills_own` (not autoloaded), listed and downloaded with the rest, with a Remove button; `uninstall.php` deletes it when data deletion is ticked.
+- Card styles in the shared layer's extras (`tools/build/vanilla-css/extras/mailweb.admin.css`), tokens only. Tests: unique ids, every field filled, known groups, no tenant names, every code file exists.
+
 ## 3.8.0 (29 Nov 2026)
 
 - Code layout (30 Nov 2026, no version change) follows the WordPress plugin handbook, like RankWeb. `includes/core/` (caps, crypto, uninstall-backup), `includes/settings/` (sending-mode, settings-save), `includes/models/addresses.php`, `includes/rest/` (rest, standalone-fallback), `includes/cron/dashboard-counts.php`, `includes/integrations/` (providers, crm-sync, fluentcrm, fluentsmtp, and `imap/` for the IMAP parser, client and settings), and one folder per module under `includes/modules/` (inbox, sending, mailboxes, dns, utm). `admin/` has `tab-nav.php` and `help-tab.php` at its root, then `pages/` (home, settings-tab, native-screens), `dashboard/` (overview, widget-cards), `settings-ui/logos.php`, `views/components.php` and `tables/`. The generated files stay where the build tools write them (`includes/plugin-info.php`, `registry-updates.php`, `more-from-kits.php`, `mailweb-icons.php`, `assets/admin.css`, `assets/js/`). No function, option, hook, table or REST route changed.

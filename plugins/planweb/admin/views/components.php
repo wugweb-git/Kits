@@ -215,6 +215,7 @@ function planweb_tab_icon( string $key ): string {
 	return array(
 		'dashboard' => 'dashboard',
 		'entries'   => 'list',
+		'skills'    => 'file-text',
 		'settings'  => 'settings',
 		'calendar'  => 'calendar',
 		'more'      => 'sparkles',

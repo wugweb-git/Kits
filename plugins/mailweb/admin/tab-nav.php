@@ -7,6 +7,7 @@
  * - admin.php?page=mailweb            Inbox, the working list (MAILWEB_CAP)
  * - admin.php?page=mailweb-settings   Settings (manage_options)
  * - admin.php?page=mailweb-logs       Email Logs (MAILWEB_CAP)
+ * - admin.php?page=mailweb-skills     Skills (MAILWEB_CAP)
  *
  * The mailweb/v1 routes (includes/rest/rest.php) stay for the mail webhook and for API clients.
  *
@@ -22,7 +23,7 @@ const MAILWEB_REST = 'mailweb/v1';
 /**
  * The address of one of the screens.
  *
- * @param string $screen 'dashboard', 'inbox', 'settings' or 'logs'.
+ * @param string $screen 'dashboard', 'inbox', 'settings', 'logs' or 'skills'.
  * @param array  $args   More query arguments.
  */
 function mailweb_ui_url( string $screen, array $args = array() ): string {
@@ -31,6 +32,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
 		'inbox'     => 'mailweb',
 		'settings'  => 'mailweb-settings',
 		'logs'      => 'mailweb-logs',
+		'skills'    => 'mailweb-skills',
 	)[ $screen ] ?? 'mailweb-overview';
 	return add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
 }
@@ -42,7 +44,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function mailweb_ui_tabs( string $screen ): array {
-	// Same names and order as the WordPress menu (admin/dashboard/overview.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs).
+	// Same names and order as the WordPress menu (admin/dashboard/overview.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/dashboard/overview.php: Skills).
 	$tabs = array(
 		array(
 			'slug'    => 'inbox',
@@ -70,6 +72,12 @@ function mailweb_ui_tabs( string $screen ): array {
 		'label'   => __( 'Email Logs', 'mailweb' ),
 		'url'     => mailweb_ui_url( 'logs' ),
 		'current' => 'logs' === $screen,
+	);
+	$tabs[] = array(
+		'slug'    => 'skills',
+		'label'   => __( 'Skills', 'mailweb' ),
+		'url'     => mailweb_ui_url( 'skills' ),
+		'current' => 'skills' === $screen,
 	);
 	return function_exists( 'mailweb_more_tab' ) ? mailweb_more_tab( $tabs ) : $tabs;
 }

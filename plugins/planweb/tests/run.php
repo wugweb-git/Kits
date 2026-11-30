@@ -868,5 +868,44 @@ foreach ( array_merge( planweb_tests_code_files( dirname( __DIR__ ) ), array( di
 }
 check( 0 === $drag_hits, 'no drag-and-drop code in the plugin (owner: no dragging)' );
 
+/* ---------- The Skills tab registry ---------- */
+if ( ! function_exists( 'apply_filters' ) ) {
+	/** Stand-in. */
+	function apply_filters( $hook, $value = null ) {
+		return $value;
+	}
+}
+if ( ! function_exists( 'get_option' ) ) {
+	/** Stand-in. */
+	function get_option( $name, $fallback = false ) {
+		return $fallback;
+	}
+}
+require_once dirname( __DIR__ ) . '/admin/pages/skills-page.php';
+$sk     = planweb_skills();
+$sk_ids = array_column( $sk, 'id' );
+$sk_ok  = true;
+foreach ( $sk as $e ) {
+	foreach ( array( 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' ) as $f ) {
+		$sk_ok = $sk_ok && '' !== $e[ $f ];
+	}
+	$sk_ok = $sk_ok && isset( planweb_skills_groups()[ $e['group'] ] );
+}
+check( count( $sk ) >= 12 && count( $sk ) <= 25 && count( $sk_ids ) === count( array_unique( $sk_ids ) ), 'skills: 12 to 25 entries, every one with a unique id' );
+check( $sk_ok, 'skills: every entry says what, why, when, reads, stores, leaves the site and the code file, in a known group' );
+check( 0 === preg_match( '/animal\s*writes|wugweb\.com/i', (string) json_encode( $sk ) ), 'skills: the list names no tenant or site' );
+check( 0 === preg_match( '/calendar-views/', (string) json_encode( $sk ) ), 'skills: the unloaded calendar-views file is not described' );
+$sk_missing = array();
+foreach ( $sk as $e ) {
+	foreach ( explode( ',', $e['code'] ) as $c ) {
+		$c = trim( $c );
+		if ( ! file_exists( dirname( __DIR__ ) . '/' . $c ) ) {
+			$sk_missing[] = $c;
+		}
+	}
+}
+check( array() === $sk_missing, 'skills: every code file named exists (' . implode( ', ', $sk_missing ) . ')' );
+check( ! planweb_skill_is_own( $sk[0] ) && planweb_skill_is_own( array( 'id' => 'own-x-abc123' ) ), 'skills: only own- ids are the owner\'s entries' );
+
 echo $fails ? "$fails of $count checks failed.\n" : "All $count checks passed.\n";
 exit( $fails ? 1 : 0 );

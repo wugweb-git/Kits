@@ -140,6 +140,7 @@ require dirname( __DIR__ ) . '/includes/sources/source-types-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
 require dirname( __DIR__ ) . '/admin/pages/review.php';
 require dirname( __DIR__ ) . '/admin/pages/config.php';
+require dirname( __DIR__ ) . '/admin/pages/skills-page.php'; // the Skills screen's callable
 
 const SOURCEWEB_ROUTES_OPTION = 'sourceweb_routes';
 function sourceweb_sources_config() {
@@ -182,9 +183,9 @@ function t_run( callable $fn ): string {
 	return '';
 }
 
-// 1. The nine screens, each with a capability.
+// 1. The eight screens, each with a capability.
 $screens = sourceweb_scr_screens();
-t( array( 'review', 'enrichment', 'keywords', 'rules', 'places', 'workers', 'logs' ) === array_keys( $screens ), 'the seven screens are listed (Logs holds Rejected, Relay log and Change log)' );
+t( array( 'review', 'enrichment', 'keywords', 'rules', 'places', 'workers', 'logs', 'skills' ) === array_keys( $screens ), 'the eight screens are listed (Logs holds Rejected, Relay log and Change log; Skills last)' );
 $log_views = sourceweb_scr_log_views();
 t( array( 'rejected', 'relay-log', 'log' ) === array_keys( $log_views ), 'Logs has three views: Rejected, Relay log, Change log' );
 foreach ( $log_views as $k => $v ) {

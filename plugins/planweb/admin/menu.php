@@ -1,7 +1,7 @@
 <?php
 /**
  * PlanWeb's menu and the Calendar: the month grid from Dates, the add and edit form, and the import check, reached
- * with m, edit, done or error (the plain page is the Dashboard, screens.php). Server-rendered with core markup.
+ * with m, edit, done or error (the plain page is the Dashboard; Entries, Skills and Settings are tabs of it, screens.php). Server-rendered with core markup.
  * The old address admin.php?page=planweb-dates opens the Calendar on its month.
  *
  * @package planweb
@@ -108,7 +108,7 @@ function planweb_status_badge( string $status ): string {
 	return planweb_status_pill( $status, PLANWEB_STATUSES[ $status ] ?? $status );
 }
 
-/** PlanWeb: the Dashboard, Entries or Settings (screens.php), or the Calendar for a month, an edit form or a notice. */
+/** PlanWeb: the Dashboard, Entries, Skills or Settings (screens.php), or the Calendar for a month, an edit form or a notice. */
 function planweb_screen() {
 	if ( ! current_user_can( 'edit_planweb_entries' ) ) {
 		wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'planweb' ), 403 );

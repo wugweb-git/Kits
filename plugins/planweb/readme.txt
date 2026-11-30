@@ -4,7 +4,7 @@ Tags: calendar, planner, schedule, content calendar, team
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.8.0
+Stable tag: 0.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,10 @@ The iCalendar feed it serves is read by your own calendar app (Google, Apple or 
 Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. No third-party brand logos are bundled: sources and AI models get a neutral monogram.
 
 == Changelog ==
+
+= 0.9.0 =
+* New Skills tab (PlanWeb → Skills): one plain list of everything PlanWeb does by itself or when asked (the calendar and its checks, the four scheduled jobs, the dashboard counts, the calendar feed, the site schedule, the REST routes and command line, the import, updates and uninstall), each with what happens, why, when, what it reads, what it stores and what leaves the site. Jobs and features switched off on this site are marked. It describes; it runs nothing.
+* "Download as a skill" saves the same list as a SKILL.md file for an AI assistant. "Add a skill" keeps your own entries (option planweb_skills_own, not autoloaded; removed with the plugin's data when "Delete this plugin's data" is ticked). The filter planweb_skills adds, changes or removes entries.
 
 = 0.8.0 =
 * Code layout follows the WordPress plugin handbook: includes/ (core, settings, models, rest, cron, integrations, and one folder per module under includes/modules/) and admin/ (menu or tab bar and help tab at its root; pages, dashboard, settings-ui, views and tables below). Files are named for their role. No function, option, hook or REST route changed.

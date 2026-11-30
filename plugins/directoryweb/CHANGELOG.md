@@ -2,6 +2,13 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## 1.7.0 (30 Nov 2026)
+
+- Skills tab (DirectoryWeb → Skills, `manage_directoryweb`): one plain list of everything DirectoryWeb does by itself or when asked, grouped as Listings and their data; Directory pages, places and the map; Claims; People and CRM; Scheduled jobs and counts; Admin screens and routes; Access, updates and clean-up. Each entry says what happens, why, when, what it reads, what it stores and what leaves the site, and names the file. 31 built-in entries written by hand from the code (`admin/pages/skills-entries.php`). It describes and runs nothing.
+- "Download as a skill" gives the same list as a `SKILL.md` file (`name: directoryweb`). "Add a skill" keeps the owner's own entries in `directoryweb_skills_own` (not autoloaded), marked "Added by you", with Remove. The filter `directoryweb_skills` adds, changes or removes entries.
+- The tab sits between Import / Export and Settings, with the `file-text` icon; the menu item is after Settings. Uninstall (when data deletion is on) also removes `directoryweb_skills_own`, after the backup.
+- Tests: the Skills registry (unique ids, every field filled, known groups, no tenant names, every code file exists) in `tests/directoryweb-tests.php`.
+
 ## 1.6.0 (29 Nov 2026)
 
 - Handbook layout (30 Nov 2026): `admin/` holds the menu, header, tab bar, admin assets loader, plugin links, help tab, the pages (Dashboard and Settings, Claims, Listings, Setup), the dashboard box and the listing editor parts; `public/` the listing template and profile block; `includes/` the rest by area (`core`, `models`, `directory`, `claims`, `people`, `rest`, `cron`, `blocks`, `schema`); stylesheets and scripts in `assets/admin` and `assets/public`, and the one script both sides load in `assets/shared/ui.js`; the icon set, loaded on both sides, is `includes/core/icons.php`. File names inside the plugin drop the plugin prefix (`front.css`, `directory-map.css`, `directory-map.js`); handles are unchanged. `directoryweb-ui.php` is split into `admin/menu.php`, `admin/tab-nav.php`, `admin/header.php`, `admin/assets.php` and `admin/pages/main-page.php`; `claims-review.php` into the claim data (`includes/claims/review.php`) and the Claims screen (`admin/pages/claims.php`); `listing-profile.php` into the fields and block (`public/listing-profile.php`) and the editor box (`admin/listing-edit/profile.php`). Files load in the same order, so hooks keep their order. No function, option, hook, meta key, table, route or block name changes.
