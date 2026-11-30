@@ -40,6 +40,7 @@ $r = insightweb_drv_read_treg( array( 'organic_results' => array( array( 'positi
 $ok( 'treg (Litescrape): organic_results position 2', 2.0 === $r['position'] );
 $r = insightweb_drv_read_treg( array( 'results' => array( array( 'position' => 1, 'url' => 'https://www.example.com/' ) ) ), 'kw', $d );
 $ok( 'treg (Crawl4AI): results position 1', 1.0 === $r['position'] );
+$ok( 'partial: an OpenSERP partial page is noticed, a full one or another service is not', insightweb_drv_partial( 'openserp', array( 'meta' => array( 'partial' => true ), 'results' => array( 1, 2 ) ) ) && ! insightweb_drv_partial( 'openserp', array( 'meta' => array( 'partial' => false ), 'results' => array( 1 ) ) ) && ! insightweb_drv_partial( 'cloro', array( 'meta' => array( 'partial' => true ) ) ) );
 $ok( 'no own result: nothing', null === insightweb_drv_read_openserp( array( 'results' => array( array( 'rank' => 1, 'url' => 'https://notexample.com/' ) ) ), 'kw', $d ) );
 $rows = insightweb_drv_read_openrush( array( 'data' => array( 'positions' => array( array( 'keyword' => 'a', 'position' => 5 ), array( 'keyword' => 'b', 'position' => null ), 'c' => 9 ) ) ) );
 $ok( 'openrush: list and map shapes, unranked left out', 2 === count( $rows ) && 'c' === $rows[1]['keyword'] && 9.0 === $rows[1]['position'] );

@@ -207,6 +207,11 @@ function insightweb_drv_read_openserp( array $j, string $kw, string $domain ): ?
 	return insightweb_drv_pick( $kw, $pairs, $domain );
 }
 
+/** True when the answer says only part of the results page came back (OpenSERP meta.partial). Pure. */
+function insightweb_drv_partial( string $kind, array $j ): bool {
+	return 'openserp' === $kind && ! empty( $j['meta']['partial'] ) && count( (array) ( $j['results'] ?? array() ) ) < 10;
+}
+
 /** Scrapingdog /google: organic_results[] {rank, link}. */
 function insightweb_drv_read_scrapingdog( array $j, string $kw, string $domain ): ?array {
 	$pairs = array();
@@ -764,6 +769,16 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 			++$done;
 			$fn  = 'insightweb_drv_read_' . $kind;
 			$row = $fn( $r[1], $kw, $domain );
+			if ( ! $row && insightweb_drv_partial( $kind, (array) $r[1] ) ) { // OpenSERP got only part of the page: ask once more
+				$again = insightweb_drv_search( $kind, $kw, $value, $m );
+				++$used;
+				if ( ! is_wp_error( $again ) && 200 === $again[0] ) {
+					$row = $fn( $again[1], $kw, $domain );
+					if ( is_numeric( $again[2]['x-credits-remaining'] ?? null ) ) {
+						insightweb_drv_state_save( $kind, array( 'left' => (float) $again[2]['x-credits-remaining'] ) );
+					}
+				}
+			}
 			if ( $row ) {
 				$rows[] = $row;
 			}
