@@ -180,3 +180,9 @@ body.pw-ui .insightweb-field .insightweb-hint { display: block; margin-top: var(
 	body.pw-ui .insightweb-head__meta { align-items: flex-start; }
 	body.pw-ui .insightweb-head__meta > * { overflow-wrap: anywhere; }
 }
+/* Connection rows: compact vertical rhythm without truncating the service identity. */
+body.pw-ui .insightweb-row { min-height: 3rem; padding-block: var(--insightweb-space-2); }
+body.pw-ui .insightweb-row__name { line-height: 1.25; }
+body.pw-ui .insightweb-row__desc { line-height: 1.35; }
+body.pw-ui .insightweb-row__status,
+body.pw-ui .insightweb-row__actions { min-width: 0; }
