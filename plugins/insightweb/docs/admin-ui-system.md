@@ -186,3 +186,6 @@ The generated CSS already defines the primitive palette, 4px spacing, typography
 | Import/file forms | .insightweb-field, .insightweb-import-state, .insightweb-feedback, .insightweb-empty-state |
 
 The title-block/content-block classes are reusable PHP template contracts; the CSS does not add wrapper markup to existing screens automatically.
+
+
+Implementation note: the PHP helpers use BEM modifiers such as `insightweb-status--success/error/warning/info/neutral`, `insightweb-pill--count/choice/tag/brand`, and `insightweb-btn--primary/danger/done/sm/lg`. The component extension explicitly maps these existing modifiers to semantic tokens. The existing `.insightweb-state` is a full-width feedback panel, not an inline status; its established layout is preserved.
