@@ -6,6 +6,10 @@
  * the place to correct when behaviour changes. Add, change or remove entries with the filter insightweb_skills; the live
  * times of the scheduled ones are on Settings → Schedule.
  *
+ * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest. The same
+ * list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what InsightWeb does on this
+ * site.
+ *
  * An entry:
  *   id     string  Unique slug.
  *   group  string  collect | calculate | ai | report | import | privacy (see insightweb_skills_groups()).
@@ -351,6 +355,8 @@ function insightweb_skills_builtin(): array {
 	);
 }
 
+require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+
 /**
  * Every entry, cleaned. Filter insightweb_skills adds, changes or removes entries.
  *
@@ -361,7 +367,7 @@ function insightweb_skills(): array {
 	$fields = array( 'id', 'group', 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' );
 	$out    = array();
 	$seen   = array();
-	foreach ( (array) apply_filters( 'insightweb_skills', insightweb_skills_builtin() ) as $e ) {
+	foreach ( (array) apply_filters( 'insightweb_skills', array_merge( insightweb_skills_builtin(), insightweb_skills_own() ) ) as $e ) {
 		if ( ! is_array( $e ) ) {
 			continue;
 		}
@@ -380,10 +386,71 @@ function insightweb_skills(): array {
 	return $out;
 }
 
+/** The labels of an entry's facts, in order. */
+function insightweb_skill_labels(): array {
+	return array(
+		'what'   => __( 'What happens', 'insightweb' ),
+		'why'    => __( 'Why', 'insightweb' ),
+		'when'   => __( 'When', 'insightweb' ),
+		'reads'  => __( 'Reads', 'insightweb' ),
+		'writes' => __( 'Stores', 'insightweb' ),
+		'sends'  => __( 'Leaves the site', 'insightweb' ),
+	);
+}
+
+/** The list as a SKILL.md file. */
+function insightweb_skills_markdown(): string {
+	$skills = insightweb_skills();
+	$md     = "---\nname: insightweb\ndescription: What the InsightWeb plugin does on this WordPress site: what it reads from Search Console, GA4 and other sources, its schedules, imports, keyword records, reports and what it sends out. Use when working on this site's search data, keyword tracking or reports.\n---\n\n";
+	/* translators: %s: version. */
+	$md .= '# ' . sprintf( __( 'InsightWeb %s on this site', 'insightweb' ), defined( 'INSIGHTWEB_VERSION' ) ? INSIGHTWEB_VERSION : '' ) . "\n\n";
+	$md .= __( 'Everything InsightWeb does by itself or when asked. Written from the plugin code; the Code line names the file. Times are site time.', 'insightweb' ) . "\n";
+	foreach ( insightweb_skills_groups() as $slug => $title ) {
+		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
+		if ( ! $in ) {
+			continue;
+		}
+		$md .= "\n## " . $title . "\n";
+		foreach ( $in as $s ) {
+			$md .= "\n### " . $s['name'] . ( insightweb_skill_is_own( $s ) ? ' (' . __( 'added on this site', 'insightweb' ) . ')' : '' ) . "\n\n";
+			foreach ( insightweb_skill_labels() as $key => $label ) {
+				if ( '' !== $s[ $key ] ) {
+					$md .= '- **' . $label . ':** ' . $s[ $key ] . "\n";
+				}
+			}
+			if ( '' !== $s['code'] ) {
+				$md .= '- **' . __( 'Code', 'insightweb' ) . ':** `' . $s['code'] . "`\n";
+			}
+		}
+	}
+	return $md;
+}
+
+add_action(
+	'admin_post_insightweb_skills_md',
+	function () {
+		if ( ! current_user_can( insightweb_skills_cap() ) || ! check_admin_referer( 'insightweb_skills_md' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		nocache_headers();
+		header( 'Content-Type: text/markdown; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="SKILL.md"' );
+		echo insightweb_skills_markdown(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a Markdown download, not HTML.
+		exit;
+	}
+);
+
 /** The tab's content. */
 function insightweb_skills_render(): void {
 	$skills = insightweb_skills();
+	insightweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything InsightWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. Times are site time; Settings → Schedule shows the live ones. This page only describes; it runs nothing.', 'insightweb' ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'insightweb_skills_md' );
+	echo '<input type="hidden" name="action" value="insightweb_skills_md">';
+	echo insightweb_btn( __( 'Download as a skill (SKILL.md)', 'insightweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form>';
+	insightweb_skills_add_form();
 	foreach ( insightweb_skills_groups() as $slug => $title ) {
 		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
 		if ( ! $in ) {
@@ -391,15 +458,8 @@ function insightweb_skills_render(): void {
 		}
 		echo '<h2>' . esc_html( $title ) . '</h2>';
 		foreach ( $in as $s ) {
-			echo '<section class="insightweb-card insightweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] ) . '</h3><dl class="insightweb-skill__facts">';
-			foreach ( array(
-				'what'   => __( 'What happens', 'insightweb' ),
-				'why'    => __( 'Why', 'insightweb' ),
-				'when'   => __( 'When', 'insightweb' ),
-				'reads'  => __( 'Reads', 'insightweb' ),
-				'writes' => __( 'Stores', 'insightweb' ),
-				'sends'  => __( 'Leaves the site', 'insightweb' ),
-			) as $key => $label ) {
+			echo '<section class="insightweb-card insightweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] ) . ( insightweb_skill_is_own( $s ) ? ' ' . insightweb_pill( 'neutral', __( 'Added by you', 'insightweb' ), 'pencil' ) : '' ) . '</h3><dl class="insightweb-skill__facts">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			foreach ( insightweb_skill_labels() as $key => $label ) {
 				if ( '' !== $s[ $key ] ) {
 					echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $s[ $key ] ) . '</dd>';
 				}
@@ -407,7 +467,7 @@ function insightweb_skills_render(): void {
 			if ( '' !== $s['code'] ) {
 				echo '<dt>' . esc_html__( 'Code', 'insightweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
 			}
-			echo '</dl></section>';
+			echo '</dl>' . insightweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
 }

@@ -68,6 +68,7 @@ if ( true !== (bool) get_option( 'sourceweb_src_delete_data_on_uninstall', false
 
 $sourceweb_src_options = array(
 	'sourceweb_backfill_floor',
+	'sourceweb_skills_own',
 	'sourceweb_search_manual',
 	'sourceweb_allow_publish',
 	'sourceweb_modes_migrated',

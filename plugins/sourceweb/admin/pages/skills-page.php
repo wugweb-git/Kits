@@ -6,6 +6,8 @@
  * "code" line names the file), so they are the place to correct when behaviour changes. Add, change or remove entries
  * with the filter sourceweb_skills.
  *
+ * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what SourceWeb
  * does on this site.
  *
@@ -32,6 +34,7 @@ function sourceweb_skills_groups(): array {
 }
 
 require_once __DIR__ . '/skills-entries.php'; // sourceweb_skills_builtin()
+require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter sourceweb_skills adds, changes or removes entries. */
 function sourceweb_skills(): array {
@@ -39,7 +42,7 @@ function sourceweb_skills(): array {
 	$fields = array( 'id', 'group', 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' );
 	$out    = array();
 	$seen   = array();
-	foreach ( (array) apply_filters( 'sourceweb_skills', sourceweb_skills_builtin() ) as $e ) {
+	foreach ( (array) apply_filters( 'sourceweb_skills', array_merge( sourceweb_skills_builtin(), sourceweb_skills_own() ) ) as $e ) {
 		if ( ! is_array( $e ) ) {
 			continue;
 		}
@@ -84,7 +87,7 @@ function sourceweb_skills_markdown(): string {
 		}
 		$md .= "\n## " . $title . "\n";
 		foreach ( $in as $s ) {
-			$md .= "\n### " . $s['name'] . "\n\n";
+			$md .= "\n### " . $s['name'] . ( sourceweb_skill_is_own( $s ) ? ' (' . __( 'added on this site', 'sourceweb' ) . ')' : '' ) . "\n\n";
 			foreach ( sourceweb_skill_labels() as $key => $label ) {
 				if ( '' !== $s[ $key ] ) {
 					$md .= '- **' . $label . ':** ' . $s[ $key ] . "\n";
@@ -101,7 +104,7 @@ function sourceweb_skills_markdown(): string {
 add_action(
 	'admin_post_sourceweb_skills_md',
 	function () {
-		if ( ! current_user_can( SOURCEWEB_SRC_CAP ) || ! check_admin_referer( 'sourceweb_skills_md' ) ) {
+		if ( ! current_user_can( sourceweb_skills_cap() ) || ! check_admin_referer( 'sourceweb_skills_md' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'sourceweb' ), 403 );
 		}
 		nocache_headers();
@@ -124,12 +127,14 @@ add_filter(
 /** The tab's content. */
 function sourceweb_skills_render(): void {
 	$skills = sourceweb_skills();
+	sourceweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything SourceWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'sourceweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'sourceweb_skills_md' );
 	echo '<input type="hidden" name="action" value="sourceweb_skills_md">';
 	echo sourceweb_btn( __( 'Download as a skill (SKILL.md)', 'sourceweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
+	sourceweb_skills_add_form();
 	foreach ( sourceweb_skills_groups() as $slug => $title ) {
 		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
 		if ( ! $in ) {
@@ -137,7 +142,7 @@ function sourceweb_skills_render(): void {
 		}
 		echo sourceweb_h( 2, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 		foreach ( $in as $s ) {
-			echo '<section class="sourceweb-card sourceweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] ) . '</h3><dl class="sourceweb-skill__facts">';
+			echo '<section class="sourceweb-card sourceweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] ) . ( sourceweb_skill_is_own( $s ) ? ' ' . sourceweb_pill( 'neutral', __( 'Added by you', 'sourceweb' ), 'pencil' ) : '' ) . '</h3><dl class="sourceweb-skill__facts">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 			foreach ( sourceweb_skill_labels() as $key => $label ) {
 				if ( '' !== $s[ $key ] ) {
 					echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $s[ $key ] ) . '</dd>';
@@ -146,7 +151,7 @@ function sourceweb_skills_render(): void {
 			if ( '' !== $s['code'] ) {
 				echo '<dt>' . esc_html__( 'Code', 'sourceweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
 			}
-			echo '</dl></section>';
+			echo '</dl>' . sourceweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
 }

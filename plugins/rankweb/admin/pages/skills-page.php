@@ -6,6 +6,8 @@
  * the file), so they are the place to correct when behaviour changes. Add, change or remove entries with the filter
  * rankweb_skills.
  *
+ * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what RankWeb does
  * on this site. Modules switched off on this site are marked in both.
  *
@@ -42,6 +44,7 @@ function rankweb_skills_groups(): array {
 }
 
 require_once __DIR__ . '/skills-entries.php'; // rankweb_skills_builtin()
+require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter rankweb_skills adds, changes or removes entries. */
 function rankweb_skills(): array {
@@ -49,7 +52,7 @@ function rankweb_skills(): array {
 	$fields = array( 'id', 'group', 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' );
 	$out    = array();
 	$seen   = array();
-	foreach ( (array) apply_filters( 'rankweb_skills', rankweb_skills_builtin() ) as $e ) {
+	foreach ( (array) apply_filters( 'rankweb_skills', array_merge( rankweb_skills_builtin(), rankweb_skills_own() ) ) as $e ) {
 		if ( ! is_array( $e ) ) {
 			continue;
 		}
@@ -114,7 +117,7 @@ function rankweb_skills_markdown(): string {
 		}
 		$md .= "\n## " . $title . "\n";
 		foreach ( $in as $s ) {
-			$md .= "\n### " . $s['name'] . ( rankweb_skill_off( $s ) ? ' (' . __( 'switched off on this site', 'rankweb' ) . ')' : '' ) . "\n\n";
+			$md .= "\n### " . $s['name'] . ( rankweb_skill_off( $s ) ? ' (' . __( 'switched off on this site', 'rankweb' ) . ')' : '' ) . ( rankweb_skill_is_own( $s ) ? ' (' . __( 'added on this site', 'rankweb' ) . ')' : '' ) . "\n\n";
 			foreach ( rankweb_skill_labels() as $key => $label ) {
 				if ( '' !== $s[ $key ] ) {
 					$md .= '- **' . $label . ':** ' . $s[ $key ] . "\n";
@@ -131,7 +134,7 @@ function rankweb_skills_markdown(): string {
 add_action(
 	'admin_post_rankweb_skills_md',
 	function () {
-		if ( ! current_user_can( RANKWEB_CAP ) || ! check_admin_referer( 'rankweb_skills_md' ) ) {
+		if ( ! current_user_can( rankweb_skills_cap() ) || ! check_admin_referer( 'rankweb_skills_md' ) ) {
 			wp_die( esc_html__( 'Not allowed.', 'rankweb' ), 403 );
 		}
 		nocache_headers();
@@ -145,12 +148,14 @@ add_action(
 /** The tab's content. */
 function rankweb_skills_render(): void {
 	$skills = rankweb_skills();
+	rankweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything RankWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'rankweb' ) . '</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 	wp_nonce_field( 'rankweb_skills_md' );
 	echo '<input type="hidden" name="action" value="rankweb_skills_md">';
 	echo rankweb_btn( __( 'Download as a skill (SKILL.md)', 'rankweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
+	rankweb_skills_add_form();
 	foreach ( rankweb_skills_groups() as $slug => $title ) {
 		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
 		if ( ! $in ) {
@@ -162,6 +167,9 @@ function rankweb_skills_render(): void {
 			if ( rankweb_skill_off( $s ) ) {
 				echo ' ' . rankweb_pill( 'info', __( 'Switched off', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 			}
+			if ( rankweb_skill_is_own( $s ) ) {
+				echo ' ' . rankweb_pill( 'neutral', __( 'Added by you', 'rankweb' ), 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
 			echo '</h3><dl class="rankweb-skill__facts">';
 			foreach ( rankweb_skill_labels() as $key => $label ) {
 				if ( '' !== $s[ $key ] ) {
@@ -171,7 +179,7 @@ function rankweb_skills_render(): void {
 			if ( '' !== $s['code'] ) {
 				echo '<dt>' . esc_html__( 'Code', 'rankweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
 			}
-			echo '</dl></section>';
+			echo '</dl>' . rankweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
 }

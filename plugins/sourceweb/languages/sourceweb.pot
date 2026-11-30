@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T07:52:22+00:00\n"
+"POT-Creation-Date: 2026-11-30T08:19:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sourceweb\n"
@@ -377,6 +377,7 @@ msgstr ""
 #: admin/pages/config.php:644
 #: admin/pages/config.php:720
 #: admin/pages/config.php:1177
+#: admin/pages/skills-own.php:147
 #: admin/pages/sources-and-ai.php:170
 #: admin/pages/sources-and-ai.php:221
 #: admin/pages/sources-and-ai.php:325
@@ -501,6 +502,7 @@ msgstr ""
 #: admin/pages/config.php:699
 #: admin/pages/config.php:1013
 #: admin/pages/config.php:1148
+#: admin/pages/skills-own.php:39
 #: admin/pages/sources-and-ai.php:189
 #: admin/pages/sources-and-ai.php:231
 msgid "Name"
@@ -960,6 +962,7 @@ msgstr ""
 
 #: admin/pages/config.php:902
 #: admin/pages/config.php:1015
+#: admin/pages/skills-own.php:114
 msgid "Group"
 msgstr ""
 
@@ -1021,7 +1024,8 @@ msgstr ""
 #: admin/pages/config.php:945
 #: admin/pages/config.php:977
 #: admin/pages/review.php:443
-#: admin/pages/skills-page.php:66
+#: admin/pages/skills-own.php:42
+#: admin/pages/skills-page.php:69
 msgid "When"
 msgstr ""
 
@@ -2876,79 +2880,125 @@ msgstr ""
 msgid "The backup file, then the deletions."
 msgstr ""
 
-#: admin/pages/skills-page.php:24
-msgid "Bringing items in"
-msgstr ""
-
-#: admin/pages/skills-page.php:25
-msgid "Checking and publishing"
-msgstr ""
-
-#: admin/pages/skills-page.php:26
-msgid "Improving items"
-msgstr ""
-
-#: admin/pages/skills-page.php:27
-msgid "AI connections"
-msgstr ""
-
-#: admin/pages/skills-page.php:28
-msgid "Watching and reporting"
-msgstr ""
-
-#: admin/pages/skills-page.php:29
-msgid "Imports and updates"
-msgstr ""
-
-#: admin/pages/skills-page.php:30
-msgid "Access and clean-up"
-msgstr ""
-
-#: admin/pages/skills-page.php:64
+#: admin/pages/skills-own.php:40
+#: admin/pages/skills-page.php:67
 msgid "What happens"
 msgstr ""
 
-#: admin/pages/skills-page.php:65
+#: admin/pages/skills-own.php:41
+#: admin/pages/skills-page.php:68
 msgid "Why"
 msgstr ""
 
-#: admin/pages/skills-page.php:67
+#: admin/pages/skills-own.php:43
+#: admin/pages/skills-page.php:70
 msgid "Reads"
 msgstr ""
 
-#: admin/pages/skills-page.php:68
+#: admin/pages/skills-own.php:44
+#: admin/pages/skills-page.php:71
 msgid "Stores"
 msgstr ""
 
-#: admin/pages/skills-page.php:69
+#: admin/pages/skills-own.php:45
+#: admin/pages/skills-page.php:72
 msgid "Leaves the site"
 msgstr ""
 
+#: admin/pages/skills-own.php:46
+msgid "Code (file or place, optional)"
+msgstr ""
+
+#: admin/pages/skills-own.php:54
+#: admin/pages/skills-own.php:80
+#: admin/pages/skills-page.php:108
+msgid "Not allowed."
+msgstr ""
+
+#: admin/pages/skills-own.php:95
+msgid "Skill added."
+msgstr ""
+
+#: admin/pages/skills-own.php:96
+msgid "Skill removed."
+msgstr ""
+
+#: admin/pages/skills-own.php:97
+msgid "Not added: a skill needs a name and what happens."
+msgstr ""
+
+#: admin/pages/skills-own.php:109
+#: admin/pages/skills-own.php:131
+msgid "Add a skill"
+msgstr ""
+
+#: admin/pages/skills-own.php:110
+msgid "Describe something this site does with the plugin that the list does not cover, for example a routine your team follows. It is shown here and in the SKILL.md download; it changes nothing on the site."
+msgstr ""
+
+#. translators: %s: skill name.
+#: admin/pages/skills-own.php:147
+#, php-format
+msgid "Remove %s"
+msgstr ""
+
+#: admin/pages/skills-page.php:26
+msgid "Bringing items in"
+msgstr ""
+
+#: admin/pages/skills-page.php:27
+msgid "Checking and publishing"
+msgstr ""
+
+#: admin/pages/skills-page.php:28
+msgid "Improving items"
+msgstr ""
+
+#: admin/pages/skills-page.php:29
+msgid "AI connections"
+msgstr ""
+
+#: admin/pages/skills-page.php:30
+msgid "Watching and reporting"
+msgstr ""
+
+#: admin/pages/skills-page.php:31
+msgid "Imports and updates"
+msgstr ""
+
+#: admin/pages/skills-page.php:32
+msgid "Access and clean-up"
+msgstr ""
+
 #. translators: %s: version.
-#: admin/pages/skills-page.php:78
+#: admin/pages/skills-page.php:81
 #, php-format
 msgid "SourceWeb %s on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:79
+#: admin/pages/skills-page.php:82
 msgid "Everything SourceWeb does by itself or when asked. Written from the plugin code; the Code line names the file."
 msgstr ""
 
-#: admin/pages/skills-page.php:94
-#: admin/pages/skills-page.php:147
+#: admin/pages/skills-page.php:90
+msgid "added on this site"
+msgstr ""
+
+#: admin/pages/skills-page.php:97
+#: admin/pages/skills-page.php:152
 msgid "Code"
 msgstr ""
 
-#: admin/pages/skills-page.php:105
-msgid "Not allowed."
-msgstr ""
-
-#: admin/pages/skills-page.php:127
+#: admin/pages/skills-page.php:131
 msgid "Everything SourceWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
 msgstr ""
 
-#: admin/pages/skills-page.php:131
+#: admin/pages/skills-page.php:135
 msgid "Download as a skill (SKILL.md)"
+msgstr ""
+
+#: admin/pages/skills-page.php:145
+msgid "Added by you"
 msgstr ""
 
 #: admin/pages/sources-and-ai.php:35

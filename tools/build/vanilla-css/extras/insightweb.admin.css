@@ -191,6 +191,11 @@ body.pw-ui .insightweb-skill__facts { display: grid; grid-template-columns: 9rem
 body.pw-ui .insightweb-skill__facts dt { color: var(--insightweb-text-muted); font: var(--insightweb-text-meta); padding-top: var(--insightweb-space-half); }
 body.pw-ui .insightweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
 @media (max-width: 600px) { body.pw-ui .insightweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+body.pw-ui .insightweb-skill-add summary { cursor: pointer; font: var(--insightweb-text-subheading); }
+body.pw-ui .insightweb-skill-add[open] summary { margin-bottom: var(--insightweb-gap-tight); }
+body.pw-ui .insightweb-skill-add .insightweb-skill__facts { margin-bottom: var(--insightweb-gap); }
+body.pw-ui .insightweb-skill__remove { margin-top: var(--insightweb-gap-tight); }
 body.pw-ui .insightweb-row__main .insightweb-row__keys form { display: block; }
 body.pw-ui .insightweb-row__main .insightweb-keyrow + .insightweb-keyrow { margin-top: var(--insightweb-gap); }
 body.pw-ui .insightweb-row__main .insightweb-key-input { width: 13rem; min-width: 0; max-width: 100%; }
