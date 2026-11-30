@@ -52,7 +52,7 @@ add_filter(
 add_filter( 'kits_admin_redirects', fn( $map ) => array_merge( (array) $map, array( 'animal-writes' => KITS_MENU ) ) );
 // The map's source name for this site's own code, and the folders of its own plugins, on Help → Developer → Edit screens.
 add_filter( 'kits_edit_screen_own_plugins', fn( $own ) => array_merge( array( 'Animal Writes core' ), (array) $own ) );
-add_filter( 'kits_edit_screen_own_folders', fn( $own ) => array_merge( array( 'rankweb', 'aw-seo-extras', 'aw-sourcing' ), (array) $own ) ); // 'aw-seo-extras': RankWeb's old folder, still the one on production.
+add_filter( 'kits_edit_screen_own_folders', fn( $own ) => array_merge( array( 'aw-seo-extras', 'aw-sourcing' ), (array) $own ) );
 // The campaign letters Dashboard box keeps its card look.
 add_action(
 	'admin_head-index.php',

@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! function_exists( 'kits_term_url' ) ) { // Guarded, so a plugin loaded earlier can define it first.
+if ( ! function_exists( 'kits_term_url' ) ) { // aw-seo-extras carries a copy for a site without Kits Core.
 	/**
 	 * A term's address, or '' when WordPress cannot make one (get_term_link returns a WP_Error for a missing term or
 	 * taxonomy; printed or put in schema it raised notices). Use this instead of get_term_link in templates and schema.

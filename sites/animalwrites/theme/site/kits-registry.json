@@ -11,7 +11,7 @@
         "aw-auto-link"
       ],
       "states": [
-        "a link RankWeb's auto-linker adds inside item text (plugins/rankweb/includes/modules/internal-links/class-rankweb-linker.php); no styles of its own, it looks like any text link"
+        "a link RankWeb's auto-linker adds inside item text (plugins/aw-seo-extras/includes/class-aw-linker.php); no styles of its own, it looks like any text link"
       ],
       "tokens": [],
       "a11y": {
@@ -721,7 +721,7 @@
         "heading": "none",
         "link": "publisher and Read the original: nofollow, new tab; categories: rel=tag",
         "alt": "publisher logo decorative",
-        "schema": "NewsArticle (RankWeb)"
+        "schema": "NewsArticle (aw-seo-extras)"
       }
     },
     {
@@ -2687,7 +2687,7 @@
         "heading": "H2 Sources",
         "link": "descriptive",
         "alt": "decorative icons alt empty",
-        "schema": "isBasedOn / sourceOrganization (RankWeb)"
+        "schema": "isBasedOn / sourceOrganization (aw-seo-extras)"
       },
       "block": "animal-writes/item-sources"
     },
@@ -2859,7 +2859,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-about"
     },
@@ -2886,7 +2886,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-registrations"
     },
@@ -2913,7 +2913,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-contact"
     },
@@ -2940,7 +2940,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-location"
     },
@@ -2967,7 +2967,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-services"
     },
@@ -2994,7 +2994,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-organisation"
     },
@@ -3021,7 +3021,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-profiles"
     },
@@ -3048,7 +3048,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-support"
     },
@@ -3075,7 +3075,7 @@
         "heading": "H2 per group",
         "link": "organisation links rel noopener (nofollow sponsored when set)",
         "alt": "logo alt empty; photo captions",
-        "schema": "NGO node (RankWeb)"
+        "schema": "NGO node (aw-seo-extras)"
       },
       "block": "animal-writes/listing-photos"
     },
@@ -3279,7 +3279,7 @@
         "heading": "H2",
         "link": "descriptive",
         "alt": "decorative icons alt empty",
-        "schema": "FAQPage parsed from the same accordion (faq.php; RankWeb includes/modules/schema/schema.php)"
+        "schema": "FAQPage parsed from the same accordion (faq.php; aw-seo-extras schema.php)"
       },
       "block": "animal-writes/term-faq"
     },
@@ -3481,7 +3481,7 @@
         "title",
         "description",
         "focus keyphrase",
-        "in the bulk and quick-edit grid (plugins/rankweb/includes/modules/bulk/bulk-edit.php)"
+        "in the bulk and quick-edit grid (plugins/aw-seo-extras/includes/bulk-edit.php)"
       ],
       "tokens": [],
       "a11y": {
@@ -3512,7 +3512,7 @@
       "states": [
         "hub",
         "supporting",
-        "circle mode (plugins/rankweb/includes/modules/internal-links/silos.php)"
+        "circle mode (plugins/aw-seo-extras/includes/silos.php)"
       ],
       "tokens": [],
       "a11y": {

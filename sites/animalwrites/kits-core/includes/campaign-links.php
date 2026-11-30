@@ -7,7 +7,7 @@
  * Each term's meta aw_campaign_page holds its campaign's post ID; the old tag addresses (/tag/campaign-...) 301 to it.
  *
  * Used by: the Media & PR Campaign filter (systems.php), related items (related.php), the campaign record schema
- * (RankWeb includes/modules/schema/schema.php), campaign pages' query lists ("taxQuery":{"<name>":[id]}, systems.php restores them),
+ * (aw-seo-extras schema.php), campaign pages' query lists ("taxQuery":{"<name>":[id]}, systems.php restores them),
  * and the stock-photo rule (cc0-images.php).
  *
  * Name: KITS_CAMPAIGN_LINK, aw_campaign_link until the rename on Tools → Taxonomy rename, kits_campaign_link after it

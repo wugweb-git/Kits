@@ -3,7 +3,7 @@
  * Library documents: the "Library item" fields (short name, parent Act, key sections) in the SCF "Document" box, and
  * their post meta. They run on every request, whatever RankWeb's FAQ module is, because they are edit-screen fields.
  * The FAQ questions built from them, and the rest of the site's FAQ rules, moved to RankWeb on 18 Nov 2026
- * (now RankWeb's FAQ module, includes/modules/faq/); the meta keys are unchanged.
+ * (aw-seo-extras/includes/faq-data.php); the meta keys are unchanged.
  *
  * @package kits-by-wugweb
  */
