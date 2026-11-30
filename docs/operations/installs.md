@@ -129,3 +129,9 @@ Built with `tools/build/build-dist.py --track commercial` at `c63ae44`, copied t
 | test.wugweb.com | SourceWeb | 0.8.0 | active; Skills tab (`admin.php?page=sourceweb-sourcing&tab=skills`) renders 41 entries; SKILL.md builds (32 KB, front matter `name: sourceweb`) |
 
 Checked: with `wp eval` as an administrator on the server (entry counts, the rendered cards, the Markdown). Not checked: the screens in a browser, the download button's response in a browser, the tab bar at 1200px with SourceWeb's extra tab. No other site was touched.
+
+### 30 Nov 2026: Add a skill (all three) and InsightWeb's SKILL.md download on test.wugweb.com, over SSH
+
+Built with `tools/build/build-dist.py --track commercial` at `0ac2173`, copied the same way into `wp-content/plugins/{insightweb,rankweb,sourceweb}`. Backups first: `~/aw-backups/20261130-134947-testwugweb-{insightweb,rankweb,sourceweb}.tgz`. A checksum dry run after the copy shows 0 differences for all three. Versions unchanged (1.6.0, 2.7.0, 0.8.0), all active.
+
+Checked with `wp eval-file` as an administrator: for each plugin a test entry was saved to `<plugin>_skills_own`, came out in the list (InsightWeb 25 → 26, RankWeb 47 → 48, SourceWeb 41 → 42), in the SKILL.md marked "(added on this site)" and on the tab with "Added by you" and a Remove button; the Add form, the download button and the three admin-post handlers are present; the test entry was then deleted. Not checked: submitting the form and the Remove button in a browser. No other site was touched.
