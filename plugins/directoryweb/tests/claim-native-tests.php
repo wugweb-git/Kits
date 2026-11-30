@@ -74,8 +74,8 @@ function get_posts( $q ) {
 $GLOBALS['applied'] = array();
 function directoryweb_claim_apply_field( $c, $key ) { $GLOBALS['applied'][] = $key . '=' . ( $c['propose'][ $key ] ?? '' ); return true; }
 
-require dirname( __DIR__ ) . '/admin/views/screen-model.php';
-require dirname( __DIR__ ) . '/includes/claims/native.php';
+require dirname( __DIR__ ) . '/includes/rest/routes-model.php';
+require dirname( __DIR__ ) . '/includes/claims/built-in-form.php';
 
 $pass = 0; $fail = 0;
 function check( $ok, $name ) { global $pass, $fail; if ( $ok ) { $pass++; echo "  ok  $name\n"; } else { $fail++; echo "FAIL  $name\n"; } }

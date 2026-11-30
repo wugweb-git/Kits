@@ -2,7 +2,7 @@
 /**
  * DirectoryWeb's own dashboard parts: figure cards and a small bar chart for its WordPress dashboard box. Standalone: plain HTML and
  * inline SVG, no chart library and no script. The cards, buttons, pills and states are the shared admin components
- * (directoryweb-components.php), so the box looks like the plugin's own screens; the styles are the plugin's own admin.css scoped to the
+ * (admin/components.php), so the box looks like the plugin's own screens; the styles are the plugin's own admin.css scoped to the
  * box and printed once, on the WordPress Dashboard only. Text says up or down (never colour alone), and the exact figures
  * follow the chart in a table.
  *

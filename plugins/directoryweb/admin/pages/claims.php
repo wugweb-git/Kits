@@ -19,7 +19,7 @@ const DIRECTORYWEB_CLAIMS_LINK = 'edit.php?post_type=directoryweb_listing&page=d
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( 'edit.php?post_type=directoryweb_listing', 'Claims', 'Claims', DIRECTORYWEB_CAP, 'directoryweb-claims', 'directoryweb_claims_screen' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
+		add_submenu_page( 'edit.php?post_type=directoryweb_listing', 'Claims', 'Claims', DIRECTORYWEB_CAP, 'directoryweb-claims', 'directoryweb_page_claims' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 	}
 );
 
@@ -139,12 +139,12 @@ add_action(
 );
 
 /** Directory → Claims: the list (DirectoryWeb's shell screen), one claim (&entry=), or the notice after a review (&done=). */
-function directoryweb_claims_screen() {
+function directoryweb_page_claims() {
 	if ( ! current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability (directoryweb-caps.php)
 		wp_die( 'Not allowed.', 403 );
 	}
 	if ( function_exists( 'directoryweb_ui_page' ) && directoryweb_ui_page( 'claims' ) ) {
-		return; // The Claims list (admin/pages/setup.php).
+		return; // The Claims list (directoryweb_section_claims_list(), below).
 	}
 	$entry = absint( wp_unslash( $_GET['entry'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification -- read only
 	$done  = sanitize_key( wp_unslash( $_GET['done'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -167,7 +167,7 @@ function directoryweb_claims_screen() {
 		return;
 	}
 	if ( $entry ) {
-		directoryweb_claim_review_screen( $entry );
+		directoryweb_section_claims_review( $entry );
 		directoryweb_screen_close();
 		return;
 	}
@@ -178,7 +178,7 @@ function directoryweb_claims_screen() {
 }
 
 /** One claim: who sent it, the changed fields with a tick each, uploads, and Approve / Reject. */
-function directoryweb_claim_review_screen( $entry_id ) {
+function directoryweb_section_claims_review( $entry_id ) {
 	$c = directoryweb_claim_entry( $entry_id );
 	if ( ! $c ) {
 		echo directoryweb_state( 'empty', __( 'Claim not found', 'directoryweb' ), __( 'It may have been removed. Go back to the list of claims.', 'directoryweb' ), directoryweb_btn( __( 'All claims', 'directoryweb' ), 'list', array( 'href' => directoryweb_ui_url( 'claims' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -433,7 +433,7 @@ add_action(
 		}
 		$c    = directoryweb_claim_entry( $id );
 		$want = isset( $_POST['do_approve'] ) ? 'approved' : 'rejected';
-		// The state table (claim-native.php) decides whether this move is allowed; a form claim only moves out of 'pending' here.
+		// The state table (includes/claims/built-in-form.php) decides whether this move is allowed; a form claim only moves out of 'pending' here.
 		$from = $c ? directoryweb_claim_status( (array) $c['review'] ) : 'pending'; // older stored keys read as the current ones
 		$can  = $c && $c['listing'] && ( function_exists( 'directoryweb_claim_can_transition' ) ? directoryweb_claim_can_transition( $from, $want ) : 'pending' === $from );
 		if ( ! $can ) {
@@ -472,3 +472,117 @@ add_action(
 		exit;
 	}
 );
+
+/* ---------- Claims list ---------- */
+
+/**
+ * The Claims list as a table with its toolbar: status views, search, rows per page, filters and the result count, read through
+ * the same functions the REST routes use. Opens a claim on its own review screen. Needs manage_directoryweb.
+ */
+function directoryweb_section_claims_list(): void {
+	if ( ! current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
+		wp_die( esc_html__( 'You are not allowed to do this.', 'directoryweb' ), 403 );
+	}
+	$status = sanitize_key( wp_unslash( $_GET['status'] ?? 'pending' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a filter on a list; nothing is saved
+	$status = in_array( $status, array( 'pending', 'approved', 'rejected', 'all' ), true ) ? $status : 'pending';
+	$paged  = max( 1, absint( wp_unslash( $_GET['paged'] ?? 1 ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- same
+	$per    = directoryweb_per_page_arg( 20 );
+	$search = directoryweb_search_arg();
+	$light  = directoryweb_claim_light_rows();
+	$ids    = array_values( array_unique( array_filter( wp_list_pluck( $light, 'listing' ) ) ) );
+	if ( $ids ) {
+		_prime_post_caches( $ids, true, true );
+	}
+	foreach ( $light as &$r ) {
+		$lid                = directoryweb_post_type() === get_post_type( $r['listing'] ) ? (int) $r['listing'] : 0;
+		$r['claim_state']   = (string) ( $r['state'] ?? '' ); // a built-in claim's own state, for its label
+		$r['listing']       = $lid;
+		$r['listing_title'] = $lid ? html_entity_decode( get_the_title( $lid ), ENT_QUOTES, 'UTF-8' ) : '';
+		$r['state']         = 0;
+		$r['types']         = array();
+	}
+	unset( $r );
+	$q = directoryweb_claims_query(
+		$light,
+		array(
+			'status' => $status,
+			'search' => $search,
+			'page'   => $paged,
+			'per'    => $per,
+			'sort'   => 'sent',
+			'dir'    => 'desc',
+			'now'    => time(),
+		)
+	);
+
+	directoryweb_screen_open();
+	echo directoryweb_h( 2, __( 'Claims', 'directoryweb' ), 'shield-check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$base = directoryweb_ui_url( 'claims' );
+	$tabs = array(
+		'pending'  => __( 'Waiting', 'directoryweb' ),
+		'approved' => __( 'Approved', 'directoryweb' ),
+		'rejected' => __( 'Rejected', 'directoryweb' ),
+		'all'      => __( 'All', 'directoryweb' ),
+	);
+	echo '<ul class="subsubsub">';
+	foreach ( $tabs as $key => $label ) {
+		echo '<li><a href="' . esc_url( add_query_arg( array_filter( array( 'status' => $key, 's' => $search, 'per_page' => $per ) ), $base ) ) . '"' . ( $key === $status ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $label ) . ' <span class="count">(' . esc_html( number_format_i18n( (int) ( $q['counts'][ $key ] ?? 0 ) ) ) . ')</span></a></li> ';
+	}
+	echo '</ul>';
+	$w = array(
+		's'     => $search,
+		'per'   => $per,
+		'total' => (int) $q['total'],
+		'paged' => (int) $q['page'],
+		'pages' => (int) $q['pages'],
+		'from'  => $q['total'] ? ( (int) $q['page'] - 1 ) * $per + 1 : 0,
+		'to'    => min( (int) $q['total'], (int) $q['page'] * $per ),
+	);
+	directoryweb_list_toolbar(
+		$w,
+		__( 'Search claims', 'directoryweb' ),
+		'directoryweb-claims-s',
+		array(
+			'post_type' => directoryweb_post_type(),
+			'page'      => 'directoryweb-claims',
+			'status'    => $status,
+		)
+	);
+
+	if ( ! $q['rows'] ) {
+		$text = '' !== $search ? __( 'Nothing matches that search. Clear it to see every claim in this view.', 'directoryweb' ) : __( 'Claims sent from a listing page show up here for review.', 'directoryweb' );
+		echo directoryweb_state( 'empty', __( 'No claims here', 'directoryweb' ), $text, '' !== $search ? directoryweb_btn( __( 'Clear search', 'directoryweb' ), 'x', array( 'href' => remove_query_arg( array( 's', 'paged' ) ) ) ) : '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		directoryweb_screen_close();
+		return;
+	}
+	echo '<table class="wp-list-table widefat striped directoryweb-claims"><thead><tr>';
+	foreach ( array( __( 'Listing', 'directoryweb' ), __( 'From', 'directoryweb' ), __( 'Status', 'directoryweb' ), __( 'Sent', 'directoryweb' ), __( 'Review', 'directoryweb' ) ) as $th ) {
+		echo '<th scope="col">' . esc_html( $th ) . '</th>';
+	}
+	echo '</tr></thead><tbody>';
+	foreach ( $q['rows'] as $r ) {
+		if ( ! empty( $r['native'] ) || ! empty( $r['old'] ) ) {
+			$url = (string) get_edit_post_link( (int) $r['entry'], 'raw' );
+		} else {
+			$url = add_query_arg(
+				array(
+					'post_type' => directoryweb_post_type(),
+					'page'      => 'directoryweb-claims',
+					'entry'     => (int) $r['entry'],
+				),
+				admin_url( 'edit.php' )
+			);
+		}
+		$row  = directoryweb_claim_row( $r );
+		$from = trim( $row['name'] . ( '' !== $row['role'] ? ', ' . $row['role'] : '' ) );
+		echo '<tr>';
+		echo '<td>' . ( $row['listingUrl'] ? '<a href="' . esc_url( $row['listingUrl'] ) . '">' . esc_html( $row['title'] ) . '</a>' : esc_html( $row['title'] ) ) . ( '' !== $row['ref'] ? '<br><span class="description">' . esc_html( $row['ref'] ) . '</span>' : '' ) . '</td>';
+		echo '<td>' . esc_html( '' !== $from ? $from : '—' ) . ( '' !== $row['email'] ? '<br><span class="description">' . esc_html( $row['email'] ) . '</span>' : '' ) . '</td>';
+		echo '<td>' . directoryweb_claim_pill( (string) $r['status'], (string) $row['statusText'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<td class="directoryweb-num">' . esc_html( $row['sentText'] ) . '</td>';
+		echo '<td>' . ( '' !== $url ? directoryweb_btn( __( 'Open', 'directoryweb' ), 'view', array( 'href' => $url, 'size' => 'sm', 'aria_label' => sprintf( /* translators: %s: listing name. */ __( 'Open the claim for %s', 'directoryweb' ), $row['title'] ) ) ) : '—' ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '</tr>';
+	}
+	echo '</tbody></table>';
+	directoryweb_screen_close();
+}

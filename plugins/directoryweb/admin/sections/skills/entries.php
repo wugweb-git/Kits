@@ -1,6 +1,6 @@
 <?php
 /**
- * The Skills tab's built-in entries (admin/pages/skills-page.php), written by hand from the code. Correct them here when
+ * The Skills tab's built-in entries (admin/pages/skills.php), written by hand from the code. Correct them here when
  * behaviour changes.
  *
  * @package directoryweb
@@ -220,7 +220,7 @@ function directoryweb_skills_builtin(): array {
 			'reads'  => __( 'Published listing titles and places.', 'directoryweb' ),
 			'writes' => __( 'The claim page (once) and which page it is.', 'directoryweb' ),
 			'sends'  => __( 'Nothing.', 'directoryweb' ),
-			'code'   => 'includes/claims/page.php',
+			'code'   => 'includes/claims/claim-page.php',
 		),
 		array(
 			'id'     => 'claim_native',
@@ -232,7 +232,7 @@ function directoryweb_skills_builtin(): array {
 			'reads'  => __( 'The submitted claim and the listing\'s current values.', 'directoryweb' ),
 			'writes' => __( 'The claim record and its state; on approval the listing\'s fields and its Claimed mark and date.', 'directoryweb' ),
 			'sends'  => __( 'Nothing by itself (see Claim emails).', 'directoryweb' ),
-			'code'   => 'includes/claims/native.php',
+			'code'   => 'includes/claims/built-in-form.php',
 		),
 		array(
 			'id'     => 'claim_fluentforms',
@@ -280,7 +280,7 @@ function directoryweb_skills_builtin(): array {
 			'reads'  => __( 'The claim, the listing name and the notify address.', 'directoryweb' ),
 			'writes' => __( 'The setting and the notify address, when saved.', 'directoryweb' ),
 			'sends'  => __( 'Emails through the site\'s own mailer (wp_mail, or the mail plugin in use): to the claimant\'s address with the listing name and the result, and to the notify address with the claimant\'s name, email and a link to the claim.', 'directoryweb' ),
-			'code'   => 'includes/claims/native.php',
+			'code'   => 'includes/claims/built-in-form.php',
 		),
 		array(
 			'id'     => 'claim_crm',
@@ -320,7 +320,7 @@ function directoryweb_skills_builtin(): array {
 			'reads'  => __( 'Listings and their fields, place counts, claims, and RankWeb\'s and SourceWeb\'s data when they are active.', 'directoryweb' ),
 			'writes' => __( 'One stored copy of the counts (three hours).', 'directoryweb' ),
 			'sends'  => __( 'Nothing.', 'directoryweb' ),
-			'code'   => 'includes/cron/dashboard-counts.php',
+			'code'   => 'includes/dashboard-counts.php',
 		),
 		array(
 			'id'     => 'reverify',

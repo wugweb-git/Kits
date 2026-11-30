@@ -62,7 +62,7 @@ if ( getenv( 'KITS' ) ) {
 	function kits_ff_id( $key ) { return defined( 'FLUENTFORM' ) ? (int) ( get_option( 'directoryweb_ff_forms' )[ $key ] ?? 0 ) : 0; }
 	function kits_ff_form( $key, $ctx = array() ) { return 'KITS-FF-FORM'; }
 }
-require getenv( 'ROOT' ) . '/includes/claims/native.php';
+require getenv( 'ROOT' ) . '/includes/claims/built-in-form.php';
 require getenv( 'ROOT' ) . '/includes/core/helpers.php';
 echo directoryweb_claim_native_active() ? 'native' : 'fluent', '|', directoryweb_ff_form( 'claim', array( 'listing' => 5 ) );
 PHP;

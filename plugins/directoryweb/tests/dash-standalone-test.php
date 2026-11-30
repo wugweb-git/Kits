@@ -78,7 +78,7 @@ $chk   = function ( $ok, $msg ) use ( &$fails ) {
 };
 
 $chk( ! function_exists( 'kits_dash_cards' ) && ! function_exists( 'kits_dash_bars' ), 'Kits Core functions are undefined in this run' );
-require dirname( __DIR__ ) . '/admin/dashboard/widget.php';
+require dirname( __DIR__ ) . '/admin/widgets/overview.php';
 foreach ( $GLOBALS['dw_actions']['wp_dashboard_setup'] as $fn ) {
 	$fn();
 }

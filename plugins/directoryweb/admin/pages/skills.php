@@ -4,9 +4,9 @@
  * for the owner: what exactly happens, why, when it runs, what it reads, what it stores, and whether anything leaves the
  * site. It documents; it runs nothing and sends nothing. The entries are written by hand from the code (the "code" line
  * names the file), so they are the place to correct when behaviour changes. Add, change or remove entries with the
- * filter directoryweb_skills. The page itself is directoryweb_skills_page() (main-page.php), on manage_directoryweb.
+ * filter directoryweb_skills. The page itself is directoryweb_page_skills() (below), on manage_directoryweb.
  *
- * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ * "Add a skill" keeps the owner's own entries (admin/sections/skills/own.php); they are listed and downloaded with the rest.
  *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what DirectoryWeb
  * does on this site.
@@ -33,8 +33,8 @@ function directoryweb_skills_groups(): array {
 	);
 }
 
-require_once __DIR__ . '/skills-entries.php'; // directoryweb_skills_builtin()
-require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+require_once dirname( __DIR__ ) . '/sections/skills/entries.php'; // directoryweb_skills_builtin()
+require_once dirname( __DIR__ ) . '/sections/skills/own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter directoryweb_skills adds, changes or removes entries. */
 function directoryweb_skills(): array {
@@ -115,8 +115,13 @@ add_action(
 	}
 );
 
-/** The tab's content. */
-function directoryweb_skills_render(): void {
+/** DirectoryWeb → Skills: what DirectoryWeb does (the built-in entries and the owner's own), and the same list as a SKILL.md file. */
+function directoryweb_page_skills(): void {
+	if ( ! current_user_can( DIRECTORYWEB_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- DirectoryWeb's own capability
+		wp_die( esc_html__( 'You are not allowed to do this.', 'directoryweb' ), 403 );
+	}
+	directoryweb_screen_open();
+	echo directoryweb_h( 2, __( 'Skills', 'directoryweb' ), directoryweb_tab_icon( 'skills' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$skills = directoryweb_skills();
 	directoryweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything DirectoryWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'directoryweb' ) . '</p>';
@@ -125,7 +130,7 @@ function directoryweb_skills_render(): void {
 	echo '<input type="hidden" name="action" value="directoryweb_skills_md">';
 	echo directoryweb_btn( __( 'Download as a skill (SKILL.md)', 'directoryweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
-	directoryweb_skills_add_form();
+	directoryweb_section_skills_own();
 	foreach ( directoryweb_skills_groups() as $slug => $title ) {
 		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
 		if ( ! $in ) {
@@ -145,4 +150,5 @@ function directoryweb_skills_render(): void {
 			echo '</dl>' . directoryweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 	}
+	directoryweb_screen_close();
 }
