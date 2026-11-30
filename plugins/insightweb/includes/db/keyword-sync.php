@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // The role constants, insightweb_si_brand_pattern(), INSIGHTWEB_SI_NOT_PLURAL, insightweb_si_roles(), insightweb_si_is_brand(), insightweb_si_norm()  moved
 // out with the keyword table (owner's decision 3, 25 Oct 2026); since 18 Nov 2026 they are in InsightWeb's
-// includes/db/keyword-model.php and keyword-table.php, loaded by includes/db/keyword-store.php before Search Insights itself.
+// includes/db/keyword-rules.php and keyword-table.php, loaded by includes/db/keyword-loader.php before Search Insights itself.
 
 /** Map of norm => id for every keyword record. */
 function insightweb_si_kw_map(): array {

@@ -60,7 +60,7 @@ function insightweb_overview_kpi_icon( string $key ): string {
 }
 
 /** Draw the top section from the dashboard payload. */
-function insightweb_overview_native_top( array $p ): void {
+function insightweb_section_overview_top( array $p ): void {
 	$ranges = (array) $p['ranges'];
 	$range  = isset( $_GET['range'] ) ? (int) $_GET['range'] : 28; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which range to show.
 	if ( ! isset( $ranges[ $range ] ) ) {
@@ -68,7 +68,7 @@ function insightweb_overview_native_top( array $p ): void {
 	}
 	$r = $ranges[ $range ] ?? null;
 	if ( ! $r || ! empty( $r['empty'] ) ) {
-		insightweb_overview_native_empty(); // a run happened but stored no Search Console rows yet: the same layout, empty, with the next step
+		insightweb_section_overview_empty(); // a run happened but stored no Search Console rows yet: the same layout, empty, with the next step
 		return;
 	}
 	echo insightweb_overview_range_pills( $range, true ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -135,7 +135,7 @@ function insightweb_overview_native_top( array $p ): void {
 }
 
 /** The same layout with nothing in it yet: the containers stay in place so the page does not jump when figures arrive. */
-function insightweb_overview_native_empty(): void {
+function insightweb_section_overview_empty(): void {
 	echo insightweb_overview_range_pills( 28, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impressions' => __( 'Impressions', 'insightweb' ), 'ctr' => __( 'Click rate', 'insightweb' ), 'position' => __( 'Average position', 'insightweb' ), 'pages' => __( 'Pages in search', 'insightweb' ), 'queries' => __( 'Searches', 'insightweb' ) ) as $key => $label ) {

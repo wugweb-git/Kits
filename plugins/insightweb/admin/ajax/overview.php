@@ -10,8 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** One Overview box as HTML, empty ones say so (every section stays on the page, as on the earlier Overview). */
-function insightweb_si_box_html( string $key ): string {
-	$boxes = insightweb_si_overview_boxes();
+function insightweb_overview_section_html( string $key ): string {
+	$boxes = insightweb_overview_sections();
 	if ( ! isset( $boxes[ $key ] ) || ! is_callable( $boxes[ $key ][1] ) ) {
 		return '';
 	}
@@ -26,17 +26,17 @@ function insightweb_si_box_html( string $key ): string {
 }
 
 /** admin-ajax insightweb_box: returns one Overview box. Needs the screen's capability and the page's nonce; reads only. */
-function insightweb_si_box_ajax(): void {
+function insightweb_overview_section_ajax(): void {
 	check_ajax_referer( 'insightweb_box', 'nonce' );
 	if ( ! current_user_can( insightweb_si_cap() ) ) {
 		wp_send_json_error( array( 'message' => __( 'Not allowed.', 'insightweb' ) ), 403 );
 	}
 	$key  = isset( $_POST['box'] ) ? sanitize_key( wp_unslash( $_POST['box'] ) ) : '';
-	$html = insightweb_si_box_html( $key );
+	$html = insightweb_overview_section_html( $key );
 	if ( '' === $html ) {
 		wp_send_json_error( array( 'message' => __( 'Unknown section.', 'insightweb' ) ), 404 );
 	}
 	wp_send_json_success( array( 'html' => $html ) );
 }
 
-add_action( 'wp_ajax_insightweb_box', 'insightweb_si_box_ajax' );
+add_action( 'wp_ajax_insightweb_box', 'insightweb_overview_section_ajax' );

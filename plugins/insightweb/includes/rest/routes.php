@@ -1,7 +1,7 @@
 <?php
 /**
  * The Overview's figures: the Dashboard payload (tiles, ranges, sources and the health verdict) shaped from the counts
- * includes/rest/dashboard-counts.php stores. The Overview screen reads it (admin/dashboard/overview.php).
+ * includes/rest/dashboard-counts.php stores. The Overview screen reads it (admin/sections/overview/top.php).
  *
  * @package insightweb
  */

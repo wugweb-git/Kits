@@ -2,7 +2,7 @@
 /**
  * Icons for services and integrations. Nothing to choose by hand: an icon resolves by itself.
  *
- * Order (the insightweb_brand_icon filter in ui.php):
+ * Order (the insightweb_brand_icon filter in admin/components.php):
  *   1. an icon tile shipped in assets/admin/icons (origin and licence: unknown, owner to confirm),
  *   2. a logo fetched when the integration was saved (option insightweb_brand_logos: service id => attachment id),
  *   3. the monogram chip.

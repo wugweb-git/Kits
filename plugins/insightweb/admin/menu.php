@@ -64,7 +64,7 @@ add_action(
 		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
 		$icon = dirname( __DIR__ ) . '/assets/menu-icon.svg';
 		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-chart-area'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.
-		add_menu_page( __( 'Search Insights', 'insightweb' ), 'InsightWeb', insightweb_si_cap(), INSIGHTWEB_SI_SLUG, 'insightweb_si_screen', $icon, '58.5' );
+		add_menu_page( __( 'Search Insights', 'insightweb' ), 'InsightWeb', insightweb_si_cap(), INSIGHTWEB_SI_SLUG, 'insightweb_screen', $icon, '58.5' );
 		$GLOBALS['admin_page_hooks'][ INSIGHTWEB_SI_SLUG ] = 'insightweb'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the screens' hook prefix (insightweb_page_…), whatever the title.
 		if ( ! isset( $GLOBALS['menu']['58.05'] ) ) {
 			$GLOBALS['menu']['58.05'] = array( '', 'read', 'separator-wugweb', '', 'wp-menu-separator', 'separator-wugweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- one separator above the block, as core adds its own.
@@ -72,9 +72,9 @@ add_action(
 		// One submenu entry only (owner, 29 Nov 2026: the tabs were listed twice, in the sidebar and on the page, and the sidebar
 		// copy broke on phones). The page's own tab bar is the one menu; this entry is the screen itself and carries the load hook.
 		$items = insightweb_si_submenu_items();
-		$hook  = add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $items['overview'] ?? __( 'Overview', 'insightweb' ), insightweb_si_cap(), INSIGHTWEB_SI_SLUG, 'insightweb_si_screen' );
+		$hook  = add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $items['overview'] ?? __( 'Overview', 'insightweb' ), insightweb_si_cap(), INSIGHTWEB_SI_SLUG, 'insightweb_screen' );
 		if ( $hook ) {
-			add_action( 'load-' . $hook, 'insightweb_si_load' );
+			add_action( 'load-' . $hook, 'insightweb_screen_load' );
 		}
 	},
 	100

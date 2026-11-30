@@ -209,22 +209,6 @@ function insightweb_si_gsc_types_pages( int $days = 28, int $limit = 10 ): array
 	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, SUM(IF(metric = 'discover', clicks, 0)) dc, SUM(IF(metric = 'discover', impr, 0)) di, SUM(IF(metric = 'gnews', clicks, 0)) nc, SUM(IF(metric = 'gnews', impr, 0)) ni FROM %i WHERE src = 'gsc-types' AND metric IN ('discover', 'gnews') AND period = 'day' AND d >= %s GROUP BY page ORDER BY SUM(impr) DESC LIMIT %d", $o, $since, $limit ) );
 }
 
-/** Overview box: Discover and Google News. */
-function insightweb_si_box_gsc_types(): void {
-	$rows = insightweb_si_gsc_types_pages();
-	if ( ! $rows ) {
-		echo '<p>' . esc_html__( 'No Discover or Google News figures yet (Search Console, daily at 07:15, site time). Google shows these only once a page has appeared there.', 'insightweb' ) . '</p>';
-		return;
-	}
-	$n = fn( $v ) => esc_html( number_format_i18n( (int) $v ) );
-	echo '<table class="widefat fixed striped"><thead><tr><th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Discover impressions', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Discover clicks', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Google News impressions', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Google News clicks', 'insightweb' ) . '</th></tr></thead><tbody>';
-	foreach ( $rows as $r ) {
-		echo '<tr><td><a href="' . esc_url( home_url( $r->page ) ) . '" target="_blank" rel="noopener">' . esc_html( $r->page ) . '</a></td><td>' . $n( $r->di ) . '</td><td>' . $n( $r->dc ) . '</td><td>' . $n( $r->ni ) . '</td><td>' . $n( $r->nc ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by $n.
-	}
-	echo '</tbody></table>';
-	echo '<p class="description">' . esc_html__( 'Search Console, 28 days. Google News here means the Google News app and news.google.com, not the News tab of Google Search.', 'insightweb' ) . '</p>';
-}
-
 /** The daily cap of URL Inspection calls. */
 function insightweb_si_inspect_cap(): int {
 	return max( 0, min( INSIGHTWEB_SI_INSPECT_CAP, (int) apply_filters( 'insightweb_si_inspect_cap', INSIGHTWEB_SI_INSPECT_CAP ) ) );
@@ -662,24 +646,6 @@ function insightweb_si_request_build( int $n ): array {
 	return array_slice( $rows, 0, $n );
 }
 
-/** Overview box: today's Request indexing list, as a table: page, why it is not indexed, impressions. At most 10 rows. */
-function insightweb_si_box_request(): void {
-	$rows = insightweb_si_request_list( 10 );
-	if ( ! $rows ) {
-		return; // nothing to ask for: no card
-	}
-	echo '<p class="description">' . esc_html__( 'Ask Google for these by hand: Search Console → URL Inspection → Request indexing.', 'insightweb' ) . '</p>';
-	echo '<table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Page', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'State', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th></tr></thead><tbody>';
-	foreach ( array_slice( $rows, 0, 10 ) as $r ) {
-		$why = '' !== (string) $r['reason'] ? (string) $r['reason'] : __( 'Not indexed', 'insightweb' );
-		echo '<tr><td><a href="' . esc_url( home_url( $r['path'] ) ) . '">' . esc_html( $r['path'] ) . '</a></td><td>' . esc_html( $why ) . '</td><td>' . esc_html( number_format_i18n( (int) $r['impr'] ) ) . '</td></tr>';
-	}
-	echo '</tbody></table>';
-	if ( isset( insightweb_si_extra_tabs()['pages'] ) ) {
-		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'View all', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	}
-}
-
 /**
  * What the last URL Inspection run says about its queue: pages not reached and why (from its warnings), and when every
  * page will have been inspected once.
@@ -709,39 +675,3 @@ function insightweb_si_inspect_info_eta( array $info ): string {
 	return insightweb_si_inspect_eta( (int) $info['never_left'], (int) ( $info['rows'] ?? 0 ), (string) ( $info['up_to'] ?? '' ) );
 }
 
-/**
- * Overview box (12 Nov 2026: three different "not indexed" figures). The headline is Search Console's Page indexing
- * totals with the day they were read; then URL Inspection's figures, labelled as the pages we inspected, each by its
- * latest result (the Pages tab's Not indexed view counts the same pages); the queue's state; Google's reasons.
- */
-function insightweb_si_box_index(): void {
-	$tot    = insightweb_si_coverage_totals( insightweb_si_coverage() );
-	$states = insightweb_si_index_states();
-	$by     = array();
-	foreach ( $states as $st ) {
-		if ( ! $st[0] ) {
-			$reason        = '' !== $st[1] ? $st[1] : __( 'No reason given', 'insightweb' );
-			$by[ $reason ] = ( $by[ $reason ] ?? 0 ) + 1;
-		}
-	}
-	arsort( $by );
-	if ( $tot ) { // Search Console's Page indexing totals, entered by hand: the whole site as Google counts it.
-		$yes   = (int) $tot[0];
-		$not   = (int) $tot[1];
-		$basis = '' !== $tot[2] ? sprintf( /* translators: %s: date. */ __( 'Search Console, read %s', 'insightweb' ), wp_date( 'j M Y', (int) strtotime( $tot[2] . ' 12:00:00' ) ) ) : __( 'Search Console', 'insightweb' );
-	} elseif ( $states ) {
-		list( , $yes, $not ) = insightweb_si_inspect_summary();
-		$basis               = __( 'Pages we inspected, latest result', 'insightweb' );
-	} else {
-		return; // no totals and nothing inspected: no card
-	}
-	echo '<div class="insightweb-cards">' . insightweb_kpi( __( 'Indexed', 'insightweb' ), 'success', number_format_i18n( $yes ) ) . insightweb_kpi( __( 'Not indexed', 'insightweb' ), 'warning', number_format_i18n( $not ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<p class="description">' . esc_html( $basis ) . '</p>';
-	if ( $by ) {
-		echo '<details class="iw-details"><summary class="insightweb-btn">' . insightweb_label( 'chevron-down', __( 'Details', 'insightweb' ) ) . '</summary><table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		foreach ( array_slice( $by, 0, 10, true ) as $reason => $n ) {
-			echo '<tr><td>' . esc_html( $reason ) . '</td><td>' . esc_html( number_format_i18n( $n ) ) . '</td></tr>';
-		}
-		echo '</tbody></table></details>';
-	}
-}

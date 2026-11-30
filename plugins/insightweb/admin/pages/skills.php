@@ -6,7 +6,7 @@
  * the place to correct when behaviour changes. Add, change or remove entries with the filter insightweb_skills; the live
  * times of the scheduled ones are on Settings → Schedule.
  *
- * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest. The same
+ * "Add a skill" keeps the owner's own entries (admin/sections/skills/own.php); they are listed and downloaded with the rest. The same
  * list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what InsightWeb does on this
  * site.
  *
@@ -206,7 +206,7 @@ function insightweb_skills_builtin(): array {
 			'reads'  => __( 'Brandfetch, Context.dev or the service\'s website.', 'insightweb' ),
 			'writes' => __( 'One image per service in the Media Library.', 'insightweb' ),
 			'sends'  => __( 'The service\'s domain, and your Brandfetch or Context.dev key, to that service.', 'insightweb' ),
-			'code'   => 'admin/settings-ui/logos.php',
+			'code'   => 'admin/sections/settings/icons.php',
 		),
 		array(
 			'id'     => 'alerts',
@@ -254,7 +254,7 @@ function insightweb_skills_builtin(): array {
 			'reads'  => __( 'WordPress requests and PHP error logs.', 'insightweb' ),
 			'writes' => __( 'Daily totals only (no address, user agent or cookie).', 'insightweb' ),
 			'sends'  => __( 'Nothing.', 'insightweb' ),
-			'code'   => 'admin/pages/server-checks-page.php',
+			'code'   => 'admin/pages/server.php',
 		),
 		array(
 			'id'     => 'compute',
@@ -314,7 +314,7 @@ function insightweb_skills_builtin(): array {
 			'reads'  => __( 'Daily rows in the measurements table.', 'insightweb' ),
 			'writes' => __( 'Monthly rows; deletes the daily rows it summed.', 'insightweb' ),
 			'sends'  => __( 'Nothing.', 'insightweb' ),
-			'code'   => 'includes/db/rollup.php',
+			'code'   => 'includes/db/retention.php',
 		),
 		array(
 			'id'     => 'ai',
@@ -427,7 +427,7 @@ function insightweb_skills_builtin(): array {
 	);
 }
 
-require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+require_once __DIR__ . '/../sections/skills/own.php'; // the owner's own entries: Add a skill, Remove
 
 /**
  * Every entry, cleaned. Filter insightweb_skills adds, changes or removes entries.
@@ -513,7 +513,7 @@ add_action(
 );
 
 /** The tab's content. */
-function insightweb_skills_render(): void {
+function insightweb_page_skills(): void {
 	$skills = insightweb_skills();
 	insightweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything InsightWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. Times are site time; Settings → Schedule shows the live ones. This page only describes; it runs nothing.', 'insightweb' ) . '</p>';
@@ -558,7 +558,7 @@ add_action(
 	'insightweb_si_tab_skills',
 	function () {
 		if ( current_user_can( function_exists( 'insightweb_si_cap' ) ? insightweb_si_cap() : 'manage_options' ) ) {
-			insightweb_skills_render();
+			insightweb_page_skills();
 		}
 	}
 );

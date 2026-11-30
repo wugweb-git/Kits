@@ -11,7 +11,7 @@
  * An "Explain with AI" button under each item uses insightweb_ai_generate_text() and only exists while an AI connection
  * is set up. It sends only that item's own text and figures, built here on the server, and only when pressed.
  *
- * Hooks: the box is added with the filter insightweb_si_overview_boxes (callback insightweb_si_box_recommendations()),
+ * Hooks: the box is added with the filter insightweb_overview_sections (callback insightweb_section_overview_recommendations()),
  * and the item list can be changed with the filter insightweb_recommendations.
  *
  * @package insightweb
@@ -202,56 +202,6 @@ function insightweb_rec_prompt( array $rec ): string {
 function insightweb_rec_explain_key( string $id ): string {
 	return 'insightweb_explain_' . get_current_user_id() . '_' . preg_replace( '/[^a-f0-9]/', '', $id );
 }
-
-/** Overview box: the list. Prints nothing when there is nothing to recommend. */
-function insightweb_si_box_recommendations(): void {
-	$list = insightweb_recommendations( 10 );
-	if ( ! $list ) {
-		return;
-	}
-	$ai = current_user_can( 'manage_options' ) && '' !== insightweb_ai_text_source();
-	echo '<ul class="insightweb-recs">';
-	foreach ( $list as $r ) {
-		echo '<li id="insightweb-rec-' . esc_attr( $r['id'] ) . '"><strong>' . esc_html( $r['title'] ) . '</strong><br>' . esc_html( $r['detail'] );
-		$ex = $ai ? get_transient( insightweb_rec_explain_key( $r['id'] ) ) : false;
-		if ( is_array( $ex ) ) {
-			echo '<div class="insightweb-rec-ai"><em>' . esc_html( isset( $ex['error'] ) ? $ex['error'] : __( 'AI explanation', 'insightweb' ) ) . '</em>' . ( isset( $ex['text'] ) ? '<br>' . nl2br( esc_html( $ex['text'] ) ) : '' ) . '</div>';
-		}
-		if ( $ai ) {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_explain"><input type="hidden" name="rec" value="' . esc_attr( $r['id'] ) . '">';
-			wp_nonce_field( 'insightweb_explain' );
-			echo '<button type="submit" class="button button-small">' . esc_html__( 'Explain with AI', 'insightweb' ) . '</button></form>';
-		}
-		echo '</li>';
-	}
-	echo '</ul>';
-	if ( $ai ) {
-		echo '<p class="description">' . esc_html( insightweb_ai_sent_notice() ) . '</p>';
-	}
-}
-
-/**
- * Add the box to the Overview list, after Priorities when it is there. Hooked to insightweb_si_overview_boxes.
- *
- * @param mixed $boxes key => [ title, callback ].
- * @return array
- */
-function insightweb_recommendations_register_box( $boxes ) {
-	$boxes = is_array( $boxes ) ? $boxes : array();
-	$box   = array( 'recommendations' => array( __( 'Recommendations', 'insightweb' ), 'insightweb_si_box_recommendations' ) );
-	if ( ! isset( $boxes['priorities'] ) ) {
-		return $box + $boxes;
-	}
-	$out = array();
-	foreach ( $boxes as $k => $v ) {
-		$out[ $k ] = $v;
-		if ( 'priorities' === $k ) {
-			$out += $box;
-		}
-	}
-	return $out;
-}
-add_filter( 'insightweb_si_overview_boxes', 'insightweb_recommendations_register_box' );
 
 // The Explain with AI button: administrators only, nonce checked, one item, the text built here.
 add_action(

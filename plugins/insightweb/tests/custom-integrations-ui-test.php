@@ -83,12 +83,12 @@ function rows_html( $hook ) { ob_start(); foreach ( $GLOBALS['A'][ $hook ] ?? ar
 
 const INSIGHTWEB_REST = 'insightweb/v1';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php';
-require_once INSIGHTWEB_DIR . 'admin/views/ui.php';
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/logos.php';
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/keys.php';
+require_once INSIGHTWEB_DIR . 'admin/components.php';
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php';
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/connections.php';
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 
 $SECRET = 'sk_live_0123456789ABCDEFGHIJ';
 $panel  = function () { return rows_html( 'insightweb_si_settings_rows' ); };

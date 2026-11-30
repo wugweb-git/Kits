@@ -63,11 +63,17 @@ if ( ! function_exists( 'esc_url' ) ) { function esc_url( $s ) { return htmlspec
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } }
 if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } }
 require_once $dir . '/includes/insightweb-icons.php';
-require_once $dir . '/admin/views/ui.php';
+require_once $dir . '/admin/components.php';
 require $dir . '/includes/integrations/ga4.php';
 require $dir . '/admin/menu.php';
 require $dir . '/admin/tab-nav.php';
-require $dir . '/admin/pages/main-page.php';
+require $dir . '/admin/screen.php';
+require $dir . '/admin/pages/overview.php';
+foreach ( glob( $dir . '/admin/sections/overview/*.php' ) as $insightweb_section ) {
+	if ( 'top.php' !== basename( $insightweb_section ) ) {
+		require_once $insightweb_section;
+	}
+}
 
 $fails = 0;
 function chk( $ok, $label ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . "\n"; $fails += $ok ? 0 : 1; }
@@ -77,14 +83,14 @@ $has    = function ( string $text ) use ( $tokens ) { foreach ( $tokens as $t ) 
 // (a) No filters.
 chk( array() === insightweb_si_campaign_events() && array() === insightweb_si_ga4_skip_days() && array() === insightweb_si_ga4_notes(), 'no filters: no campaign events, no skipped days, no GA4 notes' );
 chk( '' === insightweb_si_ga4_skip_sql() && array() === insightweb_si_ga4_camp_events(), 'no filters: no skip SQL, no campaign event names' );
-chk( ! isset( insightweb_si_overview_boxes()['campaigns'] ), 'no filters: the campaign box is not in the Overview' );
+chk( ! isset( insightweb_overview_sections()['campaigns'] ), 'no filters: the campaign box is not in the Overview' );
 ob_start();
-insightweb_si_box_referrers();
-insightweb_si_box_campaigns();
+insightweb_section_overview_referrers();
+insightweb_section_overview_campaigns();
 $out = ob_get_clean();
 chk( '' === $has( $out ), 'no filters: Overview referrers and campaign output hold none of the tokens ' . $has( $out ) );
 chk( false === strpos( $out, 'Confirmed' ) && false === strpos( $out, 'Events' ), 'no filters: no campaign columns' );
-chk( '' === insightweb_si_campaign_of( '/campaigns/one/', array( 'one' => 'x' ) ), 'no filters: no path is a campaign page' );
+chk( '' === insightweb_overview_campaign_of( '/campaigns/one/', array( 'one' => 'x' ) ), 'no filters: no path is a campaign page' );
 chk( ! is_array( insightweb_si_ga4_fetch_camp( null, '2026-11-20' ) ) || array() === insightweb_si_ga4_fetch_camp( null, '2026-11-20' )['rows'], 'no filters: the campaign fetch returns nothing without a request' );
 
 // (b) With the Animal Writes site layer's filters.
@@ -93,10 +99,10 @@ $c = insightweb_si_campaign_events();
 chk( '/campaigns/' === $c['path_prefix'] && 'objection_sent' === $c['roles']['sent']['event'] && 'Objections sent' === $c['roles']['sent']['label'], 'site layer: the declared events and labels return' );
 chk( array( '2026-10-22' ) === insightweb_si_ga4_skip_days() && false !== strpos( insightweb_si_ga4_skip_sql(), '2026-10-22' ), 'site layer: the 22 Oct 2026 day is skipped' );
 chk( array( 'campaign_view' => 'camp_view', 'objection_sent' => 'camp_sent', 'objection_confirmed' => 'camp_conf' ) === insightweb_si_ga4_camp_events(), 'site layer: the three GA4 events map to the stored metrics' );
-chk( isset( insightweb_si_overview_boxes()['campaigns'] ), 'site layer: the campaign box is in the Overview' );
+chk( isset( insightweb_overview_sections()['campaigns'] ), 'site layer: the campaign box is in the Overview' );
 ob_start();
-insightweb_si_box_referrers();
-insightweb_si_box_campaigns();
+insightweb_section_overview_referrers();
+insightweb_section_overview_campaigns();
 $out = ob_get_clean();
 foreach ( array( 'Objections sent', 'objection_sent and newsletter_optin', '22 Oct 2026', '25 Oct 2026', 'one GA4 tag', 'Confirm rate' ) as $t ) {
 	chk( false !== strpos( $out, $t ), 'site layer: the Overview shows "' . $t . '"' );

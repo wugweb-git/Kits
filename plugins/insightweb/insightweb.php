@@ -5,7 +5,7 @@
  * Search Insights, moved out of RankWeb on 11 Nov 2026 with no other change: the same screen, names, tables, options,
  * scheduled jobs and routes (docs/plugins/insightweb-plan.md). It needs Rank Math, checked in
  * includes/core/bootstrap.php. It also
- * owns the keyword table SourceWeb shares (includes/db/keyword-store.php, the table is kept in this plugin), loaded first.
+ * owns the keyword table SourceWeb shares (includes/db/keyword-loader.php, the table is kept in this plugin), loaded first.
  *
  * @package           insightweb
  * @author            Wugweb
@@ -39,8 +39,8 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) { // already set by the bootstrap on the re
 }
 
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // InsightWeb's own icon set and brand marks (generated).
-require_once INSIGHTWEB_DIR . 'includes/db/keyword-store.php'; // the keyword table SourceWeb shares; needs no other plugin
-require_once INSIGHTWEB_DIR . 'includes/integrations/handshake.php'; // answers other plugins' search data filters (optional; hooks filter names only)
+require_once INSIGHTWEB_DIR . 'includes/db/keyword-loader.php'; // the keyword table SourceWeb shares; needs no other plugin
+require_once INSIGHTWEB_DIR . 'includes/integrations/search-data-provider.php'; // answers other plugins' search data filters (optional; hooks filter names only)
 require_once INSIGHTWEB_DIR . 'includes/core/caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).
 if ( file_exists( INSIGHTWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once INSIGHTWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen.

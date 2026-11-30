@@ -37,7 +37,7 @@ function insightweb_si_sources(): array {
 }
 
 /**
- * A service key: InsightWeb's own reader (admin/settings-ui/keys.php: wp-config.php constant, then Settings → Keys,
+ * A service key: InsightWeb's own reader (admin/sections/settings/keys.php: wp-config.php constant, then Settings → Keys,
  * then the old Kits → Keys during the move). Kept under this name for the callers.
  *
  * @param string $name Constant name, e.g. INSIGHTWEB_CLARITY_TOKEN.

@@ -18,5 +18,5 @@ if ( defined( 'INSIGHTWEB_KEYWORDS_LOADED' ) ) {
 }
 define( 'INSIGHTWEB_KEYWORDS_LOADED', true );
 
-require_once __DIR__ . '/keyword-model.php';
+require_once __DIR__ . '/keyword-rules.php';
 require_once __DIR__ . '/keyword-table.php';
