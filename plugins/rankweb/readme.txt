@@ -103,6 +103,8 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * IndexNow (off by default): a key file at the site root and a ping when a public item is published or updated.
 * Link audit: a link to another form of an address (http, www or the trailing slash) is a finding.
 * Schema: the organisation's own profiles (sameAs) can be listed in RankWeb, added to Rank Math's.
+* Text files at the site root (empty by default): write files such as security.txt or .well-known/security.txt in Settings, served as plain text.
+* Page speed (off by default): trackers (Google Tag Manager, Google Analytics, Microsoft Advertising, Meta, TikTok) wait until the page has answered a click, for a better Interaction to Next Paint.
 
 = 2.6.0 =
 * Code layout follows the WordPress plugin handbook: includes/ (core, settings, models, functions, rest, cron, compat, integrations, and one folder per module under includes/modules/), admin/ (menu, header, tab bar, assets and plugin links at its root; pages, dashboard, settings-ui, views and tables below), public/, and assets/admin and assets/public. Files are named for their role. No function, option, hook, table, REST route or module slug changed.

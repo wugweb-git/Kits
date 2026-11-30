@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once dirname( __DIR__ ) . '/modules/titles-meta/class-rankweb-text-files.php'; // the "files" field type
+
 const RANKWEB_SEO_SETTINGS = 'rankweb_seo_settings';
 
 /** Every module and its settings. */
@@ -117,10 +119,11 @@ function rankweb_seo_modules(): array {
 			'label'  => 'Page speed',
 			'switch' => true,
 			'files'  => array( 'speed', 'speed-pipeline', 'webp-convert' ),
-			'desc'   => 'Core Web Vitals helpers: defer chosen scripts, Google Fonts shown at once, WebP for new uploads. Nothing calls an outside service.',
+			'desc'   => 'Core Web Vitals helpers: defer chosen scripts, trackers that wait for the page to answer, Google Fonts shown at once, WebP for new uploads. Nothing calls an outside service.',
 			'fields' => array(
 				'RANKWEB_DEFER_SCRIPTS' => array( 'type' => 'list', 'label' => 'Scripts to defer', 'help' => 'Script handles, one per line (a handle is in the script tag\'s id, without -js). A script that other scripts wait for may break: test the page after adding one.', 'default' => array() ),
 				'RANKWEB_FONT_SWAP'     => array( 'type' => 'int', 'label' => 'Google Fonts: show text at once (1 on, 0 off)', 'help' => 'Adds display=swap to Google Fonts addresses that have none, so text shows in a fallback font while the font loads.', 'default' => 1 ),
+				'RANKWEB_YIELD_TRACKERS' => array( 'type' => 'int', 'label' => 'Let trackers wait until the page has responded (1 on, 0 off)', 'help' => 'When a visitor clicks, taps or types, tags sent to Google Tag Manager, Google Analytics, Microsoft Advertising, Meta and TikTok run just after the page has shown its answer, not before. Clicks feel faster (Interaction to Next Paint). The page view runs at once, and nothing is left waiting when the visitor leaves. Off by default. Signed-out visitors only.', 'default' => 0 ),
 				'RANKWEB_DELAY_SCRIPTS' => array( 'type' => 'list', 'label' => 'Scripts to delay until the visitor interacts', 'help' => 'Script handles, one per line, for example analytics or chat scripts. They load on the first scroll, click, key press or touch, or after 8 seconds. Signed-out visitors only.', 'default' => array() ),
 				'RANKWEB_MINIFY_CSS'    => array( 'type' => 'int', 'label' => 'Shrink the site\'s own CSS and inline it (1 on, 0 off)', 'help' => 'Takes comments and spaces out of the stylesheet files of this site and prints them in the page. Files over 400 KB and files with relative addresses inside are left alone. Signed-out visitors only.', 'default' => 0 ),
 				'RANKWEB_PRUNE_CSS'     => array( 'type' => 'int', 'label' => 'Drop CSS rules the page does not use (1 on, 0 off)', 'help' => 'Needs the option above. Rules that name a class or id found nowhere in the page are dropped, except names scripts commonly add (is-, has-, open, active and so on) and the list below. Test your pages after turning it on.', 'default' => 0 ),
@@ -255,13 +258,14 @@ function rankweb_seo_modules(): array {
 			'label'  => 'Search engines and crawlers',
 			'switch' => true,
 			'files'  => array( 'site-tags' ),
-			'desc'   => 'Verification tags for Google, Bing, Yandex and Pinterest, and crawlers kept out in robots.txt. Both are empty until you set them.',
+			'desc'   => 'Verification tags for Google, Bing, Yandex and Pinterest, crawlers kept out in robots.txt, and your own text files at the site root (such as security.txt). All are empty until you set them.',
 			'fields' => array(
 				'RANKWEB_VERIFY_GOOGLE'    => array( 'type' => 'text', 'label' => 'Google Search Console code', 'help' => 'The code, or the whole meta tag Google gives you.', 'default' => '' ),
 				'RANKWEB_VERIFY_BING'      => array( 'type' => 'text', 'label' => 'Bing Webmaster code', 'help' => 'The code, or the whole meta tag.', 'default' => '' ),
 				'RANKWEB_VERIFY_YANDEX'    => array( 'type' => 'text', 'label' => 'Yandex code', 'help' => '', 'default' => '' ),
 				'RANKWEB_VERIFY_PINTEREST' => array( 'type' => 'text', 'label' => 'Pinterest code', 'help' => '', 'default' => '' ),
 				'RANKWEB_BLOCK_CRAWLERS'   => array( 'type' => 'list', 'label' => 'Crawlers kept out of the whole site', 'help' => 'One name per line, e.g. GPTBot, ClaudeBot, CCBot, Google-Extended, PerplexityBot, Bytespider. A crawler that ignores robots.txt is not stopped.', 'default' => array() ),
+				'RANKWEB_TEXT_FILES'       => array( 'type' => 'files', 'label' => 'Text files at the site root', 'help' => 'Start each file with a line "=== name.txt", then its text, for example "=== .well-known/security.txt" then Contact: and Expires: lines. Each is served at that address as plain text. Names: letters, digits, dots, dashes and underscores, ending in .txt, at the root or in .well-known/. robots.txt and llms.txt are built by their own modules. A real file with the same name on the server wins. Up to 20 files of 64 KB. Empty: none.', 'default' => array() ),
 			),
 		),
 		'site-checks' => array(
@@ -411,12 +415,17 @@ function rankweb_seo_field_text( string $type, $value ): string {
 			return implode( "\n", array_map( fn( $k, $v ) => $k . ' | ' . $v, array_keys( (array) $value ), (array) $value ) );
 		case 'maplist':
 			return implode( "\n", array_map( fn( $k, $v ) => $k . ' | ' . implode( ' | ', (array) $v ), array_keys( (array) $value ), (array) $value ) );
+		case 'files':
+			return RankWeb_Text_Files::to_text( (array) $value );
 	}
 	return '';
 }
 
 /** The text of a field as its value. */
 function rankweb_seo_field_value( string $type, string $text ) {
+	if ( 'files' === $type ) {
+		return RankWeb_Text_Files::parse( $text );
+	}
 	$lines = array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\r|\n/', $text ) ), 'strlen' ) );
 	switch ( $type ) {
 		case 'int':
@@ -628,12 +637,14 @@ const RANKWEB_SEO_DELETE_DATA = 'rankweb_seo_delete_data'; // 1: uninstall.php d
  * One stored setting value, cleaned by its field type. Values the screen stored come back unchanged (the same clean-up
  * as rankweb_seo_field_value()), so a save that changes nothing still writes nothing.
  *
- * @param string $type int, text, list, map, maplist, or '' (a key no field knows: kept, its texts cleaned).
+ * @param string $type int, text, list, map, maplist, files, or '' (a key no field knows: kept, its texts cleaned).
  * @param mixed  $v    Value.
  * @return mixed
  */
 function rankweb_seo_setting_clean( string $type, $v ) {
 	switch ( $type ) {
+		case 'files':
+			return RankWeb_Text_Files::clean( $v );
 		case 'int':
 			return max( 0, (int) $v );
 		case 'text':

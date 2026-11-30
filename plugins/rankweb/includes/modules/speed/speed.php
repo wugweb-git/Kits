@@ -32,6 +32,26 @@ add_filter(
 	}
 );
 
+// Trackers wait for the page to answer a click (off by default; signed-out visitors). Printed first in the head, so it is
+// in place before any tracker snippet, whoever prints it.
+add_action(
+	'wp_head',
+	function () {
+		if ( ! defined( 'RANKWEB_YIELD_TRACKERS' ) || ! RANKWEB_YIELD_TRACKERS || is_admin() || is_user_logged_in() || is_feed() || is_customize_preview() ) {
+			return;
+		}
+		$file = plugin_dir_path( RANKWEB_FILE ) . 'assets/public/rankweb-yield.js';
+		$ver  = file_exists( $file ) ? (string) filemtime( $file ) : '1';
+		wp_print_script_tag(
+			array(
+				'src' => add_query_arg( 'ver', rawurlencode( $ver ), plugins_url( 'assets/public/rankweb-yield.js', RANKWEB_FILE ) ),
+				'id'  => 'rankweb-yield-js',
+			)
+		);
+	},
+	0
+);
+
 add_filter(
 	'image_editor_output_format',
 	function ( $map ) {

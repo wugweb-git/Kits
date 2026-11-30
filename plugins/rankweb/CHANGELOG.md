@@ -10,6 +10,8 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - IndexNow: `RANKWEB_INDEXNOW` (0), key in `rankweb_indexnow_key`, served at `/<key>.txt`; queue `rankweb_indexnow_queue`, one-off `rankweb_indexnow_send` two minutes after a publish or update; last answer in `rankweb_indexnow_last`. Not exercised: a real ping.
 - Link audit flag `host`. Schema field `RANKWEB_SAME_AS`, merged into `rankweb_publisher_profiles()`.
 - Uninstall and deactivation clear the new jobs and options.
+- Text files at the site root (30 Nov 2026, later): `RANKWEB_TEXT_FILES` (field type `files`, empty), module `site-tags`. Each file starts with a line `=== name.txt`; served on `init` as text/plain with nosniff. Names at the root or in `.well-known/`, ending in .txt; robots.txt, llms.txt and llms-full.txt refused; up to 20 files of 64 KB. Pure class `RankWeb_Text_Files` (tests: `tests/TextFilesTest.php`).
+- Trackers wait for the page to answer (30 Nov 2026, later): `RANKWEB_YIELD_TRACKERS` (0), module `speed`. `assets/public/rankweb-yield.js`, printed first in the head (`wp_head` priority 0) for signed-out visitors: calls to `dataLayer.push`, `uetq.push`, `fbq`, `_fbq` and `ttq.track`/`ttq.page` made during a click, tap or key press run after the next frame; others run at once; `pagehide` and a hidden page run what waits. Tests: `node tests/yield.test.js`. Not checked: a real GTM or GA4 container in a browser.
 
 ## 2.6.0 (29 Nov 2026)
 
