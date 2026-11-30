@@ -161,14 +161,9 @@ function insightweb_drv_market(): array {
 	return $m;
 }
 
-/** The English name of a country code, for services that want a name (DataForSEO, OpenRush). Pure. */
+/** The English name of a country code, for services that want a name (DataForSEO, OpenRush). The list is in rest/country.php. */
 function insightweb_drv_country_name( string $cc ): string {
-	$names = array(
-		'US' => 'United States', 'GB' => 'United Kingdom', 'IN' => 'India', 'AU' => 'Australia', 'CA' => 'Canada', 'AE' => 'United Arab Emirates',
-		'SG' => 'Singapore', 'DE' => 'Germany', 'FR' => 'France', 'ES' => 'Spain', 'IT' => 'Italy', 'NL' => 'Netherlands', 'IE' => 'Ireland',
-		'NZ' => 'New Zealand', 'ZA' => 'South Africa', 'BR' => 'Brazil', 'MX' => 'Mexico', 'JP' => 'Japan', 'SA' => 'Saudi Arabia',
-	);
-	return $names[ strtoupper( $cc ) ] ?? 'United States';
+	return function_exists( 'insightweb_country_name_iso2' ) ? insightweb_country_name_iso2( $cc ) : 'United States';
 }
 
 /**

@@ -312,3 +312,12 @@ function insightweb_country_figures( string $code ): ?array {
 	);
 }
 
+/** The English name of a two-letter country code, for services that want a name (rank checks: DataForSEO, OpenRush). Pure. */
+function insightweb_country_name_iso2( string $cc ): string {
+	$names = array(
+		'US' => 'United States', 'GB' => 'United Kingdom', 'IN' => 'India', 'AU' => 'Australia', 'CA' => 'Canada', 'AE' => 'United Arab Emirates',
+		'SG' => 'Singapore', 'DE' => 'Germany', 'FR' => 'France', 'ES' => 'Spain', 'IT' => 'Italy', 'NL' => 'Netherlands', 'IE' => 'Ireland',
+		'NZ' => 'New Zealand', 'ZA' => 'South Africa', 'BR' => 'Brazil', 'MX' => 'Mexico', 'JP' => 'Japan', 'SA' => 'Saudi Arabia',
+	);
+	return $names[ strtoupper( $cc ) ] ?? 'United States';
+}
