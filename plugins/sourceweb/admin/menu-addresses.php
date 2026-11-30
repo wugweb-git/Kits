@@ -2,7 +2,7 @@
 /**
  * The Sourcing menu's shape (owner, 25 Oct 2026: SourceWeb works like any other plugin: one menu, an Overview, links
  * from the Plugins screen). Plain constants and functions with no WordPress, so tests/run.php checks them; the menu
- * itself is registered in overview.php.
+ * itself is registered in menu.php.
  *
  * Sourcing → Overview (the menu's own page), To review, Enrichment review, then one item per screen of the Sourcing
  * page (admin.php?page=sourceweb-sourcing&tab=…): the settings screens in their order, then the reports and jobs (Workers,
@@ -23,7 +23,7 @@ const SOURCEWEB_SRC_PAGE = 'sourceweb-sourcing';
 
 /**
  * WordPress's screen id of the Sourcing page under the menu: the menu title "Sourcing" sanitised, "_page_", the page.
- * overview.php registers the menu with exactly that title, so the id stays this.
+ * menu.php registers the menu with exactly that title, so the id stays this.
  */
 const SOURCEWEB_SRC_SCREEN = 'sourcing_page_sourceweb-sourcing';
 

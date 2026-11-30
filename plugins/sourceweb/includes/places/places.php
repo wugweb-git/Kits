@@ -175,7 +175,7 @@ function sourceweb_place_outcome( string $source, string $event ): void {
 }
 add_action( 'sourceweb_place_outcome', 'sourceweb_place_outcome', 10, 2 );
 
-// Places: a tab of its own, after Rules (the menu order is in menu-model.php).
+// Places: a tab of its own, after Rules (the menu order is in menu-addresses.php).
 add_filter(
 	'sourceweb_sourcing_tabs',
 	fn( $tabs ) => $tabs + array( 'places' => array( 'Places' ) ),

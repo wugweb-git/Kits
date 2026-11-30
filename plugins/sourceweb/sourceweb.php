@@ -70,7 +70,7 @@ if ( ! defined( 'SOURCEWEB_KW_ROLE_INCLUDE' ) ) {
 }
 
 // Which content type plays which role (news, library, campaign, opportunity, listing, press): the site answers through a filter, never named here.
-require_once __DIR__ . '/includes/sourceweb-icons.php'; // SourceWeb's own icon set and brand marks (generated).
+require_once __DIR__ . '/includes/core/icons.php'; // SourceWeb's own icon set and brand marks (generated).
 require_once __DIR__ . '/includes/models/post-type-roles.php';
 // The market (country, language, time zone) and the lists a site supplies through filters; plain functions, no WordPress needed.
 require_once __DIR__ . '/includes/sources/market.php';
@@ -99,11 +99,11 @@ if ( file_exists( SOURCEWEB_SOURCING_DIR . 'includes/plugin-info.php' ) ) { // t
 if ( file_exists( SOURCEWEB_SOURCING_DIR . 'includes/registry-updates.php' ) ) {
 	require_once SOURCEWEB_SOURCING_DIR . 'includes/registry-updates.php';
 }
-require_once SOURCEWEB_SOURCING_DIR . 'admin/menu-model.php'; // the Sourcing menu: slugs, screen id, order (overview.php registers it)
+require_once SOURCEWEB_SOURCING_DIR . 'admin/menu-addresses.php'; // the Sourcing menu: slugs, screen id, order (menu.php registers it)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sources-model.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keywords-model.php'; // phase 2: the lists in the keyword table
 require_once SOURCEWEB_SOURCING_DIR . 'includes/core/retire-model.php'; // phase 4: what stops being used, the policy without v1 keys
-// Order matters for the Sourcing screens (Sources, Keywords, then these in this order; reports and Settings go last, menu-model.php).
+// Order matters for the Sourcing screens (Sources, Keywords, then these in this order; reports and Settings go last, menu-addresses.php).
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sourcing-policy.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/integrations/search-data.php'; // optional search data: the three filters, the Manual import provider (loaded before the code that asks)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/source-sites.php';
@@ -111,7 +111,7 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/source-icons.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/cc0-images.php'; // publisher images (check, og:image, keep a copy) and the CC0 photo fetch from Openverse
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/library-pdfs.php'; // which government PDFs we may host and the mirror that copies them
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sourcing-lists.php';
-require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/summary-rules-admin.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/summary-rules-route.php'; // GET summary-rules for the workers, and the option's save check
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/relevance.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/external-services-model.php'; // every outside service, for the readme check (pure)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/source-types-model.php'; // the ways an item enters (pure)
@@ -127,10 +127,10 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/integrations/adapters/directoryw
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/directory/enrichment.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/autoresolve.php'; // the review-queue rules applied when a value is queued (14 Nov 2026)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/directory/enrichment-cleanup.php';
-require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/directory/enrichment-admin.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/enrichment.php'; // Enrichment review's menu item and filter, the enrichment settings' checks, the source beside each listing field
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/rules-model.php'; // sourcing restructure phase 3: Rules
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/rules.php';
-require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/rules-admin.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/rule-saves.php'; // the Rules tab's saves, the old tabs' redirect, help tabs
 require_once SOURCEWEB_SOURCING_DIR . 'public/enrichment.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/review/review-queue.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-store.php'; // SourceWeb's own keyword table and its functions (sourceweb_kw_*)
@@ -144,24 +144,24 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-stats.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-results.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers-tick.php'; // WP-CLI: wp sourceweb workers-tick (hPanel cron every 15 minutes)
-require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/sourcing-terms-admin.php';
-require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keywords-admin.php'; // phase 2: Keywords on the keyword table
+require_once SOURCEWEB_SOURCING_DIR . 'includes/rules/section-rules-save.php'; // Section rules' save
+require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-saves.php'; // phase 2: the Keywords tab's saves on the keyword table
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-push.php'; // receive keyword candidates pushed by any plugin (sourceweb_push_keywords)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/keywords/keyword-routing.php'; // route a pushed candidate on approval; owner auto-approve rules
 // Workers you can organise and AI keys attached to workers (owner, 24 Oct 2026).
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers-meta.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/worker-union-model.php'; // one definition for every worker (pure)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/worker-union.php'; // the list, and the filter plugins add workers through
-require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/workers-admin.php';
+require_once SOURCEWEB_SOURCING_DIR . 'includes/workers/worker-saves.php'; // the Workers tab's rows and saves
 require_once SOURCEWEB_SOURCING_DIR . 'includes/integrations/ai/provider-icons.php';
-// The Sourcing menu, its Overview and the Plugins screen links (owner, 25 Oct 2026).
-require_once SOURCEWEB_SOURCING_DIR . 'admin/dashboard/overview.php';
-require_once SOURCEWEB_SOURCING_DIR . 'admin/dashboard/overview-data.php'; // helpers for the Overview and for a site's own Dashboard box
-// The screens (main-page.php), and their sourceweb/v1 routes.
-require_once SOURCEWEB_SOURCING_DIR . 'admin/views/screen-model.php';
+// The Dashboard tab and the Plugins screen links (owner, 25 Oct 2026).
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/dashboard.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/dashboard-model.php'; // the Dashboard's figures, also for a site's own Dashboard box
+// The pages (admin/screen.php draws them), and their sourceweb/v1 routes.
+require_once SOURCEWEB_SOURCING_DIR . 'admin/screen-model.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/cron/dashboard-counts.php';
-require_once SOURCEWEB_SOURCING_DIR . 'admin/dashboard/widget-model.php'; // the WordPress Dashboard widget: what each line says (pure)
-require_once SOURCEWEB_SOURCING_DIR . 'admin/dashboard/widget.php'; // the WordPress Dashboard widget sourceweb_dashboard (no other plugin needed)
+require_once SOURCEWEB_SOURCING_DIR . 'admin/widgets/dashboard-model.php'; // the WordPress Dashboard widget: what each line says (pure)
+require_once SOURCEWEB_SOURCING_DIR . 'admin/widgets/dashboard.php'; // the WordPress Dashboard widget sourceweb_dashboard (no other plugin needed)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/routes.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/pages.php'; // the routes of Sources, Keywords, Rules, Workers, Settings
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/workers.php';
@@ -171,18 +171,25 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/rules.php';
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/ai.php'; // AI models
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/logs.php'; // Rejected, Relay log, Change log
 require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/tools.php'; // manual tools: re-check published items
-require_once SOURCEWEB_SOURCING_DIR . 'admin/views/components.php'; // the screen components: header, buttons, pills, states, charts, brand chips, field rows, table toolbar
-require_once SOURCEWEB_SOURCING_DIR . 'admin/settings-ui/logos.php'; // sources' and AI models' logos from the Media Library
-require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/main-page.php';
-require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/skills-page.php'; // the Skills tab and its SKILL.md download
+require_once SOURCEWEB_SOURCING_DIR . 'admin/components.php'; // the shared building blocks: buttons, pills, states, charts, brand chips, field rows, table toolbar
+require_once SOURCEWEB_SOURCING_DIR . 'admin/sections/settings/logos.php'; // sources' and AI models' logos from the Media Library
+require_once SOURCEWEB_SOURCING_DIR . 'admin/screen.php'; // the frame: header, tab bar, notices, then the page
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/settings.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/skills.php'; // the Skills tab and its SKILL.md download
 require_once SOURCEWEB_SOURCING_DIR . 'admin/menu.php'; // Plugins → SourceWeb and its screens
 require_once SOURCEWEB_SOURCING_DIR . 'admin/plugin-links.php'; // links on the Plugins screen
 require_once SOURCEWEB_SOURCING_DIR . 'admin/tab-nav.php'; // the tab bar
 require_once SOURCEWEB_SOURCING_DIR . 'admin/header.php'; // the screen header
 require_once SOURCEWEB_SOURCING_DIR . 'admin/assets.php'; // admin CSS and JS on own screens
-require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/sources-and-ai.php'; // Sources and AI models as plain admin screens
-require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/review.php'; // To review, Enrichment review, Rejected, Relay log and Change log as plain admin screens (0.3.0)
-require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/config.php'; // Keywords, Rules, Places and Workers as plain admin screens (0.3.0)
+require_once SOURCEWEB_SOURCING_DIR . 'admin/page-helpers.php'; // what every page uses: the tab dispatch, addresses, notices, the form guard, lists
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/sources.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/ai.php'; // AI models
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/review.php'; // To review and its Enrichment review view
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/logs.php'; // Rejected, Relay log and Change log
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/keywords.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/rules.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/places.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/workers.php';
 
 // More from Kits: one quiet page that lists the other Kits plugins. The WordPress.org build leaves this file out.
 if ( file_exists( __DIR__ . '/includes/more-from-kits.php' ) ) {

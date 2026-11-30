@@ -293,7 +293,7 @@ function sourceweb_sourcing_policy_payload() {
 	return sourceweb_retire_policy( $data );
 }
 
-/* ---------- WP Admin: the Sourcing page (overview.php); its screens are drawn by main-page.php ---------- */
+/* ---------- WP Admin: the Sourcing page (admin/menu.php); its screens are drawn by admin/screen.php ---------- */
 
 /**
  * A Sources list action on some hosts (the Sources screen, pages.php): allow, neutral or block (publishers
@@ -489,7 +489,7 @@ function sourceweb_sourcing_change_rows(): array {
 	return $rows;
 }
 
-/** The Sourcing page: each tab is a screen drawn by main-page.php. */
+/** The Sourcing page: each tab is a page drawn by admin/screen.php (one file per tab in admin/pages/). */
 function sourceweb_sourcing_page() {
 	if ( ! current_user_can( SOURCEWEB_SRC_CAP ) ) {
 		return;

@@ -250,7 +250,7 @@ function sourceweb_search_when( int $at ): string {
 }
 
 /** The Search data section of Settings (the screen prints the section's heading). */
-function sourceweb_search_settings_section(): void {
+function sourceweb_section_settings_search_data(): void {
 	$m = sourceweb_search_manual();
 	echo '<p>' . ( sourceweb_search_active() ? sourceweb_pill( 'success', sourceweb_search_provider_line() ) : sourceweb_pill( 'neutral', sourceweb_search_provider_line() ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the pill escapes its text.
 	echo '<p class="sourceweb-help">' . esc_html__( 'With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows.', 'sourceweb' ) . '</p>';

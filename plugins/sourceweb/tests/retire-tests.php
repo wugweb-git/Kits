@@ -107,7 +107,7 @@ sourceweb_t( '' !== sourceweb_retire_refusal( 3, 4, true ) && '' !== sourceweb_r
 
 // Keep old until new is proven (owner, 25 Oct 2026): nothing old deleted or changed; old tabs and v1 paths stay, switched.
 $p4_lists = (string) file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-lists.php' );
-$p4_kwa   = (string) file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keywords-admin.php' );
+$p4_kwa   = (string) file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keyword-saves.php' );
 $p4_pol   = (string) file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php' );
 sourceweb_t( false === strpos( $p4_lists, "\$tabs['categories']" ) && false !== strpos( $p4_lists, "'sourceweb_sources_save_press'," ), 'the old Categories tab is gone; the Press settings still save through sourceweb_sources_sanitize()' );
 sourceweb_t( false !== strpos( $p4_kwa, '$old  = sourceweb_sourcing_phase() < 4;' ), 'the old lists are no longer rebuilt from phase 4 (at phase 3, after a rollback, the next keyword save rebuilds them)' );

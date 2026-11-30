@@ -1,8 +1,8 @@
 <?php
 /**
- * Helpers for the Overview and for a WordPress Dashboard box: the workers with their last run and status (problems
+ * The Dashboard tab's figures, also for a site's own WordPress Dashboard box: the workers with their last run and status (problems
  * first) and the AI keys refused. Read-only: the workers' stored run reports and the AI models' saved statuses; no
- * remote calls. The WordPress Dashboard widget itself is in widget.php.
+ * remote calls. The WordPress Dashboard widget itself is in admin/widgets/dashboard.php.
  *
  * @package sourceweb
  */
@@ -73,4 +73,48 @@ function sourceweb_sourcing_dash_workers(): array {
 	$order = array_flip( array( 'failed', 'late', 'running', 'ok', 'off' ) );
 	usort( $rows, fn( $a, $b ) => $order[ $a['status'] ] <=> $order[ $b['status'] ] ); // stable: the registry's order within a status
 	return $rows;
+}
+
+/**
+ * The AI keys' status counts, for the Dashboard tile: keys that work, wait, are refused, tool keys, and
+ * the providers that work. Read only, from the saved rows as they are; no part of any key.
+ *
+ * @return array { saved: bool, old: bool, works, wait, bad, tool, providers: string[] }.
+ */
+function sourceweb_sourcing_ai_counts() {
+	$rows = get_option( 'sourceweb_ai_models', null );
+	$n    = array(
+		'saved'     => is_array( $rows ),
+		'old'       => ! is_array( $rows ) && (bool) get_option( 'sourceweb_ai_keys' ),
+		'works'     => 0,
+		'wait'      => 0,
+		'bad'       => 0,
+		'tool'      => 0,
+		'providers' => array(),
+	);
+	if ( ! is_array( $rows ) ) {
+		return $n;
+	}
+	$provs = array();
+	foreach ( $rows as $r ) {
+		if ( ! is_array( $r ) || empty( $r['key'] ) ) {
+			continue;
+		}
+		$st = (string) ( $r['status'] ?? 'unchecked' );
+		$p  = (string) ( $r['provider'] ?? '' );
+		if ( 'tool' === $st ) {
+			++$n['tool'];
+		} elseif ( 'works' === $st ) {
+			++$n['works'];
+			$provs[ $p ] = function_exists( 'sourceweb_ai_row_name' ) ? sourceweb_ai_row_name( $r ) : $p;
+		} elseif ( in_array( $st, array( 'limited', 'unchecked', 'card' ), true ) ) {
+			++$n['wait'];
+		} else {
+			++$n['bad'];
+		}
+	}
+	$provs = array_values( array_filter( $provs ) );
+	sort( $provs );
+	$n['providers'] = $provs;
+	return $n;
 }

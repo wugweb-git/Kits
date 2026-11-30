@@ -138,9 +138,11 @@ require dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php';
 require dirname( __DIR__ ) . '/includes/places/places-model.php';
 require dirname( __DIR__ ) . '/includes/sources/source-types-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
-require dirname( __DIR__ ) . '/admin/pages/review.php';
-require dirname( __DIR__ ) . '/admin/pages/config.php';
-require dirname( __DIR__ ) . '/admin/pages/skills-page.php'; // the Skills screen's callable
+require dirname( __DIR__ ) . '/admin/page-helpers.php';
+foreach ( array( 'review', 'logs', 'keywords', 'rules', 'places', 'workers' ) as $sw_page ) {
+	require dirname( __DIR__ ) . '/admin/pages/' . $sw_page . '.php';
+}
+require dirname( __DIR__ ) . '/admin/pages/skills.php'; // the Skills page's callable
 
 const SOURCEWEB_ROUTES_OPTION = 'sourceweb_routes';
 function sourceweb_sources_config() {

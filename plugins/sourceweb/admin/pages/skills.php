@@ -6,7 +6,7 @@
  * "code" line names the file), so they are the place to correct when behaviour changes. Add, change or remove entries
  * with the filter sourceweb_skills.
  *
- * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ * "Add a skill" keeps the owner's own entries (admin/sections/skills/own.php); they are listed and downloaded with the rest.
  *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what SourceWeb
  * does on this site.
@@ -33,8 +33,8 @@ function sourceweb_skills_groups(): array {
 	);
 }
 
-require_once __DIR__ . '/skills-entries.php'; // sourceweb_skills_builtin()
-require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+require_once dirname( __DIR__ ) . '/sections/skills/entries.php'; // sourceweb_skills_builtin()
+require_once dirname( __DIR__ ) . '/sections/skills/own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter sourceweb_skills adds, changes or removes entries. */
 function sourceweb_skills(): array {
@@ -115,7 +115,7 @@ add_action(
 	}
 );
 
-// Skills, a tab of the Sourcing page (its place in the menu is in menu-model.php).
+// Skills, a tab of the Sourcing page (its place in the menu is in menu-addresses.php).
 add_filter(
 	'sourceweb_sourcing_tabs',
 	function ( $tabs ) {
@@ -125,7 +125,7 @@ add_filter(
 );
 
 /** The tab's content. */
-function sourceweb_skills_render(): void {
+function sourceweb_page_skills(): void {
 	$skills = sourceweb_skills();
 	sourceweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything SourceWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'sourceweb' ) . '</p>';
@@ -134,7 +134,7 @@ function sourceweb_skills_render(): void {
 	echo '<input type="hidden" name="action" value="sourceweb_skills_md">';
 	echo sourceweb_btn( __( 'Download as a skill (SKILL.md)', 'sourceweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
-	sourceweb_skills_add_form();
+	sourceweb_section_skills_own();
 	foreach ( sourceweb_skills_groups() as $slug => $title ) {
 		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
 		if ( ! $in ) {

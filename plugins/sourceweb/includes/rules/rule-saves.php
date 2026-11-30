@@ -3,13 +3,13 @@
  * Sourcing → Rules (sourcing restructure phase 3, owner 25 Oct 2026): one tab in three parts, from the
  * phase 3 migration on. The old Sections, Summary rules and Directory enrichment tabs redirect here.
  *
- * - Section rules (&part=sections): each section's categories and tags (sourcing-terms-admin.php) and the tag rules
+ * - Section rules (&part=sections): each section's categories and tags (section-rules-save.php) and the tag rules
  *   (sourceweb_sources['topic_tags']).
- * - Summary rules (&part=summary): summary-rules-admin.php, one rule per section.
+ * - Summary rules (&part=summary): summary-rules-route.php, one rule per section.
  * - Directory enrichment (&part=enrich): the trust order and Field rules, one per enrichment field and per listing
  *   field (the listing's ACF field groups).
  *
- * The screen is drawn by config.php (its routes in pages.php). This file has the saves
+ * The screen is drawn by admin/pages/rules.php (its routes in pages.php). This file has the saves
  * those routes call, the old tabs' redirect and the help tabs. Every add, edit and delete is in the Change log with its
  * value before and after.
  *
@@ -27,7 +27,7 @@ const SOURCEWEB_RULES_PARTS = array(
 	'enrich'   => 'Directory enrichment',
 );
 
-// Rules, right after Keywords (the menu order is in menu-model.php).
+// Rules, right after Keywords (the menu order is in menu-addresses.php).
 add_filter(
 	'sourceweb_sourcing_tabs',
 	fn( $tabs ) => array( 'rules' => array( 'Rules' ) ) + $tabs,

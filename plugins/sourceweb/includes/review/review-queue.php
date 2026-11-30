@@ -120,7 +120,7 @@ add_action(
 	function () {
 		add_submenu_page( SOURCEWEB_SRC_MENU, 'To review', 'To review' . sourceweb_menu_count( sourceweb_review_count() ), SOURCEWEB_REVIEW_CAP, 'sourceweb-review', 'sourceweb_review_page' );
 	},
-	10 // after the menu and its Overview (overview.php, 9)
+	10 // after the menu and its Overview (menu.php, 9)
 );
 
 /**
@@ -160,7 +160,7 @@ function sourceweb_review_apply( $ids, $action ) {
 	return $n;
 }
 
-/** Sourcing → To review: drawn by main-page.php. */
+/** Sourcing → To review: drawn by admin/pages/review.php in the frame of admin/screen.php. */
 function sourceweb_review_page() {
 	if ( ! current_user_can( SOURCEWEB_REVIEW_CAP ) ) {
 		return;

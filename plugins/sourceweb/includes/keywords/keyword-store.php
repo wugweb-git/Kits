@@ -8,7 +8,7 @@
  * - Created by dbDelta on activation, and again when the version below changes (checked on admin and REST requests; one
  *   autoloaded option read when nothing changed). Nothing is dropped or migrated from any other plugin's table.
  * - Every write to a record fires the action sourceweb_kw_saved( $id, $changed ), which clears the caches and rebuilds the
- *   mirrors (keywords-admin.php).
+ *   mirrors (keyword-saves.php).
  * - Removed at uninstall when the data-delete switch is on (uninstall.php).
  *
  * @package sourceweb

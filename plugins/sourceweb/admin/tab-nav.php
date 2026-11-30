@@ -37,7 +37,7 @@ function sourceweb_tab_icon( string $key ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function sourceweb_ui_tabs( string $screen ): array {
-	// The tabs, with the menu's names (menu.php, menu-model.php); Setup second (owner, 30 Nov 2026).
+	// The tabs, with the menu's names (menu.php, menu-addresses.php); Setup second (owner, 30 Nov 2026).
 	$order = array(
 		'dashboard'  => __( 'Dashboard', 'sourceweb' ),
 		'setup'      => __( 'Setup', 'sourceweb' ), // Rules, Places, AI models and Workers (sourceweb_ui_setup_screens()), one tab with a sub-navigation

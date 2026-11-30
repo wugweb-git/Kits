@@ -35,7 +35,7 @@ function sourceweb_publish_allowed(): bool {
 	return (bool) apply_filters( 'sourceweb_allow_publish', (bool) get_option( 'sourceweb_allow_publish', false ) );
 }
 
-// SourceWeb → Settings → Modes: one switch, off. A Settings API form (see sourceweb_modes_form()).
+// SourceWeb → Settings → Modes: one switch, off. A Settings API form (see sourceweb_section_settings_publishing()).
 add_action(
 	'init',
 	function () {
@@ -55,7 +55,7 @@ add_action(
 );
 
 /** The switch, as a form for the Settings screen (administrators only; the caller checks). The caller prints the section's heading. */
-function sourceweb_modes_form(): void {
+function sourceweb_section_settings_publishing(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '">';
 	settings_fields( 'sourceweb_src_modes' );
 	echo sourceweb_field( '', __( 'Publishing', 'sourceweb' ), sourceweb_check( 'sourceweb_allow_publish', __( 'Let items that pass the checks go live without a person', 'sourceweb' ), (bool) get_option( 'sourceweb_allow_publish', false ) ), __( 'Off: every item the workers send waits in To review as Pending. A person can still approve it there.', 'sourceweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

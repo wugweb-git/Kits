@@ -231,7 +231,7 @@ add_filter(
 /*
  * The old Relay form posted to options.php (sourceweb_sources[_sourceweb_tab] = relay). A copy still open in another browser tab must
  * not replace the option: sourceweb_sources_sanitize() hands such a post here, and it changes nothing (as for the old
- * Categories and Sections forms, sourcing-terms-admin.php).
+ * Categories and Sections forms, section-rules-save.php).
  */
 add_filter( 'sourceweb_sources_save_relay', fn( $c ) => $c );
 

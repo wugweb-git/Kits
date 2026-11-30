@@ -5,7 +5,7 @@
  * card and bar drawing below, plain HTML and inline SVG, no script, no outside request).
  *
  * It reads only what the plugin already stores (the workers' run reports, the retry back-off, the Dashboard's daily
- * log). The figures are worked out by widget-model.php and kept in a transient for ten minutes, so opening
+ * log). The figures are worked out by dashboard-model.php and kept in a transient for ten minutes, so opening
  * the Dashboard costs one option read; the hourly Dashboard count refreshes it as well.
  *
  * Extension points: the filter `sourceweb_dashboard_widget_cards` (add stat cards: label, value, optional sub, href,
@@ -207,7 +207,7 @@ function sourceweb_dash_widget_has_data( array $d ): bool {
  * @param array $d Data from sourceweb_dash_widget_data().
  * @return string HTML.
  */
-function sourceweb_dash_widget_html( array $d ): string {
+function sourceweb_widget_dashboard( array $d ): string {
 	$workers_url = admin_url( 'admin.php?page=sourceweb-sourcing&tab=workers' );
 	$menu_url    = admin_url( 'admin.php?page=' . ( defined( 'SOURCEWEB_SRC_MENU' ) ? SOURCEWEB_SRC_MENU : 'sourceweb' ) );
 	$can_src     = current_user_can( defined( 'SOURCEWEB_SRC_CAP' ) ? SOURCEWEB_SRC_CAP : 'manage_options' );
@@ -306,7 +306,7 @@ add_action(
 			SOURCEWEB_DASH_WIDGET_ID,
 			__( 'SourceWeb', 'sourceweb' ),
 			static function () {
-				echo sourceweb_dash_widget_html( sourceweb_dash_widget_data() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped piece by piece inside.
+				echo sourceweb_widget_dashboard( sourceweb_dash_widget_data() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped piece by piece inside.
 			}
 		);
 	}

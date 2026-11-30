@@ -1,6 +1,6 @@
 <?php
 /**
- * Sourcing → Workers (owner, 24 Oct 2026): the rows and saves of the Workers screen (config.php; its routes in
+ * Sourcing → Workers (owner, 24 Oct 2026): the rows and saves of the Workers screen (admin/pages/workers.php; its routes in
  * pages.php): the list, a worker's form (name, what it does, group, late limit; for a Planned worker also
  * the ID and the schedule wanted; for every worker the saved keys it may use) and its runs. A registry worker's ID,
  * workflow and schedule are read-only: they are changed in the workflow. Every change goes to Sourcing → Change log.

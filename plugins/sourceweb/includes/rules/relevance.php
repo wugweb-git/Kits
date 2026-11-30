@@ -405,8 +405,8 @@ function sourceweb_relevance_failed( $post_id ) {
 	return is_array( $v ) && array_key_exists( 'relevant', $v ) && ! $v['relevant'];
 }
 
-// Sourcing → Logs → Rejected: the log of items the relevance check refused (never created); the Logs tab is registered in overview.php,
-// the view is drawn by review.php. Administrators only.
+// Sourcing → Logs → Rejected: the log of items the relevance check refused (never created); the Logs tab is registered in admin/menu.php,
+// the view is drawn by admin/pages/logs.php. Administrators only.
 
 /**
  * The Rejected log as plain text: the item (title, or its host), where it was found (keyword or feed), the reason, the
