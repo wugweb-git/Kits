@@ -13,9 +13,14 @@ permissions:
 
 jobs:
   plugin-check:
-    name: Plugin Check (wporg builds)
+    # One plugin per job: all seven in one Playground run took over 40 minutes and timed out (30 Nov 2026).
+    name: Plugin Check (${{ matrix.plugin }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        plugin: [kits-core, directoryweb, rankweb, sourceweb, insightweb, mailweb, planweb]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,9 +37,9 @@ jobs:
         working-directory: tools/playground
         run: npm ci
       - name: Run Plugin Check
-        run: python3 tools/validate/plugin-check.py --out plugin-check-out
+        run: python3 tools/validate/plugin-check.py --plugins ${{ matrix.plugin }} --timeout 1500 --out plugin-check-out
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: plugin-check-report
+          name: plugin-check-report-${{ matrix.plugin }}
           path: plugin-check-out/
