@@ -1,6 +1,6 @@
 <?php
 /**
- * RankWeb → Internal links on the shell: the audit, anchor-mix and silo routes (includes/link-audit.php,
+ * RankWeb → Internal links on the shell: the audit, anchor-mix and silo routes (includes/modules/internal-links/link-audit.php,
  * link-anchors.php, silos.php), the silo save and delete functions behind them, and each route's permission. The real
  * files are loaded; WordPress and its database are stubbed.
  *
@@ -94,9 +94,9 @@ if ( ! function_exists( 'rankweb_link_table' ) ) {
 	}
 }
 
-require_once dirname( __DIR__ ) . '/includes/link-audit.php';
-require_once dirname( __DIR__ ) . '/includes/link-anchors.php';
-require_once dirname( __DIR__ ) . '/includes/silos.php';
+require_once dirname( __DIR__ ) . '/includes/modules/internal-links/link-audit.php';
+require_once dirname( __DIR__ ) . '/includes/modules/internal-links/link-anchors.php';
+require_once dirname( __DIR__ ) . '/includes/modules/internal-links/silos.php';
 
 /** The Internal links screen's routes and functions. */
 final class ToolScreensLinksTest extends PHPUnit\Framework\TestCase {

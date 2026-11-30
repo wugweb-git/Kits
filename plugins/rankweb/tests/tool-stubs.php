@@ -399,7 +399,7 @@ if ( ! defined( 'RANKWEB_CAP' ) ) {
 	define( 'RANKWEB_CAP', 'manage_rankweb' );
 }
 if ( ! function_exists( 'rankweb_rest_can' ) ) {
-	require_once dirname( __DIR__ ) . '/includes/rankweb-rest.php'; // rankweb_rest_can(), RANKWEB_REST: the real permission check
+	require_once dirname( __DIR__ ) . '/includes/rest/routes.php'; // rankweb_rest_can(), RANKWEB_REST: the real permission check
 }
 
 /**

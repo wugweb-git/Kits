@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the archive noindex rules (includes/class-rankweb-archive-rules.php). No WordPress.
+ * PHPUnit tests for the archive noindex rules (includes/modules/titles-meta/class-rankweb-archive-rules.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-archive-rules.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-archive-rules.php';
 
 /** Archive rules. */
 final class ArchiveRulesTest extends PHPUnit\Framework\TestCase {

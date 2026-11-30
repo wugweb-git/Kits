@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the gallery structured data builder (includes/class-rankweb-schema-gallery.php). No WordPress.
+ * PHPUnit tests for the gallery structured data builder (includes/modules/schema/class-rankweb-schema-gallery.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-schema-gallery.php';
+require_once dirname( __DIR__ ) . '/includes/modules/schema/class-rankweb-schema-gallery.php';
 
 /** The gallery builder. */
 final class SchemaGalleryTest extends PHPUnit\Framework\TestCase {

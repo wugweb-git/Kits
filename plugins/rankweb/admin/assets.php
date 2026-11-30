@@ -1,0 +1,33 @@
+<?php
+/**
+ * The admin styles and scripts, loaded on RankWeb's own screens only, and the body class that scopes them.
+ *
+ * @package rankweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** RankWeb's own screens: the shared admin styles load on them alone. */
+function rankweb_is_own_screen(): bool {
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen
+	return '' !== $page && 0 === strpos( $page, 'rankweb' );
+}
+
+add_filter(
+	'admin_body_class',
+	function ( $classes ) {
+		return rankweb_is_own_screen() ? $classes . ' pw-ui' : $classes;
+	}
+);
+
+add_action(
+	'admin_enqueue_scripts',
+	function () {
+		if ( rankweb_is_own_screen() ) {
+			wp_enqueue_style( 'rankweb-admin-ui', plugins_url( 'assets/admin.css', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION . '-ui8' );
+			wp_enqueue_script( 'rankweb-ui', plugins_url( 'assets/js/rankweb-ui.js', RANKWEB_DIR . 'rankweb.php' ), array(), RANKWEB_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		}
+	}
+);

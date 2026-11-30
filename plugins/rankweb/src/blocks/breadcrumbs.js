@@ -1,7 +1,7 @@
 /**
  * RankWeb Breadcrumbs block in the editor (rankweb/breadcrumbs, blocks/breadcrumbs/block.json): rendered on the
  * server through ServerSideRender, no settings of its own. Also a site's earlier block name, when it has one, which
- * RankWeb registers as an alias (includes/breadcrumbs-render.php sets window.rankwebBreadcrumbAlias to that name), so
+ * RankWeb registers as an alias (includes/modules/breadcrumbs/breadcrumbs-render.php sets window.rankwebBreadcrumbAlias to that name), so
  * pages that hold it still open in the editor. Hidden from the inserter.
  */
 import { registerBlockType, getBlockType } from '@wordpress/blocks';

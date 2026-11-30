@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the primary category choice (includes/class-rankweb-primary-term.php). No WordPress.
+ * PHPUnit tests for the primary category choice (includes/modules/content-analysis/class-rankweb-primary-term.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-primary-term.php';
+require_once dirname( __DIR__ ) . '/includes/modules/content-analysis/class-rankweb-primary-term.php';
 
 /** Primary term. */
 final class PrimaryTermTest extends PHPUnit\Framework\TestCase {

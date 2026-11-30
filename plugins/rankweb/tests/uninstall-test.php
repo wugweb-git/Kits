@@ -3,7 +3,7 @@
  * uninstall.php, as documented in its header: with "Delete data" off nothing is deleted (but RankWeb's scheduled events
  * are taken off); with it on, the backup is written first, then the listed options, transients, capability, tables and
  * events go and nothing else; if the backup cannot be written nothing is deleted. A stand-in wpdb and WordPress
- * functions record the calls; the real includes/uninstall-backup.php writes a real file in a temp folder.
+ * functions record the calls; the real includes/core/uninstall-backup.php writes a real file in a temp folder.
  *
  * Usage: php plugins/rankweb/tests/uninstall-test.php
  *

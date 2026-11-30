@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for per-item overrides (includes/class-rankweb-post-overrides.php). No WordPress.
+ * PHPUnit tests for per-item overrides (includes/modules/titles-meta/class-rankweb-post-overrides.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-post-overrides.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-post-overrides.php';
 
 /** Overrides. */
 final class PostOverridesTest extends PHPUnit\Framework\TestCase {

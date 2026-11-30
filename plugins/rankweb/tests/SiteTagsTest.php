@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for verification tags and crawler rules (includes/class-rankweb-site-tags.php). No WordPress.
+ * PHPUnit tests for verification tags and crawler rules (includes/modules/titles-meta/class-rankweb-site-tags.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-site-tags.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-site-tags.php';
 
 /** Site tags. */
 final class SiteTagsTest extends PHPUnit\Framework\TestCase {

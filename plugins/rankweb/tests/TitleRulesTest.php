@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the title separator and prefix (includes/class-rankweb-title-rules.php). No WordPress.
+ * PHPUnit tests for the title separator and prefix (includes/modules/titles-meta/class-rankweb-title-rules.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-title-rules.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-title-rules.php';
 
 /** Title rules. */
 final class TitleRulesTest extends PHPUnit\Framework\TestCase {

@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for Transport (includes/class-rankweb-transport.php). No WordPress.
+ * PHPUnit tests for Transport (includes/modules/transport/class-rankweb-transport.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-transport.php';
+require_once dirname( __DIR__ ) . '/includes/modules/transport/class-rankweb-transport.php';
 
 /** Transport. */
 final class TransportTest extends PHPUnit\Framework\TestCase {

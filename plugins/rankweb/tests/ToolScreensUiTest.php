@@ -1,6 +1,6 @@
 <?php
 /**
- * The tool screens' wiring in includes/rankweb-ui.php: every tool slug is a screen, and the capability the script is
+ * The tool screens' wiring in admin/pages/main-page.php: every tool slug is a screen, and the capability the script is
  * enqueued for is the one the menu entry and the screen's REST routes need.
  *
  * @package rankweb
@@ -14,7 +14,7 @@ if ( ! defined( 'RANKWEB_SEO_MENU' ) ) {
 	define( 'RANKWEB_SEO_MENU', 'rankweb' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/rankweb-ui.php';
+require_once dirname( __DIR__ ) . '/admin/pages/main-page.php';
 
 /** The screen slugs and their capabilities. */
 final class ToolScreensUiTest extends PHPUnit\Framework\TestCase {

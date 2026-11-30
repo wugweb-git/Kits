@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for page cache rules (includes/class-rankweb-page-cache.php). No WordPress.
+ * PHPUnit tests for page cache rules (includes/modules/speed/class-rankweb-page-cache.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-page-cache.php';
+require_once dirname( __DIR__ ) . '/includes/modules/speed/class-rankweb-page-cache.php';
 
 /** Page cache. */
 final class PageCacheTest extends PHPUnit\Framework\TestCase {

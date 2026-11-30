@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for WebP copy planning (includes/class-rankweb-webp.php). No WordPress.
+ * PHPUnit tests for WebP copy planning (includes/modules/webp/class-rankweb-webp.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-webp.php';
+require_once dirname( __DIR__ ) . '/includes/modules/webp/class-rankweb-webp.php';
 
 /** WebP planning. */
 final class WebpTest extends PHPUnit\Framework\TestCase {

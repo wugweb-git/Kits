@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the SEO Bar checks (includes/class-rankweb-seo-bar.php). No WordPress.
+ * PHPUnit tests for the SEO Bar checks (includes/modules/content-analysis/class-rankweb-seo-bar.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-seo-bar.php';
+require_once dirname( __DIR__ ) . '/includes/modules/content-analysis/class-rankweb-seo-bar.php';
 
 /** The SEO Bar. */
 final class SeoBarTest extends PHPUnit\Framework\TestCase {

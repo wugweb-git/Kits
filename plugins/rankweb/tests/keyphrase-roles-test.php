@@ -1,6 +1,6 @@
 <?php
 /**
- * One page per keyphrase (includes/keyphrase-model.php): a News-role item never takes a phrase an evergreen page owns, the
+ * One page per keyphrase (includes/models/keyphrase-model.php): a News-role item never takes a phrase an evergreen page owns, the
  * oldest page keeps a phrase. The content types are given through the role map, as a site layer would.
  * Usage: php plugins/rankweb/tests/keyphrase-roles-test.php
  *
@@ -10,8 +10,8 @@
 // phpcs:disable -- a command-line test with stand-ins for WordPress.
 define( 'ABSPATH', '/' );
 function apply_filters( $t, $v ) { return 'rankweb_post_type_roles' === $t ? array( 'news' => 'site_news', 'library' => 'site_library' ) : $v; }
-require dirname( __DIR__ ) . '/includes/post-type-roles.php';
-require dirname( __DIR__ ) . '/includes/keyphrase-model.php';
+require dirname( __DIR__ ) . '/includes/models/post-type-roles.php';
+require dirname( __DIR__ ) . '/includes/models/keyphrase-model.php';
 
 $fails = 0;
 function chk( $ok, $what ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $what . "\n"; $fails += $ok ? 0 : 1; }

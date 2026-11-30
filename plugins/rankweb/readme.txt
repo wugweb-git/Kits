@@ -5,8 +5,8 @@ Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
 Stable tag: 2.6.0
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 SEO for WordPress, with or without Rank Math: titles, descriptions, share cards, schema, canonicals, FAQs, breadcrumbs, internal links and video.
 
@@ -97,6 +97,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Changelog ==
 
 = 2.6.0 =
+* Code layout follows the WordPress plugin handbook: includes/ (core, settings, models, functions, rest, cron, compat, integrations, and one folder per module under includes/modules/), admin/ (menu, header, tab bar, assets and plugin links at its root; pages, dashboard, settings-ui, views and tables below), public/, and assets/admin and assets/public. Files are named for their role. No function, option, hook, table, REST route or module slug changed.
+* Licence: GPLv3 or later.
+* Editor sidebar CSS uses its own named tokens with WordPress admin colours. The score pills now pass contrast (the green, amber and red pills with white text were 2.5:1, 2.2:1 and 3.8:1).
 * One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 = 2.5.4 =
@@ -109,7 +112,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * A new More from Kits page lists the other Wugweb plugins with their release version and lets an administrator install and activate one (direct build only; nothing is requested until Install is clicked; the download is checked against its SHA-256; not in the WordPress.org build).
 
 = 2.4.1 =
-* The plugin no longer names any content type of one site. It asks for a role (news, library, campaign, opportunity, listing, press) through `includes/post-type-roles.php` (`rankweb_type()`, `rankweb_is_type()`, `rankweb_types_with()`, `rankweb_is_singular()`, `rankweb_sql_in_types()`); the site says which type plays which role with the new filter `rankweb_post_type_roles` (default: no roles, so every per-type rule is inactive). The listing role comes from DirectoryWeb's `directoryweb_post_type()` when it is loaded. The per-type rules (title, description, schema, sitemap, robots, breadcrumb) are still written in the plugin and now keyed by role; they were not moved into the site layer.
+* The plugin no longer names any content type of one site. It asks for a role (news, library, campaign, opportunity, listing, press) through `includes/models/post-type-roles.php` (`rankweb_type()`, `rankweb_is_type()`, `rankweb_types_with()`, `rankweb_is_singular()`, `rankweb_sql_in_types()`); the site says which type plays which role with the new filter `rankweb_post_type_roles` (default: no roles, so every per-type rule is inactive). The listing role comes from DirectoryWeb's `directoryweb_post_type()` when it is loaded. The per-type rules (title, description, schema, sitemap, robots, breadcrumb) are still written in the plugin and now keyed by role; they were not moved into the site layer.
 * Constants that held type lists (`FAQ_SUBJECT_TYPES`, `SEO_KP_EVERGREEN`) are now functions (`rankweb_faq_subject_types()`, `rankweb_seo_kp_evergreen_types()`).
 
 = 2.4.0 =

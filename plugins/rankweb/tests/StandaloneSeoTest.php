@@ -1,6 +1,6 @@
 <?php
 /**
- * Tests for includes/standalone-seo.php: who owns the head, the site-default seam, the schema type RankWeb can write,
+ * Tests for includes/modules/titles-meta/standalone-seo.php: who owns the head, the site-default seam, the schema type RankWeb can write,
  * and the description helpers. The real file is loaded; WordPress functions are stubbed.
  *
  * @package rankweb
@@ -64,7 +64,7 @@ if ( ! function_exists( 'rankweb_seo_extras_rank_math' ) ) {
 	}
 }
 
-require_once dirname( __DIR__ ) . '/includes/standalone-seo.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/standalone-seo.php';
 
 /** Standalone SEO module. */
 final class StandaloneSeoTest extends PHPUnit\Framework\TestCase {

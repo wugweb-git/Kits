@@ -1,7 +1,7 @@
 <?php
 /**
  * RankWeb → Images and → SEO CSV on the shell: find and replace, fill captions and CSV import as functions that return
- * a report (includes/media-seo.php, bulk-csv.php), their REST routes, and each route's permission. The real files are
+ * a report (includes/modules/media/media-seo.php, bulk-csv.php), their REST routes, and each route's permission. The real files are
  * loaded; WordPress is stubbed with an in-memory post and meta store.
  *
  * @package rankweb
@@ -30,8 +30,8 @@ if ( ! function_exists( 'rankweb_bulk_link_keywords' ) ) {
 	}
 }
 
-require_once dirname( __DIR__ ) . '/includes/media-seo.php';
-require_once dirname( __DIR__ ) . '/includes/bulk-csv.php';
+require_once dirname( __DIR__ ) . '/includes/modules/media/media-seo.php';
+require_once dirname( __DIR__ ) . '/includes/modules/bulk/bulk-csv.php';
 
 /** The Images and SEO CSV screens' functions and routes. */
 final class ToolScreensFilesTest extends PHPUnit\Framework\TestCase {

@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the redirect matcher (includes/class-rankweb-redirect-engine.php). No WordPress.
+ * PHPUnit tests for the redirect matcher (includes/modules/redirects/class-rankweb-redirect-engine.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/RedirectEngineTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (runs every *Test.php; the Deploy check runs this)
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-redirect-engine.php';
+require_once dirname( __DIR__ ) . '/includes/modules/redirects/class-rankweb-redirect-engine.php';
 
 /** Normalising, matching, loop guards, validation, the allowlist and the skip rules. */
 final class RedirectEngineTest extends PHPUnit\Framework\TestCase {

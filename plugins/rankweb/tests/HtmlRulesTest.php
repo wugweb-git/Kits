@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the HTML and CSS speed rules (includes/class-rankweb-html-rules.php). No WordPress.
+ * PHPUnit tests for the HTML and CSS speed rules (includes/modules/speed/class-rankweb-html-rules.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-html-rules.php';
+require_once dirname( __DIR__ ) . '/includes/modules/speed/class-rankweb-html-rules.php';
 
 /** HTML rules. */
 final class HtmlRulesTest extends PHPUnit\Framework\TestCase {

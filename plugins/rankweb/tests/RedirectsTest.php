@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the redirect CSV, validation and the .htaccess block (includes/class-rankweb-redirects.php). No WordPress.
+ * PHPUnit tests for the redirect CSV, validation and the .htaccess block (includes/modules/redirects/class-rankweb-redirects.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/RedirectsTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // pure PHP; the constant only satisfies the direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-redirects.php';
+require_once dirname( __DIR__ ) . '/includes/modules/redirects/class-rankweb-redirects.php';
 
 /** Redirect CSV, validation and the .htaccess block. */
 final class RedirectsTest extends PHPUnit\Framework\TestCase {

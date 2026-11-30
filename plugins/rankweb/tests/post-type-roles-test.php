@@ -1,6 +1,6 @@
 <?php
 /**
- * Guard: RankWeb names none of the content types of any one site. The role helpers (includes/post-type-roles.php) answer
+ * Guard: RankWeb names none of the content types of any one site. The role helpers (includes/models/post-type-roles.php) answer
  * from the filter rankweb_post_type_roles (empty by default), and no runtime file spells the six slugs.
  *
  * Usage: php plugins/rankweb/tests/post-type-roles-test.php
@@ -21,7 +21,7 @@ function apply_filters( $tag, $value ) {
 function esc_sql( $s ) {
 	return addslashes( $s );
 }
-require dirname( __DIR__ ) . '/includes/post-type-roles.php';
+require dirname( __DIR__ ) . '/includes/models/post-type-roles.php';
 
 $fails = 0;
 $n     = 0;

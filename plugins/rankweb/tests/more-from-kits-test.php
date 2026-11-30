@@ -11,5 +11,5 @@ if ( 'cli' !== PHP_SAPI ) {
 function more_test_stubs() {
 	function rankweb_ui_url( $s ) { return "http://example.test/wp-admin/admin.php?page=rankweb&tab=$s"; }
 }
-$argv = array( '', 'rankweb', 'rankweb', 'includes/more-from-kits.php', 'rankweb_ui_tabs', 'includes/rankweb-ui.php' );
+$argv = array( '', 'rankweb', 'rankweb', 'includes/more-from-kits.php', 'rankweb_ui_tabs', 'admin/tab-nav.php' );
 require dirname( __DIR__, 3 ) . '/tools/validate/more-page-test.php';

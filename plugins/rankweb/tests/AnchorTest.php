@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the anchor type sorter and the anchor mix (includes/class-rankweb-anchor.php). No WordPress.
+ * PHPUnit tests for the anchor type sorter and the anchor mix (includes/modules/internal-links/class-rankweb-anchor.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/AnchorTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // the sorter is pure PHP; the constant only satisfies its direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-anchor.php';
+require_once dirname( __DIR__ ) . '/includes/modules/internal-links/class-rankweb-anchor.php';
 
 /** The anchor types and the mix. */
 final class AnchorTest extends PHPUnit\Framework\TestCase {

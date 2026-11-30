@@ -29,7 +29,7 @@
  * Custom tables: {prefix}rankweb_link_keywords, {prefix}rankweb_links, {prefix}rankweb_link_audit, {prefix}rankweb_silos and {prefix}rankweb_silo_items (Internal links), {prefix}rankweb_redirects (RankWeb's own redirect list) and {prefix}rankweb_404_log (its 404 log), dropped; all are in the backup. Rank Math's tables are Rank Math's.
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/rankweb-uninstall-<YYYYmmdd-His>.jsonl.gz
- * (includes/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
+ * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept).
  * rankweb_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
  *
@@ -58,7 +58,7 @@ if ( ! get_option( 'rankweb_seo_delete_data', 0 ) ) {
 
 $rankweb_seo_options = array( 'rankweb_faq_off_types', 'rankweb_seo_keep_listings', 'rankweb_default_share_image', 'rankweb_seo_endpoints_last', 'rankweb_seo_cache_gen', 'rankweb_seo_press_kw_1103', 'rankweb_seed_redirects_version', 'rankweb_sitemap_filtered', 'rankweb_html_sitemap_page', 'rankweb_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'rankweb_link_db', 'rankweb_link_index_version', 'rankweb_link_page_version', 'rankweb_link_index_built', 'rankweb_link_audit_db', 'rankweb_silo_db', 'rankweb_link_audit_state', 'rankweb_link_audit_summary', 'rankweb_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'rankweb_seo_delete_data' );
 
-require_once __DIR__ . '/includes/uninstall-backup.php';
+require_once __DIR__ . '/includes/core/uninstall-backup.php';
 $rankweb_uninst_slug = file_exists( __DIR__ . '/rankweb.php' ) ? 'rankweb' : 'rankweb-seo-extras';
 $rankweb_uninst_file = file_exists( __DIR__ . '/rankweb.php' ) ? __DIR__ . '/rankweb.php' : __DIR__ . '/rankweb-seo-extras.php';
 if ( ! rankweb_seo_uninstall_backup( $rankweb_uninst_slug, $rankweb_uninst_file, array_merge( array( 'rankweb_seo_settings' ), $rankweb_seo_options ), array(), array( $GLOBALS['wpdb']->prefix . 'rankweb_link_keywords', $GLOBALS['wpdb']->prefix . 'rankweb_links', $GLOBALS['wpdb']->prefix . 'rankweb_link_audit', $GLOBALS['wpdb']->prefix . 'rankweb_silos', $GLOBALS['wpdb']->prefix . 'rankweb_silo_items', $GLOBALS['wpdb']->prefix . 'rankweb_redirects', $GLOBALS['wpdb']->prefix . 'rankweb_404_log' ) ) ) {
@@ -89,7 +89,7 @@ foreach ( array( 'rankweb_', 'rankweb_faq_', 'rankweb_silo_error_', 'rankweb_lin
 }
 unset( $rankweb_seo_prefix );
 
-// The capability RankWeb added (rankweb-caps.php): taken off every role.
+// The capability RankWeb added (includes/core/caps.php): taken off every role.
 if ( function_exists( 'wp_roles' ) ) {
 	foreach ( wp_roles()->role_objects as $rankweb_seo_role ) {
 		if ( $rankweb_seo_role->has_cap( 'manage_rankweb' ) ) {

@@ -1,4 +1,4 @@
-// Runs assets/editor-sidebar.js against a stubbed `wp` and checks the score engine. Usage: node plugins/rankweb/tests/sidebar-score.test.js
+// Runs assets/admin/editor-sidebar.js against a stubbed `wp` and checks the score engine. Usage: node plugins/rankweb/tests/sidebar-score.test.js
 const fs = require( 'fs' );
 const path = require( 'path' );
 const vm = require( 'vm' );
@@ -16,7 +16,7 @@ const wp = {
 };
 const ctx = { wp, window: { wp, rankwebEditorData: { siteUrl: 'https://example.org' }, location: { origin: 'https://example.org', hostname: 'example.org' } }, URL, console };
 vm.createContext( ctx );
-vm.runInContext( fs.readFileSync( path.join( __dirname, '../assets/editor-sidebar.js' ), 'utf8' ), ctx );
+vm.runInContext( fs.readFileSync( path.join( __dirname, '../assets/admin/editor-sidebar.js' ), 'utf8' ), ctx );
 const score = wp.rankweb.calculateSeoScore;
 
 let pass = 0, fail = 0;

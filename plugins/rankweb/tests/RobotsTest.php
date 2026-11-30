@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for per-item robots (includes/class-rankweb-robots.php). No WordPress.
+ * PHPUnit tests for per-item robots (includes/modules/titles-meta/class-rankweb-robots.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-robots.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-robots.php';
 
 /** Per-item robots. */
 final class RobotsTest extends PHPUnit\Framework\TestCase {

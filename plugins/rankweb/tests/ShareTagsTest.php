@@ -18,7 +18,7 @@ if ( ! function_exists( 'esc_attr' ) ) {
 		return htmlspecialchars( (string) $t, ENT_QUOTES, 'UTF-8' );
 	}
 }
-require_once dirname( __DIR__ ) . '/includes/standalone-head.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/standalone-head.php';
 
 /** Share tag output. */
 final class ShareTagsTest extends PHPUnit\Framework\TestCase {

@@ -19,7 +19,7 @@ if ( ! class_exists( 'PHPUnit\Framework\TestCase' ) && file_exists( __DIR__ . '/
 	require_once __DIR__ . '/phpunit-lite.php';
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-schema.php';
+require_once dirname( __DIR__ ) . '/includes/modules/schema/class-rankweb-schema.php';
 
 // Stubs for testing standalone schema generation.
 if ( ! function_exists( 'is_404' ) ) {

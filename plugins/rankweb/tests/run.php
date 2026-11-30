@@ -1,7 +1,7 @@
 <?php
 /**
  * RankWeb tests that need no WordPress (owner rule: no local WordPress or MySQL), for the settings the new Settings
- * screen edits (includes/settings.php):
+ * screen edits (includes/settings/settings.php):
  *
  * 1. Every field's default, shown as text and read back, is the default again (so a Save with nothing changed stores
  *    nothing: only values that differ from the default are stored).
@@ -110,8 +110,8 @@ if ( ! function_exists( 'wp_specialchars_decode' ) ) {
 		return $s;
 	}
 }
-require dirname( __DIR__ ) . '/includes/standalone-seo.php';
-require dirname( __DIR__ ) . '/includes/settings.php';
+require dirname( __DIR__ ) . '/includes/modules/titles-meta/standalone-seo.php';
+require dirname( __DIR__ ) . '/includes/settings/settings.php';
 
 $fails = 0;
 $count = 0;
@@ -274,8 +274,8 @@ rw_check( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Reset Modules: delete da
 rankweb_seo_settings_reset( 'titles' );
 rw_check( array() === get_option( RANKWEB_SEO_SETTINGS ), 'Reset a field group: its fields back to defaults' );
 
-// Backup before uninstall deletes (includes/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
-require_once dirname( __DIR__ ) . '/includes/uninstall-backup.php';
+// Backup before uninstall deletes (includes/core/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
+require_once dirname( __DIR__ ) . '/includes/core/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
 	rw_check( $ok, $what );
 };

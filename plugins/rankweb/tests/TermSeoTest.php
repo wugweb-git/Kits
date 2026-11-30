@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for term SEO values (includes/class-rankweb-term-seo.php). No WordPress.
+ * PHPUnit tests for term SEO values (includes/modules/titles-meta/class-rankweb-term-seo.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-term-seo.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-term-seo.php';
 
 /** Term SEO. */
 final class TermSeoTest extends PHPUnit\Framework\TestCase {

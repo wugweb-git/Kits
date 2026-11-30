@@ -1,6 +1,6 @@
 <?php
 /**
- * RankWeb's own redirect store (includes/redirect-store.php) against a stand-in wpdb that keeps the two tables in memory
+ * RankWeb's own redirect store (includes/modules/redirects/redirect-store.php) against a stand-in wpdb that keeps the two tables in memory
  * and reads the prepared SQL it is given: installing the tables, adding, changing, deleting and switching rules, the
  * checks that refuse a duplicate, a loop or a host that is not allowed, the lookup a page view makes, hits, the 410 and
  * the redirect answers, the 404 log (path only, 1000 rows at most, purge, off unless set), Rank Math taking over the
@@ -349,7 +349,7 @@ class T_Wpdb {
 
 t_reset();
 $GLOBALS['wpdb'] = new T_Wpdb();
-require_once dirname( __DIR__ ) . '/includes/redirect-store.php';
+require_once dirname( __DIR__ ) . '/includes/modules/redirects/redirect-store.php';
 
 $save = fn( array $in, int $id = 0 ) => rankweb_redirect_native_save( $id, $in );
 $req  = fn( array $p ) => new WP_REST_Request( $p );
@@ -576,7 +576,7 @@ $check( 1 === rankweb_redirect_native_get( $paused[0] )['active'] && 1 === rankw
 
 $check( '/new/?a=1' === rankweb_redirect_relativise( 'https://www.example.org/new/?a=1' ) && '/' === rankweb_redirect_relativise( 'http://example.org' ) && 'https://other.test/x' === rankweb_redirect_relativise( 'https://other.test/x' ) && 'https://example.org.evil.com/x' === rankweb_redirect_relativise( 'https://example.org.evil.com/x' ), 'an address on this site becomes a path; another host (even one that starts with this one) is left alone' );
 
-/* ---------- The plain list on the Redirect tools screen (includes/redirect-list.php) ---------- */
+/* ---------- The plain list on the Redirect tools screen (admin/pages/redirects-page.php) ---------- */
 
 define( 'MINUTE_IN_SECONDS', 60 );
 function sanitize_key( $k ) {
@@ -608,7 +608,7 @@ function add_query_arg( $args, $url = '' ) {
 function admin_url( $p = '' ) {
 	return 'https://example.org/wp-admin/' . $p;
 }
-require_once dirname( __DIR__ ) . '/includes/redirect-list.php';
+require_once dirname( __DIR__ ) . '/admin/pages/redirects-page.php';
 
 // The store, emptied and refilled with what the screen must show: nothing in it may be dropped or rewritten by the list.
 $GLOBALS['t']['red'] = array();

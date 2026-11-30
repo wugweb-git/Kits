@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the page-speed helpers (includes/class-rankweb-speed.php). No WordPress.
+ * PHPUnit tests for the page-speed helpers (includes/modules/speed/class-rankweb-speed.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-speed.php';
+require_once dirname( __DIR__ ) . '/includes/modules/speed/class-rankweb-speed.php';
 
 /** Speed rules. */
 final class SpeedTest extends PHPUnit\Framework\TestCase {

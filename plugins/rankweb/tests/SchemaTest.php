@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for custom JSON-LD parsing and the small builders (includes/class-rankweb-schema.php). No WordPress.
+ * PHPUnit tests for custom JSON-LD parsing and the small builders (includes/modules/schema/class-rankweb-schema.php). No WordPress.
  * dataset_template() is left out: it uses wp_json_encode and is a fixed string.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/SchemaTest.php
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // the class is pure PHP; the constant only satisfies the direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-schema.php';
+require_once dirname( __DIR__ ) . '/includes/modules/schema/class-rankweb-schema.php';
 
 /** Custom JSON-LD parsing and builders. */
 final class SchemaTest extends PHPUnit\Framework\TestCase {

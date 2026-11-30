@@ -1,7 +1,7 @@
 <?php
 /**
  * RankWeb → Redirect tools on the shell: CSV import, the 404 log and the .htaccess write as functions that return a
- * report (includes/redirect-tools.php), their REST routes, and each route's permission. The real file is loaded;
+ * report (includes/modules/redirects/redirect-tools.php), their REST routes, and each route's permission. The real file is loaded;
  * WordPress, Rank Math and the database are stubbed. The .htaccess file itself is not written here (that needs
  * WP_Filesystem); what is tested is that the server refuses without the confirm flag and reaches the writer with it.
  *
@@ -99,7 +99,7 @@ if ( ! function_exists( 'rankweb_rank_math_redirect' ) ) {
 	}
 }
 
-require_once dirname( __DIR__ ) . '/includes/redirect-tools.php';
+require_once dirname( __DIR__ ) . '/includes/modules/redirects/redirect-tools.php';
 
 /** The Redirect tools screen's functions and routes. */
 final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
@@ -343,7 +343,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 
 	public function testTheListScreenIsForAdministratorsOnly(): void {
 		$GLOBALS['rw_rm_on'] = false;
-		$src                 = (string) file_get_contents( dirname( __DIR__ ) . '/includes/redirect-list.php' );
+		$src                 = (string) file_get_contents( dirname( __DIR__ ) . '/admin/pages/redirects-page.php' );
 		$this->assertTrue( false !== strpos( $src, "check_admin_referer( 'rankweb_redirect_list' )" ) );
 		$this->assertTrue( false !== strpos( $src, "current_user_can( 'manage_options' )" ) );
 		$this->assertTrue( false !== strpos( $src, 'wp_safe_redirect' ) );

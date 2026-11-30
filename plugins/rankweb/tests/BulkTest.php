@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the CSV format and find-and-replace (includes/class-rankweb-bulk.php). No WordPress.
+ * PHPUnit tests for the CSV format and find-and-replace (includes/modules/bulk/class-rankweb-bulk.php). No WordPress.
  *
  * With PHPUnit:    phpunit plugins/rankweb/tests/BulkTest.php
  * Without PHPUnit: php plugins/rankweb/tests/phpunit-lite.php (the Deploy check runs this)
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // pure PHP; the constant only satisfies the direct-access guard
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-bulk.php';
+require_once dirname( __DIR__ ) . '/includes/modules/bulk/class-rankweb-bulk.php';
 
 /** CSV and find-and-replace. */
 final class BulkTest extends PHPUnit\Framework\TestCase {

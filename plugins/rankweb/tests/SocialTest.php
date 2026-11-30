@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for social and feed helpers (includes/class-rankweb-social.php). No WordPress.
+ * PHPUnit tests for social and feed helpers (includes/modules/titles-meta/class-rankweb-social.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-social.php';
+require_once dirname( __DIR__ ) . '/includes/modules/titles-meta/class-rankweb-social.php';
 
 /** Social helpers. */
 final class SocialTest extends PHPUnit\Framework\TestCase {

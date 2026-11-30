@@ -1,6 +1,6 @@
 <?php
 /**
- * PHPUnit tests for the image sitemap (includes/class-rankweb-image-sitemap.php). No WordPress.
+ * PHPUnit tests for the image sitemap (includes/modules/sitemap/class-rankweb-image-sitemap.php). No WordPress.
  *
  * @package rankweb
  */
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
 
-require_once dirname( __DIR__ ) . '/includes/class-rankweb-image-sitemap.php';
+require_once dirname( __DIR__ ) . '/includes/modules/sitemap/class-rankweb-image-sitemap.php';
 
 /** The image sitemap. */
 final class ImageSitemapTest extends PHPUnit\Framework\TestCase {
