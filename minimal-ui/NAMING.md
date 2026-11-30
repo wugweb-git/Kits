@@ -54,7 +54,7 @@ Rules:
 | a section | `{slug}_section_{tab}_{section}()` |
 | a widget | `{slug}_widget_{widget}()` |
 | a table class | `{Slug}_{Tab}_Table` |
-| a component | `{slug}_ui_{component}()` (keep existing component names where they already say this) |
+| a component | `{slug}_{component}()`, as all six already do (`insightweb_btn()`, `rankweb_pill()`) |
 | logic | `{slug}_{area}_{thing}()` |
 
 Legacy short prefixes inside one plugin (`insightweb_si_`) go where the function draws a page or section.
