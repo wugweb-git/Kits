@@ -100,6 +100,63 @@ function insightweb_si_import_decode( string $raw ): string {
 }
 
 /**
+ * Read one uploaded text file: the checks the Import and Links uploads share. The file is only read as text and
+ * deleted at once; content sniffing is skipped because Keyword Planner's UTF-16 and Excel's Windows-1252 exports are
+ * often detected as binary and refused, so the extension is the check.
+ *
+ * @param string   $field Form field name in $_FILES.
+ * @param string[] $exts  Extensions accepted (lower case).
+ * @param int      $max   Largest size in bytes.
+ * @return array{text: string, name: string}|WP_Error Empty text and name when no file was sent. Error codes: size_server,
+ *                                                    missing, ext (data: the extension), size, upload.
+ */
+function insightweb_si_upload_read( string $field, array $exts, int $max ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- each caller checks its nonce first.
+	if ( empty( $_FILES[ $field ]['name'] ) ) {
+		return array(
+			'text' => '',
+			'name' => '',
+		);
+	}
+	$err = isset( $_FILES[ $field ]['error'] ) ? (int) $_FILES[ $field ]['error'] : 0;
+	if ( UPLOAD_ERR_INI_SIZE === $err || UPLOAD_ERR_FORM_SIZE === $err ) {
+		/* translators: 1: upload limit, 2: post limit. */
+		return new WP_Error( 'size_server', sprintf( __( 'The file is larger than the server allows. The server accepts files up to %1$s (upload_max_filesize) in requests up to %2$s (post_max_size). Paste the rows instead, or send a smaller file.', 'insightweb' ), (string) ini_get( 'upload_max_filesize' ), (string) ini_get( 'post_max_size' ) ) );
+	}
+	if ( UPLOAD_ERR_OK !== $err ) {
+		return new WP_Error( 'missing', __( 'The file did not arrive (the upload stopped or the server has no space for it). Try again, or paste the rows.', 'insightweb' ) );
+	}
+	$name = sanitize_file_name( wp_unslash( $_FILES[ $field ]['name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised here.
+	$ext  = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
+	if ( ! in_array( $ext, $exts, true ) ) {
+		/* translators: %s: the file types accepted, such as .csv, .tsv. */
+		return new WP_Error( 'ext', sprintf( __( 'Choose a %s file, or paste the rows.', 'insightweb' ), '.' . implode( ', .', $exts ) ), $ext );
+	}
+	if ( isset( $_FILES[ $field ]['size'] ) && absint( $_FILES[ $field ]['size'] ) > $max ) {
+		/* translators: %s: size limit, such as 2 MB. */
+		return new WP_Error( 'size', sprintf( __( 'The file is larger than %s. Split it, or send the columns you need.', 'insightweb' ), size_format( $max ) ) );
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	$up = wp_handle_upload(
+		$_FILES[ $field ], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- core upload handling checks it.
+		array(
+			'test_form' => false,
+			'test_type' => false,
+		)
+	);
+	// phpcs:enable WordPress.Security.NonceVerification.Missing
+	if ( ! empty( $up['error'] ) ) {
+		return new WP_Error( 'upload', (string) $up['error'] );
+	}
+	$text = (string) file_get_contents( $up['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the uploaded file, read once.
+	wp_delete_file( $up['file'] );
+	return array(
+		'text' => $text,
+		'name' => $name,
+	);
+}
+
+/**
  * Rows of cells from delimited text. Quoted cells may hold the delimiter, doubled quotes and line breaks.
  *
  * @param string $text  UTF-8 text.

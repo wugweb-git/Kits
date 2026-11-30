@@ -448,6 +448,45 @@ function insightweb_si_rising_obs_target( string $source, string $metric ): ?arr
 }
 
 /**
+ * Store one figure from a Rising source: the one write path for worker runs and pasted Trends figures.
+ *
+ * @param string $source Rising source key.
+ * @param array  $o      term, metric, period (day or 12m), d, value, txt.
+ * @param array  $map    insightweb_si_kw_map().
+ * @return bool Stored.
+ */
+function insightweb_si_rising_obs_one( string $source, array $o, array $map ): bool {
+	if ( ! is_scalar( $o['metric'] ?? '' ) || ! is_scalar( $o['d'] ?? '' ) || ! is_scalar( $o['term'] ?? '' ) || ! is_scalar( $o['txt'] ?? '' ) ) {
+		return false;
+	}
+	$target = insightweb_si_rising_obs_target( $source, sanitize_key( (string) ( $o['metric'] ?? '' ) ) );
+	$d      = insightweb_si_rising_date( (string) ( $o['d'] ?? '' ) );
+	$period = in_array( $o['period'] ?? '', array( 'day', '12m' ), true ) ? (string) $o['period'] : '';
+	$term   = trim( sanitize_text_field( (string) ( $o['term'] ?? '' ) ) );
+	$norm   = insightweb_si_norm( $term );
+	if ( ! $target || ! $d || ! $period || '' === $norm || ! isset( $o['value'] ) || ! is_numeric( $o['value'] ) ) {
+		return false;
+	}
+	$kw_id = (int) ( $map[ $norm ] ?? 0 );
+	if ( $target[2] && ! $kw_id ) {
+		return false; // Trends T only means something on a keyword record.
+	}
+	$page = $target[2] ? '' : '#' . $source . ':' . $norm;
+	return insightweb_si_obs_put(
+		$kw_id,
+		$page,
+		$target[0],
+		$target[1],
+		$period,
+		$d,
+		array(
+			'value' => (float) $o['value'],
+			'txt'   => $target[2] ? sanitize_text_field( (string) ( $o['txt'] ?? '' ) ) : $term,
+		)
+	);
+}
+
+/**
  * Store one source's results from the worker.
  *
  * @param array $body Decoded POST body: source, rising[], obs[], info, error, dry_run.
@@ -507,37 +546,7 @@ function insightweb_si_rising_receive( array $body ): array {
 	}
 	$map = insightweb_si_kw_map();
 	foreach ( $obs as $o ) {
-		if ( ! is_scalar( $o['metric'] ?? '' ) || ! is_scalar( $o['d'] ?? '' ) || ! is_scalar( $o['term'] ?? '' ) || ! is_scalar( $o['txt'] ?? '' ) ) {
-			++$out['skipped'];
-			continue;
-		}
-		$target = insightweb_si_rising_obs_target( $source, sanitize_key( (string) ( $o['metric'] ?? '' ) ) );
-		$d      = insightweb_si_rising_date( (string) ( $o['d'] ?? '' ) );
-		$period = in_array( $o['period'] ?? '', array( 'day', '12m' ), true ) ? (string) $o['period'] : '';
-		$term   = trim( sanitize_text_field( (string) ( $o['term'] ?? '' ) ) );
-		$norm   = insightweb_si_norm( $term );
-		if ( ! $target || ! $d || ! $period || '' === $norm || ! isset( $o['value'] ) || ! is_numeric( $o['value'] ) ) {
-			++$out['skipped'];
-			continue;
-		}
-		$kw_id = (int) ( $map[ $norm ] ?? 0 );
-		if ( $target[2] && ! $kw_id ) {
-			++$out['skipped']; // Trends T only means something on a keyword record.
-			continue;
-		}
-		$page            = $target[2] ? '' : '#' . $source . ':' . $norm;
-		$ok              = insightweb_si_obs_put(
-			$kw_id,
-			$page,
-			$target[0],
-			$target[1],
-			$period,
-			$d,
-			array(
-				'value' => (float) $o['value'],
-				'txt'   => $target[2] ? sanitize_text_field( (string) ( $o['txt'] ?? '' ) ) : $term,
-			)
-		);
+		$ok              = insightweb_si_rising_obs_one( $source, $o, $map );
 		$out['figures'] += $ok ? 1 : 0;
 		$out['skipped'] += $ok ? 0 : 1;
 	}
@@ -913,7 +922,7 @@ add_action(
 			$day  = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && $day <= $today ? $day : $today;
 			$done = 0;
 			$skip = 0;
-			$raw  = isset( $_POST['lines'] ) ? sanitize_textarea_field( wp_unslash( $_POST['lines'] ) ) : '';
+			$raw  = isset( $_POST['lines'] ) ? sanitize_textarea_field( insightweb_si_import_decode( (string) wp_unslash( $_POST['lines'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded, then sanitized.
 			$rows = insightweb_si_rising_paste_link_lines( $raw );
 			$skip = max( 0, count( array_filter( preg_split( '/\R/u', $raw ), fn( $l ) => '' !== trim( $l ) ) ) - count( $rows ) );
 			foreach ( $rows as list( $term, $url ) ) {
@@ -944,7 +953,8 @@ add_action(
 			exit;
 		}
 		$kind  = 'interest' === $kind ? 'interest' : 'related';
-		$lines = insightweb_si_rising_paste_lines( isset( $_POST['lines'] ) ? sanitize_textarea_field( wp_unslash( $_POST['lines'] ) ) : '' );
+		$anchor = function_exists( 'insightweb_si_serpapi_interest_terms' ) ? (string) insightweb_si_serpapi_interest_terms( insightweb_si_rising_lists() )[0] : ''; // the label the SerpApi and Bright Data runs write
+		$lines = insightweb_si_rising_paste_lines( isset( $_POST['lines'] ) ? sanitize_textarea_field( insightweb_si_import_decode( (string) wp_unslash( $_POST['lines'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded, then sanitized.
 		$map   = insightweb_si_kw_map();
 		$done  = 0;
 		$skip  = 0;
@@ -956,17 +966,18 @@ add_action(
 					++$skip;
 					continue;
 				}
-				$ok = insightweb_si_obs_put(
-					$id,
-					'',
-					'trends',
-					'index',
-					'12m',
-					substr( $today, 0, 8 ) . '01',
+				$ok = insightweb_si_rising_obs_one(
+					'trends_interest',
 					array(
-						'value' => (float) $v,
-						'txt'   => 'anchor topic = 100 (pasted)',
-					)
+						'term'   => $term,
+						'metric' => 'index',
+						'period' => '12m',
+						'd'      => substr( $today, 0, 8 ) . '01',
+						'value'  => (float) $v,
+						/* translators: %s: the anchor topic. */
+						'txt'    => sprintf( __( 'anchor topic = 100 (%s, pasted)', 'insightweb' ), $anchor ),
+					),
+					$map
 				);
 			} else {
 				$breakout = false !== stripos( $fig, 'breakout' );

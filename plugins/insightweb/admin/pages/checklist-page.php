@@ -289,7 +289,7 @@ function insightweb_si_checklist_handle(): void {
 		$list = array_values( array_diff( $list, $ids ) );
 		$msg  = 'removed';
 	} elseif ( 'add' === $action ) {
-		$lines = preg_split( '/[\r\n]+/', isset( $_POST['keywords'] ) ? sanitize_textarea_field( wp_unslash( $_POST['keywords'] ) ) : '' );
+		$lines = preg_split( '/[\r\n]+/', isset( $_POST['keywords'] ) ? sanitize_textarea_field( insightweb_si_import_decode( (string) wp_unslash( $_POST['keywords'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded, then sanitized.
 		$list  = insightweb_si_checklist_merge( $list, (array) $lines ); // The same step the Import screen's keyword list takes.
 		$msg   = 'added';
 	} elseif ( 'rebuild' === $action ) {

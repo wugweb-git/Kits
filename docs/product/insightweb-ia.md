@@ -58,10 +58,6 @@ Strictly tabular parsers and writers are about 25 of them; the rest are helpers,
 
 ### Known duplication, to tidy later
 
-- Rising pastes and the Check list textarea use their own line parsers and skip the decode step, so UTF-16 and BOM input is not handled there.
-- Trends figures are written by two paths with different dates and labels; a re-paste can leave two figures for one keyword.
-- OpenSEO positions are validated differently in `openseo-positions.php` and `insightweb_integration_ingest`.
-- Two upload handlers repeat the same checks (Import and Links).
 - Two JSON-to-rows readers (`import_json_as_csv` and the REST reader).
 
 ## Rules that hold on every screen

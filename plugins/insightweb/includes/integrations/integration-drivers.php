@@ -89,6 +89,27 @@ function insightweb_integration_state_line( string $kind ): string {
 }
 
 /**
+ * The one check for a stored position, used by driver rows and the OpenSEO import: a number above 0 or a short text
+ * such as ">100", and a day that reads as a date. A number at or below 0, an empty cell or an unreadable day is refused.
+ *
+ * @param mixed  $pos Position cell or value.
+ * @param string $day Day as given (any date text strtotime() reads).
+ * @return array{value: ?float, txt: string, d: string}|null Null when refused; value is null for a text position.
+ */
+function insightweb_position_check( $pos, string $day ): ?array {
+	$txt = is_scalar( $pos ) ? trim( (string) $pos ) : '';
+	$ts  = '' !== trim( $day ) ? strtotime( trim( $day ) ) : false;
+	if ( '' === $txt || ! $ts || ( is_numeric( $txt ) && (float) $txt <= 0 ) ) {
+		return null;
+	}
+	return array(
+		'value' => is_numeric( $txt ) ? (float) $txt : null,
+		'txt'   => mb_substr( $txt, 0, 16 ),
+		'd'     => gmdate( 'Y-m-d', $ts ),
+	);
+}
+
+/**
  * Write driver rows into the tables. Positions go to the kind's source as month rows, as the OpenSEO import does, and only
  * for keywords we already have; when the kind provides keywords and $create is true, unknown keywords are added first.
  *
@@ -118,13 +139,13 @@ function insightweb_integration_ingest( array $rows, string $src, bool $create =
 		$label = is_array( $r ) ? trim( (string) ( $r['keyword'] ?? '' ) ) : '';
 		$norm  = function_exists( 'insightweb_si_norm' ) ? insightweb_si_norm( $label ) : strtolower( $label );
 		$id    = (int) ( $map[ $norm ] ?? 0 );
-		$pos   = is_array( $r ) && isset( $r['position'] ) && is_numeric( $r['position'] ) ? (float) $r['position'] : null;
-		$day   = is_array( $r ) && ! empty( $r['date'] ) ? gmdate( 'Y-m-d', (int) strtotime( (string) $r['date'] ) ) : $today;
-		if ( ! $id || null === $pos || $pos <= 0 ) {
+		$chk   = is_array( $r ) ? insightweb_position_check( $r['position'] ?? '', ! empty( $r['date'] ) ? (string) $r['date'] : $today ) : null;
+		if ( ! $id || null === $chk || null === $chk['value'] ) { // a driver row needs a number
 			++$out['skipped'];
 			continue;
 		}
-		$ok = (bool) $put( $id, (string) ( $r['page'] ?? '' ), $src, 'position', 'month', $day, array( 'value' => $pos, 'txt' => (string) $pos ) );
+		$day = $chk['d'];
+		$ok  = (bool) $put( $id, (string) ( $r['page'] ?? '' ), $src, 'position', 'month', $day, array( 'value' => $chk['value'], 'txt' => $chk['txt'] ) );
 		if ( isset( $r['clicks'] ) && is_numeric( $r['clicks'] ) ) {
 			$ok = (bool) $put( $id, (string) ( $r['page'] ?? '' ), $src, 'clicks', 'month', $day, array( 'value' => (float) $r['clicks'] ) ) && $ok;
 		}

@@ -34,7 +34,7 @@ Pushed on main and kits-suite. Deployed to test.wugweb.com over SSH; the screens
   - Nothing has been looked at on tablet (768px) or phone (375px): tab bar, Connections rows with the key field, filter bar, tables, Settings tabs.
   - The one Apply (bulk action together with filters), the Schedule labels and the Score bar were not exercised by clicking.
 - Integrations, 1 Dec 2026 (test.wugweb.com): readers are set and run live for Cloro, OpenSERP (asks again on a partial page), Scrapingdog, Treg (Litescrape, then Crawl4AI, then DataForSEO), OpenSEO; Brandfetch and Context.dev fetch icons; Site Kit reads Search Console, GA4 and PageSpeed. Waiting on keys from the owner: OpenRush (saved key refused, 401), Bing Webmaster (refused, NotAuthorized), Supermetrics and Amplitude (adapters not built until keys exist). The AI adapter has never run with a real provider.
-- Pending, tidy: Rising pastes and the Check list textarea skip the file-decoding step; Trends figures are written by two paths; OpenSEO positions are checked in two places; two upload handlers repeat the same checks.
+- Done 1 Dec 2026, tidy: Rising pastes and the Check list textarea go through insightweb_si_import_decode(); Trends figures have one write path (insightweb_si_rising_obs_one); OpenSEO positions have one check (insightweb_position_check); both uploads use insightweb_si_upload_read().
 - The "retry is manual" line further down is out of date: the boxes retry by themselves now.
 
 ## Status, 29 Nov 2026 (late): shared UI, staging

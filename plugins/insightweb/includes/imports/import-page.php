@@ -481,40 +481,17 @@ add_action(
 		$pending = get_transient( 'insightweb_import_pending_' . get_current_user_id() );
 		$raw     = isset( $_POST['paste'] ) ? (string) wp_unslash( $_POST['paste'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed as a table; each value is sanitised where it is read.
 		$name    = '';
-		if ( ! empty( $_FILES['file']['name'] ) ) {
-			$err = isset( $_FILES['file']['error'] ) ? (int) $_FILES['file']['error'] : 0;
-			if ( UPLOAD_ERR_INI_SIZE === $err || UPLOAD_ERR_FORM_SIZE === $err ) {
-				insightweb_si_import_fail( __( 'The file is larger than the server allows.', 'insightweb' ) . ' ' . insightweb_si_import_limit_text() );
-			}
-			if ( UPLOAD_ERR_OK !== $err ) {
-				insightweb_si_import_fail( __( 'The file did not arrive (the upload stopped or the server has no space for it). Try again, or paste the rows.', 'insightweb' ) );
-			}
-			$name = sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised here.
-			$ext  = strtolower( pathinfo( $name, PATHINFO_EXTENSION ) );
-			if ( 'pdf' === $ext ) {
-				insightweb_si_import_fail( __( 'A PDF is read in your browser, not on the server, and the browser could not read this one (JavaScript is off, or the PDF is a scan with no text). Export a CSV from the tool, or paste the rows.', 'insightweb' ) );
-			}
-			if ( ! in_array( $ext, array( 'csv', 'tsv', 'txt', 'json', 'text' ), true ) ) {
-				insightweb_si_import_fail( __( 'Choose a .csv, .tsv, .txt, .json or .pdf file, or paste the rows.', 'insightweb' ) );
-			}
-			if ( isset( $_FILES['file']['size'] ) && absint( $_FILES['file']['size'] ) > INSIGHTWEB_SI_IMPORT_MAX_BYTES ) {
-				insightweb_si_import_fail( __( 'The file is larger than 2 MB. Split it, or send the columns you need.', 'insightweb' ) );
-			}
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			// The extension is checked above; content sniffing is skipped because Keyword Planner's UTF-16 and Excel's
-			// Windows-1252 exports are often detected as binary and refused. The file is only read as text and deleted at once.
-			$up = wp_handle_upload(
-				$_FILES['file'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- core upload handling checks it.
-				array(
-					'test_form' => false,
-					'test_type' => false,
-				)
+		$file = insightweb_si_upload_read( 'file', array( 'csv', 'tsv', 'txt', 'json', 'text' ), INSIGHTWEB_SI_IMPORT_MAX_BYTES ); // The checks the Links upload makes too (imports.php).
+		if ( is_wp_error( $file ) ) {
+			insightweb_si_import_fail(
+				'ext' === $file->get_error_code() && 'pdf' === $file->get_error_data()
+					? __( 'A PDF is read in your browser, not on the server, and the browser could not read this one (JavaScript is off, or the PDF is a scan with no text). Export a CSV from the tool, or paste the rows.', 'insightweb' )
+					: ( 'ext' === $file->get_error_code() ? __( 'Choose a .csv, .tsv, .txt, .json or .pdf file, or paste the rows.', 'insightweb' ) : $file->get_error_message() )
 			);
-			if ( ! empty( $up['error'] ) ) {
-				insightweb_si_import_fail( (string) $up['error'] );
-			}
-			$raw = (string) file_get_contents( $up['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the uploaded file.
-			wp_delete_file( $up['file'] );
+		}
+		if ( '' !== $file['name'] ) {
+			$raw  = $file['text'];
+			$name = $file['name'];
 		}
 		$raw = insightweb_si_import_decode( $raw ); // UTF-8 from here on: UTF-16 or Windows-1252 bytes cannot be stored as text for the preview.
 		if ( '' === trim( $raw ) && is_array( $pending ) && ! empty( $pending['raw'] ) ) { // "Read it as this instead": the same text again.

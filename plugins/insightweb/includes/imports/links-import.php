@@ -319,38 +319,12 @@ add_action(
 		$day     = isset( $_POST['day'] ) ? sanitize_text_field( wp_unslash( $_POST['day'] ) ) : '';
 		$day     = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && checkdate( (int) substr( $day, 5, 2 ), (int) substr( $day, 8, 2 ), (int) substr( $day, 0, 4 ) ) && $day <= $today ? $day : $today;
 		$raw     = isset( $_POST['paste'] ) ? (string) wp_unslash( $_POST['paste'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed as CSV; every value is validated and sanitised in insightweb_si_links_import_parse().
-		if ( ! empty( $_FILES['file']['name'] ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			$err  = isset( $_FILES['file']['error'] ) ? (int) $_FILES['file']['error'] : 0;
-			$size = isset( $_FILES['file']['size'] ) ? absint( $_FILES['file']['size'] ) : 0;
-			if ( UPLOAD_ERR_INI_SIZE === $err || UPLOAD_ERR_FORM_SIZE === $err ) {
-				/* translators: 1: upload limit, 2: post limit. */
-				$fail( sprintf( __( 'The file is larger than the server allows (upload_max_filesize %1$s, post_max_size %2$s). Paste the rows instead, or send a smaller file.', 'insightweb' ), (string) ini_get( 'upload_max_filesize' ), (string) ini_get( 'post_max_size' ) ) );
-			}
-			if ( UPLOAD_ERR_OK !== $err ) {
-				$fail( __( 'The file did not arrive. Try again, or paste the rows.', 'insightweb' ) );
-			}
-			if ( $size > INSIGHTWEB_SI_LINK_MAX_BYTES ) {
-				$fail( __( 'The file is larger than 2 MB.', 'insightweb' ) );
-			}
-			$ext = strtolower( pathinfo( sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ), PATHINFO_EXTENSION ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised here.
-			if ( ! in_array( $ext, array( 'csv', 'tsv', 'txt', 'json' ), true ) ) {
-				$fail( __( 'Choose a .csv, .tsv, .txt or .json file, or paste the rows.', 'insightweb' ) );
-			}
-			// The extension is checked above; content sniffing is skipped because UTF-16 and Windows-1252 exports are often
-			// detected as binary and refused. The file is only read as text and deleted at once.
-			$up = wp_handle_upload(
-				$_FILES['file'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- core upload handling checks it.
-				array(
-					'test_form' => false,
-					'test_type' => false,
-				)
-			);
-			if ( ! empty( $up['error'] ) ) {
-				$fail( (string) $up['error'] );
-			}
-			$raw = (string) file_get_contents( $up['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the uploaded file, read once.
-			wp_delete_file( $up['file'] );
+		$file = insightweb_si_upload_read( 'file', array( 'csv', 'tsv', 'txt', 'json' ), INSIGHTWEB_SI_LINK_MAX_BYTES ); // The checks the Import upload makes too (imports.php).
+		if ( is_wp_error( $file ) ) {
+			$fail( $file->get_error_message() );
+		}
+		if ( '' !== $file['name'] ) {
+			$raw = $file['text'];
 		}
 		if ( '' === trim( $raw ) ) {
 			$fail( __( 'Nothing to import: choose a file or paste the rows.', 'insightweb' ) );
