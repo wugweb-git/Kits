@@ -125,9 +125,7 @@ body.pw-ui .tablenav.top .tablenav-pages { margin-left: auto; }
 body.pw-ui .wp-list-table { min-width: 0; max-width: 100%; }
 body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 12rem; }
 body.pw-ui table.widefat td { overflow-wrap: anywhere; }
-body.pw-ui .insightweb-table-wrap .wp-list-table th:last-child, body.pw-ui .insightweb-table-wrap .wp-list-table td:last-child { position: sticky; right: 0; background: var(--insightweb-surface); box-shadow: calc(-1 * var(--insightweb-bw)) 0 0 var(--insightweb-border-soft); }
-body.pw-ui .insightweb-table-wrap .wp-list-table thead th:last-child { background: var(--insightweb-surface-soft); }
-body.pw-ui .insightweb-table-wrap .wp-list-table tbody tr:hover td:last-child { background: var(--insightweb-surface-hover); }
+/* Do not pin an arbitrary final data column; table content scrolls as one unit. */
 /* The Priorities box: six counts in one row (three, then two, on narrower screens). */
 .insightweb-prio-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--insightweb-gap); margin: 0; padding: 0; list-style: none; }
 .insightweb-prio-list li { margin: 0; padding: var(--insightweb-space-2); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-1); background: var(--insightweb-surface-soft); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
