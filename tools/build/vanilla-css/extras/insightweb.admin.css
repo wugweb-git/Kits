@@ -105,12 +105,12 @@ body.pw-ui .tablenav.top { display: flex; flex-wrap: wrap; align-items: center; 
 body.pw-ui .tablenav.top .insightweb-toolbar { display: contents; }
 body.pw-ui .tablenav.top .search-box { position: relative; display: inline-flex; align-items: center; gap: var(--insightweb-gap-tight); margin: 0; float: none; }
 body.pw-ui .tablenav.top .search-box input[type="search"] { box-sizing: border-box; width: 2.5rem; padding-inline: 0; cursor: pointer; color: transparent; transition: width .15s ease; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 1.1rem no-repeat; }
-body.pw-ui .tablenav.top .search-box:focus-within input[type="search"], body.pw-ui .tablenav.top .search-box input[type="search"]:not(:placeholder-shown) { width: 12rem; max-width: 100%; padding-inline: 2.1rem var(--insightweb-space-2); cursor: text; color: var(--insightweb-text); background-position: .6rem center; }
+body.pw-ui .tablenav.top .search-box:focus-within input[type="search"], body.pw-ui .tablenav.top .search-box input[type="search"]:not(:placeholder-shown) { width: 12rem; max-width: 100%; padding-inline: var(--insightweb-space-6) var(--insightweb-space-2); cursor: text; color: var(--insightweb-text); background-position: .6rem center; }
 body.pw-ui .tablenav.top .search-box input[type="submit"] { display: none; } /* Enter searches */
 body.pw-ui .tablenav.top .insightweb-filters { position: relative; flex: 0 0 auto; }
 body.pw-ui .insightweb-filters__box > summary { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); list-style: none; cursor: pointer; }
 body.pw-ui .insightweb-filters__box > summary::-webkit-details-marker { display: none; }
-body.pw-ui .insightweb-filters__n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: var(--insightweb-radius-full); background: var(--insightweb-text); color: var(--insightweb-surface); font: var(--insightweb-text-meta); }
+body.pw-ui .insightweb-filters__n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 var(--insightweb-space-1); border-radius: var(--insightweb-radius-full); background: var(--insightweb-text); color: var(--insightweb-surface); font: var(--insightweb-text-meta); }
 body.pw-ui .insightweb-filters__panel { position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; display: flex; flex-wrap: nowrap; gap: var(--insightweb-gap-tight); width: max-content; max-width: 90vw; padding: var(--insightweb-gap); background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); box-shadow: var(--insightweb-shadow-overlay); }
 body.pw-ui .insightweb-filters__panel select { flex: 0 0 10rem; width: 10rem; max-width: none; min-width: 0; }
 /* One Apply per bar: where the bar has filters, the bulk action's own Apply is hidden (this one submits both). */
@@ -125,7 +125,7 @@ body.pw-ui .tablenav.top .tablenav-pages { margin-left: auto; }
 body.pw-ui .wp-list-table { min-width: 0; max-width: 100%; }
 body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 12rem; }
 body.pw-ui table.widefat td { overflow-wrap: anywhere; }
-body.pw-ui .insightweb-table-wrap .wp-list-table th:last-child, body.pw-ui .insightweb-table-wrap .wp-list-table td:last-child { position: sticky; right: 0; background: var(--insightweb-surface); box-shadow: -1px 0 0 var(--insightweb-border-soft); }
+body.pw-ui .insightweb-table-wrap .wp-list-table th:last-child, body.pw-ui .insightweb-table-wrap .wp-list-table td:last-child { position: sticky; right: 0; background: var(--insightweb-surface); box-shadow: calc(-1 * var(--insightweb-bw)) 0 0 var(--insightweb-border-soft); }
 body.pw-ui .insightweb-table-wrap .wp-list-table thead th:last-child { background: var(--insightweb-surface-soft); }
 body.pw-ui .insightweb-table-wrap .wp-list-table tbody tr:hover td:last-child { background: var(--insightweb-surface-hover); }
 /* The Priorities box: six counts in one row (three, then two, on narrower screens). */
@@ -159,13 +159,13 @@ body.pw-ui .insightweb-keyrow { display: flex; flex-wrap: wrap; align-items: cen
 body.pw-ui .insightweb-keyrow .description { flex: 1 0 100%; margin: 0; }
 
 /* The Key / Read automatically fold inside a row: one clean line, no stray marker. */
-body.pw-ui .insightweb-row__keys > summary { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); list-style: none; cursor: pointer; font-weight: 600; }
+body.pw-ui .insightweb-row__keys > summary { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); list-style: none; cursor: pointer; font-weight: var(--insightweb-fw-semibold); }
 body.pw-ui .insightweb-row__keys > summary::-webkit-details-marker { display: none; }
-body.pw-ui .insightweb-row__keys > summary::before { content: "+"; font-weight: 700; }
+body.pw-ui .insightweb-row__keys > summary::before { content: "+"; font-weight: var(--insightweb-fw-bold); }
 body.pw-ui .insightweb-row__keys[open] > summary::before { content: "\2212"; }
 
 /* Keyword score: the number with a small bar, coloured by band (worth acting on / some potential / low). */
-body.pw-ui .insightweb-score { display: inline-flex; flex-direction: column; gap: .2rem; min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+body.pw-ui .insightweb-score { display: inline-flex; flex-direction: column; gap: var(--insightweb-space-half); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
 body.pw-ui .insightweb-score__bar { display: block; width: 100%; height: .35rem; border-radius: var(--insightweb-radius-full); background: var(--insightweb-bar-track); overflow: hidden; }
 body.pw-ui .insightweb-score__bar > span { display: block; height: 100%; border-radius: inherit; background: var(--insightweb-text-muted); }
 body.pw-ui .insightweb-score--hi .insightweb-score__bar > span { background: var(--insightweb-success-icon); }
@@ -175,10 +175,10 @@ body.pw-ui .insightweb-score--mid .insightweb-score__bar > span { background: va
 body.pw-ui .insightweb-row__keys { grid-column: 1 / -1; flex: 1 0 100%; display: block; width: 100%; margin: 0; padding: 0 0 var(--insightweb-gap) 0; }
 body.pw-ui .insightweb-row__keys form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); }
 body.pw-ui .insightweb-row__keys .insightweb-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); margin: 0; }
-body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { font-weight: 600; white-space: nowrap; }
+body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { font-weight: var(--insightweb-fw-semibold); white-space: nowrap; }
 body.pw-ui .insightweb-row__keys .insightweb-key-input { min-width: 16rem; }
 body.pw-ui .insightweb-row__keys .insightweb-actions { margin: 0; }
-body.pw-ui .insightweb-row__keys > .insightweb-subhead { font-weight: 600; margin: 0 0 var(--insightweb-gap); }
+body.pw-ui .insightweb-row__keys > .insightweb-subhead { font-weight: var(--insightweb-fw-semibold); margin: 0 0 var(--insightweb-gap); }
 
 /* The key sits in the service's own row, under its description. */
 body.pw-ui .insightweb-row__main > .insightweb-row__keys { grid-column: auto; flex: 0 0 auto; margin: var(--insightweb-gap) 0 0; padding: 0; }
@@ -188,7 +188,7 @@ body.pw-ui .insightweb-row__main .insightweb-row__keys .insightweb-actions { dis
 body.pw-ui .insightweb-skill { margin: 0 0 var(--insightweb-gap); padding: var(--insightweb-gap) var(--insightweb-space-4); }
 body.pw-ui .insightweb-skill h3 { margin: 0 0 var(--insightweb-gap-tight); font: var(--insightweb-text-subheading); }
 body.pw-ui .insightweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--insightweb-gap-tight) var(--insightweb-gap); margin: 0; }
-body.pw-ui .insightweb-skill__facts dt { color: var(--insightweb-text-muted); font: var(--insightweb-text-meta); padding-top: .15rem; }
+body.pw-ui .insightweb-skill__facts dt { color: var(--insightweb-text-muted); font: var(--insightweb-text-meta); padding-top: var(--insightweb-space-half); }
 body.pw-ui .insightweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
 @media (max-width: 600px) { body.pw-ui .insightweb-skill__facts { grid-template-columns: 1fr; } }
 body.pw-ui .insightweb-row__main .insightweb-row__keys form { display: block; }
