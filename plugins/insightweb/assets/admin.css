@@ -705,3 +705,106 @@ body.pw-ui .insightweb-row__main .insightweb-keyrow + .insightweb-keyrow { margi
 body.pw-ui .insightweb-row__main .insightweb-key-input { width: 13rem; min-width: 0; max-width: 100%; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
+
+/* Connections layout refinement: service content determines column widths; actions wrap as a group. */
+body.pw-ui #wpcontent,
+body.pw-ui #wpbody,
+body.pw-ui #wpbody-content { box-sizing: border-box; min-width: 0; }
+body.pw-ui #wpbody-content > .wrap {
+	box-sizing: border-box;
+	width: auto;
+	max-width: var(--insightweb-w-page);
+	margin-left: 20px;
+	margin-right: 20px;
+}
+body.pw-ui .insightweb-row {
+	grid-template-columns: 2rem minmax(0, 1fr) max-content max-content;
+	align-items: start;
+}
+body.pw-ui .insightweb-row__main { min-width: 0; }
+body.pw-ui .insightweb-row__name { white-space: normal; overflow-wrap: anywhere; }
+body.pw-ui .insightweb-row__desc {
+	max-width: none;
+	line-height: 1.45;
+	-webkit-line-clamp: 2;
+	overflow-wrap: anywhere;
+}
+body.pw-ui .insightweb-row__status { align-self: center; }
+body.pw-ui .insightweb-row__actions {
+	align-self: center;
+	justify-content: flex-start;
+	min-width: 0;
+	max-width: 28rem;
+}
+body.pw-ui .insightweb-row__actions .insightweb-btn { white-space: nowrap; }
+body.pw-ui .insightweb-row__keys {
+	grid-column: 1 / -1;
+	display: block;
+	width: 100%;
+	min-width: 0;
+	margin: 0;
+	padding: var(--insightweb-gap) 0 0;
+	border-top: var(--insightweb-bw) solid var(--insightweb-border-soft);
+}
+body.pw-ui .insightweb-row__keys > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--insightweb-gap-tight);
+	list-style: none;
+	cursor: pointer;
+	font: var(--insightweb-text-label-strong);
+}
+body.pw-ui .insightweb-row__keys > summary::-webkit-details-marker { display: none; }
+body.pw-ui .insightweb-row__keys > summary::before {
+	content: "+";
+	display: inline-grid;
+	place-items: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	border: var(--insightweb-bw) solid var(--insightweb-border-strong);
+	border-radius: var(--insightweb-radius-btn);
+	font-weight: var(--insightweb-fw-bold);
+	line-height: 1;
+}
+body.pw-ui .insightweb-row__keys[open] > summary::before { content: "\2212"; }
+body.pw-ui .insightweb-row__keys > summary:focus-visible {
+	outline: 2px solid var(--insightweb-focus);
+	outline-offset: 3px;
+}
+body.pw-ui .insightweb-row__keys[open] > summary { margin-bottom: var(--insightweb-gap); }
+body.pw-ui .insightweb-row__keys form {
+	display: grid;
+	gap: var(--insightweb-gap);
+	margin: 0;
+	padding: var(--insightweb-gap) 0 0;
+}
+body.pw-ui .insightweb-row__keys .insightweb-keyrow {
+	display: grid;
+	grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1.2fr) max-content max-content;
+	align-items: center;
+	gap: var(--insightweb-gap-tight) var(--insightweb-gap);
+	margin: 0;
+}
+body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { min-width: 0; white-space: normal; }
+body.pw-ui .insightweb-row__keys .insightweb-key-input { width: 100%; min-width: 0; max-width: none; box-sizing: border-box; }
+body.pw-ui .insightweb-row__keys .insightweb-actions { display: inline-flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: 0; }
+@media (max-width: 1100px) and (min-width: 783px) {
+	body.pw-ui .insightweb-row { grid-template-columns: 2rem minmax(0, 1fr) max-content max-content; }
+	body.pw-ui .insightweb-row__actions { max-width: 22rem; }
+	body.pw-ui .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1.2fr) max-content; }
+}
+@media (max-width: 782px) {
+	body.pw-ui #wpbody-content > .wrap { margin-left: 12px; margin-right: 12px; }
+	body.pw-ui .insightweb-row { grid-template-columns: 2rem minmax(0, 1fr); }
+	body.pw-ui .insightweb-row__name { white-space: normal; }
+	body.pw-ui .insightweb-row__actions { max-width: none; }
+	body.pw-ui .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(0, 1fr) max-content; }
+	body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { grid-column: 1 / -1; }
+	body.pw-ui .insightweb-row__keys .insightweb-key-input { grid-column: 1 / -1; }
+	body.pw-ui .insightweb-row__keys .insightweb-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+	body.pw-ui .insightweb-row__actions .insightweb-btn { flex: 0 1 auto; }
+	body.pw-ui .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(0, 1fr); }
+	body.pw-ui .insightweb-row__keys .insightweb-keyrow > * { grid-column: 1 / -1; }
+}
