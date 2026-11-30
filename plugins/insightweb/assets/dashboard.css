@@ -789,8 +789,12 @@
 #insightweb_dashboard .insightweb-row__keys .insightweb-key-input { width: 100%; min-width: 0; max-width: none; box-sizing: border-box; }
 #insightweb_dashboard .insightweb-row__keys .insightweb-actions { display: inline-flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: 0; }
 @media (max-width: 1100px) and (min-width: 783px) {
-	#insightweb_dashboard .insightweb-row { grid-template-columns: 2rem minmax(0, 1fr) max-content max-content; }
-	#insightweb_dashboard .insightweb-row__actions { max-width: 22rem; }
+	#insightweb_dashboard .insightweb-row {
+		grid-template-columns: 2rem minmax(0, 1fr);
+		grid-template-areas: "mark main" ". status" ". actions" "keys keys";
+	}
+	#insightweb_dashboard .insightweb-row__status { flex-direction: row; align-items: center; flex-wrap: wrap; }
+	#insightweb_dashboard .insightweb-row__actions { max-width: none; }
 	#insightweb_dashboard .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1.2fr) max-content; }
 }
 @media (max-width: 782px) {
