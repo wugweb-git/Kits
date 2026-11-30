@@ -1,11 +1,15 @@
 # RankWeb: Pending & Roadmap
 
-## Status, 30 Nov 2026 (2.7.0, Kits repo only)
+## Status, 30 Nov 2026 (2.7.0, on test.wugweb.com)
 
-Built and checked locally; not deployed anywhere. Module site-checks (canonical address check, crawler access rows, IndexNow off by default), link-audit flag `host`, sameAs list. Checks: `tests/phpunit-lite.php` (331 tests), `tests/run.php`, validators, Plugin Check 0 errors, 0 warnings.
+On main and kits-suite (last code commit `4e9a246`) and on test.wugweb.com (active). Not on any production site. Install details: `docs/operations/installs.md`.
 
-- Not exercised: the address check against a real host (wp_safe_remote_head refuses local addresses, so it says "no answer" on a local site); a real IndexNow ping and the key file on a live site; the Dashboard rows on screen.
-
+- 2.7.0: module site-checks (canonical address check, crawler access rows, IndexNow off by default), link-audit flag `host`, sameAs list.
+- Skills tab (47 built-in entries, now 49) with SKILL.md download and "Add a skill" (owner's own entries, Remove button).
+- Text files at the site root (`RANKWEB_TEXT_FILES`, empty) and "Let trackers wait until the page has responded" (`RANKWEB_YIELD_TRACKERS`, off). Both were switched on for a moment on test.wugweb.com and seen working over SSH, then put back.
+- Checks: `tests/phpunit-lite.php` (336), `tests/run.php` (127), `node tests/yield.test.js` (5), validators, Plugin Check 0 errors, 0 warnings.
+- Not exercised: the address check against a real host from a browser; a real IndexNow ping; the Dashboard rows, Skills screen, Add form and Remove in a browser; the trackers setting with a real GTM or GA4 container and a real click; the text-files field in a browser.
+- Owner to decide: switch the trackers setting and a security.txt on for wugweb.com (production, not done).
 
 ## Status, 30 Nov 2026: final 2.6.0 layout (no version change)
 

@@ -1,8 +1,8 @@
 # InsightWeb: Pending & Roadmap
 
-## Status, 30 Nov 2026 (1.6.0, Kits repo only)
+## Status, 30 Nov 2026 (1.6.0, on test.wugweb.com)
 
-Built and checked locally; not deployed anywhere. Service account, one form per page address with a merge job, AI citation and prompt panel imports, striking distance 4 to 20 as a setting, too-few-impressions and low click-rate marks, site notes. Checks: plain-PHP tests and `tests/run.php`, validators, standalone matrix (6 of 6), Plugin Check 0 errors, 0 warnings.
+On main and kits-suite and on test.wugweb.com (active); not on any production site (`docs/operations/installs.md`). Skills tab now has the SKILL.md download and "Add a skill" (0ac2173). Service account, one form per page address with a merge job, AI citation and prompt panel imports, striking distance 4 to 20 as a setting, too-few-impressions and low click-rate marks, site notes. Checks: plain-PHP tests and `tests/run.php`, validators, standalone matrix (6 of 6), Plugin Check 0 errors, 0 warnings.
 
 - Not exercised: the service account against a real Google project (the owner creates it, adds its email to Search Console and as Viewer in GA4, then runs Test); real Bing AI Performance and Search Console Generative AI export files through Import; the path merge job on real stored rows.
 - Proposed next (not agreed): phase 1 of cross-signal opportunities as a few fixed rules that add items to the existing Recommendations, each with its evidence and "may" wording.

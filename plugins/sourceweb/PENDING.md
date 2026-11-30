@@ -1,5 +1,9 @@
 # SourceWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026 (0.8.0, on test.wugweb.com)
+
+- Skills tab (Sourcing → Skills, 41 entries) with SKILL.md download and "Add a skill" (c63ae44, 0ac2173). On main and kits-suite and on test.wugweb.com; seen over SSH with `wp eval`, not in a browser. Modules, rules and formulas are written up on the SourceWeb Notion page.
+
 ## Actions (owner, 30 Nov 2026; not started)
 
 - Actions are SourceWeb's six steps, not a separate automation layer (owner): source what, from which origins, via which worker, within which guardrail, to which place, enhanced for that place (ARCHITECTURE.md). A recipe fills in the six; each step can be "my own words" for the AI ("crawl for xyz" is steps 1 to 3, "lint my design system" is a guardrail run on a place, "enrich my data schema" is step 6). Scale like AutomatorWP. The person picks what; SourceWeb picks how it runs (on the site through Action Scheduler or WP-Cron, server cron, outside: a workflow or webhook, or an AI connection). Results go to review. Other plugins add origins, places and enhancements through adapters, never as requirements. Setup is the second tab; Actions would sit under it. Design first, for the owner to approve. MailWeb and PlanWeb are deferred; DirectoryWeb is next.
