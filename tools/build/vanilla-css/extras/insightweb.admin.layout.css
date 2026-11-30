@@ -14,6 +14,7 @@ body.pw-ui #wpbody-content > .wrap {
 }
 body.pw-ui .insightweb-row {
 	grid-template-columns: 2rem minmax(0, 1fr) max-content max-content;
+	grid-template-areas: "mark main status actions" "keys keys keys keys";
 	align-items: start;
 }
 body.pw-ui .insightweb-row__main { min-width: 0; }
@@ -33,6 +34,7 @@ body.pw-ui .insightweb-row__actions {
 }
 body.pw-ui .insightweb-row__actions .insightweb-btn { white-space: nowrap; }
 body.pw-ui .insightweb-row__keys {
+	grid-area: keys;
 	grid-column: 1 / -1;
 	display: block;
 	width: 100%;
@@ -90,7 +92,10 @@ body.pw-ui .insightweb-row__keys .insightweb-actions { display: inline-flex; fle
 }
 @media (max-width: 782px) {
 	body.pw-ui #wpbody-content > .wrap { margin-left: 12px; margin-right: 12px; }
-	body.pw-ui .insightweb-row { grid-template-columns: 2rem minmax(0, 1fr); }
+	body.pw-ui .insightweb-row {
+		grid-template-columns: 2rem minmax(0, 1fr);
+		grid-template-areas: "mark main" ". status" ". actions" "keys keys";
+	}
 	body.pw-ui .insightweb-row__name { white-space: normal; }
 	body.pw-ui .insightweb-row__actions { max-width: none; }
 	body.pw-ui .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(0, 1fr) max-content; }
