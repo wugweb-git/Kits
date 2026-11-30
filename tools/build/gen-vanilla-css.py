@@ -48,6 +48,9 @@ PATHS = {
         "icons": "includes/core/icons.php",
         "js": "assets/shared/ui.js",
     },
+    "rankweb": {
+        "icons": "includes/core/icons.php",
+    },
 }
 
 

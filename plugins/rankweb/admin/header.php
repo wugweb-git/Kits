@@ -51,7 +51,7 @@ function rankweb_head_meta( string $screen ): string {
  * @param array[] $extra  Optional sub-navigation items for the screen itself (see rankweb_subnav()), printed under the tools row.
  * @return string HTML.
  */
-function rankweb_page_header( string $screen, string $label, array $extra = array(), string $extra_label = '' ): string {
+function rankweb_screen_header( string $screen, string $label, array $extra = array(), string $extra_label = '' ): string {
 	$out  = '<header class="rankweb-head"><h1 class="rankweb-head__title">' . esc_html__( 'RankWeb', 'rankweb' ) . '</h1><p class="rankweb-head__meta">' . rankweb_head_meta( $label ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 	$out .= '<nav class="nav-tab-wrapper rankweb-tabs" aria-label="' . esc_attr__( 'RankWeb tabs', 'rankweb' ) . '">';
 	foreach ( function_exists( 'rankweb_ui_tabs' ) ? rankweb_ui_tabs( $screen ) : array() as $t ) {

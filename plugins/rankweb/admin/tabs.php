@@ -4,7 +4,7 @@
  * and gaps), rankweb-modules (Modules: switches), rankweb-settings (Settings) and the working tools rankweb-faq (FAQ),
  * rankweb-links (Internal links), rankweb-images (Image SEO), rankweb-csv (SEO CSV), rankweb-redirects (Redirect tools),
  * rankweb-transport (Transport) and rankweb-webp (WebP). Every screen is a plain, server-rendered WordPress page
- * (native-screens.php and the tool files); nothing here needs a script, Rank Math or another plugin.
+ * (screen.php and the page files in pages/); nothing here needs a script, Rank Math or another plugin.
  *
  * @package rankweb
  */
@@ -146,14 +146,14 @@ function rankweb_ui_screen_label( string $screen ): string {
 }
 
 /**
- * Draw a screen (native-screens.php). The page callbacks call this.
+ * Draw a screen (screen.php). The page callbacks call this.
  *
  * @param string $screen 'dashboard', 'insights', 'modules', 'faq', 'settings' or a tool.
  */
 function rankweb_ui_page( string $screen ): void {
 	$title = rankweb_ui_screen_label( $screen );
-	if ( function_exists( 'rankweb_native_screen' ) ) {
-		rankweb_native_screen( $screen, '' !== $title ? $title : __( 'RankWeb', 'rankweb' ) );
+	if ( function_exists( 'rankweb_draw_screen' ) ) {
+		rankweb_draw_screen( $screen, '' !== $title ? $title : __( 'RankWeb', 'rankweb' ) );
 		return;
 	}
 	echo '<div class="wrap"><h1>' . esc_html__( 'RankWeb', 'rankweb' ) . '</h1>';

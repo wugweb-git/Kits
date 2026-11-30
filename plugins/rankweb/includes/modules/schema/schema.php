@@ -315,7 +315,7 @@ function rankweb_schema_date( $date ) {
 
 /**
  * A picture address as og:image gives it: an AVIF or WebP upload as its original JPEG or PNG, or its share JPEG
- * (rankweb_seo_share_safe_url(), helpers.php). '' stays ''.
+ * (rankweb_seo_share_safe_url(), shared-rules.php). '' stays ''.
  *
  * @param string $url Picture address.
  * @return string
@@ -346,7 +346,7 @@ function rankweb_schema_safe_image( $img ) {
 }
 
 /**
- * ImageObject for an item: the same image its og:image uses (helpers.php: for ingested items the publisher's own
+ * ImageObject for an item: the same image its og:image uses (shared-rules.php: for ingested items the publisher's own
  * image, linked), with its size when known. Null when the site has no image to give.
  *
  * @param int $id Post ID.
@@ -1354,7 +1354,7 @@ add_filter(
 
 /**
  * The page's share picture as og:image prints it: an image typed in Rank Math's Social tab, a category's photo, else
- * the share image (helpers.php: a listing's own logo else the Directory band picture; News, Library and research the
+ * the share image (shared-rules.php: a listing's own logo else the Directory band picture; News, Library and research the
  * publisher's image; a hub or Page its band picture; else the site share image). Null on a missing page.
  *
  * @return array|null [url, width, height]

@@ -6,7 +6,7 @@
  * Each setting is one of the plugin's former constants; its default is the value the code had, so nothing changes
  * until a setting is saved. The constants are defined here from option rankweb_seo_settings ({module: {CONST: value, on}}).
  * Foundation modules (General, Titles, Canonicals, Robots, Filtered lists, Schema) are always on: the others call them.
- * A module switched off is not loaded (rankweb.php). The Settings screen is on the Kits shell (main-page.php);
+ * A module switched off is not loaded (rankweb.php). The Settings screen is on the Kits shell (tabs.php);
  * it reads and saves through the rankweb/v1 settings routes (routes.php), which call rankweb_seo_settings_save().
  * Every option that screen saves is registered with register_setting() (rankweb_seo_registered_settings()), so each
  * update_option() runs its sanitize callback, whoever writes it, and /wp/v2/settings shows it to administrators.
@@ -540,7 +540,7 @@ add_action(
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb settings', 'Settings', 'manage_options', 'rankweb-settings', 'rankweb_seo_settings_page' );
+		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb settings', 'Settings', 'manage_options', 'rankweb-settings', 'rankweb_screen_settings' );
 	},
 	200 // last under RankWeb
 );
@@ -558,8 +558,8 @@ function rankweb_seo_settings_url( string $key = 'modules' ): string {
 	return add_query_arg( 'page', 'rankweb-settings', admin_url( 'admin.php' ) ) . '#' . ( isset( $tabs[ $key ] ) ? $key : 'modules' );
 }
 
-/** RankWeb → Settings on the Kits shell (main-page.php). */
-function rankweb_seo_settings_page() {
+/** RankWeb → Settings on the Kits shell (tabs.php). */
+function rankweb_screen_settings() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'Not allowed.', 403 );
 	}

@@ -36,9 +36,9 @@ if ( ! defined( 'RANKWEB_FILE' ) ) {
 	define( 'RANKWEB_FILE', __FILE__ );
 }
 
-require_once RANKWEB_DIR . 'includes/rankweb-icons.php'; // RankWeb's own icon set and brand marks (generated).
-require_once RANKWEB_DIR . 'admin/views/components.php'; // the screen components: page top, buttons, pills, states, rows, charts, brand chips.
-require_once RANKWEB_DIR . 'admin/settings-ui/logos.php'; // the logo picker for the services RankWeb names (Media Library).
+require_once RANKWEB_DIR . 'includes/core/icons.php'; // RankWeb's own icon set and brand marks (generated).
+require_once RANKWEB_DIR . 'admin/components.php'; // the screen components: page top, buttons, pills, states, rows, charts, brand chips.
+require_once RANKWEB_DIR . 'admin/sections/settings/logos.php'; // the logo picker for the services RankWeb names (Media Library).
 require_once RANKWEB_DIR . 'includes/models/post-type-roles.php'; // which content type plays news, library, campaign, opportunity, listing, press (the site says; filter rankweb_post_type_roles).
 require_once RANKWEB_DIR . 'includes/core/text.php'; // rankweb_plain_text(), used by every file.
 require_once RANKWEB_DIR . 'includes/core/caps.php'; // RankWeb's own capability, manage_rankweb (granted from manage_categories).
@@ -49,7 +49,7 @@ if ( file_exists( RANKWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct b
 if ( file_exists( RANKWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once RANKWEB_DIR . 'includes/registry-updates.php';
 }
-require_once RANKWEB_DIR . 'admin/settings-ui/rank-math-card.php'; // the Rank Math connection card: icon, status, Connect / Disconnect
+require_once RANKWEB_DIR . 'admin/sections/settings/rank-math.php'; // the Rank Math connection card: icon, status, Connect / Disconnect
 require_once RANKWEB_DIR . 'public/front.php'; // the front-end stylesheet and icons RankWeb's own markup uses (no theme classes).
 require_once RANKWEB_DIR . 'includes/modules/breadcrumbs/breadcrumbs-render.php'; // the visible trail above the page title, with or without Rank Math and the Breadcrumbs module.
 require_once RANKWEB_DIR . 'includes/modules/media/media-autofill.php'; // new image uploads: empty name, alt, caption, description, image context and keyphrase filled, with or without Rank Math.
@@ -66,10 +66,10 @@ function rankweb_seo_extras_rank_math() {
 /** Each module slug (the names Settings switches off) and the file it loads. */
 function rankweb_module_paths(): array {
 	return array(
-		'helpers' => 'includes/functions/helpers.php',
-		'overview' => 'admin/dashboard/overview.php',
+		'helpers' => 'includes/modules/general/shared-rules.php',
+		'overview' => 'admin/menu.php',
 		'faq' => 'includes/modules/faq/faq.php',
-		'hub-fallbacks' => 'includes/compat/hub-fallbacks.php',
+		'hub-fallbacks' => 'includes/core/site-title-fallbacks.php',
 		'titles' => 'includes/modules/titles-meta/titles.php',
 		'canonical' => 'includes/modules/titles-meta/canonical.php',
 		'filtered-views' => 'includes/modules/titles-meta/filtered-views.php',
@@ -110,10 +110,10 @@ function rankweb_module_paths(): array {
 		'primary-term' => 'includes/modules/content-analysis/primary-term.php',
 		'agent-tools' => 'includes/modules/agent/agent-tools.php',
 		'rankweb-dashboard' => 'includes/rest/dashboard-counts.php',
-		'rankweb-widget' => 'admin/dashboard/widget.php',
+		'rankweb-widget' => 'admin/widgets/counts.php',
 		'rankweb-rest' => 'includes/rest/routes.php',
-		'rankweb-ui' => 'admin/pages/main-page.php',
-		'rankweb-native-admin' => 'admin/pages/native-screens.php',
+		'rankweb-ui' => 'admin/tabs.php',
+		'rankweb-native-admin' => 'admin/screen.php',
 		'rankweb-modules' => 'includes/core/modules.php',
 		'help-tab' => 'admin/help-tab.php',
 	);

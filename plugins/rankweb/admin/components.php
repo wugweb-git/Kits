@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/../header.php'; // the page header on every screen
-require_once __DIR__ . '/../tab-nav.php'; // the tab bar
+require_once __DIR__ . '/header.php'; // the page header on every screen
+require_once __DIR__ . '/tab-nav.php'; // the tab bar
 
-require_once __DIR__ . '/../../includes/rankweb-icons.php'; // the icon set (function_exists guards inside).
+require_once __DIR__ . '/../includes/core/icons.php'; // the icon set (function_exists guards inside).
 
 /** Icon and text for a button, link or heading. The text is escaped here. */
 function rankweb_label( string $icon, string $text ): string {
@@ -489,11 +489,11 @@ function rankweb_subnav( array $items, string $label ): string {
  * @param string   $screen Open screen slug.
  * @param string   $label  The screen's name.
  * @param callable $body   Prints the body.
- * @param array[]  $extra  Optional sub-navigation (see rankweb_page_header()).
+ * @param array[]  $extra  Optional sub-navigation (see rankweb_screen_header()).
  */
 function rankweb_screen( string $screen, string $label, callable $body, array $extra = array(), string $extra_label = '' ): void {
 	ob_start();
-	echo '<div class="wrap">' . rankweb_page_header( $screen, $label, $extra, $extra_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+	echo '<div class="wrap">' . rankweb_screen_header( $screen, $label, $extra, $extra_label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 	$body();
 	echo '</div>';
 	echo rankweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.

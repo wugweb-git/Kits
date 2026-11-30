@@ -17,8 +17,8 @@ msgstr ""
 #. Plugin Name of the plugin
 #: rankweb.php
 #: admin/header.php:55
-#: admin/pages/main-page.php:156
-#: admin/pages/main-page.php:159
+#: admin/tabs.php:156
+#: admin/tabs.php:159
 #: includes/modules/agent/agent-tools.php:33
 msgid "RankWeb"
 msgstr ""
@@ -43,152 +43,152 @@ msgstr ""
 msgid "https://wugweb.com/"
 msgstr ""
 
-#: admin/dashboard/overview.php:36
+#: admin/menu.php:36
 msgid "Not checked yet (hourly check)."
 msgstr ""
 
 #. translators: 1: count, 2: total.
-#: admin/dashboard/widget-cards.php:35
-#: admin/dashboard/widget-cards.php:88
-#: admin/pages/native-screens.php:141
+#: admin/widgets/counts-cards.php:35
+#: admin/widgets/counts-cards.php:88
+#: admin/screen.php:141
 msgid "Not working"
 msgstr ""
 
 #. translators: 1: count, 2: total.
-#: admin/dashboard/widget-cards.php:35
-#: admin/dashboard/widget-cards.php:88
-#: admin/pages/native-screens.php:141
+#: admin/widgets/counts-cards.php:35
+#: admin/widgets/counts-cards.php:88
+#: admin/screen.php:141
 msgid "Needs attention"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:39
+#: admin/widgets/counts-cards.php:39
 msgid "Up"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:39
+#: admin/widgets/counts-cards.php:39
 msgid "Down"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:39
+#: admin/widgets/counts-cards.php:39
 msgid "Same"
 msgstr ""
 
 #. translators: %s: the total.
-#: admin/dashboard/widget-cards.php:86
+#: admin/widgets/counts-cards.php:86
 #, php-format
 msgid "of %s"
 msgstr ""
 
 #. translators: 1: count, 2: total.
-#: admin/dashboard/widget-cards.php:87
+#: admin/widgets/counts-cards.php:87
 #, php-format
 msgid "%1$s of %2$s"
 msgstr ""
 
-#: admin/dashboard/widget.php:54
+#: admin/widgets/counts.php:54
 msgid "Missing a title"
 msgstr ""
 
-#: admin/dashboard/widget.php:54
+#: admin/widgets/counts.php:54
 msgid "Missing a description"
 msgstr ""
 
-#: admin/dashboard/widget.php:54
+#: admin/widgets/counts.php:54
 msgid "Missing a focus keyword"
 msgstr ""
 
-#: admin/dashboard/widget.php:58
+#: admin/widgets/counts.php:58
 msgid "Schema gaps"
 msgstr ""
 
-#: admin/dashboard/widget.php:61
+#: admin/widgets/counts.php:61
 #: includes/rest/routes.php:302
 msgid "Kept out of search"
 msgstr ""
 
-#: admin/dashboard/widget.php:63
+#: admin/widgets/counts.php:63
 msgid "Titles, descriptions and schema"
 msgstr ""
 
-#: admin/dashboard/widget.php:68
+#: admin/widgets/counts.php:68
 msgid "Orphan pages"
 msgstr ""
 
-#: admin/dashboard/widget.php:69
+#: admin/widgets/counts.php:69
 msgid "Broken internal links"
 msgstr ""
 
-#: admin/dashboard/widget.php:71
-#: admin/pages/main-page.php:89
-#: admin/pages/main-page.php:139
-#: admin/pages/skills-page.php:38
+#: admin/widgets/counts.php:71
+#: admin/tabs.php:89
+#: admin/tabs.php:139
+#: admin/pages/skills.php:38
 #: includes/modules/internal-links/link-audit.php:614
 #: includes/rest/routes.php:325
 msgid "Internal links"
 msgstr ""
 
-#: admin/dashboard/widget.php:75
+#: admin/widgets/counts.php:75
 msgid "Questions waiting for approval"
 msgstr ""
 
-#: admin/dashboard/widget.php:77
+#: admin/widgets/counts.php:77
 #: admin/help-tab.php:34
-#: admin/pages/main-page.php:136
+#: admin/tabs.php:136
 #: admin/tab-nav.php:61
 msgid "FAQ"
 msgstr ""
 
-#: admin/dashboard/widget.php:82
+#: admin/widgets/counts.php:82
 msgid "Active redirects"
 msgstr ""
 
-#: admin/dashboard/widget.php:85
+#: admin/widgets/counts.php:85
 msgid "Redirect hits"
 msgstr ""
 
-#: admin/dashboard/widget.php:88
+#: admin/widgets/counts.php:88
 msgid "Missing pages logged"
 msgstr ""
 
-#: admin/dashboard/widget.php:98
-#: admin/pages/redirects-page.php:315
-#: admin/pages/skills-entries.php:424
+#: admin/widgets/counts.php:98
+#: admin/sections/redirects/list.php:315
+#: admin/sections/skills/entries.php:424
 #: includes/modules/redirects/redirect-tools.php:851
 msgid "Redirects"
 msgstr ""
 
-#: admin/dashboard/widget.php:103
+#: admin/widgets/counts.php:103
 msgid "Filtered list URLs in the sitemap"
 msgstr ""
 
-#: admin/dashboard/widget.php:106
+#: admin/widgets/counts.php:106
 msgid "Sitemap or llms.txt not answering"
 msgstr ""
 
-#: admin/dashboard/widget.php:108
+#: admin/widgets/counts.php:108
 msgid "Sitemaps and files"
 msgstr ""
 
-#: admin/dashboard/widget.php:200
+#: admin/widgets/counts.php:200
 msgid "Counting"
 msgstr ""
 
-#: admin/dashboard/widget.php:200
+#: admin/widgets/counts.php:200
 msgid "Come back in a minute."
 msgstr ""
 
 #. translators: %s: time of the last hourly count, e.g. 2:05 pm.
-#: admin/dashboard/widget.php:217
+#: admin/widgets/counts.php:217
 #, php-format
 msgid "From the hourly count, updated %s"
 msgstr ""
 
-#: admin/dashboard/widget.php:221
-#: admin/pages/native-screens.php:215
+#: admin/widgets/counts.php:221
+#: admin/screen.php:215
 msgid "Titles, descriptions and keywords missing, per day"
 msgstr ""
 
-#: admin/dashboard/widget.php:224
+#: admin/widgets/counts.php:224
 msgid "Open RankWeb"
 msgstr ""
 
@@ -226,8 +226,8 @@ msgstr ""
 
 #. translators: 1: modules on, 2: modules
 #: admin/help-tab.php:35
-#: admin/pages/main-page.php:137
-#: admin/pages/native-screens.php:187
+#: admin/tabs.php:137
+#: admin/screen.php:187
 #: admin/tab-nav.php:86
 msgid "Settings"
 msgstr ""
@@ -255,108 +255,108 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: admin/pages/faq-page.php:278
+#: admin/pages/faq.php:278
 msgid "With an FAQ"
 msgstr ""
 
-#: admin/pages/faq-page.php:283
+#: admin/pages/faq.php:283
 msgid "Waiting for approval"
 msgstr ""
 
 #. translators: %d: number of questions.
-#: admin/pages/faq-page.php:374
+#: admin/pages/faq.php:374
 #, php-format
 msgid "%d question approved."
 msgid_plural "%d questions approved."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/faq-page.php:386
+#: admin/pages/faq.php:386
 msgid "Counted again."
 msgstr ""
 
-#: admin/pages/faq-page.php:443
+#: admin/pages/faq.php:443
 msgid "Save"
 msgstr ""
 
-#: admin/pages/faq-page.php:498
-#: admin/views/components.php:588
+#: admin/pages/faq.php:498
+#: admin/components.php:588
 msgid "Search"
 msgstr ""
 
-#: admin/pages/main-page.php:89
+#: admin/tabs.php:89
 msgid "The internal-link audit, anchor mix and silos."
 msgstr ""
 
-#: admin/pages/main-page.php:90
-#: admin/pages/main-page.php:140
-#: admin/pages/skills-entries.php:412
+#: admin/tabs.php:90
+#: admin/tabs.php:140
+#: admin/sections/skills/entries.php:412
 msgid "Image SEO"
 msgstr ""
 
-#: admin/pages/main-page.php:90
+#: admin/tabs.php:90
 msgid "Find and replace alt text, titles and captions across the media library."
 msgstr ""
 
-#: admin/pages/main-page.php:91
-#: admin/pages/main-page.php:141
+#: admin/tabs.php:91
+#: admin/tabs.php:141
 #: includes/modules/bulk/bulk-csv.php:49
 msgid "SEO CSV"
 msgstr ""
 
-#: admin/pages/main-page.php:91
+#: admin/tabs.php:91
 msgid "Export and import SEO fields as a CSV file."
 msgstr ""
 
-#: admin/pages/main-page.php:92
-#: admin/pages/main-page.php:142
+#: admin/tabs.php:92
+#: admin/tabs.php:142
 #: includes/modules/redirects/redirect-tools.php:99
 msgid "Redirect tools"
 msgstr ""
 
-#: admin/pages/main-page.php:92
+#: admin/tabs.php:92
 msgid "Redirect imports, exports and the 404 log."
 msgstr ""
 
-#: admin/pages/main-page.php:93
-#: admin/pages/main-page.php:143
+#: admin/tabs.php:93
+#: admin/tabs.php:143
 #: includes/modules/transport/transport.php:29
 msgid "Transport"
 msgstr ""
 
-#: admin/pages/main-page.php:93
+#: admin/tabs.php:93
 msgid "Copy titles, descriptions and robots settings from Yoast, Rank Math or All in One SEO."
 msgstr ""
 
-#: admin/pages/main-page.php:94
-#: admin/pages/main-page.php:144
-#: admin/pages/skills-entries.php:448
+#: admin/tabs.php:94
+#: admin/tabs.php:144
+#: admin/sections/skills/entries.php:448
 #: includes/modules/webp/webp-convert.php:27
 msgid "Convert to WebP"
 msgstr ""
 
-#: admin/pages/main-page.php:94
+#: admin/tabs.php:94
 msgid "Make WebP copies of the media library images."
 msgstr ""
 
-#: admin/pages/main-page.php:133
+#: admin/tabs.php:133
 #: admin/tab-nav.php:43
 msgid "Dashboard"
 msgstr ""
 
-#: admin/pages/main-page.php:134
+#: admin/tabs.php:134
 #: admin/tab-nav.php:49
 msgid "Insights"
 msgstr ""
 
-#: admin/pages/main-page.php:135
-#: admin/pages/native-screens.php:186
-#: admin/pages/native-screens.php:288
+#: admin/tabs.php:135
+#: admin/screen.php:186
+#: admin/screen.php:288
 #: admin/tab-nav.php:55
 msgid "Modules"
 msgstr ""
 
-#: admin/pages/main-page.php:138
+#: admin/tabs.php:138
 #: includes/more-from-kits.php:80
 #: includes/more-from-kits.php:160
 #: includes/more-from-kits.php:168
@@ -364,132 +364,132 @@ msgstr ""
 msgid "More from Kits"
 msgstr ""
 
-#: admin/pages/main-page.php:160
+#: admin/tabs.php:160
 msgid "This screen is not available right now."
 msgstr ""
 
-#: admin/pages/native-screens.php:32
+#: admin/screen.php:32
 msgid "RankWeb prints the page head (description, Open Graph, Twitter, robots, structured data)."
 msgstr ""
 
-#: admin/pages/native-screens.php:33
+#: admin/screen.php:33
 msgid "Rank Math prints the page head; RankWeb adds its own tools to it."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/pages/native-screens.php:34
+#: admin/screen.php:34
 #, php-format
 msgid "%s prints the page head; RankWeb leaves it alone."
 msgstr ""
 
 #. translators: %s: plugin name
-#: admin/pages/native-screens.php:34
+#: admin/screen.php:34
 msgid "Another SEO plugin"
 msgstr ""
 
-#: admin/pages/native-screens.php:36
-#: admin/pages/skills-entries.php:82
+#: admin/screen.php:36
+#: admin/sections/skills/entries.php:82
 msgid "Who prints the page head"
 msgstr ""
 
-#: admin/pages/native-screens.php:37
+#: admin/screen.php:37
 msgid "Search engine visibility"
 msgstr ""
 
-#: admin/pages/native-screens.php:37
+#: admin/screen.php:37
 msgid "The site asks search engines to index it."
 msgstr ""
 
-#: admin/pages/native-screens.php:37
+#: admin/screen.php:37
 msgid "Settings → Reading asks search engines NOT to index this site. Nothing else here will matter until that is off."
 msgstr ""
 
-#: admin/pages/native-screens.php:39
+#: admin/screen.php:39
 msgid "Permalinks"
 msgstr ""
 
-#: admin/pages/native-screens.php:39
+#: admin/screen.php:39
 msgid "Readable addresses are on."
 msgstr ""
 
-#: admin/pages/native-screens.php:39
+#: admin/screen.php:39
 msgid "Plain permalinks: the sitemap and canonical addresses are less useful. Use Settings → Permalinks."
 msgstr ""
 
-#: admin/pages/native-screens.php:42
-#: admin/pages/native-screens.php:44
-#: admin/pages/native-screens.php:46
+#: admin/screen.php:42
+#: admin/screen.php:44
+#: admin/screen.php:46
 msgid "XML sitemap"
 msgstr ""
 
-#: admin/pages/native-screens.php:42
+#: admin/screen.php:42
 msgid "Rank Math builds the sitemap (sitemap_index.xml)."
 msgstr ""
 
-#: admin/pages/native-screens.php:44
+#: admin/screen.php:44
 msgid "The other SEO plugin or WordPress builds the sitemap."
 msgstr ""
 
-#: admin/pages/native-screens.php:46
+#: admin/screen.php:46
 msgid "(pages marked \"Keep out of search results\" are left out)."
 msgstr ""
 
-#: admin/pages/native-screens.php:46
+#: admin/screen.php:46
 msgid "WordPress sitemaps are switched off by something on this site."
 msgstr ""
 
-#: admin/pages/native-screens.php:49
+#: admin/screen.php:49
 msgid "robots.txt"
 msgstr ""
 
-#: admin/pages/native-screens.php:49
+#: admin/screen.php:49
 msgid "A real robots.txt file exists in the site folder, so WordPress cannot add the sitemap line to it."
 msgstr ""
 
-#: admin/pages/native-screens.php:49
+#: admin/screen.php:49
 msgid "(built by WordPress; lists the sitemap)."
 msgstr ""
 
-#: admin/pages/native-screens.php:52
+#: admin/screen.php:52
 msgid "Pages kept out of search"
 msgstr ""
 
 #. translators: %d: count
-#: admin/pages/native-screens.php:52
+#: admin/screen.php:52
 #, php-format
 msgid "%d page"
 msgid_plural "%d pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/native-screens.php:71
+#: admin/screen.php:71
 msgid "Settings groups"
 msgstr ""
 
-#: admin/pages/native-screens.php:131
+#: admin/screen.php:131
 msgid "Counting in the background"
 msgstr ""
 
-#: admin/pages/native-screens.php:131
+#: admin/screen.php:131
 msgid "Reload in a minute."
 msgstr ""
 
-#: admin/pages/native-screens.php:134
+#: admin/screen.php:134
 msgid "What needs attention"
 msgstr ""
 
-#: admin/pages/native-screens.php:152
+#: admin/screen.php:152
 msgid "Open the list behind each number"
 msgstr ""
 
-#: admin/pages/native-screens.php:158
+#: admin/screen.php:158
 #: admin/tab-nav.php:71
 msgid "Tools"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: admin/pages/native-screens.php:161
-#: admin/pages/native-screens.php:199
+#: admin/screen.php:161
+#: admin/screen.php:199
 #: includes/more-from-kits.php:116
 msgid "Open"
 msgstr ""
@@ -497,104 +497,104 @@ msgstr ""
 #. translators: %s: tool name.
 #. translators: %s: screen name.
 #. translators: %s: plugin name.
-#: admin/pages/native-screens.php:161
-#: admin/pages/native-screens.php:199
+#: admin/screen.php:161
+#: admin/screen.php:199
 #: includes/more-from-kits.php:116
 #, php-format
 msgid "Open %s"
 msgstr ""
 
-#: admin/pages/native-screens.php:166
+#: admin/screen.php:166
 msgid "Search files and page head"
 msgstr ""
 
-#: admin/pages/native-screens.php:169
+#: admin/screen.php:169
 msgid "Note"
 msgstr ""
 
-#: admin/pages/native-screens.php:169
+#: admin/screen.php:169
 msgid "OK"
 msgstr ""
 
-#: admin/pages/native-screens.php:169
+#: admin/screen.php:169
 #: includes/modules/bulk/bulk-edit.php:85
 msgid "Check"
 msgstr ""
 
 #. translators: 1: modules on, 2: modules
-#: admin/pages/native-screens.php:187
+#: admin/screen.php:187
 #, php-format
 msgid "%1$d of %2$d switchable modules are on."
 msgstr ""
 
 #. translators: 1: modules on, 2: modules
-#: admin/pages/native-screens.php:187
+#: admin/screen.php:187
 msgid "Manage modules"
 msgstr ""
 
-#: admin/pages/native-screens.php:190
+#: admin/screen.php:190
 msgid "Where things are"
 msgstr ""
 
-#: admin/pages/native-screens.php:209
+#: admin/screen.php:209
 msgid "Trend"
 msgstr ""
 
-#: admin/pages/native-screens.php:217
+#: admin/screen.php:217
 msgid "No trend yet"
 msgstr ""
 
-#: admin/pages/native-screens.php:217
+#: admin/screen.php:217
 msgid "The trend appears after two days of counts."
 msgstr ""
 
-#: admin/pages/native-screens.php:219
+#: admin/screen.php:219
 msgid "Gaps by content type"
 msgstr ""
 
-#: admin/pages/native-screens.php:231
+#: admin/screen.php:231
 msgid "Content type"
 msgstr ""
 
 #. translators: 1: content type, 2: count.
 #. translators: 1: item title, 2: the fields copied.
 #. translators: 1: term or user name, 2: the fields copied.
-#: admin/pages/native-screens.php:233
+#: admin/screen.php:233
 #: includes/modules/transport/transport.php:192
 #: includes/modules/transport/transport.php:298
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: admin/pages/native-screens.php:238
+#: admin/screen.php:238
 msgid "No gaps counted yet"
 msgstr ""
 
-#: admin/pages/native-screens.php:238
+#: admin/screen.php:238
 msgid "The counts run every hour. Come back after the first one."
 msgstr ""
 
-#: admin/pages/native-screens.php:241
+#: admin/screen.php:241
 msgid "Search insights (impressions, clicks and keyword scores) are in InsightWeb."
 msgstr ""
 
-#: admin/pages/native-screens.php:241
+#: admin/screen.php:241
 msgid "Open InsightWeb"
 msgstr ""
 
-#: admin/pages/native-screens.php:283
+#: admin/screen.php:283
 msgid "Settings saved."
 msgstr ""
 
-#: admin/pages/native-screens.php:303
-#: admin/pages/redirects-page.php:324
-#: admin/pages/redirects-page.php:368
+#: admin/screen.php:303
+#: admin/sections/redirects/list.php:324
+#: admin/sections/redirects/list.php:368
 msgid "On"
 msgstr ""
 
-#: admin/pages/native-screens.php:303
-#: admin/pages/redirects-page.php:325
-#: admin/pages/redirects-page.php:368
+#: admin/screen.php:303
+#: admin/sections/redirects/list.php:325
+#: admin/sections/redirects/list.php:368
 #: includes/rest/routes.php:252
 #: includes/rest/routes.php:291
 #: includes/rest/routes.php:339
@@ -603,102 +603,102 @@ msgstr ""
 
 #. translators: %s: module name.
 #. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
-#: admin/pages/native-screens.php:304
-#: admin/pages/redirects-page.php:375
+#: admin/screen.php:304
+#: admin/sections/redirects/list.php:375
 #, php-format
 msgid "Switch on %s"
 msgstr ""
 
-#: admin/pages/native-screens.php:325
+#: admin/screen.php:325
 msgid "Nothing to set here"
 msgstr ""
 
-#: admin/pages/native-screens.php:325
+#: admin/screen.php:325
 msgid "This group has no settings of its own."
 msgstr ""
 
-#: admin/pages/native-screens.php:330
+#: admin/screen.php:330
 msgid "Save changes"
 msgstr ""
 
-#: admin/pages/native-screens.php:330
+#: admin/screen.php:330
 msgid "Restore defaults"
 msgstr ""
 
-#: admin/pages/native-screens.php:330
+#: admin/screen.php:330
 msgid "Restore the defaults on this tab?"
 msgstr ""
 
-#: admin/pages/redirects-page.php:30
+#: admin/sections/redirects/list.php:30
 msgid "301 Moved permanently"
 msgstr ""
 
-#: admin/pages/redirects-page.php:31
+#: admin/sections/redirects/list.php:31
 msgid "302 Found (temporary)"
 msgstr ""
 
-#: admin/pages/redirects-page.php:32
+#: admin/sections/redirects/list.php:32
 msgid "307 Temporary"
 msgstr ""
 
-#: admin/pages/redirects-page.php:33
+#: admin/sections/redirects/list.php:33
 msgid "308 Permanent"
 msgstr ""
 
-#: admin/pages/redirects-page.php:34
+#: admin/sections/redirects/list.php:34
 msgid "410 Gone"
 msgstr ""
 
-#: admin/pages/redirects-page.php:35
+#: admin/sections/redirects/list.php:35
 msgid "451 Unavailable for legal reasons"
 msgstr ""
 
-#: admin/pages/redirects-page.php:86
+#: admin/sections/redirects/list.php:86
 msgid "Rank Math's list is in use. Add, edit and delete redirects in Rank Math → Redirections."
 msgstr ""
 
-#: admin/pages/redirects-page.php:100
+#: admin/sections/redirects/list.php:100
 msgid "That redirect does not exist."
 msgstr ""
 
-#: admin/pages/redirects-page.php:121
+#: admin/sections/redirects/list.php:121
 msgid "Redirect added."
 msgstr ""
 
-#: admin/pages/redirects-page.php:121
+#: admin/sections/redirects/list.php:121
 msgid "Redirect saved."
 msgstr ""
 
-#: admin/pages/redirects-page.php:128
+#: admin/sections/redirects/list.php:128
 msgid "Choose an action."
 msgstr ""
 
-#: admin/pages/redirects-page.php:134
+#: admin/sections/redirects/list.php:134
 msgid "Select at least one redirect."
 msgstr ""
 
-#: admin/pages/redirects-page.php:156
+#: admin/sections/redirects/list.php:156
 msgid "deleted"
 msgstr ""
 
-#: admin/pages/redirects-page.php:157
+#: admin/sections/redirects/list.php:157
 msgid "switched on"
 msgstr ""
 
-#: admin/pages/redirects-page.php:158
+#: admin/sections/redirects/list.php:158
 msgid "switched off"
 msgstr ""
 
 #. translators: 1: number of redirects, 2: deleted, switched on or switched off.
-#: admin/pages/redirects-page.php:161
+#: admin/sections/redirects/list.php:161
 #, php-format
 msgid "%1$d redirect %2$s."
 msgid_plural "%1$d redirects %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/pages/redirects-page.php:207
-#: admin/settings-ui/rank-math-card.php:185
+#: admin/sections/redirects/list.php:207
+#: admin/sections/settings/rank-math.php:185
 #: includes/modules/bulk/bulk-csv.php:81
 #: includes/modules/bulk/bulk-csv.php:136
 #: includes/modules/internal-links/internal-links.php:712
@@ -716,111 +716,111 @@ msgstr[1] ""
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: admin/pages/redirects-page.php:253
+#: admin/sections/redirects/list.php:253
 msgid "Exact path"
 msgstr ""
 
-#: admin/pages/redirects-page.php:254
+#: admin/sections/redirects/list.php:254
 msgid "Pattern (regex)"
 msgstr ""
 
-#: admin/pages/redirects-page.php:260
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:260
+#: admin/sections/redirects/list.php:351
 msgid "Type"
 msgstr ""
 
-#: admin/pages/redirects-page.php:260
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:260
+#: admin/sections/redirects/list.php:351
 msgid "Match"
 msgstr ""
 
-#: admin/pages/redirects-page.php:269
+#: admin/sections/redirects/list.php:269
 msgid "Rank Math keeps the redirects"
 msgstr ""
 
-#: admin/pages/redirects-page.php:269
+#: admin/sections/redirects/list.php:269
 msgid "Rank Math's list is in use, so redirects are added, edited and deleted there."
 msgstr ""
 
-#: admin/pages/redirects-page.php:269
+#: admin/sections/redirects/list.php:269
 msgid "Open Rank Math redirections"
 msgstr ""
 
-#: admin/pages/redirects-page.php:301
+#: admin/sections/redirects/list.php:301
 msgid "Edit redirect"
 msgstr ""
 
-#: admin/pages/redirects-page.php:301
+#: admin/sections/redirects/list.php:301
 msgid "Add a redirect"
 msgstr ""
 
-#: admin/pages/redirects-page.php:306
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:306
+#: admin/sections/redirects/list.php:351
 msgid "Source"
 msgstr ""
 
-#: admin/pages/redirects-page.php:306
+#: admin/sections/redirects/list.php:306
 msgid "A path, or a pattern."
 msgstr ""
 
-#: admin/pages/redirects-page.php:307
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:307
+#: admin/sections/redirects/list.php:351
 msgid "Destination"
 msgstr ""
 
-#: admin/pages/redirects-page.php:307
+#: admin/sections/redirects/list.php:307
 msgid "Leave empty for 410 and 451."
 msgstr ""
 
-#: admin/pages/redirects-page.php:309
+#: admin/sections/redirects/list.php:309
 msgid "Save redirect"
 msgstr ""
 
-#: admin/pages/redirects-page.php:309
+#: admin/sections/redirects/list.php:309
 #: includes/modules/agent/agent-tools.php:133
 msgid "Add redirect"
 msgstr ""
 
-#: admin/pages/redirects-page.php:311
+#: admin/sections/redirects/list.php:311
 #: includes/modules/internal-links/silos.php:638
 msgid "Cancel"
 msgstr ""
 
-#: admin/pages/redirects-page.php:319
+#: admin/sections/redirects/list.php:319
 msgid "Search redirects"
 msgstr ""
 
-#: admin/pages/redirects-page.php:319
+#: admin/sections/redirects/list.php:319
 msgid "Search source or destination"
 msgstr ""
 
-#: admin/pages/redirects-page.php:320
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:320
+#: admin/sections/redirects/list.php:351
 msgid "Status"
 msgstr ""
 
-#: admin/pages/redirects-page.php:323
+#: admin/sections/redirects/list.php:323
 msgid "All"
 msgstr ""
 
-#: admin/pages/redirects-page.php:330
-#: admin/views/components.php:249
-#: admin/views/components.php:589
+#: admin/sections/redirects/list.php:330
+#: admin/components.php:249
+#: admin/components.php:589
 msgid "Rows"
 msgstr ""
 
-#: admin/pages/redirects-page.php:334
-#: admin/pages/redirects-page.php:349
-#: admin/views/components.php:253
+#: admin/sections/redirects/list.php:334
+#: admin/sections/redirects/list.php:349
+#: admin/components.php:253
 #: includes/modules/media/media-seo.php:365
 #: includes/modules/media/media-seo.php:372
 msgid "Apply"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/pages/redirects-page.php:337
-#: admin/views/components.php:257
-#: admin/views/components.php:596
+#: admin/sections/redirects/list.php:337
+#: admin/components.php:257
+#: admin/components.php:596
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -828,1573 +828,1573 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/pages/redirects-page.php:337
-#: admin/views/components.php:257
-#: admin/views/components.php:596
+#: admin/sections/redirects/list.php:337
+#: admin/components.php:257
+#: admin/components.php:596
 msgid "Clear filters"
 msgstr ""
 
 #. translators: 1: first row, 2: last row, 3: total rows.
-#: admin/pages/redirects-page.php:342
-#: admin/views/components.php:262
-#: admin/views/components.php:601
+#: admin/sections/redirects/list.php:342
+#: admin/components.php:262
+#: admin/components.php:601
 #, php-format
 msgid "Rows %1$s to %2$s of %3$s"
 msgstr ""
 
-#: admin/pages/redirects-page.php:349
+#: admin/sections/redirects/list.php:349
 msgid "Bulk action"
 msgstr ""
 
-#: admin/pages/redirects-page.php:349
+#: admin/sections/redirects/list.php:349
 msgid "Bulk actions"
 msgstr ""
 
-#: admin/pages/redirects-page.php:349
+#: admin/sections/redirects/list.php:349
 msgid "Switch on"
 msgstr ""
 
-#: admin/pages/redirects-page.php:349
+#: admin/sections/redirects/list.php:349
 msgid "Switch off"
 msgstr ""
 
-#: admin/pages/redirects-page.php:349
+#: admin/sections/redirects/list.php:349
 msgid "Delete"
 msgstr ""
 
-#: admin/pages/redirects-page.php:350
+#: admin/sections/redirects/list.php:350
 msgid "Select"
 msgstr ""
 
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:351
 msgid "Hits"
 msgstr ""
 
-#: admin/pages/redirects-page.php:351
+#: admin/sections/redirects/list.php:351
 msgid "Actions"
 msgstr ""
 
-#: admin/pages/redirects-page.php:356
+#: admin/sections/redirects/list.php:356
 msgid "No redirect matches"
 msgstr ""
 
-#: admin/pages/redirects-page.php:356
+#: admin/sections/redirects/list.php:356
 msgid "No redirects yet"
 msgstr ""
 
-#: admin/pages/redirects-page.php:356
+#: admin/sections/redirects/list.php:356
 msgid "Clear the filters to see every redirect."
 msgstr ""
 
-#: admin/pages/redirects-page.php:356
+#: admin/sections/redirects/list.php:356
 msgid "Add one above."
 msgstr ""
 
-#: admin/pages/redirects-page.php:366
+#: admin/sections/redirects/list.php:366
 msgid "Pattern"
 msgstr ""
 
-#: admin/pages/redirects-page.php:366
+#: admin/sections/redirects/list.php:366
 #: includes/modules/internal-links/link-anchors.php:145
 msgid "Exact"
 msgstr ""
 
 #. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
-#: admin/pages/redirects-page.php:373
+#: admin/sections/redirects/list.php:373
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
 #. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
-#: admin/pages/redirects-page.php:375
+#: admin/sections/redirects/list.php:375
 #, php-format
 msgid "Switch off %s"
 msgstr ""
 
 #. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
-#: admin/pages/redirects-page.php:377
+#: admin/sections/redirects/list.php:377
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
 #. translators: %s: the redirect's source path (the placeholder is filled in by $of above).
-#: admin/pages/redirects-page.php:377
+#: admin/sections/redirects/list.php:377
 msgid "Delete this redirect?"
 msgstr ""
 
-#: admin/pages/skills-entries.php:20
+#: admin/sections/skills/entries.php:20
 msgid "SEO counts, every hour"
 msgstr ""
 
-#: admin/pages/skills-entries.php:21
+#: admin/sections/skills/entries.php:21
 msgid "Counts the published items of the item types, and how many have no search title, no description or no focus keyword. It also counts how many descriptions were filled automatically, schema gaps, FAQ pages, noindex items and redirects. The schema count runs in slices of up to 20 seconds and keeps its place, so a large site finishes over several runs. The newest counts are kept for three hours, with one row a day kept for 120 days."
 msgstr ""
 
-#: admin/pages/skills-entries.php:22
+#: admin/sections/skills/entries.php:22
 msgid "Every tile on the RankWeb Dashboard, the Insights trends and the WordPress dashboard box is read from these counts. Nothing is counted while a screen loads."
 msgstr ""
 
-#: admin/pages/skills-entries.php:23
+#: admin/sections/skills/entries.php:23
 msgid "Every hour (first run a minute after an admin visit), and at once when the Dashboard is first opened or you press Count now."
 msgstr ""
 
-#: admin/pages/skills-entries.php:24
+#: admin/sections/skills/entries.php:24
 msgid "Your posts, their SEO fields and the redirect list."
 msgstr ""
 
-#: admin/pages/skills-entries.php:25
+#: admin/sections/skills/entries.php:25
 msgid "A stored copy of the counts, and the daily log of counts (120 days)."
 msgstr ""
 
-#: admin/pages/skills-entries.php:26
-#: admin/pages/skills-entries.php:61
-#: admin/pages/skills-entries.php:62
-#: admin/pages/skills-entries.php:74
-#: admin/pages/skills-entries.php:87
-#: admin/pages/skills-entries.php:88
-#: admin/pages/skills-entries.php:100
-#: admin/pages/skills-entries.php:111
-#: admin/pages/skills-entries.php:112
-#: admin/pages/skills-entries.php:124
-#: admin/pages/skills-entries.php:136
-#: admin/pages/skills-entries.php:148
-#: admin/pages/skills-entries.php:160
-#: admin/pages/skills-entries.php:172
-#: admin/pages/skills-entries.php:183
-#: admin/pages/skills-entries.php:184
-#: admin/pages/skills-entries.php:195
-#: admin/pages/skills-entries.php:196
-#: admin/pages/skills-entries.php:208
-#: admin/pages/skills-entries.php:219
-#: admin/pages/skills-entries.php:220
-#: admin/pages/skills-entries.php:231
-#: admin/pages/skills-entries.php:232
-#: admin/pages/skills-entries.php:243
-#: admin/pages/skills-entries.php:244
-#: admin/pages/skills-entries.php:256
-#: admin/pages/skills-entries.php:270
-#: admin/pages/skills-entries.php:294
-#: admin/pages/skills-entries.php:306
-#: admin/pages/skills-entries.php:320
-#: admin/pages/skills-entries.php:332
-#: admin/pages/skills-entries.php:356
-#: admin/pages/skills-entries.php:406
-#: admin/pages/skills-entries.php:418
-#: admin/pages/skills-entries.php:430
-#: admin/pages/skills-entries.php:442
-#: admin/pages/skills-entries.php:454
-#: admin/pages/skills-entries.php:465
-#: admin/pages/skills-entries.php:466
-#: admin/pages/skills-entries.php:477
-#: admin/pages/skills-entries.php:490
-#: admin/pages/skills-entries.php:504
-#: admin/pages/skills-entries.php:515
-#: admin/pages/skills-entries.php:516
-#: admin/pages/skills-entries.php:528
-#: admin/pages/skills-entries.php:578
-#: admin/pages/skills-entries.php:590
-#: admin/pages/skills-entries.php:602
-#: admin/pages/skills-entries.php:614
+#: admin/sections/skills/entries.php:26
+#: admin/sections/skills/entries.php:61
+#: admin/sections/skills/entries.php:62
+#: admin/sections/skills/entries.php:74
+#: admin/sections/skills/entries.php:87
+#: admin/sections/skills/entries.php:88
+#: admin/sections/skills/entries.php:100
+#: admin/sections/skills/entries.php:111
+#: admin/sections/skills/entries.php:112
+#: admin/sections/skills/entries.php:124
+#: admin/sections/skills/entries.php:136
+#: admin/sections/skills/entries.php:148
+#: admin/sections/skills/entries.php:160
+#: admin/sections/skills/entries.php:172
+#: admin/sections/skills/entries.php:183
+#: admin/sections/skills/entries.php:184
+#: admin/sections/skills/entries.php:195
+#: admin/sections/skills/entries.php:196
+#: admin/sections/skills/entries.php:208
+#: admin/sections/skills/entries.php:219
+#: admin/sections/skills/entries.php:220
+#: admin/sections/skills/entries.php:231
+#: admin/sections/skills/entries.php:232
+#: admin/sections/skills/entries.php:243
+#: admin/sections/skills/entries.php:244
+#: admin/sections/skills/entries.php:256
+#: admin/sections/skills/entries.php:270
+#: admin/sections/skills/entries.php:294
+#: admin/sections/skills/entries.php:306
+#: admin/sections/skills/entries.php:320
+#: admin/sections/skills/entries.php:332
+#: admin/sections/skills/entries.php:356
+#: admin/sections/skills/entries.php:406
+#: admin/sections/skills/entries.php:418
+#: admin/sections/skills/entries.php:430
+#: admin/sections/skills/entries.php:442
+#: admin/sections/skills/entries.php:454
+#: admin/sections/skills/entries.php:465
+#: admin/sections/skills/entries.php:466
+#: admin/sections/skills/entries.php:477
+#: admin/sections/skills/entries.php:490
+#: admin/sections/skills/entries.php:504
+#: admin/sections/skills/entries.php:515
+#: admin/sections/skills/entries.php:516
+#: admin/sections/skills/entries.php:528
+#: admin/sections/skills/entries.php:578
+#: admin/sections/skills/entries.php:590
+#: admin/sections/skills/entries.php:602
+#: admin/sections/skills/entries.php:614
 msgid "Nothing."
 msgstr ""
 
-#: admin/pages/skills-entries.php:32
+#: admin/sections/skills/entries.php:32
 msgid "Sitemap and llms.txt check, every hour"
 msgstr ""
 
-#: admin/pages/skills-entries.php:33
+#: admin/sections/skills/entries.php:33
 msgid "Checks that /sitemap_index.xml and /llms.txt, and the Directory sitemap where there is one, have their address rule and answer 200 when the site asks for them. If one fails, the address rules are rebuilt once and the check runs again. If it still fails, a notice shows on the Dashboard, the Plugins list and RankWeb's screens, and the admin gets an email. The same failing addresses are emailed at most once every 12 hours; a new failure is emailed at once."
 msgstr ""
 
-#: admin/pages/skills-entries.php:34
+#: admin/sections/skills/entries.php:34
 msgid "Search engines and AI tools stop reading the site's map and summary when these files answer 404. This catches that within the hour."
 msgstr ""
 
-#: admin/pages/skills-entries.php:35
+#: admin/sections/skills/entries.php:35
 msgid "Every hour (first run five minutes after an admin visit)."
 msgstr ""
 
-#: admin/pages/skills-entries.php:36
+#: admin/sections/skills/entries.php:36
 msgid "The stored address rules, and the two files on your own site."
 msgstr ""
 
-#: admin/pages/skills-entries.php:37
+#: admin/sections/skills/entries.php:37
 msgid "The last result, and the address rules when they have to be rebuilt."
 msgstr ""
 
-#: admin/pages/skills-entries.php:38
+#: admin/sections/skills/entries.php:38
 msgid "An email to the site's admin address, only when a file still fails after the rebuild."
 msgstr ""
 
-#: admin/pages/skills-entries.php:44
+#: admin/sections/skills/entries.php:44
 msgid "Address check, every week"
 msgstr ""
 
-#: admin/pages/skills-entries.php:45
+#: admin/sections/skills/entries.php:45
 msgid "Asks for the home page and one published post or page at their other addresses: http or https, with or without www, and the other trailing-slash form. It follows up to three redirects by hand and says whether each one reaches the right address in one permanent (301) redirect. A temporary redirect, a chain, an error, or the same page answering under two addresses is named. RankWeb does not fix this itself: the fix is on the server or the CDN."
 msgstr ""
 
-#: admin/pages/skills-entries.php:46
+#: admin/sections/skills/entries.php:46
 msgid "When one page answers at two addresses, search engines split its ranking between them."
 msgstr ""
 
-#: admin/pages/skills-entries.php:47
+#: admin/sections/skills/entries.php:47
 msgid "Once a week (first run an hour after an admin visit), or when you press Check addresses now."
 msgstr ""
 
-#: admin/pages/skills-entries.php:48
+#: admin/sections/skills/entries.php:48
 msgid "Your own site, at its http and www forms."
 msgstr ""
 
-#: admin/pages/skills-entries.php:49
+#: admin/sections/skills/entries.php:49
 msgid "The last check and its rows, shown on the Dashboard."
 msgstr ""
 
-#: admin/pages/skills-entries.php:50
+#: admin/sections/skills/entries.php:50
 msgid "Nothing outside the site: only requests to your own host in its other forms."
 msgstr ""
 
-#: admin/pages/skills-entries.php:56
+#: admin/sections/skills/entries.php:56
 msgid "Crawler access in robots.txt"
 msgstr ""
 
-#: admin/pages/skills-entries.php:57
+#: admin/sections/skills/entries.php:57
 msgid "Reads the site's robots.txt (the real file, or the one WordPress builds) and checks whether Googlebot, Bingbot and the AI crawlers RankWeb knows may read the home page. Each one is shown as let in, kept out as you chose in RankWeb, or kept out by robots.txt but not by RankWeb's setting. When InsightWeb is active, its last crawler-access result is shown too."
 msgstr ""
 
-#: admin/pages/skills-entries.php:58
+#: admin/sections/skills/entries.php:58
 msgid "A crawler blocked by mistake means the site can't appear in that search engine or AI tool."
 msgstr ""
 
-#: admin/pages/skills-entries.php:59
+#: admin/sections/skills/entries.php:59
 msgid "Each time the Dashboard is drawn."
 msgstr ""
 
-#: admin/pages/skills-entries.php:60
+#: admin/sections/skills/entries.php:60
 msgid "robots.txt, RankWeb's \"Crawlers kept out\" list, and InsightWeb's last crawler check when it is there."
 msgstr ""
 
-#: admin/pages/skills-entries.php:68
+#: admin/sections/skills/entries.php:68
 msgid "Missing titles filled, every day"
 msgstr ""
 
-#: admin/pages/skills-entries.php:69
+#: admin/sections/skills/entries.php:69
 msgid "Finds published items of the item types that still have no stored search title, up to 500 a run, and fills their title and description by the same rules as a save. Where the site has section hub pages, it opens each hub's first page and stores the title and description it prints, so the Rank Math box shows the same text. Where the site has a Directory, listings without a stored contact score get one, up to 1,000 a run. A value an editor typed is never replaced."
 msgstr ""
 
-#: admin/pages/skills-entries.php:70
+#: admin/sections/skills/entries.php:70
 msgid "Items published without the editor (by import or a direct status change) still get their search fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:71
+#: admin/sections/skills/entries.php:71
 msgid "Once a day (first run an hour after an admin visit). Titles are also filled each time a published item is saved."
 msgstr ""
 
-#: admin/pages/skills-entries.php:72
+#: admin/sections/skills/entries.php:72
 msgid "Your posts and their fields, and the hub pages on your own site."
 msgstr ""
 
-#: admin/pages/skills-entries.php:73
+#: admin/sections/skills/entries.php:73
 msgid "Rank Math's title and description fields where they are empty or still hold the earlier automatic text, plus a note that they were filled automatically."
 msgstr ""
 
-#: admin/pages/skills-entries.php:83
+#: admin/sections/skills/entries.php:83
 msgid "Works out who prints the page head. With Rank Math active, Rank Math prints it and RankWeb only adjusts what Rank Math prints. With Yoast SEO, SEOPress or All in One SEO active, RankWeb adds nothing to the head. With none of them, RankWeb prints the meta description, Open Graph and Twitter tags, robots rules, a schema type for posts and pages, and keeps noindex items out of WordPress's own sitemap."
 msgstr ""
 
-#: admin/pages/skills-entries.php:84
+#: admin/sections/skills/entries.php:84
 msgid "Each tag is printed once, by one plugin, so the page never carries two different descriptions or canonicals."
 msgstr ""
 
-#: admin/pages/skills-entries.php:85
-#: admin/pages/skills-entries.php:217
+#: admin/sections/skills/entries.php:85
+#: admin/sections/skills/entries.php:217
 msgid "On every page view."
 msgstr ""
 
-#: admin/pages/skills-entries.php:86
+#: admin/sections/skills/entries.php:86
 msgid "Which SEO plugins are active, and each item's SEO fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:94
+#: admin/sections/skills/entries.php:94
 msgid "Search titles and descriptions"
 msgstr ""
 
-#: admin/pages/skills-entries.php:95
+#: admin/sections/skills/entries.php:95
 msgid "Writes a search title and description for each item when it is published or saved, only where the field is empty or still holds the earlier automatic text. Long titles are cut at a word. The description is the excerpt, otherwise the first real paragraph. For list pages (section hubs, category and tag pages, filtered lists, later pages) the title and description are built as the page is shown, so they follow its count and page number. You can set a separator and text to go before every title."
 msgstr ""
 
-#: admin/pages/skills-entries.php:96
+#: admin/sections/skills/entries.php:96
 msgid "Every page gets a sensible title and snippet in search results without anyone typing one."
 msgstr ""
 
-#: admin/pages/skills-entries.php:97
+#: admin/sections/skills/entries.php:97
 msgid "When a published item is saved, and on each view of a list page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:98
+#: admin/sections/skills/entries.php:98
 msgid "The item's title, excerpt, content and terms."
 msgstr ""
 
-#: admin/pages/skills-entries.php:99
+#: admin/sections/skills/entries.php:99
 msgid "Rank Math's title and description fields on items. List pages write nothing."
 msgstr ""
 
-#: admin/pages/skills-entries.php:106
+#: admin/sections/skills/entries.php:106
 msgid "Canonical addresses"
 msgstr ""
 
-#: admin/pages/skills-entries.php:107
+#: admin/sections/skills/entries.php:107
 msgid "Sets the canonical address on pages Rank Math can't work out: section hubs and places (with their page number, without filters), and filtered or sorted lists (filters in a fixed order, sort left out). A filtered list with one category or tag and enough items is a page of its own. Fewer items, several filters, or a search inside a list makes it noindex, pointing at the unfiltered page. A canonical typed in Rank Math always wins."
 msgstr ""
 
-#: admin/pages/skills-entries.php:108
+#: admin/sections/skills/entries.php:108
 msgid "Stops endless filter combinations from becoming duplicate pages in search."
 msgstr ""
 
-#: admin/pages/skills-entries.php:109
+#: admin/sections/skills/entries.php:109
 msgid "On every view of a list page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:110
+#: admin/sections/skills/entries.php:110
 msgid "The address's filters and the list's item count."
 msgstr ""
 
-#: admin/pages/skills-entries.php:118
+#: admin/sections/skills/entries.php:118
 msgid "Noindex rules"
 msgstr ""
 
-#: admin/pages/skills-entries.php:119
+#: admin/sections/skills/entries.php:119
 msgid "Adds noindex where an item's state or a list's size calls for it. That covers password-protected items, WooCommerce cart, checkout and account pages, and every feed (links still followed). Where the site has them, it also covers closed opportunities and empty Directory pages. Author, date, page-2-and-later, attachment and empty category archives can be switched to noindex too. Items kept out this way are also left out of the sitemaps. A noindex another plugin adds (for example on a staging copy) is kept."
 msgstr ""
 
-#: admin/pages/skills-entries.php:120
+#: admin/sections/skills/entries.php:120
 msgid "Thin, private or out-of-date pages stay out of search results."
 msgstr ""
 
-#: admin/pages/skills-entries.php:121
+#: admin/sections/skills/entries.php:121
 msgid "On every page view and sitemap build."
 msgstr ""
 
-#: admin/pages/skills-entries.php:122
+#: admin/sections/skills/entries.php:122
 msgid "Each item's state and the settings under Robots rules."
 msgstr ""
 
-#: admin/pages/skills-entries.php:123
+#: admin/sections/skills/entries.php:123
 msgid "Nothing on a page view."
 msgstr ""
 
-#: admin/pages/skills-entries.php:130
+#: admin/sections/skills/entries.php:130
 msgid "SEO panel in the editor"
 msgstr ""
 
-#: admin/pages/skills-entries.php:131
+#: admin/sections/skills/entries.php:131
 msgid "A RankWeb sidebar in the block editor, and a box in the classic editor, for each post, page and press item. It shows a content score and checklist (focus keyword in the title, intro and subheadings, length, internal and outside links), a Google result preview for desktop and mobile, and a share preview. It holds the SEO title, description, focus keyword, schema type, primary category, the robots choices (noindex, nofollow, noarchive, nosnippet, longest snippet), a canonical address, a 301 redirect, and the share title, description and image."
 msgstr ""
 
-#: admin/pages/skills-entries.php:132
+#: admin/sections/skills/entries.php:132
 msgid "Everything search engines and share cards see for one page is set in one place, next to the content."
 msgstr ""
 
-#: admin/pages/skills-entries.php:133
+#: admin/sections/skills/entries.php:133
 msgid "When you edit an item; saved with the item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:134
+#: admin/sections/skills/entries.php:134
 msgid "The item being edited."
 msgstr ""
 
-#: admin/pages/skills-entries.php:135
+#: admin/sections/skills/entries.php:135
 msgid "The item's own SEO fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:142
+#: admin/sections/skills/entries.php:142
 msgid "SEO for categories, tags and authors"
 msgstr ""
 
-#: admin/pages/skills-entries.php:143
+#: admin/sections/skills/entries.php:143
 msgid "Adds a search title, a search description and a noindex choice to category, tag and other term screens, and to each user profile (the author page). If RankWeb's fields for a user are empty, it uses Rank Math's stored user fields. These fields are printed only when RankWeb prints the page head."
 msgstr ""
 
-#: admin/pages/skills-entries.php:144
+#: admin/sections/skills/entries.php:144
 msgid "Archive and author pages get their own snippet rather than a generic one."
 msgstr ""
 
-#: admin/pages/skills-entries.php:145
+#: admin/sections/skills/entries.php:145
 msgid "When you edit a term or a profile; printed on their pages."
 msgstr ""
 
-#: admin/pages/skills-entries.php:146
+#: admin/sections/skills/entries.php:146
 msgid "The term or user fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:147
+#: admin/sections/skills/entries.php:147
 msgid "Term and user meta."
 msgstr ""
 
-#: admin/pages/skills-entries.php:154
+#: admin/sections/skills/entries.php:154
 #: includes/modules/content-analysis/primary-term.php:61
 #: assets/admin/editor-sidebar.js:362
 msgid "Primary category"
 msgstr ""
 
-#: admin/pages/skills-entries.php:155
+#: admin/sections/skills/entries.php:155
 msgid "Lets the editor pick which of a post's categories is the main one, in the block editor sidebar or the classic box. That category fills the category part of the post's address (the permalink tag for category) and is the one shown in the breadcrumbs."
 msgstr ""
 
-#: admin/pages/skills-entries.php:156
+#: admin/sections/skills/entries.php:156
 msgid "A post in several categories keeps one steady address and one clear trail."
 msgstr ""
 
-#: admin/pages/skills-entries.php:157
+#: admin/sections/skills/entries.php:157
 msgid "When you edit a post."
 msgstr ""
 
-#: admin/pages/skills-entries.php:158
+#: admin/sections/skills/entries.php:158
 msgid "The post's categories."
 msgstr ""
 
-#: admin/pages/skills-entries.php:159
+#: admin/sections/skills/entries.php:159
 msgid "The chosen category, on the post."
 msgstr ""
 
-#: admin/pages/skills-entries.php:166
+#: admin/sections/skills/entries.php:166
 msgid "Share images and Open Graph"
 msgstr ""
 
-#: admin/pages/skills-entries.php:167
+#: admin/sections/skills/entries.php:167
 msgid "Picks a share image when none is chosen: the item's own image, otherwise the featured image, otherwise the site's share image. Every share image is given as one 1,080 by 1,080 square JPEG, with its alt text. Only the types you list are shared as articles; every other page is shared as a website. A missing page (404) shares no image. With the Social module, it also prints twitter:site and, if you switch it on, adds an \"appeared first on\" line with links back to your site to each feed item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:168
+#: admin/sections/skills/entries.php:168
 msgid "Links shared on social sites and chat apps show the right picture and text."
 msgstr ""
 
-#: admin/pages/skills-entries.php:169
+#: admin/sections/skills/entries.php:169
 msgid "On every page view and feed request."
 msgstr ""
 
-#: admin/pages/skills-entries.php:170
+#: admin/sections/skills/entries.php:170
 msgid "Each item's images and the share settings."
 msgstr ""
 
-#: admin/pages/skills-entries.php:171
+#: admin/sections/skills/entries.php:171
 msgid "The square image copy, made from the original upload when it is first needed."
 msgstr ""
 
-#: admin/pages/skills-entries.php:178
+#: admin/sections/skills/entries.php:178
 msgid "Verification tags and blocked crawlers"
 msgstr ""
 
-#: admin/pages/skills-entries.php:179
+#: admin/sections/skills/entries.php:179
 msgid "Prints the verification tags you paste for Google Search Console, Bing, Yandex and Pinterest. It also adds a \"Disallow: /\" group to robots.txt for each crawler you list (for example GPTBot or CCBot). Both are empty until you fill them in. The verification tags print only when RankWeb prints the head; Rank Math has its own box for them. A crawler that ignores robots.txt isn't stopped."
 msgstr ""
 
-#: admin/pages/skills-entries.php:180
+#: admin/sections/skills/entries.php:180
 msgid "Proves to search tools that you own the site, and lets you keep chosen AI crawlers out."
 msgstr ""
 
-#: admin/pages/skills-entries.php:181
+#: admin/sections/skills/entries.php:181
 msgid "On every page view and robots.txt request."
 msgstr ""
 
-#: admin/pages/skills-entries.php:182
+#: admin/sections/skills/entries.php:182
 msgid "The codes and crawler names in Settings."
 msgstr ""
 
-#: admin/pages/skills-entries.php:190
+#: admin/sections/skills/entries.php:190
 msgid "Text files at the site root"
 msgstr ""
 
-#: admin/pages/skills-entries.php:191
+#: admin/sections/skills/entries.php:191
 msgid "Serves the text files you write under Settings → Search engines and crawlers, such as /security.txt, /.well-known/security.txt or /ai-context.txt, as plain text. Each starts with a line \"=== name.txt\". Names end in .txt and sit at the root or in .well-known/. robots.txt and llms.txt are left to their own modules, and a real file with the same name on the server is answered by the server instead. Up to 20 files of 64 KB. Empty until you add one."
 msgstr ""
 
-#: admin/pages/skills-entries.php:192
+#: admin/sections/skills/entries.php:192
 msgid "Some files are expected at a fixed address, such as security.txt for reporting security problems, without uploading files to the server."
 msgstr ""
 
-#: admin/pages/skills-entries.php:193
+#: admin/sections/skills/entries.php:193
 msgid "On each request for one of those addresses."
 msgstr ""
 
-#: admin/pages/skills-entries.php:194
+#: admin/sections/skills/entries.php:194
 msgid "The files in Settings."
 msgstr ""
 
-#: admin/pages/skills-entries.php:202
+#: admin/sections/skills/entries.php:202
 msgid "Extra sitemaps and the HTML sitemap"
 msgstr ""
 
-#: admin/pages/skills-entries.php:203
+#: admin/sections/skills/entries.php:203
 msgid "Adds a Directory sitemap of place pages that have listings, and a sitemap of the filtered lists that can be indexed, to Rank Math's sitemap. The filtered sitemap is rebuilt once a day, never while a page is requested. Without Rank Math it serves an image sitemap of the images each page shows (newest 500 pages, kept six hours). It also makes a /sitemap/ page once with an HTML sitemap for people, and never makes it again, even if you delete it."
 msgstr ""
 
-#: admin/pages/skills-entries.php:204
+#: admin/sections/skills/entries.php:204
 msgid "Search engines find pages that no plugin would otherwise list."
 msgstr ""
 
-#: admin/pages/skills-entries.php:205
+#: admin/sections/skills/entries.php:205
 msgid "Filtered sitemap: once a day (first run ten minutes after an admin visit). The rest: when requested. The /sitemap/ page: on the first admin visit by someone who can publish pages."
 msgstr ""
 
-#: admin/pages/skills-entries.php:206
+#: admin/sections/skills/entries.php:206
 msgid "Your published items, places and images."
 msgstr ""
 
-#: admin/pages/skills-entries.php:207
+#: admin/sections/skills/entries.php:207
 msgid "The stored filtered list, and the /sitemap/ page (once)."
 msgstr ""
 
-#: admin/pages/skills-entries.php:214
+#: admin/sections/skills/entries.php:214
 #: includes/rest/routes.php:699
 msgid "Breadcrumbs"
 msgstr ""
 
-#: admin/pages/skills-entries.php:215
+#: admin/sections/skills/entries.php:215
 msgid "Builds the breadcrumb trail for each kind of page (for example Home › Section › primary category for an item), using the Breadcrumb Title typed in Rank Math where there is one. Rank Math prints that trail as the page's one BreadcrumbList. A breadcrumbs block shows it on the page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:216
+#: admin/sections/skills/entries.php:216
 msgid "Visitors and search engines see where a page sits on the site."
 msgstr ""
 
-#: admin/pages/skills-entries.php:218
+#: admin/sections/skills/entries.php:218
 msgid "The page's section, primary category and parents."
 msgstr ""
 
-#: admin/pages/skills-entries.php:226
+#: admin/sections/skills/entries.php:226
 #: includes/rest/routes.php:698
 msgid "llms.txt"
 msgstr ""
 
-#: admin/pages/skills-entries.php:227
+#: admin/sections/skills/entries.php:227
 msgid "Shapes the llms.txt file Rank Math writes. It starts with the site name. Each item is described by its search description (otherwise its excerpt), pages come in the order you set, guides are listed first, and section lines carry their live count and date. RankWeb doesn't write the file itself."
 msgstr ""
 
-#: admin/pages/skills-entries.php:228
+#: admin/sections/skills/entries.php:228
 msgid "AI tools get a clean, current summary of what the site holds."
 msgstr ""
 
-#: admin/pages/skills-entries.php:229
+#: admin/sections/skills/entries.php:229
 msgid "When llms.txt is requested."
 msgstr ""
 
-#: admin/pages/skills-entries.php:230
+#: admin/sections/skills/entries.php:230
 msgid "Your pages, items and their descriptions."
 msgstr ""
 
-#: admin/pages/skills-entries.php:238
+#: admin/sections/skills/entries.php:238
 msgid "Markdown for agents"
 msgstr ""
 
-#: admin/pages/skills-entries.php:239
+#: admin/sections/skills/entries.php:239
 msgid "When a request asks for text/markdown rather than HTML, the home page and single pages are sent as Markdown. The Markdown holds the title, the summary, then the headings, text, lists, tables, links and image alt text, without menus, footer, forms or scripts. It is marked private and never cached, with a link back to the HTML page. Browsers always get the HTML. Password-protected pages, previews and signed-in visitors are never converted."
 msgstr ""
 
-#: admin/pages/skills-entries.php:240
+#: admin/sections/skills/entries.php:240
 msgid "AI agents read the page's content without the clutter."
 msgstr ""
 
-#: admin/pages/skills-entries.php:241
+#: admin/sections/skills/entries.php:241
 msgid "On each request that asks for Markdown."
 msgstr ""
 
-#: admin/pages/skills-entries.php:242
+#: admin/sections/skills/entries.php:242
 msgid "The page as a browser would get it."
 msgstr ""
 
-#: admin/pages/skills-entries.php:250
+#: admin/sections/skills/entries.php:250
 msgid "Reprints and original source"
 msgstr ""
 
-#: admin/pages/skills-entries.php:251
+#: admin/sections/skills/entries.php:251
 msgid "A box on posts, pages and press items to mark an article as republished. You enter the original address, source and date. You can point the canonical at the original and add a line under the article saying where it first appeared, with a nofollow link."
 msgstr ""
 
-#: admin/pages/skills-entries.php:252
+#: admin/sections/skills/entries.php:252
 msgid "Republished articles credit the original and don't compete with it in search."
 msgstr ""
 
-#: admin/pages/skills-entries.php:253
+#: admin/sections/skills/entries.php:253
 msgid "When you save the item; applied on its page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:254
+#: admin/sections/skills/entries.php:254
 msgid "The box's fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:255
+#: admin/sections/skills/entries.php:255
 msgid "The item's reprint fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:264
+#: admin/sections/skills/entries.php:264
 msgid "Automatic internal links"
 msgstr ""
 
-#: admin/pages/skills-entries.php:265
+#: admin/sections/skills/entries.php:265
 msgid "Each item has link keywords; until you set them, its focus keywords are used. Where another item's text uses one of those words, a link is added as the page is shown. You choose the limits: the most links per item, one per target page, the first mention only, never to itself, and skipping pages already linked by hand. Every link in an item, added or typed, is recorded. No link is added until you list a post type."
 msgstr ""
 
-#: admin/pages/skills-entries.php:266
+#: admin/sections/skills/entries.php:266
 msgid "Related pages link to each other without anyone adding the links by hand."
 msgstr ""
 
-#: admin/pages/skills-entries.php:267
+#: admin/sections/skills/entries.php:267
 msgid "Links are added on page view (cached per item). The keyword list is rebuilt once a day, a few seconds after a change to the linked types in Settings, and per item on save."
 msgstr ""
 
-#: admin/pages/skills-entries.php:268
+#: admin/sections/skills/entries.php:268
 msgid "Link keywords of published items of the linked types."
 msgstr ""
 
-#: admin/pages/skills-entries.php:269
+#: admin/sections/skills/entries.php:269
 msgid "RankWeb's keyword and link tables, and a cached linked copy of each item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:276
+#: admin/sections/skills/entries.php:276
 msgid "Link audit"
 msgstr ""
 
-#: admin/pages/skills-entries.php:277
+#: admin/sections/skills/entries.php:277
 msgid "Opens each published item of the linked types as a visitor would see it and records its links. Addresses on this site that no item owns are checked once (a 404 or 410 counts as broken, a 3xx as a redirect; each answer is kept six days). It then works out links in and out, clicks from the home page and menus, and pages nothing links to. It lists pages that are too deep, that have too many links, or that link to thank-you or download pages. It works in slices of about 20 seconds, so no tab has to stay open."
 msgstr ""
 
-#: admin/pages/skills-entries.php:278
+#: admin/sections/skills/entries.php:278
 msgid "Finds orphan pages, broken links and pages buried too deep to be found."
 msgstr ""
 
-#: admin/pages/skills-entries.php:279
+#: admin/sections/skills/entries.php:279
 msgid "Once a day (first run 20 minutes after an admin visit), or at once from RankWeb → Internal links; each slice carries on 30 seconds later."
 msgstr ""
 
-#: admin/pages/skills-entries.php:280
+#: admin/sections/skills/entries.php:280
 msgid "Your items, menus and the addresses they link to on your own site."
 msgstr ""
 
-#: admin/pages/skills-entries.php:281
+#: admin/sections/skills/entries.php:281
 msgid "One audit row per item, and the checked answers."
 msgstr ""
 
-#: admin/pages/skills-entries.php:282
+#: admin/sections/skills/entries.php:282
 msgid "Nothing outside the site: only requests to your own addresses."
 msgstr ""
 
-#: admin/pages/skills-entries.php:288
+#: admin/sections/skills/entries.php:288
 #: includes/modules/internal-links/link-audit.php:666
 msgid "Anchor mix"
 msgstr ""
 
-#: admin/pages/skills-entries.php:289
+#: admin/sections/skills/entries.php:289
 msgid "Sorts the text of every recorded link into a type: exact, partial, branded, generic, bare address, image, long-tail or other. For each page it shows the share of each type in the links pointing to it, and warns when exact match goes over 20%, or any other type over 60%, once it has at least five links. The auto-linker then uses another keyword rather than push a page over a limit."
 msgstr ""
 
-#: admin/pages/skills-entries.php:290
+#: admin/sections/skills/entries.php:290
 msgid "Keeps link text varied and natural."
 msgstr ""
 
-#: admin/pages/skills-entries.php:291
+#: admin/sections/skills/entries.php:291
 msgid "Worked out by the daily link audit."
 msgstr ""
 
-#: admin/pages/skills-entries.php:292
+#: admin/sections/skills/entries.php:292
 msgid "The recorded links."
 msgstr ""
 
-#: admin/pages/skills-entries.php:293
+#: admin/sections/skills/entries.php:293
 msgid "A stored snapshot of the mix."
 msgstr ""
 
-#: admin/pages/skills-entries.php:300
+#: admin/sections/skills/entries.php:300
 #: includes/modules/internal-links/link-audit.php:674
 msgid "Silos"
 msgstr ""
 
-#: admin/pages/skills-entries.php:301
+#: admin/sections/skills/entries.php:301
 msgid "A silo is one hub page and its supporting pages, in order. The end of each page in a silo gets a list of its silo links: the hub links to its pages, and each page links to the hub and its neighbours. The auto-linker never links into another silo's supporting page, only to its hub. The Silos screen flags silos with too few pages and addresses that are too deep. An item can be in one silo only."
 msgstr ""
 
-#: admin/pages/skills-entries.php:302
+#: admin/sections/skills/entries.php:302
 msgid "Groups pages on one topic so they support each other."
 msgstr ""
 
-#: admin/pages/skills-entries.php:303
+#: admin/sections/skills/entries.php:303
 msgid "Set up by hand on RankWeb → Internal links → Silos; links shown on each page view."
 msgstr ""
 
-#: admin/pages/skills-entries.php:304
+#: admin/sections/skills/entries.php:304
 msgid "The silos you set up."
 msgstr ""
 
-#: admin/pages/skills-entries.php:305
+#: admin/sections/skills/entries.php:305
 msgid "RankWeb's silo tables."
 msgstr ""
 
-#: admin/pages/skills-entries.php:314
+#: admin/sections/skills/entries.php:314
 msgid "Structured data for the site's own content"
 msgstr ""
 
-#: admin/pages/skills-entries.php:315
+#: admin/sections/skills/entries.php:315
 msgid "Adds the site's own JSON-LD to the page's one graph. Every page gets the publisher and the website; there is no search box. List pages get a CollectionPage with a list of their items, and Contact and About get their own page types. Where the site has them, listings get an Organization node, articles a type that fits them, open jobs a JobPosting, and campaigns an Event. Pictures are never AVIF or WebP. With Rank Math active, each Page also gets one Rank Math schema entry naming its real type, so Rank Math's screens show it; an entry an editor made is left alone."
 msgstr ""
 
-#: admin/pages/skills-entries.php:316
+#: admin/sections/skills/entries.php:316
 msgid "Search engines understand what each page is and can show rich results."
 msgstr ""
 
-#: admin/pages/skills-entries.php:317
+#: admin/sections/skills/entries.php:317
 msgid "On every page view. Rank Math entries: when a Page is saved."
 msgstr ""
 
-#: admin/pages/skills-entries.php:318
+#: admin/sections/skills/entries.php:318
 msgid "Each item's fields and the site's settings."
 msgstr ""
 
-#: admin/pages/skills-entries.php:319
+#: admin/sections/skills/entries.php:319
 msgid "Rank Math schema entries on Pages, only when Rank Math is connected."
 msgstr ""
 
-#: admin/pages/skills-entries.php:326
+#: admin/sections/skills/entries.php:326
 msgid "Structured data box"
 msgstr ""
 
-#: admin/pages/skills-entries.php:327
+#: admin/sections/skills/entries.php:327
 msgid "A box on the edit screen to choose one of the types in Google's search gallery: Recipe, Product, Local business, Event, Job posting, Course, Fact check, Profile page, Software app, Book, Movie or Review. You fill in its fields. Until every required field is filled, nothing is printed and the box says what is missing."
 msgstr ""
 
-#: admin/pages/skills-entries.php:328
+#: admin/sections/skills/entries.php:328
 msgid "Gives a page rich-result markup without writing code."
 msgstr ""
 
-#: admin/pages/skills-entries.php:329
+#: admin/sections/skills/entries.php:329
 msgid "When you save the item; printed on its page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:330
+#: admin/sections/skills/entries.php:330
 msgid "The fields you fill in."
 msgstr ""
 
-#: admin/pages/skills-entries.php:331
+#: admin/sections/skills/entries.php:331
 msgid "One node per item, on the item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:338
+#: admin/sections/skills/entries.php:338
 msgid "Custom schema and import from a URL"
 msgstr ""
 
-#: admin/pages/skills-entries.php:339
+#: admin/sections/skills/entries.php:339
 msgid "A Custom schema box on posts and pages for your own JSON-LD (one or several nodes), checked on save; a broken block isn't saved and the reason is shown. It also holds Speakable selectors and the page's \"about\" and \"mentions\". \"Import from a URL\" fetches a page you name and puts its JSON-LD in the box for you to adapt. A link opens Google's Rich Results Test for the item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:340
+#: admin/sections/skills/entries.php:340
 msgid "For markup the built-in types don't cover."
 msgstr ""
 
-#: admin/pages/skills-entries.php:341
+#: admin/sections/skills/entries.php:341
 msgid "When you save the item. The import runs only when you enter an address and press Import and save."
 msgstr ""
 
-#: admin/pages/skills-entries.php:342
+#: admin/sections/skills/entries.php:342
 msgid "The box, and the page you name for an import."
 msgstr ""
 
-#: admin/pages/skills-entries.php:343
+#: admin/sections/skills/entries.php:343
 msgid "The item's custom schema."
 msgstr ""
 
-#: admin/pages/skills-entries.php:344
+#: admin/sections/skills/entries.php:344
 msgid "For an import only: a request to the address you entered. The Rich Results link is opened by you, not by RankWeb."
 msgstr ""
 
-#: admin/pages/skills-entries.php:350
+#: admin/sections/skills/entries.php:350
 msgid "FAQ and FAQPage"
 msgstr ""
 
-#: admin/pages/skills-entries.php:351
+#: admin/sections/skills/entries.php:351
 msgid "An FAQ box on the edit screen of every public post type and taxonomy (untick types on RankWeb → FAQ). It holds questions built from the page's own fields, where the site provides them, and your own questions, which show only once approved. A page shows 3 to 6 questions (posts from 2), or none. The FAQPage schema is read from the questions shown, word for word. A page that already has a Rank Math FAQ block keeps that one. RankWeb → FAQ lists the pages with an FAQ and the drafts waiting, with bulk Approve."
 msgstr ""
 
-#: admin/pages/skills-entries.php:352
+#: admin/sections/skills/entries.php:352
 msgid "Answers common questions on the page, in a form search engines can read."
 msgstr ""
 
-#: admin/pages/skills-entries.php:353
+#: admin/sections/skills/entries.php:353
 msgid "Shown on each page view. The FAQ count is kept an hour and rebuilt in the background when the Dashboard needs it, or when you press Recount."
 msgstr ""
 
-#: admin/pages/skills-entries.php:354
+#: admin/sections/skills/entries.php:354
 msgid "The item's fields and its FAQ box."
 msgstr ""
 
-#: admin/pages/skills-entries.php:355
+#: admin/sections/skills/entries.php:355
 msgid "The FAQ on the post or term."
 msgstr ""
 
-#: admin/pages/skills-entries.php:362
+#: admin/sections/skills/entries.php:362
 msgid "Video schema and sitemap"
 msgstr ""
 
-#: admin/pages/skills-entries.php:363
+#: admin/sections/skills/entries.php:363
 msgid "Finds YouTube and Vimeo videos in the content of the post types you list. It reads each video's title and thumbnail, plus duration and date for Vimeo, from the provider's public oEmbed service; YouTube gives no duration or date for free. Each video is added to the page as a VideoObject and listed in video-sitemap.xml."
 msgstr ""
 
-#: admin/pages/skills-entries.php:364
+#: admin/sections/skills/entries.php:364
 msgid "Videos can show in video search results."
 msgstr ""
 
-#: admin/pages/skills-entries.php:365
+#: admin/sections/skills/entries.php:365
 msgid "When an item is saved, and once a day for a batch of items not yet scanned (first run 25 minutes after an admin visit). Nothing runs with no post types listed."
 msgstr ""
 
-#: admin/pages/skills-entries.php:366
+#: admin/sections/skills/entries.php:366
 msgid "Item content, and YouTube or Vimeo oEmbed."
 msgstr ""
 
-#: admin/pages/skills-entries.php:367
+#: admin/sections/skills/entries.php:367
 msgid "The video details, on the item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:368
+#: admin/sections/skills/entries.php:368
 msgid "Each video's public address, to youtube.com/oembed or vimeo.com/api/oembed.json."
 msgstr ""
 
-#: admin/pages/skills-entries.php:376
+#: admin/sections/skills/entries.php:376
 msgid "Content analysis on the published page"
 msgstr ""
 
-#: admin/pages/skills-entries.php:377
+#: admin/sections/skills/entries.php:377
 msgid "For pages built from blocks, shortcodes or patterns, Rank Math's analyzer reads the published page's main region rather than the nearly empty stored text. Short summary types skip the tests that don't fit them, such as 600+ words, keyword density and a table of contents. The rendered copy is cached 12 hours for the editor and dropped when the page is saved. A \"RankWeb content\" panel in the editor shows the item's focus keyphrases and any other page that already uses them, and its search queries from the last 28 days (from Search Insights). It also shows pages it could link to, its length beside similar items, and its automatic FAQ questions."
 msgstr ""
 
-#: admin/pages/skills-entries.php:378
+#: admin/sections/skills/entries.php:378
 msgid "Scores and advice are based on what visitors actually see."
 msgstr ""
 
-#: admin/pages/skills-entries.php:379
+#: admin/sections/skills/entries.php:379
 msgid "In the editor, and when Rank Math's Update SEO Scores runs."
 msgstr ""
 
-#: admin/pages/skills-entries.php:380
+#: admin/sections/skills/entries.php:380
 msgid "The published page on your own site, and Search Insights data when it is there."
 msgstr ""
 
-#: admin/pages/skills-entries.php:381
+#: admin/sections/skills/entries.php:381
 msgid "A cached copy of the rendered page; the panel writes nothing."
 msgstr ""
 
-#: admin/pages/skills-entries.php:382
+#: admin/sections/skills/entries.php:382
 msgid "Nothing outside the site."
 msgstr ""
 
-#: admin/pages/skills-entries.php:388
+#: admin/sections/skills/entries.php:388
 msgid "Focus keywords"
 msgstr ""
 
-#: admin/pages/skills-entries.php:389
+#: admin/sections/skills/entries.php:389
 msgid "A listing gets its name as its focus keyword when it is published. Other items get a short phrase through RankWeb's API, which the workers' job uses. A keyword is written only where the field is empty, only if the words appear together in the SEO title, and never if another published page already has it. A dry run counts without writing."
 msgstr ""
 
-#: admin/pages/skills-entries.php:390
+#: admin/sections/skills/entries.php:390
 msgid "Each page targets its own phrase, and no two pages compete for the same one."
 msgstr ""
 
-#: admin/pages/skills-entries.php:391
+#: admin/sections/skills/entries.php:391
 msgid "When a listing is published, and when the workers' job calls the API."
 msgstr ""
 
-#: admin/pages/skills-entries.php:392
+#: admin/sections/skills/entries.php:392
 msgid "Items, their SEO titles and existing keyphrases."
 msgstr ""
 
-#: admin/pages/skills-entries.php:393
+#: admin/sections/skills/entries.php:393
 msgid "Rank Math's focus keyword field."
 msgstr ""
 
-#: admin/pages/skills-entries.php:394
+#: admin/sections/skills/entries.php:394
 msgid "Nothing; the workers' job calls in."
 msgstr ""
 
-#: admin/pages/skills-entries.php:400
+#: admin/sections/skills/entries.php:400
 msgid "Bulk edit and SEO CSV"
 msgstr ""
 
-#: admin/pages/skills-entries.php:401
+#: admin/sections/skills/entries.php:401
 msgid "On the post lists of the types you choose: an SEO column, filters (missing title, missing description, missing focus keyword, noindex, no internal links in), Quick Edit for title, description and focus keyword, and Bulk Edit for focus keyword, link keywords and the index rule. RankWeb → SEO CSV exports and imports id, title, description, focus keyword, link keywords and canonical. Only the columns in the file are written. The import runs as a dry run first and lists the rows it couldn't use."
 msgstr ""
 
-#: admin/pages/skills-entries.php:402
+#: admin/sections/skills/entries.php:402
 msgid "Fix many pages at once, or edit them in a spreadsheet."
 msgstr ""
 
-#: admin/pages/skills-entries.php:403
+#: admin/sections/skills/entries.php:403
 msgid "When you use it."
 msgstr ""
 
-#: admin/pages/skills-entries.php:404
+#: admin/sections/skills/entries.php:404
 msgid "Items' SEO fields, or your CSV file."
 msgstr ""
 
-#: admin/pages/skills-entries.php:405
+#: admin/sections/skills/entries.php:405
 msgid "The SEO fields you change."
 msgstr ""
 
-#: admin/pages/skills-entries.php:413
+#: admin/sections/skills/entries.php:413
 msgid "New image uploads get the empty fields filled: a plain name from the file or camera name, alt text, caption, description, the page the image is used on, and that page's focus keyword; a filled field is never changed. The Media Library shows every SEO field, where each file is used, and what to improve (no resized copies, over 300 KB, under 64 px). RankWeb → Images finds and replaces text across alt text, title and caption, and fills missing captions from a pattern. Both have a dry run and work in batches."
 msgstr ""
 
-#: admin/pages/skills-entries.php:414
+#: admin/sections/skills/entries.php:414
 msgid "Images are described for search and screen readers without hand work."
 msgstr ""
 
-#: admin/pages/skills-entries.php:415
+#: admin/sections/skills/entries.php:415
 msgid "Fill: on each new upload and when an image is first used. Find and replace: when you run it."
 msgstr ""
 
-#: admin/pages/skills-entries.php:416
+#: admin/sections/skills/entries.php:416
 msgid "Your media and where it is used."
 msgstr ""
 
-#: admin/pages/skills-entries.php:417
+#: admin/sections/skills/entries.php:417
 msgid "Empty image fields; with find and replace, the fields you choose."
 msgstr ""
 
-#: admin/pages/skills-entries.php:425
+#: admin/sections/skills/entries.php:425
 msgid "One redirect list at a time. With Rank Math's Redirections on, that is Rank Math's list; otherwise it is RankWeb's own, which you can add to, edit, switch off and search. A chain of rules is answered with one redirect, a loop gets none, and a redirect to another site needs that host on your allowed list. RankWeb → Redirect tools exports and imports CSV (dry run first) and downloads an Apache .htaccess block. A few fixed rules are always on: upper-case paths go to lower case, and the home page's /page/2/ goes to the home page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:426
+#: admin/sections/skills/entries.php:426
 msgid "Old and moved addresses keep their visitors and their ranking."
 msgstr ""
 
-#: admin/pages/skills-entries.php:427
+#: admin/sections/skills/entries.php:427
 msgid "On each page view (one quick lookup, none when the list is empty); tools when you use them."
 msgstr ""
 
-#: admin/pages/skills-entries.php:428
+#: admin/sections/skills/entries.php:428
 msgid "The redirect list."
 msgstr ""
 
-#: admin/pages/skills-entries.php:429
+#: admin/sections/skills/entries.php:429
 msgid "The redirect list and its hit counts."
 msgstr ""
 
-#: admin/pages/skills-entries.php:436
+#: admin/sections/skills/entries.php:436
 msgid "Transport from another SEO plugin"
 msgstr ""
 
-#: admin/pages/skills-entries.php:437
+#: admin/sections/skills/entries.php:437
 msgid "Copies SEO titles, descriptions, focus keywords and robots settings from Yoast SEO, Rank Math or All in One SEO into RankWeb's fields, one batch at a time. The dry run is the default and writes nothing. A field that already has a value is never overwritten, and nothing is deleted from the other plugin."
 msgstr ""
 
-#: admin/pages/skills-entries.php:438
+#: admin/sections/skills/entries.php:438
 msgid "Moving to RankWeb keeps the work already done."
 msgstr ""
 
-#: admin/pages/skills-entries.php:439
+#: admin/sections/skills/entries.php:439
 msgid "When you run it on RankWeb → Transport."
 msgstr ""
 
-#: admin/pages/skills-entries.php:440
+#: admin/sections/skills/entries.php:440
 msgid "The other plugin's stored data."
 msgstr ""
 
-#: admin/pages/skills-entries.php:441
+#: admin/sections/skills/entries.php:441
 msgid "RankWeb's SEO fields, only where empty."
 msgstr ""
 
-#: admin/pages/skills-entries.php:449
+#: admin/sections/skills/entries.php:449
 msgid "Makes a .webp copy next to each JPEG and PNG in the media library, and next to each of its sizes, if the server can write WebP. Originals are never changed. It runs as a dry run first, then a batch at a time. The copies stay when RankWeb is removed."
 msgstr ""
 
-#: admin/pages/skills-entries.php:450
+#: admin/sections/skills/entries.php:450
 msgid "Smaller images load faster; \"Serve WebP copies\" then uses them."
 msgstr ""
 
-#: admin/pages/skills-entries.php:451
+#: admin/sections/skills/entries.php:451
 msgid "When you run it on RankWeb → Convert to WebP."
 msgstr ""
 
-#: admin/pages/skills-entries.php:452
+#: admin/sections/skills/entries.php:452
 msgid "Your media files."
 msgstr ""
 
-#: admin/pages/skills-entries.php:453
+#: admin/sections/skills/entries.php:453
 msgid ".webp files beside the originals."
 msgstr ""
 
-#: admin/pages/skills-entries.php:460
+#: admin/sections/skills/entries.php:460
 msgid "Page speed basics"
 msgstr ""
 
-#: admin/pages/skills-entries.php:461
+#: admin/sections/skills/entries.php:461
 msgid "Defers the scripts you list. It adds display=swap to Google Fonts addresses that have none, so text shows at once in a fallback font (this one is on by default). Visitors' browsers still load the font from Google, as the theme asked."
 msgstr ""
 
-#: admin/pages/skills-entries.php:462
+#: admin/sections/skills/entries.php:462
 msgid "Pages show their text sooner."
 msgstr ""
 
-#: admin/pages/skills-entries.php:463
+#: admin/sections/skills/entries.php:463
 msgid "On every front-end page view."
 msgstr ""
 
-#: admin/pages/skills-entries.php:464
+#: admin/sections/skills/entries.php:464
 msgid "The script and style tags WordPress prints."
 msgstr ""
 
-#: admin/pages/skills-entries.php:472
+#: admin/sections/skills/entries.php:472
 msgid "Trackers wait for the page to answer"
 msgstr ""
 
-#: admin/pages/skills-entries.php:473
+#: admin/sections/skills/entries.php:473
 msgid "Off until switched on (Settings → Indexing → Page speed). When on, a small script is printed first in the page head for signed-out visitors. When someone clicks, taps or types, the tags sent to Google Tag Manager or Google Analytics (dataLayer), Microsoft Advertising, Meta and TikTok wait until the page has shown its answer, then run in the order they came. The page view and other tags sent outside a click run at once. Anything still waiting runs when the page is hidden or left, so a click that opens another page is still counted."
 msgstr ""
 
-#: admin/pages/skills-entries.php:474
+#: admin/sections/skills/entries.php:474
 msgid "Tracking code that runs on every click makes the page slower to answer it, which Google measures as Interaction to Next Paint (INP), most of all on low-cost phones."
 msgstr ""
 
-#: admin/pages/skills-entries.php:475
+#: admin/sections/skills/entries.php:475
 msgid "On every signed-out page view, once switched on."
 msgstr ""
 
-#: admin/pages/skills-entries.php:476
+#: admin/sections/skills/entries.php:476
 msgid "Nothing on the server; in the browser, the tracker calls the page makes."
 msgstr ""
 
-#: admin/pages/skills-entries.php:478
+#: admin/sections/skills/entries.php:478
 msgid "Nothing of its own. The trackers still send what they sent before, a moment later."
 msgstr ""
 
-#: admin/pages/skills-entries.php:484
+#: admin/sections/skills/entries.php:484
 msgid "SEO values from another system"
 msgstr ""
 
-#: admin/pages/skills-entries.php:485
+#: admin/sections/skills/entries.php:485
 msgid "When an outside source (a sync, a CSV script, a headless CMS) stores SEO values under its own field names, they are copied into the fields the SEO plugin reads: title, description, focus keyword, canonical, share image and noindex. The source field is never deleted. It does nothing until a site lists its field prefixes."
 msgstr ""
 
-#: admin/pages/skills-entries.php:486
+#: admin/sections/skills/entries.php:486
 msgid "Content managed elsewhere still carries its SEO fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:487
+#: admin/sections/skills/entries.php:487
 msgid "Each time one of those fields is added or updated."
 msgstr ""
 
-#: admin/pages/skills-entries.php:488
+#: admin/sections/skills/entries.php:488
 msgid "The source fields."
 msgstr ""
 
-#: admin/pages/skills-entries.php:489
+#: admin/sections/skills/entries.php:489
 msgid "The SEO plugin's fields on the item."
 msgstr ""
 
-#: admin/pages/skills-entries.php:498
+#: admin/sections/skills/entries.php:498
 msgid "Dashboard, Insights and Modules"
 msgstr ""
 
-#: admin/pages/skills-entries.php:499
+#: admin/sections/skills/entries.php:499
 msgid "RankWeb → Dashboard shows the stored counts and the state of the search files, address check, crawlers and IndexNow, with the tools. Insights shows the trend of what is missing and where the gaps are by type. Modules lists each module with its switch, where it is set up and when its job next runs. A module you switch off isn't loaded and its scheduled job is taken off."
 msgstr ""
 
-#: admin/pages/skills-entries.php:500
+#: admin/sections/skills/entries.php:500
 msgid "One place to see what needs work and what is running."
 msgstr ""
 
-#: admin/pages/skills-entries.php:501
+#: admin/sections/skills/entries.php:501
 msgid "When you open the screens; numbers come from the hourly count."
 msgstr ""
 
-#: admin/pages/skills-entries.php:502
+#: admin/sections/skills/entries.php:502
 msgid "The stored counts and last results."
 msgstr ""
 
-#: admin/pages/skills-entries.php:503
+#: admin/sections/skills/entries.php:503
 msgid "Your module switches and settings, when you save them."
 msgstr ""
 
-#: admin/pages/skills-entries.php:510
+#: admin/sections/skills/entries.php:510
 msgid "WordPress dashboard box"
 msgstr ""
 
-#: admin/pages/skills-entries.php:511
+#: admin/sections/skills/entries.php:511
 msgid "A box on the WordPress Dashboard with the same counts as RankWeb → Dashboard, grouped by what RankWeb does, with a small bar chart. It also shows the last link audit, the number of redirect rules and the hourly file check. Every number is a stored one, never counted while the dashboard loads."
 msgstr ""
 
-#: admin/pages/skills-entries.php:512
+#: admin/sections/skills/entries.php:512
 msgid "The SEO state at a glance when you sign in."
 msgstr ""
 
-#: admin/pages/skills-entries.php:513
+#: admin/sections/skills/entries.php:513
 msgid "When the WordPress Dashboard opens."
 msgstr ""
 
-#: admin/pages/skills-entries.php:514
+#: admin/sections/skills/entries.php:514
 msgid "The stored counts."
 msgstr ""
 
-#: admin/pages/skills-entries.php:522
+#: admin/sections/skills/entries.php:522
 msgid "REST routes"
 msgstr ""
 
-#: admin/pages/skills-entries.php:523
+#: admin/sections/skills/entries.php:523
 msgid "Routes under rankweb/v1 for the screens: Dashboard counts, Count now, settings, modules, links, anchors, silos, transport and WebP. Each checks the user's capability; a signed-in browser also needs WordPress's security token. Signed out gets 401, signed in without the right gets 403."
 msgstr ""
 
-#: admin/pages/skills-entries.php:524
+#: admin/sections/skills/entries.php:524
 msgid "The screens and your own tools read and save through the same checked paths."
 msgstr ""
 
-#: admin/pages/skills-entries.php:525
+#: admin/sections/skills/entries.php:525
 msgid "When a screen or a signed-in tool calls them."
 msgstr ""
 
-#: admin/pages/skills-entries.php:526
+#: admin/sections/skills/entries.php:526
 msgid "Stored counts and settings."
 msgstr ""
 
-#: admin/pages/skills-entries.php:527
+#: admin/sections/skills/entries.php:527
 msgid "Settings, only through the save routes (administrators)."
 msgstr ""
 
-#: admin/pages/skills-entries.php:534
+#: admin/sections/skills/entries.php:534
 msgid "Agent tools"
 msgstr ""
 
-#: admin/pages/skills-entries.php:535
+#: admin/sections/skills/entries.php:535
 msgid "Registers RankWeb's work as WordPress abilities (WordPress 6.9 and later), which the MCP adapter can offer to AI agents. The read abilities are get SEO, audit summary and list orphans. The write abilities (set SEO, add redirect, set schema) are registered only when \"Allow write abilities\" is on, and each still checks the user's rights. Without the Abilities API nothing is registered."
 msgstr ""
 
-#: admin/pages/skills-entries.php:536
+#: admin/sections/skills/entries.php:536
 msgid "An AI assistant you connect can read, and if you allow it, fix the site's SEO."
 msgstr ""
 
-#: admin/pages/skills-entries.php:537
+#: admin/sections/skills/entries.php:537
 msgid "When an agent calls an ability."
 msgstr ""
 
-#: admin/pages/skills-entries.php:538
+#: admin/sections/skills/entries.php:538
 msgid "Items' SEO fields and the link audit."
 msgstr ""
 
-#: admin/pages/skills-entries.php:539
+#: admin/sections/skills/entries.php:539
 msgid "Nothing unless writes are allowed; then SEO fields, redirects or schema."
 msgstr ""
 
-#: admin/pages/skills-entries.php:540
+#: admin/sections/skills/entries.php:540
 msgid "Nothing of its own: the agent calls in."
 msgstr ""
 
-#: admin/pages/skills-entries.php:548
+#: admin/sections/skills/entries.php:548
 #: includes/modules/site-checks/site-checks.php:324
 msgid "IndexNow"
 msgstr ""
 
-#: admin/pages/skills-entries.php:549
+#: admin/sections/skills/entries.php:549
 msgid "Off until switched on (Settings → Indexing). When on, the address of each public item published or updated is queued; password-protected and noindex items are skipped. A couple of minutes later the queue goes in one ping, so several saves go together. A key is made for the site and served at /<key>.txt. The last answer is shown on the Dashboard."
 msgstr ""
 
-#: admin/pages/skills-entries.php:550
+#: admin/sections/skills/entries.php:550
 msgid "Bing and other IndexNow engines learn about new and changed pages within minutes."
 msgstr ""
 
-#: admin/pages/skills-entries.php:551
+#: admin/sections/skills/entries.php:551
 msgid "A one-off job two minutes after a public item is published or updated."
 msgstr ""
 
-#: admin/pages/skills-entries.php:552
+#: admin/sections/skills/entries.php:552
 msgid "The items you publish."
 msgstr ""
 
-#: admin/pages/skills-entries.php:553
+#: admin/sections/skills/entries.php:553
 msgid "The key, the queue (up to 500 addresses) and the last result."
 msgstr ""
 
-#: admin/pages/skills-entries.php:554
+#: admin/sections/skills/entries.php:554
 msgid "To api.indexnow.org: this site's host, the key, the key file's address and the list of changed addresses. IndexNow shares them with Bing, Yandex and other participating engines."
 msgstr ""
 
-#: admin/pages/skills-entries.php:560
+#: admin/sections/skills/entries.php:560
 msgid "Google Fonts from this site"
 msgstr ""
 
-#: admin/pages/skills-entries.php:561
+#: admin/sections/skills/entries.php:561
 msgid "Off until switched on. When on, each Google Fonts stylesheet a page links is downloaded once by your server, along with its font files, and served from your uploads folder. If a download fails, the page keeps Google's own link."
 msgstr ""
 
-#: admin/pages/skills-entries.php:562
+#: admin/sections/skills/entries.php:562
 msgid "Visitors' browsers no longer contact Google for fonts, and the fonts load from your own host."
 msgstr ""
 
-#: admin/pages/skills-entries.php:563
+#: admin/sections/skills/entries.php:563
 msgid "The first time a page asks for a font not yet saved."
 msgstr ""
 
-#: admin/pages/skills-entries.php:564
+#: admin/sections/skills/entries.php:564
 msgid "The font links your pages already print."
 msgstr ""
 
-#: admin/pages/skills-entries.php:565
+#: admin/sections/skills/entries.php:565
 msgid "Font files in wp-content/uploads/rankweb-fonts/."
 msgstr ""
 
-#: admin/pages/skills-entries.php:566
+#: admin/sections/skills/entries.php:566
 msgid "From your server to fonts.googleapis.com and fonts.gstatic.com: the stylesheet and font addresses (and the server's IP address). No visitor data."
 msgstr ""
 
-#: admin/pages/skills-entries.php:572
+#: admin/sections/skills/entries.php:572
 msgid "Page cache"
 msgstr ""
 
-#: admin/pages/skills-entries.php:573
+#: admin/sections/skills/entries.php:573
 msgid "Off until switched on. Stores finished pages for signed-out visitors and serves them before WordPress builds the page, for 12 hours by default. It is cleared when you save a post, term, menu, widget, the theme or these settings. Pages with a query string, or visitors with a login, comment or shop cookie, are never cached. Don't use it alongside another page cache."
 msgstr ""
 
-#: admin/pages/skills-entries.php:574
+#: admin/sections/skills/entries.php:574
 msgid "Pages load much faster for most visitors."
 msgstr ""
 
-#: admin/pages/skills-entries.php:575
+#: admin/sections/skills/entries.php:575
 msgid "On each signed-out page view, once switched on."
 msgstr ""
 
-#: admin/pages/skills-entries.php:576
+#: admin/sections/skills/entries.php:576
 msgid "The finished page."
 msgstr ""
 
-#: admin/pages/skills-entries.php:577
+#: admin/sections/skills/entries.php:577
 msgid "Cached pages in wp-content/cache/rankweb/."
 msgstr ""
 
-#: admin/pages/skills-entries.php:584
+#: admin/sections/skills/entries.php:584
 msgid "CSS, delayed scripts and WebP serving"
 msgstr ""
 
-#: admin/pages/skills-entries.php:585
+#: admin/sections/skills/entries.php:585
 msgid "Each is off until switched on, and applies to signed-out visitors only. You can delay chosen scripts until the first scroll, click, key or touch (or 8 seconds). You can shrink the site's own CSS files and print them in the page, and drop rules no element can match. You can point images at their .webp copy where one exists, and save new JPEG and PNG uploads as WebP. Test your pages after turning one on."
 msgstr ""
 
-#: admin/pages/skills-entries.php:586
+#: admin/sections/skills/entries.php:586
 msgid "Faster pages, but they change how the page is built."
 msgstr ""
 
-#: admin/pages/skills-entries.php:587
+#: admin/sections/skills/entries.php:587
 msgid "On each signed-out page view; WebP saving on each new upload."
 msgstr ""
 
-#: admin/pages/skills-entries.php:588
+#: admin/sections/skills/entries.php:588
 msgid "The page's HTML and the site's own CSS files."
 msgstr ""
 
-#: admin/pages/skills-entries.php:589
+#: admin/sections/skills/entries.php:589
 msgid "Nothing stored, apart from WebP uploads."
 msgstr ""
 
-#: admin/pages/skills-entries.php:596
+#: admin/sections/skills/entries.php:596
 msgid "404 log and .htaccess writing"
 msgstr ""
 
-#: admin/pages/skills-entries.php:597
+#: admin/sections/skills/entries.php:597
 msgid "Both off until switched on, and used only without Rank Math (Rank Math has its own 404 monitor). The 404 log keeps the path and a count of each missing address, never the visitor's address, browser or referrer, up to 1,000 paths with the oldest dropped; Purge empties it. .htaccess writing puts the exact redirects into the site's .htaccess between RankWeb's markers, after writing a backup, on Apache or LiteSpeed only."
 msgstr ""
 
-#: admin/pages/skills-entries.php:598
+#: admin/sections/skills/entries.php:598
 msgid "Shows which old addresses visitors still try; redirects served by the web server are faster."
 msgstr ""
 
-#: admin/pages/skills-entries.php:599
+#: admin/sections/skills/entries.php:599
 msgid "Log: on each missing page. .htaccess: when you press write."
 msgstr ""
 
-#: admin/pages/skills-entries.php:600
+#: admin/sections/skills/entries.php:600
 msgid "Missing-page requests, and the redirect list."
 msgstr ""
 
-#: admin/pages/skills-entries.php:601
+#: admin/sections/skills/entries.php:601
 msgid "RankWeb's 404 table; the site's .htaccess file and its backup."
 msgstr ""
 
-#: admin/pages/skills-entries.php:608
+#: admin/sections/skills/entries.php:608
 msgid "Delete data on uninstall"
 msgstr ""
 
-#: admin/pages/skills-entries.php:609
+#: admin/sections/skills/entries.php:609
 msgid "By default, deleting the plugin removes its scheduled jobs and keeps all its data. If you tick \"Delete this plugin's data\", it first writes a compressed backup of its options and tables. Only then does it remove its own options, tables, cache and font folders. If the backup can't be written, nothing is deleted. Posts, post meta, Rank Math's data and the .webp copies are never deleted."
 msgstr ""
 
-#: admin/pages/skills-entries.php:610
+#: admin/sections/skills/entries.php:610
 msgid "A clean removal you can still undo from the backup."
 msgstr ""
 
-#: admin/pages/skills-entries.php:611
+#: admin/sections/skills/entries.php:611
 msgid "When the plugin is deleted from Plugins."
 msgstr ""
 
-#: admin/pages/skills-entries.php:612
+#: admin/sections/skills/entries.php:612
 msgid "RankWeb's own options and tables."
 msgstr ""
 
-#: admin/pages/skills-entries.php:613
+#: admin/sections/skills/entries.php:613
 msgid "A backup in wp-content/uploads/wugweb-backups/, then the deletions."
 msgstr ""
 
-#: admin/pages/skills-own.php:39
+#: admin/sections/skills/own.php:39
 #: includes/modules/internal-links/silos.php:630
 msgid "Name"
 msgstr ""
 
-#: admin/pages/skills-own.php:40
-#: admin/pages/skills-page.php:97
+#: admin/sections/skills/own.php:40
+#: admin/pages/skills.php:97
 msgid "What happens"
 msgstr ""
 
-#: admin/pages/skills-own.php:41
-#: admin/pages/skills-page.php:98
+#: admin/sections/skills/own.php:41
+#: admin/pages/skills.php:98
 msgid "Why"
 msgstr ""
 
-#: admin/pages/skills-own.php:42
-#: admin/pages/skills-page.php:99
+#: admin/sections/skills/own.php:42
+#: admin/pages/skills.php:99
 msgid "When"
 msgstr ""
 
-#: admin/pages/skills-own.php:43
-#: admin/pages/skills-page.php:100
+#: admin/sections/skills/own.php:43
+#: admin/pages/skills.php:100
 msgid "Reads"
 msgstr ""
 
-#: admin/pages/skills-own.php:44
-#: admin/pages/skills-page.php:101
+#: admin/sections/skills/own.php:44
+#: admin/pages/skills.php:101
 msgid "Stores"
 msgstr ""
 
-#: admin/pages/skills-own.php:45
-#: admin/pages/skills-page.php:102
+#: admin/sections/skills/own.php:45
+#: admin/pages/skills.php:102
 msgid "Leaves the site"
 msgstr ""
 
-#: admin/pages/skills-own.php:46
+#: admin/sections/skills/own.php:46
 msgid "Code (file or place, optional)"
 msgstr ""
 
-#: admin/pages/skills-own.php:54
-#: admin/pages/skills-own.php:80
-#: admin/pages/skills-page.php:138
-#: admin/settings-ui/logos.php:173
+#: admin/sections/skills/own.php:54
+#: admin/sections/skills/own.php:80
+#: admin/pages/skills.php:138
+#: admin/sections/settings/logos.php:173
 #: includes/modules/site-checks/site-checks.php:130
 msgid "Not allowed."
 msgstr ""
 
-#: admin/pages/skills-own.php:95
+#: admin/sections/skills/own.php:95
 msgid "Skill added."
 msgstr ""
 
-#: admin/pages/skills-own.php:96
+#: admin/sections/skills/own.php:96
 msgid "Skill removed."
 msgstr ""
 
-#: admin/pages/skills-own.php:97
+#: admin/sections/skills/own.php:97
 msgid "Not added: a skill needs a name and what happens."
 msgstr ""
 
-#: admin/pages/skills-own.php:109
-#: admin/pages/skills-own.php:131
+#: admin/sections/skills/own.php:109
+#: admin/sections/skills/own.php:131
 msgid "Add a skill"
 msgstr ""
 
-#: admin/pages/skills-own.php:110
+#: admin/sections/skills/own.php:110
 msgid "Describe something this site does with the plugin that the list does not cover, for example a routine your team follows. It is shown here and in the SKILL.md download; it changes nothing on the site."
 msgstr ""
 
-#: admin/pages/skills-own.php:114
+#: admin/sections/skills/own.php:114
 msgid "Group"
 msgstr ""
 
-#: admin/pages/skills-own.php:147
+#: admin/sections/skills/own.php:147
 #: includes/modules/redirects/redirect-tools.php:823
 msgid "Remove"
 msgstr ""
 
 #. translators: %s: skill name.
-#: admin/pages/skills-own.php:147
+#: admin/sections/skills/own.php:147
 #, php-format
 msgid "Remove %s"
 msgstr ""
 
-#: admin/pages/skills-page.php:36
+#: admin/pages/skills.php:36
 msgid "What it prints and serves"
 msgstr ""
 
-#: admin/pages/skills-page.php:37
+#: admin/pages/skills.php:37
 msgid "Structured data and FAQ"
 msgstr ""
 
-#: admin/pages/skills-page.php:39
+#: admin/pages/skills.php:39
 msgid "Scheduled checks and counts"
 msgstr ""
 
-#: admin/pages/skills-page.php:40
+#: admin/pages/skills.php:40
 msgid "Tools used by hand"
 msgstr ""
 
-#: admin/pages/skills-page.php:41
+#: admin/pages/skills.php:41
 msgid "Dashboard, reports and agents"
 msgstr ""
 
-#: admin/pages/skills-page.php:42
+#: admin/pages/skills.php:42
 msgid "Off until you switch them on"
 msgstr ""
 
 #. translators: %s: version.
-#: admin/pages/skills-page.php:111
+#: admin/pages/skills.php:111
 #, php-format
 msgid "RankWeb %s on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:112
+#: admin/pages/skills.php:112
 msgid "Everything RankWeb does by itself or when asked. Written from the plugin code; the Code line names the file. Modules switched off on this site are marked."
 msgstr ""
 
-#: admin/pages/skills-page.php:120
+#: admin/pages/skills.php:120
 msgid "switched off on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:120
+#: admin/pages/skills.php:120
 msgid "added on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:127
-#: admin/pages/skills-page.php:180
+#: admin/pages/skills.php:127
+#: admin/pages/skills.php:180
 msgid "Code"
 msgstr ""
 
-#: admin/pages/skills-page.php:152
+#: admin/pages/skills.php:152
 msgid "Everything RankWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
 msgstr ""
 
-#: admin/pages/skills-page.php:156
+#: admin/pages/skills.php:156
 msgid "Download as a skill (SKILL.md)"
 msgstr ""
 
-#: admin/pages/skills-page.php:168
+#: admin/pages/skills.php:168
 msgid "Switched off"
 msgstr ""
 
-#: admin/pages/skills-page.php:171
+#: admin/pages/skills.php:171
 msgid "Added by you"
 msgstr ""
 
 #. translators: %s: service name.
-#: admin/settings-ui/logos.php:79
+#: admin/sections/settings/logos.php:79
 #, php-format
 msgid "Replace logo of %s"
 msgstr ""
 
 #. translators: %s: service name.
-#: admin/settings-ui/logos.php:79
+#: admin/sections/settings/logos.php:79
 #, php-format
 msgid "Choose logo for %s"
 msgstr ""
 
-#: admin/settings-ui/logos.php:80
+#: admin/sections/settings/logos.php:80
 msgid "Replace logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:80
+#: admin/sections/settings/logos.php:80
 msgid "Choose logo"
 msgstr ""
 
 #. translators: %s: service name.
-#: admin/settings-ui/logos.php:83
+#: admin/sections/settings/logos.php:83
 msgid "Remove logo"
 msgstr ""
 
 #. translators: %s: service name.
-#: admin/settings-ui/logos.php:83
+#: admin/sections/settings/logos.php:83
 #, php-format
 msgid "Remove logo of %s"
 msgstr ""
 
-#: admin/settings-ui/logos.php:98
+#: admin/sections/settings/logos.php:98
 msgid "Your logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:99
+#: admin/sections/settings/logos.php:99
 msgid "Shipped icon"
 msgstr ""
 
-#: admin/settings-ui/logos.php:100
+#: admin/sections/settings/logos.php:100
 msgid "Letter"
 msgstr ""
 
-#: admin/settings-ui/logos.php:119
+#: admin/sections/settings/logos.php:119
 msgid "Choose a logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:120
+#: admin/sections/settings/logos.php:120
 msgid "Use this logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:129
+#: admin/sections/settings/logos.php:129
 msgid "Logo saved."
 msgstr ""
 
-#: admin/settings-ui/logos.php:130
+#: admin/sections/settings/logos.php:130
 msgid "Logo removed. The shipped icon or the letter shows instead."
 msgstr ""
 
-#: admin/settings-ui/logos.php:131
+#: admin/sections/settings/logos.php:131
 msgid "That file is not a PNG, SVG, JPEG, WebP or GIF image of yours."
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:32
-#: admin/settings-ui/rank-math-card.php:44
+#: admin/sections/settings/rank-math.php:32
+#: admin/sections/settings/rank-math.php:44
 msgid "Needs Rank Math"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:36
+#: admin/sections/settings/rank-math.php:36
 msgid "Install Rank Math"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:38
-#: admin/settings-ui/rank-math-card.php:50
+#: admin/sections/settings/rank-math.php:38
+#: admin/sections/settings/rank-math.php:50
 msgid "RankWeb works without it."
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:48
+#: admin/sections/settings/rank-math.php:48
 msgid "Activate Rank Math"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:56
+#: admin/sections/settings/rank-math.php:56
 msgid "Not connected"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:60
+#: admin/sections/settings/rank-math.php:60
 msgid "Connect"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:62
+#: admin/sections/settings/rank-math.php:62
 msgid "RankWeb does not read Rank Math. Nothing stored is changed."
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:67
+#: admin/sections/settings/rank-math.php:67
 msgid "Connected"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:71
+#: admin/sections/settings/rank-math.php:71
 msgid "Disconnect"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:122
+#: admin/sections/settings/rank-math.php:122
 #: includes/rest/routes.php:705
 msgid "Rank Math SEO"
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:139
+#: admin/sections/settings/rank-math.php:139
 msgid "Unknown action."
 msgstr ""
 
-#: admin/settings-ui/rank-math-card.php:177
+#: admin/sections/settings/rank-math.php:177
 msgid "Connected services"
 msgstr ""
 
@@ -2402,36 +2402,36 @@ msgstr ""
 msgid "Skills"
 msgstr ""
 
-#: admin/tables/class-rankweb-faq-list-table.php:72
+#: admin/tables/class-rankweb-faq-table.php:72
 msgid "Filter"
 msgstr ""
 
-#: admin/tables/class-rankweb-faq-list-table.php:91
+#: admin/tables/class-rankweb-faq-table.php:91
 msgid "No draft questions waiting"
 msgstr ""
 
-#: admin/tables/class-rankweb-faq-list-table.php:91
+#: admin/tables/class-rankweb-faq-table.php:91
 msgid "No page shows an FAQ yet"
 msgstr ""
 
-#: admin/views/components.php:149
+#: admin/components.php:149
 msgid "Stale"
 msgstr ""
 
-#: admin/views/components.php:191
+#: admin/components.php:191
 msgid "Table (scrolls sideways)"
 msgstr ""
 
-#: admin/views/components.php:276
+#: admin/components.php:276
 msgid "Day"
 msgstr ""
 
-#: admin/views/components.php:291
+#: admin/components.php:291
 msgid "Not enough days yet to draw a chart."
 msgstr ""
 
 #. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
-#: admin/views/components.php:302
+#: admin/components.php:302
 #, php-format
 msgid "%1$s, %2$s to %3$s, highest %4$s."
 msgstr ""

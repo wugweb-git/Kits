@@ -1,6 +1,6 @@
 <?php
 /**
- * RankWeb → FAQ on the shell: the functions its REST routes call (admin/pages/faq-page.php) and each route's permission.
+ * RankWeb → FAQ on the shell: the functions its REST routes call (admin/pages/faq.php) and each route's permission.
  * The real file is loaded; the rest of WordPress and of the FAQ module is stubbed.
  *
  * @package rankweb
@@ -45,7 +45,7 @@ if ( ! function_exists( 'rankweb_faq_off_types' ) ) {
 	}
 }
 
-require_once dirname( __DIR__ ) . '/admin/pages/faq-page.php';
+require_once dirname( __DIR__ ) . '/admin/pages/faq.php';
 
 /** The FAQ screen's functions and routes. */
 final class ToolScreensFaqTest extends PHPUnit\Framework\TestCase {

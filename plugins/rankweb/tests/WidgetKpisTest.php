@@ -9,7 +9,7 @@
 // phpcs:disable WordPress.Files.FileName, WordPress.NamingConventions.ValidFunctionName, Squiz.Commenting.FunctionComment.Missing, Universal.Files.SeparateFunctionsFromOO -- test harness.
 
 require_once __DIR__ . '/tool-stubs.php';
-require_once dirname( __DIR__ ) . '/admin/dashboard/widget.php';
+require_once dirname( __DIR__ ) . '/admin/widgets/counts.php';
 
 /** Groups, rows, tones and what is left out. */
 final class WidgetKpisTest extends PHPUnit\Framework\TestCase {

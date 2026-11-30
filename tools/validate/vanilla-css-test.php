@@ -107,6 +107,9 @@ foreach ( $plugins as $slug => $cfg ) {
 	$rel   = 'directoryweb' === $slug
 		? array( 'admin' => 'assets/admin/admin.css', 'js' => 'assets/shared/ui.js', 'icons' => 'includes/core/icons.php', 'front' => 'assets/public/front.css' )
 		: array( 'admin' => 'assets/admin.css', 'js' => "assets/js/$slug-ui.js", 'icons' => "includes/$slug-icons.php", 'front' => "assets/css/$slug-front.css" );
+	if ( 'rankweb' === $slug ) {
+		$rel['icons'] = 'includes/core/icons.php';
+	}
 	$files = array(
 		'admin' => "$base/{$rel['admin']}",
 		'js'    => "$base/{$rel['js']}",
@@ -249,7 +252,7 @@ foreach ( $plugins as $slug => $cfg ) {
 	if ( $cfg['front'] ) {
 		t( false !== strpos( $php, $rel['front'] ), "$slug: the front stylesheet is registered from {$rel['front']}" );
 	}
-	t( 1 === preg_match( '#require_once [^;]*' . preg_quote( 'directoryweb' === $slug ? '/icons.php' : "{$slug}-icons.php", '#' ) . '#', $php ), "$slug: the icon file is loaded" );
+	t( 1 === preg_match( '#require_once [^;]*' . preg_quote( in_array( $slug, array( 'directoryweb', 'rankweb' ), true ) ? '/icons.php' : "{$slug}-icons.php", '#' ) . '#', $php ), "$slug: the icon file is loaded" );
 	t( false === strpos( $php, 'directoryweb-admin.css' ), "$slug: no reference to the removed directoryweb-admin.css" );
 	t( 0 === preg_match( '~(&rarr;|&#8594;|→)\s*(\'\s*,\s*\'[a-z-]+\'\s*\)|</(a|button)>)~', $php ), "$slug: no trailing arrow on a translated label or in a link or button (menu paths such as Plugins → X inside a sentence are text)" );
 	t( 0 === preg_match( "#<(a|button)\\b[^>]*>(?:'\\s*\\.[^<]{0,200}?)?['\"]?\\s*(Submit|Continue)\\s*[<'\"]#", $php ), "$slug: no generic 'Submit' or 'Continue' button text" );

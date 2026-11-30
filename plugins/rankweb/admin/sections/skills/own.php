@@ -1,6 +1,6 @@
 <?php
 /**
- * The owner's own entries on the Skills tab (skills-page.php): "Add a skill" saves one, "Remove" deletes one. They are
+ * The owner's own entries on the Skills tab (pages/skills.php): "Add a skill" saves one, "Remove" deletes one. They are
  * kept in the option rankweb_skills_own (not autoloaded), shown with the built-in entries and in the SKILL.md download,
  * marked "Added by you". They describe; nothing here runs them.
  *
@@ -102,7 +102,7 @@ function rankweb_skills_notice(): void {
 }
 
 /** The Add a skill form, folded until opened. */
-function rankweb_skills_add_form(): void {
+function rankweb_section_skills_own(): void {
 	if ( ! current_user_can( rankweb_skills_cap() ) ) {
 		return;
 	}
