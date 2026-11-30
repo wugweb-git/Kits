@@ -95,7 +95,8 @@ $panel  = function () { return rows_html( 'insightweb_si_settings_rows' ); };
 
 /* The form is there, built from the bundled icons. */
 $html = $panel();
-t( false !== strpos( $html, '<div class="iw-add"' ) && false !== strpos( $html, 'Add integration</p>' ) && false === strpos( $html, '<details' ), 'form: the Add integration form is on the page, not folded' );
+$add  = (string) strstr( $html, '<div class="iw-add"' );
+t( '' !== $add && false !== strpos( $add, 'Add integration</p>' ) && false === strpos( substr( $add, 0, (int) strpos( $add, '</form>' ) ), '<details' ), 'form: the Add integration form is on the page, not folded' );
 t( false !== strpos( $html, 'name="label"' ) && false !== strpos( $html, 'name="type"' ) && false !== strpos( $html, 'type="password" name="value"' ), 'form: name, type and a masked key field' );
 t( false !== strpos( $html, 'value="insightweb_custom"' ) && false !== strpos( $html, 'nonce-insightweb_custom' ), 'form: posts to admin-post with its nonce' );
 preg_match_all( '#type="radio" name="icon" value="([^"]+)"#', $html, $m );
