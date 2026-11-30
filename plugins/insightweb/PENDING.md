@@ -1,5 +1,19 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026 (1.5.0, test.wugweb.com)
+
+Pushed on kits-suite (`5f1768b`). Deployed to test.wugweb.com over SSH; the screens listed under "Seen" were opened in a browser there. The screen map is in `docs/product/insightweb-ia.md`.
+
+- Done and seen live: Overview restored (17 boxes, each loads on its own with three tries, then a Retry button; the Retry button itself not forced); Settings in six tabs with no folds; each service's key field inside its own Connections row; no fatal error or notice on Overview, Keywords, Rising, Pages, Backlinks, Clarity, Server, Check list, Skills and the six Settings tabs. Data migration has run on the test site's MySQL: new tables hold at least what the old ones did (keywords 251 against 222, pages 132 against 132).
+- Checks: version, held-code and brand validators, the plain-PHP tests and `tests/run.php`, Plugin Check on the WordPress.org build (0 errors, 0 warnings; static checks only).
+- Pending, layout and responsive (moved here on purpose, to be done next):
+  - The Keywords table (and Pages, Rising) is wider than the screen at 1440px; the wrapper scrolls but the right-hand columns are cut off. A first try (full page width, 6px cell padding, visible scroll bar) made Keywords fit at 1315px; it was reverted at the owner's request. Redo it, or shorten the headers and drop the stacked Set P1/P2/P3 buttons.
+  - Nothing has been looked at on tablet (768px) or phone (375px): tab bar, Connections rows with the key field, filter bar, tables, Settings tabs.
+  - The one Apply (bulk action together with filters), the Schedule labels and the Score bar were not exercised by clicking.
+- Pending, integrations: Brandfetch (needs a Brand API key and a real fetch); cloro.dev, OpenRush, Treg, OpenSEO and the others are stored and tested but no reader endpoint is set, so nothing has been read from them (cloro: `POST https://api.cloro.dev/v1/monitor/google`, Bearer key, returns positions and People Also Ask, no search volume); the AI adapter has never run with a real provider (OpenRouter to be added by the owner).
+- Pending, tidy: Rising pastes and the Check list textarea skip the file-decoding step; Trends figures are written by two paths; OpenSEO positions are checked in two places; two upload handlers repeat the same checks.
+- The "retry is manual" line further down is out of date: the boxes retry by themselves now.
+
 ## Status, 29 Nov 2026 (late): shared UI, staging
 
 - Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
