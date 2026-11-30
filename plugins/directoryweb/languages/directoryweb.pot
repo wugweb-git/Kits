@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Wugweb
-# This file is distributed under the GPL-2.0-or-later.
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
 "Project-Id-Version: DirectoryWeb 1.6.0\n"
@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T06:02:55+00:00\n"
+"POT-Creation-Date: 2026-11-30T06:10:58+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: directoryweb\n"
@@ -263,59 +263,59 @@ msgstr ""
 msgid "Link visibility"
 msgstr ""
 
-#: admin/listing-edit/profile.php:102
+#: admin/listing-edit/profile.php:104
 #: admin/pages/listings.php:31
 #: includes/blocks/status.php:63
 #: includes/rest/routes.php:982
 msgid "Claimed"
 msgstr ""
 
-#: admin/listing-edit/profile.php:105
+#: admin/listing-edit/profile.php:107
 #: admin/pages/listings.php:32
 #: includes/blocks/status.php:72
 #: includes/rest/routes.php:985
 msgid "Verified"
 msgstr ""
 
-#: admin/listing-edit/profile.php:115
+#: admin/listing-edit/profile.php:117
 msgid "(no name yet)"
 msgstr ""
 
-#: admin/listing-edit/profile.php:118
+#: admin/listing-edit/profile.php:120
 msgid "Every field is optional; empty fields are not shown on the listing. The short bio is the Excerpt."
 msgstr ""
 
-#: admin/listing-edit/profile.php:134
+#: admin/listing-edit/profile.php:136
 msgid "Phone numbers"
 msgstr ""
 
-#: admin/listing-edit/profile.php:136
+#: admin/listing-edit/profile.php:138
 msgid "One per line: number | label | whatsapp (the last two optional), e.g. 98765 43210 | Helpline | whatsapp"
 msgstr ""
 
-#: admin/listing-edit/profile.php:137
+#: admin/listing-edit/profile.php:139
 msgid "Opening hours by day"
 msgstr ""
 
-#: admin/listing-edit/profile.php:139
+#: admin/listing-edit/profile.php:141
 msgid "One day per line: Monday 09:00-18:00, or Sunday closed. Open all day: 00:00-23:59."
 msgstr ""
 
-#: admin/listing-edit/profile.php:146
+#: admin/listing-edit/profile.php:148
 #: admin/pages/claims.php:242
 #: public/listing-template.php:388
 msgid "Photos"
 msgstr ""
 
-#: admin/listing-edit/profile.php:147
+#: admin/listing-edit/profile.php:149
 msgid "Up to six photos of the organisation."
 msgstr ""
 
-#: admin/listing-edit/profile.php:153
+#: admin/listing-edit/profile.php:155
 msgid "Choose photos"
 msgstr ""
 
-#: admin/listing-edit/profile.php:153
+#: admin/listing-edit/profile.php:155
 msgid "Remove all"
 msgstr ""
 

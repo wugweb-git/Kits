@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once dirname( __DIR__ ) . '/views/icons.php';
+require_once dirname( __DIR__, 2 ) . '/includes/core/icons.php';
 require_once dirname( __DIR__ ) . '/views/components.php';
 require_once __DIR__ . '/parts.php';
 

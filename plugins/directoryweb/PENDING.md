@@ -4,7 +4,8 @@
 
 - Files moved to the handbook layout (admin/, public/, includes/ by area, assets/admin, assets/public); three mixed files split. Same load order; no stored or public name changes. Plugin Check 0/0, plugin tests, standalone matrix and vanilla-CSS checks pass.
 - Not changed here (site layer, report only): `sites/animalwrites/directoryweb/tests/` (labels-aw, registrations, neutral-sweep-aw) still read the old `includes/` paths of this plugin, so those three tests will fail until the site layer updates them. The site layer's runtime code loads no file of this plugin by path.
-- `assets/admin/directoryweb-ui.js` is also enqueued on the front end (the shared components' script, `includes/core/helpers.php`): it sits in assets/admin as agreed.
+- Loaded on both sides, so not under admin/: the UI script `assets/shared/ui.js` and the icon set `includes/core/icons.php`. File names inside the plugin carry no plugin prefix (`assets/public/front.css`, `directory-map.css`, `directory-map.js`); script and style handles are unchanged.
+- The keys SourceWeb fills (address, pincode, linkedin, ig_followers, ig_posts, last_post, wikidata, reported_closed) already exist in DirectoryWeb (acf-json field groups and code); nothing to add.
 - Tenant schemas: `docs/tenants/{animalwrites,musiclinkd}/directoryweb-config.json` (bare field names; the plugin adds the prefix). Imported once per site through Import / Export; after that, admins edit in Schema & Fields.
 
 ## Status, 29 Nov 2026 (late): shared UI, staging

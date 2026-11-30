@@ -33,7 +33,7 @@ if ( defined( 'DIRECTORYWEB_LOADED' ) ) {
 }
 
 require_once __DIR__ . '/includes/core/helpers.php';
-require_once __DIR__ . '/admin/views/icons.php'; // DirectoryWeb's own icon set and brand marks (generated).
+require_once __DIR__ . '/includes/core/icons.php'; // DirectoryWeb's own icon set and brand marks (generated).
 
 add_action(
 	'plugins_loaded',

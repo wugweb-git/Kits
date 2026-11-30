@@ -1,4 +1,4 @@
-/* Directory: List / Map switch, Near me and the map (directory-map.php, dir-map.js). */
+/* Directory: List / Map switch, Near me and the map (includes/directory/map.php, directory-map.js). */
 .directoryweb-dir-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-s, .5rem); width: 100%; margin-top: var(--directoryweb-gap-s, .5rem); }
 .directoryweb-near { box-sizing: border-box; width: 100%; max-width: var(--directoryweb-width, 1100px); margin: var(--directoryweb-gap, .75rem) 0; padding: var(--directoryweb-space, 20px); background: var(--directoryweb-raised, #fff); border: 1px solid var(--directoryweb-line, #dcdcde); border-radius: var(--directoryweb-radius, 6px); }
 .directoryweb-near-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-s, .5rem); }

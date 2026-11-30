@@ -44,9 +44,9 @@ PATHS = {
     "directoryweb": {
         "admin": "assets/admin/admin.css",
         "dashboard": "assets/admin/dashboard.css",
-        "front": "assets/public/{slug}-front.css",
-        "icons": "admin/views/icons.php",
-        "js": "assets/admin/{slug}-ui.js",
+        "front": "assets/public/front.css",
+        "icons": "includes/core/icons.php",
+        "js": "assets/shared/ui.js",
     },
 }
 

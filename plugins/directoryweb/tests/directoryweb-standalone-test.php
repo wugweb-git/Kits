@@ -122,8 +122,8 @@ function check( $ok, $name ) {
 check( strpos( directoryweb_count( 42 ), '42' ) !== false, 'directoryweb_count returns formatted count' );
 check( strpos( directoryweb_icon( 'map-pin' ), '<svg class="directoryweb-ico directoryweb-ico--map-pin"' ) !== false && strpos( directoryweb_icon( 'map-pin' ), 'aria-hidden="true"' ) !== false, 'directoryweb_icon renders inline svg' );
 check( false !== strpos( directoryweb_icon( 'no-such-icon' ), '<circle' ) && false === strpos( directoryweb_icon( 'x' ), 'kit-' ), 'directoryweb_icon: unknown names fall back to a generic dot, no theme classes' );
-$front_css = file_get_contents( dirname( __DIR__ ) . '/assets/public/directoryweb-front.css' );
-check( false !== strpos( $front_css, '.directoryweb-btn' ) && false !== strpos( $front_css, '--directoryweb-ink:' ) && ! preg_match( '/(?<![\w-])kit-|--kit-/', $front_css . file_get_contents( dirname( __DIR__ ) . '/assets/public/dir-map.css' ) ), 'front stylesheet ships its own classes and variables, no theme ones' );
+$front_css = file_get_contents( dirname( __DIR__ ) . '/assets/public/front.css' );
+check( false !== strpos( $front_css, '.directoryweb-btn' ) && false !== strpos( $front_css, '--directoryweb-ink:' ) && ! preg_match( '/(?<![\w-])kit-|--kit-/', $front_css . file_get_contents( dirname( __DIR__ ) . '/assets/public/directory-map.css' ) ), 'front stylesheet ships its own classes and variables, no theme ones' );
 check( strpos( directoryweb_date( '2026-11-23', 'Y-m-d' ), '2026-11-23' ) !== false, 'directoryweb_date formats date time tag' );
 
 // 2. Check table renderer fallback.

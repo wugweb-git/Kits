@@ -99,7 +99,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Changelog ==
 
 = 1.6.0 =
-* Files follow the WordPress plugin handbook layout: admin screens in admin/, the public templates in public/, the rest in includes/ by area, and the stylesheets and scripts in assets/admin and assets/public. No function, option, hook, meta key, route or block name changes.
+* Files follow the WordPress plugin handbook layout: admin screens in admin/, the public templates in public/, the rest in includes/ by area, and the stylesheets and scripts in assets/admin, assets/public and assets/shared. No function, option, hook, meta key, route or block name changes.
 * The listing editor's Organisation profile box uses named colour tokens, and its logo placeholder reaches 3.7:1 contrast (it was 2.8:1).
 * Licence: GPLv3 or later (was GPLv2 or later).
 

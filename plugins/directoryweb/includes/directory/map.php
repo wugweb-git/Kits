@@ -348,9 +348,9 @@ function directoryweb_dir_tools_html() {
 
 /** The panels the toolbar opens, under it: Near me and the map (hidden until asked for). */
 function directoryweb_dir_panels_html() {
-	$icons = ''; // one icon per type; dir-map.js reads each one's picture (--i) for the map's markers
+	$icons = ''; // one icon per type; directory-map.js reads each one's picture (--i) for the map's markers
 	foreach ( directoryweb_listing_type_slugs() as $slug ) {
-		$icons .= directoryweb_icon( 'type-' . $slug, 'directoryweb-ico--type' ); // one tag picture per type; dir-map.js draws it as the map marker
+		$icons .= directoryweb_icon( 'type-' . $slug, 'directoryweb-ico--type' ); // one tag picture per type; directory-map.js draws it as the map marker
 	}
 	return '<section id="directoryweb-near" class="directoryweb-near" hidden aria-label="Near me">'
 		. '<form class="directoryweb-near-form"><button type="button" class="directoryweb-btn directoryweb-near-locate">Use my location</button>'
@@ -472,15 +472,15 @@ add_action(
 	'wp_enqueue_scripts',
 	function () {
 		$base = DIRECTORYWEB_URL . 'assets/public/';
-		wp_register_script( 'directoryweb-dir-map', $base . 'dir-map.js', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( DIRECTORYWEB_DIR . 'assets/public/dir-map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		wp_register_style( 'directoryweb-dir-map', $base . 'dir-map.css', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( DIRECTORYWEB_DIR . 'assets/public/dir-map.css' ) );
+		wp_register_script( 'directoryweb-dir-map', $base . 'directory-map.js', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( DIRECTORYWEB_DIR . 'assets/public/directory-map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_style( 'directoryweb-dir-map', $base . 'directory-map.css', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( DIRECTORYWEB_DIR . 'assets/public/directory-map.css' ) );
 		wp_localize_script(
 			'directoryweb-dir-map',
 			'awDirMap',
 			array(
 				'points' => rest_url( 'directoryweb/v1/dir-points' ),
 				'near'   => rest_url( 'directoryweb/v1/dir-near' ),
-				'lib'    => DIRECTORYWEB_URL . DIRECTORYWEB_DIR_MAP_LIB, // loaded by dir-map.js only when the map opens
+				'lib'    => DIRECTORYWEB_URL . DIRECTORYWEB_DIR_MAP_LIB, // loaded by directory-map.js only when the map opens
 				'style'  => DIRECTORYWEB_DIR_STYLE,
 				'text'   => directoryweb_map_text(),
 				'postal' => directoryweb_map_postal(),
