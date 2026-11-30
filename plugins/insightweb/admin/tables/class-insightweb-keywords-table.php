@@ -470,11 +470,19 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	 * @param object $item Keyword record.
 	 */
 	protected function column_priority( $item ) {
+		$tag = function ( string $p ): string {
+			$tone = array(
+				'P1' => 'warning',
+				'P2' => 'info',
+				'P3' => 'neutral',
+			)[ $p ] ?? '';
+			return '' === $tone ? '–' : insightweb_pill( $tone, $p, 'tag', 'sm' );
+		};
 		if ( '' !== $item->priority_override ) {
-			/* translators: 1: owner's priority, 2: calculated priority. */
-			return esc_html( sprintf( __( '%1$s (owner; calculated %2$s)', 'insightweb' ), $item->priority_override, $item->priority ? $item->priority : '–' ) );
+			/* translators: %s: calculated priority. */
+			return $tag( (string) $item->priority_override ) . '<br><span class="description">' . esc_html( sprintf( __( 'Set by you; calculated %s', 'insightweb' ), $item->priority ? $item->priority : '–' ) ) . '</span>';
 		}
-		return esc_html( $item->priority ? $item->priority : '–' );
+		return $tag( (string) $item->priority );
 	}
 
 	/**
@@ -489,13 +497,19 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'gap'      => __( 'Gap', 'insightweb' ),
 			'conflict' => __( 'Conflict', 'insightweb' ),
 		);
-		$s      = $labels[ $item->status ] ?? '–';
+		$tones  = array(
+			'has-page' => 'success',
+			'gap'      => 'warning',
+			'conflict' => 'error',
+		);
+		$out    = isset( $labels[ $item->status ] ) ? insightweb_pill( $tones[ $item->status ], $labels[ $item->status ], '', 'sm' ) : '–';
+		$note   = '';
 		if ( false !== strpos( $item->label, '{' ) ) {
-			$s .= ' · ' . __( 'Directory pattern, not searched', 'insightweb' );
+			$note = __( 'Directory pattern, not searched', 'insightweb' );
 		} elseif ( ( (int) $item->roles & INSIGHTWEB_SI_ROLE_TRACKED ) && 0 === (int) $item->impr28 ) {
-			$s .= ' · ' . __( 'not ranking', 'insightweb' );
+			$note = __( 'not ranking', 'insightweb' );
 		}
-		return esc_html( $s );
+		return $out . ( '' !== $note ? '<br><span class="description">' . esc_html( $note ) . '</span>' : '' );
 	}
 
 	/**
@@ -540,8 +554,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( '' === $item->live_txt && null === $item->live_pos ) {
 			return '–';
 		}
-		$pos = null !== $item->live_pos ? '#' . number_format_i18n( (float) $item->live_pos ) : $item->live_txt;
-		return esc_html( $pos ) . ( $item->live_date ? '<br><span class="description">' . esc_html( mysql2date( 'j M Y', $item->live_date ) ) . '</span>' : '' );
+		$pos = null !== $item->live_pos ? insightweb_rank_pill( (float) $item->live_pos, '#', 0 ) : esc_html( $item->live_txt );
+		return $pos . ( $item->live_date ? '<br><span class="description">' . esc_html( mysql2date( 'j M Y', $item->live_date ) ) . '</span>' : '' );
 	}
 
 	/**
@@ -623,7 +637,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 					return '–';
 				}
 				$thin = function_exists( 'insightweb_si_thin' ) && insightweb_si_thin( (int) ( $item->impr28 ?? 0 ) );
-				return esc_html( number_format_i18n( (float) $item->pos28, 1 ) ) . ( $thin ? ' <span class="insightweb-help" title="' . esc_attr__( 'Fewer impressions than the quick-win minimum: this position says little.', 'insightweb' ) . '">' . esc_html__( 'too few impressions', 'insightweb' ) . '</span>' : '' );
+				return insightweb_rank_pill( (float) $item->pos28 ) . ( $thin ? ' <span class="insightweb-help" title="' . esc_attr__( 'Fewer impressions than the quick-win minimum: this position says little.', 'insightweb' ) . '">' . esc_html__( 'too few impressions', 'insightweb' ) . '</span>' : '' );
 			case 'trends':
 				if ( null === $item->trends && insightweb_si_trends_failed() ) {
 					return '<span title="' . esc_attr__( 'Google Trends refused the last request, so there is no figure: this says nothing about demand.', 'insightweb' ) . '">' . esc_html__( 'source failed', 'insightweb' ) . '</span>';

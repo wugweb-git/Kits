@@ -255,9 +255,9 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		$all = insightweb_si_rising_sources();
 		$out = array();
 		foreach ( array_filter( explode( ',', (string) $item->sources ) ) as $s ) {
-			$out[] = esc_html( $all[ $s ]['label'] ?? $s );
+			$out[] = '<span class="insightweb-pill insightweb-pill--tag">' . esc_html( $all[ $s ]['label'] ?? $s ) . '</span>';
 		}
-		return implode( '<br>', $out );
+		return implode( ' ', $out );
 	}
 
 	/**
@@ -312,6 +312,11 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	 * @param object $item Row.
 	 */
 	protected function column_status( $item ) {
-		return esc_html( $this->statuses()[ (string) $item->status ] ?? (string) $item->status );
+		$tone = array(
+			'new'       => array( 'info', 'sparkles' ),
+			'noted'     => array( 'success', 'check' ),
+			'dismissed' => array( 'neutral', 'x' ),
+		)[ (string) $item->status ] ?? array( 'neutral', '' );
+		return insightweb_pill( $tone[0], $this->statuses()[ (string) $item->status ] ?? (string) $item->status, $tone[1], 'sm' );
 	}
 }

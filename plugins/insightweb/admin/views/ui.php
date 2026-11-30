@@ -54,6 +54,28 @@ function insightweb_pill( string $state, string $text, string $icon = '', string
 	return '<span class="insightweb-status insightweb-status--' . $tone . ( 'sm' === $size ? ' insightweb-status--sm' : '' ) . '">' . insightweb_icon( '' !== $icon ? $icon : insightweb_state_icon( $state ) ) . ' ' . esc_html( $text ) . '</span>';
 }
 
+/**
+ * A search position as a coloured tag (30 Nov 2026): top 3 green, the rest of page 1 blue, page 2 amber, further grey.
+ * The band is in the tag's title and its icon, so the colour is never the only sign.
+ *
+ * @param float  $pos    Position (1 is first).
+ * @param string $prefix Printed before the number, such as "#".
+ * @param int    $digits Decimals.
+ */
+function insightweb_rank_pill( float $pos, string $prefix = '', int $digits = 1 ): string {
+	if ( $pos <= 3 ) {
+		$band = array( 'success', __( 'Top 3', 'insightweb' ), 'trending-up' );
+	} elseif ( $pos <= 10 ) {
+		$band = array( 'info', __( 'Page 1', 'insightweb' ), 'info' );
+	} elseif ( $pos <= 20 ) {
+		$band = array( 'warning', __( 'Page 2', 'insightweb' ), 'warning' );
+	} else {
+		$band = array( 'neutral', __( 'Beyond page 2', 'insightweb' ), 'minus' );
+	}
+	$pill = insightweb_pill( $band[0], $prefix . number_format_i18n( $pos, $digits ), $band[2], 'sm' );
+	return '<span class="insightweb-rank" title="' . esc_attr( $band[1] ) . '">' . $pill . '<span class="screen-reader-text"> ' . esc_html( $band[1] ) . '</span></span>';
+}
+
 /** A count pill. */
 function insightweb_count_pill( int $n ): string {
 	return '<span class="insightweb-pill insightweb-pill--count">' . esc_html( number_format_i18n( $n ) ) . '</span>';
@@ -488,7 +510,7 @@ function insightweb_chart( array $points, string $title, string $type = 'bar', i
 	$out   = '<figure class="insightweb-chart insightweb-s' . (int) $series . '"><svg class="insightweb-chart__svg" viewBox="0 0 ' . $w . ' ' . $h . '" role="img" aria-label="' . esc_attr( $sum ) . '">';
 	foreach ( array( 0, 0.5, 1 ) as $g ) {
 		$y    = round( 4 + $ph * ( 1 - $g ), 1 );
-		$out .= '<line class="insightweb-grid-line" x1="' . $l . '" x2="' . $w . '" y1="' . $y . '" y2="' . $y . '"/><text class="insightweb-axis-label" x="' . ( $l - 6 ) . '" y="' . ( $y + 4 ) . '" text-anchor="end">' . esc_html( number_format_i18n( round( $max * $g ) ) ) . '</text>';
+		$out .= '<line class="insightweb-grid-line" x1="' . $l . '" x2="' . $w . '" y1="' . $y . '" y2="' . $y . '"/><text class="insightweb-axis-label" x="' . ( $l - 6 ) . '" y="' . ( $y + 4 ) . '" text-anchor="end">' . esc_html( number_format_i18n( $max * $g, abs( $max * $g - round( $max * $g ) ) < 0.05 ? 0 : 1 ) ) . '</text>'; // a half of 1 is 0.5, not 1 again
 	}
 	$out .= '<text class="insightweb-axis-label" x="' . $l . '" y="' . ( $h - 4 ) . '">' . esc_html( $first ) . '</text><text class="insightweb-axis-label" x="' . $w . '" y="' . ( $h - 4 ) . '" text-anchor="end">' . esc_html( $last ) . '</text>';
 	$step = $pw / $n;

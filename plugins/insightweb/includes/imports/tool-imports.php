@@ -50,7 +50,7 @@ function insightweb_si_tools(): array {
 		'openseo'     => array(
 			'label'  => __( 'OpenSEO', 'insightweb' ),
 			'metric' => 'volume',
-			'what'   => __( 'Google searches a month (12-month trend)', 'insightweb' ),
+			'what'   => __( 'Google searches a month, 12-month trend', 'insightweb' ), // no brackets: the note puts it in brackets
 			'every'  => 31 * DAY_IN_SECONDS,
 		),
 	);

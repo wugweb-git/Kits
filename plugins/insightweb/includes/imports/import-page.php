@@ -315,8 +315,9 @@ function insightweb_si_import_rows(): void {
 		if ( $last ) {
 			echo '<ul>';
 			foreach ( $last as $l ) {
-				/* translators: 1: source, 2: rows, 3: date and time. */
-				echo '<li>' . esc_html( sprintf( __( '%1$s: %2$s rows, last import %3$s', 'insightweb' ), $l->src, number_format_i18n( (int) $l->n ), mysql2date( 'j M Y, H:i', $l->f ) ) ) . '</li>';
+				$name = explode( ' (', (string) ( insightweb_si_import_kinds()[ (string) $l->src ] ?? $l->src ) )[0]; // the tool's name, never its code
+				/* translators: 1: tool, 2: number of rows, 3: date and time. */
+				echo '<li>' . esc_html( sprintf( _n( '%1$s: %2$s row, last import %3$s', '%1$s: %2$s rows, last import %3$s', (int) $l->n, 'insightweb' ), $name, number_format_i18n( (int) $l->n ), mysql2date( 'j M Y, H:i', $l->f ) ) ) . '</li>';
 			}
 			echo '</ul>';
 		}
@@ -447,7 +448,7 @@ function insightweb_si_import_fail( string $msg ): void {
 		),
 		5 * MINUTE_IN_SECONDS
 	);
-	wp_safe_redirect( insightweb_si_import_url( array( 'imported' => 1 ) ) );
+	wp_safe_redirect( str_replace( '#iw-import', '#iw-import-result', insightweb_si_import_url( array( 'imported' => 1 ) ) ) );
 	exit;
 }
 
@@ -564,7 +565,7 @@ add_action(
 		delete_transient( 'insightweb_import_pending_' . get_current_user_id() );
 		$res = insightweb_si_import( $kind, (string) $pending['raw'] );
 		set_transient( 'insightweb_import_result_' . get_current_user_id(), $res + array( 'kind' => $kind ), 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( insightweb_si_import_url( array( 'imported' => 1 ) ) );
+		wp_safe_redirect( ! empty( $res['error'] ) ? str_replace( '#iw-import', '#iw-import-result', insightweb_si_import_url( array( 'imported' => 1 ) ) ) : insightweb_si_import_url( array( 'imported' => 1 ) ) );
 		exit;
 	}
 );
@@ -596,11 +597,19 @@ add_action(
 		$shown = true;
 		delete_transient( 'insightweb_import_result_' . get_current_user_id() );
 		if ( '' !== (string) $r['error'] ) {
-			wp_admin_notice( esc_html( (string) $r['error'] ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
+			// The page opens at this notice (#iw-import-result), not below it at the form (30 Nov 2026: it was scrolled out of view).
+			wp_admin_notice(
+				esc_html( (string) $r['error'] ),
+				array(
+					'type'               => 'error',
+					'id'                 => 'iw-import-result',
+					'additional_classes' => array( 'inline' ),
+				)
+			);
 			return;
 		}
 		/* translators: 1: import kind, 2: rows stored, 3: rows skipped. */
-		$msg = sprintf( __( '%1$s: %2$s rows stored, %3$s skipped.', 'insightweb' ), explode( ' (', (string) ( insightweb_si_import_kinds()[ $r['kind'] ] ?? $r['kind'] ) )[0], number_format_i18n( (int) $r['rows'] ), number_format_i18n( (int) $r['skipped'] ) );
+		$msg = sprintf( _n( '%1$s: %2$s row stored, %3$s skipped.', '%1$s: %2$s rows stored, %3$s skipped.', (int) $r['rows'], 'insightweb' ), explode( ' (', (string) ( insightweb_si_import_kinds()[ $r['kind'] ] ?? $r['kind'] ) )[0], number_format_i18n( (int) $r['rows'] ), number_format_i18n( (int) $r['skipped'] ) );
 		if ( ! empty( $r['other'] ) ) {
 			/* translators: %s: rows. */
 			$msg .= ' ' . sprintf( __( '%s rows from another source (such as the browser checks) were left out.', 'insightweb' ), number_format_i18n( (int) $r['other'] ) );
