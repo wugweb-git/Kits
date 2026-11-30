@@ -32,6 +32,7 @@ function sourceweb_scr_screens(): array {
 		'places'     => array( 'sourceweb_scr_screen_places', $src ),
 		'workers'    => array( 'sourceweb_scr_screen_workers', $src ),
 		'logs'       => array( 'sourceweb_scr_screen_logs', $src ),
+		'skills'     => array( 'sourceweb_skills_render', $src ),
 	);
 }
 

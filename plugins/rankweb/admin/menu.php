@@ -31,6 +31,7 @@ add_action(
 		// The Dashboard's other two pages (trends and gaps; module switches and reference tables), so no page is long.
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb insights', 'Insights', RANKWEB_CAP, 'rankweb-insights', 'rankweb_seo_insights_page' );
 		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb modules', 'Modules', RANKWEB_CAP, 'rankweb-modules', 'rankweb_seo_modules_page' );
+		add_submenu_page( RANKWEB_SEO_MENU, 'RankWeb skills', 'Skills', RANKWEB_CAP, 'rankweb-skills', 'rankweb_seo_skills_page' );
 	},
 	9 // Before FAQ (10), so Overview is the first item.
 );

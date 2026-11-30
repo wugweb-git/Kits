@@ -23,6 +23,7 @@ function sourceweb_tab_icon( string $key ): string {
 		'places'     => 'map-pin',
 		'workers'    => 'bot',
 		'logs'       => 'file-text',
+		'skills'     => 'list',
 		'settings'   => 'settings',
 		'more'       => 'sparkles',
 	)[ $key ] ?? 'dot';
@@ -44,6 +45,7 @@ function sourceweb_ui_tabs( string $screen ): array {
 		'sources'    => __( 'Sources', 'sourceweb' ),
 		'keywords'   => __( 'Keywords', 'sourceweb' ),
 		'logs'       => __( 'Logs', 'sourceweb' ),
+		'skills'     => __( 'Skills', 'sourceweb' ),
 		'settings'   => __( 'Settings', 'sourceweb' ),
 	);
 	$caps  = sourceweb_ui_caps() + array( 'setup' => SOURCEWEB_SRC_CAP );

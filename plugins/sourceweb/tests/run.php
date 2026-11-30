@@ -459,7 +459,7 @@ sourceweb_t( false === strpos( $enr, "add_submenu_page(" ) && false === strpos( 
 sourceweb_t( false === strpos( $all_inc_early = (string) file_get_contents( $inc . 'rules/relevance.php' ) . (string) file_get_contents( $inc . 'workers/relay.php' ), "\$tabs['rejected']" ) && false === strpos( $all_inc_early, "\$tabs['relay-log']" ) && false !== strpos( $menu, "SOURCEWEB_SRC_LOGS_TAB => array( 'Logs' )" ), 'one Logs tab is registered; Rejected and Relay log do not register tabs of their own' );
 preg_match( '/\$order = array\((.*?)\n\t\);/s', $uiq, $ord_m );
 sourceweb_t( false === strpos( (string) ( $ord_m[1] ?? '' ), "'enrichment'" ), 'the tab bar has no Enrichment review tab' );
-sourceweb_t( 7 === preg_match_all( '/=> __\(/', (string) ( $ord_m[1] ?? '' ) ), 'tab bar: 7 tabs of its own (Dashboard, To review, Sources, Keywords, Setup, Logs, Settings) + More from Kits = 8, one row at 1200px; Rules, Places, AI models and Workers are the Setup sub-navigation' );
+sourceweb_t( 8 === preg_match_all( '/=> __\(/', (string) ( $ord_m[1] ?? '' ) ), 'tab bar: 8 tabs of its own (Dashboard, To review, Sources, Keywords, Setup, Logs, Skills, Settings) + More from Kits = 9; Rules, Places, AI models and Workers are the Setup sub-navigation' );
 sourceweb_t( false === strpos( $uiq, "'rejected'   => __(" ) && false === strpos( $uiq, "'relay-log'  => __(" ), 'tab bar and titles: Rejected and Relay log are views of Logs, not tabs' );
 $front = (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/sourceweb-front.css' );
 $attr  = (string) file_get_contents( $inc . 'enhance/attribution.php' );

@@ -502,6 +502,13 @@ body.pw-ui .sourceweb-name { display: inline-flex; align-items: center; gap: var
 }
 
 /* Plugin-specific rules (tools/build/vanilla-css/extras/sourceweb). */
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .sourceweb-skill { margin: 0 0 var(--sourceweb-gap); padding: var(--sourceweb-gap) var(--sourceweb-space-4); }
+body.pw-ui .sourceweb-skill h3 { margin: 0 0 var(--sourceweb-gap-tight); font: var(--sourceweb-text-subheading); }
+body.pw-ui .sourceweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--sourceweb-gap-tight) var(--sourceweb-gap); margin: 0; }
+body.pw-ui .sourceweb-skill__facts dt { color: var(--sourceweb-text-muted); font: var(--sourceweb-text-meta); padding-top: var(--sourceweb-space-half); }
+body.pw-ui .sourceweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .sourceweb-skill__facts { grid-template-columns: 1fr; } }
 /* SourceWeb screens: only what the shared layer does not already give. Tokens only. */
 
 /* Sections of Settings: stacked, each with an h2 and its content at full width. */

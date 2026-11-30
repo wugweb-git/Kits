@@ -1,6 +1,6 @@
 <?php
 /**
- * The tab bar's tabs (Dashboard, Insights, Modules, FAQ, Tools, Settings, More from Kits) and each tab's icon.
+ * The tab bar's tabs (Dashboard, Insights, Modules, FAQ, Tools, Skills, Settings, More from Kits) and each tab's icon.
  *
  * @package rankweb
  */
@@ -18,6 +18,7 @@ function rankweb_tab_icon( string $key ): string {
 		'faq'       => 'help',
 		'tools'     => 'zap',
 		'settings'  => 'settings',
+		'skills'    => 'file-text',
 		'more'      => 'sparkles',
 		'links'     => 'link',
 		'images'    => 'image',
@@ -72,6 +73,12 @@ function rankweb_ui_tabs( string $screen ): array {
 			'current' => isset( $tools[ $screen ] ),
 		);
 	}
+	$tabs[] = array(
+		'slug'    => 'skills',
+		'label'   => __( 'Skills', 'rankweb' ),
+		'url'     => rankweb_ui_url( 'skills' ),
+		'current' => 'skills' === $screen,
+	);
 	// No Search Insights tab: it is InsightWeb's, with its own menu (owner, 11 Nov 2026).
 	if ( current_user_can( 'manage_options' ) ) {
 		$tabs[] = array(

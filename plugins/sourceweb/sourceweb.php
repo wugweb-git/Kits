@@ -174,6 +174,7 @@ require_once SOURCEWEB_SOURCING_DIR . 'includes/rest/tools.php'; // manual tools
 require_once SOURCEWEB_SOURCING_DIR . 'admin/views/components.php'; // the screen components: header, buttons, pills, states, charts, brand chips, field rows, table toolbar
 require_once SOURCEWEB_SOURCING_DIR . 'admin/settings-ui/logos.php'; // sources' and AI models' logos from the Media Library
 require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/main-page.php';
+require_once SOURCEWEB_SOURCING_DIR . 'admin/pages/skills-page.php'; // the Skills tab and its SKILL.md download
 require_once SOURCEWEB_SOURCING_DIR . 'admin/menu.php'; // Plugins → SourceWeb and its screens
 require_once SOURCEWEB_SOURCING_DIR . 'admin/plugin-links.php'; // links on the Plugins screen
 require_once SOURCEWEB_SOURCING_DIR . 'admin/tab-nav.php'; // the tab bar

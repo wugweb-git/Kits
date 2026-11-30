@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** The Sourcing page's tabs. */
-const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'logs', 'settings' );
+const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'logs', 'skills', 'settings' );
 
 /**
  * Which screen this request asks for: 'dashboard', 'review', 'enrichment', a tab of SOURCEWEB_UI_TABS or ''. An
@@ -64,6 +64,7 @@ function sourceweb_ui_caps(): array {
 		'ai'         => SOURCEWEB_SRC_CAP,
 		'workers'    => SOURCEWEB_SRC_CAP,
 		'logs'       => SOURCEWEB_SRC_CAP,
+		'skills'     => SOURCEWEB_SRC_CAP,
 		'settings'   => SOURCEWEB_SRC_CAP,
 	);
 }
@@ -133,6 +134,7 @@ function sourceweb_ui_screen_labels(): array {
 		'ai'         => __( 'AI models', 'sourceweb' ),
 		'workers'    => __( 'Workers', 'sourceweb' ),
 		'logs'       => __( 'Logs', 'sourceweb' ),
+		'skills'     => __( 'Skills', 'sourceweb' ),
 		'settings'   => __( 'Settings', 'sourceweb' ),
 		'more'       => __( 'More from Kits', 'sourceweb' ),
 	);

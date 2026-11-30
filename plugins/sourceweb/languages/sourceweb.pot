@@ -1,23 +1,23 @@
 # Copyright (C) 2026 Wugweb
-# This file is distributed under the GPL-2.0-or-later.
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: SourceWeb 0.7.5\n"
+"Project-Id-Version: SourceWeb 0.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/sourceweb\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T22:16:00+00:00\n"
+"POT-Creation-Date: 2026-11-30T07:52:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: sourceweb\n"
 
 #. Plugin Name of the plugin
 #: sourceweb.php
-#: admin/dashboard/widget.php:305
-#: admin/pages/main-page.php:141
+#: admin/dashboard/widget.php:307
+#: admin/header.php:45
 msgid "SourceWeb"
 msgstr ""
 
@@ -54,6 +54,7 @@ msgid "Figures"
 msgstr ""
 
 #: admin/dashboard/widget.php:187
+#: admin/views/components.php:338
 msgid "Day"
 msgstr ""
 
@@ -70,6 +71,7 @@ msgid "Set up workers"
 msgstr ""
 
 #: admin/dashboard/widget.php:231
+#: admin/pages/main-page.php:317
 msgid "Running"
 msgstr ""
 
@@ -82,17 +84,16 @@ msgid "Stopped"
 msgstr ""
 
 #: admin/dashboard/widget.php:240
-#: admin/pages/sources-and-ai.php:62
-#: admin/pages/sources-and-ai.php:107
-#: admin/pages/config.php:906
-#: admin/pages/review.php:678
-#: admin/pages/main-page.php:288
+#: admin/pages/config.php:916
+#: admin/pages/review.php:733
+#: admin/pages/sources-and-ai.php:134
 msgid "Status"
 msgstr ""
 
-#: admin/dashboard/widget.php:248
-#: admin/pages/main-page.php:114
-#: admin/pages/main-page.php:149
+#: admin/dashboard/widget.php:249
+#: admin/pages/main-page.php:104
+#: admin/pages/main-page.php:135
+#: admin/pages/main-page.php:310
 #: includes/rest/routes.php:923
 #: includes/rest/routes.php:1004
 #: includes/rest/routes.php:1080
@@ -100,59 +101,79 @@ msgid "Workers"
 msgstr ""
 
 #. translators: 1: workers that use AI, 2: workers that do not.
-#: admin/dashboard/widget.php:251
+#: admin/dashboard/widget.php:253
 #, php-format
 msgid "%1$s use AI, %2$s do not"
 msgstr ""
 
-#: admin/dashboard/widget.php:252
+#: admin/dashboard/widget.php:254
+#: admin/pages/main-page.php:296
+#: admin/pages/main-page.php:312
 msgid "Open workers"
 msgstr ""
 
-#: admin/dashboard/widget.php:260
+#: admin/dashboard/widget.php:262
 msgid "Efficacy"
 msgstr ""
 
-#: admin/dashboard/widget.php:263
+#: admin/dashboard/widget.php:265
 msgid "Scheduled"
 msgstr ""
 
-#: admin/dashboard/widget.php:264
+#: admin/dashboard/widget.php:266
 msgid "Completed"
 msgstr ""
 
-#: admin/dashboard/widget.php:266
+#: admin/dashboard/widget.php:268
 msgid "Runs completed against runs scheduled, last 7 days"
 msgstr ""
 
 #. translators: 1: runs completed, 2: runs scheduled, 3: percent.
-#: admin/dashboard/widget.php:269
+#: admin/dashboard/widget.php:271
 #, php-format
 msgid "%1$s of %2$s scheduled runs finished successfully (%3$s%%). Runs started by hand are not counted."
 msgstr ""
 
 #. translators: 1: number of failed runs, 2: worker name, 3: date and time.
-#: admin/dashboard/widget.php:276
+#: admin/dashboard/widget.php:278
 #, php-format
 msgid "%1$s job failed in the last 7 days. The latest was %2$s, on %3$s."
 msgid_plural "%1$s jobs failed in the last 7 days. The latest was %2$s, on %3$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/dashboard/widget.php:283
+#: admin/dashboard/widget.php:285
 msgid "Work done"
 msgstr ""
 
-#: admin/dashboard/widget.php:284
+#: admin/dashboard/widget.php:286
 msgid "Items fetched per day, last 7 days"
 msgstr ""
 
-#: admin/dashboard/widget.php:284
+#: admin/dashboard/widget.php:286
 msgid "Items fetched"
 msgstr ""
 
-#: admin/dashboard/widget.php:292
+#: admin/dashboard/widget.php:294
 msgid "Open SourceWeb"
+msgstr ""
+
+#. translators: %s: number of items.
+#: admin/header.php:24
+#, php-format
+msgid "%s item to review"
+msgid_plural "%s items to review"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: sources switched on, 2: all sources.
+#: admin/header.php:30
+#, php-format
+msgid "%1$d of %2$d sources on"
+msgstr ""
+
+#: admin/header.php:48
+msgid "SourceWeb screens"
 msgstr ""
 
 #: admin/help-tab.php:33
@@ -180,8 +201,8 @@ msgid "what is fetched and what is kept"
 msgstr ""
 
 #: admin/help-tab.php:36
-#: admin/pages/main-page.php:112
-#: admin/pages/main-page.php:148
+#: admin/pages/main-page.php:103
+#: admin/pages/main-page.php:134
 #: includes/rest/routes.php:968
 #: includes/rest/routes.php:1079
 msgid "AI models"
@@ -207,6 +228,3300 @@ msgstr ""
 
 #: admin/help-tab.php:56
 msgid "(opens in a new tab)"
+msgstr ""
+
+#: admin/pages/config.php:57
+msgid "Include"
+msgstr ""
+
+#: admin/pages/config.php:58
+msgid "Context"
+msgstr ""
+
+#: admin/pages/config.php:59
+msgid "Exclude"
+msgstr ""
+
+#: admin/pages/config.php:77
+msgid "The words the workers and this site use to decide whether an item is about your subject. An item is kept when it has an Include word (and a Context word, when that list has words) and no Exclude word. Exclude words always apply."
+msgstr ""
+
+#: admin/pages/config.php:79
+msgid "The check"
+msgstr ""
+
+#: admin/pages/config.php:82
+msgid "Keyword check"
+msgstr ""
+
+#: admin/pages/config.php:82
+msgid "Refuse items that fail the check (off: every item arrives, except those with an Exclude word)"
+msgstr ""
+
+#: admin/pages/config.php:83
+msgid "Aggregators"
+msgstr ""
+
+#: admin/pages/config.php:83
+msgid "From aggregator feeds (Google News and the like) accept only publishers marked Allowed (Rules → Domain trust)"
+msgstr ""
+
+#: admin/pages/config.php:85
+msgid "Save the check"
+msgstr ""
+
+#: admin/pages/config.php:88
+#: admin/pages/main-page.php:131
+#: admin/tab-nav.php:46
+#: includes/rest/routes.php:1077
+msgid "Keywords"
+msgstr ""
+
+#: admin/pages/config.php:97
+msgid "Test a headline"
+msgstr ""
+
+#: admin/pages/config.php:105
+msgid "A headline"
+msgstr ""
+
+#: admin/pages/config.php:105
+msgid "Paste a headline"
+msgstr ""
+
+#: admin/pages/config.php:106
+#: admin/pages/config.php:660
+msgid "Test"
+msgstr ""
+
+#: admin/pages/config.php:110
+msgid "Kept"
+msgstr ""
+
+#: admin/pages/config.php:110
+msgid "Refused"
+msgstr ""
+
+#: admin/pages/config.php:113
+#: admin/pages/skills-entries.php:103
+msgid "Search suggestions"
+msgstr ""
+
+#: admin/pages/config.php:114
+msgid "Suggested keywords come from other plugins that send them to SourceWeb. They are not shown here: this screen has no search data of its own."
+msgstr ""
+
+#: admin/pages/config.php:124
+msgid "These lists were moved to the keyword table, which is not ready on this site, so the saved lists below are what is used."
+msgstr ""
+
+#: admin/pages/config.php:129
+msgid "Keeps an item (with a Context word, when that list has words). Each English one is also searched on Google News every run."
+msgstr ""
+
+#: admin/pages/config.php:130
+msgid "When this list has words, an item needs one of them as well as an Include word."
+msgstr ""
+
+#: admin/pages/config.php:131
+msgid "Drops an item, whatever else it has."
+msgstr ""
+
+#: admin/pages/config.php:134
+msgid "One word or phrase per line; a trailing * matches a prefix."
+msgstr ""
+
+#: admin/pages/config.php:137
+msgid "Save keywords"
+msgstr ""
+
+#: admin/pages/config.php:150
+#: admin/pages/config.php:173
+msgid "Keyword"
+msgstr ""
+
+#: admin/pages/config.php:151
+#: admin/pages/config.php:174
+msgid "Roles"
+msgstr ""
+
+#: admin/pages/config.php:152
+#: admin/pages/config.php:473
+#: admin/pages/config.php:510
+msgid "Categories"
+msgstr ""
+
+#: admin/pages/config.php:153
+msgid "Other spellings"
+msgstr ""
+
+#: admin/pages/config.php:154
+msgid "Last 30 days"
+msgstr ""
+
+#: admin/pages/config.php:156
+#: admin/pages/config.php:385
+#: admin/pages/config.php:433
+#: admin/pages/config.php:473
+#: admin/pages/config.php:922
+#: admin/pages/review.php:546
+#: admin/pages/review.php:733
+msgid "Actions"
+msgstr ""
+
+#. translators: %s: place name.
+#. translators: %s: coverage name.
+#. translators: %s: type name.
+#. translators: %s: key label.
+#: admin/pages/config.php:161
+#: admin/pages/config.php:644
+#: admin/pages/config.php:720
+#: admin/pages/config.php:1177
+#: admin/pages/sources-and-ai.php:170
+#: admin/pages/sources-and-ai.php:221
+#: admin/pages/sources-and-ai.php:325
+msgid "Remove"
+msgstr ""
+
+#: admin/pages/config.php:161
+msgid "Remove this keyword from sourcing? The record stays in the table."
+msgstr ""
+
+#: admin/pages/config.php:167
+msgid "Search keywords"
+msgstr ""
+
+#: admin/pages/config.php:168
+msgid "No keywords yet. Add one below."
+msgstr ""
+
+#: admin/pages/config.php:170
+msgid "Add a keyword"
+msgstr ""
+
+#: admin/pages/config.php:180
+msgid "Add keyword"
+msgstr ""
+
+#: admin/pages/config.php:220
+#: admin/pages/config.php:326
+#: admin/pages/config.php:567
+#: admin/pages/config.php:1203
+#: includes/rest/keywords.php:377
+#: includes/rest/routes.php:1166
+#: includes/rest/rules.php:599
+#: includes/rest/sources.php:178
+#: includes/rest/sources.php:294
+#: includes/rest/sources.php:379
+msgid "Saved. The workers use this from their next run."
+msgstr ""
+
+#. translators: %s: the lists that changed.
+#. translators: %d: number of searches.
+#: admin/pages/config.php:220
+#: admin/pages/config.php:266
+#: admin/pages/config.php:326
+#: admin/pages/config.php:353
+#: admin/pages/config.php:355
+#: admin/pages/config.php:546
+#: admin/pages/config.php:564
+#: admin/pages/config.php:615
+#: admin/pages/config.php:827
+#: admin/pages/config.php:1203
+#: includes/rest/keywords.php:283
+#: includes/rest/keywords.php:311
+#: includes/rest/keywords.php:377
+#: includes/rest/keywords.php:471
+#: includes/rest/routes.php:1166
+#: includes/rest/rules.php:599
+#: includes/rest/sources.php:164
+#: includes/rest/sources.php:178
+#: includes/rest/sources.php:205
+#: includes/rest/sources.php:294
+#: includes/rest/sources.php:379
+#: includes/rules/autoresolve.php:229
+#: includes/rules/autoresolve.php:461
+msgid "Nothing changed."
+msgstr ""
+
+#: admin/pages/config.php:258
+msgid "The keyword table is in use: change keywords there, not in the lists."
+msgstr ""
+
+#. translators: %s: the lists that changed.
+#: admin/pages/config.php:266
+#, php-format
+msgid "Saved: %s. The workers use them from their next run."
+msgstr ""
+
+#: admin/pages/config.php:333
+msgid "There is no keyword table on this site; use the lists."
+msgstr ""
+
+#: admin/pages/config.php:338
+#: includes/rest/keywords.php:249
+msgid "Choose at least one role."
+msgstr ""
+
+#: admin/pages/config.php:344
+#: includes/rest/keywords.php:261
+msgid "Keyword saved. The workers use it from their next run."
+msgstr ""
+
+#: admin/pages/config.php:353
+msgid "Keyword removed from sourcing (the record stays in the table)."
+msgstr ""
+
+#: admin/pages/config.php:369
+msgid "The rules the workers and this site follow when an item arrives. Every change is in the Change log with its value before and after."
+msgstr ""
+
+#: admin/pages/config.php:376
+msgid "Not on this screen"
+msgstr ""
+
+#: admin/pages/config.php:377
+msgid "Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are not editable on this screen. The workers use their built-in defaults for these."
+msgstr ""
+
+#: admin/pages/config.php:383
+msgid "Domain trust"
+msgstr ""
+
+#: admin/pages/config.php:384
+msgid "Allow a publisher (its items skip the keyword check), leave it neutral (items wait for review), or block it (its items are refused on arrival)."
+msgstr ""
+
+#: admin/pages/config.php:385
+#: admin/pages/config.php:397
+msgid "Domain"
+msgstr ""
+
+#: admin/pages/config.php:385
+#: admin/pages/config.php:699
+#: admin/pages/config.php:1013
+#: admin/pages/config.php:1148
+#: admin/pages/sources-and-ai.php:189
+#: admin/pages/sources-and-ai.php:231
+msgid "Name"
+msgstr ""
+
+#: admin/pages/config.php:385
+#: admin/pages/config.php:398
+msgid "Policy"
+msgstr ""
+
+#: admin/pages/config.php:385
+msgid "Last item"
+msgstr ""
+
+#: admin/pages/config.php:387
+msgid "No publisher has been allowed or blocked by hand yet."
+msgstr ""
+
+#: admin/pages/config.php:392
+msgid "Reset to neutral"
+msgstr ""
+
+#: admin/pages/config.php:403
+msgid "Name (optional)"
+msgstr ""
+
+#: admin/pages/config.php:405
+msgid "Save domain"
+msgstr ""
+
+#: admin/pages/config.php:412
+msgid "Feed tags to leave out"
+msgstr ""
+
+#: admin/pages/config.php:413
+msgid "Category or tag slugs. A feed item that carries one of them is held for review instead of being published."
+msgstr ""
+
+#: admin/pages/config.php:415
+msgid "Slugs to leave out"
+msgstr ""
+
+#: admin/pages/config.php:416
+msgid "One per line, or separated by commas."
+msgstr ""
+
+#: admin/pages/config.php:417
+#: admin/pages/config.php:1172
+#: includes/core/context.php:62
+msgid "Save"
+msgstr ""
+
+#: admin/pages/config.php:431
+msgid "Tag rules"
+msgstr ""
+
+#: admin/pages/config.php:432
+msgid "Give an item a tag when its title or text has one of the phrases. An item that also matches a \"hold\" pattern, and has none of the \"unless\" words, waits for a person."
+msgstr ""
+
+#: admin/pages/config.php:433
+msgid "Tag"
+msgstr ""
+
+#: admin/pages/config.php:433
+#: admin/pages/config.php:454
+msgid "Any of these phrases"
+msgstr ""
+
+#: admin/pages/config.php:433
+msgid "Hold when"
+msgstr ""
+
+#: admin/pages/config.php:433
+msgid "Unless"
+msgstr ""
+
+#: admin/pages/config.php:435
+msgid "No tag rules yet."
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:439
+#: admin/pages/config.php:480
+#: admin/pages/config.php:935
+msgid "Edit"
+msgstr ""
+
+#: admin/pages/config.php:441
+msgid "Delete"
+msgstr ""
+
+#: admin/pages/config.php:441
+msgid "Delete this tag rule? The tag itself stays."
+msgstr ""
+
+#: admin/pages/config.php:444
+msgid "Edit the tag rule"
+msgstr ""
+
+#: admin/pages/config.php:444
+msgid "Add a tag rule"
+msgstr ""
+
+#: admin/pages/config.php:447
+msgid "Tag (slug)"
+msgstr ""
+
+#: admin/pages/config.php:454
+msgid "One per line."
+msgstr ""
+
+#: admin/pages/config.php:455
+msgid "Hold when (patterns)"
+msgstr ""
+
+#: admin/pages/config.php:455
+msgid "Regular expressions, one per line. Optional."
+msgstr ""
+
+#: admin/pages/config.php:456
+msgid "Unless these words"
+msgstr ""
+
+#: admin/pages/config.php:457
+msgid "Hold reason"
+msgstr ""
+
+#: admin/pages/config.php:459
+msgid "Save tag rule"
+msgstr ""
+
+#: admin/pages/config.php:459
+msgid "Add tag rule"
+msgstr ""
+
+#: admin/pages/config.php:471
+msgid "Section rules"
+msgstr ""
+
+#: admin/pages/config.php:472
+msgid "Which categories and tags the workers may file each kind of item under. A section with no category ticked uses every category."
+msgstr ""
+
+#: admin/pages/config.php:473
+msgid "Section"
+msgstr ""
+
+#: admin/pages/config.php:473
+#: admin/pages/config.php:510
+msgid "Tags"
+msgstr ""
+
+#: admin/pages/config.php:475
+msgid "This site has no content types for sourced items yet."
+msgstr ""
+
+#: admin/pages/config.php:480
+#: includes/rest/rules.php:61
+msgid "Every category"
+msgstr ""
+
+#. translators: %s: section name.
+#: admin/pages/config.php:492
+#, php-format
+msgid "Section: %s"
+msgstr ""
+
+#: admin/pages/config.php:504
+msgid "no such term"
+msgstr ""
+
+#: admin/pages/config.php:512
+#: admin/pages/review.php:430
+msgid "None yet."
+msgstr ""
+
+#: admin/pages/config.php:523
+msgid "Save section"
+msgstr ""
+
+#: admin/pages/config.php:539
+msgid "Domain saved."
+msgstr ""
+
+#: admin/pages/config.php:539
+msgid "Not saved: give a domain and a policy."
+msgstr ""
+
+#: admin/pages/config.php:546
+msgid "Domain put back to neutral."
+msgstr ""
+
+#: admin/pages/config.php:600
+#: includes/rest/rules.php:144
+#: includes/rest/rules.php:181
+msgid "No such section."
+msgstr ""
+
+#: admin/pages/config.php:615
+msgid "Section saved. The workers use it from their next run."
+msgstr ""
+
+#: admin/pages/config.php:628
+#: admin/pages/config.php:706
+msgid "Content type"
+msgstr ""
+
+#: admin/pages/config.php:629
+msgid "Plugin"
+msgstr ""
+
+#: admin/pages/config.php:630
+msgid "Workflow"
+msgstr ""
+
+#: admin/pages/config.php:631
+msgid "Other"
+msgstr ""
+
+#: admin/pages/config.php:634
+msgid "Always"
+msgstr ""
+
+#: admin/pages/config.php:635
+msgid "is exactly"
+msgstr ""
+
+#: admin/pages/config.php:636
+msgid "contains"
+msgstr ""
+
+#: admin/pages/config.php:637
+msgid "is one of"
+msgstr ""
+
+#: admin/pages/config.php:638
+msgid "is not empty"
+msgstr ""
+
+#: admin/pages/config.php:640
+msgid "Where an item goes when it arrives. The routes are tried from the top and the first whose test matches wins. An item that matches none goes to the content type of its own type, as it always did."
+msgstr ""
+
+#: admin/pages/config.php:642
+msgid "Routes"
+msgstr ""
+
+#: admin/pages/config.php:644
+#: admin/pages/config.php:652
+msgid "Order"
+msgstr ""
+
+#: admin/pages/config.php:644
+msgid "When the item's"
+msgstr ""
+
+#: admin/pages/config.php:644
+#: admin/pages/config.php:664
+msgid "Value"
+msgstr ""
+
+#: admin/pages/config.php:644
+msgid "Goes to"
+msgstr ""
+
+#: admin/pages/config.php:654
+msgid "A test made of several parts: kept as it is."
+msgstr ""
+
+#: admin/pages/config.php:656
+#: admin/pages/review.php:733
+#: includes/rest/routes.php:785
+msgid "Field"
+msgstr ""
+
+#: admin/pages/config.php:666
+#: admin/pages/config.php:681
+msgid "Place"
+msgstr ""
+
+#: admin/pages/config.php:670
+msgid "Remove this route"
+msgstr ""
+
+#: admin/pages/config.php:673
+msgid "A blank row is ignored. To move a route, change its order number. \"is one of\" takes values separated by commas."
+msgstr ""
+
+#: admin/pages/config.php:674
+msgid "Save routes"
+msgstr ""
+
+#: admin/pages/config.php:677
+#: admin/pages/main-page.php:102
+#: admin/pages/main-page.php:133
+msgid "Places"
+msgstr ""
+
+#: admin/pages/config.php:678
+msgid "Every place items can go to, and what is done to an item when it gets there."
+msgstr ""
+
+#: admin/pages/config.php:681
+#: admin/pages/config.php:701
+msgid "Kind"
+msgstr ""
+
+#: admin/pages/config.php:681
+msgid "Does this to each item"
+msgstr ""
+
+#: admin/pages/config.php:685
+msgid "No enhancements are available."
+msgstr ""
+
+#: admin/pages/config.php:693
+msgid "Save enhancements"
+msgstr ""
+
+#: admin/pages/config.php:696
+msgid "Add a place"
+msgstr ""
+
+#: admin/pages/config.php:697
+msgid "A place is where items can go: a content type, another plugin, a workflow or something else. Add one here and it can be chosen in a route above."
+msgstr ""
+
+#: admin/pages/config.php:700
+msgid "Id (optional)"
+msgstr ""
+
+#: admin/pages/config.php:700
+msgid "Lower-case letters, digits, dash and underscore. Left empty, it is made from the name. It cannot be changed later."
+msgstr ""
+
+#: admin/pages/config.php:710
+msgid "Only for the kind \"Content type\"."
+msgstr ""
+
+#: admin/pages/config.php:711
+msgid "Add place"
+msgstr ""
+
+#: admin/pages/config.php:715
+msgid "Places made here"
+msgstr ""
+
+#. translators: %s: place name.
+#: admin/pages/config.php:720
+#, php-format
+msgid "Remove place: %s"
+msgstr ""
+
+#: admin/pages/config.php:725
+msgid "How each source did"
+msgstr ""
+
+#: admin/pages/config.php:726
+msgid "Items given to a place, and what the place did with them. A source whose items are mostly rejected is flagged."
+msgstr ""
+
+#: admin/pages/config.php:727
+#: admin/pages/review.php:507
+#: admin/pages/review.php:543
+#: admin/pages/review.php:733
+#: includes/rest/routes.php:772
+msgid "Source"
+msgstr ""
+
+#: admin/pages/config.php:727
+msgid "Delivered"
+msgstr ""
+
+#: admin/pages/config.php:727
+msgid "Accepted"
+msgstr ""
+
+#: admin/pages/config.php:727
+#: admin/pages/review.php:48
+#: includes/rest/routes.php:395
+msgid "Rejected"
+msgstr ""
+
+#: admin/pages/config.php:727
+msgid "Accepted share"
+msgstr ""
+
+#: admin/pages/config.php:729
+msgid "Nothing has been delivered to a place yet."
+msgstr ""
+
+#: admin/pages/config.php:732
+msgid "flagged"
+msgstr ""
+
+#: admin/pages/config.php:756
+#: includes/places/places.php:345
+msgid "Not added. "
+msgstr ""
+
+#: admin/pages/config.php:758
+msgid "Place added."
+msgstr ""
+
+#: admin/pages/config.php:768
+#: includes/places/places.php:362
+msgid "Not removed. "
+msgstr ""
+
+#: admin/pages/config.php:772
+msgid "Place removed."
+msgstr ""
+
+#: admin/pages/config.php:824
+msgid "Not saved. "
+msgstr ""
+
+#: admin/pages/config.php:831
+msgid "Routes saved."
+msgstr ""
+
+#: admin/pages/config.php:846
+msgid "Enhancements saved."
+msgstr ""
+
+#: admin/pages/config.php:859
+#: includes/rest/workers.php:329
+msgid "Run now is not available for this worker."
+msgstr ""
+
+#: admin/pages/config.php:863
+msgid "not started"
+msgstr ""
+
+#: admin/pages/config.php:865
+msgid "started on GitHub. Its start report appears here within a minute or two."
+msgstr ""
+
+#: admin/pages/config.php:888
+msgid "The scheduled and manual jobs that fetch, check and tidy items, each with its last report and whether it is late or failing. A worker runs outside WordPress (GitHub Actions) and reports to this site when it starts and ends."
+msgstr ""
+
+#: admin/pages/config.php:890
+msgid "Run now is off: it needs a GitHub token and the workers repository. Add SOURCEWEB_GITHUB_TOKEN (a fine-grained token for that repository only, with Actions read and write) and SOURCEWEB_WORKERS_REPO (owner/name) to wp-config.php. Until then, start a worker from GitHub Actions."
+msgstr ""
+
+#: admin/pages/config.php:892
+#: admin/pages/config.php:1001
+msgid "Add a planned worker"
+msgstr ""
+
+#: admin/pages/config.php:898
+#: admin/pages/config.php:945
+msgid "Worker"
+msgstr ""
+
+#: admin/pages/config.php:902
+#: admin/pages/config.php:1015
+msgid "Group"
+msgstr ""
+
+#: admin/pages/config.php:903
+msgid "Schedule"
+msgstr ""
+
+#: admin/pages/config.php:905
+#: includes/rest/routes.php:269
+msgid "Last run"
+msgstr ""
+
+#: admin/pages/config.php:920
+msgid "AI keys"
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:928
+msgid "Runs"
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:928
+#: admin/pages/config.php:973
+#, php-format
+msgid "Runs of %s"
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:932
+#: admin/pages/skills-entries.php:55
+msgid "Run now"
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:932
+#, php-format
+msgid "Run now: %s"
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:935
+#, php-format
+msgid "Edit %s"
+msgstr ""
+
+#: admin/pages/config.php:940
+msgid "Search workers"
+msgstr ""
+
+#: admin/pages/config.php:941
+msgid "No workers."
+msgstr ""
+
+#: admin/pages/config.php:944
+msgid "Run now log"
+msgstr ""
+
+#: admin/pages/config.php:945
+#: admin/pages/config.php:977
+#: admin/pages/review.php:443
+#: admin/pages/skills-page.php:66
+msgid "When"
+msgstr ""
+
+#: admin/pages/config.php:945
+#: admin/pages/review.php:444
+msgid "Who"
+msgstr ""
+
+#: admin/pages/config.php:945
+#: admin/pages/config.php:977
+#: admin/pages/review.php:423
+msgid "Result"
+msgstr ""
+
+#: admin/pages/config.php:947
+msgid "Nothing has been started from this site."
+msgstr ""
+
+#: admin/pages/config.php:967
+#: admin/pages/config.php:996
+#: includes/rest/workers.php:184
+#: includes/rest/workers.php:229
+msgid "No such worker."
+msgstr ""
+
+#: admin/pages/config.php:968
+#: admin/pages/config.php:974
+#: admin/pages/config.php:997
+#: admin/pages/config.php:1002
+msgid "Back to Workers"
+msgstr ""
+
+#: admin/pages/config.php:974
+msgid "All runs on GitHub"
+msgstr ""
+
+#. translators: %d: number of runs kept.
+#: admin/pages/config.php:976
+#, php-format
+msgid "The last %d runs the workflow reported are kept."
+msgstr ""
+
+#: admin/pages/config.php:977
+msgid "Took"
+msgstr ""
+
+#: admin/pages/config.php:977
+msgid "Started"
+msgstr ""
+
+#: admin/pages/config.php:977
+msgid "Counts"
+msgstr ""
+
+#: admin/pages/config.php:977
+msgid "Commit"
+msgstr ""
+
+#: admin/pages/config.php:979
+msgid "No run has been reported yet."
+msgstr ""
+
+#: admin/pages/config.php:1004
+msgid "A planned worker is a note of one you mean to build. It shows \"Not built yet\" until a workflow with the same ID reports a run."
+msgstr ""
+
+#: admin/pages/config.php:1006
+msgid "Its ID, workflow and schedule are read from the workflow and cannot be changed here."
+msgstr ""
+
+#: admin/pages/config.php:1011
+msgid "ID"
+msgstr ""
+
+#: admin/pages/config.php:1011
+msgid "Lowercase letters, digits and hyphens: the workflow file name without .yml. It never changes."
+msgstr ""
+
+#: admin/pages/config.php:1014
+msgid "What it does"
+msgstr ""
+
+#: admin/pages/config.php:1021
+msgid "Late after (hours)"
+msgstr ""
+
+#: admin/pages/config.php:1021
+msgid "Hours without a report before the worker is late. Empty: never late."
+msgstr ""
+
+#: admin/pages/config.php:1023
+msgid "Schedule wanted"
+msgstr ""
+
+#: admin/pages/config.php:1026
+msgid "Add worker"
+msgstr ""
+
+#: admin/pages/config.php:1026
+msgid "Save worker"
+msgstr ""
+
+#: admin/pages/config.php:1030
+msgid "Delete this planned worker"
+msgstr ""
+
+#: admin/pages/config.php:1030
+msgid "Delete this planned worker?"
+msgstr ""
+
+#: admin/pages/config.php:1032
+msgid "Which AI keys a worker may use is set on AI models."
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:1059
+#, php-format
+msgid "Planned worker \"%s\" added. It shows \"Not built yet\" until a workflow with its ID reports a run."
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:1061
+#, php-format
+msgid "Worker \"%s\" saved."
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:1063
+#, php-format
+msgid "Nothing changed for \"%s\"."
+msgstr ""
+
+#. translators: %s: worker name.
+#: admin/pages/config.php:1076
+#, php-format
+msgid "Planned worker \"%s\" deleted."
+msgstr ""
+
+#: admin/pages/config.php:1090
+#: includes/rest/rules.php:50
+msgid "Press coverage"
+msgstr ""
+
+#: admin/pages/config.php:1146
+msgid "Review only"
+msgstr ""
+
+#: admin/pages/config.php:1148
+msgid "What you are looking for: press, mentions of a product, a campaign, anything."
+msgstr ""
+
+#: admin/pages/config.php:1149
+msgid "Look for it"
+msgstr ""
+
+#: admin/pages/config.php:1149
+#: admin/pages/sources-and-ai.php:136
+#: admin/pages/sources-and-ai.php:169
+#: includes/keywords/class-sourceweb-keyword-results-table.php:200
+#: includes/rest/routes.php:933
+#: includes/rest/routes.php:950
+msgid "On"
+msgstr ""
+
+#: admin/pages/config.php:1150
+msgid "Look every (days)"
+msgstr ""
+
+#: admin/pages/config.php:1152
+#: admin/pages/config.php:1154
+msgid "Queries"
+msgstr ""
+
+#: admin/pages/config.php:1152
+msgid "These queries are the keywords with the Press role (in the list above)."
+msgstr ""
+
+#: admin/pages/config.php:1154
+msgid "One per line. The workers search Google News and Google Search for them."
+msgstr ""
+
+#: admin/pages/config.php:1156
+msgid "Finds become"
+msgstr ""
+
+#: admin/pages/config.php:1166
+msgid "Coverage"
+msgstr ""
+
+#: admin/pages/config.php:1167
+msgid "What the workers look for in the news and on the web, and how often. Name each one as you like."
+msgstr ""
+
+#. translators: %s: coverage name.
+#: admin/pages/config.php:1177
+#, php-format
+msgid "Remove coverage: %s"
+msgstr ""
+
+#. translators: %s: coverage name.
+#: admin/pages/config.php:1177
+msgid "Remove this coverage?"
+msgstr ""
+
+#: admin/pages/config.php:1180
+#: admin/pages/config.php:1183
+msgid "Add coverage"
+msgstr ""
+
+#: admin/pages/main-page.php:101
+#: admin/pages/main-page.php:132
+#: includes/rest/routes.php:1078
+#: includes/rest/rules.php:489
+msgid "Rules"
+msgstr ""
+
+#: admin/pages/main-page.php:117
+msgid "Setup screens"
+msgstr ""
+
+#: admin/pages/main-page.php:127
+#: admin/tab-nav.php:42
+msgid "Dashboard"
+msgstr ""
+
+#: admin/pages/main-page.php:128
+#: admin/pages/main-page.php:212
+#: admin/pages/main-page.php:295
+#: admin/pages/skills-entries.php:163
+#: admin/tab-nav.php:44
+msgid "To review"
+msgstr ""
+
+#: admin/pages/main-page.php:129
+#: admin/pages/main-page.php:218
+#: admin/pages/skills-entries.php:235
+msgid "Enrichment review"
+msgstr ""
+
+#: admin/pages/main-page.php:130
+#: admin/tab-nav.php:45
+#: includes/rest/routes.php:1076
+msgid "Sources"
+msgstr ""
+
+#: admin/pages/main-page.php:136
+#: admin/pages/review.php:91
+#: admin/pages/skills-entries.php:439
+#: admin/tab-nav.php:47
+msgid "Logs"
+msgstr ""
+
+#: admin/pages/main-page.php:137
+#: admin/tab-nav.php:48
+msgid "Skills"
+msgstr ""
+
+#: admin/pages/main-page.php:138
+#: admin/tab-nav.php:49
+msgid "Settings"
+msgstr ""
+
+#: admin/pages/main-page.php:139
+#: includes/more-from-kits.php:80
+#: includes/more-from-kits.php:168
+#: includes/more-from-kits.php:181
+msgid "More from Kits"
+msgstr ""
+
+#: admin/pages/main-page.php:223
+msgid "To review views"
+msgstr ""
+
+#: admin/pages/main-page.php:250
+#: includes/core/context.php:61
+msgid "Publishing"
+msgstr ""
+
+#: admin/pages/main-page.php:254
+msgid "Backfill"
+msgstr ""
+
+#: admin/pages/main-page.php:257
+msgid "Oldest date"
+msgstr ""
+
+#: admin/pages/main-page.php:257
+msgid "Backfill items dated before this day are dropped. Backfill items are for review only: never published or merged on arrival."
+msgstr ""
+
+#: admin/pages/main-page.php:258
+msgid "Save backfill date"
+msgstr ""
+
+#: admin/pages/main-page.php:263
+msgid "Search data (optional)"
+msgstr ""
+
+#: admin/pages/main-page.php:267
+msgid "Uninstall"
+msgstr ""
+
+#: admin/pages/main-page.php:270
+msgid "Delete this plugin's data when it is deleted"
+msgstr ""
+
+#: admin/pages/main-page.php:270
+msgid "Delete it"
+msgstr ""
+
+#: admin/pages/main-page.php:270
+msgid "Off: everything stays in the database if the plugin is deleted."
+msgstr ""
+
+#: admin/pages/main-page.php:271
+msgid "Save uninstall setting"
+msgstr ""
+
+#: admin/pages/main-page.php:289
+msgid "SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site."
+msgstr ""
+
+#. translators: %d: sources in all.
+#: admin/pages/main-page.php:293
+msgid "Sources on"
+msgstr ""
+
+#. translators: %d: sources in all.
+#: admin/pages/main-page.php:293
+#, php-format
+msgid "of %d"
+msgstr ""
+
+#. translators: %d: sources in all.
+#: admin/pages/main-page.php:293
+msgid "Manage sources"
+msgstr ""
+
+#: admin/pages/main-page.php:294
+msgid "Feeds"
+msgstr ""
+
+#: admin/pages/main-page.php:294
+msgid "View rules"
+msgstr ""
+
+#: admin/pages/main-page.php:295
+msgid "Review queue"
+msgstr ""
+
+#: admin/pages/main-page.php:296
+msgid "Workers with a problem"
+msgstr ""
+
+#: admin/pages/main-page.php:306
+msgid "Items fetched, last 7 days"
+msgstr ""
+
+#: admin/pages/main-page.php:307
+msgid "Items fetched per day"
+msgstr ""
+
+#: admin/pages/main-page.php:307
+msgid "Nothing fetched yet"
+msgstr ""
+
+#: admin/pages/main-page.php:307
+msgid "The chart appears after the workers have pushed their first items."
+msgstr ""
+
+#: admin/pages/main-page.php:312
+msgid "No workers yet"
+msgstr ""
+
+#: admin/pages/main-page.php:312
+msgid "Workers run outside WordPress and report here when they start and end."
+msgstr ""
+
+#: admin/pages/main-page.php:315
+#: admin/pages/sources-and-ai.php:65
+msgid "Failed"
+msgstr ""
+
+#: admin/pages/main-page.php:316
+#: includes/rest/routes.php:263
+msgid "Late"
+msgstr ""
+
+#: admin/pages/main-page.php:318
+msgid "Working"
+msgstr ""
+
+#: admin/pages/main-page.php:319
+msgid "Not running"
+msgstr ""
+
+#. translators: %s: date and time of the last run, or "never".
+#: admin/pages/main-page.php:326
+#, php-format
+msgid "Last run: %s"
+msgstr ""
+
+#. translators: %s: date and time of the last run, or "never".
+#: admin/pages/main-page.php:326
+#: includes/integrations/search-data.php:249
+msgid "never"
+msgstr ""
+
+#: admin/pages/main-page.php:333
+msgid "Pictures"
+msgstr ""
+
+#: admin/pages/main-page.php:405
+msgid "Reset this section"
+msgstr ""
+
+#: admin/pages/main-page.php:405
+msgid "Reset this section to its defaults?"
+msgstr ""
+
+#: admin/pages/review.php:49
+#: includes/rest/routes.php:396
+#: includes/rest/routes.php:990
+msgid "Relay log"
+msgstr ""
+
+#: admin/pages/review.php:50
+#: includes/rest/routes.php:397
+msgid "Change log"
+msgstr ""
+
+#: admin/pages/review.php:179
+#: admin/settings-ui/logos.php:127
+#: includes/more-from-kits.php:136
+msgid "This action needs a form post."
+msgstr ""
+
+#: admin/pages/review.php:182
+#: admin/pages/sources-and-ai.php:271
+#: admin/pages/sources-and-ai.php:353
+#: admin/pages/sources-and-ai.php:386
+#: admin/pages/sources-and-ai.php:421
+#: admin/pages/sources-and-ai.php:441
+#: admin/settings-ui/logos.php:130
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: admin/pages/review.php:298
+msgid "Nothing matches the search. Change the words or clear the filters."
+msgstr ""
+
+#. translators: %s: number of rows.
+#: admin/pages/review.php:348
+#: admin/pages/sources-and-ai.php:300
+#, php-format
+msgid "%s row"
+msgid_plural "%s rows"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages/review.php:357
+msgid "Items the relevance check refused, with the reason. They were never created. An item from an allowed publisher is rarely refused: worth a look."
+msgstr ""
+
+#: admin/pages/review.php:363
+#: admin/pages/review.php:388
+msgid "Item"
+msgstr ""
+
+#: admin/pages/review.php:370
+#: admin/pages/review.php:542
+#: admin/pages/sources-and-ai.php:140
+#: admin/pages/sources-and-ai.php:191
+msgid "Type"
+msgstr ""
+
+#: admin/pages/review.php:371
+msgid "Found by"
+msgstr ""
+
+#: admin/pages/review.php:372
+#: admin/pages/review.php:388
+#: admin/pages/review.php:507
+msgid "Reason"
+msgstr ""
+
+#: admin/pages/review.php:373
+#: admin/pages/review.php:544
+msgid "Date"
+msgstr ""
+
+#: admin/pages/review.php:376
+msgid "Search rejected items"
+msgstr ""
+
+#: admin/pages/review.php:377
+msgid "Nothing rejected."
+msgstr ""
+
+#: admin/pages/review.php:380
+msgid "Check published items against the rules"
+msgstr ""
+
+#: admin/pages/review.php:381
+msgid "Looks at the newest 300 published news items and lists those the current rules would refuse (archive or tag pages, job vacancies). Nothing is changed."
+msgstr ""
+
+#. translators: %d: items looked at.
+#: admin/pages/review.php:386
+#, php-format
+msgid "Checked %d items: none would be refused."
+msgstr ""
+
+#: admin/pages/review.php:396
+msgid "Check now"
+msgstr ""
+
+#: admin/pages/review.php:408
+msgid "Checked. The list is below. Nothing was changed."
+msgstr ""
+
+#: admin/pages/review.php:415
+msgid "Every request the workers made through this site for a publisher that refuses GitHub (the last 200). Each source has its relay switch on Sources."
+msgstr ""
+
+#: admin/pages/review.php:420
+msgid "Time"
+msgstr ""
+
+#: admin/pages/review.php:421
+msgid "Host"
+msgstr ""
+
+#: admin/pages/review.php:422
+msgid "Path"
+msgstr ""
+
+#: admin/pages/review.php:424
+msgid "Size"
+msgstr ""
+
+#: admin/pages/review.php:425
+msgid "Time taken"
+msgstr ""
+
+#: admin/pages/review.php:426
+msgid "Note"
+msgstr ""
+
+#: admin/pages/review.php:429
+msgid "Search requests"
+msgstr ""
+
+#: admin/pages/review.php:438
+msgid "Who changed what on these screens and when, with the value before and after (newest first, the last 1,000)."
+msgstr ""
+
+#: admin/pages/review.php:445
+msgid "Tab"
+msgstr ""
+
+#: admin/pages/review.php:446
+msgid "What changed"
+msgstr ""
+
+#: admin/pages/review.php:447
+msgid "Old → new"
+msgstr ""
+
+#: admin/pages/review.php:450
+msgid "Search changes"
+msgstr ""
+
+#: admin/pages/review.php:451
+msgid "No changes yet."
+msgstr ""
+
+#: admin/pages/review.php:486
+msgid "Everything that came in automatically and is waiting for a person: news, Library items, opportunities, press and research, with why each was held. Publish puts an item live. Reject moves it to Drafts with a note (nothing is deleted)."
+msgstr ""
+
+#: admin/pages/review.php:488
+msgid "Review queue is clear"
+msgstr ""
+
+#: admin/pages/review.php:488
+msgid "There are currently no pending or held items waiting for editorial review."
+msgstr ""
+
+#: admin/pages/review.php:505
+msgid "Type of item"
+msgstr ""
+
+#: admin/pages/review.php:523
+msgid "Search waiting items"
+msgstr ""
+
+#: admin/pages/review.php:534
+msgid "Action for ticked items"
+msgstr ""
+
+#: admin/pages/review.php:534
+msgid "Publish ticked"
+msgstr ""
+
+#: admin/pages/review.php:534
+msgid "Reject ticked"
+msgstr ""
+
+#: admin/pages/review.php:534
+#: admin/views/components.php:315
+msgid "Apply"
+msgstr ""
+
+#: admin/pages/review.php:536
+msgid "Nothing matches this filter"
+msgstr ""
+
+#: admin/pages/review.php:536
+#: admin/pages/review.php:723
+msgid "Change the search or clear the filters."
+msgstr ""
+
+#. translators: %d: number of filters in use.
+#: admin/pages/review.php:536
+#: admin/pages/review.php:723
+#: admin/pages/sources-and-ai.php:155
+#: admin/views/components.php:318
+msgid "Clear filters"
+msgstr ""
+
+#: admin/pages/review.php:541
+msgid "Title"
+msgstr ""
+
+#: admin/pages/review.php:545
+msgid "Why it waits"
+msgstr ""
+
+#. translators: %s: item title.
+#: admin/pages/review.php:568
+msgid "Publish"
+msgstr ""
+
+#. translators: %s: item title.
+#: admin/pages/review.php:568
+#, php-format
+msgid "Publish: %s"
+msgstr ""
+
+#: admin/pages/review.php:570
+msgid "Needs its staff summary first"
+msgstr ""
+
+#. translators: %s: item title.
+#. translators: %s: field name.
+#: admin/pages/review.php:573
+#: admin/pages/review.php:739
+msgid "Reject"
+msgstr ""
+
+#. translators: %s: item title.
+#. translators: %s: field name.
+#: admin/pages/review.php:573
+#: admin/pages/review.php:739
+#, php-format
+msgid "Reject: %s"
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/pages/review.php:581
+#, php-format
+msgid "Publish all %d in this view"
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/pages/review.php:581
+#, php-format
+msgid "Publish all %d items in this view?"
+msgstr ""
+
+#: admin/pages/review.php:617
+msgid "Nothing was chosen. Tick items first, or use a row's button."
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/pages/review.php:622
+#: admin/pages/review.php:644
+#: includes/rest/routes.php:494
+#: includes/rest/routes.php:522
+#: includes/review/review-queue.php:244
+#, php-format
+msgid "%d item published."
+msgid_plural "%d items published."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of items.
+#: admin/pages/review.php:625
+#: includes/rest/routes.php:496
+#, php-format
+msgid "%d item moved to Drafts."
+msgid_plural "%d items moved to Drafts."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/pages/review.php:627
+msgid "Nothing changed: the items may have been handled already, or you may not edit them."
+msgstr ""
+
+#. translators: %d: number of items.
+#: admin/pages/review.php:640
+#: includes/rest/routes.php:513
+#, php-format
+msgid "The list changed: %d items wait now. Nothing was published; check the list and try again."
+msgstr ""
+
+#: admin/pages/review.php:654
+msgid "Details the enrichment worker found for the content types that are filled in (their own fields, logo, photos and so on), for a person to approve. A claimed or verified listing is never changed."
+msgstr ""
+
+#: admin/pages/review.php:656
+msgid "No content type is filled in yet, so the enrichment worker has nothing to propose. Switch on \"Fill in details\" for a content type place under Setup, Places."
+msgstr ""
+
+#: admin/pages/review.php:676
+msgid "No proposals have been stored yet"
+msgstr ""
+
+#: admin/pages/review.php:676
+msgid "They appear after the Directory enrichment worker has run on this site."
+msgstr ""
+
+#. translators: 1: listings checked, 2: listings in all.
+#: admin/pages/review.php:679
+#, php-format
+msgid "%1$d of %2$d listings checked so far."
+msgstr ""
+
+#: admin/pages/review.php:693
+msgid "Enrichment views"
+msgstr ""
+
+#: admin/pages/review.php:712
+msgid "Search listings"
+msgstr ""
+
+#: admin/pages/review.php:723
+msgid "Nothing in this view"
+msgstr ""
+
+#: admin/pages/review.php:733
+msgid "Now"
+msgstr ""
+
+#: admin/pages/review.php:733
+msgid "Proposed"
+msgstr ""
+
+#: admin/pages/review.php:733
+#: includes/rest/routes.php:775
+msgid "Confidence"
+msgstr ""
+
+#. translators: %s: field name.
+#: admin/pages/review.php:739
+msgid "Approve"
+msgstr ""
+
+#. translators: %s: field name.
+#: admin/pages/review.php:739
+#, php-format
+msgid "Approve: %s"
+msgstr ""
+
+#. translators: %s: field name.
+#: admin/pages/review.php:742
+msgid "Undo"
+msgstr ""
+
+#. translators: %s: field name.
+#: admin/pages/review.php:742
+#, php-format
+msgid "Undo: %s"
+msgstr ""
+
+#: admin/pages/review.php:763
+msgid "Nothing was chosen."
+msgstr ""
+
+#: admin/pages/review.php:771
+msgid "Done."
+msgstr ""
+
+#: admin/pages/review.php:771
+msgid "Not changed: the value may have been handled already, or could not be applied (see its note)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:19
+msgid "Taking in what the workers send"
+msgstr ""
+
+#: admin/pages/skills-entries.php:20
+msgid "Takes each item a worker posts and makes it a new entry of the content type its type lands in. It refuses an item with no title, no source address, or a type the site has no content type for. An item already held is answered \"duplicate\": the same source address in any status (the trash too), the same press release, the same legal number, or the same title dated within a day. Blocked publishers, items without the keywords (when that check is on), archive or tag pages, and job adverts from sources that are not opportunity sources are refused, and those reasons go to the Rejected log. Categories and tags are set only if they already exist. Every new item is Pending, apart from an opportunity while Publishing is on."
+msgstr ""
+
+#: admin/pages/skills-entries.php:21
+msgid "This is how anything gets into the site. Without workers, nothing arrives."
+msgstr ""
+
+#: admin/pages/skills-entries.php:22
+msgid "Each time a worker posts to the ingest route (sourceweb/v1/ingest), signed in as a user with the SourceWeb capability."
+msgstr ""
+
+#: admin/pages/skills-entries.php:23
+msgid "The item the worker sends, the items already on the site, your publisher list and keyword lists."
+msgstr ""
+
+#: admin/pages/skills-entries.php:24
+msgid "A new Pending entry with its source address, publisher, date, the feed that brought it and when it arrived."
+msgstr ""
+
+#: admin/pages/skills-entries.php:25
+msgid "Nothing. It only answers the worker."
+msgstr ""
+
+#: admin/pages/skills-entries.php:31
+msgid "The lists the workers read"
+msgstr ""
+
+#: admin/pages/skills-entries.php:32
+msgid "Gives the workers your sources, feeds, publishers (allowed, neutral, blocked) and keyword lists, so they can skip blocked or off-topic items before they summarise them. While \"Workers use these lists\" is off, the workers use their own copy (sources.yaml). The same rules are checked again when an item arrives."
+msgstr ""
+
+#: admin/pages/skills-entries.php:33
+msgid "You change what is fetched here, not in the workers' code."
+msgstr ""
+
+#: admin/pages/skills-entries.php:34
+msgid "When a worker asks, at the start of each run (sourceweb/v1/sourcing-policy and sourceweb/v1/relevance-config)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:35
+msgid "The sourcing lists, publishers, keywords, categories and each section's allowed tags."
+msgstr ""
+
+#: admin/pages/skills-entries.php:36
+#: admin/pages/skills-entries.php:97
+#: admin/pages/skills-entries.php:109
+#: admin/pages/skills-entries.php:121
+#: admin/pages/skills-entries.php:133
+#: admin/pages/skills-entries.php:145
+#: admin/pages/skills-entries.php:157
+#: admin/pages/skills-entries.php:169
+#: admin/pages/skills-entries.php:181
+#: admin/pages/skills-entries.php:193
+#: admin/pages/skills-entries.php:217
+#: admin/pages/skills-entries.php:229
+#: admin/pages/skills-entries.php:253
+#: admin/pages/skills-entries.php:349
+#: admin/pages/skills-entries.php:384
+#: admin/pages/skills-entries.php:397
+#: admin/pages/skills-entries.php:409
+#: admin/pages/skills-entries.php:421
+#: admin/pages/skills-entries.php:433
+#: admin/pages/skills-entries.php:445
+#: admin/pages/skills-entries.php:457
+#: admin/pages/skills-entries.php:469
+#: admin/pages/skills-entries.php:493
+#: admin/pages/skills-entries.php:505
+msgid "Nothing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:37
+msgid "Nothing. The workers fetch the lists themselves."
+msgstr ""
+
+#: admin/pages/skills-entries.php:43
+msgid "Copying the lists to the workers after a save"
+msgstr ""
+
+#: admin/pages/skills-entries.php:44
+msgid "When you save the source lists or the keywords, it waits two minutes and starts the workers' sources-sync workflow once, so several edits in a row make one copy. It does this only while \"Workers use these lists\" is on and a GitHub token is set. The workflow's own daily run stays as the fallback."
+msgstr ""
+
+#: admin/pages/skills-entries.php:45
+msgid "The workers' fallback copy stays up to date without waiting a day."
+msgstr ""
+
+#: admin/pages/skills-entries.php:46
+msgid "Two minutes after the lists or keywords are saved (one-off task sourceweb_sources_sync_dispatch)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:47
+msgid "The \"Workers use these lists\" switch, the GitHub token and repository in wp-config.php."
+msgstr ""
+
+#: admin/pages/skills-entries.php:48
+msgid "Nothing on the site."
+msgstr ""
+
+#: admin/pages/skills-entries.php:49
+msgid "To api.github.com: the workflow name (sources-sync.yml), with your GitHub token."
+msgstr ""
+
+#: admin/pages/skills-entries.php:56
+msgid "Starts one workflow in the workers repository straight away, on its main branch, with the inputs you gave. The workflow's schedule does not change. If GitHub refuses, the screen says why: no token, wrong repository, a token without Actions access, or a moved repository."
+msgstr ""
+
+#: admin/pages/skills-entries.php:57
+msgid "Lets you run a worker without waiting for its schedule."
+msgstr ""
+
+#: admin/pages/skills-entries.php:58
+msgid "Only when you press Run now on Workers."
+msgstr ""
+
+#: admin/pages/skills-entries.php:59
+msgid "SOURCEWEB_GITHUB_TOKEN and SOURCEWEB_WORKERS_REPO from wp-config.php."
+msgstr ""
+
+#: admin/pages/skills-entries.php:60
+msgid "A line in the change log."
+msgstr ""
+
+#: admin/pages/skills-entries.php:61
+msgid "To api.github.com: the workflow file name and its inputs, with your GitHub token."
+msgstr ""
+
+#: admin/pages/skills-entries.php:67
+msgid "Starting workers on time"
+msgstr ""
+
+#: admin/pages/skills-entries.php:68
+msgid "GitHub starts scheduled workflows hours late. This command starts each workflow whose time has come since the last tick, once per slot however many were missed, looking back at most a day. A start GitHub refused is tried again at the next tick. Keepalive is left to GitHub. With --dry-run it lists what would start and starts nothing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:69
+msgid "Keeps the workers on their real schedule."
+msgstr ""
+
+#: admin/pages/skills-entries.php:70
+msgid "Only when your server runs wp sourceweb workers-tick (meant for a server cron job every 15 minutes). WordPress never runs it by itself."
+msgstr ""
+
+#: admin/pages/skills-entries.php:71
+msgid "The workers list and the last tick."
+msgstr ""
+
+#: admin/pages/skills-entries.php:72
+msgid "The time of the last start for each workflow."
+msgstr ""
+
+#: admin/pages/skills-entries.php:73
+msgid "To api.github.com: each workflow name and its scheduled time, with your GitHub token."
+msgstr ""
+
+#: admin/pages/skills-entries.php:79
+msgid "Relay for publishers that block GitHub"
+msgstr ""
+
+#: admin/pages/skills-entries.php:80
+msgid "Some publishers refuse GitHub's servers but answer your site. A worker asks your site for a page or feed, and your site fetches it and passes it back. Only hosts with their relay switch on under Sources, only http or https, only GET. Private, local and your own addresses are refused, and so is every redirect to one. At most 5 MB, 40 seconds and 30 requests per host every 10 minutes."
+msgstr ""
+
+#: admin/pages/skills-entries.php:81
+msgid "Items from those publishers can still come in."
+msgstr ""
+
+#: admin/pages/skills-entries.php:82
+msgid "When a worker asks (sourceweb/v1/relay), signed in with an application password."
+msgstr ""
+
+#: admin/pages/skills-entries.php:83
+msgid "The relay switches on Sources."
+msgstr ""
+
+#: admin/pages/skills-entries.php:84
+msgid "One line per request in the Relay log (the last 200)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:85
+msgid "To the publisher the worker named: a request for that page, from your server."
+msgstr ""
+
+#: admin/pages/skills-entries.php:91
+msgid "Keywords other plugins suggest"
+msgstr ""
+
+#: admin/pages/skills-entries.php:92
+msgid "Another plugin can suggest keywords with their score and use (news, library or campaign). They are kept as suggestions for up to 90 days, at most 1,000. Nothing is added to your lists. When you approve one, it becomes an Include keyword with its section, a matching category if there is one, and its search on. Two auto-approve rules exist, both off until you switch them on."
+msgstr ""
+
+#: admin/pages/skills-entries.php:93
+msgid "Search figures from other tools can point to things worth sourcing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:94
+msgid "When another plugin fires the action sourceweb_push_keywords. Routing happens when you approve, or when an auto-approve rule you switched on matches."
+msgstr ""
+
+#: admin/pages/skills-entries.php:95
+msgid "What the other plugin sends."
+msgstr ""
+
+#: admin/pages/skills-entries.php:96
+msgid "The suggestions list; a keyword once approved."
+msgstr ""
+
+#: admin/pages/skills-entries.php:104
+msgid "Lists searches people make that no keyword covers yet: at least 20 impressions in the last 28 days, in English, not brand searches, and not already matched by an Include or Exclude word. You choose: add to Include, add to Exclude, add as a search, or dismiss. Nothing is added by itself."
+msgstr ""
+
+#: admin/pages/skills-entries.php:105
+msgid "Shows topics your readers look for that the workers do not fetch."
+msgstr ""
+
+#: admin/pages/skills-entries.php:106
+msgid "When you open Keywords, Suggestions. Only appears when another plugin supplies search terms or pushes keywords."
+msgstr ""
+
+#: admin/pages/skills-entries.php:107
+msgid "The search terms other plugins give, and your keyword lists."
+msgstr ""
+
+#: admin/pages/skills-entries.php:108
+msgid "Your choice: a keyword, or the dismissed list."
+msgstr ""
+
+#: admin/pages/skills-entries.php:115
+msgid "Checking each new News and Library item"
+msgstr ""
+
+#: admin/pages/skills-entries.php:116
+msgid "Right after an item arrives, it notes which publisher rule and keyword it met, then checks: the publisher is allowed, it has a category, a real summary, it is not a thin format, it is relevant, and a legal item comes from a legal source. If it is the same event as a story published in the last 7 days, the publisher is credited on that story as \"also reported by\" and the new item is made private. If a check fails, the item stays Pending with the reason. If all pass, it goes live with its own date only while Publishing is on; otherwise it waits with \"publishing is off\"."
+msgstr ""
+
+#: admin/pages/skills-entries.php:117
+msgid "Routine items need less of your time, and doubtful ones tell you why they wait."
+msgstr ""
+
+#: admin/pages/skills-entries.php:118
+msgid "Each time a News or Library item is taken in."
+msgstr ""
+
+#: admin/pages/skills-entries.php:119
+msgid "The item, your publisher list and keywords, stories from the last 7 days, the Publishing switch."
+msgstr ""
+
+#: admin/pages/skills-entries.php:120
+msgid "The reason (or \"auto-published\") shown in the Review column; the \"also reported by\" credit; the status."
+msgstr ""
+
+#: admin/pages/skills-entries.php:127
+msgid "Publishing switch"
+msgstr ""
+
+#: admin/pages/skills-entries.php:128
+msgid "Off by default. While it is off, every item the workers send waits in To review as Pending, including opportunities and backfill items. A person can still approve any item there. A site can also turn it on with the sourceweb_allow_publish filter."
+msgstr ""
+
+#: admin/pages/skills-entries.php:129
+msgid "Nothing goes live without a person unless you decide otherwise."
+msgstr ""
+
+#: admin/pages/skills-entries.php:130
+msgid "Read each time an item arrives. You change it under Settings, Publishing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:131
+msgid "The saved switch and the filter."
+msgstr ""
+
+#: admin/pages/skills-entries.php:132
+msgid "Nothing by itself."
+msgstr ""
+
+#: admin/pages/skills-entries.php:139
+msgid "Older items (backfill)"
+msgstr ""
+
+#: admin/pages/skills-entries.php:140
+msgid "Older items a worker sends as backfill are dropped if they are dated before your oldest date (1 November 2025 unless you change it) or are opportunities. A held one waits in To review. While Publishing is off, all of them wait. While it is on, the rest go live with their own date, never a date in the future."
+msgstr ""
+
+#: admin/pages/skills-entries.php:141
+msgid "Lets you fill the archive without old items showing as today's news."
+msgstr ""
+
+#: admin/pages/skills-entries.php:142
+msgid "Each time a worker sends an item marked as backfill."
+msgstr ""
+
+#: admin/pages/skills-entries.php:143
+msgid "Settings, Backfill, Oldest date; the Publishing switch."
+msgstr ""
+
+#: admin/pages/skills-entries.php:144
+msgid "The entry, marked as backfill."
+msgstr ""
+
+#: admin/pages/skills-entries.php:151
+msgid "Relevance verdicts and the Rejected log"
+msgstr ""
+
+#: admin/pages/skills-entries.php:152
+msgid "Stores the workers' verdict on whether each item is about your subject, its category and, for documents, who issued it. A verdict never changes an item's status, but an item judged not relevant is left out of To review. Items the workers refused are kept in the Rejected log: newest first, one per address, the last 500."
+msgstr ""
+
+#: admin/pages/skills-entries.php:153
+msgid "You can see what was refused and why, and spot rules that are too strict."
+msgstr ""
+
+#: admin/pages/skills-entries.php:154
+msgid "When the workers send verdicts or rejections (sourceweb/v1/relevance-verdicts, sourceweb/v1/relevance-rejected)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:155
+msgid "What the workers send."
+msgstr ""
+
+#: admin/pages/skills-entries.php:156
+msgid "The verdict on each item; the Rejected log."
+msgstr ""
+
+#: admin/pages/skills-entries.php:164
+msgid "One list of everything that came in automatically and waits for a person, with why it was held. Publish puts an item live (a backfill item keeps its own date). Reject moves it to Drafts with a note of who and when. Nothing is deleted. \"Publish all\" works only if the list still has the number of items you saw. Lists of those content types also get a \"Publish (approve)\" bulk action and a Review column."
+msgstr ""
+
+#: admin/pages/skills-entries.php:165
+msgid "You decide what goes live."
+msgstr ""
+
+#: admin/pages/skills-entries.php:166
+msgid "When you press Publish or Reject."
+msgstr ""
+
+#: admin/pages/skills-entries.php:167
+msgid "Pending and draft items with a review note."
+msgstr ""
+
+#: admin/pages/skills-entries.php:168
+msgid "The item's status and its review note."
+msgstr ""
+
+#: admin/pages/skills-entries.php:175
+msgid "One story per event"
+msgstr ""
+
+#: admin/pages/skills-entries.php:176
+msgid "When another publisher reports the same event, the workers can send a rewritten summary for the first story with the new facts. SourceWeb credits the publisher, writes the summary straight to the story so its dates never change, and keeps every earlier summary so it can be restored. A duplicate already on the site is made private and pointed to the first story."
+msgstr ""
+
+#: admin/pages/skills-entries.php:177
+msgid "Readers see one complete story, not five copies."
+msgstr ""
+
+#: admin/pages/skills-entries.php:178
+msgid "When the workers post to sourceweb/v1/same-story."
+msgstr ""
+
+#: admin/pages/skills-entries.php:179
+msgid "The first story and what the workers send."
+msgstr ""
+
+#: admin/pages/skills-entries.php:180
+msgid "The summary, its history, the \"also reported by\" list, the duplicate's status, a daily duplicates count."
+msgstr ""
+
+#: admin/pages/skills-entries.php:187
+msgid "Re-check published items"
+msgstr ""
+
+#: admin/pages/skills-entries.php:188
+msgid "Checks the newest 300 published News items against today's rules and lists the ones the rules would now refuse. Nothing is changed."
+msgstr ""
+
+#: admin/pages/skills-entries.php:189
+msgid "After you tighten a rule, shows what already slipped through."
+msgstr ""
+
+#: admin/pages/skills-entries.php:190
+msgid "Only when you press the re-check button under Logs, Rejected."
+msgstr ""
+
+#: admin/pages/skills-entries.php:191
+msgid "Published News and the current rules."
+msgstr ""
+
+#: admin/pages/skills-entries.php:192
+msgid "Nothing (the list is kept for you for 10 minutes)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:199
+msgid "Places and routes"
+msgstr ""
+
+#: admin/pages/skills-entries.php:200
+msgid "Sends each new item to the place your routes choose (first match wins), or to its usual content type when no route is set. Runs the improvements you chose for that place. A place that is a plugin or a workflow gets the item through the action sourceweb_place_deliver. Counts, per source, how many items were delivered, accepted and rejected, and flags a source with 10 or more decisions and under 30% accepted as \"Review this source\". Nothing is blocked automatically."
+msgstr ""
+
+#: admin/pages/skills-entries.php:201
+msgid "Items land where they belong, and weak sources stand out."
+msgstr ""
+
+#: admin/pages/skills-entries.php:202
+msgid "Each time an item is taken in; outcomes when a place reports back."
+msgstr ""
+
+#: admin/pages/skills-entries.php:203
+msgid "Your routes and places, and the places other plugins register."
+msgstr ""
+
+#: admin/pages/skills-entries.php:204
+msgid "The per-source outcome counts."
+msgstr ""
+
+#: admin/pages/skills-entries.php:205
+msgid "Nothing of its own. A plugin that takes the item decides what it does with it."
+msgstr ""
+
+#: admin/pages/skills-entries.php:211
+msgid "Filling in listing details"
+msgstr ""
+
+#: admin/pages/skills-entries.php:212
+msgid "Takes what the enrichment worker found for a listing (phone, email, website, address, hours, social pages and more), each value with the page it came from and a confidence. A claimed or verified listing is never changed; everything for it waits for review. Otherwise a high-confidence value fills an empty field at once. A value that would replace one already there, and every medium or low one, waits in Enrichment review. Google is only used to locate and check: its phone, hours and rating are never stored."
+msgstr ""
+
+#: admin/pages/skills-entries.php:213
+msgid "Listings get complete details, and you can see where each one came from."
+msgstr ""
+
+#: admin/pages/skills-entries.php:214
+msgid "When the worker posts to sourceweb/v1/enrich/results."
+msgstr ""
+
+#: admin/pages/skills-entries.php:215
+msgid "The listing, your field rules and trust order."
+msgstr ""
+
+#: admin/pages/skills-entries.php:216
+msgid "A row per proposed value in the enrichment table (the change log), and the values applied to the listing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:223
+msgid "Review-queue rules for listing values"
+msgstr ""
+
+#: admin/pages/skills-entries.php:224
+msgid "When a value is queued for review, the rules decide it at once: approve it, reject it as no change or as another place, or leave it for you. Each decision shows its reason in the change log. Never on a claimed or verified listing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:225
+msgid "You only see the values that really need a person."
+msgstr ""
+
+#: admin/pages/skills-entries.php:226
+msgid "Each time a value is queued. On by default; off with the option or the filter sourceweb_enrich_autoresolve."
+msgstr ""
+
+#: admin/pages/skills-entries.php:227
+msgid "The queued value, where it came from, and the listing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:228
+msgid "The value's status and reason."
+msgstr ""
+
+#: admin/pages/skills-entries.php:236
+msgid "One block per listing with the values waiting. Approve puts a value on the listing, Reject drops it, Undo puts the old value back. A logo or photo that is approved is copied into the Media Library, never linked."
+msgstr ""
+
+#: admin/pages/skills-entries.php:237
+msgid "You decide what changes on a listing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:238
+msgid "When you press Approve, Reject or Undo."
+msgstr ""
+
+#: admin/pages/skills-entries.php:239
+msgid "The waiting values in the enrichment table."
+msgstr ""
+
+#: admin/pages/skills-entries.php:240
+msgid "The listing's fields, the value's status, pictures in the Media Library."
+msgstr ""
+
+#: admin/pages/skills-entries.php:241
+msgid "For a picture: a request to the site it was found on, with that page as the referrer."
+msgstr ""
+
+#: admin/pages/skills-entries.php:247
+msgid "Merging duplicate listings"
+msgstr ""
+
+#: admin/pages/skills-entries.php:248
+msgid "The worker can propose that two listings are the same (same name in the same area and a shared phone, email, website or address). It is never applied by itself. When you approve it, the kept listing's values stand, the other fills its empty fields, links move over, and the other listing goes to the trash with a redirect to the kept one. Undo reverses all of it."
+msgstr ""
+
+#: admin/pages/skills-entries.php:249
+msgid "One organisation, one listing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:250
+msgid "When you approve a merge in Enrichment review."
+msgstr ""
+
+#: admin/pages/skills-entries.php:251
+msgid "Both listings."
+msgstr ""
+
+#: admin/pages/skills-entries.php:252
+msgid "The kept listing's fields, each as an applied row you can undo; the other listing's status."
+msgstr ""
+
+#: admin/pages/skills-entries.php:259
+msgid "Publisher pictures"
+msgstr ""
+
+#: admin/pages/skills-entries.php:260
+msgid "For items with no publisher picture, or a broken one, it reads the source page once for its og:image (else twitter:image). It checks each publisher picture: it must load, be an image and be at least 200 by 200 pixels. Failures are checked again after a week. Linked pictures are copied into the Media Library so they are not loaded from the publisher. For a document whose source is a PDF, the first page becomes its picture."
+msgstr ""
+
+#: admin/pages/skills-entries.php:261
+msgid "Items show the publisher's own picture, and shares do not break."
+msgstr ""
+
+#: admin/pages/skills-entries.php:262
+msgid "Every 15 minutes (scheduled task sourceweb_cc0_run), newest items first, within a time limit per run."
+msgstr ""
+
+#: admin/pages/skills-entries.php:263
+msgid "Items' source addresses and stored pictures."
+msgstr ""
+
+#: admin/pages/skills-entries.php:264
+msgid "The picture address and its check result on each item; copies in the Media Library; a log line per run."
+msgstr ""
+
+#: admin/pages/skills-entries.php:265
+msgid "To each publisher's site: requests for the source page, the picture or the PDF."
+msgstr ""
+
+#: admin/pages/skills-entries.php:271
+msgid "Free photos when there is none"
+msgstr ""
+
+#: admin/pages/skills-entries.php:272
+msgid "For items with no usable picture and no featured image, and your own posts with none, it searches Openverse for a CC0 or public-domain photo of the subject in the title, else of the category. Each photo is used once on the whole site. It is resized to 1,600 pixels wide, added to the Media Library and set as the featured image. No match: tried again after 7 days, at most 3 times. One request every 2 seconds, at most 300 a day."
+msgstr ""
+
+#: admin/pages/skills-entries.php:273
+msgid "Every item has a picture without copyright risk."
+msgstr ""
+
+#: admin/pages/skills-entries.php:274
+msgid "Every 15 minutes (scheduled task sourceweb_cc0_run)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:275
+msgid "Items without a picture, their title and category."
+msgstr ""
+
+#: admin/pages/skills-entries.php:276
+msgid "The photo in the Media Library with its source and licence; the item's featured image."
+msgstr ""
+
+#: admin/pages/skills-entries.php:277
+msgid "To api.openverse.org: the search words. Then a request to the image's host for the file."
+msgstr ""
+
+#: admin/pages/skills-entries.php:283
+msgid "Publisher icons"
+msgstr ""
+
+#: admin/pages/skills-entries.php:284
+msgid "Fetches the icon of up to 10 publishers a run that have items and no icon yet, and of up to 5 hosts of your saved AI connections. It asks Google's favicon service first, then the site's own /favicon.ico, and keeps the icon in the Media Library once. Only public host names are asked; a site can limit the hosts or turn the Google service off with filters."
+msgstr ""
+
+#: admin/pages/skills-entries.php:285
+msgid "Cards and lists show each publisher's mark beside its name."
+msgstr ""
+
+#: admin/pages/skills-entries.php:286
+msgid "Every hour (scheduled task sourceweb_fetch_favicons). Taken off when the plugin is deactivated."
+msgstr ""
+
+#: admin/pages/skills-entries.php:287
+msgid "The publisher list and your AI connections."
+msgstr ""
+
+#: admin/pages/skills-entries.php:288
+msgid "Icons in the Media Library."
+msgstr ""
+
+#: admin/pages/skills-entries.php:289
+msgid "To www.google.com/s2/favicons: the publisher's host name. Then a request to that host for /favicon.ico."
+msgstr ""
+
+#: admin/pages/skills-entries.php:295
+msgid "Sources' home page and icon"
+msgstr ""
+
+#: admin/pages/skills-entries.php:296
+msgid "Reads the home page of up to 15 sources a run that were not checked in 30 days (sources with items and press sites first) for its title, description and the icon it declares. Then it fetches up to 10 missing icons from that address or /favicon.ico: PNG, ICO, JPEG, GIF or WebP up to 100 KB, never SVG. A host with no icon is tried again after 7 days."
+msgstr ""
+
+#: admin/pages/skills-entries.php:297
+msgid "Sources shows what each site is, with its own mark, without a third-party service."
+msgstr ""
+
+#: admin/pages/skills-entries.php:298
+msgid "Every hour (scheduled task sourceweb_sourcing_site_meta)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:299
+msgid "The publisher list and press sites."
+msgstr ""
+
+#: admin/pages/skills-entries.php:300
+msgid "Each host's title, description and check result; icons in the Media Library."
+msgstr ""
+
+#: admin/pages/skills-entries.php:301
+msgid "To each source's own site: a request for its home page and icon."
+msgstr ""
+
+#: admin/pages/skills-entries.php:307
+msgid "Library PDFs"
+msgstr ""
+
+#: admin/pages/skills-entries.php:308
+msgid "When a Library item arrives, its PDF is copied into the Media Library if it comes from a host the site named. When you allow hosting an item's document, the PDF is fetched at once. Other PDFs are linked, not copied. For hosts the site names, two public certificates are added so the download can be verified."
+msgstr ""
+
+#: admin/pages/skills-entries.php:309
+msgid "Documents stay readable if the original link breaks."
+msgstr ""
+
+#: admin/pages/skills-entries.php:310
+msgid "When a Library item is taken in, and when its \"may host\" flag is set."
+msgstr ""
+
+#: admin/pages/skills-entries.php:311
+msgid "The item's source and document address, the hosts a site names through filters."
+msgstr ""
+
+#: admin/pages/skills-entries.php:312
+msgid "The PDF in the Media Library, linked to the item."
+msgstr ""
+
+#: admin/pages/skills-entries.php:313
+msgid "To the document's host: a request for the PDF."
+msgstr ""
+
+#: admin/pages/skills-entries.php:319
+msgid "Research paper credit"
+msgstr ""
+
+#: admin/pages/skills-entries.php:320
+msgid "A research paper keeps its exact title, authors and journal for its credit line. When a paper arrives without authors or its own title, it asks doi.org for them a minute later."
+msgstr ""
+
+#: admin/pages/skills-entries.php:321
+msgid "Each paper is credited properly."
+msgstr ""
+
+#: admin/pages/skills-entries.php:322
+msgid "One minute after such a paper is taken in (one-off task sourceweb_research_citation)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:323
+msgid "The paper's doi.org address."
+msgstr ""
+
+#: admin/pages/skills-entries.php:324
+msgid "The study title, authors and journal on the item."
+msgstr ""
+
+#: admin/pages/skills-entries.php:325
+msgid "To doi.org: the paper's DOI."
+msgstr ""
+
+#: admin/pages/skills-entries.php:331
+msgid "Summaries that follow the rules"
+msgstr ""
+
+#: admin/pages/skills-entries.php:332
+msgid "Gives the workers the published summaries not yet settled, and takes back each rewrite. The old text is kept in the item's summary history. The new one is written straight to the item, so its dates never move. A summary that is too short can be tried again when the section's minimum changes or its source has not been re-read for a while."
+msgstr ""
+
+#: admin/pages/skills-entries.php:333
+msgid "Summaries read the way your Summary rules say, on old items too."
+msgstr ""
+
+#: admin/pages/skills-entries.php:334
+msgid "When the workers ask or write (sourceweb/v1/summary-rewrite)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:335
+msgid "Published summaries and your Summary rules."
+msgstr ""
+
+#: admin/pages/skills-entries.php:336
+msgid "The new summary, its history and its state."
+msgstr ""
+
+#: admin/pages/skills-entries.php:337
+msgid "Nothing. The workers do the writing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:343
+msgid "Headline clean-up"
+msgstr ""
+
+#: admin/pages/skills-entries.php:344
+msgid "When a News item arrives, a trailing section label or publisher name (\"| World News\", \"- Blog\") is taken off its title. Existing titles change only from a CSV you reviewed, with wp sourceweb news-titles apply: letter case only, slug and address unchanged, and only if the title is still what the file says. Library titles are never touched."
+msgstr ""
+
+#: admin/pages/skills-entries.php:345
+msgid "Clean, consistent headlines."
+msgstr ""
+
+#: admin/pages/skills-entries.php:346
+msgid "On every News item taken in; the CSV only when you run the command."
+msgstr ""
+
+#: admin/pages/skills-entries.php:347
+msgid "The title and publisher; your CSV."
+msgstr ""
+
+#: admin/pages/skills-entries.php:348
+msgid "The title."
+msgstr ""
+
+#: admin/pages/skills-entries.php:355
+msgid "Live Google details on a listing"
+msgstr ""
+
+#: admin/pages/skills-entries.php:356
+msgid "After a listing page loads, it shows rating, open now, hours, phone and the newest review's date straight from Google Places, with Google's credit. Kept 24 hours per place and never written to the listing. Not asked for crawlers. Hidden when no Google key is saved, the source is off, or this month's spending cap (20 by default) is reached."
+msgstr ""
+
+#: admin/pages/skills-entries.php:357
+msgid "Visitors see current details without storing Google's data."
+msgstr ""
+
+#: admin/pages/skills-entries.php:358
+msgid "When a visitor opens a listing page (sourceweb/v1/listing-live), at most once a day per place."
+msgstr ""
+
+#: admin/pages/skills-entries.php:359
+msgid "The listing's place ID, your Google key and cap."
+msgstr ""
+
+#: admin/pages/skills-entries.php:360
+msgid "A 24-hour cache and the month's spend."
+msgstr ""
+
+#: admin/pages/skills-entries.php:361
+msgid "To places.googleapis.com: the place ID, your site's language and country, and your Google key."
+msgstr ""
+
+#: admin/pages/skills-entries.php:367
+msgid "Testing AI connections"
+msgstr ""
+
+#: admin/pages/skills-entries.php:368
+msgid "For each AI connection you entered (a label, an address, a model and a key), it sends a test of a few words and records whether it works, is rate-limited, needs a card, or fails, with any limits it reports. Tool connections are not tested. The plugin contains no provider, address, model or key of its own."
+msgstr ""
+
+#: admin/pages/skills-entries.php:369
+msgid "You see which keys the workers can use before a run fails."
+msgstr ""
+
+#: admin/pages/skills-entries.php:370
+msgid "Twice a day (scheduled task sourceweb_ai_check_all), and at once after you add a key or press Check again."
+msgstr ""
+
+#: admin/pages/skills-entries.php:371
+#: admin/pages/skills-entries.php:383
+msgid "Your saved AI connections."
+msgstr ""
+
+#: admin/pages/skills-entries.php:372
+msgid "Each connection's status and when it was checked."
+msgstr ""
+
+#: admin/pages/skills-entries.php:373
+msgid "To the address you entered: a short \"Say ok\" prompt, with that connection's key."
+msgstr ""
+
+#: admin/pages/skills-entries.php:379
+msgid "Keys for the workers"
+msgstr ""
+
+#: admin/pages/skills-entries.php:380
+msgid "The workers read the usable connections, for all workers or for one, and try them before their own GitHub secrets. Screens show a key only by its last four characters. Full keys go only to a worker signed in with an application password. Keys are stored as saved, not encrypted."
+msgstr ""
+
+#: admin/pages/skills-entries.php:381
+msgid "You manage AI keys in one place."
+msgstr ""
+
+#: admin/pages/skills-entries.php:382
+msgid "When a worker asks (sourceweb/v1/ai-keys)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:385
+msgid "Nothing. The workers fetch the keys and call the AI themselves."
+msgstr ""
+
+#: admin/pages/skills-entries.php:391
+msgid "Is sourcing running?"
+msgstr ""
+
+#: admin/pages/skills-entries.php:392
+msgid "Checks for: no News published for 12 hours, no worker run reported for 8 hours, the site's scheduled tasks stopped for 30 minutes, and half the sources failing in the last run. Shows the problems to administrators as a notice and in Site Health (\"Sourcing ran on time\"), and fires the action sourceweb_ingest_problems. It sends no email itself."
+msgstr ""
+
+#: admin/pages/skills-entries.php:393
+msgid "You hear quickly when items stop arriving."
+msgstr ""
+
+#: admin/pages/skills-entries.php:394
+msgid "Every hour (scheduled task sourceweb_ingest_watchdog), after every worker heartbeat, and on any page request when the last check is an hour old (10 minutes while scheduled tasks look stopped)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:395
+msgid "The workers' last heartbeat and the newest published News."
+msgstr ""
+
+#: admin/pages/skills-entries.php:396
+msgid "The last check and its problems."
+msgstr ""
+
+#: admin/pages/skills-entries.php:403
+msgid "Worker runs and alerts"
+msgstr ""
+
+#: admin/pages/skills-entries.php:404
+msgid "Each workflow reports its start and end, and the last 20 runs are kept per workflow. It flags a worker with no report past its late limit, a run that failed, was cancelled or skipped its main step, and a run with no end after its timeout. Shown on Workers, the Dashboard and Site Health, and fired as the action sourceweb_workers_problems. Nothing asks GitHub."
+msgstr ""
+
+#: admin/pages/skills-entries.php:405
+msgid "You see which worker stopped and why."
+msgstr ""
+
+#: admin/pages/skills-entries.php:406
+msgid "When a worker reports (sourceweb/v1/worker-run); the check every hour (scheduled task sourceweb_workers_watchdog), after every end report, and on any page request when the last check is an hour old."
+msgstr ""
+
+#: admin/pages/skills-entries.php:407
+msgid "The run reports."
+msgstr ""
+
+#: admin/pages/skills-entries.php:408
+msgid "The runs of each workflow."
+msgstr ""
+
+#: admin/pages/skills-entries.php:415
+msgid "Dashboard counts"
+msgstr ""
+
+#: admin/pages/skills-entries.php:416
+msgid "Counts items fetched, published and folded as duplicates, and what waits for review, from what is already stored. Keeps the newest counts for 3 hours and one row a day for 120 days for the 7, 28 and 90-day comparisons. The WordPress Dashboard widget reads the same figures."
+msgstr ""
+
+#: admin/pages/skills-entries.php:417
+msgid "The Dashboard opens fast and shows trends."
+msgstr ""
+
+#: admin/pages/skills-entries.php:418
+msgid "Every hour (scheduled task sourceweb_dashboard_build, booked from an admin page), and when you press Count now."
+msgstr ""
+
+#: admin/pages/skills-entries.php:419
+msgid "Items, the review queue, the enrichment table and the workers' reports."
+msgstr ""
+
+#: admin/pages/skills-entries.php:420
+msgid "The counts and the daily log."
+msgstr ""
+
+#: admin/pages/skills-entries.php:427
+msgid "Keyword results"
+msgstr ""
+
+#: admin/pages/skills-entries.php:428
+msgid "One row per keyword: what it fetched and what is published over 30 days, from the search that brought each item in. Older items are counted by the words in their title or summary and marked as estimated. Search columns appear only when a search data provider answers."
+msgstr ""
+
+#: admin/pages/skills-entries.php:429
+msgid "Shows which keywords bring useful items."
+msgstr ""
+
+#: admin/pages/skills-entries.php:430
+msgid "When you open the report on Keywords."
+msgstr ""
+
+#: admin/pages/skills-entries.php:431
+msgid "Items and the feed that brought each one; search figures if provided."
+msgstr ""
+
+#: admin/pages/skills-entries.php:432
+msgid "A short cache."
+msgstr ""
+
+#: admin/pages/skills-entries.php:440
+msgid "Three read-only views: Rejected (what was refused and why, the last 500), Relay log (every request made through your site for a worker, the last 200) and Change log (who changed which setting, from what to what)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:441
+msgid "You can see what happened without asking anyone."
+msgstr ""
+
+#: admin/pages/skills-entries.php:442
+msgid "Written as things happen; shown when you open Logs."
+msgstr ""
+
+#: admin/pages/skills-entries.php:443
+msgid "The three logs."
+msgstr ""
+
+#: admin/pages/skills-entries.php:444
+msgid "Nothing when you view them."
+msgstr ""
+
+#: admin/pages/skills-entries.php:451
+msgid "Search data import"
+msgstr ""
+
+#: admin/pages/skills-entries.php:452
+msgid "Takes a CSV of page figures (path, impressions, clicks, window) or keyword figures (keyword, impressions, clicks, position, window), up to 5,000 rows and 1 MB. One bad row refuses the whole file and says which. An import replaces what was stored for that kind; Clear deletes both. The file is read and deleted at once. Another search tool that answers the same filters always wins over these rows."
+msgstr ""
+
+#: admin/pages/skills-entries.php:453
+msgid "Adds a Search value column to Sources and search figures to Keywords without another plugin."
+msgstr ""
+
+#: admin/pages/skills-entries.php:454
+msgid "Only when you upload or clear under Settings, Search data."
+msgstr ""
+
+#: admin/pages/skills-entries.php:455
+msgid "Your CSV file."
+msgstr ""
+
+#: admin/pages/skills-entries.php:456
+msgid "The imported rows (option sourceweb_search_manual)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:463
+msgid "Domain Rating import"
+msgstr ""
+
+#: admin/pages/skills-entries.php:464
+msgid "Sets a Domain Rating (0 to 100) on publishers from a JSON file of host and rating, with today's date. Unknown hosts are skipped and listed. With --dry-run it shows what would change and writes nothing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:465
+msgid "Helps you judge sources by their standing."
+msgstr ""
+
+#: admin/pages/skills-entries.php:466
+msgid "Only when you run wp sourceweb import-dr."
+msgstr ""
+
+#: admin/pages/skills-entries.php:467
+msgid "Your JSON file and the publisher list."
+msgstr ""
+
+#: admin/pages/skills-entries.php:468
+msgid "The rating and its date on each matching publisher."
+msgstr ""
+
+#: admin/pages/skills-entries.php:475
+msgid "Update check"
+msgstr ""
+
+#: admin/pages/skills-entries.php:476
+msgid "Asks the Wugweb registry whether a newer stable SourceWeb exists and offers it on WordPress's Updates screen. A download is kept only if its SHA-256 matches the registry and it comes from the project's GitHub releases. Only in the direct build; off with SOURCEWEB_NO_REGISTRY_UPDATES or the sourceweb_registry_updates filter."
+msgstr ""
+
+#: admin/pages/skills-entries.php:477
+msgid "You get new releases without the WordPress.org directory."
+msgstr ""
+
+#: admin/pages/skills-entries.php:478
+msgid "When WordPress checks for updates, at most every 12 hours (1 hour after a failed check)."
+msgstr ""
+
+#: admin/pages/skills-entries.php:479
+msgid "The registry list."
+msgstr ""
+
+#: admin/pages/skills-entries.php:480
+msgid "A 12-hour cache."
+msgstr ""
+
+#: admin/pages/skills-entries.php:481
+msgid "To wugweb-git.github.io: a request for the registry, with a generic user agent (not your site's address). An update is downloaded from github.com."
+msgstr ""
+
+#: admin/pages/skills-entries.php:487
+msgid "Who may do what"
+msgstr ""
+
+#: admin/pages/skills-entries.php:488
+msgid "Gives the SourceWeb capability (manage_sourceweb) to administrators and to every role that can edit others' posts. It opens the Dashboard, To review and Enrichment review, and the worker routes. Sources, Keywords, Setup, Logs and Settings are for administrators only. Authors and Contributors cannot push items in. No role loses a capability, and a role denied it on purpose stays denied."
+msgstr ""
+
+#: admin/pages/skills-entries.php:489
+msgid "Editors can review; only administrators change the rules."
+msgstr ""
+
+#: admin/pages/skills-entries.php:490
+msgid "On activation, and once on the first admin page after an upgrade."
+msgstr ""
+
+#: admin/pages/skills-entries.php:491
+msgid "The site's roles."
+msgstr ""
+
+#: admin/pages/skills-entries.php:492
+msgid "The capability on those roles."
+msgstr ""
+
+#: admin/pages/skills-entries.php:499
+msgid "When you delete the plugin"
+msgstr ""
+
+#: admin/pages/skills-entries.php:500
+msgid "Always takes off its scheduled tasks. Deletes its own settings, logs and tables only if \"Delete this plugin's data when it is deleted\" is ticked, and first writes a backup file to uploads/wugweb-backups; if the backup fails, nothing is deleted. Posts, media, post meta, AI keys and the source lists other plugins read are never deleted."
+msgstr ""
+
+#: admin/pages/skills-entries.php:501
+msgid "Reinstalling finds everything as it was, unless you chose otherwise."
+msgstr ""
+
+#: admin/pages/skills-entries.php:502
+msgid "When you delete SourceWeb on the Plugins screen."
+msgstr ""
+
+#: admin/pages/skills-entries.php:503
+msgid "Settings, Uninstall."
+msgstr ""
+
+#: admin/pages/skills-entries.php:504
+msgid "The backup file, then the deletions."
+msgstr ""
+
+#: admin/pages/skills-page.php:24
+msgid "Bringing items in"
+msgstr ""
+
+#: admin/pages/skills-page.php:25
+msgid "Checking and publishing"
+msgstr ""
+
+#: admin/pages/skills-page.php:26
+msgid "Improving items"
+msgstr ""
+
+#: admin/pages/skills-page.php:27
+msgid "AI connections"
+msgstr ""
+
+#: admin/pages/skills-page.php:28
+msgid "Watching and reporting"
+msgstr ""
+
+#: admin/pages/skills-page.php:29
+msgid "Imports and updates"
+msgstr ""
+
+#: admin/pages/skills-page.php:30
+msgid "Access and clean-up"
+msgstr ""
+
+#: admin/pages/skills-page.php:64
+msgid "What happens"
+msgstr ""
+
+#: admin/pages/skills-page.php:65
+msgid "Why"
+msgstr ""
+
+#: admin/pages/skills-page.php:67
+msgid "Reads"
+msgstr ""
+
+#: admin/pages/skills-page.php:68
+msgid "Stores"
+msgstr ""
+
+#: admin/pages/skills-page.php:69
+msgid "Leaves the site"
+msgstr ""
+
+#. translators: %s: version.
+#: admin/pages/skills-page.php:78
+#, php-format
+msgid "SourceWeb %s on this site"
+msgstr ""
+
+#: admin/pages/skills-page.php:79
+msgid "Everything SourceWeb does by itself or when asked. Written from the plugin code; the Code line names the file."
+msgstr ""
+
+#: admin/pages/skills-page.php:94
+#: admin/pages/skills-page.php:147
+msgid "Code"
+msgstr ""
+
+#: admin/pages/skills-page.php:105
+msgid "Not allowed."
+msgstr ""
+
+#: admin/pages/skills-page.php:127
+msgid "Everything SourceWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
+msgstr ""
+
+#: admin/pages/skills-page.php:131
+msgid "Download as a skill (SKILL.md)"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:35
+msgid "Source added. The workers read it from their next run."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:36
+msgid "A source needs a name and a web address (http or https)."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:37
+msgid "Type saved."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:38
+msgid "Type removed. Sources of that type keep it."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:39
+msgid "A type needs a name and a content type this site has."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:40
+msgid "That web address is already in the list."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:41
+msgid "Source removed."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:42
+msgid "Source updated."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:43
+msgid "Key saved. It is checked in the background."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:44
+msgid "No new key was saved (empty, or already in the list)."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:45
+msgid "Key removed."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:55
+msgid "Works"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:56
+#: admin/pages/sources-and-ai.php:319
+msgid "Tool"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:57
+msgid "Paid"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:58
+msgid "Rate-limited"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:59
+msgid "Not checked yet"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:60
+msgid "Needs a card"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:61
+msgid "Key refused"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:62
+msgid "No credit"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:63
+msgid "Model not found"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:64
+msgid "Incomplete"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:120
+msgid "These are the feeds your workers read. WordPress does not fetch them: an external worker reads this list and sends each item to this site (SourceWeb → Workers)."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:121
+msgid "All types"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:129
+msgid "Search sources"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:136
+msgid "On and off"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:136
+#: admin/pages/sources-and-ai.php:169
+#: includes/keywords/class-sourceweb-keyword-results-table.php:200
+#: includes/rest/routes.php:933
+#: includes/rest/routes.php:950
+msgid "Off"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:153
+msgid "No sources yet"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:153
+msgid "Add the first one below. The workers read it from their next run."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:155
+msgid "No source matches"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:155
+msgid "Change the search or the filters."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:170
+msgid "Turn off"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:170
+msgid "Turn on"
+msgstr ""
+
+#. translators: 1: action, 2: source name.
+#: admin/pages/sources-and-ai.php:175
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:176
+msgid "Remove this source?"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:184
+msgid "Add a source"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:190
+msgid "Feed address"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:190
+msgid "The address of the RSS or Atom feed, starting with http or https."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:191
+msgid "What its items are and where they land. The list is yours: Types, below."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:193
+msgid "Add source"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:212
+msgid "Types"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:213
+msgid "What your sources bring in, and the content type each lands in. Name them as you like. A source keeps its type when the type is removed here; its items still arrive."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:217
+msgid "No content type on this site"
+msgstr ""
+
+#. translators: %s: type name.
+#: admin/pages/sources-and-ai.php:221
+#, php-format
+msgid "Remove type: %s"
+msgstr ""
+
+#. translators: %s: type name.
+#: admin/pages/sources-and-ai.php:221
+msgid "Remove this type?"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:232
+msgid "Lands in"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:234
+msgid "Add type"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:306
+msgid "Connections for the AI services your workers use to check relevance and write summaries: a label, the OpenAI-compatible address, a model name and a key, all entered by you. A key is sent to the address you gave and to your workers when they ask for it; it is shown here only as its last four characters. Stored in the WordPress database as saved (not encrypted)."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:314
+msgid "No label"
+msgstr ""
+
+#. translators: %s: last four characters of a key.
+#: admin/pages/sources-and-ai.php:319
+#, php-format
+msgid "key …%s"
+msgstr ""
+
+#. translators: %s: key label.
+#: admin/pages/sources-and-ai.php:325
+#, php-format
+msgid "Remove key: %s"
+msgstr ""
+
+#. translators: %s: key label.
+#: admin/pages/sources-and-ai.php:325
+msgid "Remove this key?"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:331
+msgid "No keys saved yet"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:331
+msgid "Add a key below. It is checked in the background."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:334
+msgid "Add a key"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:339
+msgid "Label"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:340
+msgid "Address"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:340
+msgid "OpenAI-compatible, https."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:341
+msgid "Model name"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:341
+msgid "Leave empty for a tool."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:342
+msgid "Keys"
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:342
+msgid "Paste one key, or several separated by spaces or new lines."
+msgstr ""
+
+#: admin/pages/sources-and-ai.php:344
+msgid "Save keys"
+msgstr ""
+
+#. translators: %s: source or model name.
+#: admin/settings-ui/logos.php:64
+#, php-format
+msgid "Replace logo of %s"
+msgstr ""
+
+#. translators: %s: source or model name.
+#: admin/settings-ui/logos.php:64
+#, php-format
+msgid "Choose logo for %s"
+msgstr ""
+
+#: admin/settings-ui/logos.php:65
+msgid "Replace logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:65
+msgid "Choose logo"
+msgstr ""
+
+#. translators: %s: source or model name.
+#: admin/settings-ui/logos.php:68
+msgid "Remove logo"
+msgstr ""
+
+#. translators: %s: source or model name.
+#: admin/settings-ui/logos.php:68
+#, php-format
+msgid "Remove logo of %s"
+msgstr ""
+
+#: admin/settings-ui/logos.php:87
+msgid "Choose a logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:88
+msgid "Use this logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:136
+msgid "That file is not a PNG, JPEG, WebP or GIF image of yours."
+msgstr ""
+
+#: admin/settings-ui/logos.php:139
+msgid "Logo saved."
+msgstr ""
+
+#: admin/settings-ui/logos.php:142
+msgid "Logo removed. The source's own icon or the monogram shows instead."
+msgstr ""
+
+#: admin/tab-nav.php:43
+msgid "Setup"
+msgstr ""
+
+#: admin/views/components.php:134
+msgid "Stale"
+msgstr ""
+
+#: admin/views/components.php:174
+msgid "Table (scrolls sideways)"
+msgstr ""
+
+#: admin/views/components.php:303
+msgid "Search"
+msgstr ""
+
+#: admin/views/components.php:311
+msgid "Rows"
+msgstr ""
+
+#. translators: %d: number of filters in use.
+#: admin/views/components.php:318
+#, php-format
+msgid "%d filter active"
+msgid_plural "%d filters active"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: first row, 2: last row, 3: total rows.
+#: admin/views/components.php:323
+#, php-format
+msgid "Rows %1$s to %2$s of %3$s"
+msgstr ""
+
+#: admin/views/components.php:325
+msgid "No rows"
+msgstr ""
+
+#: admin/views/components.php:353
+msgid "Not enough days yet to draw a chart."
+msgstr ""
+
+#. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
+#: admin/views/components.php:364
+#, php-format
+msgid "%1$s, %2$s to %3$s, highest %4$s."
+msgstr ""
+
+#: includes/core/context.php:61
+msgid "Let items that pass the checks go live without a person"
+msgstr ""
+
+#: includes/core/context.php:61
+msgid "Off: every item the workers send waits in To review as Pending. A person can still approve it there."
+msgstr ""
+
+#. translators: %s: human time difference, e.g. 3 hours.
+#: includes/enhance/attribution.php:131
+msgid "Just now"
+msgstr ""
+
+#. translators: %s: human time difference, e.g. 3 hours.
+#: includes/enhance/attribution.php:131
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: includes/integrations/search-data.php:145
+msgid "Manual import"
+msgstr ""
+
+#: includes/integrations/search-data.php:181
+msgid "The file is larger than 1 MB."
+msgstr ""
+
+#: includes/integrations/search-data.php:195
+msgid "The file could not be read."
+msgstr ""
+
+#. translators: %s: why the import was refused.
+#: includes/integrations/search-data.php:216
+#, php-format
+msgid "Nothing was imported. %s"
+msgstr ""
+
+#. translators: %s: number of rows imported.
+#: includes/integrations/search-data.php:223
+#, php-format
+msgid "Imported %s row."
+msgid_plural "Imported %s rows."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/integrations/search-data.php:233
+msgid "The manual search data was cleared."
+msgstr ""
+
+#. translators: %s: provider names, comma separated.
+#: includes/integrations/search-data.php:240
+#, php-format
+msgid "Search data: provided by %s."
+msgstr ""
+
+#. translators: %s: provider names, comma separated.
+#: includes/integrations/search-data.php:240
+msgid "Search data: none connected."
+msgstr ""
+
+#: includes/integrations/search-data.php:256
+msgid "With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows."
+msgstr ""
+
+#: includes/integrations/search-data.php:258
+msgid "Page figures"
+msgstr ""
+
+#: includes/integrations/search-data.php:259
+msgid "Keyword figures"
+msgstr ""
+
+#. translators: 1: number of rows, 2: date.
+#: includes/integrations/search-data.php:265
+#, php-format
+msgid "%1$s row stored. Last updated: %2$s."
+msgid_plural "%1$s rows stored. Last updated: %2$s."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: header row, 2: an example row.
+#: includes/integrations/search-data.php:270
+#, php-format
+msgid "First row: %1$s. Then one row each, for example %2$s. Window is 28d or 3m. Up to 5,000 rows and 1 MB. Importing replaces what was stored for these figures."
+msgstr ""
+
+#: includes/integrations/search-data.php:271
+msgid "Paste CSV"
+msgstr ""
+
+#: includes/integrations/search-data.php:272
+msgid "Or upload a .csv file"
+msgstr ""
+
+#: includes/integrations/search-data.php:273
+msgid "Import"
+msgstr ""
+
+#: includes/integrations/search-data.php:279
+msgid "Clear manual search data"
+msgstr ""
+
+#: includes/integrations/search-data.php:279
+msgid "Clear the pasted search data?"
+msgstr ""
+
+#: includes/keywords/keyword-results.php:28
+msgid "Results for every keyword: what it fetched over 30 days and what is published."
+msgstr ""
+
+#: includes/keywords/keyword-results.php:30
+msgid "The search columns show the impressions of the keyword and the impressions and clicks of its published pages. A dash means the provider has no figure."
+msgstr ""
+
+#: includes/more-from-kits.php:22
+msgid "A searchable directory of places and listings, with claims and review."
+msgstr ""
+
+#: includes/more-from-kits.php:23
+msgid "SEO on top of Rank Math: sitemaps, redirects, FAQ, internal links and checks."
+msgstr ""
+
+#: includes/more-from-kits.php:24
+msgid "Search and visitor insights from Google, in one place."
+msgstr ""
+
+#: includes/more-from-kits.php:25
+msgid "Finds, checks and queues news and sources for review before anything is published."
+msgstr ""
+
+#: includes/more-from-kits.php:26
+msgid "Mailboxes, sending and a team inbox inside WordPress."
+msgstr ""
+
+#: includes/more-from-kits.php:27
+msgid "A content and team calendar with reminders and a weekly digest."
+msgstr ""
+
+#: includes/more-from-kits.php:93
+msgid "Active on this site"
+msgstr ""
+
+#: includes/more-from-kits.php:94
+msgid "Installed, not active"
+msgstr ""
+
+#: includes/more-from-kits.php:95
+msgid "Not installed"
+msgstr ""
+
+#: includes/more-from-kits.php:101
+msgid "Activated."
+msgstr ""
+
+#: includes/more-from-kits.php:101
+msgid "That did not work. Nothing was changed."
+msgstr ""
+
+#: includes/more-from-kits.php:105
+msgid "Other Kits plugins"
+msgstr ""
+
+#: includes/more-from-kits.php:106
+msgid "Each works on its own, and they work better together."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:116
+msgid "Open"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:116
+#, php-format
+msgid "Open %s"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:122
+msgid "Activate"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:122
+#, php-format
+msgid "Activate %s"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:126
+msgid "Get it"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:126
+#, php-format
+msgid "Get %s"
+msgstr ""
+
+#: includes/more-from-kits.php:139
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/more-from-kits.php:158
+msgid "You are not allowed to access this page."
+msgstr ""
+
+#: includes/places/places.php:418
+msgid "(no content type on this site)"
 msgstr ""
 
 #: includes/plugin-info.php:88
@@ -239,1632 +3554,6 @@ msgstr ""
 
 #: includes/registry-updates.php:158
 msgid "The update was not installed: the downloaded file does not match the published checksum."
-msgstr ""
-
-#: includes/core/context.php:61
-#: includes/core/context.php:63
-msgid "Publishing"
-msgstr ""
-
-#: includes/core/context.php:63
-msgid "Let items that pass the checks go live without a person"
-msgstr ""
-
-#: includes/core/context.php:64
-msgid "Off: every item the workers send waits in To review as Pending. A person can still approve it there."
-msgstr ""
-
-#: includes/core/context.php:66
-#: admin/pages/config.php:408
-msgid "Save"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:18
-msgid "News"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:19
-msgid "Legal"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:20
-#: includes/rest/rules.php:48
-msgid "Research"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:39
-msgid "Source added. The workers read it from their next run."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:40
-msgid "A source needs a name and a web address (http or https)."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:41
-msgid "That web address is already in the list."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:42
-msgid "Source removed."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:43
-msgid "Source updated."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:44
-msgid "Key saved. It is checked in the background."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:45
-msgid "No new key was saved (empty, or already in the list)."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:46
-msgid "Key removed."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:60
-msgid "These are the feeds your workers read. WordPress does not fetch them: an external worker reads this list and sends each item to this site (SourceWeb → Workers)."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:62
-#: admin/pages/sources-and-ai.php:90
-#: admin/pages/config.php:376
-#: admin/pages/config.php:690
-#: admin/pages/config.php:1000
-msgid "Name"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:62
-#: admin/pages/sources-and-ai.php:92
-#: admin/pages/review.php:357
-#: admin/pages/review.php:505
-msgid "Type"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:62
-msgid "Address"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:62
-#: admin/pages/sources-and-ai.php:107
-#: admin/pages/config.php:159
-#: admin/pages/config.php:376
-#: admin/pages/config.php:424
-#: admin/pages/config.php:464
-#: admin/pages/config.php:912
-#: admin/pages/review.php:509
-#: admin/pages/review.php:678
-msgid "Actions"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:67
-msgid "No sources yet. Add one below."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:74
-#: admin/pages/config.php:89
-#: includes/rest/routes.php:933
-#: includes/rest/routes.php:950
-msgid "On"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:74
-#: includes/rest/routes.php:933
-#: includes/rest/routes.php:950
-msgid "Off"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:75
-msgid "Turn off"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:75
-msgid "Turn on"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:75
-#: admin/pages/sources-and-ai.php:122
-#: admin/pages/config.php:164
-#: admin/pages/config.php:635
-#: admin/pages/config.php:710
-msgid "Remove"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:85
-msgid "Add a source"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:91
-msgid "Feed address"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:97
-msgid "Add source"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:105
-msgid "Connections for the AI services your workers use to check relevance and write summaries: a label, the OpenAI-compatible address, a model name and a key, all entered by you. A key is sent to the address you gave and to your workers when they ask for it; it is shown here only as its last four characters. Stored in the WordPress database as saved (not encrypted)."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:107
-msgid "Key"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:107
-#: admin/pages/sources-and-ai.php:133
-msgid "Label"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:117
-msgid "No label"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:125
-msgid "No keys saved yet."
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:129
-msgid "Add a key"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:134
-msgid "Address (OpenAI-compatible, https)"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:135
-msgid "Model name (leave empty for a tool)"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:136
-msgid "Paste one key, or several separated by spaces or new lines"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:138
-msgid "Save keys"
-msgstr ""
-
-#: admin/pages/sources-and-ai.php:147
-#: admin/pages/sources-and-ai.php:180
-#: admin/pages/sources-and-ai.php:215
-#: admin/pages/sources-and-ai.php:235
-#: admin/pages/review.php:180
-msgid "Sorry, you are not allowed to do that."
-msgstr ""
-
-#: admin/pages/config.php:46
-msgid "Include"
-msgstr ""
-
-#: admin/pages/config.php:47
-msgid "Context"
-msgstr ""
-
-#: admin/pages/config.php:48
-msgid "Exclude"
-msgstr ""
-
-#: admin/pages/config.php:67
-msgid "The words the workers and this site use to decide whether an item is about your subject. An item is kept when it has an Include word (and a Context word, when that list has words) and no Exclude word. Exclude words always apply."
-msgstr ""
-
-#: admin/pages/config.php:69
-msgid "The check"
-msgstr ""
-
-#: admin/pages/config.php:72
-msgid "Keyword check"
-msgstr ""
-
-#: admin/pages/config.php:72
-msgid "Refuse items that fail the check (off: every item arrives, except those with an Exclude word)"
-msgstr ""
-
-#: admin/pages/config.php:73
-msgid "Aggregators"
-msgstr ""
-
-#: admin/pages/config.php:73
-msgid "From aggregator feeds (Google News and the like) accept only publishers marked Allowed (Rules → Domain trust)"
-msgstr ""
-
-#: admin/pages/config.php:75
-msgid "Save the check"
-msgstr ""
-
-#: admin/pages/config.php:78
-#: admin/pages/main-page.php:110
-#: admin/pages/main-page.php:145
-#: includes/rest/routes.php:1077
-msgid "Keywords"
-msgstr ""
-
-#: admin/pages/config.php:85
-#: includes/rest/rules.php:50
-msgid "Press coverage"
-msgstr ""
-
-#: admin/pages/config.php:86
-msgid "The workers look weekly for press coverage of your organisation using these queries (Google News and Google Search)."
-msgstr ""
-
-#: admin/pages/config.php:89
-msgid "Press discovery"
-msgstr ""
-
-#: admin/pages/config.php:90
-msgid "Look every (days)"
-msgstr ""
-
-#: admin/pages/config.php:92
-#: admin/pages/config.php:94
-msgid "Queries"
-msgstr ""
-
-#: admin/pages/config.php:92
-#: admin/pages/config.php:445
-msgid "One per line."
-msgstr ""
-
-#: admin/pages/config.php:94
-msgid "Press queries are keywords with the Press role (in the list above)."
-msgstr ""
-
-#: admin/pages/config.php:97
-msgid "Save press settings"
-msgstr ""
-
-#: admin/pages/config.php:100
-msgid "Test a headline"
-msgstr ""
-
-#: admin/pages/config.php:108
-msgid "A headline"
-msgstr ""
-
-#: admin/pages/config.php:108
-msgid "Paste a headline"
-msgstr ""
-
-#: admin/pages/config.php:109
-#: admin/pages/config.php:651
-msgid "Test"
-msgstr ""
-
-#: admin/pages/config.php:113
-msgid "Kept"
-msgstr ""
-
-#: admin/pages/config.php:113
-msgid "Refused"
-msgstr ""
-
-#: admin/pages/config.php:116
-msgid "Search suggestions"
-msgstr ""
-
-#: admin/pages/config.php:117
-msgid "Suggested keywords come from other plugins that send them to SourceWeb. They are not shown here: this screen has no search data of its own."
-msgstr ""
-
-#: admin/pages/config.php:127
-msgid "These lists were moved to the keyword table, which is not ready on this site, so the saved lists below are what is used."
-msgstr ""
-
-#: admin/pages/config.php:132
-msgid "Keeps an item (with a Context word, when that list has words). Each English one is also searched on Google News every run."
-msgstr ""
-
-#: admin/pages/config.php:133
-msgid "When this list has words, an item needs one of them as well as an Include word."
-msgstr ""
-
-#: admin/pages/config.php:134
-msgid "Drops an item, whatever else it has."
-msgstr ""
-
-#: admin/pages/config.php:137
-msgid "One word or phrase per line; a trailing * matches a prefix."
-msgstr ""
-
-#: admin/pages/config.php:140
-msgid "Save keywords"
-msgstr ""
-
-#: admin/pages/config.php:153
-#: admin/pages/config.php:176
-msgid "Keyword"
-msgstr ""
-
-#: admin/pages/config.php:154
-#: admin/pages/config.php:177
-msgid "Roles"
-msgstr ""
-
-#: admin/pages/config.php:155
-#: admin/pages/config.php:464
-#: admin/pages/config.php:501
-msgid "Categories"
-msgstr ""
-
-#: admin/pages/config.php:156
-msgid "Other spellings"
-msgstr ""
-
-#: admin/pages/config.php:157
-msgid "Last 30 days"
-msgstr ""
-
-#: admin/pages/config.php:164
-msgid "Remove this keyword from sourcing? The record stays in the table."
-msgstr ""
-
-#: admin/pages/config.php:170
-msgid "Search keywords"
-msgstr ""
-
-#: admin/pages/config.php:171
-msgid "No keywords yet. Add one below."
-msgstr ""
-
-#: admin/pages/config.php:173
-msgid "Add a keyword"
-msgstr ""
-
-#: admin/pages/config.php:183
-msgid "Add keyword"
-msgstr ""
-
-#: admin/pages/config.php:223
-#: admin/pages/config.php:317
-#: admin/pages/config.php:558
-#: includes/rest/keywords.php:377
-#: includes/rest/rules.php:599
-#: includes/rest/sources.php:178
-#: includes/rest/sources.php:294
-#: includes/rest/sources.php:379
-#: includes/rest/routes.php:1166
-msgid "Saved. The workers use this from their next run."
-msgstr ""
-
-#. translators: %s: the lists that changed.
-#. translators: %d: number of searches.
-#: admin/pages/config.php:223
-#: admin/pages/config.php:269
-#: admin/pages/config.php:317
-#: admin/pages/config.php:344
-#: admin/pages/config.php:346
-#: admin/pages/config.php:537
-#: admin/pages/config.php:555
-#: admin/pages/config.php:606
-#: admin/pages/config.php:817
-#: includes/rest/keywords.php:283
-#: includes/rest/keywords.php:311
-#: includes/rest/keywords.php:377
-#: includes/rest/keywords.php:471
-#: includes/rest/rules.php:599
-#: includes/rest/sources.php:164
-#: includes/rest/sources.php:178
-#: includes/rest/sources.php:205
-#: includes/rest/sources.php:294
-#: includes/rest/sources.php:379
-#: includes/rest/routes.php:1166
-#: includes/rules/autoresolve.php:229
-#: includes/rules/autoresolve.php:461
-msgid "Nothing changed."
-msgstr ""
-
-#: admin/pages/config.php:261
-msgid "The keyword table is in use: change keywords there, not in the lists."
-msgstr ""
-
-#. translators: %s: the lists that changed.
-#: admin/pages/config.php:269
-#, php-format
-msgid "Saved: %s. The workers use them from their next run."
-msgstr ""
-
-#: admin/pages/config.php:324
-msgid "There is no keyword table on this site; use the lists."
-msgstr ""
-
-#: admin/pages/config.php:329
-#: includes/rest/keywords.php:249
-msgid "Choose at least one role."
-msgstr ""
-
-#: admin/pages/config.php:335
-#: includes/rest/keywords.php:261
-msgid "Keyword saved. The workers use it from their next run."
-msgstr ""
-
-#: admin/pages/config.php:344
-msgid "Keyword removed from sourcing (the record stays in the table)."
-msgstr ""
-
-#: admin/pages/config.php:360
-msgid "The rules the workers and this site follow when an item arrives. Every change is in the Change log with its value before and after."
-msgstr ""
-
-#: admin/pages/config.php:367
-msgid "Not on this screen"
-msgstr ""
-
-#: admin/pages/config.php:368
-msgid "Summary rules (length and wording of summaries), the Directory enrichment field rules and trust order, and the review-queue rules for enrichment values are not editable on this screen. The workers use their built-in defaults for these."
-msgstr ""
-
-#: admin/pages/config.php:374
-msgid "Domain trust"
-msgstr ""
-
-#: admin/pages/config.php:375
-msgid "Allow a publisher (its items skip the keyword check), leave it neutral (items wait for review), or block it (its items are refused on arrival)."
-msgstr ""
-
-#: admin/pages/config.php:376
-#: admin/pages/config.php:388
-msgid "Domain"
-msgstr ""
-
-#: admin/pages/config.php:376
-#: admin/pages/config.php:389
-msgid "Policy"
-msgstr ""
-
-#: admin/pages/config.php:376
-msgid "Last item"
-msgstr ""
-
-#: admin/pages/config.php:378
-msgid "No publisher has been allowed or blocked by hand yet."
-msgstr ""
-
-#: admin/pages/config.php:383
-msgid "Reset to neutral"
-msgstr ""
-
-#: admin/pages/config.php:394
-msgid "Name (optional)"
-msgstr ""
-
-#: admin/pages/config.php:396
-msgid "Save domain"
-msgstr ""
-
-#: admin/pages/config.php:403
-msgid "Feed tags to leave out"
-msgstr ""
-
-#: admin/pages/config.php:404
-msgid "Category or tag slugs. A feed item that carries one of them is held for review instead of being published."
-msgstr ""
-
-#: admin/pages/config.php:406
-msgid "Slugs to leave out"
-msgstr ""
-
-#: admin/pages/config.php:407
-msgid "One per line, or separated by commas."
-msgstr ""
-
-#: admin/pages/config.php:422
-msgid "Tag rules"
-msgstr ""
-
-#: admin/pages/config.php:423
-msgid "Give an item a tag when its title or text has one of the phrases. An item that also matches a \"hold\" pattern, and has none of the \"unless\" words, waits for a person."
-msgstr ""
-
-#: admin/pages/config.php:424
-msgid "Tag"
-msgstr ""
-
-#: admin/pages/config.php:424
-#: admin/pages/config.php:445
-msgid "Any of these phrases"
-msgstr ""
-
-#: admin/pages/config.php:424
-msgid "Hold when"
-msgstr ""
-
-#: admin/pages/config.php:424
-msgid "Unless"
-msgstr ""
-
-#: admin/pages/config.php:426
-msgid "No tag rules yet."
-msgstr ""
-
-#: admin/pages/config.php:430
-#: admin/pages/config.php:471
-#: admin/pages/config.php:922
-msgid "Edit"
-msgstr ""
-
-#: admin/pages/config.php:432
-msgid "Delete this tag rule? The tag itself stays."
-msgstr ""
-
-#: admin/pages/config.php:432
-msgid "Delete"
-msgstr ""
-
-#: admin/pages/config.php:435
-msgid "Edit the tag rule"
-msgstr ""
-
-#: admin/pages/config.php:435
-msgid "Add a tag rule"
-msgstr ""
-
-#: admin/pages/config.php:438
-msgid "Tag (slug)"
-msgstr ""
-
-#: admin/pages/config.php:446
-msgid "Hold when (patterns)"
-msgstr ""
-
-#: admin/pages/config.php:446
-msgid "Regular expressions, one per line. Optional."
-msgstr ""
-
-#: admin/pages/config.php:447
-msgid "Unless these words"
-msgstr ""
-
-#: admin/pages/config.php:448
-msgid "Hold reason"
-msgstr ""
-
-#: admin/pages/config.php:450
-msgid "Save tag rule"
-msgstr ""
-
-#: admin/pages/config.php:450
-msgid "Add tag rule"
-msgstr ""
-
-#: admin/pages/config.php:462
-msgid "Section rules"
-msgstr ""
-
-#: admin/pages/config.php:463
-msgid "Which categories and tags the workers may file each kind of item under. A section with no category ticked uses every category."
-msgstr ""
-
-#: admin/pages/config.php:464
-msgid "Section"
-msgstr ""
-
-#: admin/pages/config.php:464
-#: admin/pages/config.php:501
-msgid "Tags"
-msgstr ""
-
-#: admin/pages/config.php:466
-msgid "This site has no content types for sourced items yet."
-msgstr ""
-
-#: admin/pages/config.php:471
-#: includes/rest/rules.php:61
-msgid "Every category"
-msgstr ""
-
-#. translators: %s: section name.
-#: admin/pages/config.php:483
-#, php-format
-msgid "Section: %s"
-msgstr ""
-
-#: admin/pages/config.php:495
-msgid "no such term"
-msgstr ""
-
-#: admin/pages/config.php:503
-#: admin/pages/review.php:417
-msgid "None yet."
-msgstr ""
-
-#: admin/pages/config.php:514
-msgid "Save section"
-msgstr ""
-
-#: admin/pages/config.php:530
-msgid "Domain saved."
-msgstr ""
-
-#: admin/pages/config.php:530
-msgid "Not saved: give a domain and a policy."
-msgstr ""
-
-#: admin/pages/config.php:537
-msgid "Domain put back to neutral."
-msgstr ""
-
-#: admin/pages/config.php:591
-#: includes/rest/rules.php:144
-#: includes/rest/rules.php:181
-msgid "No such section."
-msgstr ""
-
-#: admin/pages/config.php:606
-msgid "Section saved. The workers use it from their next run."
-msgstr ""
-
-#: admin/pages/config.php:619
-#: admin/pages/config.php:697
-msgid "Content type"
-msgstr ""
-
-#: admin/pages/config.php:620
-msgid "Plugin"
-msgstr ""
-
-#: admin/pages/config.php:621
-msgid "Workflow"
-msgstr ""
-
-#: admin/pages/config.php:622
-msgid "Other"
-msgstr ""
-
-#: admin/pages/config.php:625
-msgid "Always"
-msgstr ""
-
-#: admin/pages/config.php:626
-msgid "is exactly"
-msgstr ""
-
-#: admin/pages/config.php:627
-msgid "contains"
-msgstr ""
-
-#: admin/pages/config.php:628
-msgid "is one of"
-msgstr ""
-
-#: admin/pages/config.php:629
-msgid "is not empty"
-msgstr ""
-
-#: admin/pages/config.php:631
-msgid "Where an item goes when it arrives. The routes are tried from the top and the first whose test matches wins. An item that matches none goes to the content type of its own type, as it always did."
-msgstr ""
-
-#: admin/pages/config.php:633
-msgid "Routes"
-msgstr ""
-
-#: admin/pages/config.php:635
-#: admin/pages/config.php:643
-msgid "Order"
-msgstr ""
-
-#: admin/pages/config.php:635
-msgid "When the item's"
-msgstr ""
-
-#: admin/pages/config.php:635
-#: admin/pages/config.php:655
-msgid "Value"
-msgstr ""
-
-#: admin/pages/config.php:635
-msgid "Goes to"
-msgstr ""
-
-#: admin/pages/config.php:645
-msgid "A test made of several parts: kept as it is."
-msgstr ""
-
-#: admin/pages/config.php:647
-#: admin/pages/review.php:678
-#: includes/rest/routes.php:784
-msgid "Field"
-msgstr ""
-
-#: admin/pages/config.php:657
-#: admin/pages/config.php:672
-msgid "Place"
-msgstr ""
-
-#: admin/pages/config.php:661
-msgid "Remove this route"
-msgstr ""
-
-#: admin/pages/config.php:664
-msgid "A blank row is ignored. To move a route, change its order number. \"is one of\" takes values separated by commas."
-msgstr ""
-
-#: admin/pages/config.php:665
-msgid "Save routes"
-msgstr ""
-
-#: admin/pages/config.php:668
-#: admin/pages/main-page.php:113
-#: admin/pages/main-page.php:147
-msgid "Places"
-msgstr ""
-
-#: admin/pages/config.php:669
-msgid "Every place items can go to, and what is done to an item when it gets there."
-msgstr ""
-
-#: admin/pages/config.php:672
-#: admin/pages/config.php:692
-msgid "Kind"
-msgstr ""
-
-#: admin/pages/config.php:672
-msgid "Does this to each item"
-msgstr ""
-
-#: admin/pages/config.php:676
-msgid "No enhancements are available."
-msgstr ""
-
-#: admin/pages/config.php:684
-msgid "Save enhancements"
-msgstr ""
-
-#: admin/pages/config.php:687
-msgid "Add a place"
-msgstr ""
-
-#: admin/pages/config.php:688
-msgid "A place is where items can go: a content type, another plugin, a workflow or something else. Add one here and it can be chosen in a route above."
-msgstr ""
-
-#: admin/pages/config.php:691
-msgid "Id (optional)"
-msgstr ""
-
-#: admin/pages/config.php:691
-msgid "Lower-case letters, digits, dash and underscore. Left empty, it is made from the name. It cannot be changed later."
-msgstr ""
-
-#: admin/pages/config.php:701
-msgid "Only for the kind \"Content type\"."
-msgstr ""
-
-#: admin/pages/config.php:702
-msgid "Add place"
-msgstr ""
-
-#: admin/pages/config.php:706
-msgid "Places made here"
-msgstr ""
-
-#: admin/pages/config.php:715
-msgid "How each source did"
-msgstr ""
-
-#: admin/pages/config.php:716
-msgid "Items given to a place, and what the place did with them. A source whose items are mostly rejected is flagged."
-msgstr ""
-
-#: admin/pages/config.php:717
-#: admin/pages/review.php:506
-#: admin/pages/review.php:678
-#: includes/rest/routes.php:771
-msgid "Source"
-msgstr ""
-
-#: admin/pages/config.php:717
-msgid "Delivered"
-msgstr ""
-
-#: admin/pages/config.php:717
-msgid "Accepted"
-msgstr ""
-
-#: admin/pages/config.php:717
-#: admin/pages/review.php:47
-#: includes/rest/routes.php:395
-msgid "Rejected"
-msgstr ""
-
-#: admin/pages/config.php:717
-msgid "Accepted share"
-msgstr ""
-
-#: admin/pages/config.php:719
-msgid "Nothing has been delivered to a place yet."
-msgstr ""
-
-#: admin/pages/config.php:722
-msgid "flagged"
-msgstr ""
-
-#: admin/pages/config.php:746
-#: includes/places/places.php:290
-msgid "Not added. "
-msgstr ""
-
-#: admin/pages/config.php:748
-msgid "Place added."
-msgstr ""
-
-#: admin/pages/config.php:758
-#: includes/places/places.php:307
-msgid "Not removed. "
-msgstr ""
-
-#: admin/pages/config.php:762
-msgid "Place removed."
-msgstr ""
-
-#: admin/pages/config.php:814
-msgid "Not saved. "
-msgstr ""
-
-#: admin/pages/config.php:821
-msgid "Routes saved."
-msgstr ""
-
-#: admin/pages/config.php:836
-msgid "Enhancements saved."
-msgstr ""
-
-#: admin/pages/config.php:849
-#: includes/rest/workers.php:329
-msgid "Run now is not available for this worker."
-msgstr ""
-
-#: admin/pages/config.php:853
-msgid "not started"
-msgstr ""
-
-#: admin/pages/config.php:855
-msgid "started on GitHub. Its start report appears here within a minute or two."
-msgstr ""
-
-#: admin/pages/config.php:878
-msgid "The scheduled and manual jobs that fetch, check and tidy items, each with its last report and whether it is late or failing. A worker runs outside WordPress (GitHub Actions) and reports to this site when it starts and ends."
-msgstr ""
-
-#: admin/pages/config.php:880
-msgid "Run now is off: it needs a GitHub token and the workers repository. Add SOURCEWEB_GITHUB_TOKEN (a fine-grained token for that repository only, with Actions read and write) and SOURCEWEB_WORKERS_REPO (owner/name) to wp-config.php. Until then, start a worker from GitHub Actions."
-msgstr ""
-
-#: admin/pages/config.php:882
-#: admin/pages/config.php:988
-msgid "Add a planned worker"
-msgstr ""
-
-#: admin/pages/config.php:888
-#: admin/pages/config.php:932
-#: admin/pages/main-page.php:288
-msgid "Worker"
-msgstr ""
-
-#: admin/pages/config.php:892
-#: admin/pages/config.php:1002
-msgid "Group"
-msgstr ""
-
-#: admin/pages/config.php:893
-msgid "Schedule"
-msgstr ""
-
-#: admin/pages/config.php:895
-#: includes/rest/routes.php:269
-msgid "Last run"
-msgstr ""
-
-#: admin/pages/config.php:910
-msgid "AI keys"
-msgstr ""
-
-#: admin/pages/config.php:917
-msgid "Runs"
-msgstr ""
-
-#: admin/pages/config.php:920
-msgid "Run now"
-msgstr ""
-
-#: admin/pages/config.php:927
-msgid "Search workers"
-msgstr ""
-
-#: admin/pages/config.php:928
-msgid "No workers."
-msgstr ""
-
-#: admin/pages/config.php:931
-msgid "Run now log"
-msgstr ""
-
-#: admin/pages/config.php:932
-#: admin/pages/config.php:964
-#: admin/pages/review.php:430
-msgid "When"
-msgstr ""
-
-#: admin/pages/config.php:932
-#: admin/pages/review.php:431
-msgid "Who"
-msgstr ""
-
-#: admin/pages/config.php:932
-#: admin/pages/config.php:964
-#: admin/pages/review.php:410
-msgid "Result"
-msgstr ""
-
-#: admin/pages/config.php:934
-msgid "Nothing has been started from this site."
-msgstr ""
-
-#: admin/pages/config.php:954
-#: admin/pages/config.php:983
-#: includes/rest/workers.php:184
-#: includes/rest/workers.php:229
-msgid "No such worker."
-msgstr ""
-
-#: admin/pages/config.php:955
-#: admin/pages/config.php:984
-msgid "Back to Workers"
-msgstr ""
-
-#. translators: %s: worker name.
-#: admin/pages/config.php:960
-#, php-format
-msgid "Runs of %s"
-msgstr ""
-
-#: admin/pages/config.php:961
-#: admin/pages/config.php:989
-msgid "← Back to Workers"
-msgstr ""
-
-#: admin/pages/config.php:961
-msgid "All runs on GitHub"
-msgstr ""
-
-#. translators: %d: number of runs kept.
-#: admin/pages/config.php:963
-#, php-format
-msgid "The last %d runs the workflow reported are kept."
-msgstr ""
-
-#: admin/pages/config.php:964
-msgid "Took"
-msgstr ""
-
-#: admin/pages/config.php:964
-msgid "Started"
-msgstr ""
-
-#: admin/pages/config.php:964
-msgid "Counts"
-msgstr ""
-
-#: admin/pages/config.php:964
-msgid "Commit"
-msgstr ""
-
-#: admin/pages/config.php:966
-msgid "No run has been reported yet."
-msgstr ""
-
-#: admin/pages/config.php:991
-msgid "A planned worker is a note of one you mean to build. It shows \"Not built yet\" until a workflow with the same ID reports a run."
-msgstr ""
-
-#: admin/pages/config.php:993
-msgid "Its ID, workflow and schedule are read from the workflow and cannot be changed here."
-msgstr ""
-
-#: admin/pages/config.php:998
-msgid "ID"
-msgstr ""
-
-#: admin/pages/config.php:998
-msgid "Lowercase letters, digits and hyphens: the workflow file name without .yml. It never changes."
-msgstr ""
-
-#: admin/pages/config.php:1001
-msgid "What it does"
-msgstr ""
-
-#: admin/pages/config.php:1008
-msgid "Late after (hours)"
-msgstr ""
-
-#: admin/pages/config.php:1008
-msgid "Hours without a report before the worker is late. Empty: never late."
-msgstr ""
-
-#: admin/pages/config.php:1010
-msgid "Schedule wanted"
-msgstr ""
-
-#: admin/pages/config.php:1013
-msgid "Add worker"
-msgstr ""
-
-#: admin/pages/config.php:1013
-msgid "Save worker"
-msgstr ""
-
-#: admin/pages/config.php:1017
-msgid "Delete this planned worker?"
-msgstr ""
-
-#: admin/pages/config.php:1017
-msgid "Delete this planned worker"
-msgstr ""
-
-#: admin/pages/config.php:1019
-msgid "Which AI keys a worker may use is set on AI models."
-msgstr ""
-
-#. translators: %s: worker name.
-#: admin/pages/config.php:1046
-#, php-format
-msgid "Planned worker \"%s\" added. It shows \"Not built yet\" until a workflow with its ID reports a run."
-msgstr ""
-
-#. translators: %s: worker name.
-#: admin/pages/config.php:1048
-#, php-format
-msgid "Worker \"%s\" saved."
-msgstr ""
-
-#. translators: %s: worker name.
-#: admin/pages/config.php:1050
-#, php-format
-msgid "Nothing changed for \"%s\"."
-msgstr ""
-
-#. translators: %s: worker name.
-#: admin/pages/config.php:1063
-#, php-format
-msgid "Planned worker \"%s\" deleted."
-msgstr ""
-
-#: admin/pages/review.php:48
-#: includes/rest/routes.php:396
-#: includes/rest/routes.php:990
-msgid "Relay log"
-msgstr ""
-
-#: admin/pages/review.php:49
-#: includes/rest/routes.php:397
-msgid "Change log"
-msgstr ""
-
-#: admin/pages/review.php:88
-#: admin/pages/main-page.php:115
-#: admin/pages/main-page.php:150
-msgid "Logs"
-msgstr ""
-
-#: admin/pages/review.php:177
-#: includes/more-from-kits.php:136
-msgid "This action needs a form post."
-msgstr ""
-
-#: admin/pages/review.php:280
-msgid "Search"
-msgstr ""
-
-#. translators: %s: number of rows.
-#: admin/pages/review.php:320
-#: admin/pages/review.php:335
-#, php-format
-msgid "%s row"
-msgid_plural "%s rows"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/pages/review.php:344
-msgid "Items the relevance check refused, with the reason. They were never created. An item from an allowed publisher is rarely refused: worth a look."
-msgstr ""
-
-#: admin/pages/review.php:350
-msgid "Item"
-msgstr ""
-
-#: admin/pages/review.php:358
-msgid "Found by"
-msgstr ""
-
-#: admin/pages/review.php:359
-msgid "Reason"
-msgstr ""
-
-#: admin/pages/review.php:360
-#: admin/pages/review.php:507
-msgid "Date"
-msgstr ""
-
-#: admin/pages/review.php:363
-msgid "Search rejected items"
-msgstr ""
-
-#: admin/pages/review.php:364
-msgid "Nothing rejected."
-msgstr ""
-
-#: admin/pages/review.php:367
-msgid "Check published items against the rules"
-msgstr ""
-
-#: admin/pages/review.php:368
-msgid "Looks at the newest 300 published news items and lists those the current rules would refuse (archive or tag pages, job vacancies). Nothing is changed."
-msgstr ""
-
-#. translators: %d: items looked at.
-#: admin/pages/review.php:373
-#, php-format
-msgid "Checked %d items: none would be refused."
-msgstr ""
-
-#: admin/pages/review.php:383
-msgid "Check now"
-msgstr ""
-
-#: admin/pages/review.php:395
-msgid "Checked. The list is below. Nothing was changed."
-msgstr ""
-
-#: admin/pages/review.php:402
-msgid "Every request the workers made through this site for a publisher that refuses GitHub (the last 200). Each source has its relay switch on Sources."
-msgstr ""
-
-#: admin/pages/review.php:407
-msgid "Time"
-msgstr ""
-
-#: admin/pages/review.php:408
-msgid "Host"
-msgstr ""
-
-#: admin/pages/review.php:409
-msgid "Path"
-msgstr ""
-
-#: admin/pages/review.php:411
-msgid "Size"
-msgstr ""
-
-#: admin/pages/review.php:412
-msgid "Time taken"
-msgstr ""
-
-#: admin/pages/review.php:413
-msgid "Note"
-msgstr ""
-
-#: admin/pages/review.php:416
-msgid "Search requests"
-msgstr ""
-
-#: admin/pages/review.php:425
-msgid "Who changed what on these screens and when, with the value before and after (newest first, the last 1,000)."
-msgstr ""
-
-#: admin/pages/review.php:432
-msgid "Tab"
-msgstr ""
-
-#: admin/pages/review.php:433
-msgid "What changed"
-msgstr ""
-
-#: admin/pages/review.php:434
-msgid "Old → new"
-msgstr ""
-
-#: admin/pages/review.php:437
-msgid "Search changes"
-msgstr ""
-
-#: admin/pages/review.php:438
-msgid "No changes yet."
-msgstr ""
-
-#: admin/pages/review.php:472
-msgid "Everything that came in automatically and is waiting for a person: news, Library items, opportunities, press and research, with why each was held. Publish puts an item live. Reject moves it to Drafts with a note (nothing is deleted)."
-msgstr ""
-
-#: admin/pages/review.php:474
-msgid "Review queue is clear."
-msgstr ""
-
-#: admin/pages/review.php:474
-msgid "There are currently no pending or held items waiting for editorial review."
-msgstr ""
-
-#: admin/pages/review.php:484
-#: includes/rest/routes.php:771
-msgid "All sources"
-msgstr ""
-
-#: admin/pages/review.php:484
-msgid "Any reason"
-msgstr ""
-
-#: admin/pages/review.php:491
-msgid "Search waiting items"
-msgstr ""
-
-#: admin/pages/review.php:491
-#: admin/pages/review.php:665
-msgid "Filter"
-msgstr ""
-
-#: admin/pages/review.php:501
-msgid "Action for ticked items"
-msgstr ""
-
-#: admin/pages/review.php:501
-msgid "Publish ticked"
-msgstr ""
-
-#: admin/pages/review.php:501
-msgid "Reject ticked"
-msgstr ""
-
-#: admin/pages/review.php:501
-msgid "Apply"
-msgstr ""
-
-#: admin/pages/review.php:504
-msgid "Title"
-msgstr ""
-
-#: admin/pages/review.php:508
-msgid "Why it waits"
-msgstr ""
-
-#: admin/pages/review.php:522
-msgid "Nothing matches this filter."
-msgstr ""
-
-#: admin/pages/review.php:533
-msgid "Publish"
-msgstr ""
-
-#: admin/pages/review.php:535
-msgid "Needs its staff summary first"
-msgstr ""
-
-#: admin/pages/review.php:537
-#: admin/pages/review.php:683
-msgid "Reject"
-msgstr ""
-
-#. translators: %d: number of items.
-#: admin/pages/review.php:545
-#, php-format
-msgid "Publish all %d items in this view?"
-msgstr ""
-
-#. translators: %d: number of items.
-#: admin/pages/review.php:545
-#, php-format
-msgid "Publish all %d in this view"
-msgstr ""
-
-#: admin/pages/review.php:581
-msgid "Nothing was chosen. Tick items first, or use a row's button."
-msgstr ""
-
-#. translators: %d: number of items.
-#: admin/pages/review.php:586
-#: admin/pages/review.php:608
-#: includes/rest/routes.php:494
-#: includes/rest/routes.php:522
-#: includes/review/review-queue.php:244
-#, php-format
-msgid "%d item published."
-msgid_plural "%d items published."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of items.
-#: admin/pages/review.php:589
-#: includes/rest/routes.php:496
-#, php-format
-msgid "%d item moved to Drafts."
-msgid_plural "%d items moved to Drafts."
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/pages/review.php:591
-msgid "Nothing changed: the items may have been handled already, or you may not edit them."
-msgstr ""
-
-#. translators: %d: number of items.
-#: admin/pages/review.php:604
-#: includes/rest/routes.php:513
-#, php-format
-msgid "The list changed: %d items wait now. Nothing was published; check the list and try again."
-msgstr ""
-
-#: admin/pages/review.php:618
-msgid "Details the enrichment worker found for Directory listings (phones, hours, website, logo and so on), for a person to approve. A claimed or verified listing is never changed."
-msgstr ""
-
-#: admin/pages/review.php:620
-msgid "This site has no Directory listings (the listing content type comes with DirectoryWeb), so the enrichment worker has nothing to propose and nothing can be applied here. Install and activate DirectoryWeb to use this screen."
-msgstr ""
-
-#: admin/pages/review.php:639
-msgid "No proposals have been stored yet. They appear after the Directory enrichment worker has run on this site."
-msgstr ""
-
-#. translators: 1: listings checked, 2: listings in all.
-#: admin/pages/review.php:642
-#, php-format
-msgid "%1$d of %2$d listings checked so far."
-msgstr ""
-
-#: admin/pages/review.php:665
-msgid "Search listings"
-msgstr ""
-
-#: admin/pages/review.php:668
-msgid "Nothing in this view."
-msgstr ""
-
-#: admin/pages/review.php:678
-msgid "Now"
-msgstr ""
-
-#: admin/pages/review.php:678
-msgid "Proposed"
-msgstr ""
-
-#: admin/pages/review.php:678
-#: includes/rest/routes.php:774
-msgid "Confidence"
-msgstr ""
-
-#: admin/pages/review.php:683
-msgid "Approve"
-msgstr ""
-
-#: admin/pages/review.php:685
-msgid "Undo"
-msgstr ""
-
-#: admin/pages/review.php:706
-msgid "Nothing was chosen."
-msgstr ""
-
-#: admin/pages/review.php:714
-msgid "Done."
-msgstr ""
-
-#: admin/pages/review.php:714
-msgid "Not changed: the value may have been handled already, or could not be applied (see its note)."
-msgstr ""
-
-#: admin/pages/main-page.php:107
-msgid "Dashboard"
-msgstr ""
-
-#: admin/pages/main-page.php:108
-#: admin/pages/main-page.php:142
-#: admin/pages/main-page.php:194
-msgid "To review"
-msgstr ""
-
-#: admin/pages/main-page.php:109
-#: admin/pages/main-page.php:144
-#: includes/rest/routes.php:1076
-msgid "Sources"
-msgstr ""
-
-#: admin/pages/main-page.php:111
-#: admin/pages/main-page.php:146
-#: includes/rest/rules.php:489
-#: includes/rest/routes.php:1078
-msgid "Rules"
-msgstr ""
-
-#: admin/pages/main-page.php:116
-msgid "Settings"
-msgstr ""
-
-#: admin/pages/main-page.php:143
-#: admin/pages/main-page.php:195
-msgid "Enrichment review"
-msgstr ""
-
-#: admin/pages/main-page.php:151
-msgid "SourceWeb settings"
-msgstr ""
-
-#: admin/pages/main-page.php:158
-msgid "SourceWeb screens"
-msgstr ""
-
-#: admin/pages/main-page.php:203
-msgid "To review views"
-msgstr ""
-
-#: admin/pages/main-page.php:234
-msgid "Save backfill date"
-msgstr ""
-
-#: admin/pages/main-page.php:243
-msgid "Save uninstall setting"
-msgstr ""
-
-#: admin/pages/main-page.php:256
-msgid "SourceWeb does not fetch feeds inside WordPress: external workers read your sources and push the items to this site."
-msgstr ""
-
-#: admin/pages/main-page.php:259
-msgid "Configured Sources"
-msgstr ""
-
-#: admin/pages/main-page.php:261
-msgid "Manage Sources"
-msgstr ""
-
-#: admin/pages/main-page.php:265
-msgid "Active Feeds"
-msgstr ""
-
-#: admin/pages/main-page.php:267
-msgid "View Rules"
-msgstr ""
-
-#: admin/pages/main-page.php:271
-msgid "To Review"
-msgstr ""
-
-#: admin/pages/main-page.php:273
-msgid "Review Queue"
-msgstr ""
-
-#: admin/pages/main-page.php:278
-msgid "Pictures"
-msgstr ""
-
-#: admin/pages/main-page.php:287
-msgid "Worker Status"
-msgstr ""
-
-#: admin/pages/main-page.php:288
-msgid "Last Run"
-msgstr ""
-
-#: admin/pages/main-page.php:292
-#: includes/integrations/search-data.php:249
-msgid "never"
-msgstr ""
-
-#. translators: %s: human time difference, e.g. 3 hours.
-#: includes/enhance/attribution.php:129
-msgid "Just now"
-msgstr ""
-
-#. translators: %s: human time difference, e.g. 3 hours.
-#: includes/enhance/attribution.php:129
-#, php-format
-msgid "%s ago"
-msgstr ""
-
-#: includes/keywords/keyword-results.php:28
-msgid "Results for every keyword: what it fetched over 30 days and what is published."
-msgstr ""
-
-#: includes/keywords/keyword-results.php:30
-msgid "The search columns show the impressions of the keyword and the impressions and clicks of its published pages. A dash means the provider has no figure."
-msgstr ""
-
-#: includes/more-from-kits.php:22
-msgid "A searchable directory of places and listings, with claims and review."
-msgstr ""
-
-#: includes/more-from-kits.php:23
-msgid "SEO on top of Rank Math: sitemaps, redirects, FAQ, internal links and checks."
-msgstr ""
-
-#: includes/more-from-kits.php:24
-msgid "Search and visitor insights from Google, in one place."
-msgstr ""
-
-#: includes/more-from-kits.php:25
-msgid "Mailboxes, sending and a team inbox inside WordPress."
-msgstr ""
-
-#: includes/more-from-kits.php:26
-msgid "Finds, checks and queues news and sources for review before anything is published."
-msgstr ""
-
-#: includes/more-from-kits.php:27
-msgid "A content and team calendar with reminders and a weekly digest."
-msgstr ""
-
-#: includes/more-from-kits.php:80
-#: includes/more-from-kits.php:179
-#: includes/more-from-kits.php:190
-#: includes/more-from-kits.php:203
-msgid "More from Kits"
-msgstr ""
-
-#: includes/more-from-kits.php:90
-msgid "Active on this site"
-msgstr ""
-
-#: includes/more-from-kits.php:91
-msgid "Installed, not active"
-msgstr ""
-
-#: includes/more-from-kits.php:92
-msgid "Not installed"
-msgstr ""
-
-#: includes/more-from-kits.php:101
-msgid "Activated."
-msgstr ""
-
-#: includes/more-from-kits.php:101
-msgid "That did not work. Nothing was changed."
-msgstr ""
-
-#: includes/more-from-kits.php:108
-msgid "The other Kits plugins. Each works on its own, and they work better together."
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:116
-#, php-format
-msgid "Open %s"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:116
-msgid "Open"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:122
-#, php-format
-msgid "Activate %s"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:122
-msgid "Activate"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:126
-#, php-format
-msgid "Get %s"
-msgstr ""
-
-#. translators: %s: plugin name.
-#: includes/more-from-kits.php:126
-msgid "Get it"
-msgstr ""
-
-#: includes/more-from-kits.php:139
-msgid "You are not allowed to do that."
-msgstr ""
-
-#: includes/more-from-kits.php:165
-msgid "Screens"
-msgstr ""
-
-#: includes/more-from-kits.php:175
-msgid "You are not allowed to access this page."
 msgstr ""
 
 #. translators: %d: number of keys.
@@ -1984,6 +3673,420 @@ msgstr ""
 msgid "Auto-approve rules saved."
 msgstr ""
 
+#: includes/rest/routes.php:38
+msgid "Sign in to use this."
+msgstr ""
+
+#: includes/rest/routes.php:49
+msgid "The page has expired. Reload it and try again."
+msgstr ""
+
+#: includes/rest/routes.php:52
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/rest/routes.php:233
+msgid "Waiting for review"
+msgstr ""
+
+#. translators: 1: date, 2: type with the most items.
+#: includes/rest/routes.php:238
+#, php-format
+msgid "Oldest since %1$s; most are %2$s"
+msgstr ""
+
+#: includes/rest/routes.php:239
+msgid "Nothing is waiting"
+msgstr ""
+
+#: includes/rest/routes.php:248
+msgid "Enrichment queue"
+msgstr ""
+
+#. translators: 1: listings, 2: values applied, 3: of them automatically.
+#: includes/rest/routes.php:252
+#, php-format
+msgid "Proposals for %1$s listings; %2$s applied in 7 days (%3$s automatically)"
+msgstr ""
+
+#: includes/rest/routes.php:260
+#: includes/rest/routes.php:384
+msgid "No report yet"
+msgstr ""
+
+#: includes/rest/routes.php:261
+msgid "The workers have not reported a run"
+msgstr ""
+
+#: includes/rest/routes.php:263
+msgid "On time"
+msgstr ""
+
+#. translators: 1: date and time, 2: new items, 3: published, 4: sources failed.
+#: includes/rest/routes.php:265
+#, php-format
+msgid "Last run %1$s: %2$s new, %3$s published, %4$s sources failed"
+msgstr ""
+
+#: includes/rest/routes.php:281
+msgid "Refused today"
+msgstr ""
+
+#. translators: %s: number of items.
+#: includes/rest/routes.php:285
+#, php-format
+msgid "%s in the Rejected log; never created"
+msgstr ""
+
+#: includes/rest/routes.php:294
+msgid "Sources allowed"
+msgstr ""
+
+#. translators: 1: neutral, 2: blocked, 3: feeds.
+#: includes/rest/routes.php:298
+#, php-format
+msgid "%1$s neutral, %2$s blocked; %3$s feeds"
+msgstr ""
+
+#. translators: 1: neutral, 2: blocked, 3: feeds.
+#: includes/rest/routes.php:298
+#: includes/rest/routes.php:1010
+msgid "Workers use these lists"
+msgstr ""
+
+#. translators: 1: neutral, 2: blocked, 3: feeds.
+#: includes/rest/routes.php:298
+msgid "Workers use sources.yaml"
+msgstr ""
+
+#. translators: %s: number of workflows.
+#: includes/rest/routes.php:314
+#, php-format
+msgid "0 of %s reporting"
+msgstr ""
+
+#: includes/rest/routes.php:315
+msgid "Waiting for the first report"
+msgstr ""
+
+#. translators: 1: on time, 2: workflows that have reported.
+#: includes/rest/routes.php:319
+#, php-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#. translators: 1: workflows that have reported, 2: all workflows.
+#: includes/rest/routes.php:323
+#, php-format
+msgid "%1$s of %2$s have reported; every one that reports is on time"
+msgstr ""
+
+#: includes/rest/routes.php:328
+msgid "Workers on time"
+msgstr ""
+
+#: includes/rest/routes.php:340
+msgid "AI keys that work"
+msgstr ""
+
+#: includes/rest/routes.php:343
+msgid "No keys saved on the AI models screen yet"
+msgstr ""
+
+#. translators: 1: waiting, 2: refused.
+#: includes/rest/routes.php:345
+#, php-format
+msgid "%1$s waiting or not checked, %2$s refused or out of credit"
+msgstr ""
+
+#: includes/rest/routes.php:354
+msgid "Google Maps spend"
+msgstr ""
+
+#: includes/rest/routes.php:357
+msgid "No key set: the live block is hidden"
+msgstr ""
+
+#. translators: 1: monthly cap, 2: the worker's spend.
+#: includes/rest/routes.php:359
+#, php-format
+msgid "This month, of a $%1$s cap; the worker spent $%2$s"
+msgstr ""
+
+#. translators: %s: the workflow it runs after.
+#: includes/rest/routes.php:387
+#, php-format
+msgid "After \"%s\""
+msgstr ""
+
+#. translators: %s: the workflow it runs after.
+#: includes/rest/routes.php:387
+msgid "By hand"
+msgstr ""
+
+#: includes/rest/routes.php:395
+msgid "Items the relevance check refused (never created), with the reason."
+msgstr ""
+
+#: includes/rest/routes.php:396
+msgid "Requests the workers made through this site (the last 200)."
+msgstr ""
+
+#: includes/rest/routes.php:397
+msgid "Who changed what on these screens and when."
+msgstr ""
+
+#: includes/rest/routes.php:419
+msgid "The sourcing restructure phases (--phase=n), with --dry-run."
+msgstr ""
+
+#: includes/rest/routes.php:420
+msgid "Domain Rating values for the Sources list."
+msgstr ""
+
+#: includes/rest/routes.php:421
+msgid "Apply corrected News or Press titles from a CSV file."
+msgstr ""
+
+#: includes/rest/routes.php:422
+msgid "The workers check, every 15 minutes from the server cron."
+msgstr ""
+
+#: includes/rest/routes.php:454
+msgid "(no title)"
+msgstr ""
+
+#. translators: %d: number of pictures.
+#: includes/rest/routes.php:545
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rest/routes.php:772
+msgid "All sources"
+msgstr ""
+
+#: includes/rest/routes.php:778
+msgid "High"
+msgstr ""
+
+#: includes/rest/routes.php:779
+msgid "Medium"
+msgstr ""
+
+#: includes/rest/routes.php:780
+msgid "Low"
+msgstr ""
+
+#: includes/rest/routes.php:782
+msgid "Any confidence"
+msgstr ""
+
+#: includes/rest/routes.php:785
+msgid "All fields"
+msgstr ""
+
+#: includes/rest/routes.php:788
+msgid "Flag"
+msgstr ""
+
+#: includes/rest/routes.php:791
+msgid "Invite to claim"
+msgstr ""
+
+#: includes/rest/routes.php:792
+msgid "Reported closed"
+msgstr ""
+
+#: includes/rest/routes.php:793
+msgid "Possible duplicate"
+msgstr ""
+
+#: includes/rest/routes.php:794
+msgid "Identity unresolved"
+msgstr ""
+
+#: includes/rest/routes.php:796
+msgid "Any flag"
+msgstr ""
+
+#: includes/rest/routes.php:838
+msgid "No proposals are stored yet."
+msgstr ""
+
+#. translators: %d: number of values.
+#: includes/rest/routes.php:872
+#, php-format
+msgid "%d updated."
+msgid_plural "%d updated."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rest/routes.php:916
+msgid "Workers (GitHub Actions)"
+msgstr ""
+
+#: includes/rest/routes.php:917
+msgid "Run now token set"
+msgstr ""
+
+#: includes/rest/routes.php:917
+msgid "Run now token not set"
+msgstr ""
+
+#. translators: 1: workflows, 2: late or failed.
+#: includes/rest/routes.php:920
+#, php-format
+msgid "%1$d workflows; %2$d late or failed. The token is kept in wp-config.php."
+msgstr ""
+
+#: includes/rest/routes.php:932
+msgid "Google Maps (Places)"
+msgstr ""
+
+#: includes/rest/routes.php:933
+msgid "Key set"
+msgstr ""
+
+#: includes/rest/routes.php:933
+msgid "Key not set"
+msgstr ""
+
+#. translators: 1: spent live this month, 2: monthly cap, 3: the worker's spend.
+#: includes/rest/routes.php:936
+#, php-format
+msgid "This month: $%1$s live of a $%2$d cap; the worker spent $%3$s."
+msgstr ""
+
+#: includes/rest/routes.php:955
+msgid "Used by the enrichment worker from its next run."
+msgstr ""
+
+#: includes/rest/routes.php:961
+msgid "AI providers"
+msgstr ""
+
+#. translators: %d: keys that work.
+#: includes/rest/routes.php:963
+#, php-format
+msgid "%d key works"
+msgid_plural "%d keys work"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: keys that work.
+#: includes/rest/routes.php:963
+msgid "No keys"
+msgstr ""
+
+#: includes/rest/routes.php:965
+msgid "Free models only. Keys are set on the AI models screen."
+msgstr ""
+
+#: includes/rest/routes.php:982
+msgid "Relay"
+msgstr ""
+
+#. translators: %d: hosts.
+#: includes/rest/routes.php:984
+#, php-format
+msgid "%d host allowed"
+msgid_plural "%d hosts allowed"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: requests logged.
+#: includes/rest/routes.php:987
+#, php-format
+msgid "For publishers that refuse GitHub; %d requests in the log."
+msgstr ""
+
+#: includes/rest/routes.php:1005
+msgid "What the workers read at the start of every run."
+msgstr ""
+
+#: includes/rest/routes.php:1011
+msgid "Off: the workers use sources.yaml in the workers repository. On: they read the lists on these screens, and Sources sync copies them into sources.yaml."
+msgstr ""
+
+#: includes/rest/routes.php:1019
+msgid "Directory enrichment"
+msgstr ""
+
+#: includes/rest/routes.php:1020
+msgid "The live Google block on listing pages. Each source is switched on or off on its row under Connected services."
+msgstr ""
+
+#: includes/rest/routes.php:1025
+msgid "Live block: monthly cap (USD)"
+msgstr ""
+
+#: includes/rest/routes.php:1026
+msgid "The live Google rating and hours stop for the month when this is spent. The worker has its own cap on GitHub."
+msgstr ""
+
+#: includes/rest/routes.php:1036
+msgid "AI text tasks"
+msgstr ""
+
+#: includes/rest/routes.php:1037
+msgid "SourceWeb's text tasks inside WordPress use the AI connection set up under Settings > Connectors. Keys are kept there, not here."
+msgstr ""
+
+#: includes/rest/routes.php:1042
+msgid "Model preference"
+msgstr ""
+
+#: includes/rest/routes.php:1043
+msgid "Optional. A model name to ask for first; the AI client may use another. Empty: it chooses."
+msgstr ""
+
+#: includes/rest/routes.php:1053
+msgid "Social posts"
+msgstr ""
+
+#: includes/rest/routes.php:1054
+msgid "Other people’s public posts about a campaign or an item. Every one waits in To review; nothing is published on its own. The block on pages needs the owner’s yes to its design first."
+msgstr ""
+
+#: includes/rest/routes.php:1059
+msgid "Social posts type"
+msgstr ""
+
+#: includes/rest/routes.php:1060
+msgid "The Social posts list, its intake and the hashtag box on each campaign. Off: hidden; saved records are kept."
+msgstr ""
+
+#: includes/rest/routes.php:1066
+msgid "Show on pages"
+msgstr ""
+
+#: includes/rest/routes.php:1067
+msgid "Approved social posts on the pages they are linked to. Needs the type on."
+msgstr ""
+
+#: includes/rest/routes.php:1122
+msgid "No such group."
+msgstr ""
+
+#: includes/rest/routes.php:1127
+msgid "This section has no reset."
+msgstr ""
+
+#: includes/rest/routes.php:1164
+msgid "Defaults restored."
+msgstr ""
+
+#: includes/rest/routes.php:1193
+msgid "Key saved."
+msgstr ""
+
+#: includes/rest/routes.php:1193
+msgid "Nothing changed: the saved key is kept."
+msgstr ""
+
 #: includes/rest/rules.php:16
 msgid "Rules is not set up yet (the phase 3 migration)."
 msgstr ""
@@ -1994,6 +4097,10 @@ msgstr ""
 
 #: includes/rest/rules.php:47
 msgid "Library items"
+msgstr ""
+
+#: includes/rest/rules.php:48
+msgid "Research"
 msgstr ""
 
 #: includes/rest/rules.php:49
@@ -2216,420 +4323,6 @@ msgid_plural "%d keys were left ticked: each is for this worker only, and a key 
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/rest/routes.php:38
-msgid "Sign in to use this."
-msgstr ""
-
-#: includes/rest/routes.php:49
-msgid "The page has expired. Reload it and try again."
-msgstr ""
-
-#: includes/rest/routes.php:52
-msgid "You are not allowed to do this."
-msgstr ""
-
-#: includes/rest/routes.php:233
-msgid "Waiting for review"
-msgstr ""
-
-#. translators: 1: date, 2: type with the most items.
-#: includes/rest/routes.php:238
-#, php-format
-msgid "Oldest since %1$s; most are %2$s"
-msgstr ""
-
-#: includes/rest/routes.php:239
-msgid "Nothing is waiting"
-msgstr ""
-
-#: includes/rest/routes.php:248
-msgid "Enrichment queue"
-msgstr ""
-
-#. translators: 1: listings, 2: values applied, 3: of them automatically.
-#: includes/rest/routes.php:252
-#, php-format
-msgid "Proposals for %1$s listings; %2$s applied in 7 days (%3$s automatically)"
-msgstr ""
-
-#: includes/rest/routes.php:260
-#: includes/rest/routes.php:384
-msgid "No report yet"
-msgstr ""
-
-#: includes/rest/routes.php:261
-msgid "The workers have not reported a run"
-msgstr ""
-
-#: includes/rest/routes.php:263
-msgid "On time"
-msgstr ""
-
-#: includes/rest/routes.php:263
-msgid "Late"
-msgstr ""
-
-#. translators: 1: date and time, 2: new items, 3: published, 4: sources failed.
-#: includes/rest/routes.php:265
-#, php-format
-msgid "Last run %1$s: %2$s new, %3$s published, %4$s sources failed"
-msgstr ""
-
-#: includes/rest/routes.php:281
-msgid "Refused today"
-msgstr ""
-
-#. translators: %s: number of items.
-#: includes/rest/routes.php:285
-#, php-format
-msgid "%s in the Rejected log; never created"
-msgstr ""
-
-#: includes/rest/routes.php:294
-msgid "Sources allowed"
-msgstr ""
-
-#. translators: 1: neutral, 2: blocked, 3: feeds.
-#: includes/rest/routes.php:298
-#, php-format
-msgid "%1$s neutral, %2$s blocked; %3$s feeds"
-msgstr ""
-
-#. translators: 1: neutral, 2: blocked, 3: feeds.
-#: includes/rest/routes.php:298
-#: includes/rest/routes.php:1010
-msgid "Workers use these lists"
-msgstr ""
-
-#. translators: 1: neutral, 2: blocked, 3: feeds.
-#: includes/rest/routes.php:298
-msgid "Workers use sources.yaml"
-msgstr ""
-
-#. translators: %s: number of workflows.
-#: includes/rest/routes.php:314
-#, php-format
-msgid "0 of %s reporting"
-msgstr ""
-
-#: includes/rest/routes.php:315
-msgid "Waiting for the first report"
-msgstr ""
-
-#. translators: 1: on time, 2: workflows that have reported.
-#: includes/rest/routes.php:319
-#, php-format
-msgid "%1$s of %2$s"
-msgstr ""
-
-#. translators: 1: workflows that have reported, 2: all workflows.
-#: includes/rest/routes.php:323
-#, php-format
-msgid "%1$s of %2$s have reported; every one that reports is on time"
-msgstr ""
-
-#: includes/rest/routes.php:328
-msgid "Workers on time"
-msgstr ""
-
-#: includes/rest/routes.php:340
-msgid "AI keys that work"
-msgstr ""
-
-#: includes/rest/routes.php:343
-msgid "No keys saved on the AI models screen yet"
-msgstr ""
-
-#. translators: 1: waiting, 2: refused.
-#: includes/rest/routes.php:345
-#, php-format
-msgid "%1$s waiting or not checked, %2$s refused or out of credit"
-msgstr ""
-
-#: includes/rest/routes.php:354
-msgid "Google Maps spend"
-msgstr ""
-
-#: includes/rest/routes.php:357
-msgid "No key set: the live block is hidden"
-msgstr ""
-
-#. translators: 1: monthly cap, 2: the worker's spend.
-#: includes/rest/routes.php:359
-#, php-format
-msgid "This month, of a $%1$s cap; the worker spent $%2$s"
-msgstr ""
-
-#. translators: %s: the workflow it runs after.
-#: includes/rest/routes.php:387
-#, php-format
-msgid "After \"%s\""
-msgstr ""
-
-#. translators: %s: the workflow it runs after.
-#: includes/rest/routes.php:387
-msgid "By hand"
-msgstr ""
-
-#: includes/rest/routes.php:395
-msgid "Items the relevance check refused (never created), with the reason."
-msgstr ""
-
-#: includes/rest/routes.php:396
-msgid "Requests the workers made through this site (the last 200)."
-msgstr ""
-
-#: includes/rest/routes.php:397
-msgid "Who changed what on these screens and when."
-msgstr ""
-
-#: includes/rest/routes.php:419
-msgid "The sourcing restructure phases (--phase=n), with --dry-run."
-msgstr ""
-
-#: includes/rest/routes.php:420
-msgid "Domain Rating values for the Sources list."
-msgstr ""
-
-#: includes/rest/routes.php:421
-msgid "Apply corrected News or Press titles from a CSV file."
-msgstr ""
-
-#: includes/rest/routes.php:422
-msgid "The workers check, every 15 minutes from the server cron."
-msgstr ""
-
-#: includes/rest/routes.php:454
-msgid "(no title)"
-msgstr ""
-
-#. translators: %d: number of pictures.
-#: includes/rest/routes.php:545
-#, php-format
-msgid "%d picture"
-msgid_plural "%d pictures"
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/rest/routes.php:777
-msgid "High"
-msgstr ""
-
-#: includes/rest/routes.php:778
-msgid "Medium"
-msgstr ""
-
-#: includes/rest/routes.php:779
-msgid "Low"
-msgstr ""
-
-#: includes/rest/routes.php:781
-msgid "Any confidence"
-msgstr ""
-
-#: includes/rest/routes.php:784
-msgid "All fields"
-msgstr ""
-
-#: includes/rest/routes.php:787
-msgid "Flag"
-msgstr ""
-
-#: includes/rest/routes.php:790
-msgid "Invite to claim"
-msgstr ""
-
-#: includes/rest/routes.php:791
-msgid "Reported closed"
-msgstr ""
-
-#: includes/rest/routes.php:792
-msgid "Possible duplicate"
-msgstr ""
-
-#: includes/rest/routes.php:793
-msgid "Identity unresolved"
-msgstr ""
-
-#: includes/rest/routes.php:795
-msgid "Any flag"
-msgstr ""
-
-#: includes/rest/routes.php:838
-msgid "No proposals are stored yet."
-msgstr ""
-
-#. translators: %d: number of values.
-#: includes/rest/routes.php:872
-#, php-format
-msgid "%d updated."
-msgid_plural "%d updated."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/rest/routes.php:916
-msgid "Workers (GitHub Actions)"
-msgstr ""
-
-#: includes/rest/routes.php:917
-msgid "Run now token set"
-msgstr ""
-
-#: includes/rest/routes.php:917
-msgid "Run now token not set"
-msgstr ""
-
-#. translators: 1: workflows, 2: late or failed.
-#: includes/rest/routes.php:920
-#, php-format
-msgid "%1$d workflows; %2$d late or failed. The token is kept in wp-config.php."
-msgstr ""
-
-#: includes/rest/routes.php:932
-msgid "Google Maps (Places)"
-msgstr ""
-
-#: includes/rest/routes.php:933
-msgid "Key set"
-msgstr ""
-
-#: includes/rest/routes.php:933
-msgid "Key not set"
-msgstr ""
-
-#. translators: 1: spent live this month, 2: monthly cap, 3: the worker's spend.
-#: includes/rest/routes.php:936
-#, php-format
-msgid "This month: $%1$s live of a $%2$d cap; the worker spent $%3$s."
-msgstr ""
-
-#: includes/rest/routes.php:955
-msgid "Used by the enrichment worker from its next run."
-msgstr ""
-
-#: includes/rest/routes.php:961
-msgid "AI providers"
-msgstr ""
-
-#. translators: %d: keys that work.
-#: includes/rest/routes.php:963
-#, php-format
-msgid "%d key works"
-msgid_plural "%d keys work"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: keys that work.
-#: includes/rest/routes.php:963
-msgid "No keys"
-msgstr ""
-
-#: includes/rest/routes.php:965
-msgid "Free models only. Keys are set on the AI models screen."
-msgstr ""
-
-#: includes/rest/routes.php:982
-msgid "Relay"
-msgstr ""
-
-#. translators: %d: hosts.
-#: includes/rest/routes.php:984
-#, php-format
-msgid "%d host allowed"
-msgid_plural "%d hosts allowed"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: requests logged.
-#: includes/rest/routes.php:987
-#, php-format
-msgid "For publishers that refuse GitHub; %d requests in the log."
-msgstr ""
-
-#: includes/rest/routes.php:1005
-msgid "What the workers read at the start of every run."
-msgstr ""
-
-#: includes/rest/routes.php:1011
-msgid "Off: the workers use sources.yaml in the workers repository. On: they read the lists on these screens, and Sources sync copies them into sources.yaml."
-msgstr ""
-
-#: includes/rest/routes.php:1019
-msgid "Directory enrichment"
-msgstr ""
-
-#: includes/rest/routes.php:1020
-msgid "The live Google block on listing pages. Each source is switched on or off on its row under Connected services."
-msgstr ""
-
-#: includes/rest/routes.php:1025
-msgid "Live block: monthly cap (USD)"
-msgstr ""
-
-#: includes/rest/routes.php:1026
-msgid "The live Google rating and hours stop for the month when this is spent. The worker has its own cap on GitHub."
-msgstr ""
-
-#: includes/rest/routes.php:1036
-msgid "AI text tasks"
-msgstr ""
-
-#: includes/rest/routes.php:1037
-msgid "SourceWeb's text tasks inside WordPress use the AI connection set up under Settings > Connectors. Keys are kept there, not here."
-msgstr ""
-
-#: includes/rest/routes.php:1042
-msgid "Model preference"
-msgstr ""
-
-#: includes/rest/routes.php:1043
-msgid "Optional. A model name to ask for first; the AI client may use another. Empty: it chooses."
-msgstr ""
-
-#: includes/rest/routes.php:1053
-msgid "Social posts"
-msgstr ""
-
-#: includes/rest/routes.php:1054
-msgid "Other people’s public posts about a campaign or an item. Every one waits in To review; nothing is published on its own. The block on pages needs the owner’s yes to its design first."
-msgstr ""
-
-#: includes/rest/routes.php:1059
-msgid "Social posts type"
-msgstr ""
-
-#: includes/rest/routes.php:1060
-msgid "The Social posts list, its intake and the hashtag box on each campaign. Off: hidden; saved records are kept."
-msgstr ""
-
-#: includes/rest/routes.php:1066
-msgid "Show on pages"
-msgstr ""
-
-#: includes/rest/routes.php:1067
-msgid "Approved social posts on the pages they are linked to. Needs the type on."
-msgstr ""
-
-#: includes/rest/routes.php:1122
-msgid "No such group."
-msgstr ""
-
-#: includes/rest/routes.php:1127
-msgid "This section has no reset."
-msgstr ""
-
-#: includes/rest/routes.php:1164
-msgid "Defaults restored."
-msgstr ""
-
-#: includes/rest/routes.php:1193
-msgid "Key saved."
-msgstr ""
-
-#: includes/rest/routes.php:1193
-msgid "Nothing changed: the saved key is kept."
-msgstr ""
-
 #: includes/rules/autoresolve.php:219
 msgid "Choose a field, a condition that fits it, and what to do."
 msgstr ""
@@ -2703,91 +4396,8 @@ msgstr ""
 msgid "Value deleted."
 msgstr ""
 
-#: includes/integrations/search-data.php:145
-msgid "Manual import"
-msgstr ""
-
-#: includes/integrations/search-data.php:181
-msgid "The file is larger than 1 MB."
-msgstr ""
-
-#: includes/integrations/search-data.php:195
-msgid "The file could not be read."
-msgstr ""
-
-#. translators: %s: why the import was refused.
-#: includes/integrations/search-data.php:216
-#, php-format
-msgid "Nothing was imported. %s"
-msgstr ""
-
-#. translators: %s: number of rows imported.
-#: includes/integrations/search-data.php:223
-#, php-format
-msgid "Imported %s row."
-msgid_plural "Imported %s rows."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/integrations/search-data.php:233
-msgid "The manual search data was cleared."
-msgstr ""
-
-#. translators: %s: provider names, comma separated.
-#: includes/integrations/search-data.php:240
-#, php-format
-msgid "Search data: provided by %s."
-msgstr ""
-
-#. translators: %s: provider names, comma separated.
-#: includes/integrations/search-data.php:240
-msgid "Search data: none connected."
-msgstr ""
-
-#: includes/integrations/search-data.php:255
-msgid "Search data (optional)"
-msgstr ""
-
-#: includes/integrations/search-data.php:257
-msgid "With search data, Sources shows a Search value column, and the keyword results and the Keywords list show impressions. Any plugin can provide it; you can also paste a CSV below. A plugin that provides live data wins over pasted rows."
-msgstr ""
-
-#: includes/integrations/search-data.php:259
-msgid "Page figures"
-msgstr ""
-
-#: includes/integrations/search-data.php:260
-msgid "Keyword figures"
-msgstr ""
-
-#. translators: 1: number of rows, 2: date.
-#: includes/integrations/search-data.php:266
-#, php-format
-msgid "%1$s row stored. Last updated: %2$s."
-msgid_plural "%1$s rows stored. Last updated: %2$s."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: header row, 2: an example row.
-#: includes/integrations/search-data.php:271
-#, php-format
-msgid "First row: %1$s. Then one row each, for example %2$s. Window is 28d or 3m. Up to 5,000 rows and 1 MB. Importing replaces what was stored for these figures."
-msgstr ""
-
-#: includes/integrations/search-data.php:272
-msgid "Paste CSV"
-msgstr ""
-
-#: includes/integrations/search-data.php:273
-msgid "Or upload a .csv file"
-msgstr ""
-
-#: includes/integrations/search-data.php:274
-msgid "Import"
-msgstr ""
-
-#: includes/integrations/search-data.php:279
-msgid "Clear manual search data"
+#: includes/sources/sourcing-lists.php:125
+msgid "What this feed's items are and where they land. Change the list under Sources, Types."
 msgstr ""
 
 #: includes/workers/workers.php:386

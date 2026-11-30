@@ -30,6 +30,7 @@ function rankweb_ui_wanted(): string {
 		'rankweb-redirects' => 'redirects',
 		'rankweb-transport' => 'transport',
 		'rankweb-webp'      => 'webp',
+		'rankweb-skills'    => 'skills',
 	)[ $page ] ?? '';
 }
 
@@ -72,6 +73,7 @@ function rankweb_ui_url( string $screen ): string {
 		'settings' => 'rankweb-settings',
 		'insights' => 'rankweb-insights',
 		'modules'  => 'rankweb-modules',
+		'skills'   => 'rankweb-skills',
 	)[ $screen ] ?? RANKWEB_SEO_MENU;
 	return add_query_arg( 'page', $page, admin_url( 'admin.php' ) );
 }

@@ -76,6 +76,11 @@ function rankweb_seo_insights_page() {
 	rankweb_ui_page( 'insights' );
 }
 
+/** RankWeb → Skills: what RankWeb does, and the same list as a SKILL.md file. */
+function rankweb_seo_skills_page() {
+	rankweb_ui_page( 'skills' );
+}
+
 /** RankWeb → Modules: the module switches, the modules table, where things are. */
 function rankweb_seo_modules_page() {
 	rankweb_ui_page( 'modules' );

@@ -16,6 +16,8 @@ require_once __DIR__ . '/../assets.php'; // the admin styles and scripts
 
 require_once __DIR__ . '/../dashboard/widget-cards.php'; // the stat cards and bar chart
 
+require_once __DIR__ . '/skills-page.php'; // the Skills tab
+
 /** The address of a RankWeb screen. */
 function rankweb_native_url( string $page, array $args = array() ): string {
 	return add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
@@ -104,6 +106,9 @@ function rankweb_native_screen( string $screen, string $title ): void {
 					break;
 				case 'insights':
 					rankweb_native_insights();
+					break;
+				case 'skills':
+					rankweb_skills_render();
 					break;
 				default:
 					rankweb_native_overview();

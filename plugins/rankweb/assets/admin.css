@@ -568,3 +568,11 @@ body.pw-ui .rankweb-more { max-width: var(--rankweb-w-page); margin: 0 0 var(--r
 /* "Open the list behind each number": a button that shows the row of list buttons. */
 body.pw-ui .rankweb-more .rankweb-btn-group { margin-top: var(--rankweb-gap); }
 body.pw-ui .rankweb-more .rankweb-btn-group[hidden] { display: none; }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .rankweb-skill { margin: 0 0 var(--rankweb-gap); padding: var(--rankweb-gap) var(--rankweb-space-4); }
+body.pw-ui .rankweb-skill h3 { margin: 0 0 var(--rankweb-gap-tight); font: var(--rankweb-text-subheading); }
+body.pw-ui .rankweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--rankweb-gap-tight) var(--rankweb-gap); margin: 0; }
+body.pw-ui .rankweb-skill__facts dt { color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); padding-top: var(--rankweb-space-half); }
+body.pw-ui .rankweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .rankweb-skill__facts { grid-template-columns: 1fr; } }
