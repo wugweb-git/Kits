@@ -154,7 +154,22 @@ function insightweb_domain_of( string $in ): string {
 function insightweb_icon_domain( string $id ): string {
 	$id = insightweb_service_canon( $id );
 	if ( 0 === strpos( $id, 'custom-' ) && function_exists( 'insightweb_custom_all' ) ) {
-		return (string) ( insightweb_custom_all()[ substr( $id, 7 ) ]['domain'] ?? '' );
+		$def  = (array) ( insightweb_custom_all()[ substr( $id, 7 ) ] ?? array() );
+		$site = array( // a driver's own site, when no website was given
+			'treg'        => 'treg.to',
+			'cloro'       => 'cloro.dev',
+			'openserp'    => 'openserp.org',
+			'scrapingdog' => 'scrapingdog.com',
+			'openrush'    => 'openrush.com',
+			'openseo'     => 'openseo.so',
+		);
+		foreach ( array( $def['domain'] ?? '', $site[ (string) ( $def['kind'] ?? '' ) ] ?? '', $def['test_url'] ?? '' ) as $cand ) {
+			$d = insightweb_domain_of( (string) $cand );
+			if ( '' !== $d ) {
+				return $d;
+			}
+		}
+		return '';
 	}
 	$domain = insightweb_domain_of( insightweb_logo_services()[ $id ][1] ?? '' );
 	return '' !== $domain ? $domain : insightweb_domain_of( insightweb_bot_brand_domains()[ $id ] ?? '' );
