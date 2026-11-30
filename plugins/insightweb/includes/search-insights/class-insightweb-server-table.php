@@ -56,14 +56,14 @@ class InsightWeb_SI_Server_Table extends WP_List_Table {
 
 	/** Rows for this page. */
 	public function prepare_items() {
-		$per = 30;
+		$per = $this->get_items_per_page( 'insightweb_server_per_page', 30 );
 		$all = array();
 		foreach ( $this->days as $ymd => $d ) {
 			$all[] = array( 'ymd' => (string) $ymd ) + (array) $d;
 		}
 		$page                  = $this->get_pagenum();
 		$this->items           = array_slice( $all, ( $page - 1 ) * $per, $per );
-		$this->_column_headers = array( $this->get_columns(), array(), array() );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), array() );
 		$this->set_pagination_args(
 			array(
 				'total_items' => count( $all ),

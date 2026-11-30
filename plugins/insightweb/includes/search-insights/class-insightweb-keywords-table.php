@@ -222,7 +222,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( 'top' !== $which ) {
 			return;
 		}
-		echo '<div class="alignleft actions">';
+		insightweb_filters_open( array( 'role', 'topic', 'page_type', 'focus_health', 'owner_flag' ) );
 		$this->dropdown( 'role', __( 'All roles', 'insightweb' ), array_map( 'strval', insightweb_si_roles() ) );
 		global $wpdb;
 		$topics = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -240,7 +240,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( insightweb_si_ready() ) {
 			$this->dropdown(
 				'focus_health',
-				__( 'All focus-keyphrase health', 'insightweb' ),
+				__( 'All focus health', 'insightweb' ),
 				array(
 					'poor-rank' => __( 'Focus keyphrase, poor rank', 'insightweb' ),
 					'should-be' => __( 'Should be a focus keyphrase', 'insightweb' ),
@@ -248,14 +248,13 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			);
 			$this->dropdown(
 				'owner_flag',
-				__( 'All page ownership', 'insightweb' ),
+				__( 'All ownership', 'insightweb' ),
 				array(
 					'no-owner' => __( 'No canonical owner', 'insightweb' ),
 				)
 			);
 		}
-		echo insightweb_submit( __( 'Filter', 'insightweb' ), 'filter', '', 'filter_action' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo '</div>';
+		insightweb_filters_close();
 	}
 
 	/**
@@ -393,7 +392,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			array_unshift( $this->items, $agg );
 		}
 		$total                += $shift;
-		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'label' );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), 'label' ); // Screen Options → Columns.
 		$this->set_pagination_args(
 			array(
 				'total_items' => $total,
@@ -563,7 +562,17 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( ! empty( $item->aggregate ) || ! isset( $item->iw_score ) || null === $item->iw_score ) {
 			return '–';
 		}
-		return esc_html( number_format_i18n( (int) $item->iw_score ) );
+		$score = max( 0, min( 100, (int) $item->iw_score ) );
+		$floor = insightweb_si_score_floor();
+		$band  = $score >= $floor ? 'hi' : ( $score >= (int) round( $floor / 2 ) ? 'mid' : 'lo' );
+		$names = array(
+			'hi'  => __( 'Worth acting on', 'insightweb' ),
+			'mid' => __( 'Some potential', 'insightweb' ),
+			'lo'  => __( 'Low', 'insightweb' ),
+		);
+		/* translators: 1: score 0-100, 2: what that band means, 3: the score at which a keyword is worth acting on. */
+		$title = sprintf( __( 'Score %1$d of 100: %2$s (worth acting on from %3$d).', 'insightweb' ), $score, $names[ $band ], $floor );
+		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '"><strong>' . esc_html( number_format_i18n( $score ) ) . '</strong><span class="insightweb-score__bar" aria-hidden="true"><span style="width:' . (int) $score . '%"></span></span></span>';
 	}
 
 	/**
@@ -652,3 +661,4 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		return '';
 	}
 }
+

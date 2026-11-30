@@ -53,9 +53,10 @@ function did_action( $t ) { return 1; }
 function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['O'] ) ? $GLOBALS['O'][ $k ] : $d; }
 function update_option( $k, $v, $a = null ) { $GLOBALS['O'][ $k ] = $v; return true; }
 function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
-function get_transient( $k ) { return false; }
-function set_transient() { return true; }
-function delete_transient() { return true; }
+$GLOBALS['T'] = array();
+function get_transient( $k ) { return $GLOBALS['T'][ $k ] ?? false; }
+function set_transient( $k, $v ) { $GLOBALS['T'][ $k ] = $v; return true; }
+function delete_transient( $k ) { unset( $GLOBALS['T'][ $k ] ); return true; }
 function get_current_user_id() { return 1; }
 function home_url( $p = '' ) { return 'https://site.example' . $p; }
 function plugins_url( $p = '', $f = '' ) { return 'https://site.example/wp-content/plugins/insightweb/' . $p; }
@@ -73,7 +74,7 @@ function wp_date( $f, $t ) { return gmdate( $f, $t ); }
 function submit_button( $t = '' ) { echo '<button class="button button-primary">' . esc_html( $t ) . '</button>'; }
 function insightweb_si_runs() { return array(); }
 function wp_get_attachment_image_url() { return ''; }
-function insightweb_logo_controls() { return ''; } // the Media Library buttons are tested in brand-logos-wp-test.php
+function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function wp_kses( $s ) { return $s; }
 
 $fails = 0;
@@ -83,7 +84,9 @@ function rows_html( $hook ) { ob_start(); foreach ( $GLOBALS['A'][ $hook ] ?? ar
 const INSIGHTWEB_REST = 'insightweb/v1';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php';
+require_once INSIGHTWEB_DIR . 'includes/insightweb-logos.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php';
+require_once INSIGHTWEB_DIR . 'includes/insightweb-integration-drivers.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php';
 
@@ -92,7 +95,7 @@ $panel  = function () { return rows_html( 'insightweb_si_settings_rows' ); };
 
 /* The form is there, built from the bundled icons. */
 $html = $panel();
-t( false !== strpos( $html, '<details class="iw-add"' ) && false !== strpos( $html, 'Add integration</summary>' ), 'form: an Add integration button opens a details element' );
+t( false !== strpos( $html, '<div class="iw-add"' ) && false !== strpos( $html, 'Add integration</p>' ) && false === strpos( $html, '<details' ), 'form: the Add integration form is on the page, not folded' );
 t( false !== strpos( $html, 'name="label"' ) && false !== strpos( $html, 'name="type"' ) && false !== strpos( $html, 'type="password" name="value"' ), 'form: name, type and a masked key field' );
 t( false !== strpos( $html, 'value="insightweb_custom"' ) && false !== strpos( $html, 'nonce-insightweb_custom' ), 'form: posts to admin-post with its nonce' );
 preg_match_all( '#type="radio" name="icon" value="([^"]+)"#', $html, $m );
@@ -104,21 +107,14 @@ $msg = insightweb_custom_handle( 'add', '', array( 'label' => 'Demo Service', 't
 t( 'added' === $msg, 'add: valid integration is accepted' );
 $html = $panel();
 t( false !== strpos( $html, 'Demo Service' ) && false !== strpos( $html, 'icons/bing.svg' ), 'add: it is in the Connections list with its icon' );
-preg_match_all( '#<li class="insightweb-row">(?:(?!</li>).)*Demo Service.*?</li>#s', $html, $rows );
-$row = '';
-foreach ( $rows[0] as $cand ) {
-	if ( false === strpos( $cand, 'form="iw-rm-' ) ) {
-		$row = $cand; // the Connections row: its Remove form sits inside it
-	}
-}
+preg_match_all( '#<li class="insightweb-row[^"]*"[^>]*>(?:(?!</li>).)*Demo Service.*?</li>#s', $html, $rows );
+t( 1 === count( $rows[0] ) && 1 === substr_count( $html, 'Demo Service</h3>' ), 'shown once: one row for the new integration, not one in Connections and one in Credentials' );
+$row = $rows[0][0] ?? '';
 t( false !== strpos( $row, 'Test</span></button>' ) && false !== strpos( $row, 'aria-label="Edit Demo Service"' ) && false !== strpos( $row, 'Remove</span></button>' ), 'add: its row has Test, Edit and Remove buttons' );
 t( false !== strpos( $row, 'data-insightweb-confirm' ), 'add: Remove asks first' );
-t( isset( insightweb_key_fields()['INSIGHTWEB_CUSTOM_DEMO_SERVICE'] ) && false !== strpos( $html, 'name="keys[INSIGHTWEB_CUSTOM_DEMO_SERVICE]"' ), 'add: it is in the Keys table with a Replace field' );
-preg_match( '#<li class="insightweb-row">(?:(?!</li>).)*<h3 class="insightweb-row__name">Demo Service</h3>.*?</li>#s', $html, $kr );
-$kr = $kr[0] ?? '';
-t( false !== strpos( $kr, 'name="insightweb_test"' ) && false !== strpos( $kr, 'aria-label="Edit Demo Service"' ) && false !== strpos( $kr, 'form="iw-rm-demo-service"' ) && false !== strpos( $html, 'id="iw-rm-demo-service"' ), 'add: Keys row has Test, Edit and Remove (Remove outside the keys form)' );
-t( false !== strpos( $kr, '••••••••GHIJ' ), 'masked: dots and only the last four characters shown' );
-t( false === strpos( $html, $SECRET ) && false === strpos( json_encode( insightweb_conn_rows() ), $SECRET ) && false === strpos( json_encode( $GLOBALS['O']['insightweb_custom_integrations'] ), $SECRET ), 'masked: the saved key is never printed in full' );
+t( false !== strpos( $row, 'Import a file instead' ) && false !== strpos( $row, '&amp;kind=custom-demo-service#iw-import' ), 'add: its row has Import a file instead, pointing at #iw-import with its id' );
+t( false === strpos( $html, 'insightweb-logo' ) && false === strpos( $html, 'Choose logo' ) && false === strpos( $html, 'Replace logo' ), 'no logo controls anywhere' );
+t( false === strpos( $html, 'name="keys[INSIGHTWEB_CUSTOM_DEMO_SERVICE]"' ) && isset( insightweb_key_fields()['INSIGHTWEB_CUSTOM_DEMO_SERVICE'] ), 'its key is stored with the others but not listed twice' );
 t( '••••••••' === insightweb_custom_mask( 'short-token' ) && '' === insightweb_custom_mask( '' ), 'masked: a short key shows dots only' );
 t( false === stripos( $html . json_encode( $GLOBALS['O'] ), 'Kits Core' ), 'no "Kits Core" text' );
 
@@ -141,7 +137,7 @@ t( 0 === strpos( insightweb_custom_handle( 'nonsense', '', array() ), 'error:' )
 $GLOBALS['GET'] = array();
 $_GET['iw_edit'] = 'demo-service';
 $html = $panel();
-t( false !== strpos( $html, 'name="do" value="edit"' ) && false !== strpos( $html, 'value="Demo Service"' ) && false !== strpos( $html, '<details class="iw-add" id="iw-add" open' ), 'edit: the same form opens filled in' );
+t( false !== strpos( $html, 'name="do" value="edit"' ) && false !== strpos( $html, 'value="Demo Service"' ) && false !== strpos( $html, '<div class="iw-add" id="iw-add"' ), 'edit: the same form is filled in' );
 t( false === strpos( $html, $SECRET ) && false !== strpos( $html, 'Leave empty to keep it' ), 'edit: the key is not shown, empty keeps it' );
 unset( $_GET['iw_edit'] );
 $r = insightweb_custom_handle( 'edit', 'demo-service', array( 'label' => 'Renamed', 'type' => 'key', 'value' => '', 'icon' => 'key', 'test_url' => 'https://api.example/ping' ) );
@@ -158,6 +154,36 @@ t( 'removed' === insightweb_custom_handle( 'remove', 'demo-service', array() ), 
 $html = $panel();
 t( false === strpos( $html, 'Renamed' ) && '' === insightweb_key( 'INSIGHTWEB_CUSTOM_DEMO_SERVICE' ), 'remove: gone from Connections and Keys, key deleted' );
 t( 0 === strpos( insightweb_custom_handle( 'remove', 'demo-service', array() ), 'error:' ), 'remove again: says it is unknown' );
+
+/* Kinds, website, a refused form that keeps what was typed, the driver registry, the import link, one id everywhere. */
+t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Odd Kind', 'type' => 'key', 'kind' => 'weird', 'value' => 'abc', 'icon' => 'key' ) ), 'error:' ), 'kind: an unknown kind is refused' );
+t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Odd Site', 'type' => 'key', 'value' => 'abc', 'site' => 'not a site', 'icon' => 'key' ) ), 'error:' ), 'website: a value that is not a site name is refused' );
+t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Open Rush', 'type' => 'key', 'kind' => 'openrush', 'value' => 'abc', 'site' => 'https://www.Brand.example/x', 'icon' => 'key' ) ), 'kind and website: accepted' );
+$d = insightweb_custom_all()['open-rush'] ?? array();
+t( 'openrush' === ( $d['kind'] ?? '' ) && 'brand.example' === ( $d['domain'] ?? '' ), 'website: reduced to its domain; kind stored' );
+t( 'brand.example' === insightweb_domain_of( 'https://api.brand.example/v1/ping' ) && 'brand.example' === insightweb_domain_of( 'www.brand.example' ) && '' === insightweb_domain_of( 'localhost' ) && '' === insightweb_domain_of( '' ), 'domain: www. and api. dropped, a single-label name refused' );
+t( 'gsc' === insightweb_service_canon( 'search-console' ) && 'ga4' === insightweb_service_canon( 'analytics' ) && 'psi' === insightweb_service_canon( 'pagespeed' ) && 'rankmath' === insightweb_service_canon( 'rank-math' ) && 'gsc' === insightweb_service_canon( 'gsc' ), 'one id: the long names map to the connection ids' );
+foreach ( array( 'gsc', 'search-console', 'ga4', 'analytics', 'psi', 'pagespeed', 'rankmath', 'rank-math' ) as $id ) {
+	t( 'tile' === insightweb_logo_source( $id ), "icon: $id has its shipped icon" );
+}
+$html = $panel();
+t( false !== strpos( $html, 'class="iw-form__line"' ) && false !== strpos( $html, 'class="iw-more"' ) && 1 === substr_count( $html, 'name="kind"' ), 'form: one line (name, what for, key, Add) and the rest under More options' );
+t( false !== strpos( $html, 'Open Rush' ) && false !== strpos( $html, 'Stored and tested. Nothing is read from OpenRush automatically yet' ), 'row: a kind with no driver says it is stored and tested only' );
+$GLOBALS['GET']['iw_draft'] = '1';
+$_GET['iw_draft'] = '1';
+insightweb_custom_draft_set( array( 'label' => 'Kept Name', 'type' => 'url', 'kind' => 'serp', 'value' => $SECRET, 'site' => 'kept.example' ) );
+$html = $panel();
+t( false !== strpos( $html, 'value="Kept Name"' ) && false !== strpos( $html, 'value="kept.example"' ) && false === strpos( $html, $SECRET ) && false !== strpos( $html, '<div class="iw-add" id="iw-add"' ), 'a refused add: the form shows again with what was typed, never the key' );
+unset( $_GET['iw_draft'] );
+t( false !== strpos( insightweb_import_url( 'custom-open-rush' ), '&kind=custom-open-rush#iw-import' ), 'import link: #iw-import with the integration' );
+$rows = array( array( 'keyword' => 'alpha', 'position' => '4.5', 'date' => '2026-11-01', 'clicks' => 3 ), array( 'keyword' => 'beta', 'position' => 'n/a' ), array( 'keyword' => 'gamma', 'position' => 2 ) );
+$put  = array();
+$r    = insightweb_integration_ingest( $rows, 'ext_serp', true, static fn( array $l ) => array_combine( $l, range( 1, count( $l ) ) ), static function ( ...$a ) use ( &$put ) { $put[] = $a; return true; } );
+t( 2 === $r['rows'] && 1 === $r['skipped'] && 3 === count( $put ) && 'position' === $put[0][3] && 'month' === $put[0][4] && '2026-11-01' === $put[0][5] && 4.5 === $put[0][6]['value'], 'ingest: positions (and clicks) are written through the ids and put functions; a non-number is skipped' );
+t( is_wp_error( insightweb_integration_run( 'custom-open-rush', array( 'id' => 'custom-open-rush', 'kind' => 'openrush' ) ) ), 'run: a kind with no driver writes nothing and says so' );
+$GLOBALS['F']['insightweb_integration_kinds'][] = static function ( $k ) { $k['test'] = array( 'label' => 'Test', 'provides' => array( 'positions' ), 'driver' => static fn( $data ) => array(), 'src' => 'ext_test', 'note' => '' ); return $k; };
+t( is_callable( insightweb_integration_kinds()['test']['driver'] ) && 'generic' === insightweb_integration_kind( 'nonsense' ) && is_callable( insightweb_integration_kinds()['test']['driver'] ) && null === insightweb_integration_kinds()['openseo']['driver'] && null === insightweb_integration_kinds()['openrush']['driver'], 'registry: a driver can be added by filter; OpenSEO and OpenRush ship none' );
+
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

@@ -70,7 +70,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 		$per = $this->get_items_per_page( 'insightweb_checklist_per_page', 50 );
 		if ( ! $ids || ! insightweb_si_ready() ) {
 			$this->items           = array();
-			$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'label' );
+			$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), 'label' );
 			$this->set_pagination_args(
 				array(
 					'total_items' => 0,
@@ -116,7 +116,7 @@ class InsightWeb_SI_Checklist_Table extends WP_List_Table {
 			$r->live = $by_kw[ (int) $r->id ] ?? array();
 		}
 		$this->items           = $rows;
-		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'label' );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), 'label' );
 		$this->set_pagination_args(
 			array(
 				'total_items' => $total,

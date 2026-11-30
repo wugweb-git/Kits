@@ -314,7 +314,7 @@ function insightweb_404_card_html(): string {
 		$out .= $btn( 'clear', __( 'Clear the log', 'insightweb' ), 'delete', 'danger', __( 'Clear the 404 and search log?', 'insightweb' ) );
 	}
 	$out .= '</div></div><p class="insightweb-setting__sum">' . esc_html__( 'Counts pages that were not found and searches on your site. Nothing leaves your site.', 'insightweb' ) . '</p>';
-	$out .= '<details class="insightweb-more"><summary>' . esc_html__( 'What is stored', 'insightweb' ) . '</summary><ul>';
+	$out .= '<div class="insightweb-more"><p class="insightweb-subhead">' . esc_html__( 'What is stored', 'insightweb' ) . '</p><ul>';
 	foreach ( array(
 		__( 'The address of each page that was not found and the words visitors typed in your site search, with a count and the last time seen.', 'insightweb' ),
 		__( 'No visitor, cookie or IP is stored; addresses and words that look like an email or a token are hidden.', 'insightweb' ),
@@ -323,7 +323,7 @@ function insightweb_404_card_html(): string {
 	) as $line ) {
 		$out .= '<li>' . esc_html( $line ) . '</li>';
 	}
-	$out .= '</ul></details></div>';
+	$out .= '</ul></div></div>';
 
 	if ( ! $rows ) {
 		$out .= insightweb_state( 'empty', $on ? __( 'Nothing logged yet', 'insightweb' ) : __( 'The log is off', 'insightweb' ), $on ? __( 'A page that is not found, or a search on your site, will show here.', 'insightweb' ) : __( 'Nothing is stored. Turn it on to see which addresses visitors reach that do not exist.', 'insightweb' ) );

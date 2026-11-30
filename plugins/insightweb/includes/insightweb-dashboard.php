@@ -155,12 +155,16 @@ function insightweb_dash_count( array $c ): array {
 			'prevPages'  => $prev['stored'] ? $distinct['p'][ 'prev' . $n ] : 0,
 			'prevQuery'  => $prev['stored'] ? $distinct['q'][ 'prev' . $n ] : 0,
 			'chart'      => array(),
+			'chartImpr'  => array(),
+			'chartPos'   => array(),
 			'topPages'   => array(),
 			'topQueries' => array(),
 		);
 		foreach ( $days as $d => $v ) {
 			if ( $d >= $from ) {
-				$row['chart'][ $d ] = $v[0];
+				$row['chart'][ $d ]     = $v[0];
+				$row['chartImpr'][ $d ] = $v[1];
+				$row['chartPos'][ $d ]  = $v[1] > 0 ? round( $v[2] / $v[1], 1 ) : null; // impression-weighted average position of the day
 			}
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- background count; table name only.

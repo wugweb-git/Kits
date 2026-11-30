@@ -253,6 +253,18 @@ add_filter(
 	3
 );
 
+/**
+ * Add keywords to the Check list: each becomes (or stays) a keyword with the Tracked role.
+ *
+ * @param int[]    $list   The list as stored (keyword record IDs).
+ * @param string[] $labels Searches to add.
+ * @return int[] The list with the new keywords.
+ */
+function insightweb_si_checklist_merge( array $list, array $labels ): array {
+	$ids = insightweb_si_kw_ids( array_values( array_filter( array_map( 'trim', $labels ), 'strlen' ) ), INSIGHTWEB_SI_ROLE_TRACKED );
+	return array_values( array_unique( array_merge( $list, array_map( 'intval', $ids ) ) ) );
+}
+
 /** Changes from the Check list tab: add keywords, remove (row or bulk), rebuild from the rules, start a live check. */
 function insightweb_si_checklist_handle(): void {
 	$action = '';
@@ -278,8 +290,7 @@ function insightweb_si_checklist_handle(): void {
 		$msg  = 'removed';
 	} elseif ( 'add' === $action ) {
 		$lines = preg_split( '/[\r\n]+/', isset( $_POST['keywords'] ) ? sanitize_textarea_field( wp_unslash( $_POST['keywords'] ) ) : '' );
-		$ids   = insightweb_si_kw_ids( array_filter( array_map( 'trim', (array) $lines ) ), INSIGHTWEB_SI_ROLE_TRACKED );
-		$list  = array_values( array_unique( array_merge( $list, array_map( 'intval', $ids ) ) ) );
+		$list  = insightweb_si_checklist_merge( $list, (array) $lines ); // The same step the Import screen's keyword list takes.
 		$msg   = 'added';
 	} elseif ( 'rebuild' === $action ) {
 		$list = insightweb_si_checklist_defaults();

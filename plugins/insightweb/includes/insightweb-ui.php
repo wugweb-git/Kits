@@ -270,7 +270,130 @@ foreach ( array( 'keywords', 'pages', 'rising', 'links', 'clarity', 'checklist' 
 unset( $insightweb_pp_table );
 
 /**
- * Print a list table with its toolbar: search, rows per page, the number of active filters with a Clear button, and the result count.
+ * Screen Options → Columns: the choices are saved per screen by WordPress, and every tab of InsightWeb is one screen, so
+ * a column name used on two tabs would be hidden on both. The checkboxes therefore carry the tab in their name
+ * (tab__column), and a table reads only its own.
+ *
+ * @param string $tab    Tab slug.
+ * @param string $column Column key.
+ */
+function insightweb_column_option( string $tab, string $column ): string {
+	return $tab . '__' . $column;
+}
+
+/**
+ * The columns the user hid in Screen Options → Columns, for a list table's column headers. The first column (after the
+ * checkbox) always shows.
+ *
+ * @param array $columns The table's columns (key => label).
+ * @return string[]
+ */
+function insightweb_hidden_columns( array $columns ): array {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+	if ( ! $screen || '' === $tab ) {
+		return array();
+	}
+	$keys   = array_keys( $columns );
+	$first  = (string) ( array_values( array_diff( $keys, array( 'cb' ) ) )[0] ?? '' );
+	$prefix = insightweb_column_option( $tab, '' );
+	$out    = array();
+	foreach ( get_hidden_columns( $screen ) as $h ) {
+		if ( 0 === strpos( (string) $h, $prefix ) ) {
+			$col = substr( (string) $h, strlen( $prefix ) );
+			if ( $col !== $first && 'cb' !== $col && in_array( $col, $keys, true ) ) {
+				$out[] = $col;
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Screen Options → Columns for list tabs: each tab's table columns are offered as WordPress's own checkboxes (saved per
+ * user), and optional ones can start hidden. The first column and the checkbox column are not offered.
+ *
+ * @param array<string,array{class:string,args?:array,hidden?:string[]}> $tabs tab slug => table class (and its constructor arguments), columns hidden until ticked.
+ */
+function insightweb_table_screen_columns( array $tabs ): void {
+	add_action(
+		'current_screen',
+		function ( $screen ) use ( $tabs ) {
+			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+			if ( ! isset( $tabs[ $tab ] ) || false === strpos( (string) $screen->id, INSIGHTWEB_SI_SLUG ) ) {
+				return;
+			}
+			$conf = $tabs[ $tab ];
+			add_filter(
+				'manage_' . $screen->id . '_columns',
+				function () use ( $conf, $tab ) {
+					if ( ! class_exists( $conf['class'] ) ) {
+						return array();
+					}
+					$cols = ( new $conf['class']( ...( $conf['args'] ?? array() ) ) )->get_columns();
+					unset( $cols['cb'] );
+					array_shift( $cols ); // the first column always shows.
+					$out = array();
+					foreach ( $cols as $k => $label ) {
+						$out[ insightweb_column_option( $tab, (string) $k ) ] = $label;
+					}
+					return $out;
+				}
+			);
+			if ( ! empty( $conf['hidden'] ) ) {
+				add_filter(
+					'default_hidden_columns',
+					function ( $hidden, $s ) use ( $screen, $conf, $tab ) {
+						return $s->id === $screen->id ? array_values( array_unique( array_merge( (array) $hidden, array_map( fn( $c ) => insightweb_column_option( $tab, $c ), $conf['hidden'] ) ) ) ) : $hidden;
+					},
+					10,
+					2
+				);
+			}
+		}
+	);
+}
+insightweb_table_screen_columns(
+	array(
+		'keywords'  => array(
+			'class'  => 'InsightWeb_SI_Keywords_Table',
+			'hidden' => array( 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos' ),
+		),
+		'pages'     => array( 'class' => 'InsightWeb_SI_Pages_Table' ),
+		'links'     => array( 'class' => 'InsightWeb_SI_Links_Table' ),
+		'clarity'   => array( 'class' => 'InsightWeb_SI_Clarity_Table' ),
+		'rising'    => array( 'class' => 'InsightWeb_SI_Rising_Table' ),
+		'checklist' => array( 'class' => 'InsightWeb_SI_Checklist_Table' ),
+		'server'    => array(
+			'class' => 'InsightWeb_SI_Server_Table',
+			'args'  => array( array() ),
+		),
+	)
+);
+
+/**
+ * Open the filters group of a list table: one "Filters" button (with the number in use) that opens a panel holding every
+ * filter and its Filter button. Plain HTML (details), no script. Close it with insightweb_filters_close().
+ *
+ * @param string[] $keys Request fields that filter the table.
+ */
+function insightweb_filters_open( array $keys ): void {
+	$active = 0;
+	foreach ( $keys as $k ) {
+		if ( isset( $_REQUEST[ $k ] ) && '' !== trim( sanitize_text_field( wp_unslash( (string) $_REQUEST[ $k ] ) ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+			++$active;
+		}
+	}
+	echo '<div class="alignleft actions insightweb-filters"><details class="insightweb-filters__box"' . '' . '><summary class="button">' . insightweb_icon( 'filter' ) . ' ' . esc_html__( 'Filters', 'insightweb' ) . ( $active ? ' <span class="insightweb-filters__n">' . (int) $active . '</span>' : '' ) . '</summary><div class="insightweb-filters__panel">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+
+/** Close the filters group opened by insightweb_filters_open(). */
+function insightweb_filters_close(): void {
+	echo '</div></details>' . insightweb_submit( __( 'Apply', 'insightweb' ), 'check', '', 'filter_action' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. The one Apply of the bar: it submits the bulk action and the filters together.
+}
+
+/**
+ * Print a list table with its toolbar: search, rows per page and the number of active filters with a Clear button (the "N items" count is the table's own).
  * It goes inside the screen's GET form, so every choice lands in the address (page, tab, s, filters, per_page, orderby, order, paged).
  * The table class sanitises and whitelists what it reads; sorting, bulk actions and pagination are the table's own.
  *
@@ -289,25 +412,41 @@ function insightweb_table_toolbar( $table, string $search_label, string $search_
 	$total = (int) $table->get_pagination_arg( 'total_items' );
 	$per   = (int) $table->get_pagination_arg( 'per_page' );
 	$paged = max( 1, (int) $table->get_pagination_arg( 'paged' ) ?: (int) ( isset( $_GET['paged'] ) ? absint( wp_unslash( $_GET['paged'] ) ) : 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read only.
+	ob_start();
 	echo '<div class="insightweb-toolbar">';
 	$table->search_box( $search_label, $search_id );
-	echo '<label class="insightweb-toolbar__per" for="' . esc_attr( $search_id ) . '-per">' . esc_html__( 'Rows', 'insightweb' ) . ' <select id="' . esc_attr( $search_id ) . '-per" name="per_page">';
-	foreach ( insightweb_per_page_choices() as $n ) {
-		echo '<option value="' . (int) $n . '"' . selected( $per, $n, false ) . '>' . (int) $n . '</option>';
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! $screen || ! $screen->get_option( 'per_page', 'option' ) ) { // A screen with WordPress's own "per page" in Screen Options does not repeat it here.
+		echo '<label class="insightweb-toolbar__per" for="' . esc_attr( $search_id ) . '-per">' . esc_html__( 'Rows', 'insightweb' ) . ' <select id="' . esc_attr( $search_id ) . '-per" name="per_page" onchange="if(this.form&&this.form.requestSubmit){this.form.requestSubmit();}">';
+		foreach ( insightweb_per_page_choices() as $n ) {
+			echo '<option value="' . (int) $n . '"' . selected( $per, $n, false ) . '>' . (int) $n . '</option>';
+		}
+		echo '</select><noscript> ' . insightweb_btn( __( 'Apply', 'insightweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</noscript></label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. Rows applies as soon as it is changed; without scripting the button is there.
 	}
-	echo '</select></label> ' . insightweb_btn( __( 'Apply', 'insightweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	if ( $active > 0 ) {
 		$clear = remove_query_arg( array_merge( $filter_keys, array( 's', 'paged', 'per_page', 'filter_action', 'orderby', 'order' ) ) );
 		/* translators: %d: number of filters in use. */
 		echo ' ' . insightweb_pill( 'info', sprintf( _n( '%d filter active', '%d filters active', $active, 'insightweb' ), $active ), 'filter' ) . ' ' . insightweb_btn( __( 'Clear filters', 'insightweb' ), 'x', array( 'href' => $clear, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	if ( $total > 0 && $per > 0 ) {
-		$from = ( $paged - 1 ) * $per + 1;
-		/* translators: 1: first row, 2: last row, 3: total rows. */
-		echo '<span class="insightweb-toolbar__count" role="status">' . esc_html( sprintf( __( 'Rows %1$s to %2$s of %3$s', 'insightweb' ), number_format_i18n( $from ), number_format_i18n( min( $total, $from + $per - 1 ) ), number_format_i18n( $total ) ) ) . '</span>';
-	}
 	echo '</div>';
+	$bar = (string) ob_get_clean();
+	// One line: the search, bulk actions, filters and pagination sit in the table's own top bar. The search starts as an icon and opens when tapped.
+	$bar = (string) preg_replace( '#(<input\b[^>]*type="search")#', '$1 placeholder=" " aria-label="' . esc_attr( $search_label ) . '"', $bar, 1 );
+	ob_start();
 	$table->display();
+	$html = (string) ob_get_clean();
+	$done = 0;
+	$html = (string) preg_replace_callback(
+		'#<div class="tablenav top">#',
+		function ( $m ) use ( $bar ) {
+			return $m[0] . $bar;
+		},
+		$html,
+		1,
+		$done
+	);
+	echo $done ? '' : $bar; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the list table's own markup.
 }
 
 /* ---------- Charts ---------- */
@@ -396,7 +535,7 @@ function insightweb_progress( float $pct, string $label, int $series = 1 ): stri
 /* ---------- Brand marks ---------- */
 
 /**
- * The chip a service sits in: its logo (Media Library, else a file shipped in assets/icons), else a monogram. Neutral
+ * The chip a service sits in: its icon (a file shipped in assets/icons, else a logo fetched when it was saved), else a monogram. Neutral
  * rounded square. The mapping is in insightweb_brand_icon() (filter insightweb_brand_icon).
  *
  * @param string $slug Service id or source host.
@@ -408,31 +547,46 @@ function insightweb_brand_chip( string $slug, string $name = '', string $size = 
 	return '<span class="insightweb-brand' . ( 'sm' === $size ? ' insightweb-brand--sm' : '' ) . '" aria-hidden="true">' . insightweb_brand_icon( $slug, $kind, '', '' !== $name ? $name : $slug ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned inside insightweb_brand_icon().
 }
 
-/** Service id => file of assets/icons already shipped. */
+/**
+ * The one id of a service. The connections use gsc, ga4, psi and rankmath; the long names (search-console, analytics,
+ * pagespeed, rank-math and a few more) are the same services, so every lookup (bundled icon, cached logo, domain, import
+ * link) goes through this first and one id works everywhere.
+ *
+ * @param string $id Any id of a service.
+ */
+function insightweb_service_canon( string $id ): string {
+	$id    = strtolower( trim( $id ) );
+	$alias = array(
+		'search-console' => 'gsc', 'google-search-console' => 'gsc', 'sitekit-gsc' => 'gsc',
+		'analytics' => 'ga4', 'google-analytics' => 'ga4', 'analytics-4' => 'ga4',
+		'pagespeed' => 'psi', 'pagespeed-insights' => 'psi',
+		'rank-math' => 'rankmath',
+		'bing-webmaster' => 'bing', 'microsoft-clarity' => 'clarity',
+		'site-kit' => 'sitekit', 'google-alerts' => 'alerts',
+	);
+	return $alias[ $id ] ?? $id;
+}
+
+/** Canonical service id => file of assets/icons already shipped. */
 function insightweb_brand_files(): array {
 	return array(
-		'gsc' => 'search-console', 'search-console' => 'search-console', 'google-search-console' => 'search-console', 'sitekit-gsc' => 'search-console',
-		'ga4' => 'analytics', 'analytics' => 'analytics', 'google-analytics' => 'analytics',
-		'bing' => 'bing', 'bing-webmaster' => 'bing', 'clarity' => 'clarity', 'rankmath' => 'rank-math', 'rank-math' => 'rank-math',
-		'sitekit' => 'site-kit', 'site-kit' => 'site-kit', 'psi' => 'pagespeed', 'pagespeed' => 'pagespeed',
-		'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts', 'google-alerts' => 'alerts',
+		'gsc' => 'search-console', 'ga4' => 'analytics', 'psi' => 'pagespeed', 'rankmath' => 'rank-math', 'sitekit' => 'site-kit',
+		'bing' => 'bing', 'clarity' => 'clarity', 'adsense' => 'adsense', 'ahrefs' => 'ahrefs', 'semrush' => 'semrush', 'alerts' => 'alerts',
 	);
 }
 
-// Logo order: (1) one the owner put in the Media Library (option insightweb_brand_logos: service id => attachment id),
-// (2) a service icon file already shipped in assets/icons, (3) the monogram the caller passes. Runs before a site's own filter.
+// Icon order: (1) a file already shipped in assets/icons, (2) a logo fetched when the integration was saved (option
+// insightweb_brand_logos: service id => attachment id), (3) the monogram the caller passes. Runs before a site's own filter.
 add_filter(
 	'insightweb_brand_icon',
 	function ( $markup, $slug, $kind ) {
-		$slug = (string) $slug;
-		$logs = (array) get_option( 'insightweb_brand_logos', array() );
-		$id   = (int) ( $logs[ $slug ] ?? 0 );
-		$url  = $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
+		$slug = insightweb_service_canon( (string) $slug );
+		$file = insightweb_brand_files()[ $slug ] ?? '';
+		$url  = '' !== $file && file_exists( INSIGHTWEB_DIR . 'assets/icons/' . $file . '.svg' ) ? plugins_url( 'assets/icons/' . $file . '.svg', INSIGHTWEB_DIR . 'insightweb.php' ) : '';
 		if ( '' === $url ) {
-			$file = insightweb_brand_files()[ $slug ] ?? '';
-			if ( '' !== $file && file_exists( INSIGHTWEB_DIR . 'assets/icons/' . $file . '.svg' ) ) {
-				$url = plugins_url( 'assets/icons/' . $file . '.svg', INSIGHTWEB_DIR . 'insightweb.php' );
-			}
+			$logs = (array) get_option( 'insightweb_brand_logos', array() );
+			$id   = (int) ( $logs[ $slug ] ?? 0 );
+			$url  = $id ? (string) wp_get_attachment_image_url( $id, 'thumbnail' ) : '';
 		}
 		return '' !== $url ? '<img src="' . esc_url( $url ) . '" alt="" width="20" height="20" loading="lazy" decoding="async">' : $markup;
 	},
@@ -445,13 +599,66 @@ add_filter(
 /** The icon of a Settings section by its title. */
 function insightweb_section_icon( string $title ): string {
 	$map = array(
-		'Schedule' => 'calendar', 'Keyword map seed' => 'database', 'Action list' => 'play', 'Imports' => 'upload',
+		'Schedule' => 'calendar', 'Schedule and run now' => 'calendar', 'Keyword map seed' => 'database', 'Action list' => 'play', 'Imports' => 'upload',
 		'Connections' => 'plug', 'Service Credentials' => 'key', 'Visitor counting' => 'users', '404 and search log' => 'clipboard',
 		'Delete Search Insights data' => 'delete', 'Monthly snapshot' => 'download', 'Search report by email' => 'mail',
 		'Seeds for keyword tools' => 'tag', 'Bing searches' => 'search', 'News (GDELT)' => 'newspaper',
 		'Search Console Page indexing' => 'checklist',
 	);
 	return $map[ $title ] ?? 'settings';
+}
+
+/** The Settings groups, shown as tabs: slug => [ label, section titles ]. A section appears in exactly one group. Pure. */
+function insightweb_settings_groups(): array {
+	return array(
+		'connections' => array( __( 'Connections', 'insightweb' ), array( 'Connections', 'Other keys', 'Icons' ) ),
+		'schedule'    => array( __( 'Schedule', 'insightweb' ), array( 'Schedule and run now', 'Keyword map seed' ) ),
+		'numbers'     => array( __( 'Numbers', 'insightweb' ), array( 'Numbers', 'News (GDELT)', 'Bing searches', 'Search Console Page indexing' ) ),
+		'import'      => array( __( 'Import', 'insightweb' ), array( 'Import', 'Seeds for keyword tools' ) ),
+		'reports'     => array( __( 'Reports and counting', 'insightweb' ), array( 'Monthly snapshot', 'Search report by email', 'Visitor counting', '404 and search log' ) ),
+		'data'        => array( __( 'Data', 'insightweb' ), array( 'Keeping data', 'Delete Search Insights data' ) ),
+	);
+}
+
+/** The group a section title belongs to (Connections when it is in none). Pure. */
+function insightweb_settings_group_of( string $title ): string {
+	foreach ( insightweb_settings_groups() as $slug => $g ) {
+		if ( in_array( $title, $g[1], true ) ) {
+			return (string) $slug;
+		}
+	}
+	return 'connections';
+}
+
+/** The group on show: ?section=, else the one the redirect that brought you here implies, else Connections. */
+function insightweb_settings_section(): string {
+	$groups = insightweb_settings_groups();
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- which group to show only.
+	$want = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( $_GET['section'] ) ) : '';
+	if ( isset( $groups[ $want ] ) ) {
+		return $want;
+	}
+	$saved = isset( $_GET['saved'] ) ? sanitize_key( wp_unslash( $_GET['saved'] ) ) : '';
+	if ( in_array( $saved, array( 'keys', 'conn' ), true ) ) {
+		return 'connections';
+	}
+	foreach ( array( 'kind' => 'import', 'seeds' => 'import', 'ran' => 'schedule', 'saved' => 'numbers', 'bingkw' => 'numbers', 'report' => 'reports', 'vis' => 'reports', 'keep' => 'data' ) as $arg => $group ) {
+		if ( isset( $_GET[ $arg ] ) ) {
+			return $group;
+		}
+	}
+	// phpcs:enable
+	return 'connections';
+}
+
+/** The Settings group tabs as pills (links). */
+function insightweb_settings_tabs_html( string $current ): string {
+	$out = '<div class="insightweb-pills insightweb-subtabs" role="group" aria-label="' . esc_attr__( 'Settings groups', 'insightweb' ) . '">';
+	foreach ( insightweb_settings_groups() as $slug => $g ) {
+		$on   = (string) $slug === $current;
+		$out .= '<a class="insightweb-pill insightweb-pill--choice' . ( $on ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( 'section', $slug, insightweb_si_url( 'settings' ) ) ) . '"' . ( $on ? ' aria-current="true"' : '' ) . '>' . esc_html( $g[0] ) . '</a>';
+	}
+	return $out . '</div>';
 }
 
 /**
@@ -461,7 +668,7 @@ function insightweb_section_icon( string $title ): string {
  * @param string $html The table, from <table class="form-table"> to </table>.
  * @return string
  */
-function insightweb_settings_sections( string $html ): string {
+function insightweb_settings_sections( string $html, string $only = '' ): string {
 	if ( ! preg_match_all( '#</?(?:table|tr)\b[^>]*>#i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
 		return $html;
 	}
@@ -488,7 +695,9 @@ function insightweb_settings_sections( string $html ): string {
 		if ( preg_match( '#^<tr(?: id="([^"]*)")?><th scope="row">(.*?)</th><td>(.*)</td></tr>$#s', $row, $c ) ) {
 			$title = trim( html_entity_decode( wp_strip_all_tags( $c[2] ), ENT_QUOTES ) );
 			$out  .= substr( $html, $pos, $r[0] - $pos );
-			$out  .= '<section class="insightweb-section"' . ( '' !== $c[1] ? ' id="' . esc_attr( $c[1] ) . '"' : '' ) . '>' . insightweb_h( 2, $title, insightweb_section_icon( $title ) ) . '<div class="insightweb-section__body">' . $c[3] . '</div></section>';
+			if ( '' === $only || insightweb_settings_group_of( $title ) === $only ) {
+				$out .= '<section class="insightweb-section"' . ( '' !== $c[1] ? ' id="' . esc_attr( $c[1] ) . '"' : '' ) . '>' . insightweb_h( 2, $title, insightweb_section_icon( $title ) ) . '<div class="insightweb-section__body">' . $c[3] . '</div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the section body is already escaped HTML.
+			}
 			$pos   = $r[1];
 		}
 	}
@@ -503,7 +712,7 @@ function insightweb_tone_pill( string $tone, string $text, string $neutral_icon 
 	return isset( $map[ $tone ] ) ? insightweb_pill( $map[ $tone ][0], $text, $map[ $tone ][1] ) : insightweb_pill( 'neutral', $text, $neutral_icon );
 }
 
-/** The brand chip for a service whose own icon file is known (a URL of this plugin or this site): the owner's logo from the Media Library still wins. */
+/** The brand chip for a service whose own icon file is known (a URL of this plugin or this site): a fetched logo shows when there is no shipped file. */
 function insightweb_brand_chip_img( string $slug, string $name, string $icon_url ): string {
 	$img = '' !== $icon_url ? '<img src="' . esc_url( $icon_url ) . '" alt="" width="20" height="20" loading="lazy" decoding="async">' : '';
 	return '<span class="insightweb-brand" aria-hidden="true">' . insightweb_brand_icon( $slug, 'source', $img, $name ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned inside insightweb_brand_icon().

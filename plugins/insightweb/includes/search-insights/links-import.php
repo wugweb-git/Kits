@@ -290,7 +290,7 @@ function insightweb_si_links_import_form(): void {
 	}
 	echo '</select></div></div>';
 	echo '<div class="insightweb-field"><label for="insightweb-li-day">' . esc_html__( 'Day read', 'insightweb' ) . '</label><div class="insightweb-field__body"><input type="date" id="insightweb-li-day" name="day" value="' . esc_attr( $today ) . '" max="' . esc_attr( $today ) . '"><span class="insightweb-hint">' . esc_html__( 'First and last seen for rows without a date of their own.', 'insightweb' ) . '</span></div></div>';
-	echo '<div class="insightweb-field"><label for="insightweb-li-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label><div class="insightweb-field__body"><input type="file" id="insightweb-li-file" name="file" accept=".csv,.txt,text/csv,text/plain"><span class="insightweb-hint">' . esc_html__( 'Up to 2 MB and 2,000 rows. Read once, then deleted.', 'insightweb' ) . '</span></div></div>';
+	echo '<div class="insightweb-field"><label for="insightweb-li-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label><div class="insightweb-field__body"><input type="file" id="insightweb-li-file" name="file" accept=".csv,.tsv,.txt,.json,text/csv,text/plain"><span class="insightweb-hint">' . esc_html__( 'Up to 2 MB and 2,000 rows. Read once, then deleted.', 'insightweb' ) . '</span></div></div>';
 	echo '<div class="insightweb-field"><label for="insightweb-li-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label><div class="insightweb-field__body"><textarea id="insightweb-li-paste" name="paste" rows="6" placeholder="Site,Linking pages,Target pages&#10;example.org,3,1"></textarea></div></div>';
 	echo '</div>';
 	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Import links', 'insightweb' ), 'upload', '', 'submit' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -321,18 +321,29 @@ add_action(
 		$raw     = isset( $_POST['paste'] ) ? (string) wp_unslash( $_POST['paste'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed as CSV; every value is validated and sanitised in insightweb_si_links_import_parse().
 		if ( ! empty( $_FILES['file']['name'] ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
+			$err  = isset( $_FILES['file']['error'] ) ? (int) $_FILES['file']['error'] : 0;
 			$size = isset( $_FILES['file']['size'] ) ? absint( $_FILES['file']['size'] ) : 0;
+			if ( UPLOAD_ERR_INI_SIZE === $err || UPLOAD_ERR_FORM_SIZE === $err ) {
+				/* translators: 1: upload limit, 2: post limit. */
+				$fail( sprintf( __( 'The file is larger than the server allows (upload_max_filesize %1$s, post_max_size %2$s). Paste the rows instead, or send a smaller file.', 'insightweb' ), (string) ini_get( 'upload_max_filesize' ), (string) ini_get( 'post_max_size' ) ) );
+			}
+			if ( UPLOAD_ERR_OK !== $err ) {
+				$fail( __( 'The file did not arrive. Try again, or paste the rows.', 'insightweb' ) );
+			}
 			if ( $size > INSIGHTWEB_SI_LINK_MAX_BYTES ) {
 				$fail( __( 'The file is larger than 2 MB.', 'insightweb' ) );
 			}
+			$ext = strtolower( pathinfo( sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ), PATHINFO_EXTENSION ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised here.
+			if ( ! in_array( $ext, array( 'csv', 'tsv', 'txt', 'json' ), true ) ) {
+				$fail( __( 'Choose a .csv, .tsv, .txt or .json file, or paste the rows.', 'insightweb' ) );
+			}
+			// The extension is checked above; content sniffing is skipped because UTF-16 and Windows-1252 exports are often
+			// detected as binary and refused. The file is only read as text and deleted at once.
 			$up = wp_handle_upload(
 				$_FILES['file'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- core upload handling checks it.
 				array(
 					'test_form' => false,
-					'mimes'     => array(
-						'csv' => 'text/csv',
-						'txt' => 'text/plain',
-					),
+					'test_type' => false,
 				)
 			);
 			if ( ! empty( $up['error'] ) ) {

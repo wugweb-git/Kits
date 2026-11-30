@@ -1,6 +1,6 @@
 <?php
 /**
- * Keyword-tool imports (3 Nov 2026): Ubersuggest, vidIQ and OpenSEO figures pasted (or uploaded as CSV) on
+ * Keyword-tool imports (3 Nov 2026): Ubersuggest, vidIQ, Semrush and OpenSEO figures pasted (or uploaded as CSV) on
  * Search Insights → Settings → Imports, by hand or by a scheduled task that reads the tools.
  *
  * - Each tool has its own rows (src ubersuggest, vidiq or openseo) and its own column on the Keywords tab; nothing here
@@ -41,6 +41,12 @@ function insightweb_si_tools(): array {
 			'what'   => __( 'YouTube searches a month', 'insightweb' ),
 			'every'  => WEEK_IN_SECONDS,
 		),
+		'semrush'     => array(
+			'label'  => __( 'Semrush', 'insightweb' ),
+			'metric' => 'volume',
+			'what'   => __( 'Google searches a month', 'insightweb' ),
+			'every'  => 31 * DAY_IN_SECONDS,
+		),
 		'openseo'     => array(
 			'label'  => __( 'OpenSEO', 'insightweb' ),
 			'metric' => 'volume',
@@ -55,6 +61,7 @@ add_filter(
 	function ( $kinds ) {
 		$kinds['ubersuggest'] = __( 'Ubersuggest (paste or CSV: keyword, volume; optional: SD, CPC)', 'insightweb' );
 		$kinds['vidiq']       = __( 'vidIQ (paste or CSV: keyword, volume; optional: competition, score)', 'insightweb' );
+		$kinds['semrush']     = __( 'Semrush (CSV export: Keyword, Search Volume; optional: KD, CPC, Position)', 'insightweb' );
 		$kinds['openseo']     = __( 'OpenSEO (paste or CSV: keyword, month, volume; one row per month for the trend)', 'insightweb' );
 		return $kinds;
 	}
@@ -101,52 +108,25 @@ function insightweb_si_tool_import( string $tool, string $raw ): array {
 		'rising'  => 0,
 		'error'   => '',
 	);
-	list( $head, $rows ) = insightweb_si_parse_table( $raw, 'keyword' );
-	$kcol                = $head ? insightweb_si_import_col( $head, array( 'keyword', 'query', 'term' ) ) : '';
-	$vcol                = $head ? insightweb_si_import_col( $head, array( 'search volume', 'monthly searches', 'volume', 'searches' ) ) : '';
-	if ( '' === $kcol || '' === $vcol ) {
-		$out['error'] = __( 'The rows need a header with a keyword column and a volume column.', 'insightweb' );
+	$read = insightweb_si_import_read( $tool, $raw );
+	if ( '' !== $read['error'] ) {
+		$out['error'] = $read['error'];
 		return $out;
 	}
-	$mcol  = (string) current( array_intersect( $head, array( 'month', 'date' ) ) ); // exact: "monthly searches" is the volume
-	$extra = array_filter(
-		array(
-			'SD'          => insightweb_si_import_col( $head, array( 'seo difficulty' ) ) ? insightweb_si_import_col( $head, array( 'seo difficulty' ) ) : (string) current( array_intersect( $head, array( 'sd' ) ) ), // "sd" exactly: "cpc (usd)" contains it
-			'CPC'         => insightweb_si_import_col( $head, array( 'cpc' ) ),
-			'competition' => insightweb_si_import_col( $head, array( 'competition' ) ),
-			'score'       => insightweb_si_import_col( $head, array( 'overall', 'score' ) ),
-		)
-	);
 	insightweb_si_run_start( 'rising_' . $tool );
 	$month = wp_date( 'Y-m-01' );
 	$map   = insightweb_si_kw_map(); // Existing keywords only: a tool's idea never becomes a keyword record by itself.
 	$terms = array(); // norm => [term, months => volume, txt].
-	foreach ( $rows as $r ) {
-		$term = sanitize_text_field( (string) ( $r[ $kcol ] ?? '' ) );
-		$vol  = insightweb_si_import_number( (string) ( $r[ $vcol ] ?? '' ) );
-		$norm = insightweb_si_norm( $term );
-		if ( '' === $norm || null === $vol ) {
+	foreach ( $read['recs'] as $r ) {
+		$norm = insightweb_si_norm( $r['term'] );
+		if ( '' !== $r['why'] || '' === $norm || null === $r['value'] ) {
 			++$out['skipped'];
 			continue;
 		}
-		$d = $month;
-		if ( '' !== $mcol && '' !== trim( (string) $r[ $mcol ] ) ) {
-			$ts = strtotime( trim( (string) $r[ $mcol ] ) . ( preg_match( '/^\d{4}-\d{2}$/', trim( (string) $r[ $mcol ] ) ) ? '-01' : '' ) );
-			if ( ! $ts ) {
-				++$out['skipped'];
-				continue;
-			}
-			$d = gmdate( 'Y-m-01', $ts );
-		}
-		$txt = array();
-		foreach ( $extra as $label => $col ) {
-			if ( '' !== trim( (string) ( $r[ $col ] ?? '' ) ) ) {
-				$txt[] = $label . ' ' . sanitize_text_field( (string) $r[ $col ] );
-			}
-		}
-		$terms[ $norm ]['term']         = $term;
-		$terms[ $norm ]['months'][ $d ] = $vol;
-		$terms[ $norm ]['txt']          = implode( ' · ', $txt );
+		$d                              = '' !== $r['d'] ? $r['d'] : $month;
+		$terms[ $norm ]['term']         = $r['term'];
+		$terms[ $norm ]['months'][ $d ] = $r['value'];
+		$terms[ $norm ]['txt']          = $r['txt'];
 	}
 	$today = wp_date( 'Y-m-d' );
 	foreach ( $terms as $norm => $x ) {

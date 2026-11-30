@@ -1,10 +1,11 @@
 <?php
 /**
- * Imports and paste forms on the Settings tab (plan §5.4): Keyword Planner volumes, Trends averages when the worker
- * can't reach Trends, and data.gov.in / IDSP figures for guides. No Ahrefs import (owner, 25 Oct 2026: no Ahrefs plan
- * and no CSV exports, ever; the Ahrefs keyword and backlink imports were removed). CSV files
- * go through core upload handling (wp_handle_upload) and are deleted once read; pastes work the same way. Only the
- * owner's files are read; nothing is fetched from those services.
+ * Imports for the one Import screen on the Settings tab (plan §5.4): Keyword Planner volumes, Trends averages when the
+ * worker can't reach Trends, data.gov.in / IDSP figures for guides, the keyword tools (tool-imports.php), OpenSEO
+ * positions, Search Console Links exports and plain keyword lists. No Ahrefs import (owner, 25 Oct 2026: no Ahrefs plan
+ * and no CSV exports, ever). The screen itself (detect, preview, confirm, PDF text) is import-page.php. Files go through
+ * core upload handling and are deleted once read; pastes work the same way. Only the owner's files are read; nothing is
+ * fetched from those services.
  *
  * Rows in obs, period month, d = first of the import month:
  * - kp: volume (value = lower bound of the range, txt = the range as shown), per keyword;
@@ -21,53 +22,282 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** The import kinds and their labels. */
 function insightweb_si_import_kinds(): array {
 	$kinds = array(
-		'kp'     => __( 'Keyword Planner (CSV export: Keyword, Avg. monthly searches)', 'insightweb' ),
-		'trends' => __( 'Google Trends averages (paste: keyword, value; the anchor topic = 100)', 'insightweb' ),
-		'gov'    => __( 'Official figures (paste: state, measure, value, as of, source URL)', 'insightweb' ),
+		'kp'       => __( 'Keyword Planner (CSV export: Keyword, Avg. monthly searches)', 'insightweb' ),
+		'trends'   => __( 'Google Trends averages (keyword, value; the anchor topic = 100)', 'insightweb' ),
+		'gov'      => __( 'Official figures (state, measure, value, as of, source URL)', 'insightweb' ),
+		'keywords' => __( 'Keyword list (one per line; added to the Check list)', 'insightweb' ),
+		'links'    => __( 'Backlinks (Search Console Links export, or a list with Linking page or Site)', 'insightweb' ),
 	);
-	return (array) apply_filters( 'insightweb_si_import_kinds', $kinds ); // tool-imports.php adds Ubersuggest, vidIQ, OpenSEO.
+	return (array) apply_filters( 'insightweb_si_import_kinds', $kinds ); // tool-imports.php adds Ubersuggest, vidIQ, Semrush, OpenSEO.
 }
 
 /**
- * Rows of a CSV or TSV text: header (lower case) and rows as header => value. Reads UTF-16 exports (Keyword Planner),
- * skips title lines before the header, and finds the delimiter.
+ * The columns that mean the same thing in different exports, lower case.
  *
- * @param string $raw       File or pasted text.
- * @param string $must_have A word the header row contains (e.g. keyword).
- * @return array{0: string[], 1: array<int, array<string, string>>}
+ * @return array<string, string[]>
  */
-function insightweb_si_parse_table( string $raw, string $must_have = '' ): array {
-	if ( 0 === strpos( $raw, "\xFF\xFE" ) || 0 === strpos( $raw, "\xFE\xFF" ) || 20 < substr_count( substr( $raw, 0, 200 ), "\0" ) ) {
-		$from = str_starts_with( $raw, "\xFE\xFF" ) ? 'UTF-16BE' : 'UTF-16LE';
-		$raw  = (string) mb_convert_encoding( $raw, 'UTF-8', $from );
-	}
-	$raw   = preg_replace( '/^\xEF\xBB\xBF/', '', $raw );
-	$lines = preg_split( '/\r\n|\r|\n/', trim( (string) $raw ) );
-	$head  = null;
-	$delim = ',';
-	$rows  = array();
-	foreach ( (array) $lines as $line ) {
-		if ( '' === trim( $line ) ) {
-			continue;
+function insightweb_si_import_aliases(): array {
+	return array(
+		'keyword'  => array( 'keyword', 'keywords', 'query', 'queries', 'top queries', 'term', 'search term', 'search query', 'phrase', 'keyword phrase' ),
+		'volume'   => array( 'avg. monthly searches', 'avg monthly searches', 'monthly searches', 'search volume', 'monthly search volume', 'volume', 'searches', 'vol', 'vol.', 'sv', 'est. searches', 'estimated searches' ),
+		'position' => array( 'position', 'rank', 'ranking', 'current position', 'pos', 'pos.' ),
+		'month'    => array( 'month', 'date', 'day' ),
+	);
+}
+
+/**
+ * The column of a header that plays a role: an exact alias first, then a column that contains the role's main word.
+ *
+ * @param string[] $head Header (lower case).
+ * @param string   $role keyword, volume, position or month.
+ */
+function insightweb_si_import_find( array $head, string $role ): string {
+	$names = insightweb_si_import_aliases()[ $role ] ?? array();
+	foreach ( $names as $n ) {
+		if ( in_array( $n, $head, true ) ) {
+			return $n;
 		}
-		if ( null === $head ) {
-			$delim = substr_count( $line, "\t" ) > substr_count( $line, ',' ) ? "\t" : ',';
-			$cells = array_map( fn( $c ) => strtolower( trim( (string) $c ) ), str_getcsv( $line, $delim, '"', '\\' ) );
-			// The header has two columns or more, one of them naming $must_have (title lines such as Keyword Planner's
-			// "Keyword Stats …" have one).
-			if ( count( $cells ) >= 2 && ( '' === $must_have || preg_grep( '/' . preg_quote( $must_have, '/' ) . '/', $cells ) ) ) {
-				$head = $cells;
+	}
+	$contains = array(
+		'keyword'  => array( 'keyword', 'query', 'search term' ),
+		'volume'   => array( 'monthly searches', 'volume' ),
+		'position' => array( 'position' ),
+		'month'    => array(),
+	)[ $role ] ?? array();
+	$not      = array( 'difficulty', 'intent', 'previous', 'change', 'trend', 'position', 'rank', 'volume', 'searches' );
+	foreach ( $contains as $w ) {
+		foreach ( $head as $h ) {
+			if ( false === strpos( $h, $w ) ) {
+				continue;
+			}
+			$bad = 'keyword' === $role || 'position' === $role ? array_diff( $not, array( $role ) ) : array( 'difficulty', 'trend', 'change' );
+			foreach ( $bad as $b ) {
+				if ( false !== strpos( $h, $b ) ) {
+					continue 2;
+				}
+			}
+			return $h;
+		}
+	}
+	return '';
+}
+
+/**
+ * Text as UTF-8 without a byte order mark: UTF-16 exports (Keyword Planner) and Windows-1252 files (Excel in many
+ * countries) are converted, so accents and the euro sign survive.
+ *
+ * @param string $raw File or pasted text.
+ */
+function insightweb_si_import_decode( string $raw ): string {
+	if ( 0 === strpos( $raw, "\xFF\xFE" ) || 0 === strpos( $raw, "\xFE\xFF" ) || 20 < substr_count( substr( $raw, 0, 200 ), "\0" ) ) {
+		$from = str_starts_with( $raw, "\xFE\xFF" ) || ( '' !== $raw && "\0" === $raw[0] ) ? 'UTF-16BE' : 'UTF-16LE';
+		$raw  = (string) mb_convert_encoding( $raw, 'UTF-8', $from );
+	} elseif ( ! mb_check_encoding( $raw, 'UTF-8' ) ) {
+		$raw = (string) mb_convert_encoding( $raw, 'UTF-8', 'Windows-1252' );
+	}
+	$raw = (string) preg_replace( '/^(\xEF\xBB\xBF)+/', '', $raw );
+	return str_replace( "\0", '', $raw );
+}
+
+/**
+ * Rows of cells from delimited text. Quoted cells may hold the delimiter, doubled quotes and line breaks.
+ *
+ * @param string $text  UTF-8 text.
+ * @param string $delim One character.
+ * @return array<int, string[]> Rows of trimmed cells; rows with no text are left out.
+ */
+function insightweb_si_csv_rows( string $text, string $delim ): array {
+	$rows = array();
+	$row  = array();
+	$cell = '';
+	$in_q = false;
+	$len  = strlen( $text );
+	for ( $i = 0; $i < $len; $i++ ) {
+		$c = $text[ $i ];
+		if ( $in_q ) {
+			if ( '"' === $c ) {
+				if ( $i + 1 < $len && '"' === $text[ $i + 1 ] ) {
+					$cell .= '"';
+					++$i;
+				} else {
+					$in_q = false;
+				}
+			} else {
+				$cell .= $c;
 			}
 			continue;
 		}
-		$cells = str_getcsv( $line, $delim, '"', '\\' );
-		$row   = array();
-		foreach ( $head as $i => $h ) {
-			$row[ $h ] = trim( (string) ( $cells[ $i ] ?? '' ) );
+		if ( '"' === $c && '' === trim( $cell ) ) {
+			$in_q = true;
+			$cell = '';
+			continue;
+		}
+		if ( $c === $delim ) {
+			$row[] = trim( $cell );
+			$cell  = '';
+			continue;
+		}
+		if ( "\r" === $c || "\n" === $c ) {
+			if ( "\r" === $c && $i + 1 < $len && "\n" === $text[ $i + 1 ] ) {
+				++$i;
+			}
+			$row[] = trim( $cell );
+			$cell  = '';
+			$rows[] = $row;
+			$row    = array();
+			continue;
+		}
+		$cell .= $c;
+	}
+	if ( '' !== trim( $cell ) || $row ) {
+		$row[]  = trim( $cell );
+		$rows[] = $row;
+	}
+	return array_values( array_filter( $rows, fn( $r ) => '' !== implode( '', $r ) ) );
+}
+
+/**
+ * The delimiter of a table: tab, semicolon, comma or bar, whichever splits the first lines into the same number of
+ * columns most often (title lines with one column do not count).
+ *
+ * @param string $text UTF-8 text.
+ */
+function insightweb_si_csv_delim( string $text ): string {
+	$sample = substr( $text, 0, 8192 );
+	$best   = ',';
+	$score  = 0;
+	foreach ( array( "\t", ';', ',', '|' ) as $d ) {
+		$hist = array();
+		foreach ( array_slice( insightweb_si_csv_rows( $sample, $d ), 0, 30 ) as $r ) {
+			if ( count( $r ) >= 2 ) {
+				$hist[ count( $r ) ] = ( $hist[ count( $r ) ] ?? 0 ) + 1;
+			}
+		}
+		if ( ! $hist ) {
+			continue;
+		}
+		arsort( $hist );
+		$cols = (int) array_key_first( $hist );
+		$s    = $hist[ $cols ] * 1000 + $cols;
+		if ( $s > $score ) {
+			$score = $s;
+			$best  = $d;
+		}
+	}
+	return $best;
+}
+
+/**
+ * JSON rows as CSV text, so a JSON export is read like any other table: a list of objects (or an object holding one),
+ * or a list of plain terms.
+ *
+ * @param string $text UTF-8 text starting with [ or {.
+ * @return string CSV text, or the text itself when it is not a list.
+ */
+function insightweb_si_import_json_as_csv( string $text ): string {
+	$data = json_decode( $text, true );
+	if ( ! is_array( $data ) ) {
+		return $text;
+	}
+	if ( ! array_is_list( $data ) && 1 === count( $data ) && is_array( reset( $data ) ) ) {
+		$data = reset( $data );
+	}
+	if ( ! array_is_list( $data ) || ! $data ) {
+		return $text;
+	}
+	$head = array();
+	foreach ( $data as $r ) {
+		foreach ( is_array( $r ) ? $r : array() as $k => $v ) {
+			if ( is_scalar( $v ) || null === $v ) {
+				$head[ (string) $k ] = true;
+			}
+		}
+	}
+	$h   = $head ? array_keys( $head ) : array( 'keyword' );
+	$fh  = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- an in-memory buffer.
+	fputcsv( $fh, $h, ',', '"', '\\' );
+	foreach ( $data as $r ) {
+		$line = array();
+		foreach ( $h as $k ) {
+			$line[] = is_array( $r ) ? (string) ( is_scalar( $r[ $k ] ?? null ) ? $r[ $k ] : '' ) : (string) $r;
+		}
+		fputcsv( $fh, $line, ',', '"', '\\' );
+	}
+	rewind( $fh );
+	$csv = (string) stream_get_contents( $fh );
+	fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- the same buffer.
+	return $csv;
+}
+
+/**
+ * Every row of a file or paste as cells: decoded, JSON turned into a table, delimiter found.
+ *
+ * @param string $raw File or pasted text.
+ * @return array<int, string[]>
+ */
+function insightweb_si_import_grid( string $raw ): array {
+	$text = trim( insightweb_si_import_decode( $raw ), "\r\n" );
+	if ( '' !== $text && in_array( $text[0], array( '[', '{' ), true ) ) {
+		$text = insightweb_si_import_json_as_csv( $text );
+	}
+	return '' === $text ? array() : insightweb_si_csv_rows( $text, insightweb_si_csv_delim( $text ) );
+}
+
+/** Whether a cell is a plain number ("12", "1,300", "4.5%"). */
+function insightweb_si_import_is_numeric( string $v ): bool {
+	$v = str_replace( array( ',', '%', ' ' ), '', $v );
+	return '' !== $v && is_numeric( $v );
+}
+
+/**
+ * Rows of a CSV, TSV, semicolon or pasted table: header (lower case) and rows as header => value. Reads UTF-16 and
+ * Windows-1252 exports, skips title lines before the header, and finds the delimiter. The header is the first row with
+ * two cells or more and no number in it.
+ *
+ * @param string $raw       File or pasted text.
+ * @param string $must_have A word the header row should contain, tried first (optional).
+ * @return array{0: string[], 1: array<int, array<string, string>>}
+ */
+function insightweb_si_parse_table( string $raw, string $must_have = '' ): array {
+	$grid  = insightweb_si_import_grid( $raw );
+	$found = -1;
+	$cands = array();
+	foreach ( array_slice( $grid, 0, 20, true ) as $i => $cells ) {
+		$text = array_filter( $cells, 'strlen' );
+		if ( count( $text ) >= 2 && ! array_filter( $text, 'insightweb_si_import_is_numeric' ) ) {
+			$cands[] = $i;
+		}
+	}
+	if ( '' !== $must_have ) {
+		foreach ( $cands as $i ) {
+			if ( preg_grep( '/' . preg_quote( $must_have, '/' ) . '/i', $grid[ $i ] ) ) {
+				$found = $i;
+				break;
+			}
+		}
+	}
+	$found = $found >= 0 ? $found : ( $cands ? $cands[0] : -1 );
+	if ( $found < 0 ) {
+		return array( array(), array() );
+	}
+	$head = array();
+	foreach ( $grid[ $found ] as $n => $h ) {
+		$h = strtolower( $h );
+		$h = '' === $h ? 'column ' . ( $n + 1 ) : $h;
+		while ( isset( $head[ $h ] ) ) {
+			$h .= ' (2)';
+		}
+		$head[ $h ] = $n;
+	}
+	$rows = array();
+	foreach ( array_slice( $grid, $found + 1 ) as $cells ) {
+		$row = array();
+		foreach ( $head as $h => $n ) {
+			$row[ $h ] = (string) ( $cells[ $n ] ?? '' );
 		}
 		$rows[] = $row;
 	}
-	return array( (array) $head, $rows );
+	return array( array_keys( $head ), $rows );
 }
 
 /**
@@ -88,11 +318,14 @@ function insightweb_si_import_col( array $head, array $words ): string {
 }
 
 /**
- * A search volume as a number: "1,300" → 1300, "1K – 10K" → 1000 (the lower bound), "2.4K" → 2400.
+ * A search volume as a number: "1,300" → 1300, "1.300" → 1300, "1K – 10K" → 1000 (the lower bound), "2.4K" → 2400.
  *
  * @param string $v Cell text.
  */
 function insightweb_si_import_number( string $v ): ?float {
+	if ( preg_match( '/^\s*\d{1,3}(\.\d{3})+\s*$/', $v ) ) { // 1.900 in a European file is one thousand nine hundred.
+		return (float) str_replace( '.', '', trim( $v ) );
+	}
 	if ( ! preg_match( '/([0-9][0-9,.]*)\s*([kKmM]?)/', $v, $m ) ) {
 		return null;
 	}
@@ -101,9 +334,202 @@ function insightweb_si_import_number( string $v ): ?float {
 }
 
 /**
+ * Read an import into one list of records, whatever the kind, so the preview and the store see the same rows.
+ *
+ * Each record: n (row number in the file), term, value (float or null), txt (text kept with the figure), d (day or month
+ * as Y-m-d, '' = now), extra (more figures), why ('' when the row is usable, else the reason it is skipped), other
+ * (a row that belongs to another source in the same file, left out without being an error).
+ *
+ * @param string $kind kp, trends, gov, keywords, openseo_serp or a keyword tool (ubersuggest, vidiq, semrush, openseo).
+ * @param string $raw  File or pasted text.
+ * @return array{error: string, cols: array<string, string>, recs: array<int, array>}
+ */
+function insightweb_si_import_read( string $kind, string $raw ): array {
+	$out = array(
+		'error' => '',
+		'cols'  => array(),
+		'recs'  => array(),
+	);
+	$rec = fn( int $n, string $term, ?float $value, string $why, array $more = array() ) => $more + array(
+		'n'     => $n,
+		'term'  => $term,
+		'value' => $value,
+		'txt'   => '',
+		'd'     => '',
+		'extra' => array(),
+		'why'   => $why,
+		'other' => false,
+	);
+	if ( 'keywords' === $kind ) { // One search per line: a comma may be part of it, so no table reader.
+		$lines = preg_split( '/\r\n|\r|\n/', insightweb_si_import_decode( $raw ) );
+		$start = in_array( strtolower( trim( (string) ( $lines[0] ?? '' ), " \t\"" ) ), insightweb_si_import_aliases()['keyword'], true ) ? 1 : 0;
+		foreach ( array_slice( (array) $lines, $start, null, true ) as $i => $line ) {
+			$t = sanitize_text_field( trim( $line, " \t\"" ) );
+			if ( '' === trim( $line ) ) {
+				continue;
+			}
+			$out['recs'][] = $rec( (int) $i + 1, $t, null, '' === $t ? __( 'empty', 'insightweb' ) : ( mb_strlen( $t ) > 150 ? __( 'longer than 150 characters', 'insightweb' ) : '' ) );
+		}
+		$out['cols'] = array( __( 'Keyword', 'insightweb' ) => __( 'each line', 'insightweb' ) );
+		return $out;
+	}
+	if ( 'trends' === $kind || 'gov' === $kind ) { // Headerless pastes: the position of a cell is its meaning.
+		$grid = insightweb_si_import_grid( $raw );
+		$vi   = 'trends' === $kind ? 1 : 2;
+		$skip = isset( $grid[0][ $vi ] ) && ( 'trends' === $kind ? ! is_numeric( $grid[0][ $vi ] ) : null === insightweb_si_import_number( $grid[0][ $vi ] ) ) ? 1 : 0;
+		foreach ( array_slice( $grid, $skip, null, true ) as $i => $c ) {
+			if ( 'trends' === $kind ) {
+				$term = sanitize_text_field( $c[0] ?? '' );
+				$v    = isset( $c[1] ) && is_numeric( $c[1] ) ? (float) $c[1] : null;
+				$why  = '' === $term ? __( 'no keyword', 'insightweb' ) : ( null === $v ? sprintf( /* translators: %s: cell text. */ __( 'value is not a number: "%s"', 'insightweb' ), mb_substr( (string) ( $c[1] ?? '' ), 0, 30 ) ) : '' );
+				$out['recs'][] = $rec( $i + 1, $term, $v, $why );
+				continue;
+			}
+			$v   = isset( $c[2] ) ? insightweb_si_import_number( $c[2] ) : null;
+			$why = count( $c ) < 3 ? __( 'needs state, measure and value', 'insightweb' ) : ( '' === $c[0] || '' === $c[1] ? __( 'state or measure is empty', 'insightweb' ) : ( null === $v ? __( 'value is not a number', 'insightweb' ) : '' ) );
+			$out['recs'][] = $rec(
+				$i + 1,
+				sanitize_text_field( ( $c[0] ?? '' ) . ' | ' . ( $c[1] ?? '' ) ),
+				$v,
+				$why,
+				array(
+					'extra' => array(
+						'state'   => sanitize_text_field( $c[0] ?? '' ),
+						'measure' => sanitize_text_field( $c[1] ?? '' ),
+						'asof'    => sanitize_text_field( $c[3] ?? '' ),
+						'url'     => esc_url_raw( $c[4] ?? '' ),
+					),
+				)
+			);
+		}
+		return $out;
+	}
+	list( $head, $rows ) = insightweb_si_parse_table( $raw );
+	if ( ! $head ) {
+		$out['error'] = __( 'No header row was found. The first line of the file should name the columns (for example Keyword and Volume).', 'insightweb' );
+		return $out;
+	}
+	$kcol = insightweb_si_import_find( $head, 'keyword' );
+	if ( '' === $kcol ) {
+		$out['error'] = __( 'No keyword column was found. Name it Keyword, Query, Term, Phrase or Search term.', 'insightweb' );
+		return $out;
+	}
+	$out['cols'][ __( 'Keyword', 'insightweb' ) ] = $kcol;
+	if ( 'openseo_serp' === $kind ) { // INSIGHTWEB_SI_OPENSEO_POS (openseo-positions.php).
+		$pcol = insightweb_si_import_find( $head, 'position' );
+		if ( '' === $pcol ) {
+			$out['error'] = __( 'No position column was found. Name it Position or Rank.', 'insightweb' );
+			return $out;
+		}
+		$col  = fn( array $names ) => (string) current( array_intersect( $head, $names ) );
+		$dcol = $col( array( 'date', 'day' ) );
+		$scol = $col( array( 'source' ) );
+		$out['cols'][ __( 'Position', 'insightweb' ) ] = $pcol;
+		if ( '' !== $dcol ) {
+			$out['cols'][ __( 'Day', 'insightweb' ) ] = $dcol;
+		}
+		$extra = array(
+			'url'  => $col( array( 'url' ) ),
+			'top3' => $col( array( 'top3', 'top 3' ) ),
+			'paa'  => $col( array( 'paa', 'people also ask' ) ),
+		);
+		$today = wp_date( 'Y-m-d' );
+		foreach ( $rows as $i => $r ) {
+			$term = sanitize_text_field( (string) $r[ $kcol ] );
+			$pos  = trim( sanitize_text_field( (string) $r[ $pcol ] ) );
+			$day  = $today;
+			$why  = '';
+			if ( '' !== $scol && false === stripos( (string) $r[ $scol ], 'openseo' ) ) {
+				$out['recs'][] = $rec( $i + 2, $term, null, '', array( 'other' => true ) ); // A browser check or another source in the same file.
+				continue;
+			}
+			if ( '' !== $dcol && '' !== trim( (string) $r[ $dcol ] ) ) {
+				$ts  = strtotime( trim( (string) $r[ $dcol ] ) );
+				$day = $ts ? gmdate( 'Y-m-d', $ts ) : '';
+				$why = $ts ? '' : sprintf( /* translators: %s: cell text. */ __( 'not a date: "%s"', 'insightweb' ), mb_substr( (string) $r[ $dcol ], 0, 30 ) );
+			}
+			$why = '' !== $why ? $why : ( '' === $term ? __( 'no keyword', 'insightweb' ) : ( '' === $pos ? __( 'no position', 'insightweb' ) : '' ) );
+			$more = array();
+			foreach ( $extra as $metric => $c ) {
+				$v = '' !== $c ? trim( sanitize_text_field( (string) $r[ $c ] ) ) : '';
+				if ( '' !== $v ) {
+					$more[ $metric ] = $v;
+				}
+			}
+			$out['recs'][] = $rec(
+				$i + 2,
+				$term,
+				is_numeric( $pos ) ? (float) $pos : null,
+				$why,
+				array(
+					'txt'   => mb_substr( $pos, 0, 16 ),
+					'd'     => $day,
+					'extra' => $more,
+				)
+			);
+		}
+		return $out;
+	}
+	// Volume figures: Keyword Planner and the keyword tools.
+	$vcol = insightweb_si_import_find( $head, 'volume' );
+	if ( '' === $vcol ) {
+		$out['error'] = __( 'No volume column was found. Name it Volume, Search volume or Avg. monthly searches.', 'insightweb' );
+		return $out;
+	}
+	$out['cols'][ __( 'Volume', 'insightweb' ) ] = $vcol;
+	$tools = function_exists( 'insightweb_si_tools' ) ? insightweb_si_tools() : array();
+	$mcol  = isset( $tools[ $kind ] ) ? (string) current( array_intersect( $head, array( 'month', 'date' ) ) ) : ''; // exact: "monthly searches" is the volume
+	if ( '' !== $mcol ) {
+		$out['cols'][ __( 'Month', 'insightweb' ) ] = $mcol;
+	}
+	$sd    = insightweb_si_import_col( $head, array( 'seo difficulty' ) );
+	$extra = isset( $tools[ $kind ] ) ? array_filter(
+		array(
+			'SD'          => '' !== $sd ? $sd : (string) current( array_intersect( $head, array( 'sd', 'kd', 'kd %', 'keyword difficulty' ) ) ), // "sd" exactly: "cpc (usd)" contains it
+			'CPC'         => insightweb_si_import_col( $head, array( 'cpc' ) ),
+			'competition' => insightweb_si_import_col( $head, array( 'competition', 'competitive density' ) ),
+			'score'       => insightweb_si_import_col( $head, array( 'overall', 'score' ) ),
+		)
+	) : array();
+	foreach ( $rows as $i => $r ) {
+		$term = sanitize_text_field( (string) $r[ $kcol ] );
+		$cell = (string) $r[ $vcol ];
+		$vol  = insightweb_si_import_number( $cell );
+		$why  = '' === $term ? __( 'no keyword', 'insightweb' ) : ( null === $vol ? sprintf( /* translators: %s: cell text. */ __( 'volume is not a number: "%s"', 'insightweb' ), mb_substr( $cell, 0, 30 ) ) : '' );
+		$d    = '';
+		if ( '' === $why && '' !== $mcol && '' !== trim( (string) $r[ $mcol ] ) ) {
+			$m  = trim( (string) $r[ $mcol ] );
+			$ts = strtotime( $m . ( preg_match( '/^\d{4}-\d{2}$/', $m ) ? '-01' : '' ) );
+			if ( ! $ts ) {
+				$why = sprintf( /* translators: %s: cell text. */ __( 'not a month: "%s"', 'insightweb' ), mb_substr( $m, 0, 30 ) );
+			} else {
+				$d = gmdate( 'Y-m-01', $ts );
+			}
+		}
+		$txt = array();
+		foreach ( $extra as $label => $c ) {
+			if ( '' !== trim( (string) ( $r[ $c ] ?? '' ) ) ) {
+				$txt[] = $label . ' ' . sanitize_text_field( (string) $r[ $c ] );
+			}
+		}
+		$out['recs'][] = $rec(
+			$i + 2,
+			$term,
+			$vol,
+			$why,
+			array(
+				'txt' => isset( $tools[ $kind ] ) ? implode( ' · ', $txt ) : mb_substr( $cell, 0, 40 ),
+				'd'   => $d,
+			)
+		);
+	}
+	return $out;
+}
+
+/**
  * Store one import.
  *
- * @param string $kind kp, trends or gov.
+ * @param string $kind kp, trends, gov, keywords, links or a kind another file adds.
  * @param string $raw  File or pasted text.
  * @return array{rows: int, skipped: int, error: string}
  */
@@ -120,46 +546,64 @@ function insightweb_si_import( string $kind, string $raw ): array {
 		'skipped' => 0,
 		'error'   => '',
 	);
-	$put   = function ( bool $ok ) use ( &$out ) {
+	if ( 'links' === $kind ) {
+		return insightweb_si_import_links( $raw );
+	}
+	$read = insightweb_si_import_read( $kind, $raw );
+	if ( '' !== $read['error'] ) {
+		$out['error'] = $read['error'];
+		return $out;
+	}
+	$recs = array_filter( $read['recs'], fn( $r ) => ! $r['other'] );
+	$put  = function ( bool $ok ) use ( &$out ) {
 		$ok ? ++$out['rows'] : ++$out['skipped'];
 	};
-	if ( 'trends' === $kind || 'gov' === $kind ) {
-		$lines = array_filter( array_map( 'trim', (array) preg_split( '/\r\n|\r|\n/', $raw ) ) );
-		foreach ( $lines as $line ) {
-			$cells = array_map( 'trim', str_getcsv( $line, substr_count( $line, "\t" ) ? "\t" : ',', '"', '\\' ) );
-			if ( 'trends' === $kind ) {
-				$v = isset( $cells[1] ) && is_numeric( $cells[1] ) ? (float) $cells[1] : null;
-				if ( '' === ( $cells[0] ?? '' ) || null === $v ) {
-					++$out['skipped'];
-					continue;
-				}
-				$id = (int) current( insightweb_si_kw_ids( array( sanitize_text_field( $cells[0] ) ), 0 ) );
-				if ( $id ) { // A new paste replaces the keyword's earlier pasted figure (the workers' rows stay).
-					$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE src = 'trends' AND metric = 'index' AND period = '12m' AND kw_id = %d AND txt = 'import'", $o, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				}
-				$put(
-					$id && insightweb_si_obs_put(
-						$id,
-						'',
-						'trends',
-						'index',
-						'12m',
-						wp_date( 'Y-m-d' ),
-						array(
-							'value' => $v,
-							'txt'   => 'import', // Marks pasted rows apart from the workers job's.
-						)
-					)
-				);
-				continue;
-			}
-			$v = isset( $cells[2] ) ? insightweb_si_import_number( $cells[2] ) : null;
-			if ( count( $cells ) < 3 || null === $v || '' === $cells[0] || '' === $cells[1] ) {
+	if ( 'keywords' === $kind ) {
+		$labels = array();
+		foreach ( $recs as $r ) {
+			'' === $r['why'] ? $labels[] = $r['term'] : ++$out['skipped'];
+		}
+		$list = insightweb_si_checklist_merge( insightweb_si_checklist(), $labels );
+		update_option( 'insightweb_checklist', array_slice( $list, 0, 500 ), false );
+		$out['rows'] = count( $labels );
+		return $out;
+	}
+	if ( 'trends' === $kind ) {
+		foreach ( $recs as $r ) {
+			if ( '' !== $r['why'] ) {
 				++$out['skipped'];
 				continue;
 			}
-			$key = sanitize_text_field( $cells[0] ) . '|' . sanitize_text_field( $cells[1] );
-			$txt = implode( ' | ', array( sanitize_text_field( $cells[0] ), sanitize_text_field( $cells[1] ), esc_url_raw( $cells[4] ?? '' ), sanitize_text_field( $cells[3] ?? '' ) ) );
+			$id = (int) current( insightweb_si_kw_ids( array( $r['term'] ), 0 ) );
+			if ( $id ) { // A new paste replaces the keyword's earlier pasted figure (the workers' rows stay).
+				$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE src = 'trends' AND metric = 'index' AND period = '12m' AND kw_id = %d AND txt = 'import'", $o, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+			$put(
+				$id && insightweb_si_obs_put(
+					$id,
+					'',
+					'trends',
+					'index',
+					'12m',
+					wp_date( 'Y-m-d' ),
+					array(
+						'value' => $r['value'],
+						'txt'   => 'import', // Marks pasted rows apart from the workers job's.
+					)
+				)
+			);
+		}
+		return $out;
+	}
+	if ( 'gov' === $kind ) {
+		foreach ( $recs as $r ) {
+			if ( '' !== $r['why'] ) {
+				++$out['skipped'];
+				continue;
+			}
+			$x   = $r['extra'];
+			$key = $x['state'] . '|' . $x['measure'];
+			$txt = implode( ' | ', array( $x['state'], $x['measure'], $x['url'], $x['asof'] ) );
 			$put(
 				insightweb_si_obs_put(
 					0,
@@ -169,7 +613,7 @@ function insightweb_si_import( string $kind, string $raw ): array {
 					'month',
 					$month,
 					array(
-						'value' => $v,
+						'value' => $r['value'],
 						'txt'   => $txt,
 					)
 				)
@@ -177,23 +621,16 @@ function insightweb_si_import( string $kind, string $raw ): array {
 		}
 		return $out;
 	}
-	list( $head, $rows ) = insightweb_si_parse_table( $raw, 'keyword' );
-	if ( ! $head ) {
-		$out['error'] = __( 'No header row was found. Check that the file is the right export.', 'insightweb' );
-		return $out;
+	$labels = array();
+	foreach ( $recs as $r ) {
+		if ( '' === $r['why'] ) {
+			$labels[] = $r['term'];
+		}
 	}
-	$kcol = insightweb_si_import_col( $head, array( 'keyword' ) );
-	$vcol = insightweb_si_import_col( $head, array( 'avg. monthly searches', 'monthly searches', 'volume' ) );
-	if ( '' === $kcol || '' === $vcol ) {
-		$out['error'] = __( 'The file needs a keyword column and a volume column.', 'insightweb' );
-		return $out;
-	}
-	$labels = array_filter( array_map( fn( $r ) => sanitize_text_field( (string) $r[ $kcol ] ), $rows ) );
-	$ids    = insightweb_si_kw_ids( $labels, 0 );
-	foreach ( $rows as $r ) {
-		$id  = (int) ( $ids[ insightweb_si_norm( sanitize_text_field( (string) $r[ $kcol ] ) ) ] ?? 0 );
-		$vol = insightweb_si_import_number( (string) $r[ $vcol ] );
-		if ( ! $id || null === $vol ) {
+	$ids = insightweb_si_kw_ids( $labels, 0 );
+	foreach ( $recs as $r ) {
+		$id = (int) ( $ids[ insightweb_si_norm( $r['term'] ) ] ?? 0 );
+		if ( '' !== $r['why'] || ! $id ) {
 			++$out['skipped'];
 			continue;
 		}
@@ -206,8 +643,8 @@ function insightweb_si_import( string $kind, string $raw ): array {
 				'month',
 				$month,
 				array(
-					'value' => $vol,
-					'txt'   => mb_substr( (string) $r[ $vcol ], 0, 40 ),
+					'value' => $r['value'],
+					'txt'   => $r['txt'],
 				)
 			)
 		);
@@ -215,116 +652,29 @@ function insightweb_si_import( string $kind, string $raw ): array {
 	return $out;
 }
 
-/** Settings tab rows: imports and paste forms (added to the form-table through insightweb_si_settings_rows). */
-function insightweb_si_import_rows(): void {
-	echo '<tr><th scope="row"><label for="insightweb-import-kind">' . esc_html__( 'Imports', 'insightweb' ) . '</label></th><td>';
-	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_import">';
-	wp_nonce_field( 'insightweb_import' );
-	echo '<p><select id="insightweb-import-kind" name="kind">';
-	foreach ( insightweb_si_import_kinds() as $k => $label ) {
-		echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $label ) . '</option>';
-	}
-	echo '</select></p>';
-	echo '<p><label for="insightweb-import-file">' . esc_html__( 'CSV file', 'insightweb' ) . '</label> <input type="file" id="insightweb-import-file" name="file" accept=".csv,.tsv,.txt,text/csv,text/plain"></p>';
-	echo '<p><label for="insightweb-import-paste">' . esc_html__( 'Or paste', 'insightweb' ) . '</label><br><textarea id="insightweb-import-paste" name="paste" rows="5" class="large-text"></textarea></p>';
-	echo insightweb_submit( __( 'Import', 'insightweb' ), 'upload', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '<p class="description">' . esc_html__( 'Files are read once and deleted. Volumes and positions are stored for this month; a second import in the same month replaces the first.', 'insightweb' ) . '</p>';
-	echo '</form>';
-	global $wpdb;
-	if ( insightweb_si_ready() ) {
-		$o    = insightweb_si_table( 'obs' );
-		$last = (array) $wpdb->get_results( $wpdb->prepare( "SELECT src, MAX(fetched) f, COUNT(*) n FROM %i WHERE src IN ('kp', 'gov', 'openseo_serp') OR (src = 'trends' AND txt = 'import') GROUP BY src", $o ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		if ( $last ) {
-			echo '<ul>';
-			foreach ( $last as $l ) {
-				/* translators: 1: source, 2: rows, 3: date and time. */
-				echo '<li>' . esc_html( sprintf( __( '%1$s: %2$s rows, last import %3$s', 'insightweb' ), $l->src, number_format_i18n( (int) $l->n ), mysql2date( 'j M Y, H:i', $l->f ) ) ) . '</li>';
-			}
-			echo '</ul>';
-		}
-	}
-	echo '</td></tr>';
-}
-add_action( 'insightweb_si_settings_rows', 'insightweb_si_import_rows' );
-
 /**
- * Who may send an import: the Search Insights managers, or a separate sender account that has only the capability
- * insightweb_si_import (the owner creates that user; it can import and nothing else in Search Insights).
+ * Store a Search Console Links export, or a list of linking pages or sites, from the Import screen.
+ *
+ * @param string $raw File or pasted text.
+ * @return array{rows: int, skipped: int, error: string}
  */
-function insightweb_si_can_import(): bool {
-	return current_user_can( insightweb_si_cap() ) || current_user_can( 'insightweb_import' );
+function insightweb_si_import_links( string $raw ): array {
+	$today   = wp_date( 'Y-m-d' );
+	$sources = insightweb_si_links_import_sources();
+	$parsed  = insightweb_si_links_import_parse( $raw, home_url( '/' ), '', $today, $today );
+	$src     = 'list' === $parsed['kind'] ? 'other' : 'gsc';
+	/* translators: 1: source, 2: date read. */
+	$source          = sprintf( __( '%1$s, read %2$s', 'insightweb' ), $sources[ $src ], wp_date( 'j M Y' ) );
+	$parsed          = insightweb_si_links_import_parse( $raw, home_url( '/' ), $source, $today, $today );
+	$res             = insightweb_si_links_import_store( $parsed, $sources[ $src ], $today );
+	return array(
+		'rows'    => $res['added'] + $res['updated'] + $res['pages'],
+		'skipped' => $res['skipped'] + $res['failed'],
+		'error'   => $res['error'],
+	);
 }
 
-add_action(
-	'admin_post_insightweb_import',
-	function () {
-		if ( ! insightweb_si_can_import() || ! check_admin_referer( 'insightweb_import' ) ) {
-			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
-		}
-		$kind = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : '';
-		if ( ! isset( insightweb_si_import_kinds()[ $kind ] ) ) {
-			wp_die( esc_html__( 'Unknown import.', 'insightweb' ), 400 );
-		}
-		$raw = isset( $_POST['paste'] ) ? (string) wp_unslash( $_POST['paste'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- parsed as CSV; each value is sanitised where it is stored.
-		if ( ! empty( $_FILES['file']['name'] ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-			// The extension is checked here; WordPress's content sniffing is skipped because Keyword Planner's UTF-16
-			// exports are often detected as binary and refused. The file is only read as text and deleted at once.
-			$name = sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised here.
-			if ( ! in_array( strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ), array( 'csv', 'tsv', 'txt' ), true ) ) {
-				wp_die( esc_html__( 'Upload a .csv, .tsv or .txt file.', 'insightweb' ), '', array( 'back_link' => true ) );
-			}
-			$up = wp_handle_upload(
-				$_FILES['file'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- core upload handling checks it.
-				array(
-					'test_form' => false,
-					'test_type' => false,
-				)
-			);
-			if ( ! empty( $up['error'] ) ) {
-				wp_die( esc_html( $up['error'] ), '', array( 'back_link' => true ) );
-			}
-			$raw = (string) file_get_contents( $up['file'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the uploaded file.
-			wp_delete_file( $up['file'] );
-		}
-		$res = '' === trim( $raw ) ? array(
-			'rows'    => 0,
-			'skipped' => 0,
-			'error'   => __( 'Nothing to import: choose a file or paste the rows.', 'insightweb' ),
-		) : insightweb_si_import( $kind, $raw );
-		set_transient( 'insightweb_import_result_' . get_current_user_id(), $res + array( 'kind' => $kind ), 5 * MINUTE_IN_SECONDS );
-		wp_safe_redirect( add_query_arg( 'imported', 1, insightweb_si_return_url( 'settings' ) ) );
-		exit;
-	}
-);
-
-add_action(
-	'insightweb_si_settings_notices',
-	function () {
-		if ( ! isset( $_GET['imported'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
-			return;
-		}
-		$r = get_transient( 'insightweb_import_result_' . get_current_user_id() );
-		if ( ! is_array( $r ) ) {
-			return;
-		}
-		if ( '' !== $r['error'] ) {
-			wp_admin_notice( esc_html( $r['error'] ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
-			return;
-		}
-		/* translators: 1: import kind, 2: rows stored, 3: rows skipped. */
-		$msg = sprintf( __( '%1$s: %2$s rows stored, %3$s skipped.', 'insightweb' ), insightweb_si_import_kinds()[ $r['kind'] ] ?? $r['kind'], number_format_i18n( (int) $r['rows'] ), number_format_i18n( (int) $r['skipped'] ) );
-		if ( ! empty( $r['other'] ) ) {
-			/* translators: %s: rows. */
-			$msg .= ' ' . sprintf( __( '%s rows from another source (such as the browser checks) were left out.', 'insightweb' ), number_format_i18n( (int) $r['other'] ) );
-		}
-		if ( ! empty( $r['rising'] ) ) {
-			/* translators: %s: terms. */
-			$msg .= ' ' . sprintf( __( '%s terms that are not keywords yet went to Rising.', 'insightweb' ), number_format_i18n( (int) $r['rising'] ) );
-		}
-		wp_admin_notice( esc_html( $msg ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
-	}
-);
+require_once __DIR__ . '/import-page.php'; // the one Import screen: detect, preview, confirm, PDF text
 
 add_filter(
 	'insightweb_si_sources',

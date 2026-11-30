@@ -4,8 +4,11 @@
  *
  * What a custom integration does: the plugin stores it (the key or token masked, never sent back to the browser),
  * tests it (one light request), switches reading on and off, and hands its saved details to code or another plugin
- * through the filter insightweb_custom_integration_data. It does not invent any data mapping: nothing is imported
- * from it unless code reads it and does so.
+ * through the filter insightweb_custom_integration_data. Each has a kind (generic key, OpenSEO, OpenRush, SERP or ranking
+ * API: insightweb-integration-drivers.php) saying what it is meant to provide. Nothing is read from it unless a driver
+ * exists for its kind or code reads it; the row then offers "Import a file instead".
+ *
+ * Saving one with a website (or a test or feed address) fetches its icon once, without ever blocking the save.
  *
  *   $data = apply_filters( 'insightweb_custom_integration_data', array(), 'custom-my-service' );
  *   // array() while it is disconnected or unknown, else: id, label, type, value (the key, token or address), test_url, header, module.
@@ -41,7 +44,7 @@ function insightweb_custom_key_name( string $slug ): string {
 /**
  * Check what the form sent. Pure apart from the list of icons and ids passed in.
  *
- * @param array    $in       Posted: label, type, value, test_url, header, icon, module.
+ * @param array    $in       Posted: label, type, kind, value, site, test_url, header, icon, module.
  * @param string[] $icons    Bundled icon names.
  * @param bool     $is_new   True when adding (a value is then required for key and url types).
  * @param string[] $taken    Slugs already used by other integrations (and built-in ids).
@@ -82,6 +85,26 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 	if ( '' !== $header && ! preg_match( '/^[A-Za-z0-9-]{1,40}$/', $header ) ) {
 		$err[] = __( 'The header name may hold only letters, numbers and dashes.', 'insightweb' );
 	}
+	$kind = (string) ( $in['kind'] ?? 'generic' );
+	if ( '' === $kind ) {
+		$kind = 'generic';
+	}
+	if ( function_exists( 'insightweb_integration_kinds' ) && ! isset( insightweb_integration_kinds()[ $kind ] ) ) {
+		$err[] = __( 'Choose what the integration is for from the list.', 'insightweb' );
+		$kind  = 'generic';
+	}
+	$site   = trim( (string) ( $in['site'] ?? '' ) );
+	$domain = '';
+	if ( function_exists( 'insightweb_domain_of' ) ) {
+		if ( '' !== $site ) {
+			$domain = insightweb_domain_of( $site );
+			if ( '' === $domain ) {
+				$err[] = __( 'The website must be a site name such as example.com.', 'insightweb' );
+			}
+		} else {
+			$domain = insightweb_domain_of( '' !== $test ? $test : ( 'url' === $type ? $value : '' ) );
+		}
+	}
 	$icon = (string) ( $in['icon'] ?? 'key' );
 	if ( '' === $icon ) {
 		$icon = 'key';
@@ -99,6 +122,8 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 			'slug'     => $slug,
 			'label'    => $label,
 			'type'     => $type,
+			'kind'     => $kind,
+			'domain'   => $domain,
 			'icon'     => $icon,
 			'test_url' => $test,
 			'header'   => $header,
@@ -119,7 +144,8 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
  * @return true|WP_Error
  */
 function insightweb_custom_test( array $def, string $value ) {
-	$url = '' !== (string) $def['test_url'] ? (string) $def['test_url'] : ( 'url' === $def['type'] ? $value : '' );
+	$kind_test = function_exists( 'insightweb_integration_kinds' ) ? (string) ( insightweb_integration_kinds()[ (string) ( $def['kind'] ?? '' ) ]['test_url'] ?? '' ) : '';
+	$url       = '' !== (string) $def['test_url'] ? (string) $def['test_url'] : ( '' !== $kind_test ? $kind_test : ( 'url' === $def['type'] ? $value : '' ) ); // A kind may carry its own free test call (OpenRush: the credit balance).
 	if ( '' === $url ) {
 		return new WP_Error( 'insightweb_key_test', __( 'Saved. No test address was given, so there is nothing to call.', 'insightweb' ) );
 	}
@@ -159,6 +185,8 @@ function insightweb_custom_all(): array {
 			$out[ $slug ] = array_merge(
 				array(
 					'type'     => 'key',
+					'kind'     => 'generic',
+					'domain'   => '',
 					'icon'     => 'key',
 					'test_url' => '',
 					'header'   => '',
@@ -182,7 +210,7 @@ function insightweb_custom_key_entries(): array {
 		$out[] = array(
 			'id'      => insightweb_custom_key_name( $slug ),
 			'label'   => $d['label'],
-			'help'    => __( 'An integration you added. It is stored and tested here; code reads it through insightweb_custom_integration_data.', 'insightweb' ),
+			'help'    => __( 'An integration you added. It is stored and tested here.', 'insightweb' ),
 			'used_by' => 'custom-' . $slug,
 			'kind'    => 'url' === $d['type'] ? 'url' : 'secret',
 			'test'    => static fn( string $v ) => insightweb_custom_test( $d, $v ),
@@ -201,7 +229,9 @@ function insightweb_custom_connection_entries(): array {
 			'label'    => $d['label'],
 			'icon'     => $d['icon'],
 			'provider' => $sk ? 'sitekit' : 'key',
-			'summary'  => __( 'Added by you. Stored and tested here; code or another plugin reads it through insightweb_custom_integration_data. Nothing is imported by itself.', 'insightweb' ),
+			'summary'  => function_exists( 'insightweb_integration_state_line' ) ? insightweb_integration_state_line( (string) $d['kind'] ) : __( 'Added by you. Stored and tested here; code or another plugin reads it through insightweb_custom_integration_data.', 'insightweb' ),
+			'kind'     => $d['kind'],
+			'provides' => function_exists( 'insightweb_integration_kinds' ) ? (array) ( insightweb_integration_kinds()[ insightweb_integration_kind( (string) $d['kind'] ) ]['provides'] ?? array() ) : array(),
 			'source'   => '',
 			'module'   => $sk ? $d['module'] : '',
 			'keys'     => $sk ? array() : array( insightweb_custom_key_name( $slug ) ),
@@ -227,6 +257,8 @@ function insightweb_custom_edit_fields( string $conn_id ): ?array {
 	return array(
 		'label'    => $d['label'],
 		'type'     => $d['type'],
+		'kind'     => $d['kind'],
+		'site'     => $d['domain'],
 		'icon'     => $d['icon'],
 		'test_url' => $d['test_url'],
 		'header'   => $d['header'],
@@ -255,6 +287,7 @@ function insightweb_custom_save( array $in, ?string $slug = null ) {
 	}
 	$value = $def['value'];
 	unset( $def['value'] );
+	$before_domain       = (string) ( $all[ $def['slug'] ]['domain'] ?? '' );
 	$all[ $def['slug'] ] = $def;
 	update_option( INSIGHTWEB_CUSTOM_OPTION, $all, false );
 	if ( '' !== $value && 'sitekit' !== $def['type'] ) {
@@ -262,7 +295,33 @@ function insightweb_custom_save( array $in, ?string $slug = null ) {
 		update_option( INSIGHTWEB_KEYS_OPTION, array_merge( (array) get_option( INSIGHTWEB_KEYS_OPTION, array() ), array( $name => $value ) ), false );
 	}
 	insightweb_connections( true );
+	insightweb_custom_icon( 'custom-' . $def['slug'], $before_domain !== $def['domain'] );
 	return array( 'id' => 'custom-' . $def['slug'] );
+}
+
+/**
+ * Fetch the icon of a saved integration. After the save and never part of it: whatever happens, the integration is saved.
+ * Runs only where WordPress's HTTP and media functions exist, and a site can switch it off with the filter
+ * insightweb_icon_autofetch.
+ *
+ * @param string $id      custom-<slug>.
+ * @param bool   $changed The website changed, so a logo fetched for the old one goes.
+ */
+function insightweb_custom_icon( string $id, bool $changed ): void {
+	if ( ! function_exists( 'insightweb_icon_fetch' ) || ! function_exists( 'wp_safe_remote_get' ) || ! apply_filters( 'insightweb_icon_autofetch', true, $id ) ) {
+		return;
+	}
+	if ( $changed ) {
+		insightweb_logo_set( $id, 0 );
+	}
+	if ( '' === insightweb_icon_domain( $id ) || 'monogram' !== insightweb_logo_source( $id ) ) {
+		return;
+	}
+	try {
+		insightweb_icon_fetch( $id );
+	} catch ( \Throwable $e ) {
+		insightweb_icon_status_set( $id, false, '', __( 'The icon could not be fetched.', 'insightweb' ) );
+	}
 }
 
 /**
@@ -282,6 +341,9 @@ function insightweb_custom_remove( string $slug ): bool {
 	unset( $keys[ insightweb_custom_key_name( $slug ) ] );
 	update_option( INSIGHTWEB_KEYS_OPTION, $keys, false );
 	delete_option( insightweb_conn_option( 'custom-' . $slug ) );
+	if ( function_exists( 'insightweb_logo_set' ) ) {
+		insightweb_logo_set( 'custom-' . $slug, 0 );
+	}
 	insightweb_connections( true );
 	return true;
 }
@@ -303,6 +365,7 @@ function insightweb_custom_integration_data( $data, $id ) {
 		'id'       => 'custom-' . $slug,
 		'label'    => $d['label'],
 		'type'     => $d['type'],
+		'kind'     => $d['kind'],
 		'value'    => insightweb_key( insightweb_custom_key_name( $slug ) ),
 		'test_url' => $d['test_url'],
 		'header'   => $d['header'],
@@ -361,55 +424,98 @@ function insightweb_custom_remove_form( string $slug, string $form_id = '' ): st
 		. '</form>';
 }
 
+/** The fields a failed add or edit keeps for the next draw of the form. The key is never among them. */
+function insightweb_custom_draft_fields(): array {
+	return array( 'label', 'type', 'kind', 'site', 'module', 'test_url', 'header', 'icon' );
+}
+
+/** Keep what was typed (without the key) for five minutes, for the form to show again after a refusal. */
+function insightweb_custom_draft_set( array $post, string $slug = '' ): void {
+	$d = array( '_slug' => $slug );
+	foreach ( insightweb_custom_draft_fields() as $f ) {
+		$d[ $f ] = isset( $post[ $f ] ) && is_scalar( $post[ $f ] ) ? sanitize_text_field( (string) $post[ $f ] ) : '';
+	}
+	set_transient( 'insightweb_custom_draft_' . get_current_user_id(), $d, 300 );
+}
+
+/** What a refused form held, once; false when there is nothing. */
+function insightweb_custom_draft_take() {
+	$d = get_transient( 'insightweb_custom_draft_' . get_current_user_id() );
+	if ( is_array( $d ) ) {
+		delete_transient( 'insightweb_custom_draft_' . get_current_user_id() );
+		return $d;
+	}
+	return false;
+}
+
 /**
- * The "Add integration" panel: a button that opens the form. With ?iw_edit=<slug> the same form opens filled in to edit
- * that integration (its key stays unseen; empty keeps it). Server-rendered; no script.
+ * The "Add integration" panel: one button that opens a compact form (name, what it is for, key, Add), with the rest under
+ * "More options". With ?iw_edit=<slug> the same form opens filled in to edit that integration (its key stays unseen; empty
+ * keeps it). After a refusal it opens again with what was typed (not the key). Server-rendered; no script.
  */
 function insightweb_custom_form_html(): string {
-	$slug = isset( $_GET['iw_edit'] ) ? sanitize_key( wp_unslash( $_GET['iw_edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to show.
+	$slug  = isset( $_GET['iw_edit'] ) ? sanitize_key( wp_unslash( $_GET['iw_edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to show.
+	$draft = isset( $_GET['iw_draft'] ) ? insightweb_custom_draft_take() : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag only.
+	if ( is_array( $draft ) && '' === $slug && '' !== (string) $draft['_slug'] ) {
+		$slug = sanitize_key( (string) $draft['_slug'] );
+	}
 	$edit = '' !== $slug ? insightweb_custom_edit_fields( 'custom-' . $slug ) : null;
 	$f    = array_merge(
 		array(
 			'label'    => '',
 			'type'     => 'key',
+			'kind'     => 'generic',
+			'site'     => '',
 			'icon'     => 'key',
 			'test_url' => '',
 			'header'   => '',
 			'module'   => '',
 			'hasValue' => false,
 		),
-		(array) $edit
+		(array) $edit,
+		is_array( $draft ) ? array_diff_key( $draft, array( '_slug' => 1 ) ) : array()
 	);
 	$types = array(
 		'key'     => __( 'API key or token', 'insightweb' ),
 		'url'     => __( 'Feed or endpoint address', 'insightweb' ),
 		'sitekit' => __( 'Site Kit service', 'insightweb' ),
 	);
-	$out  = '<details class="iw-add" id="iw-add"' . ( $edit ? ' open' : '' ) . '><summary class="insightweb-btn">' . insightweb_label( $edit ? 'edit' : 'add', $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</summary>';
-	$out .= '<form class="iw-form" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="' . ( $edit ? 'edit' : 'add' ) . '">';
+	$kinds = function_exists( 'insightweb_integration_kinds' ) ? insightweb_integration_kinds() : array( 'generic' => array( 'label' => __( 'Generic key', 'insightweb' ) ) );
+	$more  = $edit || is_array( $draft );
+	$out   = '<div class="iw-add" id="iw-add"' . '><p class="insightweb-subhead">' . insightweb_label( $edit ? 'edit' : 'add', $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</p>';
+	$out  .= '<form class="iw-form iw-form--compact" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="' . ( $edit ? 'edit' : 'add' ) . '">';
 	if ( $edit ) {
 		$out .= '<input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">';
 	}
-	$out .= '<p class="iw-form__help">' . esc_html__( 'The plugin stores it, tests it, and hands it to code or another plugin through the insightweb_custom_integration_data filter. It does not map or import any data by itself.', 'insightweb' ) . '</p>';
+	$out .= '<div class="iw-form__line">';
 	$out .= '<label>' . esc_html__( 'Name', 'insightweb' ) . '<input type="text" name="label" maxlength="60" required value="' . esc_attr( $f['label'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'For', 'insightweb' ) . '<select name="kind">';
+	foreach ( $kinds as $k => $kd ) {
+		$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['kind'], $k, false ) . '>' . esc_html( $kd['label'] ) . '</option>';
+	}
+	$out .= '</select></label>';
+	$out .= '<label>' . esc_html__( 'Key, token or address', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
+	$out .= '<p class="description">' . esc_html__( 'Which credential: OpenRush takes its API key (starts with or_); its test reads your credit balance, which is free. Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) . '</p>';
+	$out .= '<div class="iw-form__actions">' . insightweb_btn( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ), $edit ? 'save' : 'add', array( 'type' => 'submit', 'variant' => 'primary' ) );
+	if ( $edit ) {
+		$out .= insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn' ) );
+	}
+	$out .= '</div></div>';
+	$out .= '<div class="iw-more"' . '><p class="insightweb-subhead">' . esc_html__( 'More options', 'insightweb' ) . '</p><div class="iw-form__grid">';
 	$out .= '<label>' . esc_html__( 'Type', 'insightweb' ) . '<select name="type">';
 	foreach ( $types as $k => $l ) {
 		$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['type'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 	}
 	$out .= '</select></label>';
-	$out .= '<label>' . esc_html__( 'Key, token or address (masked)', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Website (for its icon)', 'insightweb' ) . '<input type="text" name="site" placeholder="example.com" value="' . esc_attr( $f['site'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Test address', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Header name for the key (else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
 	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense" value="' . esc_attr( $f['module'] ) . '"></label>';
-	$out .= '<label>' . esc_html__( 'Test address (optional)', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
-	$out .= '<label>' . esc_html__( 'Header name for the key (optional, else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
-	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Icon', 'insightweb' ) . '</legend>';
+	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Fallback icon', 'insightweb' ) . '</legend>';
 	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
 		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . checked( $f['icon'], $name, false ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
 	}
-	$out .= '</fieldset><div class="iw-form__actions">' . insightweb_btn( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ), $edit ? 'save' : 'add', array( 'type' => 'submit', 'variant' => 'primary' ) );
-	if ( $edit ) {
-		$out .= insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn' ) );
-	}
-	return $out . '</div></form></details>';
+	return $out . '</fieldset></div></div></form></div>';
 }
 
 /**
@@ -428,7 +534,7 @@ function insightweb_custom_handle( string $do, string $slug, array $post ): stri
 		return 'error:' . rawurlencode( __( 'Unknown action.', 'insightweb' ) );
 	}
 	$in = array();
-	foreach ( array( 'label', 'type', 'value', 'module', 'test_url', 'header', 'icon' ) as $field ) {
+	foreach ( array( 'label', 'type', 'kind', 'value', 'site', 'module', 'test_url', 'header', 'icon' ) as $field ) {
 		$in[ $field ] = isset( $post[ $field ] ) && is_scalar( $post[ $field ] ) ? sanitize_text_field( (string) $post[ $field ] ) : '';
 	}
 	$r = insightweb_custom_save( $in, 'edit' === $do ? $slug : null );

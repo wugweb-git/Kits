@@ -330,9 +330,26 @@ add_filter(
 	30
 );
 
+add_filter(
+	'set_screen_option_insightweb_server_per_page',
+	function ( $keep, $option, $value ) {
+		return max( 10, min( 200, (int) $value ) );
+	},
+	10,
+	3
+);
+
 add_action(
 	'insightweb_si_load_tab_server',
 	function () {
+		add_screen_option(
+			'per_page',
+			array(
+				'label'   => __( 'Days per page', 'insightweb' ),
+				'default' => 30,
+				'option'  => 'insightweb_server_per_page',
+			)
+		);
 		require_once __DIR__ . '/class-insightweb-server-table.php';
 	}
 );

@@ -39,7 +39,7 @@ t( array( 'overview', 'keywords', 'rising', 'pages', 'links', 'clarity', 'server
 t( ! isset( $items['more'] ) && ! isset( $items['sourcing'] ), 'no More from Kits and no Sourcing keywords entry' );
 t( 'insightweb' === insightweb_si_submenu_slug( 'overview' ) && 'admin.php?page=insightweb&tab=server' === insightweb_si_submenu_slug( 'server' ), 'entries link to their tab address' );
 $menu = file_get_contents( dirname( __DIR__ ) . '/includes/search-insights/admin.php' );
-t( substr_count( $menu, 'insightweb_si_cap(), $slug' ) >= 2, 'every submenu entry uses the tab capability (insightweb_si_cap())' );
+t( 1 === substr_count( $menu, 'add_submenu_page(' ) && false !== strpos( $menu, 'insightweb_si_cap(), INSIGHTWEB_SI_SLUG' ), 'one submenu entry only (the tab bar on the page is the one menu), with the tab capability (insightweb_si_cap())' );
 $GLOBALS['TABS'] = array();
 t( array( 'overview', 'keywords', 'settings' ) === array_keys( insightweb_si_submenu_items() ), 'with no other tabs: Overview, Keywords, Settings' );
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";

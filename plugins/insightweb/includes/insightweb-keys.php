@@ -80,6 +80,9 @@ function insightweb_key_registry(): array {
 		'test'    => 'insightweb_key_test_semrush',
 		'used_by' => 'semrush',
 	);
+	if ( function_exists( 'insightweb_ai_key_entries' ) ) {
+		$list = array_merge( $list, insightweb_ai_key_entries() ); // the AI connection (insightweb-ai.php)
+	}
 	if ( function_exists( 'insightweb_custom_key_entries' ) ) {
 		$list = array_merge( $list, insightweb_custom_key_entries() ); // the integrations the owner added on Settings → Connections
 	}
@@ -666,7 +669,7 @@ add_action(
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		echo '<tr id="iw-keys"><th scope="row"><label>' . esc_html__( 'Service Credentials', 'insightweb' ) . '</label></th><td>';
+		echo '<tr id="iw-keys"><th scope="row"><label>' . esc_html__( 'Other keys', 'insightweb' ) . '</label></th><td>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'insightweb_keys_save' );
 		echo '<input type="hidden" name="action" value="insightweb_save_keys">';
@@ -683,45 +686,90 @@ add_action(
 		$test_note = static function ( string $name ) use ( $last ): string {
 			return is_array( $last ) && ( $last['id'] ?? '' ) === $name ? ' ' . insightweb_pill( $last['ok'] ? 'success' : 'error', (string) $last['message'] ) : '';
 		};
-		$hidden   = '';
 		$registry = insightweb_key_registry();
 		foreach ( insightweb_key_fields() as $name => $f ) {
-			$custom = 0 === strpos( $name, 'INSIGHTWEB_CUSTOM_' ) && 0 === strpos( (string) ( $registry[ $name ]['used_by'] ?? '' ), 'custom-' ) ? substr( (string) $registry[ $name ]['used_by'], 7 ) : '';
-			$where  = insightweb_key_where( $name );
-			$diag   = insightweb_check_service_status( $name );
-			$pill   = $status_pill[ $diag['status'] ] ?? $status_pill['not_configured'];
-			$used   = (string) ( $registry[ $name ]['used_by'] ?? '' );
-			$slug   = '' !== $custom ? 'custom-' . $custom : strtolower( preg_replace( '/^INSIGHTWEB_/', '', (string) preg_replace( '/_(API_)?(KEY|TOKEN|SECRET|ID)$/', '', $name ) ) );
-			$slug   = '' !== $used && 0 !== strpos( $used, 'custom-' ) ? $used : $slug;
+			$used = (string) ( $registry[ $name ]['used_by'] ?? '' );
+			if ( 0 === strpos( $used, 'custom-' ) || ( '' !== $used && function_exists( 'insightweb_connections' ) && isset( insightweb_connections()[ $used ] ) ) ) {
+				continue; // shown once, in its Connections row
+			}
+			$where = insightweb_key_where( $name );
+			$diag  = insightweb_check_service_status( $name );
+			$pill  = $status_pill[ $diag['status'] ] ?? $status_pill['not_configured'];
+			$slug  = '' !== $used ? $used : strtolower( preg_replace( '/^INSIGHTWEB_/', '', (string) preg_replace( '/_(API_)?(KEY|TOKEN|SECRET|ID)$/', '', $name ) ) );
 
 			echo '<li class="insightweb-row"><span class="insightweb-row__mark">' . insightweb_brand_chip( $slug, (string) $f[0] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			echo '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' ) ) . '"><code>' . esc_html( $name ) . '</code>' . ( '' !== $where ? ' · ' . esc_html( ucfirst( $where ) ) : '' ) . '</p></div>';
 			echo '<div class="insightweb-row__status">' . insightweb_pill( $pill[0], (string) $diag['label'], $pill[1] ) . $test_note( $name ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			echo '<div class="insightweb-row__actions">' . insightweb_logo_controls( $slug, (string) $f[0] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			echo '<div class="insightweb-row__actions">';
 			if ( 'config' === $where ) {
 				echo '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			} else {
-				if ( '' !== $custom && '' !== $where ) {
-					echo '<code class="iw-masked">' . esc_html( insightweb_custom_mask( insightweb_key( $name ) ) ) . '</code> ';
-				}
-				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( sprintf( /* translators: %s: service name. */ __( 'Key for %s', 'insightweb' ), $f[0] ) ) . '" placeholder="' . ( '' !== $where ? ( '' !== $custom ? esc_attr__( 'Replace key…', 'insightweb' ) : esc_attr__( '•••••••• saved', 'insightweb' ) ) : esc_attr__( 'Paste key…', 'insightweb' ) ) . '" autocomplete="new-password">';
+				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( sprintf( /* translators: %s: service name. */ __( 'Key for %s', 'insightweb' ), $f[0] ) ) . '" placeholder="' . ( '' !== $where ? esc_attr__( '•••••••• saved', 'insightweb' ) : esc_attr__( 'Paste key…', 'insightweb' ) ) . '" autocomplete="new-password">';
 			}
 			if ( '' !== $where && is_callable( $registry[ $name ]['test'] ?? null ) ) {
 				echo insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'insightweb_test', 'value' => $name, 'size' => 'sm', 'attrs' => ' formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			}
-			if ( '' !== $custom ) {
-				$hidden .= insightweb_custom_remove_form( $custom, 'iw-rm-' . $custom );
-				echo insightweb_ibtn( 'edit', sprintf( /* translators: %s: service name. */ __( 'Edit %s', 'insightweb' ), $f[0] ), array( 'href' => insightweb_custom_edit_url( $custom ), 'variant' => 'outline', 'size' => 'sm' ) ) . insightweb_btn( __( 'Remove', 'insightweb' ), 'delete', array( 'type' => 'submit', 'variant' => 'danger', 'size' => 'sm', 'attrs' => ' form="iw-rm-' . esc_attr( $custom ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			} elseif ( 'config' !== $where && '' !== $where ) {
+			if ( 'config' !== $where && '' !== $where ) {
 				echo '<label class="insightweb-check"><input type="checkbox" name="clear[]" value="' . esc_attr( $name ) . '"> ' . esc_html__( 'Clear', 'insightweb' ) . '</label>';
 			}
 			echo '</div></li>';
 		}
 		echo '</ul>';
 		echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save credentials', 'insightweb' ), 'save', 'primary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo '</form>' . $hidden . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+		echo '</form></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 	}
 );
+
+/** The key names a Connections row owns: the ones it lists plus every registry key that names it as its reader. */
+function insightweb_conn_key_names( string $conn_id, array $listed = array() ): array {
+	$names = array_map( 'strval', $listed );
+	foreach ( insightweb_key_registry() as $name => $e ) {
+		if ( (string) ( $e['used_by'] ?? '' ) === $conn_id ) {
+			$names[] = (string) $name;
+		}
+	}
+	return array_values( array_intersect( array_unique( $names ), array_keys( insightweb_key_fields() ) ) );
+}
+
+/**
+ * The key fields of one Connections row: a small form (password inputs, Test, Clear, Save) posting to the same handler as
+ * the former credentials table. Never prints a value. Open when no key is saved yet.
+ */
+function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_key = true ): string {
+	if ( ! current_user_can( 'manage_options' ) || ! $names ) {
+		return '';
+	}
+	$registry = insightweb_key_registry();
+	$fields   = insightweb_key_fields();
+	$last     = get_transient( 'insightweb_keytest_' . get_current_user_id() );
+	$any      = false;
+	$rows     = '';
+	foreach ( $names as $name ) {
+		$where = insightweb_key_where( $name );
+		$any   = $any || '' !== $where;
+		$note  = is_array( $last ) && ( $last['id'] ?? '' ) === $name ? ' ' . insightweb_pill( $last['ok'] ? 'success' : 'error', (string) $last['message'] ) : '';
+		$rows .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label" title="' . esc_attr( (string) ( $registry[ $name ]['help'] ?? '' ) ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>';
+		if ( 'config' === $where ) {
+			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
+		} else {
+			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . ( '' !== $where ? esc_attr__( '•••••••• saved', 'insightweb' ) : esc_attr__( 'Paste key…', 'insightweb' ) ) . '" autocomplete="new-password">';
+		}
+		if ( '' !== $where && is_callable( $registry[ $name ]['test'] ?? null ) ) {
+			$rows .= insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'insightweb_test', 'value' => $name, 'size' => 'sm' ) );
+		}
+		if ( 'config' !== $where && '' !== $where ) {
+			$rows .= '<label class="insightweb-check"><input type="checkbox" name="clear[]" value="' . esc_attr( $name ) . '"> ' . esc_html__( 'Clear', 'insightweb' ) . '</label>';
+		}
+		$rows .= $note . '</div>';
+	}
+	// The Save button rides on the last key line so key, Test, Clear and Save read as one line.
+	$save = insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
+	$rows = (string) preg_replace( '#</div>\s*$#', $save . '</div>', $rows, 1 );
+	$open = ( $needs_key && ! $any ) || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
+	return '<div class="insightweb-row__keys"' . '><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $conn_id ) . '">'
+		. $rows . '</form></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
 
 /**
  * The Test button of the Keys table: runs that key's test and shows the result under it. The nonce is the table's own.

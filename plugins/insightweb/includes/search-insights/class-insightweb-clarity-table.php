@@ -155,7 +155,7 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 		$per                   = $this->get_items_per_page( 'insightweb_clarity_per_page', 50 );
 		$paged                 = max( 1, $this->get_pagenum() );
 		$this->items           = array_slice( $rows, ( $paged - 1 ) * $per, $per );
-		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), 'page' );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), 'page' );
 		$this->set_pagination_args(
 			array(
 				'total_items' => count( $rows ),

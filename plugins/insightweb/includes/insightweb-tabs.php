@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The order of the tabs after Keywords (Dashboard comes first and Settings last): reading screens first (Rising, Pages), then the site screens (Links, Clarity, Server, Check list). Tabs other plugins add through the
+ * The order of the tabs after Keywords (Overview comes first and Settings last): reading screens first (Rising, Pages), then the site screens (Links, Clarity, Server, Check list). Tabs other plugins add through the
  * insightweb_si_tabs filter keep their order and come last; a tab that is not there is skipped.
  *
  * @param array $tabs Key => label, in the order the filter returned them.

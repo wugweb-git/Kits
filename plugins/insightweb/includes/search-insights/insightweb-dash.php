@@ -73,7 +73,7 @@ function insightweb_dash_bars( array $values, string $label, bool $table = false
 		foreach ( array_reverse( $values, true ) as $k => $v ) {
 			$rows .= '<tr><td>' . esc_html( (string) $k ) . '</td><td>' . esc_html( number_format_i18n( (float) $v ) ) . '</td></tr>';
 		}
-		$out .= '<details class="insightweb-more"><summary>' . esc_html__( 'Figures', 'insightweb' ) . '</summary><table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Day', 'insightweb' ) . '</th><th scope="col">' . esc_html( $label ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table></details>';
+		$out .= '<div class="insightweb-more"><p class="insightweb-subhead">' . esc_html__( 'Figures', 'insightweb' ) . '</p><table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Day', 'insightweb' ) . '</th><th scope="col">' . esc_html( $label ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
 	}
 	return $out;
 }

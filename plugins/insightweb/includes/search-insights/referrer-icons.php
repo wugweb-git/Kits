@@ -231,6 +231,64 @@ function insightweb_favicon_sources( $host ) {
 	return $out;
 }
 
+/**
+ * Download one site icon into the Media Library: Google's favicon service first, then the site's own /favicon.ico. Never
+ * called while a page is drawn; used by the hourly run and by an integration right after it is saved.
+ *
+ * @param string $host Host name.
+ * @return int|WP_Error Attachment id, or an error whose code says why: bad_host, no_icon, too_big, save_failed.
+ */
+function insightweb_favicon_fetch( $host ) {
+	if ( ! insightweb_favicon_host_ok( $host ) ) {
+		return new WP_Error( 'bad_host', __( 'Not a public site name, so no icon was asked for.', 'insightweb' ) );
+	}
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	$types  = array(
+		'image/png'                => 'png',
+		'image/x-icon'             => 'ico',
+		'image/vnd.microsoft.icon' => 'ico',
+		'image/jpeg'               => 'jpg',
+		'image/gif'                => 'gif',
+		'image/webp'               => 'webp',
+	);
+	$reason = new WP_Error( 'no_icon', __( 'The site has no icon at /favicon.ico and the favicon service had none.', 'insightweb' ) );
+	foreach ( insightweb_favicon_sources( $host ) as $from ) {
+		$tmp = download_url( $from, 8 );
+		if ( is_wp_error( $tmp ) ) {
+			$reason = new WP_Error( 'no_icon', $tmp->get_error_message() );
+			continue;
+		}
+		$type = wp_get_image_mime( $tmp );
+		if ( ! $type || filesize( $tmp ) < 100 ) {
+			wp_delete_file( $tmp );
+			continue;
+		}
+		if ( filesize( $tmp ) > 307200 ) {
+			wp_delete_file( $tmp );
+			$reason = new WP_Error( 'too_big', __( 'The icon file is larger than 300 KB.', 'insightweb' ) );
+			continue;
+		}
+		$id = media_handle_sideload(
+			array(
+				'name'     => 'favicon-' . sanitize_title( $host ) . '.' . ( $types[ $type ] ?? 'png' ),
+				'tmp_name' => $tmp,
+			),
+			0,
+			'Favicon: ' . $host
+		);
+		if ( is_wp_error( $id ) ) {
+			wp_delete_file( $tmp );
+			$reason = new WP_Error( 'save_failed', $id->get_error_message() );
+			continue;
+		}
+		update_post_meta( $id, '_insightweb_favicon_host', $host );
+		return (int) $id;
+	}
+	return $reason;
+}
+
 // The hourly favicon run, booked once.
 add_action(
 	'init',
@@ -249,51 +307,10 @@ add_action(
 		if ( ! $want ) {
 			return;
 		}
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		$have  = (array) get_option( INSIGHTWEB_SI_REF_ICONS, array() );
-		$types = array(
-			'image/png'                => 'png',
-			'image/x-icon'             => 'ico',
-			'image/vnd.microsoft.icon' => 'ico',
-			'image/jpeg'               => 'jpg',
-			'image/gif'                => 'gif',
-			'image/webp'               => 'webp',
-		);
+		$have = (array) get_option( INSIGHTWEB_SI_REF_ICONS, array() );
 		foreach ( $want as $host ) {
-			if ( ! insightweb_favicon_host_ok( $host ) ) {
-				$have[ $host ] = 0; // not a host an icon is asked from: the letter fallback
-				continue;
-			}
-			$att = 0;
-			foreach ( insightweb_favicon_sources( $host ) as $from ) {
-				$tmp = download_url( $from, 15 );
-				if ( is_wp_error( $tmp ) ) {
-					continue;
-				}
-				$type = wp_get_image_mime( $tmp );
-				if ( ! $type || filesize( $tmp ) < 100 ) {
-					wp_delete_file( $tmp );
-					continue;
-				}
-				$id = media_handle_sideload(
-					array(
-						'name'     => 'favicon-' . sanitize_title( $host ) . '.' . ( $types[ $type ] ?? 'png' ),
-						'tmp_name' => $tmp,
-					),
-					0,
-					'Favicon: ' . $host
-				);
-				if ( is_wp_error( $id ) ) {
-					wp_delete_file( $tmp );
-					continue;
-				}
-				update_post_meta( $id, '_insightweb_favicon_host', $host );
-				$att = (int) $id;
-				break;
-			}
-			$have[ $host ] = $att;
+			$att           = insightweb_favicon_fetch( $host );
+			$have[ $host ] = is_wp_error( $att ) ? 0 : (int) $att; // 0: tried, none found: the letter fallback
 		}
 		update_option( INSIGHTWEB_SI_REF_ICONS, $have, false );
 	},

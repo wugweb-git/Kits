@@ -111,7 +111,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 	/** Load one page of rows. */
 	public function prepare_items() {
 		global $wpdb;
-		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), $this->get_primary_column_name() );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), $this->get_primary_column_name() );
 		if ( ! insightweb_si_ready() ) {
 			$this->items = array();
 			return;

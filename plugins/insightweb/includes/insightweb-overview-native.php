@@ -71,7 +71,7 @@ function insightweb_overview_native_top( array $p ): void {
 		insightweb_overview_native_empty(); // a run happened but stored no Search Console rows yet: the same layout, empty, with the next step
 		return;
 	}
-	echo insightweb_overview_range_pills( $range, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_overview_range_pills( $range, true ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( $r['tiles'] as $t ) {
 		$delta = '';
@@ -81,13 +81,31 @@ function insightweb_overview_native_top( array $p ): void {
 		echo insightweb_kpi( (string) $t['label'], insightweb_overview_kpi_icon( (string) ( $t['key'] ?? '' ) ), (string) $t['value'], $delta ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</div>';
-	$points = array();
-	foreach ( (array) $r['chart'] as $c ) {
-		$points[] = array( 'label' => (string) $c['label'], 'value' => (int) $c['value'] );
+	// Chart chips: Clicks, Impressions, Position (the old Overview had all three); a chip shows only when its days are stored.
+	$series = (array) ( $r['series'] ?? array( 'clicks' => $r['chart'] ) );
+	$metric = isset( $_GET['metric'] ) ? sanitize_key( wp_unslash( $_GET['metric'] ) ) : 'clicks'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which series to draw.
+	if ( empty( $series[ $metric ] ) ) {
+		$metric = 'clicks';
 	}
-	echo '<div class="postbox"><div class="postbox-header">' . insightweb_h( 2, __( 'Clicks per day', 'insightweb' ), 'bar-chart' ) . '</div><div class="inside">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$names  = array( 'clicks' => __( 'Clicks per day', 'insightweb' ), 'impr' => __( 'Impressions per day', 'insightweb' ), 'pos' => __( 'Average position per day', 'insightweb' ) );
+	$chips  = '';
+	if ( count( $series ) > 1 ) {
+		$chips = '<div class="insightweb-pills" role="group" aria-label="' . esc_attr__( 'Chart figure', 'insightweb' ) . '">';
+		foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impr' => __( 'Impressions', 'insightweb' ), 'pos' => __( 'Position', 'insightweb' ) ) as $key => $label ) {
+			if ( empty( $series[ $key ] ) ) {
+				continue;
+			}
+			$chips .= '<a class="insightweb-pill insightweb-pill--choice' . ( $key === $metric ? ' is-on' : '' ) . '" href="' . esc_url( add_query_arg( array( 'range' => $range, 'metric' => $key ), insightweb_si_url( 'overview' ) ) ) . '"' . ( $key === $metric ? ' aria-current="true"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		}
+		$chips .= '</div>';
+	}
+	$points = array();
+	foreach ( (array) $series[ $metric ] as $c ) {
+		$points[] = array( 'label' => (string) $c['label'], 'value' => (float) $c['value'] );
+	}
+	echo '<div class="postbox"><div class="postbox-header">' . insightweb_h( 2, $names[ $metric ], 'bar-chart' ) . '</div><div class="inside">' . $chips; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo count( $points ) > 1
-		? insightweb_chart( $points, __( 'Clicks per day', 'insightweb' ), 'bar' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		? insightweb_chart( $points, $names[ $metric ], 'pos' === $metric ? 'line' : 'bar' ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		: insightweb_state( 'empty', __( 'Not enough days yet', 'insightweb' ), __( 'The chart draws once two days of Search Console figures are stored.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div></div>';
 	$pages = array();
@@ -122,3 +140,26 @@ function insightweb_overview_native_empty(): void {
 		echo '</tr></thead><tbody><tr><td colspan="4">' . insightweb_state( 'empty', __( 'Nothing here yet', 'insightweb' ), __( 'Rows appear after the first Search Console import.', 'insightweb' ) ) . '</td></tr></tbody></table></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 }
+
+/** "Count now": a small form that asks for a fresh count of the stored figures (one background event, never a count in the request). */
+function insightweb_overview_count_now_html(): string {
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		return '';
+	}
+	$msg = isset( $_GET['counting'] ) ? '<p class="description" role="status">' . esc_html__( 'A count is running in the background. The numbers change when it is done.', 'insightweb' ) . '</p>' : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- message only.
+	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-actions"><input type="hidden" name="action" value="insightweb_count_now">' . wp_nonce_field( 'insightweb_count_now', '_wpnonce', true, false ) . insightweb_btn( __( 'Count now', 'insightweb' ), 'refresh', array( 'type' => 'submit' ) ) . '</form>' . $msg;
+}
+
+add_action(
+	'admin_post_insightweb_count_now',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_count_now' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		if ( function_exists( 'insightweb_dash_request' ) ) {
+			insightweb_dash_request();
+		}
+		wp_safe_redirect( add_query_arg( 'counting', 1, insightweb_si_url( 'overview' ) ) );
+		exit;
+	}
+);

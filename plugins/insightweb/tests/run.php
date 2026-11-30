@@ -448,6 +448,7 @@ insightweb_si_links_import_store( $dr_in, 'Pasted list', '2026-11-12' );
 iw_check( array( 60, '2026-11-20' ) === $GLOBALS['iw_options']['insightweb_link_dr']['a.example.org'] && array( 10, '2026-11-12' ) === $GLOBALS['iw_options']['insightweb_link_dr']['b.example.org'], 'DR: an older read never replaces a newer one' );
 
 
+
 // Backup before uninstall deletes (includes/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
 require_once dirname( __DIR__ ) . '/includes/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
@@ -938,6 +939,131 @@ if ( extension_loaded( 'pdo_sqlite' ) ) {
 	iw_check( false === strpos( $sel, 'DROP' ) && false !== strpos( $sel, 'page_key' ), 'dashboard distinct: only the two known columns are ever put in the query' );
 }
 
+/* ---------- Recommendations (rules from score.php) and the AI adapter ---------- */
+if ( ! class_exists( 'WP_Error' ) ) {
+	/** Stub. */
+	class WP_Error {
+		/** @var string */
+		public $m;
+		/** Stub. @param string $c Code. @param string $m Message. */
+		public function __construct( $c = '', $m = '' ) {
+			$this->m = $m;
+		}
+		/** Stub. */
+		public function get_error_message() {
+			return $this->m;
+		}
+	}
+}
+if ( ! function_exists( 'is_wp_error' ) ) {
+	/** Stub. */
+	function is_wp_error( $x ) {
+		return $x instanceof WP_Error;
+	}
+}
+$GLOBALS['iw_keys']  = array();
+$GLOBALS['iw_posts'] = array();
+$GLOBALS['iw_reply'] = array( 'code' => 200, 'body' => '{"choices":[{"message":{"content":"Because."}}]}' );
+if ( ! function_exists( 'insightweb_key' ) ) {
+	/** Stub: the key registry's reader. */
+	function insightweb_key( $n ) {
+		return $GLOBALS['iw_keys'][ $n ] ?? '';
+	}
+	/** Stub. */
+	function insightweb_key_scrub( $m, $v ) {
+		return str_replace( $v, '…', $m );
+	}
+	/** Stub. */
+	function wp_http_validate_url( $u ) {
+		return (bool) preg_match( '#^https://[a-z0-9.-]+\.[a-z]+#', $u );
+	}
+	/** Stub. */
+	function wp_remote_post( $url, $args ) {
+		$GLOBALS['iw_posts'][] = array( $url, $args );
+		return $GLOBALS['iw_reply'];
+	}
+	/** Stub. */
+	function wp_remote_retrieve_response_code( $r ) {
+		return $r['code'];
+	}
+	/** Stub. */
+	function wp_remote_retrieve_body( $r ) {
+		return $r['body'];
+	}
+}
+require_once dirname( __DIR__ ) . '/includes/insightweb-ai.php';
+require_once dirname( __DIR__ ) . '/includes/insightweb-recommendations.php';
+
+iw_check( null === insightweb_ai_generate_text( 'hi' ) && '' === insightweb_ai_text_source() && array() === $GLOBALS['iw_posts'], 'ai: nothing saved = null (feature hidden) and no request' );
+$GLOBALS['iw_keys'] = array( 'INSIGHTWEB_AI_URL' => 'https://ai.example.test/v1/', 'INSIGHTWEB_AI_MODEL' => 'm1' );
+iw_check( null === insightweb_ai_generate_text( 'hi' ) && array() === $GLOBALS['iw_posts'], 'ai: address and model without a key = still off' );
+$GLOBALS['iw_keys'] = array( 'INSIGHTWEB_AI_URL' => 'http://ai.example.test/v1', 'INSIGHTWEB_AI_MODEL' => 'm1', 'INSIGHTWEB_AI_KEY' => 'sekret' );
+iw_check( null === insightweb_ai_generate_text( 'hi' ), 'ai: an address that is not https is refused (off)' );
+$GLOBALS['iw_keys'] = array( 'INSIGHTWEB_AI_URL' => 'https://ai.example.test/v1/', 'INSIGHTWEB_AI_MODEL' => 'm1', 'INSIGHTWEB_AI_KEY' => 'sekret' );
+iw_check( 'connection' === insightweb_ai_text_source(), 'ai: address, model and key = the saved connection answers' );
+$out = insightweb_ai_generate_text( str_repeat( 'x', 9000 ) );
+$sent = $GLOBALS['iw_posts'][0] ?? array( '', array() );
+iw_check( 'Because.' === $out && 'https://ai.example.test/v1/chat/completions' === $sent[0] && 'Bearer sekret' === $sent[1]['headers']['Authorization'], 'ai: one call to {address}/chat/completions with the key as bearer; the text comes back' );
+iw_check( INSIGHTWEB_AI_MAX_PROMPT === mb_strlen( json_decode( $sent[1]['body'], true )['messages'][0]['content'] ) && 'm1' === json_decode( $sent[1]['body'], true )['model'], 'ai: the prompt is cut at the limit and the saved model is used' );
+$GLOBALS['iw_reply'] = array( 'code' => 401, 'body' => '{}' );
+iw_check( is_wp_error( insightweb_ai_generate_text( 'hi' ) ) && false === strpos( insightweb_ai_generate_text( 'hi' )->get_error_message(), 'sekret' ), 'ai: a failed call is an error that does not contain the key' );
+iw_check( false !== strpos( insightweb_ai_sent_notice(), 'ai.example.test' ), 'ai: the notice names where the text goes' );
+
+$kw    = array(
+	array( 'label' => 'alpha term', 'impr' => 900, 'clicks' => 9, 'pos' => 11.2 ),
+	array( 'label' => 'beta term', 'impr' => 120, 'clicks' => 1, 'pos' => 15.0 ),
+	array( 'label' => 'top term', 'impr' => 5000, 'clicks' => 900, 'pos' => 2.0 ),
+	array( 'label' => 'tiny term', 'impr' => 10, 'clicks' => 0, 'pos' => 12.0 ),
+	array( 'label' => 'dismissed term', 'impr' => 800, 'clicks' => 1, 'pos' => 12.0, 'dismissed' => 1 ),
+	array( 'label' => 'excluded term', 'impr' => 800, 'clicks' => 1, 'pos' => 12.0, 'roles' => 128 ),
+);
+$pages = array(
+	'/guide/'      => array( 'clicks' => 3, 'impr' => 1000, 'pos' => 3.0 ),
+	'/fine/'       => array( 'clicks' => 120, 'impr' => 1000, 'pos' => 3.0 ),
+	'/two'         => array( 'clicks' => 5, 'impr' => 150, 'pos' => 20.0 ),
+	'/two/'        => array( 'clicks' => 7, 'impr' => 200, 'pos' => 20.0 ),
+	'/Mixed/Case/' => array( 'clicks' => 1, 'impr' => 120, 'pos' => 30.0 ),
+	'/mixed/case'  => array( 'clicks' => 1, 'impr' => 90, 'pos' => 30.0 ),
+);
+$recs  = insightweb_rec_build( $kw, $pages );
+$by    = array();
+foreach ( $recs as $r ) {
+	$by[ $r['type'] ][] = $r['target'];
+}
+iw_check( array( 'alpha term', 'beta term' ) === ( $by['striking'] ?? array() ), 'recommendations: striking distance = positions 8-20 with enough impressions; top-3, tiny, dismissed and Exclude-role terms are left out, best score first' );
+iw_check( array( '/guide/' ) === ( $by['low-ctr'] ?? array() ), 'recommendations: a top-10 page clicked far below the usual rate is listed, a healthy one is not' );
+iw_check( array( '/mixed/case', '/two' ) === ( function () use ( $by ) { $d = $by['duplicate'] ?? array(); sort( $d ); return $d; } )(), 'recommendations: trailing-slash, case and index-file twins are one duplicate each' );
+iw_check( '/' === insightweb_rec_path_key( '/index.html' ) && '/a/b' === insightweb_rec_path_key( '/A/b/index.php?x=1' ), 'recommendations: the path key ignores slash, case, query and index file' );
+iw_check( 3 === count( insightweb_rec_build( $kw, $pages, array( 'limit' => 3 ) ) ) && array() === insightweb_rec_build( array(), array() ), 'recommendations: the limit holds, and no data gives an empty list' );
+iw_check( false === strpos( insightweb_rec_prompt( $recs[0] ), 'http' ) && false !== strpos( insightweb_rec_prompt( $recs[0] ), $recs[0]['target'] ), 'recommendations: the AI prompt holds only the item\'s own facts' );
+$bx = insightweb_recommendations_register_box( array( 'setup' => array( 'S', 'f' ), 'priorities' => array( 'P', 'f' ), 'quick' => array( 'Q', 'f' ) ) );
+iw_check( array( 'setup', 'priorities', 'recommendations', 'quick' ) === array_keys( $bx ), 'recommendations: the box goes in right after Priorities' );
+
+/* ---------- The Skills tab registry ---------- */
+require_once dirname( __DIR__ ) . '/includes/insightweb-skills.php';
+$sk      = insightweb_skills();
+$sk_ids  = array_column( $sk, 'id' );
+$sk_ok   = true;
+foreach ( $sk as $e ) {
+	foreach ( array( 'name', 'what', 'why', 'when', 'reads', 'writes', 'sends', 'code' ) as $f ) {
+		$sk_ok = $sk_ok && '' !== $e[ $f ];
+	}
+	$sk_ok = $sk_ok && isset( insightweb_skills_groups()[ $e['group'] ] );
+}
+iw_check( count( $sk ) >= 20 && count( $sk_ids ) === count( array_unique( $sk_ids ) ), 'skills: every entry has a unique id' );
+iw_check( $sk_ok, 'skills: every entry says what, why, when, reads, stores, leaves the site and the code file, in a known group' );
+iw_check( 0 === preg_match( '/animal writes|wugweb\.com/i', json_encode( $sk ) ), 'skills: the list names no tenant or site' );
+$sk_missing = array();
+foreach ( $sk as $e ) {
+	foreach ( explode( ',', $e['code'] ) as $c ) {
+		$c = trim( $c );
+		if ( ! file_exists( dirname( __DIR__ ) . '/' . $c ) && ! file_exists( dirname( __DIR__ ) . '/includes/search-insights/' . $c ) ) {
+			$sk_missing[] = $c;
+		}
+	}
+}
+iw_check( array() === $sk_missing, 'skills: every code file named exists (' . implode( ', ', $sk_missing ) . ')' );
+
 /* ---------- Removed: the Animal role and language handling ---------- */
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/' );
@@ -946,5 +1072,7 @@ require_once dirname( __DIR__ ) . '/includes/keyword-model.php';
 iw_check( ! defined( 'INSIGHTWEB_KW_ROLE_ANIMAL' ) && ! function_exists( 'insightweb_si_lang' ), 'the Animal role constant and the language detector are gone' );
 iw_check( ! in_array( 32, array_keys( insightweb_kw_role_slugs() ), true ) && 0 === ( INSIGHTWEB_KW_WORKER_ROLES & 32 ), 'bit 32 is unused: no worker slug, not a worker role' );
 iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insightweb_kw_roles_check( 1, INSIGHTWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles check: other roles still work, Include with Exclude refused' );
+
+require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detection, preview
 
 exit( $GLOBALS['iw_fail'] );

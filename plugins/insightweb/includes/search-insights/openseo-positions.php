@@ -44,45 +44,31 @@ add_filter(
  * @return array{rows: int, skipped: int, error: string, other: int}
  */
 function insightweb_si_openseo_pos_import( string $raw ): array {
-	$out                 = array(
+	$out  = array(
 		'rows'    => 0,
 		'skipped' => 0,
 		'other'   => 0,
 		'error'   => '',
 	);
-	list( $head, $rows ) = insightweb_si_parse_table( $raw, 'position' );
-	$qcol                = $head ? (string) current( array_intersect( $head, array( 'query', 'keyword', 'search', 'term' ) ) ) : '';
-	$pcol                = $head ? (string) current( array_intersect( $head, array( 'position', 'rank' ) ) ) : '';
-	if ( '' === $qcol || '' === $pcol ) {
-		$out['error'] = __( 'The rows need a header with a query column and a position column.', 'insightweb' );
+	$read = insightweb_si_import_read( INSIGHTWEB_SI_OPENSEO_POS, $raw );
+	if ( '' !== $read['error'] ) {
+		$out['error'] = $read['error'];
 		return $out;
 	}
-	$col   = fn( array $names ) => (string) current( array_intersect( $head, $names ) );
-	$dcol  = $col( array( 'date', 'day' ) );
-	$scol  = $col( array( 'source' ) );
-	$extra = array(
-		'url'  => $col( array( 'url' ) ),
-		'top3' => $col( array( 'top3', 'top 3' ) ),
-		'paa'  => $col( array( 'paa', 'people also ask' ) ),
-	);
-	$map   = insightweb_si_kw_map(); // Our keywords only: an OpenSEO search never becomes a keyword record by itself.
-	$today = wp_date( 'Y-m-d' );
-	foreach ( $rows as $r ) {
-		if ( '' !== $scol && false === stripos( (string) $r[ $scol ], 'openseo' ) ) {
+	$map = insightweb_si_kw_map(); // Our keywords only: an OpenSEO search never becomes a keyword record by itself.
+	foreach ( $read['recs'] as $r ) {
+		if ( $r['other'] ) {
 			++$out['other']; // A browser check or another source in the same file: not stored here.
 			continue;
 		}
-		$id  = (int) ( $map[ insightweb_si_norm( sanitize_text_field( (string) $r[ $qcol ] ) ) ] ?? 0 );
-		$pos = trim( sanitize_text_field( (string) $r[ $pcol ] ) );
-		$day = $today;
-		if ( '' !== $dcol && '' !== trim( (string) $r[ $dcol ] ) ) {
-			$ts  = strtotime( trim( (string) $r[ $dcol ] ) );
-			$day = $ts ? gmdate( 'Y-m-d', $ts ) : '';
-		}
-		if ( ! $id || '' === $pos || '' === $day ) {
+		$id  = (int) ( $map[ insightweb_si_norm( $r['term'] ) ] ?? 0 );
+		$pos = $r['txt'];
+		$day = $r['d'];
+		if ( '' !== $r['why'] || ! $id || '' === $pos || '' === $day ) {
 			++$out['skipped'];
 			continue;
 		}
+		$extra = $r['extra'];
 		$ok = insightweb_si_obs_put(
 			$id,
 			'',
@@ -91,15 +77,12 @@ function insightweb_si_openseo_pos_import( string $raw ): array {
 			'month',
 			$day,
 			array(
-				'value' => is_numeric( $pos ) ? (float) $pos : null,
-				'txt'   => mb_substr( $pos, 0, 16 ),
+				'value' => $r['value'],
+				'txt'   => $pos,
 			)
 		);
-		foreach ( $extra as $metric => $c ) {
-			$v = '' !== $c ? trim( sanitize_text_field( (string) $r[ $c ] ) ) : '';
-			if ( '' !== $v ) {
-				$ok = insightweb_si_obs_put( $id, '', INSIGHTWEB_SI_OPENSEO_POS, $metric, 'month', $day, array( 'txt' => $v ) ) && $ok;
-			}
+		foreach ( $extra as $metric => $v ) {
+			$ok = insightweb_si_obs_put( $id, '', INSIGHTWEB_SI_OPENSEO_POS, $metric, 'month', $day, array( 'txt' => $v ) ) && $ok;
 		}
 		$ok ? ++$out['rows'] : ++$out['skipped'];
 	}

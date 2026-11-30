@@ -397,7 +397,7 @@ function insightweb_si_vis_settings_row(): void {
 		: insightweb_btn( __( 'Turn on', 'insightweb' ), 'power', array( 'type' => 'submit', 'name' => 'vis', 'value' => 'on', 'variant' => 'primary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form></div>';
 	echo '<p class="insightweb-setting__sum">' . esc_html( $on ? __( 'Counting visits per day by country and shortened address.', 'insightweb' ) : __( 'Nothing about visitors is stored.', 'insightweb' ) ) . '</p>';
-	echo '<details class="insightweb-more"><summary>' . esc_html__( 'What is stored', 'insightweb' ) . '</summary><ul>';
+	echo '<div class="insightweb-more"><p class="insightweb-subhead">' . esc_html__( 'What is stored', 'insightweb' ) . '</p><ul>';
 	foreach ( array(
 		__( 'Each front-end request that reaches WordPress adds one to a daily count for its country and for its shortened IP address (IPv4 with the last number zeroed, IPv6 cut to 48 bits).', 'insightweb' ),
 		__( 'No full address, user agent or cookie is stored.', 'insightweb' ),
@@ -407,7 +407,7 @@ function insightweb_si_vis_settings_row(): void {
 	) as $line ) {
 		echo '<li>' . esc_html( $line ) . '</li>';
 	}
-	echo '</ul></details></div></td></tr>';
+	echo '</ul></div></div></td></tr>';
 }
 add_action( 'insightweb_si_settings_rows', 'insightweb_si_vis_settings_row', 6 );
 

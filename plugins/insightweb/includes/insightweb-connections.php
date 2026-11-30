@@ -401,6 +401,14 @@ function insightweb_connections_builtin_list(): array {
 			'keys'     => array( 'INSIGHTWEB_SEMRUSH_KEY' ),
 		),
 		array(
+			'id'       => 'ai',
+			'label'    => __( 'AI', 'insightweb' ),
+			'icon'     => 'ai',
+			'provider' => 'key',
+			'summary'  => __( 'Explains a recommendation in words, only when you press Explain with AI. Off until a key is saved.', 'insightweb' ),
+			'keys'     => array( 'INSIGHTWEB_AI_KEY' ),
+		),
+		array(
 			'id'       => 'alerts',
 			'label'    => __( 'Google Alerts', 'insightweb' ),
 			'icon'     => 'alerts',
@@ -648,6 +656,8 @@ function insightweb_conn_row( array $entry ): array {
 		'label'    => (string) $entry['label'],
 		'icon'     => insightweb_conn_icon_url( (string) $entry['icon'] ),
 		'provider' => $line,
+		'keys'     => (array) $entry['keys'],
+		'viaKey'   => (bool) $via_key,
 		'summary'  => (string) $entry['summary'],
 		'state'    => $state['state'],
 		'status'   => $state['label'],
@@ -752,10 +762,16 @@ add_action(
 				60
 			);
 		}
-		wp_safe_redirect( add_query_arg( 'connected', $id, insightweb_si_url( 'settings' ) ) );
+		wp_safe_redirect( add_query_arg( 'connected', $id, insightweb_si_url( 'settings' ) ) . '#iw-conn' );
 		exit;
 	}
 );
+
+/** A file's cache-busting version: the plugin version plus the file's change time, so an edited stylesheet or script is never served from an old browser copy. */
+function insightweb_asset_ver( string $rel ): string {
+	$file = INSIGHTWEB_DIR . $rel;
+	return ( defined( 'INSIGHTWEB_VERSION' ) ? INSIGHTWEB_VERSION : '1' ) . '-' . ( is_file( $file ) ? (string) filemtime( $file ) : '0' );
+}
 
 /* ---------- The Connections panel as plain WordPress admin HTML ---------- */
 
@@ -763,21 +779,24 @@ add_action(
 function insightweb_conn_html(): string {
 	$url   = admin_url( 'admin-post.php' );
 	$nonce = wp_nonce_field( 'insightweb_conn', '_wpnonce', true, false );
-	$out   = '<ul class="insightweb-rows">';
+	$saved = isset( $_GET['iw_row'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['iw_row'] ) ) ) : ( isset( $_GET['connected'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['connected'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to mark.
+	$out   = ( function_exists( 'insightweb_reader_notice' ) ? insightweb_reader_notice() : '' ) . '<ul class="insightweb-rows">';
 	foreach ( insightweb_conn_rows() as $r ) {
 		$detail = 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'];
-		$desc   = trim( $r['provider'] . ' · ' . $r['summary'] . ( '' !== $detail ? ' · ' . $detail : '' ), ' ·' );
+		$why    = function_exists( 'insightweb_icon_problem' ) ? insightweb_icon_problem( (string) $r['id'] ) : '';
+		$desc   = trim( $r['provider'] . ' · ' . $r['summary'] . ( '' !== $detail ? ' · ' . $detail : '' ) . ( '' !== $why ? ' · ' . sprintf( /* translators: %s: reason the icon could not be fetched. */ __( 'Icon: %s', 'insightweb' ), $why ) : '' ), ' ·' );
 		$icon   = 'connected' === $r['state'] ? 'success' : ( 'error' === $r['tone'] ? 'error' : ( 'warn' === $r['tone'] ? 'warning' : 'power' ) );
-		$out   .= '<li class="insightweb-row"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
-		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p></div>';
-		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">' . insightweb_logo_controls( (string) $r['id'], (string) $r['label'] );
+		$mark   = '' !== $saved && insightweb_service_canon( (string) $r['id'] ) === $saved;
+		$out   .= '<li class="insightweb-row' . ( $mark ? ' insightweb-row--saved' : '' ) . '" id="iw-row-' . esc_attr( $r['id'] ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
+		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p>' . ( function_exists( 'insightweb_conn_key_form' ) && ! $r['custom'] ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ) ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration's key is changed with its Edit.
+		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">';
 		$b      = $r['button'];
 		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
 		if ( $b ) {
 			if ( in_array( $b['kind'], array( 'connect', 'disconnect' ), true ) ) {
 				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( (string) $b['label'], 'connect' === $b['kind'] ? 'plug' : 'unplug', array( 'type' => 'submit', 'name' => 'do', 'value' => $b['kind'], 'variant' => 'connect' === $b['kind'] ? 'primary' : '', 'size' => 'sm' ) ) . '</form>';
 			} elseif ( 'keys' === $b['kind'] ) {
-				$out .= insightweb_btn( (string) $b['label'], 'key', array( 'href' => '#iw-keys', 'variant' => 'primary', 'size' => 'sm' ) );
+				$out .= ''; // The key form sits in this row (below); no separate button.
 			} elseif ( ! empty( $b['href'] ) ) {
 				$out .= insightweb_btn( (string) $b['label'], in_array( $b['kind'], array( 'install', 'activate' ), true ) ? 'download' : 'external-link', array( 'href' => $b['href'], 'variant' => 'primary', 'size' => 'sm' ) );
 			}
@@ -785,12 +804,22 @@ function insightweb_conn_html(): string {
 		if ( $r['canCheck'] ) {
 			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
 		}
+		if ( function_exists( 'insightweb_icon_retry_button' ) ) {
+			$out .= insightweb_icon_retry_button( (string) $r['id'] );
+		}
+		if ( function_exists( 'insightweb_import_url' ) && ( 'ok' !== (string) $r['tone'] || $r['custom'] ) ) { // Where the connection is not working, or nothing is read from it automatically (custom ones).
+			$out .= insightweb_btn( __( 'Import a file instead', 'insightweb' ), 'upload', array( 'href' => insightweb_import_url( (string) $r['id'] ), 'size' => 'sm' ) );
+		}
 		if ( $r['custom'] ) {
 			$slug = (string) preg_replace( '/^custom-/', '', $r['id'] );
 			$out .= insightweb_ibtn( 'edit', sprintf( /* translators: %s: integration name. */ __( 'Edit %s', 'insightweb' ), $r['label'] ), array( 'href' => insightweb_custom_edit_url( $slug ), 'variant' => 'outline', 'size' => 'sm' ) );
 			$out .= insightweb_custom_remove_form( $slug, '' );
 		}
-		$out .= '</div></li>';
+		$out .= '</div>';
+		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) ) {
+			$out .= insightweb_reader_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		$out .= '</li>';
 	}
 	$out .= '</ul>';
 	$out .= insightweb_custom_form_html();
@@ -809,8 +838,12 @@ add_action(
 		$slug = isset( $_POST['slug'] ) ? sanitize_key( wp_unslash( $_POST['slug'] ) ) : '';
 		$msg  = insightweb_custom_handle( $do, $slug, wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; every field is cleaned in insightweb_custom_handle().
 		$to   = insightweb_si_url( 'settings' );
-		if ( 0 === strpos( $msg, 'error:' ) && 'edit' === $do && '' !== $slug ) {
-			$to = add_query_arg( 'iw_edit', $slug, $to ); // keep the form open on the one being edited
+		if ( 0 === strpos( $msg, 'error:' ) ) {
+			insightweb_custom_draft_set( wp_unslash( $_POST ), 'edit' === $do ? $slug : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; each field is cleaned there.
+			$to = add_query_arg( 'iw_draft', '1', $to ); // the form opens again with what was typed (not the key)
+		} elseif ( in_array( $msg, array( 'added', 'saved' ), true ) ) {
+			$row = 'custom-' . ( 'edit' === $do ? $slug : insightweb_custom_slug( (string) ( wp_unslash( $_POST['label'] ?? '' ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; reduced to a slug.
+			$to  = add_query_arg( 'iw_row', $row, $to ); // that row is marked
 		}
 		wp_safe_redirect( add_query_arg( 'iw_conn', $msg, $to ) . '#iw-conn' );
 		exit;
@@ -829,7 +862,7 @@ add_action(
 			$bad   = 0 === strpos( $m, 'error:' );
 			$texts = array(
 				'removed' => __( 'Removed.', 'insightweb' ),
-				'added'   => __( 'Added.', 'insightweb' ),
+				'added'   => __( 'Saved.', 'insightweb' ),
 				'saved'   => __( 'Saved.', 'insightweb' ),
 			);
 			echo '<div class="notice notice-' . ( $bad ? 'error' : 'success' ) . ' inline"' . ( $bad ? '' : ' data-insightweb-toast="success"' ) . '><p>' . esc_html( $bad ? rawurldecode( substr( $m, 6 ) ) : ( $texts[ $m ] ?? __( 'Saved.', 'insightweb' ) ) ) . '</p></div>';
@@ -852,8 +885,8 @@ add_action(
 	'admin_enqueue_scripts',
 	function () {
 		if ( isset( $_GET['page'] ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
-			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css17' );
-			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), '1.4.4-css17', array( 'in_footer' => true, 'strategy' => 'defer' ) );
+			wp_enqueue_style( 'insightweb-admin-native', plugins_url( 'assets/admin.css', INSIGHTWEB_DIR . 'insightweb.php' ), array(), insightweb_asset_ver( 'assets/admin.css' ) );
+			wp_enqueue_script( 'insightweb-ui', plugins_url( 'assets/js/insightweb-ui.js', INSIGHTWEB_DIR . 'insightweb.php' ), array(), insightweb_asset_ver( 'assets/js/insightweb-ui.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		}
 	}
 );

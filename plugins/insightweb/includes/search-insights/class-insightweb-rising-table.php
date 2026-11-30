@@ -118,20 +118,20 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 			return;
 		}
 		$cur = $this->arg( 'source' );
-		echo '<div class="alignleft actions"><label class="screen-reader-text" for="insightweb-rising-source">' . esc_html__( 'Filter by source', 'insightweb' ) . '</label>';
+		insightweb_filters_open( array( 'source' ) );
+		echo '<label class="screen-reader-text" for="insightweb-rising-source">' . esc_html__( 'Filter by source', 'insightweb' ) . '</label>';
 		echo '<select name="source" id="insightweb-rising-source"><option value="">' . esc_html__( 'All sources', 'insightweb' ) . '</option>';
 		foreach ( insightweb_si_rising_sources() as $key => $s ) {
 			echo '<option value="' . esc_attr( $key ) . '"' . selected( $cur, $key, false ) . '>' . esc_html( $s['label'] ) . '</option>';
 		}
 		echo '</select>';
-		echo insightweb_submit( __( 'Filter', 'insightweb' ), 'filter', '', 'filter_action' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo '</div>';
+		insightweb_filters_close();
 	}
 
 	/** Load one page of rows. */
 	public function prepare_items() {
 		global $wpdb;
-		$this->_column_headers = array( $this->get_columns(), array(), $this->get_sortable_columns(), $this->get_primary_column_name() );
+		$this->_column_headers = array( $this->get_columns(), insightweb_hidden_columns( $this->get_columns() ), $this->get_sortable_columns(), $this->get_primary_column_name() );
 		if ( ! insightweb_si_ready() ) {
 			$this->items = array();
 			return;

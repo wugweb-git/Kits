@@ -109,8 +109,7 @@ add_filter(
 		if ( INSIGHTWEB_SI_SLUG !== $page ) {
 			return $file;
 		}
-		$tab = insightweb_si_tab();
-		return isset( insightweb_si_submenu_items()[ $tab ] ) ? insightweb_si_submenu_slug( $tab ) : INSIGHTWEB_SI_SLUG;
+		return INSIGHTWEB_SI_SLUG; // the only submenu entry, whichever tab is open
 	}
 );
 
@@ -139,17 +138,10 @@ add_action(
 		if ( ! isset( $GLOBALS['menu']['58.05'] ) ) {
 			$GLOBALS['menu']['58.05'] = array( '', 'read', 'separator-wugweb', '', 'wp-menu-separator', 'separator-wugweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- one separator above the block, as core adds its own.
 		}
-		// One submenu entry per tab, in the order of the tab bar (owner, 28 Nov 2026), same capability as the tab. The first is the
-		// screen itself (Overview) and carries the load hook; the others are links to its tabs.
-		$hook = null;
-		foreach ( insightweb_si_submenu_items() as $key => $label ) {
-			$slug = 'overview' === $key ? INSIGHTWEB_SI_SLUG : insightweb_si_submenu_slug( $key );
-			if ( 'overview' === $key ) {
-				$hook = add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $label, insightweb_si_cap(), $slug, 'insightweb_si_screen' );
-			} else {
-				add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $label, insightweb_si_cap(), $slug );
-			}
-		}
+		// One submenu entry only (owner, 29 Nov 2026: the tabs were listed twice, in the sidebar and on the page, and the sidebar
+		// copy broke on phones). The page's own tab bar is the one menu; this entry is the screen itself and carries the load hook.
+		$items = insightweb_si_submenu_items();
+		$hook  = add_submenu_page( INSIGHTWEB_SI_SLUG, __( 'Search Insights', 'insightweb' ), $items['overview'] ?? __( 'Overview', 'insightweb' ), insightweb_si_cap(), INSIGHTWEB_SI_SLUG, 'insightweb_si_screen' );
 		if ( $hook ) {
 			add_action( 'load-' . $hook, 'insightweb_si_load' );
 		}
@@ -193,11 +185,18 @@ function insightweb_si_load(): void {
  * @return array[]
  */
 function insightweb_si_overview_boxes(): array {
+	// A setup step first, only while it is not done (the Google Alerts feeds are not set).
+	$setup = function_exists( 'insightweb_si_alerts_feeds' ) && ! insightweb_si_alerts_feeds() ? array( 'setup' => array( __( 'Setup step', 'insightweb' ), 'insightweb_si_box_setup' ) ) : array();
 	$camp  = insightweb_si_campaign_events();
-	// Owner, 28 Nov 2026: the Overview keeps what answers a decision. Priorities, Quick wins, Movers, Brand, Content gaps and the
-	// setup step are gone from it; Crawler access and Bing crawl live on the Server tab.
-	$boxes = array(
+	// Owner, 29 Nov 2026: the old Overview was better. Priorities, Quick wins, Movers, Brand, Content gaps and the setup step are
+	// back; Crawler access and Bing crawl stay on the Server tab, with a counter on the Overview.
+	$boxes = array( 'jobs' => array( __( 'Daily jobs', 'insightweb' ), 'insightweb_si_box_jobs' ) ) + $setup + array(
+		'priorities'  => array( __( 'Priorities', 'insightweb' ), 'insightweb_si_box_priorities' ),
+		/* translators: %d: minimum impressions. */
+		'quick'       => array( sprintf( __( 'Quick wins (position 8–20, at least %d impressions)', 'insightweb' ), INSIGHTWEB_SI_QUICK_MIN ), 'insightweb_si_box_quick' ),
 		'rising-week' => array( __( 'Rising this week', 'insightweb' ), 'insightweb_si_box_rising_week' ),
+		'movers'      => array( __( 'Movers (28 days against the 28 before)', 'insightweb' ), 'insightweb_si_box_movers' ),
+		'brand'       => array( __( 'Brand', 'insightweb' ), 'insightweb_si_box_brand' ),
 		'ai'          => array( __( 'AI referrals (GA4, 28 days)', 'insightweb' ), 'insightweb_si_box_ai' ),
 		'referrers'   => array( __( 'Top referrers (GA4)', 'insightweb' ), 'insightweb_si_box_referrers' ),
 		'campaigns'   => array( (string) ( $camp['title'] ?? '' ), 'insightweb_si_box_campaigns' ),
@@ -207,9 +206,13 @@ function insightweb_si_overview_boxes(): array {
 		'gsc-types'   => array( __( 'Discover and Google News (Search Console, 28 days)', 'insightweb' ), 'insightweb_si_box_gsc_types' ),
 		'clarity'     => array( __( 'Clarity (28 days)', 'insightweb' ), 'insightweb_si_box_clarity' ),
 		'site-search' => array( __( 'Searches on our site (28 days, minimum)', 'insightweb' ), 'insightweb_si_box_site_search' ),
+		'gaps'        => array( __( 'Content gaps (keyword map gaps and P2)', 'insightweb' ), 'insightweb_si_box_gaps' ),
 	);
 	if ( ! $camp ) {
 		unset( $boxes['campaigns'] ); // No campaign events declared: no campaign table.
+	}
+	if ( function_exists( 'insightweb_recommendations_register_box' ) ) {
+		$boxes = insightweb_recommendations_register_box( $boxes ); // Recommendations, right after Priorities.
 	}
 	return $boxes;
 }
@@ -353,7 +356,11 @@ function insightweb_si_screen_native(): void {
 	} elseif ( 'settings' === $tab ) {
 		insightweb_si_action_notices();
 		do_action( 'insightweb_si_settings_notices' );
-		insightweb_si_numbers_form_native();
+		$insightweb_group = insightweb_settings_section();
+		echo insightweb_settings_tabs_html( $insightweb_group ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		if ( 'numbers' === $insightweb_group ) {
+			insightweb_si_numbers_form_native();
+		}
 		if ( function_exists( 'insightweb_si_settings_tab' ) ) {
 			insightweb_si_settings_tab();
 		}
@@ -394,20 +401,49 @@ function insightweb_si_overview_native(): void {
 	foreach ( $shape['counters'] as $c ) {
 		echo '<div class="postbox"><div class="inside iw-counter"><strong class="iw-counter__value">' . esc_html( $c['value'] ) . '</strong><span class="iw-counter__body"><span class="iw-counter__label">' . insightweb_icon( 'warning' ) . ' ' . esc_html( $c['label'] ) . '</span><span class="iw-counter__purpose">' . esc_html( $c['purpose'] ) . '</span></span>' . insightweb_btn( (string) $c['button']['label'], 'arrow-right', array( 'href' => $c['button']['href'] ) ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	foreach ( insightweb_si_overview_boxes() as $box ) {
+	// Each box is a shell that the page fills in one request at a time (insightweb_box), so a slow source never holds the page back
+	// and one failure shows a Retry button on that box alone. Without JavaScript the shell says so and links to the Keywords tab.
+	$nonce = wp_create_nonce( 'insightweb_box' );
+	echo '<div class="insightweb-boxes" data-iw-ajax="' . esc_url( admin_url( 'admin-ajax.php' ) ) . '" data-iw-nonce="' . esc_attr( $nonce ) . '">';
+	foreach ( insightweb_si_overview_boxes() as $key => $box ) {
 		if ( ! is_callable( $box[1] ) ) {
 			continue;
 		}
-		ob_start();
-		call_user_func( $box[1] );
-		$html = (string) ob_get_clean();
-		$text = trim( wp_strip_all_tags( $html ) );
-		if ( '' === $text || preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no rising terms)/i', $text ) ) {
-			continue; // a card shows only when it has something to say
-		}
-		echo '<div class="postbox"><div class="postbox-header"><h2 class="hndle">' . esc_html( $box[0] ) . '</h2></div><div class="inside">' . $html . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each box escapes its own output.
+		echo '<div class="postbox insightweb-box" data-iw-box="' . esc_attr( (string) $key ) . '"><div class="postbox-header"><h2 class="hndle">' . esc_html( $box[0] ) . '</h2></div><div class="inside"><p class="description insightweb-box__state">' . esc_html__( 'Loading…', 'insightweb' ) . '</p><noscript><p class="description">' . esc_html__( 'This section needs JavaScript to load.', 'insightweb' ) . '</p></noscript></div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
+	echo '</div>';
 }
+
+/** One Overview box as HTML, empty ones say so (every section stays on the page, as on the earlier Overview). */
+function insightweb_si_box_html( string $key ): string {
+	$boxes = insightweb_si_overview_boxes();
+	if ( ! isset( $boxes[ $key ] ) || ! is_callable( $boxes[ $key ][1] ) ) {
+		return '';
+	}
+	ob_start();
+	call_user_func( $boxes[ $key ][1] );
+	$html = (string) ob_get_clean();
+	$text = trim( wp_strip_all_tags( $html ) );
+	if ( '' === $text || preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no rising terms)/i', $text ) ) {
+		$html = '<p class="description">' . esc_html__( 'Nothing here yet. It fills in when its figures arrive.', 'insightweb' ) . '</p>';
+	}
+	return $html;
+}
+
+/** admin-ajax insightweb_box: returns one Overview box. Needs the screen's capability and the page's nonce; reads only. */
+function insightweb_si_box_ajax(): void {
+	check_ajax_referer( 'insightweb_box', 'nonce' );
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		wp_send_json_error( array( 'message' => __( 'Not allowed.', 'insightweb' ) ), 403 );
+	}
+	$key  = isset( $_POST['box'] ) ? sanitize_key( wp_unslash( $_POST['box'] ) ) : '';
+	$html = insightweb_si_box_html( $key );
+	if ( '' === $html ) {
+		wp_send_json_error( array( 'message' => __( 'Unknown section.', 'insightweb' ) ), 404 );
+	}
+	wp_send_json_success( array( 'html' => $html ) );
+}
+add_action( 'wp_ajax_insightweb_box', 'insightweb_si_box_ajax' );
 
 /** Settings: the numbers as a plain form (admin-post insightweb_settings, in settings.php, checks the nonce and manage_options). */
 function insightweb_si_numbers_form_native(): void {
@@ -615,6 +651,11 @@ function insightweb_si_run_detail( string $src, array $info ): array {
 		}
 	}
 	return $det;
+}
+
+/** Daily jobs: each source's last good run and its state, as on the earlier Overview (the same table as Settings → Schedule, without the Run buttons). */
+function insightweb_si_box_jobs(): void {
+	echo insightweb_jobs_html( false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /** Overview box: counts per priority and view, linked to the Keywords tab. */
@@ -1265,89 +1306,19 @@ function insightweb_si_settings_tab(): void {
 	ob_start();
 	echo '<table class="form-table" role="presentation"><tbody>';
 	// The Schedule is a table built from the job registry and the real cron events (insightweb-jobs.php).
-	echo '<tr><th scope="row">' . esc_html__( 'Schedule', 'insightweb' ) . '</th><td>' . insightweb_jobs_html() . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+	echo '<tr><th scope="row">' . esc_html__( 'Schedule and run now', 'insightweb' ) . '</th><td>' . insightweb_jobs_html( true ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 	echo '<tr><th scope="row">' . esc_html__( 'Keyword map seed', 'insightweb' ) . '</th><td><p>';
 	echo $seeded
 		/* translators: %s: date. */
 		? esc_html( sprintf( __( 'Seeded once on %s from the keyword map seed. The table here is the source of truth now.', 'insightweb' ), wp_date( 'j M Y, H:i', $seeded ) ) )
 		: esc_html( function_exists( 'insightweb_si_seed_data' ) && insightweb_si_seed_data() ? __( 'Not seeded yet: the first run seeds it.', 'insightweb' ) : __( 'No keyword map seed is bundled. Keywords are added from Search Console, Rank Math and the Keywords tab.', 'insightweb' ) );
 	echo '</p></td></tr>';
-	echo '<tr><th scope="row">' . esc_html__( 'Action list', 'insightweb' ) . '</th><td>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_run">';
-	wp_nonce_field( 'insightweb_run' );
-	$action_rows = array(
-		array(
-			'title'  => __( 'Daily Update', 'insightweb' ),
-			'desc'   => __( 'Fetches Search Console (4–15 days), keyword roles from Rank Math, Discover and Google News.', 'insightweb' ),
-			'status' => __( 'Daily at 07:10 (site time)', 'insightweb' ),
-			'icon'   => '⟳',
-			'button' => insightweb_btn( __( 'Run daily update', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'daily', 'variant' => 'primary', 'size' => 'sm' ) ),
-			'brand'  => 'search-console',
-		),
-		array(
-			'title'  => sprintf( /* translators: %d: days. */ __( '%d-Day Rollup', 'insightweb' ), insightweb_si_keep_days() ),
-			'desc'   => __( 'Rolls up older daily figures into monthly totals.', 'insightweb' ),
-			'status' => __( 'Daily at 23:30 (site time)', 'insightweb' ),
-			'icon'   => '📊',
-			'button' => insightweb_btn( __( 'Run rollup', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'rollup', 'size' => 'sm' ) ),
-			'util'   => 'database',
-		),
-		array(
-			'title'  => __( 'Google Analytics 4', 'insightweb' ),
-			'desc'   => __( 'Fetches site search, AI referrals, referral & social sources, and any campaign events the site declares.', 'insightweb' ),
-			'status' => __( 'Daily at 07:20 (site time)', 'insightweb' ),
-			'icon'   => '📈',
-			'button' => insightweb_btn( __( 'Run GA4', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'ga4', 'size' => 'sm' ) ),
-			'brand'  => 'ga4',
-		),
-		array(
-			'title'  => __( 'PageSpeed Insights', 'insightweb' ),
-			'desc'   => __( 'Lab scores and Chrome users Core Web Vitals for key pages.', 'insightweb' ),
-			'status' => __( 'Sundays at 06:00 (site time)', 'insightweb' ),
-			'icon'   => '⚡',
-			'button' => insightweb_btn( __( 'Start PageSpeed', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'psi', 'size' => 'sm' ) ),
-			'brand'  => 'psi',
-		),
-	);
-	if ( insightweb_si_bing_on() ) {
-		$action_rows[] = array(
-			'title'  => __( 'Bing Webmaster Tools', 'insightweb' ),
-			'desc'   => __( 'Crawl figures, backlink discovery and search metrics from Bing.', 'insightweb' ),
-			'status' => __( 'Mondays at 06:45 (site time)', 'insightweb' ),
-			'icon'   => '🔍',
-			'button' => insightweb_btn( __( 'Run Bing', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'bing', 'size' => 'sm' ) ),
-			'brand'  => 'bing',
-		);
-		if ( function_exists( 'insightweb_si_bing_kw_run' ) ) {
-			$action_rows[] = array(
-				'title'  => __( 'Bing Search Volumes', 'insightweb' ),
-				'desc'   => __( 'Monthly keyword volume estimates for top tracked search terms.', 'insightweb' ),
-				'status' => __( 'Monthly (2nd at 07:40, site time)', 'insightweb' ),
-				'icon'   => '🏷️',
-				'button' => insightweb_btn( __( 'Fetch volumes', 'insightweb' ), 'download', array( 'type' => 'submit', 'name' => 'what', 'value' => 'bing_kw', 'size' => 'sm' ) ),
-				'brand'  => 'bing',
-			);
-		}
-	}
-	if ( insightweb_si_clarity_on() ) {
-		$action_rows[] = array(
-			'title'  => __( 'Microsoft Clarity', 'insightweb' ),
-			'desc'   => __( 'Session replays and click engagement telemetry (uses 2 of 10 daily API calls).', 'insightweb' ),
-			'status' => __( 'Daily at 06:30 (site time)', 'insightweb' ),
-			'icon'   => '👁',
-			'button' => insightweb_btn( __( 'Run Clarity', 'insightweb' ), 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => 'clarity', 'size' => 'sm' ) ),
-			'brand'  => 'clarity',
-		);
-	}
-	echo '<ul class="insightweb-rows">';
-	foreach ( $action_rows as $row ) {
-		$mark = isset( $row['brand'] ) ? insightweb_brand_chip( $row['brand'], $row['title'] ) : '<span class="insightweb-brand" aria-hidden="true">' . insightweb_icon( $row['util'] ?? 'play' ) . '</span>';
-		echo '<li class="insightweb-row"><span class="insightweb-row__mark">' . $mark . '</span><div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $row['title'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $row['desc'] ) . '">' . esc_html( $row['desc'] ) . '</p></div><div class="insightweb-row__status"><span class="insightweb-meta">' . insightweb_icon( 'clock' ) . ' ' . esc_html( $row['status'] ) . '</span></div><div class="insightweb-row__actions">' . $row['button'] . '</div></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	}
-	echo '</ul>';
-	echo '</form>';
-	echo '<p class="description">' . esc_html__( 'The daily update can take a minute on the first run (it fetches up to 19 days of Search Console).', 'insightweb' ) . '</p></td></tr>';
 	do_action( 'insightweb_si_settings_rows' ); // More rows: imports and paste forms (imports.php).
+	echo '<tr><th scope="row">' . esc_html__( 'Keeping data', 'insightweb' ) . '</th><td><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_keep_data">';
+	wp_nonce_field( 'insightweb_keep_data' );
+	echo '<p><label><input type="checkbox" name="delete_data" value="1"' . checked( insightweb_delete_data_on(), true, false ) . '> ' . esc_html__( 'Delete this plugin\'s data when it is deleted', 'insightweb' ) . '</label></p>';
+	echo '<p class="description">' . esc_html__( 'Off: deleting the plugin keeps every table, setting and key, so installing it again finds everything as it was.', 'insightweb' ) . '</p>';
+	echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Save', 'insightweb' ), 'save', array( 'type' => 'submit', 'variant' => 'primary', 'size' => 'sm' ) ) . '</p></form></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<tr><th scope="row"><label for="insightweb-confirm">' . esc_html__( 'Delete Search Insights data', 'insightweb' ) . '</label></th><td>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_delete">';
 	wp_nonce_field( 'insightweb_delete' );
@@ -1356,7 +1327,7 @@ function insightweb_si_settings_tab(): void {
 	echo insightweb_btn( __( 'Delete data', 'insightweb' ), 'delete', array( 'type' => 'submit', 'name' => 'submit', 'value' => '1', 'variant' => 'danger' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form></td></tr>';
 	echo '</tbody></table>';
-	echo insightweb_settings_sections( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every row escapes its own output.
+	echo insightweb_settings_sections( (string) ob_get_clean(), insightweb_settings_section() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every row escapes its own output.
 }
 
 add_action(
@@ -1382,6 +1353,18 @@ add_action(
 			insightweb_si_daily( true );
 		}
 		wp_safe_redirect( add_query_arg( 'ran', 1, insightweb_si_return_url( 'settings' ) ) );
+		exit;
+	}
+);
+
+add_action(
+	'admin_post_insightweb_keep_data',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'insightweb_keep_data' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		insightweb_delete_data_save( ! empty( $_POST['delete_data'] ) );
+		wp_safe_redirect( add_query_arg( 'saved', 'keep', insightweb_si_return_url( 'settings' ) ) );
 		exit;
 	}
 );

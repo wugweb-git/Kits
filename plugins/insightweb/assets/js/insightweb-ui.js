@@ -85,6 +85,40 @@
 			if (b.scrollWidth > b.clientWidth) { b.scrollLeft = a[i].offsetLeft - (b.clientWidth - a[i].offsetWidth) / 2; }
 		}
 	}
-	function init() { tabs(); notices(); }
+	function saved() {
+		var r = d.querySelector('.insightweb-row--saved');
+		if (r && r.scrollIntoView) { r.scrollIntoView({ block: 'center' }); }
+	}
+	// Overview boxes: each loads on its own, up to three tries with a growing wait, then a Retry button on that box only.
+	function boxes() {
+		var root = d.querySelector('.insightweb-boxes');
+		if (!root) { return; }
+		var url = root.getAttribute('data-iw-ajax'), nonce = root.getAttribute('data-iw-nonce');
+		var list = root.querySelectorAll('.insightweb-box');
+		var queue = [].slice.call(list), running = 0, LIMIT = 3;
+		function fail(box, inside) {
+			inside.innerHTML = '';
+			var p = d.createElement('p'); p.className = 'description'; p.textContent = 'This section did not load. ';
+			var b = d.createElement('button'); b.type = 'button'; b.className = 'button insightweb-btn'; b.textContent = 'Retry';
+			b.addEventListener('click', function () { box.removeAttribute('data-iw-tries'); inside.innerHTML = '<p class="description">Loading…</p>'; queue.push(box); pump(); });
+			p.appendChild(b); inside.appendChild(p);
+		}
+		function load(box) {
+			var inside = box.querySelector('.inside'), tries = parseInt(box.getAttribute('data-iw-tries') || '0', 10) + 1;
+			box.setAttribute('data-iw-tries', String(tries));
+			var body = new URLSearchParams({ action: 'insightweb_box', nonce: nonce, box: box.getAttribute('data-iw-box') });
+			running++;
+			fetch(url, { method: 'POST', credentials: 'same-origin', body: body })
+				.then(function (r) { return r.json(); })
+				.then(function (j) { if (!j || !j.success) { throw new Error('no'); } inside.innerHTML = j.data.html; })
+				.catch(function () {
+					if (tries < 3) { setTimeout(function () { queue.push(box); pump(); }, 800 * tries); } else { fail(box, inside); }
+				})
+				.then(function () { running--; pump(); });
+		}
+		function pump() { while (running < LIMIT && queue.length) { load(queue.shift()); } }
+		pump();
+	}
+	function init() { tabs(); notices(); saved(); boxes(); }
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

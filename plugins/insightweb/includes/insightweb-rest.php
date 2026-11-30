@@ -135,6 +135,20 @@ function insightweb_dash_shape( array $r, array $links ): array {
 			'value' => (int) $v,
 		);
 	}
+	// The same days for the other two chart chips (older stored counts have only clicks: those chips then stay hidden).
+	$series = array( 'clicks' => $chart );
+	foreach ( array( 'impr' => 'chartImpr', 'pos' => 'chartPos' ) as $name => $key ) {
+		if ( empty( $r[ $key ] ) ) {
+			continue;
+		}
+		$series[ $name ] = array();
+		foreach ( (array) $r[ $key ] as $d => $v ) {
+			$series[ $name ][] = array(
+				'label' => wp_date( 'j M', strtotime( (string) $d . ' 12:00:00' ) ),
+				'value' => null === $v ? 0 : (float) $v,
+			);
+		}
+	}
 	$row   = fn( array $x, int $i ) => array(
 		'id'     => $i,
 		'title'  => (string) $x[0],
@@ -155,6 +169,7 @@ function insightweb_dash_shape( array $r, array $links ): array {
 	return array(
 		'tiles'      => $tiles,
 		'chart'      => $chart,
+		'series'     => $series,
 		'topPages'   => $pages,
 		'topQueries' => $queries,
 		'compared'   => $full,

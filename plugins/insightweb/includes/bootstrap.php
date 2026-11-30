@@ -35,12 +35,16 @@ if ( ! function_exists( 'insightweb_caps_grant' ) ) { // Loaded by insightweb.ph
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // the icon set and brand marks; once only, whoever loads first
 require_once INSIGHTWEB_DIR . 'includes/insightweb-ui.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
 require_once INSIGHTWEB_DIR . 'includes/settings.php'; // the seven numbers (constants) and the API rule, first
+require_once INSIGHTWEB_DIR . 'includes/insightweb-ai.php'; // the AI adapter: WordPress's AI client, else the connection saved under Keys (off until set up)
 require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
-require_once INSIGHTWEB_DIR . 'includes/insightweb-logos.php'; // logos for services: Media Library first, shipped icon second, monogram last; optional Brandfetch
+require_once INSIGHTWEB_DIR . 'includes/insightweb-logos.php'; // icons for services: shipped icon, else one fetched on save (Brandfetch or favicon), else a monogram
 require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
+require_once INSIGHTWEB_DIR . 'includes/insightweb-integration-drivers.php'; // what each kind of added integration provides, and how its rows are written
+require_once INSIGHTWEB_DIR . 'includes/insightweb-rest-reader.php'; // reads an added integration through a saved address and field mapping, daily
 require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
 require_once INSIGHTWEB_DIR . 'includes/insightweb-jobs.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
 
+require_once INSIGHTWEB_DIR . 'includes/insightweb-migrate.php'; // copies the earlier aw_si_ tables and options to the current names (never drops)
 foreach ( array( 'schema', 'runs', 'sitekit', 'keywords', 'gsc', 'compute', 'score', 'rollup', 'cron', 'health', 'searches', 'dryrun', 'admin-table', 'rising', 'admin', 'cli' ) as $insightweb_si_file ) {
 	require_once __DIR__ . '/search-insights/' . $insightweb_si_file . '.php';
 }
@@ -79,4 +83,6 @@ require_once INSIGHTWEB_DIR . 'includes/insightweb-rest.php';
 require_once INSIGHTWEB_DIR . 'includes/help-tab.php';
 require_once INSIGHTWEB_DIR . 'includes/insightweb-cache.php'; // the Request indexing list, kept between views
 require_once INSIGHTWEB_DIR . 'includes/insightweb-tabs.php'; // the order of the tabs
+require_once INSIGHTWEB_DIR . 'includes/insightweb-skills.php'; // the Skills tab: what InsightWeb does, when, why and what leaves the site (filter insightweb_skills)
+require_once INSIGHTWEB_DIR . 'includes/insightweb-recommendations.php'; // the Recommendations box (rules from score.php; Explain with AI only when an AI connection is set up)
 require_once INSIGHTWEB_DIR . 'includes/insightweb-overview-native.php'; // the Overview top section

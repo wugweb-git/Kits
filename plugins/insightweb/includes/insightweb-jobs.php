@@ -318,8 +318,9 @@ function insightweb_jobs_payload(): array {
 }
 
 /** The same table as HTML, for the plain Settings screen (no shell). */
-function insightweb_jobs_html(): string {
+function insightweb_jobs_html( bool $run = false ): string {
 	$p     = insightweb_jobs_payload();
+	$what  = array( 'gsc' => array( 'daily', __( 'Run daily update', 'insightweb' ) ), 'rollup' => array( 'rollup', __( 'Run rollup', 'insightweb' ) ), 'ga4' => array( 'ga4', __( 'Run GA4', 'insightweb' ) ), 'psi' => array( 'psi', __( 'Start PageSpeed', 'insightweb' ) ), 'bing' => array( 'bing', __( 'Run Bing', 'insightweb' ) ), 'bing_kw' => array( 'bing_kw', __( 'Fetch volumes', 'insightweb' ) ), 'clarity' => array( 'clarity', __( 'Run Clarity', 'insightweb' ) ) );
 	$marks = array(
 		'gsc' => array( 'search-console', 'Search Console' ), 'gsc_types' => array( 'search-console', 'Search Console' ), 'inspect' => array( 'search-console', 'Search Console' ),
 		'ga4' => array( 'ga4', 'Google Analytics' ), 'psi' => array( 'psi', 'PageSpeed Insights' ), 'bing' => array( 'bing', 'Bing' ), 'bing_crawl' => array( 'bing', 'Bing' ), 'bing_kw' => array( 'bing', 'Bing' ),
@@ -327,15 +328,22 @@ function insightweb_jobs_html(): string {
 	);
 	$util  = array( 'rollup' => 'database', 'crawl' => 'shield' );
 	$out   = '<p class="description">' . esc_html( $p['note'] ) . '</p><ul class="insightweb-rows insightweb-jobs">';
-	foreach ( $p['groups'] as $g ) {
-		$out .= '<li class="insightweb-rows__group"><h3>' . esc_html( $g['label'] ) . '</h3></li>';
+	foreach ( $p['groups'] as $g ) { // one list, no section headings: each row carries its frequency (Daily, Weekly, Monthly) as a label.
 		foreach ( $g['rows'] as $r ) {
 			$mark = isset( $marks[ $r['id'] ] ) ? insightweb_brand_chip( $marks[ $r['id'] ][0], $marks[ $r['id'] ][1] ) : '<span class="insightweb-brand" aria-hidden="true">' . insightweb_icon( $util[ $r['id'] ] ?? 'clock' ) . '</span>';
 			$icon = array( 'ok' => 'success', 'warn' => 'warning', 'error' => 'error' )[ $r['tone'] ] ?? ( false !== stripos( $r['status'], 'off' ) ? 'power' : 'clock' );
 			$text = 'OK' === $r['status'] ? __( 'Ran', 'insightweb' ) : $r['status'];
 			$out .= '<li class="insightweb-row"><span class="insightweb-row__mark">' . $mark . '</span><div class="insightweb-row__main"><h4 class="insightweb-row__name">' . esc_html( $r['job'] ) . '</h4><p class="insightweb-row__desc" title="' . esc_attr( $r['when'] ) . '">' . insightweb_icon( 'calendar' ) . ' ' . esc_html( $r['when'] ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			$out .= '<div class="insightweb-row__status" title="' . esc_attr( $r['why'] ) . '">' . insightweb_tone_pill( (string) $r['tone'], $text, $icon ) . ( '—' !== $r['last'] ? '<span class="insightweb-meta">' . esc_html( sprintf( /* translators: %s: date and time. */ __( 'Last run %s', 'insightweb' ), $r['last'] ) ) . '</span>' : '' ) . '</div></li>';
+			$out .= '<div class="insightweb-row__status" title="' . esc_attr( $r['why'] ) . '">' . insightweb_pill( 'neutral', (string) $g['label'], 'calendar', 'sm' ) . ' ' . insightweb_tone_pill( (string) $r['tone'], $text, $icon ) . ( '—' !== $r['last'] ? '<span class="insightweb-meta">' . esc_html( sprintf( /* translators: %s: date and time. */ __( 'Last run %s', 'insightweb' ), $r['last'] ) ) . '</span>' : '' ) . '</div>';
+			if ( $run && isset( $what[ $r['id'] ] ) && function_exists( 'insightweb_btn' ) ) {
+				$out .= '<div class="insightweb-row__actions">' . insightweb_btn( $what[ $r['id'] ][1], 'play', array( 'type' => 'submit', 'name' => 'what', 'value' => $what[ $r['id'] ][0], 'size' => 'sm' ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+			}
+			$out .= '</li>';
 		}
 	}
-	return $out . '</ul>';
+	$out .= '</ul>';
+	if ( $run ) {
+		$out = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_run">' . wp_nonce_field( 'insightweb_run', '_wpnonce', true, false ) . $out . '</form><p class="description">' . esc_html__( 'The first daily update can take a minute (it fetches up to 19 days of Search Console).', 'insightweb' ) . '</p>';
+	}
+	return $out;
 }
