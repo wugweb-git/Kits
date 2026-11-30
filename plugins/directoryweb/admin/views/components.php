@@ -2,7 +2,7 @@
 /**
  * DirectoryWeb's screen components: the page header, icon labels, buttons, pills, states, field rows, list toolbar, brand
  * marks and the one toast. One definition each; every screen prints these instead of its own markup. The classes
- * (directoryweb-*) and the tokens live in assets/admin.css (generated from tools/build/vanilla-css/admin.css.tpl).
+ * (directoryweb-*) and the tokens live in assets/admin/admin.css (generated from tools/build/vanilla-css/admin.css.tpl).
  *
  * @package directoryweb
  */

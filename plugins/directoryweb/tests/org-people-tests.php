@@ -1,6 +1,6 @@
 <?php
 /**
- * Claimant → listing people link (includes/org-people-link.php), without WordPress. Run by the Deploy check.
+ * Claimant → listing people link (includes/people/org-people-link.php), without WordPress. Run by the Deploy check.
  *
  * Usage: php plugins/directoryweb/tests/org-people-tests.php
  *
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.Security.EscapeOutput -- a command-line test runner.
 
 
-require dirname( __DIR__ ) . '/includes/org-people-link.php';
+require dirname( __DIR__ ) . '/includes/people/org-people-link.php';
 
 $fails = 0;
 $count = 0;

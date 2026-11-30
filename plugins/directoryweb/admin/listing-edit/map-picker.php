@@ -31,8 +31,8 @@ add_action(
 		$base = plugins_url( 'assets/vendor/leaflet-' . DIRECTORYWEB_LEAFLET_VER . '/', DIRECTORYWEB_FILE );
 		wp_enqueue_style( 'directoryweb-leaflet', $base . 'leaflet.css', array(), DIRECTORYWEB_LEAFLET_VER );
 		wp_enqueue_script( 'directoryweb-leaflet', $base . 'leaflet.js', array(), DIRECTORYWEB_LEAFLET_VER, true );
-		wp_enqueue_script( 'directoryweb-map-picker', plugins_url( 'assets/js/map-picker.js', DIRECTORYWEB_FILE ), array( 'directoryweb-leaflet' ), (string) filemtime( DIRECTORYWEB_DIR . 'assets/js/map-picker.js' ), true );
+		wp_enqueue_script( 'directoryweb-map-picker', plugins_url( 'assets/admin/map-picker.js', DIRECTORYWEB_FILE ), array( 'directoryweb-leaflet' ), (string) filemtime( DIRECTORYWEB_DIR . 'assets/admin/map-picker.js' ), true );
 		wp_localize_script( 'directoryweb-map-picker', 'awMapPicker', array( 'icons' => $base . 'images/' ) );
-		wp_add_inline_style( 'directoryweb-leaflet', '.directoryweb-map-picker{height:320px;margin:8px 0 4px;border:1px solid #c3c4c7;border-radius:4px}.directoryweb-map-picker-help{margin:0 0 8px;color:#646970;font-size:12px}' );
+		wp_add_inline_style( 'directoryweb-leaflet', '.directoryweb-map-picker{--directoryweb-picker-line:#c3c4c7;height:320px;margin:8px 0 4px;border:1px solid var(--directoryweb-picker-line);border-radius:4px}.directoryweb-map-picker-help{--directoryweb-picker-hint:#646970;margin:0 0 8px;color:var(--directoryweb-picker-hint);font-size:12px}' );
 	}
 );

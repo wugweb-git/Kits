@@ -28,8 +28,8 @@ function chk( $ok, $what ) { global $checks, $failed; ++$checks; if ( ! $ok ) { 
 $root = dirname( __DIR__ );
 
 // 1. A fresh site.
-require $root . '/includes/labels.php';
-require $root . '/includes/standalone-fallback.php';
+require $root . '/includes/core/labels.php';
+require $root . '/includes/core/helpers.php';
 function take( $file, $fn ) {
 	preg_match( '/^function ' . preg_quote( $fn, '/' ) . '\(.*?^\}\n/ms', (string) file_get_contents( $file ), $m );
 	chk( (bool) $m, "$fn is in " . basename( $file ) );
@@ -37,10 +37,10 @@ function take( $file, $fn ) {
 		eval( $m[0] );
 	}
 }
-take( $root . '/includes/directory-map.php', 'directoryweb_map_text' );
-take( $root . '/includes/directory-map.php', 'directoryweb_map_postal' );
-take( $root . '/includes/places.php', 'directoryweb_district_common_names' );
-take( $root . '/includes/listing-template.php', 'directoryweb_claim_card_render' );
+take( $root . '/includes/directory/map.php', 'directoryweb_map_text' );
+take( $root . '/includes/directory/map.php', 'directoryweb_map_postal' );
+take( $root . '/includes/directory/places.php', 'directoryweb_district_common_names' );
+take( $root . '/public/listing-template.php', 'directoryweb_claim_card_render' );
 
 $p = directoryweb_phone_settings();
 chk( '' === $p['code'] && 0 === $p['group'] && '/^\d{6,15}$/' === $p['pattern'], 'fresh: no calling code, no grouping, 6 to 15 digits' );

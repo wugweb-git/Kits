@@ -135,7 +135,7 @@ add_action(
 		if ( 'index.php' !== $hook ) {
 			return;
 		}
-		wp_enqueue_style( 'directoryweb-dashboard-box', plugins_url( 'assets/dashboard.css', DIRECTORYWEB_DIR . 'directoryweb.php' ), array(), defined( 'DIRECTORYWEB_VERSION' ) ? DIRECTORYWEB_VERSION : false );
+		wp_enqueue_style( 'directoryweb-dashboard-box', plugins_url( 'assets/admin/dashboard.css', DIRECTORYWEB_DIR . 'directoryweb.php' ), array(), defined( 'DIRECTORYWEB_VERSION' ) ? DIRECTORYWEB_VERSION : false );
 		wp_add_inline_style( 'directoryweb-dashboard-box', directoryweb_dash_css() );
 	}
 );

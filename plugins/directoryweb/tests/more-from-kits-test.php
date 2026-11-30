@@ -14,5 +14,5 @@ function more_test_stubs() {
 	function directoryweb_post_type() { return 'listing'; }
 	function directoryweb_place_intros_url() { return 'http://example.test/wp-admin/admin.php?page=place-intros'; }
 }
-$argv = array( '', 'directoryweb', 'directoryweb', 'includes/more-from-kits.php', 'directoryweb_ui_tabs', 'includes/directoryweb-ui.php' );
+$argv = array( '', 'directoryweb', 'directoryweb', 'includes/more-from-kits.php', 'directoryweb_ui_tabs', 'admin/tab-nav.php' );
 require dirname( __DIR__, 3 ) . '/tools/validate/more-page-test.php';

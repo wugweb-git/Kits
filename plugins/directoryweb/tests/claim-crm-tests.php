@@ -10,7 +10,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 function add_action( ...$a ) {}
 function apply_filters( $tag, $v ) { return $v; }
-require dirname( __DIR__ ) . '/includes/claim-crm.php';
+require dirname( __DIR__ ) . '/includes/claims/crm.php';
 
 $fails = 0; $count = 0;
 function check( $ok, $label ) { global $fails, $count; ++$count; if ( ! $ok ) { ++$fails; echo "FAIL: $label\n"; } }

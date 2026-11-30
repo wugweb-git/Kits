@@ -73,10 +73,10 @@ class Dw_Test_Db {
 }
 $wpdb = new Dw_Test_Db();
 
-require $root . '/includes/standalone-fallback.php';
-require $root . '/includes/claim-native.php';
-require $root . '/includes/claim-evidence.php';
-require $root . '/includes/claims-review.php';
+require $root . '/includes/core/helpers.php';
+require $root . '/includes/claims/native.php';
+require $root . '/includes/claims/evidence.php';
+require $root . '/includes/claims/review.php';
 
 $fails = 0;
 $count = 0;
@@ -108,7 +108,7 @@ check( isset( $c['propose']['phones'] ) && false !== strpos( $c['propose']['phon
 check( false !== strpos( (string) ( $c['propose']['l_instagram'] ?? '' ), 'shelter_blr' ), 'a social link is carried through (reducing it to a username at submit time is Kits Core\'s form layer, not the review\'s)' );
 check( 'rescue' === ( $c['propose']['l_services'] ?? '' ), 'services' );
 
-$src = file_get_contents( $root . '/includes/claims-review.php' );
+$src = file_get_contents( $root . '/includes/claims/review.php' );
 check( ! preg_match( '/KITS_FF_|\baw_ff_phone/', $src ), 'claims-review.php names no Kits Core constant or Animal Writes phone helper' );
 check( ! preg_match( '/(?<!function_exists\( \')\bkits_simple_table\(/', $src ), 'claims-review.php calls no unguarded Kits Core function' );
 

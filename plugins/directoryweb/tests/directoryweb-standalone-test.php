@@ -104,7 +104,7 @@ if ( ! function_exists( 'rest_get_authenticated_app_password' ) ) {
 $GLOBALS['dw_test_filters'] = array();
 function add_filter( $h, $cb ) { $GLOBALS['dw_test_filters'][ $h ][] = $cb; }
 function apply_filters( $h, $v ) { foreach ( $GLOBALS['dw_test_filters'][ $h ] ?? array() as $cb ) { $v = $cb( $v ); } return $v; }
-require dirname( __DIR__ ) . '/includes/standalone-fallback.php';
+require dirname( __DIR__ ) . '/includes/core/helpers.php';
 
 $fails = 0;
 $count = 0;
@@ -122,8 +122,8 @@ function check( $ok, $name ) {
 check( strpos( directoryweb_count( 42 ), '42' ) !== false, 'directoryweb_count returns formatted count' );
 check( strpos( directoryweb_icon( 'map-pin' ), '<svg class="directoryweb-ico directoryweb-ico--map-pin"' ) !== false && strpos( directoryweb_icon( 'map-pin' ), 'aria-hidden="true"' ) !== false, 'directoryweb_icon renders inline svg' );
 check( false !== strpos( directoryweb_icon( 'no-such-icon' ), '<circle' ) && false === strpos( directoryweb_icon( 'x' ), 'kit-' ), 'directoryweb_icon: unknown names fall back to a generic dot, no theme classes' );
-$front_css = file_get_contents( dirname( __DIR__ ) . '/assets/css/directoryweb-front.css' );
-check( false !== strpos( $front_css, '.directoryweb-btn' ) && false !== strpos( $front_css, '--directoryweb-ink:' ) && ! preg_match( '/(?<![\w-])kit-|--kit-/', $front_css . file_get_contents( dirname( __DIR__ ) . '/assets/css/dir-map.css' ) ), 'front stylesheet ships its own classes and variables, no theme ones' );
+$front_css = file_get_contents( dirname( __DIR__ ) . '/assets/public/directoryweb-front.css' );
+check( false !== strpos( $front_css, '.directoryweb-btn' ) && false !== strpos( $front_css, '--directoryweb-ink:' ) && ! preg_match( '/(?<![\w-])kit-|--kit-/', $front_css . file_get_contents( dirname( __DIR__ ) . '/assets/public/dir-map.css' ) ), 'front stylesheet ships its own classes and variables, no theme ones' );
 check( strpos( directoryweb_date( '2026-11-23', 'Y-m-d' ), '2026-11-23' ) !== false, 'directoryweb_date formats date time tag' );
 
 // 2. Check table renderer fallback.
@@ -179,8 +179,8 @@ check( $result instanceof WP_Error && 'rest_forbidden' === $result->code, 'direc
 
 // No unguarded call to a Kits Core function anywhere in the plugin: each `kits_*()` call has a function_exists() for the same name in the 60 lines above it (or is the readiness check for the shell).
 $bad = array();
-foreach ( glob( dirname( __DIR__ ) . '/includes/*.php' ) as $file ) {
-	if ( 'standalone-fallback.php' === basename( $file ) ) {
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/{includes,admin,public}/*.php', GLOB_BRACE ), glob( dirname( __DIR__ ) . '/{includes,admin,public}/*/*.php', GLOB_BRACE ) ) as $file ) {
+	if ( 'includes/core/helpers.php' === substr( $file, strlen( dirname( __DIR__ ) ) + 1 ) ) {
 		continue;
 	}
 	$lines = file( $file );

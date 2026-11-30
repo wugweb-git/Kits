@@ -8,10 +8,10 @@
  * Usage: php plugins/directoryweb/tests/tab-strip-test.php
  */
 $root   = dirname( __DIR__ );
-$strip  = (string) file_get_contents( $root . '/includes/directoryweb-components.php' );
-$claims = (string) file_get_contents( $root . '/includes/claims-review.php' );
-$ui     = (string) file_get_contents( $root . '/includes/directoryweb-ui.php' );
-$intros = (string) file_get_contents( $root . '/includes/place-intros.php' );
+$strip  = (string) file_get_contents( $root . '/admin/views/components.php' );
+$claims = (string) file_get_contents( $root . '/admin/pages/claims.php' );
+$ui     = (string) file_get_contents( $root . '/admin/menu.php' ) . file_get_contents( $root . '/admin/header.php' );
+$intros = (string) file_get_contents( $root . '/includes/directory/place-intros.php' );
 $fails  = 0; $count = 0;
 function check( $ok, $label ) { global $fails, $count; ++$count; if ( ! $ok ) { ++$fails; echo "FAIL: $label\n"; } }
 

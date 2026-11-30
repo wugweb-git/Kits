@@ -10,7 +10,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 function add_action( ...$a ) {}
 function is_email( $s ) { return (bool) filter_var( $s, FILTER_VALIDATE_EMAIL ); }
-require dirname( __DIR__ ) . '/includes/claim-native-mail.php';
+require dirname( __DIR__ ) . '/includes/claims/native-mail.php';
 
 $fails = 0; $count = 0;
 function check( $ok, $label ) { global $fails, $count; ++$count; if ( ! $ok ) { ++$fails; echo "FAIL: $label\n"; } }

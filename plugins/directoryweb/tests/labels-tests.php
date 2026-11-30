@@ -24,8 +24,8 @@ function apply_filters( $h, $v ) { global $filters; foreach ( $filters[ $h ] ?? 
 function __( $t ) { return $t; }
 
 $root = dirname( __DIR__ );
-require $root . '/includes/labels.php';
-require $root . '/includes/listing-meta.php';
+require $root . '/includes/core/labels.php';
+require $root . '/includes/models/listing-meta.php';
 
 $count = 0;
 $fails = 0;

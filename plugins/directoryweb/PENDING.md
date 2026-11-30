@@ -1,5 +1,12 @@
 # DirectoryWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026: handbook layout, GPLv3
+
+- Files moved to the handbook layout (admin/, public/, includes/ by area, assets/admin, assets/public); three mixed files split. Same load order; no stored or public name changes. Plugin Check 0/0, plugin tests, standalone matrix and vanilla-CSS checks pass.
+- Not changed here (site layer, report only): `sites/animalwrites/directoryweb/tests/` (labels-aw, registrations, neutral-sweep-aw) still read the old `includes/` paths of this plugin, so those three tests will fail until the site layer updates them. The site layer's runtime code loads no file of this plugin by path.
+- `assets/admin/directoryweb-ui.js` is also enqueued on the front end (the shared components' script, `includes/core/helpers.php`): it sits in assets/admin as agreed.
+- Tenant schemas: `docs/tenants/{animalwrites,musiclinkd}/directoryweb-config.json` (bare field names; the plugin adds the prefix). Imported once per site through Import / Export; after that, admins edit in Schema & Fields.
+
 ## Status, 29 Nov 2026 (late): shared UI, staging
 
 - Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
@@ -66,7 +73,7 @@ Status as of 25 Nov 2026 on `feat/directoryweb-completion`. Evidence classes: U 
 2. **Unified Search & Facet System**:
    - ~~Harmonize homepage quick-search bar with `/directory/` faceted filter query engine.~~ ✅ Done (`find-help.php`, `directory.php`).
    - ~~Support URL state persistence for active filters (city, state, emergency care, verified status).~~ ✅ Done (`directory.php`).
-   - ✅ `directoryweb/collection-filter` block (24 Nov 2026, `includes/directoryweb-collection-filter.php`) renders the same `directoryweb_directory_filter()` as the `[directoryweb_directory_filter]` shortcode, which stays for existing content. Standalone: needs neither Kits Core nor SCF. `type` attribute is validated against known organisation types. Covered by `tests/collection-filter-tests.php`.
+   - ✅ `directoryweb/collection-filter` block (24 Nov 2026, `includes/blocks/collection-filter.php`) renders the same `directoryweb_directory_filter()` as the `[directoryweb_directory_filter]` shortcode, which stays for existing content. Standalone: needs neither Kits Core nor SCF. `type` attribute is validated against known organisation types. Covered by `tests/collection-filter-tests.php`.
 
 3. **Listing Claim Flow (`docs/cc-master-plan-19-nov.md (not in this repo)`)**:
    - ~~Frontend claim modal with verification document/email submission.~~ ✅ Done (`claim-page.php`, `claims.php`).
@@ -81,14 +88,14 @@ Status as of 25 Nov 2026 on `feat/directoryweb-completion`. Evidence classes: U 
    - ✅ Integrated DirectoryWeb test suite into `.github/workflows/ci-suite.yml` path-based PHP matrix (23 Nov 2026).
 
 5. **Phase 2 blocks (plan §1.6)** — ✅ built and loaded 22 Nov 2026:
-   - ✅ `directoryweb/fields` (`includes/directoryweb-fields.php`)
-   - ✅ `directoryweb/status` (`includes/directoryweb-status.php`)
-   - ✅ `directoryweb/people` (`includes/directoryweb-people.php`)
-   - ✅ `directoryweb/featured-in` (`includes/directoryweb-featured-in.php`; parse error fixed, `post_type` corrected to `aw_listing`)
+   - ✅ `directoryweb/fields` (`includes/blocks/fields.php`)
+   - ✅ `directoryweb/status` (`includes/blocks/status.php`)
+   - ✅ `directoryweb/people` (`includes/blocks/people.php`)
+   - ✅ `directoryweb/featured-in` (`includes/blocks/featured-in.php`; parse error fixed, `post_type` corrected to `aw_listing`)
    - ✅ `directoryweb/local-card` (`includes/directoryweb-local-card.php`)
    - ✅ `directoryweb/helplines` (`includes/directoryweb-helplines.php`)
    - ✅ `directoryweb/find-help` (`includes/directoryweb-find-help.php`)
-   - ✅ `directoryweb/listing-finder` (`includes/directoryweb-listing-finder.php`)
+   - ✅ `directoryweb/listing-finder` (`includes/blocks/listing-finder.php`)
    - ✅ Swapped `single-aw_listing.html` over to `directoryweb/status` and `directoryweb/people`.
    - ✅ Swapped `animal-writes/find-help` pattern over to `directoryweb/find-help` block.
 
@@ -98,7 +105,7 @@ Status as of 25 Nov 2026 on `feat/directoryweb-completion`. Evidence classes: U 
    - ✅ `manage_directoryweb` capability with grant + fallback (`directoryweb-caps.php`)
    - Open: the §2.4 requests to Kits Core first; the old Claims address 301 redirect.
 
-6a. **Native claims and claim states** (`includes/claim-native.php`, `includes/claim-native-mail.php`, `tests/claim-native-tests.php`, `tests/claim-native-mail-tests.php`):
+6a. **Native claims and claim states** (`includes/claims/native.php`, `includes/claims/native-mail.php`, `tests/claim-native-tests.php`, `tests/claim-native-mail-tests.php`):
    - ✅ Standalone claim path with no Fluent Forms; creates the `/claim/` page on activation; the refused form comes back filled in. Core's `kits_ff_form` and a configured Fluent Forms form still win when present.
    - ✅ State machine `pending → approved | rejected | withdrawn`, `approved → revoked`, `rejected/revoked → pending`; illegal moves are HTTP 409 (REST and the decide handler). Approval applies the ticked fields through `directoryweb_claim_apply_field()` and marks the listing verified; revoke removes the mark and sets `aw_needs_reverify`.
    - ✅ Abuse limits: nonce, honeypot, 5 sends/IP/hour, 3 open claims per email, 1 per email per listing.
@@ -126,7 +133,7 @@ The first two do not block standalone DirectoryWeb. They stay out of "done" unti
 - ✅ Navigation audited standalone and with Kits Core (`tools/playground/admin-nav-audit.py`). Fixed: Claims menu entry without Fluent Forms; Dashboard Places links when the place type is absent.
 
 ## Claim evidence, Verified-field protection, Fluent Forms claim review (25 Nov 2026)
-- ✅ **Evidence store** (`includes/claim-evidence.php`): DirectoryWeb's own private folder `uploads/directoryweb-private/` (deny-all rule, index, random names, no Kits Core folder). The built-in claim form takes proof (PDF/PNG/JPG/WebP, 8 MB), a logo (5 MB) and up to 5 photos; content is checked, images are re-encoded to PNG, a refused file is reported to the claimant and the claim is not stored (nothing is dropped silently). Files are served only to `manage_directoryweb` with a nonce. A logo and photos reach the media library only on approval; the proof never does. Deleting a claim deletes its files. Verified over HTTP in the extracted ZIP: `tools/playground/http-claim-evidence.py` (17 checks). Files are **encrypted at rest** (libsodium secretbox, key from the site salts; `tests/claim-evidence-tests.php`, 15 checks). Verified over HTTP on a server that ignores the deny rule (Playground serves files straight from disk, like nginx with no location block): a direct URL returns only ciphertext, while the authenticated handler returns the real PDF/PNG. **X**: the Apache `.htaccess` and the nginx `location` block (documented in `readme.txt`, FAQ) could not be run here (no nginx, and Playground ignores `.htaccess`), so those two web-server rules are documented but unverified; the encryption is the control that does not depend on them. Changing the site salts makes earlier evidence unreadable.
+- ✅ **Evidence store** (`includes/claims/evidence.php`): DirectoryWeb's own private folder `uploads/directoryweb-private/` (deny-all rule, index, random names, no Kits Core folder). The built-in claim form takes proof (PDF/PNG/JPG/WebP, 8 MB), a logo (5 MB) and up to 5 photos; content is checked, images are re-encoded to PNG, a refused file is reported to the claimant and the claim is not stored (nothing is dropped silently). Files are served only to `manage_directoryweb` with a nonce. A logo and photos reach the media library only on approval; the proof never does. Deleting a claim deletes its files. Verified over HTTP in the extracted ZIP: `tools/playground/http-claim-evidence.py` (17 checks). Files are **encrypted at rest** (libsodium secretbox, key from the site salts; `tests/claim-evidence-tests.php`, 15 checks). Verified over HTTP on a server that ignores the deny rule (Playground serves files straight from disk, like nginx with no location block): a direct URL returns only ciphertext, while the authenticated handler returns the real PDF/PNG. **X**: the Apache `.htaccess` and the nginx `location` block (documented in `readme.txt`, FAQ) could not be run here (no nginx, and Playground ignores `.htaccess`), so those two web-server rules are documented but unverified; the encryption is the control that does not depend on them. Changing the site salts makes earlier evidence unreadable.
 - ✅ **Fluent Forms (real plugin 6.2.17)**: `tools/playground/http-fluentforms-claim.py` (22 checks): submission through Fluent Forms' own endpoint, entry read, `+91` phone with label, WhatsApp tick and "show my name" consent kept, review screen, approval, double decision refused, Claims screens load without Kits Core. Not in CI (it installs Fluent Forms from wordpress.org).
 - ⚠ **Fluent Forms evidence uploads**: the free Fluent Forms has no file-upload field (Fluent Forms Pro element). DirectoryWeb's contract is: fields named `logo`, `photos`, `proof` (filter `directoryweb_claim_ff_file_fields`) whose values are URLs of files the provider saved under the uploads folder; they are copied into the private store when the claim arrives, refused files are listed on the review screen. The real Pro uploader is **unverified (X)**; the test stands in for it with URL values.
 - ✅ **F6**: decision fields (Verified mark and dates, re-verify flag, government source, AWBI/Darpan/registry) are writable over REST/editor only by `manage_directoryweb` (`auth_callback`), and a signed-in user without it is refused on every route by a metadata filter (plain `update_post_meta`, Custom Fields box, SCF/ACF forms shown read-only, REST batch, null-delete). Code with no signed-in user (CLI, cron) and claim approval still write them. 64 unit checks (`tests/meta-authorization-tests.php`) plus Playground journey checks. **Public reads**: the team-only keys (`aw_needs_reverify`, `aw_gov_verified_by`, `aw_darpan_blacklisted_by/on`, `aw_reg_authority`, `aw_reg_act`, `aw_sectors`, `aw_awbi_list_on`) are removed from every REST response (single, collection, `_fields`, `_embed`, revisions/autosaves (implemented, untested), the batch endpoint and a response-level scrub) unless the reader has `manage_directoryweb`; regression checks run as anonymous, contributor and manager. Values the listing page itself prints (Verified date, registration date, 12A/80G, Darpan ID, AWBI code) stay public by design. The public directory map and RankWeb FAQ read only derived yes/no values. **Not covered**: files a form provider stored itself (Fluent Forms originals) stay in plaintext in the provider's folder; DirectoryWeb only keeps its own sealed copy. SourceWeb's enrichment screen lists `reg_authority`/`reg_act` for its own admins (a separate plugin, not changed here).
@@ -167,7 +174,7 @@ Menu: Dashboard, Listings, Listing Types, Schema & Fields, Form Integrations, Cl
 - Deferred (owner, 26 Nov): the other 4 checks (a second form with other field names feeding the same type; the CSV counts after it) did not run because Fluent Forms rate-limits one address (HTTP 429) after a few submissions. Fluent Forms' limit (5 per 30 s per address) can be switched off with its `fluentform/prevent_malicious_attacks` filter, which the harness now does and asserts every submission was accepted, but that run was stopped (owner: defer), so the "makes no listing" results are not yet proven to be DirectoryWeb's doing and not Fluent's throttle.
 - Not verified: none of this has been opened in a browser.
 - Not built: the Animal Writes connector as a separate plugin, adapters for WPForms, Gravity Forms, Formidable, Ninja Forms and Contact Form 7 (each is an adapter with the contract above), editing a listing in the listing editor from the schema (the existing field groups still draw the editor), and a native form builder.
-- The stored post type's name is not written in new code: everything asks `directoryweb_post_type()` (now filterable). `directoryweb-ui.php` no longer names it.
+- The stored post type's name is not written in new code: everything asks `directoryweb_post_type()` (now filterable). `admin/menu.php` no longer names it.
 
 ## HOLD: Plugins-screen row links (review of 26 Nov 2026, not released)
 
@@ -177,7 +184,7 @@ The "Upgrade to Premium" link was removed from `includes/plugin-info.php` on 26 
 
 Owner decision: only InsightWeb and RankWeb are worked on now. DirectoryWeb is parked; nothing here is released.
 
-- Done (code and tests, committed together): widget cleanup; a standalone card renderer (`includes/directoryweb-dash.php`); menu-order test; "More from Kits" as the last tab; no visible Kits Core text; no tenant data shipped in the plugin (`tests/no-tenant-shipped-data-test.php`).
+- Done (code and tests, committed together): widget cleanup; a standalone card renderer (`admin/dashboard/parts.php`); menu-order test; "More from Kits" as the last tab; no visible Kits Core text; no tenant data shipped in the plugin (`tests/no-tenant-shipped-data-test.php`).
 - Not verified: the only checks are the PHP tests under `tests/` and `sites/animalwrites/directoryweb/tests/`, and linting. None of this has been seen in a browser except what the agents reported.
 - Open: the "Connect other plugins" page is reachable only through the More tab; decide whether it also needs its own menu entry when work resumes.
 

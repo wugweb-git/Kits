@@ -83,8 +83,9 @@ if ( ! function_exists( 'delete_post_meta' ) ) {
 }
 
 // Load listing-profile.php.
-require dirname( __DIR__ ) . '/includes/standalone-fallback.php';
-require dirname( __DIR__ ) . '/includes/listing-profile.php';
+require dirname( __DIR__ ) . '/includes/core/helpers.php';
+require dirname( __DIR__ ) . '/public/listing-profile.php';
+require dirname( __DIR__ ) . '/admin/listing-edit/profile.php';
 
 $fails = 0;
 $count = 0;

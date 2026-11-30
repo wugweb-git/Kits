@@ -1,6 +1,6 @@
 DirectoryWeb icons
 
-The shapes in includes/*-icons.php follow Lucide (https://lucide.dev), copyright the Lucide Contributors,
+The shapes in admin/views/icons.php follow Lucide (https://lucide.dev), copyright the Lucide Contributors,
 released under the ISC licence:
 
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is

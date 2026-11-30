@@ -1,6 +1,6 @@
 <?php
 /**
- * The listing data model (includes/listing-meta.php) and Core's wrappers (the site layer's content/meta.php),
+ * The listing data model (includes/models/listing-meta.php) and Core's wrappers (the site layer's content/meta.php),
  * without WordPress: every key registered once, the rules, the phone and hours lists. Run by the Deploy check.
  *
  * Usage: php plugins/directoryweb/tests/listing-meta-tests.php
@@ -43,9 +43,9 @@ function register_post_meta( $t, $k, $a ) { global $reg; $reg[] = $t . '|' . $k 
 if ( ! function_exists( '__' ) ) {
 	function __( $t ) { return $t; }
 }
-require dirname( __DIR__ ) . '/includes/labels.php';
-require dirname( __DIR__ ) . '/includes/listing-meta.php';
-require dirname( __DIR__ ) . '/includes/listing-terms.php'; // directoryweb_normalise_phone()
+require dirname( __DIR__ ) . '/includes/core/labels.php';
+require dirname( __DIR__ ) . '/includes/models/listing-meta.php';
+require dirname( __DIR__ ) . '/includes/models/listing-terms.php'; // directoryweb_normalise_phone()
 $site_meta_file = dirname( __DIR__, 3 ) . '/themes/kits-by-wugweb/assets/site/content/meta.php';
 $has_site_meta  = file_exists( $site_meta_file );
 if ( $has_site_meta ) {

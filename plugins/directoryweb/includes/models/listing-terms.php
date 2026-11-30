@@ -142,5 +142,5 @@ function directoryweb_tel_url( $raw ): string {
  * @param string $handle Component style handle (directoryweb-directory, directoryweb-single, dw-listing...).
  */
 function directoryweb_use_style( string $handle ): void {
-	directoryweb_front_style(); // every component shares the one neutral stylesheet (assets/css/directoryweb-front.css)
+	directoryweb_front_style(); // every component shares the one neutral stylesheet (assets/public/directoryweb-front.css)
 }

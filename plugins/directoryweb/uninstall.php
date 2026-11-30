@@ -17,7 +17,7 @@
  * - The capability manage_directoryweb given to roles (it is part of the users' roles).
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/directoryweb-uninstall-<YYYYmmdd-His>.jsonl.gz
- * (includes/uninstall-backup.php): a header line, then every option below with its value as stored. If the backup
+ * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored. If the backup
  * cannot be written, nothing is deleted.
  *
  * Runs for the current site only.
@@ -35,7 +35,7 @@ if ( true !== (bool) get_option( 'directoryweb_delete_data_on_uninstall', false 
 
 $directoryweb_options = array( 'directoryweb_caps', 'directoryweb_rewrite_ver', 'directoryweb_fields', 'directoryweb_listing_types', 'directoryweb_form_mappings' );
 
-require_once __DIR__ . '/includes/uninstall-backup.php';
+require_once __DIR__ . '/includes/core/uninstall-backup.php';
 if ( ! directoryweb_uninstall_backup( 'directoryweb', __DIR__ . '/directoryweb.php', array_merge( $directoryweb_options, array( 'directoryweb_delete_data_on_uninstall' ) ), array(), array() ) ) {
 	return; // No backup, no delete (the reason is in the error log).
 }

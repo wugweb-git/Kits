@@ -11,9 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/directoryweb-icons.php';
-require_once __DIR__ . '/directoryweb-components.php';
-require_once __DIR__ . '/directoryweb-dash.php';
+require_once dirname( __DIR__ ) . '/views/icons.php';
+require_once dirname( __DIR__ ) . '/views/components.php';
+require_once __DIR__ . '/parts.php';
 
 add_action(
 	'wp_dashboard_setup',

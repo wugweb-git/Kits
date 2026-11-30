@@ -1,6 +1,6 @@
 <?php
 /**
- * Who may write each listing meta key over REST and the editor (includes/listing-meta.php), without WordPress.
+ * Who may write each listing meta key over REST and the editor (includes/models/listing-meta.php), without WordPress.
  *
  * The Verified mark, its dates, the re-verify flag and the registry fields record a decision: a contributor who can edit
  * a listing must not be able to set them through the REST API. Code (claim approval, imports) writes them with
@@ -44,8 +44,8 @@ const DIRECTORYWEB_CAP = 'manage_directoryweb';
 if ( ! function_exists( '__' ) ) {
 	function __( $t ) { return $t; }
 }
-require dirname( __DIR__ ) . '/includes/labels.php';
-require dirname( __DIR__ ) . '/includes/listing-meta.php';
+require dirname( __DIR__ ) . '/includes/core/labels.php';
+require dirname( __DIR__ ) . '/includes/models/listing-meta.php';
 
 $fails = 0;
 $count = 0;

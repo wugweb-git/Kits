@@ -36,7 +36,10 @@ check( false === strpos( $main, 'directoryweb_helplines_enabled' ), 'no switch o
 
 // 2. No Animal Writes code in the runtime files (comments ignored).
 $tokens = array( 'DIRECTORYWEB_VET_TYPES', 'postalpincode', 'district_helplines', 'directoryweb/find-help', 'directoryweb/helplines', 'directoryweb/local-card', 'DIRECTORYWEB_TYPE_SERVICES', 'DIRECTORYWEB_SERVICES', 'DIRECTORYWEB_SOURCE_HOSTS', 'DIRECTORYWEB_IMPORT_SOURCES', "'India'", "'veterinary'", 'Gaushala', 'Emergency Helpline' );
-$it     = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/includes', FilesystemIterator::SKIP_DOTS ) );
+$it     = new AppendIterator();
+foreach ( array( 'includes', 'admin', 'public' ) as $directoryweb_dir ) {
+	$it->append( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/' . $directoryweb_dir, FilesystemIterator::SKIP_DOTS ) ) );
+}
 foreach ( $it as $f ) {
 	if ( 'php' !== $f->getExtension() ) {
 		continue;
@@ -49,7 +52,7 @@ foreach ( $it as $f ) {
 		$code .= is_array( $t ) ? $t[1] : $t;
 	}
 	foreach ( $tokens as $tok ) {
-		check( false === strpos( $code, $tok ), 'includes/' . substr( $f->getPathname(), strlen( $root . '/includes/' ) ) . " has no $tok" );
+		check( false === strpos( $code, $tok ), substr( $f->getPathname(), strlen( $root . '/' ) ) . " has no $tok" );
 	}
 }
 
@@ -68,8 +71,8 @@ function apply_filters( $h, $v, ...$rest ) {
 function __( $t ) {
 	return $t;
 }
-require $root . '/includes/data-sources.php';
-require $root . '/includes/geocode.php';
+require $root . '/includes/models/data-sources.php';
+require $root . '/includes/directory/geocode.php';
 check( array( 'gmaps', 'organisation' ) === array_keys( directoryweb_data_sources() ), 'data sources by default: Google Maps and the organisation only' );
 check( array( 'gmaps' ) === array_keys( directoryweb_source_hosts() ), 'source hosts by default: Google Maps only' );
 $p = directoryweb_geo_profile();

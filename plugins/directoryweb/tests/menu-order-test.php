@@ -8,7 +8,7 @@
  * @package directoryweb
  */
 
-$src    = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-ui.php' );
+$src    = (string) file_get_contents( dirname( __DIR__ ) . '/admin/menu.php' );
 $failed = 0;
 $total  = 0;
 $check  = function ( bool $ok, string $what ) use ( &$failed, &$total ) {
@@ -26,7 +26,7 @@ $check( (bool) preg_match( "/\\\$order\s*=\s*array\(\s*DIRECTORYWEB_PAGE,\s*DIRE
 foreach ( array( 'Dashboard', 'Listings', 'Listing Types', 'Schema & Fields', 'Form Integrations', 'Import / Export', 'Settings' ) as $label ) {
 	$check( false !== strpos( $src, "__( '" . $label . "', 'directoryweb' )" ), 'label present: ' . $label );
 }
-$claims = (string) file_get_contents( dirname( __DIR__ ) . '/includes/claims-review.php' );
+$claims = (string) file_get_contents( dirname( __DIR__ ) . '/admin/pages/claims.php' );
 $check( false !== strpos( $claims, "__( 'Claims', 'directoryweb' )" ), 'label present: Claims' );
 
 // The sort runs after every item is added (priority above the claims menu's).

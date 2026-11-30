@@ -4,7 +4,10 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.6.0 (29 Nov 2026)
 
-- One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+- Handbook layout (30 Nov 2026): `admin/` holds the menu, header, tab bar, admin assets loader, plugin links, help tab, the pages (Dashboard and Settings, Claims, Listings, Setup), the dashboard box and the listing editor parts; `public/` the listing template and profile block; `includes/` the rest by area (`core`, `models`, `directory`, `claims`, `people`, `rest`, `cron`, `blocks`, `schema`); stylesheets and scripts in `assets/admin` and `assets/public`. `directoryweb-ui.php` is split into `admin/menu.php`, `admin/tab-nav.php`, `admin/header.php`, `admin/assets.php` and `admin/pages/main-page.php`; `claims-review.php` into the claim data (`includes/claims/review.php`) and the Claims screen (`admin/pages/claims.php`); `listing-profile.php` into the fields and block (`public/listing-profile.php`) and the editor box (`admin/listing-edit/profile.php`). Files load in the same order, so hooks keep their order. No function, option, hook, meta key, table, route or block name changes.
+- CSS audit: the generated-CSS extras have no literals, undefined tokens, duplicate rules or dead classes. The Organisation profile box replaces 18 hard-coded colours with named tokens on the box (WordPress admin palette) and scopes its card rules to the box; the logo placeholder icon is 3.7:1 (was 2.8:1). The map picker and the claim form error use named tokens. The unused `.directoryweb-near-or` rule is gone.
+- Licence: GPLv3 or later (was GPLv2 or later); copyright line in the main file.
+- `composer.json` with the WordPress coding standards and a `make-pot` script.
 
 
 - Claims: a stray "0" no longer prints above the Claims list (the open-claim panel is drawn only when a claim is open; already fixed in 1.5.2, checked in src and build).

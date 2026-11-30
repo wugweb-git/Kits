@@ -332,7 +332,7 @@ PHP;
 
 $rest_checkers = array(
 	'directoryweb' => array(
-		'file' => '/plugins/directoryweb/includes/standalone-fallback.php',
+		'file' => '/plugins/directoryweb/includes/core/helpers.php',
 		'func' => 'directoryweb_rest_can',
 		'cap'  => 'manage_directoryweb',
 	),

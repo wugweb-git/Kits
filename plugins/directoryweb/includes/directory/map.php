@@ -471,16 +471,16 @@ function directoryweb_map_postal(): array {
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		$base = plugin_dir_url( __DIR__ ) . 'assets/';
-		wp_register_script( 'directoryweb-dir-map', $base . 'js/dir-map.js', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( dirname( __DIR__ ) . '/assets/js/dir-map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
-		wp_register_style( 'directoryweb-dir-map', $base . 'css/dir-map.css', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( dirname( __DIR__ ) . '/assets/css/dir-map.css' ) );
+		$base = DIRECTORYWEB_URL . 'assets/public/';
+		wp_register_script( 'directoryweb-dir-map', $base . 'dir-map.js', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( DIRECTORYWEB_DIR . 'assets/public/dir-map.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_register_style( 'directoryweb-dir-map', $base . 'dir-map.css', array(), DIRECTORYWEB_VERSION . '-' . (string) filemtime( DIRECTORYWEB_DIR . 'assets/public/dir-map.css' ) );
 		wp_localize_script(
 			'directoryweb-dir-map',
 			'awDirMap',
 			array(
 				'points' => rest_url( 'directoryweb/v1/dir-points' ),
 				'near'   => rest_url( 'directoryweb/v1/dir-near' ),
-				'lib'    => plugin_dir_url( __DIR__ ) . DIRECTORYWEB_DIR_MAP_LIB, // loaded by dir-map.js only when the map opens
+				'lib'    => DIRECTORYWEB_URL . DIRECTORYWEB_DIR_MAP_LIB, // loaded by dir-map.js only when the map opens
 				'style'  => DIRECTORYWEB_DIR_STYLE,
 				'text'   => directoryweb_map_text(),
 				'postal' => directoryweb_map_postal(),

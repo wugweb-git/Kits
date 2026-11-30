@@ -1,6 +1,6 @@
 <?php
 /**
- * The claim evidence store's pure parts (includes/claim-evidence.php), without WordPress: stored-name rules, sealing at
+ * The claim evidence store's pure parts (includes/claims/evidence.php), without WordPress: stored-name rules, sealing at
  * rest (a file read straight off disk is not the document), tamper and wrong-key handling, upload list handling and the
  * built-in form's refusal of too many files. File content checks and the HTTP paths run in the Playground scripts.
  *
@@ -26,7 +26,7 @@ function wp_salt( $s = 'auth' ) { global $salt; return $salt . $s; }
 function size_format( $b, $d = 0 ) { return round( $b / 1048576, 1 ) . ' MB'; }
 function wp_check_filetype_and_ext( $f, $n, $m ) { return array( 'ext' => false, 'type' => false ); }
 
-require dirname( __DIR__ ) . '/includes/claim-evidence.php';
+require dirname( __DIR__ ) . '/includes/claims/evidence.php';
 
 $fails = 0;
 $count = 0;

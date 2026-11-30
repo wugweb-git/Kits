@@ -150,7 +150,7 @@ add_action(
 	function () {
 		add_submenu_page( DIRECTORYWEB_PAGE, __( 'Place intros', 'directoryweb' ), __( 'Place intros', 'directoryweb' ), 'manage_options', DIRECTORYWEB_PLACE_INTROS_PAGE, 'directoryweb_place_intros_page' );
 	},
-	11 // after DirectoryWeb's own menu (directoryweb-ui.php)
+	11 // after DirectoryWeb's own menu (admin/menu.php)
 );
 
 /** The screen's address, with extra query args. */

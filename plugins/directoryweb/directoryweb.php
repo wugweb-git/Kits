@@ -4,8 +4,8 @@
  *
  * @package           directoryweb
  * @author            Wugweb
- * @copyright         2026 Wugweb
- * @license           GPL-2.0-or-later
+ * @copyright         Copyright (C) 2020-2026, Wugweb | Digital Experience Agency - admin@wugweb.com
+ * @license           GPL-3.0-or-later
  *
  * @wordpress-plugin
  * Plugin Name:       DirectoryWeb
@@ -16,8 +16,8 @@
  * Requires PHP:      8.0
  * Author:            Wugweb
  * Author URI:        https://wugweb.com/
- * License:           GPL-2.0-or-later
- * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * License:           GPLv3 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Update URI:        https://wugweb-git.github.io/Kits/plugins/directoryweb/
  * Text Domain:       directoryweb
  * Domain Path:       /languages
@@ -32,8 +32,8 @@ if ( defined( 'DIRECTORYWEB_LOADED' ) ) {
 	return; // Loaded already.
 }
 
-require_once __DIR__ . '/includes/standalone-fallback.php';
-require_once __DIR__ . '/includes/directoryweb-icons.php'; // DirectoryWeb's own icon set and brand marks (generated).
+require_once __DIR__ . '/includes/core/helpers.php';
+require_once __DIR__ . '/admin/views/icons.php'; // DirectoryWeb's own icon set and brand marks (generated).
 
 add_action(
 	'plugins_loaded',
@@ -51,56 +51,62 @@ define( 'DIRECTORYWEB_FILE', __FILE__ );
 define( 'DIRECTORYWEB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DIRECTORYWEB_URL', plugin_dir_url( __FILE__ ) );
 
-// Kept in this order, so hooks added at the same priority keep their order.
+// Kept in this order, so hooks added at the same priority keep their order. Paths are from the plugin folder.
 $directoryweb_includes = array(
-	'labels', // neutral wording, filterable (directoryweb_labels)
-	'listing-meta', // the listing's meta, phones, hours and never-publish list (from Core's meta.php, 18 Nov 2026)
-	'listing-terms', // a listing's types and services, and tel: links (from Core's tags.php and bindings.php, 18 Nov 2026)
-	'data-sources', // where a listing's details come from (from Core, 18 Nov 2026)
-	'directoryweb-help-tab',
-	'places',
-	'places-admin',
-	'directory',
-	'geocode',
-	'directory-map',
-	'claims',
-	'claim-page',
-	'claim-evidence', // DirectoryWeb's own private store for claim logos, photos and proof
-	'claims-review',
-	'claim-native', // standalone claim path: state machine, form, REST (no Fluent Forms)
-	'claim-native-mail', // notification emails for native claims (wp_mail; MailWeb can take over per message)
-	'claim-crm', // claim events for a CRM: an action for any listener, and FluentCRM contacts and tags when it is active
-	'directoryweb-shape',
-	'directoryweb-dashboard',
-	'directoryweb-widget',
-	'directoryweb-rest',
-	'schema/schema-model', // canonical listing fields and listing types (pure)
-	'schema/integrations-model', // form provider adapter contract and field mapping (pure)
-	'schema/csv-model', // listing CSV format (pure)
-	'schema/schema', // Schema & Fields, Listing Types, Form Integrations: storage, submission engine, routes
-	'directoryweb-listings',
-	'directoryweb-caps',
-	'schema/csv', // listing CSV import and export through the schema
-	'directoryweb-components', // the shared screen components: header, buttons, pills, states, field rows, list toolbar (class prefix directoryweb-)
-	'directoryweb-ui',
-	'standalone-screens', // plain admin screens for Listing Types, Schema, Forms, Import / Export and Claims
-	'place-intros',
-	'unverified',
-	'org-people',
-	'listing-template',
-	'listing-profile',
-	'map-picker',
-	'plugin-info',
-	'bootstrap',
-	'directoryweb-fields',
-	'directoryweb-status',
-	'directoryweb-people',
-	'directoryweb-featured-in',
-	'directoryweb-listing-finder',
-	'directoryweb-collection-filter',
+	'includes/core/labels', // neutral wording, filterable (directoryweb_labels)
+	'includes/models/listing-meta', // the listing's meta, phones, hours and never-publish list (from Core's meta.php, 18 Nov 2026)
+	'includes/models/listing-terms', // a listing's types and services, and tel: links (from Core's tags.php and bindings.php, 18 Nov 2026)
+	'includes/models/data-sources', // where a listing's details come from (from Core, 18 Nov 2026)
+	'admin/help-tab',
+	'includes/directory/places',
+	'admin/listing-edit/places',
+	'includes/directory/routes',
+	'includes/directory/geocode',
+	'includes/directory/map',
+	'includes/claims/claims',
+	'includes/claims/page',
+	'includes/claims/evidence', // DirectoryWeb's own private store for claim logos, photos and proof
+	'includes/claims/review', // the claim data: pre-fill, one entry, what it proposes
+	'admin/pages/claims', // the Claims screen, one claim's review, Approve / Reject
+	'includes/claims/native', // standalone claim path: state machine, form, REST (no Fluent Forms)
+	'includes/claims/native-mail', // notification emails for native claims (wp_mail; MailWeb can take over per message)
+	'includes/claims/crm', // claim events for a CRM: an action for any listener, and FluentCRM contacts and tags when it is active
+	'admin/views/screen-model',
+	'includes/cron/dashboard-counts',
+	'admin/dashboard/widget',
+	'includes/rest/routes',
+	'includes/schema/schema-model', // canonical listing fields and listing types (pure)
+	'includes/schema/integrations-model', // form provider adapter contract and field mapping (pure)
+	'includes/schema/csv-model', // listing CSV format (pure)
+	'includes/schema/schema', // Schema & Fields, Listing Types, Form Integrations: storage, submission engine, routes
+	'admin/pages/listings',
+	'includes/core/caps',
+	'includes/schema/csv', // listing CSV import and export through the schema
+	'admin/views/components', // the shared screen components: header, buttons, pills, states, field rows, list toolbar (class prefix directoryweb-)
+	'admin/menu', // the screens, their addresses and the menu
+	'admin/tab-nav',
+	'admin/header',
+	'admin/pages/main-page', // Dashboard and Settings
+	'admin/assets',
+	'admin/pages/setup', // plain admin screens for Listing Types, Schema, Forms, Import / Export and Claims
+	'includes/directory/place-intros',
+	'includes/models/unverified',
+	'includes/people/org-people',
+	'public/listing-template',
+	'public/listing-profile',
+	'admin/listing-edit/profile', // the Organisation profile box (fallback when SCF is off)
+	'admin/listing-edit/map-picker',
+	'includes/plugin-info',
+	'includes/core/bootstrap',
+	'includes/blocks/fields',
+	'includes/blocks/status',
+	'includes/blocks/people',
+	'includes/blocks/featured-in',
+	'includes/blocks/listing-finder',
+	'includes/blocks/collection-filter',
 );
 foreach ( $directoryweb_includes as $directoryweb_include ) {
-	require_once DIRECTORYWEB_DIR . 'includes/' . $directoryweb_include . '.php';
+	require_once DIRECTORYWEB_DIR . $directoryweb_include . '.php';
 }
 unset( $directoryweb_includes, $directoryweb_include );
 
@@ -130,14 +136,7 @@ foreach ( DIRECTORYWEB_SCF_GROUPS as $directoryweb_group ) {
 unset( $directoryweb_group );
 add_filter( 'directoryweb_scf_groups', fn( $groups ) => array_merge( (array) $groups, DIRECTORYWEB_SCF_GROUPS ) );
 
-/** Plugins → DirectoryWeb → Settings. */
-add_filter(
-	'plugin_action_links_directoryweb/directoryweb.php',
-	function ( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=directoryweb-settings' ) ) . '">' . esc_html__( 'Settings', 'directoryweb' ) . '</a>' );
-		return $links;
-	}
-);
+require_once DIRECTORYWEB_DIR . 'admin/plugin-links.php'; // Plugins → DirectoryWeb → Settings
 
 // More from Kits: one quiet page that lists the other Kits plugins. The WordPress.org build leaves this file out.
 if ( file_exists( __DIR__ . '/includes/more-from-kits.php' ) ) {

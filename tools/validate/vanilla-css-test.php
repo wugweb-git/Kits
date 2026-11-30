@@ -102,14 +102,18 @@ foreach ( array( 'success', 'error', 'warning', 'info', 'neutral' ) as $s ) {
 $layer_classes = array( 'head', 'head__title', 'head__meta', 'h2', 'h3', 'h4', 'grid', 'col-6', 'cards', 'field', 'help', 'err', 'req', 'opt', 'btn--primary', 'btn--ghost', 'btn--danger', 'btn--link', 'btn--sm', 'btn--lg', 'btn[aria-busy', 'btn--done', 'btn-group', 'ibtn', 'ibtn--danger', 'ibtn[aria-pressed', 'status--sm', 'pill--count', 'pill--tag', 'pill--choice', 'pill--brand', 'delta--up', 'delta--down', 'kpi', 'state', 'state--error', 'state--offline', 'state--denied', 'state--disconnected', 'state--partial', 'state--loading', 'skel', 'stale', 'toasts', 'toast--error', 'row', 'row__name', 'row__desc', 'rows__group', 'setting', 'more', 'table-wrap', 'chart', 'mark-bar', 'mark-line', 'mark-area', 'spark', 'progress', 'legend', 'tip', 'chart-empty', 'brand', 'axis-label', 'grid-line' );
 
 foreach ( $plugins as $slug => $cfg ) {
-	$base  = "$root/plugins/$slug";
+	$base = "$root/plugins/$slug";
+	// Where the generator writes this plugin's files (PATHS in tools/build/gen-vanilla-css.py), from the plugin folder.
+	$rel   = 'directoryweb' === $slug
+		? array( 'admin' => 'assets/admin/admin.css', 'js' => "assets/admin/$slug-ui.js", 'icons' => 'admin/views/icons.php', 'front' => "assets/public/$slug-front.css" )
+		: array( 'admin' => 'assets/admin.css', 'js' => "assets/js/$slug-ui.js", 'icons' => "includes/$slug-icons.php", 'front' => "assets/css/$slug-front.css" );
 	$files = array(
-		'admin' => "$base/assets/admin.css",
-		'js'    => "$base/assets/js/$slug-ui.js",
-		'icons' => "$base/includes/$slug-icons.php",
+		'admin' => "$base/{$rel['admin']}",
+		'js'    => "$base/{$rel['js']}",
+		'icons' => "$base/{$rel['icons']}",
 	);
 	if ( $cfg['front'] ) {
-		$files['front'] = "$base/assets/css/$slug-front.css";
+		$files['front'] = "$base/{$rel['front']}";
 	}
 	foreach ( $files as $k => $f ) {
 		t( is_file( $f ), "$slug: $k file exists" );
@@ -240,12 +244,12 @@ foreach ( $plugins as $slug => $cfg ) {
 			$php .= file_get_contents( $p ) . "\n";
 		}
 	}
-	t( false !== strpos( $php, "assets/js/$slug-ui.js" ), "$slug: the UI script is enqueued" );
-	t( 1 === preg_match( "#wp_enqueue_style\( '[a-z-]+', plugins_url\( 'assets/admin\.css'#", $php ), "$slug: the admin layer is enqueued from assets/admin.css" );
+	t( false !== strpos( $php, $rel['js'] ), "$slug: the UI script is enqueued" );
+	t( 1 === preg_match( "#wp_enqueue_style\( '[a-z-]+', plugins_url\( '" . preg_quote( $rel['admin'], '#' ) . "'#", $php ), "$slug: the admin layer is enqueued from {$rel['admin']}" );
 	if ( $cfg['front'] ) {
-		t( false !== strpos( $php, "assets/css/$slug-front.css" ), "$slug: the front stylesheet is registered from assets/css/$slug-front.css" );
+		t( false !== strpos( $php, $rel['front'] ), "$slug: the front stylesheet is registered from {$rel['front']}" );
 	}
-	t( 1 === preg_match( "#require_once [^;]*{$slug}-icons\.php#", $php ), "$slug: the icon file is loaded" );
+	t( 1 === preg_match( '#require_once [^;]*' . preg_quote( 'directoryweb' === $slug ? '/views/icons.php' : "{$slug}-icons.php", '#' ) . '#', $php ), "$slug: the icon file is loaded" );
 	t( false === strpos( $php, 'directoryweb-admin.css' ), "$slug: no reference to the removed directoryweb-admin.css" );
 	t( 0 === preg_match( '~(&rarr;|&#8594;|→)\s*(\'\s*,\s*\'[a-z-]+\'\s*\)|</(a|button)>)~', $php ), "$slug: no trailing arrow on a translated label or in a link or button (menu paths such as Plugins → X inside a sentence are text)" );
 	t( 0 === preg_match( "#<(a|button)\\b[^>]*>(?:'\\s*\\.[^<]{0,200}?)?['\"]?\\s*(Submit|Continue)\\s*[<'\"]#", $php ), "$slug: no generic 'Submit' or 'Continue' button text" );

@@ -5,8 +5,8 @@ Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
 Stable tag: 1.6.0
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 A directory of organisations in WordPress: listings, places, a map, Near me and claims from the organisations.
 
@@ -99,7 +99,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Changelog ==
 
 = 1.6.0 =
-* One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
+* Files follow the WordPress plugin handbook layout: admin screens in admin/, the public templates in public/, the rest in includes/ by area, and the stylesheets and scripts in assets/admin and assets/public. No function, option, hook, meta key, route or block name changes.
+* The listing editor's Organisation profile box uses named colour tokens, and its logo placeholder reaches 3.7:1 contrast (it was 2.8:1).
+* Licence: GPLv3 or later (was GPLv2 or later).
 
 = 1.5.4 =
 * Plugin Check clean-up: hook names, variables and request-method reads carry each plugin's own prefix (hooks named directoryweb_si_*, directoryweb_enrich_* and similar are now insightweb_*, sourceweb_*, kits_*, rankweb_*, directoryweb_*), and the update code no longer touches WordPress's update cache.
@@ -152,7 +154,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Upgrade Notice ==
 
 = 1.6.0 =
-New shared admin layout.
+Handbook file layout, and the licence is now GPLv3 or later.
 
 = 1.5.4 =
 Hook names and variables now carry the plugin prefix.

@@ -1,6 +1,6 @@
 <?php
 /**
- * DirectoryWeb screens' pure parts (includes/directoryweb-shape.php), without WordPress. Run by the Deploy check.
+ * DirectoryWeb screens' pure parts (admin/views/screen-model.php), without WordPress. Run by the Deploy check.
  *
  * Usage: php plugins/directoryweb/tests/directoryweb-tests.php
  *
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.Security.EscapeOutput -- a command-line test runner.
 
 
-require dirname( __DIR__ ) . '/includes/directoryweb-shape.php';
+require dirname( __DIR__ ) . '/admin/views/screen-model.php';
 
 $fails = 0;
 $count = 0;
@@ -164,7 +164,7 @@ check( 'logo' === directoryweb_enrich_field( 'logo', $l ), 'logo' );
 check( '' === directoryweb_enrich_field( 'nope', $l ), 'unknown field' );
 
 // The Claims routes only read: nothing decides, applies or undoes a claim from the new screen.
-$rest = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-rest.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
+$rest = (string) file_get_contents( dirname( __DIR__ ) . '/includes/rest/routes.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( false === strpos( $rest, '/decide' ) && false === strpos( $rest, '/undo' ), 'no decide or undo route' );
 check( false === strpos( $rest, 'directoryweb_claim_ff_decide' ) && false === strpos( $rest, 'directoryweb_claim_apply_field' ) && false === strpos( $rest, 'directoryweb_enrich_undo(' ), 'no claim or listing write' );
 check( 2 === preg_match_all( "/'methods'\s*=>\s*'POST'/", $rest ), 'POST only for dashboard/count and settings/claim-form' );
@@ -172,7 +172,7 @@ check( 2 === preg_match_all( "/'methods'\s*=>\s*'POST'/", $rest ), 'POST only fo
 // Native claims (claim-native.php) share the screen: their own id space, and every state has a label.
 check( false !== strpos( $rest, "'withdrawn' => __( 'Withdrawn'" ) && false !== strpos( $rest, "'revoked'  => __( 'Revoked'" ) && false !== strpos( $rest, "'pending'  => __( 'Waiting'" ), 'native-only states have labels; existing labels unchanged' );
 check( false !== strpos( $rest, "'/claims/(?P<id>(?:dw-)?\\d+)'" ), 'claim detail route accepts dw-<id> and a plain entry id' );
-$dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-dashboard.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
+$dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cron/dashboard-counts.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( false !== strpos( $dash, "'_dw_claim_'" ), 'claim list cache is dropped when a native claim changes' );
 check( false !== strpos( $dash, "'id'      => 'dw-' ." ), 'native claim rows use the dw- id space, so they never collide with form entry ids' );
 check( false !== strpos( $dash, 'directoryweb_claim_native_state( $native )' ), 'native claim rows map an older stored state on read' );
@@ -208,16 +208,16 @@ check( 0 === directoryweb_age_days( 'not a date', $now ), 'bad date' );
 // Listings tab: a GET list route, a GET single-profile route and a POST bulk route; the bulk route writes
 // status/re-check but never deletes or trashes, and changes only a listing the user may edit (publish also needs
 // the cap); no phone or e-mail read anywhere (the profile is read-only and public-only).
-$lst = (string) file_get_contents( dirname( __DIR__ ) . '/includes/directoryweb-listings.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
+$lst = (string) file_get_contents( dirname( __DIR__ ) . '/admin/pages/listings.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( 3 === substr_count( $lst, 'register_rest_route(' ) && 2 === substr_count( $lst, "'methods'             => 'GET'" ) && false !== strpos( $lst, "'methods'             => 'POST'" ), 'Listings: GET list, GET profile and POST bulk routes' );
 check( ! preg_match( '/\b(wp_delete_post|wp_trash_post|wp_insert_post)\s*\(/', $lst ) && false !== strpos( $lst, "current_user_can( 'publish_posts' )" ), 'Listings: bulk never deletes, trashes or inserts; publish needs the cap' );
 check( ! preg_match( "/'directoryweb_(phone|whatsapp|emergency|email)'/", $lst ), 'Listings: no phone or e-mail is read' );
 check( false !== strpos( $lst, "current_user_can( 'edit_post', \$id )" ), 'Listings: Edit link only for who may edit the listing' );
 
 // Claims: DirectoryWeb's capability on every check (owner, 13 Nov 2026); the new screen's routes only read.
-$inc = dirname( __DIR__ ) . '/includes/';
+$inc = dirname( __DIR__ ) . '/';
 $cl  = '';
-foreach ( array( 'claims.php', 'claims-review.php', 'directoryweb-rest.php', 'directoryweb-ui.php' ) as $f ) {
+foreach ( array( 'includes/claims/claims.php', 'includes/claims/review.php', 'admin/pages/claims.php', 'includes/rest/routes.php', 'admin/menu.php', 'admin/pages/main-page.php' ) as $f ) {
 	$cl .= (string) file_get_contents( $inc . $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 }
 check( false === strpos( $cl, "'edit_directoryweb_volunteers'" ), 'Claims: no check on edit_directoryweb_volunteers' );
@@ -225,7 +225,7 @@ check( 3 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) ||' ), 'Cl
 check( 1 === substr_count( $cl, 'current_user_can( DIRECTORYWEB_CAP ) || ! check_admin_referer( \'directoryweb_claim_ff_decide_' ), 'Claims: Directory → Claims review on DIRECTORYWEB_CAP' );
 check( false !== strpos( $cl, "'directoryweb-claims'       => array( 'claims', DIRECTORYWEB_CAP )" ), 'Claims: new screen on DIRECTORYWEB_CAP' );
 check( false !== strpos( $cl, '$claims = directoryweb_rest_can( DIRECTORYWEB_CAP );' ), 'Claims: routes on DIRECTORYWEB_CAP' );
-$rest = (string) file_get_contents( $inc . 'directoryweb-rest.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
+$rest = (string) file_get_contents( $inc . 'includes/rest/routes.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( 2 === substr_count( $rest, "'permission_callback' => \$claims," ), 'Claims: both claims routes use the claims check' );
 check( ! preg_match( '/directoryweb_claim_apply_field|directoryweb_claim_ff_decide|update_post_meta|wp_update_post/', $rest ), 'Claims: the new screen\'s routes approve, reject or apply nothing' );
 
@@ -242,7 +242,7 @@ if ( ! function_exists( 'directoryweb_claim_caps' ) ) {
 	if ( ! defined( 'MB_IN_BYTES' ) ) {
 		define( 'MB_IN_BYTES', 1048576 );
 	}
-	require_once $inc . 'claims.php';
+	require_once $inc . 'includes/claims/claims.php';
 }
 $cc = directoryweb_claim_caps();
 check( 'do_not_allow' === $cc['create_posts'] && 10 === count( array_filter( $cc, fn( $v ) => 'manage_directoryweb' === $v ) ), 'Claims: every claim capability is manage_directoryweb, none can be created by hand' );

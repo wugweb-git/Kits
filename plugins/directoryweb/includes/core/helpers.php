@@ -84,17 +84,17 @@ if ( ! function_exists( 'directoryweb_front_style' ) ) {
 		if ( ! function_exists( 'wp_enqueue_style' ) || ( function_exists( 'is_admin' ) && is_admin() ) ) {
 			return;
 		}
-		$file = defined( 'DIRECTORYWEB_DIR' ) ? DIRECTORYWEB_DIR . 'assets/css/directoryweb-front.css' : '';
+		$file = defined( 'DIRECTORYWEB_DIR' ) ? DIRECTORYWEB_DIR . 'assets/public/directoryweb-front.css' : '';
 		$ver  = ( defined( 'DIRECTORYWEB_VERSION' ) ? DIRECTORYWEB_VERSION : '1' ) . ( '' !== $file && is_readable( $file ) ? '-' . (string) filemtime( $file ) : '' );
 		if ( ! wp_style_is( 'directoryweb-front', 'registered' ) ) {
-			wp_register_style( 'directoryweb-front', defined( 'DIRECTORYWEB_FILE' ) ? plugins_url( 'assets/css/directoryweb-front.css', DIRECTORYWEB_FILE ) : '', array(), $ver );
+			wp_register_style( 'directoryweb-front', defined( 'DIRECTORYWEB_FILE' ) ? plugins_url( 'assets/public/directoryweb-front.css', DIRECTORYWEB_FILE ) : '', array(), $ver );
 		}
 		wp_enqueue_style( 'directoryweb-front' );
-		wp_enqueue_script( 'directoryweb-ui', plugins_url( 'assets/js/directoryweb-ui.js', defined( 'DIRECTORYWEB_FILE' ) ? DIRECTORYWEB_FILE : '' ), array(), $ver, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_script( 'directoryweb-ui', plugins_url( 'assets/admin/directoryweb-ui.js', defined( 'DIRECTORYWEB_FILE' ) ? DIRECTORYWEB_FILE : '' ), array(), $ver, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 	}
 }
 
-require_once __DIR__ . '/directoryweb-icons.php'; // the icon set: directoryweb_icon() and the brand marks (generated)
+require_once dirname( __DIR__, 2 ) . '/admin/views/icons.php'; // the icon set: directoryweb_icon() and the brand marks (generated)
 
 if ( ! function_exists( 'directoryweb_date' ) ) {
 	/**

@@ -16,9 +16,9 @@ function _doing_it_wrong() {}
 function get_current_user_id() { return 0; }
 function esc_html( $v ) { return (string) $v; }
 $root = dirname( __DIR__ );
-require $root . '/includes/labels.php';
+require $root . '/includes/core/labels.php';
 require $root . '/includes/schema/schema-model.php';
-require $root . '/includes/listing-meta.php';
+require $root . '/includes/models/listing-meta.php';
 
 $fails = 0; $count = 0;
 function check( $ok, $label ) { global $fails, $count; ++$count; if ( ! $ok ) { ++$fails; echo "FAIL: $label\n"; } }
@@ -89,7 +89,7 @@ foreach ( array( 'registration', 'donate_url', 'volunteer_url' ) as $k ) {
 	check( ! isset( $lib[ $k ] ), "no $k preset" );
 }
 $bad = array( 'Trust/Society', 'Community centre', 'overnment', 'gov-verified', 'Donate link', 'Volunteer link', 'set by code' );
-foreach ( array( 'includes/listing-profile.php', 'includes/labels.php', 'includes/listing-meta.php', 'includes/schema/schema.php', 'includes/standalone-screens.php' ) as $f ) {
+foreach ( array( 'public/listing-profile.php', 'admin/listing-edit/profile.php', 'includes/core/labels.php', 'includes/models/listing-meta.php', 'includes/schema/schema.php', 'admin/pages/setup.php' ) as $f ) {
 	foreach ( token_get_all( (string) file_get_contents( $root . '/' . $f ) ) as $t ) {
 		if ( is_array( $t ) && in_array( $t[0], array( T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE ), true ) ) {
 			foreach ( $bad as $b ) {

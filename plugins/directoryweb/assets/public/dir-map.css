@@ -2,7 +2,6 @@
 .directoryweb-dir-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-s, .5rem); width: 100%; margin-top: var(--directoryweb-gap-s, .5rem); }
 .directoryweb-near { box-sizing: border-box; width: 100%; max-width: var(--directoryweb-width, 1100px); margin: var(--directoryweb-gap, .75rem) 0; padding: var(--directoryweb-space, 20px); background: var(--directoryweb-raised, #fff); border: 1px solid var(--directoryweb-line, #dcdcde); border-radius: var(--directoryweb-radius, 6px); }
 .directoryweb-near-form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--directoryweb-gap-s, .5rem); }
-.directoryweb-near-or { color: var(--directoryweb-muted, #50575e); }
 .directoryweb-near-pin { width: 8.5em; }
 .directoryweb-near-pin, .directoryweb-near-km { min-height: var(--directoryweb-control-h, 44px); padding: 0 .75em; border: var(--directoryweb-border, 1px) solid var(--directoryweb-line, #dcdcde); border-radius: var(--directoryweb-radius, 6px); background: var(--directoryweb-raised, #fff); color: var(--directoryweb-ink, #1d2327); font: inherit; }
 .directoryweb-near-note { margin: var(--directoryweb-gap-s, .5rem) 0 0; font-size: .875em; color: var(--directoryweb-muted, #50575e); }
