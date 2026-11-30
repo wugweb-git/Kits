@@ -104,7 +104,6 @@ $directoryweb_includes = array(
 	'public/listing-profile',
 	'admin/listing-edit/profile', // the Organisation profile box (fallback when SCF is off)
 	'admin/listing-edit/map-picker',
-	'includes/plugin-info',
 	'includes/core/bootstrap',
 	'includes/blocks/fields',
 	'includes/blocks/status',
@@ -118,6 +117,10 @@ foreach ( $directoryweb_includes as $directoryweb_include ) {
 	require_once DIRECTORYWEB_DIR . $directoryweb_include . '.php';
 }
 unset( $directoryweb_includes, $directoryweb_include );
+
+if ( file_exists( DIRECTORYWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
+	require_once DIRECTORYWEB_DIR . 'includes/plugin-info.php';
+}
 
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).
 if ( file_exists( DIRECTORYWEB_DIR . 'includes/registry-updates.php' ) ) {
