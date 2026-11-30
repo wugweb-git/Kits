@@ -423,7 +423,7 @@ final class Mailweb_Imap_Client {
 
 /**
  * Answers the inbox's Mail-API-shaped requests from one IMAP mailbox. The shapes are those the inbox reads (inbox.php,
- * overview.php, crm-sync.php); a path or method it does not know returns a 404 triple.
+ * admin/widgets/mail.php, crm-sync.php); a path or method it does not know returns a 404 triple.
  */
 final class Mailweb_Imap_Rest {
 

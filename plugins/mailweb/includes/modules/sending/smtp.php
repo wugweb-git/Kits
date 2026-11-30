@@ -83,7 +83,7 @@ add_action(
 );
 
 /** Mail → Settings → Site sending: the SMTP mailbox (then the DNS records, the switches, the daily limit and queue, the delivery log). */
-function mailweb_smtp_screen() {
+function mailweb_section_settings_sending() {
 	$s     = mailweb_smtp_settings();
 	$note  = sanitize_key( $_GET['mailweb_smtp'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
 	$fixed = getenv( 'MAILWEB_SMTP_PASSWORD' ) || ( defined( 'MAILWEB_SMTP_PASSWORD' ) && MAILWEB_SMTP_PASSWORD );

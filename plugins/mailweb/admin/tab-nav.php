@@ -1,7 +1,7 @@
 <?php
 /**
- * MailWeb's screen addresses and tab bar. The screens themselves are drawn by WordPress (native-screens.php, inbox.php,
- * settings-tab.php, home.php):
+ * MailWeb's screen addresses and tab bar. Each tab is drawn by WordPress in admin/pages/{tab}.php (inbox.php,
+ * dashboard.php, settings.php, logs.php, skills.php):
  *
  * - admin.php?page=mailweb-overview   Dashboard (MAILWEB_CAP)
  * - admin.php?page=mailweb            Inbox, the working list (MAILWEB_CAP)
@@ -44,7 +44,7 @@ function mailweb_ui_url( string $screen, array $args = array() ): string {
  * @return array [ { slug, label, url, current } ].
  */
 function mailweb_ui_tabs( string $screen ): array {
-	// Same names and order as the WordPress menu (admin/dashboard/overview.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/dashboard/overview.php: Skills).
+	// Same names and order as the WordPress menu (admin/widgets/mail.php: Inbox, Dashboard, Settings; includes/integrations/fluentsmtp.php: Email Logs; admin/widgets/mail.php: Skills).
 	$tabs = array(
 		array(
 			'slug'    => 'inbox',

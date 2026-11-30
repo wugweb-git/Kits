@@ -565,7 +565,7 @@ function mailweb_inbox_payload( array $s ): array {
 }
 
 /**
- * One message for the reading pane, as today's message screen shows it (mailweb_message_screen()): the header, the
+ * One message for the reading pane, as today's message screen shows it (mailweb_section_inbox_message()): the header, the
  * text as a safe document for a sandboxed frame, attachments, the compose links and the actions the folder offers.
  * Opening marks it read, as webmail and the message view do. A form message (folder "forms") comes from the forms source.
  *

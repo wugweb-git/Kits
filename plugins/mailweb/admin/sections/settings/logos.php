@@ -3,7 +3,7 @@
  * Logos for the mail providers MailWeb names (the SMTP presets: Hostinger Mail, Google / Gmail, Microsoft 365 / Outlook,
  * SendGrid, Mailgun, Postmark, Amazon SES).
  *
- * Order of resolution (the mailweb_brand_icon filter in admin/views/components.php):
+ * Order of resolution (the mailweb_brand_icon filter in admin/components.php):
  *   1. a logo the owner chose in the Media Library (option mailweb_brand_logos: provider id => attachment id),
  *   2. the monogram chip.
  * No third-party logo is bundled. Nothing is fetched from anywhere: the owner picks a file from their own Media Library.

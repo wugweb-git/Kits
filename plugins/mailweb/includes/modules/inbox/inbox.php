@@ -438,27 +438,6 @@ function mailweb_inbox_view( $s ) {
 	return $s['uid'] && 'all' !== $s['box'] ? 'message' : '';
 }
 
-function mailweb_inbox_page() {
-	if ( ! current_user_can( MAILWEB_CAP ) ) {
-		wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
-	}
-	$s    = mailweb_view_state();
-	$view = mailweb_inbox_view( $s );
-	if ( '' === $view ) {
-		mailweb_native_inbox( $s ); // the list (native-screens.php)
-		return;
-	}
-	mailweb_screen_open( 'inbox', 'compose' === $view ? __( 'New message', 'mailweb' ) : __( 'Message', 'mailweb' ) );
-	if ( 'compose' === $view ) {
-		mailweb_compose_screen( $s, sanitize_key( wp_unslash( $_GET['compose'] ?? '' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which view to show; mailweb_inbox_view() set compose
-	} elseif ( 'item' === $view ) {
-		mailweb_form_item_screen( $s );
-	} else {
-		mailweb_message_screen( $s );
-	}
-	mailweb_screen_close();
-}
-
 /** Result notice after an action: a toast (the success ones go away by themselves, an error stays until it is closed). */
 function mailweb_notice() {
 	$n = sanitize_key( $_GET['mailweb_done'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -511,7 +490,7 @@ function mailweb_facts( array $rows ): string {
 }
 
 /** One mailbox message: the actions on top, then the facts, the message in its frame, the attachments. */
-function mailweb_message_screen( $s ) {
+function mailweb_section_inbox_message( $s ) {
 	$path = mailweb_role_path( $s['folder'] );
 	$msg  = mailweb_get( $s['box'], $path, $s['uid'] );
 	$view = 'all' === $s['view'] || isset( mailweb_all_boxes()[ $s['view'] ] ) ? $s['view'] : $s['box'];
@@ -590,7 +569,7 @@ function mailweb_message_screen( $s ) {
 }
 
 /** New message / reply / forward: the fields in the shared label/field layout, the editor, then Send. */
-function mailweb_compose_screen( $s, $mode ) {
+function mailweb_section_inbox_compose( $s, $mode ) {
 	$mode  = in_array( $mode, array( 'new', 'reply', 'all', 'forward' ), true ) ? $mode : 'new';
 	$boxes = mailweb_send_boxes();
 	$from  = isset( $boxes[ $s['box'] ] ) ? $s['box'] : mailweb_default_from();
@@ -681,7 +660,7 @@ function mailweb_compose_screen( $s, $mode ) {
 }
 
 /** A website form message: the same layout as a mail message. */
-function mailweb_form_item_screen( $s ) {
+function mailweb_section_inbox_form_message( $s ) {
 	$id   = $s['item'];
 	$src  = mailweb_forms();
 	$back = add_query_arg( array( 'page' => 'mailweb', 'box' => $s['box'], 'folder' => MAILWEB_FORMS ), admin_url( 'admin.php' ) );
@@ -791,7 +770,7 @@ function mailweb_message_doc( $key, $path, $uid, $msg, $images ) {
 	return array( $doc, $remote );
 }
 
-/** One message: meta and text, cached per request. Fetching does not mark it read; mailweb_message_screen() does. */
+/** One message: meta and text, cached per request. Fetching does not mark it read; mailweb_section_inbox_message() does. */
 function mailweb_get( $key, $folder, $uid ) {
 	static $cache = array();
 	$k = $key . '|' . $folder . '|' . $uid;

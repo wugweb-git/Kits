@@ -1,6 +1,6 @@
 <?php
 /**
- * Mail menu, unread badge and dashboard widget, for administrators and editors. For each mailbox:
+ * The WordPress Dashboard widget "Mail" and the unread counts the menu badge reads (admin/menu.php), for administrators and editors. For each mailbox:
  * the unread count of the Inbox folder (Hostinger Mail API, folder list "unreadCount") and the latest messages (sender,
  * subject, date; no bodies), each with "Open in webmail". Counts and lists are cached for 5 minutes and refreshed as
  * soon as the webhook files a new email. Nothing is read, moved, sent or deleted from here.
@@ -91,7 +91,7 @@ function mailweb_overview_flush() {
  */
 function mailweb_overview_render( $max, $compact = false ) {
 	unset( $compact );
-	mailweb_overview_widget( $max );
+	mailweb_widget_mail( $max );
 }
 
 /**
@@ -133,7 +133,7 @@ function mailweb_widget_boxes(): array {
  *
  * @param int $max Unused; kept so the caller's signature stays.
  */
-function mailweb_overview_widget( $max = 0 ) {
+function mailweb_widget_mail( $max = 0 ) {
 	unset( $max );
 	$boxes = mailweb_widget_boxes();
 	if ( $boxes ) {
@@ -148,47 +148,12 @@ function mailweb_overview_widget( $max = 0 ) {
 	echo '<p class="mailweb-dash-actions">' . mailweb_btn( __( 'Open MailWeb', 'mailweb' ), 'arrow-right', array( 'href' => admin_url( 'admin.php?page=mailweb' ), 'variant' => 'primary', 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
-// Plugins → MailWeb with the unread badge (hidden at 0), opening the inbox (owner, 11 Nov 2026: "all plugins" under
-// Plugins); Dashboard, Settings and Email Logs are its tabs (mailweb_ui_tabs()).
-add_action(
-	'admin_menu',
-	function () {
-		if ( ! current_user_can( MAILWEB_CAP ) ) {
-			return;
-		}
-		$n     = mailweb_overview_unread() + ( function_exists( 'mailweb_forms_unread' ) ? mailweb_forms_unread() : 0 );
-		$badge = $n ? ' <span class="awaiting-mod count-' . (int) $n . '"><span class="pending-count">' . (int) $n . '</span></span>' : '';
-		// The Wugweb block (owner, 12 Nov 2026): Kits, DirectoryWeb, SourceWeb, RankWeb, InsightWeb, MailWeb, PlanWeb at 58.1-58.7,
-		// after one separator (58.05), before WordPress's second separator (59).
-		// The icon is the plugin's one-colour SVG as a data URI, which WordPress paints in the admin colour scheme.
-		$icon = dirname( __DIR__, 2 ) . '/assets/menu-icon.svg';
-		$icon = is_readable( $icon ) ? 'data:image/svg+xml;base64,' . base64_encode( (string) file_get_contents( $icon ) ) : 'dashicons-email'; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- the plugin's own small SVG file.
-		add_menu_page( __( 'MailWeb', 'mailweb' ), __( 'MailWeb', 'mailweb' ) . $badge, MAILWEB_CAP, 'mailweb', 'mailweb_inbox_page', $icon, '58.6' ); // the inbox (inbox.php); screens toplevel_page_mailweb, mailweb_page_…
-		$GLOBALS['admin_page_hooks'][ 'mailweb' ] = 'mailweb'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the screens' hook prefix (mailweb_page_…), whatever the title.
-		if ( ! isset( $GLOBALS['menu']['58.05'] ) ) {
-			$GLOBALS['menu']['58.05'] = array( '', 'read', 'separator-wugweb', '', 'wp-menu-separator', 'separator-wugweb' ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- one separator above the block, as core adds its own.
-		}
-		add_submenu_page( 'mailweb', __( 'MailWeb', 'mailweb' ), __( 'Inbox', 'mailweb' ), MAILWEB_CAP, 'mailweb', 'mailweb_inbox_page' );
-		add_submenu_page( 'mailweb', __( 'MailWeb overview', 'mailweb' ), __( 'Dashboard', 'mailweb' ), MAILWEB_CAP, 'mailweb-overview', 'mailweb_home_page' ); // home.php
-		add_submenu_page( 'mailweb', __( 'MailWeb settings', 'mailweb' ), __( 'Settings', 'mailweb' ), 'manage_options', 'mailweb-settings', 'mailweb_settings_page' ); // settings-tab.php
-	}
-);
-
-// MailWeb → Skills (admin/pages/skills-page.php), after Email Logs (includes/integrations/fluentsmtp.php, priority 30).
-add_action(
-	'admin_menu',
-	function () {
-		add_submenu_page( 'mailweb', __( 'MailWeb skills', 'mailweb' ), __( 'Skills', 'mailweb' ), MAILWEB_CAP, 'mailweb-skills', 'mailweb_skills_page' );
-	},
-	31
-);
-
 // Dashboard widget "Mail": one row of combined cards, from stored counts.
 add_action(
 	'wp_dashboard_setup',
 	function () {
 		if ( current_user_can( MAILWEB_CAP ) ) {
-			wp_add_dashboard_widget( 'mailweb_widget', __( 'MailWeb', 'mailweb' ), 'mailweb_overview_widget' );
+			wp_add_dashboard_widget( 'mailweb_widget', __( 'MailWeb', 'mailweb' ), 'mailweb_widget_mail' );
 		}
 	}
 );

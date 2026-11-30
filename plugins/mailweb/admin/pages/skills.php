@@ -6,7 +6,7 @@
  * the file), so they are the place to correct when behaviour changes. Add, change or remove entries with the filter
  * mailweb_skills.
  *
- * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ * "Add a skill" keeps the owner's own entries (admin/sections/skills/own.php); they are listed and downloaded with the rest.
  *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what MailWeb does
  * on this site. Switches that are off on this site are marked in both.
@@ -43,8 +43,8 @@ function mailweb_skills_groups(): array {
 	);
 }
 
-require_once __DIR__ . '/skills-entries.php'; // mailweb_skills_builtin()
-require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+require_once dirname( __DIR__ ) . '/sections/skills/entries.php'; // mailweb_skills_builtin() and the list
+require_once dirname( __DIR__ ) . '/sections/skills/own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter mailweb_skills adds, changes or removes entries. */
 function mailweb_skills(): array {
@@ -147,50 +147,11 @@ add_action(
 );
 
 /** MailWeb → Skills: what MailWeb does, and the same list as a SKILL.md file. */
-function mailweb_skills_page(): void {
+function mailweb_page_skills(): void {
 	if ( ! current_user_can( mailweb_skills_cap() ) ) {
 		wp_die( esc_html__( 'Not allowed.', 'mailweb' ), 403 );
 	}
 	mailweb_screen_open( 'skills' );
-	mailweb_skills_render();
+	mailweb_section_skills_entries();
 	mailweb_screen_close();
-}
-
-/** The tab's content. */
-function mailweb_skills_render(): void {
-	$skills = mailweb_skills();
-	mailweb_skills_notice();
-	echo '<p class="description">' . esc_html__( 'Everything MailWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'mailweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-	wp_nonce_field( 'mailweb_skills_md' );
-	echo '<input type="hidden" name="action" value="mailweb_skills_md">';
-	echo mailweb_btn( __( 'Download as a skill (SKILL.md)', 'mailweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '</form>';
-	mailweb_skills_add_form();
-	foreach ( mailweb_skills_groups() as $slug => $title ) {
-		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
-		if ( ! $in ) {
-			continue;
-		}
-		echo mailweb_h( 2, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-		foreach ( $in as $s ) {
-			echo '<section class="mailweb-card mailweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] );
-			if ( mailweb_skill_off( $s ) ) {
-				echo ' ' . mailweb_pill( 'info', __( 'Switched off', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-			}
-			if ( mailweb_skill_is_own( $s ) ) {
-				echo ' ' . mailweb_pill( 'neutral', __( 'Added by you', 'mailweb' ), 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-			}
-			echo '</h3><dl class="mailweb-skill__facts">';
-			foreach ( mailweb_skill_labels() as $key => $label ) {
-				if ( '' !== $s[ $key ] ) {
-					echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $s[ $key ] ) . '</dd>';
-				}
-			}
-			if ( '' !== $s['code'] ) {
-				echo '<dt>' . esc_html__( 'Code', 'mailweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
-			}
-			echo '</dl>' . mailweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		}
-	}
 }

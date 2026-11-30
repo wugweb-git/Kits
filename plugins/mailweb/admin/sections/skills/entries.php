@@ -1,6 +1,6 @@
 <?php
 /**
- * The Skills tab's built-in entries (admin/pages/skills-page.php), written by hand from the code. Correct them here when
+ * The Skills tab's built-in entries (admin/pages/skills.php), written by hand from the code. Correct them here when
  * behaviour changes.
  *
  * @package mailweb
@@ -334,7 +334,7 @@ function mailweb_skills_builtin(): array {
 			'reads'  => __( 'Each mailbox\'s folder list and newest 10 messages (sender, subject, date; no text), and the forms source.', 'mailweb' ),
 			'writes' => __( 'A five-minute cache per mailbox and the last good figures (options mailweb_overview_last_<mailbox>).', 'mailweb' ),
 			'sends'  => __( 'The mail provider, at most every five minutes per mailbox: the folder list and the newest 10 message headers.', 'mailweb' ),
-			'code'   => 'admin/dashboard/overview.php',
+			'code'   => 'admin/widgets/mail.php',
 		),
 
 		// ---------- admin ----------
@@ -387,4 +387,43 @@ function mailweb_skills_builtin(): array {
 			'code'   => 'uninstall.php',
 		),
 	);
+}
+
+/** The tab's content. */
+function mailweb_section_skills_entries(): void {
+	$skills = mailweb_skills();
+	mailweb_skills_notice();
+	echo '<p class="description">' . esc_html__( 'Everything MailWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'mailweb' ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'mailweb_skills_md' );
+	echo '<input type="hidden" name="action" value="mailweb_skills_md">';
+	echo mailweb_btn( __( 'Download as a skill (SKILL.md)', 'mailweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form>';
+	mailweb_section_skills_own();
+	foreach ( mailweb_skills_groups() as $slug => $title ) {
+		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
+		if ( ! $in ) {
+			continue;
+		}
+		echo mailweb_h( 2, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		foreach ( $in as $s ) {
+			echo '<section class="mailweb-card mailweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] );
+			if ( mailweb_skill_off( $s ) ) {
+				echo ' ' . mailweb_pill( 'info', __( 'Switched off', 'mailweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+			if ( mailweb_skill_is_own( $s ) ) {
+				echo ' ' . mailweb_pill( 'neutral', __( 'Added by you', 'mailweb' ), 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+			echo '</h3><dl class="mailweb-skill__facts">';
+			foreach ( mailweb_skill_labels() as $key => $label ) {
+				if ( '' !== $s[ $key ] ) {
+					echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $s[ $key ] ) . '</dd>';
+				}
+			}
+			if ( '' !== $s['code'] ) {
+				echo '<dt>' . esc_html__( 'Code', 'mailweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
+			}
+			echo '</dl>' . mailweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+	}
 }
