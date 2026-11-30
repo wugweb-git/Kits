@@ -1,5 +1,9 @@
 # SourceWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026: on staging.animalwrites.in
+
+- On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
+
 ## Status, 30 Nov 2026 (0.8.0, on test.wugweb.com)
 
 - Skills tab (Sourcing → Skills, 41 entries) with SKILL.md download and "Add a skill" (c63ae44, 0ac2173). On main and kits-suite and on test.wugweb.com; seen over SSH with `wp eval`, not in a browser. Modules, rules and formulas are written up on the SourceWeb Notion page.

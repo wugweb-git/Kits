@@ -1,5 +1,10 @@
 # PlanWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026 (0.9.0, Skills tab, on staging.animalwrites.in)
+
+- Skills tab (21 entries written from the code) with Add a skill and the SKILL.md download (`4a7b5ef`). Entries behind a switch that is off are marked.
+- On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
+
 ## Status, 30 Nov 2026: handbook code layout
 
 - Code layout follows the WordPress plugin handbook, as RankWeb 2.6.0 does (commit `042c511`, no version change). The file map is in CHANGELOG.md. No function, option, hook or REST route changed.

@@ -1,5 +1,10 @@
 # DirectoryWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026 (1.7.0, Skills tab, on staging.animalwrites.in)
+
+- Skills tab (31 entries written from the code) with Add a skill and the SKILL.md download (`4a7b5ef`). Entries behind a switch that is off are marked.
+- On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
+
 ## Status, 30 Nov 2026: handbook layout, GPLv3
 
 - Files moved to the handbook layout (admin/, public/, includes/ by area, assets/admin, assets/public); three mixed files split. Same load order; no stored or public name changes. Plugin Check 0/0, plugin tests, standalone matrix and vanilla-CSS checks pass.

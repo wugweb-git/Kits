@@ -1,5 +1,9 @@
 # RankWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026: on staging.animalwrites.in
+
+- On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
+
 ## Status, 30 Nov 2026 (2.7.0, on test.wugweb.com)
 
 On main and kits-suite (last code commit `4e9a246`) and on test.wugweb.com (active). Not on any production site. Install details: `docs/operations/installs.md`.

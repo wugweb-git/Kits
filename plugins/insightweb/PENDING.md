@@ -1,5 +1,9 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 30 Nov 2026: on staging.animalwrites.in
+
+- On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
+
 ## Status, 30 Nov 2026 (1.6.0, on test.wugweb.com)
 
 On main and kits-suite and on test.wugweb.com (active); not on any production site (`docs/operations/installs.md`). Skills tab now has the SKILL.md download and "Add a skill" (0ac2173). Service account, one form per page address with a merge job, AI citation and prompt panel imports, striking distance 4 to 20 as a setting, too-few-impressions and low click-rate marks, site notes. Checks: plain-PHP tests and `tests/run.php`, validators, standalone matrix (6 of 6), Plugin Check 0 errors, 0 warnings.
