@@ -78,14 +78,14 @@ function insightweb_drv_specs(): array {
 			'note'     => __( 'Reads your Google position (first page) for P1 and P2 keywords, 40 searches a month (free: 500 credits a month).', 'insightweb' ),
 		),
 		'treg'        => array(
-			'label'    => __( 'Treg (DataForSEO)', 'insightweb' ),
+			'label'    => __( 'Treg', 'insightweb' ),
 			'src'      => 'ext_treg',
-			'budget'   => 10, // a DataForSEO live search costs a fraction of a cent; the free credit is $1, once
+			'budget'   => 10, // a search costs $0.00015 to $0.0006 by source; the free credit is $1, once
 			'per_call' => 0,
 			'quota'    => 1000000, // micro-dollars
 			'refill'   => false,
 			'batch'    => false,
-			'note'     => __( 'Reads your Google position (top 10) through DataForSEO, 10 searches a month (free: $1 credit, once).', 'insightweb' ),
+			'note'     => __( 'Reads your Google position (top 10) through Litescrape, Crawl4AI or DataForSEO, cheapest first, 10 searches a month (free: $1 credit, once).', 'insightweb' ),
 		),
 		'openseo'     => array(
 			'label'    => __( 'OpenSEO', 'insightweb' ),
@@ -225,9 +225,18 @@ function insightweb_drv_read_cloro( array $j, string $kw, string $domain ): ?arr
 	return insightweb_drv_pick( $kw, $pairs, $domain );
 }
 
-/** DataForSEO (through Treg) serp/google/organic/live/advanced: tasks[0].result[0].items[] {type organic, rank_group, url}. */
+/**
+ * Treg answers, by source: Litescrape organic_results[] {position, link}; Crawl4AI results[] {position, url};
+ * DataForSEO tasks[0].result[0].items[] {type organic, rank_group, url}.
+ */
 function insightweb_drv_read_treg( array $j, string $kw, string $domain ): ?array {
 	$pairs = array();
+	foreach ( (array) ( $j['organic_results'] ?? array() ) as $r ) {
+		$pairs[] = array( $r['position'] ?? 0, (string) ( $r['link'] ?? '' ) );
+	}
+	foreach ( (array) ( isset( $j['results'][0]['url'] ) ? $j['results'] : array() ) as $r ) {
+		$pairs[] = array( $r['position'] ?? 0, (string) ( $r['url'] ?? '' ) );
+	}
 	foreach ( (array) ( $j['tasks'][0]['result'][0]['items'] ?? array() ) as $r ) {
 		if ( 'organic' === ( $r['type'] ?? '' ) ) {
 			$pairs[] = array( $r['rank_group'] ?? ( $r['rank_absolute'] ?? 0 ), (string) ( $r['url'] ?? ( $r['domain'] ?? '' ) ) );
@@ -582,22 +591,43 @@ function insightweb_drv_search( string $kind, string $kw, string $value, array $
 				$value
 			);
 		case 'treg':
-			return insightweb_drv_http(
-				'POST',
-				'https://treg.to/call/dataforseo/serp/google/organic/live/advanced',
-				array( 'X-Treg-Token' => $value ),
-				array(
-					array(
-						'keyword'       => $kw,
-						'location_name' => insightweb_drv_country_name( $cc ),
-						'language_code' => $lang,
-						'depth'         => 10,
-					),
-				),
-				$value
-			);
+			return insightweb_drv_treg_search( $kw, $value, $cc, $lang );
 	}
 	return new WP_Error( 'insightweb_drv', __( 'Unknown service.', 'insightweb' ) );
+}
+
+/**
+ * One Google search through Treg, cheapest source first: Litescrape ($0.00015), Crawl4AI ($0.00038), then DataForSEO.
+ * A source that is busy or down (5xx, or no answer) is skipped for the next; a failed call is not charged.
+ *
+ * @return array|WP_Error [code, decoded, headers] from the source that answered, or the last failure.
+ */
+function insightweb_drv_treg_search( string $kw, string $value, string $cc, string $lang ) {
+	$cc     = strtolower( $cc );
+	$routes = array(
+		array( 'GET', add_query_arg( array( 'q' => rawurlencode( $kw ), 'gl' => rawurlencode( $cc ), 'hl' => rawurlencode( $lang ), 'fast_mode' => 'true' ), 'https://treg.to/call/litescrape.google.serp.organic' ), null ),
+		array( 'GET', add_query_arg( array( 'q' => rawurlencode( $kw ), 'country' => rawurlencode( $cc ), 'language' => rawurlencode( $lang ), 'num' => 10 ), 'https://treg.to/call/crawl4ai.google.serp.organic' ), null ),
+		array(
+			'POST',
+			'https://treg.to/call/dataforseo/serp/google/organic/live/advanced',
+			array(
+				array(
+					'keyword'       => $kw,
+					'location_name' => insightweb_drv_country_name( $cc ),
+					'language_code' => $lang,
+					'depth'         => 10,
+				),
+			),
+		),
+	);
+	$r = new WP_Error( 'insightweb_drv', __( 'Treg did not answer.', 'insightweb' ) );
+	foreach ( (array) apply_filters( 'insightweb_drv_treg_routes', $routes ) as $route ) {
+		$r = insightweb_drv_http( $route[0], $route[1], array( 'X-Treg-Token' => $value ), $route[2], $value );
+		if ( ! is_wp_error( $r ) && $r[0] < 500 ) {
+			return $r;
+		}
+	}
+	return $r;
 }
 
 /**

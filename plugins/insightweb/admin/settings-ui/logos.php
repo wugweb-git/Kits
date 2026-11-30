@@ -349,6 +349,110 @@ add_filter(
 	}
 );
 
+/* ---------- Context.dev (icons, second source) ---------- */
+
+/** True when a Context.dev key is saved: saving it is the opt-in, the domain is sent only then. */
+function insightweb_contextdev_enabled(): bool {
+	return '' !== insightweb_key( 'INSIGHTWEB_CONTEXT_DEV_KEY' );
+}
+
+/**
+ * The key test: GET /v1/org/usage, which costs no credits. A key without the logs:read permission still works for logos.
+ *
+ * @param string $value Key.
+ * @return true|WP_Error
+ */
+function insightweb_key_test_contextdev( string $value ) {
+	$r = wp_safe_remote_get( 'https://api.context.dev/v1/org/usage', array( 'timeout' => 10, 'redirection' => 0, 'headers' => array( 'Authorization' => 'Bearer ' . $value, 'Accept' => 'application/json' ) ) );
+	if ( is_wp_error( $r ) ) {
+		return new WP_Error( 'insightweb_cd', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$j    = json_decode( (string) wp_remote_retrieve_body( $r ), true );
+	if ( 200 === $code || ( 403 === $code && 'INSUFFICIENT_PERMISSIONS' === ( $j['error_code'] ?? '' ) ) ) {
+		return true;
+	}
+	/* translators: 1: HTTP status, 2: the service's message. */
+	return new WP_Error( 'insightweb_cd', trim( sprintf( __( 'Context.dev answered %1$d. %2$s', 'insightweb' ), $code, mb_substr( wp_strip_all_tags( (string) ( $j['message'] ?? '' ) ), 0, 140 ) ) ) );
+}
+
+add_filter(
+	'insightweb_keys',
+	function ( $list ) {
+		$list   = (array) $list;
+		$list[] = array(
+			'id'      => 'INSIGHTWEB_CONTEXT_DEV_KEY',
+			'label'   => __( 'Context.dev API key (optional, icons)', 'insightweb' ),
+			'help'    => __( 'With a key saved, an integration\'s logo is asked from Context.dev when Brandfetch has none (its domain is sent once; 10 credits of the free 1,000 a month). Without it the site\'s favicon is used.', 'insightweb' ),
+			'test'    => 'insightweb_key_test_contextdev',
+			'used_by' => 'contextdev',
+		);
+		return $list;
+	}
+);
+
+/**
+ * The logo files worth taking from a Context.dev brand answer, best first: icons before wide logos, a light or
+ * opaque-background one before a dark one, SVG before other files. Only https addresses. Pure.
+ *
+ * @param array $j Decoded answer of POST /v1/brand/retrieve.
+ * @return string[] addresses.
+ */
+function insightweb_contextdev_pick( array $j ): array {
+	$scored = array();
+	foreach ( (array) ( $j['brand']['logos'] ?? array() ) as $i => $l ) {
+		$url = is_array( $l ) && is_string( $l['url'] ?? null ) ? $l['url'] : '';
+		if ( 0 !== strpos( $url, 'https://' ) ) {
+			continue;
+		}
+		$score    = ( 'icon' === ( $l['type'] ?? '' ) ? 0 : 10 ) + ( 'dark' === ( $l['mode'] ?? '' ) ? 5 : 0 ) + ( preg_match( '/\.svg(\?|$)/i', $url ) ? 0 : 1 );
+		$scored[] = array( $score, $i, $url );
+	}
+	sort( $scored );
+	return array_column( $scored, 2 );
+}
+
+/**
+ * Take one logo for a domain from Context.dev into the Media Library.
+ *
+ * @param string $slug   Service id (the file's name).
+ * @param string $domain Public domain: the only thing sent.
+ * @return int|WP_Error Attachment id, or an error whose message is the real reason.
+ */
+function insightweb_contextdev_get( string $slug, string $domain ) {
+	$r = wp_safe_remote_post(
+		'https://api.context.dev/v1/brand/retrieve',
+		array(
+			'timeout'     => 15,
+			'redirection' => 0,
+			'headers'     => array( 'Authorization' => 'Bearer ' . insightweb_key( 'INSIGHTWEB_CONTEXT_DEV_KEY' ), 'Accept' => 'application/json', 'Content-Type' => 'application/json' ),
+			'body'        => wp_json_encode( array( 'type' => 'by_domain', 'domain' => $domain ) ),
+		)
+	);
+	if ( is_wp_error( $r ) ) {
+		return new WP_Error( 'cd_net', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
+	}
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$j    = json_decode( (string) wp_remote_retrieve_body( $r ), true );
+	$j    = is_array( $j ) ? $j : array();
+	if ( 200 !== $code ) {
+		$why = array(
+			'NOT_FOUND'      => __( 'Context.dev has no brand for this domain.', 'insightweb' ),
+			'USAGE_EXCEEDED' => __( 'Context.dev: this month\'s credits are used up.', 'insightweb' ),
+		)[ (string) ( $j['error_code'] ?? '' ) ] ?? ( 401 === $code ? __( 'Context.dev refused the key.', 'insightweb' ) : sprintf( /* translators: %d: HTTP status. */ __( 'Context.dev answered %d.', 'insightweb' ), $code ) );
+		return new WP_Error( 'cd_' . $code, $why );
+	}
+	$last = new WP_Error( 'cd_none', __( 'Context.dev has this brand but no PNG or SVG logo.', 'insightweb' ) );
+	foreach ( array_slice( insightweb_contextdev_pick( $j ), 0, 4 ) as $src ) {
+		$id = insightweb_logo_sideload( $src, '', $slug );
+		if ( ! is_wp_error( $id ) ) {
+			return $id;
+		}
+		$last = $id;
+	}
+	return $last;
+}
+
 /* ---------- Fetching ---------- */
 
 /**
@@ -391,6 +495,22 @@ function insightweb_brandfetch_sideload( string $src, string $format, string $sl
 	if ( ! insightweb_brandfetch_host_ok( $src ) || ! in_array( $format, array( 'png', 'svg' ), true ) ) {
 		return new WP_Error( 'bf_bad', __( 'Brandfetch gave an address that is not on its own host.', 'insightweb' ) );
 	}
+	return insightweb_logo_sideload( $src, $format, $slug );
+}
+
+/**
+ * Download one logo file (https only, public addresses only, size cap, PNG or SVG only, SVG cleaned) into the Media Library.
+ * With $format '' the file's own bytes decide.
+ *
+ * @param string $src    https address.
+ * @param string $format 'png', 'svg' or ''.
+ * @param string $slug   Service id (the file's name).
+ * @return int|WP_Error Attachment id.
+ */
+function insightweb_logo_sideload( string $src, string $format, string $slug ) {
+	if ( 0 !== strpos( $src, 'https://' ) || ! in_array( $format, array( 'png', 'svg', '' ), true ) ) {
+		return new WP_Error( 'bf_bad', __( 'The logo address is not https.', 'insightweb' ) );
+	}
 	$r = wp_safe_remote_get( $src, array( 'timeout' => 6, 'redirection' => 0, 'limit_response_size' => INSIGHTWEB_BRANDFETCH_MAX + 1 ) );
 	if ( is_wp_error( $r ) ) {
 		return new WP_Error( 'bf_net', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
@@ -399,6 +519,9 @@ function insightweb_brandfetch_sideload( string $src, string $format, string $sl
 		return new WP_Error( 'bf_file', __( 'The Brandfetch logo file could not be downloaded.', 'insightweb' ) );
 	}
 	$body = (string) wp_remote_retrieve_body( $r );
+	if ( '' === $format ) {
+		$format = insightweb_is_png( $body ) ? 'png' : 'svg';
+	}
 	if ( strlen( $body ) > INSIGHTWEB_BRANDFETCH_MAX ) {
 		return new WP_Error( 'bf_big', __( 'The Brandfetch logo is larger than 300 KB.', 'insightweb' ) );
 	}
@@ -434,8 +557,8 @@ function insightweb_brandfetch_sideload( string $src, string $format, string $sl
 }
 
 /**
- * Fetch and keep the icon of one service or integration: Brandfetch when on and keyed, else (or when it fails) the
- * favicon. Never throws and never blocks: the result is stored (insightweb_icon_status) and returned.
+ * Fetch and keep the icon of one service or integration: Brandfetch when on and keyed, then Context.dev when keyed,
+ * else (or when they fail) the favicon. Never throws and never blocks: the result is stored (insightweb_icon_status) and returned.
  *
  * @param string $id Service id or custom-<slug>.
  * @return array{ok: bool, via: string, message: string}
@@ -459,6 +582,14 @@ function insightweb_icon_fetch( string $id ): array {
 		if ( ! is_wp_error( $att ) ) {
 			insightweb_logo_set( $id, $att );
 			return $done( true, 'brandfetch', '' );
+		}
+		$why[] = $att->get_error_message();
+	}
+	if ( insightweb_contextdev_enabled() ) {
+		$att = insightweb_contextdev_get( $id, $domain );
+		if ( ! is_wp_error( $att ) ) {
+			insightweb_logo_set( $id, $att );
+			return $done( true, 'contextdev', '' );
 		}
 		$why[] = $att->get_error_message();
 	}

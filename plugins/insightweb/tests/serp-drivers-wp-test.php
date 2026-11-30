@@ -36,6 +36,10 @@ $r = insightweb_drv_read_cloro( array( 'result' => array( 'organicResults' => ar
 $ok( 'cloro: a subdomain counts as the site', 7.0 === $r['position'] );
 $r = insightweb_drv_read_treg( array( 'tasks' => array( array( 'result' => array( array( 'items' => array( array( 'type' => 'paid', 'rank_group' => 1, 'url' => 'https://example.com/' ), array( 'type' => 'organic', 'rank_group' => 3, 'url' => 'https://example.com/z' ) ) ) ) ) ) ), 'kw', $d );
 $ok( 'treg (DataForSEO): paid results are left out, organic 3', 3.0 === $r['position'] );
+$r = insightweb_drv_read_treg( array( 'organic_results' => array( array( 'position' => 2, 'link' => 'https://example.com/l' ) ) ), 'kw', $d );
+$ok( 'treg (Litescrape): organic_results position 2', 2.0 === $r['position'] );
+$r = insightweb_drv_read_treg( array( 'results' => array( array( 'position' => 1, 'url' => 'https://www.example.com/' ) ) ), 'kw', $d );
+$ok( 'treg (Crawl4AI): results position 1', 1.0 === $r['position'] );
 $ok( 'no own result: nothing', null === insightweb_drv_read_openserp( array( 'results' => array( array( 'rank' => 1, 'url' => 'https://notexample.com/' ) ) ), 'kw', $d ) );
 $rows = insightweb_drv_read_openrush( array( 'data' => array( 'positions' => array( array( 'keyword' => 'a', 'position' => 5 ), array( 'keyword' => 'b', 'position' => null ), 'c' => 9 ) ) ) );
 $ok( 'openrush: list and map shapes, unranked left out', 2 === count( $rows ) && 'c' === $rows[1]['keyword'] && 9.0 === $rows[1]['position'] );
@@ -88,6 +92,26 @@ $ok( 'quota: the run stops at the first 402 and the driver is paused', is_wp_err
 $calls = array();
 $r     = insightweb_drv_fetch( 'openserp', array( 'value' => 'osk_test' ) );
 $ok( 'paused: only the free credit check is made', is_wp_error( $r ) && 1 === count( $calls ) && false !== strpos( $calls[0], '/v1/me' ) );
+
+// Treg: a busy source is skipped for the next one.
+$treg_calls = array();
+$treg_stub  = function ( $pre, $args, $url ) use ( &$treg_calls ) {
+	if ( false === strpos( $url, 'treg.to/call/' ) ) {
+		return $pre;
+	}
+	$treg_calls[] = $url;
+	if ( false !== strpos( $url, 'litescrape' ) ) {
+		return array( 'response' => array( 'code' => 503 ), 'body' => wp_json_encode( array( 'error_code' => 'service_unavailable', 'billed' => false ) ), 'headers' => array() );
+	}
+	return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'results' => array( array( 'position' => 4, 'url' => 'https://example.com/' ) ) ) ), 'headers' => array( 'x-treg-cost-micro' => '380' ) );
+};
+remove_filter( 'pre_http_request', $stub, 10 ); // the run stub above answers every call
+add_filter( 'pre_http_request', $treg_stub, 5, 3 );
+$r = insightweb_drv_treg_search( 'kw', 'tk_test', 'IN', 'en' );
+$ok( 'treg: Litescrape down, Crawl4AI answers; DataForSEO not called', ! is_wp_error( $r ) && 200 === $r[0] && 2 === count( $treg_calls ) && false !== strpos( $treg_calls[1], 'crawl4ai' ) && false !== strpos( $treg_calls[0], 'gl=in' ) );
+$ok( 'treg: its answer reads as position 4', 4.0 === insightweb_drv_read_treg( $r[1], 'kw', 'example.com' )['position'] );
+remove_filter( 'pre_http_request', $treg_stub, 5 );
+add_filter( 'pre_http_request', $stub, 10, 3 );
 
 // Labels.
 $l = insightweb_drv_labels( 'openserp', insightweb_drv_state( 'openserp' ) );
