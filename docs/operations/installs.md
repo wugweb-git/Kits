@@ -96,3 +96,14 @@ Uploaded from `releases/2026-11-29/` (commit `a9f9acc`; sha256 in `SHA256SUMS.tx
 | ikanhealth.in | RankWeb | 2.6.0 | 2.5.6 | replaced; Dashboard loads, 22 of 22 modules on; front page loads |
 
 Checked by screenshot: the main screen of each plugin on each site and the front page of musiclinkd.com and ikanhealth.in. Not checked: sub-tabs, error logs, any form or settings save. MailWeb, PlanWeb and SourceWeb were not on these sites and were not installed.
+
+### 30 Nov 2026: InsightWeb 1.5.0 and RankWeb 2.6.0 (new file layout) on test.wugweb.com, over SSH
+
+Built with `tools/build/build-dist.py --track commercial` at `b7f64e3`, unpacked locally and copied with `rsync -a --delete` over SSH (Hostinger, port 65002) into `domains/test.wugweb.com/public_html/wp-content/plugins/{insightweb,rankweb}`. No zip upload. Backups first: `~/aw-backups/20261130-044950-testwugweb-{insightweb,rankweb}.tgz`. A checksum dry run after the copy shows 0 differences for both.
+
+| Site | Plugin | Version | Was | Result |
+| --- | --- | --- | --- | --- |
+| test.wugweb.com | InsightWeb | 1.5.0 (new layout) | 1.5.0 (old layout) | active; Overview, all tabs and Settings return 200 with no PHP error text |
+| test.wugweb.com | RankWeb | 2.6.0 (new layout) | 2.6.0 (old layout) | active; Dashboard and every RankWeb screen linked from the menu return 200 with no PHP error text; 22 of 22 modules on |
+
+Checked: 32 admin addresses fetched in the owner's signed-in Chrome (both plugins' screens, Dashboard, new post, Plugins) and a screenshot of the RankWeb Dashboard. Not checked: forms or settings saves. Site Kit on this site still answers "you haven't granted all permissions requested during setup" for Search Console, GA4 and PageSpeed; that needs a new Google sign-in in Site Kit. No other site was touched.
