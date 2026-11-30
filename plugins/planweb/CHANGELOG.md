@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 0.8.0 (29 Nov 2026)
 
+- Code layout (30 Nov 2026, no version change) follows the WordPress plugin handbook, like RankWeb. `includes/core/` (store, switch, uninstall-backup), `includes/models/` (model, ui-model, jobs-model, feed-model), `includes/rest/rest.php`, `includes/cron/dashboard-counts.php`, `includes/cli/class-planweb-cli.php`, and one folder per module under `includes/modules/` (import, jobs, feed). `admin/` has `menu.php`, `tab-nav.php` and `help-tab.php` at its root, then `pages/screens.php`, `dashboard/` (widget, widget-cards), `settings-ui/logos.php`, `views/` (components, calendar-views, still not loaded) and `tables/`. The generated files stay where the build tools write them (`includes/plugin-info.php`, `registry-updates.php`, `more-from-kits.php`, `planweb-icons.php`, `assets/admin.css`, `assets/js/`). No function, option, hook, post type or REST route changed.
 - One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 

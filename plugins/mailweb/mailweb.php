@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // REST permission callback (nonce, application password, capability).
-require_once __DIR__ . '/includes/standalone-fallback.php';
+require_once __DIR__ . '/includes/rest/standalone-fallback.php';
 require_once __DIR__ . '/includes/mailweb-icons.php'; // MailWeb's own icon set and brand marks (generated).
 
 define( 'MAILWEB_VERSION', '3.8.0' );
@@ -65,10 +65,10 @@ add_action(
 
 // How far MailWeb takes over the site's email, and standing down for another SMTP plugin (first: smtp.php and
 // mail-cap.php ask it on every email).
-require_once MAILWEB_DIR . 'includes/sending-mode.php';
-require_once MAILWEB_DIR . 'includes/mailweb-caps.php'; // MailWeb's own capability, MAILWEB_CAP = manage_mailweb (granted from edit_others_posts).
-require_once MAILWEB_DIR . 'includes/admin-table.php';
-require_once MAILWEB_DIR . 'includes/help-tab.php';
+require_once MAILWEB_DIR . 'includes/settings/sending-mode.php';
+require_once MAILWEB_DIR . 'includes/core/caps.php'; // MailWeb's own capability, MAILWEB_CAP = manage_mailweb (granted from edit_others_posts).
+require_once MAILWEB_DIR . 'admin/tables/admin-table.php';
+require_once MAILWEB_DIR . 'admin/help-tab.php';
 if ( file_exists( MAILWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once MAILWEB_DIR . 'includes/plugin-info.php';
 }
@@ -76,20 +76,20 @@ if ( file_exists( MAILWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct b
 if ( file_exists( MAILWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once MAILWEB_DIR . 'includes/registry-updates.php';
 }
-require_once MAILWEB_DIR . 'includes/crypto.php';
-require_once MAILWEB_DIR . 'includes/addresses.php';
-require_once MAILWEB_DIR . 'includes/mailweb-settings-save.php';
-require_once MAILWEB_DIR . 'includes/imap-parse.php'; // pure IMAP and message parsing for the generic IMAP provider.
-require_once MAILWEB_DIR . 'includes/imap-client.php'; // the socket IMAP client and the Mail-API-shaped layer on it.
-require_once MAILWEB_DIR . 'includes/providers.php'; // the mail-provider seam: the Hostinger Mail API and generic IMAP.
-require_once MAILWEB_DIR . 'includes/mail-in.php';
-require_once MAILWEB_DIR . 'includes/imap-settings.php'; // which provider is used, the IMAP settings and the not-connected state.
-require_once MAILWEB_DIR . 'includes/dns-status.php';
-require_once MAILWEB_DIR . 'includes/smtp.php';
-require_once MAILWEB_DIR . 'includes/mail-cap.php';
-require_once MAILWEB_DIR . 'includes/mailboxes.php';
-require_once MAILWEB_DIR . 'includes/profiles.php';
-// Sender profiles and the retry queue (includes/tenant-profiles.php) are on HOLD and not loaded. Version 3.3.2 loaded them by mistake:
+require_once MAILWEB_DIR . 'includes/core/crypto.php';
+require_once MAILWEB_DIR . 'includes/models/addresses.php';
+require_once MAILWEB_DIR . 'includes/settings/settings-save.php';
+require_once MAILWEB_DIR . 'includes/integrations/imap/imap-parse.php'; // pure IMAP and message parsing for the generic IMAP provider.
+require_once MAILWEB_DIR . 'includes/integrations/imap/imap-client.php'; // the socket IMAP client and the Mail-API-shaped layer on it.
+require_once MAILWEB_DIR . 'includes/integrations/providers.php'; // the mail-provider seam: the Hostinger Mail API and generic IMAP.
+require_once MAILWEB_DIR . 'includes/modules/inbox/mail-in.php';
+require_once MAILWEB_DIR . 'includes/integrations/imap/imap-settings.php'; // which provider is used, the IMAP settings and the not-connected state.
+require_once MAILWEB_DIR . 'includes/modules/dns/dns-status.php';
+require_once MAILWEB_DIR . 'includes/modules/sending/smtp.php';
+require_once MAILWEB_DIR . 'includes/modules/sending/mail-cap.php';
+require_once MAILWEB_DIR . 'includes/modules/mailboxes/mailboxes.php';
+require_once MAILWEB_DIR . 'includes/modules/mailboxes/profiles.php';
+// Sender profiles and the retry queue (includes/modules/mailboxes/tenant-profiles.php) are on HOLD and not loaded. Version 3.3.2 loaded them by mistake:
 // remove the failed mail it kept in the database, its schedule and its profiles, once.
 add_action(
 	'admin_init',
@@ -103,10 +103,10 @@ add_action(
 		update_option( 'mailweb_held_retry_removed', 1, false );
 	}
 );
-require_once MAILWEB_DIR . 'includes/utm.php'; // the site's own links in its emails tagged (utm_source=site-email).
-require_once MAILWEB_DIR . 'includes/inbox.php';
-require_once MAILWEB_DIR . 'includes/settings-tab.php';
-require_once MAILWEB_DIR . 'includes/crm-sync.php';
+require_once MAILWEB_DIR . 'includes/modules/utm/utm.php'; // the site's own links in its emails tagged (utm_source=site-email).
+require_once MAILWEB_DIR . 'includes/modules/inbox/inbox.php';
+require_once MAILWEB_DIR . 'admin/pages/settings-tab.php';
+require_once MAILWEB_DIR . 'includes/integrations/crm-sync.php';
 // The FluentCRM helpers (list, tags, subscribe, contact for an address, block list, UTM tags) are loaded only on a site
 // where FluentCRM or Fluent Forms is active, on plugins_loaded once those have loaded.
 add_action(
@@ -115,21 +115,21 @@ add_action(
 		if ( ! defined( 'FLUENTCRM' ) && ! defined( 'FLUENTFORM' ) && ! function_exists( 'FluentCrmApi' ) && ! function_exists( 'wpFluent' ) ) {
 			return;
 		}
-		require_once MAILWEB_DIR . 'includes/fluentcrm.php'; // FluentCRM: Newsletter list, tags, subscribe, contact for an address, block list, UTM tags.
+		require_once MAILWEB_DIR . 'includes/integrations/fluentcrm.php'; // FluentCRM: Newsletter list, tags, subscribe, contact for an address, block list, UTM tags.
 	},
 	5
 );
-require_once MAILWEB_DIR . 'includes/mailweb-cards.php'; // the dashboard cards, MailWeb's own.
-require_once MAILWEB_DIR . 'includes/overview.php';
-require_once MAILWEB_DIR . 'includes/home.php';
-require_once MAILWEB_DIR . 'includes/mailweb-ui.php'; // screen addresses and the tab bar.
-require_once MAILWEB_DIR . 'includes/mailweb-components.php'; // the shared page header, buttons, pills, states, rows, table toolbar, brand marks.
-require_once MAILWEB_DIR . 'includes/mailweb-logos.php'; // provider logos from the Media Library (Settings → Logos).
-require_once MAILWEB_DIR . 'includes/native-screens.php'; // the Dashboard, Inbox list and Settings, drawn by WordPress.
-require_once MAILWEB_DIR . 'includes/mailweb-rest.php';
-require_once MAILWEB_DIR . 'includes/mailweb-dashboard.php';
-require_once MAILWEB_DIR . 'includes/mailweb-fluentsmtp.php';
-require_once MAILWEB_DIR . 'includes/mail-delivery.php'; // the delivery log, the fallback SMTP connection, failure alerts, the pause-notice dismiss.
+require_once MAILWEB_DIR . 'admin/dashboard/widget-cards.php'; // the dashboard cards, MailWeb's own.
+require_once MAILWEB_DIR . 'admin/dashboard/overview.php';
+require_once MAILWEB_DIR . 'admin/pages/home.php';
+require_once MAILWEB_DIR . 'admin/tab-nav.php'; // screen addresses and the tab bar.
+require_once MAILWEB_DIR . 'admin/views/components.php'; // the shared page header, buttons, pills, states, rows, table toolbar, brand marks.
+require_once MAILWEB_DIR . 'admin/settings-ui/logos.php'; // provider logos from the Media Library (Settings → Logos).
+require_once MAILWEB_DIR . 'admin/pages/native-screens.php'; // the Dashboard, Inbox list and Settings, drawn by WordPress.
+require_once MAILWEB_DIR . 'includes/rest/rest.php';
+require_once MAILWEB_DIR . 'includes/cron/dashboard-counts.php';
+require_once MAILWEB_DIR . 'includes/integrations/fluentsmtp.php';
+require_once MAILWEB_DIR . 'includes/modules/sending/mail-delivery.php'; // the delivery log, the fallback SMTP connection, failure alerts, the pause-notice dismiss.
 
 // Deactivation stops MailWeb's scheduled jobs; settings, the queue and the mailboxes are left as they are. Deleting
 // the plugin with "Delete MailWeb's data" ticked removes the data too (uninstall.php).

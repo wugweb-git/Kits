@@ -2,29 +2,27 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MailWeb 3.7.4\n"
+"Project-Id-Version: MailWeb 3.8.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mailweb\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T08:45:39+00:00\n"
+"POT-Creation-Date: 2026-11-30T08:58:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mailweb\n"
 
 #. Plugin Name of the plugin
 #: mailweb.php
-#: includes/kits-hub.php:35
-#: includes/mailweb-fluentsmtp.php:44
-#: includes/mailweb-fluentsmtp.php:55
-#: includes/mailweb-fluentsmtp.php:65
-#: includes/mailweb-ui.php:158
-#: includes/mailweb-ui.php:159
-#: includes/native-screens.php:46
-#: includes/overview.php:221
-#: includes/overview.php:226
+#: admin/dashboard/overview.php:166
+#: admin/dashboard/overview.php:171
+#: admin/dashboard/overview.php:182
+#: admin/views/components.php:245
+#: includes/integrations/fluentsmtp.php:44
+#: includes/integrations/fluentsmtp.php:55
+#: includes/integrations/fluentsmtp.php:65
 msgid "MailWeb"
 msgstr ""
 
@@ -48,655 +46,1599 @@ msgstr ""
 msgid "https://wugweb.com/"
 msgstr ""
 
-#: includes/class-mailweb-simple-table.php:44
-msgid "Nothing yet."
+#: admin/dashboard/overview.php:145
+#: admin/pages/home.php:99
+#: admin/pages/native-screens.php:219
+msgid "No mailboxes yet"
 msgstr ""
 
-#: includes/crm-sync.php:38
-msgid "Emailed us"
+#: admin/dashboard/overview.php:145
+#: admin/pages/home.php:99
+#: admin/pages/native-screens.php:219
+msgid "The provider reported no mailbox."
 msgstr ""
 
-#: includes/crm-sync.php:192
-msgid "Sent to"
+#: admin/dashboard/overview.php:146
+#: admin/pages/home.php:100
+#: admin/pages/native-screens.php:57
+#: admin/pages/native-screens.php:162
+#: admin/views/components.php:223
+#: includes/integrations/imap/imap-settings.php:289
+#: includes/rest/rest.php:919
+msgid "Not connected"
 msgstr ""
 
-#: includes/crm-sync.php:193
-#: includes/native-screens.php:102
-#: includes/overview.php:196
-#: src/inbox.js:98
-#: src/inbox.js:349
-msgid "Mailbox"
+#: admin/dashboard/overview.php:148
+msgid "Open MailWeb"
 msgstr ""
 
-#: includes/crm-sync.php:194
-#: includes/inbox.php:101
-#: includes/inbox.php:102
-#: includes/inbox.php:141
-msgid "Sent"
-msgstr ""
-
-#: includes/crm-sync.php:195
-#: includes/inbox.php:489
-#: includes/inbox.php:604
-msgid "Attachments"
-msgstr ""
-
-#. translators: %s: email subject
-#: includes/crm-sync.php:210
-#, php-format
-msgid "Email: %s"
-msgstr ""
-
-#: includes/crm-sync.php:211
-#: includes/inbox.php:474
-#: includes/inbox.php:784
-#: includes/inbox.php:953
-#: includes/mailweb-rest.php:373
-#: includes/mailweb-rest.php:501
-#: includes/mailweb-rest.php:614
-#: includes/mailweb-rest.php:683
-#: includes/native-screens.php:117
-#: includes/overview.php:141
-#: includes/overview.php:181
-msgid "(no subject)"
-msgstr ""
-
-#: includes/crm-sync.php:213
-msgid "(no text)"
-msgstr ""
-
-#: includes/crm-sync.php:213
-msgid "Open in Mail"
-msgstr ""
-
-#: includes/crm-sync.php:347
-msgid "To:"
-msgstr ""
-
-#: includes/crm-sync.php:347
-msgid "From:"
-msgstr ""
-
-#: includes/crm-sync.php:347
-msgid "Sent:"
-msgstr ""
-
-#: includes/crm-sync.php:347
-msgid "Sent by:"
-msgstr ""
-
-#. translators: %s: email subject
-#: includes/crm-sync.php:354
-#, php-format
-msgid "Reply sent: %s"
-msgstr ""
-
-#: includes/dns-status.php:34
-msgid "More than one SPF record found; keep only one."
-msgstr ""
-
-#: includes/dns-status.php:40
-msgid "No SPF record detected yet (DNS propagation may take up to 24h)."
-msgstr ""
-
-#: includes/dns-status.php:46
-msgid "SPF record found but it does not include Hostinger mail."
-msgstr ""
-
-#: includes/dns-status.php:51
-msgid "SPF record includes Hostinger mail."
-msgstr ""
-
-#: includes/help-tab.php:33
-#: includes/home.php:22
-#: includes/home.php:66
-#: includes/inbox.php:101
-#: includes/inbox.php:140
-#: includes/inbox.php:461
-#: includes/mailweb-ui.php:83
-#: includes/native-screens.php:28
-#: includes/overview.php:226
-#: src/inbox.js:724
+#: admin/dashboard/overview.php:171
+#: admin/help-tab.php:33
+#: admin/pages/home.php:22
+#: admin/pages/home.php:108
+#: admin/tab-nav.php:49
+#: admin/views/components.php:204
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:164
 msgid "Inbox"
 msgstr ""
 
-#: includes/help-tab.php:33
-msgid "every mailbox and folder, with reply, forward and bulk actions"
+#: admin/dashboard/overview.php:172
+msgid "MailWeb overview"
 msgstr ""
 
-#: includes/help-tab.php:34
-#: includes/home.php:23
-#: includes/kits-hub.php:35
-msgid "Overview"
+#: admin/dashboard/overview.php:172
+#: admin/help-tab.php:34
+#: admin/pages/home.php:23
+#: admin/tab-nav.php:55
+#: admin/views/components.php:187
+msgid "Dashboard"
 msgstr ""
 
-#: includes/help-tab.php:34
-msgid "sending today, the queue and the mailboxes"
+#: admin/dashboard/overview.php:173
+msgid "MailWeb settings"
 msgstr ""
 
-#: includes/help-tab.php:35
-#: includes/home.php:26
-#: includes/mailweb-ui.php:97
-#: includes/native-screens.php:31
-#: includes/overview.php:228
+#: admin/dashboard/overview.php:173
+#: admin/help-tab.php:35
+#: admin/pages/home.php:26
+#: admin/pages/native-screens.php:142
+#: admin/tab-nav.php:63
+#: admin/views/components.php:190
 msgid "Settings"
 msgstr ""
 
-#: includes/help-tab.php:35
-msgid "mailboxes, profiles and signatures, SMTP, the daily limit and FluentCRM"
+#: admin/dashboard/widget-cards.php:35
+msgid "Not working"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:35
+msgid "Needs attention"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:97
+msgid "Partial: some mailboxes are not counted"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:100
+#: admin/pages/home.php:92
+#: admin/pages/home.php:96
+#: admin/pages/home.php:115
+#: admin/pages/native-screens.php:214
+#: admin/pages/native-screens.php:217
+msgid "Mailboxes"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:107
+msgid "Unread"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:108
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:102
+#: includes/modules/inbox/inbox.php:168
+msgid "Trash"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:109
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:102
+#: includes/modules/inbox/inbox.php:167
+#: includes/modules/inbox/inbox.php:250
+#: includes/modules/inbox/inbox.php:542
+msgid "Spam"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:145
+#: admin/dashboard/widget-cards.php:154
+#: admin/dashboard/widget-cards.php:161
+#: admin/pages/native-screens.php:129
+#: includes/integrations/fluentsmtp.php:587
+#: includes/integrations/fluentsmtp.php:596
+msgid "Status"
+msgstr ""
+
+#. translators: %d: number of mailboxes the mail server is not answering for.
+#: admin/dashboard/widget-cards.php:147
+#, php-format
+msgid "%d not answering"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:155
+msgid "Checking…"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:156
+msgid "The first count runs in the background"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:162
+#: admin/dashboard/widget-cards.php:187
+#: admin/pages/home.php:63
+#: includes/rest/rest.php:357
+msgid "OK"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:185
+#: admin/pages/home.php:53
+msgid "Checking"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:186
+#: admin/pages/home.php:56
+msgid "Not answering"
+msgstr ""
+
+#: admin/dashboard/widget-cards.php:192
+#: admin/pages/native-screens.php:83
+msgid "unread"
+msgstr ""
+
+#: admin/help-tab.php:33
+msgid "every mailbox and folder, with reply, forward and bulk actions"
+msgstr ""
+
+#: admin/help-tab.php:34
+msgid "the mailboxes, sending today, the queue and each feature"
+msgstr ""
+
+#: admin/help-tab.php:35
+msgid "the mail provider, mailboxes and aliases, logos, SMTP, the daily limit and the delivery log"
+msgstr ""
+
+#: admin/help-tab.php:36
+#: admin/tab-nav.php:70
+#: admin/views/components.php:193
+#: includes/integrations/fluentsmtp.php:509
+msgid "Email Logs"
+msgstr ""
+
+#: admin/help-tab.php:36
+msgid "each email the site sent, with what the mail server reported"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/help-tab.php:45
+#: admin/help-tab.php:46
 #, php-format
 msgid "About %s"
 msgstr ""
 
-#: includes/help-tab.php:46
+#: admin/help-tab.php:47
 msgid "Read, reply and send from the site's Hostinger mailboxes inside WordPress, and send the site's own email through its SMTP mailbox with a daily limit and a queue. Mail stays in the mailboxes; nothing is copied into WordPress."
 msgstr ""
 
-#: includes/help-tab.php:53
+#: admin/help-tab.php:54
 msgid "Plugins"
 msgstr ""
 
-#: includes/help-tab.php:54
+#: admin/help-tab.php:55
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: includes/home.php:40
-#: includes/inbox.php:408
-#: includes/inbox.php:852
-#: includes/mail-cap.php:617
-#: includes/mail-delivery.php:310
-#: includes/mail-delivery.php:368
-#: includes/native-screens.php:198
-#: includes/sending-mode.php:155
-#: includes/settings-tab.php:18
-#: includes/smtp.php:356
+#: admin/pages/home.php:40
+#: admin/pages/native-screens.php:243
+#: admin/pages/settings-tab.php:22
+#: admin/settings-ui/logos.php:151
+#: includes/integrations/imap/imap-settings.php:345
+#: includes/modules/inbox/inbox.php:443
+#: includes/modules/inbox/inbox.php:913
+#: includes/modules/sending/mail-cap.php:592
+#: includes/modules/sending/mail-delivery.php:310
+#: includes/modules/sending/mail-delivery.php:368
+#: includes/modules/sending/smtp.php:373
+#: includes/settings/sending-mode.php:155
 msgid "Not allowed."
 msgstr ""
 
-#: includes/home.php:51
+#: admin/pages/home.php:54
+msgid "The first count runs in the background."
+msgstr ""
+
+#: admin/pages/home.php:57
+msgid "The mail server did not answer, and there are no earlier figures."
+msgstr ""
+
+#: admin/pages/home.php:59
+msgid "Old figures"
+msgstr ""
+
+#. translators: 1: unread, 2: trash, 3: spam.
+#: admin/pages/home.php:61
+#, php-format
+msgid "%1$s unread, %2$s in Trash, %3$s in Spam (the mail server is not answering)."
+msgstr ""
+
+#. translators: 1: unread, 2: trash, 3: spam.
+#: admin/pages/home.php:65
+#, php-format
+msgid "%1$s unread, %2$s in Trash, %3$s in Spam."
+msgstr ""
+
+#: admin/pages/home.php:67
+msgid "Open inbox"
+msgstr ""
+
+#: admin/pages/home.php:75
 msgid "Administrators"
 msgstr ""
 
-#: includes/home.php:67
+#: admin/pages/home.php:100
+#: admin/pages/native-screens.php:59
+#: admin/pages/native-screens.php:93
+#: includes/integrations/imap/imap-settings.php:222
+msgid "Mail provider settings"
+msgstr ""
+
+#: admin/pages/home.php:110
 msgid "Read, reply, reply all, forward and write from every mailbox; folders, search, archive, spam, trash, attachments. Website forms appear as their own folder."
 msgstr ""
 
-#: includes/home.php:68
-msgid "Plugins → MailWeb → Inbox"
+#: admin/pages/home.php:111
+msgid "Open Inbox"
 msgstr ""
 
 #. translators: 1: unread emails, 2: unread form messages
-#: includes/home.php:69
+#: admin/pages/home.php:112
 #, php-format
 msgid "%1$d unread emails, %2$d unread form messages."
 msgstr ""
 
-#: includes/home.php:72
-#: src/index.js:369
-#: src/index.js:1230
-msgid "Mailboxes"
-msgstr ""
-
-#: includes/home.php:73
+#: admin/pages/home.php:117
 msgid "Mailboxes found from the Mail API token; per mailbox \"send from it\", the default From, aliases."
 msgstr ""
 
-#: includes/home.php:74
-#: includes/home.php:80
-msgid "Settings → Incoming"
+#: admin/pages/home.php:118
+#: admin/pages/home.php:125
+#: admin/pages/home.php:132
+#: admin/pages/home.php:157
+msgid "Open Settings"
 msgstr ""
 
 #. translators: 1: mailboxes, 2: aliases
-#: includes/home.php:75
+#: admin/pages/home.php:119
 #, php-format
 msgid "%1$d mailboxes, %2$d aliases."
 msgstr ""
 
-#. translators: 1: mailboxes, 2: aliases
-#: includes/home.php:75
-msgid "No Mail API token."
-msgstr ""
-
-#: includes/home.php:78
+#: admin/pages/home.php:122
 msgid "Incoming mail (webhook)"
 msgstr ""
 
-#: includes/home.php:79
+#: admin/pages/home.php:124
 msgid "Hostinger calls the site when mail arrives; per-mailbox secrets; counts refresh at once."
 msgstr ""
 
-#: includes/home.php:84
+#: admin/pages/home.php:129
 msgid "Profiles and signatures"
 msgstr ""
 
-#: includes/home.php:85
+#: admin/pages/home.php:131
 msgid "Per-mailbox display name, signature and picture; site emails laid out with the signature."
 msgstr ""
 
-#: includes/home.php:86
-msgid "Settings → Incoming → Profiles"
-msgstr ""
-
-#: includes/home.php:87
-#: includes/home.php:113
+#: admin/pages/home.php:133
+#: admin/pages/home.php:165
 msgid "Automatic"
 msgstr ""
 
-#: includes/home.php:90
-#: includes/mailweb-rest.php:991
+#: admin/pages/home.php:136
+#: includes/rest/rest.php:1012
 msgid "Site sending (SMTP)"
 msgstr ""
 
-#: includes/home.php:91
+#: admin/pages/home.php:138
 msgid "When a mailbox password is saved, the site's email goes through that Hostinger mailbox (not while another SMTP plugin is active); test email."
 msgstr ""
 
-#: includes/home.php:92
-msgid "Settings → Sending"
+#: admin/pages/home.php:139
+#: admin/pages/native-screens.php:170
+msgid "Open Site sending"
 msgstr ""
 
-#: includes/home.php:93
-msgid "no password set"
+#: admin/pages/home.php:140
+msgid "No password set"
 msgstr ""
 
-#: includes/home.php:96
+#: admin/pages/home.php:143
 msgid "Daily limit and queue"
 msgstr ""
 
-#: includes/home.php:97
+#: admin/pages/home.php:145
 msgid "A daily sending budget with priorities (replies first, newsletters last), retries, and a pause when Hostinger refuses."
 msgstr ""
 
-#: includes/home.php:98
-msgid "Settings → Sending → Daily limit"
+#: admin/pages/home.php:146
+msgid "Open Daily limit"
 msgstr ""
 
-#: includes/home.php:100
+#: admin/pages/home.php:148
 msgid "Off: emails are sent at once."
 msgstr ""
 
 #. translators: 1: sent, 2: budget, 3: queued
-#: includes/home.php:101
+#: admin/pages/home.php:150
+#: admin/pages/home.php:151
 #, php-format
 msgid "%1$d of %2$d sent in 24 h, %3$d queued."
 msgstr ""
 
 #. translators: 1: sent, 2: budget, 3: queued
-#: includes/home.php:101
-#: includes/mail-cap.php:549
+#: admin/pages/home.php:150
+#: includes/modules/sending/mail-cap.php:524
 msgid "Sending is paused."
 msgstr ""
 
-#: includes/home.php:104
-#: includes/mailweb-rest.php:1018
+#: admin/pages/home.php:154
+#: includes/rest/rest.php:1039
 msgid "FluentCRM feed"
 msgstr ""
 
-#: includes/home.php:105
+#: admin/pages/home.php:156
 msgid "Incoming email and replies noted on the sender's contact (transactional), every 5 minutes and on each webhook."
 msgstr ""
 
-#: includes/home.php:106
-msgid "Settings → Incoming → FluentCRM"
-msgstr ""
-
-#: includes/home.php:107
+#: admin/pages/home.php:158
 msgid "On."
 msgstr ""
 
-#: includes/home.php:107
-#: includes/mail-delivery.php:345
+#: admin/pages/home.php:158
+#: includes/modules/sending/mail-delivery.php:345
 msgid "Off."
 msgstr ""
 
-#: includes/home.php:110
+#: admin/pages/home.php:161
 msgid "Dashboard widget"
 msgstr ""
 
-#: includes/home.php:111
-msgid "Unread counts and the last 5 messages per mailbox."
+#: admin/pages/home.php:163
+msgid "Unread counts and the mailbox status, on the WordPress Dashboard."
 msgstr ""
 
-#: includes/home.php:112
-#: includes/mailweb-ui.php:89
-#: includes/native-screens.php:27
-#: includes/overview.php:227
-msgid "Dashboard"
+#: admin/pages/home.php:164
+msgid "Open the Dashboard"
 msgstr ""
 
-#: includes/home.php:128
+#: admin/pages/home.php:177
+msgid "Features"
+msgstr ""
+
+#: admin/pages/home.php:180
 msgid "Feature"
 msgstr ""
 
-#: includes/home.php:128
+#: admin/pages/home.php:180
 msgid "What it does"
 msgstr ""
 
-#: includes/home.php:128
+#: admin/pages/home.php:180
 msgid "On this site"
 msgstr ""
 
-#: includes/inbox.php:50
-#: includes/mailweb-dashboard.php:237
+#: admin/pages/home.php:180
+msgid "Where"
+msgstr ""
+
+#: admin/pages/home.php:182
+msgid "Features and their state on this site"
+msgstr ""
+
+#. translators: %s: name of the other SMTP plugin.
+#: admin/pages/native-screens.php:27
+#, php-format
+msgid "%s sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
+msgstr ""
+
+#: admin/pages/native-screens.php:28
+msgid "Another plugin sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
+msgstr ""
+
+#: admin/pages/native-screens.php:62
+msgid "No mailbox found yet"
+msgstr ""
+
+#: admin/pages/native-screens.php:62
+msgid "The provider is set up but reported no mailbox."
+msgstr ""
+
+#: admin/pages/native-screens.php:72
+#: admin/views/components.php:199
+#: includes/modules/inbox/inbox.php:451
+#: includes/modules/inbox/inbox.php:639
+msgid "New message"
+msgstr ""
+
+#: admin/pages/native-screens.php:81
+msgid "Folders"
+msgstr ""
+
+#: admin/pages/native-screens.php:91
+msgid "The mail server could not be reached"
+msgstr ""
+
+#: admin/pages/native-screens.php:92
+msgid "Check the provider settings and the credentials, or the service may be down. Nothing was changed."
+msgstr ""
+
+#: admin/pages/native-screens.php:93
+msgid "Try again"
+msgstr ""
+
+#: admin/pages/native-screens.php:101
+#: includes/integrations/crm-sync.php:211
+#: includes/modules/inbox/inbox.php:571
+#: includes/modules/inbox/inbox.php:845
+#: includes/modules/inbox/inbox.php:1014
+#: includes/rest/rest.php:370
+#: includes/rest/rest.php:498
+#: includes/rest/rest.php:611
+#: includes/rest/rest.php:680
+msgid "(no subject)"
+msgstr ""
+
+#: admin/pages/native-screens.php:107
+msgid "Has attachments"
+msgstr ""
+
+#: admin/pages/native-screens.php:107
+msgid "(unread)"
+msgstr ""
+
+#. translators: %s: comma-separated list of the mailbox's alias addresses.
+#: admin/pages/native-screens.php:114
+#: admin/pages/native-screens.php:199
+#: includes/integrations/crm-sync.php:193
+msgid "Mailbox"
+msgstr ""
+
+#: admin/pages/native-screens.php:114
+#: includes/rest/rest.php:527
+msgid "All mailboxes"
+msgstr ""
+
+#: admin/pages/native-screens.php:125
+msgid "No messages match your search"
+msgstr ""
+
+#: admin/pages/native-screens.php:125
+msgid "Try another word, or search all mailboxes."
+msgstr ""
+
+#. translators: %d: number of filters in use.
+#: admin/pages/native-screens.php:125
+#: admin/views/components.php:353
+#: includes/integrations/fluentsmtp.php:579
+msgid "Clear filters"
+msgstr ""
+
+#: admin/pages/native-screens.php:126
+msgid "No messages here"
+msgstr ""
+
+#: admin/pages/native-screens.php:126
+msgid "This folder is empty."
+msgstr ""
+
+#: admin/pages/native-screens.php:129
+#: includes/integrations/fluentsmtp.php:585
+#: includes/modules/inbox/inbox.php:563
+#: includes/modules/inbox/inbox.php:654
+#: includes/rest/rest.php:559
+msgid "To"
+msgstr ""
+
+#: admin/pages/native-screens.php:129
+#: includes/modules/inbox/inbox.php:562
+#: includes/modules/inbox/inbox.php:653
+#: includes/rest/rest.php:559
+msgid "From"
+msgstr ""
+
+#: admin/pages/native-screens.php:129
+#: includes/integrations/fluentsmtp.php:586
+#: includes/modules/inbox/inbox.php:658
+#: includes/rest/rest.php:560
+msgid "Subject"
+msgstr ""
+
+#: admin/pages/native-screens.php:129
+#: includes/modules/inbox/inbox.php:568
+#: includes/modules/inbox/inbox.php:706
+msgid "Date"
+msgstr ""
+
+#: admin/pages/native-screens.php:131
+msgid "Messages"
+msgstr ""
+
+#: admin/pages/native-screens.php:135
+msgid "Search messages"
+msgstr ""
+
+#: admin/pages/native-screens.php:145
+#: includes/integrations/imap/imap-settings.php:280
+#: includes/modules/sending/mail-cap.php:501
+#: includes/modules/sending/mail-delivery.php:328
+#: includes/rest/rest.php:903
+#: includes/rest/rest.php:1085
+#: includes/rest/rest.php:1115
+#: includes/rest/rest.php:1143
+#: includes/settings/sending-mode.php:186
+msgid "Saved."
+msgstr ""
+
+#: admin/pages/native-screens.php:159
+#: admin/pages/settings-tab.php:26
+#: admin/views/components.php:190
+#: includes/integrations/imap/imap-settings.php:278
+#: includes/rest/rest.php:918
+msgid "Mail provider"
+msgstr ""
+
+#. translators: %s: provider name.
+#: admin/pages/native-screens.php:161
+#, php-format
+msgid "Where MailWeb reads and files your mail: %s."
+msgstr ""
+
+#: admin/pages/native-screens.php:162
+#: includes/integrations/imap/imap-settings.php:289
+msgid "Connected"
+msgstr ""
+
+#: admin/pages/native-screens.php:163
+msgid "Change provider"
+msgstr ""
+
+#: admin/pages/native-screens.php:166
+#: admin/pages/native-screens.php:167
+#: admin/pages/settings-tab.php:36
+#: admin/views/components.php:190
+#: includes/modules/sending/smtp.php:116
+msgid "Site sending"
+msgstr ""
+
+#: admin/pages/native-screens.php:168
+msgid "The SMTP mailbox, the daily limit, the queue, the delivery log and alerts."
+msgstr ""
+
+#: admin/pages/native-screens.php:169
+msgid "Sending through a mailbox"
+msgstr ""
+
+#: admin/pages/native-screens.php:169
+msgid "Using the server default"
+msgstr ""
+
+#: admin/pages/native-screens.php:172
+msgid "Connections"
+msgstr ""
+
+#: admin/pages/native-screens.php:180
+msgid "Set in wp-config.php or the server environment (MAILWEB_API_TOKEN)."
+msgstr ""
+
+#: admin/pages/native-screens.php:181
+#: admin/pages/native-screens.php:185
+#: admin/pages/native-screens.php:190
+#: includes/integrations/imap/imap-settings.php:179
+#: includes/rest/rest.php:958
+msgid "Mail API token"
+msgstr ""
+
+#: admin/pages/native-screens.php:186
+msgid "Saved (leave empty to keep it)"
+msgstr ""
+
+#: admin/pages/native-screens.php:187
+msgid "Create it in hPanel for the domain's mailboxes. It is stored encrypted and never shown again."
+msgstr ""
+
+#. translators: %s: comma-separated list of the mailbox's alias addresses.
+#: admin/pages/native-screens.php:199
+#, php-format
+msgid "Also receives mail for %s"
+msgstr ""
+
+#: admin/pages/native-screens.php:204
+msgid "Can send"
+msgstr ""
+
+#: admin/pages/native-screens.php:204
+msgid "Read only"
+msgstr ""
+
+#: admin/pages/native-screens.php:205
+msgid "Send from it"
+msgstr ""
+
+#: admin/pages/native-screens.php:209
+msgid "First mailbox that may send"
+msgstr ""
+
+#: admin/pages/native-screens.php:214
+msgid "Default From"
+msgstr ""
+
+#: admin/pages/native-screens.php:214
+msgid "The mailbox a new message is sent from, until another is chosen."
+msgstr ""
+
+#: admin/pages/native-screens.php:219
+msgid "Mailboxes appear here once the provider is connected."
+msgstr ""
+
+#: admin/pages/native-screens.php:227
+#: admin/pages/native-screens.php:231
+msgid "Aliases"
+msgstr ""
+
+#: admin/pages/native-screens.php:229
+msgid "One per line: alias@example.com = mailbox@example.com. A copy of hPanel; aliases cannot be sent from."
+msgstr ""
+
+#: admin/pages/native-screens.php:232
+msgid "Save settings"
+msgstr ""
+
+#: admin/pages/settings-tab.php:16
+msgid "All settings"
+msgstr ""
+
+#. translators: %s: SMTP server name.
+#: admin/settings-ui/logos.php:40
+#, php-format
+msgid "SMTP server %s"
+msgstr ""
+
+#. translators: %s: provider name.
+#: admin/settings-ui/logos.php:73
+#, php-format
+msgid "Replace logo of %s"
+msgstr ""
+
+#. translators: %s: provider name.
+#: admin/settings-ui/logos.php:73
+#, php-format
+msgid "Choose logo for %s"
+msgstr ""
+
+#: admin/settings-ui/logos.php:74
+msgid "Replace logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:74
+msgid "Choose logo"
+msgstr ""
+
+#. translators: %s: provider name.
+#: admin/settings-ui/logos.php:77
+msgid "Remove logo"
+msgstr ""
+
+#. translators: %s: provider name.
+#: admin/settings-ui/logos.php:77
+#, php-format
+msgid "Remove logo of %s"
+msgstr ""
+
+#: admin/settings-ui/logos.php:97
+msgid "Choose a logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:98
+msgid "Use this logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:107
+msgid "Logo saved."
+msgstr ""
+
+#: admin/settings-ui/logos.php:108
+msgid "Logo removed. The letter shows instead."
+msgstr ""
+
+#: admin/settings-ui/logos.php:109
+msgid "That file is not a PNG, SVG, JPEG, WebP or GIF image of yours."
+msgstr ""
+
+#: admin/settings-ui/logos.php:178
+msgid "Your logo"
+msgstr ""
+
+#: admin/settings-ui/logos.php:179
+msgid "Letter"
+msgstr ""
+
+#: admin/settings-ui/logos.php:186
+msgid "Logos"
+msgstr ""
+
+#: admin/settings-ui/logos.php:190
+msgid "Each provider shows the logo you choose from the Media Library. Without one it shows a letter in a square. Nothing is fetched from the internet."
+msgstr ""
+
+#: admin/tables/class-mailweb-simple-table.php:45
+msgid "Nothing yet."
+msgstr ""
+
+#: admin/views/components.php:129
+msgid "Stale"
+msgstr ""
+
+#: admin/views/components.php:196
+#: includes/more-from-kits.php:80
+#: includes/more-from-kits.php:170
+#: includes/more-from-kits.php:183
+msgid "More from Kits"
+msgstr ""
+
+#: admin/views/components.php:202
+#: includes/modules/inbox/inbox.php:451
+#: includes/modules/inbox/inbox.php:575
+#: includes/modules/inbox/inbox.php:661
+msgid "Message"
+msgstr ""
+
+#. translators: 1: provider name, 2: number of mailboxes.
+#: admin/views/components.php:221
+#, php-format
+msgid "%1$s: %2$d mailbox"
+msgid_plural "%1$s: %2$d mailboxes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/components.php:227
+msgid "Sending paused"
+msgstr ""
+
+#: admin/views/components.php:246
+msgid "MailWeb tabs"
+msgstr ""
+
+#: admin/views/components.php:280
+msgid "Table (scrolls sideways)"
+msgstr ""
+
+#: admin/views/components.php:345
+msgid "Rows"
+msgstr ""
+
+#: admin/views/components.php:349
+msgid "Apply"
+msgstr ""
+
+#. translators: %d: number of filters in use.
+#: admin/views/components.php:353
+#, php-format
+msgid "%d filter active"
+msgid_plural "%d filters active"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: first row, 2: last row, 3: total rows.
+#: admin/views/components.php:358
+#, php-format
+msgid "Rows %1$s to %2$s of %3$s"
+msgstr ""
+
+#. translators: %s: mailbox, as "support@".
+#: includes/cron/dashboard-counts.php:212
+#, php-format
+msgid "%s not reachable"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:220
+msgid "No mailboxes yet: choose a provider in Settings"
+msgstr ""
+
+#. translators: %s: time of the last good answer.
+#: includes/cron/dashboard-counts.php:223
+#: includes/rest/rest.php:353
+#, php-format
+msgid "Shown from %s"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:227
+msgid "Unread mail"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:239
+#: includes/modules/inbox/inbox.php:50
 msgid "Website forms"
 msgstr ""
 
-#: includes/inbox.php:101
-#: includes/inbox.php:102
-#: includes/inbox.php:142
-#: includes/inbox.php:220
-#: includes/inbox.php:502
+#: includes/cron/dashboard-counts.php:242
+msgid "Unread entries"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:253
+msgid "Sent in 24 hours"
+msgstr ""
+
+#. translators: 1: emails sent, 2: the daily limit.
+#: includes/cron/dashboard-counts.php:255
+#, php-format
+msgid "%1$s of %2$s"
+msgstr ""
+
+#. translators: 1: emails notices may still send, 2: emails campaigns may still send.
+#: includes/cron/dashboard-counts.php:258
+msgid "No daily limit set"
+msgstr ""
+
+#. translators: 1: emails notices may still send, 2: emails campaigns may still send.
+#: includes/cron/dashboard-counts.php:258
+#, php-format
+msgid "Room left: notices %1$s · campaigns %2$s"
+msgstr ""
+
+#. translators: 1: replies, 2: notices, 3: sign-up confirmations, 4: campaign emails waiting.
+#: includes/cron/dashboard-counts.php:268
+#, php-format
+msgid "Replies %1$s · notices %2$s · confirmations %3$s · campaigns %4$s"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/cron/dashboard-counts.php:276
+#, php-format
+msgid "Oldest since %s"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:280
+msgid "Waiting to send"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:294
+msgid "Failed and held"
+msgstr ""
+
+#. translators: 1: emails to be tried again, 2: emails held after 4 tries.
+#: includes/cron/dashboard-counts.php:298
+#, php-format
+msgid "%1$s will be tried again · %2$s held"
+msgstr ""
+
+#. translators: 1: date and time, 2: the error, without addresses.
+#: includes/cron/dashboard-counts.php:300
+#, php-format
+msgid "Last error %1$s: %2$s"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:312
+#: includes/rest/rest.php:1002
+msgid "Paused"
+msgstr ""
+
+#. translators: 1: date and time, 2: the mail server's refusal.
+#: includes/cron/dashboard-counts.php:314
+#, php-format
+msgid "Since %1$s: %2$s"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:317
+msgid "Running"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:319
+msgid "Server default: no SMTP password set"
+msgstr ""
+
+#. translators: 1: sending mailbox, 2: SMTP server, 3: port.
+#: includes/cron/dashboard-counts.php:321
+#, php-format
+msgid "Through %1$s (%2$s:%3$s)"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:326
+#: includes/rest/rest.php:768
+msgid "Sending"
+msgstr ""
+
+#: includes/cron/dashboard-counts.php:336
+msgid "Replies sent this hour"
+msgstr ""
+
+#. translators: %d: replies the Inbox may send an hour.
+#: includes/cron/dashboard-counts.php:340
+#, php-format
+msgid "Of %d an hour, from the Inbox"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:38
+msgid "Emailed us"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:192
+msgid "Sent to"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:194
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:102
+#: includes/modules/inbox/inbox.php:165
+msgid "Sent"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:195
+#: includes/modules/inbox/inbox.php:578
+#: includes/modules/inbox/inbox.php:669
+msgid "Attachments"
+msgstr ""
+
+#. translators: %s: email subject
+#: includes/integrations/crm-sync.php:210
+#, php-format
+msgid "Email: %s"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:213
+msgid "(no text)"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:213
+msgid "Open in Mail"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:347
+msgid "To:"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:347
+msgid "From:"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:347
+msgid "Sent:"
+msgstr ""
+
+#: includes/integrations/crm-sync.php:347
+msgid "Sent by:"
+msgstr ""
+
+#. translators: %s: email subject
+#: includes/integrations/crm-sync.php:354
+#, php-format
+msgid "Reply sent: %s"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:24
+msgid "Email sending (MailWeb)"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:42
+msgid "Email sending is paused"
+msgstr ""
+
+#. translators: %s: server error
+#: includes/integrations/fluentsmtp.php:45
+#, php-format
+msgid "The mail server refused an email (%s). Outgoing mail is queued until resumed."
+msgstr ""
+
+#. translators: %s: server error
+#: includes/integrations/fluentsmtp.php:46
+msgid "Review Site sending"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:53
+msgid "Some queued emails are held"
+msgstr ""
+
+#. translators: %d: number of held emails
+#: includes/integrations/fluentsmtp.php:56
+#, php-format
+msgid "%d email is held after repeated send failures."
+msgid_plural "%d emails are held after repeated send failures."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of held emails
+#: includes/integrations/fluentsmtp.php:57
+#: includes/modules/sending/mail-cap.php:565
+msgid "Retry held emails"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:63
+msgid "Email sending is running"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:66
+msgid "MailWeb sending is active with no held messages."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:200
+#: includes/more-from-kits.php:139
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:410
+msgid "Please enter a valid recipient email address."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:484
+#: includes/integrations/fluentsmtp.php:485
+msgid "This is a MailWeb test email confirming your outgoing mail configuration is working."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:497
+msgid "Test email accepted by the mail server."
+msgstr ""
+
+#. translators: %s: the error.
+#: includes/integrations/fluentsmtp.php:497
+#, php-format
+msgid "Test email failed to send: %s"
+msgstr ""
+
+#. translators: %s: the error.
+#: includes/integrations/fluentsmtp.php:497
+#: includes/modules/sending/smtp.php:416
+msgid "unknown error"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:508
+msgid "Email Logs & Test"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:524
+#: includes/more-from-kits.php:158
+msgid "You are not allowed to access this page."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:532
+msgid "Put back in the queue. It will be sent on the next queue run."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:532
+msgid "Not resent: that message is no longer waiting to be retried."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:538
+msgid "The delivery log is off, so nothing new is recorded here."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:538
+msgid "Turn it on under Site sending → Delivery log, fallback and alerts"
+msgstr ""
+
+#. translators: %s: fallback status
+#: includes/integrations/fluentsmtp.php:542
+#, php-format
+msgid "Fallback SMTP: %s"
+msgstr ""
+
+#. translators: %s: fallback status
+#: includes/integrations/fluentsmtp.php:542
+msgid "not in use"
+msgstr ""
+
+#. translators: %s: fallback status
+#: includes/integrations/fluentsmtp.php:543
+msgid "Accepted means the mail server took the message; it does not say the message reached the inbox. The text of an email is never logged here."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:561
+msgid "Resend"
+msgstr ""
+
+#. translators: %s: the email's subject.
+#: includes/integrations/fluentsmtp.php:561
+#, php-format
+msgid "Resend: %s"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:579
+msgid "No log entries match"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:579
+msgid "Try another word or another status."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:580
+msgid "No email log entries recorded yet"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:580
+msgid "Each email the site sends will appear here."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:580
+msgid "The delivery log is off. Turn it on to record each email."
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:580
+msgid "Turn on the delivery log"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:584
+msgid "Time (UTC)"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:588
+msgid "Sent through"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:589
+#: includes/rest/rest.php:942
+msgid "Error"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:590
+msgid "Action"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:593
+msgid "Emails the site sent"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:596
+msgid "All"
+msgstr ""
+
+#: includes/integrations/fluentsmtp.php:602
+msgid "Search the log"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:112
+msgid "Enter the IMAP server name, for example imap.example.com."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:116
+msgid "The port is a number from 1 to 65535 (993 for TLS)."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:119
+msgid "Enter the mailbox as an email address."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:157
+#: includes/integrations/imap/imap-settings.php:309
+msgid "IMAP server"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:160
+msgid "mailbox"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:163
+msgid "mailbox password"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:168
+#: includes/integrations/imap/imap-settings.php:296
+msgid "Generic IMAP"
+msgstr ""
+
+#. translators: %s: the missing settings, comma separated.
+#: includes/integrations/imap/imap-settings.php:171
+#, php-format
+msgid "Not connected: Generic IMAP needs the %s. Set them in Mail → Settings → Mail provider."
+msgstr ""
+
+#. translators: %s: the missing settings, comma separated.
+#: includes/integrations/imap/imap-settings.php:171
+msgid "Generic IMAP is set up."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:178
+#: includes/integrations/imap/imap-settings.php:296
+#: includes/rest/rest.php:951
+msgid "Hostinger Mail API"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:180
+msgid "The Hostinger Mail API token is set."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:180
+msgid "Not connected: the Hostinger Mail API needs its token. Set it in Mail → Settings, or choose another provider in Mail → Settings → Mail provider."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:186
+msgid "None"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:187
+msgid "a provider"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:188
+msgid "Not connected: choose a provider (Hostinger Mail API or Generic IMAP) in Mail → Settings → Mail provider."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:223
+msgid "An administrator sets this up."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:283
+msgid "Check the fields and try again."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:291
+msgid "Where MailWeb reads and files your mail. Sending still uses Site sending."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:296
+#: includes/modules/sending/smtp.php:127
+msgid "Choose a provider"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:300
+#: includes/modules/sending/smtp.php:132
+msgid "Provider"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:300
+msgid "The Hostinger Mail API token is saved on the Settings screen. Generic IMAP works with any mailbox that has IMAP."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:302
+msgid "Choose to fill in the server and port"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:307
+msgid "IMAP preset"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:307
+msgid "Only fills in the server, port and security below. Nothing is saved until you press Save."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:310
+#: includes/modules/sending/smtp.php:138
+#: includes/modules/sending/smtp.php:174
+msgid "Port"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:311
+#: includes/modules/sending/smtp.php:139
+msgid "Mailbox (email address)"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:316
+msgid "TLS from the start (port 993)"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:316
+msgid "STARTTLS (port 143)"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:317
+msgid "Security"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:317
+msgid "The server's certificate is always checked."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:319
+#: includes/integrations/imap/imap-settings.php:324
+#: includes/modules/sending/smtp.php:140
+msgid "Mailbox password"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:319
+msgid "Set in wp-config or the server environment (MAILWEB_IMAP_PASSWORD)."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:322
+#: includes/modules/sending/mail-delivery.php:354
+#: includes/modules/sending/smtp.php:148
+msgid "Saved. Leave empty to keep it."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:323
+#: includes/modules/sending/mail-delivery.php:357
+msgid "Remove the saved password"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:324
+#: includes/modules/sending/smtp.php:140
+msgid "Stored encrypted and never shown again."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:327
+msgid "Sent copy"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:327
+msgid "Keep a copy of each message sent from the Inbox in the Sent folder"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:327
+msgid "Turn this off if your mail provider already saves sent messages by itself."
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:328
+#: includes/modules/sending/mail-delivery.php:361
+#: includes/modules/sending/smtp.php:158
+#: includes/settings/sending-mode.php:214
+msgid "Save"
+msgstr ""
+
+#: includes/integrations/imap/imap-settings.php:337
+#: includes/modules/sending/smtp.php:162
+msgid "Saving…"
+msgstr ""
+
+#: includes/modules/dns/dns-status.php:34
+msgid "More than one SPF record found; keep only one."
+msgstr ""
+
+#: includes/modules/dns/dns-status.php:40
+msgid "No SPF record detected yet (DNS propagation may take up to 24h)."
+msgstr ""
+
+#: includes/modules/dns/dns-status.php:46
+msgid "SPF record found but it does not include Hostinger mail."
+msgstr ""
+
+#: includes/modules/dns/dns-status.php:51
+msgid "SPF record includes Hostinger mail."
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:102
+#: includes/modules/inbox/inbox.php:166
+#: includes/modules/inbox/inbox.php:244
+#: includes/modules/inbox/inbox.php:536
 msgid "Archive"
 msgstr ""
 
-#: includes/inbox.php:101
-#: includes/inbox.php:102
-#: includes/inbox.php:143
-#: includes/inbox.php:226
-#: includes/inbox.php:508
-msgid "Spam"
-msgstr ""
-
-#: includes/inbox.php:101
-#: includes/inbox.php:102
-#: includes/inbox.php:144
-#: src/inbox.js:583
-msgid "Trash"
-msgstr ""
-
-#: includes/inbox.php:210
-#: includes/inbox.php:216
+#: includes/modules/inbox/inbox.php:234
+#: includes/modules/inbox/inbox.php:240
 msgid "Mark read"
 msgstr ""
 
-#: includes/inbox.php:211
-#: includes/inbox.php:217
-#: includes/inbox.php:510
-#: includes/inbox.php:645
+#: includes/modules/inbox/inbox.php:235
+#: includes/modules/inbox/inbox.php:241
+#: includes/modules/inbox/inbox.php:544
+#: includes/modules/inbox/inbox.php:699
 msgid "Mark unread"
 msgstr ""
 
-#: includes/inbox.php:212
-#: includes/inbox.php:229
-#: includes/inbox.php:523
-#: includes/inbox.php:646
+#: includes/modules/inbox/inbox.php:236
+#: includes/modules/inbox/inbox.php:253
+#: includes/modules/inbox/inbox.php:546
+#: includes/modules/inbox/inbox.php:699
 msgid "Move to Trash"
 msgstr ""
 
-#: includes/inbox.php:223
-#: includes/inbox.php:505
+#: includes/modules/inbox/inbox.php:247
+#: includes/modules/inbox/inbox.php:539
 msgid "Not spam"
 msgstr ""
 
-#: includes/inbox.php:223
-#: includes/inbox.php:505
+#: includes/modules/inbox/inbox.php:247
+#: includes/modules/inbox/inbox.php:539
 msgid "Move to Inbox"
 msgstr ""
 
-#: includes/inbox.php:434
+#: includes/modules/inbox/inbox.php:466
 msgid "Message sent. A copy is in Sent."
 msgstr ""
 
-#: includes/inbox.php:435
+#: includes/modules/inbox/inbox.php:467
 msgid "Message moved."
 msgstr ""
 
-#: includes/inbox.php:436
+#: includes/modules/inbox/inbox.php:468
 msgid "Moved to Trash."
 msgstr ""
 
-#: includes/inbox.php:437
-#: includes/mailweb-rest.php:715
+#: includes/modules/inbox/inbox.php:469
+#: includes/rest/rest.php:712
 msgid "Done."
 msgstr ""
 
-#: includes/inbox.php:438
-#: includes/mailweb-rest.php:715
+#: includes/modules/inbox/inbox.php:470
+#: includes/rest/rest.php:712
 msgid "That did not work: the mail server refused it. Nothing was changed."
 msgstr ""
 
 #. translators: %d: number of messages that may be sent per hour.
-#: includes/inbox.php:440
+#: includes/modules/inbox/inbox.php:472
 #, php-format
 msgid "Sending paused: %d messages were sent in the last hour. Try again later."
 msgstr ""
 
-#: includes/inbox.php:441
+#: includes/modules/inbox/inbox.php:473
 msgid "Add a recipient and a subject or message."
 msgstr ""
 
-#: includes/inbox.php:442
+#: includes/modules/inbox/inbox.php:474
 msgid "Attachments are limited to 10 MB in total."
 msgstr ""
 
-#: includes/inbox.php:461
-#: includes/inbox.php:623
+#: includes/modules/inbox/inbox.php:521
+#: includes/modules/inbox/inbox.php:522
+#: includes/modules/inbox/inbox.php:533
+#: includes/modules/inbox/inbox.php:691
+#: includes/modules/inbox/inbox.php:695
 msgid "Back to the list"
 msgstr ""
 
-#: includes/inbox.php:464
-#: includes/mailweb-rest.php:590
-msgid "This message could not be opened (moved or deleted in webmail?)."
+#: includes/modules/inbox/inbox.php:522
+msgid "This message could not be opened"
 msgstr ""
 
-#: includes/inbox.php:476
-#: includes/inbox.php:595
-#: includes/mailweb-rest.php:562
-#: includes/native-screens.php:129
-#: includes/overview.php:131
-#: src/inbox.js:329
-#: src/index.js:423
-msgid "From"
+#: includes/modules/inbox/inbox.php:522
+msgid "It may have been moved or deleted in webmail."
 msgstr ""
 
-#: includes/inbox.php:477
-#: includes/inbox.php:583
-#: includes/mailweb-fluentsmtp.php:548
-#: includes/mailweb-rest.php:562
-#: includes/native-screens.php:129
-#: src/inbox.js:335
-msgid "To"
-msgstr ""
-
-#: includes/inbox.php:479
-#: includes/inbox.php:586
-#: src/inbox.js:340
-msgid "Cc"
-msgstr ""
-
-#: includes/inbox.php:481
-#: includes/inbox.php:639
-#: includes/native-screens.php:129
-#: includes/overview.php:131
-#: src/inbox.js:319
-#: src/inbox.js:345
-#: src/index.js:425
-msgid "Date"
-msgstr ""
-
-#: includes/inbox.php:484
-#: src/inbox.js:355
-msgid "Pictures from the internet are hidden: they can tell the sender you opened the message."
-msgstr ""
-
-#: includes/inbox.php:484
-#: src/inbox.js:364
-msgid "Show pictures"
-msgstr ""
-
-#: includes/inbox.php:486
-#: includes/inbox.php:500
-#: src/inbox.js:370
-msgid "Message"
-msgstr ""
-
-#: includes/inbox.php:491
-#: includes/mailweb-rest.php:658
-msgid "attachment"
-msgstr ""
-
-#: includes/inbox.php:496
-#: includes/inbox.php:497
-#: includes/inbox.php:575
-#: includes/inbox.php:641
-#: includes/inbox.php:643
-#: src/inbox.js:251
+#: includes/modules/inbox/inbox.php:534
+#: includes/modules/inbox/inbox.php:639
+#: includes/modules/inbox/inbox.php:697
 msgid "Reply"
 msgstr ""
 
-#: includes/inbox.php:497
-#: includes/inbox.php:575
-#: src/inbox.js:259
+#: includes/modules/inbox/inbox.php:534
+#: includes/modules/inbox/inbox.php:639
 msgid "Reply all"
 msgstr ""
 
-#: includes/inbox.php:497
-#: includes/inbox.php:575
-#: src/inbox.js:267
+#: includes/modules/inbox/inbox.php:534
+#: includes/modules/inbox/inbox.php:639
 msgid "Forward"
 msgstr ""
 
+#: includes/modules/inbox/inbox.php:553
+msgid "Move to folder"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:557
+msgid "Move"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:566
+#: includes/modules/inbox/inbox.php:657
+msgid "Cc"
+msgstr ""
+
 #. translators: %s: mailbox address.
-#: includes/inbox.php:499
+#: includes/modules/inbox/inbox.php:570
 #, php-format
 msgid "Sent from %s."
 msgstr ""
 
-#: includes/inbox.php:516
-#: src/inbox.js:287
-msgid "Move to folder"
+#: includes/modules/inbox/inbox.php:573
+msgid "Pictures from the internet are hidden: they can tell the sender you opened the message."
 msgstr ""
 
-#: includes/inbox.php:520
-msgid "Move"
+#: includes/modules/inbox/inbox.php:573
+msgid "Show pictures"
 msgstr ""
 
-#: includes/inbox.php:564
+#: includes/modules/inbox/inbox.php:582
+#: includes/rest/rest.php:655
+msgid "attachment"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:585
+msgid "Download"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:628
 msgid "---------- Forwarded message ----------"
 msgstr ""
 
 #. translators: 1: date and time of the original message, 2: its sender.
-#: includes/inbox.php:566
+#: includes/modules/inbox/inbox.php:630
 #, php-format
 msgid "On %1$s, %2$s wrote:"
 msgstr ""
 
-#: includes/inbox.php:575
-#: includes/native-screens.php:87
-#: src/inbox.js:93
-msgid "New message"
-msgstr ""
-
-#: includes/inbox.php:583
-msgid "name@example.com, …"
-msgstr ""
-
-#: includes/inbox.php:585
-msgid "Add Cc / Bcc"
-msgstr ""
-
-#: includes/inbox.php:586
-msgid "Bcc"
-msgstr ""
-
-#: includes/inbox.php:587
-#: includes/mailweb-fluentsmtp.php:549
-#: includes/mailweb-rest.php:563
-#: includes/native-screens.php:129
-#: includes/overview.php:131
-#: src/index.js:424
-msgid "Subject"
-msgstr ""
-
-#: includes/inbox.php:592
-msgid "Added under your signature when sent:"
-msgstr ""
-
-#: includes/inbox.php:595
-#: includes/inbox.php:602
-msgid "Send"
-msgstr ""
-
-#: includes/inbox.php:601
+#: includes/modules/inbox/inbox.php:653
 msgid "Sent from a different mailbox than the one the message is in, the reply carries no thread link (most mail apps still group it by subject)."
 msgstr ""
 
-#: includes/inbox.php:602
-msgid "Discard"
+#: includes/modules/inbox/inbox.php:654
+msgid "name@example.com, …"
 msgstr ""
 
-#: includes/inbox.php:604
+#: includes/modules/inbox/inbox.php:654
+msgid "Separate several addresses with a comma."
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:656
+msgid "Add Cc / Bcc"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:657
+msgid "Bcc"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:665
+msgid "Added under your signature when sent:"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:669
+msgid "Files"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:669
 msgid "Up to 10 MB in total."
 msgstr ""
 
-#: includes/inbox.php:604
+#: includes/modules/inbox/inbox.php:669
 msgid "The forwarded message's attachments are included."
 msgstr ""
 
-#: includes/inbox.php:627
-msgid "Not found."
+#: includes/modules/inbox/inbox.php:670
+msgid "Send"
 msgstr ""
 
-#: includes/inbox.php:680
+#: includes/modules/inbox/inbox.php:670
+msgid "Discard"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:691
+msgid "Not found"
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:691
+msgid "This form message is no longer there."
+msgstr ""
+
+#: includes/modules/inbox/inbox.php:741
 msgid "New"
 msgstr ""
 
-#: includes/inbox.php:681
+#: includes/modules/inbox/inbox.php:742
 msgid "Read"
 msgstr ""
 
-#: includes/inbox.php:682
+#: includes/modules/inbox/inbox.php:743
 msgid "Replied"
 msgstr ""
 
-#: includes/inbox.php:683
+#: includes/modules/inbox/inbox.php:744
 msgid "Forwarded"
 msgstr ""
 
-#. translators: %s: plugin version.
-#: includes/kits-hub.php:34
-#, php-format
-msgid "Active, %s"
-msgstr ""
-
-#: includes/mail-cap.php:496
+#: includes/modules/sending/mail-cap.php:496
 msgid "Daily sending limit"
 msgstr ""
 
-#: includes/mail-cap.php:498
+#: includes/modules/sending/mail-cap.php:498
 msgid "The daily limit and queue are off (switch above), so emails are sent at once and this limit is not applied. Anything still waiting in the queue is sent by the 5-minute job."
 msgstr ""
 
-#: includes/mail-cap.php:502
-#: includes/mail-delivery.php:328
-#: includes/mailweb-rest.php:906
-#: includes/mailweb-rest.php:1064
-#: includes/mailweb-rest.php:1094
-#: includes/mailweb-rest.php:1122
-#: includes/native-screens.php:156
-#: includes/sending-mode.php:186
-#: includes/smtp.php:91
-msgid "Saved."
-msgstr ""
-
-#: includes/mail-cap.php:510
+#: includes/modules/sending/mail-cap.php:502
 msgid "Sending resumed."
 msgstr ""
 
-#: includes/mail-cap.php:518
+#: includes/modules/sending/mail-cap.php:503
 msgid "Held emails will be tried again."
 msgstr ""
 
-#: includes/mail-cap.php:526
+#: includes/modules/sending/mail-cap.php:504
 msgid "Held emails cleared."
 msgstr ""
 
 #. translators: %d: number of queued emails sent
-#: includes/mail-cap.php:538
+#: includes/modules/sending/mail-cap.php:514
 #, php-format
 msgid "Sent %d queued email."
 msgid_plural "Sent %d queued emails."
@@ -704,169 +1646,171 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: date and time of the refusal, 2: the mail server's error message
-#: includes/mail-cap.php:552
+#: includes/modules/sending/mail-cap.php:527
 #, php-format
 msgid "The mail server refused an email on %1$s: %2$s. Nothing is being sent and nothing is lost; emails wait in the queue. Resume only when the mailbox is working again."
 msgstr ""
 
-#: includes/mail-cap.php:559
-#: src/index.js:631
+#: includes/modules/sending/mail-cap.php:531
 msgid "Resume sending"
 msgstr ""
 
-#: includes/mail-cap.php:561
+#: includes/modules/sending/mail-cap.php:534
 msgid "Mail plans limit how many emails a mailbox may send in any 24 hours. The site keeps under the limit below; anything over it waits in the queue and is sent as the limit frees: replies typed in FluentCRM first, then notices, then sign-up confirmations, then newsletter campaigns."
 msgstr ""
 
-#: includes/mail-cap.php:564
+#: includes/modules/sending/mail-cap.php:536
 msgid "Sent in the last 24 hours"
 msgstr ""
 
 #. translators: 1: emails sent in the last 24 hours, 2: the daily limit
-#: includes/mail-cap.php:566
+#: includes/modules/sending/mail-cap.php:536
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/mail-cap.php:570
-msgid "Waiting: replies from FluentCRM"
+#. translators: 1: emails sent in the last 24 hours, 2: the daily limit
+#: includes/modules/sending/mail-cap.php:537
+msgid "Queued"
 msgstr ""
 
-#: includes/mail-cap.php:571
-msgid "Waiting: notices"
-msgstr ""
-
-#: includes/mail-cap.php:572
-msgid "Waiting: sign-up confirmations"
-msgstr ""
-
-#: includes/mail-cap.php:573
-msgid "Waiting: newsletter campaigns"
-msgstr ""
-
-#: includes/mail-cap.php:574
-msgid "Oldest waiting since (UTC)"
-msgstr ""
-
-#: includes/mail-cap.php:575
-msgid "Queued (waiting for the limit or a slot)"
-msgstr ""
-
-#: includes/mail-cap.php:576
+#: includes/modules/sending/mail-cap.php:538
 msgid "Failed, will be retried"
 msgstr ""
 
-#: includes/mail-cap.php:577
-#: src/index.js:584
+#: includes/modules/sending/mail-cap.php:539
 msgid "Held after 4 failed tries"
 msgstr ""
 
-#: includes/mail-cap.php:578
+#: includes/modules/sending/mail-cap.php:542
+msgid "Waiting: replies from FluentCRM"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:543
+msgid "Waiting: notices"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:544
+msgid "Waiting: sign-up confirmations"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:545
+msgid "Waiting: newsletter campaigns"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:546
+msgid "Oldest waiting since (UTC)"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:547
 msgid "Failed, no copy kept (cannot be retried)"
 msgstr ""
 
-#: includes/mail-cap.php:579
-#: src/index.js:570
+#: includes/modules/sending/mail-cap.php:548
 msgid "Sent today"
 msgstr ""
 
-#: includes/mail-cap.php:580
+#: includes/modules/sending/mail-cap.php:549
 msgid "Last error"
 msgstr ""
 
-#: includes/mail-cap.php:581
+#: includes/modules/sending/mail-cap.php:550
 msgid "All time: sent at once / queued / sent from the queue"
 msgstr ""
 
-#: includes/mail-cap.php:590
-#: includes/mailweb-rest.php:776
+#: includes/modules/sending/mail-cap.php:552
+msgid "Measure"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:552
+#: includes/modules/sending/smtp.php:198
+msgid "Value"
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:560
+#: includes/rest/rest.php:773
 msgid "Emails per 24 hours"
 msgstr ""
 
-#: includes/mail-cap.php:590
-#: includes/mailweb-rest.php:777
+#: includes/modules/sending/mail-cap.php:560
+#: includes/rest/rest.php:774
 msgid "Your mail plan's daily limit, less a margin (Hostinger Business Email free: 100, so 90)."
 msgstr ""
 
-#: includes/mail-cap.php:591
-#: includes/mailweb-rest.php:784
+#: includes/modules/sending/mail-cap.php:561
+#: includes/rest/rest.php:781
 msgid "Kept back from campaigns"
 msgstr ""
 
-#: includes/mail-cap.php:591
-#: includes/mailweb-rest.php:785
+#: includes/modules/sending/mail-cap.php:561
+#: includes/rest/rest.php:782
 msgid "Campaigns use at most the limit minus this, so notices and confirmations always have room."
 msgstr ""
 
-#: includes/mail-cap.php:592
+#: includes/modules/sending/mail-cap.php:563
 msgid "Save limit"
 msgstr ""
 
-#: includes/mail-cap.php:592
+#: includes/modules/sending/mail-cap.php:564
 msgid "Send queued emails now (within the limit)"
 msgstr ""
 
-#. translators: %d: number of held emails
-#: includes/mail-cap.php:592
-#: includes/mailweb-fluentsmtp.php:57
-#: src/index.js:537
-msgid "Retry held emails"
-msgstr ""
-
-#: includes/mail-cap.php:592
-#: src/index.js:551
+#: includes/modules/sending/mail-cap.php:566
 msgid "Clear held emails"
 msgstr ""
 
-#: includes/mail-cap.php:680
-#: src/index.js:252
+#: includes/modules/sending/mail-cap.php:566
+msgid "Clear the held emails? Their text is removed and they cannot be sent again."
+msgstr ""
+
+#: includes/modules/sending/mail-cap.php:655
 msgid "Email sending is paused."
 msgstr ""
 
 #. translators: %s: the mail server's error message
-#: includes/mail-cap.php:683
+#: includes/modules/sending/mail-cap.php:658
 #, php-format
 msgid "The mail server refused an email (%s). Emails are waiting in the queue, not lost."
 msgstr ""
 
 #. translators: %s: link to MailWeb → Settings → Site sending
-#: includes/mail-cap.php:688
+#: includes/modules/sending/mail-cap.php:663
 #, php-format
 msgid "%s to resume once the mailbox works."
 msgstr ""
 
-#: includes/mail-cap.php:689
+#: includes/modules/sending/mail-cap.php:664
 msgid "Open Plugins → MailWeb → Settings → Site sending"
 msgstr ""
 
-#: includes/mail-cap.php:690
+#: includes/modules/sending/mail-cap.php:665
 msgid "Dismiss for me"
 msgstr ""
 
-#: includes/mail-delivery.php:238
+#: includes/modules/sending/mail-delivery.php:238
 msgid "Accepted by the mail server"
 msgstr ""
 
-#: includes/mail-delivery.php:239
+#: includes/modules/sending/mail-delivery.php:239
 msgid "Failed"
 msgstr ""
 
-#: includes/mail-delivery.php:240
+#: includes/modules/sending/mail-delivery.php:240
 msgid "Accepted by the fallback SMTP (primary failed)"
 msgstr ""
 
-#: includes/mail-delivery.php:241
+#: includes/modules/sending/mail-delivery.php:241
 msgid "Held in the queue (limit or pause)"
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/mail-delivery.php:272
+#: includes/modules/sending/mail-delivery.php:272
 #, php-format
 msgid "[%s] MailWeb: an email could not be sent"
 msgstr ""
 
 #. translators: %d: number of failed sends.
-#: includes/mail-delivery.php:274
+#: includes/modules/sending/mail-delivery.php:274
 #, php-format
 msgid "%d email could not be sent since the last alert."
 msgid_plural "%d emails could not be sent since the last alert."
@@ -874,970 +1818,428 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: the error.
-#: includes/mail-delivery.php:276
+#: includes/modules/sending/mail-delivery.php:276
 #, php-format
 msgid "Last error: %s"
 msgstr ""
 
-#: includes/mail-delivery.php:277
+#: includes/modules/sending/mail-delivery.php:277
 msgid "The fallback SMTP connection is on and did not send it either."
 msgstr ""
 
-#: includes/mail-delivery.php:277
+#: includes/modules/sending/mail-delivery.php:277
 msgid "No fallback SMTP connection is on."
 msgstr ""
 
 #. translators: %s: URL of the Site sending screen.
-#: includes/mail-delivery.php:280
+#: includes/modules/sending/mail-delivery.php:280
 #, php-format
 msgid "Check Site sending: %s"
 msgstr ""
 
 #. translators: %d: hours.
-#: includes/mail-delivery.php:281
+#: includes/modules/sending/mail-delivery.php:281
 #, php-format
 msgid "At most one alert is sent every %d hour(s). This email lists no recipients and no message text."
 msgstr ""
 
-#: includes/mail-delivery.php:326
+#: includes/modules/sending/mail-delivery.php:326
 msgid "Delivery log, fallback and alerts"
 msgstr ""
 
-#: includes/mail-delivery.php:331
+#: includes/modules/sending/mail-delivery.php:331
 msgid "Another SMTP plugin is sending the site's email, so the fallback connection below is not used. The log and alerts still record what WordPress reports."
 msgstr ""
 
-#: includes/mail-delivery.php:333
+#: includes/modules/sending/mail-delivery.php:333
 msgid "All off on a new install. \"Accepted\" means the mail server took the message; it does not say it reached the inbox."
 msgstr ""
 
-#: includes/mail-delivery.php:338
-msgid "Delivery log"
-msgstr ""
-
-#: includes/mail-delivery.php:338
-msgid "Keep a log line for every email"
-msgstr ""
-
-#: includes/mail-delivery.php:338
+#: includes/modules/sending/mail-delivery.php:338
 msgid "Time, recipients, subject, what WordPress reported (accepted, failed, sent by the fallback, held in the queue) and the error. Never the text. The last 200 lines are kept, for the days set under \"Keep email text for\" (at least 1), and deleted with the plugin's data. Recipients are personal data."
 msgstr ""
 
-#: includes/mail-delivery.php:338
+#: includes/modules/sending/mail-delivery.php:339
+msgid "Delivery log"
+msgstr ""
+
+#: includes/modules/sending/mail-delivery.php:339
+msgid "Keep a log line for every email"
+msgstr ""
+
+#: includes/modules/sending/mail-delivery.php:339
 msgid "Open the log"
 msgstr ""
 
-#: includes/mail-delivery.php:340
+#: includes/modules/sending/mail-delivery.php:340
 msgid "Failure alerts"
 msgstr ""
 
-#: includes/mail-delivery.php:340
+#: includes/modules/sending/mail-delivery.php:340
 msgid "Email me when an email cannot be sent"
 msgstr ""
 
-#: includes/mail-delivery.php:340
+#: includes/modules/sending/mail-delivery.php:340
 msgid "At most one alert an hour, with the count and the last error (no recipient, no text). It goes out through the same mail system, so if all sending is down it can fail too; the fallback connection helps there."
 msgstr ""
 
-#: includes/mail-delivery.php:341
+#: includes/modules/sending/mail-delivery.php:341
 msgid "Send alerts to"
 msgstr ""
 
-#: includes/mail-delivery.php:341
+#: includes/modules/sending/mail-delivery.php:341
 msgid "Empty: the site's administration email address."
 msgstr ""
 
-#: includes/mail-delivery.php:344
+#: includes/modules/sending/mail-delivery.php:344
 msgid "On: used when the primary send fails."
 msgstr ""
 
-#: includes/mail-delivery.php:344
+#: includes/modules/sending/mail-delivery.php:344
 msgid "Switched on but not used: it needs a server, a mailbox and a password, and no other SMTP plugin active."
 msgstr ""
 
-#: includes/mail-delivery.php:346
+#: includes/modules/sending/mail-delivery.php:346
 msgid "Fallback SMTP"
 msgstr ""
 
-#: includes/mail-delivery.php:346
+#: includes/modules/sending/mail-delivery.php:346
 msgid "If the primary send fails, try this SMTP connection once"
 msgstr ""
 
-#: includes/mail-delivery.php:346
+#: includes/modules/sending/mail-delivery.php:346
 msgid "The message leaves from the fallback mailbox (your original From address becomes the Reply-To). Email, including recipients and text, goes to this server when it is used."
 msgstr ""
 
-#: includes/mail-delivery.php:348
+#: includes/modules/sending/mail-delivery.php:348
 msgid "Fallback SMTP server"
 msgstr ""
 
-#: includes/mail-delivery.php:349
+#: includes/modules/sending/mail-delivery.php:349
 msgid "Fallback port"
 msgstr ""
 
-#: includes/mail-delivery.php:350
+#: includes/modules/sending/mail-delivery.php:350
 msgid "Fallback mailbox (email address)"
 msgstr ""
 
-#: includes/mail-delivery.php:351
+#: includes/modules/sending/mail-delivery.php:351
 msgid "Fallback mailbox password"
 msgstr ""
 
-#: includes/mail-delivery.php:354
-#: includes/smtp.php:132
-msgid "Saved. Leave empty to keep it."
+#: includes/modules/sending/smtp.php:91
+msgid "Saved. Every email the site sends now uses these settings."
 msgstr ""
 
-#: includes/mail-delivery.php:357
-msgid "Remove the saved password"
-msgstr ""
-
-#: includes/mail-delivery.php:361
-#: includes/native-screens.php:188
-#: includes/sending-mode.php:214
-#: includes/smtp.php:138
-msgid "Save"
-msgstr ""
-
-#. translators: %s: mailbox, as "support@".
-#: includes/mailweb-dashboard.php:210
+#. translators: %s: the administration email address.
+#: includes/modules/sending/smtp.php:93
 #, php-format
-msgid "%s not reachable"
+msgid "Test email sent to %s. Check that inbox (and spam)."
 msgstr ""
 
-#: includes/mailweb-dashboard.php:218
-msgid "No mailboxes yet: add the Mail API token in Settings"
-msgstr ""
-
-#. translators: %s: time of the last good answer.
-#: includes/mailweb-dashboard.php:221
-#: includes/mailweb-rest.php:356
-#: includes/overview.php:172
+#. translators: %s: the error the mail server gave.
+#: includes/modules/sending/smtp.php:95
 #, php-format
-msgid "Shown from %s"
+msgid "The test email could not be sent: %s"
 msgstr ""
 
-#: includes/mailweb-dashboard.php:225
-msgid "Unread mail"
+#: includes/modules/sending/smtp.php:96
+msgid "Saved, but no test email was sent: there is no mailbox password yet. Enter it, then press \"Save and send a test email\"."
 msgstr ""
 
-#: includes/mailweb-dashboard.php:240
-msgid "Unread entries"
+#: includes/modules/sending/smtp.php:104
+msgid "Nothing was saved. Fix the fields marked below and try again."
 msgstr ""
 
-#: includes/mailweb-dashboard.php:251
-msgid "Sent in 24 hours"
-msgstr ""
-
-#. translators: 1: emails sent, 2: the daily limit.
-#: includes/mailweb-dashboard.php:253
-#, php-format
-msgid "%1$s of %2$s"
-msgstr ""
-
-#. translators: 1: emails notices may still send, 2: emails campaigns may still send.
-#: includes/mailweb-dashboard.php:256
-msgid "No daily limit set"
-msgstr ""
-
-#. translators: 1: emails notices may still send, 2: emails campaigns may still send.
-#: includes/mailweb-dashboard.php:256
-#, php-format
-msgid "Room left: notices %1$s · campaigns %2$s"
-msgstr ""
-
-#. translators: 1: replies, 2: notices, 3: sign-up confirmations, 4: campaign emails waiting.
-#: includes/mailweb-dashboard.php:266
-#, php-format
-msgid "Replies %1$s · notices %2$s · confirmations %3$s · campaigns %4$s"
-msgstr ""
-
-#. translators: %s: date and time.
-#: includes/mailweb-dashboard.php:274
-#, php-format
-msgid "Oldest since %s"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:278
-msgid "Waiting to send"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:292
-msgid "Failed and held"
-msgstr ""
-
-#. translators: 1: emails to be tried again, 2: emails held after 4 tries.
-#: includes/mailweb-dashboard.php:296
-#, php-format
-msgid "%1$s will be tried again · %2$s held"
-msgstr ""
-
-#. translators: 1: date and time, 2: the error, without addresses.
-#: includes/mailweb-dashboard.php:298
-#, php-format
-msgid "Last error %1$s: %2$s"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:310
-#: includes/mailweb-rest.php:981
-msgid "Paused"
-msgstr ""
-
-#. translators: 1: date and time, 2: the mail server's refusal.
-#: includes/mailweb-dashboard.php:312
-#, php-format
-msgid "Since %1$s: %2$s"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:315
-#: src/index.js:649
-msgid "Running"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:317
-msgid "Server default: no SMTP password set"
-msgstr ""
-
-#. translators: 1: sending mailbox, 2: SMTP server, 3: port.
-#: includes/mailweb-dashboard.php:319
-#, php-format
-msgid "Through %1$s (%2$s:%3$s)"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:324
-#: includes/mailweb-rest.php:771
-#: src/index.js:641
-msgid "Sending"
-msgstr ""
-
-#: includes/mailweb-dashboard.php:334
-msgid "Replies sent this hour"
-msgstr ""
-
-#. translators: %d: replies the Inbox may send an hour.
-#: includes/mailweb-dashboard.php:338
-#, php-format
-msgid "Of %d an hour, from the Inbox"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:24
-msgid "Email sending (MailWeb)"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:42
-msgid "Email sending is paused"
-msgstr ""
-
-#. translators: %s: server error
-#: includes/mailweb-fluentsmtp.php:45
-#, php-format
-msgid "The mail server refused an email (%s). Outgoing mail is queued until resumed."
-msgstr ""
-
-#. translators: %s: server error
-#: includes/mailweb-fluentsmtp.php:46
-msgid "Review Site sending"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:53
-msgid "Some queued emails are held"
-msgstr ""
-
-#. translators: %d: number of held emails
-#: includes/mailweb-fluentsmtp.php:56
-#, php-format
-msgid "%d email is held after repeated send failures."
-msgid_plural "%d emails are held after repeated send failures."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/mailweb-fluentsmtp.php:63
-msgid "Email sending is running"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:66
-msgid "MailWeb sending is active with no held messages."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:200
-#: includes/more-from-kits.php:179
-msgid "You are not allowed to do that."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:410
-msgid "Please enter a valid recipient email address."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:484
-#: includes/mailweb-fluentsmtp.php:485
-msgid "This is a MailWeb test email confirming your outgoing mail configuration is working."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:497
-msgid "Test email accepted by the mail server."
-msgstr ""
-
-#. translators: %s: the error.
-#: includes/mailweb-fluentsmtp.php:497
-#, php-format
-msgid "Test email failed to send: %s"
-msgstr ""
-
-#. translators: %s: the error.
-#: includes/mailweb-fluentsmtp.php:497
-#: includes/smtp.php:383
-msgid "unknown error"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:508
-msgid "Email Logs & Test"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:509
-msgid "Email Logs"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:523
-#: includes/more-from-kits.php:88
-msgid "You are not allowed to access this page."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:528
-msgid "MailWeb: Email Logs"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:533
-msgid "Put back in the queue. It will be sent on the next queue run."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:533
-msgid "Not resent: that message is no longer waiting to be retried."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:539
-msgid "The delivery log is off, so nothing new is recorded here."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:539
-msgid "Turn it on under Site sending → Delivery log, fallback and alerts"
-msgstr ""
-
-#. translators: %s: fallback status
-#: includes/mailweb-fluentsmtp.php:544
-#, php-format
-msgid "Fallback SMTP: %s"
-msgstr ""
-
-#. translators: %s: fallback status
-#: includes/mailweb-fluentsmtp.php:544
-msgid "not in use"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:545
-msgid "Accepted means the mail server took the message; it does not say the message reached the inbox. The text of an email is never logged here."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:547
-msgid "Time (UTC)"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:550
-#: includes/native-screens.php:129
-#: includes/overview.php:198
-msgid "Status"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:551
-msgid "Sent through"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:552
-#: includes/mailweb-rest.php:921
-#: src/index.js:596
-msgid "Error"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:553
-msgid "Action"
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:556
-msgid "No email log entries recorded yet."
-msgstr ""
-
-#: includes/mailweb-fluentsmtp.php:556
-msgid "Turn on the delivery log"
-msgstr ""
-
-#. translators: %s: the email's subject.
-#: includes/mailweb-fluentsmtp.php:573
-#, php-format
-msgid "Resend: %s"
-msgstr ""
-
-#. translators: %s: the email's subject.
-#: includes/mailweb-fluentsmtp.php:573
-msgid "Resend"
-msgstr ""
-
-#: includes/mailweb-rest.php:63
-msgid "Sending resumed. Waiting emails go out on the next run, within the limit."
-msgstr ""
-
-#: includes/mailweb-rest.php:73
-msgid "Held emails will be tried again on the next run, within the limit."
-msgstr ""
-
-#. translators: %d: number of held emails cleared.
-#: includes/mailweb-rest.php:84
-#, php-format
-msgid "%d held email cleared."
-msgid_plural "%d held emails cleared."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/mailweb-rest.php:241
-msgid "No such mailbox."
-msgstr ""
-
-#: includes/mailweb-rest.php:353
-#: includes/overview.php:169
-msgid "Not reachable"
-msgstr ""
-
-#: includes/mailweb-rest.php:358
-#: includes/overview.php:174
-msgid "Empty"
-msgstr ""
-
-#: includes/mailweb-rest.php:360
-#: includes/overview.php:176
-msgid "OK"
-msgstr ""
-
-#: includes/mailweb-rest.php:381
-msgid "Replies"
-msgstr ""
-
-#: includes/mailweb-rest.php:381
-msgid "Notices"
-msgstr ""
-
-#: includes/mailweb-rest.php:381
-msgid "Sign-up confirmations"
-msgstr ""
-
-#: includes/mailweb-rest.php:381
-msgid "Campaigns"
-msgstr ""
-
-#. translators: 1: sent at once, 2: queued, 3: sent from the queue, 4: refused by the mail server.
-#: includes/mailweb-rest.php:417
-#, php-format
-msgid "All time: %1$s sent at once, %2$s queued, %3$s sent from the queue, %4$s refused."
-msgstr ""
-
-#. translators: %d: emails per 24 hours kept back from campaigns.
-#: includes/mailweb-rest.php:426
-#, php-format
-msgid "Replies go first, then notices, sign-up confirmations and campaigns. Campaigns leave %d of the daily limit for the others."
-msgstr ""
-
-#: includes/mailweb-rest.php:427
-msgid "FluentCRM sends at most one email a second, and waits while the campaign share is used up."
-msgstr ""
-
-#: includes/mailweb-rest.php:499
-msgid "(unknown)"
-msgstr ""
-
-#: includes/mailweb-rest.php:530
-#: includes/native-screens.php:102
-msgid "All mailboxes"
-msgstr ""
-
-#: includes/mailweb-rest.php:563
-msgid "About"
-msgstr ""
-
-#: includes/mailweb-rest.php:709
-msgid "That action is not offered in this folder."
-msgstr ""
-
-#: includes/mailweb-rest.php:728
-msgid "Messages from this folder cannot be moved."
-msgstr ""
-
-#: includes/mailweb-rest.php:734
-msgid "Moved."
-msgstr ""
-
-#: includes/mailweb-rest.php:734
-msgid "That did not work: the folder is not in that mailbox, or the mail server refused it. Nothing else was changed."
-msgstr ""
-
-#: includes/mailweb-rest.php:791
-msgid "Order: replies typed in FluentCRM, then notices, then sign-up confirmations, then campaigns. An email may set its own with the header X-Mailweb-Priority: 0 to 3."
-msgstr ""
-
-#: includes/mailweb-rest.php:809
-msgid "Mailboxes and aliases"
-msgstr ""
-
-#: includes/mailweb-rest.php:830
-msgid "Profiles"
-msgstr ""
-
-#: includes/mailweb-rest.php:852
-msgid "This section has no reset."
-msgstr ""
-
-#: includes/mailweb-rest.php:859
-msgid "Defaults restored."
-msgstr ""
-
-#: includes/mailweb-rest.php:859
-#: includes/mailweb-rest.php:906
-#: includes/mailweb-rest.php:1064
-#: includes/mailweb-rest.php:1094
-#: includes/mailweb-rest.php:1122
-msgid "Nothing changed, so nothing was saved."
-msgstr ""
-
-#: includes/mailweb-rest.php:919
-#: includes/mailweb-rest.php:948
-#: includes/mailweb-rest.php:983
-msgid "Not set up"
-msgstr ""
-
-#. translators: %d: number of mailboxes.
-#: includes/mailweb-rest.php:924
-#, php-format
-msgid "Connected: %d mailbox"
-msgid_plural "Connected: %d mailboxes"
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/mailweb-rest.php:930
-msgid "Hostinger Mail API"
-msgstr ""
-
-#: includes/mailweb-rest.php:933
-msgid "Reads and files your mail. Its scope decides which mailboxes MailWeb can see."
-msgstr ""
-
-#: includes/mailweb-rest.php:937
-#: includes/native-screens.php:166
-msgid "Mail API token"
-msgstr ""
-
-#: includes/mailweb-rest.php:939
-msgid "hPanel → Emails → Agentic mail → API. Or set MAILWEB_API_TOKEN in wp-config."
-msgstr ""
-
-#. translators: %s: date and time of the last delivery.
-#: includes/mailweb-rest.php:951
-#, php-format
-msgid "Last mail in %s"
-msgstr ""
-
-#: includes/mailweb-rest.php:953
-msgid "Set up"
-msgstr ""
-
-#. translators: %s: mailbox address.
-#: includes/mailweb-rest.php:959
-#, php-format
-msgid "Incoming mail: %s"
-msgstr ""
-
-#: includes/mailweb-rest.php:962
-msgid "Hostinger tells the site when mail arrives, so the counts stay fresh."
-msgstr ""
-
-#: includes/mailweb-rest.php:966
-msgid "Webhook secret"
-msgstr ""
-
-#. translators: %s: wp-config constant name.
-#: includes/mailweb-rest.php:969
-#, php-format
-msgid "Shown once when the webhook is made on this mailbox. Or set %s in wp-config."
-msgstr ""
-
-#: includes/mailweb-rest.php:972
-#: src/index.js:337
-msgid "Webhook address"
-msgstr ""
-
-#: includes/mailweb-rest.php:973
-msgid "Where in hPanel"
-msgstr ""
-
-#: includes/mailweb-rest.php:973
-msgid "Emails → this mailbox → Agentic mail → Webhooks, event \"message.received\""
-msgstr ""
-
+#. translators: %s: the sending mailbox address.
 #. translators: %s: sending mailbox address.
-#: includes/mailweb-rest.php:986
+#: includes/modules/sending/smtp.php:115
+#: includes/rest/rest.php:1007
 #, php-format
 msgid "Sending through %s"
 msgstr ""
 
-#: includes/mailweb-rest.php:994
-msgid "Until a password is set, the site sends the server's default way."
+#. translators: %s: the sending mailbox address.
+#: includes/modules/sending/smtp.php:115
+msgid "Not set up, using the server default"
 msgstr ""
 
-#: includes/mailweb-rest.php:994
-msgid "Every email the site sends goes from this mailbox."
+#: includes/modules/sending/smtp.php:119
+msgid "SMTP mailbox"
 msgstr ""
 
-#: includes/mailweb-rest.php:1008
-msgid "Not active"
+#: includes/modules/sending/smtp.php:120
+msgid "Every email the site sends (form notices, confirmations, newsletters) goes from this mailbox."
 msgstr ""
 
-#: includes/mailweb-rest.php:1010
-msgid "Off"
+#: includes/modules/sending/smtp.php:132
+msgid "Fills in the SMTP server and port below. Then check the mailbox and password and press Save."
 msgstr ""
 
-#. translators: %d: number of mailboxes.
-#: includes/mailweb-rest.php:1013
+#: includes/modules/sending/smtp.php:137
+msgid "SMTP server"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:137
+msgid "Filled in by the provider above. Empty uses the default."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:138
+msgid "465 for TLS from the start, 587 for STARTTLS."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:139
+msgid "Every email the site sends leaves from this address, and this is the login."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:141
+msgid "Sender name"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:141
+msgid "The name recipients see next to the address."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:145
+msgid "Set in wp-config or the server environment."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:158
+msgid "Save and send a test email"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:162
+msgid "Sending the test email…"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:166
+msgid "DNS records"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:166
+msgid "The SPF and DKIM records to add depend on the provider chosen above. Your provider shows them in its own dashboard; add them where the domain's DNS is managed."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:174
+msgid "Protocol"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:174
+msgid "Hostname"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:174
+msgid "TLS/SSL"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:174
+msgid "Status / Recommendation"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:185
+msgid "Hostinger Mail Server Connectivity (IMAP, SMTP, POP3)"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:185
+msgid "Standard protocol endpoints and ports for incoming and outgoing mailbox synchronization."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:198
+msgid "Record Type"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:198
+msgid "Host / Name"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:198
+msgid "Notes"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:208
+msgid "DNS & Deliverability Records (DKIM, SPF)"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:208
+msgid "Add these DNS records to your domain DNS provider to ensure maximum inbox delivery and prevent spoofing."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:222
+msgid "Incoming server (IMAP)"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:226
+msgid "Recommended for syncing messages, folders, and read states."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:229
+msgid "Outgoing server (SMTP)"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:233
+msgid "Recommended outgoing relay for transaction notices and campaigns."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:236
+msgid "Incoming server (POP3)"
+msgstr ""
+
+#: includes/modules/sending/smtp.php:240
+msgid "Not recommended (downloads emails to single device without folder sync)."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:259
+msgid "Cryptographic DKIM signature verifying emails originate from authorized Hostinger mail servers."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:266
+msgid "SPF policy designating Hostinger as an authorized sender for this domain."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:282
+#: includes/modules/sending/smtp.php:317
+msgid "DNS check not available on this server."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:289
+msgid "Record not detected yet (DNS propagation may take up to 24h)."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:297
+msgid "DKIM signature verified and active in DNS."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:303
+msgid "DKIM TXT record found but public key differs."
+msgstr ""
+
+#: includes/modules/sending/smtp.php:361
+msgid "MailWeb email setup:"
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/modules/sending/smtp.php:410
 #, php-format
-msgid "On: %d mailbox"
-msgid_plural "On: %d mailboxes"
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/mailweb-rest.php:1021
-msgid "Notes each incoming email, and each reply sent from the Inbox, on the person's contact."
+msgid "Test email from %s"
 msgstr ""
 
-#: includes/mailweb-rest.php:1051
-msgid "This is set in wp-config.php: change it there."
-msgstr ""
-
-#: includes/mailweb-ui.php:160
-#: includes/native-screens.php:153
-#: includes/overview.php:228
-msgid "MailWeb settings"
-msgstr ""
-
-#: includes/mailweb-ui.php:177
-msgid "MailWeb needs Kits Core (active, with its build) to show this screen."
+#. translators: %s: the sending mailbox address.
+#: includes/modules/sending/smtp.php:412
+#, php-format
+msgid "This test email was sent through %s. Mail is working."
 msgstr ""
 
 #: includes/more-from-kits.php:22
-msgid "The shared admin, brand and settings layer the other plugins plug into."
-msgstr ""
-
-#: includes/more-from-kits.php:23
 msgid "A searchable directory of places and listings, with claims and review."
 msgstr ""
 
-#: includes/more-from-kits.php:24
+#: includes/more-from-kits.php:23
 msgid "SEO on top of Rank Math: sitemaps, redirects, FAQ, internal links and checks."
 msgstr ""
 
-#: includes/more-from-kits.php:25
+#: includes/more-from-kits.php:24
 msgid "Search and visitor insights from Google, in one place."
 msgstr ""
 
-#: includes/more-from-kits.php:26
+#: includes/more-from-kits.php:25
 msgid "Finds, checks and queues news and sources for review before anything is published."
 msgstr ""
 
-#: includes/more-from-kits.php:27
+#: includes/more-from-kits.php:26
 msgid "Mailboxes, sending and a team inbox inside WordPress."
 msgstr ""
 
-#: includes/more-from-kits.php:28
+#: includes/more-from-kits.php:27
 msgid "A content and team calendar with reminders and a weekly digest."
 msgstr ""
 
-#: includes/more-from-kits.php:67
-#: includes/more-from-kits.php:104
-msgid "More from Kits"
-msgstr ""
-
-#: includes/more-from-kits.php:91
+#: includes/more-from-kits.php:93
 msgid "Active on this site"
 msgstr ""
 
-#: includes/more-from-kits.php:92
+#: includes/more-from-kits.php:94
 msgid "Installed, not active"
 msgstr ""
 
-#: includes/more-from-kits.php:93
+#: includes/more-from-kits.php:95
 msgid "Not installed"
 msgstr ""
 
-#: includes/more-from-kits.php:97
-msgid "Installed. It is not active yet: press Activate."
-msgstr ""
-
-#: includes/more-from-kits.php:98
+#: includes/more-from-kits.php:101
 msgid "Activated."
 msgstr ""
 
-#: includes/more-from-kits.php:99
+#: includes/more-from-kits.php:101
 msgid "That did not work. Nothing was changed."
 msgstr ""
 
-#: includes/more-from-kits.php:120
-msgid "The other Kits plugins. Each works on its own, and they work better together."
+#: includes/more-from-kits.php:105
+msgid "Other Kits plugins"
 msgstr ""
 
-#: includes/more-from-kits.php:122
-msgid "This copy of the plugin does not install other plugins. Use the links to find them."
+#: includes/more-from-kits.php:106
+msgid "Each works on its own, and they work better together."
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:133
+#: includes/more-from-kits.php:116
+msgid "Open"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:116
 #, php-format
-msgid "Install %s"
+msgid "Open %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:133
-msgid "Install"
+#: includes/more-from-kits.php:122
+msgid "Activate"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:139
+#: includes/more-from-kits.php:122
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
 #. translators: %s: plugin name.
-#: includes/more-from-kits.php:139
-msgid "Activate"
+#: includes/more-from-kits.php:126
+msgid "Get it"
 msgstr ""
 
-#: includes/more-from-kits.php:141
-msgid "Learn more"
+#. translators: %s: plugin name.
+#: includes/more-from-kits.php:126
+#, php-format
+msgid "Get %s"
 msgstr ""
 
-#: includes/more-from-kits.php:145
-msgid "Install downloads the plugin from its public release on GitHub and checks its checksum first. Nothing is downloaded until you press the button."
-msgstr ""
-
-#: includes/more-from-kits.php:176
+#: includes/more-from-kits.php:136
 msgid "This action needs a form post."
 msgstr ""
 
-#: includes/more-from-kits.php:184
-msgid "That is not one of the Kits plugins."
-msgstr ""
-
-#: includes/more-from-kits.php:206
-msgid "The list of releases could not be reached."
-msgstr ""
-
-#: includes/more-from-kits.php:213
-msgid "There is no stable release of that plugin yet."
-msgstr ""
-
-#: includes/more-from-kits.php:216
-msgid "The release is not one this plugin trusts."
-msgstr ""
-
-#: includes/more-from-kits.php:228
-msgid "This copy does not install plugins."
-msgstr ""
-
-#: includes/more-from-kits.php:231
-msgid "It is already installed."
-msgstr ""
-
-#: includes/more-from-kits.php:242
-msgid "The download failed."
-msgstr ""
-
-#: includes/more-from-kits.php:246
-msgid "The download did not match its checksum, so it was not installed."
-msgstr ""
-
-#: includes/more-from-kits.php:252
-msgid "WordPress could not install it."
-msgstr ""
-
-#: includes/more-from-kits.php:263
-msgid "It is not installed, or it is already active."
-msgstr ""
-
-#: includes/native-screens.php:33
-#: includes/overview.php:248
-msgid "MailWeb screens"
-msgstr ""
-
-#: includes/native-screens.php:39
-msgid "Kits Core is not active, so this is the plain version of the screen. Everything on it works; Kits Core adds the richer layout, bulk actions in the Inbox and the Profiles editor."
-msgstr ""
-
-#. translators: %s: name of the other SMTP plugin.
-#: includes/native-screens.php:53
-#, php-format
-msgid "%s sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
-msgstr ""
-
-#: includes/native-screens.php:54
-msgid "Another plugin sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
-msgstr ""
-
-#: includes/native-screens.php:76
-msgid "MailWeb inbox"
-msgstr ""
-
-#: includes/native-screens.php:79
-msgid "No mailbox yet. An administrator saves the Mail API token in MailWeb → Settings."
-msgstr ""
-
-#: includes/native-screens.php:106
-msgid "Search messages"
-msgstr ""
-
-#: includes/native-screens.php:106
-msgid "Search"
-msgstr ""
-
-#: includes/native-screens.php:110
-msgid "The Mail API could not be reached (token missing, not scoped to this mailbox, or the service is down)."
-msgstr ""
-
-#: includes/native-screens.php:121
-#: includes/overview.php:141
-#: includes/overview.php:183
-#: src/inbox.js:689
-#: src/index.js:432
-msgid "(unread)"
-msgstr ""
-
-#: includes/native-screens.php:131
-msgid "No messages here."
-msgstr ""
-
-#: includes/native-screens.php:168
-msgid "Set in wp-config.php or the server environment (MAILWEB_API_TOKEN)."
-msgstr ""
-
-#: includes/native-screens.php:170
-msgid "Saved (leave empty to keep it)"
-msgstr ""
-
-#: includes/native-screens.php:171
-msgid "Create it in hPanel for the domain's mailboxes. It is stored encrypted and never shown again."
-msgstr ""
-
-#: includes/native-screens.php:175
-msgid "Send from these mailboxes"
-msgstr ""
-
-#: includes/native-screens.php:181
-#: src/index.js:913
-msgid "Default From"
-msgstr ""
-
-#: includes/native-screens.php:181
-msgid "First mailbox that may send"
-msgstr ""
-
-#: includes/native-screens.php:187
-#: src/index.js:927
-msgid "Aliases"
-msgstr ""
-
-#: includes/native-screens.php:187
-msgid "One per line: alias@example.com = mailbox@example.com. A copy of hPanel; aliases cannot be sent from."
-msgstr ""
-
-#: includes/native-screens.php:189
-msgid "Sending (SMTP, the From address, the daily limit, what is logged and for how long) is on its own screen:"
-msgstr ""
-
-#: includes/native-screens.php:189
-#: includes/smtp.php:97
-msgid "Site sending"
-msgstr ""
-
-#: includes/overview.php:108
-#: includes/overview.php:203
-msgid "Open Mail"
-msgstr ""
-
-#. translators: %d: number of unread messages.
-#: includes/overview.php:114
-#, php-format
-msgid "%d unread"
-msgid_plural "%d unread"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: comma-separated list of the mailbox's alias addresses.
-#: includes/overview.php:116
-#, php-format
-msgid "(also %s)"
-msgstr ""
-
-#. translators: %s: time of the last good answer.
-#: includes/overview.php:119
-#, php-format
-msgid "(the Mail API is not answering; shown from %s)"
-msgstr ""
-
-#: includes/overview.php:121
-msgid "not available"
-msgstr ""
-
-#: includes/overview.php:123
-msgid "The Mail API could not be reached for this mailbox (token missing or not scoped to it)."
-msgstr ""
-
-#: includes/overview.php:128
-msgid "No messages in the Inbox."
-msgstr ""
-
-#: includes/overview.php:133
-msgid "Webmail"
-msgstr ""
-
-#: includes/overview.php:197
-msgid "Unread"
-msgstr ""
-
-#: includes/overview.php:227
-msgid "MailWeb overview"
-msgstr ""
-
-#: includes/overview.php:237
-msgid "Mail"
-msgstr ""
-
-#: includes/plugin-info.php:55
+#: includes/plugin-info.php:88
 msgid "Getting Started"
 msgstr ""
 
-#: includes/plugin-info.php:56
+#: includes/plugin-info.php:89
 msgid "Documentation"
 msgstr ""
 
-#: includes/plugin-info.php:118
+#: includes/plugin-info.php:189
 msgid "Works with"
 msgstr ""
 
-#: includes/plugin-info.php:122
+#: includes/plugin-info.php:193
 msgid "None of these is required to activate the plugin."
 msgstr ""
 
-#: includes/plugin-info.php:171
+#: includes/plugin-info.php:242
 msgid "Tell us how MailWeb works for you, or what is missing, on the plugin page."
 msgstr ""
 
-#: includes/plugin-info.php:171
+#: includes/plugin-info.php:242
 msgid "Open the MailWeb page"
-msgstr ""
-
-#: includes/providers.php:187
-msgid "MailWeb: the generic IMAP backend is selected but not yet implemented; no mail will load. Remove the mailweb_provider override to use the default."
 msgstr ""
 
 #: includes/registry-updates.php:150
@@ -1848,835 +2250,310 @@ msgstr ""
 msgid "The update was not installed: the downloaded file does not match the published checksum."
 msgstr ""
 
-#: includes/sending-mode.php:184
+#: includes/rest/rest.php:60
+msgid "Sending resumed. Waiting emails go out on the next run, within the limit."
+msgstr ""
+
+#: includes/rest/rest.php:70
+msgid "Held emails will be tried again on the next run, within the limit."
+msgstr ""
+
+#. translators: %d: number of held emails cleared.
+#: includes/rest/rest.php:81
+#, php-format
+msgid "%d held email cleared."
+msgid_plural "%d held emails cleared."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rest/rest.php:238
+msgid "No such mailbox."
+msgstr ""
+
+#: includes/rest/rest.php:350
+msgid "Not reachable"
+msgstr ""
+
+#: includes/rest/rest.php:355
+msgid "Empty"
+msgstr ""
+
+#: includes/rest/rest.php:378
+msgid "Replies"
+msgstr ""
+
+#: includes/rest/rest.php:378
+msgid "Notices"
+msgstr ""
+
+#: includes/rest/rest.php:378
+msgid "Sign-up confirmations"
+msgstr ""
+
+#: includes/rest/rest.php:378
+msgid "Campaigns"
+msgstr ""
+
+#. translators: 1: sent at once, 2: queued, 3: sent from the queue, 4: refused by the mail server.
+#: includes/rest/rest.php:414
+#, php-format
+msgid "All time: %1$s sent at once, %2$s queued, %3$s sent from the queue, %4$s refused."
+msgstr ""
+
+#. translators: %d: emails per 24 hours kept back from campaigns.
+#: includes/rest/rest.php:423
+#, php-format
+msgid "Replies go first, then notices, sign-up confirmations and campaigns. Campaigns leave %d of the daily limit for the others."
+msgstr ""
+
+#: includes/rest/rest.php:424
+msgid "FluentCRM sends at most one email a second, and waits while the campaign share is used up."
+msgstr ""
+
+#: includes/rest/rest.php:496
+msgid "(unknown)"
+msgstr ""
+
+#: includes/rest/rest.php:560
+msgid "About"
+msgstr ""
+
+#: includes/rest/rest.php:587
+msgid "This message could not be opened (moved or deleted in webmail?)."
+msgstr ""
+
+#: includes/rest/rest.php:706
+msgid "That action is not offered in this folder."
+msgstr ""
+
+#: includes/rest/rest.php:725
+msgid "Messages from this folder cannot be moved."
+msgstr ""
+
+#: includes/rest/rest.php:731
+msgid "Moved."
+msgstr ""
+
+#: includes/rest/rest.php:731
+msgid "That did not work: the folder is not in that mailbox, or the mail server refused it. Nothing else was changed."
+msgstr ""
+
+#: includes/rest/rest.php:788
+msgid "Order: replies typed in FluentCRM, then notices, then sign-up confirmations, then campaigns. An email may set its own with the header X-Mailweb-Priority: 0 to 3."
+msgstr ""
+
+#: includes/rest/rest.php:806
+msgid "Mailboxes and aliases"
+msgstr ""
+
+#: includes/rest/rest.php:827
+msgid "Profiles"
+msgstr ""
+
+#: includes/rest/rest.php:849
+msgid "This section has no reset."
+msgstr ""
+
+#: includes/rest/rest.php:856
+msgid "Defaults restored."
+msgstr ""
+
+#: includes/rest/rest.php:856
+#: includes/rest/rest.php:903
+#: includes/rest/rest.php:1085
+#: includes/rest/rest.php:1115
+#: includes/rest/rest.php:1143
+msgid "Nothing changed, so nothing was saved."
+msgstr ""
+
+#. translators: %s: the address of the Mail provider screen.
+#: includes/rest/rest.php:922
+#, php-format
+msgid "Where MailWeb reads your mail. Change it at %s"
+msgstr ""
+
+#: includes/rest/rest.php:940
+#: includes/rest/rest.php:969
+#: includes/rest/rest.php:1004
+msgid "Not set up"
+msgstr ""
+
+#. translators: %d: number of mailboxes.
+#: includes/rest/rest.php:945
+#, php-format
+msgid "Connected: %d mailbox"
+msgid_plural "Connected: %d mailboxes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rest/rest.php:954
+msgid "Reads and files your mail. Its scope decides which mailboxes MailWeb can see."
+msgstr ""
+
+#: includes/rest/rest.php:960
+msgid "hPanel → Emails → Agentic mail → API. Or set MAILWEB_API_TOKEN in wp-config."
+msgstr ""
+
+#. translators: %s: date and time of the last delivery.
+#: includes/rest/rest.php:972
+#, php-format
+msgid "Last mail in %s"
+msgstr ""
+
+#: includes/rest/rest.php:974
+msgid "Set up"
+msgstr ""
+
+#. translators: %s: mailbox address.
+#: includes/rest/rest.php:980
+#, php-format
+msgid "Incoming mail: %s"
+msgstr ""
+
+#: includes/rest/rest.php:983
+msgid "Hostinger tells the site when mail arrives, so the counts stay fresh."
+msgstr ""
+
+#: includes/rest/rest.php:987
+msgid "Webhook secret"
+msgstr ""
+
+#. translators: %s: wp-config constant name.
+#: includes/rest/rest.php:990
+#, php-format
+msgid "Shown once when the webhook is made on this mailbox. Or set %s in wp-config."
+msgstr ""
+
+#: includes/rest/rest.php:993
+msgid "Webhook address"
+msgstr ""
+
+#: includes/rest/rest.php:994
+msgid "Where in hPanel"
+msgstr ""
+
+#: includes/rest/rest.php:994
+msgid "Emails → this mailbox → Agentic mail → Webhooks, event \"message.received\""
+msgstr ""
+
+#: includes/rest/rest.php:1015
+msgid "Until a password is set, the site sends the server's default way."
+msgstr ""
+
+#: includes/rest/rest.php:1015
+msgid "Every email the site sends goes from this mailbox."
+msgstr ""
+
+#: includes/rest/rest.php:1029
+msgid "Not active"
+msgstr ""
+
+#: includes/rest/rest.php:1031
+msgid "Off"
+msgstr ""
+
+#. translators: %d: number of mailboxes.
+#: includes/rest/rest.php:1034
+#, php-format
+msgid "On: %d mailbox"
+msgid_plural "On: %d mailboxes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/rest/rest.php:1042
+msgid "Notes each incoming email, and each reply sent from the Inbox, on the person's contact."
+msgstr ""
+
+#: includes/rest/rest.php:1072
+msgid "This is set in wp-config.php: change it there."
+msgstr ""
+
+#: includes/rest/standalone-fallback.php:22
+msgid "Sign in to use this."
+msgstr ""
+
+#: includes/rest/standalone-fallback.php:33
+msgid "The page has expired. Reload it and try again."
+msgstr ""
+
+#: includes/rest/standalone-fallback.php:37
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/settings/sending-mode.php:184
 msgid "How MailWeb handles the site's email"
 msgstr ""
 
 #. translators: %s: name of the other SMTP plugin.
-#: includes/sending-mode.php:193
+#: includes/settings/sending-mode.php:193
 #, php-format
 msgid "%s is active, so MailWeb is not changing the From address, not sending through its own SMTP settings and not limiting or queuing email. The switches below apply again when it is deactivated."
 msgstr ""
 
-#: includes/sending-mode.php:194
+#: includes/settings/sending-mode.php:194
 msgid "Another plugin is sending the site's email (filter mailweb_defer_to_external_smtp), so the switches below are not applied."
 msgstr ""
 
-#: includes/sending-mode.php:199
+#: includes/settings/sending-mode.php:199
 msgid "These switches decide how much of the site's email MailWeb takes over. A new install has them all off."
 msgstr ""
 
-#: includes/sending-mode.php:204
+#: includes/settings/sending-mode.php:204
 msgid "Force the From address"
 msgstr ""
 
-#: includes/sending-mode.php:204
+#: includes/settings/sending-mode.php:204
 msgid "Every email leaves as the mailbox and sender name above. Off: WordPress and other plugins choose the From address (with a saved mailbox password, mail is still sent through that mailbox)."
 msgstr ""
 
-#: includes/sending-mode.php:205
+#: includes/settings/sending-mode.php:205
 msgid "Daily sending limit and queue"
 msgstr ""
 
-#: includes/sending-mode.php:205
+#: includes/settings/sending-mode.php:205
 msgid "Keep under the limit below; anything over waits in a queue table (with its text) until it can be sent, and a refusal by the mail server pauses sending. Off: emails are sent at once."
 msgstr ""
 
-#: includes/sending-mode.php:206
+#: includes/settings/sending-mode.php:206
 msgid "Keep the text of sent emails"
 msgstr ""
 
-#: includes/sending-mode.php:206
+#: includes/settings/sending-mode.php:206
 msgid "Off: the queue table keeps metadata only (time, priority, status); recipients and subject are logged only by the separate Delivery log switch below. On: the recipients, subject and text of sent emails stay in the queue table for the days below, then are cleared. Password reset links are among them."
 msgstr ""
 
-#: includes/sending-mode.php:207
+#: includes/settings/sending-mode.php:207
 msgid "Delete MailWeb's data when the plugin is deleted"
 msgstr ""
 
-#: includes/sending-mode.php:207
+#: includes/settings/sending-mode.php:207
 msgid "A backup file is written to wp-content/uploads/wugweb-backups first. Mailbox contents are never touched."
 msgstr ""
 
-#: includes/sending-mode.php:213
+#: includes/settings/sending-mode.php:211
+msgid "On"
+msgstr ""
+
+#: includes/settings/sending-mode.php:213
 msgid "Keep email text for (days)"
 msgstr ""
 
-#: includes/sending-mode.php:213
+#: includes/settings/sending-mode.php:213
 msgid "Applies to kept text of sent emails and to held emails that were never sent: after this many days their text is deleted, daily. The log rows themselves go after 30 days or this many, whichever is longer."
 msgstr ""
 
-#: includes/settings-tab.php:27
-msgid "Mail settings"
+#: includes/settings/settings-save.php:97
+msgid "The mailbox must be an email address, for example name@yourdomain.com."
 msgstr ""
 
-#: includes/settings-tab.php:27
-msgid "All settings"
+#: includes/settings/settings-save.php:100
+msgid "The SMTP server is a name such as smtp.example.com, with no spaces, http:// or port."
 msgstr ""
 
-#. translators: %s: the administration email address.
-#: includes/smtp.php:93
-#, php-format
-msgid "Test email sent to %s. Check that inbox (and spam)."
+#: includes/settings/settings-save.php:103
+msgid "The port is a number from 1 to 65535 (465 or 587 for most providers)."
 msgstr ""
 
-#. translators: %s: the error the mail server gave.
-#: includes/smtp.php:95
-#, php-format
-msgid "The test email could not be sent: %s"
-msgstr ""
-
-#. translators: %s: the sending mailbox address.
-#: includes/smtp.php:102
-msgid "not set up, using the server default"
-msgstr ""
-
-#. translators: %s: the sending mailbox address.
-#: includes/smtp.php:102
-#, php-format
-msgid "sending through %s"
-msgstr ""
-
-#. translators: %s: sending status.
-#: includes/smtp.php:104
-msgid "Every email the site sends (form notices, confirmations, newsletters) goes from this mailbox."
-msgstr ""
-
-#. translators: %s: sending status.
-#: includes/smtp.php:104
-#, php-format
-msgid "Status: %s"
-msgstr ""
-
-#: includes/smtp.php:110
-msgid "Provider"
-msgstr ""
-
-#: includes/smtp.php:110
-msgid "Choose to fill in the server and port"
-msgstr ""
-
-#: includes/smtp.php:115
-msgid "Fills in the SMTP server and port for you. Check the mailbox and password, then Save."
-msgstr ""
-
-#: includes/smtp.php:120
-#: src/index.js:1124
-msgid "Mailbox (email address)"
-msgstr ""
-
-#: includes/smtp.php:121
-#: src/index.js:1153
-msgid "Mailbox password"
-msgstr ""
-
-#: includes/smtp.php:122
-#: src/index.js:1125
-msgid "Sender name"
-msgstr ""
-
-#: includes/smtp.php:123
-#: src/index.js:1126
-msgid "SMTP server"
-msgstr ""
-
-#: includes/smtp.php:124
-#: includes/smtp.php:153
-#: src/index.js:1127
-msgid "Port"
-msgstr ""
-
-#: includes/smtp.php:129
-msgid "Set in wp-config or the server environment."
-msgstr ""
-
-#: includes/smtp.php:134
-msgid "name@yourdomain.com"
-msgstr ""
-
-#: includes/smtp.php:138
-msgid "Save and send a test email"
-msgstr ""
-
-#: includes/smtp.php:142
-msgid "DNS records"
-msgstr ""
-
-#: includes/smtp.php:142
-msgid "The SPF and DKIM records to add depend on the provider chosen above. Your provider shows them in its own dashboard; add them where the domain's DNS is managed."
-msgstr ""
-
-#: includes/smtp.php:150
-msgid "Hostinger Mail Server Connectivity (IMAP, SMTP, POP3)"
-msgstr ""
-
-#: includes/smtp.php:151
-msgid "Standard protocol endpoints and ports for incoming and outgoing mailbox synchronization."
-msgstr ""
-
-#: includes/smtp.php:153
-msgid "Protocol"
-msgstr ""
-
-#: includes/smtp.php:153
-msgid "Hostname"
-msgstr ""
-
-#: includes/smtp.php:153
-msgid "TLS/SSL"
-msgstr ""
-
-#: includes/smtp.php:153
-msgid "Status / Recommendation"
-msgstr ""
-
-#: includes/smtp.php:179
-msgid "DNS & Deliverability Records (DKIM, SPF)"
-msgstr ""
-
-#: includes/smtp.php:180
-msgid "Add these DNS records to your domain DNS provider to ensure maximum inbox delivery and prevent spoofing."
-msgstr ""
-
-#: includes/smtp.php:182
-msgid "Record Type"
-msgstr ""
-
-#: includes/smtp.php:182
-msgid "Host / Name"
-msgstr ""
-
-#: includes/smtp.php:182
-#: src/index.js:1095
-msgid "Value"
-msgstr ""
-
-#: includes/smtp.php:182
-msgid "Notes"
-msgstr ""
-
-#: includes/smtp.php:205
-msgid "Incoming server (IMAP)"
-msgstr ""
-
-#: includes/smtp.php:209
-msgid "Recommended for syncing messages, folders, and read states."
-msgstr ""
-
-#: includes/smtp.php:212
-msgid "Outgoing server (SMTP)"
-msgstr ""
-
-#: includes/smtp.php:216
-msgid "Recommended outgoing relay for transaction notices and campaigns."
-msgstr ""
-
-#: includes/smtp.php:219
-msgid "Incoming server (POP3)"
-msgstr ""
-
-#: includes/smtp.php:223
-msgid "Not recommended (downloads emails to single device without folder sync)."
-msgstr ""
-
-#: includes/smtp.php:242
-msgid "Cryptographic DKIM signature verifying emails originate from authorized Hostinger mail servers."
-msgstr ""
-
-#: includes/smtp.php:249
-msgid "SPF policy designating Hostinger as an authorized sender for this domain."
-msgstr ""
-
-#: includes/smtp.php:265
-#: includes/smtp.php:300
-msgid "DNS check not available on this server."
-msgstr ""
-
-#: includes/smtp.php:272
-msgid "Record not detected yet (DNS propagation may take up to 24h)."
-msgstr ""
-
-#: includes/smtp.php:280
-msgid "DKIM signature verified and active in DNS."
-msgstr ""
-
-#: includes/smtp.php:286
-msgid "DKIM TXT record found but public key differs."
-msgstr ""
-
-#: includes/smtp.php:344
-msgid "MailWeb email setup:"
-msgstr ""
-
-#. translators: %s: site name.
-#: includes/smtp.php:377
-#, php-format
-msgid "Test email from %s"
-msgstr ""
-
-#. translators: %s: the sending mailbox address.
-#: includes/smtp.php:379
-#, php-format
-msgid "This test email was sent through %s. Mail is working."
-msgstr ""
-
-#: includes/standalone-fallback.php:26
-msgid "Sign in to use this."
-msgstr ""
-
-#: includes/standalone-fallback.php:37
-msgid "The page has expired. Reload it and try again."
-msgstr ""
-
-#: includes/standalone-fallback.php:41
-msgid "You are not allowed to do this."
-msgstr ""
-
-#: mailweb.php:63
+#: mailweb.php:53
 msgid "Every 5 minutes"
-msgstr ""
-
-#: src/inbox.js:87
-msgid "Folders"
-msgstr ""
-
-#: src/inbox.js:132
-msgid "unread"
-msgstr ""
-
-#. translators: %s: the webmail provider's name, e.g. Hostinger.
-#: src/inbox.js:144
-#, js-format
-msgid "In step with %s webmail: what you read, move or send here shows there too."
-msgstr ""
-
-#: src/inbox.js:150
-msgid "In step with your webmail: what you read, move or send here shows there too."
-msgstr ""
-
-#: src/inbox.js:202
-msgid "← Back to the list"
-msgstr ""
-
-#: src/inbox.js:210
-msgid "Opening the message…"
-msgstr ""
-
-#: src/inbox.js:230
-msgid "Choose a message to read it."
-msgstr ""
-
-#: src/inbox.js:244
-msgid "Message actions"
-msgstr ""
-
-#: src/inbox.js:298
-msgid "Move to folder…"
-msgstr ""
-
-#. translators: %d: number of attachments.
-#: src/inbox.js:380
-#, js-format
-msgid "%d attachment"
-msgid_plural "%d attachments"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/inbox.js:564
-msgid "No messages yet."
-msgstr ""
-
-#: src/inbox.js:566
-msgid "The mailbox could not be read just now. Try again in a minute."
-msgstr ""
-
-#: src/inbox.js:571
-msgid "Nothing matches your search."
-msgstr ""
-
-#: src/inbox.js:588
-msgid "Loading messages…"
-msgstr ""
-
-#: src/inbox.js:600
-msgid "Connect a mailbox"
-msgstr ""
-
-#: src/inbox.js:608
-msgid "If a mailbox is already connected, new mail appears here when it arrives. Otherwise, an administrator saves the Mail API token in MailWeb → Settings."
-msgstr ""
-
-#: src/inbox.js:620
-msgid "Messages"
-msgstr ""
-
-#. translators: %s: message subject.
-#: src/inbox.js:639
-#, js-format
-msgid "Select “%s”"
-msgstr ""
-
-#: src/inbox.js:672
-msgid "Has attachments"
-msgstr ""
-
-#. translators: 1: action, 2: message subject.
-#: src/inbox.js:706
-#, js-format
-msgid "%1$s: “%2$s”"
-msgstr ""
-
-#: src/inbox.js:728
-msgid "Message list"
-msgstr ""
-
-#: src/inbox.js:743
-#: src/inbox.js:749
-msgid "Search mail"
-msgstr ""
-
-#: src/inbox.js:765
-msgid "Select all on this page"
-msgstr ""
-
-#. translators: %d: number of messages.
-#: src/inbox.js:786
-#, js-format
-msgid "%d message"
-msgid_plural "%d messages"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/inbox.js:801
-msgid "Refresh"
-msgstr ""
-
-#: src/inbox.js:816
-msgid "Pages"
-msgstr ""
-
-#: src/inbox.js:825
-msgid "Newer"
-msgstr ""
-
-#. translators: 1: page number, 2: number of pages.
-#: src/inbox.js:830
-#, js-format
-msgid "Page %1$d of %2$d"
-msgstr ""
-
-#: src/inbox.js:842
-msgid "Older"
-msgstr ""
-
-#: src/inbox.js:849
-msgid "Open message"
-msgstr ""
-
-#: src/index.js:161
-msgid "A count is running in the background. The numbers change when it is done (about a minute)."
-msgstr ""
-
-#: src/index.js:178
-msgid "Loading the counts…"
-msgstr ""
-
-#. translators: 1: change (+3 or -2), 2: number of days.
-#: src/index.js:194
-#, js-format
-msgid "%1$s in %2$d days"
-msgstr ""
-
-#. translators: %s: date and time.
-#: src/index.js:202
-#, js-format
-msgid "Counted %s."
-msgstr ""
-
-#: src/index.js:205
-msgid "Counting for the first time…"
-msgstr ""
-
-#. translators: %d: number of days.
-#: src/index.js:211
-#, js-format
-msgid "No count from %d days ago yet, so no change is shown."
-msgstr ""
-
-#: src/index.js:223
-msgid "Compare with"
-msgstr ""
-
-#. translators: %d: number of days.
-#: src/index.js:229
-#, js-format
-msgid "Last %d days"
-msgstr ""
-
-#: src/index.js:239
-msgid "Count now"
-msgstr ""
-
-#. translators: 1: date and time, 2: the mail server's refusal.
-#: src/index.js:256
-#, js-format
-msgid "The mail server refused an email on %1$s (%2$s). Emails wait in the queue, not lost."
-msgstr ""
-
-#: src/index.js:267
-msgid "Needs attention"
-msgstr ""
-
-#: src/index.js:277
-msgid "MailWeb at a glance"
-msgstr ""
-
-#: src/index.js:309
-#: src/index.js:317
-msgid "Features"
-msgstr ""
-
-#: src/index.js:310
-msgid "Each feature, what it does, where it is set up and its state on this site."
-msgstr ""
-
-#: src/index.js:323
-#: src/index.js:330
-msgid "Help"
-msgstr ""
-
-#: src/index.js:324
-msgid "What MailWeb reads and where it is set up."
-msgstr ""
-
-#: src/index.js:332
-#: src/index.js:568
-#: src/index.js:638
-#: src/index.js:1094
-msgid "What"
-msgstr ""
-
-#: src/index.js:333
-msgid "Where"
-msgstr ""
-
-#: src/index.js:341
-msgid "Note all Inbox and Archive mail in FluentCRM (WP-CLI on the server)"
-msgstr ""
-
-#: src/index.js:348
-msgid "Read in step with"
-msgstr ""
-
-#: src/index.js:355
-msgid "Hostinger webmail"
-msgstr ""
-
-#. translators: %s: date, time and mailbox of the last webhook delivery.
-#: src/index.js:374
-#, js-format
-msgid "Last mail in: %s."
-msgstr ""
-
-#: src/index.js:377
-msgid "No mail has come in through the webhook yet."
-msgstr ""
-
-#: src/index.js:385
-msgid "No mailboxes yet. An administrator adds the Mail API token in Settings."
-msgstr ""
-
-#. translators: %s: alias addresses.
-#: src/index.js:399
-#, js-format
-msgid "Also %s."
-msgstr ""
-
-#. translators: %s: number of unread emails.
-#: src/index.js:407
-#, js-format
-msgid "%s unread."
-msgstr ""
-
-#. translators: %s: OK, Empty, Not reachable or "Shown from 4:12 pm".
-#: src/index.js:412
-#, js-format
-msgid "Status: %s."
-msgstr ""
-
-#: src/index.js:445
-msgid "Open in Inbox"
-msgstr ""
-
-#: src/index.js:453
-msgid "Open webmail"
-msgstr ""
-
-#: src/index.js:468
-msgid "Queue"
-msgstr ""
-
-#: src/index.js:469
-msgid "Emails over the daily limit wait here and go out as the limit frees, every 5 minutes."
-msgstr ""
-
-#: src/index.js:475
-msgid "Waiting by kind"
-msgstr ""
-
-#: src/index.js:477
-msgid "Waiting"
-msgstr ""
-
-#: src/index.js:478
-#: src/index.js:568
-msgid "Emails"
-msgstr ""
-
-#: src/index.js:483
-msgid "Oldest waiting since"
-msgstr ""
-
-#: src/index.js:487
-msgid "Room left today for notices"
-msgstr ""
-
-#: src/index.js:489
-#: src/index.js:495
-msgid "No limit"
-msgstr ""
-
-#: src/index.js:493
-msgid "Room left today for campaigns"
-msgstr ""
-
-#: src/index.js:502
-msgid "To send the queue now, use the current Site sending screen."
-msgstr ""
-
-#: src/index.js:507
-#: src/index.js:1175
-msgid "Open Site sending"
-msgstr ""
-
-#: src/index.js:520
-#: src/index.js:567
-msgid "Sent and failed"
-msgstr ""
-
-#: src/index.js:530
-msgid "Put the held emails back in line? They are sent on the next runs, within the daily limit."
-msgstr ""
-
-#: src/index.js:544
-msgid "Clear the held emails? They are not sent. The log keeps a line for each for 30 days."
-msgstr ""
-
-#. translators: %d: number of days.
-#: src/index.js:560
-#, js-format
-msgid "Emails sent per day, last %d days"
-msgstr ""
-
-#: src/index.js:564
-msgid "emails"
-msgstr ""
-
-#: src/index.js:572
-msgid "Failed, will be tried again"
-msgstr ""
-
-#. translators: %s: date and time.
-#: src/index.js:578
-#, js-format
-msgid "next try %s"
-msgstr ""
-
-#: src/index.js:591
-msgid "Held emails"
-msgstr ""
-
-#: src/index.js:593
-msgid "Queued"
-msgstr ""
-
-#: src/index.js:594
-msgid "Kind"
-msgstr ""
-
-#: src/index.js:595
-msgid "Tries"
-msgstr ""
-
-#: src/index.js:608
-msgid "set"
-msgstr ""
-
-#: src/index.js:609
-msgid "not set"
-msgstr ""
-
-#: src/index.js:610
-msgid "set in wp-config.php"
-msgstr ""
-
-#: src/index.js:615
-#: src/index.js:637
-msgid "Sending status"
-msgstr ""
-
-#: src/index.js:624
-msgid "Resume sending? Only do this once the mailbox works again: waiting emails then go out within the daily limit."
-msgstr ""
-
-#: src/index.js:638
-msgid "Now"
-msgstr ""
-
-#. translators: 1: date and time, 2: the mail server's refusal.
-#: src/index.js:645
-#, js-format
-msgid "Paused since %1$s: %2$s"
-msgstr ""
-
-#: src/index.js:651
-msgid "Site mailbox"
-msgstr ""
-
-#: src/index.js:653
-msgid "Server"
-msgstr ""
-
-#: src/index.js:657
-msgid "Password"
-msgstr ""
-
-#: src/index.js:660
-msgid "Order"
-msgstr ""
-
-#: src/index.js:661
-msgid "FluentCRM"
-msgstr ""
-
-#: src/index.js:672
-msgid "Set. Leave empty to keep it."
-msgstr ""
-
-#: src/index.js:673
-msgid "Not set."
-msgstr ""
-
-#: src/index.js:674
-msgid "Set in wp-config.php: change it there."
-msgstr ""
-
-#: src/index.js:723
-msgid "Save changes"
-msgstr ""
-
-#: src/index.js:727
-msgid "Reset this section"
-msgstr ""
-
-#: src/index.js:728
-msgid "Reset this section to its defaults?"
-msgstr ""
-
-#: src/index.js:820
-msgid "Delete this plugin's data when it is deleted"
-msgstr ""
-
-#: src/index.js:857
-msgid "The mailboxes come from the Mail API token. Replies and new messages go only from mailboxes ticked “Send from it”."
-msgstr ""
-
-#: src/index.js:876
-msgid "No mailboxes yet: add the Mail API token under Connected services."
-msgstr ""
-
-#. translators: %s: alias addresses.
-#: src/index.js:890
-#, js-format
-msgid "Aliases: %s"
-msgstr ""
-
-#: src/index.js:897
-msgid "Send from it"
-msgstr ""
-
-#. translators: %s: mailbox address.
-#: src/index.js:921
-#, js-format
-msgid "Replies go from %s."
-msgstr ""
-
-#: src/index.js:928
-msgid "One a line: alias = mailbox (as in hPanel → Emails → Email Alias). The Mail API does not list aliases, so keep this in step with hPanel."
-msgstr ""
-
-#: src/index.js:981
-msgid "Each address’s display name, signature and picture, as set in Hostinger webmail. Site emails sent from that address use the name and end with the signature (FluentCRM emails excepted)."
-msgstr ""
-
-#: src/index.js:997
-msgid "No addresses yet: add the Mail API token under Connected services."
-msgstr ""
-
-#: src/index.js:1006
-msgid "Display name"
-msgstr ""
-
-#: src/index.js:1019
-msgid "Signature (HTML)"
-msgstr ""
-
-#: src/index.js:1020
-msgid "Links, bold and line breaks are kept; scripts are taken out when it is saved."
-msgstr ""
-
-#: src/index.js:1038
-msgid "Picture"
-msgstr ""
-
-#: src/index.js:1039
-msgid "A picture from the media library, shown beside the address on the Mail page."
-msgstr ""
-
-#: src/index.js:1170
-msgid "A test email is sent from the current Site sending screen."
-msgstr ""
-
-#: src/index.js:1202
-msgid "Note emails on FluentCRM contacts"
-msgstr ""
-
-#: src/index.js:1203
-msgid "New contacts are made as “transactional”: never added to a list or sent marketing."
-msgstr ""
-
-#: src/index.js:1211
-msgid "Tag"
-msgstr ""
-
-#: src/index.js:1212
-msgid "Added to people who email you (empty = no tag)."
-msgstr ""
-
-#: src/index.js:1287
-#: src/index.js:1293
-#: src/index.js:1378
-msgid "Connected services"
-msgstr ""
-
-#: src/index.js:1288
-msgid "What MailWeb works with. Keys and passwords are never shown again once saved."
-msgstr ""
-
-#: src/index.js:1372
-msgid "Loading the settings…"
-msgstr ""
-
-#: src/index.js:1390
-msgid "Settings groups"
 msgstr ""

@@ -42,17 +42,17 @@ define( 'PLANWEB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PLANWEB_URL', plugin_dir_url( __FILE__ ) );
 
 require_once PLANWEB_DIR . 'includes/planweb-icons.php'; // PlanWeb's own icon set and brand marks (generated).
-require_once PLANWEB_DIR . 'includes/planweb-components.php'; // the screen components: header, labels, buttons, pills, states, fields, brand chips
-require_once PLANWEB_DIR . 'includes/planweb-logos.php'; // channel logos from the Media Library
-require_once PLANWEB_DIR . 'includes/model.php';
-require_once PLANWEB_DIR . 'includes/ui-model.php';
-require_once PLANWEB_DIR . 'includes/switch.php';
-require_once PLANWEB_DIR . 'includes/store.php';
-require_once PLANWEB_DIR . 'includes/import.php';
-require_once PLANWEB_DIR . 'includes/admin-table.php';
-require_once PLANWEB_DIR . 'includes/admin.php';
-require_once PLANWEB_DIR . 'includes/screens.php'; // Dashboard, Entries and Settings
-require_once PLANWEB_DIR . 'includes/help-tab.php';
+require_once PLANWEB_DIR . 'admin/views/components.php'; // the screen components: header, labels, buttons, pills, states, fields, brand chips
+require_once PLANWEB_DIR . 'admin/settings-ui/logos.php'; // channel logos from the Media Library
+require_once PLANWEB_DIR . 'includes/models/model.php';
+require_once PLANWEB_DIR . 'includes/models/ui-model.php';
+require_once PLANWEB_DIR . 'includes/core/switch.php';
+require_once PLANWEB_DIR . 'includes/core/store.php';
+require_once PLANWEB_DIR . 'includes/modules/import/import.php';
+require_once PLANWEB_DIR . 'admin/tables/admin-table.php';
+require_once PLANWEB_DIR . 'admin/menu.php';
+require_once PLANWEB_DIR . 'admin/pages/screens.php'; // Dashboard, Entries and Settings
+require_once PLANWEB_DIR . 'admin/help-tab.php';
 if ( file_exists( PLANWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once PLANWEB_DIR . 'includes/plugin-info.php';
 }
@@ -60,19 +60,19 @@ if ( file_exists( PLANWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct b
 if ( file_exists( PLANWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once PLANWEB_DIR . 'includes/registry-updates.php';
 }
-require_once PLANWEB_DIR . 'includes/planweb-cards.php'; // the dashboard cards, PlanWeb's own.
-require_once PLANWEB_DIR . 'includes/dashboard.php';
-require_once PLANWEB_DIR . 'includes/planweb-dashboard.php';
-require_once PLANWEB_DIR . 'includes/planweb-rest.php';
-require_once PLANWEB_DIR . 'includes/jobs-model.php';
-require_once PLANWEB_DIR . 'includes/jobs.php';
-require_once PLANWEB_DIR . 'includes/site-schedule.php';
-require_once PLANWEB_DIR . 'includes/feed-model.php';
-require_once PLANWEB_DIR . 'includes/feed.php';
-// includes/calendar-views.php is written but not wired (no caller, no script; its author/category/tag fields exist on no entry): not loaded. The Timeline and date-range filter are in model.php and admin.php.
-require_once PLANWEB_DIR . 'includes/planweb-ui.php';
+require_once PLANWEB_DIR . 'admin/dashboard/widget-cards.php'; // the dashboard cards, PlanWeb's own.
+require_once PLANWEB_DIR . 'admin/dashboard/widget.php';
+require_once PLANWEB_DIR . 'includes/cron/dashboard-counts.php';
+require_once PLANWEB_DIR . 'includes/rest/rest.php';
+require_once PLANWEB_DIR . 'includes/models/jobs-model.php';
+require_once PLANWEB_DIR . 'includes/modules/jobs/jobs.php';
+require_once PLANWEB_DIR . 'includes/modules/jobs/site-schedule.php';
+require_once PLANWEB_DIR . 'includes/models/feed-model.php';
+require_once PLANWEB_DIR . 'includes/modules/feed/feed.php';
+// admin/views/calendar-views.php is written but not wired (no caller, no script; its author/category/tag fields exist on no entry): not loaded. The Timeline and date-range filter are in includes/models/model.php and admin/menu.php.
+require_once PLANWEB_DIR . 'admin/tab-nav.php';
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
-	require_once PLANWEB_DIR . 'includes/class-planweb-cli.php';
+	require_once PLANWEB_DIR . 'includes/cli/class-planweb-cli.php';
 }
 
 // More from Kits: one quiet page that lists the other Kits plugins. The WordPress.org build leaves this file out.

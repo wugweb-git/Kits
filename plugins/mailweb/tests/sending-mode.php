@@ -1,6 +1,6 @@
 <?php
 /**
- * MailWeb tests for includes/sending-mode.php and the capability rule, no WordPress needed:
+ * MailWeb tests for includes/settings/sending-mode.php and the capability rule, no WordPress needed:
  * a new install has force-From, the daily limit and body logging all off; a site with saved MailWeb settings keeps the
  * old behaviour (force-From and limit on); another SMTP plugin makes MailWeb stand down; the filter overrides both ways;
  * the retention is clamped; MAILWEB_CAP is for administrators only unless the filter widens it.
@@ -41,8 +41,8 @@ function add_action( ...$a ) {}
 function add_filter( ...$a ) {}
 function register_activation_hook( ...$a ) {}
 
-require dirname( __DIR__ ) . '/includes/sending-mode.php';
-require dirname( __DIR__ ) . '/includes/mailweb-caps.php';
+require dirname( __DIR__ ) . '/includes/settings/sending-mode.php';
+require dirname( __DIR__ ) . '/includes/core/caps.php';
 
 $fails = 0;
 function sm_t( $ok, $label ) {

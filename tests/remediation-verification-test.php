@@ -338,12 +338,12 @@ $rest_checkers = array(
 	),
 	// InsightWeb checks its REST routes with insightweb_si_api_allowed(), not a rest_can() factory, so it is not in this list; no test covers that function yet.
 	'mailweb'      => array(
-		'file' => '/plugins/mailweb/includes/standalone-fallback.php',
+		'file' => '/plugins/mailweb/includes/rest/standalone-fallback.php',
 		'func' => 'mailweb_rest_can',
 		'cap'  => 'manage_mailweb',
 	),
 	'planweb'      => array(
-		'file' => '/plugins/planweb/includes/planweb-rest.php',
+		'file' => '/plugins/planweb/includes/rest/rest.php',
 		'func' => 'planweb_rest_can',
 		'cap'  => 'manage_planweb',
 	),

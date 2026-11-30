@@ -14,5 +14,5 @@ function more_test_stubs() {
 	function wp_date( $f ) { return gmdate( $f ); }
 	function planweb_ui_url( $s ) { return "http://example.test/wp-admin/admin.php?page=planweb&tab=$s"; }
 }
-$argv = array( '', 'planweb', 'planweb', 'includes/more-from-kits.php', 'planweb_ui_tabs', 'includes/planweb-ui.php' );
+$argv = array( '', 'planweb', 'planweb', 'includes/more-from-kits.php', 'planweb_ui_tabs', 'admin/tab-nav.php' );
 require dirname( __DIR__, 3 ) . '/tools/validate/more-page-test.php';

@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 3.8.0 (29 Nov 2026)
 
+- Code layout (30 Nov 2026, no version change) follows the WordPress plugin handbook, like RankWeb. `includes/core/` (caps, crypto, uninstall-backup), `includes/settings/` (sending-mode, settings-save), `includes/models/addresses.php`, `includes/rest/` (rest, standalone-fallback), `includes/cron/dashboard-counts.php`, `includes/integrations/` (providers, crm-sync, fluentcrm, fluentsmtp, and `imap/` for the IMAP parser, client and settings), and one folder per module under `includes/modules/` (inbox, sending, mailboxes, dns, utm). `admin/` has `tab-nav.php` and `help-tab.php` at its root, then `pages/` (home, settings-tab, native-screens), `dashboard/` (overview, widget-cards), `settings-ui/logos.php`, `views/components.php` and `tables/`. The generated files stay where the build tools write them (`includes/plugin-info.php`, `registry-updates.php`, `more-from-kits.php`, `mailweb-icons.php`, `assets/admin.css`, `assets/js/`). No function, option, hook, table or REST route changed.
 - One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 

@@ -14,6 +14,24 @@
 if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
+if ( ! function_exists( 'planweb_tests_code_files' ) ) {
+	/** Every PHP file under includes/ and admin/ (the handbook layout has subfolders). */
+	function planweb_tests_code_files( string $root ): array {
+		$out = array();
+		foreach ( array( 'includes', 'admin' ) as $dir ) {
+			if ( ! is_dir( $root . '/' . $dir ) ) {
+				continue;
+			}
+			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/' . $dir, FilesystemIterator::SKIP_DOTS ) ) as $f ) {
+				if ( 'php' === $f->getExtension() ) {
+					$out[] = $f->getPathname();
+				}
+			}
+		}
+		sort( $out );
+		return $out;
+	}
+}
 
 $planweb_root   = dirname( __DIR__ );
 $planweb_failed = 0;
@@ -26,19 +44,19 @@ $planweb_check  = function ( bool $ok, string $what ) use ( &$planweb_failed ): 
 
 // 1. The hooks the code schedules.
 $planweb_hooks = array();
-$planweb_dash  = (string) file_get_contents( $planweb_root . '/includes/planweb-dashboard.php' );
+$planweb_dash  = (string) file_get_contents( $planweb_root . '/includes/cron/dashboard-counts.php' );
 if ( preg_match( "/const\s+PLANWEB_COUNTS_JOB\s*=\s*'([a-z0-9_]+)'/", $planweb_dash, $planweb_m ) ) {
 	$planweb_hooks[] = $planweb_m[1];
 }
-$planweb_jobs = (string) file_get_contents( $planweb_root . '/includes/jobs-model.php' );
+$planweb_jobs = (string) file_get_contents( $planweb_root . '/includes/models/jobs-model.php' );
 if ( preg_match_all( "/'hook'\s*=>\s*'([a-z0-9_]+)'/", $planweb_jobs, $planweb_m ) ) {
 	$planweb_hooks = array_merge( $planweb_hooks, $planweb_m[1] );
 }
 $planweb_hooks = array_values( array_unique( $planweb_hooks ) );
-$planweb_check( count( $planweb_hooks ) >= 5, count( $planweb_hooks ) . ' scheduled hooks found in includes/' );
-// Nothing else in includes/ may book an event with a hook this test did not find.
+$planweb_check( count( $planweb_hooks ) >= 5, count( $planweb_hooks ) . ' scheduled hooks found in includes/ and admin/' );
+// Nothing else in includes/ or admin/ may book an event with a hook this test did not find.
 $planweb_other = array();
-foreach ( glob( $planweb_root . '/includes/*.php' ) as $planweb_file ) {
+foreach ( planweb_tests_code_files( $planweb_root ) as $planweb_file ) {
 	$planweb_code = (string) file_get_contents( $planweb_file );
 	if ( preg_match_all( "/wp_schedule_(?:single_)?event\([^;]*?,\s*(PLANWEB_COUNTS_JOB|\\\$job\['hook'\]|'[a-z0-9_]+')\s*(?:,\s*array\([^)]*\)\s*)?\)\s*;/", $planweb_code, $planweb_m ) ) {
 		foreach ( $planweb_m[1] as $planweb_arg ) {
@@ -59,6 +77,7 @@ $GLOBALS['planweb_test_switch']      = false;
 function get_option( $name, $fallback = false ) { // phpcs:ignore
 	return 'planweb_delete_data_on_uninstall' === $name ? $GLOBALS['planweb_test_switch'] : $fallback;
 }
+
 function delete_option( $name ) { // phpcs:ignore
 	$GLOBALS['planweb_test_deleted'][] = $name;
 	return true;

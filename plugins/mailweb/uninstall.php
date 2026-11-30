@@ -29,7 +29,7 @@
  * (Deactivation, with or without the tick, already stops the scheduled jobs; it deletes no data.)
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/mailweb-uninstall-<YYYYmmdd-His>.jsonl.gz
- * (includes/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
+ * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept). If the backup cannot be written, nothing is deleted.
  *
  * Never deleted: anything in the mailboxes (Hostinger keeps the mail), FluentCRM contacts and notes, posts, users,
@@ -50,7 +50,7 @@ global $wpdb;
 
 $mailweb_options = array( 'mailweb_cap', 'mailweb_mailboxes', 'mailweb_default_from', 'mailweb_aliases', 'mailweb_profiles', 'mailweb_crm', 'mailweb_smtp', 'mailweb_api_token', 'mailweb_box_addresses', 'mailweb_box_ids', 'mailweb_stats', 'mailweb_send_log', 'mailweb_dashboard_log', 'mailweb_last', 'mailweb_last_error', 'mailweb_crm_done', 'mailweb_queue_db', 'mailweb_pause', 'mailweb_delete_data', 'mailweb_sending', 'mailweb_email_logs', 'mailweb_smtp_fallback', 'mailweb_delivery', 'mailweb_alert_webhook', 'mailweb_caps', 'mailweb_held_retry_removed', 'mailweb_retry_queue', 'mailweb_tenant_profiles', 'mailweb_provider_kind', 'mailweb_imap', 'mailweb_imap_pass' );
 
-require_once __DIR__ . '/includes/uninstall-backup.php';
+require_once __DIR__ . '/includes/core/uninstall-backup.php';
 if ( ! mailweb_uninstall_backup( 'mailweb', __DIR__ . '/mailweb.php', $mailweb_options, array( 'mailweb_secret_', 'mailweb_overview_last_' ), array( $wpdb->prefix . 'mailweb_queue' ) ) ) {
 	return; // No backup, no delete (the reason is in the error log).
 }

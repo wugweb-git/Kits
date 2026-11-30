@@ -25,7 +25,7 @@
  *   reads when it imports.
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/planweb-uninstall-<YYYYmmdd-His>.jsonl.gz
- * (includes/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
+ * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept). If the backup cannot be written, nothing is deleted.
  *
  * Runs for the current site only.
@@ -39,7 +39,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 // Scheduled events go on every uninstall. wp_unschedule_hook() takes every event of a hook whatever its arguments (the Dashboard's
 // counts job also runs once with the argument 'now', which wp_clear_scheduled_hook( $hook ) alone would leave). This list is the
-// plugin's own hooks: PLANWEB_COUNTS_JOB (planweb-dashboard.php) and each hook of PLANWEB_JOBS (jobs-model.php);
+// plugin's own hooks: PLANWEB_COUNTS_JOB (includes/cron/dashboard-counts.php) and each hook of PLANWEB_JOBS (jobs-model.php);
 // tests/uninstall-cron-test.php checks it against the code.
 foreach ( array( 'planweb_counts_build', 'planweb_job_overdue', 'planweb_job_repeats', 'planweb_job_reminders', 'planweb_job_digest' ) as $planweb_hook ) {
 	wp_unschedule_hook( $planweb_hook );
@@ -52,7 +52,7 @@ if ( true !== (bool) get_option( 'planweb_delete_data_on_uninstall', false ) ) {
 
 $planweb_options = array( 'planweb_on', 'planweb_setup', 'planweb_import_done', 'planweb_import_lock', 'planweb_import_result', 'planweb_import_tried', 'planweb_feed_key', 'planweb_site_types', 'planweb_site_on', 'planweb_migrate_1114', 'planweb_migrate_1114_lock', 'planweb_jobs_overdue', 'planweb_jobs_repeats', 'planweb_reminders_on', 'planweb_reminder_days', 'planweb_digest_on', 'planweb_digest_brand', 'planweb_jobs_sent', 'planweb_digest_sent', 'planweb_brand_logos' );
 
-require_once __DIR__ . '/includes/uninstall-backup.php';
+require_once __DIR__ . '/includes/core/uninstall-backup.php';
 if ( ! planweb_uninstall_backup( 'planweb', __DIR__ . '/planweb.php', array_merge( $planweb_options, array( 'planweb_delete_data_on_uninstall' ) ), array(), array() ) ) {
 	return; // No backup, no delete (the reason is in the error log).
 }

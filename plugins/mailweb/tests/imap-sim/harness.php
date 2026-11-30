@@ -1,6 +1,6 @@
 <?php
 /**
- * Runs MailWeb's real IMAP client, parser and provider (includes/imap-client.php, imap-parse.php, providers.php) against
+ * Runs MailWeb's real IMAP client, parser and provider (includes/integrations/imap/imap-client.php, imap-parse.php, providers.php) against
  * imap_server.py: a PROTOCOL-LEVEL SIMULATION of Dovecot and Gmail-style IMAP servers, not a real provider mailbox.
  * Started by ../imap-protocol.php, which sets the environment this reads: IMAP_SIM_PORTS (dovecot-plain, dovecot-tls,
  * gmail-tls, no-starttls, bye-greeting, silent), IMAP_SIM_LOG (the server's log), IMAP_SIM_PHPLOG (PHP's error log), and
@@ -22,7 +22,7 @@ function apply_filters( $t, $v ) { return $v; }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
 function mailweb_decrypt( $s ) { return (string) $s; }
 function mailweb_setting( $k ) { return ''; }
-foreach ( array( 'imap-parse', 'imap-client', 'imap-settings', 'providers' ) as $f ) { require_once MAILWEB_DIR . "includes/$f.php"; }
+foreach ( array( 'integrations/imap/imap-parse', 'integrations/imap/imap-client', 'integrations/imap/imap-settings', 'integrations/providers' ) as $f ) { require_once MAILWEB_DIR . "includes/$f.php"; }
 
 $fails = 0; $passes = 0;
 function t( $ok, $label, $extra = '' ) { global $fails, $passes; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . ( $ok ? '' : "   <<< $extra" ) . "\n"; $ok ? $passes++ : $fails++; }

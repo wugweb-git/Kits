@@ -1,7 +1,7 @@
 <?php
 /**
- * MailWeb tests for includes/mail-delivery.php, mail-fallback-mailer.php and the log, fallback and alert parts of
- * mailweb-fluentsmtp.php, no WordPress needed (a stub PHPMailer stands in for WordPress's):
+ * MailWeb tests for includes/modules/sending/mail-delivery.php, mail-fallback-mailer.php and the log, fallback and alert parts of
+ * includes/integrations/fluentsmtp.php, no WordPress needed (a stub PHPMailer stands in for WordPress's):
  *
  * - Everything is off on a clean install; settings are cleaned (bad address dropped, server name cut to a host name).
  * - The delivery log: nothing is written while the switch is off; sent, failed, fallback and queued are recorded as
@@ -215,11 +215,11 @@ eval(
 );
 
 require dirname( __DIR__ ) . '/includes/mailweb-icons.php'; // the form is drawn with the shared components
-require dirname( __DIR__ ) . '/includes/mailweb-components.php';
-require dirname( __DIR__ ) . '/includes/sending-mode.php';
-require dirname( __DIR__ ) . '/includes/mailweb-fluentsmtp.php';
-require dirname( __DIR__ ) . '/includes/mail-delivery.php';
-require dirname( __DIR__ ) . '/includes/mail-fallback-mailer.php';
+require dirname( __DIR__ ) . '/admin/views/components.php';
+require dirname( __DIR__ ) . '/includes/settings/sending-mode.php';
+require dirname( __DIR__ ) . '/includes/integrations/fluentsmtp.php';
+require dirname( __DIR__ ) . '/includes/modules/sending/mail-delivery.php';
+require dirname( __DIR__ ) . '/includes/modules/sending/mail-fallback-mailer.php';
 
 $fails = 0;
 function t( $ok, $label ) {
@@ -493,7 +493,7 @@ t( 52 === ( $ql[1]['queue_id'] ?? 0 ) && 'queued' === $ql[1]['status'], 'log: a 
 t( ! isset( $GLOBALS['mailweb_failed_queue_id'] ), 'log: the id is used once, not carried to the next failure' );
 
 // ---------- Inbox status: New, Read, Replied, Forwarded ----------
-$inbox_src = file_get_contents( dirname( __DIR__ ) . '/includes/inbox.php' );
+$inbox_src = file_get_contents( dirname( __DIR__ ) . '/includes/modules/inbox/inbox.php' );
 foreach ( array( 'mailweb_row_status', 'mailweb_row_status_label' ) as $fn ) {
 	preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $inbox_src, $m );
 	t( ! empty( $m[0] ), "status: $fn is in inbox.php" );
@@ -522,7 +522,7 @@ foreach ( $pre as $k => $p ) {
 }
 t( ! $bad, 'presets: each has a real host name, a standard port, and SSL only on 465' . ( $bad ? ' (' . implode( ',', $bad ) . ')' : '' ) );
 t( '' === $pre['custom']['host'], 'presets: Custom leaves the server empty, so the picker fills nothing' );
-$mw_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/mailweb-fluentsmtp.php' );
+$mw_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/fluentsmtp.php' );
 foreach ( array( 'mailweb_smtp_preset_for', 'mailweb_smtp_user_shown' ) as $fn ) {
 	preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $mw_src, $m );
 	t( ! empty( $m[0] ), "presets: $fn exists" );

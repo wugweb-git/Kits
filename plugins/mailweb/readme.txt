@@ -158,6 +158,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Changelog ==
 
 = 3.8.0 =
+* Code layout follows the WordPress plugin handbook: includes/ (core, settings, models, rest, cron, integrations, and one folder per module under includes/modules/) and admin/ (menu or tab bar and help tab at its root; pages, dashboard, settings-ui, views and tables below). Files are named for their role. No function, option, hook or REST route changed.
 * One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 = Unreleased =

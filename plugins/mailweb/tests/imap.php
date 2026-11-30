@@ -2,12 +2,12 @@
 /**
  * MailWeb tests for the generic IMAP provider and the Replied check, with no network and no WordPress:
  *
- * - includes/imap-parse.php: quoting (no command injection), modified UTF-7, server text (LIST, STATUS, SEARCH, FETCH
+ * - includes/integrations/imap/imap-parse.php: quoting (no command injection), modified UTF-7, server text (LIST, STATUS, SEARCH, FETCH
  *   with literals), headers, encoded words, address lists, Message-IDs, the MIME tree (alternative, attachments, RFC 2231
  *   names), the Sent copy builder, folder roles, the Replied matching.
- * - includes/imap-client.php: the client against scripted server transcripts (login, LIST, SELECT, SEARCH, FETCH, STORE,
+ * - includes/integrations/imap/imap-client.php: the client against scripted server transcripts (login, LIST, SELECT, SEARCH, FETCH, STORE,
  *   MOVE or COPY+expunge, CREATE, APPEND with a literal) and the Mail-API-shaped layer over it.
- * - includes/imap-settings.php: the provider state ("not connected: choose a provider", what is missing), the form's
+ * - includes/integrations/imap/imap-settings.php: the provider state ("not connected: choose a provider", what is missing), the form's
  *   clean-up and problems; mailweb_smtp_problems() for the sending form.
  *
  * The TLS handshake, sockets and server quirks are exercised against a protocol-level simulator in imap-protocol.php (not a
@@ -55,10 +55,10 @@ function mailweb_setting( $k ) {
 	return $GLOBALS['t_opts']['setting_' . $k] ?? '';
 }
 
-require_once dirname( __DIR__ ) . '/includes/imap-parse.php';
-require_once dirname( __DIR__ ) . '/includes/imap-client.php';
-require_once dirname( __DIR__ ) . '/includes/imap-settings.php';
-require_once dirname( __DIR__ ) . '/includes/mailweb-settings-save.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/imap/imap-parse.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/imap/imap-client.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/imap/imap-settings.php';
+require_once dirname( __DIR__ ) . '/includes/settings/settings-save.php';
 
 $fails = 0;
 function t( $ok, $label ) {
@@ -505,9 +505,9 @@ t( 'from-env' === mailweb_imap_password() && mailweb_imap_configured() && mailwe
 putenv( 'MAILWEB_IMAP_PASSWORD' );
 $GLOBALS['t_opts']['mailweb_imap_pass'] = 'stored';
 t( 'stored' === mailweb_imap_password() && ! mailweb_imap_password_fixed(), 'settings: otherwise the stored password is used' );
-$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/imap-settings.php' ) . (string) file_get_contents( dirname( __DIR__ ) . '/includes/imap-client.php' );
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/imap/imap-settings.php' ) . (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/imap/imap-client.php' );
 t( ! preg_match( '/error_log|trigger_error|var_dump|print_r\(|mailweb_log/', $src ), 'password: the IMAP files write no log line and dump nothing' );
-t( false === strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/imap-settings.php' ), "value=\"' . esc_attr( mailweb_imap_password" ), 'password: the form never prints the password back' );
+t( false === strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/imap/imap-settings.php' ), "value=\"' . esc_attr( mailweb_imap_password" ), 'password: the form never prints the password back' );
 
 /* ---------- The sending form ---------- */
 

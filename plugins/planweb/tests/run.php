@@ -1,7 +1,7 @@
 <?php
 /**
  * PlanWeb tests that need no WordPress (owner rule: no local WordPress or MySQL): the field checks (date, time, link,
- * no personal data) and the Dates import mapping and its one-for-one comparison (includes/model.php). Run by the
+ * no personal data) and the Dates import mapping and its one-for-one comparison (includes/models/model.php). Run by the
  * Deploy check; the import itself is run against a real WordPress there too (tools/ci/smoke.sh).
  *
  * Usage: php plugins/planweb/tests/run.php
@@ -12,18 +12,37 @@
 if ( ! defined( 'ABSPATH' ) && 'cli' === PHP_SAPI ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
+}
+if ( ! function_exists( 'planweb_tests_code_files' ) ) {
+	/** Every PHP file under includes/ and admin/ (the handbook layout has subfolders). */
+	function planweb_tests_code_files( string $root ): array {
+		$out = array();
+		foreach ( array( 'includes', 'admin' ) as $dir ) {
+			if ( ! is_dir( $root . '/' . $dir ) ) {
+				continue;
+			}
+			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/' . $dir, FilesystemIterator::SKIP_DOTS ) ) as $f ) {
+				if ( 'php' === $f->getExtension() ) {
+					$out[] = $f->getPathname();
+				}
+			}
+		}
+		sort( $out );
+		return $out;
+	}
 }
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput -- a command-line test runner.
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	function wp_strip_all_tags( $t ) { return trim( strip_tags( (string) $t ) ); }
 }
-require dirname( __DIR__ ) . '/includes/model.php';
-require dirname( __DIR__ ) . '/includes/feed-model.php';
-require_once dirname( __DIR__ ) . '/includes/ui-model.php';
-require_once dirname( __DIR__ ) . '/includes/jobs-model.php'; // its functions run after the translation stand-ins below
+require dirname( __DIR__ ) . '/includes/models/model.php';
+require dirname( __DIR__ ) . '/includes/models/feed-model.php';
+require_once dirname( __DIR__ ) . '/includes/models/ui-model.php';
+require_once dirname( __DIR__ ) . '/includes/models/jobs-model.php'; // its functions run after the translation stand-ins below
 
 $fails = 0;
 $count = 0;
@@ -155,9 +174,9 @@ $entries['other'] = array(
 $cmp              = planweb_compare( $mapped['rows'], $entries );
 check( 1 === $cmp['differs'] && 1 === $cmp['missing'] && 1 === $cmp['extra'] && 2 === $cmp['same'], 'differs, missing and extra counted' );
 
-// The new screens (includes/ui-model.php): the counts, the tiles, the list's arguments, the switch. WordPress's
+// The new screens (includes/models/ui-model.php): the counts, the tiles, the list's arguments, the switch. WordPress's
 // translation and number functions are stood in for.
-require_once dirname( __DIR__ ) . '/includes/ui-model.php';
+require_once dirname( __DIR__ ) . '/includes/models/ui-model.php';
 if ( ! function_exists( '__' ) ) {
 	/**
 	 * Stand-in.
@@ -346,8 +365,8 @@ check( null === planweb_switch_change( true, '1' ) && null === planweb_switch_ch
 check( '' === planweb_switch_change( false, '1' ) && '1' === planweb_switch_change( true, '' ), 'changed switch gives the new stored value' );
 check( '1' === planweb_on_clean( '1' ) && '' === planweb_on_clean( '' ) && '' === planweb_on_clean( 0 ), 'the same clean-up as Kits → Modules' );
 
-// Backup before uninstall deletes (includes/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
-require_once dirname( __DIR__ ) . '/includes/uninstall-backup.php';
+// Backup before uninstall deletes (includes/core/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
+require_once dirname( __DIR__ ) . '/includes/core/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
 	check( $ok, $what );
 };
@@ -619,7 +638,7 @@ check( 'invalid' === planweb_reschedule_check( '2026-11-20', '25 Nov 2026' ), 'r
 check( '2026-11-23' === planweb_week_start( '2026-11-26' ) && '2026-11-23' === planweb_week_start( '2026-11-23' ) && '2026-11-23' === planweb_week_start( '2026-11-29' ), 'week start: Monday of the week, Sunday belongs to the week before' );
 check( '2026-12-28' === planweb_week_start( '2027-01-01' ), 'week start: across a year end' );
 
-require_once dirname( __DIR__ ) . '/includes/calendar-views.php';
+require_once dirname( __DIR__ ) . '/admin/views/calendar-views.php';
 $cal_entries = array(
 	array( 'id' => 10, 'date' => '2026-11-05', 'end_date' => '2026-11-10', 'title' => 'Launch', 'author' => 'editor1', 'category' => 'news', 'campaign_tag' => 'winter', 'status' => 'approved' ),
 	array( 'id' => 11, 'date' => '2026-11-12', 'title' => 'Follow-up', 'author' => 'editor2', 'category' => 'social', 'campaign_tag' => 'spring', 'status' => 'draft' ),
@@ -633,7 +652,7 @@ $tl = planweb_campaign_timeline_data( $cal_entries );
 check( 8 === $tl['span_days'] && 0.0 === $tl['bars'][0]['left_pct'] && 75.0 === $tl['bars'][0]['width_pct'], 'campaign timeline: percentage bars computed without Gantt lib' );
 check( false !== strpos( planweb_render_campaign_timeline( $cal_entries ), 'planweb-timeline-bar' ), 'campaign timeline: renders HTML bar markup' );
 
-// Scheduled jobs (includes/jobs-model.php).
+// Scheduled jobs (includes/models/jobs-model.php).
 // Cleaners reject bad input.
 check( 1 === planweb_jobs_clean_flag( '1' ) && 1 === planweb_jobs_clean_flag( true ) && 0 === planweb_jobs_clean_flag( '0' ) && 0 === planweb_jobs_clean_flag( '' ), 'jobs: switches read 1 and 0' );
 check( null === planweb_jobs_clean_flag( 'maybe' ) && null === planweb_jobs_clean_flag( array( 1 ) ) && null === planweb_jobs_clean_flag( 2 ), 'jobs: a switch refuses anything else' );
@@ -783,10 +802,10 @@ if ( ! function_exists( 'add_filter' ) ) {
 	function add_filter() {}
 }
 require_once dirname( __DIR__ ) . '/includes/planweb-icons.php';
-require_once dirname( __DIR__ ) . '/includes/planweb-components.php';
-require_once dirname( __DIR__ ) . '/includes/planweb-cards.php';
+require_once dirname( __DIR__ ) . '/admin/views/components.php';
+require_once dirname( __DIR__ ) . '/admin/dashboard/widget-cards.php';
 
-// Dashboard KPI cards (includes/planweb-cards.php): standalone, from the stored counts.
+// Dashboard KPI cards (admin/dashboard/widget-cards.php): standalone, from the stored counts.
 $kc = planweb_count_entries( $es, $today );
 $kp = planweb_dash_kpis( $kc, true, fn( $a ) => 'u?' . http_build_query( $a ) );
 $kv = fn( $cards ) => array_column( $cards, 'label' );
@@ -813,27 +832,26 @@ check( array() === planweb_dash_kpis( $cz + array( 'site' => array( 'ahead' => a
 $kh = planweb_dash_cards( $ks );
 check( 2 === substr_count( $kh, '<div class="planweb-kpi"' ) && ! str_contains( $kh, 'class="aw' ) && str_contains( $kh, 'planweb-status--warning' ) && str_contains( $kh, 'Needs attention' ), 'kpi: shared card markup and class names; a warning has words and an icon' );
 check( 1 === substr_count( $kh, '<a ' ) && str_contains( $kh, 'class="planweb-btn planweb-btn--sm"' ), 'kpi: the figures hold no link; the one button is a shared button' );
-check( ! preg_match( '/\b(?:kits|aw)_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/planweb-cards.php' ) ), 'kpi: no call into another plugin' );
+check( ! preg_match( '/\b(?:kits|aw)_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget-cards.php' ) ), 'kpi: no call into another plugin' );
 // The box: zero cards and nothing next means one line and one button.
-$dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/dashboard.php' );
+$dash = (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget.php' );
 check( str_contains( $dash, 'Nothing is planned yet.' ) && str_contains( $dash, 'Add an entry' ) && ! str_contains( $dash, 'Nothing in the next 7 days.' ), 'box: nothing planned shows one line and an Add button, no "nothing in the next 7 days" filler' );
 $kc2 = planweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) );
 check( ! str_contains( $kc2, '<a ' ) && str_contains( $kc2, '>12</strong>' ), 'kpi: a number is text, never a link' );
 $kcss = (string) file_get_contents( dirname( __DIR__ ) . '/assets/admin.css' );
 check( str_contains( $kcss, 'tabular-nums' ) && str_contains( $kcss, '.planweb-kpi__value' ) && ! preg_match( '/\\.planweb-kpi[^{]*\\{[^}]*#[0-9a-f]{3,6}\\b/i', $kcss ), 'kpi: CSS (the shared admin.css) keeps numbers whole and the card rules hold no raw colour' );
 
-
 // No site-specific name anywhere in the plugin's PHP (the pattern is built from parts so this file does not name it either).
 $named = 0;
 $tenant = '/' . 'animal\s*' . 'writes|a' . 'w_team_dates/i';
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
+foreach ( array_merge( planweb_tests_code_files( dirname( __DIR__ ) ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
 	$named += (int) preg_match( $tenant, (string) file_get_contents( $f ) );
 }
 check( 0 === $named, 'no tenant name in the plugin source' );
 
 // No call into another plugin's admin code, and no retired short-prefix names, in the plugin's own code (registry-updates.php is generated). The names are built from parts so this file does not hold them.
 $gone = 0;
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
+foreach ( array_merge( planweb_tests_code_files( dirname( __DIR__ ) ), array( dirname( __DIR__ ) . '/planweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
 	if ( 'registry-updates.php' === basename( $f ) ) {
 		continue;
 	}
@@ -844,7 +862,7 @@ check( ! file_exists( dirname( __DIR__ ) . '/src' ) && ! file_exists( dirname( _
 
 // Owner: "no dragging". No drag-and-drop code anywhere in the plugin (the Move form is the way to change a date).
 $drag_hits = 0;
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/assets/admin.css'  ) ) as $drag_file ) {
+foreach ( array_merge( planweb_tests_code_files( dirname( __DIR__ ) ), array( dirname( __DIR__ ) . '/assets/admin.css'  ) ) as $drag_file ) {
 	$drag_src = (string) file_get_contents( $drag_file );
 	$drag_hits += (int) preg_match( '/draggable|dataTransfer|onDrop|onDragStart|wp_ajax_planweb_reschedule_entry|planweb_timeline_drop_date|is-dragging/', $drag_src );
 }

@@ -2,11 +2,11 @@
 /**
  * MailWeb tests that need no WordPress (owner rule: no local WordPress or MySQL), for the new screens:
  *
- * 1. Save only what changed (includes/mailweb-settings-save.php): an unchanged Save writes nothing, whether the option
+ * 1. Save only what changed (includes/settings/settings-save.php): an unchanged Save writes nothing, whether the option
  *    is absent (defaults shown) or stored; a changed field is written, cleaned the way today's forms clean it.
  * 2. Each clean-up keeps today's rules: the limit's clamps, the alias lines, "Send from it", profiles, the FluentCRM
  *    feed (no mailbox ticked is [ '-' ]) and the SMTP port.
- * 3. The Dashboard tiles (includes/mailweb-dashboard.php): every tile has its fields, a pause shows as "Not working",
+ * 3. The Dashboard tiles (includes/cron/dashboard-counts.php): every tile has its fields, a pause shows as "Not working",
  *    the forms tile is hidden without a forms source, and the day's log row has the compared numbers.
  *
  * Usage: php plugins/mailweb/tests/run.php
@@ -17,12 +17,30 @@
 if ( ! defined( 'ABSPATH' ) && 'cli' === PHP_SAPI ) {
 	define( 'ABSPATH', __DIR__ . '/' );
 }
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+if ( ! function_exists( 'mailweb_tests_code_files' ) ) {
+	/** Every PHP file under includes/ and admin/ (the handbook layout has subfolders). */
+	function mailweb_tests_code_files( string $root ): array {
+		$out = array();
+		foreach ( array( 'includes', 'admin' ) as $dir ) {
+			if ( ! is_dir( $root . '/' . $dir ) ) {
+				continue;
+			}
+			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/' . $dir, FilesystemIterator::SKIP_DOTS ) ) as $f ) {
+				if ( 'php' === $f->getExtension() ) {
+					$out[] = $f->getPathname();
+				}
+			}
+		}
+		sort( $out );
+		return $out;
+	}
+}
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, WordPress.PHP.DiscouragedPHPFunctions, WordPress.WP.GlobalVariablesOverride, WordPress.DateTime.RestrictedFunctions, Squiz.Commenting.FunctionComment.MissingParamTag, Universal.Files.SeparateFunctionsFromOO -- a command-line test runner with WordPress stubs.
-
 
 define( 'MINUTE_IN_SECONDS', 60 );
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -110,8 +128,8 @@ function wp_kses_post( $html ) {
 	return preg_replace( '@<script[^>]*>.*?</script>@si', '', (string) $html );
 }
 
-require dirname( __DIR__ ) . '/includes/mailweb-settings-save.php';
-require dirname( __DIR__ ) . '/includes/mailweb-dashboard.php';
+require dirname( __DIR__ ) . '/includes/settings/settings-save.php';
+require dirname( __DIR__ ) . '/includes/cron/dashboard-counts.php';
 
 $fails = 0;
 /** Report one check. */
@@ -387,8 +405,8 @@ check(
 	)
 );
 
-// Backup before uninstall deletes (includes/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
-require_once dirname( __DIR__ ) . '/includes/uninstall-backup.php';
+// Backup before uninstall deletes (includes/core/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
+require_once dirname( __DIR__ ) . '/includes/core/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
 	check( $what, $ok );
 };
@@ -450,14 +468,14 @@ $ub_dir = sys_get_temp_dir() . '/mailweb-ub-ro-' . getmypid();
 $ub_t( 0 === getmyuid() || ! @mailweb_backup_protect( $ub_dir ), 'backup: a folder that cannot be written is refused' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the warning is the expected failure
 rmdir( $ub_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own folder
 
-require_once dirname( __DIR__ ) . '/includes/dns-status.php';
+require_once dirname( __DIR__ ) . '/includes/modules/dns/dns-status.php';
 $ub_t( 'valid' === mailweb_spf_status( array( 'google-site-verification=x', 'v=spf1 include:_spf.mail.hostinger.com ~all' ) )['status'], 'spf: the Hostinger include is valid, other TXT records ignored' );
 $ub_t( 'pending' === mailweb_spf_status( array( 'google-site-verification=x' ) )['status'] && 'pending' === mailweb_spf_status( array() )['status'], 'spf: no SPF record is pending' );
 $ub_t( 'mismatch' === mailweb_spf_status( array( 'v=spf1 include:_spf.google.com ~all' ) )['status'], 'spf: a record without Hostinger is a mismatch' );
 $ub_t( 'multiple' === mailweb_spf_status( array( 'v=spf1 a ~all', 'v=spf1 include:_spf.mail.hostinger.com ~all' ) )['status'], 'spf: two SPF records are reported, not accepted' );
 $ub_t( 'valid' === mailweb_spf_status( array( '  V=SPF1 include:_SPF.MAIL.HOSTINGER.COM -all' ) )['status'], 'spf: case and leading space do not matter' );
 
-require_once dirname( __DIR__ ) . '/includes/tenant-profiles.php';
+require_once dirname( __DIR__ ) . '/includes/modules/mailboxes/tenant-profiles.php';
 $p_alerts = mailweb_normalize_sender_profile( 'Alerts', array( 'from_email' => 'alerts@tenant.com', 'from_name' => 'Tenant Alerts', 'daily_limit' => 500 ) );
 $ub_t( 'alerts' === $p_alerts['slug'] && 'alerts@tenant.com' === $p_alerts['from_email'] && 500 === $p_alerts['daily_limit'], 'tenant profile: normalized slug, email, limit' );
 $applied = mailweb_apply_sender_profile_to_args( array( 'headers' => array( 'X-Mailweb-Profile: alerts', 'From: old@example.com' ) ), $p_alerts );
@@ -467,7 +485,7 @@ $ub_t( 300 === mailweb_retry_backoff_seconds( 0 ) && 900 === mailweb_retry_backo
 // 3.4.1: no site's name in visible text; the inbox words follow the real provider and the real list.
 $src = static fn( string $f ): string => (string) file_get_contents( dirname( __DIR__ ) . '/' . $f );
 $aw_literals = 0;
-foreach ( array( 'includes/fluentcrm.php' ) as $f ) {
+foreach ( array( 'includes/integrations/fluentcrm.php' ) as $f ) {
 	foreach ( explode( "\n", $src( $f ) ) as $line ) {
 		$code = trim( $line );
 		if ( '' === $code || 0 === strpos( $code, '*' ) || 0 === strpos( $code, '/*' ) || 0 === strpos( $code, '//' ) ) {
@@ -477,8 +495,8 @@ foreach ( array( 'includes/fluentcrm.php' ) as $f ) {
 	}
 }
 $ub_t( 0 === $aw_literals, 'fluentcrm.php: no "Animal Writes" string literal (Reply-To, smart code, setup names use the site name)' );
-$ub_t( false !== strpos( $src( 'includes/fluentcrm.php' ), 'function mailweb_fcrm_site_name' ), 'fluentcrm.php: the sender name comes from the site name' );
-$ub_t( false !== strpos( $src( 'includes/providers.php' ), 'function mailweb_provider_name' ), 'providers: mailweb_provider_name exists' );
+$ub_t( false !== strpos( $src( 'includes/integrations/fluentcrm.php' ), 'function mailweb_fcrm_site_name' ), 'fluentcrm.php: the sender name comes from the site name' );
+$ub_t( false !== strpos( $src( 'includes/integrations/providers.php' ), 'function mailweb_provider_name' ), 'providers: mailweb_provider_name exists' );
 
 if ( ! function_exists( 'esc_html' ) ) {
 	/** Stand-in. */
@@ -511,9 +529,9 @@ if ( ! function_exists( 'wp_date' ) ) {
 	}
 }
 require_once dirname( __DIR__ ) . '/includes/mailweb-icons.php'; // the cards carry icons now
-require_once dirname( __DIR__ ) . '/includes/mailweb-cards.php';
+require_once dirname( __DIR__ ) . '/admin/dashboard/widget-cards.php';
 
-// 4. The Dashboard widget cards (includes/mailweb-cards.php): standalone, from stored figures, no mail-server call.
+// 4. The Dashboard widget cards (admin/dashboard/widget-cards.php): standalone, from stored figures, no mail-server call.
 $fold = mailweb_folder_counts(
 	array(
 		array( 'path' => 'INBOX', 'unreadCount' => 4, 'messageCount' => 90 ),
@@ -549,14 +567,14 @@ $ub_t( 'Checking…' === $cards[4]['value'] && '–' === $cards[1]['value'] && e
 $html = mailweb_dash_cards( mailweb_dash_total_cards( array( 'a' => array( 'address' => 'a@example.org', 'ok' => false ) ) ) );
 $ub_t( 5 === substr_count( $html, '<li class="mailweb-dash-card' ) && str_contains( $html, 'mailweb-dash-card--error' ) && str_contains( $html, 'mailweb-status--error' ) && str_contains( $html, 'Not working' ) && ! str_contains( $html, 'aw-dash' ) && ! str_contains( $html, 'kits' ), 'cards: own markup and class names, a fault also has an icon and visible words' );
 $ub_t( str_contains( mailweb_dash_cards( array( array( 'label' => '<b>x</b>', 'value' => '1' ) ) ), '&lt;b&gt;' ), 'cards: labels are escaped' );
-$ub_t( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/includes/mailweb-cards.php' ) ), 'cards: no call into Kits Core' );
+$ub_t( ! preg_match( '/\bkits_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget-cards.php' ) ), 'cards: no call into Kits Core' );
 $ub_t( ! str_contains( mailweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) ), '<a ' ), 'cards: a number is text, never a link' );
 $dash_css = (string) file_get_contents( dirname( __DIR__, 3 ) . '/tools/build/vanilla-css/extras/mailweb.admin.css' ); // the card rules moved into the shared layer's extras (tokens), no inline <style> any more
 $ub_t( ! function_exists( 'mailweb_dash_css' ) && str_contains( $dash_css, '.mailweb-dash-card ' ) && str_contains( $dash_css, 'tabular-nums' ) && ! str_contains( $dash_css, 'underline' ) && ! preg_match( '/#[0-9a-f]{3,6}\b/i', $dash_css ) && ! preg_match( '/\b\d+px\b/', preg_replace( array( '#/\*.*?\*/#s', '/@media[^{]*/' ), '', $dash_css ) ), 'cards: CSS (the shared layer\'s extras) keeps numbers whole, uses tokens only (no hex, no raw px) and no underline' );
 
 // 3.5.0: nothing site-specific left in the plugin (it lives in sites/<site>/mailweb/).
 $named = array();
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/includes/*.php' ), array( dirname( __DIR__ ) . '/mailweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
+foreach ( array_merge( mailweb_tests_code_files( dirname( __DIR__ ) ), array( dirname( __DIR__ ) . '/mailweb.php', dirname( __DIR__ ) . '/uninstall.php' ) ) as $f ) {
 	if ( preg_match( '/animal\s*writes|animalwrites|\bAW_[A-Z]|\baw_[a-z]|\{\{aw\.|wp aw |X-AW-/i', (string) file_get_contents( $f ), $m ) ) {
 		$named[] = basename( $f ) . ': ' . $m[0];
 	}

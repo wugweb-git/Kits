@@ -11,5 +11,5 @@ if ( 'cli' !== PHP_SAPI ) {
 function more_test_stubs() {
 	function mailweb_ui_url( $s ) { return "http://example.test/wp-admin/admin.php?page=mailweb&screen=$s"; }
 }
-$argv = array( '', 'mailweb', 'mailweb', 'includes/more-from-kits.php', 'mailweb_ui_tabs', 'includes/mailweb-ui.php' );
+$argv = array( '', 'mailweb', 'mailweb', 'includes/more-from-kits.php', 'mailweb_ui_tabs', 'admin/tab-nav.php' );
 require dirname( __DIR__, 3 ) . '/tools/validate/more-page-test.php';

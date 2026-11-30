@@ -19,7 +19,7 @@ $fails = 0;
 function chk( $ok, $label ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . "\n"; $fails += $ok ? 0 : 1; }
 
 $dir  = dirname( __DIR__ );
-$code = (string) file_get_contents( $dir . '/includes/planweb-rest.php' );
+$code = (string) file_get_contents( $dir . '/includes/rest/rest.php' );
 preg_match( '/function planweb_services\(\): array \{.*?\n\}\n/s', $code, $m );
 eval( $m[0] ); // phpcs:ignore Squiz.PHP.Eval -- only this one function, to call it without WordPress.
 $slugs = array_column( planweb_services(), 'slug' );
@@ -27,7 +27,7 @@ chk( array( 'fluentcrm', 'social-posts' ) === $slugs, 'no filter: only the servi
 
 // A fresh site: the feed writes times in the site's own zone, with no India default.
 function wp_timezone_string() { return 'Europe/Paris'; }
-require $dir . '/includes/feed-model.php';
+require $dir . '/includes/models/feed-model.php';
 chk( 'Europe/Paris' === planweb_feed_timezone() && ! defined( 'PLANWEB_FEED_TZ' ), 'no filter: the feed zone is the site zone, not a fixed one' );
 $GLOBALS['F']['planweb_feed_timezone'] = array( fn( $v ) => 'Asia/Tokyo' );
 chk( 'Asia/Tokyo' === planweb_feed_timezone(), 'the filter planweb_feed_timezone overrides it' );
