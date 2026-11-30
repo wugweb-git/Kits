@@ -56,7 +56,7 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname
 	}
 }
 aw_t( false === strpos( $layer_php, 'wp_add_dashboard_widget' ) && false === strpos( $layer_php, 'aw_sourcing_dashboard' ) && false === strpos( $layer_php, 'dashboard-box' ), 'the layer registers no Dashboard widget of its own and never loads the old box' );
-$plugin_widget = (string) file_get_contents( dirname( __DIR__, 4 ) . '/plugins/sourceweb/admin/dashboard/widget.php' );
+$plugin_widget = (string) file_get_contents( dirname( __DIR__, 4 ) . '/plugins/sourceweb/admin/widgets/dashboard.php' );
 aw_t( false !== strpos( $plugin_widget, "'sourceweb_dashboard'" ) && 1 === substr_count( $plugin_widget, 'wp_add_dashboard_widget(' ), 'the plugin registers exactly one Dashboard widget, sourceweb_dashboard' );
 
 // The role map and the Animal Writes enrichment (second pass, 0.4.1): filters only, answering SourceWeb's neutral filters.
