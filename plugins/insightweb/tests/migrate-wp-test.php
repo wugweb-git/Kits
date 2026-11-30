@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) || ! function_exists( 'add_filter' ) ) {
 	fwrite( STDERR, "Run with wp eval-file.\n" );
 	exit( 1 );
 }
-require_once dirname( __DIR__ ) . '/includes/core/migrate.php';
+require_once ( defined( 'INSIGHTWEB_DIR' ) ? INSIGHTWEB_DIR : dirname( __DIR__ ) . '/' ) . 'includes/core/migrate.php';
 
 global $wpdb;
 $fail = 0;

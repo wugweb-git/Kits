@@ -321,7 +321,7 @@ function insightweb_drv_http( string $method, string $url, array $headers, ?arra
 }
 
 /**
- * What a failed answer means: '' (fine), 'quota' (no credits left), 'rate' (too many requests), 'key' (refused), 'error'. Pure.
+ * What a failed answer means: '' (fine), 'quota' (no credits left), 'rate' (too many requests or the service is busy), 'key' (refused), 'error'. Pure.
  *
  * @param int   $code HTTP status.
  * @param array $data Decoded body.
@@ -334,7 +334,7 @@ function insightweb_drv_problem( int $code, array $data ): string {
 	if ( 402 === $code || false !== strpos( $flat, 'insufficient_credits' ) || false !== strpos( $flat, 'insufficient credits' ) || false !== strpos( $flat, 'out of credits' ) ) {
 		return 'quota';
 	}
-	if ( 429 === $code ) {
+	if ( 429 === $code || 503 === $code || false !== strpos( $flat, 'capacity_unavailable' ) ) { // busy for now; tried again next run
 		return 'rate';
 	}
 	if ( 401 === $code || 403 === $code ) {
@@ -345,7 +345,7 @@ function insightweb_drv_problem( int $code, array $data ): string {
 
 /** The service's own words from an error body, short. Pure. */
 function insightweb_drv_message( int $code, array $data ): string {
-	$m = $data['error']['message'] ?? ( $data['message'] ?? ( is_string( $data['error'] ?? null ) ? $data['error'] : ( is_string( $data['detail'] ?? null ) ? $data['detail'] : '' ) ) );
+	$m = $data['error']['message'] ?? ( $data['detail']['message'] ?? $data['message'] ?? ( is_string( $data['error'] ?? null ) ? $data['error'] : ( is_string( $data['detail'] ?? null ) ? $data['detail'] : '' ) ) );
 	/* translators: 1: HTTP status, 2: the service's message. */
 	return trim( sprintf( __( 'Answered %1$d. %2$s', 'insightweb' ), $code, mb_substr( wp_strip_all_tags( (string) $m ), 0, 140 ) ) );
 }
@@ -709,6 +709,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 	} else {
 		list( $batch, $next ) = insightweb_drv_rotate( $terms, (int) ( $st['offset'] ?? 0 ), $allow );
 		$spent                = (float) ( $st['spent'] ?? 0 );
+		$done                 = 0;
 		foreach ( $batch as $kw ) {
 			$r = insightweb_drv_search( $kind, $kw, $value, $m );
 			++$used;
@@ -723,14 +724,22 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 				insightweb_drv_state_save( $kind, array( 'left' => (float) $r[2]['x-credits-remaining'] ) );
 			}
 			if ( 200 !== $r[0] ) {
-				$stop = new WP_Error( 'insightweb_drv_' . insightweb_drv_problem( $r[0], $r[1] ), insightweb_key_scrub( insightweb_drv_message( $r[0], $r[1] ), $value ) );
+				$why = insightweb_drv_problem( $r[0], $r[1] );
+				if ( 'rate' === $why ) {
+					--$used; // nothing was charged
+				}
+				$stop = new WP_Error( 'insightweb_drv_' . $why, insightweb_key_scrub( insightweb_drv_message( $r[0], $r[1] ), $value ) );
 				break;
 			}
+			++$done;
 			$fn  = 'insightweb_drv_read_' . $kind;
 			$row = $fn( $r[1], $kw, $domain );
 			if ( $row ) {
 				$rows[] = $row;
 			}
+		}
+		if ( $stop ) { // the keywords not reached come first next time
+			$next = ( (int) ( $st['offset'] ?? 0 ) + $done ) % max( 1, count( $terms ) );
 		}
 		insightweb_drv_state_save( $kind, array( 'offset' => $next, 'spent' => $spent ) );
 	}

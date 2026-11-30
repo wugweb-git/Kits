@@ -46,7 +46,7 @@ $ok( 'openseo: falls back to mobile; empty positions left out', 1 === count( $ro
 $ok( 'allow: a quarter of the budget, at least 1, never past it', 2 === insightweb_drv_allow( 8, 0 ) && 1 === insightweb_drv_allow( 1, 0 ) && 0 === insightweb_drv_allow( 8, 8 ) && 1 === insightweb_drv_allow( 8, 7 ) );
 list( $b, $n ) = insightweb_drv_rotate( array( 'a', 'b', 'c' ), 2, 2 );
 $ok( 'rotate: wraps round and returns the next offset', array( 'c', 'a' ) === $b && 1 === $n );
-$ok( 'problem: 402, Cloro 403 INSUFFICIENT_CREDITS, 429, 401', 'quota' === insightweb_drv_problem( 402, array() ) && 'quota' === insightweb_drv_problem( 403, array( 'error' => array( 'code' => 'INSUFFICIENT_CREDITS' ) ) ) && 'rate' === insightweb_drv_problem( 429, array() ) && 'key' === insightweb_drv_problem( 401, array() ) );
+$ok( 'problem: 402, Cloro 403 INSUFFICIENT_CREDITS, 429, 401', 'quota' === insightweb_drv_problem( 402, array() ) && 'quota' === insightweb_drv_problem( 403, array( 'error' => array( 'code' => 'INSUFFICIENT_CREDITS' ) ) ) && 'rate' === insightweb_drv_problem( 429, array() ) && 'key' === insightweb_drv_problem( 401, array() ) && 'rate' === insightweb_drv_problem( 503, array( 'detail' => array( 'error' => 'provider_capacity_unavailable' ) ) ) );
 
 // A run with stubbed HTTP: OpenSERP answers twice, then the third (credit check) call is free.
 $calls = array();
@@ -55,6 +55,9 @@ $stub  = function ( $pre, $args, $url ) use ( &$calls, &$mode ) {
 	$calls[] = $url;
 	if ( false !== strpos( $url, '/v1/me' ) ) {
 		return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'credits_remaining' => 'quota' === $mode ? 0 : 50 ) ), 'headers' => array() );
+	}
+	if ( 'busy' === $mode ) {
+		return array( 'response' => array( 'code' => 503 ), 'body' => wp_json_encode( array( 'detail' => array( 'error' => 'provider_capacity_unavailable', 'message' => 'Out of capacity right now' ) ) ), 'headers' => array() );
 	}
 	if ( 'quota' === $mode ) {
 		return array( 'response' => array( 'code' => 402 ), 'body' => wp_json_encode( array( 'error' => 'insufficient_credits', 'message' => 'No credits' ) ), 'headers' => array() );
@@ -70,6 +73,12 @@ $st   = insightweb_drv_state( 'openserp' );
 $ok( 'run: 2 searches (a quarter of 8) and a free credit check', ! is_wp_error( $rows ) && 2 === count( $rows ) && 2 === (int) $st['used'] && 3 === count( $calls ) );
 $ok( 'run: credits left stored for the label', 50.0 === (float) $st['left'] );
 $ok( 'run: the next run starts at the third keyword', 2 === (int) $st['offset'] );
+
+$mode = 'busy';
+$r    = insightweb_drv_fetch( 'openserp', array( 'value' => 'osk_test' ) );
+$st   = insightweb_drv_state( 'openserp' );
+$ok( 'busy (503): no budget used, same keyword next time, not paused', is_wp_error( $r ) && 'insightweb_drv_rate' === $r->get_error_code() && 2 === (int) $st['used'] && 2 === (int) $st['offset'] && empty( $st['paused'] ) );
+$ok( 'busy: the service\'s own words are shown', false !== strpos( $r->get_error_message(), 'capacity' ) );
 
 $mode  = 'quota';
 $calls = array();

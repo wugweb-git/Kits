@@ -739,5 +739,8 @@ body.pw-ui .insightweb-rowmenu__item { margin: 0; }
 body.pw-ui .insightweb-rowmenu__list .insightweb-btn { display: flex; width: 100%; justify-content: flex-start; min-height: 2rem; padding: var(--insightweb-space-1) var(--insightweb-space-2); border: 0; background: transparent; box-shadow: none; color: var(--insightweb-text); font-weight: var(--insightweb-fw-regular); font-size: var(--insightweb-fs-3); border-radius: var(--insightweb-radius-btn); }
 body.pw-ui .insightweb-rowmenu__list .insightweb-btn:hover, body.pw-ui .insightweb-rowmenu__list .insightweb-btn:focus-visible { background: var(--insightweb-surface-hover); }
 body.pw-ui .insightweb-rowmenu__item--remove .insightweb-btn, body.pw-ui .insightweb-rowmenu__item--delete .insightweb-btn { color: var(--insightweb-error-text); }
+
+body.pw-ui .insightweb-actions form.insightweb-actions__group { gap: var(--insightweb-gap-tight); align-items: center; } /* the "Read it as" select and its button stay together */
+body.pw-ui .insightweb-actions form.insightweb-actions__group select { width: auto; max-width: 20rem; } /* a long kind name no longer pushes Cancel onto its own line */
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }

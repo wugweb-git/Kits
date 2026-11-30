@@ -406,22 +406,23 @@ function insightweb_si_import_review( array $pending ): void {
 		}
 	}
 	$post = esc_url( admin_url( 'admin-post.php' ) );
+	echo '<div class="insightweb-actions">'; // one row that wraps as a whole: the buttons keep together
 	if ( $pv && '' === $pv['error'] && ( (int) $pv['known'] + (int) $pv['fresh'] ) > 0 ) {
-		echo '<form method="post" action="' . $post . '" style="display:inline-block;margin-right:8px"><input type="hidden" name="action" value="insightweb_import_confirm">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+		echo '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="insightweb_import_confirm">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		wp_nonce_field( 'insightweb_import_confirm' );
 		echo '<input type="hidden" name="kind" value="' . esc_attr( $kind ) . '">';
 		echo insightweb_submit( __( 'Import these rows', 'insightweb' ), 'check', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
 	}
-	echo '<form method="post" action="' . $post . '" style="display:inline-block;margin-right:8px"><input type="hidden" name="action" value="insightweb_import">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	echo '<form method="post" action="' . $post . '" class="insightweb-actions__group"><input type="hidden" name="action" value="insightweb_import">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 	wp_nonce_field( 'insightweb_import' );
 	echo '<label class="screen-reader-text" for="insightweb-import-kind2">' . esc_html__( 'Read it as', 'insightweb' ) . '</label><select id="insightweb-import-kind2" name="kind">' . insightweb_si_import_kind_options( $kind ) . '</select> '; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo insightweb_submit( __( 'Read it as this instead', 'insightweb' ), 'upload', 'outline', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
-	echo '<form method="post" action="' . $post . '" style="display:inline-block"><input type="hidden" name="action" value="insightweb_import_cancel">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+	echo '<form method="post" action="' . $post . '"><input type="hidden" name="action" value="insightweb_import_cancel">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 	wp_nonce_field( 'insightweb_import_cancel' );
 	echo insightweb_submit( __( 'Cancel', 'insightweb' ), 'x', 'outline', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '</form></div>';
+	echo '</form></div></div>';
 }
 
 /**
