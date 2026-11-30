@@ -1,7 +1,7 @@
 <?php
 /**
  * Guard: InsightWeb names no function, constant or table of the sourcing plugin, except the four filter names of the search
- * data handshake (includes/integrations/handshake.php), which it only hooks by name.
+ * data handshake (includes/integrations/search-data-provider.php), which it only hooks by name.
  *
  * Older soft links are listed below by file. They are not part of the handshake and existed before it: each is a
  * function_exists() guarded read that does nothing when the other plugin is absent. The list may only shrink: a file that
@@ -19,7 +19,7 @@ $filters = array( 'sourceweb_search_providers', 'sourceweb_search_page_metrics',
 $older = array(
 	'includes/core/caps.php'                => 'an extra capability name, read only when a site defines it',
 	'admin/menu.php'                     => 'a comment about that capability',
-	'includes/db/keyword-records.php'       => 'the Sourcing role read from the Include list',
+	'includes/db/keyword-sync.php'       => 'the Sourcing role read from the Include list',
 	'includes/functions/dry-run.php'         => 'the dry run reads the Include list',
 	'includes/integrations/referrer-icons.php' => 'a publisher icon lookup',
 );
@@ -56,11 +56,11 @@ foreach ( $older as $rel => $why ) {
 		echo 'FAIL ' . $rel . ' no longer names the other plugin: take it off the list in this test' . "\n";
 	}
 }
-if ( isset( $named['includes/integrations/handshake.php'] ) || ! is_file( $root . '/includes/integrations/handshake.php' ) ) {
+if ( isset( $named['includes/integrations/search-data-provider.php'] ) || ! is_file( $root . '/includes/integrations/search-data-provider.php' ) ) {
 	++$failed;
 	echo "FAIL the handshake file must exist and name only the four filters\n";
 }
-$hs = (string) file_get_contents( $root . '/includes/integrations/handshake.php' );
+$hs = (string) file_get_contents( $root . '/includes/integrations/search-data-provider.php' );
 foreach ( $filters as $f ) {
 	if ( false === strpos( $hs, "'" . $f . "'" ) ) {
 		++$failed;

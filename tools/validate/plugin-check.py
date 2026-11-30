@@ -22,6 +22,7 @@ import json
 import pathlib
 import shutil
 import subprocess
+import time
 import sys
 import tempfile
 import zipfile
@@ -99,9 +100,23 @@ def main() -> int:
     cmd = ["npx", "--no-install", "wp-playground-cli", "run-blueprint", f"--blueprint={bp}", f"--mount={res}:/results"]
     cmd += [f"--mount={plug / s}:/wordpress/wp-content/plugins/{s}" for s in a.plugins]
     print(f"Running Plugin Check on {len(a.plugins)} plugin(s) in Playground...", flush=True)
-    r = subprocess.run(cmd, cwd=REPO / "tools" / "playground", capture_output=True, text=True, timeout=a.timeout)
+    # Playground's output goes to a log file (shown on failure), and the run is stopped as soon as the results are written:
+    # run-blueprint can keep running after the last step, which timed out every CI run (30 Nov 2026).
+    log = work / "playground.log"
+    with open(log, "w") as lf:
+        proc = subprocess.Popen(cmd, cwd=REPO / "tools" / "playground", stdout=lf, stderr=subprocess.STDOUT, text=True)
+        start = time.monotonic()
+        while proc.poll() is None and not (res / "pc-done.txt").exists() and time.monotonic() - start < a.timeout:
+            time.sleep(5)
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+    print(f"Playground ran {int(time.monotonic() - start)}s.", flush=True)
     if not (res / "pc-done.txt").exists():
-        print((r.stdout + r.stderr)[-3000:], file=sys.stderr)
+        print(log.read_text(errors="replace")[-5000:], file=sys.stderr)
         print("Plugin Check did not finish.", file=sys.stderr)
         return 2
 

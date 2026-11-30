@@ -64,16 +64,16 @@ $directoryweb_includes = array(
 	'includes/directory/geocode',
 	'includes/directory/map',
 	'includes/claims/claims',
-	'includes/claims/page',
+	'includes/claims/claim-page', // the claim page and the listing card's "Is this your organisation?"
 	'includes/claims/evidence', // DirectoryWeb's own private store for claim logos, photos and proof
 	'includes/claims/review', // the claim data: pre-fill, one entry, what it proposes
-	'admin/pages/claims', // the Claims screen, one claim's review, Approve / Reject
-	'includes/claims/native', // standalone claim path: state machine, form, REST (no Fluent Forms)
-	'includes/claims/native-mail', // notification emails for native claims (wp_mail; MailWeb can take over per message)
+	'admin/pages/claims', // the Claims page: the list, one claim's review, Approve / Reject
+	'includes/claims/built-in-form', // the built-in claim path: state machine, form, REST (no Fluent Forms)
+	'includes/claims/emails', // notification emails for built-in claims (wp_mail; MailWeb can take over per message)
 	'includes/claims/crm', // claim events for a CRM: an action for any listener, and FluentCRM contacts and tags when it is active
-	'admin/views/screen-model',
-	'includes/cron/dashboard-counts',
-	'admin/dashboard/widget',
+	'includes/rest/routes-model', // the routes' pure parts: claim status, the Claims list query, top types
+	'includes/dashboard-counts', // the hourly Dashboard counts
+	'admin/widgets/overview', // the box on the WordPress Dashboard
 	'includes/rest/routes',
 	'includes/schema/schema-model', // canonical listing fields and listing types (pure)
 	'includes/schema/integrations-model', // form provider adapter contract and field mapping (pure)
@@ -82,22 +82,28 @@ $directoryweb_includes = array(
 	'admin/pages/listings',
 	'includes/core/caps',
 	'includes/schema/csv', // listing CSV import and export through the schema
-	'admin/views/components', // the shared screen components: header, buttons, pills, states, field rows, list toolbar (class prefix directoryweb-)
+	'admin/components', // the shared screen components: header, buttons, pills, states, field rows, list toolbar (class prefix directoryweb-)
 	'admin/menu', // the screens, their addresses and the menu
 	'admin/tab-nav',
 	'admin/header',
-	'admin/pages/main-page', // Dashboard and Settings
-	'admin/pages/skills-page', // the Skills tab: what DirectoryWeb does, and the same list as a SKILL.md file
+	'admin/screen', // which page a request draws
+	'admin/pages/dashboard',
+	'admin/pages/settings',
+	'admin/pages/skills', // the Skills page: what DirectoryWeb does, and the same list as a SKILL.md file
 	'admin/assets',
-	'admin/pages/setup', // plain admin screens for Listing Types, Schema, Forms, Import / Export and Claims
+	'admin/setup-forms', // the Setup frame, its save and download handlers
+	'admin/pages/types',
+	'admin/pages/schema',
+	'admin/pages/forms',
+	'admin/pages/transfer', // Import / Export
 	'includes/directory/place-intros',
+	'admin/pages/place-intros',
 	'includes/models/unverified',
 	'includes/people/org-people',
 	'public/listing-template',
 	'public/listing-profile',
 	'admin/listing-edit/profile', // the Organisation profile box (fallback when SCF is off)
 	'admin/listing-edit/map-picker',
-	'includes/plugin-info',
 	'includes/core/bootstrap',
 	'includes/blocks/fields',
 	'includes/blocks/status',
@@ -105,11 +111,16 @@ $directoryweb_includes = array(
 	'includes/blocks/featured-in',
 	'includes/blocks/listing-finder',
 	'includes/blocks/collection-filter',
+	'includes/deprecated', // old function names kept for callers outside the plugin
 );
 foreach ( $directoryweb_includes as $directoryweb_include ) {
 	require_once DIRECTORYWEB_DIR . $directoryweb_include . '.php';
 }
 unset( $directoryweb_includes, $directoryweb_include );
+
+if ( file_exists( DIRECTORYWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
+	require_once DIRECTORYWEB_DIR . 'includes/plugin-info.php';
+}
 
 // Its own update check against the registry (the direct build only; the WordPress.org build leaves the file out).
 if ( file_exists( DIRECTORYWEB_DIR . 'includes/registry-updates.php' ) ) {

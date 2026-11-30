@@ -153,7 +153,7 @@ add_action(
 	'manage_directoryweb_claim_posts_custom_column',
 	function ( $col, $id ) {
 		if ( '' !== (string) get_post_meta( $id, '_dw_claim_status', true ) ) {
-			return; // a native claim: claim-native.php draws these columns
+			return; // a native claim: includes/claims/built-in-form.php draws these columns
 		}
 		if ( 'directoryweb_status' === $col ) {
 			echo esc_html( ucfirst( directoryweb_claim_status( (string) get_post_meta( $id, 'directoryweb_c_status', true ) ) ) ); // older stored keys read as the current ones

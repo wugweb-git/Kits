@@ -9,16 +9,16 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:12:43+00:00\n"
+"POT-Creation-Date: 2026-11-30T21:26:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: planweb\n"
 
 #. Plugin Name of the plugin
 #: planweb.php
-#: admin/menu.php:29
+#: admin/components.php:258
+#: admin/menu.php:30
 #: admin/tab-nav.php:126
-#: admin/views/components.php:258
 msgid "PlanWeb"
 msgstr ""
 
@@ -42,115 +42,35 @@ msgstr ""
 msgid "https://wugweb.com/"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:36
-msgid "Not working"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:36
-msgid "Needs attention"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:66
-msgid "Due today"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:69
-msgid "See today"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:74
-#: includes/models/jobs-model.php:392
-msgid "Next 7 days"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:77
-msgid "See the week"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:82
-#: includes/models/ui-model.php:216
-#: includes/rest/rest.php:588
-msgid "Overdue"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:86
-msgid "See overdue"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:94
-msgid "Scheduled on the site"
-msgstr ""
-
-#. translators: %s: number of scheduled items that did not go out.
-#: admin/dashboard/widget-cards.php:98
+#. translators: %s: number of entries in the next 7 days.
+#: admin/components.php:237
 #, php-format
-msgid "%s missed"
+msgid "%s entry in the next 7 days"
+msgid_plural "%s entries in the next 7 days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/components.php:240
+msgid "Calendar feed on"
 msgstr ""
 
-#. translators: %s: number of scheduled items that did not go out.
-#: admin/dashboard/widget-cards.php:98
-msgid "In the next 7 days"
+#: admin/components.php:240
+msgid "Calendar feed off"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:105
-#: admin/pages/screens.php:116
-msgid "Calendar feed"
+#: admin/components.php:259
+msgid "PlanWeb tabs"
 msgstr ""
 
-#. translators: %s: the job's name.
-#: admin/dashboard/widget-cards.php:107
-#: includes/modules/jobs/jobs.php:464
-#: includes/modules/jobs/jobs.php:465
-#: includes/rest/rest.php:841
-msgid "On"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:108
-msgid "Subscribers can read it"
-msgstr ""
-
-#: admin/dashboard/widget.php:19
-msgid "PlanWeb: next 7 days"
-msgstr ""
-
-#: admin/dashboard/widget.php:34
-msgid "Counting entries in the background"
-msgstr ""
-
-#: admin/dashboard/widget.php:34
-msgid "The numbers appear on the next view."
-msgstr ""
-
-#: admin/dashboard/widget.php:46
-msgid "Nothing is due in the next 7 days."
-msgstr ""
-
-#: admin/dashboard/widget.php:46
-msgid "Nothing is planned yet."
-msgstr ""
-
-#: admin/dashboard/widget.php:46
-#: admin/dashboard/widget.php:67
-msgid "Open the calendar"
-msgstr ""
-
-#: admin/dashboard/widget.php:46
-#: admin/menu.php:456
-#: admin/pages/screens.php:56
-msgid "Add an entry"
-msgstr ""
-
-#. translators: %d: number of further entries.
-#: admin/dashboard/widget.php:64
-#, php-format
-msgid "And %d more."
+#: admin/components.php:316
+msgid "Table (scrolls sideways)"
 msgstr ""
 
 #: admin/help-tab.php:33
 #: admin/help-tab.php:62
-#: admin/menu.php:29
-#: admin/menu.php:34
-#: admin/menu.php:135
+#: admin/menu.php:30
+#: admin/menu.php:35
+#: admin/pages/calendar.php:27
 #: admin/tab-nav.php:84
 msgid "Calendar"
 msgstr ""
@@ -160,7 +80,7 @@ msgid "the month grid"
 msgstr ""
 
 #: admin/help-tab.php:34
-#: admin/pages/screens.php:24
+#: admin/screen.php:26
 #: admin/tab-nav.php:69
 msgid "Entries"
 msgstr ""
@@ -171,7 +91,7 @@ msgstr ""
 
 #: admin/help-tab.php:35
 #: admin/help-tab.php:64
-#: admin/pages/screens.php:26
+#: admin/screen.php:28
 #: admin/tab-nav.php:71
 msgid "Settings"
 msgstr ""
@@ -198,17 +118,17 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: admin/menu.php:83
+#: admin/menu.php:84
 #: includes/models/jobs-model.php:311
 msgid "today"
 msgstr ""
 
-#: admin/menu.php:86
+#: admin/menu.php:87
 msgid "tomorrow"
 msgstr ""
 
 #. translators: %d: number of days.
-#: admin/menu.php:89
+#: admin/menu.php:90
 #, php-format
 msgid "in %d day"
 msgid_plural "in %d days"
@@ -216,128 +136,123 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days.
-#: admin/menu.php:89
+#: admin/menu.php:90
 #, php-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/menu.php:114
-#: admin/menu.php:119
-msgid "Sorry, you are not allowed to access this page."
-msgstr ""
-
-#: admin/menu.php:136
-#: admin/menu.php:469
+#: admin/pages/calendar.php:28
+#: admin/pages/calendar.php:361
 msgid "Add entry"
 msgstr ""
 
-#: admin/menu.php:138
+#: admin/pages/calendar.php:30
 #: includes/rest/rest.php:656
 msgid "Entry saved."
 msgstr ""
 
-#: admin/menu.php:139
+#: admin/pages/calendar.php:31
 #: includes/rest/rest.php:815
 msgid "Import run."
 msgstr ""
 
-#: admin/menu.php:140
-#: admin/pages/screens.php:103
-#: includes/modules/jobs/jobs.php:443
+#: admin/pages/calendar.php:32
+#: admin/pages/settings.php:21
+#: admin/sections/settings/jobs.php:27
 msgid "Scheduled jobs saved."
 msgstr ""
 
-#: admin/menu.php:148
+#: admin/pages/calendar.php:40
 msgid "Nothing on this calendar is posted to any social network: it is the team's plan. Approved and Sent are set by an administrator."
 msgstr ""
 
-#: admin/menu.php:159
-#: includes/models/ui-model.php:262
+#: admin/pages/calendar.php:51
+#: includes/models/counts-model.php:262
 msgid "All entries"
 msgstr ""
 
 #. translators: %s: month name.
-#: admin/menu.php:195
+#: admin/pages/calendar.php:87
 #, php-format
 msgid "Previous month, %s"
 msgstr ""
 
 #. translators: %s: month name.
-#: admin/menu.php:195
+#: admin/pages/calendar.php:87
 #, php-format
 msgid "Next month, %s"
 msgstr ""
 
 #. translators: %s: month name.
-#: admin/menu.php:195
-#: includes/models/ui-model.php:254
+#: admin/pages/calendar.php:87
+#: includes/models/counts-model.php:254
 msgid "Today"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Mon"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Tue"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Wed"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Thu"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Fri"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Sat"
 msgstr ""
 
-#: admin/menu.php:197
+#: admin/pages/calendar.php:89
 msgid "Sun"
 msgstr ""
 
-#: admin/menu.php:210
+#: admin/pages/calendar.php:102
 msgid "(today)"
 msgstr ""
 
-#: admin/menu.php:269
+#: admin/pages/calendar.php:161
 msgid "Any type"
 msgstr ""
 
-#: admin/menu.php:270
+#: admin/pages/calendar.php:162
 msgid "Any status"
 msgstr ""
 
-#: admin/menu.php:271
+#: admin/pages/calendar.php:163
 msgid "Any owner"
 msgstr ""
 
-#: admin/menu.php:272
+#: admin/pages/calendar.php:164
 msgid "Any channel"
 msgstr ""
 
-#: admin/menu.php:291
+#: admin/pages/calendar.php:183
 msgid "From"
 msgstr ""
 
-#: admin/menu.php:292
+#: admin/pages/calendar.php:184
 msgid "To"
 msgstr ""
 
-#: admin/menu.php:293
+#: admin/pages/calendar.php:185
 msgid "Filter"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/menu.php:296
+#: admin/pages/calendar.php:188
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -345,1086 +260,1173 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/menu.php:296
+#: admin/pages/calendar.php:188
 msgid "Clear filters"
 msgstr ""
 
-#: admin/menu.php:300
+#: admin/pages/calendar.php:192
 msgid "Month view"
 msgstr ""
 
-#: admin/menu.php:301
+#: admin/pages/calendar.php:193
 msgid "Week view"
 msgstr ""
 
-#: admin/menu.php:302
+#: admin/pages/calendar.php:194
 msgid "Timeline"
 msgstr ""
 
-#: admin/menu.php:333
+#: admin/pages/calendar.php:225
 msgid "Earlier"
 msgstr ""
 
-#: admin/menu.php:333
+#: admin/pages/calendar.php:225
 msgid "Later"
 msgstr ""
 
-#: admin/menu.php:335
+#: admin/pages/calendar.php:227
 msgid "No entries in this range"
 msgstr ""
 
-#: admin/menu.php:335
+#: admin/pages/calendar.php:227
 msgid "Change the dates, or clear the filters."
 msgstr ""
 
-#: admin/menu.php:358
+#: admin/pages/calendar.php:250
 msgid "Entries in this range"
 msgstr ""
 
-#: admin/menu.php:383
+#: admin/pages/calendar.php:275
 msgid "Previous week"
 msgstr ""
 
-#: admin/menu.php:383
+#: admin/pages/calendar.php:275
 msgid "Next week"
 msgstr ""
 
-#: admin/menu.php:383
+#: admin/pages/calendar.php:275
 msgid "This week"
 msgstr ""
 
-#: admin/menu.php:423
-#: admin/menu.php:464
+#: admin/pages/calendar.php:315
+#: admin/pages/calendar.php:356
 #: includes/rest/rest.php:728
 msgid "Channels"
 msgstr ""
 
-#: admin/menu.php:456
+#: admin/pages/calendar.php:348
 msgid "Edit entry"
 msgstr ""
 
-#: admin/menu.php:459
+#: admin/pages/calendar.php:348
+#: admin/pages/entries.php:35
+#: admin/widgets/next.php:46
+msgid "Add an entry"
+msgstr ""
+
+#: admin/pages/calendar.php:351
 msgid "Time"
 msgstr ""
 
-#: admin/menu.php:460
-#: admin/pages/screens.php:77
+#: admin/pages/calendar.php:352
+#: admin/pages/entries.php:56
 msgid "Date"
 msgstr ""
 
-#: admin/menu.php:460
+#: admin/pages/calendar.php:352
 msgid "Time is optional (site time)."
 msgstr ""
 
-#: admin/menu.php:461
+#: admin/pages/calendar.php:353
 msgid "Title"
 msgstr ""
 
-#: admin/menu.php:462
+#: admin/pages/calendar.php:354
 msgid "Note"
 msgstr ""
 
-#: admin/menu.php:462
+#: admin/pages/calendar.php:354
 msgid "No email addresses, names or phone numbers."
 msgstr ""
 
-#: admin/menu.php:463
-#: admin/pages/screens.php:79
+#: admin/pages/calendar.php:355
+#: admin/pages/entries.php:58
 msgid "Type"
 msgstr ""
 
-#: admin/menu.php:465
+#: admin/pages/calendar.php:357
 msgid "Owner"
 msgstr ""
 
-#: admin/menu.php:465
+#: admin/pages/calendar.php:357
 msgid "—"
 msgstr ""
 
-#: admin/menu.php:466
-#: admin/pages/screens.php:80
+#: admin/pages/calendar.php:358
+#: admin/pages/entries.php:59
 msgid "Status"
 msgstr ""
 
-#: admin/menu.php:467
+#: admin/pages/calendar.php:359
 msgid "Repeat"
 msgstr ""
 
-#: admin/menu.php:467
+#: admin/pages/calendar.php:359
 msgid "Once the date has passed, PlanWeb makes the next one, a week or a month later, if \"Repeats\" is switched on under Scheduled jobs in Settings. It is made once and the old entry is left as it is."
 msgstr ""
 
-#: admin/menu.php:468
+#: admin/pages/calendar.php:360
 msgid "Link"
 msgstr ""
 
-#: admin/menu.php:468
+#: admin/pages/calendar.php:360
 msgid "A page on this site, or an X, LinkedIn, Instagram, Facebook, Threads, Bluesky, Reddit or WhatsApp channel address."
 msgstr ""
 
-#: admin/menu.php:469
+#: admin/pages/calendar.php:361
 msgid "Save entry"
 msgstr ""
 
-#: admin/menu.php:471
+#: admin/pages/calendar.php:363
 msgid "Cancel"
 msgstr ""
 
-#: admin/menu.php:503
-#: admin/menu.php:540
-#: admin/pages/screens.php:157
+#: admin/pages/calendar.php:395
+#: admin/pages/calendar.php:432
+#: admin/pages/settings.php:75
 #: includes/core/store.php:197
 #: includes/modules/jobs/jobs.php:407
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: admin/menu.php:555
+#: admin/pages/calendar.php:447
 msgid "Import from Dates"
 msgstr ""
 
-#: admin/menu.php:557
+#: admin/pages/calendar.php:449
 msgid "Not run yet: it runs on the first admin page after PlanWeb is switched on."
 msgstr ""
 
 #. translators: 1: date and time, 2: elements in Dates, 3: entries made, 4: already there.
-#: admin/menu.php:560
+#: admin/pages/calendar.php:452
 #, php-format
 msgid "Last run %1$s: %2$d dates in Dates, %3$d entries made, %4$d already there."
 msgstr ""
 
 #. translators: 1: position in the Dates list, 2: error.
-#: admin/menu.php:564
+#: admin/pages/calendar.php:456
 #, php-format
 msgid "Date %1$d was not imported: %2$s"
 msgstr ""
 
 #. translators: %s: entry IDs.
-#: admin/menu.php:574
+#: admin/pages/calendar.php:466
 #, php-format
 msgid "These imported entries look as if they hold an email address or a phone number; check them: %s"
 msgstr ""
 
 #. translators: 1: same, 2: differs, 3: missing, 4: extra.
-#: admin/menu.php:584
+#: admin/pages/calendar.php:476
 #, php-format
 msgid "Check now: %1$d the same, %2$d different, %3$d missing, %4$d extra."
 msgstr ""
 
-#: admin/menu.php:586
+#: admin/pages/calendar.php:478
 msgid "An entry changed or moved to the Trash since the import shows as different or missing."
 msgstr ""
 
 #. translators: 1: position in the Dates list, 2: the stored value.
-#: admin/menu.php:594
+#: admin/pages/calendar.php:486
 #, php-format
 msgid "Dates element %1$d is not a date and was not imported: %2$s"
 msgstr ""
 
-#: admin/menu.php:614
+#: admin/pages/calendar.php:506
 msgid "Check"
 msgstr ""
 
-#: admin/menu.php:615
+#: admin/pages/calendar.php:507
 msgid "In Dates"
 msgstr ""
 
-#: admin/menu.php:616
+#: admin/pages/calendar.php:508
 msgid "In PlanWeb"
 msgstr ""
 
-#: admin/menu.php:631
+#: admin/pages/calendar.php:523
 msgid "Run the import again"
 msgstr ""
 
-#: admin/menu.php:631
+#: admin/pages/calendar.php:523
 msgid "Adds only dates not imported yet; changes nothing in Dates."
 msgstr ""
 
-#: admin/pages/screens.php:23
-#: admin/tab-nav.php:68
-msgid "Dashboard"
-msgstr ""
-
-#: admin/pages/screens.php:25
-#: admin/tab-nav.php:70
-msgid "Skills"
-msgstr ""
-
-#: admin/pages/screens.php:42
+#: admin/pages/entries.php:21
 msgid "Nothing on this calendar is posted to any social network: it is the team's plan."
 msgstr ""
 
-#: admin/pages/screens.php:47
+#: admin/pages/entries.php:26
 msgid "Entries (the last 30 days and the next year)"
 msgstr ""
 
-#: admin/pages/screens.php:51
+#: admin/pages/entries.php:30
 msgid "Coming up (next 60 days)"
 msgstr ""
 
-#: admin/pages/screens.php:56
+#: admin/pages/entries.php:35
 #: admin/tables/class-planweb-simple-table.php:220
 msgid "Nothing here yet"
 msgstr ""
 
-#: admin/pages/screens.php:56
+#: admin/pages/entries.php:35
 msgid "Add an entry below."
 msgstr ""
 
 #. translators: %s: entry title.
-#: admin/pages/screens.php:71
+#: admin/pages/entries.php:50
 #, php-format
 msgid "Edit %s"
 msgstr ""
 
-#: admin/pages/screens.php:78
+#: admin/pages/entries.php:57
 msgid "Entry"
 msgstr ""
 
-#: admin/pages/screens.php:81
+#: admin/pages/entries.php:60
 msgid "Edit"
 msgstr ""
 
-#: admin/pages/screens.php:91
+#: admin/pages/entries.php:70
 msgid "Open the month calendar"
 msgstr ""
 
-#: admin/pages/screens.php:104
+#: admin/pages/settings.php:22
 #: includes/rest/rest.php:861
 msgid "New key made. The old feed address no longer works: subscribe again with the new one."
 msgstr ""
 
-#: admin/pages/screens.php:105
+#: admin/pages/settings.php:23
 #: includes/rest/rest.php:858
 msgid "The calendar feed is off. Calendars subscribed to it stop updating."
 msgstr ""
 
-#: admin/pages/screens.php:117
+#: admin/pages/settings.php:34
+#: admin/widgets/next-cards.php:105
+msgid "Calendar feed"
+msgstr ""
+
+#: admin/pages/settings.php:35
 msgid "A read-only feed for Google Calendar, Apple Calendar or Outlook, with date, time, title, type, channels, status and link, never the note. Anyone with the address can read it, so keep it private. Nothing comes back from the calendar app and nothing is posted."
 msgstr ""
 
-#: admin/pages/screens.php:120
+#: admin/pages/settings.php:38
 msgid "Make a new key"
 msgstr ""
 
-#: admin/pages/screens.php:120
+#: admin/pages/settings.php:38
 msgid "Turn the feed on"
 msgstr ""
 
-#: admin/pages/screens.php:120
+#: admin/pages/settings.php:38
 msgid "Make a new key? The old feed address stops working."
 msgstr ""
 
-#: admin/pages/screens.php:122
+#: admin/pages/settings.php:40
 msgid "Turn the feed off"
 msgstr ""
 
-#: admin/pages/screens.php:122
+#: admin/pages/settings.php:40
 msgid "Turn the feed off? Calendars subscribed to it stop updating."
 msgstr ""
 
-#: admin/pages/screens.php:126
+#: admin/pages/settings.php:44
 msgid "Feed on"
 msgstr ""
 
 #. translators: %s: the feed's name.
-#: admin/pages/screens.php:129
+#: admin/pages/settings.php:47
 #, php-format
 msgid "Copy the address of %s"
 msgstr ""
 
-#: admin/pages/screens.php:134
+#: admin/pages/settings.php:52
 msgid "The feed is off"
 msgstr ""
 
-#: admin/pages/screens.php:134
+#: admin/pages/settings.php:52
 msgid "There is no key, so no calendar can subscribe."
 msgstr ""
 
-#: admin/pages/screens.php:143
+#: admin/pages/settings.php:61
 msgid "Site schedule and data"
 msgstr ""
 
-#: admin/pages/screens.php:146
+#: admin/pages/settings.php:64
 msgid "Show published, scheduled and missed posts and FluentCRM newsletters beside the entries (read only; nothing is copied)."
 msgstr ""
 
-#: admin/pages/screens.php:147
+#: admin/pages/settings.php:65
 msgid "Delete PlanWeb's own settings when the plugin is deleted. Off: everything stays in the database."
 msgstr ""
 
-#: admin/pages/screens.php:148
+#: admin/pages/settings.php:66
 msgid "Site schedule"
 msgstr ""
 
-#: admin/pages/screens.php:149
+#: admin/pages/settings.php:67
 msgid "Delete this plugin's data"
 msgstr ""
 
-#: admin/pages/screens.php:150
+#: admin/pages/settings.php:68
 msgid "Save changes"
 msgstr ""
 
-#: admin/pages/skills-entries.php:20
-msgid "Switching on and who may use it"
-msgstr ""
-
-#: admin/pages/skills-entries.php:21
-msgid "Activating PlanWeb switches it on. Once on, editors and administrators get the rights to add and change calendar entries, and administrators also get the right to set Approved or Sent. The fixed lists (Type, Channel, Owner) are added once. Deactivating switches it off: the rights come off the roles and the scheduled jobs are taken off the clock. Entries and settings are kept either way."
-msgstr ""
-
-#: admin/pages/skills-entries.php:22
-msgid "Only the people who plan work see the calendar, and only an administrator can mark something approved or sent."
-msgstr ""
-
-#: admin/pages/skills-entries.php:23
-msgid "When the plugin is activated or deactivated; the setup runs once on the next page load after it is switched on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:24
-msgid "The site's user roles."
-msgstr ""
-
-#: admin/pages/skills-entries.php:25
-msgid "The on/off setting, the setup marker, the rights on the Editor and Administrator roles, and the list values."
-msgstr ""
-
-#: admin/pages/skills-entries.php:26
-#: admin/pages/skills-entries.php:50
-#: admin/pages/skills-entries.php:61
-#: admin/pages/skills-entries.php:62
-#: admin/pages/skills-entries.php:88
-#: admin/pages/skills-entries.php:100
-#: admin/pages/skills-entries.php:136
-#: admin/pages/skills-entries.php:150
-#: admin/pages/skills-entries.php:162
-#: admin/pages/skills-entries.php:188
-#: admin/pages/skills-entries.php:213
-#: admin/pages/skills-entries.php:214
-#: admin/pages/skills-entries.php:226
-#: admin/pages/skills-entries.php:240
-#: admin/pages/skills-entries.php:264
-#: admin/pages/skills-entries.php:275
-msgid "Nothing."
-msgstr ""
-
-#: admin/pages/skills-entries.php:32
-msgid "Calendar entries and their checks"
-msgstr ""
-
-#: admin/pages/skills-entries.php:33
-msgid "Each entry is a private item with a date, an optional time, a title, a note, a Type (content, social, email, campaign, reminder), any number of Channels, a team Owner, a Status and a link. Before an entry is saved PlanWeb refuses a missing title or date, a time not like 09:30, a link to anywhere but this site or the social sites it knows, and an email address or phone number in the title or note. Only an administrator can set Approved or Sent, and Due cannot be picked by hand."
-msgstr ""
-
-#: admin/pages/skills-entries.php:34
-msgid "The calendar stays the team's plan: no personal data and no links to unknown sites."
-msgstr ""
-
-#: admin/pages/skills-entries.php:35
-msgid "Each time an entry is added or changed, from the Calendar's form or through the routes."
-msgstr ""
-
-#: admin/pages/skills-entries.php:36
-msgid "The entry as typed, and its status before the change."
-msgstr ""
-
-#: admin/pages/skills-entries.php:37
-msgid "The entry (a hidden post type), its details and its Type, Channel and Owner."
-msgstr ""
-
-#: admin/pages/skills-entries.php:38
-msgid "Nothing. Nothing is posted to any social network."
-msgstr ""
-
-#: admin/pages/skills-entries.php:44
-msgid "Month, week and timeline"
-msgstr ""
-
-#: admin/pages/skills-entries.php:45
-msgid "The Calendar shows the entries as a month grid (Monday first, today marked), a week with one row per day, or a timeline with one lane per Type and a list of the same entries under it. A filter bar narrows it by Type, Status, Owner, Channel and a From and To date. The add and edit form sits under it; if a save is refused, what was typed is kept for five minutes so it is not lost."
-msgstr ""
-
-#: admin/pages/skills-entries.php:46
-msgid "See the plan the way that suits the moment, and fix a refused entry without typing it again."
-msgstr ""
-
-#: admin/pages/skills-entries.php:47
-msgid "When someone who works with entries opens PlanWeb → Calendar or saves the form."
-msgstr ""
-
-#: admin/pages/skills-entries.php:48
-msgid "The calendar entries for the dates shown."
-msgstr ""
-
-#: admin/pages/skills-entries.php:49
-msgid "Nothing while looking. A saved entry; a refused one is kept for five minutes for that user only."
-msgstr ""
-
-#: admin/pages/skills-entries.php:56
-msgid "Dashboard and Entries tabs"
-msgstr ""
-
-#: admin/pages/skills-entries.php:57
-msgid "The Dashboard tab lists what is coming up in the next 60 days; the Entries tab lists the last 30 days and the next year. Each row has the date, the entry, its Type and Status and an Edit button, with the add form below. The header line shows how many entries fall in the next 7 days (from the stored counts) and whether the calendar feed is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:58
-msgid "A quick list of what is next without opening the month grid."
-msgstr ""
-
-#: admin/pages/skills-entries.php:59
-msgid "When the tab is opened."
-msgstr ""
-
-#: admin/pages/skills-entries.php:60
-msgid "The calendar entries in the range, and the stored counts for the header."
-msgstr ""
-
-#: admin/pages/skills-entries.php:68
-#: admin/settings-ui/logos.php:149
-msgid "Channel logos"
-msgstr ""
-
-#: admin/pages/skills-entries.php:69
-msgid "An administrator can pick an image from the Media Library as the logo of a channel (Site, X, LinkedIn and the rest). A channel with no logo shows a monogram. Only PNG, SVG, JPEG, WebP and GIF images are taken."
-msgstr ""
-
-#: admin/pages/skills-entries.php:70
-msgid "Channels are easier to tell apart at a glance."
-msgstr ""
-
-#: admin/pages/skills-entries.php:71
-msgid "When an administrator sets or clears a logo in PlanWeb → Settings."
-msgstr ""
-
-#: admin/pages/skills-entries.php:72
-msgid "The Media Library."
-msgstr ""
-
-#: admin/pages/skills-entries.php:73
-msgid "Which image belongs to which channel."
-msgstr ""
-
-#: admin/pages/skills-entries.php:74
-msgid "Nothing. No logo is fetched from any service."
-msgstr ""
-
-#: admin/pages/skills-entries.php:82
-msgid "Overdue sweep, every day at 06:00"
-msgstr ""
-
-#: admin/pages/skills-entries.php:83
-msgid "Marks every entry whose date has passed and that is still open (Idea, Draft, Approved or Due) as overdue, and takes the mark off an entry that is no longer overdue. Dates are never changed and nothing is deleted. When anything changed, the Dashboard counts are made again."
-msgstr ""
-
-#: admin/pages/skills-entries.php:84
-msgid "The Calendar and the Dashboard show what slipped."
-msgstr ""
-
-#: admin/pages/skills-entries.php:85
-msgid "Every day at 06:00 site time, once switched on under Scheduled jobs in PlanWeb → Settings (off by default)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:86
-msgid "Every calendar entry's date and status."
-msgstr ""
-
-#: admin/pages/skills-entries.php:87
-msgid "An overdue mark on each late entry."
-msgstr ""
-
-#: admin/pages/skills-entries.php:94
-msgid "Repeats, every day at 06:15"
-msgstr ""
-
-#: admin/pages/skills-entries.php:95
-msgid "For each entry set to repeat every week or every month whose date has passed, makes one next entry on the first weekly or monthly date from today on (a month that is too short uses its last day), with the same title, time, Type, Channels and Owner, status Idea, and no note or link. The old entry is marked so it never repeats twice and is otherwise left as it is. At most 50 are made a run."
-msgstr ""
-
-#: admin/pages/skills-entries.php:96
-msgid "Regular work (a weekly post, a monthly newsletter) appears on the calendar without being typed again."
-msgstr ""
-
-#: admin/pages/skills-entries.php:97
-msgid "Every day at 06:15 site time, once switched on under Scheduled jobs (off by default)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:98
-msgid "Past entries and their repeat setting."
-msgstr ""
-
-#: admin/pages/skills-entries.php:99
-msgid "The new entries, and a mark on each entry that has repeated."
-msgstr ""
-
-#: admin/pages/skills-entries.php:106
-msgid "Reminder emails, every day at 08:00"
-msgstr ""
-
-#: admin/pages/skills-entries.php:107
-msgid "Sends each site user one plain-text email listing their entries that are due within the chosen number of days (1 to 14, default 1) and still open. \"Their\" means the user who created the entry; an entry with no such user is skipped. An entry is reminded once for its date; an email that fails is tried again on the next run. A remembered list of what was sent is cleared of dates more than 35 days old."
-msgstr ""
-
-#: admin/pages/skills-entries.php:108
-msgid "People hear about their own work before it is due."
-msgstr ""
-
-#: admin/pages/skills-entries.php:109
-msgid "Every day at 08:00 site time, once switched on under Scheduled jobs (off by default)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:110
-msgid "Entries due soon, and each entry author's name and email address."
-msgstr ""
-
-#: admin/pages/skills-entries.php:111
-msgid "Which entry and date has been reminded."
-msgstr ""
-
-#: admin/pages/skills-entries.php:112
-msgid "An email through the site's own email (wp_mail) to the site user who owns the entry: their name, and the date, time, title and status of each entry, with a link to the calendar. Never to anyone without an account on this site."
-msgstr ""
-
-#: admin/pages/skills-entries.php:118
-msgid "Weekly digest email, Monday at 08:30"
-msgstr ""
-
-#: admin/pages/skills-entries.php:119
-msgid "Sends one plain-text email listing the next 7 days (not yet sent or done) and everything overdue. An optional first line of up to 120 characters can be set. When there is nothing to list, no email is sent. It goes once a week; if sending fails it is tried again on the next run."
-msgstr ""
-
-#: admin/pages/skills-entries.php:120
-msgid "The week ahead in one email, without opening the site."
-msgstr ""
-
-#: admin/pages/skills-entries.php:121
-msgid "Every Monday at 08:30 site time, once switched on under Scheduled jobs (off by default)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:122
-msgid "Entries up to 7 days ahead and the overdue ones, the site name and the administration email address (Settings → General)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:123
-msgid "The week last mailed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:124
-msgid "An email through the site's own email (wp_mail) to the administration email address: the date, time, title and status of each entry, with a link to the calendar."
-msgstr ""
-
-#: admin/pages/skills-entries.php:130
-msgid "Putting the jobs on the clock"
-msgstr ""
-
-#: admin/pages/skills-entries.php:131
-msgid "Each of the four jobs is put on WordPress's own scheduler when it is switched on and taken off when it is switched off or PlanWeb is off. The times are in the site's time zone. The switches, the reminder days and the digest's first line are saved from the Scheduled jobs form or the settings/jobs route; a bad value is refused before anything is saved. The planweb_job_email filter can stop any email or change its text, never who it goes to."
-msgstr ""
-
-#: admin/pages/skills-entries.php:132
-msgid "Nothing runs or emails anyone until you choose it."
-msgstr ""
-
-#: admin/pages/skills-entries.php:133
-msgid "On each admin page load (only when something must change) and right after the jobs are saved."
-msgstr ""
-
-#: admin/pages/skills-entries.php:134
-msgid "The job switches."
-msgstr ""
-
-#: admin/pages/skills-entries.php:135
-msgid "The job settings and the scheduled events."
-msgstr ""
-
-#: admin/pages/skills-entries.php:144
-msgid "Dashboard counts, every hour"
-msgstr ""
-
-#: admin/pages/skills-entries.php:145
-msgid "Reads every entry once and counts: the total, due today, the next 7, 30 and 90 days by Type, overdue (and the oldest), waiting (Draft), ready (Approved or Due), each Status, entries per month for the last six months and the next entry. When the site schedule is on it also counts the site's scheduled and missed posts and newsletters. The counts are kept for three hours."
-msgstr ""
-
-#: admin/pages/skills-entries.php:146
-msgid "The Dashboard box and the header read stored numbers, so nothing is counted while a screen loads."
-msgstr ""
-
-#: admin/pages/skills-entries.php:147
-msgid "Every hour (first run a minute after an admin visit), and again in the background soon after an entry is saved, trashed or restored, or a job changed entries. Count now (the dashboard/count route) counts at once."
-msgstr ""
-
-#: admin/pages/skills-entries.php:148
-msgid "Every calendar entry, and the site schedule when it is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:149
-msgid "A stored copy of the counts (three hours)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:156
-msgid "The \"PlanWeb: next 7 days\" box"
-msgstr ""
-
-#: admin/pages/skills-entries.php:157
-msgid "A box on the WordPress Dashboard with cards for Due today, Next 7 days, Overdue, Scheduled on the site and the calendar feed (only figures above zero get a card), then up to ten items for the next 7 days: PlanWeb entries and, when the site schedule is on, scheduled and missed posts and newsletters. With nothing planned it is one line and one button. If the counts are missing or from yesterday, it asks for a count in the background."
-msgstr ""
-
-#: admin/pages/skills-entries.php:158
-msgid "The week ahead is the first thing seen after signing in."
-msgstr ""
-
-#: admin/pages/skills-entries.php:159
-msgid "Each time the WordPress Dashboard is opened by someone who works with entries."
-msgstr ""
-
-#: admin/pages/skills-entries.php:160
-msgid "The stored counts, the next 7 days of entries and the site schedule."
-msgstr ""
-
-#: admin/pages/skills-entries.php:161
-msgid "Nothing, apart from asking for a count when it is missing."
-msgstr ""
-
-#: admin/pages/skills-entries.php:170
-msgid "Calendar feed (.ics)"
-msgstr ""
-
-#: admin/pages/skills-entries.php:171
-msgid "A read-only iCalendar feed at /wp-json/planweb/v1/calendar.ics with a secret key, for Google Calendar, Apple Calendar or Outlook to subscribe to. It holds PlanWeb's entries from 90 days ago on, and the site schedule from 90 days ago to a year ahead: date, time, title, Type, Channels, Status and link, never the note. A title that looks like it holds an email address or phone number is replaced. It can be narrowed to marketing items or to open ones. A wrong or missing key gets a \"not found\" answer, and the feed is never cached or indexed. It is off until an administrator makes a key; making a new key stops the old address."
-msgstr ""
-
-#: admin/pages/skills-entries.php:172
-msgid "The plan shows in the calendar app the team already uses."
-msgstr ""
-
-#: admin/pages/skills-entries.php:173
-msgid "Whenever a calendar app asks for the address with the key. The key is made or removed by an administrator in PlanWeb → Settings → Calendar feed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:174
-msgid "The calendar entries and the site schedule."
-msgstr ""
-
-#: admin/pages/skills-entries.php:175
-msgid "The feed key (only when an administrator makes or removes it)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:176
-msgid "Only to whoever asks with the key, usually a calendar service: the date, time, title, Type, Channels, Status and link of each item. Nothing is pushed, and nothing comes back."
-msgstr ""
-
-#: admin/pages/skills-entries.php:182
-msgid "The site schedule beside the entries"
-msgstr ""
-
-#: admin/pages/skills-entries.php:183
-msgid "Reads, live and read only, the posts this site has published or scheduled (every public post type by default) and, when FluentCRM is there, its newsletter campaigns (title, status and send time; never recipients). A scheduled post more than five minutes past its time is shown as \"Missed schedule\". These show beside PlanWeb's entries in the Dashboard box, its counts, the calendar feed and the dashboard and month routes. Nothing is copied into PlanWeb and PlanWeb publishes nothing."
-msgstr ""
-
-#: admin/pages/skills-entries.php:184
-msgid "One schedule instead of two, and a missed post is easy to spot."
-msgstr ""
-
-#: admin/pages/skills-entries.php:185
-msgid "Each time one of those places is drawn or asked for. On unless switched off in PlanWeb → Settings → Site schedule."
-msgstr ""
-
-#: admin/pages/skills-entries.php:186
-msgid "Published and scheduled posts, and FluentCRM's campaigns table."
-msgstr ""
-
-#: admin/pages/skills-entries.php:187
-msgid "Only the switch and, through the settings/site route, which sources show."
-msgstr ""
-
-#: admin/pages/skills-entries.php:196
-msgid "PlanWeb's REST routes"
-msgstr ""
-
-#: admin/pages/skills-entries.php:197
-msgid "Routes under planweb/v1 for the dashboard numbers, Count now, the entry list, the timeline, a month, one entry, adding, changing and trashing entries (for people who work with entries), and the settings, the import, the services list, the feed key, the scheduled jobs and the site schedule (administrators only). Each route needs a signed-in user with the right capability and, in a browser, a valid security token; an application password needs no token. The built-in WordPress routes for entries are limited to people who work with entries too."
-msgstr ""
-
-#: admin/pages/skills-entries.php:198
-msgid "Other tools and scripts on the team's side can read and change the plan with the same checks as the screens."
-msgstr ""
-
-#: admin/pages/skills-entries.php:199
-msgid "When a signed-in user or an app with an application password calls a route."
-msgstr ""
-
-#: admin/pages/skills-entries.php:200
-msgid "Entries, the stored counts, settings and the site schedule."
-msgstr ""
-
-#: admin/pages/skills-entries.php:201
-msgid "Entries and PlanWeb's settings, only through the change routes."
-msgstr ""
-
-#: admin/pages/skills-entries.php:202
-msgid "Nothing beyond the answer to the caller."
-msgstr ""
-
-#: admin/pages/skills-entries.php:208
-msgid "Connected services list"
-msgstr ""
-
-#: admin/pages/skills-entries.php:209
-msgid "Lists the services the plan names with their state: FluentCRM (active or not) and Social posts (on, off or not available, as a site says through the planweb_social_posts_on filter). A site can add its own posting tools through the planweb_services filter; none are listed by default. None of them is connected."
-msgstr ""
-
-#: admin/pages/skills-entries.php:210
-msgid "Shows at a glance which tools the calendar knows about."
-msgstr ""
-
-#: admin/pages/skills-entries.php:211
-msgid "When an administrator asks the services route."
-msgstr ""
-
-#: admin/pages/skills-entries.php:212
-msgid "Whether FluentCRM is active, and the two filters."
-msgstr ""
-
-#: admin/pages/skills-entries.php:220
-msgid "Command line: wp planweb"
-msgstr ""
-
-#: admin/pages/skills-entries.php:221
-msgid "wp planweb verify compares an earlier Dates list with the imported entries one for one and lists the differences (it only reads). wp planweb import runs the Dates import again, adding only dates not imported yet. Both stop when PlanWeb is switched off."
-msgstr ""
-
-#: admin/pages/skills-entries.php:222
-msgid "Check or repeat the import from a terminal."
-msgstr ""
-
-#: admin/pages/skills-entries.php:223
-msgid "When someone runs the command with WP-CLI."
-msgstr ""
-
-#: admin/pages/skills-entries.php:224
-msgid "The earlier Dates list and the imported entries."
-msgstr ""
-
-#: admin/pages/skills-entries.php:225
-msgid "verify: nothing. import: the new entries and the import result."
-msgstr ""
-
-#: admin/pages/skills-entries.php:234
-msgid "Import from an earlier Dates list"
-msgstr ""
-
-#: admin/pages/skills-entries.php:235
-msgid "Only when a site names an earlier Dates list through the planweb_import_source filter (none by default). Each date in it becomes one entry with its date, title and note, Type Reminder and Status Idea. A date already imported is skipped, even if its entry is in the Trash, so running it again adds nothing twice. Entries that look as if they hold an email address or phone number are listed for checking. A one-for-one check shows what is the same, different, missing or extra. The earlier list is never changed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:236
-msgid "Moving from the old list loses nothing and can be checked."
-msgstr ""
-
-#: admin/pages/skills-entries.php:237
-msgid "Once, on the first admin page an administrator opens after PlanWeb is switched on; again when Run the import again is pressed or wp planweb import is run."
-msgstr ""
-
-#: admin/pages/skills-entries.php:238
-msgid "The named Dates list and the entries already imported."
-msgstr ""
-
-#: admin/pages/skills-entries.php:239
-msgid "The new entries, where each came from, and the import result."
-msgstr ""
-
-#: admin/pages/skills-entries.php:246
-msgid "Update check"
-msgstr ""
-
-#: admin/pages/skills-entries.php:247
-msgid "In the direct build only, asks the project's public release list on GitHub Pages for a newer stable PlanWeb and offers it on WordPress's Updates screen. A downloaded update is kept only when its checksum matches the list. Switched off with the PLANWEB_NO_REGISTRY_UPDATES constant or the planweb_registry_updates filter; the WordPress.org build does not carry it."
-msgstr ""
-
-#: admin/pages/skills-entries.php:248
-msgid "New releases arrive through the normal Updates screen, checked before they are installed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:249
-msgid "When WordPress checks for plugin updates, at most every 12 hours (1 hour after a failed check)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:250
-msgid "The public release list."
-msgstr ""
-
-#: admin/pages/skills-entries.php:251
-msgid "A cached copy of the release list (12 hours)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:252
-msgid "A plain request to the public release list on GitHub Pages with a generic user agent, carrying no site address or data; and, when you update, the download from the project's GitHub releases."
-msgstr ""
-
-#: admin/pages/skills-entries.php:258
-msgid "Uninstall, with a backup first"
-msgstr ""
-
-#: admin/pages/skills-entries.php:259
-msgid "Deleting the plugin always takes its scheduled events off the clock. By default nothing else is deleted. Only when \"Delete this plugin's data\" is ticked in PlanWeb → Settings does it first write a compressed backup of every PlanWeb setting to wp-content/uploads/wugweb-backups (a folder closed to visitors) and then delete those settings and its cached counts. If the backup cannot be written, nothing is deleted. Calendar entries, their lists and the user rights are never deleted."
-msgstr ""
-
-#: admin/pages/skills-entries.php:260
-msgid "Removing the plugin never loses the plan, and settings can be restored from the backup."
-msgstr ""
-
-#: admin/pages/skills-entries.php:261
-msgid "When the plugin is deleted from the Plugins screen."
-msgstr ""
-
-#: admin/pages/skills-entries.php:262
-msgid "PlanWeb's settings."
-msgstr ""
-
-#: admin/pages/skills-entries.php:263
-msgid "The backup file, then removes the settings (only when ticked)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:270
-msgid "Plugins screen details, help and More from Kits"
-msgstr ""
-
-#: admin/pages/skills-entries.php:271
-msgid "On the Plugins screen PlanWeb shows its icon, links and a View details window read from its own readme and screenshots. Its screens carry an About PlanWeb help tab. The last tab, More from Kits, lists the other Kits plugins with one link each."
-msgstr ""
-
-#: admin/pages/skills-entries.php:272
-msgid "Information about the plugin without leaving the site."
-msgstr ""
-
-#: admin/pages/skills-entries.php:273
-msgid "When the Plugins screen, a PlanWeb screen or the More from Kits tab is opened."
-msgstr ""
-
-#: admin/pages/skills-entries.php:274
-msgid "The plugin's own readme and image files, and which plugins are installed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:276
-msgid "Nothing. No request is made and nothing is tracked."
-msgstr ""
-
-#: admin/pages/skills-own.php:47
-msgid "Name"
-msgstr ""
-
-#: admin/pages/skills-own.php:48
-#: admin/pages/skills-page.php:106
-msgid "What happens"
-msgstr ""
-
-#: admin/pages/skills-own.php:49
-#: admin/pages/skills-page.php:107
-msgid "Why"
-msgstr ""
-
-#: admin/pages/skills-own.php:50
-#: admin/pages/skills-page.php:108
-msgid "When"
-msgstr ""
-
-#: admin/pages/skills-own.php:51
-#: admin/pages/skills-page.php:109
-msgid "Reads"
-msgstr ""
-
-#: admin/pages/skills-own.php:52
-#: admin/pages/skills-page.php:110
-msgid "Stores"
-msgstr ""
-
-#: admin/pages/skills-own.php:53
-#: admin/pages/skills-page.php:111
-msgid "Leaves the site"
-msgstr ""
-
-#: admin/pages/skills-own.php:54
-msgid "Code (file or place, optional)"
-msgstr ""
-
-#: admin/pages/skills-own.php:62
-#: admin/pages/skills-own.php:88
-#: admin/pages/skills-page.php:147
-#: admin/settings-ui/logos.php:126
-msgid "Not allowed."
-msgstr ""
-
-#: admin/pages/skills-own.php:103
-msgid "Skill added."
-msgstr ""
-
-#: admin/pages/skills-own.php:104
-msgid "Skill removed."
-msgstr ""
-
-#: admin/pages/skills-own.php:105
-msgid "Not added: a skill needs a name and what happens."
-msgstr ""
-
-#: admin/pages/skills-own.php:117
-#: admin/pages/skills-own.php:139
-msgid "Add a skill"
-msgstr ""
-
-#: admin/pages/skills-own.php:118
-msgid "Describe something this site does with the plugin that the list does not cover, for example a routine your team follows. It is shown here and in the SKILL.md download; it changes nothing on the site."
-msgstr ""
-
-#: admin/pages/skills-own.php:122
-msgid "Group"
-msgstr ""
-
-#: admin/pages/skills-own.php:155
-msgid "Remove"
-msgstr ""
-
-#. translators: %s: skill name.
-#: admin/pages/skills-own.php:155
-#, php-format
-msgid "Remove %s"
-msgstr ""
-
-#: admin/pages/skills-page.php:36
+#: admin/pages/skills.php:36
 msgid "The calendar and its entries"
 msgstr ""
 
-#: admin/pages/skills-page.php:37
+#: admin/pages/skills.php:37
 msgid "Scheduled jobs (off until you switch them on)"
 msgstr ""
 
-#: admin/pages/skills-page.php:38
+#: admin/pages/skills.php:38
 msgid "Dashboard and counts"
 msgstr ""
 
-#: admin/pages/skills-page.php:39
+#: admin/pages/skills.php:39
 msgid "Calendar feed and the site schedule"
 msgstr ""
 
-#: admin/pages/skills-page.php:40
+#: admin/pages/skills.php:40
 msgid "Routes and command line"
 msgstr ""
 
-#: admin/pages/skills-page.php:41
+#: admin/pages/skills.php:41
 msgid "Import, updates and uninstall"
 msgstr ""
 
+#: admin/pages/skills.php:106
+#: admin/sections/skills/own.php:48
+msgid "What happens"
+msgstr ""
+
+#: admin/pages/skills.php:107
+#: admin/sections/skills/own.php:49
+msgid "Why"
+msgstr ""
+
+#: admin/pages/skills.php:108
+#: admin/sections/skills/own.php:50
+msgid "When"
+msgstr ""
+
+#: admin/pages/skills.php:109
+#: admin/sections/skills/own.php:51
+msgid "Reads"
+msgstr ""
+
+#: admin/pages/skills.php:110
+#: admin/sections/skills/own.php:52
+msgid "Stores"
+msgstr ""
+
+#: admin/pages/skills.php:111
+#: admin/sections/skills/own.php:53
+msgid "Leaves the site"
+msgstr ""
+
 #. translators: %s: version.
-#: admin/pages/skills-page.php:120
+#: admin/pages/skills.php:120
 #, php-format
 msgid "PlanWeb %s on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:121
+#: admin/pages/skills.php:121
 msgid "Everything PlanWeb does by itself or when asked. Written from the plugin code; the Code line names the file. Jobs and features switched off on this site are marked."
 msgstr ""
 
-#: admin/pages/skills-page.php:129
+#: admin/pages/skills.php:129
 msgid "switched off on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:129
+#: admin/pages/skills.php:129
 msgid "added on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:136
-#: admin/pages/skills-page.php:189
+#: admin/pages/skills.php:136
+#: admin/sections/skills/entries.php:314
 msgid "Code"
 msgstr ""
 
-#: admin/pages/skills-page.php:161
-msgid "Everything PlanWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
+#: admin/pages/skills.php:147
+#: admin/sections/settings/logos.php:126
+#: admin/sections/skills/own.php:62
+#: admin/sections/skills/own.php:88
+msgid "Not allowed."
 msgstr ""
 
-#: admin/pages/skills-page.php:165
-msgid "Download as a skill (SKILL.md)"
+#: admin/screen.php:17
+#: admin/screen.php:22
+msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
-#: admin/pages/skills-page.php:177
-msgid "Switched off"
+#: admin/screen.php:25
+#: admin/tab-nav.php:68
+msgid "Dashboard"
 msgstr ""
 
-#: admin/pages/skills-page.php:180
-msgid "Added by you"
+#: admin/screen.php:27
+#: admin/tab-nav.php:70
+msgid "Skills"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:34
+msgid "Scheduled jobs"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:35
+msgid "Four small jobs that run once a day or once a week, all off until you switch them on. Nothing is posted to any social network. The two emails go only to people with an account on this site, sent by this site's own email (wp_mail), and only when switched on here."
+msgstr ""
+
+#: admin/sections/settings/jobs.php:42
+msgid "Overdue sweep"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:42
+msgid "Every day at 06:00 (site time), mark entries whose date has passed and that are still open (idea, draft, approved or due) as overdue, so the Calendar and Dashboard show them. Dates are never changed and nothing is deleted."
+msgstr ""
+
+#: admin/sections/settings/jobs.php:43
+msgid "Repeats"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:43
+msgid "Every day at 06:15, make the next entry for an entry set to repeat every week or month, once its date has passed. One is made, with status Idea, and the old entry is marked so it never repeats twice. At most 50 a day."
+msgstr ""
+
+#: admin/sections/settings/jobs.php:44
+msgid "Reminders by email"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:44
+msgid "Every day at 08:00, email each site user a list of their entries that are due soon and not finished. \"Their\" means the user who created the entry; an entry with no such user is skipped."
+msgstr ""
+
+#: admin/sections/settings/jobs.php:45
+msgid "Weekly digest by email"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:45
+msgid "Every Monday at 08:30, email the site administrator address (Settings, General) the next 7 days and what is overdue."
+msgstr ""
+
+#. translators: %s: the job's name.
+#: admin/sections/settings/jobs.php:48
+#: admin/sections/settings/jobs.php:49
+#: admin/widgets/next-cards.php:107
+#: includes/rest/rest.php:841
+msgid "On"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:48
+#: includes/rest/rest.php:841
+msgid "Off"
+msgstr ""
+
+#. translators: %s: the job's name.
+#: admin/sections/settings/jobs.php:49
+#, php-format
+msgid "%s: on"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:53
+msgid "Remind this many days ahead (1 to 14)"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:57
+msgid "First line of the email (optional)"
+msgstr ""
+
+#: admin/sections/settings/jobs.php:60
+msgid "Save scheduled jobs"
 msgstr ""
 
 #. translators: %s: channel name.
-#: admin/settings-ui/logos.php:69
+#: admin/sections/settings/logos.php:69
 #, php-format
 msgid "Replace logo of %s"
 msgstr ""
 
 #. translators: %s: channel name.
-#: admin/settings-ui/logos.php:69
+#: admin/sections/settings/logos.php:69
 #, php-format
 msgid "Choose logo for %s"
 msgstr ""
 
-#: admin/settings-ui/logos.php:70
+#: admin/sections/settings/logos.php:70
 msgid "Replace logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:70
+#: admin/sections/settings/logos.php:70
 msgid "Choose logo"
 msgstr ""
 
 #. translators: %s: channel name.
-#: admin/settings-ui/logos.php:73
+#: admin/sections/settings/logos.php:73
 msgid "Remove logo"
 msgstr ""
 
 #. translators: %s: channel name.
-#: admin/settings-ui/logos.php:73
+#: admin/sections/settings/logos.php:73
 #, php-format
 msgid "Remove logo of %s"
 msgstr ""
 
-#: admin/settings-ui/logos.php:92
+#: admin/sections/settings/logos.php:92
 msgid "Choose a logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:93
+#: admin/sections/settings/logos.php:93
 msgid "Use this logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:102
+#: admin/sections/settings/logos.php:102
 msgid "Logo saved."
 msgstr ""
 
-#: admin/settings-ui/logos.php:103
+#: admin/sections/settings/logos.php:103
 msgid "Logo removed. The letter shows instead."
 msgstr ""
 
-#: admin/settings-ui/logos.php:104
+#: admin/sections/settings/logos.php:104
 msgid "That file is not a PNG, SVG, JPEG, WebP or GIF image of yours."
 msgstr ""
 
-#: admin/settings-ui/logos.php:150
+#: admin/sections/settings/logos.php:149
+#: admin/sections/skills/entries.php:68
+msgid "Channel logos"
+msgstr ""
+
+#: admin/sections/settings/logos.php:150
 msgid "Each channel shows the logo you choose from the Media Library. Without one it shows a letter in a circle. Nothing is fetched from any service."
 msgstr ""
 
-#: admin/settings-ui/logos.php:151
+#: admin/sections/settings/logos.php:151
 msgid "Channel"
 msgstr ""
 
-#: admin/settings-ui/logos.php:151
+#: admin/sections/settings/logos.php:151
 msgid "Logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:151
+#: admin/sections/settings/logos.php:151
 msgid "Actions"
 msgstr ""
 
-#: admin/settings-ui/logos.php:154
+#: admin/sections/settings/logos.php:154
 msgid "Your logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:154
+#: admin/sections/settings/logos.php:154
 msgid "Letter"
+msgstr ""
+
+#: admin/sections/skills/entries.php:20
+msgid "Switching on and who may use it"
+msgstr ""
+
+#: admin/sections/skills/entries.php:21
+msgid "Activating PlanWeb switches it on. Once on, editors and administrators get the rights to add and change calendar entries, and administrators also get the right to set Approved or Sent. The fixed lists (Type, Channel, Owner) are added once. Deactivating switches it off: the rights come off the roles and the scheduled jobs are taken off the clock. Entries and settings are kept either way."
+msgstr ""
+
+#: admin/sections/skills/entries.php:22
+msgid "Only the people who plan work see the calendar, and only an administrator can mark something approved or sent."
+msgstr ""
+
+#: admin/sections/skills/entries.php:23
+msgid "When the plugin is activated or deactivated; the setup runs once on the next page load after it is switched on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:24
+msgid "The site's user roles."
+msgstr ""
+
+#: admin/sections/skills/entries.php:25
+msgid "The on/off setting, the setup marker, the rights on the Editor and Administrator roles, and the list values."
+msgstr ""
+
+#: admin/sections/skills/entries.php:26
+#: admin/sections/skills/entries.php:50
+#: admin/sections/skills/entries.php:61
+#: admin/sections/skills/entries.php:62
+#: admin/sections/skills/entries.php:88
+#: admin/sections/skills/entries.php:100
+#: admin/sections/skills/entries.php:136
+#: admin/sections/skills/entries.php:150
+#: admin/sections/skills/entries.php:162
+#: admin/sections/skills/entries.php:188
+#: admin/sections/skills/entries.php:213
+#: admin/sections/skills/entries.php:214
+#: admin/sections/skills/entries.php:226
+#: admin/sections/skills/entries.php:240
+#: admin/sections/skills/entries.php:264
+#: admin/sections/skills/entries.php:275
+msgid "Nothing."
+msgstr ""
+
+#: admin/sections/skills/entries.php:32
+msgid "Calendar entries and their checks"
+msgstr ""
+
+#: admin/sections/skills/entries.php:33
+msgid "Each entry is a private item with a date, an optional time, a title, a note, a Type (content, social, email, campaign, reminder), any number of Channels, a team Owner, a Status and a link. Before an entry is saved PlanWeb refuses a missing title or date, a time not like 09:30, a link to anywhere but this site or the social sites it knows, and an email address or phone number in the title or note. Only an administrator can set Approved or Sent, and Due cannot be picked by hand."
+msgstr ""
+
+#: admin/sections/skills/entries.php:34
+msgid "The calendar stays the team's plan: no personal data and no links to unknown sites."
+msgstr ""
+
+#: admin/sections/skills/entries.php:35
+msgid "Each time an entry is added or changed, from the Calendar's form or through the routes."
+msgstr ""
+
+#: admin/sections/skills/entries.php:36
+msgid "The entry as typed, and its status before the change."
+msgstr ""
+
+#: admin/sections/skills/entries.php:37
+msgid "The entry (a hidden post type), its details and its Type, Channel and Owner."
+msgstr ""
+
+#: admin/sections/skills/entries.php:38
+msgid "Nothing. Nothing is posted to any social network."
+msgstr ""
+
+#: admin/sections/skills/entries.php:44
+msgid "Month, week and timeline"
+msgstr ""
+
+#: admin/sections/skills/entries.php:45
+msgid "The Calendar shows the entries as a month grid (Monday first, today marked), a week with one row per day, or a timeline with one lane per Type and a list of the same entries under it. A filter bar narrows it by Type, Status, Owner, Channel and a From and To date. The add and edit form sits under it; if a save is refused, what was typed is kept for five minutes so it is not lost."
+msgstr ""
+
+#: admin/sections/skills/entries.php:46
+msgid "See the plan the way that suits the moment, and fix a refused entry without typing it again."
+msgstr ""
+
+#: admin/sections/skills/entries.php:47
+msgid "When someone who works with entries opens PlanWeb → Calendar or saves the form."
+msgstr ""
+
+#: admin/sections/skills/entries.php:48
+msgid "The calendar entries for the dates shown."
+msgstr ""
+
+#: admin/sections/skills/entries.php:49
+msgid "Nothing while looking. A saved entry; a refused one is kept for five minutes for that user only."
+msgstr ""
+
+#: admin/sections/skills/entries.php:56
+msgid "Dashboard and Entries tabs"
+msgstr ""
+
+#: admin/sections/skills/entries.php:57
+msgid "The Dashboard tab lists what is coming up in the next 60 days; the Entries tab lists the last 30 days and the next year. Each row has the date, the entry, its Type and Status and an Edit button, with the add form below. The header line shows how many entries fall in the next 7 days (from the stored counts) and whether the calendar feed is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:58
+msgid "A quick list of what is next without opening the month grid."
+msgstr ""
+
+#: admin/sections/skills/entries.php:59
+msgid "When the tab is opened."
+msgstr ""
+
+#: admin/sections/skills/entries.php:60
+msgid "The calendar entries in the range, and the stored counts for the header."
+msgstr ""
+
+#: admin/sections/skills/entries.php:69
+msgid "An administrator can pick an image from the Media Library as the logo of a channel (Site, X, LinkedIn and the rest). A channel with no logo shows a monogram. Only PNG, SVG, JPEG, WebP and GIF images are taken."
+msgstr ""
+
+#: admin/sections/skills/entries.php:70
+msgid "Channels are easier to tell apart at a glance."
+msgstr ""
+
+#: admin/sections/skills/entries.php:71
+msgid "When an administrator sets or clears a logo in PlanWeb → Settings."
+msgstr ""
+
+#: admin/sections/skills/entries.php:72
+msgid "The Media Library."
+msgstr ""
+
+#: admin/sections/skills/entries.php:73
+msgid "Which image belongs to which channel."
+msgstr ""
+
+#: admin/sections/skills/entries.php:74
+msgid "Nothing. No logo is fetched from any service."
+msgstr ""
+
+#: admin/sections/skills/entries.php:82
+msgid "Overdue sweep, every day at 06:00"
+msgstr ""
+
+#: admin/sections/skills/entries.php:83
+msgid "Marks every entry whose date has passed and that is still open (Idea, Draft, Approved or Due) as overdue, and takes the mark off an entry that is no longer overdue. Dates are never changed and nothing is deleted. When anything changed, the Dashboard counts are made again."
+msgstr ""
+
+#: admin/sections/skills/entries.php:84
+msgid "The Calendar and the Dashboard show what slipped."
+msgstr ""
+
+#: admin/sections/skills/entries.php:85
+msgid "Every day at 06:00 site time, once switched on under Scheduled jobs in PlanWeb → Settings (off by default)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:86
+msgid "Every calendar entry's date and status."
+msgstr ""
+
+#: admin/sections/skills/entries.php:87
+msgid "An overdue mark on each late entry."
+msgstr ""
+
+#: admin/sections/skills/entries.php:94
+msgid "Repeats, every day at 06:15"
+msgstr ""
+
+#: admin/sections/skills/entries.php:95
+msgid "For each entry set to repeat every week or every month whose date has passed, makes one next entry on the first weekly or monthly date from today on (a month that is too short uses its last day), with the same title, time, Type, Channels and Owner, status Idea, and no note or link. The old entry is marked so it never repeats twice and is otherwise left as it is. At most 50 are made a run."
+msgstr ""
+
+#: admin/sections/skills/entries.php:96
+msgid "Regular work (a weekly post, a monthly newsletter) appears on the calendar without being typed again."
+msgstr ""
+
+#: admin/sections/skills/entries.php:97
+msgid "Every day at 06:15 site time, once switched on under Scheduled jobs (off by default)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:98
+msgid "Past entries and their repeat setting."
+msgstr ""
+
+#: admin/sections/skills/entries.php:99
+msgid "The new entries, and a mark on each entry that has repeated."
+msgstr ""
+
+#: admin/sections/skills/entries.php:106
+msgid "Reminder emails, every day at 08:00"
+msgstr ""
+
+#: admin/sections/skills/entries.php:107
+msgid "Sends each site user one plain-text email listing their entries that are due within the chosen number of days (1 to 14, default 1) and still open. \"Their\" means the user who created the entry; an entry with no such user is skipped. An entry is reminded once for its date; an email that fails is tried again on the next run. A remembered list of what was sent is cleared of dates more than 35 days old."
+msgstr ""
+
+#: admin/sections/skills/entries.php:108
+msgid "People hear about their own work before it is due."
+msgstr ""
+
+#: admin/sections/skills/entries.php:109
+msgid "Every day at 08:00 site time, once switched on under Scheduled jobs (off by default)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:110
+msgid "Entries due soon, and each entry author's name and email address."
+msgstr ""
+
+#: admin/sections/skills/entries.php:111
+msgid "Which entry and date has been reminded."
+msgstr ""
+
+#: admin/sections/skills/entries.php:112
+msgid "An email through the site's own email (wp_mail) to the site user who owns the entry: their name, and the date, time, title and status of each entry, with a link to the calendar. Never to anyone without an account on this site."
+msgstr ""
+
+#: admin/sections/skills/entries.php:118
+msgid "Weekly digest email, Monday at 08:30"
+msgstr ""
+
+#: admin/sections/skills/entries.php:119
+msgid "Sends one plain-text email listing the next 7 days (not yet sent or done) and everything overdue. An optional first line of up to 120 characters can be set. When there is nothing to list, no email is sent. It goes once a week; if sending fails it is tried again on the next run."
+msgstr ""
+
+#: admin/sections/skills/entries.php:120
+msgid "The week ahead in one email, without opening the site."
+msgstr ""
+
+#: admin/sections/skills/entries.php:121
+msgid "Every Monday at 08:30 site time, once switched on under Scheduled jobs (off by default)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:122
+msgid "Entries up to 7 days ahead and the overdue ones, the site name and the administration email address (Settings → General)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:123
+msgid "The week last mailed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:124
+msgid "An email through the site's own email (wp_mail) to the administration email address: the date, time, title and status of each entry, with a link to the calendar."
+msgstr ""
+
+#: admin/sections/skills/entries.php:130
+msgid "Putting the jobs on the clock"
+msgstr ""
+
+#: admin/sections/skills/entries.php:131
+msgid "Each of the four jobs is put on WordPress's own scheduler when it is switched on and taken off when it is switched off or PlanWeb is off. The times are in the site's time zone. The switches, the reminder days and the digest's first line are saved from the Scheduled jobs form or the settings/jobs route; a bad value is refused before anything is saved. The planweb_job_email filter can stop any email or change its text, never who it goes to."
+msgstr ""
+
+#: admin/sections/skills/entries.php:132
+msgid "Nothing runs or emails anyone until you choose it."
+msgstr ""
+
+#: admin/sections/skills/entries.php:133
+msgid "On each admin page load (only when something must change) and right after the jobs are saved."
+msgstr ""
+
+#: admin/sections/skills/entries.php:134
+msgid "The job switches."
+msgstr ""
+
+#: admin/sections/skills/entries.php:135
+msgid "The job settings and the scheduled events."
+msgstr ""
+
+#: admin/sections/skills/entries.php:144
+msgid "Dashboard counts, every hour"
+msgstr ""
+
+#: admin/sections/skills/entries.php:145
+msgid "Reads every entry once and counts: the total, due today, the next 7, 30 and 90 days by Type, overdue (and the oldest), waiting (Draft), ready (Approved or Due), each Status, entries per month for the last six months and the next entry. When the site schedule is on it also counts the site's scheduled and missed posts and newsletters. The counts are kept for three hours."
+msgstr ""
+
+#: admin/sections/skills/entries.php:146
+msgid "The Dashboard box and the header read stored numbers, so nothing is counted while a screen loads."
+msgstr ""
+
+#: admin/sections/skills/entries.php:147
+msgid "Every hour (first run a minute after an admin visit), and again in the background soon after an entry is saved, trashed or restored, or a job changed entries. Count now (the dashboard/count route) counts at once."
+msgstr ""
+
+#: admin/sections/skills/entries.php:148
+msgid "Every calendar entry, and the site schedule when it is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:149
+msgid "A stored copy of the counts (three hours)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:156
+msgid "The \"PlanWeb: next 7 days\" box"
+msgstr ""
+
+#: admin/sections/skills/entries.php:157
+msgid "A box on the WordPress Dashboard with cards for Due today, Next 7 days, Overdue, Scheduled on the site and the calendar feed (only figures above zero get a card), then up to ten items for the next 7 days: PlanWeb entries and, when the site schedule is on, scheduled and missed posts and newsletters. With nothing planned it is one line and one button. If the counts are missing or from yesterday, it asks for a count in the background."
+msgstr ""
+
+#: admin/sections/skills/entries.php:158
+msgid "The week ahead is the first thing seen after signing in."
+msgstr ""
+
+#: admin/sections/skills/entries.php:159
+msgid "Each time the WordPress Dashboard is opened by someone who works with entries."
+msgstr ""
+
+#: admin/sections/skills/entries.php:160
+msgid "The stored counts, the next 7 days of entries and the site schedule."
+msgstr ""
+
+#: admin/sections/skills/entries.php:161
+msgid "Nothing, apart from asking for a count when it is missing."
+msgstr ""
+
+#: admin/sections/skills/entries.php:170
+msgid "Calendar feed (.ics)"
+msgstr ""
+
+#: admin/sections/skills/entries.php:171
+msgid "A read-only iCalendar feed at /wp-json/planweb/v1/calendar.ics with a secret key, for Google Calendar, Apple Calendar or Outlook to subscribe to. It holds PlanWeb's entries from 90 days ago on, and the site schedule from 90 days ago to a year ahead: date, time, title, Type, Channels, Status and link, never the note. A title that looks like it holds an email address or phone number is replaced. It can be narrowed to marketing items or to open ones. A wrong or missing key gets a \"not found\" answer, and the feed is never cached or indexed. It is off until an administrator makes a key; making a new key stops the old address."
+msgstr ""
+
+#: admin/sections/skills/entries.php:172
+msgid "The plan shows in the calendar app the team already uses."
+msgstr ""
+
+#: admin/sections/skills/entries.php:173
+msgid "Whenever a calendar app asks for the address with the key. The key is made or removed by an administrator in PlanWeb → Settings → Calendar feed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:174
+msgid "The calendar entries and the site schedule."
+msgstr ""
+
+#: admin/sections/skills/entries.php:175
+msgid "The feed key (only when an administrator makes or removes it)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:176
+msgid "Only to whoever asks with the key, usually a calendar service: the date, time, title, Type, Channels, Status and link of each item. Nothing is pushed, and nothing comes back."
+msgstr ""
+
+#: admin/sections/skills/entries.php:182
+msgid "The site schedule beside the entries"
+msgstr ""
+
+#: admin/sections/skills/entries.php:183
+msgid "Reads, live and read only, the posts this site has published or scheduled (every public post type by default) and, when FluentCRM is there, its newsletter campaigns (title, status and send time; never recipients). A scheduled post more than five minutes past its time is shown as \"Missed schedule\". These show beside PlanWeb's entries in the Dashboard box, its counts, the calendar feed and the dashboard and month routes. Nothing is copied into PlanWeb and PlanWeb publishes nothing."
+msgstr ""
+
+#: admin/sections/skills/entries.php:184
+msgid "One schedule instead of two, and a missed post is easy to spot."
+msgstr ""
+
+#: admin/sections/skills/entries.php:185
+msgid "Each time one of those places is drawn or asked for. On unless switched off in PlanWeb → Settings → Site schedule."
+msgstr ""
+
+#: admin/sections/skills/entries.php:186
+msgid "Published and scheduled posts, and FluentCRM's campaigns table."
+msgstr ""
+
+#: admin/sections/skills/entries.php:187
+msgid "Only the switch and, through the settings/site route, which sources show."
+msgstr ""
+
+#: admin/sections/skills/entries.php:196
+msgid "PlanWeb's REST routes"
+msgstr ""
+
+#: admin/sections/skills/entries.php:197
+msgid "Routes under planweb/v1 for the dashboard numbers, Count now, the entry list, the timeline, a month, one entry, adding, changing and trashing entries (for people who work with entries), and the settings, the import, the services list, the feed key, the scheduled jobs and the site schedule (administrators only). Each route needs a signed-in user with the right capability and, in a browser, a valid security token; an application password needs no token. The built-in WordPress routes for entries are limited to people who work with entries too."
+msgstr ""
+
+#: admin/sections/skills/entries.php:198
+msgid "Other tools and scripts on the team's side can read and change the plan with the same checks as the screens."
+msgstr ""
+
+#: admin/sections/skills/entries.php:199
+msgid "When a signed-in user or an app with an application password calls a route."
+msgstr ""
+
+#: admin/sections/skills/entries.php:200
+msgid "Entries, the stored counts, settings and the site schedule."
+msgstr ""
+
+#: admin/sections/skills/entries.php:201
+msgid "Entries and PlanWeb's settings, only through the change routes."
+msgstr ""
+
+#: admin/sections/skills/entries.php:202
+msgid "Nothing beyond the answer to the caller."
+msgstr ""
+
+#: admin/sections/skills/entries.php:208
+msgid "Connected services list"
+msgstr ""
+
+#: admin/sections/skills/entries.php:209
+msgid "Lists the services the plan names with their state: FluentCRM (active or not) and Social posts (on, off or not available, as a site says through the planweb_social_posts_on filter). A site can add its own posting tools through the planweb_services filter; none are listed by default. None of them is connected."
+msgstr ""
+
+#: admin/sections/skills/entries.php:210
+msgid "Shows at a glance which tools the calendar knows about."
+msgstr ""
+
+#: admin/sections/skills/entries.php:211
+msgid "When an administrator asks the services route."
+msgstr ""
+
+#: admin/sections/skills/entries.php:212
+msgid "Whether FluentCRM is active, and the two filters."
+msgstr ""
+
+#: admin/sections/skills/entries.php:220
+msgid "Command line: wp planweb"
+msgstr ""
+
+#: admin/sections/skills/entries.php:221
+msgid "wp planweb verify compares an earlier Dates list with the imported entries one for one and lists the differences (it only reads). wp planweb import runs the Dates import again, adding only dates not imported yet. Both stop when PlanWeb is switched off."
+msgstr ""
+
+#: admin/sections/skills/entries.php:222
+msgid "Check or repeat the import from a terminal."
+msgstr ""
+
+#: admin/sections/skills/entries.php:223
+msgid "When someone runs the command with WP-CLI."
+msgstr ""
+
+#: admin/sections/skills/entries.php:224
+msgid "The earlier Dates list and the imported entries."
+msgstr ""
+
+#: admin/sections/skills/entries.php:225
+msgid "verify: nothing. import: the new entries and the import result."
+msgstr ""
+
+#: admin/sections/skills/entries.php:234
+msgid "Import from an earlier Dates list"
+msgstr ""
+
+#: admin/sections/skills/entries.php:235
+msgid "Only when a site names an earlier Dates list through the planweb_import_source filter (none by default). Each date in it becomes one entry with its date, title and note, Type Reminder and Status Idea. A date already imported is skipped, even if its entry is in the Trash, so running it again adds nothing twice. Entries that look as if they hold an email address or phone number are listed for checking. A one-for-one check shows what is the same, different, missing or extra. The earlier list is never changed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:236
+msgid "Moving from the old list loses nothing and can be checked."
+msgstr ""
+
+#: admin/sections/skills/entries.php:237
+msgid "Once, on the first admin page an administrator opens after PlanWeb is switched on; again when Run the import again is pressed or wp planweb import is run."
+msgstr ""
+
+#: admin/sections/skills/entries.php:238
+msgid "The named Dates list and the entries already imported."
+msgstr ""
+
+#: admin/sections/skills/entries.php:239
+msgid "The new entries, where each came from, and the import result."
+msgstr ""
+
+#: admin/sections/skills/entries.php:246
+msgid "Update check"
+msgstr ""
+
+#: admin/sections/skills/entries.php:247
+msgid "In the direct build only, asks the project's public release list on GitHub Pages for a newer stable PlanWeb and offers it on WordPress's Updates screen. A downloaded update is kept only when its checksum matches the list. Switched off with the PLANWEB_NO_REGISTRY_UPDATES constant or the planweb_registry_updates filter; the WordPress.org build does not carry it."
+msgstr ""
+
+#: admin/sections/skills/entries.php:248
+msgid "New releases arrive through the normal Updates screen, checked before they are installed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:249
+msgid "When WordPress checks for plugin updates, at most every 12 hours (1 hour after a failed check)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:250
+msgid "The public release list."
+msgstr ""
+
+#: admin/sections/skills/entries.php:251
+msgid "A cached copy of the release list (12 hours)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:252
+msgid "A plain request to the public release list on GitHub Pages with a generic user agent, carrying no site address or data; and, when you update, the download from the project's GitHub releases."
+msgstr ""
+
+#: admin/sections/skills/entries.php:258
+msgid "Uninstall, with a backup first"
+msgstr ""
+
+#: admin/sections/skills/entries.php:259
+msgid "Deleting the plugin always takes its scheduled events off the clock. By default nothing else is deleted. Only when \"Delete this plugin's data\" is ticked in PlanWeb → Settings does it first write a compressed backup of every PlanWeb setting to wp-content/uploads/wugweb-backups (a folder closed to visitors) and then delete those settings and its cached counts. If the backup cannot be written, nothing is deleted. Calendar entries, their lists and the user rights are never deleted."
+msgstr ""
+
+#: admin/sections/skills/entries.php:260
+msgid "Removing the plugin never loses the plan, and settings can be restored from the backup."
+msgstr ""
+
+#: admin/sections/skills/entries.php:261
+msgid "When the plugin is deleted from the Plugins screen."
+msgstr ""
+
+#: admin/sections/skills/entries.php:262
+msgid "PlanWeb's settings."
+msgstr ""
+
+#: admin/sections/skills/entries.php:263
+msgid "The backup file, then removes the settings (only when ticked)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:270
+msgid "Plugins screen details, help and More from Kits"
+msgstr ""
+
+#: admin/sections/skills/entries.php:271
+msgid "On the Plugins screen PlanWeb shows its icon, links and a View details window read from its own readme and screenshots. Its screens carry an About PlanWeb help tab. The last tab, More from Kits, lists the other Kits plugins with one link each."
+msgstr ""
+
+#: admin/sections/skills/entries.php:272
+msgid "Information about the plugin without leaving the site."
+msgstr ""
+
+#: admin/sections/skills/entries.php:273
+msgid "When the Plugins screen, a PlanWeb screen or the More from Kits tab is opened."
+msgstr ""
+
+#: admin/sections/skills/entries.php:274
+msgid "The plugin's own readme and image files, and which plugins are installed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:276
+msgid "Nothing. No request is made and nothing is tracked."
+msgstr ""
+
+#: admin/sections/skills/entries.php:286
+msgid "Everything PlanWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
+msgstr ""
+
+#: admin/sections/skills/entries.php:290
+msgid "Download as a skill (SKILL.md)"
+msgstr ""
+
+#: admin/sections/skills/entries.php:302
+msgid "Switched off"
+msgstr ""
+
+#: admin/sections/skills/entries.php:305
+msgid "Added by you"
+msgstr ""
+
+#: admin/sections/skills/own.php:47
+msgid "Name"
+msgstr ""
+
+#: admin/sections/skills/own.php:54
+msgid "Code (file or place, optional)"
+msgstr ""
+
+#: admin/sections/skills/own.php:103
+msgid "Skill added."
+msgstr ""
+
+#: admin/sections/skills/own.php:104
+msgid "Skill removed."
+msgstr ""
+
+#: admin/sections/skills/own.php:105
+msgid "Not added: a skill needs a name and what happens."
+msgstr ""
+
+#: admin/sections/skills/own.php:117
+#: admin/sections/skills/own.php:139
+msgid "Add a skill"
+msgstr ""
+
+#: admin/sections/skills/own.php:118
+msgid "Describe something this site does with the plugin that the list does not cover, for example a routine your team follows. It is shown here and in the SKILL.md download; it changes nothing on the site."
+msgstr ""
+
+#: admin/sections/skills/own.php:122
+msgid "Group"
+msgstr ""
+
+#: admin/sections/skills/own.php:155
+msgid "Remove"
+msgstr ""
+
+#. translators: %s: skill name.
+#: admin/sections/skills/own.php:155
+#, php-format
+msgid "Remove %s"
 msgstr ""
 
 #: admin/tab-nav.php:127
@@ -1439,28 +1441,89 @@ msgstr ""
 msgid "PlanWeb settings"
 msgstr ""
 
-#. translators: %s: number of entries in the next 7 days.
-#: admin/views/components.php:237
+#: admin/widgets/next-cards.php:36
+msgid "Not working"
+msgstr ""
+
+#: admin/widgets/next-cards.php:36
+msgid "Needs attention"
+msgstr ""
+
+#: admin/widgets/next-cards.php:66
+msgid "Due today"
+msgstr ""
+
+#: admin/widgets/next-cards.php:69
+msgid "See today"
+msgstr ""
+
+#: admin/widgets/next-cards.php:74
+#: includes/models/jobs-model.php:392
+msgid "Next 7 days"
+msgstr ""
+
+#: admin/widgets/next-cards.php:77
+msgid "See the week"
+msgstr ""
+
+#: admin/widgets/next-cards.php:82
+#: includes/models/counts-model.php:216
+#: includes/rest/rest.php:588
+msgid "Overdue"
+msgstr ""
+
+#: admin/widgets/next-cards.php:86
+msgid "See overdue"
+msgstr ""
+
+#: admin/widgets/next-cards.php:94
+msgid "Scheduled on the site"
+msgstr ""
+
+#. translators: %s: number of scheduled items that did not go out.
+#: admin/widgets/next-cards.php:98
 #, php-format
-msgid "%s entry in the next 7 days"
-msgid_plural "%s entries in the next 7 days"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/views/components.php:240
-msgid "Calendar feed on"
+msgid "%s missed"
 msgstr ""
 
-#: admin/views/components.php:240
-msgid "Calendar feed off"
+#. translators: %s: number of scheduled items that did not go out.
+#: admin/widgets/next-cards.php:98
+msgid "In the next 7 days"
 msgstr ""
 
-#: admin/views/components.php:259
-msgid "PlanWeb tabs"
+#: admin/widgets/next-cards.php:108
+msgid "Subscribers can read it"
 msgstr ""
 
-#: admin/views/components.php:316
-msgid "Table (scrolls sideways)"
+#: admin/widgets/next.php:19
+msgid "PlanWeb: next 7 days"
+msgstr ""
+
+#: admin/widgets/next.php:34
+msgid "Counting entries in the background"
+msgstr ""
+
+#: admin/widgets/next.php:34
+msgid "The numbers appear on the next view."
+msgstr ""
+
+#: admin/widgets/next.php:46
+msgid "Nothing is due in the next 7 days."
+msgstr ""
+
+#: admin/widgets/next.php:46
+msgid "Nothing is planned yet."
+msgstr ""
+
+#: admin/widgets/next.php:46
+#: admin/widgets/next.php:67
+msgid "Open the calendar"
+msgstr ""
+
+#. translators: %d: number of further entries.
+#: admin/widgets/next.php:64
+#, php-format
+msgid "And %d more."
 msgstr ""
 
 #: includes/core/store.php:34
@@ -1507,6 +1570,108 @@ msgstr ""
 #: includes/core/store.php:437
 #: includes/core/store.php:441
 msgid "Pick a value from the list."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/models/counts-model.php:208
+#, php-format
+msgid "Coming up in %d days"
+msgstr ""
+
+#: includes/models/counts-model.php:210
+msgid "Nothing planned yet"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/models/counts-model.php:219
+#, php-format
+msgid "Oldest from %s"
+msgstr ""
+
+#. translators: %s: date.
+#: includes/models/counts-model.php:219
+msgid "Nothing past its day"
+msgstr ""
+
+#: includes/models/counts-model.php:225
+#: includes/rest/rest.php:593
+msgid "Waiting for approval"
+msgstr ""
+
+#: includes/models/counts-model.php:227
+msgid "Drafts an administrator can approve"
+msgstr ""
+
+#: includes/models/counts-model.php:233
+msgid "Approved, not sent"
+msgstr ""
+
+#: includes/models/counts-model.php:235
+msgid "Approved or due"
+msgstr ""
+
+#: includes/models/counts-model.php:246
+msgid "Next date"
+msgstr ""
+
+#: includes/models/counts-model.php:247
+msgid "None"
+msgstr ""
+
+#: includes/models/counts-model.php:248
+msgid "Nothing from today on"
+msgstr ""
+
+#. translators: 1: number of ideas, 2: number of drafts, 3: number sent.
+#: includes/models/counts-model.php:265
+#, php-format
+msgid "%1$s, %2$s, %3$s sent"
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/models/counts-model.php:276
+#, php-format
+msgid "Site schedule, %d days"
+msgstr ""
+
+#. translators: %s: number of posts.
+#: includes/models/counts-model.php:280
+#, php-format
+msgid "%s missed its publish time"
+msgid_plural "%s missed their publish time"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: date, 2: title.
+#: includes/models/counts-model.php:283
+#, php-format
+msgid "Next: %1$s, %2$s"
+msgstr ""
+
+#: includes/models/counts-model.php:284
+msgid "Nothing scheduled on the site"
+msgstr ""
+
+#: includes/models/counts-model.php:294
+msgid "Import check"
+msgstr ""
+
+#: includes/models/counts-model.php:295
+msgid "Matches"
+msgstr ""
+
+#. translators: %s: number of dates.
+#: includes/models/counts-model.php:298
+#, php-format
+msgid "%s date differs from Dates"
+msgid_plural "%s dates differ from Dates"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of dates.
+#: includes/models/counts-model.php:300
+#, php-format
+msgid "%s dates the same as in Dates"
 msgstr ""
 
 #. translators: %s: the person's name.
@@ -1570,108 +1735,6 @@ msgstr ""
 msgid "%s: the week ahead"
 msgstr ""
 
-#. translators: %d: number of days.
-#: includes/models/ui-model.php:208
-#, php-format
-msgid "Coming up in %d days"
-msgstr ""
-
-#: includes/models/ui-model.php:210
-msgid "Nothing planned yet"
-msgstr ""
-
-#. translators: %s: date.
-#: includes/models/ui-model.php:219
-#, php-format
-msgid "Oldest from %s"
-msgstr ""
-
-#. translators: %s: date.
-#: includes/models/ui-model.php:219
-msgid "Nothing past its day"
-msgstr ""
-
-#: includes/models/ui-model.php:225
-#: includes/rest/rest.php:593
-msgid "Waiting for approval"
-msgstr ""
-
-#: includes/models/ui-model.php:227
-msgid "Drafts an administrator can approve"
-msgstr ""
-
-#: includes/models/ui-model.php:233
-msgid "Approved, not sent"
-msgstr ""
-
-#: includes/models/ui-model.php:235
-msgid "Approved or due"
-msgstr ""
-
-#: includes/models/ui-model.php:246
-msgid "Next date"
-msgstr ""
-
-#: includes/models/ui-model.php:247
-msgid "None"
-msgstr ""
-
-#: includes/models/ui-model.php:248
-msgid "Nothing from today on"
-msgstr ""
-
-#. translators: 1: number of ideas, 2: number of drafts, 3: number sent.
-#: includes/models/ui-model.php:265
-#, php-format
-msgid "%1$s, %2$s, %3$s sent"
-msgstr ""
-
-#. translators: %d: number of days.
-#: includes/models/ui-model.php:276
-#, php-format
-msgid "Site schedule, %d days"
-msgstr ""
-
-#. translators: %s: number of posts.
-#: includes/models/ui-model.php:280
-#, php-format
-msgid "%s missed its publish time"
-msgid_plural "%s missed their publish time"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: date, 2: title.
-#: includes/models/ui-model.php:283
-#, php-format
-msgid "Next: %1$s, %2$s"
-msgstr ""
-
-#: includes/models/ui-model.php:284
-msgid "Nothing scheduled on the site"
-msgstr ""
-
-#: includes/models/ui-model.php:294
-msgid "Import check"
-msgstr ""
-
-#: includes/models/ui-model.php:295
-msgid "Matches"
-msgstr ""
-
-#. translators: %s: number of dates.
-#: includes/models/ui-model.php:298
-#, php-format
-msgid "%s date differs from Dates"
-msgid_plural "%s dates differ from Dates"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: number of dates.
-#: includes/models/ui-model.php:300
-#, php-format
-msgid "%s dates the same as in Dates"
-msgstr ""
-
 #: includes/modules/feed/feed.php:59
 msgid "Everything"
 msgstr ""
@@ -1725,69 +1788,6 @@ msgstr ""
 #: includes/modules/jobs/jobs.php:398
 #: includes/rest/rest.php:796
 msgid "Saved."
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:450
-msgid "Scheduled jobs"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:451
-msgid "Four small jobs that run once a day or once a week, all off until you switch them on. Nothing is posted to any social network. The two emails go only to people with an account on this site, sent by this site's own email (wp_mail), and only when switched on here."
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:458
-msgid "Overdue sweep"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:458
-msgid "Every day at 06:00 (site time), mark entries whose date has passed and that are still open (idea, draft, approved or due) as overdue, so the Calendar and Dashboard show them. Dates are never changed and nothing is deleted."
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:459
-msgid "Repeats"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:459
-msgid "Every day at 06:15, make the next entry for an entry set to repeat every week or month, once its date has passed. One is made, with status Idea, and the old entry is marked so it never repeats twice. At most 50 a day."
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:460
-msgid "Reminders by email"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:460
-msgid "Every day at 08:00, email each site user a list of their entries that are due soon and not finished. \"Their\" means the user who created the entry; an entry with no such user is skipped."
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:461
-msgid "Weekly digest by email"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:461
-msgid "Every Monday at 08:30, email the site administrator address (Settings, General) the next 7 days and what is overdue."
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:464
-#: includes/rest/rest.php:841
-msgid "Off"
-msgstr ""
-
-#. translators: %s: the job's name.
-#: includes/modules/jobs/jobs.php:465
-#, php-format
-msgid "%s: on"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:469
-msgid "Remind this many days ahead (1 to 14)"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:473
-msgid "First line of the email (optional)"
-msgstr ""
-
-#: includes/modules/jobs/jobs.php:476
-msgid "Save scheduled jobs"
 msgstr ""
 
 #: includes/modules/jobs/site-schedule.php:93

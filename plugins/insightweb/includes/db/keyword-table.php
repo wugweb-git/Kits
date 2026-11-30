@@ -1,7 +1,7 @@
 <?php
 /**
  * The keyword table: wp_insightweb_keywords. One record per normalised keyword with its roles
- * (keyword-model.php); Search Insights adds its own columns' figures, SourceWeb its roles, other spellings, search and
+ * (keyword-rules.php); Search Insights adds its own columns' figures, SourceWeb its roles, other spellings, search and
  * category mapping. Loaded once by keywords.php.
  *
  * Version 2 (sourcing restructure phase 2) adds to each record:

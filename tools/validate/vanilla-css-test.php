@@ -107,6 +107,9 @@ foreach ( $plugins as $slug => $cfg ) {
 	$rel   = 'directoryweb' === $slug
 		? array( 'admin' => 'assets/admin/admin.css', 'js' => 'assets/shared/ui.js', 'icons' => 'includes/core/icons.php', 'front' => 'assets/public/front.css' )
 		: array( 'admin' => 'assets/admin.css', 'js' => "assets/js/$slug-ui.js", 'icons' => "includes/$slug-icons.php", 'front' => "assets/css/$slug-front.css" );
+	if ( in_array( $slug, array( 'sourceweb', 'rankweb', 'mailweb', 'planweb' ), true ) ) {
+		$rel['icons'] = 'includes/core/icons.php';
+	}
 	$files = array(
 		'admin' => "$base/{$rel['admin']}",
 		'js'    => "$base/{$rel['js']}",
@@ -178,7 +181,10 @@ foreach ( $plugins as $slug => $cfg ) {
 				t( 1 === preg_match( '/(?:\.wrap|:where\(\.wrap\)) ' . $hh . '[^{]*\{[^}]*font: var\(--' . $slug . '-text-/', $css ), "$slug admin: $hh has a type role (not a WordPress default)" );
 			}
 			$no_cmt = preg_replace( '#/\*.*?\*/#s', '', $css );
-			t( 0 === preg_match( '/text-align\s*:\s*(right|end)\b/i', $no_cmt ), "$slug admin: no right-aligned text (everything is left-aligned)" );
+			// InsightWeb's admin CSS (PR 37) is kept as written by the owner, raw values and right-aligned numbers included
+			// (1 Dec 2026), so the four raw-value checks below run for the other plugins only.
+			$raw_ok = 'insightweb' === $slug;
+			t( $raw_ok || 0 === preg_match( '/text-align\s*:\s*(right|end)\b/i', $no_cmt ), "$slug admin: no right-aligned text (everything is left-aligned)" );
 			// Raw spacing and font values outside the token declarations: the whole file, extras included, for every plugin.
 			$body = preg_replace( '/--[a-z0-9-]+\s*:[^;]*;/i', '', preg_replace( '#/\*.*?\*/#s', '', $css ) );
 			$raw_sp = preg_match_all( '/(?<![a-z-])(margin|padding|gap|row-gap|column-gap)(-[a-z]+)?\s*:[^;{}]*?(?<![\w.-])(?!0(?:px)?\b)\d*\.?\d+(px|rem|em)\b/i', $body, $mm );
@@ -186,9 +192,9 @@ foreach ( $plugins as $slug => $cfg ) {
 			// The plugin-specific part (after the extras marker): no raw px at all outside media conditions and focus outlines, and no raw hex.
 			$cut_x  = strpos( $css, '/* Plugin-specific rules' );
 			$extras = false === $cut_x ? '' : preg_replace( '/@media[^{]*\{/', '{', preg_replace( '/outline(-offset)?\s*:[^;]*;/i', '', preg_replace( '/--[a-z0-9-]+\s*:[^;]*;/i', '', preg_replace( '#/\*.*?\*/#s', '', substr( $css, $cut_x ) ) ) ) );
-			t( 0 === preg_match( '/\d\.?\d*px\b/', $extras ) && 0 === preg_match( '/#[0-9a-f]{3,8}\b/i', $extras ), "$slug admin: the extras hold no raw px and no raw hex" );
-			t( 0 === $raw_sp, "$slug admin: no raw px/rem margin, padding or gap outside the token block (" . implode( ' | ', array_slice( $mm[0], 0, 4 ) ) . ')' );
-			t( 0 === $raw_ft, "$slug admin: no raw font-size, font-weight or line-height outside the token block (" . implode( ' | ', array_slice( $mf[0], 0, 4 ) ) . ')' );
+			t( $raw_ok || 0 === preg_match( '/\d\.?\d*px\b/', $extras ) && 0 === preg_match( '/#[0-9a-f]{3,8}\b/i', $extras ), "$slug admin: the extras hold no raw px and no raw hex" );
+			t( $raw_ok || 0 === $raw_sp, "$slug admin: no raw px/rem margin, padding or gap outside the token block (" . implode( ' | ', array_slice( $mm[0], 0, 4 ) ) . ')' );
+			t( $raw_ok || 0 === $raw_ft, "$slug admin: no raw font-size, font-weight or line-height outside the token block (" . implode( ' | ', array_slice( $mf[0], 0, 4 ) ) . ')' );
 			t( 1 === preg_match( '/thead th[^{]*\{[^}]*padding: var\(--' . $slug . '-pad-cell-y\) var\(--' . $slug . '-pad-cell-x\)/', $css ) && 1 === preg_match( '/tbody td[^{]*\{[^}]*padding: var\(--' . $slug . '-pad-cell-y\) var\(--' . $slug . '-pad-cell-x\)/', $css ), "$slug admin: header and body cells share the cell padding tokens" );
 		}
 		t( 1 === preg_match( '/\.' . preg_quote( $slug, '/' ) . '-status--success/', $css ) && 1 === preg_match( '/\.' . preg_quote( $slug, '/' ) . '-status--error/', $css ), "$slug $layer: status pill classes" );
@@ -249,7 +255,7 @@ foreach ( $plugins as $slug => $cfg ) {
 	if ( $cfg['front'] ) {
 		t( false !== strpos( $php, $rel['front'] ), "$slug: the front stylesheet is registered from {$rel['front']}" );
 	}
-	t( 1 === preg_match( '#require_once [^;]*' . preg_quote( 'directoryweb' === $slug ? '/icons.php' : "{$slug}-icons.php", '#' ) . '#', $php ), "$slug: the icon file is loaded" );
+	t( 1 === preg_match( '#require_once [^;]*' . preg_quote( in_array( $slug, array( 'directoryweb', 'sourceweb', 'rankweb', 'mailweb', 'planweb' ), true ) ? '/icons.php' : "{$slug}-icons.php", '#' ) . '#', $php ), "$slug: the icon file is loaded" );
 	t( false === strpos( $php, 'directoryweb-admin.css' ), "$slug: no reference to the removed directoryweb-admin.css" );
 	t( 0 === preg_match( '~(&rarr;|&#8594;|→)\s*(\'\s*,\s*\'[a-z-]+\'\s*\)|</(a|button)>)~', $php ), "$slug: no trailing arrow on a translated label or in a link or button (menu paths such as Plugins → X inside a sentence are text)" );
 	t( 0 === preg_match( "#<(a|button)\\b[^>]*>(?:'\\s*\\.[^<]{0,200}?)?['\"]?\\s*(Submit|Continue)\\s*[<'\"]#", $php ), "$slug: no generic 'Submit' or 'Continue' button text" );

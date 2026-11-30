@@ -297,6 +297,21 @@ def index_page(infos: list[dict], facts: dict) -> str:
     return layout("Kits by Wugweb: products", body, 0, None, header, "The Kits by Wugweb block theme and plugins for WordPress. Each has its own version, changelog and release.", "")
 
 
+def plugins_index_page(infos: list[dict], facts: dict) -> str:
+    cards = []
+    for i in infos:
+        if i["type"] != "plugin":
+            continue
+        rel = facts.get(i["slug"])
+        status = f'Released {esc(rel["version"])}' if rel else "Not released yet"
+        href = f'plugins/{esc(i["slug"])}/'
+        cards.append(f'<li class="tile"><span class="tile-label">Plugin</span><h2 class="tile-value"><a href="{href}">{esc(i["name"])}</a></h2>'
+                     f'<span class="tile-sub">{status} · source {esc(i["version"])}</span><span class="tile-desc">{esc(i["short_description"])}</span></li>')
+    header = '<div class="ah"><div class="ah-icon" aria-hidden="true">P</div><div><h1>Plugins</h1><p class="lead">Kits by Wugweb plugins for WordPress. Each has its own version, changelog and release.</p></div></div>'
+    body = f'<ul class="tiles tiles-wide">{"".join(cards)}</ul>'
+    return layout("Kits by Wugweb: plugins", body, 1, None, header, "Kits by Wugweb plugins for WordPress. Each has its own version, changelog and release.", "plugins/")
+
+
 def registry_entry(i: dict, rel: dict | None) -> dict:
     e = {
         "name": i["name"], "type": i["type"], "version_in_source": i["version"],
@@ -326,6 +341,8 @@ def main() -> int:
     facts = release_facts(a.offline)
     infos = [pi.info(s) for s in pi.PRODUCTS]
     (out / "index.html").write_text(index_page(infos, facts), encoding="utf-8")
+    (out / "plugins").mkdir(exist_ok=True)
+    (out / "plugins" / "index.html").write_text(plugins_index_page(infos, facts), encoding="utf-8")
     entries = {}
     for i in infos:
         rel = facts.get(i["slug"])

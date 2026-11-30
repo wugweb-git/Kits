@@ -138,7 +138,7 @@ if ( $listing ) {
 		wp_trash_post( $cid2 );
 		$c( 'diagnostics: a trashed claim is not counted', 0 === directoryweb_claim_diagnostics()['counts']['pending'] );
 		wp_untrash_post( $cid2 );
-		ob_start(); directoryweb_claim_status_card(); $card = ob_get_clean();
+		ob_start(); directoryweb_section_settings_claim_status(); $card = ob_get_clean();
 		$c( 'standalone Settings card shows the status and no claimant details', false !== strpos( $card, 'Claim status' ) && false !== strpos( $card, 'Built-in form' ) && false === strpos( $card, 'asha@example.org' ) && false === strpos( $card, 'ravi@example.org' ) );
 		$c( 'diagnostics: scope is built-in claims and sources are labelled', 'built-in' === $d3['scope'] && 'default' === $d3['sources']['notify'] && 'option' === $d2['sources']['notify'] && 'code' === $d3['sources']['limits'] && 'option' === $d3['sources']['page'] );
 		delete_option( 'aw_ff_send_email' );

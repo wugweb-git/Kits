@@ -1,7 +1,7 @@
 <?php
 /**
  * The counts PlanWeb's Dashboard shows, built by the hourly job planweb_counts_build, never while a screen loads. The
- * job reads every entry once, works the counts out (planweb_count_entries(), ui-model.php) and keeps them in the
+ * job reads every entry once, works the counts out (planweb_count_entries(), counts-model.php) and keeps them in the
  * transient planweb_counts. Saving or trashing an entry, or the first view of a new day, asks for one count at once.
  *
  * @package planweb

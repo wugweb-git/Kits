@@ -121,7 +121,7 @@ The SEO, schema, and sitemap plugin owns:
    - ✅ Standalone test suite passes without WordPress: `php plugins/rankweb/tests/run.php` → **all 94 RankWeb settings checks passed** (plus `LinkerTest.php`, `LinkAuditTest.php`, `SiloTest.php`, `SchemaTest.php`, `RedirectsTest.php`, `AgentTest.php`, `AnchorTest.php`, `BulkTest.php`, `VideoTest.php`).
    - ✅ Word boundaries and skipping inside `<a>`, `<h1>`–`<h6>` and `<pre>` are covered by `LinkerTest.php`.
 
-4. **Services already built and on the branch** (for the record, not open work): `titles.php`, `canonical.php`, `sitemap.php`, `robots.php`, `schema.php`, `schema-custom.php`, `rank-math-schema.php`, `opengraph.php`, `silos.php`, `redirects.php`, `redirect-tools.php`, `programmatic.php`, `media-seo.php`, `video.php`, `faq-data.php`, plus the admin shell screens (`admin/pages/main-page.php`, `includes/rest/dashboard-counts.php`, `includes/core/modules.php`, `includes/rest/routes.php`, `includes/core/caps.php`; module files now live under `includes/modules/<module>/`).
+4. **Services already built and on the branch** (for the record, not open work): `titles.php`, `canonical.php`, `sitemap.php`, `robots.php`, `schema.php`, `schema-custom.php`, `rank-math-schema.php`, `opengraph.php`, `silos.php`, `redirects.php`, `redirect-tools.php`, `programmatic.php`, `media-seo.php`, `video.php`, `faq-data.php`, plus the admin shell screens (`admin/tabs.php`, `includes/rest/dashboard-counts.php`, `includes/core/modules.php`, `includes/rest/routes.php`, `includes/core/caps.php`; module files now live under `includes/modules/<module>/`).
 
 ## Carried over from docs/org (26 Nov 2026)
 

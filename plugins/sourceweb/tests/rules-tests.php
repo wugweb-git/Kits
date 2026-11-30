@@ -309,5 +309,5 @@ sourceweb_t( false === $rows3['sourceweb_branches']['rule']['on'] && '' !== $row
 $g = array( array( 'key' => 'google_places' ), array( 'key' => 'website' ) );
 sourceweb_t( array() === sourceweb_enrich_allowed_sources( array( array( 'key' => 'google_places' ) ), array( 'website' ) ) && array( array( 'key' => 'website' ) ) === sourceweb_enrich_allowed_sources( $g, array( 'website' ) ), 'a source allow list without Google drops Google (place ID and Maps link too)' );
 sourceweb_t( $g === sourceweb_enrich_allowed_sources( $g, array() ) && 2 === count( sourceweb_enrich_allowed_sources( $g, array( 'google_places', 'website' ) ) ), 'no allow list keeps every source; an allow list naming Google keeps it' );
-$sra_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/summary-rules-admin.php' );
+$sra_src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/enhance/summary-rules-route.php' );
 sourceweb_t( false === strpos( $sra_src, 'saved (no change)' ), 'an unchanged summary rules save writes no change-log entry (round trip)' );

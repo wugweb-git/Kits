@@ -2,8 +2,8 @@
 /**
  * Sourcing, the one place for what the workers fetch (S3, 8 Oct 2026): the feeds (News feeds: RSS and Google News
  * queries, Library sources, and Opportunity sources), their form and saves, the Press
- * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are drawn by main-page.php
- * (main-page.php).
+ * settings' save, "Workers use these lists" and the workers' copy of the lists. The screens are drawn by admin/pages/sources.php
+ * (in the frame of admin/screen.php).
  *
  * The lists live in the option sourceweb_sources, in the same shape as the workers' sources.yaml (defaults, keywords,
  * sources, categories, press), empty until a site supplies a starter list (filter sourceweb_starter_sources). The workers read them at the start of every

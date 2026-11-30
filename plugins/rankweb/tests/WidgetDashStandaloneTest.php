@@ -10,7 +10,7 @@
 
 // Named to load after StandaloneSeoTest: tool-stubs.php defines stubs that test must not see first.
 require_once __DIR__ . '/tool-stubs.php';
-require_once dirname( __DIR__ ) . '/admin/dashboard/widget.php';
+require_once dirname( __DIR__ ) . '/admin/widgets/counts.php';
 
 if ( ! function_exists( 'esc_html' ) ) {
 	function esc_html( $t ) {

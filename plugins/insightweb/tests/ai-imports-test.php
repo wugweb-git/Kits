@@ -24,7 +24,7 @@ function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function esc_url_raw( $u ) { return (string) $u; }
 function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); }
 if ( ! function_exists( 'insightweb_si_norm' ) ) { function insightweb_si_norm( $s ) { return strtolower( trim( (string) $s ) ); } }
-require dirname( __DIR__ ) . '/includes/db/keyword-records.php';
+require dirname( __DIR__ ) . '/includes/db/keyword-sync.php';
 require dirname( __DIR__ ) . '/includes/imports/imports.php';
 require dirname( __DIR__ ) . '/includes/imports/ai-imports.php';
 

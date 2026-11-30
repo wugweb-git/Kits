@@ -503,7 +503,7 @@ body.pw-ui .planweb-name { display: inline-flex; align-items: center; gap: var(-
 
 /* Plugin-specific rules (tools/build/vanilla-css/extras/planweb). */
 /* PlanWeb: the Calendar (month grid, week, timeline), the Dashboard box tiles and the entry marks. Tokens only: no colour, size or
-   spacing is written as a raw value. The Dashboard box gets this block with body.pw-ui swapped for #planweb_next (see admin/views/components.php). */
+   spacing is written as a raw value. The Dashboard box gets this block with body.pw-ui swapped for #planweb_next (see admin/components.php). */
 
 /* Month navigation and the filter bar */
 body.pw-ui .planweb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--planweb-gap-tight) var(--planweb-gap); margin: var(--planweb-gap) 0; font: var(--planweb-text-label-strong); }
@@ -526,7 +526,7 @@ body.pw-ui .planweb-week { table-layout: fixed; }
 body.pw-ui .planweb-week th, body.pw-ui .planweb-week td { vertical-align: top; overflow-wrap: anywhere; }
 body.pw-ui .planweb-week tr.planweb-today th { box-shadow: inset calc(var(--planweb-bw) * 3) 0 0 var(--planweb-text); }
 
-/* Entry marks: a Type is an icon and a word in a neutral pill; a Status is a status pill (admin/views/components.php) */
+/* Entry marks: a Type is an icon and a word in a neutral pill; a Status is a status pill (admin/components.php) */
 body.pw-ui .planweb-type { white-space: nowrap; }
 body.pw-ui .planweb-when { display: block; font: var(--planweb-text-meta); color: var(--planweb-text-muted); }
 

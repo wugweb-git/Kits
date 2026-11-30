@@ -88,10 +88,8 @@ function check( $what, $ok ) {
 
 $core = KITS_CORE_DIR . 'includes/';
 $site = dirname( __DIR__ ) . '/includes/';
-require $core . 'backups.php';
 require $site . 'ops/retention.php';
 require $site . 'ops/compat.php';
-require $site . 'compat-backups-error-pages.php';
 
 /* ---------- Retention ---------- */
 
@@ -108,7 +106,6 @@ check( 'news is never closed', '' === kits_retention_state( 2 ) );
 
 check( 'old name: aw_retention_state forwards', 'closed' === aw_retention_state( 1 ) );
 check( 'old names: aw_core_simple_table still answers', function_exists( 'aw_core_simple_table' ) );
-check( 'old names: the backup functions forward', function_exists( 'aw_backup_dir' ) && function_exists( 'aw_run_backup' ) && function_exists( 'aw_backup_site_check' ) );
 check( 'old names: the removed ops and error page functions are gone', ! function_exists( 'aw_dispatch_workflow' ) && ! function_exists( 'aw_cron_last' ) && ! function_exists( 'aw_error_pages_sync' ) && ! function_exists( 'aw_backup_problem' ) );
 
 echo "\n" . $n . ' checks, ' . $fails . " failed\n";

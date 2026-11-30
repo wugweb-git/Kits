@@ -144,6 +144,10 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
  * @return true|WP_Error
  */
 function insightweb_custom_test( array $def, string $value ) {
+	$kind_fn = function_exists( 'insightweb_integration_kinds' ) ? ( insightweb_integration_kinds()[ (string) ( $def['kind'] ?? '' ) ]['test'] ?? null ) : null;
+	if ( is_callable( $kind_fn ) ) {
+		return call_user_func( $kind_fn, $value ); // a driver's own free check (credit balance), never a paid call
+	}
 	$kind_test = function_exists( 'insightweb_integration_kinds' ) ? (string) ( insightweb_integration_kinds()[ (string) ( $def['kind'] ?? '' ) ]['test_url'] ?? '' ) : '';
 	$url       = '' !== (string) $def['test_url'] ? (string) $def['test_url'] : ( '' !== $kind_test ? $kind_test : ( 'url' === $def['type'] ? $value : '' ) ); // A kind may carry its own free test call (OpenRush: the credit balance).
 	if ( '' === $url ) {
@@ -232,7 +236,7 @@ function insightweb_custom_connection_entries(): array {
 			'summary'  => function_exists( 'insightweb_integration_state_line' ) ? insightweb_integration_state_line( (string) $d['kind'] ) : __( 'Added by you. Stored and tested here; code or another plugin reads it through insightweb_custom_integration_data.', 'insightweb' ),
 			'kind'     => $d['kind'],
 			'provides' => function_exists( 'insightweb_integration_kinds' ) ? (array) ( insightweb_integration_kinds()[ insightweb_integration_kind( (string) $d['kind'] ) ]['provides'] ?? array() ) : array(),
-			'source'   => '',
+			'source'   => function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) $d['kind'] ] ) ? 'custom-' . $slug : '',
 			'module'   => $sk ? $d['module'] : '',
 			'keys'     => $sk ? array() : array( insightweb_custom_key_name( $slug ) ),
 			'custom'   => true,

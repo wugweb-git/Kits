@@ -179,7 +179,7 @@ check( $result instanceof WP_Error && 'rest_forbidden' === $result->code, 'direc
 
 // No unguarded call to a Kits Core function anywhere in the plugin: each `kits_*()` call has a function_exists() for the same name in the 60 lines above it (or is the readiness check for the shell).
 $bad = array();
-foreach ( array_merge( glob( dirname( __DIR__ ) . '/{includes,admin,public}/*.php', GLOB_BRACE ), glob( dirname( __DIR__ ) . '/{includes,admin,public}/*/*.php', GLOB_BRACE ) ) as $file ) {
+foreach ( array_merge( glob( dirname( __DIR__ ) . '/{includes,admin,public}/*.php', GLOB_BRACE ), glob( dirname( __DIR__ ) . '/{includes,admin,public}/*/*.php', GLOB_BRACE ), glob( dirname( __DIR__ ) . '/{includes,admin,public}/*/*/*.php', GLOB_BRACE ) ) as $file ) {
 	if ( 'includes/core/helpers.php' === substr( $file, strlen( dirname( __DIR__ ) ) + 1 ) ) {
 		continue;
 	}

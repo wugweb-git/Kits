@@ -508,9 +508,9 @@ function insightweb_si_compute(): array {
 	$links = $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, obj_type, path, role, src FROM %i', $p ) );
 	$qw    = function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready(); // the quick_win column (keyword table version 3)
 	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, label, topic, roles, priority, priority_override, status, action, page, impr28, clicks28, pos28, pos_prev, live_pos, live_txt, live_date, trends' . ( $qw ? ', quick_win' : '' ) . ' FROM %i', $k ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed column name, no input
-	// Score inputs: the latest imported monthly volume per keyword, and the rising growth, for the score store.
+	// Score inputs: the latest monthly volume per keyword (Keyword Planner import or Glimpse, glimpse.php), and the rising growth, for the score store.
 	$vol = array();
-	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, value FROM %i WHERE src = 'kp' AND metric = 'volume' ORDER BY d", $o ) ) as $v ) {
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' ORDER BY d", $o ) ) as $v ) {
 		$vol[ (int) $v->kw_id ] = (int) $v->value; // Ordered by date: the latest wins.
 	}
 	$growth = array();

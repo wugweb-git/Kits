@@ -1,6 +1,6 @@
 <?php
 /**
- * The WordPress Dashboard widget "SourceWeb" (admin/dashboard/widget-model.php and widget.php):
+ * The WordPress Dashboard widget "SourceWeb" (admin/widgets/dashboard-model.php and dashboard.php):
  * status, the AI and not-AI split, efficacy (a ratio, zero capacity, cron slots), failed jobs, the 7-day series with
  * gaps, and what the drawn HTML contains. WordPress is stubbed for the drawing only; the model needs none.
  *
@@ -75,10 +75,10 @@ function sourceweb_sourcing_overview_link( $label, $url, $cap = '' ) {
 }
 const SOURCEWEB_DASH_JOB = 'sourceweb_dashboard_build';
 
-require dirname( __DIR__ ) . '/includes/sourceweb-icons.php'; // the icons and the pill and button helpers the cards print
-require dirname( __DIR__ ) . '/admin/views/components.php';
-require dirname( __DIR__ ) . '/admin/dashboard/widget-model.php';
-require dirname( __DIR__ ) . '/admin/dashboard/widget.php';
+require dirname( __DIR__ ) . '/includes/core/icons.php'; // the icons and the pill and button helpers the cards print
+require dirname( __DIR__ ) . '/admin/components.php';
+require dirname( __DIR__ ) . '/admin/widgets/dashboard-model.php';
+require dirname( __DIR__ ) . '/admin/widgets/dashboard.php';
 
 // ---- status ----
 sourceweb_t( 'stopped' === sourceweb_dash_status( array( 'reporting' => 0 ) )['state'], 'status: nothing has reported: stopped' );
@@ -208,7 +208,7 @@ $evil = sourceweb_dash_cards( array( array( 'label' => '<b>x</b>', 'value' => '"
 sourceweb_t( false === strpos( $evil, '<a ' ), 'cards: a number is never a link, even with an href' );
 sourceweb_t( false === strpos( $evil, '<script' ) && false === strpos( $evil, '<b>' ) && false === strpos( $evil, '<i>' ), 'cards: label, value and sub are escaped' );
 
-$html = sourceweb_dash_widget_html( $b );
+$html = sourceweb_widget_dashboard( $b );
 sourceweb_t( false !== strpos( $html, 'Running' ) && false !== strpos( $html, '1 use AI, 1 do not' ), 'html: the status and the AI split are on the page' );
 sourceweb_t( false !== strpos( $html, '3 of 4 scheduled runs' ) && false !== strpos( $html, '75%' ), 'html: efficacy says what it counts' );
 sourceweb_t( false === strpos( $html, 'No job failed' ) && false === strpos( $html, 'sourceweb-dash-fail' ), 'html: no failure shows nothing (no "no failure" filler)' );
@@ -218,20 +218,20 @@ sourceweb_t( false !== strpos( $html, 'extra-ran' ), 'html: the extension action
 $bad            = $b;
 $bad['status']  = sourceweb_dash_status( array( 'reporting' => 2, 'stalled' => 2 ) );
 $bad['failures'] = array( 'count' => 2, 'latest' => $now, 'worker' => 'Sourcing workers' );
-$html2          = sourceweb_dash_widget_html( $bad );
+$html2          = sourceweb_widget_dashboard( $bad );
 sourceweb_t( false !== strpos( $html2, 'Stopped' ) && false !== strpos( $html2, 'Not working' ), 'html: a stopped status is said in words' );
 sourceweb_t( false !== strpos( $html2, '2 jobs failed in the last 7 days. The latest was Sourcing workers, on 28 Nov' ), 'html: a failure says how many and when the latest was' );
 
 $none = $b;
 $none['efficacy'] = sourceweb_dash_efficacy( 0, 0 );
 $none['reported'] = false;
-$h3 = sourceweb_dash_widget_html( $none );
+$h3 = sourceweb_widget_dashboard( $none );
 sourceweb_t( false === strpos( $h3, 'Nothing to measure' ) && false === strpos( $h3, 'Efficacy' ) && false === strpos( $h3, 'NAN' ) && false === strpos( $h3, 'No job failed' ), 'html: zero capacity shows no efficacy block, and no "no failure" claim' );
 sourceweb_t( false === strpos( $h3, 'Status' ), 'html: no worker has reported, so no Status card' );
 
 // Nothing set up: one short line and one button, no cards, no chart, no headings.
 $empty = sourceweb_dash_widget_build( array( 'now' => $now, 'today' => '2026-11-28' ) );
-$he    = sourceweb_dash_widget_html( $empty );
+$he    = sourceweb_widget_dashboard( $empty );
 sourceweb_t( false !== strpos( $he, 'No workers are set up yet.' ), 'empty: one short setup line' );
 sourceweb_t( 1 === substr_count( $he, '<a ' ) && 1 === substr_count( $he, 'class="sourceweb-btn' ) && false !== strpos( $he, 'page=sourceweb-sourcing&amp;tab=workers' ), 'empty: exactly one button, to the workers screen' );
 foreach ( array( 'sourceweb-dash-cards', 'sourceweb-dash-card', '<figure', '<h3', 'Stopped', 'Not working', 'Workers</', 'Efficacy', 'Nothing to measure', 'Work done' ) as $gone ) {
@@ -240,20 +240,20 @@ foreach ( array( 'sourceweb-dash-cards', 'sourceweb-dash-card', '<figure', '<h3'
 // A failed job keeps the widget visible even with no worker listed.
 $failed             = $empty;
 $failed['failures'] = array( 'count' => 1, 'latest' => $now, 'worker' => 'Sources sync' );
-$hf                 = sourceweb_dash_widget_html( $failed );
+$hf                 = sourceweb_widget_dashboard( $failed );
 sourceweb_t( false !== strpos( $hf, '1 job failed' ) && false === strpos( $hf, 'No workers are set up yet.' ), 'failure: a failed job is shown, not hidden by the empty prompt' );
 // Workers set up, nothing reported or fetched yet: the Workers card only (non-zero), no Status, no chart.
 $cfg = sourceweb_dash_widget_build( array( 'now' => $now, 'today' => '2026-11-28', 'workers' => array( array( 'ai' => '' ) ) ) );
-$hc  = sourceweb_dash_widget_html( $cfg );
+$hc  = sourceweb_widget_dashboard( $cfg );
 sourceweb_t( 1 === substr_count( $hc, 'class="sourceweb-dash-card"' ) && false !== strpos( $hc, 'Workers' ) && false === strpos( $hc, 'Status' ) && false === strpos( $hc, '<figure' ), 'non-zero: only the Workers card' );
 
 // ---- wiring ----
-$src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget.php' );
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/widgets/dashboard.php' );
 sourceweb_t( false !== strpos( $src, "'sourceweb_dashboard'" ) && false !== strpos( $src, 'wp_add_dashboard_widget' ) && false !== strpos( $src, 'current_user_can( sourceweb_dash_widget_cap() )' ), 'wiring: the widget is sourceweb_dashboard, behind the menu capability' );
 sourceweb_t( ! preg_match( '/wp_remote_|file_get_contents\(\s*[\'"]http|curl_/', $src ), 'wiring: no outside request' );
-sourceweb_t( ! preg_match( '/' . 'kits' . '_dash_|' . 'KITS' . '_CORE|function_exists\(\s*[\'"]' . 'kits' . '_/', $src . (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget-model.php' ) ), 'wiring: no function or constant of a shared core plugin' );
+sourceweb_t( ! preg_match( '/' . 'kits' . '_dash_|' . 'KITS' . '_CORE|function_exists\(\s*[\'"]' . 'kits' . '_/', $src . (string) file_get_contents( dirname( __DIR__ ) . '/admin/widgets/dashboard-model.php' ) ), 'wiring: no function or constant of a shared core plugin' );
 $main = (string) file_get_contents( dirname( __DIR__ ) . '/sourceweb.php' );
-sourceweb_t( false !== strpos( $main, 'admin/dashboard/widget.php' ) && strpos( $main, 'widget-model.php' ) < strpos( $main, 'admin/dashboard/widget.php' ), 'wiring: sourceweb.php loads the model, then the widget' );
+sourceweb_t( false !== strpos( $main, 'admin/widgets/dashboard.php' ) && strpos( $main, 'admin/widgets/dashboard-model.php' ) < strpos( $main, 'admin/widgets/dashboard.php' ), 'wiring: sourceweb.php loads the model, then the widget' );
 sourceweb_t( false !== strpos( $src, 'SOURCEWEB_DASH_WIDGET_CACHE' ) && false !== strpos( $src, '10 * MINUTE_IN_SECONDS' ), 'wiring: the figures are kept in a transient' );
 
 echo ( $fails ? "FAILED: $fails of $count\n" : "OK: $count checks\n" );

@@ -166,7 +166,7 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 
 	/** Message for an empty list: no token, or no data yet. */
 	public function no_items() {
-		echo insightweb_state( 'empty', __( 'No Clarity rows yet', 'insightweb' ), insightweb_si_clarity_empty_line(), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo insightweb_state( 'empty', __( 'No Clarity rows yet', 'insightweb' ), insightweb_overview_clarity_empty_line(), insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**
@@ -184,7 +184,7 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 	 * @param array $item Row.
 	 */
 	protected function column_devices( $item ) {
-		return esc_html( insightweb_si_clarity_devices_txt( $item['devices'] ?? array() ) );
+		return esc_html( insightweb_overview_clarity_devices_txt( $item['devices'] ?? array() ) );
 	}
 
 	/**
@@ -217,11 +217,11 @@ class InsightWeb_SI_Clarity_Table extends WP_List_Table {
 			return esc_html( is_numeric( $v ) ? number_format_i18n( (int) $v ) : '–' );
 		}
 		if ( 'pps' === $col ) {
-			return esc_html( insightweb_si_clarity_num( $v ) );
+			return esc_html( insightweb_overview_clarity_num( $v ) );
 		}
 		if ( 'active' === $col ) {
-			return esc_html( insightweb_si_clarity_secs( $v ) );
+			return esc_html( insightweb_overview_clarity_secs( $v ) );
 		}
-		return esc_html( insightweb_si_clarity_pct( $v ) );
+		return esc_html( insightweb_overview_clarity_pct( $v ) );
 	}
 }

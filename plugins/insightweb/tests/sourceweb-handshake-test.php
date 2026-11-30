@@ -1,6 +1,6 @@
 <?php
 /**
- * InsightWeb as a search data provider (includes/integrations/handshake.php), without WordPress or MySQL: the four filters it
+ * InsightWeb as a search data provider (includes/integrations/search-data-provider.php), without WordPress or MySQL: the four filters it
  * answers, from fixture rows, and only while Search Console data is ready.
  *
  * 1. Not ready (tables missing, or no Search Console import yet): no provider is listed and every filter passes its value
@@ -84,7 +84,7 @@ class HS_Wpdb {
 }
 $wpdb = new HS_Wpdb();
 
-require_once dirname( __DIR__ ) . '/includes/integrations/handshake.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/search-data-provider.php';
 
 $fails = 0;
 $total = 0;

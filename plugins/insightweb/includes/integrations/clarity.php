@@ -29,7 +29,7 @@ const INSIGHTWEB_SI_CLARITY_CRON  = 'insightweb_clarity';
 const INSIGHTWEB_SI_CLARITY_API   = 'https://www.clarity.ms/export-data/api/v1/project-live-insights';
 const INSIGHTWEB_SI_CLARITY_MAX   = 8; // Calls a day this job allows itself (Clarity's limit is 10).
 const INSIGHTWEB_SI_CLARITY_RETRY = 'insightweb_clarity_retry'; // One later try on a day whose run failed (owner, 31 Oct 2026).
-const INSIGHTWEB_SI_CLARITY_KEEP  = 35; // Daily clarity and clarity-dev rows are kept at least this many days (rollup.php).
+const INSIGHTWEB_SI_CLARITY_KEEP  = 35; // Daily clarity and clarity-dev rows are kept at least this many days (retention.php).
 
 /** Whether the Clarity token is set in wp-config.php. */
 function insightweb_si_clarity_on(): bool {

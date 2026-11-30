@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput -- a command-line test runner.
 
-require dirname( __DIR__ ) . '/admin/views/screen-model.php';
+require dirname( __DIR__ ) . '/admin/screen-model.php';
 
 // ---- why it waits ----
 sourceweb_t( 'no keyword hit' === sourceweb_why_text( 'held: no keyword hit', 'draft' ), 'why: "held: " is dropped' );
@@ -303,22 +303,25 @@ preg_match_all( "/^\t\t\t'\/[^']+'\s*=> array\(\s*'(GET|POST)',\s*([A-Z_]+),/m",
 sourceweb_t( count( $m[0] ) >= 6 && array( 'SOURCEWEB_SRC_CAP' ) === array_values( array_unique( $m[2] ) ), 'page routes: ' . count( $m[0] ) . ' routes, every one manage_options (SOURCEWEB_SRC_CAP)' );
 sourceweb_t( false === strpos( $pages, "\$r['key']," ) && false === strpos( $pages, "'key' =>" ) && false === strpos( $pages, 'sourceweb/v1/ai-keys\'' ), 'page routes: no key field is sent, and the worker route is not reused' );
 sourceweb_t( false !== strpos( $pages, 'sourceweb_worker_save(' ) && false !== strpos( $pages, 'sourceweb_worker_delete(' ) && false !== strpos( $pages, 'sourceweb_workers_run_now(' ), 'workers routes: save, delete and Run now through the shared functions' );
-$wa = file_get_contents( dirname( __DIR__ ) . '/includes/workers/workers-admin.php' );
+$wa = file_get_contents( dirname( __DIR__ ) . '/includes/workers/worker-saves.php' );
 sourceweb_t( 1 === substr_count( $wa, "if ( \$meta !== \$was ) { // a Save with no change writes nothing\n\t\tupdate_option( 'sourceweb_workers_meta', \$meta, false );" ) && false === strpos( $wa, "'admin_post_sourceweb_worker" ), 'workers: one save (sourceweb_worker_save()), no classic form handler' );
 sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_shorts_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_source_save(' ) && false !== strpos( $pages, 'sourceweb_sources_feed_op(' ), 'sources routes: list actions, short names, source save and feed actions through the shared functions' );
 $pol = file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php' );
 sourceweb_t( false !== strpos( $pol, 'function sourceweb_sourcing_sources_apply(' ) && false !== strpos( $pol, 'function sourceweb_sourcing_shorts_apply(' ) && false === strpos( $pol, "'admin_post_sourceweb_sourcing_keywords'" ), 'sources: the shared list functions stay; the classic list handler is gone' );
-$ui = file_get_contents( dirname( __DIR__ ) . '/admin/pages/main-page.php' );
+$ui = file_get_contents( dirname( __DIR__ ) . '/admin/screen.php' );
+foreach ( array( 'dashboard', 'settings', 'sources', 'review' ) as $ui_page ) { // the frame and the pages it drew in one file until 1 Dec 2026
+	$ui .= file_get_contents( dirname( __DIR__ ) . '/admin/pages/' . $ui_page . '.php' );
+}
 sourceweb_t( false !== strpos( $ui, "const SOURCEWEB_UI_TABS = array( 'sources', 'keywords', 'rules', 'places', 'ai', 'workers', 'logs', 'skills', 'settings' );" ), 'ui: every Sourcing tab is a screen (Rejected, Relay log and Change log are views of Logs)' );
 sourceweb_t( false === strpos( $ui, "\$_GET['ui']" ) && false === strpos( $ui, 'sourceweb_rules_live' ) && false === strpos( $ui, 'sourceweb_sourcing_kw_on' ), 'ui: no ui switch and no phase fallback: every screen is drawn by the plugin\'s own pages' );
 sourceweb_t( 12 === substr_count( $pages, '$ready = sourceweb_rules_ready();' ), 'rules routes: every route refuses before the phase 3 migration (409)' );
 sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_section_save(' ) && false !== strpos( $pages, 'sourceweb_rules_tag_save(' ) && false !== strpos( $pages, 'sourceweb_rules_tag_delete(' ) && false !== strpos( $pages, 'sourceweb_rules_priority_save(' ) && false !== strpos( $pages, 'sourceweb_rules_field_save(' ) && false !== strpos( $pages, 'sourceweb_summary_rules_sanitize(' ), 'rules routes: section, tag rule, trust order, field rule and summary saves through the shared functions' );
-$ra = file_get_contents( dirname( __DIR__ ) . '/includes/rules/rules-admin.php' );
-$st = file_get_contents( dirname( __DIR__ ) . '/includes/rules/sourcing-terms-admin.php' );
+$ra = file_get_contents( dirname( __DIR__ ) . '/includes/rules/rule-saves.php' );
+$st = file_get_contents( dirname( __DIR__ ) . '/includes/rules/section-rules-save.php' );
 sourceweb_t( false !== strpos( $ra, 'function sourceweb_rules_tag_save(' ) && false !== strpos( $ra, 'function sourceweb_rules_tag_delete(' ) && false !== strpos( $ra, 'function sourceweb_rules_priority_save(' ) && false !== strpos( $ra, 'function sourceweb_rules_field_save(' ) && false !== strpos( $st, 'function sourceweb_sourcing_section_save(' ) && false === strpos( $ra, "'admin_post_sourceweb_rules_" ), 'rules: the shared saves stay; the classic form handlers are gone' );
 sourceweb_t( false === strpos( $ui, 'kits_' ) && false === strpos( $ui, 'KITS_' ) && false !== strpos( $ui, 'function sourceweb_ui_page( string $screen ): void {' ) && false === strpos( $ui, 'fallback' ) && false === strpos( $ui, 'SourceWeb needs' ), 'ui: one native page path, no shell or fallback branch and no "needs" notice' );
 sourceweb_t( false !== strpos( $pages, 'sourceweb_sourcing_kw_add(' ) && false !== strpos( $pages, 'sourceweb_sourcing_kw_apply(' ) && false !== strpos( $pages, 'sourceweb_sourcing_kw_bulk(' ) && false !== strpos( $pages, 'sourceweb_relevance_verdict(' ) && false !== strpos( $pages, 'sourceweb_relevance_switches_sanitize(' ) && false !== strpos( $pages, 'sourceweb_sources_sanitize(' ) && false !== strpos( $pages, 'sourceweb_sourcing_suggestions()' ) && false !== strpos( $pages, 'sourceweb_sourcing_suggest_apply(' ), 'keywords routes: add, edit, list actions, test, switches, Press settings and suggestions through the shared functions' );
-$kwa = file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keywords-admin.php' );
+$kwa = file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keyword-saves.php' );
 sourceweb_t( false !== strpos( $kwa, 'function sourceweb_sourcing_kw_bulk(' ) && false === strpos( $kwa, "'admin_post_sourceweb_sourcing_kw'" ) && ! file_exists( dirname( __DIR__ ) . '/includes/class-sourceweb-sourcing-keywords-table.php' ), 'keywords: the shared list actions stay; the classic list and its handler are gone' );
 sourceweb_t( 8 === substr_count( $pages, '$ready = sourceweb_keywords_ready();' ), 'keywords routes: every save and list refuses before the keyword table (409)' );
 

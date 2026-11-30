@@ -67,7 +67,8 @@ $r = insightweb_custom_save( $def );
 $ok( 'saving never fails because of the icon', ! is_wp_error( $r ) && 'custom-icon-demo' === $r['id'] );
 $ids = insightweb_logo_ids();
 $ok( 'saved with a website: the logo was fetched by itself', ! empty( $ids['custom-icon-demo'] ) && 'image/png' === get_post_mime_type( $ids['custom-icon-demo'] ) && 'fetched' === insightweb_logo_source( 'custom-icon-demo' ) );
-$ok( 'only the two Brandfetch hosts were called', 2 === count( $calls ) && 0 === count( array_filter( $calls, fn( $u ) => ! insightweb_brandfetch_host_ok( $u ) ) ) );
+$mine = array_values( array_filter( $calls, fn( $u ) => false === strpos( (string) $u, '/wp-content/uploads/' ) ) ); // a media offload plugin (R2, S3) may copy the saved logo: not ours
+$ok( 'only the two Brandfetch hosts were called', 2 === count( $mine ) && 0 === count( array_filter( $mine, fn( $u ) => ! insightweb_brandfetch_host_ok( $u ) ) ) );
 $ok( 'resolver: the fetched logo shows for it', false !== strpos( (string) insightweb_brand_icon( 'custom-icon-demo', 'source', '', 'Icon Demo' ), (string) wp_get_attachment_image_url( $ids['custom-icon-demo'], 'thumbnail' ) ) );
 $ok( 'resolver: a shipped icon comes first, under any of its ids', 'tile' === insightweb_logo_source( 'gsc' ) && 'tile' === insightweb_logo_source( 'search-console' ) && 'tile' === insightweb_logo_source( 'ga4' ) && 'tile' === insightweb_logo_source( 'analytics' ) && 'tile' === insightweb_logo_source( 'psi' ) && 'tile' === insightweb_logo_source( 'pagespeed' ) && 'tile' === insightweb_logo_source( 'rankmath' ) && 'tile' === insightweb_logo_source( 'rank-math' ) );
 $ok( 'a service with no file and no fetch shows the monogram', 'monogram' === insightweb_logo_source( 'mistral' ) );

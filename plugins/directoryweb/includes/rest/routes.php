@@ -1045,7 +1045,7 @@ function directoryweb_rest_save_claim_form( WP_REST_Request $request ) {
 
 
 /**
- * A native claim (claim-native.php) in the shape the Claims screen reads.
+ * A native claim (includes/claims/built-in-form.php) in the shape the Claims screen reads.
  *
  * @param array $n directoryweb_claim_get().
  */

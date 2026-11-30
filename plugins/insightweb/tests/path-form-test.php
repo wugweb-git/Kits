@@ -17,7 +17,7 @@ function home_url( $p = '' ) { return 'https://Example.test' . $p; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function add_action() {}
 function add_filter() {}
-require dirname( __DIR__ ) . '/includes/db/keyword-records.php';
+require dirname( __DIR__ ) . '/includes/db/keyword-sync.php';
 require dirname( __DIR__ ) . '/includes/db/path-merge.php';
 
 $fail = 0;

@@ -4,7 +4,8 @@
  *
  * The icon comes from the publishers' icons (sourceweb_favicon_url() in SourceWeb) when the host is a known publisher, else
  * from option insightweb_ref_icons (host => attachment ID, 0 = tried and none found). That option fills on the hourly
- * insightweb_fetch_favicons event, five hosts a run: Google's favicon service, then the host's /favicon.ico, saved once into
+ * insightweb_fetch_favicons event, five hosts a run: the icon the site names in its own <link rel="icon">, then its
+ * /favicon.ico, then Google's favicon service, saved once into
  * the Media Library as "Favicon: host". Nothing is fetched while a page is drawn; until then a core dashicon shows.
  *
  * @package insightweb
@@ -176,6 +177,10 @@ function insightweb_si_ref_icons_wanted(): array {
 	$since = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-90 days' )->format( 'Y-m-d' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$srcs = (array) $wpdb->get_col( $wpdb->prepare( "SELECT txt FROM %i WHERE src = 'ga4' AND metric IN ('ref', 'ai') AND period = 'day' AND d >= %s GROUP BY txt ORDER BY SUM(value) DESC LIMIT 60", $o, $since ) );
+	// The linking sites of the Backlinks tab too (30 Nov 2026), the ones with the most links first.
+	$l = insightweb_si_table( 'links' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$srcs = array_merge( $srcs, (array) $wpdb->get_col( $wpdb->prepare( 'SELECT domain FROM %i WHERE hidden = 0 GROUP BY domain ORDER BY COUNT(*) DESC LIMIT 60', $l ) ) );
 	$have = (array) get_option( INSIGHTWEB_SI_REF_ICONS, array() );
 	$want = array();
 	foreach ( $srcs as $src ) {
@@ -217,22 +222,92 @@ function insightweb_favicon_host_ok( $host ) {
 }
 
 /**
- * The places an icon is asked for, in order: Google's favicon service (unless switched off), then the site itself.
+ * The places an icon is asked for, in order (30 Nov 2026: the site's own icon first): the icons the site's home page
+ * names in its <link rel="icon"> tags, then its /favicon.ico, then Google's favicon service (unless switched off).
+ *
+ * @param string   $host Host name.
+ * @param string[] $meta Icon addresses from the home page (insightweb_favicon_meta_icons()).
+ * @return string[]
+ */
+function insightweb_favicon_sources( $host, $meta = array() ) {
+	$out   = array_values( array_filter( (array) $meta, 'is_string' ) );
+	$out[] = 'https://' . $host . '/favicon.ico';
+	if ( apply_filters( 'insightweb_favicon_third_party', true ) ) {
+		$out[] = 'https://www.google.com/s2/favicons?sz=64&domain=' . rawurlencode( $host );
+	}
+	return array_values( array_unique( $out ) );
+}
+
+/**
+ * The icons a page names in its head: <link rel="icon">, "shortcut icon" and "apple-touch-icon", the largest first,
+ * as absolute http(s) addresses. SVG is left out (it is not stored). No network: tests call it directly.
+ *
+ * @param string $html Page HTML (the head is enough).
+ * @param string $host The page's host, for relative addresses.
+ * @return string[]
+ */
+function insightweb_favicon_meta_icons( $html, $host ) {
+	$found = array();
+	if ( ! preg_match_all( '/<link\b[^>]*>/i', (string) $html, $tags ) ) {
+		return array();
+	}
+	foreach ( $tags[0] as $tag ) {
+		$attr = array();
+		if ( preg_match_all( '/([a-z-]+)\s*=\s*("([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $tag, $m, PREG_SET_ORDER ) ) {
+			foreach ( $m as $a ) {
+				$attr[ strtolower( $a[1] ) ] = html_entity_decode( $a[3] ?? '' ) . ( $a[4] ?? '' ) . ( $a[5] ?? '' );
+			}
+		}
+		$rel  = ' ' . strtolower( trim( (string) ( $attr['rel'] ?? '' ) ) ) . ' ';
+		$href = trim( (string) ( $attr['href'] ?? '' ) );
+		if ( '' === $href || ( false === strpos( $rel, ' icon ' ) && false === strpos( $rel, 'apple-touch-icon' ) ) ) {
+			continue;
+		}
+		if ( 0 === strpos( $href, '//' ) ) {
+			$href = 'https:' . $href;
+		} elseif ( 0 === strpos( $href, '/' ) ) {
+			$href = 'https://' . $host . $href;
+		} elseif ( ! preg_match( '#^https?://#i', $href ) ) {
+			if ( preg_match( '#^[a-z][a-z0-9+.-]*:#i', $href ) ) {
+				continue; // data:, javascript: and the like
+			}
+			$href = 'https://' . $host . '/' . ltrim( $href, './' );
+		}
+		$path = strtolower( (string) wp_parse_url( $href, PHP_URL_PATH ) );
+		if ( '.svg' === substr( $path, -4 ) || 'image/svg+xml' === strtolower( (string) ( $attr['type'] ?? '' ) ) ) {
+			continue;
+		}
+		$size           = preg_match( '/(\d+)x\d+/i', (string) ( $attr['sizes'] ?? '' ), $sz ) ? (int) $sz[1] : ( false !== strpos( $rel, 'apple-touch-icon' ) ? 180 : 32 );
+		$found[ $href ] = max( $found[ $href ] ?? 0, $size );
+	}
+	arsort( $found );
+	return array_slice( array_keys( $found ), 0, 3 );
+}
+
+/**
+ * The icons named on a host's home page (one request, at most 256 KB read, never redirected off the safe list).
  *
  * @param string $host Host name.
  * @return string[]
  */
-function insightweb_favicon_sources( $host ) {
-	$out = array();
-	if ( apply_filters( 'insightweb_favicon_third_party', true ) ) {
-		$out[] = 'https://www.google.com/s2/favicons?sz=64&domain=' . rawurlencode( $host );
+function insightweb_favicon_meta_fetch( $host ) {
+	$res = wp_safe_remote_get(
+		'https://' . $host . '/',
+		array(
+			'timeout'             => 6,
+			'redirection'         => 2,
+			'limit_response_size' => 262144,
+			'user-agent'          => 'InsightWeb site-icon reader; ' . home_url( '/' ),
+		)
+	);
+	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+		return array();
 	}
-	$out[] = 'https://' . $host . '/favicon.ico';
-	return $out;
+	return insightweb_favicon_meta_icons( (string) wp_remote_retrieve_body( $res ), $host );
 }
 
 /**
- * Download one site icon into the Media Library: Google's favicon service first, then the site's own /favicon.ico. Never
+ * Download one site icon into the Media Library: the site's own icon first (insightweb_favicon_sources()). Never
  * called while a page is drawn; used by the hourly run and by an integration right after it is saved.
  *
  * @param string $host Host name.
@@ -253,8 +328,8 @@ function insightweb_favicon_fetch( $host ) {
 		'image/gif'                => 'gif',
 		'image/webp'               => 'webp',
 	);
-	$reason = new WP_Error( 'no_icon', __( 'The site has no icon at /favicon.ico and the favicon service had none.', 'insightweb' ) );
-	foreach ( insightweb_favicon_sources( $host ) as $from ) {
+	$reason = new WP_Error( 'no_icon', __( 'The site names no icon in its page, has none at /favicon.ico, and the favicon service had none.', 'insightweb' ) );
+	foreach ( insightweb_favicon_sources( $host, insightweb_favicon_meta_fetch( $host ) ) as $from ) {
 		$tmp = download_url( $from, 8 );
 		if ( is_wp_error( $tmp ) ) {
 			$reason = new WP_Error( 'no_icon', $tmp->get_error_message() );

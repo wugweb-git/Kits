@@ -35,8 +35,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/../../../admin/tables/admin-table.php'; // rankweb_seo_extras_simple_table() for RankWeb → FAQ
-require_once __DIR__ . '/../../../admin/pages/faq-page.php'; // RankWeb → FAQ
+require_once __DIR__ . '/../../../admin/tables/simple-table.php'; // rankweb_seo_extras_simple_table() for RankWeb → FAQ
+require_once __DIR__ . '/../../../admin/pages/faq.php'; // RankWeb → FAQ
 
 // RANKWEB_FAQ_MIN, RANKWEB_FAQ_MIN_GUIDE, RANKWEB_FAQ_MAX, RANKWEB_FAQ_WORDS, RANKWEB_FAQ_HUBS: RankWeb → Settings (settings.php).
 
@@ -1089,7 +1089,7 @@ add_action(
 					if ( 'rankweb_faq_subject' !== $col ) {
 						return;
 					}
-					static $shown = null; // posts that show an FAQ, from the cached overview (faq-page.php), not a build per row
+					static $shown = null; // posts that show an FAQ, from the cached overview (admin/pages/faq.php), not a build per row
 					if ( null === $shown ) {
 						$shown = array();
 						foreach ( function_exists( 'rankweb_faq_index' ) ? rankweb_faq_index()['rows'] : array() as $row ) {

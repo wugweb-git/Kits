@@ -62,10 +62,10 @@ $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 const INSIGHTWEB_REST = 'insightweb/v1';
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/keys.php';
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/connections.php';
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/jobs.php';
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php';
 
 /* 1. State machine */
 $sk = array( 'provider_label' => 'Site Kit', 'plugin' => 'active' );

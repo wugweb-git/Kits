@@ -83,7 +83,7 @@ function rankweb_seo_item_title_rules( $post ) {
 		return trim( rankweb_site_name() . ( '' !== trim( (string) get_bloginfo( 'description' ) ) ? ' – ' . trim( (string) get_bloginfo( 'description' ) ) : '' ) );
 	}
 	if ( in_array( $post->post_type, rankweb_types_with( array( 'library' ), array( 'post' ) ), true ) ) {
-		return rankweb_seo_resource_title( $post ); // Library and Resources (helpers.php)
+		return rankweb_seo_resource_title( $post ); // Library and Resources (shared-rules.php)
 	}
 	if ( rankweb_is_type( $post->post_type, 'news' ) ) {
 		return rankweb_seo_headline_title( rankweb_seo_unseparate( rankweb_plain_text( $post->post_title ), rankweb_plain_text( (string) get_post_meta( $post->ID, 'rankweb_source_name', true ) ) ) );

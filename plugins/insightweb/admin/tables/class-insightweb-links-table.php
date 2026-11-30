@@ -185,7 +185,8 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 	 * @param object $item Row.
 	 */
 	protected function column_domain( $item ) {
-		$out = '<strong>' . esc_html( (string) $item->domain ) . '</strong>';
+		$icon = function_exists( 'insightweb_si_ref_icon' ) ? insightweb_si_ref_icon( (string) $item->domain ) . ' ' : ''; // the site's own icon, else a letter
+		$out  = $icon . '<strong>' . esc_html( (string) $item->domain ) . '</strong>';
 		if ( '' !== (string) $item->from_url ) {
 			$out .= '<br><a href="' . esc_url( (string) $item->from_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( wp_html_excerpt( (string) $item->from_url, 70, '…' ) ) . '</a>';
 		}
@@ -194,7 +195,7 @@ class InsightWeb_SI_Links_Table extends WP_List_Table {
 		}
 		$act  = (int) $item->hidden ? 'link_unhide' : 'link_hide';
 		$acts = array( $act => insightweb_btn( insightweb_si_link_actions()[ $act ], 'link_unhide' === $act ? 'view' : 'x', array( 'href' => $this->action_url( $act, (int) $item->id ), 'size' => 'sm' ) ) );
-		return $out . $this->row_actions( $acts );
+		return $out . insightweb_row_menu( $acts );
 	}
 
 	/**

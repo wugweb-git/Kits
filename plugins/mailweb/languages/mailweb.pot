@@ -9,17 +9,17 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:12:43+00:00\n"
+"POT-Creation-Date: 2026-11-30T21:21:37+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: mailweb\n"
 
 #. Plugin Name of the plugin
 #: mailweb.php
-#: admin/dashboard/overview.php:166
-#: admin/dashboard/overview.php:171
-#: admin/dashboard/overview.php:191
-#: admin/views/components.php:249
+#: admin/components.php:249
+#: admin/menu.php:28
+#: admin/menu.php:33
+#: admin/widgets/mail.php:156
 #: includes/integrations/fluentsmtp.php:44
 #: includes/integrations/fluentsmtp.php:55
 #: includes/integrations/fluentsmtp.php:65
@@ -46,162 +46,145 @@ msgstr ""
 msgid "https://wugweb.com/"
 msgstr ""
 
-#: admin/dashboard/overview.php:145
-#: admin/pages/home.php:99
-#: admin/pages/native-screens.php:221
-msgid "No mailboxes yet"
+#: admin/components.php:129
+msgid "Stale"
 msgstr ""
 
-#: admin/dashboard/overview.php:145
-#: admin/pages/home.php:99
-#: admin/pages/native-screens.php:221
-msgid "The provider reported no mailbox."
+#: admin/components.php:188
+#: admin/help-tab.php:34
+#: admin/menu.php:34
+#: admin/plugin-links.php:18
+#: admin/tab-nav.php:57
+msgid "Dashboard"
 msgstr ""
 
-#: admin/dashboard/overview.php:146
-#: admin/pages/home.php:100
-#: admin/pages/native-screens.php:59
-#: admin/pages/native-screens.php:164
-#: admin/views/components.php:227
-#: includes/integrations/imap/imap-settings.php:289
-#: includes/rest/rest.php:919
-msgid "Not connected"
+#: admin/components.php:191
+#: admin/pages/settings.php:36
+#: admin/pages/settings.php:68
+#: admin/pages/settings.php:69
+#: includes/modules/sending/smtp.php:116
+msgid "Site sending"
 msgstr ""
 
-#: admin/dashboard/overview.php:148
-msgid "Open MailWeb"
+#: admin/components.php:191
+#: admin/pages/settings.php:26
+#: admin/pages/settings.php:61
+#: includes/integrations/imap/imap-settings.php:278
+#: includes/rest/rest.php:918
+msgid "Mail provider"
 msgstr ""
 
-#: admin/dashboard/overview.php:171
+#: admin/components.php:191
+#: admin/help-tab.php:35
+#: admin/menu.php:35
+#: admin/pages/settings.php:44
+#: admin/plugin-links.php:21
+#: admin/tab-nav.php:65
+msgid "Settings"
+msgstr ""
+
+#: admin/components.php:194
+#: admin/help-tab.php:36
+#: admin/menu.php:46
+#: admin/tab-nav.php:72
+msgid "Email Logs"
+msgstr ""
+
+#: admin/components.php:197
+#: admin/menu.php:59
+#: admin/tab-nav.php:78
+msgid "Skills"
+msgstr ""
+
+#: admin/components.php:200
+#: includes/more-from-kits.php:80
+#: includes/more-from-kits.php:170
+#: includes/more-from-kits.php:183
+msgid "More from Kits"
+msgstr ""
+
+#: admin/components.php:203
+#: admin/pages/inbox.php:27
+#: admin/pages/inbox.php:71
+#: includes/modules/inbox/inbox.php:618
+msgid "New message"
+msgstr ""
+
+#: admin/components.php:206
+#: admin/pages/inbox.php:27
+#: includes/modules/inbox/inbox.php:554
+#: includes/modules/inbox/inbox.php:640
+msgid "Message"
+msgstr ""
+
+#: admin/components.php:208
 #: admin/help-tab.php:33
-#: admin/pages/home.php:22
-#: admin/pages/home.php:108
+#: admin/menu.php:33
+#: admin/pages/dashboard.php:111
+#: admin/plugin-links.php:17
 #: admin/tab-nav.php:51
-#: admin/views/components.php:208
 #: includes/modules/inbox/inbox.php:101
 #: includes/modules/inbox/inbox.php:164
 msgid "Inbox"
 msgstr ""
 
-#: admin/dashboard/overview.php:172
-msgid "MailWeb overview"
-msgstr ""
-
-#: admin/dashboard/overview.php:172
-#: admin/help-tab.php:34
-#: admin/pages/home.php:23
-#: admin/tab-nav.php:57
-#: admin/views/components.php:188
-msgid "Dashboard"
-msgstr ""
-
-#: admin/dashboard/overview.php:173
-msgid "MailWeb settings"
-msgstr ""
-
-#: admin/dashboard/overview.php:173
-#: admin/help-tab.php:35
-#: admin/pages/home.php:26
-#: admin/pages/native-screens.php:144
-#: admin/tab-nav.php:65
-#: admin/views/components.php:191
-msgid "Settings"
-msgstr ""
-
-#: admin/dashboard/overview.php:181
-msgid "MailWeb skills"
-msgstr ""
-
-#: admin/dashboard/overview.php:181
-#: admin/tab-nav.php:78
-#: admin/views/components.php:197
-msgid "Skills"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:35
-msgid "Not working"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:35
-msgid "Needs attention"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:97
-msgid "Partial: some mailboxes are not counted"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:100
-#: admin/pages/home.php:92
-#: admin/pages/home.php:96
-#: admin/pages/home.php:115
-#: admin/pages/native-screens.php:216
-#: admin/pages/native-screens.php:219
-msgid "Mailboxes"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:107
-msgid "Unread"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:108
-#: includes/modules/inbox/inbox.php:101
-#: includes/modules/inbox/inbox.php:102
-#: includes/modules/inbox/inbox.php:168
-msgid "Trash"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:109
-#: includes/modules/inbox/inbox.php:101
-#: includes/modules/inbox/inbox.php:102
-#: includes/modules/inbox/inbox.php:167
-#: includes/modules/inbox/inbox.php:250
-#: includes/modules/inbox/inbox.php:542
-msgid "Spam"
-msgstr ""
-
-#: admin/dashboard/widget-cards.php:145
-#: admin/dashboard/widget-cards.php:154
-#: admin/dashboard/widget-cards.php:161
-#: admin/pages/native-screens.php:131
-#: includes/integrations/fluentsmtp.php:587
-#: includes/integrations/fluentsmtp.php:596
-msgid "Status"
-msgstr ""
-
-#. translators: %d: number of mailboxes the mail server is not answering for.
-#: admin/dashboard/widget-cards.php:147
+#. translators: 1: provider name, 2: number of mailboxes.
+#: admin/components.php:225
 #, php-format
-msgid "%d not answering"
+msgid "%1$s: %2$d mailbox"
+msgid_plural "%1$s: %2$d mailboxes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/components.php:227
+#: admin/pages/dashboard.php:86
+#: admin/pages/inbox.php:56
+#: admin/pages/settings.php:64
+#: admin/widgets/mail.php:146
+#: includes/integrations/imap/imap-settings.php:289
+#: includes/rest/rest.php:919
+msgid "Not connected"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:155
-msgid "Checking…"
+#: admin/components.php:231
+msgid "Sending paused"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:156
-msgid "The first count runs in the background"
+#: admin/components.php:250
+msgid "MailWeb tabs"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:162
-#: admin/dashboard/widget-cards.php:187
-#: admin/pages/home.php:63
-#: includes/rest/rest.php:357
-msgid "OK"
+#: admin/components.php:284
+msgid "Table (scrolls sideways)"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:185
-#: admin/pages/home.php:53
-msgid "Checking"
+#: admin/components.php:349
+msgid "Rows"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:186
-#: admin/pages/home.php:56
-msgid "Not answering"
+#: admin/components.php:353
+msgid "Apply"
 msgstr ""
 
-#: admin/dashboard/widget-cards.php:192
-#: admin/pages/native-screens.php:85
-msgid "unread"
+#. translators: %d: number of filters in use.
+#: admin/components.php:357
+#, php-format
+msgid "%d filter active"
+msgid_plural "%d filters active"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of filters in use.
+#: admin/components.php:357
+#: admin/pages/inbox.php:124
+#: admin/pages/logs.php:74
+msgid "Clear filters"
+msgstr ""
+
+#. translators: 1: first row, 2: last row, 3: total rows.
+#: admin/components.php:362
+#, php-format
+msgid "Rows %1$s to %2$s of %3$s"
 msgstr ""
 
 #: admin/help-tab.php:33
@@ -214,13 +197,6 @@ msgstr ""
 
 #: admin/help-tab.php:35
 msgid "the mail provider, mailboxes and aliases, logos, SMTP, the daily limit and the delivery log"
-msgstr ""
-
-#: admin/help-tab.php:36
-#: admin/tab-nav.php:72
-#: admin/views/components.php:194
-#: includes/integrations/fluentsmtp.php:509
-msgid "Email Logs"
 msgstr ""
 
 #: admin/help-tab.php:36
@@ -245,17 +221,33 @@ msgstr ""
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: admin/pages/home.php:40
-#: admin/pages/native-screens.php:245
-#: admin/pages/settings-tab.php:22
-#: admin/pages/skills-own.php:54
-#: admin/pages/skills-own.php:80
-#: admin/pages/skills-page.php:139
-#: admin/pages/skills-page.php:152
-#: admin/settings-ui/logos.php:151
+#: admin/menu.php:34
+msgid "MailWeb overview"
+msgstr ""
+
+#: admin/menu.php:35
+msgid "MailWeb settings"
+msgstr ""
+
+#: admin/menu.php:45
+msgid "Email Logs & Test"
+msgstr ""
+
+#: admin/menu.php:59
+msgid "MailWeb skills"
+msgstr ""
+
+#: admin/pages/dashboard.php:24
+#: admin/pages/inbox.php:19
+#: admin/pages/settings.php:22
+#: admin/pages/settings.php:145
+#: admin/pages/skills.php:139
+#: admin/pages/skills.php:152
+#: admin/sections/settings/logos.php:151
+#: admin/sections/skills/own.php:54
+#: admin/sections/skills/own.php:80
 #: includes/integrations/imap/imap-settings.php:345
-#: includes/modules/inbox/inbox.php:443
-#: includes/modules/inbox/inbox.php:913
+#: includes/modules/inbox/inbox.php:892
 #: includes/modules/sending/mail-cap.php:592
 #: includes/modules/sending/mail-delivery.php:310
 #: includes/modules/sending/mail-delivery.php:368
@@ -264,244 +256,280 @@ msgstr ""
 msgid "Not allowed."
 msgstr ""
 
-#: admin/pages/home.php:54
+#. translators: %s: name of the other SMTP plugin.
+#: admin/pages/dashboard.php:33
+#, php-format
+msgid "%s sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
+msgstr ""
+
+#: admin/pages/dashboard.php:34
+msgid "Another plugin sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
+msgstr ""
+
+#: admin/pages/dashboard.php:52
+#: admin/widgets/mail-cards.php:185
+msgid "Checking"
+msgstr ""
+
+#: admin/pages/dashboard.php:53
 msgid "The first count runs in the background."
 msgstr ""
 
-#: admin/pages/home.php:57
+#: admin/pages/dashboard.php:55
+#: admin/widgets/mail-cards.php:186
+msgid "Not answering"
+msgstr ""
+
+#: admin/pages/dashboard.php:56
 msgid "The mail server did not answer, and there are no earlier figures."
 msgstr ""
 
-#: admin/pages/home.php:59
+#: admin/pages/dashboard.php:58
 msgid "Old figures"
 msgstr ""
 
 #. translators: 1: unread, 2: trash, 3: spam.
-#: admin/pages/home.php:61
+#: admin/pages/dashboard.php:60
 #, php-format
 msgid "%1$s unread, %2$s in Trash, %3$s in Spam (the mail server is not answering)."
 msgstr ""
 
+#: admin/pages/dashboard.php:62
+#: admin/widgets/mail-cards.php:162
+#: admin/widgets/mail-cards.php:187
+#: includes/rest/rest.php:357
+msgid "OK"
+msgstr ""
+
 #. translators: 1: unread, 2: trash, 3: spam.
-#: admin/pages/home.php:65
+#: admin/pages/dashboard.php:64
 #, php-format
 msgid "%1$s unread, %2$s in Trash, %3$s in Spam."
 msgstr ""
 
-#: admin/pages/home.php:67
+#: admin/pages/dashboard.php:66
 msgid "Open inbox"
 msgstr ""
 
-#: admin/pages/home.php:75
-msgid "Administrators"
+#: admin/pages/dashboard.php:78
+#: admin/pages/dashboard.php:82
+#: admin/pages/dashboard.php:118
+#: admin/pages/settings.php:116
+#: admin/pages/settings.php:119
+#: admin/widgets/mail-cards.php:100
+msgid "Mailboxes"
 msgstr ""
 
-#: admin/pages/home.php:100
-#: admin/pages/native-screens.php:61
-#: admin/pages/native-screens.php:95
+#: admin/pages/dashboard.php:85
+#: admin/pages/settings.php:121
+#: admin/widgets/mail.php:145
+msgid "No mailboxes yet"
+msgstr ""
+
+#: admin/pages/dashboard.php:85
+#: admin/pages/settings.php:121
+#: admin/widgets/mail.php:145
+msgid "The provider reported no mailbox."
+msgstr ""
+
+#: admin/pages/dashboard.php:86
+#: admin/pages/inbox.php:58
+#: admin/pages/inbox.php:92
 #: includes/integrations/imap/imap-settings.php:222
 msgid "Mail provider settings"
 msgstr ""
 
-#: admin/pages/home.php:110
+#: admin/pages/dashboard.php:95
+msgid "Administrators"
+msgstr ""
+
+#: admin/pages/dashboard.php:113
 msgid "Read, reply, reply all, forward and write from every mailbox; folders, search, archive, spam, trash, attachments. Website forms appear as their own folder."
 msgstr ""
 
-#: admin/pages/home.php:111
+#: admin/pages/dashboard.php:114
 msgid "Open Inbox"
 msgstr ""
 
 #. translators: 1: unread emails, 2: unread form messages
-#: admin/pages/home.php:112
+#: admin/pages/dashboard.php:115
 #, php-format
 msgid "%1$d unread emails, %2$d unread form messages."
 msgstr ""
 
-#: admin/pages/home.php:117
+#: admin/pages/dashboard.php:120
 msgid "Mailboxes found from the Mail API token; per mailbox \"send from it\", the default From, aliases."
 msgstr ""
 
-#: admin/pages/home.php:118
-#: admin/pages/home.php:125
-#: admin/pages/home.php:132
-#: admin/pages/home.php:157
+#: admin/pages/dashboard.php:121
+#: admin/pages/dashboard.php:128
+#: admin/pages/dashboard.php:135
+#: admin/pages/dashboard.php:160
 msgid "Open Settings"
 msgstr ""
 
 #. translators: 1: mailboxes, 2: aliases
-#: admin/pages/home.php:119
+#: admin/pages/dashboard.php:122
 #, php-format
 msgid "%1$d mailboxes, %2$d aliases."
 msgstr ""
 
-#: admin/pages/home.php:122
+#: admin/pages/dashboard.php:125
 msgid "Incoming mail (webhook)"
 msgstr ""
 
-#: admin/pages/home.php:124
+#: admin/pages/dashboard.php:127
 msgid "Hostinger calls the site when mail arrives; per-mailbox secrets; counts refresh at once."
 msgstr ""
 
-#: admin/pages/home.php:129
+#: admin/pages/dashboard.php:132
 msgid "Profiles and signatures"
 msgstr ""
 
-#: admin/pages/home.php:131
+#: admin/pages/dashboard.php:134
 msgid "Per-mailbox display name, signature and picture; site emails laid out with the signature."
 msgstr ""
 
-#: admin/pages/home.php:133
-#: admin/pages/home.php:165
+#: admin/pages/dashboard.php:136
+#: admin/pages/dashboard.php:168
 msgid "Automatic"
 msgstr ""
 
-#: admin/pages/home.php:136
+#: admin/pages/dashboard.php:139
 #: includes/rest/rest.php:1012
 msgid "Site sending (SMTP)"
 msgstr ""
 
-#: admin/pages/home.php:138
+#: admin/pages/dashboard.php:141
 msgid "When a mailbox password is saved, the site's email goes through that Hostinger mailbox (not while another SMTP plugin is active); test email."
 msgstr ""
 
-#: admin/pages/home.php:139
-#: admin/pages/native-screens.php:172
+#: admin/pages/dashboard.php:142
+#: admin/pages/settings.php:72
 msgid "Open Site sending"
 msgstr ""
 
-#: admin/pages/home.php:140
+#: admin/pages/dashboard.php:143
 msgid "No password set"
 msgstr ""
 
-#: admin/pages/home.php:143
+#: admin/pages/dashboard.php:146
 msgid "Daily limit and queue"
 msgstr ""
 
-#: admin/pages/home.php:145
+#: admin/pages/dashboard.php:148
 msgid "A daily sending budget with priorities (replies first, newsletters last), retries, and a pause when Hostinger refuses."
 msgstr ""
 
-#: admin/pages/home.php:146
+#: admin/pages/dashboard.php:149
 msgid "Open Daily limit"
 msgstr ""
 
-#: admin/pages/home.php:148
+#: admin/pages/dashboard.php:151
 msgid "Off: emails are sent at once."
 msgstr ""
 
 #. translators: 1: sent, 2: budget, 3: queued
-#: admin/pages/home.php:150
-#: admin/pages/home.php:151
+#: admin/pages/dashboard.php:153
+#: admin/pages/dashboard.php:154
 #, php-format
 msgid "%1$d of %2$d sent in 24 h, %3$d queued."
 msgstr ""
 
 #. translators: 1: sent, 2: budget, 3: queued
-#: admin/pages/home.php:150
+#: admin/pages/dashboard.php:153
 #: includes/modules/sending/mail-cap.php:524
 msgid "Sending is paused."
 msgstr ""
 
-#: admin/pages/home.php:154
+#: admin/pages/dashboard.php:157
 #: includes/rest/rest.php:1039
 msgid "FluentCRM feed"
 msgstr ""
 
-#: admin/pages/home.php:156
+#: admin/pages/dashboard.php:159
 msgid "Incoming email and replies noted on the sender's contact (transactional), every 5 minutes and on each webhook."
 msgstr ""
 
-#: admin/pages/home.php:158
+#: admin/pages/dashboard.php:161
 msgid "On."
 msgstr ""
 
-#: admin/pages/home.php:158
+#: admin/pages/dashboard.php:161
 #: includes/modules/sending/mail-delivery.php:345
 msgid "Off."
 msgstr ""
 
-#: admin/pages/home.php:161
+#: admin/pages/dashboard.php:164
 msgid "Dashboard widget"
 msgstr ""
 
-#: admin/pages/home.php:163
+#: admin/pages/dashboard.php:166
 msgid "Unread counts and the mailbox status, on the WordPress Dashboard."
 msgstr ""
 
-#: admin/pages/home.php:164
+#: admin/pages/dashboard.php:167
 msgid "Open the Dashboard"
 msgstr ""
 
-#: admin/pages/home.php:177
+#: admin/pages/dashboard.php:180
 msgid "Features"
 msgstr ""
 
-#: admin/pages/home.php:180
+#: admin/pages/dashboard.php:183
 msgid "Feature"
 msgstr ""
 
-#: admin/pages/home.php:180
+#: admin/pages/dashboard.php:183
 msgid "What it does"
 msgstr ""
 
-#: admin/pages/home.php:180
+#: admin/pages/dashboard.php:183
 msgid "On this site"
 msgstr ""
 
-#: admin/pages/home.php:180
+#: admin/pages/dashboard.php:183
 msgid "Where"
 msgstr ""
 
-#: admin/pages/home.php:182
+#: admin/pages/dashboard.php:185
 msgid "Features and their state on this site"
 msgstr ""
 
-#. translators: %s: name of the other SMTP plugin.
-#: admin/pages/native-screens.php:29
-#, php-format
-msgid "%s sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
-msgstr ""
-
-#: admin/pages/native-screens.php:30
-msgid "Another plugin sends this site's email, so MailWeb is not changing the From address, limiting or queuing it."
-msgstr ""
-
-#: admin/pages/native-screens.php:64
+#: admin/pages/inbox.php:61
 msgid "No mailbox found yet"
 msgstr ""
 
-#: admin/pages/native-screens.php:64
+#: admin/pages/inbox.php:61
 msgid "The provider is set up but reported no mailbox."
 msgstr ""
 
-#: admin/pages/native-screens.php:74
-#: admin/views/components.php:203
-#: includes/modules/inbox/inbox.php:451
-#: includes/modules/inbox/inbox.php:639
-msgid "New message"
-msgstr ""
-
-#: admin/pages/native-screens.php:83
+#: admin/pages/inbox.php:80
 msgid "Folders"
 msgstr ""
 
-#: admin/pages/native-screens.php:93
+#: admin/pages/inbox.php:82
+#: admin/widgets/mail-cards.php:192
+msgid "unread"
+msgstr ""
+
+#: admin/pages/inbox.php:90
 msgid "The mail server could not be reached"
 msgstr ""
 
-#: admin/pages/native-screens.php:94
+#: admin/pages/inbox.php:91
 msgid "Check the provider settings and the credentials, or the service may be down. Nothing was changed."
 msgstr ""
 
-#: admin/pages/native-screens.php:95
+#: admin/pages/inbox.php:92
 msgid "Try again"
 msgstr ""
 
-#: admin/pages/native-screens.php:103
+#: admin/pages/inbox.php:100
 #: includes/integrations/crm-sync.php:211
-#: includes/modules/inbox/inbox.php:571
-#: includes/modules/inbox/inbox.php:845
-#: includes/modules/inbox/inbox.php:1014
+#: includes/modules/inbox/inbox.php:550
+#: includes/modules/inbox/inbox.php:824
+#: includes/modules/inbox/inbox.php:993
 #: includes/rest/rest.php:370
 #: includes/rest/rest.php:498
 #: includes/rest/rest.php:611
@@ -509,86 +537,192 @@ msgstr ""
 msgid "(no subject)"
 msgstr ""
 
-#: admin/pages/native-screens.php:109
+#: admin/pages/inbox.php:106
 msgid "Has attachments"
 msgstr ""
 
-#: admin/pages/native-screens.php:109
+#: admin/pages/inbox.php:106
 msgid "(unread)"
 msgstr ""
 
 #. translators: %s: comma-separated list of the mailbox's alias addresses.
-#: admin/pages/native-screens.php:116
-#: admin/pages/native-screens.php:201
+#: admin/pages/inbox.php:113
+#: admin/pages/settings.php:101
 #: includes/integrations/crm-sync.php:193
 msgid "Mailbox"
 msgstr ""
 
-#: admin/pages/native-screens.php:116
+#: admin/pages/inbox.php:113
 #: includes/rest/rest.php:527
 msgid "All mailboxes"
 msgstr ""
 
-#: admin/pages/native-screens.php:127
+#: admin/pages/inbox.php:124
 msgid "No messages match your search"
 msgstr ""
 
-#: admin/pages/native-screens.php:127
+#: admin/pages/inbox.php:124
 msgid "Try another word, or search all mailboxes."
 msgstr ""
 
-#. translators: %d: number of filters in use.
-#: admin/pages/native-screens.php:127
-#: admin/views/components.php:357
-#: includes/integrations/fluentsmtp.php:579
-msgid "Clear filters"
-msgstr ""
-
-#: admin/pages/native-screens.php:128
+#: admin/pages/inbox.php:125
 msgid "No messages here"
 msgstr ""
 
-#: admin/pages/native-screens.php:128
+#: admin/pages/inbox.php:125
 msgid "This folder is empty."
 msgstr ""
 
-#: admin/pages/native-screens.php:131
-#: includes/integrations/fluentsmtp.php:585
-#: includes/modules/inbox/inbox.php:563
-#: includes/modules/inbox/inbox.php:654
+#: admin/pages/inbox.php:128
+#: admin/pages/logs.php:80
+#: includes/modules/inbox/inbox.php:542
+#: includes/modules/inbox/inbox.php:633
 #: includes/rest/rest.php:559
 msgid "To"
 msgstr ""
 
-#: admin/pages/native-screens.php:131
-#: includes/modules/inbox/inbox.php:562
-#: includes/modules/inbox/inbox.php:653
+#: admin/pages/inbox.php:128
+#: includes/modules/inbox/inbox.php:541
+#: includes/modules/inbox/inbox.php:632
 #: includes/rest/rest.php:559
 msgid "From"
 msgstr ""
 
-#: admin/pages/native-screens.php:131
-#: includes/integrations/fluentsmtp.php:586
-#: includes/modules/inbox/inbox.php:658
+#: admin/pages/inbox.php:128
+#: admin/pages/logs.php:81
+#: includes/modules/inbox/inbox.php:637
 #: includes/rest/rest.php:560
 msgid "Subject"
 msgstr ""
 
-#: admin/pages/native-screens.php:131
-#: includes/modules/inbox/inbox.php:568
-#: includes/modules/inbox/inbox.php:706
+#: admin/pages/inbox.php:128
+#: admin/pages/logs.php:82
+#: admin/pages/logs.php:91
+#: admin/widgets/mail-cards.php:145
+#: admin/widgets/mail-cards.php:154
+#: admin/widgets/mail-cards.php:161
+msgid "Status"
+msgstr ""
+
+#: admin/pages/inbox.php:128
+#: includes/modules/inbox/inbox.php:547
+#: includes/modules/inbox/inbox.php:685
 msgid "Date"
 msgstr ""
 
-#: admin/pages/native-screens.php:133
+#: admin/pages/inbox.php:130
 msgid "Messages"
 msgstr ""
 
-#: admin/pages/native-screens.php:137
+#: admin/pages/inbox.php:134
 msgid "Search messages"
 msgstr ""
 
-#: admin/pages/native-screens.php:147
+#: admin/pages/logs.php:19
+#: includes/more-from-kits.php:158
+msgid "You are not allowed to access this page."
+msgstr ""
+
+#: admin/pages/logs.php:27
+msgid "Put back in the queue. It will be sent on the next queue run."
+msgstr ""
+
+#: admin/pages/logs.php:27
+msgid "Not resent: that message is no longer waiting to be retried."
+msgstr ""
+
+#: admin/pages/logs.php:33
+msgid "The delivery log is off, so nothing new is recorded here."
+msgstr ""
+
+#: admin/pages/logs.php:33
+msgid "Turn it on under Site sending → Delivery log, fallback and alerts"
+msgstr ""
+
+#. translators: %s: fallback status
+#: admin/pages/logs.php:37
+#, php-format
+msgid "Fallback SMTP: %s"
+msgstr ""
+
+#. translators: %s: fallback status
+#: admin/pages/logs.php:37
+msgid "not in use"
+msgstr ""
+
+#. translators: %s: fallback status
+#: admin/pages/logs.php:38
+msgid "Accepted means the mail server took the message; it does not say the message reached the inbox. The text of an email is never logged here."
+msgstr ""
+
+#: admin/pages/logs.php:56
+msgid "Resend"
+msgstr ""
+
+#. translators: %s: the email's subject.
+#: admin/pages/logs.php:56
+#, php-format
+msgid "Resend: %s"
+msgstr ""
+
+#: admin/pages/logs.php:74
+msgid "No log entries match"
+msgstr ""
+
+#: admin/pages/logs.php:74
+msgid "Try another word or another status."
+msgstr ""
+
+#: admin/pages/logs.php:75
+msgid "No email log entries recorded yet"
+msgstr ""
+
+#: admin/pages/logs.php:75
+msgid "Each email the site sends will appear here."
+msgstr ""
+
+#: admin/pages/logs.php:75
+msgid "The delivery log is off. Turn it on to record each email."
+msgstr ""
+
+#: admin/pages/logs.php:75
+msgid "Turn on the delivery log"
+msgstr ""
+
+#: admin/pages/logs.php:79
+msgid "Time (UTC)"
+msgstr ""
+
+#: admin/pages/logs.php:83
+msgid "Sent through"
+msgstr ""
+
+#: admin/pages/logs.php:84
+#: includes/rest/rest.php:942
+msgid "Error"
+msgstr ""
+
+#: admin/pages/logs.php:85
+msgid "Action"
+msgstr ""
+
+#: admin/pages/logs.php:88
+msgid "Emails the site sent"
+msgstr ""
+
+#: admin/pages/logs.php:91
+msgid "All"
+msgstr ""
+
+#: admin/pages/logs.php:97
+msgid "Search the log"
+msgstr ""
+
+#: admin/pages/settings.php:16
+msgid "All settings"
+msgstr ""
+
+#: admin/pages/settings.php:47
 #: includes/integrations/imap/imap-settings.php:280
 #: includes/modules/sending/mail-cap.php:501
 #: includes/modules/sending/mail-delivery.php:328
@@ -600,1196 +734,1166 @@ msgstr ""
 msgid "Saved."
 msgstr ""
 
-#: admin/pages/native-screens.php:161
-#: admin/pages/settings-tab.php:26
-#: admin/views/components.php:191
-#: includes/integrations/imap/imap-settings.php:278
-#: includes/rest/rest.php:918
-msgid "Mail provider"
-msgstr ""
-
 #. translators: %s: provider name.
-#: admin/pages/native-screens.php:163
+#: admin/pages/settings.php:63
 #, php-format
 msgid "Where MailWeb reads and files your mail: %s."
 msgstr ""
 
-#: admin/pages/native-screens.php:164
+#: admin/pages/settings.php:64
 #: includes/integrations/imap/imap-settings.php:289
 msgid "Connected"
 msgstr ""
 
-#: admin/pages/native-screens.php:165
+#: admin/pages/settings.php:65
 msgid "Change provider"
 msgstr ""
 
-#: admin/pages/native-screens.php:168
-#: admin/pages/native-screens.php:169
-#: admin/pages/settings-tab.php:36
-#: admin/views/components.php:191
-#: includes/modules/sending/smtp.php:116
-msgid "Site sending"
-msgstr ""
-
-#: admin/pages/native-screens.php:170
+#: admin/pages/settings.php:70
 msgid "The SMTP mailbox, the daily limit, the queue, the delivery log and alerts."
 msgstr ""
 
-#: admin/pages/native-screens.php:171
+#: admin/pages/settings.php:71
 msgid "Sending through a mailbox"
 msgstr ""
 
-#: admin/pages/native-screens.php:171
+#: admin/pages/settings.php:71
 msgid "Using the server default"
 msgstr ""
 
-#: admin/pages/native-screens.php:174
+#: admin/pages/settings.php:74
 msgid "Connections"
 msgstr ""
 
-#: admin/pages/native-screens.php:182
+#: admin/pages/settings.php:82
 msgid "Set in wp-config.php or the server environment (MAILWEB_API_TOKEN)."
 msgstr ""
 
-#: admin/pages/native-screens.php:183
-#: admin/pages/native-screens.php:187
-#: admin/pages/native-screens.php:192
+#: admin/pages/settings.php:83
+#: admin/pages/settings.php:87
+#: admin/pages/settings.php:92
 #: includes/integrations/imap/imap-settings.php:179
 #: includes/rest/rest.php:958
 msgid "Mail API token"
 msgstr ""
 
-#: admin/pages/native-screens.php:188
+#: admin/pages/settings.php:88
 msgid "Saved (leave empty to keep it)"
 msgstr ""
 
-#: admin/pages/native-screens.php:189
+#: admin/pages/settings.php:89
 msgid "Create it in hPanel for the domain's mailboxes. It is stored encrypted and never shown again."
 msgstr ""
 
 #. translators: %s: comma-separated list of the mailbox's alias addresses.
-#: admin/pages/native-screens.php:201
+#: admin/pages/settings.php:101
 #, php-format
 msgid "Also receives mail for %s"
 msgstr ""
 
-#: admin/pages/native-screens.php:206
+#: admin/pages/settings.php:106
 msgid "Can send"
 msgstr ""
 
-#: admin/pages/native-screens.php:206
+#: admin/pages/settings.php:106
 msgid "Read only"
 msgstr ""
 
-#: admin/pages/native-screens.php:207
+#: admin/pages/settings.php:107
 msgid "Send from it"
 msgstr ""
 
-#: admin/pages/native-screens.php:211
+#: admin/pages/settings.php:111
 msgid "First mailbox that may send"
 msgstr ""
 
-#: admin/pages/native-screens.php:216
+#: admin/pages/settings.php:116
 msgid "Default From"
 msgstr ""
 
-#: admin/pages/native-screens.php:216
+#: admin/pages/settings.php:116
 msgid "The mailbox a new message is sent from, until another is chosen."
 msgstr ""
 
-#: admin/pages/native-screens.php:221
+#: admin/pages/settings.php:121
 msgid "Mailboxes appear here once the provider is connected."
 msgstr ""
 
-#: admin/pages/native-screens.php:229
-#: admin/pages/native-screens.php:233
+#: admin/pages/settings.php:129
+#: admin/pages/settings.php:133
 msgid "Aliases"
 msgstr ""
 
-#: admin/pages/native-screens.php:231
+#: admin/pages/settings.php:131
 msgid "One per line: alias@example.com = mailbox@example.com. A copy of hPanel; aliases cannot be sent from."
 msgstr ""
 
-#: admin/pages/native-screens.php:234
+#: admin/pages/settings.php:134
 msgid "Save settings"
 msgstr ""
 
-#: admin/pages/settings-tab.php:16
-msgid "All settings"
-msgstr ""
-
-#: admin/pages/skills-entries.php:20
-msgid "Finding the mailboxes"
-msgstr ""
-
-#: admin/pages/skills-entries.php:21
-msgid "Asks the mail provider which mailboxes it can reach and remembers each one's address and ID. A mailbox keeps its short key, so saved secrets and settings stay with it. After a failed or empty answer it waits five minutes before asking again. Aliases are not listed by the provider, so you type them in Settings (alias = mailbox); they cannot be sent from."
-msgstr ""
-
-#: admin/pages/skills-entries.php:22
-msgid "The Inbox, the counts, the webhook and the FluentCRM feed all work per mailbox."
-msgstr ""
-
-#: admin/pages/skills-entries.php:23
-msgid "When the Mail API token is saved, and on an admin page while no mailbox is known yet."
-msgstr ""
-
-#: admin/pages/skills-entries.php:24
-msgid "The mail provider's list of mailboxes."
-msgstr ""
-
-#: admin/pages/skills-entries.php:25
-msgid "The mailbox addresses and IDs (options mailweb_box_addresses and mailweb_box_ids), the aliases you type (mailweb_aliases), and which mailboxes may send and the default From (mailweb_mailboxes, mailweb_default_from)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:26
-msgid "The mail provider (the Hostinger Mail API, or your IMAP server): one request, signed in with the token or the IMAP password."
-msgstr ""
-
-#: admin/pages/skills-entries.php:32
-msgid "Inbox: list, read and search"
-msgstr ""
-
-#: admin/pages/skills-entries.php:33
-msgid "Shows each mailbox's folders (Inbox, Sent, Archive, Spam, Trash and any others; Drafts are left out) with unread counts, 25 messages a page, newest first, with search. A message opens in a sandboxed frame without scripts; pictures from other sites stay off until you press Show pictures. Opening a message marks it read in webmail too. Attachments are downloaded through the site. When the site supplies its form messages through the filter mailweb_forms_source, they appear as a Website forms folder. Nothing from the mailbox is copied into WordPress."
-msgstr ""
-
-#: admin/pages/skills-entries.php:34
-msgid "Read the site's mail in WordPress and see the same mail, flags and folders as in webmail."
-msgstr ""
-
-#: admin/pages/skills-entries.php:35
-msgid "When someone with MailWeb access opens the Inbox or a message."
-msgstr ""
-
-#: admin/pages/skills-entries.php:36
-msgid "The mailboxes, through the mail provider; the site's forms source when there is one."
-msgstr ""
-
-#: admin/pages/skills-entries.php:37
-msgid "A one-minute cache of each mailbox's folder list. No message text is stored."
-msgstr ""
-
-#: admin/pages/skills-entries.php:38
-msgid "The mail provider: requests for the folders, the message list, one message, its attachments and the read flag. When you press Show pictures, your own browser loads that message's remote pictures from their sites."
-msgstr ""
-
-#: admin/pages/skills-entries.php:44
-msgid "Inbox: archive, move, spam, trash, read and unread"
-msgstr ""
-
-#: admin/pages/skills-entries.php:45
-msgid "Moves a message to Archive, another folder, Spam or back to the Inbox, puts it in Trash, or marks it read or unread, in the mailbox itself. Delete only moves to Trash: nothing is deleted for good from here. A website form message can be marked read or unread or moved to the WordPress Trash, where it can be restored."
-msgstr ""
-
-#: admin/pages/skills-entries.php:46
-msgid "Keep the mailboxes tidy without leaving WordPress."
-msgstr ""
-
-#: admin/pages/skills-entries.php:47
-msgid "When you press the button on a message. Every action checks a nonce."
-msgstr ""
-
-#: admin/pages/skills-entries.php:48
-msgid "The message's mailbox and folder."
-msgstr ""
-
-#: admin/pages/skills-entries.php:49
-msgid "Nothing in WordPress except clearing the folder cache; the change is made in the mailbox."
-msgstr ""
-
-#: admin/pages/skills-entries.php:50
-msgid "The mail provider: the move or flag request."
-msgstr ""
-
-#: admin/pages/skills-entries.php:56
-msgid "Reply, reply all, forward and new message"
-msgstr ""
-
-#: admin/pages/skills-entries.php:57
-msgid "Sends from a mailbox that may send, with its display name and signature. With the Hostinger Mail API the message goes through the API, which keeps the thread and puts a copy in Sent; the original is marked read and flagged Answered or Forwarded. With IMAP it goes through the site's own sending (so Site sending applies) and a copy is added to Sent when that option is on. Attachments up to 10 MB in total; a forward carries the original's attachments. At most 30 messages an hour. The site's own links get campaign tags (utm_campaign=inbox). When the FluentCRM feed is on, each recipient's existing contact gets a note \"Reply sent: <subject>\" with the text."
-msgstr ""
-
-#: admin/pages/skills-entries.php:58
-msgid "Answer mail from WordPress without opening webmail."
-msgstr ""
-
-#: admin/pages/skills-entries.php:59
-msgid "When you press Send."
-msgstr ""
-
-#: admin/pages/skills-entries.php:60
-msgid "The form, the files you upload, and the original message when replying or forwarding."
-msgstr ""
-
-#: admin/pages/skills-entries.php:61
-msgid "The send times of the last hour (option mailweb_send_log: times only, no addresses, subjects or text); FluentCRM notes when the feed is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:62
-msgid "The mail provider: the message (recipients, subject, text and attachments) to be sent. With IMAP it leaves through the site's SMTP mailbox instead."
-msgstr ""
-
-#: admin/pages/skills-entries.php:68
-msgid "New-mail webhook"
-msgstr ""
-
-#: admin/pages/skills-entries.php:69
-msgid "The mail provider calls POST /wp-json/mailweb/v1/mail-in when mail arrives. The request must carry one mailbox's webhook secret as \"Authorization: Bearer\"; anything else is refused. A delivery clears the cached counts and folder lists, notes when and to which mailbox mail last arrived, and starts the FluentCRM feed for that mailbox. Opening the address in a browser only answers \"ready\". Nothing from the mail is copied into WordPress."
-msgstr ""
-
-#: admin/pages/skills-entries.php:70
-msgid "Counts and the FluentCRM feed update as soon as mail arrives, not only on the next scheduled run."
-msgstr ""
-
-#: admin/pages/skills-entries.php:71
-msgid "Each time the mail provider sends a new-mail notice."
-msgstr ""
-
-#: admin/pages/skills-entries.php:72
-msgid "The secret in the request, and each mailbox's saved (encrypted) webhook secret."
-msgstr ""
-
-#: admin/pages/skills-entries.php:73
-msgid "The time and mailbox of the last delivery (option mailweb_last); the caches are cleared."
-msgstr ""
-
-#: admin/pages/skills-entries.php:74
-msgid "Nothing from the webhook itself. The FluentCRM feed it starts reads that mailbox."
-msgstr ""
-
-#: admin/pages/skills-entries.php:80
-msgid "Any IMAP mailbox as the mail provider"
-msgstr ""
-
-#: admin/pages/skills-entries.php:81
-msgid "Settings → Mail provider chooses the Hostinger Mail API (a token) or any IMAP mailbox (server, port, TLS or STARTTLS, mailbox, password, keep a copy in Sent). Presets fill the server and port for Hostinger Mail, Gmail and Microsoft 365; nothing is chosen until you pick one. The IMAP connection is opened when a request needs it and closed at the end of that request. Until a provider is set up the screens say \"Not connected\" instead of showing an error."
-msgstr ""
-
-#: admin/pages/skills-entries.php:82
-msgid "Read and answer mail from a mailbox that is not on Hostinger."
-msgstr ""
-
-#: admin/pages/skills-entries.php:83
-msgid "Whenever a screen, a count or the feed needs mail, while IMAP is the chosen provider."
-msgstr ""
-
-#: admin/pages/skills-entries.php:84
-msgid "The IMAP mailbox."
-msgstr ""
-
-#: admin/pages/skills-entries.php:85
-msgid "The provider choice (mailweb_provider_kind) and the IMAP settings (mailweb_imap). The password is stored encrypted, or read from MAILWEB_IMAP_PASSWORD in wp-config or the server environment, and never shown again."
-msgstr ""
-
-#: admin/pages/skills-entries.php:86
-msgid "Your IMAP server: the mailbox name and password to sign in, then the folder, list, message and flag requests."
-msgstr ""
-
-#: admin/pages/skills-entries.php:94
-msgid "Site email through your mailbox (SMTP)"
-msgstr ""
-
-#: admin/pages/skills-entries.php:95
-msgid "Once a mailbox password is saved in Settings → Site sending (or set as MAILWEB_SMTP_PASSWORD in wp-config or the server environment), every email WordPress sends goes out through that mailbox over SMTP: port 465 with SSL, any other port with STARTTLS. The defaults are smtp.hostinger.com, port 465 and noreply@ the site's domain. Until a password is saved, WordPress sends the default way. \"Send test email\" sends one test to the site's admin address; without a password it is not sent."
-msgstr ""
-
-#: admin/pages/skills-entries.php:96
-msgid "Site email leaves from a real mailbox, so it is less likely to land in spam."
-msgstr ""
-
-#: admin/pages/skills-entries.php:97
-msgid "On every email WordPress sends; the test when you press it."
-msgstr ""
-
-#: admin/pages/skills-entries.php:98
-msgid "The SMTP settings and password."
-msgstr ""
-
-#: admin/pages/skills-entries.php:99
-msgid "The SMTP settings (option mailweb_smtp), the password encrypted; the last test error for five minutes."
-msgstr ""
-
-#: admin/pages/skills-entries.php:100
-msgid "Your SMTP server: the mailbox name and password, and each email (recipients, subject, text, attachments)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:106
-#: includes/settings/sending-mode.php:204
-msgid "Force the From address"
-msgstr ""
-
-#: admin/pages/skills-entries.php:107
-msgid "With \"Force the From address\" on, every email leaves with the sending mailbox as its From address and the site's name as the sender name. Off: WordPress and other plugins choose the From address. Off on a new install; on for a site that had MailWeb set up before version 3.3.4."
-msgstr ""
-
-#: admin/pages/skills-entries.php:108
-msgid "Mail servers refuse or flag email whose From address does not match the mailbox that sends it."
-msgstr ""
-
-#: admin/pages/skills-entries.php:109
-#: admin/pages/skills-entries.php:171
-msgid "On every email, while the switch is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:110
-msgid "The Site sending switches and the SMTP mailbox."
-msgstr ""
-
-#: admin/pages/skills-entries.php:111
-msgid "The switch (option mailweb_sending)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:112
-#: admin/pages/skills-entries.php:148
-#: admin/pages/skills-entries.php:160
-msgid "Nothing beyond the email itself."
-msgstr ""
-
-#: admin/pages/skills-entries.php:118
-msgid "Standing down for another SMTP plugin"
-msgstr ""
-
-#: admin/pages/skills-entries.php:119
-msgid "While FluentSMTP, Post SMTP or WP Mail SMTP is active, MailWeb changes nothing about sending: no forced From, no SMTP connection, no daily limit or queue, no fallback. The Dashboard says which plugin sends the site's email. The filter mailweb_defer_to_external_smtp changes this either way."
-msgstr ""
-
-#: admin/pages/skills-entries.php:120
-msgid "Two plugins setting up the same email break each other."
-msgstr ""
-
-#: admin/pages/skills-entries.php:121
-msgid "On every email, and when the screens are drawn."
-msgstr ""
-
-#: admin/pages/skills-entries.php:122
-msgid "Whether one of those plugins is loaded."
-msgstr ""
-
-#: admin/pages/skills-entries.php:123
-#: admin/pages/skills-entries.php:124
-#: admin/pages/skills-entries.php:159
-#: admin/pages/skills-entries.php:198
-#: admin/pages/skills-entries.php:221
-#: admin/pages/skills-entries.php:222
-#: admin/pages/skills-entries.php:236
-#: admin/pages/skills-entries.php:260
-#: admin/pages/skills-entries.php:310
-#: admin/pages/skills-entries.php:350
-#: admin/pages/skills-entries.php:362
-#: admin/pages/skills-entries.php:386
-msgid "Nothing."
-msgstr ""
-
-#: admin/pages/skills-entries.php:130
-msgid "Fallback SMTP connection"
-msgstr ""
-
-#: admin/pages/skills-entries.php:131
-msgid "When a send through the main connection fails, the same email is sent once more through a second SMTP connection. It then leaves from the fallback mailbox, with Reply-To set to the original From when it had none. Only when both fail does WordPress report a failure. Off on a clean install; not used while another SMTP plugin is active or another plugin supplies its own mailer."
-msgstr ""
-
-#: admin/pages/skills-entries.php:132
-msgid "A short outage of the main mailbox does not lose the site's email."
-msgstr ""
-
-#: admin/pages/skills-entries.php:133
-msgid "Only when a send fails, while the fallback is on and has a server, mailbox and password."
-msgstr ""
-
-#: admin/pages/skills-entries.php:134
-msgid "The fallback settings."
-msgstr ""
-
-#: admin/pages/skills-entries.php:135
-msgid "The fallback settings (option mailweb_smtp_fallback), the password encrypted and never shown again."
-msgstr ""
-
-#: admin/pages/skills-entries.php:136
-msgid "The fallback SMTP server: its mailbox name and password, and the email that failed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:142
-msgid "Signature and layout on site emails"
-msgstr ""
-
-#: admin/pages/skills-entries.php:143
-msgid "An email the site sends gets the sending mailbox's signature from its profile. A plain-text email or an HTML fragment is put in a simple white card layout and sent as HTML; a complete HTML email keeps its own design and the signature goes before its end. FluentCRM emails, emails already signed and any email with the header \"X-Mailweb-No-Signature: 1\" are left alone. A site can add its own block after the signature with the filter mailweb_after_signature."
-msgstr ""
-
-#: admin/pages/skills-entries.php:144
-msgid "Site emails look alike and are signed like mail written in the mailbox."
-msgstr ""
-
-#: admin/pages/skills-entries.php:145
-msgid "On every email WordPress sends."
-msgstr ""
-
-#: admin/pages/skills-entries.php:146
-msgid "The profiles (display name, signature, picture) of the mailboxes and aliases."
-msgstr ""
-
-#: admin/pages/skills-entries.php:147
-msgid "Nothing when sending. The profiles are kept in the option mailweb_profiles."
-msgstr ""
-
-#: admin/pages/skills-entries.php:154
-msgid "Campaign tags on the site's links in its emails"
-msgstr ""
-
-#: admin/pages/skills-entries.php:155
-msgid "In every email the site sends, each link to the site's own address gets utm_source=site-email, utm_medium=email and utm_campaign set to the email type: the email's own \"X-Mailweb-Email-Type\" header (removed before sending), else form-confirmation for a Fluent Forms email, else site-notice. Links to other sites, links that already have a utm_source, wp-admin, login and unsubscribe links, FluentCRM tracking links, and the signature and anything after it stay as they are. FluentCRM's own emails are left alone. Only these fixed words and the type are added, never an address or a name."
-msgstr ""
-
-#: admin/pages/skills-entries.php:156
-msgid "Analytics can tell a visit from an email apart from a direct visit."
-msgstr ""
-
-#: admin/pages/skills-entries.php:157
-msgid "On every email WordPress sends, before it is queued or sent."
-msgstr ""
-
-#: admin/pages/skills-entries.php:158
-msgid "The email's text and headers."
-msgstr ""
-
-#: admin/pages/skills-entries.php:168
-#: includes/settings/sending-mode.php:205
-msgid "Daily sending limit and queue"
-msgstr ""
-
-#: admin/pages/skills-entries.php:169
-msgid "Every email WordPress sends is counted over a rolling 24 hours. Under the limit (default 90, set in Settings → Site sending) it is sent at once. Over it, or while sending is paused, it waits in MailWeb's queue and WordPress is told it was sent, so no form shows an error. Waiting emails go out highest priority first: replies from FluentCRM, then notices, then Fluent Forms sign-up confirmations, then FluentCRM campaigns. Campaigns may use the limit minus a reserve (default 10). An email may set its own priority with the header \"X-Mailweb-Priority: 0\" to \"3\", removed before sending. Off on a new install; on for a site set up before 3.3.4."
-msgstr ""
-
-#: admin/pages/skills-entries.php:170
-msgid "Mail plans cap how many emails a mailbox may send in a day; going over gets the mailbox blocked."
-msgstr ""
-
-#: admin/pages/skills-entries.php:172
-msgid "The queue table and the limit settings."
-msgstr ""
-
-#: admin/pages/skills-entries.php:173
-msgid "One row per email in the table {prefix}mailweb_queue: priority, status, times, error, and the email itself (to, subject, text, headers, attachment paths) while it waits or may be retried. After sending, the text is cleared unless \"Keep the text of sent emails\" is on. The limit (mailweb_cap) and running totals (mailweb_stats)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:174
-msgid "Nothing by itself; the email goes out through the site's normal sending."
-msgstr ""
-
-#: admin/pages/skills-entries.php:180
-msgid "Sending the queue, every 5 minutes"
-msgstr ""
-
-#: admin/pages/skills-entries.php:181
-msgid "Sends up to 40 waiting emails per run as the 24-hour limit frees up, highest priority and oldest first. A failed send is tried again after 15 minutes, 1 hour and 6 hours, then held: kept, never dropped. A send that never reported back is treated the same after 10 minutes. Re-sends of lost emails go out at most 5 an hour. Only one run at a time."
-msgstr ""
-
-#: admin/pages/skills-entries.php:182
-msgid "Waiting emails go out on their own as soon as there is room."
-msgstr ""
-
-#: admin/pages/skills-entries.php:183
-msgid "Every 5 minutes (first run a minute after it is scheduled on a page load), and when you press \"Send queued emails now\"."
-msgstr ""
-
-#: admin/pages/skills-entries.php:184
-#: admin/pages/skills-entries.php:208
-msgid "The queue table."
-msgstr ""
-
-#: admin/pages/skills-entries.php:185
-msgid "Each row's status, tries, next try and error; the last error (option mailweb_last_error)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:186
-msgid "The queued emails, through the site's sending (the SMTP mailbox or the server's default)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:192
-msgid "Pause when the mailbox is refused"
-msgstr ""
-
-#: admin/pages/skills-entries.php:193
-msgid "When the mail server refuses the mailbox itself (sign-in refused, account suspended or blocked, or over its sending limit), all sending stops and emails wait in the queue. An error about one recipient fails only that email. A notice shows on the WordPress Dashboard and MailWeb's screens until an administrator presses Resume sending; each person can dismiss it for themselves until the next pause. The pause itself sends no email. Only while the daily limit is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:194
-msgid "Sending into a blocked mailbox makes the block worse; this stops it without losing mail."
-msgstr ""
-
-#: admin/pages/skills-entries.php:195
-msgid "When a send fails with such an error."
-msgstr ""
-
-#: admin/pages/skills-entries.php:196
-msgid "The mail server's error."
-msgstr ""
-
-#: admin/pages/skills-entries.php:197
-msgid "The pause, with its time and error (option mailweb_pause); a dismissal per person (user meta mailweb_pause_dismissed)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:204
-msgid "Held emails: retry, clear and resend"
-msgstr ""
-
-#: admin/pages/skills-entries.php:205
-msgid "Site sending shows emails sent in the last 24 hours, queued, failed and held, waiting by priority, and the last error. \"Retry held emails\" puts them back in line with fresh tries; \"Clear held emails\" removes their text and keeps a \"cleared\" row. On Email Logs, Resend puts one failed or held email back in the queue, when its text was kept. The same actions exist as REST routes for administrators."
-msgstr ""
-
-#: admin/pages/skills-entries.php:206
-msgid "Decide yourself what happens to emails that could not be sent."
-msgstr ""
-
-#: admin/pages/skills-entries.php:207
-msgid "When an administrator presses the button."
-msgstr ""
-
-#: admin/pages/skills-entries.php:209
-msgid "The status of the queue rows."
-msgstr ""
-
-#: admin/pages/skills-entries.php:210
-msgid "Nothing at once; the emails go out on the next 5-minute run, within the limit."
-msgstr ""
-
-#: admin/pages/skills-entries.php:216
-msgid "FluentCRM sending pace"
-msgstr ""
-
-#: admin/pages/skills-entries.php:217
-msgid "While the daily limit is on, FluentCRM sends at most one email a second, in batches no bigger than the campaign share that is left, and does not start while that share is used up, sending is paused, or campaign emails already wait in MailWeb's queue. The rest of a campaign stays in FluentCRM's own queue for the following days. An email sent to one contact from their profile is not held back by the campaign share; the limit itself still applies."
-msgstr ""
-
-#: admin/pages/skills-entries.php:218
-msgid "A newsletter never uses up the room that notices and replies need."
-msgstr ""
-
-#: admin/pages/skills-entries.php:219
-msgid "Whenever FluentCRM's sender runs, while the daily limit is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:220
-msgid "The 24-hour count and the queue."
-msgstr ""
-
-#: admin/pages/skills-entries.php:230
-msgid "Delivery log (Email Logs)"
-msgstr ""
-
-#: admin/pages/skills-entries.php:231
-msgid "With \"Keep a log line for every email\" on, each email WordPress handles gets one line: time, recipients, subject, status and error, never the text. The status is what WordPress reported: accepted by the mail server (not proof of delivery), failed, accepted by the fallback, or held in the queue. Email Logs shows the newest lines with search and a status filter. An email another plugin stops before WordPress sends it is not logged. Off on a clean install."
-msgstr ""
-
-#: admin/pages/skills-entries.php:232
-msgid "Know whether a form's email actually left the site."
-msgstr ""
-
-#: admin/pages/skills-entries.php:233
-msgid "On every email, while the log is on."
-msgstr ""
-
-#: admin/pages/skills-entries.php:234
-msgid "What WordPress reports for each send."
-msgstr ""
-
-#: admin/pages/skills-entries.php:235
-msgid "The newest 200 lines in the option mailweb_email_logs, trimmed to the retention days every day; the switches in mailweb_delivery."
-msgstr ""
-
-#: admin/pages/skills-entries.php:242
-msgid "Failure alert email"
-msgstr ""
-
-#: admin/pages/skills-entries.php:243
-msgid "With alerts on, when an email could not be sent (after the fallback, if there is one), an alert email goes out: how many sends failed since the last alert, the last error with addresses removed, and whether a fallback is on. At most one alert an hour; failures in between are counted into the next one. The alert names no recipient and no message text, and it goes out even past the daily limit and a pause. Off on a clean install."
-msgstr ""
-
-#: admin/pages/skills-entries.php:244
-msgid "Hear about broken sending before visitors do."
-msgstr ""
-
-#: admin/pages/skills-entries.php:245
-msgid "When a send fails, at most once an hour."
-msgstr ""
-
-#: admin/pages/skills-entries.php:246
-msgid "The error and the alert address."
-msgstr ""
-
-#: admin/pages/skills-entries.php:247
-msgid "Two short-lived counters (transients mailweb_alert_count and mailweb_alert_throttled)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:248
-msgid "One email to the alert address set in Site sending, or else the site's admin email: the count, the last error and a link to Site sending."
-msgstr ""
-
-#: admin/pages/skills-entries.php:254
-msgid "Clean-up of old email text and log lines, daily"
-msgstr ""
-
-#: admin/pages/skills-entries.php:255
-msgid "Deletes the text of sent, cleared and refused emails older than the retention (default 30 days, 1 to 365). Held emails that never went out lose their text after the same time and are marked cleared. Queue rows of sent, cleared and refused emails are deleted after 30 days or the retention, whichever is longer. Delivery log lines older than the retention are dropped."
-msgstr ""
-
-#: admin/pages/skills-entries.php:256
-msgid "Email text and addresses are not kept longer than you chose."
-msgstr ""
-
-#: admin/pages/skills-entries.php:257
-msgid "Once a day (first run an hour after it is scheduled), and each time the Site sending switches are saved."
-msgstr ""
-
-#: admin/pages/skills-entries.php:258
-msgid "The queue table and the delivery log."
-msgstr ""
-
-#: admin/pages/skills-entries.php:259
-msgid "Clears or deletes those rows and lines."
-msgstr ""
-
-#: admin/pages/skills-entries.php:266
-msgid "SPF and DKIM check, daily"
-msgstr ""
-
-#: admin/pages/skills-entries.php:267
-msgid "Looks up the site domain's SPF record (there must be exactly one, and it must include _spf.mail.hostinger.com) and its DKIM record at hostingermail1._domainkey. If either is missing or wrong, a warning shows to administrators on MailWeb's screens for a day; when both are right it is cleared. A server without a DNS lookup function gives no warning."
-msgstr ""
-
-#: admin/pages/skills-entries.php:268
-msgid "Without SPF and DKIM the site's mail is likely to go to spam."
-msgstr ""
-
-#: admin/pages/skills-entries.php:269
-msgid "Once a day (first run an hour after it is scheduled)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:270
-msgid "The domain's DNS TXT records."
-msgstr ""
-
-#: admin/pages/skills-entries.php:271
-msgid "The warning text, for a day (transient mailweb_dns_status_warning)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:272
-msgid "Two DNS lookups of the site's own domain, through the server's DNS resolver. Nothing about people."
-msgstr ""
-
-#: admin/pages/skills-entries.php:278
-msgid "Site Health test and WP-CLI commands"
-msgstr ""
-
-#: admin/pages/skills-entries.php:279
-msgid "Adds \"Email sending (MailWeb)\" to Tools → Site Health: critical while sending is paused, recommended while emails are held, good otherwise. WP-CLI: wp mailweb health, wp mailweb stats, wp mailweb test [address] (one test email), wp mailweb prune-logs --days=N and wp mailweb crm-sync [--all]."
-msgstr ""
-
-#: admin/pages/skills-entries.php:280
-msgid "Sending problems show where WordPress reports site problems, and can be checked from the command line."
-msgstr ""
-
-#: admin/pages/skills-entries.php:281
-msgid "When Site Health runs, or when a command is typed."
-msgstr ""
-
-#: admin/pages/skills-entries.php:282
-msgid "The pause and the queue."
-msgstr ""
-
-#: admin/pages/skills-entries.php:283
-msgid "Nothing, except prune-logs, which trims the delivery log."
-msgstr ""
-
-#: admin/pages/skills-entries.php:284
-msgid "Nothing, except wp mailweb test: one test email to the address given (default: the site's admin email)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:292
-msgid "FluentCRM feed of incoming mail"
-msgstr ""
-
-#: admin/pages/skills-entries.php:293
-msgid "For each incoming email in the chosen mailboxes (all by default), the sender's FluentCRM contact is found, or made with the status \"transactional\" (no list, no marketing), and gets the tag set in Settings (default \"Emailed us\") and a note \"Email: <subject>\" with who it was sent to, the mailbox, the date, attachment names, the full text and an \"Open in Mail\" link. Each email is noted once, by its Message-ID. Mail from the site's own domains, from Hostinger, from automatic senders (noreply, mailer-daemon, notifications) and from addresses on the block list makes no contact. Reading the text does not mark the message read. Needs FluentCRM."
-msgstr ""
-
-#: admin/pages/skills-entries.php:294
-msgid "Everyone who emails you shows up in FluentCRM with their mail history."
-msgstr ""
-
-#: admin/pages/skills-entries.php:295
-msgid "Every 5 minutes on the newest 25 messages of each mailbox (first run two minutes after it is scheduled), at once on the newest 5 when the webhook fires, and wp mailweb crm-sync --all for the whole Inbox and Archive. One run at a time."
-msgstr ""
-
-#: admin/pages/skills-entries.php:296
-msgid "The mailboxes' newest messages and their text, through the mail provider."
-msgstr ""
-
-#: admin/pages/skills-entries.php:297
-msgid "FluentCRM contacts, tags and notes (FluentCRM's own tables on this site); the noted Message-IDs, the last 5,000 (option mailweb_crm_done); the feed settings (mailweb_crm)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:298
-msgid "The mail provider: requests for message lists and text. FluentCRM runs on this site, so nothing goes to another service."
-msgstr ""
-
-#: admin/pages/skills-entries.php:304
-msgid "FluentCRM: campaign tags, block list and dashboard tidy-up"
-msgstr ""
-
-#: admin/pages/skills-entries.php:305
-msgid "Where FluentCRM or Fluent Forms is active: a new FluentCRM campaign gets its UTM settings filled (utm_source=newsletter, utm_medium=email, utm_campaign = the campaign's slug) unless it has its own, and a click on a FluentCRM email link to the site without tags gets the same tags. Addresses on the block list (SHA-256 hashes from the filter mailweb_fcrm_blocked_emails; empty by default) never become contacts, also through Fluent Forms feeds. FluentCRM's dashboard loses its Getting Started checklist, greeting, Quick Links and Pro card."
-msgstr ""
-
-#: admin/pages/skills-entries.php:306
-msgid "Newsletter visits show as email in analytics, and unwanted addresses stay out of the CRM."
-msgstr ""
-
-#: admin/pages/skills-entries.php:307
-msgid "When a campaign is created, an email link is clicked, a form feed runs, or FluentCRM's dashboard opens."
-msgstr ""
-
-#: admin/pages/skills-entries.php:308
-msgid "FluentCRM's campaigns and campaign emails."
-msgstr ""
-
-#: admin/pages/skills-entries.php:309
-msgid "The new campaign's UTM fields, in FluentCRM."
-msgstr ""
-
-#: admin/pages/skills-entries.php:318
-msgid "Dashboard counts, every hour"
-msgstr ""
-
-#: admin/pages/skills-entries.php:319
-msgid "Counts each mailbox's unread, Trash and Spam and lists its newest five messages (sender, subject, date; no text), the unread website form messages, and the queue: sent, waiting by priority, failed, held, oldest waiting, next retry and sent per day. The newest counts are kept for three hours and one row a day for 120 days, which the Dashboard's time range compares against. The Dashboard asks for a background count on its first view, when you press Count now, or when the counts are older than 15 minutes."
-msgstr ""
-
-#: admin/pages/skills-entries.php:320
-msgid "The MailWeb Dashboard and the WordPress Dashboard box show figures without waiting for the mail server."
-msgstr ""
-
-#: admin/pages/skills-entries.php:321
-msgid "Every hour (first run a minute after an admin visit), and when asked."
-msgstr ""
-
-#: admin/pages/skills-entries.php:322
-msgid "The mailboxes through the mail provider (5-minute cache), the forms source and the queue table."
-msgstr ""
-
-#: admin/pages/skills-entries.php:323
-msgid "The newest counts (transient mailweb_dashboard, 3 hours) and the daily log (option mailweb_dashboard_log, 120 days)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:324
-msgid "The mail provider, when the 5-minute cache has run out: each mailbox's folder list and its newest message headers."
-msgstr ""
-
-#: admin/pages/skills-entries.php:330
-msgid "Unread badge and WordPress Dashboard box"
-msgstr ""
-
-#: admin/pages/skills-entries.php:331
-msgid "Adds the unread count of all mailboxes, plus unread website form messages, to the MailWeb menu item (hidden at 0). The WordPress Dashboard box \"MailWeb\" shows Mailboxes, Unread, Trash, Spam and Status cards from the stored counts only. Each mailbox's Inbox count is cached for five minutes; when the mail server does not answer, it is tried once more and the last good figures are shown, marked old."
-msgstr ""
-
-#: admin/pages/skills-entries.php:332
-msgid "See at a glance whether mail is waiting."
-msgstr ""
-
-#: admin/pages/skills-entries.php:333
-msgid "On each admin page for the badge, and on the WordPress Dashboard for the box."
-msgstr ""
-
-#: admin/pages/skills-entries.php:334
-msgid "Each mailbox's folder list and newest 10 messages (sender, subject, date; no text), and the forms source."
-msgstr ""
-
-#: admin/pages/skills-entries.php:335
-msgid "A five-minute cache per mailbox and the last good figures (options mailweb_overview_last_<mailbox>)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:336
-msgid "The mail provider, at most every five minutes per mailbox: the folder list and the newest 10 message headers."
-msgstr ""
-
-#: admin/pages/skills-entries.php:344
-msgid "Who can use MailWeb"
-msgstr ""
-
-#: admin/pages/skills-entries.php:345
-msgid "The Inbox, Dashboard, Email Logs and Skills need the capability manage_mailweb, which only administrators get by default; a site widens it with the filter mailweb_caps_from (for example to editors). Settings, Site sending and the queue buttons need manage_options. Every form checks a nonce; the REST routes need a signed-in user with the capability and a nonce or an application password."
-msgstr ""
-
-#: admin/pages/skills-entries.php:346
-msgid "The mailboxes hold private mail."
-msgstr ""
-
-#: admin/pages/skills-entries.php:347
-msgid "The capability is given on activation and once after an upgrade; it is checked on every request."
-msgstr ""
-
-#: admin/pages/skills-entries.php:348
-msgid "The user roles."
-msgstr ""
-
-#: admin/pages/skills-entries.php:349
-msgid "The capability on the roles, and the option mailweb_caps."
-msgstr ""
-
-#: admin/pages/skills-entries.php:356
-msgid "Stored passwords and tokens are encrypted"
-msgstr ""
-
-#: admin/pages/skills-entries.php:357
-msgid "The Mail API token, the webhook secrets and the SMTP, fallback and IMAP passwords are stored encrypted with a key made from the site's own salts in wp-config, and are never shown again. Each can be set in wp-config or the server environment instead (MAILWEB_API_TOKEN, MAILWEB_SECRET_<MAILBOX>, MAILWEB_SMTP_PASSWORD, MAILWEB_IMAP_PASSWORD); those are never stored. If the salts change, the saved secrets must be entered again."
-msgstr ""
-
-#: admin/pages/skills-entries.php:358
-msgid "A copy of the database does not give away the mailboxes."
-msgstr ""
-
-#: admin/pages/skills-entries.php:359
-msgid "When a secret is saved or used."
-msgstr ""
-
-#: admin/pages/skills-entries.php:360
-msgid "The site's salts."
-msgstr ""
-
-#: admin/pages/skills-entries.php:361
-msgid "The encrypted values, in their options."
-msgstr ""
-
-#: admin/pages/skills-entries.php:368
-msgid "Update check"
-msgstr ""
-
-#: admin/pages/skills-entries.php:369
-msgid "Asks the Kits release registry on GitHub Pages, at most every 12 hours (1 hour after a failed check), whether a newer stable MailWeb exists, and offers it on WordPress's Updates screen. A downloaded update is kept only when its SHA-256 matches the registry, and only from the project's GitHub releases. Off with MAILWEB_NO_REGISTRY_UPDATES or the filter mailweb_registry_updates. The WordPress.org build has no such check."
-msgstr ""
-
-#: admin/pages/skills-entries.php:370
-msgid "MailWeb finds its own new releases."
-msgstr ""
-
-#: admin/pages/skills-entries.php:371
-msgid "When WordPress checks for plugin updates."
-msgstr ""
-
-#: admin/pages/skills-entries.php:372
-msgid "The registry's list of releases."
-msgstr ""
-
-#: admin/pages/skills-entries.php:373
-msgid "The registry answer for 12 hours (site transient mailweb_reg_registry)."
-msgstr ""
-
-#: admin/pages/skills-entries.php:374
-msgid "The registry on GitHub Pages: one request with a generic user agent, not the site's address. When you update, the package is downloaded from GitHub."
-msgstr ""
-
-#: admin/pages/skills-entries.php:380
-msgid "Delete data on uninstall"
-msgstr ""
-
-#: admin/pages/skills-entries.php:381
-msgid "Deactivating stops MailWeb's scheduled jobs and keeps everything. Deleting the plugin keeps all its data too, unless \"Delete this plugin's data\" is ticked. Then it first writes a compressed backup of its options and its queue table; only if that works does it delete the queue table, its options, transients and scheduled jobs, the capability and the pause dismissals. If the backup cannot be written, nothing is deleted. Mail in the mailboxes, FluentCRM contacts and notes, posts, users and media are never touched."
-msgstr ""
-
-#: admin/pages/skills-entries.php:382
-msgid "A clean removal you can still undo from the backup."
-msgstr ""
-
-#: admin/pages/skills-entries.php:383
-msgid "When the plugin is deleted from Plugins."
-msgstr ""
-
-#: admin/pages/skills-entries.php:384
-msgid "MailWeb's own options and queue table."
-msgstr ""
-
-#: admin/pages/skills-entries.php:385
-msgid "A backup in wp-content/uploads/wugweb-backups/, then the deletions."
-msgstr ""
-
-#: admin/pages/skills-own.php:39
-msgid "Name"
-msgstr ""
-
-#: admin/pages/skills-own.php:40
-#: admin/pages/skills-page.php:98
-msgid "What happens"
-msgstr ""
-
-#: admin/pages/skills-own.php:41
-#: admin/pages/skills-page.php:99
-msgid "Why"
-msgstr ""
-
-#: admin/pages/skills-own.php:42
-#: admin/pages/skills-page.php:100
-msgid "When"
-msgstr ""
-
-#: admin/pages/skills-own.php:43
-#: admin/pages/skills-page.php:101
-msgid "Reads"
-msgstr ""
-
-#: admin/pages/skills-own.php:44
-#: admin/pages/skills-page.php:102
-msgid "Stores"
-msgstr ""
-
-#: admin/pages/skills-own.php:45
-#: admin/pages/skills-page.php:103
-msgid "Leaves the site"
-msgstr ""
-
-#: admin/pages/skills-own.php:46
-msgid "Code (file or place, optional)"
-msgstr ""
-
-#: admin/pages/skills-own.php:95
-msgid "Skill added."
-msgstr ""
-
-#: admin/pages/skills-own.php:96
-msgid "Skill removed."
-msgstr ""
-
-#: admin/pages/skills-own.php:97
-msgid "Not added: a skill needs a name and what happens."
-msgstr ""
-
-#: admin/pages/skills-own.php:109
-#: admin/pages/skills-own.php:131
-msgid "Add a skill"
-msgstr ""
-
-#: admin/pages/skills-own.php:110
-msgid "Describe something this site does with the plugin that the list does not cover, for example a routine your team follows. It is shown here and in the SKILL.md download; it changes nothing on the site."
-msgstr ""
-
-#: admin/pages/skills-own.php:114
-msgid "Group"
-msgstr ""
-
-#: admin/pages/skills-own.php:147
-msgid "Remove"
-msgstr ""
-
-#. translators: %s: skill name.
-#: admin/pages/skills-own.php:147
-#, php-format
-msgid "Remove %s"
-msgstr ""
-
-#: admin/pages/skills-page.php:36
+#: admin/pages/skills.php:36
 msgid "Reading and answering mail"
 msgstr ""
 
-#: admin/pages/skills-page.php:37
+#: admin/pages/skills.php:37
 msgid "How the site's email is sent"
 msgstr ""
 
-#: admin/pages/skills-page.php:38
+#: admin/pages/skills.php:38
 msgid "Daily limit, queue and pause"
 msgstr ""
 
-#: admin/pages/skills-page.php:39
+#: admin/pages/skills.php:39
 msgid "Logs, alerts and checks"
 msgstr ""
 
-#: admin/pages/skills-page.php:40
+#: admin/pages/skills.php:40
 msgid "FluentCRM"
 msgstr ""
 
-#: admin/pages/skills-page.php:41
+#: admin/pages/skills.php:41
 msgid "Dashboard and counts"
 msgstr ""
 
-#: admin/pages/skills-page.php:42
+#: admin/pages/skills.php:42
 msgid "Access, updates and removal"
 msgstr ""
 
+#: admin/pages/skills.php:98
+#: admin/sections/skills/own.php:40
+msgid "What happens"
+msgstr ""
+
+#: admin/pages/skills.php:99
+#: admin/sections/skills/own.php:41
+msgid "Why"
+msgstr ""
+
+#: admin/pages/skills.php:100
+#: admin/sections/skills/own.php:42
+msgid "When"
+msgstr ""
+
+#: admin/pages/skills.php:101
+#: admin/sections/skills/own.php:43
+msgid "Reads"
+msgstr ""
+
+#: admin/pages/skills.php:102
+#: admin/sections/skills/own.php:44
+msgid "Stores"
+msgstr ""
+
+#: admin/pages/skills.php:103
+#: admin/sections/skills/own.php:45
+msgid "Leaves the site"
+msgstr ""
+
 #. translators: %s: version.
-#: admin/pages/skills-page.php:112
+#: admin/pages/skills.php:112
 #, php-format
 msgid "MailWeb %s on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:113
+#: admin/pages/skills.php:113
 msgid "Everything MailWeb does by itself or when asked. Written from the plugin code; the Code line names the file. Switches that are off on this site are marked."
 msgstr ""
 
-#: admin/pages/skills-page.php:121
+#: admin/pages/skills.php:121
 msgid "switched off on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:121
+#: admin/pages/skills.php:121
 msgid "added on this site"
 msgstr ""
 
-#: admin/pages/skills-page.php:128
-#: admin/pages/skills-page.php:191
+#: admin/pages/skills.php:128
+#: admin/sections/skills/entries.php:424
 msgid "Code"
 msgstr ""
 
-#: admin/pages/skills-page.php:163
-msgid "Everything MailWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
-msgstr ""
-
-#: admin/pages/skills-page.php:167
-msgid "Download as a skill (SKILL.md)"
-msgstr ""
-
-#: admin/pages/skills-page.php:179
-msgid "Switched off"
-msgstr ""
-
-#: admin/pages/skills-page.php:182
-msgid "Added by you"
-msgstr ""
-
 #. translators: %s: SMTP server name.
-#: admin/settings-ui/logos.php:40
+#: admin/sections/settings/logos.php:40
 #, php-format
 msgid "SMTP server %s"
 msgstr ""
 
 #. translators: %s: provider name.
-#: admin/settings-ui/logos.php:73
+#: admin/sections/settings/logos.php:73
 #, php-format
 msgid "Replace logo of %s"
 msgstr ""
 
 #. translators: %s: provider name.
-#: admin/settings-ui/logos.php:73
+#: admin/sections/settings/logos.php:73
 #, php-format
 msgid "Choose logo for %s"
 msgstr ""
 
-#: admin/settings-ui/logos.php:74
+#: admin/sections/settings/logos.php:74
 msgid "Replace logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:74
+#: admin/sections/settings/logos.php:74
 msgid "Choose logo"
 msgstr ""
 
 #. translators: %s: provider name.
-#: admin/settings-ui/logos.php:77
+#: admin/sections/settings/logos.php:77
 msgid "Remove logo"
 msgstr ""
 
 #. translators: %s: provider name.
-#: admin/settings-ui/logos.php:77
+#: admin/sections/settings/logos.php:77
 #, php-format
 msgid "Remove logo of %s"
 msgstr ""
 
-#: admin/settings-ui/logos.php:97
+#: admin/sections/settings/logos.php:97
 msgid "Choose a logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:98
+#: admin/sections/settings/logos.php:98
 msgid "Use this logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:107
+#: admin/sections/settings/logos.php:107
 msgid "Logo saved."
 msgstr ""
 
-#: admin/settings-ui/logos.php:108
+#: admin/sections/settings/logos.php:108
 msgid "Logo removed. The letter shows instead."
 msgstr ""
 
-#: admin/settings-ui/logos.php:109
+#: admin/sections/settings/logos.php:109
 msgid "That file is not a PNG, SVG, JPEG, WebP or GIF image of yours."
 msgstr ""
 
-#: admin/settings-ui/logos.php:178
+#: admin/sections/settings/logos.php:178
 msgid "Your logo"
 msgstr ""
 
-#: admin/settings-ui/logos.php:179
+#: admin/sections/settings/logos.php:179
 msgid "Letter"
 msgstr ""
 
-#: admin/settings-ui/logos.php:186
+#: admin/sections/settings/logos.php:186
 msgid "Logos"
 msgstr ""
 
-#: admin/settings-ui/logos.php:190
+#: admin/sections/settings/logos.php:190
 msgid "Each provider shows the logo you choose from the Media Library. Without one it shows a letter in a square. Nothing is fetched from the internet."
+msgstr ""
+
+#: admin/sections/skills/entries.php:20
+msgid "Finding the mailboxes"
+msgstr ""
+
+#: admin/sections/skills/entries.php:21
+msgid "Asks the mail provider which mailboxes it can reach and remembers each one's address and ID. A mailbox keeps its short key, so saved secrets and settings stay with it. After a failed or empty answer it waits five minutes before asking again. Aliases are not listed by the provider, so you type them in Settings (alias = mailbox); they cannot be sent from."
+msgstr ""
+
+#: admin/sections/skills/entries.php:22
+msgid "The Inbox, the counts, the webhook and the FluentCRM feed all work per mailbox."
+msgstr ""
+
+#: admin/sections/skills/entries.php:23
+msgid "When the Mail API token is saved, and on an admin page while no mailbox is known yet."
+msgstr ""
+
+#: admin/sections/skills/entries.php:24
+msgid "The mail provider's list of mailboxes."
+msgstr ""
+
+#: admin/sections/skills/entries.php:25
+msgid "The mailbox addresses and IDs (options mailweb_box_addresses and mailweb_box_ids), the aliases you type (mailweb_aliases), and which mailboxes may send and the default From (mailweb_mailboxes, mailweb_default_from)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:26
+msgid "The mail provider (the Hostinger Mail API, or your IMAP server): one request, signed in with the token or the IMAP password."
+msgstr ""
+
+#: admin/sections/skills/entries.php:32
+msgid "Inbox: list, read and search"
+msgstr ""
+
+#: admin/sections/skills/entries.php:33
+msgid "Shows each mailbox's folders (Inbox, Sent, Archive, Spam, Trash and any others; Drafts are left out) with unread counts, 25 messages a page, newest first, with search. A message opens in a sandboxed frame without scripts; pictures from other sites stay off until you press Show pictures. Opening a message marks it read in webmail too. Attachments are downloaded through the site. When the site supplies its form messages through the filter mailweb_forms_source, they appear as a Website forms folder. Nothing from the mailbox is copied into WordPress."
+msgstr ""
+
+#: admin/sections/skills/entries.php:34
+msgid "Read the site's mail in WordPress and see the same mail, flags and folders as in webmail."
+msgstr ""
+
+#: admin/sections/skills/entries.php:35
+msgid "When someone with MailWeb access opens the Inbox or a message."
+msgstr ""
+
+#: admin/sections/skills/entries.php:36
+msgid "The mailboxes, through the mail provider; the site's forms source when there is one."
+msgstr ""
+
+#: admin/sections/skills/entries.php:37
+msgid "A one-minute cache of each mailbox's folder list. No message text is stored."
+msgstr ""
+
+#: admin/sections/skills/entries.php:38
+msgid "The mail provider: requests for the folders, the message list, one message, its attachments and the read flag. When you press Show pictures, your own browser loads that message's remote pictures from their sites."
+msgstr ""
+
+#: admin/sections/skills/entries.php:44
+msgid "Inbox: archive, move, spam, trash, read and unread"
+msgstr ""
+
+#: admin/sections/skills/entries.php:45
+msgid "Moves a message to Archive, another folder, Spam or back to the Inbox, puts it in Trash, or marks it read or unread, in the mailbox itself. Delete only moves to Trash: nothing is deleted for good from here. A website form message can be marked read or unread or moved to the WordPress Trash, where it can be restored."
+msgstr ""
+
+#: admin/sections/skills/entries.php:46
+msgid "Keep the mailboxes tidy without leaving WordPress."
+msgstr ""
+
+#: admin/sections/skills/entries.php:47
+msgid "When you press the button on a message. Every action checks a nonce."
+msgstr ""
+
+#: admin/sections/skills/entries.php:48
+msgid "The message's mailbox and folder."
+msgstr ""
+
+#: admin/sections/skills/entries.php:49
+msgid "Nothing in WordPress except clearing the folder cache; the change is made in the mailbox."
+msgstr ""
+
+#: admin/sections/skills/entries.php:50
+msgid "The mail provider: the move or flag request."
+msgstr ""
+
+#: admin/sections/skills/entries.php:56
+msgid "Reply, reply all, forward and new message"
+msgstr ""
+
+#: admin/sections/skills/entries.php:57
+msgid "Sends from a mailbox that may send, with its display name and signature. With the Hostinger Mail API the message goes through the API, which keeps the thread and puts a copy in Sent; the original is marked read and flagged Answered or Forwarded. With IMAP it goes through the site's own sending (so Site sending applies) and a copy is added to Sent when that option is on. Attachments up to 10 MB in total; a forward carries the original's attachments. At most 30 messages an hour. The site's own links get campaign tags (utm_campaign=inbox). When the FluentCRM feed is on, each recipient's existing contact gets a note \"Reply sent: <subject>\" with the text."
+msgstr ""
+
+#: admin/sections/skills/entries.php:58
+msgid "Answer mail from WordPress without opening webmail."
+msgstr ""
+
+#: admin/sections/skills/entries.php:59
+msgid "When you press Send."
+msgstr ""
+
+#: admin/sections/skills/entries.php:60
+msgid "The form, the files you upload, and the original message when replying or forwarding."
+msgstr ""
+
+#: admin/sections/skills/entries.php:61
+msgid "The send times of the last hour (option mailweb_send_log: times only, no addresses, subjects or text); FluentCRM notes when the feed is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:62
+msgid "The mail provider: the message (recipients, subject, text and attachments) to be sent. With IMAP it leaves through the site's SMTP mailbox instead."
+msgstr ""
+
+#: admin/sections/skills/entries.php:68
+msgid "New-mail webhook"
+msgstr ""
+
+#: admin/sections/skills/entries.php:69
+msgid "The mail provider calls POST /wp-json/mailweb/v1/mail-in when mail arrives. The request must carry one mailbox's webhook secret as \"Authorization: Bearer\"; anything else is refused. A delivery clears the cached counts and folder lists, notes when and to which mailbox mail last arrived, and starts the FluentCRM feed for that mailbox. Opening the address in a browser only answers \"ready\". Nothing from the mail is copied into WordPress."
+msgstr ""
+
+#: admin/sections/skills/entries.php:70
+msgid "Counts and the FluentCRM feed update as soon as mail arrives, not only on the next scheduled run."
+msgstr ""
+
+#: admin/sections/skills/entries.php:71
+msgid "Each time the mail provider sends a new-mail notice."
+msgstr ""
+
+#: admin/sections/skills/entries.php:72
+msgid "The secret in the request, and each mailbox's saved (encrypted) webhook secret."
+msgstr ""
+
+#: admin/sections/skills/entries.php:73
+msgid "The time and mailbox of the last delivery (option mailweb_last); the caches are cleared."
+msgstr ""
+
+#: admin/sections/skills/entries.php:74
+msgid "Nothing from the webhook itself. The FluentCRM feed it starts reads that mailbox."
+msgstr ""
+
+#: admin/sections/skills/entries.php:80
+msgid "Any IMAP mailbox as the mail provider"
+msgstr ""
+
+#: admin/sections/skills/entries.php:81
+msgid "Settings → Mail provider chooses the Hostinger Mail API (a token) or any IMAP mailbox (server, port, TLS or STARTTLS, mailbox, password, keep a copy in Sent). Presets fill the server and port for Hostinger Mail, Gmail and Microsoft 365; nothing is chosen until you pick one. The IMAP connection is opened when a request needs it and closed at the end of that request. Until a provider is set up the screens say \"Not connected\" instead of showing an error."
+msgstr ""
+
+#: admin/sections/skills/entries.php:82
+msgid "Read and answer mail from a mailbox that is not on Hostinger."
+msgstr ""
+
+#: admin/sections/skills/entries.php:83
+msgid "Whenever a screen, a count or the feed needs mail, while IMAP is the chosen provider."
+msgstr ""
+
+#: admin/sections/skills/entries.php:84
+msgid "The IMAP mailbox."
+msgstr ""
+
+#: admin/sections/skills/entries.php:85
+msgid "The provider choice (mailweb_provider_kind) and the IMAP settings (mailweb_imap). The password is stored encrypted, or read from MAILWEB_IMAP_PASSWORD in wp-config or the server environment, and never shown again."
+msgstr ""
+
+#: admin/sections/skills/entries.php:86
+msgid "Your IMAP server: the mailbox name and password to sign in, then the folder, list, message and flag requests."
+msgstr ""
+
+#: admin/sections/skills/entries.php:94
+msgid "Site email through your mailbox (SMTP)"
+msgstr ""
+
+#: admin/sections/skills/entries.php:95
+msgid "Once a mailbox password is saved in Settings → Site sending (or set as MAILWEB_SMTP_PASSWORD in wp-config or the server environment), every email WordPress sends goes out through that mailbox over SMTP: port 465 with SSL, any other port with STARTTLS. The defaults are smtp.hostinger.com, port 465 and noreply@ the site's domain. Until a password is saved, WordPress sends the default way. \"Send test email\" sends one test to the site's admin address; without a password it is not sent."
+msgstr ""
+
+#: admin/sections/skills/entries.php:96
+msgid "Site email leaves from a real mailbox, so it is less likely to land in spam."
+msgstr ""
+
+#: admin/sections/skills/entries.php:97
+msgid "On every email WordPress sends; the test when you press it."
+msgstr ""
+
+#: admin/sections/skills/entries.php:98
+msgid "The SMTP settings and password."
+msgstr ""
+
+#: admin/sections/skills/entries.php:99
+msgid "The SMTP settings (option mailweb_smtp), the password encrypted; the last test error for five minutes."
+msgstr ""
+
+#: admin/sections/skills/entries.php:100
+msgid "Your SMTP server: the mailbox name and password, and each email (recipients, subject, text, attachments)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:106
+#: includes/settings/sending-mode.php:204
+msgid "Force the From address"
+msgstr ""
+
+#: admin/sections/skills/entries.php:107
+msgid "With \"Force the From address\" on, every email leaves with the sending mailbox as its From address and the site's name as the sender name. Off: WordPress and other plugins choose the From address. Off on a new install; on for a site that had MailWeb set up before version 3.3.4."
+msgstr ""
+
+#: admin/sections/skills/entries.php:108
+msgid "Mail servers refuse or flag email whose From address does not match the mailbox that sends it."
+msgstr ""
+
+#: admin/sections/skills/entries.php:109
+#: admin/sections/skills/entries.php:171
+msgid "On every email, while the switch is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:110
+msgid "The Site sending switches and the SMTP mailbox."
+msgstr ""
+
+#: admin/sections/skills/entries.php:111
+msgid "The switch (option mailweb_sending)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:112
+#: admin/sections/skills/entries.php:148
+#: admin/sections/skills/entries.php:160
+msgid "Nothing beyond the email itself."
+msgstr ""
+
+#: admin/sections/skills/entries.php:118
+msgid "Standing down for another SMTP plugin"
+msgstr ""
+
+#: admin/sections/skills/entries.php:119
+msgid "While FluentSMTP, Post SMTP or WP Mail SMTP is active, MailWeb changes nothing about sending: no forced From, no SMTP connection, no daily limit or queue, no fallback. The Dashboard says which plugin sends the site's email. The filter mailweb_defer_to_external_smtp changes this either way."
+msgstr ""
+
+#: admin/sections/skills/entries.php:120
+msgid "Two plugins setting up the same email break each other."
+msgstr ""
+
+#: admin/sections/skills/entries.php:121
+msgid "On every email, and when the screens are drawn."
+msgstr ""
+
+#: admin/sections/skills/entries.php:122
+msgid "Whether one of those plugins is loaded."
+msgstr ""
+
+#: admin/sections/skills/entries.php:123
+#: admin/sections/skills/entries.php:124
+#: admin/sections/skills/entries.php:159
+#: admin/sections/skills/entries.php:198
+#: admin/sections/skills/entries.php:221
+#: admin/sections/skills/entries.php:222
+#: admin/sections/skills/entries.php:236
+#: admin/sections/skills/entries.php:260
+#: admin/sections/skills/entries.php:310
+#: admin/sections/skills/entries.php:350
+#: admin/sections/skills/entries.php:362
+#: admin/sections/skills/entries.php:386
+msgid "Nothing."
+msgstr ""
+
+#: admin/sections/skills/entries.php:130
+msgid "Fallback SMTP connection"
+msgstr ""
+
+#: admin/sections/skills/entries.php:131
+msgid "When a send through the main connection fails, the same email is sent once more through a second SMTP connection. It then leaves from the fallback mailbox, with Reply-To set to the original From when it had none. Only when both fail does WordPress report a failure. Off on a clean install; not used while another SMTP plugin is active or another plugin supplies its own mailer."
+msgstr ""
+
+#: admin/sections/skills/entries.php:132
+msgid "A short outage of the main mailbox does not lose the site's email."
+msgstr ""
+
+#: admin/sections/skills/entries.php:133
+msgid "Only when a send fails, while the fallback is on and has a server, mailbox and password."
+msgstr ""
+
+#: admin/sections/skills/entries.php:134
+msgid "The fallback settings."
+msgstr ""
+
+#: admin/sections/skills/entries.php:135
+msgid "The fallback settings (option mailweb_smtp_fallback), the password encrypted and never shown again."
+msgstr ""
+
+#: admin/sections/skills/entries.php:136
+msgid "The fallback SMTP server: its mailbox name and password, and the email that failed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:142
+msgid "Signature and layout on site emails"
+msgstr ""
+
+#: admin/sections/skills/entries.php:143
+msgid "An email the site sends gets the sending mailbox's signature from its profile. A plain-text email or an HTML fragment is put in a simple white card layout and sent as HTML; a complete HTML email keeps its own design and the signature goes before its end. FluentCRM emails, emails already signed and any email with the header \"X-Mailweb-No-Signature: 1\" are left alone. A site can add its own block after the signature with the filter mailweb_after_signature."
+msgstr ""
+
+#: admin/sections/skills/entries.php:144
+msgid "Site emails look alike and are signed like mail written in the mailbox."
+msgstr ""
+
+#: admin/sections/skills/entries.php:145
+msgid "On every email WordPress sends."
+msgstr ""
+
+#: admin/sections/skills/entries.php:146
+msgid "The profiles (display name, signature, picture) of the mailboxes and aliases."
+msgstr ""
+
+#: admin/sections/skills/entries.php:147
+msgid "Nothing when sending. The profiles are kept in the option mailweb_profiles."
+msgstr ""
+
+#: admin/sections/skills/entries.php:154
+msgid "Campaign tags on the site's links in its emails"
+msgstr ""
+
+#: admin/sections/skills/entries.php:155
+msgid "In every email the site sends, each link to the site's own address gets utm_source=site-email, utm_medium=email and utm_campaign set to the email type: the email's own \"X-Mailweb-Email-Type\" header (removed before sending), else form-confirmation for a Fluent Forms email, else site-notice. Links to other sites, links that already have a utm_source, wp-admin, login and unsubscribe links, FluentCRM tracking links, and the signature and anything after it stay as they are. FluentCRM's own emails are left alone. Only these fixed words and the type are added, never an address or a name."
+msgstr ""
+
+#: admin/sections/skills/entries.php:156
+msgid "Analytics can tell a visit from an email apart from a direct visit."
+msgstr ""
+
+#: admin/sections/skills/entries.php:157
+msgid "On every email WordPress sends, before it is queued or sent."
+msgstr ""
+
+#: admin/sections/skills/entries.php:158
+msgid "The email's text and headers."
+msgstr ""
+
+#: admin/sections/skills/entries.php:168
+#: includes/settings/sending-mode.php:205
+msgid "Daily sending limit and queue"
+msgstr ""
+
+#: admin/sections/skills/entries.php:169
+msgid "Every email WordPress sends is counted over a rolling 24 hours. Under the limit (default 90, set in Settings → Site sending) it is sent at once. Over it, or while sending is paused, it waits in MailWeb's queue and WordPress is told it was sent, so no form shows an error. Waiting emails go out highest priority first: replies from FluentCRM, then notices, then Fluent Forms sign-up confirmations, then FluentCRM campaigns. Campaigns may use the limit minus a reserve (default 10). An email may set its own priority with the header \"X-Mailweb-Priority: 0\" to \"3\", removed before sending. Off on a new install; on for a site set up before 3.3.4."
+msgstr ""
+
+#: admin/sections/skills/entries.php:170
+msgid "Mail plans cap how many emails a mailbox may send in a day; going over gets the mailbox blocked."
+msgstr ""
+
+#: admin/sections/skills/entries.php:172
+msgid "The queue table and the limit settings."
+msgstr ""
+
+#: admin/sections/skills/entries.php:173
+msgid "One row per email in the table {prefix}mailweb_queue: priority, status, times, error, and the email itself (to, subject, text, headers, attachment paths) while it waits or may be retried. After sending, the text is cleared unless \"Keep the text of sent emails\" is on. The limit (mailweb_cap) and running totals (mailweb_stats)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:174
+msgid "Nothing by itself; the email goes out through the site's normal sending."
+msgstr ""
+
+#: admin/sections/skills/entries.php:180
+msgid "Sending the queue, every 5 minutes"
+msgstr ""
+
+#: admin/sections/skills/entries.php:181
+msgid "Sends up to 40 waiting emails per run as the 24-hour limit frees up, highest priority and oldest first. A failed send is tried again after 15 minutes, 1 hour and 6 hours, then held: kept, never dropped. A send that never reported back is treated the same after 10 minutes. Re-sends of lost emails go out at most 5 an hour. Only one run at a time."
+msgstr ""
+
+#: admin/sections/skills/entries.php:182
+msgid "Waiting emails go out on their own as soon as there is room."
+msgstr ""
+
+#: admin/sections/skills/entries.php:183
+msgid "Every 5 minutes (first run a minute after it is scheduled on a page load), and when you press \"Send queued emails now\"."
+msgstr ""
+
+#: admin/sections/skills/entries.php:184
+#: admin/sections/skills/entries.php:208
+msgid "The queue table."
+msgstr ""
+
+#: admin/sections/skills/entries.php:185
+msgid "Each row's status, tries, next try and error; the last error (option mailweb_last_error)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:186
+msgid "The queued emails, through the site's sending (the SMTP mailbox or the server's default)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:192
+msgid "Pause when the mailbox is refused"
+msgstr ""
+
+#: admin/sections/skills/entries.php:193
+msgid "When the mail server refuses the mailbox itself (sign-in refused, account suspended or blocked, or over its sending limit), all sending stops and emails wait in the queue. An error about one recipient fails only that email. A notice shows on the WordPress Dashboard and MailWeb's screens until an administrator presses Resume sending; each person can dismiss it for themselves until the next pause. The pause itself sends no email. Only while the daily limit is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:194
+msgid "Sending into a blocked mailbox makes the block worse; this stops it without losing mail."
+msgstr ""
+
+#: admin/sections/skills/entries.php:195
+msgid "When a send fails with such an error."
+msgstr ""
+
+#: admin/sections/skills/entries.php:196
+msgid "The mail server's error."
+msgstr ""
+
+#: admin/sections/skills/entries.php:197
+msgid "The pause, with its time and error (option mailweb_pause); a dismissal per person (user meta mailweb_pause_dismissed)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:204
+msgid "Held emails: retry, clear and resend"
+msgstr ""
+
+#: admin/sections/skills/entries.php:205
+msgid "Site sending shows emails sent in the last 24 hours, queued, failed and held, waiting by priority, and the last error. \"Retry held emails\" puts them back in line with fresh tries; \"Clear held emails\" removes their text and keeps a \"cleared\" row. On Email Logs, Resend puts one failed or held email back in the queue, when its text was kept. The same actions exist as REST routes for administrators."
+msgstr ""
+
+#: admin/sections/skills/entries.php:206
+msgid "Decide yourself what happens to emails that could not be sent."
+msgstr ""
+
+#: admin/sections/skills/entries.php:207
+msgid "When an administrator presses the button."
+msgstr ""
+
+#: admin/sections/skills/entries.php:209
+msgid "The status of the queue rows."
+msgstr ""
+
+#: admin/sections/skills/entries.php:210
+msgid "Nothing at once; the emails go out on the next 5-minute run, within the limit."
+msgstr ""
+
+#: admin/sections/skills/entries.php:216
+msgid "FluentCRM sending pace"
+msgstr ""
+
+#: admin/sections/skills/entries.php:217
+msgid "While the daily limit is on, FluentCRM sends at most one email a second, in batches no bigger than the campaign share that is left, and does not start while that share is used up, sending is paused, or campaign emails already wait in MailWeb's queue. The rest of a campaign stays in FluentCRM's own queue for the following days. An email sent to one contact from their profile is not held back by the campaign share; the limit itself still applies."
+msgstr ""
+
+#: admin/sections/skills/entries.php:218
+msgid "A newsletter never uses up the room that notices and replies need."
+msgstr ""
+
+#: admin/sections/skills/entries.php:219
+msgid "Whenever FluentCRM's sender runs, while the daily limit is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:220
+msgid "The 24-hour count and the queue."
+msgstr ""
+
+#: admin/sections/skills/entries.php:230
+msgid "Delivery log (Email Logs)"
+msgstr ""
+
+#: admin/sections/skills/entries.php:231
+msgid "With \"Keep a log line for every email\" on, each email WordPress handles gets one line: time, recipients, subject, status and error, never the text. The status is what WordPress reported: accepted by the mail server (not proof of delivery), failed, accepted by the fallback, or held in the queue. Email Logs shows the newest lines with search and a status filter. An email another plugin stops before WordPress sends it is not logged. Off on a clean install."
+msgstr ""
+
+#: admin/sections/skills/entries.php:232
+msgid "Know whether a form's email actually left the site."
+msgstr ""
+
+#: admin/sections/skills/entries.php:233
+msgid "On every email, while the log is on."
+msgstr ""
+
+#: admin/sections/skills/entries.php:234
+msgid "What WordPress reports for each send."
+msgstr ""
+
+#: admin/sections/skills/entries.php:235
+msgid "The newest 200 lines in the option mailweb_email_logs, trimmed to the retention days every day; the switches in mailweb_delivery."
+msgstr ""
+
+#: admin/sections/skills/entries.php:242
+msgid "Failure alert email"
+msgstr ""
+
+#: admin/sections/skills/entries.php:243
+msgid "With alerts on, when an email could not be sent (after the fallback, if there is one), an alert email goes out: how many sends failed since the last alert, the last error with addresses removed, and whether a fallback is on. At most one alert an hour; failures in between are counted into the next one. The alert names no recipient and no message text, and it goes out even past the daily limit and a pause. Off on a clean install."
+msgstr ""
+
+#: admin/sections/skills/entries.php:244
+msgid "Hear about broken sending before visitors do."
+msgstr ""
+
+#: admin/sections/skills/entries.php:245
+msgid "When a send fails, at most once an hour."
+msgstr ""
+
+#: admin/sections/skills/entries.php:246
+msgid "The error and the alert address."
+msgstr ""
+
+#: admin/sections/skills/entries.php:247
+msgid "Two short-lived counters (transients mailweb_alert_count and mailweb_alert_throttled)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:248
+msgid "One email to the alert address set in Site sending, or else the site's admin email: the count, the last error and a link to Site sending."
+msgstr ""
+
+#: admin/sections/skills/entries.php:254
+msgid "Clean-up of old email text and log lines, daily"
+msgstr ""
+
+#: admin/sections/skills/entries.php:255
+msgid "Deletes the text of sent, cleared and refused emails older than the retention (default 30 days, 1 to 365). Held emails that never went out lose their text after the same time and are marked cleared. Queue rows of sent, cleared and refused emails are deleted after 30 days or the retention, whichever is longer. Delivery log lines older than the retention are dropped."
+msgstr ""
+
+#: admin/sections/skills/entries.php:256
+msgid "Email text and addresses are not kept longer than you chose."
+msgstr ""
+
+#: admin/sections/skills/entries.php:257
+msgid "Once a day (first run an hour after it is scheduled), and each time the Site sending switches are saved."
+msgstr ""
+
+#: admin/sections/skills/entries.php:258
+msgid "The queue table and the delivery log."
+msgstr ""
+
+#: admin/sections/skills/entries.php:259
+msgid "Clears or deletes those rows and lines."
+msgstr ""
+
+#: admin/sections/skills/entries.php:266
+msgid "SPF and DKIM check, daily"
+msgstr ""
+
+#: admin/sections/skills/entries.php:267
+msgid "Looks up the site domain's SPF record (there must be exactly one, and it must include _spf.mail.hostinger.com) and its DKIM record at hostingermail1._domainkey. If either is missing or wrong, a warning shows to administrators on MailWeb's screens for a day; when both are right it is cleared. A server without a DNS lookup function gives no warning."
+msgstr ""
+
+#: admin/sections/skills/entries.php:268
+msgid "Without SPF and DKIM the site's mail is likely to go to spam."
+msgstr ""
+
+#: admin/sections/skills/entries.php:269
+msgid "Once a day (first run an hour after it is scheduled)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:270
+msgid "The domain's DNS TXT records."
+msgstr ""
+
+#: admin/sections/skills/entries.php:271
+msgid "The warning text, for a day (transient mailweb_dns_status_warning)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:272
+msgid "Two DNS lookups of the site's own domain, through the server's DNS resolver. Nothing about people."
+msgstr ""
+
+#: admin/sections/skills/entries.php:278
+msgid "Site Health test and WP-CLI commands"
+msgstr ""
+
+#: admin/sections/skills/entries.php:279
+msgid "Adds \"Email sending (MailWeb)\" to Tools → Site Health: critical while sending is paused, recommended while emails are held, good otherwise. WP-CLI: wp mailweb health, wp mailweb stats, wp mailweb test [address] (one test email), wp mailweb prune-logs --days=N and wp mailweb crm-sync [--all]."
+msgstr ""
+
+#: admin/sections/skills/entries.php:280
+msgid "Sending problems show where WordPress reports site problems, and can be checked from the command line."
+msgstr ""
+
+#: admin/sections/skills/entries.php:281
+msgid "When Site Health runs, or when a command is typed."
+msgstr ""
+
+#: admin/sections/skills/entries.php:282
+msgid "The pause and the queue."
+msgstr ""
+
+#: admin/sections/skills/entries.php:283
+msgid "Nothing, except prune-logs, which trims the delivery log."
+msgstr ""
+
+#: admin/sections/skills/entries.php:284
+msgid "Nothing, except wp mailweb test: one test email to the address given (default: the site's admin email)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:292
+msgid "FluentCRM feed of incoming mail"
+msgstr ""
+
+#: admin/sections/skills/entries.php:293
+msgid "For each incoming email in the chosen mailboxes (all by default), the sender's FluentCRM contact is found, or made with the status \"transactional\" (no list, no marketing), and gets the tag set in Settings (default \"Emailed us\") and a note \"Email: <subject>\" with who it was sent to, the mailbox, the date, attachment names, the full text and an \"Open in Mail\" link. Each email is noted once, by its Message-ID. Mail from the site's own domains, from Hostinger, from automatic senders (noreply, mailer-daemon, notifications) and from addresses on the block list makes no contact. Reading the text does not mark the message read. Needs FluentCRM."
+msgstr ""
+
+#: admin/sections/skills/entries.php:294
+msgid "Everyone who emails you shows up in FluentCRM with their mail history."
+msgstr ""
+
+#: admin/sections/skills/entries.php:295
+msgid "Every 5 minutes on the newest 25 messages of each mailbox (first run two minutes after it is scheduled), at once on the newest 5 when the webhook fires, and wp mailweb crm-sync --all for the whole Inbox and Archive. One run at a time."
+msgstr ""
+
+#: admin/sections/skills/entries.php:296
+msgid "The mailboxes' newest messages and their text, through the mail provider."
+msgstr ""
+
+#: admin/sections/skills/entries.php:297
+msgid "FluentCRM contacts, tags and notes (FluentCRM's own tables on this site); the noted Message-IDs, the last 5,000 (option mailweb_crm_done); the feed settings (mailweb_crm)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:298
+msgid "The mail provider: requests for message lists and text. FluentCRM runs on this site, so nothing goes to another service."
+msgstr ""
+
+#: admin/sections/skills/entries.php:304
+msgid "FluentCRM: campaign tags, block list and dashboard tidy-up"
+msgstr ""
+
+#: admin/sections/skills/entries.php:305
+msgid "Where FluentCRM or Fluent Forms is active: a new FluentCRM campaign gets its UTM settings filled (utm_source=newsletter, utm_medium=email, utm_campaign = the campaign's slug) unless it has its own, and a click on a FluentCRM email link to the site without tags gets the same tags. Addresses on the block list (SHA-256 hashes from the filter mailweb_fcrm_blocked_emails; empty by default) never become contacts, also through Fluent Forms feeds. FluentCRM's dashboard loses its Getting Started checklist, greeting, Quick Links and Pro card."
+msgstr ""
+
+#: admin/sections/skills/entries.php:306
+msgid "Newsletter visits show as email in analytics, and unwanted addresses stay out of the CRM."
+msgstr ""
+
+#: admin/sections/skills/entries.php:307
+msgid "When a campaign is created, an email link is clicked, a form feed runs, or FluentCRM's dashboard opens."
+msgstr ""
+
+#: admin/sections/skills/entries.php:308
+msgid "FluentCRM's campaigns and campaign emails."
+msgstr ""
+
+#: admin/sections/skills/entries.php:309
+msgid "The new campaign's UTM fields, in FluentCRM."
+msgstr ""
+
+#: admin/sections/skills/entries.php:318
+msgid "Dashboard counts, every hour"
+msgstr ""
+
+#: admin/sections/skills/entries.php:319
+msgid "Counts each mailbox's unread, Trash and Spam and lists its newest five messages (sender, subject, date; no text), the unread website form messages, and the queue: sent, waiting by priority, failed, held, oldest waiting, next retry and sent per day. The newest counts are kept for three hours and one row a day for 120 days, which the Dashboard's time range compares against. The Dashboard asks for a background count on its first view, when you press Count now, or when the counts are older than 15 minutes."
+msgstr ""
+
+#: admin/sections/skills/entries.php:320
+msgid "The MailWeb Dashboard and the WordPress Dashboard box show figures without waiting for the mail server."
+msgstr ""
+
+#: admin/sections/skills/entries.php:321
+msgid "Every hour (first run a minute after an admin visit), and when asked."
+msgstr ""
+
+#: admin/sections/skills/entries.php:322
+msgid "The mailboxes through the mail provider (5-minute cache), the forms source and the queue table."
+msgstr ""
+
+#: admin/sections/skills/entries.php:323
+msgid "The newest counts (transient mailweb_dashboard, 3 hours) and the daily log (option mailweb_dashboard_log, 120 days)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:324
+msgid "The mail provider, when the 5-minute cache has run out: each mailbox's folder list and its newest message headers."
+msgstr ""
+
+#: admin/sections/skills/entries.php:330
+msgid "Unread badge and WordPress Dashboard box"
+msgstr ""
+
+#: admin/sections/skills/entries.php:331
+msgid "Adds the unread count of all mailboxes, plus unread website form messages, to the MailWeb menu item (hidden at 0). The WordPress Dashboard box \"MailWeb\" shows Mailboxes, Unread, Trash, Spam and Status cards from the stored counts only. Each mailbox's Inbox count is cached for five minutes; when the mail server does not answer, it is tried once more and the last good figures are shown, marked old."
+msgstr ""
+
+#: admin/sections/skills/entries.php:332
+msgid "See at a glance whether mail is waiting."
+msgstr ""
+
+#: admin/sections/skills/entries.php:333
+msgid "On each admin page for the badge, and on the WordPress Dashboard for the box."
+msgstr ""
+
+#: admin/sections/skills/entries.php:334
+msgid "Each mailbox's folder list and newest 10 messages (sender, subject, date; no text), and the forms source."
+msgstr ""
+
+#: admin/sections/skills/entries.php:335
+msgid "A five-minute cache per mailbox and the last good figures (options mailweb_overview_last_<mailbox>)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:336
+msgid "The mail provider, at most every five minutes per mailbox: the folder list and the newest 10 message headers."
+msgstr ""
+
+#: admin/sections/skills/entries.php:344
+msgid "Who can use MailWeb"
+msgstr ""
+
+#: admin/sections/skills/entries.php:345
+msgid "The Inbox, Dashboard, Email Logs and Skills need the capability manage_mailweb, which only administrators get by default; a site widens it with the filter mailweb_caps_from (for example to editors). Settings, Site sending and the queue buttons need manage_options. Every form checks a nonce; the REST routes need a signed-in user with the capability and a nonce or an application password."
+msgstr ""
+
+#: admin/sections/skills/entries.php:346
+msgid "The mailboxes hold private mail."
+msgstr ""
+
+#: admin/sections/skills/entries.php:347
+msgid "The capability is given on activation and once after an upgrade; it is checked on every request."
+msgstr ""
+
+#: admin/sections/skills/entries.php:348
+msgid "The user roles."
+msgstr ""
+
+#: admin/sections/skills/entries.php:349
+msgid "The capability on the roles, and the option mailweb_caps."
+msgstr ""
+
+#: admin/sections/skills/entries.php:356
+msgid "Stored passwords and tokens are encrypted"
+msgstr ""
+
+#: admin/sections/skills/entries.php:357
+msgid "The Mail API token, the webhook secrets and the SMTP, fallback and IMAP passwords are stored encrypted with a key made from the site's own salts in wp-config, and are never shown again. Each can be set in wp-config or the server environment instead (MAILWEB_API_TOKEN, MAILWEB_SECRET_<MAILBOX>, MAILWEB_SMTP_PASSWORD, MAILWEB_IMAP_PASSWORD); those are never stored. If the salts change, the saved secrets must be entered again."
+msgstr ""
+
+#: admin/sections/skills/entries.php:358
+msgid "A copy of the database does not give away the mailboxes."
+msgstr ""
+
+#: admin/sections/skills/entries.php:359
+msgid "When a secret is saved or used."
+msgstr ""
+
+#: admin/sections/skills/entries.php:360
+msgid "The site's salts."
+msgstr ""
+
+#: admin/sections/skills/entries.php:361
+msgid "The encrypted values, in their options."
+msgstr ""
+
+#: admin/sections/skills/entries.php:368
+msgid "Update check"
+msgstr ""
+
+#: admin/sections/skills/entries.php:369
+msgid "Asks the Kits release registry on GitHub Pages, at most every 12 hours (1 hour after a failed check), whether a newer stable MailWeb exists, and offers it on WordPress's Updates screen. A downloaded update is kept only when its SHA-256 matches the registry, and only from the project's GitHub releases. Off with MAILWEB_NO_REGISTRY_UPDATES or the filter mailweb_registry_updates. The WordPress.org build has no such check."
+msgstr ""
+
+#: admin/sections/skills/entries.php:370
+msgid "MailWeb finds its own new releases."
+msgstr ""
+
+#: admin/sections/skills/entries.php:371
+msgid "When WordPress checks for plugin updates."
+msgstr ""
+
+#: admin/sections/skills/entries.php:372
+msgid "The registry's list of releases."
+msgstr ""
+
+#: admin/sections/skills/entries.php:373
+msgid "The registry answer for 12 hours (site transient mailweb_reg_registry)."
+msgstr ""
+
+#: admin/sections/skills/entries.php:374
+msgid "The registry on GitHub Pages: one request with a generic user agent, not the site's address. When you update, the package is downloaded from GitHub."
+msgstr ""
+
+#: admin/sections/skills/entries.php:380
+msgid "Delete data on uninstall"
+msgstr ""
+
+#: admin/sections/skills/entries.php:381
+msgid "Deactivating stops MailWeb's scheduled jobs and keeps everything. Deleting the plugin keeps all its data too, unless \"Delete this plugin's data\" is ticked. Then it first writes a compressed backup of its options and its queue table; only if that works does it delete the queue table, its options, transients and scheduled jobs, the capability and the pause dismissals. If the backup cannot be written, nothing is deleted. Mail in the mailboxes, FluentCRM contacts and notes, posts, users and media are never touched."
+msgstr ""
+
+#: admin/sections/skills/entries.php:382
+msgid "A clean removal you can still undo from the backup."
+msgstr ""
+
+#: admin/sections/skills/entries.php:383
+msgid "When the plugin is deleted from Plugins."
+msgstr ""
+
+#: admin/sections/skills/entries.php:384
+msgid "MailWeb's own options and queue table."
+msgstr ""
+
+#: admin/sections/skills/entries.php:385
+msgid "A backup in wp-content/uploads/wugweb-backups/, then the deletions."
+msgstr ""
+
+#: admin/sections/skills/entries.php:396
+msgid "Everything MailWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing."
+msgstr ""
+
+#: admin/sections/skills/entries.php:400
+msgid "Download as a skill (SKILL.md)"
+msgstr ""
+
+#: admin/sections/skills/entries.php:412
+msgid "Switched off"
+msgstr ""
+
+#: admin/sections/skills/entries.php:415
+msgid "Added by you"
+msgstr ""
+
+#: admin/sections/skills/own.php:39
+msgid "Name"
+msgstr ""
+
+#: admin/sections/skills/own.php:46
+msgid "Code (file or place, optional)"
+msgstr ""
+
+#: admin/sections/skills/own.php:95
+msgid "Skill added."
+msgstr ""
+
+#: admin/sections/skills/own.php:96
+msgid "Skill removed."
+msgstr ""
+
+#: admin/sections/skills/own.php:97
+msgid "Not added: a skill needs a name and what happens."
+msgstr ""
+
+#: admin/sections/skills/own.php:109
+#: admin/sections/skills/own.php:131
+msgid "Add a skill"
+msgstr ""
+
+#: admin/sections/skills/own.php:110
+msgid "Describe something this site does with the plugin that the list does not cover, for example a routine your team follows. It is shown here and in the SKILL.md download; it changes nothing on the site."
+msgstr ""
+
+#: admin/sections/skills/own.php:114
+msgid "Group"
+msgstr ""
+
+#: admin/sections/skills/own.php:147
+msgid "Remove"
+msgstr ""
+
+#. translators: %s: skill name.
+#: admin/sections/skills/own.php:147
+#, php-format
+msgid "Remove %s"
 msgstr ""
 
 #: admin/tables/class-mailweb-simple-table.php:45
 msgid "Nothing yet."
 msgstr ""
 
-#: admin/views/components.php:129
-msgid "Stale"
+#: admin/widgets/mail-cards.php:35
+msgid "Not working"
 msgstr ""
 
-#: admin/views/components.php:200
-#: includes/more-from-kits.php:80
-#: includes/more-from-kits.php:170
-#: includes/more-from-kits.php:183
-msgid "More from Kits"
+#: admin/widgets/mail-cards.php:35
+msgid "Needs attention"
 msgstr ""
 
-#: admin/views/components.php:206
-#: includes/modules/inbox/inbox.php:451
-#: includes/modules/inbox/inbox.php:575
-#: includes/modules/inbox/inbox.php:661
-msgid "Message"
+#: admin/widgets/mail-cards.php:97
+msgid "Partial: some mailboxes are not counted"
 msgstr ""
 
-#. translators: 1: provider name, 2: number of mailboxes.
-#: admin/views/components.php:225
+#: admin/widgets/mail-cards.php:107
+msgid "Unread"
+msgstr ""
+
+#: admin/widgets/mail-cards.php:108
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:102
+#: includes/modules/inbox/inbox.php:168
+msgid "Trash"
+msgstr ""
+
+#: admin/widgets/mail-cards.php:109
+#: includes/modules/inbox/inbox.php:101
+#: includes/modules/inbox/inbox.php:102
+#: includes/modules/inbox/inbox.php:167
+#: includes/modules/inbox/inbox.php:250
+#: includes/modules/inbox/inbox.php:521
+msgid "Spam"
+msgstr ""
+
+#. translators: %d: number of mailboxes the mail server is not answering for.
+#: admin/widgets/mail-cards.php:147
 #, php-format
-msgid "%1$s: %2$d mailbox"
-msgid_plural "%1$s: %2$d mailboxes"
-msgstr[0] ""
-msgstr[1] ""
-
-#: admin/views/components.php:231
-msgid "Sending paused"
+msgid "%d not answering"
 msgstr ""
 
-#: admin/views/components.php:250
-msgid "MailWeb tabs"
+#: admin/widgets/mail-cards.php:155
+msgid "Checking…"
 msgstr ""
 
-#: admin/views/components.php:284
-msgid "Table (scrolls sideways)"
+#: admin/widgets/mail-cards.php:156
+msgid "The first count runs in the background"
 msgstr ""
 
-#: admin/views/components.php:349
-msgid "Rows"
-msgstr ""
-
-#: admin/views/components.php:353
-msgid "Apply"
-msgstr ""
-
-#. translators: %d: number of filters in use.
-#: admin/views/components.php:357
-#, php-format
-msgid "%d filter active"
-msgid_plural "%d filters active"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: first row, 2: last row, 3: total rows.
-#: admin/views/components.php:362
-#, php-format
-msgid "Rows %1$s to %2$s of %3$s"
+#: admin/widgets/mail.php:148
+msgid "Open MailWeb"
 msgstr ""
 
 #. translators: %s: mailbox, as "support@".
@@ -1931,8 +2035,8 @@ msgid "Sent"
 msgstr ""
 
 #: includes/integrations/crm-sync.php:195
-#: includes/modules/inbox/inbox.php:578
-#: includes/modules/inbox/inbox.php:669
+#: includes/modules/inbox/inbox.php:557
+#: includes/modules/inbox/inbox.php:648
 msgid "Attachments"
 msgstr ""
 
@@ -2045,110 +2149,6 @@ msgstr ""
 #: includes/integrations/fluentsmtp.php:497
 #: includes/modules/sending/smtp.php:416
 msgid "unknown error"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:508
-msgid "Email Logs & Test"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:524
-#: includes/more-from-kits.php:158
-msgid "You are not allowed to access this page."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:532
-msgid "Put back in the queue. It will be sent on the next queue run."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:532
-msgid "Not resent: that message is no longer waiting to be retried."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:538
-msgid "The delivery log is off, so nothing new is recorded here."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:538
-msgid "Turn it on under Site sending → Delivery log, fallback and alerts"
-msgstr ""
-
-#. translators: %s: fallback status
-#: includes/integrations/fluentsmtp.php:542
-#, php-format
-msgid "Fallback SMTP: %s"
-msgstr ""
-
-#. translators: %s: fallback status
-#: includes/integrations/fluentsmtp.php:542
-msgid "not in use"
-msgstr ""
-
-#. translators: %s: fallback status
-#: includes/integrations/fluentsmtp.php:543
-msgid "Accepted means the mail server took the message; it does not say the message reached the inbox. The text of an email is never logged here."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:561
-msgid "Resend"
-msgstr ""
-
-#. translators: %s: the email's subject.
-#: includes/integrations/fluentsmtp.php:561
-#, php-format
-msgid "Resend: %s"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:579
-msgid "No log entries match"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:579
-msgid "Try another word or another status."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:580
-msgid "No email log entries recorded yet"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:580
-msgid "Each email the site sends will appear here."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:580
-msgid "The delivery log is off. Turn it on to record each email."
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:580
-msgid "Turn on the delivery log"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:584
-msgid "Time (UTC)"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:588
-msgid "Sent through"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:589
-#: includes/rest/rest.php:942
-msgid "Error"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:590
-msgid "Action"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:593
-msgid "Emails the site sent"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:596
-msgid "All"
-msgstr ""
-
-#: includes/integrations/fluentsmtp.php:602
-msgid "Search the log"
 msgstr ""
 
 #: includes/integrations/imap/imap-settings.php:112
@@ -2353,7 +2353,7 @@ msgstr ""
 #: includes/modules/inbox/inbox.php:102
 #: includes/modules/inbox/inbox.php:166
 #: includes/modules/inbox/inbox.php:244
-#: includes/modules/inbox/inbox.php:536
+#: includes/modules/inbox/inbox.php:515
 msgid "Archive"
 msgstr ""
 
@@ -2364,207 +2364,207 @@ msgstr ""
 
 #: includes/modules/inbox/inbox.php:235
 #: includes/modules/inbox/inbox.php:241
-#: includes/modules/inbox/inbox.php:544
-#: includes/modules/inbox/inbox.php:699
+#: includes/modules/inbox/inbox.php:523
+#: includes/modules/inbox/inbox.php:678
 msgid "Mark unread"
 msgstr ""
 
 #: includes/modules/inbox/inbox.php:236
 #: includes/modules/inbox/inbox.php:253
-#: includes/modules/inbox/inbox.php:546
-#: includes/modules/inbox/inbox.php:699
+#: includes/modules/inbox/inbox.php:525
+#: includes/modules/inbox/inbox.php:678
 msgid "Move to Trash"
 msgstr ""
 
 #: includes/modules/inbox/inbox.php:247
-#: includes/modules/inbox/inbox.php:539
+#: includes/modules/inbox/inbox.php:518
 msgid "Not spam"
 msgstr ""
 
 #: includes/modules/inbox/inbox.php:247
-#: includes/modules/inbox/inbox.php:539
+#: includes/modules/inbox/inbox.php:518
 msgid "Move to Inbox"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:466
+#: includes/modules/inbox/inbox.php:445
 msgid "Message sent. A copy is in Sent."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:467
+#: includes/modules/inbox/inbox.php:446
 msgid "Message moved."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:468
+#: includes/modules/inbox/inbox.php:447
 msgid "Moved to Trash."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:469
+#: includes/modules/inbox/inbox.php:448
 #: includes/rest/rest.php:712
 msgid "Done."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:470
+#: includes/modules/inbox/inbox.php:449
 #: includes/rest/rest.php:712
 msgid "That did not work: the mail server refused it. Nothing was changed."
 msgstr ""
 
 #. translators: %d: number of messages that may be sent per hour.
-#: includes/modules/inbox/inbox.php:472
+#: includes/modules/inbox/inbox.php:451
 #, php-format
 msgid "Sending paused: %d messages were sent in the last hour. Try again later."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:473
+#: includes/modules/inbox/inbox.php:452
 msgid "Add a recipient and a subject or message."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:474
+#: includes/modules/inbox/inbox.php:453
 msgid "Attachments are limited to 10 MB in total."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:521
-#: includes/modules/inbox/inbox.php:522
-#: includes/modules/inbox/inbox.php:533
-#: includes/modules/inbox/inbox.php:691
-#: includes/modules/inbox/inbox.php:695
+#: includes/modules/inbox/inbox.php:500
+#: includes/modules/inbox/inbox.php:501
+#: includes/modules/inbox/inbox.php:512
+#: includes/modules/inbox/inbox.php:670
+#: includes/modules/inbox/inbox.php:674
 msgid "Back to the list"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:522
+#: includes/modules/inbox/inbox.php:501
 msgid "This message could not be opened"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:522
+#: includes/modules/inbox/inbox.php:501
 msgid "It may have been moved or deleted in webmail."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:534
-#: includes/modules/inbox/inbox.php:639
-#: includes/modules/inbox/inbox.php:697
+#: includes/modules/inbox/inbox.php:513
+#: includes/modules/inbox/inbox.php:618
+#: includes/modules/inbox/inbox.php:676
 msgid "Reply"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:534
-#: includes/modules/inbox/inbox.php:639
+#: includes/modules/inbox/inbox.php:513
+#: includes/modules/inbox/inbox.php:618
 msgid "Reply all"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:534
-#: includes/modules/inbox/inbox.php:639
+#: includes/modules/inbox/inbox.php:513
+#: includes/modules/inbox/inbox.php:618
 msgid "Forward"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:553
+#: includes/modules/inbox/inbox.php:532
 msgid "Move to folder"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:557
+#: includes/modules/inbox/inbox.php:536
 msgid "Move"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:566
-#: includes/modules/inbox/inbox.php:657
+#: includes/modules/inbox/inbox.php:545
+#: includes/modules/inbox/inbox.php:636
 msgid "Cc"
 msgstr ""
 
 #. translators: %s: mailbox address.
-#: includes/modules/inbox/inbox.php:570
+#: includes/modules/inbox/inbox.php:549
 #, php-format
 msgid "Sent from %s."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:573
+#: includes/modules/inbox/inbox.php:552
 msgid "Pictures from the internet are hidden: they can tell the sender you opened the message."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:573
+#: includes/modules/inbox/inbox.php:552
 msgid "Show pictures"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:582
+#: includes/modules/inbox/inbox.php:561
 #: includes/rest/rest.php:655
 msgid "attachment"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:585
+#: includes/modules/inbox/inbox.php:564
 msgid "Download"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:628
+#: includes/modules/inbox/inbox.php:607
 msgid "---------- Forwarded message ----------"
 msgstr ""
 
 #. translators: 1: date and time of the original message, 2: its sender.
-#: includes/modules/inbox/inbox.php:630
+#: includes/modules/inbox/inbox.php:609
 #, php-format
 msgid "On %1$s, %2$s wrote:"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:653
+#: includes/modules/inbox/inbox.php:632
 msgid "Sent from a different mailbox than the one the message is in, the reply carries no thread link (most mail apps still group it by subject)."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:654
+#: includes/modules/inbox/inbox.php:633
 msgid "name@example.com, …"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:654
+#: includes/modules/inbox/inbox.php:633
 msgid "Separate several addresses with a comma."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:656
+#: includes/modules/inbox/inbox.php:635
 msgid "Add Cc / Bcc"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:657
+#: includes/modules/inbox/inbox.php:636
 msgid "Bcc"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:665
+#: includes/modules/inbox/inbox.php:644
 msgid "Added under your signature when sent:"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:669
+#: includes/modules/inbox/inbox.php:648
 msgid "Files"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:669
+#: includes/modules/inbox/inbox.php:648
 msgid "Up to 10 MB in total."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:669
+#: includes/modules/inbox/inbox.php:648
 msgid "The forwarded message's attachments are included."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:670
+#: includes/modules/inbox/inbox.php:649
 msgid "Send"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:670
+#: includes/modules/inbox/inbox.php:649
 msgid "Discard"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:691
+#: includes/modules/inbox/inbox.php:670
 msgid "Not found"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:691
+#: includes/modules/inbox/inbox.php:670
 msgid "This form message is no longer there."
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:741
+#: includes/modules/inbox/inbox.php:720
 msgid "New"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:742
+#: includes/modules/inbox/inbox.php:721
 msgid "Read"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:743
+#: includes/modules/inbox/inbox.php:722
 msgid "Replied"
 msgstr ""
 
-#: includes/modules/inbox/inbox.php:744
+#: includes/modules/inbox/inbox.php:723
 msgid "Forwarded"
 msgstr ""
 

@@ -993,6 +993,7 @@ if ( ! function_exists( 'insightweb_key' ) ) {
 }
 require_once dirname( __DIR__ ) . '/includes/integrations/ai.php';
 require_once dirname( __DIR__ ) . '/includes/functions/recommendations.php';
+require_once dirname( __DIR__ ) . '/admin/sections/overview/recommendations.php';
 
 iw_check( null === insightweb_ai_generate_text( 'hi' ) && '' === insightweb_ai_text_source() && array() === $GLOBALS['iw_posts'], 'ai: nothing saved = null (feature hidden) and no request' );
 $GLOBALS['iw_keys'] = array( 'INSIGHTWEB_AI_URL' => 'https://ai.example.test/v1/', 'INSIGHTWEB_AI_MODEL' => 'm1' );
@@ -1036,11 +1037,11 @@ iw_check( array( '/mixed/case', '/two' ) === ( function () use ( $by ) { $d = $b
 iw_check( '/' === insightweb_rec_path_key( '/index.html' ) && '/a/b' === insightweb_rec_path_key( '/A/b/index.php?x=1' ), 'recommendations: the path key ignores slash, case, query and index file' );
 iw_check( 3 === count( insightweb_rec_build( $kw, $pages, array( 'limit' => 3 ) ) ) && array() === insightweb_rec_build( array(), array() ), 'recommendations: the limit holds, and no data gives an empty list' );
 iw_check( false === strpos( insightweb_rec_prompt( $recs[0] ), 'http' ) && false !== strpos( insightweb_rec_prompt( $recs[0] ), $recs[0]['target'] ), 'recommendations: the AI prompt holds only the item\'s own facts' );
-$bx = insightweb_recommendations_register_box( array( 'setup' => array( 'S', 'f' ), 'priorities' => array( 'P', 'f' ), 'quick' => array( 'Q', 'f' ) ) );
+$bx = insightweb_overview_add_recommendations( array( 'setup' => array( 'S', 'f' ), 'priorities' => array( 'P', 'f' ), 'quick' => array( 'Q', 'f' ) ) );
 iw_check( array( 'setup', 'priorities', 'recommendations', 'quick' ) === array_keys( $bx ), 'recommendations: the box goes in right after Priorities' );
 
 /* ---------- The Skills tab registry ---------- */
-require_once dirname( __DIR__ ) . '/admin/pages/skills-page.php';
+require_once dirname( __DIR__ ) . '/admin/pages/skills.php';
 $sk      = insightweb_skills();
 $sk_ids  = array_column( $sk, 'id' );
 $sk_ok   = true;
@@ -1068,7 +1069,7 @@ iw_check( array() === $sk_missing, 'skills: every code file named exists (' . im
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/' );
 }
-require_once dirname( __DIR__ ) . '/includes/db/keyword-model.php';
+require_once dirname( __DIR__ ) . '/includes/db/keyword-rules.php';
 iw_check( ! defined( 'INSIGHTWEB_KW_ROLE_ANIMAL' ) && ! function_exists( 'insightweb_si_lang' ), 'the Animal role constant and the language detector are gone' );
 iw_check( ! in_array( 32, array_keys( insightweb_kw_role_slugs() ), true ) && 0 === ( INSIGHTWEB_KW_WORKER_ROLES & 32 ), 'bit 32 is unused: no worker slug, not a worker role' );
 iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insightweb_kw_roles_check( 1, INSIGHTWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles check: other roles still work, Include with Exclude refused' );

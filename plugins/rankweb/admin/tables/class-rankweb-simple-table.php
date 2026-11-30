@@ -5,7 +5,7 @@
  * once (per_page), or one page the screen already fetched (per_page and total). Optional sorting of the rows it holds
  * (sortable). It prints no nonce and no bulk actions, so it may sit inside the screen's own form.
  * The same pattern as the other Wugweb plugins' *_simple_table() helpers, each plugin with its own copy and prefix.
- * Loaded by rankweb_seo_extras_simple_table() (admin-table.php) only when a screen renders one.
+ * Loaded by rankweb_seo_extras_simple_table() (simple-table.php) only when a screen renders one.
  *
  * @package rankweb
  */

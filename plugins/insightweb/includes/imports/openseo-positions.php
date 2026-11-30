@@ -62,14 +62,14 @@ function insightweb_si_openseo_pos_import( string $raw ): array {
 			continue;
 		}
 		$id  = (int) ( $map[ insightweb_si_norm( $r['term'] ) ] ?? 0 );
-		$pos = $r['txt'];
-		$day = $r['d'];
-		if ( '' !== $r['why'] || ! $id || '' === $pos || '' === $day ) {
+		$chk = insightweb_position_check( $r['txt'], $r['d'] ); // The same check as driver rows (integration-drivers.php).
+		if ( '' !== $r['why'] || ! $id || null === $chk ) {
 			++$out['skipped'];
 			continue;
 		}
+		$day   = $chk['d'];
 		$extra = $r['extra'];
-		$ok = insightweb_si_obs_put(
+		$ok    = insightweb_si_obs_put(
 			$id,
 			'',
 			INSIGHTWEB_SI_OPENSEO_POS,
@@ -77,8 +77,8 @@ function insightweb_si_openseo_pos_import( string $raw ): array {
 			'month',
 			$day,
 			array(
-				'value' => $r['value'],
-				'txt'   => $pos,
+				'value' => $chk['value'],
+				'txt'   => $chk['txt'],
 			)
 		);
 		foreach ( $extra as $metric => $v ) {

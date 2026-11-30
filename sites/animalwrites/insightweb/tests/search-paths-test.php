@@ -66,7 +66,7 @@ function load_fn( string $file, string $name ) {
 	eval( substr( $src, $i, $k - $i + 1 ) );
 }
 load_fn( $plugin . '/includes/functions/rising.php', 'insightweb_si_rising_market' );
-load_fn( $plugin . '/admin/pages/checklist-page.php', 'insightweb_si_bookmarklet' );
+load_fn( $plugin . '/admin/pages/checklist.php', 'insightweb_si_bookmarklet' );
 
 $fails = 0;
 function chk( $ok, $label ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . "\n"; $fails += $ok ? 0 : 1; }

@@ -140,8 +140,8 @@ if ( ! function_exists( 'esc_url' ) ) { function esc_url( $s ) { return htmlspec
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } }
 if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } }
 require_once dirname( __DIR__ ) . '/includes/insightweb-icons.php';
-require_once dirname( __DIR__ ) . '/admin/views/ui.php';
-require dirname( __DIR__ ) . '/admin/dashboard/widget.php';
+require_once dirname( __DIR__ ) . '/admin/components.php';
+require dirname( __DIR__ ) . '/admin/widgets/dashboard.php';
 foreach ( $GLOBALS['iw_actions']['wp_dashboard_setup'] as $fn ) {
 	$fn();
 }

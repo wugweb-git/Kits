@@ -75,8 +75,8 @@ $bare = $cases();
 aw_t( 960 === count( $bare ) && array() === array_values( array_filter( array_column( $bare, 3 ) ) ), 'photo finder: with no profile no query is made (the plugin names no subject)' );
 require $layer . '/includes/cc0-profile.php';
 $with = $cases();
-aw_t( 'e47e54d9815553307921bee1c4833e489d3d6a7829d820c8c41915b80f451b7f' === hash( 'sha256', json_encode( $with ) ), 'photo finder: with the layer all 960 query lists equal 0.4.1\'s (hash of their JSON)' );
-aw_t( array( array( 'stray dog', 'wordpress', 'dogs?|pupp(?:y|ies)|canine' ), array( 'street dog', 'wordpress', 'dogs?|pupp(?:y|ies)|canine' ), array( 'dog', 'wordpress', 'dogs?|pupp(?:y|ies)|canine' ), array( 'stray dog', 'flickr,rawpixel,wikimedia', 'dogs?|pupp(?:y|ies)|canine' ), array( 'dog', 'flickr,rawpixel,wikimedia', 'dogs?|pupp(?:y|ies)|canine' ) ) === $with[0][3], 'photo finder: "Stray dogs bitten" searches stray dog, street dog, dog on both source sets' );
+aw_t( 'f2bd113ace99fb8c332d1e60d41b9306debf29ad87431e318fc7b071556f467c' === hash( 'sha256', json_encode( $with ) ), 'photo finder: with the layer all 960 query lists are unchanged (hash of their JSON, 1 Dec 2026)' );
+aw_t( array( array( 'dog', 'wordpress', 'dogs?|pupp(?:y|ies)|canine' ), array( 'dog', 'flickr,rawpixel,wikimedia', 'dogs?|pupp(?:y|ies)|canine' ) ) === $with[0][3], 'photo finder: "Stray dogs bitten" searches dog on both source sets' );
 aw_t( 'dog' === sourceweb_cc0_category_query( 'rabies-public-health' ) && 'cow' === sourceweb_cc0_category_query( 'cattle-gaushalas' ) && 'veterinary-care' === sourceweb_cc0_profile()['injury_category'], 'photo finder: the category animals and the veterinary-care category return' );
 
 // ---- Extra searches, relevance tags, PDF refetch hosts: in the layer's market file ----

@@ -214,8 +214,8 @@ eval(
 	class ForeignMailer extends PHPMailer {}'
 );
 
-require dirname( __DIR__ ) . '/includes/mailweb-icons.php'; // the form is drawn with the shared components
-require dirname( __DIR__ ) . '/admin/views/components.php';
+require dirname( __DIR__ ) . '/includes/core/icons.php'; // the form is drawn with the shared components
+require dirname( __DIR__ ) . '/admin/components.php';
 require dirname( __DIR__ ) . '/includes/settings/sending-mode.php';
 require dirname( __DIR__ ) . '/includes/integrations/fluentsmtp.php';
 require dirname( __DIR__ ) . '/includes/modules/sending/mail-delivery.php';

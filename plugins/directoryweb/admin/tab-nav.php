@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The plugin's tab bar, one row: Dashboard, Listings, Setup, Claims, Import / Export, Skills and Settings, then More from Kits, always
  * last (more-from-kits.php). Setup holds Listing Types, Schema & Fields, Form Integrations and Place intros: they show as a
- * row of buttons under the tab bar while one of them is open (directoryweb-components.php).
+ * row of buttons under the tab bar while one of them is open (admin/components.php).
  *
  * @param string $screen The open screen's slug ('' when none of them is open; a Setup screen opens the Setup tab).
  * @return array [ { slug, label, url, current } ].

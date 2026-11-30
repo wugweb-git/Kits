@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) && 'cli' === PHP_SAPI ) {
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	function wp_strip_all_tags( $t ) { return trim( strip_tags( (string) $t ) ); }
 }
-require dirname( __DIR__, 4 ) . '/plugins/planweb/includes/model.php';
-require dirname( __DIR__, 4 ) . '/plugins/planweb/includes/feed-model.php';
+require dirname( __DIR__, 4 ) . '/plugins/planweb/includes/models/entries-model.php';
+require dirname( __DIR__, 4 ) . '/plugins/planweb/includes/models/feed-model.php';
 $GLOBALS['F'] = array();
 function add_filter( $t, $cb ) { $GLOBALS['F'][ $t ][] = $cb; }
 function apply_filters( $t, $v ) { foreach ( $GLOBALS['F'][ $t ] ?? array() as $cb ) { $v = $cb( $v ); } return $v; }

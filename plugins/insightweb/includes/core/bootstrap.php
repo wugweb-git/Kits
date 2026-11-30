@@ -25,7 +25,7 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) {
 // The keyword table and its rules are InsightWeb's. Loaded before the checks
 // below: SourceWeb uses them even when Search Insights is off.
 require_once INSIGHTWEB_DIR . 'includes/models/post-type-roles.php'; // which content type plays news, library, campaign, opportunity, listing (the site says: filter insightweb_post_type_roles)
-require_once INSIGHTWEB_DIR . 'includes/db/keyword-store.php';
+require_once INSIGHTWEB_DIR . 'includes/db/keyword-loader.php';
 
 define( 'INSIGHTWEB_RANKMATH_ACTIVE', ( defined( 'RANK_MATH_VERSION' ) && class_exists( '\RankMath\Helper' ) ) );
 
@@ -33,30 +33,30 @@ if ( ! function_exists( 'insightweb_caps_grant' ) ) { // Loaded by insightweb.ph
 	require_once INSIGHTWEB_DIR . 'includes/core/caps.php';
 }
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // the icon set and brand marks; once only, whoever loads first
-require_once INSIGHTWEB_DIR . 'admin/views/ui.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
+require_once INSIGHTWEB_DIR . 'admin/components.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
 require_once INSIGHTWEB_DIR . 'includes/settings/settings.php'; // the seven numbers (constants) and the API rule, first
 require_once INSIGHTWEB_DIR . 'includes/integrations/ai.php'; // the AI adapter: WordPress's AI client, else the connection saved under Keys (off until set up)
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/logos.php'; // icons for services: shipped icon, else one fetched on save (Brandfetch or favicon), else a monogram
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php'; // icons for services: shipped icon, else one fetched on save (Brandfetch or favicon), else a monogram
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php'; // what each kind of added integration provides, and how its rows are written
 require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php'; // reads an added integration through a saved address and field mapping, daily
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
-require_once INSIGHTWEB_DIR . 'admin/settings-ui/jobs.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
 
 require_once INSIGHTWEB_DIR . 'includes/core/migrate.php'; // copies the earlier aw_si_ tables and options to the current names (never drops)
 foreach ( array(
 	'includes/db/schema.php',
-	'includes/db/runs.php',
+	'includes/db/run-log.php',
 	'includes/integrations/google-sa.php',
 	'includes/integrations/site-kit.php',
-	'includes/db/keyword-records.php',
+	'includes/db/keyword-sync.php',
 	'includes/db/path-merge.php',
 	'includes/integrations/search-console.php',
 	'includes/functions/compute.php',
 	'includes/functions/site-notes.php',
 	'includes/functions/score.php',
-	'includes/db/rollup.php',
+	'includes/db/retention.php',
 	'includes/cron/cron.php',
 	'includes/core/health.php',
 	'includes/functions/content-gaps.php',
@@ -67,9 +67,36 @@ foreach ( array(
 	'admin/header.php',
 	'admin/tab-nav.php',
 	'admin/assets.php',
-	'admin/ajax/overview-boxes.php',
-	'admin/ajax/settings-actions.php',
-	'admin/pages/main-page.php',
+	'admin/ajax/overview.php',
+	'admin/ajax/settings.php',
+	'admin/screen.php',
+	'admin/pages/overview.php',
+	'admin/pages/keywords.php',
+	'admin/pages/rising.php',
+	'admin/pages/links.php',
+	'admin/pages/clarity.php',
+	'admin/sections/settings/numbers.php',
+	'admin/sections/settings/schedule-and-data.php',
+	'admin/sections/overview/ai-citations.php',
+	'admin/sections/overview/ai-referrals.php',
+	'admin/sections/overview/brand.php',
+	'admin/sections/overview/campaigns.php',
+	'admin/sections/overview/clarity.php',
+	'admin/sections/overview/content-gaps.php',
+	'admin/sections/overview/discover-and-news.php',
+	'admin/sections/overview/index-status.php',
+	'admin/sections/overview/jobs.php',
+	'admin/sections/overview/movers.php',
+	'admin/sections/overview/not-found.php',
+	'admin/sections/overview/priorities.php',
+	'admin/sections/overview/quick-wins.php',
+	'admin/sections/overview/recommendations.php',
+	'admin/sections/overview/referrers.php',
+	'admin/sections/overview/request-indexing.php',
+	'admin/sections/overview/rising-week.php',
+	'admin/sections/overview/setup.php',
+	'admin/sections/overview/site-notes.php',
+	'admin/sections/overview/site-search.php',
 	'includes/cli/cli.php',
 ) as $insightweb_si_file ) {
 	require_once INSIGHTWEB_DIR . $insightweb_si_file;
@@ -92,22 +119,28 @@ foreach ( array(
 	'includes/integrations/clarity.php',
 	'includes/integrations/bing.php',
 	'includes/core/sources.php',
-	'admin/pages/pages-page.php',
-	'admin/pages/checklist-page.php',
+	'admin/pages/pages.php',
+	'admin/pages/checklist.php',
 	'includes/imports/imports.php',
 	'includes/imports/ai-imports.php',
 	'includes/cron/snapshot.php',
 	'includes/integrations/rank-math.php',
 	'includes/db/links.php',
 	'includes/integrations/crawl-check.php',
-	'admin/pages/server-checks-page.php',
+	'admin/sections/server/crawler-access.php',
+	'admin/pages/server.php',
 	'public/visitors.php',
 	'includes/core/selfcheck.php',
-	'admin/dashboard/widget.php',
+	'admin/widgets/dashboard.php',
 	'includes/integrations/referrer-icons.php',
 	'includes/integrations/search-console-types.php',
 	'includes/integrations/bing-crawl.php',
+	'admin/sections/server/bing-crawl.php',
 	'includes/integrations/alerts.php',
+	'includes/integrations/trends.php',
+	'includes/integrations/brightdata.php',
+	'includes/integrations/glimpse.php',
+	'includes/integrations/serp-drivers.php',
 	'includes/cron/report-email.php',
 	'includes/imports/tool-imports.php',
 	'includes/imports/openseo-positions.php',
@@ -136,6 +169,6 @@ require_once INSIGHTWEB_DIR . 'includes/rest/routes.php';
 require_once INSIGHTWEB_DIR . 'admin/help-tab.php';
 require_once INSIGHTWEB_DIR . 'includes/core/cache.php'; // the Request indexing list, kept between views
 require_once INSIGHTWEB_DIR . 'includes/core/tabs.php'; // the order of the tabs
-require_once INSIGHTWEB_DIR . 'admin/pages/skills-page.php'; // the Skills tab: what InsightWeb does, when, why and what leaves the site (filter insightweb_skills)
+require_once INSIGHTWEB_DIR . 'admin/pages/skills.php'; // the Skills tab: what InsightWeb does, when, why and what leaves the site (filter insightweb_skills)
 require_once INSIGHTWEB_DIR . 'includes/functions/recommendations.php'; // the Recommendations box (rules from score.php; Explain with AI only when an AI connection is set up)
-require_once INSIGHTWEB_DIR . 'admin/dashboard/overview.php'; // the Overview top section
+require_once INSIGHTWEB_DIR . 'admin/sections/overview/top.php'; // the Overview top section

@@ -168,7 +168,7 @@ function rankweb_head_image(): array {
 	}
 	$id = is_singular() ? (int) get_post_thumbnail_id( get_queried_object_id() ) : 0;
 	if ( $id && function_exists( 'rankweb_seo_share_square' ) ) {
-		$sq = rankweb_seo_share_square( $id ); // the 1080 square share copy, when one can be made (helpers.php)
+		$sq = rankweb_seo_share_square( $id ); // the 1080 square share copy, when one can be made (shared-rules.php)
 		if ( ! empty( $sq[0] ) && ! empty( $sq[1] ) ) {
 			return array( 'url' => (string) $sq[0], 'width' => (int) $sq[1], 'height' => (int) $sq[2], 'alt' => trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) );
 		}

@@ -1,6 +1,6 @@
 <?php
 /**
- * DirectoryWeb screens' pure parts (admin/views/screen-model.php), without WordPress. Run by the Deploy check.
+ * DirectoryWeb screens' pure parts (includes/rest/routes-model.php), without WordPress. Run by the Deploy check.
  *
  * Usage: php plugins/directoryweb/tests/directoryweb-tests.php
  *
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // phpcs:disable WordPress.Security.EscapeOutput -- a command-line test runner.
 
 
-require dirname( __DIR__ ) . '/admin/views/screen-model.php';
+require dirname( __DIR__ ) . '/includes/rest/routes-model.php';
 
 $fails = 0;
 $count = 0;
@@ -169,10 +169,10 @@ check( false === strpos( $rest, '/decide' ) && false === strpos( $rest, '/undo' 
 check( false === strpos( $rest, 'directoryweb_claim_ff_decide' ) && false === strpos( $rest, 'directoryweb_claim_apply_field' ) && false === strpos( $rest, 'directoryweb_enrich_undo(' ), 'no claim or listing write' );
 check( 2 === preg_match_all( "/'methods'\s*=>\s*'POST'/", $rest ), 'POST only for dashboard/count and settings/claim-form' );
 
-// Native claims (claim-native.php) share the screen: their own id space, and every state has a label.
+// Native claims (includes/claims/built-in-form.php) share the screen: their own id space, and every state has a label.
 check( false !== strpos( $rest, "'withdrawn' => __( 'Withdrawn'" ) && false !== strpos( $rest, "'revoked'  => __( 'Revoked'" ) && false !== strpos( $rest, "'pending'  => __( 'Waiting'" ), 'native-only states have labels; existing labels unchanged' );
 check( false !== strpos( $rest, "'/claims/(?P<id>(?:dw-)?\\d+)'" ), 'claim detail route accepts dw-<id> and a plain entry id' );
-$dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/cron/dashboard-counts.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
+$dash = (string) file_get_contents( dirname( __DIR__ ) . '/includes/dashboard-counts.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 check( false !== strpos( $dash, "'_dw_claim_'" ), 'claim list cache is dropped when a native claim changes' );
 check( false !== strpos( $dash, "'id'      => 'dw-' ." ), 'native claim rows use the dw- id space, so they never collide with form entry ids' );
 check( false !== strpos( $dash, 'directoryweb_claim_native_state( $native )' ), 'native claim rows map an older stored state on read' );
@@ -217,7 +217,7 @@ check( false !== strpos( $lst, "current_user_can( 'edit_post', \$id )" ), 'Listi
 // Claims: DirectoryWeb's capability on every check (owner, 13 Nov 2026); the new screen's routes only read.
 $inc = dirname( __DIR__ ) . '/';
 $cl  = '';
-foreach ( array( 'includes/claims/claims.php', 'includes/claims/review.php', 'admin/pages/claims.php', 'includes/rest/routes.php', 'admin/menu.php', 'admin/pages/main-page.php' ) as $f ) {
+foreach ( array( 'includes/claims/claims.php', 'includes/claims/review.php', 'admin/pages/claims.php', 'includes/rest/routes.php', 'admin/menu.php', 'admin/screen.php', 'admin/pages/dashboard.php', 'admin/pages/settings.php', 'admin/pages/skills.php' ) as $f ) {
 	$cl .= (string) file_get_contents( $inc . $f ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a local file read by the test
 }
 check( false === strpos( $cl, "'edit_directoryweb_volunteers'" ), 'Claims: no check on edit_directoryweb_volunteers' );
@@ -260,7 +260,7 @@ if ( ! function_exists( 'get_option' ) ) {
 if ( ! function_exists( 'add_action' ) ) {
 	function add_action() {}
 }
-require_once $inc . 'admin/pages/skills-page.php';
+require_once $inc . 'admin/pages/skills.php';
 $sk     = directoryweb_skills();
 $sk_ids = array_column( $sk, 'id' );
 $sk_ok  = true;
