@@ -118,3 +118,14 @@ Built with `tools/build/build-dist.py --track commercial` at `16c6c05`, unpacked
 | test.wugweb.com | RankWeb | 2.7.0 | 2.6.0 | active; Dashboard shows the new rows: Canonical address OK (all 7 other addresses reach the right one), Crawlers in robots.txt OK, InsightWeb crawler check not run yet, IndexNow off; 23 of 23 modules on |
 
 Checked: the host check run once from the server with `wp eval`; both screens opened in the owner's signed-in Chrome. Not checked: the service account (no key saved), the AI imports with real files, IndexNow on, settings saves. No other site was touched.
+
+### 30 Nov 2026: RankWeb and SourceWeb Skills tab on test.wugweb.com, over SSH
+
+Built with `tools/build/build-dist.py --track commercial` at `c63ae44`, copied the same way into `wp-content/plugins/{rankweb,sourceweb}`. Backups first: `~/aw-backups/20261130-133629-testwugweb-{rankweb,sourceweb}.tgz`. A checksum dry run after the copy shows 0 differences for both. Versions unchanged.
+
+| Site | Plugin | Version | Result |
+| --- | --- | --- | --- |
+| test.wugweb.com | RankWeb | 2.7.0 | active; Skills tab (`admin.php?page=rankweb-skills`) renders 47 entries, none marked switched off; SKILL.md builds (39 KB, front matter `name: rankweb`) |
+| test.wugweb.com | SourceWeb | 0.8.0 | active; Skills tab (`admin.php?page=sourceweb-sourcing&tab=skills`) renders 41 entries; SKILL.md builds (32 KB, front matter `name: sourceweb`) |
+
+Checked: with `wp eval` as an administrator on the server (entry counts, the rendered cards, the Markdown). Not checked: the screens in a browser, the download button's response in a browser, the tab bar at 1200px with SourceWeb's extra tab. No other site was touched.
