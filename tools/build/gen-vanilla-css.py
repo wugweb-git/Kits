@@ -49,6 +49,7 @@ PATHS = {
         "js": "assets/shared/ui.js",
     },
     "mailweb": {"icons": "includes/core/icons.php"},
+    "planweb": {"icons": "includes/core/icons.php"},
 }
 
 

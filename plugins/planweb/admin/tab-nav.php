@@ -9,7 +9,7 @@
  *   admin.php?page=planweb&tab=settings  Settings   manage_options
  *
  * A month (m), an edit form (edit) or a notice after a save (done, error) shows the Calendar (admin.php). The four
- * screens are drawn by WordPress (screens.php). The planweb/v1 routes (includes/rest/rest.php) stay for API clients.
+ * tabs are drawn by WordPress (admin/pages/{tab}.php, through admin/screen.php). The planweb/v1 routes (includes/rest/rest.php) stay for API clients.
  *
  * @package planweb
  */

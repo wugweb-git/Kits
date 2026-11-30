@@ -1,7 +1,7 @@
 <?php
 /**
  * PlanWeb tests that need no WordPress (owner rule: no local WordPress or MySQL): the field checks (date, time, link,
- * no personal data) and the Dates import mapping and its one-for-one comparison (includes/models/model.php). Run by the
+ * no personal data) and the Dates import mapping and its one-for-one comparison (includes/models/entries-model.php). Run by the
  * Deploy check; the import itself is run against a real WordPress there too (tools/ci/smoke.sh).
  *
  * Usage: php plugins/planweb/tests/run.php
@@ -39,9 +39,9 @@ if ( ! function_exists( 'planweb_tests_code_files' ) ) {
 if ( ! function_exists( 'wp_strip_all_tags' ) ) {
 	function wp_strip_all_tags( $t ) { return trim( strip_tags( (string) $t ) ); }
 }
-require dirname( __DIR__ ) . '/includes/models/model.php';
+require dirname( __DIR__ ) . '/includes/models/entries-model.php';
 require dirname( __DIR__ ) . '/includes/models/feed-model.php';
-require_once dirname( __DIR__ ) . '/includes/models/ui-model.php';
+require_once dirname( __DIR__ ) . '/includes/models/counts-model.php';
 require_once dirname( __DIR__ ) . '/includes/models/jobs-model.php'; // its functions run after the translation stand-ins below
 
 $fails = 0;
@@ -174,9 +174,9 @@ $entries['other'] = array(
 $cmp              = planweb_compare( $mapped['rows'], $entries );
 check( 1 === $cmp['differs'] && 1 === $cmp['missing'] && 1 === $cmp['extra'] && 2 === $cmp['same'], 'differs, missing and extra counted' );
 
-// The new screens (includes/models/ui-model.php): the counts, the tiles, the list's arguments, the switch. WordPress's
+// The new screens (includes/models/counts-model.php): the counts, the tiles, the list's arguments, the switch. WordPress's
 // translation and number functions are stood in for.
-require_once dirname( __DIR__ ) . '/includes/models/ui-model.php';
+require_once dirname( __DIR__ ) . '/includes/models/counts-model.php';
 if ( ! function_exists( '__' ) ) {
 	/**
 	 * Stand-in.
@@ -638,7 +638,7 @@ check( 'invalid' === planweb_reschedule_check( '2026-11-20', '25 Nov 2026' ), 'r
 check( '2026-11-23' === planweb_week_start( '2026-11-26' ) && '2026-11-23' === planweb_week_start( '2026-11-23' ) && '2026-11-23' === planweb_week_start( '2026-11-29' ), 'week start: Monday of the week, Sunday belongs to the week before' );
 check( '2026-12-28' === planweb_week_start( '2027-01-01' ), 'week start: across a year end' );
 
-require_once dirname( __DIR__ ) . '/admin/views/calendar-views.php';
+require_once dirname( __DIR__ ) . '/admin/sections/calendar/views.php';
 $cal_entries = array(
 	array( 'id' => 10, 'date' => '2026-11-05', 'end_date' => '2026-11-10', 'title' => 'Launch', 'author' => 'editor1', 'category' => 'news', 'campaign_tag' => 'winter', 'status' => 'approved' ),
 	array( 'id' => 11, 'date' => '2026-11-12', 'title' => 'Follow-up', 'author' => 'editor2', 'category' => 'social', 'campaign_tag' => 'spring', 'status' => 'draft' ),
@@ -801,11 +801,11 @@ if ( ! function_exists( 'add_filter' ) ) {
 	/** Stand-in. */
 	function add_filter() {}
 }
-require_once dirname( __DIR__ ) . '/includes/planweb-icons.php';
-require_once dirname( __DIR__ ) . '/admin/views/components.php';
-require_once dirname( __DIR__ ) . '/admin/dashboard/widget-cards.php';
+require_once dirname( __DIR__ ) . '/includes/core/icons.php';
+require_once dirname( __DIR__ ) . '/admin/components.php';
+require_once dirname( __DIR__ ) . '/admin/widgets/next-cards.php';
 
-// Dashboard KPI cards (admin/dashboard/widget-cards.php): standalone, from the stored counts.
+// Dashboard KPI cards (admin/widgets/next-cards.php): standalone, from the stored counts.
 $kc = planweb_count_entries( $es, $today );
 $kp = planweb_dash_kpis( $kc, true, fn( $a ) => 'u?' . http_build_query( $a ) );
 $kv = fn( $cards ) => array_column( $cards, 'label' );
@@ -832,9 +832,9 @@ check( array() === planweb_dash_kpis( $cz + array( 'site' => array( 'ahead' => a
 $kh = planweb_dash_cards( $ks );
 check( 2 === substr_count( $kh, '<div class="planweb-kpi"' ) && ! str_contains( $kh, 'class="aw' ) && str_contains( $kh, 'planweb-status--warning' ) && str_contains( $kh, 'Needs attention' ), 'kpi: shared card markup and class names; a warning has words and an icon' );
 check( 1 === substr_count( $kh, '<a ' ) && str_contains( $kh, 'class="planweb-btn planweb-btn--sm"' ), 'kpi: the figures hold no link; the one button is a shared button' );
-check( ! preg_match( '/\b(?:kits|aw)_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget-cards.php' ) ), 'kpi: no call into another plugin' );
+check( ! preg_match( '/\b(?:kits|aw)_[a-z_]+\s*\(/', (string) file_get_contents( dirname( __DIR__ ) . '/admin/widgets/next-cards.php' ) ), 'kpi: no call into another plugin' );
 // The box: zero cards and nothing next means one line and one button.
-$dash = (string) file_get_contents( dirname( __DIR__ ) . '/admin/dashboard/widget.php' );
+$dash = (string) file_get_contents( dirname( __DIR__ ) . '/admin/widgets/next.php' );
 check( str_contains( $dash, 'Nothing is planned yet.' ) && str_contains( $dash, 'Add an entry' ) && ! str_contains( $dash, 'Nothing in the next 7 days.' ), 'box: nothing planned shows one line and an Add button, no "nothing in the next 7 days" filler' );
 $kc2 = planweb_dash_cards( array( array( 'label' => 'x', 'value' => '12', 'href' => 'https://example.test/' ) ) );
 check( ! str_contains( $kc2, '<a ' ) && str_contains( $kc2, '>12</strong>' ), 'kpi: a number is text, never a link' );
@@ -881,7 +881,7 @@ if ( ! function_exists( 'get_option' ) ) {
 		return $fallback;
 	}
 }
-require_once dirname( __DIR__ ) . '/admin/pages/skills-page.php';
+require_once dirname( __DIR__ ) . '/admin/pages/skills.php';
 $sk     = planweb_skills();
 $sk_ids = array_column( $sk, 'id' );
 $sk_ok  = true;
@@ -894,7 +894,7 @@ foreach ( $sk as $e ) {
 check( count( $sk ) >= 12 && count( $sk ) <= 25 && count( $sk_ids ) === count( array_unique( $sk_ids ) ), 'skills: 12 to 25 entries, every one with a unique id' );
 check( $sk_ok, 'skills: every entry says what, why, when, reads, stores, leaves the site and the code file, in a known group' );
 check( 0 === preg_match( '/animal\s*writes|wugweb\.com/i', (string) json_encode( $sk ) ), 'skills: the list names no tenant or site' );
-check( 0 === preg_match( '/calendar-views/', (string) json_encode( $sk ) ), 'skills: the unloaded calendar-views file is not described' );
+check( 0 === preg_match( '#sections/calendar/views#', (string) json_encode( $sk ) ), 'skills: the unloaded calendar views file is not described' );
 $sk_missing = array();
 foreach ( $sk as $e ) {
 	foreach ( explode( ',', $e['code'] ) as $c ) {

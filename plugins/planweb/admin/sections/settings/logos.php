@@ -2,7 +2,7 @@
 /**
  * Logos for the channels (Site, X, LinkedIn ...), chosen from the Media Library.
  *
- * Order of resolution (the planweb_brand_icon filter in admin/views/components.php): (1) a logo the owner chose here (option
+ * Order of resolution (the planweb_brand_icon filter in admin/components.php): (1) a logo the owner chose here (option
  * planweb_brand_logos: channel slug => attachment id), (2) the monogram. Nothing is fetched from any service.
  *
  * @package planweb
@@ -142,7 +142,7 @@ add_action(
 );
 
 /** Settings: the Channel logos section. */
-function planweb_logos_section(): void {
+function planweb_section_settings_logos(): void {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}

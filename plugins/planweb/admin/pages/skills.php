@@ -6,7 +6,7 @@
  * the file), so they are the place to correct when behaviour changes. Add, change or remove entries with the filter
  * planweb_skills.
  *
- * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ * "Add a skill" keeps the owner's own entries (admin/sections/skills/own.php); they are listed and downloaded with the rest.
  *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what PlanWeb does
  * on this site. Jobs and features switched off on this site are marked in both.
@@ -42,8 +42,8 @@ function planweb_skills_groups(): array {
 	);
 }
 
-require_once __DIR__ . '/skills-entries.php'; // planweb_skills_builtin()
-require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+require_once dirname( __DIR__ ) . '/sections/skills/entries.php'; // planweb_skills_builtin() and the list
+require_once dirname( __DIR__ ) . '/sections/skills/own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter planweb_skills adds, changes or removes entries. */
 function planweb_skills(): array {
@@ -154,41 +154,7 @@ add_action(
 	}
 );
 
-/** The tab's content. */
-function planweb_skills_render(): void {
-	$skills = planweb_skills();
-	planweb_skills_notice();
-	echo '<p class="planweb-help">' . esc_html__( 'Everything PlanWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'planweb' ) . '</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-	wp_nonce_field( 'planweb_skills_md' );
-	echo '<input type="hidden" name="action" value="planweb_skills_md">';
-	echo '<p class="planweb-actions">' . planweb_btn( __( 'Download as a skill (SKILL.md)', 'planweb' ), 'download', array( 'type' => 'submit' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	echo '</form>';
-	planweb_skills_add_form();
-	foreach ( planweb_skills_groups() as $slug => $title ) {
-		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
-		if ( ! $in ) {
-			continue;
-		}
-		echo planweb_h( 2, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-		foreach ( $in as $s ) {
-			echo '<section class="planweb-card planweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] );
-			if ( planweb_skill_off( $s ) ) {
-				echo ' ' . planweb_pill( 'info', __( 'Switched off', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-			}
-			if ( planweb_skill_is_own( $s ) ) {
-				echo ' ' . planweb_pill( 'neutral', __( 'Added by you', 'planweb' ), 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-			}
-			echo '</h3><dl class="planweb-skill__facts">';
-			foreach ( planweb_skill_labels() as $key => $label ) {
-				if ( '' !== $s[ $key ] ) {
-					echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $s[ $key ] ) . '</dd>';
-				}
-			}
-			if ( '' !== $s['code'] ) {
-				echo '<dt>' . esc_html__( 'Code', 'planweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
-			}
-			echo '</dl>' . planweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		}
-	}
+/** PlanWeb → Skills: what PlanWeb does, and the same list as a SKILL.md file. Inside the frame (admin/screen.php). */
+function planweb_page_skills(): void {
+	planweb_section_skills_entries();
 }

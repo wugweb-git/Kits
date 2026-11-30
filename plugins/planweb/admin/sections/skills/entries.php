@@ -1,6 +1,6 @@
 <?php
 /**
- * The Skills tab's built-in entries (admin/pages/skills-page.php), written by hand from the code. Correct them here when
+ * The Skills tab's built-in entries (admin/pages/skills.php), written by hand from the code. Correct them here when
  * behaviour changes.
  *
  * @package planweb
@@ -48,7 +48,7 @@ function planweb_skills_builtin(): array {
 			'reads'  => __( 'The calendar entries for the dates shown.', 'planweb' ),
 			'writes' => __( 'Nothing while looking. A saved entry; a refused one is kept for five minutes for that user only.', 'planweb' ),
 			'sends'  => __( 'Nothing.', 'planweb' ),
-			'code'   => 'admin/menu.php',
+			'code'   => 'admin/pages/calendar.php',
 		),
 		array(
 			'id'     => 'entries_screens',
@@ -60,7 +60,7 @@ function planweb_skills_builtin(): array {
 			'reads'  => __( 'The calendar entries in the range, and the stored counts for the header.', 'planweb' ),
 			'writes' => __( 'Nothing.', 'planweb' ),
 			'sends'  => __( 'Nothing.', 'planweb' ),
-			'code'   => 'admin/pages/screens.php',
+			'code'   => 'admin/pages/dashboard.php, admin/pages/entries.php',
 		),
 		array(
 			'id'     => 'channel_logos',
@@ -72,7 +72,7 @@ function planweb_skills_builtin(): array {
 			'reads'  => __( 'The Media Library.', 'planweb' ),
 			'writes' => __( 'Which image belongs to which channel.', 'planweb' ),
 			'sends'  => __( 'Nothing. No logo is fetched from any service.', 'planweb' ),
-			'code'   => 'admin/settings-ui/logos.php',
+			'code'   => 'admin/sections/settings/logos.php',
 		),
 
 		// ---------- jobs ----------
@@ -160,7 +160,7 @@ function planweb_skills_builtin(): array {
 			'reads'  => __( 'The stored counts, the next 7 days of entries and the site schedule.', 'planweb' ),
 			'writes' => __( 'Nothing, apart from asking for a count when it is missing.', 'planweb' ),
 			'sends'  => __( 'Nothing.', 'planweb' ),
-			'code'   => 'admin/dashboard/widget.php',
+			'code'   => 'admin/widgets/next.php',
 		),
 
 		// ---------- share ----------
@@ -277,4 +277,43 @@ function planweb_skills_builtin(): array {
 			'code'   => 'includes/plugin-info.php, admin/help-tab.php, includes/more-from-kits.php',
 		),
 	);
+}
+
+/** The tab's content. */
+function planweb_section_skills_entries(): void {
+	$skills = planweb_skills();
+	planweb_skills_notice();
+	echo '<p class="planweb-help">' . esc_html__( 'Everything PlanWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'planweb' ) . '</p>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+	wp_nonce_field( 'planweb_skills_md' );
+	echo '<input type="hidden" name="action" value="planweb_skills_md">';
+	echo '<p class="planweb-actions">' . planweb_btn( __( 'Download as a skill (SKILL.md)', 'planweb' ), 'download', array( 'type' => 'submit' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form>';
+	planweb_section_skills_own();
+	foreach ( planweb_skills_groups() as $slug => $title ) {
+		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
+		if ( ! $in ) {
+			continue;
+		}
+		echo planweb_h( 2, $title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		foreach ( $in as $s ) {
+			echo '<section class="planweb-card planweb-skill" id="skill-' . esc_attr( $s['id'] ) . '"><h3>' . esc_html( $s['name'] );
+			if ( planweb_skill_off( $s ) ) {
+				echo ' ' . planweb_pill( 'info', __( 'Switched off', 'planweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+			if ( planweb_skill_is_own( $s ) ) {
+				echo ' ' . planweb_pill( 'neutral', __( 'Added by you', 'planweb' ), 'pencil' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+			echo '</h3><dl class="planweb-skill__facts">';
+			foreach ( planweb_skill_labels() as $key => $label ) {
+				if ( '' !== $s[ $key ] ) {
+					echo '<dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( $s[ $key ] ) . '</dd>';
+				}
+			}
+			if ( '' !== $s['code'] ) {
+				echo '<dt>' . esc_html__( 'Code', 'planweb' ) . '</dt><dd><code>' . esc_html( $s['code'] ) . '</code></dd>';
+			}
+			echo '</dl>' . planweb_skill_own_tools( $s ) . '</section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+	}
 }

@@ -2,7 +2,7 @@
 /**
  * PlanWeb's scheduled jobs: the rules that need no WordPress. Which entries are overdue, which repeat and on what date,
  * who gets a reminder and what the emails say, how a setting is cleaned, and when a job runs next. includes/modules/jobs/jobs.php
- * wires these to WP-Cron and wp_mail(); tests/run.php covers this file (it needs model.php and ui-model.php loaded).
+ * wires these to WP-Cron and wp_mail(); tests/run.php covers this file (it needs entries-model.php and counts-model.php loaded).
  *
  * Every job and every email is off until the owner switches it on in PlanWeb Settings. Email goes only to site users,
  * through the site's own wp_mail(); nothing is posted to any social network.
