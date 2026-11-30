@@ -4,7 +4,7 @@
  *
  * - News: permanent, listed and indexed at any age (owner's decision: old news stays in search).
  * - Opportunities past their deadline: closed — left out of the opportunities list; noindex and out of the sitemap
- *   (aw-seo-extras).
+ *   (RankWeb).
  * - Library, guides, resources, campaigns, directory: permanent, unchanged.
  *
  * @package kits-core

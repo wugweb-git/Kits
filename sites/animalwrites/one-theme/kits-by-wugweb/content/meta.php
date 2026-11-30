@@ -44,7 +44,7 @@ function aw_meta_schema() {
 		'aw_paid_listing'    => array( 'boolean', array( 'aw_opportunity' ), 'Paid listing' ), // older key, no field: the Opportunity's Sponsored field (aw_sponsored, registered above for every type) replaces it
 		'aw_employment_type' => array( 'string', array( 'aw_opportunity' ), 'Employment type as the source states it: FULL_TIME, PART_TIME, CONTRACTOR, TEMPORARY, PER_DIEM, INTERN, VOLUNTEER or OTHER (empty when not stated)' ),
 
-		// Campaigns (read by the Event schema in aw-seo-extras).
+		// Campaigns (read by the Event schema in RankWeb).
 		'aw_event_date'      => array( 'string', array( 'aw_campaign', 'aw_opportunity' ), 'Event date (Y-m-d)' ),
 		'aw_event_schedule'  => array( 'string', array( 'aw_opportunity' ), 'Repeats, as the source states it: "second Saturday monthly 14:00-16:00" (read by the Event schema)' ),
 		'aw_event_place'     => array( 'string', array( 'aw_campaign' ), 'Event place' ),

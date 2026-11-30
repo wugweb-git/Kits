@@ -1210,7 +1210,7 @@ function aw_camp_x_hashtags( $raw ) {
 
 // One share payload per page (owner, 13 Nov 2026; kits_share_payload): every share carries #AnimalWrites first (brand
 // hashtag first, 4 Nov); a campaign adds its own share line, its hashtags (CamelCase, as stored) and hands out its short
-// link. The page shares itself; its picture is the link preview's square (aw-seo-extras opengraph.php).
+// link. The page shares itself; its picture is the link preview's square (RankWeb includes/modules/titles-meta/opengraph.php).
 add_filter(
 	'kits_share_args',
 	function ( $args, $url = '' ) {
@@ -1581,7 +1581,7 @@ add_filter(
 /**
  * Share meta, every campaign (owner, 13 Nov 2026: one size for every share picture): the link preview uses the
  * campaign's share picture (aw_campaign_share_image, 1080x1080), else its featured (hero) picture, whatever Rank Math's
- * Social tab holds; aw-seo-extras turns it into the 1080x1080 share square (opengraph.php), so og:image and
+ * Social tab holds; RankWeb turns it into the 1080x1080 share square (includes/modules/titles-meta/opengraph.php), so og:image and
  * twitter:image are one square picture on every campaign. og:title and og:description stay Rank Math's, per campaign.
  * Front end only (not the admin or the REST API), so the editor still shows and saves what is stored.
  *

@@ -150,7 +150,7 @@ add_shortcode(
 );
 
 // /report/ and /thank-you/ are not indexed and not in the sitemap (Rank Math's robots field, set when they are made);
-// /claim/?listing=ID is one indexed page per listing (aw-seo-extras). Never cached when they
+// /claim/?listing=ID is one indexed page per listing (RankWeb). Never cached when they
 // carry a person's message or errors; no ads.
 add_action(
 	'template_redirect',

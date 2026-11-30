@@ -1,5 +1,5 @@
 {
-	"about": "Every edit-screen box, the keys it stores and where each key is used. Read by aw_edit_screen_map() in includes/edit-screens.php. Short paths: core/ = plugins/animal-writes-core/includes/, seo/ = plugins/aw-seo-extras/includes/, src/ = plugins/aw-sourcing/includes/, kits/ = plugins/kits-core/includes/, acf-json/ = plugins/animal-writes-core/acf-json/. Line numbers are as of 1 Nov 2026. See docs/edit-screens.md.",
+	"about": "Every edit-screen box, the keys it stores and where each key is used. Read by aw_edit_screen_map() in includes/edit-screens.php. Short paths: core/ = plugins/animal-writes-core/includes/, seo/ = plugins/rankweb/includes/, src/ = plugins/aw-sourcing/includes/, kits/ = plugins/kits-core/includes/, acf-json/ = plugins/animal-writes-core/acf-json/. Line numbers are as of 1 Nov 2026. See docs/edit-screens.md.",
 	"kinds": [
 		"display",
 		"schema",
@@ -7337,12 +7337,12 @@
 				{
 					"kind": "admin",
 					"where": "Media list column",
-					"file": "aw-seo-extras/includes/media-columns.php:214"
+					"file": "rankweb/includes/modules/media/media-columns.php"
 				},
 				{
 					"kind": "admin",
 					"where": "filled on upload",
-					"file": "aw-seo-extras/includes/media-autofill.php:174"
+					"file": "rankweb/includes/modules/media/media-autofill.php"
 				}
 			],
 			"notes": [
@@ -7363,12 +7363,12 @@
 				{
 					"kind": "admin",
 					"where": "Media list column",
-					"file": "aw-seo-extras/includes/media-columns.php"
+					"file": "rankweb/includes/modules/media/media-columns.php"
 				},
 				{
 					"kind": "admin",
 					"where": "filled on upload",
-					"file": "aw-seo-extras/includes/media-autofill.php"
+					"file": "rankweb/includes/modules/media/media-autofill.php"
 				}
 			]
 		},
