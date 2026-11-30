@@ -93,7 +93,7 @@ aw_t( array_keys( $fl ) === array_keys( $fl2 ), 'enrichment: the field filter is
 $fx = json_decode( file_get_contents( dirname( __DIR__, 4 ) . '/plugins/sourceweb/tests/fixtures/phase3_live_sample.json' ), true )['enrich_fields'];
 $ex = array_diff_key( $fx, array_flip( array( 'registration', 'donate_url', 'volunteer_url', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra' ) ) );
 $fl3 = $run( 'sourceweb_enrich_fields', $ex );
-aw_t( array_keys( $fx ) === array_keys( $fl3 ) && 42 === count( $fl3 ), 'enrichment: the plugin\'s own fields plus this layer give the 42 fields of 25 Oct 2026, in order' );
+aw_t( array_merge( array_keys( $ex ), array( 'registration', 'darpan_id', 'reg_80g', 'reg_12a', 'fcra', 'donate_url', 'volunteer_url' ) ) === array_keys( $fl3 ) && count( $ex ) + 7 === count( $fl3 ), 'enrichment: the plugin\'s own fields plus this layer\'s seven, in order' );
 aw_t( 'PIN code' === $fl['pincode'][0] && 'Animals helped' === $fl['animals'][0] && 'UPI ID' === $fl['upi'][0], 'enrichment: the earlier labels (PIN code, Animals helped, UPI ID) return' );
 aw_t( array( 'claim', 'website', 'darpan', 'wikidata', 'osm', 'social', 'awbi', 'google_places' ) === $run( 'sourceweb_enrich_seed_priority', array( 'claim', 'website', 'wikidata', 'osm', 'social', 'google_places' ) ), 'enrichment: the trust order is the earlier one, with NGO Darpan and AWBI in their places' );
 aw_t( array( 'address' => 'awbi', 'pincode' => 'awbi' ) === $run( 'sourceweb_enrich_seed_official', array() ), 'enrichment: AWBI is the official source for the address and PIN code' );

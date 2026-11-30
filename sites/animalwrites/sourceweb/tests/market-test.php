@@ -245,7 +245,7 @@ foreach ( array(
 }
 aw_t( 'Daily 05:47 IST' === sourceweb_workers_schedule( array( 'file' => 'x.yml', 'crons' => array( '17 0 * * *' ), 'interval_min' => 1440 ) ), 'schedule: 00:17 UTC is 05:47 IST' );
 
-foreach ( array( '2026-01-15', '2026-10-05', '2026-12-31', '2024-02-29', 'garbage', '' ) as $d ) {
+foreach ( array( '2026-01-15', '2026-10-05', '2026-12-31', '2024-02-29', 'garbage' ) as $d ) { // no empty date: "today" depends on the hour the test runs
 	$old = strtotime( $d . ' 12:00:00 Asia/Kolkata' );
 	aw_t( (int) $old === sourceweb_market_noon( $d ), 'noon on the source date identical for ' . json_encode( $d ) );
 }
@@ -268,9 +268,10 @@ foreach ( array(
 foreach ( array( 'India dogs and the Indian court', 'The NGT order on stray dogs in Delhi', 'Animals of India' ) as $t ) {
 	aw_t( $old_title_words( $t ) === sourceweb_title_words( $t ), 'title words identical for ' . json_encode( $t ) );
 }
-foreach ( array( 'Near Post Office, Taluka Dist. Pune, Pincode 411001, India', 'Plot 5, Opp. Behind the House, Maharashtra State PIN 400 001', 'Tal Karjat taluk' ) as $a ) {
-	aw_t( $old_tokens( $a ) === sourceweb_ar_tokens( $a ), 'address tokens identical for ' . json_encode( $a ) );
-}
+aw_t( $old_tokens( 'Tal Karjat taluk' ) === sourceweb_ar_tokens( 'Tal Karjat taluk' ), 'address tokens identical for "Tal Karjat taluk"' );
+// Since the neutral SourceWeb the plugin keeps post, dist, opp, state and the PIN digits; this layer drops only its own words.
+aw_t( array( 'post', 'office', 'dist', 'pune', '411001' ) === sourceweb_ar_tokens( 'Near Post Office, Taluka Dist. Pune, Pincode 411001, India' ), 'address tokens: the layer drops taluka, pincode and India' );
+aw_t( array( '5', 'opp', 'maharashtra', 'state', '400', '001' ) === sourceweb_ar_tokens( 'Plot 5, Opp. Behind the House, Maharashtra State PIN 400 001' ), 'address tokens: the layer drops PIN' );
 $old_mail = array( 'gmail.com', 'yahoo.com', 'yahoo.co.in', 'yahoo.in', 'hotmail.com', 'outlook.com', 'rediffmail.com', 'live.com', 'icloud.com' );
 $new_mail = array_merge( SOURCEWEB_AR_MAIL_DOMAINS, sourceweb_site_words( 'sourceweb_mail_domains' ) );
 sort( $old_mail );
