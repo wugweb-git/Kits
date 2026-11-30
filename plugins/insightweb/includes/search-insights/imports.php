@@ -195,14 +195,18 @@ function insightweb_si_csv_delim( string $text ): string {
  * @return string CSV text, or the text itself when it is not a list.
  */
 function insightweb_si_import_json_as_csv( string $text ): string {
+	// array_is_list() needs PHP 8.1; the plugin runs on 8.0, so the check is written out here.
+	$is_list = static function ( array $a ): bool {
+		return array() === $a || array_keys( $a ) === range( 0, count( $a ) - 1 );
+	};
 	$data = json_decode( $text, true );
 	if ( ! is_array( $data ) ) {
 		return $text;
 	}
-	if ( ! array_is_list( $data ) && 1 === count( $data ) && is_array( reset( $data ) ) ) {
+	if ( ! $is_list( $data ) && 1 === count( $data ) && is_array( reset( $data ) ) ) {
 		$data = reset( $data );
 	}
-	if ( ! array_is_list( $data ) || ! $data ) {
+	if ( ! $is_list( $data ) || ! $data ) {
 		return $text;
 	}
 	$head = array();
