@@ -368,10 +368,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$o  = insightweb_si_table( 'obs' );
 			$in = implode( ',', array_map( 'intval', $page_ids ) );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
-			$vols = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, src, value, txt FROM %i WHERE src = 'kp' AND metric = 'volume' AND kw_id IN ({$in}) ORDER BY d", $o ) );
+			$vols = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, src, value, txt FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' AND kw_id IN ({$in}) ORDER BY d", $o ) );
 			$by   = array();
 			foreach ( $vols as $v ) {
-				$by[ (int) $v->kw_id ] = $v; // Ordered by date: the latest wins.
+				$by[ (int) $v->kw_id ][ $v->src ] = $v; // Ordered by date: the latest of each source wins.
 			}
 			// Bing: our impressions by search (bing.php, Bing's weeks and older months) and Bing's own weekly search
 			// volume for the top keywords (bing-crawl.php, the last 12 weeks), kept apart from Search Console's figures.
@@ -651,8 +651,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			case 'volume':
 				$v     = $item->volume ?? null;
 				$lines = array();
-				if ( $v ) {
-					$lines[] = esc_html( ( '' !== $v->txt ? $v->txt : number_format_i18n( (float) $v->value ) ) . ' (KP)' );
+				foreach ( array( 'kp' => 'KP', 'glimpse' => 'Glimpse' ) as $src => $name ) {
+					if ( isset( $v[ $src ] ) ) {
+						$lines[] = esc_html( ( '' !== $v[ $src ]->txt ? $v[ $src ]->txt : number_format_i18n( (float) $v[ $src ]->value ) ) . ' (' . $name . ')' );
+					}
 				}
 				if ( isset( $item->bing_vol ) ) {
 					/* translators: %s: searches a week. */

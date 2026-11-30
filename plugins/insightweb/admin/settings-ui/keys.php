@@ -80,6 +80,33 @@ function insightweb_key_registry(): array {
 		'test'    => 'insightweb_key_test_semrush',
 		'used_by' => 'semrush',
 	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_SERPAPI_KEY',
+		'label'   => __( 'SerpApi key (Google Trends)', 'insightweb' ),
+		'help'    => __( 'serpapi.com → Dashboard → Api Key. Used for Google Trends interest (monthly) and rising related searches (weekly), about 30 searches a month. A test uses no searches.', 'insightweb' ),
+		'test'    => 'insightweb_key_test_serpapi',
+		'used_by' => 'serpapi',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_BRIGHTDATA_KEY',
+		'label'   => __( 'Bright Data API key (Google Trends)', 'insightweb' ),
+		'help'    => __( 'Bright Data → Account settings → API keys. Used for Google Trends interest (monthly) and rising related searches (weekly) when SerpApi has not already answered.', 'insightweb' ),
+		'test'    => 'insightweb_key_test_brightdata',
+		'used_by' => 'brightdata',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_BRIGHTDATA_ZONE',
+		'label'   => __( 'Bright Data SERP zone name', 'insightweb' ),
+		'help'    => __( 'The name of your SERP API zone in Bright Data. Empty: serp_api1. Not a secret.', 'insightweb' ),
+		'used_by' => 'brightdata',
+	);
+	$list[] = array(
+		'id'      => 'INSIGHTWEB_GLIMPSE_KEY',
+		'label'   => __( 'Glimpse API key (search volume)', 'insightweb' ),
+		'help'    => __( 'meetglimpse.com → API. Used once a month for the absolute monthly search volume of P1 and P2 keywords (one request per keyword, up to 40).', 'insightweb' ),
+		'test'    => 'insightweb_key_test_glimpse',
+		'used_by' => 'glimpse',
+	);
 	if ( function_exists( 'insightweb_ai_key_entries' ) ) {
 		$list = array_merge( $list, insightweb_ai_key_entries() ); // the AI connection (ai.php)
 	}

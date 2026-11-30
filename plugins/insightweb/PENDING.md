@@ -1,5 +1,13 @@
 # InsightWeb: Pending & Roadmap
 
+## Unreleased, 30 Nov 2026: Google Trends read by the site
+
+- New `includes/integrations/trends.php`: two connections on Settings → Connections, both off until Connect is pressed. **Google Trends RSS** (no key; trending searches for the site's country, daily, Rising source `trends_rss`). **SerpApi** (key `INSIGHTWEB_SERPAPI_KEY`; Trends interest monthly as Trends T, rising related searches weekly; about 30 searches a month). Both store through `insightweb_si_rising_receive()`, like the worker.
+- Checked: `tests/trends-test.php` (19 checks), the other InsightWeb tests, Plugin Check 0/0. The parser was checked against the real feed (geo=IN). Not run: a real SerpApi key, the daily event on a live site, the Connections rows on screen.
+- Added the same day: **Bright Data** (`includes/integrations/brightdata.php`; keys `INSIGHTWEB_BRIGHTDATA_KEY` and `INSIGHTWEB_BRIGHTDATA_ZONE`; Trends interest and rising related searches, asked only when SerpApi has not answered) and **Glimpse** (`includes/integrations/glimpse.php`; key `INSIGHTWEB_GLIMPSE_KEY`; monthly search volume as obs `glimpse`/`volume`, read by the score and the Keywords table beside KP). Both off until Connect is pressed. `tests/trends-test.php` now 29 checks.
+- Unverified until real keys run: Bright Data's docs say only "Trending now" is supported and show one keyword per request, so the explore address with several keywords may not answer (then nothing is stored and the run log says so). Glimpse's docs show no answer, so the reader accepts several shapes.
+- Not done yet (owner, 30 Nov: at the end): Skills entries for the four readers.
+
 ## Status, 30 Nov 2026: on staging.animalwrites.in
 
 - On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
