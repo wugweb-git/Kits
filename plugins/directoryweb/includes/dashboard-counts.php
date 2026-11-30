@@ -411,7 +411,7 @@ function directoryweb_claim_light_rows_read(): array {
 		update_meta_cache( 'post', $ids );
 		foreach ( $ids as $id ) {
 			$native = (string) get_post_meta( $id, '_dw_claim_status', true );
-			if ( '' !== $native ) { // a native claim (claim-native.php): its own row, not an old-form one
+			if ( '' !== $native ) { // a native claim (includes/claims/built-in-form.php): its own row, not an old-form one
 				$native = directoryweb_claim_native_state( $native ); // an older stored key reads as a current state; nothing is rewritten
 				$np     = (array) json_decode( (string) get_post_meta( $id, '_dw_claim_person', true ), true );
 				$review = array();

@@ -111,13 +111,13 @@ Status as of 25 Nov 2026 on `feat/directoryweb-completion`. Evidence classes: U 
    - ✅ `manage_directoryweb` capability with grant + fallback (`directoryweb-caps.php`)
    - Open: the §2.4 requests to Kits Core first; the old Claims address 301 redirect.
 
-6a. **Native claims and claim states** (`includes/claims/native.php`, `includes/claims/native-mail.php`, `tests/claim-native-tests.php`, `tests/claim-native-mail-tests.php`):
+6a. **Native claims and claim states** (`includes/claims/built-in-form.php`, `includes/claims/emails.php`, `tests/claim-native-tests.php`, `tests/claim-native-mail-tests.php`):
    - ✅ Standalone claim path with no Fluent Forms; creates the `/claim/` page on activation; the refused form comes back filled in. Core's `kits_ff_form` and a configured Fluent Forms form still win when present.
    - ✅ State machine `pending → approved | rejected | withdrawn`, `approved → revoked`, `rejected/revoked → pending`; illegal moves are HTTP 409 (REST and the decide handler). Approval applies the ticked fields through `directoryweb_claim_apply_field()` and marks the listing verified; revoke removes the mark and sets `aw_needs_reverify`.
    - ✅ Abuse limits: nonce, honeypot, 5 sends/IP/hour, 3 open claims per email, 1 per email per listing.
    - ✅ Decide on the claim edit screen (Approve, Reject, Revoke, Re-open) or `POST directoryweb/v1/claims/<id>/transition`; only `manage_directoryweb`. H: subscriber, editor and anonymous are refused.
    - ✅ Native claims are listed on the Claims screen and in the Kits Core shell (`dw-<id>` rows, detail at `claims/dw-<id>`, states Withdrawn and Revoked labelled); the shell stays read-only by owner decision (11 Nov 2026).
-   - ✅ Notification emails (25 Nov 2026): the claimant on receipt and on approved, rejected or revoked; the site owner on a new claim. One sender, `directoryweb_claim_mail()` in `claim-native.php`: obeys the "Claim emails" switch, goes to the Settings notify address (else the older `directoryweb_claim_notify` option, else the admin email), and MailWeb (or any mailer) takes a message over by returning `false` from the `directoryweb_claim_mail` filter. `claim-native-mail.php` keeps the tested message builder and registers no hooks of its own (both would email twice).
+   - ✅ Notification emails (25 Nov 2026): the claimant on receipt and on approved, rejected or revoked; the site owner on a new claim. One sender, `directoryweb_claim_mail()` in `includes/claims/built-in-form.php`: obeys the "Claim emails" switch, goes to the Settings notify address (else the older `directoryweb_claim_notify` option, else the admin email), and MailWeb (or any mailer) takes a message over by returning `false` from the `directoryweb_claim_mail` filter. `claim-native-mail.php` keeps the tested message builder and registers no hooks of its own (both would email twice).
    - ✅ Settings (standalone): claim emails on/off, notify address, Fluent Forms form selector only when Fluent Forms is present.
    - Open: Fluent Forms claims use the state table only to refuse illegal moves (they cannot revoke or re-open; no state hooks because form-entry ids collide with post ids; **X**: needs Fluent Forms to test); moving existing Fluent Forms entries onto the state table is a data migration of live claims (OD8); claimant withdraw UI; per-claim email templates and translations.
 
@@ -150,7 +150,7 @@ The first two do not block standalone DirectoryWeb. They stay out of "done" unti
 Open items from the retired plan docs, each checked against the code on 26 Nov. The full old text is in git history (kits-suite `9f81e36` and earlier, `docs/org/`).
 
 - Place intros into Listings › Places: needs a new shell view and a rebuilt `build/index.js` (Place intros is a server-rendered form, `place-intros.php`). It stays its own tab until then.
-- Default preset (`directoryweb-default`) and a CRM adapter: `claim-native.php` fires `directoryweb_claim_created` and `directoryweb_claim_transitioned`, but nothing consumes them.
+- Default preset (`directoryweb-default`) and a CRM adapter: `includes/claims/built-in-form.php` fires `directoryweb_claim_created` and `directoryweb_claim_transitioned`, but nothing consumes them.
 - District pages for helpline titles print no `kit-section-desc`, so an intro would not show (`directory.php:268-275`); confirm on the live site.
 - Not verifiable here: Fluent Forms Pro uploader, real mail delivery, SEOPress/AIOSEO coexistence, the old Claims address redirect.
 
@@ -190,7 +190,7 @@ The "Upgrade to Premium" link was removed from `includes/plugin-info.php` on 26 
 
 Owner decision: only InsightWeb and RankWeb are worked on now. DirectoryWeb is parked; nothing here is released.
 
-- Done (code and tests, committed together): widget cleanup; a standalone card renderer (`admin/dashboard/parts.php`); menu-order test; "More from Kits" as the last tab; no visible Kits Core text; no tenant data shipped in the plugin (`tests/no-tenant-shipped-data-test.php`).
+- Done (code and tests, committed together): widget cleanup; a standalone card renderer (`admin/widgets/overview-figures.php`); menu-order test; "More from Kits" as the last tab; no visible Kits Core text; no tenant data shipped in the plugin (`tests/no-tenant-shipped-data-test.php`).
 - Not verified: the only checks are the PHP tests under `tests/` and `sites/animalwrites/directoryweb/tests/`, and linting. None of this has been seen in a browser except what the agents reported.
 - Open: the "Connect other plugins" page is reachable only through the More tab; decide whether it also needs its own menu entry when work resumes.
 

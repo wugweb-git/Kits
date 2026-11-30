@@ -74,7 +74,7 @@ class Dw_Test_Db {
 $wpdb = new Dw_Test_Db();
 
 require $root . '/includes/core/helpers.php';
-require $root . '/includes/claims/native.php';
+require $root . '/includes/claims/built-in-form.php';
 require $root . '/includes/claims/evidence.php';
 require $root . '/includes/claims/review.php';
 

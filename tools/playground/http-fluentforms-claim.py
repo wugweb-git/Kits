@@ -39,7 +39,7 @@ add_action( 'init', function () {
 		echo wp_json_encode( $c );
 	}
 	if ( 'screen' === $t ) {
-		ob_start(); directoryweb_claim_review_screen( (int) $_GET['id'] ); $h = ob_get_clean();
+		ob_start(); directoryweb_section_claims_review( (int) $_GET['id'] ); $h = ob_get_clean();
 		echo wp_json_encode( array( 'html' => $h, 'nonce' => wp_create_nonce( 'aw_claim_ff_decide_' . (int) $_GET['id'] ) ) );
 	}
 	if ( 'phones' === $t ) {

@@ -458,7 +458,7 @@ function directoryweb_listing_row( WP_Post $p ): array {
 }
 
 /** Listings page callback. */
-function directoryweb_listings_page(): void {
+function directoryweb_page_listings(): void {
 	if ( ! current_user_can( DIRECTORYWEB_LISTINGS_CAP ) ) {
 		wp_die( esc_html__( 'You are not allowed to do this.', 'directoryweb' ), 403 );
 	}

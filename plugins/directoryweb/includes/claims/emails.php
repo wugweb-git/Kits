@@ -1,9 +1,9 @@
 <?php
 /**
- * Notification emails for native claims (claim-native.php): plain text through wp_mail(), no other plugin needed.
+ * Notification emails for native claims (includes/claims/built-in-form.php): plain text through wp_mail(), no other plugin needed.
  *
  * The message builder (pure, tested) and a sender for callers that want this wording. The live claim emails are
- * sent by claim-native.php through directoryweb_claim_mail(), which honours the "Claim emails" Settings switch and lets MailWeb
+ * sent by includes/claims/built-in-form.php through directoryweb_claim_mail(), which honours the "Claim emails" Settings switch and lets MailWeb
  * (or any mailer) take a message over: return false from the `directoryweb_claim_mail` filter and nothing is sent.
  *
  * @package directoryweb
@@ -82,6 +82,6 @@ function directoryweb_claim_mail_send( string $event, int $id ): void {
 	}
 }
 
-// No hooks here: claim-native.php sends the claim emails (directoryweb_claim_created / _transitioned) through
+// No hooks here: includes/claims/built-in-form.php sends the claim emails (directoryweb_claim_created / _transitioned) through
 // directoryweb_claim_mail(), which obeys the Settings switch and the directoryweb_claim_mail filter. Registering this file's
 // sender as well would email everyone twice.
