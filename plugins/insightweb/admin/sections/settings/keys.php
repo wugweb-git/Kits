@@ -796,10 +796,11 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 	// The Save button rides on the last key line so key, Test, Clear and Save read as one line.
 	$save = insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
 	$rows = (string) preg_replace( '#</div>\s*$#', $save . '</div>', $rows, 1 );
-	$open = ( $needs_key && ! $any ) || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
-	return '<div class="insightweb-row__keys"' . '><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+	$open    = ( $needs_key && ! $any ) || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
+	$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
+	return '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $conn_id ) . '">'
-		. $rows . '</form></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		. $rows . '</form></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 
 /**

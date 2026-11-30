@@ -1,7 +1,7 @@
 /* InsightWeb screens: only what the shared layer does not already give. Tokens only. */
 
 /* Text links the plugin draws itself (the Priorities box counts such as "P1: 0") get a 24 px hit area (WCAG 2.5.8). */
-.insightweb-prio-list a { display: inline-block; box-sizing: border-box; min-width: var(--insightweb-space-5); min-height: var(--insightweb-space-5); padding: var(--insightweb-space-half) var(--insightweb-space-1); }
+body.pw-ui .insightweb-prio-list a { display: inline-block; box-sizing: border-box; min-width: var(--insightweb-space-5); min-height: var(--insightweb-space-5); padding: var(--insightweb-space-half) var(--insightweb-space-1); }
 
 /* Sections of Settings: stacked, each with an h2 and its content at full width. */
 body.pw-ui .insightweb-sections { display: flex; flex-direction: column; gap: var(--insightweb-section-space); }
@@ -125,14 +125,12 @@ body.pw-ui .tablenav.top .tablenav-pages { margin-left: auto; }
 body.pw-ui .wp-list-table { min-width: 0; max-width: 100%; }
 body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 12rem; }
 body.pw-ui table.widefat td { overflow-wrap: anywhere; }
-body.pw-ui .insightweb-table-wrap .wp-list-table th:last-child, body.pw-ui .insightweb-table-wrap .wp-list-table td:last-child { position: sticky; right: 0; background: var(--insightweb-surface); box-shadow: calc(-1 * var(--insightweb-bw)) 0 0 var(--insightweb-border-soft); }
-body.pw-ui .insightweb-table-wrap .wp-list-table thead th:last-child { background: var(--insightweb-surface-soft); }
-body.pw-ui .insightweb-table-wrap .wp-list-table tbody tr:hover td:last-child { background: var(--insightweb-surface-hover); }
+/* Do not pin an arbitrary final data column; table content scrolls as one unit. */
 /* The Priorities box: six counts in one row (three, then two, on narrower screens). */
-.insightweb-prio-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--insightweb-gap); margin: 0; padding: 0; list-style: none; }
-.insightweb-prio-list li { margin: 0; padding: var(--insightweb-space-2); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-1); background: var(--insightweb-surface-soft); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
-@media (max-width: 1100px) { .insightweb-prio-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .insightweb-prio-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+body.pw-ui .insightweb-prio-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--insightweb-gap); margin: 0; padding: 0; list-style: none; }
+body.pw-ui .insightweb-prio-list li { margin: 0; padding: var(--insightweb-space-2); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-1); background: var(--insightweb-surface-soft); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { body.pw-ui .insightweb-prio-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { body.pw-ui .insightweb-prio-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 body.pw-ui .iw-form--compact { max-width: none; padding: var(--insightweb-gap); }
 body.pw-ui .iw-form__line { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap); align-items: end; }
 body.pw-ui .iw-form__line > label { flex: 1 1 12rem; min-width: 0; }
@@ -223,7 +221,7 @@ body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { padding
 body.pw-ui .wp-list-table tbody tr:last-child > td, body.pw-ui .wp-list-table tbody tr:last-child > th { border-bottom: 0; }
 body.pw-ui .wp-list-table tbody tr:hover > td, body.pw-ui .wp-list-table tbody tr:hover > th { background: var(--insightweb-surface-hover); }
 body.pw-ui .wp-list-table tbody tr:has(> .check-column input:checked) > td, body.pw-ui .wp-list-table tbody tr:has(> .check-column input:checked) > th { background: var(--insightweb-surface-soft); }
-body.pw-ui .wp-list-table .insightweb-status, body.pw-ui .insightweb-drv-labels .insightweb-status { border-radius: var(--insightweb-radius-btn); padding: 0.125rem var(--insightweb-space-2); line-height: var(--insightweb-lh-none)rem; }
+body.pw-ui .wp-list-table .insightweb-status, body.pw-ui .insightweb-drv-labels .insightweb-status { border-radius: var(--insightweb-radius-btn); padding: 0.125rem var(--insightweb-space-2); line-height: 1rem; }
 
 /* Row actions menu. */
 body.pw-ui .insightweb-rowmenu { position: relative; display: inline-block; vertical-align: middle; margin-left: var(--insightweb-gap-icon); }
