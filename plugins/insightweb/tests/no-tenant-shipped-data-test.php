@@ -9,4 +9,4 @@
  */
 require dirname( __DIR__, 3 ) . '/tests/lib/tenant-scan.php';
 // The country-name list (ISO code to name) names every country, India among them: data of the world, not of one site.
-kits_tenant_scan_run( 'insightweb', array( 'includes/insightweb-country.php' ) );
+kits_tenant_scan_run( 'insightweb', array( 'includes/rest/country.php' ) );

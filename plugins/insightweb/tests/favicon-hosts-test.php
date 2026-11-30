@@ -15,7 +15,7 @@ function apply_filters( $tag, $value ) {
 	return array_key_exists( $tag, $GLOBALS['flt'] ) ? $GLOBALS['flt'][ $tag ] : $value;
 }
 
-$src = file_get_contents( __DIR__ . '/../includes/search-insights/referrer-icons.php' );
+$src = file_get_contents( __DIR__ . '/../includes/integrations/referrer-icons.php' );
 foreach ( array( 'insightweb_favicon_host_ok', 'insightweb_favicon_sources' ) as $fn ) {
 	if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $src, $m ) ) {
 		fwrite( STDERR, "FAIL: $fn not found\n" );

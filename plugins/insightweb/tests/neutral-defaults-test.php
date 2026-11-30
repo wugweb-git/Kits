@@ -39,11 +39,11 @@ define( 'INSIGHTWEB_SI_HIGH_IMPR', 50 );
 define( 'INSIGHTWEB_SI_HIGH_TRENDS', 20 );
 
 $dir = dirname( __DIR__ );
-require $dir . '/includes/post-type-roles.php';
-require $dir . '/includes/search-insights/compute.php';
-require $dir . '/includes/search-insights/score.php';
-require $dir . '/includes/search-insights/psi.php';
-require $dir . '/includes/search-insights/crawlcheck.php';
+require $dir . '/includes/models/post-type-roles.php';
+require $dir . '/includes/functions/compute.php';
+require $dir . '/includes/functions/score.php';
+require $dir . '/includes/integrations/pagespeed.php';
+require $dir . '/includes/integrations/crawl-check.php';
 
 /** Load one function out of a file that cannot be required whole here. */
 function load_fn( string $file, string $name ) {
@@ -56,7 +56,7 @@ function load_fn( string $file, string $name ) {
 	}
 	eval( substr( $src, $i, $k - $i + 1 ) );
 }
-load_fn( $dir . '/includes/search-insights/rising.php', 'insightweb_si_rising_market' );
+load_fn( $dir . '/includes/functions/rising.php', 'insightweb_si_rising_market' );
 
 $fails = 0;
 function chk( $ok, $label ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . "\n"; $fails += $ok ? 0 : 1; }

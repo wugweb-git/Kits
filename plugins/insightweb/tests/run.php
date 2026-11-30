@@ -93,10 +93,10 @@ function wp_list_pluck( $items, $key ) {
 	return array_map( fn( $x ) => $x[ $key ], $items );
 }
 
-require dirname( __DIR__ ) . '/includes/post-type-roles.php';
+require dirname( __DIR__ ) . '/includes/models/post-type-roles.php';
 $GLOBALS['iw_filters']['insightweb_post_type_roles'] = array( 'news' => 'site_news', 'library' => 'site_legal', 'campaign' => 'site_campaign', 'opportunity' => 'site_opportunity', 'listing' => 'site_listing' ); // what the site layer feeds
-require dirname( __DIR__ ) . '/includes/settings.php';
-require dirname( __DIR__ ) . '/includes/insightweb-rest.php';
+require dirname( __DIR__ ) . '/includes/settings/settings.php';
+require dirname( __DIR__ ) . '/includes/rest/routes.php';
 
 /** Stubs for the moved Search Insights functions the saves use (same bodies). */
 function insightweb_si_gdelt_on(): bool {
@@ -280,7 +280,7 @@ iw_check( 'failing' === $v['state'] && 'warn' === $v['tone'], 'verdict: a late s
 iw_check( 'none' === insightweb_health_verdict( array() )['state'], 'verdict: no sources' );
 
 // 6. Index status (12 Nov 2026): the URL Inspection queue's info, the estimate, and the Search Console totals.
-require dirname( __DIR__ ) . '/includes/search-insights/gsc-types.php';
+require dirname( __DIR__ ) . '/includes/integrations/search-console-types.php';
 $qi = insightweb_si_inspect_info(
 	array(
 		'd'       => '2026-11-11',
@@ -360,7 +360,7 @@ function sanitize_text_field( $s ) {
 function sanitize_key( $s ) {
 	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) );
 }
-require dirname( __DIR__ ) . '/includes/search-insights/rising-drops.php';
+require dirname( __DIR__ ) . '/includes/functions/rising-drops.php';
 $wd = insightweb_si_rising_worker_dropped(
 	array(
 		array(
@@ -409,8 +409,8 @@ iw_check( 'worker filter: not-english' === insightweb_si_rising_drop_label( 'wor
 function wp_parse_url( $url, $component = -1 ) {
 	return parse_url( $url, $component );
 }
-require dirname( __DIR__ ) . '/includes/search-insights/imports.php';
-require dirname( __DIR__ ) . '/includes/search-insights/links-import.php';
+require dirname( __DIR__ ) . '/includes/imports/imports.php';
+require dirname( __DIR__ ) . '/includes/imports/links-import.php';
 $home = 'https://ownsite.example/';
 $src  = 'Search Console Links, read 12 Nov 2026';
 $ls   = insightweb_si_links_import_parse( "\xEF\xBB\xBFSite,Linking pages,Target pages\nexample.org,\"1,204\",3\nwww.News.example.in,2,1\nnot a domain,1,1\nownsite.example,9,9\n", $home, $src, '2026-11-12', '2026-11-12' );
@@ -449,8 +449,8 @@ iw_check( array( 60, '2026-11-20' ) === $GLOBALS['iw_options']['insightweb_link_
 
 
 
-// Backup before uninstall deletes (includes/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
-require_once dirname( __DIR__ ) . '/includes/uninstall-backup.php';
+// Backup before uninstall deletes (includes/core/uninstall-backup.php): the lines, the 500-row batches, the folder guard.
+require_once dirname( __DIR__ ) . '/includes/core/uninstall-backup.php';
 $ub_t = static function ( bool $ok, string $what ): void {
 	iw_check( $ok, $what );
 };
@@ -523,8 +523,8 @@ $ub_t( 0 === getmyuid() || ! @insightweb_backup_protect( $ub_dir ), 'backup: a f
 rmdir( $ub_dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- the test's own folder
 
 // Keyword scoring, recommendations, focus-keyphrase reconciliation and the canonical-owner ladder (score.php).
-require dirname( __DIR__ ) . '/includes/search-insights/compute.php'; // insightweb_si_is_news() for intent
-require dirname( __DIR__ ) . '/includes/search-insights/score.php';
+require dirname( __DIR__ ) . '/includes/functions/compute.php'; // insightweb_si_is_news() for intent
+require dirname( __DIR__ ) . '/includes/functions/score.php';
 
 iw_check( 0 === insightweb_si_score_demand( 0, 0 ) && 100 === insightweb_si_score_demand( 5000, 0 ) && 46 === insightweb_si_score_demand( 50, 0 ), 'demand sub-score: 0 / full at the cap / log-scaled between' );
 iw_check( 0 === insightweb_si_score_opportunity( null ) && 20 === insightweb_si_score_opportunity( 2.0 ) && 100 === insightweb_si_score_opportunity( 12.0 ) && 65 === insightweb_si_score_opportunity( 35.0 ) && 12 === insightweb_si_score_opportunity( 80.0 ), 'opportunity sub-score: 0 unranked, 20 top-3, 100 in 5-20, tapering past 20' );
@@ -696,14 +696,14 @@ iw_check( false !== strpos( $row['recommended'], 'sourcing:library' ), 'score ro
 iw_check( is_array( insightweb_si_sourcing_types() ), 'sourcing types: a map (empty until SourceWeb fills the filter)' );
 
 // Tab order: reading screens, then site screens; unknown tabs last; missing tabs skipped.
-require_once dirname( __DIR__ ) . '/includes/insightweb-tabs.php';
+require_once dirname( __DIR__ ) . '/includes/core/tabs.php';
 $in = array( 'pages' => 'P', 'checklist' => 'C', 'rising' => 'R', 'links' => 'L', 'sourcing' => 'S', 'clarity' => 'Cl', 'server' => 'Sv', 'mine' => 'M' );
 iw_check( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist', 'sourcing', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: rising, pages, links, clarity, server, check list, then other tabs (InsightWeb itself has no Sourcing tab any more)' );
 unset( $in['sourcing'] );
 iw_check( array( 'rising', 'pages', 'links', 'clarity', 'server', 'checklist', 'mine' ) === array_keys( insightweb_tab_order( $in ) ), 'tab order: the rest keeps its order' );
 iw_check( 'R' === insightweb_tab_order( $in )['rising'] && 'M' === insightweb_tab_order( $in )['mine'], 'tab order: labels are kept' );
 
-require_once dirname( __DIR__ ) . '/includes/insightweb-dashboard.php'; // the ranges and the window sums (also defines INSIGHTWEB_DASH)
+require_once dirname( __DIR__ ) . '/includes/rest/dashboard-counts.php'; // the ranges and the window sums (also defines INSIGHTWEB_DASH)
 
 // Search report by email: the builder, and a run that sends once per period and only records a successful send.
 if ( ! defined( 'INSIGHTWEB_DASH' ) ) {
@@ -735,7 +735,7 @@ if ( ! function_exists( 'insightweb_si_url' ) ) {
 		return 'https://example.invalid/wp-admin/admin.php?page=search-insights';
 	}
 }
-require dirname( __DIR__ ) . '/includes/search-insights/report-email.php';
+require dirname( __DIR__ ) . '/includes/cron/report-email.php';
 $range = array( 'days' => 7, 'stored' => 7, 'prevStored' => 7, 'clicks' => 120, 'impr' => 4000, 'pos' => 8.4, 'prevClicks' => 100, 'prevImpr' => 4000, 'prevPos' => 9.0, 'pages' => 30, 'queries' => 90, 'topPages' => array( array( '/a/', 50, 900, 5.0 ) ), 'topQueries' => array( array( 'kw', 20, 400, 4.0 ) ) );
 $mail  = insightweb_report_build( $range, 'Test Site', 'example.invalid', 'Prepared by Studio', 'weekly', 'https://x.invalid/' );
 iw_check( is_array( $mail ) && 'Test Site: weekly search report' === $mail['subject'], 'report: subject names the site and the period' );
@@ -760,7 +760,7 @@ iw_check( 'sent' === insightweb_report_run( true ), 'report: Send now ignores th
 unset( $GLOBALS['iw_options']['tr_insightweb_dash'] );
 iw_check( 'nodata' === insightweb_report_run( true ), 'report: no stored counts, nothing to send' );
 
-require_once dirname( __DIR__ ) . '/includes/search-insights/telemetry-404.php';
+require_once dirname( __DIR__ ) . '/public/telemetry-404.php';
 iw_check( '/missing-page' === insightweb_normalize_404_path( '/missing-page?utm_source=x#top' ), 'telemetry: 404 path strips query string and fragment' );
 $movers = insightweb_keyword_movers(
 	array(
@@ -787,8 +787,8 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname
 }
 iw_check( ! $iw_named, 'no runtime file names the site content types ' . implode( '; ', $iw_named ) );
 
-/* ---------- Dashboard by country (insightweb-country.php) ---------- */
-require dirname( __DIR__ ) . '/includes/insightweb-country.php';
+/* ---------- Dashboard by country (includes/rest/country.php) ---------- */
+require dirname( __DIR__ ) . '/includes/rest/country.php';
 iw_check( 'deu' === insightweb_country_code( ' DEU ' ) && '' === insightweb_country_code( 'in' ) && '' === insightweb_country_code( 'germany' ) && '' === insightweb_country_code( "deu'--" ) && '' === insightweb_country_code( '' ), 'country: a code is three letters, anything else is refused' );
 iw_check( 'Germany' === insightweb_country_name( 'deu' ) && 'United States' === insightweb_country_name( 'USA' ), 'country: the names of common codes' );
 iw_check( 'ZZZ' === insightweb_country_name( 'zzz' ) && '' === insightweb_country_name( 'x1' ), 'country: a code with no name shows the code; a bad code shows nothing' );
@@ -826,7 +826,7 @@ $cqr = insightweb_country_query_store_rows(
 );
 iw_check( 2 === count( $cqr ) && array( 8, 'gbr', 'cq', 1, 120, 6.0 ) === $cqr[0] && array( 7, 'deu', 'cq', 4, 90, 3.0 ) === $cqr[1], 'country searches: rows under metric cq with the keyword id and the code; searches with no record and bad codes dropped' );
 iw_check( array() === insightweb_country_page_store_rows( array(), $to_path ) && array() === insightweb_country_query_store_rows( array(), fn() => 1 ), 'country detail: no rows, nothing stored' );
-iw_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/search-insights/schema.php' ), "const INSIGHTWEB_SI_DB_VERSION = '4'" ), 'schema version is 4 (country detail)' );
+iw_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/db/schema.php' ), "const INSIGHTWEB_SI_DB_VERSION = '4'" ), 'schema version is 4 (country detail)' );
 
 // The country payload: a fake database answering the three reads.
 $GLOBALS['iw_sql'] = array();
@@ -870,7 +870,7 @@ $sql = implode( "\n", $GLOBALS['iw_sql'] );
 iw_check( false !== strpos( $sql, "LEFT(page, 3) = 'deu'" ) && false === strpos( $sql, '%s' ), 'country payload: the code goes into the query as a prepared value' );
 
 
-// 9. The box cache (insightweb-cache.php) and the Dashboard's distinct counts (28 Nov 2026: the cold Overview took 44 s).
+// 9. The box cache (includes/core/cache.php) and the Dashboard's distinct counts (28 Nov 2026: the cold Overview took 44 s).
 if ( ! defined( 'HOUR_IN_SECONDS' ) ) {
 	define( 'HOUR_IN_SECONDS', 3600 );
 }
@@ -887,7 +887,7 @@ if ( ! function_exists( 'delete_option' ) ) {
 		return true;
 	}
 }
-require_once dirname( __DIR__ ) . '/includes/insightweb-cache.php';
+require_once dirname( __DIR__ ) . '/includes/core/cache.php';
 $now = 1_800_000_000;
 $ok  = array( 'at' => $now - 100, 'token' => 'T', 'data' => array( 'x' ) );
 iw_check( insightweb_cache_valid( $ok, 'T', $now ), 'cache: a fresh entry under its token is served' );
@@ -991,8 +991,8 @@ if ( ! function_exists( 'insightweb_key' ) ) {
 		return $r['body'];
 	}
 }
-require_once dirname( __DIR__ ) . '/includes/insightweb-ai.php';
-require_once dirname( __DIR__ ) . '/includes/insightweb-recommendations.php';
+require_once dirname( __DIR__ ) . '/includes/integrations/ai.php';
+require_once dirname( __DIR__ ) . '/includes/functions/recommendations.php';
 
 iw_check( null === insightweb_ai_generate_text( 'hi' ) && '' === insightweb_ai_text_source() && array() === $GLOBALS['iw_posts'], 'ai: nothing saved = null (feature hidden) and no request' );
 $GLOBALS['iw_keys'] = array( 'INSIGHTWEB_AI_URL' => 'https://ai.example.test/v1/', 'INSIGHTWEB_AI_MODEL' => 'm1' );
@@ -1040,7 +1040,7 @@ $bx = insightweb_recommendations_register_box( array( 'setup' => array( 'S', 'f'
 iw_check( array( 'setup', 'priorities', 'recommendations', 'quick' ) === array_keys( $bx ), 'recommendations: the box goes in right after Priorities' );
 
 /* ---------- The Skills tab registry ---------- */
-require_once dirname( __DIR__ ) . '/includes/insightweb-skills.php';
+require_once dirname( __DIR__ ) . '/admin/pages/skills-page.php';
 $sk      = insightweb_skills();
 $sk_ids  = array_column( $sk, 'id' );
 $sk_ok   = true;
@@ -1057,7 +1057,7 @@ $sk_missing = array();
 foreach ( $sk as $e ) {
 	foreach ( explode( ',', $e['code'] ) as $c ) {
 		$c = trim( $c );
-		if ( ! file_exists( dirname( __DIR__ ) . '/' . $c ) && ! file_exists( dirname( __DIR__ ) . '/includes/search-insights/' . $c ) ) {
+		if ( ! file_exists( dirname( __DIR__ ) . '/' . $c ) ) {
 			$sk_missing[] = $c;
 		}
 	}
@@ -1068,7 +1068,7 @@ iw_check( array() === $sk_missing, 'skills: every code file named exists (' . im
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/' );
 }
-require_once dirname( __DIR__ ) . '/includes/keyword-model.php';
+require_once dirname( __DIR__ ) . '/includes/db/keyword-model.php';
 iw_check( ! defined( 'INSIGHTWEB_KW_ROLE_ANIMAL' ) && ! function_exists( 'insightweb_si_lang' ), 'the Animal role constant and the language detector are gone' );
 iw_check( ! in_array( 32, array_keys( insightweb_kw_role_slugs() ), true ) && 0 === ( INSIGHTWEB_KW_WORKER_ROLES & 32 ), 'bit 32 is unused: no worker slug, not a worker role' );
 iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insightweb_kw_roles_check( 1, INSIGHTWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles check: other roles still work, Include with Exclude refused' );

@@ -4,26 +4,26 @@
  *
  * Search Insights, moved out of RankWeb on 11 Nov 2026 with no other change: the same screen, names, tables, options,
  * scheduled jobs and routes (docs/plugins/insightweb-plan.md). It needs Rank Math, checked in
- * includes/bootstrap.php. It also
- * owns the keyword table SourceWeb shares (includes/keywords.php, the table is kept in this plugin), loaded first.
+ * includes/core/bootstrap.php. It also
+ * owns the keyword table SourceWeb shares (includes/db/keyword-store.php, the table is kept in this plugin), loaded first.
  *
  * @package           insightweb
  * @author            Wugweb
- * @copyright         2026 Wugweb
- * @license           GPL-2.0-or-later
+ * @copyright         Copyright (C) 2020-2026, Wugweb | Digital Experience Agency - admin@wugweb.com
+ * @license           GPL-3.0-or-later
  *
  * @wordpress-plugin
  * Plugin Name:       InsightWeb
  * Plugin URI:        https://wugweb-git.github.io/Kits/plugins/insightweb/
  * Description:       Search Console, GA4, Clarity, PageSpeed, Bing, keywords and rising terms for Kits sites.
  * Version:           1.5.0
- * Update URI:           https://wugweb-git.github.io/Kits/plugins/insightweb/
+ * Update URI:        https://wugweb-git.github.io/Kits/plugins/insightweb/
  * Requires at least: 7.1
  * Requires PHP:      8.0
  * Author:            Wugweb
  * Author URI:        https://wugweb.com/
- * License:           GPL-2.0-or-later
- * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * License:           GPL-3.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       insightweb
  * Domain Path:       /languages
  */
@@ -39,9 +39,9 @@ if ( ! defined( 'INSIGHTWEB_DIR' ) ) { // already set by the bootstrap on the re
 }
 
 require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // InsightWeb's own icon set and brand marks (generated).
-require_once INSIGHTWEB_DIR . 'includes/keywords.php'; // the keyword table SourceWeb shares; needs no other plugin
-require_once INSIGHTWEB_DIR . 'includes/sourceweb-handshake.php'; // answers other plugins' search data filters (optional; hooks filter names only)
-require_once INSIGHTWEB_DIR . 'includes/insightweb-caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).
+require_once INSIGHTWEB_DIR . 'includes/db/keyword-store.php'; // the keyword table SourceWeb shares; needs no other plugin
+require_once INSIGHTWEB_DIR . 'includes/integrations/handshake.php'; // answers other plugins' search data filters (optional; hooks filter names only)
+require_once INSIGHTWEB_DIR . 'includes/core/caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).
 if ( file_exists( INSIGHTWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once INSIGHTWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen.
 }
@@ -54,7 +54,7 @@ if ( file_exists( INSIGHTWEB_DIR . 'includes/registry-updates.php' ) ) {
 add_action(
 	'plugins_loaded',
 	function () {
-		require_once INSIGHTWEB_DIR . 'includes/bootstrap.php';
+		require_once INSIGHTWEB_DIR . 'includes/core/bootstrap.php';
 	},
 	5
 );

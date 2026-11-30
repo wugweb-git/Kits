@@ -1,6 +1,6 @@
 <?php
 /**
- * Logo helpers (insightweb-logos.php): the Brandfetch host list, the SVG cleaner, the answer picker and the PNG check, taken from the
+ * Logo helpers (admin/settings-ui/logos.php): the Brandfetch host list, the SVG cleaner, the answer picker and the PNG check, taken from the
  * source file and run on their own (no WordPress). The Brandfetch calls themselves are tested against a mocked HTTP layer
  * (pre_http_request) on a WordPress site: see tests/brand-logos-wp-test.php.
  *
@@ -18,7 +18,7 @@ function wp_parse_url( $u ) {
 	return parse_url( $u ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
 }
 
-$src = file_get_contents( __DIR__ . '/../includes/insightweb-logos.php' );
+$src = file_get_contents( __DIR__ . '/../admin/settings-ui/logos.php' );
 foreach ( array( 'insightweb_brandfetch_host_ok', 'insightweb_svg_clean', 'insightweb_brandfetch_pick', 'insightweb_is_png' ) as $fn ) {
 	if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $src, $m ) ) {
 		fwrite( STDERR, "FAIL: $fn not found\n" );

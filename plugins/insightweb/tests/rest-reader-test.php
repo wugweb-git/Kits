@@ -14,7 +14,7 @@ function __( $s ) { return $s; }
 function esc_url_raw( $u, $p = null ) { return preg_match( '#^https://[^ ]+$#', $u ) ? $u : ''; }
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function add_action() {}
-require dirname( __DIR__ ) . '/includes/insightweb-rest-reader.php';
+require dirname( __DIR__ ) . '/includes/integrations/rest-reader.php';
 
 $fail = 0;
 function chk( $ok, $what ) { global $fail; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $what . "\n"; if ( ! $ok ) { ++$fail; } }

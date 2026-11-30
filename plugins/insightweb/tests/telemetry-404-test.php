@@ -13,7 +13,7 @@ define( 'ABSPATH', '/' );
 $GLOBALS['opt'] = array();
 function get_option( $k, $d = false ) { return $GLOBALS['opt'][ $k ] ?? $d; }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
-require dirname( __DIR__ ) . '/includes/search-insights/telemetry-404.php';
+require dirname( __DIR__ ) . '/public/telemetry-404.php';
 
 $fails = 0;
 function chk( $ok, $m ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $m . "\n"; if ( ! $ok ) { ++$fails; } }

@@ -28,7 +28,7 @@
  *   these hooks, whatever its arguments
  *
  * Before deleting, writes a backup to wp-content/uploads/wugweb-backups/insightweb-uninstall-<YYYYmmdd-His>.jsonl.gz
- * (includes/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
+ * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept).
  * RankWeb's rankweb_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
  * The service keys (option insightweb_keys) are deleted but never written to the backup file: they are secrets, pasted
@@ -105,7 +105,7 @@ if ( null !== $insightweb_keys ) {
 delete_option( 'insightweb_keys' );
 delete_option( 'insightweb_readers' );
 
-require_once __DIR__ . '/includes/uninstall-backup.php';
+require_once __DIR__ . '/includes/core/uninstall-backup.php';
 if ( ! insightweb_uninstall_backup( 'insightweb', __DIR__ . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {
 	return; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
 }

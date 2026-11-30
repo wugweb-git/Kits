@@ -5,8 +5,8 @@ Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
 Stable tag: 1.5.0
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
+License: GPLv3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 Search Console, GA4, Clarity, PageSpeed, Bing, keywords and rising terms for WordPress sites.
 
@@ -98,11 +98,13 @@ InsightWeb also requests pages of your own site (home page, robots.txt, llms.txt
 
 == Credits ==
 
-Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. Small service tiles under assets/icons are used only when no logo is set for a service; their origin and licence: unknown, owner to confirm. Services without a tile get a neutral monogram.
+Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contributors, ISC licence (GPL-compatible); the licence text is in LICENSE-icons.txt. Small service tiles under assets/admin/icons are used only when no logo is set for a service; their origin and licence: unknown, owner to confirm. Services without a tile get a neutral monogram.
 
 == Changelog ==
 
 = 1.5.0 =
+* Licence changed to GPLv3 or later.
+* Files and folders follow the standard WordPress plugin layout; the admin CSS was tidied (tighter table cells, duplicate and dead rules removed).
 * One shared admin layout: the same header (name, meta line, one row of icon tabs), shared tokens, icons, buttons, pills, tables, forms, toasts and charts, all left-aligned. The plugin stands alone, with no shared core plugin. The WordPress.org build loads without the update-info file.
 
 * Settings is shorter: Schedule and run-now are one section, sections fold, and each service's key sits in its own Connections row.
@@ -112,7 +114,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Recommendations on the Overview: striking-distance search terms, pages clicked less than their position suggests, and pages Search Console counts under more than one address. Worked out from stored figures by rules; no request.
 * A Skills tab that lists, in plain words, everything the plugin does by itself or when asked: what happens, why, when, what it reads and stores, and what leaves your site. It describes only; it runs nothing.
 * An optional AI connection and an "Explain with AI" button on each recommendation (see External services). Off until a connection is saved; the notice beside the button says what is sent.
-* Answers the search data filters of other plugins from its own Search Console tables (page figures for 28 days and 3 months, keyword figures for 28 days, demand terms), only when Search Console data is ready, by hooking filter names (`includes/sourceweb-handshake.php`); no direct reference to another plugin's code. Replaces the feed that plugin used to read from InsightWeb's tables.
+* Answers the search data filters of other plugins from its own Search Console tables (page figures for 28 days and 3 months, keyword figures for 28 days, demand terms), only when Search Console data is ready, by hooking filter names (`includes/integrations/handshake.php`); no direct reference to another plugin's code. Replaces the feed that plugin used to read from InsightWeb's tables.
 
 = 1.4.4 =
 * Constants carry the plugin's own prefix: every site-set constant (the eight numbers, the service keys, the score floor) is now INSIGHTWEB_*. Nothing stored changes. The post types of the focus-keyphrase sync come from the filter insightweb_seo_item_types.

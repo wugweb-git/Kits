@@ -62,10 +62,10 @@ $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 const INSIGHTWEB_REST = 'insightweb/v1';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-keys.php';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-custom-integrations.php';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-connections.php';
-require_once INSIGHTWEB_DIR . 'includes/insightweb-jobs.php';
+require_once INSIGHTWEB_DIR . 'admin/settings-ui/keys.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
+require_once INSIGHTWEB_DIR . 'admin/settings-ui/connections.php';
+require_once INSIGHTWEB_DIR . 'admin/settings-ui/jobs.php';
 
 /* 1. State machine */
 $sk = array( 'provider_label' => 'Site Kit', 'plugin' => 'active' );
@@ -113,12 +113,12 @@ t( isset( $all['newsvc'] ) && 'New service' === $all['newsvc']['label'], 'a serv
 t( ! isset( $all['nolabel'] ), 'an entry without a label is dropped' );
 t( 'Search Console' === $all['gsc']['label'], 'a duplicate id does not replace the first' );
 t( 'key' === $all['newsvc']['icon'], 'defaults filled (generic icon)' );
-foreach ( glob( INSIGHTWEB_DIR . 'assets/icons/*.svg' ) as $f ) {
+foreach ( glob( INSIGHTWEB_DIR . 'assets/admin/icons/*.svg' ) as $f ) {
 	$svg = file_get_contents( $f );
 	t( false === strpos( $svg, 'href=' ) && false === strpos( $svg, '<image' ) && false === strpos( $svg, '<script' ), 'icon ' . basename( $f ) . ' is plain inline vector, loads nothing' );
 }
 foreach ( $all as $e ) {
-	t( file_exists( INSIGHTWEB_DIR . 'assets/icons/' . $e['icon'] . '.svg' ), 'icon file exists for ' . $e['id'] );
+	t( file_exists( INSIGHTWEB_DIR . 'assets/admin/icons/' . $e['icon'] . '.svg' ), 'icon file exists for ' . $e['id'] );
 }
 
 /* 3. Flags */

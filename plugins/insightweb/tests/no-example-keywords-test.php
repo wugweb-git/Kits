@@ -10,7 +10,15 @@
  */
 
 $root  = dirname( __DIR__ );
-$files = array_merge( glob( $root . '/includes/*.php' ), glob( $root . '/includes/search-insights/*.php' ), glob( $root . '/src/*.js' ), glob( $root . '/build/index.js' ), array( $root . '/insightweb.php' ) );
+$files = array( $root . '/insightweb.php' );
+foreach ( array( 'includes', 'admin' ) as $dir ) { // every PHP file under both, however deep
+	foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root . '/' . $dir, FilesystemIterator::SKIP_DOTS ) ) as $f ) {
+		if ( 'php' === $f->getExtension() ) {
+			$files[] = $f->getPathname();
+		}
+	}
+}
+$files = array_merge( $files, glob( $root . '/src/*.js' ), glob( $root . '/build/index.js' ) );
 $words = array( 'stray horse', 'clinic rabies', 'chatgpt0', 'chatgpt1' );
 $bad   = 0;
 foreach ( $files as $f ) {

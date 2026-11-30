@@ -52,11 +52,8 @@ body.pw-ui .iw-counter__label .insightweb-ico { color: var(--insightweb-warning-
 body.pw-ui .iw-counter__purpose { font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 @media (max-width: 782px) { body.pw-ui .iw-counter { grid-template-columns: auto minmax(0, 1fr); } body.pw-ui .iw-counter .insightweb-btn { grid-column: 1 / -1; justify-self: start; } }
 
-/* List tables: cells do not wrap (the table scrolls inside its wrapper, see the shared narrow-screen block). */
+/* List tables: check column width on phones; cells keep the middle alignment. */
 @media (max-width: 782px) { body.pw-ui .wp-list-table .check-column { width: var(--insightweb-space-5); } }
-body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td { white-space: nowrap; }
-body.pw-ui .wp-list-table td.column-keyword, body.pw-ui .wp-list-table td.column-page { white-space: normal; min-width: 14rem; }
-body.pw-ui .wp-list-table tr.no-items td { white-space: normal; }
 body.pw-ui .wp-list-table tr.no-items td, body.pw-ui .wp-list-table .column-primary { text-align: left; }
 body.pw-ui .insightweb-table-wrap .wp-list-table { min-width: 44rem; }
 body.pw-ui .wp-list-table tbody tr, body.pw-ui .wp-list-table tbody tr td { vertical-align: middle; }
@@ -92,3 +89,109 @@ body.pw-ui .wp-list-table tr.no-items td > .insightweb-state { border: 0; paddin
 body.pw-ui .insightweb-barcell { display: inline-flex; align-items: center; gap: var(--insightweb-gap); font-variant-numeric: tabular-nums; }
 body.pw-ui .insightweb-barcell > span:first-child { min-width: var(--insightweb-space-6); }
 body.pw-ui .insightweb-barcell .insightweb-progress { width: 5rem; }
+
+/* Added on top of the shared rules (moved here from a hand-edited admin.css, 30 Nov 2026): wrapping list tables, tighter cells, the Settings tabs and key rows, the Overview box loader. Later rules win over the shared ones above. */
+
+/* Phones and narrow screens (owner, 29 Nov 2026): every tab stays in view, wrapped into rows, instead of one row that scrolls out of sight. */
+@media (max-width: 782px) {
+	body.pw-ui .nav-tab-wrapper { flex-wrap: wrap; overflow: visible; gap: 0 var(--insightweb-gap); border-bottom: 0; }
+	body.pw-ui .nav-tab-wrapper .nav-tab { flex: 1 1 auto; justify-content: center; border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-btn); margin: 0 0 var(--insightweb-gap-icon); padding: var(--insightweb-space-2) var(--insightweb-space-3); min-height: 2.75rem; }
+	body.pw-ui .nav-tab-wrapper .nav-tab-active, body.pw-ui .nav-tab-wrapper .nav-tab-active:hover { border-color: var(--insightweb-text); }
+}
+body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { padding: var(--insightweb-pad-cell-y) var(--insightweb-space-2); border-top: var(--insightweb-bw) solid var(--insightweb-border-soft); overflow-wrap: break-word; text-align: left; vertical-align: middle; font: var(--insightweb-text-body); }
+/* Keywords-style list screens: one line. The search (an icon until tapped), bulk actions, filters and pagination share the table's top bar,
+   and wrap onto a second line only when the screen is too narrow. */
+body.pw-ui .tablenav.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); }
+body.pw-ui .tablenav.top .insightweb-toolbar { display: contents; }
+body.pw-ui .tablenav.top .search-box { position: relative; display: inline-flex; align-items: center; gap: var(--insightweb-gap-tight); margin: 0; float: none; }
+body.pw-ui .tablenav.top .search-box input[type="search"] { box-sizing: border-box; width: 2.5rem; padding-inline: 0; cursor: pointer; color: transparent; transition: width .15s ease; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 1.1rem no-repeat; }
+body.pw-ui .tablenav.top .search-box:focus-within input[type="search"], body.pw-ui .tablenav.top .search-box input[type="search"]:not(:placeholder-shown) { width: 12rem; max-width: 100%; padding-inline: 2.1rem var(--insightweb-space-2); cursor: text; color: var(--insightweb-text); background-position: .6rem center; }
+body.pw-ui .tablenav.top .search-box input[type="submit"] { display: none; } /* Enter searches */
+body.pw-ui .tablenav.top .insightweb-filters { position: relative; flex: 0 0 auto; }
+body.pw-ui .insightweb-filters__box > summary { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); list-style: none; cursor: pointer; }
+body.pw-ui .insightweb-filters__box > summary::-webkit-details-marker { display: none; }
+body.pw-ui .insightweb-filters__n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: var(--insightweb-radius-full); background: var(--insightweb-text); color: var(--insightweb-surface); font: var(--insightweb-text-meta); }
+body.pw-ui .insightweb-filters__panel { position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; display: flex; flex-wrap: nowrap; gap: var(--insightweb-gap-tight); width: max-content; max-width: 90vw; padding: var(--insightweb-gap); background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); box-shadow: var(--insightweb-shadow-overlay); }
+body.pw-ui .insightweb-filters__panel select { flex: 0 0 10rem; width: 10rem; max-width: none; min-width: 0; }
+/* One Apply per bar: where the bar has filters, the bulk action's own Apply is hidden (this one submits both). */
+body.pw-ui .tablenav.top:has(.insightweb-filters) .bulkactions input[type="submit"] { display: none; }
+@media (max-width: 782px) { body.pw-ui .insightweb-filters__panel { flex-wrap: wrap; width: 90vw; } body.pw-ui .insightweb-filters__panel select { flex: 1 1 10rem; width: auto; } }
+body.pw-ui .tablenav.top .bulkactions { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: var(--insightweb-gap-tight); }
+body.pw-ui .tablenav.top .bulkactions select { min-width: 8rem; }
+body.pw-ui .tablenav.top .tablenav-pages { margin-left: auto; }
+@media (max-width: 600px) { body.pw-ui .tablenav.top .tablenav-pages { margin-left: 0; } }
+/* Table width: a table fits the page (long text wraps, the Keyword column no longer holds 20rem). Only when the columns still cannot fit
+   does the wrapper scroll sideways, and then the last column (the actions) stays in view on the right. */
+body.pw-ui .wp-list-table { min-width: 0; max-width: 100%; }
+body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 12rem; }
+body.pw-ui table.widefat td { overflow-wrap: anywhere; }
+body.pw-ui .insightweb-table-wrap .wp-list-table th:last-child, body.pw-ui .insightweb-table-wrap .wp-list-table td:last-child { position: sticky; right: 0; background: var(--insightweb-surface); box-shadow: -1px 0 0 var(--insightweb-border-soft); }
+body.pw-ui .insightweb-table-wrap .wp-list-table thead th:last-child { background: var(--insightweb-surface-soft); }
+body.pw-ui .insightweb-table-wrap .wp-list-table tbody tr:hover td:last-child { background: var(--insightweb-surface-hover); }
+/* The Priorities box: six counts in one row (three, then two, on narrower screens). */
+.insightweb-prio-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--insightweb-gap); margin: 0; padding: 0; list-style: none; }
+.insightweb-prio-list li { margin: 0; padding: var(--insightweb-space-2); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-1); background: var(--insightweb-surface-soft); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .insightweb-prio-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .insightweb-prio-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+body.pw-ui .iw-form--compact { max-width: none; padding: var(--insightweb-gap); }
+body.pw-ui .iw-form__line { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap); align-items: end; }
+body.pw-ui .iw-form__line > label { flex: 1 1 12rem; min-width: 0; }
+body.pw-ui .iw-more > summary { cursor: pointer; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+body.pw-ui .iw-form__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--insightweb-gap); margin-top: var(--insightweb-gap); }
+body.pw-ui .iw-form__grid .iw-icons { grid-column: 1 / -1; }
+body.pw-ui .insightweb-row--saved { background: var(--insightweb-neutral-bg); box-shadow: inset var(--insightweb-bw-bar) 0 0 var(--insightweb-text); }
+/* List tables: cells and headers wrap so the table fits the page; below 782px it scrolls inside its wrapper (the shared narrow-screen block). */
+body.pw-ui .wp-list-table th, body.pw-ui .wp-list-table td { white-space: normal; overflow-wrap: break-word; }
+body.pw-ui .wp-list-table tbody td.column-primary, body.pw-ui .wp-list-table tbody td.column-page, body.pw-ui .wp-list-table tbody td.column-recommended, body.pw-ui .wp-list-table tbody td.column-action, body.pw-ui .wp-list-table tbody td.column-topic, body.pw-ui .wp-list-table tbody td.column-keyword, body.pw-ui .wp-list-table tbody td.column-linked_url, body.pw-ui .wp-list-table tbody td.column-anchor { overflow-wrap: anywhere; }
+body.pw-ui .wrap:has(.wp-list-table) { max-width: none; } /* a screen with a list table uses the whole page width */
+body.pw-ui .wp-list-table thead th, body.pw-ui .wp-list-table tfoot th { padding-inline: var(--insightweb-space-2); } /* tighter columns so a wide table fits */
+body.pw-ui .wp-list-table td .insightweb-btn, body.pw-ui .wp-list-table td .insightweb-status, body.pw-ui .wp-list-table td .insightweb-pill { white-space: nowrap; }
+body.pw-ui .wp-list-table td.column-keyword, body.pw-ui .wp-list-table td.column-page { min-width: 8rem; }
+/* Settings sections fold: the heading is the summary. */
+body.pw-ui details.insightweb-section > summary { cursor: pointer; list-style: none; }
+body.pw-ui details.insightweb-section > summary::-webkit-details-marker { display: none; }
+body.pw-ui details.insightweb-section > summary > h2 { display: inline-flex; align-items: center; gap: var(--insightweb-gap); margin: var(--insightweb-gap) 0; }
+body.pw-ui details.insightweb-section > summary > h2::after { content: "+"; margin-left: var(--insightweb-gap); color: var(--insightweb-text-muted); }
+body.pw-ui details.insightweb-section[open] > summary > h2::after { content: "\2212"; }
+body.pw-ui details.insightweb-section > summary:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+
+body.pw-ui .insightweb-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); margin: var(--insightweb-gap) 0; }
+body.pw-ui .insightweb-keyrow .description { flex: 1 0 100%; margin: 0; }
+
+/* The Key / Read automatically fold inside a row: one clean line, no stray marker. */
+body.pw-ui .insightweb-row__keys > summary { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); list-style: none; cursor: pointer; font-weight: 600; }
+body.pw-ui .insightweb-row__keys > summary::-webkit-details-marker { display: none; }
+body.pw-ui .insightweb-row__keys > summary::before { content: "+"; font-weight: 700; }
+body.pw-ui .insightweb-row__keys[open] > summary::before { content: "\2212"; }
+
+/* Keyword score: the number with a small bar, coloured by band (worth acting on / some potential / low). */
+body.pw-ui .insightweb-score { display: inline-flex; flex-direction: column; gap: .2rem; min-width: 3.5rem; font-variant-numeric: tabular-nums; }
+body.pw-ui .insightweb-score__bar { display: block; width: 100%; height: .35rem; border-radius: var(--insightweb-radius-full); background: var(--insightweb-bar-track); overflow: hidden; }
+body.pw-ui .insightweb-score__bar > span { display: block; height: 100%; border-radius: inherit; background: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-score--hi .insightweb-score__bar > span { background: var(--insightweb-success-icon); }
+body.pw-ui .insightweb-score--mid .insightweb-score__bar > span { background: var(--insightweb-warning-icon); }
+
+/* A key form inside a Connections row: one line per key, the width of the row. */
+body.pw-ui .insightweb-row__keys { grid-column: 1 / -1; flex: 1 0 100%; display: block; width: 100%; margin: 0; padding: 0 0 var(--insightweb-gap) 0; }
+body.pw-ui .insightweb-row__keys form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); }
+body.pw-ui .insightweb-row__keys .insightweb-keyrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap); margin: 0; }
+body.pw-ui .insightweb-row__keys .insightweb-keyrow__label { font-weight: 600; white-space: nowrap; }
+body.pw-ui .insightweb-row__keys .insightweb-key-input { min-width: 16rem; }
+body.pw-ui .insightweb-row__keys .insightweb-actions { margin: 0; }
+body.pw-ui .insightweb-row__keys > .insightweb-subhead { font-weight: 600; margin: 0 0 var(--insightweb-gap); }
+
+/* The key sits in the service's own row, under its description. */
+body.pw-ui .insightweb-row__main > .insightweb-row__keys { grid-column: auto; flex: 0 0 auto; margin: var(--insightweb-gap) 0 0; padding: 0; }
+body.pw-ui .insightweb-row__main .insightweb-row__keys .insightweb-actions { display: inline-flex; }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .insightweb-skill { margin: 0 0 var(--insightweb-gap); padding: var(--insightweb-gap) var(--insightweb-space-4); }
+body.pw-ui .insightweb-skill h3 { margin: 0 0 var(--insightweb-gap-tight); font: var(--insightweb-text-subheading); }
+body.pw-ui .insightweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--insightweb-gap-tight) var(--insightweb-gap); margin: 0; }
+body.pw-ui .insightweb-skill__facts dt { color: var(--insightweb-text-muted); font: var(--insightweb-text-meta); padding-top: .15rem; }
+body.pw-ui .insightweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .insightweb-skill__facts { grid-template-columns: 1fr; } }
+body.pw-ui .insightweb-row__main .insightweb-row__keys form { display: block; }
+body.pw-ui .insightweb-row__main .insightweb-keyrow + .insightweb-keyrow { margin-top: var(--insightweb-gap); }
+body.pw-ui .insightweb-row__main .insightweb-key-input { width: 13rem; min-width: 0; max-width: 100%; }
+

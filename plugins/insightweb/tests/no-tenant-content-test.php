@@ -63,9 +63,11 @@ if ( ! function_exists( 'esc_url' ) ) { function esc_url( $s ) { return htmlspec
 if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } }
 if ( ! function_exists( 'number_format_i18n' ) ) { function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } }
 require_once $dir . '/includes/insightweb-icons.php';
-require_once $dir . '/includes/insightweb-ui.php';
-require $dir . '/includes/search-insights/ga4.php';
-require $dir . '/includes/search-insights/admin.php';
+require_once $dir . '/admin/views/ui.php';
+require $dir . '/includes/integrations/ga4.php';
+require $dir . '/admin/menu.php';
+require $dir . '/admin/tab-nav.php';
+require $dir . '/admin/pages/main-page.php';
 
 $fails = 0;
 function chk( $ok, $label ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . "\n"; $fails += $ok ? 0 : 1; }
@@ -112,7 +114,7 @@ foreach ( $it as $f ) {
 	$rel = substr( $p, strlen( $dir ) + 1 );
 	if ( preg_match( '/\.php$/', $p ) && 0 === strpos( $rel, 'includes/' ) ) {
 		foreach ( token_get_all( (string) file_get_contents( $p ) ) as $t ) {
-			if ( 'includes/insightweb-country.php' === $rel ) {
+			if ( 'includes/rest/country.php' === $rel ) {
 				continue; // The country-name list (data: ISO code to name) names every country, India among them.
 			}
 			if ( is_array( $t ) && in_array( $t[0], array( T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE, T_INLINE_HTML ), true ) && preg_match( $re, $t[1], $m ) ) {

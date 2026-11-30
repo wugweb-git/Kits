@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.Security.EscapeOutput, Universal.Files.SeparateFunctionsFromOO, Squiz.Commenting -- a command-line test with WordPress stubs.
 function add_action() {}
-require dirname( __DIR__ ) . '/includes/search-insights/dashboard.php';
+require dirname( __DIR__ ) . '/admin/dashboard/widget.php';
 
 $fails = 0;
 $chk   = function ( $ok, $msg ) use ( &$fails ) {

@@ -2,7 +2,7 @@
 	"name": "wugweb/insightweb",
 	"description": "Search Console, GA4, Clarity, PageSpeed, Bing, keywords and rising terms for Kits sites.",
 	"type": "wordpress-plugin",
-	"license": "GPL-2.0-or-later",
+	"license": "GPL-3.0-or-later",
 	"authors": [
 		{
 			"name": "Wugweb",

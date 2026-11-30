@@ -50,11 +50,11 @@ define( 'INSIGHTWEB_SI_HIGH_TRENDS', 20 );
 define( 'INSIGHTWEB_SI_SLUG', 'insightweb' );
 
 $plugin = dirname( __DIR__, 4 ) . '/plugins/insightweb';
-require $plugin . '/includes/post-type-roles.php';
-require $plugin . '/includes/search-insights/compute.php';
-require $plugin . '/includes/search-insights/score.php';
-require $plugin . '/includes/search-insights/psi.php';
-require $plugin . '/includes/search-insights/crawlcheck.php';
+require $plugin . '/includes/models/post-type-roles.php';
+require $plugin . '/includes/functions/compute.php';
+require $plugin . '/includes/functions/score.php';
+require $plugin . '/includes/integrations/pagespeed.php';
+require $plugin . '/includes/integrations/crawl-check.php';
 function load_fn( string $file, string $name ) {
 	$src = (string) file_get_contents( $file );
 	$i   = strpos( $src, 'function ' . $name . '(' );
@@ -65,8 +65,8 @@ function load_fn( string $file, string $name ) {
 	}
 	eval( substr( $src, $i, $k - $i + 1 ) );
 }
-load_fn( $plugin . '/includes/search-insights/rising.php', 'insightweb_si_rising_market' );
-load_fn( $plugin . '/includes/search-insights/checklist.php', 'insightweb_si_bookmarklet' );
+load_fn( $plugin . '/includes/functions/rising.php', 'insightweb_si_rising_market' );
+load_fn( $plugin . '/admin/pages/checklist-page.php', 'insightweb_si_bookmarklet' );
 
 $fails = 0;
 function chk( $ok, $label ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $label . "\n"; $fails += $ok ? 0 : 1; }
