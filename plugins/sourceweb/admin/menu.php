@@ -52,7 +52,7 @@ add_action(
 				$hook = add_submenu_page( SOURCEWEB_SRC_MENU, (string) $t[0], (string) $t[0], SOURCEWEB_SRC_CAP, SOURCEWEB_SRC_PAGE, 'sourceweb_sourcing_page' );
 				if ( $hook && SOURCEWEB_SRC_SCREEN !== $hook ) { // the menu title changed: the screens' hooks would not fire, so pass them on and say so
 					add_action( 'load-' . $hook, fn() => do_action( 'load-' . SOURCEWEB_SRC_SCREEN ) );
-					error_log( 'SourceWeb: the Sourcing page is ' . $hook . ', not ' . SOURCEWEB_SRC_SCREEN . ' (menu-model.php); list-table settings and columns will not apply.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+					error_log( 'SourceWeb: the Sourcing page is ' . $hook . ', not ' . SOURCEWEB_SRC_SCREEN . ' (menu-addresses.php); list-table settings and columns will not apply.' ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 				}
 				$first = false;
 				continue;
@@ -82,4 +82,49 @@ add_filter(
 	},
 	10,
 	2
+);
+
+/* ---------- The Sourcing page's tabs ---------- */
+
+/**
+ * The Sourcing page's tabs in menu order: slug => [label]. Sources, Keywords and Logs are here; every other
+ * tab comes from the sourceweb_sourcing_tabs filter.
+ *
+ * @return array
+ */
+function sourceweb_sourcing_tabs() {
+	static $memo = null; // the same answer all request: the menu, the current item, the title and the page ask for it
+	if ( null !== $memo ) {
+		return $memo;
+	}
+	$all = array(
+		'sources'  => array( 'Sources' ),
+		'keywords' => array( 'Keywords' ),
+	) + (array) apply_filters( 'sourceweb_sourcing_tabs', array() ) + array( SOURCEWEB_SRC_LOGS_TAB => array( 'Logs' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- a hook of WordPress core or another plugin
+	$out = array();
+	foreach ( array_keys( sourceweb_src_menu_order( array_map( fn( $t ) => (string) $t[0], $all ) ) ) as $k ) {
+		$out[ $k ] = $all[ $k ];
+	}
+	$memo = $out;
+	return $out;
+}
+
+/** The tab shown on the Sourcing page (Sources when none or an unknown one is asked for). */
+function sourceweb_sourcing_current_tab() {
+	$tab = sanitize_key( $_GET['tab'] ?? 'sources' ); // phpcs:ignore WordPress.Security.NonceVerification -- which screen to show
+	return isset( sourceweb_sourcing_tabs()[ $tab ] ) ? $tab : 'sources';
+}
+
+/** A Sourcing screen's address (tab '' or sources: the Sources screen). */
+function sourceweb_sourcing_url( $tab = '', array $args = array() ) {
+	return admin_url( sourceweb_src_tab_path( (string) $tab, $args ) );
+}
+
+// Sourcing → Settings: the plugin's own switch.
+add_filter(
+	'sourceweb_sourcing_tabs',
+	function ( $tabs ) {
+		$tabs[ SOURCEWEB_SRC_SETTINGS_TAB ] = array( 'Settings' );
+		return $tabs;
+	}
 );

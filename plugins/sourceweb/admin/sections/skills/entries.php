@@ -1,6 +1,6 @@
 <?php
 /**
- * The Skills tab's built-in entries (admin/pages/skills-page.php), written by hand from the code. Correct them here when
+ * The Skills tab's built-in entries (admin/pages/skills.php), written by hand from the code. Correct them here when
  * behaviour changes.
  *
  * @package sourceweb
@@ -443,7 +443,7 @@ function sourceweb_skills_builtin(): array {
 			'reads'  => __( 'The three logs.', 'sourceweb' ),
 			'writes' => __( 'Nothing when you view them.', 'sourceweb' ),
 			'sends'  => __( 'Nothing.', 'sourceweb' ),
-			'code'   => 'admin/pages/review.php',
+			'code'   => 'admin/pages/logs.php',
 		),
 		array(
 			'id'     => 'search_import',

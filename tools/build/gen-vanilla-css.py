@@ -48,6 +48,9 @@ PATHS = {
         "icons": "includes/core/icons.php",
         "js": "assets/shared/ui.js",
     },
+    "sourceweb": {
+        "icons": "includes/core/icons.php",
+    },
 }
 
 

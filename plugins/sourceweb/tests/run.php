@@ -4,7 +4,7 @@
  * tests/fixtures/match_cases.json (the same file as the workers' tests) and the phase 1 Sources model (sources-model.php)
  * against the live shapes of 25 Oct 2026 (tests/fixtures/phase1_live_sample.json), and the phase 2 keyword model
  * (keyword-store-model.php, keywords-model.php) against the live lists and keyword records
- * (tests/fixtures/phase2_live_sample.json), and the Sourcing menu's shape (menu-model.php, overview.php). Run by the
+ * (tests/fixtures/phase2_live_sample.json), and the Sourcing menu's shape (menu-addresses.php, menu.php). Run by the
  * Deploy check.
  *
  * Usage: php plugins/sourceweb-sourcing/tests/run.php
@@ -95,7 +95,7 @@ require dirname( __DIR__ ) . '/includes/keywords/keywords-model.php';
 require dirname( __DIR__ ) . '/includes/rules/rules-model.php';
 require dirname( __DIR__ ) . '/includes/core/retire-model.php';
 require dirname( __DIR__ ) . '/includes/rules/autoresolve-model.php';
-require dirname( __DIR__ ) . '/admin/menu-model.php';
+require dirname( __DIR__ ) . '/admin/menu-addresses.php';
 
 $fails = 0;
 $count = 0;
@@ -441,20 +441,20 @@ sourceweb_t( isset( $kw_us[0]['url'] ) && ! isset( $kw_us[0]['q'] ), 'an HTTPS:/
 // ---- the SourceWeb screens (owner, 25 Oct 2026: Overview first, Plugins screen links, retired addresses gone; 11 Nov
 // 2026: one item under Plugins, the screens as tabs, the same addresses) ----
 $inc   = dirname( __DIR__ ) . '/includes/';
-$menu  = (string) file_get_contents( $inc . '../admin/menu.php' ) . (string) file_get_contents( $inc . '../admin/dashboard/overview.php' );
+$menu  = (string) file_get_contents( $inc . '../admin/menu.php' ) . (string) file_get_contents( $inc . '../admin/pages/dashboard.php' );
 sourceweb_t( 'sourceweb' === SOURCEWEB_SRC_MENU, 'the menu has its own slug' );
 sourceweb_t( ! in_array( SOURCEWEB_SRC_MENU, array( SOURCEWEB_SRC_PAGE, 'sourceweb-review', 'sourceweb-enrich-review', 'sourceweb-inbox' ), true ), 'the menu slug is no screen\'s slug' );
 sourceweb_t( 'sourcing_page_' . SOURCEWEB_SRC_PAGE === SOURCEWEB_SRC_SCREEN, 'the page\'s screen id follows the menu\'s hook prefix ("sourcing")' );
 sourceweb_t( false !== strpos( $menu, "add_menu_page( 'SourceWeb', 'SourceWeb' . \$count, SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page', \$icon, '58.3' );" ) && false !== strpos( $menu, "\$GLOBALS['admin_page_hooks'][ SOURCEWEB_SRC_MENU ] = 'sourcing';" ), 'SourceWeb: its own top-level menu (core add_menu_page, at 58.3 in the Wugweb block), with the To review count, opening the Overview; the hook prefix stays "sourcing" (the screen id depends on it)' );
 sourceweb_t( false === strpos( $menu, 'kits_admin_fold_menu' ) && false !== strpos( $menu, "'separator-wugweb'" ), 'the menu needs no shared shell: no fold helper, its own separator above the block' );
 sourceweb_t( false === strpos( $menu, "'menu_order'" ), 'no top-level menu order of its own' );
-foreach ( array( '../admin/dashboard/overview.php', 'review/review-queue.php', 'sources/sourcing-policy.php' ) as $f ) {
+foreach ( array( '../admin/pages/dashboard.php', 'review/review-queue.php', 'sources/sourcing-policy.php' ) as $f ) {
 	sourceweb_t( false !== strpos( (string) file_get_contents( $inc . $f ), 'sourceweb_ui_page( ' ), "the screen in $f is drawn by sourceweb_ui_page()" );
 }
 sourceweb_t( false !== strpos( $menu, "add_submenu_page( SOURCEWEB_SRC_MENU, 'SourceWeb', 'Dashboard', SOURCEWEB_REVIEW_CAP, SOURCEWEB_SRC_MENU, 'sourceweb_sourcing_overview_page' )" ), 'Dashboard (the Overview) is the first item, at the menu\'s slug' );
 sourceweb_t( false !== strpos( (string) file_get_contents( $inc . 'review/review-queue.php' ), "add_submenu_page( SOURCEWEB_SRC_MENU, 'To review'" ), 'To review is a SourceWeb screen' );
-$enr = (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' );
-$uiq = (string) file_get_contents( $inc . '../admin/pages/main-page.php' ) . (string) file_get_contents( $inc . '../admin/tab-nav.php' );
+$enr = (string) file_get_contents( $inc . '../admin/enrichment.php' );
+$uiq = (string) file_get_contents( $inc . '../admin/screen.php' ) . (string) file_get_contents( $inc . '../admin/pages/review.php' ) . (string) file_get_contents( $inc . '../admin/tab-nav.php' );
 sourceweb_t( false === strpos( $enr, "add_submenu_page(" ) && false === strpos( $enr, 'sourceweb-enrich-review' ) && false === strpos( $uiq, 'sourceweb-enrich-review' ) && false !== strpos( $uiq, "'view' => 'enrichment'" ) && false !== strpos( $uiq, 'function sourceweb_ui_review_nav(' ), 'Enrichment review is a view of To review (&view=enrichment, sub-navigation), not a tab or a menu item of its own' );
 sourceweb_t( false === strpos( $all_inc_early = (string) file_get_contents( $inc . 'rules/relevance.php' ) . (string) file_get_contents( $inc . 'workers/relay.php' ), "\$tabs['rejected']" ) && false === strpos( $all_inc_early, "\$tabs['relay-log']" ) && false !== strpos( $menu, "SOURCEWEB_SRC_LOGS_TAB => array( 'Logs' )" ), 'one Logs tab is registered; Rejected and Relay log do not register tabs of their own' );
 preg_match( '/\$order = array\((.*?)\n\t\);/s', $uiq, $ord_m );
@@ -463,7 +463,7 @@ sourceweb_t( 8 === preg_match_all( '/=> __\(/', (string) ( $ord_m[1] ?? '' ) ), 
 sourceweb_t( false === strpos( $uiq, "'rejected'   => __(" ) && false === strpos( $uiq, "'relay-log'  => __(" ), 'tab bar and titles: Rejected and Relay log are views of Logs, not tabs' );
 $front = (string) file_get_contents( dirname( __DIR__ ) . '/assets/css/sourceweb-front.css' );
 $attr  = (string) file_get_contents( $inc . 'enhance/attribution.php' );
-sourceweb_t( 1 === preg_match( '/\bkit-|--kit-/', $attr . (string) file_get_contents( $inc . 'enhance/directory/enrichment-admin.php' ) . $front ) ? false : true, 'front end: no kit- class or --kit- variable in the plugin\'s markup or its stylesheet (no theme dependency)' );
+sourceweb_t( 1 === preg_match( '/\bkit-|--kit-/', $attr . (string) file_get_contents( $inc . '../admin/enrichment.php' ) . $front ) ? false : true, 'front end: no kit- class or --kit- variable in the plugin\'s markup or its stylesheet (no theme dependency)' );
 sourceweb_t( false !== strpos( $front, '--sourceweb-ink: #' ) && 0 === preg_match( '/var\(--(?!sourceweb-)/', $front ), 'front stylesheet: its own --sourceweb-* variables with hard defaults, no other variable' );
 foreach ( array( 'sourceweb-src', 'sourceweb-src--link', 'sourceweb-src-icon', 'sourceweb-src-icon--letter', 'sourceweb-src-name', 'sourceweb-card-time', 'sourceweb-rel-time' ) as $cls ) {
 	sourceweb_t( false !== strpos( $front, '.' . $cls ) && false !== strpos( $attr, $cls ), "front: class $cls is printed and styled by the plugin's stylesheet" );
@@ -494,7 +494,7 @@ $fn_dup = array_keys( array_filter( array_count_values( array_map( 'strtolower',
 sourceweb_t( array() === $fn_dup, 'every function is declared once (' . implode( ', ', $fn_dup ) . ')' );
 sourceweb_t( false !== strpos( $menu, "\$tabs[ SOURCEWEB_SRC_SETTINGS_TAB ] = array( 'Settings' );" ) && false === strpos( $menu, 'sourceweb_sourcing_own_settings_tab' ), 'Sourcing → Settings is a shell screen (no classic callback)' );
 // One way to draw each screen: no tab registers a classic callback, no ui=classic switch, no screen options.
-sourceweb_t( ! preg_match( '/\$tabs\[[^\]]+\] = array\( \'[^\']+\', /', $all_inc ) && false !== strpos( (string) file_get_contents( $inc . 'rules/rules-admin.php' ), "array( 'rules' => array( 'Rules' ) )" ), 'no tab registers a classic callback' );
+sourceweb_t( ! preg_match( '/\$tabs\[[^\]]+\] = array\( \'[^\']+\', /', $all_inc ) && false !== strpos( (string) file_get_contents( $inc . 'rules/rule-saves.php' ), "array( 'rules' => array( 'Rules' ) )" ), 'no tab registers a classic callback' );
 sourceweb_t( false === strpos( $all_inc, "'classic'" ) && false === strpos( $all_inc, 'ui=classic' ) && false === strpos( $all_inc, "'ui' => 'next'" ), 'no ui=classic or ui=next switch' );
 sourceweb_t( false === strpos( $all_inc, 'add_screen_option(' ) && false === strpos( $all_inc, 'set_screen_option_' ), 'no screen options (the shell has its own)' );
 sourceweb_t( array() === array_filter( array( 'review', 'enrichment', 'sources', 'publishers', 'keywords', 'suggestions', 'sections', 'categories', 'ai-keys', 'simple' ), fn( $t ) => file_exists( $inc . 'class-sourceweb-sourcing-' . $t . '-table.php' ) ) && ! file_exists( $inc . 'class-sourceweb-workers-table.php' ), 'the classic list tables are gone' );
@@ -503,7 +503,7 @@ sourceweb_t( false === strpos( $all_inc, "add_submenu_page( 'sourceweb-inbox'" )
 // Retired addresses (owner, 25 Oct 2026): the old tab redirects and the old POST tab names are gone; the phase switch stays.
 $sites  = (string) file_get_contents( $inc . 'sources/source-sites.php' );
 $policy = (string) file_get_contents( $inc . 'sources/sourcing-policy.php' );
-$rules  = (string) file_get_contents( $inc . 'rules/rules-admin.php' );
+$rules  = (string) file_get_contents( $inc . 'rules/rule-saves.php' );
 sourceweb_t( false === strpos( $sites, "'publishers'    => array( 'tab' => 'sources' )" ) && false === strpos( $sites, ', 301 )' ), 'no 301 map for the old Publishers, Feeds, Library, Opportunities and Relay tabs' );
 sourceweb_t( false === strpos( $policy, "array( 'publishers' => 'sources', 'library' => 'feeds', 'opportunities' => 'feeds' )" ), 'no translation of old POST tab names' );
 sourceweb_t( false !== strpos( $rules, 'sourceweb_rules_live()' ) && false !== strpos( $rules, "wp_safe_redirect( sourceweb_rules_url( \$tab, array_map( 'rawurlencode', \$q ) ) ); // 302" ), 'the phase 3 switch (old tabs to Rules, 302) stays' );

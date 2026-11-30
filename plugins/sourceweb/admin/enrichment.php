@@ -2,7 +2,7 @@
 /**
  * Directory enrichment in WP Admin:
  * - Sourcing → Enrichment review (Directory → Enrichment review until 25 Oct 2026): its menu item and the filter its
- *   lists use (sourceweb_enrich_where()); the screen is review.php.
+ *   lists use (sourceweb_enrich_where()); the screen is admin/pages/review.php.
  * - The Directory enrichment settings (each source on or off, the live Google block's key and monthly cap): their
  *   options and checks; they are set on SourceWeb → Settings.
  * - On each listing: the source icon and name beside every field the worker set (hover: the page and the date).
@@ -176,7 +176,7 @@ function sourceweb_enrich_flag_label( $k ) {
 	return array( 'invite_claim' => 'Invite to claim', 'reported_closed' => 'Reported closed', 'duplicate' => 'Possible duplicate', 'identity' => 'Identity unresolved' )[ $k ] ?? $k;
 }
 
-/* ---------- To review → Enrichment review (a view of the To review tab, drawn by main-page.php) ---------- */
+/* ---------- To review → Enrichment review (a view of the To review tab, drawn by admin/pages/review.php) ---------- */
 
 /** Proposals waiting for a decision: the count beside the Enrichment review link. */
 function sourceweb_enrich_pending_count(): int {

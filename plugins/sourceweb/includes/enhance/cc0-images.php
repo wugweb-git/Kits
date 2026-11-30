@@ -914,7 +914,7 @@ function sourceweb_cc0_counts() {
 }
 
 /** The Pictures box on the Dashboard: publisher images and CC0 photos. */
-function sourceweb_cc0_site_check() {
+function sourceweb_section_dashboard_pictures() {
 	$c = sourceweb_cc0_counts();
 	echo '<p>On News, Library and research items:</p><table class="widefat striped"><thead><tr><th scope="col">What</th><th scope="col">Items</th></tr></thead><tbody>';
 	foreach (

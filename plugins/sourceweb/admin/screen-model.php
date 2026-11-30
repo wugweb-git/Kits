@@ -17,7 +17,7 @@ const SOURCEWEB_REVIEW_PER_PAGE = 50;
 /** Listing details: listings per page. */
 const SOURCEWEB_ENRICH_PER_PAGE = 20;
 
-/** Listing details: the status views, in today's order (enrichment-admin.php). */
+/** Listing details: the status views, in today's order (admin/enrichment.php). */
 const SOURCEWEB_ENRICH_VIEWS = array(
 	'pending'  => 'Waiting',
 	'applied'  => 'Applied',

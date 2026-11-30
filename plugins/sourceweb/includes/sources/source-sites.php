@@ -1,7 +1,7 @@
 <?php
 /**
  * Sourcing → Sources (owner, 24 Oct 2026): one row per host, publishers and press sites together. The screen is drawn
- * by main-page.php (sourceweb/v1 routes); this file has its rows, saves, help tabs, the figures it
+ * by admin/pages/sources.php (sourceweb/v1 routes); this file has its rows, saves, help tabs, the figures it
  * shows and how they are gathered:
  *
  * - Items: fetched in 30 days and published (all time), from one query over the sourced types' sourceweb_source_url meta,
