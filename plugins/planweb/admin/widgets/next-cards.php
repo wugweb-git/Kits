@@ -2,7 +2,7 @@
 /**
  * Dashboard stat cards, the plugin's own (owner, 28 Nov 2026: every plugin stands alone and looks the same).
  * Plain HTML, no script, no chart library, and no call into any other plugin. The cards use the shared kpi/pill/button
- * helpers (admin/views/components.php); a state is said in words and an icon, never by colour alone.
+ * helpers (admin/components.php); a state is said in words and an icon, never by colour alone.
  *
  * Each card: label, value (already formatted), and optionally sub (one small line), button [label, url] and
  * tone ('warn' or 'error'; 'tone_text' replaces the words shown with it, '' shows the icon only).

@@ -1,96 +1,14 @@
 <?php
 /**
- * PlanWeb's Dashboard, Entries, Skills and Settings screens, drawn with WordPress's own admin markup (the Calendar is in
- * admin/menu.php, the tab bar and the addresses in admin/tab-nav.php).
+ * PlanWeb → Settings (admin.php?page=planweb&tab=settings): the calendar feed key, the scheduled jobs
+ * (admin/sections/settings/jobs.php), the site schedule and data switches, and the channel logos
+ * (admin/sections/settings/logos.php). Inside the frame (admin/screen.php).
  *
  * @package planweb
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
-}
-
-require_once __DIR__ . '/skills-page.php'; // the Skills tab
-
-/**
- * Dashboard and Entries show what is coming up and the add form; Settings holds the calendar feed key and the scheduled
- * jobs; Skills describes what PlanWeb does (skills-page.php). Core markup only.
- *
- * @param string $screen 'dashboard', 'entries', 'skills' or 'settings'.
- */
-function planweb_page_screen( string $screen ) {
-	$labels = array(
-		'dashboard' => __( 'Dashboard', 'planweb' ),
-		'entries'   => __( 'Entries', 'planweb' ),
-		'skills'    => __( 'Skills', 'planweb' ),
-		'settings'  => __( 'Settings', 'planweb' ),
-	);
-	planweb_page_open( $screen, $labels[ $screen ] ?? '' );
-
-	if ( 'skills' === $screen ) {
-		planweb_skills_render();
-		planweb_page_close();
-		return;
-	}
-
-	if ( 'settings' === $screen ) {
-		planweb_page_settings();
-		planweb_page_close();
-		return;
-	}
-
-	echo '<p class="planweb-help">' . esc_html__( 'Nothing on this calendar is posted to any social network: it is the team\'s plan.', 'planweb' ) . '</p>';
-	$today = wp_date( 'Y-m-d' );
-	if ( 'entries' === $screen ) {
-		$from  = wp_date( 'Y-m-d', time() - 30 * DAY_IN_SECONDS );
-		$to    = wp_date( 'Y-m-d', time() + 365 * DAY_IN_SECONDS );
-		$title = __( 'Entries (the last 30 days and the next year)', 'planweb' );
-	} else {
-		$from  = $today;
-		$to    = wp_date( 'Y-m-d', time() + 60 * DAY_IN_SECONDS );
-		$title = __( 'Coming up (next 60 days)', 'planweb' );
-	}
-	$entries = planweb_entries( $from, $to );
-	echo planweb_h( 2, $title, 'entries' === $screen ? 'list' : 'calendar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	if ( ! $entries ) {
-		echo planweb_state( 'empty', __( 'Nothing here yet', 'planweb' ), __( 'Add an entry below.', 'planweb' ), planweb_btn( __( 'Add an entry', 'planweb' ), 'add', array( 'href' => '#planweb-form', 'variant' => 'primary' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	} else {
-		$rows = array();
-		foreach ( $entries as $e ) {
-			$href   = planweb_url(
-				array(
-					'm'    => substr( $e['date'], 0, 7 ),
-					'edit' => $e['id'],
-				)
-			) . '#planweb-form';
-			$rows[] = array(
-				'date'   => esc_html( planweb_date_label( $e['date'] ) . ( '' !== $e['time'] ? ' ' . $e['time'] : '' ) ) . '<span class="planweb-when">' . esc_html( planweb_when( $e['date'] ) ) . '</span>',
-				'entry'  => '<a href="' . esc_url( $href ) . '">' . esc_html( $e['title'] ) . '</a>',
-				'type'   => planweb_type_badge( $e['type'] ),
-				'status' => planweb_status_badge( $e['status'] ),
-				'edit'   => planweb_ibtn( 'pen-line', sprintf( /* translators: %s: entry title. */ __( 'Edit %s', 'planweb' ), $e['title'] ), array( 'href' => $href, 'variant' => 'outline', 'size' => 'sm' ) ),
-			);
-		}
-		planweb_simple_table(
-			'planweb-entries',
-			array(
-				'date'   => __( 'Date', 'planweb' ),
-				'entry'  => __( 'Entry', 'planweb' ),
-				'type'   => __( 'Type', 'planweb' ),
-				'status' => __( 'Status', 'planweb' ),
-				'edit'   => __( 'Edit', 'planweb' ),
-			),
-			$rows,
-			array(
-				'primary' => 'entry',
-				'foot'    => false,
-				'caption' => $title,
-			)
-		);
-	}
-	echo '<p class="planweb-actions">' . planweb_btn( __( 'Open the month calendar', 'planweb' ), 'calendar', array( 'href' => planweb_url( array( 'm' => wp_date( 'Y-m' ) ) ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-	planweb_form( null, wp_date( 'Y-m' ) ); // Nonce, capability check and escaping are in the form and its admin-post handler.
-	planweb_page_close();
 }
 
 /** Settings: the calendar feed key (administrators) and the scheduled jobs. */
@@ -133,13 +51,13 @@ function planweb_page_settings() {
 	} else {
 		echo planweb_state( 'disconnected', __( 'The feed is off', 'planweb' ), __( 'There is no key, so no calendar can subscribe.', 'planweb' ), $form ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
-	planweb_jobs_panel( false, 'settings' );
-	planweb_page_options();
-	planweb_logos_section();
+	planweb_section_settings_jobs( false, 'settings' );
+	planweb_section_settings_options();
+	planweb_section_settings_logos();
 }
 
 /** The two switches: the site schedule and "Delete this plugin's data" (core's options screen saves them). */
-function planweb_page_options() {
+function planweb_section_settings_options() {
 	echo planweb_h( 2, __( 'Site schedule and data', 'planweb' ), 'database', 'planweb-options' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<form method="post" action="' . esc_url( admin_url( 'options.php' ) ) . '"><div class="planweb-card">';
 	settings_fields( 'planweb' );

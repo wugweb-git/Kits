@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // REST permission callback (nonce, application password, capability).
 require_once __DIR__ . '/includes/rest/standalone-fallback.php';
-require_once __DIR__ . '/includes/mailweb-icons.php'; // MailWeb's own icon set and brand marks (generated).
+require_once __DIR__ . '/includes/core/icons.php'; // MailWeb's own icon set and brand marks (generated).
 
 define( 'MAILWEB_VERSION', '3.9.0' );
 define( 'MAILWEB_FILE', __FILE__ );
@@ -67,7 +67,7 @@ add_action(
 // mail-cap.php ask it on every email).
 require_once MAILWEB_DIR . 'includes/settings/sending-mode.php';
 require_once MAILWEB_DIR . 'includes/core/caps.php'; // MailWeb's own capability, MAILWEB_CAP = manage_mailweb (granted from edit_others_posts).
-require_once MAILWEB_DIR . 'admin/tables/admin-table.php';
+require_once MAILWEB_DIR . 'admin/tables/simple-table.php';
 require_once MAILWEB_DIR . 'admin/help-tab.php';
 if ( file_exists( MAILWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once MAILWEB_DIR . 'includes/plugin-info.php';
@@ -77,7 +77,7 @@ if ( file_exists( MAILWEB_DIR . 'includes/registry-updates.php' ) ) {
 	require_once MAILWEB_DIR . 'includes/registry-updates.php';
 }
 require_once MAILWEB_DIR . 'includes/core/crypto.php';
-require_once MAILWEB_DIR . 'includes/models/addresses.php';
+require_once MAILWEB_DIR . 'includes/core/addresses.php';
 require_once MAILWEB_DIR . 'includes/settings/settings-save.php';
 require_once MAILWEB_DIR . 'includes/integrations/imap/imap-parse.php'; // pure IMAP and message parsing for the generic IMAP provider.
 require_once MAILWEB_DIR . 'includes/integrations/imap/imap-client.php'; // the socket IMAP client and the Mail-API-shaped layer on it.
@@ -105,7 +105,7 @@ add_action(
 );
 require_once MAILWEB_DIR . 'includes/modules/utm/utm.php'; // the site's own links in its emails tagged (utm_source=site-email).
 require_once MAILWEB_DIR . 'includes/modules/inbox/inbox.php';
-require_once MAILWEB_DIR . 'admin/pages/settings-tab.php';
+require_once MAILWEB_DIR . 'admin/pages/settings.php';
 require_once MAILWEB_DIR . 'includes/integrations/crm-sync.php';
 // The FluentCRM helpers (list, tags, subscribe, contact for an address, block list, UTM tags) are loaded only on a site
 // where FluentCRM or Fluent Forms is active, on plugins_loaded once those have loaded.
@@ -119,13 +119,17 @@ add_action(
 	},
 	5
 );
-require_once MAILWEB_DIR . 'admin/dashboard/widget-cards.php'; // the dashboard cards, MailWeb's own.
-require_once MAILWEB_DIR . 'admin/dashboard/overview.php';
-require_once MAILWEB_DIR . 'admin/pages/home.php';
+require_once MAILWEB_DIR . 'admin/widgets/mail-cards.php'; // the dashboard cards, MailWeb's own.
+require_once MAILWEB_DIR . 'admin/widgets/mail.php'; // the WordPress Dashboard widget and the unread counts.
+require_once MAILWEB_DIR . 'admin/menu.php'; // the menu: Inbox, Dashboard, Settings, Email Logs, Skills.
+require_once MAILWEB_DIR . 'admin/plugin-links.php'; // Inbox, Dashboard and Settings on the Plugins screen.
+require_once MAILWEB_DIR . 'admin/pages/dashboard.php';
 require_once MAILWEB_DIR . 'admin/tab-nav.php'; // screen addresses and the tab bar.
-require_once MAILWEB_DIR . 'admin/views/components.php'; // the shared page header, buttons, pills, states, rows, table toolbar, brand marks.
-require_once MAILWEB_DIR . 'admin/settings-ui/logos.php'; // provider logos from the Media Library (Settings → Logos).
-require_once MAILWEB_DIR . 'admin/pages/native-screens.php'; // the Dashboard, Inbox list and Settings, drawn by WordPress.
+require_once MAILWEB_DIR . 'admin/components.php'; // the shared page header, buttons, pills, states, rows, table toolbar, brand marks.
+require_once MAILWEB_DIR . 'admin/sections/settings/logos.php'; // provider logos from the Media Library (Settings → Logos).
+require_once MAILWEB_DIR . 'admin/pages/inbox.php'; // the Inbox page and its list, drawn by WordPress.
+require_once MAILWEB_DIR . 'admin/pages/logs.php'; // the Email Logs page.
+require_once MAILWEB_DIR . 'admin/pages/skills.php'; // the Skills page, its entries and the owner's own.
 require_once MAILWEB_DIR . 'includes/rest/rest.php';
 require_once MAILWEB_DIR . 'includes/cron/dashboard-counts.php';
 require_once MAILWEB_DIR . 'includes/integrations/fluentsmtp.php';

@@ -269,7 +269,7 @@ function mailweb_imap_send( array $req, array $headers ): bool {
 }
 
 /** Mail → Settings → Mail provider. */
-function mailweb_provider_screen(): void {
+function mailweb_section_settings_provider(): void {
 	$st    = mailweb_provider_state();
 	$kind  = $st['kind'];
 	$imap  = mailweb_imap_settings();

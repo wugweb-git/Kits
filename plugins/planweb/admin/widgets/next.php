@@ -16,14 +16,14 @@ add_action(
 		if ( ! planweb_on() || ! current_user_can( 'edit_planweb_entries' ) ) {
 			return;
 		}
-		wp_add_dashboard_widget( 'planweb_next', __( 'PlanWeb: next 7 days', 'planweb' ), 'planweb_dashboard_widget' );
+		wp_add_dashboard_widget( 'planweb_next', __( 'PlanWeb: next 7 days', 'planweb' ), 'planweb_widget_next' );
 	}
 );
 
 /**
  * The box. Only what has value: with nothing planned it is one short line and one button; zero figures get no card.
  */
-function planweb_dashboard_widget() {
+function planweb_widget_next() {
 	// KPI cards from the stored counts (includes/cron/dashboard-counts.php); a missing or yesterday's count is asked for in the
 	// background, never made while the Dashboard loads.
 	$counts = get_transient( PLANWEB_COUNTS );

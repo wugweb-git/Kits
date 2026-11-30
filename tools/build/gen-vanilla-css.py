@@ -54,6 +54,8 @@ PATHS = {
     "rankweb": {
         "icons": "includes/core/icons.php",
     },
+    "mailweb": {"icons": "includes/core/icons.php"},
+    "planweb": {"icons": "includes/core/icons.php"},
 }
 
 

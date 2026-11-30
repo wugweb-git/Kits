@@ -47,7 +47,7 @@ function mailweb_save_setting( $key, $value ) {
 }
 
 /**
- * MailWeb → Settings URL: 'sending' is Site sending (settings-tab.php), anything else the shell Settings screen.
+ * MailWeb → Settings URL: 'sending' is Site sending (admin/pages/settings.php), anything else the main Settings view.
  *
  * @param string $sub    'incoming' or 'sending'.
  * @param array  $args   More query arguments.
