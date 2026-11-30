@@ -1,6 +1,6 @@
 <?php
 /**
- * The Skills tab's built-in entries (admin/pages/skills-page.php), written by hand from the code. Correct them here when
+ * The Skills tab's built-in entries (admin/pages/skills.php), written by hand from the code. Correct them here when
  * behaviour changes.
  *
  * @package rankweb
@@ -502,7 +502,7 @@ function rankweb_skills_builtin(): array {
 			'reads'  => __( 'The stored counts and last results.', 'rankweb' ),
 			'writes' => __( 'Your module switches and settings, when you save them.', 'rankweb' ),
 			'sends'  => __( 'Nothing.', 'rankweb' ),
-			'code'   => 'admin/pages/native-screens.php',
+			'code'   => 'admin/screen.php',
 		),
 		array(
 			'id'     => 'widget',
@@ -514,7 +514,7 @@ function rankweb_skills_builtin(): array {
 			'reads'  => __( 'The stored counts.', 'rankweb' ),
 			'writes' => __( 'Nothing.', 'rankweb' ),
 			'sends'  => __( 'Nothing.', 'rankweb' ),
-			'code'   => 'admin/dashboard/widget.php',
+			'code'   => 'admin/widgets/counts.php',
 		),
 		array(
 			'id'     => 'rest',

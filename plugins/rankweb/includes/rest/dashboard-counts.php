@@ -204,7 +204,7 @@ function rankweb_count_schema_gaps(): array {
 }
 
 /**
- * FAQ coverage from the FAQ count (faq-page.php; this job runs it when its hour has run out).
+ * FAQ coverage from the FAQ count (admin/pages/faq.php; this job runs it when its hour has run out).
  *
  * @return array [ 'on' => bool, 'pages' => n, 'drafts' => n, 'questions' => n ].
  */

@@ -51,6 +51,9 @@ PATHS = {
     "sourceweb": {
         "icons": "includes/core/icons.php",
     },
+    "rankweb": {
+        "icons": "includes/core/icons.php",
+    },
 }
 
 

@@ -16,8 +16,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/../../includes/rankweb-icons.php';
-require_once __DIR__ . '/../views/components.php';
+require_once __DIR__ . '/../../includes/core/icons.php';
+require_once __DIR__ . '/../components.php';
 
 // The RankWeb Overview's FAQ status asks for this when the hourly count has run out (5 Nov 2026).
 add_action( 'rankweb_faq_index_build', fn() => rankweb_faq_index( true ) );
@@ -116,7 +116,7 @@ function rankweb_faq_can_edit( $store, $id ) {
 add_action(
 	'admin_menu',
 	function () {
-		$hook = add_submenu_page( RANKWEB_SEO_MENU, 'FAQ', 'FAQ', RANKWEB_CAP, 'rankweb-faq', 'rankweb_faq_admin_page' ); // RankWeb → FAQ (overview.php has the menu)
+		$hook = add_submenu_page( RANKWEB_SEO_MENU, 'FAQ', 'FAQ', RANKWEB_CAP, 'rankweb-faq', 'rankweb_screen_faq' ); // RankWeb → FAQ (menu.php has the menu)
 		if ( $hook ) {
 			add_action( 'load-' . $hook, 'rankweb_faq_admin_load' );
 		}
@@ -464,19 +464,19 @@ add_action(
 	}
 );
 
-/** RankWeb → FAQ on the Kits shell (main-page.php). */
-function rankweb_faq_admin_page() {
+/** RankWeb → FAQ on the Kits shell (tabs.php). */
+function rankweb_screen_faq() {
 	rankweb_ui_page( 'faq' );
 }
 
 /** The FAQ screen's body: notices, FAQ box on, the list, the counts. */
-function rankweb_faq_admin_body() {
+function rankweb_page_faq() {
 	if ( ! class_exists( 'WP_List_Table' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 	}
-	require_once __DIR__ . '/../tables/class-rankweb-faq-list-table.php';
+	require_once __DIR__ . '/../tables/class-rankweb-faq-table.php';
 	$ix    = rankweb_faq_index();
-	$table = new RankWeb_FAQ_List_Table( $ix['rows'] );
+	$table = new RankWeb_FAQ_Table( $ix['rows'] );
 	$table->prepare_items();
 	if ( isset( $_GET['approved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- a notice after the redirect
 		wp_admin_notice( esc_html( sprintf( '%d questions approved.', (int) $_GET['approved'] ) ), array( 'type' => 'success', 'dismissible' => true ) ); // phpcs:ignore WordPress.Security.NonceVerification

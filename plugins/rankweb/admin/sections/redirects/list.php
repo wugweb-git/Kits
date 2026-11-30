@@ -18,8 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/../../includes/rankweb-icons.php';
-require_once __DIR__ . '/../views/components.php';
+require_once __DIR__ . '/../../../includes/core/icons.php';
+require_once __DIR__ . '/../../components.php';
 
 /** Rules on a page of the list. */
 const RANKWEB_REDIRECT_LIST_PER_PAGE = 20;
@@ -264,7 +264,7 @@ function rankweb_redirect_list_menus( int $code, string $type ): string {
  * The list: notice, add form (or edit form), search and filter, the table with its buttons, pages.
  * With Rank Math's list in use: a short note and a button to Rank Math.
  */
-function rankweb_redirect_list_render(): void {
+function rankweb_section_redirects_list(): void {
 	if ( 'native' !== rankweb_redirect_store() ) {
 		echo '<div class="rankweb-rl">' . rankweb_state( 'partial', __( 'Rank Math keeps the redirects', 'rankweb' ), __( 'Rank Math\'s list is in use, so redirects are added, edited and deleted there.', 'rankweb' ), rankweb_btn( __( 'Open Rank Math redirections', 'rankweb' ), 'external-link', array( 'href' => admin_url( 'admin.php?page=rank-math-redirections' ), 'variant' => 'primary' ) ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		return;

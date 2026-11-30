@@ -1,0 +1,79 @@
+<?php
+/**
+ * The Settings form: one group's fields (Settings tab) or the module switches (Modules tab), saved through
+ * rankweb_seo_settings_save().
+ *
+ * @package rankweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** The Settings form: one group at a time (Settings tab), or the module switches (Modules tab). */
+function rankweb_section_settings_form( bool $modules_only ): void {
+	$tabs = rankweb_seo_setting_tabs();
+	$page = $modules_only ? 'rankweb-modules' : 'rankweb-settings';
+	$tab  = $modules_only ? 'modules' : sanitize_key( wp_unslash( $_GET['tab'] ?? 'titles' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! isset( $tabs[ $tab ] ) || ( ! $modules_only && 'modules' === $tab ) ) {
+		$tab = $modules_only ? 'modules' : 'titles';
+	}
+	if ( 'POST' === ( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' ) ) ) && check_admin_referer( 'rankweb_native_' . $tab ) && current_user_can( 'manage_options' ) ) {
+		$posted = array();
+		foreach ( (array) wp_unslash( $_POST['f'] ?? array() ) as $k => $v ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$posted[ sanitize_text_field( (string) $k ) ] = is_scalar( $v ) ? (string) $v : '';
+		}
+		$on = array();
+		foreach ( (array) ( $_POST['on'] ?? array() ) as $k => $v ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$on[ sanitize_key( (string) $k ) ] = (bool) $v;
+		}
+		rankweb_seo_settings_save( $tab, $posted, ! empty( $_POST['reset'] ), $on );
+		wp_admin_notice( esc_html__( 'Settings saved.', 'rankweb' ), array( 'type' => 'success' ) );
+	}
+	if ( ! $modules_only && function_exists( 'rankweb_section_settings_rank_math' ) ) {
+		echo rankweb_section_settings_rank_math(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
+	}
+	echo '<h2>' . esc_html( 'modules' === $tab ? __( 'Modules', 'rankweb' ) : (string) ( $tabs[ $tab ]['label'] ?? '' ) ) . '</h2>';
+	echo '<form method="post" action="' . esc_url( rankweb_admin_page_url( $page, $modules_only ? array() : array( 'tab' => $tab ) ) ) . '">';
+	wp_nonce_field( 'rankweb_native_' . $tab );
+	if ( 'modules' === $tab ) {
+		$rows = array();
+		foreach ( rankweb_seo_modules() as $key => $m ) {
+			if ( empty( $m['switch'] ) ) {
+				continue;
+			}
+			$is_on  = rankweb_seo_module_on( $key );
+			$label  = (string) ( $m['label'] ?? $key );
+			$rows[] = rankweb_row(
+				rankweb_icon( 'plug' ),
+				$label,
+				(string) ( $m['desc'] ?? '' ),
+				$is_on ? rankweb_pill( 'success', __( 'On', 'rankweb' ) ) : rankweb_pill( 'neutral', __( 'Off', 'rankweb' ), 'power' ),
+				'<label class="rankweb-check"><input type="checkbox" name="on[' . esc_attr( $key ) . ']" value="1"' . checked( $is_on, true, false ) . '><span class="screen-reader-text">' . esc_html( sprintf( /* translators: %s: module name. */ __( 'Switch on %s', 'rankweb' ), $label ) ) . '</span></label>'
+			);
+		}
+		echo rankweb_rows( $rows ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	} else {
+		$fields = '';
+		foreach ( rankweb_seo_tab_fields( $tab ) as $key => $list ) {
+			foreach ( $list as $const => $f ) {
+				$saved = rankweb_seo_saved();
+				$value = array_key_exists( $const, (array) ( $saved[ $key ] ?? array() ) ) ? $saved[ $key ][ $const ] : $f['default']; // what is stored now, not the constant fixed at the start of this request
+				$text  = rankweb_seo_field_text( (string) $f['type'], $value );
+				$name  = 'f[' . esc_attr( $const ) . ']';
+				if ( in_array( $f['type'], array( 'int', 'text' ), true ) ) {
+					$control = '<input id="' . esc_attr( $const ) . '" type="' . ( 'int' === $f['type'] ? 'number' : 'text' ) . '" name="' . $name . '" value="' . esc_attr( $text ) . '">';
+				} else {
+					$control = '<textarea id="' . esc_attr( $const ) . '" rows="' . (int) min( 12, max( 3, substr_count( $text, "\n" ) + 2 ) ) . '" name="' . $name . '">' . esc_textarea( $text ) . '</textarea>';
+				}
+				$fields .= rankweb_field( (string) $const, (string) ( $f['label'] ?? $const ), $control, (string) ( $f['help'] ?? '' ) );
+			}
+		}
+		if ( '' === $fields ) {
+			echo rankweb_state( 'empty', __( 'Nothing to set here', 'rankweb' ), __( 'This group has no settings of its own.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		} else {
+			echo '<div class="rankweb-card">' . $fields . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each field escapes its own parts.
+		}
+	}
+	echo '<p class="submit">' . rankweb_submit( __( 'Save changes', 'rankweb' ), 'save', 'primary', 'save' ) . ' ' . rankweb_btn( __( 'Restore defaults', 'rankweb' ), 'restore', array( 'type' => 'submit', 'name' => 'reset', 'value' => '1', 'attrs' => ' data-rankweb-confirm="' . esc_attr__( 'Restore the defaults on this tab?', 'rankweb' ) . '"' ) ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}

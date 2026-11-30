@@ -163,7 +163,7 @@ add_action(
 /**
  * The same card as plain HTML, for the Settings screen: one row with the service's mark, its state and its button. Escaped here.
  */
-function rankweb_rm_card_html(): string {
+function rankweb_section_settings_rank_math(): string {
 	$r = rankweb_rm_row();
 	$b = $r['button'];
 	$a = '';

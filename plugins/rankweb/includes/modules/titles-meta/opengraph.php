@@ -3,7 +3,7 @@
  * Share cards (Open Graph and Twitter tags): what Rank Math prints, adjusted where its settings cannot say it. Rank
  * Math prints every tag; a share image chosen in Rank Math always wins.
  *
- * - The share image when none is chosen: rankweb_seo_image() (helpers.php) picks it: the item's own image (for News,
+ * - The share image when none is chosen: rankweb_seo_image() (shared-rules.php) picks it: the item's own image (for News,
  *   Library, research and Opportunities the publisher's image, linked), else the featured image (a listing's logo), a
  *   Library item's hosted PDF cover, a Page's own band photo; else the site share image. It is added with its type and
  *   alt text: the picture's own alt text, else the page's title (never the focus keyword).

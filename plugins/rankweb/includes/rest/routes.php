@@ -665,7 +665,7 @@ function rankweb_rest_save_keep_listings( WP_REST_Request $request ) {
 }
 
 /**
- * The site's default share image (helpers.php rankweb_seo_default_image()): an image from the media library, or 0 for none.
+ * The site's default share image (shared-rules.php rankweb_seo_default_image()): an image from the media library, or 0 for none.
  *
  * @param WP_REST_Request $request Request.
  */

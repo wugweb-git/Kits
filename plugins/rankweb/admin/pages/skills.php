@@ -6,7 +6,7 @@
  * the file), so they are the place to correct when behaviour changes. Add, change or remove entries with the filter
  * rankweb_skills.
  *
- * "Add a skill" keeps the owner's own entries (skills-own.php); they are listed and downloaded with the rest.
+ * "Add a skill" keeps the owner's own entries (sections/skills/own.php); they are listed and downloaded with the rest.
  *
  * The same list downloads as a SKILL.md file ("Download as a skill"), so an AI assistant can be told what RankWeb does
  * on this site. Modules switched off on this site are marked in both.
@@ -43,8 +43,8 @@ function rankweb_skills_groups(): array {
 	);
 }
 
-require_once __DIR__ . '/skills-entries.php'; // rankweb_skills_builtin()
-require_once __DIR__ . '/skills-own.php'; // the owner's own entries: Add a skill, Remove
+require_once __DIR__ . '/../sections/skills/entries.php'; // rankweb_skills_builtin()
+require_once __DIR__ . '/../sections/skills/own.php'; // the owner's own entries: Add a skill, Remove
 
 /** Every entry, cleaned. Filter rankweb_skills adds, changes or removes entries. */
 function rankweb_skills(): array {
@@ -146,7 +146,7 @@ add_action(
 );
 
 /** The tab's content. */
-function rankweb_skills_render(): void {
+function rankweb_page_skills(): void {
 	$skills = rankweb_skills();
 	rankweb_skills_notice();
 	echo '<p class="description">' . esc_html__( 'Everything RankWeb does by itself or when asked: what exactly happens, why, when it runs, what it reads, what it stores, and what leaves your site. This page only describes; it runs nothing.', 'rankweb' ) . '</p>';
@@ -155,7 +155,7 @@ function rankweb_skills_render(): void {
 	echo '<input type="hidden" name="action" value="rankweb_skills_md">';
 	echo rankweb_btn( __( 'Download as a skill (SKILL.md)', 'rankweb' ), 'download', array( 'type' => 'submit' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
-	rankweb_skills_add_form();
+	rankweb_section_skills_own();
 	foreach ( rankweb_skills_groups() as $slug => $title ) {
 		$in = array_filter( $skills, fn( $s ) => $s['group'] === $slug );
 		if ( ! $in ) {

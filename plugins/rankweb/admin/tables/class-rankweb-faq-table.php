@@ -2,7 +2,7 @@
 /**
  * RankWeb → FAQ: the core list table of items with an FAQ (rankweb_faq_index() rows). Views: "With an FAQ" and
  * "Waiting for approval" (items with draft questions; bulk Approve). Search by name, sort by name, type or questions
- * shown, filter by type. Loaded by rankweb_faq_admin_body() only.
+ * shown, filter by type. Loaded by rankweb_page_faq() only.
  *
  * @package rankweb
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Items with an FAQ, as a core list table. */
-class RankWeb_FAQ_List_Table extends WP_List_Table {
+class RankWeb_FAQ_Table extends WP_List_Table {
 
 	/** @var array rankweb_faq_index() rows */
 	private $all;

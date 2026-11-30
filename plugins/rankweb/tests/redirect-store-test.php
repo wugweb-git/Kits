@@ -576,7 +576,7 @@ $check( 1 === rankweb_redirect_native_get( $paused[0] )['active'] && 1 === rankw
 
 $check( '/new/?a=1' === rankweb_redirect_relativise( 'https://www.example.org/new/?a=1' ) && '/' === rankweb_redirect_relativise( 'http://example.org' ) && 'https://other.test/x' === rankweb_redirect_relativise( 'https://other.test/x' ) && 'https://example.org.evil.com/x' === rankweb_redirect_relativise( 'https://example.org.evil.com/x' ), 'an address on this site becomes a path; another host (even one that starts with this one) is left alone' );
 
-/* ---------- The plain list on the Redirect tools screen (admin/pages/redirects-page.php) ---------- */
+/* ---------- The plain list on the Redirect tools screen (admin/sections/redirects/list.php) ---------- */
 
 define( 'MINUTE_IN_SECONDS', 60 );
 function sanitize_key( $k ) {
@@ -608,7 +608,7 @@ function add_query_arg( $args, $url = '' ) {
 function admin_url( $p = '' ) {
 	return 'https://example.org/wp-admin/' . $p;
 }
-require_once dirname( __DIR__ ) . '/admin/pages/redirects-page.php';
+require_once dirname( __DIR__ ) . '/admin/sections/redirects/list.php';
 
 // The store, emptied and refilled with what the screen must show: nothing in it may be dropped or rewritten by the list.
 $GLOBALS['t']['red'] = array();

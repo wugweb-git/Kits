@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/../../includes/rankweb-icons.php';
-require_once __DIR__ . '/../views/components.php';
+require_once __DIR__ . '/../../includes/core/icons.php';
+require_once __DIR__ . '/../components.php';
 
 /**
  * Stat cards.

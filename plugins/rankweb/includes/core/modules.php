@@ -80,6 +80,53 @@ function rankweb_module_where(): array {
 	);
 }
 
+/** A Rank Math screen's address. */
+function rankweb_seo_rank_math_url( string $page ): string {
+	return add_query_arg( 'page', $page, admin_url( 'admin.php' ) );
+}
+
+/** One "where to set it up" link. */
+function rankweb_module_status_link( string $label, string $url ): string {
+	return '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+}
+
+/** Status of the sitemap and llms.txt from the hourly check (health-watchdog.php). */
+function rankweb_module_status_endpoints(): string {
+	$last = (array) get_option( 'rankweb_seo_endpoints_last', array() );
+	if ( empty( $last['at'] ) ) {
+		return esc_html__( 'Not checked yet (hourly check).', 'rankweb' );
+	}
+	$when = wp_date( 'j M Y, g:i a', (int) $last['at'] );
+	if ( ! empty( $last['problems'] ) ) {
+		return '<span class="dashicons dashicons-warning" aria-hidden="true"></span> ' . esc_html( implode( ' ', (array) $last['problems'] ) . ' ' . sprintf( 'Checked %s.', $when ) );
+	}
+	return '<span class="dashicons dashicons-yes" aria-hidden="true"></span> ' . esc_html( sprintf( 'Both answer. Checked %s.', $when ) );
+}
+
+/** Status of Search Insights from its Site Health test. */
+function rankweb_module_status_search_insights(): string {
+	if ( ! function_exists( 'insightweb_si_health_test' ) ) {
+		return '';
+	}
+	$t = insightweb_si_health_test();
+	return '<span class="dashicons dashicons-' . ( 'good' === $t['status'] ? 'yes' : 'warning' ) . '" aria-hidden="true"></span> ' . esc_html( $t['label'] );
+}
+
+/** Status of the FAQ: pages with one and drafts waiting (from the FAQ screen's hourly count, when there is one). */
+function rankweb_module_status_faq(): string {
+	$ix = get_transient( 'rankweb_faq_index' );
+	if ( ! is_array( $ix ) || ! isset( $ix['counts'] ) ) {
+		// The count is kept for an hour after RankWeb → FAQ builds it; rebuild it in the background, not on this view.
+		if ( function_exists( 'rankweb_faq_index' ) && ! wp_next_scheduled( 'rankweb_faq_index_build' ) ) {
+			wp_schedule_single_event( time(), 'rankweb_faq_index_build' );
+		}
+		return '';
+	}
+	$faq    = array_sum( wp_list_pluck( $ix['counts'], 'faq' ) );
+	$drafts = array_sum( wp_list_pluck( $ix['counts'], 'drafts' ) );
+	return esc_html( sprintf( '%s pages show an FAQ. %s', number_format_i18n( $faq ), $drafts ? sprintf( '%d draft questions waiting.', $drafts ) : 'No drafts waiting.' ) );
+}
+
 /**
  * A module's status in words, from the checks that already run (stored results; nothing is counted here).
  *
@@ -88,10 +135,10 @@ function rankweb_module_where(): array {
  */
 function rankweb_module_status( string $key ): array {
 	$text = '';
-	if ( in_array( $key, array( 'sitemap', 'llms', 'health' ), true ) && function_exists( 'rankweb_seo_overview_endpoints_status' ) ) {
-		$text = rankweb_seo_overview_endpoints_status();
-	} elseif ( 'faq' === $key && function_exists( 'rankweb_seo_overview_faq_status' ) ) {
-		$text = rankweb_seo_overview_faq_status();
+	if ( in_array( $key, array( 'sitemap', 'llms', 'health' ), true ) && function_exists( 'rankweb_module_status_endpoints' ) ) {
+		$text = rankweb_module_status_endpoints();
+	} elseif ( 'faq' === $key && function_exists( 'rankweb_module_status_faq' ) ) {
+		$text = rankweb_module_status_faq();
 	}
 	return array(
 		'text' => trim( wp_strip_all_tags( $text ) ),

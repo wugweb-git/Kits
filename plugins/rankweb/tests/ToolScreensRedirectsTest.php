@@ -279,7 +279,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 			}
 		}
 		ob_start();
-		rankweb_redirect_tools_body();
+		rankweb_page_redirects();
 		$html = (string) ob_get_clean();
 		$this->assertStringContainsString( 'RankWeb keeps this site', $html );
 		$this->assertStringContainsString( 'rankweb_redirect_import', $html, 'import and export are there without Rank Math' );
@@ -302,7 +302,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 
 	private function list_html(): string {
 		ob_start();
-		rankweb_redirect_list_render();
+		rankweb_section_redirects_list();
 		return (string) ob_get_clean();
 	}
 
@@ -335,7 +335,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 		$res = rankweb_redirect_list_apply( 'delete', array( 1 ), array() );
 		$this->assertSame( 'error', $res['type'], 'and the handler refuses to change anything' );
 		ob_start();
-		rankweb_redirect_tools_body();
+		rankweb_page_redirects();
 		$body = (string) ob_get_clean();
 		$this->assertStringContainsString( 'Using Rank Math', $body, 'today\'s note is still there' );
 		$this->assertStringContainsString( 'Open Rank Math redirections', $body );
@@ -343,7 +343,7 @@ final class ToolScreensRedirectsTest extends PHPUnit\Framework\TestCase {
 
 	public function testTheListScreenIsForAdministratorsOnly(): void {
 		$GLOBALS['rw_rm_on'] = false;
-		$src                 = (string) file_get_contents( dirname( __DIR__ ) . '/admin/pages/redirects-page.php' );
+		$src                 = (string) file_get_contents( dirname( __DIR__ ) . '/admin/sections/redirects/list.php' );
 		$this->assertTrue( false !== strpos( $src, "check_admin_referer( 'rankweb_redirect_list' )" ) );
 		$this->assertTrue( false !== strpos( $src, "current_user_can( 'manage_options' )" ) );
 		$this->assertTrue( false !== strpos( $src, 'wp_safe_redirect' ) );

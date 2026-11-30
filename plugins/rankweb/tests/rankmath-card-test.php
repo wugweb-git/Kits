@@ -14,7 +14,7 @@ function __( $s ) { return $s; }
 function add_action() {}
 function apply_filters( $t, $v ) { return $v; }
 function get_option( $k, $d = false ) { return $GLOBALS['O'][ $k ] ?? $d; }
-require dirname( __DIR__ ) . '/admin/settings-ui/rank-math-card.php';
+require dirname( __DIR__ ) . '/admin/sections/settings/rank-math.php';
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 

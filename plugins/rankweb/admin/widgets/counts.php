@@ -3,7 +3,7 @@
  * RankWeb's WordPress dashboard box: the same counts as RankWeb → Dashboard, read from the stored count (never counted
  * while the dashboard loads), grouped by what RankWeb does. Every number is a stored one: the hourly count
  * (rankweb_health), the last link audit, the redirect rule count, the hourly sitemap and file check. Stat cards and the
- * small bar chart come from the plugin's own renderer (widget-cards.php), so the box looks the same everywhere.
+ * small bar chart come from the plugin's own renderer (counts-cards.php), so the box looks the same everywhere.
  *
  * @package rankweb
  */
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once __DIR__ . '/widget-cards.php';
+require_once __DIR__ . '/counts-cards.php';
 
 /**
  * The box's numbers as groups of rows (pure: formatting only, nothing is read or counted here).
@@ -182,6 +182,40 @@ function rankweb_widget_gather( array $c ): array {
 	return $d;
 }
 
+/** The RankWeb box on the WordPress Dashboard: the stored counts as bars and cards, the day trend, a link to RankWeb. */
+function rankweb_widget_counts(): void {
+	$c = get_transient( defined( 'RANKWEB_HEALTH' ) ? RANKWEB_HEALTH : 'rankweb_health' );
+	if ( ! is_array( $c ) ) {
+		if ( function_exists( 'rankweb_health_request' ) ) {
+			rankweb_health_request(); // one background count; this view writes nothing else
+		}
+		echo rankweb_state( 'loading', __( 'Counting', 'rankweb' ), __( 'Come back in a minute.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+	} else {
+		$d      = rankweb_widget_gather( $c );
+		$groups = rankweb_widget_kpis( $d );
+		foreach ( $groups as $g ) {
+			echo '<h3>' . esc_html( $g['heading'] ) . '</h3>';
+			$bars  = array_values( array_filter( $g['rows'], static fn( array $r ): bool => isset( $r['total'] ) ) );
+			$cards = array_values( array_filter( $g['rows'], static fn( array $r ): bool => ! isset( $r['total'] ) ) );
+			if ( $bars ) {
+				echo rankweb_dash_meters( $bars ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+			if ( $cards ) {
+				echo rankweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+			}
+		}
+		if ( ! empty( $c['at'] ) ) {
+			/* translators: %s: time of the last hourly count, e.g. 2:05 pm. */
+			echo '<p class="rankweb-meta">' . rankweb_icon( 'clock' ) . ' ' . esc_html( sprintf( __( 'From the hourly count, updated %s', 'rankweb' ), wp_date( 'g:i a', (int) $c['at'] ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped text.
+		}
+		$trend = rankweb_widget_trend( (array) get_option( defined( 'RANKWEB_HEALTH_LOG' ) ? RANKWEB_HEALTH_LOG : 'rankweb_health_log', array() ) );
+		if ( $trend ) {
+			echo rankweb_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
+		}
+	}
+	echo '<p class="rankweb-actions">' . rankweb_btn( __( 'Open RankWeb', 'rankweb' ), 'arrow-right', array( 'href' => function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+
 add_action(
 	'wp_dashboard_setup',
 	function () {
@@ -191,38 +225,7 @@ add_action(
 		wp_add_dashboard_widget(
 			'rankweb_dashboard',
 			'RankWeb',
-			function () {
-				$c = get_transient( defined( 'RANKWEB_HEALTH' ) ? RANKWEB_HEALTH : 'rankweb_health' );
-				if ( ! is_array( $c ) ) {
-					if ( function_exists( 'rankweb_health_request' ) ) {
-						rankweb_health_request(); // one background count; this view writes nothing else
-					}
-					echo rankweb_state( 'loading', __( 'Counting', 'rankweb' ), __( 'Come back in a minute.', 'rankweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-				} else {
-					$d      = rankweb_widget_gather( $c );
-					$groups = rankweb_widget_kpis( $d );
-					foreach ( $groups as $g ) {
-						echo '<h3>' . esc_html( $g['heading'] ) . '</h3>';
-						$bars  = array_values( array_filter( $g['rows'], static fn( array $r ): bool => isset( $r['total'] ) ) );
-						$cards = array_values( array_filter( $g['rows'], static fn( array $r ): bool => ! isset( $r['total'] ) ) );
-						if ( $bars ) {
-							echo rankweb_dash_meters( $bars ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-						}
-						if ( $cards ) {
-							echo rankweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-						}
-					}
-					if ( ! empty( $c['at'] ) ) {
-						/* translators: %s: time of the last hourly count, e.g. 2:05 pm. */
-						echo '<p class="rankweb-meta">' . rankweb_icon( 'clock' ) . ' ' . esc_html( sprintf( __( 'From the hourly count, updated %s', 'rankweb' ), wp_date( 'g:i a', (int) $c['at'] ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped text.
-					}
-					$trend = rankweb_widget_trend( (array) get_option( defined( 'RANKWEB_HEALTH_LOG' ) ? RANKWEB_HEALTH_LOG : 'rankweb_health_log', array() ) );
-					if ( $trend ) {
-						echo rankweb_dash_bars( $trend, __( 'Titles, descriptions and keywords missing, per day', 'rankweb' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
-					}
-				}
-				echo '<p class="rankweb-actions">' . rankweb_btn( __( 'Open RankWeb', 'rankweb' ), 'arrow-right', array( 'href' => function_exists( 'rankweb_ui_url' ) ? rankweb_ui_url( 'dashboard' ) : admin_url( 'admin.php?page=rankweb' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			}
+			'rankweb_widget_counts'
 		);
 	},
 	20
