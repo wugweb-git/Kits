@@ -160,3 +160,29 @@ Use the same section, row, status and action primitives rather than custom card 
 - Check headings and labels, focus visibility, contrast, touch targets and reduced-motion behavior.
 - Run `python3 tools/build/gen-vanilla-css.py --check`, the InsightWeb PHP test suite, and the full Kits Suite CI before merging.
 - Do not mark the visual pass complete until rendered screenshots have been reviewed; CSS source inspection alone is not visual verification.
+
+
+## Semantic tokens and component styling
+
+The generated CSS already defines the primitive palette, 4px spacing, typography roles, radii, control heights, widths and accessible semantic state colors. This extension adds component aliases mapped to those tokens; it does not create a second token scale.
+
+- Token aliases: state success/error/warning/info/neutral foreground, background, border and icon; stroke, radius, icon size, hit area, component/layout gap and content/control width.
+- Color hierarchy: semantic state colors differentiate status, but each state must also retain a visible label or icon.
+- Type hierarchy: display/title/heading/subheading/strong label/body/meta/caption/code roles are reused for page titles, content blocks and table primary/meta values.
+- Components: buttons and icon buttons; pills, tags, chips and labels; status/state; tabs, subnav and menus; title/content blocks; table cells and row actions; notices, import feedback, empty/loading/error and progress.
+- Table behavior: primary values use strong label type, metadata is muted, numeric data uses tabular figures and right alignment, row actions wrap, and scrolling remains within the table viewport.
+- Import/failure states: info while parsing, success on completion, warning for partial/skipped rows, error for validation or transport failure. Pair each state with a message and recovery/retry action when available.
+- Interaction motion: color/border/background transitions, restrained pressed feedback, optional skeleton shimmer and progress animation. Reduced-motion preferences disable animation and transitions.
+
+## PHP component mapping
+
+| PHP surface | Shared CSS contract |
+|---|---|
+| admin/header.php and admin/tab-nav.php | .insightweb-head, .insightweb-tabs, WordPress .nav-tab-wrapper/.nav-tab |
+| admin/settings-ui/connections.php | .insightweb-row, __main, __status, __actions, __keys; responsive status/action placement |
+| admin/settings-ui/keys.php | .insightweb-keyrow, .insightweb-key-input, .insightweb-actions, .insightweb-btn |
+| Status/action helpers | .insightweb-pill, .insightweb-status, .insightweb-state, .insightweb-btn, .insightweb-act, .insightweb-ibtn |
+| WordPress list tables/custom tables | .wp-list-table, .insightweb-table, .insightweb-table-wrap, .insightweb-toolbar |
+| Import/file forms | .insightweb-field, .insightweb-import-state, .insightweb-feedback, .insightweb-empty-state |
+
+The title-block/content-block classes are reusable PHP template contracts; the CSS does not add wrapper markup to existing screens automatically.
