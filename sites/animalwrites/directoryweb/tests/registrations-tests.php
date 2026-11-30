@@ -35,8 +35,8 @@ function directoryweb_listing_issuer_icon( $slug, $id, $fallback ) { return 'ico
 function get_post_meta( $id, $k ) { global $lf; return $lf[ $k ] ?? ''; }
 
 $plugin = dirname( __DIR__, 4 ) . '/plugins/directoryweb';
-require $plugin . '/includes/labels.php';
-require $plugin . '/includes/listing-meta.php';
+require $plugin . '/includes/core/labels.php';
+require $plugin . '/includes/models/listing-meta.php';
 require dirname( __DIR__ ) . '/includes/registrations.php';
 
 $count = 0;
@@ -55,7 +55,7 @@ foreach ( array( 'awbi_recognised', 'awbi_renewed', 'awbi_valid' ) as $n ) {
 }
 
 // The claim form: the table as it was, rows, order and labels (through the plugin's claim label rule).
-$src = (string) file_get_contents( $plugin . '/includes/claims-review.php' );
+$src = (string) file_get_contents( $plugin . '/includes/claims/review.php' );
 $a   = strpos( $src, 'const DIRECTORYWEB_CLAIM_L = array(' );
 $b   = strpos( $src, "\n);", $a ) + 3;
 eval( substr( $src, $a, $b - $a ) );

@@ -36,13 +36,13 @@ function take( $file, $fn ) {
 	}
 	eval( $m[0] );
 }
-require $root . '/includes/labels.php';
-require $root . '/includes/listing-meta.php';
-require $root . '/includes/standalone-fallback.php';
-take( $root . '/includes/directory-map.php', 'directoryweb_map_text' );
-take( $root . '/includes/directory-map.php', 'directoryweb_map_postal' );
-take( $root . '/includes/places.php', 'directoryweb_district_common_names' );
-take( $root . '/includes/listing-template.php', 'directoryweb_claim_card_render' );
+require $root . '/includes/core/labels.php';
+require $root . '/includes/models/listing-meta.php';
+require $root . '/includes/core/helpers.php';
+take( $root . '/includes/directory/map.php', 'directoryweb_map_text' );
+take( $root . '/includes/directory/map.php', 'directoryweb_map_postal' );
+take( $root . '/includes/directory/places.php', 'directoryweb_district_common_names' );
+take( $root . '/public/listing-template.php', 'directoryweb_claim_card_render' );
 
 // A fresh install first: nothing of India or animal welfare, and nothing the site layer adds.
 check( '' === directoryweb_phone_settings()['code'] && '9876543210' === directoryweb_ff_phone_store( '9876543210' ) && '+91 98765 43210' === directoryweb_ff_phone_store( '+91 98765 43210' ), 'fresh: no calling code, a number is saved as typed' );
