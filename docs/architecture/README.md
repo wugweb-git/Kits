@@ -21,6 +21,25 @@ docs/               this folder, the current status report, and history/
 
 There is no `workers/` folder, no `animal-writes-core` plugin and no package-manager workspace. SourceWeb's scheduled jobs run in the separate repository `wugweb-git/sourceweb-workers`. Each plugin has its own `package.json` (and `composer.json` where it needs PHP packages). WordPress Playground tooling has its own `package.json` in `tools/playground/`. The root `package.json` serves only the Brand OS app and the token scripts.
 
+## How plugins work together: the WordPress way (1 Dec 2026)
+
+We follow the WordPress.org Plugin Handbook and what the popular plugins do (checked 1 Dec 2026 against the handbook, Yoast SEO, Rank Math, AIOSEO, WooCommerce, Site Kit, WPForms, Secure Custom Fields and The Events Calendar).
+
+- **Content types and taxonomies.** The plugin that owns a post type or taxonomy registers it with core (`register_post_type`, `register_taxonomy`). Every other plugin reads WordPress's own registry (`get_post_types()`, `get_taxonomies()`) and narrows the list with its own filter or the owner's settings. Types made in Secure Custom Fields are in that registry too. Nobody keeps a private copy of another plugin's types. A taxonomy is shared through core's `$object_type` argument or `register_taxonomy_for_object_type()`.
+- **Another plugin is optional.** Detect it at runtime with `function_exists()`, `class_exists()` or `defined()`, never with `is_plugin_active()`. One check may stand for the whole plugin (Site Kit's pattern). The `Requires Plugins` header is only for a hard dependency, and no Kits plugin has one.
+- **Hooks first, then public functions.** Extend or read another plugin through its actions and filters. Call one of its public functions only behind a guard. Never use its internal classes.
+- **Settings stay with their owner.** A plugin never writes, adds or deletes another plugin's option and never names its tables. It may read what the owner exposes, or hook in.
+- **Schema: one graph.** When an SEO plugin owns the page head, add pieces through its filter (Yoast `wpseo_schema_graph_pieces`, Rank Math `rank_math/json_ld`, AIOSEO `aioseo_schema_output`) and turn your own separate output off. Two outputs give duplicates. WordPress core has no schema guidance; the SEO plugins' developer docs are the standard.
+
+The rule is checked in CI by `tests/cross-plugin-rule-test.php` for DirectoryWeb, InsightWeb, MailWeb, PlanWeb, RankWeb and SourceWeb. In PHP code, a name of another Kits plugin may appear only as:
+
+1. one of its hook names;
+2. a call to one of its functions, in a file that checks that plugin is there;
+3. one of its constants or classes, guarded with `defined()` or `class_exists()`;
+4. WordPress data: a post type, taxonomy or meta key.
+
+Comments are not read, and Kits Core keeps its own tests. SourceWeb's own test (`tests/no-other-plugin-test.php`) is stricter still: it names no InsightWeb name at all.
+
 ## Inside a plugin
 
 `<slug>.php` (header, version constant, loader), `includes/` (PHP), `assets/admin.css` (the shared admin layout; the React `src/` and `build/` were removed from RankWeb, InsightWeb, PlanWeb, DirectoryWeb and MailWeb on 29 Nov), `assets/`, `languages/`, `tests/`, `readme.txt`, `CHANGELOG.md`, `PENDING.md` (open work). Each plugin has its own REST namespace (`<slug>/v1`), its own admin menu (one item under Plugins, folded) and its own uninstall path.

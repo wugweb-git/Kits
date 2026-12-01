@@ -21,7 +21,7 @@ add_action( 'init', function () {
 		header( 'Content-Type: application/json' );
 		$t = $_GET['directoryweb_t'];
 		if ( 'ids' === $t ) {
-			echo wp_json_encode( get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) ) );
+			echo wp_json_encode( get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) ) );
 		}
 		if ( 'reset' === $t ) {
 			delete_transient( 'directoryweb_claim_rl_' . md5( $_SERVER['REMOTE_ADDR'] ?? '' ) );
@@ -29,7 +29,7 @@ add_action( 'init', function () {
 		}
 		if ( 'claims' === $t ) {
 			$o = array();
-			foreach ( get_posts( array( 'post_type' => 'aw_claim', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) {
+			foreach ( get_posts( array( 'post_type' => 'directoryweb_claim', 'post_status' => 'any', 'posts_per_page' => -1, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) {
 				$o[] = array( 'id' => $p->ID, 'evidence' => directoryweb_evidence_get( $p->ID ), 'history' => json_decode( (string) get_post_meta( $p->ID, '_dw_claim_history', true ), true ) );
 			}
 			echo wp_json_encode( $o );
@@ -56,7 +56,7 @@ add_filter( 'pre_wp_mail', '__return_true' );
 
 SEED = (
     "<?php require '/wordpress/wp-load.php'; "
-    "for($i=1;$i<=6;$i++){ wp_insert_post(array('post_title'=>'Limit test listing '.$i,'post_status'=>'publish','post_type'=>'aw_listing','post_content'=>'x')); } "
+    "for($i=1;$i<=6;$i++){ wp_insert_post(array('post_title'=>'Limit test listing '.$i,'post_status'=>'publish','post_type'=>'directoryweb_listing','post_content'=>'x')); } "
     "update_option('permalink_structure','/%postname%/'); flush_rewrite_rules(); "
     "if(function_exists('directoryweb_ensure_claim_page')) directoryweb_ensure_claim_page();"
 )

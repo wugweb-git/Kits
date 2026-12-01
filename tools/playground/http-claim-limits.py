@@ -20,7 +20,7 @@ add_action( 'init', function () {
 	if ( isset( $_GET['directoryweb_t'] ) ) {
 		header( 'Content-Type: application/json' );
 		if ( 'count' === $_GET['directoryweb_t'] ) {
-			$n = get_posts( array( 'post_type' => 'aw_claim', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+			$n = get_posts( array( 'post_type' => 'directoryweb_claim', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
 			echo wp_json_encode( array( 'count' => count( $n ) ) );
 		}
 		if ( 'reset' === $_GET['directoryweb_t'] ) {
@@ -28,7 +28,7 @@ add_action( 'init', function () {
 			echo wp_json_encode( array( 'ok' => true ) );
 		}
 		if ( 'ids' === $_GET['directoryweb_t'] ) {
-			echo wp_json_encode( get_posts( array( 'post_type' => 'aw_listing', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) ) );
+			echo wp_json_encode( get_posts( array( 'post_type' => 'directoryweb_listing', 'post_status' => 'publish', 'posts_per_page' => -1, 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'ASC' ) ) );
 		}
 		exit;
 	}
@@ -38,7 +38,7 @@ add_filter( 'pre_wp_mail', '__return_true' );
 
 SEED = (
     "<?php require '/wordpress/wp-load.php'; "
-    "for($i=1;$i<=6;$i++){ wp_insert_post(array('post_title'=>'Limit test listing '.$i,'post_status'=>'publish','post_type'=>'aw_listing','post_content'=>'x')); } "
+    "for($i=1;$i<=6;$i++){ wp_insert_post(array('post_title'=>'Limit test listing '.$i,'post_status'=>'publish','post_type'=>'directoryweb_listing','post_content'=>'x')); } "
     "update_option('permalink_structure','/%postname%/'); flush_rewrite_rules(); "
     "if(function_exists('directoryweb_ensure_claim_page')) directoryweb_ensure_claim_page();"
 )

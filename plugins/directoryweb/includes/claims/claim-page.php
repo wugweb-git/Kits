@@ -260,15 +260,18 @@ function directoryweb_claim_finder() {
 }
 
 /**
- * The band at the top of a form page: breadcrumbs, an optional picture, the title and a note. The site's own band
- * (the legacy Core plugin's directoryweb_head_band(), when present) wins; without it, plain markup of the same parts.
+ * The band at the top of a form page: breadcrumbs, an optional picture, the title and a note. A site can draw its own
+ * band through the filter directoryweb_head_band_html (return the HTML; '' keeps this one). Without it, plain markup
+ * of the same parts. (Before 1 Dec 2026 this function checked function_exists() on its own name and called itself
+ * without end, so every claim page for a listing ran out of memory.)
  *
  * @param array $a crumbs, title, title_class, icon, note (HTML already escaped by the caller).
  * @return string
  */
 function directoryweb_head_band( array $a ): string {
-	if ( function_exists( 'directoryweb_head_band' ) ) {
-		return (string) directoryweb_head_band( $a );
+	$site = (string) apply_filters( 'directoryweb_head_band_html', '', $a );
+	if ( '' !== $site ) {
+		return $site;
 	}
 	return '<div class="directoryweb-head-band">' . ( $a['crumbs'] ?? '' ) . '<div class="directoryweb-head-band-main">' . ( $a['icon'] ?? '' )
 		. '<h1 class="' . esc_attr( $a['title_class'] ?? '' ) . '">' . esc_html( $a['title'] ?? '' ) . '</h1>' . ( $a['note'] ?? '' ) . '</div></div>';

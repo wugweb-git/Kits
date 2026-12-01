@@ -1,5 +1,20 @@
 # InsightWeb: Pending & Roadmap
 
+## Status, 1 Dec 2026: Content types, Recommendations tab, own numbers option, on four sites
+
+- On staging.animalwrites.in, test.wugweb.com, musiclinkd.com and ikanhealth.in: build `0821760`, backups first, carry-over run on musiclinkd and ikan, debug.log growth 0 on every site. Details: `docs/operations/installs.md`.
+- New: Settings → Content types. The owner picks each role from what WordPress has registered; the site's default is offered first and used until saved.
+- New: the Recommendations tab, with Open, Done, Checked and Rejected views, a 28-day check and a track record. The Overview shows the top five.
+- Campaigns: every post type the campaign taxonomy is on counts as campaign content; pages when the site has none.
+- The seven numbers live only in `insightweb_numbers`; InsightWeb no longer writes RankWeb's `rankweb_seo_settings`. No site had numbers stored, so nothing moved.
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`.
+- Open:
+  - The new screens are not yet checked in a signed-in browser.
+  - The Notion notes for Content types go with the taxonomy session.
+  - The staging server cron waits for the owner's yes.
+  - The schema check of InsightWeb's own output is not done.
+  - The open count stops at 200.
+
 ## Unreleased, 30 Nov 2026: Google Trends read by the site
 
 - New `includes/integrations/trends.php`: two connections on Settings → Connections, both off until Connect is pressed. **Google Trends RSS** (no key; trending searches for the site's country, daily, Rising source `trends_rss`). **SerpApi** (key `INSIGHTWEB_SERPAPI_KEY`; Trends interest monthly as Trends T, rising related searches weekly; about 30 searches a month). Both store through `insightweb_si_rising_receive()`, like the worker.
