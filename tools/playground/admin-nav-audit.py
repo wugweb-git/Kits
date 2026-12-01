@@ -15,8 +15,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import smoke  # noqa: E402
 
 SEED = ("<?php require '/wordpress/wp-load.php'; "
-        "wp_insert_post(array('post_title'=>'Nav audit listing','post_status'=>'publish','post_type'=>'aw_listing','post_content'=>'x')); "
-        "if(function_exists('directoryweb_claim_create')){ $l=get_posts(array('post_type'=>'aw_listing','fields'=>'ids','posts_per_page'=>1)); if($l) directoryweb_claim_create((int)$l[0], array('name'=>'Nav Test','email'=>'nav@example.org','role'=>'founder','l_area'=>'Indiranagar')); } "
+        "wp_insert_post(array('post_title'=>'Nav audit listing','post_status'=>'publish','post_type'=>'directoryweb_listing','post_content'=>'x')); "
+        "if(function_exists('directoryweb_claim_create')){ $l=get_posts(array('post_type'=>'directoryweb_listing','fields'=>'ids','posts_per_page'=>1)); if($l) directoryweb_claim_create((int)$l[0], array('name'=>'Nav Test','email'=>'nav@example.org','role'=>'founder','l_area'=>'Indiranagar')); } "
         "update_option('permalink_structure','/%postname%/'); flush_rewrite_rules();")
 
 SKIP = re.compile(r'(action=(delete|trash|untrash|activate|deactivate|logout|directoryweb_claim_decide)|_wpnonce|wp-login\.php|/wp-admin/(update|plugin-install|theme-install)\.php|customize\.php|load-styles|load-scripts)', re.I)
@@ -103,9 +103,9 @@ def main() -> int:
             print('FAIL menu has no Claims entry')
         queue = [(u, 'menu') for u in menu]
         # the Claims screen is part of the product even where the menu hides it
-        queue.append((base + '/wp-admin/edit.php?post_type=aw_listing&page=directoryweb-claims', 'known'))
+        queue.append((base + '/wp-admin/edit.php?post_type=directoryweb_listing&page=directoryweb-claims', 'known'))
         queue.append((base + '/wp-admin/admin.php?page=directoryweb-settings', 'known'))
-        queue.append((base + '/wp-admin/edit.php?post_type=aw_claim', 'known'))
+        queue.append((base + '/wp-admin/edit.php?post_type=directoryweb_claim', 'known'))
         links = []
         for u, src in queue:
             if u in seen:

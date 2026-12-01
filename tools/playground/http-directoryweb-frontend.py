@@ -20,13 +20,13 @@ SEED = r"""<?php require '/wordpress/wp-load.php';
 update_option( 'permalink_structure', '/%postname%/' );
 $t = wp_insert_term( 'Animal shelter', 'aw_listing_type' );
 foreach ( array( 'Asha Shelter', 'Bruno Clinic', 'Cat Haven' ) as $i => $n ) {
-	$id = wp_insert_post( array( 'post_title' => $n, 'post_status' => 'publish', 'post_type' => 'aw_listing', 'post_content' => 'A listing for ' . $n, 'post_excerpt' => 'Short text' ) );
-	update_post_meta( $id, 'aw_area', 'Indiranagar' ); update_post_meta( $id, 'aw_reg_date', '2015-04-01' ); update_post_meta( $id, 'aw_awbi_valid', '2027-03-31' ); update_post_meta( $id, 'aw_awbi_code', 'AWBI/123' ); update_post_meta( $id, 'aw_services', 'rescue' ); update_post_meta( $id, 'aw_services_on', '2026-05-01' ); update_post_meta( $id, 'aw_darpan_id', 'KA/2015/0001' ); update_post_meta( $id, 'aw_founded', '2015' ); update_post_meta( $id, 'aw_volunteer_url', 'https://example.org/volunteer' ); update_post_meta( $id, 'aw_lat', '12.97' . $i ); update_post_meta( $id, 'aw_lng', '77.64' . $i );
-	update_post_meta( $id, 'aw_email', 'x' . $i . '@example.org' ); update_post_meta( $id, 'aw_website', 'https://example.org/' . $i ); update_post_meta( $id, 'aw_verified', $i ? false : true );
-	if ( function_exists( 'directoryweb_set_listing_list' ) ) { directoryweb_set_listing_list( $id, 'aw_phones', array( array( 'number' => '98765 4321' . $i, 'label' => 'Office', 'whatsapp' => (bool) $i ) ) ); }
+	$id = wp_insert_post( array( 'post_title' => $n, 'post_status' => 'publish', 'post_type' => 'directoryweb_listing', 'post_content' => 'A listing for ' . $n, 'post_excerpt' => 'Short text' ) );
+	update_post_meta( $id, 'directoryweb_area', 'Indiranagar' ); update_post_meta( $id, 'directoryweb_reg_date', '2015-04-01' ); update_post_meta( $id, 'directoryweb_awbi_valid', '2027-03-31' ); update_post_meta( $id, 'directoryweb_awbi_code', 'AWBI/123' ); update_post_meta( $id, 'directoryweb_services', 'rescue' ); update_post_meta( $id, 'directoryweb_services_on', '2026-05-01' ); update_post_meta( $id, 'directoryweb_darpan_id', 'KA/2015/0001' ); update_post_meta( $id, 'directoryweb_founded', '2015' ); update_post_meta( $id, 'directoryweb_volunteer_url', 'https://example.org/volunteer' ); update_post_meta( $id, 'directoryweb_lat', '12.97' . $i ); update_post_meta( $id, 'directoryweb_lng', '77.64' . $i );
+	update_post_meta( $id, 'directoryweb_email', 'x' . $i . '@example.org' ); update_post_meta( $id, 'directoryweb_website', 'https://example.org/' . $i ); update_post_meta( $id, 'directoryweb_verified', $i ? false : true );
+	if ( function_exists( 'directoryweb_set_listing_list' ) ) { directoryweb_set_listing_list( $id, 'directoryweb_phones', array( array( 'number' => '98765 4321' . $i, 'label' => 'Office', 'whatsapp' => (bool) $i ) ) ); }
 	if ( ! is_wp_error( $t ) ) { wp_set_object_terms( $id, (int) $t['term_id'], 'aw_listing_type' ); }
 }
-update_option( 'directoryweb_first_listing', (int) get_posts( array( 'post_type' => 'aw_listing', 'fields' => 'ids', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC' ) )[0] );
+update_option( 'directoryweb_first_listing', (int) get_posts( array( 'post_type' => 'directoryweb_listing', 'fields' => 'ids', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC' ) )[0] );
 flush_rewrite_rules();
 """
 
@@ -88,19 +88,19 @@ def main() -> int:
         for k in ('directoryweb_listing_validity', 'directoryweb_source_labels', 'directoryweb_claim_head_band', 'claim_head_band_with_listing', 'support_block'):
             check(f'data-dependent path {k} runs standalone without a fatal error', str(probe.get(k, '')).startswith('ok'), probe.get(k))
         check('the probe really ran without Kits Core or Animal Writes helpers', probe.get('kits_core') is False and probe.get('kits_date_defined') is False and probe.get('aw_head_band_defined') is False, probe)
-        st, h, body = get(base + '/wp-json/wp/v2/aw_listing?per_page=1')
+        st, h, body = get(base + '/wp-json/wp/v2/directoryweb_listing?per_page=1')
         first = json.loads(body)[0] if st == 200 and body.startswith('[') else {}
         link = first.get('link', '')
-        pages = [('home', '/'), ('directory hub', '/directory/'), ('directory by type', '/?aw_dir_type=animal-shelter'), ('directory search', '/directory/?s=Asha'),
-                 ('listing archive', '/?post_type=aw_listing'), ('claim page without a listing', '/claim/'), ('RSS feed', '/?feed=rss2'), ('core sitemap', '/wp-sitemap.xml'),
-                 ('listing sitemap', '/wp-sitemap-posts-aw_listing-1.xml'), ('404 page', '/no-such-page-xyz/')]
+        pages = [('home', '/'), ('directory hub', '/directory/'), ('directory by type', '/?directoryweb_dir_type=animal-shelter'), ('directory search', '/directory/?s=Asha'),
+                 ('listing archive', '/?post_type=directoryweb_listing'), ('claim page without a listing', '/claim/'), ('RSS feed', '/?feed=rss2'), ('core sitemap', '/wp-sitemap.xml'),
+                 ('listing sitemap', '/wp-sitemap-posts-directoryweb_listing-1.xml'), ('404 page', '/no-such-page-xyz/')]
         if link:
-            pages += [('a listing', '/?post_type=aw_listing&p=' + str(first.get('id'))), ('claim page for that listing', '/claim/?listing=' + str(first.get('id')))]
+            pages += [('a listing', '/?post_type=directoryweb_listing&p=' + str(first.get('id'))), ('claim page for that listing', '/claim/?listing=' + str(first.get('id')))]
         for name, path in pages:
             st, h, body = get(base + path)
             m = bad.search(body)
             check(f'{name} renders without a PHP error ({st})', st in (200, 301, 302, 404) and not m and (st != 404 or name == '404 page'), (st, m.group(0) if m else '', path))
-        for name, path in [('listing REST list', '/wp-json/wp/v2/aw_listing'), ('DirectoryWeb REST index', '/wp-json/directoryweb/v1'), ('REST root', '/wp-json/')]:
+        for name, path in [('listing REST list', '/wp-json/wp/v2/directoryweb_listing'), ('DirectoryWeb REST index', '/wp-json/directoryweb/v1'), ('REST root', '/wp-json/')]:
             st, h, body = get(base + path)
             check(f'{name} answers JSON without a PHP error ({st})', st in (200, 401, 403) and not bad.search(body), (st, body[:120]))
         st, h, body = get(base + '/wp-json/')
