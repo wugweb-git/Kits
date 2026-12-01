@@ -2,6 +2,10 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
+## Unreleased
+
+- A PlanWeb taxonomy that is already registered (for example by SCF Local JSON or the SCF screen) is left as it is; PlanWeb registers only the ones missing (`includes/core/store.php`). Taken from the hand edit on staging.animalwrites.in (1 Dec 2026).
+
 ## 0.9.0 (30 Nov 2026)
 
 - New Skills tab (PlanWeb → Skills, `admin/pages/skills-page.php`): one plain list of everything PlanWeb does by itself or when asked, grouped as the calendar and its entries, the scheduled jobs, the dashboard and counts, the calendar feed and site schedule, routes and command line, and import, updates and uninstall. Each entry says what happens, why, when, what it reads, what it stores, what leaves the site and the code file. Jobs and features switched off on this site are marked. It describes; it runs nothing. The built-in entries are written by hand from the code (`admin/pages/skills-entries.php`); the filter `planweb_skills` adds, changes or removes entries.

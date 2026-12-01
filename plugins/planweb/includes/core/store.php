@@ -52,6 +52,9 @@ add_action(
 			)
 		);
 		foreach ( array_keys( PLANWEB_TAXONOMIES ) as $tax ) {
+			if ( taxonomy_exists( $tax ) ) {
+				continue; // SCF Local JSON / SCF screen registered it first.
+			}
 			register_taxonomy(
 				$tax,
 				PLANWEB_TYPE,
