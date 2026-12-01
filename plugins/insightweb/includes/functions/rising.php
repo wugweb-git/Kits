@@ -244,6 +244,11 @@ function insightweb_si_rising_market(): array {
 	return $out;
 }
 
+/** Animal or other names the worker counts in the Sourcing spikes; none by default (filter insightweb_si_species). */
+function insightweb_si_species(): array {
+	return array_values( array_unique( array_filter( array_map( 'strval', (array) apply_filters( 'insightweb_si_species', array() ) ), 'strlen' ) ) );
+}
+
 /**
  * The lists the worker reads (GET insightweb/v1/search-insights). Each can be changed with the filter insightweb_si_rising_lists.
  *
@@ -268,6 +273,7 @@ function insightweb_si_rising_lists(): array {
 	$lists = array(
 		'keywords'       => array_values( array_filter( array_map( 'strval', (array) $keywords ), fn( $s ) => ! insightweb_si_is_brand( $s ) ) ),
 		'topics'         => array_values( array_map( 'strval', (array) $topics ) ),
+		'species'        => insightweb_si_species(),
 		'wikipedia'      => array(), // Canonical page titles: redirects count apart.
 		'gdelt'          => array(),
 		'autocomplete'   => array_values( array_unique( array_slice( (array) $interest, 0, 15 ) ) ),

@@ -562,7 +562,7 @@ function insightweb_key_test_serpapi( string $value ) {
 }
 
 /**
- * Connections "Check now" for the RSS feed: one fetch, nothing stored.
+ * Connections "Check" for the RSS feed: one fetch, nothing stored.
  *
  * @return true|WP_Error
  */

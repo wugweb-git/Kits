@@ -111,7 +111,7 @@ t( false !== strpos( $html, 'Demo Service' ) && false !== strpos( $html, 'icons/
 preg_match_all( '#<li class="insightweb-row[^"]*"[^>]*>(?:(?!</li>).)*Demo Service.*?</li>#s', $html, $rows );
 t( 1 === count( $rows[0] ) && 1 === substr_count( $html, 'Demo Service</h3>' ), 'shown once: one row for the new integration, not one in Connections and one in Credentials' );
 $row = $rows[0][0] ?? '';
-t( false !== strpos( $row, 'Test</span></button>' ) && false !== strpos( $row, 'aria-label="Edit Demo Service"' ) && false !== strpos( $row, 'Remove</span></button>' ), 'add: its row has Test, Edit and Remove buttons' );
+t( false !== strpos( $row, 'Check</span></button>' ) && false !== strpos( $row, 'aria-label="Edit Demo Service"' ) && false !== strpos( $row, 'Remove</span></button>' ), 'add: its row has Check, Edit and Remove buttons' );
 t( false !== strpos( $row, 'data-insightweb-confirm' ), 'add: Remove asks first' );
 t( false !== strpos( $row, 'Import a file instead' ) && false !== strpos( $row, '&amp;kind=custom-demo-service#iw-import' ), 'add: its row has Import a file instead, pointing at #iw-import with its id' );
 t( false === strpos( $html, 'insightweb-logo' ) && false === strpos( $html, 'Choose logo' ) && false === strpos( $html, 'Replace logo' ), 'no logo controls anywhere' );

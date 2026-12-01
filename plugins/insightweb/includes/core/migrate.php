@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Bumped when the list below grows, so a site migrated by an earlier list is looked at again. */
-const INSIGHTWEB_MIGRATED_VERSION = 1;
+const INSIGHTWEB_MIGRATED_VERSION = 3; // 2: the per-day server options and the old scheduled events. 3: the numbers, keys and worker address of the earlier places (1 Dec 2026).
 const INSIGHTWEB_MIGRATED_OPTION  = 'insightweb_migrated';
 
 /**
@@ -147,10 +147,152 @@ function insightweb_migrate_copy_rows( string $from, string $to ) {
 }
 
 /**
+ * Copy the per-day server counts (aw_si_srv_YYYYMMDD => insightweb_srv_YYYYMMDD): crawler requests, status codes and
+ * PHP errors by day. A day the new name already holds keeps its own values and gains only what it lacks.
+ *
+ * @return int Days copied or completed.
+ */
+function insightweb_migrate_copy_srv_days(): int {
+	global $wpdb;
+	$names = (array) $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'aw_si_srv_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a one-off list of the old day options.
+	$n     = 0;
+	foreach ( $names as $old ) {
+		$ymd = substr( (string) $old, strlen( 'aw_si_srv_' ) );
+		if ( ! preg_match( '/^\d{8}$/', $ymd ) ) {
+			continue; // checks, speed, ai: copied by name in the option list
+		}
+		$val = get_option( (string) $old );
+		if ( ! is_array( $val ) || ! $val ) {
+			continue;
+		}
+		$new = 'insightweb_srv_' . $ymd;
+		$cur = get_option( $new, null );
+		if ( null === $cur ) {
+			add_option( $new, $val, '', false );
+			++$n;
+		} elseif ( is_array( $cur ) && array_diff_key( $val, $cur ) ) {
+			update_option( $new, $cur + $val, false );
+			++$n;
+		}
+	}
+	return $n;
+}
+
+/**
+ * Remove the scheduled events of the earlier names (aw_si_daily, aw_si_ga4 ...): nothing runs them any more. The shared
+ * favicon event is SourceWeb's and stays.
+ *
+ * @return int Hooks cleared.
+ */
+function insightweb_migrate_clear_old_events(): int {
+	$hooks = array();
+	foreach ( (array) _get_cron_array() as $events ) {
+		foreach ( array_keys( (array) $events ) as $hook ) {
+			if ( 0 === strpos( (string) $hook, 'aw_si_' ) ) {
+				$hooks[ (string) $hook ] = true;
+			}
+		}
+	}
+	foreach ( array_keys( $hooks ) as $hook ) {
+		wp_unschedule_hook( $hook );
+	}
+	return count( $hooks );
+}
+
+/** The key names InsightWeb had under the earlier names: earlier name => current name. */
+function insightweb_migrate_key_names(): array {
+	$out = array();
+	foreach ( array( 'CLARITY_TOKEN', 'BING_WEBMASTER_KEY', 'PSI_KEY', 'GOOGLE_ALERTS_FEED_1', 'GOOGLE_ALERTS_FEED_2' ) as $k ) {
+		$out[ 'AW_' . $k ] = 'INSIGHTWEB_' . $k;
+	}
+	return $out;
+}
+
+/**
+ * Copy what the earlier versions kept in shared places, filling only what the current place lacks:
+ * - the numbers in aw_seo_settings['search-insights'] (AW_SI_* => INSIGHTWEB_SI_*), into the place the numbers live now;
+ * - InsightWeb's keys in the old shared vault aw_keys, into insightweb_keys;
+ * - the workers' earlier address (aw/v1) and capability (aw_worker), when none is set and the earlier plugin ran here.
+ *
+ * @return array{numbers:int,keys:int,worker:bool}
+ */
+function insightweb_migrate_copy_old_places(): array {
+	$out = array(
+		'numbers' => 0,
+		'keys'    => 0,
+		'worker'  => false,
+	);
+	$seo = get_option( 'aw_seo_settings', array() );
+	$old = is_array( $seo ) && isset( $seo['search-insights'] ) && is_array( $seo['search-insights'] ) ? $seo['search-insights'] : array();
+	if ( $old && function_exists( 'insightweb_si_settings_saved' ) ) {
+		$have = insightweb_si_settings_saved();
+		$add  = array();
+		foreach ( $old as $k => $v ) {
+			if ( is_string( $k ) && 0 === strpos( $k, 'AW_SI_' ) ) {
+				$to = 'INSIGHTWEB_SI_' . substr( $k, 6 );
+				if ( ! array_key_exists( $to, $have ) && is_numeric( $v ) ) {
+					$add[ $to ] = (int) $v;
+				}
+			}
+		}
+		if ( $add ) {
+			update_option( 'insightweb_numbers', $have + $add, true ); // InsightWeb's own option; another plugin's option is never written.
+			$out['numbers'] = count( $add );
+		}
+	}
+	$vault = get_option( 'aw_keys', array() );
+	if ( is_array( $vault ) && $vault ) {
+		$keys = get_option( 'insightweb_keys', array() );
+		$keys = is_array( $keys ) ? $keys : array();
+		$add  = array();
+		foreach ( insightweb_migrate_key_names() as $from => $to ) {
+			if ( isset( $vault[ $from ] ) && is_string( $vault[ $from ] ) && '' !== $vault[ $from ] && '' === (string) ( $keys[ $to ] ?? '' ) ) {
+				$add[ $to ] = $vault[ $from ];
+			}
+		}
+		if ( $add ) {
+			update_option( 'insightweb_keys', array_merge( $keys, $add ), false );
+			$out['keys'] = count( $add );
+		}
+	}
+	$ran_here = false !== get_option( 'aw_si_runs', false ) || insightweb_migrate_table_exists( $GLOBALS['wpdb']->prefix . 'aw_si_keywords' );
+	if ( $ran_here && false === get_option( 'insightweb_worker_compat', false ) ) {
+		add_option(
+			'insightweb_worker_compat',
+			array(
+				'namespace' => 'aw/v1',
+				'cap'       => 'aw_worker',
+			),
+			'',
+			false
+		);
+		$out['worker'] = true;
+	}
+	return $out;
+}
+
+/**
+ * A key set in wp-config.php under its earlier name (AW_CLARITY_TOKEN ...) still counts: the constant is read in place,
+ * never copied into the database.
+ *
+ * @param string[] $names Constant names to try, in order.
+ * @param string   $name  The current name.
+ * @return string[]
+ */
+function insightweb_migrate_key_constant_names( array $names, string $name ): array {
+	$old = array_search( $name, insightweb_migrate_key_names(), true );
+	if ( false !== $old ) {
+		$names[] = (string) $old;
+	}
+	return $names;
+}
+add_filter( 'insightweb_key_constant_names', 'insightweb_migrate_key_constant_names', 10, 2 );
+
+/**
  * Run the carry-over. Returns what it did (also useful to a test); sets the finished marker only when nothing is waiting.
  *
  * @param bool $force Run even when the marker says it finished.
- * @return array{tables:array<string,int>,options:int,keys:int,pending:string[],skipped:string}
+ * @return array{tables:array<string,int>,options:int,keys:int,days?:int,events?:int,old?:array,pending:string[],skipped:string}
  */
 function insightweb_migrate_run( bool $force = false ): array {
 	global $wpdb;
@@ -190,6 +332,9 @@ function insightweb_migrate_run( bool $force = false ): array {
 	$o                 = insightweb_migrate_copy_options();
 	$report['options'] = $o['options'];
 	$report['keys']    = $o['keys'];
+	$report['days']    = insightweb_migrate_copy_srv_days();
+	$report['events']  = insightweb_migrate_clear_old_events();
+	$report['old']     = insightweb_migrate_copy_old_places();
 	if ( ! $report['pending'] ) {
 		update_option( INSIGHTWEB_MIGRATED_OPTION, INSIGHTWEB_MIGRATED_VERSION, false );
 	}

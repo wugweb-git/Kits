@@ -48,6 +48,7 @@ add_filter(
 
 /** Before output: screen options, and the owner's Noted / Dismiss / New (then redirect). */
 function insightweb_rising_load(): void {
+	require_once __DIR__ . '/../tables/class-insightweb-rising-table.php'; // before Screen Options list the table's columns
 	add_screen_option(
 		'per_page',
 		array(

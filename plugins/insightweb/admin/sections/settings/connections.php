@@ -15,7 +15,7 @@
  *   key_fallback  bool    A key can stand in for the provider (PageSpeed: Site Kit, or its own key).
  *   ready         callable|null  fn( array $entry ): bool|null|string. Provider-specific "signed in / usable" check:
  *                         true, false (needs sign-in), or null (cannot tell). Default: by provider.
- *   check         callable|null  fn( array $entry ): true|WP_Error. The light "Check now" call. Default: by provider.
+ *   check         callable|null  fn( array $entry ): true|WP_Error. The light "Check" call. Default: by provider.
  *   default_on    callable|bool|null  Whether reading is on before anyone pressed Connect or Disconnect.
  *
  * Reading is on when the stored flag (option insightweb_conn_<id>, '1' or '0') says so; with no flag stored, when the
@@ -588,7 +588,7 @@ function insightweb_conn_sitekit_authed( string $slug ): ?bool {
 }
 
 /**
- * The light check for a connection (the "Check now" button). Never changes stored data.
+ * The light check for a connection (the "Check" button). Never changes stored data.
  *
  * @param array $entry A normalised entry.
  * @return true|WP_Error
@@ -708,7 +708,7 @@ function insightweb_conn_row( array $entry ): array {
 		'note'     => $state['note'],
 		'last'     => $last ? wp_date( 'j M Y, H:i', $last ) : '',
 		'button'   => $button,
-		'canCheck' => in_array( $state['state'], array( 'connected', 'error', 'not_connected', 'signin' ), true ),
+		'canCheck' => in_array( $state['state'], array( 'connected', 'error' ), true ), // only a connected service can be checked (owner, 1 Dec 2026)
 	);
 }
 
@@ -764,6 +764,25 @@ function insightweb_conn_apply( string $id, string $action ) {
 	} elseif ( 'disconnect' === $action ) {
 		insightweb_conn_set( $id, false );
 		$message = __( 'Disconnected. Nothing new is read; the stored data is kept.', 'insightweb' );
+		if ( 'key' === (string) $entry['provider'] && function_exists( 'insightweb_conn_key_names' ) && defined( 'INSIGHTWEB_KEYS_OPTION' ) ) { // a service read with a key: Disconnect removes the saved key too, so the row offers Save again
+			$names = array_values(
+				array_filter(
+					insightweb_conn_key_names( $id, (array) $entry['keys'] ),
+					fn( $n ) => 'insightweb' === insightweb_key_where( (string) $n )
+				)
+			);
+			if ( $names ) {
+				update_option( INSIGHTWEB_KEYS_OPTION, array( '__clear' => $names ), false );
+				insightweb_conn_set( $id, true ); // with no key the row says "Needs a key"; saving one connects it again
+				$message = __( 'Disconnected. The key is removed; the stored data is kept.', 'insightweb' );
+			}
+		}
+	} elseif ( ! insightweb_conn_row( $entry )['canCheck'] ) { // a service that is not connected has nothing to check
+		$check   = array(
+			'ok'      => false,
+			'message' => __( 'Not connected. Connect it first, then check it.', 'insightweb' ),
+		);
+		$message = $check['message'];
 	} else {
 		$r       = insightweb_conn_check( $entry );
 		$check   = is_wp_error( $r ) ? array(
@@ -826,7 +845,7 @@ function insightweb_conn_html(): string {
 		$mark   = '' !== $saved && insightweb_service_canon( (string) $r['id'] ) === $saved;
 		$out   .= '<li class="insightweb-row' . ( $mark ? ' insightweb-row--saved' : '' ) . '" id="iw-row-' . esc_attr( $r['id'] ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
 		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p>' . ( function_exists( 'insightweb_drv_labels_html' ) ? insightweb_drv_labels_html( (string) $r['id'] ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the labels are escaped where they are built.
-		$out   .= function_exists( 'insightweb_conn_key_form' ) && ! $r['custom'] ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration's key is changed with its Edit.
+		$out   .= function_exists( 'insightweb_conn_key_form' ) ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration has the same key area as the others.
 		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">';
 		$b      = $r['button'];
 		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
@@ -840,7 +859,7 @@ function insightweb_conn_html(): string {
 			}
 		}
 		if ( $r['canCheck'] ) {
-			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( $r['custom'] ? __( 'Test', 'insightweb' ) : __( 'Check now', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
+			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( __( 'Check', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
 		}
 		if ( function_exists( 'insightweb_icon_retry_button' ) ) {
 			$out .= insightweb_icon_retry_button( (string) $r['id'] );

@@ -37,6 +37,9 @@ function insightweb_si_ref_html( $t ) { return esc_html( $t ); }
 function insightweb_si_final_path( $p ) { return $p; }
 function insightweb_si_runs() { return array(); }
 function insightweb_type( $r ) { return 'camp_type'; }
+if ( ! function_exists( 'post_type_exists' ) ) { function post_type_exists( $t ) { return true; } }
+if ( ! function_exists( 'wp_count_posts' ) ) { function wp_count_posts( $t ) { return (object) array( 'publish' => 1 ); } } // one published campaign
+if ( ! function_exists( 'has_filter' ) ) { function has_filter( $h ) { return false; } }
 function get_posts() { $p = new stdClass(); $p->post_name = 'one'; $p->ID = 1; return array( $p ); }
 function get_the_title() { return 'Campaign one'; }
 class FakeDb {

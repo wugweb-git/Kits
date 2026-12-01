@@ -86,6 +86,7 @@ if ( ! defined( 'SOURCEWEB_SOURCING_DIR' ) ) {
 // The menu's shape and the Sources model (plain functions, tested without WordPress by tests/run.php) first.
 require_once SOURCEWEB_SOURCING_DIR . 'includes/core/context.php'; // who may push items in, whether items may go live unreviewed, the publishing switch (off by default)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/core/caps.php'; // SourceWeb's own capability, manage_sourceweb (granted from edit_others_posts)
+require_once SOURCEWEB_SOURCING_DIR . 'includes/core/migrate.php'; // copies the options, worker logs and enrichment table stored under the earlier names to the current ones (never drops)
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/content-helpers.php'; // section lists, item tags and meta rules
 require_once SOURCEWEB_SOURCING_DIR . 'includes/enhance/research-citation.php'; // research papers' credit: study title, authors, journal
 require_once SOURCEWEB_SOURCING_DIR . 'includes/sources/sources-config.php'; // the sourcing lists, option sourceweb_sources

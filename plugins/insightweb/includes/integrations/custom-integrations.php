@@ -499,7 +499,8 @@ function insightweb_custom_form_html(): string {
 	}
 	$out .= '</select></label>';
 	$out .= '<label>' . esc_html__( 'Key, token or address', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
-	$out .= '<p class="description">' . esc_html__( 'Which credential: OpenRush takes its API key (starts with or_); its test reads your credit balance, which is free. Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) . '</p>';
+	// Adding is only the fields (owner, 1 Dec 2026): Check, and the address it calls, belong to the row once it is added.
+	$out .= '<p class="description">' . ( $edit ? esc_html__( 'Which credential: OpenRush takes its API key (starts with or_); its check reads your credit balance, which is free. Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) : esc_html__( 'Which credential: OpenRush takes its API key (starts with or_). Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) ) . '</p>';
 	$out .= '<div class="iw-form__actions">' . insightweb_btn( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ), $edit ? 'save' : 'add', array( 'type' => 'submit', 'variant' => 'primary' ) );
 	if ( $edit ) {
 		$out .= insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn' ) );
@@ -512,7 +513,9 @@ function insightweb_custom_form_html(): string {
 	}
 	$out .= '</select></label>';
 	$out .= '<label>' . esc_html__( 'Website (for its icon)', 'insightweb' ) . '<input type="text" name="site" placeholder="example.com" value="' . esc_attr( $f['site'] ) . '"></label>';
-	$out .= '<label>' . esc_html__( 'Test address', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
+	if ( $edit ) { // the address Check calls: set on the added row, not while adding
+		$out .= '<label>' . esc_html__( 'Check address', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
+	}
 	$out .= '<label>' . esc_html__( 'Header name for the key (else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
 	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense" value="' . esc_attr( $f['module'] ) . '"></label>';
 	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Fallback icon', 'insightweb' ) . '</legend>';

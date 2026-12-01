@@ -25,6 +25,10 @@ Sites that do not update from the registry feed (the Update URI), so installs ar
 | staging.animalwrites.in | PlanWeb (standalone) | 0.7.4 | previous build | not recorded | 3b1e4971dd1a1eb1 | 29 Nov 2026 | staging only; screens 200, no PHP errors |
 | staging.animalwrites.in | RankWeb (standalone) | 2.5.6 | previous build | not recorded | fa92be1c38e5df71 | 29 Nov 2026 | staging only; screens 200, no PHP errors; Links notice cleared by saving `rankweb_seo_settings` link types (page, post) |
 | staging.animalwrites.in | SourceWeb (standalone) | 0.7.5 | previous build | 6f30631 + relevance-query and dynamic-hook fixes (a22c9ee) | 2989b953663f5f46 | 29 Nov 2026 | staging only; screens 200, no PHP errors; front end (home, robots, sitemap, REST, news, library, directory, resources) 200; Plugin Check: only the two by-design updater errors; one upload was cut off and rejected by the installer, re-sent and checked against the sha before install |
+| staging.animalwrites.in | InsightWeb | 1.6.0 | 1.6.0 (earlier build, file copies of this session) | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | staging only, active; Content types row (roles same as before), Recommendations tab, campaign types from the taxonomy; debug.log growth 0 |
+| test.wugweb.com | InsightWeb | 1.6.0 | 1.6.0 (earlier build) | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | active; no roles set (no site content), campaigns fall back to pages; Recommendations tab and Content types row show; debug.log growth 0 |
+| musiclinkd.com | InsightWeb | 1.6.0 | 1.5.0 header, 1.4.4 file layout | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | active; 89 old-layout files removed by the sync; carry-over ran (nothing under the old names to copy); listing role = directoryweb_listing; 8 tables; debug.log growth 0 |
+| ikanhealth.in | InsightWeb | 1.6.0 | 1.5.0 header, 1.4.4 file layout | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | active; 89 old-layout files removed by the sync; carry-over ran (1 option, 1 server day, 9 old cron events cleared); 7 tables (no visits table: visit tracking off); debug.log growth 0 |
 
 ## Other Kits plugins already on test.wugweb.com (older, inactive, not touched)
 
@@ -154,3 +158,19 @@ Owner's go in chat ("deploy all 6 on staging.animal writes"). Built with `tools/
 
 Checked over SSH: every admin screen of the six (49 screens, Skills tabs included) drawn as an administrator with `wp eval-file`, with no PHP error, warning or notice; the Skills tabs show RankWeb 49, SourceWeb 41, DirectoryWeb 31, MailWeb 30, InsightWeb 25 and PlanWeb 21 cards, each with the SKILL.md download. DirectoryWeb Listings redirects to the listing list, as built. No new PHP errors in `error_log`. Posts 34,116, post meta 526,778 and users 4 identical before and after; options 120,529 before and 120,528 after (one fewer, not traced; likely an expired transient). The home page answers 302 to the login page (the staging guard). Not checked: the screens in a browser, a real mail or calendar job run, and production (`animalwrites.in` not touched).
 
+
+
+## The four InsightWeb tenants (1 Dec 2026)
+
+All on one Hostinger server (ssh port 65002), each at `~/domains/<site>/public_html`. Production sites (animalwrites.in, wugweb.com) are not in this list and were not touched.
+
+| Site | Kind | Site layer | InsightWeb |
+| --- | --- | --- | --- |
+| staging.animalwrites.in | staging copy of Animal Writes | `wp-content/mu-plugins/animalwrites-insightweb` (from `sites/animalwrites/insightweb/`) | 1.6.0 (0821760) |
+| test.wugweb.com | test site, no content | none | 1.6.0 (0821760) |
+| musiclinkd.com | live client site | none | 1.6.0 (0821760) |
+| ikanhealth.in | live client site | none | 1.6.0 (0821760) |
+
+Deployed 1 Dec 2026 by file sync of the built zip (`rsync --delete` into `wp-content/plugins/insightweb/`). Backups first, in `~/aw-backups/20261201-124515-iw-6adc0e5-<site>/`: `plugin-insightweb.tgz` and `db.sql.gz` (mysqldump; `wp db export` fails on this server with no message). Checked with `wp eval-file` as an administrator: version, active, carry-over, tables, roles, campaign types, Recommendations tab, Content types row, debug.log growth; home pages 200 (staging 302, its guard). Not checked: the screens in a signed-in browser.
+
+Same day, later: 0821760 (sha256 e313f1a2bca5b136) on all four, 4 files changed, nothing deleted; backups in `~/aw-backups/20261201-125623-iw-0821760-<site>/` (plugin, and the two options `rankweb_seo_settings` and `insightweb_numbers` as JSON). InsightWeb now keeps its numbers only in `insightweb_numbers` and never writes RankWeb's option. No site had numbers stored (all defaults), so nothing moved; values read the same before and after; debug.log growth 0.

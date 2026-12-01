@@ -391,7 +391,7 @@ function insightweb_key_test( string $id ): array {
 }
 
 /**
- * Test the first key of a list that is set (the Connections "Check now" for a key service).
+ * Test the first key of a list that is set (the Connections "Check" for a key service).
  *
  * @param string[] $ids Key ids.
  * @return true|WP_Error
@@ -431,7 +431,14 @@ function insightweb_key_test_request_ok( string $id, bool $nonce_ok, bool $can, 
  * @param string $name Constant name.
  */
 function insightweb_key_constant( string $name ): string {
-	return defined( $name ) && '' !== (string) constant( $name ) ? (string) constant( $name ) : '';
+	/** Filter: further constant names that hold this key (an earlier name), tried after the current one. */
+	foreach ( (array) apply_filters( 'insightweb_key_constant_names', array( $name ), $name ) as $c ) {
+		$c = (string) $c;
+		if ( '' !== $c && defined( $c ) && '' !== (string) constant( $c ) ) {
+			return (string) constant( $c );
+		}
+	}
+	return '';
 }
 
 /**
@@ -704,6 +711,7 @@ add_action(
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'insightweb_keys_save' );
 		echo '<input type="hidden" name="action" value="insightweb_save_keys">';
+		echo '<button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button>'; // Enter in a key field saves; it never presses the first row's Disconnect.
 		echo '<ul class="insightweb-rows">';
 
 		$status_pill = array( // state in words and an icon as well as colour
@@ -717,7 +725,8 @@ add_action(
 		$test_note = static function ( string $name ) use ( $last ): string {
 			return is_array( $last ) && ( $last['id'] ?? '' ) === $name ? ' ' . insightweb_pill( $last['ok'] ? 'success' : 'error', (string) $last['message'] ) : '';
 		};
-		$registry = insightweb_key_registry();
+		$registry  = insightweb_key_registry();
+		$any_empty = false;
 		foreach ( insightweb_key_fields() as $name => $f ) {
 			$used = (string) ( $registry[ $name ]['used_by'] ?? '' );
 			if ( 0 === strpos( $used, 'custom-' ) || ( '' !== $used && function_exists( 'insightweb_connections' ) && isset( insightweb_connections()[ $used ] ) ) ) {
@@ -732,21 +741,25 @@ add_action(
 			echo '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' ) ) . '"><code>' . esc_html( $name ) . '</code>' . ( '' !== $where ? ' · ' . esc_html( ucfirst( $where ) ) : '' ) . '</p></div>';
 			echo '<div class="insightweb-row__status">' . insightweb_pill( $pill[0], (string) $diag['label'], $pill[1] ) . $test_note( $name ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			echo '<div class="insightweb-row__actions">';
+			// One state per key (owner, 1 Dec 2026): no key → the field and Save; a saved key → Check and Disconnect.
 			if ( 'config' === $where ) {
 				echo '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			} else {
-				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( sprintf( /* translators: %s: service name. */ __( 'Key for %s', 'insightweb' ), $f[0] ) ) . '" placeholder="' . ( '' !== $where ? esc_attr__( '•••••••• saved', 'insightweb' ) : esc_attr__( 'Paste key…', 'insightweb' ) ) . '" autocomplete="new-password">';
+			} elseif ( '' === $where ) {
+				$any_empty = true;
+				echo '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( sprintf( /* translators: %s: service name. */ __( 'Key for %s', 'insightweb' ), $f[0] ) ) . '" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password">';
 			}
 			if ( '' !== $where && is_callable( $registry[ $name ]['test'] ?? null ) ) {
-				echo insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'insightweb_test', 'value' => $name, 'size' => 'sm', 'attrs' => ' formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+				echo insightweb_btn( __( 'Check', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'insightweb_test', 'value' => $name, 'size' => 'sm', 'attrs' => ' formaction="' . esc_url( admin_url( 'admin-post.php?action=insightweb_key_test' ) ) . '"' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			}
 			if ( 'config' !== $where && '' !== $where ) {
-				echo '<label class="insightweb-check"><input type="checkbox" name="clear[]" value="' . esc_attr( $name ) . '"> ' . esc_html__( 'Clear', 'insightweb' ) . '</label>';
+				echo insightweb_btn( __( 'Disconnect', 'insightweb' ), 'unplug', array( 'type' => 'submit', 'name' => 'clear[]', 'value' => $name, 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. Clears the saved key.
 			}
 			echo '</div></li>';
 		}
 		echo '</ul>';
-		echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save credentials', 'insightweb' ), 'save', 'primary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		if ( $any_empty ) { // Save only where a key can be typed.
+			echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save credentials', 'insightweb' ), 'save', 'primary' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
 		echo '</form></td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 	}
 );
@@ -763,7 +776,7 @@ function insightweb_conn_key_names( string $conn_id, array $listed = array() ): 
 }
 
 /**
- * The key fields of one Connections row: a small form (password inputs, Test, Clear, Save) posting to the same handler as
+ * The key fields of one Connections row: a small form (no key: the field and Save; a saved key: \"Saved\", and the row's Check and Disconnect act on it) posting to the same handler as
  * the former credentials table. Never prints a value. Open when no key is saved yet.
  */
 function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_key = true ): string {
@@ -782,24 +795,24 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$rows .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label" title="' . esc_attr( (string) ( $registry[ $name ]['help'] ?? '' ) ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>';
 		if ( 'config' === $where ) {
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
-		} else {
-			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . ( '' !== $where ? esc_attr__( '•••••••• saved', 'insightweb' ) : esc_attr__( 'Paste key…', 'insightweb' ) ) . '" autocomplete="new-password">';
+		} elseif ( '' === $where ) { // no key: the field and Save
+			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password"><!--iw-save-->';
 		}
-		if ( '' !== $where && is_callable( $registry[ $name ]['test'] ?? null ) ) {
-			$rows .= insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'insightweb_test', 'value' => $name, 'size' => 'sm' ) );
-		}
-		if ( 'config' !== $where && '' !== $where ) {
-			$rows .= '<label class="insightweb-check"><input type="checkbox" name="clear[]" value="' . esc_attr( $name ) . '"> ' . esc_html__( 'Clear', 'insightweb' ) . '</label>';
+		if ( 'insightweb' === $where ) { // a saved key: the row's own Check and Disconnect act on it (one set of buttons per row)
+			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Saved', 'insightweb' ) . '</span>';
 		}
 		$rows .= $note . '</div>';
 	}
-	// The Save button rides on the last key line so key, Test, Clear and Save read as one line.
-	$save = insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' );
-	$rows = (string) preg_replace( '#</div>\s*$#', $save . '</div>', $rows, 1 );
+	// One Save per form, on the last key line that has a field.
+	$at = strrpos( $rows, '<!--iw-save-->' );
+	if ( false !== $at ) {
+		$rows = substr_replace( $rows, insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' ), $at, strlen( '<!--iw-save-->' ) );
+	}
+	$rows = str_replace( '<!--iw-save-->', '', $rows );
 	$open    = ( $needs_key && ! $any ) || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
 	$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
 	return '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
-		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $conn_id ) . '">'
+		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $conn_id ) . '">'
 		. $rows . '</form></details>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }
 

@@ -131,16 +131,12 @@ function insightweb_section_overview_campaigns(): void {
 		return; // No campaign events declared: nothing to show.
 	}
 	$cr = (array) $cfg['roles'];
-	if ( '' === insightweb_type( 'campaign' ) ) { // this site has no campaign content type
-		echo '<p>' . esc_html__( 'No published campaigns.', 'insightweb' ) . '</p>';
-		return;
-	}
 	$slugs = array();
 	foreach ( get_posts(
 		array(
-			'post_type'      => insightweb_type( 'campaign' ),
+			'post_type'      => insightweb_si_campaign_types(), // the campaign type and every type the campaign taxonomy is on
 			'post_status'    => 'publish',
-			'posts_per_page' => 100,
+			'posts_per_page' => 500, // news and library items share these types
 			'orderby'        => 'date',
 			'order'          => 'DESC',
 		)

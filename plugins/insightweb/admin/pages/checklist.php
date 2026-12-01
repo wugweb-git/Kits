@@ -132,6 +132,22 @@ function insightweb_si_live_token_ok( string $token ): bool {
 }
 
 /**
+ * The Google addresses the live check talks to: google.com and the country domains of the site's market (google.co.in,
+ * google.com.au, google.de ...), so a run started from the local Google is not ignored.
+ *
+ * @return string[]
+ */
+function insightweb_si_live_origins(): array {
+	$cc   = strtolower( (string) ( function_exists( 'insightweb_si_rising_market' ) ? ( insightweb_si_rising_market()['country'] ?? '' ) : '' ) );
+	$list = array( 'https://www.google.com' );
+	if ( preg_match( '/^[a-z]{2}$/', $cc ) && 'us' !== $cc ) {
+		$tld  = 'gb' === $cc ? 'uk' : $cc;
+		$list = array_merge( $list, array( 'https://www.google.co.' . $tld, 'https://www.google.com.' . $tld, 'https://www.google.' . $tld ) );
+	}
+	return array_values( array_unique( (array) apply_filters( 'insightweb_si_live_origins', $list ) ) );
+}
+
+/**
  * The bookmarklet for a token. It runs on google.com in the owner's browser.
  *
  * @param string $token Live-check token.
@@ -322,7 +338,7 @@ function insightweb_si_live_window(): void {
 		'nonce'   => wp_create_nonce( 'insightweb_live' ),
 		'token'   => $token,
 		'queries' => $pending,
-		'google'  => (array) apply_filters( 'insightweb_si_live_origins', array( 'https://www.google.com' ) ),
+		'google'  => insightweb_si_live_origins(),
 		'text'    => array(
 			/* translators: %d: keywords left. */
 			'left'    => __( '%d left.', 'insightweb' ),

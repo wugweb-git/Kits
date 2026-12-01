@@ -2,9 +2,9 @@
 /**
  * Search Insights' seven numbers and its API rule, as they were in RankWeb (moved 11 Nov 2026, docs/plugins/insightweb-plan.md).
  *
- * Only values that differ from the default are stored. Where: while RankWeb is active, in its option rankweb_seo_settings,
- * key 'search-insights', as before (RankWeb's export carries it); without RankWeb, in InsightWeb's own option
- * insightweb_numbers (InsightWeb writes to another plugin's option only while that plugin is active). The constants are defined
+ * Only values that differ from the default are stored, in InsightWeb's own option insightweb_numbers. InsightWeb never
+ * writes another plugin's option (the WordPress way): numbers saved before 1 Dec 2026 inside RankWeb's rankweb_seo_settings,
+ * key 'search-insights', are read from there until the first Save, which stores them in insightweb_numbers. The constants are defined
  * here from the stored numbers, with the same defaults. The Settings screen writes only through
  * insightweb_si_settings_save().
  *
@@ -66,20 +66,18 @@ function insightweb_si_setting_fields(): array {
 	);
 }
 
-const INSIGHTWEB_NUMBERS_OPTION = 'insightweb_numbers'; // the numbers when RankWeb is not active.
+const INSIGHTWEB_NUMBERS_OPTION = 'insightweb_numbers';
 
-/** Whether the numbers live in RankWeb's option: only while RankWeb is active. */
-function insightweb_si_numbers_in_rankweb(): bool {
-	return (bool) apply_filters( 'insightweb_numbers_in_rankweb_option', defined( 'RANKWEB_VERSION' ) );
-}
-
-/** The saved numbers (only those that differ from the default; the key may also hold RankWeb's old switch, 'on'). */
+/** The saved numbers (only those that differ from the default). */
 function insightweb_si_settings_saved(): array {
-	if ( ! insightweb_si_numbers_in_rankweb() ) {
-		return (array) get_option( INSIGHTWEB_NUMBERS_OPTION, array() );
+	$own = get_option( INSIGHTWEB_NUMBERS_OPTION, null );
+	if ( is_array( $own ) ) {
+		return $own;
 	}
-	$all = (array) get_option( 'rankweb_seo_settings', array() );
-	return (array) ( $all['search-insights'] ?? array() );
+	// Not saved here yet: the numbers an earlier version kept in RankWeb's option, read only.
+	$seo = get_option( 'rankweb_seo_settings', array() );
+	$old = is_array( $seo ) && is_array( $seo['search-insights'] ?? null ) ? $seo['search-insights'] : array();
+	return array_intersect_key( $old, insightweb_si_setting_fields() );
 }
 
 // The constants, from the saved numbers or the defaults (in a function, so no loop variable is left in the global scope).
@@ -93,10 +91,73 @@ function insightweb_si_define_constants(): void {
 }
 insightweb_si_define_constants();
 
-/** Whether the current request may use the Search Insights APIs: administrators, or the workers' user (insightweb_worker). */
-function insightweb_si_api_allowed() {
-	return current_user_can( 'manage_options' ) || current_user_can( 'insightweb_worker' );
+/**
+ * The workers' earlier address and permission, set under Settings → Numbers → Worker address: a REST namespace (such as
+ * an earlier name of these routes) that answers like insightweb/v1 for the worker routes, and a capability the workers'
+ * user may hold instead of insightweb_worker. Both empty by default.
+ *
+ * @return array{namespace:string,cap:string}
+ */
+function insightweb_si_worker_compat(): array {
+	$v = get_option( 'insightweb_worker_compat', array() );
+	$v = is_array( $v ) ? $v : array();
+	return array(
+		'namespace' => trim( (string) ( $v['namespace'] ?? '' ), '/' ),
+		'cap'       => (string) ( $v['cap'] ?? '' ),
+	);
 }
+
+/** Whether the current request may use the Search Insights APIs: administrators, or the workers' user (insightweb_worker, or the capability set as the workers' earlier one). */
+function insightweb_si_api_allowed() {
+	$extra = insightweb_si_worker_compat()['cap'];
+	return current_user_can( 'manage_options' ) || current_user_can( 'insightweb_worker' ) || ( '' !== $extra && current_user_can( $extra ) );
+}
+
+// The workers' earlier namespace answers the worker routes (search-insights, crawl) as insightweb/v1 does.
+add_filter(
+	'rest_pre_dispatch',
+	function ( $result, $server, $request ) {
+		$ns = insightweb_si_worker_compat()['namespace'];
+		if ( null !== $result || '' === $ns || 'insightweb/v1' === $ns || ! $request instanceof WP_REST_Request ) {
+			return $result;
+		}
+		$route  = (string) $request->get_route();
+		$prefix = '/' . $ns . '/';
+		if ( 0 !== strpos( $route, $prefix ) ) {
+			return $result;
+		}
+		$tail = substr( $route, strlen( $prefix ) );
+		if ( ! in_array( strtok( $tail, '/' ), array( 'search-insights', 'crawl' ), true ) ) {
+			return $result;
+		}
+		$request->set_route( '/insightweb/v1/' . $tail );
+		return $server->dispatch( $request );
+	},
+	10,
+	3
+);
+
+add_action(
+	'admin_post_insightweb_worker_compat',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'insightweb_worker_compat' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		$ns  = isset( $_POST['namespace'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['namespace'] ) ), '/' ) : '';
+		$cap = isset( $_POST['cap'] ) ? sanitize_key( wp_unslash( $_POST['cap'] ) ) : '';
+		$ns  = preg_match( '#^[a-z0-9-]+/v[0-9]+$#', $ns ) ? $ns : '';
+		update_option(
+			'insightweb_worker_compat',
+			array(
+				'namespace' => $ns,
+				'cap'       => $cap,
+			),
+			false
+		);
+		wp_safe_redirect( add_query_arg( array( 'section' => 'numbers', 'saved' => 'worker' ), insightweb_si_return_url( 'settings' ) ) );
+		exit;
+	}
+);
 
 /**
  * Save the numbers. The Settings screen's route and the admin-post action insightweb_settings both come here.
@@ -109,8 +170,6 @@ function insightweb_si_api_allowed() {
  * @return bool Whether the option was written.
  */
 function insightweb_si_settings_save( array $posted, bool $reset = false ): bool {
-	$rank = insightweb_si_numbers_in_rankweb();
-	$all  = $rank ? (array) get_option( 'rankweb_seo_settings', array() ) : array(); // RankWeb's option (only while RankWeb is active): every other key stays as it is.
 	$had  = insightweb_si_settings_saved();
 	$mine = $had;
 	foreach ( insightweb_si_setting_fields() as $const => $f ) {
@@ -135,16 +194,7 @@ function insightweb_si_settings_save( array $posted, bool $reset = false ): bool
 	if ( $a === $b ) {
 		return false;
 	}
-	if ( ! $rank ) {
-		update_option( INSIGHTWEB_NUMBERS_OPTION, $mine, true ); 
-		return true;
-	}
-	if ( $mine ) {
-		$all['search-insights'] = $mine;
-	} else {
-		unset( $all['search-insights'] );
-	}
-	update_option( 'rankweb_seo_settings', $all, true ); // read on every request (the constants), so autoloaded.
+	update_option( INSIGHTWEB_NUMBERS_OPTION, $mine, true ); // read on every request (the constants), so autoloaded.
 	return true;
 }
 

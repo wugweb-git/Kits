@@ -4,13 +4,14 @@
  * All wording lives in the campaign's own content, so it is edited in the block editor; the code adds behaviour only.
  *
  * Campaign settings (post meta on the aw_campaign item), per the Campaign Content Standard v1.0 (Notion, 17 Oct 2026):
- *   aw_campaign_open           Y-m-d  the first day for action (IST); before it the campaign is Pre (Upcoming)
- *   aw_campaign_close          Y-m-d  the last day for action (IST), shown in the countdown; it does not close the campaign
+ *   aw_campaign_open           Y-m-d  the first day for action (IST): content for the visuals only; it never changes the state
+ *   aw_campaign_close          Y-m-d  the last day for action (IST), shown in the countdown: content only; it never closes it
  *   aw_campaign_doc            int    the Library item whose clauses the rule chips quote
  *   aw_campaign_outcome        Post only: pending|achieved|partial|not|inconclusive (pending until reviewed)
  *   aw_campaign_outcome_asof   Y-m-d  when the outcome was last reviewed (set to the closing day if empty)
- *   aw_campaign_state_override pre|active|post, with aw_campaign_override_note (the reason; required). A campaign
- *                              closes only when the owner sets Post here; nothing closes it by date (owner, 2 Nov 2026)
+ *   aw_campaign_state_override pre|active|post: the State, set by the owner (Active when empty). It changes only when
+ *                              the owner sets it; no date opens or closes a campaign and no reason is asked (owner,
+ *                              2 Nov and 1 Dec 2026). A campaign page is a landing page; its dates are marketing content.
  *   aw_campaign_metric_min     the count is shown from this number (default 100)
  *   aw_campaign_metric_stale   days after the last letter before the count shows an "as of" date (default 1)
  *   aw_campaign_share_text     the line shared with the link (Share button, WhatsApp, X); default: the title
@@ -68,14 +69,10 @@ function aw_camp_open_ts( $id ) {
 	return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ? strtotime( $day . ' 00:00:00 Asia/Kolkata' ) : 0;
 }
 
-/** Lifecycle state: pre before the open date, then active until the owner sets the override to post. Not filtered. */
+/** Lifecycle state: the State the owner set (pre, active or post); active when not set. Dates never change it. Not filtered. */
 function aw_camp_state( $id ) {
 	$over = (string) get_post_meta( $id, 'aw_campaign_state_override', true );
-	if ( in_array( $over, array( 'pre', 'active', 'post' ), true ) && '' !== trim( (string) get_post_meta( $id, 'aw_campaign_override_note', true ) ) ) {
-		return $over;
-	}
-	$open = aw_camp_open_ts( $id );
-	return $open && time() < $open ? 'pre' : 'active'; // the close date never closes it (owner, 2 Nov 2026)
+	return in_array( $over, array( 'pre', 'active', 'post' ), true ) ? $over : 'active'; // only the owner changes it (owner, 2 Nov and 1 Dec 2026)
 }
 
 /** Whether the campaign is open (Active; no dates counts as open). Filterable for checking the closed state. */
@@ -844,11 +841,11 @@ function aw_camp_dates_box( $post ) {
 	echo '<p><label for="aw-camp-open"><strong>Opens on</strong> (first day)</label><br><input type="date" id="aw-camp-open" name="aw_campaign_open" value="' . esc_attr( $m( 'aw_campaign_open' ) ) . '"></p>';
 	$close = (string) get_post_meta( $post->ID, 'aw_campaign_close', true );
 	echo '<p><label for="aw-camp-close"><strong>Closes on</strong> (last day)</label><br><input type="date" id="aw-camp-close" name="aw_campaign_close" value="' . esc_attr( $close ) . '"></p>';
-	echo '<p><label for="aw-camp-override"><strong>Override the state</strong></label><br><select id="aw-camp-override" name="aw_campaign_state_override"><option value="">No, follow the dates</option>';
+	echo '<p><label for="aw-camp-override"><strong>State</strong></label><br><select id="aw-camp-override" name="aw_campaign_state_override">';
 	foreach ( $state as $k => $l ) {
-		echo '<option value="' . esc_attr( $k ) . '"' . selected( $m( 'aw_campaign_state_override' ), $k, false ) . '>' . esc_html( $l ) . '</option>';
+		echo '<option value="' . esc_attr( $k ) . '"' . selected( aw_camp_state( $post->ID ), $k, false ) . '>' . esc_html( $l ) . '</option>';
 	}
-	echo '</select><br><label for="aw-camp-override-note">Reason (required for an override)</label><input type="text" id="aw-camp-override-note" name="aw_campaign_override_note" value="' . esc_attr( $m( 'aw_campaign_override_note' ) ) . '" class="widefat"></p>';
+	echo '</select></p>';
 }
 
 /** Document: the campaign document (Library item ID) and its edit link. */
@@ -892,7 +889,7 @@ function aw_camp_share_box( $post ) {
 		. '<li><code>[aw_campaign_count]</code>, <code>[aw_camp_status]</code>, <code>[aw_sticky_cta]</code>, <code>[aw_campaign_partners]</code>.</li>'
 		. '<li>Sections follow the Campaign Content Standard v1.0 (Notion): each is a group whose anchor is its slug (hero, context, why-it-matters, how-to-help, impact, support, faq, news, library, press, partners, next-steps, updates).</li>'
 		. '<li><code>[aw_campaign_band campaign="slug"]</code> on the home page: the band while open, "Latest campaign" after.</li>'
-		. '<li>Blocks with class <code>aw-camp-open</code> show until the close date; <code>aw-camp-closed</code> after it; <code>aw-camp-pre</code> before the open date. <code>aw-camp-if-count</code> shows once the count is shown; <code>aw-camp-if-filled</code> hides an empty section.</li>'
+		. '<li>Blocks with class <code>aw-camp-open</code> show while the state is Active; <code>aw-camp-closed</code> when you set Post; <code>aw-camp-pre</code> when you set Pre. Dates never switch them. <code>aw-camp-if-count</code> shows once the count is shown; <code>aw-camp-if-filled</code> hides an empty section.</li>'
 		. '<li>Preview the other state (logged in): add <code>?aw_camp_preview=closed</code> or <code>=open</code> to the page URL.</li>'
 		. '</ul></details>';
 }
@@ -911,10 +908,10 @@ add_action(
 		update_post_meta( $id, 'aw_campaign_outcome', in_array( $out, array( 'pending', 'achieved', 'partial', 'not', 'inconclusive' ), true ) ? $out : 'pending' );
 		$asof = sanitize_text_field( wp_unslash( $_POST['aw_campaign_outcome_asof'] ?? '' ) );
 		update_post_meta( $id, 'aw_campaign_outcome_asof', preg_match( '/^\d{4}-\d{2}-\d{2}$/', $asof ) ? $asof : '' );
-		$note = sanitize_text_field( wp_unslash( $_POST['aw_campaign_override_note'] ?? '' ) );
 		$over = sanitize_key( wp_unslash( $_POST['aw_campaign_state_override'] ?? '' ) );
-		update_post_meta( $id, 'aw_campaign_state_override', $note && in_array( $over, array( 'pre', 'active', 'post' ), true ) ? $over : '' ); // no reason, no override
-		update_post_meta( $id, 'aw_campaign_override_note', $note );
+		if ( in_array( $over, array( 'pre', 'active', 'post' ), true ) ) { // the State as set; no reason asked (owner, 1 Dec 2026). A saved reason stays in the database.
+			update_post_meta( $id, 'aw_campaign_state_override', $over );
+		}
 		update_post_meta( $id, 'aw_campaign_metric_min', (string) absint( $_POST['aw_campaign_metric_min'] ?? 100 ) );
 		update_post_meta( $id, 'aw_campaign_metric_stale', (string) max( 1, absint( $_POST['aw_campaign_metric_stale'] ?? 1 ) ) );
 		update_post_meta( $id, 'aw_campaign_share_text', sanitize_text_field( wp_unslash( $_POST['aw_campaign_share_text'] ?? '' ) ) );

@@ -177,12 +177,76 @@ add_action( 'shutdown', 'insightweb_si_srv_count', 0 );
  * @return array{status:string,kinds:array<string,int>,top:array<string,int>}
  */
 function insightweb_si_srv_php_errors( string $ymd ): array {
-	unset( $ymd ); // the server's error log is not read: the status stays "not found".
-	return array(
-		'status' => 'not_found',
-		'kinds'  => array(),
-		'top'    => array(),
+	$out = array(
+		'status'  => 'not_found',
+		'kinds'   => array(),
+		'top'     => array(),
+		'callers' => array(),
 	);
+	require_once INSIGHTWEB_DIR . 'includes/functions/error-log.php'; // InsightWeb's own log reader.
+	$tz    = wp_timezone();
+	$start = ( new DateTimeImmutable( $ymd . ' 00:00:00', $tz ) )->getTimestamp();
+	$end   = $start + DAY_IN_SECONDS;
+	$res   = insightweb_errlog_resolve( insightweb_errlog_php_candidates() );
+	if ( empty( $res['files'] ) ) {
+		$out['status'] = ! empty( $res['unreadable'] ) ? 'unreadable' : 'not_found';
+		return $out;
+	}
+	$kinds   = array();
+	$top     = array();
+	$callers = array();
+	foreach ( (array) $res['files'] as $f ) {
+		if ( (int) filemtime( $f ) < $start ) {
+			continue;
+		}
+		insightweb_errlog_each_line(
+			$f,
+			function ( $line ) use ( $start, $end, &$kinds, &$top, &$callers ) {
+				if ( '[' !== substr( $line, 0, 1 ) || ! preg_match( '/^\[([^\]]+)\]\s*(.*)$/', $line, $m ) ) {
+					return;
+				}
+				$t = (int) strtotime( $m[1] );
+				if ( $t < $start || $t >= $end ) {
+					return;
+				}
+				$msg = $m[2];
+				if ( preg_match( '/^PHP (Fatal error|Parse error|Warning|Notice|Deprecated):\s*(.*)$/', $msg, $k ) ) {
+					$kind = $k[1];
+					$msg  = $k[2];
+				} elseif ( 0 === strpos( $msg, 'WordPress database error' ) ) {
+					$kind = 'Database error';
+					$by   = insightweb_si_srv_db_caller( $msg ); // the call stack names who ran the query: kept apart from the message.
+					if ( '' !== $by ) {
+						insightweb_errlog_tally( $callers, $by );
+					}
+					$msg = preg_replace( '/^WordPress database error\s*| made by (?:(?! made by ).)*$/', '', $msg ); // drop the label and the call stack from the message itself.
+				} else {
+					$kind = 'Other';
+				}
+				$kinds[ $kind ] = (int) ( $kinds[ $kind ] ?? 0 ) + 1;
+				insightweb_errlog_tally( $top, insightweb_errlog_clean_message( $kind . ': ' . $msg ) );
+			}
+		);
+	}
+	$out['status']  = 'ok';
+	$out['kinds']   = $kinds;
+	$out['top']     = insightweb_errlog_top( $top );
+	$out['callers'] = insightweb_errlog_top( $callers );
+	return $out;
+}
+
+/**
+ * Who ran a failed query: the last three calls of the "made by ..." stack WordPress writes after a database error
+ * (the innermost calls ran the query). Empty when the line has no stack.
+ *
+ * @param string $msg Log message starting "WordPress database error".
+ */
+function insightweb_si_srv_db_caller( string $msg ): string {
+	if ( ! preg_match( '/ made by ((?:(?! made by ).)+)$/', $msg, $m ) ) { // the last "made by": a query's own text may contain the words.
+		return '';
+	}
+	$calls = array_filter( array_map( 'trim', explode( ', ', $m[1] ) ) );
+	return mb_substr( implode( ' > ', array_slice( $calls, -3 ) ), 0, 240 );
 }
 
 /**

@@ -14,8 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * itself.
  */
 function insightweb_section_settings_schedule_and_data(): void {
-	$seeded = (int) get_option( 'insightweb_seeded' );
-	do_action( 'insightweb_si_settings_notices' );
+	$seeded = (int) get_option( 'insightweb_seeded' ); // the notices are printed once, by the Settings screen (screen.php)
 	ob_start();
 	echo '<table class="form-table" role="presentation"><tbody>';
 	// The Schedule is a table built from the job registry and the real cron events (jobs.php).
