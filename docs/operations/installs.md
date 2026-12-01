@@ -211,3 +211,19 @@ Owner's go in chat ("use SSH to update"). Staging's PlanWeb `includes/core/store
 ### 1 Dec 2026: staging's seven site layers under one mu-plugin, over SSH
 
 Owner's go in chat ("do it. use ssh"). The seven `wp-content/mu-plugins/animalwrites-<name>/` folders and their seven one-line loaders became one loader `animalwrites-site.php` (repo `sites/animalwrites/animalwrites-site.php`) and one folder `animalwrites-site/<name>/`; the layer files were copied unchanged (they matched the repo before the move) and load in the same order. Backup of the whole `mu-plugins` folder in `~/aw-backups/20261201-145653-mu-one-layer/mu-plugins.tgz`. Checked with `wp eval-file` before and after: 3,223 hooks, 5,508 callbacks, 9,674 functions (same name fingerprints), 37 post types, 18 taxonomies; all 44 layer files load from `animalwrites-site/`; listing 26496 draws the theme band; 9,415 listings; `error_log` did not grow; home 302 (the guard). Production has no site layers and was not touched.
+
+### 1 Dec 2026: theme blocks, footer and content-type cleanup on staging.animalwrites.in (theme-blocks session wrap-up)
+
+Already on staging and in git (a checksum dry run of `sites/animalwrites/one-theme/kits-by-wugweb` against staging shows only `acf-json/*`, `acf-json/kits-card/group_kits_card.json` and `includes/press.php` differing; those are other sessions' work and were not pushed from here): blocks `news-row`, `news-panel`, `story-card`, `topic-card`, `industry-card`, `card-slider` with their patterns; the rebuilt footer (brand plus two link columns, one-row legal strip); the DB-saved footer template part 35232 deleted (backup `~/aw-backups/footer-35232.20261129.html`); `kits_content_type` terms cleaned (backup `~/aw-backups/20261129-content-type-terms-before-cleanup.json`); six plugins redeployed with sha256 matches.
+
+Reverted at the owner's request, so not pending: the home-page card picture, source and chip fixes, and every card-width change (theme folder equals `1651e21` plus the new blocks).
+
+Open:
+- Volunteer as a person type: owner said leave it. Nothing done.
+- Whether pages get the Page content type: asked, no answer.
+- Staging news posts have no featured images (11 of 12 latest; the 12th's file is missing) and the publisher registry has no icons; cards show no source because posts still carry `aw_source_*` while SourceWeb reads `sourceweb_source_*`. Owner chose to revert the fixes; copying uploads and icons from production is undecided.
+- Production still runs the old theme; the `aw_*` to `sourceweb_*`/`directoryweb_*` data rename is not done.
+- Duplicate Contact pages (`contact`, `contact-2`).
+- CI: the 07:28 UTC smoke failure (`directoryweb` 2 checks, `suite` 1) was green again by the 09:14 UTC run; the 09:24 UTC run's smoke job was still running when checked. The "Animal Writes site layer tests" failure is not in recent runs.
+
+Same day, 09:31 UTC: staging compared with `kits-suite` `9cc9e38`. Plugins and site layers match, except the SourceWeb layer header comment (copied; backup `~/aw-backups/20261201-145653-mu-one-layer/sourceweb-site.php.before-comment`) and DirectoryWeb's 8 `acf-json` field groups, which were re-saved on staging at 09:28 to 09:29 UTC (SCF's own keys added, labels on top) while other work was editing the theme's field groups and `inc/core/` files there. Not overwritten.
