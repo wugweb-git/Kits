@@ -195,3 +195,9 @@ Same check, all tenants against `kits-suite` `6ec7cb5`, file by file. Every othe
 - musiclinkd.com DirectoryWeb 1.6.0 (126 files behind). Not upgraded: the site keeps 140 listings as `aw_listing`, and the current DirectoryWeb registers `directoryweb_listing` with no migration in the plugin; upgrading would hide them.
 - staging.animalwrites.in: Kits Core (inactive) has 105 differences, mostly SCF `acf-json` files that are not in the build; PlanWeb `includes/core/store.php` differs; DirectoryWeb lacks `acf-json/group_directoryweb_listing_photos.json`. Left as they are; they come from other work on staging.
 - test.wugweb.com SourceWeb: `sourceweb.php` and `uninstall.php` differ, `includes/core/migrate.php` missing. Left as it is.
+
+### 1 Dec 2026: SourceWeb on test.wugweb.com brought level with kits-suite, over SSH
+
+Owner's go in chat ("use SSH to update plugins on the tenants"). Built from `kits-suite` at `6ec7cb5`. Before: same 0.8.0 header, but `sourceweb.php` and `uninstall.php` older and `includes/core/migrate.php` missing. Backup in `~/aw-backups/20261201-144345-sw-0.8.0-test.wugweb.com/` (`plugin-sourceweb.tgz`, `db.sql.gz`, 70 tables). After: checksum dry run 0 differences, active 0.8.0, home page 200, `error_log` did not grow.
+
+Staging, same day 09:02 UTC: another session checked out `d830f6c` of the Animal Writes repo in staging's `aw_deploy` and replaced the seven Kits plugin folders with links into it (DirectoryWeb 1.2.0, InsightWeb 1.0.0, Kits Core 1.1.0, MailWeb 3.3.0, PlanWeb 0.2.0, RankWeb 2.1.0, SourceWeb 0.1.0). The Kits builds recorded above for staging (including the claim-page fix) are no longer what staging runs. Not changed back here: waiting for the owner. Listings intact (9,415 `directoryweb_listing`).
