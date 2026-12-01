@@ -236,13 +236,7 @@ function insightweb_migrate_copy_old_places(): array {
 			}
 		}
 		if ( $add ) {
-			if ( function_exists( 'insightweb_si_numbers_in_rankweb' ) && insightweb_si_numbers_in_rankweb() ) {
-				$all                    = (array) get_option( 'rankweb_seo_settings', array() );
-				$all['search-insights'] = (array) ( $all['search-insights'] ?? array() ) + $add;
-				update_option( 'rankweb_seo_settings', $all, true );
-			} else {
-				update_option( 'insightweb_numbers', (array) get_option( 'insightweb_numbers', array() ) + $add, true );
-			}
+			update_option( 'insightweb_numbers', $have + $add, true ); // InsightWeb's own option; another plugin's option is never written.
 			$out['numbers'] = count( $add );
 		}
 	}

@@ -39,7 +39,7 @@ const DAY_IN_SECONDS    = 86400;
 const MINUTE_IN_SECONDS = 60;
 
 $GLOBALS['iw_options'] = array();
-$GLOBALS['iw_filters'] = array( 'insightweb_numbers_in_rankweb_option' => true ); // the numbers tests below run as with RankWeb active
+$GLOBALS['iw_filters'] = array();
 $GLOBALS['iw_writes']  = 0;
 
 /** Stub: options in memory. */
@@ -131,40 +131,29 @@ function iw_texts(): array {
 	return $out;
 }
 
-// 1. Numbers.
-$w = $GLOBALS['iw_writes'];
-iw_check( false === insightweb_si_settings_save( iw_texts() ) && $GLOBALS['iw_writes'] === $w && ! array_key_exists( 'rankweb_seo_settings', $GLOBALS['iw_options'] ), 'unchanged Save with nothing stored writes nothing' );
+// 1. Numbers: stored only in InsightWeb's own option; RankWeb's option is read (numbers an earlier version kept there) and never written.
 $GLOBALS['iw_options']['rankweb_seo_settings'] = array(
 	'titles'          => array( 'RANKWEB_OWN_KEY' => 3 ),
 	'search-insights' => array(
-		'on'           => 1,
+		'on'                   => 1,
 		'INSIGHTWEB_SI_MOVERS' => 30, // A real (non-default) value; only these are stored.
 	),
 );
-$before                                   = serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] );
-$w                                        = $GLOBALS['iw_writes'];
-iw_check( false === insightweb_si_settings_save( iw_texts() ) && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $before && $GLOBALS['iw_writes'] === $w, 'unchanged Save with values stored writes nothing (byte for byte)' );
-// A value stored though equal to its default (a stale key) is taken out on the next Save, so a later default change is
-// followed (docs/pending.md, fixed b3cd3a0d). The Save writes once; the other stored key is kept.
-$GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_HIGH_IMPR' ] = 50; // Equal to the default.
-$w = $GLOBALS['iw_writes'];
-iw_check( true === insightweb_si_settings_save( iw_texts() ) && ! isset( $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_HIGH_IMPR' ] ) && 30 === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_MOVERS' ] && $GLOBALS['iw_writes'] === $w + 1, 'a stored value equal to the default is taken out on the next Save (follows a later default change)' );
-iw_check( false === insightweb_si_settings_save( array() ), 'a Save sending nothing writes nothing' );
-iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_QUICK_MIN' ] && 30 === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_MOVERS' ], 'a changed number is stored; one not sent keeps its value' );
-iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_MOVERS' => '20' ) ) && ! isset( $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'][ 'INSIGHTWEB_SI_MOVERS' ] ), 'a number set back to its default is taken out' );
-iw_check( 3 === $GLOBALS['iw_options']['rankweb_seo_settings']['titles']['RANKWEB_OWN_KEY'], "RankWeb's own keys are untouched" );
-insightweb_si_settings_save( array(), true );
-iw_check( array( 'on' => 1 ) === $GLOBALS['iw_options']['rankweb_seo_settings']['search-insights'], "Restore defaults keeps only RankWeb's old switch" );
-iw_check( '90' === iw_texts()['INSIGHTWEB_SI_KEEP_DAYS'], 'the screen shows the default as text' );
-
-// 1b. Without RankWeb: the numbers go to InsightWeb's own option; RankWeb's option is never written.
-$GLOBALS['iw_filters']['insightweb_numbers_in_rankweb_option'] = false;
-$GLOBALS['iw_options']['rankweb_seo_settings'] = array( 'titles' => array( 'RANKWEB_OWN_KEY' => 3 ), 'search-insights' => array( 'INSIGHTWEB_SI_MOVERS' => 30 ) );
 $rank_before = serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] );
-iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['insightweb_numbers'][ 'INSIGHTWEB_SI_QUICK_MIN' ] && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $rank_before, 'no RankWeb: a change goes to insightweb_numbers, rankweb_seo_settings is untouched' );
+iw_check( array( 'INSIGHTWEB_SI_MOVERS' => 30 ) === insightweb_si_settings_saved(), 'numbers an earlier version kept in RankWeb\'s option are read (its old switch is not a number)' );
+$w = $GLOBALS['iw_writes'];
+iw_check( false === insightweb_si_settings_save( iw_texts() ) && $GLOBALS['iw_writes'] === $w && ! array_key_exists( 'insightweb_numbers', $GLOBALS['iw_options'] ), 'unchanged Save writes nothing' );
+iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_QUICK_MIN' => '15' ) ) && 15 === $GLOBALS['iw_options']['insightweb_numbers']['INSIGHTWEB_SI_QUICK_MIN'] && 30 === $GLOBALS['iw_options']['insightweb_numbers']['INSIGHTWEB_SI_MOVERS'], 'a changed number is stored in insightweb_numbers; one not sent keeps its value' );
+iw_check( serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $rank_before, "RankWeb's option is never written" );
+// A value stored though equal to its default (a stale key) is taken out on the next Save, so a later default change is followed.
+$GLOBALS['iw_options']['insightweb_numbers']['INSIGHTWEB_SI_HIGH_IMPR'] = 50; // Equal to the default.
+$w = $GLOBALS['iw_writes'];
+iw_check( true === insightweb_si_settings_save( iw_texts() ) && ! isset( $GLOBALS['iw_options']['insightweb_numbers']['INSIGHTWEB_SI_HIGH_IMPR'] ) && $GLOBALS['iw_writes'] === $w + 1, 'a stored value equal to the default is taken out on the next Save (follows a later default change)' );
+iw_check( false === insightweb_si_settings_save( array() ), 'a Save sending nothing writes nothing' );
+iw_check( insightweb_si_settings_save( array( 'INSIGHTWEB_SI_MOVERS' => '20' ) ) && ! isset( $GLOBALS['iw_options']['insightweb_numbers']['INSIGHTWEB_SI_MOVERS'] ), 'a number set back to its default is taken out' );
 insightweb_si_settings_save( array(), true );
-iw_check( array() === $GLOBALS['iw_options']['insightweb_numbers'] && array() === insightweb_si_settings_saved() && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $rank_before, 'no RankWeb: Restore defaults empties the own option and does not bring the old key back' );
-$GLOBALS['iw_filters']['insightweb_numbers_in_rankweb_option'] = true;
+iw_check( array() === $GLOBALS['iw_options']['insightweb_numbers'] && array() === insightweb_si_settings_saved() && serialize( $GLOBALS['iw_options']['rankweb_seo_settings'] ) === $rank_before, 'Restore defaults empties the own option, does not bring the old numbers back and leaves RankWeb\'s option alone' );
+iw_check( '90' === iw_texts()['INSIGHTWEB_SI_KEEP_DAYS'], 'the screen shows the default as text' );
 
 // 2. GDELT.
 $w = $GLOBALS['iw_writes'];
