@@ -8,8 +8,8 @@
 
   Before this fix, CI skipped 60 of the 69 checks and never reached the HTTP checks.
 - Bug found by the front-end check and fixed: `directoryweb_head_band()` (`includes/claims/claim-page.php`) checked `function_exists()` on its own name and called itself without end. Every claim page for a listing (`/claim/?listing=<ID>`) ran out of memory. It came in with `e5d5487` (29 Nov). A site now draws its own band through the filter `directoryweb_head_band_html`; without it, the plugin's plain band is used.
-- Still broken on staging.animalwrites.in: its DirectoryWeb build `4a7b5ef` has the same self-call (`includes/claims/page.php`). Checked over SSH on listing 26496, it crashes. Deploying the fix there needs the owner's go.
-- For Animal Writes, the theme's band (`aw_head_band()` in the theme's `content/sections.php`) appears again only once the site layer hooks `directoryweb_head_band_html`. That is a `sites/animalwrites` change, which also needs the owner's go.
+- Fixed on staging.animalwrites.in (1 Dec 2026, owner's go): only `includes/claims/claim-page.php` copied over the `4a7b5ef` build, which had the same self-call; listing 26496 now draws its band. The rest of that build is unchanged. Record: `docs/operations/installs.md`.
+- Animal Writes draws the theme's band again (`aw_head_band()` in the theme's `content/sections.php`). The site layer hooks `directoryweb_head_band_html` (`sites/animalwrites/directoryweb/site.php`, `3ceda2c`, owner's go). Deployed to staging's `mu-plugins/animalwrites-directoryweb/site.php`. Production not touched.
 - WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. DirectoryWeb names no other Kits plugin.
 - Not changed: the old `aw_listing_type` taxonomy is still named in the front-end check's fixture. The fixture skips it when the taxonomy is missing, and DirectoryWeb no longer registers it.
 
