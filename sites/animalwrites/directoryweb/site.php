@@ -145,3 +145,12 @@ add_filter(
 	10,
 	3
 );
+
+// The claim page's head band is the theme's own band (aw_head_band in the one-theme sections), as it was before DirectoryWeb
+// took the plugin's own prefix; without the theme, DirectoryWeb's generic band stays.
+add_filter(
+	'directoryweb_head_band_html',
+	fn( $html, $a = array() ) => function_exists( 'aw_head_band' ) ? (string) aw_head_band( (array) $a ) : $html,
+	10,
+	2
+);

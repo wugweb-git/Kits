@@ -75,5 +75,12 @@ $reg = apply_filters( 'directoryweb_data_sources', array() );
 check( 11 === count( $reg ) && 'AWBI' === $reg['awbi'][0], 'data sources: the AWBI, government and import lists' );
 check( 'https://awbi.gov.in/' === apply_filters( 'directoryweb_source_hosts', array() )['awbi'], 'source logos: the AWBI site' );
 
+// The claim page's head band comes from the theme when the theme is there, and stays DirectoryWeb's own band when not.
+check( 1 === preg_match( "/add_filter\(\s*'directoryweb_head_band_html'/", $site ), 'the claim head band is hooked' );
+preg_match( "/add_filter\(\s*'directoryweb_head_band_html',\s*(fn\(.*?\)\s*=>.*?),\s*10,\s*2\s*\);/s", $site, $hb );
+$band = eval( 'return ' . $hb[1] . ';' );
+check( 'generic' === $band( 'generic', array( 'title' => 'X' ) ), 'no theme: the generic band stays' );
+eval( 'function aw_head_band( $a ) { return "<theme>" . $a["title"] . "</theme>"; }' ); // defined now, after the no-theme check
+check( '<theme>X</theme>' === $band( 'generic', array( 'title' => 'X' ) ), 'with the theme: the theme band' );
 echo $checks . ' checks, ' . count( $failed ) . " failed\n";
 exit( $failed ? 1 : 0 );

@@ -174,3 +174,14 @@ All on one Hostinger server (ssh port 65002), each at `~/domains/<site>/public_h
 Deployed 1 Dec 2026 by file sync of the built zip (`rsync --delete` into `wp-content/plugins/insightweb/`). Backups first, in `~/aw-backups/20261201-124515-iw-6adc0e5-<site>/`: `plugin-insightweb.tgz` and `db.sql.gz` (mysqldump; `wp db export` fails on this server with no message). Checked with `wp eval-file` as an administrator: version, active, carry-over, tables, roles, campaign types, Recommendations tab, Content types row, debug.log growth; home pages 200 (staging 302, its guard). Not checked: the screens in a signed-in browser.
 
 Same day, later: 0821760 (sha256 e313f1a2bca5b136) on all four, 4 files changed, nothing deleted; backups in `~/aw-backups/20261201-125623-iw-0821760-<site>/` (plugin, and the two options `rankweb_seo_settings` and `insightweb_numbers` as JSON). InsightWeb now keeps its numbers only in `insightweb_numbers` and never writes RankWeb's option. No site had numbers stored (all defaults), so nothing moved; values read the same before and after; debug.log growth 0.
+
+### 1 Dec 2026: DirectoryWeb claim page head band on staging.animalwrites.in, over SSH
+
+Owner's go in chat. Since `e5d5487` (29 Nov) every claim page for a listing (`/claim/?listing=<ID>`) ran out of memory, because `directoryweb_head_band()` called itself. Fix: two files copied by hand; the rest of the `4a7b5ef` DirectoryWeb build was not changed.
+
+- `wp-content/plugins/directoryweb/includes/claims/claim-page.php`: md5 `651feecc` → `0ad0c1ac` (repo `eef80ca`).
+- `wp-content/mu-plugins/animalwrites-directoryweb/site.php`: md5 `66681ddf` → `907f8991` (repo `3ceda2c`). It hooks `directoryweb_head_band_html`, so the band is the theme's `aw_head_band()` again.
+
+Backups in `~/aw-backups/20261201-140239-dw-headband/` (`claim-page.php`, the pre-fix file, which is the same as the repo at `eef80ca~1`; and `mu-site.php`).
+
+Checked with `wp eval` on listing 26496. `directoryweb_claim_head_band()` returns the theme band (1,078 bytes, `kit-section` markup). The `[directoryweb_claim_page]` shortcode renders (48,796 bytes, the listing's name shown). `error_log` did not grow. Not checked: the page in a signed-in browser (anonymous visits get the staging guard's 302 to the login page). Production not touched.
