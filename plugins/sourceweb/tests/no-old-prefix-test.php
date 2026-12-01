@@ -16,7 +16,7 @@ $total  = 0;
 $it     = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ) );
 foreach ( $it as $file ) {
 	$path = str_replace( '\\', '/', (string) $file );
-	if ( ! preg_match( '/\.php$/', $path ) || false !== strpos( $path, '/tests/' ) || false !== strpos( $path, '/vendor/' ) || false !== strpos( $path, '/node_modules/' ) ) {
+	if ( ! preg_match( '/\.php$/', $path ) || false !== strpos( $path, '/tests/' ) || false !== strpos( $path, '/vendor/' ) || false !== strpos( $path, '/node_modules/' ) || '/includes/core/migrate.php' === substr( $path, -26 ) ) { // migrate.php names the old stored names on purpose, to copy them
 		continue;
 	}
 	++$total;
