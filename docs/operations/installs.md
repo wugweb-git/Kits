@@ -185,3 +185,13 @@ Owner's go in chat. Since `e5d5487` (29 Nov) every claim page for a listing (`/c
 Backups in `~/aw-backups/20261201-140239-dw-headband/` (`claim-page.php`, the pre-fix file, which is the same as the repo at `eef80ca~1`; and `mu-site.php`).
 
 Checked with `wp eval` on listing 26496. `directoryweb_claim_head_band()` returns the theme band (1,078 bytes, `kit-section` markup). The `[directoryweb_claim_page]` shortcode renders (48,796 bytes, the listing's name shown). `error_log` did not grow. Not checked: the page in a signed-in browser (anonymous visits get the staging guard's 302 to the login page). Production not touched.
+
+### 1 Dec 2026: RankWeb 2.7.0 on musiclinkd.com and ikanhealth.in, over SSH
+
+Owner's go in chat. Built from `kits-suite` at `6ec7cb5` (`tools/build/build-dist.py --track commercial`) and copied with `rsync -az --delete` into `wp-content/plugins/rankweb/`. 2.6.0 → 2.7.0: 130 files new, 8 changed, 106 removed (the editor and panel scripts moved under `assets/admin/`). Backups first, in `~/aw-backups/20261201-142918-rw-2.7.0-<site>/`: `plugin-rankweb.tgz` and `db.sql.gz` (mysqldump; 123 and 104 tables). After the copy, a checksum dry run showed 0 differences, RankWeb is active at 2.7.0, the `site-checks` module class loads, the home pages answer 200 and `error_log` did not grow. Not checked: the screens in a signed-in browser.
+
+Same check, all tenants against `kits-suite` `6ec7cb5`, file by file. Every other plugin on staging, test.wugweb.com, musiclinkd.com and ikanhealth.in matches, except:
+
+- musiclinkd.com DirectoryWeb 1.6.0 (126 files behind). Not upgraded: the site keeps 140 listings as `aw_listing`, and the current DirectoryWeb registers `directoryweb_listing` with no migration in the plugin; upgrading would hide them.
+- staging.animalwrites.in: Kits Core (inactive) has 105 differences, mostly SCF `acf-json` files that are not in the build; PlanWeb `includes/core/store.php` differs; DirectoryWeb lacks `acf-json/group_directoryweb_listing_photos.json`. Left as they are; they come from other work on staging.
+- test.wugweb.com SourceWeb: `sourceweb.php` and `uninstall.php` differ, `includes/core/migrate.php` missing. Left as it is.
