@@ -1,5 +1,12 @@
 # DirectoryWeb: Pending & Roadmap
 
+
+## Status, 1 Dec 2026 (later): tenants
+
+- musiclinkd.com stays on 1.6.0 (owner, 1 Dec: no migration). It keeps 140 listings as `aw_listing`; the current DirectoryWeb registers `directoryweb_listing` and has no migration, so upgrading would hide them.
+- staging.animalwrites.in matches `kits-suite` except the 8 `acf-json` field groups, re-saved on staging at 09:28 UTC (SCF's default keys, labels on top). Open: copy them into the repo, or put the repo's back; owner to say.
+- Staging's site layer now loads from one mu-plugin (`sites/animalwrites/animalwrites-site.php`); the DirectoryWeb layer itself is unchanged.
+
 ## Status, 1 Dec 2026: CI smoke fixed, WordPress rules
 
 - CI's Playground smoke and the DirectoryWeb HTTP checks still used the old names (`aw_listing`, `aw_claim`, `aw_` meta keys, `aw_ff_send_email`, `kits_ff_form`). They now use `directoryweb_listing`, `directoryweb_claim`, the `directoryweb_` keys, the `/directory/org` address and `directoryweb_ff_form` (`tools/playground/`). Locally:

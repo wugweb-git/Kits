@@ -1,5 +1,10 @@
 # PlanWeb: Pending & Roadmap
 
+
+## Note, 1 Dec 2026 (later): SCF guard
+
+- A PlanWeb taxonomy already registered (SCF Local JSON or the SCF screen) is left as it is (`includes/core/store.php`, `4cf7882`). Taken from a hand edit on staging so updating staging keeps it. Staging matches `kits-suite`.
+
 ## Note, 1 Dec 2026: WordPress rules
 
 - WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. PlanWeb passes: it names no other Kits plugin unguarded.

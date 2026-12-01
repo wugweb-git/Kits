@@ -1,5 +1,10 @@
 # SourceWeb: Pending & Roadmap
 
+
+## Note, 1 Dec 2026 (later): tenants
+
+- test.wugweb.com brought level with `kits-suite` (same 0.8.0 header, older files before; `includes/core/migrate.php` was missing). Staging matches too.
+
 ## Note, 1 Dec 2026: WordPress rules
 
 - WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. SourceWeb passes. It writes DirectoryWeb's listing fields as post meta (WordPress data) and calls DirectoryWeb only behind `function_exists()`. Its own `tests/no-other-plugin-test.php` stays and is stricter: it names no InsightWeb name at all.

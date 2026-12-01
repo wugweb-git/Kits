@@ -29,6 +29,28 @@ Sites that do not update from the registry feed (the Update URI), so installs ar
 | test.wugweb.com | InsightWeb | 1.6.0 | 1.6.0 (earlier build) | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | active; no roles set (no site content), campaigns fall back to pages; Recommendations tab and Content types row show; debug.log growth 0 |
 | musiclinkd.com | InsightWeb | 1.6.0 | 1.5.0 header, 1.4.4 file layout | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | active; 89 old-layout files removed by the sync; carry-over ran (nothing under the old names to copy); listing role = directoryweb_listing; 8 tables; debug.log growth 0 |
 | ikanhealth.in | InsightWeb | 1.6.0 | 1.5.0 header, 1.4.4 file layout | 6adc0e5 | 8434e3d2b4af0c68 | 1 Dec 2026 | active; 89 old-layout files removed by the sync; carry-over ran (1 option, 1 server day, 9 old cron events cleared); 7 tables (no visits table: visit tracking off); debug.log growth 0 |
+| musiclinkd.com | RankWeb | 2.7.0 | 2.6.0 | 6ec7cb5 | n/a (file sync) | 1 Dec 2026 | active; `site-checks` module loads; home 200; error_log growth 0 |
+| ikanhealth.in | RankWeb | 2.7.0 | 2.6.0 | 6ec7cb5 | n/a (file sync) | 1 Dec 2026 | active; `site-checks` module loads; home 200; error_log growth 0 |
+| test.wugweb.com | SourceWeb | 0.8.0 | 0.8.0 (older files, `migrate.php` missing) | 6ec7cb5 | n/a (file sync) | 1 Dec 2026 | active; home 200; error_log growth 0 |
+| staging.animalwrites.in | Kits Core, DirectoryWeb, PlanWeb | 1.5.5 (inactive), 1.7.0, 0.9.0 | same versions, older files | 4cf7882 | n/a (file sync) | 1 Dec 2026 | all seven plugins 0 differences against the build; PlanWeb's SCF guard taken into the repo first |
+
+## Current state, 1 Dec 2026 (checked file by file against `kits-suite`)
+
+| Site | DirectoryWeb | InsightWeb | RankWeb | SourceWeb | MailWeb | PlanWeb | Kits Core |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| staging.animalwrites.in | 1.7.0 | 1.6.0 | 2.7.0 | 0.8.0 | 3.9.0 | 0.9.0 | 1.5.5 (inactive) |
+| test.wugweb.com | – | 1.6.0 | 2.7.0 | 0.8.0 | – | – | – |
+| musiclinkd.com | 1.6.0 (kept: 140 `aw_listing` listings, no migration, owner 1 Dec) | 1.6.0 | 2.7.0 | – | – | – | – |
+| ikanhealth.in | – | 1.6.0 | 2.7.0 | – | – | – | – |
+| animalwrites.in (production) | not from this repo: the Animal Writes repo's own copies (DirectoryWeb 1.2.0, InsightWeb 1.0.0, RankWeb 2.1.0, SourceWeb 0.1.0, MailWeb 3.3.0, PlanWeb 0.2.0, Kits Core 1.1.0) | | | | | | |
+
+Staging differs from `kits-suite` only in DirectoryWeb's 8 `acf-json` field groups, re-saved on staging at 09:28 UTC (not copied back into the repo yet). Staging's Animal Writes site layer is one mu-plugin (`animalwrites-site.php` + `animalwrites-site/<name>/`).
+
+How each site gets code:
+
+- These Kits plugins and the Animal Writes site layer: only by hand over SSH (no workflow in this repo deploys anywhere), each copy recorded here.
+- animalwrites.in (production): from the Animal Writes repo (`wugweb-git/animalwrites`). Any merge or commit into `wordpress-dev` goes live by itself: its Deploy check workflow moves `wordpress` and Hostinger pulls it into `aw_deploy`. A PR title saying "staging" does not change that.
+- staging.animalwrites.in: only by hand over SSH (a checkout in its own `aw_deploy`, or file copies). Staging and production share one server and one SSH key, so the rule "do not touch production" is kept by the session, not by the server.
 
 ## Other Kits plugins already on test.wugweb.com (older, inactive, not touched)
 

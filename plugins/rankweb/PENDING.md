@@ -1,5 +1,10 @@
 # RankWeb: Pending & Roadmap
 
+
+## Note, 1 Dec 2026 (later): tenants
+
+- 2.7.0 now on musiclinkd.com and ikanhealth.in (from 2.6.0), as on staging and test.wugweb.com. All four match `kits-suite` file by file.
+
 ## Note, 1 Dec 2026: WordPress rules
 
 - WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. RankWeb passes: every call into DirectoryWeb and SourceWeb sits in a file that checks that plugin with `function_exists()`, and DirectoryWeb's listing fields are read as post meta. InsightWeb no longer keeps its numbers in `rankweb_seo_settings`; their old `search-insights` key is still in that option on sites that had one, and InsightWeb only reads it.
