@@ -31,6 +31,10 @@ add_filter(
 	)
 );
 
+// The campaign taxonomy (Linked campaigns, from Kits Core): every type it is on counts as campaign content in the
+// campaigns box (owner, 1 Dec 2026).
+add_filter( 'insightweb_campaign_taxonomy', fn() => defined( 'KITS_CAMPAIGN_LINK' ) ? (string) KITS_CAMPAIGN_LINK : '' );
+
 // The seed, when InsightWeb installs or opens the Links tab; its markers go when Search Insights data is deleted.
 add_action( 'insightweb_si_links_seed', fn() => insightweb_si_links_seed() );
 add_action(

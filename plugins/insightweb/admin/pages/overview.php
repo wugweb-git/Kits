@@ -42,8 +42,8 @@ function insightweb_overview_sections(): array {
 		'site-search' => array( __( 'Searches on our site (28 days, minimum)', 'insightweb' ), 'insightweb_section_overview_site_search' ),
 		'gaps'        => array( __( 'Content gaps (keyword map gaps and P2)', 'insightweb' ), 'insightweb_section_overview_content_gaps' ),
 	);
-	if ( ! $camp ) {
-		unset( $boxes['campaigns'] ); // No campaign events declared: no campaign table.
+	if ( ! $camp || ! insightweb_si_campaigns_live() ) {
+		unset( $boxes['campaigns'] ); // No campaign events declared, or no published campaign page: no campaign table (owner, 1 Dec 2026).
 	}
 	if ( function_exists( 'insightweb_overview_add_recommendations' ) ) {
 		$boxes = insightweb_overview_add_recommendations( $boxes ); // Recommendations, right after Priorities.
@@ -57,10 +57,7 @@ function insightweb_page_overview(): void {
 		return; // the notice above says it is off.
 	}
 	$shape = insightweb_overview_shape( insightweb_overview_facts() );
-	if ( $shape['setup'] ) { // no figures yet: the same layout, empty
-		insightweb_section_overview_empty();
-		return;
-	}
+	// With no figures yet the top section draws the same layout, empty, and says why; the boxes below stay, as on the earlier Overview.
 	if ( function_exists( 'insightweb_section_overview_top' ) ) {
 		insightweb_section_overview_top( insightweb_dashboard_payload() );
 	}

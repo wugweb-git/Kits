@@ -62,6 +62,61 @@ function insightweb_si_ga4_notes(): array {
 }
 
 /**
+ * The post types of the campaign content (owner, 1 Dec 2026): the campaign role's type, plus every type the site's campaign
+ * taxonomy is registered on (Settings → Content types, else this site's filter insightweb_campaign_taxonomy). Ordinary pages when that gives none.
+ *
+ * @return string[]
+ */
+function insightweb_si_campaign_types(): array {
+	$types = array();
+	$role  = function_exists( 'insightweb_type' ) ? insightweb_type( 'campaign' ) : '';
+	if ( '' !== $role && post_type_exists( $role ) ) {
+		$types[] = $role;
+	}
+	$tax = function_exists( 'insightweb_campaign_taxonomy' ) ? insightweb_campaign_taxonomy() : '';
+	$obj = '' !== $tax && taxonomy_exists( $tax ) ? get_taxonomy( $tax ) : null;
+	foreach ( $obj ? (array) $obj->object_type : array() as $type ) {
+		if ( is_string( $type ) && post_type_exists( $type ) ) {
+			$types[] = $type;
+		}
+	}
+	return $types ? array_values( array_unique( $types ) ) : array( 'page' );
+}
+
+/**
+ * Whether the site has published campaign content: at least one published post of the campaign types
+ * (insightweb_si_campaign_types()) that the filter
+ * insightweb_campaign_is_live( true, $post_id ) keeps. Published is the only state the plugin reads; it reads no dates.
+ */
+function insightweb_si_campaigns_live(): bool {
+	$type = insightweb_si_campaign_types();
+	if ( ! has_filter( 'insightweb_campaign_is_live' ) ) {
+		foreach ( $type as $t ) {
+			if ( (int) ( wp_count_posts( $t )->publish ?? 0 ) > 0 ) {
+				return true;
+			}
+		}
+		return false;
+	}
+	// A site whose campaigns open and close (a state on the post) says which are running: filter insightweb_campaign_is_live.
+	$ids = get_posts(
+		array(
+			'post_type'      => $type,
+			'post_status'    => 'publish',
+			'posts_per_page' => 200,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+	foreach ( (array) $ids as $id ) {
+		if ( apply_filters( 'insightweb_campaign_is_live', true, (int) $id ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
  * The campaign events a site declares for the campaign reports, through the filter insightweb_campaign_events. Empty by
  * default: with none declared no campaign report is fetched and the campaign tables are not shown.
  *

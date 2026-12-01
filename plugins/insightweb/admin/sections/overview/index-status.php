@@ -32,8 +32,11 @@ function insightweb_section_overview_index_status(): void {
 	} elseif ( $states ) {
 		list( , $yes, $not ) = insightweb_si_inspect_summary();
 		$basis               = __( 'Pages we inspected, latest result', 'insightweb' );
-	} else {
-		return; // no totals and nothing inspected: no card
+	} else { // no totals and nothing inspected: the same card, empty, with where the figures come from
+		echo '<div class="insightweb-cards">' . insightweb_kpi( __( 'Indexed', 'insightweb' ), 'success', '–' ) . insightweb_kpi( __( 'Not indexed', 'insightweb' ), 'warning', '–' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<p class="description">' . esc_html__( 'Search Console totals are not entered yet and no page has been inspected. Enter the Page indexing totals in Settings; the daily inspection fills the rest.', 'insightweb' ) . '</p>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Open Settings', 'insightweb' ), 'settings', array( 'href' => insightweb_si_url( 'settings' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return;
 	}
 	echo '<div class="insightweb-cards">' . insightweb_kpi( __( 'Indexed', 'insightweb' ), 'success', number_format_i18n( $yes ) ) . insightweb_kpi( __( 'Not indexed', 'insightweb' ), 'warning', number_format_i18n( $not ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="description">' . esc_html( $basis ) . '</p>';

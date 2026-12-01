@@ -53,8 +53,11 @@ function insightweb_overview_clarity_devices_txt( $devices ): string {
 
 /** The line shown when Clarity has nothing to show: no token, or no data yet. */
 function insightweb_overview_clarity_empty_line(): string {
-	if ( ! function_exists( 'insightweb_si_clarity_on' ) || ! insightweb_si_clarity_on() ) {
-		return __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' );
+	if ( function_exists( 'insightweb_si_clarity_on' ) && ! insightweb_si_clarity_on() ) {
+		if ( '' === insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) ) {
+			return __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' );
+		}
+		return __( 'Clarity is disconnected: connect it again under Settings → Connections.', 'insightweb' ); // a token is set, but Clarity is switched off.
 	}
 	return __( 'No Clarity data yet; it imports daily at 06:30.', 'insightweb' );
 }

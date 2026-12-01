@@ -54,9 +54,70 @@ function insightweb_overview_range_pills( int $range, bool $live ): string {
 	return $out . '</div>';
 }
 
-/** The icon of each KPI card. */
+/** The icon of each KPI card (the keys of insightweb_dash_shape()'s tiles). */
 function insightweb_overview_kpi_icon( string $key ): string {
-	return array( 'clicks' => 'mouse', 'impressions' => 'view', 'ctr' => 'activity', 'position' => 'bar-chart', 'pages' => 'file-text', 'queries' => 'search' )[ $key ] ?? 'bar-chart';
+	return array( 'clicks' => 'mouse', 'impr' => 'view', 'ctr' => 'activity', 'pos' => 'bar-chart', 'pages' => 'file-text', 'queries' => 'search' )[ $key ] ?? 'bar-chart';
+}
+
+/**
+ * The line under the range picker, as on the earlier Overview: how fresh the figures are, or that the first count runs.
+ *
+ * @param array      $p     The dashboard payload.
+ * @param array|null $r     The shown range, or null.
+ * @param int        $range Days in the shown range.
+ */
+function insightweb_overview_fresh_html( array $p, ?array $r, int $range ): string {
+	$text = '' !== (string) ( $p['atText'] ?? '' )
+		/* translators: 1: date of the newest figures, 2: date and time of the count. */
+		? sprintf( __( 'Figures up to %1$s, counted %2$s.', 'insightweb' ), '' !== (string) ( $p['endText'] ?? '' ) ? (string) $p['endText'] : '–', (string) $p['atText'] )
+		: __( 'Counting for the first time…', 'insightweb' );
+	if ( $r && empty( $r['empty'] ) && empty( $r['compared'] ) && empty( $p['counting'] ) ) {
+		/* translators: %d: number of days. */
+		$text .= ' ' . sprintf( __( 'The %d days before are not all stored, so no change is shown.', 'insightweb' ), $range );
+	}
+	return '<p class="description insightweb-fresh">' . esc_html( $text ) . '</p>';
+}
+
+/**
+ * The two health tiles (last Search Console import, daily jobs) and, when one of them needs it, the Needs attention notice:
+ * as on the earlier Overview. From the payload's health part (stored run log; nothing is counted here).
+ *
+ * @param array $p The dashboard payload.
+ */
+function insightweb_overview_health_html( array $p ): string {
+	$tiles = (array) ( ( (array) ( $p['health'] ?? array() ) )['tiles'] ?? array() );
+	if ( ! $tiles ) {
+		return '';
+	}
+	$tones = array(
+		'error' => 'error',
+		'warn'  => 'warning',
+	);
+	$icons = array(
+		'import' => 'refresh',
+		'jobs'   => 'checklist',
+	);
+	$out  = '';
+	$need = array_filter( $tiles, fn( $t ) => ! empty( $t['tone'] ) );
+	if ( $need ) {
+		$out .= '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'Needs attention', 'insightweb' ) . '</strong></p><ul>';
+		foreach ( $need as $t ) {
+			$out .= '<li>' . esc_html( trim( (string) $t['label'] . ': ' . (string) $t['value'] . '. ' . (string) $t['sub'] ) ) . '</li>';
+		}
+		$out .= '</ul></div>';
+	}
+	$out .= '<div class="insightweb-cards">';
+	foreach ( $tiles as $t ) {
+		$sub   = (string) ( $t['sub'] ?? '' );
+		$href  = (string) ( $t['href'] ?? '' );
+		$extra = isset( $tones[ (string) ( $t['tone'] ?? '' ) ] ) ? insightweb_pill( $tones[ (string) $t['tone'] ], (string) $t['value'], '', 'sm' ) . ' ' : '';
+		if ( '' !== $sub ) {
+			$extra .= '' !== $href ? '<a href="' . esc_url( $href ) . '">' . esc_html( $sub ) . '</a>' : '<span class="description">' . esc_html( $sub ) . '</span>';
+		}
+		$value = '' !== (string) ( $t['value'] ?? '' ) ? (string) $t['value'] : '–';
+		$out  .= insightweb_kpi( (string) $t['label'], $icons[ (string) ( $t['key'] ?? '' ) ] ?? 'info', $value, $extra );
+	}
+	return $out . '</div>';
 }
 
 /** Draw the top section from the dashboard payload. */
@@ -68,19 +129,20 @@ function insightweb_section_overview_top( array $p ): void {
 	}
 	$r = $ranges[ $range ] ?? null;
 	if ( ! $r || ! empty( $r['empty'] ) ) {
-		insightweb_section_overview_empty(); // a run happened but stored no Search Console rows yet: the same layout, empty, with the next step
+		insightweb_section_overview_empty( $p ); // not counted yet, or no Search Console rows stored: the same layout, empty, with the next step
 		return;
 	}
-	echo insightweb_overview_range_pills( $range, true ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_overview_range_pills( $range, true ) . insightweb_overview_fresh_html( $p, (array) $r, $range ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( $r['tiles'] as $t ) {
 		$delta = '';
 		if ( '' !== (string) $t['delta'] ) {
-			$delta = insightweb_delta_html( (string) $t['delta'], null, 'position' !== ( $t['key'] ?? '' ) );
+			$delta = insightweb_delta_html( (string) $t['delta'], null, 'pos' !== ( $t['key'] ?? '' ) ); // a lower position is better
 		}
 		echo insightweb_kpi( (string) $t['label'], insightweb_overview_kpi_icon( (string) ( $t['key'] ?? '' ) ), (string) $t['value'], $delta ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</div>';
+	echo insightweb_overview_health_html( $p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	// Chart chips: Clicks, Impressions, Position (the old Overview had all three); a chip shows only when its days are stored.
 	$series = (array) ( $r['series'] ?? array( 'clicks' => $r['chart'] ) );
 	$metric = isset( $_GET['metric'] ) ? sanitize_key( wp_unslash( $_GET['metric'] ) ) : 'clicks'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which series to draw.
@@ -134,16 +196,31 @@ function insightweb_section_overview_top( array $p ): void {
 	echo insightweb_overview_table_html( __( 'Top searches', 'insightweb' ), array_merge( array( __( 'Search', 'insightweb' ) ), $head ), $queries, insightweb_si_url( 'keywords' ), __( 'View all keywords', 'insightweb' ), 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cells escaped above.
 }
 
-/** The same layout with nothing in it yet: the containers stay in place so the page does not jump when figures arrive. */
-function insightweb_section_overview_empty(): void {
-	echo insightweb_overview_range_pills( 28, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+/**
+ * The same layout with nothing in it yet: the containers stay in place so the page does not jump when figures arrive.
+ * Says why it is empty, as the earlier Overview did: the first count is running (the stored figures are being counted),
+ * Search Console is connected but no rows are stored yet, or Search Console is not connected.
+ *
+ * @param array $p The dashboard payload ([] when there is none).
+ */
+function insightweb_section_overview_empty( array $p = array() ): void {
+	echo insightweb_overview_range_pills( 28, false ) . insightweb_overview_fresh_html( $p, null, 28 ) . insightweb_overview_count_now_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
-	foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impressions' => __( 'Impressions', 'insightweb' ), 'ctr' => __( 'Click rate', 'insightweb' ), 'position' => __( 'Average position', 'insightweb' ), 'pages' => __( 'Pages in search', 'insightweb' ), 'queries' => __( 'Searches', 'insightweb' ) ) as $key => $label ) {
+	foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impr' => __( 'Impressions', 'insightweb' ), 'ctr' => __( 'Click rate', 'insightweb' ), 'pos' => __( 'Average position', 'insightweb' ), 'pages' => __( 'Pages in search', 'insightweb' ), 'queries' => __( 'Searches', 'insightweb' ) ) as $key => $label ) {
 		echo insightweb_kpi( $label, insightweb_overview_kpi_icon( $key ), '–' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</div>';
-	$connect = insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary' ) );
-	echo '<div class="postbox"><div class="postbox-header">' . insightweb_h( 2, __( 'Clicks per day', 'insightweb' ), 'bar-chart' ) . '</div><div class="inside">' . insightweb_state( 'empty', __( 'No figures yet', 'insightweb' ), __( 'The chart fills in after the first Search Console import. Connect Search Console to start it.', 'insightweb' ), $connect ) . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_overview_health_html( $p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$conn = function_exists( 'insightweb_overview_facts' ) ? (string) ( insightweb_overview_facts()['gsc_conn'] ?? '' ) : '';
+	if ( ! empty( $p['counting'] ) || '' === (string) ( $p['atText'] ?? '' ) ) {
+		$state = insightweb_state( 'loading', __( 'Counting the stored figures', 'insightweb' ), __( 'The first count runs in the background and takes a minute. Reload this page to see the figures.', 'insightweb' ) );
+	} elseif ( 'connected' === $conn ) {
+		$state = insightweb_state( 'empty', __( 'No Search Console rows stored yet', 'insightweb' ), __( 'Search Console is connected. The chart fills in after the next daily import.', 'insightweb' ) );
+	} else {
+		$connect = insightweb_btn( __( 'Open Connections', 'insightweb' ), 'plug', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary' ) );
+		$state   = insightweb_state( 'empty', __( 'No figures yet', 'insightweb' ), __( 'The chart fills in after the first Search Console import. Connect Search Console to start it.', 'insightweb' ), $connect );
+	}
+	echo '<div class="postbox"><div class="postbox-header">' . insightweb_h( 2, __( 'Clicks per day', 'insightweb' ), 'bar-chart' ) . '</div><div class="inside">' . $state . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$head = array( __( 'Clicks', 'insightweb' ), __( 'Impressions', 'insightweb' ), __( 'Position', 'insightweb' ) );
 	foreach ( array( array( __( 'Top pages', 'insightweb' ), __( 'Page', 'insightweb' ), 'file-text' ), array( __( 'Top searches', 'insightweb' ), __( 'Search', 'insightweb' ), 'search' ) ) as $def ) {
 		echo '<div class="postbox"><div class="postbox-header">' . insightweb_h( 2, $def[0], $def[2] ) . '</div><div class="inside"><table class="insightweb-table"><thead><tr><th scope="col">' . esc_html( $def[1] ) . '</th>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

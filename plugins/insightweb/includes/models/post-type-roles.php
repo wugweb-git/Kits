@@ -1,10 +1,10 @@
 <?php
 /**
  * Which content type plays which role. InsightWeb runs on any site, so it never names a site's post types: it asks for a role
- * (news, library, campaign, opportunity, listing, press) and the site (or its site layer) says which type that is, through
- * the filter insightweb_post_type_roles. A role nobody filled is '' and every code path that reads it treats it as "not
- * applicable" (no match, no query, no notice). The listing type is DirectoryWeb's own: it comes from directoryweb_post_type()
- * when DirectoryWeb is loaded.
+ * (news, library, campaign, opportunity, listing, press, and the campaign taxonomy). The owner picks each one under
+ * Settings → Content types (owner, 1 Dec 2026), from the post types and taxonomies WordPress has registered; until then this
+ * site's filter insightweb_post_type_roles (and DirectoryWeb's listing type) gives the default. A role nobody
+ * filled is '' and every code path that reads it treats it as "not applicable" (no match, no query, no notice).
  *
  * @package InsightWeb
  */
@@ -13,20 +13,94 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+const INSIGHTWEB_ROLES_OPTION = 'insightweb_content_roles';
+
 /**
- * The role map: role => post type slug, empty slugs dropped. Filter insightweb_post_type_roles (default: empty array).
+ * The roles InsightWeb asks for: role => [ label, kind ]. Kind is post_type, or taxonomy for campaign_link (the taxonomy
+ * that links items to a campaign; every type it is on counts as campaign content).
  *
- * @return array<string,string>
+ * @return array<string, array{0:string, 1:string}>
  */
-function insightweb_post_type_roles(): array {
-	$map = function_exists( 'apply_filters' ) ? apply_filters( 'insightweb_post_type_roles', array() ) : array();
+function insightweb_role_defs(): array {
+	return array(
+		'news'          => array( __( 'News', 'insightweb' ), 'post_type' ),
+		'library'       => array( __( 'Library', 'insightweb' ), 'post_type' ),
+		'campaign'      => array( __( 'Campaign pages', 'insightweb' ), 'post_type' ),
+		'opportunity'   => array( __( 'Opportunities', 'insightweb' ), 'post_type' ),
+		'listing'       => array( __( 'Directory listings', 'insightweb' ), 'post_type' ),
+		'press'         => array( __( 'Press', 'insightweb' ), 'post_type' ),
+		'campaign_link' => array( __( 'Campaign taxonomy', 'insightweb' ), 'taxonomy' ),
+	);
+}
+
+/**
+ * What this site already says for each role, as the default and the first option offered: role => [ [ slug, source ], ... ].
+ * From the filters insightweb_post_type_roles and insightweb_campaign_taxonomy, and DirectoryWeb's own listing type when it
+ * is loaded. No other plugin is called: every content type and taxonomy is read from WordPress itself (owner, 1 Dec 2026).
+ *
+ * @return array<string, array<int, array{0:string, 1:string}>>
+ */
+function insightweb_role_synced(): array {
 	$out = array();
-	foreach ( is_array( $map ) ? $map : array() as $role => $slug ) {
-		if ( is_string( $role ) && '' !== $role && is_string( $slug ) && '' !== $slug ) {
+	$add = function ( string $role, $slug, string $from ) use ( &$out ) {
+		if ( is_string( $slug ) && '' !== $slug && ! in_array( $slug, array_column( $out[ $role ] ?? array(), 0 ), true ) ) {
+			$out[ $role ][] = array( $slug, $from );
+		}
+	};
+	if ( function_exists( 'directoryweb_post_type' ) ) {
+		$add( 'listing', directoryweb_post_type(), 'DirectoryWeb' );
+	}
+	$site = apply_filters( 'insightweb_post_type_roles', array() );
+	foreach ( is_array( $site ) ? $site : array() as $role => $slug ) {
+		$add( (string) $role, $slug, __( 'this site', 'insightweb' ) );
+	}
+	$add( 'campaign_link', (string) apply_filters( 'insightweb_campaign_taxonomy', '' ), __( 'this site', 'insightweb' ) );
+	return array_intersect_key( $out, insightweb_role_defs() );
+}
+
+/** The owner's choices in Settings → Content types: role => slug ('' = none). Only roles the owner saved. */
+function insightweb_role_saved(): array {
+	$saved = function_exists( 'get_option' ) ? get_option( INSIGHTWEB_ROLES_OPTION, array() ) : array();
+	$out   = array();
+	foreach ( is_array( $saved ) ? $saved : array() as $role => $slug ) {
+		if ( isset( insightweb_role_defs()[ $role ] ) && is_string( $slug ) ) {
 			$out[ $role ] = $slug;
 		}
 	}
 	return $out;
+}
+
+/**
+ * The role map in use: role => slug, empty slugs dropped. The owner's choice when saved (none included), else the first
+ * synced value (insightweb_role_synced()).
+ *
+ * @return array<string,string>
+ */
+function insightweb_role_map(): array {
+	$saved  = insightweb_role_saved();
+	$synced = insightweb_role_synced();
+	$out    = array();
+	foreach ( array_keys( insightweb_role_defs() ) as $role ) {
+		$slug = array_key_exists( $role, $saved ) ? $saved[ $role ] : (string) ( $synced[ $role ][0][0] ?? '' );
+		if ( '' !== $slug ) {
+			$out[ $role ] = $slug;
+		}
+	}
+	return $out;
+}
+
+/**
+ * The post-type roles in use: role => post type slug (the campaign taxonomy left out).
+ *
+ * @return array<string,string>
+ */
+function insightweb_post_type_roles(): array {
+	return array_diff_key( insightweb_role_map(), array( 'campaign_link' => 1 ) );
+}
+
+/** The campaign taxonomy in use, or '' when there is none. */
+function insightweb_campaign_taxonomy(): string {
+	return (string) ( insightweb_role_map()['campaign_link'] ?? '' );
 }
 
 /**
@@ -35,12 +109,6 @@ function insightweb_post_type_roles(): array {
  * @param string $role news, library, campaign, opportunity, listing or press.
  */
 function insightweb_type( string $role ): string {
-	if ( 'listing' === $role && function_exists( 'directoryweb_post_type' ) ) {
-		$own = directoryweb_post_type();
-		if ( is_string( $own ) && '' !== $own ) {
-			return $own;
-		}
-	}
 	return insightweb_post_type_roles()[ $role ] ?? '';
 }
 

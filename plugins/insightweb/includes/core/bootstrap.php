@@ -38,6 +38,7 @@ require_once INSIGHTWEB_DIR . 'includes/settings/settings.php'; // the seven num
 require_once INSIGHTWEB_DIR . 'includes/integrations/ai.php'; // the AI adapter: WordPress's AI client, else the connection saved under Keys (off until set up)
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php'; // icons for services: shipped icon, else one fetched on save (Brandfetch or favicon), else a monogram
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/content-types.php'; // Settings → Content types: the owner picks each role, synced options first
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php'; // what each kind of added integration provides, and how its rows are written
 require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php'; // reads an added integration through a saved address and field mapping, daily
@@ -74,6 +75,7 @@ foreach ( array(
 	'admin/pages/keywords.php',
 	'admin/pages/rising.php',
 	'admin/pages/links.php',
+	'admin/pages/recommendations.php',
 	'admin/pages/clarity.php',
 	'admin/sections/settings/numbers.php',
 	'admin/sections/settings/schedule-and-data.php',
@@ -166,9 +168,11 @@ add_action(
 require_once INSIGHTWEB_DIR . 'includes/rest/dashboard-counts.php';
 require_once INSIGHTWEB_DIR . 'includes/rest/country.php'; // the Dashboard by country
 require_once INSIGHTWEB_DIR . 'includes/rest/routes.php';
+require_once INSIGHTWEB_DIR . 'includes/rest/earlier-routes.php'; // the REST addresses the earlier screen called, handed to the current functions
 require_once INSIGHTWEB_DIR . 'admin/help-tab.php';
 require_once INSIGHTWEB_DIR . 'includes/core/cache.php'; // the Request indexing list, kept between views
 require_once INSIGHTWEB_DIR . 'includes/core/tabs.php'; // the order of the tabs
 require_once INSIGHTWEB_DIR . 'admin/pages/skills.php'; // the Skills tab: what InsightWeb does, when, why and what leaves the site (filter insightweb_skills)
 require_once INSIGHTWEB_DIR . 'includes/functions/recommendations.php'; // the Recommendations box (rules from score.php; Explain with AI only when an AI connection is set up)
+require_once INSIGHTWEB_DIR . 'includes/functions/recommendation-log.php'; // what was done with each recommendation, and the 28-day check of whether it helped
 require_once INSIGHTWEB_DIR . 'admin/sections/overview/top.php'; // the Overview top section

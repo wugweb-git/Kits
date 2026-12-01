@@ -9,9 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Overview box: the list. Prints nothing when there is nothing to recommend. */
+/** Overview box: the top five open ones (done and rejected ones live on the Recommendations tab). Nothing when none is open. */
 function insightweb_section_overview_recommendations(): void {
-	$list = insightweb_recommendations( 10 );
+	$all  = function_exists( 'insightweb_rec_open' ) ? insightweb_rec_open( 200 ) : insightweb_recommendations( 10 );
+	$list = array_slice( $all, 0, 5 );
 	if ( ! $list ) {
 		return;
 	}
@@ -31,6 +32,10 @@ function insightweb_section_overview_recommendations(): void {
 		echo '</li>';
 	}
 	echo '</ul>';
+	if ( isset( insightweb_si_extra_tabs()['recommendations'] ) ) {
+		/* translators: %d: number of open recommendations. */
+		echo '<p class="insightweb-actions">' . insightweb_btn( sprintf( __( 'View all (%d open)', 'insightweb' ), count( $all ) ), 'arrow-right', array( 'href' => insightweb_si_url( 'recommendations' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
 	if ( $ai ) {
 		echo '<p class="description">' . esc_html( insightweb_ai_sent_notice() ) . '</p>';
 	}

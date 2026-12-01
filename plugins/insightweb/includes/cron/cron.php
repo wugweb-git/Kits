@@ -67,10 +67,9 @@ function insightweb_si_daily( bool $by_hand = false ): array {
 	}
 	return $out;
 }
-add_action( INSIGHTWEB_SI_CRON_DAILY, fn() => insightweb_si_daily() );
-
 /**
- * Execute daily telemetry refresh: Search Console sync and metric compute.
+ * The daily run: Search Console sync and metric compute, then a fresh count of the Overview figures. It is the one daily
+ * update; the separate telemetry event that ran the same work again at 07:10 is no longer booked (1 Dec 2026).
  */
 function insightweb_daily_telemetry_refresh(): array {
 	if ( get_option( 'insightweb_off' ) ) {
@@ -82,7 +81,7 @@ function insightweb_daily_telemetry_refresh(): array {
 	}
 	return $res;
 }
-add_action( INSIGHTWEB_CRON_TELEMETRY, 'insightweb_daily_telemetry_refresh' );
+add_action( INSIGHTWEB_SI_CRON_DAILY, 'insightweb_daily_telemetry_refresh' );
 
 /** The nightly rollup, with its result in the run log. */
 function insightweb_si_rollup_cron(): void {
@@ -116,13 +115,8 @@ add_action(
 		if ( ! wp_next_scheduled( INSIGHTWEB_SI_CRON_ROLLUP ) ) {
 			wp_schedule_event( ( new DateTimeImmutable( 'today 23:30', $tz ) )->getTimestamp(), 'daily', INSIGHTWEB_SI_CRON_ROLLUP );
 		}
-		if ( ! wp_next_scheduled( INSIGHTWEB_CRON_TELEMETRY ) ) {
-			wp_schedule_event( ( new DateTimeImmutable( 'tomorrow 07:10', $tz ) )->getTimestamp(), 'daily', INSIGHTWEB_CRON_TELEMETRY );
+		if ( wp_next_scheduled( INSIGHTWEB_CRON_TELEMETRY ) ) {
+			wp_clear_scheduled_hook( INSIGHTWEB_CRON_TELEMETRY ); // booked by earlier versions: it ran the daily update a second time
 		}
 	}
-);
-
-add_filter(
-	'insightweb_si_cron_hooks',
-	fn( $hooks ) => array_merge( (array) $hooks, array( INSIGHTWEB_CRON_TELEMETRY ) )
 );

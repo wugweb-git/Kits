@@ -238,7 +238,7 @@ function insightweb_si_clarity_flagged( array $m ): bool {
 function insightweb_si_clarity_run( array $args = array() ): array {
 	$dry = ! empty( $args['dry'] );
 	if ( ! insightweb_si_clarity_on() ) {
-		return array( 'error' => __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' ) );
+		return array( 'error' => '' === insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) ? __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' ) : __( 'Clarity is disconnected: connect it again under Settings → Connections.', 'insightweb' ) );
 	}
 	if ( ! $dry ) {
 		insightweb_si_run_start( 'clarity' );

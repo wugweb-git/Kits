@@ -660,13 +660,15 @@ function insightweb_section_icon( string $title ): string {
 
 /** The Settings groups, shown as tabs: slug => [ label, section titles ]. A section appears in exactly one group. Pure. */
 function insightweb_settings_groups(): array {
+	// Row titles as the rows print them (translated), so a translated admin puts each row in its own group.
 	return array(
-		'connections' => array( __( 'Connections', 'insightweb' ), array( 'Connections', 'Other keys', 'Icons' ) ),
-		'schedule'    => array( __( 'Schedule', 'insightweb' ), array( 'Schedule and run now', 'Keyword map seed' ) ),
-		'numbers'     => array( __( 'Numbers', 'insightweb' ), array( 'Numbers', 'News (GDELT)', 'Bing searches', 'Search Console Page indexing' ) ),
-		'import'      => array( __( 'Import', 'insightweb' ), array( 'Import', 'Seeds for keyword tools' ) ),
-		'reports'     => array( __( 'Reports and counting', 'insightweb' ), array( 'Monthly snapshot', 'Search report by email', 'Visitor counting', '404 and search log' ) ),
-		'data'        => array( __( 'Data', 'insightweb' ), array( 'Keeping data', 'Delete Search Insights data' ) ),
+		'connections' => array( __( 'Connections', 'insightweb' ), array( __( 'Connections', 'insightweb' ), __( 'Other keys', 'insightweb' ), __( 'Icons', 'insightweb' ) ) ),
+		'schedule'    => array( __( 'Schedule', 'insightweb' ), array( __( 'Schedule and run now', 'insightweb' ), __( 'Keyword map seed', 'insightweb' ) ) ),
+		'numbers'     => array( __( 'Numbers', 'insightweb' ), array( __( 'Numbers', 'insightweb' ), __( 'News (GDELT)', 'insightweb' ), __( 'Bing searches', 'insightweb' ), __( 'Search Console Page indexing', 'insightweb' ) ) ),
+		'import'      => array( __( 'Import', 'insightweb' ), array( __( 'Import', 'insightweb' ), __( 'Seeds for keyword tools', 'insightweb' ) ) ),
+		'reports'     => array( __( 'Reports and counting', 'insightweb' ), array( __( 'Monthly snapshot', 'insightweb' ), __( 'Search report by email', 'insightweb' ), __( 'Visitor counting', 'insightweb' ), __( '404 and search log', 'insightweb' ) ) ),
+		'types'       => array( __( 'Content types', 'insightweb' ), array( __( 'Content types', 'insightweb' ) ) ),
+		'data'        => array( __( 'Data', 'insightweb' ), array( __( 'Keeping data', 'insightweb' ), __( 'Delete Search Insights data', 'insightweb' ) ) ),
 	);
 }
 
@@ -691,6 +693,14 @@ function insightweb_settings_section(): string {
 	$saved = isset( $_GET['saved'] ) ? sanitize_key( wp_unslash( $_GET['saved'] ) ) : '';
 	if ( in_array( $saved, array( 'keys', 'conn' ), true ) ) {
 		return 'connections';
+	}
+	$by_saved = array(
+		'keep'   => 'data',
+		'worker' => 'numbers',
+		'roles'  => 'types',
+	);
+	if ( isset( $by_saved[ $saved ] ) ) {
+		return $by_saved[ $saved ];
 	}
 	foreach ( array( 'kind' => 'import', 'seeds' => 'import', 'ran' => 'schedule', 'saved' => 'numbers', 'bingkw' => 'numbers', 'report' => 'reports', 'vis' => 'reports', 'keep' => 'data' ) as $arg => $group ) {
 		if ( isset( $_GET[ $arg ] ) ) {

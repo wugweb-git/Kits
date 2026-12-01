@@ -30,4 +30,26 @@ function insightweb_section_settings_numbers(): void {
 	echo '</div>';
 	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save numbers', 'insightweb' ), 'save', 'primary' ) . insightweb_submit( __( 'Restore defaults', 'insightweb' ), 'restore', '', 'reset' ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
+	insightweb_section_settings_worker_compat( 'worker' === $saved );
 }
+
+/**
+ * Settings → Numbers → Worker address: the workers' earlier REST namespace and capability (admin-post
+ * insightweb_worker_compat checks the nonce and manage_options).
+ *
+ * @param bool $saved Just saved.
+ */
+function insightweb_section_settings_worker_compat( bool $saved ): void {
+	if ( $saved ) {
+		wp_admin_notice( esc_html__( 'Worker address saved.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+	}
+	$c = insightweb_si_worker_compat();
+	echo insightweb_h( 2, __( 'Worker address', 'insightweb' ), 'plug' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_worker_compat">';
+	wp_nonce_field( 'insightweb_worker_compat' );
+	echo '<div class="insightweb-card">';
+	echo insightweb_field( 'insightweb-worker-ns', __( 'Earlier REST namespace', 'insightweb' ), '<input type="text" id="insightweb-worker-ns" name="namespace" placeholder="name/v1" value="' . esc_attr( $c['namespace'] ) . '">', __( 'Workers still sending to an earlier address (such as name/v1/search-insights) reach the same routes as insightweb/v1. Leave empty when every worker uses insightweb/v1.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( 'insightweb-worker-cap', __( 'Earlier worker capability', 'insightweb' ), '<input type="text" id="insightweb-worker-cap" name="cap" value="' . esc_attr( $c['cap'] ) . '">', __( 'A capability the workers\' user holds instead of insightweb_worker.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div><p class="insightweb-actions">' . insightweb_submit( __( 'Save worker address', 'insightweb' ), 'save', 'primary' ) . '</p></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+}
+

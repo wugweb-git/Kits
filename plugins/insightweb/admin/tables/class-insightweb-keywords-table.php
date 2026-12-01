@@ -228,13 +228,20 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		$topics = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$this->dropdown( 'topic', __( 'All topics', 'insightweb' ), array_combine( $topics, $topics ), true );
 		/**
-		 * The page types a site offers in the Keywords filter (slug => label). Neutral by default: only the rows added since the first map.
+		 * The page types a site offers in the Keywords filter (slug => label). By default the types the stored keywords carry.
 		 *
 		 * @param array<string,string> $types Page types.
 		 */
+		// The page types the stored keywords carry (hub, guide ... from the keyword map), each with a readable label; a site can
+		// relabel or add to them with the filter.
+		$stored = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT page_type FROM %i WHERE page_type <> '' ORDER BY page_type", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$found  = array();
+		foreach ( $stored as $slug ) {
+			$found[ (string) $slug ] = 'new-row' === $slug ? __( 'Added since the first map', 'insightweb' ) : ucfirst( str_replace( '-', ' ', (string) $slug ) );
+		}
 		$page_types = (array) apply_filters(
 			'insightweb_keyword_page_types',
-			array( 'new-row' => __( 'Added since the first map', 'insightweb' ) )
+			$found + array( 'new-row' => __( 'Added since the first map', 'insightweb' ) )
 		);
 		$this->dropdown( 'page_type', __( 'All page types', 'insightweb' ), $page_types );
 		if ( insightweb_si_ready() ) {
@@ -250,7 +257,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				'owner_flag',
 				__( 'All ownership', 'insightweb' ),
 				array(
-					'no-owner' => __( 'No canonical owner', 'insightweb' ),
+					'news-should-be-evergreen' => __( 'Owned by a news page, should be an evergreen page', 'insightweb' ),
+					'no-owner'                 => __( 'No canonical owner', 'insightweb' ),
 				)
 			);
 		}
