@@ -58,21 +58,21 @@ PRODUCTS = {
         "rest": ["directoryweb/v1"],
         "fixture": r"""<?php
 require '/wordpress/wp-load.php';
-if ( post_type_exists( 'aw_listing' ) ) {
-	$id = wp_insert_post( array( 'post_title' => 'Sample Community Veterinary Clinic', 'post_content' => 'Sample listing created by the Playground blueprint.', 'post_status' => 'publish', 'post_type' => 'aw_listing' ) );
-	if ( $id && ! is_wp_error( $id ) ) { update_post_meta( $id, 'aw_verified', '1' ); }
+if ( post_type_exists( 'directoryweb_listing' ) ) {
+	$id = wp_insert_post( array( 'post_title' => 'Sample Community Veterinary Clinic', 'post_content' => 'Sample listing created by the Playground blueprint.', 'post_status' => 'publish', 'post_type' => 'directoryweb_listing' ) );
+	if ( $id && ! is_wp_error( $id ) ) { update_post_meta( $id, 'directoryweb_verified', '1' ); }
 }
 """,
         "extra": r"""
-$c( 'claims post type registered', post_type_exists( 'aw_claim' ) );
-$listing = post_type_exists( 'aw_listing' );
-$c( 'listing post type registered (aw_listing)', $listing, $listing ? '' : 'aw_listing is not registered without an external aw_content_type_args()' );
-if ( $listing ) { $c( 'listing fixture created', 1 === (int) wp_count_posts( 'aw_listing' )->publish ); }
+$c( 'claims post type registered', post_type_exists( 'directoryweb_claim' ) );
+$listing = post_type_exists( 'directoryweb_listing' );
+$c( 'listing post type registered (directoryweb_listing)', $listing );
+if ( $listing ) { $c( 'listing fixture created', 1 === (int) wp_count_posts( 'directoryweb_listing' )->publish ); }
 $c( 'block registered: directoryweb/collection-filter', WP_Block_Type_Registry::get_instance()->is_registered( 'directoryweb/collection-filter' ) );
 if ( $listing ) {
 	// Claim journey, no Fluent Forms and no Kits Core: submit, list, approve, verify, revoke.
-	$lid = (int) get_posts( array( 'post_type' => 'aw_listing', 'fields' => 'ids', 'posts_per_page' => 1 ) )[0];
-	update_post_meta( $lid, 'aw_verified', false );
+	$lid = (int) get_posts( array( 'post_type' => 'directoryweb_listing', 'fields' => 'ids', 'posts_per_page' => 1 ) )[0];
+	update_post_meta( $lid, 'directoryweb_verified', false );
 	$form = directoryweb_ff_form( 'claim', array( 'listing' => $lid ) );
 	$c( 'native claim form renders', false !== strpos( $form, 'directoryweb_claim_submit' ) && false !== strpos( $form, '_dw_nonce' ) );
 	$bad = directoryweb_claim_create( $lid, array( 'name' => '', 'email' => 'x' ) );
@@ -93,9 +93,9 @@ if ( $listing ) {
 	$c( 'approve via REST', 200 === $ok->get_status(), (string) $ok->get_status() );
 	ob_start(); directoryweb_claim_metabox( get_post( $cid ) ); $box = ob_get_clean();
 	$c( 'claim review box renders after approval (no fatal, shows state and applied phone)', false !== strpos( $box, 'approved' ) && false !== strpos( $box, '98765' ), substr( wp_strip_all_tags( $box ), 0, 120 ) );
-	$c( 'approval verifies listing and applies area', (bool) get_post_meta( $lid, 'aw_verified', true ) && 'Indiranagar' === get_post_meta( $lid, 'aw_area', true ) );
+	$c( 'approval verifies listing and applies area', (bool) get_post_meta( $lid, 'directoryweb_verified', true ) && 'Indiranagar' === get_post_meta( $lid, 'directoryweb_area', true ) );
 	$rv = $post( 'revoked' );
-	$c( 'revoke via REST removes verified mark', 200 === $rv->get_status() && ! get_post_meta( $lid, 'aw_verified', true ) );
+	$c( 'revoke via REST removes verified mark', 200 === $rv->get_status() && ! get_post_meta( $lid, 'directoryweb_verified', true ) );
 	wp_set_current_user( 0 );
 	$nonce = '';
 	$anon = $post( 'pending' );
@@ -119,16 +119,16 @@ if ( $listing ) {
 		// No Animal Writes coupling in the generic plugin.
 		$c( 'geocoder identifies this plugin and site, not another site', false !== strpos( directoryweb_geo_user_agent(), 'DirectoryWeb/' ) && false !== strpos( directoryweb_geo_user_agent(), home_url( '/' ) ) && false === stripos( directoryweb_geo_user_agent(), 'animal' ) && ! defined( 'AW_GEO_UA' ) );
 		$c( 'the Directory address is this site\'s own /directory/', home_url( '/directory/' ) === directoryweb_hub_url() && ! function_exists( 'aw_hub_url' ) );
-		$c( 'listing type is registered by DirectoryWeb itself', post_type_exists( 'aw_listing' ) && ! function_exists( 'aw_content_type_args' ) && 'directory' === get_post_type_object( 'aw_listing' )->rewrite['slug'] );
+		$c( 'listing type is registered by DirectoryWeb itself', post_type_exists( 'directoryweb_listing' ) && ! function_exists( 'aw_content_type_args' ) && 'directory/org' === get_post_type_object( 'directoryweb_listing' )->rewrite['slug'] );
 		// Diagnostics read live state.
 		$d0 = directoryweb_claim_diagnostics();
 		$c( 'diagnostics: the revoked claim is counted, nothing pending', 1 === $d0['counts']['revoked'] && 0 === $d0['counts']['pending'] && 1 === $d0['total'], wp_json_encode( $d0['counts'] ) );
 		$cid2 = directoryweb_claim_create( $lid, array( 'name' => 'Ravi', 'email' => 'ravi@example.org', 'role' => 'staff', 'l_area' => 'Koramangala' ) );
 		$d1 = directoryweb_claim_diagnostics();
 		$c( 'diagnostics: a new claim moves the pending count', ! is_wp_error( $cid2 ) && 1 === $d1['counts']['pending'] && 2 === $d1['total'] );
-		update_option( 'aw_ff_send_email', '0' );
+		update_option( 'directoryweb_ff_send_email', '0' );
 		$off = directoryweb_claim_diagnostics()['mail_on'];
-		update_option( 'aw_ff_send_email', '1' );
+		update_option( 'directoryweb_ff_send_email', '1' );
 		$c( 'diagnostics: claim email state follows the setting', false === $off && true === directoryweb_claim_diagnostics()['mail_on'] );
 		update_option( 'directoryweb_claim_notify_to', 'desk@example.org' );
 		$d2 = directoryweb_claim_diagnostics();
@@ -141,9 +141,9 @@ if ( $listing ) {
 		ob_start(); directoryweb_section_settings_claim_status(); $card = ob_get_clean();
 		$c( 'standalone Settings card shows the status and no claimant details', false !== strpos( $card, 'Claim status' ) && false !== strpos( $card, 'Built-in form' ) && false === strpos( $card, 'asha@example.org' ) && false === strpos( $card, 'ravi@example.org' ) );
 		$c( 'diagnostics: scope is built-in claims and sources are labelled', 'built-in' === $d3['scope'] && 'default' === $d3['sources']['notify'] && 'option' === $d2['sources']['notify'] && 'code' === $d3['sources']['limits'] && 'option' === $d3['sources']['page'] );
-		delete_option( 'aw_ff_send_email' );
+		delete_option( 'directoryweb_ff_send_email' );
 		$c( 'diagnostics: an unset email setting reads as default, not as stored', 'default' === directoryweb_claim_diagnostics()['sources']['mail'] );
-		update_option( 'aw_ff_send_email', '1' );
+		update_option( 'directoryweb_ff_send_email', '1' );
 		$c( 'Settings card says counts are built-in and external form claims are not included', false !== strpos( $card, 'Built-in claims: pending' ) && false !== strpos( $card, 'not read and not included' ) && false !== strpos( $card, 'Stored setting' ) && false !== strpos( $card, 'Fixed in code' ) );
 		$svc = array_column( directoryweb_settings_payload()['services'], null, 'slug' );
 		$c( 'Kits shell Settings payload carries the claims status row', isset( $svc['claims-status'] ) && ! empty( $svc['claims-status']['facts'] ) );
@@ -158,60 +158,60 @@ if ( $listing ) {
 		$c( 'subscriber cannot read the settings route', in_array( rest_do_request( $sreq2 )->get_status(), array( 401, 403 ), true ) );
 		wp_set_current_user( 1 );
 		// F6: the Verified mark and registry fields over the real REST API.
-		$f6l = wp_insert_post( array( 'post_title' => 'F6 listing', 'post_status' => 'publish', 'post_type' => 'aw_listing', 'post_author' => 0 ) );
+		$f6l = wp_insert_post( array( 'post_title' => 'F6 listing', 'post_status' => 'publish', 'post_type' => 'directoryweb_listing', 'post_author' => 0 ) );
 		$f6u = wp_insert_user( array( 'user_login' => 'directoryweb_contrib', 'user_pass' => wp_generate_password(), 'role' => 'contributor' ) );
-		$f6o = wp_insert_post( array( 'post_title' => 'F6 contributor listing', 'post_status' => 'draft', 'post_type' => 'aw_listing', 'post_author' => $f6u ) );
+		$f6o = wp_insert_post( array( 'post_title' => 'F6 contributor listing', 'post_status' => 'draft', 'post_type' => 'directoryweb_listing', 'post_author' => $f6u ) );
 		$f6 = function ( $meta ) use ( $f6o ) {
-			$rq = new WP_REST_Request( 'POST', '/wp/v2/aw_listing/' . $f6o );
+			$rq = new WP_REST_Request( 'POST', '/wp/v2/directoryweb_listing/' . $f6o );
 			$rq->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 			$rq->set_body_params( array( 'meta' => $meta ) );
 			return rest_do_request( $rq );
 		};
 		wp_set_current_user( $f6u );
-		$ra = $f6( array( 'aw_verified' => true ) );
-		$c( 'F6: a contributor cannot set the Verified mark over REST', in_array( $ra->get_status(), array( 400, 401, 403 ), true ) && ! get_post_meta( $f6o, 'aw_verified', true ), (string) $ra->get_status() );
-		$rb = $f6( array( 'aw_gov_verified_by' => 'Forged', 'aw_needs_reverify' => false ) );
-		$c( 'F6: nor the government source, re-verify flag or registry id', in_array( $rb->get_status(), array( 400, 401, 403 ), true ) && '' === (string) get_post_meta( $f6o, 'aw_gov_verified_by', true ) && '' === (string) get_post_meta( $f6o, 'aw_darpan_id', true ) );
-		$rc = $f6( array( 'aw_area' => 'Indiranagar' ) );
-		$c( 'F6: a contributor can still edit their own listing\'s descriptive fields', 200 === $rc->get_status() && 'Indiranagar' === get_post_meta( $f6o, 'aw_area', true ), (string) $rc->get_status() );
+		$ra = $f6( array( 'directoryweb_verified' => true ) );
+		$c( 'F6: a contributor cannot set the Verified mark over REST', in_array( $ra->get_status(), array( 400, 401, 403 ), true ) && ! get_post_meta( $f6o, 'directoryweb_verified', true ), (string) $ra->get_status() );
+		$rb = $f6( array( 'directoryweb_gov_verified_by' => 'Forged', 'directoryweb_needs_reverify' => false ) );
+		$c( 'F6: nor the government source, re-verify flag or registry id', in_array( $rb->get_status(), array( 400, 401, 403 ), true ) && '' === (string) get_post_meta( $f6o, 'directoryweb_gov_verified_by', true ) && '' === (string) get_post_meta( $f6o, 'directoryweb_darpan_id', true ) );
+		$rc = $f6( array( 'directoryweb_area' => 'Indiranagar' ) );
+		$c( 'F6: a contributor can still edit their own listing\'s descriptive fields', 200 === $rc->get_status() && 'Indiranagar' === get_post_meta( $f6o, 'directoryweb_area', true ), (string) $rc->get_status() );
 		wp_set_current_user( 1 );
-		$rd = $f6( array( 'aw_verified' => true ) );
-		$c( 'F6: an administrator can set the Verified mark', 200 === $rd->get_status() && (bool) get_post_meta( $f6o, 'aw_verified', true ), (string) $rd->get_status() );
+		$rd = $f6( array( 'directoryweb_verified' => true ) );
+		$c( 'F6: an administrator can set the Verified mark', 200 === $rd->get_status() && (bool) get_post_meta( $f6o, 'directoryweb_verified', true ), (string) $rd->get_status() );
 		// F6: the other routes a signed-in contributor could take.
 		wp_set_current_user( $f6u );
-		update_post_meta( $f6o, 'aw_gov_verified_by', 'Forged by plain update_post_meta' );
-		$c( 'F6: plain update_post_meta by a contributor is refused', '' === (string) get_post_meta( $f6o, 'aw_gov_verified_by', true ) );
-		delete_post_meta( $f6o, 'aw_verified' );
-		$c( 'F6: a contributor cannot remove the Verified mark either', (bool) get_post_meta( $f6o, 'aw_verified', true ) );
-		$rn = $f6( array( 'aw_verified' => null ) );
-		$c( 'F6: nor delete it through REST (null)', (bool) get_post_meta( $f6o, 'aw_verified', true ) && ! in_array( $rn->get_status(), array( 500 ), true ), (string) $rn->get_status() );
-		$c( 'F6: the Custom Fields box capability follows (decision fields no, descriptive yes)', ! current_user_can( 'edit_post_meta', $f6o, 'aw_verified' ) && current_user_can( 'edit_post_meta', $f6o, 'aw_area' ) );
-		$fld = apply_filters( 'acf/prepare_field', array( 'name' => 'aw_verified', 'type' => 'true_false' ) );
-		$fld2 = apply_filters( 'acf/prepare_field', array( 'name' => 'aw_area', 'type' => 'text' ) );
+		update_post_meta( $f6o, 'directoryweb_gov_verified_by', 'Forged by plain update_post_meta' );
+		$c( 'F6: plain update_post_meta by a contributor is refused', '' === (string) get_post_meta( $f6o, 'directoryweb_gov_verified_by', true ) );
+		delete_post_meta( $f6o, 'directoryweb_verified' );
+		$c( 'F6: a contributor cannot remove the Verified mark either', (bool) get_post_meta( $f6o, 'directoryweb_verified', true ) );
+		$rn = $f6( array( 'directoryweb_verified' => null ) );
+		$c( 'F6: nor delete it through REST (null)', (bool) get_post_meta( $f6o, 'directoryweb_verified', true ) && ! in_array( $rn->get_status(), array( 500 ), true ), (string) $rn->get_status() );
+		$c( 'F6: the Custom Fields box capability follows (decision fields no, descriptive yes)', ! current_user_can( 'edit_post_meta', $f6o, 'directoryweb_verified' ) && current_user_can( 'edit_post_meta', $f6o, 'directoryweb_area' ) );
+		$fld = apply_filters( 'acf/prepare_field', array( 'name' => 'directoryweb_verified', 'type' => 'true_false' ) );
+		$fld2 = apply_filters( 'acf/prepare_field', array( 'name' => 'directoryweb_area', 'type' => 'text' ) );
 		$c( 'F6: Secure Custom Fields / ACF forms show the decision field read only to a contributor', ! empty( $fld['readonly'] ) && empty( $fld2['readonly'] ) );
-		$c( 'F6b: Secure Custom Fields / ACF forms do not draw the team-only fields for a contributor, and still draw public ones', false === apply_filters( 'acf/prepare_field', array( 'name' => 'aw_gov_verified_by', 'type' => 'text' ) ) && false === apply_filters( 'acf/prepare_field', array( 'name' => 'aw_needs_reverify', 'type' => 'true_false' ) ) && is_array( apply_filters( 'acf/prepare_field', array( 'name' => 'aw_reg_date', 'type' => 'text' ) ) ) );
+		$c( 'F6b: Secure Custom Fields / ACF forms do not draw the team-only fields for a contributor, and still draw public ones', false === apply_filters( 'acf/prepare_field', array( 'name' => 'directoryweb_gov_verified_by', 'type' => 'text' ) ) && false === apply_filters( 'acf/prepare_field', array( 'name' => 'directoryweb_needs_reverify', 'type' => 'true_false' ) ) && is_array( apply_filters( 'acf/prepare_field', array( 'name' => 'directoryweb_reg_date', 'type' => 'text' ) ) ) );
 		$bq = new WP_REST_Request( 'POST', '/batch/v1' );
 		$bq->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
-		$bq->set_body_params( array( 'requests' => array( array( 'method' => 'POST', 'path' => '/wp/v2/aw_listing/' . $f6o, 'body' => array( 'meta' => array( 'aw_needs_reverify' => true, 'aw_gov_verified_by' => 'Forged' ) ) ) ) ) );
+		$bq->set_body_params( array( 'requests' => array( array( 'method' => 'POST', 'path' => '/wp/v2/directoryweb_listing/' . $f6o, 'body' => array( 'meta' => array( 'directoryweb_needs_reverify' => true, 'directoryweb_gov_verified_by' => 'Forged' ) ) ) ) ) );
 		rest_do_request( $bq );
-		$c( 'F6: the REST batch endpoint cannot be used to set them', ! get_post_meta( $f6o, 'aw_needs_reverify', true ) && '' === (string) get_post_meta( $f6o, 'aw_gov_verified_by', true ) );
+		$c( 'F6: the REST batch endpoint cannot be used to set them', ! get_post_meta( $f6o, 'directoryweb_needs_reverify', true ) && '' === (string) get_post_meta( $f6o, 'directoryweb_gov_verified_by', true ) );
 		wp_set_current_user( 1 );
 		// F6b: team-only meta must not appear in any public or non-manager read.
 		wp_set_current_user( 1 );
-		$priv = array( 'aw_gov_verified_by' => 'Registry source', 'aw_needs_reverify' => true );
+		$priv = array( 'directoryweb_gov_verified_by' => 'Registry source', 'directoryweb_needs_reverify' => true );
 		foreach ( $priv as $k => $v ) { update_post_meta( $f6l, $k, $v ); }
-		update_post_meta( $f6l, 'aw_gov_verified_on', '2026-02-02' );
-		update_post_meta( $f6l, 'aw_area', 'Indiranagar' );
+		update_post_meta( $f6l, 'directoryweb_gov_verified_on', '2026-02-02' );
+		update_post_meta( $f6l, 'directoryweb_area', 'Indiranagar' );
 		$leak = function ( $data ) use ( $priv ) { $j = wp_json_encode( $data ); foreach ( array_keys( $priv ) as $k ) { if ( false !== strpos( $j, '"' . $k . '"' ) ) { return $k; } } return ''; };
 		$rest_get = function ( $path, $params = array() ) { $rq = new WP_REST_Request( 'GET', $path ); foreach ( $params as $a => $b ) { $rq->set_param( $a, $b ); } return rest_do_request( $rq ); };
 		$readers = array( 'anonymous' => 0, 'contributor' => $f6u );
 		foreach ( $readers as $who => $rid ) {
 			wp_set_current_user( $rid );
-			$one = $rest_get( '/wp/v2/aw_listing/' . $f6l );
-			$many = $rest_get( '/wp/v2/aw_listing', array( 'per_page' => 50 ) );
-			$fld = $rest_get( '/wp/v2/aw_listing/' . $f6l, array( '_fields' => 'meta' ) );
-			$emb = rest_get_server()->response_to_data( $rest_get( '/wp/v2/aw_listing/' . $f6l, array( '_embed' => 1 ) ), true );
-			$c( 'F6b: ' . $who . ' single read has no team-only meta, and public meta is still there', 200 === $one->get_status() && '' === $leak( $one->get_data() ) && 'Indiranagar' === ( $one->get_data()['meta']['aw_area'] ?? '' ) && '2026-02-02' === ( $one->get_data()['meta']['aw_gov_verified_on'] ?? '' ), $leak( $one->get_data() ) . ' ' . $one->get_status() );
+			$one = $rest_get( '/wp/v2/directoryweb_listing/' . $f6l );
+			$many = $rest_get( '/wp/v2/directoryweb_listing', array( 'per_page' => 50 ) );
+			$fld = $rest_get( '/wp/v2/directoryweb_listing/' . $f6l, array( '_fields' => 'meta' ) );
+			$emb = rest_get_server()->response_to_data( $rest_get( '/wp/v2/directoryweb_listing/' . $f6l, array( '_embed' => 1 ) ), true );
+			$c( 'F6b: ' . $who . ' single read has no team-only meta, and public meta is still there', 200 === $one->get_status() && '' === $leak( $one->get_data() ) && 'Indiranagar' === ( $one->get_data()['meta']['directoryweb_area'] ?? '' ) && '2026-02-02' === ( $one->get_data()['meta']['directoryweb_gov_verified_on'] ?? '' ), $leak( $one->get_data() ) . ' ' . $one->get_status() );
 			$c( 'F6b: ' . $who . ' collection read has no team-only meta', 200 === $many->get_status() && '' === $leak( $many->get_data() ), $leak( $many->get_data() ) );
 			$c( 'F6b: ' . $who . ' _fields=meta read has none', '' === $leak( $fld->get_data() ), $leak( $fld->get_data() ) );
 			$c( 'F6b: ' . $who . ' _embed read has none', '' === $leak( $emb ), $leak( $emb ) );
@@ -219,23 +219,23 @@ if ( $listing ) {
 		wp_set_current_user( 1 );
 		foreach ( $priv as $k => $v ) { update_post_meta( $f6o, $k, $v ); }
 		wp_set_current_user( $f6u );
-		$own = $rest_get( '/wp/v2/aw_listing/' . $f6o, array( 'context' => 'edit' ) );
+		$own = $rest_get( '/wp/v2/directoryweb_listing/' . $f6o, array( 'context' => 'edit' ) );
 		$c( 'F6b: a contributor reading their own listing in the editor (edit context) still gets no team-only meta', 200 === $own->get_status() && '' === $leak( $own->get_data() ), $own->get_status() . ' ' . $leak( $own->get_data() ) );
 		$bq2 = new WP_REST_Request( 'POST', '/batch/v1' );
 		$bq2->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
-		$bq2->set_body_params( array( 'requests' => array( array( 'method' => 'POST', 'path' => '/wp/v2/aw_listing/' . $f6o, 'body' => array( 'meta' => array( 'aw_area' => 'Batch area' ) ) ) ) ) );
+		$bq2->set_body_params( array( 'requests' => array( array( 'method' => 'POST', 'path' => '/wp/v2/directoryweb_listing/' . $f6o, 'body' => array( 'meta' => array( 'directoryweb_area' => 'Batch area' ) ) ) ) ) );
 		$bres = rest_do_request( $bq2 );
 		$c( 'F6b: a batch request\'s response body has no team-only meta', '' === $leak( $bres->get_data() ) );
-		$post = apply_filters( 'rest_post_dispatch', new WP_REST_Response( array( 'responses' => array( array( 'body' => array( 'meta' => array( 'aw_gov_verified_by' => 'x', 'aw_area' => 'y' ) ) ) ) ) ), rest_get_server(), new WP_REST_Request( 'POST', '/batch/v1' ) );
-		$c( 'F6b: the response-level scrub removes a team-only key from any nested meta, keeps public ones', '' === $leak( $post->get_data() ) && false !== strpos( wp_json_encode( $post->get_data() ), 'aw_area' ) );
+		$post = apply_filters( 'rest_post_dispatch', new WP_REST_Response( array( 'responses' => array( array( 'body' => array( 'meta' => array( 'directoryweb_gov_verified_by' => 'x', 'directoryweb_area' => 'y' ) ) ) ) ) ), rest_get_server(), new WP_REST_Request( 'POST', '/batch/v1' ) );
+		$c( 'F6b: the response-level scrub removes a team-only key from any nested meta, keeps public ones', '' === $leak( $post->get_data() ) && false !== strpos( wp_json_encode( $post->get_data() ), 'directoryweb_area' ) );
 		wp_set_current_user( 1 );
-		$mgr = $rest_get( '/wp/v2/aw_listing/' . $f6l, array( 'context' => 'edit' ) );
+		$mgr = $rest_get( '/wp/v2/directoryweb_listing/' . $f6l, array( 'context' => 'edit' ) );
 		$mm  = $mgr->get_data()['meta'] ?? array();
-		$c( 'F6b: a manager still reads every team-only field', true === ( $mm['aw_needs_reverify'] ?? false ) && 'Registry source' === ( $mm['aw_gov_verified_by'] ?? '' ), wp_json_encode( array_intersect_key( $mm, $priv ) ) );
-		$c( 'F6b: a manager still sees the team-only fields in Secure Custom Fields / ACF forms', is_array( apply_filters( 'acf/prepare_field', array( 'name' => 'aw_reg_authority', 'type' => 'text' ) ) ) );
+		$c( 'F6b: a manager still reads every team-only field', true === ( $mm['directoryweb_needs_reverify'] ?? false ) && 'Registry source' === ( $mm['directoryweb_gov_verified_by'] ?? '' ), wp_json_encode( array_intersect_key( $mm, $priv ) ) );
+		$c( 'F6b: a manager still sees the team-only fields in Secure Custom Fields / ACF forms', is_array( apply_filters( 'acf/prepare_field', array( 'name' => 'directoryweb_gov_verified_by', 'type' => 'text' ) ) ) );
 		foreach ( array_keys( $priv ) as $k ) { delete_post_meta( $f6l, $k ); }
-		update_post_meta( $f6l, 'aw_verified', true );
-		$c( 'F6: code (claim approval, imports) still writes the Verified mark', (bool) get_post_meta( $f6l, 'aw_verified', true ) );
+		update_post_meta( $f6l, 'directoryweb_verified', true );
+		$c( 'F6: code (claim approval, imports) still writes the Verified mark', (bool) get_post_meta( $f6l, 'directoryweb_verified', true ) );
 		wp_set_current_user( 1 );
 	} catch ( Throwable $e ) {
 		$c( 'diagnostics block ran without a fatal', false, $e->getMessage() . ' @' . basename( $e->getFile() ) . ':' . $e->getLine() );
@@ -429,8 +429,8 @@ def build():
     suite["steps"].append(
         assertion("suite", [f"{s}/{s}.php" for s in slugs], allmenus, allrest,
                   "$c( 'Kits theme active', 'kits-by-wugweb' === get_stylesheet() );\n"
-                  "$lid = wp_insert_post( array( 'post_title' => 'Fallback listing', 'post_status' => 'publish', 'post_type' => 'aw_listing', 'post_content' => 'x' ) );\n"
-                  "$c( 'Kits Core active, Fluent Forms not: the claim form is the built-in one', function_exists( 'kits_ff_form' ) && ! defined( 'FLUENTFORM' ) && directoryweb_claim_native_active() && false !== strpos( directoryweb_claim_form( get_post( $lid ) ), 'directoryweb_claim_submit' ) );", False)
+                  "$lid = wp_insert_post( array( 'post_title' => 'Fallback listing', 'post_status' => 'publish', 'post_type' => 'directoryweb_listing', 'post_content' => 'x' ) );\n"
+                  "$c( 'Kits Core active, Fluent Forms not: the claim form is the built-in one', function_exists( 'directoryweb_ff_form' ) && ! defined( 'FLUENTFORM' ) && directoryweb_claim_native_active() && false !== strpos( directoryweb_claim_form( get_post( $lid ) ), 'directoryweb_claim_submit' ) );", False)
     )
     out["blueprints/suite.json"] = suite
     return out
