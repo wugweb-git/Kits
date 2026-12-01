@@ -3,9 +3,8 @@
  * Animal Writes site layer for SourceWeb 0.4.1. Not part of the plugin zip. Deploy it alongside SourceWeb 0.4.1 (see
  * README.md): it restores, through SourceWeb's filters and actions, what the plugin carried for this one site.
  *
- * Loaded as a must-use plugin: copy this folder to wp-content/mu-plugins/animalwrites-sourceweb/ and add the one-line
- * loader wp-content/mu-plugins/animalwrites-sourceweb.php containing
- * `<?php require __DIR__ . '/animalwrites-sourceweb/site.php';`
+ * Loaded as a must-use plugin by ../animalwrites-site.php, from wp-content/mu-plugins/animalwrites-site/sourceweb/
+ * (see README.md).
  *
  * @package animalwrites-sourceweb
  */
