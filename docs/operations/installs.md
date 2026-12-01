@@ -166,9 +166,11 @@ All on one Hostinger server (ssh port 65002), each at `~/domains/<site>/public_h
 
 | Site | Kind | Site layer | InsightWeb |
 | --- | --- | --- | --- |
-| staging.animalwrites.in | staging copy of Animal Writes | `wp-content/mu-plugins/animalwrites-insightweb` (from `sites/animalwrites/insightweb/`) | 1.6.0 (6adc0e5) |
-| test.wugweb.com | test site, no content | none | 1.6.0 (6adc0e5) |
-| musiclinkd.com | live client site | none | 1.6.0 (6adc0e5) |
-| ikanhealth.in | live client site | none | 1.6.0 (6adc0e5) |
+| staging.animalwrites.in | staging copy of Animal Writes | `wp-content/mu-plugins/animalwrites-insightweb` (from `sites/animalwrites/insightweb/`) | 1.6.0 (0821760) |
+| test.wugweb.com | test site, no content | none | 1.6.0 (0821760) |
+| musiclinkd.com | live client site | none | 1.6.0 (0821760) |
+| ikanhealth.in | live client site | none | 1.6.0 (0821760) |
 
 Deployed 1 Dec 2026 by file sync of the built zip (`rsync --delete` into `wp-content/plugins/insightweb/`). Backups first, in `~/aw-backups/20261201-124515-iw-6adc0e5-<site>/`: `plugin-insightweb.tgz` and `db.sql.gz` (mysqldump; `wp db export` fails on this server with no message). Checked with `wp eval-file` as an administrator: version, active, carry-over, tables, roles, campaign types, Recommendations tab, Content types row, debug.log growth; home pages 200 (staging 302, its guard). Not checked: the screens in a signed-in browser.
+
+Same day, later: 0821760 (sha256 e313f1a2bca5b136) on all four, 4 files changed, nothing deleted; backups in `~/aw-backups/20261201-125623-iw-0821760-<site>/` (plugin, and the two options `rankweb_seo_settings` and `insightweb_numbers` as JSON). InsightWeb now keeps its numbers only in `insightweb_numbers` and never writes RankWeb's option. No site had numbers stored (all defaults), so nothing moved; values read the same before and after; debug.log growth 0.
