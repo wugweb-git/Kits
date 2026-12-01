@@ -1,5 +1,9 @@
 # MailWeb: Pending & Roadmap
 
+## Note, 1 Dec 2026: WordPress rules
+
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. MailWeb passes: it names no other Kits plugin unguarded.
+
 ## Status, 30 Nov 2026 (3.9.0, Skills tab, on staging.animalwrites.in)
 
 - Skills tab (30 entries written from the code) with Add a skill and the SKILL.md download (`4a7b5ef`). Entries behind a switch that is off are marked.

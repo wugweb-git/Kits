@@ -1,5 +1,18 @@
 # DirectoryWeb: Pending & Roadmap
 
+## Status, 1 Dec 2026: CI smoke fixed, WordPress rules
+
+- CI's Playground smoke and the DirectoryWeb HTTP checks still used the old names (`aw_listing`, `aw_claim`, `aw_` meta keys, `aw_ff_send_email`, `kits_ff_form`). They now use `directoryweb_listing`, `directoryweb_claim`, the `directoryweb_` keys, the `/directory/org` address and `directoryweb_ff_form` (`tools/playground/`). Locally:
+  - smoke: 69 of 69, and the suite 23 of 23;
+  - HTTP checks, all passing: claim limits 17, claim evidence 22, generic behaviour 9, front end 21.
+
+  Before this fix, CI skipped 60 of the 69 checks and never reached the HTTP checks.
+- Bug found by the front-end check and fixed: `directoryweb_head_band()` (`includes/claims/claim-page.php`) checked `function_exists()` on its own name and called itself without end. Every claim page for a listing (`/claim/?listing=<ID>`) ran out of memory. It came in with `e5d5487` (29 Nov). A site now draws its own band through the filter `directoryweb_head_band_html`; without it, the plugin's plain band is used.
+- Still broken on staging.animalwrites.in: its DirectoryWeb build `4a7b5ef` has the same self-call (`includes/claims/page.php`). Checked over SSH on listing 26496, it crashes. Deploying the fix there needs the owner's go.
+- For Animal Writes, the theme's band (`aw_head_band()` in the theme's `content/sections.php`) appears again only once the site layer hooks `directoryweb_head_band_html`. That is a `sites/animalwrites` change, which also needs the owner's go.
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. DirectoryWeb names no other Kits plugin.
+- Not changed: the old `aw_listing_type` taxonomy is still named in the front-end check's fixture. The fixture skips it when the taxonomy is missing, and DirectoryWeb no longer registers it.
+
 ## Status, 30 Nov 2026 (1.7.0, Skills tab, on staging.animalwrites.in)
 
 - Skills tab (31 entries written from the code) with Add a skill and the SKILL.md download (`4a7b5ef`). Entries behind a switch that is off are marked.

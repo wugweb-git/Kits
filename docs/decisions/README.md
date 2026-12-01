@@ -20,3 +20,9 @@ Each decision is final unless a later entry replaces it. Newest facts win.
 16. **Neutral stored names, no migration (29 Nov 2026).** RankWeb (`rankweb_*`), InsightWeb (`insightweb_*`) and PlanWeb (`planweb_*`) moved to neutral stored names with no migration from the old ones; DirectoryWeb also moved to neutral stored names (commit e5d5487; whether it migrates was not checked). Sites holding data under the old names need a data move before they take those builds.
 17. **Only InsightWeb and RankWeb are worked on first (owner, 29 Nov 2026).** MailWeb, PlanWeb, DirectoryWeb and SourceWeb are parked under their `PENDING.md`.
 18. **Kits Core next (owner, 29 Nov 2026).** Remove its dependency on the other plugins and delete the files that only supported plugin screens.
+19. **Plugins work together the WordPress way (owner, 1 Dec 2026).** We follow the WordPress.org rules (`docs/architecture/README.md`, "How plugins work together").
+    - Another plugin is optional and is reached through its hooks first, then its guarded public functions.
+    - No plugin writes another plugin's options or names its tables.
+    - Content types come from WordPress's own registry; the owner picks each role in the plugin's settings, with the site's default offered first.
+    - `tests/cross-plugin-rule-test.php` checks every plugin and replaced InsightWeb's `no-sourceweb-reference` test.
+    - InsightWeb's numbers moved out of RankWeb's option into `insightweb_numbers`.

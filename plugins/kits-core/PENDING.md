@@ -1,5 +1,9 @@
 # Kits Core: Pending & Roadmap
 
+## Note, 1 Dec 2026: WordPress rules
+
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. Kits Core is not a sibling in that test (`kits_` names are left to Kits Core's own tests).
+
 ## Status, 29 Nov 2026: slimmed down (Unreleased, committed on kits-suite, not run on a live WordPress)
 
 Verified here: `php -l` on every file; every `tests/*-tests.php` plus the more-from-kits and no-tenant tests pass (26 admin-layer, 69 admin-menu, 46 hardening, 28 surface checks and the rest); the Animal Writes layer's tests pass except one time-dependent check (`region: the backup is next at tomorrow 03:30`), which fails between midnight and 03:30 India time.

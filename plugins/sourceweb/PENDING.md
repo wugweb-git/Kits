@@ -1,5 +1,9 @@
 # SourceWeb: Pending & Roadmap
 
+## Note, 1 Dec 2026: WordPress rules
+
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. SourceWeb passes. It writes DirectoryWeb's listing fields as post meta (WordPress data) and calls DirectoryWeb only behind `function_exists()`. Its own `tests/no-other-plugin-test.php` stays and is stricter: it names no InsightWeb name at all.
+
 ## Status, 30 Nov 2026: on staging.animalwrites.in
 
 - On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.

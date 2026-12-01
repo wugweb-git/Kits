@@ -1,5 +1,9 @@
 # RankWeb: Pending & Roadmap
 
+## Note, 1 Dec 2026: WordPress rules
+
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`. RankWeb passes: every call into DirectoryWeb and SourceWeb sits in a file that checks that plugin with `function_exists()`, and DirectoryWeb's listing fields are read as post meta. InsightWeb no longer keeps its numbers in `rankweb_seo_settings`; their old `search-insights` key is still in that option on sites that had one, and InsightWeb only reads it.
+
 ## Status, 30 Nov 2026: on staging.animalwrites.in
 
 - On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
