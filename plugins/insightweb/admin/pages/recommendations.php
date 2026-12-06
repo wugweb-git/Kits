@@ -74,13 +74,13 @@ function insightweb_page_recommendations(): void {
 	// phpcs:enable
 	if ( '' !== $saved ) {
 		$msg = array(
-			'done'     => __( 'Marked done. The same figures are checked in 28 days.', 'insightweb' ),
+			'done'     => sprintf( /* translators: %d: days. */ __( 'Marked done. The same figures are checked in %d days.', 'insightweb' ), insightweb_rec_check_days() ),
 			'rejected' => __( 'Rejected. It stays under Rejected and can be put back.', 'insightweb' ),
 			'open'     => __( 'Put back as open.', 'insightweb' ),
 		);
 		wp_admin_notice( esc_html( $msg[ $saved ] ?? __( 'That recommendation is no longer in the list, so nothing changed.', 'insightweb' ) ), array( 'type' => isset( $msg[ $saved ] ) ? 'success' : 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
-	echo '<p>' . esc_html__( 'What the Search Console figures suggest, best first. Mark one done when you have acted on it: the same figures are read again 28 days later and the result is kept, so you can see which kinds of change help.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html( sprintf( /* translators: %d: days. */ __( 'What the Search Console figures suggest, best first. Mark one done when you have acted on it: the same figures are read again %d days later and the result is kept, so you can see which kinds of change help.', 'insightweb' ), insightweb_rec_check_days() ) ) . '</p>';
 
 	$log  = insightweb_rec_log();
 	$sets = array(
@@ -121,7 +121,7 @@ function insightweb_page_recommendations(): void {
 		$empty = array(
 			'open'     => array( __( 'Nothing to recommend', 'insightweb' ), __( 'No term or page stands out in the last 28 days.', 'insightweb' ) ),
 			'done'     => array( __( 'Nothing waiting', 'insightweb' ), __( 'Mark an open recommendation done after you act on it.', 'insightweb' ) ),
-			'checked'  => array( __( 'Nothing checked yet', 'insightweb' ), __( 'A done recommendation is checked 28 days after you mark it.', 'insightweb' ) ),
+			'checked'  => array( __( 'Nothing checked yet', 'insightweb' ), sprintf( /* translators: %d: days. */ __( 'A done recommendation is checked %d days after you mark it.', 'insightweb' ), insightweb_rec_check_days() ) ),
 			'rejected' => array( __( 'Nothing rejected', 'insightweb' ), __( 'Recommendations you reject are kept here with their reason.', 'insightweb' ) ),
 		);
 		echo insightweb_state( 'empty', $empty[ $view ][0], $empty[ $view ][1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -140,15 +140,15 @@ function insightweb_page_recommendations(): void {
 		$at = isset( $r['at'] ) ? wp_date( get_option( 'date_format' ), (int) $r['at'] ) : '';
 		if ( 'done' === $view ) {
 			/* translators: 1: date marked done, 2: date of the check. */
-			echo ' <span class="insightweb-status insightweb-status--warning">' . esc_html( sprintf( __( 'Done %1$s, checks %2$s', 'insightweb' ), $at, wp_date( get_option( 'date_format' ), (int) $r['at'] + INSIGHTWEB_REC_CHECK_DAYS * DAY_IN_SECONDS ) ) ) . '</span>';
+			echo ' <span class="insightweb-status insightweb-status--warning">' . esc_html( sprintf( __( 'Done %1$s, checks %2$s', 'insightweb' ), $at, wp_date( get_option( 'date_format' ), (int) $r['at'] + insightweb_rec_check_days() * DAY_IN_SECONDS ) ) ) . '</span>';
 			/* translators: 1: figures then, 2: figures now. */
 			echo '<br>' . esc_html( sprintf( __( 'When marked: %1$s. Now: %2$s.', 'insightweb' ), insightweb_rec_figures_text( (array) ( $r['before'] ?? array() ) ), insightweb_rec_figures_text( insightweb_rec_figures( (string) $r['type'], (string) $r['target'] ) ) ) );
 			echo insightweb_rec_form( $id, 'open', __( 'Put back', 'insightweb' ), 'refresh', $view ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		} elseif ( 'checked' === $view ) {
 			$res = $results[ (string) $r['result'] ] ?? $results['same'];
 			echo ' <span class="insightweb-status insightweb-status--' . esc_attr( $res[0] ) . '">' . esc_html( $res[1] ) . '</span>';
-			/* translators: 1: figures when marked done, 2: figures 28 days later. */
-			echo '<br>' . esc_html( sprintf( __( 'When marked (%1$s): %2$s. After 28 days: %3$s.', 'insightweb' ), $at, insightweb_rec_figures_text( (array) ( $r['before'] ?? array() ) ), insightweb_rec_figures_text( (array) ( $r['after'] ?? array() ) ) ) );
+			/* translators: 1: figures when marked done, 2: figures when checked. */
+			echo '<br>' . esc_html( sprintf( __( 'When marked (%1$s): %2$s. When checked: %3$s.', 'insightweb' ), $at, insightweb_rec_figures_text( (array) ( $r['before'] ?? array() ) ), insightweb_rec_figures_text( (array) ( $r['after'] ?? array() ) ) ) );
 		} elseif ( 'rejected' === $view ) {
 			/* translators: 1: date, 2: reason. */
 			echo ' <span class="insightweb-status insightweb-status--neutral">' . esc_html( sprintf( __( 'Rejected %1$s: %2$s', 'insightweb' ), $at, insightweb_rec_reasons()[ (string) ( $r['reason'] ?? '' ) ] ?? __( 'no reason', 'insightweb' ) ) ) . '</span>';

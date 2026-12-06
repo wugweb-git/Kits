@@ -2,7 +2,7 @@
 /**
  * What the owner did with each recommendation, and whether it helped (owner, 1 Dec 2026).
  *
- * States: open (not in the log), done (the figures of that day are kept; after INSIGHTWEB_REC_CHECK_DAYS the same figures
+ * States: open (not in the log), done (the figures of that day are kept; after insightweb_rec_check_days() days the same figures
  * are read again and the result is helped, same or worse) and rejected (with a reason; it can be put back). The log is one
  * option: id => [ state, type, title, target, at, reason, before, after, result, checked ]. Nothing is deleted from it
  * except when a recommendation is put back.
@@ -15,7 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const INSIGHTWEB_REC_LOG        = 'insightweb_rec_log';
-const INSIGHTWEB_REC_CHECK_DAYS = 28;
+const INSIGHTWEB_REC_CHECK_DAYS = 14; // default wait before a done recommendation is checked (owner, 6 Dec 2026: 28 was too long)
+
+/** Days between marking a recommendation done and checking it; a site can change it with the filter insightweb_rec_check_days. */
+function insightweb_rec_check_days(): int {
+	return max( 1, (int) apply_filters( 'insightweb_rec_check_days', INSIGHTWEB_REC_CHECK_DAYS ) );
+}
 
 /** The reasons offered when a recommendation is rejected: key => label. */
 function insightweb_rec_reasons(): array {
@@ -148,7 +153,7 @@ function insightweb_rec_check_due(): int {
 	$log  = insightweb_rec_log();
 	$done = 0;
 	foreach ( $log as $id => $e ) {
-		if ( 'done' !== ( $e['state'] ?? '' ) || isset( $e['result'] ) || time() < (int) ( $e['at'] ?? 0 ) + INSIGHTWEB_REC_CHECK_DAYS * DAY_IN_SECONDS ) {
+		if ( 'done' !== ( $e['state'] ?? '' ) || isset( $e['result'] ) || time() < (int) ( $e['at'] ?? 0 ) + insightweb_rec_check_days() * DAY_IN_SECONDS ) {
 			continue;
 		}
 		$after               = insightweb_rec_figures( (string) $e['type'], (string) $e['target'] );
