@@ -249,3 +249,13 @@ Open:
 - CI: the 07:28 UTC smoke failure (`directoryweb` 2 checks, `suite` 1) was green again by the 09:14 UTC run; the 09:24 UTC run's smoke job was still running when checked. The "Animal Writes site layer tests" failure is not in recent runs.
 
 Same day, 09:31 UTC: staging compared with `kits-suite` `9cc9e38`. Plugins and site layers match, except the SourceWeb layer header comment (copied; backup `~/aw-backups/20261201-145653-mu-one-layer/sourceweb-site.php.before-comment`) and DirectoryWeb's 8 `acf-json` field groups, which were re-saved on staging at 09:28 to 09:29 UTC (SCF's own keys added, labels on top) while other work was editing the theme's field groups and `inc/core/` files there (the theme field groups, taxonomy files and `includes/press.php` are the owner's own edits, owner 1 Dec). Not overwritten; left as they are.
+
+### 6 Dec 2026: wugweb-kits theme 0.9.257 and 0.9.258 on test.wugweb.com, over SSH
+
+Owner's go in chat ("yes. use SSH"). Files copied from the test repo (`8ab333f`, then `d5c0993`-era CSS fixes and `0.9.258`): `assets/css/card-states.css`, `style.css`, `styles/cards/card-impact.json`, `styles/cards/card-impact-expanded.json`, `patterns/card-impact.php`, `patterns/card-impact-expanded.php`, `patterns/impact-page.php`, `inc/core/registry-numbers.json`, `docs/card-map.md`. Backup first: `~/postfix-20261203/theme-pre-0.9.257.tgz`; page 55 before the change: `~/postfix-20261203/impact-55.20261206-pre-variants.html`.
+
+Incident: the first copy sent an empty `style.css` (a zsh redirect earlier in the same command line had truncated the local file). The theme was without its header for a few minutes; restored from git, theme active, then every copied file was checked by md5 against `git show HEAD` (9 of 9 match). Home, Impact, Experience, About, Blog, Work and Contact return 200. Deploy commands now run inside `bash -c` with the file list written out, and a checksum check after.
+
+After: theme 0.9.258 active; Group styles "Card: Impact" and "Card: Impact, expanded" registered; patterns P-53 and P-54 under Patterns > Cards; page 55 uses them with 0 invalid blocks in the editor; no horizontal overflow at 375 px. A checksum dry run of the whole theme folder against the repo (acf-json excluded) shows 0 content differences. `inc/seo-engine.php` has uncommitted changes in the test checkout from another session; the server copy matches them; not touched.
+
+InsightWeb on test: `includes/functions/recommendation-log.php` and `admin/pages/recommendations.php` match Kits `e6d9914` (check window 14 days). Deployed earlier the same day by another session; checked here by md5.
