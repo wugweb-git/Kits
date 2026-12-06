@@ -259,3 +259,13 @@ Incident: the first copy sent an empty `style.css` (a zsh redirect earlier in th
 After: theme 0.9.258 active; Group styles "Card: Impact" and "Card: Impact, expanded" registered; patterns P-53 and P-54 under Patterns > Cards; page 55 uses them with 0 invalid blocks in the editor; no horizontal overflow at 375 px. A checksum dry run of the whole theme folder against the repo (acf-json excluded) shows 0 content differences. `inc/seo-engine.php` has uncommitted changes in the test checkout from another session; the server copy matches them; not touched.
 
 InsightWeb on test: `includes/functions/recommendation-log.php` and `admin/pages/recommendations.php` match Kits `e6d9914` (check window 14 days). Deployed earlier the same day by another session; checked here by md5.
+
+
+### 6 Dec 2026 (later): wugweb-kits theme 0.9.259 to 0.9.271 on test.wugweb.com, over SSH
+
+Owner's go in chat ("ok. live too", "keep pushing via ssh"). Each deploy: backup tarball first (`~/postfix-20261203/theme-pre-0.9.2xx.tgz`), files listed literally inside `bash -c`, md5 of every file checked against the repo, `style.css` 227 bytes, `wp cache flush` and `wp litespeed-purge all`.
+
+- 0.9.259 to 0.9.263: impact card states and slot figures; 404 rebuilt from the UAT 404 (`templates/404.html`, page-hero `notfound` with game, search, links); Rank Math 404 title (backup `rank-math-options-titles.20261206.json`).
+- 0.9.264: phone layouts so the thank-you, contact error and 404 messages end inside one 375 x 812 screen (`form-status/style.css`, `page-hero/style.css`).
+- 0.9.265 to 0.9.271: announcement bar (B-57) off the top and out of `parts/header.html`; single entries only; in place on desktop; below 1200px a bottom bar shown while the reader is in its section, on top of the sticky CTA bar. Tested with a private post (3248, now in the bin).
+- Content: pages 49 and 64 (duplicate 404 pages) moved to the bin; saved block 651 deleted permanently on the owner's word; copies `~/postfix-20261203/post-*.20261206-pre-delete.html`.
