@@ -3,7 +3,7 @@
 
 ## Note, 6 Dec 2026: "Let trackers wait" breaks the Meta pixel (to fix here, owner's call)
 
-- Flaw: with `RANKWEB_YIELD_TRACKERS` on, `rankweb-yield.js` (lines 128 to 129) wraps `fbq` so that Meta's own queue calls are lost; PageView and Lead do not reach Meta.
+- Flaw: with `RANKWEB_YIELD_TRACKERS` on, `rankweb-yield.js` (lines 128 to 129) wraps `fbq`, which conflicts with the Meta pixel on test.wugweb.com (found 6 Dec).
 - test.wugweb.com: setting kept off (owner, 6 Dec 2026; checked `RANKWEB_YIELD_TRACKERS: 0`). Backup of the settings: `~/aw-backups/test-rankweb_seo_settings.20261206-1259.json`.
 - Fix in Kits, then turn the setting on again on test and check Meta PageView and Lead with and without consent.
 
