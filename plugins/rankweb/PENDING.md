@@ -1,6 +1,12 @@
 # RankWeb: Pending & Roadmap
 
 
+## Note, 6 Dec 2026: FAQ box has no "keep the questions, print nothing" mode (found on test.wugweb.com)
+
+- Flaw: as soon as a page has rows in the FAQ box, RankWeb adds its own accordion after the content and its own FAQPage. A theme that already draws its own FAQ section gets two on the page. The only off switch is `rankweb_faq_show_here`, and turning it off also drops RankWeb's FAQPage (`rankweb_faq_visible_here()`), so the box becomes a record only.
+- Wanted: a per-site (and per-page) setting "Questions only: the theme shows the FAQ" that prints no accordion but still gives the rows to the schema (or to Rank Math's graph through `rank_math/json_ld`), with a check that each question appears in the page's HTML so schema text still matches visible text.
+- test.wugweb.com today: rows copied into the box on 9 pages (six services, FAQ, Subscription, Refund); the theme returns false on `rankweb_faq_show_here` and puts FAQPage into Rank Math's graph itself (`inc/seo-engine.php`).
+
 ## Note, 1 Dec 2026 (later): tenants
 
 - 2.7.0 now on musiclinkd.com and ikanhealth.in (from 2.6.0), as on staging and test.wugweb.com. All four match `kits-suite` file by file.
