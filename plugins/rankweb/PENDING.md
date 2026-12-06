@@ -1,6 +1,12 @@
 # RankWeb: Pending & Roadmap
 
 
+## Note, 6 Dec 2026: "Let trackers wait" breaks the Meta pixel (to fix here, owner's call)
+
+- Flaw: with `RANKWEB_YIELD_TRACKERS` on, `rankweb-yield.js` (lines 128 to 129) wraps `fbq` so that Meta's own queue calls are lost; PageView and Lead do not reach Meta.
+- test.wugweb.com: setting kept off (owner, 6 Dec 2026; checked `RANKWEB_YIELD_TRACKERS: 0`). Backup of the settings: `~/aw-backups/test-rankweb_seo_settings.20261206-1259.json`.
+- Fix in Kits, then turn the setting on again on test and check Meta PageView and Lead with and without consent.
+
 ## Note, 6 Dec 2026: FAQ box has no "keep the questions, print nothing" mode (found on test.wugweb.com)
 
 - Flaw: as soon as a page has rows in the FAQ box, RankWeb adds its own accordion after the content and its own FAQPage. A theme that already draws its own FAQ section gets two on the page. The only off switch is `rankweb_faq_show_here`, and turning it off also drops RankWeb's FAQPage (`rankweb_faq_visible_here()`), so the box becomes a record only.
