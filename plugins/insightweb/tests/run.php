@@ -1070,5 +1070,6 @@ require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: pattern
 require __DIR__ . '/observations-test.php'; // the observations pass: Rising, Conflicts, tracking, decisions, index, data quality, Quick wins
 require __DIR__ . '/rec-engine-test.php'; // the recommendation engine: worked example, missing data, places and order, freshness, ease, Opportunity Intelligence attach
 require __DIR__ . '/rec-daily-test.php'; // the daily job's pure parts: Opportunity Intelligence keys, needed sources, freshness, attempt status
+require __DIR__ . '/rec-view-test.php'; // the recommendation screens: places, one page one place, words, links, the item as drawn, reads only
 
 exit( $GLOBALS['iw_fail'] );

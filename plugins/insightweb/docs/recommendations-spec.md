@@ -156,8 +156,13 @@ as JSON), `link`, `flag`. Nothing in history is updated or deleted.
 ## Screens and reads
 
 - `insightweb_rec_log()` returns the earlier shape (id => entry) for done, checked, rejected and deferred issues.
-- Opening a screen reads only: it creates no issue, attempt or observation. The check on the Recommendations tab
-  writes a result only when a round's wait is over (see the note in the report).
+- Opening a screen reads only: it creates no issue, attempt, observation or check. The 14-day check runs with the daily
+  job only (the Recommendations tab no longer runs it on opening).
+- The tab draws three places from the store: fix first (tier one, then page quality and duplicates side by side), ranked
+  by priority, and investigate. One page appears in one place. The other views are the lifecycle states.
+- Before the first accepted run both screens say so and show the on-the-fly list as a preview, with no actions.
+- Writes from the tab go through one admin-post action (`insightweb_rec_act`), with a nonce and the capability check.
+- What is shown is worked out in `includes/functions/rec-view.php` (pure; `tests/rec-view-test.php`).
 
 ## Not in this spec
 

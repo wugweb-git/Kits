@@ -68,6 +68,7 @@ foreach ( array(
 	'includes/functions/rising.php',
 	'includes/functions/rec-sources.php',
 	'includes/functions/rec-patterns.php',
+	'includes/functions/rec-view.php', // what the recommendation screens show, worked out from the stored issues (pure; tests/rec-view-test.php)
 	'admin/menu.php',
 	'admin/header.php',
 	'admin/tab-nav.php',

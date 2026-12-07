@@ -9,17 +9,43 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Overview box: the top five open ones (done and rejected ones live on the Recommendations tab). Nothing when none is open. */
+/**
+ * Overview box: the top few open ones from the store, fix first before the ranked list, with a link to all of them.
+ * It reads only: nothing is written when the Overview opens. Before the first run it says so, and shows today's list
+ * worked out on the fly as a preview. Decisions and the other states are on the Recommendations tab.
+ */
 function insightweb_section_overview_recommendations(): void {
-	$all  = function_exists( 'insightweb_rec_open' ) ? insightweb_rec_open( 200 ) : insightweb_recommendations( 10 );
-	$list = array_slice( $all, 0, 5 );
-	if ( ! $list ) {
-		return;
+	$ready   = function_exists( 'insightweb_rec_ready' ) && insightweb_rec_ready();
+	$run     = $ready ? insightweb_rec_last_run() : array();
+	$preview = ! $run;
+	$tab     = isset( insightweb_si_extra_tabs()['recommendations'] );
+	if ( $preview ) {
+		$views = insightweb_rec_view_groups( insightweb_recommendations( 10 ) );
+		$open  = count( $views );
+		$list  = array_slice( $views, 0, 5 );
+		if ( ! $list ) {
+			return;
+		}
+		echo '<p class="description">' . esc_html__( 'No run is stored yet: the first one happens with the next daily job. This is a preview, worked out now and not saved.', 'insightweb' ) . '</p>';
+	} else {
+		$rows  = insightweb_rec_list( '', 'open' );
+		$open  = count( $rows );
+		$list  = insightweb_rec_view_top( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $rows ) ), 5 );
+		if ( ! $list ) {
+			return;
+		}
 	}
 	$ai = current_user_can( 'manage_options' ) && '' !== insightweb_ai_text_source();
 	echo '<ul class="insightweb-recs">';
 	foreach ( $list as $r ) {
-		echo '<li id="insightweb-rec-' . esc_attr( $r['id'] ) . '"><strong>' . esc_html( $r['title'] ) . '</strong><br>' . esc_html( $r['detail'] );
+		$meta = array_filter( array( 'fix_first' === $r['place'] ? __( 'Fix first', 'insightweb' ) : '', $r['impact_text'], 'ranked' === $r['place'] ? $r['confidence_text'] : '' ), 'strlen' );
+		echo '<li id="insightweb-rec-' . esc_attr( $r['id'] ) . '"><strong>' . esc_html( $r['title'] ) . '</strong>' . ( $meta ? ' <span class="insightweb-rec__meta">' . esc_html( implode( ' · ', $meta ) ) . '</span>' : '' ) . '<br>' . esc_html( $r['detail'] );
+		if ( $r['not_evaluated'] ) {
+			echo ' ' . insightweb_pill( 'warning', __( 'Not evaluated in the last run', 'insightweb' ), 'warning', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		if ( $r['stale'] ) {
+			echo ' ' . insightweb_pill( 'neutral', __( 'Stale: last run over 28 days ago', 'insightweb' ), 'minus', 'sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
 		$ex = $ai ? get_transient( insightweb_rec_explain_key( $r['id'] ) ) : false;
 		if ( is_array( $ex ) ) {
 			echo '<div class="insightweb-rec-ai"><em>' . esc_html( isset( $ex['error'] ) ? $ex['error'] : __( 'AI explanation', 'insightweb' ) ) . '</em>' . ( isset( $ex['text'] ) ? '<br>' . nl2br( esc_html( $ex['text'] ) ) : '' ) . '</div>';
@@ -32,9 +58,9 @@ function insightweb_section_overview_recommendations(): void {
 		echo '</li>';
 	}
 	echo '</ul>';
-	if ( isset( insightweb_si_extra_tabs()['recommendations'] ) ) {
+	if ( $tab ) {
 		/* translators: %d: number of open recommendations. */
-		echo '<p class="insightweb-actions">' . insightweb_btn( sprintf( __( 'View all (%d open)', 'insightweb' ), count( $all ) ), 'arrow-right', array( 'href' => insightweb_si_url( 'recommendations' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<p class="insightweb-actions">' . insightweb_btn( $preview ? __( 'View the preview', 'insightweb' ) : sprintf( __( 'View all (%d open)', 'insightweb' ), $open ), 'arrow-right', array( 'href' => insightweb_si_url( 'recommendations' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	if ( $ai ) {
 		echo '<p class="description">' . esc_html( insightweb_ai_sent_notice() ) . '</p>';
