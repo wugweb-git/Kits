@@ -269,3 +269,16 @@ Owner's go in chat ("ok. live too", "keep pushing via ssh"). Each deploy: backup
 - 0.9.264: phone layouts so the thank-you, contact error and 404 messages end inside one 375 x 812 screen (`form-status/style.css`, `page-hero/style.css`).
 - 0.9.265 to 0.9.271: announcement bar (B-57) off the top and out of `parts/header.html`; single entries only; in place on desktop; below 1200px a bottom bar shown while the reader is in its section, on top of the sticky CTA bar. Tested with a private post (3248, now in the bin).
 - Content: pages 49 and 64 (duplicate 404 pages) moved to the bin; saved block 651 deleted permanently on the owner's word; copies `~/postfix-20261203/post-*.20261206-pre-delete.html`.
+
+### 7 Dec 2026: InsightWeb recommendation records (schema 7) on test.wugweb.com and staging.animalwrites.in, over SSH
+
+Owner's go in chat ("once all green use SSH to update the plugin in test.wugweb.com and staging.animalwrites.in"). Built with `tools/build/build-dist.py --target insightweb --track commercial` at `a479da9` (main and kits-suite, CI green on all three runs), unpacked locally and copied with `rsync -a --delete` into `wp-content/plugins/insightweb`. A checksum dry run after each copy shows 0 differences. Plugin header stays 1.6.0. animalwrites.in (production) not touched.
+
+The first copy to test.wugweb.com (`ee529cb`, backup `~/aw-backups/20261207-180157-testwugweb-insightweb.tgz` and `-insightweb_rec_log.json`) recorded schema 6 without creating `wp_insightweb_rec_history`: its column `explain` is a MySQL reserved word, and dbDelta does not report the refusal. The 14 issues were copied without history and 23 database errors went to `error_log` (1,437 to 20,816 bytes). Fixed in `a479da9` (column `explanation`, schema 7, the installer records the version only when every table exists, the migration fills missing history once).
+
+| Site | Backup before | Schema | Tables | Records after `wp insightweb rec-run` | Checks |
+| --- | --- | --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261207-182030-testwugweb-insightweb.tgz`, `-insightweb_rec_log.json` | 6 to 7 | all five rec tables | 206 issues, 1 attempt, 193 observations, 23 history rows (the 14 copied issues' history filled; a second migration run adds nothing) | Recommendations tab renders as admin: Open 192, Rejected 5, Done 9, no PHP error text; `error_log` did not grow; home 200 |
+| staging.animalwrites.in | `~/aw-backups/20261207-182206-staging-insightweb.tgz`, `-insightweb_rec_log.json` (empty log) | 4 to 7 | all five rec tables | 200 issues, 1 attempt, 200 observations | Recommendations tab renders as admin: Open 200, no PHP error text; `error_log` did not grow; home 302 to the login page as before |
+
+Both first attempts are stored as failed, as the rules require while a needed source is not ok and fresh: on test.wugweb.com Bing crawl and Bing keywords failed, Clarity not connected and Rising stale; on staging URL Inspection, Clarity and Rising failed and Search Console and PageSpeed stale.
