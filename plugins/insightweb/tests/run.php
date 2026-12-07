@@ -815,7 +815,7 @@ $cqr = insightweb_country_query_store_rows(
 );
 iw_check( 2 === count( $cqr ) && array( 8, 'gbr', 'cq', 1, 120, 6.0 ) === $cqr[0] && array( 7, 'deu', 'cq', 4, 90, 3.0 ) === $cqr[1], 'country searches: rows under metric cq with the keyword id and the code; searches with no record and bad codes dropped' );
 iw_check( array() === insightweb_country_page_store_rows( array(), $to_path ) && array() === insightweb_country_query_store_rows( array(), fn() => 1 ), 'country detail: no rows, nothing stored' );
-iw_check( false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/db/schema.php' ), "const INSIGHTWEB_SI_DB_VERSION = '4'" ), 'schema version is 4 (country detail)' );
+iw_check( 1 === preg_match( "/const INSIGHTWEB_SI_DB_VERSION = '(\d+)'/", (string) file_get_contents( dirname( __DIR__ ) . '/includes/db/schema.php' ), $iw_dbv ) && (int) $iw_dbv[1] >= 4, 'schema version is at least 4 (country detail; later versions add tables)' );
 
 // The country payload: a fake database answering the three reads.
 $GLOBALS['iw_sql'] = array();
@@ -1064,5 +1064,8 @@ iw_check( ! in_array( 32, array_keys( insightweb_kw_role_slugs() ), true ) && 0 
 iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insightweb_kw_roles_check( 1, INSIGHTWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles check: other roles still work, Include with Exclude refused' );
 
 require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detection, preview
+require __DIR__ . '/rec-store-test.php'; // the recommendation records: states, attempts, material change, the earlier log both ways
+require __DIR__ . '/rec-sources-test.php'; // the recommendation sources: feeds, source states, the window
+require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
 
 exit( $GLOBALS['iw_fail'] );

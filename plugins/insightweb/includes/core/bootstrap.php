@@ -64,6 +64,8 @@ foreach ( array(
 	'includes/functions/dry-run.php',
 	'admin/tables/admin-table.php',
 	'includes/functions/rising.php',
+	'includes/functions/rec-sources.php',
+	'includes/functions/rec-patterns.php',
 	'admin/menu.php',
 	'admin/header.php',
 	'admin/tab-nav.php',
