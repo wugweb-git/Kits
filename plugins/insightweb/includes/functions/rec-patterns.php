@@ -804,8 +804,8 @@ function insightweb_rec_oi_evaluate( array $item, array $ctx = array() ): array 
 
 	if ( 'duplicate' === $type ) {
 		// Structural: the decision follows the address relation alone. Patterns add context only (see the return below).
-		// The builder has no redirect source yet, so the key is absent and the duplicate stays unconfirmed.
-		$confirmed   = true === ( $ctx['redirect'] ?? false );
+		// The item's own 'confirmed' (set by the engine from the redirect or canonical evidence) decides. $ctx['redirect'] is a fallback.
+		$confirmed   = true === ( $item['confirmed'] ?? null ) || true === ( $ctx['redirect'] ?? false );
 		$decision    = $confirmed ? 'act' : 'investigate';
 		$evidence    = $confirmed ? 'supported' : 'inconclusive';
 		$hold_reason = $confirmed ? '' : __( 'Neither a shared canonical address nor a redirect is recorded for these addresses.', 'insightweb' );
