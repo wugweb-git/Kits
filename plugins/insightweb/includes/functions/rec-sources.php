@@ -19,7 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- read-only feeds from the plugin's own tables; table names via insightweb_si_table().
 
-const INSIGHTWEB_REC_WINDOW_DAYS  = 28; // The 28-day window every feed uses: the 28 days ending yesterday (as insightweb_si_page_metrics()).
+// The 28-day window every feed uses: the 28 days ending yesterday (as insightweb_si_page_metrics()). recommendation-log.php
+// defines the same constant and loads first; define it here only when nothing has, so this file also works alone.
+if ( ! defined( 'INSIGHTWEB_REC_WINDOW_DAYS' ) ) {
+	define( 'INSIGHTWEB_REC_WINDOW_DAYS', 28 );
+}
 const INSIGHTWEB_REC_CLARITY_DAYS = 3;  // A page flagged on this many days in the window is a page-quality item.
 const INSIGHTWEB_REC_VOLUME_STALE = 35; // A Bing volume week older than this (days before today) is no volume now.
 const INSIGHTWEB_REC_CRAWL_STALE  = 8;  // The inside crawler check is weekly; a run older than this is late.
