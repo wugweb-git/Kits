@@ -16,11 +16,11 @@
         }
       }
     },
-    "rulings": 17,
+    "rulings": 18,
     "rules": {
       "confirmed": 18,
       "observed": 0,
-      "candidates": 11
+      "candidates": 6
     },
     "words": {
       "bannedConfirmed": 16,

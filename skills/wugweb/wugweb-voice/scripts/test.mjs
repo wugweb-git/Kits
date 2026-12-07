@@ -113,7 +113,7 @@ t('the counts add up', off.counts.errors + off.counts.warnings === off.flags.len
   t('every rule after V-06 names the ruling that confirmed it', confirmed.slice(6).every((r) => /R-01[34]/.test(r)));
   const open = (voice.split('## Candidates')[1].split('## Settled candidates')[0].match(/^\| C-\d+ /gm) || []).length;
   const settled = (voice.split('## Settled candidates')[1].split(/^## /m)[0].match(/^\| C-\d+ /gm) || []).length;
-  t('27 candidates: 11 open, 16 settled', open === 11 && settled === 16, `${open} open, ${settled} settled`);
+  t('27 candidates: 6 open, 21 settled', open === 6 && settled === 21, `${open} open, ${settled} settled`);
   const lists = read('references/words.md');
   t('sixteen confirmed filler words, two candidates', lists.split('```banned-confirmed\n')[1].split('```')[0].trim().split('\n').length === 16 && lists.split('```banned-candidate\n')[1].split('```')[0].trim().split('\n').length === 2);
 }

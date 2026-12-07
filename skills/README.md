@@ -38,7 +38,7 @@ The full guide, with what is confirmed for each agent and the eval results, is `
 
 ## Where this copy comes from
 
-This folder is a copy of the skill system as it stood at commit `6f566980` (2026-12-07) of https://github.com/wugweb-git/wugweb_site, where the skills are edited for now. It is written by `node scripts/skills.mjs mirror` in that repository. Do not edit a skill here: the next copy replaces these folders whole.
+This folder is a copy of the skill system as it stood at commit `256270bd` (2026-12-07) of https://github.com/wugweb-git/wugweb_site, where the skills are edited for now. It is written by `node scripts/skills.mjs mirror` in that repository. Do not edit a skill here: the next copy replaces these folders whole.
 
 Inside the skills and in `docs/skills/`, paths are written for that repository. Read `.claude/skills/<name>/` as `skills/wugweb/<name>/` here, and `dist-skills/` as `skills/packages/`. The command `node scripts/skills.mjs` exists only there.
 
