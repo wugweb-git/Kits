@@ -120,5 +120,18 @@ $pc = insightweb_custom_auth_parts( array( 'type' => 'key', 'header' => '', 'que
 chk( array( 'Authorization' => 'Bearer k2' ) === $pc[1], 'with neither, the key is a Bearer token' );
 chk( array( 'https://a.test/' => 'x' ) !== array_flip( array( 'https://a.test/' ) ) && array() === insightweb_custom_auth_parts( array( 'type' => 'url' ), 'v', 'https://a.test/' )[1], 'an address (url) type sends no key header' );
 
+// The owner's existing conversion body: start and end under date_range, fixed dates. Warned, never rewritten.
+$owner = insightweb_reader_warnings( array(
+	'url'  => 'https://api.ads.openai.com/v1/conversions/insights',
+	'body' => '{"aggregation_level":"campaign","time_ranges":["{\"type\":\"date_range\",\"start\":\"2026-11-04\",\"end\":\"2026-12-04\"}"]}',
+) );
+$joined = implode( ' | ', $owner );
+chk( false !== strpos( $joined, 'since and until' ), 'a date_range with start and end is warned: since and until' );
+chk( false !== strpos( $joined, 'fixed dates' ) && false !== strpos( $joined, '{start} and {end}' ), 'fixed dates are warned, and {start} and {end} are offered' );
+chk( false !== strpos( $joined, 'JSON inside a string' ), 'the JSON-in-string warning still applies' );
+$pw = insightweb_reader_warnings( array( 'url' => $p['openai-conversion-insights']['url'], 'body' => $p['openai-conversion-insights']['body'] ) );
+chk( false === strpos( implode( ' | ', $pw ), 'since and until' ) && false === strpos( implode( ' | ', $pw ), 'fixed dates' ), 'the documented OpenAI preset raises no range or date warning' );
+chk( false !== strpos( $p['pinterest-ads']['help'], 'Unverified' ) && false !== strpos( $p['pinterest-ads']['help'], 'Fetch sample' ), 'Pinterest help says unverified and to Fetch sample first' );
+
 echo $fail ? "FAILED\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

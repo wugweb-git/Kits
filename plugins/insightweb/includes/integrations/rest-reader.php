@@ -336,18 +336,32 @@ function insightweb_reader_warnings( array $setup ): array {
 	if ( 'bzr.openai.com' === $host || preg_match( '#/events?(/|$)#', $path ) ) {
 		$out[] = __( 'This address looks like the one that sends events. This screen reads data: check that the address lists results.', 'insightweb' );
 	}
-	$json = json_decode( (string) ( $setup['body'] ?? '' ), true );
+	$body = (string) ( $setup['body'] ?? '' );
+	$json = json_decode( $body, true );
+	$json_warned  = false;
+	$range_warned = false;
 	if ( is_array( $json ) ) {
 		foreach ( $json as $key => $value ) {
 			foreach ( is_array( $value ) ? $value : array( $value ) as $item ) {
 				$decoded = is_string( $item ) ? json_decode( $item, true ) : null;
-				if ( is_array( $decoded ) ) {
+				if ( ! is_array( $decoded ) ) {
+					continue;
+				}
+				if ( ! $json_warned ) {
 					/* translators: %s: the body's field name. */
-					$out[] = sprintf( __( 'The value of %s holds JSON inside a string. Some services want that (OpenAI\'s conversion insights do); most want an object. Check it against the service\'s documentation.', 'insightweb' ), (string) $key );
-					break 2;
+					$out[]       = sprintf( __( 'The value of %s holds JSON inside a string. Some services want that (OpenAI\'s conversion insights do); most want an object. Check it against the service\'s documentation.', 'insightweb' ), (string) $key );
+					$json_warned = true;
+				}
+				if ( ! $range_warned && 'date_range' === ( $decoded['type'] ?? '' ) && ! isset( $decoded['since'] ) && ( isset( $decoded['start'] ) || isset( $decoded['end'] ) ) ) {
+					/* translators: %s: the body's field name. */
+					$out[]        = sprintf( __( 'The value of %s has a date_range with start and end. A date_range takes since and until (YYYY-MM-DD). Check the service\'s documentation.', 'insightweb' ), (string) $key );
+					$range_warned = true;
 				}
 			}
 		}
+	}
+	if ( preg_match( '/\b\d{4}-\d{2}-\d{2}\b/', $url . ' ' . $body ) ) {
+		$out[] = __( 'The address or body holds fixed dates (YYYY-MM-DD). They go stale: use {start} and {end} (the last 28 days) instead.', 'insightweb' );
 	}
 	return $out;
 }
@@ -450,8 +464,8 @@ function insightweb_reader_presets(): array {
 			'param'     => 'access_token',
 		),
 		'pinterest-ads'  => array(
-			'label'     => __( 'Pinterest API v5: ad account analytics (check path and columns)', 'insightweb' ),
-			'help'      => __( 'The key goes in the Authorization header as Bearer, as Pinterest documents. The path and the column names are not yet checked against Pinterest\'s analytics reference: check them there before you tick Read every day.', 'insightweb' ),
+			'label'     => __( 'Pinterest API v5: ad account analytics (unverified path and columns)', 'insightweb' ),
+			'help'      => __( 'Unverified: the path and the column names are not checked against Pinterest\'s analytics reference yet. The key goes in the Authorization header as Bearer, as Pinterest documents. Use Fetch sample first, and check the path and columns, before you tick Read every day.', 'insightweb' ),
 			'url'       => 'https://api.pinterest.com/v5/ad_account/analytics?ad_account_id={account}&start_date={start}&end_date={end}&columns={columns}&granularity=DAY',
 			'method'    => 'GET',
 			'body'      => '',

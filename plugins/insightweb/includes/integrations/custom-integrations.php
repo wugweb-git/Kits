@@ -541,6 +541,9 @@ function insightweb_custom_form_html(): string {
 			$out .= '<option value="' . esc_attr( (string) $pid ) . '">' . esc_html( (string) $p['label'] ) . '</option>';
 		}
 		$out .= '</select></label>';
+		foreach ( insightweb_reader_presets() as $p ) { // what each service needs before it reads (Pinterest's path is unverified: say so)
+			$out .= '<p class="description">' . esc_html( (string) $p['label'] ) . '. ' . esc_html( (string) $p['help'] ) . '</p>';
+		}
 	}
 	$out .= '<label>' . esc_html__( 'Key, token or address', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
 	// Adding is only the fields (owner, 1 Dec 2026): Check, and the address it calls, belong to the row once it is added.
