@@ -283,6 +283,27 @@ $dup_na = rp_ctx( array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0 ), array( 
 $r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => '/dup-b/' ) ), $dup_na );
 rp_check( 'investigate' === $r['decision'] && false !== strpos( $r['hold_reason'], 'canonical' ), 'duplicate with demand not available: still decided by structure (investigate), not monitor' );
 rp_check( 'investigate' === $r['decision'] && false === strpos( $r['recommended_action'], 'demand' ), 'duplicate unconfirmed with demand missing: the action does not mention demand' );
+// An engine-shaped duplicate item (as recommendations.php builds it): 'confirmed' comes from the group's redirect evidence.
+$engine_dup = array(
+	'id'           => 'abc123def456',
+	'type'         => 'duplicate',
+	'cohort'       => 'REC-C3',
+	'target'       => '/dup-c/',
+	'title'        => 'Several addresses for /dup-c/',
+	'detail'       => 'Detail',
+	'rule_id'      => 'duplicate',
+	'rule_version' => '1',
+	'confirmed'    => true,
+	'place'        => 'ranked',
+	'na'           => array(),
+	'sources'      => array( 'search_console' ),
+);
+$du_plain = rp_ctx( array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0 ), array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0 ) );
+$r        = insightweb_rec_oi_evaluate( $engine_dup, $du_plain );
+rp_check( 'act' === $r['decision'] && '' === $r['hold_reason'], 'engine item with confirmed true (a redirect between addresses): act, with no hold, and no ctx redirect needed' );
+$engine_dup['confirmed'] = false;
+$r = insightweb_rec_oi_evaluate( $engine_dup, $du_plain );
+rp_check( 'investigate' === $r['decision'] && false !== strpos( $r['hold_reason'], 'canonical' ), 'engine item with confirmed false: investigate with the canonical and redirect hold reason' );
 
 /* ---------- Pattern 7: visibility up, outcome flat (off without organic key events) ---------- */
 $oc = rp_ctx( array( 'impr' => 1300, 'clicks' => 60, 'pos' => 6.0, 'sessions' => 500 ), array( 'impr' => 1000, 'clicks' => 50, 'pos' => 6.0, 'sessions' => 400 ) );
