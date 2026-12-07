@@ -1,0 +1,207 @@
+{
+  "generated": "2026-12-07",
+  "skill": {
+    "version": "0.3.1",
+    "samples": {
+      "total": 7,
+      "words": 8934,
+      "byMode": {
+        "card": {
+          "total": 6,
+          "counted": 0
+        },
+        "formal": {
+          "total": 1,
+          "counted": 0
+        }
+      }
+    },
+    "rulings": 10,
+    "rules": {
+      "confirmed": 6,
+      "observed": 0,
+      "candidates": 15
+    },
+    "words": {
+      "bannedConfirmed": 0,
+      "bannedCandidate": 13
+    },
+    "modes": [
+      {
+        "key": "case-study",
+        "name": "Case study page",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "card",
+        "name": "Card and tile",
+        "samples": 6,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "deck",
+        "name": "Deck slide",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "linkedin-post",
+        "name": "LinkedIn post",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "carousel",
+        "name": "Carousel",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "captions",
+        "name": "Behance and Dribbble captions",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "interface",
+        "name": "Interface wording (buttons, labels, errors, hidden labels and headings)",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "chat",
+        "name": "Quick chat and reply",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "email",
+        "name": "Email",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "formal",
+        "name": "Formal document",
+        "samples": 1,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "spoken",
+        "name": "Spoken answer",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "translated",
+        "name": "Translated copy",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      }
+    ],
+    "modesCalibrated": 0,
+    "evals": {
+      "date": "2026-11-19",
+      "version": "0.3.1",
+      "expectations": 30,
+      "passed": 28,
+      "failed": 0,
+      "not_gradable": 2,
+      "cases_passed_in_full": 8,
+      "cases": 9,
+      "notRun": 5
+    },
+    "lessons": {
+      "entries": 0,
+      "open": 0
+    }
+  },
+  "persona": {
+    "capturedAt": "2026-12-07",
+    "confidence": 0.98,
+    "voiceWords": [
+      "direct",
+      "architectural",
+      "philosophical",
+      "concise",
+      "modular",
+      "declarative"
+    ],
+    "writing": {
+      "sentences": 96,
+      "paragraphs": 97,
+      "avgSentenceWords": 7.2,
+      "punctuationDensity": 0.025,
+      "usesBullets": true
+    },
+    "communication": {
+      "directness": 0.66,
+      "formality": 0,
+      "passiveLikelihood": 0,
+      "urgency": 0.07
+    },
+    "traits": {
+      "verbosity": {
+        "value": 0.28,
+        "confidence": 0.52,
+        "evidence": 5
+      },
+      "directness": {
+        "value": 0.62,
+        "confidence": 0.52,
+        "evidence": 5
+      },
+      "urgency_bias": {
+        "value": 0.52,
+        "confidence": 0.52,
+        "evidence": 5
+      },
+      "abstraction_preference": {
+        "value": 0.7,
+        "confidence": 0.52,
+        "evidence": 5
+      }
+    },
+    "accepted": {
+      "rate": 0.83,
+      "confidence": 0.55,
+      "responses": 24
+    },
+    "rebuilds": [
+      {
+        "date": "2026-11-19",
+        "confidenceDelta": 0.039
+      },
+      {
+        "date": "2026-11-19",
+        "confidenceDelta": 0.039
+      },
+      {
+        "date": "2026-11-18",
+        "confidenceDelta": 0.027
+      },
+      {
+        "date": "2026-07-06",
+        "confidenceDelta": 0.027
+      },
+      {
+        "date": "2026-07-05",
+        "confidenceDelta": 0.04
+      }
+    ]
+  },
+  "ingestions": 1
+}

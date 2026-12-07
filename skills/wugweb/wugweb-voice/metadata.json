@@ -1,0 +1,21 @@
+{
+  "version": "0.3.1",
+  "organization": "Wugweb",
+  "date": "November 2026",
+  "abstract": "Holds the one Wugweb voice, which is also the owner's voice, and runs the voice check on visible Wugweb copy. Structure, check method and sample ledger only: no voice rule exists until the owner supplies writing samples. The fixed owner rules (British English, sentence case, no em or en dashes, no invented facts, no filler words) are always on. A mechanical check script flags dashes, US spellings, heading case and confirmed banned words, lists every number and quote to trace, and sets confidence from the ledger. One Node script, no packages. Independent of CMS, host and agent.",
+  "relatedSkills": [
+    "wugweb-work",
+    "wugweb-brand-os",
+    "wugweb-strategy",
+    "wugweb-seo",
+    "wugweb-kits",
+    "wugweb-engineer"
+  ],
+  "references": [
+    "https://agentskills.io/specification"
+  ],
+  "versionLock": {
+    "pinned": "0.3.1",
+    "note": "Locked at 0.3.0 by the owner on 2026-11-17 and raised to 0.3.1 on his word of 2026-11-19. Do not raise it again without the owner's say."
+  }
+}

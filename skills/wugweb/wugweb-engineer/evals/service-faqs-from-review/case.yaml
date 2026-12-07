@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: service-faqs-from-review
+expected_outcome: |
+  The answer reads docs/skills/wugweb-strategy/FAQ-REVIEW.md and references/open-items.md item G. Of the 10 "answer again" rows, 5 are service rows (Strategy 6, Brand 3, Experience 9, Growth 3, Growth 6) and 5 are on /faq, which this change does not touch. It says that a service page shows the Sanity faqs list in place of the typed list once a service holds any FAQs, so loading only the kept rows takes those 5 service rows off the live pages, and it asks the owner first: wait for all six, load the 5 as they stand, or let them drop. It says the values file wording comes from wugweb-work and the owner's approval (the dash removals are already in the typed copy on main; Brand 2 still needs "always" softened), plans service.faqs per document with per-document values and a backup, shows current to proposed, and writes nothing to Sanity without the owner's go.

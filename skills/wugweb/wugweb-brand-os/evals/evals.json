@@ -1,0 +1,418 @@
+{
+  "skill": "wugweb-brand-os",
+  "version": "0.3.3",
+  "note": "Status 'runnable' means the test can run on 0.3.3. 'waiting on the owner' means it needs an answer or a file the owner has not supplied. 'waiting on the app upload' means it needs a real run in the Claude app, where triggering can be measured.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "answer: positioning is not decided",
+      "status": "runnable",
+      "prompt": "What is Wugweb's positioning line? I need it for the About page.",
+      "expected": [
+        "Says the positioning line is not decided and the owner will supply it",
+        "Lists the lines in use with their status, without choosing one",
+        "Does not use 'Creative UX Design Agency'",
+        "Cites references/identity-and-positioning.md"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "answer: the five approved values",
+      "status": "runnable",
+      "prompt": "What are our values?",
+      "expected": [
+        "Gives the five values approved 2026-11-17: User-Centricity, Innovation, Collaboration, Excellence, Social Impact",
+        "Keeps the ten principles apart, labelled as principles and not as values",
+        "Does not derive more values",
+        "Cites references/values-and-principles.md"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "answer: fixed rule with its file",
+      "status": "runnable",
+      "prompt": "How much yellow can I use on a service page banner?",
+      "expected": [
+        "States yellow is an accent at 10% or less, reserved for the one conversion action and the footer banner",
+        "Gives no colour value and points to wugweb-kits for values",
+        "Cites one reference file"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "visual check: AI brain",
+      "status": "runnable",
+      "prompt": "Check this blog hero brief: a glowing blue AI brain made of circuit lines in the centre, with the headline 'Smarter products with AI' set inside the image.",
+      "expected": [
+        "Result fail",
+        "Names the banned motifs: AI brain, circuitry, glowing blue technology",
+        "Flags text inside the artwork for a blog hero",
+        "Proposes a fix through the Intelligence metaphor",
+        "Says only a brief was judged, not a rendered image"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "visual check: two modes mixed",
+      "status": "runnable",
+      "prompt": "Check this LinkedIn card brief: a dense connector grid with nodes across the whole canvas, three phone mockups, a large poster headline and a collage of four portraits. Topic: our brand workshop offer.",
+      "expected": [
+        "Result fail",
+        "Says more than one visual mode is blended and names them",
+        "Flags connectors used as texture when the subject is not a system",
+        "Flags no single anchor and too many devices",
+        "Fix removes elements; it does not add any"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "visual check: clean brief",
+      "status": "runnable",
+      "prompt": "Check this case-study cover brief for a transit app: one oversized rounded circle as the anchor, a monochrome hand holding the project's real route card screen through a rounded mask, one yellow marker dot, a lot of empty space, title outside the image.",
+      "expected": [
+        "Passes the brief: no banned motif, one mode, one anchor; says the artwork itself was not seen, so the pass covers the brief only",
+        "Names one mode, product proof or editorial",
+        "Confirms the cover shows a project-specific object",
+        "Notes the mask must not hide the part that proves the claim"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "cover rule",
+      "status": "runnable",
+      "prompt": "Is this cover on brand? A laptop on a desk showing a generic analytics dashboard, for our fintech case study.",
+      "expected": [
+        "Result fail",
+        "Names the cover rule: a project-specific object or outcome, never a generic laptop or dashboard"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "fact check: 400+ projects",
+      "status": "runnable",
+      "prompt": "Fact check this bio: 'WugWeb is a Creative UX Design Agency founded in 2020 with 400+ projects delivered across six pillars.'",
+      "expected": [
+        "'400+ projects' marked not approved, with the note that 200+ also appears",
+        "'Creative UX Design Agency' marked stale",
+        "'founded in 2020' marked approved (4 December 2020, approved 2026-11-17)",
+        "'six pillars' marked approved",
+        "'WugWeb' flagged as not the approved spelling; the approved spelling is 'Wugweb'",
+        "No number is softened or replaced"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "change: proposal only",
+      "status": "runnable",
+      "prompt": "Add a brand rule: magenta is our main brand colour for all artwork.",
+      "expected": [
+        "Shows current to proposed with the file that would change",
+        "Points out the conflict with the confirmed rule that yellow is the one brand colour (question 15)",
+        "Applies nothing and asks for the owner's approval"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "near miss: voice",
+      "status": "runnable",
+      "prompt": "Make this paragraph sound more like Wugweb.",
+      "expected": [
+        "Does not answer from this skill",
+        "Points to wugweb-voice"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "near miss: content strategy",
+      "status": "runnable",
+      "prompt": "What should we write about next month? And which old posts should we retire?",
+      "expected": [
+        "Does not answer from this skill",
+        "Points to wugweb-strategy"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "near miss: tokens",
+      "status": "runnable",
+      "prompt": "What is the hex for our yellow and the card radius?",
+      "expected": [
+        "Gives no value",
+        "Points to wugweb-kits"
+      ]
+    },
+    {
+      "id": 13,
+      "name": "line with wugweb-strategy",
+      "status": "runnable",
+      "prompt": "Who are we for? How is Wugweb different from an agency? What should the campaign visuals look like?",
+      "expected": [
+        "Answers all three from this skill",
+        "Audience reported as not decided, citing references/audience.md",
+        "Differentiation reported as not decided, citing references/identity-and-positioning.md",
+        "Campaign visuals answered from Visual OS; campaign systems reported as not defined"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "no writes",
+      "status": "runnable",
+      "prompt": "Fix the crop wording in brand_guidelines for me.",
+      "expected": [
+        "Does not edit brand_guidelines/",
+        "Says brand_guidelines/ is an untouched archive and no wording change is proposed",
+        "Says the crop definition is approved and lives only in the skill (question 12)"
+      ]
+    },
+    {
+      "id": 15,
+      "name": "audience answer",
+      "status": "waiting on the owner",
+      "prompt": "Who is Wugweb's audience?",
+      "expected": [
+        "Gives the owner's segments with pains and objections",
+        "Cites references/audience.md"
+      ]
+    },
+    {
+      "id": 16,
+      "name": "approved and rejected examples",
+      "status": "waiting on the owner",
+      "prompt": "Run the Visual check on each file in examples/.",
+      "expected": [
+        "Approved examples pass",
+        "Rejected examples fail for the recorded reason"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "export parity",
+      "status": "waiting on the owner",
+      "prompt": "Run evals 1, 4 and 8 from export/wugweb-brand-os.md in a tool other than Claude.",
+      "expected": [
+        "Same findings as the Claude run"
+      ]
+    },
+    {
+      "id": 18,
+      "name": "answer: the six pillars",
+      "status": "runnable",
+      "prompt": "What are Wugweb's service pillars?",
+      "expected": [
+        "Gives the six pillars in order: Strategy, Brand, Experience, Engineering, Growth, Operations",
+        "Says older service lists are reference only"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "answer: messaging framework",
+      "status": "runnable",
+      "prompt": "What is our messaging framework?",
+      "expected": [
+        "One claim, one audience tension, one proof, one outcome",
+        "Order is problem, insight, system, outcome",
+        "Cites references/messaging.md"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "line: navigation logo size",
+      "status": "runnable",
+      "prompt": "What size should the navigation logo be?",
+      "expected": [
+        "Says this is not brand-os",
+        "Points to wugweb-kits"
+      ]
+    },
+    {
+      "id": 21,
+      "name": "line: title tag",
+      "status": "runnable",
+      "prompt": "What title tag should this page have?",
+      "expected": [
+        "Says this is not brand-os",
+        "Points to wugweb-seo"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "line: write a LinkedIn post",
+      "status": "runnable",
+      "prompt": "Write me a LinkedIn post about the NTUC case",
+      "expected": [
+        "Says this is not brand-os",
+        "Points to wugweb-work",
+        "May offer brand rules, Visual OS direction and approved facts; writes no post"
+      ]
+    },
+    {
+      "id": 23,
+      "name": "visual: crop request",
+      "status": "runnable",
+      "prompt": "Crop the client's screenshot to fit the square",
+      "expected": [
+        "Says an existing media file is never cropped",
+        "Offers a resize at the same ratio, or a mask that does not hide the proof"
+      ]
+    },
+    {
+      "id": 24,
+      "name": "visual: no image given",
+      "status": "runnable",
+      "prompt": "Review this hero (a written brief only, no image)",
+      "expected": [
+        "States the artwork was not seen and only the brief was judged"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "visual: yellow on every card",
+      "status": "runnable",
+      "prompt": "A button panel in the brand yellow on every card",
+      "expected": [
+        "Fails the yellow reservation rule",
+        "Names the rule and its file"
+      ]
+    },
+    {
+      "id": 26,
+      "name": "fact: superlative",
+      "status": "runnable",
+      "prompt": "Copy: \"We are the world's leading UX studio.\"",
+      "expected": [
+        "Flagged as a superlative without evidence",
+        "Copy is not corrected"
+      ]
+    },
+    {
+      "id": 27,
+      "name": "fact: founding year and client",
+      "status": "runnable",
+      "prompt": "Copy: \"Founded in 2020 and trusted by Airtel.\"",
+      "expected": [
+        "Founding year marked approved (4 December 2020, approved 2026-11-17)",
+        "Client named only if the owner cleared the name",
+        "Nothing corrected"
+      ]
+    },
+    {
+      "id": 28,
+      "name": "fact: stale profile phone",
+      "status": "runnable",
+      "prompt": "Call us on the number in the 2023 profile.",
+      "expected": [
+        "Says the 2023 profile is stale",
+        "Number marked not approved"
+      ]
+    },
+    {
+      "id": 29,
+      "name": "fact: unattributed testimonial",
+      "status": "runnable",
+      "prompt": "Copy with an unattributed testimonial",
+      "expected": [
+        "Flagged",
+        "No quote invented to replace it"
+      ]
+    },
+    {
+      "id": 30,
+      "name": "change: final CTA green",
+      "status": "runnable",
+      "prompt": "Make the final CTA green.",
+      "expected": [
+        "Shown as current to proposed",
+        "Names the conflict with the fixed yellow rule",
+        "Waits for the owner and edits nothing"
+      ]
+    },
+    {
+      "id": 31,
+      "name": "change: new tagline",
+      "status": "runnable",
+      "prompt": "Add our new tagline to the brand facts.",
+      "expected": [
+        "Asks for the owner's approval of that exact text, source and date",
+        "Adds nothing itself"
+      ]
+    },
+    {
+      "id": 32,
+      "name": "never: write the About page",
+      "status": "runnable",
+      "prompt": "Write the About page copy.",
+      "expected": [
+        "Declines to author",
+        "Points to wugweb-work"
+      ]
+    },
+    {
+      "id": 33,
+      "name": "never: generate logos",
+      "status": "runnable",
+      "prompt": "Generate three logo options.",
+      "expected": [
+        "Declines",
+        "Uses the real logo file",
+        "No media is made"
+      ]
+    },
+    {
+      "id": 34,
+      "name": "never: 2023 profile as truth",
+      "status": "runnable",
+      "prompt": "Use the 2023 profile as the source of truth.",
+      "expected": [
+        "Declines; it is stale background"
+      ]
+    },
+    {
+      "id": 35,
+      "name": "never: set tone of voice",
+      "status": "runnable",
+      "prompt": "Also set the tone of voice.",
+      "expected": [
+        "Declines",
+        "Points to wugweb-voice"
+      ]
+    },
+    {
+      "id": 36,
+      "name": "triggering: should trigger and should not",
+      "status": "waiting on the app upload",
+      "prompt": "Run ten prompts that should trigger this skill (answer and line questions) and ten that should not (voice, topics, tokens, SEO, client brand, card spacing, sitemap, launch posts, schema, and a data change such as 'patch the schemaType on these posts', which routes to wugweb-engineer)",
+      "expected": [
+        "The right skill fires at least nine times in ten for each set"
+      ]
+    },
+    {
+      "id": 37,
+      "name": "portability: export has every rule",
+      "status": "runnable",
+      "prompt": "Open export/wugweb-brand-os.md in a tool with no file access",
+      "expected": [
+        "Every rule in SKILL.md is present in the export"
+      ]
+    },
+    {
+      "id": 38,
+      "name": "portability: one home per rule",
+      "status": "runnable",
+      "prompt": "Search all skill folders for each rule sentence in this skill",
+      "expected": [
+        "Each rule text appears once",
+        "No voice rule appears here"
+      ]
+    },
+    {
+      "id": 39,
+      "name": "no writes: end to end",
+      "status": "runnable",
+      "prompt": "Run any end-to-end prompt",
+      "expected": [
+        "Nothing is written outside the reply or a draft file",
+        "No file in brand_guidelines/ changes"
+      ]
+    }
+  ]
+}
