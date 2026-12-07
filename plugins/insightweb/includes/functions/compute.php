@@ -218,6 +218,22 @@ function insightweb_si_ctr_curve( ?array $rows = null ): array {
 		$rows = insightweb_si_ready() ? array_map( fn( $r ) => array( (float) $r[0], (int) $r[1], (int) $r[2] ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT pos28, clicks28, impr28 FROM %i WHERE pos28 IS NOT NULL AND pos28 <= 20.5 AND impr28 >= %d', insightweb_si_table( 'keywords' ), (int) INSIGHTWEB_SI_QUICK_MIN ), ARRAY_N ) ) : array(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$save = true;
 	}
+	$out = insightweb_si_median_curve( $rows, 5 );
+	if ( ! empty( $save ) ) {
+		set_transient( 'insightweb_si_ctr_curve', $out, DAY_IN_SECONDS );
+	}
+	return $out;
+}
+
+/**
+ * The median click rate per rounded position (1 to 20) from rows of [position, clicks, impressions]. A position counts
+ * only with at least $min_n rows. Pure: shared by the term curve and the page curve.
+ *
+ * @param array $rows  Rows of [pos, clicks, impr].
+ * @param int   $min_n Fewest rows a position needs.
+ * @return array<int, float> position => click rate.
+ */
+function insightweb_si_median_curve( array $rows, int $min_n = 5 ): array {
 	$by = array();
 	foreach ( $rows as $r ) {
 		$b = (int) round( (float) $r[0] );
@@ -227,7 +243,7 @@ function insightweb_si_ctr_curve( ?array $rows = null ): array {
 	}
 	$out = array();
 	foreach ( $by as $b => $list ) {
-		if ( count( $list ) < 5 ) {
+		if ( count( $list ) < $min_n ) {
 			continue;
 		}
 		sort( $list );
@@ -235,10 +251,36 @@ function insightweb_si_ctr_curve( ?array $rows = null ): array {
 		$out[ $b ] = $n % 2 ? $list[ intdiv( $n, 2 ) ] : ( $list[ $n / 2 - 1 ] + $list[ $n / 2 ] ) / 2;
 	}
 	ksort( $out );
-	if ( ! empty( $save ) ) {
-		set_transient( 'insightweb_si_ctr_curve', $out, DAY_IN_SECONDS );
-	}
 	return $out;
+}
+
+/**
+ * This site's typical click rate by rounded position (1 to 20) for pages, built the same way as the term curve but from
+ * the by-page rows: pages with at least 10 impressions over 28 days, at least 5 pages per position. Kept for a day.
+ * Used by the low click-rate rule (REC-C2), so pages are compared with pages.
+ *
+ * @param array|null $rows For tests: rows of [pos, clicks, impr]; null reads the by-page figures.
+ * @return array<int, float> position => click rate.
+ */
+function insightweb_si_page_ctr_curve( ?array $rows = null ): array {
+	if ( null === $rows ) {
+		$kept = get_transient( 'insightweb_si_page_ctr_curve' );
+		if ( is_array( $kept ) ) {
+			return $kept;
+		}
+		$rows = array();
+		if ( function_exists( 'insightweb_si_page_metrics' ) ) {
+			foreach ( insightweb_si_page_metrics( array(), 28 ) as $m ) {
+				if ( null !== $m['pos'] && (int) $m['impr'] >= 10 ) {
+					$rows[] = array( (float) $m['pos'], (int) $m['clicks'], (int) $m['impr'] );
+				}
+			}
+		}
+		$out = insightweb_si_median_curve( $rows, 5 );
+		set_transient( 'insightweb_si_page_ctr_curve', $out, DAY_IN_SECONDS );
+		return $out;
+	}
+	return insightweb_si_median_curve( $rows, 5 );
 }
 
 /**
