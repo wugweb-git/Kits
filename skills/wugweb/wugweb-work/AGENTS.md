@@ -265,6 +265,7 @@ Each handoff asks for a check or an input. This skill holds the rule and does th
 | `wugweb-brand-os` | Cover picks and visuals to check | A check against the brand and art-direction rules; approved facts about Wugweb | `layout-grammar.md` (cover rule, yellow share), `copy-and-seo.md` (claim order); the brand guidelines in the site repository |
 | `wugweb-kits` | The block plan and the built page; visible wording it asks for (labels, alt text) | A token and accessibility check of the result, by rule id | `layout-grammar.md`, `design-principles.md`, `qa-checklist.md` |
 | `wugweb-seo` | The approved body and page URL; visible wording it asks for (title options) | Keyword notes; a check of the title, description and schema against the limits; a fix list for one page | `schema-jsonld.md`, `copy-and-seo.md` (on-page part) |
+| `wugweb-engineer` | The approved piece and the owner's approval of its content, for the sync | The sync run by its own runbook, with a change report; media read reports for a piece. It never edits the content: a fault in the content comes back here | None. It reads no reference of this skill |
 
 - `wugweb-voice` has no direct link with strategy, seo or kits. The voice check happens here only.
 - A finding on one page comes here as a fix list. A finding that repeats on every page using a block goes from `wugweb-seo` to `wugweb-kits`; neither edits code.

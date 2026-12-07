@@ -53,7 +53,7 @@ for (const rule of rules) {
   }
 
   if (rule.explanation.length < 40) {
-    fail(file, 'Explanation missing or too short — say why the rule matters before the examples')
+    fail(file, 'Explanation missing or too short: say why the rule matters before the examples')
   }
 
   const code = examples.filter((e) => e.code.length > 0)
@@ -95,13 +95,32 @@ const home = await readFile(join(SKILL_DIR, '../../../docs/skills/STANDING-RULES
 const copy = await readFile(join(SKILL_DIR, 'references/standing-rules.md'), 'utf8')
 if (home) for (const p of standingDrift(home, copy, skill)) fail('standing rules', p)
 else warn('standing rules', 'home file not found (outside the repo); drift check skipped')
+// Package checks, as the sibling skills run them: parts present, versions agree,
+// the changelog has the current version, the readme has its sections, and the
+// generated files are fresh.
+for (const part of ['README.md', 'CHANGELOG.md', 'LICENSE', 'LESSONS.md', 'metadata.json', 'AGENTS.md', 'references', 'rules', 'evals', 'scripts/build.mjs', 'scripts/test.mjs', 'export', 'adapters/cursor', 'adapters/chatgpt', 'agents/openai.yaml']) {
+  if (!(await exists(part))) fail('package', `missing ${part}`)
+}
+const skillVersion = /^\s+version:\s*"([\d.]+)"\s*$/m.exec(skill)?.[1]
+let metaVersion = null
+try { metaVersion = JSON.parse(await readFile(join(SKILL_DIR, 'metadata.json'), 'utf8')).version } catch (e) { fail('metadata.json', `does not parse: ${e.message}`) }
+if (!skillVersion) fail('SKILL.md', 'no version in the frontmatter')
+else if (metaVersion && metaVersion !== skillVersion) fail('metadata.json', `version ${metaVersion} differs from SKILL.md ${skillVersion}`)
+const changelog = await readFile(join(SKILL_DIR, 'CHANGELOG.md'), 'utf8').catch(() => '')
+if (skillVersion && !new RegExp(`^## \\[?${skillVersion.replace(/\./g, '\\.')}\\b`, 'm').test(changelog)) fail('CHANGELOG.md', `no entry for ${skillVersion}`)
+const readme = await readFile(join(SKILL_DIR, 'README.md'), 'utf8').catch(() => '')
+for (const h of ['What it does', 'What is in the package', 'Install', 'Run', 'Licence']) if (!new RegExp(`^## ${h}\\b`, 'm').test(readme)) fail('README.md', `no "${h}" section`)
+for (const v of readme.match(/\bversion (\d+\.\d+\.\d+)/gi) ?? []) if (skillVersion && !v.endsWith(skillVersion)) fail('README.md', `states ${v}, the skill is ${skillVersion}`)
+const { spawnSync } = await import('node:child_process')
+const fresh = spawnSync(process.execPath, [join(SKILL_DIR, 'scripts/build.mjs'), '--check'], { encoding: 'utf8' })
+if (fresh.status !== 0) fail('generated files', 'stale; run node scripts/build.mjs')
 console.log(`SKILL.md body: ${words} words`)
 
 for (const w of warnings) console.log(`  warn   ${w.file}: ${w.message}`)
 for (const e of errors) console.error(`  ERROR  ${e.file}: ${e.message}`)
 
 console.log(
-  `\n${rules.length} rules across ${sections.length} sections — ` +
+  `\n${rules.length} rules across ${sections.length} sections: ` +
     `${errors.length} error(s), ${warnings.length} warning(s)`,
 )
 process.exit(errors.length ? 1 : 0)

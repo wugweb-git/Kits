@@ -1,61 +1,61 @@
 {
-  "builtFrom": "7a57cff1",
+  "builtFrom": "ea9fd671",
   "skills": [
     {
       "name": "wugweb-brand-os",
       "version": "0.3.3",
       "package": "wugweb-brand-os-0.3.3.zip",
-      "packageSha256": "75347c91b9fb2f52546ae4ca06ea39b653d4b47829d992f0d14337f119c8fe4d",
+      "packageSha256": "63628cc1a673baac51cdb14ff87709ab9c1b5f2798379f3b94ed331532b5dfae",
       "claudeApp": "wugweb-brand-os.skill",
-      "claudeAppSha256": "0f3593fa7e873726722ef4a7bc5cbfdf691672abc19c4b20ae9e3097561b2fcb"
+      "claudeAppSha256": "2b369a3c8807f60ebc81bf09a1dbaeca07014001b2258ce4b27d1d255cd1687e"
     },
     {
       "name": "wugweb-engineer",
       "version": "0.3.2",
       "package": "wugweb-engineer-0.3.2.zip",
-      "packageSha256": "0ddeed9353d595ea5018d9f756d318944aaa1066c4f352dd2287cb03371ce18b",
+      "packageSha256": "4dcf18e86f6a7c255efbc105433a8cf2c378944a467f15bb852866f24f1fcc62",
       "claudeApp": "wugweb-engineer.skill",
-      "claudeAppSha256": "5f9931d284adcc5d45b073b2110cc66a9c7ac652f5e9f48d00937e57d5d2d884"
+      "claudeAppSha256": "d42749d991b2736fb222ddcc869a30df948a92e5dd7c0b53a37d3abceb05572a"
     },
     {
       "name": "wugweb-kits",
       "version": "2.1.4",
       "package": "wugweb-kits-2.1.4.zip",
-      "packageSha256": "4bd9cd2be1a74724984c3614c44f3689b2e9129f8de8d845b2fc11c5b9e72d5d",
+      "packageSha256": "1afd4c823ab3d114f9c86f8c91fb2a0858f2c536aa42ca786c08a3a9abd4c28c",
       "claudeApp": "wugweb-kits.skill",
-      "claudeAppSha256": "ab3e05edd7eba5bfb35acbe391e741d22b697c2077f0bfb5bb301acf7416fc45"
+      "claudeAppSha256": "18577671cd6876e080fbcff49b39fd2a67db7d429feef201a93364ec7f889679"
     },
     {
       "name": "wugweb-seo",
       "version": "2.5.1",
       "package": "wugweb-seo-2.5.1.zip",
-      "packageSha256": "063c3bcb1daa8a47a249c0b4a2263683ceb8f5763fe4a6f3fe84de4ba4c2edbb",
+      "packageSha256": "bff77bf0bed9a89d3628cc57c327496e7b70dbd9a3f1d351753b7e7ef963f38b",
       "claudeApp": "wugweb-seo.skill",
-      "claudeAppSha256": "5ccd240bb7f07da55ff6fa717bd78a17780487c8ec68b844ad91e04eeaa787c7"
+      "claudeAppSha256": "84adbb0a862f502ca3889dd6e9959a55c138f1e3015eda7ac2b310a86175d6c6"
     },
     {
       "name": "wugweb-strategy",
       "version": "0.1.5",
       "package": "wugweb-strategy-0.1.5.zip",
-      "packageSha256": "25ee76c9158eab77fbb6c98117f83a8c7e7729d34a5c6360e1f3979478fdcad2",
+      "packageSha256": "43dae6461aaf1e59337aa0fe10492ab6c833283c3f83a599f29f8d83c6b1cc09",
       "claudeApp": "wugweb-strategy.skill",
-      "claudeAppSha256": "c6e54244710fbe7f4205e3dae3b59b8285c389781f7b109aacc995a897e08cf7"
+      "claudeAppSha256": "1df5b6794eb7e6ad02c9eb6c99b3abde6e8111482ee5bc747e8d9e98e9e73ce6"
     },
     {
       "name": "wugweb-voice",
       "version": "0.4.0",
       "package": "wugweb-voice-0.4.0.zip",
-      "packageSha256": "7455a9999f6dfe324529c7efa71474245d775825cb9d59da06f3c3de1abacdfc",
+      "packageSha256": "260c77b278cf81029d17bb4a41867bca274ac72abd3bc29355ee30a3009cf407",
       "claudeApp": "wugweb-voice.skill",
-      "claudeAppSha256": "ab5cfc7d4590d4b3a60350c7e41674ad095180999b7b505a6451b17b06223f48"
+      "claudeAppSha256": "8d30175cd567f0ba35f79129ebce8a229336da7339eb046774c5dd5c586e9eee"
     },
     {
       "name": "wugweb-work",
       "version": "0.6.1",
       "package": "wugweb-work-0.6.1.zip",
-      "packageSha256": "248b292583bad32a6f7a046c310854809db225036742f53f3b38d40cab655832",
+      "packageSha256": "575dab58fa8e8a0c2cc013fc5a9c12d92602d1e4d77dbc3b279c128c077791c2",
       "claudeApp": "wugweb-work.skill",
-      "claudeAppSha256": "cc4564cfdc65faf3dd2e61e0048e1c62c5a7841a885592faf38a9aa4040670e3"
+      "claudeAppSha256": "543186946d86a9b5d44341b75c4d23273433488094a0257361dd30226b1fd293"
     }
   ]
 }

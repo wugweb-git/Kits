@@ -9,7 +9,8 @@
     "wugweb-brand-os",
     "wugweb-kits",
     "wugweb-strategy",
-    "wugweb-seo"
+    "wugweb-seo",
+    "wugweb-engineer"
   ],
   "references": [
     "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/",

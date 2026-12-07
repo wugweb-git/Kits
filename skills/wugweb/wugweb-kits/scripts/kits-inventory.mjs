@@ -9,7 +9,7 @@
  *   --tokens=<css file> names the token file (default src/styles/global.css).
  *
  * Measures, never proposes. The gap between "distinct" and "top 5 cover" is the
- * argument for the whole exercise — see rules/map-count-before-you-propose.md.
+ * argument for the whole exercise; see rules/map-count-before-you-propose.md.
  */
 import { readdir, readFile } from 'node:fs/promises'
 import { join, extname } from 'node:path'
@@ -114,7 +114,7 @@ async function scan(file) {
       return
     }
 
-    // A line that declares a token is where raw values belong — skip it.
+    // A line that declares a token is where raw values belong, so skip it.
     if (/^\s*--[a-z0-9-]+\s*:/.test(line)) return
 
     DIMENSIONS.forEach((d, di) => {
@@ -133,7 +133,7 @@ await walk(root)
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0)
 
-console.log(`\nPhase 0 inventory — ${fileCount} files under ${root}\n`)
+console.log(`\nPhase 0 inventory: ${fileCount} files under ${root}\n`)
 console.log('| Dimension | Distinct | Total uses | Top 5 cover |')
 console.log('|---|---|---|---|')
 for (const [i, d] of DIMENSIONS.entries()) {
@@ -158,7 +158,7 @@ if (orphans.length > 40) console.log(`  … and ${orphans.length - 40} more`)
 
 const undeclared = [...used].filter((t) => !declared.has(t))
 if (undeclared.length) {
-  console.log(`\nReferenced but never declared here (${undeclared.length}) — external theme or typo:`)
+  console.log(`\nReferenced but never declared here (${undeclared.length}), external theme or typo:`)
   for (const t of undeclared.slice(0, 20)) console.log(`  UNDECLARED  ${t}`)
 }
 

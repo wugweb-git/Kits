@@ -4,7 +4,7 @@ Checked 2026-11-19 against main `6e290b0`: 55 scripts. "Scan says" comes from `s
 
 A script that is not in the table is treated as "do not run" until it has been scanned and read. That covers untracked files too: on 2026-11-19 nine untracked `scripts/tmp-*.mjs` files sat on disk beside the 55 tracked scripts.
 
-Rechecked 2026-12-07 by the scan only: the folder holds 60 tracked scripts, so five are not in the table below: `brand-read.mjs`, `check-storybook-sync.mjs`, `render-graphic.mjs`, `render-review.mjs` and `skills.mjs`. The scan finds no remote write in any of the five. None has been read and given a status, so each counts as "do not run" from this skill until it is. The same nine untracked `scripts/tmp-*.mjs` files are still on disk; the scan says two of them write with no switch.
+Rechecked 2026-12-07: the folder holds 60 tracked scripts, so five were not in the table below: `brand-read.mjs`, `check-storybook-sync.mjs`, `render-graphic.mjs`, `render-review.mjs` and `skills.mjs`. The scan finds no remote write in any of the five. Later the same day each was read (its header, and every line that writes a file, fetches an address or runs a command) and given a status in the table, which now holds all 60. The same nine untracked `scripts/tmp-*.mjs` files are still on disk; the scan says two of them write with no switch.
 
 ## How to read the statuses
 
@@ -22,9 +22,11 @@ Rechecked 2026-12-07 by the scan only: the folder holds 60 tracked scripts, so f
 | `apply-schema.cjs` | writes with no switch | none | Never. Drops and recreates a Neon table; holds a connection string with a password. |
 | `apply-service-pillar-meta.mjs` | dry run by default | WRITE=1 writes | Dry run allowed. Write only on the owner’s go; titles are wugweb-seo’s rule. |
 | `audit-dup-stubs.mjs` | local files only | none | Read allowed. |
+| `brand-read.mjs` | local files only | none | Read allowed. The brand read from `wugweb-work` (Look mode): it reads a client page or screens and writes a local report. Nothing goes to Sanity, Notion or R2. |
 | `check-case-page.mjs` | read only | none | Read allowed. The case-study page check from `wugweb-work`'s publish gate; it reads pages and writes nothing. |
 | `check-case-css.mjs` | read only | none | Read allowed. A build guard for the case-study styles; it runs before every build. |
 | `check-sector-css.mjs` | read only | none | Read allowed. |
+| `check-storybook-sync.mjs` | read only | none | Read allowed. The Storybook and `/kits` sync check; report only, and `--strict` exits 1 when something is out of step. |
 | `cleanup-blogs.mjs` | dry run by default | --apply writes | Owner only. Deletes documents. |
 | `cleanup-dup-stubs.mjs` | dry run by default | --apply writes | Owner only. Deletes documents. |
 | `cutover-redirects.mjs` | dry run by default | WRITE=1 writes | Do not run. Creates redirects; one slug per page and no redirects for old URLs. |
@@ -58,11 +60,14 @@ Rechecked 2026-12-07 by the scan only: the folder holds 60 tracked scripts, so f
 | `plan-asset-reorg.mjs` | local files only | none | Read allowed. |
 | `populate-missing-covers.mjs` | writes by default | DRY_RUN=1 reads; default writes | Do not run as is. Its switch reads the wrong way round. |
 | `qa-sanity-benchmark.mjs` | read only | none | Read allowed. |
+| `render-graphic.mjs` | read only | none | Do not run. It makes a new picture file. It belongs to `wugweb-work`, and each made file needs the owner's yes for that file. |
+| `render-review.mjs` | local files only | none | Do not run. It renders a page to screenshots. It belongs to `wugweb-work`, and the owner is asked before any render. |
 | `scan-asset-usage.mjs` | dry run by default | WRITE=1 writes | Read allowed. WRITE=1 only on the owner’s go. |
 | `seed-asset-alt.mjs` | dry run by default | WRITE=1 writes | Dry run allowed. Alt text is visible copy: wording goes through wugweb-work first. |
 | `seed-site-media-cms.mjs` | dry run by default | WRITE=1 writes | Do not run. A finished one-off seed. |
 | `set-casestudy-og-paths.mjs` | dry run by default | WRITE=1 writes | Dry run allowed. Write only on the owner’s go to the shown plan. |
 | `set-site-url.mjs` | dry run by default | WRITE=1 writes | Do not run. A cutover step; not raised unless the owner asks. |
+| `skills.mjs` | local files only | none | Read allowed: `check` only. The other commands write generated files, links, packages or another checkout; they are the coordinator's, not this skill's. |
 | `sync-asset-registry.mjs` | writes by default | DRY_RUN=1 reads; default writes | Do not run as is. Writes unless DRY_RUN=1 and can upload; item N (hash sign) is open. |
 | `sync-logo-band.mjs` | dry run by default | APPLY=1 writes | Dry run allowed. Write only on the owner’s go; it can create client documents. |
 | `sync-notion-blogs.mjs` | dry run by default | WRITE=1 writes | Dry run allowed. Write on the owner’s go: see sync-scripts.md. |

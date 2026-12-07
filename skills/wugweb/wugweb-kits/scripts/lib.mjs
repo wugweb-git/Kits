@@ -14,7 +14,7 @@ export const VALID_IMPACTS = [
   'LOW',
 ]
 
-/** Minimal frontmatter parser — flat `key: value` pairs only, no YAML dependency. */
+/** Minimal frontmatter parser: flat `key: value` pairs only, no YAML dependency. */
 export function parseFrontmatter(text) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text)
   if (!m) return { data: null, body: text }
