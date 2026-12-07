@@ -45,6 +45,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		return array(
 			'cb'         => '<input type="checkbox">',
 			'term'       => __( 'Term', 'insightweb' ),
+			'keyword'    => __( 'Linked keyword', 'insightweb' ),
 			'sources'    => __( 'Sources', 'insightweb' ),
 			'growth'     => __( 'Growth', 'insightweb' ),
 			'first_seen' => __( 'First seen', 'insightweb' ),
@@ -180,6 +181,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		$total       = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE {$sql}", array_merge( array( $t ), $args ) ) );
 		$this->items = (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM %i WHERE {$sql} ORDER BY {$order} LIMIT %d OFFSET %d", array_merge( array( $t ), $args, $by, array( $per_page, ( $paged - 1 ) * $per_page ) ) ) );
 		// phpcs:enable
+		$this->add_keyword_labels();
 		$this->set_pagination_args(
 			array(
 				'total_items' => $total,
@@ -187,6 +189,23 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 				'total_pages' => (int) ceil( $total / $per_page ),
 			)
 		);
+	}
+
+	/** The label of each row's linked keyword, read in one query for the page (none when the keyword is gone). */
+	private function add_keyword_labels(): void {
+		global $wpdb;
+		$ids    = array_values( array_unique( array_filter( array_map( fn( $r ) => (int) $r->kw_id, $this->items ) ) ) );
+		$labels = array();
+		if ( $ids ) {
+			$in = implode( ',', array_map( 'intval', $ids ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label FROM %i WHERE id IN ({$in})", insightweb_si_table( 'keywords' ) ) ) as $k ) {
+				$labels[ (int) $k->id ] = (string) $k->label;
+			}
+		}
+		foreach ( $this->items as $r ) {
+			$r->kw_label = $labels[ (int) $r->kw_id ] ?? '';
+		}
 	}
 
 	/** Message when the list is empty. */
@@ -282,28 +301,41 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	}
 
 	/**
-	 * The page that already covers the term (a site path links to it), or none.
+	 * The keyword the term is linked to, or a plain "none" (a term with no keyword shows no keyword figures).
+	 *
+	 * @param object $item Row.
+	 */
+	protected function column_keyword( $item ) {
+		$v = insightweb_si_rising_keyword_view( (array) $item, (string) ( $item->kw_label ?? '' ) );
+		return $v['linked'] ? esc_html( $v['keyword'] ) : '<span class="description">' . esc_html__( 'None', 'insightweb' ) . '</span>';
+	}
+
+	/**
+	 * The page: a linked keyword's page (named after the keyword), or the title match of an unlinked term.
 	 *
 	 * @param object $item Row.
 	 */
 	protected function column_page( $item ) {
-		$p = (string) $item->page;
-		if ( '' === $p ) {
-			return '<span class="description">' . esc_html__( 'None', 'insightweb' ) . '</span>';
+		$v   = insightweb_si_rising_keyword_view( (array) $item, (string) ( $item->kw_label ?? '' ) );
+		$p   = (string) $v['page'];
+		$out = '<span class="description">' . esc_html__( 'None', 'insightweb' ) . '</span>';
+		if ( '' !== $p ) {
+			$out = ( 0 === strpos( $p, '/' ) && false === strpos( $p, '{' ) )
+				? '<a href="' . esc_url( home_url( $p ) ) . '" target="_blank" rel="noopener">' . esc_html( $p ) . '</a>'
+				: esc_html( $p );
 		}
-		if ( 0 === strpos( $p, '/' ) && false === strpos( $p, '{' ) ) {
-			return '<a href="' . esc_url( home_url( $p ) ) . '" target="_blank" rel="noopener">' . esc_html( $p ) . '</a>';
-		}
-		return esc_html( $p );
+		return $out . '<br><span class="description">' . esc_html( $v['page_note'] ) . '</span>';
 	}
 
 	/**
-	 * Suggested action.
+	 * Suggested action: the linked keyword's, named after it, or the rule for a term with no keyword.
 	 *
 	 * @param object $item Row.
 	 */
 	protected function column_action( $item ) {
-		return esc_html( insightweb_si_actions()[ (string) $item->action ] ?? '–' );
+		$v     = insightweb_si_rising_keyword_view( (array) $item, (string) ( $item->kw_label ?? '' ) );
+		$label = insightweb_si_actions()[ (string) $item->action ] ?? '–';
+		return esc_html( $label ) . '<br><span class="description">' . esc_html( $v['action_note'] ) . '</span>';
 	}
 
 	/**

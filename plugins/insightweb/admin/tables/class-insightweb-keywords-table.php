@@ -112,13 +112,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		return 'label';
 	}
 
-	/** Priority overrides: the only change this list makes, to its own table. */
+	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */
 	protected function get_bulk_actions() {
 		return array(
 			'override_p1'    => __( 'Set priority P1', 'insightweb' ),
 			'override_p2'    => __( 'Set priority P2', 'insightweb' ),
 			'override_p3'    => __( 'Set priority P3', 'insightweb' ),
 			'override_clear' => __( 'Use the calculated priority', 'insightweb' ),
+			'untrack'        => __( 'Stop tracking', 'insightweb' ),
+			'track'          => __( 'Track again', 'insightweb' ),
+			'reopen'         => __( 'Reopen suggestion', 'insightweb' ),
 		);
 	}
 
@@ -156,7 +159,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/** Whether the list is the plain All view: no filter, no search. The combined listing-names row shows only there. */
 	private function plain_all(): bool {
-		foreach ( array( 'role', 'page_type', 'topic' ) as $f ) {
+		foreach ( array( 'role', 'page_type', 'topic', 'path_section' ) as $f ) {
 			if ( '' !== $this->arg( $f ) ) {
 				return false;
 			}
@@ -222,7 +225,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( 'top' !== $which ) {
 			return;
 		}
-		insightweb_filters_open( array( 'role', 'topic', 'page_type', 'focus_health', 'owner_flag' ) );
+		insightweb_filters_open( array( 'role', 'topic', 'page_type', 'path_section', 'focus_health', 'owner_flag' ) );
 		$this->dropdown( 'role', __( 'All roles', 'insightweb' ), array_map( 'strval', insightweb_si_roles() ) );
 		global $wpdb;
 		$topics = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -244,6 +247,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$found + array( 'new-row' => __( 'Added since the first map', 'insightweb' ) )
 		);
 		$this->dropdown( 'page_type', __( 'All page types', 'insightweb' ), $page_types );
+		// The first path section of each page ("/guide/"), so a section's quick wins can be read together (item 8).
+		$sections = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/') s FROM %i WHERE page <> '' ORDER BY s LIMIT 200", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$sections = array_values( array_filter( $sections, fn( $s ) => '//' !== $s ) );
+		$this->dropdown( 'path_section', __( 'All path sections', 'insightweb' ), array_combine( $sections, $sections ), true );
 		if ( insightweb_si_ready() ) {
 			$this->dropdown(
 				'focus_health',
@@ -297,6 +304,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( $role && isset( insightweb_si_roles()[ $role ] ) ) {
 			$where[] = 'roles & %d';
 			$args[]  = $role;
+		}
+		if ( '' !== $this->text_arg( 'path_section' ) ) {
+			$where[] = "CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/') = %s";
+			$args[]  = $this->text_arg( 'path_section' );
 		}
 		foreach ( array( 'page_type' ) as $col ) {
 			if ( '' !== $this->arg( $col ) ) {
@@ -388,9 +399,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$bing  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, SUM(IF(metric = 'q', impr, 0)) i, AVG(IF(metric = 'kw-volume', value, NULL)) v FROM %i WHERE src = 'bing' AND metric IN ('q', 'kw-volume') AND kw_id IN ({$in}) AND d >= %s GROUP BY kw_id", $o, $since ), OBJECT_K );
 			$tools = function_exists( 'insightweb_si_tool_figures' ) ? insightweb_si_tool_figures( $page_ids ) : array();
 			$oseo  = function_exists( 'insightweb_si_openseo_positions' ) ? insightweb_si_openseo_positions( $page_ids ) : array(); // Kept apart from the Live check.
+			// "Decided, no action" reasons (observations, item 4): the latest decision per keyword, ordered by date.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+			$decided = array();
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, txt, d FROM %i WHERE src = 'owner' AND metric = 'decision' AND kw_id IN ({$in}) ORDER BY d ASC, id ASC", $o ) ) as $dec ) {
+				$decided[ (int) $dec->kw_id ] = $dec; // The later row replaces the earlier one.
+			}
 			foreach ( $this->items as $item ) {
 				$item->tools    = $tools[ (int) $item->id ] ?? array();
 				$item->oseo_pos = $oseo[ (int) $item->id ] ?? null;
+				$item->decision = $decided[ (int) $item->id ] ?? null;
 				$item->volume   = $by[ (int) $item->id ] ?? null;
 				$item->bing     = isset( $bing[ $item->id ] ) ? (int) $bing[ $item->id ]->i : null;
 				$item->bing_vol = isset( $bing[ $item->id ]->v ) ? (float) $bing[ $item->id ]->v : null;
@@ -468,6 +486,17 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		}
 		if ( '' !== $item->priority_override ) {
 			$actions['clear'] = insightweb_btn( __( 'Use calculated', 'insightweb' ), 'restore', array( 'href' => insightweb_si_kw_action_url( 'override_clear', (int) $item->id ), 'size' => 'sm' ) );
+		}
+		// Tracking: stop or resume (one flag, reversible). Decisions: record "decided, no action" with a reason, or reopen.
+		if ( (int) $item->roles & INSIGHTWEB_SI_ROLE_TRACKED ) {
+			$actions['untrack'] = insightweb_btn( __( 'Stop tracking', 'insightweb' ), 'x', array( 'href' => insightweb_si_kw_action_url( 'untrack', (int) $item->id ), 'size' => 'sm' ) );
+		} else {
+			$actions['track'] = insightweb_btn( __( 'Track again', 'insightweb' ), 'add', array( 'href' => insightweb_si_kw_action_url( 'track', (int) $item->id ), 'size' => 'sm' ) );
+		}
+		if ( (int) $item->dismissed ) {
+			$actions['reopen'] = insightweb_btn( __( 'Reopen suggestion', 'insightweb' ), 'refresh', array( 'href' => insightweb_si_kw_action_url( 'reopen', (int) $item->id ), 'size' => 'sm' ) );
+		} elseif ( '' !== (string) $item->action ) {
+			$actions['decide'] = insightweb_btn( __( 'Decided, no action', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 		}
 		return $out . insightweb_row_menu( $actions );
 	}
@@ -572,7 +601,22 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	 * @param object $item Keyword record.
 	 */
 	protected function column_action( $item ) {
-		return esc_html( insightweb_si_actions()[ $item->action ] ?? '' );
+		$label = insightweb_si_actions()[ $item->action ] ?? '';
+		if ( ! empty( $item->dismissed ) ) { // Decided: the suggestion no longer shows as open; the decision and its reason stay visible.
+			$d   = $item->decision ?? null;
+			$out = insightweb_pill( 'neutral', __( 'Decided, no action', 'insightweb' ), 'check', 'sm' );
+			if ( $d ) {
+				$out .= '<br><span class="description">' . esc_html( (string) $d->txt ) . '</span><br><span class="description">' . esc_html( mysql2date( 'j M Y', (string) $d->d ) ) . '</span>';
+			} else {
+				$out .= '<br><span class="description">' . esc_html__( 'Decided before reasons were kept', 'insightweb' ) . '</span>';
+			}
+			if ( '' !== $label ) {
+				/* translators: %s: the suggestion that was decided. */
+				$out .= '<br><span class="description">' . esc_html( sprintf( __( 'Was: %s', 'insightweb' ), $label ) ) . '</span>';
+			}
+			return $out;
+		}
+		return esc_html( $label );
 	}
 
 	/**
@@ -647,9 +691,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				$thin = function_exists( 'insightweb_si_thin' ) && insightweb_si_thin( (int) ( $item->impr28 ?? 0 ) );
 				return insightweb_rank_pill( (float) $item->pos28 ) . ( $thin ? ' <span class="insightweb-help" title="' . esc_attr__( 'Fewer impressions than the quick-win minimum: this position says little.', 'insightweb' ) . '">' . esc_html__( 'too few impressions', 'insightweb' ) . '</span>' : '' );
 			case 'trends':
-				if ( null === $item->trends && insightweb_si_trends_failed() ) {
-					return '<span title="' . esc_attr__( 'Google Trends refused the last request, so there is no figure: this says nothing about demand.', 'insightweb' ) . '">' . esc_html__( 'source failed', 'insightweb' ) . '</span>';
-				}
+				// A dash per row; the one run-level notice above the list says when Trends refused (observations, item 7b).
 				return null === $item->trends ? '–' : esc_html( number_format_i18n( (int) $item->trends ) );
 			case 'ubersuggest':
 			case 'vidiq':
@@ -669,7 +711,20 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				$pos = null !== $f->value ? '#' . number_format_i18n( (float) $f->value ) : (string) $f->txt;
 				return esc_html( $pos ) . '<br><span class="description">' . esc_html( mysql2date( 'j M Y', $f->d ) ) . '</span>';
 			case 'bing':
-				return isset( $item->bing ) ? esc_html( number_format_i18n( (int) $item->bing ) ) : '–';
+				if ( isset( $item->bing ) ) {
+					return esc_html( number_format_i18n( (int) $item->bing ) );
+				}
+				// No figure: say why, not a bare dash (observations, item 7c). The reason is in the tooltip.
+				$problem = function_exists( 'insightweb_si_run_problem' ) ? insightweb_si_run_problem( 'bing_kw' ) : '';
+				$refused = (bool) preg_match( '/\b(429|403)\b/', $problem ); // The run's message carries the HTTP status when Bing refuses.
+				$why     = insightweb_si_bing_blank( function_exists( 'insightweb_si_bing_on' ) && insightweb_si_bing_on(), $refused, $problem );
+				$labels  = array(
+					'off'     => array( __( 'Bing off', 'insightweb' ), __( 'Bing Webmaster is not connected: connect it under Settings → Connections.', 'insightweb' ) ),
+					'refused' => array( __( 'Bing refused', 'insightweb' ), __( 'Bing refused the last request (HTTP 429 or 403), so there is no figure.', 'insightweb' ) ),
+					'failed'  => array( __( 'Bing run failed', 'insightweb' ), $problem ),
+					'none'    => array( __( 'No Bing data', 'insightweb' ), __( 'Bing has no figure for this keyword in the last 90 days.', 'insightweb' ) ),
+				);
+				return '<span class="description" title="' . esc_attr( $labels[ $why ][1] ) . '">' . esc_html( $labels[ $why ][0] ) . '</span>';
 			case 'volume':
 				$v     = $item->volume ?? null;
 				$lines = array();
@@ -682,7 +737,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 					/* translators: %s: searches a week. */
 					$lines[] = esc_html( sprintf( __( '%s a week (Bing)', 'insightweb' ), number_format_i18n( (int) round( $item->bing_vol ) ) ) );
 				}
-				return $lines ? implode( '<br>', $lines ) : '–';
+				// Said in words, so a missing figure is not read as a zero (observations, item 8).
+				return $lines ? implode( '<br>', $lines ) : '<span class="description">' . esc_html__( 'No volume figure', 'insightweb' ) . '</span>';
 			case 'topic':
 				return '' === $item->topic ? '–' : esc_html( $item->topic );
 		}

@@ -30,6 +30,7 @@ function insightweb_screen_load(): void {
 			)
 		);
 		insightweb_keywords_save_overrides();
+		insightweb_keywords_save_tracking();
 	}
 }
 
@@ -58,8 +59,8 @@ function insightweb_screen_source_notices(): void {
 				: sprintf( __( '%s: the service refuses automated requests from our servers (HTTP 429), so it is not fetched; no figures yet.', 'insightweb' ), $s['label'] );
 			wp_admin_notice( esc_html( $msg . $paste ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 		} elseif ( $err ) {
-			/* translators: 1: source, 2: the problem, 3: date of the data still shown. */
-			$msg = sprintf( __( '%1$s: %2$s The figures shown are from %3$s.', 'insightweb' ), $s['label'], $err, $ok ? wp_date( 'j M, H:i', $ok ) : __( 'no earlier run', 'insightweb' ) );
+			/* translators: 1: source, 2: the problem, 3: the last failure and the last good data. */
+			$msg = sprintf( __( '%1$s: %2$s %3$s', 'insightweb' ), $s['label'], $err, insightweb_si_run_failure_dates( $src ) );
 			wp_admin_notice( insightweb_icon( 'warning' ) . ' ' . esc_html( $msg ), array( 'type' => 'error', 'additional_classes' => array( 'inline' ) ) );
 		} elseif ( $ok && in_array( $r['info']['status'] ?? '', array( 'baseline', 'no rows' ), true ) ) {
 			$msg = 'baseline' === $r['info']['status']

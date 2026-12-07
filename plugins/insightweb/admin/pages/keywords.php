@@ -1,6 +1,6 @@
 <?php
 /**
- * The Keywords page: screen options, saving priority overrides, and the keyword list.
+ * The Keywords page: screen options, saving priority overrides, tracking and decisions, and the keyword list.
  *
  * @package insightweb
  */
@@ -57,8 +57,111 @@ function insightweb_keywords_save_overrides(): void {
 	exit;
 }
 
+/**
+ * Stop tracking, track again, and reopen a decided suggestion (observations, item 3 and 4). Each changes one stored
+ * flag: the Tracked bit of roles, or the dismissed flag. Nothing is deleted, and the decision's history stays.
+ */
+function insightweb_keywords_save_tracking(): void {
+	$action = '';
+	foreach ( array( 'insightweb_kw', 'action', 'action2' ) as $field ) {
+		$v = isset( $_REQUEST[ $field ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $field ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- checked below before any change.
+		if ( in_array( $v, array( 'untrack', 'track', 'reopen' ), true ) ) {
+			$action = $v;
+			break;
+		}
+	}
+	if ( ! $action ) {
+		return;
+	}
+	check_admin_referer( 'bulk-keywords' );
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+	}
+	$ids = array_filter( array_map( 'intval', (array) wp_unslash( $_REQUEST['kw'] ?? array() ) ) );
+	if ( $ids ) {
+		global $wpdb;
+		$t   = insightweb_si_table( 'keywords' );
+		$in  = implode( ',', array_map( 'intval', $ids ) );
+		$now = insightweb_si_now();
+		if ( 'reopen' === $action ) {
+			$wpdb->query( $wpdb->prepare( "UPDATE %i SET dismissed = 0, updated = %s WHERE id IN ({$in})", $t, $now ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+		} else {
+			// Only the Tracked bit changes; the other role bits stay (insightweb_si_roles_with_tracked).
+			if ( 'track' === $action ) {
+				$wpdb->query( $wpdb->prepare( "UPDATE %i SET roles = roles | %d, updated = %s WHERE id IN ({$in})", $t, INSIGHTWEB_SI_ROLE_TRACKED, $now ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+			} else {
+				$keep = insightweb_si_roles_with_tracked( 0xFFFFFFFF, false, INSIGHTWEB_SI_ROLE_TRACKED ); // every bit but Tracked
+				$wpdb->query( $wpdb->prepare( "UPDATE %i SET roles = roles & %d, updated = %s WHERE id IN ({$in})", $t, $keep, $now ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+			}
+		}
+	}
+	$back = remove_query_arg( array( 'insightweb_kw', 'kw', '_wpnonce', '_wp_http_referer', 'action', 'action2' ), wp_get_referer() ? wp_get_referer() : insightweb_si_url( 'keywords' ) );
+	wp_safe_redirect( add_query_arg( 'updated', count( $ids ), $back ) );
+	exit;
+}
+
+/**
+ * Save "decided, no action" for one keyword, with its reason (observations, item 4). The suggestion stops showing as
+ * open (the dismissed flag, which the Recommendations also respect); the reason is kept as an observation row (src
+ * owner, metric decision, one per day), so the history stays.
+ */
+function insightweb_keywords_save_decision(): void {
+	check_admin_referer( 'insightweb_kw_decide' );
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+	}
+	global $wpdb;
+	$id     = isset( $_POST['kw'] ) ? absint( wp_unslash( $_POST['kw'] ) ) : 0;
+	$reason = insightweb_si_decision_reason( isset( $_POST['reason'] ) ? sanitize_text_field( wp_unslash( $_POST['reason'] ) ) : '' );
+	$t      = insightweb_si_table( 'keywords' );
+	$exists = $id && $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d', $t, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( ! $exists || '' === $reason ) {
+		wp_safe_redirect( add_query_arg( array( 'decide_kw' => $id, 'not_decided' => 1 ), insightweb_si_url( 'keywords' ) ) );
+		exit;
+	}
+	$wpdb->update( $t, array( 'dismissed' => 1, 'updated' => insightweb_si_now() ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	insightweb_si_obs_put( $id, '', 'owner', 'decision', 'month', wp_date( 'Y-m-d' ), array( 'value' => 1, 'txt' => $reason ) );
+	wp_safe_redirect( add_query_arg( 'decided', 1, insightweb_si_url( 'keywords' ) ) );
+	exit;
+}
+
+add_action( 'admin_post_insightweb_kw_decide', 'insightweb_keywords_save_decision' );
+
+/** The form that records "decided, no action" for one keyword, shown above the list when a row asks for it. */
+function insightweb_keywords_decision_form( int $id ): void {
+	global $wpdb;
+	$label = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT label FROM %i WHERE id = %d', insightweb_si_table( 'keywords' ), $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( '' === $label ) {
+		return;
+	}
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_kw_decide"><input type="hidden" name="kw" value="' . (int) $id . '">';
+	wp_nonce_field( 'insightweb_kw_decide' );
+	echo '<div class="insightweb-card">';
+	/* translators: %s: keyword. */
+	echo '<p><strong>' . esc_html( sprintf( __( 'Decided, no action: %s', 'insightweb' ), $label ) ) . '</strong></p>';
+	echo insightweb_field( 'insightweb-kw-reason', __( 'Reason', 'insightweb' ), '<input type="text" id="insightweb-kw-reason" name="reason" maxlength="160" required>', __( 'Why no action is needed, for example: brand term, covered by the guide. 3 to 160 characters. It stays on the row with the date.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</div>';
+	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save decision', 'insightweb' ), 'save', 'primary', 'submit' ) . insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'keywords' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '</form>';
+}
+
 /** The Keywords tab: views, search and the list (bulk and row priority overrides). */
 function insightweb_page_keywords(): void {
+	// phpcs:disable WordPress.Security.NonceVerification -- messages and the form only.
+	if ( isset( $_GET['decided'] ) ) {
+		wp_admin_notice( esc_html__( 'Decision saved: the suggestion no longer shows as open.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+	}
+	if ( isset( $_GET['not_decided'] ) ) {
+		wp_admin_notice( esc_html__( 'The decision was not saved: give a reason of 3 to 160 characters.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
+	}
+	if ( insightweb_si_trends_failed() ) { // One notice for the run, not "source failed" on every row (observations, item 7b).
+		/* translators: %s: date and time of the refused request. */
+		wp_admin_notice( esc_html( sprintf( __( 'Google Trends refused the last request (%s), so the Trends column has no figures from that run. This says nothing about demand.', 'insightweb' ), wp_date( 'j M Y, H:i', (int) ( insightweb_si_runs()['rising_trends_interest']['error']['time'] ?? 0 ) ) ) ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
+	}
+	if ( isset( $_GET['decide_kw'] ) && absint( wp_unslash( $_GET['decide_kw'] ) ) > 0 ) {
+		insightweb_keywords_decision_form( absint( wp_unslash( $_GET['decide_kw'] ) ) );
+	}
+	// phpcs:enable
 	$table = new InsightWeb_SI_Keywords_Table();
 	$table->prepare_items();
 	$table->views();
@@ -67,7 +170,7 @@ function insightweb_page_keywords(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	insightweb_table_toolbar( $table, __( 'Search keywords', 'insightweb' ), 'insightweb-kw', array( 'role', 'topic', 'page_type', 'focus_health', 'owner_flag' ) );
+	insightweb_table_toolbar( $table, __( 'Search keywords', 'insightweb' ), 'insightweb-kw', array( 'role', 'topic', 'page_type', 'path_section', 'focus_health', 'owner_flag' ) );
 	echo '</form>';
 }
 

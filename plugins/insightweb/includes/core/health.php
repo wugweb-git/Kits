@@ -24,7 +24,7 @@ function insightweb_si_health_test(): array {
 		$err = insightweb_si_run_problem( $src );
 		$dry = insightweb_si_rows_dry_days( $src );
 		if ( $err ) {
-			$fails[] = $s['label'] . ': ' . $err;
+			$fails[] = $s['label'] . ': ' . $err . ' ' . insightweb_si_run_failure_dates( $src ); // Dates of the failure and of the data kept (item 7a).
 		} elseif ( $dry ) {
 			/* translators: %d: days. */
 			$fails[] = $s['label'] . ': ' . sprintf( __( 'source failed: its runs have stored no rows for %d days.', 'insightweb' ), $dry );

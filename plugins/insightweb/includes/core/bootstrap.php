@@ -62,6 +62,8 @@ foreach ( array(
 	'includes/core/health.php',
 	'includes/functions/content-gaps.php',
 	'includes/functions/dry-run.php',
+	'includes/functions/observations.php', // pure helpers for the screens (tests/observations-test.php)
+	'includes/functions/owner-age.php', // the grace period of owning pages (Conflicts)
 	'admin/tables/admin-table.php',
 	'includes/functions/rising.php',
 	'includes/functions/rec-sources.php',
