@@ -4,8 +4,8 @@ description: "Holds the one Wugweb voice, which is also the owner's voice, and r
 license: MIT
 metadata:
   author: wugweb
-  version: "0.3.1"
-  status: "structure only; version at 0.3.1; voice rules waiting on owner samples"
+  version: "0.4.0"
+  status: "structure only; version at 0.4.0; voice rules waiting on owner samples"
 ---
 
 # wugweb-voice
@@ -105,7 +105,7 @@ node scripts/check.mjs <file.md> [--mode <mode>] [--sources] [--json]
 cat draft.txt | node scripts/check.mjs - --mode linkedin-post
 ```
 
-It exits 1 on any flag or a fail result, otherwise 0.
+Findings are errors, warnings or information. It exits 1 on an error or a fail result, otherwise 0. Its text measures are information only.
 
 ## What a caller passes and gets back
 
@@ -115,7 +115,7 @@ Passes: the text or brief, the form and mode, the audience and purpose if known,
 
 Calibration uses only writing or speech the owner supplies or names. Never search email, Drive, Notion or meeting transcripts for samples unless he names the item.
 
-1. Add a row to `references/corpus.md` with every field, including word count, edit status (unedited, edited by others, AI-assisted) and where the original lives. Private text is not copied into the skill; a short excerpt only with his yes.
+1. Add a row to `references/corpus.md` with every field, including word count, edit status (unedited, edited by others, AI-assisted), lineage, authorship evidence and where the original lives. Private text is not copied into the skill; a short excerpt only with his yes.
 2. Keep only his own lines. In an email thread or transcript, other people's words are personal data: leave them out before reading, and note in the row what was removed.
 3. Clean typos before reading the sample for voice. Typos are never copied as voice.
 4. Leave out boilerplate, AI-written text and outliers. Text edited by others or drafted with AI may be kept but never supports a rule on its own. Note why in the row.
@@ -136,8 +136,6 @@ His chat messages in working sessions, fast and full of typos, are not samples. 
 5. Sample round: five short pieces in different modes; he marks each.
 6. Evals and the blind test in `references/blind-test.md`.
 
-When a piece is published, `wugweb-work` records who reviewed it and took editorial responsibility; under the EU AI Act (Article 50(4)) reviewed text is exempt from the AI-disclosure duty. A lawyer should confirm how it applies.
-
 ## Files
 
 | File | Holds |
@@ -156,7 +154,7 @@ When a piece is published, `wugweb-work` records who reviewed it and took editor
 | `references/standing-rules.md` | Marked copy of the shared standing rules |
 | `examples/` | Before and after pairs tied to corpus entries; empty until samples exist |
 | `evals/evals.json` | Per-task tests; some runnable now, the rest waiting on samples |
-| `scripts/check.mjs` | Mechanical voice check |
+| `scripts/check.mjs`, `scripts/regress.mjs` | Mechanical voice check; its regression run |
 | `scripts/build.mjs` | Compiles the portable files |
 | `scripts/test.mjs` | Tests the scripts and the skill's own files |
 | `AGENTS.md`, `adapters/`, `agents/openai.yaml`, `export/wugweb-voice.md` | Portable copies for other agents (generated) |

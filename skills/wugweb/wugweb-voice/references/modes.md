@@ -26,6 +26,19 @@ Each mode section, once calibrated, holds:
 | `spoken` | Spoken answer | 0 | None | Waiting on transcripts |
 | `translated` | Translated copy | 0 | None | Out of scope for now (owner, 2026-11-16); revisit when a translated piece is needed |
 
+## Proposed modes
+
+Proposed by an outside assistant on 2026-12-07 (P-04 in `corpus.md`). Not approved by the owner, so they are not modes yet: nothing is filed under them and the check does not know them. The "how it might sound" lines describe the owner as two AI agents read him, so they are candidates twice over (C-16 to C-21 in `voice.md`).
+
+| Proposed mode | How it might sound (candidate) |
+| --- | --- |
+| Service page (hero, capability sections, approach, call to action) | Clear, credible, restrained. No forced sarcasm or punchlines |
+| One-liner | Compression, contrast, the last line left unexplained |
+| Product and UX critique | Direct and analytical, evidence before the last line |
+| Strategic and technical writing | Precise and clear, less performance |
+
+Six samples (S-001 to S-006) are service-page copy filed under card and tile. If the service-page mode is approved they move to it.
+
 ## Pronouns
 
 "We" for studio copy, "I" in bylined or first-person writing, one per piece. The voice rules are the same for both. The owner picks per piece; it is not a fixed rule (his ruling, 2026-11-17).

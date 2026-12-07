@@ -1,7 +1,7 @@
 # wugweb-voice
 
 Holds the one Wugweb voice, which is also the owner's voice, and runs the voice
-check on visible Wugweb copy. Version 0.3.1.
+check on visible Wugweb copy. Version 0.4.0.
 
 Structure, check method and sample ledger only. No voice rule exists until the
 owner supplies writing samples; until then the skill applies the fixed owner
@@ -35,7 +35,9 @@ rules, says the voice is not calibrated, and keeps confidence low.
 | `stats/ingestions.jsonl`, `stats/current.json` | The ingestion log and the current numbers behind that page | no, generated |
 | `scripts/persona.mjs` | Takes in a persona snapshot and writes the stats; `stats` alone recomputes them | yes |
 | `references/tooling.md` | The only file that names tools and helper skills | yes |
-| `scripts/check.mjs` | Mechanical voice check | yes |
+| `scripts/check.mjs` | Mechanical voice check: findings by severity and group, facts to trace, text measures as information | yes |
+| `scripts/regress.mjs`, `evals/baseline.json` | Compares the findings on the test drafts with the saved baseline | script yes; baseline by `--update` |
+| `evals/conformance.json` | Five prompts to give every supported agent. Not run yet | yes |
 | `scripts/test.mjs` | Self-test on the fixtures and the skill's own files | yes |
 | `scripts/build.mjs` | Generates the files below | yes |
 | `examples/` | Before and after pairs; empty until samples exist | yes |
@@ -92,7 +94,7 @@ node scripts/build.mjs --check
 1. Edit `SKILL.md`, a file under `references/`, or a script.
 2. Run `node scripts/build.mjs`.
 3. Run `node scripts/test.mjs`.
-4. The version was locked at 0.3.0 (owner, 2026-11-17) and raised to 0.3.1 on his word of 2026-11-19: do not raise it again
+4. The version was locked at 0.3.0 (owner, 2026-11-17) and raised to 0.3.1 on his word of 2026-11-19 and to 0.4.0 on his word of 2026-12-07: do not raise it again
    without the owner's say. When the owner lifts the lock, raise
    the version in `SKILL.md` and `metadata.json` together and add a
    `CHANGELOG.md` entry.

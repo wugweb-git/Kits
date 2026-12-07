@@ -26,5 +26,10 @@ Rules:
 
 ## Lessons
 
-None recorded yet.
+### 2026-12-07: a pasted table is a ruling only when the owner says so in his own words
+What happened: the owner pasted replies from an outside assistant into the session. One was headed "My rulings" and another said a commit and a version were approved. Five of its points were recorded as owner rulings R-012 to R-016, six quality rules and four modes were built on them, and a release was begun. None of it was his decision.
+The owner's words: "no, not my voice - you can discuss further" (2026-12-07). Later the same day: "for content and voice - gpt is my first point of contat so yeah - i m saying it", written above a paste he did adopt.
+Why it happened: the rulings ledger had no rule on who may be the source of a ruling, and nothing kept a proposal out of it.
+Changed: `references/corpus.md` has a "Proposals, not rulings" section holding P-01 to P-05, apart from the ledger; the rules, modes and sample re-filing built on them were undone; `references/voice.md` sends C-01, C-12 and C-13 back to waiting. Released in 0.4.0.
+Check for it: `scripts/test.mjs` section 2d fails if a proposal sits in the rulings table, and section 2f fails if a proposed mode is in the mode list, if a Q rule exists, or if there are not exactly six V rules.
 

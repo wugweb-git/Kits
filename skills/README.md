@@ -9,7 +9,7 @@ The Wugweb skill system: seven skills, one job each. Every skill is a complete p
 | [`wugweb-kits`](wugweb/wugweb-kits/) | 2.1.4 | The Wugweb Kits design system skill. | [plan](../docs/skills/wugweb-kits/PLAN.md) | [zip](packages/wugweb-kits-2.1.4.zip), [Claude app](packages/wugweb-kits.skill) |
 | [`wugweb-seo`](wugweb/wugweb-seo/) | 2.5.1 | Plan, audit and report on how Wugweb pages are found in search engines and AI answers. | [plan](../docs/skills/wugweb-seo/PLAN.md) | [zip](packages/wugweb-seo-2.5.1.zip), [Claude app](packages/wugweb-seo.skill) |
 | [`wugweb-strategy`](wugweb/wugweb-strategy/) | 0.1.5 | Decides what Wugweb says, to whom and when, and hands wugweb-work a brief. | [plan](../docs/skills/wugweb-strategy/PLAN.md) | [zip](packages/wugweb-strategy-0.1.5.zip), [Claude app](packages/wugweb-strategy.skill) |
-| [`wugweb-voice`](wugweb/wugweb-voice/) | 0.3.1 | Holds the one Wugweb voice, which is also the owner's voice, and runs the voice check on visible Wugweb copy. | [plan](../docs/skills/wugweb-voice/PLAN.md) | [zip](packages/wugweb-voice-0.3.1.zip), [Claude app](packages/wugweb-voice.skill) |
+| [`wugweb-voice`](wugweb/wugweb-voice/) | 0.4.0 | Holds the one Wugweb voice, which is also the owner's voice, and runs the voice check on visible Wugweb copy. | [plan](../docs/skills/wugweb-voice/PLAN.md) | [zip](packages/wugweb-voice-0.4.0.zip), [Claude app](packages/wugweb-voice.skill) |
 | [`wugweb-work`](wugweb/wugweb-work/) | 0.6.1 | A standard and a step-by-step procedure for producing every Wugweb piece in two tracks: client work (case studies, portfolio, showcase) and Wugweb's own content (blog posts, service pages, site copy), plus the social, deck, Behance and Dribbble forms of either. | [plan](../docs/skills/wugweb-work/PLAN.md) | [zip](packages/wugweb-work-0.6.1.zip), [Claude app](packages/wugweb-work.skill) |
 
 ## Where things are in this repository
@@ -38,7 +38,7 @@ The full guide, with what is confirmed for each agent and the eval results, is `
 
 ## Where this copy comes from
 
-This folder is a copy of the skill system as it stood at commit `6ed02ef9` (2026-12-07) of https://github.com/wugweb-git/wugweb_site, where the skills are edited for now. It is written by `node scripts/skills.mjs mirror` in that repository. Do not edit a skill here: the next copy replaces these folders whole.
+This folder is a copy of the skill system as it stood at commit `39eed432` (2026-12-07) of https://github.com/wugweb-git/wugweb_site, where the skills are edited for now. It is written by `node scripts/skills.mjs mirror` in that repository. Do not edit a skill here: the next copy replaces these folders whole.
 
 Inside the skills and in `docs/skills/`, paths are written for that repository. Read `.claude/skills/<name>/` as `skills/wugweb/<name>/` here, and `dist-skills/` as `skills/packages/`. The command `node scripts/skills.mjs` exists only there.
 

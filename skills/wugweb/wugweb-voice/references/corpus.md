@@ -1,6 +1,6 @@
 # Calibration corpus
 
-The ledger of writing and speech the owner has supplied or named for calibrating the voice. Status: seven samples on file (S-001 to S-007), none yet marked unedited, so none counts towards confidence.
+The ledger of writing and speech the owner has supplied or named for calibrating the voice. Status: seven samples on file (S-001 to S-007), none yet marked unedited, so none counts towards confidence. S-007 was merged from older copy that includes S-001 to S-006, so it is a derived piece and would not count on its own.
 
 Rule: only samples the owner supplies or names. Nothing is searched for in email, Drive, Notion or meeting transcripts unless he names the item. Private text is not copied here; the Location column says where the original lives. A short excerpt only with his yes. Provenance: samples are the owner's own writing, shared while he uses the skills. He supplies or approves each piece as work is made; nothing is taken from his chat messages.
 
@@ -8,17 +8,17 @@ This file is left out of the single-file export.
 
 ## Samples
 
-`scripts/check.mjs` counts rows per mode that are "in use", "unedited" and not held back, to set confidence. Keep the table shape and column order.
+`scripts/check.mjs` counts rows per mode that are "in use", "unedited", not held back and not derived from another piece, to set confidence. Columns are found by their heading, so keep the headings as they are.
 
-| ID | What | Context | Mode | Date written | Supplied by owner on | Location | Status | Notes | Words | Edit status | Others' words removed | Held back | Used in |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-001 | draft: old Strategy service page copy (hero, intro, capabilities, approach, CTA) | public page | card | before 2026-12-02 (older Framer era wording, exact date unknown) | 2026-12-02 | test.wugweb.com page 20, backup `~/svc2026/backup-20261202-180825/strategy.html` on the test server | in use | Named by the owner on 2026-12-02 ("learn the old ones"). Replaced on the page by 2026 copy the same day | 193 | unconfirmed (ask owner: unedited, edited by others or AI-assisted?) | none present | no | none yet |
-| S-002 | draft: old Brand service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 21, backup `brand.html` in the same folder | in use | As S-001 | 203 | unconfirmed (ask owner) | none present | no | none yet |
-| S-003 | draft: old Experience service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 22, backup `experience.html` in the same folder | in use | As S-001. Calls the service "Experience Design", which the owner says is the old name (R-007) | 214 | unconfirmed (ask owner) | none present | no | none yet |
-| S-004 | draft: old Engineering service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 23, backup `engineering.html` in the same folder | in use | As S-001. Holds an unsourced "50 milliseconds" claim, so it is never used as a fact source | 182 | unconfirmed (ask owner) | none present | no | none yet |
-| S-005 | draft: old Growth service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 24, backup `growth.html` in the same folder | held back | As S-001. Held back for the blind test (one in five) | 185 | unconfirmed (ask owner) | none present | yes | none |
-| S-006 | draft: old Operations service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 25, backup `operations.html` in the same folder | in use | As S-001 | 182 | unconfirmed (ask owner) | none present | no | none yet |
-| S-007 | draft: "Wugweb_Services 2026" source document for the six service pages | formal | formal | 2026 | 2026-12-02 | Published Google Doc (owner's link in the 2026-12-02 session); local copy `/Users/abcom/Documents/VS/wugweb artworks/Wugweb_Services 2026.md` | in use | Owner: three versions merged, including the old Framer copy; a reference, not a script. Holds hype phrasing (empower, unlock, "not just") that was cut on the pages | 7775 (whole document, includes headings and lists) | unconfirmed (ask owner; likely partly AI-assisted) | none present | no | none yet |
+| ID | What | Context | Mode | Date written | Supplied by owner on | Location | Status | Notes | Words | Edit status | Others' words removed | Held back | Used in | Derived from | Authorship evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| S-001 | draft: old Strategy service page copy (hero, intro, capabilities, approach, CTA) | public page | card | before 2026-12-02 (older Framer era wording, exact date unknown) | 2026-12-02 | test.wugweb.com page 20, backup `~/svc2026/backup-20261202-180825/strategy.html` on the test server | in use | Named by the owner on 2026-12-02 ("learn the old ones"). Replaced on the page by 2026 copy the same day | 193 | unconfirmed (ask owner: unedited, edited by others or AI-assisted?) | none present | no | none yet | unverified (the six pages may have been written as one set; ask owner). Filed under card; proposal P-04 would move it to a service-page mode | none on file |
+| S-002 | draft: old Brand service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 21, backup `brand.html` in the same folder | in use | As S-001 | 203 | unconfirmed (ask owner) | none present | no | none yet | unverified (the six pages may have been written as one set; ask owner). Filed under card; proposal P-04 would move it to a service-page mode | none on file |
+| S-003 | draft: old Experience service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 22, backup `experience.html` in the same folder | in use | As S-001. Calls the service "Experience Design", which the owner says is the old name (R-007) | 214 | unconfirmed (ask owner) | none present | no | none yet | unverified (the six pages may have been written as one set; ask owner). Filed under card; proposal P-04 would move it to a service-page mode | none on file |
+| S-004 | draft: old Engineering service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 23, backup `engineering.html` in the same folder | in use | As S-001. Holds an unsourced "50 milliseconds" claim, so it is never used as a fact source | 182 | unconfirmed (ask owner) | none present | no | none yet | unverified (the six pages may have been written as one set; ask owner). Filed under card; proposal P-04 would move it to a service-page mode | none on file |
+| S-005 | draft: old Growth service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 24, backup `growth.html` in the same folder | held back | As S-001. Held back for the blind test (one in five) | 185 | unconfirmed (ask owner) | none present | yes | none | unverified (the six pages may have been written as one set; ask owner). Filed under card; proposal P-04 would move it to a service-page mode | none on file |
+| S-006 | draft: old Operations service page copy | public page | card | before 2026-12-02 | 2026-12-02 | test.wugweb.com page 25, backup `operations.html` in the same folder | in use | As S-001 | 182 | unconfirmed (ask owner) | none present | no | none yet | unverified (the six pages may have been written as one set; ask owner). Filed under card; proposal P-04 would move it to a service-page mode | none on file |
+| S-007 | draft: "Wugweb_Services 2026" source document for the six service pages | formal | formal | 2026 | 2026-12-02 | Published Google Doc (owner's link in the 2026-12-02 session); local copy `/Users/abcom/Documents/VS/wugweb artworks/Wugweb_Services 2026.md` | in use | Owner: three versions merged, including the old Framer copy; a reference, not a script. Holds hype phrasing (empower, unlock, "not just") that was cut on the pages | 7775 (whole document, includes headings and lists) | unconfirmed (ask owner; likely partly AI-assisted) | none present | no | none yet | S-001 to S-006 in part (owner, 2026-12-02: three versions merged, including the old Framer copy) | none on file |
 
 Field meanings:
 
@@ -34,6 +34,8 @@ Field meanings:
 - **Others' words removed**: `none present`, or what was taken out (a quoted reply, other speakers' turns) and whether the raw file was deleted.
 - **Held back**: `yes` for unseen text kept for the blind test; never used for rules or examples.
 - **Used in**: every rule ID and example that rests on this sample, so removing it shows what to rebuild.
+- **Derived from**: `none` when the piece is an original; the sample IDs it was written or merged from; or `unverified` when that is not yet known. Only a piece marked `none` counts, so one writing event is never counted twice. An edited, merged or republished version is a derived piece.
+- **Authorship evidence**: `none on file`, or what backs the edit status: an authorship report from a writing tool, a version history or a dated draft, with the share typed by him, the share generated or rephrased by AI and the share pasted in. It is evidence, never a verdict: pasted text can be his own earlier writing, so his statement decides the edit status.
 
 ## Owner edits and rulings
 
@@ -51,6 +53,19 @@ Edits he makes to drafted copy, and his rulings on candidates. Each becomes a co
 | R-008 | 2026-12-02 | No em dashes and no AI-sounding phrasing in page copy ("no dashes and other ai text"). Applied by cutting "not just", "it's about", "unlock", "bespoke", "intelligent" from the service pages | Supports V-03 and V-05; the cut words stay candidates in `words.md` until he rules on each | same session |
 | R-009 | 2026-12-02 | A supplied source document is a reference: copy may depart from it, and each departure is reported to him | Handoff behaviour, not a voice rule | same session |
 | R-010 | 2026-12-07 | "wugweb and Vedanshu are same. same voice and tone." Said when asked whether the skill and his persona system should share one standard | V-06 one voice, restated. Settles candidate C-15 (a separate studio persona): rejected | coordinator session |
+| R-011 | 2026-12-07 | "voice includes active voice, style, tone intent backed, tone, mood etc" | Scope: the voice covers active and passive voice, style, tone and mood, as well as vocabulary, phrasing, structure, cadence, formality and punctuation. Tone is set by the intent of the piece; the intent itself still comes from the brief. It names what the skill covers and confirms no rule on its own: active voice with a named doer stays candidate C-01 until he rules on it | coordinator session |
+
+## Proposals, not rulings
+
+Put forward by an outside assistant and not ruled on by the owner. None confirms a rule, a mode or a release. Each waits on his own yes or no.
+
+| ID | Date | What was proposed | What it would do if he says yes | Source |
+| --- | --- | --- | --- | --- |
+| P-01 | 2026-12-07 | Confirm C-01 with a refinement: prefer active voice and name the doer when known and relevant; allow passive where appropriate; keep answer first, short sentences, plain words and honest credit | Four confirmed writing-quality rules | An outside assistant (GPT), 2026-12-07. Not the owner's words. Recorded first as owner rulings in error and corrected the same day, after he said "no, not my voice" |
+| P-02 | 2026-12-07 | Confirm C-12 as "plain English, written for one reader" | One confirmed writing-quality rule | Same |
+| P-03 | 2026-12-07 | Confirm C-13: no unexplained jargon; technical language is fine when the audience and context warrant it | One confirmed writing-quality rule | Same |
+| P-04 | 2026-12-07 | Add four modes: service page, one-liner, product and UX critique, strategic and technical writing. Move S-001 to S-006 from card to service page | Four new rows in the mode list, and six samples re-filed | Same |
+| P-05 | 2026-12-07 | Keep writing quality, the voice, authorship evidence and the mode as four separate things | A stated principle for how the check and the ledger are built | Same |
 
 ## Not calibration
 

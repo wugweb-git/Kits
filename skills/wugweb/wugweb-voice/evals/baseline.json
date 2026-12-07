@@ -1,0 +1,80 @@
+{
+  "clean.md without sources": {
+    "result": "pass",
+    "counts": {
+      "errors": 0,
+      "warnings": 0,
+      "information": 0
+    },
+    "flags": [],
+    "questions": [],
+    "facts": []
+  },
+  "clean.md with sources": {
+    "result": "pass",
+    "counts": {
+      "errors": 0,
+      "warnings": 0,
+      "information": 0
+    },
+    "flags": [],
+    "questions": [],
+    "facts": []
+  },
+  "off-voice.md without sources": {
+    "result": "fail",
+    "counts": {
+      "errors": 5,
+      "warnings": 3,
+      "information": 1
+    },
+    "flags": [
+      "1 warning correctness V-02 sentence case | Our Design Philosophy | lower case: Design, Philosophy",
+      "3 error correctness V-03 no em or en dashes | t a robust platform \u2014 it helped every mem | rewrite as two sentences, a comma or a colon",
+      "3 error correctness V-01 British English | organize | organise",
+      "5 error correctness V-03 ranges written out | 3-5 | 3 to 5",
+      "7 warning correctness V-03 no em or en dashes | of each program - nothing else c | a spaced hyphen reads as a dash; rewrite",
+      "7 error correctness V-01 British English | color | colour",
+      "7 error correctness V-01 British English | customize | customise",
+      "7 warning correctness V-01 British English | program | programme"
+    ],
+    "questions": [
+      "3 robust"
+    ],
+    "facts": [
+      "3 scope word every",
+      "5 number 40%",
+      "5 number 3",
+      "5 number 5",
+      "5 quote it changed everything"
+    ]
+  },
+  "off-voice.md with sources": {
+    "result": "needs revision",
+    "counts": {
+      "errors": 5,
+      "warnings": 3,
+      "information": 1
+    },
+    "flags": [
+      "1 warning correctness V-02 sentence case | Our Design Philosophy | lower case: Design, Philosophy",
+      "3 error correctness V-03 no em or en dashes | t a robust platform \u2014 it helped every mem | rewrite as two sentences, a comma or a colon",
+      "3 error correctness V-01 British English | organize | organise",
+      "5 error correctness V-03 ranges written out | 3-5 | 3 to 5",
+      "7 warning correctness V-03 no em or en dashes | of each program - nothing else c | a spaced hyphen reads as a dash; rewrite",
+      "7 error correctness V-01 British English | color | colour",
+      "7 error correctness V-01 British English | customize | customise",
+      "7 warning correctness V-01 British English | program | programme"
+    ],
+    "questions": [
+      "3 robust"
+    ],
+    "facts": [
+      "3 scope word every",
+      "5 number 40%",
+      "5 number 3",
+      "5 number 5",
+      "5 quote it changed everything"
+    ]
+  }
+}

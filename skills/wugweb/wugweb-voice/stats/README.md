@@ -1,18 +1,18 @@
 # wugweb-voice: growth and current stats
-Generated 2026-12-07 by `scripts/persona.mjs`. Do not edit by hand. Skill version 0.3.1.
+Generated 2026-12-07 by `scripts/persona.mjs`. Do not edit by hand. Skill version 0.4.0.
 
 ## Where the skill stands
 
 | What | Now | What it means |
 |---|---|---|
 | Samples of the owner's own writing | 7 (8934 words) | Only these can set a rule |
-| Owner rulings | 10 | Each is a decision he made, recorded with its date |
+| Owner rulings | 11 | Each is a decision he made, recorded with its date |
 | Confirmed rules | 6 | Always applied |
 | Observed rules | 0 | Seen in three or more unedited samples of one mode |
-| Candidates waiting on him | 15 | Never applied until he says yes |
-| Banned words: confirmed / candidate | 0 / 13 | Candidates are raised as questions, never removed |
+| Candidates waiting on him | 27 | Never applied until he says yes |
+| Banned words: confirmed / candidate | 0 / 18 | Candidates are raised as questions, never removed |
 | Modes calibrated | 0 of 12 | A mode needs three unedited samples in use |
-| Lessons recorded / still open | 0 / 0 | A correction that changed a rule |
+| Lessons recorded / still open | 1 / 0 | A correction that changed a rule |
 
 ## Confidence by mode
 

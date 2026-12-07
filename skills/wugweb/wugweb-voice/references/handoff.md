@@ -47,3 +47,7 @@ No link with `wugweb-engineer`, the seventh skill, which owns changes to Sanity 
 - Translated copy is out of scope for now. It waits until the English voice is calibrated.
 - Working preferences (how the owner wants replies to him) stay in project instructions and memory, never in this skill.
 - Helper skills return proposals only. Only a Wugweb skill writes anything, and only after the owner's approval.
+
+## When a piece is published
+
+`wugweb-work` records who reviewed it and took editorial responsibility; under the EU AI Act (Article 50(4)) reviewed text is exempt from the AI-disclosure duty. A lawyer should confirm how it applies.

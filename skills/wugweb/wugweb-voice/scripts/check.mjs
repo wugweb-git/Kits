@@ -3,11 +3,14 @@
 // Read-only. The mechanical part of the voice check (SKILL.md, steps 1, 2 and the
 // confidence rule). Lists facts to trace, flags dashes, US spellings, heading case and
 // confirmed banned words, reports candidate words as questions, and gives confidence
-// from the corpus ledger. Plain Node, no packages. Writes to stdout only.
+// from the corpus ledger. Each finding carries a severity (error, warning, information)
+// and a group (correctness, clarity, facts). Text measures are printed as information
+// only: no measure is ever a flag or a rule. Plain Node, no packages. Writes to stdout only.
 //
 // Usage:
 //   node scripts/check.mjs <file.md | -> [--mode <key>] [--sources] [--json]
-// Exit code: 1 when something is flagged or the result is fail, 0 otherwise, 2 on bad input.
+// Exit code: 1 on any error-level finding or a fail result, 0 otherwise (warnings alone
+// exit 0 and ask for a reader), 2 on bad input.
 
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -39,27 +42,33 @@ export function loadLists() {
 }
 
 // ------------------------------------------------------------ corpus and confidence
-export function samplesInUse() {
-  const corpus = ref('corpus.md');
+// A sample counts when it is in use, unedited, not held back and not derived from another
+// piece. Columns are found by heading. An older ledger with no "Derived from" column is
+// read as before. Pass a corpus text to test the rule without touching the real ledger.
+export function samplesInUse(corpusText) {
+  const corpus = corpusText ?? ref('corpus.md');
   const section = corpus.split(/^## Samples\s*$/m)[1]?.split(/^## /m)[0] ?? '';
+  const rows = section.split('\n').filter((l) => l.startsWith('|') && !/^\|\s*-/.test(l))
+    .map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const head = (rows.find((r) => r[0] === 'ID') || []).map((h) => h.toLowerCase());
+  const col = (name, fallback) => { const i = head.indexOf(name); return i >= 0 ? i : fallback; };
+  const iMode = col('mode', 3), iStatus = col('status', 7), iEdit = col('edit status', 10);
+  const iHeld = col('held back', 12), iDerived = col('derived from', -1);
   const counts = {};
-  for (const line of section.split('\n')) {
-    if (!line.startsWith('|') || /^\|\s*(ID|-)/.test(line)) continue;
-    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
-    if (cells.length < 8) continue;
-    const mode = cells[3];
-    const status = cells[7].toLowerCase();
-    const edit = (cells[10] || '').toLowerCase();
-    const held = (cells[12] || '').toLowerCase();
-    if (status === 'in use' && edit === 'unedited' && held !== 'yes') counts[mode] = (counts[mode] || 0) + 1;
+  for (const cells of rows) {
+    if (cells[0] === 'ID' || cells.length < 8) continue;
+    const status = (cells[iStatus] || '').toLowerCase();
+    const edit = (cells[iEdit] || '').toLowerCase();
+    const held = (cells[iHeld] || '').toLowerCase();
+    const original = iDerived < 0 || (cells[iDerived] || '').toLowerCase() === 'none';
+    if (status === 'in use' && edit === 'unedited' && held !== 'yes' && original) counts[cells[iMode]] = (counts[cells[iMode]] || 0) + 1;
   }
   return counts;
 }
-
 export function confidence(mode) {
   const n = samplesInUse()[mode] || 0;
   if (!mode) return { level: 'low', reason: 'no mode given, so no samples can be counted' };
-  if (n < 3) return { level: 'low', reason: `${n} unedited sample(s) in use for mode "${mode}"; fewer than three` };
+  if (n < 3) return { level: 'low', reason: `${n} unedited, original sample(s) in use for mode "${mode}"; fewer than three` };
   return { level: 'medium at most', reason: `${n} unedited samples in use for mode "${mode}". Medium only if the features held steady when the last sample was added; high also needs confirmed rules and a blind test that did not detect the drafts. The script cannot see those; a reader decides.` };
 }
 
@@ -74,6 +83,34 @@ export function stripCode(text) {
   });
 }
 
+// ------------------------------------------------------------ text measures (information only)
+// Descriptive counts for a draft or a sample. No thresholds, no flags, no rules: a reader
+// compares a draft with the samples of its mode. The passive share is a rough guess from
+// word shapes and is marked as such.
+export function measures(text) {
+  const prose = stripCode(text).filter((l) => l.trim() && !/^\s{0,3}#{1,6}\s/.test(l) && !/^\s*\|/.test(l))
+    .map((l) => l.replace(/^\s*(?:[-*>]|\d+\.)\s+/, '')).join(' ');
+  const sentences = prose.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => /[A-Za-z]/.test(s));
+  const wordsOf = (s) => s.match(/[A-Za-z][A-Za-z'’-]*/g) || [];
+  const lens = sentences.map((s) => wordsOf(s).length).filter((n) => n > 0);
+  const all = wordsOf(prose);
+  if (!lens.length || !all.length) return null;
+  const mean = lens.reduce((a, b) => a + b, 0) / lens.length;
+  const spread = Math.sqrt(lens.reduce((a, b) => a + (b - mean) ** 2, 0) / lens.length);
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const passive = sentences.filter((s) => /\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?\w+(?:ed|en|wn|lt|pt)\b/i.test(s)).length;
+  const openers = {};
+  for (const s of sentences) { const w = (wordsOf(s)[0] || '').toLowerCase(); if (w) openers[w] = (openers[w] || 0) + 1; }
+  return {
+    words: all.length,
+    sentences: lens.length,
+    sentenceLength: { mean: r1(mean), spread: r1(spread), shortest: Math.min(...lens), longest: Math.max(...lens) },
+    wordLength: r1(all.reduce((a, w) => a + w.length, 0) / all.length),
+    uniqueWords: Math.round((new Set(all.map((w) => w.toLowerCase())).size / all.length) * 100),
+    passiveShare: Math.round((passive / lens.length) * 100),
+    openers: Object.entries(openers).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([word, count]) => ({ word, count })),
+  };
+}
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // ------------------------------------------------------------ the check
@@ -83,8 +120,10 @@ export function check(text, { mode, sources = false } = {}) {
   const flags = [];
   const questions = [];
   const facts = [];
-  const add = (arr, line, rule, label, found, proposed, note) =>
-    arr.push({ line, rule, label, found, proposed, note });
+  // severity: error (a definite break), warning (a rule of thumb fired; a reader decides),
+  // information (a candidate or a note). group: correctness, clarity or facts.
+  const add = (arr, line, rule, label, found, proposed, note, severity = 'error', group = 'correctness') =>
+    arr.push({ line, rule, label, found, proposed, note, severity, group });
 
   lines.forEach((raw, i) => {
     const n = i + 1;
@@ -99,7 +138,7 @@ export function check(text, { mode, sources = false } = {}) {
     if (/\S \- \S/.test(raw) && !/^\s*[-*] /.test(raw.replace(/\S \- \S/, ''))) {
       for (const m of raw.matchAll(/\S \- \S/g)) {
         add(flags, n, 'V-03 no em or en dashes', 'confirmed', raw.slice(Math.max(0, m.index - 15), m.index + 18).trim(),
-          'a spaced hyphen reads as a dash; rewrite');
+          'a spaced hyphen reads as a dash; rewrite', undefined, 'warning');
       }
     }
 
@@ -113,20 +152,21 @@ export function check(text, { mode, sources = false } = {}) {
     for (const [us, gb] of Object.entries(lists.spelling)) {
       const re = new RegExp(`\\b${escapeRe(us)}\\b`, 'gi');
       for (const m of raw.matchAll(re)) {
+        const code = us === 'program' || us === 'programs';
         add(flags, n, 'V-01 British English', 'confirmed', m[0], gb,
-          us === 'program' || us === 'programs' ? 'keep "program" for software code' : undefined);
+          code ? 'keep "program" for software code' : undefined, code ? 'warning' : 'error');
       }
     }
 
     // Banned words: confirmed are flags, candidates are questions (V-05)
     for (const w of lists.bannedConfirmed) {
       const re = new RegExp(`\\b${escapeRe(w)}\\w*\\b`, 'gi');
-      for (const m of raw.matchAll(re)) add(flags, n, 'V-05 no filler words', 'confirmed', m[0], 'cut or say the plain thing');
+      for (const m of raw.matchAll(re)) add(flags, n, 'V-05 no filler words', 'confirmed', m[0], 'cut or say the plain thing', undefined, 'error', 'clarity');
     }
     for (const w of lists.bannedCandidate) {
       const re = new RegExp(`\\b${escapeRe(w)}\\w*\\b`, 'gi');
       for (const m of raw.matchAll(re)) add(questions, n, 'V-05 candidate word', 'candidate', m[0], undefined,
-        'on the candidate list, not ruled on; ask the owner, do not flag');
+        'on the candidate list, not ruled on; ask the owner, do not flag', 'information', 'clarity');
     }
 
     // Heading case (V-02): Markdown headings only
@@ -143,7 +183,7 @@ export function check(text, { mode, sources = false } = {}) {
         return true;
       });
       if (caps.length) add(flags, n, 'V-02 sentence case', 'confirmed', h[1].trim(),
-        'lower case: ' + caps.join(', '), 'heuristic; a proper noun not in words.md can trip it');
+        'lower case: ' + caps.join(', '), 'heuristic; a proper noun not in words.md can trip it', 'warning');
     }
 
     // Facts to trace (step 1). Listed, never flagged here: tracing needs the sources.
@@ -159,17 +199,23 @@ export function check(text, { mode, sources = false } = {}) {
 
   const conf = confidence(mode);
   const untraced = !sources && facts.some((f) => f.kind === 'number' || f.kind === 'quote');
+  const errors = flags.filter((f) => f.severity === 'error').length;
+  const warnings = flags.length - errors;
   const result = untraced
     ? 'fail (a number or quote has no source supplied; pass --sources once the caller has given them)'
-    : flags.length ? 'needs revision' : 'pass (mechanical part only)';
+    : errors ? 'needs revision'
+      : warnings ? 'pass with warnings (mechanical part only; a reader decides each warning)'
+        : 'pass (mechanical part only)';
   return {
     result,
-    note: 'Mechanical part only. Steps 3 to 8 of the voice check (trace, mode, client words, voice rules, failure checks, report) need a reader. Voice not calibrated: no observed rules yet.',
+    note: 'Mechanical part only. Steps 3 to 8 of the voice check (trace, mode, client words, voice rules, failure checks, report) need a reader. Delivery (tone, formality, mood) is never judged here. Voice not calibrated: no observed rules yet.',
+    counts: { errors, warnings, information: questions.length },
     mode: mode || null,
     confidence: conf,
     flags,
     questions,
     facts,
+    measures: measures(text),
   };
 }
 
@@ -178,16 +224,29 @@ export function formatReport(r) {
   const out = [];
   out.push(`Result: ${r.result}`);
   out.push(`Confidence: ${r.confidence.level} (${r.confidence.reason})`);
+  out.push(`Findings: ${r.counts.errors} error(s), ${r.counts.warnings} warning(s), ${r.counts.information} for information`);
   out.push(r.note, '');
-  out.push(`Flags (${r.flags.length})`);
-  for (const f of r.flags) out.push(`  line ${f.line}  ${f.rule} [${f.label}]  "${f.found}" → ${f.proposed}${f.note ? `  (${f.note})` : ''}`);
-  out.push('', `Questions for the owner (${r.questions.length})`);
-  for (const q of r.questions) out.push(`  line ${q.line}  "${q.found}": ${q.note}`);
-  out.push('', `Facts to trace before and after any rewrite (${r.facts.length})`);
+  const line = (f) => `  line ${f.line}  ${f.severity}  ${f.rule} [${f.label}]  "${f.found}"${f.proposed ? ` → ${f.proposed}` : ''}${f.note ? `  (${f.note})` : ''}`;
+  for (const [group, title] of [['correctness', 'Correctness: spelling, dashes, heading case'], ['clarity', 'Clarity: filler and candidate words']]) {
+    const items = [...r.flags, ...r.questions].filter((f) => f.group === group);
+    out.push(`${title} (${items.length})`);
+    for (const f of items) out.push(line(f));
+    out.push('');
+  }
+  out.push(`Facts to trace before and after any rewrite (${r.facts.length})`);
   for (const f of r.facts) out.push(`  line ${f.line}  ${f.kind}: ${f.text}`);
+  out.push('', 'Delivery (tone, formality, mood) and writing quality: need a reader');
+  if (r.measures) {
+    const m = r.measures;
+    out.push('', 'Measures (information only; no measure is a flag or a rule)');
+    out.push(`  words ${m.words}, sentences ${m.sentences}`);
+    out.push(`  sentence length: mean ${m.sentenceLength.mean}, spread ${m.sentenceLength.spread}, shortest ${m.sentenceLength.shortest}, longest ${m.sentenceLength.longest}`);
+    out.push(`  word length: mean ${m.wordLength} letters; unique words ${m.uniqueWords}%`);
+    out.push(`  passive sentences: about ${m.passiveShare}% (a rough guess from word shapes)`);
+    out.push(`  most common first words: ${m.openers.map((o) => `${o.word} (${o.count})`).join(', ')}`);
+  }
   return out.join('\n');
 }
-
 // ------------------------------------------------------------ CLI
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
@@ -202,5 +261,5 @@ if (isMain) {
   catch (e) { console.error(`Cannot read ${file}: ${e.message}`); process.exit(2); }
   const r = check(text, { mode, sources: args.includes('--sources') });
   console.log(json ? JSON.stringify(r, null, 2) : formatReport(r));
-  process.exit(r.flags.length || r.result.startsWith('fail') ? 1 : 0);
+  process.exit(r.counts.errors || r.result.startsWith('fail') ? 1 : 0);
 }

@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check, samplesInUse } from './check.mjs';
+import { check, samplesInUse, measures } from './check.mjs';
 import { outputs } from './build.mjs';
 import { spawnSync } from 'node:child_process';
 
@@ -50,6 +50,62 @@ t('with sources supplied the result is needs revision', check(readFileSync(join(
 const clean = check(read('evals/fixtures/clean.md'), { mode: 'case-study' });
 t('clean fixture has no flags', clean.flags.length === 0, JSON.stringify(clean.flags));
 t('clean result is mechanical only', clean.result.includes('mechanical part only'));
+
+// 2b. Severity, groups and exit codes
+const sev = (needle) => off.flags.find((f) => f.found.includes(needle))?.severity;
+t('an em dash is an error', sev('\u2014') === 'error');
+t('a US spelling is an error', sev('organize') === 'error');
+t('"program" is a warning, since it may be code', off.flags.some((f) => f.found === 'program' && f.severity === 'warning'));
+t('heading case is a warning, since it is a rule of thumb', off.flags.some((f) => f.rule.startsWith('V-02') && f.severity === 'warning'));
+t('a candidate word is information', off.questions.every((q) => q.severity === 'information'));
+t('every finding has a group', [...off.flags, ...off.questions].every((f) => ['correctness', 'clarity'].includes(f.group)));
+t('the counts add up', off.counts.errors + off.counts.warnings === off.flags.length && off.counts.information === off.questions.length);
+{
+  const warnOnly = '# Our Big Plan\n\nStaff set the fields once.\n';
+  const w = check(warnOnly);
+  t('warnings alone give "pass with warnings"', w.counts.errors === 0 && w.counts.warnings === 1 && w.result.startsWith('pass with warnings'));
+  const cli = join(ROOT, 'scripts', 'check.mjs');
+  t('warnings alone exit 0', spawnSync(process.execPath, [cli, '-'], { input: warnOnly }).status === 0);
+  t('an error exits 1', spawnSync(process.execPath, [cli, '-'], { input: 'We organize the files.\n' }).status === 1);
+}
+
+// 2c. Measures are information only
+{
+  const m = measures(read('evals/fixtures/clean.md'));
+  t('measures count the sentences of the clean draft', m.sentences === 2, JSON.stringify(m));
+  t('measures leave out the heading', m.words === 25, String(m.words));
+  t('measures carry mean and spread of sentence length', m.sentenceLength.mean === 12.5 && typeof m.sentenceLength.spread === 'number');
+  t('measures never change the result', clean.flags.length === 0 && clean.result === 'pass (mechanical part only)');
+  t('measures of an empty text are null', measures('') === null);
+}
+
+// 2d. Lineage: a derived piece never counts
+{
+  const row = (id, edit, derived, status = 'in use', held = 'no') => `| ${id} | post | public post | linkedin-post | 2026 | 2026-12-07 | here | ${status} | n | 100 | ${edit} | none present | ${held} | none | ${derived} | none on file |`;
+  const ledger = (rows) => `## Samples\n\n| ID | What | Context | Mode | Date written | Supplied by owner on | Location | Status | Notes | Words | Edit status | Others' words removed | Held back | Used in | Derived from | Authorship evidence |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n${rows.join('\n')}\n\n## Next\n`;
+  t('three unedited originals count as three', samplesInUse(ledger([row('S-1', 'unedited', 'none'), row('S-2', 'unedited', 'none'), row('S-3', 'unedited', 'none')]))['linkedin-post'] === 3);
+  t('a derived piece does not count', samplesInUse(ledger([row('S-1', 'unedited', 'none'), row('S-2', 'unedited', 'S-1'), row('S-3', 'unedited', 'none')]))['linkedin-post'] === 2);
+  t('unverified lineage does not count', samplesInUse(ledger([row('S-1', 'unedited', 'unverified')]))['linkedin-post'] === undefined);
+  t('an edited, held back or removed piece does not count', Object.keys(samplesInUse(ledger([row('S-1', 'AI-assisted', 'none'), row('S-2', 'unedited', 'none', 'in use', 'yes'), row('S-3', 'unedited', 'none', 'removed on 2026-12-07')]))).length === 0);
+  const real = read('references/corpus.md');
+  t('the real ledger has the lineage and evidence columns', /\| Derived from \| Authorship evidence \|/.test(real));
+  t('no sample is filed under a mode the owner has not approved', !/\| S-\d+ \|[^\n]*\| (service-page|one-liner|critique|strategic) \|/.test(real));
+  t('proposals are kept out of the rulings table', !/^\| R-01[2-9] /m.test(real) && /^\| P-05 /m.test(real));
+}
+
+// 2e. Regression: the two fixtures still give the saved findings
+{
+  const r = spawnSync(process.execPath, [join(ROOT, 'scripts', 'regress.mjs')]);
+  t('regression baseline matches', r.status === 0, String(r.stdout).trim().split('\n').slice(-3).join(' | '));
+}
+
+// 2f. Nothing unapproved is live
+{
+  const modes = read('references/modes.md');
+  for (const k of ['service-page', 'one-liner', 'critique', 'strategic']) t(`proposed mode is not in the mode list: ${k}`, !modes.includes('| `' + k + '` |'));
+  const voice = read('references/voice.md');
+  t('no rule is confirmed from a proposal', !/^\| Q-\d/m.test(voice) && (voice.split('## Confirmed')[1].split('## Observed')[0].match(/^\| V-\d+ /gm) || []).length === 6);
+}
 
 // 3. Corpus is empty, so every mode is low
 const counts = samplesInUse();

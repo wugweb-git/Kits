@@ -1,4 +1,4 @@
-> STATUS, 2026-12-07, written by the coordinator from main. This block replaces every status line below. Version 0.3.1, locked. Seven samples on file, none counted; six confirmed rules; fifteen candidates (fourteen open); 0 of 12 modes calibrated. The skill's Notion page is now its documentation and links to the Kits repository; this file is the plan and the full build record. What changed since 2026-11-19 is in the closing section, "Changes since 2026-11-19".
+> STATUS, 2026-12-07, written by the coordinator from main. This block replaces every status line below. Version 0.4.0, released on the owner's word of 2026-12-07 and locked. Seven samples on file, none counted; six confirmed rules; 27 candidates; five proposals from an outside assistant held apart from the rulings; 0 of 12 modes calibrated. The skill's Notion page is its documentation and links to the Kits repository; this file is the plan and the full build record. What changed is in the closing sections.
 
 > STATUS, 2026-11-17, written by the coordinator session from main. This block replaces any older status, version or "not built" line further down. The skill sessions build the skill; the coordinator keeps this plan and the Notion page.
 >
@@ -763,3 +763,19 @@ On the owner's word ("notion page to be more like a sharable documentation"), th
 8. The Claude app copy is behind: it holds the 0.3.1 package of 2026-11-19. The current file is `dist-skills/wugweb-voice.skill`.
 
 Settled since the last write of this file: persona-derived voice data may be committed to the public repository (yes, 2026-12-07); one voice, not two (R-010).
+
+### Scope ruling, 2026-12-07 (R-011)
+
+"voice includes active voice, style, tone intent backed, tone, mood etc". The voice covers active and passive voice, style, tone and mood as well as the areas already listed. Tone follows the intent of the piece, and the intent still comes from the brief. Four slots were added to `references/voice.md` to fill from samples. No rule was confirmed by this: active voice with a named doer stays candidate C-01. Raised after an outside review suggested moving tone and intent out of this skill; the owner kept them in.
+
+### Release 0.4.0, 2026-12-07: the first add-ons, and a correction
+
+Released as 0.4.0 on the owner's word ("proceed", after being asked whether to release at 0.4.0). The Notion page holds the add-on list (section 15).
+
+- Owner ruling: R-011 only (scope).
+- Correction: five proposals from an outside assistant were recorded for a short time as owner rulings R-012 to R-016. The owner said "no, not my voice". They are now proposals P-01 to P-05 in `references/corpus.md`, and the rules and modes built on them were undone. Lesson for this plan: a pasted table is a ruling only when the owner says so in his own words.
+- Built, and not dependent on any ruling: sample lineage (A-2), the authorship evidence field (A-8), severity and finding groups (A-3, A-10), text measures (A-9), a regression run on the script (A-4), the conformance set (A-5, written, not run).
+- Waiting on the owner: C-01, C-12 and C-13 (the quality pass, A-11); the proposed modes, including a service-page mode (A-6, A-12); word classes (A-7); the edit status of all seven samples.
+- New candidates C-16 to C-21 from two AI agents' descriptions of the owner's style, which he supplied.
+- New candidates C-22 to C-27, five candidate words and a list of candidate preferred terms, from a direction document written by an AI assistant in another session, which he supplied. Not locked and not applied: it is model-written and unchecked against the published pages, three of its example lines use phrasing cut under R-008, its page-structure points belong to `wugweb-work` and its imagery points to `wugweb-brand-os`.
+- The Notion page's section 15 now writes out every candidate from C-16 to C-27 and gives each add-on's state in the working copy.

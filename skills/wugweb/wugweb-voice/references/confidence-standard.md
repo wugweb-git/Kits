@@ -8,7 +8,7 @@ The two systems measured confidence differently. This skill held every mode at l
 
 ## The unit is the kind of piece
 
-Confidence is stated per mode, never as one figure for everything. The modes are the twelve in `modes.md`: case study page, card and tile, deck slide, LinkedIn post, carousel, captions, interface wording, quick chat and reply, email, formal document, spoken answer, translated copy.
+Confidence is stated per mode, never as one figure for everything. The modes are the ones listed in `modes.md`.
 
 A system that holds one overall figure may keep it for its own use, but must not show it as the confidence of his voice, and must not use it to decide how freely to write as him.
 

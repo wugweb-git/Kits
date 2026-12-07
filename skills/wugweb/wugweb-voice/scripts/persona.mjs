@@ -67,7 +67,8 @@ function skillStats() {
     const mode = r[col('Mode')] || 'unknown';
     const m = byMode[mode] || (byMode[mode] = { total: 0, counted: 0 });
     m.total++;
-    const counted = r[col('Status')] === 'in use' && r[col('Edit status')] === 'unedited' && r[col('Held back')] !== 'yes';
+    const derived = col('Derived from') >= 0 ? (r[col('Derived from')] || '').toLowerCase() : 'none';
+    const counted = r[col('Status')] === 'in use' && r[col('Edit status')] === 'unedited' && r[col('Held back')] !== 'yes' && derived === 'none';
     if (counted) m.counted++;
     words += parseInt((r[col('Words')] || '').replace(/[^0-9]/g, ''), 10) || 0;
   }

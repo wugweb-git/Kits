@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.4.0] 2026-12-07
+
+Released on the owner's word of 2026-12-07.
+
+Ruling recorded (`references/corpus.md`):
+
+- R-011: the voice covers active and passive voice, style, tone and mood. Scope only. This is the only owner ruling in this release.
+
+Correction, same day: five proposals from an outside assistant (confirm C-01, C-12 and C-13; four new modes; a four-way separation) were first recorded as owner rulings R-012 to R-016. The owner said they were not his. They are now P-01 to P-05 under "Proposals, not rulings", and everything built on them was undone: no quality rule is confirmed, no mode was added, and S-001 to S-006 are filed under card again.
+
+Changed:
+
+- `references/voice.md`: a "What the voice covers" section; four new empty slots (active and passive voice, tone by intent, mood, style); six new candidates, C-16 to C-21, from two AI agents' descriptions of the owner's style. Six more, C-22 to C-27, from a direction document written by an AI assistant in another session.
+- `references/modes.md`: a "Proposed modes" section. The mode list itself is unchanged.
+- `references/corpus.md`: two new columns, "Derived from" and "Authorship evidence"; S-007 recorded as derived in part from S-001 to S-006; a "Proposals, not rulings" table.
+- `references/words.md`: five more candidate words (innovative, revolutionary, best-in-class, next-generation, synergy) and a list of candidate preferred terms. The check now raises the five as questions.
+- `scripts/check.mjs`: a derived or unverified piece never counts towards confidence; columns are found by heading. Every finding has a severity (error, warning, information) and a group (correctness, clarity). Heading case, the spaced hyphen and "program" are warnings. Warnings alone now give "pass with warnings" and exit 0. Text measures are printed as information only.
+- `scripts/persona.mjs`: the same counting rule.
+- `scripts/regress.mjs` and `evals/baseline.json`: new. The findings on the two test drafts are compared with a saved baseline.
+- `evals/conformance.json`: new. Five prompts for every supported agent. Not run.
+- `scripts/test.mjs`: tests for all of the above.
+- `SKILL.md`: severity, and the two new sample fields. The note on the EU AI Act moved to `references/handoff.md` to keep the file inside its word limit.
+
+Behaviour that changes for a caller: a draft with only warnings used to exit 1 and now exits 0.
+
 ## [0.3.1] 2026-11-19
 
 ### 2026-12-07 (status lines corrected, no version change)

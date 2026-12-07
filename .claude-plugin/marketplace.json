@@ -64,7 +64,7 @@
       "name": "wugweb-voice",
       "source": "./skills/wugweb/wugweb-voice",
       "description": "Holds the one Wugweb voice, which is also the owner's voice, and runs the voice check on visible Wugweb copy. Structure, check method and sample ledger only: no voice rule exists until the owner supplies writing samples. The fixed owner rules (British English, sentence case, no em or en dashes, no i",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "author": {
         "name": "Wugweb"
       },

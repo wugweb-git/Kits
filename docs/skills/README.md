@@ -5,7 +5,7 @@ Seven skills, one job each. Every skill is a complete package that works alone, 
 | Skill | Its job | Version |
 |---|---|---|
 | `wugweb-work` | Makes the piece: client work and Wugweb's own content, with its composition, layout, media, copy, schema, gate and other forms | 0.6.1 |
-| `wugweb-voice` | The one Wugweb voice, and the voice check | 0.3.1 |
+| `wugweb-voice` | The one Wugweb voice, and the voice check | 0.4.0 |
 | `wugweb-brand-os` | Brand strategy and the visual system rules | 0.3.3 |
 | `wugweb-kits` | The design system: tokens, components, block docs, audits | 2.1.4 |
 | `wugweb-strategy` | What to publish, to whom and when | 0.1.5 |

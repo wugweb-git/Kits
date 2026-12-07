@@ -1,7 +1,7 @@
 {
   "generated": "2026-12-07",
   "skill": {
-    "version": "0.3.1",
+    "version": "0.4.0",
     "samples": {
       "total": 7,
       "words": 8934,
@@ -16,15 +16,15 @@
         }
       }
     },
-    "rulings": 10,
+    "rulings": 11,
     "rules": {
       "confirmed": 6,
       "observed": 0,
-      "candidates": 15
+      "candidates": 27
     },
     "words": {
       "bannedConfirmed": 0,
-      "bannedCandidate": 13
+      "bannedCandidate": 18
     },
     "modes": [
       {
@@ -125,7 +125,7 @@
       "notRun": 5
     },
     "lessons": {
-      "entries": 0,
+      "entries": 1,
       "open": 0
     }
   },

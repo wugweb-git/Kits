@@ -79,13 +79,20 @@ world-class
 sophisticated
 state-of-the-art
 game-changing
+innovative
+revolutionary
+best-in-class
+next-generation
+synergy
 ```
 
 Also named as words to avoid, with "seamless", in the digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`): "state-of-the-art" and "game-changing". Added to the candidate list above on that source. They are candidates like the rest: reported as questions, never removed from a draft.
 
+Also added to the candidate list above on 2026-12-07: "innovative", "revolutionary", "best-in-class", "next-generation" and "synergy", from the direction document recorded under C-22 in `voice.md`. That document lists them as words to avoid overusing, which is a softer ask than a ban; the owner decides which it is.
+
 ## Preferred terms
 
-Waiting on samples.
+Waiting on samples. Candidates, from the same document and not applied: systems, complexity, clarity, context, intelligence, experience, architecture, direction, possibility, progress, evolution, outcomes, thinking, building, improving. A preferred word used in every paragraph is the caricature the check warns about.
 
 ## Proper nouns and terms kept as written
 
