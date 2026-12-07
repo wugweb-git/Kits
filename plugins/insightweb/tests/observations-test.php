@@ -156,3 +156,12 @@ iw_check( 'off' === insightweb_si_bing_blank( false, false, '' ), 'bing: with Bi
 iw_check( 'refused' === insightweb_si_bing_blank( true, true, 'x' ), 'bing: a refused request is named before a failure' );
 iw_check( 'failed' === insightweb_si_bing_blank( true, false, 'Bing answered 500.' ), 'bing: a failed run is named' );
 iw_check( 'none' === insightweb_si_bing_blank( true, false, '' ), 'bing: a connected Bing with no figure for the keyword is no data, not a fault' );
+
+/* ---------- 7d. Pages: Analytics and Search Console keys join on one form ---------- */
+
+iw_check( '/guide/x/' === insightweb_si_page_join_key( '/Guide/X?utm=1', 'add' ), 'pages join: query dropped, case folded, slash added on an add-slash site' );
+iw_check( '/guide/x' === insightweb_si_page_join_key( '/guide/x/', 'strip' ), 'pages join: the trailing slash is removed on a strip-slash site' );
+iw_check( '/café/' === insightweb_si_page_join_key( '/caf%C3%A9', 'add' ), 'pages join: percent-encoding is decoded before the join' );
+iw_check( '/a/logo.png' === insightweb_si_page_join_key( '/a/logo.png', 'add' ), 'pages join: a file path keeps no slash' );
+iw_check( '/' === insightweb_si_page_join_key( '/', 'strip' ) && '/guide/x/' === insightweb_si_page_join_key( 'guide/x/', 'add' ), 'pages join: the home page stays a slash, and a path without one gets it' );
+iw_check( '/guide/x' === insightweb_si_page_join_key( '/guide/x', '' ), 'pages join: with plain permalinks the path is left as it is' );

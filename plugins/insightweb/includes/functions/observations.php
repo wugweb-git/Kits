@@ -132,3 +132,28 @@ function insightweb_si_bing_blank( bool $on, bool $refused, string $problem ): s
 	}
 	return '' !== $problem ? 'failed' : 'none';
 }
+
+/**
+ * The key a page is joined on across Analytics (GA4) and Search Console (observations, item 7d): query and fragment
+ * dropped, percent-encoding decoded, lower case, a leading slash, and the site's trailing slash rule ('add' adds it to
+ * a page path without a file extension, 'strip' removes it, '' leaves the path as it is). Both sources use it, so the
+ * same page is one row.
+ *
+ * @param string $page  Page path or address as stored.
+ * @param string $slash The site's rule: 'add', 'strip' or ''.
+ */
+function insightweb_si_page_join_key( string $page, string $slash ): string {
+	$p = strtolower( rawurldecode( (string) strtok( (string) strtok( $page, '?' ), '#' ) ) );
+	if ( '' === $p ) {
+		return '';
+	}
+	if ( '/' !== $p[0] ) {
+		$p = '/' . $p;
+	}
+	if ( 'add' === $slash && '/' !== substr( $p, -1 ) && ! preg_match( '/\.[a-z0-9]{2,5}$/', $p ) ) {
+		$p .= '/';
+	} elseif ( 'strip' === $slash && strlen( $p ) > 1 && '/' === substr( $p, -1 ) ) {
+		$p = rtrim( $p, '/' );
+	}
+	return $p;
+}
