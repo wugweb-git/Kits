@@ -1066,5 +1066,6 @@ iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insi
 require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detection, preview
 require __DIR__ . '/rec-store-test.php'; // the recommendation records: states, attempts, material change, the earlier log both ways
 require __DIR__ . '/rec-sources-test.php'; // the recommendation sources: feeds, source states, the window
+require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
 
 exit( $GLOBALS['iw_fail'] );
