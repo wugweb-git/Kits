@@ -1064,5 +1064,6 @@ iw_check( ! in_array( 32, array_keys( insightweb_kw_role_slugs() ), true ) && 0 
 iw_check( array( 5, '' ) === insightweb_kw_roles_check( 1, 4, 0 ) && '' !== insightweb_kw_roles_check( 1, INSIGHTWEB_KW_ROLE_EXCLUDE, 0 )[1], 'roles check: other roles still work, Include with Exclude refused' );
 
 require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detection, preview
+require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
 
 exit( $GLOBALS['iw_fail'] );
