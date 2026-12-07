@@ -1,0 +1,388 @@
+<?php
+/**
+ * The recommendation engine (includes/functions/recommendations.php) with no WordPress:
+ *
+ * 1. The worked example: a term at position 12 (110 extra clicks) and a page at position 3 (280), with the site's curves
+ *    and with the fallback table; the page first, by about 2.5 times.
+ * 2. The page curve: built from by-page rows (10+ impressions, 5+ pages per position); the term curve unchanged.
+ * 3. The missing-data rule: an impact input NA sends the item to investigate (never 0); a supporting input NA sets
+ *    confidence 0.4; a known zero is 0; the six source states (a rule off, or NA for its impact).
+ * 4. The three places and their order: fix first (tiers, severity, confirmed duplicates), ranked by priority,
+ *    investigate; stable for the same data; the limit cuts from the end.
+ * 5. One page, one place: linked items without merging records.
+ * 6. The item shape: every key present, with the values the contract allows.
+ * 7. Regression: the three existing rules fire on the same inputs as before, with the same ids and scores.
+ * 8. The builder reads no site data, options, database or network.
+ *
+ * Usage: php plugins/insightweb/tests/rec-engine-test.php
+ *
+ * @package insightweb
+ */
+
+// phpcs:disable -- a command-line test with stand-ins for WordPress.
+define( 'ABSPATH', '/' );
+const DAY_IN_SECONDS    = 86400;
+const MINUTE_IN_SECONDS = 60;
+
+$GLOBALS['re_fail'] = 0;
+
+/** Stub: translation passthrough. */
+function __( $s, $d = '' ) {
+	return $s;
+}
+/** Stub: number formatting. */
+function number_format_i18n( $n, $d = 0 ) {
+	return number_format( (float) $n, (int) $d );
+}
+/** Stub: hooks are not run here. */
+function add_action() {}
+/** Stub. */
+function add_filter() {}
+/** Stub: filters pass the value through. */
+function apply_filters( $hook, $value = null ) {
+	return $value;
+}
+/** Stub: no transients. */
+function get_transient( $k ) {
+	return false;
+}
+/** Stub. */
+function set_transient( $k, $v, $t = 0 ) {
+	return true;
+}
+
+/** One check: prints ok or FAIL, counts failures. */
+function chk( bool $ok, string $what ): void {
+	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $what . "\n";
+	if ( ! $ok ) {
+		$GLOBALS['re_fail']++;
+	}
+}
+
+/** Items of one type, in list order. */
+function re_of( array $items, string $type ): array {
+	return array_values( array_filter( $items, fn( $it ) => $it['type'] === $type ) );
+}
+
+/** Index of the first item with this type and target, or -1. */
+function re_at( array $items, string $type, string $target ): int {
+	foreach ( $items as $i => $it ) {
+		if ( $it['type'] === $type && $it['target'] === $target ) {
+			return $i;
+		}
+	}
+	return -1;
+}
+
+require __DIR__ . '/../includes/functions/score.php';
+require __DIR__ . '/../includes/functions/compute.php';
+require __DIR__ . '/../includes/functions/recommendations.php';
+
+$ok_states = array(); // every source ok (the default).
+
+/* ---------- 1. Worked example ---------- */
+$kw = array( array( 'label' => 'term twelve', 'impr' => 2000, 'clicks' => 10, 'pos' => 12.0 ) );
+$pg = array( '/page-three' => array( 'clicks' => 120, 'impr' => 4000, 'pos' => 3.0 ) );
+
+$site = insightweb_rec_build( $kw, $pg, array( 'term_curve' => array( 5 => 0.06 ), 'page_curve' => array( 3 => 0.10 ) ) );
+$st   = $site[ re_at( $site, 'striking', 'term twelve' ) ] ?? null;
+$lc   = $site[ re_at( $site, 'low-ctr', '/page-three' ) ] ?? null;
+chk( null !== $st && abs( $st['impact'] - 110.0 ) < 0.01, 'worked example: a term at position 12, 2,000 impressions, 10 clicks gains 110 extra clicks (site curve)' );
+chk( null !== $lc && abs( $lc['impact'] - 280.0 ) < 0.01, 'worked example: a page at position 3, 4,000 impressions at 3% (usual 10%) gains 280 extra clicks (site curve)' );
+chk( 'site_curve' === $st['baseline'] && 'site_curve' === $lc['baseline'] && 1.0 === $st['confidence'] && 1.0 === $lc['confidence'], 'site curves: baseline site_curve, confidence 1.0' );
+chk( abs( $st['priority'] - 110.0 ) < 0.01 && abs( $lc['priority'] - 280.0 ) < 0.01, 'priority = impact x confidence x ease x m_c (ease 1, m_c 1)' );
+chk( $lc['priority'] > $st['priority'] && $lc['priority'] / $st['priority'] > 2.4 && $lc['priority'] / $st['priority'] < 2.6, 'worked example: the page comes first, by about 2.5 times' );
+chk( array( 'site_curve' ) === array_values( array_unique( array_column( array( $st, $lc ), 'baseline' ) ) ), 'worked example: both items use the site curves' );
+
+$fb = insightweb_rec_build( $kw, $pg );
+$fs = $fb[ re_at( $fb, 'striking', 'term twelve' ) ];
+$fl = $fb[ re_at( $fb, 'low-ctr', '/page-three' ) ];
+chk( 'fallback' === $fs['baseline'] && 0.7 === $fs['confidence'] && abs( $fs['priority'] - 77.0 ) < 0.01, 'no curve: the fixed table is the labelled fallback, confidence 0.7 (priority 77)' );
+chk( abs( $fs['impact'] - 110.0 ) < 0.01 && abs( $fl['impact'] - 280.0 ) < 0.01 && 'fallback' === $fl['baseline'], 'no curve: the same 110 and 280 from the fallback table' );
+
+/* ---------- 2. Curves ---------- */
+$pc = insightweb_si_page_ctr_curve( array(
+	array( 3.2, 2, 20 ), array( 3.0, 2, 20 ), array( 2.9, 2, 20 ), array( 3.4, 2, 20 ), array( 3.1, 2, 20 ), // five pages at 0.1
+	array( 3.0, 9, 9 ),                                                                                     // under 10 impressions
+	array( 7.0, 5, 50 ), array( 7.0, 5, 50 ), array( 7.0, 5, 50 ), array( 7.0, 5, 50 ),                     // only four pages
+) );
+chk( isset( $pc[3] ) && abs( $pc[3] - 0.1 ) < 1e-9, 'page curve: the median of pages with 10+ impressions at the rounded position' );
+chk( ! isset( $pc[7] ), 'page curve: a position with fewer than 5 pages has no value (fallback applies)' );
+$tc = insightweb_si_ctr_curve( array( array( 5.0, 6, 100 ), array( 5.1, 6, 100 ), array( 4.9, 6, 100 ), array( 5.0, 6, 100 ), array( 5.0, 6, 100 ) ) );
+chk( isset( $tc[5] ) && abs( $tc[5] - 0.06 ) < 1e-9, 'term curve: unchanged behaviour (median, 5 terms per position)' );
+chk( insightweb_si_page_ctr_curve( array() ) === array(), 'page curve: no rows, no curve' );
+
+/* ---------- 3. Missing data and source states ---------- */
+$g_nv = insightweb_rec_build( array(), array(), array( 'gaps' => array( array( 'target' => 'no volume term', 'impr' => 300, 'volume28' => null, 'pos' => null, 'has_page' => false ) ) ) );
+$g    = $g_nv[ re_at( $g_nv, 'gap', 'no volume term' ) ] ?? null;
+chk( null !== $g && 'investigate' === $g['place'] && null === $g['impact'] && null === $g['priority'], 'no volume: a gap is investigate with impact null, never 0' );
+chk( null !== $g && in_array( 'volume28', $g['na'], true ), 'no volume: the missing input is listed' );
+
+$g_zero = insightweb_rec_build( array(), array(), array( 'gaps' => array( array( 'target' => 'zero volume term', 'impr' => 0, 'volume28' => 0, 'pos' => null, 'has_page' => false ) ) ) );
+$gz     = $g_zero[ re_at( $g_zero, 'gap', 'zero volume term' ) ] ?? null;
+chk( null !== $gz && 'ranked' === $gz['place'] && 0.0 === $gz['impact'] && 0.0 === $gz['priority'], 'a known zero volume is a measured 0: ranked with impact 0' );
+
+$g_na = insightweb_rec_build( array(), array(), array( 'sources' => array( 'volume' => 'not_connected' ), 'gaps' => array( array( 'target' => 'volume is off', 'impr' => 300, 'volume28' => 900, 'pos' => null, 'has_page' => false ) ) ) );
+$gn   = $g_na[ re_at( $g_na, 'gap', 'volume is off' ) ] ?? null;
+chk( null !== $gn && 'investigate' === $gn['place'] && null === $gn['impact'] && in_array( 'volume', $gn['na'], true ), 'volume source not connected: an impact input NA, so investigate, even with a figure present' );
+
+$g_off = insightweb_rec_build( array(), array(), array( 'sources' => array( 'volume' => 'switched_off' ), 'gaps' => array( array( 'target' => 'off term', 'impr' => 300, 'volume28' => 900, 'pos' => null, 'has_page' => false ) ) ) );
+chk( array() === re_of( $g_off, 'gap' ), 'volume switched off: the gap rule does not run at all' );
+
+$kw_s   = array( array( 'label' => 'term twelve', 'impr' => 2000, 'clicks' => 10, 'pos' => 12.0 ) );
+$a_ok   = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'sources' => array( 'pagespeed' => 'ok' ) ) );
+$a_fail = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'sources' => array( 'pagespeed' => 'failed' ) ) );
+chk( $a_ok[0]['impact'] === $a_fail[0]['impact'] && $a_ok[0]['confidence'] === $a_fail[0]['confidence'], 'a failed source the rule does not use has no effect on it' );
+
+$s_na = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'sources' => array( 'search_console' => 'not_connected' ) ) );
+chk( 'investigate' === $s_na[0]['place'] && null === $s_na[0]['impact'] && null === $s_na[0]['priority'], 'striking: the Search Console impact source NA sends the item to investigate' );
+
+$off_kw = insightweb_rec_build( $kw_s, array(), array( 'sources' => array( 'search_console' => 'not_installed' ) ) );
+chk( array() === re_of( $off_kw, 'striking' ), 'striking: a source not installed means the rule does not run' );
+$states_ok = true;
+foreach ( array( 'not_installed', 'switched_off' ) as $s ) {
+	$states_ok = $states_ok && ! insightweb_rec_rule_runs( 'striking', array( 'search_console' => $s ) );
+}
+foreach ( array( 'ok', 'not_connected', 'failed', 'not_yet' ) as $s ) {
+	$states_ok = $states_ok && insightweb_rec_rule_runs( 'striking', array( 'search_console' => $s ) );
+}
+chk( $states_ok, 'six states: not installed and switched off stop the rule; ok, not connected, failed and not yet let it run' );
+
+$pos_null = insightweb_rec_build( array( array( 'label' => 'no position', 'impr' => 900, 'clicks' => 1, 'pos' => null ) ), array() );
+chk( array() === re_of( $pos_null, 'striking' ), 'striking: a term with no position is not listed' );
+
+$dup_na = insightweb_rec_build( array(), array( '/a' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ), '/a/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ) ) );
+$dn     = re_of( $dup_na, 'duplicate' )[0] ?? null;
+chk( null !== $dn && 'fix_first' === $dn['place'] && 0.4 === $dn['confidence'] && in_array( 'canonical_redirect', $dn['na'], true ), 'duplicate with no canonical or redirect data: fix first, confidence 0.4, the missing input listed' );
+chk( null !== $dn && null === $dn['impact'] && 3 === $dn['fix_tier'] && null === $dn['priority'], 'duplicate: no click figure, fix tier 3' );
+
+$dup_ok = insightweb_rec_build( array(), array( '/k' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'canonical' => '/k' ), '/k/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'canonical' => '/k' ) ) );
+$dk     = re_of( $dup_ok, 'duplicate' )[0] ?? null;
+chk( null !== $dk && true === $dk['confirmed'] && 1.0 === $dk['confidence'] && array() === $dk['na'], 'duplicate: the same canonical in the group confirms it' );
+
+$dup_redir = insightweb_rec_build( array(), array( '/r' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ), '/r/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'redirect_to' => '/r' ) ) );
+chk( true === ( re_of( $dup_redir, 'duplicate' )[0]['confirmed'] ?? null ), 'duplicate: one address redirecting to another confirms it' );
+
+$dup_diff = insightweb_rec_build( array(), array( '/d' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'canonical' => '/d' ), '/d/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'canonical' => '/elsewhere' ) ) );
+$dd       = re_of( $dup_diff, 'duplicate' )[0] ?? null;
+chk( null !== $dd && 'investigate' === $dd['place'] && null === $dd['fix_tier'], 'duplicate: addresses that declare different canonicals are investigate (possible duplicates)' );
+
+$cr = insightweb_rec_build( array(), array(), array( 'crawler_access' => array(
+	array( 'target' => '/', 'crawler' => 'GPTBot', 'impr' => null, 'status' => 503, 'challenge' => false ),
+	array( 'target' => '/x/', 'crawler' => 'GPTBot', 'impr' => 40, 'status' => 403, 'challenge' => false ),
+	array( 'target' => '/x/', 'crawler' => 'ClaudeBot', 'impr' => 40, 'status' => null, 'challenge' => true ),
+	array( 'target' => '/y/', 'crawler' => 'Googlebot', 'impr' => 40, 'status' => 200, 'challenge' => false ),
+	array( 'target' => '/z/', 'crawler' => 'Googlebot', 'impr' => 40, 'status' => null, 'challenge' => false ),
+) ) );
+$crw = re_of( $cr, 'crawler-access' );
+chk( 3 === count( $crw ), 'crawler: one item per crawler and page; a 200 answer and a not-answered page are not flagged' );
+chk( 'site' === ( $crw[ array_search( '/', array_column( $crw, 'target' ), true ) ]['scope'] ?? null ) || 'site' === ( $crw[0]['scope'] ?? null ), 'crawler: the home page failing is site-wide' );
+chk( count( array_unique( array_column( $crw, 'id' ) ) ) === 3, 'crawler: two crawlers on one page get two ids' );
+
+/* ---------- 4. Places, order and stability ---------- */
+$order_in = array(
+	'not_indexed'     => array( array( 'target' => '/x', 'impr' => 10, 'reason' => 'Crawled, not indexed' ), array( 'target' => '/y', 'impr' => 500, 'reason' => 'Not found' ), array( 'target' => '/z', 'impr' => null, 'reason' => '' ) ),
+	'clarity_flags'   => array( array( 'target' => '/c', 'impr' => 900, 'days_flagged' => 5 ) ),
+	'pagespeed_flags' => array( array( 'target' => '/p', 'impr' => 10, 'mobile_score' => 40 ) ),
+);
+$ord = insightweb_rec_build( array(), array( '/d' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ), '/d/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ) ), array_merge( $order_in, array( 'limit' => 99 ) ) );
+$types = array_column( $ord, 'type' );
+chk( array( 'not-indexed', 'not-indexed', 'not-indexed', 'pagespeed-flag', 'clarity-flag', 'duplicate' ) === $types, 'fix first: not indexed first (by impressions, unknown last), then page quality by severity, then duplicates' );
+$titles = array_column( re_of( $ord, 'not-indexed' ), 'target' );
+chk( array( '/y', '/x', '/z' ) === $titles, 'fix first: not-indexed items by 28-day impressions, unknown last' );
+chk( 'high' === $ord[3]['severity'] && 'medium' === $ord[4]['severity'], 'fix first: PageSpeed under 50 (high) before a Clarity flag, even with fewer impressions' );
+chk( 'fix_first' === $ord[0]['place'] && null === $ord[0]['impact'] && null === $ord[0]['priority'], 'fix first items have no impact and no priority' );
+
+$dup_mix = insightweb_rec_build( array(), array(
+	'/k'      => array( 'clicks' => 1, 'impr' => 150, 'pos' => 20.0, 'canonical' => '/k' ),
+	'/k/'     => array( 'clicks' => 1, 'impr' => 150, 'pos' => 20.0, 'canonical' => '/k' ),
+	'/m'      => array( 'clicks' => 1, 'impr' => 90, 'pos' => 20.0 ),
+	'/m/'     => array( 'clicks' => 1, 'impr' => 90, 'pos' => 20.0 ),
+	'/m/index.html' => array( 'clicks' => 1, 'impr' => 90, 'pos' => 20.0 ),
+), array( 'limit' => 99 ) );
+$dm = re_of( $dup_mix, 'duplicate' );
+chk( 2 === count( $dm ) && true === $dm[0]['confirmed'] && false === $dm[1]['confirmed'] && 3 === $dm[1]['group_size'], 'duplicates: confirmed groups first, then unconfirmed; group size counted' );
+
+$rank_in = array(
+	array( 'label' => 'alpha term', 'impr' => 900, 'clicks' => 9, 'pos' => 11.2 ),
+	array( 'label' => 'beta term', 'impr' => 120, 'clicks' => 1, 'pos' => 15.0 ),
+	array( 'label' => 'gamma term', 'impr' => 4000, 'clicks' => 40, 'pos' => 18.0 ),
+	array( 'label' => 'delta term', 'impr' => 300, 'clicks' => 0, 'pos' => 9.0 ),
+);
+$rk = insightweb_rec_build( $rank_in, array(), array( 'limit' => 99 ) );
+$pr = array_column( $rk, 'priority' );
+$sorted = true;
+for ( $i = 1; $i < count( $pr ); $i++ ) {
+	$sorted = $sorted && $pr[ $i - 1 ] >= $pr[ $i ];
+}
+chk( $sorted && count( $pr ) === 4, 'ranked: sorted by priority, highest first' );
+
+$rev = insightweb_rec_build( array_reverse( $rank_in ), array_reverse( array( '/q' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ), '/r' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ) ), true ), array( 'limit' => 99 ) );
+$fwd = insightweb_rec_build( $rank_in, array( '/q' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ), '/r' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ) ), array( 'limit' => 99 ) );
+chk( array_column( $fwd, 'id' ) === array_column( $rev, 'id' ) && array_column( $fwd, 'id' ) === array_column( insightweb_rec_build( $rank_in, array( '/q' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ), '/r' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ) ), array( 'limit' => 99 ) ), 'id' ), 'stable order: the same data gives the same order, whatever the input order' );
+
+$lim = insightweb_rec_build( $rank_in, array(), array( 'limit' => 2 ) );
+chk( 2 === count( $lim ) && $lim[0]['id'] === $rk[0]['id'] && $lim[1]['id'] === $rk[1]['id'], 'limit: cuts from the end of the list' );
+
+$tops = insightweb_rec_build( $rank_in, array(), array( 'term_curve' => array( 5 => 0.06 ) ) );
+chk( ! empty( array_filter( $tops, fn( $it ) => 'ranked' === $it['place'] ) ), 'ranked list: at least one ranked item' );
+
+/* ---------- 5. One page, one place ---------- */
+$one = insightweb_rec_build( array(), array( '/guide/' => array( 'clicks' => 3, 'impr' => 1000, 'pos' => 3.0 ) ), array( 'clarity_flags' => array( array( 'target' => '/guide/', 'impr' => 1000, 'days_flagged' => 4 ) ), 'limit' => 99 ) );
+$groups = insightweb_rec_one_page( $one );
+chk( 1 === count( $groups ) && 'low-ctr' === $groups[0]['primary']['type'] && 'clarity-flag' === $groups[0]['linked'][0]['type'], 'one page one place: the page appears once, under its largest-impact item, with the other item linked' );
+chk( 2 === count( $one ) && 'low-ctr' === $one[0]['type'] || 'clarity-flag' === $one[0]['type'], 'one page one place: records are not merged (both kept)' );
+
+$one_dup = insightweb_rec_build( array(), array(
+	'/two'  => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0 ),
+	'/two/' => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0 ),
+), array( 'limit' => 99 ) );
+$gd = insightweb_rec_one_page( $one_dup );
+chk( 1 === count( $gd ) && 'duplicate' === $gd[0]['primary']['type'] && 'fix_first' === $gd[0]['place'] && 'low-ctr' === $gd[0]['linked'][0]['type'], 'one page one place: a page in a duplicate group stays once in fix first, the duplicate is primary' );
+chk( array() === insightweb_rec_one_page( array() ), 'one page one place: no items, no groups' );
+
+/* ---------- 6. Gaps from rising, and evidence ---------- */
+$ev = insightweb_rec_build( $kw, $pg, array( 'term_curve' => array( 5 => 0.06 ), 'gaps' => array( array( 'target' => 'new idea', 'impr' => 10, 'volume28' => 400, 'pos' => null, 'has_page' => false ) ), 'rising' => array( array( 'target' => 'term twelve', 'impr' => 2000, 'growth' => 1.5, 'page' => '/term-page', 'volume28' => null ), array( 'target' => 'new idea', 'impr' => 10, 'growth' => null, 'page' => null, 'volume28' => 400 ) ) ) );
+$st2 = $ev[ re_at( $ev, 'striking', 'term twelve' ) ] ?? null;
+chk( null !== $st2 && in_array( 'rising', $st2['sources'], true ), 'rising with a matching page is evidence on the striking item' );
+$ni = re_of( $ev, 'gap' );
+chk( 1 === count( $ni ) && abs( $ni[0]['impact'] - 24.0 ) < 0.01 && in_array( 'rising', $ni[0]['sources'], true ), 'rising without a page is a gap item: 400 x 0.06 = 24, and one record per term' );
+
+/* ---------- 7. Shape contract ---------- */
+$mixed = insightweb_rec_build( $rank_in, array( '/two' => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0 ), '/two/' => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0 ) ), array(
+	'gaps' => array( array( 'target' => 'g', 'impr' => 5, 'volume28' => null, 'pos' => null, 'has_page' => false ) ),
+	'not_indexed' => array( array( 'target' => '/n', 'impr' => 1, 'reason' => 'r' ) ),
+	'clarity_flags' => array( array( 'target' => '/two', 'impr' => 400, 'days_flagged' => 3 ) ),
+	'limit' => 99,
+) );
+$keys = array( 'id', 'type', 'cohort', 'target', 'title', 'detail', 'facts', 'score', 'rule_id', 'rule_version', 'place', 'impact', 'impact_kind', 'confidence', 'ease', 'm_c', 'priority', 'baseline', 'na', 'sources', 'fix_tier', 'severity' );
+$shape_ok = true;
+foreach ( $mixed as $it ) {
+	foreach ( $keys as $k ) {
+		$shape_ok = $shape_ok && array_key_exists( $k, $it );
+	}
+	$shape_ok = $shape_ok && in_array( $it['place'], array( 'ranked', 'fix_first', 'investigate' ), true );
+	$shape_ok = $shape_ok && ( null === $it['impact'] || is_float( $it['impact'] ) );
+	$shape_ok = $shape_ok && in_array( $it['confidence'], array( 1.0, 0.7, 0.4 ), true );
+	$shape_ok = $shape_ok && 1 === $it['ease'] && 1 === $it['m_c'];
+	$shape_ok = $shape_ok && ( 'ranked' === $it['place'] ? null !== $it['impact'] && null !== $it['priority'] : null === $it['priority'] );
+	$shape_ok = $shape_ok && ( 'fix_first' === $it['place'] ? null === $it['impact'] && null !== $it['fix_tier'] : true );
+	$shape_ok = $shape_ok && 'investigate' === $it['place'] ? null === $it['impact'] : true;
+	$shape_ok = $shape_ok && 1 === preg_match( '/^[a-f0-9]{12}$/', (string) $it['id'] );
+}
+chk( $shape_ok && count( $mixed ) >= 6, 'shape: every item has every contract key, with values the contract allows' );
+chk( in_array( 'ranked', array_column( $mixed, 'place' ), true ) && in_array( 'fix_first', array_column( $mixed, 'place' ), true ) && in_array( 'investigate', array_column( $mixed, 'place' ), true ), 'shape: all three places appear in one mixed build' );
+
+/* ---------- 8. Regression: the three existing rules fire on the same inputs as before ---------- */
+$rkw = array(
+	array( 'label' => 'alpha term', 'impr' => 900, 'clicks' => 9, 'pos' => 11.2 ),
+	array( 'label' => 'beta term', 'impr' => 120, 'clicks' => 1, 'pos' => 15.0 ),
+	array( 'label' => 'top term', 'impr' => 5000, 'clicks' => 900, 'pos' => 2.0 ),
+	array( 'label' => 'tiny term', 'impr' => 10, 'clicks' => 0, 'pos' => 12.0 ),
+	array( 'label' => 'dismissed term', 'impr' => 800, 'clicks' => 1, 'pos' => 12.0, 'dismissed' => 1 ),
+	array( 'label' => 'excluded term', 'impr' => 800, 'clicks' => 1, 'pos' => 12.0, 'roles' => 128 ),
+);
+$rpg = array(
+	'/guide/'      => array( 'clicks' => 3, 'impr' => 1000, 'pos' => 3.0 ),
+	'/fine/'       => array( 'clicks' => 120, 'impr' => 1000, 'pos' => 3.0 ),
+	'/two'         => array( 'clicks' => 5, 'impr' => 150, 'pos' => 20.0 ),
+	'/two/'        => array( 'clicks' => 7, 'impr' => 200, 'pos' => 20.0 ),
+	'/Mixed/Case/' => array( 'clicks' => 1, 'impr' => 120, 'pos' => 30.0 ),
+	'/mixed/case'  => array( 'clicks' => 1, 'impr' => 90, 'pos' => 30.0 ),
+);
+$reg = insightweb_rec_build( $rkw, $rpg, array( 'limit' => 99 ) );
+$targets = function ( string $t ) use ( $reg ) {
+	$o = array();
+	foreach ( $reg as $it ) {
+		if ( $it['type'] === $t ) {
+			$o[] = $it['target'];
+		}
+	}
+	sort( $o );
+	return $o;
+};
+chk( array( 'alpha term', 'beta term' ) === $targets( 'striking' ), 'regression: striking fires on the same two terms' );
+chk( array( '/guide/' ) === $targets( 'low-ctr' ), 'regression: low-ctr fires on the same page only' );
+chk( array( '/mixed/case', '/two' ) === $targets( 'duplicate' ), 'regression: duplicate fires on the same two groups' );
+
+$alpha = $reg[ re_at( $reg, 'striking', 'alpha term' ) ];
+$guide = $reg[ re_at( $reg, 'low-ctr', '/guide/' ) ];
+$two   = $reg[ re_at( $reg, 'duplicate', '/two' ) ];
+chk( substr( md5( 'striking|alpha term' ), 0, 12 ) === $alpha['id'] && substr( md5( 'ctr|/guide/' ), 0, 12 ) === $guide['id'] && substr( md5( 'dup|/two' ), 0, 12 ) === $two['id'], 'regression: the ids are the same as before (striking, ctr and dup prefixes)' );
+$legacy_ctr_score = (int) min( 100, round( ( 0.10 - 3 / 1000 ) / 0.10 * 60 + min( 40, 1000 / 50 ) ) );
+chk( $legacy_ctr_score === $guide['score'], 'regression: the low-ctr display score is the old formula (' . $legacy_ctr_score . ')' );
+chk( (int) min( 100, 40 + 350 / 50 ) === $two['score'], 'regression: the duplicate display score is the old formula (40 + impressions / 50)' );
+chk( insightweb_si_score( array( 'impr' => 900, 'clicks' => 9, 'pos' => 11.2, 'growth' => null, 'trends' => null ) )['score'] === $alpha['score'], 'regression: the striking display score is the old keyword score' );
+
+$exp_ok = array(
+	array( 1.5, 0.28 ), array( 1.6, 0.15 ), array( 2.5, 0.15 ), array( 2.6, 0.10 ), array( 3.5, 0.10 ), array( 3.6, 0.06 ), array( 5.5, 0.06 ), array( 5.6, 0.03 ),
+);
+$exp_pass = true;
+foreach ( $exp_ok as $pair ) {
+	$exp_pass = $exp_pass && abs( insightweb_rec_expected_ctr( $pair[0] ) - $pair[1] ) < 1e-9;
+}
+chk( $exp_pass, 'regression: the fixed click-rate table is unchanged (boundaries)' );
+chk( insightweb_rec_path_key( '/index.html' ) === '/' && insightweb_rec_path_key( '/A/b/index.php?x=1' ) === '/a/b', 'regression: the path key is unchanged' );
+
+/* ---------- 9. Registry and rule set version ---------- */
+$registry = insightweb_rec_registry();
+$reg_ok   = 10 === count( $registry );
+foreach ( $registry as $id => $r ) {
+	foreach ( array( 'cohort', 'purpose', 'inputs', 'thresholds', 'sources', 'status', 'version' ) as $k ) {
+		$reg_ok = $reg_ok && array_key_exists( $k, $r );
+	}
+	$reg_ok = $reg_ok && in_array( $r['status'], array( 'live', 'ready' ), true ) && $r['version'] >= 1;
+}
+chk( $reg_ok, 'registry: ten rules, each with cohort, purpose, inputs, thresholds, sources, status and version' );
+chk( is_int( INSIGHTWEB_REC_RULE_SET_VERSION ) && INSIGHTWEB_REC_RULE_SET_VERSION >= 1, 'rule set version: one whole number' );
+$v7 = insightweb_rec_build( $kw, array(), array( 'rule_set_version' => 7 ) );
+chk( 7 === ( $v7[0]['rule_set'] ?? null ), 'rule set version: the version passed in is on every item' );
+
+/* ---------- 10. Builder purity ---------- */
+$src = file_get_contents( __DIR__ . '/../includes/functions/recommendations.php' );
+$from = strpos( $src, 'function insightweb_rec_build(' );
+$to   = strpos( $src, 'function insightweb_recommendations(' );
+$body = substr( $src, $from, $to - $from );
+chk( false !== $from && false !== $to && 0 === preg_match( '/apply_filters\(|get_option\(|wpdb|get_transient\(|set_transient\(|insightweb_si_(ready|page_metrics|ctr_curve|page_ctr_curve)\(|wp_remote|add_action\(/', $body ), 'purity: the builder calls no site data, option, database, transient, network or hook' );
+
+/* ---------- 11. The sources feed as it ships (rec-sources.php shapes) ---------- */
+$bing = insightweb_rec_build( array(), array(), array( 'bing_crawl' => array( array( 'target' => null, 'site_wide' => true, 'finding' => 'code-4xx', 'days_with' => 3, 'latest_day' => '2026-12-05', 'latest' => 'x', 'impr' => null ) ) ) );
+$bi   = re_of( $bing, 'bing-crawl' )[0] ?? null;
+chk( null !== $bi && 'site' === $bi['target'] && 'fix_first' === $bi['place'] && 1 === $bi['fix_tier'] && 'site' === $bi['scope'] && $bi['id'] === substr( md5( 'bing-crawl|site|4xx' ), 0, 12 ), 'bing crawl with no target: a site-wide fix-first item, id from the type and the finding' );
+
+$cs = insightweb_rec_build( array(), array(), array( 'crawler_access' => array(
+	array( 'target' => '/', 'crawler' => 'GPTBot', 'kind' => 'ai', 'problem' => 'http', 'code' => 503, 'runner' => 'r', 'site_wide' => true, 'impr' => null ),
+	array( 'target' => '/x/', 'crawler' => 'GPTBot', 'kind' => 'ai', 'problem' => 'no_answer', 'code' => null, 'runner' => 'r', 'site_wide' => false, 'impr' => 10 ),
+) ) );
+$csi = re_of( $cs, 'crawler-access' );
+chk( 2 === count( $csi ) && 'site' === $csi[ array_search( '/', array_column( $csi, 'target' ), true ) ]['scope'] && false !== strpos( $csi[ array_search( '/x/', array_column( $csi, 'target' ), true ) ]['detail'], 'no answer' ), 'crawler feed rows: problem and code decide the flag; no answer is flagged; the home page is site-wide' );
+
+$cl = insightweb_rec_build( array(), array(), array( 'clarity_flags' => array( array( 'target' => '/c/', 'flagged_days' => 4, 'impr' => 30 ) ) ) );
+chk( 1 === count( re_of( $cl, 'clarity-flag' ) ), 'clarity feed rows: flagged_days (3 or more) makes the item' );
+
+$rs = insightweb_rec_build( array(), array(), array( 'gaps' => array( array( 'target' => 'rising gap', 'impr' => null, 'volume_28d' => null, 'position' => null, 'status' => 'gap' ) ), 'rising' => array(
+	array( 'target' => 'rising gap', 'impr' => null, 'growth' => 2.0, 'state' => 'new', 'matching_page' => null, 'linked_impr' => 999 ),
+	array( 'target' => 'dismissed one', 'impr' => null, 'growth' => 2.0, 'state' => 'dismissed', 'matching_page' => null ),
+) ) );
+$rg = re_of( $rs, 'gap' );
+chk( 1 === count( $rg ) && 'investigate' === $rg[0]['place'] && null === $rg[0]['impact'] && in_array( 'rising', $rg[0]['sources'], true ), 'rising feed: no volume means investigate; one record per term; a dismissed term is left out' );
+chk( null === $rg[0]['impr'], 'rising feed: linked impressions are never read as the term impressions' );
+
+$dv = insightweb_rec_build( array(), array( '/r' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ) ), array( 'duplicate_evidence' => array( 'canonical_available' => false, 'redirect_available' => true, 'rows' => array( array( 'target' => '/r/', 'redirects_to' => '/r', 'canonical' => null, 'impr' => 60 ) ) ) ) );
+$dvd = re_of( $dv, 'duplicate' )[0] ?? null;
+chk( null !== $dvd && true === $dvd['confirmed'] && 1.0 === $dvd['confirmed'] + 0.0 * 0 && 'fix_first' === $dvd['place'], 'duplicate evidence: a redirect between the addresses confirms the group' );
+
+$raw_states = insightweb_rec_build( array(), array(), array(
+	'source_states' => array( 'bing_kw' => array( 'state' => 'off', 'fresh' => true ), 'gsc' => array( 'state' => 'ok', 'fresh' => false ), 'inspect' => 'no_data' ),
+	'gaps' => array( array( 'target' => 'some gap', 'impr' => 5, 'volume_28d' => 50.0, 'position' => null ) ),
+) );
+chk( array() === re_of( $raw_states, 'gap' ), 'source states as the feed gives them: bing_kw off stops the gap rule' );
+$norm = insightweb_rec_norm_states( array( 'gsc' => array( 'state' => 'failed', 'fresh' => false ), 'inspect' => 'no_data', 'crawl_inside' => 'ok', 'redirects' => 'not_connected', 'mystery' => 'ok' ) );
+chk( 'failed' === $norm['search_console'] && 'not_yet' === $norm['url_inspection'] && 'ok' === $norm['crawler_access'] && 'not_connected' === $norm['redirects'], 'state names: no_data is not yet; failed stays failed; unknown source keys are ignored' );
+
+/* ---------- Empty data ---------- */
+chk( array() === insightweb_rec_build( array(), array() ), 'empty data: an empty list' );
+chk( 1 === count( insightweb_rec_build( $rkw, $rpg, array( 'limit' => 1 ) ) ), 'limit: at least one item' );
+
+echo $GLOBALS['re_fail'] ? $GLOBALS['re_fail'] . " failed\n" : "all ok\n";
+exit( $GLOBALS['re_fail'] ? 1 : 0 );
