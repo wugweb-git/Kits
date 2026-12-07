@@ -632,9 +632,9 @@ function insightweb_rec_oi_run( string $key, array $c, array $p, array $ctx ): a
 }
 
 /**
- * Site changes that bear on a pattern. A note or event inside either window counts when its signal is one of the pattern's,
- * or it is site-wide (signal "any"), or it names the item's own page. Such a change is a possible confounder: it counts
- * against the pattern. Others are shown as context only.
+ * Site changes that bear on a pattern. A note inside either window counts against the pattern only when it names the item's
+ * own page, path or keyword (its page is then the item's target), or when its signal is one the pattern rests on. A
+ * site-wide note that names nothing is shown as context and never changes a decision.
  *
  * @param string $pattern Pattern key.
  * @param array  $ctx     Context (events).
@@ -648,9 +648,9 @@ function insightweb_rec_oi_relevant_changes( string $pattern, array $ctx, string
 		if ( ! is_array( $e ) || ! in_array( $e['window'] ?? '', array( 'current', 'previous' ), true ) ) {
 			continue;
 		}
-		$sig  = (string) ( $e['signal'] ?? 'any' );
+		$sig  = (string) ( $e['signal'] ?? '' );
 		$page = (string) ( $e['page'] ?? '' );
-		if ( 'any' === $sig || in_array( $sig, $signals, true ) || ( '' !== $page && $page === $target ) ) {
+		if ( ( '' !== $sig && in_array( $sig, $signals, true ) ) || ( '' !== $page && $page === $target ) ) {
 			$out[] = (string) ( $e['text'] ?? '' );
 		}
 	}
@@ -691,6 +691,9 @@ function insightweb_rec_oi_action( string $decision, ?string $pattern, string $t
 	}
 	if ( 'monitor' === $decision ) {
 		return __( 'Check again once the missing figures are stored, and read the result 28 days after any action.', 'insightweb' );
+	}
+	if ( 'duplicate' === $type && 'investigate' === $decision ) {
+		return __( 'Check whether the addresses show the same content, then choose one canonical address before changing anything.', 'insightweb' );
 	}
 	$pattern_text = array(
 		'impressions_up_position_stable' => __( 'Keep the page as it is and watch whether the extra impressions turn into clicks.', 'insightweb' ),
@@ -799,7 +802,15 @@ function insightweb_rec_oi_evaluate( array $item, array $ctx = array() ): array 
 	$hold_reason = '';
 	$interp      = '';
 
-	if ( ! $has_any ) {
+	if ( 'duplicate' === $type ) {
+		// Structural: the decision follows the address relation alone. Patterns add context only (see the return below).
+		// The builder has no redirect source yet, so the key is absent and the duplicate stays unconfirmed.
+		$confirmed   = true === ( $ctx['redirect'] ?? false );
+		$decision    = $confirmed ? 'act' : 'investigate';
+		$evidence    = $confirmed ? 'supported' : 'inconclusive';
+		$hold_reason = $confirmed ? '' : __( 'Neither a shared canonical address nor a redirect is recorded for these addresses.', 'insightweb' );
+		$interp      = null !== $fired ? (string) $res[ $fired ]['interp'] : __( 'The same page is reached under more than one address. Patterns add context only.', 'insightweb' );
+	} elseif ( ! $has_any ) {
 		$decision = 'none';
 		$interp   = __( 'No figures for this item in the two windows.', 'insightweb' );
 	} elseif ( null !== $fired ) {
@@ -893,11 +904,11 @@ function insightweb_rec_oi_evaluate( array $item, array $ctx = array() ): array 
 		'context'            => insightweb_rec_oi_entries( $item, $ctx, $c_raw, $p_raw, $fired, $res, $seasonal ),
 		'pattern'            => $fired,
 		'interpretation'     => $interp,
-		'counter_signals'    => $against,
+		'counter_signals'    => 'duplicate' === $type ? array() : $against,
 		'evidence_state'     => $evidence,
-		'recommended_action' => insightweb_rec_oi_action( $decision, $fired, $type ),
+		'recommended_action' => insightweb_rec_oi_action( $decision, 'duplicate' === $type ? null : $fired, $type ),
 		'hold_reason'        => $hold_reason,
-		'verification_plan'  => insightweb_rec_oi_verification( $fired ),
+		'verification_plan'  => insightweb_rec_oi_verification( 'duplicate' === $type ? null : $fired ),
 		'decision'           => $decision,
 	);
 }
@@ -984,6 +995,26 @@ function insightweb_rec_oi_entries( array $item, array $ctx, array $c, array $p,
 		$now  = count( array_filter( $events, static fn( $e ) => is_array( $e ) && 'current' === ( $e['window'] ?? '' ) ) );
 		$then = count( array_filter( $events, static fn( $e ) => is_array( $e ) && 'previous' === ( $e['window'] ?? '' ) ) );
 		$out['site_changes'] = $entry( __( 'Site changes', 'insightweb' ), $now, $then, null, __( 'Site notes dated in each window. They are context, and count against a pattern only when they bear on it.', 'insightweb' ), 'context' );
+		// One entry per note in either window, so each is visible. A note counts only when it names this item (its page is then set).
+		$n = 0;
+		foreach ( $events as $e ) {
+			if ( ! is_array( $e ) || ! in_array( $e['window'] ?? '', array( 'current', 'previous' ), true ) ) {
+				continue;
+			}
+			$names                    = '' !== (string) ( $e['page'] ?? '' );
+			$out[ 'site_note_' . $n ] = array(
+				'label'    => __( 'Site note', 'insightweb' ),
+				'state'    => 'available',
+				'role'     => 'context',
+				'current'  => null,
+				'previous' => null,
+				'change'   => null,
+				'text'     => (string) ( $e['text'] ?? '' ) . ' ' . ( $names
+					? __( '(names this item: it counts against a pattern it bears on)', 'insightweb' )
+					: __( '(context only: it names neither this item nor a signal of the pattern)', 'insightweb' ) ),
+			);
+			++$n;
+		}
 	} else {
 		$out['site_changes'] = $na( __( 'Site changes', 'insightweb' ), __( 'Site notes were not read.', 'insightweb' ) );
 	}
@@ -1142,10 +1173,11 @@ function insightweb_rec_oi_context( array $item ): array {
 		$events = array();
 		foreach ( insightweb_si_site_notes( $pre, $to ) as $note ) {
 			$day      = (string) ( $note['d'] ?? '' );
+			$names    = '' !== $target && false !== stripos( (string) ( $note['txt'] ?? '' ), $target );
 			$events[] = array(
 				'window' => $day >= $cur ? 'current' : 'previous',
-				'signal' => 'any',
-				'page'   => '',
+				'signal' => '', // free text names no signal; a signal-tagged note would set one
+				'page'   => $names ? $target : '', // the note names this item's page, path or keyword
 				'text'   => sprintf(
 					/* translators: 1: day, 2: the site note's own text. */
 					__( 'Site note on %1$s: %2$s', 'insightweb' ),

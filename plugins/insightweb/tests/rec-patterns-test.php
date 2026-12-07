@@ -189,6 +189,22 @@ rp_check( 'monitor' === $r['decision'] && array() === $r['counter_signals'], 'a 
 $imp_case['events'] = array( array( 'window' => 'none', 'signal' => 'any', 'page' => '', 'text' => 'Outside both windows' ) );
 $r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C1' ), $imp_case );
 rp_check( array() === $r['counter_signals'], 'a note outside both windows does not count' );
+$sw = rp_ctx(
+	array( 'impr' => 1300, 'clicks' => 60, 'pos' => 6.4 ),
+	array( 'impr' => 1000, 'clicks' => 50, 'pos' => 6.0 ),
+	array( 'events' => array( array( 'window' => 'current', 'signal' => '', 'page' => '', 'text' => 'Site note on 2026-11-20: new menu' ) ) )
+);
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C1' ), $sw );
+rp_check( 'monitor' === $r['decision'] && array() === $r['counter_signals'], 'a site-wide note that names nothing does not change the decision: monitor' );
+rp_check( isset( $r['context']['site_note_0'] ) && false !== strpos( $r['context']['site_note_0']['text'], 'context only' ), 'a site-wide note is listed in context, marked as context only' );
+$sw['events'] = array( array( 'window' => 'previous', 'signal' => '', 'page' => '', 'text' => 'Site note on 2026-10-20: site-wide redesign' ) );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C1' ), $sw );
+rp_check( 'monitor' === $r['decision'] && array() === $r['counter_signals'], 'a site-wide note in the earlier window does not change the decision either' );
+$sw['events'] = array( array( 'window' => 'current', 'signal' => '', 'page' => '/guide/', 'text' => 'Site note on 2026-11-20: rewrote /guide/' ) );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C1' ), $sw );
+rp_check( 'investigate' === $r['decision'] && array( 'Site note on 2026-11-20: rewrote /guide/' ) === $r['counter_signals'], 'a note naming the item page counts against the pattern: investigate' );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C1', array( 'target' => 'other term' ) ), $sw );
+rp_check( array() === $r['counter_signals'], 'the same note does not count for an item it does not name' );
 
 /* ---------- Pattern 4: impressions up, organic sessions down ---------- */
 $vs = rp_ctx(
@@ -232,23 +248,41 @@ $dm = rp_ctx(
 	array( 'impr' => 1020, 'clicks' => 20, 'pos' => 9.0, 'demand' => 130.0 ),
 	array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0, 'demand' => 100.0 )
 );
-$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => 'topic-x' ) ), $dm );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C3', array( 'target' => 'topic-x' ) ), $dm );
 rp_check( 'demand_up_visibility_flat' === $r['pattern'] && 'act' === $r['decision'], 'demand +30% and impressions within 10%: fires, act (a content or ranking opportunity)' );
 $dm = rp_ctx(
 	array( 'impr' => 4, 'clicks' => 0, 'pos' => 30.0, 'demand' => 130.0 ),
 	array( 'impr' => 6, 'clicks' => 0, 'pos' => 30.0, 'demand' => 100.0 )
 );
-$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => 'topic-y' ) ), $dm );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C3', array( 'target' => 'topic-y' ) ), $dm );
 rp_check( 'demand_up_visibility_flat' === $r['pattern'], 'under 10 impressions in both windows counts as flat: fires' );
 $dm = rp_ctx(
 	array( 'impr' => 1500, 'clicks' => 20, 'pos' => 9.0, 'demand' => 130.0 ),
 	array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0, 'demand' => 100.0 )
 );
-$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => 'topic-z' ) ), $dm );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C3', array( 'target' => 'topic-z' ) ), $dm );
 rp_check( null === $r['pattern'], 'impressions up 50%: not flat, the pattern does not fire' );
 $dm = rp_ctx( array( 'impr' => 1020, 'clicks' => 20, 'pos' => 9.0 ), array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0 ) );
-$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => 'topic-n' ) ), $dm );
-rp_check( null === $r['pattern'] && 'monitor' === $r['decision'] && false !== strpos( $r['hold_reason'], 'demand' ), 'demand not available in both windows: not read, and the hold reason names it' );
+$r = insightweb_rec_oi_evaluate( rp_item( 'striking', 'REC-C3', array( 'target' => 'topic-n' ) ), $dm );
+rp_check( null === $r['pattern'] && 'monitor' === $r['decision'] && false !== strpos( $r['hold_reason'], 'demand' ), 'demand not available in both windows (a striking term): not read, and the hold reason names it' );
+
+/* ---------- Duplicates: the decision is structural; patterns add context only ---------- */
+$du = rp_ctx(
+	array( 'impr' => 1020, 'clicks' => 20, 'pos' => 9.0, 'demand' => 130.0 ),
+	array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0, 'demand' => 100.0 )
+);
+$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => '/dup-a/' ) ), $du );
+rp_check( 'investigate' === $r['decision'] && 'inconclusive' === $r['evidence_state'], 'duplicate with no redirect recorded: investigate, even when the demand pattern fires' );
+rp_check( false !== strpos( $r['hold_reason'], 'canonical' ) && false !== strpos( $r['hold_reason'], 'redirect' ) && false === stripos( $r['hold_reason'], 'demand' ), 'duplicate unconfirmed: the hold reason names a canonical address and a redirect, never demand' );
+rp_check( array() === $r['counter_signals'], 'duplicate: no pattern is listed as a counter signal' );
+$du['redirect'] = true;
+$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => '/dup-a/' ) ), $du );
+rp_check( 'act' === $r['decision'] && '' === $r['hold_reason'] && 'supported' === $r['evidence_state'], 'duplicate confirmed by a redirect: act, with no hold' );
+rp_check( false !== strpos( $r['recommended_action'], 'canonical' ) && false === strpos( $r['recommended_action'], 'Write or improve' ), 'duplicate confirmed: the action is the canonical or redirect step, not the demand text' );
+$dup_na = rp_ctx( array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0 ), array( 'impr' => 1000, 'clicks' => 20, 'pos' => 9.0 ) );
+$r = insightweb_rec_oi_evaluate( rp_item( 'duplicate', 'REC-C3', array( 'target' => '/dup-b/' ) ), $dup_na );
+rp_check( 'investigate' === $r['decision'] && false !== strpos( $r['hold_reason'], 'canonical' ), 'duplicate with demand not available: still decided by structure (investigate), not monitor' );
+rp_check( 'investigate' === $r['decision'] && false === strpos( $r['recommended_action'], 'demand' ), 'duplicate unconfirmed with demand missing: the action does not mention demand' );
 
 /* ---------- Pattern 7: visibility up, outcome flat (off without organic key events) ---------- */
 $oc = rp_ctx( array( 'impr' => 1300, 'clicks' => 60, 'pos' => 6.0, 'sessions' => 500 ), array( 'impr' => 1000, 'clicks' => 50, 'pos' => 6.0, 'sessions' => 400 ) );
