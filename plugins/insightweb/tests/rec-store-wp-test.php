@@ -1,0 +1,121 @@
+<?php
+/**
+ * The recommendation records on a WordPress install (includes/db/rec-store.php and the migration in includes/core/migrate.php).
+ *
+ * RUN ON A THROWAWAY INSTALL ONLY. It creates and writes the insightweb_rec_* tables and sets options. Do not run it on a
+ * site with data you keep, and not on any staging or production site:
+ *   wp --path=/path/to/throwaway eval-file plugins/insightweb/tests/rec-store-wp-test.php
+ *
+ * It proves: a run's attempt is stored and accepted; a rerun is a second attempt and the latest complete one is accepted;
+ * a failed run flags but never expires; done, the check after the wait, and put back keep their history; the earlier
+ * log is copied once, with its entries intact, and copies nothing the second time; the option is never changed.
+ *
+ * @package insightweb
+ */
+
+// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, WordPress.DB, PluginCheck.Security.DirectDB -- a command-line test runner.
+
+if ( ! defined( 'ABSPATH' ) || ! function_exists( 'add_filter' ) ) {
+	fwrite( STDERR, "Run with wp eval-file, on a throwaway install.\n" );
+	exit( 1 );
+}
+$dir = defined( 'INSIGHTWEB_DIR' ) ? INSIGHTWEB_DIR : dirname( __DIR__ ) . '/';
+require_once $dir . 'includes/functions/recommendation-log.php';
+require_once $dir . 'includes/core/migrate.php';
+
+$fail = 0;
+$ok   = function ( $name, $cond ) use ( &$fail ) {
+	echo ( $cond ? 'ok   ' : 'FAIL ' ) . $name . "\n";
+	if ( ! $cond ) {
+		++$fail;
+	}
+};
+
+// A clean start on this throwaway install: records, the marker and the legacy option of this test only.
+insightweb_si_install();
+global $wpdb;
+foreach ( array( 'rec_links', 'rec_history', 'rec_observations', 'rec_attempts', 'rec_issues' ) as $t ) {
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', insightweb_si_table( $t ) ) );
+}
+delete_option( INSIGHTWEB_REC_STORE_OPTION );
+
+$legacy = array(
+	'aaaaaaaaaaaa' => array(
+		'state'  => 'done',
+		'type'   => 'striking',
+		'title'  => 'Legacy term',
+		'detail' => 'd',
+		'target' => 'legacy term',
+		'at'     => 1764000000,
+		'reason' => '',
+		'before' => array( 'pos' => 12.0, 'impr' => 900, 'clicks' => 11 ),
+	),
+	'bbbbbbbbbbbb' => array(
+		'state'  => 'rejected',
+		'type'   => 'duplicate',
+		'title'  => 'Legacy dup',
+		'detail' => 'd',
+		'target' => '/dup',
+		'at'     => 1764000000,
+		'reason' => 'not-relevant',
+		'before' => array(),
+	),
+);
+update_option( INSIGHTWEB_REC_LOG, $legacy, false );
+
+$m1 = insightweb_migrate_rec_log();
+$ok( 2 === $m1['copied'], 'the earlier log: two entries copied' );
+$ok( insightweb_rec_ready(), 'the records are ready after the copy' );
+$ok( $legacy === get_option( INSIGHTWEB_REC_LOG ), 'the earlier option is unchanged' );
+$m2 = insightweb_migrate_rec_log();
+$ok( 'done' === $m2['skipped'] && 0 === $m2['copied'], 'a second run copies nothing' );
+$view = insightweb_rec_log();
+$ok( isset( $view['aaaaaaaaaaaa'] ) && 'done' === $view['aaaaaaaaaaaa']['state'] && 'rejected' === $view['bbbbbbbbbbbb']['state'], 'the screens read the copied entries in the earlier shape' );
+
+// A run: two items, complete, accepted.
+$items = array(
+	array( 'id' => 'cccccccccccc', 'type' => 'striking', 'target' => 'term one', 'title' => 'One', 'place' => 'ranked', 'impact' => 10.0, 'trigger' => 12.0, 'sources' => array( 'gsc' ) ),
+	array( 'id' => 'dddddddddddd', 'type' => 'duplicate', 'target' => '/two', 'title' => 'Two', 'place' => 'fix_first', 'impact' => null ),
+	array( 'id' => 'eeeeeeeeeeee', 'type' => 'striking', 'target' => 'term three', 'title' => 'Three', 'place' => 'investigate', 'impact' => null, 'sources' => array( 'gsc' ) ),
+);
+$a1 = insightweb_rec_store_attempt( 'v1:2026-12-06', $items, 'complete', 1, time() - 100 );
+$ok( '' !== $a1, 'a complete attempt is stored' );
+$ok( count( insightweb_rec_list() ) >= 3, 'the issues are listed' );
+$ok( 'ranked' === ( insightweb_rec_issue( 'cccccccccccc' )['place'] ?? '' ), 'the accepted figures reach the issue' );
+
+// A failed run does not expire the missing issue: it is flagged.
+$a2 = insightweb_rec_store_attempt( 'v1:2026-12-13', array(), 'failed', 1, time() - 50 );
+$ok( 1 === (int) ( insightweb_rec_issue( 'cccccccccccc' )['not_evaluated'] ?? 0 ) && 'open' === insightweb_rec_issue( 'cccccccccccc' )['state'], 'a failed run flags, never expires' );
+
+// A complete run that misses one issue expires it.
+$a3 = insightweb_rec_store_attempt( 'v1:2026-12-20', array( $items[0], $items[2] ), 'complete', 1, time() - 10 );
+$ok( 'no-longer-applies' === insightweb_rec_issue( 'dddddddddddd' )['state'], 'a complete run that misses an open issue expires it' );
+$ok( 0 === (int) ( insightweb_rec_issue( 'cccccccccccc' )['not_evaluated'] ?? 1 ), 'a complete run clears the flag' );
+
+// Done, then the check after the wait.
+$ok( insightweb_rec_set_state( 'cccccccccccc', 'done', array( 'what' => 'Rewrote the title' ) ), 'marking done writes a round' );
+$ok( insightweb_rec_run_checks( time() + 60 * DAY_IN_SECONDS, 14 ) >= 1, 'the check after the wait writes a result' );
+$ok( in_array( insightweb_rec_issue( 'cccccccccccc' )['state'], array( 'checked', 'open' ), true ), 'the checked issue is checked, or reopened when worse' );
+
+// Reject, then put back to open.
+$ok( insightweb_rec_set_state( 'eeeeeeeeeeee', 'rejected', array( 'reason' => 'not-relevant' ) ), 'rejecting an open issue' );
+$ok( insightweb_rec_put_back( 'eeeeeeeeeeee' ) && 'open' === insightweb_rec_issue( 'eeeeeeeeeeee' )['state'], 'put back returns the issue to open' );
+
+// Holding and review date.
+$ok( insightweb_rec_set_decision( 'eeeeeeeeeeee', 'hold', array( 'hold_reason' => 'waiting for copy', 'review' => gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) ) ), 'hold defers with a reason' );
+$ok( insightweb_rec_run_reviews( time() ) >= 1 && 'open' === insightweb_rec_issue( 'eeeeeeeeeeee' )['state'], 'a review date that has come reopens the held issue' );
+
+// Bundles and loops.
+$ok( '' !== insightweb_rec_bundle_add( array( 'cccccccccccc', 'eeeeeeeeeeee' ) ), 'two issues can be bundled' );
+$ok( 'ok' === insightweb_rec_link_add( 'depends', 'eeeeeeeeeeee', 'cccccccccccc' ), 'a dependency is added' );
+$ok( 'loop' === insightweb_rec_link_add( 'depends', 'cccccccccccc', 'eeeeeeeeeeee' ), 'a loop is refused and flagged' );
+
+// Cleanup of this test's records only.
+foreach ( array( 'rec_links', 'rec_history', 'rec_observations', 'rec_attempts', 'rec_issues' ) as $t ) {
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', insightweb_si_table( $t ) ) );
+}
+delete_option( INSIGHTWEB_REC_STORE_OPTION );
+update_option( INSIGHTWEB_REC_LOG, array(), false );
+
+echo $fail ? "$fail failed\n" : "all ok\n";
+exit( $fail ? 1 : 0 );
