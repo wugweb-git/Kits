@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_DB_VERSION = '4'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again).
+const INSIGHTWEB_SI_DB_VERSION = '5'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md).
 const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
 // insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/db/keyword-table.php.
@@ -29,6 +29,11 @@ function insightweb_si_install(): void {
 	$r  = insightweb_si_table( 'rising' );
 	$l  = insightweb_si_table( 'links' );
 	$sc = insightweb_si_table( 'scores' );
+	$ri = insightweb_si_table( 'rec_issues' );
+	$ra = insightweb_si_table( 'rec_attempts' );
+	$ro = insightweb_si_table( 'rec_observations' );
+	$rh = insightweb_si_table( 'rec_history' );
+	$rl = insightweb_si_table( 'rec_links' );
 	// The keyword table itself: insightweb_kw_install() in keyword-table.php (owner's decision 3, 25 Oct 2026; InsightWeb's from 18 Nov).
 	insightweb_kw_install();
 	// Which page owns which keyword. path_key = md5 of the object or path, so one page holds one row per keyword and role.
@@ -141,6 +146,117 @@ function insightweb_si_install(): void {
 		KEY owner_flag (owner_flag)
 		) {$c};"
 	);
+	// Recommendations (docs/recommendations-spec.md). Issues: identity and current state, one row per issue id. Attempts:
+	// one row per evaluation of a run. Observations: one row per issue per attempt, never overwritten. History: append
+	// only (state changes, decisions, rounds, checks, membership, flags). Links: depends and bundle.
+	dbDelta(
+		"CREATE TABLE {$ri} (
+		id char(12) NOT NULL,
+		type varchar(16) NOT NULL DEFAULT '',
+		cohort varchar(16) NOT NULL DEFAULT '',
+		target varchar(191) NOT NULL DEFAULT '',
+		title varchar(255) NOT NULL DEFAULT '',
+		detail text NULL,
+		place varchar(16) NOT NULL DEFAULT '',
+		state varchar(24) NOT NULL DEFAULT 'open',
+		decision varchar(16) NOT NULL DEFAULT 'none',
+		hold_reason varchar(255) NOT NULL DEFAULT '',
+		review_date varchar(10) NOT NULL DEFAULT '',
+		reason varchar(32) NOT NULL DEFAULT '',
+		group_key varchar(191) NOT NULL DEFAULT '',
+		members text NULL,
+		rule_id varchar(32) NOT NULL DEFAULT '',
+		rule_version smallint(5) unsigned NOT NULL DEFAULT 0,
+		impact double NULL,
+		impact_kind varchar(16) NOT NULL DEFAULT '',
+		confidence float NULL,
+		ease float NULL,
+		priority double NULL,
+		figures longtext NULL,
+		decided longtext NULL,
+		payload longtext NULL,
+		not_evaluated tinyint(1) unsigned NOT NULL DEFAULT 0,
+		last_run varchar(64) NOT NULL DEFAULT '',
+		last_ran datetime NULL,
+		state_at datetime NULL,
+		checked_at datetime NULL,
+		created datetime NULL,
+		updated datetime NULL,
+		PRIMARY KEY  (id),
+		KEY place_state (place,state),
+		KEY state (state),
+		KEY type_target (type,target(100)),
+		KEY group_key (group_key(100))
+		) {$c};"
+	);
+	dbDelta(
+		"CREATE TABLE {$ra} (
+		attempt_id varchar(64) NOT NULL,
+		run_id varchar(64) NOT NULL,
+		rule_version smallint(5) unsigned NOT NULL DEFAULT 0,
+		status varchar(12) NOT NULL DEFAULT 'failed',
+		accepted tinyint(1) unsigned NOT NULL DEFAULT 0,
+		ran_at datetime NULL,
+		items int(10) unsigned NOT NULL DEFAULT 0,
+		PRIMARY KEY  (attempt_id),
+		KEY run_accepted (run_id,accepted),
+		KEY ran_at (ran_at)
+		) {$c};"
+	);
+	dbDelta(
+		"CREATE TABLE {$ro} (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		attempt_id varchar(64) NOT NULL,
+		issue_id char(12) NOT NULL,
+		run_id varchar(64) NOT NULL DEFAULT '',
+		place varchar(16) NOT NULL DEFAULT '',
+		impact double NULL,
+		impact_kind varchar(16) NOT NULL DEFAULT '',
+		confidence float NULL,
+		priority double NULL,
+		rule_version smallint(5) unsigned NOT NULL DEFAULT 0,
+		ran_at datetime NULL,
+		item longtext NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY attempt_issue (attempt_id,issue_id),
+		KEY issue_run (issue_id,run_id)
+		) {$c};"
+	);
+	dbDelta(
+		"CREATE TABLE {$rh} (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		issue_id char(12) NOT NULL,
+		kind varchar(16) NOT NULL,
+		at datetime NOT NULL,
+		from_value varchar(32) NOT NULL DEFAULT '',
+		to_value varchar(32) NOT NULL DEFAULT '',
+		round_no smallint(5) unsigned NOT NULL DEFAULT 0,
+		round_ref bigint(20) unsigned NOT NULL DEFAULT 0,
+		run_id varchar(64) NOT NULL DEFAULT '',
+		result varchar(16) NOT NULL DEFAULT '',
+		what_changed varchar(255) NOT NULL DEFAULT '',
+		reason varchar(32) NOT NULL DEFAULT '',
+		before_json longtext NULL,
+		after_json longtext NULL,
+		explain longtext NULL,
+		note text NULL,
+		PRIMARY KEY  (id),
+		KEY issue_at (issue_id,at),
+		KEY issue_kind (issue_id,kind)
+		) {$c};"
+	);
+	dbDelta(
+		"CREATE TABLE {$rl} (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		kind varchar(12) NOT NULL,
+		issue_id char(12) NOT NULL,
+		other_id varchar(32) NOT NULL,
+		created datetime NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY pair (kind,issue_id,other_id),
+		KEY other (kind,other_id)
+		) {$c};"
+	);
 	update_option( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_SI_DB_VERSION, true ); // Autoloaded: checked on every admin request.
 	add_option( 'insightweb_installed', time(), '', false );
 	/**
@@ -165,7 +281,7 @@ function insightweb_si_ready(): bool {
  */
 function insightweb_si_drop_all(): void {
 	global $wpdb;
-	foreach ( array( 'kw_pages', 'obs', 'rising', 'links', 'scores' ) as $t ) {
+	foreach ( array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_links', 'rec_history', 'rec_observations', 'rec_attempts', 'rec_issues' ) as $t ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', insightweb_si_table( $t ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table names.
 	}
 	if ( function_exists( 'insightweb_si_vis_off' ) ) {
@@ -185,7 +301,7 @@ function insightweb_si_drop_all(): void {
 	if ( insightweb_kw_ready() ) {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE kw_id NOT IN (SELECT id FROM %i)', $m, $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
-	foreach ( array( INSIGHTWEB_SI_DB_OPTION, 'insightweb_runs', 'insightweb_seeded', 'insightweb_backfill', 'insightweb_installed', 'insightweb_psi_queue', 'insightweb_clarity_calls', 'insightweb_crawl_inside', 'insightweb_crawl_outside', 'insightweb_crawl_mailed', 'insightweb_clarity_retried', 'insightweb_bing_cursor', 'insightweb_checklist', 'insightweb_live_token', 'insightweb_live_seed_run', 'insightweb_gdelt_on', 'insightweb_rising_since', 'insightweb_ref_icons', 'insightweb_inspect_queue', 'insightweb_link_dr', 'insightweb_links_gsc_pages', 'insightweb_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
+	foreach ( array( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_REC_STORE_OPTION, 'insightweb_runs','insightweb_seeded', 'insightweb_backfill', 'insightweb_installed', 'insightweb_psi_queue', 'insightweb_clarity_calls', 'insightweb_crawl_inside', 'insightweb_crawl_outside', 'insightweb_crawl_mailed', 'insightweb_clarity_retried', 'insightweb_bing_cursor', 'insightweb_checklist', 'insightweb_live_token', 'insightweb_live_seed_run', 'insightweb_gdelt_on', 'insightweb_rising_since', 'insightweb_ref_icons', 'insightweb_inspect_queue', 'insightweb_link_dr', 'insightweb_links_gsc_pages', 'insightweb_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
 		delete_option( $opt );
 	}
 	foreach ( array( 'insightweb_redirects', 'insightweb_redirects_rx', 'insightweb_rm_scores' ) as $tr ) {

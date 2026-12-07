@@ -1,11 +1,12 @@
 <?php
 /**
- * What the owner did with each recommendation, and whether it helped (owner, 1 Dec 2026).
+ * What the owner did with each recommendation, and whether it helped.
  *
- * States: open (not in the log), done (the figures of that day are kept; after insightweb_rec_check_days() days the same figures
- * are read again and the result is helped, same or worse) and rejected (with a reason; it can be put back). The log is one
- * option: id => [ state, type, title, target, at, reason, before, after, result, checked ]. Nothing is deleted from it
- * except when a recommendation is put back.
+ * The rules are plain functions (states and moves, ids, the accepted attempt, material change, expiry, loops, bundles,
+ * the 14-day check's result, and the mapping of the earlier log) and are tested without WordPress in
+ * tests/rec-store-test.php. The stored records are in includes/db/rec-store.php. The earlier option insightweb_rec_log
+ * is copied into the records once by includes/core/migrate.php and is not written again; insightweb_rec_log() still
+ * returns the earlier shape (id => entry) for the screens. Spec: docs/recommendations-spec.md.
  *
  * @package insightweb
  */
@@ -14,8 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_REC_LOG        = 'insightweb_rec_log';
-const INSIGHTWEB_REC_CHECK_DAYS = 14; // default wait before a done recommendation is checked (owner, 6 Dec 2026: 28 was too long)
+require_once __DIR__ . '/../db/rec-store.php';
+
+const INSIGHTWEB_REC_LOG         = 'insightweb_rec_log'; // The earlier option: copied once by the migration, read only as the fallback before it.
+const INSIGHTWEB_REC_CHECK_DAYS  = 14; // default wait before a done recommendation is checked (owner, 6 Dec 2026: 28 was too long)
+const INSIGHTWEB_REC_WINDOW_DAYS = 28; // the measurement window: the stale limit and the default review date for monitor
+const INSIGHTWEB_REC_MATERIAL    = 0.2; // a change in impact of this share or more is material
 
 /** Days between marking a recommendation done and checking it; a site can change it with the filter insightweb_rec_check_days. */
 function insightweb_rec_check_days(): int {
@@ -33,8 +38,585 @@ function insightweb_rec_reasons(): array {
 	);
 }
 
-/** The log: id => entry. */
+/* ---------------------------------------------------------------------------------------------------------------------
+ * States, decisions and the moves between them (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/** The lifecycle states. */
+function insightweb_rec_states(): array {
+	return array( 'open', 'deferred', 'rejected', 'done', 'checked', 'no-longer-applies' );
+}
+
+/** The moves allowed from each lifecycle state. */
+function insightweb_rec_moves(): array {
+	return array(
+		'open'              => array( 'deferred', 'rejected', 'done', 'no-longer-applies' ),
+		'deferred'          => array( 'open', 'rejected' ),
+		'rejected'          => array( 'open' ),
+		'done'              => array( 'checked', 'open' ),
+		'checked'           => array( 'open' ),
+		'no-longer-applies' => array( 'open' ),
+	);
+}
+
+/** Whether a lifecycle state may move to another. */
+function insightweb_rec_can_move( string $from, string $to ): bool {
+	return in_array( $to, insightweb_rec_moves()[ $from ] ?? array(), true );
+}
+
+/** The decisions an open or deferred issue can carry. */
+function insightweb_rec_decisions(): array {
+	return array( 'none', 'act', 'investigate', 'monitor', 'hold' );
+}
+
+/**
+ * The lifecycle state a decision leads to: hold defers the issue, any other decision on a deferred issue reopens it.
+ * Returns the state unchanged for every other case. The caller checks the move with insightweb_rec_can_move().
+ */
+function insightweb_rec_decision_moves_to( string $state, string $decision ): string {
+	if ( 'hold' === $decision ) {
+		return 'deferred';
+	}
+	return 'deferred' === $state ? 'open' : $state;
+}
+
+/** Whether a decision may be set on an issue in this state (only open or deferred issues carry one). */
+function insightweb_rec_can_decide( string $state, string $decision ): bool {
+	return in_array( $decision, insightweb_rec_decisions(), true ) && in_array( $state, array( 'open', 'deferred' ), true );
+}
+
+/** The review date a decision gets when none is given: hold uses the caller's date, monitor one window from now. */
+function insightweb_rec_default_review( string $decision, int $now ): string {
+	return 'monitor' === $decision || 'hold' === $decision ? gmdate( 'Y-m-d', $now + INSIGHTWEB_REC_WINDOW_DAYS * DAY_IN_SECONDS ) : '';
+}
+
+/** Label of a lifecycle state (a visible string). */
+function insightweb_rec_state_label( string $state ): string {
+	switch ( $state ) {
+		case 'open':
+			return __( 'Open', 'insightweb' );
+		case 'deferred':
+			return __( 'Deferred', 'insightweb' );
+		case 'rejected':
+			return __( 'Rejected', 'insightweb' );
+		case 'done':
+			return __( 'Done', 'insightweb' );
+		case 'checked':
+			return __( 'Checked', 'insightweb' );
+		case 'no-longer-applies':
+			return __( 'No longer applies', 'insightweb' );
+	}
+	return $state;
+}
+
+/** Label of a decision (a visible string). */
+function insightweb_rec_decision_label( string $decision ): string {
+	switch ( $decision ) {
+		case 'act':
+			return __( 'Act', 'insightweb' );
+		case 'investigate':
+			return __( 'Investigate', 'insightweb' );
+		case 'monitor':
+			return __( 'Monitor', 'insightweb' );
+		case 'hold':
+			return __( 'Hold', 'insightweb' );
+	}
+	return __( 'No decision yet', 'insightweb' );
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Ids (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/** The issue id: 12 hex characters of md5 of the type and the target. Duplicate groups use the shared normalised key as target. */
+function insightweb_rec_issue_id( string $type, string $target ): string {
+	return substr( md5( $type . '|' . $target ), 0, 12 );
+}
+
+/** The run id: the rule set version and the end date of the 28-day window (Y-m-d). */
+function insightweb_rec_run_id( int $rule_version, string $end_date ): string {
+	return 'v' . $rule_version . ':' . $end_date;
+}
+
+/** The attempt id: the run id and the time the attempt ran; seq tells apart two attempts in the same second. */
+function insightweb_rec_attempt_id( string $run_id, int $time, int $seq = 0 ): string {
+	return $run_id . '@' . $time . ( $seq > 0 ? '.' . $seq : '' );
+}
+
+/** The bundle id: the same for the same set of issues, whatever the order they are given in. */
+function insightweb_rec_bundle_id( array $member_ids ): string {
+	$ids = array_values( array_unique( array_map( 'strval', $member_ids ) ) );
+	sort( $ids, SORT_STRING );
+	return 'bn' . substr( md5( implode( '|', $ids ) ), 0, 10 );
+}
+
+/**
+ * The issue id of an engine item: its own id when it is 12 hex characters, else built from its type and target.
+ *
+ * @param array $item Engine item.
+ */
+function insightweb_rec_item_id( array $item ): string {
+	$id = (string) ( $item['id'] ?? '' );
+	if ( 1 === preg_match( '/^[a-f0-9]{12}$/', $id ) ) {
+		return $id;
+	}
+	$type   = (string) ( $item['type'] ?? '' );
+	$target = (string) ( $item['target'] ?? '' );
+	return '' === $type || '' === $target ? '' : insightweb_rec_issue_id( $type, $target );
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Attempts (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * The accepted attempt of each run: the latest complete one. A failed or partial attempt is never accepted.
+ *
+ * @param array $attempts Rows with attempt_id, run_id, status and ran_at (unix time).
+ * @return array<string,string> run_id => attempt_id.
+ */
+function insightweb_rec_accepted_attempts( array $attempts ): array {
+	$best = array();
+	foreach ( $attempts as $a ) {
+		if ( 'complete' !== ( $a['status'] ?? '' ) ) {
+			continue;
+		}
+		$run = (string) ( $a['run_id'] ?? '' );
+		$at  = (int) ( $a['ran_at'] ?? 0 );
+		$aid = (string) ( $a['attempt_id'] ?? '' );
+		if ( ! isset( $best[ $run ] ) || $at > $best[ $run ][1] || ( $at === $best[ $run ][1] && $aid > $best[ $run ][0] ) ) {
+			$best[ $run ] = array( $aid, $at );
+		}
+	}
+	return array_map( fn( $b ) => $b[0], $best );
+}
+
+/**
+ * The expiry of an open issue, for one attempt: keep it when the attempt found it; "no longer applies" only when the
+ * attempt was complete and did not find it; otherwise "not evaluated" (the state stays, flagged).
+ *
+ * @param bool   $present        Whether the attempt found the issue.
+ * @param string $attempt_status complete, or failed.
+ * @return string keep, no-longer-applies or not-evaluated.
+ */
+function insightweb_rec_expiry( bool $present, string $attempt_status ): string {
+	if ( $present ) {
+		return 'keep';
+	}
+	return 'complete' === $attempt_status ? 'no-longer-applies' : 'not-evaluated';
+}
+
+/** Whether an issue's last run is older than the 28-day window, so it is shown as stale. Never run means stale. */
+function insightweb_rec_is_stale( int $last_ran, int $now ): bool {
+	return $last_ran <= 0 || $now - $last_ran > INSIGHTWEB_REC_WINDOW_DAYS * DAY_IN_SECONDS;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Material change and the decision snapshot (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * What has changed since the decision, against the figures recorded then: 'impact', 'trigger', 'evidence'. Empty when
+ * nothing is material. Impact moves by a fifth or more (or becomes known, or is lost); the trigger value crosses one of
+ * the thresholds; a source or pattern appears that was not there.
+ *
+ * @param array $then       Snapshot at the decision: impact (float|null), trigger (float|null), evidence (string[]).
+ * @param array $now        The same now.
+ * @param float[] $thresholds Trigger values where crossing counts (for example position 4 and 21).
+ * @return string[]
+ */
+function insightweb_rec_material_change( array $then, array $now, array $thresholds = array() ): array {
+	$out = array();
+	$b   = $then['impact'] ?? null;
+	$a   = $now['impact'] ?? null;
+	if ( null === $b || null === $a ) {
+		if ( $b !== $a ) {
+			$out[] = 'impact';
+		}
+	} elseif ( 0.0 === (float) $b ) {
+		if ( (float) $a > 0.0 ) {
+			$out[] = 'impact';
+		}
+	} elseif ( abs( (float) $a - (float) $b ) / abs( (float) $b ) >= INSIGHTWEB_REC_MATERIAL - 1e-9 ) {
+		$out[] = 'impact';
+	}
+	$tb = $then['trigger'] ?? null;
+	$ta = $now['trigger'] ?? null;
+	if ( null !== $tb && null !== $ta ) {
+		foreach ( $thresholds as $t ) {
+			if ( ( (float) $tb >= (float) $t ) !== ( (float) $ta >= (float) $t ) ) {
+				$out[] = 'trigger';
+				break;
+			}
+		}
+	}
+	$eb = array_map( 'strval', array_filter( (array) ( $then['evidence'] ?? array() ), 'is_scalar' ) );
+	$ea = array_map( 'strval', array_filter( (array) ( $now['evidence'] ?? array() ), 'is_scalar' ) );
+	if ( array_diff( $ea, $eb ) ) {
+		$out[] = 'evidence';
+	}
+	return $out;
+}
+
+/** The trigger thresholds of a type: where the trigger value crossing counts as material. */
+function insightweb_rec_trigger_thresholds( string $type ): array {
+	switch ( $type ) {
+		case 'striking':
+			return array( 3.5, 20.5 ); // the term moves into or out of positions 4 to 20
+		case 'duplicate':
+			return array( 1.5 ); // one address left or more than one
+	}
+	return array();
+}
+
+/**
+ * The snapshot of an issue at a decision: impact, trigger value and evidence keys, as material change reads them.
+ *
+ * @param array $issue Issue with impact (float|null) and payload (the latest accepted item).
+ */
+function insightweb_rec_snapshot( array $issue ): array {
+	$payload  = (array) ( $issue['payload'] ?? array() );
+	$trigger  = $payload['trigger'] ?? null;
+	$evidence = array_merge(
+		array_values( array_filter( (array) ( $payload['sources'] ?? array() ), 'is_scalar' ) ),
+		isset( $payload['pattern'] ) && is_scalar( $payload['pattern'] ) && '' !== (string) $payload['pattern'] ? array( 'pattern:' . $payload['pattern'] ) : array()
+	);
+	return array(
+		'impact'   => isset( $issue['impact'] ) && null !== $issue['impact'] ? (float) $issue['impact'] : null,
+		'trigger'  => is_numeric( $trigger ) ? (float) $trigger : null,
+		'evidence' => array_map( 'strval', $evidence ),
+	);
+}
+
+/**
+ * The explanation record of a decision: the facts, sources, window, rule version and the evidence for and against.
+ *
+ * @param array $item Engine item (or the stored payload).
+ */
+function insightweb_rec_explanation( array $item ): array {
+	return array(
+		'facts'           => $item['facts'] ?? null,
+		'sources'         => array_values( (array) ( $item['sources'] ?? array() ) ),
+		'window_days'     => INSIGHTWEB_REC_WINDOW_DAYS,
+		'rule_id'         => (string) ( $item['rule_id'] ?? '' ),
+		'rule_version'    => (int) ( $item['rule_version'] ?? 0 ),
+		'context'         => $item['context'] ?? null,
+		'counter_signals' => $item['counter_signals'] ?? null,
+		'evidence_state'  => $item['evidence_state'] ?? null,
+	);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Dependencies and bundles (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * Whether "$dependant depends on $prerequisite" would close a loop: the prerequisite already depends on the dependant,
+ * directly or through others. $edges: list of [dependant, prerequisite].
+ *
+ * @param array[] $edges Pairs of issue ids.
+ */
+function insightweb_rec_would_loop( array $edges, string $dependant, string $prerequisite ): bool {
+	if ( $dependant === $prerequisite ) {
+		return true;
+	}
+	$by = array();
+	foreach ( $edges as $e ) {
+		$by[ (string) $e[0] ][] = (string) $e[1];
+	}
+	$seen  = array();
+	$stack = array( $prerequisite );
+	while ( $stack ) {
+		$n = array_pop( $stack );
+		if ( $n === $dependant ) {
+			return true;
+		}
+		if ( isset( $seen[ $n ] ) ) {
+			continue;
+		}
+		$seen[ $n ] = true;
+		foreach ( $by[ $n ] ?? array() as $m ) {
+			$stack[] = $m;
+		}
+	}
+	return false;
+}
+
+/**
+ * The prerequisites an issue is waiting on: those still open or deferred. A rejected or no longer applicable one is
+ * dropped from the wait, and so is a done one.
+ *
+ * @param array[]              $edges  Pairs of [dependant, prerequisite].
+ * @param array<string,string> $states Issue id => lifecycle state.
+ * @return string[]
+ */
+function insightweb_rec_waiting_on( string $id, array $edges, array $states ): array {
+	$out = array();
+	foreach ( $edges as $e ) {
+		if ( (string) $e[0] !== $id ) {
+			continue;
+		}
+		$p = (string) $e[1];
+		if ( in_array( $states[ $p ] ?? 'open', array( 'open', 'deferred' ), true ) ) {
+			$out[] = $p;
+		}
+	}
+	return $out;
+}
+
+/** A bundle is done when every issue in it is done (checked counts as done). An empty bundle is not. */
+function insightweb_rec_bundle_done( array $states ): bool {
+	if ( ! $states ) {
+		return false;
+	}
+	foreach ( $states as $s ) {
+		if ( ! in_array( $s, array( 'done', 'checked' ), true ) ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * The check and the history (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/** The state after a check: worse reopens the issue on its own; helped and same stay checked. */
+function insightweb_rec_after_check( string $result ): string {
+	return 'worse' === $result ? 'open' : 'checked';
+}
+
+/** Which addresses a duplicate group gained and lost. */
+function insightweb_rec_membership_diff( array $old, array $new ): array {
+	$o = array_values( array_unique( array_map( 'strval', $old ) ) );
+	$n = array_values( array_unique( array_map( 'strval', $new ) ) );
+	return array(
+		'added'   => array_values( array_diff( $n, $o ) ),
+		'removed' => array_values( array_diff( $o, $n ) ),
+	);
+}
+
+/**
+ * The result of one round, read from its figures: the earlier verdict's rules, by type. (Kept for the check.)
+ *
+ * @param string $type   striking, low-ctr or duplicate.
+ * @param array  $before Figures when marked done.
+ * @param array  $after  Figures now.
+ */
+function insightweb_rec_verdict( string $type, array $before, array $after ): string {
+	if ( 'duplicate' === $type ) {
+		return (int) ( $after['addresses'] ?? 2 ) <= 1 ? 'helped' : 'same';
+	}
+	if ( 'striking' === $type ) {
+		$b = $before['pos'] ?? null;
+		$a = $after['pos'] ?? null;
+		if ( null === $b || null === $a ) {
+			return 'same';
+		}
+		if ( $a <= $b - 1 || ( $a <= 10 && $b > 10 ) ) {
+			return 'helped';
+		}
+		return $a >= $b + 1 ? 'worse' : 'same';
+	}
+	$ctr = fn( array $f ) => (int) ( $f['impr'] ?? 0 ) > 0 ? (int) ( $f['clicks'] ?? 0 ) / (int) $f['impr'] : 0.0;
+	$b   = $ctr( $before );
+	$a   = $ctr( $after );
+	if ( $a >= $b * 1.25 && $a - $b >= 0.002 ) {
+		return 'helped';
+	}
+	return ( $a <= $b * 0.75 && $b - $a >= 0.002 ) ? 'worse' : 'same';
+}
+
+/** Mysql datetime (UTC) of a unix time, as the tables store it. */
+function insightweb_rec_mysql( int $t ): string {
+	return gmdate( 'Y-m-d H:i:s', $t );
+}
+
+/** Unix time of a stored datetime (UTC); 0 when empty. */
+function insightweb_rec_unix( ?string $s ): int {
+	return $s ? (int) strtotime( $s . ' UTC' ) : 0;
+}
+
+/**
+ * A stored row with its JSON columns read back: payload, figures, decided, members. Times become unix seconds in
+ * state_at, created, updated, last_ran. Unknown keys inside payload are kept as they are.
+ *
+ * @param array $row Row as the database returns it.
+ */
+function insightweb_rec_decode_row( array $row ): array {
+	foreach ( array( 'payload', 'figures', 'decided', 'members' ) as $k ) {
+		$v       = is_string( $row[ $k ] ?? null ) && '' !== $row[ $k ] ? json_decode( $row[ $k ], true ) : null;
+		$row[ $k ] = is_array( $v ) ? $v : array();
+	}
+	foreach ( array( 'state_at', 'created', 'updated', 'last_ran' ) as $k ) {
+		$row[ $k ] = insightweb_rec_unix( isset( $row[ $k ] ) ? (string) $row[ $k ] : null );
+	}
+	return $row;
+}
+
+/**
+ * The columns an engine item sets on its issue when it is stored (identity: set once; the figures: set when the
+ * attempt is accepted). Unknown keys go into payload, so nothing the engine sends is dropped.
+ *
+ * @param array $item Engine item.
+ * @return array{identity:array,current:array}
+ */
+function insightweb_rec_item_columns( array $item ): array {
+	$place = (string) ( $item['place'] ?? '' );
+	$place = in_array( $place, array( 'ranked', 'fix_first', 'investigate' ), true ) ? $place : 'ranked';
+	$type  = (string) ( $item['type'] ?? '' );
+	$trig  = $item['trigger'] ?? null;
+	$members = array_values( array_map( 'strval', array_filter( (array) ( $item['members'] ?? array() ), 'is_scalar' ) ) );
+	return array(
+		'identity' => array(
+			'type'   => substr( $type, 0, 16 ),
+			'cohort' => substr( (string) ( $item['cohort'] ?? '' ), 0, 16 ),
+			'target' => mb_substr( (string) ( $item['target'] ?? '' ), 0, 191 ),
+			'title'  => mb_substr( (string) ( $item['title'] ?? '' ), 0, 255 ),
+			'detail' => (string) ( $item['detail'] ?? '' ),
+		),
+		'current'  => array(
+			'place'        => $place,
+			'impact'       => isset( $item['impact'] ) && is_numeric( $item['impact'] ) ? (float) $item['impact'] : null,
+			'impact_kind'  => substr( (string) ( $item['impact_kind'] ?? '' ), 0, 16 ),
+			'confidence'   => isset( $item['confidence'] ) && is_numeric( $item['confidence'] ) ? (float) $item['confidence'] : null,
+			'ease'         => isset( $item['ease'] ) && is_numeric( $item['ease'] ) ? (float) $item['ease'] : null,
+			'priority'     => isset( $item['priority'] ) && is_numeric( $item['priority'] ) ? (float) $item['priority'] : null,
+			'rule_id'      => substr( (string) ( $item['rule_id'] ?? '' ), 0, 32 ),
+			'rule_version' => (int) ( $item['rule_version'] ?? 0 ),
+			'group_key'    => mb_substr( (string) ( $item['group_key'] ?? '' ), 0, 191 ),
+			'members'      => $members,
+			'figures'      => is_array( $item['figures'] ?? null ) ? $item['figures'] : array(),
+			'trigger'      => is_numeric( $trig ) ? (float) $trig : null,
+			'payload'      => $item,
+		),
+	);
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * The earlier log: its mapping to the records and back (pure).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * The rows one entry of the earlier option becomes: the issue (identity and current state) and its history, in order.
+ * A round is a marked-done (before figures); a check is the 14-day result of that round. Round references are resolved
+ * by the writer. Nothing in the entry is dropped: the whole entry is kept in the payload under "legacy".
+ *
+ * @param string $id Entry key.
+ * @param array  $e  The entry.
+ * @return array{issue:array,history:array[]}
+ */
+function insightweb_rec_from_legacy( string $id, array $e ): array {
+	$state  = (string) ( $e['state'] ?? '' );
+	$type   = (string) ( $e['type'] ?? '' );
+	$at     = (int) ( $e['at'] ?? 0 ) ?: time();
+	$result = (string) ( $e['result'] ?? '' );
+	$stored = 'done' === $state && '' !== $result ? 'checked' : ( 'done' === $state ? 'done' : ( 'rejected' === $state ? 'rejected' : 'open' ) );
+	$issue  = array(
+		'id'     => $id,
+		'type'   => $type,
+		'target' => (string) ( $e['target'] ?? '' ),
+		'title'  => (string) ( $e['title'] ?? '' ),
+		'detail' => (string) ( $e['detail'] ?? '' ),
+		'state'  => $stored,
+		'reason' => 'rejected' === $stored ? (string) ( $e['reason'] ?? '' ) : '',
+		'place'  => 'duplicate' === $type ? 'fix_first' : 'ranked',
+	);
+	$history = array();
+	if ( 'rejected' === $stored ) {
+		$history[] = array(
+			'kind'       => 'state',
+			'at'         => $at,
+			'from_value' => 'open',
+			'to_value'   => 'rejected',
+			'reason'     => $issue['reason'],
+		);
+	}
+	if ( in_array( $stored, array( 'done', 'checked' ), true ) ) {
+		$history[] = array(
+			'kind'       => 'state',
+			'at'         => $at,
+			'from_value' => 'open',
+			'to_value'   => 'done',
+		);
+		$history[] = array(
+			'kind'         => 'round',
+			'at'           => $at,
+			'round_no'     => 1,
+			'before'       => (array) ( $e['before'] ?? array() ),
+			'what_changed' => __( 'Marked done (copied from the earlier log)', 'insightweb' ),
+		);
+	}
+	if ( 'checked' === $stored ) {
+		$checked   = (int) ( $e['checked'] ?? 0 ) ?: $at;
+		$history[] = array(
+			'kind'       => 'check',
+			'at'         => $checked,
+			'round_ref'  => 'round',
+			'after'      => (array) ( $e['after'] ?? array() ),
+			'result'     => $result,
+		);
+		$history[] = array(
+			'kind'       => 'state',
+			'at'         => $checked,
+			'from_value' => 'done',
+			'to_value'   => 'checked',
+		);
+		$issue['checked_at'] = $checked;
+	}
+	$issue['state_at'] = end( $history )['at'] ?? $at;
+	$issue['figures']  = (array) ( $e['after'] ?? ( $e['before'] ?? array() ) );
+	$issue['payload']  = array( 'legacy' => $e );
+	return array(
+		'issue'   => $issue,
+		'history' => $history,
+	);
+}
+
+/**
+ * The earlier entry shape of an issue, for the screens: done (with its result when checked), rejected, or deferred. Open
+ * and no-longer-applies issues are not in the earlier log, so null for them.
+ *
+ * @param array      $issue Issue row (state, type, title, detail, target, reason, state_at).
+ * @param array|null $round The round of the current done cycle (at, before) or null.
+ * @param array|null $check The check of that round (at, after, result) or null.
+ */
+function insightweb_rec_to_legacy( array $issue, ?array $round, ?array $check ): ?array {
+	$state = (string) ( $issue['state'] ?? '' );
+	if ( ! in_array( $state, array( 'done', 'checked', 'rejected', 'deferred' ), true ) ) {
+		return null;
+	}
+	$done = in_array( $state, array( 'done', 'checked' ), true );
+	$out  = array(
+		'state'  => $done ? 'done' : $state,
+		'type'   => (string) ( $issue['type'] ?? '' ),
+		'title'  => (string) ( $issue['title'] ?? '' ),
+		'detail' => (string) ( $issue['detail'] ?? '' ),
+		'target' => (string) ( $issue['target'] ?? '' ),
+		'at'     => $done && $round ? (int) $round['at'] : (int) ( $issue['state_at'] ?? 0 ),
+		'reason' => (string) ( $issue['reason'] ?? '' ),
+		'before' => $done && $round ? (array) ( $round['before'] ?? array() ) : array(),
+	);
+	if ( 'checked' === $state && $check ) {
+		$out['after']   = (array) ( $check['after'] ?? array() );
+		$out['result']  = (string) ( $check['result'] ?? '' );
+		$out['checked'] = (int) ( $check['at'] ?? 0 );
+	}
+	return $out;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * Figures and the earlier public functions (kept with the same names and shapes for the screens).
+ * ------------------------------------------------------------------------------------------------------------------- */
+
+/**
+ * The earlier log: id => entry, for the screens (done, checked, rejected and deferred issues). Read only: before the
+ * records exist it reads the earlier option, which the migration has not yet copied.
+ */
 function insightweb_rec_log(): array {
+	if ( insightweb_rec_ready() ) {
+		return insightweb_rec_legacy_entries();
+	}
 	$log = get_option( INSIGHTWEB_REC_LOG, array() );
 	return is_array( $log ) ? $log : array();
 }
@@ -78,94 +660,44 @@ function insightweb_rec_figures( string $type, string $target ): array {
 }
 
 /**
- * Whether it helped: helped, same or worse. Pure.
- *
- * - A term to push: helped when its position rose by a place or more (or reached page one), worse when it fell by one.
- * - A page few click: helped when its click rate rose by a quarter and at least 0.2 points, worse when it fell as much.
- * - A page under several addresses: helped when one address is left.
- *
- * @param string $type   striking, low-ctr or duplicate.
- * @param array  $before Figures when marked done.
- * @param array  $after  Figures now.
- */
-function insightweb_rec_verdict( string $type, array $before, array $after ): string {
-	if ( 'duplicate' === $type ) {
-		return (int) ( $after['addresses'] ?? 2 ) <= 1 ? 'helped' : 'same';
-	}
-	if ( 'striking' === $type ) {
-		$b = $before['pos'] ?? null;
-		$a = $after['pos'] ?? null;
-		if ( null === $b || null === $a ) {
-			return 'same';
-		}
-		if ( $a <= $b - 1 || ( $a <= 10 && $b > 10 ) ) {
-			return 'helped';
-		}
-		return $a >= $b + 1 ? 'worse' : 'same';
-	}
-	$ctr = fn( array $f ) => (int) ( $f['impr'] ?? 0 ) > 0 ? (int) ( $f['clicks'] ?? 0 ) / (int) $f['impr'] : 0.0;
-	$b   = $ctr( $before );
-	$a   = $ctr( $after );
-	if ( $a >= $b * 1.25 && $a - $b >= 0.002 ) {
-		return 'helped';
-	}
-	return ( $a <= $b * 0.75 && $b - $a >= 0.002 ) ? 'worse' : 'same';
-}
-
-/**
- * Set a recommendation's state. Done keeps today's figures; rejected keeps the reason; open removes it from the log.
+ * Set a recommendation's state. Done keeps today's figures and starts a round; rejected keeps the reason; open puts it
+ * back (the entry stays, with the change in its history). Returns whether it changed.
  *
  * @param string $id     Recommendation id.
  * @param string $state  open, done or rejected.
  * @param string $reason A key of insightweb_rec_reasons() (rejected only).
  */
 function insightweb_rec_set( string $id, string $state, string $reason = '' ): bool {
-	$log = insightweb_rec_log();
-	if ( 'open' === $state ) {
-		unset( $log[ $id ] );
-		return update_option( INSIGHTWEB_REC_LOG, $log, false );
-	}
-	$rec = null;
-	foreach ( insightweb_recommendations( 200 ) as $r ) {
-		if ( $r['id'] === $id ) {
-			$rec = $r;
-			break;
-		}
-	}
-	if ( ! $rec || ! in_array( $state, array( 'done', 'rejected' ), true ) ) {
+	if ( ! insightweb_rec_ensure() ) {
 		return false;
 	}
-	$log[ $id ] = array(
-		'state'  => $state,
-		'type'   => (string) $rec['type'],
-		'title'  => (string) $rec['title'],
-		'detail' => (string) $rec['detail'],
-		'target' => (string) $rec['target'],
-		'at'     => time(),
-		'reason' => 'rejected' === $state && isset( insightweb_rec_reasons()[ $reason ] ) ? $reason : '',
-		'before' => 'done' === $state ? insightweb_rec_figures( (string) $rec['type'], (string) $rec['target'] ) : array(),
-	);
-	return update_option( INSIGHTWEB_REC_LOG, $log, false );
+	if ( 'open' === $state ) {
+		return insightweb_rec_put_back( $id );
+	}
+	if ( ! in_array( $state, array( 'done', 'rejected' ), true ) ) {
+		return false;
+	}
+	if ( ! insightweb_rec_issue( $id ) ) {
+		$rec = null;
+		foreach ( insightweb_recommendations( 200 ) as $r ) {
+			if ( $r['id'] === $id ) {
+				$rec = $r;
+				break;
+			}
+		}
+		if ( ! $rec || '' === insightweb_rec_upsert_issue( $rec ) ) {
+			return false;
+		}
+	}
+	return insightweb_rec_set_state( $id, $state, array( 'reason' => $reason ) );
 }
 
-/** Check every done recommendation whose waiting time is over. Runs with the daily job and when the tab opens. */
+/** Check every done recommendation whose waiting time is over. Runs with the daily job and when the tab opens. Returns the number checked. */
 function insightweb_rec_check_due(): int {
-	$log  = insightweb_rec_log();
-	$done = 0;
-	foreach ( $log as $id => $e ) {
-		if ( 'done' !== ( $e['state'] ?? '' ) || isset( $e['result'] ) || time() < (int) ( $e['at'] ?? 0 ) + insightweb_rec_check_days() * DAY_IN_SECONDS ) {
-			continue;
-		}
-		$after               = insightweb_rec_figures( (string) $e['type'], (string) $e['target'] );
-		$log[ $id ]['after']   = $after;
-		$log[ $id ]['result']  = insightweb_rec_verdict( (string) $e['type'], (array) ( $e['before'] ?? array() ), $after );
-		$log[ $id ]['checked'] = time();
-		++$done;
+	if ( ! insightweb_rec_ready() ) {
+		return 0; // Reads only until the records exist; the migration makes them.
 	}
-	if ( $done ) {
-		update_option( INSIGHTWEB_REC_LOG, $log, false );
-	}
-	return $done;
+	return insightweb_rec_run_checks( time(), insightweb_rec_check_days() );
 }
 add_action( 'insightweb_daily', 'insightweb_rec_check_due', 30 );
 
@@ -190,7 +722,7 @@ function insightweb_rec_record(): array {
 	return $out;
 }
 
-/** The open recommendations: the current list without the ones in the log. */
+/** The open recommendations: the current list without the ones in the log (done, checked, rejected and deferred). */
 function insightweb_rec_open( int $limit = 50 ): array {
 	$log = insightweb_rec_log();
 	return array_slice( array_values( array_filter( insightweb_recommendations( 200 ), fn( $r ) => ! isset( $log[ $r['id'] ] ) ) ), 0, max( 1, $limit ) );

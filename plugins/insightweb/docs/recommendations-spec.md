@@ -1,0 +1,165 @@
+# Recommendations: records specification
+
+Source: the Notion page "Recommendation Engine" (Method: Guardrails; Review tables 4 to 6; Opportunity Intelligence
+section 9). This file is the build spec for the stored records. Rules that decide (which items exist, their impact)
+belong to the engine (recommendations.php, compute.php); this file says how their results are kept.
+
+## Tables
+
+All tables use the site prefix and `insightweb_rec_*` names, created by `insightweb_si_install()` (schema version 5).
+
+| Table | Purpose | Rows |
+| --- | --- | --- |
+| `rec_issues` | Identity and current state of each issue | one per issue id; updated |
+| `rec_attempts` | One row per evaluation of a run | many; pruned after the window |
+| `rec_observations` | Each issue's figures in each attempt | one per issue per attempt; never overwritten; pruned with its attempt |
+| `rec_history` | What happened, in order | append only; never updated or deleted |
+| `rec_links` | Dependencies and bundles | one per link |
+
+`rec_issues` columns: `id` (char 12, key), `type`, `cohort`, `target`, `title`, `detail`, `place` (ranked, fix_first,
+investigate), `state` (lifecycle), `decision`, `hold_reason`, `review_date` (Y-m-d or empty), `reason` (rejection key),
+`group_key` and `members` (duplicate groups), `rule_id`, `rule_version`, `impact` and `impact_kind`, `confidence`,
+`ease`, `priority`, `figures` (current figures, JSON), `decided` (snapshot at the decision, JSON), `payload` (the latest
+accepted engine item, JSON, every key kept), `not_evaluated` (flag), `last_run`, `last_ran`, `state_at`, `checked_at`,
+`created`, `updated`.
+
+`rec_attempts`: `attempt_id` (key), `run_id`, `rule_version`, `status` (complete or failed), `accepted` (0 or 1),
+`ran_at`, `items`.
+
+`rec_observations`: `id`, `attempt_id`, `issue_id`, `run_id`, `place`, `impact`, `impact_kind`, `confidence`,
+`priority`, `rule_version`, `ran_at`, `item` (JSON). Unique on attempt and issue.
+
+`rec_history`: `id`, `issue_id`, `kind` (state, decision, round, check, membership, link, flag), `at`, `from_value`,
+`to_value`, `round_no`, `round_ref` (the round a check belongs to), `run_id`, `result` (helped, same, worse),
+`what_changed`, `reason`, `before_json`, `after_json`, `explain` (the explanation record), `note`.
+
+`rec_links`: `id`, `kind` (depends or bundle), `issue_id` (the dependant, or a bundle member), `other_id` (the
+prerequisite issue, or the bundle id), `created`. Unique on kind, issue and other.
+
+Times are stored in UTC.
+
+## Ids
+
+- Issue id: the engine's 12 hex characters. Built as the first 12 hex of md5 of type and target when an item has none.
+  A duplicate group's target is its shared normalised key, so its id does not change when an address joins or leaves.
+- Run id: rule set version and the end date of the 28-day window, for example `v3:2026-12-06`.
+- Attempt id: run id, `@`, the unix time it ran; a second attempt in the same second gets `.1`, `.2`.
+- Bundle id: `bn` and 10 hex of md5 of the sorted member ids (the same set gives the same bundle).
+
+## Attempts and the accepted attempt
+
+- Every evaluation of a run is an attempt. Attempts are never overwritten.
+- Only a complete attempt can be accepted. Failed attempts are stored with their observations, but never accepted.
+- One attempt per run id is accepted: the latest complete one. Current figures and the ranking read only that attempt.
+- Accepting an attempt sets the issues' current figures and clears their "not evaluated" flag.
+- A rerun of the same window adds an attempt; it never adds a second issue and never loses a figure.
+
+## Lifecycle states
+
+| State | Meaning |
+| --- | --- |
+| open | found and not closed; carries a decision |
+| deferred | held on purpose (decision hold), with a hold reason and a review date |
+| rejected | the owner says it is not a real issue; has a reason |
+| done | the fix is made; a round starts with the figures then |
+| checked | the 14-day result is recorded |
+| no longer applies | a complete attempt no longer finds it |
+
+Allowed moves:
+
+- open to deferred, rejected, done, no longer applies
+- deferred to open (date, another decision, or material change), rejected
+- rejected to open (put back, or material change)
+- done to checked (the check), open (put back)
+- checked to open (worse at the check; or it fires again in a later complete attempt)
+- no longer applies to open (it fires again)
+
+Any other move is refused. Put back keeps the entry and adds a history line.
+
+## Decisions
+
+Set while the issue is open or deferred. None, act, investigate, monitor, hold.
+
+- act: do the recommended action; looked at again when it is marked done.
+- investigate: the impact cannot be worked out or a conflicting signal is present. Also the unranked place.
+- monitor: watch with no action; review date set by the owner, default one window (28 days).
+- hold: defers the issue (state deferred); needs a hold reason; review date default one window.
+- none: no decision yet.
+
+Every decision keeps an explanation record: facts, sources, window (28 days), rule id and version, context, counter
+signals and evidence state.
+
+## Material change
+
+Against the snapshot taken at the decision (impact, trigger value, evidence keys), a change is material when:
+
+- impact moves by 20% or more (relative), or goes from a known zero to a value, or becomes known or lost;
+- the trigger value crosses a threshold it did not cross (striking: 3.5 and 20.5, that is positions 4 to 20; duplicate: 1.5);
+- a source or pattern appears that the snapshot did not have.
+
+A material change reopens a rejected or deferred issue (decision reset to none) and clears monitor on an open one.
+
+## Suppression
+
+- Rejected: hidden from the open list. Comes back only on a material change, or on put back by the owner.
+- Deferred: hidden from the open list. Comes back on its review date (checked by the owner's review), a material change,
+  or a decision that is not hold.
+A recurring problem is never hidden for good: it returns on a material change.
+
+## Expiry and checking again
+
+- A complete attempt that does not find an open issue moves it to "no longer applies" (history kept).
+- A failed attempt never does: the open and deferred issues it did not find are flagged "not evaluated", and the flag
+  clears on the next complete attempt.
+- An issue whose last accepted run is more than 28 days old is shown as stale until the next run.
+- Checked issues and no-longer-applies issues fire again (open) when a later complete attempt finds them.
+
+## Dependencies
+
+- "Depends": an issue waits on a prerequisite. A dependency that would close a loop is refused; the pair is flagged in history for the owner.
+- While the prerequisite is open or deferred, the dependant shows "waiting on" it. A rejected or no-longer-applies
+  prerequisite drops the dependency (history line on each dependant).
+
+## Bundles
+
+- A bundle groups issues done as one task. Each member keeps its id, evidence, decision and check.
+- A bundle is done when every member is done or checked. One member reopening does not reopen the others.
+
+## Rounds and checks
+
+- Marking done writes a round: the figures then (`before_json`) and "what was changed" (`what_changed`, one line, owner's text).
+- After 14 days (filter `insightweb_rec_check_days`, default 14) a check row is written against the figures now. Its
+  result (helped, same, worse) comes from `insightweb_rec_verdict()`. Worse reopens the issue on its own.
+- Each round is checked once. Rounds stay in history.
+
+## History
+
+Append only. Kinds: `state`, `decision`, `round`, `check`, `membership` (duplicate group addresses added or removed,
+as JSON), `link`, `flag`. Nothing in history is updated or deleted.
+
+## Retention
+
+- Attempts and observations older than the daily-rows window (`insightweb_si_keep_days`, default 90) are deleted during
+  the daily rollup. Issues, history and links are never deleted, and an issue keeps its current figures.
+- Uninstall backs up the five tables and then drops them (uninstall.php, with the other tables).
+
+## Migration of the earlier log
+
+- `insightweb_rec_log` (one option) is copied once into the records by `insightweb_migrate_rec_log()`
+  (includes/core/migrate.php), on the first admin request and on the daily job.
+- Each entry gives one issue, its state, reason and the round and check it had; the whole old entry is kept in the
+  payload under `legacy`. Done entries become done, or checked when they had a result; rejected keep their reason.
+- Entries whose issue already exists are skipped, so a second run copies nothing. The option is never written or deleted.
+- Marker option `insightweb_rec_store` is set once the copy has run; from then on the screens read the records.
+- Before the marker, reads use the old option, and writes run the migration first.
+
+## Screens and reads
+
+- `insightweb_rec_log()` returns the earlier shape (id => entry) for done, checked, rejected and deferred issues.
+- Opening a screen reads only: it creates no issue, attempt or observation. The check on the Recommendations tab
+  writes a result only when a round's wait is over (see the note in the report).
+
+## Not in this spec
+
+- Impact kinds other than clicks are carried in `impact_kind`; their scoring is the engine's.
+- The explanation text and the screens are the admin's (sub-session E).
