@@ -31,7 +31,7 @@ const NO_BODY = args.includes('--no-body');
 const AS_JSON = args.includes('--json');
 const BUDGET = 25 * 1024 * 1024;
 
-if (!target) { console.error('Usage: check-case-page.mjs <url | file.html> [--host h] [--no-media] [--no-body] [--json]'); process.exit(2); }
+if (!target) { console.error('Usage: check-case-page.mjs <url | file.html> [--host h] [--canonical-host h] [--no-media] [--no-body] [--json]'); process.exit(2); }
 
 // --------------------------------------------------------------- tiny HTML
 function tokenize(html) {

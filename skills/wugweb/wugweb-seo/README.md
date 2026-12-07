@@ -33,7 +33,10 @@ no file, page or record itself.
 | `scripts/lib.mjs` | Shared helpers | yes |
 | `examples/` | A passing page (`page-pass.html`), a failing page (`page-fail.html`), a page for the keyphrase score (`score-good.html`) and a `robots.txt` | yes |
 | `evals/evals.json` | Eight test prompts with expectations | yes |
+| `evals/RESULTS.md`, `evals/results-2026-11-19.json`, `evals/runs/2026-11-19/` | The grades of the last run, the same grades with evidence, and the eight saved answers | no, written by the run |
 | `metadata.json`, `CHANGELOG.md` | Version, date, abstract, history | yes |
+| `LESSONS.md` | What the skill has learned from use, and which rule each lesson changed | yes |
+| `LICENSE` | MIT | yes |
 | `AGENTS.md` | The whole skill in one file | no, generated |
 | `export/wugweb-seo.md` | Single-file export: `AGENTS.md` under a short header | no, generated |
 | `adapters/cursor/wugweb-seo.mdc` | Cursor rule | no, generated |
@@ -98,8 +101,9 @@ node scripts/build.mjs --check
   has no script.
 - Title and description limits for client sites, Kits and Wugweb X are not
   decided. On wugweb.com they are: see the fixed rules in `SKILL.md`.
-- The skill ships no eval harness. The evals were run once, on 2026-11-17, by
-  two agents: one answered from the skill, one graded.
+- The skill ships no eval harness. The evals were run on 2026-11-17 and again
+  on 2026-11-19, each time by separate model runs: one set answered from the
+  skill, another graded. The grades of the second run are in `evals/RESULTS.md`.
 
 ## Change the skill
 

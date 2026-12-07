@@ -1,6 +1,8 @@
 # wugweb-engineer
 
-> STATUS, 2026-11-19. Registered on the owner's word "update notion and commit": row 7 in the registry, a row in the responsibility matrix, and this text as the skill's own Notion page under the registry (rule 9: one page per skill, the repo keeps this copy). If this file and Notion disagree, Notion wins.
+> STATUS, 2026-12-07, written by the coordinator from main. This block replaces any older status or version line further down. Version 0.3.2 (raised from 0.3.1 on 2026-11-19 for the packaging; no rule changed), 84 files. Checks: `test.mjs` all pass, `validate.mjs` 92 checks with 0 errors, `build.mjs --check` fresh. Graded dry run of 2026-11-19: 47 of 47 expectations met across seven cases. Consistency fixes of 2026-12-07 are listed in the skill's `CHANGELOG.md`; the version did not change. The skill is edited here and copied to the Kits repository (`wugweb-git/Kits`, `skills/wugweb/wugweb-engineer/`); the Notion page is its documentation and links there.
+>
+> Earlier status, kept as history: STATUS, 2026-11-19. Registered on the owner's word "update notion and commit": row 7 in the registry, a row in the responsibility matrix, and this text as the skill's own Notion page under the registry (rule 9: one page per skill, the repo keeps this copy). If this file and Notion disagree, Notion wins.
 
 ## Card
 
@@ -8,10 +10,10 @@
 | --- | --- |
 | Name | `wugweb-engineer` |
 | Type | Agent skill: `SKILL.md` plus `references/`, `scripts/`, `examples/`, `evals/`, and generated exports |
-| Version | 0.3.1 |
+| Version | 0.3.2 (0.3.1 when this card was written) |
 | Status | Built 2026-11-19 on the owner's word "create skill"; registered and committed to the repo 2026-11-19 on the owner's word "update notion and commit". |
 | Owner | Vedanshu, Wugweb |
-| Lives at | `.claude/skills/wugweb-engineer/` in `wugweb-git/wugweb_site` |
+| Lives at | `.claude/skills/wugweb-engineer/` in `wugweb-git/wugweb_site`, copied to `skills/wugweb/wugweb-engineer/` in `wugweb-git/Kits` |
 | Answers | How does the data behind the site change safely? |
 | Owns | Patches to Sanity and Notion data, their backups and undo; edits to the Sanity schema files; running and checking the Notion to Sanity syncs; the schema against data check; the script status list; read-only media facts |
 | Does not own | What a page says (`wugweb-work`); search values and schema types (`wugweb-seo`); which fields exist (`wugweb-strategy`); tokens and layout (`wugweb-kits`); deploy, build and git (repo `AGENTS.md`); making or removing media (the owner) |
@@ -73,11 +75,11 @@ Each link must also be listed by the other skill (rule 8). Proposed lines for th
 - [x] `AI-MODELS.md` line (2026-11-19, committed).
 - [x] Skill folder and this file committed (2026-11-19).
 - [x] Push to GitHub: done, the skill is on main since `4f18f079`.
-- [ ] Upload `wugweb-engineer.skill` to the Claude app and remove the old `wugweb-data` skill there.
+- [x] Upload `wugweb-engineer.skill` to the Claude app and remove the old `wugweb-data` skill there (2026-11-19, as the skill's Notion page recorded: the 0.3.1 package with the review fixes was uploaded and `wugweb-data` deleted on the owner's word). Whether the app holds the 0.3.2 package has not been checked.
 - [ ] Item A, B and G plans: a go on each, once shown.
 - [ ] A working Notion token in `.env` (the sync scripts read `NOTION_TOKEN`; the standard name is `NOTION_API_TOKEN`).
 - [ ] Whether the site's scripts move to the standard key names (`SANITY_SYNC_TOKEN`, `NOTION_API_TOKEN`): a site-code change.
-- [ ] The sibling skills list their side of each link (rule 8), each in its own session.
+- [ ] The sibling skills list their side of each link (rule 8), each in its own session. Checked 2026-12-07: `wugweb-seo` and `wugweb-strategy` list theirs; `wugweb-work` does not name `wugweb-engineer` in any of its files.
 
 ## Full read, 2026-11-19: the md files and what needs changing
 

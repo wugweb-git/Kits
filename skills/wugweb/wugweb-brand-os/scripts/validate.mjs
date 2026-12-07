@@ -76,10 +76,12 @@ ok(`every reference file is named somewhere (${refs.length})`, orphans.length ==
 // Evals parse and hold at least three cases.
 let cases = 0; let badEvals = [];
 if (has('evals')) {
+  // Saved runs, graded results, the regression baseline and the conformance set are parsed but not counted as cases.
+  const isCaseFile = (x) => !x.split('/').includes('runs') && !/(^|\/)(results-[^/]*|baseline|conformance)\.json$/.test(x);
   for (const f of walk('evals').filter((x) => x.endsWith('.json'))) {
-    try { const j = JSON.parse(read(f)); const list = Array.isArray(j) ? j : Array.isArray(j.evals) ? j.evals : Array.isArray(j.cases) ? j.cases : [j]; cases += list.length; } catch (e) { badEvals.push(`${f}: ${e.message}`); }
+    try { const j = JSON.parse(read(f)); const list = Array.isArray(j) ? j : Array.isArray(j.evals) ? j.evals : Array.isArray(j.cases) ? j.cases : [j]; if (isCaseFile(f)) cases += list.length; } catch (e) { badEvals.push(`${f}: ${e.message}`); }
   }
-  const dirs = readdirSync(join(ROOT, 'evals'), { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== 'fixtures').length;
+  const dirs = readdirSync(join(ROOT, 'evals'), { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== 'fixtures' && e.name !== 'runs').length;
   cases = Math.max(cases, dirs);
 }
 ok('eval files parse', badEvals.length === 0, badEvals.join('; '));

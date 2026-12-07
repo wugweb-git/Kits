@@ -408,7 +408,7 @@ export function blockPlan(parsed) {
     plan.push(parts.join(' + '));
   }
   if (parsed.results.length && !parsed.sections.some((s) => /^results$/i.test(s.title))) plan.push('results');
-  plan.push('screens (All screens; only when the folder holds approved screens not shown in a chapter)');
+  plan.push('screens (All screens; when the folder holds approved screens: every approved screen, the proof screens included)');
   plan.push('credits'); if (Object.keys(parsed.links).length) plan.push('presence'); plan.push('related', 'next');
   return plan;
 }

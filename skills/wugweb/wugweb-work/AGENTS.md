@@ -2297,7 +2297,7 @@ Look at 375, 768 and 1200. Run the gate at 375, 767, 768, 769, 1199, 1200 and 12
 - [ ] One spelling per entity, and the client's own terms kept (`evidence.md`).
 - [ ] Every own-folder file is accounted for: on the page, in All screens, or listed as not rendered with a reason.
 - [ ] No borrowed or wrong-client files on the page.
-- [ ] Chapters of 30 to 150 words (160 tolerated in evals).
+- [ ] Chapters of 30 to 150 words.
 
 ### Technical and SEO
 
@@ -2596,7 +2596,7 @@ The skill states these rules; the site does not yet do them. Until each is built
 | The chapter nav | Specified in `layout-grammar.md`, not built |
 | A `set` name on the manifest record in the CMS | The resolver accepts it; the schema has no field for it yet |
 | Mockup compositions on the page | No component |
-| Evals 15 to 24 | Written, not yet run |
+| A re-run of the evals on 0.6.1 | All 24 were run and graded on 2026-11-19 on version 0.6.0 (`evals/RESULTS.md`); the fixes made in 0.6.1 have not been re-run |
 
 ### Not defined by the owner
 

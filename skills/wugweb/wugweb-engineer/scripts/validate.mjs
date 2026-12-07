@@ -44,7 +44,7 @@ for (const n of named) {
 }
 for (const f of fs.readdirSync(path.join(dir, 'references'))) check(skill.includes(`references/${f}`), `reference is named in SKILL.md: ${f}`);
 
-const files = ['SKILL.md', 'CHANGELOG.md', 'README.md', 'metadata.json', ...fs.readdirSync(path.join(dir, 'references')).map((f) => 'references/' + f), ...fs.readdirSync(path.join(dir, 'examples')).map((f) => 'examples/' + f)];
+const files = ['SKILL.md', 'CHANGELOG.md', 'README.md', 'LESSONS.md', 'metadata.json', ...fs.readdirSync(path.join(dir, 'references')).map((f) => 'references/' + f), ...fs.readdirSync(path.join(dir, 'examples')).map((f) => 'examples/' + f)];
 for (const f of files) check(!/[–—]/.test(read(f)), `no em or en dashes in ${f}`);
 
 if (!fs.existsSync(HOME)) {

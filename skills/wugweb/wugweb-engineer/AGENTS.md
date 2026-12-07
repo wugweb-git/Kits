@@ -436,7 +436,7 @@ Change: the stored `schemaType` on posts from `TechArticle` to `BlogPosting`. Th
 ### When to stop
 
 - The count in step 1 differs from the number the owner or another skill gave: report both and ask.
-- The token is missing or rejected (the scripts exit with code 2 when it is missing).
+- The token is missing or rejected (the scripts exit with code 2 when it is missing; the apply step checks before it reserves the result log, so no log is left behind).
 - The result log for the plan already exists: the plan was applied or started before.
 - The plan would touch more than one type, or more than one field.
 - Anything in the plan is a create, delete or replace.
@@ -485,7 +485,7 @@ node $S/schema-fields.mjs --schema sanity/schemaTypes --type caseStudy --data ba
 
 - Without `--data`, it lists each type and its declared top-level field names, read from the `.ts` files.
 - With `--data`, it lists keys that documents hold but the schema does not declare, with how many documents hold each, and declared fields no document fills.
-- System keys (`_id`, `_type`, `_rev`, `_createdAt`, `_updatedAt`, `_key`, `_system`) are ignored.
+- System keys (`_id`, `_type`, `_rev`, `_createdAt`, `_updatedAt`, `_key`, `_system`, `_originalId`) are ignored.
 - The parse is textual: it reads `name: '<field>'` inside `fields: [...]`. A spread of a helper exported as `export const x = defineField({ name: ... })` in the same folder is resolved. Anything else it cannot read is counted as "unresolved"; check those elements by hand before calling a stored key undeclared.
 
 Report undeclared fields as findings. Declaring them, ignoring them or unsetting them is a decision for the skill that owns the field (usually `wugweb-strategy`, with `wugweb-seo` for SEO fields) and then the owner.
@@ -537,6 +537,8 @@ Automating the blog sync was offered, not decided (engineering page, leftover 1)
 Checked 2026-11-19 against main `6e290b0`: 55 scripts. "Scan says" comes from `scripts/scan-scripts.mjs`, a word scan. "Status for this skill" was set by reading each script's header and switch; a script called finished or one-off is judged so from its header date and purpose. Read a script's code before running it, whatever this table says, and re-run the scan when the folder has changed.
 
 A script that is not in the table is treated as "do not run" until it has been scanned and read. That covers untracked files too: on 2026-11-19 nine untracked `scripts/tmp-*.mjs` files sat on disk beside the 55 tracked scripts.
+
+Rechecked 2026-12-07 by the scan only: the folder holds 60 tracked scripts, so five are not in the table below: `brand-read.mjs`, `check-storybook-sync.mjs`, `render-graphic.mjs`, `render-review.mjs` and `skills.mjs`. The scan finds no remote write in any of the five. None has been read and given a status, so each counts as "do not run" from this skill until it is. The same nine untracked `scripts/tmp-*.mjs` files are still on disk; the scan says two of them write with no switch.
 
 ### How to read the statuses
 

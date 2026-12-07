@@ -109,7 +109,7 @@ Change: the stored `schemaType` on posts from `TechArticle` to `BlogPosting`. Th
 ## When to stop
 
 - The count in step 1 differs from the number the owner or another skill gave: report both and ask.
-- The token is missing or rejected (the scripts exit with code 2 when it is missing).
+- The token is missing or rejected (the scripts exit with code 2 when it is missing; the apply step checks before it reserves the result log, so no log is left behind).
 - The result log for the plan already exists: the plan was applied or started before.
 - The plan would touch more than one type, or more than one field.
 - Anything in the plan is a create, delete or replace.

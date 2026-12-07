@@ -73,8 +73,8 @@ for (const f of refs) {
 
 // 4. Check ids: every id a script reports is documented, and the reverse.
 const scriptIds = new Set()
-for (const s of ['check-page.mjs', 'check-robots.mjs']) for (const m of read(`scripts/${s}`).matchAll(/'((?:title|description|h1|robots|schema|img|server|sitemap)-[a-z0-9-]+|canonical)'/g)) scriptIds.add(m[1])
-const docIds = new Set([...read('references/audit.md').matchAll(/`((?:title|description|h1|robots|schema|img|server|sitemap)-[a-z0-9-]+|canonical)`/g)].map((m) => m[1]))
+for (const s of ['check-page.mjs', 'check-robots.mjs']) for (const m of read(`scripts/${s}`).matchAll(/'((?:title|description|h1|robots|schema|img|server|sitemap|share)-[a-z0-9-]+|canonical)'/g)) scriptIds.add(m[1])
+const docIds = new Set([...read('references/audit.md').matchAll(/`((?:title|description|h1|robots|schema|img|server|sitemap|share)-[a-z0-9-]+|canonical)`/g)].map((m) => m[1]))
 check('every check id a script reports is documented in references/audit.md', [...scriptIds].every((id) => docIds.has(id)), [...scriptIds].filter((id) => !docIds.has(id)).join(', '))
 
 // 5. House style.

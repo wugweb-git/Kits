@@ -2,6 +2,8 @@
 
 ## 0.1.5 (2026-11-19)
 
+- 2026-12-07: consistency fixes, version stays 0.1.5. `scripts/validate.mjs` no longer counts the saved runs or the results file as eval cases, so it reports 3, not 4. `README.md` lists `scripts/validate.mjs`, `LESSONS.md` and `LICENSE`.
+
 - Packaging for use in any agent (owner, 2026-11-19): `LICENSE` (MIT), `LESSONS.md` (what the skill learns from use, and which rule each lesson changed), a link under `.agents/skills/` so Codex and the other agents that read the Agent Skills layout load this folder, and an entry in the plugin marketplace file. No rule of the skill changed in this release.
 - `scripts/validate.mjs` added: a structure check of the package.
 - Includes the review fixes listed in the entry below.

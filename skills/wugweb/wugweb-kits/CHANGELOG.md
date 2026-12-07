@@ -2,6 +2,8 @@
 
 ## 2.1.4, 2026-11-19
 
+- 2026-12-07: consistency fixes, version stays 2.1.4. `README.md` folder map lists `LESSONS.md`, `LICENSE`, `examples/inventory-run.md` and the two eval result files. `SKILL.md` names every file type the inventory scans. `scripts/kits-inventory.mjs` usage line names `--block`, `--block-paths` and `--tokens`. `references/storybook.md` notes that Storybook is now published and that 22 story files are newer than its map. A corrupted character in `examples/inventory-run.md` is repaired. No rule changed.
+
 - Packaging for use in any agent (owner, 2026-11-19): `LICENSE` (MIT), `LESSONS.md` (what the skill learns from use, and which rule each lesson changed), a link under `.agents/skills/` so Codex and the other agents that read the Agent Skills layout load this folder, and an entry in the plugin marketplace file. No rule of the skill changed in this release.
 - `README.md` gains What it does, What is in the package, Install, Run and Licence sections.
 - `examples/inventory-run.md` added: a real inventory run on the site source.

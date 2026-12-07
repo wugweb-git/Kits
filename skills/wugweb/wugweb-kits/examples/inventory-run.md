@@ -124,7 +124,7 @@ Tokens declared: 386 · referenced: 303 · orphaned: 119
   ORPHAN  --r-sm  (src/styles/global.css:328)
   ORPHAN  --r  (src/styles/global.css:329)
   ORPHAN  --r-md  (src/styles/global.css:330)
-  --� and 79 more
+  ... and 79 more
 
 Referenced but never declared here (36) --- external theme or typo:
   UNDECLARED  --gap-5

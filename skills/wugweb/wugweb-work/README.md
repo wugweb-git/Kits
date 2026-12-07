@@ -62,7 +62,10 @@ result or supply an input; it never replaces a step.
 | `scripts/build.mjs` | Generate the five outputs below | yes |
 | `examples/` | One full proposal, two skeletons, three forms examples, four test fixtures | yes |
 | `evals/evals.json` | 24 test prompts with expectations; 1 to 14 run and graded 2026-11-17, all 24 run and graded 2026-11-19 (results in `evals/RESULTS.md`) | no |
+| `evals/RESULTS.md`, `evals/results-2026-11-19.json`, `evals/runs/2026-11-19/` | The grades of the last run, the same grades with the evidence for each expectation, and the 24 saved answers | no, written by the run |
 | `metadata.json`, `CHANGELOG.md` | Version, date, abstract, history | yes |
+| `LESSONS.md` | What the skill has learned from use, and which rule each lesson changed | yes |
+| `LICENSE` | MIT | yes |
 | `AGENTS.md` | Whole skill in one file | no, generated |
 | `export/<name>.md` | The same single file, for pasting into another tool | no, generated |
 | `agents/openai.yaml` | Display settings for Codex and the ChatGPT desktop app | no, generated |
@@ -96,7 +99,8 @@ Node 18 or later. No packages.
 
 ```bash
 node scripts/case-audit.mjs <body.md | slug> [--measure] [--json]
-node scripts/check-case-page.mjs <url | file.html> [--host <canonical host>] [--no-body]
+node scripts/case-audit.mjs --all [--json]
+node scripts/check-case-page.mjs <url | file.html> [--host <host header>] [--canonical-host <host>] [--no-media] [--no-body] [--json]
 node scripts/validate.mjs
 node scripts/test.mjs
 node scripts/build.mjs --check

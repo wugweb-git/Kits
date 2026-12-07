@@ -2,6 +2,8 @@
 
 Checked 2026-11-17 on main. `.storybook/main.ts` uses `@storybook-astro/framework`, stories at `src/**/*.stories.ts`, addons a11y and Chromatic. `preview.ts` loads `global.css`, runs the scroll animations through `RevealDecorator`, and sets a dark background `#0b0b0b`, which matches no token (the page canvas is `--color-surface-page` `#050505`; finding, report only). `npm run storybook` serves on 6006; `npm run storybook:build` builds (passed 2026-11-17). It is not deployed: `wugweb.pages.dev/storybook/` returns 404.
 
+Re-checked 2026-12-07: Storybook is now published at `https://wugweb-git.github.io/wugweb_site/` (returns 200), built from `main` by `.github/workflows/storybook.yml`. `src/components/` now holds 41 story files: the 19 in the map below, `JsonLd`, `PostCard`, and 20 under `work/` for the case-study components, whose block doc is `blocks/case-study.md`. The map and the two lists under it are as checked on 2026-11-17 and do not cover those 22.
+
 ## How to use it in an audit
 
 1. Run `npm run storybook` and open the component's story.

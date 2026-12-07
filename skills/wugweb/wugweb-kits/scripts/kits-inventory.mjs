@@ -5,6 +5,8 @@
  *
  *   node scripts/kits-inventory.mjs src/
  *   node scripts/kits-inventory.mjs src/ --findings   # also list raw values as file:line
+ *   --block exits 1 on any finding; --block-paths=a,b blocks only on those files;
+ *   --tokens=<css file> names the token file (default src/styles/global.css).
  *
  * Measures, never proposes. The gap between "distinct" and "top 5 cover" is the
  * argument for the whole exercise — see rules/map-count-before-you-propose.md.
@@ -22,7 +24,7 @@ const isShowcase = (f) => SHOWCASE.some((x) => f.endsWith(x))
 const blockPaths = (process.argv.find((x) => x.startsWith('--block-paths='))?.slice(14) || '').split(',').filter(Boolean)
 const tokenArg = process.argv.find((a) => a.startsWith('--tokens='))?.slice(9) || 'src/styles/global.css'
 if (!root) {
-  console.error('usage: node scripts/kits-inventory.mjs <dir> [--findings]')
+  console.error('usage: node scripts/kits-inventory.mjs <dir> [--findings] [--block] [--block-paths=a,b] [--tokens=<css file>]')
   process.exit(2)
 }
 

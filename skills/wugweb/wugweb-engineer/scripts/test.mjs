@@ -116,6 +116,7 @@ t(/apicdn/.test(readHost('', { publicRead: true })) && !/apicdn/.test(readHost('
   t(/cannot write the result log/.test(msg2), 'apply stops early when the result log cannot be written');
   const src = fs.readFileSync(path.join(dir, 'scripts', 'apply-plan.mjs'), 'utf8');
   t(src.indexOf('reserveLog(a.plan') > 0 && src.indexOf('reserveLog(a.plan') < src.indexOf('await mutate('), 'apply reserves the log before the first mutate call');
+  t(src.indexOf('if (!token(env)) fail(') > 0 && src.indexOf('if (!token(env)) fail(') < src.indexOf('reserveLog(a.plan'), 'apply checks the token before it reserves the log');
 }
 
 // Schema parse.

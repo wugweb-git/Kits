@@ -70,7 +70,7 @@ The skill states these rules; the site does not yet do them. Until each is built
 | The chapter nav | Specified in `layout-grammar.md`, not built |
 | A `set` name on the manifest record in the CMS | The resolver accepts it; the schema has no field for it yet |
 | Mockup compositions on the page | No component |
-| Evals 15 to 24 | Written, not yet run |
+| A re-run of the evals on 0.6.1 | All 24 were run and graded on 2026-11-19 on version 0.6.0 (`evals/RESULTS.md`); the fixes made in 0.6.1 have not been re-run |
 
 ## Not defined by the owner
 

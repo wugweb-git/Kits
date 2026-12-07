@@ -32,7 +32,7 @@ Look at 375, 768 and 1200. Run the gate at 375, 767, 768, 769, 1199, 1200 and 12
 - [ ] One spelling per entity, and the client's own terms kept (`evidence.md`).
 - [ ] Every own-folder file is accounted for: on the page, in All screens, or listed as not rendered with a reason.
 - [ ] No borrowed or wrong-client files on the page.
-- [ ] Chapters of 30 to 150 words (160 tolerated in evals).
+- [ ] Chapters of 30 to 150 words.
 
 ## Technical and SEO
 

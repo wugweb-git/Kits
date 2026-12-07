@@ -1,6 +1,6 @@
 > STATUS, 2026-11-17. This block replaces any older status, version or "not built" line further down. The strategy session keeps this plan and its Notion page (handover from the coordinator, 2026-11-17).
 >
-> - Built. Version 0.1.4 on main, 47 files, skill commit d8133fc9 (checked 2026-11-19). On 2026-11-17 this line read 0.1.2, 42 files, skill commit ad31bcfa.
+> - Built. Version 0.1.5 on main, 55 files (checked by the coordinator, 2026-12-07). On 2026-11-19 this line read 0.1.4, 47 files, skill commit d8133fc9. On 2026-11-17 this line read 0.1.2, 42 files, skill commit ad31bcfa.
 > - Skill file body: 1,689 words by the shared count. Single-file export is in the skill folder.
 > - Claude app: installed, at 0.1.4 (2026-11-19). On 2026-11-17 it was not installed after the app reset; the strategy session built the upload zip for the owner.
 > - Owner rulings applied: decision 20 (link targets come from wugweb-seo inside the structure strategy sets), decision 23 (the proof map wins on which case study backs a page), brief field 9 option (a) (the brief carries wugweb-seo's keyword note unchanged), wugweb-voice may read the signal log directly, read only.

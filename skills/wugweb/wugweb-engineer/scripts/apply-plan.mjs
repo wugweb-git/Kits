@@ -7,11 +7,12 @@
 // Sends only patch mutations with set or unset on the plan's one field, each with ifRevisionID.
 // Refuses creates, deletes, replaces, other fields, a missing backup or a backup whose hash differs.
 // The result log path is worked out and reserved before anything is sent; if the log already
-// exists the script stops with nothing sent.
+// exists the script stops with nothing sent. A missing token stops the run with exit code 2
+// before the log is reserved.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { args, repoRoot, readEnv, mutate, hashDocs, fail } from './lib.mjs';
+import { args, repoRoot, readEnv, mutate, hashDocs, fail, token, TOKEN_NAME } from './lib.mjs';
 
 export function buildMutations(plan) {
   if (plan.kind !== 'wugweb-engineer plan') throw new Error('not a wugweb-engineer plan');
@@ -74,6 +75,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(0);
   }
   const env = readEnv(repoRoot());
+  // Check the token before the log is reserved, so a run with no token leaves no empty log behind.
+  if (!token(env)) fail(`set ${TOKEN_NAME} in your environment or the repo's .env; nothing sent and no log written.`, 2);
   const result = { plan: a.plan, field: plan.field, startedAt: new Date().toISOString(), written: [], clashed: [], failed: [], transactions: [] };
   let out;
   try { out = reserveLog(a.plan, result); } catch (e) { fail(e.message); }

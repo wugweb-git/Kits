@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Compiles the skill into portable files for agents other than Claude.
 //
-//   node build.mjs           write AGENTS.md and adapters/
+//   node build.mjs           write AGENTS.md, export/, adapters/ and agents/openai.yaml
 //   node build.mjs --check   exit 1 if any generated file is stale
 //
 // Sources: SKILL.md, references/*.md, metadata.json. Never edit the outputs.

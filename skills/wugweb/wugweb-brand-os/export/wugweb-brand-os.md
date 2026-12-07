@@ -268,7 +268,7 @@ Load only the file a mode needs.
 | `references/visual-os/judging-a-visual.md` | How to judge a visual and what to fix |
 | `examples/` | Approved and rejected visuals, once the owner supplies them |
 | `evals/evals.json` | Per-task tests |
-| `scripts/build.mjs`, `scripts/test.mjs` | Build the generated files; self-test |
+| `scripts/build.mjs`, `scripts/test.mjs`, `scripts/validate.mjs` | Build the generated files; self-test; structure check |
 
 ## Works outside Claude
 
@@ -753,7 +753,7 @@ Where each rule came from, what conflicts, and what is still open. Helper skill 
 | `audience.md` | Method only | No Wugweb source yet |
 | `messaging.md` | `03_MARKETING_SYSTEM/02_MESSAGING_FRAMEWORK.md`, `01_BRAND_STORY.md`, `02_VISUAL_SYSTEM/09_NARRATIVE_SYSTEMS.md` | Two or three sentences each |
 | `vocabulary.md` | `01_FOUNDATION/VOCABULARY.md`, `CLAUDE.md` | Short list |
-| `brand-facts.md` | `CLAUDE.md`, the site | Thin |
+| `brand-facts.md` | `CLAUDE.md`, the site, the 2023 Notion profile and the owner's answers of 2026-11-17 | Five facts and the pillars approved; four facts open |
 | `review-gates.md` | `02_VISUAL_SYSTEM/20_DESIGN_CHECKLIST.md`, `09_VALIDATION/` | One paragraph each |
 | `visual-os/art-direction.md` | `02_VISUAL_SYSTEM/` files 01, 02, 06, 07, 08, 12, 13, 21; `DECISIONS.md` | Modes and decisions are the fullest sources |
 | `visual-os/colour-type-photo-motion.md` | `02_VISUAL_SYSTEM/` files 04, 05, 15, 16; the kits docs | Colour roles are full; the rest short |
@@ -853,7 +853,7 @@ The only reference file that names helper skills. Other files name Notion only a
 
 ## Where the skill and its plan live
 
-- Plan: the Notion page "wugweb-brand-os" under "Wugweb Skill Management System", and `docs/skills/wugweb-brand-os/PLAN.md` in `wugweb-git/wugweb_site`, branch main. If they disagree, Notion wins.
+- Plan and build record: `docs/skills/wugweb-brand-os/PLAN.md` in `wugweb-git/wugweb_site`, branch main. The Notion page "wugweb-brand-os" under "Wugweb Skill Management System" is the skill's documentation (since 2026-12-07).
 - Skill: `.claude/skills/wugweb-brand-os/`.
 
 ## Helpers

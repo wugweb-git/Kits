@@ -21,7 +21,7 @@ data, schema edits, the sync scripts and backups to `wugweb-engineer`.
 | Change | A proposed brand rule or fact | Current to proposed, with evidence, for the owner's approval |
 
 The owner's standing rules in `docs/skills/STANDING-RULES.md` (copied to
-`references/standing-rules.md`) are always on and win over anything here. Open items (the positioning line, the audience, five
+`references/standing-rules.md`) are always on and win over anything here. Open items (the positioning line, the audience, four
 facts, the Visual OS and Brand Strategy documents) are filled through use, by the
 owner's approval: an answer that turns up in any session comes back here as a
 Change proposal.
@@ -43,10 +43,14 @@ Change proposal.
 | `references/tooling.md` | The only reference file that names helper skills | yes |
 | `references/visual-os/` | Art direction: modes, colour, type, photography, motion, metaphors, components, formats, patterns, judging a visual | yes |
 | `examples/` | Approved and rejected visuals, once the owner supplies them | yes |
-| `evals/evals.json` | Per-task tests | yes |
+| `evals/evals.json` | 39 per-task tests: 35 runnable, three waiting on the owner, one waiting on the app upload | yes |
+| `evals/RESULTS.md`, `evals/results-2026-11-19.json`, `evals/runs/2026-11-19/` | The grades of the last run, the same grades with evidence, and the 35 saved answers | no, written by the run |
 | `scripts/build.mjs` | Generates the files marked "no" below | yes |
 | `scripts/test.mjs` | Self-test on the skill's own files | yes |
+| `scripts/validate.mjs` | Structure check of the package: name, size, parts, versions, pointers, evals, dashes | yes |
 | `metadata.json`, `CHANGELOG.md` | Version, date, abstract, history | yes |
+| `LESSONS.md` | What the skill has learned from use, and which rule each lesson changed | yes |
+| `LICENSE` | MIT | yes |
 | `references/standing-rules.md` | Marked copy of the standing rules | no, generated |
 | `AGENTS.md` | The whole skill in one file, with the standing-rules block | no, generated |
 | `export/wugweb-brand-os.md` | The same single file under its own name | no, generated |
@@ -89,20 +93,21 @@ Node 18 or later. No packages. No network.
 node scripts/build.mjs           # write the generated files
 node scripts/build.mjs --check   # exit 1 if any generated file is stale
 node scripts/test.mjs            # self-test
+node scripts/validate.mjs        # structure check of the package
 ```
 
 ## Change the skill
 
 1. Edit `SKILL.md`, a file under `references/`, or a script.
 2. Run `node scripts/build.mjs`.
-3. Run `node scripts/test.mjs`.
+3. Run `node scripts/test.mjs` and `node scripts/validate.mjs`.
 4. Raise the version in `SKILL.md`, `metadata.json` and this file together and add
    a `CHANGELOG.md` entry.
 
 A brand rule or fact changes only on the owner's yes to that exact change. The
-plan lives on the Notion page "wugweb-brand-os" under the Wugweb Skill Management
-System, mirrored in `docs/skills/wugweb-brand-os/PLAN.md`; if they differ, Notion
-wins.
+plan and the full build record are in `docs/skills/wugweb-brand-os/PLAN.md`. The
+Notion page "wugweb-brand-os" under the Wugweb Skill Management System is the
+skill's documentation (since 2026-12-07).
 
 ## Status
 
@@ -110,7 +115,9 @@ Built, version 0.3.3. Structure, sourced rules and the owner's rulings of
 2026-11-16 and 17 are in. Four items are blank until supplied: the positioning line, the
 audience, differentiation and brand strategy. Four facts are open (team
 size, projects, markets, profile links). Examples are empty. Triggering is tested only
-after the upload to the Claude app.
+after the upload to the Claude app. The last eval run, on 2026-11-19, met 91 of 93
+expectations across 35 cases; both misses are in case 38 and are recorded in
+`evals/RESULTS.md`.
 
 ## Licence
 

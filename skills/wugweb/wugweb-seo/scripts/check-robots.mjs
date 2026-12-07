@@ -61,7 +61,8 @@ function resolve(bot) {
 const rows = Object.entries(BOTS).flatMap(([group, bots]) => bots.map((bot) => ({ group, bot, ...resolve(bot) })))
 const blockedSearch = rows.filter((r) => r.group === 'search' && !r.allowed)
 
-if (args.includes('--json')) console.log(JSON.stringify({ file, path, sitemaps, rows }, null, 2))
+const findings = sitemaps.length ? [] : [{ severity: 'HIGH', id: 'sitemap-listed', where: 'robots.txt', found: 'no Sitemap line' }]
+if (args.includes('--json')) console.log(JSON.stringify({ file, path, sitemaps, rows, findings }, null, 2))
 else {
   console.log(`robots.txt for ${path}. ${blockedSearch.length} search or citation ${blockedSearch.length === 1 ? 'bot' : 'bots'} blocked. ${sitemaps.length} sitemap ${sitemaps.length === 1 ? 'line' : 'lines'}.\n`)
   for (const r of rows) console.log(`${(r.allowed ? 'allowed' : 'BLOCKED').padEnd(8)} ${r.group.padEnd(9)} ${r.bot.padEnd(19)} ${r.rule} (group ${r.via})`)

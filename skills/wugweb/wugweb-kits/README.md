@@ -14,6 +14,8 @@ wugweb-kits/
 ├── SKILL.md            workflow and rule index (authored)
 ├── README.md           this folder map
 ├── CHANGELOG.md        history
+├── LESSONS.md          what the skill has learned from use, and which rule each lesson changed
+├── LICENSE             MIT
 ├── metadata.json       version, date, abstract, references
 ├── AGENTS.md           generated: skill body, layout shell reference, standing rules, every rule expanded
 ├── export/
@@ -35,7 +37,12 @@ wugweb-kits/
 │   ├── label-*.md      8 rules · HIGH
 │   └── kits-*.md       18 rules · HIGH
 ├── references/         layout-shell, component-sizes, six-layers, spec-templates, known-doc-clashes, media-and-widgets, consolidation-targets, storybook, standing-rules (marked copy)
-├── evals/run.mjs       19 eval cases (pass, fail, blocked)
+├── examples/
+│   └── inventory-run.md   a real inventory run on the site source, with how to read it
+├── evals/
+│   ├── run.mjs         19 scripted eval cases (pass, fail, blocked); cases 7 to 15 read live staging pages
+│   ├── RESULTS.md      the results of the last recorded run
+│   └── results-2026-11-19.json   the same results as data
 └── scripts/
     ├── lib.mjs         shared frontmatter and rule parsing
     ├── validate.mjs    lint the rules and the whole skill
@@ -69,7 +76,7 @@ Checks code and pages against the Wugweb design system, maps every value to its 
 
 ## What is in the package
 
-The folder map at the top of this file lists every part: the skill file, the 59 rule files, the references, the scripts, the eval cases and the generated exports.
+The folder map at the top of this file lists every part: the skill file, the 59 rule files, the references, the scripts, the worked example, the eval cases with their recorded results, the lessons file, the licence and the generated exports.
 
 ## Install
 

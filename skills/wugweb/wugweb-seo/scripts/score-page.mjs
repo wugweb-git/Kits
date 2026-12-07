@@ -123,5 +123,5 @@ if (asJson) {
     console.log(`${mark}  ${String(t.points)}/${t.max}  ${t.id}${t.note ? `  (${t.note})` : ''}`)
   }
   console.log(`\nEarned ${earned} of ${max} applicable points. Bands: bad <=50, ok 51 to 80, great >80.`)
-  console.log('This score reports; it writes no copy. Fixes go to wugweb-work (wording) or a developer (markup).')
+  console.log('This score reports; it writes no copy. Fixes go to wugweb-work (wording) or to site code (markup).')
 }

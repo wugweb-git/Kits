@@ -39,10 +39,13 @@ rules, says the voice is not calibrated, and keeps confidence low.
 | `scripts/regress.mjs`, `evals/baseline.json` | Compares the findings on the test drafts with the saved baseline | script yes; baseline by `--update` |
 | `evals/conformance.json` | Five prompts to give every supported agent. Not run yet | yes |
 | `scripts/test.mjs` | Self-test on the fixtures and the skill's own files | yes |
+| `scripts/validate.mjs` | Structure check of the package: name, size, parts, versions, pointers, evals, dashes | yes |
 | `scripts/build.mjs` | Generates the files below | yes |
 | `examples/` | Before and after pairs; empty until samples exist | yes |
 | `evals/` | Test cases: four case folders and the older `evals.json` | yes |
 | `metadata.json`, `CHANGELOG.md` | Version, date, abstract, history | yes |
+| `LESSONS.md` | What the skill has learned from use, and which rule each lesson changed | yes |
+| `LICENSE` | MIT | yes |
 | `AGENTS.md` | The whole skill in one file | no, generated |
 | `adapters/cursor/wugweb-voice.mdc` | Cursor rule | no, generated |
 | `adapters/chatgpt/instructions.md` | Custom GPT instructions | no, generated |

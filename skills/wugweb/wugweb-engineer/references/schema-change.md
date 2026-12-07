@@ -40,7 +40,7 @@ node $S/schema-fields.mjs --schema sanity/schemaTypes --type caseStudy --data ba
 
 - Without `--data`, it lists each type and its declared top-level field names, read from the `.ts` files.
 - With `--data`, it lists keys that documents hold but the schema does not declare, with how many documents hold each, and declared fields no document fills.
-- System keys (`_id`, `_type`, `_rev`, `_createdAt`, `_updatedAt`, `_key`, `_system`) are ignored.
+- System keys (`_id`, `_type`, `_rev`, `_createdAt`, `_updatedAt`, `_key`, `_system`, `_originalId`) are ignored.
 - The parse is textual: it reads `name: '<field>'` inside `fields: [...]`. A spread of a helper exported as `export const x = defineField({ name: ... })` in the same folder is resolved. Anything else it cannot read is counted as "unresolved"; check those elements by hand before calling a stored key undeclared.
 
 Report undeclared fields as findings. Declaring them, ignoring them or unsetting them is a decision for the skill that owns the field (usually `wugweb-strategy`, with `wugweb-seo` for SEO fields) and then the owner.

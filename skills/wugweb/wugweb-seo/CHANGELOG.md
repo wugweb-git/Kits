@@ -2,6 +2,8 @@
 
 ## 2.5.1, 2026-11-19
 
+- 2026-12-07: consistency fixes, version stays 2.5.1. `check-robots.mjs --json` now carries a `findings` list, so the `sitemap-listed` finding is no longer text only. `validate.mjs` includes the `share-` check ids in its documentation check. `score-page.mjs` sends markup fixes to "site code", as `SKILL.md` does. `README.md` lists `LESSONS.md`, `LICENSE` and the eval result files, and gives both eval run dates. The metadata abstract names the self-test and the structure check.
+
 - Packaging for use in any agent (owner, 2026-11-19): `LICENSE` (MIT), `LESSONS.md` (what the skill learns from use, and which rule each lesson changed), a link under `.agents/skills/` so Codex and the other agents that read the Agent Skills layout load this folder, and an entry in the plugin marketplace file. No rule of the skill changed in this release.
 - Includes the same-day owner rulings already on main: one title limit for every page type, 60 characters as rendered.
 

@@ -51,8 +51,11 @@ folder and Notion disagree, Notion wins. The owner's standing rules live in
 | `scripts/test.mjs` | Offline self-test of the scripts | yes |
 | `scripts/build.mjs` | Generate the five files below | yes |
 | `examples/` | Invented backups, plans and a change report | yes |
-| `evals/` | Six test cases, one folder each, and the routing check | yes |
+| `evals/` | Six test cases, one folder each, and the routing check (`evals/routing-check.json`) | yes |
+| `evals/RESULTS.md`, `evals/results-2026-11-19.json`, `evals/runs/2026-11-19/` | The grades of the last run, the same grades as data, and the seven saved answers | no, written by the run |
 | `metadata.json`, `CHANGELOG.md` | Version, date, abstract, history | yes |
+| `LESSONS.md` | What the skill has learned from use, and which rule each lesson changed | yes |
+| `LICENSE` | MIT | yes |
 | `AGENTS.md` | Whole skill in one file, with the standing rules | no, generated |
 | `export/wugweb-engineer.md` | The same, for pasting or attaching elsewhere | no, generated |
 | `adapters/cursor/wugweb-engineer.mdc` | Cursor rule | no, generated |
@@ -61,11 +64,11 @@ folder and Notion disagree, Notion wins. The owner's standing rules live in
 
 ## Size against the siblings
 
-73 files, of which 40 are the tests (six cases and the routing check) (one folder each, one file per check, the format skill-creator and `claude plugin eval` read). Without the tests the package is 33 files. The siblings, counted on main on 2026-11-19: brand-os 31, seo 26, strategy 47, work 54, voice 32, kits 88.
+84 files, counted on main on 2026-12-07. 49 are under `evals/`: 40 for the tests (six cases and the routing check; one folder per case, one file per check, the format skill-creator and `claude plugin eval` read) and 9 for the graded run of 2026-11-19. Without `evals/` the package is 35 files. The siblings, counted the same day: brand-os 71, seo 38, strategy 55, work 85, voice 56, kits 93.
 
 ## Install
 
-The skill ships as three files named after it: `wugweb-engineer.skill` to install in the Claude app (tests left out), `wugweb-engineer.md` (this skill's `SKILL.md`, named after the skill) and `wugweb-engineer.zip` with everything else (the whole folder with its tests, the plan, the audit, the test review pages and the single-file export). Inside any package the file stays `SKILL.md`, because the Claude app and other tools look for that exact name.
+The skill ships as two packaged files, built from git by `node scripts/skills.mjs package` at the repository root: `wugweb-engineer.skill` to install in the Claude app (tests left out) and `wugweb-engineer-0.3.2.zip` with the whole folder, tests included. They sit in `dist-skills/` in the site repository and in `skills/packages/` in the Kits repository. Inside any package the file stays `SKILL.md`, because the Claude app and other tools look for that exact name.
 
 **Claude.** Upload `wugweb-engineer.skill`, or add the folder as a skill, or place it at `.claude/skills/wugweb-engineer/`
 in the site repository. The scripts find the repo root on their own.
@@ -90,11 +93,11 @@ Node 18 or later. No packages. Run from the site repository root.
 
 ```bash
 S=.claude/skills/wugweb-engineer/scripts
-node $S/backup.mjs --query '<groq>' --label <name> [--print] [--public] [--out <dir>]
+node $S/backup.mjs --query '<groq>' --label <name> [--print] [--public] [--out <dir>] [--ids-from <result or plan file>]
 node $S/plan-patch.mjs --backup <file> --field <name> --set '<json>' | --unset | --values <file> | --restore <older backup>
 node $S/apply-plan.mjs --plan <file> [--go]
-node $S/schema-fields.mjs --schema sanity/schemaTypes [--type <type>] [--data <backup>]
-node $S/scan-scripts.mjs --dir scripts
+node $S/schema-fields.mjs --schema sanity/schemaTypes [--type <type>] [--data <backup>] [--json]
+node $S/scan-scripts.mjs --dir scripts [--json]
 node $S/validate.mjs
 node $S/test.mjs
 node $S/build.mjs --check

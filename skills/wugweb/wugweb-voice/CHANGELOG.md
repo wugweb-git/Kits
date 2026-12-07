@@ -4,6 +4,8 @@
 
 Released on the owner's word of 2026-12-07.
 
+- 2026-12-07, after the release, version stays 0.4.0: `scripts/validate.mjs` counts only the eval cases, so it reports 14, not 29. `README.md` lists `scripts/validate.mjs`, `LESSONS.md` and `LICENSE`. Saved runs, graded results, the regression baseline and the conformance set are still parsed.
+
 Ruling recorded (`references/corpus.md`):
 
 - R-011: the voice covers active and passive voice, style, tone and mood. Scope only. This is the only owner ruling in this release.

@@ -48,9 +48,12 @@ backup first; British English, sentence case, no em or en dashes.
 | `references/ops.md` | This workspace's wiring; the only file that names tools and vendors | yes |
 | `scripts/build.mjs` | Generates the files marked "no" below | yes |
 | `scripts/test.mjs` | Self-test on the skill's own files | yes |
+| `scripts/validate.mjs` | Structure check of the package: name, size, parts, versions, pointers, evals, dashes | yes |
 | `examples/` | A blog post brief, a service page brief, a refresh brief, a calendar skeleton; markers only | yes |
 | `evals/` | Test cases: three case folders | yes |
 | `metadata.json`, `CHANGELOG.md` | Version, date, abstract, history | yes |
+| `LESSONS.md` | What the skill has learned from use, and which rule each lesson changed | yes |
+| `LICENSE` | MIT | yes |
 | `AGENTS.md` | The whole skill in one file, with the standing-rules block | no, generated |
 | `adapters/cursor/wugweb-strategy.mdc` | Cursor rule | no, generated |
 | `adapters/chatgpt/instructions.md` | Custom GPT instructions | no, generated |

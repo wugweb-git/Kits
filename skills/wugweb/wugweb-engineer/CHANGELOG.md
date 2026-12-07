@@ -2,6 +2,8 @@
 
 ## 0.3.2 (2026-11-19)
 
+- 2026-12-07: consistency fixes, version stays 0.3.2. `README.md` lists `LESSONS.md`, `LICENSE` and the eval result files, gives the file counts as they stand (84 files, 49 under `evals/`), names the two packaged files that are built today, and shows the `--ids-from` and `--json` options. `references/schema-change.md` names `_originalId` among the system keys the schema check ignores, as the script does. `references/script-status.md` records that five tracked site scripts are not in its table yet and so count as "do not run". `scripts/apply-plan.mjs` checks for the token before it reserves the result log, so a run with no token no longer leaves an empty log that blocks the next run; what it sends is unchanged. `scripts/validate.mjs` checks `LESSONS.md` for dashes too. `metadata.json` names the graded run of 2026-11-19. No rule changed.
+
 - Packaging for use in any agent (owner, 2026-11-19): `LICENSE` (MIT), `LESSONS.md` (what the skill learns from use, and which rule each lesson changed), a link under `.agents/skills/` so Codex and the other agents that read the Agent Skills layout load this folder, and an entry in the plugin marketplace file. No rule of the skill changed in this release.
 - Includes the review fixes listed in the entry below.
 

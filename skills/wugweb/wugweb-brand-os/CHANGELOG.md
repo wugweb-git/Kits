@@ -2,6 +2,9 @@
 
 ## 0.3.3, 2026-11-19
 
+- 2026-12-07: consistency fix, version stays 0.3.3. `scripts/validate.mjs` counts only the eval cases, so it reports 39, not 74. Saved runs and graded results are still parsed.
+- 2026-12-07: consistency fixes, version stays 0.3.3. No rule changed. `README.md` lists `scripts/validate.mjs`, `LESSONS.md`, `LICENSE` and the eval result files, gives the validate command, says four facts are open (it said five) and states the last eval result. `SKILL.md` names `scripts/validate.mjs` in its file table. `references/source-map.md` gives the real sources of `brand-facts.md`. `README.md` and `references/tooling.md` say the plan is `docs/skills/wugweb-brand-os/PLAN.md` and the Notion page is the skill's documentation.
+
 - Packaging for use in any agent (owner, 2026-11-19): `LICENSE` (MIT), `LESSONS.md` (what the skill learns from use, and which rule each lesson changed), a link under `.agents/skills/` so Codex and the other agents that read the Agent Skills layout load this folder, and an entry in the plugin marketplace file. No rule of the skill changed in this release.
 - `scripts/validate.mjs` added: a structure check of the package.
 - Includes the review fixes listed in the entry below.

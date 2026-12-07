@@ -4,7 +4,7 @@
 >
 > ### Where it stands
 >
-> - Skill: version 0.5.0 on main, Part 1 locked (owner: "call it 0.5"). Last skill commit 5bec58b9, before the review fixes of 2026-11-19 (made in the working tree; the coordinator commits them). Body 1,933 words by the shared count after those fixes; validate 30 checks, 0 errors; test passes. Upload zip built from main; the owner uploads it to the app.
+> - Skill: version 0.6.1 on main, 85 files (checked by the coordinator, 2026-12-07; raised to 0.6.0 and then 0.6.1 on the owner's word of 2026-11-19; all 24 evals run and graded on 0.6.0, 125 of 130 expectations met, not re-run on 0.6.1). Before that this line read: version 0.5.0 on main, Part 1 locked (owner: "call it 0.5"). Last skill commit 5bec58b9, before the review fixes of 2026-11-19 (made in the working tree; the coordinator commits them). Body 1,933 words by the shared count after those fixes; validate 30 checks, 0 errors; test passes. Upload zip built from main; the owner uploads it to the app.
 > - Evals: 64 of 78 expectations met, 8 of 14 evals in full. First run 56 of 78; evals 2, 3, 4, 5 and 8 were rerun on live sources (Notion body, R2 files, Sanity copy) and met 26 of 31. Every skill-side failure is fixed.
 > - Part 2 step 2 (body parser v2) is on main as 313140b4: 21 tests; all 37 live bodies parse cleanly; 17 render as before and 20 get only the intended fixes. The new fields reach the page only at the template step.
 > - Part 2 step 3 (media manifest, read-only dry run) is on main as merge 8f0b7fe8: the library, 18 tests (39 with the parser's), and the report `docs/research/media-manifest-2026-11-17.md`.

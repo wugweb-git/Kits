@@ -4,7 +4,7 @@ The only reference file that names helper skills. Other files name Notion only a
 
 ## Where the skill and its plan live
 
-- Plan: the Notion page "wugweb-brand-os" under "Wugweb Skill Management System", and `docs/skills/wugweb-brand-os/PLAN.md` in `wugweb-git/wugweb_site`, branch main. If they disagree, Notion wins.
+- Plan and build record: `docs/skills/wugweb-brand-os/PLAN.md` in `wugweb-git/wugweb_site`, branch main. The Notion page "wugweb-brand-os" under "Wugweb Skill Management System" is the skill's documentation (since 2026-12-07).
 - Skill: `.claude/skills/wugweb-brand-os/`.
 
 ## Helpers

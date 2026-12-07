@@ -186,7 +186,7 @@ Load only the file a mode needs.
 | `references/visual-os/judging-a-visual.md` | How to judge a visual and what to fix |
 | `examples/` | Approved and rejected visuals, once the owner supplies them |
 | `evals/evals.json` | Per-task tests |
-| `scripts/build.mjs`, `scripts/test.mjs` | Build the generated files; self-test |
+| `scripts/build.mjs`, `scripts/test.mjs`, `scripts/validate.mjs` | Build the generated files; self-test; structure check |
 
 ## Works outside Claude
 

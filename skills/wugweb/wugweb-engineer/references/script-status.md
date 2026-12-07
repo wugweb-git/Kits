@@ -4,6 +4,8 @@ Checked 2026-11-19 against main `6e290b0`: 55 scripts. "Scan says" comes from `s
 
 A script that is not in the table is treated as "do not run" until it has been scanned and read. That covers untracked files too: on 2026-11-19 nine untracked `scripts/tmp-*.mjs` files sat on disk beside the 55 tracked scripts.
 
+Rechecked 2026-12-07 by the scan only: the folder holds 60 tracked scripts, so five are not in the table below: `brand-read.mjs`, `check-storybook-sync.mjs`, `render-graphic.mjs`, `render-review.mjs` and `skills.mjs`. The scan finds no remote write in any of the five. None has been read and given a status, so each counts as "do not run" from this skill until it is. The same nine untracked `scripts/tmp-*.mjs` files are still on disk; the scan says two of them write with no switch.
+
 ## How to read the statuses
 
 - **Read allowed:** reads only, or writes a local report file. Run it.

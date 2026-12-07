@@ -1,6 +1,6 @@
 > STATUS, 2026-11-17, written by the coordinator session from main. This block replaces any older status, version or "not built" line further down. The skill sessions build the skill; the coordinator keeps this plan and the Notion page.
 >
-> - Built. Version 2.1.3 on main, 88 files, 59 rule files; the references and the scripts are written; the six mapper defects are fixed. Checks as run on 2026-11-19 are in the "Fixed 2026-11-19" line at the end of this plan. (Line corrected 2026-11-19; it said 2.0.0, 67 files, 26 rules.)
+> - Built. Version 2.1.4 on main, 93 files, 59 rule files (checked by the coordinator, 2026-12-07; 2.1.4 of 2026-11-19 added the licence, the lessons file, the worked example in `examples/` and the eval result files). Before that this line read: version 2.1.3 on main, 88 files, 59 rule files; the references and the scripts are written; the six mapper defects are fixed. Checks as run on 2026-11-19 are in the "Fixed 2026-11-19" line at the end of this plan. (Line corrected 2026-11-19; it said 2.0.0, 67 files, 26 rules.)
 > - Skill file body: 1,990 words by `validate.mjs` (2026-11-19). Single-file export is in the skill folder.
 > - Claude app and Cowork: not installed after the app reset on 2026-11-17. The kits session built the upload zip; the owner uploads it. The old ui-system-mapper is merged into this skill and retired.
 > - Owner rulings applied: loops are 15 seconds or less, a loop over 5 seconds gets a pause control and is not hidden from assistive tech, a loop of 5 seconds or less with no control stays hidden, all loops stop under reduced motion. Rail 85vw and never past the 1200 content max, peek 20 percent, signature width 2400 px, line length 35 to 60 characters. The five blocks are signed off. Card thumbnails are 16/10 on every card, original ratio kept, the frame is a mask. Deck and card type sizes use the existing graphic type tokens with a size container. Token check is report only first, blocking once the case-study components are clean; the CI wiring waits for the owner's go. Made-file sizes are adopted (og 1200 x 630, LinkedIn link image at least 1200 x 627, Behance cover at least 808 x 632, Dribbble 1600 wide, story 1080 x 1920 with the safe zone unverified).
@@ -36,7 +36,7 @@
 |---|---|
 | Name | `wugweb-kits` |
 | Type | Claude Code project skill: one `SKILL.md` plus `rules/`, `references/`, `scripts/`, `evals/`, and the generated `AGENTS.md`, `export/`, `adapters/`, `agents/` (no `examples/` folder exists) |
-| Version | 2.1.3 (corrected 2026-11-19; the plan first said 0.1.0) |
+| Version | 2.1.4 (checked 2026-12-07; it read 2.1.3 on 2026-11-19, and the plan first said 0.1.0) |
 | Status | Renamed copy is on `main`. Enhancements are plan only. |
 | Installed copies | Repo: `.claude/skills/wugweb-kits/` on `main`, version 1.0.0, name change only. Claude app on this Mac: still `ui-system-mapper` 1.0.0, unchanged since 2026-11-14; no `wugweb-kits` installed there. |
 | Owner | Vedanshu, Wugweb |
@@ -980,3 +980,16 @@ Fixed 2026-11-19: items 1 to 14, at the source, with no version change (stays 2.
 - `validate.mjs` does not run the build check; only the evals catch a stale export.
 - Three block docs still say awaiting sign-off: `sector-showcase`, `blog-post`, `industries-directory`.
 - `--focus-primary` (skill) and `--focus-button` (plan) resolve to the same value; `.btn:focus-visible` in `global.css` still uses a raw outline.
+
+## Consistency fixes, 2026-12-07 (coordinator, on the owner's word)
+
+Every hand-written file of the skill was read again and checked against the folder and the site source. Version stays 2.1.4; no rule changed.
+
+- `README.md` folder map now lists `LESSONS.md`, `LICENSE`, `examples/inventory-run.md` and the two eval result files.
+- `SKILL.md` names every file type the inventory scans (it named four of ten).
+- `scripts/kits-inventory.mjs` usage line and header name `--block`, `--block-paths` and `--tokens`.
+- `references/storybook.md` notes that Storybook is published at `https://wugweb-git.github.io/wugweb_site/` and that 22 story files are newer than its map. The map itself was not extended: which rules each new story demonstrates is a kits judgement.
+- A corrupted character in `examples/inventory-run.md` repaired.
+- Left for the owner: `evals/RESULTS.md` and `evals/results-2026-11-19.json` describe the run as having "no network call", while cases 7 to 15 read live staging pages. They are saved records, so they were not rewritten.
+- After the fixes: `SKILL.md` body 1,997 words, `build.mjs --check` up to date, `validate.mjs` 59 rules with 0 errors, self test 10 of 10, doc drift 0 findings, evals 19 pass, 0 fail, 0 blocked.
+- The Notion page was rewritten as the skill's documentation and links to the Kits repository; this file stays the plan and the full build record.
