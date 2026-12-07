@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_DB_VERSION = '5'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md).
+const INSIGHTWEB_SI_DB_VERSION = '6'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi).
 const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
 // insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/db/keyword-table.php.
@@ -160,6 +160,7 @@ function insightweb_si_install(): void {
 		place varchar(16) NOT NULL DEFAULT '',
 		state varchar(24) NOT NULL DEFAULT 'open',
 		decision varchar(16) NOT NULL DEFAULT 'none',
+		rule_decision varchar(16) NOT NULL DEFAULT '',
 		hold_reason varchar(255) NOT NULL DEFAULT '',
 		review_date varchar(10) NOT NULL DEFAULT '',
 		reason varchar(32) NOT NULL DEFAULT '',
@@ -217,6 +218,7 @@ function insightweb_si_install(): void {
 		rule_version smallint(5) unsigned NOT NULL DEFAULT 0,
 		ran_at datetime NULL,
 		item longtext NULL,
+		oi longtext NULL,
 		PRIMARY KEY  (id),
 		UNIQUE KEY attempt_issue (attempt_id,issue_id),
 		KEY issue_run (issue_id,run_id)

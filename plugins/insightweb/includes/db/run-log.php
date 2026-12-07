@@ -27,6 +27,10 @@ function insightweb_si_sources(): array {
 			'label' => __( 'Keyword roles (Rank Math)', 'insightweb' ),
 			'every' => DAY_IN_SECONDS,
 		),
+		'recs'   => array(
+			'label' => __( 'Recommendations (daily attempt)', 'insightweb' ),
+			'every' => DAY_IN_SECONDS,
+		),
 		'rollup' => array(
 			/* translators: %d: days. */
 			'label' => sprintf( __( 'Retention (%d-day rollup)', 'insightweb' ), insightweb_si_keep_days() ),

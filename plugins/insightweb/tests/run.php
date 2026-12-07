@@ -1067,5 +1067,6 @@ require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detecti
 require __DIR__ . '/rec-store-test.php'; // the recommendation records: states, attempts, material change, the earlier log both ways
 require __DIR__ . '/rec-sources-test.php'; // the recommendation sources: feeds, source states, the window
 require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
+require __DIR__ . '/rec-daily-test.php'; // the daily job's pure parts: Opportunity Intelligence keys, needed sources, freshness, attempt status
 
 exit( $GLOBALS['iw_fail'] );

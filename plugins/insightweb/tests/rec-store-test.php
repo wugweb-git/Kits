@@ -30,6 +30,7 @@ if ( ! function_exists( 'apply_filters' ) ) {
 		return $value;
 	}
 }
+require_once __DIR__ . '/../includes/functions/rec-sources.php'; // defines the window constant, used by the stale check
 require_once __DIR__ . '/../includes/functions/recommendation-log.php';
 
 $rs_fail = 0;
