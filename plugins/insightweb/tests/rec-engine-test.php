@@ -380,6 +380,14 @@ chk( array() === re_of( $raw_states, 'gap' ), 'source states as the feed gives t
 $norm = insightweb_rec_norm_states( array( 'gsc' => array( 'state' => 'failed', 'fresh' => false ), 'inspect' => 'no_data', 'crawl_inside' => 'ok', 'redirects' => 'not_connected', 'mystery' => 'ok' ) );
 chk( 'failed' === $norm['search_console'] && 'not_yet' === $norm['url_inspection'] && 'ok' === $norm['crawler_access'] && 'not_connected' === $norm['redirects'], 'state names: no_data is not yet; failed stays failed; unknown source keys are ignored' );
 
+/* ---------- 12. Freshness and ease ---------- */
+$fr = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => false ) ) ) );
+chk( isset( $fr[0]['fresh']['search_console'] ) && false === $fr[0]['fresh']['search_console'], 'freshness: a late Search Console source flags every item that uses it' );
+$fr_ok = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => true ) ) ) );
+chk( true === $fr_ok[0]['fresh']['search_console'], 'freshness: a fresh source is flagged fresh' );
+$eo = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'ease' => array( 'striking' => 2.0 ) ) );
+chk( 2.0 === $eo[0]['ease'] && abs( $eo[0]['priority'] - 220.0 ) < 0.01, 'ease: a per-rule ease from the hook multiplies the priority (default stays 1)' );
+
 /* ---------- Empty data ---------- */
 chk( array() === insightweb_rec_build( array(), array() ), 'empty data: an empty list' );
 chk( 1 === count( insightweb_rec_build( $rkw, $rpg, array( 'limit' => 1 ) ) ), 'limit: at least one item' );

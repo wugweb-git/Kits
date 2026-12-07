@@ -380,6 +380,7 @@ function insightweb_rec_item( array $f ): array {
 			'scope'        => null,
 			'confirmed'    => null,
 			'group_size'   => null,
+			'fresh'        => array(),
 		),
 		$f
 	);
@@ -519,6 +520,37 @@ function insightweb_rec_sev_rank( ?string $s ): int {
 		'medium' => 1,
 		'low'    => 2,
 	)[ (string) $s ] ?? 3;
+}
+
+/**
+ * Freshness of each source as the sources feed reports it: true when fresh. A source with no fresh flag is not in the map,
+ * and an item treats it as fresh. Late with rows stays ok but is not fresh (Site Health's test).
+ *
+ * @param array<string,mixed> $raw Source key => state (sources feed names or engine names).
+ * @return array<string,bool> Engine source => fresh.
+ */
+function insightweb_rec_fresh_map( array $raw ): array {
+	$keys = array(
+		'gsc'       => 'search_console',
+		'inspect'   => 'url_inspection',
+		'bing_crawl' => 'bing_crawl',
+		'bing_kw'   => 'volume',
+		'clarity'   => 'clarity',
+		'psi'       => 'pagespeed',
+		'rising'    => 'rising',
+		'redirects' => 'redirects',
+	);
+	$out  = array();
+	foreach ( $keys as $from => $to ) {
+		if ( is_array( $raw[ $from ] ?? null ) && array_key_exists( 'fresh', $raw[ $from ] ) ) {
+			$out[ $to ] = (bool) $raw[ $from ]['fresh'];
+		}
+	}
+	$crawl = $raw['crawl_inside'] ?? $raw['crawl_outside'] ?? null;
+	if ( is_array( $crawl ) && array_key_exists( 'fresh', $crawl ) ) {
+		$out['crawler_access'] = (bool) $crawl['fresh'];
+	}
+	return $out;
 }
 
 /**
@@ -1042,9 +1074,22 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 	);
 	usort( $invest, 'insightweb_rec_cmp_impr' );
 
-	$out = array_merge( $fix_first, $ranked, $invest );
+	$out       = array_merge( $fix_first, $ranked, $invest );
+	$fresh_map = insightweb_rec_fresh_map( (array) ( $opt['source_states'] ?? $opt['sources'] ?? array() ) );
+	$ease_map  = (array) ( $opt['ease'] ?? array() );
 	foreach ( $out as $i => $it ) {
 		$out[ $i ]['rule_set'] = $rule_set;
+		$fresh                 = array();
+		foreach ( (array) $it['sources'] as $src ) {
+			$fresh[ $src ] = $fresh_map[ $src ] ?? true;
+		}
+		$out[ $i ]['fresh'] = $fresh;
+		if ( isset( $ease_map[ $it['rule_id'] ] ) ) {
+			$out[ $i ]['ease'] = (float) $ease_map[ $it['rule_id'] ];
+			if ( 'ranked' === $it['place'] && null !== $it['impact'] ) {
+				$out[ $i ]['priority'] = round( $it['impact'] * $it['confidence'] * $out[ $i ]['ease'] * $it['m_c'], 2 );
+			}
+		}
 	}
 	return array_slice( $out, 0, max( 1, $limit ) );
 }
@@ -1151,6 +1196,7 @@ function insightweb_recommendations( int $limit = 10 ): array {
 		'page_curve'       => $pcurve,
 		'source_states'    => (array) apply_filters( 'insightweb_rec_source_states', (array) ( $feeds['source_states'] ?? array() ) ),
 		'rule_set_version' => insightweb_rec_rule_set_version(),
+		'ease'             => (array) apply_filters( 'insightweb_rec_ease', array() ),
 	);
 	$list   = insightweb_rec_build( $kw, $pages, $opt );
 	return (array) apply_filters( 'insightweb_recommendations', $list );
