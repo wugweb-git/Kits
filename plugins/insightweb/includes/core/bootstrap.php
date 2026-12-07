@@ -148,6 +148,7 @@ foreach ( array(
 	'includes/integrations/glimpse.php',
 	'includes/integrations/serp-drivers.php',
 	'includes/cron/report-email.php',
+	'includes/cron/rec-daily.php',
 	'includes/imports/tool-imports.php',
 	'includes/imports/openseo-positions.php',
 	'public/telemetry-404.php',

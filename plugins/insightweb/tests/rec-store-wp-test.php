@@ -80,6 +80,8 @@ $items = array(
 );
 $a1 = insightweb_rec_store_attempt( 'v1:2026-12-06', $items, 'complete', 1, time() - 100 );
 $ok( '' !== $a1, 'a complete attempt is stored' );
+$obs = insightweb_rec_observations( 'cccccccccccc' );
+$ok( 1 === count( $obs ) && is_array( $obs[0]['oi'] ), 'each observation carries its Opportunity Intelligence keys' );
 $ok( count( insightweb_rec_list() ) >= 3, 'the issues are listed' );
 $ok( 'ranked' === ( insightweb_rec_issue( 'cccccccccccc' )['place'] ?? '' ), 'the accepted figures reach the issue' );
 
@@ -90,6 +92,7 @@ $ok( 1 === (int) ( insightweb_rec_issue( 'cccccccccccc' )['not_evaluated'] ?? 0 
 // A complete run that misses one issue expires it.
 $a3 = insightweb_rec_store_attempt( 'v1:2026-12-20', array( $items[0], $items[2] ), 'complete', 1, time() - 10 );
 $ok( 'no-longer-applies' === insightweb_rec_issue( 'dddddddddddd' )['state'], 'a complete run that misses an open issue expires it' );
+$ok( 'v1:2026-12-20' === ( insightweb_rec_last_run()['run_id'] ?? '' ), 'the screens read the latest accepted run' );
 $ok( 0 === (int) ( insightweb_rec_issue( 'cccccccccccc' )['not_evaluated'] ?? 1 ), 'a complete run clears the flag' );
 
 // Done, then the check after the wait.
@@ -104,6 +107,7 @@ $ok( insightweb_rec_put_back( 'eeeeeeeeeeee' ) && 'open' === insightweb_rec_issu
 // Holding and review date.
 $ok( insightweb_rec_set_decision( 'eeeeeeeeeeee', 'hold', array( 'hold_reason' => 'waiting for copy', 'review' => gmdate( 'Y-m-d', time() - DAY_IN_SECONDS ) ) ), 'hold defers with a reason' );
 $ok( insightweb_rec_run_reviews( time() ) >= 1 && 'open' === insightweb_rec_issue( 'eeeeeeeeeeee' )['state'], 'a review date that has come reopens the held issue' );
+$ok( 'hold' === insightweb_rec_issue( 'eeeeeeeeeeee' )['decision'], 'the owner decision survives the review reopen (a run never writes it)' );
 
 // Bundles and loops.
 $ok( '' !== insightweb_rec_bundle_add( array( 'cccccccccccc', 'eeeeeeeeeeee' ) ), 'two issues can be bundled' );

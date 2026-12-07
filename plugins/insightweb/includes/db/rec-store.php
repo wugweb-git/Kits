@@ -219,6 +219,7 @@ function insightweb_rec_store_attempt( string $run_id, array $items, string $sta
 				'rule_version' => $rule_version,
 				'ran_at'       => insightweb_rec_mysql( $time ),
 				'item'         => wp_json_encode( $item ),
+				'oi'           => wp_json_encode( insightweb_rec_oi_of( $item ) ),
 			)
 		);
 	}
@@ -278,6 +279,7 @@ function insightweb_rec_accept( string $aid, string $run_id, int $time, array $p
 			$ti,
 			array(
 				'place'        => $cur['place'],
+				'rule_decision' => substr( (string) ( $item['decision'] ?? '' ), 0, 16 ), // the rules' decision; the owner's is `decision`, which runs never write
 				'impact'       => $cur['impact'],
 				'impact_kind'  => $cur['impact_kind'],
 				'confidence'   => $cur['confidence'],
@@ -317,26 +319,18 @@ function insightweb_rec_accept( string $aid, string $run_id, int $time, array $p
 		$why   = insightweb_rec_material_change( insightweb_rec_snapshot( $row ), insightweb_rec_snapshot( $fresh ), insightweb_rec_trigger_thresholds( (string) $row['type'] ) );
 		$state   = (string) $row['state'];
 		$checked = insightweb_rec_unix( isset( $row['checked_at'] ) ? (string) $row['checked_at'] : null );
-		if ( in_array( $state, array( 'rejected', 'deferred' ), true ) && $why ) {
-			// A material change reopens the issue for a new decision.
-			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'material', 'note' => implode( ', ', $why ), 'at' => $time ) );
-			$wpdb->update( $ti, array( 'decision' => 'none' ), array( 'id' => (string) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// The owner's decision (decision, hold_reason, review_date) is never written here: a run moves the state only.
+		if ( 'deferred' === $state && $why ) {
+			// A material change brings a held issue back to open; the owner's hold stays on it, in history and on the row.
+			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'material', 'note' => implode( ', ', $why ), 'at' => $time, 'keep_owner' => true ) );
+		} elseif ( 'rejected' === $state && $why ) {
+			// The owner rejected it: it stays rejected. The change is recorded so the owner can put it back.
+			insightweb_rec_history_add( array( 'issue_id' => (string) $id, 'kind' => 'flag', 'at' => $time, 'run_id' => $run_id, 'reason' => 'material', 'note' => 'rejected issue changed: ' . implode( ', ', $why ) ) );
 		} elseif ( 'open' === $state && 'monitor' === $row['decision'] && $why ) {
-			$wpdb->update( $ti, array( 'decision' => 'none', 'review_date' => '' ), array( 'id' => (string) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			insightweb_rec_history_add(
-				array(
-					'issue_id'   => (string) $id,
-					'kind'       => 'decision',
-					'at'         => $time,
-					'from_value' => 'monitor',
-					'to_value'   => 'none',
-					'reason'     => 'material',
-					'note'       => implode( ', ', $why ),
-				)
-			);
+			insightweb_rec_history_add( array( 'issue_id' => (string) $id, 'kind' => 'flag', 'at' => $time, 'run_id' => $run_id, 'reason' => 'material', 'note' => 'monitored issue changed: ' . implode( ', ', $why ) ) );
 		} elseif ( 'no-longer-applies' === $state || ( 'checked' === $state && $checked > 0 && $time > $checked ) ) {
 			// It fires again after it was checked, or after it stopped applying: a new round starts with the next decision.
-			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'fires-again', 'at' => $time ) );
+			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'fires-again', 'at' => $time, 'keep_owner' => true ) );
 		}
 	}
 	// Expiry: the open issues a complete attempt did not find no longer apply (kept, with the change in history).
@@ -397,11 +391,14 @@ function insightweb_rec_set_state( string $id, string $to, array $opts = array()
 		}
 	}
 	if ( 'open' === $to ) {
-		$set['reason']      = '';
-		$set['hold_reason'] = '';
-		$set['review_date'] = '';
-		if ( 'deferred' === $from && empty( $opts['keep_decision'] ) ) {
-			$set['decision'] = 'none';
+		$set['reason'] = '';
+		// The owner's decision, hold and review date are the owner's: a run passes keep_owner and changes the state only.
+		if ( empty( $opts['keep_owner'] ) ) {
+			$set['hold_reason'] = '';
+			$set['review_date'] = '';
+			if ( 'deferred' === $from && empty( $opts['keep_decision'] ) ) {
+				$set['decision'] = 'none';
+			}
 		}
 	}
 	if ( 'done' === $to ) {
@@ -453,7 +450,7 @@ function insightweb_rec_run_reviews( int $now = 0 ): int {
 	$n     = 0;
 	foreach ( $ids as $id ) {
 		$row = insightweb_rec_issue( (string) $id );
-		if ( $row && insightweb_rec_review_due( (string) $row['review_date'], $today ) && insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'review-date', 'at' => $now ) ) ) {
+		if ( $row && insightweb_rec_review_due( (string) $row['review_date'], $today ) && insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'review-date', 'at' => $now, 'keep_owner' => true ) ) ) {
 			++$n;
 		}
 	}
@@ -653,7 +650,7 @@ function insightweb_rec_run_checks( int $now, int $days ): int {
 				'after'     => $after,
 			)
 		);
-		insightweb_rec_set_state( (string) $r['issue_id'], insightweb_rec_after_check( $result ), array( 'at' => $now, 'reason' => 'result-' . $result ) );
+		insightweb_rec_set_state( (string) $r['issue_id'], insightweb_rec_after_check( $result ), array( 'at' => $now, 'reason' => 'result-' . $result, 'keep_owner' => true ) );
 		++$done;
 	}
 	return $done;
@@ -761,4 +758,50 @@ function insightweb_rec_prune( int $days ): int {
 	$cut = insightweb_rec_mysql( time() - max( 1, $days ) * DAY_IN_SECONDS );
 	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE attempt_id IN (SELECT attempt_id FROM %i WHERE ran_at < %s)', insightweb_rec_table( 'observations' ), insightweb_rec_table( 'attempts' ), $cut ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE ran_at < %s', insightweb_rec_table( 'attempts' ), $cut ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+/** Whether a run has a complete attempt accepted (the daily job stores one attempt per run, and no more once accepted). */
+function insightweb_rec_has_accepted( string $run_id ): bool {
+	global $wpdb;
+	if ( ! insightweb_rec_ready() ) {
+		return false;
+	}
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE run_id = %s AND accepted = 1 AND status = 'complete'", insightweb_rec_table( 'attempts' ), $run_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+/**
+ * What the screens read: the observations of one issue, newest first. Each has the engine item (item), the
+ * Opportunity Intelligence keys (oi, with the rules' decision as rule_decision) and the run and attempt that made it.
+ * Reads only.
+ *
+ * @return array[] Rows: attempt_id, run_id, place, impact, impact_kind, confidence, priority, rule_version, ran_at, item (array), oi (array).
+ */
+function insightweb_rec_observations( string $issue_id, int $limit = 20 ): array {
+	global $wpdb;
+	if ( ! insightweb_rec_ready() ) {
+		return array();
+	}
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT attempt_id, run_id, place, impact, impact_kind, confidence, priority, rule_version, ran_at, item, oi FROM %i WHERE issue_id = %s ORDER BY ran_at DESC, id DESC LIMIT %d', insightweb_rec_table( 'observations' ), $issue_id, max( 1, $limit ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$out  = array();
+	foreach ( $rows as $r ) {
+		$item       = json_decode( (string) $r['item'], true );
+		$oi         = json_decode( (string) $r['oi'], true );
+		$r['item']  = is_array( $item ) ? $item : array();
+		$r['oi']    = is_array( $oi ) ? $oi : array();
+		$out[]      = $r;
+	}
+	return $out;
+}
+
+/**
+ * What the screens read: the latest accepted attempt, or an empty array when no run has been accepted yet. Keys:
+ * attempt_id, run_id, rule_version, status, accepted, ran_at, items. Reads only.
+ */
+function insightweb_rec_last_run(): array {
+	global $wpdb;
+	if ( ! insightweb_rec_ready() ) {
+		return array();
+	}
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT attempt_id, run_id, rule_version, status, accepted, ran_at, items FROM %i WHERE accepted = 1 ORDER BY ran_at DESC LIMIT 1', insightweb_rec_table( 'attempts' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	return $row ? $row : array();
 }

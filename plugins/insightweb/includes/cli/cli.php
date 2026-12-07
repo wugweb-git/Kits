@@ -1,7 +1,7 @@
 <?php
 /**
  * WP-CLI, one root: wp insightweb status | dry-run | run | fetch <source> [--dry] | links add | rising [top] | crawl [--dry-run]
- * | rollup | keyphrase-guard | delete-data --yes. The older `wp insightweb-rising` and `wp insightweb-crawl` still work (aliases).
+ * | rollup | rec-run | keyphrase-guard | delete-data --yes. The older `wp insightweb-rising` and `wp insightweb-crawl` still work (aliases).
  *
  * `dry-run` writes nothing: it reads the seed, Rank Math, Sourcing and one day of Search Console (through Site Kit, as
  * the module's owner) and reports what phase 1 would store.
@@ -294,6 +294,25 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 */
 			public function rollup( $args, $assoc ) {
 				WP_CLI::log( wp_json_encode( insightweb_si_rollup( ! empty( $assoc['dry'] ) ) ) );
+			}
+
+			/**
+			 * The recommendations' daily job now: stores today's attempt for the run (once per run, however often it is
+			 * run), then brings held issues back on their review date and runs the 14-day check. Screens only read the
+			 * result. Runs even when Search Insights is switched off, because it was started by hand.
+			 *
+			 * @subcommand rec-run
+			 *
+			 * @param array $args  Positional arguments.
+			 * @param array $assoc Named arguments.
+			 */
+			public function rec_run( $args, $assoc ) {
+				$out = insightweb_rec_daily( true );
+				WP_CLI::log( (string) wp_json_encode( $out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+				if ( ! empty( $out['error'] ) ) {
+					WP_CLI::error( 'Recommendations run failed: ' . $out['error'] );
+				}
+				WP_CLI::success( 'Recommendations run done.' );
 			}
 
 			/**

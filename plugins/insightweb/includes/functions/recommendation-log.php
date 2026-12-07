@@ -19,7 +19,7 @@ require_once __DIR__ . '/../db/rec-store.php';
 
 const INSIGHTWEB_REC_LOG         = 'insightweb_rec_log'; // The earlier option: copied once by the migration, read only as the fallback before it.
 const INSIGHTWEB_REC_CHECK_DAYS  = 14; // default wait before a done recommendation is checked (owner, 6 Dec 2026: 28 was too long)
-const INSIGHTWEB_REC_WINDOW_DAYS = 28; // the measurement window: the stale limit and the default review date for monitor
+// INSIGHTWEB_REC_WINDOW_DAYS (28) is defined in rec-sources.php, which the bootstrap loads before this file.
 const INSIGHTWEB_REC_MATERIAL    = 0.2; // a change in impact of this share or more is material
 
 /** Days between marking a recommendation done and checking it; a site can change it with the filter insightweb_rec_check_days. */
@@ -707,8 +707,99 @@ function insightweb_rec_check_due(): int {
 	}
 	return insightweb_rec_run_checks( time(), insightweb_rec_check_days() );
 }
-add_action( 'insightweb_daily', 'insightweb_rec_check_due', 30 );
-add_action( 'insightweb_daily', 'insightweb_rec_run_reviews', 31 ); // held issues whose review date has come go back to open
+// The daily job (includes/cron/rec-daily.php) stores the attempt, then brings held issues back on their review date and
+// runs the 14-day check, in that order. Nothing else runs them on the daily schedule.
+
+/** The Opportunity Intelligence keys an engine item may carry (the rule builder sets them when it has the evidence). */
+function insightweb_rec_oi_keys(): array {
+	return array( 'trigger', 'context', 'pattern', 'interpretation', 'counter_signals', 'evidence_state', 'recommended_action', 'hold_reason', 'verification_plan' );
+}
+
+/**
+ * The Opportunity Intelligence part of an engine item, stored with each observation. The rules' decision is kept as
+ * rule_decision: it is the rules' own choice, never the owner's. Keys the item does not carry are left out (pure).
+ *
+ * @param array $item Engine item.
+ * @return array
+ */
+function insightweb_rec_oi_of( array $item ): array {
+	$out = array();
+	foreach ( insightweb_rec_oi_keys() as $k ) {
+		if ( array_key_exists( $k, $item ) ) {
+			$out[ $k ] = $item[ $k ];
+		}
+	}
+	if ( array_key_exists( 'decision', $item ) ) {
+		$out['rule_decision'] = (string) $item['decision'];
+	}
+	return $out;
+}
+
+/** The engine sources the rules need: every source named in the rule registry (pure). */
+function insightweb_rec_needed_sources(): array {
+	$out = array();
+	foreach ( insightweb_rec_registry() as $rule ) {
+		foreach ( (array) ( $rule['sources'] ?? array() ) as $s ) {
+			$out[ (string) $s ] = true;
+		}
+	}
+	return array_keys( $out );
+}
+
+/**
+ * Engine source => fresh, from the raw source states of the sources feed. A bare state (no fresh key) counts as fresh.
+ * Two raw sources that map to one engine source (crawl_inside, crawl_outside) must both be fresh (pure).
+ *
+ * @param array $raw Raw source key => state string or array with state and fresh.
+ * @return array<string,bool>
+ */
+function insightweb_rec_fresh_map( array $raw ): array {
+	$map = array(
+		'gsc'         => 'search_console',
+		'inspect'     => 'url_inspection',
+		'crawl_inside'  => 'crawler_access',
+		'crawl_outside' => 'crawler_access',
+		'bing_crawl'  => 'bing_crawl',
+		'bing_kw'     => 'volume',
+		'clarity'     => 'clarity',
+		'psi'         => 'pagespeed',
+		'rising'      => 'rising',
+		'redirects'   => 'redirects',
+	);
+	$out = array();
+	foreach ( $raw as $key => $v ) {
+		if ( ! isset( $map[ $key ] ) ) {
+			continue;
+		}
+		$engine         = $map[ $key ];
+		$fresh          = is_array( $v ) ? (bool) ( $v['fresh'] ?? true ) : true;
+		$out[ $engine ] = ( $out[ $engine ] ?? true ) && $fresh;
+	}
+	return $out;
+}
+
+/**
+ * Whether an attempt can be complete: every source the rules need is ok and fresh. A source whose rule is stopped (not
+ * installed, switched off) is not needed. Anything else (not connected, failed, no data yet, late) makes the attempt
+ * failed (pure).
+ *
+ * @param array    $states Engine source => engine state (insightweb_rec_norm_states()).
+ * @param array    $fresh  Engine source => bool (insightweb_rec_fresh_map()).
+ * @param string[] $needed Sources the rules need (insightweb_rec_needed_sources()).
+ * @return string complete or failed.
+ */
+function insightweb_rec_attempt_status( array $states, array $fresh, array $needed ): string {
+	foreach ( $needed as $src ) {
+		$state = (string) ( $states[ $src ] ?? 'not_yet' );
+		if ( in_array( $state, array( 'not_installed', 'switched_off' ), true ) ) {
+			continue;
+		}
+		if ( 'ok' !== $state || empty( $fresh[ $src ] ) ) {
+			return 'failed';
+		}
+	}
+	return 'complete';
+}
 
 /** The track record: counts per result, overall and per type. */
 function insightweb_rec_record(): array {
