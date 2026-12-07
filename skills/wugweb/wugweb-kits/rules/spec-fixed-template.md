@@ -9,7 +9,7 @@ tags: spec, documentation
 
 Specs are read by someone comparing two components at speed. A shape that varies
 per component forces a re-read of the structure every time, and it makes the docs
-ungenerable from the map — which means they will be hand-written, which means
+ungenerable from the map, which means they will be hand-written, which means
 they will go stale.
 
 Same headings, same order, every component. Missing sections stay present and say
@@ -20,7 +20,7 @@ Same headings, same order, every component. Missing sections stay present and sa
 
 ```markdown
 # Button
-Buttons are used for actions. There are a few kinds — primary is the main one,
+Buttons are used for actions. There are a few kinds: primary is the main one,
 secondary is quieter. Use the danger one carefully. Accepts a size prop.
 ```
 
@@ -74,5 +74,5 @@ screen-reader announcement per state.
 LoginForm, Toolbar, EmptyState
 ```
 
-`Tokens consumed` and `Used by` come straight from the map — generate them rather
+`Tokens consumed` and `Used by` come straight from the map; generate them rather
 than typing them, and they cannot drift.

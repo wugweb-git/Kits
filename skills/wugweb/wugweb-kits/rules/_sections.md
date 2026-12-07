@@ -15,7 +15,7 @@ one-way reference direction that keeps the map traceable.
 
 **Impact:** HIGH
 **Description:** The single machine-readable record of tokens, components and
-their relationships — what makes change and deletion safe.
+their relationships: what makes change and deletion safe.
 
 ## 3. Component Contracts (component)
 
@@ -32,7 +32,7 @@ collapse duplicates without stranding consumers.
 ## 5. Spec Sheets (spec)
 
 **Impact:** MEDIUM
-**Description:** The generated documentation layer — fixed shape, measured
+**Description:** The generated documentation layer: fixed shape, measured
 claims, real misuse.
 
 ## 6. Layout Shell (shell)

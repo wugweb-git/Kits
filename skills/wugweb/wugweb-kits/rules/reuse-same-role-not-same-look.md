@@ -12,7 +12,7 @@ necessarily the same component. A filter chip is interactive, removable, and
 reflects query state. A status badge is static, semantic, and reflects data. Merge
 them because they look alike and within a quarter you have `Badge` with an
 `onRemove` prop, an `interactive` boolean, and a comment explaining when each
-applies — the exact mess the merge was meant to prevent.
+applies: the exact mess the merge was meant to prevent.
 
 Ask three questions before merging: does the user do the same thing with both?
 Do they carry the same kind of meaning? Would a change to one plausibly apply to

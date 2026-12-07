@@ -9,7 +9,7 @@ tags: reuse, migration
 
 Finding duplicates is easy; the audit stalls at the point where somebody has to
 choose. Choose explicitly and on stated criteria, in this order: most consumers,
-best accessibility, closest to the token map. Recency is not a criterion — the
+best accessibility, closest to the token map. Recency is not a criterion: the
 newest is often the one written by someone who could not find the other two.
 
 **Incorrect:**

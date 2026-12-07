@@ -7,9 +7,9 @@ tags: components, api, composition
 
 ## Slots for Content, Variants for Role
 
-Two different axes get confused constantly. *Role* differences — primary versus
-danger — are closed and belong in variants. *Content* differences — an icon
-before the label, a badge after it, a footer — are open, unbounded, and belong in
+Two different axes get confused constantly. *Role* differences (primary versus
+danger) are closed and belong in variants. *Content* differences (an icon
+before the label, a badge after it, a footer) are open, unbounded, and belong in
 slots. Modelling content as props produces `renderIcon`, `renderBadge`,
 `renderTrailing`, `renderFooter`, forever.
 

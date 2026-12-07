@@ -7,7 +7,7 @@ tags: spec, documentation, audit
 
 ## Write Don'ts From Misuse You Actually Found
 
-Generic guidance — "don't overuse primary buttons" — reads as filler and gets
+Generic guidance ("don't overuse primary buttons") reads as filler and gets
 skipped. A Don't that names a mistake somebody on the team actually made, with
 the file it happened in, gets read and gets fixed. The audit already produced
 this list; the spec is where it becomes prevention rather than a one-time
@@ -35,5 +35,5 @@ cleanup.
 ```
 
 Each Don't carries its evidence, so the next person can see the failure mode
-rather than take the rule on faith — and when the evidence goes stale, the rule
+rather than take the rule on faith, and when the evidence goes stale, the rule
 is visibly due for review.

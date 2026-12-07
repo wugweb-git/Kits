@@ -7,7 +7,7 @@ tags: tokens, architecture
 
 ## Component Tokens Must Earn Their Place
 
-Layer 3 — `button.primary.bg`, `card.padding` — is optional, and most systems
+Layer 3 (`button.primary.bg`, `card.padding`) is optional, and most systems
 have far too much of it. A component token is worth its cost only when consumers
 will genuinely theme that specific part independently of the semantic role. A
 one-line alias with a single consumer is not an override point; it is a second
@@ -41,7 +41,7 @@ Every one of these is a pass-through with one consumer.
 ```css
 /* Component reads layer 2 directly where no override point exists */
 .button--primary {
-  background: var(--button-primary-bg);   /* themed per brand — earned */
+  background: var(--button-primary-bg);   /* themed per brand: earned */
   color: var(--color-on-action);          /* never themed alone */
   border-radius: var(--radius-control);
   padding: var(--space-inset-md);

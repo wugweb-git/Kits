@@ -43,4 +43,4 @@ type ButtonProps = {
 
 Audit check: grep for `className=` and `style=` on system components, group by
 component, and report any component with more than two distinct override
-patterns — that is the variant it is missing.
+patterns: that is the variant it is missing.

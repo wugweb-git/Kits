@@ -1,6 +1,6 @@
 # Packaged skills
 
-Built by `node scripts/skills.mjs package` from commit `ea9fd671`, the last commit that changed a skill. Do not edit these files: change the skill in `.claude/skills/<name>/`, commit, and run the command again.
+Built by `node scripts/skills.mjs package` from commit `a2b6409b`, the last commit that changed a skill. Do not edit these files: change the skill in `.claude/skills/<name>/`, commit, and run the command again.
 
 | Skill | Version | Full package | For the Claude app |
 |---|---|---|---|
@@ -18,18 +18,18 @@ Built by `node scripts/skills.mjs package` from commit `ea9fd671`, the last comm
 ## Checksums (SHA-256)
 
 ```
-63628cc1a673baac51cdb14ff87709ab9c1b5f2798379f3b94ed331532b5dfae  wugweb-brand-os-0.3.3.zip
-2b369a3c8807f60ebc81bf09a1dbaeca07014001b2258ce4b27d1d255cd1687e  wugweb-brand-os.skill
-4dcf18e86f6a7c255efbc105433a8cf2c378944a467f15bb852866f24f1fcc62  wugweb-engineer-0.3.2.zip
-d42749d991b2736fb222ddcc869a30df948a92e5dd7c0b53a37d3abceb05572a  wugweb-engineer.skill
-1afd4c823ab3d114f9c86f8c91fb2a0858f2c536aa42ca786c08a3a9abd4c28c  wugweb-kits-2.1.4.zip
-18577671cd6876e080fbcff49b39fd2a67db7d429feef201a93364ec7f889679  wugweb-kits.skill
-bff77bf0bed9a89d3628cc57c327496e7b70dbd9a3f1d351753b7e7ef963f38b  wugweb-seo-2.5.1.zip
-84adbb0a862f502ca3889dd6e9959a55c138f1e3015eda7ac2b310a86175d6c6  wugweb-seo.skill
-43dae6461aaf1e59337aa0fe10492ab6c833283c3f83a599f29f8d83c6b1cc09  wugweb-strategy-0.1.5.zip
-1df5b6794eb7e6ad02c9eb6c99b3abde6e8111482ee5bc747e8d9e98e9e73ce6  wugweb-strategy.skill
-260c77b278cf81029d17bb4a41867bca274ac72abd3bc29355ee30a3009cf407  wugweb-voice-0.4.0.zip
-8d30175cd567f0ba35f79129ebce8a229336da7339eb046774c5dd5c586e9eee  wugweb-voice.skill
-575dab58fa8e8a0c2cc013fc5a9c12d92602d1e4d77dbc3b279c128c077791c2  wugweb-work-0.6.1.zip
-543186946d86a9b5d44341b75c4d23273433488094a0257361dd30226b1fd293  wugweb-work.skill
+a345f9061142a4866506efddf6f96084d8a7e36b1539134a94ffb2ea46fed5d5  wugweb-brand-os-0.3.3.zip
+1e0402a2e2ba9ae318a0f0d849e72c1a54a7225514d7322e6c2dcaa0066a5fbf  wugweb-brand-os.skill
+be1ea70191108bc22eb16187ff8797fbf1b63f23306b6de7eb5f7b6903b518f3  wugweb-engineer-0.3.2.zip
+6e86e0080bc537309618685e8b0fdca98bda3df959a0a837f1d8cf0cf7eaf8f4  wugweb-engineer.skill
+737e29847eecaca7677b66e9ef950e41d3a2fd6f4b75ebe482a437d59f27fe63  wugweb-kits-2.1.4.zip
+4c88bcc219ee2a1467d91aa76cf390a5e24731a0516e9ff4af9e573639d05298  wugweb-kits.skill
+5c8c9420b11e90b60341ffa1dacff10a1bc457961d755f368e8cc25ec23a5ac7  wugweb-seo-2.5.1.zip
+a79c178836caaae2cc21e32ed8de7d87e90d03a6c801bb87b640a0e930753826  wugweb-seo.skill
+6e9ab306457b8241674cdb9fa977f1676d13801edcd010c84c860eac4500d2be  wugweb-strategy-0.1.5.zip
+fd515eb5b306853643aa86465a48dab790d920cdb75acfb2e3634c595b297955  wugweb-strategy.skill
+0a68e8c5520aed538fac45f47a15a183485f7624209969d8afc4c081c600bed0  wugweb-voice-0.4.0.zip
+a679fd21a1cd17189ba48b8f295a9f7fb79ed704b86eae14ba1fe616c852fdac  wugweb-voice.skill
+aa7f24f3d8a9c69b0e4848fe18605900250a8369ea107b13dc8df2414a6326ff  wugweb-work-0.6.1.zip
+db1b42e1641d002d573b0881d346bfe5d37b2120bba106e1a0457cd62a24c54f  wugweb-work.skill
 ```

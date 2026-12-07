@@ -22,7 +22,7 @@ teeth.
 ```
 
 ```css
-/* @deprecated — do not use */
+/* @deprecated: do not use */
 .chip { }
 ```
 
@@ -41,5 +41,5 @@ teeth.
 ```
 
 `usedBy` on a deprecated record is the migration checklist. When it empties, the
-component is deletable — and that is the moment to actually delete it, not the
+component is deletable, and that is the moment to actually delete it, not the
 release after next.

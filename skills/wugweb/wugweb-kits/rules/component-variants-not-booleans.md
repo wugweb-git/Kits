@@ -35,7 +35,7 @@ type ButtonProps = {
 ```
 
 Variants are for role differences and stay closed. Content differences are a
-different problem — see `component-slots-for-content`.
+different problem; see `component-slots-for-content`.
 
 Related: `vercel-composition-patterns/architecture-avoid-boolean-props` covers
 the React refactor in depth.

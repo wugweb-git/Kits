@@ -10,7 +10,7 @@ tags: spec, accessibility, honesty
 "WCAG AA compliant" in a spec sheet is a claim about a number nobody computed. It
 survives until a real audit, where it fails and takes the credibility of every
 other line with it. Compute the ratio, print it, and say which state it applies
-to — disabled and hover states are where systems quietly fall below threshold.
+to: disabled and hover states are where systems quietly fall below threshold.
 
 **Incorrect:**
 

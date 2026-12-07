@@ -463,7 +463,7 @@ How raw values become named, referenceable tokens, and the one-way reference dir
 
 **Impact:** MEDIUM. pass-through component tokens double the map for nothing
 
-Layer 3 — `button.primary.bg`, `card.padding` — is optional, and most systems
+Layer 3 (`button.primary.bg`, `card.padding`) is optional, and most systems
 have far too much of it. A component token is worth its cost only when consumers
 will genuinely theme that specific part independently of the semantic role. A
 one-line alias with a single consumer is not an override point; it is a second
@@ -497,7 +497,7 @@ Every one of these is a pass-through with one consumer.
 ```css
 /* Component reads layer 2 directly where no override point exists */
 .button--primary {
-  background: var(--button-primary-bg);   /* themed per brand — earned */
+  background: var(--button-primary-bg);   /* themed per brand: earned */
   color: var(--color-on-action);          /* never themed alone */
   border-radius: var(--radius-control);
   padding: var(--space-inset-md);
@@ -590,17 +590,17 @@ definitions themselves. Everything else resolves to a token.
 
 Six layers, and each may reference only the one directly beneath it:
 
-1. Primitive token — raw value, zero meaning (`color.blue.600`, `size.4`)
-2. Semantic token — role (`color.action.primary`, `space.inset.md`)
-3. Component token — scoped binding (`button.primary.bg`)
-4. Primitive component — structure, no domain meaning (`Box`, `Text`, `Icon`)
-5. Component — a named UI role (`Button`, `Field`, `Toast`)
-6. Composition — assembled components (`LoginForm`, `EmptyState`)
+1. Primitive token: raw value, zero meaning (`color.blue.600`, `size.4`)
+2. Semantic token: role (`color.action.primary`, `space.inset.md`)
+3. Component token: scoped binding (`button.primary.bg`)
+4. Primitive component: structure, no domain meaning (`Box`, `Text`, `Icon`)
+5. Component: a named UI role (`Button`, `Field`, `Toast`)
+6. Composition: assembled components (`LoginForm`, `EmptyState`)
 
 A component reaching past its semantic layer to grab `--color-blue-600` looks
 harmless and costs the same as a hardcoded value: the intent is gone, so nobody
 can tell whether that blue is the action color, the link color, or a coincidence.
-Reading the map upward — *what breaks if I change this* — stops working too.
+Reading the map upward (*what breaks if I change this*) stops working too.
 
 **Incorrect:**
 
@@ -668,8 +668,8 @@ escaped its layer.
 }
 ```
 
-Two names to reject on sight: a number in a semantic token (`space.16` — that is
-layer 1) and a component in a semantic token (`space.card` — that is layer 3).
+Two names to reject on sight: a number in a semantic token (`space.16`: that is
+layer 1) and a component in a semantic token (`space.card`: that is layer 3).
 
 ---
 
@@ -677,7 +677,7 @@ layer 1) and a component in a semantic token (`space.card` — that is layer 3).
 
 **Impact:** HIGH
 
-The single machine-readable record of tokens, components and their relationships — what makes change and deletion safe.
+The single machine-readable record of tokens, components and their relationships: what makes change and deletion safe.
 
 ### `map-count-before-you-propose`
 
@@ -696,7 +696,7 @@ The codebase has a lot of inconsistent colors and spacing. I recommend a
 standard 8pt spacing scale and a 10-step neutral ramp.
 ```
 
-Plausible, unverified, and unfalsifiable — so nobody can act on it with
+Plausible, unverified, and unfalsifiable, so nobody can act on it with
 confidence.
 
 **Correct:**
@@ -745,7 +745,7 @@ teeth.
 ```
 
 ```css
-/* @deprecated — do not use */
+/* @deprecated: do not use */
 .chip { }
 ```
 
@@ -764,7 +764,7 @@ teeth.
 ```
 
 `usedBy` on a deprecated record is the migration checklist. When it empties, the
-component is deletable — and that is the moment to actually delete it, not the
+component is deletable, and that is the moment to actually delete it, not the
 release after next.
 
 ### `map-record-consumes-and-usedby`
@@ -773,7 +773,7 @@ release after next.
 
 Each component record stores what it consumes (tokens, primitive components) and
 what consumes it. `consumes` answers *what breaks if I change this token*.
-`usedBy` answers *who do I have to tell before I delete this component* — and
+`usedBy` answers *who do I have to tell before I delete this component*, and
 without that answer, deletion never happens. A system that cannot delete only
 accretes, which is how a library ends up with three buttons.
 
@@ -874,7 +874,7 @@ The API surface a component exposes: variants, slots, states. A component is reu
 
 A component that only defines `default` and `hover` forces every consumer to
 invent disabled, loading, focus and error themselves. They will invent them
-differently, and the focus one they will simply omit — which is how keyboard
+differently, and the focus one they will simply omit, which is how keyboard
 users lose the product.
 
 Define the set once, in the component, from tokens. Then the spec sheet lists
@@ -910,7 +910,7 @@ real states rather than aspirational ones.
 ```
 
 The baseline set for anything interactive: `default`, `hover`, `active`,
-`focus-visible`, `disabled`, `loading`, and — where the component accepts input —
+`focus-visible`, `disabled`, `loading`, and, where the component accepts input,
 `error`. Two constraints on all of them: never reflow layout on hover, and use
 `:focus-visible` rather than removing `:focus` outright.
 
@@ -954,15 +954,15 @@ type ButtonProps = {
 
 Audit check: grep for `className=` and `style=` on system components, group by
 component, and report any component with more than two distinct override
-patterns — that is the variant it is missing.
+patterns: that is the variant it is missing.
 
 ### `component-slots-for-content`
 
 **Impact:** MEDIUM-HIGH. renderX props grow without bound; slots do not
 
-Two different axes get confused constantly. *Role* differences — primary versus
-danger — are closed and belong in variants. *Content* differences — an icon
-before the label, a badge after it, a footer — are open, unbounded, and belong in
+Two different axes get confused constantly. *Role* differences (primary versus
+danger) are closed and belong in variants. *Content* differences (an icon
+before the label, a badge after it, a footer) are open, unbounded, and belong in
 slots. Modelling content as props produces `renderIcon`, `renderBadge`,
 `renderTrailing`, `renderFooter`, forever.
 
@@ -1031,7 +1031,7 @@ type ButtonProps = {
 ```
 
 Variants are for role differences and stay closed. Content differences are a
-different problem — see `component-slots-for-content`.
+different problem; see `component-slots-for-content`.
 
 Related: `vercel-composition-patterns/architecture-avoid-boolean-props` covers
 the React refactor in depth.
@@ -1050,7 +1050,7 @@ When to promote, when to leave duplication alone, and how to collapse duplicates
 
 Finding duplicates is easy; the audit stalls at the point where somebody has to
 choose. Choose explicitly and on stated criteria, in this order: most consumers,
-best accessibility, closest to the token map. Recency is not a criterion — the
+best accessibility, closest to the token map. Recency is not a criterion: the
 newest is often the one written by someone who could not find the other two.
 
 **Incorrect:**
@@ -1144,11 +1144,11 @@ The instinct to generalise on first sight produces components with six props and
 one consumer, which are harder to delete than the duplication they replaced. Wait
 for evidence, then move deliberately.
 
-- **One use** — leave it local. It is not a pattern yet.
-- **Two uses** — extract only if the two are genuinely the same *role*. Similar
+- **One use**: leave it local. It is not a pattern yet.
+- **Two uses**: extract only if the two are genuinely the same *role*. Similar
   appearance is not evidence; see `reuse-same-role-not-same-look`.
-- **Three uses** — promote to a shared component and record it in the map.
-- **Three components needing the same value** — promote the value to a semantic
+- **Three uses**: promote to a shared component and record it in the map.
+- **Three components needing the same value**: promote the value to a semantic
   token.
 
 **Incorrect:**
@@ -1168,7 +1168,7 @@ function DataDisplay({
 function InvoiceTable() { /* … */ }
 
 // Use 2: second table appears. Same role? Compare columns, sorting, selection.
-// Different enough — keep both, note the pair in the map as a watch item.
+// Different enough: keep both, note the pair in the map as a watch item.
 
 // Use 3: third table, same role as the first two. Now extract:
 function DataTable({ columns, rows, sort }: DataTableProps) { /* … */ }
@@ -1190,7 +1190,7 @@ necessarily the same component. A filter chip is interactive, removable, and
 reflects query state. A status badge is static, semantic, and reflects data. Merge
 them because they look alike and within a quarter you have `Badge` with an
 `onRemove` prop, an `interactive` boolean, and a comment explaining when each
-applies — the exact mess the merge was meant to prevent.
+applies: the exact mess the merge was meant to prevent.
 
 Ask three questions before merging: does the user do the same thing with both?
 Do they carry the same kind of meaning? Would a change to one plausibly apply to
@@ -1235,13 +1235,13 @@ is the reuse; sharing a component is not.
 
 **Impact:** MEDIUM
 
-The generated documentation layer — fixed shape, measured claims, real misuse.
+The generated documentation layer: fixed shape, measured claims, real misuse.
 
 ### `spec-donts-from-real-misuse`
 
 **Impact:** MEDIUM. invented don'ts get skipped; observed ones get read
 
-Generic guidance — "don't overuse primary buttons" — reads as filler and gets
+Generic guidance ("don't overuse primary buttons") reads as filler and gets
 skipped. A Don't that names a mistake somebody on the team actually made, with
 the file it happened in, gets read and gets fixed. The audit already produced
 this list; the spec is where it becomes prevention rather than a one-time
@@ -1269,7 +1269,7 @@ cleanup.
 ```
 
 Each Don't carries its evidence, so the next person can see the failure mode
-rather than take the rule on faith — and when the evidence goes stale, the rule
+rather than take the rule on faith, and when the evidence goes stale, the rule
 is visibly due for review.
 
 ### `spec-fixed-template`
@@ -1278,7 +1278,7 @@ is visibly due for review.
 
 Specs are read by someone comparing two components at speed. A shape that varies
 per component forces a re-read of the structure every time, and it makes the docs
-ungenerable from the map — which means they will be hand-written, which means
+ungenerable from the map, which means they will be hand-written, which means
 they will go stale.
 
 Same headings, same order, every component. Missing sections stay present and say
@@ -1289,7 +1289,7 @@ Same headings, same order, every component. Missing sections stay present and sa
 
 ```markdown
 # Button
-Buttons are used for actions. There are a few kinds — primary is the main one,
+Buttons are used for actions. There are a few kinds: primary is the main one,
 secondary is quieter. Use the danger one carefully. Accepts a size prop.
 ```
 
@@ -1343,7 +1343,7 @@ screen-reader announcement per state.
 LoginForm, Toolbar, EmptyState
 ```
 
-`Tokens consumed` and `Used by` come straight from the map — generate them rather
+`Tokens consumed` and `Used by` come straight from the map; generate them rather
 than typing them, and they cannot drift.
 
 ### `spec-generate-dont-maintain`
@@ -1352,7 +1352,7 @@ than typing them, and they cannot drift.
 
 A spec typed beside the code is correct for about one sprint. Nothing tells the
 author when a variant is added, so the doc quietly becomes a description of last
-quarter's component — and it is still trusted, which is worse than having no doc.
+quarter's component, and it is still trusted, which is worse than having no doc.
 
 Everything mechanical comes from `system-map.json`: tokens consumed, variants,
 states, API table, used-by. Only Role, Do/Don't and the accessibility narrative
@@ -1387,7 +1387,7 @@ for (const [name, c] of Object.entries(map.components)) {
 ```
 
 `docs:check` in CI fails when generated docs are stale. A component whose prose
-file is missing gets a spec with `Role: TODO` — visible, countable, and fixable,
+file is missing gets a spec with `Role: TODO`: visible, countable, and fixable,
 rather than silently absent.
 
 ### `spec-measure-dont-claim`
@@ -1397,7 +1397,7 @@ rather than silently absent.
 "WCAG AA compliant" in a spec sheet is a claim about a number nobody computed. It
 survives until a real audit, where it fails and takes the credibility of every
 other line with it. Compute the ratio, print it, and say which state it applies
-to — disabled and hover states are where systems quietly fall below threshold.
+to: disabled and hover states are where systems quietly fall below threshold.
 
 **Incorrect:**
 

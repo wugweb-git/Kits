@@ -9,7 +9,7 @@ tags: spec, build, automation
 
 A spec typed beside the code is correct for about one sprint. Nothing tells the
 author when a variant is added, so the doc quietly becomes a description of last
-quarter's component — and it is still trusted, which is worse than having no doc.
+quarter's component, and it is still trusted, which is worse than having no doc.
 
 Everything mechanical comes from `system-map.json`: tokens consumed, variants,
 states, API table, used-by. Only Role, Do/Don't and the accessibility narrative
@@ -44,5 +44,5 @@ for (const [name, c] of Object.entries(map.components)) {
 ```
 
 `docs:check` in CI fails when generated docs are stale. A component whose prose
-file is missing gets a spec with `Role: TODO` — visible, countable, and fixable,
+file is missing gets a spec with `Role: TODO`: visible, countable, and fixable,
 rather than silently absent.

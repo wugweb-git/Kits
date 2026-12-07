@@ -9,7 +9,7 @@ tags: components, states, accessibility
 
 A component that only defines `default` and `hover` forces every consumer to
 invent disabled, loading, focus and error themselves. They will invent them
-differently, and the focus one they will simply omit — which is how keyboard
+differently, and the focus one they will simply omit, which is how keyboard
 users lose the product.
 
 Define the set once, in the component, from tokens. Then the spec sheet lists
@@ -45,6 +45,6 @@ real states rather than aspirational ones.
 ```
 
 The baseline set for anything interactive: `default`, `hover`, `active`,
-`focus-visible`, `disabled`, `loading`, and — where the component accepts input —
+`focus-visible`, `disabled`, `loading`, and, where the component accepts input,
 `error`. Two constraints on all of them: never reflow layout on hover, and use
 `:focus-visible` rather than removing `:focus` outright.

@@ -20,7 +20,7 @@ The codebase has a lot of inconsistent colors and spacing. I recommend a
 standard 8pt spacing scale and a 10-step neutral ramp.
 ```
 
-Plausible, unverified, and unfalsifiable — so nobody can act on it with
+Plausible, unverified, and unfalsifiable, so nobody can act on it with
 confidence.
 
 **Correct:**

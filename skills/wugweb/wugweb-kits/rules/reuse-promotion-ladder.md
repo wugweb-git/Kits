@@ -11,11 +11,11 @@ The instinct to generalise on first sight produces components with six props and
 one consumer, which are harder to delete than the duplication they replaced. Wait
 for evidence, then move deliberately.
 
-- **One use** — leave it local. It is not a pattern yet.
-- **Two uses** — extract only if the two are genuinely the same *role*. Similar
+- **One use**: leave it local. It is not a pattern yet.
+- **Two uses**: extract only if the two are genuinely the same *role*. Similar
   appearance is not evidence; see `reuse-same-role-not-same-look`.
-- **Three uses** — promote to a shared component and record it in the map.
-- **Three components needing the same value** — promote the value to a semantic
+- **Three uses**: promote to a shared component and record it in the map.
+- **Three components needing the same value**: promote the value to a semantic
   token.
 
 **Incorrect:**
@@ -35,7 +35,7 @@ function DataDisplay({
 function InvoiceTable() { /* … */ }
 
 // Use 2: second table appears. Same role? Compare columns, sorting, selection.
-// Different enough — keep both, note the pair in the map as a watch item.
+// Different enough: keep both, note the pair in the map as a watch item.
 
 // Use 3: third table, same role as the first two. Now extract:
 function DataTable({ columns, rows, sort }: DataTableProps) { /* … */ }

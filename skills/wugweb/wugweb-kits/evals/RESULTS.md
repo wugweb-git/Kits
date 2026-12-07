@@ -1,6 +1,6 @@
 # Eval results: wugweb-kits 2.1.4, 2026-11-19
 
-These cases are scripted: `node evals/run.mjs` runs each check against the repository and reports pass, fail or blocked. No model writes or grades an answer, there is no network call and nothing is written.
+These cases are scripted: `node evals/run.mjs` runs each check against the repository and reports pass, fail or blocked. No model writes or grades an answer and nothing is written. Correction, 2026-12-07: the line here used to say there is no network call. That is true of the repository cases only; cases 7 to 15 read live pages on the staging site, as `evals/run.mjs` says in its header.
 
 Result: 19 passed, 0 failed, 0 blocked, of 19 cases.
 

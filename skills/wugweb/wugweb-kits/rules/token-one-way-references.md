@@ -9,17 +9,17 @@ tags: tokens, architecture
 
 Six layers, and each may reference only the one directly beneath it:
 
-1. Primitive token — raw value, zero meaning (`color.blue.600`, `size.4`)
-2. Semantic token — role (`color.action.primary`, `space.inset.md`)
-3. Component token — scoped binding (`button.primary.bg`)
-4. Primitive component — structure, no domain meaning (`Box`, `Text`, `Icon`)
-5. Component — a named UI role (`Button`, `Field`, `Toast`)
-6. Composition — assembled components (`LoginForm`, `EmptyState`)
+1. Primitive token: raw value, zero meaning (`color.blue.600`, `size.4`)
+2. Semantic token: role (`color.action.primary`, `space.inset.md`)
+3. Component token: scoped binding (`button.primary.bg`)
+4. Primitive component: structure, no domain meaning (`Box`, `Text`, `Icon`)
+5. Component: a named UI role (`Button`, `Field`, `Toast`)
+6. Composition: assembled components (`LoginForm`, `EmptyState`)
 
 A component reaching past its semantic layer to grab `--color-blue-600` looks
 harmless and costs the same as a hardcoded value: the intent is gone, so nobody
 can tell whether that blue is the action color, the link color, or a coincidence.
-Reading the map upward — *what breaks if I change this* — stops working too.
+Reading the map upward (*what breaks if I change this*) stops working too.
 
 **Incorrect:**
 

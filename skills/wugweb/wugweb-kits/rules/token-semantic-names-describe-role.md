@@ -41,5 +41,5 @@ escaped its layer.
 }
 ```
 
-Two names to reject on sight: a number in a semantic token (`space.16` — that is
-layer 1) and a component in a semantic token (`space.card` — that is layer 3).
+Two names to reject on sight: a number in a semantic token (`space.16`: that is
+layer 1) and a component in a semantic token (`space.card`: that is layer 3).

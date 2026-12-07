@@ -9,7 +9,7 @@ tags: map, traceability
 
 Each component record stores what it consumes (tokens, primitive components) and
 what consumes it. `consumes` answers *what breaks if I change this token*.
-`usedBy` answers *who do I have to tell before I delete this component* — and
+`usedBy` answers *who do I have to tell before I delete this component*, and
 without that answer, deletion never happens. A system that cannot delete only
 accretes, which is how a library ends up with three buttons.
 
