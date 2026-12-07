@@ -39,6 +39,7 @@ function esc_html__( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
 function esc_attr__( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function esc_textarea( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_js( $s ) { return addslashes( (string) $s ); }
 function selected( $a, $b, $echo = true ) { return (string) $a === (string) $b ? ' selected="selected"' : ''; }
@@ -87,6 +88,7 @@ require_once INSIGHTWEB_DIR . 'admin/components.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 
@@ -169,7 +171,7 @@ foreach ( array( 'gsc', 'search-console', 'ga4', 'analytics', 'psi', 'pagespeed'
 }
 $html = $panel();
 t( false !== strpos( $html, 'class="iw-form__line"' ) && false !== strpos( $html, 'class="iw-more"' ) && 1 === substr_count( $html, 'name="kind"' ), 'form: one line (name, what for, key, Add) and the rest under More options' );
-t( false !== strpos( $html, 'Open Rush' ) && false !== strpos( $html, 'Stored and tested. Nothing is read from OpenRush automatically yet' ), 'row: a kind with no driver says it is stored and tested only' );
+t( false !== strpos( $html, 'Open Rush' ) && false !== strpos( $html, 'Key saved' ) && false === strpos( $html, 'Stored and tested' ) && false === strpos( $html, 'Connected' ), 'row: a kind with no driver shows Key saved, never Connected or the old wording' );
 $GLOBALS['GET']['iw_draft'] = '1';
 $_GET['iw_draft'] = '1';
 insightweb_custom_draft_set( array( 'label' => 'Kept Name', 'type' => 'url', 'kind' => 'serp', 'value' => $SECRET, 'site' => 'kept.example' ) );

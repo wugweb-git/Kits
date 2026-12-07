@@ -85,6 +85,13 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 	if ( '' !== $header && ! preg_match( '/^[A-Za-z0-9-]{1,40}$/', $header ) ) {
 		$err[] = __( 'The header name may hold only letters, numbers and dashes.', 'insightweb' );
 	}
+	$query_param = trim( (string) ( $in['query_param'] ?? '' ) );
+	if ( '' !== $query_param && ! preg_match( '/^[A-Za-z0-9_.-]{1,40}$/', $query_param ) ) {
+		$err[] = __( 'The query parameter may hold only letters, numbers, dots, dashes and underscores.', 'insightweb' );
+	}
+	if ( '' !== $header && '' !== $query_param ) {
+		$err[] = __( 'Send the key in a header or in a query parameter, not both. Leave one of them empty.', 'insightweb' );
+	}
 	$kind = (string) ( $in['kind'] ?? 'generic' );
 	if ( '' === $kind ) {
 		$kind = 'generic';
@@ -127,6 +134,7 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 			'icon'     => $icon,
 			'test_url' => $test,
 			'header'   => $header,
+			'query_param' => $query_param,
 			'module'   => 'sitekit' === $type ? $module : '',
 			'value'    => $value,
 		),
@@ -135,9 +143,36 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 }
 
 /**
+ * Where a key goes on a request, as the service documents it: a query parameter when one is named, else a header
+ * when one is named, else an Authorization: Bearer header. Returns the address (with the key added for a query
+ * parameter) and the headers to send. Pure. Only key definitions carry a key.
+ *
+ * @param array  $def   Definition (type, header, query_param).
+ * @param string $value The key.
+ * @param string $url   The address the request goes to.
+ * @return array{0: string, 1: array<string, string>}
+ */
+function insightweb_custom_auth_parts( array $def, string $value, string $url ): array {
+	$headers = array();
+	if ( 'key' !== (string) ( $def['type'] ?? '' ) || '' === $value ) {
+		return array( $url, $headers );
+	}
+	$param = (string) ( $def['query_param'] ?? '' );
+	if ( '' !== $param ) {
+		return array( $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . rawurlencode( $param ) . '=' . rawurlencode( $value ), $headers );
+	}
+	if ( '' !== (string) ( $def['header'] ?? '' ) ) {
+		$headers[ (string) $def['header'] ] = $value;
+		return array( $url, $headers );
+	}
+	$headers['Authorization'] = 'Bearer ' . $value;
+	return array( $url, $headers );
+}
+
+/**
  * The one-request test for a custom definition. The request goes to the test address (or, for an address type, to the
- * address itself); a header name sends the value in that header, else it is sent as a Bearer token. Without any
- * address there is nothing to call, and it says so.
+ * address itself) with the key where insightweb_custom_auth_parts() puts it. An address that still holds a placeholder
+ * is not called. Without any address there is nothing to call, and it says so.
  *
  * @param array  $def   Definition.
  * @param string $value The saved value.
@@ -153,15 +188,14 @@ function insightweb_custom_test( array $def, string $value ) {
 	if ( '' === $url ) {
 		return new WP_Error( 'insightweb_key_test', __( 'Saved. No test address was given, so there is nothing to call.', 'insightweb' ) );
 	}
-	$headers = array( 'Accept' => 'application/json, application/xml, text/xml, */*' );
-	if ( 'key' === $def['type'] && '' !== $value ) {
-		if ( '' !== (string) $def['header'] ) {
-			$headers[ $def['header'] ] = $value;
-		} else {
-			$headers['Authorization'] = 'Bearer ' . $value;
-		}
+	$left = insightweb_reader_unfilled( $url );
+	if ( $left ) {
+		/* translators: %s: the placeholders still in the test address. */
+		return new WP_Error( 'insightweb_key_test', sprintf( __( 'Not checked: the address still holds %s. Replace it with the real value.', 'insightweb' ), implode( ', ', $left ) ) );
 	}
-	$res = wp_remote_get(
+	list( $url, $auth ) = insightweb_custom_auth_parts( $def, $value, $url );
+	$headers            = array_merge( array( 'Accept' => 'application/json, application/xml, text/xml, */*' ), $auth );
+	$res                = wp_remote_get(
 		$url,
 		array(
 			'timeout'             => 20,
@@ -173,8 +207,7 @@ function insightweb_custom_test( array $def, string $value ) {
 		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
-	/* translators: %d: HTTP status. */
-	return $code >= 200 && $code < 300 ? true : new WP_Error( 'insightweb_key_test', insightweb_key_scrub( sprintf( __( 'The service answered %d.', 'insightweb' ), $code ), $value ) );
+	return $code >= 200 && $code < 300 ? true : new WP_Error( 'insightweb_key_test', insightweb_service_message( $code, (string) wp_remote_retrieve_body( $res ), $value ) );
 }
 
 /**
@@ -194,6 +227,7 @@ function insightweb_custom_all(): array {
 					'icon'     => 'key',
 					'test_url' => '',
 					'header'   => '',
+					'query_param' => '',
 					'module'   => '',
 				),
 				$d,
@@ -233,7 +267,7 @@ function insightweb_custom_connection_entries(): array {
 			'label'    => $d['label'],
 			'icon'     => $d['icon'],
 			'provider' => $sk ? 'sitekit' : 'key',
-			'summary'  => function_exists( 'insightweb_integration_state_line' ) ? insightweb_integration_state_line( (string) $d['kind'] ) : __( 'Added by you. Stored and tested here; code or another plugin reads it through insightweb_custom_integration_data.', 'insightweb' ),
+			'summary'  => function_exists( 'insightweb_integration_kinds' ) ? (string) insightweb_integration_kinds()[ insightweb_integration_kind( (string) $d['kind'] ) ]['label'] : __( 'Generic key', 'insightweb' ),
 			'kind'     => $d['kind'],
 			'provides' => function_exists( 'insightweb_integration_kinds' ) ? (array) ( insightweb_integration_kinds()[ insightweb_integration_kind( (string) $d['kind'] ) ]['provides'] ?? array() ) : array(),
 			'source'   => function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) $d['kind'] ] ) ? 'custom-' . $slug : '',
@@ -267,6 +301,7 @@ function insightweb_custom_edit_fields( string $conn_id ): ?array {
 		'test_url' => $d['test_url'],
 		'header'   => $d['header'],
 		'module'   => $d['module'],
+		'query_param' => (string) $d['query_param'],
 		'hasValue' => '' !== insightweb_key( insightweb_custom_key_name( $slug ) ),
 	);
 }
@@ -373,6 +408,7 @@ function insightweb_custom_integration_data( $data, $id ) {
 		'value'    => insightweb_key( insightweb_custom_key_name( $slug ) ),
 		'test_url' => $d['test_url'],
 		'header'   => $d['header'],
+		'query_param' => (string) $d['query_param'],
 		'module'   => $d['module'],
 	);
 }
@@ -430,7 +466,7 @@ function insightweb_custom_remove_form( string $slug, string $form_id = '' ): st
 
 /** The fields a failed add or edit keeps for the next draw of the form. The key is never among them. */
 function insightweb_custom_draft_fields(): array {
-	return array( 'label', 'type', 'kind', 'site', 'module', 'test_url', 'header', 'icon' );
+	return array( 'label', 'type', 'kind', 'site', 'module', 'test_url', 'header', 'query_param', 'icon' );
 }
 
 /** Keep what was typed (without the key) for five minutes, for the form to show again after a refusal. */
@@ -473,6 +509,7 @@ function insightweb_custom_form_html(): string {
 			'icon'     => 'key',
 			'test_url' => '',
 			'header'   => '',
+			'query_param' => '',
 			'module'   => '',
 			'hasValue' => false,
 		),
@@ -498,6 +535,16 @@ function insightweb_custom_form_html(): string {
 		$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['kind'], $k, false ) . '>' . esc_html( $kd['label'] ) . '</option>';
 	}
 	$out .= '</select></label>';
+	if ( ! $edit ) { // a documented service: its address, method, body and key placement are filled in on the row
+		$out .= '<label>' . esc_html__( 'Start from a service', 'insightweb' ) . '<select name="preset"><option value="">' . esc_html__( 'None', 'insightweb' ) . '</option>';
+		foreach ( insightweb_reader_presets() as $pid => $p ) {
+			$out .= '<option value="' . esc_attr( (string) $pid ) . '">' . esc_html( (string) $p['label'] ) . '</option>';
+		}
+		$out .= '</select></label>';
+		foreach ( insightweb_reader_presets() as $p ) { // what each service needs before it reads (Pinterest's path is unverified: say so)
+			$out .= '<p class="description">' . esc_html( (string) $p['label'] ) . '. ' . esc_html( (string) $p['help'] ) . '</p>';
+		}
+	}
 	$out .= '<label>' . esc_html__( 'Key, token or address', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
 	// Adding is only the fields (owner, 1 Dec 2026): Check, and the address it calls, belong to the row once it is added.
 	$out .= '<p class="description">' . ( $edit ? esc_html__( 'Which credential: OpenRush takes its API key (starts with or_); its check reads your credit balance, which is free. Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) : esc_html__( 'Which credential: OpenRush takes its API key (starts with or_). Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) ) . '</p>';
@@ -516,7 +563,8 @@ function insightweb_custom_form_html(): string {
 	if ( $edit ) { // the address Check calls: set on the added row, not while adding
 		$out .= '<label>' . esc_html__( 'Check address', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
 	}
-	$out .= '<label>' . esc_html__( 'Header name for the key (else Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Header for the key (blank: Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
+	$out .= '<label>' . esc_html__( 'Or a query parameter for the key', 'insightweb' ) . '<input type="text" name="query_param" placeholder="access_token" value="' . esc_attr( (string) $f['query_param'] ) . '"></label>';
 	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense" value="' . esc_attr( $f['module'] ) . '"></label>';
 	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Fallback icon', 'insightweb' ) . '</legend>';
 	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
@@ -541,9 +589,51 @@ function insightweb_custom_handle( string $do, string $slug, array $post ): stri
 		return 'error:' . rawurlencode( __( 'Unknown action.', 'insightweb' ) );
 	}
 	$in = array();
-	foreach ( array( 'label', 'type', 'kind', 'value', 'site', 'module', 'test_url', 'header', 'icon' ) as $field ) {
+	foreach ( array( 'label', 'type', 'kind', 'value', 'site', 'module', 'test_url', 'header', 'query_param', 'icon' ) as $field ) {
 		$in[ $field ] = isset( $post[ $field ] ) && is_scalar( $post[ $field ] ) ? sanitize_text_field( (string) $post[ $field ] ) : '';
 	}
 	$r = insightweb_custom_save( $in, 'edit' === $do ? $slug : null );
-	return is_wp_error( $r ) ? 'error:' . rawurlencode( $r->get_error_message() ) : ( 'edit' === $do ? 'saved' : 'added' );
+	if ( is_wp_error( $r ) ) {
+		return 'error:' . rawurlencode( $r->get_error_message() );
+	}
+	if ( 'add' === $do ) {
+		insightweb_custom_apply_preset( (string) $r['id'], sanitize_key( (string) ( $post['preset'] ?? '' ) ) );
+	}
+	return 'edit' === $do ? 'saved' : 'added';
+}
+
+/**
+ * Give a new integration the setup of a documented service (insightweb_reader_presets()): its address, method, body and
+ * results path go to its "Read automatically" setup, switched off until the owner has checked it. Where the key goes
+ * is set only when the form left the placement empty. Nothing is called here.
+ *
+ * @param string $id        custom-<slug>.
+ * @param string $preset_id Preset id, or ''.
+ */
+function insightweb_custom_apply_preset( string $id, string $preset_id ): void {
+	$presets = insightweb_reader_presets();
+	if ( '' === $preset_id || ! isset( $presets[ $preset_id ] ) ) {
+		return;
+	}
+	$p    = $presets[ $preset_id ];
+	$slug = substr( $id, 7 );
+	$all  = insightweb_custom_all();
+	if ( ! isset( $all[ $slug ] ) ) {
+		return;
+	}
+	if ( 'query' === $p['placement'] && '' === (string) $all[ $slug ]['query_param'] && '' === (string) $all[ $slug ]['header'] ) {
+		$all[ $slug ]['query_param'] = (string) $p['param'];
+		update_option( INSIGHTWEB_CUSTOM_OPTION, $all, false );
+	}
+	$readers           = insightweb_readers();
+	$readers[ $slug ]  = array(
+		'url'    => (string) $p['url'],
+		'method' => (string) $p['method'],
+		'body'   => (string) $p['body'],
+		'path'   => (string) $p['path'],
+		'map'    => array_fill_keys( array_keys( insightweb_reader_fields() ), '' ),
+		'vars'   => array(),
+		'on'     => false,
+	);
+	update_option( INSIGHTWEB_READERS_OPTION, $readers, false );
 }

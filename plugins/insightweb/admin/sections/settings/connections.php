@@ -686,6 +686,13 @@ function insightweb_conn_row( array $entry ): array {
 			'can_activate'   => '' !== insightweb_conn_provider_url( $provider, 'activate' ),
 		)
 	);
+	if ( ! empty( $entry['custom'] ) && function_exists( 'insightweb_custom_row_status' ) && in_array( $state['state'], array( 'connected', 'error' ), true ) ) {
+		// An added integration says what is true: its key check and its automatic reading, never a bare "Connected".
+		$cs             = insightweb_custom_row_status( (string) preg_replace( '/^custom-/', '', (string) $entry['id'] ) );
+		$state['label'] = $cs['label'];
+		$state['tone']  = $cs['tone'];
+		$state['note']  = $cs['note'];
+	}
 	$button = $state['button'];
 	if ( $button && in_array( $button['kind'], array( 'install', 'activate', 'signin' ), true ) ) {
 		$button['href'] = insightweb_conn_provider_url( $provider, $button['kind'] );
@@ -744,6 +751,26 @@ function insightweb_conn_icon_url( string $icon ): string {
 /* ---------- Doing it ---------- */
 
 /**
+ * Keep the outcome of a Check for an added integration, so its row can say when the key last passed or failed. The
+ * message never holds the key (the checks scrub it). Other services are not stored here.
+ *
+ * @param string     $id Connection id.
+ * @param true|mixed $r  The check's result.
+ */
+function insightweb_conn_store_check( string $id, $r ): void {
+	if ( 0 !== strpos( $id, 'custom-' ) || ! defined( 'INSIGHTWEB_CHECKS_OPTION' ) ) {
+		return;
+	}
+	$checks        = (array) get_option( INSIGHTWEB_CHECKS_OPTION, array() );
+	$checks[ $id ] = array(
+		'ok'      => true === $r,
+		'message' => true === $r ? __( 'OK', 'insightweb' ) : (string) ( is_wp_error( $r ) ? $r->get_error_message() : '' ),
+		'at'      => time(),
+	);
+	update_option( INSIGHTWEB_CHECKS_OPTION, $checks, false );
+}
+
+/**
  * Apply connect / disconnect / check for one connection. The caller has checked the nonce and capability.
  *
  * @param string $id     Connection id.
@@ -785,6 +812,7 @@ function insightweb_conn_apply( string $id, string $action ) {
 		$message = $check['message'];
 	} else {
 		$r       = insightweb_conn_check( $entry );
+			insightweb_conn_store_check( $id, $r );
 		$check   = is_wp_error( $r ) ? array(
 			'ok'      => false,
 			'message' => $r->get_error_message(),
@@ -838,7 +866,7 @@ function insightweb_conn_html(): string {
 	$saved = isset( $_GET['iw_row'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['iw_row'] ) ) ) : ( isset( $_GET['connected'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['connected'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to mark.
 	$out   = ( function_exists( 'insightweb_reader_notice' ) ? insightweb_reader_notice() : '' ) . '<ul class="insightweb-rows">';
 	foreach ( insightweb_conn_rows() as $r ) {
-		$detail = 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'];
+		$detail = ! empty( $r['custom'] ) ? (string) $r['note'] : ( 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'] );
 		$why    = function_exists( 'insightweb_icon_problem' ) ? insightweb_icon_problem( (string) $r['id'] ) : '';
 		$desc   = trim( $r['provider'] . ' · ' . $r['summary'] . ( '' !== $detail ? ' · ' . $detail : '' ) . ( '' !== $why ? ' · ' . sprintf( /* translators: %s: reason the icon could not be fetched. */ __( 'Icon: %s', 'insightweb' ), $why ) : '' ), ' ·' );
 		$icon   = 'connected' === $r['state'] ? 'success' : ( 'error' === $r['tone'] ? 'error' : ( 'warn' === $r['tone'] ? 'warning' : 'power' ) );
@@ -870,11 +898,14 @@ function insightweb_conn_html(): string {
 		if ( $r['custom'] ) {
 			$slug = (string) preg_replace( '/^custom-/', '', $r['id'] );
 			$out .= insightweb_ibtn( 'edit', sprintf( /* translators: %s: integration name. */ __( 'Edit %s', 'insightweb' ), $r['label'] ), array( 'href' => insightweb_custom_edit_url( $slug ), 'variant' => 'outline', 'size' => 'sm' ) );
-			$out .= insightweb_custom_remove_form( $slug, '' );
+			// Remove sits at the foot of the card, apart from the other actions.
 		}
 		$out .= '</div>';
 		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) && ! ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) ( $r['edit']['kind'] ?? '' ) ] ) ) ) { // a kind with a driver reads by itself
 			$out .= insightweb_reader_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		if ( $r['custom'] ) {
+			$out .= '<div class="insightweb-row__remove">' . insightweb_custom_remove_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the form is escaped where built.
 		}
 		$out .= '</li>';
 	}

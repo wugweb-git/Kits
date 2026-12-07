@@ -34,14 +34,14 @@ function insightweb_integration_kinds(): array {
 			'provides' => array(),
 			'driver'   => null,
 			'src'      => '',
-			'note'     => __( 'Stored and tested. Code or another plugin reads it through insightweb_custom_integration_data.', 'insightweb' ),
+			'note'     => __( 'Stored here. Check calls the service once with the key.', 'insightweb' ),
 		),
 		'openseo'  => array(
 			'label'    => __( 'OpenSEO', 'insightweb' ),
 			'provides' => array( 'keywords', 'positions' ),
 			'driver'   => null, // no API documentation supplied yet
 			'src'      => defined( 'INSIGHTWEB_SI_OPENSEO_POS' ) ? INSIGHTWEB_SI_OPENSEO_POS : 'openseo_serp',
-			'note'     => __( 'Stored and tested. Nothing is read from OpenSEO automatically yet; import its export instead.', 'insightweb' ),
+			'note'     => __( 'Stored here. Nothing is read from OpenSEO automatically yet; import its export instead.', 'insightweb' ),
 		),
 		'openrush' => array(
 			'label'    => __( 'OpenRush', 'insightweb' ),
@@ -49,14 +49,14 @@ function insightweb_integration_kinds(): array {
 			'driver'   => null, // no API documentation supplied yet
 			'src'      => 'ext_openrush',
 			'test_url' => 'https://api.openrush.com/v1/me/credits', // free; Authorization: Bearer or_… (docs: openrush.com/docs/fundamentals/authentication)
-			'note'     => __( 'Stored and tested. Nothing is read from OpenRush automatically yet; import its export instead.', 'insightweb' ),
+			'note'     => __( 'Stored here. Nothing is read from OpenRush automatically yet; import its export instead.', 'insightweb' ),
 		),
 		'serp'     => array(
 			'label'    => __( 'SERP or ranking API', 'insightweb' ),
 			'provides' => array( 'positions' ),
 			'driver'   => null, // a driver is added per service once its API is documented
 			'src'      => 'ext_serp',
-			'note'     => __( 'Stored and tested. Nothing is read from it automatically yet; import its export instead.', 'insightweb' ),
+			'note'     => __( 'Stored here. Nothing is read from it automatically yet; import its export instead.', 'insightweb' ),
 		),
 	);
 	$out  = array();
