@@ -40,11 +40,45 @@ function insightweb_section_overview_index_status(): void {
 	}
 	echo '<div class="insightweb-cards">' . insightweb_kpi( __( 'Indexed', 'insightweb' ), 'success', number_format_i18n( $yes ) ) . insightweb_kpi( __( 'Not indexed', 'insightweb' ), 'warning', number_format_i18n( $not ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<p class="description">' . esc_html( $basis ) . '</p>';
+	// Checked against not yet checked (observations, item 6): the pages URL Inspection has looked at, and the not-indexed
+	// total from Search Console less those checked as not indexed. Both come from stored rows: no request is made here.
+	$inspected_not = array_sum( $by );
+	if ( $states ) {
+		/* translators: 1: pages checked by URL Inspection, 2: of those, pages not indexed. */
+		echo '<p class="description">' . esc_html( sprintf( __( 'Checked by URL Inspection: %1$s pages, %2$s not indexed.', 'insightweb' ), number_format_i18n( count( $states ) ), number_format_i18n( $inspected_not ) ) ) . '</p>';
+	}
+	if ( $tot ) {
+		/* translators: %s: pages not indexed and not yet checked by URL Inspection. */
+		echo '<p class="description">' . esc_html( sprintf( __( 'Not indexed and not yet checked: %s pages.', 'insightweb' ), number_format_i18n( max( 0, $not - $inspected_not ) ) ) ) . '</p>';
+	}
+	$sec = array(); // The not-indexed pages by their first path section, so a section's problems read together.
+	foreach ( $states as $page => $st ) {
+		if ( ! $st[0] ) {
+			$k         = insightweb_si_path_section( (string) $page );
+			$sec[ $k ] = ( $sec[ $k ] ?? 0 ) + 1;
+		}
+	}
+	arsort( $sec );
+	$unindexed = add_query_arg( 'view', 'unindexed', insightweb_si_url( 'pages' ) ); // The Pages tab's Not indexed list.
+	if ( $by || $sec ) {
+		echo '<details class="iw-details"><summary class="insightweb-btn">' . insightweb_label( 'chevron-down', __( 'Details', 'insightweb' ) ) . '</summary>';
+		echo '<p class="insightweb-actions">' . insightweb_btn( __( 'Open the not indexed pages', 'insightweb' ), 'list', array( 'href' => $unindexed, 'size' => 'sm' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	}
 	if ( $by ) {
-		echo '<details class="iw-details"><summary class="insightweb-btn">' . insightweb_label( 'chevron-down', __( 'Details', 'insightweb' ) ) . '</summary><table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '<table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Reason', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>';
 		foreach ( array_slice( $by, 0, 10, true ) as $reason => $n ) {
 			echo '<tr><td>' . esc_html( $reason ) . '</td><td>' . esc_html( number_format_i18n( $n ) ) . '</td></tr>';
 		}
-		echo '</tbody></table></details>';
+		echo '</tbody></table>';
+	}
+	if ( $sec ) {
+		echo '<table class="insightweb-table"><thead><tr><th scope="col">' . esc_html__( 'Path section', 'insightweb' ) . '</th><th scope="col">' . esc_html__( 'Pages', 'insightweb' ) . '</th></tr></thead><tbody>';
+		foreach ( array_slice( $sec, 0, 10, true ) as $k => $n ) {
+			echo '<tr><td><code>' . esc_html( $k ) . '</code></td><td>' . esc_html( number_format_i18n( $n ) ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+	if ( $by || $sec ) {
+		echo '</details>';
 	}
 }

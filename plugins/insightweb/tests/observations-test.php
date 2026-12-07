@@ -118,3 +118,10 @@ iw_check( '' === insightweb_si_decision_reason( 'ok' ), 'decision: a reason unde
 iw_check( '' === insightweb_si_decision_reason( str_repeat( 'a', 161 ) ), 'decision: a reason over 160 characters is refused' );
 iw_check( str_repeat( 'a', 160 ) === insightweb_si_decision_reason( str_repeat( 'a', 160 ) ), 'decision: a 160-character reason is kept' );
 iw_check( '' === insightweb_si_decision_reason( '<b></b>' ), 'decision: a reason that is only tags is refused' );
+
+/* ---------- 6. Not indexed: pages are grouped by their first path section ---------- */
+
+iw_check( '/guide/' === insightweb_si_path_section( '/guide/x/?a=1' ), 'index status: a page is grouped by its first path section, query dropped' );
+iw_check( '/guide/' === insightweb_si_path_section( '/guide' ), 'index status: a path without a trailing slash groups the same way' );
+iw_check( '/news/' === insightweb_si_path_section( '/news/2026/a/#top' ), 'index status: the fragment is dropped and only the first section is kept' );
+iw_check( '/' === insightweb_si_path_section( '/' ) && '/' === insightweb_si_path_section( '' ), 'index status: the home page is its own section' );

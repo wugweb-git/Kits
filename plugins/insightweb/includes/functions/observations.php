@@ -92,3 +92,15 @@ function insightweb_si_decision_reason( string $raw ): string {
 	$n = mb_strlen( $r );
 	return $n >= 3 && $n <= 160 ? $r : '';
 }
+
+/**
+ * The first path section of a page: "/guide/" for "/guide/x/?a=1", "/" for the home page. Groups the pages of a list by
+ * where they sit on the site (observations, items 6 and 8). The query and fragment are dropped; case is kept.
+ *
+ * @param string $path Page path or address.
+ */
+function insightweb_si_path_section( string $path ): string {
+	$p     = strtok( strtok( $path, '?' ), '#' );
+	$parts = array_values( array_filter( explode( '/', trim( (string) $p, '/' ) ), 'strlen' ) );
+	return $parts ? '/' . $parts[0] . '/' : '/';
+}
