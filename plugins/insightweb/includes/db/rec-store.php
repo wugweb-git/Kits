@@ -435,6 +435,31 @@ function insightweb_rec_set_state( string $id, string $to, array $opts = array()
 	return true;
 }
 
+/**
+ * Bring back the held (deferred) issues whose review date has come: each goes to open, with the change in history, for
+ * the owner to decide again. Runs with the daily job.
+ *
+ * @param int $now Unix time.
+ * @return int Issues reopened.
+ */
+function insightweb_rec_run_reviews( int $now = 0 ): int {
+	global $wpdb;
+	if ( ! insightweb_rec_ready() ) {
+		return 0;
+	}
+	$now   = $now > 0 ? $now : time();
+	$today = gmdate( 'Y-m-d', $now );
+	$ids   = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE state = 'deferred' AND review_date <> ''", insightweb_rec_table( 'issues' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$n     = 0;
+	foreach ( $ids as $id ) {
+		$row = insightweb_rec_issue( (string) $id );
+		if ( $row && insightweb_rec_review_due( (string) $row['review_date'], $today ) && insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'review-date', 'at' => $now ) ) ) {
+			++$n;
+		}
+	}
+	return $n;
+}
+
 /** Put an issue back to open: the entry stays, the change is in its history. False when it was open already. */
 function insightweb_rec_put_back( string $id ): bool {
 	$row = insightweb_rec_issue( $id );

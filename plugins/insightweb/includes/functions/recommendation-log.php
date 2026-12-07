@@ -90,6 +90,14 @@ function insightweb_rec_default_review( string $decision, int $now ): string {
 	return 'monitor' === $decision || 'hold' === $decision ? gmdate( 'Y-m-d', $now + INSIGHTWEB_REC_WINDOW_DAYS * DAY_IN_SECONDS ) : '';
 }
 
+/** Whether a deferred issue's review date has come: a valid Y-m-d on or before today (both UTC dates). */
+function insightweb_rec_review_due( string $review_date, string $today ): bool {
+	if ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $review_date ) || 1 !== preg_match( '/^\d{4}-\d{2}-\d{2}$/', $today ) ) {
+		return false;
+	}
+	return $review_date <= $today;
+}
+
 /** Label of a lifecycle state (a visible string). */
 function insightweb_rec_state_label( string $state ): string {
 	switch ( $state ) {
@@ -700,6 +708,7 @@ function insightweb_rec_check_due(): int {
 	return insightweb_rec_run_checks( time(), insightweb_rec_check_days() );
 }
 add_action( 'insightweb_daily', 'insightweb_rec_check_due', 30 );
+add_action( 'insightweb_daily', 'insightweb_rec_run_reviews', 31 ); // held issues whose review date has come go back to open
 
 /** The track record: counts per result, overall and per type. */
 function insightweb_rec_record(): array {

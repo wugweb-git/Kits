@@ -108,6 +108,10 @@ rs_chk( array( 'added' => array( 'x' ), 'removed' => array( 'b' ) ) === insightw
 rs_chk( 'helped' === insightweb_rec_verdict( 'duplicate', array( 'addresses' => 3 ), array( 'addresses' => 1 ) ), 'the verdict is unchanged for a duplicate group' );
 rs_chk( array( 3.5, 20.5 ) === insightweb_rec_trigger_thresholds( 'striking' ) && array() === insightweb_rec_trigger_thresholds( 'low-ctr' ), 'the trigger thresholds are by type' );
 
+// 8b. Review dates of held issues.
+rs_chk( insightweb_rec_review_due( '2026-12-06', '2026-12-06' ) && insightweb_rec_review_due( '2026-12-05', '2026-12-06' ), 'a review date on or before today is due' );
+rs_chk( ! insightweb_rec_review_due( '2026-12-07', '2026-12-06' ) && ! insightweb_rec_review_due( '', '2026-12-06' ) && ! insightweb_rec_review_due( 'soon', '2026-12-06' ), 'a later, empty or invalid review date is not due' );
+
 // 9. Times.
 $t = 1765000000;
 rs_chk( $t === insightweb_rec_unix( insightweb_rec_mysql( $t ) ) && 0 === insightweb_rec_unix( null ), 'a stored time reads back to the same unix time (UTC)' );

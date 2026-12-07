@@ -102,8 +102,8 @@ A material change reopens a rejected or deferred issue (decision reset to none) 
 ## Suppression
 
 - Rejected: hidden from the open list. Comes back only on a material change, or on put back by the owner.
-- Deferred: hidden from the open list. Comes back on its review date (checked by the owner's review), a material change,
-  or a decision that is not hold.
+- Deferred: hidden from the open list. Comes back on its review date (the daily job, `insightweb_rec_run_reviews()`), a
+  material change, or a decision that is not hold.
 A recurring problem is never hidden for good: it returns on a material change.
 
 ## Expiry and checking again
