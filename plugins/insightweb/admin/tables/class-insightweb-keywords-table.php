@@ -112,13 +112,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		return 'label';
 	}
 
-	/** Priority overrides: the only change this list makes, to its own table. */
+	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */
 	protected function get_bulk_actions() {
 		return array(
 			'override_p1'    => __( 'Set priority P1', 'insightweb' ),
 			'override_p2'    => __( 'Set priority P2', 'insightweb' ),
 			'override_p3'    => __( 'Set priority P3', 'insightweb' ),
 			'override_clear' => __( 'Use the calculated priority', 'insightweb' ),
+			'untrack'        => __( 'Stop tracking', 'insightweb' ),
+			'track'          => __( 'Track again', 'insightweb' ),
+			'reopen'         => __( 'Reopen suggestion', 'insightweb' ),
 		);
 	}
 
@@ -388,9 +391,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$bing  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, SUM(IF(metric = 'q', impr, 0)) i, AVG(IF(metric = 'kw-volume', value, NULL)) v FROM %i WHERE src = 'bing' AND metric IN ('q', 'kw-volume') AND kw_id IN ({$in}) AND d >= %s GROUP BY kw_id", $o, $since ), OBJECT_K );
 			$tools = function_exists( 'insightweb_si_tool_figures' ) ? insightweb_si_tool_figures( $page_ids ) : array();
 			$oseo  = function_exists( 'insightweb_si_openseo_positions' ) ? insightweb_si_openseo_positions( $page_ids ) : array(); // Kept apart from the Live check.
+			// "Decided, no action" reasons (observations, item 4): the latest decision per keyword, ordered by date.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+			$decided = array();
+			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, txt, d FROM %i WHERE src = 'owner' AND metric = 'decision' AND kw_id IN ({$in}) ORDER BY d ASC, id ASC", $o ) ) as $dec ) {
+				$decided[ (int) $dec->kw_id ] = $dec; // The later row replaces the earlier one.
+			}
 			foreach ( $this->items as $item ) {
 				$item->tools    = $tools[ (int) $item->id ] ?? array();
 				$item->oseo_pos = $oseo[ (int) $item->id ] ?? null;
+				$item->decision = $decided[ (int) $item->id ] ?? null;
 				$item->volume   = $by[ (int) $item->id ] ?? null;
 				$item->bing     = isset( $bing[ $item->id ] ) ? (int) $bing[ $item->id ]->i : null;
 				$item->bing_vol = isset( $bing[ $item->id ]->v ) ? (float) $bing[ $item->id ]->v : null;
@@ -468,6 +478,17 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		}
 		if ( '' !== $item->priority_override ) {
 			$actions['clear'] = insightweb_btn( __( 'Use calculated', 'insightweb' ), 'restore', array( 'href' => insightweb_si_kw_action_url( 'override_clear', (int) $item->id ), 'size' => 'sm' ) );
+		}
+		// Tracking: stop or resume (one flag, reversible). Decisions: record "decided, no action" with a reason, or reopen.
+		if ( (int) $item->roles & INSIGHTWEB_SI_ROLE_TRACKED ) {
+			$actions['untrack'] = insightweb_btn( __( 'Stop tracking', 'insightweb' ), 'x', array( 'href' => insightweb_si_kw_action_url( 'untrack', (int) $item->id ), 'size' => 'sm' ) );
+		} else {
+			$actions['track'] = insightweb_btn( __( 'Track again', 'insightweb' ), 'add', array( 'href' => insightweb_si_kw_action_url( 'track', (int) $item->id ), 'size' => 'sm' ) );
+		}
+		if ( (int) $item->dismissed ) {
+			$actions['reopen'] = insightweb_btn( __( 'Reopen suggestion', 'insightweb' ), 'refresh', array( 'href' => insightweb_si_kw_action_url( 'reopen', (int) $item->id ), 'size' => 'sm' ) );
+		} elseif ( '' !== (string) $item->action ) {
+			$actions['decide'] = insightweb_btn( __( 'Decided, no action', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 		}
 		return $out . insightweb_row_menu( $actions );
 	}
@@ -572,7 +593,22 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	 * @param object $item Keyword record.
 	 */
 	protected function column_action( $item ) {
-		return esc_html( insightweb_si_actions()[ $item->action ] ?? '' );
+		$label = insightweb_si_actions()[ $item->action ] ?? '';
+		if ( ! empty( $item->dismissed ) ) { // Decided: the suggestion no longer shows as open; the decision and its reason stay visible.
+			$d   = $item->decision ?? null;
+			$out = insightweb_pill( 'neutral', __( 'Decided, no action', 'insightweb' ), 'check', 'sm' );
+			if ( $d ) {
+				$out .= '<br><span class="description">' . esc_html( (string) $d->txt ) . '</span><br><span class="description">' . esc_html( mysql2date( 'j M Y', (string) $d->d ) ) . '</span>';
+			} else {
+				$out .= '<br><span class="description">' . esc_html__( 'Decided before reasons were kept', 'insightweb' ) . '</span>';
+			}
+			if ( '' !== $label ) {
+				/* translators: %s: the suggestion that was decided. */
+				$out .= '<br><span class="description">' . esc_html( sprintf( __( 'Was: %s', 'insightweb' ), $label ) ) . '</span>';
+			}
+			return $out;
+		}
+		return esc_html( $label );
 	}
 
 	/**

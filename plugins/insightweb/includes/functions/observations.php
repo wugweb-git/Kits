@@ -68,3 +68,27 @@ function insightweb_si_ranking_owners( array $cands, array $owners, array $young
 	}
 	return array_values( array_unique( $out ) );
 }
+
+/**
+ * A roles value with the Tracked bit set or cleared; every other bit stays as it is (observations, item 3: stop tracking
+ * clears only this bit, and track again sets it back, so nothing is lost).
+ *
+ * @param int  $roles   Current roles.
+ * @param bool $tracked True to track, false to stop tracking.
+ * @param int  $bit     The Tracked bit.
+ */
+function insightweb_si_roles_with_tracked( int $roles, bool $tracked, int $bit ): int {
+	return $tracked ? ( $roles | $bit ) : ( $roles & ~$bit );
+}
+
+/**
+ * The owner's reason for a "decided, no action" decision, cleaned: tags and extra spaces out, 3 to 160 characters.
+ * Returns '' when the reason is too short or too long, so nothing is stored (observations, item 4).
+ *
+ * @param string $raw Reason as typed.
+ */
+function insightweb_si_decision_reason( string $raw ): string {
+	$r = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $raw ) ) ?? '' );
+	$n = mb_strlen( $r );
+	return $n >= 3 && $n <= 160 ? $r : '';
+}

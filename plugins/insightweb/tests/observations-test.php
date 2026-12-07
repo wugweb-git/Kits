@@ -96,3 +96,25 @@ $links = array(
 $young = insightweb_si_young_owners( $links, 28 );
 iw_check( array( 3 => array( '/new/' => true ) ) === $young, 'conflicts: only an owner post published within the period is young' );
 iw_check( array() === insightweb_si_young_owners( $links, 0 ), 'conflicts: no grace period means no page is young' );
+
+/* ---------- 3. Untrack: only the Tracked bit changes, so the other roles and the history stay ---------- */
+
+$tbit = defined( 'INSIGHTWEB_SI_ROLE_TRACKED' ) ? INSIGHTWEB_SI_ROLE_TRACKED : 4;
+iw_check( 11 === insightweb_si_roles_with_tracked( 15, false, $tbit ), 'untrack: stopping tracking clears only the Tracked bit' );
+iw_check( 15 === insightweb_si_roles_with_tracked( 11, true, $tbit ), 'untrack: track again sets the Tracked bit back' );
+iw_check( 9 === insightweb_si_roles_with_tracked( 13, false, $tbit ) && 13 === insightweb_si_roles_with_tracked( 9, true, $tbit ), 'untrack: the other role bits survive a stop and a restart' );
+iw_check( 9 === insightweb_si_roles_with_tracked( 9, false, $tbit ), 'untrack: a keyword not tracked stays as it is' );
+
+/* ---------- 4. Decided, no action: the reason is cleaned and length-checked ---------- */
+
+if ( ! function_exists( 'wp_strip_all_tags' ) ) {
+	function wp_strip_all_tags( $s ) { // Runner stub: tags out.
+		return strip_tags( (string) $s );
+	}
+}
+iw_check( 'brand term' === insightweb_si_decision_reason( '  brand   term ' ), 'decision: extra spaces are collapsed and trimmed' );
+iw_check( 'covered by guide' === insightweb_si_decision_reason( '<b>covered</b> by guide' ), 'decision: tags are removed from the reason' );
+iw_check( '' === insightweb_si_decision_reason( 'ok' ), 'decision: a reason under 3 characters is refused' );
+iw_check( '' === insightweb_si_decision_reason( str_repeat( 'a', 161 ) ), 'decision: a reason over 160 characters is refused' );
+iw_check( str_repeat( 'a', 160 ) === insightweb_si_decision_reason( str_repeat( 'a', 160 ) ), 'decision: a 160-character reason is kept' );
+iw_check( '' === insightweb_si_decision_reason( '<b></b>' ), 'decision: a reason that is only tags is refused' );

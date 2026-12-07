@@ -30,6 +30,7 @@ function insightweb_screen_load(): void {
 			)
 		);
 		insightweb_keywords_save_overrides();
+		insightweb_keywords_save_tracking();
 	}
 }
 
