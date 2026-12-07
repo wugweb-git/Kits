@@ -125,3 +125,21 @@ iw_check( '/guide/' === insightweb_si_path_section( '/guide/x/?a=1' ), 'index st
 iw_check( '/guide/' === insightweb_si_path_section( '/guide' ), 'index status: a path without a trailing slash groups the same way' );
 iw_check( '/news/' === insightweb_si_path_section( '/news/2026/a/#top' ), 'index status: the fragment is dropped and only the first section is kept' );
 iw_check( '/' === insightweb_si_path_section( '/' ) && '/' === insightweb_si_path_section( '' ), 'index status: the home page is its own section' );
+
+/* ---------- 7a. Clarity (and every source): the failure date and the date of the data kept ---------- */
+
+require_once dirname( __DIR__ ) . '/includes/db/run-log.php';
+$GLOBALS['iw_options']['insightweb_runs'] = array(
+	'clarity' => array(
+		'ok'    => 1764633600,
+		'error' => array(
+			'time'    => 1764720000,
+			'message' => 'Clarity answered 403.',
+		),
+	),
+);
+$dates = insightweb_si_run_failure_dates( 'clarity' );
+iw_check( false !== strpos( $dates, 'Last failure: ' . gmdate( 'j M Y, H:i', 1764720000 ) ), 'clarity: the failure carries its date and time' );
+iw_check( false !== strpos( $dates, 'Last good data: ' . gmdate( 'j M Y, H:i', 1764633600 ) ), 'clarity: the last good data carries its date and time' );
+iw_check( false !== strpos( insightweb_si_run_failure_dates( 'never-ran' ), 'Last good data: none yet' ), 'clarity: a source with no good data says none yet' );
+unset( $GLOBALS['iw_options']['insightweb_runs'] );

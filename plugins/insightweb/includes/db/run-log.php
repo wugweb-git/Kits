@@ -96,6 +96,20 @@ function insightweb_si_run_problem( string $src ): string {
 }
 
 /**
+ * When a source last failed and when its data last came good: "Last failure: 3 Dec 2026, 07:10. Last good data: 2 Dec
+ * 2026, 07:10." Shown with the problem on the screens and in Site Health (observations, item 7a).
+ *
+ * @param string $src Source key.
+ */
+function insightweb_si_run_failure_dates( string $src ): string {
+	$r   = insightweb_si_runs()[ $src ] ?? array();
+	$bad = (int) ( $r['error']['time'] ?? 0 );
+	$ok  = (int) ( $r['ok'] ?? 0 );
+	/* translators: 1: date and time of the last failure, 2: date and time of the last good data. */
+	return sprintf( __( 'Last failure: %1$s. Last good data: %2$s.', 'insightweb' ), $bad ? wp_date( 'j M Y, H:i', $bad ) : __( 'unknown', 'insightweb' ), $ok ? wp_date( 'j M Y, H:i', $ok ) : __( 'none yet', 'insightweb' ) );
+}
+
+/**
  * Record a good run.
  *
  * @param string $src  Source key.
