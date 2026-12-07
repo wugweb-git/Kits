@@ -71,7 +71,7 @@ rd_chk( in_array( 'search_console', $needed, true ) && in_array( 'redirects', $n
 rd_chk( count( $needed ) === count( array_unique( $needed ) ), 'each needed source is listed once' );
 
 // Freshness from the raw source states: two raw sources can feed one engine source, and both must be fresh.
-$fresh = insightweb_rec_fresh_map(
+$fresh = insightweb_rec_daily_fresh_map(
 	array(
 		'gsc'           => array( 'state' => 'ok', 'fresh' => false ),
 		'crawl_inside'  => array( 'state' => 'ok', 'fresh' => true ),

@@ -46,7 +46,7 @@ function insightweb_rec_daily( bool $by_hand = false ): array {
 		} else {
 			$feeds          = insightweb_rec_feeds();
 			$raw            = (array) apply_filters( 'insightweb_rec_source_states', (array) ( $feeds['source_states'] ?? array() ) );
-			$status         = insightweb_rec_attempt_status( insightweb_rec_norm_states( $raw ), insightweb_rec_fresh_map( $raw ), insightweb_rec_needed_sources() );
+			$status         = insightweb_rec_attempt_status( insightweb_rec_norm_states( $raw ), insightweb_rec_daily_fresh_map( $raw ), insightweb_rec_needed_sources() );
 			$items          = insightweb_recommendations( 200 );
 			$out['status']  = $status;
 			$out['items']  = count( $items );

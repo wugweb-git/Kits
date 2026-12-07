@@ -753,7 +753,7 @@ function insightweb_rec_needed_sources(): array {
  * @param array $raw Raw source key => state string or array with state and fresh.
  * @return array<string,bool>
  */
-function insightweb_rec_fresh_map( array $raw ): array {
+function insightweb_rec_daily_fresh_map( array $raw ): array {
 	$map = array(
 		'gsc'         => 'search_console',
 		'inspect'     => 'url_inspection',
@@ -784,7 +784,7 @@ function insightweb_rec_fresh_map( array $raw ): array {
  * failed (pure).
  *
  * @param array    $states Engine source => engine state (insightweb_rec_norm_states()).
- * @param array    $fresh  Engine source => bool (insightweb_rec_fresh_map()).
+ * @param array    $fresh  Engine source => bool (insightweb_rec_daily_fresh_map()).
  * @param string[] $needed Sources the rules need (insightweb_rec_needed_sources()).
  * @return string complete or failed.
  */
