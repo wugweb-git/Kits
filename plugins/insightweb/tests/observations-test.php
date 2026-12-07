@@ -149,3 +149,10 @@ unset( $GLOBALS['iw_options']['insightweb_runs'] );
 iw_check( true === insightweb_si_failed_since_good( array( 'ok' => 5, 'error' => array( 'time' => 10 ) ) ), 'trends: a failure after the last good run counts as failed' );
 iw_check( false === insightweb_si_failed_since_good( array( 'ok' => 10, 'error' => array( 'time' => 5 ) ) ), 'trends: a good run after an old failure is not failed' );
 iw_check( false === insightweb_si_failed_since_good( array( 'ok' => 5 ) ) && false === insightweb_si_failed_since_good( array() ), 'trends: no error recorded is not failed' );
+
+/* ---------- 7c. Bing: a blank cell says why ---------- */
+
+iw_check( 'off' === insightweb_si_bing_blank( false, false, '' ), 'bing: with Bing not connected the blank says so' );
+iw_check( 'refused' === insightweb_si_bing_blank( true, true, 'x' ), 'bing: a refused request is named before a failure' );
+iw_check( 'failed' === insightweb_si_bing_blank( true, false, 'Bing answered 500.' ), 'bing: a failed run is named' );
+iw_check( 'none' === insightweb_si_bing_blank( true, false, '' ), 'bing: a connected Bing with no figure for the keyword is no data, not a fault' );

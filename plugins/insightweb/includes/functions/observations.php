@@ -113,3 +113,22 @@ function insightweb_si_path_section( string $path ): string {
 function insightweb_si_failed_since_good( array $r ): bool {
 	return ! empty( $r['error'] ) && (int) ( $r['error']['time'] ?? 0 ) >= (int) ( $r['ok'] ?? 0 );
 }
+
+/**
+ * Why a keyword has no Bing figure (observations, item 7c): 'off' (Bing is not connected), 'refused' (Bing refused the
+ * last request), 'failed' (the last Bing keyword run failed) or 'none' (Bing has no figure for this keyword). The Keywords
+ * list shows the reason in place of a bare dash.
+ *
+ * @param bool   $on      Whether Bing Webmaster is connected.
+ * @param bool   $refused Whether Bing refused the last request (HTTP 429 or 403).
+ * @param string $problem The last Bing keyword run's problem, '' when it did not fail.
+ */
+function insightweb_si_bing_blank( bool $on, bool $refused, string $problem ): string {
+	if ( ! $on ) {
+		return 'off';
+	}
+	if ( $refused ) {
+		return 'refused';
+	}
+	return '' !== $problem ? 'failed' : 'none';
+}

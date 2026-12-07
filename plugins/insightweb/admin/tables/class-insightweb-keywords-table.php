@@ -703,7 +703,20 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				$pos = null !== $f->value ? '#' . number_format_i18n( (float) $f->value ) : (string) $f->txt;
 				return esc_html( $pos ) . '<br><span class="description">' . esc_html( mysql2date( 'j M Y', $f->d ) ) . '</span>';
 			case 'bing':
-				return isset( $item->bing ) ? esc_html( number_format_i18n( (int) $item->bing ) ) : '–';
+				if ( isset( $item->bing ) ) {
+					return esc_html( number_format_i18n( (int) $item->bing ) );
+				}
+				// No figure: say why, not a bare dash (observations, item 7c). The reason is in the tooltip.
+				$problem = function_exists( 'insightweb_si_run_problem' ) ? insightweb_si_run_problem( 'bing_kw' ) : '';
+				$refused = (bool) preg_match( '/\b(429|403)\b/', $problem ); // The run's message carries the HTTP status when Bing refuses.
+				$why     = insightweb_si_bing_blank( function_exists( 'insightweb_si_bing_on' ) && insightweb_si_bing_on(), $refused, $problem );
+				$labels  = array(
+					'off'     => array( __( 'Bing off', 'insightweb' ), __( 'Bing Webmaster is not connected: connect it under Settings → Connections.', 'insightweb' ) ),
+					'refused' => array( __( 'Bing refused', 'insightweb' ), __( 'Bing refused the last request (HTTP 429 or 403), so there is no figure.', 'insightweb' ) ),
+					'failed'  => array( __( 'Bing run failed', 'insightweb' ), $problem ),
+					'none'    => array( __( 'No Bing data', 'insightweb' ), __( 'Bing has no figure for this keyword in the last 90 days.', 'insightweb' ) ),
+				);
+				return '<span class="description" title="' . esc_attr( $labels[ $why ][1] ) . '">' . esc_html( $labels[ $why ][0] ) . '</span>';
 			case 'volume':
 				$v     = $item->volume ?? null;
 				$lines = array();
