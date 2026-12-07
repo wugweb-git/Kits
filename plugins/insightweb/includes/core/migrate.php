@@ -351,3 +351,63 @@ add_action(
 	},
 	0
 );
+
+/**
+ * Copy the earlier recommendation log (option insightweb_rec_log, Recommendations of 1 Dec 2026) into the recommendation
+ * records: one issue per entry, with its history (the marked-done round, the check, rejection, the state changes). An
+ * entry the records already hold is skipped, so a second run copies nothing. The option is left as it is. Sets the
+ * marker (INSIGHTWEB_REC_STORE_OPTION) only when the tables exist; the records are then read in its place.
+ *
+ * @return array{copied:int,skipped:string} What it did.
+ */
+function insightweb_migrate_rec_log(): array {
+	$report = array(
+		'copied'  => 0,
+		'skipped' => '',
+	);
+	if ( get_option( INSIGHTWEB_REC_STORE_OPTION ) ) {
+		$report['skipped'] = 'done';
+		return $report;
+	}
+	if ( get_option( 'insightweb_off' ) ) {
+		$report['skipped'] = 'data deleted by the owner'; // The owner deleted the data: nothing is brought back.
+		return $report;
+	}
+	if ( function_exists( 'insightweb_si_install' ) ) {
+		insightweb_si_install(); // the recommendation tables are part of it (dbDelta, once per version).
+	}
+	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
+		$report['skipped'] = 'tables not there yet';
+		return $report;
+	}
+	$log = get_option( INSIGHTWEB_REC_LOG, array() );
+	foreach ( is_array( $log ) ? $log : array() as $id => $entry ) {
+		if ( ! is_array( $entry ) || ! is_string( $id ) || 1 !== preg_match( '/^[a-f0-9]{12}$/', $id ) || insightweb_rec_issue_exists( $id ) ) {
+			continue;
+		}
+		insightweb_rec_write_migrated( insightweb_rec_from_legacy( $id, $entry ) );
+		++$report['copied'];
+	}
+	update_option(
+		INSIGHTWEB_REC_STORE_OPTION,
+		array(
+			'at'     => time(),
+			'copied' => $report['copied'],
+			'source' => INSIGHTWEB_REC_LOG,
+		),
+		false
+	);
+	return $report;
+}
+
+// Before the records are used on the first admin request after the upgrade (the installer runs at priority 1), and on the daily job.
+add_action(
+	'admin_init',
+	function () {
+		if ( ! get_option( INSIGHTWEB_REC_STORE_OPTION ) ) {
+			insightweb_migrate_rec_log();
+		}
+	},
+	2
+);
+add_action( 'insightweb_daily', 'insightweb_migrate_rec_log', 5 );

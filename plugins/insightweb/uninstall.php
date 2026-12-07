@@ -11,7 +11,8 @@
  * option insightweb_delete_data = 1) it deletes InsightWeb's own data, and exactly this:
  *
  * Custom tables:
- *   {prefix}insightweb_kw_pages, {prefix}insightweb_obs, {prefix}insightweb_rising, {prefix}insightweb_links, {prefix}insightweb_visits
+ *   {prefix}insightweb_kw_pages, {prefix}insightweb_obs, {prefix}insightweb_rising, {prefix}insightweb_links, {prefix}insightweb_visits,
+ *   {prefix}insightweb_rec_issues, {prefix}insightweb_rec_attempts, {prefix}insightweb_rec_observations, {prefix}insightweb_rec_history, {prefix}insightweb_rec_links
  * Options:
  *   every option named insightweb_… (insightweb_db, insightweb_runs, insightweb_off, insightweb_gdelt_on, insightweb_tool_seeds, insightweb_checklist,
  *   insightweb_psi_queue, insightweb_inspect_queue, insightweb_ref_icons, insightweb_link_dr, insightweb_links_gsc_pages, insightweb_links_imports,
@@ -86,7 +87,7 @@ if ( ! get_option( 'insightweb_delete_data', 0 ) ) {
 	return; // The default: keep everything else.
 }
 
-$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'visits' ) );
+$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'visits', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links' ) );
 
 // The service keys go out of the database before the backup reads the insightweb_… options, so no key value reaches
 // the file. They are put back as they were if the backup fails (nothing is deleted then), also when the backup dies
