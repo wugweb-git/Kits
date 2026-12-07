@@ -6,7 +6,7 @@ Generated 2026-12-07 by `scripts/persona.mjs`. Do not edit by hand. Skill versio
 | What | Now | What it means |
 |---|---|---|
 | Samples of the owner's own writing | 7 (8934 words) | Only these can set a rule |
-| Owner rulings | 16 | Each is a decision he made, recorded with its date |
+| Owner rulings | 17 | Each is a decision he made, recorded with its date |
 | Confirmed rules | 18 | Always applied |
 | Observed rules | 0 | Seen in three or more unedited samples of one mode |
 | Candidates waiting on him | 11 | Never applied until he says yes |

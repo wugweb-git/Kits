@@ -2,7 +2,7 @@
 
 ## Owner rulings of 2026-12-07, after the 0.4.0 release (version stays 0.4.0 until the owner raises it)
 
-The owner answered four questions in a choice dialog. The answers are recorded as R-012 to R-016 in `references/corpus.md`.
+The owner answered four questions in a choice dialog. The answers are recorded as R-012 to R-016 in `references/corpus.md`; a later answer the same day is R-017.
 
 - Samples: he wrote the six old service pages alone (R-012). S-001 to S-006 are unedited originals. Five count in the service-page mode; S-005 is held back. Reading each page as its own original is the coordinator's reading and he can reverse it.
 - Proposals P-01 to P-05 accepted (R-013). Four modes added to `references/modes.md`: service page, one-liner, product and UX critique, strategic and technical writing. The mode list now has sixteen keys. S-001 to S-006 moved from card to service page.
@@ -10,6 +10,7 @@ The owner answered four questions in a choice dialog. The answers are recorded a
 - Words (R-015): sixteen filler words confirmed in `references/words.md`. The check now flags each as an error in the clarity group. "Innovative" and "sophisticated" stay candidates.
 - Boundary (R-016): Voice is to be a capability of its own inside Identity Prism; this folder stays the master copy of the approved rules for now.
 - Overall persona figure: `scripts/persona.mjs` no longer reads or shows the persona system's one overall confidence figure or its changes, on the approved boundary (R-016) and the owner's word of 2026-12-07. The sentence in `references/persona.md`, the "Persona confidence" column in the growth table and the change value are gone; the rebuilds table lists dates only. A new `render` command rewrites `references/persona.md` from the last recorded ingestion without reading a snapshot. The row already in `stats/ingestions.jsonl` is unchanged and still holds the old figure; it is dropped as the row is read.
+- Persona voice words (R-017): he accepted five of the persona system's six voice words as true of how he writes (direct, architectural, philosophical, concise, modular). "Declarative" is not accepted, "engaging" is his open question, and he said the list can be more. This adds no voice rule and changes no label; the words are for the persona system's own drafts.
 
 What a caller will notice: a draft holding one of the sixteen words now gets an error where it used to get a question, so `scripts/check.mjs` exits 1 on it. The regression baseline was saved again for that reason: "robust" in the off-voice test draft moved from a question to an error. The service-page mode reports "medium at most"; every other mode still reports low.
 
