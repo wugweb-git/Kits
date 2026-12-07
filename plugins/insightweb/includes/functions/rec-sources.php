@@ -454,8 +454,8 @@ function insightweb_rec_shape_crawler_access( array $checks, array $impr, bool $
 function insightweb_rec_feed_crawler_access( bool $gsc_known ): array {
 	$checks = array();
 	foreach ( array(
-		'server'  => function_exists( 'insightweb_si_crawl_last' ) ? insightweb_si_crawl_last( INSIGHTWEB_SI_CRAWL_IN_OPT ) : array(),
-		'outside' => function_exists( 'insightweb_si_crawl_last' ) ? insightweb_si_crawl_last( INSIGHTWEB_SI_CRAWL_OUT_OPT ) : array(),
+		'server'  => function_exists( 'insightweb_si_crawl_last' ) ? insightweb_si_crawl_last( 'insightweb_crawl_inside' ) : array(),
+		'outside' => function_exists( 'insightweb_si_crawl_last' ) ? insightweb_si_crawl_last( 'insightweb_crawl_outside' ) : array(),
 	) as $runner => $run ) {
 		foreach ( (array) ( $run['checks'] ?? array() ) as $c ) {
 			$c['runner']   = $runner;
