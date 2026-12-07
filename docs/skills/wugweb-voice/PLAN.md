@@ -1,3 +1,5 @@
+> STATUS, 2026-12-07, written by the coordinator from main. This block replaces every status line below. Version 0.3.1, locked. Seven samples on file, none counted; six confirmed rules; fifteen candidates (fourteen open); 0 of 12 modes calibrated. The skill's Notion page is now its documentation and links to the Kits repository; this file is the plan and the full build record. What changed since 2026-11-19 is in the closing section, "Changes since 2026-11-19".
+
 > STATUS, 2026-11-17, written by the coordinator session from main. This block replaces any older status, version or "not built" line further down. The skill sessions build the skill; the coordinator keeps this plan and the Notion page.
 >
 > - Built. Version 0.3.0 on main (locked by the owner; he confirmed it stays 0.3.0), 32 files (counted 2026-11-19), last skill commit 3a895a71. Version 0.2.1 (portability package) came before it.
@@ -598,3 +600,166 @@ Fixed 2026-11-19 by the voice session, under the locked 0.3.0: skill items 1 to 
 - The dash scan in `test.mjs` covers `.md`, `.mjs` and `.json` only.
 - Eval 14 (export parity) is marked as waiting on samples although the evals it reruns can run.
 - The open items (the 23 banned words, candidates C-07 to C-10, the profile mode) are not in the skill; `words.md` carries 11 of the 23 as candidates.
+
+## Changes since 2026-11-19 (written 2026-12-07)
+
+Written by the coordinator from the skill folder and the commit history. Where this file and the folder differ, the folder is right.
+
+### What was added, in order
+
+**1. Review fixes, 2026-11-19 (commit 8d6bd058), under 0.3.0**
+
+- The check script exits 1 whenever the result is a fail, including an untraced number or quote with no other flag.
+- The test script is read-only: it compares the built files in memory with the files on disk.
+- The evals file states the version, and eval 9 uses the observed bar from the skill file (three unedited samples in the mode).
+- The 2023 Wugweb profile page is recorded as an approved voice source.
+- wugweb-engineer is named as the seventh skill, with no link.
+
+**2. Packaging for every agent, 2026-11-19 (commit 6680c8df)**
+
+- `LICENSE` (MIT), and `license: MIT` in the skill file's frontmatter.
+- `LESSONS.md`: what the skill learns from use, with the entry format and rules. A lesson is finished only when it has changed a rule, a check or an example.
+- A link at `.agents/skills/wugweb-voice` so Codex, Cursor, Copilot and other agents load the same folder.
+- An entry in the plugin marketplace file, `.claude-plugin/marketplace.json`.
+
+**3. The digital-twin plan document, 2026-11-19 (commit 3f94735c)**
+
+The owner supplied a seven-page plan, "Wugweb Digital-Twin Skill: wugweb-work", with the instruction "add this in wugweb-voice skill". It was written by an AI model, so it is a source of candidates and never a sample.
+
+- New `references/digital-twin-source.md`: what the document is, what was taken, where it disagrees with settled rulings, and what in it is not voice.
+- Nine candidates added to `references/voice.md`:
+
+| ID | Candidate |
+| --- | --- |
+| C-07 | Five attributes: grounded, plainspoken, curious, minimalist, warm |
+| C-08 | Register: clear and factual, slightly playful; never hyperbolic or generic |
+| C-09 | "Grounded" as a testable rule: claim only what can be shown; cite a source for a number |
+| C-10 | One constant voice with tone that shifts by context, held as a tone map per form |
+| C-11 | Constant qualities: evidence-based, systems-minded, collaborative |
+| C-12 | Plain English, written to one person as "you", answers in clear sections |
+| C-13 | Avoid jargon that is not explained |
+| C-14 | Method: on-brand and off-brand example sentences per attribute, worked through with the owner |
+| C-15 | Speak in the owner's voice only on request, with a default studio persona otherwise. Conflicts with the one-voice ruling of 2026-11-16. Held, not applied |
+
+- Two words added to the candidate word list: "state-of-the-art" and "game-changing".
+
+**4. Release 0.3.1, 2026-11-19 (commit e76c3703)**
+
+- `scripts/validate.mjs`: a structure check of the package, 38 checks, all passing.
+- Version raised in the skill file, the metadata file, the README and the evals file; a changelog entry for 0.3.1.
+- Packaged files committed under `dist-skills/`: a full zip and a Claude app file, with checksums.
+- Tag `wugweb-voice-0.3.1` on GitHub.
+
+**5. Evals run and graded, 2026-11-19, committed 2026-11-25 (commit 69acac89)**
+
+Answers were written by one set of model runs and graded by another. Dry run: no live source, no web, no writes.
+
+| Result | Count |
+| --- | --- |
+| Cases run | 9 (ids 1 to 9) |
+| Cases not run | 5 (ids 10 to 14), waiting on writing samples |
+| Expectations met | 28 of 30 |
+| Failed | 0 |
+| Could not be graded | 2, both in case 9 (sample intake): the test prompt holds a placeholder where the email should be |
+| Invented content | none found |
+
+Answers are in `evals/runs/2026-11-19/`, grades in `evals/RESULTS.md` and `evals/results-2026-11-19.json`. The test script no longer scans saved eval answers, since they quote drafts and are not skill content.
+
+**6. Samples and rulings from another session, 2026-12-02 (committed 2026-12-07, commit 8e8666d2)**
+
+- Seven samples, S-001 to S-007: the old service page copy for Strategy, Brand, Experience, Engineering, Growth and Operations, and one more. Six are in the card mode and one in the formal mode.
+- Three rulings, R-007 to R-009: service names kept as proper nouns in copy; support for two existing rules, with the cut words staying candidates; and a handoff note.
+- Eight lines added to the word lists.
+
+**7. The persona bridge and stats, 2026-12-07 (commit 8e8666d2)**
+
+The owner said yes on 2026-12-07 to committing his voice words and writing measures to the public repository.
+
+The owner's persona system, Identity Prism, takes in his writing, re-derives his persona on a schedule and shows it to him. The voice skill now reads from it.
+
+- New `scripts/persona.mjs`. `import <snapshot.json>` reads one snapshot from outside the repo. `stats` recomputes the numbers from the skill's own files.
+- Taken, as candidates only: voice words, writing measures, and the writing traits.
+- Never taken: how he decides, any summary of him as a person, any of his raw text.
+- New generated `references/persona.md`, and `stats/README.md` with `stats/current.json` and `stats/ingestions.jsonl`.
+
+First ingestion, 2026-12-07:
+
+| Taken | Value |
+| --- | --- |
+| Voice words | direct, architectural, philosophical, concise, modular, declarative |
+| Sentences analysed | 96, at 7.2 words a sentence |
+| Uses bullets | yes |
+| Directness / formality / passive likelihood / urgency | 66% / 0% / 0% / 7% |
+| Traits: directness, verbosity, abstraction, urgency | 62%, 28%, 70%, 52%; each 52% sure, on 5 examples |
+| Persona output the owner accepted | 83% of 24 responses |
+| Persona system's overall confidence | 98% |
+
+No rule was added by the ingestion.
+
+**8. The shared confidence standard, 2026-12-07 (commit 8e8666d2)**
+
+The owner said yes on 2026-12-07 to aligning this skill and Identity Prism on one standard.
+
+- New `references/confidence-standard.md`: confidence is stated per kind of piece, tied to the count of his own unedited examples, at three levels (low under three, medium at three or more with steady features, high only after the blind test).
+- A trait takes its level from the number of examples behind it. Where the two systems disagree on a count, the lower count stands.
+
+**9. Ruling R-010, 2026-12-07**
+
+"wugweb and Vedanshu are same. same voice and tone." One voice, restated. Candidate C-15 (a separate studio persona) is rejected and kept as a record.
+
+**10. Status lines corrected, 2026-12-07 (commit 151c3d70)**
+
+- `SKILL.md`, `README.md` and `references/corpus.md` said no samples had been supplied. They now say seven are on file and none is counted.
+- `SKILL.md` lists the confidence standard, the persona snapshot, the digital-twin source and the stats folder in its files table.
+- Packages rebuilt from that commit (commit eed6da6a).
+
+**11. The Identity Prism side of the bridge, 2026-12-07**
+
+Built on the branch `feat/voice-skill-bridge` of the `memory` repository and pushed. Not merged, not live.
+
+- The shared confidence standard in Identity Prism's own code.
+- An admin-only export: voice words, writing measures, traits, per-mode counts and levels, feedback totals, the last 50 persona rebuilds. No raw text.
+- A mapping from its output platforms to this skill's modes.
+- The six confirmed rules added to its writing prompts, with a switch to turn them off.
+- The twelve modes, the word lists, and the mechanical part of the check.
+- Checked 2026-12-07: type check clean, lint clean, 657 of 657 tests pass. No migration, no new dependency.
+- Finding: Identity Prism holds no per-piece record of the owner's own writing, so it reports zero counted examples for every mode.
+
+**12. The Kits repository, 2026-12-07**
+
+The owner, 2026-12-07: "current repo is interim, the kits repo is ultimate for all skills, plugins and themes."
+
+- All seven skills, `docs/skills/`, the packages and a marketplace file are copied into `wugweb-git/Kits` on `main`: skills at `skills/wugweb/<name>/`, packages at `skills/packages/`.
+- New command `node scripts/skills.mjs mirror <path to Kits>` (commit 6adaf9bd). It copies the last committed state one way and commits nothing.
+- The skills are still edited in this repository. Moving the editing copy to Kits is not decided.
+
+**13. The Notion page, 2026-12-07**
+
+On the owner's word ("notion page to be more like a sharable documentation"), the skill's Notion page was rewritten as documentation: what the skill is, the rules, the voice check and how it computes, confidence, the references, schemas, evals, stats, how it learns, how to, Identity Prism, the other skills, decisions, open items and where the skill lives. Its links point to the Kits repository. Sections 1 to 16 of this plan and the full read of 2026-11-19 are no longer on that page in full; they are kept here, and the page carries a summary of the plan and the build record. The old page text is in Notion's version history.
+
+### Where it stands, 2026-12-07
+
+| What | Now |
+| --- | --- |
+| Version | 0.3.1, locked |
+| Samples on file / counted | 7 (about 8,900 words) / 0 |
+| Owner rulings | 10 (R-001 to R-010) |
+| Confirmed / observed rules | 6 / 0 |
+| Candidates | 15 listed; 14 open, C-15 rejected |
+| Banned words, confirmed / candidate | 0 / 13 |
+| Modes calibrated | 0 of 12 |
+| Eval expectations met | 28 of 30, 0 failed, 2 not gradable, 5 cases not run |
+| Lessons recorded | 0 |
+
+### Open with the owner, 2026-12-07
+
+1. Mark each of the seven samples: unedited, edited by others, or AI-assisted. None counts until then.
+2. Yes or no to each of the fourteen open candidates.
+3. Which of the thirteen candidate words are filler.
+4. The four candidates from the 2023 profile (first person plural; short fragments for emphasis; bold label, colon, one sentence; warm, plain-spoken phrases). Section 15 lists them as C-07 to C-10, but those ids were later given to the digital-twin candidates. They are not in the skill and need his word, under new ids.
+5. The blind test settings: the share held back, the number of items, the pass mark.
+6. The Identity Prism branch: review, then merge or not.
+7. Whether skills are now edited in the Kits repository.
+8. The Claude app copy is behind: it holds the 0.3.1 package of 2026-11-19. The current file is `dist-skills/wugweb-voice.skill`.
+
+Settled since the last write of this file: persona-derived voice data may be committed to the public repository (yes, 2026-12-07); one voice, not two (R-010).

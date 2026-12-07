@@ -26,6 +26,7 @@ The versions above are checked by `node scripts/skills.mjs check`; if this table
 | Which model to use | `docs/skills/AI-MODELS.md` | |
 | How secrets are handled | `docs/skills/SECRETS.md` | No skill holds or prints a secret |
 | Packaged files | `dist-skills/` | One zip and one Claude app file per skill, built from git and committed, with an index of versions and checksums |
+| The copy in the Kits repository | `wugweb-git/Kits`: `skills/wugweb/<name>/`, `docs/skills/`, `skills/packages/` | The final home for all skills, plugins and themes (owner, 2026-12-07). Written by the `mirror` command; skills are still edited here until the owner moves the editing copy |
 
 The web engineering session's status note, which used to sit in a folder of its own with no matching skill, is now `docs/skills/wugweb-engineer/WEB-ENGINEERING-SESSION.md`, beside the plan of the skill that does that work.
 
@@ -104,6 +105,7 @@ node scripts/skills.mjs link       make or repair the .agents/skills links
 node scripts/skills.mjs manifest   rewrite the marketplace file from each skill's metadata
 node scripts/skills.mjs package    zip each skill from the last commit into dist-skills/ and write its index; commit the result
 node scripts/skills.mjs all        all of the above, in order
+node scripts/skills.mjs mirror <path to Kits>   copy the last committed skills, docs and packages into the Kits repository, laid out for it; commits nothing
 ```
 
 Each skill also has its own `node .claude/skills/<name>/scripts/build.mjs`, `test.mjs` and, where present, `validate.mjs`.
@@ -134,3 +136,4 @@ Several sessions work on this repository at once, each in its own worktree, and 
 - One skill does not change what another owns, and no content is moved between skills without the owner's word for that change.
 - A skill's own content goes straight to `main`. Tooling that spans every skill is built on a short branch, merged and deleted.
 - A release is a tag: `<name>-<version>` for one skill, `skills-<date>` for the set.
+- After a skill change lands on `main`: run `package`, commit, run `mirror` into a Kits checkout, then commit and push there. The Kits copy is behind until that is done.
