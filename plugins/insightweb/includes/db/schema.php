@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_DB_VERSION = '6'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi).
+const INSIGHTWEB_SI_DB_VERSION = '7'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi). 7: rec_history's explanation column had been named explain, a MySQL reserved word, so version 6 never created that table yet still recorded 6 (found on test.wugweb.com, 7 Dec 2026); the column is renamed and dbDelta runs again.
 const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
 // insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/db/keyword-table.php.
@@ -240,7 +240,7 @@ function insightweb_si_install(): void {
 		reason varchar(32) NOT NULL DEFAULT '',
 		before_json longtext NULL,
 		after_json longtext NULL,
-		explain longtext NULL,
+		explanation longtext NULL,
 		note text NULL,
 		PRIMARY KEY  (id),
 		KEY issue_at (issue_id,at),
@@ -259,6 +259,16 @@ function insightweb_si_install(): void {
 		KEY other (kind,other_id)
 		) {$c};"
 	);
+	// dbDelta does not report a statement MySQL refused, so the version is recorded only when every table is there. Until
+	// then the old version stays and the next admin request (or the daily job) tries again; one line goes to the PHP log an hour.
+	$missing = insightweb_si_missing_tables( insightweb_si_table_names(), true );
+	if ( $missing ) {
+		if ( ! get_transient( 'insightweb_si_install_failed' ) ) {
+			set_transient( 'insightweb_si_install_failed', 1, HOUR_IN_SECONDS );
+			error_log( 'InsightWeb: tables not created: ' . implode( ', ', $missing ) . '. Schema left at version ' . (string) get_option( INSIGHTWEB_SI_DB_OPTION, 'none' ) . ', tried again on the next admin request. MySQL said: ' . (string) $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line an hour while the tables are missing.
+		}
+		return;
+	}
 	update_option( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_SI_DB_VERSION, true ); // Autoloaded: checked on every admin request.
 	add_option( 'insightweb_installed', time(), '', false );
 	/**
@@ -269,7 +279,46 @@ function insightweb_si_install(): void {
 }
 add_action( 'admin_init', 'insightweb_si_install', 1 ); // Also called by the cron and WP-CLI; there are no REST routes yet.
 
-/** Whether the tables exist (the install may not have run yet, e.g. on a fresh install before any admin visit). */
+/** The short names of the tables insightweb_si_install() creates (the keyword tables are keyword-table.php's). */
+function insightweb_si_table_names(): array {
+	return array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links' );
+}
+
+/**
+ * Which of these tables the database does not have. One SHOW TABLES per request, kept for the request; $fresh reads again
+ * (the installer, after dbDelta).
+ *
+ * @param string[] $names Short names (insightweb_si_table()).
+ * @param bool     $fresh Read the list again.
+ * @return string[] The short names missing.
+ */
+function insightweb_si_missing_tables( array $names, bool $fresh = false ): array {
+	static $have = null;
+	global $wpdb;
+	if ( $fresh || null === $have ) {
+		$have = (array) $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( insightweb_si_table( '' ) ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	$want = array();
+	foreach ( $names as $n ) {
+		$want[ $n ] = insightweb_si_table( $n );
+	}
+	return insightweb_si_missing_from( $want, $have );
+}
+
+/**
+ * Pure part of insightweb_si_missing_tables(): the short names whose full name is not in the list (case ignored, as
+ * MySQL on macOS and Windows stores names in lower case).
+ *
+ * @param array<string,string> $want Short name => full name.
+ * @param string[]             $have Full names that exist.
+ * @return string[]
+ */
+function insightweb_si_missing_from( array $want, array $have ): array {
+	$have = array_map( 'strtolower', array_map( 'strval', $have ) );
+	return array_keys( array_filter( $want, fn( $full ) => ! in_array( strtolower( (string) $full ), $have, true ) ) );
+}
+
+/** Whether the tables exist (the install may not have run yet, e.g. on a fresh install before any admin visit). From version 7 the version is recorded only once every table exists. */
 function insightweb_si_ready(): bool {
 	return get_option( INSIGHTWEB_SI_DB_OPTION ) === INSIGHTWEB_SI_DB_VERSION;
 }
@@ -283,7 +332,7 @@ function insightweb_si_ready(): bool {
  */
 function insightweb_si_drop_all(): void {
 	global $wpdb;
-	foreach ( array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_links', 'rec_history', 'rec_observations', 'rec_attempts', 'rec_issues' ) as $t ) {
+	foreach ( array_reverse( insightweb_si_table_names() ) as $t ) {
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', insightweb_si_table( $t ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table names.
 	}
 	if ( function_exists( 'insightweb_si_vis_off' ) ) {
@@ -303,7 +352,7 @@ function insightweb_si_drop_all(): void {
 	if ( insightweb_kw_ready() ) {
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE kw_id NOT IN (SELECT id FROM %i)', $m, $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
-	foreach ( array( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_REC_STORE_OPTION, 'insightweb_runs','insightweb_seeded', 'insightweb_backfill', 'insightweb_installed', 'insightweb_psi_queue', 'insightweb_clarity_calls', 'insightweb_crawl_inside', 'insightweb_crawl_outside', 'insightweb_crawl_mailed', 'insightweb_clarity_retried', 'insightweb_bing_cursor', 'insightweb_checklist', 'insightweb_live_token', 'insightweb_live_seed_run', 'insightweb_gdelt_on', 'insightweb_rising_since', 'insightweb_ref_icons', 'insightweb_inspect_queue', 'insightweb_link_dr', 'insightweb_links_gsc_pages', 'insightweb_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
+	foreach ( array( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_REC_STORE_OPTION, INSIGHTWEB_REC_FILL_OPTION, 'insightweb_runs','insightweb_seeded', 'insightweb_backfill', 'insightweb_installed', 'insightweb_psi_queue', 'insightweb_clarity_calls', 'insightweb_crawl_inside', 'insightweb_crawl_outside', 'insightweb_crawl_mailed', 'insightweb_clarity_retried', 'insightweb_bing_cursor', 'insightweb_checklist', 'insightweb_live_token', 'insightweb_live_seed_run', 'insightweb_gdelt_on', 'insightweb_rising_since', 'insightweb_ref_icons', 'insightweb_inspect_queue', 'insightweb_link_dr', 'insightweb_links_gsc_pages', 'insightweb_links_imports', 'insightweb_report_on', 'insightweb_report_freq', 'insightweb_report_brand', 'insightweb_report_sent' ) as $opt ) {
 		delete_option( $opt );
 	}
 	foreach ( array( 'insightweb_redirects', 'insightweb_redirects_rx', 'insightweb_rm_scores' ) as $tr ) {

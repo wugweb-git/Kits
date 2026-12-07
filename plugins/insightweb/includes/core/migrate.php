@@ -356,16 +356,23 @@ add_action(
  * Copy the earlier recommendation log (option insightweb_rec_log, Recommendations of 1 Dec 2026) into the recommendation
  * records: one issue per entry, with its history (the marked-done round, the check, rejection, the state changes). An
  * entry the records already hold is skipped, so a second run copies nothing. The option is left as it is. Sets the
- * marker (INSIGHTWEB_REC_STORE_OPTION) only when the tables exist; the records are then read in its place.
+ * marker (INSIGHTWEB_REC_STORE_OPTION) only when all five tables exist; the records are then read in its place.
  *
- * @return array{copied:int,skipped:string} What it did.
+ * Recovery (schema 7, 7 Dec 2026): schema 6 never created the history table on MySQL (a column was named explain), yet
+ * the copy ran and its issues have no history. An issue that is held, has no history row, and whose entry has a history
+ * gets that history copied once. INSIGHTWEB_REC_FILL_OPTION is set after that pass, and the pass adds nothing to an issue
+ * that already has history, so running this again never duplicates a row. Nothing is deleted.
+ *
+ * @return array{copied:int,filled:int,skipped:string} What it did.
  */
 function insightweb_migrate_rec_log(): array {
 	$report = array(
 		'copied'  => 0,
+		'filled'  => 0,
 		'skipped' => '',
 	);
-	if ( get_option( INSIGHTWEB_REC_STORE_OPTION ) ) {
+	$copied_before = (bool) get_option( INSIGHTWEB_REC_STORE_OPTION );
+	if ( $copied_before && get_option( INSIGHTWEB_REC_FILL_OPTION ) ) {
 		$report['skipped'] = 'done';
 		return $report;
 	}
@@ -376,24 +383,42 @@ function insightweb_migrate_rec_log(): array {
 	if ( function_exists( 'insightweb_si_install' ) ) {
 		insightweb_si_install(); // the recommendation tables are part of it (dbDelta, once per version).
 	}
-	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
+	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() || ! insightweb_rec_tables_ready() ) {
 		$report['skipped'] = 'tables not there yet';
 		return $report;
 	}
 	$log = get_option( INSIGHTWEB_REC_LOG, array() );
 	foreach ( is_array( $log ) ? $log : array() as $id => $entry ) {
-		if ( ! is_array( $entry ) || ! is_string( $id ) || 1 !== preg_match( '/^[a-f0-9]{12}$/', $id ) || insightweb_rec_issue_exists( $id ) ) {
+		if ( ! is_array( $entry ) || ! is_string( $id ) || 1 !== preg_match( '/^[a-f0-9]{12}$/', $id ) ) {
 			continue;
 		}
-		insightweb_rec_write_migrated( insightweb_rec_from_legacy( $id, $entry ) );
-		++$report['copied'];
+		$m = insightweb_rec_from_legacy( $id, $entry );
+		if ( ! insightweb_rec_issue_exists( $id ) ) {
+			insightweb_rec_write_migrated( $m );
+			++$report['copied'];
+			continue;
+		}
+		if ( insightweb_rec_needs_history_fill( (array) $m['history'], insightweb_rec_history_count( $id ) ) ) {
+			insightweb_rec_write_migrated_history( $id, (array) $m['history'] );
+			++$report['filled'];
+		}
+	}
+	if ( ! $copied_before ) {
+		update_option(
+			INSIGHTWEB_REC_STORE_OPTION,
+			array(
+				'at'     => time(),
+				'copied' => $report['copied'],
+				'source' => INSIGHTWEB_REC_LOG,
+			),
+			false
+		);
 	}
 	update_option(
-		INSIGHTWEB_REC_STORE_OPTION,
+		INSIGHTWEB_REC_FILL_OPTION,
 		array(
 			'at'     => time(),
-			'copied' => $report['copied'],
-			'source' => INSIGHTWEB_REC_LOG,
+			'filled' => $report['filled'],
 		),
 		false
 	);
@@ -404,7 +429,7 @@ function insightweb_migrate_rec_log(): array {
 add_action(
 	'admin_init',
 	function () {
-		if ( ! get_option( INSIGHTWEB_REC_STORE_OPTION ) ) {
+		if ( ! get_option( INSIGHTWEB_REC_STORE_OPTION ) || ! get_option( INSIGHTWEB_REC_FILL_OPTION ) ) {
 			insightweb_migrate_rec_log();
 		}
 	},

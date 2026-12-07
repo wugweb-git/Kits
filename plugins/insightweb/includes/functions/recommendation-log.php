@@ -582,6 +582,18 @@ function insightweb_rec_from_legacy( string $id, array $e ): array {
 }
 
 /**
+ * Whether an issue the records hold gets its history copied from the earlier log: only when the entry has a history and
+ * the issue has none at all. Schema 6 copied issues on MySQL without the history table (7 Dec 2026); this keeps the
+ * repair to those issues and never adds a row twice.
+ *
+ * @param array[] $legacy_history insightweb_rec_from_legacy()['history'].
+ * @param int     $stored_rows    History rows the issue has.
+ */
+function insightweb_rec_needs_history_fill( array $legacy_history, int $stored_rows ): bool {
+	return array() !== $legacy_history && 0 === $stored_rows;
+}
+
+/**
  * The earlier entry shape of an issue, for the screens: done (with its result when checked), rejected, or deferred. Open
  * and no-longer-applies issues are not in the earlier log, so null for them.
  *
@@ -700,7 +712,7 @@ function insightweb_rec_set( string $id, string $state, string $reason = '' ): b
 	return insightweb_rec_set_state( $id, $state, array( 'reason' => $reason ) );
 }
 
-/** Check every done recommendation whose waiting time is over. Runs with the daily job and when the tab opens. Returns the number checked. */
+/** Check every done recommendation whose waiting time is over. Returns the number checked. The daily job calls insightweb_rec_run_checks() itself; opening the tab no longer runs a check. */
 function insightweb_rec_check_due(): int {
 	if ( ! insightweb_rec_ready() ) {
 		return 0; // Reads only until the records exist; the migration makes them.

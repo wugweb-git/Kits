@@ -18,10 +18,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const INSIGHTWEB_REC_STORE_OPTION = 'insightweb_rec_store'; // Set by the migration (includes/core/migrate.php): the records hold the log.
+const INSIGHTWEB_REC_FILL_OPTION  = 'insightweb_rec_history_fill'; // Set by the migration once every copied issue has its history (schema 7).
 
-/** Whether the records are installed and the earlier log has been copied. Cheap: two option reads. */
+/** The five recommendation tables, as short names for insightweb_si_table(). */
+const INSIGHTWEB_REC_TABLES = array( 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links' );
+
+/** Whether the records are installed and the earlier log has been copied. Two option reads and one SHOW TABLES a request. */
 function insightweb_rec_ready(): bool {
-	return insightweb_si_ready() && (bool) get_option( INSIGHTWEB_REC_STORE_OPTION );
+	return insightweb_si_ready() && (bool) get_option( INSIGHTWEB_REC_STORE_OPTION ) && insightweb_rec_tables_ready();
+}
+
+/** Whether all five recommendation tables exist (schema 6 recorded its version without rec_history on MySQL). */
+function insightweb_rec_tables_ready(): bool {
+	return function_exists( 'insightweb_si_missing_tables' ) && array() === insightweb_si_missing_tables( INSIGHTWEB_REC_TABLES );
 }
 
 /**
@@ -29,13 +38,13 @@ function insightweb_rec_ready(): bool {
  * are ready. Never called from a screen's read path.
  */
 function insightweb_rec_ensure(): bool {
-	if ( insightweb_rec_ready() ) {
+	if ( insightweb_rec_ready() && get_option( INSIGHTWEB_REC_FILL_OPTION ) ) {
 		return true;
 	}
 	if ( ! insightweb_si_ready() && function_exists( 'insightweb_si_install' ) ) {
 		insightweb_si_install();
 	}
-	if ( ! get_option( INSIGHTWEB_REC_STORE_OPTION ) && function_exists( 'insightweb_migrate_rec_log' ) ) {
+	if ( ( ! get_option( INSIGHTWEB_REC_STORE_OPTION ) || ! get_option( INSIGHTWEB_REC_FILL_OPTION ) ) && function_exists( 'insightweb_migrate_rec_log' ) ) {
 		insightweb_migrate_rec_log();
 	}
 	return insightweb_rec_ready();
@@ -54,6 +63,12 @@ function insightweb_rec_issue( string $id ): ?array {
 	}
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %s', insightweb_rec_table( 'issues' ), $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	return $row ? insightweb_rec_decode_row( $row ) : null;
+}
+
+/** How many history rows an issue has. */
+function insightweb_rec_history_count( string $id ): int {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE issue_id = %s', insightweb_rec_table( 'history' ), $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /** Whether an issue is stored. */
@@ -105,7 +120,8 @@ function insightweb_rec_edges( string $kind ): array {
  * Append one row to the history. The table has no updates and no deletes: the caller only adds.
  *
  * @param array $h Keys: issue_id, kind, and any of at (unix), from_value, to_value, round_no, round_ref, run_id, result,
- *                 what_changed, reason, before, after, explain (arrays are stored as JSON), note.
+ *                 what_changed, reason, before, after, explain (arrays are stored as JSON; explain goes in the explanation
+ *                 column, as EXPLAIN is a MySQL reserved word), note.
  * @return int The new row's id.
  */
 function insightweb_rec_history_add( array $h ): int {
@@ -125,7 +141,7 @@ function insightweb_rec_history_add( array $h ): int {
 		'reason'       => substr( (string) ( $h['reason'] ?? '' ), 0, 32 ),
 		'note'         => (string) ( $h['note'] ?? '' ),
 	);
-	foreach ( array( 'before' => 'before_json', 'after' => 'after_json', 'explain' => 'explain' ) as $key => $col ) {
+	foreach ( array( 'before' => 'before_json', 'after' => 'after_json', 'explain' => 'explanation' ) as $key => $col ) {
 		if ( isset( $h[ $key ] ) ) {
 			$row[ $col ] = wp_json_encode( $h[ $key ] );
 		}
@@ -733,8 +749,19 @@ function insightweb_rec_write_migrated( array $m ): void {
 			'updated'     => $stamp,
 		)
 	);
+	insightweb_rec_write_migrated_history( $id, (array) $m['history'] );
+}
+
+/**
+ * The history rows of one migrated issue, in order; a check points at the round before it. Also used to fill the history of
+ * issues copied while the history table was missing (schema 6 on MySQL), so only for an issue with no history yet.
+ *
+ * @param string  $id      Issue id.
+ * @param array[] $history insightweb_rec_from_legacy()['history'].
+ */
+function insightweb_rec_write_migrated_history( string $id, array $history ): void {
 	$round_id = 0;
-	foreach ( $m['history'] as $h ) {
+	foreach ( $history as $h ) {
 		$h['issue_id'] = $id;
 		if ( 'check' === ( $h['kind'] ?? '' ) ) {
 			$h['round_ref'] = $round_id;

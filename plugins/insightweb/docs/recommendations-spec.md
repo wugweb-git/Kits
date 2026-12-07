@@ -31,7 +31,7 @@ accepted engine item, JSON, every key kept), `not_evaluated` (flag), `last_run`,
 
 `rec_history`: `id`, `issue_id`, `kind` (state, decision, round, check, membership, link, flag), `at`, `from_value`,
 `to_value`, `round_no`, `round_ref` (the round a check belongs to), `run_id`, `result` (helped, same, worse),
-`what_changed`, `reason`, `before_json`, `after_json`, `explain` (the explanation record), `note`.
+`what_changed`, `reason`, `before_json`, `after_json`, `explanation` (the explanation record; not `explain`, a MySQL reserved word that stopped schema 6 creating the table), `note`.
 
 `rec_links`: `id`, `kind` (depends or bundle), `issue_id` (the dependant, or a bundle member), `other_id` (the
 prerequisite issue, or the bundle id), `created`. Unique on kind, issue and other.
@@ -152,6 +152,9 @@ as JSON), `link`, `flag`. Nothing in history is updated or deleted.
 - Entries whose issue already exists are skipped, so a second run copies nothing. The option is never written or deleted.
 - Marker option `insightweb_rec_store` is set once the copy has run; from then on the screens read the records.
 - Before the marker, reads use the old option, and writes run the migration first.
+- The copy and the marker need all five tables. Schema 6 recorded its version without the history table on MySQL, so
+  issues copied then have no history; from schema 7 the migration copies the history of such an issue once (only when it
+  has no history row) and then sets `insightweb_rec_history_fill`. Nothing is deleted.
 
 ## Screens and reads
 

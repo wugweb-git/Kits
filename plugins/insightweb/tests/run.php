@@ -1071,5 +1071,6 @@ require __DIR__ . '/observations-test.php'; // the observations pass: Rising, Co
 require __DIR__ . '/rec-engine-test.php'; // the recommendation engine: worked example, missing data, places and order, freshness, ease, Opportunity Intelligence attach
 require __DIR__ . '/rec-daily-test.php'; // the daily job's pure parts: Opportunity Intelligence keys, needed sources, freshness, attempt status
 require __DIR__ . '/rec-view-test.php'; // the recommendation screens: places, one page one place, words, links, the item as drawn, reads only
+require __DIR__ . '/schema-reserved-test.php'; // the table definitions: no reserved word, the version recorded only when every table exists, the history repair
 
 exit( $GLOBALS['iw_fail'] );
