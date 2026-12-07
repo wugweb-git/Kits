@@ -77,6 +77,14 @@ function re_at( array $items, string $type, string $target ): int {
 require __DIR__ . '/../includes/functions/score.php';
 require __DIR__ . '/../includes/functions/compute.php';
 require __DIR__ . '/../includes/functions/recommendations.php';
+if ( ! function_exists( 'insightweb_si_clarity_flagged' ) ) {
+	/** Test stand-in for clarity.php (not loaded here). */
+	function insightweb_si_clarity_flagged( array $m ): bool {
+		unset( $m );
+		return false;
+	}
+}
+require __DIR__ . '/../includes/functions/rec-patterns.php'; // Opportunity Intelligence, attached by the live list.
 
 $ok_states = array(); // every source ok (the default).
 
@@ -379,6 +387,79 @@ $raw_states = insightweb_rec_build( array(), array(), array(
 chk( array() === re_of( $raw_states, 'gap' ), 'source states as the feed gives them: bing_kw off stops the gap rule' );
 $norm = insightweb_rec_norm_states( array( 'gsc' => array( 'state' => 'failed', 'fresh' => false ), 'inspect' => 'no_data', 'crawl_inside' => 'ok', 'redirects' => 'not_connected', 'mystery' => 'ok' ) );
 chk( 'failed' === $norm['search_console'] && 'not_yet' === $norm['url_inspection'] && 'ok' === $norm['crawler_access'] && 'not_connected' === $norm['redirects'], 'state names: no_data is not yet; failed stays failed; unknown source keys are ignored' );
+
+/* ---------- 12. Freshness and ease ---------- */
+$fr = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => false ) ) ) );
+chk( isset( $fr[0]['freshness']['search_console'] ) && false === $fr[0]['freshness']['search_console'], 'freshness: a late Search Console source flags every item that uses it' );
+$fr_ok = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => true ) ) ) );
+chk( true === $fr_ok[0]['freshness']['search_console'], 'freshness: a fresh source is flagged fresh' );
+chk( ! isset( $fr_ok[0]['fresh'] ), 'freshness: the map is named freshness, with no old fresh key' );
+$eo = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'ease' => array( 'striking' => 2.0 ) ) );
+chk( 2.0 === $eo[0]['ease'] && abs( $eo[0]['priority'] - 220.0 ) < 0.01, 'ease: a per-rule ease from the hook multiplies the priority (default stays 1)' );
+
+/* ---------- 13. Late sources, freshness map, ease before the sort, Opportunity Intelligence attach ---------- */
+// Late is not NA: the same data with gsc late gives the same order, the same priorities and the same na.
+$late_in  = array( 'term_curve' => array( 5 => 0.06 ), 'gaps' => array( array( 'target' => 'late gap', 'impr' => 5, 'volume28' => 2000, 'pos' => null, 'has_page' => false ) ) );
+$on_time  = insightweb_rec_build( $kw_s, array(), $late_in + array( 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => true ) ) ) );
+$is_late  = insightweb_rec_build( $kw_s, array(), $late_in + array( 'source_states' => array( 'gsc' => array( 'state' => 'ok', 'fresh' => false ) ) ) );
+chk( array_column( $on_time, 'id' ) === array_column( $is_late, 'id' ) && array_column( $on_time, 'priority' ) === array_column( $is_late, 'priority' ), 'late source: same order and same priorities as on time' );
+chk( array() === $is_late[0]['na'] && false === $is_late[0]['freshness']['search_console'], 'late source: no na added for lateness; the freshness map says not fresh' );
+chk( ! in_array( 'search_console', $is_late[0]['na'], true ), 'late source: a late ok source is never in na' );
+$no_flag = insightweb_rec_build( $kw_s, array(), $late_in );
+chk( true === $no_flag[0]['freshness']['search_console'], 'freshness: a source with no flag counts as fresh' );
+
+// Ease applies before the sort: a gap (120) ranks above the striking term (110); with the gap's ease at 0.5 it falls to 60.
+$ease_base = insightweb_rec_build( $kw_s, array(), $late_in );
+chk( 'gap' === $ease_base[0]['type'] && 'striking' === $ease_base[1]['type'], 'ease: without a filter the gap (120) ranks above the striking term (110)' );
+$ease_hi = insightweb_rec_build( $kw_s, array(), $late_in + array( 'ease' => array( 'gap' => 0.5 ) ) );
+chk( 'striking' === $ease_hi[0]['type'] && 'gap' === $ease_hi[1]['type'], 'ease: the filter changes the order, so it is applied before the sort' );
+chk( abs( $ease_hi[1]['priority'] - 60.0 ) < 0.01 && 0.5 === $ease_hi[1]['ease'], 'ease: priority = impact x confidence x ease x m_c (120 x 1 x 0.5 x 1 = 60)' );
+foreach ( array( 0, -2, 'x', null ) as $bad ) {
+	$bad_ease = insightweb_rec_build( $kw_s, array(), $late_in + array( 'ease' => array( 'gap' => $bad ) ) );
+	chk( 1.0 === (float) $bad_ease[0]['ease'] && 'gap' === $bad_ease[0]['type'], 'ease: a value that is not a positive number is ignored (' . var_export( $bad, true ) . ')' );
+}
+
+// Attach: keys only. With no provider the list is unchanged; with a provider the order, the existing keys and the count stay.
+$oi_ctx = array( 'current' => array(), 'previous' => array(), 'days' => array(), 'status' => array(), 'events' => null, 'seasonal' => null );
+$oi_list = insightweb_rec_build( $rank_in, array( '/q' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ) ), array( 'limit' => 99 ) );
+chk( insightweb_rec_attach_oi( $oi_list, null ) === $oi_list, 'attach: no provider, the list is returned unchanged' );
+$calls    = 0;
+$with_oi  = insightweb_rec_attach_oi( $oi_list, function () use ( &$calls, $oi_ctx ) {
+	++$calls;
+	return $oi_ctx;
+} );
+chk( array_column( $oi_list, 'id' ) === array_column( $with_oi, 'id' ), 'attach: the list order is identical with and without the attach' );
+chk( array_column( $oi_list, 'place' ) === array_column( $with_oi, 'place' ) && array_column( $oi_list, 'priority' ) === array_column( $with_oi, 'priority' ), 'attach: places and priorities unchanged' );
+$keep_ok = true;
+foreach ( $oi_list as $i => $it ) {
+	foreach ( $it as $k => $v ) {
+		$keep_ok = $keep_ok && array_key_exists( $k, $with_oi[ $i ] ) && $with_oi[ $i ][ $k ] === $v;
+	}
+}
+chk( $keep_ok, 'attach: every existing key keeps its value' );
+chk( isset( $with_oi[0]['decision'] ), 'attach: the Opportunity Intelligence decision is added' );
+$scopes = array();
+foreach ( $oi_list as $it ) {
+	$scopes[ $it['type'] . '|' . $it['target'] ] = true;
+}
+chk( $calls === count( $scopes ), 'attach: the context is read once per scope, not once per item' );
+$pre = $oi_list;
+$pre[0]['pattern'] = 'kept by the item';
+$pre_att = insightweb_rec_attach_oi( $pre, fn() => $oi_ctx );
+chk( 'kept by the item' === $pre_att[0]['pattern'], 'attach: a key the item already has is not replaced' );
+
+// Prompt: the facts first, then the Opportunity Intelligence text; an item without it gets the same prompt as before.
+$plain_item = array( 'title' => 'T', 'facts' => 'F' );
+$plain_prompt = insightweb_rec_prompt( $plain_item );
+chk( false === strpos( $plain_prompt, 'Rule decision' ) && substr( $plain_prompt, -strlen( "Finding: T\nF" ) ) === "Finding: T\nF", 'prompt: an item with no Opportunity Intelligence gets the prompt as before' );
+$oi_item = insightweb_rec_oi_attach( array( 'title' => 'T', 'facts' => 'F', 'type' => 'low-ctr', 'target' => '/x' ), $oi_ctx );
+$oi_prompt = insightweb_rec_prompt( $oi_item );
+$after_facts = strpos( $oi_prompt, "Finding: T\nF\nRule decision" );
+chk( false !== $after_facts && substr( $oi_prompt, -strlen( insightweb_rec_oi_prompt_text( $oi_item ) ) ) === insightweb_rec_oi_prompt_text( $oi_item ), 'prompt: the Opportunity Intelligence text comes after the facts' );
+
+// Regression: the list order is the same with and without the attach, for a mixed list.
+$mix_list = insightweb_rec_build( $rank_in, array( '/q' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0, 'canonical' => '/q' ), '/q/' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0 ) ), array( 'limit' => 99, 'gaps' => array( array( 'target' => 'g', 'impr' => 5, 'volume28' => 900, 'pos' => null, 'has_page' => false ) ) ) );
+chk( array_column( $mix_list, 'id' ) === array_column( insightweb_rec_attach_oi( $mix_list, fn() => $oi_ctx ), 'id' ), 'regression: the mixed list has the same order with and without the attach' );
 
 /* ---------- Empty data ---------- */
 chk( array() === insightweb_rec_build( array(), array() ), 'empty data: an empty list' );

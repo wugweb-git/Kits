@@ -38,7 +38,12 @@
  *
  * Duplicate pages read redirect_to and canonical from the page figures too, so a caller can pass them there.
  *
- * Opportunity Intelligence adds evidence to these items; it is not a second ranking. Its patterns are not built here.
+ * Freshness: each item has a freshness map (source => bool). Late is not NA: a late source stays in use, and only the
+ * missing-data states put a source in na. The ease filter (hook insightweb_rec_ease, keyed by rule id, default 1) is applied
+ * before the sorts, so it changes Priority and the order.
+ *
+ * Opportunity Intelligence adds evidence to these items; it is not a second ranking. Its patterns are not built here. The
+ * live list attaches it after the sort (insightweb_rec_attach_oi), and the Explain prompt carries its text.
  *
  * An "Explain with AI" button under each item uses insightweb_ai_generate_text() and only exists while an AI connection
  * is set up. It sends only that item's own text and figures, built here on the server, and only when pressed.
@@ -380,6 +385,7 @@ function insightweb_rec_item( array $f ): array {
 			'scope'        => null,
 			'confirmed'    => null,
 			'group_size'   => null,
+			'freshness'    => array(),
 		),
 		$f
 	);
@@ -519,6 +525,88 @@ function insightweb_rec_sev_rank( ?string $s ): int {
 		'medium' => 1,
 		'low'    => 2,
 	)[ (string) $s ] ?? 3;
+}
+
+/**
+ * Freshness of each source as the sources feed reports it: true when fresh. A source with no fresh flag is not in the map,
+ * and an item treats it as fresh. Late with rows stays ok but is not fresh (Site Health's test).
+ *
+ * @param array<string,mixed> $raw Source key => state (sources feed names or engine names).
+ * @return array<string,bool> Engine source => fresh.
+ */
+function insightweb_rec_fresh_map( array $raw ): array {
+	$keys = array(
+		'gsc'       => 'search_console',
+		'inspect'   => 'url_inspection',
+		'bing_crawl' => 'bing_crawl',
+		'bing_kw'   => 'volume',
+		'clarity'   => 'clarity',
+		'psi'       => 'pagespeed',
+		'rising'    => 'rising',
+		'redirects' => 'redirects',
+	);
+	$out  = array();
+	foreach ( $keys as $from => $to ) {
+		if ( is_array( $raw[ $from ] ?? null ) && array_key_exists( 'fresh', $raw[ $from ] ) ) {
+			$out[ $to ] = (bool) $raw[ $from ]['fresh'];
+		}
+	}
+	$crawl = $raw['crawl_inside'] ?? $raw['crawl_outside'] ?? null;
+	if ( is_array( $crawl ) && array_key_exists( 'fresh', $crawl ) ) {
+		$out['crawler_access'] = (bool) $crawl['fresh'];
+	}
+	return $out;
+}
+
+/**
+ * Puts the feed inputs on one item before any sort: its freshness map (source => bool, a source with no flag counts as
+ * fresh) and its ease for the rule (the ease filter, per rule id; a value that is not a positive number is ignored and the
+ * ease stays 1). Priority is recalculated for ranked items with an impact. Lateness never adds a source to na: only the
+ * missing-data states do that, set by the rules. Pure.
+ *
+ * @param array<string,mixed> $it       Item.
+ * @param array<string,bool>  $fresh    Engine source => fresh (see insightweb_rec_fresh_map()).
+ * @param array<string,mixed> $ease_map Rule id => ease.
+ * @return array<string,mixed> The item.
+ */
+function insightweb_rec_apply_feed_inputs( array $it, array $fresh, array $ease_map ): array {
+	$freshness = array();
+	foreach ( (array) $it['sources'] as $src ) {
+		$freshness[ $src ] = $fresh[ $src ] ?? true;
+	}
+	$it['freshness'] = $freshness;
+	$ease            = $ease_map[ $it['rule_id'] ] ?? null;
+	if ( is_numeric( $ease ) && (float) $ease > 0 ) {
+		$it['ease'] = (float) $ease;
+	}
+	if ( 'ranked' === $it['place'] && null !== $it['impact'] ) {
+		$it['priority'] = round( (float) $it['impact'] * (float) $it['confidence'] * (float) $it['ease'] * (float) $it['m_c'], 2 );
+	}
+	return $it;
+}
+
+/**
+ * Adds the Opportunity Intelligence keys to each item of a built list, in the same order. The context is read once per
+ * scope (type and target), and reused by every item in that scope. Attaching only adds keys that the item does not have, so
+ * the order and the existing keys are the same with or without it. With no context provider, the list is returned as it is.
+ *
+ * @param array<int,array<string,mixed>> $items       A list from insightweb_rec_build().
+ * @param callable|null                  $context_for Gives the context for one item (insightweb_rec_oi_context() in the live list).
+ * @return array<int,array<string,mixed>>
+ */
+function insightweb_rec_attach_oi( array $items, ?callable $context_for = null ): array {
+	if ( null === $context_for || ! function_exists( 'insightweb_rec_oi_attach' ) ) {
+		return $items;
+	}
+	$memo = array();
+	foreach ( $items as $i => $it ) {
+		$scope = (string) ( $it['type'] ?? '' ) . '|' . (string) ( $it['target'] ?? '' );
+		if ( ! array_key_exists( $scope, $memo ) ) {
+			$memo[ $scope ] = $context_for( $it );
+		}
+		$items[ $i ] = insightweb_rec_oi_attach( $it, $memo[ $scope ] );
+	}
+	return $items;
 }
 
 /**
@@ -1034,6 +1122,14 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			$ranked[] = $it;
 		}
 	}
+	// Freshness and ease go on before the sorts: the ease changes Priority, and Priority orders the ranked items.
+	$fresh_map = insightweb_rec_fresh_map( (array) ( $opt['source_states'] ?? $opt['sources'] ?? array() ) );
+	$ease_map  = (array) ( $opt['ease'] ?? array() );
+	$feed      = static fn( array $it ): array => insightweb_rec_apply_feed_inputs( $it, $fresh_map, $ease_map );
+	$fix_first = array_map( $feed, $fix_first );
+	$ranked    = array_map( $feed, $ranked );
+	$invest    = array_map( $feed, $invest );
+
 	usort(
 		$ranked,
 		fn( $a, $b ) => ( (float) ( $b['priority'] ?? -1 ) <=> (float) ( $a['priority'] ?? -1 ) )
@@ -1151,8 +1247,13 @@ function insightweb_recommendations( int $limit = 10 ): array {
 		'page_curve'       => $pcurve,
 		'source_states'    => (array) apply_filters( 'insightweb_rec_source_states', (array) ( $feeds['source_states'] ?? array() ) ),
 		'rule_set_version' => insightweb_rec_rule_set_version(),
+		'ease'             => (array) apply_filters( 'insightweb_rec_ease', array() ),
 	);
-	$list   = insightweb_rec_build( $kw, $pages, $opt );
+	// Opportunity Intelligence is attached after the sort: it adds keys only, so the order is the one the rules gave.
+	$list   = insightweb_rec_attach_oi(
+		insightweb_rec_build( $kw, $pages, $opt ),
+		function_exists( 'insightweb_rec_oi_context' ) ? 'insightweb_rec_oi_context' : null
+	);
 	return (array) apply_filters( 'insightweb_recommendations', $list );
 }
 
@@ -1161,9 +1262,17 @@ function insightweb_rec_rule_set_version(): int {
 	return (int) apply_filters( 'insightweb_rec_rule_set_version', INSIGHTWEB_REC_RULE_SET_VERSION );
 }
 
-/** The prompt for one item: only its own facts, no site name, address or visitor data. */
+/**
+ * The prompt for one item: only its own facts, no site name, address or visitor data. The Opportunity Intelligence text
+ * (the rules' decision, pattern and sentences, built from the item only) comes after the facts, when the item has it.
+ */
 function insightweb_rec_prompt( array $rec ): string {
-	return "You advise on search performance for a website. Below are facts about one finding, taken from Search Console. In under 120 words, plain language, say the most likely reasons and the one or two safest things to try first. Do not invent figures. Do not ask for more information.\n\nFinding: " . (string) $rec['title'] . "\n" . (string) $rec['facts'];
+	$text = "You advise on search performance for a website. Below are facts about one finding, taken from Search Console. In under 120 words, plain language, say the most likely reasons and the one or two safest things to try first. Do not invent figures. Do not ask for more information.\n\nFinding: " . (string) $rec['title'] . "\n" . (string) $rec['facts'];
+	$oi   = function_exists( 'insightweb_rec_oi_prompt_text' ) ? insightweb_rec_oi_prompt_text( $rec ) : '';
+	if ( '' !== $oi ) {
+		$text .= "\n" . $oi;
+	}
+	return $text;
 }
 
 /** The transient that holds an explanation for one user and item. */
