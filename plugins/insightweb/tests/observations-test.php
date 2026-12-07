@@ -30,3 +30,69 @@ iw_check( false === $gone['linked'], 'rising: a link to a keyword that no longer
 
 $title = insightweb_si_rising_keyword_view( array( 'kw_id' => 0, 'page' => '/news/title-match/', 'action' => 'news-explainer' ), '' );
 iw_check( '/news/title-match/' === $title['page'] && false !== strpos( $title['page_note'], 'title' ), 'rising: a page found by its title is kept, and called a title match rather than a keyword page' );
+
+/* ---------- 2. Conflicts: no owner ranking yet is not a conflict; a young owner is not judged ---------- */
+
+require_once dirname( __DIR__ ) . '/includes/functions/owner-age.php';
+if ( ! function_exists( 'insightweb_si_final_path' ) ) {
+	function insightweb_si_final_path( string $path ): string { // Redirect map: identity for these checks.
+		return $path;
+	}
+}
+$GLOBALS['iw_filters'] = array(); // no grace filter in these checks: the default applies
+$shown_other          = array( '/other/', 1000 );
+iw_check( 28 === insightweb_si_owner_grace_days(), 'conflicts: the grace period defaults to 28 days, the window the daily calculation reads' );
+$GLOBALS['iw_filters']['insightweb_si_owner_grace_days'] = 5;
+iw_check( 5 === insightweb_si_owner_grace_days(), 'conflicts: the grace period is set by the filter' );
+$GLOBALS['iw_filters']['insightweb_si_owner_grace_days'] = -3;
+iw_check( 0 === insightweb_si_owner_grace_days(), 'conflicts: a negative grace period is no grace' );
+$GLOBALS['iw_filters']['insightweb_si_owner_grace_days'] = 9000;
+iw_check( 365 === insightweb_si_owner_grace_days(), 'conflicts: the grace period is capped at a year' );
+unset( $GLOBALS['iw_filters']['insightweb_si_owner_grace_days'] );
+
+$none_ranks = insightweb_si_decide( null, 0, null, null, array( '/owner/' ), true, $shown_other, array( 'ranking' => array() ) );
+iw_check( false === $none_ranks['conflict'] && 'conflict' !== $none_ranks['status'], 'conflicts: no owner ranks yet (owner has no impressions) is not a conflict, even when another page shows' );
+
+$owner_ranks = insightweb_si_decide( null, 40, 12.0, null, array( '/owner/' ), true, $shown_other, array( 'ranking' => array( '/owner/' ) ) );
+iw_check( true === $owner_ranks['conflict'] && 'conflict' === $owner_ranks['status'], 'conflicts: an owner that ranks, beaten by another page with enough impressions, is a conflict' );
+
+$young_owner = insightweb_si_decide( null, 40, 12.0, null, array( '/new/' ), true, $shown_other, array( 'young' => array( '/new/' ), 'ranking' => array(), 'main' => array( '/new/' ) ) );
+iw_check( false === $young_owner['conflict'], 'conflicts: a page still in its grace period, ranking poorly, is not reported' );
+
+$two_old = insightweb_si_decide( null, 0, null, null, array( '/a/', '/b/' ), true, $shown_other, array( 'main' => array( '/a/', '/b/' ), 'ranking' => array() ) );
+iw_check( true === $two_old['conflict'], 'conflicts: two owner pages past the grace period are still a conflict' );
+
+$one_young_of_two = insightweb_si_decide( null, 0, null, null, array( '/a/', '/new/' ), true, $shown_other, array( 'main' => array( '/a/', '/new/' ), 'young' => array( '/new/' ), 'ranking' => array() ) );
+iw_check( false === $one_young_of_two['conflict'], 'conflicts: a young owner does not make two owners; the old one alone does not rank' );
+
+$dry = insightweb_si_decide( null, 40, 12.0, null, array( '/owner/' ), true, $shown_other, array() );
+iw_check( true === $dry['conflict'], 'conflicts: without ranking data (the dry run) the owner stands in for it, as before' );
+
+// Ranking helper: impressions and the grace period decide who ranks.
+$cands = array(
+	array( 'path' => '/owner/', 'impr' => 12 ),
+	array( 'path' => '/new/', 'impr' => 30 ),
+	array( 'path' => '/quiet/', 'impr' => 0 ),
+	array( 'path' => '/other/', 'impr' => 900 ),
+);
+iw_check( array( '/owner/' ) === insightweb_si_ranking_owners( $cands, array( '/owner/', '/new/', '/quiet/' ), array( '/new/' ) ), 'conflicts: only owners with impressions, past the grace period, rank' );
+
+// The age query: an owner post published within the period is young; an older post, a term and an unknown post are not.
+$GLOBALS['wpdb'] = new class() {
+	public $posts = 'wp_posts';
+	public function prepare( $q, ...$a ) {
+		return $q;
+	}
+	public function get_col( $q ) {
+		return array( 7 );
+	}
+};
+$links = array(
+	(object) array( 'kw_id' => 3, 'obj_type' => 'post', 'obj_id' => 7, 'path' => '/new/', 'role' => 'owner' ),
+	(object) array( 'kw_id' => 4, 'obj_type' => 'post', 'obj_id' => 8, 'path' => '/old/', 'role' => 'owner' ),
+	(object) array( 'kw_id' => 5, 'obj_type' => 'term', 'obj_id' => 7, 'path' => '/tag/x/', 'role' => 'owner' ),
+	(object) array( 'kw_id' => 6, 'obj_type' => 'post', 'obj_id' => 7, 'path' => '/sec/', 'role' => 'secondary' ),
+);
+$young = insightweb_si_young_owners( $links, 28 );
+iw_check( array( 3 => array( '/new/' => true ) ) === $young, 'conflicts: only an owner post published within the period is young' );
+iw_check( array() === insightweb_si_young_owners( $links, 0 ), 'conflicts: no grace period means no page is young' );

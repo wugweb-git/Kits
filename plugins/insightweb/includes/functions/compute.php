@@ -314,11 +314,15 @@ function insightweb_si_decide( ?int $trends, int $impr, ?float $pos28, ?float $l
 	// Position: the live check, or Search Console when it has figures newer than the check (plan §7).
 	$pos   = null !== $pos28 ? $pos28 : $live;
 	$shown = (string) ( $top[0] ?? '' );
-	$main  = (array) ( $ctx['main'] ?? $owners );
+	// Owners still in their grace period (ctx young) are not judged. Conflicts need an owner that ranks (ctx ranking: it
+	// has impressions); no owner ranking yet is not a conflict. Without ctx ranking (the dry run) the owners stand in for it.
+	$young   = (array) ( $ctx['young'] ?? array() );
+	$main    = array_values( array_diff( (array) ( $ctx['main'] ?? $owners ), $young ) );
+	$ranking = (array) ( $ctx['ranking'] ?? $owners );
 	// News items and archives share topic phrases by nature, so only other pages count as two owners. When only News
 	// items or archives own it, Google showing another News item or archive is no conflict either.
 	$conflict = count( $main ) > 1
-		|| ( $owners && '' !== $shown && (int) ( $top[1] ?? 0 ) >= INSIGHTWEB_SI_QUICK_MIN && ! in_array( $shown, $owners, true ) && ( $main || empty( $ctx['shown_minor'] ) ) && ! insightweb_si_same_subject( $shown, $owners ) ); // the owner's own Directory type or Library item is no conflict
+		|| ( $ranking && '' !== $shown && (int) ( $top[1] ?? 0 ) >= INSIGHTWEB_SI_QUICK_MIN && ! in_array( $shown, $owners, true ) && ( $main || empty( $ctx['shown_minor'] ) ) && ! insightweb_si_same_subject( $shown, $owners ) ); // the owner's own Directory type or Library item is no conflict
 	$priority = insightweb_si_priority( $trends, $impr, $pos, $has_page );
 	$status   = $conflict ? 'conflict' : ( $has_page ? 'has-page' : ( 'P2' === $priority ? 'gap' : '' ) );
 	$label    = (string) ( $ctx['label'] ?? '' );
@@ -505,7 +509,7 @@ function insightweb_si_compute(): array {
 	$top   = $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, page, SUM(impr) i, SUM(clicks) c, SUM(pos * impr) / NULLIF(SUM(impr), 0) p FROM %i WHERE src = 'gsc' AND metric = 'qp' AND period = 'day' AND d BETWEEN %s AND %s GROUP BY kw_id, page ORDER BY kw_id, i DESC", $o, $s28, $e28 ) );
 	$live  = $wpdb->get_results( $wpdb->prepare( "SELECT o.kw_id, o.value, o.txt, o.d FROM %i o JOIN (SELECT kw_id, MAX(d) d FROM %i WHERE src = 'live' AND metric = 'position' GROUP BY kw_id) l ON l.kw_id = o.kw_id AND l.d = o.d WHERE o.src = 'live' AND o.metric = 'position'", $o, $o ), OBJECT_K );
 	$trend = $wpdb->get_results( $wpdb->prepare( "SELECT o.kw_id, o.value FROM %i o JOIN (SELECT kw_id, MAX(d) d FROM %i WHERE src = 'trends' AND metric = 'index' GROUP BY kw_id) l ON l.kw_id = o.kw_id AND l.d = o.d WHERE o.src = 'trends' AND o.metric = 'index'", $o, $o ), OBJECT_K );
-	$links = $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, obj_type, path, role, src FROM %i', $p ) );
+	$links = $wpdb->get_results( $wpdb->prepare( 'SELECT kw_id, obj_type, obj_id, path, role, src FROM %i', $p ) );
 	$qw    = function_exists( 'insightweb_kw_ready' ) && insightweb_kw_ready(); // the quick_win column (keyword table version 3)
 	$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT id, label, topic, roles, priority, priority_override, status, action, page, impr28, clicks28, pos28, pos_prev, live_pos, live_txt, live_date, trends' . ( $qw ? ', quick_win' : '' ) . ' FROM %i', $k ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- a fixed column name, no input
 	// Score inputs: the latest monthly volume per keyword (Keyword Planner import or Glimpse, glimpse.php), and the rising growth, for the score store.
@@ -569,6 +573,9 @@ function insightweb_si_compute(): array {
 		}
 	}
 
+	// Owner pages published within the grace period (owner-age.php): not judged for conflicts until a full window has passed.
+	$young = insightweb_si_young_owners( (array) $links, insightweb_si_owner_grace_days() );
+
 	$quality = insightweb_si_quality_pages();
 	$styp    = insightweb_si_sourcing_types(); // topic => sourcing type, from SourceWeb (empty when absent).
 	$store   = insightweb_si_ready();          // the score store exists (schema version 3).
@@ -585,6 +592,8 @@ function insightweb_si_compute(): array {
 		$ctx      = insightweb_si_ctx( $r, $quality ) + array(
 			'main'        => array_keys( $main[ $id ] ?? array() ),
 			'shown_minor' => insightweb_si_is_minor_path( $tp[0], $archives ),
+			'young'       => array_keys( $young[ $id ] ?? array() ),
+			'ranking'     => insightweb_si_ranking_owners( $cands[ $id ] ?? array(), array_keys( $owners[ $id ] ?? array() ), array_keys( $young[ $id ] ?? array() ) ),
 		);
 		$d        = insightweb_si_decide( $trends, $impr, $pos28, $lv && null !== $lv->value ? (float) $lv->value : null, array_keys( $owners[ $id ] ?? array() ), ! empty( $fits[ $id ] ), $tp, $ctx );
 		$priority = $d['priority'];

@@ -47,3 +47,24 @@ function insightweb_si_rising_keyword_view( array $row, string $kw_label ): arra
 		'action_note' => __( 'No keyword linked: the rule for new terms', 'insightweb' ),
 	);
 }
+
+/**
+ * Owner pages that Google shows for a keyword (impressions over the window), past the grace period: the owners that
+ * "rank" for the Conflicts rule (observations, item 2). An owner with no impressions is "no owner ranks yet", not a
+ * conflict.
+ *
+ * @param array    $cands  Candidate rows of one keyword: path, impr.
+ * @param string[] $owners Owner paths.
+ * @param string[] $young  Owner paths still in their grace period.
+ * @return string[]
+ */
+function insightweb_si_ranking_owners( array $cands, array $owners, array $young ): array {
+	$out = array();
+	foreach ( $cands as $c ) {
+		$path = (string) ( $c['path'] ?? '' );
+		if ( (int) ( $c['impr'] ?? 0 ) > 0 && in_array( $path, $owners, true ) && ! in_array( $path, $young, true ) ) {
+			$out[] = $path;
+		}
+	}
+	return array_values( array_unique( $out ) );
+}
