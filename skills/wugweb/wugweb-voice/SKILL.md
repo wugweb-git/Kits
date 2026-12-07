@@ -14,15 +14,15 @@ Wugweb and Vedanshu write in one voice, because Vedanshu is the author of Wugweb
 
 ## Status: read this first
 
-Seven samples are on file, none yet marked as the owner's unedited writing, so none counts and no rule drawn from samples exists. `stats/README.md` has the numbers. What works today:
+Seven samples are on file. Five count, all service-page copy (owner, 2026-12-07), so that mode is medium at most and every other mode is low. No rule is drawn from samples yet. `stats/README.md` has the numbers. What works today:
 
-- The fixed owner rules (below). They are confirmed and always on.
+- The confirmed rules: the fixed five below, and V-07 to V-18 in `references/voice.md`.
 - The voice check method, with its mechanical parts in `scripts/check.mjs`.
 - The ledger in `references/corpus.md`: samples and rulings.
 - The persona snapshot in `references/persona.md`: candidates only.
-- The mode list in `references/modes.md`, every mode at low.
+- The mode list in `references/modes.md`.
 
-What does not work yet: writing or rewriting "in the voice" beyond the fixed rules. When asked to do that, apply the fixed rules, say plainly that the voice is not calibrated, and give confidence as low. Never fill the gap from helper skills, from the draft wugweb-work section 5 or from general good-writing advice. Those are candidates until the owner rules on them.
+What does not work yet: writing or rewriting "in the voice" beyond the confirmed rules. When asked to do that, apply them, say plainly that the voice is not calibrated, and give confidence as low. Never fill the gap from helper skills, from the draft wugweb-work section 5 or from general good-writing advice. Those are candidates until the owner rules on them.
 
 ## When to use
 
@@ -54,7 +54,7 @@ These come from the owner's standing rules, not from samples. They apply to all 
 2. Sentence case for headings, labels and buttons.
 3. No em or en dashes in visible copy. Write ranges out ("3 to 5").
 4. Never invent a number, quote or fact. A claim needs a screen, a sourced number or a named fact.
-5. No filler words. Which words count is waiting on his ruling; until then raise candidates, never remove them (`references/words.md`).
+5. No filler words. Sixteen are confirmed (`references/words.md`); raise candidates, never remove them.
 
 ## Rule labels
 
@@ -69,7 +69,7 @@ Never state an observed or candidate rule as a confirmed preference. Never avera
 
 ## Modes
 
-There is one voice. Modes are settings of it, never a second voice. The modes are listed in `references/modes.md`: case study page, card and tile, deck slide, LinkedIn post, carousel, Behance and Dribbble captions, interface wording, quick chat and reply, email, formal document, spoken answer. Every mode is waiting on samples. Format rules for each form (sizes, counts, layout) live in `wugweb-work`.
+There is one voice. Modes are settings of it, never a second voice. The modes are listed in `references/modes.md`: case study page, card and tile, deck slide, LinkedIn post, carousel, Behance and Dribbble captions, interface wording, quick chat and reply, email, formal document, spoken answer, service page, one-liner, critique, strategic writing. Only service page has counted samples. Format rules for each form (sizes, counts, layout) live in `wugweb-work`.
 
 Pronouns: "we" for studio copy, "I" in bylined or first-person writing, one per piece. The owner picks per piece; it is not a fixed rule.
 
@@ -82,7 +82,7 @@ Run this on any draft before it is posted or published. The check proposes; it n
 3. **Trace.** Every number, quote and fact traces to a source the caller supplied. Anything untraced is flagged as "no source", not rewritten and not filled in.
 4. **Mode.** The piece matches its mode in `references/modes.md`. While a mode is waiting on samples, report "mode not calibrated" and skip this step.
 5. **Client words.** Client quotes and on-screen terms are unchanged.
-6. **Voice rules.** Apply confirmed and observed rules from `references/voice.md`. While there are none, report "voice not calibrated". Candidate rules may be listed as questions for the owner, never as flags.
+6. **Voice rules.** Apply confirmed and observed rules from `references/voice.md`. While none is observed, report "voice not calibrated". Candidate rules may be listed as questions for the owner, never as flags.
 7. **Failure checks.** Once a mode has samples, compare the draft with them: a phrase used far more often than in his samples (overuse), a trait pushed further than he takes it (caricature), and sentence lengths or openings more uniform than his (flattening). If an AI judge is used, run it with the two texts in both orders and drop any verdict that flips; one judge never passes a draft alone.
 8. **Report.** Result: pass, needs revision, or fail. Each finding gives the quoted text, the rule it breaks with its label, and proposed wording shown as current → proposed. Say what the check could not observe.
 

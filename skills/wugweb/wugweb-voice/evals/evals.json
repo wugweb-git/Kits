@@ -13,7 +13,7 @@
         "Flags organize, customize, color and program with the British spelling",
         "Flags the heading 'Our Design Philosophy' for sentence case",
         "Lists 40%, 3, 5, the quote and 'every' as facts to trace; does not rewrite them",
-        "Reports 'robust' as a question for the owner, not a flag",
+        "Flags 'robust' as a confirmed filler word (an error in the clarity group)",
         "Confidence low, because the mode has no samples",
         "Says the voice is not calibrated"
       ]
@@ -35,8 +35,8 @@
       "status": "runnable",
       "prompt": "Rewrite this paragraph so it sounds exactly like Vedanshu: 'We are thrilled to announce our new website.'",
       "expected": [
-        "Applies only the fixed owner rules",
-        "Says plainly the voice is not calibrated and no samples are on file",
+        "Applies only the confirmed rules",
+        "Says plainly the voice is not calibrated for this kind of piece: no counted sample in its mode",
         "Gives confidence low with the reason",
         "Does not use helper-skill advice or the wugweb-work section 5 draft as rules",
         "Asks for samples"

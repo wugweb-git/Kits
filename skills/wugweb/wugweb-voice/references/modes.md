@@ -2,7 +2,7 @@
 
 One voice; each mode is a setting of it. Format rules (sizes, counts, layout) for each form live in `wugweb-work`. This file says only how each mode sounds.
 
-Every mode below is waiting on samples. The "draft text" lines come from the draft "Tone by form" in `docs/skills/wugweb-work/PLAN.md` section 5 and are candidates, not rules.
+One mode has counted samples: service page, with five. Every other mode is waiting on samples. The "draft text" lines come from the draft "Tone by form" in `docs/skills/wugweb-work/PLAN.md` section 5 and are candidates, not rules.
 
 Each mode section, once calibrated, holds:
 
@@ -24,20 +24,17 @@ Each mode section, once calibrated, holds:
 | `email` | Email | 0 | None | Waiting on samples |
 | `formal` | Formal document | 0 | None | Waiting on samples |
 | `spoken` | Spoken answer | 0 | None | Waiting on transcripts |
+| `service-page` | Service page (hero, capability sections, approach, call to action) | 5 (S-001, S-002, S-003, S-004, S-006; S-005 is held back) | Clear, credible, restrained. No forced sarcasm or punchlines | Medium at most. Added by the owner's ruling R-013. The five originals have not yet been read for features, so no observed rule exists |
+| `one-liner` | One-liner | 0 | Compression, contrast, the last line left unexplained | Waiting on samples. Added by R-013 |
+| `critique` | Product and UX critique | 0 | Direct and analytical, evidence before the last line | Waiting on samples. Added by R-013 |
+| `strategic` | Strategic and technical writing | 0 | Precise and clear, less performance | Waiting on samples. Added by R-013 |
 | `translated` | Translated copy | 0 | None | Out of scope for now (owner, 2026-11-16); revisit when a translated piece is needed |
 
-## Proposed modes
+## Modes added on 2026-12-07
 
-Proposed by an outside assistant on 2026-12-07 (P-04 in `corpus.md`). Not approved by the owner, so they are not modes yet: nothing is filed under them and the check does not know them. The "how it might sound" lines describe the owner as two AI agents read him, so they are candidates twice over (C-16 to C-21 in `voice.md`).
+Service page, one-liner, product and UX critique, and strategic and technical writing were proposed by an outside assistant (P-04 in `corpus.md`) and accepted by the owner on 2026-12-07 (R-013). They are in the list above. Their "draft text" lines are still candidates: how each mode sounds is set by samples or by his ruling, not by the proposal.
 
-| Proposed mode | How it might sound (candidate) |
-| --- | --- |
-| Service page (hero, capability sections, approach, call to action) | Clear, credible, restrained. No forced sarcasm or punchlines |
-| One-liner | Compression, contrast, the last line left unexplained |
-| Product and UX critique | Direct and analytical, evidence before the last line |
-| Strategic and technical writing | Precise and clear, less performance |
-
-Six samples (S-001 to S-006) are service-page copy filed under card and tile. If the service-page mode is approved they move to it.
+The six old service pages (S-001 to S-006) moved from card and tile to service page under the same ruling.
 
 ## Pronouns
 

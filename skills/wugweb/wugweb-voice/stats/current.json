@@ -6,9 +6,9 @@
       "total": 7,
       "words": 8934,
       "byMode": {
-        "card": {
+        "service-page": {
           "total": 6,
-          "counted": 0
+          "counted": 5
         },
         "formal": {
           "total": 1,
@@ -16,15 +16,15 @@
         }
       }
     },
-    "rulings": 11,
+    "rulings": 16,
     "rules": {
-      "confirmed": 6,
+      "confirmed": 18,
       "observed": 0,
-      "candidates": 27
+      "candidates": 11
     },
     "words": {
-      "bannedConfirmed": 0,
-      "bannedCandidate": 18
+      "bannedConfirmed": 16,
+      "bannedCandidate": 2
     },
     "modes": [
       {
@@ -37,7 +37,7 @@
       {
         "key": "card",
         "name": "Card and tile",
-        "samples": 6,
+        "samples": 0,
         "counted": 0,
         "confidence": "low"
       },
@@ -105,6 +105,34 @@
         "confidence": "low"
       },
       {
+        "key": "service-page",
+        "name": "Service page (hero, capability sections, approach, call to action)",
+        "samples": 6,
+        "counted": 5,
+        "confidence": "medium at most"
+      },
+      {
+        "key": "one-liner",
+        "name": "One-liner",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "critique",
+        "name": "Product and UX critique",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
+        "key": "strategic",
+        "name": "Strategic and technical writing",
+        "samples": 0,
+        "counted": 0,
+        "confidence": "low"
+      },
+      {
         "key": "translated",
         "name": "Translated copy",
         "samples": 0,
@@ -112,7 +140,7 @@
         "confidence": "low"
       }
     ],
-    "modesCalibrated": 0,
+    "modesCalibrated": 1,
     "evals": {
       "date": "2026-11-19",
       "version": "0.3.1",

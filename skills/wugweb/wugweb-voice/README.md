@@ -104,8 +104,10 @@ node scripts/build.mjs --check
 
 ## Status
 
-Six rules are confirmed and always applied. Seven samples are on file and none
-is yet counted, so every mode reports low confidence; `stats/README.md` has the
+Eighteen rules are confirmed and always applied, and sixteen filler words are
+banned (owner, 2026-12-07). Seven samples are on file and five count, all in the
+service-page mode, which is medium at most; every other mode reports low
+confidence. No rule has been drawn from samples yet; `stats/README.md` has the
 current numbers. Nine of the fourteen cases in `evals/evals.json` were run on
 2026-11-19 (28 of 30 expectations met, none failed); the other five wait on
 samples. Results are in `evals/RESULTS.md`.

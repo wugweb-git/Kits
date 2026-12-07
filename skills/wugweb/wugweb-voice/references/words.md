@@ -56,16 +56,9 @@ Note: `program` stays as it is for software code. The check flags it; the reader
 
 ## Banned words (confirmed)
 
-Empty. "No filler words" is a confirmed owner rule, but he has not yet ruled on which words. Entries move here from the candidate list only with his yes.
+Sixteen words, confirmed by the owner on 2026-12-07 (R-015 in `corpus.md`). The check flags each as an error in the clarity group, with its word endings ("leveraged", "unlocking"). Entries move here from the candidate list only with his yes. A client quote or an on-screen term that holds one of these words is kept as the client wrote it.
 
 ```banned-confirmed
-```
-
-## Banned words (candidate, waiting on the owner's ruling)
-
-Source: the draft "Writing style and tone" section of `docs/skills/wugweb-work/PLAN.md` (section 5), written from his decisions but not yet reviewed by him as his voice. Not flagged; reported as questions. In a rewrite or a proposed change, leave candidate and unruled words in place and ask the owner; never drop or replace a word as filler on your own judgment.
-
-```banned-candidate
 pivotal
 robust
 seamless
@@ -76,14 +69,23 @@ leverage
 empower
 unlock
 world-class
-sophisticated
 state-of-the-art
 game-changing
-innovative
 revolutionary
 best-in-class
 next-generation
 synergy
+```
+
+## Banned words (candidate, waiting on the owner's ruling)
+
+Two words stay here by the owner's ruling of 2026-12-07 (R-015): "innovative" and "sophisticated" have honest uses, so they are raised as questions and not banned. The other sixteen that were listed here are now confirmed, above. The notes below record where each word first came from.
+
+Source: the draft "Writing style and tone" section of `docs/skills/wugweb-work/PLAN.md` (section 5), written from his decisions but not yet reviewed by him as his voice. Not flagged; reported as questions. In a rewrite or a proposed change, leave candidate and unruled words in place and ask the owner; never drop or replace a word as filler on your own judgment.
+
+```banned-candidate
+innovative
+sophisticated
 ```
 
 Also named as words to avoid, with "seamless", in the digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`): "state-of-the-art" and "game-changing". Added to the candidate list above on that source. They are candidates like the rest: reported as questions, never removed from a draft.

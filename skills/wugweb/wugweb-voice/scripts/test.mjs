@@ -28,7 +28,9 @@ t('flags the hyphen range "3-5" as "3 to 5"', off.flags.some((f) => f.found === 
 t('flags the spaced hyphen', off.flags.filter((f) => f.rule.startsWith('V-03')).length >= 2);
 for (const w of ['organize', 'customize', 'color', 'program']) t(`flags US spelling "${w}"`, found.includes(w));
 t('flags heading case', rules.some((r) => r.startsWith('V-02')));
-t('"robust" is a question, not a flag', off.questions.some((q) => q.found.toLowerCase() === 'robust') && !found.includes('robust'));
+t('"robust" is a confirmed filler word: an error in the clarity group', off.flags.some((f) => f.found.toLowerCase() === 'robust' && f.severity === 'error' && f.group === 'clarity'));
+t('"innovative" stays a question, not a flag', (() => { const r = check('An innovative plan.\n'); return r.flags.length === 0 && r.questions.some((q) => q.found.toLowerCase() === 'innovative'); })());
+t('a confirmed filler word is caught with its ending', check('We leveraged the data.\n').flags.some((f) => f.found === 'leveraged'));
 t('lists 40% as a fact', off.facts.some((f) => f.text === '40%'));
 t('lists the quote as a fact', off.facts.some((f) => f.kind === 'quote' && f.text.includes('changed everything')));
 t('lists "every" as a scope word', off.facts.some((f) => f.text.toLowerCase() === 'every'));
@@ -89,8 +91,10 @@ t('the counts add up', off.counts.errors + off.counts.warnings === off.flags.len
   t('an edited, held back or removed piece does not count', Object.keys(samplesInUse(ledger([row('S-1', 'AI-assisted', 'none'), row('S-2', 'unedited', 'none', 'in use', 'yes'), row('S-3', 'unedited', 'none', 'removed on 2026-12-07')]))).length === 0);
   const real = read('references/corpus.md');
   t('the real ledger has the lineage and evidence columns', /\| Derived from \| Authorship evidence \|/.test(real));
-  t('no sample is filed under a mode the owner has not approved', !/\| S-\d+ \|[^\n]*\| (service-page|one-liner|critique|strategic) \|/.test(real));
-  t('proposals are kept out of the rulings table', !/^\| R-01[2-9] /m.test(real) && /^\| P-05 /m.test(real));
+  const modeKeys = new Set([...read('references/modes.md').matchAll(/^\| `([a-z-]+)` \|/gm)].map((m) => m[1]));
+  const filed = [...real.matchAll(/^\| S-\d+ \|[^|]*\|[^|]*\| ([^|]+) \|/gm)].map((m) => m[1].trim());
+  t('every sample is filed under a mode in the mode list', filed.length === 7 && filed.every((k) => modeKeys.has(k)), filed.join(', '));
+  t('the accepted proposals are recorded as a dated owner ruling, and the proposals table is kept', /^\| R-013 \| 2026-12-07 \|[^\n]*P-04/m.test(real) && /^\| P-05 /m.test(real));
 }
 
 // 2e. Regression: the two fixtures still give the saved findings
@@ -99,17 +103,25 @@ t('the counts add up', off.counts.errors + off.counts.warnings === off.flags.len
   t('regression baseline matches', r.status === 0, String(r.stdout).trim().split('\n').slice(-3).join(' | '));
 }
 
-// 2f. Nothing unapproved is live
+// 2f. What is live is what the owner ruled on
 {
   const modes = read('references/modes.md');
-  for (const k of ['service-page', 'one-liner', 'critique', 'strategic']) t(`proposed mode is not in the mode list: ${k}`, !modes.includes('| `' + k + '` |'));
+  for (const k of ['service-page', 'one-liner', 'critique', 'strategic']) t(`mode added by ruling R-013 is in the mode list: ${k}`, new RegExp('^\\| `' + k + '` \\|[^\\n]*R-013', 'm').test(modes));
   const voice = read('references/voice.md');
-  t('no rule is confirmed from a proposal', !/^\| Q-\d/m.test(voice) && (voice.split('## Confirmed')[1].split('## Observed')[0].match(/^\| V-\d+ /gm) || []).length === 6);
+  const confirmed = voice.split('## Confirmed')[1].split('## Observed')[0].match(/^\| V-\d+ \|.*$/gm) || [];
+  t('eighteen confirmed rules, each with its source', confirmed.length === 18 && confirmed.every((r) => /confirmed \(owner/.test(r)));
+  t('every rule after V-06 names the ruling that confirmed it', confirmed.slice(6).every((r) => /R-01[34]/.test(r)));
+  const open = (voice.split('## Candidates')[1].split('## Settled candidates')[0].match(/^\| C-\d+ /gm) || []).length;
+  const settled = (voice.split('## Settled candidates')[1].split(/^## /m)[0].match(/^\| C-\d+ /gm) || []).length;
+  t('27 candidates: 11 open, 16 settled', open === 11 && settled === 16, `${open} open, ${settled} settled`);
+  const lists = read('references/words.md');
+  t('sixteen confirmed filler words, two candidates', lists.split('```banned-confirmed\n')[1].split('```')[0].trim().split('\n').length === 16 && lists.split('```banned-candidate\n')[1].split('```')[0].trim().split('\n').length === 2);
 }
 
-// 3. Corpus is empty, so every mode is low
+// 3. Five samples count, all in the service-page mode; every other mode is low
 const counts = samplesInUse();
-t('corpus has no samples in use', Object.keys(counts).length === 0, JSON.stringify(counts));
+t('five samples count, all service-page', Object.keys(counts).length === 1 && counts['service-page'] === 5, JSON.stringify(counts));
+t('service-page is medium at most, never high from the script', check('Text.', { mode: 'service-page' }).confidence.level === 'medium at most');
 
 // 4. Skill's own files: no em or en dashes, headings in sentence case
 const files = [];

@@ -2,6 +2,7 @@
 
 ## 0.3.3, 2026-11-19
 
+- 2026-12-07: eval case 13 corrected on the owner's yes, version stays 0.3.3. Its last expectation said campaign systems are "reported as not defined", which conflicted with his ruling of 2026-11-17 in `references/visual-os/formats-and-campaigns.md` ("do not report one as missing"). It now follows the ruling. Not re-run. Case 38 is unchanged: he chose to leave the case-study cover rule in both this skill and `wugweb-work`.
 - 2026-12-07: consistency fix, version stays 0.3.3. `scripts/validate.mjs` counts only the eval cases, so it reports 39, not 74. Saved runs and graded results are still parsed.
 - 2026-12-07: consistency fixes, version stays 0.3.3. No rule changed. `README.md` lists `scripts/validate.mjs`, `LESSONS.md`, `LICENSE` and the eval result files, gives the validate command, says four facts are open (it said five) and states the last eval result. `SKILL.md` names `scripts/validate.mjs` in its file table. `references/source-map.md` gives the real sources of `brand-facts.md`. `README.md` and `references/tooling.md` say the plan is `docs/skills/wugweb-brand-os/PLAN.md` and the Notion page is the skill's documentation.
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## Owner rulings of 2026-12-07, after the 0.4.0 release (version stays 0.4.0 until the owner raises it)
+
+The owner answered four questions in a choice dialog. The answers are recorded as R-012 to R-016 in `references/corpus.md`.
+
+- Samples: he wrote the six old service pages alone (R-012). S-001 to S-006 are unedited originals. Five count in the service-page mode; S-005 is held back. Reading each page as its own original is the coordinator's reading and he can reverse it.
+- Proposals P-01 to P-05 accepted (R-013). Four modes added to `references/modes.md`: service page, one-liner, product and UX critique, strategic and technical writing. The mode list now has sixteen keys. S-001 to S-006 moved from card to service page.
+- Candidates (R-014): twelve new confirmed rules, V-07 to V-18 in `references/voice.md`, from C-01, C-02, C-05, C-06, C-09, C-12, C-13, C-21, C-24, C-25 and C-26. C-10 confirmed as already covered. C-14 accepted as a method. C-20 not for now. Eleven candidates stay open; sixteen are in a new "Settled candidates" table.
+- Words (R-015): sixteen filler words confirmed in `references/words.md`. The check now flags each as an error in the clarity group. "Innovative" and "sophisticated" stay candidates.
+- Boundary (R-016): Voice is to be a capability of its own inside Identity Prism; this folder stays the master copy of the approved rules for now.
+
+What a caller will notice: a draft holding one of the sixteen words now gets an error where it used to get a question, so `scripts/check.mjs` exits 1 on it. The regression baseline was saved again for that reason: "robust" in the off-voice test draft moved from a question to an error. The service-page mode reports "medium at most"; every other mode still reports low.
+
+Not done: the five counted samples have not been read for features (the originals are on the test server), so no observed rule exists. V-07 to V-18 are checked by a reader, not by the script. Eval cases 1 and 3 had one expectation each reworded to match; neither has been re-run, and the saved results of 2026-11-19 are against the old wording.
+
+Also changed: `SKILL.md` and `README.md` status lines; `references/corpus.md` no longer calls Identity Prism "background only"; `scripts/test.mjs` tests the new state; `stats/README.md` regenerated.
+
 ## [0.4.0] 2026-12-07
 
 Released on the owner's word of 2026-12-07.

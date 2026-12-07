@@ -10,15 +10,15 @@ Wugweb and Vedanshu write in one voice, because Vedanshu is the author of Wugweb
 
 ## Status: read this first
 
-Seven samples are on file, none yet marked as the owner's unedited writing, so none counts and no rule drawn from samples exists. `stats/README.md` has the numbers. What works today:
+Seven samples are on file. Five count, all service-page copy (owner, 2026-12-07), so that mode is medium at most and every other mode is low. No rule is drawn from samples yet. `stats/README.md` has the numbers. What works today:
 
-- The fixed owner rules (below). They are confirmed and always on.
+- The confirmed rules: the fixed five below, and V-07 to V-18 in `references/voice.md`.
 - The voice check method, with its mechanical parts in `scripts/check.mjs`.
 - The ledger in `references/corpus.md`: samples and rulings.
 - The persona snapshot in `references/persona.md`: candidates only.
-- The mode list in `references/modes.md`, every mode at low.
+- The mode list in `references/modes.md`.
 
-What does not work yet: writing or rewriting "in the voice" beyond the fixed rules. When asked to do that, apply the fixed rules, say plainly that the voice is not calibrated, and give confidence as low. Never fill the gap from helper skills, from the draft wugweb-work section 5 or from general good-writing advice. Those are candidates until the owner rules on them.
+What does not work yet: writing or rewriting "in the voice" beyond the confirmed rules. When asked to do that, apply them, say plainly that the voice is not calibrated, and give confidence as low. Never fill the gap from helper skills, from the draft wugweb-work section 5 or from general good-writing advice. Those are candidates until the owner rules on them.
 
 ## When to use
 
@@ -50,7 +50,7 @@ These come from the owner's standing rules, not from samples. They apply to all 
 2. Sentence case for headings, labels and buttons.
 3. No em or en dashes in visible copy. Write ranges out ("3 to 5").
 4. Never invent a number, quote or fact. A claim needs a screen, a sourced number or a named fact.
-5. No filler words. Which words count is waiting on his ruling; until then raise candidates, never remove them (`references/words.md`).
+5. No filler words. Sixteen are confirmed (`references/words.md`); raise candidates, never remove them.
 
 ## Rule labels
 
@@ -65,7 +65,7 @@ Never state an observed or candidate rule as a confirmed preference. Never avera
 
 ## Modes
 
-There is one voice. Modes are settings of it, never a second voice. The modes are listed in `references/modes.md`: case study page, card and tile, deck slide, LinkedIn post, carousel, Behance and Dribbble captions, interface wording, quick chat and reply, email, formal document, spoken answer. Every mode is waiting on samples. Format rules for each form (sizes, counts, layout) live in `wugweb-work`.
+There is one voice. Modes are settings of it, never a second voice. The modes are listed in `references/modes.md`: case study page, card and tile, deck slide, LinkedIn post, carousel, Behance and Dribbble captions, interface wording, quick chat and reply, email, formal document, spoken answer, service page, one-liner, critique, strategic writing. Only service page has counted samples. Format rules for each form (sizes, counts, layout) live in `wugweb-work`.
 
 Pronouns: "we" for studio copy, "I" in bylined or first-person writing, one per piece. The owner picks per piece; it is not a fixed rule.
 
@@ -78,7 +78,7 @@ Run this on any draft before it is posted or published. The check proposes; it n
 3. **Trace.** Every number, quote and fact traces to a source the caller supplied. Anything untraced is flagged as "no source", not rewritten and not filled in.
 4. **Mode.** The piece matches its mode in `references/modes.md`. While a mode is waiting on samples, report "mode not calibrated" and skip this step.
 5. **Client words.** Client quotes and on-screen terms are unchanged.
-6. **Voice rules.** Apply confirmed and observed rules from `references/voice.md`. While there are none, report "voice not calibrated". Candidate rules may be listed as questions for the owner, never as flags.
+6. **Voice rules.** Apply confirmed and observed rules from `references/voice.md`. While none is observed, report "voice not calibrated". Candidate rules may be listed as questions for the owner, never as flags.
 7. **Failure checks.** Once a mode has samples, compare the draft with them: a phrase used far more often than in his samples (overuse), a trait pushed further than he takes it (caricature), and sentence lengths or openings more uniform than his (flattening). If an AI judge is used, run it with the two texts in both orders and drop any verdict that flips; one judge never passes a draft alone.
 8. **Report.** Result: pass, needs revision, or fail. Each finding gives the quoted text, the rule it breaks with its label, and proposed wording shown as current â†’ proposed. Say what the check could not observe.
 
@@ -182,7 +182,7 @@ The sections below are the skill's `references/` files, included so this documen
 <!-- references/voice.md -->
 ## Voice rules
 
-Status: waiting on samples. No observed rule exists yet.
+Status: eighteen confirmed rules. No observed rule exists yet: five samples count in the service-page mode, and they have not yet been read for features.
 
 Each rule has this shape:
 
@@ -201,7 +201,7 @@ Vocabulary and phrasing; active and passive voice; style; sentence structure, le
 
 ### Confirmed
 
-From the owner's standing rules. These are not drawn from samples.
+V-01 to V-06 come from the owner's standing rules. V-07 to V-18 are candidates he confirmed on 2026-12-07 (R-013 and R-014 in `corpus.md`). None is drawn from samples, so none has a "Do" line from his own writing yet. V-07 to V-18 need a reader: the script does not check them.
 
 | ID | Rule | Label | Modes |
 | --- | --- | --- | --- |
@@ -209,8 +209,20 @@ From the owner's standing rules. These are not drawn from samples.
 | V-02 | Sentence case for headings, labels and buttons | confirmed (owner standing rule) | All |
 | V-03 | No em or en dashes; ranges written out | confirmed (owner standing rule) | All |
 | V-04 | Never invent a number, quote or fact | confirmed (owner standing rule) | All |
-| V-05 | No filler words (list waiting on his ruling, see `words.md`) | confirmed (owner standing rule) | All |
+| V-05 | No filler words. Sixteen are confirmed (R-015); the list is in `words.md` | confirmed (owner standing rule; list 2026-12-07) | All |
 | V-06 | One voice for Wugweb and the owner; modes are settings, not voices | confirmed (owner, 2026-11-16) | All |
+| V-07 | Answer first: say what was built or decided before the background | confirmed (owner, 2026-12-07, R-014; from C-01) | All |
+| V-08 | Short, whole sentences. No paragraph that says the same thing twice | confirmed (owner, 2026-12-07, R-014; from C-01 and C-26) | All |
+| V-09 | Plain words: plain English, written for one reader | confirmed (owner, 2026-12-07, R-013 and R-014; from C-01, C-12 and P-02) | All |
+| V-10 | Prefer active voice and name the doer when known and relevant. Passive is allowed where it fits | confirmed (owner, 2026-12-07, R-013; from C-01 and P-01) | All |
+| V-11 | Credit honestly: say who did what | confirmed (owner, 2026-12-07, R-014; from C-01) | All |
+| V-12 | No unexplained jargon. Technical and trade terms are fine when the audience and context warrant them and they add meaning | confirmed (owner, 2026-12-07, R-013 and R-014; from C-13, C-26 and P-03) | All |
+| V-13 | Use words that describe systems, relationships and outcomes, not decorative or hype-driven language | confirmed (owner, 2026-12-07, R-014; from C-05 and C-06) | All |
+| V-14 | Claim only what can be shown. No superlative without evidence. Extends V-04 | confirmed (owner, 2026-12-07, R-014; from C-09) | All |
+| V-15 | Tone: a senior practitioner explaining what was built and why, to a peer | confirmed (owner, 2026-12-07, R-014; from C-02) | All |
+| V-16 | No motivational or guru language, no AI evangelism, no cleverness for its own sake | confirmed (owner, 2026-12-07, R-014; from C-21) | All |
+| V-17 | Lead with the problem, not the service | confirmed (owner, 2026-12-07, R-014; from C-24) | All |
+| V-18 | Say something useful before selling. Specific capabilities and outcomes over adjectives. A headline states an idea, it does not only name a section | confirmed (owner, 2026-12-07, R-014; from C-25) | All |
 
 ### Observed
 
@@ -221,7 +233,7 @@ Waiting on samples. Slots to fill from the corpus:
 | Vocabulary and phrasing | Waiting on samples |
 | Sentence structure, length and cadence | Waiting on samples |
 | Formality and punctuation | Waiting on samples |
-| Active and passive voice: where each is used | Waiting on samples; candidate C-01 |
+| Active and passive voice: where each is used | Waiting on samples. The rule itself is V-10 |
 | Tone by intent (explain, persuade, announce, document, say no) | Waiting on samples |
 | Mood: the feeling a piece leaves, and how far it moves between pieces | Waiting on samples |
 | Style: how a piece is framed, how the argument moves, how it ends | Waiting on samples |
@@ -236,33 +248,42 @@ Not applied. Each waits on the owner's ruling, and is shown to him as current â†
 
 | ID | Candidate | Source | Status |
 | --- | --- | --- | --- |
-| C-01 | The rules in the "Writing style and tone" table (say what was built, answer first, short whole sentences, plain words, active with a named doer, credit honestly) | `docs/skills/wugweb-work/PLAN.md` section 5 | Waiting on ruling. Active voice is in scope (R-011); whether it is a rule is still his to say. Proposal P-01 in `corpus.md` suggests a refined wording |
-| C-02 | "Tone in one line: a senior practitioner explaining what was built and why, to a peer" | Same | Waiting on ruling |
 | C-03 | Copy and messaging lines in `brand_guidelines/` | `brand_guidelines/03_MARKETING_SYSTEM/14_COPY_GUIDELINES.md`, `02_MESSAGING_FRAMEWORK.md` | Not yet read in full |
 | C-04 | Sanity "Brand voice" draft | Sanity site settings | Not yet read in full; marks its own audience line as inferred |
-| C-05 | "Not decorative or hype-driven": use words that describe systems and relationships, not decorative or hype-driven language | `brand_guidelines/01_FOUNDATION/VOCABULARY.md` (line 22); routed 2026-11-17 by `wugweb-brand-os`'s audit via the coordinator | Waiting on the owner's ruling; put to him with the other candidates |
-| C-06 | "Outcomes over hype": prefer claims about outcomes, decisions, systems and experiences over hype | `brand_guidelines/03_MARKETING_SYSTEM/14_COPY_GUIDELINES.md` (line 5); same routing | Waiting on the owner's ruling; put to him with the other candidates |
 | C-07 | Five attributes of the voice: grounded, plainspoken, curious, minimalist, warm | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 2. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling |
 | C-08 | Register: clear and factual, slightly playful; professional and concise, never hyperbolic or generic | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 2. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling |
-| C-09 | "Grounded" as a testable rule: claim only what can be shown; cite a source for a number; no empty superlatives without evidence. Overlaps fixed rule 4, which is confirmed; the rest is candidate | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 2. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling |
-| C-10 | One constant voice with tone that shifts by context, held as a tone map per form (email, blog, design notes). Compare the mode list in `modes.md` | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling |
 | C-11 | Constant qualities: evidence-based, systems-minded, collaborative | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling |
-| C-12 | Address: plain English, written to one person as "you", answers broken into clear sections | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling. Proposal P-02 suggests a shorter wording |
-| C-13 | Avoid jargon that is not explained. Three words to avoid are in the candidate list of `words.md` | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling. Proposal P-03 suggests a wording |
-| C-14 | Method: each attribute gets on-brand and off-brand example sentences, and sample dialogues are worked through with the owner before the voice is fixed | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), pages 2 and 3. Written by an AI model, so a candidate only and never a sample | Waiting on the owner's ruling |
-| C-15 | Speak "in the user's voice" only on explicit request, with a default studio persona otherwise. **Conflicts with the owner's ruling of 2026-11-16 that there is one voice.** Not applied | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 7. Written by an AI model, so a candidate only and never a sample | Rejected by the owner, 2026-12-07 (R-010): one voice and one tone for Wugweb and the owner. Kept here as a record; never applied |
 | C-16 | Shape of a short piece: start with something familiar, show the uncomfortable reality, land the last line without explaining it. Proposed for one-liner and LinkedIn post | Two descriptions of the owner's style written by AI content agents, which he supplied on 2026-12-07. Written by models, and their example lines too, so candidates only and never samples | Waiting on the owner's ruling or samples |
 | C-17 | Unexpected contrast as framing: two unlike things set side by side to make the point. Proposed for one-liner and LinkedIn post | Same | Waiting on the owner's ruling or samples |
 | C-18 | Compression: one line carries a complete observation, with no paragraph after it to explain. Proposed for one-liner | Same | Waiting on the owner's ruling or samples |
 | C-19 | Tone: dry sarcasm and controlled irreverence, strongest in one-liners, lighter in LinkedIn posts, after the evidence in critique, absent from service pages and case studies | Same | Waiting on the owner's ruling or samples |
-| C-20 | Profanity: occasional, and only where the mode allows it | Same | Waiting on the owner's ruling. Not applied in any mode until he says where |
-| C-21 | No motivational or guru language, no AI evangelism, no cleverness for its own sake: the observation has to earn the last line | Same. Overlaps V-05 | Waiting on the owner's ruling |
 | C-22 | Six attributes of the brand voice: intelligent, direct, assured, curious, considered, human. Compare C-07 and C-08, which name different ones | A proposed "Voice, tone and content direction" written by an AI assistant in another session, which the owner supplied on 2026-12-07. It says of itself that it is not checked against the published pages. Written by a model, and its example lines too, so candidates only and never samples | Waiting on the owner's ruling |
 | C-23 | Tone by page: homepage confident and provocative; Strategy analytical; Brand expressive; Experience empathetic and precise; Engineering technical and pragmatic; Growth commercial and experimental; Operations reliable and systematic; case studies editorial and factual; About human and transparent; Subscription clear and straightforward. Compare C-10 | Same | Waiting on the owner's ruling or samples |
-| C-24 | Lead with the problem, not the service | Same | Waiting on the owner's ruling or samples |
-| C-25 | Meaning before marketing: say something useful before selling. Specific capabilities and outcomes over adjectives. A headline states an idea, it does not only name a section | Same | Waiting on the owner's ruling |
-| C-26 | Short, deliberate sentences; no paragraph that says the same thing twice; trade terms where they add meaning. Overlaps C-01 and C-13 | Same | Waiting on the owner's ruling |
-| C-27 | Evidence over claims, and no invented statistics, credentials or guarantees | Same. Already covered by V-04, which is confirmed; kept as a record of the overlap | Nothing to rule on beyond V-04 |
+
+### Settled candidates
+
+Ruled on by the owner. Kept as the record of where each rule came from.
+
+| ID | Candidate | Source | Outcome |
+| --- | --- | --- | --- |
+| C-01 | The rules in the "Writing style and tone" table (say what was built, answer first, short whole sentences, plain words, active with a named doer, credit honestly) | `docs/skills/wugweb-work/PLAN.md` section 5 | Confirmed 2026-12-07 as V-07 to V-11 |
+| C-02 | "Tone in one line: a senior practitioner explaining what was built and why, to a peer" | `docs/skills/wugweb-work/PLAN.md` section 5 | Confirmed 2026-12-07 as V-15 |
+| C-05 | "Not decorative or hype-driven": use words that describe systems and relationships, not decorative or hype-driven language | `brand_guidelines/01_FOUNDATION/VOCABULARY.md` (line 22); routed 2026-11-17 by `wugweb-brand-os`'s audit via the coordinator | Confirmed 2026-12-07 as V-13 |
+| C-06 | "Outcomes over hype": prefer claims about outcomes, decisions, systems and experiences over hype | `brand_guidelines/03_MARKETING_SYSTEM/14_COPY_GUIDELINES.md` (line 5); same routing | Confirmed 2026-12-07 as V-13, merged with C-05 |
+| C-09 | "Grounded" as a testable rule: claim only what can be shown; cite a source for a number; no empty superlatives without evidence. Overlaps fixed rule 4, which is confirmed; the rest is candidate | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 2. Written by an AI model, so a candidate only and never a sample | Confirmed 2026-12-07 as V-14 |
+| C-10 | One constant voice with tone that shifts by context, held as a tone map per form (email, blog, design notes). Compare the mode list in `modes.md` | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Confirmed 2026-12-07 as already covered by V-06 and the mode list |
+| C-12 | Address: plain English, written to one person as "you", answers broken into clear sections | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Confirmed 2026-12-07 as V-09. The pronoun stays his pick per piece |
+| C-13 | Avoid jargon that is not explained. Three words to avoid are in the candidate list of `words.md` | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 3. Written by an AI model, so a candidate only and never a sample | Confirmed 2026-12-07 as V-12 |
+| C-14 | Method: each attribute gets on-brand and off-brand example sentences, and sample dialogues are worked through with the owner before the voice is fixed | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), pages 2 and 3. Written by an AI model, so a candidate only and never a sample | Accepted 2026-12-07 as a method, to use once the attributes are settled (C-07, C-08, C-22 are still open) |
+| C-15 | Speak "in the user's voice" only on explicit request, with a default studio persona otherwise. **Conflicts with the owner's ruling of 2026-11-16 that there is one voice.** Not applied | The digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`), page 7. Written by an AI model, so a candidate only and never a sample | Rejected 2026-12-07 (R-010) |
+| C-20 | Profanity: occasional, and only where the mode allows it | Two descriptions of the owner's style written by AI content agents, which he supplied on 2026-12-07. Written by models, and their example lines too, so candidates only and never samples | No for now (owner, 2026-12-07, R-014): not applied in any mode until he names one |
+| C-21 | No motivational or guru language, no AI evangelism, no cleverness for its own sake: the observation has to earn the last line | Two descriptions of the owner's style written by AI content agents, which he supplied on 2026-12-07. Written by models, and their example lines too, so candidates only and never samples Overlaps V-05 | Confirmed 2026-12-07 as V-16 |
+| C-24 | Lead with the problem, not the service | A proposed "Voice, tone and content direction" written by an AI assistant in another session, which the owner supplied on 2026-12-07. It says of itself that it is not checked against the published pages. Written by a model, and its example lines too, so candidates only and never samples | Confirmed 2026-12-07 as V-17 |
+| C-25 | Meaning before marketing: say something useful before selling. Specific capabilities and outcomes over adjectives. A headline states an idea, it does not only name a section | A proposed "Voice, tone and content direction" written by an AI assistant in another session, which the owner supplied on 2026-12-07. It says of itself that it is not checked against the published pages. Written by a model, and its example lines too, so candidates only and never samples | Confirmed 2026-12-07 as V-18 |
+| C-26 | Short, deliberate sentences; no paragraph that says the same thing twice; trade terms where they add meaning. Overlaps C-01 and C-13 | A proposed "Voice, tone and content direction" written by an AI assistant in another session, which the owner supplied on 2026-12-07. It says of itself that it is not checked against the published pages. Written by a model, and its example lines too, so candidates only and never samples | Confirmed 2026-12-07, folded into V-08 and V-12 |
+| C-27 | Evidence over claims, and no invented statistics, credentials or guarantees | A proposed "Voice, tone and content direction" written by an AI assistant in another session, which the owner supplied on 2026-12-07. It says of itself that it is not checked against the published pages. Written by a model, and its example lines too, so candidates only and never samples Already covered by V-04, which is confirmed; kept as a record of the overlap | Nothing to rule on: covered by V-04 |
+
+### A note on helper skills
 
 Helper skill advice is not listed here as rules. The plan's "Extracted and absorbed" table records what helpers offer; each item enters this table only when a sample or the owner backs it.
 
@@ -275,7 +296,7 @@ Three of its own example lines use "isn't just about" and "it's about", the phra
 
 One voice; each mode is a setting of it. Format rules (sizes, counts, layout) for each form live in `wugweb-work`. This file says only how each mode sounds.
 
-Every mode below is waiting on samples. The "draft text" lines come from the draft "Tone by form" in `docs/skills/wugweb-work/PLAN.md` section 5 and are candidates, not rules.
+One mode has counted samples: service page, with five. Every other mode is waiting on samples. The "draft text" lines come from the draft "Tone by form" in `docs/skills/wugweb-work/PLAN.md` section 5 and are candidates, not rules.
 
 Each mode section, once calibrated, holds:
 
@@ -297,20 +318,17 @@ Each mode section, once calibrated, holds:
 | `email` | Email | 0 | None | Waiting on samples |
 | `formal` | Formal document | 0 | None | Waiting on samples |
 | `spoken` | Spoken answer | 0 | None | Waiting on transcripts |
+| `service-page` | Service page (hero, capability sections, approach, call to action) | 5 (S-001, S-002, S-003, S-004, S-006; S-005 is held back) | Clear, credible, restrained. No forced sarcasm or punchlines | Medium at most. Added by the owner's ruling R-013. The five originals have not yet been read for features, so no observed rule exists |
+| `one-liner` | One-liner | 0 | Compression, contrast, the last line left unexplained | Waiting on samples. Added by R-013 |
+| `critique` | Product and UX critique | 0 | Direct and analytical, evidence before the last line | Waiting on samples. Added by R-013 |
+| `strategic` | Strategic and technical writing | 0 | Precise and clear, less performance | Waiting on samples. Added by R-013 |
 | `translated` | Translated copy | 0 | None | Out of scope for now (owner, 2026-11-16); revisit when a translated piece is needed |
 
-### Proposed modes
+### Modes added on 2026-12-07
 
-Proposed by an outside assistant on 2026-12-07 (P-04 in `corpus.md`). Not approved by the owner, so they are not modes yet: nothing is filed under them and the check does not know them. The "how it might sound" lines describe the owner as two AI agents read him, so they are candidates twice over (C-16 to C-21 in `voice.md`).
+Service page, one-liner, product and UX critique, and strategic and technical writing were proposed by an outside assistant (P-04 in `corpus.md`) and accepted by the owner on 2026-12-07 (R-013). They are in the list above. Their "draft text" lines are still candidates: how each mode sounds is set by samples or by his ruling, not by the proposal.
 
-| Proposed mode | How it might sound (candidate) |
-| --- | --- |
-| Service page (hero, capability sections, approach, call to action) | Clear, credible, restrained. No forced sarcasm or punchlines |
-| One-liner | Compression, contrast, the last line left unexplained |
-| Product and UX critique | Direct and analytical, evidence before the last line |
-| Strategic and technical writing | Precise and clear, less performance |
-
-Six samples (S-001 to S-006) are service-page copy filed under card and tile. If the service-page mode is approved they move to it.
+The six old service pages (S-001 to S-006) moved from card and tile to service page under the same ruling.
 
 ### Pronouns
 
@@ -383,16 +401,9 @@ Note: `program` stays as it is for software code. The check flags it; the reader
 
 ### Banned words (confirmed)
 
-Empty. "No filler words" is a confirmed owner rule, but he has not yet ruled on which words. Entries move here from the candidate list only with his yes.
+Sixteen words, confirmed by the owner on 2026-12-07 (R-015 in `corpus.md`). The check flags each as an error in the clarity group, with its word endings ("leveraged", "unlocking"). Entries move here from the candidate list only with his yes. A client quote or an on-screen term that holds one of these words is kept as the client wrote it.
 
 ```banned-confirmed
-```
-
-### Banned words (candidate, waiting on the owner's ruling)
-
-Source: the draft "Writing style and tone" section of `docs/skills/wugweb-work/PLAN.md` (section 5), written from his decisions but not yet reviewed by him as his voice. Not flagged; reported as questions. In a rewrite or a proposed change, leave candidate and unruled words in place and ask the owner; never drop or replace a word as filler on your own judgment.
-
-```banned-candidate
 pivotal
 robust
 seamless
@@ -403,14 +414,23 @@ leverage
 empower
 unlock
 world-class
-sophisticated
 state-of-the-art
 game-changing
-innovative
 revolutionary
 best-in-class
 next-generation
 synergy
+```
+
+### Banned words (candidate, waiting on the owner's ruling)
+
+Two words stay here by the owner's ruling of 2026-12-07 (R-015): "innovative" and "sophisticated" have honest uses, so they are raised as questions and not banned. The other sixteen that were listed here are now confirmed, above. The notes below record where each word first came from.
+
+Source: the draft "Writing style and tone" section of `docs/skills/wugweb-work/PLAN.md` (section 5), written from his decisions but not yet reviewed by him as his voice. Not flagged; reported as questions. In a rewrite or a proposed change, leave candidate and unruled words in place and ask the owner; never drop or replace a word as filler on your own judgment.
+
+```banned-candidate
+innovative
+sophisticated
 ```
 
 Also named as words to avoid, with "seamless", in the digital-twin plan document the owner supplied on 2026-11-19 (`digital-twin-source.md`): "state-of-the-art" and "game-changing". Added to the candidate list above on that source. They are candidates like the rest: reported as questions, never removed from a draft.
