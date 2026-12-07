@@ -159,7 +159,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/** Whether the list is the plain All view: no filter, no search. The combined listing-names row shows only there. */
 	private function plain_all(): bool {
-		foreach ( array( 'role', 'page_type', 'topic' ) as $f ) {
+		foreach ( array( 'role', 'page_type', 'topic', 'path_section' ) as $f ) {
 			if ( '' !== $this->arg( $f ) ) {
 				return false;
 			}
@@ -225,7 +225,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( 'top' !== $which ) {
 			return;
 		}
-		insightweb_filters_open( array( 'role', 'topic', 'page_type', 'focus_health', 'owner_flag' ) );
+		insightweb_filters_open( array( 'role', 'topic', 'page_type', 'path_section', 'focus_health', 'owner_flag' ) );
 		$this->dropdown( 'role', __( 'All roles', 'insightweb' ), array_map( 'strval', insightweb_si_roles() ) );
 		global $wpdb;
 		$topics = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -247,6 +247,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$found + array( 'new-row' => __( 'Added since the first map', 'insightweb' ) )
 		);
 		$this->dropdown( 'page_type', __( 'All page types', 'insightweb' ), $page_types );
+		// The first path section of each page ("/guide/"), so a section's quick wins can be read together (item 8).
+		$sections = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/') s FROM %i WHERE page <> '' ORDER BY s LIMIT 200", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$sections = array_values( array_filter( $sections, fn( $s ) => '//' !== $s ) );
+		$this->dropdown( 'path_section', __( 'All path sections', 'insightweb' ), array_combine( $sections, $sections ), true );
 		if ( insightweb_si_ready() ) {
 			$this->dropdown(
 				'focus_health',
@@ -300,6 +304,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( $role && isset( insightweb_si_roles()[ $role ] ) ) {
 			$where[] = 'roles & %d';
 			$args[]  = $role;
+		}
+		if ( '' !== $this->text_arg( 'path_section' ) ) {
+			$where[] = "CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/') = %s";
+			$args[]  = $this->text_arg( 'path_section' );
 		}
 		foreach ( array( 'page_type' ) as $col ) {
 			if ( '' !== $this->arg( $col ) ) {
@@ -729,7 +737,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 					/* translators: %s: searches a week. */
 					$lines[] = esc_html( sprintf( __( '%s a week (Bing)', 'insightweb' ), number_format_i18n( (int) round( $item->bing_vol ) ) ) );
 				}
-				return $lines ? implode( '<br>', $lines ) : '–';
+				// Said in words, so a missing figure is not read as a zero (observations, item 8).
+				return $lines ? implode( '<br>', $lines ) : '<span class="description">' . esc_html__( 'No volume figure', 'insightweb' ) . '</span>';
 			case 'topic':
 				return '' === $item->topic ? '–' : esc_html( $item->topic );
 		}

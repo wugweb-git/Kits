@@ -170,7 +170,7 @@ function insightweb_page_keywords(): void {
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
-	insightweb_table_toolbar( $table, __( 'Search keywords', 'insightweb' ), 'insightweb-kw', array( 'role', 'topic', 'page_type', 'focus_health', 'owner_flag' ) );
+	insightweb_table_toolbar( $table, __( 'Search keywords', 'insightweb' ), 'insightweb-kw', array( 'role', 'topic', 'page_type', 'path_section', 'focus_health', 'owner_flag' ) );
 	echo '</form>';
 }
 
