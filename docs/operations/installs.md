@@ -282,3 +282,12 @@ The first copy to test.wugweb.com (`ee529cb`, backup `~/aw-backups/20261207-1801
 | staging.animalwrites.in | `~/aw-backups/20261207-182206-staging-insightweb.tgz`, `-insightweb_rec_log.json` (empty log) | 4 to 7 | all five rec tables | 200 issues, 1 attempt, 200 observations | Recommendations tab renders as admin: Open 200, no PHP error text; `error_log` did not grow; home 302 to the login page as before |
 
 Both first attempts are stored as failed, as the rules require while a needed source is not ok and fresh: on test.wugweb.com Bing crawl and Bing keywords failed, Clarity not connected and Rising stale; on staging URL Inspection, Clarity and Rising failed and Search Console and PageSpeed stale.
+
+### 7 Dec 2026 (later): InsightWeb 1.7.0 on test.wugweb.com and staging.animalwrites.in, over SSH
+
+Owner's go in chat ("update the staging and test with the new version", "use SSH"). Version raised to 1.7.0 at `fdec237` (main and kits-suite, CI green on all three runs); same code as `a479da9` apart from the version and the notes. Built with `tools/build/build-dist.py --target insightweb --track commercial`, copied with `rsync -a --delete`; checksum dry run 0 differences on both. Backups first: `~/aw-backups/20261207-185602-{testwugweb,staging}-insightweb.tgz`. animalwrites.in (production) not touched.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.6.0 header (code `a479da9`) | 1.7.0, active, schema 7 | migration reports done; Recommendations tab renders as admin with Open 192, Rejected 5, Done 9 and no PHP error text; `error_log` unchanged (20,816 bytes); home 200 |
+| staging.animalwrites.in | 1.6.0 header (code `a479da9`) | 1.7.0, active, schema 7 | migration reports done; Recommendations tab renders as admin with Open 200 and no PHP error text; `error_log` unchanged (752 bytes); login page 200 |
