@@ -4,7 +4,7 @@ Tags: search console, analytics, keywords, pagespeed, seo
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -111,6 +111,13 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 = Unreleased =
 * Google Trends read by the site itself, both off until connected: the Google Trends RSS feed (trending searches, daily, no key) and SerpApi (Trends interest monthly, rising related searches weekly, with a SerpApi key). Both store the same Rising and Trends rows as the outside worker. Bright Data (Trends, when SerpApi has not answered) and Glimpse (monthly search volume, shown beside Keyword Planner volumes and used in the score), both off until connected.
 
+= 1.7.0 =
+* Recommendations ranked by one unit: about how many extra clicks in 28 days, times confidence and ease. Three places: Fix first, Ranked by priority, and Investigate (what cannot be ranked yet, with the missing input named).
+* Recommendations are stored: each issue keeps one id, its evidence, its history and the owner's decision (act, investigate, monitor, hold), apart from the rules' decision. A daily run (also wp insightweb rec-run) checks done items 14 days later and reopens held items on their review date.
+* Keywords: stop tracking and track again; decided, no action. Index status groups pages not indexed by reason and section. Clarity, Trends and Bing say why a figure is missing.
+* Custom integrations show their real state and the service's answer; presets for Meta, Pinterest and OpenAI ads.
+* Fixed: the recommendation history table is created on MySQL (schema 7); a site that missed it gets its history back once.
+
 = 1.6.0 =
 * Google service account (optional): read Search Console and GA4 with a service-account key instead of Site Kit (Settings → Connections). Read-only scopes; the key is stored encrypted, or kept in a file named by INSIGHTWEB_GOOGLE_SA_FILE. Site Kit stays the fallback.
 * One form per page address: the trailing slash follows the site's permalinks and the host's case is ignored. Stored rows of one page under two forms are merged once in the background.
@@ -187,6 +194,9 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 * Standalone release with native admin UI fallback, daily telemetry cron, credential status diagnostics, and honest empty-state dashboard tiles.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Recommendations ranked, stored and checked; the daily job fills them, or run wp insightweb rec-run.
 
 = 1.6.0 =
 Optional Google service account, AI citation and prompt imports, striking distance 4 to 20, site notes.

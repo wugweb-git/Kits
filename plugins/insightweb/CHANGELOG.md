@@ -2,7 +2,7 @@
 
 Each version's notes also sit in `readme.txt`. Newest first.
 
-## Unreleased
+## 1.7.0 (7 Dec 2026)
 
 - Fixed: the recommendation history table was never created on MySQL, because one of its columns was named `explain`, a reserved word. dbDelta does not report the refusal, so schema 6 was recorded anyway and the copy of the earlier log stored its issues without their history. Schema 7 names the column `explanation`; the installer records a version only once every table exists, otherwise it logs one line an hour and tries again on the next admin request; the records need all five tables; and the migration copies the history of each issue that has none, once (`insightweb_rec_history_fill`), without deleting anything. Tests: `tests/schema-reserved-test.php` fails on a reserved word in any table of the plugin.
 - Recommendations, one ranking unit (`includes/functions/recommendations.php`): Priority = estimated extra clicks in 28 days x confidence (1.0, 0.7, 0.4) x ease (filter `insightweb_rec_ease`, default 1). Three places: `fix_first` (cannot be reached or indexed, then page quality and duplicates), `ranked`, and `investigate` (an input the impact needs is not available; never counted as 0). The earlier per-type score is kept for display and no longer sorts. Click-rate baseline: the site's term curve for keywords and a new page curve for pages (`insightweb_si_page_ctr_curve()` in `compute.php`); the fixed table only as a labelled fallback. Rule registry `insightweb_rec_registry()` and `INSIGHTWEB_REC_RULE_SET_VERSION`. Tests: `tests/rec-engine-test.php`.
