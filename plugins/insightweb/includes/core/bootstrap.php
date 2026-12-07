@@ -62,6 +62,7 @@ foreach ( array(
 	'includes/core/health.php',
 	'includes/functions/content-gaps.php',
 	'includes/functions/dry-run.php',
+	'includes/functions/observations.php', // pure helpers for the screens (tests/observations-test.php)
 	'admin/tables/admin-table.php',
 	'includes/functions/rising.php',
 	'admin/menu.php',

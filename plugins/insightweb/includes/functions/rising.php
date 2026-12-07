@@ -895,7 +895,8 @@ function insightweb_si_rising_top( int $limit = 10, string $since = '' ): array 
 	$t     = insightweb_si_table( 'rising' );
 	$since = $since ? $since : ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-7 days' )->format( 'Y-m-d' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT term, sources, growth, first_seen, last_seen, page, action, status FROM %i WHERE last_seen >= %s AND status <> 'dismissed' ORDER BY growth IS NULL, growth DESC, last_seen DESC LIMIT %d", $t, $since, $limit ), ARRAY_A );
+	// kw_label: the linked keyword's label ('' when none), so the Overview and the CLI name the keyword a page or action came from.
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.term, r.sources, r.growth, r.first_seen, r.last_seen, r.page, r.action, r.status, r.kw_id, (SELECT k.label FROM %i k WHERE k.id = r.kw_id AND r.kw_id > 0) AS kw_label FROM %i r WHERE r.last_seen >= %s AND r.status <> 'dismissed' ORDER BY r.growth IS NULL, r.growth DESC, r.last_seen DESC LIMIT %d", insightweb_si_table( 'keywords' ), $t, $since, $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed columns, placeholders.
 }
 
 add_action(

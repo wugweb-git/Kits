@@ -243,7 +243,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * @param array $assoc Named arguments.
 			 */
 			public function rising( $args, $assoc ) {
-				WP_CLI\Utils\format_items( 'table', insightweb_si_rising_top( (int) ( $assoc['limit'] ?? 10 ) ), array( 'term', 'sources', 'growth', 'first_seen', 'page', 'action', 'status' ) );
+				WP_CLI\Utils\format_items( 'table', insightweb_si_rising_top( (int) ( $assoc['limit'] ?? 10 ) ), array( 'term', 'sources', 'growth', 'first_seen', 'kw_label', 'page', 'action', 'status' ) );
 			}
 
 			/**

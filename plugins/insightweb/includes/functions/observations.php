@@ -1,0 +1,49 @@
+<?php
+/**
+ * Pure helpers for the screen fixes of the observations pass (owner's review, Dec 2026). Each function takes plain
+ * values and returns plain values: no WordPress calls except the translation and escaping-free text, so
+ * tests/observations-test.php can load this file on its own. Screens and tables call them; they do not query.
+ *
+ * @package insightweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * What the Rising list says about a term's keyword. A linked term's page and suggested action belong to its keyword
+ * record (rising.php copies them at the sighting), so they are named after that keyword. A term with no linked keyword
+ * has no keyword figures: its page is the title match (if any) and its action is the rule for new terms.
+ *
+ * @param array  $row      Rising row: kw_id, page, action.
+ * @param string $kw_label Label of the linked keyword record, '' when there is none.
+ * @return array{linked: bool, keyword: string, page: string, action: string, page_note: string, action_note: string}
+ */
+function insightweb_si_rising_keyword_view( array $row, string $kw_label ): array {
+	$linked = (int) ( $row['kw_id'] ?? 0 ) > 0 && '' !== $kw_label;
+	$page   = (string) ( $row['page'] ?? '' );
+	$action = (string) ( $row['action'] ?? '' );
+	if ( $linked ) {
+		/* translators: %s: keyword. */
+		$page_note = sprintf( __( 'Page of keyword "%s"', 'insightweb' ), $kw_label );
+		/* translators: %s: keyword. */
+		$action_note = sprintf( __( 'Suggested for keyword "%s"', 'insightweb' ), $kw_label );
+		return array(
+			'linked'      => true,
+			'keyword'     => $kw_label,
+			'page'        => $page,
+			'action'      => $action,
+			'page_note'   => $page_note,
+			'action_note' => $action_note,
+		);
+	}
+	return array(
+		'linked'      => false,
+		'keyword'     => '',
+		'page'        => $page,
+		'action'      => $action,
+		'page_note'   => '' === $page ? __( 'No keyword linked, and no page title has the term', 'insightweb' ) : __( 'Page whose title has the term; no keyword linked', 'insightweb' ),
+		'action_note' => __( 'No keyword linked: the rule for new terms', 'insightweb' ),
+	);
+}
