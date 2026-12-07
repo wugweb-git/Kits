@@ -1068,5 +1068,6 @@ require __DIR__ . '/rec-store-test.php'; // the recommendation records: states, 
 require __DIR__ . '/rec-sources-test.php'; // the recommendation sources: feeds, source states, the window
 require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
 require __DIR__ . '/observations-test.php'; // the observations pass: Rising, Conflicts, tracking, decisions, index, data quality, Quick wins
+require __DIR__ . '/rec-engine-test.php'; // the recommendation engine: worked example, missing data, places and order, freshness, ease, Opportunity Intelligence attach
 
 exit( $GLOBALS['iw_fail'] );
