@@ -63,6 +63,7 @@ function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $na
 
 const INSIGHTWEB_REST = 'insightweb/v1';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php';
@@ -273,7 +274,7 @@ foreach ( $rows as $x ) {
 	}
 }
 t( $row && $row['custom'] && true === $row['edit']['hasValue'] && ! isset( $row['edit']['value'] ), 'the row says a value exists, never what it is' );
-t( $row && false !== strpos( $row['summary'], 'insightweb_custom_integration_data' ), 'the row says honestly what a custom integration does' );
+t( $row && false === strpos( $row['summary'] . $row['note'], 'insightweb_custom_integration_data' ) && 'Connected' !== $row['status'], 'the row repeats no machine text, and never says Connected without a read' );
 add_filter( 'insightweb_custom_integration_data', 'insightweb_custom_integration_data', 10, 2 );
 $data = apply_filters( 'insightweb_custom_integration_data', array(), 'custom-demo-service' );
 t( 'TOKEN-XYZ' === ( $data['value'] ?? '' ), 'code reads it through the documented filter while connected' );

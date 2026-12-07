@@ -1026,3 +1026,32 @@ body.pw-ui .insightweb-pill--error,body.pw-ui .insightweb-tag--error,body.pw-ui 
 body.pw-ui .insightweb-pill--warning,body.pw-ui .insightweb-tag--warning,body.pw-ui .insightweb-chip--warning{color:var(--insightweb-state-warning-fg);background:var(--insightweb-state-warning-bg);border-color:var(--insightweb-state-warning-border)}
 body.pw-ui .insightweb-pill--info,body.pw-ui .insightweb-tag--info,body.pw-ui .insightweb-chip--info{color:var(--insightweb-state-info-fg);background:var(--insightweb-state-info-bg);border-color:var(--insightweb-state-info-border)}
 body.pw-ui .insightweb-pill--neutral,body.pw-ui .insightweb-tag--neutral,body.pw-ui .insightweb-chip--neutral{color:var(--insightweb-state-neutral-fg);background:var(--insightweb-state-neutral-bg);border-color:var(--insightweb-state-neutral-border)}
+
+/* Read automatically (rest-reader.php): its own block, so it never shares the key disclosure's grid and headings cannot overlap. */
+body.pw-ui .insightweb-readform { display: block; grid-column: 1 / -1; flex: 1 0 100%; width: 100%; box-sizing: border-box; margin: var(--insightweb-gap) 0 0; padding: var(--insightweb-gap) 0 0; border-top: var(--insightweb-bw) solid var(--insightweb-border); }
+body.pw-ui .insightweb-readform__title { margin: 0 0 var(--insightweb-gap-tight); font-size: var(--insightweb-fs-3); font-weight: var(--insightweb-fw-semibold); line-height: 1.4; }
+body.pw-ui .insightweb-readform__help { margin: 0 0 var(--insightweb-gap); }
+body.pw-ui .insightweb-readform__note { margin: var(--insightweb-gap-tight) 0; }
+body.pw-ui .insightweb-readstatus { display: inline-block; margin: 0 0 var(--insightweb-gap); padding: var(--insightweb-space-1) var(--insightweb-space-2); border: var(--insightweb-bw) solid var(--insightweb-state-neutral-border); border-radius: var(--insightweb-radius-card); color: var(--insightweb-state-neutral-fg); background: var(--insightweb-state-neutral-bg); max-width: 100%; overflow-wrap: anywhere; }
+body.pw-ui .insightweb-readstatus--success { color: var(--insightweb-state-success-fg); background: var(--insightweb-state-success-bg); border-color: var(--insightweb-state-success-border); }
+body.pw-ui .insightweb-readstatus--error { color: var(--insightweb-state-error-fg); background: var(--insightweb-state-error-bg); border-color: var(--insightweb-state-error-border); }
+body.pw-ui .insightweb-readform form { display: block; }
+body.pw-ui .insightweb-readform .insightweb-field { display: flex; flex-direction: column; gap: var(--insightweb-gap-tight); min-width: 0; margin: 0 0 var(--insightweb-gap); }
+body.pw-ui .insightweb-readform .insightweb-field > label { font-weight: var(--insightweb-fw-semibold); }
+body.pw-ui .insightweb-readform .insightweb-field > input,
+body.pw-ui .insightweb-readform .insightweb-field > select,
+body.pw-ui .insightweb-readform .insightweb-field > textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
+body.pw-ui .insightweb-readform .insightweb-field--wide { width: 100%; }
+body.pw-ui .insightweb-readform .insightweb-field-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--insightweb-gap); margin: 0 0 var(--insightweb-gap); }
+body.pw-ui .insightweb-readform .insightweb-field-row > .insightweb-field { flex: 0 1 12rem; margin: 0; }
+body.pw-ui .insightweb-readform .insightweb-field-row > .insightweb-field--grow { flex: 1 1 16rem; }
+body.pw-ui .insightweb-readform .insightweb-field-row--map > .insightweb-field { flex: 1 1 12rem; }
+body.pw-ui .insightweb-readform .description { margin: 0; }
+body.pw-ui .insightweb-readform__actions { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; margin: var(--insightweb-gap) 0 0; }
+body.pw-ui .insightweb-readform .insightweb-check { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); margin: 0 0 var(--insightweb-gap); }
+body.pw-ui .insightweb-row__remove { grid-column: 1 / -1; flex: 1 0 100%; display: flex; justify-content: flex-end; margin: var(--insightweb-gap) 0 0; padding: var(--insightweb-gap) 0 0; border-top: var(--insightweb-bw) dashed var(--insightweb-border); }
+@media (max-width: 782px) {
+	body.pw-ui .insightweb-row__remove { justify-content: flex-start; }
+	body.pw-ui .insightweb-readform .insightweb-field-row > .insightweb-field,
+	body.pw-ui .insightweb-readform .insightweb-field-row > .insightweb-field--grow { flex: 1 1 100%; }
+}
