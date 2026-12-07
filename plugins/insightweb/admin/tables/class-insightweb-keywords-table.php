@@ -683,9 +683,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 				$thin = function_exists( 'insightweb_si_thin' ) && insightweb_si_thin( (int) ( $item->impr28 ?? 0 ) );
 				return insightweb_rank_pill( (float) $item->pos28 ) . ( $thin ? ' <span class="insightweb-help" title="' . esc_attr__( 'Fewer impressions than the quick-win minimum: this position says little.', 'insightweb' ) . '">' . esc_html__( 'too few impressions', 'insightweb' ) . '</span>' : '' );
 			case 'trends':
-				if ( null === $item->trends && insightweb_si_trends_failed() ) {
-					return '<span title="' . esc_attr__( 'Google Trends refused the last request, so there is no figure: this says nothing about demand.', 'insightweb' ) . '">' . esc_html__( 'source failed', 'insightweb' ) . '</span>';
-				}
+				// A dash per row; the one run-level notice above the list says when Trends refused (observations, item 7b).
 				return null === $item->trends ? '–' : esc_html( number_format_i18n( (int) $item->trends ) );
 			case 'ubersuggest':
 			case 'vidiq':

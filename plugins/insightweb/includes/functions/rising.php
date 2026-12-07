@@ -159,7 +159,7 @@ function insightweb_si_trends_failed(): bool {
 	static $f = null;
 	if ( null === $f ) {
 		$r = insightweb_si_runs()['rising_trends_interest'] ?? array();
-		$f = ! empty( $r['error'] ) && (int) ( $r['error']['time'] ?? 0 ) >= (int) ( $r['ok'] ?? 0 );
+		$f = insightweb_si_failed_since_good( $r ); // observations.php (testable on its own).
 	}
 	return $f;
 }

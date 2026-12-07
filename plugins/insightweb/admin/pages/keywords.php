@@ -154,6 +154,10 @@ function insightweb_page_keywords(): void {
 	if ( isset( $_GET['not_decided'] ) ) {
 		wp_admin_notice( esc_html__( 'The decision was not saved: give a reason of 3 to 160 characters.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
+	if ( insightweb_si_trends_failed() ) { // One notice for the run, not "source failed" on every row (observations, item 7b).
+		/* translators: %s: date and time of the refused request. */
+		wp_admin_notice( esc_html( sprintf( __( 'Google Trends refused the last request (%s), so the Trends column has no figures from that run. This says nothing about demand.', 'insightweb' ), wp_date( 'j M Y, H:i', (int) ( insightweb_si_runs()['rising_trends_interest']['error']['time'] ?? 0 ) ) ) ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
+	}
 	if ( isset( $_GET['decide_kw'] ) && absint( wp_unslash( $_GET['decide_kw'] ) ) > 0 ) {
 		insightweb_keywords_decision_form( absint( wp_unslash( $_GET['decide_kw'] ) ) );
 	}

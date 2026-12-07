@@ -143,3 +143,9 @@ iw_check( false !== strpos( $dates, 'Last failure: ' . gmdate( 'j M Y, H:i', 176
 iw_check( false !== strpos( $dates, 'Last good data: ' . gmdate( 'j M Y, H:i', 1764633600 ) ), 'clarity: the last good data carries its date and time' );
 iw_check( false !== strpos( insightweb_si_run_failure_dates( 'never-ran' ), 'Last good data: none yet' ), 'clarity: a source with no good data says none yet' );
 unset( $GLOBALS['iw_options']['insightweb_runs'] );
+
+/* ---------- 7b. Trends: one run-level notice, a dash per row, decided from the run log ---------- */
+
+iw_check( true === insightweb_si_failed_since_good( array( 'ok' => 5, 'error' => array( 'time' => 10 ) ) ), 'trends: a failure after the last good run counts as failed' );
+iw_check( false === insightweb_si_failed_since_good( array( 'ok' => 10, 'error' => array( 'time' => 5 ) ) ), 'trends: a good run after an old failure is not failed' );
+iw_check( false === insightweb_si_failed_since_good( array( 'ok' => 5 ) ) && false === insightweb_si_failed_since_good( array() ), 'trends: no error recorded is not failed' );

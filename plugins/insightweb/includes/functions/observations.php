@@ -104,3 +104,12 @@ function insightweb_si_path_section( string $path ): string {
 	$parts = array_values( array_filter( explode( '/', trim( (string) $p, '/' ) ), 'strlen' ) );
 	return $parts ? '/' . $parts[0] . '/' : '/';
 }
+
+/**
+ * Whether a source's last run failed with nothing good stored after the failure (a run-log entry, run-log.php).
+ *
+ * @param array $r One source's run-log entry: ok (time of the last good run), error (time, message).
+ */
+function insightweb_si_failed_since_good( array $r ): bool {
+	return ! empty( $r['error'] ) && (int) ( $r['error']['time'] ?? 0 ) >= (int) ( $r['ok'] ?? 0 );
+}
