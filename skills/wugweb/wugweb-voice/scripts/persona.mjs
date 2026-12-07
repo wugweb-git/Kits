@@ -3,6 +3,7 @@
 //
 //   node scripts/persona.mjs import <snapshot.json>   take in a persona snapshot, then write the stats
 //   node scripts/persona.mjs stats                    recompute the stats from the skill's files only
+//   node scripts/persona.mjs render                   rewrite references/persona.md from the last recorded ingestion
 //
 // The owner keeps a persona system outside this repository. It takes in his writing,
 // re-derives his persona on a schedule and shows it to him. This script is the bridge:
@@ -10,14 +11,16 @@
 // this skill's own terms.
 //
 // What a snapshot is: one JSON file with `capturedAt`, `source`, `style`
-// (`confidenceScore`, `writingStyle`, `communicationStyle`), `traits` (name, value,
-// confidence, evidenceCount) and `timeline` (createdAt, reason, confidenceDelta).
+// (`writingStyle`, `communicationStyle`), `traits` (name, value, confidence,
+// evidenceCount) and `timeline` (createdAt, reason).
 // It is read from a path outside the repository and is never copied into it.
 //
 // What is taken: how he writes (voice words, sentence and punctuation measures,
 // directness, formality, verbosity, abstraction, urgency) and how often he accepts
 // what the persona produces. What is never taken: how he decides, what he values, any
-// summary of him as a person, and any of his raw text. This skill holds style only.
+// summary of him as a person, any of his raw text, and the persona system's one overall
+// confidence figure or its changes (owner, 2026-12-07, ruling R-016). A snapshot that
+// still carries that figure is read without it. This skill holds style only.
 //
 // Everything taken enters as a CANDIDATE. A persona is a model's summary of his
 // writing, not his writing, so nothing here becomes a rule until he confirms it or
@@ -117,13 +120,12 @@ function personaPart(snap) {
   const fb = (snap.traits || []).find((t) => t.traitName === OUTPUT_TRAIT);
   return {
     capturedAt: snap.capturedAt,
-    confidence: round(snap.style?.confidenceScore),
     voiceWords: String(cs.synthesis?.voice || '').split(',').map((w) => w.trim()).filter(Boolean),
     writing: { sentences: ws.sentenceCount ?? null, paragraphs: ws.paragraphCount ?? null, avgSentenceWords: round(ws.avgSentenceLength, 1), punctuationDensity: round(ws.punctuationDensity, 3), usesBullets: ws.usesBullets ?? null },
     communication: { directness: round(cs.directness), formality: round(cs.formality), passiveLikelihood: round(cs.passiveLikelihood), urgency: round(cs.urgency) },
     traits,
     accepted: fb ? { rate: round(fb.traitValue), confidence: round(fb.confidence), responses: fb.evidenceCount } : null,
-    rebuilds: (snap.timeline || []).filter((e) => e.reason === 'persona_rebuild').map((e) => ({ date: String(e.createdAt).slice(0, 10), confidenceDelta: round(e.confidenceDelta, 3) })),
+    rebuilds: (snap.timeline || []).filter((e) => e.reason === 'persona_rebuild').map((e) => ({ date: String(e.createdAt).slice(0, 10) })),
   };
 }
 
@@ -165,15 +167,27 @@ ${t.join('\n') || '| None | | | |'}
 
 - In a voice check, a draft that runs against a candidate here is reported as a question ("the persona reads him as concise; this paragraph runs 40 words a sentence"), never as a fail.
 - When writing, the fixed owner rules come first. A candidate here may break a tie between two phrasings and is named when it does.
-- The persona system's overall confidence is ${pct(p.confidence)}, but its traits rest on ${Math.min(...Object.values(p.traits).map((v) => v.evidence), Infinity) === Infinity ? 'no' : Math.min(...Object.values(p.traits).map((v) => v.evidence))} to ${Math.max(0, ...Object.values(p.traits).map((v) => v.evidence))} examples each. Weigh a trait by its own example count, not by the overall figure.
+- The traits rest on ${Math.min(...Object.values(p.traits).map((v) => v.evidence), Infinity) === Infinity ? 'no' : Math.min(...Object.values(p.traits).map((v) => v.evidence))} to ${Math.max(0, ...Object.values(p.traits).map((v) => v.evidence))} examples each. Weigh a trait by its own example count. The persona system's one overall figure is not taken into this skill.
 - Where a candidate here disagrees with a confirmed rule or with his samples, the rule and the samples win and the difference is reported.
 `;
   writeFileSync(join(ROOT, 'references', 'persona.md'), md);
 }
 
+/** A persona part without the overall figure or its changes. Rows recorded before 2026-12-07 still hold them; they are dropped as the row is read. */
+function withoutOverall(persona) {
+  if (!persona) return persona;
+  const { confidence, ...rest } = persona;
+  return { ...rest, rebuilds: (persona.rebuilds || []).map((r) => ({ date: r.date })) };
+}
+
 function readLog() {
   const p = join(ROOT, 'stats', 'ingestions.jsonl');
-  return existsSync(p) ? readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+  if (!existsSync(p)) return [];
+  return readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => {
+    const e = JSON.parse(l);
+    const change = e.change ? (({ personaConfidence, ...c }) => c)(e.change) : e.change;
+    return { ...e, persona: withoutOverall(e.persona), change };
+  });
 }
 
 function delta(a, b) { return a == null || b == null ? null : round(b - a, 3); }
@@ -183,7 +197,7 @@ function writeStats(persona) {
   const s = skillStats();
   const log = readLog();
   const last = log[log.length - 1];
-  const p = persona || (last && last.persona) || null;
+  const p = withoutOverall(persona || (last && last.persona) || null);
   const current = { generated: new Date().toISOString().slice(0, 10), skill: s, persona: p, ingestions: log.length };
   writeFileSync(join(ROOT, 'stats', 'current.json'), JSON.stringify(current, null, 2) + '\n');
 
@@ -211,19 +225,19 @@ function writeStats(persona) {
     '| Voice checks run on real pieces | not recorded | The skill does not log its checks yet |', '',
     '## Growth per ingestion', '',
     'One row each time a persona snapshot is taken in. "Before" is the state at the previous ingestion.', '',
-    '| # | Date | Persona confidence | Sentences analysed | Accepted | Samples here | Candidates | Observed rules | Modes calibrated |', '|---|---|---|---|---|---|---|---|---|',
+    '| # | Date | Sentences analysed | Accepted | Samples here | Candidates | Observed rules | Modes calibrated |', '|---|---|---|---|---|---|---|---|',
     ...(log.length ? log.map((e, i) => {
       const d = e.change || {};
       const cell = (now, ch, unit = '') => `${now ?? ''}${ch == null ? '' : ` (${sign(ch, unit)})`}`;
-      return `| ${i + 1} | ${e.date} | ${cell(pct(e.persona.confidence), d.personaConfidence == null ? null : Math.round(d.personaConfidence * 100), ' pts')} | ${cell(e.persona.writing.sentences, d.sentences)} | ${e.persona.accepted ? cell(`${pct(e.persona.accepted.rate)} of ${e.persona.accepted.responses}`, d.responses, ' responses') : ''} | ${cell(e.skill.samples, d.samples)} | ${cell(e.skill.candidates, d.candidates)} | ${cell(e.skill.observed, d.observed)} | ${cell(e.skill.modesCalibrated, d.modesCalibrated)} |`;
-    }) : ['| | none yet | | | | | | | |']), '',
+      return `| ${i + 1} | ${e.date} | ${cell(e.persona.writing.sentences, d.sentences)} | ${e.persona.accepted ? cell(`${pct(e.persona.accepted.rate)} of ${e.persona.accepted.responses}`, d.responses, ' responses') : ''} | ${cell(e.skill.samples, d.samples)} | ${cell(e.skill.candidates, d.candidates)} | ${cell(e.skill.observed, d.observed)} | ${cell(e.skill.modesCalibrated, d.modesCalibrated)} |`;
+    }) : ['| | none yet | | | | | | |']), '',
     '## Persona rebuilds, from the persona system', '',
-    'Each time the persona system re-derived the persona from his text, and how much its own confidence moved. This is its record, not this skill\'s.', '',
-    '| Date | Confidence change |', '|---|---|',
-    ...(p && p.rebuilds && p.rebuilds.length ? p.rebuilds.map((r) => `| ${r.date} | ${sign(Math.round(r.confidenceDelta * 1000) / 10, ' pts')} |`) : ['| none recorded | |']), '',
+    'Each date the persona system re-derived the persona from his text. This is its record, not this skill\'s.', '',
+    '| # | Date |', '|---|---|',
+    ...(p && p.rebuilds && p.rebuilds.length ? p.rebuilds.map((r, i) => `| ${i + 1} | ${r.date} |`) : ['| | none recorded |']), '',
     '## How to read this', '',
     '- The skill grows only three ways: a sample of his own writing, a ruling from him, or a correction that changes a rule. A persona snapshot adds candidates and context; it never adds a rule.',
-    '- A high persona confidence with few examples behind each trait is a reason for care, not for trust.',
+    '- A trait with few examples behind it is a reason for care, not for trust. Read each trait by its own example count.',
     '- "Modes calibrated" is the number to watch. Until it moves, every voice check reports low confidence, which is correct.', ''].filter((l) => l !== '').join('\n').replace(/\n(## )/g, '\n\n$1').replace(/\n(\| [^|]+ \|[^\n]*\n\|---)/g, '\n\n$1');
   writeFileSync(join(ROOT, 'stats', 'README.md'), md + '\n');
   return { s, p, log };
@@ -245,7 +259,7 @@ if (cmd === 'import') {
   const s = skillStats();
   const skill = { samples: s.samples.total, words: s.samples.words, rulings: s.rulings, confirmed: s.rules.confirmed, observed: s.rules.observed, candidates: s.rules.candidates, modesCalibrated: s.modesCalibrated };
   const change = prev ? {
-    personaConfidence: delta(prev.persona.confidence, p.confidence), sentences: delta(prev.persona.writing.sentences, p.writing.sentences),
+    sentences: delta(prev.persona.writing.sentences, p.writing.sentences),
     responses: delta(prev.persona.accepted?.responses, p.accepted?.responses), samples: delta(prev.skill.samples, skill.samples), candidates: delta(prev.skill.candidates, skill.candidates),
     observed: delta(prev.skill.observed, skill.observed), modesCalibrated: delta(prev.skill.modesCalibrated, skill.modesCalibrated),
     voiceWordsAdded: p.voiceWords.filter((w) => !prev.persona.voiceWords.includes(w)), voiceWordsDropped: prev.persona.voiceWords.filter((w) => !p.voiceWords.includes(w)),
@@ -257,11 +271,21 @@ if (cmd === 'import') {
   console.log(`Ingestion ${log.length + 1} recorded for ${p.capturedAt}.`);
   console.log(`Taken as candidates: ${p.voiceWords.length} voice words, ${Object.keys(p.traits).length} writing traits, ${Object.values(p.writing).filter((v) => v != null).length} writing measures.`);
   console.log(`Left in the persona system: decision style, the summary of him as a person, ${(snap.traits || []).filter((t) => !VOICE_TRAITS[t.traitName] && t.traitName !== OUTPUT_TRAIT).length} traits about deciding.`);
-  if (change) console.log(`Since the last ingestion: persona confidence ${change.personaConfidence >= 0 ? '+' : ''}${Math.round((change.personaConfidence || 0) * 100)} points, sentences analysed ${change.sentences >= 0 ? '+' : ''}${change.sentences ?? 0}, samples here ${change.samples >= 0 ? '+' : ''}${change.samples}.`);
+  if (change) console.log(`Since the last ingestion: sentences analysed ${change.sentences >= 0 ? '+' : ''}${change.sentences ?? 0}, samples here ${change.samples >= 0 ? '+' : ''}${change.samples}.`);
   console.log('Wrote references/persona.md, stats/ingestions.jsonl, stats/current.json, stats/README.md. No rule was added.');
 } else if (cmd === 'stats') {
   const { s } = writeStats();
   console.log(`Stats rewritten: ${s.samples.total} samples, ${s.rules.confirmed} confirmed, ${s.rules.observed} observed, ${s.rules.candidates} candidates, ${s.modesCalibrated} of ${s.modes.length} modes calibrated.`);
+} else if (cmd === 'render') {
+  // Rewrites the generated persona page from the last recorded ingestion. Reads no snapshot.
+  const log = readLog();
+  const last = log[log.length - 1];
+  if (!last) { console.error('No ingestion is recorded, so there is nothing to render.'); process.exit(2); }
+  const old = has('references/persona.md') ? read('references/persona.md') : '';
+  const source = (old.match(/Source: (.+?)\.\n/) || [])[1] || 'the owner\'s persona system';
+  writePersonaMd(last.persona, source);
+  writeStats();
+  console.log(`Rendered references/persona.md from the ingestion of ${last.date}. Stats rewritten. No rule was added.`);
 } else {
-  console.error('Usage: node scripts/persona.mjs import <snapshot.json> | stats'); process.exit(2);
+  console.error('Usage: node scripts/persona.mjs import <snapshot.json> | stats | render'); process.exit(2);
 }

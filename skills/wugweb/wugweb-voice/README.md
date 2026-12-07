@@ -33,7 +33,7 @@ rules, says the voice is not calibrated, and keeps confidence low.
 | `references/persona.md` | Generated: the writing parts of the owner's persona, taken in as candidates. Never edited by hand | no, generated |
 | `stats/README.md` | Generated: where the skill stands, confidence by mode, output measures, and growth per ingestion | no, generated |
 | `stats/ingestions.jsonl`, `stats/current.json` | The ingestion log and the current numbers behind that page | no, generated |
-| `scripts/persona.mjs` | Takes in a persona snapshot and writes the stats; `stats` alone recomputes them | yes |
+| `scripts/persona.mjs` | Takes in a persona snapshot and writes the stats; `stats` alone recomputes them; `render` rewrites the persona page from the last ingestion | yes |
 | `references/tooling.md` | The only file that names tools and helper skills | yes |
 | `scripts/check.mjs` | Mechanical voice check: findings by severity and group, facts to trace, text measures as information | yes |
 | `scripts/regress.mjs`, `evals/baseline.json` | Compares the findings on the test drafts with the saved baseline | script yes; baseline by `--update` |

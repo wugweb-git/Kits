@@ -48,22 +48,22 @@ How good what the skill produces is, from the two places that measure it.
 ## Growth per ingestion
 One row each time a persona snapshot is taken in. "Before" is the state at the previous ingestion.
 
-| # | Date | Persona confidence | Sentences analysed | Accepted | Samples here | Candidates | Observed rules | Modes calibrated |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 2026-12-07 | 98% | 96 | 83% of 24 | 7 | 15 | 0 | 0 |
+| # | Date | Sentences analysed | Accepted | Samples here | Candidates | Observed rules | Modes calibrated |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-07 | 96 | 83% of 24 | 7 | 15 | 0 | 0 |
 
 ## Persona rebuilds, from the persona system
-Each time the persona system re-derived the persona from his text, and how much its own confidence moved. This is its record, not this skill's.
+Each date the persona system re-derived the persona from his text. This is its record, not this skill's.
 
-| Date | Confidence change |
+| # | Date |
 |---|---|
-| 2026-11-19 | +3.9 pts |
-| 2026-11-19 | +3.9 pts |
-| 2026-11-18 | +2.7 pts |
-| 2026-07-06 | +2.7 pts |
-| 2026-07-05 | +4 pts |
+| 1 | 2026-11-19 |
+| 2 | 2026-11-19 |
+| 3 | 2026-11-18 |
+| 4 | 2026-07-06 |
+| 5 | 2026-07-05 |
 
 ## How to read this
 - The skill grows only three ways: a sample of his own writing, a ruling from him, or a correction that changes a rule. A persona snapshot adds candidates and context; it never adds a rule.
-- A high persona confidence with few examples behind each trait is a reason for care, not for trust.
+- A trait with few examples behind it is a reason for care, not for trust. Read each trait by its own example count.
 - "Modes calibrated" is the number to watch. Until it moves, every voice check reports low confidence, which is correct.

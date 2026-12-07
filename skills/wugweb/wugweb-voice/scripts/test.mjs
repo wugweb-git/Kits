@@ -186,5 +186,23 @@ t('export carries the voice check', exp.includes('## The voice check'));
 }
 t('export has no em or en dashes', !/[\u2014\u2013]/.test(exp));
 
+// The persona system's overall confidence figure is not taken (owner, 2026-12-07, R-016).
+{
+  const overall = /overall confidence is \d|Persona confidence|confidenceDelta|confidenceScore|personaConfidence/;
+  for (const f of ['references/persona.md', 'stats/README.md', 'stats/current.json']) {
+    if (existsSync(join(ROOT, f))) t(`no overall persona figure in ${f}`, !overall.test(read(f)));
+  }
+  const src = read('scripts/persona.mjs').split('\n').filter((l) => !/^\s*(\/\/|\/\*\*)/.test(l)).join('\n');
+  t('persona script does not read the overall figure from a snapshot', !/confidenceScore|confidenceDelta/.test(src));
+  if (existsSync(join(ROOT, 'stats/current.json'))) {
+    const cur = JSON.parse(read('stats/current.json'));
+    t('current stats: persona part has no overall figure', !cur.persona || !('confidence' in cur.persona));
+    t('current stats: rebuilds carry dates only', !cur.persona || (cur.persona.rebuilds || []).every((r) => Object.keys(r).join() === 'date'));
+    const log = existsSync(join(ROOT, 'stats/ingestions.jsonl')) ? read('stats/ingestions.jsonl').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+    const old = log.filter((e) => e.persona && 'confidence' in e.persona).length;
+    t('a log row recorded with the old figure is read and the figure dropped', old === 0 || (cur.ingestions === log.length && !('confidence' in (cur.persona || {}))));
+  }
+}
+
 console.log(failed ? `\n${failed} failed` : '\nall passed');
 process.exit(failed ? 1 : 0);

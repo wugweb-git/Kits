@@ -42,5 +42,5 @@ Only the parts about writing are taken. How he decides, what he values and any d
 
 - In a voice check, a draft that runs against a candidate here is reported as a question ("the persona reads him as concise; this paragraph runs 40 words a sentence"), never as a fail.
 - When writing, the fixed owner rules come first. A candidate here may break a tie between two phrasings and is named when it does.
-- The persona system's overall confidence is 98%, but its traits rest on 5 to 5 examples each. Weigh a trait by its own example count, not by the overall figure.
+- The traits rest on 5 to 5 examples each. Weigh a trait by its own example count. The persona system's one overall figure is not taken into this skill.
 - Where a candidate here disagrees with a confirmed rule or with his samples, the rule and the samples win and the difference is reported.

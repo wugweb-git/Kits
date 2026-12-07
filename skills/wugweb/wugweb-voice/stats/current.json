@@ -159,7 +159,6 @@
   },
   "persona": {
     "capturedAt": "2026-12-07",
-    "confidence": 0.98,
     "voiceWords": [
       "direct",
       "architectural",
@@ -210,24 +209,19 @@
     },
     "rebuilds": [
       {
-        "date": "2026-11-19",
-        "confidenceDelta": 0.039
+        "date": "2026-11-19"
       },
       {
-        "date": "2026-11-19",
-        "confidenceDelta": 0.039
+        "date": "2026-11-19"
       },
       {
-        "date": "2026-11-18",
-        "confidenceDelta": 0.027
+        "date": "2026-11-18"
       },
       {
-        "date": "2026-07-06",
-        "confidenceDelta": 0.027
+        "date": "2026-07-06"
       },
       {
-        "date": "2026-07-05",
-        "confidenceDelta": 0.04
+        "date": "2026-07-05"
       }
     ]
   },
