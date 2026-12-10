@@ -91,8 +91,9 @@ function insightweb_si_gsc_rows( $module, array $dims, string $day, string $url 
  * @param array  $qp     The truncated query + page rows.
  * @param array  $pages  The day's page rows (date + page), for the page list and its order.
  * @param float  $until  Stop starting new page calls after this time (microtime), 0 for no limit.
- * @return array|WP_Error array{rows: array, pages: int, left: int, full: bool} rows replaces $qp; left counts pages with
- *                        impressions not fetched one by one; full is true when a single page also hit the limit.
+ * @return array array{rows: array, pages: int, left: int, full: bool, error: string} rows replaces $qp; left counts pages
+ *                with impressions not fetched one by one; full is true when a single page also hit the limit; error is the
+ *                first page's problem, '' when every page asked loaded.
  */
 function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pages, float $until = 0 ) {
 	usort( $pages, fn( $a, $b ) => $b[2] <=> $a[2] );
@@ -100,6 +101,7 @@ function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pag
 	$split = array();
 	$rows  = array();
 	$full  = false;
+	$error = '';
 	foreach ( array_slice( $pages, 0, INSIGHTWEB_SI_GSC_SPLIT ) as $p ) {
 		if ( $until && microtime( true ) > $until ) {
 			break; // Out of time: the pages left keep the first request's rows, and the day stays marked truncated.
@@ -107,7 +109,9 @@ function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pag
 		$url = (string) $p[0][1];
 		$got = insightweb_si_gsc_rows( $module, array( 'date', 'query' ), $day, $url );
 		if ( is_wp_error( $got ) ) {
-			return $got;
+			// One page that fails keeps the first request's rows for it; the other pages are still fetched (11 Dec 2026).
+			$error = $error ?: $got->get_error_message();
+			continue;
 		}
 		$full          = $full || count( $got ) >= INSIGHTWEB_SI_GSC_LIMIT;
 		$split[ $url ] = true;
@@ -125,6 +129,7 @@ function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pag
 		'pages' => count( $split ),
 		'left'  => max( 0, count( $pages ) - count( $split ) ),
 		'full'  => $full,
+		'error' => $error,
 	);
 }
 
@@ -137,7 +142,10 @@ function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pag
  * @return array|WP_Error array{total: array, q: array, qp: array, truncated: string[]}
  */
 function insightweb_si_gsc_fetch_day( $module, string $day, float $until = 0 ) {
-	$out = array( 'truncated' => array() );
+	$out = array(
+		'truncated' => array(),
+		'failed'    => array(), // report => its problem, for a report that did not load (the day keeps the others)
+	);
 	foreach ( array(
 		'total' => array( 'date' ),
 		'q'     => array( 'date', 'query' ),
@@ -149,11 +157,10 @@ function insightweb_si_gsc_fetch_day( $module, string $day, float $until = 0 ) {
 	) as $key => $dims ) {
 		$rows = insightweb_si_gsc_rows( $module, $dims, $day );
 		if ( is_wp_error( $rows ) ) {
-			if ( in_array( $key, array( 'c', 'cp', 'cq' ), true ) ) {
-				$out[ $key ] = array(); // the country split is extra: a failure there does not lose the day's other rows
-				continue;
-			}
-			return $rows;
+			// A report that fails is left out of the day's store (its stored rows stay); the other reports are still kept.
+			$out['failed'][ $key ] = $rows->get_error_message();
+			$out[ $key ]           = array();
+			continue;
 		}
 		if ( count( $rows ) >= INSIGHTWEB_SI_GSC_LIMIT && ! in_array( $key, array( 'cp', 'cq' ), true ) ) {
 			$out['truncated'][] = $key; // the country detail keeps only its most-shown rows anyway, so it is never "truncated"
@@ -162,14 +169,17 @@ function insightweb_si_gsc_fetch_day( $module, string $day, float $until = 0 ) {
 	}
 	if ( in_array( 'qp', $out['truncated'], true ) ) {
 		$split = insightweb_si_gsc_split_qp( $module, $day, $out['qp'], $out['p'], $until );
-		if ( is_wp_error( $split ) ) {
-			return $split;
-		}
 		$out['qp']    = $split['rows'];
 		$out['split'] = $split['pages'];
-		if ( ! $split['left'] && ! $split['full'] ) {
+		if ( ! empty( $split['error'] ) ) {
+			$out['failed']['qp-split'] = $split['error']; // the pages that did load are kept; the rest keep the first request's rows
+		}
+		if ( ! $split['left'] && ! $split['full'] && empty( $split['error'] ) ) {
 			$out['truncated'] = array_values( array_diff( $out['truncated'], array( 'qp' ) ) );
 		}
+	}
+	if ( count( array_diff_key( $out['failed'], array( 'qp-split' => true ) ) ) >= 7 ) {
+		return new WP_Error( 'insightweb_gsc', reset( $out['failed'] ) ); // every report failed: nothing to keep
 	}
 	return $out;
 }
@@ -247,7 +257,8 @@ function insightweb_si_gsc_store_day( string $day, array $data ) {
 		$merged[ $key ] = array( $m[0], $m[1], $m[2], $m[3] + $v[3], $impr, $impr ? ( $m[5] * $m[4] + $v[5] * $v[4] ) / $impr : 0 );
 	}
 	$rows = array_map( fn( $v ) => array( $v[0], $v[1], '' === $v[1] ? '' : md5( $v[1] ), $v[2], $v[3], $v[4], $v[5] ), array_values( $merged ) );
-	$n    = insightweb_si_obs_replace_day( 'gsc', $day, $rows, 'day', array( 'total', 'q', 'qp', 'p', 'c', 'cp', 'cq' ), 'gsc' ); // only the rows this run writes
+	$kept = array_values( array_diff( array( 'total', 'q', 'qp', 'p', 'c', 'cp', 'cq' ), array_keys( (array) ( $data['failed'] ?? array() ) ) ) );
+	$n    = insightweb_si_obs_replace_day( 'gsc', $day, $rows, 'day', $kept, 'gsc' ); // only the reports that loaded are replaced
 	if ( is_wp_error( $n ) ) {
 		/* translators: 1: date, 2: database error. */
 		return new WP_Error( 'insightweb_store', sprintf( __( 'Search Console rows for %1$s could not be saved, so the earlier rows were kept: %2$s', 'insightweb' ), $day, $n->get_error_message() ) );
@@ -302,10 +313,11 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 		'search-console',
 		function ( $module ) use ( $days, $dry ) {
 			$rep   = array(
-				'days'      => array(),
-				'rows'      => 0,
-				'truncated' => array(),
-				'error'     => '',
+				'days'       => array(),
+				'rows'       => 0,
+				'truncated'  => array(),
+				'incomplete' => array(), // day => the reports that did not load (the rest of the day is stored)
+				'error'      => '',
 			);
 			$start = microtime( true );
 			foreach ( $days as $i => $day ) {
@@ -321,6 +333,9 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 				}
 				if ( $data['truncated'] ) {
 					$rep['truncated'][ $day ] = $data['truncated'];
+				}
+				if ( ! empty( $data['failed'] ) ) {
+					$rep['incomplete'][ $day ] = array_keys( $data['failed'] );
 				}
 				if ( ! empty( $data['split'] ) ) {
 					$rep['split'][ $day ] = $data['split'];
@@ -364,6 +379,11 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 		$done = array_keys( $report['days'] );
 		if ( $report['error'] ) {
 			insightweb_si_run_fail( 'gsc', $report['error'] );
+		} elseif ( $report['incomplete'] ) {
+			// The good reports are stored; the card shows the problem until a later run loads those days in full.
+			$first = (string) array_key_first( $report['incomplete'] );
+			/* translators: 1: number of days, 2: first date, 3: the reports that did not load, e.g. "total, qp". */
+			insightweb_si_run_fail( 'gsc', sprintf( __( 'Search Console did not load some reports for %1$d day(s), from %2$s (%3$s). The other reports of those days are stored.', 'insightweb' ), count( $report['incomplete'] ), $first, implode( ', ', (array) $report['incomplete'][ $first ] ) ) );
 		} else {
 			insightweb_si_run_ok(
 				'gsc',

@@ -22,6 +22,8 @@ const INSIGHTWEB_SI_GSC_TYPES_CRON = 'insightweb_gsc_types';
 const INSIGHTWEB_SI_INSPECT_CRON   = 'insightweb_inspect';
 const INSIGHTWEB_SI_INSPECT_MORE   = 'insightweb_inspect_more';
 const INSIGHTWEB_SI_INSPECT_QUEUE  = 'insightweb_inspect_queue';
+const INSIGHTWEB_SI_TYPES_PAGE_ROWS = 1000; // Rows per Discover / Google News request (Search Console allows up to 25,000).
+const INSIGHTWEB_SI_TYPES_PAGES     = 10;   // Pages per day and type: up to 10,000 pages; a day that fills them is marked truncated.
 const INSIGHTWEB_SI_INSPECT_CAP    = 2000; // Google's daily URL Inspection limit per site. Filter insightweb_si_inspect_cap lowers it.
 const INSIGHTWEB_SI_INSPECT_BUDGET = 15;   // Seconds per cron step (12 Nov 2026: 25 left too little room under the host's 30-second PHP limit; the 11 Nov run died mid-step).
 const INSIGHTWEB_SI_INSPECT_GAP    = 300;  // Seconds between cron steps (WP-Cron runs them only when the site has visits).
@@ -118,33 +120,48 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 			}
 			list( $service, $property ) = $svc;
 			$req_cls = $service instanceof InsightWeb_GSA_Service ? 'InsightWeb_GSA_Req' : '\Google\Site_Kit_Dependencies\Google\Service\SearchConsole\SearchAnalyticsQueryRequest';
-			$rep     = array(
-				'rows'  => 0,
-				'up_to' => '',
+			$rep = array(
+				'rows'      => 0,
+				'up_to'     => '',
+				'truncated' => array(), // "discover 2026-12-10" and the like: a day that filled every page
 			);
 			foreach ( array(
 				'discover'   => 'discover',
 				'googleNews' => 'gnews',
 			) as $type => $metric ) {
 				foreach ( $days as $day ) {
-					$req = new $req_cls();
-					$req->setStartDate( $day );
-					$req->setEndDate( $day );
-					$req->setDimensions( array( 'page' ) );
-					$req->setType( $type );
-					$req->setRowLimit( 1000 );
-					try {
-						$resp = $service->searchanalytics->query( $property, $req );
-					} catch ( Throwable $e ) {
-						/* translators: 1: Discover or Google News, 2: the problem. */
-						return new WP_Error( 'insightweb_gsc', sprintf( __( '%1$s could not be read: %2$s', 'insightweb' ), $type, wp_strip_all_tags( $e->getMessage() ) ) );
-					}
+					// Page through the day: each page is one request of INSIGHTWEB_SI_TYPES_PAGE_ROWS rows, up to INSIGHTWEB_SI_TYPES_PAGES
+					// pages. A day that still fills the last page is recorded as truncated, never stored as if complete.
 					$rows = array();
-					foreach ( (array) $resp->getRows() as $row ) {
-						$path = insightweb_si_path( (string) ( $row->getKeys()[0] ?? '' ) );
-						if ( '' !== $path ) {
-							$rows[ $path ] = array( (int) ( $rows[ $path ][0] ?? 0 ) + (int) $row->getClicks(), (int) ( $rows[ $path ][1] ?? 0 ) + (int) $row->getImpressions() ); // two addresses of one page add up
+					$full = false;
+					for ( $page = 0; $page < INSIGHTWEB_SI_TYPES_PAGES; $page++ ) {
+						$req = new $req_cls();
+						$req->setStartDate( $day );
+						$req->setEndDate( $day );
+						$req->setDimensions( array( 'page' ) );
+						$req->setType( $type );
+						$req->setRowLimit( INSIGHTWEB_SI_TYPES_PAGE_ROWS );
+						$req->setStartRow( $page * INSIGHTWEB_SI_TYPES_PAGE_ROWS );
+						try {
+							$resp = $service->searchanalytics->query( $property, $req );
+						} catch ( Throwable $e ) {
+							/* translators: 1: Discover or Google News, 2: the problem. */
+							return new WP_Error( 'insightweb_gsc', sprintf( __( '%1$s could not be read: %2$s', 'insightweb' ), $type, wp_strip_all_tags( $e->getMessage() ) ) );
 						}
+						$got = (array) $resp->getRows();
+						foreach ( $got as $row ) {
+							$path = insightweb_si_path( (string) ( $row->getKeys()[0] ?? '' ) );
+							if ( '' !== $path ) {
+								$rows[ $path ] = array( (int) ( $rows[ $path ][0] ?? 0 ) + (int) $row->getClicks(), (int) ( $rows[ $path ][1] ?? 0 ) + (int) $row->getImpressions() ); // two addresses of one page add up
+							}
+						}
+						$full = count( $got ) >= INSIGHTWEB_SI_TYPES_PAGE_ROWS;
+						if ( ! $full ) {
+							break;
+						}
+					}
+					if ( $full ) {
+						$rep['truncated'][] = $metric . ' ' . $day;
 					}
 					$rep[ $metric ][ $day ] = count( $rows );
 					$rep['rows']           += count( $rows );
@@ -170,7 +187,12 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 	if ( '' === $out['up_to'] ) {
 		unset( $out['up_to'] ); // No Discover or News figures in those days: the run still counts as done.
 	}
-	insightweb_si_run_ok( 'gsc_types', $out );
+	if ( ! empty( $out['truncated'] ) ) {
+		/* translators: 1: the days and types that filled every page, e.g. "discover 2026-12-10". */
+		insightweb_si_run_fail( 'gsc_types', sprintf( __( 'Discover or Google News reached the row limit on %s: the rows past it are not stored.', 'insightweb' ), implode( ', ', $out['truncated'] ) ) );
+	} else {
+		insightweb_si_run_ok( 'gsc_types', $out );
+	}
 	return $out;
 }
 add_action( INSIGHTWEB_SI_GSC_TYPES_CRON, fn() => insightweb_si_gsc_types_run() );
