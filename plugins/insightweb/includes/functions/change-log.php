@@ -25,6 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const INSIGHTWEB_CHANGE_LOG_OPTION = 'insightweb_change_log'; // 1 on, 0 off; absent means on.
 const INSIGHTWEB_CHANGE_RECENT     = 2; // Days: a post dated further back than this, when published, is an import, not news.
+const INSIGHTWEB_CHANGE_KEEP_DAYS  = 90; // Days an automatic note is kept; the retention step removes older ones (owner, 11 Dec 2026). Owner notes are never removed here.
 
 /** Every kind the change log writes. */
 function insightweb_change_kinds(): array {
@@ -283,10 +284,35 @@ function insightweb_change_count( string $kind, int $n, int $time = 0 ): void {
 function insightweb_change_rec_done( array $issue, int $time = 0 ): void {
 	$type   = (string) ( $issue['type'] ?? '' );
 	$target = (string) ( $issue['target'] ?? '' );
-	$labels = function_exists( 'insightweb_rec_type_labels' ) ? insightweb_rec_type_labels() : array();
+	$labels = insightweb_rec_type_labels(); // always loaded (includes/functions/rec-labels.php), so cron and WP-CLI read the label too
 	/* translators: %s: the kind of recommendation. */
 	$label = sprintf( __( 'Recommendation done: %s', 'insightweb' ), (string) ( $labels[ $type ] ?? $type ) );
 	insightweb_change_note( 'rec-done', 0 === strpos( $target, '/' ) ? $target : '', $label, $time );
+}
+
+/* ---------- Retention ---------- */
+
+/** How many days an automatic note is kept (filter insightweb_change_keep_days; 1 to 3650). */
+function insightweb_change_keep_days(): int {
+	return max( 1, min( 3650, (int) apply_filters( 'insightweb_change_keep_days', INSIGHTWEB_CHANGE_KEEP_DAYS ) ) );
+}
+
+/** The day before which automatic notes are removed, for a site day (Y-m-d). Pure. */
+function insightweb_change_prune_before( string $today ): string {
+	return ( new DateTimeImmutable( $today ) )->modify( '-' . insightweb_change_keep_days() . ' days' )->format( 'Y-m-d' );
+}
+
+/**
+ * Removes automatic notes older than the keep days. Owner notes (metric site) are never removed here. Called by the
+ * retention step (insightweb_si_rollup), so it runs on the daily job; returns the rows removed.
+ */
+function insightweb_change_prune(): int {
+	global $wpdb;
+	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
+		return 0;
+	}
+	$today = wp_date( 'Y-m-d' );
+	return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE src = 'note' AND metric = 'auto' AND period = 'note' AND d < %s", insightweb_si_table( 'obs' ), insightweb_change_prune_before( $today ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /* ---------- The hooks ---------- */
@@ -425,7 +451,7 @@ function insightweb_change_settings_row(): void {
 	foreach ( array(
 		__( 'A dated note when a page is published, taken down, or its title, address, SEO title, SEO description or length of text changes; when plugins, themes or WordPress are updated; when a plugin is switched on or off or the theme is switched; and when a recommendation is marked done.', 'insightweb' ),
 		__( 'Only the kind of change, the page address and a short fixed label. No user, name or text of the page is stored, and nothing leaves the site.', 'insightweb' ),
-		__( 'One note per page, kind and day. Turning this off stops new notes; notes already made stay until you remove them on the Overview.', 'insightweb' ),
+		__( 'One note per page, kind and day. Automatic notes are kept 90 days; notes you add stay until you remove them on the Overview. Turning this off stops new notes.', 'insightweb' ),
 	) as $line ) {
 		echo '<li>' . esc_html( $line ) . '</li>';
 	}

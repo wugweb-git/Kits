@@ -79,6 +79,7 @@ function insightweb_change_note_stored( string $day, string $page_key ): ?array 
 	return $GLOBALS['cl_rows'][ $key ] ?? null;
 }
 
+require_once __DIR__ . '/../includes/functions/rec-labels.php'; // the bootstrap loads it in every request
 require_once __DIR__ . '/../includes/functions/change-log.php';
 
 $GLOBALS['iw_fail'] = $GLOBALS['iw_fail'] ?? 0;
@@ -188,6 +189,11 @@ cl_reset();
 insightweb_change_rec_done( array( 'type' => 'striking', 'target' => 'blue widgets' ), $t );
 $row = array_values( $GLOBALS['cl_rows'] )[0] ?? array();
 cl_check( '' === $row['page'] && false === strpos( $row['txt'], 'blue widgets' ), 'a search term target is not stored as a page or in the text' );
+// The label is the human one even when the admin screens are not loaded (cron, WP-CLI, a request that sets a state).
+cl_reset();
+insightweb_change_rec_done( array( 'type' => 'low-ctr', 'target' => '/a-page/' ), $t );
+$row = array_values( $GLOBALS['cl_rows'] )[0] ?? array();
+cl_check( 'rec-done: Recommendation done: Pages few people click' === ( $row['txt'] ?? '' ), 'label: with the admin file not loaded, the note reads the human label, not the slug' );
 
 /* 6. The switch. */
 cl_reset();
@@ -209,6 +215,14 @@ cl_check( 'typed by hand: a colon' === insightweb_change_note_text( 'typed by ha
 $by = insightweb_change_by_day_short( array( 'A', 'B', 'C', 'D', 'E' ), 3 );
 cl_check( 'A · B · C · and 2 more changes' === $by, 'chart: a busy day shows three and a count' );
 
+/* 9. Retention: automatic notes are kept 90 days (filter insightweb_change_keep_days); owner notes are never deleted here. */
+cl_check( function_exists( 'insightweb_change_keep_days' ) && 90 === insightweb_change_keep_days(), 'retention: automatic notes are kept 90 days by default' );
+$GLOBALS['cl_filters']['insightweb_change_keep_days'] = fn( $v ) => 30;
+cl_check( function_exists( 'insightweb_change_keep_days' ) && 30 === insightweb_change_keep_days(), 'retention: the filter sets the number of days' );
+unset( $GLOBALS['cl_filters']['insightweb_change_keep_days'] );
+cl_check( function_exists( 'insightweb_change_prune_before' ) && '2026-09-12' === insightweb_change_prune_before( '2026-12-11' ), 'retention: 90 days before 11 Dec 2026 is 12 Sep 2026' );
+cl_check( function_exists( 'insightweb_change_prune_before' ) && '2026-09-11' < insightweb_change_prune_before( '2026-12-11' ) && '2026-09-13' > insightweb_change_prune_before( '2026-12-11' ), 'retention: a note 91 days old is before the cutoff, one 89 days old is not' );
+
 /* 8. The rules around the file. */
 $src = (string) file_get_contents( __DIR__ . '/../includes/functions/change-log.php' );
 cl_check( false !== strpos( (string) file_get_contents( __DIR__ . '/../includes/core/bootstrap.php' ), "'includes/functions/change-log.php'" ), 'the bootstrap loads change-log.php' );
@@ -216,6 +230,10 @@ cl_check( 0 === preg_match( '/\x{2013}|\x{2014}/u', $src ), 'no en or em dash in
 cl_check( 0 === preg_match( '/animal ?writes|wugweb/i', $src ), 'no tenant name in the file' );
 cl_check( 0 === preg_match( '/post_author|display_name|user_login|post_content\s*\)\s*,\s*0\s*,\s*255|get_current_user/', $src ), 'no user and no content text is stored' );
 cl_check( 0 === preg_match( '/rank_math_\w+\s*\(|yoast_\w+\s*\(|WPSEO_\w+::/', $src ), 'SEO plugins are read by meta key only, never called' );
+cl_check( false !== strpos( (string) file_get_contents( __DIR__ . '/../includes/core/bootstrap.php' ), "'includes/functions/rec-labels.php'" ), 'the bootstrap loads the recommendation labels in every request' );
+cl_check( false !== strpos( (string) file_get_contents( __DIR__ . '/../includes/db/retention.php' ), 'insightweb_change_prune()' ), 'the retention step removes automatic notes past their keep days' );
 
 echo "\n" . $cl_n . ' checks, ' . $GLOBALS['iw_fail'] . " failed\n";
-exit( $GLOBALS['iw_fail'] ? 1 : 0 );
+if ( basename( __FILE__ ) === basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) {
+	exit( $GLOBALS['iw_fail'] ? 1 : 0 ); // run directly; required from tests/run.php, the count is left to it
+}

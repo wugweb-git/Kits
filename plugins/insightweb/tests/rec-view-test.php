@@ -97,6 +97,7 @@ require_once __DIR__ . '/../includes/functions/rec-sources.php';
 require_once __DIR__ . '/../includes/functions/recommendation-log.php';
 require_once __DIR__ . '/../includes/functions/recommendations.php';
 require_once __DIR__ . '/../includes/functions/rec-view.php';
+require_once __DIR__ . '/../includes/functions/rec-labels.php'; // the labels, always loaded by the bootstrap (moved out of the admin page)
 require_once __DIR__ . '/../admin/components.php';
 require_once __DIR__ . '/../admin/pages/recommendations.php';
 

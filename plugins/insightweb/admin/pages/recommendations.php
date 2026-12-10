@@ -20,22 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_filter( 'insightweb_si_tabs', fn( $tabs ) => array( 'recommendations' => __( 'Recommendations', 'insightweb' ) ) + (array) $tabs );
 
-/** The type names: type => label. */
-function insightweb_rec_type_labels(): array {
-	return array(
-		'striking'       => __( 'Terms to push onto page one', 'insightweb' ),
-		'low-ctr'        => __( 'Pages few people click', 'insightweb' ),
-		'duplicate'      => __( 'Pages under more than one address', 'insightweb' ),
-		'gap'            => __( 'Content gaps', 'insightweb' ),
-		'rising'         => __( 'Rising terms', 'insightweb' ),
-		'not-indexed'    => __( 'Pages not indexed', 'insightweb' ),
-		'crawler-access' => __( 'Pages a crawler cannot read', 'insightweb' ),
-		'bing-crawl'     => __( 'Bing crawl problems', 'insightweb' ),
-		'clarity-flag'   => __( 'Pages visitors struggle on', 'insightweb' ),
-		'pagespeed-flag' => __( 'Slow pages', 'insightweb' ),
-	);
-}
-
 /**
  * The history of one issue, newest first. Reads only; asked for on demand (the "History" link of an item).
  *

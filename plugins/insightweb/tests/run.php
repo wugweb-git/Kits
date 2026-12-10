@@ -1073,6 +1073,10 @@ require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detecti
 require __DIR__ . '/rec-store-test.php'; // the recommendation records: states, attempts, material change, the earlier log both ways
 require __DIR__ . '/rec-sources-test.php'; // the recommendation sources: feeds, source states, the window
 require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
+// The change log test has its own stand-ins for get_option and apply_filters, so it runs in its own process (as no-tenant-content-test does).
+exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/change-log-test.php' ) . ' 2>&1', $cl_out, $cl_rc );
+echo implode( "\n", $cl_out ) . "\n";
+iw_check( 0 === $cl_rc, 'the change log test (own process): notes by kind and day, the label, retention' );
 require __DIR__ . '/keyword-disposition-test.php'; // keyword disposition: reasons, validation and reopening (owner item 5)
 require __DIR__ . '/pages-join-test.php'; // the Pages screen's GSC↔GA4 join: addresses of one page add up (observation 14)
 require __DIR__ . '/observations-test.php'; // the observations pass: Rising, Conflicts, tracking, decisions, index, data quality, Quick wins
