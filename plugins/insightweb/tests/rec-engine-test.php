@@ -567,6 +567,50 @@ $ni_less = insightweb_rec_build( array(), array(), array( 'not_indexed' => array
 $ni_less = array_values( array_filter( $ni_less, fn( $it ) => 'intended:blog' === $it['target'] ) );
 re_chk( isset( $ni_less[0] ) && $ni_less[0]['id'] === $ni_by['intended:blog']['id'] && 40 === $ni_less[0]['group_size'], 'not indexed: the group keeps its id when a page leaves' );
 
+// B3 review (iw-research): a group keeps at most 50 sample members, its true count and a hash; change detection uses count and hash.
+$big = array();
+for ( $i = 1; $i <= 5000; $i++ ) {
+	$big[] = array( 'target' => '/unknown/p-' . $i . '/', 'reason' => 'URL is unknown to Google', 'impr' => 0 );
+}
+$big_list = insightweb_rec_build( array(), array(), array( 'not_indexed' => $big, 'limit' => 20000 ) );
+$big_item = null;
+foreach ( $big_list as $it ) {
+	if ( 'not-indexed' === $it['type'] && 'unknown:unknown' === $it['target'] ) {
+		$big_item = $it;
+	}
+}
+re_chk( null !== $big_item && count( (array) ( $big_item['members'] ?? array() ) ) <= 50, 'B3 review: a group of 5,000 pages keeps at most 50 sample members' );
+re_chk( null !== $big_item && 5000 === (int) ( $big_item['member_count'] ?? 0 ) && 5000 === (int) $big_item['group_size'], 'B3 review: the group reports the true count of 5,000' );
+re_chk( null !== $big_item && 32 === strlen( (string) ( $big_item['members_hash'] ?? '' ) ), 'B3 review: the group carries a hash of its full member list' );
+$full = array();
+for ( $i = 1; $i <= 5000; $i++ ) {
+	$full[] = '/unknown/p-' . $i . '/';
+}
+$moved           = $full;
+$moved[0]        = '/unknown/moved/';
+$meta_full       = insightweb_rec_member_meta( array( 'members' => $full ) );
+$meta_moved      = insightweb_rec_member_meta( array( 'members' => $moved ) );
+re_chk( null === insightweb_rec_membership_change( $meta_full, $meta_full ), 'B3 review: an unchanged group writes no membership line' );
+re_chk( array( 'from' => 5000, 'to' => 5000 ) === insightweb_rec_membership_change( $meta_full, $meta_moved ), 'B3 review: one page moved in a group of 5,000 gives one change, not the whole list' );
+$sorted_full = $full;
+sort( $sorted_full );
+re_chk( null !== $big_item && $big_item['members_hash'] === insightweb_rec_member_meta( array( 'members' => $sorted_full ) )['hash'], 'B3 review: a legacy row (full list, no hash) gets the same hash, so no spurious change' );
+// Canonicals: only "Alternate page with proper canonical" is intended; Google choosing another canonical is a problem.
+re_chk( 'other' === insightweb_rec_index_class( 'Duplicate, Google chose different canonical than user' ), 'B3 review: "Google chose a different canonical" is a problem (other), not intended' );
+re_chk( 'intended' === insightweb_rec_index_class( 'Alternate page with proper canonical tag' ), 'B3 review: "Alternate page with proper canonical tag" stays intended' );
+// Impressions: a group says how many of its pages have a known figure.
+$part = insightweb_rec_build( array(), array(), array( 'not_indexed' => array(
+	array( 'target' => '/q/a/', 'reason' => 'Crawled - currently not indexed', 'impr' => 10 ),
+	array( 'target' => '/q/b/', 'reason' => 'Crawled - currently not indexed', 'impr' => null ),
+), 'limit' => 500 ) );
+$part_g = null;
+foreach ( $part as $it ) {
+	if ( 'not-indexed' === $it['type'] && 'google_choice:q' === $it['target'] ) {
+		$part_g = $it;
+	}
+}
+re_chk( null !== $part_g && false !== strpos( (string) $part_g['facts'], 'known for 1 of 2 pages' ), 'B3 review: impressions for a group say how many pages they are known for (1 of 2)' );
+
 // Run directly: print the summary and exit. Required from tests/run.php: add the failures to its count.
 echo $GLOBALS['re_fail'] ? $GLOBALS['re_fail'] . " failed\n" : "all ok\n";
 if ( basename( __FILE__ ) === basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) {

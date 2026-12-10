@@ -45,7 +45,9 @@ Times are stored in UTC.
 - Pages not indexed are classed by Google's reason (`insightweb_rec_index_class()`: error, google_choice, unknown,
   intended, other). An error is one issue per page (fix first, tier one). The others are one issue per class and site
   section (`insightweb_rec_section()`, the first path segment, `home` for `/`): target and `group_key` are
-  `class:section`, `members` the pages, so the id stays when pages join or leave and each move is a membership line.
+  `class:section`, so the id stays when pages join or leave. A group keeps at most 50 sample `members`, its true
+  `member_count` and a `members_hash` of every page; a membership line is written when the count or the hash changes,
+  with the pages that joined and left only while both lists are complete (50 or fewer), else the counts before and after.
   Google's choice and unknown groups are fix first, tier two; intended and other groups are Investigate. In tier two,
   Google's choice groups (found but not indexed) come first by impressions; unknown groups ("URL is unknown to
   Google") come after them, ordered by page count, and are kept out of the click-ranked list (they have no clicks to
@@ -161,7 +163,7 @@ A recurring problem is never hidden for good: it returns on a material change.
 ## History
 
 Append only. Kinds: `state`, `decision`, `round`, `check`, `membership` (duplicate group addresses added or removed,
-as JSON), `link`, `flag`. Nothing in history is updated or deleted.
+as JSON: the pages that joined and left, or the counts before and after for a large group), `link`, `flag`. Nothing in history is updated or deleted.
 
 ## Retention
 

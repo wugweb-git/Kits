@@ -935,17 +935,19 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			$key = $class . ':' . insightweb_rec_section( $target );
 			if ( ! isset( $ni_groups[ $key ] ) ) {
 				$ni_groups[ $key ] = array(
-					'class'   => $class,
-					'section' => insightweb_rec_section( $target ),
-					'members' => array(),
-					'reasons' => array(),
-					'impr'    => null,
+					'class'      => $class,
+					'section'    => insightweb_rec_section( $target ),
+					'members'    => array(),
+					'reasons'    => array(),
+					'impr'       => null,
+					'impr_known' => 0,
 				);
 			}
 			$ni_groups[ $key ]['members'][]          = $target;
 			$ni_groups[ $key ]['reasons'][ $reason ] = true;
 			if ( null !== $impr ) {
 				$ni_groups[ $key ]['impr'] = (int) $ni_groups[ $key ]['impr'] + $impr;
+				++$ni_groups[ $key ]['impr_known'];
 			}
 		}
 		foreach ( $ni_groups as $key => $g ) {
@@ -1254,6 +1256,9 @@ function insightweb_rec_not_indexed_group( string $key, array $g ): array {
 	$where   = 'home' === $g['section'] ? '/' : '/' . $g['section'] . '/';
 	$reasons = implode( '; ', array_filter( array_keys( (array) $g['reasons'] ), 'strlen' ) );
 	$impr    = null === $g['impr'] ? null : (int) $g['impr'];
+	$known   = (int) ( $g['impr_known'] ?? 0 );
+	$impr_tx = null === $impr ? 'not known' : sprintf( '%d, known for %d of %d pages', $impr, $known, $n );
+	$hash    = md5( implode( "\n", $members ) );
 	$texts   = array(
 		/* translators: 1: number of pages, 2: a site section such as /news/. */
 		'google_choice' => array( _n( '%1$d page in %2$s that Google found but has not indexed', '%1$d pages in %2$s that Google found but has not indexed', $n, 'insightweb' ), __( 'Google found or crawled these pages and chose not to index them yet. Make each one clearly worth indexing: more of its own content, links from indexed pages, no near copies.', 'insightweb' ), 2 ),
@@ -1274,7 +1279,7 @@ function insightweb_rec_not_indexed_group( string $key, array $g ): array {
 			'target'      => $key,
 			'title'       => sprintf( $t[0], $n, $where ),
 			'detail'      => $detail,
-			'facts'       => sprintf( 'Site section: %s. Pages: %d. Reason given by URL Inspection: %s. Impressions in 28 days, all pages together: %s. Examples: %s.', $where, $n, '' === $reasons ? 'none given' : $reasons, null === $impr ? 'not known' : (string) $impr, implode( ', ', array_slice( $members, 0, 5 ) ) ),
+			'facts'       => sprintf( 'Site section: %s. Pages: %d. Reason given by URL Inspection: %s. Impressions in 28 days, all pages together: %s. Examples: %s.', $where, $n, '' === $reasons ? 'none given' : $reasons, $impr_tx, implode( ', ', array_slice( $members, 0, 5 ) ) ),
 			'score'       => insightweb_rec_fix_score( $impr, null === $t[2] ? 20 : 40 ),
 			'rule_id'     => 'not-indexed',
 			'place'       => null === $t[2] ? 'investigate' : 'fix_first',
@@ -1285,7 +1290,9 @@ function insightweb_rec_not_indexed_group( string $key, array $g ): array {
 			'severity'    => null === $t[2] ? null : 'medium',
 			'impr'        => $impr,
 			'group_key'   => $key,
-			'members'     => $members,
+			'members'     => array_slice( $members, 0, 50 ), // a sample: the true count and a hash of all of them are below
+			'member_count' => $n,
+			'members_hash' => $hash,
 			'group_size'  => $n,
 			'index_class' => $class,
 			'section'     => (string) $g['section'],

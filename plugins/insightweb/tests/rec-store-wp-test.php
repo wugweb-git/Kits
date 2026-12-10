@@ -163,6 +163,22 @@ $b3_gd = 1 === count( $b3_g ) ? (array) json_decode( (string) $b3_g[0], true ) :
 $ok( array( '/b3news/b/' ) === ( $b3_ud['removed'] ?? null ), 'B3: the page leaving the unknown group is a membership line there' );
 $ok( array( '/b3news/b/' ) === ( $b3_gd['added'] ?? null ), 'B3: the page joining the found-not-indexed group is a membership line there' );
 $ok( array( '/b3news/b/', '/b3news/c/' ) === (array) insightweb_rec_issue( insightweb_rec_id( 'not-indexed', 'google_choice:b3news' ) )['members'], 'B3: the group holds both pages now' );
+// B3 review: a group of 5,000 keeps at most 50 members in its row; one page moved writes one membership line, with the counts.
+$b3_big = array();
+for ( $i = 1; $i <= 5000; $i++ ) {
+	$b3_big[] = array( 'target' => '/b3big/p-' . $i . '/', 'reason' => 'URL is unknown to Google', 'impr' => 0 );
+}
+$b3_big_one = insightweb_rec_build( array(), array(), array( 'not_indexed' => $b3_big, 'limit' => 20000 ) );
+insightweb_rec_store_attempt( 'v1:2026-12-26', $b3_big_one, 'complete', 1, time() - 1, array( 'not-indexed' => true ), array() );
+$b3_big[0]['reason'] = 'Discovered - currently not indexed';
+$b3_big_two = insightweb_rec_build( array(), array(), array( 'not_indexed' => $b3_big, 'limit' => 20000 ) );
+insightweb_rec_store_attempt( 'v1:2026-12-27', $b3_big_two, 'complete', 1, time(), array( 'not-indexed' => true ), array() );
+$b3_big_id  = insightweb_rec_id( 'not-indexed', 'unknown:b3big' );
+$b3_big_row = insightweb_rec_issue( $b3_big_id );
+$b3_big_mem = (array) $wpdb->get_col( $wpdb->prepare( "SELECT note FROM %i WHERE issue_id = %s AND kind = 'membership' ORDER BY id", insightweb_si_table( 'rec_history' ), $b3_big_id ) );
+$ok( null !== $b3_big_row && count( (array) $b3_big_row['members'] ) <= 50 && 4999 === (int) ( $b3_big_row['payload']['member_count'] ?? 0 ), 'B3 review: the row keeps at most 50 members and the true count (4,999 after one page left)' );
+// Two lines in all: the group's first appearance (0 to 5,000, as for any new group), then the move, which is one line with the counts.
+$ok( 2 === count( $b3_big_mem ) && array( 'from' => 5000, 'to' => 4999 ) === (array) json_decode( (string) ( $b3_big_mem[1] ?? '' ), true ), 'B3 review: one page leaving a group of 5,000 writes one membership line, with the counts' );
 
 // B1: the per-rule option keeps 60 attempts, is not autoloaded, and the first attempt goes.
 delete_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION );

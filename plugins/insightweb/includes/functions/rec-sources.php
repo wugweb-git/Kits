@@ -407,10 +407,7 @@ function insightweb_rec_index_class( string $reason ): string {
 			}
 		}
 	}
-	if ( false !== strpos( $r, 'duplicate' ) && false !== strpos( $r, 'canonical' ) ) {
-		return 'intended';
-	}
-	return 'other';
+	return 'other'; // including "Duplicate, Google chose different canonical than user": Google disagrees with the site
 }
 
 /**

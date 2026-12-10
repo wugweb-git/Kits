@@ -200,8 +200,8 @@ $cls = array(
 	"Excluded by 'noindex' tag"                        => 'intended',
 	'Page with redirect'                               => 'intended',
 	'Alternate page with proper canonical tag'         => 'intended',
-	'Duplicate without user-selected canonical'        => 'intended',
-	'Duplicate, Google chose different canonical than user' => 'intended',
+	'Duplicate without user-selected canonical'        => 'other', // Google picked the canonical: a problem, not intended (B3 review)
+	'Duplicate, Google chose different canonical than user' => 'other',
 	'Something Google says one day'                    => 'other',
 	''                                                 => 'other',
 );

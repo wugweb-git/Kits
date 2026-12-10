@@ -330,19 +330,18 @@ function insightweb_rec_accept( string $aid, string $run_id, int $time, array $p
 			),
 			array( 'id' => (string) $id )
 		);
-		if ( (array) $row['members'] !== $members ) {
-			$diff = insightweb_rec_membership_diff( (array) $row['members'], $members );
-			if ( $diff['added'] || $diff['removed'] ) {
-				insightweb_rec_history_add(
-					array(
-						'issue_id' => (string) $id,
-						'kind'     => 'membership',
-						'at'       => $time,
-						'run_id'   => $run_id,
-						'note'     => wp_json_encode( $diff ),
-					)
-				);
-			}
+		$old_src = is_array( $row['payload'] ?? null ) ? $row['payload'] : array( 'members' => $row['members'] ?? array() );
+		$change  = insightweb_rec_membership_change( insightweb_rec_member_meta( $old_src ), insightweb_rec_member_meta( $item ) );
+		if ( null !== $change ) {
+			insightweb_rec_history_add(
+				array(
+					'issue_id' => (string) $id,
+					'kind'     => 'membership',
+					'at'       => $time,
+					'run_id'   => $run_id,
+					'note'     => wp_json_encode( $change ),
+				)
+			);
 		}
 		$fresh = array(
 			'impact'  => $cur['impact'],

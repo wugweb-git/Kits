@@ -424,6 +424,49 @@ function insightweb_rec_membership_diff( array $old, array $new ): array {
 }
 
 /**
+ * A group's member summary (pure): the true count, a hash of the full sorted list, and the list it keeps. A group keeps at
+ * most 50 addresses, so the list is complete only when it has 50 or fewer. Change is read from the count and the hash.
+ *
+ * @param array $item An engine item, or a stored payload. Legacy rows have the full list and no count or hash.
+ * @return array{count:int,hash:string,list:array,complete:bool}
+ */
+function insightweb_rec_member_meta( array $item ): array {
+	$list = array_values( array_map( 'strval', (array) ( $item['members'] ?? array() ) ) );
+	sort( $list );
+	$count = isset( $item['member_count'] ) && is_numeric( $item['member_count'] ) ? (int) $item['member_count'] : count( $list );
+	$hash  = isset( $item['members_hash'] ) && is_string( $item['members_hash'] ) && '' !== $item['members_hash']
+		? $item['members_hash']
+		: md5( implode( "\n", $list ) );
+	return array(
+		'count'    => $count,
+		'hash'     => $hash,
+		'list'     => $list,
+		'complete' => $count <= 50 && count( $list ) === $count,
+	);
+}
+
+/**
+ * What changed in a group since the last run (pure). Null when the count and the hash are the same. The counts before and
+ * after are always given; the pages that joined and left only when both lists are complete.
+ *
+ * @param array $old The stored group's summary (insightweb_rec_member_meta).
+ * @param array $new This run's summary.
+ */
+function insightweb_rec_membership_change( array $old, array $new ): ?array {
+	if ( $old['count'] === $new['count'] && $old['hash'] === $new['hash'] ) {
+		return null;
+	}
+	$change = array(
+		'from' => (int) $old['count'],
+		'to'   => (int) $new['count'],
+	);
+	if ( $old['complete'] && $new['complete'] ) {
+		$change += insightweb_rec_membership_diff( $old['list'], $new['list'] );
+	}
+	return $change;
+}
+
+/**
  * The result of one round, read from its figures: the earlier verdict's rules, by type. (Kept for the check.)
  *
  * @param string $type   striking, low-ctr or duplicate.
