@@ -35,7 +35,8 @@ add_filter(
 add_filter(
 	'insightweb_si_last_value_metrics',
 	function ( $last ) {
-		foreach ( array( 'score', 'lcp', 'tbt', 'cls' ) as $m ) {
+		// Lab figures, then Chrome's 28-day real-user figures for the page (field-*) and the site (site-*).
+		foreach ( array( 'score', 'lcp', 'tbt', 'cls', 'field-lcp', 'field-inp', 'field-cls', 'site-lcp', 'site-inp', 'site-cls' ) as $m ) {
 			$last[] = 'psi:' . $m . '-mobile';
 			$last[] = 'psi:' . $m . '-desktop';
 		}
