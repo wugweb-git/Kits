@@ -84,7 +84,9 @@ function insightweb_keywords_save_tracking(): void {
 		$in  = implode( ',', array_map( 'intval', $ids ) );
 		$now = insightweb_si_now();
 		if ( 'reopen' === $action ) {
-			$wpdb->query( $wpdb->prepare( "UPDATE %i SET dismissed = 0, updated = %s WHERE id IN ({$in})", $t, $now ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers.
+			foreach ( $ids as $kid ) {
+				insightweb_kw_reopen( (int) $kid, 'owner' ); // Clears the reason and writes the history line.
+			}
 		} else {
 			// Only the Tracked bit changes; the other role bits stay (insightweb_si_roles_with_tracked).
 			if ( 'track' === $action ) {
@@ -112,15 +114,14 @@ function insightweb_keywords_save_decision(): void {
 	}
 	global $wpdb;
 	$id     = isset( $_POST['kw'] ) ? absint( wp_unslash( $_POST['kw'] ) ) : 0;
-	$reason = insightweb_si_decision_reason( isset( $_POST['reason'] ) ? sanitize_text_field( wp_unslash( $_POST['reason'] ) ) : '' );
+	$clean  = insightweb_kw_disposition_clean( isset( $_POST['reason'] ) ? sanitize_key( wp_unslash( $_POST['reason'] ) ) : '', isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '' );
 	$t      = insightweb_si_table( 'keywords' );
 	$exists = $id && $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d', $t, $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	if ( ! $exists || '' === $reason ) {
+	if ( ! $exists || null === $clean ) {
 		wp_safe_redirect( add_query_arg( array( 'decide_kw' => $id, 'not_decided' => 1 ), insightweb_si_url( 'keywords' ) ) );
 		exit;
 	}
-	$wpdb->update( $t, array( 'dismissed' => 1, 'updated' => insightweb_si_now() ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	insightweb_si_obs_put( $id, '', 'owner', 'decision', 'month', wp_date( 'Y-m-d' ), array( 'value' => 1, 'txt' => $reason ) );
+	insightweb_kw_decide( $id, $clean ); // The reason, the note and the figures it was decided on; one history line.
 	wp_safe_redirect( add_query_arg( 'decided', 1, insightweb_si_url( 'keywords' ) ) );
 	exit;
 }
@@ -139,7 +140,13 @@ function insightweb_keywords_decision_form( int $id ): void {
 	echo '<div class="insightweb-card">';
 	/* translators: %s: keyword. */
 	echo '<p><strong>' . esc_html( sprintf( __( 'Decided, no action: %s', 'insightweb' ), $label ) ) . '</strong></p>';
-	echo insightweb_field( 'insightweb-kw-reason', __( 'Reason', 'insightweb' ), '<input type="text" id="insightweb-kw-reason" name="reason" maxlength="160" required>', __( 'Why no action is needed, for example: brand term, covered by the guide. 3 to 160 characters. It stays on the row with the date.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$pick = '';
+	foreach ( insightweb_kw_disposition_reasons() as $key => $text ) {
+		$pick .= '<label><input type="radio" name="reason" value="' . esc_attr( $key ) . '" required> ' . esc_html( $text ) . '</label><br>';
+	}
+	echo insightweb_field( 'insightweb-kw-reason', __( 'Reason', 'insightweb' ), $pick, __( 'Decided keeps the keyword tracked and takes it off the open list. It reopens by itself if its figures change materially. Stop tracking is different: it takes the Tracked role off, and a decision does not.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	$page = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT page FROM %i WHERE id = %d', insightweb_si_table( 'keywords' ), $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	echo insightweb_field( 'insightweb-kw-note', __( 'Note', 'insightweb' ), '<input type="text" id="insightweb-kw-note" name="note" maxlength="200" list="insightweb-kw-pages"><datalist id="insightweb-kw-pages">' . ( '' !== $page ? '<option value="' . esc_attr( $page ) . '">' : '' ) . '</datalist>', __( 'For "Other": a note of 3 to 200 characters. For "Another page covers it": that page\'s path, for example /guide/agra/.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';
 	echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save decision', 'insightweb' ), 'save', 'primary', 'submit' ) . insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'keywords' ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</form>';
@@ -150,6 +157,13 @@ function insightweb_page_keywords(): void {
 	// phpcs:disable WordPress.Security.NonceVerification -- messages and the form only.
 	if ( isset( $_GET['decided'] ) ) {
 		wp_admin_notice( esc_html__( 'Decision saved: the suggestion no longer shows as open.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+	}
+	global $wpdb;
+	$reopened = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE reopen_notice = 1', insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( $reopened ) { // Shown once: the flag is cleared as it is shown.
+		/* translators: %d: number of decided keywords reopened because their figures changed. */
+		wp_admin_notice( esc_html( sprintf( _n( '%d decided keyword reopened: its figures changed materially.', '%d decided keywords reopened: their figures changed materially.', $reopened, 'insightweb' ), $reopened ) ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET reopen_notice = 0 WHERE reopen_notice = 1', insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 	if ( isset( $_GET['not_decided'] ) ) {
 		wp_admin_notice( esc_html__( 'The decision was not saved: give a reason of 3 to 160 characters.', 'insightweb' ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );

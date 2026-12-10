@@ -63,6 +63,7 @@ foreach ( array(
 	'includes/functions/content-gaps.php',
 	'includes/functions/dry-run.php',
 	'includes/functions/observations.php', // pure helpers for the screens (tests/observations-test.php)
+	'includes/functions/keyword-disposition.php', // decided keywords: reasons and reopening (tests/keyword-disposition-test.php)
 	'includes/functions/owner-age.php', // the grace period of owning pages (Conflicts)
 	'admin/tables/admin-table.php',
 	'includes/functions/rising.php',

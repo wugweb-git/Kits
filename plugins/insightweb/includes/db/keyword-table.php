@@ -11,6 +11,7 @@
  * - src_note: where the migration found it (JSON: list => [[position, spelling], ...]), so the old lists can be
  *   rebuilt exactly as they were (read-only mirrors until phase 4).
  * and a map table, wp_insightweb_kw_map: (kw_id, kind, value), kind "category" (a category slug) or "section" (a post type).
+ * Version 4 (11 Dec 2026) adds the decision's reason, note, date and snapshot, and the reopen notice (keyword-disposition.php).
  * Version 3 (1 Nov 2026) adds quick_win: 1 when Search Insights' daily calculation finds the keyword at position 8–20
  * with enough impressions (insightweb_si_quick_win), so the Quick wins view, the weekly read and exports count the same rows.
  *
@@ -21,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_KW_DB_VERSION = '3';
+const INSIGHTWEB_KW_DB_VERSION = '4';
 const INSIGHTWEB_KW_DB_OPTION  = 'insightweb_kw_db';
 
 /**
@@ -101,6 +102,11 @@ function insightweb_kw_install(): void {
 		search_on tinyint(1) NOT NULL DEFAULT 1,
 		dismissed tinyint(1) NOT NULL DEFAULT 0,
 		quick_win tinyint(1) NOT NULL DEFAULT 0,
+		disposition_reason varchar(16) NOT NULL DEFAULT '',
+		disposition_note varchar(200) NOT NULL DEFAULT '',
+		disposition_at datetime NULL,
+		disposition_fig varchar(255) NOT NULL DEFAULT '',
+		reopen_notice tinyint(1) NOT NULL DEFAULT 0,
 		src_note text NULL,
 		created datetime NOT NULL,
 		updated datetime NOT NULL,
@@ -123,6 +129,8 @@ function insightweb_kw_install(): void {
 		KEY kind_value (kind,value)
 		) {$c};"
 	);
+	// Version 4: a dismissed suggestion becomes a decision with the reason "other" (the flag stays the one decided flag).
+	$wpdb->query( $wpdb->prepare( "UPDATE %i SET disposition_reason = 'other', disposition_note = 'dismissed suggestion', disposition_at = updated WHERE dismissed = 1 AND disposition_reason = ''", $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	update_option( INSIGHTWEB_KW_DB_OPTION, INSIGHTWEB_KW_DB_VERSION, true ); // Autoloaded: checked on every admin request.
 }
 add_action( 'admin_init', 'insightweb_kw_install', 1 ); // Also called by Search Insights.
@@ -351,6 +359,67 @@ function insightweb_kw_update( $id, array $fields ) {
 	$wpdb->update( insightweb_si_table( 'keywords' ), $set, array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	do_action( 'insightweb_kw_saved', (int) $id, $changed );
 	return true;
+}
+
+/**
+ * Decide a keyword: "decided, no action" for a reason from insightweb_kw_disposition_clean(). It stays tracked and leaves
+ * the open list. The figures it was decided on are kept, so a material change reopens it. One history line.
+ *
+ * @param int   $id    Record id.
+ * @param array $clean Reason and note.
+ */
+function insightweb_kw_decide( int $id, array $clean ): bool {
+	global $wpdb;
+	$t   = insightweb_si_table( 'keywords' );
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT impr28, pos28, status FROM %i WHERE id = %d', $t, $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( ! $row ) {
+		return false;
+	}
+	$now = insightweb_si_now();
+	$ok  = false !== $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$t,
+		array(
+			'dismissed'         => 1,
+			'disposition_reason' => $clean['reason'],
+			'disposition_note'  => $clean['note'],
+			'disposition_at'    => $now,
+			'disposition_fig'   => insightweb_kw_disposition_fig( (int) $row['impr28'], null === $row['pos28'] ? null : (float) $row['pos28'], (string) $row['status'] ),
+			'reopen_notice'     => 0,
+			'updated'           => $now,
+		),
+		array( 'id' => $id )
+	);
+	$label = insightweb_kw_disposition_reasons()[ $clean['reason'] ] ?? '';
+	$txt   = '' === $clean['note'] ? $label : $label . ': ' . $clean['note'];
+	insightweb_si_obs_put( $id, '', 'owner', 'decision', 'month', wp_date( 'Y-m-d' ), array( 'value' => 1, 'txt' => mb_substr( $txt, 0, 240 ) ) );
+	return $ok;
+}
+
+/**
+ * Reopen a decided keyword. $why is 'figures changed' (a material change, with a one-time notice on the Keywords screen)
+ * or 'owner'. The decision's reason, note and snapshot are cleared; the history keeps the decision and this line.
+ *
+ * @param int    $id  Record id.
+ * @param string $why figures changed, or owner.
+ */
+function insightweb_kw_reopen( int $id, string $why ): bool {
+	global $wpdb;
+	$changed = 'figures changed' === $why;
+	$ok      = false !== $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		insightweb_si_table( 'keywords' ),
+		array(
+			'dismissed'          => 0,
+			'disposition_reason' => '',
+			'disposition_note'   => '',
+			'disposition_fig'    => '',
+			'disposition_at'     => null,
+			'reopen_notice'      => $changed ? 1 : 0,
+			'updated'            => insightweb_si_now(),
+		),
+		array( 'id' => $id )
+	);
+	insightweb_si_obs_put( $id, '', 'owner', 'decision', 'month', wp_date( 'Y-m-d' ), array( 'value' => 0, 'txt' => $changed ? 'reopened: figures changed' : 'reopened by owner' ) );
+	return $ok;
 }
 
 /**

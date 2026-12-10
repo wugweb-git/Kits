@@ -140,6 +140,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'gap'       => __( 'Gaps', 'insightweb' ),
 			'conflict'  => __( 'Conflicts', 'insightweb' ),
 			'quick'     => __( 'Quick wins', 'insightweb' ),
+			'decided'   => __( 'Decided', 'insightweb' ),
 			'notranked' => __( 'Tracked, not ranking', 'insightweb' ),
 			'entity'    => __( 'Entities', 'insightweb' ),
 		);
@@ -496,7 +497,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( (int) $item->dismissed ) {
 			$actions['reopen'] = insightweb_btn( __( 'Reopen suggestion', 'insightweb' ), 'refresh', array( 'href' => insightweb_si_kw_action_url( 'reopen', (int) $item->id ), 'size' => 'sm' ) );
 		} elseif ( '' !== (string) $item->action ) {
-			$actions['decide'] = insightweb_btn( __( 'Decided, no action', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
+			$actions['decide'] = insightweb_btn( __( 'Decide, with reason', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 		}
 		return $out . insightweb_row_menu( $actions );
 	}
@@ -605,9 +606,16 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	protected function column_action( $item ) {
 		$label = insightweb_si_actions()[ $item->action ] ?? '';
 		if ( ! empty( $item->dismissed ) ) { // Decided: the suggestion no longer shows as open; the decision and its reason stay visible.
-			$d   = $item->decision ?? null;
-			$out = insightweb_pill( 'neutral', __( 'Decided, no action', 'insightweb' ), 'check', 'sm' );
-			if ( $d ) {
+			$d    = $item->decision ?? null;
+			$why  = insightweb_kw_disposition_reasons()[ (string) ( $item->disposition_reason ?? '' ) ] ?? '';
+			$note = (string) ( $item->disposition_note ?? '' );
+			$out  = insightweb_pill( 'neutral', __( 'Decided, no action', 'insightweb' ), 'check', 'sm' );
+			if ( '' !== $why ) {
+				$out .= '<br><span class="description">' . esc_html( '' === $note ? $why : $why . ': ' . $note ) . '</span>';
+				if ( ! empty( $item->disposition_at ) ) {
+					$out .= '<br><span class="description">' . esc_html( mysql2date( 'j M Y', (string) $item->disposition_at ) ) . '</span>';
+				}
+			} elseif ( $d ) {
 				$out .= '<br><span class="description">' . esc_html( (string) $d->txt ) . '</span><br><span class="description">' . esc_html( mysql2date( 'j M Y', (string) $d->d ) ) . '</span>';
 			} else {
 				$out .= '<br><span class="description">' . esc_html__( 'Decided before reasons were kept', 'insightweb' ) . '</span>';

@@ -231,6 +231,9 @@ jobs:
           php plugins/insightweb/tests/card-run-keys-test.php
           php plugins/insightweb/tests/rankmath-scores-batch-test.php
           php plugins/insightweb/tests/runs-close-test.php
+          php plugins/insightweb/tests/observations-test.php
+          php plugins/insightweb/tests/rising-borrowed-test.php
+          php plugins/insightweb/tests/keyword-disposition-test.php
 
       - name: Test RankWeb
         if: ${{ needs.changes.outputs.rankweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}

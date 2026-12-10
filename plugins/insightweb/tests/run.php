@@ -1071,6 +1071,7 @@ require __DIR__ . '/import-test.php'; // the Import screen: parser, kind detecti
 require __DIR__ . '/rec-store-test.php'; // the recommendation records: states, attempts, material change, the earlier log both ways
 require __DIR__ . '/rec-sources-test.php'; // the recommendation sources: feeds, source states, the window
 require __DIR__ . '/rec-patterns-test.php'; // Opportunity Intelligence: patterns, checks, evidence and decision for recommendations
+require __DIR__ . '/keyword-disposition-test.php'; // keyword disposition: reasons, validation and reopening (owner item 5)
 require __DIR__ . '/observations-test.php'; // the observations pass: Rising, Conflicts, tracking, decisions, index, data quality, Quick wins
 require __DIR__ . '/rec-engine-test.php'; // the recommendation engine: worked example, missing data, places and order, freshness, ease, Opportunity Intelligence attach
 require __DIR__ . '/rec-daily-test.php'; // the daily job's pure parts: Opportunity Intelligence keys, needed sources, freshness, attempt status

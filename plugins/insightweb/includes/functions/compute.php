@@ -330,6 +330,7 @@ function insightweb_si_view_sql( string $view = '' ) {
 		'gap'       => "status = 'gap'",
 		'conflict'  => "status = 'conflict'",
 		'quick'     => insightweb_si_quick_sql(),
+		'decided'   => 'dismissed = 1',
 		'notranked' => 'roles & ' . (int) INSIGHTWEB_SI_ROLE_TRACKED . " AND impr28 = 0 AND LOCATE('{', label) = 0", // Directory patterns are not searched; no % here, as views pass through prepare().
 		'entity'    => 'entity = 1',
 	);
@@ -689,6 +690,15 @@ function insightweb_si_compute(): array {
 			$srow['owner_type'] = '' !== $owner_path ? insightweb_si_page_class( $owner_path, '' ) : '';
 			$srow['owner_flag'] = (string) $own['flag'];
 			insightweb_si_score_set( $id, $srow );
+		}
+		// A decided keyword stays decided unless its figures change materially (the recommendations' test, keyword-disposition.php).
+		if ( (int) $r->dismissed ) {
+			$nx = insightweb_kw_disposition_next( (string) ( $r->disposition_fig ?? '' ), $impr, $pos28, (string) $status );
+			if ( $nx['reopen'] ) {
+				insightweb_kw_reopen( $id, 'figures changed' );
+			} elseif ( $nx['fig'] !== (string) ( $r->disposition_fig ?? '' ) ) {
+				$set['disposition_fig'] = $nx['fig'];
+			}
 		}
 		$changed = false;
 		foreach ( $set as $col => $val ) {
