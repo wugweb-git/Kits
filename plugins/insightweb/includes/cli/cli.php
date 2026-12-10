@@ -127,6 +127,19 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 						$out = array( 'next' => insightweb_si_inspect_todo( 20 ) );
 					} else {
 						insightweb_si_inspect_start(); // The first pages now; WP-cron runs the rest every five minutes.
+						$until = isset( $assoc['until'] ) ? max( 0, (int) $assoc['until'] ) : 0; // --until=<n>: keep going until n pages are done (indexing project, phase 1).
+						for ( $i = 0; $until > 0 && $i < 100000; $i++ ) {
+							$q = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
+							if ( ! is_array( $q ) || (int) ( $q['done'] ?? 0 ) >= $until || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) ) {
+								break;
+							}
+							$before = (int) ( $q['done'] ?? 0 );
+							insightweb_si_inspect_step();
+							$after = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
+							if ( ! is_array( $after ) || (int) ( $after['done'] ?? 0 ) <= $before ) {
+								break; // No progress: stop rather than loop.
+							}
+						}
 						$out = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
 						unset( $out['todo'] );
 					}

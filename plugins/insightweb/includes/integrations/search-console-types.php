@@ -250,70 +250,61 @@ function insightweb_si_inspect_cap(): int {
 }
 
 /**
- * Today's pages to inspect: never checked first, then not indexed (oldest check first), then the oldest checks.
+ * Today's pages to inspect, in the priority order of insightweb_inspect_order() (indexing project, phase 1 task 2):
+ * changed pages, recheck-due pages, never checked, not indexed with impressions, a sample of indexed pages per section,
+ * then the oldest checks. The published pages are read by ID in batches of 500 (keyset paging), never in one query.
  *
  * @param int      $cap   How many.
  * @param int|null $never Set to the number of published pages never inspected (all of them, not only today's).
- * @return string[] Paths.
+ * @return string[] Paths, at most $cap.
  */
 function insightweb_si_inspect_todo( int $cap, ?int &$never = null ): array {
 	global $wpdb;
 	$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
 	$o     = insightweb_si_table( 'obs' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$seen  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND d = %s ORDER BY value ASC, fetched ASC", $o, INSIGHTWEB_SI_INSPECT_D ) );
+	$seen  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND d = %s", $o, INSIGHTWEB_SI_INSPECT_D ) );
 	$known = array();
 	foreach ( $seen as $r ) {
-		$known[ $r->page ] = $r;
-	}
-	// The published pages in batches of 500 (11 Dec 2026: one query for every ID and every permalink at once held the
-	// whole site in memory). Only the first $cap never-checked paths are kept; the count of all of them is kept.
-	$fresh = array();
-	$count = 0;
-	$live  = array();
-	$add   = function ( string $p ) use ( &$live, &$fresh, &$count, $known, $cap ) {
-		if ( '' === $p || isset( $live[ $p ] ) ) {
-			return;
-		}
-		$live[ $p ] = true;
-		if ( ! isset( $known[ $p ] ) ) {
-			++$count;
-			if ( count( $fresh ) < $cap ) {
-				$fresh[] = $p;
-			}
-		}
-	};
-	$add( '/' ); // The home page first, as before.
-	for ( $page = 1; ; ++$page ) {
-		$ids = get_posts(
-			array(
-				'post_type'      => $types,
-				'post_status'    => 'publish',
-				'posts_per_page' => 500,
-				'paged'          => $page,
-				'fields'         => 'ids',
-				'orderby'        => array(
-					'date' => 'DESC',
-					'ID'   => 'DESC', // a tie-break: pages with the same date keep one order from batch to batch
-				),
-				'no_found_rows'  => true,
-			)
+		$known[ $r->page ] = array(
+			'value'   => (int) round( (float) $r->value ),
+			'fetched' => is_numeric( $r->fetched ) ? (int) $r->fetched : (int) strtotime( (string) $r->fetched . ' UTC' ),
+			'impr'    => 0, // Impressions are not read here yet; step 4 of the order waits for them.
 		);
-		foreach ( (array) $ids as $id ) {
-			$add( insightweb_si_object_path( 'post', (int) $id ) );
+	}
+	// Every published page, by ID, 500 at a time. The home page is always a page.
+	$pages = array( '/' => array( 'modified' => 0, 'section' => '' ) );
+	$in    = implode( ',', array_fill( 0, max( 1, count( $types ) ), '%s' ) );
+	if ( ! $types ) {
+		$never = 0;
+		return $cap > 0 ? array( '/' ) : array();
+	}
+	for ( $after = 0; ; ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one placeholder per type.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_modified_gmt FROM %i WHERE post_status = 'publish' AND post_type IN ({$in}) AND ID > %d ORDER BY ID ASC LIMIT 500", array_merge( array( $wpdb->posts ), $types, array( $after ) ) ) );
+		foreach ( $rows as $row ) {
+			$after = (int) $row->ID;
+			$path  = insightweb_si_object_path( 'post', (int) $row->ID );
+			if ( '' === $path || isset( $pages[ $path ] ) ) {
+				continue;
+			}
+			$pages[ $path ] = array(
+				'modified' => (int) strtotime( (string) $row->post_modified_gmt . ' UTC' ),
+				'section'  => explode( '/', trim( $path, '/' ) )[0] ?? '',
+			);
 		}
-		if ( count( (array) $ids ) < 500 ) {
+		if ( count( $rows ) < 500 ) {
 			break;
 		}
 	}
-	$never = $count;
-	$again = array();
-	foreach ( $seen as $r ) {
-		if ( isset( $live[ $r->page ] ) ) {
-			$again[] = $r->page; // Already ordered: not indexed first, then the oldest checks.
-		}
+	$never = count( array_diff_key( $pages, $known ) );
+	if ( $cap <= 0 ) {
+		return array();
 	}
-	return array_slice( array_merge( $fresh, $again ), 0, $cap );
+	$order = insightweb_inspect_order( $pages, $known, array(), $cap, time() );
+	$order = array_values( array_diff( $order, array( '/' ) ) ); // The home page first, as before.
+	array_unshift( $order, '/' );
+	return array_slice( $order, 0, $cap );
 }
 
 /** Start today's URL Inspection queue. */
