@@ -40,6 +40,31 @@ function insightweb_si_cron_overdue( array $next, array $every, int $now ): arra
 }
 
 /**
+ * The names an overdue hook's jobs go by on the schedule screen (their label, else the run-log source's label, else the
+ * job id), joined with commas. A hook with no job of ours falls back to the hook name. Text only.
+ *
+ * @param string $hook WordPress cron hook.
+ * @return string
+ */
+function insightweb_si_cron_job_names( string $hook ): string {
+	if ( ! function_exists( 'insightweb_jobs' ) ) {
+		return $hook;
+	}
+	$names = array();
+	foreach ( insightweb_jobs() as $job ) {
+		if ( (string) ( $job['hook'] ?? '' ) !== $hook ) {
+			continue;
+		}
+		$label = (string) ( $job['label'] ?? '' );
+		if ( '' === $label && function_exists( 'insightweb_si_sources' ) ) {
+			$label = (string) ( insightweb_si_sources()[ (string) ( $job['source'] ?? '' ) ]['label'] ?? '' );
+		}
+		$names[] = '' !== $label ? $label : (string) $job['id'];
+	}
+	return $names ? implode( ', ', $names ) : $hook;
+}
+
+/**
  * What to tell the owner. The cause depends on DISABLE_WP_CRON: when it is true, WP-Cron is switched off and nothing runs
  * it; otherwise the jobs are not run by WP-Cron's request to the site, which may be blocked (a broken loopback or a host
  * that refuses it). Either way the fix is the same server cron line.
@@ -52,10 +77,10 @@ function insightweb_si_cron_overdue( array $next, array $every, int $now ): arra
 function insightweb_si_cron_message( array $late, bool $disabled, string $root ): string {
 	$cause = $disabled
 		? __( 'WP-Cron is switched off and no server cron runs it.', 'insightweb' )
-		: __( "Scheduled jobs are not running (WP-Cron's request to the site may be blocked).", 'insightweb' );
+		: __( "Search Insights' scheduled jobs are not running (WP-Cron's request to the site may be blocked).", 'insightweb' );
 	$parts = array();
 	foreach ( $late as $hook => $sec ) {
-		$parts[] = $hook . ' (' . (int) round( $sec / 3600 ) . ' h late)';
+		$parts[] = insightweb_si_cron_job_names( (string) $hook ) . ' (' . (int) round( $sec / 3600 ) . ' h late)';
 	}
 	return $cause . ' ' . sprintf(
 		/* translators: 1: overdue jobs, 2: the WordPress folder. */
