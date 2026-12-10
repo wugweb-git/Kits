@@ -60,6 +60,7 @@ foreach ( array(
 	'includes/db/retention.php',
 	'includes/cron/cron.php',
 	'includes/core/health.php',
+	'includes/core/cron-stall.php', // stalled scheduled jobs (tests/cron-stall-test.php)
 	'includes/functions/content-gaps.php',
 	'includes/functions/dry-run.php',
 	'includes/functions/observations.php', // pure helpers for the screens (tests/observations-test.php)

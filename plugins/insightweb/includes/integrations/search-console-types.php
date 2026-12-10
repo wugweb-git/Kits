@@ -24,6 +24,7 @@ const INSIGHTWEB_SI_INSPECT_MORE   = 'insightweb_inspect_more';
 const INSIGHTWEB_SI_INSPECT_QUEUE  = 'insightweb_inspect_queue';
 const INSIGHTWEB_SI_TYPES_PAGE_ROWS = 1000; // Rows per Discover / Google News request (Search Console allows up to 25,000).
 const INSIGHTWEB_SI_TYPES_PAGES     = 10;   // Pages per day and type: up to 10,000 pages; a day that fills them is marked truncated.
+const INSIGHTWEB_SI_TYPES_BUDGET   = 20;   // Seconds of page calls per run; a day cut short is stored and marked truncated, a day not started is skipped.
 const INSIGHTWEB_SI_INSPECT_CAP    = 2000; // Google's daily URL Inspection limit per site. Filter insightweb_si_inspect_cap lowers it.
 const INSIGHTWEB_SI_INSPECT_BUDGET = 15;   // Seconds per cron step (12 Nov 2026: 25 left too little room under the host's 30-second PHP limit; the 11 Nov run died mid-step).
 const INSIGHTWEB_SI_INSPECT_GAP    = 300;  // Seconds between cron steps (WP-Cron runs them only when the site has visits).
@@ -124,17 +125,27 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 				'rows'      => 0,
 				'up_to'     => '',
 				'truncated' => array(), // "discover 2026-12-10" and the like: a day that filled every page
+				'skipped'   => array(), // days not started when the time budget ran out
 			);
+			$deadline = microtime( true ) + (float) apply_filters( 'insightweb_si_types_budget', INSIGHTWEB_SI_TYPES_BUDGET ); // filter: tests shorten it
 			foreach ( array(
 				'discover'   => 'discover',
 				'googleNews' => 'gnews',
 			) as $type => $metric ) {
 				foreach ( $days as $day ) {
+					if ( microtime( true ) > $deadline ) {
+						$rep['skipped'][] = $metric . ' ' . $day; // not started: nothing is stored, so the day's rows stay as they were
+						continue;
+					}
 					// Page through the day: each page is one request of INSIGHTWEB_SI_TYPES_PAGE_ROWS rows, up to INSIGHTWEB_SI_TYPES_PAGES
 					// pages. A day that still fills the last page is recorded as truncated, never stored as if complete.
 					$rows = array();
 					$full = false;
 					for ( $page = 0; $page < INSIGHTWEB_SI_TYPES_PAGES; $page++ ) {
+						if ( $page > 0 && microtime( true ) > $deadline ) {
+							$full = true; // out of time part-way: stored as read, and the day is marked truncated
+							break;
+						}
 						$req = new $req_cls();
 						$req->setStartDate( $day );
 						$req->setEndDate( $day );
@@ -187,9 +198,9 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 	if ( '' === $out['up_to'] ) {
 		unset( $out['up_to'] ); // No Discover or News figures in those days: the run still counts as done.
 	}
-	if ( ! empty( $out['truncated'] ) ) {
-		/* translators: 1: the days and types that filled every page, e.g. "discover 2026-12-10". */
-		insightweb_si_run_fail( 'gsc_types', sprintf( __( 'Discover or Google News reached the row limit on %s: the rows past it are not stored.', 'insightweb' ), implode( ', ', $out['truncated'] ) ) );
+	if ( ! empty( $out['truncated'] ) || ! empty( $out['skipped'] ) ) {
+		/* translators: 1: days and types that filled every page, e.g. "discover 2026-12-10"; 2: days not read because the time ran out. */
+		insightweb_si_run_fail( 'gsc_types', sprintf( __( 'Discover or Google News: row limit reached on %1$s (rows past it not stored); time ran out before %2$s (not read this run).', 'insightweb' ), implode( ', ', $out['truncated'] ) ?: __( 'none', 'insightweb' ), implode( ', ', $out['skipped'] ) ?: __( 'none', 'insightweb' ) ) );
 	} else {
 		insightweb_si_run_ok( 'gsc_types', $out );
 	}

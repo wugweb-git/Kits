@@ -20,7 +20,9 @@ class WP_Error {
 }
 function add_filter() {}
 function add_action() {}
-function apply_filters( $t, $v ) { return $v; }
+function apply_filters( $t, $v ) { return $GLOBALS['FILTERS'][ $t ] ?? $v; }
+$GLOBALS['FILTERS'] = array();
+$GLOBALS['SLEEP'] = 0;
 function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); }
 function wp_timezone() { return new DateTimeZone( 'UTC' ); }
 function insightweb_si_path( $u ) { return (string) $u; }
@@ -71,6 +73,7 @@ class Fake_SearchAnalytics {
 		$GLOBALS['REQS'][] = array( $d['type'] ?? '', $d['startDate'] ?? '', (int) ( $d['startRow'] ?? 0 ), (int) ( $d['rowLimit'] ?? 0 ) );
 		$start = (int) ( $d['startRow'] ?? 0 );
 		$limit = (int) ( $d['rowLimit'] ?? 0 );
+		usleep( (int) ( $GLOBALS['SLEEP'] * 1000000 ) );
 		$n     = ( $GLOBALS['ROWS_FOR'] )( $start, $limit );
 		$rows  = array();
 		for ( $i = 0; $i < $n; $i++ ) {
@@ -120,6 +123,31 @@ t( ! is_wp_error( $out ) && 1200 === ( array_values( $out['discover'] ?? array()
 t( ! is_wp_error( $out ) && empty( $out['truncated'] ), '2: a day that ends inside a page is not truncated' );
 $ok = array_values( array_filter( $GLOBALS['LOG'], fn( $l ) => 'gsc_types' === $l[1] && 'ok' === $l[0] ) );
 t( 1 === count( $ok ), '2: the run is logged as done' );
+
+/* 3. Out of time before the first day: nothing is read or stored, and the days are reported as not read. */
+$GLOBALS['FILTERS']['insightweb_si_types_budget'] = 0;
+$GLOBALS['ROWS_FOR'] = fn( int $start, int $limit ) => 1000;
+$GLOBALS['REQS']     = array();
+$GLOBALS['LOG']      = array();
+$GLOBALS['WRITES']   = array();
+$out = insightweb_si_gsc_types_run( false );
+t( array() === $GLOBALS['REQS'], '3: no page is requested once the budget is gone' );
+t( ! is_wp_error( $out ) && 6 === count( $out['skipped'] ?? array() ), '3: every day and type is reported as skipped' );
+$fail = array_values( array_filter( $GLOBALS['LOG'], fn( $l ) => 'gsc_types' === $l[1] ) );
+t( 1 === count( $fail ) && 'fail' === $fail[0][0] && false !== strpos( (string) $fail[0][2], 'time ran out' ), '3: the run is logged as a failure saying time ran out' );
+
+/* 4. Out of time part-way through a day: that day is stored as read and marked truncated; the rest are skipped. */
+$GLOBALS['FILTERS']['insightweb_si_types_budget'] = 0.02;
+$GLOBALS['SLEEP']    = 0.01;
+$GLOBALS['ROWS_FOR'] = fn( int $start, int $limit ) => 1000;
+$GLOBALS['REQS']     = array();
+$GLOBALS['LOG']      = array();
+$GLOBALS['WRITES']   = array();
+$out = insightweb_si_gsc_types_run( false );
+$first_discover = array_values( array_filter( $GLOBALS['REQS'], fn( $r ) => 'discover' === $r[0] ) );
+t( count( $first_discover ) >= 2 && count( $first_discover ) < 30, '4: the budget stops the reads part-way (' . count( $first_discover ) . ' requests)' );
+t( ! is_wp_error( $out ) && ! empty( $out['truncated'] ), '4: the day cut short is marked truncated' );
+t( ! is_wp_error( $out ) && ! empty( $out['skipped'] ), '4: later days are skipped, not stored empty' );
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

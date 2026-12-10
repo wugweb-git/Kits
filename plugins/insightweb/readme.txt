@@ -21,7 +21,7 @@ InsightWeb measures how your site performs in search. It reads telemetry data an
 * GA4 through Site Kit (read-only), PageSpeed Insights, Microsoft Clarity, and Bing Webmaster, each active only when its key or connection is configured.
 * Rising terms, quick wins, conflicts, Backlinks view, crawler access checks, server figures, and a monthly check list.
 * Tabs: Overview, Keywords, Rising, Pages, Clarity, Check list, Backlinks, Server, and Settings. Other plugins can add a tab (filter `insightweb_si_tabs`); SourceWeb adds a Sourcing keywords tab.
-* Site Health integration, a WordPress Dashboard widget, and `wp insightweb` WP-CLI commands.
+* Site Health integration, a WordPress Dashboard widget, and `wp insightweb` WP-CLI commands. Site Health also says when InsightWeb's scheduled jobs are overdue, and gives the server cron line that runs them when WP-Cron is switched off or its request to the site is blocked.
 
 = Standalone & Optional Integrations =
 
