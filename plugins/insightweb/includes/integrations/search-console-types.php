@@ -259,36 +259,57 @@ function insightweb_si_inspect_cap(): int {
 function insightweb_si_inspect_todo( int $cap, ?int &$never = null ): array {
 	global $wpdb;
 	$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
-	$ids   = get_posts(
-		array(
-			'post_type'      => $types,
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'orderby'        => 'date',
-			'order'          => 'DESC',
-			'no_found_rows'  => true,
-		)
-	);
-	$paths = array( '/' => true );
-	foreach ( $ids as $id ) {
-		$p = insightweb_si_object_path( 'post', (int) $id );
-		if ( '' !== $p ) {
-			$paths[ $p ] = true;
-		}
-	}
-	$o = insightweb_si_table( 'obs' );
+	$o     = insightweb_si_table( 'obs' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$seen  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND d = %s ORDER BY value ASC, fetched ASC", $o, INSIGHTWEB_SI_INSPECT_D ) );
 	$known = array();
 	foreach ( $seen as $r ) {
 		$known[ $r->page ] = $r;
 	}
-	$fresh = array_keys( array_diff_key( $paths, $known ) );
-	$never = count( $fresh );
+	// The published pages in batches of 500 (11 Dec 2026: one query for every ID and every permalink at once held the
+	// whole site in memory). Only the first $cap never-checked paths are kept; the count of all of them is kept.
+	$fresh = array();
+	$count = 0;
+	$live  = array();
+	$add   = function ( string $p ) use ( &$live, &$fresh, &$count, $known, $cap ) {
+		if ( '' === $p || isset( $live[ $p ] ) ) {
+			return;
+		}
+		$live[ $p ] = true;
+		if ( ! isset( $known[ $p ] ) ) {
+			++$count;
+			if ( count( $fresh ) < $cap ) {
+				$fresh[] = $p;
+			}
+		}
+	};
+	$add( '/' ); // The home page first, as before.
+	for ( $page = 1; ; ++$page ) {
+		$ids = get_posts(
+			array(
+				'post_type'      => $types,
+				'post_status'    => 'publish',
+				'posts_per_page' => 500,
+				'paged'          => $page,
+				'fields'         => 'ids',
+				'orderby'        => array(
+					'date' => 'DESC',
+					'ID'   => 'DESC', // a tie-break: pages with the same date keep one order from batch to batch
+				),
+				'no_found_rows'  => true,
+			)
+		);
+		foreach ( (array) $ids as $id ) {
+			$add( insightweb_si_object_path( 'post', (int) $id ) );
+		}
+		if ( count( (array) $ids ) < 500 ) {
+			break;
+		}
+	}
+	$never = $count;
 	$again = array();
 	foreach ( $seen as $r ) {
-		if ( isset( $paths[ $r->page ] ) ) {
+		if ( isset( $live[ $r->page ] ) ) {
 			$again[] = $r->page; // Already ordered: not indexed first, then the oldest checks.
 		}
 	}

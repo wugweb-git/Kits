@@ -243,6 +243,7 @@ jobs:
           php plugins/insightweb/tests/change-log-test.php
           php plugins/insightweb/tests/pages-join-test.php
           php plugins/insightweb/tests/redirect-follow-test.php
+          php plugins/insightweb/tests/inspect-queue-batch-test.php
 
       - name: Test RankWeb
         if: ${{ needs.changes.outputs.rankweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
