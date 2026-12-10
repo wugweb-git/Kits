@@ -236,6 +236,15 @@ function insightweb_si_clarity_flagged( array $m ): bool {
  * @return array Report: pages, devices, flagged, rows, error.
  */
 function insightweb_si_clarity_run( array $args = array() ): array {
+	return insightweb_si_run_guard( 'clarity', 'insightweb_si_clarity_run_unguarded', $args );
+}
+
+/**
+ * The run itself; insightweb_si_clarity_run() calls it so a PHP error closes the run.
+ *
+ * @param array $args See above.
+ */
+function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 	$dry = ! empty( $args['dry'] );
 	if ( ! insightweb_si_clarity_on() ) {
 		return array( 'error' => '' === insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) ? __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' ) : __( 'Clarity is disconnected: connect it again under Settings → Connections.', 'insightweb' ) );

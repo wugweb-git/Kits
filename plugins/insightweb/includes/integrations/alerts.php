@@ -74,6 +74,15 @@ function insightweb_si_alerts_target( string $link ): string {
  * @param bool $dry Read, do not write.
  */
 function insightweb_si_alerts_run( bool $dry = false ): array {
+	return insightweb_si_run_guard( 'alerts', 'insightweb_si_alerts_run_unguarded', $dry );
+}
+
+/**
+ * The run itself; insightweb_si_alerts_run() calls it so a PHP error closes the run.
+ *
+ * @param bool $dry See above.
+ */
+function insightweb_si_alerts_run_unguarded( bool $dry = false ): array {
 	$feeds = insightweb_si_alerts_feeds();
 	if ( ! $feeds || get_option( 'insightweb_off' ) || ! insightweb_si_ready() ) {
 		return array( 'off' => true );

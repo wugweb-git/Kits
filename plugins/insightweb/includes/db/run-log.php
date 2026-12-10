@@ -114,6 +114,40 @@ function insightweb_si_run_failure_dates( string $src ): string {
 }
 
 /**
+ * Whether a source's run was started and has logged no result since.
+ *
+ * @param string $src Source key.
+ */
+function insightweb_si_run_open( string $src ): bool {
+	$r = insightweb_si_runs()[ $src ] ?? array();
+	return ! empty( $r['started'] ) && (int) $r['started'] > max( (int) ( $r['ok'] ?? 0 ), (int) ( $r['error']['time'] ?? 0 ) );
+}
+
+/**
+ * Run a source's job so that a PHP error inside it closes the run as failed, instead of leaving it "started" until the
+ * notices call it cut short by a time limit. The message names the error's class and place, never its text (which can
+ * hold a request URL, and so a key).
+ *
+ * @param string   $src  Source key.
+ * @param callable $fn   The job.
+ * @param mixed    ...$args Passed to the job.
+ * @return mixed The job's result, or array( 'error' => message ) when it threw.
+ */
+function insightweb_si_run_guard( string $src, callable $fn, ...$args ) {
+	$t0 = time();
+	try {
+		return $fn( ...$args );
+	} catch ( Throwable $e ) {
+		/* translators: 1: error class, 2: file and line. */
+		$msg = sprintf( __( 'The run stopped on a PHP error (%1$s in %2$s).', 'insightweb' ), get_class( $e ), basename( $e->getFile() ) . ':' . $e->getLine() );
+		if ( insightweb_si_run_open( $src ) && (int) ( insightweb_si_runs()[ $src ]['started'] ?? 0 ) >= $t0 ) {
+			insightweb_si_run_fail( $src, $msg ); // Only a run this call opened (a dry run opens none).
+		}
+		return array( 'error' => $msg );
+	}
+}
+
+/**
  * Record a good run.
  *
  * @param string $src  Source key.

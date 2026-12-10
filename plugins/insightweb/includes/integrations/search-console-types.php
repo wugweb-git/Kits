@@ -290,6 +290,9 @@ function insightweb_si_inspect_start(): void {
 		),
 		false
 	);
+	if ( ! $todo ) {
+		return; // Nothing to inspect (the cap is 0, or no page is published): no run is opened, so none is left open.
+	}
 	insightweb_si_run_start( 'inspect' );
 	insightweb_si_inspect_step();
 }
@@ -302,8 +305,20 @@ add_action( INSIGHTWEB_SI_INSPECT_CRON, 'insightweb_si_inspect_start' );
  */
 function insightweb_si_inspect_step(): array {
 	$q = get_option( INSIGHTWEB_SI_INSPECT_QUEUE );
-	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) || get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
+	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) ) {
 		return is_array( $q ) ? $q : array();
+	}
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
+		// Switched off, disconnected or signed out mid-queue: close the open run with what it did, so it is not later
+		// reported as cut short by a time limit. The pages left stay first in line for the next queue.
+		if ( insightweb_si_run_open( 'inspect' ) ) {
+			if ( ! empty( $q['done'] ) ) {
+				insightweb_si_run_ok( 'inspect', insightweb_si_inspect_info( $q ) );
+			} else {
+				insightweb_si_run_fail( 'inspect', __( 'URL Inspection stopped before its first page: Search Console was disconnected, signed out or switched off.', 'insightweb' ) );
+			}
+		}
+		return $q;
 	}
 	if ( ! wp_next_scheduled( INSIGHTWEB_SI_INSPECT_MORE ) ) {
 		wp_schedule_single_event( time() + INSIGHTWEB_SI_INSPECT_GAP, INSIGHTWEB_SI_INSPECT_MORE ); // Booked first, as in psi.php.

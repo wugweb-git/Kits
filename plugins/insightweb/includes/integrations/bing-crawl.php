@@ -67,6 +67,15 @@ add_action(
  * @param bool $dry Read, do not write.
  */
 function insightweb_si_bing_crawl_run( bool $dry = false ): array {
+	return insightweb_si_run_guard( 'bing_crawl', 'insightweb_si_bing_crawl_run_unguarded', $dry );
+}
+
+/**
+ * The run itself; insightweb_si_bing_crawl_run() calls it so a PHP error closes the run.
+ *
+ * @param bool $dry See above.
+ */
+function insightweb_si_bing_crawl_run_unguarded( bool $dry = false ): array {
 	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
 		return array( 'off' => true );
 	}
@@ -144,6 +153,15 @@ function insightweb_si_bing_kw_market(): array {
  * @param bool $dry Read, do not write.
  */
 function insightweb_si_bing_kw_run( bool $dry = false ): array {
+	return insightweb_si_run_guard( 'bing_kw', 'insightweb_si_bing_kw_run_unguarded', $dry );
+}
+
+/**
+ * The run itself; insightweb_si_bing_kw_run() calls it so a PHP error closes the run.
+ *
+ * @param bool $dry See above.
+ */
+function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 	if ( ! $dry ) {
 		wp_clear_scheduled_hook( INSIGHTWEB_SI_BING_KW_CRON ); // The init hook books next month's run.
 	}

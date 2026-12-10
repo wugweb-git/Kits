@@ -134,6 +134,15 @@ function insightweb_si_crawl_verdict( int $code, string $body ): string {
  * @return array{at: int, runner: string, checks: array, cut: bool}
  */
 function insightweb_si_crawl_run( bool $dry = false ): array {
+	return insightweb_si_run_guard( 'crawl-in', 'insightweb_si_crawl_run_unguarded', $dry );
+}
+
+/**
+ * The run itself; insightweb_si_crawl_run() calls it so a PHP error closes the run.
+ *
+ * @param bool $dry See above.
+ */
+function insightweb_si_crawl_run_unguarded( bool $dry = false ): array {
 	if ( ! $dry ) {
 		insightweb_si_run_start( 'crawl-in' );
 	}
