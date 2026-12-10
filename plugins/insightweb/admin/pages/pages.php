@@ -82,18 +82,24 @@ function insightweb_si_pages_data(): array {
 	$skip = insightweb_si_ga4_skip_sql(); // Without the GA4 test-event days.
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, metric, txt, SUM(value) v FROM %i WHERE src = 'ga4' AND metric IN ('organic', 'ai') AND period = 'day' AND d BETWEEN %s AND %s{$skip} GROUP BY page, metric, txt", $o, $from, $to ) ) as $r ) {
 		$r->page = insightweb_si_ga4_page( (string) $r->page );
+		$pk      = $key( $r->page ); // Sums under the join key, so two addresses of one page add up (observation 14).
 		if ( 'organic' === $r->metric ) {
-			$set( $key( $r->page ), 'organic', (int) ( $out[ $r->page ]['organic'] ?? 0 ) + (int) $r->v );
+			insightweb_si_page_sum( $out, $pk, 'organic', (int) $r->v );
 			continue;
 		}
-		$set( $key( $r->page ), 'ai', (int) ( $out[ $r->page ]['ai'] ?? 0 ) + (int) $r->v );
-		$out[ $r->page ]['ai_by'][ (string) $r->txt ] = (int) ( $out[ $r->page ]['ai_by'][ (string) $r->txt ] ?? 0 ) + (int) $r->v;
+		insightweb_si_page_sum( $out, $pk, 'ai', (int) $r->v );
+		if ( '' !== $pk ) {
+			$out[ $pk ]['ai_by'][ (string) $r->txt ] = (int) ( $out[ $pk ]['ai_by'][ (string) $r->txt ] ?? 0 ) + (int) $r->v;
+		}
 	}
 	// Referral and social sessions (owner, 31 Oct 2026).
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, txt, SUM(value) v FROM %i WHERE src = 'ga4' AND metric = 'ref' AND period = 'day' AND d BETWEEN %s AND %s{$skip} GROUP BY page, txt", $o, $from, $to ) ) as $r ) {
 		$r->page = insightweb_si_ga4_page( (string) $r->page );
-		$set( $key( $r->page ), 'ref', (int) ( $out[ $r->page ]['ref'] ?? 0 ) + (int) $r->v );
-		$out[ $r->page ]['ref_by'][ (string) $r->txt ] = (int) ( $out[ $r->page ]['ref_by'][ (string) $r->txt ] ?? 0 ) + (int) $r->v;
+		$pk      = $key( $r->page );
+		insightweb_si_page_sum( $out, $pk, 'ref', (int) $r->v );
+		if ( '' !== $pk ) {
+			$out[ $pk ]['ref_by'][ (string) $r->txt ] = (int) ( $out[ $pk ]['ref_by'][ (string) $r->txt ] ?? 0 ) + (int) $r->v;
+		}
 	}
 	// A Clarity flag counts only on enough flagged days (filter insightweb_si_quality_min_days, as in insightweb_si_quality_pages()).
 	$c_min = max( 1, (int) apply_filters( 'insightweb_si_quality_min_days', 3 ) );

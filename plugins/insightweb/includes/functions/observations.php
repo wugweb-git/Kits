@@ -94,6 +94,22 @@ function insightweb_si_decision_reason( string $raw ): string {
 }
 
 /**
+ * Adds a figure to a page row under its join key (owner observation 14). Analytics rows whose addresses join to the same
+ * page add up; the later one no longer overwrites the earlier. An empty key adds nothing.
+ *
+ * @param array  $out   Page rows by join key (changed).
+ * @param string $key   The page's join key (insightweb_si_page_join_key()).
+ * @param string $field The field, such as organic, ai or ref.
+ * @param int    $value The figure to add.
+ */
+function insightweb_si_page_sum( array &$out, string $key, string $field, int $value ): void {
+	if ( '' === $key ) {
+		return;
+	}
+	$out[ $key ][ $field ] = (int) ( $out[ $key ][ $field ] ?? 0 ) + $value;
+}
+
+/**
  * The first path section of a page: "/guide/" for "/guide/x/?a=1", "/" for the home page. Groups the pages of a list by
  * where they sit on the site (observations, items 6 and 8). The query and fragment are dropped; case is kept.
  *
