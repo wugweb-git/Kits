@@ -16,7 +16,13 @@ const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
 // insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/db/keyword-table.php.
 
-/** Create or update the tables when the version changes. Cheap when nothing changed (one option read). */
+/**
+ * Create or update the tables when the version changes. Cheap when nothing changed (one option read).
+ *
+ * Two first requests must not run dbDelta at once (a "Table already exists" was seen on a fresh install, 12 Dec 2026). The
+ * install takes a short lock: an autoload-off option, created with add_option, which only one request can create. A lock held
+ * for under 60 seconds skips this install. An older lock is taken over. The lock is released after the install.
+ */
 function insightweb_si_install(): void {
 	if ( get_option( INSIGHTWEB_SI_DB_OPTION ) === INSIGHTWEB_SI_DB_VERSION ) {
 		return;
@@ -25,8 +31,27 @@ function insightweb_si_install(): void {
 	if ( get_transient( 'insightweb_si_install_throttle' ) ) {
 		return;
 	}
+	if ( ! add_option( 'insightweb_installing', time(), '', 'no' ) ) {
+		if ( time() - (int) get_option( 'insightweb_installing', 0 ) < 60 ) {
+			return; // another request is installing now
+		}
+		delete_option( 'insightweb_installing' ); // stale: its request ended without releasing it
+		if ( ! add_option( 'insightweb_installing', time(), '', 'no' ) ) {
+			return; // another request took the stale lock first
+		}
+	}
+	try {
+		insightweb_si_install_tables();
+	} finally {
+		delete_option( 'insightweb_installing' );
+	}
+}
+
+/** The install itself: dbDelta for each table, then the version when every table is there. Called under the lock. */
+function insightweb_si_install_tables(): void {
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$shown_errors = $wpdb->show_errors( false ); // dbDelta's own errors are not printed to the page; the last one is logged below
 	$c  = $wpdb->get_charset_collate();
 	$p  = insightweb_si_table( 'kw_pages' );
 	$o  = insightweb_si_table( 'obs' );
@@ -265,6 +290,7 @@ function insightweb_si_install(): void {
 	);
 	// dbDelta does not report a statement MySQL refused, so the version is recorded only when every table is there. Until
 	// then the old version stays and the next attempt comes when the throttle expires (five minutes on an admin request, an hour otherwise); one line goes to the PHP log per window.
+	$wpdb->show_errors( $shown_errors );
 	$missing = insightweb_si_missing_tables( insightweb_si_table_names(), true );
 	if ( $missing ) {
 		// Logged once per window: this is the first failure since the throttle last expired.
