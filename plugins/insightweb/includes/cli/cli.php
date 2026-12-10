@@ -304,26 +304,47 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * [--dry-run]
 			 * : Count only.
 			 *
+			 * [--undo]
+			 * : Write the last repair run's copies back into the monthly rows (byte for byte). Safe to run more than once.
+			 *
 			 * @subcommand psi-repair
 			 *
 			 * @param array $args  Positional arguments.
 			 * @param array $assoc Named arguments.
 			 */
 			public function psi_repair( $args, $assoc ) {
+				if ( ! empty( $assoc['undo'] ) ) {
+					$run = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, '' );
+					if ( '' === $run ) {
+						WP_CLI::error( 'No repair run is recorded, so there is nothing to undo.' );
+					}
+					$u = insightweb_si_psi_repair_undo( $run );
+					WP_CLI::log( sprintf( 'Run %s: %d rows restored (%d put back under their id); %d left alone because their key is now another row.', $run, $u['restored'], $u['inserted'], $u['conflicts'] ) );
+					insightweb_si_run_ok( 'psi-repair-undo', array( 'run' => $run, 'restored' => $u['restored'], 'inserted' => $u['inserted'], 'conflicts' => $u['conflicts'], 'by' => 'cli' ) );
+					WP_CLI::success( 'Undo done. Running it again changes nothing more.' );
+				}
 				$dry    = ! empty( $assoc['dry-run'] );
 				$cutoff = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_CUTOFF, '' );
 				if ( '' === $cutoff ) {
 					$cutoff = insightweb_si_now(); // not run yet: the rows it would repair are all those fetched before now
 				}
-				$res = insightweb_si_psi_repair_run( $dry, 0, $cutoff );
+				$run = '';
+				if ( ! $dry ) {
+					$run = insightweb_si_psi_new_run_id(); // the copies of this run; --undo writes them back
+					update_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, $run, false );
+				}
+				$res = insightweb_si_psi_repair_run( $dry, 0, $cutoff, 0, $run );
 				foreach ( $res['counts'] as $metric => $c ) {
-					WP_CLI::log( sprintf( '%-20s recomputed %d, deleted %d, untouched %d', $metric, $c['recomputed'], $c['deleted'], $c['untouched'] ) );
+					WP_CLI::log( sprintf( '%-20s backed up %d, recomputed %d, deleted %d, untouched %d', $metric, $c['backed'], $c['recomputed'], $c['deleted'], $c['untouched'] ) );
+				}
+				if ( ! empty( $res['failed'] ) ) {
+					WP_CLI::error( 'A backup copy could not be written, so the repair stopped before that row. Nothing was changed without its copy. Run it again.' );
 				}
 				if ( ! $dry ) {
 					update_option( INSIGHTWEB_SI_PSI_REPAIR_DONE, insightweb_si_now(), false );
-					insightweb_si_run_ok( 'psi-repair', array( 'counts' => $res['counts'], 'cutoff' => $cutoff, 'by' => 'cli' ) );
+					insightweb_si_run_ok( 'psi-repair', array( 'counts' => $res['counts'], 'cutoff' => $cutoff, 'run' => $run, 'by' => 'cli' ) );
 				}
-				WP_CLI::success( $dry ? 'Dry run: nothing changed.' : 'Repair done.' );
+				WP_CLI::success( $dry ? 'Dry run: nothing changed.' : 'Repair done. Undo with: wp insightweb psi-repair --undo' );
 			}
 
 			/**

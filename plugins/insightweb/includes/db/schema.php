@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_DB_VERSION = '7'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi). 7: rec_history's explanation column had been named explain, a MySQL reserved word, so version 6 never created that table yet still recorded 6 (found on test.wugweb.com, 7 Dec 2026); the column is renamed and dbDelta runs again.
+const INSIGHTWEB_SI_DB_VERSION = '8'; // 2: links table (31 Oct 2026). 3: scores table (17 Nov 2026). 4: country detail, metrics cp and cq in the obs table (28 Nov 2026; no column changes, dbDelta runs again). 5: the recommendation records (issues, attempts, observations, history, links; docs/recommendations-spec.md). 6: the rule-set decision kept apart from the owner's (rec_issues.rule_decision) and the Opportunity Intelligence keys per observation (rec_observations.oi). 7: rec_history's explanation column had been named explain, a MySQL reserved word, so version 6 never created that table yet still recorded 6 (found on test.wugweb.com, 7 Dec 2026); the column is renamed and dbDelta runs again. 8: psi_backup, the copies the PageSpeed repair keeps before it changes or deletes a monthly row (11 Dec 2026; dbDelta creates it).
 const INSIGHTWEB_SI_DB_OPTION  = 'insightweb_db';
 
 // insightweb_si_table() and insightweb_si_now() live with the keyword table in InsightWeb's includes/db/keyword-table.php.
@@ -63,6 +63,7 @@ function insightweb_si_install_tables(): void {
 	$ro = insightweb_si_table( 'rec_observations' );
 	$rh = insightweb_si_table( 'rec_history' );
 	$rl = insightweb_si_table( 'rec_links' );
+	$pb = insightweb_si_table( 'psi_backup' );
 	// The keyword table itself: insightweb_kw_install() in keyword-table.php (owner's decision 3, 25 Oct 2026; InsightWeb's from 18 Nov).
 	insightweb_kw_install();
 	// Which page owns which keyword. path_key = md5 of the object or path, so one page holds one row per keyword and role.
@@ -290,6 +291,32 @@ function insightweb_si_install_tables(): void {
 	);
 	// dbDelta does not report a statement MySQL refused, so the version is recorded only when every table is there. Until
 	// then the old version stays and the next attempt comes when the throttle expires (five minutes on an admin request, an hour otherwise); one line goes to the PHP log per window.
+	// The copies the PageSpeed repair keeps before it changes or deletes a monthly row (includes/db/psi-repair.php). Pruned after 90 days.
+	dbDelta(
+		"CREATE TABLE {$pb} (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		run_id varchar(40) NOT NULL DEFAULT '',
+		backed_at datetime NOT NULL,
+		change_kind varchar(12) NOT NULL DEFAULT '',
+		obs_id bigint(20) unsigned NOT NULL,
+		kw_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		page varchar(255) NOT NULL DEFAULT '',
+		page_key char(32) NOT NULL DEFAULT '',
+		src varchar(24) NOT NULL,
+		metric varchar(24) NOT NULL,
+		period varchar(8) NOT NULL DEFAULT 'day',
+		d date NOT NULL,
+		clicks int(11) DEFAULT NULL,
+		impr int(11) DEFAULT NULL,
+		pos float DEFAULT NULL,
+		value double DEFAULT NULL,
+		txt varchar(255) NOT NULL DEFAULT '',
+		fetched datetime NOT NULL,
+		PRIMARY KEY  (id),
+		KEY run_id (run_id),
+		KEY backed_at (backed_at)
+		) {$c};"
+	);
 	$wpdb->show_errors( $shown_errors );
 	$missing = insightweb_si_missing_tables( insightweb_si_table_names(), true );
 	if ( $missing ) {
@@ -316,7 +343,7 @@ if ( function_exists( 'register_activation_hook' ) ) { // the plain tests load t
 
 /** The short names of the tables insightweb_si_install() creates (the keyword tables are keyword-table.php's). */
 function insightweb_si_table_names(): array {
-	return array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links' );
+	return array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links', 'psi_backup' );
 }
 
 /**

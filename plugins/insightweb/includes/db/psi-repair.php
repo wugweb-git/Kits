@@ -10,7 +10,13 @@
  * the monthly row is deleted (its days were rolled up and are gone). A repaired row gets a new fetched time, so a second
  * run changes nothing. The run is in batches of 500 by id, bounded by a time budget, and logged under psi-repair.
  *
- * Entry points: a one-time event (scheduled on the first load after the update), and wp insightweb psi-repair [--dry-run].
+ * Backup (11 Dec 2026): before a row is changed or deleted, a copy of the original row goes into psi_backup with the run id
+ * and the time. A failed backup write stops the run before that row, so nothing is changed without its copy. Copies are
+ * pruned after 90 days. wp insightweb psi-repair --undo writes the last run's copies back (byte for byte, and again if run
+ * twice). A row whose key is now taken by another id is left as it is.
+ *
+ * Entry points: a one-time event (scheduled on the first load after the update), and wp insightweb psi-repair [--dry-run]
+ * [--undo].
  *
  * @package insightweb
  */
@@ -23,8 +29,17 @@ const INSIGHTWEB_SI_PSI_REPAIR_CUTOFF = 'insightweb_psi_repair_cutoff';
 const INSIGHTWEB_SI_PSI_REPAIR_CURSOR = 'insightweb_psi_repair_cursor';
 const INSIGHTWEB_SI_PSI_REPAIR_DONE   = 'insightweb_psi_repair_done';
 const INSIGHTWEB_SI_PSI_REPAIR_EVENT  = 'insightweb_psi_repair';
+const INSIGHTWEB_SI_PSI_REPAIR_RUN    = 'insightweb_psi_repair_run';
 const INSIGHTWEB_SI_PSI_REPAIR_BATCH  = 500;
 const INSIGHTWEB_SI_PSI_REPAIR_BUDGET = 20; // Seconds per cron step.
+const INSIGHTWEB_SI_PSI_BACKUP_DAYS   = 90; // How long a backup copy is kept.
+
+/** The obs columns a backup copy holds (all of them, so the undo restores the row exactly). */
+const INSIGHTWEB_SI_PSI_OBS_COLS = array( 'kw_id', 'page', 'page_key', 'src', 'metric', 'period', 'd', 'clicks', 'impr', 'pos', 'value', 'txt', 'fetched' );
+
+/** The columns written as whole numbers and as floats (the rest are text). */
+const INSIGHTWEB_SI_PSI_INT_COLS   = array( 'id', 'kw_id', 'obs_id', 'clicks', 'impr' );
+const INSIGHTWEB_SI_PSI_FLOAT_COLS = array( 'pos', 'value' );
 
 /**
  * The monthly metrics the old rollup summed (field-* and site-* LCP, INP and CLS, mobile and desktop).
@@ -60,38 +75,173 @@ function insightweb_si_psi_repair_decide( string $fetched, string $cutoff, ?arra
 }
 
 /**
- * Walk the monthly PageSpeed rows from a cursor, in batches, and repair or count them.
+ * A placeholder and its value for one column of a copy or a restore. Whole numbers and floats are written exactly: a float
+ * goes in with 17 significant digits (enough to come back the same), and a null stays NULL.
  *
- * @param bool   $dry    Count only: nothing is written.
- * @param int    $after  Last row id already done (0 to start).
- * @param string $cutoff  The cut-off, 'Y-m-d H:i:s'.
- * @param float  $until  Stop starting batches after this time (microtime), 0 for no limit.
- * @return array{counts: array<string, array{recomputed: int, deleted: int, untouched: int}>, last_id: int, done: bool}
+ * @param string $col Column name.
+ * @param mixed  $v   The value.
+ * @return array{0: string, 1: mixed} The placeholder (or NULL) and the argument for it (none for NULL).
  */
-function insightweb_si_psi_repair_run( bool $dry, int $after, string $cutoff, float $until = 0 ): array {
+function insightweb_si_psi_sql_value( string $col, $v ): array {
+	if ( null === $v ) {
+		return array( 'NULL', null );
+	}
+	if ( in_array( $col, INSIGHTWEB_SI_PSI_INT_COLS, true ) ) {
+		return array( '%d', (int) $v );
+	}
+	if ( in_array( $col, INSIGHTWEB_SI_PSI_FLOAT_COLS, true ) ) {
+		return array( '%s', sprintf( '%.17g', (float) $v ) );
+	}
+	return array( '%s', (string) $v );
+}
+
+/**
+ * A new run id: a UTC time and a random suffix, so each repair run has its own copies.
+ */
+function insightweb_si_psi_new_run_id(): string {
+	return gmdate( 'YmdHis' ) . '-' . bin2hex( random_bytes( 3 ) );
+}
+
+/**
+ * Write a copy of one monthly row before it is changed or deleted.
+ *
+ * @param object $row  The row as read from obs (every column of INSIGHTWEB_SI_PSI_OBS_COLS, plus id).
+ * @param string $run  The run id.
+ * @param string $kind 'recompute' or 'delete'.
+ * @param string $when The time of the copy ('Y-m-d H:i:s', UTC).
+ * @return bool True when the copy is written. False stops the run before this row.
+ */
+function insightweb_si_psi_backup_row( object $row, string $run, string $kind, string $when ): bool {
+	global $wpdb;
+	$cols = array( 'run_id', 'backed_at', 'change_kind', 'obs_id' );
+	$vals = array( $run, $when, $kind, (int) $row->id );
+	foreach ( INSIGHTWEB_SI_PSI_OBS_COLS as $c ) {
+		$cols[] = $c;
+		$vals[] = $row->$c ?? null;
+	}
+	$ph   = array();
+	$args = array( insightweb_si_table( 'psi_backup' ) );
+	foreach ( $cols as $i => $c ) {
+		list( $p, $a ) = insightweb_si_psi_sql_value( $c, $vals[ $i ] );
+		$ph[] = $p;
+		if ( null !== $a ) {
+			$args[] = $a;
+		}
+	}
+	$sql = 'INSERT INTO %i (' . implode( ', ', $cols ) . ') VALUES (' . implode( ', ', $ph ) . ')';
+	return (bool) $wpdb->query( $wpdb->prepare( $sql, $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the placeholders are built above.
+}
+
+/**
+ * Delete the copies older than INSIGHTWEB_SI_PSI_BACKUP_DAYS days.
+ *
+ * @param int $now Unix time now.
+ * @return int Rows deleted.
+ */
+function insightweb_si_psi_backup_prune( int $now ): int {
+	global $wpdb;
+	$cut = gmdate( 'Y-m-d H:i:s', $now - INSIGHTWEB_SI_PSI_BACKUP_DAYS * 86400 );
+	return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE backed_at < %s', insightweb_si_table( 'psi_backup' ), $cut ) );
+}
+
+/**
+ * Write one run's copies back into obs. A row still there is set to its copy; a row that was deleted is put back under its
+ * own id, unless its key is now taken by another row (then it is counted as a conflict and left alone). Running it again
+ * writes the same values again and changes nothing else.
+ *
+ * @param string $run The run id (the last run, from the option).
+ * @return array{restored: int, inserted: int, conflicts: int} restored counts rows written (updated or inserted).
+ */
+function insightweb_si_psi_repair_undo( string $run ): array {
+	global $wpdb;
+	$out  = array( 'restored' => 0, 'inserted' => 0, 'conflicts' => 0 );
+	$o    = insightweb_si_table( 'obs' );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE run_id = %s ORDER BY id', insightweb_si_table( 'psi_backup' ), $run ) );
+	foreach ( (array) $rows as $r ) {
+		$exists = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE id = %d', $o, (int) $r->obs_id ) );
+		$sets   = array();
+		$args   = array( $o );
+		$names  = array();
+		$ph     = array();
+		$vals   = array();
+		foreach ( INSIGHTWEB_SI_PSI_OBS_COLS as $c ) {
+			list( $p, $a ) = insightweb_si_psi_sql_value( $c, $r->$c ?? null );
+			$sets[] = $c . ' = ' . $p;
+			if ( null !== $a ) {
+				$args[] = $a;
+			}
+		}
+		if ( $exists ) {
+			$args[] = (int) $r->obs_id;
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET ' . implode( ', ', $sets ) . ' WHERE id = %d', $args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the placeholders are built above.
+			++$out['restored'];
+			continue;
+		}
+		$taken = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE src = %s AND metric = %s AND period = %s AND d = %s AND kw_id = %d AND page_key = %s', $o, (string) $r->src, (string) $r->metric, (string) $r->period, (string) $r->d, (int) $r->kw_id, (string) $r->page_key ) );
+		if ( $taken ) {
+			++$out['conflicts'];
+			continue;
+		}
+		$cols = array( 'id' );
+		$iph  = array( '%d' );
+		$iarg = array( $o, (int) $r->obs_id );
+		foreach ( INSIGHTWEB_SI_PSI_OBS_COLS as $c ) {
+			$cols[] = $c;
+			list( $p, $a ) = insightweb_si_psi_sql_value( $c, $r->$c ?? null );
+			$iph[]         = $p;
+			if ( null !== $a ) {
+				$iarg[] = $a;
+			}
+		}
+		$wpdb->query( $wpdb->prepare( 'INSERT INTO %i (' . implode( ', ', $cols ) . ') VALUES (' . implode( ', ', $iph ) . ')', $iarg ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the placeholders are built above.
+		++$out['restored'];
+		++$out['inserted'];
+	}
+	return $out;
+}
+
+/**
+ * Walk the monthly PageSpeed rows from a cursor, in batches, and repair or count them. Outside a dry run, each row's copy is
+ * written before the row changes. A failed copy stops the run before that row (failed is true, and the cursor stays before it).
+ *
+ * @param bool   $dry    Count only: nothing is written and nothing is copied.
+ * @param int    $after  Last row id already done (0 to start).
+ * @param string $cutoff The cut-off, 'Y-m-d H:i:s'.
+ * @param float  $until  Stop starting batches after this time (microtime), 0 for no limit.
+ * @param string $run    The run id for the copies (a new one when empty and not a dry run).
+ * @return array{counts: array<string, array{recomputed: int, deleted: int, untouched: int, backed: int}>, last_id: int, done: bool, failed: bool, run: string}
+ */
+function insightweb_si_psi_repair_run( bool $dry, int $after, string $cutoff, float $until = 0, string $run = '' ): array {
 	global $wpdb;
 	$o       = insightweb_si_table( 'obs' );
 	$metrics = insightweb_si_psi_repair_metrics();
 	$ph      = implode( ', ', array_fill( 0, count( $metrics ), '%s' ) );
 	$counts  = array();
 	$done    = false;
+	$failed  = false;
 	$last    = $after;
+	$when    = gmdate( 'Y-m-d H:i:s' );
+	if ( ! $dry ) {
+		if ( '' === $run ) {
+			$run = insightweb_si_psi_new_run_id();
+		}
+		insightweb_si_psi_backup_prune( time() );
+	}
 	while ( true ) {
 		if ( $until && microtime( true ) > $until ) {
 			break;
 		}
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one %s per metric.
-		$batch = $wpdb->get_results( $wpdb->prepare( "SELECT id, page_key, metric, d, fetched FROM %i WHERE src = 'psi' AND period = 'month' AND id > %d AND metric IN ({$ph}) ORDER BY id LIMIT %d", array_merge( array( $o, $last ), $metrics, array( INSIGHTWEB_SI_PSI_REPAIR_BATCH ) ) ) );
+		$batch = $wpdb->get_results( $wpdb->prepare( "SELECT id, kw_id, page, page_key, src, metric, period, d, clicks, impr, pos, value, txt, fetched FROM %i WHERE src = 'psi' AND period = 'month' AND id > %d AND metric IN ({$ph}) ORDER BY id LIMIT %d", array_merge( array( $o, $last ), $metrics, array( INSIGHTWEB_SI_PSI_REPAIR_BATCH ) ) ) );
 		// phpcs:enable
 		if ( ! $batch ) {
 			$done = true;
 			break;
 		}
 		foreach ( $batch as $row ) {
-			$last = (int) $row->id;
-			$key  = (string) $row->metric;
+			$key = (string) $row->metric;
 			if ( ! isset( $counts[ $key ] ) ) {
-				$counts[ $key ] = array( 'recomputed' => 0, 'deleted' => 0, 'untouched' => 0 );
+				$counts[ $key ] = array( 'recomputed' => 0, 'deleted' => 0, 'untouched' => 0, 'backed' => 0 );
 			}
 			$month = substr( (string) $row->d, 0, 7 ) . '-01';
 			$next  = ( new DateTimeImmutable( $month ) )->modify( '+1 month' )->format( 'Y-m-d' );
@@ -99,23 +249,33 @@ function insightweb_si_psi_repair_run( bool $dry, int $after, string $cutoff, fl
 			$plan  = insightweb_si_psi_repair_decide( (string) $row->fetched, $cutoff, $daily ? array( 'value' => $daily->value, 'txt' => $daily->txt ) : null );
 			if ( 'untouched' === $plan['action'] ) {
 				++$counts[ $key ]['untouched'];
+				$last = (int) $row->id;
 				continue;
+			}
+			if ( ! $dry ) {
+				// The copy comes first: if it cannot be written, the row is not changed and the run stops here.
+				if ( ! insightweb_si_psi_backup_row( $row, $run, $plan['action'], $when ) ) {
+					$failed = true;
+					break 2;
+				}
+				++$counts[ $key ]['backed'];
 			}
 			if ( 'delete' === $plan['action'] ) {
 				++$counts[ $key ]['deleted'];
 				if ( ! $dry ) {
 					$wpdb->delete( $o, array( 'id' => (int) $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				}
-				continue;
+			} else {
+				++$counts[ $key ]['recomputed'];
+				if ( ! $dry ) {
+					// The new fetched time puts the row after the cut-off, so the next run leaves it alone.
+					$wpdb->update( $o, array( 'value' => $plan['value'], 'txt' => $plan['txt'], 'fetched' => insightweb_si_now() ), array( 'id' => (int) $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				}
 			}
-			++$counts[ $key ]['recomputed'];
-			if ( ! $dry ) {
-				// The new fetched time puts the row after the cut-off, so the next run leaves it alone.
-				$wpdb->update( $o, array( 'value' => $plan['value'], 'txt' => $plan['txt'], 'fetched' => insightweb_si_now() ), array( 'id' => (int) $row->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			}
+			$last = (int) $row->id;
 		}
 	}
-	return array( 'counts' => $counts, 'last_id' => $last, 'done' => $done );
+	return array( 'counts' => $counts, 'last_id' => $last, 'done' => $done && ! $failed, 'failed' => $failed, 'run' => $run );
 }
 
 /**
@@ -135,7 +295,8 @@ function insightweb_si_psi_repair_ensure(): void {
 
 /**
  * One bounded step of the repair (the scheduled event). Adds its counts to the totals, logs them, and schedules the next
- * step until every row has been seen.
+ * step until every row has been seen. A failed copy stops the step: nothing is changed without its copy, so the step
+ * records the failure and tries again in fifteen minutes.
  */
 function insightweb_si_psi_repair_step(): void {
 	if ( get_option( INSIGHTWEB_SI_PSI_REPAIR_DONE ) ) {
@@ -143,7 +304,12 @@ function insightweb_si_psi_repair_step(): void {
 	}
 	$cutoff = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_CUTOFF, insightweb_si_now() );
 	$after  = (int) get_option( INSIGHTWEB_SI_PSI_REPAIR_CURSOR, 0 );
-	$step   = insightweb_si_psi_repair_run( false, $after, $cutoff, microtime( true ) + INSIGHTWEB_SI_PSI_REPAIR_BUDGET );
+	$run    = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, '' );
+	if ( 0 === $after || '' === $run ) {
+		$run = insightweb_si_psi_new_run_id(); // the first step of a run: its copies get their own id
+		update_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, $run, false );
+	}
+	$step = insightweb_si_psi_repair_run( false, $after, $cutoff, microtime( true ) + INSIGHTWEB_SI_PSI_REPAIR_BUDGET, $run );
 	update_option( INSIGHTWEB_SI_PSI_REPAIR_CURSOR, $step['last_id'], false );
 	$totals = (array) get_option( 'insightweb_psi_repair_totals', array() );
 	foreach ( $step['counts'] as $metric => $c ) {
@@ -152,9 +318,14 @@ function insightweb_si_psi_repair_step(): void {
 		}
 	}
 	update_option( 'insightweb_psi_repair_totals', $totals, false );
+	if ( $step['failed'] ) {
+		insightweb_si_run_fail( 'psi-repair', 'The backup copy could not be written, so the repair stopped before that row (nothing was changed without its copy). It tries again in fifteen minutes.' );
+		wp_schedule_single_event( time() + 900, INSIGHTWEB_SI_PSI_REPAIR_EVENT );
+		return;
+	}
 	if ( $step['done'] ) {
 		update_option( INSIGHTWEB_SI_PSI_REPAIR_DONE, insightweb_si_now(), false );
-		insightweb_si_run_ok( 'psi-repair', array( 'counts' => $totals, 'cutoff' => $cutoff ) );
+		insightweb_si_run_ok( 'psi-repair', array( 'counts' => $totals, 'cutoff' => $cutoff, 'run' => $run ) );
 		return;
 	}
 	wp_schedule_single_event( time() + 60, INSIGHTWEB_SI_PSI_REPAIR_EVENT );

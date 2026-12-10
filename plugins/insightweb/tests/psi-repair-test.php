@@ -65,6 +65,7 @@ class Lite_DB {
 	public function delete( $table, $where ) {
 		return $this->pdo->exec( 'DELETE FROM "' . $table . '" WHERE ' . $this->cond( $where ) );
 	}
+	public function query( $sql ) { return $this->pdo->exec( $sql ); } // the backup copies (psi_backup) are written with query()
 	public function update( $table, $data, $where ) {
 		$set = array();
 		foreach ( $data as $k => $v ) {
@@ -88,7 +89,9 @@ function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $na
 require_once dirname( __DIR__ ) . '/includes/db/psi-repair.php';
 
 $pdo = new PDO( 'sqlite::memory:' );
+$pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_SILENT );
 $pdo->exec( 'CREATE TABLE obs (id INTEGER PRIMARY KEY, kw_id INTEGER, page TEXT, page_key TEXT, src TEXT, metric TEXT, period TEXT, d TEXT, clicks INTEGER, impr INTEGER, pos REAL, value REAL, txt TEXT, fetched TEXT)' );
+$pdo->exec( 'CREATE TABLE psi_backup (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, backed_at TEXT, change_kind TEXT, obs_id INTEGER, kw_id INTEGER, page TEXT, page_key TEXT, src TEXT, metric TEXT, period TEXT, d TEXT, clicks INTEGER, impr INTEGER, pos REAL, value REAL, txt TEXT, fetched TEXT)' );
 $ins = $pdo->prepare( 'INSERT INTO obs (id, kw_id, page, page_key, src, metric, period, d, value, txt, fetched) VALUES (?,?,?,?,?,?,?,?,?,?,?)' );
 $rows = array(
 	// A: September, field LCP mobile, summed by the old code (4300); daily rows remain for 10 and 20 September.

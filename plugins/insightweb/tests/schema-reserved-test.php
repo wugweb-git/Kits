@@ -137,7 +137,7 @@ $sr_created    = array();
 foreach ( sr_tables_in( __DIR__ . '/../includes/db/schema.php' ) as $t ) {
 	$sr_created[] = $t[0];
 }
-sr_chk( 10 === count( $sr_names_list ) && 10 === count( $sr_created ) && array_intersect( INSIGHTWEB_REC_TABLES_TEST, $sr_names_list ) === INSIGHTWEB_REC_TABLES_TEST, 'the installer creates ten tables and checks all ten, the five recommendation tables among them' );
+sr_chk( 11 === count( $sr_names_list ) && 11 === count( $sr_created ) && in_array( 'psi_backup', $sr_names_list, true ) && array_intersect( INSIGHTWEB_REC_TABLES_TEST, $sr_names_list ) === INSIGHTWEB_REC_TABLES_TEST, 'the installer creates eleven tables and checks all eleven, the five recommendation tables and the PageSpeed backup among them' );
 $sr_want = array(
 	'rec_issues'  => 'wp_insightweb_rec_issues',
 	'rec_history' => 'wp_insightweb_rec_history',
