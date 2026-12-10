@@ -297,6 +297,36 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			}
 
 			/**
+			 * Repair the PageSpeed monthly rows that the old rollup summed (owner decision (c)): each is set to the last daily
+			 * value of its month, or deleted when no daily rows are left. Rows fetched after the cut-off are never touched.
+			 * With --dry-run, prints the counts per metric and changes nothing.
+			 *
+			 * [--dry-run]
+			 * : Count only.
+			 *
+			 * @subcommand psi-repair
+			 *
+			 * @param array $args  Positional arguments.
+			 * @param array $assoc Named arguments.
+			 */
+			public function psi_repair( $args, $assoc ) {
+				$dry    = ! empty( $assoc['dry-run'] );
+				$cutoff = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_CUTOFF, '' );
+				if ( '' === $cutoff ) {
+					$cutoff = insightweb_si_now(); // not run yet: the rows it would repair are all those fetched before now
+				}
+				$res = insightweb_si_psi_repair_run( $dry, 0, $cutoff );
+				foreach ( $res['counts'] as $metric => $c ) {
+					WP_CLI::log( sprintf( '%-20s recomputed %d, deleted %d, untouched %d', $metric, $c['recomputed'], $c['deleted'], $c['untouched'] ) );
+				}
+				if ( ! $dry ) {
+					update_option( INSIGHTWEB_SI_PSI_REPAIR_DONE, insightweb_si_now(), false );
+					insightweb_si_run_ok( 'psi-repair', array( 'counts' => $res['counts'], 'cutoff' => $cutoff, 'by' => 'cli' ) );
+				}
+				WP_CLI::success( $dry ? 'Dry run: nothing changed.' : 'Repair done.' );
+			}
+
+			/**
 			 * The recommendations' daily job now: stores today's attempt for the run (once per run, however often it is
 			 * run), then brings held issues back on their review date and runs the 14-day check. Screens only read the
 			 * result. Runs even when Search Insights is switched off, because it was started by hand.
