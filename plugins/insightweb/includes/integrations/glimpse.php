@@ -22,6 +22,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const INSIGHTWEB_SI_GLIMPSE_URL = 'https://enterprise.meetglimpse.com/v1/interest_enriched';
 const INSIGHTWEB_SI_GLIMPSE_KEY = 'INSIGHTWEB_GLIMPSE_KEY';
+
+// A late or failing Glimpse run shows in the notices and Site Health like the other sources, while the connection is on.
+add_filter(
+	'insightweb_si_sources',
+	function ( $s ) {
+		if ( function_exists( 'insightweb_si_glimpse_on' ) && insightweb_si_glimpse_on() ) {
+			$s['glimpse'] = array(
+				'label' => __( 'Glimpse search volume (monthly)', 'insightweb' ),
+				'every' => 31 * DAY_IN_SECONDS,
+			);
+		}
+		return $s;
+	}
+);
 const INSIGHTWEB_SI_GLIMPSE_MAX = 40;
 
 /** Whether the Glimpse connection is on and its key is set. */

@@ -9,7 +9,9 @@
  *   icon          string  File name (no extension) in assets/admin/icons/, or a full URL from the site's own uploads.
  *   provider      string  Key of insightweb_connection_providers(): sitekit, rankmath, key, or one added by the filter.
  *   summary       string  One line: what is read, and how often.
- *   source        string  Run-log key (insightweb_si_runs()) for "last data" and the last error. Optional.
+ *   source        string|array  Run-log key (insightweb_si_runs()) for "last data" and the last error, or a list of keys
+ *                         when the service logs more than one run (Bing: links, crawl, keyword volumes). The card shows
+ *                         the newest good run and the newest problem among them. Optional.
  *   module        string  Site Kit module slug (search-console, analytics-4, pagespeed-insights). Optional.
  *   keys          array   Key ids (insightweb_keys) this service needs; it is "ready" when any one is set. Optional.
  *   key_fallback  bool    A key can stand in for the provider (PageSpeed: Site Kit, or its own key).
@@ -192,6 +194,7 @@ function insightweb_conn_normalise( $list ): array {
 		if ( '' === $id || '' === (string) ( $entry['label'] ?? '' ) || isset( $out[ $id ] ) ) {
 			continue;
 		}
+		$sources = array_values( array_filter( array_map( 'strval', (array) ( $entry['source'] ?? array() ) ), 'strlen' ) );
 		$out[ $id ] = array_merge(
 			array(
 				'icon'         => 'key',
@@ -207,8 +210,10 @@ function insightweb_conn_normalise( $list ): array {
 			),
 			$entry,
 			array(
-				'id'   => $id,
-				'keys' => array_values( array_map( 'strval', (array) ( $entry['keys'] ?? array() ) ) ),
+				'id'      => $id,
+				'keys'    => array_values( array_map( 'strval', (array) ( $entry['keys'] ?? array() ) ) ),
+				'source'  => $sources[0] ?? '', // Stays a string for code that reads one key.
+				'sources' => $sources,
 			)
 		);
 	}
@@ -381,7 +386,7 @@ function insightweb_connections_builtin_list(): array {
 			'icon'     => 'bing',
 			'provider' => 'key',
 			'summary'  => __( 'Links to us, clicks and impressions, every month.', 'insightweb' ),
-			'source'   => 'bing',
+			'source'   => array( 'bing', 'bing_crawl', 'bing_kw' ), // Links, the weekly crawl and the monthly keyword volumes.
 			'keys'     => array( 'INSIGHTWEB_BING_WEBMASTER_KEY' ),
 		),
 		array(
@@ -424,7 +429,7 @@ function insightweb_connections_builtin_list(): array {
 			'icon'       => 'key',
 			'provider'   => 'key',
 			'summary'    => __( 'Trends interest for P1 and P2 keywords every month, and rising related searches every week. About 30 searches a month.', 'insightweb' ),
-			'source'     => 'rising_trends_interest',
+			'source'     => 'trends_serpapi', // Its own runs only: Bright Data writes to the same Trends sources.
 			'keys'       => array( 'INSIGHTWEB_SERPAPI_KEY' ),
 			'default_on' => false,
 		),
@@ -434,7 +439,7 @@ function insightweb_connections_builtin_list(): array {
 			'icon'       => 'key',
 			'provider'   => 'key',
 			'summary'    => __( 'Trends interest for P1 and P2 keywords every month, and rising related searches every week, when SerpApi has not already answered.', 'insightweb' ),
-			'source'     => 'rising_trends_interest',
+			'source'     => 'trends_brightdata', // Its own runs only: SerpApi writes to the same Trends sources.
 			'keys'       => array( 'INSIGHTWEB_BRIGHTDATA_KEY' ),
 			'default_on' => false,
 		),
@@ -494,6 +499,50 @@ function insightweb_conn_has_data( string $source ): bool {
 	return (int) ( insightweb_si_runs()[ $source ]['ok'] ?? 0 ) > 0;
 }
 
+/**
+ * The newest good run among an entry's run-log keys (0 when none).
+ *
+ * @param array $entry A normalised entry.
+ */
+function insightweb_conn_last_ok( array $entry ): int {
+	if ( ! function_exists( 'insightweb_si_runs' ) ) {
+		return 0;
+	}
+	$runs = insightweb_si_runs();
+	$last = 0;
+	foreach ( (array) ( $entry['sources'] ?? array() ) as $src ) {
+		$last = max( $last, (int) ( $runs[ $src ]['ok'] ?? 0 ) );
+	}
+	return $last;
+}
+
+/**
+ * The newest problem among an entry's run-log keys, in plain words, or ''. A key whose last run went well has none, so
+ * one good run does not hide another run that failed after it (a Bing crawl failing while the links read works).
+ *
+ * @param array $entry A normalised entry.
+ */
+function insightweb_conn_problem( array $entry ): string {
+	if ( ! function_exists( 'insightweb_si_run_problem' ) || ! function_exists( 'insightweb_si_runs' ) ) {
+		return '';
+	}
+	$runs = insightweb_si_runs();
+	$best = '';
+	$at   = -1;
+	foreach ( (array) ( $entry['sources'] ?? array() ) as $src ) {
+		$problem = insightweb_si_run_problem( $src );
+		if ( '' === $problem ) {
+			continue;
+		}
+		$when = max( (int) ( $runs[ $src ]['error']['time'] ?? 0 ), (int) ( $runs[ $src ]['started'] ?? 0 ) );
+		if ( $when > $at ) {
+			$best = $problem;
+			$at   = $when;
+		}
+	}
+	return $best;
+}
+
 /** Whether any of the entry's keys is set. */
 function insightweb_conn_key_set( array $entry ): bool {
 	foreach ( (array) $entry['keys'] as $key ) {
@@ -518,7 +567,7 @@ function insightweb_conn_default_on( array $entry ): bool {
 		return $d;
 	}
 	if ( 'sitekit' === $entry['provider'] ) {
-		return insightweb_conn_has_data( (string) $entry['source'] ) || ( $entry['key_fallback'] && insightweb_conn_key_set( $entry ) );
+		return insightweb_conn_last_ok( $entry ) > 0 || ( $entry['key_fallback'] && insightweb_conn_key_set( $entry ) );
 	}
 	if ( 'rankmath' === $entry['provider'] ) {
 		return defined( 'RANK_MATH_VERSION' ); // always read before: nothing turns off.
@@ -526,7 +575,7 @@ function insightweb_conn_default_on( array $entry ): bool {
 	if ( $entry['keys'] ) {
 		return insightweb_conn_key_set( $entry ); // a key that is set was already being used.
 	}
-	return insightweb_conn_has_data( (string) $entry['source'] );
+	return insightweb_conn_last_ok( $entry ) > 0;
 }
 
 /**
@@ -669,9 +718,8 @@ function insightweb_conn_row( array $entry ): array {
 		$plugin = 'none';
 		$authed = null;
 	}
-	$source = (string) $entry['source'];
-	$error  = $enabled && $source && function_exists( 'insightweb_si_run_problem' ) ? insightweb_si_run_problem( $source ) : '';
-	$last   = $source && function_exists( 'insightweb_si_runs' ) ? (int) ( insightweb_si_runs()[ $source ]['ok'] ?? 0 ) : 0;
+	$error  = $enabled ? insightweb_conn_problem( $entry ) : '';
+	$last   = insightweb_conn_last_ok( $entry );
 	$state  = insightweb_conn_resolve(
 		array(
 			'provider_label' => (string) $provider['label'],

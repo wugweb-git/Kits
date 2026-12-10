@@ -498,6 +498,24 @@ function insightweb_si_rising_obs_one( string $source, array $o, array $map ): b
  * @param array $body Decoded POST body: source, rising[], obs[], info, error, dry_run.
  * @return array Counts, or error.
  */
+/**
+ * The run-log keys a received run is written under: rising_<source>, and for the site's own Trends drivers also their own
+ * key, so each card (SerpApi, Bright Data) shows its own runs and not the other's. Only these two names: a worker's POST
+ * cannot write anywhere else in the run log.
+ *
+ * @param string $source Rising source key.
+ * @param array  $body   The received body.
+ * @return string[]
+ */
+function insightweb_si_rising_log_keys( string $source, array $body ): array {
+	$keys = array( 'rising_' . $source );
+	$log  = is_scalar( $body['log'] ?? null ) ? (string) $body['log'] : '';
+	if ( in_array( $log, array( 'trends_serpapi', 'trends_brightdata' ), true ) ) {
+		$keys[] = $log;
+	}
+	return $keys;
+}
+
 function insightweb_si_rising_receive( array $body ): array {
 	$source  = sanitize_key( (string) ( $body['source'] ?? '' ) );
 	$sources = insightweb_si_rising_sources();
@@ -532,8 +550,8 @@ function insightweb_si_rising_receive( array $body ): array {
 		return array( 'error' => 'Search Insights is switched off (its data was deleted); nothing stored' );
 	}
 	insightweb_si_install(); // The REST request may come before any admin visit has built the tables.
-	$key = 'rising_' . $source;
-	insightweb_si_run_start( $key );
+	$keys = insightweb_si_rising_log_keys( $source, $body );
+	array_map( 'insightweb_si_run_start', $keys );
 	$refused = array(); // terms the site itself refused: listed before the worker's own drops, so the cap never hides them
 	foreach ( $rising as $r ) {
 		$term = is_scalar( $r['term'] ?? '' ) ? sanitize_text_field( (string) ( $r['term'] ?? '' ) ) : '';
@@ -566,12 +584,14 @@ function insightweb_si_rising_receive( array $body ): array {
 	// What 0 rows means (1 Nov 2026): the source refused ("source failed"), the run only recorded the usual level of each
 	// term ("baseline"), or the source answered and nothing passed the filters ("no rows"). Never "no demand".
 	$info['status'] = $info['rows'] ? 'ok' : ( $error ? 'source failed' : ( (int) ( $info['worker']['baseline'] ?? 0 ) > 0 ? 'baseline' : 'no rows' ) );
-	if ( $error && ! $rising && ! $out['figures'] ) {
-		insightweb_si_run_fail( $key, $error ); // Nothing came back: the last good data stays.
-	} else {
-		insightweb_si_run_ok( $key, $info );
-		if ( $error ) {
-			insightweb_si_run_fail( $key, $error ); // Part of the run came back (a refusal after some requests): stored, and the problem shown.
+	foreach ( $keys as $k ) {
+		if ( $error && ! $rising && ! $out['figures'] ) {
+			insightweb_si_run_fail( $k, $error ); // Nothing came back: the last good data stays.
+		} else {
+			insightweb_si_run_ok( $k, $info );
+			if ( $error ) {
+				insightweb_si_run_fail( $k, $error ); // Part of the run came back (a refusal after some requests): stored, and the problem shown.
+			}
 		}
 	}
 	return $out;
