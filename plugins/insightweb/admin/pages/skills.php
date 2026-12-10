@@ -209,6 +209,18 @@ function insightweb_skills_builtin(): array {
 			'code'   => 'admin/sections/settings/icons.php',
 		),
 		array(
+			'id'     => 'referrer-icons',
+			'group'  => 'collect',
+			'name'   => __( 'Referring-site icons', 'insightweb' ),
+			'what'   => __( 'On the hourly icon run, up to five sites a run, fetches the small icon of each site that sends visitors (GA4 referrers, AI assistants, linking sites), so the Overview and the Links tab can show it. It asks the site itself: the icons its home page names, then its /favicon.ico. Only public host names are asked, with at most two redirects, and only PNG, ICO, JPEG, GIF or WebP files up to 300 KB are kept. A site with no icon shows a monogram.', 'insightweb' ),
+			'why'    => __( 'A recognisable mark beside each referrer, without sending visitors\' sources to a third party.', 'insightweb' ),
+			'when'   => __( 'Hourly, five sites a run, once per site.', 'insightweb' ),
+			'reads'  => __( 'Each referring site\'s home page and its /favicon.ico.', 'insightweb' ),
+			'writes' => __( 'One image per site in the Media Library.', 'insightweb' ),
+			'sends'  => __( 'Nothing to any other service: only the request for the site\'s own icon, which names that site.', 'insightweb' ),
+			'code'   => 'includes/integrations/referrer-icons.php',
+		),
+		array(
 			'id'     => 'alerts',
 			'group'  => 'collect',
 			'name'   => __( 'Google Alerts mentions', 'insightweb' ),

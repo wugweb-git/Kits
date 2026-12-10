@@ -5,8 +5,8 @@
  * The icon comes from the publishers' icons (sourceweb_favicon_url() in SourceWeb) when the host is a known publisher, else
  * from option insightweb_ref_icons (host => attachment ID, 0 = tried and none found). That option fills on the hourly
  * insightweb_fetch_favicons event, five hosts a run: the icon the site names in its own <link rel="icon">, then its
- * /favicon.ico, then Google's favicon service, saved once into
- * the Media Library as "Favicon: host". Nothing is fetched while a page is drawn; until then a core dashicon shows.
+ * /favicon.ico, saved once into the Media Library as "Favicon: host". Only the referring site itself is asked, never
+ * another service (11 Dec 2026). Nothing is fetched while a page is drawn; until then a monogram shows.
  *
  * @package insightweb
  */
@@ -195,7 +195,7 @@ function insightweb_si_ref_icons_wanted(): array {
 /**
  * Whether Insightweb may fetch a site icon from this host. A public DNS name only (no address, no single-label or
  * local-looking name), and, when the site sets an allow-list with the `insightweb_favicon_hosts` filter, only those hosts
- * and their subdomains. Google's favicon service is used unless `insightweb_favicon_third_party` returns false.
+ * and their subdomains.
  *
  * @param string $host Host name.
  * @return bool
@@ -222,8 +222,9 @@ function insightweb_favicon_host_ok( $host ) {
 }
 
 /**
- * The places an icon is asked for, in order (30 Nov 2026: the site's own icon first): the icons the site's home page
- * names in its <link rel="icon"> tags, then its /favicon.ico, then Google's favicon service (unless switched off).
+ * The places an icon is asked for, in order: the icons the referring site's home page names in its <link rel="icon">
+ * tags, then its /favicon.ico. Nothing else is asked (11 Dec 2026: Google's favicon service was removed, so no visitor's
+ * referrer is sent to a third party).
  *
  * @param string   $host Host name.
  * @param string[] $meta Icon addresses from the home page (insightweb_favicon_meta_icons()).
@@ -232,10 +233,51 @@ function insightweb_favicon_host_ok( $host ) {
 function insightweb_favicon_sources( $host, $meta = array() ) {
 	$out   = array_values( array_filter( (array) $meta, 'is_string' ) );
 	$out[] = 'https://' . $host . '/favicon.ico';
-	if ( apply_filters( 'insightweb_favicon_third_party', true ) ) {
-		$out[] = 'https://www.google.com/s2/favicons?sz=64&domain=' . rawurlencode( $host );
-	}
 	return array_values( array_unique( $out ) );
+}
+
+/** The largest icon kept, in bytes (300 KB). */
+const INSIGHTWEB_FAVICON_MAX = 307200;
+
+/**
+ * Downloads one icon from an address the referring site named, with the safe HTTP API: no redirect to a private or local
+ * address, at most two redirects, at most 300 KB. The file's own bytes must be PNG, ICO, JPEG, GIF or WebP (not SVG, not
+ * HTML): the bytes decide, not the Content-Type header.
+ *
+ * @param string $url Address.
+ * @return array{0: string, 1: string}|WP_Error The temporary file and its MIME type, or the reason.
+ */
+function insightweb_favicon_download( $url ) {
+	$res = wp_safe_remote_get(
+		$url,
+		array(
+			'timeout'             => 8,
+			'redirection'         => 2,
+			'limit_response_size' => INSIGHTWEB_FAVICON_MAX,
+			'user-agent'          => 'InsightWeb site-icon reader; ' . home_url( '/' ),
+			'headers'             => array( 'Accept' => 'image/png,image/x-icon,image/jpeg,image/gif,image/webp;q=0.9' ),
+		)
+	);
+	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+		return new WP_Error( 'no_icon', __( 'The site did not answer with an icon.', 'insightweb' ) );
+	}
+	$body = (string) wp_remote_retrieve_body( $res );
+	if ( strlen( $body ) >= INSIGHTWEB_FAVICON_MAX ) {
+		return new WP_Error( 'too_big', __( 'The icon file is larger than 300 KB.', 'insightweb' ) );
+	}
+	if ( strlen( $body ) < 100 ) {
+		return new WP_Error( 'no_icon', __( 'The address did not return an icon.', 'insightweb' ) );
+	}
+	$tmp = wp_tempnam( 'favicon' );
+	if ( ! $tmp || false === file_put_contents( $tmp, $body ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		return new WP_Error( 'save_failed', __( 'The icon could not be saved to a temporary file.', 'insightweb' ) );
+	}
+	$type = (string) wp_get_image_mime( $tmp );
+	if ( ! in_array( $type, array( 'image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/jpeg', 'image/gif', 'image/webp' ), true ) ) {
+		wp_delete_file( $tmp );
+		return new WP_Error( 'no_icon', __( 'The address did not return an icon image (PNG, ICO, JPEG, GIF or WebP).', 'insightweb' ) );
+	}
+	return array( $tmp, $type );
 }
 
 /**
@@ -328,24 +370,15 @@ function insightweb_favicon_fetch( $host ) {
 		'image/gif'                => 'gif',
 		'image/webp'               => 'webp',
 	);
-	$reason = new WP_Error( 'no_icon', __( 'The site names no icon in its page, has none at /favicon.ico, and the favicon service had none.', 'insightweb' ) );
+	$reason = new WP_Error( 'no_icon', __( 'The site names no icon in its page and has none at /favicon.ico.', 'insightweb' ) );
 	foreach ( insightweb_favicon_sources( $host, insightweb_favicon_meta_fetch( $host ) ) as $from ) {
-		$tmp = download_url( $from, 8 );
-		if ( is_wp_error( $tmp ) ) {
-			$reason = new WP_Error( 'no_icon', $tmp->get_error_message() );
+		$got = insightweb_favicon_download( $from );
+		if ( is_wp_error( $got ) ) {
+			$reason = $got;
 			continue;
 		}
-		$type = wp_get_image_mime( $tmp );
-		if ( ! $type || filesize( $tmp ) < 100 ) {
-			wp_delete_file( $tmp );
-			continue;
-		}
-		if ( filesize( $tmp ) > 307200 ) {
-			wp_delete_file( $tmp );
-			$reason = new WP_Error( 'too_big', __( 'The icon file is larger than 300 KB.', 'insightweb' ) );
-			continue;
-		}
-		$id = media_handle_sideload(
+		list( $tmp, $type ) = $got;
+		$id                 = media_handle_sideload(
 			array(
 				'name'     => 'favicon-' . sanitize_title( $host ) . '.' . ( $types[ $type ] ?? 'png' ),
 				'tmp_name' => $tmp,

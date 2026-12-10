@@ -46,13 +46,9 @@ $ok( 'allow-list keeps others out', ! $h( 'other.com' ) );
 $ok( 'allow-list is not a suffix match', ! $h( 'badexample.com' ) );
 unset( $GLOBALS['flt']['insightweb_favicon_hosts'] );
 $s = insightweb_favicon_sources( 'example.com' );
-$ok( 'the site first, then the favicon service', 2 === count( $s ) && 'https://example.com/favicon.ico' === $s[0] && false !== strpos( $s[1], 'google.com/s2/favicons' ) );
+$ok( 'only the site itself is asked (no third-party favicon service)', array( 'https://example.com/favicon.ico' ) === $s && false === strpos( implode( ' ', $s ), 'google' ) );
 $s = insightweb_favicon_sources( 'example.com', array( 'https://cdn.example.com/icon-192.png' ) );
-$ok( 'the icon the page names comes first', 'https://cdn.example.com/icon-192.png' === $s[0] && 3 === count( $s ) );
-$GLOBALS['flt']['insightweb_favicon_third_party'] = false;
-$s = insightweb_favicon_sources( 'example.com' );
-$ok( 'third party off leaves only the site', array( 'https://example.com/favicon.ico' ) === $s );
-unset( $GLOBALS['flt']['insightweb_favicon_third_party'] );
+$ok( 'the icon the page names comes first', 'https://cdn.example.com/icon-192.png' === $s[0] && 2 === count( $s ) );
 $html = '<head><link rel="stylesheet" href="/a.css"><link rel="icon" href="/fav-32.png" sizes="32x32"><link rel="icon" href="logo.svg" type="image/svg+xml">'
 	. "<link rel='apple-touch-icon' href='//cdn.example.com/touch.png'><LINK REL=\"shortcut icon\" HREF=\"https://example.com/favicon.ico\"><link rel=\"icon\" href=\"data:image/png;base64,xx\"></head>";
 $m = insightweb_favicon_meta_icons( $html, 'example.com' );

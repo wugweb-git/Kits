@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Changed: referring-site icons no longer send each referring site's address to Google's favicon service. Only the site itself is asked (its home-page icons, then /favicon.ico), through the safe HTTP API with at most two redirects and 300 KB, and only PNG, ICO, JPEG, GIF or WebP files are kept; a site with no icon shows a monogram. Tests: `tests/favicon-download-test.php`, `tests/favicon-hosts-test.php`.
 - Added: pages Search Console does not index are grouped by Google's reason and site section, so one item stands for a group (fix first for pages Google found, Investigate for pages left out on purpose or for a reason not listed). A group keeps at most 50 sample pages, its count and a hash. Tests: `tests/rec-engine-test.php`, `tests/rec-store-wp-test.php`.
 - Changed: the Rank Math score read goes through the scored posts in batches of 500 by ID, priming each batch's post caches, instead of one unbounded query and one cache priming for every scored post. The scores are the same. Tests: `tests/rankmath-scores-batch-test.php`.
 - Fixed: Settings → Connections cards now show every run their service logs. Bing shows a failed crawl or keyword-volume run, not only the links read; SerpApi and Bright Data each log under their own key, so neither card shows the other's error; a failing Glimpse run shows in the notices and Site Health. Tests: `tests/card-run-keys-test.php`. SerpApi and Bright Data read the shared Trends runs until their own key has run.
@@ -89,7 +90,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.2.2
 
-- Favicon host check: referring-site icons are fetched only from a public DNS name (no address, no single-label or local-looking name). The filter `insightweb_favicon_hosts` limits it to a list of hosts and their subdomains; `insightweb_favicon_third_party` returns false to stop asking Google's favicon service. A host that fails the check gets the letter fallback.
+- Favicon host check: referring-site icons are fetched only from a public DNS name (no address, no single-label or local-looking name). The filter `insightweb_favicon_hosts` limits it to a list of hosts and their subdomains; Google's favicon service is no longer asked at all (11 Dec 2026): only the referring site is. A host that fails the check gets the letter fallback.
 - Tests: `tests/favicon-hosts-test.php`.
 - Not rebuilt: `build/` (no `src/` change).
 
