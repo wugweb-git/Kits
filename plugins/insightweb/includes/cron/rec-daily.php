@@ -6,8 +6,9 @@
  *
  * An attempt is complete when every source the rules need is ok and fresh, partial when Search Console is but some
  * other source is not, and failed otherwise (insightweb_rec_attempt_status()). Complete and partial attempts are
- * accepted and judged per rule (insightweb_rec_rule_eval()): an issue whose rule could not be judged, or whose rule lost
- * items to the per-rule quota (filter insightweb_rec_per_rule, default 100), is flagged, never expired. A failed attempt
+ * accepted and judged per rule (insightweb_rec_rule_eval()): an issue whose rule could not be judged is flagged, never
+ * expired; one the per-rule quota (filter insightweb_rec_per_rule, default 100) left out of the list is kept as it is,
+ * by its id (insightweb_rec_daily_list()). A failed attempt
  * is kept but not accepted, and it flags, never expires, the issues it did not find.
  *
  * Safe to run twice: once a run has an accepted attempt, a second run stores nothing more. The review and the
@@ -55,8 +56,9 @@ function insightweb_rec_daily( bool $by_hand = false ): array {
 			$rule_eval      = insightweb_rec_rule_eval( $states, $fresh, insightweb_rec_registry() );
 			// A quota per rule, so every rule gets a place in the stored list and none is cut by another's count.
 			$per_rule       = max( 1, (int) apply_filters( 'insightweb_rec_per_rule', 100 ) );
-			$items          = insightweb_recommendations( 0, $per_rule );
-			$cut            = (array) apply_filters( 'insightweb_rec_cut_counts', insightweb_rec_last_cut() );
+			$list           = insightweb_rec_daily_list( $per_rule );
+			$items          = $list['items'];
+			$cut            = $list['cut'];
 			$extra          = array(
 				'why'      => insightweb_rec_source_why( insightweb_rec_needed_sources(), $states, $fresh ),
 				'per_rule' => $per_rule,
@@ -64,7 +66,7 @@ function insightweb_rec_daily( bool $by_hand = false ): array {
 			$out['status']  = $status;
 			$out['items']  = count( $items );
 			$out['cut']     = $cut;
-			$out['attempt'] = insightweb_rec_store_attempt( $run, $items, $status, $rv, $now, $rule_eval, $cut, $extra );
+			$out['attempt'] = insightweb_rec_store_attempt( $run, $items, $status, $rv, $now, $rule_eval, $cut, $extra, $list['cut_ids'] );
 		}
 		$out['reopened'] = insightweb_rec_run_reviews( $now );
 		$out['checked']  = insightweb_rec_run_checks( $now, insightweb_rec_check_days() );

@@ -1146,12 +1146,24 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 	// limit, so no rule's items are lost to another's. Screens ask for no quota and get the first $limit, as before.
 	$per_rule = (int) ( $opt['per_rule'] ?? 0 );
 	if ( $per_rule > 0 ) {
-		$q = insightweb_rec_quota( $out, $per_rule );
-		insightweb_rec_last_cut( $q['cut'] );
-		return $q['items'];
+		return insightweb_rec_quota( $out, $per_rule )['items'];
 	}
-	insightweb_rec_last_cut( array() );
 	return array_slice( $out, 0, max( 1, $limit ) );
+}
+
+/**
+ * The list with a quota per rule, and what the quota left out (pure): the kept items, how many each rule lost, and the
+ * ids of the issues it lost. The daily run stores the items, shows the counts and keeps the cut issues as they are.
+ *
+ * @param array $kw    As insightweb_rec_build().
+ * @param array $pages As insightweb_rec_build().
+ * @param array $opt   As insightweb_rec_build(); per_rule above 0.
+ * @return array{items: array[], cut: array<string,int>, cut_ids: array<string,string[]>}
+ */
+function insightweb_rec_build_quota( array $kw, array $pages, array $opt ): array {
+	$per_rule = max( 1, (int) ( $opt['per_rule'] ?? 0 ) );
+	$all      = insightweb_rec_build( $kw, $pages, array( 'per_rule' => 0, 'limit' => PHP_INT_MAX ) + $opt );
+	return insightweb_rec_quota( $all, $per_rule );
 }
 
 /**
@@ -1160,41 +1172,33 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
  *
  * @param array[] $items    Ordered engine items.
  * @param int     $per_rule Items kept per rule.
- * @return array{items: array[], cut: array<string,int>} The kept items and, per rule that lost any, how many.
+ * @return array{items: array[], cut: array<string,int>, cut_ids: array<string,string[]>} The kept items and, per rule
+ *         that lost any, how many and which issue ids.
  */
 function insightweb_rec_quota( array $items, int $per_rule ): array {
 	$kept = array();
 	$seen = array();
 	$cut  = array();
+	$ids  = array();
 	foreach ( $items as $it ) {
 		$rule = (string) ( ( $it['rule_id'] ?? '' ) !== '' ? $it['rule_id'] : ( $it['type'] ?? '' ) );
 		$seen[ $rule ] = ( $seen[ $rule ] ?? 0 ) + 1;
 		if ( $seen[ $rule ] > $per_rule ) {
 			$cut[ $rule ] = ( $cut[ $rule ] ?? 0 ) + 1;
+			$id           = function_exists( 'insightweb_rec_item_id' ) ? insightweb_rec_item_id( $it ) : (string) ( $it['id'] ?? '' );
+			if ( '' !== $id ) {
+				$ids[ $rule ][] = $id;
+			}
 			continue;
 		}
 		$it['cut'] = false;
 		$kept[]    = $it;
 	}
 	return array(
-		'items' => $kept,
-		'cut'   => $cut,
+		'items'   => $kept,
+		'cut'     => $cut,
+		'cut_ids' => $ids,
 	);
-}
-
-/**
- * The cut counts of the last list built with a quota (rule id => items left out), kept for the daily run that stores
- * that list. Pass an array to set them; a list built with no quota sets none.
- *
- * @param array|null $set Cut counts to keep, or null to read.
- * @return array<string,int>
- */
-function insightweb_rec_last_cut( ?array $set = null ): array {
-	static $last = array();
-	if ( null !== $set ) {
-		$last = $set;
-	}
-	return $last;
 }
 
 /**
@@ -1265,18 +1269,44 @@ function insightweb_rec_one_page( array $items ): array {
  * The list for this site, from the stored rows. Empty until Search Console rows are stored.
  *
  * With $per_rule above 0 (the daily run) each rule keeps at most that many items, the list is not cut by $limit, and
- * every striking-distance term is read (a term the read left out would look gone). The cut counts are then given by
- * insightweb_rec_last_cut(). With $per_rule 0 (the screens) the first $limit items come back, as before.
+ * every striking-distance term is read (a term the read left out would look gone); insightweb_rec_daily_list() gives
+ * the same list with what the quota left out. With $per_rule 0 (the screens) the first $limit items come back, as before.
  *
  * @param int $limit    How many at most, when there is no quota.
  * @param int $per_rule Items kept per rule; 0 for no quota.
  * @return array<int,array<string,mixed>>
  */
 function insightweb_recommendations( int $limit = 10, int $per_rule = 0 ): array {
+	return $per_rule > 0 ? insightweb_rec_daily_list( $per_rule )['items'] : insightweb_rec_live_list( $limit, 0 )['items'];
+}
+
+/**
+ * The daily run's list: a quota per rule, with how many items each rule lost and which issue ids, so the run keeps the
+ * cut issues as they are and expires only the ones it did not find at all.
+ *
+ * @param int $per_rule Items kept per rule (at least 1).
+ * @return array{items: array[], cut: array<string,int>, cut_ids: array<string,string[]>}
+ */
+function insightweb_rec_daily_list( int $per_rule ): array {
+	return insightweb_rec_live_list( 0, max( 1, $per_rule ) );
+}
+
+/**
+ * The list from the stored rows (shared by the screens and the daily run). Empty until Search Console rows are stored.
+ *
+ * @param int $limit    How many at most, when there is no quota.
+ * @param int $per_rule Items kept per rule; 0 for no quota.
+ * @return array{items: array[], cut: array<string,int>, cut_ids: array<string,string[]>}
+ */
+function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 	global $wpdb;
-	insightweb_rec_last_cut( array() );
+	$none = array(
+		'items'   => array(),
+		'cut'     => array(),
+		'cut_ids' => array(),
+	);
 	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
-		return array();
+		return $none;
 	}
 	list( $from, $to ) = function_exists( 'insightweb_si_quick_range' ) ? insightweb_si_quick_range() : array( 8, 20 );
 	$sql               = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC' . ( $per_rule > 0 ? '' : ' LIMIT 200' );
@@ -1309,12 +1339,14 @@ function insightweb_recommendations( int $limit = 10, int $per_rule = 0 ): array
 		'rule_set_version' => insightweb_rec_rule_set_version(),
 		'ease'             => (array) apply_filters( 'insightweb_rec_ease', array() ),
 	);
-	// Opportunity Intelligence is attached after the sort: it adds keys only, so the order is the one the rules gave.
-	$list   = insightweb_rec_attach_oi(
-		insightweb_rec_build( $kw, $pages, $opt ),
-		function_exists( 'insightweb_rec_oi_context' ) ? 'insightweb_rec_oi_context' : null
+	// The quota is applied before Opportunity Intelligence, so only the kept items are read for it. It adds keys only, so
+	// the order is the one the rules gave.
+	$res          = $per_rule > 0 ? insightweb_rec_build_quota( $kw, $pages, $opt ) : array( 'items' => insightweb_rec_build( $kw, $pages, $opt ) ) + $none;
+	$res['items'] = (array) apply_filters(
+		'insightweb_recommendations',
+		insightweb_rec_attach_oi( $res['items'], function_exists( 'insightweb_rec_oi_context' ) ? 'insightweb_rec_oi_context' : null )
 	);
-	return (array) apply_filters( 'insightweb_recommendations', $list );
+	return $res;
 }
 
 /** The rule set version for the live list: the constant, through the filter insightweb_rec_rule_set_version. */

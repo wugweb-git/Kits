@@ -367,6 +367,22 @@ $rr_none = insightweb_rec_view_run_rules( array(), insightweb_rec_registry(), in
 rv_chk( array() === $rr_none['not_judged'] && array() === $rr_none['cut'], 'run rules: an attempt with nothing kept says nothing' );
 
 echo $rv_fail ? "$rv_fail failed\n" : "all ok\n";
+// G3: a failed latest run says why on the screen, with the date of the list it still shows.
+$rv_g3 = array(
+	array( 'line' => insightweb_rec_view_failed_line( array( 'search_console' => 'late' ), '12 Dec 2026', '30 Nov 2026' ), 'want' => 'Nothing was judged in the run on 12 Dec 2026: Search Console, data is late. The list is from the last accepted run on 30 Nov 2026.' ),
+	array( 'line' => insightweb_rec_view_failed_line( array( 'search_console' => 'failed', 'clarity' => 'failed' ), '12 Dec 2026', '30 Nov 2026' ), 'want' => 'Nothing was judged in the run on 12 Dec 2026: Search Console, last run failed; Clarity, last run failed. The list is from the last accepted run on 30 Nov 2026.' ),
+	array( 'line' => insightweb_rec_view_failed_line( array(), '12 Dec 2026', '30 Nov 2026' ), 'want' => 'Nothing was judged in the run on 12 Dec 2026. The list is from the last accepted run on 30 Nov 2026.' ),
+);
+$rv_g3_fail = 0;
+foreach ( $rv_g3 as $c ) {
+	if ( $c['line'] !== $c['want'] ) {
+		++$rv_g3_fail;
+		echo 'FAIL G3 line: ' . $c['line'] . "\n";
+	}
+}
+echo ( $rv_g3_fail ? 'FAIL ' : 'ok   ' ) . "G3: a failed latest run names its stored reasons and the date of the list it still shows\n";
+$rv_fail = ( $rv_fail ?? 0 ) + $rv_g3_fail;
+
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;
 } else {

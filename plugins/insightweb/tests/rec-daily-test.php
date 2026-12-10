@@ -142,11 +142,23 @@ $acc = insightweb_rec_accepted_attempts(
 );
 rd_chk( array( 'r1' => 'r1@2' ) === $acc, 'a partial attempt can be the accepted one; a failed one never' );
 
-// Expiry for one issue, per rule: gone only when the run judged its rule and the quota cut none of the rule's items.
-rd_chk( 'no-longer-applies' === insightweb_rec_rule_expiry( false, true, 0 ), 'expiry: absent, rule judged, nothing cut: no longer applies' );
-rd_chk( 'not-evaluated' === insightweb_rec_rule_expiry( false, false, 0 ), 'expiry: absent, rule not judged today: flagged, kept' );
-rd_chk( 'not-evaluated' === insightweb_rec_rule_expiry( false, true, 200 ), 'expiry: absent, rule judged but the quota cut 200 of its items: flagged, kept' );
-rd_chk( 'keep' === insightweb_rec_rule_expiry( true, false, 5 ), 'expiry: present: kept' );
+// Expiry for one issue, per rule (G1): decided by the issue's own id, not by how many items the quota cut.
+rd_chk( 'no-longer-applies' === insightweb_rec_rule_expiry( false, true, false ), 'expiry: absent, rule judged, its id not cut: no longer applies' );
+rd_chk( 'not-evaluated' === insightweb_rec_rule_expiry( false, false, false ), 'expiry: absent, rule not judged today: flagged, kept' );
+rd_chk( 'keep' === insightweb_rec_rule_expiry( false, true, true ), 'expiry: its id was found but cut by the quota: kept, not flagged' );
+rd_chk( 'keep' === insightweb_rec_rule_expiry( true, false, false ), 'expiry: present: kept' );
+
+// G2: a source never connected is stopped, like switched off: its rule is judged (no items) and the run can be complete.
+$g2_st = array( 'search_console' => 'ok', 'clarity' => 'not_connected' ) + array_fill_keys( insightweb_rec_needed_sources(), 'not_installed' );
+$g2_st['search_console'] = 'ok';
+$g2_st['clarity']        = 'not_connected';
+$g2_fr = array( 'search_console' => true );
+rd_chk( insightweb_rec_source_judged( 'clarity', $g2_st, $g2_fr ), 'G2: a source not connected counts as judged (stopped)' );
+rd_chk( true === ( insightweb_rec_rule_eval( $g2_st, $g2_fr, $reg )['clarity-flag'] ?? null ), 'G2: the Clarity rule is judged when Clarity was never connected' );
+rd_chk( 'complete' === insightweb_rec_attempt_status( $g2_st, $g2_fr, insightweb_rec_needed_sources() ), 'G2: Clarity never connected does not make every run partial' );
+rd_chk( ! isset( insightweb_rec_source_why( insightweb_rec_needed_sources(), $g2_st, $g2_fr )['clarity'] ), 'G2: Clarity not connected is not listed as not judged' );
+$g2_st['search_console'] = 'not_connected';
+rd_chk( 'failed' === insightweb_rec_attempt_status( $g2_st, $g2_fr, insightweb_rec_needed_sources() ), 'G2: Search Console not connected still fails the attempt' );
 
 // The run's id and its window: the rule set version and the end date of the 28-day window (yesterday).
 rd_chk( 'v1:2026-12-06' === insightweb_rec_run_id( 1, '2026-12-06' ), 'the run id is the rule set version and the window end date' );

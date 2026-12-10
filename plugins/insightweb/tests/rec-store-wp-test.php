@@ -121,10 +121,11 @@ $b1 = array(
 	array( 'id' => 'b1b1b1b1b102', 'type' => 'bing-crawl', 'rule_id' => 'bing-crawl', 'target' => '/b1-bing', 'title' => 'B', 'place' => 'fix_first', 'impact' => null ),
 	array( 'id' => 'b1b1b1b1b103', 'type' => 'not-indexed', 'rule_id' => 'not-indexed', 'target' => '/b1-ni', 'title' => 'N', 'place' => 'fix_first', 'impact' => null ),
 	array( 'id' => 'b1b1b1b1b104', 'type' => 'striking', 'rule_id' => 'striking', 'target' => 'b1 kept', 'title' => 'K', 'place' => 'ranked', 'impact' => 5.0 ),
+	array( 'id' => 'b1b1b1b1b105', 'type' => 'not-indexed', 'rule_id' => 'not-indexed', 'target' => '/b1-ni-gone', 'title' => 'G', 'place' => 'fix_first', 'impact' => null ),
 );
 insightweb_rec_store_attempt( 'v1:2026-12-21', $b1, 'complete', 1, time() - 8 );
 $b1_eval = array( 'striking' => true, 'bing-crawl' => false, 'not-indexed' => true );
-$b1_aid  = insightweb_rec_store_attempt( 'v1:2026-12-22', array( $b1[3] ), 'partial', 1, time() - 6, $b1_eval, array( 'not-indexed' => 200 ) );
+$b1_aid  = insightweb_rec_store_attempt( 'v1:2026-12-22', array( $b1[3] ), 'partial', 1, time() - 6, $b1_eval, array( 'not-indexed' => 200 ), array(), array( 'not-indexed' => array( 'b1b1b1b1b103' ) ) );
 $b1_row  = $wpdb->get_row( $wpdb->prepare( 'SELECT status, accepted FROM %i WHERE attempt_id = %s', insightweb_si_table( 'rec_attempts' ), $b1_aid ), ARRAY_A );
 $ok( 'partial' === ( $b1_row['status'] ?? '' ) && 1 === (int) ( $b1_row['accepted'] ?? 0 ), 'B1 (d): a partial attempt is stored as partial and accepted' );
 $ok( insightweb_rec_has_accepted( 'v1:2026-12-22' ), 'B1: a run with an accepted partial attempt counts as accepted' );
@@ -132,7 +133,8 @@ $ok( 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b101' )['state'], 'B
 $i2 = insightweb_rec_issue( 'b1b1b1b1b102' );
 $ok( 'open' === $i2['state'] && 1 === (int) $i2['not_evaluated'], 'B1 (b): absent, rule not judged today: stays open and is flagged' );
 $i3 = insightweb_rec_issue( 'b1b1b1b1b103' );
-$ok( 'open' === $i3['state'] && 1 === (int) $i3['not_evaluated'], 'B1 (c): absent, but the quota cut 200 of its rule: stays open and is flagged' );
+$ok( 'open' === $i3['state'] && 0 === (int) $i3['not_evaluated'], 'G1: found today but cut by the quota: stays open and is not flagged' );
+$ok( 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b105' )['state'], 'G1: absent from every item of a rule over its quota (kept and cut): no longer applies' );
 $ok( 0 === (int) insightweb_rec_issue( 'b1b1b1b1b104' )['not_evaluated'], 'B1: a present issue is not flagged' );
 $kept = insightweb_rec_attempt_rules( $b1_aid );
 $ok( $b1_eval === $kept['rules'] && array( 'not-indexed' => 200 ) === $kept['cut'], 'B1: the attempt keeps its rule map and cut counts in the option' );

@@ -140,6 +140,26 @@ function insightweb_rec_view_source_why( string $state ): string {
 }
 
 /**
+ * The line for a latest run that failed and judged nothing (pure): when, why (each source that stopped it, with its
+ * state), and the date of the list still shown. $why is the stored source => state map of that attempt.
+ *
+ * @param array  $why          Source => state (search_console => late, ...).
+ * @param string $run_date     Date the failed run ran.
+ * @param string $accepted_date Date of the last accepted run.
+ */
+function insightweb_rec_view_failed_line( array $why, string $run_date, string $accepted_date ): string {
+	$parts = array();
+	foreach ( $why as $src => $state ) {
+		$parts[] = insightweb_rec_view_source_label( (string) $src ) . ', ' . insightweb_rec_view_source_why( (string) $state );
+	}
+	/* translators: 1: date of the failed run, 2: why each source stopped it, 3: date of the list still shown. */
+	return $parts
+		? sprintf( __( 'Nothing was judged in the run on %1$s: %2$s. The list is from the last accepted run on %3$s.', 'insightweb' ), $run_date, implode( '; ', $parts ), $accepted_date )
+		/* translators: 1: date of the failed run, 2: date of the list still shown. */
+		: sprintf( __( 'Nothing was judged in the run on %1$s. The list is from the last accepted run on %2$s.', 'insightweb' ), $run_date, $accepted_date );
+}
+
+/**
  * What the last accepted run could not judge, and what the per-rule quota left out (pure).
  *
  * @param array $entry    The attempt's kept entry (insightweb_rec_attempt_rules()): rules, cut, why, per_rule.

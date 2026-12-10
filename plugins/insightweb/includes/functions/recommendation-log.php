@@ -215,20 +215,22 @@ function insightweb_rec_expiry( bool $present, string $attempt_status ): string 
 }
 
 /**
- * The expiry of an open issue, judged per rule (pure). The issue is gone only when the run judged its rule (every source
- * of the rule working and fresh, or stopped) and the per-rule quota left none of that rule's items out; an issue the
- * quota cut, or whose rule could not be judged today, stays and is flagged.
+ * The expiry of an open issue, judged per rule and by the issue's own id (pure). An issue the run found is kept, whether
+ * the per-rule quota kept it in the list or cut it. One the run did not find at all is gone when the run judged its rule
+ * (every source of the rule working and fresh, or stopped); when its rule could not be judged today it stays and is
+ * flagged. How many items the quota cut decides nothing: a rule over its quota every day still expires what it no
+ * longer finds.
  *
- * @param bool $present   Whether the attempt found the issue.
+ * @param bool $present   Whether the attempt kept the issue in its list.
  * @param bool $evaluated Whether the attempt judged the issue's rule (insightweb_rec_rule_eval()).
- * @param int  $cut       How many of the rule's items the quota left out of the attempt.
+ * @param bool $cut       Whether the attempt found the issue but the quota left it out of the list.
  * @return string keep, no-longer-applies or not-evaluated.
  */
-function insightweb_rec_rule_expiry( bool $present, bool $evaluated, int $cut ): string {
-	if ( $present ) {
+function insightweb_rec_rule_expiry( bool $present, bool $evaluated, bool $cut ): string {
+	if ( $present || $cut ) {
 		return 'keep';
 	}
-	return $evaluated && $cut <= 0 ? 'no-longer-applies' : 'not-evaluated';
+	return $evaluated ? 'no-longer-applies' : 'not-evaluated';
 }
 
 /** Whether an issue's last run is older than the 28-day window, so it is shown as stale. Never run means stale. */
@@ -808,7 +810,9 @@ function insightweb_rec_daily_fresh_map( array $raw ): array {
 }
 
 /**
- * Whether one source lets a rule be judged today: stopped (not installed, switched off), or ok and fresh (pure).
+ * Whether one source lets a rule be judged today: stopped (not installed, switched off, never connected), or ok and
+ * fresh (pure). A source the owner never connected is a choice, like switched off: its rule runs with no items, so its
+ * old issues expire once, and the run is not partial for it every day.
  *
  * @param string $src    Engine source.
  * @param array  $states Engine source => engine state.
@@ -816,15 +820,15 @@ function insightweb_rec_daily_fresh_map( array $raw ): array {
  */
 function insightweb_rec_source_judged( string $src, array $states, array $fresh ): bool {
 	$state = (string) ( $states[ $src ] ?? 'not_yet' );
-	if ( in_array( $state, array( 'not_installed', 'switched_off' ), true ) ) {
+	if ( in_array( $state, array( 'not_installed', 'switched_off', 'not_connected' ), true ) ) {
 		return true;
 	}
 	return 'ok' === $state && ! empty( $fresh[ $src ] );
 }
 
 /**
- * Which rules a run can judge (pure): a rule is evaluated when each source it names is not installed, switched off, or
- * ok and fresh. A rule with a stopped source runs with no items, so its old open issues expire once; a rule with a
+ * Which rules a run can judge (pure): a rule is evaluated when each source it names is not installed, switched off, not
+ * connected, or ok and fresh. A rule with a stopped source runs with no items, so its old open issues expire once; a rule with a
  * failed, late or missing source is not judged, so its open issues stay and are flagged "not evaluated".
  *
  * @param array $states   Engine source => engine state (insightweb_rec_norm_states()).

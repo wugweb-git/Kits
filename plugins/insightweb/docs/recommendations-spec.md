@@ -55,10 +55,12 @@ Times are stored in UTC.
 - Complete and partial attempts can be accepted. Failed attempts are stored with their observations, but never accepted.
 - One attempt per run id is accepted: the latest complete or partial one. Current figures and the ranking read only that attempt.
 - Each rule is judged on its own sources (`insightweb_rec_rule_eval()`): a rule is evaluated when each of its sources is
-  not installed, switched off, or working and fresh. A rule with a stopped source runs with no items.
+  not installed, switched off, not connected, or working and fresh. A rule with a stopped source runs with no items.
+  A source the owner never connected is a choice, like switched off: it does not make every run partial.
 - The daily run keeps at most 100 items per rule (filter `insightweb_rec_per_rule`), each rule's own best first, and
-  does not cut the merged list; how many each rule lost is its cut count (`insightweb_rec_last_cut()`, filter
-  `insightweb_rec_cut_counts`). The screens ask for no quota and show the first items, as before.
+  does not cut the merged list (`insightweb_rec_daily_list()`). The quota also gives, per rule, how many items it left
+  out (the cut count, shown on the screen) and their issue ids (used by this attempt only, not kept). The screens ask
+  for no quota and show the first items, as before.
 - Per attempt, the option `insightweb_rec_attempt_rules` (not autoloaded, the latest 60 attempts, the oldest pruned)
   keeps which rules were judged, the cut counts, the state of each source that stopped a rule, and the quota. The
   Recommendations tab reads it under "Last run" (rules not judged today, and "100 shown of 300").
@@ -120,10 +122,12 @@ A recurring problem is never hidden for good: it returns on a material change.
 ## Expiry and checking again
 
 - An accepted attempt that does not find an open issue moves it to "no longer applies" (history kept) only when the
-  attempt judged the issue's rule (`rule_id`, else `type`) and the quota cut none of that rule's items. Otherwise the
-  issue stays and is flagged "not evaluated" (`insightweb_rec_rule_expiry()`).
+  attempt judged the issue's rule (`rule_id`, else `type`) and did not find the issue at all. An issue the attempt
+  found but the quota left out of the list stays as it is, not flagged: expiry is decided by the issue's id, never by
+  how many items a rule lost, so a rule over its quota every day still expires what it no longer finds. When the rule
+  was not judged, the issue stays and is flagged "not evaluated" (`insightweb_rec_rule_expiry()`).
 - A failed attempt never expires: the open and deferred issues it did not find are flagged "not evaluated". The flag
-  clears on the next accepted attempt that judges the issue's rule with nothing cut.
+  clears on the next accepted attempt that judges the issue's rule.
 - An issue whose last accepted run is more than 28 days old is shown as stale until the next run.
 - Checked issues and no-longer-applies issues fire again (open) when a later accepted attempt finds them.
 

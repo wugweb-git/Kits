@@ -18,6 +18,11 @@ function insightweb_section_overview_recommendations(): void {
 	$ready   = function_exists( 'insightweb_rec_ready' ) && insightweb_rec_ready();
 	$run     = $ready ? insightweb_rec_last_run() : array();
 	$preview = ! $run;
+	$latest  = $ready && $run && function_exists( 'insightweb_rec_latest_attempt' ) ? insightweb_rec_latest_attempt() : array();
+	if ( $latest && 'failed' === (string) $latest['status'] && 0 === (int) $latest['accepted'] ) {
+		$why = insightweb_rec_attempt_rules( (string) $latest['attempt_id'] )['why'];
+		echo '<p class="description">' . esc_html( insightweb_rec_view_failed_line( $why, wp_date( get_option( 'date_format' ), insightweb_rec_unix( (string) $latest['ran_at'] ) ), wp_date( get_option( 'date_format' ), insightweb_rec_unix( (string) $run['ran_at'] ) ) ) ) . '</p>';
+	}
 	$tab     = isset( insightweb_si_extra_tabs()['recommendations'] );
 	if ( $preview ) {
 		$views = insightweb_rec_view_groups( insightweb_recommendations( 10 ) );

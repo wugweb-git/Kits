@@ -396,6 +396,13 @@ function insightweb_page_recommendations(): void {
 		'history' => $history,
 	);
 
+	// A latest run that failed and judged nothing: say why, with the date of the list still shown (G3).
+	$latest = function_exists( 'insightweb_rec_latest_attempt' ) ? insightweb_rec_latest_attempt() : array();
+	if ( $data['run'] && $latest && 'failed' === (string) $latest['status'] && 0 === (int) $latest['accepted'] ) {
+		$why = insightweb_rec_attempt_rules( (string) $latest['attempt_id'] )['why'];
+		echo '<p class="description">' . esc_html( insightweb_rec_view_failed_line( $why, wp_date( get_option( 'date_format' ), insightweb_rec_unix( (string) $latest['ran_at'] ) ), wp_date( get_option( 'date_format' ), insightweb_rec_unix( (string) $data['run']['ran_at'] ) ) ) ) . '</p>';
+	}
+
 	// The last run and the track record.
 	if ( $data['run'] ) {
 		/* translators: 1: date and time of the run, 2: rule set version, 3: number of items. */
