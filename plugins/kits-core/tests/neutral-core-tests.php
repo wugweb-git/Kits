@@ -101,7 +101,7 @@ check( 'no region, Indian-law or welfare wording in code, strings, defaults or t
 check( 'the plugin names no Asia/Kolkata, +91 or en-IN in code (a site sets its own through the layer)', ! preg_grep( '/Kolkata|\+91|en-IN/', array_map( fn( $f ) => (string) preg_replace( '#/\*.*?\*/|//[^\n]*#s', '', (string) file_get_contents( $f ) ), array( $root . 'includes/backups.php', $root . 'includes/primitives.php', $root . 'includes/forms/fluentforms.php', $root . 'assets/js/forms.js' ) ) ) );
 check( 'no call to a theme function by an aw_ name from Fluent Forms code', ! preg_match( '/\baw_(social_icon|listing_phones)\b/', (string) preg_replace( '#/\*.*?\*/|//[^\n]*#s', '', (string) file_get_contents( $root . 'includes/forms/fluentforms.php' ) ) ) );
 
-check( 'the Library and Metrics edit fields are not in Kits Core (they belong to the site's own must-use plugins)', ! preg_match( '/aw_legal|aw_campaign_metrics|kits_library_post_type|kits_edit_fields_dated|kits_edit_fields_metric/', (string) file_get_contents( $root . 'includes/admin-layer/edit-fields.php' ) ));
+check( 'the Library and Metrics edit fields are not in Kits Core (they belong to each site\'s own must-use plugins)', ! preg_match( '/aw_legal|aw_campaign_metrics|kits_library_post_type|kits_edit_fields_dated|kits_edit_fields_metric/', (string) file_get_contents( $root . 'includes/admin-layer/edit-fields.php' ) ));
 
 foreach ( array(
 	'includes/campaign-letters.php', 'includes/campaign-links.php', 'includes/thumbs.php', 'includes/category-images.php',
