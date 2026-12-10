@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Fixed: the every-load table check runs on init, not at plugin load, so the plugin loads without WordPress's options and transients (CI load-order cases).
 - Added: a stalled schedule is said on the Overview's Daily jobs and on Settings → Connections, from an admin-side check cached for five minutes, which also writes the run log's cron entry. Tests: `tests/cron-notice-test.php`.
 - Fixed: GA4 day rows stored without the trailing slash are re-keyed in the form the writer uses now (batched, daily, idempotent; two rows for one page on one day add up once), and a redirected Search Console page on Pages takes its final page's Analytics, with a note (tests: `tests/ga4-keys-wp-test.php`, `tests/redirect-follow-test.php`).
 - Fixed: two first requests no longer run the table install at once (a short lock, 60 s; a stale lock is taken over); dbDelta's own errors go to the PHP log, not the page (`tests/install-lock-wp-test.php`, wp eval-file).
