@@ -160,6 +160,29 @@ rd_chk( ! isset( insightweb_rec_source_why( insightweb_rec_needed_sources(), $g2
 $g2_st['search_console'] = 'not_connected';
 rd_chk( 'failed' === insightweb_rec_attempt_status( $g2_st, $g2_fr, insightweb_rec_needed_sources() ), 'G2: Search Console not connected still fails the attempt' );
 
+// Urgent (11 Dec 2026): Bing and Rising failed, Clarity was never connected, everything else ok and fresh. The run must
+// still be accepted as partial, every rule that needs no failed source is judged, and only the rules that need Bing or
+// Rising are not evaluated. One broken optional source must never empty the whole list.
+$ur_st = array(
+	'search_console' => 'ok', 'url_inspection' => 'ok', 'crawler_access' => 'ok', 'pagespeed' => 'ok', 'redirects' => 'ok',
+	'clarity' => 'not_connected', 'volume' => 'failed', 'rising' => 'failed', 'bing_crawl' => 'failed',
+);
+$ur_fr = array_fill_keys( array_keys( $ur_st ), true );
+rd_chk( 'partial' === insightweb_rec_attempt_status( $ur_st, $ur_fr, insightweb_rec_needed_sources() ), 'urgent: Bing and Rising failed, Search Console ok: the attempt is partial, not failed' );
+$ur_eval = insightweb_rec_rule_eval( $ur_st, $ur_fr, $reg );
+$ur_bad  = array();
+$ur_ok   = 0;
+foreach ( $reg as $rule => $def ) {
+	$needs_failed = (bool) array_intersect( (array) ( $def['sources'] ?? array() ), array( 'volume', 'rising', 'bing_crawl' ) );
+	if ( ( ! $needs_failed ) !== ( $ur_eval[ $rule ] ?? null ) ) {
+		$ur_bad[] = $rule;
+	}
+	$ur_ok += ! $needs_failed ? 1 : 0;
+}
+rd_chk( array() === $ur_bad, 'urgent: a rule is judged exactly when none of its sources failed (wrong: ' . implode( ',', $ur_bad ) . ')' );
+rd_chk( $ur_ok > 0, 'urgent: the rules that need no failed source are still judged and kept in the run' );
+rd_chk( true === ( $ur_eval['clarity-flag'] ?? null ), 'urgent: the Clarity rule is judged although Clarity was never connected (stopped, not failed)' );
+
 // The run's id and its window: the rule set version and the end date of the 28-day window (yesterday).
 rd_chk( 'v1:2026-12-06' === insightweb_rec_run_id( 1, '2026-12-06' ), 'the run id is the rule set version and the window end date' );
 $w = insightweb_rec_window( '2026-12-07' );
