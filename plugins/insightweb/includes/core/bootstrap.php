@@ -57,6 +57,7 @@ foreach ( array(
 	'includes/integrations/search-console.php',
 	'includes/functions/compute.php',
 	'includes/functions/view-aliases.php', // accepted spellings of a view in a link (tests/view-alias-test.php)
+	'includes/functions/index-coverage.php', // not-indexed coverage lines (tests/index-coverage-test.php)
 	'includes/functions/site-notes.php',
 	'includes/functions/rec-labels.php', // the recommendation type labels, read by the change log in every request (cron and WP-CLI too)
 	'includes/functions/change-log.php', // notes what changed on the site by itself (tests/change-log-test.php)
