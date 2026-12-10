@@ -717,6 +717,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 	$m = insightweb_drv_market();
 
 	if ( 'openrush' === $kind ) {
+		insightweb_drv_state_save( $kind, array( 'used' => (int) ( $st['used'] ?? 0 ) + 1 ) ); // counted before the call, so a run the host cuts off mid-call still counts it
 		$r = insightweb_drv_http(
 			'POST',
 			'https://api.openrush.com/v1/tools/inspect_search_visibility',
@@ -740,9 +741,22 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		list( $batch, $next ) = insightweb_drv_rotate( $terms, (int) ( $st['offset'] ?? 0 ), $allow );
 		$spent                = (float) ( $st['spent'] ?? 0 );
 		$done                 = 0;
+		// Saved before every call and after every answer: a run the host cuts off mid-loop has already recorded the calls
+		// it paid for and the keywords it reached, so next week neither is paid for again.
+		$mark = function () use ( $kind, $st, $terms, &$used, &$done, &$spent ) {
+			insightweb_drv_state_save(
+				$kind,
+				array(
+					'used'   => (int) ( $st['used'] ?? 0 ) + $used,
+					'offset' => ( (int) ( $st['offset'] ?? 0 ) + $done ) % max( 1, count( $terms ) ),
+					'spent'  => $spent,
+				)
+			);
+		};
 		foreach ( $batch as $kw ) {
-			$r = insightweb_drv_search( $kind, $kw, $value, $m );
 			++$used;
+			$mark();
+			$r = insightweb_drv_search( $kind, $kw, $value, $m );
 			if ( is_wp_error( $r ) ) {
 				$stop = $r;
 				break;
@@ -762,11 +776,13 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 				break;
 			}
 			++$done;
+			$mark();
 			$fn  = 'insightweb_drv_read_' . $kind;
 			$row = $fn( $r[1], $kw, $domain );
 			if ( ! $row && insightweb_drv_partial( $kind, (array) $r[1] ) ) { // OpenSERP got only part of the page: ask once more
-				$again = insightweb_drv_search( $kind, $kw, $value, $m );
 				++$used;
+				$mark();
+				$again = insightweb_drv_search( $kind, $kw, $value, $m );
 				if ( ! is_wp_error( $again ) && 200 === $again[0] ) {
 					$row = $fn( $again[1], $kw, $domain );
 					if ( is_numeric( $again[2]['x-credits-remaining'] ?? null ) ) {
