@@ -48,6 +48,7 @@ $drop  = function () use ( $wpdb, $names ) {
 		delete_option( $o );
 	}
 	delete_transient( 'insightweb_si_install_throttle' );
+	delete_transient( 'insightweb_kw_install_throttle' );
 };
 $drop();
 

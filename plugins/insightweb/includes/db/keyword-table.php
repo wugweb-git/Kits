@@ -64,8 +64,13 @@ function insightweb_kw_install(): void {
 	if ( get_option( INSIGHTWEB_KW_DB_OPTION ) === INSIGHTWEB_KW_DB_VERSION ) {
 		return;
 	}
+	// A failed attempt waits before the next one (owner, 11 Dec 2026), as the Search Insights tables do.
+	if ( get_transient( 'insightweb_kw_install_throttle' ) ) {
+		return;
+	}
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	$shown_errors = $wpdb->show_errors( false ); // dbDelta's own errors are not printed to the page; the failure is logged below
 	$c = $wpdb->get_charset_collate();
 	$k = insightweb_si_table( 'keywords' );
 	$m = insightweb_si_table( 'kw_map' );
@@ -131,6 +136,15 @@ function insightweb_kw_install(): void {
 	);
 	// Version 4: a dismissed suggestion becomes a decision with the reason "other" (the flag stays the one decided flag).
 	$wpdb->query( $wpdb->prepare( "UPDATE %i SET disposition_reason = 'other', disposition_note = 'dismissed suggestion', disposition_at = updated WHERE dismissed = 1 AND disposition_reason = ''", $k ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$wpdb->show_errors( $shown_errors );
+	// dbDelta does not report a refused statement: the version is recorded only when both tables are there.
+	$missing = insightweb_si_missing_tables( array( 'keywords', 'kw_map' ), true );
+	if ( $missing ) {
+		set_transient( 'insightweb_kw_install_throttle', 1, is_admin() ? 5 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS );
+		error_log( 'InsightWeb: keyword tables not created: ' . implode( ', ', $missing ) . '. Tried again when the throttle expires. MySQL said: ' . (string) $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		return;
+	}
+	delete_transient( 'insightweb_kw_install_throttle' );
 	update_option( INSIGHTWEB_KW_DB_OPTION, INSIGHTWEB_KW_DB_VERSION, true ); // Autoloaded: checked on every admin request.
 }
 add_action( 'admin_init', 'insightweb_kw_install', 1 ); // Also called by Search Insights.

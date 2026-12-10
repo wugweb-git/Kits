@@ -6,6 +6,8 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - Fixed: the every-load table check runs on init, not at plugin load, so the plugin loads without WordPress's options and transients (CI load-order cases).
 - Added: a stalled schedule is said on the Overview's Daily jobs and on Settings → Connections, from an admin-side check cached for five minutes, which also writes the run log's cron entry. Tests: `tests/cron-notice-test.php`.
+- Changed: a failed keyword-table install waits before its next attempt (the same window as the Search Insights tables); the version is recorded only when both tables are there (`tests/kw-install-throttle-wp-test.php`, wp eval-file).
+- Changed: each redirected Pages row shows how its address was resolved (rank-math, old-slug, permalink or other), in the data and the Organic cell (`tests/resolve-source-wp-test.php`).
 - Fixed: GA4 day rows stored without the trailing slash are re-keyed in the form the writer uses now (batched, daily, idempotent; two rows for one page on one day add up once), and a redirected Search Console page on Pages takes its final page's Analytics, with a note (tests: `tests/ga4-keys-wp-test.php`, `tests/redirect-follow-test.php`).
 - Fixed: two first requests no longer run the table install at once (a short lock, 60 s; a stale lock is taken over); dbDelta's own errors go to the PHP log, not the page (`tests/install-lock-wp-test.php`, wp eval-file).
 - Changed: a failed table install waits before its next attempt (one hour; five minutes on an admin request) instead of running dbDelta on every request; the failure is logged once per wait. Test: `tests/install-throttle-wp-test.php` (wp eval-file).
