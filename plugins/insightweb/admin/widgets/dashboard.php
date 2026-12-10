@@ -185,6 +185,7 @@ function insightweb_seo_dash_user_range( int $user_id = 0 ): int {
  * @param int $range 1, 7, 14 or 28.
  */
 function insightweb_seo_dash_render( int $range ): void {
+	echo function_exists( 'insightweb_si_cron_notice_html' ) ? insightweb_si_cron_notice_html() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	$gsc     = insightweb_seo_dash_gsc( $range );
 	$nf      = count( insightweb_seo_dash_nf_open() );
 	$sources = insightweb_seo_dash_sources();
