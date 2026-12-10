@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Fixed: a keyword view in a link accepts "conflicts" and "tracked_not_ranking" as well as the chip keys "conflict" and "notranked", which are the canonical values; the Pages view accepts "conflict" as well as "conflicts". Tests: `tests/view-alias-test.php`.
 - Fixed: the every-load table check runs on init, not at plugin load, so the plugin loads without WordPress's options and transients (CI load-order cases).
 - Added: a stalled schedule is said on the Overview's Daily jobs and on Settings → Connections, from an admin-side check cached for five minutes, which also writes the run log's cron entry. Tests: `tests/cron-notice-test.php`.
 - Changed: a failed keyword-table install waits before its next attempt (the same window as the Search Insights tables); the version is recorded only when both tables are there (`tests/kw-install-throttle-wp-test.php`, wp eval-file).

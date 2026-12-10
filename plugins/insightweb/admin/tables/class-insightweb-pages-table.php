@@ -51,7 +51,8 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 	 * @param string $name Request field.
 	 */
 	private function arg( string $name ): string {
-		return isset( $_REQUEST[ $name ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $name ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only filters.
+		$value = isset( $_REQUEST[ $name ] ) ? sanitize_key( wp_unslash( $_REQUEST[ $name ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only filters.
+		return 'view' === $name && function_exists( 'insightweb_si_pages_view_alias' ) ? insightweb_si_pages_view_alias( $value ) : $value; // Owner observation 6.
 	}
 
 	/** Columns. */

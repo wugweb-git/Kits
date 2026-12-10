@@ -180,7 +180,7 @@ function insightweb_page_keywords(): void {
 	$table->prepare_items();
 	$table->views();
 	echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="keywords">';
-	$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+	$view = isset( $_GET['view'] ) ? insightweb_si_view_alias( sanitize_key( wp_unslash( $_GET['view'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only. The spelling is canonical (owner observation 6).
 	if ( $view ) {
 		echo '<input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
 	}
