@@ -9,6 +9,8 @@
  *   icon          string  File name (no extension) in assets/admin/icons/, or a full URL from the site's own uploads.
  *   provider      string  Key of insightweb_connection_providers(): sitekit, rankmath, key, or one added by the filter.
  *   summary       string  One line: what is read, and how often.
+ *   fallback      array   Run-log keys that stand in while the service's own keys have no run yet (SerpApi and Bright
+ *                         Data read the shared Trends sources an existing site already has). Optional.
  *   source        string|array  Run-log key (insightweb_si_runs()) for "last data" and the last error, or a list of keys
  *                         when the service logs more than one run (Bing: links, crawl, keyword volumes). The card shows
  *                         the newest good run and the newest problem among them. Optional.
@@ -194,13 +196,15 @@ function insightweb_conn_normalise( $list ): array {
 		if ( '' === $id || '' === (string) ( $entry['label'] ?? '' ) || isset( $out[ $id ] ) ) {
 			continue;
 		}
-		$sources = array_values( array_filter( array_map( 'strval', (array) ( $entry['source'] ?? array() ) ), 'strlen' ) );
+		$sources  = array_values( array_filter( array_map( 'strval', (array) ( $entry['source'] ?? array() ) ), 'strlen' ) );
+		$fallback = array_values( array_filter( array_map( 'strval', (array) ( $entry['fallback'] ?? array() ) ), 'strlen' ) );
 		$out[ $id ] = array_merge(
 			array(
 				'icon'         => 'key',
 				'provider'     => 'key',
 				'summary'      => '',
 				'source'       => '',
+				'fallback'     => array(),
 				'module'       => '',
 				'keys'         => array(),
 				'key_fallback' => false,
@@ -213,7 +217,8 @@ function insightweb_conn_normalise( $list ): array {
 				'id'      => $id,
 				'keys'    => array_values( array_map( 'strval', (array) ( $entry['keys'] ?? array() ) ) ),
 				'source'  => $sources[0] ?? '', // Stays a string for code that reads one key.
-				'sources' => $sources,
+				'sources'  => $sources,
+				'fallback' => $fallback,
 			)
 		);
 	}
@@ -430,6 +435,7 @@ function insightweb_connections_builtin_list(): array {
 			'provider'   => 'key',
 			'summary'    => __( 'Trends interest for P1 and P2 keywords every month, and rising related searches every week. About 30 searches a month.', 'insightweb' ),
 			'source'     => 'trends_serpapi', // Its own runs only: Bright Data writes to the same Trends sources.
+			'fallback'   => array( 'rising_trends_interest', 'rising_trends_related' ), // Until its own key has run.
 			'keys'       => array( 'INSIGHTWEB_SERPAPI_KEY' ),
 			'default_on' => false,
 		),
@@ -440,6 +446,7 @@ function insightweb_connections_builtin_list(): array {
 			'provider'   => 'key',
 			'summary'    => __( 'Trends interest for P1 and P2 keywords every month, and rising related searches every week, when SerpApi has not already answered.', 'insightweb' ),
 			'source'     => 'trends_brightdata', // Its own runs only: SerpApi writes to the same Trends sources.
+			'fallback'   => array( 'rising_trends_interest', 'rising_trends_related' ), // Until its own key has run.
 			'keys'       => array( 'INSIGHTWEB_BRIGHTDATA_KEY' ),
 			'default_on' => false,
 		),
@@ -500,6 +507,28 @@ function insightweb_conn_has_data( string $source ): bool {
 }
 
 /**
+ * The run-log keys a card reads now: its own, or, while none of its own has a run yet, the fallback keys (so a site that
+ * already had data from the shared Trends sources keeps showing it after this update).
+ *
+ * @param array $entry A normalised entry.
+ * @return string[]
+ */
+function insightweb_conn_run_keys( array $entry ): array {
+	$own  = (array) ( $entry['sources'] ?? array() );
+	$fall = (array) ( $entry['fallback'] ?? array() );
+	if ( ! $fall || ! function_exists( 'insightweb_si_runs' ) ) {
+		return $own;
+	}
+	$runs = insightweb_si_runs();
+	foreach ( $own as $src ) {
+		if ( isset( $runs[ $src ] ) ) {
+			return $own;
+		}
+	}
+	return $fall;
+}
+
+/**
  * The newest good run among an entry's run-log keys (0 when none).
  *
  * @param array $entry A normalised entry.
@@ -510,7 +539,7 @@ function insightweb_conn_last_ok( array $entry ): int {
 	}
 	$runs = insightweb_si_runs();
 	$last = 0;
-	foreach ( (array) ( $entry['sources'] ?? array() ) as $src ) {
+	foreach ( insightweb_conn_run_keys( $entry ) as $src ) {
 		$last = max( $last, (int) ( $runs[ $src ]['ok'] ?? 0 ) );
 	}
 	return $last;
@@ -529,7 +558,7 @@ function insightweb_conn_problem( array $entry ): string {
 	$runs = insightweb_si_runs();
 	$best = '';
 	$at   = -1;
-	foreach ( (array) ( $entry['sources'] ?? array() ) as $src ) {
+	foreach ( insightweb_conn_run_keys( $entry ) as $src ) {
 		$problem = insightweb_si_run_problem( $src );
 		if ( '' === $problem ) {
 			continue;

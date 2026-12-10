@@ -93,17 +93,35 @@ update_option( INSIGHTWEB_SI_INSPECT_QUEUE, array( 'd' => wp_date( 'Y-m-d' ), 't
 update_option( INSIGHTWEB_SI_RUNS, array( 'inspect' => array( 'ok' => time() - DAY_IN_SECONDS, 'started' => time() - 30 ) ) );
 insightweb_si_inspect_step();
 $r = insightweb_si_runs()['inspect'];
-t( ! insightweb_si_run_open( 'inspect' ) && 3 === (int) $r['info']['rows'] && 2 === (int) $r['info']['left'], 'disconnected mid-queue: the run closes with what it did' );
+t( ! insightweb_si_run_open( 'inspect' ) && 'Stopped after 3 pages: Search Console disconnected' === $r['error']['message'], 'disconnected mid-queue: the run closes as failed, saying how many pages it did' );
+t( empty( $r['ok'] ) || (int) $r['ok'] < (int) $r['error']['time'], 'disconnected mid-queue: the run is not logged as good' );
 
 update_option( INSIGHTWEB_SI_INSPECT_QUEUE, array( 'd' => wp_date( 'Y-m-d' ), 'todo' => array( '/a' ), 'done' => 0, 'refused' => '' ) );
 update_option( INSIGHTWEB_SI_RUNS, array( 'inspect' => array( 'ok' => time() - DAY_IN_SECONDS, 'started' => time() - 30 ) ) );
 insightweb_si_inspect_step();
 $r = insightweb_si_runs()['inspect'];
-t( ! insightweb_si_run_open( 'inspect' ) && false !== strpos( (string) $r['error']['message'], 'stopped before its first page' ), 'disconnected before any page: the run closes as failed' );
+t( ! insightweb_si_run_open( 'inspect' ) && 'Stopped after 0 pages: Search Console disconnected' === $r['error']['message'], 'disconnected before any page: the run closes as failed' );
 
 update_option( INSIGHTWEB_SI_RUNS, array( 'inspect' => array( 'ok' => time() - 5, 'error' => null, 'started' => time() - 30 ) ) );
 insightweb_si_inspect_step();
 t( null === insightweb_si_runs()['inspect']['error'], 'a closed run is not logged again on the next step' );
+
+/* 4. A fatal (time or memory limit) skips the catch: the shutdown hook closes the run as failed. */
+$GLOBALS['O'] = array();
+insightweb_si_guard_watch( 'bing_kw', time() );
+update_option( INSIGHTWEB_SI_RUNS, array( 'bing_kw' => array( 'ok' => 0, 'started' => time() ) ) );
+insightweb_si_guard_shutdown();
+t( ! insightweb_si_run_open( 'bing_kw' ) && false !== strpos( (string) insightweb_si_runs()['bing_kw']['error']['message'], 'stopped before it finished' ), 'a fatal left open is closed as failed at shutdown' );
+t( array() === insightweb_si_guard_watch(), 'a finished guard is no longer watched (nothing to close at shutdown)' );
+update_option( INSIGHTWEB_SI_RUNS, array( 'clarity' => array( 'ok' => time() - 10, 'started' => time() - 100 ) ) );
+insightweb_si_guard_watch( 'clarity', time() - 20 );
+insightweb_si_guard_shutdown();
+t( null === ( insightweb_si_runs()['clarity']['error'] ?? null ), 'a run that finished before this request is left as it was' );
+
+/* 5. The server log never gets a key value or a query-string value. */
+$GLOBALS['F']['x'] = true;
+$msg = insightweb_si_log_scrubbed( 'GET https://api.example/v1/x?apikey=SECRET123&q=k fails' );
+t( false === strpos( $msg, 'SECRET123' ) && false !== strpos( $msg, 'apikey=…' ) && false !== strpos( $msg, 'q=…' ), 'a request URL in the log has its query values removed' );
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

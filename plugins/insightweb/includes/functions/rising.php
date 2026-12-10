@@ -493,12 +493,6 @@ function insightweb_si_rising_obs_one( string $source, array $o, array $map ): b
 }
 
 /**
- * Store one source's results from the worker.
- *
- * @param array $body Decoded POST body: source, rising[], obs[], info, error, dry_run.
- * @return array Counts, or error.
- */
-/**
  * The run-log keys a received run is written under: rising_<source>, and for the site's own Trends drivers also their own
  * key, so each card (SerpApi, Bright Data) shows its own runs and not the other's. Only these two names: a worker's POST
  * cannot write anywhere else in the run log.
@@ -515,6 +509,13 @@ function insightweb_si_rising_log_keys( string $source, array $body ): array {
 	}
 	return $keys;
 }
+
+/**
+ * Store one source's results from the worker.
+ *
+ * @param array $body Decoded POST body: source, rising[], obs[], info, error, dry_run.
+ * @return array Counts, or error.
+ */
 
 function insightweb_si_rising_receive( array $body ): array {
 	$source  = sanitize_key( (string) ( $body['source'] ?? '' ) );

@@ -124,9 +124,78 @@ function insightweb_si_run_open( string $src ): bool {
 }
 
 /**
- * Run a source's job so that a PHP error inside it closes the run as failed, instead of leaving it "started" until the
- * notices call it cut short by a time limit. The message names the error's class and place, never its text (which can
- * hold a request URL, and so a key).
+ * The sources whose guarded job is running now, with the time each started. A PHP fatal (a time or memory limit) skips
+ * the catch, so the shutdown hook closes these runs instead.
+ *
+ * @param string|null $src  Source to add, or to remove when $done.
+ * @param int         $t    Start time.
+ * @param bool        $done Remove the source (the job returned or threw).
+ * @return array<string, int>
+ */
+function insightweb_si_guard_watch( ?string $src = null, int $t = 0, bool $done = false ): array {
+	static $open       = array();
+	static $registered = false;
+	if ( ! $registered ) {
+		$registered = true;
+		register_shutdown_function( 'insightweb_si_guard_shutdown' );
+	}
+	if ( null !== $src ) {
+		if ( $done ) {
+			unset( $open[ $src ] );
+		} else {
+			$open[ $src ] = $t;
+		}
+	}
+	return $open;
+}
+
+/**
+ * Shutdown: close the runs a fatal left open, as failed, naming the error's place. Only runs this request opened are
+ * closed (a run that started before it is left as it was).
+ */
+function insightweb_si_guard_shutdown(): void {
+	$open = insightweb_si_guard_watch();
+	if ( ! $open ) {
+		return;
+	}
+	$err   = error_get_last();
+	$fatal = is_array( $err ) && in_array( (int) $err['type'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR ), true );
+	$place = $fatal ? basename( (string) $err['file'] ) . ':' . (int) $err['line'] : '';
+	foreach ( $open as $src => $t0 ) {
+		/* translators: %s: file and line where the fatal error happened, or a time or memory limit. */
+		$why = $fatal ? sprintf( __( 'The run stopped on a PHP fatal error (%s).', 'insightweb' ), $place ) : __( 'The run stopped before it finished (a time or memory limit).', 'insightweb' );
+		if ( insightweb_si_run_open( $src ) && (int) ( insightweb_si_runs()[ $src ]['started'] ?? 0 ) >= $t0 ) {
+			insightweb_si_run_fail( $src, $why );
+		}
+		$log = $fatal ? insightweb_si_log_scrubbed( 'InsightWeb ' . $src . ': fatal ' . (string) $err['message'] . ' in ' . $place ) : 'InsightWeb ' . $src . ': run stopped before it finished';
+		error_log( $log ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the one place a fatal leaves a trace.
+		insightweb_si_guard_watch( $src, 0, true );
+	}
+}
+
+/**
+ * A message fit for the server log: no key value, and no query-string value (a request URL can carry a key).
+ *
+ * @param string $text The message.
+ */
+function insightweb_si_log_scrubbed( string $text ): string {
+	$text = (string) preg_replace( '/([?&][^=&\s#]+=)[^&\s#]+/', '$1…', $text );
+	if ( function_exists( 'insightweb_key_registry' ) && function_exists( 'insightweb_key' ) ) {
+		foreach ( insightweb_key_registry() as $k ) {
+			$v = insightweb_key( (string) ( $k['id'] ?? '' ) );
+			if ( '' !== $v ) {
+				$text = str_replace( array( $v, rawurlencode( $v ) ), '…', $text );
+			}
+		}
+	}
+	return $text;
+}
+
+/**
+ * Run a source's job so that a PHP error (caught) or a fatal (a time or memory limit, closed at shutdown) closes the run
+ * as failed, instead of leaving it "started" until the notices call it cut short. The run's message names the error's
+ * class and place, never its text (which can hold a request URL, and so a key). The full message and trace go to the
+ * server log, with key values removed.
  *
  * @param string   $src  Source key.
  * @param callable $fn   The job.
@@ -135,11 +204,16 @@ function insightweb_si_run_open( string $src ): bool {
  */
 function insightweb_si_run_guard( string $src, callable $fn, ...$args ) {
 	$t0 = time();
+	insightweb_si_guard_watch( $src, $t0 );
 	try {
-		return $fn( ...$args );
+		$out = $fn( ...$args );
+		insightweb_si_guard_watch( $src, 0, true );
+		return $out;
 	} catch ( Throwable $e ) {
+		insightweb_si_guard_watch( $src, 0, true );
 		/* translators: 1: error class, 2: file and line. */
 		$msg = sprintf( __( 'The run stopped on a PHP error (%1$s in %2$s).', 'insightweb' ), get_class( $e ), basename( $e->getFile() ) . ':' . $e->getLine() );
+		error_log( insightweb_si_log_scrubbed( 'InsightWeb ' . $src . ': ' . (string) $e ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		if ( insightweb_si_run_open( $src ) && (int) ( insightweb_si_runs()[ $src ]['started'] ?? 0 ) >= $t0 ) {
 			insightweb_si_run_fail( $src, $msg ); // Only a run this call opened (a dry run opens none).
 		}

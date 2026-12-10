@@ -308,15 +308,20 @@ function insightweb_si_inspect_step(): array {
 	if ( ! is_array( $q ) || empty( $q['todo'] ) || '' !== ( $q['refused'] ?? '' ) ) {
 		return is_array( $q ) ? $q : array();
 	}
-	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
-		// Switched off, disconnected or signed out mid-queue: close the open run with what it did, so it is not later
-		// reported as cut short by a time limit. The pages left stay first in line for the next queue.
+	$blocked = function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' );
+	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || $blocked ) {
+		// Disconnected, switched off or signed out mid-queue: the run closes as failed, so the card shows a problem the
+		// owner must fix, and never as ok. The pages left stay first in line for the next queue.
 		if ( insightweb_si_run_open( 'inspect' ) ) {
-			if ( ! empty( $q['done'] ) ) {
-				insightweb_si_run_ok( 'inspect', insightweb_si_inspect_info( $q ) );
+			$done = (int) ( $q['done'] ?? 0 );
+			if ( $blocked ) {
+				/* translators: %d: number of pages inspected before the stop. */
+				$msg = sprintf( __( 'Stopped after %d pages: Search Console disconnected', 'insightweb' ), $done );
 			} else {
-				insightweb_si_run_fail( 'inspect', __( 'URL Inspection stopped before its first page: Search Console was disconnected, signed out or switched off.', 'insightweb' ) );
+				/* translators: %d: number of pages inspected before the stop. */
+				$msg = sprintf( __( 'Stopped after %d pages: Search Insights is off or not ready', 'insightweb' ), $done );
 			}
+			insightweb_si_run_fail( 'inspect', $msg );
 		}
 		return $q;
 	}

@@ -114,6 +114,21 @@ foreach ( array( 'trends.php', 'brightdata.php' ) as $f ) {
 	t( 2 === substr_count( $src, $want ), $f . ': both runs (interest, related) name their own log key' );
 }
 
+/* 3b. Until a card's own key has run, it reads the shared Trends runs an existing site already has. */
+$GLOBALS['O'] = array();
+update_option( INSIGHTWEB_SI_RUNS, array( 'rising_trends_interest' => array( 'ok' => $now - 5, 'error' => null ) ) );
+$reg2 = insightweb_connections();
+t( $now - 5 === insightweb_conn_last_ok( $reg2['serpapi'] ), 'SerpApi shows the shared Trends data until its own key has run' );
+t( $now - 5 === insightweb_conn_last_ok( $reg2['brightdata'] ), 'Bright Data shows the shared Trends data until its own key has run' );
+update_option( INSIGHTWEB_SI_RUNS, array( 'rising_trends_interest' => array( 'ok' => $now - 5, 'error' => null ), 'trends_serpapi' => array( 'ok' => $now - 50, 'error' => null ) ) );
+$reg2 = insightweb_connections();
+t( $now - 50 === insightweb_conn_last_ok( $reg2['serpapi'] ), 'once its own key has run, SerpApi shows its own run, not the fallback' );
+t( $now - 5 === insightweb_conn_last_ok( $reg2['brightdata'] ), 'Bright Data still shows the fallback (its own key has not run)' );
+
+/* 3c. The helper for rising.php sits above the receive function's own docblock (no docblock split). */
+$rs = (string) file_get_contents( INSIGHTWEB_DIR . 'includes/functions/rising.php' );
+t( false !== strpos( $rs, "}\n\n/**\n * Store one source's results from the worker." ), 'rising.php: the helper is complete before the receive docblock' );
+
 /* 4. Glimpse is a source while it is on. */
 t( ! isset( insightweb_si_sources()['glimpse'] ), 'Glimpse is not a source while it has no key' );
 define( 'INSIGHTWEB_GLIMPSE_KEY', 'test-value' );
