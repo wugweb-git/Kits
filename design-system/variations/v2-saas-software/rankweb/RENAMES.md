@@ -1,6 +1,6 @@
 # RankWeb: renames
 
-Files and functions renamed so each name says what it is in the product (rules: `minimal-ui/NAMING.md`). Paths are from `plugins/rankweb/`. Nothing a site, saved data or other software sees changed: hook names, option/transient/meta keys, REST routes, admin-post actions, nonce actions (`rankweb_native_{group}` stays), cron hooks, CSS classes and ids, `page=`/`tab=` values, the module file keys in `rankweb_module_paths()` (`overview`, `rankweb-ui`, `rankweb-native-admin`, `helpers`, `hub-fallbacks`, ...) and component function names all stay.
+Files and functions renamed so each name says what it is in the product (rules: `design-system/variations/v2-saas-software/NAMING.md`). Paths are from `plugins/rankweb/`. Nothing a site, saved data or other software sees changed: hook names, option/transient/meta keys, REST routes, admin-post actions, nonce actions (`rankweb_native_{group}` stays), cron hooks, CSS classes and ids, `page=`/`tab=` values, the module file keys in `rankweb_module_paths()` (`overview`, `rankweb-ui`, `rankweb-native-admin`, `helpers`, `hub-fallbacks`, ...) and component function names all stay.
 
 RankWeb's tabs are `page=` values (`rankweb`, `rankweb-insights`, ...); the tab slug used in file names is the screen slug `rankweb_ui_wanted()` returns: `dashboard`, `insights`, `modules`, `faq`, `settings`, `links`, `images`, `csv`, `redirects`, `transport`, `webp`, `skills`.
 

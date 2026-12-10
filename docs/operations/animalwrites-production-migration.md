@@ -2,7 +2,7 @@
 
 Status: plan only, 28 Nov 2026. Nothing here has been run on production. Every step below needs the owner's go, and a step on production starts only after the same step passed on staging.
 
-## What is known (from `docs/staging-check-2026-11-28.md`)
+## What is known (from `docs/history/staging-check-2026-11-28.md`)
 
 - Production `animalwrites.in` and staging `staging.animalwrites.in` are on one Hostinger account (SSH port 65002, user `u544169507`), separate databases. Staging matched production's code on 28 Nov; its content is about 17 days older, and its uploads are only the page images.
 - Both run the same 22 active plugins, including `directoryweb`, `insightweb`, `internal-links`, `mailweb`, `planweb`, `rankweb`, `sourceweb`, and `aw_deploy` commit `91f354f`.

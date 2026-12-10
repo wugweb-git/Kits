@@ -14,7 +14,7 @@ packages/           shared source: design-tokens, design-system, admin-shell, sh
 sites/animalwrites/ the Animal Writes site layer: one folder per plugin, loaded as must-use plugins
 tools/              build, validate, release, playground, ci, package, tokens
 .github/workflows/  ci-suite, release-product, pages, plugin-check, release-tokens, release
-design-system/ skills/ agents/ marketplace/ tests/ scripts/ reports/ vendor/
+design-system/ skills/ tests/ scripts/ reports/ vendor/
 src/ + index.html   Brand OS design-system app (Vite); Wugweb_Brand_OS_Foundation/ is its reference
 docs/               this folder, the current status report, and history/
 ```

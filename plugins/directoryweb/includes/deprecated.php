@@ -1,7 +1,7 @@
 <?php
 /**
  * Old function names that code outside DirectoryWeb called (the playground checks in tools/playground), kept as
- * one-line wrappers so those callers keep working. New code calls the new names (minimal-ui/directoryweb/RENAMES.md).
+ * one-line wrappers so those callers keep working. New code calls the new names (design-system/variations/v2-saas-software/directoryweb/RENAMES.md).
  *
  * @package directoryweb
  */

@@ -70,7 +70,7 @@ Strictly tabular parsers and writers are about 25 of them; the rest are helpers,
 
 ## Code layout (1 Dec 2026)
 
-The shared layout for all six plugins is `minimal-ui/NAMING.md`; the old → new list is `minimal-ui/insightweb/RENAMES.md`.
+The shared layout for all six plugins is `design-system/variations/v2-saas-software/NAMING.md`; the old → new list is `design-system/variations/v2-saas-software/insightweb/RENAMES.md`.
 
 ```
 insightweb.php, uninstall.php, readme.txt, composer.json

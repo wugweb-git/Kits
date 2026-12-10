@@ -1,6 +1,6 @@
 # SourceWeb: renames (1 Dec 2026)
 
-Files and functions renamed to follow `minimal-ui/NAMING.md`. Paths are under `plugins/sourceweb/`. Nothing that is stored or that other software sees was renamed: hooks, options, transients, meta keys, REST routes, admin-post and nonce actions, cron hooks, CSS classes and ids, and the `page=` / `tab=` values all stay the same. Two examples: `sourceweb_scr_rules_excluded` is still the admin-post and nonce action of the excluded-tags form, and the menu callbacks `sourceweb_sourcing_overview_page()`, `sourceweb_sourcing_page()` and `sourceweb_review_page()` keep their names.
+Files and functions renamed to follow `design-system/variations/v2-saas-software/NAMING.md`. Paths are under `plugins/sourceweb/`. Nothing that is stored or that other software sees was renamed: hooks, options, transients, meta keys, REST routes, admin-post and nonce actions, cron hooks, CSS classes and ids, and the `page=` / `tab=` values all stay the same. Two examples: `sourceweb_scr_rules_excluded` is still the admin-post and nonce action of the excluded-tags form, and the menu callbacks `sourceweb_sourcing_overview_page()`, `sourceweb_sourcing_page()` and `sourceweb_review_page()` keep their names.
 
 No renamed function is called from outside the plugin (searched: `sites/`, the other plugins, `tests/`, `tools/`, `docs/`), so no old name is kept as an alias and there is no `includes/deprecated.php`.
 

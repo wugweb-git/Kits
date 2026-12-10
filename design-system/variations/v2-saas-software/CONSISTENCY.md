@@ -1,6 +1,6 @@
 # Do the six plugins share tokens, components and layout?
 
-Checked 1 Dec 2026 against the CSS in `minimal-ui/{plugin}/css/admin.css`, the component files in each plugin, and the pages captured from test.wugweb.com.
+Checked 1 Dec 2026 against the CSS in `design-system/variations/v2-saas-software/{plugin}/css/admin.css`, the component files in each plugin, and the pages captured from test.wugweb.com.
 
 ## Tokens: yes, the same
 

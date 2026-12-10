@@ -1,6 +1,6 @@
 # MailWeb renames
 
-The file and function renames that put MailWeb on the layout in `minimal-ui/NAMING.md`. Tab slugs are the ones in `mailweb_ui_tabs()` (`admin/tab-nav.php`): `inbox`, `dashboard`, `settings`, `logs`, `skills`. MailWeb's tabs are separate `page=` addresses (`mailweb`, `mailweb-overview`, `mailweb-settings`, `mailweb-logs`, `mailweb-skills`); none of them changed.
+The file and function renames that put MailWeb on the layout in `design-system/variations/v2-saas-software/NAMING.md`. Tab slugs are the ones in `mailweb_ui_tabs()` (`admin/tab-nav.php`): `inbox`, `dashboard`, `settings`, `logs`, `skills`. MailWeb's tabs are separate `page=` addresses (`mailweb`, `mailweb-overview`, `mailweb-settings`, `mailweb-logs`, `mailweb-skills`); none of them changed.
 
 Nothing that is stored, called from outside or seen by other software changed: hook names, option, transient and meta keys, REST routes, admin-post actions and nonces (`mailweb_native_settings` keeps its name as an action and nonce), cron hooks, CSS classes and ids, `page=` values. No function in this list is called from outside the plugin (searched: `sites/`, the other plugins, `tests/`, `tools/`), so no old name is kept and there is no `includes/deprecated.php`.
 

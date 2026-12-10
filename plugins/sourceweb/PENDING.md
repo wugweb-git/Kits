@@ -66,7 +66,7 @@ Released from kits-suite with CI green on a3db44c. Tests run: version, held-code
 
 - Open: tab strip overflow (UX 04).
 - Fixed after 0.7.1, unreleased (see CHANGELOG): pipeline chart bar width (fixed slice per bar; checked in the code and CSS only, not looked at in a browser); one health verdict for the Dashboard tile and the Workers rows (UX 06; tested in tests/sourceweb-tests.php); Add place (UX 22): `tests/places-add-test.php` runs the REST permission callback and handler with WordPress stubbed (capability, nonce, sanitising, duplicates, unknown content type, empty kind), a bug found and fixed (empty kind refused; unknown content type accepted).
-- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
+- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/product/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
 
 ## Built 28 Nov 2026 (0.6.0)
 

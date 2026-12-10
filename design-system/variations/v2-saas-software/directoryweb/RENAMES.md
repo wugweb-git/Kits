@@ -1,6 +1,6 @@
 # DirectoryWeb: renames (1 Dec 2026)
 
-Files and functions renamed to the layout in `minimal-ui/NAMING.md`. Nothing stored or seen from outside changed: hook names, option/transient/meta keys, REST routes, admin-post actions, nonce actions, cron hooks, CSS classes and ids, post types, the `page=` values and block names are as before.
+Files and functions renamed to the layout in `design-system/variations/v2-saas-software/NAMING.md`. Nothing stored or seen from outside changed: hook names, option/transient/meta keys, REST routes, admin-post actions, nonce actions, cron hooks, CSS classes and ids, post types, the `page=` values and block names are as before.
 
 DirectoryWeb has no `tab=` values: each page has its own `page=` (`directoryweb`, `directoryweb-settings`, `directoryweb-types`, …). The page files are named after the screen slug of `directoryweb_ui_screens()` / `directoryweb_ui_url()` (dashboard, listings, types, schema, forms, claims, transfer, skills, settings) and Place intros (`place-intros`). Types, Schema & Fields, Form Integrations and Place intros sit under the Setup tab of the tab strip.
 

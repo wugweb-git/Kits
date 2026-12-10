@@ -3,7 +3,7 @@
 
 The canonical monorepo for the Wugweb ecosystem: WordPress theme, modular companion plugins, design system tokens, shared packages, skills, agents, and release tooling.
 
-Delivery and CI/CD: [`DEPLOYMENT.md`](DEPLOYMENT.md). Each product's open work and decisions: `plugins/<name>/PENDING.md` and `themes/kits-by-wugweb/PENDING.md`. The old plan documents were retired on 26 Nov 2026 (kits-suite `9f81e36` and earlier). `docs/` holds the final reference: `docs/architecture/`, `docs/decisions/`, `docs/product/` and `docs/operations/`, the current status report (`docs/standalone-audit-2026-11-28.md`), the staging check, and `docs/history/` for older ledgers and audits.
+Delivery and CI/CD: [`DEPLOYMENT.md`](DEPLOYMENT.md). Each product's open work and decisions: `plugins/<name>/PENDING.md` and `themes/kits-by-wugweb/PENDING.md`. The old plan documents were retired on 26 Nov 2026 (kits-suite `9f81e36` and earlier). `docs/` holds the final reference: `docs/architecture/`, `docs/decisions/`, `docs/product/` and `docs/operations/`, and `docs/history/` for older reports, ledgers and audits. Which version runs on which site: `docs/operations/installs.md`.
 
 **Branches.** `kits-suite` is the default branch and the one CI and releases run from; `main` is kept equal to it (fast-forward only). Work branches are deleted once merged.
 
@@ -18,11 +18,11 @@ wugweb/ (https://github.com/wugweb-git/Kits, branch kits-suite)
 ├── themes/               # kits-by-wugweb: the universal block theme
 ├── packages/             # Shared PHP and JS, design tokens, and the namespaced admin shells
 ├── design-system/        # Token and component docs, taxonomy, token build
+│   └── variations/       #   v1-website (wugweb.com, test.wugweb.com) and v2-saas-software (SaaS, software, plugin admin)
 ├── tools/                # build/ (zips), release/ (per-product release, product pages, registry),
 │                         #   validate/ (versions, Plugin Check), playground/ (WordPress previews and audits)
 ├── .github/workflows/    # ci-suite, plugin-check, release-product, release-tokens, release, pages
-├── marketplace/          # WordPress.org and commercial distribution assets
-├── skills/ agents/       # Reusable task skills and role instructions
+├── skills/               # Reusable task skills (the Claude plugin marketplace is `.claude-plugin/marketplace.json`)
 ├── tests/                # Shared, integration and contract tests
 ├── sites/animalwrites/   # The Animal Writes site layer (not packaged)
 ├── reports/ system/      # Audit reports and the inventory

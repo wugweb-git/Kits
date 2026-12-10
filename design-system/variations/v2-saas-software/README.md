@@ -1,4 +1,6 @@
-# Minimal UI
+# Variation 2: SaaS and software (was `minimal-ui/`)
+
+The SaaS and software variation of the Wugweb design system. The Kits plugins use it for their own admin screens. Moved here from `minimal-ui/` on 11 Dec 2026.
 
 The plugins' admin HTML and CSS, for reviewing the UI outside WordPress.
 

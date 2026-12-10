@@ -78,4 +78,4 @@ A function renamed in a plugin that is called from `sites/*`, another plugin, a 
 
 ## Per-plugin rename lists
 
-Each plugin's old → new list is in `minimal-ui/{plugin}/RENAMES.md`.
+Each plugin's old → new list is in `design-system/variations/v2-saas-software/{plugin}/RENAMES.md`.

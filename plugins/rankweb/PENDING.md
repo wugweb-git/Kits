@@ -1,5 +1,19 @@
 # RankWeb: Pending & Roadmap
 
+## Note, 3 Dec 2026: auto links land inside labels and chips (found on test.wugweb.com; moved here 11 Dec from the retired standalone `rankweb` repo)
+
+- Flaw: `includes/modules/internal-links/class-rankweb-linker.php` line 28, `SKIP` lists tag names only (h1 to h6, a, code, pre, script, style, button, figcaption, textarea, svg, noscript, template, select, option).
+- Seen on test (3 Dec): `a.rankweb-auto-link` inside `p.stat-label`, `p.team-role`, `p.is-style-chip` and the About hero lede. A link inside a stat label, a team role or a chip is a small tap target with no clear purpose.
+- Fix idea: also skip by class (`stat-label`, `team-role`, `is-style-chip`, `tag`, `chip`) and by a `data-rankweb-skip` attribute, plus `label` and `legend`.
+
+## Note, 3 Dec 2026: the CSS optimiser drops the first rule of a stylesheet that starts with a comment (moved here 11 Dec from the retired standalone `rankweb` repo)
+
+- Where: `includes/modules/speed/speed-pipeline.php` (prints `<style data-rankweb-from="…">`).
+- What happens: a stylesheet that opens with `/* comment */` then a rule loses that rule. With a comma in the comment the output started mid-comment (`modal = --layer-overlay. */ .cookie-banner-wrap{…}`); with no comma the comment and first rule were both dropped. The comment seems to be read as part of the first selector, which matches nothing and is removed as unused.
+- Effect seen: the wugweb-kits cookie panel lost `position:fixed`; `post-card.css` lost `.post-card`; `sourceweb-front.css` showed the same cut.
+- Theme workaround in place: theme files put their opening comment after the first rule (wugweb-kits commit 1c7bf71). Remove the need for that.
+- Fix idea: strip comments before splitting selectors, and never drop a rule whose selector fails to parse.
+
 
 ## Note, 6 Dec 2026: "Let trackers wait" breaks the Meta pixel (to fix here, owner's call)
 
@@ -70,7 +84,7 @@ Released from kits-suite with CI green on a3db44c. Tests run: version, held-code
 - Done: Plugins-screen row (Version | By | View details | Getting Started | Documentation) and the View details modal (Description, Installation, FAQ, Changelog, Screenshots, Reviews) from readme.txt and assets/screenshot-N.png; screenshots and captions; .pot regenerated; UX audit fixes 01, 07, 08, 09, 10 that touch this plugin; More from Kits registered after the plugin's own menu with a redirect to Kits Core's page when Core is active.
 - Depends on Rank Math for its fields in about 30 files; the Plugins screen says so ("Works with"). Not a requirement (no Requires Plugins header).
 - Open: contradicting health verdicts (UX 05/06 are InsightWeb and SourceWeb). Insights charts with sparse data: fixed (Unreleased; one fixed-width slot per bar, `tests/chart-layout.test.js`; not seen in a browser). Redirects without Rank Math: built (28 Nov 2026, Unreleased): RankWeb's own table, matcher, 404 log and editable screen; with Rank Math on, the one list stays Rank Math's (the owner's rule of 10 Oct). **Tested without WordPress** (`RedirectEngineTest.php`, `tests/redirect-store-test.php` with an in-memory wpdb stand-in, route permissions and arguments, uninstall). **Run on a real MySQL 9.3 with a real WordPress 7.1 (28 Nov 2026, throwaway server, `tests/redirect-store-mysql-test.php`, opt-in):** dbDelta of the redirect, 404-log and link tables, every query, loop guard, CSV import/export, 404 insert/prune/purge, link index and store, uninstall; and a local `php -S` request for the 301, 410 and 404-log path. It found one bug (a long table prefix made the link-store lock name exceed MySQL's 64 characters, so no link rows were stored; fixed). **Still not verified in a browser or on MariaDB or the host's MySQL version:** the React list screen (paging, search, edit form, ConfirmButton delete and purge, create-from-404), multipart import through `apiFetch`, and Plugin Check (phpcs is not installed here; the code follows the rules by hand). Rank Math and RankWeb's own list are never merged: switching Rank Math on hides RankWeb's rows (they stay in its table), switching it off brings them back.
-- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
+- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/product/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
 
 ## Verified status, 27 Nov 2026 (this section overrides any 'done' or 'resolved' mark below)
 

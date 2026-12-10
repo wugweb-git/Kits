@@ -1,6 +1,6 @@
 # PlanWeb renames
 
-The file and function renames that put PlanWeb on the layout in `minimal-ui/NAMING.md`. Tab slugs are the `tab=` values in `planweb_ui_wanted()` and `planweb_ui_tabs()` (`admin/tab-nav.php`): `dashboard` (the plain page), `entries`, `skills`, `settings`, and `calendar` (the page with `m`, `edit`, `done` or `error`). All on `admin.php?page=planweb`; no `page=` or `tab=` value changed.
+The file and function renames that put PlanWeb on the layout in `design-system/variations/v2-saas-software/NAMING.md`. Tab slugs are the `tab=` values in `planweb_ui_wanted()` and `planweb_ui_tabs()` (`admin/tab-nav.php`): `dashboard` (the plain page), `entries`, `skills`, `settings`, and `calendar` (the page with `m`, `edit`, `done` or `error`). All on `admin.php?page=planweb`; no `page=` or `tab=` value changed.
 
 Nothing that is stored, called from outside or seen by other software changed: hook names, option, transient and meta keys, REST routes, admin-post actions and nonces, cron hooks, CSS classes and ids, the post type and taxonomies. No function in this list is called from outside the plugin (searched: `sites/`, the other plugins, `tests/`, `tools/`), so no old name is kept and there is no `includes/deprecated.php`.
 
