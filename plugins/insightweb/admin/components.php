@@ -650,7 +650,7 @@ add_filter(
 function insightweb_section_icon( string $title ): string {
 	$map = array(
 		'Schedule' => 'calendar', 'Schedule and run now' => 'calendar', 'Keyword map seed' => 'database', 'Action list' => 'play', 'Imports' => 'upload',
-		'Connections' => 'plug', 'Service Credentials' => 'key', 'Visitor counting' => 'users', '404 and search log' => 'clipboard',
+		'Connections' => 'plug', 'Service Credentials' => 'key', 'Visitor counting' => 'users', '404 and search log' => 'clipboard', 'Record site changes' => 'calendar',
 		'Delete Search Insights data' => 'delete', 'Monthly snapshot' => 'download', 'Search report by email' => 'mail',
 		'Seeds for keyword tools' => 'tag', 'Bing searches' => 'search', 'News (GDELT)' => 'newspaper',
 		'Search Console Page indexing' => 'checklist',
@@ -666,7 +666,7 @@ function insightweb_settings_groups(): array {
 		'schedule'    => array( __( 'Schedule', 'insightweb' ), array( __( 'Schedule and run now', 'insightweb' ), __( 'Keyword map seed', 'insightweb' ) ) ),
 		'numbers'     => array( __( 'Numbers', 'insightweb' ), array( __( 'Numbers', 'insightweb' ), __( 'News (GDELT)', 'insightweb' ), __( 'Bing searches', 'insightweb' ), __( 'Search Console Page indexing', 'insightweb' ) ) ),
 		'import'      => array( __( 'Import', 'insightweb' ), array( __( 'Import', 'insightweb' ), __( 'Seeds for keyword tools', 'insightweb' ) ) ),
-		'reports'     => array( __( 'Reports and counting', 'insightweb' ), array( __( 'Monthly snapshot', 'insightweb' ), __( 'Search report by email', 'insightweb' ), __( 'Visitor counting', 'insightweb' ), __( '404 and search log', 'insightweb' ) ) ),
+		'reports'     => array( __( 'Reports and counting', 'insightweb' ), array( __( 'Monthly snapshot', 'insightweb' ), __( 'Search report by email', 'insightweb' ), __( 'Visitor counting', 'insightweb' ), __( '404 and search log', 'insightweb' ), __( 'Record site changes', 'insightweb' ) ) ),
 		'types'       => array( __( 'Content types', 'insightweb' ), array( __( 'Content types', 'insightweb' ) ) ),
 		'data'        => array( __( 'Data', 'insightweb' ), array( __( 'Keeping data', 'insightweb' ), __( 'Delete Search Insights data', 'insightweb' ) ) ),
 	);

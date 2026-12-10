@@ -1056,6 +1056,8 @@ iw_check( array() === $sk_missing, 'skills: every code file named exists (' . im
 $sk_rec   = array_column( $sk, null, 'id' )['recommendations'];
 $sk_words = array( 8 => 'eight', 9 => 'nine', 10 => 'ten', 11 => 'eleven', 12 => 'twelve' );
 iw_check( false !== strpos( $sk_rec['what'], 'Applies ' . ( $sk_words[ count( insightweb_rec_registry() ) ] ?? count( insightweb_rec_registry() ) ) . ' rules' ), 'skills: Recommendations names as many rules as the registry has (' . count( insightweb_rec_registry() ) . ')' );
+$sk_cl = array_column( $sk, null, 'id' )['change-log'] ?? array();
+iw_check( isset( $sk_cl['code'] ) && 'includes/functions/change-log.php' === $sk_cl['code'] && 'Nothing.' === $sk_cl['sends'] && false !== strpos( $sk_cl['when'], 'Never on page views' ), 'skills: Record site changes is listed, sends nothing and never runs on page views' );
 iw_check( false !== strpos( $sk_rec['when'], 'rec-run' ) && false === strpos( $sk_rec['when'], 'Overview is opened' ) && 'Nothing.' !== $sk_rec['writes'] && false !== strpos( $sk_rec['code'], 'rec-daily.php' ), 'skills: Recommendations says the daily job stores it and the screens only read' );
 
 /* ---------- Removed: the Animal role and language handling ---------- */

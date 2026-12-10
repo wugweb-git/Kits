@@ -469,6 +469,9 @@ function insightweb_rec_set_state( string $id, string $to, array $opts = array()
 				'what_changed' => (string) ( $opts['what'] ?? '' ),
 			)
 		);
+		if ( function_exists( 'insightweb_change_rec_done' ) ) {
+			insightweb_change_rec_done( $row, $at ); // a dated note for the Overview chart (change-log.php)
+		}
 	}
 	if ( 'checked' === $to ) {
 		$set['checked_at'] = $now;

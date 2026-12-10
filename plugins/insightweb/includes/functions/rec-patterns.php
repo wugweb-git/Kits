@@ -1173,7 +1173,7 @@ function insightweb_rec_oi_context( array $item ): array {
 		$events = array();
 		foreach ( insightweb_si_site_notes( $pre, $to ) as $note ) {
 			$day      = (string) ( $note['d'] ?? '' );
-			$names    = '' !== $target && false !== stripos( (string) ( $note['txt'] ?? '' ), $target );
+			$names    = '' !== $target && ( false !== stripos( (string) ( $note['txt'] ?? '' ), $target ) || $target === (string) ( $note['page'] ?? '' ) );
 			$events[] = array(
 				'window' => $day >= $cur ? 'current' : 'previous',
 				'signal' => '', // free text names no signal; a signal-tagged note would set one

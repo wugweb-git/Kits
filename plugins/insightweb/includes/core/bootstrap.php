@@ -56,6 +56,7 @@ foreach ( array(
 	'includes/integrations/search-console.php',
 	'includes/functions/compute.php',
 	'includes/functions/site-notes.php',
+	'includes/functions/change-log.php', // notes what changed on the site by itself (tests/change-log-test.php)
 	'includes/functions/score.php',
 	'includes/db/retention.php',
 	'includes/cron/cron.php',

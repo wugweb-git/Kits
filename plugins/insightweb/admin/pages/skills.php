@@ -353,6 +353,18 @@ function insightweb_skills_builtin(): array {
 			'code'   => 'includes/cron/report-email.php',
 		),
 		array(
+			'id'     => 'change-log',
+			'group'  => 'report',
+			'name'   => __( 'Record site changes', 'insightweb' ),
+			'what'   => __( 'Notes by itself, on the day, when a page is published, taken down, or its title, address, SEO title, SEO description or length of text changes; when plugins, themes or WordPress are updated; when a plugin is switched on or off or the theme is switched; and when a recommendation is marked done. The notes show on the Overview chart beside the ones you type, marked as added by InsightWeb.', 'insightweb' ),
+			'why'    => __( 'A change in the figures can be read against what changed on the site, without anyone writing it down.', 'insightweb' ),
+			'when'   => __( 'When the change is saved (editor, REST API, WP-CLI or the automatic updater). Never on page views. On by default; switch it off under Settings, Reports and counting.', 'insightweb' ),
+			'reads'  => __( 'The page being saved (title, address, status, length of text) and its Rank Math or Yoast SEO title and description, by meta key only.', 'insightweb' ),
+			'writes' => __( 'One note per page, kind and day: the kind, the page address and a short label. No user and no text of the page.', 'insightweb' ),
+			'sends'  => __( 'Nothing.', 'insightweb' ),
+			'code'   => 'includes/functions/change-log.php',
+		),
+		array(
 			'id'     => 'health',
 			'group'  => 'report',
 			'name'   => __( 'Site Health: sources fresh', 'insightweb' ),

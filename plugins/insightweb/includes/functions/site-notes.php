@@ -7,6 +7,8 @@
  * Rows in obs: src note, metric site, period note (never rolled up), d = the day, kw_id 0, page '', page_key = md5 of
  * the text, txt = the text (up to 255 characters).
  *
+ * Notes added by InsightWeb itself (change-log.php) sit beside them with metric auto: listed here too, marked auto.
+ *
  * @package insightweb
  */
 
@@ -15,38 +17,51 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Notes between two days, newest first.
+ * Notes between two days, newest first: the ones typed by hand and the ones InsightWeb added (auto). Each kind is read
+ * up to 200 rows, so a busy day of automatic notes never hides a hand-typed one.
  *
  * @param string $from First day (Y-m-d), '' for no limit.
  * @param string $to   Last day (Y-m-d), '' for no limit.
- * @return array<int, array{d: string, txt: string, key: string}>
+ * @return array<int, array{d: string, txt: string, key: string, page: string, auto: bool}>
  */
 function insightweb_si_site_notes( string $from = '', string $to = '' ): array {
 	global $wpdb;
 	if ( ! insightweb_si_ready() ) {
 		return array();
 	}
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT d, txt, page_key FROM %i WHERE src = 'note' AND metric = 'site' AND period = 'note' AND d >= %s AND d <= %s ORDER BY d DESC, id DESC LIMIT 200", insightweb_si_table( 'obs' ), '' !== $from ? $from : '1970-01-01', '' !== $to ? $to : '9999-12-31' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	return array_map(
-		fn( $r ) => array(
-			'd'   => (string) $r->d,
-			'txt' => (string) $r->txt,
-			'key' => (string) $r->page_key,
-		),
-		$rows
-	);
+	$out = array();
+	foreach ( array( 'site', 'auto' ) as $metric ) {
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT d, txt, page, page_key FROM %i WHERE src = 'note' AND metric = %s AND period = 'note' AND d >= %s AND d <= %s ORDER BY d DESC, id DESC LIMIT 200", insightweb_si_table( 'obs' ), $metric, '' !== $from ? $from : '1970-01-01', '' !== $to ? $to : '9999-12-31' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( $rows as $r ) {
+			$auto  = 'auto' === $metric;
+			$out[] = array(
+				'd'    => (string) $r->d,
+				'txt'  => $auto && function_exists( 'insightweb_change_note_text' ) ? insightweb_change_note_text( (string) $r->txt, (string) $r->page ) : (string) $r->txt,
+				'key'  => (string) $r->page_key,
+				'page' => (string) $r->page,
+				'auto' => $auto,
+			);
+		}
+	}
+	usort( $out, fn( $a, $b ) => strcmp( $b['d'], $a['d'] ) ?: ( (int) $a['auto'] - (int) $b['auto'] ) );
+	return $out;
 }
 
 /**
- * Notes per day for a chart: Y-m-d => the day's notes joined.
+ * Notes per day for a chart: Y-m-d => the day's notes joined. A day with many automatic notes shows the first three
+ * and a count.
  *
  * @param array $notes insightweb_si_site_notes().
  * @return array<string, string>
  */
 function insightweb_si_site_notes_by_day( array $notes ): array {
-	$out = array();
+	$days = array();
 	foreach ( $notes as $n ) {
-		$out[ $n['d'] ] = isset( $out[ $n['d'] ] ) ? $out[ $n['d'] ] . ' · ' . $n['txt'] : $n['txt'];
+		$days[ $n['d'] ][] = $n['txt'];
+	}
+	$out = array();
+	foreach ( $days as $d => $texts ) {
+		$out[ $d ] = function_exists( 'insightweb_change_by_day_short' ) ? insightweb_change_by_day_short( $texts, 3 ) : implode( ' · ', $texts );
 	}
 	return $out;
 }
@@ -79,12 +94,12 @@ add_action(
 		global $wpdb;
 		$del = isset( $_POST['remove'] ) ? sanitize_text_field( wp_unslash( $_POST['remove'] ) ) : '';
 		if ( '' !== $del ) {
-			list( $day, $key ) = array_pad( explode( '|', $del, 2 ), 2, '' );
+			list( $day, $key, $kind ) = array_pad( explode( '|', $del, 3 ), 3, '' );
 			$wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				insightweb_si_table( 'obs' ),
 				array(
 					'src'      => 'note',
-					'metric'   => 'site',
+					'metric'   => 'auto' === $kind ? 'auto' : 'site',
 					'period'   => 'note',
 					'd'        => $day,
 					'page_key' => preg_replace( '/[^a-f0-9]/', '', $key ),

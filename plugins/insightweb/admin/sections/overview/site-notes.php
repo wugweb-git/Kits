@@ -16,11 +16,11 @@ function insightweb_section_overview_site_notes(): void {
 	if ( $notes ) {
 		echo '<ul class="insightweb-rows">';
 		foreach ( array_slice( $notes, 0, 20 ) as $n ) {
-			echo '<li class="insightweb-row"><div class="insightweb-row__main"><strong>' . esc_html( wp_date( get_option( 'date_format' ), strtotime( $n['d'] . ' 12:00:00' ) ) ) . '</strong> ' . esc_html( $n['txt'] ) . '</div>';
+			echo '<li class="insightweb-row"><div class="insightweb-row__main"><strong>' . esc_html( wp_date( get_option( 'date_format' ), strtotime( $n['d'] . ' 12:00:00' ) ) ) . '</strong> ' . esc_html( $n['txt'] ) . ( ! empty( $n['auto'] ) ? ' <span class="description">' . esc_html__( '(added by InsightWeb)', 'insightweb' ) . '</span>' : '' ) . '</div>';
 			if ( current_user_can( insightweb_si_cap() ) ) {
 				echo '<div class="insightweb-row__actions"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 				wp_nonce_field( 'insightweb_site_note' );
-				echo '<input type="hidden" name="action" value="insightweb_site_note"><button type="submit" class="button-link" name="remove" value="' . esc_attr( $n['d'] . '|' . $n['key'] ) . '">' . esc_html__( 'Remove', 'insightweb' ) . '</button></form></div>';
+				echo '<input type="hidden" name="action" value="insightweb_site_note"><button type="submit" class="button-link" name="remove" value="' . esc_attr( $n['d'] . '|' . $n['key'] . ( ! empty( $n['auto'] ) ? '|auto' : '' ) ) . '">' . esc_html__( 'Remove', 'insightweb' ) . '</button></form></div>';
 			}
 			echo '</li>';
 		}
