@@ -228,6 +228,7 @@ jobs:
           php plugins/insightweb/tests/csv-guard-test.php
           php plugins/insightweb/tests/connections-test.php
           php plugins/insightweb/tests/card-run-keys-test.php
+          php plugins/insightweb/tests/rankmath-scores-batch-test.php
           php plugins/insightweb/tests/runs-close-test.php
 
       - name: Test RankWeb

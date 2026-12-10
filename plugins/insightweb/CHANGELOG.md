@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Changed: the Rank Math score read goes through the scored posts in batches of 500 by ID, priming each batch's post caches, instead of one unbounded query and one cache priming for every scored post. The scores are the same. Tests: `tests/rankmath-scores-batch-test.php`.
 - Fixed: Settings → Connections cards now show every run their service logs. Bing shows a failed crawl or keyword-volume run, not only the links read; SerpApi and Bright Data each log under their own key, so neither card shows the other's error; a failing Glimpse run shows in the notices and Site Health. Tests: `tests/card-run-keys-test.php`.
 - Fixed: a run is no longer left "started" and later reported as cut short by a time limit. A PHP error in the Clarity, Bing crawl, Bing keyword, Google Alerts or crawl-check run now closes it as failed, naming the error's class and place but not its text. URL Inspection opens no run when there is nothing to inspect, and closes its run when Search Console is disconnected mid-queue. Tests: `tests/runs-close-test.php`.
 - Fixed: when the linked page Bing refuses three times is the last in the list, the run's warning still names it (the read ends, so no cursor was left to carry the name). Tests: `tests/bing-cursor-test.php`.

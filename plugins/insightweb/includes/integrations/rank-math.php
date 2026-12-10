@@ -30,16 +30,25 @@ function insightweb_si_rankmath_scores(): array {
 		return $cached;
 	}
 	global $wpdb;
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read only, cached below.
-	$rows = (array) $wpdb->get_results( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key = 'rank_math_seo_score' AND m.meta_value <> ''" );
-	_prime_post_caches( array_map( 'intval', wp_list_pluck( $rows, 'post_id' ) ), true, false ); // with terms: a permalink with %category% asks for them per post otherwise
-	$out = array();
-	foreach ( $rows as $r ) {
-		$path = insightweb_si_object_path( 'post', (int) $r->post_id );
-		if ( '' !== $path && is_numeric( $r->meta_value ) ) {
-			$out[ $path ] = max( 0, min( 100, (int) $r->meta_value ) );
+	// The scored posts in batches of 500 by ID (13 Dec 2026: one query and one cache priming for every scored post at once).
+	$out  = array();
+	$last = 0;
+	do {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read only, cached below.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key = 'rank_math_seo_score' AND m.meta_value <> '' AND m.post_id > %d ORDER BY m.post_id ASC LIMIT %d", $last, 500 ) );
+		if ( ! $rows ) {
+			break;
 		}
-	}
+		$ids = array_map( 'intval', wp_list_pluck( $rows, 'post_id' ) );
+		_prime_post_caches( $ids, true, false ); // with terms: a permalink with %category% asks for them per post otherwise
+		foreach ( $rows as $r ) {
+			$path = insightweb_si_object_path( 'post', (int) $r->post_id );
+			if ( '' !== $path && is_numeric( $r->meta_value ) ) {
+				$out[ $path ] = max( 0, min( 100, (int) $r->meta_value ) );
+			}
+		}
+		$last = max( $ids );
+	} while ( count( $rows ) === 500 );
 	set_transient( 'insightweb_rm_scores', $out, 12 * HOUR_IN_SECONDS );
 	return $out;
 }
