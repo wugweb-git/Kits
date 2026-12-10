@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Fixed: when the linked page Bing refuses three times is the last in the list, the run's warning still names it (the read ends, so no cursor was left to carry the name). Tests: `tests/bing-cursor-test.php`.
 - Fixed: the Skills entry for Recommendations described the earlier version (three rules, run when the Overview opens, stores nothing). It now says what the code does: ten rules, stored daily after the calculation or with `wp insightweb rec-run`, the screens only read, the 14-day check, and the five recommendation tables. Tests: `tests/run.php` (skills).
 - Fixed: the monthly snapshot CSV (the download and `wp insightweb snapshot csv`) no longer carries cells a spreadsheet would run as formulas. A search term or other cell starting with `=`, `+`, `-`, `@`, a tab or a carriage return gets a leading apostrophe; numbers are unchanged (`insightweb_si_csv_cell()`). Tests: `tests/csv-guard-test.php`.
 - Fixed: the search-results drivers (OpenSERP, Scrapingdog, Cloro, Treg; OpenRush's one call) record each call before it is made, and the keywords read after each answer (`used`, `offset`, `spent` in `insightweb_driver_state`). A run the host cut off mid-loop had saved nothing, so next week the same keywords were bought again. A rate-limited answer is still not counted. Tests: `tests/drivers-state-test.php`.
