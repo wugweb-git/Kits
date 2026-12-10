@@ -125,6 +125,16 @@ $reg2 = insightweb_connections();
 t( $now - 50 === insightweb_conn_last_ok( $reg2['serpapi'] ), 'once its own key has run, SerpApi shows its own run, not the fallback' );
 t( $now - 5 === insightweb_conn_last_ok( $reg2['brightdata'] ), 'Bright Data still shows the fallback (its own key has not run)' );
 
+/* 3d. A failing shared Trends run never shows on SerpApi's or Bright Data's card (only its time is shared). */
+$GLOBALS['O'] = array();
+update_option( INSIGHTWEB_SI_RUNS, array( 'rising_trends_interest' => array( 'ok' => 0, 'error' => array( 'time' => $now, 'message' => 'Shared Trends failed' ) ) ) );
+$reg3 = insightweb_connections();
+t( '' === insightweb_conn_problem( $reg3['serpapi'] ) && '' === insightweb_conn_problem( $reg3['brightdata'] ), 'a failed shared Trends run shows on neither Trends card' );
+t( 0 === insightweb_conn_last_ok( $reg3['serpapi'] ), 'a failed shared run gives no last-data time either' );
+update_option( INSIGHTWEB_SI_RUNS, array( 'rising_trends_interest' => array( 'ok' => $now - 5, 'error' => array( 'time' => $now, 'message' => 'Shared Trends failed' ) ) ) );
+$reg3 = insightweb_connections();
+t( '' === insightweb_conn_problem( $reg3['brightdata'] ) && $now - 5 === insightweb_conn_last_ok( $reg3['brightdata'] ), 'the shared time is kept, its failure is not passed on' );
+
 /* 3c. The helper for rising.php sits above the receive function's own docblock (no docblock split). */
 $rs = (string) file_get_contents( INSIGHTWEB_DIR . 'includes/functions/rising.php' );
 t( false !== strpos( $rs, "}\n\n/**\n * Store one source's results from the worker." ), 'rising.php: the helper is complete before the receive docblock' );

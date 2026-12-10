@@ -507,14 +507,26 @@ function insightweb_conn_has_data( string $source ): bool {
 }
 
 /**
- * The run-log keys a card reads now: its own, or, while none of its own has a run yet, the fallback keys (so a site that
- * already had data from the shared Trends sources keeps showing it after this update).
+ * The run-log keys a card reads for its own runs, failures and problems. Only its own keys: the fallback keys are the
+ * shared Trends keys, and a card must never show another service's failure (SerpApi's on Bright Data's card).
  *
  * @param array $entry A normalised entry.
  * @return string[]
  */
 function insightweb_conn_run_keys( array $entry ): array {
-	$own  = (array) ( $entry['sources'] ?? array() );
+	return (array) ( $entry['sources'] ?? array() );
+}
+
+/**
+ * The run-log keys a card reads for its last good time: its own, or, while none of its own has a run yet, the fallback
+ * keys (so a site that already had data from the shared Trends sources keeps its "last data" time after this update).
+ * Only the time comes from the fallback; runs, failures and problems never do (see insightweb_conn_run_keys()).
+ *
+ * @param array $entry A normalised entry.
+ * @return string[]
+ */
+function insightweb_conn_time_keys( array $entry ): array {
+	$own  = insightweb_conn_run_keys( $entry );
 	$fall = (array) ( $entry['fallback'] ?? array() );
 	if ( ! $fall || ! function_exists( 'insightweb_si_runs' ) ) {
 		return $own;
@@ -539,7 +551,7 @@ function insightweb_conn_last_ok( array $entry ): int {
 	}
 	$runs = insightweb_si_runs();
 	$last = 0;
-	foreach ( insightweb_conn_run_keys( $entry ) as $src ) {
+	foreach ( insightweb_conn_time_keys( $entry ) as $src ) {
 		$last = max( $last, (int) ( $runs[ $src ]['ok'] ?? 0 ) );
 	}
 	return $last;

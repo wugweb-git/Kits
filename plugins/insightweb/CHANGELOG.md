@@ -4,6 +4,8 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Fixed: the shared Trends runs (rising_trends_*) give a SerpApi or Bright Data card only its last-data time, never another card's failure or problem. Tests: `tests/card-run-keys-test.php`.
+- Changed: referring-site icons are fetched only from the referring site's own domain (the host, www. and its subdomains; a two-part ending such as co.uk keeps its registrable domain). Redirects are followed by hand, two at most, each hop on that domain; a third-party icon or a cross-domain redirect is refused. Tests: `tests/favicon-download-test.php`, `tests/favicon-hosts-test.php`.
 - Added: site changes are noted by themselves on the Overview chart: a page published, taken down, or changed (title, address, SEO title or description, length of text), plugins, themes or WordPress updated, a theme switched, and a recommendation marked done. One note per page, kind and day; notes are kept 90 days (filter `insightweb_change_keep_days`); owner notes are never removed by this. Switch under Settings, Reports. Tests: `tests/change-log-test.php`, `tests/change-log-wp-test.php` (wp eval-file).
 - Added: Site Health says when InsightWeb's scheduled jobs are overdue (more than twice their interval; a single event after two hours), with the cause and the server cron line to add: `*/5 * * * * cd <folder> && wp cron event run --due-now`. The cause is worded for DISABLE_WP_CRON true or not. The run log records it under `cron`. Tests: `tests/cron-stall-test.php`.
 - Changed: Discover and Google News reads stop after 20 seconds of page calls per run; a day cut short is stored and marked truncated, a day not started is skipped and not stored empty. Tests: `tests/gsc-types-paging-test.php`.

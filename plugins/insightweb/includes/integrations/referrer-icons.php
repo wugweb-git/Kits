@@ -5,7 +5,7 @@
  * The icon comes from the publishers' icons (sourceweb_favicon_url() in SourceWeb) when the host is a known publisher, else
  * from option insightweb_ref_icons (host => attachment ID, 0 = tried and none found). That option fills on the hourly
  * insightweb_fetch_favicons event, five hosts a run: the icon the site names in its own <link rel="icon">, then its
- * /favicon.ico, saved once into the Media Library as "Favicon: host". Only the referring site itself is asked, never
+ * /favicon.ico, saved once into the Media Library as "Favicon: host". Only the referring site's own domain is asked, never
  * another service (11 Dec 2026). Nothing is fetched while a page is drawn; until then a monogram shows.
  *
  * @package insightweb
@@ -231,9 +231,78 @@ function insightweb_favicon_host_ok( $host ) {
  * @return string[]
  */
 function insightweb_favicon_sources( $host, $meta = array() ) {
-	$out   = array_values( array_filter( (array) $meta, 'is_string' ) );
+	$out   = array_values( array_filter( (array) $meta, fn( $u ) => is_string( $u ) && insightweb_favicon_same_site( $u, $host ) ) );
 	$out[] = 'https://' . $host . '/favicon.ico';
 	return array_values( array_unique( $out ) );
+}
+
+/** Second-level labels that sit under a country code (co.uk, com.au): the registrable domain then has one more label. */
+const INSIGHTWEB_FAVICON_SECOND_LEVEL = array( 'co', 'com', 'org', 'net', 'gov', 'edu', 'ac', 'ne', 'go', 'gob', 'or' );
+
+/**
+ * The registrable domain of a host: example.com for shop.example.com, example.co.uk for shop.example.co.uk.
+ *
+ * @param string $host Host name.
+ * @return string
+ */
+function insightweb_favicon_registrable( string $host ): string {
+	$parts = explode( '.', strtolower( trim( $host, '. ' ) ) );
+	$n     = count( $parts );
+	if ( $n < 2 ) {
+		return implode( '.', $parts );
+	}
+	$last2 = $parts[ $n - 2 ] . '.' . $parts[ $n - 1 ];
+	if ( $n >= 3 && 2 === strlen( $parts[ $n - 1 ] ) && in_array( $parts[ $n - 2 ], INSIGHTWEB_FAVICON_SECOND_LEVEL, true ) ) {
+		return $parts[ $n - 3 ] . '.' . $last2; // a country-code ending: example.co.uk, shop.example.com.au
+	}
+	return $last2;
+}
+
+/**
+ * Whether an address is on the referring site's own domain: the host itself, www. and its subdomains. Nothing else
+ * (a CDN or another domain is refused, so a visitor's referrer is never sent to a third party).
+ *
+ * @param string $url  Address.
+ * @param string $site The referring host.
+ * @return bool
+ */
+function insightweb_favicon_same_site( string $url, string $site ): bool {
+	$scheme = strtolower( (string) parse_url( $url, PHP_URL_SCHEME ) );
+	$h      = strtolower( (string) parse_url( $url, PHP_URL_HOST ) );
+	if ( ! in_array( $scheme, array( 'http', 'https' ), true ) || '' === $h ) {
+		return false;
+	}
+	$reg = insightweb_favicon_registrable( $site );
+	return $h === $reg || substr( $h, -strlen( $reg ) - 1 ) === '.' . $reg;
+}
+
+/**
+ * An absolute address from a Location header, relative to the address it came from ('' when it cannot be read).
+ *
+ * @param string $location Header value.
+ * @param string $base     The address that answered.
+ * @return string
+ */
+function insightweb_favicon_abs( string $location, string $base ): string {
+	$location = trim( $location );
+	if ( '' === $location ) {
+		return '';
+	}
+	if ( preg_match( '#^https?://#i', $location ) ) {
+		return $location;
+	}
+	$b = parse_url( $base );
+	if ( empty( $b['scheme'] ) || empty( $b['host'] ) ) {
+		return '';
+	}
+	if ( 0 === strpos( $location, '//' ) ) {
+		return $b['scheme'] . ':' . $location;
+	}
+	$origin = $b['scheme'] . '://' . $b['host'] . ( isset( $b['port'] ) ? ':' . $b['port'] : '' );
+	if ( 0 === strpos( $location, '/' ) ) {
+		return $origin . $location;
+	}
+	return $origin . rtrim( dirname( $b['path'] ?? '/' ), '/' ) . '/' . $location;
 }
 
 /** The largest icon kept, in bytes (300 KB). */
@@ -247,19 +316,39 @@ const INSIGHTWEB_FAVICON_MAX = 307200;
  * @param string $url Address.
  * @return array{0: string, 1: string}|WP_Error The temporary file and its MIME type, or the reason.
  */
-function insightweb_favicon_download( $url ) {
-	$res = wp_safe_remote_get(
-		$url,
-		array(
-			'timeout'             => 8,
-			'redirection'         => 2,
-			'limit_response_size' => INSIGHTWEB_FAVICON_MAX,
-			'user-agent'          => 'InsightWeb site-icon reader; ' . home_url( '/' ),
-			'headers'             => array( 'Accept' => 'image/png,image/x-icon,image/jpeg,image/gif,image/webp;q=0.9' ),
-		)
-	);
-	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
-		return new WP_Error( 'no_icon', __( 'The site did not answer with an icon.', 'insightweb' ) );
+function insightweb_favicon_download( $url, $host = '' ) {
+	$cur  = (string) $url;
+	$hops = 0;
+	while ( true ) {
+		if ( '' !== $host && ! insightweb_favicon_same_site( $cur, $host ) ) {
+			return new WP_Error( 'no_icon', __( 'The icon is on another domain, so it is not fetched.', 'insightweb' ) );
+		}
+		$res = wp_safe_remote_get(
+			$cur,
+			array(
+				'timeout'             => 8,
+				'redirection'         => 0, // each redirect is checked and followed here, never by the HTTP API
+				'limit_response_size' => INSIGHTWEB_FAVICON_MAX,
+				'user-agent'          => 'InsightWeb site-icon reader; ' . home_url( '/' ),
+				'headers'             => array( 'Accept' => 'image/png,image/x-icon,image/jpeg,image/gif,image/webp;q=0.9' ),
+			)
+		);
+		if ( is_wp_error( $res ) ) {
+			return new WP_Error( 'no_icon', __( 'The site did not answer with an icon.', 'insightweb' ) );
+		}
+		$code = (int) wp_remote_retrieve_response_code( $res );
+		if ( in_array( $code, array( 301, 302, 303, 307, 308 ), true ) ) {
+			$next = insightweb_favicon_abs( (string) wp_remote_retrieve_header( $res, 'location' ), $cur );
+			if ( '' === $next || ++$hops > 2 ) {
+				return new WP_Error( 'no_icon', __( 'The icon address redirects too far or to an unreadable address.', 'insightweb' ) );
+			}
+			$cur = $next;
+			continue;
+		}
+		if ( 200 !== $code ) {
+			return new WP_Error( 'no_icon', __( 'The site did not answer with an icon.', 'insightweb' ) );
+		}
+		break;
 	}
 	$body = (string) wp_remote_retrieve_body( $res );
 	if ( strlen( $body ) >= INSIGHTWEB_FAVICON_MAX ) {
@@ -372,7 +461,7 @@ function insightweb_favicon_fetch( $host ) {
 	);
 	$reason = new WP_Error( 'no_icon', __( 'The site names no icon in its page and has none at /favicon.ico.', 'insightweb' ) );
 	foreach ( insightweb_favicon_sources( $host, insightweb_favicon_meta_fetch( $host ) ) as $from ) {
-		$got = insightweb_favicon_download( $from );
+		$got = insightweb_favicon_download( $from, $host );
 		if ( is_wp_error( $got ) ) {
 			$reason = $got;
 			continue;

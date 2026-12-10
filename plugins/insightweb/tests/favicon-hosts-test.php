@@ -17,7 +17,10 @@ function apply_filters( $tag, $value ) {
 
 $src = file_get_contents( __DIR__ . '/../includes/integrations/referrer-icons.php' );
 function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
-foreach ( array( 'insightweb_favicon_host_ok', 'insightweb_favicon_sources', 'insightweb_favicon_meta_icons' ) as $fn ) {
+if ( preg_match( '/^const INSIGHTWEB_FAVICON_SECOND_LEVEL = .*?;$/m', $src, $c ) ) {
+	eval( $c[0] ); // phpcs:ignore Squiz.PHP.Eval -- the second-level labels the registrable domain uses.
+}
+foreach ( array( 'insightweb_favicon_host_ok', 'insightweb_favicon_sources', 'insightweb_favicon_meta_icons', 'insightweb_favicon_same_site', 'insightweb_favicon_registrable' ) as $fn ) {
 	if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $src, $m ) ) {
 		fwrite( STDERR, "FAIL: $fn not found\n" );
 		exit( 1 );
