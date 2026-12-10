@@ -956,8 +956,10 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 				$ni_tier2[] = $item;
 			}
 		}
-		// Tier 2 of not indexed: Google's choice first (by impressions), then the pages left out with impressions, then
-		// the addresses Google does not know (the larger section first).
+		// Tier 2 of not indexed: Google's choice first (found but not indexed, by impressions), then the pages left out with
+		// impressions, then the addresses Google does not know, ordered by page count (the larger section first). Agreed
+		// with the orchestrator on 11 Dec 2026: unknown groups stay in fix first, tier 2, and out of the click-ranked list,
+		// since an address Google does not know has no clicks to rank by.
 		$rank = array(
 			'google_choice' => 0,
 			'intended'      => 1,

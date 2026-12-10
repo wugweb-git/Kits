@@ -46,7 +46,10 @@ Times are stored in UTC.
   intended, other). An error is one issue per page (fix first, tier one). The others are one issue per class and site
   section (`insightweb_rec_section()`, the first path segment, `home` for `/`): target and `group_key` are
   `class:section`, `members` the pages, so the id stays when pages join or leave and each move is a membership line.
-  Google's choice and unknown groups are fix first, tier two; intended and other groups are Investigate. A page left
+  Google's choice and unknown groups are fix first, tier two; intended and other groups are Investigate. In tier two,
+  Google's choice groups (found but not indexed) come first by impressions; unknown groups ("URL is unknown to
+  Google") come after them, ordered by page count, and are kept out of the click-ranked list (they have no clicks to
+  rank by; agreed 11 Dec 2026). A page left
   out on purpose that had impressions in the window is also an issue of its own (fix first, tier two).
 - Run id: rule set version and the end date of the 28-day window, for example `v3:2026-12-06`.
 - Attempt id: run id, `@`, the unix time it ran; a second attempt in the same second gets `.1`, `.2`.
