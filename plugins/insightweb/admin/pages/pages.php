@@ -152,7 +152,8 @@ function insightweb_si_pages_data(): array {
 			continue;
 		}
 		++$cand;
-		$final = insightweb_si_resolve_final( (string) $k );
+		$res   = insightweb_si_resolve( (string) $k );
+		$final = $res['key'];
 		if ( $final === (string) $k || ! isset( $out[ $final ] ) ) {
 			continue;
 		}
@@ -162,6 +163,7 @@ function insightweb_si_pages_data(): array {
 			}
 		}
 		$out[ $k ]['redirected_to'] = $final;
+		$out[ $k ]['resolved_by']   = $res['by']; // rank-math | old-slug | permalink | other (see insightweb_si_resolve())
 	}
 	foreach ( $out as $path => $f ) {
 		$out[ $path ]['path']    = $path;

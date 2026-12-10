@@ -224,9 +224,10 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 			return $html;
 		}
 		return $html . '<br><span class="description">' . sprintf(
-			/* translators: %s: the page's final address, where its visitors land after a redirect. */
-			esc_html__( 'Analytics from %s (redirected)', 'insightweb' ),
-			esc_html( (string) $item['redirected_to'] )
+			/* translators: 1: the page's final address, where its visitors land after a redirect. 2: how the redirect was found: rank-math (a Rank Math redirection), old-slug (the post's earlier slug), permalink (WordPress's current address) or other (a rule added by a filter). */
+			esc_html__( 'Analytics from %1$s (redirected: %2$s)', 'insightweb' ),
+			esc_html( (string) $item['redirected_to'] ),
+			esc_html( (string) ( $item['resolved_by'] ?? '' ) )
 		) . '</span>';
 	}
 

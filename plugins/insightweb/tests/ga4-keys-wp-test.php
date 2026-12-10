@@ -118,6 +118,7 @@ remove_filter( 'insightweb_si_redirect_rules', $rule );
 $agra_row = $pages[ insightweb_si_page_join_key( '/directory/agra/', insightweb_si_slash_mode() ) ] ?? array();
 $ok( 9 === (int) ( $agra_row['organic'] ?? -1 ), 'Pages: Agra takes its redirect target\'s organic sessions (9)' );
 $ok( '/directory/uttar-pradesh/agra/' === ( $agra_row['redirected_to'] ?? '' ), 'Pages: Agra says where its Analytics come from (redirected_to)' );
+$ok( 'other' === ( $agra_row['resolved_by'] ?? '' ), 'Pages: the row says how it was resolved (other: a rule from the filter)' );
 $target_row = $pages[ insightweb_si_page_join_key( '/directory/uttar-pradesh/agra/', insightweb_si_slash_mode() ) ] ?? array();
 $ok( ! isset( $target_row['redirected_to'] ), 'Pages: the target page is not marked as redirected' );
 $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE src = 'gsc' AND metric = 'p' AND d = %s AND page = %s", $o, $yday, '/directory/agra/' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

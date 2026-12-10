@@ -86,11 +86,13 @@ add_action(
  */
 function insightweb_si_redirect_map(): array {
 	$map = get_transient( 'insightweb_redirects' );
-	if ( is_array( $map ) ) {
+	$src = get_transient( 'insightweb_redirects_src' );
+	if ( is_array( $map ) && is_array( $src ) ) {
 		return $map;
 	}
 	global $wpdb;
 	$map   = array();
+	$src   = array(); // old path => how it was found: 'rank-math' or 'old-slug' (insightweb_si_redirect_sources())
 	$table = $wpdb->prefix . 'rank_math_redirections';
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT sources, url_to FROM %i WHERE status = 'active' AND header_code IN (301, 302, 307, 308)", $table ) ) as $r ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -98,6 +100,7 @@ function insightweb_si_redirect_map(): array {
 			foreach ( (array) maybe_unserialize( $r->sources ) as $s ) {
 				if ( 'exact' === ( $s['comparison'] ?? '' ) && '' !== (string) ( $s['pattern'] ?? '' ) && '' !== $to ) {
 					$map[ '/' . trim( (string) $s['pattern'], '/' ) ] = $to;
+					$src[ '/' . trim( (string) $s['pattern'], '/' ) ] = 'rank-math';
 				}
 			}
 		}
@@ -111,10 +114,24 @@ function insightweb_si_redirect_map(): array {
 		$slug = basename( untrailingslashit( $now ) );
 		if ( '' !== $now && '' !== $slug && (string) $r->meta_value !== $slug ) {
 			$map[ substr( untrailingslashit( $now ), 0, -strlen( $slug ) ) . $r->meta_value ] = $now;
+			$src[ substr( untrailingslashit( $now ), 0, -strlen( $slug ) ) . $r->meta_value ] = 'old-slug';
 		}
 	}
 	set_transient( 'insightweb_redirects', $map, 12 * HOUR_IN_SECONDS );
+	set_transient( 'insightweb_redirects_src', $src, 12 * HOUR_IN_SECONDS );
 	return $map;
+}
+
+/**
+ * Where each old address in insightweb_si_redirect_map() came from: 'rank-math' (an active exact Rank Math redirection) or
+ * 'old-slug' (a post's previous slug). Read with the map, from the same cache.
+ *
+ * @return array<string, string> old path => 'rank-math' | 'old-slug'.
+ */
+function insightweb_si_redirect_sources(): array {
+	insightweb_si_redirect_map();
+	$src = get_transient( 'insightweb_redirects_src' );
+	return is_array( $src ) ? $src : array();
 }
 
 /**
