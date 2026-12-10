@@ -27,7 +27,8 @@ const INSIGHTWEB_SI_BING_API    = 'https://ssl.bing.com/webmaster/api.svc/json/'
 const INSIGHTWEB_SI_BING_SOURCE = 'Bing Webmaster';
 const INSIGHTWEB_SI_BING_PAGES  = 20; // Pages of GetLinkCounts, and of GetUrlLinks per linked page, at most.
 const INSIGHTWEB_SI_BING_BUDGET = 120; // Seconds per run: stop before a host time limit, so the run is always logged.
-const INSIGHTWEB_SI_BING_CURSOR = 'insightweb_bing_cursor'; // Option: where the last cut-short link read stopped (targets, next, page).
+const INSIGHTWEB_SI_BING_CURSOR = 'insightweb_bing_cursor'; // Option: where the last cut-short link read stopped (targets, next, page, at, fails).
+const INSIGHTWEB_SI_BING_TRIES  = 3; // GetUrlLinks failures on one linked page before the read moves past it.
 const INSIGHTWEB_SI_BING_DAYS   = 85; // Figures stored: at most this many days, and 5 fewer than the rollup keeps (insightweb_si_bing_days()).
 
 /** Whether the Webmaster API key is set. */
@@ -109,7 +110,8 @@ function insightweb_si_bing_links( float $until, bool $dry = false ) {
 	$partial = false;
 	$warning = '';
 	$cur     = (array) get_option( INSIGHTWEB_SI_BING_CURSOR, array() );
-	if ( ! empty( $cur['targets'] ) && time() - (int) ( $cur['at'] ?? 0 ) < 45 * DAY_IN_SECONDS ) {
+	$fresh   = ! ( ! empty( $cur['targets'] ) && time() - (int) ( $cur['at'] ?? 0 ) < 45 * DAY_IN_SECONDS );
+	if ( ! $fresh ) {
 		$ours = array_values( (array) $cur['targets'] ); // Carry on with last run's list of our linked pages.
 		$next = (int) ( $cur['next'] ?? 0 );
 		$from = (int) ( $cur['page'] ?? 0 );
@@ -141,8 +143,9 @@ function insightweb_si_bing_links( float $until, bool $dry = false ) {
 		}
 		$ours = array_values( array_unique( $ours ) );
 	}
-	$out  = array();
-	$stop = null; // [target index, page] where this run stopped.
+	$out    = array();
+	$stop   = null; // [target index, page] where this run stopped.
+	$failed = false; // It stopped on a GetUrlLinks error (not on time or the page cap).
 	for ( $i = $next; $i < count( $ours ); $i++ ) {
 		$to = $ours[ $i ];
 		for ( $page = $i === $next ? $from : 0; ; $page++ ) {
@@ -156,6 +159,7 @@ function insightweb_si_bing_links( float $until, bool $dry = false ) {
 				$partial = true;
 				$warning = $d->get_error_message();
 				$stop    = array( $i, $page );
+				$failed  = true;
 				break 2;
 			}
 			foreach ( (array) ( $d['Details'] ?? array() ) as $r ) {
@@ -168,18 +172,15 @@ function insightweb_si_bing_links( float $until, bool $dry = false ) {
 			}
 		}
 	}
+	$cursor = insightweb_si_bing_cursor_next( $fresh ? array() : $cur, $ours, $stop, $failed, time() );
+	if ( $cursor && ! empty( $cursor['skipped'] ) ) {
+		/* translators: %s: the linked page that was skipped. */
+		$warning .= ( '' === $warning ? '' : ' ' ) . sprintf( __( 'Bing refused %s several times; the next run moves past it.', 'insightweb' ), $cursor['skipped'] );
+		unset( $cursor['skipped'] );
+	}
 	if ( ! $dry ) {
-		if ( $stop ) {
-			update_option(
-				INSIGHTWEB_SI_BING_CURSOR,
-				array(
-					'targets' => $ours,
-					'next'    => $stop[0],
-					'page'    => $stop[1],
-					'at'      => time(),
-				),
-				false
-			);
+		if ( $cursor ) {
+			update_option( INSIGHTWEB_SI_BING_CURSOR, $cursor, false );
 		} else {
 			delete_option( INSIGHTWEB_SI_BING_CURSOR );
 		}
@@ -188,8 +189,57 @@ function insightweb_si_bing_links( float $until, bool $dry = false ) {
 		'links'   => $out,
 		'partial' => $partial,
 		'warning' => $warning,
-		'resume'  => (bool) $stop,
+		'resume'  => null !== $cursor,
 	);
+}
+
+/**
+ * Where the next link read starts, or null when the list is done. Pure: tests feed it every case.
+ *
+ * The cursor keeps the time its list of linked pages was first read ('at'), so the 45-day limit counts from then and a
+ * read that keeps stopping cannot run on for ever. A GetUrlLinks error at the same place as last time adds one to
+ * 'fails'; after INSIGHTWEB_SI_BING_TRIES the cursor moves to the next linked page and names the one skipped. A page past
+ * the end of the list ends the read.
+ *
+ * @param array      $prev   Last saved cursor ([] when this run read a fresh list).
+ * @param array      $ours   This run's list of our linked pages.
+ * @param array|null $stop   [target index, page] where this run stopped, or null when it finished.
+ * @param bool       $failed It stopped on an error.
+ * @param int        $now    Current time.
+ * @return array|null array{targets: array, next: int, page: int, at: int, fails: int, skipped?: string}
+ */
+function insightweb_si_bing_cursor_next( array $prev, array $ours, ?array $stop, bool $failed, int $now ): ?array {
+	if ( null === $stop ) {
+		return null;
+	}
+	list( $next, $page ) = array( (int) $stop[0], (int) $stop[1] );
+	$at    = $prev ? (int) ( $prev['at'] ?? $now ) : $now;
+	$fails = 0;
+	if ( $failed ) {
+		$same  = $prev && (int) ( $prev['next'] ?? -1 ) === $next && (int) ( $prev['page'] ?? -1 ) === $page;
+		$fails = ( $same ? (int) ( $prev['fails'] ?? 0 ) : 0 ) + 1;
+	}
+	$skipped = '';
+	if ( $fails >= INSIGHTWEB_SI_BING_TRIES ) {
+		$skipped = (string) ( $ours[ $next ] ?? '' );
+		++$next;
+		$page  = 0;
+		$fails = 0;
+	}
+	if ( $next >= count( $ours ) ) {
+		return null;
+	}
+	$out = array(
+		'targets' => array_values( $ours ),
+		'next'    => $next,
+		'page'    => $page,
+		'at'      => $at,
+		'fails'   => $fails,
+	);
+	if ( '' !== $skipped ) {
+		$out['skipped'] = $skipped;
+	}
+	return $out;
 }
 
 /**
