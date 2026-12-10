@@ -29,7 +29,8 @@ const INSIGHTWEB_SI_PSI_REPAIR_CUTOFF = 'insightweb_psi_repair_cutoff';
 const INSIGHTWEB_SI_PSI_REPAIR_CURSOR = 'insightweb_psi_repair_cursor';
 const INSIGHTWEB_SI_PSI_REPAIR_DONE   = 'insightweb_psi_repair_done';
 const INSIGHTWEB_SI_PSI_REPAIR_EVENT  = 'insightweb_psi_repair';
-const INSIGHTWEB_SI_PSI_REPAIR_RUN    = 'insightweb_psi_repair_run';
+const INSIGHTWEB_SI_PSI_REPAIR_RUN    = 'insightweb_psi_repair_run';     // The undo pointer: the last run that backed up at least one row.
+const INSIGHTWEB_SI_PSI_REPAIR_CURRENT = 'insightweb_psi_repair_current'; // The run id of the repair in progress, across its steps.
 const INSIGHTWEB_SI_PSI_REPAIR_BATCH  = 500;
 const INSIGHTWEB_SI_PSI_REPAIR_BUDGET = 20; // Seconds per cron step.
 const INSIGHTWEB_SI_PSI_BACKUP_DAYS   = 90; // How long a backup copy is kept.
@@ -201,6 +202,22 @@ function insightweb_si_psi_repair_undo( string $run ): array {
 }
 
 /**
+ * Move the undo pointer to a run that backed up at least one row. A run that changed nothing (a second run, once the rows
+ * are repaired) leaves the pointer where it was, so --undo still restores the run that did the work.
+ *
+ * @param array $res The result of insightweb_si_psi_repair_run().
+ */
+function insightweb_si_psi_repair_remember( array $res ): void {
+	$backed = 0;
+	foreach ( (array) ( $res['counts'] ?? array() ) as $c ) {
+		$backed += (int) ( $c['backed'] ?? 0 );
+	}
+	if ( $backed > 0 && '' !== (string) ( $res['run'] ?? '' ) ) {
+		update_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, (string) $res['run'], false );
+	}
+}
+
+/**
  * Walk the monthly PageSpeed rows from a cursor, in batches, and repair or count them. Outside a dry run, each row's copy is
  * written before the row changes. A failed copy stops the run before that row (failed is true, and the cursor stays before it).
  *
@@ -221,11 +238,8 @@ function insightweb_si_psi_repair_run( bool $dry, int $after, string $cutoff, fl
 	$failed  = false;
 	$last    = $after;
 	$when    = gmdate( 'Y-m-d H:i:s' );
-	if ( ! $dry ) {
-		if ( '' === $run ) {
-			$run = insightweb_si_psi_new_run_id();
-		}
-		insightweb_si_psi_backup_prune( time() );
+	if ( ! $dry && '' === $run ) {
+		$run = insightweb_si_psi_new_run_id();
 	}
 	while ( true ) {
 		if ( $until && microtime( true ) > $until ) {
@@ -304,12 +318,13 @@ function insightweb_si_psi_repair_step(): void {
 	}
 	$cutoff = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_CUTOFF, insightweb_si_now() );
 	$after  = (int) get_option( INSIGHTWEB_SI_PSI_REPAIR_CURSOR, 0 );
-	$run    = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, '' );
+	$run    = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_CURRENT, '' );
 	if ( 0 === $after || '' === $run ) {
 		$run = insightweb_si_psi_new_run_id(); // the first step of a run: its copies get their own id
-		update_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, $run, false );
+		update_option( INSIGHTWEB_SI_PSI_REPAIR_CURRENT, $run, false );
 	}
 	$step = insightweb_si_psi_repair_run( false, $after, $cutoff, microtime( true ) + INSIGHTWEB_SI_PSI_REPAIR_BUDGET, $run );
+	insightweb_si_psi_repair_remember( $step );
 	update_option( INSIGHTWEB_SI_PSI_REPAIR_CURSOR, $step['last_id'], false );
 	$totals = (array) get_option( 'insightweb_psi_repair_totals', array() );
 	foreach ( $step['counts'] as $metric => $c ) {

@@ -183,5 +183,20 @@ $u6 = insightweb_si_psi_repair_undo( 'R6' );
 t( 1 === $u6['conflicts'], '6: undo counts the row it could not restore because its key is taken' );
 t( 555.0 === (float) $pdo->query( 'SELECT value FROM obs WHERE id = 99' )->fetchColumn(), '6: the newer row keeps its value' );
 
+/* 7. A second run that backs up nothing does not move the undo pointer: run, run again, undo, and the first run's rows come back. */
+$pdo  = fresh_db();
+$GLOBALS['OPT'] = array();
+$orig = snapshot( $pdo );
+$r1   = insightweb_si_psi_repair_run( false, 0, $cutoff, 0, 'P1' );
+insightweb_si_psi_repair_remember( $r1 );
+$afterFirst = snapshot( $pdo );
+$r2   = insightweb_si_psi_repair_run( false, 0, $cutoff, 0, 'P2' );
+insightweb_si_psi_repair_remember( $r2 );
+t( 0 === array_sum( array_map( fn( $m ) => $m['backed'], $r2['counts'] ) ), '7: the second run backs up nothing (precondition)' );
+t( 'P1' === get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN ), '7: the undo pointer still names the first run after a run that changed nothing' );
+t( $afterFirst === snapshot( $pdo ), '7: the second run leaves the rows as the first run left them' );
+insightweb_si_psi_repair_undo( (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, '' ) );
+t( $orig === snapshot( $pdo ), '7: undo after the second run restores the first run\'s rows exactly' );
+
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

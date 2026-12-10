@@ -328,12 +328,11 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				if ( '' === $cutoff ) {
 					$cutoff = insightweb_si_now(); // not run yet: the rows it would repair are all those fetched before now
 				}
-				$run = '';
-				if ( ! $dry ) {
-					$run = insightweb_si_psi_new_run_id(); // the copies of this run; --undo writes them back
-					update_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, $run, false );
-				}
+				$run = $dry ? '' : insightweb_si_psi_new_run_id(); // the copies of this run; --undo writes them back
 				$res = insightweb_si_psi_repair_run( $dry, 0, $cutoff, 0, $run );
+				if ( ! $dry ) {
+					insightweb_si_psi_repair_remember( $res ); // the undo pointer moves only if this run backed up rows
+				}
 				foreach ( $res['counts'] as $metric => $c ) {
 					WP_CLI::log( sprintf( '%-20s backed up %d, recomputed %d, deleted %d, untouched %d', $metric, $c['backed'], $c['recomputed'], $c['deleted'], $c['untouched'] ) );
 				}

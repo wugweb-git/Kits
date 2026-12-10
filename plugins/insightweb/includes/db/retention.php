@@ -47,6 +47,9 @@ function insightweb_si_rollup( bool $dry = false, int $limit = 50000 ): array {
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, kw_id, page, page_key, src, metric, d, clicks, impr, pos, value, txt FROM %i WHERE ( period = 'day' OR ( period = 'week' AND src = 'bing' AND metric <> 'kw-volume' ) ) AND d < %s AND ( src NOT IN ('clarity', 'clarity-dev') OR d < %s ) ORDER BY d LIMIT %d", $o, $cutoff, $c_cut, $limit ) );
 	if ( ! $dry ) {
 		insightweb_si_trends_prune(); // every run, also when no daily rows are due
+		if ( function_exists( 'insightweb_si_psi_backup_prune' ) ) {
+			insightweb_si_psi_backup_prune( time() ); // the PageSpeed repair's copies past 90 days; this runs after the repair is done too
+		}
 		if ( function_exists( 'insightweb_change_prune' ) ) {
 			insightweb_change_prune(); // automatic change-log notes past their keep days; owner notes are kept
 		}
