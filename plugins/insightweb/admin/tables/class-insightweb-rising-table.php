@@ -99,7 +99,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	protected function get_views() {
 		global $wpdb;
 		$t      = insightweb_si_table( 'rising' );
-		$counts = insightweb_si_ready() ? array_column( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) n FROM %i GROUP BY status', $t ), ARRAY_A ), 'n', 'status' ) : array(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$counts = insightweb_si_ready() ? array_column( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT ' . insightweb_rising_status_sql() . ' AS st, COUNT(*) n FROM %i GROUP BY st', $t ), ARRAY_A ), 'n', 'st' ) : array(); // phpcs:ignore WordPress.DB.DirectData, WordPress.DB.PreparedSQL.NotPrepared -- the status expression is ours, no input.baseQuery
 		$out    = array();
 		$cur    = $this->view();
 		foreach ( array_merge( $this->statuses(), array( 'all' => __( 'All', 'insightweb' ) ) ) as $key => $label ) {
@@ -142,7 +142,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		$args  = array();
 		$view  = $this->view();
 		if ( 'all' !== $view ) {
-			$where[] = 'status = %s';
+			$where[] = insightweb_rising_status_sql() . ' = %s'; // a term whose keyword is decided reads dismissed
 			$args[]  = $view;
 		}
 		$source = $this->arg( 'source' );

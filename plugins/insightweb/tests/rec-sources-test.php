@@ -177,6 +177,15 @@ rsrc_check( 3.5 === $rr[0]['growth'] && '/library/court-order/' === $rr[0]['matc
 rsrc_check( null === $rr[1]['linked_impr'] && null === $rr[1]['linked_keyword'] && null === $rr[1]['matching_page'] && null === $rr[1]['growth'], 'rising: no link, no page, no growth → nulls' );
 rsrc_check( 'new' === $rr[1]['state'] && 'dismissed' === $rr[2]['state'] && array( 'trends_rss', 'gdelt' ) === $rr[0]['sources'], 'rising: state new or dismissed; sources as a list' );
 
+// A rising term inherits the decision of the keyword it is linked to (owner item 5, follow-up, 11 Dec 2026): decided keyword
+// => dismissed; reopened => new again. A term with no link is unaffected.
+$kwd  = array( 9 => array( 'label' => 'court order', 'impr28' => 210, 'pos28' => 12.44, 'dismissed' => 1 ) );
+$kwr  = array( 9 => array( 'label' => 'court order', 'impr28' => 210, 'pos28' => 12.44, 'dismissed' => 0 ) );
+$term = array( array( 'term' => 'Court order', 'norm' => 'court order', 'sources' => 'trends_rss', 'growth' => 3.5, 'first_seen' => '2026-12-01', 'last_seen' => '2026-12-06', 'kw_id' => 9, 'page' => '/library/court-order/', 'action' => 'guide-update', 'status' => 'new' ) );
+rsrc_check( 'dismissed' === insightweb_rec_shape_rising( $term, $kwd )[0]['state'], 'rising: a term linked to a decided keyword inherits the decision (state dismissed)' );
+rsrc_check( 'new' === insightweb_rec_shape_rising( $term, $kwr )[0]['state'], 'rising: once the keyword is reopened, its term is new again' );
+rsrc_check( 'new' === insightweb_rec_shape_rising( array( array_merge( $term[0], array( 'kw_id' => 0 ) ) ), $kwd )[0]['state'], 'rising: a term with no linked keyword is not affected by a decided keyword' );
+
 /* ---------- 7. Duplicate evidence ---------- */
 $dup = insightweb_rec_shape_duplicates( array( '/old-slug/' => '/new-slug/' ), array( '/old-slug/' => array( 'impr' => 14 ) ), true );
 rsrc_check( false === $dup['canonical_available'] && 'not_available' === $dup['canonical'], 'duplicates: canonical reported as not available (not stored)' );

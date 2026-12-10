@@ -693,12 +693,7 @@ function insightweb_si_compute(): array {
 		}
 		// A decided keyword stays decided unless its figures change materially (the recommendations' test, keyword-disposition.php).
 		if ( (int) $r->dismissed ) {
-			$nx = insightweb_kw_disposition_next( (string) ( $r->disposition_fig ?? '' ), $impr, $pos28, (string) $status );
-			if ( $nx['reopen'] ) {
-				insightweb_kw_reopen( $id, 'figures changed' );
-			} elseif ( $nx['fig'] !== (string) ( $r->disposition_fig ?? '' ) ) {
-				$set['disposition_fig'] = $nx['fig'];
-			}
+			insightweb_kw_daily_decision( (int) $id, $r, (int) $impr, null === $pos28 ? null : (float) $pos28, (string) $status, $set );
 		}
 		$changed = false;
 		foreach ( $set as $col => $val ) {

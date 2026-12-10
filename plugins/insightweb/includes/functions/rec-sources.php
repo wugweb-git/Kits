@@ -721,11 +721,13 @@ function insightweb_rec_shape_rising( array $rows, array $kw ): array {
 		$state = (string) ( $r['status'] ?? '' );
 		$link  = $id > 0 && isset( $kw[ $id ] ) ? $kw[ $id ] : null;
 		$page  = (string) ( $r['page'] ?? '' );
-		$out[] = array(
+		// A term inherits the decision of its keyword: a decided keyword makes the term dismissed, until the keyword reopens.
+		$decided = null !== $link && ! empty( $link['dismissed'] );
+		$out[]   = array(
 			'target'         => (string) ( $r['term'] ?? '' ),
 			'impr'           => null,
 			'growth'         => null === ( $r['growth'] ?? null ) ? null : (float) $r['growth'],
-			'state'          => in_array( $state, array( 'noted', 'dismissed' ), true ) ? $state : 'new',
+			'state'          => $decided ? 'dismissed' : ( in_array( $state, array( 'noted', 'dismissed' ), true ) ? $state : 'new' ),
 			'matching_page'  => '' === $page ? null : $page,
 			'first_seen'     => $r['first_seen'] ?? null,
 			'last_seen'      => $r['last_seen'] ?? null,
@@ -757,7 +759,7 @@ function insightweb_rec_feed_rising(): array {
 	$ids  = array_filter( $ids );
 	if ( $ids ) {
 		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label, impr28, pos28 FROM %i WHERE id IN ({$in})", array_merge( array( $k ), $ids ) ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label, impr28, pos28, dismissed FROM %i WHERE id IN ({$in})", array_merge( array( $k ), $ids ) ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
 			$kw[ (int) $r['id'] ] = $r;
 		}
 	}

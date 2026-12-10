@@ -396,6 +396,31 @@ function insightweb_kw_decide( int $id, array $clean ): bool {
 }
 
 /**
+ * The daily check of a decided keyword (owner item 5). Its figures are compared with the snapshot the decision kept
+ * (insightweb_kw_disposition_next(): the recommendations' material-change test). A material change reopens it once, with
+ * the notice and a history line; otherwise the snapshot moves when the figures do. insightweb_si_compute() calls it for
+ * each decided keyword, so this is the daily reopen path.
+ *
+ * @param int    $id     The keyword.
+ * @param object $row    The keyword's row (dismissed, disposition_fig).
+ * @param int    $impr   This day's 28-day impressions.
+ * @param ?float $pos28  This day's 28-day position.
+ * @param string $status The keyword's status.
+ * @param array  $set   The day's column values for the keyword; changed when the snapshot moves.
+ */
+function insightweb_kw_daily_decision( int $id, object $row, int $impr, ?float $pos28, string $status, array &$set ): void {
+	$fig = (string) ( $row->disposition_fig ?? '' );
+	$nx  = insightweb_kw_disposition_next( $fig, $impr, $pos28, $status );
+	if ( $nx['reopen'] ) {
+		insightweb_kw_reopen( $id, 'figures changed' );
+		return;
+	}
+	if ( $nx['fig'] !== $fig ) {
+		$set['disposition_fig'] = $nx['fig'];
+	}
+}
+
+/**
  * Reopen a decided keyword. $why is 'figures changed' (a material change, with a one-time notice on the Keywords screen)
  * or 'owner'. The decision's reason, note and snapshot are cleared; the history keeps the decision and this line.
  *

@@ -903,6 +903,16 @@ add_action(
 );
 
 /**
+ * The status a Rising term reads by, as SQL on the rising table: its own status, or "dismissed" when its linked keyword
+ * is decided (owner item 5, follow-up). Used by the Rising screen's views and its list, so the counts and the list agree.
+ * The keyword table name is ours, not user input.
+ */
+function insightweb_rising_status_sql(): string {
+	$k = insightweb_si_table( 'keywords' );
+	return "(CASE WHEN status = 'dismissed' OR (kw_id > 0 AND EXISTS (SELECT 1 FROM {$k} dk WHERE dk.id = kw_id AND dk.dismissed = 1)) THEN 'dismissed' ELSE status END)"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- our table name only.
+}
+
+/**
  * The top rising terms (highest growth first, then the newest), for WP-CLI and the dry run.
  *
  * @param int    $limit Rows.
@@ -917,7 +927,7 @@ function insightweb_si_rising_top( int $limit = 10, string $since = '' ): array 
 	$since = $since ? $since : ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-7 days' )->format( 'Y-m-d' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	// kw_label: the linked keyword's label ('' when none), so the Overview and the CLI name the keyword a page or action came from.
-	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.term, r.sources, r.growth, r.first_seen, r.last_seen, r.page, r.action, r.status, r.kw_id, (SELECT k.label FROM %i k WHERE k.id = r.kw_id AND r.kw_id > 0) AS kw_label FROM %i r WHERE r.last_seen >= %s AND r.status <> 'dismissed' ORDER BY r.growth IS NULL, r.growth DESC, r.last_seen DESC LIMIT %d", insightweb_si_table( 'keywords' ), $t, $since, $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed columns, placeholders.
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.term, r.sources, r.growth, r.first_seen, r.last_seen, r.page, r.action, r.status, r.kw_id, (SELECT k.label FROM %i k WHERE k.id = r.kw_id AND r.kw_id > 0) AS kw_label FROM %i r WHERE r.last_seen >= %s AND r.status <> 'dismissed' AND NOT EXISTS (SELECT 1 FROM %i dk WHERE dk.id = r.kw_id AND r.kw_id > 0 AND dk.dismissed = 1) ORDER BY r.growth IS NULL, r.growth DESC, r.last_seen DESC LIMIT %d", insightweb_si_table( 'keywords' ), $t, $since, insightweb_si_table( 'keywords' ), $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed columns, placeholders.
 }
 
 add_action(

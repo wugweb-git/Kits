@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Changed: a Rising term linked to a decided keyword reads dismissed. It leaves the Rising list, the recommendations and the Rising screen's active views, and comes back when the keyword is reopened. Tests: `tests/rec-sources-test.php`, `tests/keyword-followups-wp-test.php` (wp eval-file).
 - Fixed: PageSpeed's monthly rows for real-user LCP, INP and CLS (field and site, mobile and desktop) that the old rollup added up are set to their month's last daily value, or deleted when no daily rows are left. Only rows written before the repair ran are touched; the repair runs once, in batches, and is logged under `psi-repair`. `wp insightweb psi-repair --dry-run` shows the counts without changing anything. Tests: `tests/psi-repair-test.php`.
 - Fixed: the shared Trends runs (rising_trends_*) give a SerpApi or Bright Data card only its last-data time, never another card's failure or problem. Tests: `tests/card-run-keys-test.php`.
 - Changed: referring-site icons are fetched only from the referring site's own domain (the host, www. and its subdomains; a two-part ending such as co.uk keeps its registrable domain). Redirects are followed by hand, two at most, each hop on that domain; a third-party icon or a cross-domain redirect is refused. Tests: `tests/favicon-download-test.php`, `tests/favicon-hosts-test.php`.
