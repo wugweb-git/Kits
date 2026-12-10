@@ -12,6 +12,7 @@
 define( 'ABSPATH', '/' );
 function __( $s ) { return $s; }
 function add_filter() {}
+function add_action() {}
 require_once dirname( __DIR__ ) . '/includes/core/cron-stall.php';
 
 $fails = 0;

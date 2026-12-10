@@ -103,5 +103,6 @@ function insightweb_overview_run_detail( string $src, array $info ): array {
 
 /** Daily jobs: each source's last good run and its state, as on the earlier Overview (the same table as Settings → Schedule, without the Run buttons). */
 function insightweb_section_overview_jobs(): void {
+	echo function_exists( 'insightweb_si_cron_notice_html' ) ? insightweb_si_cron_notice_html() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo insightweb_jobs_html( false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 }

@@ -13,6 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const INSIGHTWEB_SI_CRON_ONE_OFF_GRACE = 7200; // A single (not repeating) event counts as late after two hours.
+const INSIGHTWEB_SI_CRON_CACHE         = 'insightweb_cron_stall'; // Transient: the last check, for admin pages.
+const INSIGHTWEB_SI_CRON_CACHE_SECONDS = 300; // Five minutes: an admin request does not re-check the scheduler each time.
 
 /**
  * The jobs that are overdue. Pure: the caller passes what WordPress knows, so tests need no WordPress.
@@ -66,12 +68,13 @@ function insightweb_si_cron_message( array $late, bool $disabled, string $root )
 /**
  * The overdue InsightWeb jobs now, read from WordPress's scheduler.
  *
+ * @param int $now The time to judge by (0 for now).
  * @return array<string, int> Hook => seconds late.
  */
-function insightweb_si_cron_stall(): array {
+function insightweb_si_cron_stall( int $now = 0 ): array {
 	$next  = array();
 	$every = array();
-	$now   = time();
+	$now   = $now > 0 ? $now : time();
 	$sched = function_exists( 'wp_get_schedules' ) ? wp_get_schedules() : array();
 	foreach ( insightweb_si_cron_hooks() as $hook ) {
 		$next[ $hook ] = wp_next_scheduled( $hook );
@@ -81,17 +84,63 @@ function insightweb_si_cron_stall(): array {
 	return insightweb_si_cron_overdue( $next, $every, $now );
 }
 
+/**
+ * Write the run-log entry for the check: closed as ok when nothing is late, else as failed with the message.
+ *
+ * @param array<string, int> $late     Hook => seconds late.
+ * @param bool               $disabled Whether DISABLE_WP_CRON is true.
+ */
+function insightweb_si_cron_record( array $late, bool $disabled ): void {
+	if ( ! $late ) {
+		insightweb_si_run_ok( 'cron', array() );
+		return;
+	}
+	insightweb_si_run_fail( 'cron', insightweb_si_cron_message( $late, $disabled, untrailingslashit( ABSPATH ) ) );
+}
+
+/**
+ * The check as the admin screens see it: read from the scheduler at most every five minutes (a transient), and each fresh
+ * read writes the run log's "cron" entry. Pure apart from the transient and the log, and the time is passed in for tests.
+ *
+ * @param int $now The time (0 for now).
+ * @return array{late: array<string, int>, disabled: bool} What was late, and whether WP-Cron is switched off.
+ */
+function insightweb_si_cron_check( int $now = 0 ): array {
+	$now    = $now > 0 ? $now : time();
+	$cached = get_transient( INSIGHTWEB_SI_CRON_CACHE );
+	if ( is_array( $cached ) && isset( $cached['late'], $cached['disabled'] ) ) {
+		return array( 'late' => (array) $cached['late'], 'disabled' => (bool) $cached['disabled'] );
+	}
+	$late     = insightweb_si_cron_stall( $now );
+	$disabled = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
+	set_transient( INSIGHTWEB_SI_CRON_CACHE, array( 'late' => $late, 'disabled' => $disabled ), INSIGHTWEB_SI_CRON_CACHE_SECONDS );
+	insightweb_si_cron_record( $late, $disabled );
+	return array( 'late' => $late, 'disabled' => $disabled );
+}
+
+/**
+ * The notice above the Overview's daily jobs and the Connections list, for a user who can manage InsightWeb: the same
+ * wording and server line as Site Health. Empty when nothing is late.
+ *
+ * @return string HTML.
+ */
+function insightweb_si_cron_notice_html( int $now = 0 ): string {
+	if ( ! function_exists( 'current_user_can' ) || ! current_user_can( INSIGHTWEB_CAP ) ) {
+		return '';
+	}
+	$check = insightweb_si_cron_check( $now );
+	if ( ! $check['late'] ) {
+		return '';
+	}
+	return '<div class="notice notice-warning inline"><p>' . esc_html( insightweb_si_cron_message( $check['late'], $check['disabled'], untrailingslashit( ABSPATH ) ) ) . '</p></div>';
+}
+
 /** Site Health test: are InsightWeb's scheduled jobs running? */
 function insightweb_si_cron_health_test(): array {
 	$late     = insightweb_si_cron_stall();
 	$disabled = defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON;
 	$ok       = ! $late;
-	if ( $ok ) {
-		insightweb_si_run_ok( 'cron', array() );
-	} else {
-		$msg = insightweb_si_cron_message( $late, $disabled, untrailingslashit( ABSPATH ) );
-		insightweb_si_run_fail( 'cron', $msg );
-	}
+	insightweb_si_cron_record( $late, $disabled );
 	return array(
 		'label'       => $ok ? __( 'Search Insights scheduled jobs are running', 'insightweb' ) : __( 'Search Insights scheduled jobs are not running', 'insightweb' ),
 		'status'      => $ok ? 'good' : 'recommended',
@@ -103,6 +152,17 @@ function insightweb_si_cron_health_test(): array {
 		'test'        => 'insightweb_search_insights_cron',
 	);
 }
+
+// The admin-side check: runs on admin requests by users who manage InsightWeb, so a stalled cron shows up on the screens
+// and in the run log without anyone opening Site Health. Cached five minutes (insightweb_si_cron_check()).
+add_action(
+	'admin_init',
+	function () {
+		if ( current_user_can( INSIGHTWEB_CAP ) ) {
+			insightweb_si_cron_check();
+		}
+	}
+);
 
 add_filter(
 	'site_status_tests',

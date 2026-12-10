@@ -1051,6 +1051,7 @@ add_action(
 			/* translators: 1: service name, 2: result of the test. */
 			echo '<div class="notice notice-' . ( $test['ok'] ? 'success' : 'error' ) . ' inline"' . ( $test['ok'] ? ' data-insightweb-toast="success"' : '' ) . '><p>' . esc_html( sprintf( __( '%1$s: %2$s', 'insightweb' ), $label, (string) $test['message'] ) ) . '</p></div>';
 		}
+		echo function_exists( 'insightweb_si_cron_notice_html' ) ? insightweb_si_cron_notice_html() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '<p class="description">' . esc_html__( 'Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored.', 'insightweb' ) . '</p>';
 		echo insightweb_conn_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where it is built.
 		echo '</td></tr>';

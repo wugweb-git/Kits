@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Added: a stalled schedule is said on the Overview's Daily jobs and on Settings → Connections, from an admin-side check cached for five minutes, which also writes the run log's cron entry. Tests: `tests/cron-notice-test.php`.
 - Fixed: GA4 day rows stored without the trailing slash are re-keyed in the form the writer uses now (batched, daily, idempotent; two rows for one page on one day add up once), and a redirected Search Console page on Pages takes its final page's Analytics, with a note (tests: `tests/ga4-keys-wp-test.php`, `tests/redirect-follow-test.php`).
 - Changed: a failed table install waits before its next attempt (one hour; five minutes on an admin request) instead of running dbDelta on every request; the failure is logged once per wait. Test: `tests/install-throttle-wp-test.php` (wp eval-file).
 - Fixed: the tables are checked on every load, not only on an admin request, so cron, WP-CLI, REST and front-end writes work on a fresh install (`tests/tables-on-load-wp-test.php`, wp eval-file, two phases).
