@@ -60,7 +60,7 @@ function insightweb_si_trends_cron(): array {
 	}
 	// Bright Data (brightdata.php): asked only when a source is still due, so after a good SerpApi run it is not asked.
 	if ( function_exists( 'insightweb_si_brightdata_on' ) && insightweb_si_brightdata_on() ) {
-		if ( insightweb_si_trends_due( 'trends_interest' ) ) {
+		if ( insightweb_si_trends_due( 'trends_interest' ) && ! insightweb_si_brightdata_paused( 'trends_interest' ) ) {
 			$out['trends_interest_bd'] = insightweb_si_brightdata_interest_run();
 		}
 		if ( insightweb_si_trends_due( 'trends_related' ) ) {

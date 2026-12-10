@@ -25,6 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 const INSIGHTWEB_SI_BRIGHTDATA_URL  = 'https://api.brightdata.com/request';
 const INSIGHTWEB_SI_BRIGHTDATA_KEY  = 'INSIGHTWEB_BRIGHTDATA_KEY';
 const INSIGHTWEB_SI_BRIGHTDATA_ZONE = 'INSIGHTWEB_BRIGHTDATA_ZONE';
+const INSIGHTWEB_SI_BRIGHTDATA_PAUSE = 'insightweb_brightdata_pause'; // Option: source => time before which Bright Data is not asked.
 
 /** Whether the Bright Data connection is on and its key is set. */
 function insightweb_si_brightdata_on(): bool {
@@ -171,9 +172,10 @@ function insightweb_si_brightdata_interest_run( bool $dry = false ): array {
 		$body['error'] = __( 'No keyword has priority P1 or P2 yet, so there is nothing to compare.', 'insightweb' );
 		return insightweb_si_rising_receive( $body );
 	}
-	$day  = wp_date( 'Y-m' ) . '-01';
-	$a    = insightweb_si_norm( $anchor );
-	$errs = array();
+	$day    = wp_date( 'Y-m' ) . '-01';
+	$a      = insightweb_si_norm( $anchor );
+	$errs   = array();
+	$single = false; // Bright Data answered (a billed request) with one series for several keywords.
 	foreach ( array_chunk( $terms, INSIGHTWEB_SI_SERPAPI_BATCH ) as $batch ) {
 		$asked = array_merge( array( $anchor ), $batch );
 		$data  = insightweb_si_brightdata_get( insightweb_si_brightdata_trends_url( $asked, 'today 12-m' ) );
@@ -187,6 +189,7 @@ function insightweb_si_brightdata_interest_run( bool $dry = false ): array {
 		}
 		$rows = insightweb_si_brightdata_interest_obs( $data, $a, $asked, $day, $anchor );
 		if ( ! $rows ) {
+			$single = true;
 			$errs[] = __( 'Bright Data returned one series for several keywords, so they could not be compared. Nothing was stored.', 'insightweb' );
 			if ( ! $body['obs'] ) {
 				break;
@@ -198,10 +201,47 @@ function insightweb_si_brightdata_interest_run( bool $dry = false ): array {
 		}
 	}
 	$body['obs'] = array_values( $body['obs'] );
+	if ( $single && ! $body['obs'] && ! $dry ) {
+		// Every answer was billed and none could be stored: asking again tomorrow would be billed the same way. Wait until
+		// the source is next due (a passing key Test clears the pause).
+		$every = (int) ( insightweb_si_rising_sources()['trends_interest']['every'] ?? 31 * DAY_IN_SECONDS );
+		$until = insightweb_si_brightdata_pause( 'trends_interest', time() + $every );
+		/* translators: %s: date. */
+		$errs[0] .= ' ' . sprintf( __( 'Bright Data is not asked for Trends interest again until %s.', 'insightweb' ), wp_date( 'j M Y', $until ) );
+	}
 	if ( $errs ) {
 		$body['error'] = $errs[0];
 	}
 	return insightweb_si_rising_receive( $body );
+}
+
+/**
+ * Pause Bright Data for one source until a time, or read the pause.
+ *
+ * @param string   $source Rising source (trends_interest).
+ * @param int|null $until  Time to pause until; 0 clears; null reads.
+ * @return int The time before which the source is not asked (0: not paused).
+ */
+function insightweb_si_brightdata_pause( string $source, ?int $until = null ): int {
+	$all = (array) get_option( INSIGHTWEB_SI_BRIGHTDATA_PAUSE, array() );
+	if ( null !== $until ) {
+		if ( $until > 0 ) {
+			$all[ $source ] = $until;
+		} else {
+			unset( $all[ $source ] );
+		}
+		update_option( INSIGHTWEB_SI_BRIGHTDATA_PAUSE, $all, false );
+	}
+	return (int) ( $all[ $source ] ?? 0 );
+}
+
+/**
+ * Whether Bright Data is paused for a source now.
+ *
+ * @param string $source Rising source.
+ */
+function insightweb_si_brightdata_paused( string $source ): bool {
+	return insightweb_si_brightdata_pause( $source ) > time();
 }
 
 /**
@@ -328,5 +368,9 @@ function insightweb_key_test_brightdata( string $value ) {
 	if ( is_wp_error( $data ) ) {
 		return new WP_Error( 'insightweb_key_test', $data->get_error_message() );
 	}
-	return isset( $data['widgets'] ) ? true : new WP_Error( 'insightweb_key_test', __( 'Bright Data answered, but not with Google Trends data. Check the zone name.', 'insightweb' ) );
+	if ( ! isset( $data['widgets'] ) ) {
+		return new WP_Error( 'insightweb_key_test', __( 'Bright Data answered, but not with Google Trends data. Check the zone name.', 'insightweb' ) );
+	}
+	insightweb_si_brightdata_pause( 'trends_interest', 0 ); // A passing Test lets the next due run ask again.
+	return true;
 }
