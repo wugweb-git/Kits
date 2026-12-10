@@ -49,8 +49,19 @@ Times are stored in UTC.
 ## Attempts and the accepted attempt
 
 - Every evaluation of a run is an attempt. Attempts are never overwritten.
-- Only a complete attempt can be accepted. Failed attempts are stored with their observations, but never accepted.
-- One attempt per run id is accepted: the latest complete one. Current figures and the ranking read only that attempt.
+- An attempt is `complete` when every source the rules need is working and fresh (or not installed or switched off),
+  `partial` when Search Console is working and fresh but another needed source is not, and `failed` otherwise (a site
+  with no Search Console is always failed). `insightweb_rec_attempt_status()`.
+- Complete and partial attempts can be accepted. Failed attempts are stored with their observations, but never accepted.
+- One attempt per run id is accepted: the latest complete or partial one. Current figures and the ranking read only that attempt.
+- Each rule is judged on its own sources (`insightweb_rec_rule_eval()`): a rule is evaluated when each of its sources is
+  not installed, switched off, or working and fresh. A rule with a stopped source runs with no items.
+- The daily run keeps at most 100 items per rule (filter `insightweb_rec_per_rule`), each rule's own best first, and
+  does not cut the merged list; how many each rule lost is its cut count (`insightweb_rec_last_cut()`, filter
+  `insightweb_rec_cut_counts`). The screens ask for no quota and show the first items, as before.
+- Per attempt, the option `insightweb_rec_attempt_rules` (not autoloaded, the latest 60 attempts, the oldest pruned)
+  keeps which rules were judged, the cut counts, the state of each source that stopped a rule, and the quota. The
+  Recommendations tab reads it under "Last run" (rules not judged today, and "100 shown of 300").
 - Accepting an attempt sets the issues' current figures and clears their "not evaluated" flag.
 - A rerun of the same window adds an attempt; it never adds a second issue and never loses a figure.
 
@@ -63,7 +74,7 @@ Times are stored in UTC.
 | rejected | the owner says it is not a real issue; has a reason |
 | done | the fix is made; a round starts with the figures then |
 | checked | the 14-day result is recorded |
-| no longer applies | a complete attempt no longer finds it |
+| no longer applies | an accepted attempt that judged its rule no longer finds it |
 
 Allowed moves:
 
@@ -71,7 +82,7 @@ Allowed moves:
 - deferred to open (date, another decision, or material change), rejected
 - rejected to open (put back, or material change)
 - done to checked (the check), open (put back)
-- checked to open (worse at the check; or it fires again in a later complete attempt)
+- checked to open (worse at the check; or it fires again in a later accepted attempt)
 - no longer applies to open (it fires again)
 
 Any other move is refused. Put back keeps the entry and adds a history line.
@@ -108,11 +119,13 @@ A recurring problem is never hidden for good: it returns on a material change.
 
 ## Expiry and checking again
 
-- A complete attempt that does not find an open issue moves it to "no longer applies" (history kept).
-- A failed attempt never does: the open and deferred issues it did not find are flagged "not evaluated", and the flag
-  clears on the next complete attempt.
+- An accepted attempt that does not find an open issue moves it to "no longer applies" (history kept) only when the
+  attempt judged the issue's rule (`rule_id`, else `type`) and the quota cut none of that rule's items. Otherwise the
+  issue stays and is flagged "not evaluated" (`insightweb_rec_rule_expiry()`).
+- A failed attempt never expires: the open and deferred issues it did not find are flagged "not evaluated". The flag
+  clears on the next accepted attempt that judges the issue's rule with nothing cut.
 - An issue whose last accepted run is more than 28 days old is shown as stale until the next run.
-- Checked issues and no-longer-applies issues fire again (open) when a later complete attempt finds them.
+- Checked issues and no-longer-applies issues fire again (open) when a later accepted attempt finds them.
 
 ## Dependencies
 

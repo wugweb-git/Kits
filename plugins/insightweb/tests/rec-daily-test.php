@@ -88,12 +88,65 @@ $all_ok = array( 'search_console' => 'ok', 'redirects' => 'ok', 'volume' => 'ok'
 $fresh_all = array( 'search_console' => true, 'redirects' => true, 'volume' => true, 'rising' => true );
 $need      = array( 'search_console', 'redirects', 'volume', 'rising' );
 rd_chk( 'complete' === insightweb_rec_attempt_status( $all_ok, $fresh_all, $need ), 'every needed source ok and fresh: the attempt is complete' );
-rd_chk( 'failed' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'volume' => 'not_yet' ) ), $fresh_all, $need ), 'a needed source with no data yet: the attempt is failed' );
-rd_chk( 'failed' === insightweb_rec_attempt_status( $all_ok, array_merge( $fresh_all, array( 'search_console' => false ) ), $need ), 'a needed source that is late (not fresh): the attempt is failed' );
-rd_chk( 'failed' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'redirects' => 'failed' ) ), $fresh_all, $need ), 'a needed source that failed: the attempt is failed' );
+rd_chk( 'partial' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'volume' => 'not_yet' ) ), $fresh_all, $need ), 'a needed source with no data yet, Search Console ok: the attempt is partial' );
+rd_chk( 'failed' === insightweb_rec_attempt_status( $all_ok, array_merge( $fresh_all, array( 'search_console' => false ) ), $need ), 'Search Console late (not fresh): the attempt is failed' );
+rd_chk( 'partial' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'redirects' => 'failed' ) ), $fresh_all, $need ), 'an optional source that failed, Search Console ok: the attempt is partial' );
+rd_chk( 'failed' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'search_console' => 'failed' ) ), $fresh_all, $need ), 'Search Console failed: the attempt is failed' );
+rd_chk( 'failed' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'search_console' => 'not_installed' ) ), $fresh_all, $need ), 'a site with no Search Console: the attempt is failed, never partial' );
 rd_chk( 'complete' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'volume' => 'not_installed' ) ), array_merge( $fresh_all, array( 'volume' => false ) ), $need ), 'a source that is not installed is not needed: the attempt can be complete' );
 rd_chk( 'complete' === insightweb_rec_attempt_status( array_merge( $all_ok, array( 'rising' => 'switched_off' ) ), $fresh_all, $need ), 'a source that is switched off is not needed: the attempt can be complete' );
 rd_chk( 'failed' === insightweb_rec_attempt_status( array(), array(), $need ), 'no states at all: the attempt is failed, never complete by default' );
+
+// Each rule is judged on its own sources (B1): evaluated when every source it names is not installed, switched off, or
+// ok and fresh.
+$reg   = insightweb_rec_registry();
+$st    = array( 'search_console' => 'ok', 'bing_crawl' => 'failed', 'clarity' => 'switched_off', 'url_inspection' => 'ok', 'redirects' => 'not_yet' );
+$fr    = array( 'search_console' => true, 'bing_crawl' => true, 'clarity' => false, 'url_inspection' => false );
+$eval  = insightweb_rec_rule_eval( $st, $fr, $reg );
+rd_chk( true === ( $eval['striking'] ?? null ), 'rule eval: striking (Search Console ok and fresh) is evaluated' );
+rd_chk( false === ( $eval['bing-crawl'] ?? null ), 'rule eval: bing-crawl (its source failed) is not evaluated' );
+rd_chk( true === ( $eval['clarity-flag'] ?? null ), 'rule eval: clarity-flag (its source switched off) is evaluated, with no items' );
+rd_chk( false === ( $eval['not-indexed'] ?? null ), 'rule eval: not-indexed (its source late) is not evaluated' );
+rd_chk( false === ( $eval['duplicate'] ?? null ), 'rule eval: duplicate (one of its two sources has no data yet) is not evaluated' );
+rd_chk( false === ( $eval['gap'] ?? null ), 'rule eval: a rule whose source has no state at all is not evaluated' );
+rd_chk( array_keys( $reg ) === array_keys( $eval ), 'rule eval: one entry per rule in the registry, in its order' );
+rd_chk( 'partial' === insightweb_rec_attempt_status( $st, $fr, insightweb_rec_needed_sources() ), 'the same states: Search Console ok, bing crawl failed, the attempt is partial' );
+
+// The per-rule map is kept per attempt in one option, the latest 60 attempts, the oldest pruned (pure part).
+$log = array();
+for ( $i = 1; $i <= 61; $i++ ) {
+	$log = insightweb_rec_attempt_rules_add( $log, 'v1:2026-12-06@' . ( 1000 + $i ), array( 'striking' => true ), array( 'not-indexed' => $i ) );
+}
+rd_chk( 60 === count( $log ), 'attempt rules: 61 writes keep 60 attempts' );
+rd_chk( ! isset( $log['v1:2026-12-06@1001'] ) && isset( $log['v1:2026-12-06@1061'] ), 'attempt rules: the first attempt is pruned, the latest kept' );
+rd_chk( array( 'striking' => true ) === $log['v1:2026-12-06@1061']['rules'] && array( 'not-indexed' => 61 ) === $log['v1:2026-12-06@1061']['cut'], 'attempt rules: each entry keeps the rule map and the cut counts' );
+$again = insightweb_rec_attempt_rules_add( $log, 'v1:2026-12-06@1030', array( 'striking' => false ), array() );
+rd_chk( 60 === count( $again ) && false === $again['v1:2026-12-06@1030']['rules']['striking'] && 'v1:2026-12-06@1030' === array_key_last( $again ), 'attempt rules: writing an attempt again replaces it and makes it the latest' );
+
+// Why each source stopped a rule today, kept for the screen: late for ok but not fresh, else the state.
+$why_want = array( 'bing_crawl' => 'failed', 'url_inspection' => 'late', 'redirects' => 'not_yet' );
+$why_got  = array_intersect_key( insightweb_rec_source_why( insightweb_rec_needed_sources(), $st, $fr ), array_flip( array( 'bing_crawl', 'url_inspection', 'redirects', 'search_console', 'clarity' ) ) );
+ksort( $why_want );
+ksort( $why_got );
+rd_chk( $why_want === $why_got, 'source why: failed, late and no data yet are named; working and stopped sources are not' );
+$ex = insightweb_rec_attempt_rules_add( array(), 'a@1', array( 'bing-crawl' => false ), array(), 60, array( 'why' => array( 'bing_crawl' => 'failed' ), 'per_rule' => 100, 'other' => 1 ) );
+rd_chk( array( 'bing_crawl' => 'failed' ) === $ex['a@1']['why'] && 100 === $ex['a@1']['per_rule'] && ! isset( $ex['a@1']['other'] ), 'attempt rules: why and the quota are kept with the map, nothing else' );
+
+// Accepted attempts: complete and partial are both accepted; the latest per run wins; failed never.
+$acc = insightweb_rec_accepted_attempts(
+	array(
+		array( 'attempt_id' => 'r1@1', 'run_id' => 'r1', 'status' => 'complete', 'ran_at' => 1 ),
+		array( 'attempt_id' => 'r1@2', 'run_id' => 'r1', 'status' => 'partial', 'ran_at' => 2 ),
+		array( 'attempt_id' => 'r2@1', 'run_id' => 'r2', 'status' => 'failed', 'ran_at' => 1 ),
+	)
+);
+rd_chk( array( 'r1' => 'r1@2' ) === $acc, 'a partial attempt can be the accepted one; a failed one never' );
+
+// Expiry for one issue, per rule: gone only when the run judged its rule and the quota cut none of the rule's items.
+rd_chk( 'no-longer-applies' === insightweb_rec_rule_expiry( false, true, 0 ), 'expiry: absent, rule judged, nothing cut: no longer applies' );
+rd_chk( 'not-evaluated' === insightweb_rec_rule_expiry( false, false, 0 ), 'expiry: absent, rule not judged today: flagged, kept' );
+rd_chk( 'not-evaluated' === insightweb_rec_rule_expiry( false, true, 200 ), 'expiry: absent, rule judged but the quota cut 200 of its items: flagged, kept' );
+rd_chk( 'keep' === insightweb_rec_rule_expiry( true, false, 5 ), 'expiry: present: kept' );
 
 // The run's id and its window: the rule set version and the end date of the 28-day window (yesterday).
 rd_chk( 'v1:2026-12-06' === insightweb_rec_run_id( 1, '2026-12-06' ), 'the run id is the rule set version and the window end date' );

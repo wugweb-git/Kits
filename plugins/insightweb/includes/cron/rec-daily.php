@@ -4,10 +4,13 @@
  * and runs the 14-day check. It runs on the daily schedule after the calculation (priority 25), and by hand with WP-CLI
  * (wp insightweb rec-run). Screens never run it: they read the store.
  *
- * An attempt is complete only when every source the rules need is ok and fresh (insightweb_rec_attempt_status()); a
- * failed attempt is kept but not accepted, and it flags, never expires, the issues it did not find.
+ * An attempt is complete when every source the rules need is ok and fresh, partial when Search Console is but some
+ * other source is not, and failed otherwise (insightweb_rec_attempt_status()). Complete and partial attempts are
+ * accepted and judged per rule (insightweb_rec_rule_eval()): an issue whose rule could not be judged, or whose rule lost
+ * items to the per-rule quota (filter insightweb_rec_per_rule, default 100), is flagged, never expired. A failed attempt
+ * is kept but not accepted, and it flags, never expires, the issues it did not find.
  *
- * Safe to run twice: once a run has an accepted complete attempt, a second run stores nothing more. The review and the
+ * Safe to run twice: once a run has an accepted attempt, a second run stores nothing more. The review and the
  * check act only on issues that are due, so a second pass finds nothing to change. The owner's decision, hold and review
  * date are never written by a run (see insightweb_rec_set_state() and insightweb_rec_accept()).
  *
@@ -46,11 +49,22 @@ function insightweb_rec_daily( bool $by_hand = false ): array {
 		} else {
 			$feeds          = insightweb_rec_feeds();
 			$raw            = (array) apply_filters( 'insightweb_rec_source_states', (array) ( $feeds['source_states'] ?? array() ) );
-			$status         = insightweb_rec_attempt_status( insightweb_rec_norm_states( $raw ), insightweb_rec_daily_fresh_map( $raw ), insightweb_rec_needed_sources() );
-			$items          = insightweb_recommendations( 200 );
+			$states         = insightweb_rec_norm_states( $raw );
+			$fresh          = insightweb_rec_daily_fresh_map( $raw );
+			$status         = insightweb_rec_attempt_status( $states, $fresh, insightweb_rec_needed_sources() );
+			$rule_eval      = insightweb_rec_rule_eval( $states, $fresh, insightweb_rec_registry() );
+			// A quota per rule, so every rule gets a place in the stored list and none is cut by another's count.
+			$per_rule       = max( 1, (int) apply_filters( 'insightweb_rec_per_rule', 100 ) );
+			$items          = insightweb_recommendations( 0, $per_rule );
+			$cut            = (array) apply_filters( 'insightweb_rec_cut_counts', insightweb_rec_last_cut() );
+			$extra          = array(
+				'why'      => insightweb_rec_source_why( insightweb_rec_needed_sources(), $states, $fresh ),
+				'per_rule' => $per_rule,
+			);
 			$out['status']  = $status;
 			$out['items']  = count( $items );
-			$out['attempt'] = insightweb_rec_store_attempt( $run, $items, $status, $rv, $now );
+			$out['cut']     = $cut;
+			$out['attempt'] = insightweb_rec_store_attempt( $run, $items, $status, $rv, $now, $rule_eval, $cut, $extra );
 		}
 		$out['reopened'] = insightweb_rec_run_reviews( $now );
 		$out['checked']  = insightweb_rec_run_checks( $now, insightweb_rec_check_days() );

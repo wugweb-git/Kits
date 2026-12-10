@@ -350,6 +350,22 @@ rv_chk( false !== strpos( $box, "value=\"insightweb_explain\"" ) && false !== st
 rv_chk( 0 === preg_match( '/[\x{2013}\x{2014}]/u', $tab . $box . $vw ) && 0 === preg_match( '/\b(optimiz|analyz|color\b|behavior)/i', $tab . $box . $vw ) && false === stripos( $tab . $box . $vw, 'caused' ), 'wording: no em or en dash, British spelling, and nothing says a change "caused" a result' );
 rv_chk( false !== strpos( $tab, 'wp insightweb rec-run' ) && false !== strpos( $tab, "__( 'Preview', 'insightweb' )" ) && false !== strpos( $box, 'This is a preview' ), 'no run stored: both screens say so, name the command, and label the on-the-fly list as a preview' );
 
+// B1: what a partial or cut run says on the tab. Rules not judged today name the source that stopped them and why; each
+// rule the quota cut says how many are shown of how many found.
+$rr_entry = array(
+	'rules'    => array( 'striking' => true, 'bing-crawl' => false, 'not-indexed' => true, 'duplicate' => false ),
+	'cut'      => array( 'not-indexed' => 200 ),
+	'why'      => array( 'bing_crawl' => 'failed', 'redirects' => 'late' ),
+	'per_rule' => 100,
+);
+$rr = insightweb_rec_view_run_rules( $rr_entry, insightweb_rec_registry(), insightweb_rec_type_labels() );
+rv_chk( 2 === count( $rr['not_judged'] ), 'run rules: two rules not judged today' );
+rv_chk( false !== strpos( $rr['not_judged'][0], 'Bing crawl problems' ) && false !== strpos( $rr['not_judged'][0], 'not judged today' ) && false !== strpos( $rr['not_judged'][0], 'Bing crawl report' ) && false !== strpos( $rr['not_judged'][0], 'last run failed' ), 'run rules: a rule not judged names itself, its source and the state' );
+rv_chk( false !== strpos( $rr['not_judged'][1], 'Redirects' ) && false !== strpos( $rr['not_judged'][1], 'late' ) && false === strpos( $rr['not_judged'][1], 'Search Console' ), 'run rules: only the sources that stopped the rule are named' );
+rv_chk( array( 'Pages not indexed: 100 shown of 300.' ) === $rr['cut'], 'run rules: a cut rule says 100 shown of 300' );
+$rr_none = insightweb_rec_view_run_rules( array(), insightweb_rec_registry(), insightweb_rec_type_labels() );
+rv_chk( array() === $rr_none['not_judged'] && array() === $rr_none['cut'], 'run rules: an attempt with nothing kept says nothing' );
+
 echo $rv_fail ? "$rv_fail failed\n" : "all ok\n";
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;

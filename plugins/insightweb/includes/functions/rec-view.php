@@ -128,6 +128,59 @@ function insightweb_rec_view_source_label( string $src ): string {
 	return $labels[ $src ] ?? ucfirst( str_replace( '_', ' ', $src ) );
 }
 
+/** Why a source stopped a rule today, in words (failed, late, not connected, no data yet). */
+function insightweb_rec_view_source_why( string $state ): string {
+	$words = array(
+		'failed'        => __( 'last run failed', 'insightweb' ),
+		'late'          => __( 'data is late', 'insightweb' ),
+		'not_connected' => __( 'not connected', 'insightweb' ),
+		'not_yet'       => __( 'no data yet', 'insightweb' ),
+	);
+	return $words[ $state ] ?? $words['not_yet'];
+}
+
+/**
+ * What the last accepted run could not judge, and what the per-rule quota left out (pure).
+ *
+ * @param array $entry    The attempt's kept entry (insightweb_rec_attempt_rules()): rules, cut, why, per_rule.
+ * @param array $registry The rule registry.
+ * @param array $labels   Rule id => name, as the tab prints it.
+ * @return array{not_judged: string[], cut: string[]} One line per rule.
+ */
+function insightweb_rec_view_run_rules( array $entry, array $registry, array $labels ): array {
+	$out = array(
+		'not_judged' => array(),
+		'cut'        => array(),
+	);
+	$why = (array) ( $entry['why'] ?? array() );
+	foreach ( (array) ( $entry['rules'] ?? array() ) as $rule => $judged ) {
+		if ( $judged ) {
+			continue;
+		}
+		$parts = array();
+		foreach ( (array) ( $registry[ $rule ]['sources'] ?? array() ) as $src ) {
+			if ( isset( $why[ $src ] ) ) {
+				$parts[] = insightweb_rec_view_source_label( (string) $src ) . ', ' . insightweb_rec_view_source_why( (string) $why[ $src ] );
+			}
+		}
+		$name = (string) ( $labels[ $rule ] ?? $rule );
+		$out['not_judged'][] = $parts
+			/* translators: 1: a kind of recommendation, 2: its sources and why each stopped it. */
+			? sprintf( __( '%1$s: not judged today (%2$s). Its open items stay as they were.', 'insightweb' ), $name, implode( '; ', $parts ) )
+			/* translators: %s: a kind of recommendation. */
+			: sprintf( __( '%s: not judged today. Its open items stay as they were.', 'insightweb' ), $name );
+	}
+	$per = (int) ( $entry['per_rule'] ?? 0 );
+	foreach ( (array) ( $entry['cut'] ?? array() ) as $rule => $n ) {
+		if ( (int) $n <= 0 || $per <= 0 ) {
+			continue;
+		}
+		/* translators: 1: a kind of recommendation, 2: items kept, 3: items found. */
+		$out['cut'][] = sprintf( __( '%1$s: %2$s shown of %3$s.', 'insightweb' ), (string) ( $labels[ $rule ] ?? $rule ), number_format_i18n( $per ), number_format_i18n( $per + (int) $n ) );
+	}
+	return $out;
+}
+
 /**
  * The sources of an item, each with its freshness flag. A source with no flag counts as fresh (the engine's rule).
  *

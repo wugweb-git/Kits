@@ -1142,7 +1142,59 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 	foreach ( $out as $i => $it ) {
 		$out[ $i ]['rule_set'] = $rule_set;
 	}
+	// The daily run asks for a quota per rule: every rule gets a place in the stored list, and the list is not cut by the
+	// limit, so no rule's items are lost to another's. Screens ask for no quota and get the first $limit, as before.
+	$per_rule = (int) ( $opt['per_rule'] ?? 0 );
+	if ( $per_rule > 0 ) {
+		$q = insightweb_rec_quota( $out, $per_rule );
+		insightweb_rec_last_cut( $q['cut'] );
+		return $q['items'];
+	}
+	insightweb_rec_last_cut( array() );
 	return array_slice( $out, 0, max( 1, $limit ) );
+}
+
+/**
+ * Keep at most $per_rule items of each rule, in the order given (each rule's own best first), and count what each rule
+ * lost (pure). The rule is the item's rule_id, else its type. Every kept item carries cut = false.
+ *
+ * @param array[] $items    Ordered engine items.
+ * @param int     $per_rule Items kept per rule.
+ * @return array{items: array[], cut: array<string,int>} The kept items and, per rule that lost any, how many.
+ */
+function insightweb_rec_quota( array $items, int $per_rule ): array {
+	$kept = array();
+	$seen = array();
+	$cut  = array();
+	foreach ( $items as $it ) {
+		$rule = (string) ( ( $it['rule_id'] ?? '' ) !== '' ? $it['rule_id'] : ( $it['type'] ?? '' ) );
+		$seen[ $rule ] = ( $seen[ $rule ] ?? 0 ) + 1;
+		if ( $seen[ $rule ] > $per_rule ) {
+			$cut[ $rule ] = ( $cut[ $rule ] ?? 0 ) + 1;
+			continue;
+		}
+		$it['cut'] = false;
+		$kept[]    = $it;
+	}
+	return array(
+		'items' => $kept,
+		'cut'   => $cut,
+	);
+}
+
+/**
+ * The cut counts of the last list built with a quota (rule id => items left out), kept for the daily run that stores
+ * that list. Pass an array to set them; a list built with no quota sets none.
+ *
+ * @param array|null $set Cut counts to keep, or null to read.
+ * @return array<string,int>
+ */
+function insightweb_rec_last_cut( ?array $set = null ): array {
+	static $last = array();
+	if ( null !== $set ) {
+		$last = $set;
+	}
+	return $last;
 }
 
 /**
@@ -1212,16 +1264,23 @@ function insightweb_rec_one_page( array $items ): array {
 /**
  * The list for this site, from the stored rows. Empty until Search Console rows are stored.
  *
- * @param int $limit How many at most.
+ * With $per_rule above 0 (the daily run) each rule keeps at most that many items, the list is not cut by $limit, and
+ * every striking-distance term is read (a term the read left out would look gone). The cut counts are then given by
+ * insightweb_rec_last_cut(). With $per_rule 0 (the screens) the first $limit items come back, as before.
+ *
+ * @param int $limit    How many at most, when there is no quota.
+ * @param int $per_rule Items kept per rule; 0 for no quota.
  * @return array<int,array<string,mixed>>
  */
-function insightweb_recommendations( int $limit = 10 ): array {
+function insightweb_recommendations( int $limit = 10, int $per_rule = 0 ): array {
 	global $wpdb;
+	insightweb_rec_last_cut( array() );
 	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
 		return array();
 	}
 	list( $from, $to ) = function_exists( 'insightweb_si_quick_range' ) ? insightweb_si_quick_range() : array( 8, 20 );
-	$rows              = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC LIMIT 200', insightweb_si_table( 'keywords' ), $from, $to ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$sql               = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC' . ( $per_rule > 0 ? '' : ' LIMIT 200' );
+	$rows              = (array) $wpdb->get_results( $wpdb->prepare( $sql, insightweb_si_table( 'keywords' ), $from, $to ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed strings only.
 	$kw   = array();
 	foreach ( $rows as $r ) {
 		$kw[] = array(
@@ -1241,6 +1300,7 @@ function insightweb_recommendations( int $limit = 10 ): array {
 	$opt    = array_intersect_key( $feeds, array_flip( insightweb_rec_feed_keys() ) );
 	$opt   += array(
 		'limit'            => $limit,
+		'per_rule'         => max( 0, $per_rule ),
 		'from'             => $from,
 		'to'               => $to,
 		'term_curve'       => $curve,

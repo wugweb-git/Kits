@@ -186,7 +186,7 @@ function insightweb_rec_item_id( array $item ): string {
 function insightweb_rec_accepted_attempts( array $attempts ): array {
 	$best = array();
 	foreach ( $attempts as $a ) {
-		if ( 'complete' !== ( $a['status'] ?? '' ) ) {
+		if ( ! in_array( (string) ( $a['status'] ?? '' ), array( 'complete', 'partial' ), true ) ) {
 			continue;
 		}
 		$run = (string) ( $a['run_id'] ?? '' );
@@ -212,6 +212,23 @@ function insightweb_rec_expiry( bool $present, string $attempt_status ): string 
 		return 'keep';
 	}
 	return 'complete' === $attempt_status ? 'no-longer-applies' : 'not-evaluated';
+}
+
+/**
+ * The expiry of an open issue, judged per rule (pure). The issue is gone only when the run judged its rule (every source
+ * of the rule working and fresh, or stopped) and the per-rule quota left none of that rule's items out; an issue the
+ * quota cut, or whose rule could not be judged today, stays and is flagged.
+ *
+ * @param bool $present   Whether the attempt found the issue.
+ * @param bool $evaluated Whether the attempt judged the issue's rule (insightweb_rec_rule_eval()).
+ * @param int  $cut       How many of the rule's items the quota left out of the attempt.
+ * @return string keep, no-longer-applies or not-evaluated.
+ */
+function insightweb_rec_rule_expiry( bool $present, bool $evaluated, int $cut ): string {
+	if ( $present ) {
+		return 'keep';
+	}
+	return $evaluated && $cut <= 0 ? 'no-longer-applies' : 'not-evaluated';
 }
 
 /** Whether an issue's last run is older than the 28-day window, so it is shown as stale. Never run means stale. */
@@ -791,26 +808,129 @@ function insightweb_rec_daily_fresh_map( array $raw ): array {
 }
 
 /**
- * Whether an attempt can be complete: every source the rules need is ok and fresh. A source whose rule is stopped (not
- * installed, switched off) is not needed. Anything else (not connected, failed, no data yet, late) makes the attempt
- * failed (pure).
+ * Whether one source lets a rule be judged today: stopped (not installed, switched off), or ok and fresh (pure).
+ *
+ * @param string $src    Engine source.
+ * @param array  $states Engine source => engine state.
+ * @param array  $fresh  Engine source => bool.
+ */
+function insightweb_rec_source_judged( string $src, array $states, array $fresh ): bool {
+	$state = (string) ( $states[ $src ] ?? 'not_yet' );
+	if ( in_array( $state, array( 'not_installed', 'switched_off' ), true ) ) {
+		return true;
+	}
+	return 'ok' === $state && ! empty( $fresh[ $src ] );
+}
+
+/**
+ * Which rules a run can judge (pure): a rule is evaluated when each source it names is not installed, switched off, or
+ * ok and fresh. A rule with a stopped source runs with no items, so its old open issues expire once; a rule with a
+ * failed, late or missing source is not judged, so its open issues stay and are flagged "not evaluated".
+ *
+ * @param array $states   Engine source => engine state (insightweb_rec_norm_states()).
+ * @param array $fresh    Engine source => bool (insightweb_rec_daily_fresh_map()).
+ * @param array $registry The rule registry (insightweb_rec_registry()).
+ * @return array<string,bool> Rule id => evaluated, in the registry's order.
+ */
+function insightweb_rec_rule_eval( array $states, array $fresh, array $registry ): array {
+	$out = array();
+	foreach ( $registry as $rule => $def ) {
+		$ok = true;
+		foreach ( (array) ( $def['sources'] ?? array() ) as $src ) {
+			if ( ! insightweb_rec_source_judged( (string) $src, $states, $fresh ) ) {
+				$ok = false;
+				break;
+			}
+		}
+		$out[ (string) $rule ] = $ok;
+	}
+	return $out;
+}
+
+/**
+ * The status of an attempt (pure): complete when every source the rules need is ok and fresh (or stopped); partial when
+ * some are not, so the rules that read only working sources can still be judged; failed whenever Search Console is not
+ * ok and fresh (a site with no Search Console, too).
  *
  * @param array    $states Engine source => engine state (insightweb_rec_norm_states()).
  * @param array    $fresh  Engine source => bool (insightweb_rec_daily_fresh_map()).
  * @param string[] $needed Sources the rules need (insightweb_rec_needed_sources()).
- * @return string complete or failed.
+ * @return string complete, partial or failed.
  */
 function insightweb_rec_attempt_status( array $states, array $fresh, array $needed ): string {
+	$all = true;
 	foreach ( $needed as $src ) {
-		$state = (string) ( $states[ $src ] ?? 'not_yet' );
-		if ( in_array( $state, array( 'not_installed', 'switched_off' ), true ) ) {
-			continue;
-		}
-		if ( 'ok' !== $state || empty( $fresh[ $src ] ) ) {
-			return 'failed';
+		if ( ! insightweb_rec_source_judged( (string) $src, $states, $fresh ) ) {
+			$all = false;
+			break;
 		}
 	}
-	return 'complete';
+	// Search Console carries every ranked rule: without it working and fresh no attempt is accepted.
+	if ( 'ok' !== (string) ( $states['search_console'] ?? 'not_yet' ) || empty( $fresh['search_console'] ) ) {
+		return 'failed';
+	}
+	return $all ? 'complete' : 'partial';
+}
+
+/** The option that keeps, per attempt, which rules the run judged and how many items the quota cut per rule. */
+const INSIGHTWEB_REC_ATTEMPT_RULES_OPTION = 'insightweb_rec_attempt_rules';
+
+/** How many attempts the per-rule option keeps; the oldest go first. */
+const INSIGHTWEB_REC_ATTEMPT_RULES_KEEP = 60;
+
+/**
+ * Add one attempt's per-rule map to the kept list (pure). Writing an attempt that is already there replaces it and makes
+ * it the latest; the list keeps the latest $keep attempts, the oldest pruned.
+ *
+ * @param array  $log   Attempt id => array( rules => rule id => bool, cut => rule id => int ).
+ * @param string $aid   Attempt id.
+ * @param array  $rules Rule id => evaluated.
+ * @param array  $cut   Rule id => items the quota left out.
+ * @param int    $keep  How many attempts to keep.
+ * @param array  $extra What the screen says about the run: why (engine source => state that stopped a rule) and
+ *                      per_rule (the quota).
+ * @return array The list, oldest first.
+ */
+function insightweb_rec_attempt_rules_add( array $log, string $aid, array $rules, array $cut, int $keep = INSIGHTWEB_REC_ATTEMPT_RULES_KEEP, array $extra = array() ): array {
+	unset( $log[ $aid ] );
+	$log[ $aid ] = array(
+		'rules' => array_map( 'boolval', $rules ),
+		'cut'   => array_map( 'intval', array_filter( $cut ) ),
+	) + array_intersect_key( $extra, array_flip( array( 'why', 'per_rule' ) ) );
+	return array_slice( $log, -max( 1, $keep ), null, true );
+}
+
+/** The kept per-rule map of one attempt; rules, cut and why are empty and per_rule 0 when it is not kept. */
+function insightweb_rec_attempt_rules( string $aid ): array {
+	$log = function_exists( 'get_option' ) ? get_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION, array() ) : array();
+	$e   = is_array( $log ) && isset( $log[ $aid ] ) && is_array( $log[ $aid ] ) ? $log[ $aid ] : array();
+	return array(
+		'rules'    => (array) ( $e['rules'] ?? array() ),
+		'cut'      => (array) ( $e['cut'] ?? array() ),
+		'why'      => (array) ( $e['why'] ?? array() ),
+		'per_rule' => (int) ( $e['per_rule'] ?? 0 ),
+	);
+}
+
+/**
+ * The sources that stop a rule today, each with the state that stops it (pure): late for ok but not fresh, else the
+ * state itself (failed, not connected, no data yet).
+ *
+ * @param string[] $needed Sources the rules need.
+ * @param array    $states Engine source => engine state.
+ * @param array    $fresh  Engine source => bool.
+ * @return array<string,string>
+ */
+function insightweb_rec_source_why( array $needed, array $states, array $fresh ): array {
+	$out = array();
+	foreach ( $needed as $src ) {
+		if ( insightweb_rec_source_judged( (string) $src, $states, $fresh ) ) {
+			continue;
+		}
+		$state             = (string) ( $states[ $src ] ?? 'not_yet' );
+		$out[ (string) $src ] = 'ok' === $state ? 'late' : $state;
+	}
+	return $out;
 }
 
 /** The track record: counts per result, overall and per type. */

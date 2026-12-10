@@ -490,6 +490,27 @@ re_chk( array_column( $mix_list, 'id' ) === array_column( insightweb_rec_attach_
 re_chk( array() === insightweb_rec_build( array(), array() ), 'empty data: an empty list' );
 re_chk( 1 === count( insightweb_rec_build( $rkw, $rpg, array( 'limit' => 1 ) ) ), 'limit: at least one item' );
 
+/* ---------- Per-rule quota (B1) ---------- */
+$q_ni = array();
+for ( $i = 1; $i <= 300; $i++ ) {
+	$q_ni[] = array( 'target' => '/not-indexed-' . $i . '/', 'impr' => 1000 - $i, 'reason' => 'Crawled, currently not indexed' );
+}
+$q_kw = array();
+for ( $i = 1; $i <= 50; $i++ ) {
+	$q_kw[] = array( 'label' => 'striking term ' . $i, 'impr' => 900 - $i, 'clicks' => 2, 'pos' => 12.0 );
+}
+$q_opt  = array( 'not_indexed' => $q_ni, 'term_curve' => array( 5 => 0.06 ) );
+$q_list = insightweb_rec_build( $q_kw, array(), $q_opt + array( 'per_rule' => 100 ) );
+$q_cut  = insightweb_rec_last_cut();
+re_chk( 100 === count( re_of( $q_list, 'not-indexed' ) ) && 50 === count( re_of( $q_list, 'striking' ) ), 'quota: 300 not-indexed and 50 striking with 100 per rule give 100 and 50' );
+re_chk( 150 === count( $q_list ), 'quota: the merged list is not cut by the limit' );
+re_chk( array( 'not-indexed' => 200 ) === $q_cut, 'quota: the cut counts name not-indexed with 200 left out, and no rule that lost nothing' );
+re_chk( '/not-indexed-1/' === ( re_of( $q_list, 'not-indexed' )[0]['target'] ?? '' ) && '/not-indexed-100/' === ( array_values( re_of( $q_list, 'not-indexed' ) )[99]['target'] ?? '' ), 'quota: each rule keeps its own best first, in the existing order' );
+re_chk( array() === array_filter( $q_list, fn( $it ) => false !== ( $it['cut'] ?? null ) ), 'quota: every returned item carries cut = false' );
+$q_plain = insightweb_rec_build( $q_kw, array(), $q_opt + array( 'limit' => 200 ) );
+re_chk( 200 === count( $q_plain ) && 100 < count( re_of( $q_plain, 'not-indexed' ) ) && array() === insightweb_rec_last_cut(), 'quota: with no per-rule quota the list is cut by the limit as before, and no cut counts are reported' );
+re_chk( array_column( $q_plain, 'id' ) === array_column( insightweb_rec_build( $q_kw, array(), $q_opt + array( 'limit' => 200, 'per_rule' => 0 ) ), 'id' ), 'quota: per rule 0 is the old behaviour' );
+
 // Run directly: print the summary and exit. Required from tests/run.php: add the failures to its count.
 echo $GLOBALS['re_fail'] ? $GLOBALS['re_fail'] . " failed\n" : "all ok\n";
 if ( basename( __FILE__ ) === basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) {

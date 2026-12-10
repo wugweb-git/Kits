@@ -24,7 +24,7 @@ require_once $dir . 'includes/functions/recommendation-log.php';
 require_once $dir . 'includes/core/migrate.php';
 
 $fail = 0;
-$ok   = function ( $name, $cond ) use ( &$fail ) {
+$ok   = function ( $cond, $name ) use ( &$fail ) { // called as $ok( condition, name )
 	echo ( $cond ? 'ok   ' : 'FAIL ' ) . $name . "\n";
 	if ( ! $cond ) {
 		++$fail;
@@ -113,6 +113,45 @@ $ok( 'hold' === insightweb_rec_issue( 'eeeeeeeeeeee' )['decision'], 'the owner d
 $ok( '' !== insightweb_rec_bundle_add( array( 'cccccccccccc', 'eeeeeeeeeeee' ) ), 'two issues can be bundled' );
 $ok( 'ok' === insightweb_rec_link_add( 'depends', 'eeeeeeeeeeee', 'cccccccccccc' ), 'a dependency is added' );
 $ok( 'loop' === insightweb_rec_link_add( 'depends', 'cccccccccccc', 'eeeeeeeeeeee' ), 'a loop is refused and flagged' );
+
+// B1: expiry and flags per rule. A partial attempt is accepted; an absent issue expires only when its rule was judged
+// and the quota cut none of the rule's items.
+$b1 = array(
+	array( 'id' => 'b1b1b1b1b101', 'type' => 'striking', 'rule_id' => 'striking', 'target' => 'b1 striking', 'title' => 'S', 'place' => 'ranked', 'impact' => 5.0 ),
+	array( 'id' => 'b1b1b1b1b102', 'type' => 'bing-crawl', 'rule_id' => 'bing-crawl', 'target' => '/b1-bing', 'title' => 'B', 'place' => 'fix_first', 'impact' => null ),
+	array( 'id' => 'b1b1b1b1b103', 'type' => 'not-indexed', 'rule_id' => 'not-indexed', 'target' => '/b1-ni', 'title' => 'N', 'place' => 'fix_first', 'impact' => null ),
+	array( 'id' => 'b1b1b1b1b104', 'type' => 'striking', 'rule_id' => 'striking', 'target' => 'b1 kept', 'title' => 'K', 'place' => 'ranked', 'impact' => 5.0 ),
+);
+insightweb_rec_store_attempt( 'v1:2026-12-21', $b1, 'complete', 1, time() - 8 );
+$b1_eval = array( 'striking' => true, 'bing-crawl' => false, 'not-indexed' => true );
+$b1_aid  = insightweb_rec_store_attempt( 'v1:2026-12-22', array( $b1[3] ), 'partial', 1, time() - 6, $b1_eval, array( 'not-indexed' => 200 ) );
+$b1_row  = $wpdb->get_row( $wpdb->prepare( 'SELECT status, accepted FROM %i WHERE attempt_id = %s', insightweb_si_table( 'rec_attempts' ), $b1_aid ), ARRAY_A );
+$ok( 'partial' === ( $b1_row['status'] ?? '' ) && 1 === (int) ( $b1_row['accepted'] ?? 0 ), 'B1 (d): a partial attempt is stored as partial and accepted' );
+$ok( insightweb_rec_has_accepted( 'v1:2026-12-22' ), 'B1: a run with an accepted partial attempt counts as accepted' );
+$ok( 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b101' )['state'], 'B1 (a): absent, rule judged, nothing cut: no longer applies' );
+$i2 = insightweb_rec_issue( 'b1b1b1b1b102' );
+$ok( 'open' === $i2['state'] && 1 === (int) $i2['not_evaluated'], 'B1 (b): absent, rule not judged today: stays open and is flagged' );
+$i3 = insightweb_rec_issue( 'b1b1b1b1b103' );
+$ok( 'open' === $i3['state'] && 1 === (int) $i3['not_evaluated'], 'B1 (c): absent, but the quota cut 200 of its rule: stays open and is flagged' );
+$ok( 0 === (int) insightweb_rec_issue( 'b1b1b1b1b104' )['not_evaluated'], 'B1: a present issue is not flagged' );
+$kept = insightweb_rec_attempt_rules( $b1_aid );
+$ok( $b1_eval === $kept['rules'] && array( 'not-indexed' => 200 ) === $kept['cut'], 'B1: the attempt keeps its rule map and cut counts in the option' );
+// The flag clears once a later run judges the rule with nothing cut (and it is still absent, so it expires).
+insightweb_rec_store_attempt( 'v1:2026-12-23', array( $b1[3] ), 'complete', 1, time() - 4, array( 'striking' => true, 'bing-crawl' => true, 'not-indexed' => true ), array() );
+$ok( 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b102' )['state'] && 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b103' )['state'], 'B1: once the rules are judged with nothing cut, the absent issues expire' );
+
+// B1: the per-rule option keeps 60 attempts, is not autoloaded, and the first attempt goes.
+delete_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION );
+$first = '';
+for ( $i = 0; $i < 61; $i++ ) {
+	$aid   = insightweb_rec_store_attempt( 'v1:2027-01-01', array(), 'failed', 1, time() + $i, array( 'striking' => false ), array() );
+	$first = '' === $first ? $aid : $first;
+}
+$log = get_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION );
+$ok( is_array( $log ) && 60 === count( $log ) && ! isset( $log[ $first ] ), 'B1: 61 attempts keep 60 in the option; the first is gone' );
+wp_cache_delete( 'alloptions', 'options' );
+$ok( ! array_key_exists( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION, wp_load_alloptions() ), 'B1: the per-rule option is not autoloaded' );
+delete_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION );
 
 // Cleanup of this test's records only.
 foreach ( array( 'rec_links', 'rec_history', 'rec_observations', 'rec_attempts', 'rec_issues' ) as $t ) {

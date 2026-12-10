@@ -187,23 +187,28 @@ function insightweb_rec_upsert_issue( array $item ): string {
 /**
  * Store one run's attempt: the attempt row, one observation per issue, the issues it names. A complete attempt is
  * accepted (it becomes the run's accepted attempt, and its figures become the issues' current figures); a failed one is
- * kept but not accepted, and its missing issues are flagged not evaluated. Issues a complete attempt does not find
- * with the state open become "no longer applies" (history kept).
+ * kept but not accepted, and its missing issues are flagged not evaluated. A partial attempt (Search Console working,
+ * some other source not) is accepted like a complete one, but judged per rule: an open issue it does not find becomes
+ * "no longer applies" only when its rule was judged and the quota cut none of the rule's items; otherwise it is flagged
+ * (history kept). The rule map and cut counts are kept per attempt in the option insightweb_rec_attempt_rules.
  *
  * @param string  $run_id       Run id (rule set version and window end).
  * @param array[] $items        Engine items.
- * @param string  $status       complete or failed.
+ * @param string  $status       complete, partial or failed.
  * @param int     $rule_version Rule set version.
  * @param int     $time         When it ran (unix); 0 for now.
+ * @param array   $rule_eval    Rule id => judged (insightweb_rec_rule_eval()); empty: every rule judged when complete.
+ * @param array   $cut          Rule id => items the per-rule quota left out (insightweb_rec_last_cut()).
+ * @param array   $extra        Kept for the screen with the map: why (source => state) and per_rule (the quota).
  * @return string The attempt id, or '' when the records are not available.
  */
-function insightweb_rec_store_attempt( string $run_id, array $items, string $status, int $rule_version, int $time = 0 ): string {
+function insightweb_rec_store_attempt( string $run_id, array $items, string $status, int $rule_version, int $time = 0, array $rule_eval = array(), array $cut = array(), array $extra = array() ): string {
 	global $wpdb;
 	if ( '' === $run_id || ! insightweb_rec_ensure() ) {
 		return '';
 	}
 	$time    = $time > 0 ? $time : time();
-	$status  = 'complete' === $status ? 'complete' : 'failed';
+	$status  = in_array( $status, array( 'complete', 'partial' ), true ) ? $status : 'failed';
 	$ta      = insightweb_rec_table( 'attempts' );
 	$seq     = 0;
 	do {
@@ -251,8 +256,12 @@ function insightweb_rec_store_attempt( string $run_id, array $items, string $sta
 			'items'        => count( $present ),
 		)
 	);
-	if ( 'complete' === $status ) {
-		insightweb_rec_accept( $aid, $run_id, $time, $present );
+	if ( array() !== $rule_eval || array() !== $cut ) {
+		$log = get_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION, array() );
+		update_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION, insightweb_rec_attempt_rules_add( is_array( $log ) ? $log : array(), $aid, $rule_eval, $cut, INSIGHTWEB_REC_ATTEMPT_RULES_KEEP, $extra ), false );
+	}
+	if ( 'failed' !== $status ) {
+		insightweb_rec_accept( $aid, $run_id, $time, $present, $rule_eval, $cut, 'complete' === $status );
 	} else {
 		// A failed run cannot say an issue is gone: the open and deferred ones it did not find are flagged, not expired.
 		$ti  = insightweb_rec_table( 'issues' );
@@ -267,16 +276,20 @@ function insightweb_rec_store_attempt( string $run_id, array $items, string $sta
 }
 
 /**
- * Accept a complete attempt: it is the run's accepted attempt; the issues it finds take its figures and stop being
- * flagged; the rest of the open issues expire; and the decided issues that changed materially, or that fire again
- * after their check, are reopened (each change in history).
+ * Accept a complete or partial attempt: it is the run's accepted attempt; the issues it finds take its figures and stop
+ * being flagged; the open issues it did not find expire when their rule was judged with nothing cut, and are flagged
+ * otherwise; and the decided issues that changed materially, or that fire again after their check, are reopened (each
+ * change in history).
  *
- * @param string $aid     Attempt id.
- * @param string $run_id  Run id.
- * @param int    $time    When the attempt ran.
- * @param array  $present Issue id => engine item, for the issues it found.
+ * @param string $aid        Attempt id.
+ * @param string $run_id     Run id.
+ * @param int    $time       When the attempt ran.
+ * @param array  $present    Issue id => engine item, for the issues it found.
+ * @param array  $rule_eval  Rule id => judged; a rule not named is judged only when $all_judged.
+ * @param array  $cut        Rule id => items the per-rule quota left out.
+ * @param bool   $all_judged Whether a rule the map does not name counts as judged (a complete attempt).
  */
-function insightweb_rec_accept( string $aid, string $run_id, int $time, array $present ): void {
+function insightweb_rec_accept( string $aid, string $run_id, int $time, array $present, array $rule_eval = array(), array $cut = array(), bool $all_judged = true ): void {
 	global $wpdb;
 	$ta  = insightweb_rec_table( 'attempts' );
 	$ti  = insightweb_rec_table( 'issues' );
@@ -349,15 +362,31 @@ function insightweb_rec_accept( string $aid, string $run_id, int $time, array $p
 			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'fires-again', 'at' => $time, 'keep_owner' => true ) );
 		}
 	}
-	// Expiry: the open issues a complete attempt did not find no longer apply (kept, with the change in history).
-	$open = (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE state = 'open'", $ti ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	foreach ( $open as $id ) {
-		if ( 'no-longer-applies' === insightweb_rec_expiry( isset( $present[ (string) $id ] ), 'complete' ) ) {
-			insightweb_rec_set_state( (string) $id, 'no-longer-applies', array( 'reason' => 'rule-no-longer-fires', 'at' => $time ) );
+	// Expiry, per rule: an open issue the attempt did not find no longer applies when its rule was judged and the quota
+	// cut none of the rule's items (kept, with the change in history); otherwise it stays and is flagged "not evaluated".
+	// The flag of an issue whose rule was judged with nothing cut no longer holds, so it is cleared.
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, state, type, rule_id, not_evaluated FROM %i WHERE state IN ('open', 'deferred') OR not_evaluated = 1", $ti ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( $rows as $r ) {
+		$id = (string) $r['id'];
+		if ( isset( $present[ $id ] ) ) {
+			continue; // updated above, flag cleared
+		}
+		$rule   = '' !== (string) $r['rule_id'] ? (string) $r['rule_id'] : (string) $r['type'];
+		$judged = array_key_exists( $rule, $rule_eval ) ? (bool) $rule_eval[ $rule ] : $all_judged;
+		$fate   = insightweb_rec_rule_expiry( false, $judged, (int) ( $cut[ $rule ] ?? 0 ) );
+		if ( 'not-evaluated' === $fate ) {
+			if ( in_array( (string) $r['state'], array( 'open', 'deferred' ), true ) && 1 !== (int) $r['not_evaluated'] ) {
+				$wpdb->update( $ti, array( 'not_evaluated' => 1 ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
+			continue;
+		}
+		if ( 1 === (int) $r['not_evaluated'] ) {
+			$wpdb->update( $ti, array( 'not_evaluated' => 0 ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		if ( 'open' === (string) $r['state'] ) {
+			insightweb_rec_set_state( $id, 'no-longer-applies', array( 'reason' => 'rule-no-longer-fires', 'at' => $time ) );
 		}
 	}
-	// A complete run evaluated every issue, so an earlier "not evaluated" flag no longer holds.
-	$wpdb->update( $ti, array( 'not_evaluated' => 0 ), array( 'not_evaluated' => 1 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /**
@@ -787,13 +816,13 @@ function insightweb_rec_prune( int $days ): int {
 	return (int) $wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE ran_at < %s', insightweb_rec_table( 'attempts' ), $cut ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
-/** Whether a run has a complete attempt accepted (the daily job stores one attempt per run, and no more once accepted). */
+/** Whether a run has a complete or partial attempt accepted (the daily job stores one attempt per run, and no more once accepted). */
 function insightweb_rec_has_accepted( string $run_id ): bool {
 	global $wpdb;
 	if ( ! insightweb_rec_ready() ) {
 		return false;
 	}
-	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE run_id = %s AND accepted = 1 AND status = 'complete'", insightweb_rec_table( 'attempts' ), $run_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM %i WHERE run_id = %s AND accepted = 1 AND status IN ('complete', 'partial')", insightweb_rec_table( 'attempts' ), $run_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 }
 
 /**

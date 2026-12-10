@@ -406,6 +406,15 @@ function insightweb_page_recommendations(): void {
 			$line .= ' ' . sprintf( __( 'Track record: of %1$d checked, %2$d helped, %3$d no change, %4$d worse, each compared with the figures when it was marked done.', 'insightweb' ), array_sum( $rec ), $rec['helped'], $rec['same'], $rec['worse'] );
 		}
 		echo '<p class="description">' . esc_html( $line ) . '</p>';
+		// A partial run, or a run the per-rule quota cut: say which rules were not judged and what is not shown.
+		$rules = insightweb_rec_view_run_rules( insightweb_rec_attempt_rules( (string) ( $data['run']['attempt_id'] ?? '' ) ), insightweb_rec_registry(), insightweb_rec_type_labels() );
+		if ( $rules['not_judged'] || $rules['cut'] ) {
+			echo '<ul class="description">';
+			foreach ( array_merge( $rules['not_judged'], $rules['cut'] ) as $rule_line ) {
+				echo '<li>' . esc_html( $rule_line ) . '</li>';
+			}
+			echo '</ul>';
+		}
 	}
 
 	// Views, the WordPress way.
