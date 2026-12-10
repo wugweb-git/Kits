@@ -1079,6 +1079,7 @@ echo implode( "\n", $cl_out ) . "\n";
 iw_check( 0 === $cl_rc, 'the change log test (own process): notes by kind and day, the label, retention' );
 require __DIR__ . '/keyword-disposition-test.php'; // keyword disposition: reasons, validation and reopening (owner item 5)
 require __DIR__ . '/pages-join-test.php'; // the Pages screen's GSC↔GA4 join: addresses of one page add up (observation 14)
+require __DIR__ . '/redirect-follow-test.php'; // a redirected Search Console page follows its redirect to the final page (observation 14)
 require __DIR__ . '/observations-test.php'; // the observations pass: Rising, Conflicts, tracking, decisions, index, data quality, Quick wins
 require __DIR__ . '/rec-engine-test.php'; // the recommendation engine: worked example, missing data, places and order, freshness, ease, Opportunity Intelligence attach
 require __DIR__ . '/rec-daily-test.php'; // the daily job's pure parts: Opportunity Intelligence keys, needed sources, freshness, attempt status

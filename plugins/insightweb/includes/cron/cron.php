@@ -28,6 +28,7 @@ function insightweb_si_daily( bool $by_hand = false ): array {
 		delete_option( 'insightweb_off' );
 	}
 	insightweb_si_install();
+	insightweb_si_ga4_rekey_step( 5, 500 ); // the GA4 day rows keyed in the writer's form, a few thousand at a time (observation 14)
 	if ( ! function_exists( 'insightweb_conn_blocked' ) || ! insightweb_conn_blocked( 'gsc' ) ) {
 		insightweb_si_run_start( 'gsc' );
 	}

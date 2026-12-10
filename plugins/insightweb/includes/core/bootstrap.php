@@ -52,6 +52,7 @@ foreach ( array(
 	'includes/integrations/google-sa.php',
 	'includes/integrations/site-kit.php',
 	'includes/db/keyword-sync.php',
+	'includes/db/ga4-keys.php', // the GA4 day rows keyed in the writer's form (owner observation 14; tests/ga4-keys-wp-test.php)
 	'includes/db/path-merge.php',
 	'includes/integrations/search-console.php',
 	'includes/functions/compute.php',
@@ -66,6 +67,7 @@ foreach ( array(
 	'includes/core/cron-stall.php', // stalled scheduled jobs (tests/cron-stall-test.php)
 	'includes/functions/content-gaps.php',
 	'includes/functions/dry-run.php',
+	'includes/functions/redirects.php', // redirected Search Console pages take their final page's Analytics (tests/redirect-follow-test.php)
 	'includes/functions/observations.php', // pure helpers for the screens (tests/observations-test.php)
 	'includes/functions/keyword-disposition.php', // decided keywords: reasons and reopening (tests/keyword-disposition-test.php)
 	'includes/functions/owner-age.php', // the grace period of owning pages (Conflicts)

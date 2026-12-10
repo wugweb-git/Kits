@@ -141,6 +141,28 @@ function insightweb_si_pages_data(): array {
 			$out[ $path ]['rm_score'] = $score;
 		}
 	}
+	// Redirected addresses (observation 14): a Search Console page with no Analytics of its own takes its final page's, and
+	// says so. Bounded: at most 200 such pages are resolved per view, each once.
+	$cand = 0;
+	foreach ( $out as $k => $v ) {
+		if ( $cand >= 200 ) {
+			break;
+		}
+		if ( ! empty( $v['organic'] ) || ! empty( $v['ai'] ) || ! empty( $v['ref'] ) || empty( $v['impr'] ) ) {
+			continue;
+		}
+		++$cand;
+		$final = insightweb_si_resolve_final( (string) $k );
+		if ( $final === (string) $k || ! isset( $out[ $final ] ) ) {
+			continue;
+		}
+		foreach ( array( 'organic', 'ai', 'ref', 'ai_by', 'ref_by' ) as $f ) {
+			if ( isset( $out[ $final ][ $f ] ) ) {
+				$out[ $k ][ $f ] = $out[ $final ][ $f ];
+			}
+		}
+		$out[ $k ]['redirected_to'] = $final;
+	}
 	foreach ( $out as $path => $f ) {
 		$out[ $path ]['path']    = $path;
 		$out[ $path ]['flagged'] = ! empty( $f['c_flag'] ) || ! empty( $f['psi_flag'] );

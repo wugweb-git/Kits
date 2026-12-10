@@ -173,3 +173,24 @@ function insightweb_si_page_join_key( string $page, string $slash ): string {
 	}
 	return $p;
 }
+
+/**
+ * Where a page's address ends up after its redirects (owner observation 14). Follows $map (join key => join key of the
+ * target) for at most $max hops and stops at a loop. A page with no redirect comes back unchanged.
+ *
+ * @param string                $key The page's join key.
+ * @param array<string, string> $map Join key => join key of its redirect target.
+ * @param int                   $max Most hops to follow.
+ */
+function insightweb_si_follow_redirects( string $key, array $map, int $max = 5 ): string {
+	$seen = array();
+	$cur  = $key;
+	for ( $i = 0; $i < $max; $i++ ) {
+		if ( ! isset( $map[ $cur ] ) || isset( $seen[ $cur ] ) ) {
+			break;
+		}
+		$seen[ $cur ] = true;
+		$cur          = (string) $map[ $cur ];
+	}
+	return $cur;
+}

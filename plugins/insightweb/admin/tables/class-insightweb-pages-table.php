@@ -217,6 +217,19 @@ class InsightWeb_SI_Pages_Table extends WP_List_Table {
 		return $out;
 	}
 
+	/** Organic sessions; on a redirected page, the final page's, and the cell says where they come from. */
+	protected function column_organic( $item ) {
+		$html = $this->column_default( $item, 'organic' );
+		if ( empty( $item['redirected_to'] ) ) {
+			return $html;
+		}
+		return $html . '<br><span class="description">' . sprintf(
+			/* translators: %s: the page's final address, where its visitors land after a redirect. */
+			esc_html__( 'Analytics from %s (redirected)', 'insightweb' ),
+			esc_html( (string) $item['redirected_to'] )
+		) . '</span>';
+	}
+
 	/**
 	 * AI referrals and the source that sent most.
 	 *

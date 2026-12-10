@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Fixed: GA4 day rows stored without the trailing slash are re-keyed in the form the writer uses now (batched, daily, idempotent; two rows for one page on one day add up once), and a redirected Search Console page on Pages takes its final page's Analytics, with a note (tests: `tests/ga4-keys-wp-test.php`, `tests/redirect-follow-test.php`).
 - Fixed: the tables are checked on every load, not only on an admin request, so cron, WP-CLI, REST and front-end writes work on a fresh install (`tests/tables-on-load-wp-test.php`, wp eval-file, two phases).
 - Changed: a Rising term linked to a decided keyword reads dismissed. It leaves the Rising list, the recommendations and the Rising screen's active views, and comes back when the keyword is reopened. Tests: `tests/rec-sources-test.php`, `tests/keyword-followups-wp-test.php` (wp eval-file).
 - Fixed: PageSpeed's monthly rows for real-user LCP, INP and CLS (field and site, mobile and desktop) that the old rollup added up are set to their month's last daily value, or deleted when no daily rows are left. Only rows written before the repair ran are touched; the repair runs once, in batches, and is logged under `psi-repair`. `wp insightweb psi-repair --dry-run` shows the counts without changing anything. Tests: `tests/psi-repair-test.php`.
