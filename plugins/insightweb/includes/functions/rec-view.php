@@ -334,7 +334,12 @@ function insightweb_rec_view_link( array $item ): array {
 		case 'duplicate':
 			return $to( 'pages', array(), __( 'Open Pages', 'insightweb' ) );
 		case 'not-indexed':
-			return $to( 'pages', array( 'view' => 'unindexed' ), __( 'Open index status', 'insightweb' ) );
+			// A group of one site section opens the not-indexed pages of that section (the Pages search matches paths).
+			$section = (string) ( $item['section'] ?? '' );
+			return '' === $section || 'home' === $section
+				? $to( 'pages', array( 'view' => 'unindexed' ), __( 'Open index status', 'insightweb' ) )
+				/* translators: %s: a site section such as /news/. */
+				: $to( 'pages', array( 'view' => 'unindexed', 's' => '/' . $section . '/' ), sprintf( __( 'Open index status for %s', 'insightweb' ), '/' . $section . '/' ) );
 		case 'clarity-flag':
 			return $to( 'clarity', array( 'view' => 'flagged' ), __( 'Open Clarity', 'insightweb' ) );
 		case 'pagespeed-flag':
@@ -408,11 +413,35 @@ function insightweb_rec_view_item( array $row ): array {
 		'last_ran'        => (int) ( $row['last_ran'] ?? 0 ),
 		'link'            => insightweb_rec_view_link(
 			array(
-				'type'   => $type,
-				'cohort' => (string) ( $row['cohort'] ?? $item['cohort'] ?? '' ),
+				'type'    => $type,
+				'cohort'  => (string) ( $row['cohort'] ?? $item['cohort'] ?? '' ),
+				'section' => is_scalar( $item['section'] ?? null ) ? (string) $item['section'] : '',
 			)
 		),
+		'group'           => insightweb_rec_view_index_group( $type, $item, $row ),
 		'linked'          => array(),
+	);
+}
+
+/**
+ * A not-indexed group as the screen shows it (pure): how many pages, the reasons Google gives and the first five
+ * addresses. Null for anything that is not a not-indexed group.
+ *
+ * @param string $type Item type.
+ * @param array  $item Stored payload merged with the row.
+ * @param array  $row  Stored row (its members are the current ones).
+ * @return array{count:int,reasons:string[],examples:string[],class:string}|null
+ */
+function insightweb_rec_view_index_group( string $type, array $item, array $row ): ?array {
+	if ( 'not-indexed' !== $type || ! is_scalar( $item['index_class'] ?? null ) || ! isset( $item['section'] ) ) {
+		return null;
+	}
+	$members = array_values( array_filter( (array) ( ! empty( $row['members'] ) ? $row['members'] : ( $item['members'] ?? array() ) ), 'is_scalar' ) );
+	return array(
+		'count'    => count( $members ),
+		'reasons'  => array_values( array_map( 'strval', array_filter( (array) ( $item['reasons'] ?? array() ), 'is_scalar' ) ) ),
+		'examples' => array_map( 'strval', array_slice( $members, 0, 5 ) ),
+		'class'    => (string) $item['index_class'],
 	);
 }
 

@@ -371,6 +371,66 @@ function insightweb_rec_feed_gaps(): array {
 /* ---------- Feed 2: pages not indexed (REC-C4 evidence and "fix first") ---------- */
 
 /**
+ * Why a page is not indexed, as a class (pure): error (a fault to fix: 404, 5xx, soft 404, blocked, redirect error),
+ * google_choice (Google found or crawled it and chose not to index it yet), unknown (Google does not know the address),
+ * intended (left out on purpose: noindex, a redirect, another canonical), or other (any reason not listed; never
+ * dropped). Matched without regard to case, with curly or straight quotes and dashes. A site can add reasons through
+ * the filter insightweb_rec_index_classes (lower-case words found in the reason => class), checked first.
+ *
+ * @param string $reason Google's coverage state, as URL Inspection gives it.
+ * @return string error, google_choice, unknown, intended or other.
+ */
+function insightweb_rec_index_class( string $reason ): string {
+	$r = strtolower( str_replace( array( "\u{2018}", "\u{2019}", "\u{201C}", "\u{201D}", "\u{2013}", "\u{2014}" ), array( "'", "'", '"', '"', '-', '-' ), $reason ) );
+	$r = trim( (string) preg_replace( '/\s+/', ' ', $r ) );
+	if ( '' === $r ) {
+		return 'other';
+	}
+	$classes = array( 'error', 'google_choice', 'unknown', 'intended', 'other' );
+	$extra   = function_exists( 'apply_filters' ) ? (array) apply_filters( 'insightweb_rec_index_classes', array() ) : array();
+	foreach ( $extra as $words => $class ) {
+		if ( '' !== (string) $words && false !== strpos( $r, strtolower( (string) $words ) ) && in_array( $class, $classes, true ) ) {
+			return (string) $class;
+		}
+	}
+	// Errors first: "redirect error" must not read as "page with redirect".
+	$rules = array(
+		'error'         => array( 'not found (404)', 'server error', 'soft 404', 'blocked by robots.txt', 'access forbidden', '(403)', '(401)', 'redirect error' ),
+		'google_choice' => array( 'discovered - currently not indexed', 'crawled - currently not indexed' ),
+		'unknown'       => array( 'unknown to google' ),
+		'intended'      => array( "'noindex'", 'noindex', 'page with redirect', 'alternate page with proper canonical' ),
+	);
+	foreach ( $rules as $class => $words ) {
+		foreach ( $words as $w ) {
+			if ( false !== strpos( $r, $w ) ) {
+				return $class;
+			}
+		}
+	}
+	if ( false !== strpos( $r, 'duplicate' ) && false !== strpos( $r, 'canonical' ) ) {
+		return 'intended';
+	}
+	return 'other';
+}
+
+/**
+ * The site section of an address (pure): its first path segment, lower case; the home page is "home".
+ *
+ * @param string $path A path or a full address.
+ */
+function insightweb_rec_section( string $path ): string {
+	$p   = (string) ( insightweb_rec_url_path( $path ) );
+	$seg = strtolower( (string) strtok( trim( $p, '/' ), '/' ) );
+	return '' === $seg ? 'home' : $seg;
+}
+
+/** The path of an address or path, without host or query (pure; parse_url, as wp_parse_url needs WordPress). */
+function insightweb_rec_url_path( string $url ): string {
+	$p = parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- pure helper, no WordPress loaded in tests.
+	return is_string( $p ) ? $p : '';
+}
+
+/**
  * URL Inspection results that are not indexed, as feed rows (pure).
  *
  * @param array $rows Each: page, value (1 indexed, 0 not), txt (Google's coverage state), fetched (datetime).

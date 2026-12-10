@@ -184,6 +184,35 @@ rsrc_check( true === $dup['redirect_available'] && '/new-slug/' === $dup['rows']
 $dup0 = insightweb_rec_shape_duplicates( array(), array(), false );
 rsrc_check( false === $dup0['redirect_available'] && array() === $dup0['rows'], 'duplicates: no redirects stored → empty rows, redirect not available' );
 
+/* ---------- 7b. Why a page is not indexed (B3) ---------- */
+$cls = array(
+	'Not found (404)'                                  => 'error',
+	'Server error (5xx)'                               => 'error',
+	'Soft 404'                                         => 'error',
+	'Blocked by robots.txt'                            => 'error',
+	'Blocked due to access forbidden (403)'            => 'error',
+	'Redirect error'                                   => 'error',
+	"Discovered \u{2013} currently not indexed"         => 'google_choice',
+	'Discovered - currently not indexed'               => 'google_choice',
+	"Crawled \u{2013} currently not indexed"            => 'google_choice',
+	'URL is unknown to Google'                         => 'unknown',
+	"Excluded by \u{2018}noindex\u{2019} tag"            => 'intended',
+	"Excluded by 'noindex' tag"                        => 'intended',
+	'Page with redirect'                               => 'intended',
+	'Alternate page with proper canonical tag'         => 'intended',
+	'Duplicate without user-selected canonical'        => 'intended',
+	'Duplicate, Google chose different canonical than user' => 'intended',
+	'Something Google says one day'                    => 'other',
+	''                                                 => 'other',
+);
+foreach ( $cls as $reason => $want ) {
+	rsrc_check( $want === insightweb_rec_index_class( (string) $reason ), 'index class: "' . $reason . '" is ' . $want );
+}
+rsrc_check( 'intended' === insightweb_rec_index_class( "EXCLUDED BY \u{2018}NOINDEX\u{2019} TAG" ), 'index class: matched without regard to case' );
+rsrc_check( 'directory' === insightweb_rec_section( '/directory/org/x/' ), 'section: the first path segment' );
+rsrc_check( 'home' === insightweb_rec_section( '/' ) && 'home' === insightweb_rec_section( '' ), 'section: the home page is home' );
+rsrc_check( 'news' === insightweb_rec_section( 'https://example.org/News/x/?a=1' ), 'section: from a full address, lower case, no query' );
+
 /* ---------- 8. Rules around the file ---------- */
 $src = (string) file_get_contents( __DIR__ . '/../includes/functions/rec-sources.php' );
 $boot = (string) file_get_contents( __DIR__ . '/../includes/core/bootstrap.php' );

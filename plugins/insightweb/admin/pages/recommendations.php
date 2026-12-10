@@ -189,6 +189,20 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 	}
 
 	// Evidence for and against, missing inputs, sources.
+	if ( ! empty( $v['group'] ) ) {
+		$g     = $v['group'];
+		/* translators: %s: a number of pages. */
+		$glines = array( sprintf( _n( '%s page', '%s pages', (int) $g['count'], 'insightweb' ), number_format_i18n( (int) $g['count'] ) ) );
+		if ( $g['reasons'] ) {
+			/* translators: %s: the reasons Search Console gives. */
+			$glines[] = sprintf( __( 'Reason given: %s', 'insightweb' ), implode( '; ', $g['reasons'] ) );
+		}
+		if ( $g['examples'] ) {
+			/* translators: %s: up to five page addresses. */
+			$glines[] = sprintf( __( 'For example: %s', 'insightweb' ), implode( ', ', $g['examples'] ) );
+		}
+		$out .= insightweb_rec_block( __( 'Pages in this group', 'insightweb' ), $glines );
+	}
 	$out .= insightweb_rec_block( __( 'Evidence for', 'insightweb' ), $v['for'] );
 	$out .= insightweb_rec_block( __( 'Evidence against', 'insightweb' ), $v['against'], '' !== $v['evidence_state'] ? __( 'Nothing found that challenges it.', 'insightweb' ) : '' );
 	$out .= insightweb_rec_block( __( 'Context', 'insightweb' ), $v['context'] );

@@ -40,6 +40,13 @@ if ( ! function_exists( '__' ) ) {
 		return $s;
 	}
 }
+if ( ! function_exists( '_n' ) ) {
+	/** Stub: plural passthrough. */
+	function _n( $one, $many, $n, $d = '' ) {
+		unset( $d );
+		return 1 === (int) $n ? $one : $many;
+	}
+}
 if ( ! function_exists( 'number_format_i18n' ) ) {
 	/** Stub: number formatting. */
 	function number_format_i18n( $n, $d = 0 ) {
@@ -101,6 +108,7 @@ function re_at( array $items, string $type, string $target ): int {
 
 require_once __DIR__ . '/../includes/functions/score.php';
 require_once __DIR__ . '/../includes/functions/compute.php';
+require_once __DIR__ . '/../includes/functions/rec-sources.php'; // the not-indexed classes and sections (B3)
 require_once __DIR__ . '/../includes/functions/recommendations.php';
 if ( ! function_exists( 'insightweb_si_clarity_flagged' ) ) {
 	/** Test stand-in for clarity.php (not loaded here). */
@@ -215,7 +223,7 @@ re_chk( count( array_unique( array_column( $crw, 'id' ) ) ) === 3, 'crawler: two
 
 /* ---------- 4. Places, order and stability ---------- */
 $order_in = array(
-	'not_indexed'     => array( array( 'target' => '/x', 'impr' => 10, 'reason' => 'Crawled, not indexed' ), array( 'target' => '/y', 'impr' => 500, 'reason' => 'Not found' ), array( 'target' => '/z', 'impr' => null, 'reason' => '' ) ),
+	'not_indexed'     => array( array( 'target' => '/x', 'impr' => 10, 'reason' => 'Server error (5xx)' ), array( 'target' => '/y', 'impr' => 500, 'reason' => 'Not found (404)' ), array( 'target' => '/z', 'impr' => null, 'reason' => 'Soft 404' ) ), // errors: one tier-1 item each (B3 groups the rest)
 	'clarity_flags'   => array( array( 'target' => '/c', 'impr' => 900, 'days_flagged' => 5 ) ),
 	'pagespeed_flags' => array( array( 'target' => '/p', 'impr' => 10, 'mobile_score' => 40 ) ),
 );
@@ -494,7 +502,7 @@ re_chk( 1 === count( insightweb_rec_build( $rkw, $rpg, array( 'limit' => 1 ) ) )
 /* ---------- Per-rule quota (B1) ---------- */
 $q_ni = array();
 for ( $i = 1; $i <= 300; $i++ ) {
-	$q_ni[] = array( 'target' => '/not-indexed-' . $i . '/', 'impr' => 1000 - $i, 'reason' => 'Crawled, currently not indexed' );
+	$q_ni[] = array( 'target' => '/not-indexed-' . $i . '/', 'impr' => 1000 - $i, 'reason' => 'Not found (404)' );
 }
 $q_kw = array();
 for ( $i = 1; $i <= 50; $i++ ) {
@@ -516,6 +524,48 @@ $q_plain = insightweb_rec_build( $q_kw, array(), $q_opt + array( 'limit' => 200 
 re_chk( 200 === count( $q_plain ) && 100 < count( re_of( $q_plain, 'not-indexed' ) ), 'quota: with no per-rule quota the list is cut by the limit as before' );
 re_chk( ! function_exists( 'insightweb_rec_last_cut' ), 'G5: no cut counts kept in a static between calls' );
 re_chk( array_column( $q_plain, 'id' ) === array_column( insightweb_rec_build( $q_kw, array(), $q_opt + array( 'limit' => 200, 'per_rule' => 0 ) ), 'id' ), 'quota: per rule 0 is the old behaviour' );
+
+/* ---------- Pages not indexed, grouped by why and by section (B3) ---------- */
+$ni = array();
+for ( $i = 1; $i <= 40; $i++ ) {
+	$ni[] = array( 'target' => '/blog/post-' . $i . '/', 'reason' => "Excluded by \u{2018}noindex\u{2019} tag", 'impr' => 0 );
+}
+for ( $i = 1; $i <= 21; $i++ ) {
+	$ni[] = array( 'target' => '/work/case-' . $i . '/', 'reason' => "Excluded by 'noindex' tag", 'impr' => 0 );
+}
+for ( $i = 1; $i <= 15; $i++ ) {
+	$ni[] = array( 'target' => '/news/item-' . $i . '/', 'reason' => 'URL is unknown to Google', 'impr' => 0 );
+}
+for ( $i = 1; $i <= 6; $i++ ) {
+	$ni[] = array( 'target' => '/blog/new-' . $i . '/', 'reason' => 'URL is unknown to Google', 'impr' => 0 );
+}
+$ni[] = array( 'target' => '/old/', 'reason' => 'Page with redirect', 'impr' => 0 );
+$ni[] = array( 'target' => '/gone/', 'reason' => 'Not found (404)', 'impr' => 12 );
+$ni[] = array( 'target' => '/blog/seen/', 'reason' => "Excluded by 'noindex' tag", 'impr' => 30 );
+$ni[] = array( 'target' => '/news/a/', 'reason' => "Crawled \u{2013} currently not indexed", 'impr' => 5 );
+$ni[] = array( 'target' => '/news/b/', 'reason' => 'Discovered - currently not indexed', 'impr' => 7 );
+$ni[] = array( 'target' => '/x/odd/', 'reason' => 'Something new from Google', 'impr' => 0 );
+$ni_list = insightweb_rec_build( array(), array(), array( 'not_indexed' => $ni, 'limit' => 500 ) );
+$ni_of   = array_values( array_filter( $ni_list, fn( $it ) => 'not-indexed' === $it['type'] ) );
+$ni_by   = array();
+foreach ( $ni_of as $it ) {
+	$ni_by[ $it['target'] ] = $it;
+}
+$tier1 = array_values( array_filter( $ni_of, fn( $it ) => 1 === $it['fix_tier'] ) );
+re_chk( 1 === count( $tier1 ) && '/gone/' === $tier1[0]['target'], 'not indexed: only the 404 page is a tier-1 item' );
+re_chk( isset( $ni_by['intended:blog'], $ni_by['intended:work'], $ni_by['intended:old'] ) && 'investigate' === $ni_by['intended:blog']['place'] && 'investigate' === $ni_by['intended:work']['place'], 'not indexed: one "left out on purpose" group per section, in Investigate' );
+re_chk( 41 === $ni_by['intended:blog']['group_size'] && 21 === $ni_by['intended:work']['group_size'] && in_array( '/blog/seen/', $ni_by['intended:blog']['members'], true ), 'not indexed: a group counts its pages and lists them as members' );
+re_chk( 'intended:blog' === $ni_by['intended:blog']['group_key'] && 'intended' === $ni_by['intended:blog']['index_class'] && insightweb_rec_id( 'not-indexed', 'intended:blog' ) === $ni_by['intended:blog']['id'], 'not indexed: the group id comes from class and section only' );
+re_chk( false !== strpos( $ni_by['intended:old']['title'], '1 page ' ) && false === strpos( $ni_by['intended:old']['title'], 'pages' ), 'not indexed: a one-page group is still a group, titled in the singular' );
+re_chk( isset( $ni_by['google_choice:news'] ) && 'fix_first' === $ni_by['google_choice:news']['place'] && 2 === $ni_by['google_choice:news']['fix_tier'] && 12 === $ni_by['google_choice:news']['impr'], 'not indexed: pages Google found but left out are one tier-2 group per section, with their impressions' );
+$ni_pos = array_flip( array_column( $ni_list, 'target' ) );
+re_chk( isset( $ni_by['unknown:news'], $ni_by['unknown:blog'] ) && 'fix_first' === $ni_by['unknown:news']['place'] && $ni_pos['google_choice:news'] < $ni_pos['unknown:news'] && $ni_pos['unknown:news'] < $ni_pos['unknown:blog'], 'not indexed: unknown groups come after Google\'s choice, the larger section first' );
+re_chk( false !== strpos( $ni_by['unknown:news']['detail'], 'sitemap' ), 'not indexed: an unknown group says to add the pages to the sitemap and link to them' );
+re_chk( isset( $ni_by['/blog/seen/'] ) && 2 === $ni_by['/blog/seen/']['fix_tier'] && 'fix_first' === $ni_by['/blog/seen/']['place'], 'not indexed: a noindex page with impressions gets its own tier-2 item as well' );
+re_chk( isset( $ni_by['other:x'] ) && 'investigate' === $ni_by['other:x']['place'] && false !== strpos( $ni_by['other:x']['detail'], 'Something new from Google' ), 'not indexed: a reason not listed is kept, in Investigate, and named' );
+$ni_less = insightweb_rec_build( array(), array(), array( 'not_indexed' => array_slice( $ni, 1 ), 'limit' => 500 ) );
+$ni_less = array_values( array_filter( $ni_less, fn( $it ) => 'intended:blog' === $it['target'] ) );
+re_chk( isset( $ni_less[0] ) && $ni_less[0]['id'] === $ni_by['intended:blog']['id'] && 40 === $ni_less[0]['group_size'], 'not indexed: the group keeps its id when a page leaves' );
 
 // Run directly: print the summary and exit. Required from tests/run.php: add the failures to its count.
 echo $GLOBALS['re_fail'] ? $GLOBALS['re_fail'] . " failed\n" : "all ok\n";

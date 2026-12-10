@@ -366,6 +366,29 @@ rv_chk( array( 'Pages not indexed: 100 shown of 300.' ) === $rr['cut'], 'run rul
 $rr_none = insightweb_rec_view_run_rules( array(), insightweb_rec_registry(), insightweb_rec_type_labels() );
 rv_chk( array() === $rr_none['not_judged'] && array() === $rr_none['cut'], 'run rules: an attempt with nothing kept says nothing' );
 
+// B3: a not-indexed group shows its count, reason, five example addresses and a link to Pages by section and status.
+$gv_members = array();
+for ( $i = 1; $i <= 8; $i++ ) {
+	$gv_members[] = '/news/item-' . $i . '/';
+}
+$gv = insightweb_rec_view_item(
+	rv_row(
+		'aaaaaaaaaa01',
+		'not-indexed',
+		'unknown:news',
+		'fix_first',
+		array( 'group_key' => 'unknown:news', 'members' => $gv_members ),
+		array( 'index_class' => 'unknown', 'section' => 'news', 'group_size' => 8, 'members' => $gv_members, 'reasons' => array( 'URL is unknown to Google' ), 'fix_tier' => 2 )
+	)
+);
+rv_chk( 8 === ( $gv['group']['count'] ?? null ) && array( 'URL is unknown to Google' ) === ( $gv['group']['reasons'] ?? null ), 'not-indexed group: count and reason' );
+rv_chk( array_slice( $gv_members, 0, 5 ) === ( $gv['group']['examples'] ?? null ), 'not-indexed group: five example addresses' );
+rv_chk( 'pages' === $gv['link']['tab'] && array( 'view' => 'unindexed', 's' => '/news/' ) === $gv['link']['args'], 'not-indexed group: the link opens Pages, not indexed, filtered by the section' );
+$gv_home = insightweb_rec_view_item( rv_row( 'aaaaaaaaaa02', 'not-indexed', 'intended:home', 'investigate', array(), array( 'index_class' => 'intended', 'section' => 'home', 'members' => array( '/' ), 'reasons' => array( 'Page with redirect' ) ) ) );
+rv_chk( array( 'view' => 'unindexed' ) === $gv_home['link']['args'] && 1 === $gv_home['group']['count'], 'not-indexed group of the home page: no section filter' );
+$gv_page = insightweb_rec_view_item( rv_row( 'aaaaaaaaaa03', 'not-indexed', '/gone/', 'fix_first', array(), array( 'fix_tier' => 1 ) ) );
+rv_chk( null === $gv_page['group'] && array( 'view' => 'unindexed' ) === $gv_page['link']['args'], 'a single not-indexed page has no group block' );
+
 echo $rv_fail ? "$rv_fail failed\n" : "all ok\n";
 // G3: a failed latest run says why on the screen, with the date of the list it still shows.
 $rv_g3 = array(

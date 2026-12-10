@@ -142,6 +142,28 @@ $ok( $b1_eval === $kept['rules'] && array( 'not-indexed' => 200 ) === $kept['cut
 insightweb_rec_store_attempt( 'v1:2026-12-23', array( $b1[3] ), 'complete', 1, time() - 4, array( 'striking' => true, 'bing-crawl' => true, 'not-indexed' => true ), array() );
 $ok( 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b102' )['state'] && 'no-longer-applies' === insightweb_rec_issue( 'b1b1b1b1b103' )['state'], 'B1: once the rules are judged with nothing cut, the absent issues expire' );
 
+// B3: a page that moves from one not-indexed group to another writes a membership line on both groups.
+$b3_rows = array(
+	array( 'target' => '/b3news/a/', 'reason' => 'URL is unknown to Google', 'impr' => 0 ),
+	array( 'target' => '/b3news/b/', 'reason' => 'URL is unknown to Google', 'impr' => 0 ),
+	array( 'target' => '/b3news/c/', 'reason' => 'Discovered - currently not indexed', 'impr' => 0 ),
+);
+$b3_one = insightweb_rec_build( array(), array(), array( 'not_indexed' => $b3_rows, 'limit' => 50 ) );
+insightweb_rec_store_attempt( 'v1:2026-12-24', $b3_one, 'complete', 1, time() - 3, array( 'not-indexed' => true ), array() );
+$b3_rows[1]['reason'] = 'Discovered - currently not indexed';
+$b3_two = insightweb_rec_build( array(), array(), array( 'not_indexed' => $b3_rows, 'limit' => 50 ) );
+insightweb_rec_store_attempt( 'v1:2026-12-25', $b3_two, 'complete', 1, time() - 2, array( 'not-indexed' => true ), array() );
+$b3_mem = function ( string $key ) use ( $wpdb ) {
+	return (array) $wpdb->get_col( $wpdb->prepare( "SELECT note FROM %i WHERE issue_id = %s AND kind = 'membership' ORDER BY id DESC LIMIT 1", insightweb_si_table( 'rec_history' ), insightweb_rec_id( 'not-indexed', $key ) ) );
+};
+$b3_u = $b3_mem( 'unknown:b3news' );
+$b3_g = $b3_mem( 'google_choice:b3news' );
+$b3_ud = 1 === count( $b3_u ) ? (array) json_decode( (string) $b3_u[0], true ) : array();
+$b3_gd = 1 === count( $b3_g ) ? (array) json_decode( (string) $b3_g[0], true ) : array();
+$ok( array( '/b3news/b/' ) === ( $b3_ud['removed'] ?? null ), 'B3: the page leaving the unknown group is a membership line there' );
+$ok( array( '/b3news/b/' ) === ( $b3_gd['added'] ?? null ), 'B3: the page joining the found-not-indexed group is a membership line there' );
+$ok( array( '/b3news/b/', '/b3news/c/' ) === (array) insightweb_rec_issue( insightweb_rec_id( 'not-indexed', 'google_choice:b3news' ) )['members'], 'B3: the group holds both pages now' );
+
 // B1: the per-rule option keeps 60 attempts, is not autoloaded, and the first attempt goes.
 delete_option( INSIGHTWEB_REC_ATTEMPT_RULES_OPTION );
 $first = '';

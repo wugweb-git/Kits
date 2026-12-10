@@ -136,7 +136,7 @@ function insightweb_rec_registry(): array {
 		),
 		'not-indexed'    => array(
 			'cohort'          => 'REC-C4',
-			'purpose'         => 'A page that Google reports as not indexed. Fix first: it gets no search visits.',
+			'purpose'         => 'Pages Google reports as not indexed, classed by its reason: an error is one fix-first item per page; pages Google chose not to index and addresses it does not know are one fix-first group per site section; pages left out on purpose and other reasons are one Investigate group per section (a left-out page with impressions also gets its own item).',
 			'inputs'          => array( 'reason', 'impr' ),
 			'thresholds'      => array(),
 			'sources'         => array( 'url_inspection' ),
@@ -863,9 +863,16 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 		$gaps = array_values( $by_id );
 	}
 
-	// 5. Pages that cannot be reached or indexed (REC-C4, fix first, tier 1).
-	$tier1 = array();
+	// 5. Pages that cannot be reached or indexed (REC-C4). Each page is classed by Google's reason
+	// (insightweb_rec_index_class()): an error is one tier-1 item per page; the rest are one group per class and site
+	// section, so a section of noindex pages is one item, not hundreds. A group's id comes from class and section only,
+	// so it stays when pages join or leave. A page left out on purpose that still had impressions also gets its own
+	// tier-2 item.
+	$tier1     = array();
+	$ni_tier2  = array();
+	$ni_invest = array();
 	if ( $runs( 'not-indexed' ) ) {
+		$ni_groups = array();
 		foreach ( $feed['not_indexed'] as $row ) {
 			$target = insightweb_rec_text( $row['target'] ?? '' );
 			if ( '' === $target ) {
@@ -873,31 +880,95 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			}
 			$impr   = insightweb_rec_int_or_null( $row['impr'] ?? null );
 			$reason = insightweb_rec_text( $row['reason'] ?? '' );
-			$tier1[] = insightweb_rec_item(
-				array(
-					'id'          => insightweb_rec_id( 'not-indexed', $target ),
-					'type'        => 'not-indexed',
-					'cohort'      => 'REC-C4',
-					'target'      => $target,
-					/* translators: %s: a page address. */
-					'title'       => sprintf( __( 'Google has not indexed %s', 'insightweb' ), $target ),
-					'detail'      => '' === $reason
-						? __( 'Search Console reports this page as not indexed. A page that is not indexed gets no search visits, so this comes before the other fixes.', 'insightweb' )
+			$class  = insightweb_rec_index_class( $reason );
+			if ( 'error' === $class ) {
+				$tier1[] = insightweb_rec_item(
+					array(
+						'id'          => insightweb_rec_id( 'not-indexed', $target ),
+						'type'        => 'not-indexed',
+						'cohort'      => 'REC-C4',
+						'target'      => $target,
+						/* translators: %s: a page address. */
+						'title'       => sprintf( __( 'Google has not indexed %s', 'insightweb' ), $target ),
 						/* translators: %s: the reason Search Console gives. */
-						: sprintf( __( 'Search Console reports this page as not indexed: %s. A page that is not indexed gets no search visits, so this comes before the other fixes.', 'insightweb' ), $reason ),
-					'facts'       => sprintf( 'Page path: %s. Reason given by URL Inspection: %s. Impressions in 28 days: %s.', $target, '' === $reason ? 'none given' : $reason, null === $impr ? 'not known' : (string) $impr ),
-					'score'       => insightweb_rec_fix_score( $impr, 60 ),
-					'rule_id'     => 'not-indexed',
-					'place'       => 'fix_first',
-					'impact_kind' => 'indexing',
-					'confidence'  => 1.0,
-					'sources'     => array( 'url_inspection' ),
-					'fix_tier'    => 1,
-					'severity'    => 'high',
-					'impr'        => $impr,
-				)
-			);
+						'detail'      => sprintf( __( 'Search Console reports this page as not indexed: %s. A page that is not indexed gets no search visits, so this comes before the other fixes.', 'insightweb' ), $reason ),
+						'facts'       => sprintf( 'Page path: %s. Reason given by URL Inspection: %s. Impressions in 28 days: %s.', $target, $reason, null === $impr ? 'not known' : (string) $impr ),
+						'score'       => insightweb_rec_fix_score( $impr, 60 ),
+						'rule_id'     => 'not-indexed',
+						'place'       => 'fix_first',
+						'impact_kind' => 'indexing',
+						'confidence'  => 1.0,
+						'sources'     => array( 'url_inspection' ),
+						'fix_tier'    => 1,
+						'severity'    => 'high',
+						'impr'        => $impr,
+						'index_class' => $class,
+					)
+				);
+				continue;
+			}
+			if ( 'intended' === $class && null !== $impr && $impr > 0 ) {
+				$ni_tier2[] = insightweb_rec_item(
+					array(
+						'id'          => insightweb_rec_id( 'not-indexed', $target ),
+						'type'        => 'not-indexed',
+						'cohort'      => 'REC-C4',
+						'target'      => $target,
+						/* translators: %s: a page address. */
+						'title'       => sprintf( __( 'A page left out of the index still shows in search: %s', 'insightweb' ), $target ),
+						/* translators: 1: the reason Search Console gives, 2: impressions. */
+						'detail'      => sprintf( __( 'Search Console reports this page as not indexed (%1$s), yet it had %2$d impressions in 28 days. Check whether it should be indexed after all, or whether another address shows in its place.', 'insightweb' ), $reason, $impr ),
+						'facts'       => sprintf( 'Page path: %s. Reason given by URL Inspection: %s. Impressions in 28 days: %d.', $target, $reason, $impr ),
+						'score'       => insightweb_rec_fix_score( $impr, 40 ),
+						'rule_id'     => 'not-indexed',
+						'place'       => 'fix_first',
+						'impact_kind' => 'indexing',
+						'confidence'  => 1.0,
+						'sources'     => array( 'url_inspection' ),
+						'fix_tier'    => 2,
+						'severity'    => 'medium',
+						'impr'        => $impr,
+						'index_class' => $class,
+					)
+				);
+			}
+			$key = $class . ':' . insightweb_rec_section( $target );
+			if ( ! isset( $ni_groups[ $key ] ) ) {
+				$ni_groups[ $key ] = array(
+					'class'   => $class,
+					'section' => insightweb_rec_section( $target ),
+					'members' => array(),
+					'reasons' => array(),
+					'impr'    => null,
+				);
+			}
+			$ni_groups[ $key ]['members'][]          = $target;
+			$ni_groups[ $key ]['reasons'][ $reason ] = true;
+			if ( null !== $impr ) {
+				$ni_groups[ $key ]['impr'] = (int) $ni_groups[ $key ]['impr'] + $impr;
+			}
 		}
+		foreach ( $ni_groups as $key => $g ) {
+			$item = insightweb_rec_not_indexed_group( (string) $key, $g );
+			if ( 'investigate' === $item['place'] ) {
+				$ni_invest[] = $item;
+			} else {
+				$ni_tier2[] = $item;
+			}
+		}
+		// Tier 2 of not indexed: Google's choice first (by impressions), then the pages left out with impressions, then
+		// the addresses Google does not know (the larger section first).
+		$rank = array(
+			'google_choice' => 0,
+			'intended'      => 1,
+			'unknown'       => 2,
+		);
+		usort(
+			$ni_tier2,
+			fn( $a, $b ) => ( $rank[ $a['index_class'] ] ?? 3 ) <=> ( $rank[ $b['index_class'] ] ?? 3 )
+				?: ( 'unknown' === $a['index_class'] ? (int) $b['group_size'] <=> (int) $a['group_size'] : 0 )
+				?: insightweb_rec_cmp_impr( $a, $b )
+		);
 	}
 
 	// 6. Crawler access (REC-C4, fix first, tier 1): one item per crawler and page; site-wide when the home page fails.
@@ -1097,8 +1168,8 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 
 	$fix_first = array();
 	$ranked    = array();
-	$invest    = array();
-	foreach ( array_merge( $tier1, $tier2 ) as $it ) {
+	$invest    = $ni_invest;
+	foreach ( array_merge( $tier1, $ni_tier2, $tier2 ) as $it ) {
 		$fix_first[] = $it;
 	}
 	foreach ( $dups as $it ) {
@@ -1164,6 +1235,61 @@ function insightweb_rec_build_quota( array $kw, array $pages, array $opt ): arra
 	$per_rule = max( 1, (int) ( $opt['per_rule'] ?? 0 ) );
 	$all      = insightweb_rec_build( $kw, $pages, array( 'per_rule' => 0, 'limit' => PHP_INT_MAX ) + $opt );
 	return insightweb_rec_quota( $all, $per_rule );
+}
+
+/**
+ * One grouped not-indexed item: every page of one class in one site section (pure). Google's choice and unknown
+ * addresses are fix first, tier 2; pages left out on purpose and reasons not listed are Investigate.
+ *
+ * @param string $key Group key, class:section.
+ * @param array  $g   class, section, members (paths), reasons (reason => true), impr (sum, or null when not known).
+ */
+function insightweb_rec_not_indexed_group( string $key, array $g ): array {
+	$class   = (string) $g['class'];
+	$members = array_values( array_unique( array_map( 'strval', (array) $g['members'] ) ) );
+	sort( $members );
+	$n       = count( $members );
+	$where   = 'home' === $g['section'] ? '/' : '/' . $g['section'] . '/';
+	$reasons = implode( '; ', array_filter( array_keys( (array) $g['reasons'] ), 'strlen' ) );
+	$impr    = null === $g['impr'] ? null : (int) $g['impr'];
+	$texts   = array(
+		/* translators: 1: number of pages, 2: a site section such as /news/. */
+		'google_choice' => array( _n( '%1$d page in %2$s that Google found but has not indexed', '%1$d pages in %2$s that Google found but has not indexed', $n, 'insightweb' ), __( 'Google found or crawled these pages and chose not to index them yet. Make each one clearly worth indexing: more of its own content, links from indexed pages, no near copies.', 'insightweb' ), 2 ),
+		/* translators: 1: number of pages, 2: a site section such as /news/. */
+		'unknown'       => array( _n( '%1$d page in %2$s that Google does not know yet', '%1$d pages in %2$s that Google does not know yet', $n, 'insightweb' ), __( 'Google has not seen these addresses. Add them to the sitemap and link to them from a page that is indexed.', 'insightweb' ), 2 ),
+		/* translators: 1: number of pages, 2: a site section such as /news/. */
+		'intended'      => array( _n( '%1$d page in %2$s is left out on purpose: check this is meant', '%1$d pages in %2$s are left out on purpose: check this is meant', $n, 'insightweb' ), __( 'These pages are left out by the site itself (noindex, a redirect or another canonical address). Nothing to fix if that is meant.', 'insightweb' ), null ),
+		/* translators: 1: number of pages, 2: a site section such as /news/. */
+		'other'         => array( _n( '%1$d page in %2$s is not indexed for another reason', '%1$d pages in %2$s are not indexed for another reason', $n, 'insightweb' ), __( 'Search Console gives a reason InsightWeb does not class yet. Read it and decide.', 'insightweb' ), null ),
+	);
+	$t      = $texts[ $class ] ?? $texts['other'];
+	$detail = $t[1] . ( '' === $reasons ? '' : ' ' . sprintf( /* translators: %s: the reasons Search Console gives. */ __( 'Reason given: %s.', 'insightweb' ), $reasons ) );
+	return insightweb_rec_item(
+		array(
+			'id'          => insightweb_rec_id( 'not-indexed', $key ),
+			'type'        => 'not-indexed',
+			'cohort'      => 'REC-C4',
+			'target'      => $key,
+			'title'       => sprintf( $t[0], $n, $where ),
+			'detail'      => $detail,
+			'facts'       => sprintf( 'Site section: %s. Pages: %d. Reason given by URL Inspection: %s. Impressions in 28 days, all pages together: %s. Examples: %s.', $where, $n, '' === $reasons ? 'none given' : $reasons, null === $impr ? 'not known' : (string) $impr, implode( ', ', array_slice( $members, 0, 5 ) ) ),
+			'score'       => insightweb_rec_fix_score( $impr, null === $t[2] ? 20 : 40 ),
+			'rule_id'     => 'not-indexed',
+			'place'       => null === $t[2] ? 'investigate' : 'fix_first',
+			'impact_kind' => 'indexing',
+			'confidence'  => 1.0,
+			'sources'     => array( 'url_inspection' ),
+			'fix_tier'    => $t[2],
+			'severity'    => null === $t[2] ? null : 'medium',
+			'impr'        => $impr,
+			'group_key'   => $key,
+			'members'     => $members,
+			'group_size'  => $n,
+			'index_class' => $class,
+			'section'     => (string) $g['section'],
+			'reasons'     => array_values( array_filter( array_keys( (array) $g['reasons'] ), 'strlen' ) ),
+		)
+	);
 }
 
 /**
