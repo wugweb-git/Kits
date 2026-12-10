@@ -1,4 +1,0 @@
-.kits-field{display:flex;flex-direction:column;gap:var(--kit-space-2,.35rem);margin-block-end:var(--kit-space-4,1rem)}
-.kits-field label{font-weight:var(--kit-weight-strong,600)}
-.kits-field small{color:var(--kit-color-muted)}
-@media (max-width:781px){.kits-field :is(input,textarea,select){font-size:16px}}

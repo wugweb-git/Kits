@@ -6,3 +6,9 @@ Wugweb_Brand_OS_Foundation/.DS_Store
 vendor/
 .claude/
 dist-test/
+
+# Build output, rebuilt by the tools (not tracked)
+_site/
+plugin-check-out/
+dist-final/
+dist-wporg/

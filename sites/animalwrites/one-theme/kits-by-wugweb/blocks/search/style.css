@@ -1,4 +1,0 @@
-.kits-search label{display:block;font-weight:var(--kit-weight-strong,600);margin-block-end:var(--kit-space-2)}
-.kits-search__row{display:flex;gap:var(--kit-space-2)}
-.kits-search input[type=search]{flex:1;min-width:0}
-@media (max-width:480px){.kits-search__row{flex-direction:column}.kits-search input[type=search]{font-size:16px}}

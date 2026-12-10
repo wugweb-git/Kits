@@ -25,7 +25,7 @@ Build the zips with `python3 tools/build/build-dist.py --target all --track comm
 ## Sites
 
 - A site on the commercial build updates from the registry. It must be on Kits Core 1.1.0 or newer to read it.
-- Animal Writes: the site layer in `sites/animalwrites/` deploys with the plugin versions it was tested against, together. Staging (`staging.animalwrites.in`) is changed only after the owner's go, and the production site follows only after staging is checked.
+- Animal Writes: the site layer (formerly `sites/animalwrites/`, removed from this repo on 11 Dec 2026 (owner); it runs on staging.animalwrites.in as `wp-content/mu-plugins/animalwrites-<plugin>/`, and the last copy in git is commit `4cf3d0d`) deploys with the plugin versions it was tested against, together. Staging (`staging.animalwrites.in`) is changed only after the owner's go, and the production site follows only after staging is checked.
 - SourceWeb's scheduled jobs run from `wugweb-git/sourceweb-workers`. Run now needs `SOURCEWEB_GITHUB_TOKEN` (fine-grained, Actions read and write, that repository only) and `SOURCEWEB_WORKERS_REPO` in `wp-config.php`, never in the database.
 
 ## Known limits
