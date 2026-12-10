@@ -67,13 +67,17 @@ $GLOBALS['ROWS_FOR']  = fn( int $start, int $limit ) => null;
 $GLOBALS['REQS']      = array();
 $GLOBALS['LOG']       = array();
 $GLOBALS['SA_TOTAL'] = 0;
+// A fake clock: it moves only when a stand-in request says it took STEP seconds. No wall clock, no sleep.
+$GLOBALS['T']    = 1000.0;
+$GLOBALS['STEP'] = 0.0;
+$GLOBALS['FILTERS']['insightweb_si_types_clock'] = fn( $precise ) => $GLOBALS['T'];
 class Fake_SearchAnalytics {
 	public function query( $property, $req ) {
 		$d = $req->d;
 		$GLOBALS['REQS'][] = array( $d['type'] ?? '', $d['startDate'] ?? '', (int) ( $d['startRow'] ?? 0 ), (int) ( $d['rowLimit'] ?? 0 ) );
 		$start = (int) ( $d['startRow'] ?? 0 );
 		$limit = (int) ( $d['rowLimit'] ?? 0 );
-		usleep( (int) ( $GLOBALS['SLEEP'] * 1000000 ) );
+		$GLOBALS['T'] += $GLOBALS['STEP'];
 		$n     = ( $GLOBALS['ROWS_FOR'] )( $start, $limit );
 		$rows  = array();
 		for ( $i = 0; $i < $n; $i++ ) {
@@ -138,7 +142,7 @@ t( 1 === count( $fail ) && 'fail' === $fail[0][0] && false !== strpos( (string) 
 
 /* 4. Out of time part-way through a day: that day is stored as read and marked truncated; the rest are skipped. */
 $GLOBALS['FILTERS']['insightweb_si_types_budget'] = 0.02;
-$GLOBALS['SLEEP']    = 0.01;
+$GLOBALS['STEP']     = 0.01;
 $GLOBALS['ROWS_FOR'] = fn( int $start, int $limit ) => 1000;
 $GLOBALS['REQS']     = array();
 $GLOBALS['LOG']      = array();

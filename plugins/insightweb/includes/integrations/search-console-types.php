@@ -127,13 +127,15 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 				'truncated' => array(), // "discover 2026-12-10" and the like: a day that filled every page
 				'skipped'   => array(), // days not started when the time budget ran out
 			);
-			$deadline = microtime( true ) + (float) apply_filters( 'insightweb_si_types_budget', INSIGHTWEB_SI_TYPES_BUDGET ); // filter: tests shorten it
+			// The clock is a callable taking true, like microtime(); a filter lets the tests drive time by hand.
+			$clock    = apply_filters( 'insightweb_si_types_clock', 'microtime' );
+			$deadline = (float) call_user_func( $clock, true ) + (float) apply_filters( 'insightweb_si_types_budget', INSIGHTWEB_SI_TYPES_BUDGET ); // filter: tests shorten it
 			foreach ( array(
 				'discover'   => 'discover',
 				'googleNews' => 'gnews',
 			) as $type => $metric ) {
 				foreach ( $days as $day ) {
-					if ( microtime( true ) > $deadline ) {
+					if ( (float) call_user_func( $clock, true ) >= $deadline ) { // >=: a budget of 0 starts nothing
 						$rep['skipped'][] = $metric . ' ' . $day; // not started: nothing is stored, so the day's rows stay as they were
 						continue;
 					}
@@ -142,7 +144,7 @@ function insightweb_si_gsc_types_run( bool $dry = false ): array {
 					$rows = array();
 					$full = false;
 					for ( $page = 0; $page < INSIGHTWEB_SI_TYPES_PAGES; $page++ ) {
-						if ( $page > 0 && microtime( true ) > $deadline ) {
+						if ( $page > 0 && (float) call_user_func( $clock, true ) >= $deadline ) {
 							$full = true; // out of time part-way: stored as read, and the day is marked truncated
 							break;
 						}
