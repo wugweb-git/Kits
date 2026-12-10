@@ -1,6 +1,6 @@
 <?php
 /**
- * The 28-day check of a done recommendation (includes/functions/recommendation-log.php): helped, same or worse from the
+ * The earlier verdict rules (insightweb_rec_verdict in includes/functions/recommendation-log.php), kept for the duplicate group: helped, same or worse from the
  * figures when it was marked and the figures now.
  *
  * Usage: php plugins/insightweb/tests/rec-verdict-test.php

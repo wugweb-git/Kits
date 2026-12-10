@@ -3,7 +3,7 @@
  * What the owner did with each recommendation, and whether it helped.
  *
  * The rules are plain functions (states and moves, ids, the accepted attempt, material change, expiry, loops, bundles,
- * the 14-day check's result, and the mapping of the earlier log) and are tested without WordPress in
+ * the check's result, and the mapping of the earlier log) and are tested without WordPress in
  * tests/rec-store-test.php. The stored records are in includes/db/rec-store.php. The earlier option insightweb_rec_log
  * is copied into the records once by includes/core/migrate.php and is not written again; insightweb_rec_log() still
  * returns the earlier shape (id => entry) for the screens. Spec: docs/recommendations-spec.md.
@@ -15,16 +15,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rec-check.php'; // the check's scorer and windows (pure)
 require_once __DIR__ . '/../db/rec-store.php';
 
 const INSIGHTWEB_REC_LOG         = 'insightweb_rec_log'; // The earlier option: copied once by the migration, read only as the fallback before it.
-const INSIGHTWEB_REC_CHECK_DAYS  = 14; // default wait before a done recommendation is checked (owner, 6 Dec 2026: 28 was too long)
+const INSIGHTWEB_REC_CHECK_WINDOW_DAYS = 14; // length of each window the check compares, before and after (B2, owner-approved 11 Dec 2026)
+const INSIGHTWEB_REC_CHECK_LAG_DAYS    = 3; // Search Console's data lag: the after-window starts this long after done, and the check waits this long after it
+const INSIGHTWEB_REC_CHECK_DAYS        = INSIGHTWEB_REC_CHECK_WINDOW_DAYS; // alias for the window, kept for code and filters that name it
 // INSIGHTWEB_REC_WINDOW_DAYS (28) is defined in rec-sources.php, which the bootstrap loads before this file.
 const INSIGHTWEB_REC_MATERIAL    = 0.2; // a change in impact of this share or more is material
 
-/** Days between marking a recommendation done and checking it; a site can change it with the filter insightweb_rec_check_days. */
+/** Length of each comparison window in days; a site can change it with the filter insightweb_rec_check_days. */
 function insightweb_rec_check_days(): int {
-	return max( 1, (int) apply_filters( 'insightweb_rec_check_days', INSIGHTWEB_REC_CHECK_DAYS ) );
+	return max( 1, (int) apply_filters( 'insightweb_rec_check_days', INSIGHTWEB_REC_CHECK_WINDOW_DAYS ) );
+}
+
+/** Days of Search Console lag; a site can change it with the filter insightweb_rec_check_lag. */
+function insightweb_rec_check_lag(): int {
+	return max( 0, (int) apply_filters( 'insightweb_rec_check_lag', INSIGHTWEB_REC_CHECK_LAG_DAYS ) );
+}
+
+/** Days from marking done to the check: lag + window + lag (20 with the defaults). */
+function insightweb_rec_check_wait_days(): int {
+	return insightweb_rec_check_due_days( insightweb_rec_check_days(), insightweb_rec_check_lag() );
 }
 
 /** The reasons offered when a recommendation is rejected: key => label. */
@@ -682,6 +695,9 @@ function insightweb_rec_to_legacy( array $issue, ?array $round, ?array $check ):
 	if ( 'checked' === $state && $check ) {
 		$out['after']   = (array) ( $check['after'] ?? array() );
 		$out['result']  = (string) ( $check['result'] ?? '' );
+		if ( '' !== (string) ( $check['note'] ?? '' ) ) {
+			$out['note'] = (string) $check['note']; // the check's sentence (B2); earlier checks have none
+		}
 		$out['checked'] = (int) ( $check['at'] ?? 0 );
 	}
 	return $out;
@@ -742,6 +758,75 @@ function insightweb_rec_figures( string $type, string $target ): array {
 }
 
 /**
+ * Search Console daily rows summed over a window: the days present, impressions, clicks and position times impressions.
+ * Reads only the days in the window, which the check only asks for once they are final.
+ *
+ * @param string $metric 'p' (pages, keyed by page_key) or 'q' (queries, keyed by txt).
+ * @param array  $win    array{from: string, to: string} Y-m-d.
+ * @param string $where  Extra condition, with its placeholders.
+ * @param array  $args   Values for the placeholders in $where.
+ * @return array{days: int, impr: int, clicks: int, pos_x_impr: float}
+ */
+function insightweb_rec_window_sums( string $metric, array $win, string $where = '', array $args = array() ): array {
+	global $wpdb;
+	$zero = array( 'days' => 0, 'impr' => 0, 'clicks' => 0, 'pos_x_impr' => 0.0 );
+	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
+		return $zero;
+	}
+	$sql = "SELECT COUNT(DISTINCT d) AS days, SUM(impr) AS impr, SUM(clicks) AS clicks, SUM(pos * impr) AS pos_x FROM %i WHERE src = 'gsc' AND metric = %s AND period = 'day' AND d BETWEEN %s AND %s" . $where;
+	$row = $wpdb->get_row( $wpdb->prepare( $sql, array_merge( array( insightweb_si_table( 'obs' ), $metric, $win['from'], $win['to'] ), $args ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	if ( ! is_array( $row ) ) {
+		return $zero;
+	}
+	return array(
+		'days'       => (int) $row['days'],
+		'impr'       => (int) $row['impr'],
+		'clicks'     => (int) $row['clicks'],
+		'pos_x_impr' => (float) $row['pos_x'],
+	);
+}
+
+/**
+ * The inputs of one check, read from the two windows: the target's summaries, the rest of the site's (all rows minus the
+ * target's, in the same windows) and the scorer's options. A type with no reader yet gets no options, so the scorer says
+ * "too little data" for it rather than guessing.
+ *
+ * @param string $type   The recommendation type.
+ * @param string $target The page key or search term it is about.
+ * @param array  $wins   insightweb_rec_check_windows() result.
+ * @return array{target: array, control: array, opts: array}
+ */
+function insightweb_rec_check_inputs( string $type, string $target, array $wins ): array {
+	$out = array( 'target' => array(), 'control' => array(), 'opts' => array() );
+	if ( 'low-ctr' === $type || 'striking' === $type ) {
+		$metric = 'low-ctr' === $type ? 'p' : 'q';
+		$where  = 'low-ctr' === $type ? ' AND page_key = %s' : ' AND txt = %s';
+		$key    = 'low-ctr' === $type ? md5( $target ) : $target;
+		foreach ( array( 'before', 'after' ) as $side ) {
+			$t   = insightweb_rec_window_sums( $metric, $wins[ $side ], $where, array( $key ) );
+			$all = insightweb_rec_window_sums( $metric, $wins[ $side ] );
+			$out['target'][ $side ]  = $t;
+			$out['control'][ $side ] = array(
+				'days'       => $all['days'],
+				'impr'       => $all['impr'] - $t['impr'],
+				'clicks'     => $all['clicks'] - $t['clicks'],
+				'pos_x_impr' => $all['pos_x_impr'] - $t['pos_x_impr'],
+			);
+		}
+		return $out;
+	}
+	if ( 'duplicate' === $type ) {
+		$out['opts']['addresses'] = (int) ( insightweb_rec_figures( 'duplicate', $target )['addresses'] ?? 2 );
+	}
+	// Not-indexed, gap and the rule types have no reader in the check yet: their windows stay empty and the scorer says so.
+	foreach ( array( 'before', 'after' ) as $side ) {
+		$out['target'][ $side ]  = array( 'days' => 0, 'impr' => 0, 'clicks' => 0, 'pos_x_impr' => 0.0 );
+		$out['control'][ $side ] = array( 'days' => 0, 'impr' => 0, 'clicks' => 0, 'pos_x_impr' => 0.0 );
+	}
+	return $out;
+}
+
+/**
  * Set a recommendation's state. Done keeps today's figures and starts a round; rejected keeps the reason; open puts it
  * back (the entry stays, with the change in its history). Returns whether it changed.
  *
@@ -779,10 +864,10 @@ function insightweb_rec_check_due(): int {
 	if ( ! insightweb_rec_ready() ) {
 		return 0; // Reads only until the records exist; the migration makes them.
 	}
-	return insightweb_rec_run_checks( time(), insightweb_rec_check_days() );
+	return insightweb_rec_run_checks( time(), insightweb_rec_check_wait_days() );
 }
 // The daily job (includes/cron/rec-daily.php) stores the attempt, then brings held issues back on their review date and
-// runs the 14-day check, in that order. Nothing else runs them on the daily schedule.
+// runs the check, in that order. Nothing else runs them on the daily schedule.
 
 /** The Opportunity Intelligence keys an engine item may carry (the rule builder sets them when it has the evidence). */
 function insightweb_rec_oi_keys(): array {
@@ -984,9 +1069,10 @@ function insightweb_rec_source_why( array $needed, array $states, array $fresh )
 function insightweb_rec_record(): array {
 	$out = array(
 		'all'  => array(
-			'helped' => 0,
-			'same'   => 0,
-			'worse'  => 0,
+			'helped'  => 0,
+			'same'    => 0,
+			'worse'   => 0,
+			'unclear' => 0, // too little data to tell: its own number, never counted as helped
 		),
 		'type' => array(),
 	);

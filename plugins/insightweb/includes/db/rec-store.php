@@ -679,7 +679,7 @@ function insightweb_rec_bundle_status( string $bundle_id ): array {
 }
 
 /**
- * The 14-day check: every round whose wait is over is checked once, against the figures now. The result is written as a
+ * The check after the wait: every round whose wait (20 days) is over is checked once, against the windows and the rest of the site. The result is written as a
  * check row; "worse" reopens the issue, helped and same leave it checked.
  *
  * @param int $now  Unix time.
@@ -693,23 +693,31 @@ function insightweb_rec_run_checks( int $now, int $days ): int {
 	$done   = 0;
 	foreach ( (array) $rounds as $r ) {
 		$at = insightweb_rec_unix( (string) $r['at'] );
-		if ( $now < $at + $days * DAY_IN_SECONDS ) {
+		if ( $now < $at + $days * DAY_IN_SECONDS ) { // $days is the wait: lag + window + lag, so the after-window is final
 			continue;
 		}
-		$after  = insightweb_rec_figures( (string) $r['type'], (string) $r['target'] );
-		$before = json_decode( (string) $r['before_json'], true );
-		$result = insightweb_rec_verdict( (string) $r['type'], is_array( $before ) ? $before : array(), $after );
+		$wins = insightweb_rec_check_windows( $at, insightweb_rec_check_days(), insightweb_rec_check_lag() );
+		$in   = insightweb_rec_check_inputs( (string) $r['type'], (string) $r['target'], $wins );
+		$res  = insightweb_rec_check_eval( (string) $r['type'], $in['target'], $in['control'], $in['opts'] );
 		insightweb_rec_history_add(
 			array(
 				'issue_id'  => (string) $r['issue_id'],
 				'kind'      => 'check',
 				'at'        => $now,
 				'round_ref' => (int) $r['id'],
-				'result'    => $result,
-				'after'     => $after,
+				'result'    => $res['result'],
+				'note'      => $res['reason'],
+				'after'     => array(
+					'windows' => $wins,
+					'target'  => $in['target'],
+					'control' => $in['control'],
+					'effect'  => $res['effect'],
+					'z'       => $res['z'],
+					'has_control' => $res['control'],
+				),
 			)
 		);
-		insightweb_rec_set_state( (string) $r['issue_id'], insightweb_rec_after_check( $result ), array( 'at' => $now, 'reason' => 'result-' . $result, 'keep_owner' => true ) );
+		insightweb_rec_set_state( (string) $r['issue_id'], insightweb_rec_after_check( $res['result'] ), array( 'at' => $now, 'reason' => 'result-' . $res['result'], 'keep_owner' => true ) );
 		++$done;
 	}
 	return $done;
@@ -728,7 +736,7 @@ function insightweb_rec_last_cycle( string $id ): array {
 		'at'     => insightweb_rec_unix( (string) $round['at'] ),
 		'before' => is_array( $before ) ? $before : array(),
 	);
-	$check = $wpdb->get_row( $wpdb->prepare( "SELECT at, after_json, result FROM %i WHERE issue_id = %s AND kind = 'check' ORDER BY id DESC LIMIT 1", $th, $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$check = $wpdb->get_row( $wpdb->prepare( "SELECT at, after_json, result, note FROM %i WHERE issue_id = %s AND kind = 'check' ORDER BY id DESC LIMIT 1", $th, $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	if ( ! $check ) {
 		return array( $round, null );
 	}
@@ -738,6 +746,7 @@ function insightweb_rec_last_cycle( string $id ): array {
 		array(
 			'at'     => insightweb_rec_unix( (string) $check['at'] ),
 			'after'  => is_array( $after ) ? $after : array(),
+			'note'   => (string) ( $check['note'] ?? '' ),
 			'result' => (string) $check['result'],
 		),
 	);

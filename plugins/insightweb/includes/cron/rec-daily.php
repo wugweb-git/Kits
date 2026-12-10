@@ -1,7 +1,7 @@
 <?php
 /**
  * The daily recommendations job: stores one attempt for today's run, then brings held issues back on their review date
- * and runs the 14-day check. It runs on the daily schedule after the calculation (priority 25), and by hand with WP-CLI
+ * and runs the check. It runs on the daily schedule after the calculation (priority 25), and by hand with WP-CLI
  * (wp insightweb rec-run). Screens never run it: they read the store.
  *
  * An attempt is complete when every source the rules need is ok and fresh, partial when Search Console is but some
@@ -69,7 +69,7 @@ function insightweb_rec_daily( bool $by_hand = false ): array {
 			$out['attempt'] = insightweb_rec_store_attempt( $run, $items, $status, $rv, $now, $rule_eval, $cut, $extra, $list['cut_ids'] );
 		}
 		$out['reopened'] = insightweb_rec_run_reviews( $now );
-		$out['checked']  = insightweb_rec_run_checks( $now, insightweb_rec_check_days() );
+		$out['checked']  = insightweb_rec_run_checks( $now, insightweb_rec_check_wait_days() );
 		insightweb_si_run_ok( 'recs', $out );
 	} catch ( Throwable $e ) {
 		$out['error'] = $e->getMessage();

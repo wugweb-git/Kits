@@ -328,7 +328,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			/**
 			 * The recommendations' daily job now: stores today's attempt for the run (once per run, however often it is
-			 * run), then brings held issues back on their review date and runs the 14-day check. Screens only read the
+			 * run), then brings held issues back on their review date and runs the check on items marked done (20 days after). Screens only read the
 			 * result. Runs even when Search Insights is switched off, because it was started by hand.
 			 *
 			 * @subcommand rec-run

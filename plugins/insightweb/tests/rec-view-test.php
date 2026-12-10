@@ -279,8 +279,8 @@ rv_chk( 0 === strpos( $chk, 'Helped, compared with' ) && false !== strpos( $chk,
 rv_chk( 0 === strpos( insightweb_rec_view_check( 'same', array(), array(), 14 ), 'No change, compared with' ) && 0 === strpos( insightweb_rec_view_check( 'worse', array(), array(), 14 ), 'Worse, compared with' ) && '' === insightweb_rec_view_check( '', array(), array(), 14 ), 'check: no change and worse are worded the same way; no result gives nothing' );
 rv_chk( '2 addresses' === insightweb_rec_view_figures( array( 'addresses' => 2 ) ) && '1 address' === insightweb_rec_view_figures( array( 'addresses' => 1 ) ) && 'no figures' === insightweb_rec_view_figures( array() ), 'figures: a duplicate group counts addresses; none says so' );
 rv_chk( 'success' === insightweb_rec_view_check_tone( 'helped' ) && 'error' === insightweb_rec_view_check_tone( 'worse' ) && 'neutral' === insightweb_rec_view_check_tone( 'same' ), 'check: each result has its tone' );
-rv_chk( array( 'helped' => 2, 'same' => 1, 'worse' => 0 ) === insightweb_rec_view_record( array( array( 'result' => 'helped' ), array( 'result' => 'helped' ), array( 'result' => 'same' ), array( 'state' => 'rejected' ) ) ), 'track record: counts per result' );
-rv_chk( 14 === insightweb_rec_check_days() && 28 === INSIGHTWEB_REC_WINDOW_DAYS, 'the check waits 14 days; impact is per 28 days' );
+rv_chk( array( 'helped' => 2, 'same' => 1, 'worse' => 0, 'unclear' => 0 ) === insightweb_rec_view_record( array( array( 'result' => 'helped' ), array( 'result' => 'helped' ), array( 'result' => 'same' ), array( 'state' => 'rejected' ) ) ), 'track record: counts per result' );
+rv_chk( 20 === insightweb_rec_check_wait_days() && 14 === insightweb_rec_check_days() && 28 === INSIGHTWEB_REC_WINDOW_DAYS, 'the check waits 20 days (14-day windows); impact is per 28 days' );
 
 /* ---------- History lines ---------- */
 $hl = static fn( array $h ) => insightweb_rec_view_history_line( $h, array( 'bbbbbbbbbbbb' => 'Fix B' ) );

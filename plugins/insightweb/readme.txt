@@ -114,7 +114,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 
 = 1.7.0 =
 * Recommendations ranked by one unit: about how many extra clicks in 28 days, times confidence and ease. Three places: Fix first, Ranked by priority, and Investigate (what cannot be ranked yet, with the missing input named).
-* Recommendations are stored: each issue keeps one id, its evidence, its history and the owner's decision (act, investigate, monitor, hold), apart from the rules' decision. A daily run (also wp insightweb rec-run) checks done items 14 days later and reopens held items on their review date.
+* Recommendations are stored: each issue keeps one id, its evidence, its history and the owner's decision (act, investigate, monitor, hold), apart from the rules' decision. A daily run (also wp insightweb rec-run) checks done items about 20 days later, against the rest of the site and reopens held items on their review date.
 * Keywords: stop tracking and track again; decided, no action. Index status groups pages not indexed by reason and section. Clarity, Trends and Bing say why a figure is missing.
 * Custom integrations show their real state and the service's answer; presets for Meta, Pinterest and OpenAI ads.
 * Fixed: the recommendation history table is created on MySQL (schema 7); a site that missed it gets its history back once.

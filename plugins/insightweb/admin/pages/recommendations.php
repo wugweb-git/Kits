@@ -126,12 +126,13 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 	$entry = (array) ( $ctx['log'][ $id ] ?? array() );
 	if ( 'done' === $state && $entry ) {
 		/* translators: 1: date marked done, 2: date of the check. */
-		$flags .= ' ' . insightweb_pill( 'warning', sprintf( __( 'Done %1$s, checked on %2$s', 'insightweb' ), $date( (int) ( $entry['at'] ?? 0 ) ), $date( (int) ( $entry['at'] ?? 0 ) + insightweb_rec_check_days() * DAY_IN_SECONDS ) ), 'info', 'sm' );
+		$flags .= ' ' . insightweb_pill( 'warning', sprintf( __( 'Done %1$s, checked on %2$s', 'insightweb' ), $date( (int) ( $entry['at'] ?? 0 ) ), $date( (int) ( $entry['at'] ?? 0 ) + insightweb_rec_check_wait_days() * DAY_IN_SECONDS ) ), 'info', 'sm' );
 	} elseif ( 'checked' === $state && isset( $entry['result'] ) ) {
 		$words  = array(
-			'helped' => __( 'Helped', 'insightweb' ),
-			'same'   => __( 'No change', 'insightweb' ),
-			'worse'  => __( 'Worse', 'insightweb' ),
+			'helped'  => __( 'Helped', 'insightweb' ),
+			'same'    => __( 'No change', 'insightweb' ),
+			'worse'   => __( 'Worse', 'insightweb' ),
+			'unclear' => __( 'Too little data', 'insightweb' ),
 		);
 		$flags .= ' ' . insightweb_pill( insightweb_rec_view_check_tone( (string) $entry['result'] ), $words[ (string) $entry['result'] ] ?? (string) $entry['result'], '', 'sm' );
 	} elseif ( 'rejected' === $state ) {
@@ -166,9 +167,9 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 	// A done or checked item: what was compared.
 	if ( in_array( $state, array( 'done', 'checked' ), true ) && $entry ) {
 		$line = isset( $entry['result'] )
-			? insightweb_rec_view_check( (string) $entry['result'], (array) ( $entry['before'] ?? array() ), (array) ( $entry['after'] ?? array() ), insightweb_rec_check_days() )
-			/* translators: 1: figures when marked done, 2: days until the check. */
-			: sprintf( __( 'When marked done: %1$s. The same figures are read again %2$d days after that. Impact is counted per 28 days.', 'insightweb' ), insightweb_rec_view_figures( (array) ( $entry['before'] ?? array() ) ), insightweb_rec_check_days() );
+			? insightweb_rec_view_check( (string) $entry['result'], (array) ( $entry['before'] ?? array() ), (array) ( $entry['after'] ?? array() ), insightweb_rec_check_wait_days(), (string) ( $entry['note'] ?? '' ) )
+			/* translators: 1: figures when marked done, 2: days until the check, 3: days in each window, 4: days from done to the after-window. */
+			: sprintf( __( 'When marked done: %1$s. Checked about %2$d days later: the %3$d days before against the %3$d days after, from %4$d days after the change, beside the rest of the site. Impact is counted per 28 days.', 'insightweb' ), insightweb_rec_view_figures( (array) ( $entry['before'] ?? array() ) ), insightweb_rec_check_wait_days(), insightweb_rec_check_days(), insightweb_rec_check_lag() );
 		$out .= insightweb_rec_block( __( 'The check', 'insightweb' ), array( $line ) );
 	}
 
@@ -381,7 +382,7 @@ function insightweb_page_recommendations(): void {
 	if ( '' !== $text ) {
 		wp_admin_notice( esc_html( $text ), array( 'type' => $tone, 'additional_classes' => array( 'inline' ) ) );
 	}
-	echo '<p>' . esc_html( sprintf( /* translators: %d: days. */ __( 'What the stored figures suggest. Fix first comes before the ranked list; Investigate holds what cannot be ranked yet. Open an item for its evidence. Mark one done when you have acted on it: the same figures are read again %d days later, and impact is counted per 28 days.', 'insightweb' ), insightweb_rec_check_days() ) ) . '</p>';
+	echo '<p>' . esc_html( sprintf( /* translators: %d: days. */ __( 'What the stored figures suggest. Fix first comes before the ranked list; Investigate holds what cannot be ranked yet. Open an item for its evidence. Mark one done when you have acted on it: it is checked about %d days later against the rest of the site, and impact is counted per 28 days.', 'insightweb' ), insightweb_rec_check_wait_days() ) ) . '</p>';
 
 	$data = insightweb_rec_screen_data();
 	$log  = insightweb_rec_log();
@@ -479,7 +480,7 @@ function insightweb_page_recommendations(): void {
 			'deferred' => array( __( 'Nothing held', 'insightweb' ), __( 'A recommendation you hold waits here until its review date.', 'insightweb' ) ),
 			'rejected' => array( __( 'Nothing rejected', 'insightweb' ), __( 'Recommendations you reject are kept here with their reason.', 'insightweb' ) ),
 			'done'     => array( __( 'Nothing waiting for its check', 'insightweb' ), __( 'Mark an open recommendation done after you act on it.', 'insightweb' ) ),
-			'checked'  => array( __( 'Nothing checked yet', 'insightweb' ), sprintf( /* translators: %d: days. */ __( 'A done recommendation is checked %d days after you mark it.', 'insightweb' ), insightweb_rec_check_days() ) ),
+			'checked'  => array( __( 'Nothing checked yet', 'insightweb' ), sprintf( /* translators: %d: days. */ __( 'A done recommendation is checked about %d days after you mark it.', 'insightweb' ), insightweb_rec_check_wait_days() ) ),
 			'gone'     => array( __( 'Nothing here', 'insightweb' ), __( 'An open recommendation that a complete run no longer finds moves here, with its history.', 'insightweb' ) ),
 		);
 		echo insightweb_state( 'empty', $empty[ $view ][0], $empty[ $view ][1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

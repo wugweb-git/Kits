@@ -86,7 +86,7 @@ Times are stored in UTC.
 | deferred | held on purpose (decision hold), with a hold reason and a review date |
 | rejected | the owner says it is not a real issue; has a reason |
 | done | the fix is made; a round starts with the figures then |
-| checked | the 14-day result is recorded |
+| checked | the check's result is recorded (day 20) |
 | no longer applies | an accepted attempt that judged its rule no longer finds it |
 
 Allowed moves:
@@ -156,8 +156,11 @@ A recurring problem is never hidden for good: it returns on a material change.
 ## Rounds and checks
 
 - Marking done writes a round: the figures then (`before_json`) and "what was changed" (`what_changed`, one line, owner's text).
-- After 14 days (filter `insightweb_rec_check_days`, default 14) a check row is written against the figures now. Its
-  result (helped, same, worse) comes from `insightweb_rec_verdict()`. Worse reopens the issue on its own.
+- The check runs 20 days after marking done: a 3-day lag, a 14-day window, then a 3-day lag so the window is final
+  (filters `insightweb_rec_check_days` for the window, default 14, and `insightweb_rec_check_lag`, default 3). It compares
+  the 14 days before the change with the 14 days from day 3 after it, against the rest of the site (the control), and
+  writes a check row. Its result (helped, same, worse, unclear) comes from `insightweb_rec_check_eval()`. "Unclear" means
+  too little data: the item stays checked and the screen says so. Worse reopens the issue on its own.
 - Each round is checked once. Rounds stay in history.
 
 ## History
@@ -187,7 +190,7 @@ as JSON: the pages that joined and left, or the counts before and after for a la
 ## Screens and reads
 
 - `insightweb_rec_log()` returns the earlier shape (id => entry) for done, checked, rejected and deferred issues.
-- Opening a screen reads only: it creates no issue, attempt, observation or check. The 14-day check runs with the daily
+- Opening a screen reads only: it creates no issue, attempt, observation or check. The check runs with the daily
   job only (the Recommendations tab no longer runs it on opening).
 - The tab draws three places from the store: fix first (tier one, then page quality and duplicates side by side), ranked
   by priority, and investigate. One page appears in one place. The other views are the lifecycle states.

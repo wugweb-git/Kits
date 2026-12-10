@@ -668,16 +668,25 @@ function insightweb_rec_view_figures( array $f ): string {
  * @param array  $after  Figures at the check.
  * @param int    $days   Days between the two.
  */
-function insightweb_rec_view_check( string $result, array $before, array $after, int $days ): string {
+function insightweb_rec_view_check( string $result, array $before, array $after, int $days, string $note = '' ): string {
 	$words = array(
-		'helped' => __( 'Helped', 'insightweb' ),
-		'same'   => __( 'No change', 'insightweb' ),
-		'worse'  => __( 'Worse', 'insightweb' ),
+		'helped'  => __( 'Helped', 'insightweb' ),
+		'same'    => __( 'No change', 'insightweb' ),
+		'worse'   => __( 'Worse', 'insightweb' ),
+		'unclear' => __( 'Too little data', 'insightweb' ),
 	);
 	if ( ! isset( $words[ $result ] ) ) {
 		return '';
 	}
-	/* translators: 1: Helped, No change or Worse, 2: days waited, 3: figures when marked done, 4: figures at the check. */
+	if ( '' !== $note ) {
+		// The note is the check's own sentence: the figures, both windows and the rest of the site, or why it is too little data.
+		if ( 'unclear' === $result ) {
+			return $note;
+		}
+		/* translators: 1: Helped, No change or Worse, 2: the check's note: the click rate or position in both windows, and the rest of the site. */
+		return sprintf( __( '%1$s: %2$s', 'insightweb' ), $words[ $result ], $note );
+	}
+	/* translators: 1: Helped, No change, Worse or Too little data, 2: days waited, 3: figures when marked done, 4: figures at the check. */
 	return sprintf( __( '%1$s, compared with the figures when it was marked done. Then: %3$s. After %2$d days: %4$s.', 'insightweb' ), $words[ $result ], $days, insightweb_rec_view_figures( $before ), insightweb_rec_view_figures( $after ) );
 }
 
@@ -694,9 +703,10 @@ function insightweb_rec_view_check_tone( string $result ): string {
  */
 function insightweb_rec_view_record( array $log ): array {
 	$out = array(
-		'helped' => 0,
-		'same'   => 0,
-		'worse'  => 0,
+		'helped'  => 0,
+		'same'    => 0,
+		'worse'   => 0,
+		'unclear' => 0,
 	);
 	foreach ( $log as $e ) {
 		$r = (string) ( $e['result'] ?? '' );
