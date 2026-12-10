@@ -21,6 +21,10 @@ function insightweb_si_install(): void {
 	if ( get_option( INSIGHTWEB_SI_DB_OPTION ) === INSIGHTWEB_SI_DB_VERSION ) {
 		return;
 	}
+	// A failed attempt waits before the next one (owner, 11 Dec 2026): on every request, a broken table would run dbDelta again.
+	if ( get_transient( 'insightweb_si_install_throttle' ) ) {
+		return;
+	}
 	global $wpdb;
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	$c  = $wpdb->get_charset_collate();
@@ -260,15 +264,15 @@ function insightweb_si_install(): void {
 		) {$c};"
 	);
 	// dbDelta does not report a statement MySQL refused, so the version is recorded only when every table is there. Until
-	// then the old version stays and the next admin request (or the daily job) tries again; one line goes to the PHP log an hour.
+	// then the old version stays and the next attempt comes when the throttle expires (five minutes on an admin request, an hour otherwise); one line goes to the PHP log per window.
 	$missing = insightweb_si_missing_tables( insightweb_si_table_names(), true );
 	if ( $missing ) {
-		if ( ! get_transient( 'insightweb_si_install_failed' ) ) {
-			set_transient( 'insightweb_si_install_failed', 1, HOUR_IN_SECONDS );
-			error_log( 'InsightWeb: tables not created: ' . implode( ', ', $missing ) . '. Schema left at version ' . (string) get_option( INSIGHTWEB_SI_DB_OPTION, 'none' ) . ', tried again on the next admin request. MySQL said: ' . (string) $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line an hour while the tables are missing.
-		}
+		// Logged once per window: this is the first failure since the throttle last expired.
+		set_transient( 'insightweb_si_install_throttle', 1, is_admin() ? 5 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS );
+		error_log( 'InsightWeb: tables not created: ' . implode( ', ', $missing ) . '. Schema left at version ' . (string) get_option( INSIGHTWEB_SI_DB_OPTION, 'none' ) . ', tried again when the throttle expires. MySQL said: ' . (string) $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- one line an hour while the tables are missing.
 		return;
 	}
+	delete_transient( 'insightweb_si_install_throttle' );
 	update_option( INSIGHTWEB_SI_DB_OPTION, INSIGHTWEB_SI_DB_VERSION, true ); // Autoloaded: checked on every admin request.
 	add_option( 'insightweb_installed', time(), '', false );
 	/**
