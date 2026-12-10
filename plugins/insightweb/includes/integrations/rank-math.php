@@ -128,8 +128,13 @@ function insightweb_si_rankmath_gsc_run( array $days, bool $dry, string $sitekit
 		'error'   => '',
 		'via'     => 'rank-math',
 		'sitekit' => $sitekit,
+		'kept'    => array(),
 	);
-	foreach ( $days as $day ) {
+	// A day Search Console already stored is kept: Rank Math has no country rows and no hidden searches, so replacing
+	// that day would delete them. Only days with nothing stored are filled from Rank Math.
+	$fill        = insightweb_si_rankmath_days_to_fill( $days, insightweb_si_gsc_days_stored( $days ) );
+	$rep['kept'] = array_values( array_diff( $days, $fill ) );
+	foreach ( $fill as $day ) {
 		$data = insightweb_si_rankmath_gsc_day( $day );
 		if ( is_wp_error( $data ) ) {
 			continue; // Rank Math may not have every day; the others are still stored.
@@ -148,7 +153,7 @@ function insightweb_si_rankmath_gsc_run( array $days, bool $dry, string $sitekit
 		$rep['rows']        += $n;
 	}
 	if ( ! $rep['days'] && '' === $rep['error'] ) {
-		return null;
+		return null; // nothing filled: the caller logs why Site Kit could not be used
 	}
 	if ( ! $dry ) {
 		if ( '' !== $rep['error'] ) {
@@ -160,6 +165,7 @@ function insightweb_si_rankmath_gsc_run( array $days, bool $dry, string $sitekit
 					'days'  => count( $rep['days'] ),
 					'rows'  => $rep['rows'],
 					'up_to' => max( array_keys( $rep['days'] ) ),
+					'kept'  => count( $rep['kept'] ),
 					/* translators: %s: why Site Kit could not be used. */
 					'via'   => sprintf( __( 'Rank Math Analytics (Site Kit: %s)', 'insightweb' ), $sitekit ),
 				)
@@ -167,4 +173,30 @@ function insightweb_si_rankmath_gsc_run( array $days, bool $dry, string $sitekit
 		}
 	}
 	return $rep;
+}
+
+/**
+ * The days the Rank Math fallback may write: those with no Search Console total stored. Pure: tests feed it.
+ *
+ * @param string[] $days   Days asked for.
+ * @param string[] $stored Days that already have a stored Search Console total.
+ * @return string[]
+ */
+function insightweb_si_rankmath_days_to_fill( array $days, array $stored ): array {
+	return array_values( array_diff( $days, $stored ) );
+}
+
+/**
+ * Which of these days already have a Search Console total row (src gsc, metric total, period day).
+ *
+ * @param string[] $days Dates (Y-m-d).
+ * @return string[]
+ */
+function insightweb_si_gsc_days_stored( array $days ): array {
+	global $wpdb;
+	if ( ! $days ) {
+		return array();
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per day.
+	return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT d FROM %i WHERE src = 'gsc' AND metric = 'total' AND period = 'day' AND d IN (" . implode( ', ', array_fill( 0, count( $days ), '%s' ) ) . ')', array_merge( array( insightweb_si_table( 'obs' ) ), array_values( $days ) ) ) ) );
 }
