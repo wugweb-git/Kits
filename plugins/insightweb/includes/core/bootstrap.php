@@ -175,6 +175,11 @@ add_action(
 	}
 );
 
+// The tables are checked on every load, not only on an admin request (owner, 11 Dec 2026): cron, WP-CLI, REST and front-end
+// writes used to fail on a fresh install until an admin page had built them. Each check is one option read; dbDelta runs only
+// when a version differs. The keyword tables are checked inside the Search Insights check.
+insightweb_si_install();
+
 // The screens: Overview, the tabs and Settings (plain WordPress admin markup).
 require_once INSIGHTWEB_DIR . 'includes/rest/dashboard-counts.php';
 require_once INSIGHTWEB_DIR . 'includes/rest/country.php'; // the Dashboard by country

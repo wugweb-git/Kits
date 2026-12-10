@@ -9,8 +9,20 @@
 
 // phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput, WordPress.DB, PluginCheck.Security.DirectDB -- a command-line test runner.
 
+// A missing setup is a loud failure on stdout with exit 1 (11 Dec 2026). Without this, a run with InsightWeb inactive died on
+// its first call into the plugin, an undefined function, and left only the fatal, which error display can hide.
+set_exception_handler(
+	function ( $e ) {
+		fwrite( STDOUT, 'FAIL setup: ' . $e->getMessage() . "\n" );
+		exit( 1 );
+	}
+);
 if ( ! defined( 'ABSPATH' ) || ! function_exists( 'add_filter' ) ) {
-	fwrite( STDERR, "Run with wp eval-file, on a throwaway install.\n" );
+	fwrite( STDOUT, "FAIL setup: run with wp eval-file, on a throwaway install.\n" );
+	exit( 1 );
+}
+if ( ! function_exists( 'insightweb_kw_install' ) || ! function_exists( 'insightweb_si_table' ) ) {
+	fwrite( STDOUT, "FAIL setup: InsightWeb is not active on this install.\n" );
 	exit( 1 );
 }
 $dir = defined( 'INSIGHTWEB_DIR' ) ? INSIGHTWEB_DIR : dirname( __DIR__ ) . '/';

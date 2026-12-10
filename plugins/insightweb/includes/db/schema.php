@@ -278,6 +278,11 @@ function insightweb_si_install(): void {
 	do_action( 'insightweb_si_links_seed' );
 }
 add_action( 'admin_init', 'insightweb_si_install', 1 ); // Also called by the cron and WP-CLI; there are no REST routes yet.
+// Activation builds the tables straight away. Every other load checks them in the bootstrap (includes/core/bootstrap.php),
+// so cron, WP-CLI, REST and front-end writes never meet a missing table (owner, 11 Dec 2026).
+if ( function_exists( 'register_activation_hook' ) ) { // the plain tests load this file without WordPress
+	register_activation_hook( dirname( __DIR__, 2 ) . '/insightweb.php', 'insightweb_si_install' );
+}
 
 /** The short names of the tables insightweb_si_install() creates (the keyword tables are keyword-table.php's). */
 function insightweb_si_table_names(): array {
