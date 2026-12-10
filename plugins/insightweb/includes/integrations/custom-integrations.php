@@ -74,12 +74,12 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 	} elseif ( $is_new && '' === $value ) {
 		$err[] = 'url' === $type ? __( 'Paste the feed or endpoint address.', 'insightweb' ) : __( 'Paste the key or token.', 'insightweb' );
 	}
-	if ( 'url' === $type && '' !== $value && ! preg_match( '#^https?://[^\s/$.?\#][^\s]*$#i', $value ) ) {
-		$err[] = __( 'The address must start with http:// or https://.', 'insightweb' );
+	if ( 'url' === $type && '' !== $value && ! preg_match( '#^https://[^\s/$.?\#][^\s]*$#i', $value ) ) {
+		$err[] = __( 'The address must start with https://.', 'insightweb' ); // Settings → Keys keeps https addresses only.
 	}
 	$test = trim( (string) ( $in['test_url'] ?? '' ) );
-	if ( '' !== $test && ! preg_match( '#^https?://[^\s/$.?\#][^\s]*$#i', $test ) ) {
-		$err[] = __( 'The test address must start with http:// or https://.', 'insightweb' );
+	if ( '' !== $test && ! preg_match( '#^https://[^\s/$.?\#][^\s]*$#i', $test ) ) {
+		$err[] = __( 'The test address must start with https://.', 'insightweb' );
 	}
 	$header = trim( (string) ( $in['header'] ?? '' ) );
 	if ( '' !== $header && ! preg_match( '/^[A-Za-z0-9-]{1,40}$/', $header ) ) {
@@ -195,10 +195,15 @@ function insightweb_custom_test( array $def, string $value ) {
 	}
 	list( $url, $auth ) = insightweb_custom_auth_parts( $def, $value, $url );
 	$headers            = array_merge( array( 'Accept' => 'application/json, application/xml, text/xml, */*' ), $auth );
-	$res                = wp_remote_get(
+	if ( 0 !== stripos( $url, 'https://' ) ) {
+		return new WP_Error( 'insightweb_key_test', __( 'Not checked: the test address must start with https://.', 'insightweb' ) );
+	}
+	// The safe call refuses local and private addresses; no redirects, so the key is never sent on to another host.
+	$res = wp_safe_remote_get(
 		$url,
 		array(
 			'timeout'             => 20,
+			'redirection'         => 0,
 			'headers'             => $headers,
 			'limit_response_size' => 65536,
 		)

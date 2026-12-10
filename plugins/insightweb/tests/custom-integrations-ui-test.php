@@ -67,6 +67,7 @@ function insightweb_si_url( $t = '' ) { return 'https://site.example/wp-admin/ad
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_remote_get( $url, $args = array() ) { $GLOBALS['HTTP']['seen'][] = array( $url, $args ); return array( 'code' => $GLOBALS['HTTP']['code'], 'body' => $GLOBALS['HTTP']['body'] ); }
+function wp_safe_remote_get( $url, $args = array() ) { $args['safe'] = true; return wp_remote_get( $url, $args ); }
 function wp_remote_retrieve_response_code( $r ) { return $r['code']; }
 function current_user_can( $c ) { return true; }
 function admin_url( $p = '' ) { return 'https://site.example/wp-admin/' . $p; }
@@ -151,6 +152,18 @@ t( 0 === strpos( insightweb_custom_handle( 'edit', 'nope', array( 'label' => 'x'
 $GLOBALS['HTTP']['code'] = 200;
 $st = insightweb_key_test( 'INSIGHTWEB_CUSTOM_DEMO_SERVICE' );
 t( $st['ok'] && 'https://api.example/ping' === end( $GLOBALS['HTTP']['seen'] )[0], 'Test: one request to the test address' );
+$req = end( $GLOBALS['HTTP']['seen'] )[1];
+t( ! empty( $req['safe'] ) && 0 === $req['redirection'], 'Test: the safe request, with no redirects (the key is never sent on)' );
+t( 0 === strpos( (string) insightweb_custom_handle( 'edit', 'demo-service', array( 'label' => 'Renamed', 'type' => 'key', 'value' => '', 'icon' => 'key', 'test_url' => 'http://169.254.169.254/latest/' ) ), 'error:' ), 'Test address: http is refused on save' );
+t( 0 === strpos( (string) insightweb_custom_handle( 'add', '', array( 'label' => 'Plain feed', 'type' => 'url', 'value' => 'http://feed.example/rss', 'icon' => 'key' ) ), 'error:' ), 'Address value: http is refused on save (Keys would drop it)' );
+$all = (array) get_option( 'insightweb_custom_integrations', array() );
+$all['demo-service']['test_url'] = 'http://10.0.0.1/admin'; // saved by an earlier version
+update_option( 'insightweb_custom_integrations', $all );
+$n  = count( $GLOBALS['HTTP']['seen'] );
+$st = insightweb_key_test( 'INSIGHTWEB_CUSTOM_DEMO_SERVICE' );
+t( ! $st['ok'] && count( $GLOBALS['HTTP']['seen'] ) === $n, 'Test: an http test address saved earlier is not called' );
+$all['demo-service']['test_url'] = 'https://api.example/ping';
+update_option( 'insightweb_custom_integrations', $all );
 
 /* Remove. */
 t( 'removed' === insightweb_custom_handle( 'remove', 'demo-service', array() ), 'remove: done' );

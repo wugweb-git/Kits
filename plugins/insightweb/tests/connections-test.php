@@ -48,6 +48,7 @@ function content_url() { return 'https://site.example/wp-content'; }
 function add_query_arg( $a, $u ) { return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . http_build_query( $a ); }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
+function wp_safe_remote_get( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
 function wp_remote_get( $url, $args = array() ) { $GLOBALS['HTTP']['seen'][] = array( $url, $args ); return $GLOBALS['HTTP']['error'] ?? array( 'code' => $GLOBALS['HTTP']['code'], 'body' => $GLOBALS['HTTP']['body'] ); }
 function wp_remote_retrieve_response_code( $r ) { return $r['code']; }
 function wp_remote_retrieve_body( $r ) { return $r['body']; }
