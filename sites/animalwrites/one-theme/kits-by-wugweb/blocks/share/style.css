@@ -1,4 +1,0 @@
-.kits-share,.kits-social{display:flex;flex-wrap:wrap;align-items:center;gap:var(--kit-space-2) var(--kit-space-3)}
-.kits-share__label,.kits-social__label{font-weight:var(--kit-weight-strong,600)}
-.kits-share__list,.kits-social__list{display:flex;flex-wrap:wrap;gap:var(--kit-space-2);list-style:none;margin:0;padding:0}
-@media (max-width:781px){.kits-share,.kits-social{flex-direction:column;align-items:flex-start}}

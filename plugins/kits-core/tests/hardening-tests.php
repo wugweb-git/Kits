@@ -47,41 +47,11 @@ function wp_get_theme( $s = '' ) {
 	};
 }
 
-require dirname( __DIR__, 3 ) . '/sites/animalwrites/kits-core/includes/forms/form-kit.php';
 require dirname( __DIR__ ) . '/includes/registry-updates.php';
 require dirname( __DIR__ ) . '/includes/theme-updates.php';
-require dirname( __DIR__, 3 ) . '/sites/animalwrites/kits-core/includes/forms/altcha.php';
 require dirname( __DIR__ ) . '/includes/preview.php';
 
 ob_start(); // cookies and headers in the preview tests
-
-// ================= 1. form nonce endpoint =================
-t_reset();
-t( '' === kits_form_nonce_for( 'anything_at_all' ), '1: an unknown action name gets no nonce' );
-t( '' === kits_form_nonce_for( '' ), '1: an empty key gets no nonce' );
-t( '' === kits_form_nonce_for( 'delete_everything' ), '1: a key that is not a form gets no nonce' );
-add_action( 'admin_post_nopriv_contact_us', '__return_true' );
-t( '' !== kits_form_nonce_for( 'contact_us' ), '1: a form with a public handler gets its nonce' );
-t( wp_create_nonce( 'contact_us' ) === kits_form_nonce_for( 'contact_us' ), '1: the nonce is the one the form checks (action = form key)' );
-add_action( 'admin_post_members_only', '__return_true' );
-t( '' !== kits_form_nonce_for( 'members_only' ), '1: a form with a signed-in handler gets its nonce' );
-t( '' === kits_form_nonce_for( 'site_layer_form' ), '1: a form only a site layer knows is refused until it is listed' );
-add_filter( 'kits_form_nonce_actions', fn( $a ) => array_merge( $a, array( 'site_layer_form' ) ) );
-t( '' !== kits_form_nonce_for( 'site_layer_form' ), '1: kits_form_nonce_actions lists extra forms' );
-t( wp_create_nonce( 'contact_us' ) === kits_form_nonce_for( 'Contact_Us' ), '1: keys are lower-cased like the form key' );
-$_GET['form'] = 'not_a_form';
-try {
-	kits_form_nonce_json();
-	t( false, '1: the endpoint answers' );
-} catch ( T_Die $e ) {
-	t( array( 'nonce' => '' ) === $e->payload, '1: the endpoint returns an empty nonce for an unknown form' );
-}
-$_GET['form'] = 'contact_us';
-try {
-	kits_form_nonce_json();
-} catch ( T_Die $e ) {
-	t( ( $e->payload['nonce'] ?? '' ) === wp_create_nonce( 'contact_us' ), '1: the endpoint still serves a cached page a fresh key' );
-}
 
 // ================= 2. theme update integrity =================
 $bytes = 'PK-pretend-zip-bytes';
@@ -153,46 +123,6 @@ t( $res instanceof WP_Error && 'kits_no_checksum' === $res->get_error_code(), '2
 t( null === kits_update_package_sha256( 'https://other.example.test/x.zip' ), '2: kits_update_package_sha256 is null for a package that is not the theme\'s' );
 // Registry helper itself.
 t( kits_download_verified( $pkg, 'zz' ) instanceof WP_Error, '2: kits_download_verified refuses a malformed checksum before downloading' );
-
-// ================= 3. ALTCHA: atomic, single use =================
-t_reset();
-$GLOBALS['wpdb'] = new T_Wpdb();
-$solve           = function ( array $ch ) {
-	for ( $n = 0; $n <= KITS_ALTCHA_MAX; $n++ ) {
-		if ( hash( 'sha256', $ch['salt'] . $n ) === $ch['challenge'] ) {
-			return base64_encode( json_encode( array( 'algorithm' => 'SHA-256', 'challenge' => $ch['challenge'], 'number' => $n, 'salt' => $ch['salt'], 'signature' => $ch['signature'] ) ) );
-		}
-	}
-	return '';
-};
-$ch      = kits_altcha_challenge();
-$payload = $solve( $ch );
-t( '' !== $payload, '3: the test solved its challenge' );
-t( true === kits_altcha_verify( $payload ), '3: a solved challenge is accepted once' );
-t( false === kits_altcha_verify( $payload ), '3: the same answer sent again is refused' );
-$GLOBALS['t_transients'] = array(); // the old check lived in a transient: wiping it must not reopen the door
-t( false === kits_altcha_verify( $payload ), '3: the used mark is not a transient (a flushed cache does not allow a replay)' );
-t( 1 === $GLOBALS['wpdb']->count_rows() || 2 === $GLOBALS['wpdb']->count_rows(), '3: the used mark is one row in the options table' );
-// Two requests "at once": two claims of one challenge, only the first wins.
-$ch2   = kits_altcha_challenge();
-$first = kits_altcha_claim( $ch2['challenge'], time() + 600 );
-$both  = kits_altcha_claim( $ch2['challenge'], time() + 600 );
-t( true === $first && false === $both, '3: of two claims for one challenge exactly one wins' );
-// A forged or expired answer never reaches the claim.
-$bad       = json_decode( base64_decode( $payload ), true );
-$bad['signature'] = str_repeat( '0', 64 );
-t( false === kits_altcha_verify( base64_encode( json_encode( $bad ) ) ), '3: a wrong signature is refused' );
-$old        = array( 'salt' => 'abcd?expires=' . ( time() - 5 ) );
-$old['challenge'] = hash( 'sha256', $old['salt'] . 7 );
-$old_payload = base64_encode( json_encode( array( 'algorithm' => 'SHA-256', 'challenge' => $old['challenge'], 'number' => 7, 'salt' => $old['salt'], 'signature' => hash_hmac( 'sha256', $old['challenge'], kits_altcha_key() ) ) ) );
-t( false === kits_altcha_verify( $old_payload ), '3: an expired challenge is refused' );
-t( false === kits_altcha_verify( 'garbage' ), '3: garbage is refused' );
-// Pruning: expired used-marks go (at most once an hour).
-$GLOBALS['wpdb']->query( "INSERT INTO wp_options (option_name, option_value, autoload) VALUES ('kits_altcha_used_stale', '" . ( time() - 100 ) . "', 'no')" );
-$before = $GLOBALS['wpdb']->count_rows();
-$GLOBALS['t_transients'] = array();
-kits_altcha_claim( hash( 'sha256', 'fresh' ), time() + 600 );
-t( $GLOBALS['wpdb']->count_rows() === $before, '3: an expired used-mark is pruned when a new one is added (net change zero)' );
 
 // ================= 4. preview device link =================
 t_reset();

@@ -96,21 +96,6 @@ chk( false === strpos( $out, 'Confirmed' ) && false === strpos( $out, 'Events' )
 chk( '' === insightweb_overview_campaign_of( '/campaigns/one/', array( 'one' => 'x' ) ), 'no filters: no path is a campaign page' );
 chk( ! is_array( insightweb_si_ga4_fetch_camp( null, '2026-11-20' ) ) || array() === insightweb_si_ga4_fetch_camp( null, '2026-11-20' )['rows'], 'no filters: the campaign fetch returns nothing without a request' );
 
-// (b) With the Animal Writes site layer's filters.
-require dirname( $dir, 2 ) . '/sites/animalwrites/insightweb/campaign-events.php';
-$c = insightweb_si_campaign_events();
-chk( '/campaigns/' === $c['path_prefix'] && 'objection_sent' === $c['roles']['sent']['event'] && 'Objections sent' === $c['roles']['sent']['label'], 'site layer: the declared events and labels return' );
-chk( array( '2026-10-22' ) === insightweb_si_ga4_skip_days() && false !== strpos( insightweb_si_ga4_skip_sql(), '2026-10-22' ), 'site layer: the 22 Oct 2026 day is skipped' );
-chk( array( 'campaign_view' => 'camp_view', 'objection_sent' => 'camp_sent', 'objection_confirmed' => 'camp_conf' ) === insightweb_si_ga4_camp_events(), 'site layer: the three GA4 events map to the stored metrics' );
-chk( isset( insightweb_overview_sections()['campaigns'] ), 'site layer: the campaign box is in the Overview' );
-ob_start();
-insightweb_section_overview_referrers();
-insightweb_section_overview_campaigns();
-$out = ob_get_clean();
-foreach ( array( 'Objections sent', 'objection_sent and newsletter_optin', '22 Oct 2026', '25 Oct 2026', 'one GA4 tag', 'Confirm rate' ) as $t ) {
-	chk( false !== strpos( $out, $t ), 'site layer: the Overview shows "' . $t . '"' );
-}
-
 // Source scan: strings of includes/ and src/ (comments excluded) and readme.txt hold no site-only token.
 $bad = array();
 $re  = '/objection|newsletter_optin|\b\d{1,2} (?:Oct|Nov) 2026|one GA4 tag|Animal|campaign_view|\bIST\b|\b21 Oct|docs\/seo|Indian news|\bIndia\b/';
@@ -165,12 +150,10 @@ foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir . 
 }
 chk( ! $hits, 'no site address, place or content type name in includes/ strings or code (comments excluded)' . ( $hits ? ': ' . implode( '; ', $hits ) : '' ) );
 
-// Neutral defaults on a fresh site, and the Animal Writes values only with its layer: neutral-defaults-test.php and the site layer's search-paths-test.php.
-chk( is_file( __DIR__ . '/neutral-defaults-test.php' ) && is_file( dirname( $dir, 2 ) . '/sites/animalwrites/insightweb/tests/search-paths-test.php' ), 'the filter-default tests exist' );
+// Neutral defaults on a fresh site: neutral-defaults-test.php. (The Animal Writes site layer and its search-paths test left this repo on 11 Dec 2026.)
+chk( is_file( __DIR__ . '/neutral-defaults-test.php' ), 'the filter-default test exists' );
 exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/neutral-defaults-test.php' ) . ' 2>&1', $o1, $r1 );
 chk( 0 === $r1, 'neutral defaults on a fresh site: ' . ( $r1 ? implode( ' | ', array_filter( $o1, fn( $l ) => 0 === strpos( $l, 'FAIL' ) ) ) : 'all ok' ) );
-exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( dirname( $dir, 2 ) . '/sites/animalwrites/insightweb/tests/search-paths-test.php' ) . ' 2>&1', $o2, $r2 );
-chk( 0 === $r2, 'with the Animal Writes layer the old values return: ' . ( $r2 ? implode( ' | ', array_filter( $o2, fn( $l ) => 0 === strpos( $l, 'FAIL' ) ) ) : 'all ok' ) );
 
 echo $fails ? "FAILED\n" : "all ok\n";
 exit( $fails ? 1 : 0 );

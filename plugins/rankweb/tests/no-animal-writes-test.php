@@ -70,16 +70,11 @@ foreach ( $iter as $file ) {
 	}
 }
 
-// The values moved out must still exist somewhere: the site layer, outside the plugin (and no compat file inside it).
-++$count;
-if ( ! is_file( dirname( $root, 2 ) . '/sites/animalwrites/rankweb/site.php' ) ) {
-	++$fails;
-	echo "FAIL sites/animalwrites/rankweb/site.php is missing\n";
-}
+// No compat file inside the plugin: site values belong in the site's own must-use plugins.
 ++$count;
 if ( is_file( $root . '/includes/animal-writes-compat.php' ) ) {
 	++$fails;
-	echo "FAIL includes/animal-writes-compat.php is back: site values belong in sites/animalwrites/rankweb/\n";
+	echo "FAIL includes/animal-writes-compat.php is back: site values belong in the site's own must-use plugins\n";
 }
 
 echo "{$count} checks, {$fails} failed\n";

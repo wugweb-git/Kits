@@ -278,11 +278,6 @@ jobs:
           php plugins/sourceweb/tests/ai-connection-test.php
           php plugins/sourceweb/tests/no-tenant-shipped-data-test.php
 
-      - name: SourceWeb workflow list matches the workers repository
-        # Not gating until the workers repo's chore/retire-eight-workflows is merged to its main.
-        continue-on-error: true
-        if: ${{ needs.changes.outputs.sourceweb == 'true' || github.event_name == 'push' }}
-        run: php tools/ci/workers_registry_check.php
   package-dist:
     name: Package Distribution Artifacts
     # Every mandatory gate must have run and passed: no always(), so a failed, cancelled or skipped
@@ -315,9 +310,6 @@ jobs:
         run: |
           python3 tools/build/gen-vanilla-css.py --check
           php tools/validate/vanilla-css-test.php
-      - name: Animal Writes site layer tests
-        run: |
-          for f in sites/animalwrites/*/tests/*.php; do echo "== $f"; php "$f" || exit 1; done
       - name: Site and registry build (offline)
         run: python3 tools/release/build-site.py --out _site --offline
       - name: Build Distribution Packages

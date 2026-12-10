@@ -1,3 +1,0 @@
-.kits-breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem; margin: 0; padding: 0; font-size: var(--wp--preset--font-size--small, .875rem); }
-.kits-breadcrumbs a { color: inherit; }
-.kits-breadcrumbs-sep { margin-left: .25rem; opacity: .6; }

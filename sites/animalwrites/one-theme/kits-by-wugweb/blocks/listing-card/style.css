@@ -1,6 +1,0 @@
-.kits-listing-card { display: block; height: 100%; }
-.kits-listing-card > .kit-card { height: 100%; }
-.kits-card--stacked { display: block; }
-.kits-card--normal:not(.kits-library-card) { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; align-items: start; }
-.kits-library-card.kits-card--normal > .kit-card { display: grid; grid-template-columns: minmax(6rem, 30%) 1fr; align-items: start; }
-@media (max-width: 600px) { .kits-card--normal:not(.kits-library-card), .kits-library-card.kits-card--normal > .kit-card { display: block; } }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail when a plugin ships the visible text 'Animal Writes' in a string literal (outside comments).
 
-Animal Writes wording belongs in sites/animalwrites/, or comes from get_bloginfo('name'). Plugin internals named aw_ / aw- are
+Animal Writes wording belongs in the site's own must-use plugins, or comes from get_bloginfo('name'). Plugin internals named aw_ / aw- are
 not checked: they are stored option, hook and slug names kept for the live site. Files that must name the site because they
 are carry-over code gated to it are listed in tools/validate/visible-brand-allow.txt, one path per line, with a reason.
 """
@@ -34,7 +34,7 @@ for plug in sorted(os.listdir(os.path.join(ROOT, 'plugins'))):
                 for m in pat.finditer(code):
                     bad.append(f'{rel}:{i}: {m.group(2)[:100]}')
 if bad:
-    print('Visible "Animal Writes" text in plugin code (use get_bloginfo(\'name\'), a neutral word, or sites/animalwrites/):')
+    print('Visible "Animal Writes" text in plugin code (use get_bloginfo(\'name\'), a neutral word, or the site\'s own must-use plugins):')
     print('\n'.join(bad))
     sys.exit(1)
 print('ok: no visible "Animal Writes" text in plugin code')
