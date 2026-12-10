@@ -244,7 +244,7 @@ function insightweb_jobs_table( array $jobs, callable $event, callable $facts, D
 			'id'     => (string) $job['id'],
 			'job'    => '' !== (string) $job['label'] ? (string) $job['label'] : (string) $f['label'],
 			'when'   => '' !== $when ? $when : '—',
-			'last'   => $last ? ( new DateTimeImmutable( '@' . $last ) )->setTimezone( $tz )->format( 'j M, H:i' ) : '—',
+			'last'   => $last ? ( new DateTimeImmutable( '@' . $last ) )->setTimezone( $tz )->format( 'j M, H:i' ) : __( 'Not run yet', 'insightweb' ),
 			'status' => $word[0],
 			'tone'   => $word[1],
 			'why'    => (string) ( $f['problem'] ?? '' ),

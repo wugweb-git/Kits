@@ -73,6 +73,11 @@ function insightweb_si_bing_call( string $method, array $args = array() ) {
 	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	if ( 200 !== $code || ! is_array( $body ) || ! array_key_exists( 'd', $body ) ) {
 		$msg = is_array( $body ) && ! empty( $body['Message'] ) ? (string) $body['Message'] : '';
+		if ( 400 === $code && false !== stripos( $msg, 'NotAuthorized' ) ) {
+			// Bing's answer to a key it does not accept (or a site not verified there). Said in words the owner can act on,
+			// on the Connections card and the schedule (owner, 11 Dec 2026). No retry: the key does not change with the link.
+			return new WP_Error( 'insightweb_bing', __( 'Bing refused the API key. Check the key in Bing Webmaster Tools and that this site is verified there.', 'insightweb' ) );
+		}
 		/* translators: 1: API method, 2: HTTP status, 3: Bing's message. */
 		return new WP_Error( 'insightweb_bing', str_replace( array( $key, rawurlencode( $key ) ), '…', trim( sprintf( __( 'Bing %1$s answered %2$d. %3$s', 'insightweb' ), $method, $code, mb_substr( $msg, 0, 200 ) ) ) ) );
 	}

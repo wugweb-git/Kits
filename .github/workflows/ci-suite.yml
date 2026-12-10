@@ -214,6 +214,7 @@ jobs:
           php plugins/insightweb/tests/no-legacy-prefix-test.php
           php plugins/insightweb/tests/favicon-hosts-test.php
           php plugins/insightweb/tests/favicon-download-test.php
+          php plugins/insightweb/tests/bing-auth-message-test.php
           php plugins/insightweb/tests/psi-repair-test.php
           php plugins/insightweb/tests/run-log-trace-test.php
           php plugins/insightweb/tests/gsc-partial-day-test.php
