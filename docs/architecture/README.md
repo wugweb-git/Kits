@@ -11,7 +11,7 @@ plugins/            kits-core, directoryweb, rankweb, sourceweb, insightweb, mai
 themes/             kits-by-wugweb (block theme)
 packages/           shared source: design-tokens, design-system, admin-shell, shared-php, shared-js,
                     automation-contracts, rankweb-core, and one shell per plugin
-The Animal Writes site layer (one folder per plugin, loaded as must-use plugins) was removed from this repo on 11 Dec 2026 (owner); it runs on staging.animalwrites.in as `wp-content/mu-plugins/animalwrites-<plugin>/`, and the last copy in git is commit `4cf3d0d`.
+The Animal Writes site layer (one folder per plugin, loaded as must-use plugins) was removed from this repo on 11 Dec 2026 (owner); it runs on staging.animalwrites.in as `wp-content/mu-plugins/animalwrites-<plugin>/`, and the last copy in git is commit `d969444`.
 tools/              build, validate, release, playground, ci, package, tokens
 .github/workflows/  ci-suite, release-product, pages, plugin-check, release-tokens, release
 design-system/ skills/ tests/ scripts/ reports/ vendor/
