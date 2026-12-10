@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/site-claim-cta",
+	"title": "Claim your listing",
+	"category": "kits-cards",
+	"description": "Claim your listing (Animal Writes site block, the theme's own copy.)",
+	"keywords": [
+		"claim-cta",
+		"animal writes",
+		"site"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "yes-alt",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

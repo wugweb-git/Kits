@@ -11,7 +11,7 @@ plugins/            kits-core, directoryweb, rankweb, sourceweb, insightweb, mai
 themes/             kits-by-wugweb (block theme)
 packages/           shared source: design-tokens, design-system, admin-shell, shared-php, shared-js,
                     automation-contracts, rankweb-core, and one shell per plugin
-The Animal Writes site layer (one folder per plugin, loaded as must-use plugins) was removed from this repo on 11 Dec 2026 (owner); it runs on staging.animalwrites.in as `wp-content/mu-plugins/animalwrites-<plugin>/`, and the last copy in git is commit `d969444`.
+sites/animalwrites/ the Animal Writes site layer: one folder per plugin, loaded as must-use plugins
 tools/              build, validate, release, playground, ci, package, tokens
 .github/workflows/  ci-suite, release-product, pages, plugin-check, release-tokens, release
 design-system/ skills/ tests/ scripts/ reports/ vendor/
@@ -50,7 +50,7 @@ Because a plugin must stand alone, shared behaviour is generated into each plugi
 
 ## Tenant neutrality
 
-No plugin names a site. A plugin asks for a role or a value through a filter (for example `rankweb_post_type_roles`, `sourceweb_starter_sources`, `planweb_import_source`, `directoryweb_meta_fields`, `kits_features`) and a site supplies it. Everything specific to Animal Writes lives in that site's own must-use plugins, not in this repo. `tools/validate/check-visible-brand.py` fails CI if the site's name, its registration bodies or its domain appear in a plugin string. Stored option, meta and REST names that begin `aw_` are kept so existing data keeps working.
+No plugin names a site. A plugin asks for a role or a value through a filter (for example `rankweb_post_type_roles`, `sourceweb_starter_sources`, `planweb_import_source`, `directoryweb_meta_fields`, `kits_features`) and a site supplies it. Everything specific to Animal Writes lives in `sites/animalwrites/<plugin>/`. `tools/validate/check-visible-brand.py` fails CI if the site's name, its registration bodies or its domain appear in a plugin string. Stored option, meta and REST names that begin `aw_` are kept so existing data keeps working.
 
 ## Two build tracks
 

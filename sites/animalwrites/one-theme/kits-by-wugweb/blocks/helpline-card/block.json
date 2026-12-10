@@ -1,0 +1,71 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/helpline-card",
+	"title": "Helpline card",
+	"category": "kits-cards",
+	"description": "One helpline: its name, the number as a call link, opening hours and a note. Mark it urgent for an emergency number. Two layouts: normal (picture beside the text) and stacked (picture above).",
+	"keywords": [
+		"helpline",
+		"phone",
+		"emergency",
+		"help",
+		"card"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "phone",
+	"attributes": {
+		"name": {
+			"type": "string",
+			"default": "Helpline"
+		},
+		"number": {
+			"type": "string",
+			"default": "112"
+		},
+		"hours": {
+			"type": "string",
+			"default": ""
+		},
+		"note": {
+			"type": "string",
+			"default": ""
+		},
+		"urgent": {
+			"type": "boolean",
+			"default": false
+		},
+		"layout": {
+			"type": "string",
+			"default": "normal",
+			"enum": [
+				"normal",
+				"stacked"
+			]
+		}
+	},
+	"usesContext": [],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

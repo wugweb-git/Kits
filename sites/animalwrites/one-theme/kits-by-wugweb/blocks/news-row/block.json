@@ -1,0 +1,66 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/news-row",
+	"title": "News row",
+	"category": "kits-cards",
+	"description": "One story in a list: Source and Date on top, a two-line headline, a two-line summary and a rounded picture on the right. Add a dot for unread. Inside a Query Loop it fills itself from the post; elsewhere type the fields in the sidebar. The whole row is the link and has a soft hover.",
+	"keywords": [
+		"news",
+		"story",
+		"row",
+		"list",
+		"feed",
+		"headline"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "media-text",
+	"attributes": {
+		"source": {
+			"type": "string",
+			"default": ""
+		},
+		"sourceLogo": {
+			"type": "string",
+			"default": ""
+		},
+		"date": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"excerpt": {
+			"type": "string",
+			"default": ""
+		},
+		"imageUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"linkUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"unread": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

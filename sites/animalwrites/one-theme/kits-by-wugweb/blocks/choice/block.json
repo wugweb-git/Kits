@@ -1,0 +1,67 @@
+{
+	"title": "Radio buttons / checkboxes",
+	"description": "A group of radio buttons (pick one) or checkboxes (pick several), each with its label. One option per line.",
+	"keywords": [
+		"radio",
+		"checkbox",
+		"choice",
+		"options",
+		"label",
+		"form"
+	],
+	"icon": "yes-alt",
+	"attributes": {
+		"legend": {
+			"type": "string",
+			"default": "Choose one"
+		},
+		"name": {
+			"type": "string",
+			"default": "choice"
+		},
+		"type": {
+			"type": "string",
+			"enum": [
+				"radio",
+				"checkbox"
+			],
+			"default": "radio"
+		},
+		"options": {
+			"type": "string",
+			"default": "Option one\nOption two\nOption three"
+		},
+		"required": {
+			"type": "boolean",
+			"default": false
+		},
+		"inline": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/choice",
+	"category": "kits-cards",
+	"textdomain": "kits-by-wugweb",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/breadcrumbs",
+	"title": "Breadcrumbs",
+	"category": "kits-cards",
+	"description": "The trail above a title: Home, the section the item belongs to, its category, and the item. Needs no plugin.",
+	"keywords": [
+		"breadcrumbs",
+		"trail",
+		"navigation",
+		"path"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "arrow-right-alt2",
+	"attributes": {
+		"homeLabel": {
+			"type": "string",
+			"default": "Home"
+		},
+		"separator": {
+			"type": "string",
+			"default": "›"
+		},
+		"showCurrent": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

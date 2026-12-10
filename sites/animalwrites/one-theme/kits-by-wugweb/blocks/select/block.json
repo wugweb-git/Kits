@@ -1,0 +1,58 @@
+{
+	"title": "Selection (dropdown)",
+	"description": "A dropdown with its label: pick one option from a list. One option per line.",
+	"keywords": [
+		"select",
+		"dropdown",
+		"selection",
+		"options",
+		"form"
+	],
+	"icon": "arrow-down-alt2",
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Select"
+		},
+		"name": {
+			"type": "string",
+			"default": "selection"
+		},
+		"placeholder": {
+			"type": "string",
+			"default": "Choose\u2026"
+		},
+		"options": {
+			"type": "string",
+			"default": "Option one\nOption two\nOption three"
+		},
+		"required": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/select",
+	"category": "kits-cards",
+	"textdomain": "kits-by-wugweb",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true
+		},
+		"typography": {
+			"fontSize": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}

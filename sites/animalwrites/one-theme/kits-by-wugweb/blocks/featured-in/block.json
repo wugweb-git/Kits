@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/featured-in",
+	"title": "Featured in",
+	"category": "kits-cards",
+	"description": "Where the listing has been featured. The theme's own block; it shows the directoryweb output.",
+	"keywords": [
+		"featured-in",
+		"directoryweb"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "megaphone",
+	"attributes": {},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"render": "file:./render.php"
+}

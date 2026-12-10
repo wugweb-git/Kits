@@ -1,0 +1,39 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/site-share",
+	"title": "Share section",
+	"category": "kits-cards",
+	"description": "Share section (Animal Writes site block, the theme's own copy.)",
+	"keywords": [
+		"share",
+		"animal writes",
+		"site"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "share",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"render": "file:./render.php",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": ""
+		},
+		"line": {
+			"type": "string",
+			"default": ""
+		}
+	}
+}

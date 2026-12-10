@@ -1,0 +1,2 @@
+.kits-help-cards { display: grid; gap: var(--kit-space-4, 1rem); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.kits-help-title { margin-top: 0; }

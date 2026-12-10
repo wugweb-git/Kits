@@ -24,6 +24,7 @@ wugweb/ (https://github.com/wugweb-git/Kits, branch kits-suite)
 ├── .github/workflows/    # ci-suite, plugin-check, release-product, release-tokens, release, pages
 ├── skills/               # Reusable task skills (the Claude plugin marketplace is `.claude-plugin/marketplace.json`)
 ├── tests/                # Shared, integration and contract tests
+├── sites/animalwrites/   # The Animal Writes site layer (not packaged)
 ├── reports/ system/      # Audit reports and the inventory
 ├── scripts/              # Audit and token scripts
 ├── vendor/workflow/      # Local compatibility copy of the Workflow SDK

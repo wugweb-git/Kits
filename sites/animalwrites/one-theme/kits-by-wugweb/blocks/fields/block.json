@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/fields",
+	"title": "Listing fields",
+	"category": "kits-cards",
+	"description": "The fields of the listing being shown, optionally one field group. The theme's own block; it shows the directoryweb output.",
+	"keywords": [
+		"fields",
+		"directoryweb"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "index-card",
+	"attributes": {
+		"group": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"render": "file:./render.php"
+}

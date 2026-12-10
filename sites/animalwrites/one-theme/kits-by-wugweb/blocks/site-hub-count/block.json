@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/site-hub-count",
+	"title": "Section page count",
+	"category": "kits-cards",
+	"description": "Section page count (Animal Writes site block, the theme's own copy.)",
+	"keywords": [
+		"hub-count",
+		"animal writes",
+		"site"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "editor-ol",
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"usesContext": [
+		"postId",
+		"postType"
+	],
+	"render": "file:./render.php",
+	"attributes": {
+		"postType": {
+			"type": "string",
+			"default": ""
+		}
+	}
+}

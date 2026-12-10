@@ -1,0 +1,57 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "kits/sidebar-card",
+	"title": "Sidebar card",
+	"category": "kits-cards",
+	"description": "A box for the sidebar: heading, short text and one button.",
+	"keywords": [
+		"sidebar",
+		"box",
+		"card"
+	],
+	"textdomain": "kits-by-wugweb",
+	"icon": "align-pull-right",
+	"attributes": {
+		"heading": {
+			"type": "string",
+			"default": "Heading"
+		},
+		"text": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonUrl": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"usesContext": [],
+	"supports": {
+		"autoRegister": true,
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"link": true
+		},
+		"spacing": {
+			"padding": true,
+			"margin": true,
+			"blockGap": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		}
+	},
+	"render": "file:./render.php",
+	"style": "file:./style.css"
+}
