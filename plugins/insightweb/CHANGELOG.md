@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Added: each not-indexed group on the Recommendations screen says how many of its section's inspected pages are indexed, with the 95% interval. Tests: `tests/index-coverage-test.php`.
 - Added: the not-indexed figures on the Overview and the Pages view say what they cover: how many pages are inspected, how many published pages were never inspected, how old the checks are (90th percentile), and the indexed share with a 95% interval when coverage is under 90%. Tests: `tests/index-coverage-test.php`.
 - Fixed: a keyword view in a link accepts "conflicts" and "tracked_not_ranking" as well as the chip keys "conflict" and "notranked", which are the canonical values; the Pages view accepts "conflict" as well as "conflicts". Tests: `tests/view-alias-test.php`.
 - Fixed: the every-load table check runs on init, not at plugin load, so the plugin loads without WordPress's options and transients (CI load-order cases).

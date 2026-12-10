@@ -46,5 +46,22 @@ $full = insightweb_index_coverage( $states, 100, $now );
 $line = insightweb_index_coverage_line( $full, $fmt, 'about %1$d%% indexed (± %2$d)', '%d day', '%d days' );
 chk( false === strpos( $line, 'about' ), '4: at 100% coverage no share is added' );
 
+
+// 5. A section's share, from the stored states (path => [indexed, state, fetched]).
+$st = array(
+	'/blog/a/' => array( true, '', '' ),
+	'/blog/b/' => array( true, '', '' ),
+	'/blog/c/' => array( false, 'Crawled - currently not indexed', '' ),
+	'/shop/x/' => array( false, '', '' ),
+);
+$blog = insightweb_index_section_coverage( $st, 'blog' );
+chk( 3 === $blog['inspected'] && 2 === $blog['indexed'] && 1 === $blog['not_indexed'], '5: the blog section counts three inspected pages, two indexed' );
+$all  = insightweb_index_section_coverage( $st, '' );
+chk( 4 === $all['inspected'] && 2 === $all['indexed'], '5: an empty section counts the whole site' );
+$none = insightweb_index_section_coverage( $st, 'news' );
+chk( 0 === $none['inspected'] && '' === insightweb_index_section_line( $none, '%1$d not indexed of %2$d inspected in this section', 'about %1$d%% indexed (± %2$d)' ), '5: a section with nothing inspected has no line' );
+$line = insightweb_index_section_line( $blog, '%1$d not indexed of %2$d inspected in this section', 'about %1$d%% indexed (± %2$d)' );
+chk( 0 === strpos( $line, '1 not indexed of 3 inspected in this section about 67% indexed' ), '5: the line states the counts and the share' );
+
 echo $fail ? "\n$fail failed\n" : "\nall passed\n";
 exit( $fail ? 1 : 0 );

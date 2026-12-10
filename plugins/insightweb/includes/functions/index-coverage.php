@@ -112,3 +112,46 @@ function insightweb_index_coverage_site( array $states ): array {
 	}
 	return insightweb_index_coverage( $norm, $published, time() );
 }
+
+/**
+ * The coverage of one site section (the first path segment) from the stored URL Inspection states (path => [indexed,
+ * state text, fetched time]). An empty section means the whole site. Pure.
+ *
+ * @param array  $states  insightweb_si_index_states().
+ * @param string $section Section name, e.g. "blog"; '' for the whole site.
+ * @return array{inspected: int, indexed: int, not_indexed: int, share: ?float, low: ?float, high: ?float}
+ */
+function insightweb_index_section_coverage( array $states, string $section ): array {
+	$inspected = 0;
+	$indexed   = 0;
+	foreach ( $states as $path => $st ) {
+		if ( '' !== $section ) {
+			$first = explode( '/', trim( (string) $path, '/' ) )[0] ?? '';
+			if ( $first !== $section ) {
+				continue;
+			}
+		}
+		++$inspected;
+		$indexed += ! empty( $st[0] ) ? 1 : 0;
+	}
+	return array_merge(
+		array( 'inspected' => $inspected, 'indexed' => $indexed, 'not_indexed' => $inspected - $indexed ),
+		insightweb_index_share( $indexed, $inspected )
+	);
+}
+
+/**
+ * The line a not-indexed group carries for its section: how many of its inspected pages are indexed, with the interval.
+ * Pure. Empty when nothing in the section was inspected.
+ *
+ * @param array  $cov   insightweb_index_section_coverage().
+ * @param string $line  Translated: "%1$d not indexed of %2$d inspected in this section".
+ * @param string $about Translated: "about %1$d%% indexed (± %2$d)".
+ * @return string
+ */
+function insightweb_index_section_line( array $cov, string $line, string $about ): string {
+	if ( (int) $cov['inspected'] <= 0 || null === $cov['share'] ) {
+		return '';
+	}
+	return sprintf( $line, (int) $cov['not_indexed'], (int) $cov['inspected'] ) . ' ' . sprintf( $about, (int) round( 100 * $cov['share'] ), (int) round( 100 * max( $cov['share'] - $cov['low'], $cov['high'] - $cov['share'] ) ) );
+}

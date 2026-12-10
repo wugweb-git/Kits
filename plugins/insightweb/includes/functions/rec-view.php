@@ -442,6 +442,7 @@ function insightweb_rec_view_index_group( string $type, array $item, array $row 
 		'reasons'  => array_values( array_map( 'strval', array_filter( (array) ( $item['reasons'] ?? array() ), 'is_scalar' ) ) ),
 		'examples' => array_map( 'strval', array_slice( $members, 0, 5 ) ),
 		'class'    => (string) $item['index_class'],
+		'section'  => is_scalar( $item['section'] ?? null ) ? (string) $item['section'] : '',
 	);
 }
 

@@ -182,6 +182,14 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 			/* translators: %s: the reasons Search Console gives. */
 			$glines[] = sprintf( __( 'Reason given: %s', 'insightweb' ), implode( '; ', $g['reasons'] ) );
 		}
+		if ( function_exists( 'insightweb_index_section_coverage' ) && function_exists( 'insightweb_si_index_states' ) ) { // Task 1 (phase 1): the section's share, with its interval.
+			$sc = insightweb_index_section_coverage( insightweb_si_index_states(), (string) ( $g['section'] ?? '' ) );
+			/* translators: 1: pages not indexed, 2: pages inspected in the section. */
+			$sl = insightweb_index_section_line( $sc, __( '%1$s not indexed of %2$s inspected in this section', 'insightweb' ), __( 'about %1$s%% indexed (± %2$s)', 'insightweb' ) );
+			if ( '' !== $sl ) {
+				$glines[] = $sl;
+			}
+		}
 		if ( $g['examples'] ) {
 			/* translators: %s: up to five page addresses. */
 			$glines[] = sprintf( __( 'For example: %s', 'insightweb' ), implode( ', ', $g['examples'] ) );
