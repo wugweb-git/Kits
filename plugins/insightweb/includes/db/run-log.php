@@ -192,6 +192,27 @@ function insightweb_si_log_scrubbed( string $text ): string {
 }
 
 /**
+ * The server-log line for a caught error: its class, its message (with key values removed) and place, then one line per
+ * frame of the trace with file, line and function only. Arguments are left out, so a key passed to a function never
+ * reaches the log (PHP's own text for an exception can include them).
+ *
+ * @param string    $src Source key.
+ * @param Throwable $e   The error.
+ * @return string
+ */
+function insightweb_si_exception_log( string $src, Throwable $e ): string {
+	$out = array(
+		'InsightWeb ' . $src . ': ' . get_class( $e ) . ': ' . insightweb_si_log_scrubbed( $e->getMessage() ) . ' in ' . $e->getFile() . ':' . $e->getLine(),
+	);
+	$n   = 0;
+	foreach ( $e->getTrace() as $frame ) {
+		$fn    = (string) ( $frame['class'] ?? '' ) . (string) ( $frame['type'] ?? '' ) . (string) ( $frame['function'] ?? '' );
+		$out[] = '#' . $n++ . ' ' . (string) ( $frame['file'] ?? '?' ) . ':' . (int) ( $frame['line'] ?? 0 ) . ' ' . $fn . '()';
+	}
+	return insightweb_si_log_scrubbed( implode( "\n", $out ) );
+}
+
+/**
  * Run a source's job so that a PHP error (caught) or a fatal (a time or memory limit, closed at shutdown) closes the run
  * as failed, instead of leaving it "started" until the notices call it cut short. The run's message names the error's
  * class and place, never its text (which can hold a request URL, and so a key). The full message and trace go to the
@@ -213,7 +234,7 @@ function insightweb_si_run_guard( string $src, callable $fn, ...$args ) {
 		insightweb_si_guard_watch( $src, 0, true );
 		/* translators: 1: error class, 2: file and line. */
 		$msg = sprintf( __( 'The run stopped on a PHP error (%1$s in %2$s).', 'insightweb' ), get_class( $e ), basename( $e->getFile() ) . ':' . $e->getLine() );
-		error_log( insightweb_si_log_scrubbed( 'InsightWeb ' . $src . ': ' . (string) $e ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		error_log( insightweb_si_exception_log( $src, $e ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 		if ( insightweb_si_run_open( $src ) && (int) ( insightweb_si_runs()[ $src ]['started'] ?? 0 ) >= $t0 ) {
 			insightweb_si_run_fail( $src, $msg ); // Only a run this call opened (a dry run opens none).
 		}
