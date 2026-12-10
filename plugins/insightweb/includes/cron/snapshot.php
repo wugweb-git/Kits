@@ -114,12 +114,26 @@ function insightweb_si_snapshot_csv(): string {
 	$fh   = fopen( 'php://temp', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- in-memory stream.
 	fputcsv( $fh, $cols, ',', '"', '\\' );
 	foreach ( $rows as $r ) {
-		fputcsv( $fh, array_map( fn( $c ) => $r[ $c ], $cols ), ',', '"', '\\' );
+		fputcsv( $fh, array_map( fn( $c ) => insightweb_si_csv_cell( (string) $r[ $c ] ), $cols ), ',', '"', '\\' );
 	}
 	rewind( $fh );
 	$csv = (string) stream_get_contents( $fh );
 	fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- in-memory stream.
 	return $csv;
+}
+
+/**
+ * A CSV cell that a spreadsheet will not run as a formula. Search terms come from outside (Search Console, imports), so a
+ * cell that starts with =, +, -, @, a tab or a carriage return gets a leading apostrophe (OWASP's CSV injection advice).
+ * Numbers are left alone, so a figure such as -3 stays a number.
+ *
+ * @param string $s Cell text.
+ */
+function insightweb_si_csv_cell( string $s ): string {
+	if ( '' === $s || is_numeric( $s ) ) {
+		return $s;
+	}
+	return false !== strpos( "=+-@\t\r", $s[0] ) ? "'" . $s : $s;
 }
 
 /**
