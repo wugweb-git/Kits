@@ -60,7 +60,9 @@ $young_owner = insightweb_si_decide( null, 40, 12.0, null, array( '/new/' ), tru
 iw_check( false === $young_owner['conflict'], 'conflicts: a page still in its grace period, ranking poorly, is not reported' );
 
 $two_old = insightweb_si_decide( null, 0, null, null, array( '/a/', '/b/' ), true, $shown_other, array( 'main' => array( '/a/', '/b/' ), 'ranking' => array() ) );
-iw_check( true === $two_old['conflict'], 'conflicts: two owner pages past the grace period are still a conflict' );
+iw_check( false === $two_old['conflict'] && 'owners-unranked' === $two_old['status'], 'conflicts: two owner pages past the grace period and no owner ranking is "no owner ranks yet", not a conflict' );
+$two_rank = insightweb_si_decide( null, 40, 12.0, null, array( '/a/', '/b/' ), true, $shown_other, array( 'main' => array( '/a/', '/b/' ), 'ranking' => array( '/a/' ) ) );
+iw_check( true === $two_rank['conflict'] && 'conflict' === $two_rank['status'], 'conflicts: two owner pages and one of them ranks is "a different owner ranks": a conflict' );
 
 $one_young_of_two = insightweb_si_decide( null, 0, null, null, array( '/a/', '/new/' ), true, $shown_other, array( 'main' => array( '/a/', '/new/' ), 'young' => array( '/new/' ), 'ranking' => array() ) );
 iw_check( false === $one_young_of_two['conflict'], 'conflicts: a young owner does not make two owners; the old one alone does not rank' );

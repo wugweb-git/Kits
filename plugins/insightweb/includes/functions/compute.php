@@ -356,17 +356,22 @@ function insightweb_si_decide( ?int $trends, int $impr, ?float $pos28, ?float $l
 	// Position: the live check, or Search Console when it has figures newer than the check (plan §7).
 	$pos   = null !== $pos28 ? $pos28 : $live;
 	$shown = (string) ( $top[0] ?? '' );
-	// Owners still in their grace period (ctx young) are not judged. Conflicts need an owner that ranks (ctx ranking: it
-	// has impressions); no owner ranking yet is not a conflict. Without ctx ranking (the dry run) the owners stand in for it.
+	// Owners still in their grace period (ctx young) are not judged. A conflict needs an owner that ranks (ctx ranking: it
+	// has impressions): either two owners rank, or another page beats the owner that ranks. Two owner pages with no owner
+	// ranking yet are a different status, 'owners-unranked' (no owner ranks yet), not a conflict. Without ctx ranking (the
+	// dry run) the owners stand in for it.
 	$young   = (array) ( $ctx['young'] ?? array() );
 	$main    = array_values( array_diff( (array) ( $ctx['main'] ?? $owners ), $young ) );
 	$ranking = (array) ( $ctx['ranking'] ?? $owners );
 	// News items and archives share topic phrases by nature, so only other pages count as two owners. When only News
 	// items or archives own it, Google showing another News item or archive is no conflict either.
-	$conflict = count( $main ) > 1
-		|| ( $ranking && '' !== $shown && (int) ( $top[1] ?? 0 ) >= INSIGHTWEB_SI_QUICK_MIN && ! in_array( $shown, $owners, true ) && ( $main || empty( $ctx['shown_minor'] ) ) && ! insightweb_si_same_subject( $shown, $owners ) ); // the owner's own Directory type or Library item is no conflict
+	$conflict = $ranking && (
+		count( $main ) > 1
+		|| ( '' !== $shown && (int) ( $top[1] ?? 0 ) >= INSIGHTWEB_SI_QUICK_MIN && ! in_array( $shown, $owners, true ) && ( $main || empty( $ctx['shown_minor'] ) ) && ! insightweb_si_same_subject( $shown, $owners ) ) // the owner's own Directory type or Library item is no conflict
+	);
+	$unranked = ! $conflict && ! $ranking && count( $main ) > 1; // two owner pages, and none of them ranks yet
 	$priority = insightweb_si_priority( $trends, $impr, $pos, $has_page );
-	$status   = $conflict ? 'conflict' : ( $has_page ? 'has-page' : ( 'P2' === $priority ? 'gap' : '' ) );
+	$status   = $conflict ? 'conflict' : ( $unranked ? 'owners-unranked' : ( $has_page ? 'has-page' : ( 'P2' === $priority ? 'gap' : '' ) ) );
 	$label    = (string) ( $ctx['label'] ?? '' );
 	$page     = $owners ? $owners[0] : $shown;
 	$action   = '';
@@ -386,7 +391,7 @@ function insightweb_si_decide( ?int $trends, int $impr, ?float $pos28, ?float $l
 	} elseif ( $impr >= INSIGHTWEB_SI_QUICK_MIN && empty( $ctx['sourcing'] ) && insightweb_path_in( $shown, insightweb_si_news_paths() ) && insightweb_si_is_news( $label ) ) {
 		$action = 'sourcing'; // Our news items already show for it: more of them would help.
 	}
-	return compact( 'priority', 'status', 'action', 'conflict', 'pos', 'owners', 'shown' );
+	return compact( 'priority', 'status', 'action', 'conflict', 'pos', 'owners', 'shown', 'unranked' );
 }
 
 /**

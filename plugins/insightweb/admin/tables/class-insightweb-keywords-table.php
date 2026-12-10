@@ -533,11 +533,13 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			'has-page' => __( 'Has page', 'insightweb' ),
 			'gap'      => __( 'Gap', 'insightweb' ),
 			'conflict' => __( 'Conflict', 'insightweb' ),
+			'owners-unranked' => __( 'Two owner pages, none ranks yet', 'insightweb' ),
 		);
 		$tones  = array(
 			'has-page' => 'success',
 			'gap'      => 'warning',
 			'conflict' => 'error',
+			'owners-unranked' => 'neutral',
 		);
 		$out    = isset( $labels[ $item->status ] ) ? insightweb_pill( $tones[ $item->status ], $labels[ $item->status ], '', 'sm' ) : '–';
 		$note   = '';
