@@ -186,7 +186,7 @@ rd_chk( true === ( $ur_eval['clarity-flag'] ?? null ), 'urgent: the Clarity rule
 // The run's id and its window: the rule set version and the end date of the 28-day window (yesterday).
 rd_chk( 'v1:2026-12-06' === insightweb_rec_run_id( 1, '2026-12-06' ), 'the run id is the rule set version and the window end date' );
 $w = insightweb_rec_window( '2026-12-07' );
-rd_chk( '2026-12-06' === $w['to'] && '2026-11-09' === $w['from'], 'the window ends yesterday and runs 28 days' );
+rd_chk( '2026-12-04' === $w['to'] && '2026-11-07' === $w['from'], 'the window ends three days back (Search Console lag) and runs 28 days' );
 
 echo $rd_fail ? "$rd_fail failed\n" : "all ok\n";
 if ( isset( $GLOBALS['iw_fail'] ) ) {

@@ -89,6 +89,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: the weekly crawler check paces its requests to this server (one second apart), and asks again once after three seconds when the server gives no answer, so a busy host is not reported as a block (`tests/crawl-check-pacing-test.php`).
 - Fixed: a Google Alerts run that reads links but saves none is logged as a failed run, and a partly saved run says how many were not saved (`tests/alerts-run-result-test.php`).
 - Fixed: the open recommendations are found after the done ones are removed, from a scan of 1,000 rather than 200, so a long log no longer hides the open ones (`tests/rec-open-cap-test.php`).
+- Fixed: the recommendation window ends three days back, not yesterday, so days Search Console has not finalised are not read as final (`tests/rec-sources-test.php`, `tests/rec-daily-test.php`).
 
 ## 1.6.0 (30 Nov 2026)
 

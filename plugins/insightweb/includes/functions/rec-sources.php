@@ -34,8 +34,10 @@ const INSIGHTWEB_REC_CRAWL_STALE  = 8;  // The inside crawler check is weekly; a
  * @param string $today Today (Y-m-d) in the site's day.
  * @return array{from: string, to: string}
  */
+const INSIGHTWEB_REC_WINDOW_LAG = 3; // Days Search Console has not finalised at the window's end (B1-G6); the same lag as the check.
+
 function insightweb_rec_window( string $today ): array {
-	$to   = ( new DateTimeImmutable( $today ) )->modify( '-1 day' );
+	$to   = ( new DateTimeImmutable( $today ) )->modify( '-' . INSIGHTWEB_REC_WINDOW_LAG . ' days' );
 	$from = $to->modify( '-' . ( INSIGHTWEB_REC_WINDOW_DAYS - 1 ) . ' days' );
 	return array(
 		'from' => $from->format( 'Y-m-d' ),

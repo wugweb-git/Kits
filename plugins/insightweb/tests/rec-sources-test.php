@@ -42,7 +42,7 @@ $today = '2026-12-07';
 
 /* ---------- 1. Window ---------- */
 $w = insightweb_rec_window( $today );
-rsrc_check( '2026-11-09' === $w['from'] && '2026-12-06' === $w['to'], 'window is 28 days ending yesterday (9 Nov to 6 Dec 2026)' );
+rsrc_check( '2026-11-07' === $w['from'] && '2026-12-04' === $w['to'], 'window is 28 days ending three days back, for Search Console lag (7 Nov to 4 Dec 2026; B1-G6)' );
 rsrc_check( 28 === ( ( new DateTimeImmutable( $w['to'] ) )->diff( new DateTimeImmutable( $w['from'] ) )->days + 1 ), 'window holds exactly 28 days' );
 
 /* ---------- 2. Source states ---------- */
@@ -121,7 +121,7 @@ rsrc_check( '/news/x/' === $ca_path[0]['target'] && 7 === $ca_path[0]['impr'], '
 
 $bing = array(
 	array( 'metric' => 'code-4xx', 'd' => '2026-12-01', 'value' => 3 ),
-	array( 'metric' => 'code-4xx', 'd' => '2026-12-05', 'value' => 5 ),
+	array( 'metric' => 'code-4xx', 'd' => '2026-12-04', 'value' => 5 ), // the window's last final day (B1-G6)
 	array( 'metric' => 'code-5xx', 'd' => '2026-12-02', 'value' => 0 ),
 	array( 'metric' => 'robots-blocked', 'd' => '2026-10-01', 'value' => 9 ),
 	array( 'metric' => 'robots-blocked', 'd' => '2026-12-04', 'value' => 2 ),
@@ -129,7 +129,7 @@ $bing = array(
 $bc = insightweb_rec_shape_bing_crawl( $bing, $w['from'], $w['to'] );
 rsrc_check( 2 === count( $bc ), 'Bing crawl: one finding per kind with a day in the window; a zero day and an old day do not count' );
 rsrc_check( null === $bc[0]['target'] && true === $bc[0]['site_wide'] && null === $bc[0]['impr'], 'Bing crawl: site-wide finding, no address, impressions null' );
-rsrc_check( 'code-4xx' === $bc[0]['finding'] && 2 === $bc[0]['days_with'] && '2026-12-05' === $bc[0]['latest_day'] && 5.0 === $bc[0]['latest'], 'Bing crawl: 4xx on two days, latest day and its count' );
+rsrc_check( 'code-4xx' === $bc[0]['finding'] && 2 === $bc[0]['days_with'] && '2026-12-04' === $bc[0]['latest_day'] && 5.0 === $bc[0]['latest'], 'Bing crawl: 4xx on two days, latest day and its count' );
 rsrc_check( 'robots-blocked' === $bc[1]['finding'] && 1 === $bc[1]['days_with'], 'Bing crawl: robots-blocked counted only inside the window' );
 
 $cl = array(
