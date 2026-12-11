@@ -68,7 +68,8 @@ $reg = insightweb_connections();
 /* 1. Bing reads its links, crawl and keyword-volume runs. */
 t( array( 'bing', 'bing_crawl', 'bing_kw' ) === $reg['bing']['sources'], 'Bing card lists its three run-log keys' );
 t( 'bing' === $reg['bing']['source'], 'source stays a string (the first key) for code that reads one' );
-t( array( 'gsc' ) === $reg['gsc']['sources'] && array() === $reg['adsense']['sources'], 'a single key and no key still normalise' );
+t( array( 'ga4' ) === $reg['ga4']['sources'] && array() === $reg['adsense']['sources'], 'a single key and no key still normalise' );
+t( array( 'gsc', 'inspect', 'gsc_types' ) === $reg['gsc']['sources'], 'A22: Search Console lists its daily reports, URL Inspection and the property types' );
 
 update_option(
 	INSIGHTWEB_SI_RUNS,
@@ -145,6 +146,16 @@ define( 'INSIGHTWEB_GLIMPSE_KEY', 'test-value' );
 update_option( 'insightweb_conn_glimpse', '1' );
 $g = insightweb_si_sources()['glimpse'] ?? array();
 t( 31 * DAY_IN_SECONDS === (int) ( $g['every'] ?? 0 ), 'Glimpse is a monthly source once its key is set and it is connected' );
+
+/* 5. A22: each run a connection's job logs shows on its card: URL Inspection and the property types on Search Console, the
+ * monthly PageSpeed repair on PageSpeed Insights. */
+$reg5 = insightweb_connections();
+update_option( INSIGHTWEB_SI_RUNS, array( 'inspect' => array( 'ok' => 0, 'error' => array( 'time' => $now - 10, 'message' => 'No URL Inspection call worked.' ) ) ) );
+t( 'No URL Inspection call worked.' === insightweb_conn_problem( $reg5['gsc'] ), 'A22: a URL Inspection failure shows on the Search Console card' );
+update_option( INSIGHTWEB_SI_RUNS, array( 'gsc_types' => array( 'ok' => 0, 'error' => array( 'time' => $now - 10, 'message' => 'Property types could not be read.' ) ) ) );
+t( 'Property types could not be read.' === insightweb_conn_problem( $reg5['gsc'] ), 'A22: a property-types failure shows on the Search Console card' );
+update_option( INSIGHTWEB_SI_RUNS, array( 'psi-repair' => array( 'ok' => 0, 'error' => array( 'time' => $now - 10, 'message' => 'The monthly PageSpeed repair stopped.' ) ) ) );
+t( 'The monthly PageSpeed repair stopped.' === insightweb_conn_problem( $reg5['psi'] ), 'A22: a PageSpeed repair failure shows on the PageSpeed Insights card' );
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

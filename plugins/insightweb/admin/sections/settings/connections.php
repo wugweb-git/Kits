@@ -336,7 +336,7 @@ function insightweb_connections_builtin_list(): array {
 			'icon'     => 'search-console',
 			'provider' => 'sitekit',
 			'summary'  => __( 'Clicks, impressions and positions by search and page, every day.', 'insightweb' ),
-			'source'   => 'gsc',
+			'source'   => array( 'gsc', 'inspect', 'gsc_types' ), // The daily reports, URL Inspection and the property types (A22: their failures show here).
 			'module'   => 'search-console',
 		),
 		array(
@@ -354,7 +354,7 @@ function insightweb_connections_builtin_list(): array {
 			'icon'         => 'pagespeed',
 			'provider'     => 'sitekit',
 			'summary'      => __( 'Lab scores and real-user figures for the key pages, every week. Its own key also works.', 'insightweb' ),
-			'source'       => 'psi',
+			'source'       => array( 'psi', 'psi-repair' ), // The weekly runs and the monthly repair (A22: its failure shows here).
 			'module'       => 'pagespeed-insights',
 			'keys'         => array( 'INSIGHTWEB_PSI_KEY' ),
 			'key_fallback' => true,

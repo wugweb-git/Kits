@@ -5,6 +5,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 ## 1.7.0 (7 Dec 2026)
 
 - Added: a Google Trends RSS item that matches a topic or keyword keeps its rank in the feed and up to three news items (title, source, link) as Rising figures. A 404 or 410 says the Trends feed is unavailable rather than that there were no trends, a country code that is not two letters is refused before the request, and a feed with no items says so. Tests: `tests/trends-test.php`.
+- Fixed: a failed URL Inspection or property-types run shows on the Search Console card, and a failed monthly PageSpeed repair shows on the PageSpeed Insights card; before, those failures were logged but no card showed them. Tests: `tests/card-run-keys-test.php`.
 - Fixed: a value saved on Settings → Keys, including a custom integration's key or address, is kept up to 2,048 characters, the custom integration limit; it was cut at 512. Tests: `tests/connections-test.php`.
 - Changed: an OpenAI key that answers 403 with a missing scope or permission in its error is accepted as a restricted key ("Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes"); a 401 or a 403 without that text still fails. Key tests may now return an accepted message. Tests: `tests/connections-test.php`.
 - Changed: a Pinterest key that answers 401 says what the error code means: code 2 is an expired access token (make a new one), code 3 is an app on trial access (request standard access). Tests: `tests/connections-test.php`.
