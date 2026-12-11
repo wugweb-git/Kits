@@ -746,10 +746,38 @@ body.pw-ui .insightweb-actions form.insightweb-actions__group select { width: au
 /* Rising and the other list tables: column widths follow content. The widths below are shares of the table (auto layout: a column never
    shrinks below its content, so a narrow screen scrolls sideways inside .insightweb-table-wrap): the term (the long text) takes the most room; source chips, dates and growth stay narrow;
    growth reads right-aligned. The rest share what is left and their text wraps. */
-body.pw-ui .wp-list-table th.column-term, body.pw-ui .wp-list-table td.column-term { width: 30%; }
+body.pw-ui .wp-list-table th.column-term, body.pw-ui .wp-list-table td.column-term { width: 36%; min-width: 20rem; }
 body.pw-ui .wp-list-table th.column-sources, body.pw-ui .wp-list-table td.column-sources { width: 12%; }
 body.pw-ui .wp-list-table th.column-growth, body.pw-ui .wp-list-table td.column-growth { width: 6%; text-align: right; }
 body.pw-ui .wp-list-table th.column-first_seen, body.pw-ui .wp-list-table td.column-first_seen, body.pw-ui .wp-list-table th.column-last_seen, body.pw-ui .wp-list-table td.column-last_seen { width: 9%; }
+/* Rising term: the text takes the room, and the "…" menu sits at the end of its first line. */
+body.pw-ui .insightweb-term__head { display: flex; align-items: flex-start; gap: var(--insightweb-gap-icon); }
+body.pw-ui .insightweb-term__text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+body.pw-ui .insightweb-term__head > .insightweb-rowmenu { flex: none; margin-left: 0; }
+body.pw-ui .insightweb-responsive .toggle-row { display: none; }
+body.pw-ui .insightweb-term__head > .insightweb-toggle { flex: none; position: static; margin: 0; align-self: flex-start; }
+body.pw-ui .insightweb-toggle::before { position: static; top: auto; right: auto; }
+
+/* "None" / "–" with the sentence as a tooltip; the sentence shows in muted text on hover or focus, and stays in the accessible name. */
+body.pw-ui .insightweb-why { position: relative; cursor: help; }
+body.pw-ui .insightweb-why__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+body.pw-ui .insightweb-why:hover .insightweb-why__text, body.pw-ui .insightweb-why:focus .insightweb-why__text { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; display: block; color: var(--insightweb-text-muted); }
+
+/* The primary column of the responsive tables (Rising term, Keywords keyword) keeps at least 320 px on desktop. */
+body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { min-width: 20rem; }
+
+/* Below 1024 px: WordPress's own list-table responsive pattern. The term (the primary column) and the row's toggle show; the rest of the row shows when the toggle is pressed, each cell labelled by its column. */
+@media (max-width: 1023px) {
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive { min-width: 0; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive thead th:not(.check-column):not(.column-primary) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { width: auto; min-width: 0; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive tbody tr:not(.is-expanded) > td:not(.column-primary):not(.check-column) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive tbody tr.is-expanded > td { display: block; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive .toggle-row:not(.insightweb-toggle) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive .insightweb-toggle { display: inline-flex; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive tbody tr.is-expanded > td:not(.column-primary)::before { content: attr(data-colname); display: block; font-weight: var(--insightweb-fw-semibold); }
+}
+
 body.pw-ui .insightweb-source { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); }
 body.pw-ui .insightweb-actions > label { min-width: 0; max-width: 100%; } /* a long field shrinks inside a narrow screen, not past the edge */
 body.pw-ui .insightweb-actions input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }

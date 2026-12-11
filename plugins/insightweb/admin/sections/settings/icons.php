@@ -212,10 +212,15 @@ add_action(
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
-		foreach ( array_slice( insightweb_bot_icons_wanted(), 0, 5 ) as $slug ) {
-			insightweb_icon_fetch( $slug );
+		$bots = insightweb_bot_brand_domains();
+		foreach ( array_slice( array_values( array_unique( array_merge( insightweb_bot_icons_wanted(), insightweb_source_icons_wanted() ) ) ), 0, 5 ) as $slug ) {
+			if ( array_key_exists( $slug, $bots ) ) {
+				insightweb_icon_fetch( $slug );
+			} else {
+				insightweb_source_icon_fetch( $slug ); // A Rising source's brand: its site's favicon only, nothing else is sent.
+			}
 		}
-		if ( insightweb_bot_icons_wanted() && ! wp_next_scheduled( INSIGHTWEB_BOT_ICON_EVENT ) ) {
+		if ( ( insightweb_bot_icons_wanted() || insightweb_source_icons_wanted() ) && ! wp_next_scheduled( INSIGHTWEB_BOT_ICON_EVENT ) ) {
 			wp_schedule_single_event( time() + 120, INSIGHTWEB_BOT_ICON_EVENT );
 		}
 	}
@@ -227,11 +232,73 @@ add_action(
 	function () {
 		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which screen only.
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( 'server' === $tab && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === $page && current_user_can( 'manage_options' ) && insightweb_bot_icons_wanted() && ! wp_next_scheduled( INSIGHTWEB_BOT_ICON_EVENT ) ) {
+		if ( in_array( $tab, array( 'server', 'rising' ), true ) && defined( 'INSIGHTWEB_SI_SLUG' ) && INSIGHTWEB_SI_SLUG === $page && current_user_can( 'manage_options' ) && ( insightweb_bot_icons_wanted() || insightweb_source_icons_wanted() ) && ! wp_next_scheduled( INSIGHTWEB_BOT_ICON_EVENT ) ) {
 			wp_schedule_single_event( time() + 15, INSIGHTWEB_BOT_ICON_EVENT );
 		}
 	}
 );
+
+/** The Rising sources' service ids that have a site to ask (each once). */
+function insightweb_source_icon_ids(): array {
+	$out = array();
+	foreach ( insightweb_source_brands() as $brand ) {
+		if ( '' !== $brand[1] ) {
+			$out[ $brand[0] ] = $brand[1];
+		}
+	}
+	return array_keys( $out );
+}
+
+/** The site a source's logo is asked from, or ''. */
+function insightweb_source_brand_domain( string $id ): string {
+	foreach ( insightweb_source_brands() as $brand ) {
+		if ( $brand[0] === $id ) {
+			return $brand[1];
+		}
+	}
+	return '';
+}
+
+/** The Rising source brands whose logo is not stored yet and were not tried this week (the same rule as the crawler icons). */
+function insightweb_source_icons_wanted(): array {
+	$status = insightweb_icon_status();
+	$out    = array();
+	foreach ( insightweb_source_icon_ids() as $id ) {
+		$s = $status[ $id ] ?? null;
+		if ( 'monogram' !== insightweb_logo_source( $id ) || ( is_array( $s ) && (int) ( $s['time'] ?? 0 ) > time() - WEEK_IN_SECONDS ) ) {
+			continue;
+		}
+		$out[] = $id;
+	}
+	return $out;
+}
+
+/**
+ * Keep a Rising source's logo: the site's favicon, fetched server side and stored in the Media Library (the same store as the other
+ * logos). Only the source's own site is asked; no image service, no key. Never throws.
+ *
+ * @return array{ok: bool, via: string, message: string}
+ */
+function insightweb_source_icon_fetch( string $id ): array {
+	$id     = insightweb_service_canon( $id );
+	$domain = insightweb_source_brand_domain( $id );
+	$done   = static function ( bool $ok, string $message ) use ( $id ): array {
+		insightweb_icon_status_set( $id, $ok, $ok ? 'favicon' : '', $message );
+		return array( 'ok' => $ok, 'via' => $ok ? 'favicon' : '', 'message' => $message );
+	};
+	if ( '' === $domain ) {
+		return $done( false, __( 'No website is known for this source.', 'insightweb' ) );
+	}
+	if ( ! function_exists( 'insightweb_favicon_fetch' ) ) {
+		return $done( false, __( 'The favicon fetch is not available.', 'insightweb' ) );
+	}
+	$att = insightweb_favicon_fetch( $domain );
+	if ( is_wp_error( $att ) ) {
+		return $done( false, $att->get_error_message() );
+	}
+	insightweb_logo_set( $id, $att );
+	return $done( true, '' );
+}
 
 /** Where a service's icon comes from now: 'tile' (shipped), 'fetched' or 'monogram'. */
 function insightweb_logo_source( string $slug ): string {

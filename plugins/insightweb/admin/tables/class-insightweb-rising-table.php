@@ -71,6 +71,11 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		return 'term';
 	}
 
+	/** The responsive class: below 1024 px the CSS shows the term and the row's toggle, and the rest of the row on toggle. */
+	protected function get_table_classes() {
+		return array_merge( parent::get_table_classes(), array( 'insightweb-responsive' ) );
+	}
+
 	/** The owner's decisions: the only change this list makes, to its own table. */
 	protected function get_bulk_actions() {
 		return array(
@@ -265,7 +270,8 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 			$note = str_replace( '(SerpApi)', insightweb_source_mark( 'serpapi', 'SerpApi' ), esc_html( (string) $item->note ) );
 			$out .= '<br><span class="description">' . $note . '</span>';
 		}
-		return $out . insightweb_row_menu( $acts );
+		// The text takes the room; the "…" menu sits at the end of the term's first line, never on a line of its own.
+		return '<span class="insightweb-term__head"><span class="insightweb-term__text">' . $out . '</span>' . insightweb_row_menu( $acts ) . insightweb_row_toggle() . '</span>';
 	}
 
 	/**
@@ -327,7 +333,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 				? '<a href="' . esc_url( home_url( $p ) ) . '" target="_blank" rel="noopener">' . esc_html( $p ) . '</a>'
 				: esc_html( $p );
 		}
-		return $out . '<br><span class="description">' . esc_html( $v['page_note'] ) . '</span>';
+		return insightweb_why( $out, (string) $v['page_note'] );
 	}
 
 	/**
@@ -338,7 +344,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	protected function column_action( $item ) {
 		$v     = insightweb_si_rising_keyword_view( (array) $item, (string) ( $item->kw_label ?? '' ) );
 		$label = insightweb_si_actions()[ (string) $item->action ] ?? '–';
-		return esc_html( $label ) . '<br><span class="description">' . esc_html( $v['action_note'] ) . '</span>';
+		return insightweb_why( esc_html( $label ), (string) $v['action_note'] );
 	}
 
 	/**

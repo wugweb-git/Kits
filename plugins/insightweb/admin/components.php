@@ -799,18 +799,59 @@ function insightweb_brand_chip_img( string $slug, string $name, string $icon_url
  * @param string $full Full display name.
  */
 function insightweb_source_mark( string $key, string $full ): string {
-	$short = array(
-		'trends_rss' => 'Trends', 'trends_related' => 'Trends', 'trends_interest' => 'Trends', 'wikipedia' => 'Wikipedia', 'gdelt' => 'GDELT',
-		'autocomplete' => 'Autocomplete', 'ubersuggest' => 'Ubersuggest', 'vidiq' => 'vidIQ', 'openseo' => 'OpenSEO', 'paste_x' => 'X',
-		'paste_gnews' => 'Google News', 'paste_instagram' => 'Instagram', 'paste_facebook' => 'Facebook', 'paste_other' => 'Other',
-		'serpapi' => 'SerpApi', 'brightdata' => 'Bright Data',
-	);
-	$slug = insightweb_service_canon( $key );
-	$file = insightweb_brand_files()[ $slug ] ?? '';
-	if ( '' !== $file && file_exists( INSIGHTWEB_DIR . 'assets/admin/icons/' . $file . '.svg' ) ) {
-		return '<span class="insightweb-source" title="' . esc_attr( $full ) . '">' . insightweb_brand_chip( $slug, $full, 'sm', 'source' ) . '<span class="screen-reader-text">' . esc_html( $full ) . '</span></span>';
+	$short = array( 'trends_rss' => 'Trends', 'trends_related' => 'Trends', 'trends_interest' => 'Trends', 'wikipedia' => 'Wikipedia', 'gdelt' => 'GDELT', 'autocomplete' => 'Autocomplete', 'ubersuggest' => 'Ubersuggest', 'vidiq' => 'vidIQ', 'openseo' => 'OpenSEO', 'paste_x' => 'X', 'paste_gnews' => 'Google News', 'paste_instagram' => 'Instagram', 'paste_facebook' => 'Facebook', 'paste_other' => 'Other', 'serpapi' => 'SerpApi', 'semrush' => 'Semrush' );
+	$brand = insightweb_source_brands()[ $key ] ?? null;
+	if ( null !== $brand && 'monogram' !== insightweb_logo_source( $brand[0] ) ) {
+		// A logo is stored (or shipped): the logo alone, 20 px, with the full name as tooltip and accessible text.
+		return '<span class="insightweb-source" title="' . esc_attr( $full ) . '">' . insightweb_brand_icon( $brand[0], 'source', '', $full ) . '<span class="screen-reader-text">' . esc_html( $full ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is escaped where built.
 	}
+	// No logo yet, or none is known: the short name as text.
 	return '<span class="insightweb-pill insightweb-pill--tag" title="' . esc_attr( $full ) . '">' . esc_html( $short[ $key ] ?? $full ) . '</span>';
+}
+
+/**
+ * The brand behind each Rising source: [ service id the logo is kept under, the site the favicon is asked from ]. Sources of one
+ * brand share a logo; the tooltip says which source it was. Pure. The logo is fetched by the icon job, server side, from that site only.
+ *
+ * @return array<string, array{0: string, 1: string}>
+ */
+function insightweb_source_brands(): array {
+	return array(
+		'trends_rss'      => array( 'trends', 'trends.google.com' ),
+		'trends_related'  => array( 'trends', 'trends.google.com' ),
+		'trends_interest' => array( 'trends', 'trends.google.com' ),
+		'autocomplete'    => array( 'google', 'google.com' ),
+		'wikipedia'       => array( 'wikipedia', 'wikipedia.org' ),
+		'gdelt'           => array( 'gdelt', 'gdeltproject.org' ),
+		'vidiq'           => array( 'vidiq', 'vidiq.com' ),
+		'ubersuggest'     => array( 'ubersuggest', 'ubersuggest.com' ),
+		'openseo'         => array( 'openseo', 'openseo.so' ),
+		'paste_x'         => array( 'x', 'x.com' ),
+		'paste_instagram' => array( 'instagram', 'instagram.com' ),
+		'paste_facebook'  => array( 'facebook', 'facebook.com' ),
+		'paste_gnews'     => array( 'google-news', 'news.google.com' ),
+		'serpapi'         => array( 'serpapi', 'serpapi.com' ),
+		'semrush'         => array( 'semrush', 'semrush.com' ), // Bundled icon: no fetch needed.
+	);
+}
+
+/**
+ * A cell value that is "None" or "–" with its sentence as a tooltip, and the sentence shown in muted text only on hover or focus
+ * (it stays in the accessible name). The sentence is the same on every such row, so it is not printed on each one.
+ *
+ * @param string $value    Escaped value (a link, or "None" / "–").
+ * @param string $sentence The sentence, plain text.
+ */
+function insightweb_why( string $value, string $sentence ): string {
+	if ( '' === $sentence ) {
+		return $value;
+	}
+	return '<span class="insightweb-why" tabindex="0" title="' . esc_attr( $sentence ) . '">' . $value . '<span class="insightweb-why__text">' . esc_html( $sentence ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $value is escaped by the caller.
+}
+
+/** The mobile toggle of a list-table row (WordPress's own pattern: shows the hidden columns of the row below the widths that fit). */
+function insightweb_row_toggle(): string {
+	return '<button type="button" class="toggle-row insightweb-toggle"><span class="screen-reader-text">' . esc_html__( 'Show more details', 'insightweb' ) . '</span></button>';
 }
 
 /** The icon for a heading by what its text is about. */
