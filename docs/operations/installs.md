@@ -316,3 +316,18 @@ Backups first, in `~/aw-backups`: `20261211-105237-testwugweb-insightweb.tgz` (1
 | wugweb.com | 1.7.0 (7 Dec build), 185 files | 1.7.0, active, 201 files | 11 integration kinds; 512 keywords; no database error; home 200, login 200; no `error_log` file in the site root |
 
 In this build: the Meta, Pinterest, OpenAI ads and Ahrefs read adapters, the rank services' run lines, batched link writes, the Bing keyword `lang` fix, the Trends "no results" fix. Not in it: the per-source run lines and the Bing "site not in this account" message (`e1ea537c`, merged after the build). Not yet checked in a browser: the admin screens.
+
+### 11 Dec 2026: InsightWeb 1.7.0 (main `878393dd`) on test.wugweb.com and wugweb.com, over SSH
+
+Second copy of the day, under the same owner's go (both sites over SSH; all adapters first). CI green on `878393dd` (all jobs). One build (204 files, every PHP file lints clean) copied to both with `rsync -a --delete`; checksum dry run afterwards: 0 differences on each.
+
+Backups first, in `~/aw-backups`: `20261211-110718-testwugweb-insightweb.tgz` and `20261211-110729-wugweb-insightweb.tgz` (201 files each, counts match). Tables were dumped earlier the same day.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `484dac7e`), 201 files | 1.7.0, active, 204 files | Semrush read and the run-line helper loaded; 11 integration kinds; home 200, login 200; `error_log` unchanged (21,485 bytes) |
+| wugweb.com | 1.7.0 (main `484dac7e`), 201 files | 1.7.0, active, 204 files | same; home 200, login 200; no `error_log` file |
+
+Added by this build: the Semrush read, AdSense through Site Kit, the per-source run lines, the Bing "site not in this account" message.
+
+Settings changed on test.wugweb.com only, by the orchestrator at the owner's request ("all is already entered check test.wugweb.com"): the saved meta, pinterest and openai entries switched from kind "generic" to meta, pinterest and openai-ads (the earlier definitions are kept in the option `insightweb_custom_backup_20261211`); the OpenAI pixel id the owner gave in chat saved on the openai entry; one OpenAI ads read run (3 calls: no ad activity in 28 days, 50 recent pixel events). Not yet checked in a browser: the admin screens.
