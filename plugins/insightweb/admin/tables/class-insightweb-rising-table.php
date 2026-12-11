@@ -205,6 +205,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		}
 		foreach ( $this->items as $r ) {
 			$r->kw_label = $labels[ (int) $r->kw_id ] ?? '';
+			$r->kw_found = isset( $labels[ (int) $r->kw_id ] ) ? 1 : 0; // a keyword with an empty label still exists (nit 7)
 		}
 	}
 

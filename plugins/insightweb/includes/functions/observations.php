@@ -21,7 +21,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array{linked: bool, keyword: string, page: string, action: string, page_note: string, action_note: string}
  */
 function insightweb_si_rising_keyword_view( array $row, string $kw_label ): array {
-	$linked = (int) ( $row['kw_id'] ?? 0 ) > 0 && '' !== $kw_label;
+	// The keyword exists when the row says so (kw_found, from the query); a label alone does not say it, since a keyword
+	// can have an empty label and still exist (audit nit 7).
+	$exists = array_key_exists( 'kw_found', $row ) ? (bool) $row['kw_found'] : '' !== $kw_label;
+	$linked = (int) ( $row['kw_id'] ?? 0 ) > 0 && $exists;
 	$page   = (string) ( $row['page'] ?? '' );
 	$action = (string) ( $row['action'] ?? '' );
 	if ( $linked ) {

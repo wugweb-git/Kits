@@ -200,5 +200,6 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - Fixed: eleven run entry points (Bing, GA4, Glimpse, Search Console types, URL Inspection, SERP drivers, recommendations, the daily run, the nightly rollup, tool imports, PageSpeed) close their run as failed on a PHP error instead of leaving it "started" (`tests/run-guard-entries-test.php`).
 - Fixed: the daily recommendations read loads only the search terms the striking rule can use (50 impressions or more, not dismissed, no excluded role), not every term in striking distance, so a large site uses less memory; the screens read is unchanged (`tests/striking-read-test.php`).
+- Fixed: the inside crawler check's time budget is checked after each pause, so a pause cannot carry a run past it (`tests/crawl-stop-clock-test.php`); a Rising term whose keyword exists with an empty label is still shown as linked to it, and only a deleted keyword is called gone (`tests/rising-keyword-link-test.php`).
 
 ## 1.6.0 (30 Nov 2026)

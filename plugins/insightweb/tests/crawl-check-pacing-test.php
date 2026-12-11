@@ -24,7 +24,7 @@ $src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/integrations/
 $chk( 1 === preg_match( '/const INSIGHTWEB_SI_CRAWL_PAUSE\s*=\s*([0-9.]+)/', $src, $m ) && (float) $m[1] >= 1, 'pacing: the inside run has a pause of at least one second between requests' );
 $chk( 1 === preg_match( '/sleep\(\s*INSIGHTWEB_SI_CRAWL_PAUSE\s*\)/', $src ), 'pacing: the inside loop sleeps INSIGHTWEB_SI_CRAWL_PAUSE between requests' );
 $chk( 1 === preg_match( "/INSIGHTWEB_SI_CRAWL_RETRY_PAUSE|'retry'\s*=>|retry_needed|\\\$retry/", $src ), 'retry: a server request with no answer is asked again after a pause' );
-$chk( 1 === preg_match( '/time\(\) - \$start > INSIGHTWEB_SI_CRAWL_TIME/', $src ), 'bounded: the run still stops at INSIGHTWEB_SI_CRAWL_TIME with the pauses in it' );
+$chk( 1 === preg_match( '/insightweb_si_crawl_over_time\( \$start, time\(\) \)/', $src ) && 1 === preg_match( '/return \$now - \$start > INSIGHTWEB_SI_CRAWL_TIME/', $src ), 'bounded: the run still stops at INSIGHTWEB_SI_CRAWL_TIME, checked after the pauses' );
 
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

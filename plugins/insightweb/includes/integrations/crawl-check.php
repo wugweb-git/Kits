@@ -159,6 +159,17 @@ function insightweb_si_crawl_ask( string $url, string $ua ) {
 }
 
 /**
+ * Whether the inside run has used its time budget. Checked after each pause and before the next request. The clock is
+ * passed in, so the test can drive it.
+ *
+ * @param int $start Unix time the run started.
+ * @param int $now   Unix time now.
+ */
+function insightweb_si_crawl_over_time( int $start, int $now ): bool {
+	return $now - $start > INSIGHTWEB_SI_CRAWL_TIME;
+}
+
+/**
  * The run itself; insightweb_si_crawl_run() calls it so a PHP error closes the run.
  *
  * @param bool $dry See above.
@@ -176,12 +187,12 @@ function insightweb_si_crawl_run_unguarded( bool $dry = false ): array {
 	$cut    = false;
 	foreach ( insightweb_si_crawl_agents() as $agent => $ua ) {
 		foreach ( $plan['pages'] as $p ) {
-			if ( time() - $start > INSIGHTWEB_SI_CRAWL_TIME ) {
-				$cut = true;
-				break 2;
-			}
 			if ( $checks ) {
 				sleep( INSIGHTWEB_SI_CRAWL_PAUSE ); // Paced: one request at a time, with a gap (A19).
+			}
+			if ( insightweb_si_crawl_over_time( $start, time() ) ) { // after the pause, so the pause counts (nit 4)
+				$cut = true;
+				break 2;
 			}
 			$t    = microtime( true );
 			$resp = insightweb_si_crawl_ask( $p['url'], $ua );
