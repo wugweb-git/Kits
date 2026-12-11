@@ -225,7 +225,7 @@ function insightweb_custom_test( array $def, string $value ) {
 		if ( false !== strpos( $text, 'scope' ) ) {
 			return array(
 				'ok'      => true,
-				'message' => __( 'Key accepted for the model list. Text generation is not checked by this test.', 'insightweb' ),
+				'message' => __( 'Key accepted. It is a restricted key without model-list permission. Text generation is not checked by this test.', 'insightweb' ),
 			);
 		}
 		// A plain refusal names no missing scope: OpenAI gives the same 403 for a key without access, so it is not accepted.
