@@ -157,8 +157,10 @@ function insightweb_key_test_semrush( string $value ) {
 	if ( 200 === $code && ctype_digit( $body ) ) {
 		return true;
 	}
+	// Scrubbed before it is cut to 120 characters, so a key cut by the limit cannot leave its start on screen.
+	$reply = mb_substr( insightweb_key_scrub( wp_strip_all_tags( $body ), $value ), 0, 120 );
 	/* translators: 1: HTTP status, 2: Semrush's reply. */
-	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( sprintf( __( 'Semrush answered %1$d. %2$s', 'insightweb' ), $code, mb_substr( wp_strip_all_tags( $body ), 0, 120 ) ), $value ) );
+	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( sprintf( __( 'Semrush answered %1$d. %2$s', 'insightweb' ), $code, $reply ), $value ) );
 }
 
 /**
@@ -215,7 +217,13 @@ function insightweb_key_scrub( string $message, string $value ): string {
 	if ( '' === $value ) {
 		return $message;
 	}
-	return str_replace( array( $value, rawurlencode( $value ) ), '…', $message );
+	// Every form a key can take in a URL or an echoed reply: raw, rawurlencode, urlencode, HTML, and either letter case.
+	$forms = array( $value, rawurlencode( $value ), urlencode( $value ), htmlspecialchars( $value, ENT_QUOTES ) );
+	$forms = array_unique( array_merge( $forms, array_map( 'strtolower', $forms ), array_map( 'strtoupper', $forms ) ) );
+	usort( $forms, static fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) ); // Longest first, so no form is cut by a shorter one.
+	$message = str_replace( $forms, '…', $message );
+	// A key in a query string, whatever its value turned out to be.
+	return (string) preg_replace( '/([?&]key=)[^&\s"\'<>]*/i', '$1…', $message );
 }
 
 /**

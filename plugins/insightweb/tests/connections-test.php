@@ -45,7 +45,7 @@ function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
 function home_url( $p = '' ) { return 'https://site.example' . $p; }
 function plugins_url( $p = '', $f = '' ) { return 'https://site.example/wp-content/plugins/insightweb/' . $p; }
 function content_url() { return 'https://site.example/wp-content'; }
-function add_query_arg( $a, $u ) { return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . http_build_query( $a ); }
+function add_query_arg( $a, $b, $c = null ) { if ( null === $c ) { $u = $b; $pairs = (array) $a; } else { $u = $c; $pairs = array( $a => $b ); } $q = array(); foreach ( $pairs as $k => $x ) { $q[] = $k . '=' . $x; } return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . implode( '&', $q ); } // As WordPress's build_query: no encoding; the caller encodes.
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_safe_remote_get( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
@@ -201,6 +201,26 @@ t( ! $st['ok'] && false !== stripos( $st['message'], 'not a Google Alerts' ), 'f
 $st = insightweb_key_test( 'INSIGHTWEB_PSI_KEY' );
 t( ! $st['ok'] && false !== stripos( $st['message'], 'Not set' ), 'a key that is not set says so' );
 t( 'a…b' === insightweb_key_scrub( 'asecretb', 'secret' ), 'scrub replaces the secret' );
+/* Semrush: the key is in the query string, so it can come back in an error, an echoed URL or a cut body. A key with a space
+   differs between urlencode and rawurlencode, so both forms are checked. */
+$sk = 'Sec ret/K=1';
+$GLOBALS['HTTP']['error'] = new WP_Error( 'http_request_failed', 'cURL error 6: Could not resolve https://www.semrush.com/users/countapiunits.html?key=' . urlencode( $sk ) );
+$st = insightweb_key_test_semrush( $sk );
+t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'Sec' ) && false === strpos( $st->get_error_message(), 'K%3D' ), 'semrush: a request error that carries the key in urlencode form shows no part of the key' );
+unset( $GLOBALS['HTTP']['error'] );
+$GLOBALS['HTTP']['code'] = 400;
+$GLOBALS['HTTP']['body'] = 'ERROR 50 :: bad key ' . urlencode( $sk ) . ' sent';
+$st = insightweb_key_test_semrush( $sk );
+t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'Sec' ) && false === strpos( $st->get_error_message(), 'K%3D' ), 'semrush: a reply that echoes the key in urlencode form shows no part of it' );
+$GLOBALS['HTTP']['body'] = str_repeat( 'x', 110 ) . 'SecretKey123';
+$st = insightweb_key_test_semrush( 'SecretKey123' );
+t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'Secret' ), 'semrush: a reply cut at 120 characters does not leave the start of the key' );
+$GLOBALS['HTTP']['code'] = 200;
+$GLOBALS['HTTP']['body'] = '42';
+$GLOBALS['HTTP']['seen'] = array();
+insightweb_key_test_semrush( $sk );
+$u = $GLOBALS['HTTP']['seen'][0][0] ?? '';
+t( false !== strpos( $u, 'key=' . rawurlencode( $sk ) ) && false === strpos( $u, '%2520' ), 'semrush: the key goes in the URL encoded once, as WordPress expects' );
 
 /* 6. Schedule table */
 $jobs   = array(
