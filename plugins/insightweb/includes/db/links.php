@@ -39,20 +39,18 @@ function insightweb_si_link_auto_type( string $anchor ): string {
 }
 
 /**
- * Add a link, or move its dates when it is there already (first_seen only earlier, last_seen only later). The type and
- * hidden flag of a row already there are the owner's and never change here.
+ * One link row as the table stores it: its key and its values in column order, or null when it is not valid (no
+ * domain or no target). Shared by the single-row and the batched writer.
  *
- * @param array $l domain or from_url (one is needed), linked_url, anchor, links, first_seen, last_seen (Y-m-d; default
- *                 today), source, type, note.
- * @return int 1 added, 2 updated, 0 unchanged, -1 failed or not valid.
+ * @param array $l As insightweb_si_link_put() takes it.
+ * @return array{key: string, values: array}|null
  */
-function insightweb_si_link_put( array $l ): int {
-	global $wpdb;
+function insightweb_si_link_row( array $l ): ?array {
 	$from   = esc_url_raw( trim( (string) ( $l['from_url'] ?? '' ) ) );
 	$domain = insightweb_si_link_domain( '' !== trim( (string) ( $l['domain'] ?? '' ) ) ? (string) $l['domain'] : $from );
 	$to     = esc_url_raw( trim( (string) ( $l['linked_url'] ?? '' ) ) );
 	if ( '' === $domain || '' === $to ) {
-		return -1;
+		return null;
 	}
 	$today  = wp_date( 'Y-m-d' );
 	$first  = preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $l['first_seen'] ?? '' ) ) ? $l['first_seen'] : $today;
@@ -65,7 +63,6 @@ function insightweb_si_link_put( array $l ): int {
 	// next monthly read updates its dates instead of adding a row (Codex, PR #91). The date is last_seen.
 	$src_key = insightweb_si_link_source_key( $source );
 	$key     = md5( strtolower( '' !== $from ? $from : $domain ) . '|' . $to . '|' . $anchor . '|' . strtolower( $src_key ) );
-	$t      = insightweb_si_table( 'links' );
 	$values = array(
 		$key,
 		mb_substr( $domain, 0, 191 ),
@@ -80,6 +77,26 @@ function insightweb_si_link_put( array $l ): int {
 		'spam' === $type ? 1 : 0,
 		mb_substr( (string) ( $l['note'] ?? '' ), 0, 255 ),
 	);
+	return array( 'key' => $key, 'values' => $values );
+}
+
+/**
+ * Add a link, or move its dates when it is there already (first_seen only earlier, last_seen only later). The type and
+ * hidden flag of a row already there are the owner's and never change here.
+ *
+ * @param array $l domain or from_url (one is needed), linked_url, anchor, links, first_seen, last_seen (Y-m-d; default
+ *                 today), source, type, note.
+ * @return int 1 added, 2 updated, 0 unchanged, -1 failed or not valid.
+ */
+function insightweb_si_link_put( array $l ): int {
+	global $wpdb;
+	$row = insightweb_si_link_row( $l );
+	if ( null === $row ) {
+		return -1;
+	}
+	$key    = $row['key'];
+	$values = $row['values'];
+	$t      = insightweb_si_table( 'links' );
 	if ( insightweb_si_db_is_sqlite() ) {
 		// SQLite: one statement whose SET merges inside the database (MIN and MAX for the MySQL LEAST and GREATEST), so a
 		// stale writer cannot roll a date or the count back (A28, B2). The count says added (1) or updated (2).
@@ -99,6 +116,64 @@ function insightweb_si_link_put( array $l ): int {
 		)
 	);
 	return false === $n ? -1 : (int) $n;
+}
+
+/**
+ * The batched upsert for $n link rows: the single-row statement with one VALUES group per row. MySQL keeps the single-row
+ * ON DUPLICATE KEY UPDATE clause verbatim; SQLite uses ON CONFLICT with the same merge (A20).
+ *
+ * @param int  $n      Rows in the statement.
+ * @param bool $sqlite Whether the database is SQLite.
+ */
+function insightweb_si_link_batch_sql( int $n, bool $sqlite ): string {
+	$cols   = '(link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note)';
+	$values = implode( ', ', array_fill( 0, $n, '(%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s)' ) );
+	if ( $sqlite ) {
+		return 'INSERT INTO %i ' . $cols . ' VALUES ' . $values . ' ON CONFLICT (link_key) DO UPDATE SET first_seen = MIN(COALESCE(first_seen, excluded.first_seen), excluded.first_seen), last_seen = MAX(COALESCE(last_seen, excluded.last_seen), excluded.last_seen), links = MAX(links, excluded.links)';
+	}
+	return 'INSERT INTO %i ' . $cols . ' VALUES ' . $values . ' ON DUPLICATE KEY UPDATE first_seen = LEAST(COALESCE(first_seen, VALUES(first_seen)), VALUES(first_seen)), last_seen = GREATEST(COALESCE(last_seen, VALUES(last_seen)), VALUES(last_seen)), links = GREATEST(links, VALUES(links))';
+}
+
+/**
+ * Add or move many links, in statements of up to 200 rows. One code per input row, in order, as insightweb_si_link_put()
+ * gives for it: 1 added, 2 updated (already there, or repeated earlier in this call), -1 failed or not valid. A chunk whose
+ * statement fails marks all its rows -1 (A20).
+ *
+ * @param array[] $rows Rows as insightweb_si_link_put() takes them.
+ * @return int[]
+ */
+function insightweb_si_link_put_many( array $rows ): array {
+	global $wpdb;
+	$codes = array_fill( 0, count( $rows ), -1 );
+	$ok    = array();
+	foreach ( $rows as $i => $l ) {
+		$row = insightweb_si_link_row( (array) $l );
+		if ( null !== $row ) {
+			$ok[ $i ] = $row;
+		}
+	}
+	$t      = insightweb_si_table( 'links' );
+	$sqlite = insightweb_si_db_is_sqlite();
+	foreach ( array_chunk( $ok, 200, true ) as $chunk ) {
+		$keys = array_values( array_unique( array_map( fn( $r ) => $r['key'], $chunk ) ) );
+		$have = array();
+		$in   = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
+		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT link_key FROM %i WHERE link_key IN (' . $in . ')', ...array_merge( array( $t ), $keys ) ) ) as $k ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$have[ $k ] = true;
+		}
+		$args = array( $t );
+		$part = array();
+		foreach ( $chunk as $i => $row ) {
+			$part[ $i ]          = isset( $have[ $row['key'] ] ) ? 2 : 1;
+			$have[ $row['key'] ] = true;
+			$args                = array_merge( $args, $row['values'] );
+		}
+		$n = $wpdb->query( $wpdb->prepare( insightweb_si_link_batch_sql( count( $chunk ), $sqlite ), ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		foreach ( $part as $i => $code ) {
+			$codes[ $i ] = false === $n ? -1 : $code;
+		}
+	}
+	return $codes;
 }
 
 add_filter( 'removable_query_args', fn( $args ) => array_merge( (array) $args, array( 'linked', 'links_imported' ) ) );

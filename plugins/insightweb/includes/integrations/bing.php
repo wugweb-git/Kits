@@ -409,20 +409,21 @@ function insightweb_si_bing_run_unguarded( array $args = array() ): array {
 					);
 					return $rep;
 				}
+				$batch = array();
 				foreach ( $l['links'] as $v ) {
 					if ( '' === insightweb_si_link_domain( $v[1] ) || '' === esc_url_raw( $v[0] ) ) {
 						++$rep['skipped']; // No usable address: nothing to store.
 						continue;
 					}
-					$n = insightweb_si_link_put(
-						array(
-							'from_url'   => $v[1],
-							'linked_url' => $v[0],
-							'anchor'     => $v[2],
-							'source'     => INSIGHTWEB_SI_BING_SOURCE,
-							'type'       => insightweb_si_link_auto_type( $v[2] ),
-						)
+					$batch[] = array(
+						'from_url'   => $v[1],
+						'linked_url' => $v[0],
+						'anchor'     => $v[2],
+						'source'     => INSIGHTWEB_SI_BING_SOURCE,
+						'type'       => insightweb_si_link_auto_type( $v[2] ),
 					);
+				}
+				foreach ( insightweb_si_link_put_many( $batch ) as $n ) { // A20: statements of up to 200 links
 					if ( 1 === $n ) {
 						++$rep['added'];
 					} elseif ( $n >= 0 ) {

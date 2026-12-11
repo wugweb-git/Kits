@@ -258,6 +258,7 @@ jobs:
           php plugins/insightweb/tests/card-run-keys-test.php
           php plugins/insightweb/tests/rankmath-scores-batch-test.php
           php plugins/insightweb/tests/runs-close-test.php
+          php plugins/insightweb/tests/links-batch-test.php
           php plugins/insightweb/tests/daily-run-lock-test.php
           php plugins/insightweb/tests/observations-test.php
           php plugins/insightweb/tests/rising-borrowed-test.php

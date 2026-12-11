@@ -239,9 +239,13 @@ function insightweb_si_links_import_store( array $parsed, string $source, string
 	if ( '' !== $res['error'] ) {
 		return $res;
 	}
+	$rows = array();
 	foreach ( $parsed['rows'] as $row ) {
 		$row['type'] = insightweb_si_link_auto_type( (string) $row['anchor'] );
-		$n           = insightweb_si_link_put( $row );
+		$rows[]      = $row;
+	}
+	$codes = $rows ? insightweb_si_link_put_many( $rows ) : array(); // A20: statements of up to 200 links
+	foreach ( $codes as $n ) {
 		if ( 1 === $n ) {
 			++$res['added'];
 		} elseif ( $n >= 0 ) {

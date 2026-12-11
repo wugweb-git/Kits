@@ -106,6 +106,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Site notes (`includes/functions/site-notes.php`): stored in obs (src note), dashed markers on the Overview chart.
 - Fixed: on an SQLite connection (the Playground test database), keyword, link, recommendation and trends writes use SQLite forms that merge, skip repeats and check their results; MySQL keeps its statements unchanged, and a failed keyword or link write is logged or reported as failed, not as already there. Tests: `tests/sql-portable-test.php`.
 - Fixed: a recommendation link that the database could not save shows "Not saved" on the Recommendations screen, not nothing (`tests/rec-view-test.php`).
+- Changed: a Search Console Links import and a Bing links read write their links in statements of up to 200 links, not one statement per link; the counts are the same (`tests/links-batch-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 
