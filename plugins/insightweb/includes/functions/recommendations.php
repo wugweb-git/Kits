@@ -1427,6 +1427,43 @@ function insightweb_rec_daily_list( int $per_rule ): array {
 }
 
 /**
+ * The search terms in striking distance, mapped to the rule's fields. With $min_impr above 0 (the daily run) the read also
+ * drops what the striking rule skips anyway: terms under $min_impr impressions, dismissed terms and terms in an excluded
+ * role, so a large site holds only the terms the rule can use (audit B1-G4). With 0 (the screens) it reads every term in
+ * range, up to the screens' scan limit, as before.
+ *
+ * @param int $from     Striking distance, from.
+ * @param int $to       Striking distance, to.
+ * @param int $min_impr Impressions floor for the narrowed read; 0 for the screens' read.
+ * @return array<int,array<string,mixed>>
+ */
+function insightweb_rec_keyword_rows( int $from, int $to, int $min_impr ): array {
+	global $wpdb;
+	$narrow  = $min_impr > 0;
+	$exclude = defined( 'INSIGHTWEB_KW_ROLE_EXCLUDE' ) ? (int) INSIGHTWEB_KW_ROLE_EXCLUDE : 128;
+	$sql     = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d'
+		. ( $narrow ? ' AND impr28 >= %d AND COALESCE(dismissed, 0) = 0 AND (COALESCE(roles, 0) & %d) = 0' : '' )
+		. ' ORDER BY impr28 DESC' . ( $narrow ? '' : ' LIMIT ' . INSIGHTWEB_REC_SCAN );
+	$args    = array( insightweb_si_table( 'keywords' ), $from, $to );
+	if ( $narrow ) {
+		array_push( $args, $min_impr, $exclude );
+	}
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed strings only.
+	$kw   = array();
+	foreach ( $rows as $r ) {
+		$kw[] = array(
+			'label'     => (string) $r->label,
+			'impr'      => (int) $r->impr28,
+			'clicks'    => (int) $r->clicks28,
+			'pos'       => null === $r->pos28 ? null : (float) $r->pos28,
+			'roles'     => (int) $r->roles,
+			'dismissed' => (int) $r->dismissed,
+		);
+	}
+	return $kw;
+}
+
+/**
  * The list from the stored rows (shared by the screens and the daily run). Empty until Search Console rows are stored.
  *
  * @param int $limit    How many at most, when there is no quota.
@@ -1444,19 +1481,8 @@ function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 		return $none;
 	}
 	list( $from, $to ) = function_exists( 'insightweb_si_quick_range' ) ? insightweb_si_quick_range() : array( 8, 20 );
-	$sql               = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC' . ( $per_rule > 0 ? '' : ' LIMIT ' . INSIGHTWEB_REC_SCAN );
-	$rows              = (array) $wpdb->get_results( $wpdb->prepare( $sql, insightweb_si_table( 'keywords' ), $from, $to ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed strings only.
-	$kw   = array();
-	foreach ( $rows as $r ) {
-		$kw[] = array(
-			'label'     => (string) $r->label,
-			'impr'      => (int) $r->impr28,
-			'clicks'    => (int) $r->clicks28,
-			'pos'       => null === $r->pos28 ? null : (float) $r->pos28,
-			'roles'     => (int) $r->roles,
-			'dismissed' => (int) $r->dismissed,
-		);
-	}
+	$floor = 50; // The striking rule's impressions floor (REC-C1, the builder's min_impr); the narrowed read uses the same one.
+	$kw    = insightweb_rec_keyword_rows( $from, $to, $per_rule > 0 ? $floor : 0 );
 	$pages  = function_exists( 'insightweb_si_page_metrics' ) ? insightweb_si_page_metrics( array(), 28 ) : array();
 	$curve  = function_exists( 'insightweb_si_ctr_curve' ) ? insightweb_si_ctr_curve() : array();
 	$pcurve = function_exists( 'insightweb_si_page_ctr_curve' ) ? insightweb_si_page_ctr_curve() : array();
@@ -1465,6 +1491,7 @@ function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 	$opt    = array_intersect_key( $feeds, array_flip( insightweb_rec_feed_keys() ) );
 	$opt   += array(
 		'limit'            => $limit,
+		'min_impr'         => $floor,
 		'per_rule'         => max( 0, $per_rule ),
 		'from'             => $from,
 		'to'               => $to,
