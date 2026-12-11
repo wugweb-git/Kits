@@ -544,12 +544,40 @@ function insightweb_si_serpapi_get( array $args ) {
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
 	$data = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	$out  = insightweb_si_serpapi_outcome( $code, $data, $key );
+	return isset( $out['error'] ) ? new WP_Error( 'insightweb_serpapi', $out['error'] ) : $out['data'];
+}
+
+/**
+ * Whether a SerpApi error text says the query has no results. That is an answer with nothing in it, not a failure: the
+ * term was asked and answered, so it is not asked again. (Live run, 12 Dec 2026: one term with no results failed the
+ * whole related-queries source for 8 days.) Pure.
+ *
+ * @param string $why SerpApi's error text.
+ */
+function insightweb_si_serpapi_no_results( string $why ): bool {
+	return 1 === preg_match( "/hasn'?t returned any results|no results/i", $why );
+}
+
+/**
+ * The outcome of one SerpApi answer: its data, a no-results answer (data with no_results true and nothing in it), or an
+ * error with the key removed. Pure.
+ *
+ * @param int    $code HTTP status.
+ * @param mixed  $data Decoded answer.
+ * @param string $key  The key, to remove from any message.
+ * @return array{data?: array, error?: string}
+ */
+function insightweb_si_serpapi_outcome( int $code, $data, string $key ): array {
+	if ( 200 === $code && is_array( $data ) && ! empty( $data['error'] ) && insightweb_si_serpapi_no_results( (string) $data['error'] ) ) {
+		return array( 'data' => array( 'related_queries' => array(), 'interest_over_time' => array(), 'no_results' => true ) );
+	}
 	if ( 200 !== $code || ! is_array( $data ) || ! empty( $data['error'] ) ) {
 		$why = is_array( $data ) && ! empty( $data['error'] ) ? (string) $data['error'] : __( 'unexpected answer', 'insightweb' );
 		/* translators: 1: HTTP status, 2: SerpApi's message. */
-		return new WP_Error( 'insightweb_serpapi', sprintf( __( 'SerpApi answered %1$d: %2$s', 'insightweb' ), $code, insightweb_key_scrub( $why, $key ) ) );
+		return array( 'error' => sprintf( __( 'SerpApi answered %1$d: %2$s', 'insightweb' ), $code, insightweb_key_scrub( $why, $key ) ) );
 	}
-	return $data;
+	return array( 'data' => $data );
 }
 
 /**

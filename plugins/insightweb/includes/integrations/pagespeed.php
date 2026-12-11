@@ -136,7 +136,7 @@ function insightweb_si_psi_field( array $exp, string $prefix ): array {
  * @param string $strategy mobile or desktop.
  * @return array|WP_Error What insightweb_si_psi_figures() returns.
  */
-function insightweb_si_psi_call( string $path, string $strategy ) {
+function insightweb_si_psi_call( string $path, string $strategy, string &$how = '' ) {
 	$url  = home_url( $path );
 	$resp = insightweb_si_with_module(
 		'pagespeed-insights',
@@ -155,6 +155,7 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 		}
 	);
 	if ( is_wp_error( $resp ) ) {
+		$how   = '' !== insightweb_si_key( 'INSIGHTWEB_PSI_KEY' ) ? 'key' : 'keyless'; // which path answered, for the run log
 		$query = array(
 			'url'      => rawurlencode( $url ),
 			'strategy' => $strategy,
@@ -178,12 +179,27 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 			return new WP_Error( 'insightweb_psi', sprintf( __( '%1$s The PageSpeed API answered %2$d.', 'insightweb' ), $resp->get_error_message(), (int) wp_remote_retrieve_response_code( $http ) ) );
 		}
 		$resp = json_decode( (string) wp_remote_retrieve_body( $http ), true );
+	} else {
+		$how = 'site_kit';
 	}
 	if ( is_wp_error( $resp ) ) {
 		return $resp;
 	}
 	$fig = insightweb_si_psi_figures( $resp );
 	return null === $fig['score'] ? new WP_Error( 'insightweb_psi', __( 'PageSpeed returned no performance score.', 'insightweb' ) ) : $fig;
+}
+
+/**
+ * Counts one PageSpeed call by the path that answered it: site_kit, key or keyless. Pure.
+ *
+ * @param array  $by  Calls counted so far, per path.
+ * @param string $how The path of this call, or '' (not counted).
+ */
+function insightweb_si_psi_note_by( array $by, string $how ): array {
+	if ( '' !== $how ) {
+		$by[ $how ] = (int) ( $by[ $how ] ?? 0 ) + 1;
+	}
+	return $by;
 }
 
 /** Start this week's queue: every key page, mobile and desktop. */
@@ -257,7 +273,8 @@ function insightweb_si_psi_step(): array {
 		$q['tries'] = $tries;
 		update_option( INSIGHTWEB_SI_PSI_QUEUE, $q, false ); // Saved before the call, so a cut-off try is counted on the next step.
 		array_shift( $q['todo'] );
-		$fig = insightweb_si_psi_call( $path, $strategy );
+		$how = '';
+		$fig = insightweb_si_psi_call( $path, $strategy, $how );
 		if ( is_wp_error( $fig ) ) {
 			$q['errors'][] = $path . ' (' . $strategy . '): ' . $fig->get_error_message();
 		} else {
@@ -270,6 +287,7 @@ function insightweb_si_psi_step(): array {
 				insightweb_si_obs_put( 0, $path, 'psi', 'flag', 'day', $q['d'], array( 'value' => $fig['score'] < INSIGHTWEB_SI_PSI_FLAG ? 1.0 : 0.0 ) );
 			}
 			++$q['done'];
+			$q['by'] = insightweb_si_psi_note_by( (array) ( $q['by'] ?? array() ), $how );
 		}
 		$q['doing'] = '';
 		$q['tries'] = 0;
@@ -285,7 +303,8 @@ function insightweb_si_psi_step(): array {
 		insightweb_si_run_ok(
 			'psi',
 			array(
-				'rows'   => $q['done'],
+				'rows'   => $q['done'], // calls that worked (each call stores a figure set, not one row)
+				'by'     => (array) ( $q['by'] ?? array() ), // calls per path that answered: site_kit, key, keyless
 				'up_to'  => $q['d'],
 				'errors' => array_slice( $q['errors'], 0, 10 ),
 			)

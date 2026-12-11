@@ -556,6 +556,27 @@ function insightweb_si_landing_path( string $lp ): string {
 }
 
 /**
+ * How many rows each GA4 report gave over the days read, summed: the days, and search, ai, organic and ref. Pure.
+ *
+ * @param array $days Per day (the run's days): the rows of each report.
+ */
+function insightweb_si_ga4_report_counts( array $days ): array {
+	$out = array(
+		'days'    => count( $days ),
+		'search'  => 0,
+		'ai'      => 0,
+		'organic' => 0,
+		'ref'     => 0,
+	);
+	foreach ( $days as $d ) {
+		foreach ( array( 'search', 'ai', 'organic', 'ref' ) as $k ) {
+			$out[ $k ] += (int) ( $d[ $k ] ?? 0 );
+		}
+	}
+	return $out;
+}
+
+/**
  * The daily GA4 run. Never throws; failures go to the run log and the stored data stays.
  *
  * @param array $args days (override), dry (fetch only).
@@ -684,6 +705,7 @@ function insightweb_si_ga4_run_unguarded( array $args = array() ): array {
 					'up_to'     => $rep['days'] ? max( array_keys( $rep['days'] ) ) : '',
 					'nf'        => $rep['nf'] ?? array(),
 					'camp'      => $rep['camp'] ?? array(),
+					'reports'   => insightweb_si_ga4_report_counts( (array) ( $rep['days'] ?? array() ) ), // rows each report gave, so 0 rows says which report was empty
 				)
 			);
 			if ( ! empty( $rep['warnings'] ) ) {
