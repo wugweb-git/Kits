@@ -214,6 +214,70 @@ chk( is_wp_error( insightweb_si_trends_status_error( 500 ) ) && false !== strpos
 $empty = insightweb_si_trends_items_check( array(), 'XX' );
 chk( is_wp_error( $empty ) && false !== strpos( $empty->get_error_message(), 'no items' ) && false !== strpos( $empty->get_error_message(), 'XX' ), 'a feed with no items is an error naming the country, not an empty run' );
 chk( array( 1 ) === insightweb_si_trends_items_check( array( 1 ), 'US' ), 'a feed with items passes through' );
+/* 11. A Trends run that stored part of its figures and then failed is due again; a complete run keeps its schedule (owner list, A11). */
+$now   = 1800000000;
+$day   = 86400;
+$every = 31 * $day;
+chk( insightweb_si_trends_is_due( array( 'ok' => $now - 3600, 'error' => array( 'time' => $now - 3600 ), 'info' => array( 'partial' => true ) ), $every, $now ), 'Trends: a run that stored part of its month and then failed is due again' );
+chk( ! insightweb_si_trends_is_due( array( 'ok' => $now - $day, 'error' => null, 'info' => array( 'partial' => false ) ), $every, $now ), 'Trends: a complete run a day ago is not due (its schedule is 31 days)' );
+chk( ! insightweb_si_trends_is_due( array( 'ok' => $now - 25 * $day, 'error' => array( 'time' => $now - 60 ), 'info' => array( 'partial' => false ) ), $every, $now ), 'Trends: a run that failed before storing anything keeps the schedule (no daily retry of a refused key)' );
+chk( ! insightweb_si_trends_is_due( array( 'ok' => $now - 60, 'error' => null, 'info' => array( 'partial' => false ) ), $every, $now ), 'Trends: a complete run after a partial one is not due' );
+chk( insightweb_si_trends_is_due( array(), $every, $now ), 'Trends: a source that has never run is due' );
+
+/* 12. A paid Trends run that stopped part way (A11, owner list): a retry asks only the terms not done this month, at most three
+ *     retries a month and one a day; a billed run that stored nothing is not retried (Bright Data rule, A5). Clock injected. */
+if ( ! function_exists( 'get_option' ) ) {
+	function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['opts'] ) ? $GLOBALS['opts'][ $k ] : $d; }
+	function update_option( $k, $v, $a = null ) { $GLOBALS['opts'][ $k ] = $v; return true; }
+}
+if ( ! function_exists( 'insightweb_si_runs' ) ) {
+	function insightweb_si_runs() { return $GLOBALS['runs']; }
+}
+$GLOBALS['opts'] = array();
+$GLOBALS['runs'] = array();
+$now2   = 1800000000; // 15 Jan 2027, 08:00 UTC
+$yest   = $now2 - DAY_IN_SECONDS;
+$every2 = 31 * DAY_IN_SECONDS;
+$part   = array( 'ok' => $yest, 'error' => array( 'time' => $yest + 60, 'message' => 'quota' ), 'info' => array( 'partial' => true ) );
+$whole  = array( 'ok' => $yest, 'error' => array( 'time' => $yest + 60, 'message' => 'refused' ), 'info' => array( 'partial' => false ) );
+
+chk( ! insightweb_si_trends_is_due( $whole, $every2, $now2 ), 'Trends retry: a billed run that stored nothing is not retried the next day (A5)' );
+chk( insightweb_si_trends_is_due( $part, $every2, $now2, array() ), 'Trends retry: a partial run is retried the next day while retries are left' );
+chk( ! insightweb_si_trends_is_due( $part, $every2, $now2, array( 'period' => '2027-01', 'retries' => 3, 'day' => '2027-01-13' ) ), 'Trends retry: after three retries this month the source waits for its schedule' );
+chk( ! insightweb_si_trends_is_due( $part, $every2, $now2, array( 'period' => '2027-01', 'retries' => 1, 'day' => '2027-01-15' ) ), 'Trends retry: no second retry on the same day' );
+chk( insightweb_si_trends_is_due( $part, $every2, $now2, array( 'period' => '2027-01', 'retries' => 2, 'day' => '2027-01-14' ) ), 'Trends retry: the third retry is allowed on a later day' );
+chk( ! insightweb_si_trends_is_retry( array( 'ok' => $now2 - 40 * DAY_IN_SECONDS, 'error' => array( 'time' => $now2 - 40 * DAY_IN_SECONDS + 60 ), 'info' => array( 'partial' => true ) ), $now2 ), 'Trends retry: a partial run from last month is not a retry this month' );
+
+// The plan: which terms a paid run asks.
+$GLOBALS['runs']['rising_trends_interest'] = $part;
+$GLOBALS['opts']['insightweb_trends_state'] = array( 'trends_interest' => array( 'period' => '2027-01', 'retries' => 0, 'day' => '', 'done' => array( 'alpha' => 1 ) ) );
+$pl = insightweb_si_trends_plan( 'trends_interest', array( 'Alpha', 'Beta', 'Gamma' ), $now2, $every2 );
+chk( array( 'Beta', 'Gamma' ) === $pl['terms'] && '' === $pl['refused'], 'Trends retry: the retry asks only the terms not done this month' );
+$st1 = insightweb_si_trends_state()['trends_interest'];
+chk( 1 === $st1['retries'] && '2027-01-15' === $st1['day'], 'Trends retry: a retry that asks something counts once, with its day' );
+$pl2 = insightweb_si_trends_plan( 'trends_interest', array( 'Alpha', 'Beta', 'Gamma' ), $now2 + 3600, $every2 );
+chk( array() === $pl2['terms'] && '' !== $pl2['refused'], 'Trends retry: a second retry on the same day asks nothing and says why' );
+chk( 1 === insightweb_si_trends_state()['trends_interest']['retries'], 'Trends retry: a refused retry does not count' );
+insightweb_si_trends_mark_done( 'trends_interest', array( 'Beta', 'Gamma' ), $now2 );
+$GLOBALS['opts']['insightweb_trends_state']['trends_interest']['day'] = '2027-01-14';
+$pl3 = insightweb_si_trends_plan( 'trends_interest', array( 'Alpha', 'Beta', 'Gamma' ), $now2, $every2 );
+chk( array() === $pl3['terms'] && '' === $pl3['refused'], 'Trends retry: when every term is done the retry asks nothing and is not refused' );
+
+$GLOBALS['runs']['rising_trends_interest'] = array( 'ok' => $yest, 'error' => null, 'info' => array( 'partial' => false ) );
+$pl4 = insightweb_si_trends_plan( 'trends_interest', array( 'Alpha', 'Beta', 'Gamma' ), $now2, $every2 );
+chk( 3 === count( $pl4['terms'] ), 'Trends retry: a scheduled run after a complete one asks every term again' );
+
+$GLOBALS['runs']['rising_trends_interest'] = $part;
+$GLOBALS['opts']['insightweb_trends_state'] = array( 'trends_interest' => array( 'period' => '2027-01', 'retries' => 3, 'day' => '2027-01-13', 'done' => array() ) );
+$pl5 = insightweb_si_trends_plan( 'trends_interest', array( 'Alpha' ), $now2, $every2 );
+chk( array() === $pl5['terms'] && false !== strpos( $pl5['refused'], 'Retry held' ), 'Trends retry: a manual run past the cap is refused, with the next try' );
+
+$GLOBALS['opts']['insightweb_trends_state']['trends_interest']['retries'] = 1;
+$nt1 = insightweb_si_trends_next_try( 'trends_interest', $now2, $every2 );
+chk( false !== strpos( $nt1, 'tomorrow' ), 'Trends retry: the card names tomorrow while a retry is left' );
+$GLOBALS['opts']['insightweb_trends_state']['trends_interest']['retries'] = 3;
+$nt2 = insightweb_si_trends_next_try( 'trends_interest', $now2, $every2 );
+chk( false === strpos( $nt2, 'tomorrow' ) && false !== strpos( $nt2, 'Feb 2027' ), 'Trends retry: with no retry left the card gives the scheduled date' );
 
 echo $fail ? "FAILED\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

@@ -47,6 +47,7 @@ $GLOBALS['answer'] = array( 'widgets' => array( array( 'id' => 'TIMESERIES', 'da
 function wp_safe_remote_post() { ++$GLOBALS['calls']; return array( 'code' => 200, 'body' => json_encode( $GLOBALS['answer'] ) ); }
 function wp_remote_retrieve_response_code( $r ) { return $r['code']; }
 function wp_remote_retrieve_body( $r ) { return $r['body']; }
+function insightweb_si_runs() { return array(); } // the run log: no earlier run, so every term is asked (trends retry state, A11).
 require dirname( __DIR__ ) . '/includes/integrations/trends.php';
 require dirname( __DIR__ ) . '/includes/integrations/brightdata.php';
 

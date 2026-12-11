@@ -41,6 +41,13 @@ add_action(
 );
 add_action( INSIGHTWEB_SI_TRENDS_CRON, fn() => insightweb_si_trends_cron() );
 
+/** The retry state of the Trends sources (per source: period, retries, day, done terms). */
+const INSIGHTWEB_TRENDS_STATE = 'insightweb_trends_state';
+/** Retries a paid Trends source may make in a month, one a day at most (owner list, A11). */
+const INSIGHTWEB_TRENDS_RETRIES = 3;
+/** The Trends sources that are paid, so retried in steps. */
+const INSIGHTWEB_SI_TRENDS_PAID = array( 'trends_interest', 'trends_related' );
+
 /** The daily run: the RSS feed, then SerpApi interest and related searches when each is due. */
 function insightweb_si_trends_cron(): array {
 	$out = array();
@@ -90,9 +97,158 @@ function insightweb_si_serpapi_on(): bool {
  * @param string $source Rising source key.
  */
 function insightweb_si_trends_due( string $source ): bool {
-	$every = (int) ( insightweb_si_rising_sources()[ $source ]['every'] ?? DAY_IN_SECONDS );
-	$last  = (int) ( insightweb_si_runs()[ 'rising_' . $source ]['ok'] ?? 0 );
-	return time() - $last >= $every - HOUR_IN_SECONDS;
+	$run = insightweb_si_runs()[ 'rising_' . $source ] ?? array();
+	if ( ! in_array( $source, INSIGHTWEB_SI_TRENDS_PAID, true ) ) {
+		unset( $run['info']['partial'] ); // The free feed is not retried in steps: a partial run waits for its schedule.
+	}
+	return insightweb_si_trends_is_due( $run, insightweb_si_trends_every( $source ), time(), insightweb_si_trends_state()[ $source ] ?? array() );
+}
+
+/** The interval of a Trends source, in seconds. */
+function insightweb_si_trends_every( string $source ): int {
+	return (int) ( insightweb_si_rising_sources()[ $source ]['every'] ?? DAY_IN_SECONDS );
+}
+
+/**
+ * Whether a Trends source is due, from its run record. A paid run (SerpApi, Bright Data) that stored part of its figures
+ * and then failed is retried in the same month: at most INSIGHTWEB_TRENDS_RETRIES retries a month, one a day, asking only
+ * the terms not done yet (owner list, A11). After that, or for a billed run that stored nothing (Bright Data rule, A5), the
+ * source keeps its schedule. A complete run keeps its schedule too.
+ *
+ * @param array $run   The source's run record: ok, error, info.
+ * @param int   $every Schedule in seconds.
+ * @param int   $now   Now (Unix time).
+ * @param array $st    The source's retry state (period, retries, day, done), or empty.
+ */
+function insightweb_si_trends_is_due( array $run, int $every, int $now, array $st = array() ): bool {
+	$last = (int) ( $run['ok'] ?? 0 );
+	if ( insightweb_si_trends_is_retry( $run, $now ) ) {
+		if ( ( $st['period'] ?? '' ) !== gmdate( 'Y-m', $now ) ) {
+			$st = array();
+		}
+		if ( insightweb_si_trends_retry_ok( $st, gmdate( 'Y-m-d', $now ) ) ) {
+			return true;
+		}
+	}
+	return $now - $last >= $every - HOUR_IN_SECONDS;
+}
+
+/**
+ * Whether a source's last run is a partial one that can be retried this month: it stored part of its figures, failed
+ * after its last good time, and that time is in this month.
+ *
+ * @param array $run The source's run record.
+ * @param int   $now Now (Unix time).
+ */
+function insightweb_si_trends_is_retry( array $run, int $now ): bool {
+	$last = (int) ( $run['ok'] ?? 0 );
+	return $last > 0 && ! empty( $run['info']['partial'] ) && (int) ( $run['error']['time'] ?? 0 ) >= $last && gmdate( 'Y-m', $last ) === gmdate( 'Y-m', $now );
+}
+
+/**
+ * Whether one more retry is allowed: fewer than INSIGHTWEB_TRENDS_RETRIES this month, and none yet today.
+ *
+ * @param array  $st    The source's retry state for this month, or empty.
+ * @param string $today Y-m-d.
+ */
+function insightweb_si_trends_retry_ok( array $st, string $today ): bool {
+	return (int) ( $st['retries'] ?? 0 ) < INSIGHTWEB_TRENDS_RETRIES && ( $st['day'] ?? '' ) !== $today;
+}
+
+/** The retry state of every paid Trends source (option INSIGHTWEB_TRENDS_STATE). */
+function insightweb_si_trends_state(): array {
+	$s = get_option( INSIGHTWEB_TRENDS_STATE, array() );
+	return is_array( $s ) ? $s : array();
+}
+
+/**
+ * The terms a paid Trends run asks now. A scheduled run asks every term and starts the month's state afresh. A retry asks
+ * only the terms not done this month, and counts once (and its day) when it asks something; a retry that is not allowed
+ * asks nothing and says when the next try is.
+ *
+ * @param string $source Trends source key.
+ * @param array  $terms  Every term the run would ask, as written.
+ * @param int    $now    Now (Unix time); 0 for the clock.
+ * @param int    $every  The source's interval in seconds; 0 to read it.
+ * @return array{terms: string[], refused: string}
+ */
+function insightweb_si_trends_plan( string $source, array $terms, int $now = 0, int $every = 0 ): array {
+	$now    = $now ? $now : time();
+	$every  = $every ? $every : insightweb_si_trends_every( $source );
+	$period = gmdate( 'Y-m', $now );
+	$today  = gmdate( 'Y-m-d', $now );
+	$retry  = insightweb_si_trends_is_retry( insightweb_si_runs()[ 'rising_' . $source ] ?? array(), $now );
+	$all    = insightweb_si_trends_state();
+	$st     = $all[ $source ] ?? array();
+	if ( ! $retry || ( $st['period'] ?? '' ) !== $period ) {
+		$st = array(
+			'period'  => $period,
+			'retries' => 0,
+			'day'     => '',
+			'done'    => array(),
+		);
+	}
+	if ( $retry && ! insightweb_si_trends_retry_ok( $st, $today ) ) {
+		/* translators: %s: when the next try is. */
+		return array(
+			'terms'   => array(),
+			'refused' => sprintf( __( 'Retry held: the run is partial and no further retry is allowed today. Next try: %s.', 'insightweb' ), insightweb_si_trends_next_try( $source, $now, $every ) ),
+		);
+	}
+	$done    = (array) ( $st['done'] ?? array() );
+	$missing = array_values( array_filter( $terms, fn( $t ) => ! isset( $done[ insightweb_si_norm( (string) $t ) ] ) ) );
+	if ( $retry && $missing ) {
+		$st['retries'] = (int) ( $st['retries'] ?? 0 ) + 1;
+		$st['day']     = $today;
+	}
+	$all[ $source ] = $st;
+	update_option( INSIGHTWEB_TRENDS_STATE, $all, false );
+	return array(
+		'terms'   => $missing,
+		'refused' => '',
+	);
+}
+
+/**
+ * Record terms as done this month, after a paid answer came back for them (so a retry does not ask them again).
+ *
+ * @param string $source Trends source key.
+ * @param array  $terms  Terms answered.
+ * @param int    $now    Now (Unix time); 0 for the clock.
+ */
+function insightweb_si_trends_mark_done( string $source, array $terms, int $now = 0 ): void {
+	$now = $now ? $now : time();
+	$all = insightweb_si_trends_state();
+	$st  = $all[ $source ] ?? array();
+	if ( ( $st['period'] ?? '' ) !== gmdate( 'Y-m', $now ) ) {
+		return;
+	}
+	foreach ( $terms as $t ) {
+		$st['done'][ insightweb_si_norm( (string) $t ) ] = 1;
+	}
+	$all[ $source ] = $st;
+	update_option( INSIGHTWEB_TRENDS_STATE, $all, false );
+}
+
+/**
+ * When a partial Trends source tries again, in words for its card: tomorrow while a retry is left this month, else its
+ * normal schedule.
+ *
+ * @param string $source Trends source key.
+ * @param int    $now    Now (Unix time); 0 for the clock.
+ * @param int    $every  The source's interval in seconds; 0 to read it.
+ */
+function insightweb_si_trends_next_try( string $source, int $now = 0, int $every = 0 ): string {
+	$now   = $now ? $now : time();
+	$every = $every ? $every : insightweb_si_trends_every( $source );
+	$st    = insightweb_si_trends_state()[ $source ] ?? array();
+	$left  = ( $st['period'] ?? '' ) === gmdate( 'Y-m', $now ) ? INSIGHTWEB_TRENDS_RETRIES - (int) ( $st['retries'] ?? 0 ) : INSIGHTWEB_TRENDS_RETRIES;
+	if ( $left > 0 ) {
+		/* translators: %s: the date of tomorrow's try. */
+		return sprintf( __( 'tomorrow (%s)', 'insightweb' ), wp_date( 'j M Y', $now + DAY_IN_SECONDS ) );
+	}
+	/* translators: %s: date and time of the normal schedule's next run. */
+	return sprintf( __( 'on its normal schedule, %s', 'insightweb' ), wp_date( 'j M Y, H:i', $now + $every - HOUR_IN_SECONDS ) );
 }
 
 /**
@@ -461,10 +617,15 @@ function insightweb_si_serpapi_interest_run( bool $dry = false ): array {
 		$body['error'] = __( 'No keyword has priority P1 or P2 yet, so there is nothing to compare.', 'insightweb' );
 		return insightweb_si_rising_receive( $body );
 	}
+	$plan = $dry ? array( 'terms' => $terms, 'refused' => '' ) : insightweb_si_trends_plan( 'trends_interest', $terms );
+	if ( '' !== $plan['refused'] ) {
+		$body['error'] = $plan['refused'];
+		return insightweb_si_rising_receive( $body );
+	}
 	$day  = wp_date( 'Y-m' ) . '-01';
 	$a    = insightweb_si_norm( $anchor );
 	$errs = array();
-	foreach ( array_chunk( $terms ? $terms : array(), INSIGHTWEB_SI_SERPAPI_BATCH ) ?: array( array() ) as $batch ) {
+	foreach ( array_chunk( $plan['terms'], INSIGHTWEB_SI_SERPAPI_BATCH ) as $batch ) {
 		$data = insightweb_si_serpapi_get(
 			array(
 				'q'         => implode( ',', array_merge( array( $anchor ), $batch ) ),
@@ -479,6 +640,10 @@ function insightweb_si_serpapi_interest_run( bool $dry = false ): array {
 				break; // the first search failed (key, quota): do not spend the rest
 			}
 			continue;
+		}
+		// answered: a retry does not ask these again
+		if ( ! $dry ) {
+			insightweb_si_trends_mark_done( 'trends_interest', $batch );
 		}
 		foreach ( insightweb_si_serpapi_interest_obs( $data, $a, array_merge( array( $anchor ), $batch ), $day, $anchor ) as $o ) {
 			$body['obs'][ insightweb_si_norm( $o['term'] ) ] = $o; // the anchor comes back in every batch: once is enough
@@ -546,8 +711,13 @@ function insightweb_si_serpapi_related_run( bool $dry = false ): array {
 			'excluded' => 0,
 		),
 	);
+	$plan  = $dry ? array( 'terms' => $terms, 'refused' => '' ) : insightweb_si_trends_plan( 'trends_related', $terms );
+	if ( '' !== $plan['refused'] ) {
+		$body['error'] = $plan['refused'];
+		return insightweb_si_rising_receive( $body );
+	}
 	$errs  = array();
-	foreach ( $terms as $t ) {
+	foreach ( $plan['terms'] as $t ) {
 		$data = insightweb_si_serpapi_get(
 			array(
 				'q'         => $t,
@@ -562,6 +732,9 @@ function insightweb_si_serpapi_related_run( bool $dry = false ): array {
 				break;
 			}
 			continue;
+		}
+		if ( ! $dry ) {
+			insightweb_si_trends_mark_done( 'trends_related', array( $t ) );
 		}
 		$rows                     = insightweb_si_serpapi_related_rows( $data, $t, (array) ( $lists['exclude'] ?? array() ) );
 		$body['rising']           = array_merge( $body['rising'], $rows['rising'] );

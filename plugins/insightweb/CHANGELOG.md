@@ -92,8 +92,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: a Google Alerts run that reads links but saves none is logged as a failed run, and a partly saved run says how many were not saved (`tests/alerts-run-result-test.php`).
 - Fixed: the open recommendations are found after the done ones are removed, from a scan of 1,000 rather than 200, so a long log no longer hides the open ones (`tests/rec-open-cap-test.php`).
 - Fixed: the recommendation window ends three days back, not yesterday, so days Search Console has not finalised are not read as final (`tests/rec-sources-test.php`, `tests/rec-daily-test.php`).
-
-## 1.6.0 (30 Nov 2026)
+- Fixed: a paid Trends run (SerpApi or Bright Data) that stopped part way is retried for its missing terms only, at most three times a month and once a day, and its card says when it tries next; a billed run that stored nothing is not retried (`tests/trends-test.php`, group 12).
 
 - Google service account (`includes/integrations/google-sa.php`): an RS256 JWT signed with `openssl_sign()`, exchanged at oauth2.googleapis.com with read-only scopes, token cached 50 minutes. The key is sealed with sodium (key from `wp_salt( 'auth' )`, option not autoloaded) or read from `INSIGHTWEB_GOOGLE_SA_FILE`. An adapter answers Site Kit's `get_data( 'searchanalytics' | 'report' )`, so every reader works unchanged; URL Inspection, Discover and News go through it too. Site Kit stays the fallback. Tests: `tests/google-sa-test.php`. Not exercised: a real Google project.
 - One form per page: `insightweb_si_path()` lowercases the host and follows the permalink slash rule (filter `insightweb_si_trailing_slash`); file addresses and patterns are left alone. Job `insightweb_path_merge` merges stored Search Console rows of one page (clicks and impressions summed, position weighted by impressions). Tests: `tests/path-form-test.php`.
@@ -194,3 +193,6 @@ Each version's notes also sit in `readme.txt`. Newest first.
 ## 1.0.0
 
 - Standalone release with native admin UI fallback, daily telemetry cron, credential status diagnostics, and honest empty-state dashboard tiles.
+
+
+## 1.6.0 (30 Nov 2026)

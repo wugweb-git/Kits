@@ -111,6 +111,7 @@ register_shutdown_function(
 	}
 );
 delete_option( 'insightweb_readers' );
+delete_option( 'insightweb_trends_state' ); // Trends retry state (A11).
 
 require_once __DIR__ . '/includes/core/uninstall-backup.php';
 if ( ! insightweb_uninstall_backup( 'insightweb', __DIR__ . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {

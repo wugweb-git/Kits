@@ -173,11 +173,16 @@ function insightweb_si_brightdata_interest_run( bool $dry = false ): array {
 		$body['error'] = __( 'No keyword has priority P1 or P2 yet, so there is nothing to compare.', 'insightweb' );
 		return insightweb_si_rising_receive( $body );
 	}
+	$plan = $dry ? array( 'terms' => $terms, 'refused' => '' ) : insightweb_si_trends_plan( 'trends_interest', $terms );
+	if ( '' !== $plan['refused'] ) {
+		$body['error'] = $plan['refused'];
+		return insightweb_si_rising_receive( $body );
+	}
 	$day    = wp_date( 'Y-m' ) . '-01';
 	$a      = insightweb_si_norm( $anchor );
 	$errs   = array();
 	$single = false; // Bright Data answered (a billed request) with one series for several keywords.
-	foreach ( array_chunk( $terms, INSIGHTWEB_SI_SERPAPI_BATCH ) as $batch ) {
+	foreach ( array_chunk( $plan['terms'], INSIGHTWEB_SI_SERPAPI_BATCH ) as $batch ) {
 		$asked = array_merge( array( $anchor ), $batch );
 		$data  = insightweb_si_brightdata_get( insightweb_si_brightdata_trends_url( $asked, 'today 12-m' ) );
 		++$body['info']['searches'];
@@ -187,6 +192,10 @@ function insightweb_si_brightdata_interest_run( bool $dry = false ): array {
 				break;
 			}
 			continue;
+		}
+		// billed and answered: not asked again this month (A5)
+		if ( ! $dry ) {
+			insightweb_si_trends_mark_done( 'trends_interest', $batch );
 		}
 		$rows = insightweb_si_brightdata_interest_obs( $data, $a, $asked, $day, $anchor );
 		if ( ! $rows ) {
@@ -330,8 +339,13 @@ function insightweb_si_brightdata_related_run( bool $dry = false ): array {
 			'excluded' => 0,
 		),
 	);
+	$plan  = $dry ? array( 'terms' => $terms, 'refused' => '' ) : insightweb_si_trends_plan( 'trends_related', $terms );
+	if ( '' !== $plan['refused'] ) {
+		$body['error'] = $plan['refused'];
+		return insightweb_si_rising_receive( $body );
+	}
 	$errs  = array();
-	foreach ( $terms as $t ) {
+	foreach ( $plan['terms'] as $t ) {
 		$data = insightweb_si_brightdata_get( insightweb_si_brightdata_trends_url( array( $t ), 'today 3-m' ) );
 		++$body['info']['searches'];
 		if ( is_wp_error( $data ) ) {
@@ -340,6 +354,9 @@ function insightweb_si_brightdata_related_run( bool $dry = false ): array {
 				break;
 			}
 			continue;
+		}
+		if ( ! $dry ) {
+			insightweb_si_trends_mark_done( 'trends_related', array( $t ) );
 		}
 		$rows                      = insightweb_si_serpapi_related_rows( insightweb_si_brightdata_rising( $data ), $t, (array) ( $lists['exclude'] ?? array() ) );
 		$rows['rising']            = array_map(

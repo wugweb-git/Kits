@@ -589,6 +589,12 @@ function insightweb_si_rising_receive( array $body ): array {
 	// What 0 rows means (1 Nov 2026): the source refused ("source failed"), the run only recorded the usual level of each
 	// term ("baseline"), or the source answered and nothing passed the filters ("no rows"). Never "no demand".
 	$info['status'] = $info['rows'] ? 'ok' : ( $error ? 'source failed' : ( (int) ( $info['worker']['baseline'] ?? 0 ) > 0 ? 'baseline' : 'no rows' ) );
+	// Part of the run came back and then a request failed: the run is not done for its period (trends_due, owner list A11).
+	$info['partial'] = '' !== $error && ( $out['figures'] > 0 || array_sum( $out['rising'] ) > 0 );
+	if ( $info['partial'] && function_exists( 'insightweb_si_trends_next_try' ) && in_array( $source, array( 'trends_interest', 'trends_related' ), true ) ) {
+		/* translators: %s: when the next try is, e.g. tomorrow (12 Dec 2026). */
+		$error = trim( $error . ' ' . sprintf( __( 'Partial: the rest of this month is asked again on the next try, %s.', 'insightweb' ), insightweb_si_trends_next_try( $source, time() ) ) );
+	}
 	foreach ( $keys as $k ) {
 		if ( $error && ! $rising && ! $out['figures'] ) {
 			insightweb_si_run_fail( $k, $error ); // Nothing came back: the last good data stays.
