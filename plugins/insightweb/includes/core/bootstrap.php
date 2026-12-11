@@ -37,7 +37,7 @@ require_once INSIGHTWEB_DIR . 'admin/components.php'; // the screen components: 
 require_once INSIGHTWEB_DIR . 'includes/settings/settings.php'; // the seven numbers (constants) and the API rule, first
 require_once INSIGHTWEB_DIR . 'includes/integrations/ai.php'; // the AI adapter: WordPress's AI client, else the connection saved under Keys (off until set up)
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
-require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php'; // icons for services: shipped icon, else one fetched on save (Brandfetch or favicon), else a monogram
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php'; // icons for services: shipped icon, else one fetched on save (Context.dev or favicon), else a monogram
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/content-types.php'; // Settings → Content types: the owner picks each role, synced options first
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php'; // what each kind of added integration provides, and how its rows are written

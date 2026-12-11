@@ -1201,10 +1201,6 @@ msgstr ""
 msgid "Service icons"
 msgstr ""
 
-#: admin/pages/skills.php:203
-msgid "When an integration or service is saved, its logo is asked for once: from Brandfetch when it is switched on, then from Context.dev when its key is saved, else the site's favicon. With no website given, the service's own site is used. Only PNG or SVG files up to 300 KB are kept; SVGs are cleaned first."
-msgstr ""
-
 #: admin/pages/skills.php:204
 msgid "Each row on Settings → Connections shows the service's own icon."
 msgstr ""
@@ -1213,16 +1209,8 @@ msgstr ""
 msgid "Once per service, when it is saved, or when Retry is pressed."
 msgstr ""
 
-#: admin/pages/skills.php:206
-msgid "Brandfetch, Context.dev or the service's website."
-msgstr ""
-
 #: admin/pages/skills.php:207
 msgid "One image per service in the Media Library."
-msgstr ""
-
-#: admin/pages/skills.php:208
-msgid "The service's domain, and your Brandfetch or Context.dev key, to that service."
 msgstr ""
 
 #: admin/pages/skills.php:214
@@ -3058,46 +3046,6 @@ msgstr ""
 msgid "Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored."
 msgstr ""
 
-#: admin/sections/settings/icons.php:305
-msgid "Brandfetch did not answer in time (timeout)."
-msgstr ""
-
-#: admin/sections/settings/icons.php:305
-msgid "Brandfetch could not be reached."
-msgstr ""
-
-#: admin/sections/settings/icons.php:308
-msgid "Brandfetch got no usable key (402). Save a Brand API key (not a Logo API client ID)."
-msgstr ""
-
-#. translators: %d: HTTP status.
-#: admin/sections/settings/icons.php:312
-#, php-format
-msgid "Brandfetch refused the key (%d). Check it is a Brand API key."
-msgstr ""
-
-#: admin/sections/settings/icons.php:315
-msgid "Brandfetch has no brand for this domain (404)."
-msgstr ""
-
-#: admin/sections/settings/icons.php:318
-msgid "Brandfetch quota used up (429). Try again later."
-msgstr ""
-
-#. translators: %d: HTTP status.
-#: admin/sections/settings/icons.php:321
-#, php-format
-msgid "Brandfetch answered %d."
-msgstr ""
-
-#: admin/sections/settings/icons.php:358
-msgid "Brandfetch API key (optional, icons)"
-msgstr ""
-
-#: admin/sections/settings/icons.php:359
-msgid "Only used when \"Fetch icons from Brandfetch\" is on under Settings → Icons: when you save an integration with a website, its domain is sent to Brandfetch once. Without it the site's favicon is used. Paste the Brand API key (a secret). The Logo API client ID is a different, public credential and will not work here."
-msgstr ""
-
 #. translators: 1: HTTP status, 2: the service's message.
 #: admin/sections/settings/icons.php:391
 #, php-format
@@ -3106,10 +3054,6 @@ msgstr ""
 
 #: admin/sections/settings/icons.php:400
 msgid "Context.dev API key (optional, icons)"
-msgstr ""
-
-#: admin/sections/settings/icons.php:401
-msgid "With a key saved, an integration's logo is asked from Context.dev when Brandfetch has none (its domain is sent once; 10 credits of the free 1,000 a month). Without it the site's favicon is used."
 msgstr ""
 
 #: admin/sections/settings/icons.php:455
@@ -3134,28 +3078,8 @@ msgstr ""
 msgid "Context.dev has this brand but no PNG or SVG logo."
 msgstr ""
 
-#: admin/sections/settings/icons.php:490
-msgid "Brandfetch has this brand but no PNG or SVG logo."
-msgstr ""
-
-#: admin/sections/settings/icons.php:511
-msgid "Brandfetch gave an address that is not on its own host."
-msgstr ""
-
 #: admin/sections/settings/icons.php:527
 msgid "The logo address is not https."
-msgstr ""
-
-#: admin/sections/settings/icons.php:534
-msgid "The Brandfetch logo file could not be downloaded."
-msgstr ""
-
-#: admin/sections/settings/icons.php:541
-msgid "The Brandfetch logo is larger than 300 KB."
-msgstr ""
-
-#: admin/sections/settings/icons.php:544
-msgid "The Brandfetch logo is not a safe PNG or SVG."
 msgstr ""
 
 #: admin/sections/settings/icons.php:554
@@ -3184,10 +3108,6 @@ msgstr ""
 msgid "Icons"
 msgstr ""
 
-#: admin/sections/settings/icons.php:674
-msgid "Fetch icons from Brandfetch (off by default)"
-msgstr ""
-
 #: admin/sections/settings/icons.php:675
 #: admin/sections/settings/schedule-and-data.php:34
 #: includes/cron/report-email.php:155
@@ -3195,10 +3115,6 @@ msgstr ""
 #: includes/integrations/google-sa.php:714
 #: includes/integrations/rest-reader.php:326
 msgid "Save"
-msgstr ""
-
-#: admin/sections/settings/icons.php:676
-msgid "Icons appear by themselves: the one shipped with the plugin, else one fetched when you save an integration with a website, else a letter. Brandfetch needs its key under Other keys; without it the site favicon is used. Only the public domain is sent, and only when you save."
 msgstr ""
 
 #: admin/sections/settings/icons.php:692
@@ -6179,10 +6095,6 @@ msgstr ""
 
 #: includes/integrations/custom-integrations.php:501
 msgid "•••••••• saved. Leave empty to keep it."
-msgstr ""
-
-#: includes/integrations/custom-integrations.php:502
-msgid "Which credential: OpenRush takes its API key (starts with or_); its test reads your credit balance, which is free. Brandfetch is set under Keys and takes the Brand API key, not the Logo API client ID. OpenSEO signs in with an account, so use \"Import a file instead\"."
 msgstr ""
 
 #: includes/integrations/custom-integrations.php:503

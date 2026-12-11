@@ -8,8 +8,8 @@
  *   3. the monogram chip.
  *
  * Fetching happens once, right after an integration with a website, URL or domain is saved, and never blocks the save:
- * Brandfetch when it is switched on (Settings → Icons) and a key is saved under Other keys, else the site's
- * favicon (insightweb_favicon_fetch() in search-insights/referrer-icons.php). A failure is stored with its real reason
+ * Context.dev when a key is saved under Other keys, else the site's favicon (insightweb_favicon_fetch() in
+ * includes/integrations/referrer-icons.php). A failure is stored with its real reason
  * (key refused, no brand, quota, no answer, file too big) and shown on the row beside a Retry button; the next save
  * tries again. Nothing is fetched while a page loads.
  *
@@ -22,18 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const INSIGHTWEB_LOGOS_OPTION      = 'insightweb_brand_logos';
 const INSIGHTWEB_ICON_STATUS       = 'insightweb_icon_status';
-const INSIGHTWEB_BRANDFETCH_ON     = 'insightweb_brandfetch_on';
-const INSIGHTWEB_BRANDFETCH_MAX    = 307200; // bytes: the largest file taken.
-const INSIGHTWEB_BRANDFETCH_HOSTS  = array( 'api.brandfetch.io', 'cdn.brandfetch.io' );
+const INSIGHTWEB_LOGO_MAX          = 307200; // bytes: the largest logo file taken.
 const INSIGHTWEB_CONTEXTDEV_HOSTS  = array( 'media.context.dev' ); // A15: Context.dev's logo host (from its sample answer; a live check confirms it).
 
 /* ---------- Pure helpers (tested on their own) ---------- */
-
-/** True for an https address on one of the two Brandfetch hosts. */
-function insightweb_brandfetch_host_ok( string $url ): bool {
-	$p = wp_parse_url( $url );
-	return is_array( $p ) && 'https' === ( $p['scheme'] ?? '' ) && empty( $p['port'] ) && empty( $p['user'] ) && in_array( strtolower( (string) ( $p['host'] ?? '' ) ), INSIGHTWEB_BRANDFETCH_HOSTS, true );
-}
 
 /** True for an https address on Context.dev's logo host (no port, no user). A15: a logo from any other host is never fetched. */
 function insightweb_contextdev_host_ok( string $url ): bool {
@@ -48,7 +40,7 @@ function insightweb_contextdev_host_ok( string $url ): bool {
  */
 function insightweb_svg_clean( string $svg ): string {
 	$svg = trim( $svg );
-	if ( '' === $svg || strlen( $svg ) > INSIGHTWEB_BRANDFETCH_MAX || false === stripos( $svg, '<svg' ) || preg_match( '/<!(DOCTYPE|ENTITY)/i', $svg ) ) {
+	if ( '' === $svg || strlen( $svg ) > INSIGHTWEB_LOGO_MAX || false === stripos( $svg, '<svg' ) || preg_match( '/<!(DOCTYPE|ENTITY)/i', $svg ) ) {
 		return '';
 	}
 	$svg = (string) preg_replace( '#<(script|foreignObject|iframe|object|embed|audio|video|style)\b.*?</\1\s*>#is', '', $svg );
@@ -65,31 +57,6 @@ function insightweb_svg_clean( string $svg ): string {
 	);
 	$svg = (string) preg_replace( '#javascript\s*:#i', '', $svg );
 	return false !== stripos( $svg, '<svg' ) ? $svg : '';
-}
-
-/**
- * The files worth taking from a Brandfetch brand answer, best first: [ [ src, format ], ... ]. Icons and symbols before wide logos,
- * SVG before PNG, only the two formats, only addresses on cdn.brandfetch.io.
- *
- * @param array $brand Decoded answer.
- */
-function insightweb_brandfetch_pick( array $brand ): array {
-	$out = array();
-	foreach ( array( 'icon', 'symbol', 'logo' ) as $type ) {
-		foreach ( (array) ( $brand['logos'] ?? array() ) as $logo ) {
-			if ( ! is_array( $logo ) || ( $logo['type'] ?? '' ) !== $type ) {
-				continue;
-			}
-			foreach ( array( 'svg', 'png' ) as $fmt ) {
-				foreach ( (array) ( $logo['formats'] ?? array() ) as $f ) {
-					if ( is_array( $f ) && ( $f['format'] ?? '' ) === $fmt && isset( $f['src'] ) && is_string( $f['src'] ) && insightweb_brandfetch_host_ok( $f['src'] ) ) {
-						$out[] = array( $f['src'], $fmt );
-					}
-				}
-			}
-		}
-	}
-	return $out;
 }
 
 /** A PNG starts with its eight signature bytes. */
@@ -128,7 +95,6 @@ function insightweb_logo_services(): array {
 		'ahrefs'     => array( 'Ahrefs', 'ahrefs.com' ),
 		'semrush'    => array( 'Semrush', 'semrush.com' ),
 		'alerts'     => array( 'Google Alerts', 'google.com' ),
-		'brandfetch' => array( 'Brandfetch', 'brandfetch.com' ),
 	);
 	$out = array();
 	foreach ( (array) apply_filters( 'insightweb_logo_services', $list ) as $id => $v ) {
@@ -239,7 +205,7 @@ function insightweb_bot_icons_wanted(): array {
 
 const INSIGHTWEB_BOT_ICON_EVENT = 'insightweb_fetch_bot_icons';
 
-// A few icons a run (five), by WP-Cron, so nothing waits on a page: Brandfetch when on and keyed, else the site's favicon.
+// A few icons a run (five), by WP-Cron, so nothing waits on a page: Context.dev when keyed, else the site's favicon.
 add_action(
 	INSIGHTWEB_BOT_ICON_EVENT,
 	function () {
@@ -278,10 +244,6 @@ function insightweb_logo_source( string $slug ): string {
 	return $id && '' !== (string) wp_get_attachment_image_url( $id, 'thumbnail' ) ? 'fetched' : 'monogram';
 }
 
-function insightweb_brandfetch_enabled(): bool {
-	return (bool) get_option( INSIGHTWEB_BRANDFETCH_ON, false ) && '' !== insightweb_key( 'INSIGHTWEB_BRANDFETCH_KEY' );
-}
-
 /** Save or clear one fetched logo. */
 function insightweb_logo_set( string $slug, int $attachment ): bool {
 	$slug = insightweb_service_canon( $slug );
@@ -297,46 +259,37 @@ function insightweb_logo_set( string $slug, int $attachment ): bool {
 	return true;
 }
 
+/* ---------- Brandfetch is removed: its stored key and switch go once, on the first load after the upgrade ---------- */
+
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'insightweb_brandfetch_removed' ) ) {
+			return;
+		}
+		$keys = get_option( 'insightweb_keys', array() );
+		if ( is_array( $keys ) && array_key_exists( 'INSIGHTWEB_BRANDFETCH_KEY', $keys ) ) {
+			unset( $keys['INSIGHTWEB_BRANDFETCH_KEY'] );
+			update_option( 'insightweb_keys', $keys, false );
+		}
+		delete_option( 'insightweb_brandfetch_on' );
+		update_option( 'insightweb_brandfetch_removed', 1, false );
+	}
+);
+
 /* ---------- Why a fetch failed ---------- */
 
 /**
- * The reason a Brandfetch call failed, in words. Pure.
+ * The reason a logo service could not be reached, in words. Pure.
  *
- * @param int    $http  HTTP status, or 0 when there was no answer.
- * @param string $error The transport error text when there was no answer.
+ * @param string $service The service's name, as shown (for example Context.dev).
+ * @param string $error   The transport error text.
  * @return string
  */
-function insightweb_brandfetch_reason( int $http, string $error = '', string $bf = '' ): string {
-	if ( 0 === $http ) {
-		$timeout = false !== stripos( $error, 'timed out' ) || false !== stripos( $error, 'timeout' );
-		return $timeout ? __( 'Brandfetch did not answer in time (timeout).', 'insightweb' ) : __( 'Brandfetch could not be reached.', 'insightweb' );
-	}
-	if ( 402 === $http ) {
-		return __( 'Brandfetch got no usable key (402). Save a Brand API key (not a Logo API client ID).', 'insightweb' );
-	}
-	if ( in_array( $http, array( 401, 403 ), true ) ) {
-		// Brandfetch says why in x-bf-error or the body: say what the owner has to change, not only that it was refused.
-		$bf = strtolower( $bf );
-		if ( false !== strpos( $bf, 'no_api_credits' ) ) {
-			return __( 'Brandfetch has no API credits on this account (403). Add credits in the Brandfetch dashboard; the key itself is fine.', 'insightweb' );
-		}
-		if ( false !== strpos( $bf, 'api_key_invalid' ) ) {
-			return __( 'Brandfetch says the key is not valid (403). Create a new Brand API key in the Brandfetch developer dashboard (keys page) and save it here.', 'insightweb' );
-		}
-		if ( false !== strpos( $bf, 'paid_plan_required' ) ) {
-			return __( 'This Brandfetch plan does not include this call (403). A paid plan is needed for it.', 'insightweb' );
-		}
-		/* translators: %d: HTTP status. */
-		return sprintf( __( 'Brandfetch refused the key (%d). Check it is a Brand API key.', 'insightweb' ), $http );
-	}
-	if ( 404 === $http ) {
-		return __( 'Brandfetch has no brand for this domain (404).', 'insightweb' );
-	}
-	if ( 429 === $http ) {
-		return __( 'Brandfetch quota used up (429). Try again later.', 'insightweb' );
-	}
-	/* translators: %d: HTTP status. */
-	return sprintf( __( 'Brandfetch answered %d.', 'insightweb' ), $http );
+function insightweb_net_reason( string $service, string $error ): string {
+	$timeout = false !== stripos( $error, 'timed out' ) || false !== stripos( $error, 'timeout' );
+	/* translators: %s: the service's name. */
+	return $timeout ? sprintf( __( '%s did not answer in time (timeout).', 'insightweb' ), $service ) : sprintf( __( '%s could not be reached.', 'insightweb' ), $service );
 }
 
 /** The stored result of the last icon fetch per service: id => [ time, ok, via, message ]. */
@@ -350,41 +303,7 @@ function insightweb_icon_status_set( string $id, bool $ok, string $via, string $
 	update_option( INSIGHTWEB_ICON_STATUS, array_slice( $all, -100, null, true ), false );
 }
 
-/* ---------- The key test and key entry for Brandfetch ---------- */
-
-/**
- * The key test for the Other keys section: one call for brandfetch.com.
- *
- * @param string $value Key.
- * @return true|WP_Error
- */
-function insightweb_key_test_brandfetch( string $value ) {
-	// The credential check (Brandfetch's viewer call), not a brand lookup: it spends no credit and shows whether the key itself is valid.
-	$r = wp_safe_remote_get( 'https://api.brandfetch.io/v2/viewer', array( 'timeout' => 10, 'redirection' => 0, 'headers' => array( 'Authorization' => 'Bearer ' . $value, 'Accept' => 'application/json' ) ) );
-	if ( is_wp_error( $r ) ) {
-		return new WP_Error( 'insightweb_bf', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
-	}
-	$code = (int) wp_remote_retrieve_response_code( $r );
-	$bf   = (string) wp_remote_retrieve_header( $r, 'x-bf-error' ) . ' ' . (string) wp_remote_retrieve_body( $r );
-	return 200 === $code ? true : new WP_Error( 'insightweb_bf', insightweb_brandfetch_reason( $code, '', $bf ) );
-}
-
-add_filter(
-	'insightweb_keys',
-	function ( $list ) {
-		$list   = (array) $list;
-		$list[] = array(
-			'id'      => 'INSIGHTWEB_BRANDFETCH_KEY',
-			'label'   => __( 'Brandfetch API key (optional, icons)', 'insightweb' ),
-			'help'    => __( 'Only used when "Fetch icons from Brandfetch" is on under Settings → Icons: when you save an integration with a website, its domain is sent to Brandfetch once. Without it the site\'s favicon is used. Paste the Brand API key (a secret). The Logo API client ID is a different, public credential and will not work here.', 'insightweb' ),
-			'test'    => 'insightweb_key_test_brandfetch',
-			'used_by' => 'brandfetch',
-		);
-		return $list;
-	}
-);
-
-/* ---------- Context.dev (icons, second source) ---------- */
+/* ---------- Context.dev (icons) ---------- */
 
 /** True when a Context.dev key is saved: saving it is the opt-in, the domain is sent only then. */
 function insightweb_contextdev_enabled(): bool {
@@ -400,7 +319,7 @@ function insightweb_contextdev_enabled(): bool {
 function insightweb_key_test_contextdev( string $value ) {
 	$r = wp_safe_remote_get( 'https://api.context.dev/v1/org/usage', array( 'timeout' => 10, 'redirection' => 0, 'headers' => array( 'Authorization' => 'Bearer ' . $value, 'Accept' => 'application/json' ) ) );
 	if ( is_wp_error( $r ) ) {
-		return new WP_Error( 'insightweb_cd', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
+		return new WP_Error( 'insightweb_cd', insightweb_net_reason( 'Context.dev', $r->get_error_message() ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $r );
 	$j    = json_decode( (string) wp_remote_retrieve_body( $r ), true );
@@ -418,7 +337,7 @@ add_filter(
 		$list[] = array(
 			'id'      => 'INSIGHTWEB_CONTEXT_DEV_KEY',
 			'label'   => __( 'Context.dev API key (optional, icons)', 'insightweb' ),
-			'help'    => __( 'With a key saved, an integration\'s logo is asked from Context.dev when Brandfetch has none (its domain is sent once; 10 credits of the free 1,000 a month). Without it the site\'s favicon is used.', 'insightweb' ),
+			'help'    => __( 'With a key saved, an integration\'s logo is asked from Context.dev (its domain is sent once; 10 credits of the free 1,000 a month). Without it the site\'s favicon is used.', 'insightweb' ),
 			'test'    => 'insightweb_key_test_contextdev',
 			'used_by' => 'contextdev',
 		);
@@ -494,7 +413,7 @@ function insightweb_contextdev_get( string $slug, string $domain ) {
 		)
 	);
 	if ( is_wp_error( $r ) ) {
-		return new WP_Error( 'cd_net', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
+		return new WP_Error( 'cd_net', insightweb_net_reason( 'Context.dev', $r->get_error_message() ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $r );
 	$j    = json_decode( (string) wp_remote_retrieve_body( $r ), true );
@@ -521,49 +440,6 @@ function insightweb_contextdev_get( string $slug, string $domain ) {
 /* ---------- Fetching ---------- */
 
 /**
- * Take one logo for a domain from Brandfetch into the Media Library.
- *
- * @param string $slug   Service id (the file's name).
- * @param string $domain Public domain: the only thing sent.
- * @return int|WP_Error Attachment id, or an error whose message is the real reason.
- */
-function insightweb_brandfetch_get( string $slug, string $domain ) {
-	$r = wp_safe_remote_get( 'https://api.brandfetch.io/v2/brands/' . rawurlencode( $domain ), array( 'timeout' => 6, 'redirection' => 0, 'headers' => array( 'Authorization' => 'Bearer ' . insightweb_key( 'INSIGHTWEB_BRANDFETCH_KEY' ), 'Accept' => 'application/json' ) ) );
-	if ( is_wp_error( $r ) ) {
-		return new WP_Error( 'bf_net', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
-	}
-	$code = (int) wp_remote_retrieve_response_code( $r );
-	if ( 200 !== $code ) {
-		return new WP_Error( 'bf_' . $code, insightweb_brandfetch_reason( $code ) );
-	}
-	$brand = json_decode( (string) wp_remote_retrieve_body( $r ), true );
-	$last  = new WP_Error( 'bf_none', __( 'Brandfetch has this brand but no PNG or SVG logo.', 'insightweb' ) );
-	foreach ( is_array( $brand ) ? insightweb_brandfetch_pick( $brand ) : array() as $cand ) {
-		$id = insightweb_brandfetch_sideload( $cand[0], $cand[1], $slug );
-		if ( ! is_wp_error( $id ) ) {
-			return $id;
-		}
-		$last = $id;
-	}
-	return $last;
-}
-
-/**
- * Download one file from cdn.brandfetch.io (size cap, PNG or SVG only, SVG cleaned) and add it to the Media Library.
- *
- * @param string $src    Address on cdn.brandfetch.io.
- * @param string $format 'png' or 'svg'.
- * @param string $slug   Service id (the file's name).
- * @return int|WP_Error Attachment id.
- */
-function insightweb_brandfetch_sideload( string $src, string $format, string $slug ) {
-	if ( ! insightweb_brandfetch_host_ok( $src ) || ! in_array( $format, array( 'png', 'svg' ), true ) ) {
-		return new WP_Error( 'bf_bad', __( 'Brandfetch gave an address that is not on its own host.', 'insightweb' ) );
-	}
-	return insightweb_logo_sideload( $src, $format, $slug );
-}
-
-/**
  * Download one logo file (https only, public addresses only, size cap, PNG or SVG only, SVG cleaned) into the Media Library.
  * With $format '' the file's own bytes decide.
  *
@@ -574,24 +450,24 @@ function insightweb_brandfetch_sideload( string $src, string $format, string $sl
  */
 function insightweb_logo_sideload( string $src, string $format, string $slug ) {
 	if ( 0 !== strpos( $src, 'https://' ) || ! in_array( $format, array( 'png', 'svg', '' ), true ) ) {
-		return new WP_Error( 'bf_bad', __( 'The logo address is not https.', 'insightweb' ) );
+		return new WP_Error( 'logo_bad', __( 'The logo address is not https.', 'insightweb' ) );
 	}
-	$r = wp_safe_remote_get( $src, array( 'timeout' => 6, 'redirection' => 0, 'limit_response_size' => INSIGHTWEB_BRANDFETCH_MAX + 1 ) );
+	$r = wp_safe_remote_get( $src, array( 'timeout' => 6, 'redirection' => 0, 'limit_response_size' => INSIGHTWEB_LOGO_MAX + 1 ) );
 	if ( is_wp_error( $r ) ) {
-		return new WP_Error( 'bf_net', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
+		return new WP_Error( 'logo_net', insightweb_net_reason( __( 'The logo file', 'insightweb' ), $r->get_error_message() ) );
 	}
 	if ( 200 !== (int) wp_remote_retrieve_response_code( $r ) ) {
-		return new WP_Error( 'bf_file', __( 'The Brandfetch logo file could not be downloaded.', 'insightweb' ) );
+		return new WP_Error( 'logo_file', __( 'The logo file could not be downloaded.', 'insightweb' ) );
 	}
 	$body = (string) wp_remote_retrieve_body( $r );
 	if ( '' === $format ) {
 		$format = insightweb_is_png( $body ) ? 'png' : 'svg';
 	}
-	if ( strlen( $body ) > INSIGHTWEB_BRANDFETCH_MAX ) {
-		return new WP_Error( 'bf_big', __( 'The Brandfetch logo is larger than 300 KB.', 'insightweb' ) );
+	if ( strlen( $body ) > INSIGHTWEB_LOGO_MAX ) {
+		return new WP_Error( 'logo_big', __( 'The logo is larger than 300 KB.', 'insightweb' ) );
 	}
 	if ( '' === $body || ( 'png' === $format ? ! insightweb_is_png( $body ) : '' === ( $body = insightweb_svg_clean( $body ) ) ) ) {
-		return new WP_Error( 'bf_unsafe', __( 'The Brandfetch logo is not a safe PNG or SVG.', 'insightweb' ) );
+		return new WP_Error( 'logo_unsafe', __( 'The logo is not a safe PNG or SVG.', 'insightweb' ) );
 	}
 	$allow_svg = static function ( $mimes ) {
 		$mimes['svg'] = 'image/svg+xml';
@@ -601,7 +477,7 @@ function insightweb_logo_sideload( string $src, string $format, string $slug ) {
 	$up = wp_upload_bits( 'logo-' . $slug . '.' . $format, null, $body );
 	remove_filter( 'upload_mimes', $allow_svg );
 	if ( ! empty( $up['error'] ) || empty( $up['file'] ) ) {
-		return new WP_Error( 'bf_save', __( 'The logo could not be saved to the uploads folder.', 'insightweb' ) );
+		return new WP_Error( 'logo_save', __( 'The logo could not be saved to the uploads folder.', 'insightweb' ) );
 	}
 	$id = wp_insert_attachment(
 		array(
@@ -612,7 +488,7 @@ function insightweb_logo_sideload( string $src, string $format, string $slug ) {
 		$up['file']
 	);
 	if ( is_wp_error( $id ) || ! $id ) {
-		return new WP_Error( 'bf_save', __( 'The logo could not be added to the Media Library.', 'insightweb' ) );
+		return new WP_Error( 'logo_save', __( 'The logo could not be added to the Media Library.', 'insightweb' ) );
 	}
 	if ( 'png' === $format ) {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -622,8 +498,7 @@ function insightweb_logo_sideload( string $src, string $format, string $slug ) {
 }
 
 /**
- * Fetch and keep the icon of one service or integration: Brandfetch when on and keyed, then Context.dev when keyed,
- * else (or when they fail) the favicon. Never throws and never blocks: the result is stored (insightweb_icon_status) and returned.
+ * Fetch and keep the icon of one service or integration: Context.dev when keyed, else (or when it fails) the favicon. Never throws and never blocks: the result is stored (insightweb_icon_status) and returned.
  *
  * @param string $id Service id or custom-<slug>.
  * @return array{ok: bool, via: string, message: string}
@@ -642,14 +517,6 @@ function insightweb_icon_fetch( string $id ): array {
 		return $done( true, 'tile', '' );
 	}
 	$why = array();
-	if ( insightweb_brandfetch_enabled() ) {
-		$att = insightweb_brandfetch_get( $id, $domain );
-		if ( ! is_wp_error( $att ) ) {
-			insightweb_logo_set( $id, $att );
-			return $done( true, 'brandfetch', '' );
-		}
-		$why[] = $att->get_error_message();
-	}
 	if ( insightweb_contextdev_enabled() ) {
 		$att = insightweb_contextdev_get( $id, $domain );
 		if ( ! is_wp_error( $att ) ) {
@@ -695,11 +562,6 @@ add_action(
 		}
 		$act = isset( $_POST['act'] ) ? sanitize_key( wp_unslash( $_POST['act'] ) ) : '';
 		$to  = insightweb_si_url( 'settings' );
-		if ( 'brandfetch' === $act ) {
-			update_option( INSIGHTWEB_BRANDFETCH_ON, ! empty( $_POST['on'] ) ? 1 : 0, false );
-			wp_safe_redirect( $to . '#iw-icons' );
-			exit;
-		}
 		$id = isset( $_POST['id'] ) ? sanitize_key( wp_unslash( $_POST['id'] ) ) : '';
 		if ( 'retry' === $act && '' !== $id && '' !== insightweb_icon_domain( $id ) ) {
 			insightweb_icon_fetch( $id );
@@ -709,7 +571,7 @@ add_action(
 	}
 );
 
-/* ---------- Settings → Icons: only the Brandfetch switch ---------- */
+/* ---------- Settings → Icons: how the icons are chosen (no switch) ---------- */
 
 add_action(
 	'insightweb_si_settings_rows',
@@ -718,12 +580,7 @@ add_action(
 			return;
 		}
 		echo '<tr id="iw-icons"><th scope="row"><label>' . esc_html__( 'Icons', 'insightweb' ) . '</label></th><td>';
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-field insightweb-field--inline">';
-		wp_nonce_field( 'insightweb_icons' );
-		echo '<input type="hidden" name="action" value="insightweb_icons"><input type="hidden" name="act" value="brandfetch">';
-		echo '<label class="insightweb-check"><input type="checkbox" name="on" value="1"' . checked( (bool) get_option( INSIGHTWEB_BRANDFETCH_ON, false ), true, false ) . '> ' . esc_html__( 'Fetch icons from Brandfetch (off by default)', 'insightweb' ) . '</label> ';
-		echo insightweb_btn( __( 'Save', 'insightweb' ), 'save', array( 'type' => 'submit', 'size' => 'sm' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-		echo '<span class="insightweb-hint">' . esc_html__( 'Icons appear by themselves: the one shipped with the plugin, else one fetched when you save an integration with a website, else a letter. Brandfetch needs its key under Other keys; without it the site favicon is used. Only the public domain is sent, and only when you save.', 'insightweb' ) . '</span></form>';
+		echo '<span class="insightweb-hint">' . esc_html__( 'Icons appear by themselves: the one shipped with the plugin, else one fetched when you save an integration with a website (from Context.dev when its key is saved under Other keys, else the site\'s favicon), else a letter.', 'insightweb' ) . '</span>';
 		echo '</td></tr>';
 	},
 	7
