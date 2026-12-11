@@ -31,6 +31,15 @@ add_filter(
 	function ( $pre, $args, $url ) use ( &$calls, $png ) {
 		$calls[] = $url;
 		$res     = array( 'headers' => array(), 'cookies' => array(), 'filename' => null, 'response' => array( 'code' => 200, 'message' => 'OK' ) );
+		if ( 'https://api.brandfetch.io/v2/viewer' === $url ) { // the key check (A-current): the viewer call, which spends no credit
+			if ( 'Bearer ' . 'testkey' !== ( $args['headers']['Authorization'] ?? '' ) ) {
+				$res['response']['code'] = 401;
+				$res['body']             = '{}';
+				return $res;
+			}
+			$res['body'] = '{}';
+			return $res;
+		}
 		if ( 0 === strpos( $url, 'https://api.brandfetch.io/v2/brands/' ) ) {
 			if ( false !== strpos( $url, 'nope.example' ) || 'Bearer ' . 'testkey' !== ( $args['headers']['Authorization'] ?? '' ) ) {
 				$res['response']['code'] = 401;

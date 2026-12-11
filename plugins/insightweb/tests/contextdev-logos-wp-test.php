@@ -28,15 +28,15 @@ $pick = insightweb_contextdev_pick(
 	array(
 		'brand' => array(
 			'logos' => array(
-				array( 'url' => 'https://media.example/wide.svg', 'type' => 'logo', 'mode' => 'light' ),
-				array( 'url' => 'https://media.example/icon-dark.png', 'type' => 'icon', 'mode' => 'dark' ),
-				array( 'url' => 'https://media.example/icon.png', 'type' => 'icon', 'mode' => 'light' ),
-				array( 'url' => 'http://media.example/plain.svg', 'type' => 'icon', 'mode' => 'light' ),
+				array( 'url' => 'https://media.context.dev/wide.svg', 'type' => 'logo', 'mode' => 'light' ),
+				array( 'url' => 'https://media.context.dev/icon-dark.png', 'type' => 'icon', 'mode' => 'dark' ),
+				array( 'url' => 'https://media.context.dev/icon.png', 'type' => 'icon', 'mode' => 'light' ),
+				array( 'url' => 'http://media.context.dev/plain.svg', 'type' => 'icon', 'mode' => 'light' ),
 			),
 		),
 	)
 );
-$ok( 'pick: light icon, then dark icon, then wide logo; http left out', array( 'https://media.example/icon.png', 'https://media.example/icon-dark.png', 'https://media.example/wide.svg' ) === $pick );
+$ok( 'pick: light icon, then dark icon, then wide logo; http left out', array( 'https://media.context.dev/icon.png', 'https://media.context.dev/icon-dark.png', 'https://media.context.dev/wide.svg' ) === $pick );
 
 $png  = "\x89PNG\r\n\x1a\n" . str_repeat( "\0", 64 );
 $mode = 'ok';
@@ -47,9 +47,9 @@ $stub = function ( $pre, $args, $url ) use ( &$mode, &$sent, $png ) {
 		if ( 'missing' === $mode ) {
 			return array( 'response' => array( 'code' => 400 ), 'body' => wp_json_encode( array( 'error_code' => 'NOT_FOUND', 'message' => 'No brand' ) ), 'headers' => array() );
 		}
-		return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'status' => 'ok', 'brand' => array( 'logos' => array( array( 'url' => 'https://media.example/icon.png', 'type' => 'icon', 'mode' => 'light' ) ) ) ) ), 'headers' => array() );
+		return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'status' => 'ok', 'brand' => array( 'logos' => array( array( 'url' => 'https://media.context.dev/icon.png', 'type' => 'icon', 'mode' => 'light' ) ) ) ) ), 'headers' => array() );
 	}
-	if ( false !== strpos( $url, 'media.example/icon.png' ) ) {
+	if ( false !== strpos( $url, 'media.context.dev/icon.png' ) ) {
 		return array( 'response' => array( 'code' => 200 ), 'body' => $png, 'headers' => array() );
 	}
 	if ( false !== strpos( $url, 'api.context.dev/v1/org/usage' ) ) {
