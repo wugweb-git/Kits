@@ -63,6 +63,8 @@ foreach ( preg_split( '/\R/', $block ) as $line ) {
 $t( in_array( 'impr28', $cols, true ) && in_array( 'norm', $cols, true ) && ! in_array( 'lang', $cols, true ), 'schema: read ' . count( $cols ) . ' columns from the real definition; no lang column' );
 
 $pdo = new PDO( 'sqlite::memory:' );
+// MySQL's IF() exists in SQLite only from 3.48; older SQLite (CI's PHP 8.0 to 8.3) gets it as a user function.
+@$pdo->sqliteCreateFunction( 'IF', static function ( $c, $a, $b ) { return $c ? $a : $b; }, 3 ); // @: the method is deprecated from PHP 8.5, and still the only one on 8.0 to 8.3.
 $pdo->exec( 'CREATE TABLE insightweb_keywords (' . implode( ', ', array_map( fn( $c ) => $c . ' ' . $types[ $c ], $cols ) ) . ')' );
 $pdo->exec( "INSERT INTO insightweb_keywords (id, norm, label, impr28, clicks28, pos28, priority, priority_override, roles, quick_win, dismissed) VALUES
 	(1, 'alpha', 'alpha', 50, 5, 3, 'P1', '', 1, 0, 0),
