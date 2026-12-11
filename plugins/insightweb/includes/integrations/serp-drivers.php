@@ -195,11 +195,7 @@ function insightweb_drv_pick( string $keyword, array $pairs, string $domain ): ?
 
 /** OpenSERP /v1/google/search: results[] {rank|position.absolute, url}. */
 function insightweb_drv_read_openserp( array $j, string $kw, string $domain ): ?array {
-	$pairs = array();
-	foreach ( (array) ( $j['results'] ?? array() ) as $r ) {
-		$pairs[] = array( $r['position']['absolute'] ?? ( $r['rank'] ?? 0 ), (string) ( $r['url'] ?? ( $r['domain'] ?? '' ) ) );
-	}
-	return insightweb_drv_pick( $kw, $pairs, $domain );
+	return insightweb_drv_pick( $kw, insightweb_drv_pairs( 'openserp', $j ), $domain );
 }
 
 /** True when the answer says only part of the results page came back (OpenSERP meta.partial). Pure. */
@@ -209,20 +205,12 @@ function insightweb_drv_partial( string $kind, array $j ): bool {
 
 /** Scrapingdog /google: organic_results[] {rank, link}. */
 function insightweb_drv_read_scrapingdog( array $j, string $kw, string $domain ): ?array {
-	$pairs = array();
-	foreach ( (array) ( $j['organic_results'] ?? array() ) as $i => $r ) {
-		$pairs[] = array( $r['rank'] ?? ( $i + 1 ), (string) ( $r['link'] ?? '' ) );
-	}
-	return insightweb_drv_pick( $kw, $pairs, $domain );
+	return insightweb_drv_pick( $kw, insightweb_drv_pairs( 'scrapingdog', $j ), $domain );
 }
 
 /** Cloro /v1/monitor/google: result.organicResults[] {position, link}. */
 function insightweb_drv_read_cloro( array $j, string $kw, string $domain ): ?array {
-	$pairs = array();
-	foreach ( (array) ( $j['result']['organicResults'] ?? array() ) as $r ) {
-		$pairs[] = array( $r['position'] ?? 0, (string) ( $r['link'] ?? '' ) );
-	}
-	return insightweb_drv_pick( $kw, $pairs, $domain );
+	return insightweb_drv_pick( $kw, insightweb_drv_pairs( 'cloro', $j ), $domain );
 }
 
 /**
@@ -230,19 +218,7 @@ function insightweb_drv_read_cloro( array $j, string $kw, string $domain ): ?arr
  * DataForSEO tasks[0].result[0].items[] {type organic, rank_group, url}.
  */
 function insightweb_drv_read_treg( array $j, string $kw, string $domain ): ?array {
-	$pairs = array();
-	foreach ( (array) ( $j['organic_results'] ?? array() ) as $r ) {
-		$pairs[] = array( $r['position'] ?? 0, (string) ( $r['link'] ?? '' ) );
-	}
-	foreach ( (array) ( isset( $j['results'][0]['url'] ) ? $j['results'] : array() ) as $r ) {
-		$pairs[] = array( $r['position'] ?? 0, (string) ( $r['url'] ?? '' ) );
-	}
-	foreach ( (array) ( $j['tasks'][0]['result'][0]['items'] ?? array() ) as $r ) {
-		if ( 'organic' === ( $r['type'] ?? '' ) ) {
-			$pairs[] = array( $r['rank_group'] ?? ( $r['rank_absolute'] ?? 0 ), (string) ( $r['url'] ?? ( $r['domain'] ?? '' ) ) );
-		}
-	}
-	return insightweb_drv_pick( $kw, $pairs, $domain );
+	return insightweb_drv_pick( $kw, insightweb_drv_pairs( 'treg', $j ), $domain );
 }
 
 /**
@@ -539,6 +515,141 @@ function insightweb_drv_terms(): array {
 	return (array) apply_filters( 'insightweb_drv_terms', array_values( $seen ) );
 }
 
+/**
+ * The organic results of one answer as [position, address] pairs, read by the service's shape. Pure.
+ *
+ * @param string $kind Driver kind (openserp, scrapingdog, cloro or treg).
+ * @param array  $j    Decoded answer.
+ * @return array<int, array{0: mixed, 1: string}>
+ */
+function insightweb_drv_pairs( string $kind, array $j ): array {
+	$pairs = array();
+	if ( 'openserp' === $kind ) {
+		foreach ( (array) ( $j['results'] ?? array() ) as $r ) {
+			$pairs[] = array( $r['position']['absolute'] ?? ( $r['rank'] ?? 0 ), (string) ( $r['url'] ?? ( $r['domain'] ?? '' ) ) );
+		}
+	} elseif ( 'scrapingdog' === $kind ) {
+		foreach ( (array) ( $j['organic_results'] ?? array() ) as $i => $r ) {
+			$pairs[] = array( $r['rank'] ?? ( $i + 1 ), (string) ( $r['link'] ?? '' ) );
+		}
+	} elseif ( 'cloro' === $kind ) {
+		foreach ( (array) ( $j['result']['organicResults'] ?? array() ) as $r ) {
+			$pairs[] = array( $r['position'] ?? 0, (string) ( $r['link'] ?? '' ) );
+		}
+	} elseif ( 'treg' === $kind ) {
+		foreach ( (array) ( $j['organic_results'] ?? array() ) as $r ) {
+			$pairs[] = array( $r['position'] ?? 0, (string) ( $r['link'] ?? '' ) );
+		}
+		foreach ( (array) ( isset( $j['results'][0]['url'] ) ? $j['results'] : array() ) as $r ) {
+			$pairs[] = array( $r['position'] ?? 0, (string) ( $r['url'] ?? '' ) );
+		}
+		foreach ( (array) ( $j['tasks'][0]['result'][0]['items'] ?? array() ) as $r ) {
+			if ( 'organic' === ( $r['type'] ?? '' ) ) {
+				$pairs[] = array( $r['rank_group'] ?? ( $r['rank_absolute'] ?? 0 ), (string) ( $r['url'] ?? ( $r['domain'] ?? '' ) ) );
+			}
+		}
+	}
+	return $pairs;
+}
+
+/**
+ * What the last driver run counted: asked, answered, organic, found, budget_left, credits_left, credits_unit, reason, unit.
+ * The run log keeps it (insightweb_drv_run_one_unguarded); the card says it in words (insightweb_drv_run_words).
+ *
+ * @param array|null $set Counts to keep for this run; null reads them.
+ * @return array
+ */
+function insightweb_drv_report( ?array $set = null ): array {
+	static $last = array();
+	if ( null !== $set ) {
+		$last = $set;
+	}
+	return $last;
+}
+
+/**
+ * Keep this run's counts, with the budget and the credits as they stand now.
+ *
+ * @param string $kind Driver kind.
+ * @param array  $set  The counts of the run.
+ */
+function insightweb_drv_note( string $kind, array $set ): void {
+	$spec = insightweb_drv_specs()[ $kind ] ?? array( 'budget' => 0 );
+	$st   = insightweb_drv_state( $kind );
+	$left = isset( $st['left'] ) && is_numeric( $st['left'] ) ? (float) $st['left'] : null;
+	if ( null !== $left && 'treg' === $kind ) {
+		$left = $left / 1000000; // micro-dollars
+	}
+	insightweb_drv_report(
+		array_merge(
+			$set,
+			array(
+				'budget_left'  => max( 0, (int) $spec['budget'] - (int) ( $st['used'] ?? 0 ) ),
+				'credits_left' => $left,
+				'credits_unit' => 'treg' === $kind ? 'dollars' : 'credits',
+			)
+		)
+	);
+}
+
+/**
+ * The run line in words, from a run's counts. '' when the counts are missing (a run logged before they were kept). Pure.
+ *
+ * @param array $i The counts of a run (insightweb_drv_report()).
+ */
+function insightweb_drv_run_words( array $i ): string {
+	if ( ! isset( $i['asked'] ) ) {
+		return '';
+	}
+	$unit     = (string) ( $i['unit'] ?? 'keyword' );
+	$asked    = (int) $i['asked'];
+	$found    = (int) ( $i['found'] ?? 0 );
+	$answered = (int) ( $i['answered'] ?? 0 );
+	$reason   = (string) ( $i['reason'] ?? '' );
+	$parts    = array();
+	if ( 0 === $asked ) {
+		if ( 'budget' === $reason ) {
+			$parts[] = __( 'Nothing asked: month budget used', 'insightweb' );
+		} elseif ( 'no keywords' === $reason ) {
+			$parts[] = __( 'Nothing asked: no keywords', 'insightweb' );
+		} elseif ( 'no trackers' === $reason ) {
+			$parts[] = __( 'Nothing asked: no trackers', 'insightweb' );
+		} else {
+			$parts[] = __( 'Nothing asked this run', 'insightweb' );
+		}
+	} elseif ( 'tracker' === $unit ) {
+		/* translators: %d: trackers read. */
+		$parts[] = sprintf( _n( 'Read %d tracker', 'Read %d trackers', $asked, 'insightweb' ), $asked );
+		if ( $found > 0 ) {
+			/* translators: %d: keyword positions found in the trackers. */
+			$parts[] = sprintf( _n( '%d keyword position found', '%d keyword positions found', $found, 'insightweb' ), $found );
+		} else {
+			$parts[] = __( 'no keyword positions in them', 'insightweb' );
+		}
+	} else {
+		$batch   = 'batch' === $unit;
+		/* translators: %d: keywords asked. */
+		$parts[] = $batch ? sprintf( _n( 'Asked %d keyword in one check', 'Asked %d keywords in one check', $asked, 'insightweb' ), $asked ) : sprintf( _n( 'Asked %d keyword', 'Asked %d keywords', $asked, 'insightweb' ), $asked );
+		if ( $found > 0 ) {
+			$parts[] = $batch
+				/* translators: %d: keywords the site was in. */
+				? sprintf( __( 'the site was in %d of them', 'insightweb' ), $found )
+				/* translators: 1: answers the site was in, 2: answers received. */
+				: sprintf( __( 'the site was in %1$d of the %2$d answers', 'insightweb' ), $found, $answered );
+		} else {
+			$parts[] = $batch ? __( 'the site was in none of them', 'insightweb' ) : __( 'the site was in none of the answers', 'insightweb' );
+		}
+	}
+	if ( isset( $i['credits_left'] ) && is_numeric( $i['credits_left'] ) ) {
+		$parts[] = 'dollars' === ( $i['credits_unit'] ?? '' )
+			/* translators: %s: amount in dollars left. */
+			? sprintf( __( '$%s left', 'insightweb' ), number_format_i18n( (float) $i['credits_left'], 2 ) )
+			/* translators: %s: credits left. */
+			: sprintf( __( '%s credits left', 'insightweb' ), number_format_i18n( (float) $i['credits_left'] ) );
+	}
+	return implode( '; ', $parts ) . '.';
+}
+
 /* ---------- The fetch ---------- */
 
 /**
@@ -684,6 +795,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 	}
 	$allow = insightweb_drv_allow( (int) $spec['budget'], (int) ( $st['used'] ?? 0 ) );
 	if ( $allow < 1 ) {
+		insightweb_drv_note( $kind, array( 'asked' => 0, 'reason' => 'budget' ) );
 		return array(); // this month's budget is spent; nothing to do
 	}
 	$domain = insightweb_drv_domain();
@@ -697,22 +809,27 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 			return $list;
 		}
 		$found = 0;
-		foreach ( array_slice( (array) ( $list['data']['configs'] ?? array() ), 0, 3 ) as $cfg ) {
+		$cfgs  = array_slice( (array) ( $list['data']['configs'] ?? array() ), 0, 3 );
+		$read  = 0;
+		foreach ( $cfgs as $cfg ) {
 			$one = insightweb_drv_openseo_call( $value, array( 'trackerId' => (string) ( $cfg['id'] ?? '' ), 'offset' => 0, 'limit' => 100 ) );
 			if ( is_wp_error( $one ) ) {
 				$stop = $one;
 				break;
 			}
+			++$read;
 			$found += count( (array) ( $one['data']['results']['rows'] ?? array() ) );
 			$rows   = array_merge( $rows, insightweb_drv_read_openseo( $one ) );
 		}
 		insightweb_drv_state_save( $kind, array( 'used' => (int) ( $st['used'] ?? 0 ) + 1, 'empty' => $found > 0 && ! $rows, 'last' => time() ) );
+		insightweb_drv_note( $kind, array( 'unit' => 'tracker', 'asked' => $read, 'answered' => $read, 'found' => count( $rows ), 'reason' => ! $cfgs ? 'no trackers' : ( $rows ? '' : 'no positions' ) ) );
 		return $stop && ! $rows ? $stop : $rows;
 	}
 
 	$terms = insightweb_drv_terms();
 	if ( ! $terms ) {
-		return new WP_Error( 'insightweb_drv', __( 'There are no keywords yet, so there is nothing to check.', 'insightweb' ) );
+		insightweb_drv_note( $kind, array( 'asked' => 0, 'reason' => 'no keywords' ) );
+		return array(); // nothing to check yet: a reason in the run log, not a failure
 	}
 	$m = insightweb_drv_market();
 
@@ -730,6 +847,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 			$value
 		);
 		$used = 1;
+		$note = array( 'unit' => 'batch', 'asked' => count( array_slice( $terms, 0, 40 ) ), 'answered' => is_wp_error( $r ) || 200 !== $r[0] ? 0 : 1 );
 		if ( is_wp_error( $r ) ) {
 			$stop = $r;
 		} elseif ( 200 !== $r[0] ) {
@@ -741,6 +859,9 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		list( $batch, $next ) = insightweb_drv_rotate( $terms, (int) ( $st['offset'] ?? 0 ), $allow );
 		$spent                = (float) ( $st['spent'] ?? 0 );
 		$done                 = 0;
+		$asked                = 0;
+		$answered             = 0;
+		$organic              = 0;
 		// Saved before every call and after every answer: a run the host cuts off mid-loop has already recorded the calls
 		// it paid for and the keywords it reached, so next week neither is paid for again.
 		$mark = function () use ( $kind, $st, $terms, &$used, &$done, &$spent ) {
@@ -755,6 +876,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		};
 		foreach ( $batch as $kw ) {
 			++$used;
+			++$asked;
 			$mark();
 			$r = insightweb_drv_search( $kind, $kw, $value, $m );
 			if ( is_wp_error( $r ) ) {
@@ -776,6 +898,10 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 				break;
 			}
 			++$done;
+			++$answered;
+			if ( array_filter( insightweb_drv_pairs( $kind, (array) $r[1] ), fn( $p ) => '' !== $p[1] ) ) {
+				++$organic;
+			}
 			$mark();
 			$fn  = 'insightweb_drv_read_' . $kind;
 			$row = $fn( $r[1], $kw, $domain );
@@ -794,10 +920,14 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 				$rows[] = $row;
 			}
 		}
+		if ( ! $stop && $answered > 0 && 0 === $organic ) { // answers came back, none with an organic result: the reader does not understand them
+			$stop = new WP_Error( 'insightweb_drv_noresults', __( 'The answers had no results the reader understands.', 'insightweb' ) );
+		}
 		if ( $stop ) { // the keywords not reached come first next time
 			$next = ( (int) ( $st['offset'] ?? 0 ) + $done ) % max( 1, count( $terms ) );
 		}
 		insightweb_drv_state_save( $kind, array( 'offset' => $next, 'spent' => $spent ) );
+		$note = array( 'asked' => $asked, 'answered' => $answered, 'organic' => $organic );
 	}
 
 	$save = array(
@@ -820,6 +950,8 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 	if ( ! is_wp_error( $c ) && null !== $c['left'] ) {
 		insightweb_drv_state_save( $kind, $c );
 	}
+	$note['found'] = count( $rows );
+	insightweb_drv_note( $kind, $note );
 	return $stop && ! $rows ? $stop : $rows;
 }
 
@@ -873,13 +1005,15 @@ function insightweb_drv_run_one( string $id ) {
  */
 function insightweb_drv_run_one_unguarded( string $id ) {
 	insightweb_si_run_start( $id );
+	insightweb_drv_report( array() ); // this run's counts only
 	$r = insightweb_integration_run( $id );
 	if ( is_wp_error( $r ) ) {
 		insightweb_si_run_fail( $id, $r->get_error_message() );
 		return $r->get_error_message();
 	}
-	insightweb_si_run_ok( $id, $r );
-	return $r;
+	$info = array_merge( (array) $r, insightweb_drv_report() );
+	insightweb_si_run_ok( $id, $info );
+	return $info;
 }
 
 /* ---------- Labels ---------- */
@@ -949,5 +1083,8 @@ function insightweb_drv_labels_html( string $conn_id ): string {
 	foreach ( insightweb_drv_labels( (string) $d['kind'], insightweb_drv_state( (string) $d['kind'] ) ) as $l ) {
 		$out .= '<span class="insightweb-drv-label" title="' . esc_attr( $l[2] ) . '">' . insightweb_pill( $l[0], $l[1], '', 'sm' ) . '<span class="screen-reader-text">' . esc_html( $l[2] ) . '</span></span> ';
 	}
-	return '<span class="insightweb-drv-labels">' . $out . '</span>';
+	$runs = function_exists( 'insightweb_si_runs' ) ? insightweb_si_runs() : array();
+	$info = is_array( $runs[ $conn_id ]['info'] ?? null ) ? $runs[ $conn_id ]['info'] : array();
+	$line = insightweb_drv_run_words( $info );
+	return '<span class="insightweb-drv-labels">' . $out . '</span>' . ( '' !== $line ? ' <span class="insightweb-drv-run">' . esc_html( $line ) . '</span>' : '' );
 }

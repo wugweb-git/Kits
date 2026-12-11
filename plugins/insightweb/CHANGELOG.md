@@ -108,6 +108,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: a recommendation link that the database could not save shows "Not saved" on the Recommendations screen, not nothing (`tests/rec-view-test.php`).
 - Changed: a Search Console Links import and a Bing links read write their links in statements of up to 200 links, not one statement per link; the counts are the same (`tests/links-batch-test.php`).
 - Fixed: the Bing keyword run and the search-data provider no longer filter on a language column the keywords table never had, so they select their keywords again; a failed keyword read closes the Bing run as failed, not OK with 0 (`tests/keyword-columns-test.php`).
+- Changed: a ranking service's weekly run records the keywords it asked, the answers that came back, the ones the site was in, the budget and credits left, and a reason when it asks nothing; the card says it in words. Answers with no results the reader understands fail the run (`tests/rank-driver-run-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 
