@@ -28,6 +28,8 @@ const INSIGHTWEB_SI_CRAWL_IN    = 'insightweb_crawl_inside'; // Option: the last
 const INSIGHTWEB_SI_CRAWL_OUT   = 'insightweb_crawl_outside'; // Option: the last outside run.
 const INSIGHTWEB_SI_CRAWL_WEEKS = 12;
 const INSIGHTWEB_SI_CRAWL_TIME  = 240; // Seconds the inside run may take before it stops.
+const INSIGHTWEB_SI_CRAWL_PAUSE = 1; // Seconds between the inside run's requests, so this host's own PHP workers are free between them (audit A19).
+const INSIGHTWEB_SI_CRAWL_RETRY_PAUSE = 3; // Seconds before the one retry of a server request that gets no answer: a busy host is not a block (A19).
 const INSIGHTWEB_SI_CRAWL_STALE = 15 * DAY_IN_SECONDS; // An outside run older than this no longer counts (the job stopped?).
 
 /** User agents: the same as the workers job (the workers' crawl check). */
@@ -138,6 +140,25 @@ function insightweb_si_crawl_run( bool $dry = false ): array {
 }
 
 /**
+ * One request from this server, as a crawler with the given user agent would make it.
+ *
+ * @param string $url URL.
+ * @param string $ua  User agent.
+ * @return array|WP_Error The wp_remote_get() answer.
+ */
+function insightweb_si_crawl_ask( string $url, string $ua ) {
+	return wp_remote_get(
+		$url,
+		array(
+			'user-agent'  => $ua,
+			'timeout'     => 20,
+			'redirection' => 3,
+			'headers'     => array( 'Cache-Control' => 'no-cache' ),
+		)
+	);
+}
+
+/**
  * The run itself; insightweb_si_crawl_run() calls it so a PHP error closes the run.
  *
  * @param bool $dry See above.
@@ -159,16 +180,16 @@ function insightweb_si_crawl_run_unguarded( bool $dry = false ): array {
 				$cut = true;
 				break 2;
 			}
+			if ( $checks ) {
+				sleep( INSIGHTWEB_SI_CRAWL_PAUSE ); // Paced: one request at a time, with a gap (A19).
+			}
 			$t    = microtime( true );
-			$resp = wp_remote_get(
-				$p['url'],
-				array(
-					'user-agent'  => $ua,
-					'timeout'     => 20,
-					'redirection' => 3,
-					'headers'     => array( 'Cache-Control' => 'no-cache' ),
-				)
-			);
+			$resp = insightweb_si_crawl_ask( $p['url'], $ua );
+			if ( is_wp_error( $resp ) ) {
+				// No answer: often a busy host, so ask once more after a pause before it counts as a problem (A19).
+				sleep( INSIGHTWEB_SI_CRAWL_RETRY_PAUSE );
+				$resp = insightweb_si_crawl_ask( $p['url'], $ua );
+			}
 			$code     = is_wp_error( $resp ) ? 0 : (int) wp_remote_retrieve_response_code( $resp );
 			$checks[] = array(
 				'agent'  => $agent,
