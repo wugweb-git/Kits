@@ -134,6 +134,7 @@ foreach ( array(
 foreach ( array(
 	'public/site-search.php',
 	'includes/integrations/ga4.php',
+	'includes/integrations/adsense-read.php',
 	'includes/integrations/pagespeed.php',
 	'includes/integrations/clarity.php',
 	'includes/integrations/bing.php',

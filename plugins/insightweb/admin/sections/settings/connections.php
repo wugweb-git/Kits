@@ -372,7 +372,7 @@ function insightweb_connections_builtin_list(): array {
 			'label'    => __( 'AdSense', 'insightweb' ),
 			'icon'     => 'adsense',
 			'provider' => 'sitekit',
-			'summary'  => __( 'Through Site Kit. Switch it on now; no import reads AdSense yet.', 'insightweb' ),
+			'summary'  => __( 'Through Site Kit. Read daily: earnings, impressions, CTR and RPM for the last 3 days.', 'insightweb' ),
 			'source'   => '',
 			'module'   => 'adsense',
 		),
