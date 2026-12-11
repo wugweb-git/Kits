@@ -133,5 +133,23 @@ $pw = insightweb_reader_warnings( array( 'url' => $p['openai-conversion-insights
 chk( false === strpos( implode( ' | ', $pw ), 'since and until' ) && false === strpos( implode( ' | ', $pw ), 'fixed dates' ), 'the documented OpenAI preset raises no range or date warning' );
 chk( false !== strpos( $p['pinterest-ads']['help'], 'Unverified' ) && false !== strpos( $p['pinterest-ads']['help'], 'Fetch sample' ), 'Pinterest help says unverified and to Fetch sample first' );
 
+// Placeholder fields (owner, "meta"): every stand-in takes a value; the value goes in at send time; act_ is not doubled.
+chk( array() === insightweb_reader_unfilled( 'https://graph.facebook.com/API_VERSION/act_AD_ACCOUNT_ID/insights', array( 'api_version' => 'v27.0', 'ad_account_id' => '123' ) ), 'values for API_VERSION and AD_ACCOUNT_ID clear both' );
+chk( 'https://graph.facebook.com/v27.0/act_123/insights' === insightweb_reader_expand( 'https://graph.facebook.com/API_VERSION/act_AD_ACCOUNT_ID/insights', array( 'api_version' => 'v27.0', 'ad_account_id' => '123' ), 'site.test', $now ), 'the values are put in at send time: 123 gives act_123' );
+chk( 'https://graph.facebook.com/v27.0/act_123/insights' === insightweb_reader_expand( 'https://graph.facebook.com/API_VERSION/act_AD_ACCOUNT_ID/insights', array( 'api_version' => 'v27.0', 'ad_account_id' => 'act_123' ), 'site.test', $now ), 'a value of act_123 does not double the act_ prefix' );
+chk( 'https://x.test/?pid=abc' === insightweb_reader_expand( 'https://x.test/?pid=<PIXEL-ID>', array( 'pixelid' => 'abc' ), 'site.test', $now ), 'angle-bracket stand-ins take a value too' );
+chk( function_exists( 'insightweb_reader_label' ) && 'API version' === insightweb_reader_label( 'API_VERSION' ) && 'Ad account ID' === insightweb_reader_label( 'AD_ACCOUNT_ID' ) && 'Account' === insightweb_reader_label( '{account}' ) && 'Pixel ID' === insightweb_reader_label( '<PIXEL-ID>' ), 'labels are plain words, with API and ID kept' );
+list( , $err ) = insightweb_reader_validate( array( 'url' => 'https://graph.facebook.com/API_VERSION/act_AD_ACCOUNT_ID/insights', 'method' => 'GET' ) );
+chk( 1 === count( $err ) && false !== strpos( $err[0], 'API version' ) && false !== strpos( $err[0], 'Ad account ID' ), 'Save names the empty fields in plain words' );
+$sec = 'sk-secret-123';
+list( $ok, $err ) = insightweb_reader_validate( array( 'url' => 'https://graph.facebook.com/v27.0/act_{account}/insights', 'method' => 'GET', 'vars' => array( 'account' => $sec ) ), $sec );
+chk( ! isset( $ok['vars']['account'] ) && false !== strpos( implode( ' ', $err ), 'cannot hold the key' ) && false === strpos( implode( ' ', $err ), $sec ), 'a value field refuses the saved key, and the key is not echoed' );
+list( $ok, $err ) = insightweb_reader_validate( array( 'url' => 'https://graph.facebook.com/v27.0/act_{account}/insights', 'method' => 'GET', 'vars' => array( 'account' => '123456' ) ), $sec );
+chk( ! $err && '123456' === $ok['vars']['account'], 'a value that is not the key is kept' );
+$rs_once = insightweb_custom_status( array( 'state' => 'failed', 'message' => 'Last read x failed: The service answered 401.' ), null, '' );
+chk( 'Read failed' === $rs_once['label'] && false === strpos( $rs_once['note'], 'The service answered 401' ), 'a failed read keeps the short pill; its reason is shown once, in the red box' );
+$meta = array( 'data' => array( array( 'campaign_name' => 'A', 'spend' => '1.20' ), array( 'campaign_name' => 'B', 'spend' => '2.00' ) ) );
+chk( $meta['data'] === insightweb_reader_list( $meta ) && $meta['data'] === insightweb_reader_list( $meta, 'data' ), 'a Meta answer keeps its rows under data, found blank or with the path data' );
+
 echo $fail ? "FAILED\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

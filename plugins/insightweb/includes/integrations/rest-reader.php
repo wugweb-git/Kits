@@ -42,20 +42,17 @@ function insightweb_reader_fields(): array {
 }
 
 /**
- * The placeholders an address or body still holds that nothing will fill: {name} that is neither built in nor given a
- * value, the upper case stand-ins a copied example leaves (API_VERSION, act_AD_ACCOUNT_ID, PIXEL_ID, YOUR_...) and
- * <angle> brackets. Pure.
+ * The placeholders an address or body still holds, as written: {name}, the upper case stand-ins a copied example leaves
+ * (API_VERSION, act_AD_ACCOUNT_ID, PIXEL_ID, YOUR_...) and <angle> brackets. The names the plugin fills itself are not
+ * placeholders. Pure.
  *
  * @param string $text Address or body.
- * @param array  $vars Values given, name => value.
  * @return string[]
  */
-function insightweb_reader_unfilled( string $text, array $vars = array() ): array {
+function insightweb_reader_tokens( string $text ): array {
 	$out = array();
 	foreach ( insightweb_reader_names( $text ) as $name ) {
-		if ( '' === trim( (string) ( $vars[ $name ] ?? '' ) ) ) {
-			$out[] = '{' . $name . '}';
-		}
+		$out[] = '{' . $name . '}';
 	}
 	if ( preg_match_all( '/<[A-Za-z][^<>\s]*>/', $text, $m ) ) {
 		foreach ( $m[0] as $token ) {
@@ -69,6 +66,44 @@ function insightweb_reader_unfilled( string $text, array $vars = array() ): arra
 		}
 	}
 	return array_values( array_unique( $out ) );
+}
+
+/** The name a value is saved under for a placeholder: lower case letters, digits and underscores ({account} gives account). Pure. */
+function insightweb_reader_key( string $token ): string {
+	return strtolower( (string) preg_replace( '/[^A-Za-z0-9_]/', '', $token ) );
+}
+
+/** A plain-words label for a placeholder: API_VERSION gives "API version", AD_ACCOUNT_ID gives "Ad account ID". Pure. */
+function insightweb_reader_label( string $token ): string {
+	$core  = trim( $token, '{}<>' );
+	$keep  = array( 'API', 'ID', 'URL' );
+	$words = array();
+	foreach ( preg_split( '/[_\-\s]+/', $core, -1, PREG_SPLIT_NO_EMPTY ) as $w ) {
+		$words[] = in_array( strtoupper( $w ), $keep, true ) ? strtoupper( $w ) : strtolower( $w );
+	}
+	return ucfirst( implode( ' ', $words ) );
+}
+
+/** The empty fields in words, each with its placeholder: "API version (API_VERSION), Ad account ID (AD_ACCOUNT_ID)". Pure. */
+function insightweb_reader_missing_text( array $tokens ): string {
+	return implode( ', ', array_map( static fn( $t ) => insightweb_reader_label( (string) $t ) . ' (' . $t . ')', array_values( array_unique( $tokens ) ) ) );
+}
+
+/**
+ * The placeholders an address or body still holds that no value fills. A value is looked up by insightweb_reader_key(). Pure.
+ *
+ * @param string $text Address or body.
+ * @param array  $vars Values given, name => value.
+ * @return string[]
+ */
+function insightweb_reader_unfilled( string $text, array $vars = array() ): array {
+	$out = array();
+	foreach ( insightweb_reader_tokens( $text ) as $token ) {
+		if ( '' === trim( (string) ( $vars[ insightweb_reader_key( $token ) ] ?? '' ) ) ) {
+			$out[] = $token;
+		}
+	}
+	return $out;
 }
 
 /**
@@ -104,8 +139,15 @@ function insightweb_reader_expand( string $text, array $vars, string $domain, in
 		'{start}'  => gmdate( 'Y-m-d', $now - 27 * 86400 ),
 		'{end}'    => gmdate( 'Y-m-d', $now ),
 	);
-	foreach ( $vars as $name => $value ) {
-		$map[ '{' . $name . '}' ] = (string) $value;
+	foreach ( insightweb_reader_tokens( $text ) as $token ) {
+		$value = trim( (string) ( $vars[ insightweb_reader_key( $token ) ] ?? '' ) );
+		if ( '' === $value ) {
+			continue;
+		}
+		$map[ $token ] = $value;
+		if ( 0 === stripos( $value, 'act_' ) ) { // A value that already says act_ is not given the prefix twice.
+			$map[ 'act_' . $token ] = $value;
+		}
 	}
 	return strtr( $text, $map );
 }
@@ -273,7 +315,7 @@ function insightweb_reader_rows( $data, array $reader ): array {
  * @param array $in Posted: url, method, body, path, map[field], vars[name].
  * @return array{0: array, 1: string[]} [clean setup, errors]
  */
-function insightweb_reader_validate( array $in ): array {
+function insightweb_reader_validate( array $in, string $secret = '' ): array {
 	$err    = array();
 	$url    = trim( (string) ( $in['url'] ?? '' ) );
 	$method = 'POST' === strtoupper( (string) ( $in['method'] ?? 'GET' ) ) ? 'POST' : 'GET';
@@ -282,21 +324,30 @@ function insightweb_reader_validate( array $in ): array {
 	if ( ! preg_match( '#^https://[^\s/]+[^\s]*$#i', $url ) || '' === (string) parse_url( $url, PHP_URL_HOST ) ) {
 		$err[] = __( 'Give the address to read, starting with https://.', 'insightweb' );
 	}
-	$vars = array();
+	$vars        = array();
+	$key_refused = false;
 	foreach ( (array) ( $in['vars'] ?? array() ) as $name => $value ) {
-		$name = (string) preg_replace( '/[^a-z0-9_]/', '', strtolower( (string) $name ) );
+		$name = insightweb_reader_key( (string) $name );
 		if ( '' === $name || in_array( $name, insightweb_reader_builtin_vars(), true ) || ! is_scalar( $value ) ) {
 			continue;
 		}
+		$raw   = trim( (string) $value );
 		$value = mb_substr( trim( (string) preg_replace( '/[^A-Za-z0-9_.,:\-]/', '', (string) $value ) ), 0, 200 );
+		if ( '' !== $secret && in_array( $secret, array( $raw, $value ), true ) ) {
+			$key_refused = true; // a value field never takes the saved key
+			continue;
+		}
 		if ( '' !== $value ) {
 			$vars[ $name ] = $value;
 		}
 	}
+	if ( $key_refused ) {
+		$err[] = __( 'A value field cannot hold the key. Keep the key in the key field only.', 'insightweb' );
+	}
 	$left = array_merge( insightweb_reader_unfilled( $url, $vars ), insightweb_reader_unfilled( $body, $vars ) );
 	if ( $left ) {
-		/* translators: %s: the placeholders still in the address or body, e.g. {account}, API_VERSION. */
-		$err[] = sprintf( __( 'Nothing is sent while the address or body still holds %s. Fill in the value below, or replace the placeholder.', 'insightweb' ), implode( ', ', array_unique( $left ) ) );
+		/* translators: %s: the empty fields, in plain words with their placeholders. */
+		$err[] = sprintf( __( 'Nothing is sent while these fields are empty: %s. Fill them in under Address.', 'insightweb' ), insightweb_reader_missing_text( $left ) );
 	}
 	if ( 'GET' === $method && '' !== $body ) {
 		$err[] = __( 'A body is sent only with POST. This screen reads data: leave Body empty for GET, or choose POST if the service asks for one.', 'insightweb' );
@@ -428,7 +479,7 @@ function insightweb_custom_status( array $reader, ?array $check, string $check_w
 	}
 	$state = (string) ( $reader['state'] ?? '' );
 	if ( 'failed' === $state ) {
-		return array( 'label' => __( 'Read failed', 'insightweb' ), 'tone' => 'error', 'note' => $join( (string) $reader['message'], $check_line ) );
+		return array( 'label' => __( 'Read failed', 'insightweb' ), 'tone' => 'error', 'note' => $join( $check_line ) ); // the reason is in the red box under Read automatically
 	}
 	if ( is_array( $check ) && empty( $check['ok'] ) ) {
 		return array( 'label' => __( 'Check failed', 'insightweb' ), 'tone' => 'error', 'note' => $join( $check_line, (string) $reader['message'] ) );
@@ -519,8 +570,8 @@ function insightweb_reader_call( string $slug, array $reader ) {
 	$url  = insightweb_reader_expand( (string) $reader['url'], $vars, (string) wp_parse_url( home_url(), PHP_URL_HOST ), time() );
 	$left = array_merge( insightweb_reader_unfilled( $url, $vars ), insightweb_reader_unfilled( (string) ( $reader['body'] ?? '' ), $vars ) );
 	if ( $left ) {
-		/* translators: %s: the placeholders still in the address or body. */
-		return new WP_Error( 'insightweb_reader', sprintf( __( 'Nothing was sent: the address or body still holds %s.', 'insightweb' ), implode( ', ', array_unique( $left ) ) ) );
+		/* translators: %s: the empty fields, in plain words with their placeholders. */
+		return new WP_Error( 'insightweb_reader', sprintf( __( 'Nothing was sent: these fields are empty: %s. Fill them in under Address.', 'insightweb' ), insightweb_reader_missing_text( $left ) ) );
 	}
 	$value                   = (string) ( $data['value'] ?? '' );
 	list( $url, $headers )   = insightweb_custom_auth_parts( $data, $value, $url );
@@ -614,7 +665,7 @@ function insightweb_reader_form( string $slug ): string {
 	$when   = ! empty( $saved['last']['at'] ) ? wp_date( 'j M Y, H:i', (int) $saved['last']['at'] ) : '';
 	$status = insightweb_reader_status( $saved, $when );
 	$tone   = array( 'failed' => 'error', 'ok' => 'success' )[ $status['state'] ] ?? 'neutral';
-	$names  = array_values( array_unique( array_merge( insightweb_reader_names( (string) $cur['url'] ), insightweb_reader_names( (string) $cur['body'] ) ) ) );
+	$names  = insightweb_reader_tokens( (string) $cur['url'] . ' ' . (string) $cur['body'] );
 	$out    = '<div class="insightweb-readform" id="' . esc_attr( $id ) . '">';
 	$out   .= '<h4 class="insightweb-readform__title">' . esc_html__( 'Read automatically', 'insightweb' ) . '</h4>';
 	$out   .= '<p class="insightweb-readstatus insightweb-readstatus--' . esc_attr( $tone ) . '" role="status">' . esc_html( $status['message'] ) . '</p>';
@@ -623,18 +674,20 @@ function insightweb_reader_form( string $slug ): string {
 	$out   .= '<div class="insightweb-field insightweb-field--wide"><label for="' . esc_attr( $id ) . '-url">' . esc_html__( 'Address', 'insightweb' ) . '</label>'
 		. '<input type="url" id="' . esc_attr( $id ) . '-url" name="reader[url]" value="' . esc_attr( (string) $cur['url'] ) . '" placeholder="https://" spellcheck="false">'
 		. '<p class="description">' . esc_html__( 'Starts with https://. {domain} is this site; {start} and {end} are the last 28 days.', 'insightweb' ) . '</p></div>';
-	$out   .= '<div class="insightweb-field-row">'
-		. '<div class="insightweb-field"><label for="' . esc_attr( $id ) . '-method">' . esc_html__( 'Method', 'insightweb' ) . '</label><select id="' . esc_attr( $id ) . '-method" name="reader[method]"><option' . selected( $cur['method'], 'GET', false ) . '>GET</option><option' . selected( $cur['method'], 'POST', false ) . '>POST</option></select><p class="description">' . esc_html__( 'GET reads. POST sends the body.', 'insightweb' ) . '</p></div>'
-		. '<div class="insightweb-field insightweb-field--grow"><label for="' . esc_attr( $id ) . '-path">' . esc_html__( 'Where the results are', 'insightweb' ) . '</label><input type="text" id="' . esc_attr( $id ) . '-path" name="reader[path]" value="' . esc_attr( (string) $cur['path'] ) . '" placeholder="data.items"><p class="description">' . esc_html__( 'Blank: found automatically.', 'insightweb' ) . '</p></div>'
-		. '</div>';
-	$out   .= '<div class="insightweb-field insightweb-field--wide"><label for="' . esc_attr( $id ) . '-body">' . esc_html__( 'Body (JSON)', 'insightweb' ) . '</label><textarea id="' . esc_attr( $id ) . '-body" name="reader[body]" rows="3" class="large-text code" spellcheck="false">' . esc_textarea( (string) $cur['body'] ) . '</textarea><p class="description">' . esc_html__( 'Sent only with POST. {domain}, {start} and {end} are filled in.', 'insightweb' ) . '</p></div>';
 	if ( $names ) {
 		$out .= '<div class="insightweb-field-row">';
-		foreach ( $names as $name ) {
-			$out .= '<div class="insightweb-field"><label for="' . esc_attr( $id ) . '-v-' . esc_attr( $name ) . '">' . esc_html( sprintf( /* translators: %s: placeholder name, e.g. account. */ __( 'Value for {%s}', 'insightweb' ), $name ) ) . '</label><input type="text" id="' . esc_attr( $id ) . '-v-' . esc_attr( $name ) . '" name="reader[vars][' . esc_attr( $name ) . ']" value="' . esc_attr( (string) ( $cur['vars'][ $name ] ?? '' ) ) . '" spellcheck="false"></div>';
+		foreach ( $names as $token ) {
+			$key = insightweb_reader_key( $token );
+			$fid = $id . '-v-' . $key;
+			$out .= '<div class="insightweb-field"><label for="' . esc_attr( $fid ) . '">' . esc_html( insightweb_reader_label( $token ) ) . ' <span class="description">' . esc_html( $token ) . '</span></label><input type="text" id="' . esc_attr( $fid ) . '" name="reader[vars][' . esc_attr( $key ) . ']" value="' . esc_attr( (string) ( $cur['vars'][ $key ] ?? '' ) ) . '" spellcheck="false"></div>';
 		}
 		$out .= '</div>';
 	}
+	$out   .= '<div class="insightweb-field-row">'
+		. '<div class="insightweb-field"><label for="' . esc_attr( $id ) . '-method">' . esc_html__( 'Method', 'insightweb' ) . '</label><select id="' . esc_attr( $id ) . '-method" name="reader[method]"><option' . selected( $cur['method'], 'GET', false ) . '>GET</option><option' . selected( $cur['method'], 'POST', false ) . '>POST</option></select><p class="description">' . esc_html__( 'GET reads. POST sends the body.', 'insightweb' ) . '</p></div>'
+		. '<div class="insightweb-field insightweb-field--grow"><label for="' . esc_attr( $id ) . '-path">' . esc_html__( 'Where the results are', 'insightweb' ) . '</label><input type="text" id="' . esc_attr( $id ) . '-path" name="reader[path]" value="' . esc_attr( (string) $cur['path'] ) . '" placeholder="data"><p class="description">' . esc_html__( 'Blank: found automatically.', 'insightweb' ) . '</p></div>'
+		. '</div>';
+	$out   .= '<div class="insightweb-field insightweb-field--wide"><label for="' . esc_attr( $id ) . '-body">' . esc_html__( 'Body (JSON)', 'insightweb' ) . '</label><textarea id="' . esc_attr( $id ) . '-body" name="reader[body]" rows="3" class="large-text code" spellcheck="false">' . esc_textarea( (string) $cur['body'] ) . '</textarea><p class="description">' . esc_html__( 'Sent only with POST. {domain}, {start} and {end} are filled in.', 'insightweb' ) . '</p></div>';
 	if ( is_array( $sample ) && ! empty( $sample['paths'] ) ) {
 		$out .= '<div class="insightweb-field-row insightweb-field-row--map">';
 		foreach ( insightweb_reader_fields() as $f => $label ) {
@@ -677,7 +730,8 @@ add_action(
 			$r   = insightweb_reader_run( $slug );
 			$msg = is_wp_error( $r ) ? $r->get_error_message() : sprintf( /* translators: 1: rows stored, 2: rows skipped. */ __( 'Read: %1$d stored, %2$d skipped.', 'insightweb' ), $r['rows'], $r['skipped'] );
 		} else {
-			list( $setup, $errors ) = insightweb_reader_validate( $in );
+			$saved_key = (array) apply_filters( 'insightweb_custom_integration_data', array(), 'custom-' . $slug );
+			list( $setup, $errors ) = insightweb_reader_validate( $in, (string) ( $saved_key['value'] ?? '' ) );
 			if ( $errors ) {
 				$msg = implode( ' ', $errors );
 				set_transient( $tkey, array( 'draft' => $setup, 'paths' => array(), 'count' => 0, 'first' => '', 'message' => '' ), 600 ); // keep what was typed on the row
