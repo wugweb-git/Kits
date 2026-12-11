@@ -87,7 +87,7 @@ if ( ! get_option( 'insightweb_delete_data', 0 ) ) {
 	return; // The default: keep everything else.
 }
 
-$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'visits', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links', 'psi_backup' ) );
+$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links', 'psi_backup' ) );
 
 // The service keys go out of the database before the backup reads the insightweb_… options, so no key value reaches
 // the file. They are put back as they were if the backup fails (nothing is deleted then), also when the backup dies

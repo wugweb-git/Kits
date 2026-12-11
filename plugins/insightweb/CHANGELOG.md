@@ -69,6 +69,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Changed: the PageSpeed monthly repair keeps a copy of each row before it changes or deletes it (table `psi_backup`, with the run id and time; pruned after 90 days), and logs the counts backed up, changed and deleted. `wp insightweb psi-repair --undo` writes the last run's rows back, byte for byte, and can be run again. A failed copy stops the repair before that row. Tests: `tests/psi-repair-backup-test.php`, `tests/psi-backup-table-wp-test.php` (wp eval-file).
 - Fixed: a PageSpeed repair run that changes nothing no longer moves the undo pointer, so `psi-repair --undo` restores the run that did the work; the 90-day prune of those copies runs in the daily retention step, so it also runs after the repair is done (`tests/psi-repair-backup-test.php`, `tests/psi-backup-retention-wp-test.php`).
 - Changed: `wp insightweb psi-repair`, including `--undo`, refuses with a message while an automatic PageSpeed repair run is in progress, so it cannot move the undo pointer off that run's copies (`tests/psi-repair-backup-test.php`, case 8).
+- Fixed: uninstall with "Delete this plugin's data" drops the scores table (it listed a table that does not exist and missed `scores`); `tests/uninstall-tables-test.php` checks the list against the install.
 
 ## 1.6.0 (30 Nov 2026)
 
