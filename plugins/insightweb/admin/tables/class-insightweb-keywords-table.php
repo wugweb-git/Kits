@@ -115,7 +115,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/** The responsive class: below 1024 px the label and the row's toggle show, the rest of the row on toggle. */
 	protected function get_table_classes() {
-		return array_merge( parent::get_table_classes(), array( 'insightweb-responsive' ) );
+		return array_merge( parent::get_table_classes(), array( 'insightweb-responsive', 'insightweb-responsive--wide' ) ); // 13 columns: folds at a wider screen
 	}
 
 	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */

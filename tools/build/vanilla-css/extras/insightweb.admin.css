@@ -244,8 +244,13 @@ body.pw-ui .insightweb-actions form.insightweb-actions__group select { width: au
    growth reads right-aligned. The rest share what is left and their text wraps. */
 body.pw-ui .wp-list-table th.column-term, body.pw-ui .wp-list-table td.column-term { width: 36%; min-width: 20rem; }
 body.pw-ui .wp-list-table th.column-sources, body.pw-ui .wp-list-table td.column-sources { width: 12%; }
-body.pw-ui .wp-list-table th.column-growth, body.pw-ui .wp-list-table td.column-growth { width: 6%; text-align: right; }
-body.pw-ui .wp-list-table th.column-first_seen, body.pw-ui .wp-list-table td.column-first_seen, body.pw-ui .wp-list-table th.column-last_seen, body.pw-ui .wp-list-table td.column-last_seen { width: 9%; }
+body.pw-ui .wp-list-table th.column-growth, body.pw-ui .wp-list-table td.column-growth { width: 1%; text-align: right; }
+body.pw-ui .wp-list-table td.column-growth { white-space: nowrap; }
+body.pw-ui .wp-list-table.insightweb-responsive thead th { white-space: normal; } /* headers of Rising and Keywords wrap, so the table fits */
+body.pw-ui .wp-list-table th.column-first_seen, body.pw-ui .wp-list-table td.column-first_seen, body.pw-ui .wp-list-table th.column-last_seen, body.pw-ui .wp-list-table td.column-last_seen { width: 1%; }
+body.pw-ui .wp-list-table td.column-first_seen, body.pw-ui .wp-list-table td.column-last_seen { white-space: nowrap; }
+/* Rising and Keywords: "Matching page", "Suggested action" and the other mostly-dash columns take the width of their content (a real value wraps), so the nine columns fit at 1440 px. */
+body.pw-ui .wp-list-table.insightweb-responsive th.column-page, body.pw-ui .wp-list-table.insightweb-responsive td.column-page, body.pw-ui .wp-list-table.insightweb-responsive th.column-action, body.pw-ui .wp-list-table.insightweb-responsive td.column-action, body.pw-ui .wp-list-table.insightweb-responsive th.column-recommended, body.pw-ui .wp-list-table.insightweb-responsive td.column-recommended, body.pw-ui .wp-list-table.insightweb-responsive th.column-priority, body.pw-ui .wp-list-table.insightweb-responsive td.column-priority, body.pw-ui .wp-list-table.insightweb-responsive th.column-topic, body.pw-ui .wp-list-table.insightweb-responsive td.column-topic { width: 1%; min-width: 0; }
 /* Rising term: the text takes the room, and the "…" menu sits at the end of its first line. */
 body.pw-ui .insightweb-term__head { display: flex; align-items: flex-start; gap: var(--insightweb-gap-icon); }
 body.pw-ui .insightweb-term__text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -262,16 +267,28 @@ body.pw-ui .insightweb-why:hover .insightweb-why__text, body.pw-ui .insightweb-w
 /* The primary column of the responsive tables (Rising term, Keywords keyword) keeps at least 320 px on desktop. */
 body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { min-width: 20rem; }
 
-/* Below 1024 px: WordPress's own list-table responsive pattern. The term (the primary column) and the row's toggle show; the rest of the row shows when the toggle is pressed, each cell labelled by its column. */
-@media (max-width: 1023px) {
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive { min-width: 0; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive thead th:not(.check-column):not(.column-primary) { display: none; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { width: auto; min-width: 0; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive tbody tr:not(.is-expanded) > td:not(.column-primary):not(.check-column) { display: none; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive tbody tr.is-expanded > td { display: block; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive .toggle-row:not(.insightweb-toggle) { display: none; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive .insightweb-toggle { display: inline-flex; }
-  body.pw-ui .insightweb-table-wrap table.insightweb-responsive tbody tr.is-expanded > td:not(.column-primary)::before { content: attr(data-colname); display: block; font-weight: var(--insightweb-fw-semibold); }
+/* Below 1440 px (Rising: the nine columns need about 1,190 px of table; Keywords below 1680 px): WordPress's own list-table responsive pattern. The term (the primary column) and the row's toggle show; the rest of the row shows when the toggle is pressed, each cell labelled by its column. */
+@media (max-width: 1439px) {
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) { min-width: 0; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) thead th:not(.check-column):not(.column-primary) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) .column-primary { width: auto; min-width: 0; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) tbody tr:not(.is-expanded) > td:not(.column-primary):not(.check-column) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) tbody tr.is-expanded > td { display: block; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) .toggle-row:not(.insightweb-toggle) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) .insightweb-toggle { display: inline-flex; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) tbody tr.is-expanded > td:not(.column-primary)::before { content: attr(data-colname); display: block; font-weight: var(--insightweb-fw-semibold); }
+}
+
+/* Keywords has more columns (13): it folds below 1680 px instead. */
+@media (max-width: 1679px) {
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide { min-width: 0; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide thead th:not(.check-column):not(.column-primary) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide .column-primary { width: auto; min-width: 0; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide tbody tr:not(.is-expanded) > td:not(.column-primary):not(.check-column) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide tbody tr.is-expanded > td { display: block; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide .toggle-row:not(.insightweb-toggle) { display: none; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide .insightweb-toggle { display: inline-flex; }
+  body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide tbody tr.is-expanded > td:not(.column-primary)::before { content: attr(data-colname); display: block; font-weight: var(--insightweb-fw-semibold); }
 }
 
 body.pw-ui .insightweb-source { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); }
