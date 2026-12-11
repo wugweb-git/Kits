@@ -449,6 +449,10 @@ function insightweb_si_rising_obs_target( string $source, string $metric ): ?arr
 		'wikipedia:views'       => array( 'wikipedia', 'views', false ),
 		'gdelt:articles'        => array( 'gdelt', 'articles', false ),
 		'trends_interest:index' => array( 'trends', 'index', true ), // Trends T: the daily calculation reads it for priority.
+		'trends_rss:rank'       => array( 'trends', 'rank', false ), // Feed position of a kept item (Trends RSS spec, 11 Dec).
+		'trends_rss:news1'      => array( 'trends', 'news1', false ), // Up to three news items of a kept item: title | source | url.
+		'trends_rss:news2'      => array( 'trends', 'news2', false ),
+		'trends_rss:news3'      => array( 'trends', 'news3', false ),
 	);
 	return $map[ $source . ':' . $metric ] ?? null;
 }

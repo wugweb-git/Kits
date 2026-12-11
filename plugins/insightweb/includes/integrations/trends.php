@@ -159,15 +159,33 @@ function insightweb_si_trends_rss_parse( string $xml ) {
 	if ( false === $doc || ! isset( $doc->channel ) ) {
 		return new WP_Error( 'insightweb_trends', __( 'The Trends feed is not an RSS feed.', 'insightweb' ) );
 	}
-	$out = array();
+	$out  = array();
+	$rank = 0;
 	foreach ( $doc->channel->item as $item ) {
 		$title = trim( html_entity_decode( wp_strip_all_tags( (string) $item->title ), ENT_QUOTES, 'UTF-8' ) );
 		if ( '' === $title ) {
 			continue;
 		}
-		$ht    = $item->children( 'ht', true );
-		$when  = strtotime( (string) $item->pubDate );
-		$out[] = array( $title, isset( $ht->approx_traffic ) ? (string) $ht->approx_traffic : '', $when ? wp_date( 'Y-m-d', $when ) : wp_date( 'Y-m-d' ) );
+		++$rank; // Feed order among the items that have a title.
+		$ht   = $item->children( 'ht', true );
+		$when = strtotime( (string) $item->pubDate );
+		$news = array();
+		foreach ( $ht->news_item as $n ) {
+			if ( count( $news ) >= 3 ) {
+				break;
+			}
+			$nt    = $n->children( 'ht', true );
+			$ntext = trim( html_entity_decode( wp_strip_all_tags( (string) $nt->news_item_title ), ENT_QUOTES, 'UTF-8' ) );
+			if ( '' === $ntext ) {
+				continue;
+			}
+			$news[] = array(
+				'title'  => $ntext,
+				'url'    => trim( (string) $nt->news_item_url ),
+				'source' => trim( html_entity_decode( wp_strip_all_tags( (string) $nt->news_item_source ), ENT_QUOTES, 'UTF-8' ) ),
+			);
+		}
+		$out[] = array( $title, isset( $ht->approx_traffic ) ? (string) $ht->approx_traffic : '', $when ? wp_date( 'Y-m-d', $when ) : wp_date( 'Y-m-d' ), $news, $rank );
 	}
 	return $out;
 }
@@ -177,8 +195,36 @@ function insightweb_si_trends_rss_parse( string $xml ) {
  *
  * @return string|WP_Error The XML.
  */
+/** Pure: a Google Trends country code is two letters, optionally with a region (US, US-CA). Anything else is refused. */
+function insightweb_si_trends_geo_ok( string $geo ): bool {
+	return 1 === preg_match( '/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/', strtoupper( $geo ) );
+}
+
+/** Pure: a non-200 answer. A 404 or 410 means the address is gone, so the run says the feed is unavailable. */
+function insightweb_si_trends_status_error( int $code ) {
+	if ( 404 === $code || 410 === $code ) {
+		/* translators: %d: HTTP status. */
+		return new WP_Error( 'insightweb_trends', sprintf( __( 'Trends feed unavailable: Google answered %d for this address. No trends were read.', 'insightweb' ), $code ) );
+	}
+	/* translators: %d: HTTP status. */
+	return new WP_Error( 'insightweb_trends', sprintf( __( 'Google Trends answered %d.', 'insightweb' ), $code ) );
+}
+
+/** Pure: a feed with no items is an error that names the country, so a bad code never looks like a quiet day. */
+function insightweb_si_trends_items_check( array $items, string $geo ) {
+	if ( array() === $items ) {
+		/* translators: %s: country code. */
+		return new WP_Error( 'insightweb_trends', sprintf( __( 'The Trends feed had no items for %s. Check the site\'s country code.', 'insightweb' ), $geo ) );
+	}
+	return $items;
+}
+
 function insightweb_si_trends_rss_fetch() {
-	$url = add_query_arg( 'geo', rawurlencode( insightweb_si_rising_market()['country'] ), INSIGHTWEB_SI_TRENDS_RSS_URL );
+	$geo = (string) insightweb_si_rising_market()['country'];
+	if ( ! insightweb_si_trends_geo_ok( $geo ) ) {
+		return new WP_Error( 'insightweb_trends', __( 'The site\'s country code is not valid for Google Trends (two letters, for example US).', 'insightweb' ) );
+	}
+	$url = add_query_arg( 'geo', rawurlencode( strtoupper( $geo ) ), INSIGHTWEB_SI_TRENDS_RSS_URL );
 	$res = wp_safe_remote_get(
 		$url,
 		array(
@@ -192,8 +238,7 @@ function insightweb_si_trends_rss_fetch() {
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
 	if ( 200 !== $code ) {
-		/* translators: %d: HTTP status. */
-		return new WP_Error( 'insightweb_trends', sprintf( __( 'Google Trends answered %d.', 'insightweb' ), $code ) );
+		return insightweb_si_trends_status_error( $code );
 	}
 	return (string) wp_remote_retrieve_body( $res );
 }
@@ -206,6 +251,9 @@ function insightweb_si_trends_rss_fetch() {
 function insightweb_si_trends_rss_run( bool $dry = false ): array {
 	$xml   = insightweb_si_trends_rss_fetch();
 	$items = is_wp_error( $xml ) ? $xml : insightweb_si_trends_rss_parse( $xml );
+	if ( ! is_wp_error( $items ) ) {
+		$items = insightweb_si_trends_items_check( $items, (string) insightweb_si_rising_market()['country'] );
+	}
 	if ( is_wp_error( $items ) ) {
 		return insightweb_si_rising_receive(
 			array(
@@ -240,8 +288,12 @@ function insightweb_si_trends_rss_body( array $items, array $lists, bool $dry = 
 			'excluded' => 0,
 		),
 	);
-	foreach ( $items as list( $title, $traffic, $d ) ) {
-		$norm = insightweb_si_norm( $title );
+	$extra = array(); // Rank and news figures of kept items: stored after the traffic figures.
+	foreach ( $items as $item ) {
+		list( $title, $traffic, $d ) = $item;
+		$news                        = (array) ( $item[3] ?? array() );
+		$rank                        = (int) ( $item[4] ?? 0 );
+		$norm                        = insightweb_si_norm( $title );
 		if ( ! insightweb_si_trends_in_vocab( $norm, $vocab ) ) {
 			$body['dropped'][] = array(
 				'term'   => $title,
@@ -276,7 +328,28 @@ function insightweb_si_trends_rss_body( array $items, array $lists, bool $dry = 
 				'txt'    => $traffic,
 			);
 		}
+		if ( $rank > 0 ) {
+			$extra[] = array(
+				'term'   => $title,
+				'metric' => 'rank',
+				'period' => 'day',
+				'd'      => $d,
+				'value'  => $rank,
+				'txt'    => '',
+			);
+		}
+		foreach ( $news as $i => $nw ) {
+			$extra[] = array(
+				'term'   => $title,
+				'metric' => 'news' . ( $i + 1 ),
+				'period' => 'day',
+				'd'      => $d,
+				'value'  => $i + 1,
+				'txt'    => $nw['title'] . ' | ' . $nw['source'] . ' | ' . $nw['url'],
+			);
+		}
 	}
+	$body['obs'] = array_merge( $body['obs'], $extra );
 	return $body;
 }
 

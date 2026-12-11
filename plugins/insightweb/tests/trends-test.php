@@ -65,7 +65,7 @@ $xml   = '<?xml version="1.0" encoding="UTF-8"?><rss xmlns:ht="https://trends.go
 	. '<item><title></title></item></channel></rss>';
 $items = insightweb_si_trends_rss_parse( $xml );
 chk( is_array( $items ) && 5 === count( $items ), 'five items with a title are read; an empty title is skipped' );
-chk( array( 'Stray dogs rule', '2,000+', '2026-11-30' ) === $items[0], 'title, approximate traffic (ht: namespace) and day' );
+chk( array( 'Stray dogs rule', '2,000+', '2026-11-30' ) === array_slice( $items[0], 0, 3 ), 'title, approximate traffic (ht: namespace) and day' );
 chk( is_wp_error( insightweb_si_trends_rss_parse( '<html>blocked</html>' ) ) && is_wp_error( insightweb_si_trends_rss_parse( '' ) ), 'an HTML page or an empty answer is an error' );
 
 // 2. Filters.
@@ -81,7 +81,7 @@ chk( 5 === $body['info']['trending'] && 3 === $body['info']['kept'] && 1 === $bo
 $why = array_column( $body['dropped'], 'filter', 'term' );
 chk( 'vocabulary' === $why['Cricket final'] && 'vocabulary' === $why['Big film trailer'] && 'exclude' === $why['Tiger movie cast'], 'each drop says which filter' );
 chk( 'trends_rss' === $body['source'] && null === $body['rising'][0]['growth'] && false !== strpos( $body['rising'][0]['note'], '2,000+' ), 'source trends_rss, no growth, the traffic in the note' );
-chk( 2 === count( $body['obs'] ) && 'traffic' === $body['obs'][1]['metric'] && 'day' === $body['obs'][1]['period'] && 50000 === $body['obs'][1]['value'], 'a traffic figure per kept term' );
+chk( 2 === count( array_filter( $body['obs'], fn( $o ) => 'traffic' === $o['metric'] ) ) && 'traffic' === $body['obs'][0]['metric'] && 'day' === $body['obs'][0]['period'] && 50000 === $body['obs'][1]['value'], 'a traffic figure per kept term' );
 chk( ! insightweb_si_trends_in_vocab( 'tigerland', array( 'tiger' ) ), 'whole words only: "tigerland" does not name "tiger"' );
 chk( '' === insightweb_si_trends_excluded( 'broadcast news', array( 'cast' ) ), 'an exclude word matches whole words only' );
 
@@ -181,6 +181,39 @@ chk( array() === insightweb_si_glimpse_months( array( 'message' => 'ok' ), '2026
 $many = array_map( fn( $i ) => 'kw ' . $i, range( 1, 50 ) );
 $t    = insightweb_si_glimpse_terms( array( 'interest' => array_merge( array( 'Stray Dogs', 'stray dogs' ), $many ) ) );
 chk( 40 === count( $t ) && 'Stray Dogs' === $t[0] && 'kw 1' === $t[1], 'Glimpse: the interest list, once each, at most 40' );
+
+// 9. The RSS feed for the record: rank in feed order, up to three news items (title, url, source), and what is stored.
+$rich = '<?xml version="1.0" encoding="UTF-8"?><rss xmlns:ht="https://trends.google.com/trending/rss" version="2.0"><channel>'
+	. '<item><title>Stray dogs rule</title><ht:approx_traffic>2,000+</ht:approx_traffic><pubDate>Mon, 30 Nov 2026 06:10:00 +0000</pubDate>'
+	. '<ht:news_item><ht:news_item_title>Council plan</ht:news_item_title><ht:news_item_url>https://news.example/a</ht:news_item_url><ht:news_item_source>Daily News</ht:news_item_source></ht:news_item>'
+	. '<ht:news_item><ht:news_item_title>Shelter opens</ht:news_item_title><ht:news_item_url>https://news.example/b</ht:news_item_url><ht:news_item_source>City Paper</ht:news_item_source></ht:news_item>'
+	. '<ht:news_item><ht:news_item_title>Vet fund</ht:news_item_title><ht:news_item_url>https://news.example/c</ht:news_item_url><ht:news_item_source>Vet Times</ht:news_item_source></ht:news_item>'
+	. '<ht:news_item><ht:news_item_title>Fourth story</ht:news_item_title><ht:news_item_url>https://news.example/d</ht:news_item_url><ht:news_item_source>Other</ht:news_item_source></ht:news_item>'
+	. '</item>'
+	. '<item><title></title></item>'
+	. '<item><title>Tiger census 2026</title><ht:approx_traffic>50K+</ht:approx_traffic><pubDate>Mon, 30 Nov 2026 05:00:00 +0000</pubDate></item>'
+	. '</channel></rss>';
+$ri = insightweb_si_trends_rss_parse( $rich );
+chk( is_array( $ri ) && 2 === count( $ri ), 'rich feed: the empty title is skipped' );
+chk( 1 === $ri[0][4] && 2 === $ri[1][4], 'rank is the feed position among titled items' );
+chk( 3 === count( $ri[0][3] ) && 'Council plan' === $ri[0][3][0]['title'] && 'https://news.example/a' === $ri[0][3][0]['url'] && 'City Paper' === $ri[0][3][1]['source'], 'up to three news items with title, url and source' );
+chk( array() === $ri[1][3], 'an item with no news items has none' );
+chk( array( 'Stray dogs rule', '2,000+', '2026-11-30' ) === array_slice( $ri[0], 0, 3 ), 'the first three fields are unchanged' );
+$rb = insightweb_si_trends_rss_body( $ri, array( 'topics' => array( 'Stray dogs' ), 'keywords' => array(), 'exclude' => array() ) );
+$rk = array_values( array_filter( $rb['obs'], fn( $o ) => 'rank' === $o['metric'] ) );
+chk( 1 === count( $rk ) && 'Stray dogs rule' === $rk[0]['term'] && 1 === $rk[0]['value'], 'a matched item stores its rank as an observation' );
+$nw = array_values( array_filter( $rb['obs'], fn( $o ) => 0 === strpos( $o['metric'], 'news' ) ) );
+chk( 3 === count( $nw ) && 'news1' === $nw[0]['metric'] && false !== strpos( $nw[0]['txt'], 'https://news.example/a' ) && 'news3' === $nw[2]['metric'], 'three news observations, each with its url in the text' );
+chk( ! array_filter( $rb['obs'], fn( $o ) => 'Tiger census 2026' === $o['term'] ), 'an unmatched item stores no rank or news' );
+
+// 10. Feed errors and the country code.
+chk( insightweb_si_trends_geo_ok( 'US' ) && insightweb_si_trends_geo_ok( 'US-CA' ) && ! insightweb_si_trends_geo_ok( 'USA' ) && ! insightweb_si_trends_geo_ok( '' ), 'a country code is two letters (optionally -region); anything else is refused before a request' );
+$e404 = insightweb_si_trends_status_error( 404 );
+chk( is_wp_error( $e404 ) && false !== strpos( $e404->get_error_message(), 'feed unavailable' ), 'a 404 says the feed is unavailable, not that there are no trends' );
+chk( is_wp_error( insightweb_si_trends_status_error( 500 ) ) && false !== strpos( insightweb_si_trends_status_error( 500 )->get_error_message(), '500' ), 'other statuses keep the number' );
+$empty = insightweb_si_trends_items_check( array(), 'XX' );
+chk( is_wp_error( $empty ) && false !== strpos( $empty->get_error_message(), 'no items' ) && false !== strpos( $empty->get_error_message(), 'XX' ), 'a feed with no items is an error naming the country, not an empty run' );
+chk( array( 1 ) === insightweb_si_trends_items_check( array( 1 ), 'US' ), 'a feed with items passes through' );
 
 echo $fail ? "FAILED\n" : "All passed\n";
 exit( $fail ? 1 : 0 );
