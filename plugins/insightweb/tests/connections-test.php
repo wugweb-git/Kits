@@ -69,6 +69,7 @@ require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/bing.php'; // The key test uses its refusal words, as the bootstrap loads it.
 
 /* 1. State machine */
 $sk = array( 'provider_label' => 'Site Kit', 'plugin' => 'active' );
@@ -218,7 +219,7 @@ t( true === insightweb_key_test_ahrefs( 'stub-ahrefs' ), 'ahrefs: a 200 passes' 
 $GLOBALS['HTTP']['code'] = 400;
 $GLOBALS['HTTP']['body'] = 'ERROR!!! NotAuthorized';
 $st = insightweb_key_test_bing( 'stub-bing-key' );
-t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'NotAuthorized' ) && false !== strpos( $st->get_error_message(), 'verified' ), 'bing: a plain-text NotAuthorized keeps its reason and says the site must be verified in the account that made the key' );
+t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'Bing refused the API key' ) && false !== strpos( $st->get_error_message(), 'verified' ), 'bing: a plain-text NotAuthorized, with the account not readable here, says the key was refused and the site must be verified in the account that made the key' );
 t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'stub-bing-key' ), 'bing: the key is not echoed' );
 $GLOBALS['HTTP']['code'] = 200;
 $GLOBALS['HTTP']['body'] = '{"d":[]}';

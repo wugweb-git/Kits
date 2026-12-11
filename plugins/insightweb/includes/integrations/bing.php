@@ -74,14 +74,107 @@ function insightweb_si_bing_call( string $method, array $args = array() ) {
 	if ( 200 !== $code || ! is_array( $body ) || ! array_key_exists( 'd', $body ) ) {
 		$msg = is_array( $body ) && ! empty( $body['Message'] ) ? (string) $body['Message'] : '';
 		if ( 400 === $code && false !== stripos( $msg, 'NotAuthorized' ) ) {
-			// Bing's answer to a key it does not accept (or a site not verified there). Said in words the owner can act on,
-			// on the Connections card and the schedule (owner, 11 Dec 2026). No retry: the key does not change with the link.
-			return new WP_Error( 'insightweb_bing', __( 'Bing refused the API key. Check the key in Bing Webmaster Tools and that this site is verified there.', 'insightweb' ) );
+			// Bing's answer to a key it does not accept, or a site not in that account. Said in words the owner can act on,
+			// on the Connections card and the run log (owner, 11 Dec 2026). No retry: the key does not change with the link.
+			return new WP_Error( 'insightweb_bing', insightweb_si_bing_refusal_words( $key ) );
 		}
 		/* translators: 1: API method, 2: HTTP status, 3: Bing's message. */
 		return new WP_Error( 'insightweb_bing', str_replace( array( $key, rawurlencode( $key ) ), '…', trim( sprintf( __( 'Bing %1$s answered %2$d. %3$s', 'insightweb' ), $method, $code, mb_substr( $msg, 0, 200 ) ) ) ) );
 	}
 	return $body['d'];
+}
+
+/**
+ * The host of a URL, lower-cased ('' when there is none). A bare host is taken as https. Pure.
+ *
+ * @param string $url A site URL or host.
+ */
+function insightweb_si_bing_host( string $url ): string {
+	$url = trim( $url );
+	if ( '' === $url ) {
+		return '';
+	}
+	if ( false === strpos( $url, '://' ) ) {
+		$url = 'https://' . $url;
+	}
+	$host = parse_url( $url, PHP_URL_HOST ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+	return is_string( $host ) ? strtolower( $host ) : '';
+}
+
+/**
+ * The hosts of the sites in a GetUserSites answer: each site's Url (or the string itself), once each. Pure.
+ *
+ * @param array $sites The "d" part of the answer.
+ */
+function insightweb_si_bing_hosts_of( array $sites ): array {
+	$out = array();
+	foreach ( $sites as $site ) {
+		$host = insightweb_si_bing_host( is_array( $site ) ? (string) ( $site['Url'] ?? '' ) : (string) $site );
+		if ( '' !== $host ) {
+			$out[] = $host;
+		}
+	}
+	return array_values( array_unique( $out ) );
+}
+
+/**
+ * What the account says about this site, in words the owner can act on. Pure.
+ *
+ * @param array  $hosts The hosts the account holds (none = no sites).
+ * @param string $site  This site's host.
+ */
+function insightweb_si_bing_account_words( array $hosts, string $site ): string {
+	$list = implode( ', ', $hosts );
+	if ( in_array( $site, $hosts, true ) ) {
+		/* translators: 1: the sites this Bing account holds, 2: this site's host. */
+		return sprintf( __( 'This Bing account has: %1$s. This site (%2$s) is in it, but Bing refused this read; check that it is verified there.', 'insightweb' ), $list, $site );
+	}
+	if ( ! $hosts ) {
+		/* translators: %s: this site's host. */
+		return sprintf( __( 'This Bing account has no sites. This site (%s) is not in it; add and verify it in Bing Webmaster Tools, or this read stays off.', 'insightweb' ), $site );
+	}
+	/* translators: 1: the sites this Bing account holds, 2: this site's host. */
+	return sprintf( __( 'This Bing account has: %1$s. This site (%2$s) is not in it; add and verify it in Bing Webmaster Tools, or this read stays off.', 'insightweb' ), $list, $site );
+}
+
+/**
+ * The sites of the Bing account the key belongs to: one GetUserSites call, asked directly (not through
+ * insightweb_si_bing_call, so a refusal here cannot ask again). Null when Bing did not answer with a list.
+ *
+ * @param string $key The API key (never shown).
+ * @return array|null Hosts, or null.
+ */
+function insightweb_si_bing_account_hosts( string $key ): ?array {
+	$url = add_query_arg( array_map( 'rawurlencode', array( 'apikey' => $key ) ), INSIGHTWEB_SI_BING_API . 'GetUserSites' );
+	$res = wp_remote_get(
+		$url,
+		array(
+			'timeout' => 20,
+			'headers' => array( 'Accept' => 'application/json' ),
+		)
+	);
+	if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+		return null;
+	}
+	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	if ( ! is_array( $body ) || ! isset( $body['d'] ) || ! is_array( $body['d'] ) ) {
+		return null;
+	}
+	return insightweb_si_bing_hosts_of( $body['d'] );
+}
+
+/**
+ * The words for a refusal (NotAuthorized): which sites the key's account holds and whether this site is one of them.
+ * Falls back to the plain wording when the account cannot be read. The key is never in the words.
+ *
+ * @param string $key The API key.
+ */
+function insightweb_si_bing_refusal_words( string $key ): string {
+	$hosts = insightweb_si_bing_account_hosts( $key );
+	if ( null === $hosts ) {
+		return __( 'Bing refused the API key. Check the key in Bing Webmaster Tools and that this site is verified there.', 'insightweb' );
+	}
+	return insightweb_si_bing_account_words( $hosts, insightweb_si_bing_host( home_url( '/' ) ) );
 }
 
 /**

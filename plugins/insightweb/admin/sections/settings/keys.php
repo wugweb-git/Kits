@@ -304,7 +304,8 @@ function insightweb_key_test_bing( string $value ) {
 	$msg = is_array( $body ) && ! empty( $body['Message'] ) ? (string) $body['Message'] : ( is_array( $body ) ? '' : wp_strip_all_tags( $raw ) );
 	$msg = insightweb_key_scrub( mb_substr( $msg, 0, 200 ), $value );
 	if ( false !== stripos( $msg, 'NotAuthorized' ) ) {
-		return new WP_Error( 'insightweb_key_test', __( 'Bing refused the key (NotAuthorized). Use the key made by the Bing Webmaster account that verified this site, and check the site is added and verified there.', 'insightweb' ) );
+		// The same words as a read's refusal (which sites the key's account holds, and whether this one is among them).
+		return new WP_Error( 'insightweb_key_test', insightweb_si_bing_refusal_words( $value ) );
 	}
 	/* translators: 1: HTTP status, 2: Bing's message. */
 	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( trim( sprintf( __( 'Bing answered %1$d. %2$s', 'insightweb' ), $code, $msg ) ), $value ) );
