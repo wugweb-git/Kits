@@ -291,3 +291,15 @@ Owner's go in chat ("update the staging and test with the new version", "use SSH
 | --- | --- | --- | --- |
 | test.wugweb.com | 1.6.0 header (code `a479da9`) | 1.7.0, active, schema 7 | migration reports done; Recommendations tab renders as admin with Open 192, Rejected 5, Done 9 and no PHP error text; `error_log` unchanged (20,816 bytes); home 200 |
 | staging.animalwrites.in | 1.6.0 header (code `a479da9`) | 1.7.0, active, schema 7 | migration reports done; Recommendations tab renders as admin with Open 200 and no PHP error text; `error_log` unchanged (752 bytes); login page 200 |
+
+### 11 Dec 2026: InsightWeb 1.7.0 (main `6952a745`) on test.wugweb.com, over SSH
+
+Owner's go in chat ("ssh to test.wugweb.com"), under the standing rule that the test site is updated once main is current and CI is green. CI green on `6952a745` (all jobs, PHP 8.0 to 8.3 and the Playground smoke). Built with `tools/build/build-dist.py --target insightweb --track commercial` (197 files), copied with `rsync -a --delete`; checksum dry run 0 differences afterwards. Not included: the Rising logos, column widths, score rings and Meta box alignment (branch `iw/owner-rising-sources`), and multisite (branch `iw-dev/multisite`).
+
+Backups first, in `~/aw-backups`: `20261211-080816-testwugweb-insightweb.tgz` (185 files, count matches the folder) and `20261211-080816-testwugweb-insightweb-db.sql.gz` (the 13 InsightWeb tables, by `mysqldump`; `wp db export` exited 255 with no message).
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0, 185 files | 1.7.0, active, 197 files | new code loaded (`insightweb_si_link_put_many` exists); home 200, login 200; `error_log` unchanged (21,485 bytes); scheduled hooks present, including `insightweb_reader_run` and `insightweb_fetch_favicons`; keywords read with no database error (502 keywords; 1 demand term reaches the SourceWeb filter, 0 before the `lang` fix) |
+
+Key tests run read-only after the copy (pass or fail and the message only): Context.dev OK; Bing Webmaster refused (NotAuthorized); PageSpeed key reported not valid; Ahrefs 401; Brandfetch 403 on `/v2/viewer`. Not yet checked in a browser: the admin screens.
