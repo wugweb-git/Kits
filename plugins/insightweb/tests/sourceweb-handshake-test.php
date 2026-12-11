@@ -70,7 +70,7 @@ class HS_Wpdb {
 	}
 	public function get_results( $p ) {
 		$GLOBALS['hs_sql'][] = $p;
-		if ( false !== strpos( $p[0], 'lang' ) ) {
+		if ( false !== strpos( $p[0], 'impr28 >= 20' ) ) { // the demand-terms query (no language filter, A38)
 			return array(
 				(object) array( 'norm' => 'tea', 'label' => 'Tea', 'impr28' => 90, 'clicks28' => 3, 'pos28' => 6.5, 'roles' => 0 ),
 				(object) array( 'norm' => 'acme', 'label' => '', 'impr28' => 40, 'clicks28' => 9, 'pos28' => null, 'roles' => 8 ),

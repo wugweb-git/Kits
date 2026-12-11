@@ -248,7 +248,14 @@ function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 	$quick = insightweb_si_view_sql( 'quick' );
 	$p1    = insightweb_si_view_sql( 'p1' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $p1 and $quick are the fixed view conditions of insightweb_si_view_sql(); the table is %i.
-	$kws  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label FROM %i WHERE ( {$p1} OR {$quick} ) AND COALESCE(lang, 'en') = 'en' AND label NOT LIKE %s ORDER BY impr28 DESC LIMIT %d", $k, '%' . $wpdb->esc_like( '{' ) . '%', INSIGHTWEB_SI_BING_KW ) );
+	$kws  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label FROM %i WHERE ( {$p1} OR {$quick} ) AND label NOT LIKE %s ORDER BY impr28 DESC LIMIT %d", $k, '%' . $wpdb->esc_like( '{' ) . '%', INSIGHTWEB_SI_BING_KW ) );
+	if ( '' !== (string) $wpdb->last_error ) {
+		// The list was not read: the run is closed as failed, not as OK with 0 keywords.
+		if ( ! $dry ) {
+			insightweb_si_run_fail( 'bing_kw', (string) $wpdb->last_error );
+		}
+		return array( 'rows' => 0 );
+	}
 	$rows    = 0;
 	$fail    = array();
 	$cut     = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-84 days' )->format( 'Y-m-d' );

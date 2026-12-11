@@ -148,7 +148,7 @@ function insightweb_hs_demand_terms( $terms ) {
 	}
 	$brand = defined( 'INSIGHTWEB_SI_ROLE_BRAND' ) ? (int) INSIGHTWEB_SI_ROLE_BRAND : 8;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the keyword table.
-	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT norm, label, impr28, clicks28, pos28, roles FROM %i WHERE lang = 'en' AND impr28 >= 20 ORDER BY impr28 DESC LIMIT 5000", insightweb_si_table( 'keywords' ) ) );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT norm, label, impr28, clicks28, pos28, roles FROM %i WHERE impr28 >= 20 ORDER BY impr28 DESC LIMIT 5000", insightweb_si_table( 'keywords' ) ) );
 	$out  = array();
 	foreach ( $rows as $r ) {
 		$out[] = array(
