@@ -267,8 +267,8 @@ body.pw-ui .insightweb-why:hover .insightweb-why__text, body.pw-ui .insightweb-w
 /* The primary column of the responsive tables (Rising term, Keywords keyword) keeps at least 320 px on desktop. */
 body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { min-width: 20rem; }
 
-/* Below 1440 px (Rising: the nine columns need about 1,190 px of table; Keywords below 1680 px): WordPress's own list-table responsive pattern. The term (the primary column) and the row's toggle show; the rest of the row shows when the toggle is pressed, each cell labelled by its column. */
-@media (max-width: 1439px) {
+/* Below 1280 px (Rising: the nine columns need about 1,190 px of table; nothing folds at 1280 px or wider): WordPress's own list-table responsive pattern. The term (the primary column) and the row's toggle show; the rest of the row shows when the toggle is pressed, each cell labelled by its column. */
+@media (max-width: 1279px) {
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) { min-width: 0; }
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) thead th:not(.check-column):not(.column-primary) { display: none; }
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) .column-primary { width: auto; min-width: 0; }
@@ -279,8 +279,8 @@ body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { 
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) tbody tr.is-expanded > td:not(.column-primary)::before { content: attr(data-colname); display: block; font-weight: var(--insightweb-fw-semibold); }
 }
 
-/* Keywords has more columns (13): it folds below 1680 px instead. */
-@media (max-width: 1679px) {
+/* Keywords has more columns (13): it folds below 1024 px instead. */
+@media (max-width: 1023px) {
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide { min-width: 0; }
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide thead th:not(.check-column):not(.column-primary) { display: none; }
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive--wide .column-primary { width: auto; min-width: 0; }
@@ -292,6 +292,8 @@ body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { 
 }
 
 body.pw-ui .insightweb-source { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); }
+/* Every logo is a 20 px box: the image is fitted inside it (object-fit), so a wide or square logo keeps its shape. */
+body.pw-ui .insightweb-source img, body.pw-ui .insightweb-brand img { display: block; flex: none; width: 20px; height: 20px; object-fit: contain; }
 body.pw-ui .insightweb-actions > label { min-width: 0; max-width: 100%; } /* a long field shrinks inside a narrow screen, not past the edge */
 body.pw-ui .insightweb-actions input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 

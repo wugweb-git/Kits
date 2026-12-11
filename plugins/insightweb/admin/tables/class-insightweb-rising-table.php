@@ -71,7 +71,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		return 'term';
 	}
 
-	/** The responsive class: below 1024 px the CSS shows the term and the row's toggle, and the rest of the row on toggle. */
+	/** The responsive class: below 1280 px the CSS shows the term and the row's toggle, and the rest of the row on toggle. */
 	protected function get_table_classes() {
 		return array_merge( parent::get_table_classes(), array( 'insightweb-responsive' ) );
 	}

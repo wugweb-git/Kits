@@ -817,9 +817,9 @@ function insightweb_source_mark( string $key, string $full ): string {
  */
 function insightweb_source_brands(): array {
 	return array(
-		'trends_rss'      => array( 'trends', 'trends.google.com' ),
-		'trends_related'  => array( 'trends', 'trends.google.com' ),
-		'trends_interest' => array( 'trends', 'trends.google.com' ),
+		'trends_rss'      => array( 'google', 'google.com' ), // Trends' own icon is on another domain (gstatic), so it shares Google's.
+		'trends_related'  => array( 'google', 'google.com' ),
+		'trends_interest' => array( 'google', 'google.com' ),
 		'autocomplete'    => array( 'google', 'google.com' ),
 		'wikipedia'       => array( 'wikipedia', 'wikipedia.org' ),
 		'gdelt'           => array( 'gdelt', 'gdeltproject.org' ),

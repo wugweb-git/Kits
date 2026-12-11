@@ -467,7 +467,16 @@ function insightweb_favicon_fetch( $host ) {
 			continue;
 		}
 		list( $tmp, $type ) = $got;
-		$id                 = media_handle_sideload(
+		// WordPress allows one mime for .ico and checks the file against it; an ICO can be detected under the other name, so the
+		// name it is allowed under is the one the file was detected as, for this upload only.
+		$ico = static function ( $mimes ) use ( $type, $types ) {
+			if ( 'ico' === ( $types[ $type ] ?? '' ) ) {
+				$mimes['ico'] = $type;
+			}
+			return $mimes;
+		};
+		add_filter( 'upload_mimes', $ico );
+		$id = media_handle_sideload(
 			array(
 				'name'     => 'favicon-' . sanitize_title( $host ) . '.' . ( $types[ $type ] ?? 'png' ),
 				'tmp_name' => $tmp,
@@ -475,6 +484,7 @@ function insightweb_favicon_fetch( $host ) {
 			0,
 			'Favicon: ' . $host
 		);
+		remove_filter( 'upload_mimes', $ico );
 		if ( is_wp_error( $id ) ) {
 			wp_delete_file( $tmp );
 			$reason = new WP_Error( 'save_failed', $id->get_error_message() );
