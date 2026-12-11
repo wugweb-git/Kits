@@ -261,7 +261,9 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		}
 		$out = '<strong>' . esc_html( (string) $item->term ) . '</strong>';
 		if ( '' !== (string) $item->note ) {
-			$out .= '<br><span class="description">' . esc_html( (string) $item->note ) . '</span>';
+			// The provider in brackets (SerpApi) is a chip, not a word: the note's own text stays as it is.
+			$note = str_replace( '(SerpApi)', insightweb_source_mark( 'serpapi', 'SerpApi' ), esc_html( (string) $item->note ) );
+			$out .= '<br><span class="description">' . $note . '</span>';
 		}
 		return $out . insightweb_row_menu( $acts );
 	}
@@ -275,7 +277,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		$all = insightweb_si_rising_sources();
 		$out = array();
 		foreach ( array_filter( explode( ',', (string) $item->sources ) ) as $s ) {
-			$out[] = '<span class="insightweb-pill insightweb-pill--tag">' . esc_html( $all[ $s ]['label'] ?? $s ) . '</span>';
+			$out[] = insightweb_source_mark( (string) $s, (string) ( $all[ $s ]['label'] ?? $s ) );
 		}
 		return implode( ' ', $out );
 	}

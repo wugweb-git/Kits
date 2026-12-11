@@ -778,6 +778,28 @@ function insightweb_brand_chip_img( string $slug, string $name, string $icon_url
 	return '<span class="insightweb-brand" aria-hidden="true">' . insightweb_brand_icon( $slug, 'source', $img, $name ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned inside insightweb_brand_icon().
 }
 
+/**
+ * A source named in a table: its logo chip when the plugin ships one (the full name is the tooltip and the screen-reader text),
+ * else a short text chip (the full name is the tooltip). No remote request. $key is a source key or a service id.
+ *
+ * @param string $key  Source key.
+ * @param string $full Full display name.
+ */
+function insightweb_source_mark( string $key, string $full ): string {
+	$short = array(
+		'trends_rss' => 'Trends', 'trends_related' => 'Trends', 'trends_interest' => 'Trends', 'wikipedia' => 'Wikipedia', 'gdelt' => 'GDELT',
+		'autocomplete' => 'Autocomplete', 'ubersuggest' => 'Ubersuggest', 'vidiq' => 'vidIQ', 'openseo' => 'OpenSEO', 'paste_x' => 'X',
+		'paste_gnews' => 'Google News', 'paste_instagram' => 'Instagram', 'paste_facebook' => 'Facebook', 'paste_other' => 'Other',
+		'serpapi' => 'SerpApi', 'brightdata' => 'Bright Data',
+	);
+	$slug = insightweb_service_canon( $key );
+	$file = insightweb_brand_files()[ $slug ] ?? '';
+	if ( '' !== $file && file_exists( INSIGHTWEB_DIR . 'assets/admin/icons/' . $file . '.svg' ) ) {
+		return '<span class="insightweb-source" title="' . esc_attr( $full ) . '">' . insightweb_brand_chip( $slug, $full, 'sm', 'source' ) . '<span class="screen-reader-text">' . esc_html( $full ) . '</span></span>';
+	}
+	return '<span class="insightweb-pill insightweb-pill--tag" title="' . esc_attr( $full ) . '">' . esc_html( $short[ $key ] ?? $full ) . '</span>';
+}
+
 /** The icon for a heading by what its text is about. */
 function insightweb_heading_icon( string $text ): string {
 	$t   = strtolower( $text );
