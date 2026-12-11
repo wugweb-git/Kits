@@ -171,6 +171,8 @@ function wp_timezone() { return new DateTimeZone( 'UTC' ); }
 require_once dirname( __DIR__ ) . '/includes/db/retention.php';
 $removed = insightweb_si_trends_prune();
 $left    = $odb->query( 'SELECT kw_id, d FROM insightweb_obs ORDER BY kw_id, d' )->fetchAll( PDO::FETCH_ASSOC );
+// PDO returns SQLite integers as strings before PHP 8.1, so the ids are cast before the strict comparison.
+$left    = array_map( static function ( $r ) { return array( 'kw_id' => (int) $r['kw_id'], 'd' => (string) $r['d'] ); }, $left );
 $t( 1 === $removed, 'trends prune: removes the one older index that has a newer one (returns 1)' );
 $t( array( array( 'kw_id' => 1, 'd' => '2026-12-01' ), array( 'kw_id' => 2, 'd' => '2020-01-01' ) ) === $left, 'trends prune: keeps the newest index for each keyword, and a keyword with one index' );
 
