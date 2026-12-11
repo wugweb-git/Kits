@@ -55,4 +55,6 @@ $rf_chk( '/p5/' === insightweb_si_follow_redirects( '/p0/', $rf_long, 5 ), 'at m
 $rf_chk( insightweb_si_page_join_key( '/directory/uttarakhand', 'add' ) === insightweb_si_page_join_key( '/directory/uttarakhand/', 'add' ), 'uttarakhand: with and without the trailing slash, one join key' );
 
 echo $rf_fail ? "$rf_fail failed\n" : "all ok\n";
-exit( $rf_fail ? 1 : 0 );
+if ( basename( __FILE__ ) === basename( (string) ( $_SERVER['SCRIPT_FILENAME'] ?? '' ) ) ) {
+	exit( $rf_fail ? 1 : 0 );
+}

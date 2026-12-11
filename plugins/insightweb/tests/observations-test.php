@@ -28,6 +28,11 @@ iw_check( false !== strpos( $free['page_note'], 'No keyword linked' ) && false !
 $gone = insightweb_si_rising_keyword_view( array( 'kw_id' => 9, 'page' => '/x/', 'action' => '' ), '' );
 iw_check( false === $gone['linked'], 'rising: a link to a keyword that no longer exists counts as no keyword' );
 
+// A term whose keyword link no longer resolves (the keyword is gone) must not show the keyword's page or action.
+$dangling = insightweb_si_rising_keyword_view( array( 'kw_id' => 9, 'page' => '/x/', 'action' => 'guide-update' ), '' );
+iw_check( '' === $dangling['page'] && '' === $dangling['action'], 'rising: a link to a keyword that no longer exists shows no page and no action (nothing inherited)' );
+iw_check( false !== strpos( $dangling['page_note'], 'no longer exists' ) && false !== strpos( $dangling['action_note'], 'no longer exists' ), 'rising: a dangling link says the keyword is gone, not that the term is a title match' );
+
 $title = insightweb_si_rising_keyword_view( array( 'kw_id' => 0, 'page' => '/news/title-match/', 'action' => 'news-explainer' ), '' );
 iw_check( '/news/title-match/' === $title['page'] && false !== strpos( $title['page_note'], 'title' ), 'rising: a page found by its title is kept, and called a title match rather than a keyword page' );
 

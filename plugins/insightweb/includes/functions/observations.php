@@ -38,6 +38,17 @@ function insightweb_si_rising_keyword_view( array $row, string $kw_label ): arra
 			'action_note' => $action_note,
 		);
 	}
+	if ( (int) ( $row['kw_id'] ?? 0 ) > 0 ) {
+		// The link points at a keyword that no longer exists: the page and action copied from it are not shown (observations, item 2).
+		return array(
+			'linked'      => false,
+			'keyword'     => '',
+			'page'        => '',
+			'action'      => '',
+			'page_note'   => __( 'Linked keyword no longer exists: no page shown', 'insightweb' ),
+			'action_note' => __( 'Linked keyword no longer exists: no suggested action', 'insightweb' ),
+		);
+	}
 	return array(
 		'linked'      => false,
 		'keyword'     => '',
