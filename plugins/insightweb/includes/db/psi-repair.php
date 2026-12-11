@@ -202,6 +202,20 @@ function insightweb_si_psi_repair_undo( string $run ): array {
 }
 
 /**
+ * Why the CLI must not run now, or null when it may. An automatic run is in progress from its first step (its run id is
+ * recorded in INSIGHTWEB_SI_PSI_REPAIR_CURRENT) until it is done (INSIGHTWEB_SI_PSI_REPAIR_DONE). While it runs, a CLI repair
+ * or --undo would move the undo pointer off that run's copies, so both wait.
+ *
+ * @return string|null The message to show, or null.
+ */
+function insightweb_si_psi_repair_guard(): ?string {
+	if ( get_option( INSIGHTWEB_SI_PSI_REPAIR_DONE ) || '' === (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_CURRENT, '' ) ) {
+		return null;
+	}
+	return __( 'An automatic PageSpeed repair run is in progress. Wait until it has finished (the run log shows psi-repair), then run this command again.', 'insightweb' );
+}
+
+/**
  * Move the undo pointer to a run that backed up at least one row. A run that changed nothing (a second run, once the rows
  * are repaired) leaves the pointer where it was, so --undo still restores the run that did the work.
  *

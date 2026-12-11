@@ -313,6 +313,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			 * @param array $assoc Named arguments.
 			 */
 			public function psi_repair( $args, $assoc ) {
+				$wait = insightweb_si_psi_repair_guard();
+				if ( null !== $wait ) {
+					WP_CLI::error( $wait );
+				}
 				if ( ! empty( $assoc['undo'] ) ) {
 					$run = (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, '' );
 					if ( '' === $run ) {

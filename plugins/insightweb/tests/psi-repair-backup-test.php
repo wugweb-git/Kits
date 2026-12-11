@@ -24,6 +24,7 @@ function insightweb_si_ready() { return true; }
 function insightweb_si_run_ok( $k, $info ) { $GLOBALS['LOG'][] = array( $k, $info ); }
 function insightweb_si_run_fail( $k, $msg ) { $GLOBALS['FAILLOG'][] = array( $k, $msg ); }
 function add_action() {}
+function __( $text, $domain = '' ) { return $text; }
 function get_option( $k, $d = false ) { return $GLOBALS['OPT'][ $k ] ?? $d; }
 function update_option( $k, $v, $a = null ) { $GLOBALS['OPT'][ $k ] = $v; return true; }
 function wp_next_scheduled( $h ) { return false; }
@@ -197,6 +198,15 @@ t( 'P1' === get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN ), '7: the undo pointer sti
 t( $afterFirst === snapshot( $pdo ), '7: the second run leaves the rows as the first run left them' );
 insightweb_si_psi_repair_undo( (string) get_option( INSIGHTWEB_SI_PSI_REPAIR_RUN, '' ) );
 t( $orig === snapshot( $pdo ), '7: undo after the second run restores the first run\'s rows exactly' );
+
+/* 8. While an automatic repair run is in progress, the CLI refuses (psi-repair and --undo), so it cannot move the undo pointer. */
+$GLOBALS['OPT'] = array();
+t( null === insightweb_si_psi_repair_guard(), '8: nothing is refused before any automatic run has started' );
+update_option( INSIGHTWEB_SI_PSI_REPAIR_CURRENT, 'AUTO1' ); // the automatic run's first step records its run id
+$msg = insightweb_si_psi_repair_guard();
+t( is_string( $msg ) && false !== strpos( $msg, 'in progress' ), '8: refused, with a message, while the automatic run is in progress' );
+update_option( INSIGHTWEB_SI_PSI_REPAIR_DONE, '2026-12-11 10:00:00' );
+t( null === insightweb_si_psi_repair_guard(), '8: allowed again once the automatic run is done' );
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );

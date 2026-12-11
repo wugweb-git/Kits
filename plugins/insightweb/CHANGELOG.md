@@ -66,6 +66,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Changed: a recommendation marked done is checked 20 days later (a 3-day lag, a 14-day window before and after, against the rest of the site) instead of after 14 days; "too little data" leaves it checked and says so. Tests: `tests/rec-check-test.php`, `tests/rec-check-wp-test.php` (wp eval-file).
 - Changed: the PageSpeed monthly repair keeps a copy of each row before it changes or deletes it (table `psi_backup`, with the run id and time; pruned after 90 days), and logs the counts backed up, changed and deleted. `wp insightweb psi-repair --undo` writes the last run's rows back, byte for byte, and can be run again. A failed copy stops the repair before that row. Tests: `tests/psi-repair-backup-test.php`, `tests/psi-backup-table-wp-test.php` (wp eval-file).
 - Fixed: a PageSpeed repair run that changes nothing no longer moves the undo pointer, so `psi-repair --undo` restores the run that did the work; the 90-day prune of those copies runs in the daily retention step, so it also runs after the repair is done (`tests/psi-repair-backup-test.php`, `tests/psi-backup-retention-wp-test.php`).
+- Changed: `wp insightweb psi-repair`, including `--undo`, refuses with a message while an automatic PageSpeed repair run is in progress, so it cannot move the undo pointer off that run's copies (`tests/psi-repair-backup-test.php`, case 8).
 
 ## 1.6.0 (30 Nov 2026)
 
