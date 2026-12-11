@@ -771,6 +771,13 @@ body.pw-ui .insightweb-why:hover .insightweb-why__text, body.pw-ui .insightweb-w
 /* The primary column of the responsive tables (Rising term, Keywords keyword) keeps at least 320 px on desktop. */
 body.pw-ui .insightweb-table-wrap table.insightweb-responsive .column-primary { min-width: 20rem; }
 
+/* Rising only: all nine columns fit at 1280 px with no sideways scroll. The floors are lower here (term 14 rem; keyword and page 5.5 rem),
+   and text wraps at spaces and at the slashes of a page address, never inside a word. Other tables keep their floors. */
+body.pw-ui .wp-list-table.rising th.column-term, body.pw-ui .wp-list-table.rising td.column-term { min-width: 14rem; }
+body.pw-ui .insightweb-table-wrap table.insightweb-responsive.rising .column-primary { min-width: 14rem; }
+body.pw-ui .wp-list-table.rising th.column-keyword, body.pw-ui .wp-list-table.rising td.column-keyword, body.pw-ui .wp-list-table.rising th.column-page, body.pw-ui .wp-list-table.rising td.column-page { min-width: 5.5rem; }
+body.pw-ui .wp-list-table.rising td.column-term, body.pw-ui .wp-list-table.rising td.column-keyword, body.pw-ui .wp-list-table.rising td.column-page, body.pw-ui .wp-list-table.rising td.column-action, body.pw-ui .wp-list-table.rising .insightweb-term__text { overflow-wrap: break-word; }
+
 /* Below 1280 px (Rising: the nine columns need about 1,190 px of table; nothing folds at 1280 px or wider): WordPress's own list-table responsive pattern. The term (the primary column) and the row's toggle show; the rest of the row shows when the toggle is pressed, each cell labelled by its column. */
 @media (max-width: 1279px) {
   body.pw-ui .insightweb-table-wrap table.insightweb-responsive:not(.insightweb-responsive--wide) { min-width: 0; }

@@ -329,9 +329,11 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		$p   = (string) $v['page'];
 		$out = '<span class="description">' . esc_html__( 'None', 'insightweb' ) . '</span>';
 		if ( '' !== $p ) {
-			$out = ( 0 === strpos( $p, '/' ) && false === strpos( $p, '{' ) )
-				? '<a href="' . esc_url( home_url( $p ) ) . '" target="_blank" rel="noopener">' . esc_html( $p ) . '</a>'
-				: esc_html( $p );
+			// A break opportunity after each slash, so a long address wraps at its own separators (the cell is narrow).
+			$shown = str_replace( '/', '/<wbr>', esc_html( $p ) );
+			$out   = ( 0 === strpos( $p, '/' ) && false === strpos( $p, '{' ) )
+				? '<a href="' . esc_url( home_url( $p ) ) . '" target="_blank" rel="noopener">' . $shown . '</a>'
+				: $shown;
 		}
 		return insightweb_why( $out, (string) $v['page_note'] );
 	}
