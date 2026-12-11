@@ -15,12 +15,15 @@ const ABSPATH                     = '/';
 const INSIGHTWEB_BRANDFETCH_MAX   = 307200;
 const INSIGHTWEB_BRANDFETCH_HOSTS = array( 'api.brandfetch.io', 'cdn.brandfetch.io' );
 const INSIGHTWEB_CONTEXTDEV_HOSTS = array( 'media.context.dev' ); // A15: the logo host Context.dev answers with (unverified live).
+function __( $s ) {
+	return $s;
+}
 function wp_parse_url( $u ) {
 	return parse_url( $u ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
 }
 
 $src = file_get_contents( __DIR__ . '/../admin/sections/settings/icons.php' );
-foreach ( array( 'insightweb_brandfetch_host_ok', 'insightweb_svg_clean', 'insightweb_brandfetch_pick', 'insightweb_is_png', 'insightweb_contextdev_host_ok', 'insightweb_contextdev_pick' ) as $fn ) {
+foreach ( array( 'insightweb_brandfetch_host_ok', 'insightweb_svg_clean', 'insightweb_brandfetch_pick', 'insightweb_is_png', 'insightweb_contextdev_host_ok', 'insightweb_contextdev_pick', 'insightweb_contextdev_refused_host', 'insightweb_contextdev_host_message' ) as $fn ) {
 	if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $src, $m ) ) {
 		fwrite( STDERR, "FAIL: $fn not found\n" );
 		exit( 1 );
@@ -77,6 +80,12 @@ $cdj = array( 'brand' => array( 'logos' => array(
 ) ) );
 $cp = insightweb_contextdev_pick( $cdj );
 $ok( 'context.dev pick: icon first, then the wide logo; foreign and http logos dropped', array( 'https://media.context.dev/i.svg', 'https://media.context.dev/a.png' ) === $cp );
+// A15 addition: a logo refused for its host is named, so the card says which host to check.
+$ok( 'refused host is named', 'evil.example' === insightweb_contextdev_refused_host( array( 'brand' => array( 'logos' => array( array( 'url' => 'https://evil.example/i.svg' ) ) ) ) ) );
+$ok( 'the refused host is lower case', 'evil.example' === insightweb_contextdev_refused_host( array( 'brand' => array( 'logos' => array( array( 'url' => 'https://Evil.EXAMPLE/i.svg' ) ) ) ) ) );
+$ok( 'an allowed host is not a refusal, even over http', '' === insightweb_contextdev_refused_host( array( 'brand' => array( 'logos' => array( array( 'url' => 'http://media.context.dev/a.png' ) ) ) ) ) );
+$ok( 'no logos, no refused host', '' === insightweb_contextdev_refused_host( array() ) );
+$ok( 'the message names the host and says it is not allowed', 'Context.dev returned a logo from evil.example, which is not an allowed host.' === insightweb_contextdev_host_message( 'evil.example' ) );
 if ( $fail ) {
 	exit( 1 );
 }

@@ -448,6 +448,35 @@ function insightweb_contextdev_pick( array $j ): array {
 }
 
 /**
+ * The host of the first Context.dev logo the picker refused for its host, lower case; '' when none was refused. Pure.
+ *
+ * @param array $j Context.dev answer.
+ * @return string
+ */
+function insightweb_contextdev_refused_host( array $j ): string {
+	foreach ( (array) ( $j['brand']['logos'] ?? array() ) as $l ) {
+		$url = is_array( $l ) && is_string( $l['url'] ?? null ) ? $l['url'] : '';
+		$p   = wp_parse_url( $url );
+		$h   = is_array( $p ) ? strtolower( (string) ( $p['host'] ?? '' ) ) : '';
+		if ( '' !== $h && ! in_array( $h, INSIGHTWEB_CONTEXTDEV_HOSTS, true ) ) {
+			return (string) preg_replace( '/[^a-z0-9.\-]/', '', $h );
+		}
+	}
+	return '';
+}
+
+/**
+ * The message for a logo refused for its host: it names the host, so a wrong host can be seen and reported. Pure.
+ *
+ * @param string $host The host the logo came from.
+ * @return string
+ */
+function insightweb_contextdev_host_message( string $host ): string {
+	/* translators: %s: the host the logo came from. */
+	return sprintf( __( 'Context.dev returned a logo from %s, which is not an allowed host.', 'insightweb' ), $host );
+}
+
+/**
  * Take one logo for a domain from Context.dev into the Media Library.
  *
  * @param string $slug   Service id (the file's name).
@@ -477,7 +506,8 @@ function insightweb_contextdev_get( string $slug, string $domain ) {
 		)[ (string) ( $j['error_code'] ?? '' ) ] ?? ( 401 === $code ? __( 'Context.dev refused the key.', 'insightweb' ) : sprintf( /* translators: %d: HTTP status. */ __( 'Context.dev answered %d.', 'insightweb' ), $code ) );
 		return new WP_Error( 'cd_' . $code, $why );
 	}
-	$last = new WP_Error( 'cd_none', __( 'Context.dev has this brand but no PNG or SVG logo.', 'insightweb' ) );
+	$refused = insightweb_contextdev_refused_host( $j );
+	$last    = '' !== $refused ? new WP_Error( 'cd_host', insightweb_contextdev_host_message( $refused ) ) : new WP_Error( 'cd_none', __( 'Context.dev has this brand but no PNG or SVG logo.', 'insightweb' ) );
 	foreach ( array_slice( insightweb_contextdev_pick( $j ), 0, 4 ) as $src ) {
 		$id = insightweb_logo_sideload( $src, '', $slug );
 		if ( ! is_wp_error( $id ) ) {
