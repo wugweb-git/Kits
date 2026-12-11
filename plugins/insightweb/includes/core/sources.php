@@ -56,7 +56,7 @@ function insightweb_si_keep_days(): int {
 
 /** Cron hooks of every Search Insights job, for scheduling, Delete data and deactivation. */
 function insightweb_si_cron_hooks(): array {
-	return (array) apply_filters( 'insightweb_si_cron_hooks', array( 'insightweb_daily', 'insightweb_rollup', INSIGHTWEB_SI_GA4_CRON, INSIGHTWEB_SI_PSI_CRON, INSIGHTWEB_SI_PSI_MORE, INSIGHTWEB_SI_CLARITY_CRON, INSIGHTWEB_SI_CLARITY_RETRY, INSIGHTWEB_SI_BING_CRON ) );
+	return (array) apply_filters( 'insightweb_si_cron_hooks', array( 'insightweb_daily', 'insightweb_rollup', INSIGHTWEB_SI_GA4_CRON, INSIGHTWEB_SI_PSI_CRON, INSIGHTWEB_SI_PSI_MORE, INSIGHTWEB_SI_CLARITY_CRON, INSIGHTWEB_SI_CLARITY_RETRY, INSIGHTWEB_SI_BING_CRON, 'insightweb_reader_run', 'insightweb_fetch_favicons' ) );
 }
 
 add_action(

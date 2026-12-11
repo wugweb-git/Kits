@@ -176,6 +176,10 @@ function insightweb_gsa_jwt( array $cred, int $now ) {
 			)
 		)
 	);
+	if ( ! function_exists( 'openssl_pkey_get_private' ) || ! function_exists( 'openssl_sign' ) ) {
+		// A server without the openssl extension: say so, rather than a fatal error on the first call.
+		return new WP_Error( 'insightweb_gsa', __( 'This server has no OpenSSL, so Google sign-in cannot sign its request. Ask the host to turn the openssl extension on.', 'insightweb' ) );
+	}
 	$key = openssl_pkey_get_private( $cred['key'] );
 	if ( false === $key ) {
 		return new WP_Error( 'insightweb_gsa', __( 'The private key in the key file cannot be read.', 'insightweb' ) );
