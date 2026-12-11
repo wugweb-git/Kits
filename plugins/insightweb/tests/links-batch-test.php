@@ -143,12 +143,16 @@ $single             = array();
 foreach ( $rows as $r ) {
 	$single[] = insightweb_si_link_put( $r );
 }
-$single_rows = $spdo->query( 'SELECT link_key, first_seen, last_seen, links, anchor FROM insightweb_links ORDER BY link_key, anchor' )->fetchAll( PDO::FETCH_ASSOC );
+// PDO returns SQLite integers as strings before PHP 8.1 (CI runs 8.0 to 8.3), so the fetched values are cast before the strict comparison.
+$norm = static function ( array $rows ): array {
+	return array_map( static fn( $r ) => array( 'link_key' => (string) $r['link_key'], 'first_seen' => (string) $r['first_seen'], 'last_seen' => (string) $r['last_seen'], 'links' => (int) $r['links'], 'anchor' => (string) $r['anchor'] ), $rows );
+};
+$single_rows = $norm( $spdo->query( 'SELECT link_key, first_seen, last_seen, links, anchor FROM insightweb_links ORDER BY link_key, anchor' )->fetchAll( PDO::FETCH_ASSOC ) );
 
 list( $bpdo, $bdb ) = fresh_db();
 $wpdb               = $bdb;
 $batch              = insightweb_si_link_put_many( $rows );
-$batch_rows         = $bpdo->query( 'SELECT link_key, first_seen, last_seen, links, anchor FROM insightweb_links ORDER BY link_key, anchor' )->fetchAll( PDO::FETCH_ASSOC );
+$batch_rows         = $norm( $bpdo->query( 'SELECT link_key, first_seen, last_seen, links, anchor FROM insightweb_links ORDER BY link_key, anchor' )->fetchAll( PDO::FETCH_ASSOC ) );
 $t( array( 1, 1, 2, -1, 0 ) === $single, 'single: the sequence gives added, added, updated, invalid, unchanged (' . implode( ',', $single ) . ')' );
 $t( $single === $batch, 'batch: the same codes as one call per row (' . implode( ',', $batch ) . ')' );
 $t( $single_rows === $batch_rows && 2 === count( $batch_rows ), 'batch: the same final rows as one call per row' );
