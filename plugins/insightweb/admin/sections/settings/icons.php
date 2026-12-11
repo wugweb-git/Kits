@@ -299,7 +299,7 @@ function insightweb_logo_set( string $slug, int $attachment ): bool {
  * @param string $error The transport error text when there was no answer.
  * @return string
  */
-function insightweb_brandfetch_reason( int $http, string $error = '' ): string {
+function insightweb_brandfetch_reason( int $http, string $error = '', string $bf = '' ): string {
 	if ( 0 === $http ) {
 		$timeout = false !== stripos( $error, 'timed out' ) || false !== stripos( $error, 'timeout' );
 		return $timeout ? __( 'Brandfetch did not answer in time (timeout).', 'insightweb' ) : __( 'Brandfetch could not be reached.', 'insightweb' );
@@ -308,6 +308,17 @@ function insightweb_brandfetch_reason( int $http, string $error = '' ): string {
 		return __( 'Brandfetch got no usable key (402). Save a Brand API key (not a Logo API client ID).', 'insightweb' );
 	}
 	if ( in_array( $http, array( 401, 403 ), true ) ) {
+		// Brandfetch says why in x-bf-error or the body: say what the owner has to change, not only that it was refused.
+		$bf = strtolower( $bf );
+		if ( false !== strpos( $bf, 'no_api_credits' ) ) {
+			return __( 'Brandfetch has no API credits on this account (403). Add credits in the Brandfetch dashboard; the key itself is fine.', 'insightweb' );
+		}
+		if ( false !== strpos( $bf, 'api_key_invalid' ) ) {
+			return __( 'Brandfetch says the key is not valid (403). Create a new Brand API key in the Brandfetch developer dashboard (keys page) and save it here.', 'insightweb' );
+		}
+		if ( false !== strpos( $bf, 'paid_plan_required' ) ) {
+			return __( 'This Brandfetch plan does not include this call (403). A paid plan is needed for it.', 'insightweb' );
+		}
 		/* translators: %d: HTTP status. */
 		return sprintf( __( 'Brandfetch refused the key (%d). Check it is a Brand API key.', 'insightweb' ), $http );
 	}
@@ -341,12 +352,14 @@ function insightweb_icon_status_set( string $id, bool $ok, string $via, string $
  * @return true|WP_Error
  */
 function insightweb_key_test_brandfetch( string $value ) {
-	$r = wp_safe_remote_get( 'https://api.brandfetch.io/v2/brands/brandfetch.com', array( 'timeout' => 10, 'redirection' => 0, 'headers' => array( 'Authorization' => 'Bearer ' . $value, 'Accept' => 'application/json' ) ) );
+	// The credential check (Brandfetch's viewer call), not a brand lookup: it spends no credit and shows whether the key itself is valid.
+	$r = wp_safe_remote_get( 'https://api.brandfetch.io/v2/viewer', array( 'timeout' => 10, 'redirection' => 0, 'headers' => array( 'Authorization' => 'Bearer ' . $value, 'Accept' => 'application/json' ) ) );
 	if ( is_wp_error( $r ) ) {
 		return new WP_Error( 'insightweb_bf', insightweb_brandfetch_reason( 0, $r->get_error_message() ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $r );
-	return 200 === $code ? true : new WP_Error( 'insightweb_bf', insightweb_brandfetch_reason( $code ) );
+	$bf   = (string) wp_remote_retrieve_header( $r, 'x-bf-error' ) . ' ' . (string) wp_remote_retrieve_body( $r );
+	return 200 === $code ? true : new WP_Error( 'insightweb_bf', insightweb_brandfetch_reason( $code, '', $bf ) );
 }
 
 add_filter(
