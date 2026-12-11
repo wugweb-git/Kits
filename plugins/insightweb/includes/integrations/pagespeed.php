@@ -21,6 +21,7 @@ const INSIGHTWEB_SI_PSI_CRON   = 'insightweb_psi';
 const INSIGHTWEB_SI_PSI_MORE   = 'insightweb_psi_more';
 const INSIGHTWEB_SI_PSI_QUEUE  = 'insightweb_psi_queue';
 const INSIGHTWEB_SI_PSI_BUDGET = 25; // Seconds: no new call starts after this, so a run stays inside host time limits.
+const INSIGHTWEB_SI_PSI_TRIES  = 2; // A call the host's time limit cuts off is tried this many times, then skipped and listed (test report: retried every 5 min).
 // INSIGHTWEB_SI_PSI_FLAG: RankWeb → Settings (settings.php).
 
 /**
@@ -232,8 +233,24 @@ function insightweb_si_psi_step(): array {
 	}
 	$start = microtime( true );
 	while ( $q['todo'] && microtime( true ) - $start < INSIGHTWEB_SI_PSI_BUDGET ) {
-		list( $path, $strategy ) = array_shift( $q['todo'] );
-		$fig                     = insightweb_si_psi_call( $path, $strategy );
+		list( $path, $strategy ) = $q['todo'][0];
+		$key                     = $path . ' (' . $strategy . ')';
+		// The call is saved as "doing" before it runs. A step that starts and finds the same call still "doing" means the last
+		// try was cut off by the host: count the tries, and skip the call once it has been cut off INSIGHTWEB_SI_PSI_TRIES times.
+		$tries = ( ( $q['doing'] ?? '' ) === $key ) ? (int) ( $q['tries'] ?? 0 ) + 1 : 1;
+		if ( $tries > INSIGHTWEB_SI_PSI_TRIES ) {
+			array_shift( $q['todo'] );
+			$q['errors'][] = $key . ': cut off by the host time limit on every try; skipped';
+			$q['doing']    = '';
+			$q['tries']    = 0;
+			update_option( INSIGHTWEB_SI_PSI_QUEUE, $q, false );
+			continue;
+		}
+		$q['doing'] = $key;
+		$q['tries'] = $tries;
+		update_option( INSIGHTWEB_SI_PSI_QUEUE, $q, false ); // Saved before the call, so a cut-off try is counted on the next step.
+		array_shift( $q['todo'] );
+		$fig = insightweb_si_psi_call( $path, $strategy );
 		if ( is_wp_error( $fig ) ) {
 			$q['errors'][] = $path . ' (' . $strategy . '): ' . $fig->get_error_message();
 		} else {
@@ -247,6 +264,8 @@ function insightweb_si_psi_step(): array {
 			}
 			++$q['done'];
 		}
+		$q['doing'] = '';
+		$q['tries'] = 0;
 		update_option( INSIGHTWEB_SI_PSI_QUEUE, $q, false ); // Saved after each call, so a run cut short loses nothing.
 	}
 	if ( $q['todo'] ) {

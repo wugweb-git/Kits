@@ -75,6 +75,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Changed: `wp insightweb psi-repair`, including `--undo`, refuses with a message while an automatic PageSpeed repair run is in progress, so it cannot move the undo pointer off that run's copies (`tests/psi-repair-backup-test.php`, case 8).
 - Fixed: uninstall with "Delete this plugin's data" drops the scores table (it listed a table that does not exist and missed `scores`); `tests/uninstall-tables-test.php` checks the list against the install.
 - Fixed: a Rising term whose linked keyword no longer exists shows no page and no suggested action, rather than the deleted keyword's (`tests/observations-test.php`).
+- Fixed: a PageSpeed call that the host's time limit cuts off is tried twice, then skipped and listed, instead of being retried every five minutes and holding up the queue (`tests/psi-timeout-test.php`).
 
 ## 1.6.0 (30 Nov 2026)
 
