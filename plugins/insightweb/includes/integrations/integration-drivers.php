@@ -124,22 +124,33 @@ function insightweb_integration_ingest( array $rows, string $src, bool $create =
 	$out = array( 'rows' => 0, 'skipped' => 0 );
 	$ids = $ids ?? static fn( array $labels ) => insightweb_si_kw_ids( $labels, defined( 'INSIGHTWEB_SI_ROLE_TRACKED' ) ? INSIGHTWEB_SI_ROLE_TRACKED : 0 );
 	$put = $put ?? 'insightweb_si_obs_put';
-	$map = array();
+	$map   = array();
+	$today = gmdate( 'Y-m-d' );
+	// Each row is checked first; a row that will be skipped (no usable position) creates no keyword (observations, A12).
+	$checks = array();
+	foreach ( $rows as $i => $r ) {
+		$checks[ $i ] = is_array( $r ) ? insightweb_position_check( $r['position'] ?? '', ! empty( $r['date'] ) ? (string) $r['date'] : $today ) : null;
+	}
 	if ( $create ) {
 		$labels = array();
-		foreach ( $rows as $r ) {
-			$labels[] = is_array( $r ) ? trim( (string) ( $r['keyword'] ?? '' ) ) : '';
+		foreach ( $rows as $i => $r ) {
+			if ( ! is_array( $r ) || null === $checks[ $i ] || null === $checks[ $i ]['value'] ) {
+				continue;
+			}
+			$label = trim( (string) ( $r['keyword'] ?? '' ) );
+			if ( '' !== $label ) {
+				$labels[] = $label;
+			}
 		}
-		$map = (array) $ids( array_values( array_filter( $labels, 'strlen' ) ) );
+		$map = (array) $ids( array_values( array_unique( $labels ) ) );
 	} elseif ( function_exists( 'insightweb_si_kw_map' ) ) {
 		$map = (array) insightweb_si_kw_map();
 	}
-	$today = gmdate( 'Y-m-d' );
-	foreach ( $rows as $r ) {
+	foreach ( $rows as $i => $r ) {
 		$label = is_array( $r ) ? trim( (string) ( $r['keyword'] ?? '' ) ) : '';
 		$norm  = function_exists( 'insightweb_si_norm' ) ? insightweb_si_norm( $label ) : strtolower( $label );
 		$id    = (int) ( $map[ $norm ] ?? 0 );
-		$chk   = is_array( $r ) ? insightweb_position_check( $r['position'] ?? '', ! empty( $r['date'] ) ? (string) $r['date'] : $today ) : null;
+		$chk   = $checks[ $i ];
 		if ( ! $id || null === $chk || null === $chk['value'] ) { // a driver row needs a number
 			++$out['skipped'];
 			continue;

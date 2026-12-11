@@ -196,6 +196,9 @@ $rows = array( array( 'keyword' => 'alpha', 'position' => '4.5', 'date' => '2026
 $put  = array();
 $r    = insightweb_integration_ingest( $rows, 'ext_serp', true, static fn( array $l ) => array_combine( $l, range( 1, count( $l ) ) ), static function ( ...$a ) use ( &$put ) { $put[] = $a; return true; } );
 t( 2 === $r['rows'] && 1 === $r['skipped'] && 3 === count( $put ) && 'position' === $put[0][3] && 'month' === $put[0][4] && '2026-11-01' === $put[0][5] && 4.5 === $put[0][6]['value'], 'ingest: positions (and clicks) are written through the ids and put functions; a non-number is skipped' );
+$asked = array();
+insightweb_integration_ingest( $rows, 'ext_serp', true, static function ( array $l ) use ( &$asked ) { $asked = array_merge( $asked, $l ); return array_combine( $l, range( 1, count( $l ) ) ); }, static fn( ...$a ) => true );
+t( in_array( 'alpha', $asked, true ) && ! in_array( 'beta', $asked, true ), 'ingest (A12): a row that will be skipped (bad position) creates no keyword; a good row does' );
 t( is_wp_error( insightweb_integration_run( 'custom-open-rush', array( 'id' => 'custom-open-rush', 'kind' => 'openrush' ) ) ), 'run: a kind with no driver writes nothing and says so' );
 $GLOBALS['F']['insightweb_integration_kinds'][] = static function ( $k ) { $k['test'] = array( 'label' => 'Test', 'provides' => array( 'positions' ), 'driver' => static fn( $data ) => array(), 'src' => 'ext_test', 'note' => '' ); return $k; };
 t( is_callable( insightweb_integration_kinds()['test']['driver'] ) && 'generic' === insightweb_integration_kind( 'nonsense' ) && is_callable( insightweb_integration_kinds()['test']['driver'] ) && null === insightweb_integration_kinds()['openseo']['driver'] && null === insightweb_integration_kinds()['openrush']['driver'], 'registry: a driver can be added by filter; OpenSEO and OpenRush ship none' );

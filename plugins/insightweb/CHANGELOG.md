@@ -78,6 +78,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: uninstall with "Delete this plugin's data" drops the scores table (it listed a table that does not exist and missed `scores`); `tests/uninstall-tables-test.php` checks the list against the install.
 - Fixed: a Rising term whose linked keyword no longer exists shows no page and no suggested action, rather than the deleted keyword's (`tests/observations-test.php`).
 - Fixed: a PageSpeed call that the host's time limit cuts off is tried twice, then skipped and listed, instead of being retried every five minutes and holding up the queue (`tests/psi-timeout-test.php`).
+- Fixed: a reader or driver run creates a keyword only for a row whose position is usable, so rows that are skipped no longer add keywords (`tests/custom-integrations-ui-test.php`).
 
 ## 1.6.0 (30 Nov 2026)
 
