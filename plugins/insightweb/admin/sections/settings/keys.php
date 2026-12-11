@@ -544,7 +544,8 @@ function insightweb_key_where_label( string $where ): string {
 /**
  * Sanitize callback of insightweb_keys. The form sends name => value (empty: keep what is saved) and __clear (names to
  * remove); a whole array from code (the copy command) is saved as given. Unknown names are dropped, values lose their
- * white space and are cut at 512 characters, as on Kits → Keys.
+ * white space and are cut at 2,048 characters: the custom integration limit, so a value that the custom form accepted is
+ * not cut on save (A13: it was cut at 512).
  *
  * @param mixed $value Value to store.
  */
@@ -560,7 +561,7 @@ function insightweb_keys_sanitize( $value ): array {
 			continue;
 		}
 		$in = 'config' === insightweb_key_where( $name ) ? '' : ( $value[ $name ] ?? '' ); // wp-config.php wins: nothing typed is kept for it.
-		$v  = is_scalar( $in ) ? mb_substr( (string) preg_replace( '/\s+/', '', sanitize_text_field( (string) $in ) ), 0, 512 ) : '';
+		$v  = is_scalar( $in ) ? mb_substr( (string) preg_replace( '/\s+/', '', sanitize_text_field( (string) $in ) ), 0, 2048 ) : '';
 		if ( '' !== $v && 'url' === ( $kinds[ $name ] ?? '' ) && ( 0 !== strpos( $v, 'https://' ) || ! wp_http_validate_url( $v ) ) ) {
 			$v = ''; // An address field takes an https address only (30 Nov 2026: a key pasted there was kept as the address).
 		}

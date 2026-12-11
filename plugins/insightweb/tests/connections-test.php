@@ -392,5 +392,11 @@ t( is_wp_error( insightweb_custom_save( array(), 'nope' ) ), 'edit: an unknown i
 t( true === insightweb_custom_remove( 'demo-service' ) && ! isset( insightweb_connections( true )['custom-demo-service'] ) && '' === insightweb_key( 'INSIGHTWEB_CUSTOM_DEMO_SERVICE' ), 'remove: gone from the registry and its key deleted' );
 t( false === insightweb_custom_remove( 'demo-service' ), 'remove again: says it was not there' );
 
+// Keys screen save (A13): a value is kept whole up to 2,048 characters, the custom integration limit; it was cut at 512.
+$kept = insightweb_keys_sanitize( array( 'INSIGHTWEB_AHREFS_KEY' => str_repeat( 'k', 600 ) ) );
+t( 600 === strlen( $kept['INSIGHTWEB_AHREFS_KEY'] ?? '' ), 'save: a 600-character value is kept whole, not cut at 512' );
+$kept = insightweb_keys_sanitize( array( 'INSIGHTWEB_AHREFS_KEY' => str_repeat( 'k', 2100 ) ) );
+t( 2048 === strlen( $kept['INSIGHTWEB_AHREFS_KEY'] ?? '' ), 'save: a value longer than 2,048 is cut at 2,048' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
