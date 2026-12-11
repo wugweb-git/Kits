@@ -25,6 +25,7 @@ function add_option( $k, $v, $d = '', $a = null ) { if ( array_key_exists( $k, $
 function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
 function insightweb_key( $n ) { return 'insightweb_' . $n; }
 function wp_cache_delete( $k, $g = '' ) { return true; }
+function wp_cache_set( $k, $v, $g = '', $t = 0 ) { return true; }
 /** Test stand-in for $wpdb over $GLOBALS['O']: the three statement shapes the run-log lock uses (A24). */
 class LockDb {
 	public $options = 'wp_options';
@@ -41,7 +42,8 @@ class LockDb {
 		}, $q );
 	}
 	public function get_var( $q ) {
-		return preg_match( "/option_name = '([^']*)'/", $q, $m ) ? ( $GLOBALS['O'][ $m[1] ] ?? '' ) : '';
+		$v = preg_match( "/option_name = '([^']*)'/", $q, $m ) ? ( $GLOBALS['O'][ $m[1] ] ?? '' ) : '';
+		return is_array( $v ) ? serialize( $v ) : $v; // a database row holds the serialised log
 	}
 	public function get_results( $q ) { return array(); }
 	public function query( $q ) {

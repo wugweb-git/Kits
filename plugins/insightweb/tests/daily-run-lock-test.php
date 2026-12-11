@@ -18,13 +18,27 @@
 // phpcs:disable -- a command-line test with stand-ins for WordPress.
 define( 'ABSPATH', '/' );
 function __( $s ) { return $s; }
-function wp_cache_delete( $k, $g = '' ) { return true; }
+/** A stand-in object cache: get_option() returns what it holds, and it is only refreshed by this process's writes (A24). */
+$GLOBALS['objcache'] = array();
+function wp_cache_delete( $k, $g = '' ) { unset( $GLOBALS['objcache'][ $k ] ); return true; }
+function wp_cache_set( $k, $v, $g = '', $t = 0 ) { $GLOBALS['objcache'][ $k ] = $v; return true; }
 $GLOBALS['pdo'] = new PDO( 'sqlite::memory:' );
 $GLOBALS['pdo']->exec( 'CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY AUTOINCREMENT, option_name TEXT UNIQUE, option_value TEXT, autoload TEXT)' );
-function get_option( $k, $d = false ) { $s = $GLOBALS['pdo']->prepare( 'SELECT option_value FROM wp_options WHERE option_name = ?' ); $s->execute( array( $k ) ); $v = $s->fetchColumn(); return false === $v ? $d : $v; }
+function get_option( $k, $d = false ) {
+	if ( array_key_exists( $k, $GLOBALS['objcache'] ) ) {
+		return $GLOBALS['objcache'][ $k ];
+	}
+	$s = $GLOBALS['pdo']->prepare( 'SELECT option_value FROM wp_options WHERE option_name = ?' );
+	$s->execute( array( $k ) );
+	$v = $s->fetchColumn();
+	if ( false === $v ) {
+		return $d;
+	}
+	return 0 === strpos( $v, 'a:' ) ? unserialize( $v ) : $v;
+}
 function add_option( $k, $v, $d = '', $a = 'yes' ) { $s = $GLOBALS['pdo']->prepare( 'INSERT OR IGNORE INTO wp_options (option_name, option_value, autoload) VALUES (?, ?, ?)' ); $s->execute( array( $k, (string) $v, $a ) ); return 1 === $s->rowCount(); }
-function update_option( $k, $v, $a = null ) { $s = $GLOBALS['pdo']->prepare( 'INSERT OR REPLACE INTO wp_options (option_name, option_value, autoload) VALUES (?, ?, ?)' ); $s->execute( array( $k, (string) $v, 'no' ) ); return true; }
-function delete_option( $k ) { $s = $GLOBALS['pdo']->prepare( 'DELETE FROM wp_options WHERE option_name = ?' ); $s->execute( array( $k ) ); return true; }
+function update_option( $k, $v, $a = null ) { $s = $GLOBALS['pdo']->prepare( 'INSERT OR REPLACE INTO wp_options (option_name, option_value, autoload) VALUES (?, ?, ?)' ); $s->execute( array( $k, is_array( $v ) ? serialize( $v ) : (string) $v, 'no' ) ); $GLOBALS['objcache'][ $k ] = $v; return true; }
+function delete_option( $k ) { $s = $GLOBALS['pdo']->prepare( 'DELETE FROM wp_options WHERE option_name = ?' ); $s->execute( array( $k ) ); unset( $GLOBALS['objcache'][ $k ] ); return true; }
 function stored( $k ) { return get_option( $k, null ); }
 
 /** A stand-in for $wpdb with the three calls the lock and the run log make. $hook runs after a read: another writer. */
@@ -122,6 +136,15 @@ foreach ( array( 'DOING_CRON', 'WP_CLI' ) as $ctx ) {
 	$out = (string) shell_exec( $php . ' -r ' . escapeshellarg( "define('ABSPATH','/'); define('$ctx', true); require $dir; echo insightweb_si_lock_wait_budget();" ) );
 	$t( '1' === trim( $out ) || '1.0' === trim( $out ), "budget: $ctx allows at most 1 second in total (got '" . trim( $out ) . "')" );
 }
+
+// 6. A run-log write merges into the log as the database holds it, not as a stale object cache holds it (A24, follow-up).
+update_option( INSIGHTWEB_SI_RUNS, array( 'a' => 'entry a' ), false );
+// Another writer stores its entry straight in the database; this process's object cache is not told.
+$GLOBALS['pdo']->prepare( 'UPDATE wp_options SET option_value = ? WHERE option_name = ?' )->execute( array( serialize( array( 'a' => 'entry a', 'b' => 'entry b' ) ), INSIGHTWEB_SI_RUNS ) );
+insightweb_si_runs_update( function ( $runs ) { $runs['c'] = 'entry c'; return $runs; } );
+$final = unserialize( (string) $GLOBALS['pdo']->query( 'SELECT option_value FROM wp_options WHERE option_name = \'' . INSIGHTWEB_SI_RUNS . '\'' )->fetchColumn() );
+$t( is_array( $final ) && 'entry b' === ( $final['b'] ?? null ) && 'entry c' === ( $final['c'] ?? null ), 'stale cache: a locked write keeps another writer\'s entry (b) and adds its own (c)' );
+$t( is_array( $GLOBALS['objcache'][ INSIGHTWEB_SI_RUNS ] ?? null ) && 'entry c' === ( $GLOBALS['objcache'][ INSIGHTWEB_SI_RUNS ]['c'] ?? null ), 'stale cache: the object cache then holds the new log' );
 
 // 5. Daily failures name the step.
 $t( '' === insightweb_si_daily_failure_text( array() ), 'daily: no failed step, nothing to log as failed' );

@@ -133,7 +133,23 @@ function insightweb_si_with_lock( string $key, callable $fn, ?float $budget = nu
 }
 
 /**
- * Change the run log under the lock: read, change, write. $change gets the log and returns the new log, or null to leave it.
+ * The run log as the database holds it now, read from the option row (not the object cache, which another process may not
+ * have refreshed). Unserialised without allowing objects.
+ */
+function insightweb_si_runs_fresh(): array {
+	global $wpdb;
+	$raw = $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, INSIGHTWEB_SI_RUNS ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( ! is_string( $raw ) || '' === $raw ) {
+		return array();
+	}
+	$runs = @unserialize( $raw, array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a corrupt row reads as an empty log.
+	return is_array( $runs ) ? $runs : array();
+}
+
+/**
+ * Change the run log under the lock: read the log fresh from the database, change it, write it, and put the new value in the
+ * object cache. $change gets the log and returns the new log, or null to leave it. A writer that lost the lock race still reads
+ * the current log, so another writer's entry is kept (A24, follow-up to the lock review).
  *
  * @param callable $change fn( array $runs ): ?array
  */
@@ -141,9 +157,10 @@ function insightweb_si_runs_update( callable $change ): void {
 	insightweb_si_with_lock(
 		INSIGHTWEB_SI_RUNS_LOCK,
 		function () use ( $change ) {
-			$new = $change( insightweb_si_runs() );
+			$new = $change( insightweb_si_runs_fresh() );
 			if ( null !== $new ) {
 				update_option( INSIGHTWEB_SI_RUNS, $new, false );
+				wp_cache_set( INSIGHTWEB_SI_RUNS, $new, 'options' );
 			}
 		}
 	);
