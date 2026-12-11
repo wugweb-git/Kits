@@ -230,6 +230,38 @@ function insightweb_si_clarity_flagged( array $m ): bool {
 }
 
 /**
+ * The next 00:10 on the site's clock after $now: when the daily Clarity run is first due. Pure.
+ *
+ * @param DateTimeImmutable $now The current time, on the site's clock.
+ * @return int Unix time.
+ */
+function insightweb_si_clarity_next_slot( DateTimeImmutable $now ): int {
+	$slot = $now->setTime( 0, 10 );
+	return ( $slot > $now ? $slot : $slot->modify( '+1 day' ) )->getTimestamp();
+}
+
+/**
+ * Whether a Clarity run's figures are stored, and when its window ended. Clarity counts the 24 hours up to the call, so
+ * the figures are labelled with the day before. An on-time run starts within an hour after 00:10. A later run (a retry,
+ * or WP-Cron running late) is late: it says when its window ended, and it never replaces a day that an on-time run has
+ * stored. Pure.
+ *
+ * @param string            $day    The day the figures are labelled with (Y-m-d).
+ * @param DateTimeImmutable $now    When the run calls Clarity: the window ends then.
+ * @param array             $stored The day stored last (d, late, end); empty when none.
+ * @return array{write: bool, late: bool, end: string}
+ */
+function insightweb_si_clarity_window( string $day, DateTimeImmutable $now, array $stored ): array {
+	$minutes = (int) $now->format( 'G' ) * 60 + (int) $now->format( 'i' );
+	$kept    = ( $stored['d'] ?? '' ) === $day && empty( $stored['late'] ); // an on-time day is already stored
+	return array(
+		'write' => ! $kept,
+		'late'  => $minutes > 70, // 00:10 and an hour of slack
+		'end'   => $now->format( 'H:i' ),
+	);
+}
+
+/**
  * The daily Clarity run.
  *
  * @param array $args dry (fetch only).
@@ -253,12 +285,16 @@ function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 		insightweb_si_run_start( 'clarity' );
 	}
 	$day    = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-1 day' )->format( 'Y-m-d' );
+	$now    = new DateTimeImmutable( 'now', wp_timezone() );
+	$stored = (array) get_option( 'insightweb_clarity_window', array() );
+	$win    = insightweb_si_clarity_window( $day, $now, $stored );
 	$rep    = array(
 		'pages'   => 0,
 		'devices' => 0,
 		'flagged' => 0,
 		'rows'    => 0,
 		'error'   => '',
+		'kept'    => false,
 	);
 	$rows   = array(
 		'clarity'     => array(),
@@ -318,15 +354,19 @@ function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 		}
 	}
 
-	// Both calls answered: replace the day's rows of each source.
+	// Both calls answered: replace the day's rows of each source, unless an on-time run has stored the day already.
 	if ( '' === $rep['error'] ) {
-		foreach ( $rows as $src => $list ) {
-			$n = $dry ? count( $list ) : insightweb_si_obs_replace_day( $src, $day, $list );
-			if ( is_wp_error( $n ) ) {
-				$rep['error'] = $n->get_error_message();
-				break;
+		if ( ! $win['write'] ) {
+			$rep['kept'] = true;
+		} else {
+			foreach ( $rows as $src => $list ) {
+				$n = $dry ? count( $list ) : insightweb_si_obs_replace_day( $src, $day, $list );
+				if ( is_wp_error( $n ) ) {
+					$rep['error'] = $n->get_error_message();
+					break;
+				}
+				$rep['rows'] += $n;
 			}
-			$rep['rows'] += $n;
 		}
 	}
 	if ( $dry ) {
@@ -342,12 +382,32 @@ function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 			wp_schedule_single_event( time() + 3 * HOUR_IN_SECONDS, INSIGHTWEB_SI_CLARITY_RETRY );
 		}
 	} else {
-		insightweb_si_run_ok( 'clarity', $rep + array( 'up_to' => $day ) );
+		$shown = $win['write'] ? $win : array(
+			'end'  => (string) ( $stored['end'] ?? '' ),
+			'late' => ! empty( $stored['late'] ),
+		);
+		if ( $win['write'] ) {
+			update_option( 'insightweb_clarity_window', array( 'd' => $day, 'late' => $win['late'], 'end' => $win['end'] ), false );
+		}
+		insightweb_si_run_ok( 'clarity', $rep + array( 'up_to' => $day, 'window_end' => $shown['end'], 'late' => $shown['late'] ) );
 	}
 	return $rep;
 }
 add_action( INSIGHTWEB_SI_CLARITY_CRON, fn() => get_option( 'insightweb_off' ) || ! insightweb_si_clarity_on() ? null : insightweb_si_clarity_run() );
 add_action( INSIGHTWEB_SI_CLARITY_RETRY, fn() => get_option( 'insightweb_off' ) || ! insightweb_si_clarity_on() ? null : insightweb_si_clarity_run() );
+
+// A14: sites scheduled at 06:30 move to the 00:10 slot once, on upgrade. Off, nothing is scheduled; sources.php does it when on.
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'insightweb_clarity_slot' ) || get_option( 'insightweb_off' ) || ! insightweb_si_clarity_on() ) {
+			return;
+		}
+		wp_clear_scheduled_hook( INSIGHTWEB_SI_CLARITY_CRON );
+		wp_schedule_event( insightweb_si_clarity_next_slot( new DateTimeImmutable( 'now', wp_timezone() ) ), 'daily', INSIGHTWEB_SI_CLARITY_CRON );
+		update_option( 'insightweb_clarity_slot', 1, false );
+	}
+);
 
 // Monthly rows keep the last value of averages and shares (a sum of them would mean nothing); counts are summed.
 add_filter(

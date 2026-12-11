@@ -73,7 +73,7 @@ add_action(
 			wp_schedule_event( ( new DateTimeImmutable( 'next sunday 06:00', $tz ) )->getTimestamp(), 'weekly', INSIGHTWEB_SI_PSI_CRON );
 		}
 		if ( insightweb_si_clarity_on() && ! wp_next_scheduled( INSIGHTWEB_SI_CLARITY_CRON ) ) {
-			wp_schedule_event( ( new DateTimeImmutable( 'tomorrow 06:30', $tz ) )->getTimestamp(), 'daily', INSIGHTWEB_SI_CLARITY_CRON );
+			wp_schedule_event( insightweb_si_clarity_next_slot( new DateTimeImmutable( 'now', $tz ) ), 'daily', INSIGHTWEB_SI_CLARITY_CRON ); // A14: 00:10 on the site's clock.
 		}
 	}
 );

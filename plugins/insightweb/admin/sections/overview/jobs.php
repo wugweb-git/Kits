@@ -24,6 +24,15 @@ function insightweb_overview_run_detail( string $src, array $info ): array {
 		/* translators: %s: date. */
 		$det[] = sprintf( __( 'figures up to %s', 'insightweb' ), mysql2date( 'j M Y', $info['up_to'] ) );
 	}
+	if ( ! empty( $info['window_end'] ) ) {
+		if ( empty( $info['late'] ) ) {
+			/* translators: %s: time of day on the site's clock. */
+			$det[] = sprintf( __( '24 hours to %s', 'insightweb' ), (string) $info['window_end'] );
+		} else {
+			/* translators: %s: time of day on the site's clock. */
+			$det[] = sprintf( __( 'late run: window ended %s', 'insightweb' ), (string) $info['window_end'] );
+		}
+	}
 	if ( isset( $info['rows'] ) ) {
 		/* translators: %s: number of rows. */
 		$det[] = sprintf( __( '%s rows', 'insightweb' ), $n( 'rows' ) );
