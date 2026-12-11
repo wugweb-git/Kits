@@ -105,6 +105,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Striking distance: `INSIGHTWEB_SI_QUICK_FROM` (4) and `INSIGHTWEB_SI_QUICK_TO` (20); "too few impressions" under `INSIGHTWEB_SI_QUICK_MIN`; click rate under half the site's own median at that position (`insightweb_si_ctr_curve()`).
 - Site notes (`includes/functions/site-notes.php`): stored in obs (src note), dashed markers on the Overview chart.
 - Fixed: on an SQLite connection (the Playground test database), keyword, link, recommendation and trends writes use SQLite forms that merge, skip repeats and check their results; MySQL keeps its statements unchanged, and a failed keyword or link write is logged or reported as failed, not as already there. Tests: `tests/sql-portable-test.php`.
+- Fixed: a recommendation link that the database could not save shows "Not saved" on the Recommendations screen, not nothing (`tests/rec-view-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 

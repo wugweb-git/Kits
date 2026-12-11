@@ -811,6 +811,8 @@ function insightweb_rec_view_message( string $code ): array {
 		'exists'  => __( 'Nothing changed: that link is already there.', 'insightweb' ),
 		'missing' => __( 'Not added: choose another recommendation from the list.', 'insightweb' ),
 		'self'    => __( 'Not added: a recommendation cannot wait on itself or be bundled with itself.', 'insightweb' ),
+		// A database error while saving the link (nothing was saved). Shown so a failed save is not mistaken for success.
+		'failed'  => __( 'Not saved: the database could not record the link. Nothing changed; try again.', 'insightweb' ),
 	);
 	if ( isset( $ok[ $code ] ) ) {
 		return array( 'success', $ok[ $code ] );

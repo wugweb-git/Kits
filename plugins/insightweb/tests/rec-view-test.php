@@ -297,11 +297,12 @@ rv_chk( false !== strpos( $hl( array( 'kind' => 'flag', 'reason' => 'loop', 'not
 /* ---------- Messages ---------- */
 rv_chk( 'warning' === insightweb_rec_view_message( 'loop' )[0] && false !== strpos( insightweb_rec_view_message( 'loop' )[1], 'loop' ), 'message: a refused loop is said plainly' );
 rv_chk( 'warning' === insightweb_rec_view_message( 'nohold' )[0] && 'success' === insightweb_rec_view_message( 'held' )[0] && array( '', '' ) === insightweb_rec_view_message( 'whatever' ), 'message: a hold with no reason is refused in words; an unknown code prints nothing' );
-foreach ( array( 'decided', 'held', 'done', 'rejected', 'open', 'linked', 'unlinked', 'bundled', 'unbundle', 'none', 'nohold', 'loop', 'exists', 'missing', 'self' ) as $code ) {
+foreach ( array( 'decided', 'held', 'done', 'rejected', 'open', 'linked', 'unlinked', 'bundled', 'unbundle', 'none', 'nohold', 'loop', 'exists', 'missing', 'self', 'failed' ) as $code ) {
 	if ( '' === insightweb_rec_view_message( $code )[1] ) {
 		rv_chk( false, 'message: every code the handler returns has words (' . $code . ')' );
 	}
 }
+rv_chk( 'warning' === insightweb_rec_view_message( 'failed' )[0] && false !== strpos( insightweb_rec_view_message( 'failed' )[1], 'Not saved' ), 'message: a database error on a link is shown as a warning, not as nothing' );
 rv_chk( 'abcdef012345' === insightweb_rec_view_pick_id( ' ABCDEF012345 ' ) && '' === insightweb_rec_view_pick_id( 'Fix the title' ) && '' === insightweb_rec_view_pick_id( 'abcdef0123456789' ), 'pick: twelve hex characters are an id; a title or a longer string is not' );
 
 /* ---------- The item as drawn (stand-ins for WordPress) ---------- */
