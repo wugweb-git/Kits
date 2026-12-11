@@ -88,7 +88,6 @@ body.pw-ui .wp-list-table tr.no-items td > .insightweb-state { border: 0; paddin
 /* Crawler table: name with its mark and kind, figure with a share bar. */
 body.pw-ui .insightweb-barcell { display: inline-flex; align-items: center; gap: var(--insightweb-gap); font-variant-numeric: tabular-nums; }
 body.pw-ui .insightweb-barcell > span:first-child { min-width: var(--insightweb-space-6); }
-body.pw-ui .insightweb-barcell .insightweb-progress { width: 5rem; }
 
 /* Added on top of the shared rules (moved here from a hand-edited admin.css, 30 Nov 2026): wrapping list tables, tighter cells, the Settings tabs and key rows, the Overview box loader. Later rules win over the shared ones above. */
 
@@ -162,12 +161,16 @@ body.pw-ui .insightweb-row__keys > summary::-webkit-details-marker { display: no
 body.pw-ui .insightweb-row__keys > summary::before { content: "+"; font-weight: var(--insightweb-fw-bold); }
 body.pw-ui .insightweb-row__keys[open] > summary::before { content: "\2212"; }
 
-/* Keyword score: the number with a small bar, coloured by band (worth acting on / some potential / low). */
-body.pw-ui .insightweb-score { display: inline-flex; flex-direction: column; gap: var(--insightweb-space-half); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
-body.pw-ui .insightweb-score__bar { display: block; width: 100%; height: .35rem; border-radius: var(--insightweb-radius-full); background: var(--insightweb-bar-track); overflow: hidden; }
-body.pw-ui .insightweb-score__bar > span { display: block; height: 100%; border-radius: inherit; background: var(--insightweb-text-muted); }
-body.pw-ui .insightweb-score--hi .insightweb-score__bar > span { background: var(--insightweb-success-icon); }
-body.pw-ui .insightweb-score--mid .insightweb-score__bar > span { background: var(--insightweb-warning-icon); }
+/* A share as a small ring (insightweb_ring()): the figure sits beside it. The arc colour is --s: a series, or a band. */
+body.pw-ui .insightweb-ring { display: inline-block; flex: none; width: 1.75rem; height: 1.75rem; vertical-align: middle; }
+body.pw-ui .insightweb-ring__track { fill: none; stroke: var(--insightweb-bar-track); stroke-width: 3.5; }
+body.pw-ui .insightweb-ring__arc { fill: none; stroke: var(--s, var(--insightweb-series-1)); stroke-width: 3.5; }
+body.pw-ui .insightweb-ring--hi { --s: var(--insightweb-success-icon); }
+body.pw-ui .insightweb-ring--mid { --s: var(--insightweb-warning-icon); }
+body.pw-ui .insightweb-ring--lo { --s: var(--insightweb-text-muted); }
+
+/* Keyword score: the number beside a ring, coloured by band (worth acting on / some potential / low). */
+body.pw-ui .insightweb-score { display: inline-flex; align-items: center; gap: var(--insightweb-gap); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
 
 /* A key form inside a Connections row: one line per key, the width of the row. */
 body.pw-ui .insightweb-row__keys { grid-column: 1 / -1; flex: 1 0 100%; display: block; width: 100%; margin: 0; padding: 0 0 var(--insightweb-gap) 0; }

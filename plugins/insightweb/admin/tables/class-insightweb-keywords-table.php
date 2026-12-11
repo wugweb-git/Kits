@@ -649,7 +649,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		);
 		/* translators: 1: score 0-100, 2: what that band means, 3: the score at which a keyword is worth acting on. */
 		$title = sprintf( __( 'Score %1$d of 100: %2$s (worth acting on from %3$d).', 'insightweb' ), $score, $names[ $band ], $floor );
-		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '"><strong>' . esc_html( number_format_i18n( $score ) ) . '</strong><span class="insightweb-score__bar" aria-hidden="true"><span style="width:' . (int) $score . '%"></span></span></span>';
+		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '">' . insightweb_ring( $score, $title, 'insightweb-ring--' . $band ) . '<strong>' . esc_html( number_format_i18n( $score ) ) . '</strong></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 
 	/**

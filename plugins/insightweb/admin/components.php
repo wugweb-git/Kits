@@ -576,10 +576,23 @@ function insightweb_spark( array $values, string $label ): string {
 	return '<svg class="insightweb-spark insightweb-s1" viewBox="0 0 96 24" role="img" aria-label="' . esc_attr( $label ) . '"><polyline class="insightweb-mark-line" points="' . esc_attr( implode( ' ', $pts ) ) . '"/></svg>';
 }
 
-/** A progress bar (a share of 100) with a name. */
-function insightweb_progress( float $pct, string $label, int $series = 1 ): string {
+/**
+ * A small ring for a share of 100: the number a table shows beside it is the figure, the ring is its picture. One shared SVG, no script.
+ * The arc runs clockwise from 12 o'clock; its colour is --s (a series class, or a band class). The name is the accessible name, so it
+ * carries the value.
+ *
+ * @param float  $pct   Share of 100 (clamped to 0–100).
+ * @param string $name  Accessible name, with the value in it.
+ * @param string $class A series class (insightweb-s1 …) or a band class (insightweb-ring--hi …).
+ */
+function insightweb_ring( float $pct, string $name, string $class = 'insightweb-s1' ): string {
 	$pct = max( 0, min( 100, $pct ) );
-	return '<svg class="insightweb-progress insightweb-s' . (int) $series . '" viewBox="0 0 100 8" preserveAspectRatio="none" role="progressbar" aria-valuenow="' . round( $pct ) . '" aria-valuemin="0" aria-valuemax="100" aria-label="' . esc_attr( $label ) . '"><rect class="insightweb-mark-bar" width="' . round( $pct ) . '" height="8" rx="4"/></svg>';
+	return '<svg class="insightweb-ring ' . esc_attr( $class ) . '" viewBox="0 0 36 36" role="img" aria-label="' . esc_attr( $name ) . '" focusable="false"><title>' . esc_html( $name ) . '</title><circle class="insightweb-ring__track" cx="18" cy="18" r="15.9155"/><circle class="insightweb-ring__arc" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="' . round( $pct, 1 ) . ' 100" transform="rotate(-90 18 18)"/></svg>';
+}
+
+/** A share of 100 with a name, drawn as a ring (it used to be a bar). Kept under its old name: the crawler table calls it. */
+function insightweb_progress( float $pct, string $label, int $series = 1 ): string {
+	return insightweb_ring( $pct, $label, 'insightweb-s' . (int) $series );
 }
 
 /* ---------- Brand marks ---------- */
