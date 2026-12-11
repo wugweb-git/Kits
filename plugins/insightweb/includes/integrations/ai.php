@@ -118,6 +118,11 @@ function insightweb_ai_generate_text( string $prompt ) {
 	$code = (int) wp_remote_retrieve_response_code( $res );
 	$json = json_decode( (string) wp_remote_retrieve_body( $res ), true );
 	$text = is_array( $json ) ? ( $json['choices'][0]['message']['content'] ?? null ) : null;
+	if ( 402 === $code ) { // The address is reached and the key accepted: the account has no credit. Say where to add it.
+		return new WP_Error( 'insightweb_ai_failed', preg_match( '/(^|\.)openrouter\.ai$/i', (string) parse_url( $c['url'], PHP_URL_HOST ) )
+			? __( 'The AI address has no credit (HTTP 402). Add credit to the OpenRouter account at openrouter.ai (Credits), then try again. The key is fine.', 'insightweb' )
+			: __( 'The AI address has no credit (HTTP 402). Add credit to the account that owns the key, then try again. The key is fine.', 'insightweb' ) );
+	}
 	if ( $code < 200 || $code >= 300 || ! is_string( $text ) ) {
 		/* translators: %d: HTTP status. */
 		return new WP_Error( 'insightweb_ai_failed', sprintf( __( 'The AI connection did not answer (HTTP %d).', 'insightweb' ), $code ) );

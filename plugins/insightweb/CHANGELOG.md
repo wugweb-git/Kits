@@ -6,6 +6,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - Changed: an OpenAI key that answers 403 with a missing scope or permission in its error is accepted as a restricted key ("Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes"); a 401 or a 403 without that text still fails. Key tests may now return an accepted message. Tests: `tests/connections-test.php`.
 - Changed: a Pinterest key that answers 401 says what the error code means: code 2 is an expired access token (make a new one), code 3 is an app on trial access (request standard access). Tests: `tests/connections-test.php`.
+- Changed: an AI address that refuses for lack of credit (HTTP 402) says to add credit at openrouter.ai, Credits, or to the account that owns the key elsewhere, and that the key is fine. Tests: `tests/ai-credit-test.php`.
 - Changed: the Brandfetch key test calls Brandfetch's credential check (`/v2/viewer`) instead of a brand lookup, and says why a 403 happened: no credits, an invalid key, or a plan without the call, each with what to change. Tests: `tests/brandfetch-key-test.php`.
 - Changed: the Ahrefs key test says what to change: a 401 means making a new API key under Account settings, API keys; a 403 means the plan has no API access. Tests: `tests/connections-test.php`.
 - Fixed: the Bing key test keeps Bing's plain-text reply (it was dropped), and a NotAuthorized refusal says to use the key from the Bing Webmaster account that verified the site. Tests: `tests/connections-test.php`.
