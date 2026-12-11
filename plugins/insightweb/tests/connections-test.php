@@ -238,7 +238,7 @@ $oa = array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.openai.co
 $GLOBALS['HTTP']['code'] = 403;
 $GLOBALS['HTTP']['body'] = '{"error":{"message":"You have insufficient permissions for this operation. Missing scopes: api.model.read.","type":"invalid_request_error","param":null,"code":null}}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
-t( is_string( $r ) && false !== strpos( $r, 'Key accepted for the model list. Text generation is not checked by this test.' ) && false === strpos( $r, 'fine for reads' ), 'openai: a 403 that names a missing scope is accepted for the model list, and says text generation is not checked' );
+t( is_array( $r ) && true === $r['ok'] && false !== strpos( $r['message'], 'Key accepted for the model list. Text generation is not checked by this test.' ) && false === strpos( $r['message'], 'fine for reads' ), 'openai: a 403 that names a missing scope is accepted for the model list, and says text generation is not checked' );
 $GLOBALS['HTTP']['body'] = '{"error":{"message":"You do not have permission to call this endpoint.","type":"invalid_request_error","code":"permission_denied"}}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
 t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'Key accepted' ) && false !== strpos( $r->get_error_message(), 'refused' ) && false !== strpos( $r->get_error_message(), 'project' ) && false !== strpos( $r->get_error_message(), 'permissions' ), 'openai: a 403 with permission_denied and no missing scope is a refused key that says to check the project and permissions' );
@@ -257,10 +257,24 @@ $GLOBALS['HTTP']['code'] = 200;
 $GLOBALS['HTTP']['body'] = '{"data":[]}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
 t( true === $r, 'openai: a 200 passes as before' );
-add_filter( 'insightweb_keys', function ( $l ) { $l[] = array( 'id' => 'INSIGHTWEB_OPENAI_STUB', 'label' => 'OpenAI stub', 'test' => static fn( string $v ) => 'Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes.' ); return $l; } );
+add_filter( 'insightweb_keys', function ( $l ) { $l[] = array( 'id' => 'INSIGHTWEB_OPENAI_STUB', 'label' => 'OpenAI stub', 'test' => static fn( string $v ) => $GLOBALS['STUB_RET'] ); return $l; } );
 $GLOBALS['O']['insightweb_keys']['INSIGHTWEB_OPENAI_STUB'] = 'stub-openai-key';
+$GLOBALS['STUB_RET'] = 'Key accepted. Some note, as a bare string.';
 $st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
-t( true === $st['ok'] && false !== strpos( $st['message'], 'Key accepted' ), 'openai: a test that returns a message shows it, with the key accepted' );
+t( false === $st['ok'], 'key test: a bare string is never OK' );
+t( false === strpos( $st['message'], 'Some note' ), 'key test: a bare string is not shown as the answer' );
+$GLOBALS['STUB_RET'] = array( 'ok' => true, 'message' => 'Key accepted for the model list. Text generation is not checked by this test.' );
+$st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
+t( true === $st['ok'] && false !== strpos( $st['message'], 'Key accepted for the model list' ), 'key test: an explicit ok array passes and shows its message' );
+$GLOBALS['STUB_RET'] = array( 'ok' => false, 'message' => 'no' );
+$st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
+t( false === $st['ok'], 'key test: an array with ok false is not OK' );
+$GLOBALS['STUB_RET'] = true;
+$st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
+t( true === $st['ok'], 'key test: true passes' );
+$GLOBALS['STUB_RET'] = null;
+$st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
+t( false === $st['ok'], 'key test: null is not OK' );
 
 /* Pinterest: a 401 says what the error code means (2 expired token, 3 app on trial access). */
 $pt = array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.pinterest.com/v5/user_account' );

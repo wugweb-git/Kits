@@ -417,15 +417,23 @@ function insightweb_key_test( string $id ): array {
 			'message' => insightweb_key_scrub( wp_strip_all_tags( $r->get_error_message() ), $value ),
 		);
 	}
-	if ( is_string( $r ) && '' !== $r ) { // A test that accepts the key and says why (OpenAI's restricted key).
+	if ( is_array( $r ) && true === ( $r['ok'] ?? null ) ) { // A test that accepts the key and says what it checked (OpenAI's restricted key).
+		$msg = trim( wp_strip_all_tags( (string) ( $r['message'] ?? '' ) ) );
 		return array(
 			'ok'      => true,
-			'message' => insightweb_key_scrub( wp_strip_all_tags( $r ), $value ),
+			'message' => '' !== $msg ? insightweb_key_scrub( $msg, $value ) : __( 'OK', 'insightweb' ),
 		);
 	}
+	if ( true === $r ) {
+		return array(
+			'ok'      => true,
+			'message' => __( 'OK', 'insightweb' ),
+		);
+	}
+	// A bare string, null or anything else is not a checked answer, so the key is never marked OK on it.
 	return array(
-		'ok'      => true,
-		'message' => __( 'OK', 'insightweb' ),
+		'ok'      => false,
+		'message' => __( 'The key test gave no clear answer, so the key is not marked OK. Check the key and try again.', 'insightweb' ),
 	);
 }
 

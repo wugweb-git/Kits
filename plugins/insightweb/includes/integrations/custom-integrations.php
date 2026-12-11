@@ -176,7 +176,7 @@ function insightweb_custom_auth_parts( array $def, string $value, string $url ):
  *
  * @param array  $def   Definition.
  * @param string $value The saved value.
- * @return true|WP_Error
+ * @return true|WP_Error|array{ok: true, message: string} True, an error, or an accepted key with what the check covers.
  */
 function insightweb_custom_test( array $def, string $value ) {
 	$kind_fn = function_exists( 'insightweb_integration_kinds' ) ? ( insightweb_integration_kinds()[ (string) ( $def['kind'] ?? '' ) ]['test'] ?? null ) : null;
@@ -223,7 +223,10 @@ function insightweb_custom_test( array $def, string $value ) {
 		$e    = is_array( $json ) && is_array( $json['error'] ?? null ) ? $json['error'] : array();
 		$text = strtolower( (string) ( $e['message'] ?? '' ) . ' ' . (string) ( $e['code'] ?? '' ) );
 		if ( false !== strpos( $text, 'scope' ) ) {
-			return __( 'Key accepted for the model list. Text generation is not checked by this test.', 'insightweb' );
+			return array(
+				'ok'      => true,
+				'message' => __( 'Key accepted for the model list. Text generation is not checked by this test.', 'insightweb' ),
+			);
 		}
 		// A plain refusal names no missing scope: OpenAI gives the same 403 for a key without access, so it is not accepted.
 		return new WP_Error( 'insightweb_key_test', __( 'OpenAI refused the key (HTTP 403). Check the key\'s project and its permissions in the OpenAI dashboard, then save the key again.', 'insightweb' ) );
