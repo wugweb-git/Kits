@@ -232,7 +232,7 @@ $GLOBALS['HTTP']['body'] = '{"error":{"code":403,"message":"PageSpeed Insights A
 $st = insightweb_key_test_psi( 'stub-psi-key' );
 t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'Enable' ), 'psi: a disabled API says to enable it under APIs and services' );
 t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'stub-psi-key' ), 'psi: the key is not echoed' );
-/* OpenAI: a 403 that names a missing scope or permission means the key authenticated (a restricted key); a 401 is a bad key.
+/* OpenAI: a 403 that names a missing scope means the key authenticated (a restricted key); a 401 is a bad key, and a plain 403 is refused.
    The check reads the body's error text, not only the status. */
 $oa = array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.openai.com/v1/models' );
 $GLOBALS['HTTP']['code'] = 403;
@@ -241,7 +241,7 @@ $r = insightweb_custom_test( $oa, 'stub-openai-key' );
 t( is_string( $r ) && false !== strpos( $r, 'Key accepted' ) && false !== strpos( $r, 'restricted key without model-list permission' ), 'openai: a 403 that names a missing scope is an accepted restricted key' );
 $GLOBALS['HTTP']['body'] = '{"error":{"message":"You do not have permission to call this endpoint.","type":"invalid_request_error","code":"permission_denied"}}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
-t( is_string( $r ) && false !== strpos( $r, 'Key accepted' ), 'openai: a 403 that names a missing permission is an accepted restricted key' );
+t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'Key accepted' ) && false !== strpos( $r->get_error_message(), 'refused' ) && false !== strpos( $r->get_error_message(), 'project' ) && false !== strpos( $r->get_error_message(), 'permissions' ), 'openai: a 403 with permission_denied and no missing scope is a refused key that says to check the project and permissions' );
 $GLOBALS['HTTP']['body'] = '{"error":{"message":"Forbidden","type":"invalid_request_error","code":"forbidden"}}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
 t( is_wp_error( $r ), 'openai: a 403 with no scope or permission in its body is still a failure' );
