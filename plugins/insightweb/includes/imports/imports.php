@@ -2,8 +2,8 @@
 /**
  * Imports for the one Import screen on the Settings tab (plan §5.4): Keyword Planner volumes, Trends averages when the
  * worker can't reach Trends, data.gov.in / IDSP figures for guides, the keyword tools (tool-imports.php), OpenSEO
- * positions, Search Console Links exports and plain keyword lists. No Ahrefs import (owner, 25 Oct 2026: no Ahrefs plan
- * and no CSV exports, ever). The screen itself (detect, preview, confirm, PDF text) is admin/sections/settings/import.php. Files go through
+ * positions, Search Console Links exports and plain keyword lists. No Ahrefs CSV import (owner, 25 Oct 2026: no CSV exports,
+ * ever). Ahrefs' domain rating is read through its API on the Ahrefs row (ahrefs-read.php), not here. The screen itself (detect, preview, confirm, PDF text) is admin/sections/settings/import.php. Files go through
  * core upload handling and are deleted once read; pastes work the same way. Only the owner's files are read; nothing is
  * fetched from those services.
  *
