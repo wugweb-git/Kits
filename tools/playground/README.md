@@ -33,3 +33,13 @@ cd tools/playground && npm ci
 python3 smoke.py --dist ../../dist   # swaps release URLs for the extracted ZIP contents, runs every blueprint
 node validate-schema.mjs             # validates every blueprint against the official schema
 ```
+
+## A preview of one branch
+
+The product blueprints install the release ZIP for `RELEASE_TAG`, so they always show that release's code. To preview a branch's own code:
+
+```bash
+python3 tools/playground/build-blueprints.py --preview-ref <branch> [--out FILE]
+```
+
+This prints a Playground link. The blueprint is inside the link (after the `#`), and nothing is written into the repository; `--out FILE` also saves the JSON outside it. The plugin is downloaded from `<branch>` on GitHub, so the branch must be pushed first, and the repository is public, so the download needs no credentials.

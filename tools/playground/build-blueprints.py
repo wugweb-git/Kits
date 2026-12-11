@@ -7,13 +7,18 @@ dist/ folder). Every blueprint ends with a smoke-assertion step that throws (fai
 check fails, and writes machine-readable results to /results/<name>.json when that folder is mounted (CI).
 
 Usage: python3 tools/playground/build-blueprints.py [--check]   (--check fails if files differ from disk)
+       python3 tools/playground/build-blueprints.py --preview-ref <branch> [--out FILE]
+       (A30: prints a Playground link whose blueprint is in the URL, installing InsightWeb from that branch of this
+       repository instead of the release ZIP; no file is written into the repository. --out saves the JSON elsewhere.)
 """
 from __future__ import annotations
 
 import argparse
 import json
 import pathlib
+import re
 import sys
+import urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO_SLUG = "wugweb-git/Kits"
@@ -403,6 +408,31 @@ def base(title, desc, landing):
     }
 
 
+REF_OK = re.compile(r"^[A-Za-z0-9._/-]+$")
+
+
+def preview(ref):
+    """InsightWeb installed from a branch of this repository, so a link previews that branch's code (A30)."""
+    p = PRODUCTS["insightweb"]
+    bp = base(f"InsightWeb preview ({ref})", p["desc"], p["landing"])
+    bp["steps"] += [
+        {
+            "step": "installPlugin",
+            "pluginData": {
+                "resource": "git:directory",
+                "url": f"https://github.com/{REPO_SLUG}",
+                "ref": ref,
+                "refType": "branch",
+                "path": "plugins/insightweb",
+            },
+            "options": {"activate": False},
+        },
+        {"step": "activatePlugin", "pluginPath": "insightweb/insightweb.php"},
+        assertion("insightweb", ["insightweb/insightweb.php"], p["menus"], p["rest"], p["extra"], True),
+    ]
+    return bp
+
+
 def build():
     out = {}
     b = base("Kits Suite Playground", "Disposable preview environment for Kits Suite", "/wp-admin/")
@@ -439,7 +469,22 @@ def build():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--preview-ref", metavar="BRANCH", help="print a Playground link to InsightWeb from this branch (no file in the repository)")
+    ap.add_argument("--out", metavar="FILE", help="with --preview-ref, also save the preview blueprint JSON to FILE (outside the repository)")
     args = ap.parse_args()
+    if args.preview_ref is not None:
+        if args.check or not REF_OK.match(args.preview_ref):
+            print("--preview-ref takes one branch name (letters, digits, . _ / -) and cannot be combined with --check")
+            return 2
+        bp = preview(args.preview_ref)
+        if args.out:
+            pathlib.Path(args.out).write_text(json.dumps(bp, indent=2, ensure_ascii=False) + "\n")
+            print(f"saved {args.out}")
+        blob = json.dumps(bp, separators=(",", ":"), ensure_ascii=False)
+        # Playground reads a blueprint placed after the # (encodeURIComponent of the JSON): nothing is stored in the repository.
+        print("https://playground.wordpress.net/#" + urllib.parse.quote(blob, safe=""))
+        print("the plugin is downloaded from the branch on GitHub, so the branch must be pushed first", file=sys.stderr)
+        return 0
     bad = 0
     for rel, data in build().items():
         text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
