@@ -24,6 +24,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** The daily job: one attempt for the run, then reviews and checks. Returns what it did; the run log keeps the same. */
 function insightweb_rec_daily( bool $by_hand = false ): array {
+	return insightweb_si_run_guard( 'recs', 'insightweb_rec_daily_unguarded', $by_hand );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_rec_daily() (A23).
+ */
+function insightweb_rec_daily_unguarded( bool $by_hand = false ): array {
 	if ( ! $by_hand && get_option( 'insightweb_off' ) ) {
 		return array( 'off' => true );
 	}

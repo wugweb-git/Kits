@@ -101,6 +101,13 @@ function insightweb_si_gsc_http_code( Throwable $e ): int {
  * @return array What was read.
  */
 function insightweb_si_gsc_types_run( bool $dry = false ): array {
+	return insightweb_si_run_guard( 'gsc_types', 'insightweb_si_gsc_types_run_unguarded', $dry );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_gsc_types_run() (A23).
+ */
+function insightweb_si_gsc_types_run_unguarded( bool $dry = false ): array {
 	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return array( 'off' => true );
 	}
@@ -331,6 +338,13 @@ function insightweb_si_inspect_todo( int $cap, ?int &$never = null ): array {
 
 /** Start today's URL Inspection queue. */
 function insightweb_si_inspect_start(): void {
+	insightweb_si_run_guard( 'inspect', 'insightweb_si_inspect_start_unguarded' );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_inspect_start() (A23).
+ */
+function insightweb_si_inspect_start_unguarded(): void {
 	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'gsc' ) ) ) {
 		return;
 	}

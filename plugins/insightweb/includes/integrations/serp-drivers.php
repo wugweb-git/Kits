@@ -865,6 +865,13 @@ function insightweb_drv_run_all(): array {
  * @return array|string Counts, or the problem in words.
  */
 function insightweb_drv_run_one( string $id ) {
+	return insightweb_si_run_guard( $id, 'insightweb_drv_run_one_unguarded', $id );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_drv_run_one() (A23).
+ */
+function insightweb_drv_run_one_unguarded( string $id ) {
 	insightweb_si_run_start( $id );
 	$r = insightweb_integration_run( $id );
 	if ( is_wp_error( $r ) ) {

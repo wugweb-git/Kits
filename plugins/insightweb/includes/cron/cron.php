@@ -21,6 +21,13 @@ const INSIGHTWEB_CRON_TELEMETRY = 'insightweb_daily_telemetry_cron';
  * @param bool $by_hand Started from Settings or WP-CLI: switches Search Insights on again.
  */
 function insightweb_si_daily( bool $by_hand = false ): array {
+	return insightweb_si_run_guard( 'gsc', 'insightweb_si_daily_unguarded', $by_hand );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_daily() (A23).
+ */
+function insightweb_si_daily_unguarded( bool $by_hand = false ): array {
 	if ( get_option( 'insightweb_off' ) ) {
 		if ( ! $by_hand ) {
 			return array( 'off' => true );
@@ -86,6 +93,13 @@ add_action( INSIGHTWEB_SI_CRON_DAILY, 'insightweb_daily_telemetry_refresh' );
 
 /** The nightly rollup, with its result in the run log. */
 function insightweb_si_rollup_cron(): void {
+	insightweb_si_run_guard( 'rollup', 'insightweb_si_rollup_cron_unguarded' );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_rollup_cron() (A23).
+ */
+function insightweb_si_rollup_cron_unguarded(): void {
 	if ( ! insightweb_si_ready() ) {
 		return;
 	}

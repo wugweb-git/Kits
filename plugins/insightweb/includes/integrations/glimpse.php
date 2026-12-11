@@ -171,6 +171,13 @@ function insightweb_si_glimpse_terms( array $lists ): array {
  * @return array Counts, or error.
  */
 function insightweb_si_glimpse_run(): array {
+	return insightweb_si_run_guard( 'glimpse', 'insightweb_si_glimpse_run_unguarded' );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_glimpse_run() (A23).
+ */
+function insightweb_si_glimpse_run_unguarded(): array {
 	if ( get_option( 'insightweb_off' ) ) {
 		return array( 'error' => 'Search Insights is switched off; nothing stored' );
 	}

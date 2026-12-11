@@ -197,5 +197,6 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 - Standalone release with native admin UI fallback, daily telemetry cron, credential status diagnostics, and honest empty-state dashboard tiles.
 
+- Fixed: eleven run entry points (Bing, GA4, Glimpse, Search Console types, URL Inspection, SERP drivers, recommendations, the daily run, the nightly rollup, tool imports, PageSpeed) close their run as failed on a PHP error instead of leaving it "started" (`tests/run-guard-entries-test.php`).
 
 ## 1.6.0 (30 Nov 2026)

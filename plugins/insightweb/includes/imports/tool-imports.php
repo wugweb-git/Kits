@@ -101,6 +101,13 @@ function insightweb_si_tool_growth( array $by_month ): ?float {
  * @return array{rows: int, skipped: int, error: string, rising: int}
  */
 function insightweb_si_tool_import( string $tool, string $raw ): array {
+	return insightweb_si_run_guard( 'rising_' . $tool, 'insightweb_si_tool_import_unguarded', $tool, $raw );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_tool_import() (A23).
+ */
+function insightweb_si_tool_import_unguarded( string $tool, string $raw ): array {
 	$t   = insightweb_si_tools()[ $tool ];
 	$out = array(
 		'rows'    => 0,

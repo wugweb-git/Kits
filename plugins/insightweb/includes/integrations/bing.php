@@ -329,6 +329,13 @@ function insightweb_si_bing_obs_rows( array $queries, array $pages ): array {
  * @return array Report.
  */
 function insightweb_si_bing_run( array $args = array() ): array {
+	return insightweb_si_run_guard( 'bing', 'insightweb_si_bing_run_unguarded', $args );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_bing_run() (A23).
+ */
+function insightweb_si_bing_run_unguarded( array $args = array() ): array {
 	if ( ! insightweb_si_bing_on() ) {
 		return array( 'error' => __( 'Bing Webmaster is not set up: add its API key under Settings → Keys.', 'insightweb' ) );
 	}

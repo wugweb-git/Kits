@@ -100,6 +100,8 @@ eval( 'namespace Google\\Site_Kit_Dependencies\\Google\\Service {
 	}
 }' );
 
+// The run guard (includes/db/run-log.php) is tested on its own; here the job runs as it is.
+function insightweb_si_run_guard( $src, $fn, ...$args ) { return $fn( ...$args ); }
 require_once dirname( __DIR__ ) . '/includes/integrations/search-console-types.php';
 
 /* 1. Every page is full: all ten pages are read for each day and type, and the days are marked truncated. */

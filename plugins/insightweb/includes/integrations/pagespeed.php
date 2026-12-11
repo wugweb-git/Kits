@@ -188,6 +188,13 @@ function insightweb_si_psi_call( string $path, string $strategy ) {
 
 /** Start this week's queue: every key page, mobile and desktop. */
 function insightweb_si_psi_start(): void {
+	insightweb_si_run_guard( 'psi', 'insightweb_si_psi_start_unguarded' );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_psi_start() (A23).
+ */
+function insightweb_si_psi_start_unguarded(): void {
 	if ( get_option( 'insightweb_off' ) || ! insightweb_si_ready() || ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) ) ) {
 		return;
 	}

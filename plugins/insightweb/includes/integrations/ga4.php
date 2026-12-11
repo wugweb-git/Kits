@@ -562,6 +562,13 @@ function insightweb_si_landing_path( string $lp ): string {
  * @return array Report: days, rows, error.
  */
 function insightweb_si_ga4_run( array $args = array() ): array {
+	return insightweb_si_run_guard( 'ga4', 'insightweb_si_ga4_run_unguarded', $args );
+}
+
+/**
+ * The job itself, run under the guard by insightweb_si_ga4_run() (A23).
+ */
+function insightweb_si_ga4_run_unguarded( array $args = array() ): array {
 	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'ga4' ) && empty( $args['days'] ) ) {
 		return array(
 			'off'   => true,
