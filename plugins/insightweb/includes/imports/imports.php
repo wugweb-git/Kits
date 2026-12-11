@@ -767,19 +767,22 @@ add_action(
 		$o   = insightweb_si_table( 'obs' );
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT MAX(d) d, COUNT(*) n FROM %i WHERE src = 'live' AND metric = 'position'", $o ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( $row && $row->d && (int) $row->n > 0 ) {
-			$r         = insightweb_si_runs();
-			$r['live'] = array(
-				'ok'      => (int) strtotime( $row->d . ' 12:00:00' ),
-				'error'   => null,
-				'info'    => array(
-					'rows'   => (int) $row->n,
-					'up_to'  => (string) $row->d,
-					'seed'   => true,
-					'status' => 'ok',
-				),
-				'started' => 0,
+			insightweb_si_runs_update(
+				function ( array $r ) use ( $row ): array {
+					$r['live'] = array(
+						'ok'      => (int) strtotime( $row->d . ' 12:00:00' ),
+						'error'   => null,
+						'info'    => array(
+							'rows'   => (int) $row->n,
+							'up_to'  => (string) $row->d,
+							'seed'   => true,
+							'status' => 'ok',
+						),
+						'started' => 0,
+					);
+					return $r;
+				}
 			);
-			update_option( INSIGHTWEB_SI_RUNS, $r, false );
 		}
 		update_option( 'insightweb_live_seed_run', time(), false );
 	}

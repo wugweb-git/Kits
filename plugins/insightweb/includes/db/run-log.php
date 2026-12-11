@@ -10,7 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const INSIGHTWEB_SI_RUNS = 'insightweb_runs';
+const INSIGHTWEB_SI_RUNS      = 'insightweb_runs';
+const INSIGHTWEB_SI_RUNS_LOCK = 'insightweb_runs_lock'; // Held while the run log is read and written (A24).
 
 /**
  * Sources and how often each should run. Later phases add theirs through the insightweb_si_sources filter.
@@ -57,15 +58,106 @@ function insightweb_si_runs(): array {
 }
 
 /**
+ * Take a named lock: an option added only if absent. A lock older than a minute is taken over (a run that died holding it).
+ *
+ * @param string $key Option name of the lock.
+ * @param int    $now Unix time (0 = now); a parameter so the test can drive the clock.
+ */
+function insightweb_si_lock_take( string $key, int $now = 0 ): bool {
+	$now  = $now > 0 ? $now : time();
+	$held = (int) get_option( $key, 0 );
+	if ( $held > 0 && $now - $held <= 60 ) {
+		return false;
+	}
+	if ( $held > 0 ) {
+		delete_option( $key );
+	}
+	return (bool) add_option( $key, $now, '', 'no' );
+}
+
+/**
+ * Release a named lock.
+ *
+ * @param string $key Option name of the lock.
+ */
+function insightweb_si_lock_release( string $key ): void {
+	delete_option( $key );
+}
+
+/**
+ * Run $fn while holding the lock. The wait is bounded: if the lock is still held after it, $fn still runs (a lost run-log
+ * record is worse than two writes overlapping), and the lock is left as it was.
+ *
+ * @param string   $key  Option name of the lock.
+ * @param callable $fn   The work.
+ * @param int      $wait Seconds to wait for the lock.
+ * @return mixed What $fn returns.
+ */
+function insightweb_si_with_lock( string $key, callable $fn, int $wait = 5 ) {
+	$end = time() + $wait;
+	do {
+		$got = insightweb_si_lock_take( $key );
+		if ( ! $got && time() < $end ) {
+			usleep( 200000 );
+		}
+	} while ( ! $got && time() < $end );
+	try {
+		return $fn();
+	} finally {
+		if ( $got ) {
+			insightweb_si_lock_release( $key );
+		}
+	}
+}
+
+/**
+ * Change the run log under the lock: read, change, write. $change gets the log and returns the new log, or null to leave it.
+ *
+ * @param callable $change fn( array $runs ): ?array
+ */
+function insightweb_si_runs_update( callable $change ): void {
+	insightweb_si_with_lock(
+		INSIGHTWEB_SI_RUNS_LOCK,
+		function () use ( $change ) {
+			$new = $change( insightweb_si_runs() );
+			if ( null !== $new ) {
+				update_option( INSIGHTWEB_SI_RUNS, $new, false );
+			}
+		}
+	);
+}
+
+/**
+ * The failed steps of a daily run in one line for the run log, or ''. Each step is named in plain words.
+ *
+ * @param array<string, string> $failed Step key => message.
+ */
+function insightweb_si_daily_failure_text( array $failed ): string {
+	$names = array(
+		'roles'      => __( 'Keyword roles', 'insightweb' ),
+		'priorities' => __( 'Priorities', 'insightweb' ), // The calculation step of the daily run.
+		'topics'     => __( 'Topics', 'insightweb' ),
+	);
+	$parts = array();
+	foreach ( $failed as $step => $message ) {
+		$parts[] = ( $names[ $step ] ?? $step ) . ': ' . $message;
+	}
+	return implode( '; ', $parts );
+}
+
+/**
  * Mark a run as started. A run that started over an hour ago and never logged a result was cut short (time limit).
  *
  * @param string $src Source key.
  */
 function insightweb_si_run_start( string $src ): void {
-	$r                    = insightweb_si_runs();
-	$r[ $src ]            = $r[ $src ] ?? array( 'ok' => 0 );
-	$r[ $src ]['started'] = time();
-	update_option( INSIGHTWEB_SI_RUNS, $r, false );
+	insightweb_si_runs_update(
+		function ( array $r ) use ( $src ): array {
+			$r[ $src ]            = $r[ $src ] ?? array( 'ok' => 0 );
+			$r[ $src ]['started'] = time();
+			return $r;
+		}
+	);
 }
 
 /**
@@ -74,12 +166,15 @@ function insightweb_si_run_start( string $src ): void {
  * @param string $src Source key.
  */
 function insightweb_si_run_beat( string $src ): void {
-	$r = insightweb_si_runs();
-	if ( empty( $r[ $src ]['started'] ) ) {
-		return;
-	}
-	$r[ $src ]['beat'] = time();
-	update_option( INSIGHTWEB_SI_RUNS, $r, false );
+	insightweb_si_runs_update(
+		function ( array $r ) use ( $src ): ?array {
+			if ( empty( $r[ $src ]['started'] ) ) {
+				return null;
+			}
+			$r[ $src ]['beat'] = time();
+			return $r;
+		}
+	);
 }
 
 /**
@@ -249,17 +344,20 @@ function insightweb_si_run_guard( string $src, callable $fn, ...$args ) {
  * @param array  $info Kept as is: rows written, days fetched, warnings.
  */
 function insightweb_si_run_ok( string $src, array $info = array() ): void {
-	$r         = insightweb_si_runs();
-	$had       = (int) ( $r[ $src ]['rows_at'] ?? 0 );
-	$r[ $src ] = array(
-		'ok'      => time(),
-		'error'   => null,
-		'info'    => $info,
-		'started' => (int) ( $r[ $src ]['started'] ?? 0 ),
-		// When this source last stored rows (1 Nov 2026): a run that keeps "succeeding" with 0 rows is a failing source.
-		'rows_at' => ! array_key_exists( 'rows', $info ) || (int) $info['rows'] > 0 ? time() : ( $had ? $had : time() ),
+	insightweb_si_runs_update(
+		function ( array $r ) use ( $src, $info ): array {
+			$had       = (int) ( $r[ $src ]['rows_at'] ?? 0 );
+			$r[ $src ] = array(
+				'ok'      => time(),
+				'error'   => null,
+				'info'    => $info,
+				'started' => (int) ( $r[ $src ]['started'] ?? 0 ),
+				// When this source last stored rows (1 Nov 2026): a run that keeps "succeeding" with 0 rows is a failing source.
+				'rows_at' => ! array_key_exists( 'rows', $info ) || (int) $info['rows'] > 0 ? time() : ( $had ? $had : time() ),
+			);
+			return $r;
+		}
 	);
-	update_option( INSIGHTWEB_SI_RUNS, $r, false );
 }
 
 /**
@@ -269,13 +367,16 @@ function insightweb_si_run_ok( string $src, array $info = array() ): void {
  * @param string $message What went wrong, in plain words.
  */
 function insightweb_si_run_fail( string $src, string $message ): void {
-	$r                  = insightweb_si_runs();
-	$r[ $src ]          = $r[ $src ] ?? array( 'ok' => 0 );
-	$r[ $src ]['error'] = array(
-		'time'    => time(),
-		'message' => $message,
+	insightweb_si_runs_update(
+		function ( array $r ) use ( $src, $message ): array {
+			$r[ $src ]          = $r[ $src ] ?? array( 'ok' => 0 );
+			$r[ $src ]['error'] = array(
+				'time'    => time(),
+				'message' => $message,
+			);
+			return $r;
+		}
 	);
-	update_option( INSIGHTWEB_SI_RUNS, $r, false );
 }
 
 /**

@@ -29,6 +29,8 @@ function add_filter() {}
 function apply_filters( $t, $v ) { return 'insightweb_si_inspect_cap' === $t ? ( $GLOBALS['CAP'] ?? $v ) : $v; }
 function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['O'] ) ? $GLOBALS['O'][ $k ] : $d; }
 function update_option( $k, $v, $a = null ) { $GLOBALS['O'][ $k ] = $v; return true; }
+function add_option( $k, $v, $d = '', $a = null ) { if ( array_key_exists( $k, $GLOBALS['O'] ) ) { return false; } $GLOBALS['O'][ $k ] = $v; return true; }
+function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
 function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? time() : $t ); }
 function get_post_types() { return array( 'post' ); }
 function get_posts() { return array(); }

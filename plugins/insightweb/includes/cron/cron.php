@@ -46,30 +46,33 @@ function insightweb_si_daily_unguarded( bool $by_hand = false ): array {
 	// problem, the role counts, the priorities worked out and any write that failed.
 	insightweb_si_run_start( 'roles' );
 	$errors = array();
-	$failed = '';
+	$failed = array(); // Step => message, for each step that threw (A24): the run log then shows the run failed, naming them.
 	try {
 		$out['roles'] = insightweb_si_sync_roles();
 	} catch ( Throwable $e ) {
-		$failed       = $e->getMessage();
-		$out['roles'] = array();
+		$failed['roles'] = $e->getMessage();
+		$out['roles']    = array();
 	}
 	try {
 		$out['compute'] = insightweb_si_compute();
 	} catch ( Throwable $e ) {
-		$errors[] = __( 'Priorities could not be worked out: ', 'insightweb' ) . $e->getMessage();
+		$failed['priorities'] = $e->getMessage();
+		$errors[]             = __( 'Priorities could not be worked out: ', 'insightweb' ) . $e->getMessage();
 	}
 	try {
 		$out['topics'] = insightweb_si_sync_topics(); // After the calculation: it reads the page Google shows most.
 	} catch ( Throwable $e ) {
-		$errors[] = __( 'Topics could not be updated: ', 'insightweb' ) . $e->getMessage();
+		$failed['topics'] = $e->getMessage();
+		$errors[]         = __( 'Topics could not be updated: ', 'insightweb' ) . $e->getMessage();
 	}
 	$info           = $out['roles'];
 	$info['errors'] = array_merge( $errors, (array) ( $info['errors'] ?? array() ), (array) ( $out['compute']['errors'] ?? array() ) );
 	foreach ( array( 'P1', 'P2', 'P3', 'P4' ) as $p ) {
 		$info['prio'][ $p ] = (int) ( $out['compute'][ $p ] ?? 0 );
 	}
-	if ( '' !== $failed ) {
-		insightweb_si_run_fail( 'roles', $failed ); // the priorities above still ran, on yesterday's roles
+	$failed_text = insightweb_si_daily_failure_text( $failed );
+	if ( '' !== $failed_text ) {
+		insightweb_si_run_fail( 'roles', $failed_text ); // the other steps above still ran; the failed ones are named here
 	} else {
 		insightweb_si_run_ok( 'roles', $info );
 	}
