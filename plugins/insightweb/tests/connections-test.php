@@ -39,6 +39,7 @@ function add_action() {}
 function add_filter( $t, $cb, $p = 10, $n = 1 ) { $GLOBALS['F'][ $t ][] = $cb; }
 function apply_filters( $t, $v, ...$a ) { foreach ( $GLOBALS['F'][ $t ] ?? array() as $cb ) { $v = $cb( $v, ...$a ); } return $v; }
 function did_action( $t ) { return 1; }
+function do_action( $t, ...$a ) {} // WordPress's action runner: no listeners in these tests.
 function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['O'] ) ? $GLOBALS['O'][ $k ] : $d; }
 function update_option( $k, $v, $a = null ) { $GLOBALS['O'][ $k ] = $v; return true; }
 function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }

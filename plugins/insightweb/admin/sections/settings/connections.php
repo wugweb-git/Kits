@@ -990,6 +990,9 @@ function insightweb_conn_html(): string {
 			// Remove sits at the foot of the card, apart from the other actions.
 		}
 		$out .= '</div>';
+		if ( 'ahrefs' === (string) $r['id'] && function_exists( 'insightweb_ahrefs_card_html' ) ) {
+			$out .= insightweb_ahrefs_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
 		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) && ! ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) ( $r['edit']['kind'] ?? '' ) ] ) || 'meta' === (string) ( $r['edit']['kind'] ?? '' ) || 'openai-ads' === (string) ( $r['edit']['kind'] ?? '' ) ) ) { // a kind with a driver reads by itself
 			$out .= insightweb_reader_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}

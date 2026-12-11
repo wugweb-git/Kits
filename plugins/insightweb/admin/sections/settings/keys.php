@@ -419,12 +419,14 @@ function insightweb_key_test( string $id ): array {
 	}
 	if ( is_array( $r ) && true === ( $r['ok'] ?? null ) ) { // A test that accepts the key and says what it checked (OpenAI's restricted key).
 		$msg = trim( wp_strip_all_tags( (string) ( $r['message'] ?? '' ) ) );
+		do_action( 'insightweb_key_test_passed', $id ); // The key passed: a read that needs it may turn on (ahrefs-read.php).
 		return array(
 			'ok'      => true,
 			'message' => '' !== $msg ? insightweb_key_scrub( $msg, $value ) : __( 'OK', 'insightweb' ),
 		);
 	}
 	if ( true === $r ) {
+		do_action( 'insightweb_key_test_passed', $id ); // The key passed: a read that needs it may turn on (ahrefs-read.php).
 		return array(
 			'ok'      => true,
 			'message' => __( 'OK', 'insightweb' ),
