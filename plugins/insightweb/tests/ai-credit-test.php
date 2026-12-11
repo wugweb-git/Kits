@@ -47,12 +47,12 @@ function ask( $url, $reply ) {
 
 // 1. OpenRouter.
 $r = ask( 'https://openrouter.ai/api/v1', array( 'code' => 402, 'body' => '{"error":{"message":"Insufficient credits"}}' ) );
-t( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'openrouter.ai' ) && false !== strpos( $r->get_error_message(), 'Credits' ) && false !== strpos( $r->get_error_message(), 'key is fine' ), '1: OpenRouter 402 says where to add credit and that the key is fine' );
+t( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'No credit on this account' ) && false !== strpos( $r->get_error_message(), 'openrouter.ai' ) && false !== strpos( $r->get_error_message(), 'Credits' ) && false === strpos( $r->get_error_message(), 'key is fine' ), '1: OpenRouter 402 says there is no credit on this account and where to add it, without claiming the key is fine' );
 t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'stub-ai-key' ), '1: the key is not echoed' );
 
 // 2. Another address.
 $r = ask( 'https://ai.example.com/v1', array( 'code' => 402, 'body' => '{}' ) );
-t( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'no credit' ) && false === strpos( $r->get_error_message(), 'openrouter' ), '2: another provider 402 says to add credit to the account, without naming OpenRouter' );
+t( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'No credit on this account' ) && false === strpos( $r->get_error_message(), 'key is fine' ) && false === strpos( $r->get_error_message(), 'openrouter' ), '2: another provider 402 says to add credit to the account, without naming OpenRouter' );
 
 // 3. Other failures and success.
 $r = ask( 'https://ai.example.com/v1', array( 'code' => 500, 'body' => '' ) );
