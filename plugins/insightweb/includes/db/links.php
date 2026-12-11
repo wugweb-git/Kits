@@ -66,22 +66,36 @@ function insightweb_si_link_put( array $l ): int {
 	$src_key = insightweb_si_link_source_key( $source );
 	$key     = md5( strtolower( '' !== $from ? $from : $domain ) . '|' . $to . '|' . $anchor . '|' . strtolower( $src_key ) );
 	$t      = insightweb_si_table( 'links' );
-	$n      = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$values = array(
+		$key,
+		mb_substr( $domain, 0, 191 ),
+		mb_substr( $from, 0, 500 ),
+		mb_substr( $to, 0, 255 ),
+		$anchor,
+		max( 1, (int) ( $l['links'] ?? 1 ) ),
+		$first,
+		$last,
+		$source,
+		$type,
+		'spam' === $type ? 1 : 0,
+		mb_substr( (string) ( $l['note'] ?? '' ), 0, 255 ),
+	);
+	if ( insightweb_si_db_is_sqlite() ) {
+		// SQLite: one statement whose SET merges inside the database (MIN and MAX for the MySQL LEAST and GREATEST), so a
+		// stale writer cannot roll a date or the count back (A28, B2). The count says added (1) or updated (2).
+		$existed = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE link_key = %s', $t, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$n       = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) VALUES (%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s) ON CONFLICT (link_key) DO UPDATE SET first_seen = MIN(COALESCE(first_seen, excluded.first_seen), excluded.first_seen), last_seen = MAX(COALESCE(last_seen, excluded.last_seen), excluded.last_seen), links = MAX(links, excluded.links)',
+				...array_merge( array( $t ), $values )
+			)
+		);
+		return false === $n ? -1 : ( $existed ? 2 : 1 );
+	}
+	$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->prepare(
 			"INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) VALUES (%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s) ON DUPLICATE KEY UPDATE first_seen = LEAST(COALESCE(first_seen, VALUES(first_seen)), VALUES(first_seen)), last_seen = GREATEST(COALESCE(last_seen, VALUES(last_seen)), VALUES(last_seen)), links = GREATEST(links, VALUES(links))",
-			$t,
-			$key,
-			mb_substr( $domain, 0, 191 ),
-			mb_substr( $from, 0, 500 ),
-			mb_substr( $to, 0, 255 ),
-			$anchor,
-			max( 1, (int) ( $l['links'] ?? 1 ) ),
-			$first,
-			$last,
-			$source,
-			$type,
-			'spam' === $type ? 1 : 0,
-			mb_substr( (string) ( $l['note'] ?? '' ), 0, 255 )
+			...array_merge( array( $t ), $values )
 		)
 	);
 	return false === $n ? -1 : (int) $n;

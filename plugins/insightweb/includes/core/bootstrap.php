@@ -47,6 +47,7 @@ require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php'; // the reg
 
 require_once INSIGHTWEB_DIR . 'includes/core/migrate.php'; // copies the earlier aw_si_ tables and options to the current names (never drops)
 foreach ( array(
+	'includes/db/dialect.php', // the database the connection is: MySQL statements stay as they are (A28)
 	'includes/db/schema.php',
 	'includes/db/run-log.php',
 	'includes/integrations/google-sa.php',

@@ -174,5 +174,9 @@ function insightweb_si_trends_prune(): int {
 	$o   = insightweb_si_table( 'obs' );
 	$cut = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-13 months' )->format( 'Y-m-d' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( insightweb_si_db_is_sqlite() ) {
+		// SQLite: a row id in the subquery (the MySQL form joins the table to itself in one DELETE) (A28).
+		return (int) $wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN (SELECT o.id FROM %i o JOIN (SELECT kw_id, MAX(d) d FROM %i WHERE src = 'trends' AND metric = 'index' AND period = '12m' GROUP BY kw_id) l ON l.kw_id = o.kw_id WHERE o.src = 'trends' AND o.metric = 'index' AND o.period = '12m' AND o.d < l.d AND o.d < %s)", $o, $o, $o, $cut ) );
+	}
 	return (int) $wpdb->query( $wpdb->prepare( "DELETE o FROM %i o JOIN (SELECT kw_id, MAX(d) d FROM %i WHERE src = 'trends' AND metric = 'index' AND period = '12m' GROUP BY kw_id) l ON l.kw_id = o.kw_id WHERE o.src = 'trends' AND o.metric = 'index' AND o.period = '12m' AND o.d < l.d AND o.d < %s", $o, $o, $cut ) );
 }

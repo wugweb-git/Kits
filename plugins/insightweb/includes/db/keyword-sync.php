@@ -54,7 +54,28 @@ function insightweb_si_kw_ids( array $labels, int $role, array $extra = array() 
 			array_push( $args, (string) $norm, mb_substr( $label, 0, 255 ), $role | ( insightweb_si_is_brand( $label ) ? INSIGHTWEB_SI_ROLE_BRAND : 0 ), (string) ( $extra['page_type'] ?? '' ), (string) ( $extra['intent'] ?? '' ), (int) ( $extra['entity'] ?? 0 ), $now, $now );
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one placeholder group per row.
-		$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (norm, label, roles, page_type, intent, entity, created, updated) VALUES ' . implode( ', ', array_fill( 0, count( $chunk ), '(%s, %s, %d, %s, %s, %d, %s, %s)' ) ), array_merge( array( $t ), $args ) ) );
+		if ( insightweb_si_db_is_sqlite() ) {
+			// SQLite: one row per norm, and only when the norm is not there yet, so a repeat or a race cannot fail the chunk (A28, B1).
+			$selects = array();
+			$sargs   = array();
+			$seen    = array();
+			foreach ( $chunk as $norm => $label ) {
+				if ( isset( $seen[ (string) $norm ] ) ) {
+					continue;
+				}
+				$seen[ (string) $norm ] = true;
+				$selects[]              = 'SELECT %s AS norm, %s AS label, %d AS roles, %s AS page_type, %s AS intent, %d AS entity, %s AS created, %s AS updated';
+				array_push( $sargs, (string) $norm, mb_substr( $label, 0, 255 ), $role | ( insightweb_si_is_brand( $label ) ? INSIGHTWEB_SI_ROLE_BRAND : 0 ), (string) ( $extra['page_type'] ?? '' ), (string) ( $extra['intent'] ?? '' ), (int) ( $extra['entity'] ?? 0 ), $now, $now );
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- SQLite form, one placeholder group per row.
+			$n = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (norm, label, roles, page_type, intent, entity, created, updated) SELECT v.norm, v.label, v.roles, v.page_type, v.intent, v.entity, v.created, v.updated FROM (' . implode( ' UNION ALL ', $selects ) . ') v WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.norm = v.norm)', ...array_merge( array( $t ), $sargs, array( $t ) ) ) );
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- MySQL: the statement as it was (A28).
+			$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (norm, label, roles, page_type, intent, entity, created, updated) VALUES ' . implode( ', ', array_fill( 0, count( $chunk ), '(%s, %s, %d, %s, %s, %d, %s, %s)' ) ), array_merge( array( $t ), $args ) ) );
+		}
+		if ( false === $n ) {
+			error_log( insightweb_si_log_scrubbed( 'InsightWeb keywords: a chunk was not stored: ' . $wpdb->last_error ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
 	}
 	if ( $new ) {
 		$map = insightweb_si_kw_map();

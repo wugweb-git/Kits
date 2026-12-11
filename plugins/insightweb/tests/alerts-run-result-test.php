@@ -64,6 +64,7 @@ class FakeWpdb {
 }
 $GLOBALS['wpdb'] = new FakeWpdb();
 
+require_once dirname( __DIR__ ) . '/includes/db/dialect.php'; // loaded first by bootstrap; links.php calls it (A28)
 require_once dirname( __DIR__ ) . '/includes/db/links.php';
 require_once dirname( __DIR__ ) . '/includes/imports/links-import.php';
 require_once dirname( __DIR__ ) . '/includes/integrations/alerts.php';

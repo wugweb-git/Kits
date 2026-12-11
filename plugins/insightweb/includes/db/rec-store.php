@@ -610,7 +610,17 @@ function insightweb_rec_link_add( string $kind, string $issue_id, string $other_
 			return 'loop';
 		}
 	}
-	$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (kind, issue_id, other_id, created) VALUES (%s, %s, %s, %s)', insightweb_rec_table( 'links' ), $kind, $issue_id, $other_id, insightweb_rec_mysql( time() ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$links_t = insightweb_rec_table( 'links' );
+	$now_s   = insightweb_rec_mysql( time() );
+	if ( insightweb_si_db_is_sqlite() ) {
+		// SQLite: only when the pair is not there (A28).
+		$n = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (kind, issue_id, other_id, created) SELECT %s, %s, %s, %s FROM (SELECT 1 AS one) d WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.kind = %s AND k.issue_id = %s AND k.other_id = %s)', $links_t, $kind, $issue_id, $other_id, $now_s, $links_t, $kind, $issue_id, $other_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} else {
+		$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (kind, issue_id, other_id, created) VALUES (%s, %s, %s, %s)', $links_t, $kind, $issue_id, $other_id, $now_s ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	if ( false === $n ) {
+		return 'failed'; // the query itself failed: not "already there" (review nit)
+	}
 	if ( ! $n ) {
 		return 'exists';
 	}

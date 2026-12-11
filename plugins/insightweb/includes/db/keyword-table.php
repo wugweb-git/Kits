@@ -485,7 +485,15 @@ function insightweb_kw_map_set( $id, $kind, array $values ) {
 		$wpdb->delete( $m, array( 'kw_id' => (int) $id, 'kind' => $kind, 'value' => $v ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 	foreach ( $add as $v ) {
-		$wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (kw_id, kind, value) VALUES (%d, %s, %s)', $m, (int) $id, $kind, $v ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		if ( insightweb_si_db_is_sqlite() ) {
+			// SQLite: only when the membership is not there (A28).
+			$n = $wpdb->query( $wpdb->prepare( 'INSERT INTO %i (kw_id, kind, value) SELECT %d, %s, %s FROM (SELECT 1 AS one) d WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.kw_id = %d AND k.kind = %s AND k.value = %s)', $m, (int) $id, $kind, $v, $m, (int) $id, $kind, $v ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		} else {
+			$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO %i (kw_id, kind, value) VALUES (%d, %s, %s)', $m, (int) $id, $kind, $v ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		if ( false === $n ) {
+			error_log( insightweb_si_log_scrubbed( 'InsightWeb keyword membership was not stored: ' . $wpdb->last_error ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		}
 	}
 	if ( $add || $del ) {
 		do_action( 'insightweb_kw_saved', (int) $id );
