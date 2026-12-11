@@ -1104,6 +1104,8 @@
 #insightweb_dashboard .insightweb-readform form { display: block; }
 #insightweb_dashboard .insightweb-readform .insightweb-field { display: flex; flex-direction: column; gap: var(--insightweb-gap-tight); min-width: 0; margin: 0 0 var(--insightweb-gap); }
 #insightweb_dashboard .insightweb-readform .insightweb-field > label { font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard .insightweb-readform .insightweb-readform__token { display: block; font-weight: var(--insightweb-fw-regular); }
+#insightweb_dashboard .insightweb-readform .insightweb-field-row > .insightweb-field { border-top: 0; }
 #insightweb_dashboard .insightweb-readform .insightweb-field > input,
 #insightweb_dashboard .insightweb-readform .insightweb-field > select,
 #insightweb_dashboard .insightweb-readform .insightweb-field > textarea { width: 100%; max-width: 100%; box-sizing: border-box; }

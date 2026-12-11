@@ -673,13 +673,15 @@ function insightweb_reader_form( string $slug ): string {
 	$out   .= '<p class="description insightweb-readform__help">' . esc_html__( 'The key saved above is sent with each call. A sample shows the real answer; nothing is stored until you Save.', 'insightweb' ) . '</p>';
 	$out   .= '<div class="insightweb-field insightweb-field--wide"><label for="' . esc_attr( $id ) . '-url">' . esc_html__( 'Address', 'insightweb' ) . '</label>'
 		. '<input type="url" id="' . esc_attr( $id ) . '-url" name="reader[url]" value="' . esc_attr( (string) $cur['url'] ) . '" placeholder="https://" spellcheck="false">'
-		. '<p class="description">' . esc_html__( 'Starts with https://. {domain} is this site; {start} and {end} are the last 28 days.', 'insightweb' ) . '</p></div>';
+		. '<p class="description">' . esc_html__( 'Starts with https://. {domain} is this site; {start} and {end} are the last 28 days.', 'insightweb' ) . '</p>'
+		. ( $names ? '' : '<p class="description">' . esc_html__( 'Save or fetch a sample to get a box for each placeholder.', 'insightweb' ) . '</p>' )
+		. '</div>';
 	if ( $names ) {
 		$out .= '<div class="insightweb-field-row">';
 		foreach ( $names as $token ) {
 			$key = insightweb_reader_key( $token );
 			$fid = $id . '-v-' . $key;
-			$out .= '<div class="insightweb-field"><label for="' . esc_attr( $fid ) . '">' . esc_html( insightweb_reader_label( $token ) ) . ' <span class="description">' . esc_html( $token ) . '</span></label><input type="text" id="' . esc_attr( $fid ) . '" name="reader[vars][' . esc_attr( $key ) . ']" value="' . esc_attr( (string) ( $cur['vars'][ $key ] ?? '' ) ) . '" spellcheck="false"></div>';
+			$out .= '<div class="insightweb-field"><label for="' . esc_attr( $fid ) . '">' . esc_html( insightweb_reader_label( $token ) ) . '<span class="description insightweb-readform__token">' . esc_html( $token ) . '</span></label><input type="text" id="' . esc_attr( $fid ) . '" name="reader[vars][' . esc_attr( $key ) . ']" value="' . esc_attr( (string) ( $cur['vars'][ $key ] ?? '' ) ) . '" spellcheck="false"></div>';
 		}
 		$out .= '</div>';
 	}
@@ -701,7 +703,9 @@ function insightweb_reader_form( string $slug ): string {
 		$out .= '<p class="description">' . esc_html( sprintf( /* translators: %d: number of records. */ __( 'The sample has %d records. The first one:', 'insightweb' ), (int) $sample['count'] ) ) . '</p><pre class="insightweb-sample">' . esc_html( (string) $sample['first'] ) . '</pre>';
 	}
 	if ( is_array( $sample ) && ! empty( $sample['message'] ) ) {
-		$out .= '<p class="description insightweb-readform__note">' . esc_html( (string) $sample['message'] ) . '</p>';
+		$out .= ! empty( $sample['error'] )
+			? '<div class="notice notice-error inline insightweb-readform__note"><p>' . esc_html( (string) $sample['message'] ) . '</p></div>'
+			: '<p class="description insightweb-readform__note">' . esc_html( (string) $sample['message'] ) . '</p>';
 	}
 	$out .= '<label class="insightweb-check"><input type="checkbox" name="reader[on]" value="1"' . checked( ! empty( $cur['on'] ), true, false ) . '> ' . esc_html__( 'Read every day', 'insightweb' ) . '</label>';
 	$out .= '<div class="insightweb-readform__actions">' . insightweb_btn( __( 'Fetch sample', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'sample', 'size' => 'sm' ) )
@@ -733,8 +737,8 @@ add_action(
 			$saved_key = (array) apply_filters( 'insightweb_custom_integration_data', array(), 'custom-' . $slug );
 			list( $setup, $errors ) = insightweb_reader_validate( $in, (string) ( $saved_key['value'] ?? '' ) );
 			if ( $errors ) {
-				$msg = implode( ' ', $errors );
-				set_transient( $tkey, array( 'draft' => $setup, 'paths' => array(), 'count' => 0, 'first' => '', 'message' => '' ), 600 ); // keep what was typed on the row
+				// Shown once, in the red box in the form; the form keeps what was typed on the row.
+				set_transient( $tkey, array( 'draft' => $setup, 'paths' => array(), 'count' => 0, 'first' => '', 'message' => implode( ' ', $errors ), 'error' => true ), 600 );
 			} elseif ( 'sample' === $do ) {
 				$json = insightweb_reader_call( $slug, $setup );
 				if ( is_wp_error( $json ) ) {
@@ -761,7 +765,9 @@ add_action(
 				$msg  = trim( implode( ' ', array_merge( array( __( 'Saved.', 'insightweb' ) ), $warn ) ) );
 			}
 		}
-		set_transient( 'insightweb_reader_msg_' . get_current_user_id(), $msg, 60 );
+		if ( '' !== $msg ) {
+			set_transient( 'insightweb_reader_msg_' . get_current_user_id(), $msg, 60 );
+		}
 		wp_safe_redirect( insightweb_si_url( 'settings' ) . '#iw-row-custom-' . $slug );
 		exit;
 	}
