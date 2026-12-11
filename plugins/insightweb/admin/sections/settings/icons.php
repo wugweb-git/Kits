@@ -25,6 +25,7 @@ const INSIGHTWEB_ICON_STATUS       = 'insightweb_icon_status';
 const INSIGHTWEB_BRANDFETCH_ON     = 'insightweb_brandfetch_on';
 const INSIGHTWEB_BRANDFETCH_MAX    = 307200; // bytes: the largest file taken.
 const INSIGHTWEB_BRANDFETCH_HOSTS  = array( 'api.brandfetch.io', 'cdn.brandfetch.io' );
+const INSIGHTWEB_CONTEXTDEV_HOSTS  = array( 'media.context.dev' ); // A15: Context.dev's logo host (from its sample answer; a live check confirms it).
 
 /* ---------- Pure helpers (tested on their own) ---------- */
 
@@ -32,6 +33,12 @@ const INSIGHTWEB_BRANDFETCH_HOSTS  = array( 'api.brandfetch.io', 'cdn.brandfetch
 function insightweb_brandfetch_host_ok( string $url ): bool {
 	$p = wp_parse_url( $url );
 	return is_array( $p ) && 'https' === ( $p['scheme'] ?? '' ) && empty( $p['port'] ) && empty( $p['user'] ) && in_array( strtolower( (string) ( $p['host'] ?? '' ) ), INSIGHTWEB_BRANDFETCH_HOSTS, true );
+}
+
+/** True for an https address on Context.dev's logo host (no port, no user). A15: a logo from any other host is never fetched. */
+function insightweb_contextdev_host_ok( string $url ): bool {
+	$p = wp_parse_url( $url );
+	return is_array( $p ) && 'https' === ( $p['scheme'] ?? '' ) && empty( $p['port'] ) && empty( $p['user'] ) && in_array( strtolower( (string) ( $p['host'] ?? '' ) ), INSIGHTWEB_CONTEXTDEV_HOSTS, true );
 }
 
 /**
@@ -421,7 +428,7 @@ add_filter(
 
 /**
  * The logo files worth taking from a Context.dev brand answer, best first: icons before wide logos, a light or
- * opaque-background one before a dark one, SVG before other files. Only https addresses. Pure.
+ * opaque-background one before a dark one, SVG before other files. Only https addresses on Context.dev's logo host. Pure.
  *
  * @param array $j Decoded answer of POST /v1/brand/retrieve.
  * @return string[] addresses.
@@ -430,7 +437,7 @@ function insightweb_contextdev_pick( array $j ): array {
 	$scored = array();
 	foreach ( (array) ( $j['brand']['logos'] ?? array() ) as $i => $l ) {
 		$url = is_array( $l ) && is_string( $l['url'] ?? null ) ? $l['url'] : '';
-		if ( 0 !== strpos( $url, 'https://' ) ) {
+		if ( ! insightweb_contextdev_host_ok( $url ) ) {
 			continue;
 		}
 		$score    = ( 'icon' === ( $l['type'] ?? '' ) ? 0 : 10 ) + ( 'dark' === ( $l['mode'] ?? '' ) ? 5 : 0 ) + ( preg_match( '/\.svg(\?|$)/i', $url ) ? 0 : 1 );

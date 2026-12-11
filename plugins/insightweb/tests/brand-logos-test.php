@@ -14,12 +14,13 @@
 const ABSPATH                     = '/';
 const INSIGHTWEB_BRANDFETCH_MAX   = 307200;
 const INSIGHTWEB_BRANDFETCH_HOSTS = array( 'api.brandfetch.io', 'cdn.brandfetch.io' );
+const INSIGHTWEB_CONTEXTDEV_HOSTS = array( 'media.context.dev' ); // A15: the logo host Context.dev answers with (unverified live).
 function wp_parse_url( $u ) {
 	return parse_url( $u ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
 }
 
 $src = file_get_contents( __DIR__ . '/../admin/sections/settings/icons.php' );
-foreach ( array( 'insightweb_brandfetch_host_ok', 'insightweb_svg_clean', 'insightweb_brandfetch_pick', 'insightweb_is_png' ) as $fn ) {
+foreach ( array( 'insightweb_brandfetch_host_ok', 'insightweb_svg_clean', 'insightweb_brandfetch_pick', 'insightweb_is_png', 'insightweb_contextdev_host_ok', 'insightweb_contextdev_pick' ) as $fn ) {
 	if ( ! preg_match( '/^function ' . $fn . '\(.*?^\}/ms', $src, $m ) ) {
 		fwrite( STDERR, "FAIL: $fn not found\n" );
 		exit( 1 );
@@ -59,6 +60,23 @@ $ok( 'icon png second', ( $pick[1][0] ?? '' ) === 'https://cdn.brandfetch.io/i.p
 $ok( 'wide logo last', ( $pick[2][0] ?? '' ) === 'https://cdn.brandfetch.io/a.png' );
 $ok( 'no jpeg, no foreign host', 3 === count( $pick ) );
 $ok( 'png magic', insightweb_is_png( "\x89PNG\r\n\x1a\nxxxx" ) && ! insightweb_is_png( 'GIF89a' ) );
+
+// Context.dev (A15): only https addresses on its own logo host are taken; a logo from any other host is never fetched.
+foreach ( array( 'https://media.context.dev/x/logo.png', 'https://media.context.dev/x/logo.svg?v=2' ) as $good ) {
+	$ok( "context.dev host ok $good", insightweb_contextdev_host_ok( $good ) );
+}
+foreach ( array( 'http://media.context.dev/x.png', 'https://media.context.dev.evil.example/x.png', 'https://evil.example/media.context.dev', 'https://media.context.dev:8443/x.png', 'https://u@media.context.dev/x.png', 'https://context.dev/x.png', '' ) as $bad ) {
+	$ok( "context.dev host refused $bad", ! insightweb_contextdev_host_ok( $bad ) );
+}
+$cdj = array( 'brand' => array( 'logos' => array(
+	array( 'url' => 'https://media.context.dev/a.png', 'type' => 'logo', 'mode' => 'light' ),
+	array( 'url' => 'https://media.context.dev/i.svg', 'type' => 'icon', 'mode' => 'dark' ),
+	array( 'url' => 'https://evil.example/i.svg', 'type' => 'icon', 'mode' => 'light' ),
+	array( 'url' => 'https://media.context.dev.evil.example/i.png', 'type' => 'icon', 'mode' => 'light' ),
+	array( 'url' => 'http://media.context.dev/i.png', 'type' => 'icon', 'mode' => 'light' ),
+) ) );
+$cp = insightweb_contextdev_pick( $cdj );
+$ok( 'context.dev pick: icon first, then the wide logo; foreign and http logos dropped', array( 'https://media.context.dev/i.svg', 'https://media.context.dev/a.png' ) === $cp );
 if ( $fail ) {
 	exit( 1 );
 }

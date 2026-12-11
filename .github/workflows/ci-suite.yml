@@ -224,6 +224,7 @@ jobs:
           php plugins/insightweb/tests/psi-timeout-test.php
           php plugins/insightweb/tests/brandfetch-key-test.php
           php plugins/insightweb/tests/cron-hooks-test.php
+          php plugins/insightweb/tests/brand-logos-test.php
           php plugins/insightweb/tests/ai-credit-test.php
           php plugins/insightweb/tests/uninstall-tables-test.php
           php plugins/insightweb/tests/run-log-trace-test.php
