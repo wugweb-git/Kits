@@ -407,7 +407,7 @@ function insightweb_connections_builtin_list(): array {
 			'label'    => __( 'Semrush', 'insightweb' ),
 			'icon'     => 'semrush',
 			'provider' => 'key',
-			'summary'  => __( 'Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+			'summary'  => __( 'One domain summary a month on the button press, once the key passes its test.', 'insightweb' ),
 			'keys'     => array( 'INSIGHTWEB_SEMRUSH_KEY' ),
 		),
 		array(
@@ -1018,6 +1018,9 @@ function insightweb_conn_html(): string {
 		$out .= '</div>';
 		if ( 'ahrefs' === (string) $r['id'] && function_exists( 'insightweb_ahrefs_card_html' ) ) {
 			$out .= insightweb_ahrefs_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		if ( 'semrush' === (string) $r['id'] && function_exists( 'insightweb_semrush_card_html' ) ) {
+			$out .= insightweb_semrush_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
 		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) && ! ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) ( $r['edit']['kind'] ?? '' ) ] ) || 'meta' === (string) ( $r['edit']['kind'] ?? '' ) || 'openai-ads' === (string) ( $r['edit']['kind'] ?? '' ) ) ) { // a kind with a driver reads by itself
 			$out .= insightweb_reader_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

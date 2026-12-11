@@ -138,6 +138,7 @@ foreach ( array(
 	'includes/integrations/clarity.php',
 	'includes/integrations/bing.php',
 	'includes/integrations/ahrefs-read.php',
+	'includes/integrations/semrush-read.php',
 	'includes/core/sources.php',
 	'admin/pages/pages.php',
 	'admin/pages/checklist.php',

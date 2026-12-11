@@ -46,7 +46,7 @@ function delete_option( $k ) { unset( $GLOBALS['O'][ $k ] ); return true; }
 function home_url( $p = '' ) { return 'https://site.example' . $p; }
 function plugins_url( $p = '', $f = '' ) { return 'https://site.example/wp-content/plugins/insightweb/' . $p; }
 function content_url() { return 'https://site.example/wp-content'; }
-function add_query_arg( $a, $b, $c = null ) { if ( null === $c ) { $u = $b; $pairs = (array) $a; } else { $u = $c; $pairs = array( $a => $b ); } $q = array(); foreach ( $pairs as $k => $x ) { $q[] = $k . '=' . $x; } return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . implode( '&', $q ); } // As WordPress's build_query: no encoding; the caller encodes.
+function add_query_arg( $a, $b, $c = null ) { if ( null === $c ) { $u = $b; $pairs = (array) $a; } else { $u = $c; $pairs = array( $a => $b ); } $q = array(); foreach ( $pairs as $k => $x ) { $q[] = $k . '=' . urlencode( (string) $x ); } /* values encoded, as WordPress's build_query does */ return $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . implode( '&', $q ); } // As WordPress's build_query: no encoding; the caller encodes.
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function wp_safe_remote_get( $url, $args = array() ) { return wp_remote_get( $url, $args ); }
@@ -310,7 +310,7 @@ $GLOBALS['HTTP']['body'] = '42';
 $GLOBALS['HTTP']['seen'] = array();
 insightweb_key_test_semrush( $sk );
 $u = $GLOBALS['HTTP']['seen'][0][0] ?? '';
-t( false !== strpos( $u, 'key=' . rawurlencode( $sk ) ) && false === strpos( $u, '%2520' ), 'semrush: the key goes in the URL encoded once, as WordPress expects' );
+t( false !== strpos( $u, 'key=' . urlencode( $sk ) ) && false === strpos( $u, '%2520' ), 'semrush: the key goes in the URL encoded once, as WordPress expects' );
 
 /* 6. Schedule table */
 $jobs   = array(

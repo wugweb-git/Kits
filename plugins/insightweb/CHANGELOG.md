@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Added: a Semrush read for the site, on the button press, on the Semrush row: one monthly domain summary (Semrush's v4 Domain Analytics, 10 API units a request). Off until the Semrush key passes its test (off again when the key changes). Capped at 100 units a month, and every request sent counts, even one that fails. The key test sends the key once, encoded (it was encoded twice).
 - Fixed: the OpenAI ads daily read sends its window as one unix_range item (time_ranges[] array syntax) on full hours in the ad account's timezone. The timezone is read from OpenAI's own 400 answer and kept; zero rows show as no ad activity; OpenAI's own 400 message is shown on the card.
 - Added: an OpenAI ads kind ("OpenAI ads"). Once a day it reads the ad account's spend, clicks, impressions and conversions for the last 28 days, the campaigns, and, with a pixel id typed once, the pixel's recent events. Read only: nothing is sent to OpenAI, and the conversions key is not used. An entry named openai is offered the kind; it changes only when the owner chooses it. Tests: `tests/openai-ads-test.php`.
 - Added: a Meta integration whose token has read_ads_dataset_quality reads, once a day, the event match quality of one pixel (dataset) the owner types (digits only; Meta cannot list pixels with that permission). The card says which reads the token allows and which permission each other read needs. Tests: `tests/meta-adapter-test.php`.

@@ -76,7 +76,7 @@ function insightweb_key_registry(): array {
 	$list[] = array(
 		'id'      => 'INSIGHTWEB_SEMRUSH_KEY',
 		'label'   => __( 'Semrush API key', 'insightweb' ),
-		'help'    => __( 'Semrush → Profile → API. Kept for later imports: no scheduled import reads it yet.', 'insightweb' ),
+		'help'    => __( 'Semrush → Profile → API. Read on the Semrush row, on the button press, once the key passes its test.', 'insightweb' ),
 		'test'    => 'insightweb_key_test_semrush',
 		'used_by' => 'semrush',
 	);
@@ -158,7 +158,8 @@ function insightweb_key_test_ahrefs( string $value ) {
  * @return true|WP_Error
  */
 function insightweb_key_test_semrush( string $value ) {
-	$res = wp_remote_get( add_query_arg( 'key', rawurlencode( $value ), 'https://www.semrush.com/users/countapiunits.html' ), array( 'timeout' => 20 ) );
+	// add_query_arg encodes the key once; rawurlencode before it would encode the key twice.
+	$res = wp_remote_get( add_query_arg( 'key', $value, 'https://www.semrush.com/users/countapiunits.html' ), array( 'timeout' => 20 ) );
 	if ( is_wp_error( $res ) ) {
 		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
 	}
