@@ -5,6 +5,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 ## 1.7.0 (7 Dec 2026)
 
 - Changed: the Brandfetch key test calls Brandfetch's credential check (`/v2/viewer`) instead of a brand lookup, and says why a 403 happened: no credits, an invalid key, or a plan without the call, each with what to change. Tests: `tests/brandfetch-key-test.php`.
+- Changed: the Ahrefs key test says what to change: a 401 means making a new API key under Account settings, API keys; a 403 means the plan has no API access. Tests: `tests/connections-test.php`.
 - Added: each not-indexed group on the Recommendations screen says how many of its section's checked pages are indexed (only pages still published are counted; no interval). Tests: `tests/index-coverage-test.php`.
 - Changed: URL Inspection checks pages in priority order (changed pages, at most half the day, then never checked, not indexed with impressions in the last 28 days, a sample of indexed pages per section, then the oldest), read by ID in batches of 500 with memory that stays flat as the site grows. `wp insightweb fetch inspect --until=<n>` keeps going until n pages are done. Tests: `tests/inspect-order-test.php`, `tests/inspect-queue-batch-test.php`.
 - Added: the not-indexed figures on the Overview and the Pages view say what they cover: how many checked pages are indexed, how many published pages are not checked yet, and how old the checks are (90th percentile). No percentage or interval, because the checked pages are chosen by priority, not sampled. Tests: `tests/index-coverage-test.php`.

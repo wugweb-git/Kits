@@ -138,7 +138,17 @@ function insightweb_key_test_ahrefs( string $value ) {
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
 	/* translators: %d: HTTP status. */
-	return 200 === $code ? true : new WP_Error( 'insightweb_key_test', sprintf( __( 'Ahrefs answered %d. The key is wrong, expired or has no API access.', 'insightweb' ), $code ) );
+	if ( 200 === $code ) {
+		return true;
+	}
+	if ( 401 === $code ) {
+		return new WP_Error( 'insightweb_key_test', __( 'Ahrefs refused the key (401). Make a new API key under Account settings, then API keys (a workspace owner or admin can do this), and save it here.', 'insightweb' ) );
+	}
+	if ( 403 === $code ) {
+		return new WP_Error( 'insightweb_key_test', __( 'Ahrefs refused the call (403). The plan or workspace has no API access: check the plan in Ahrefs, then try again.', 'insightweb' ) );
+	}
+	/* translators: %d: HTTP status. */
+	return new WP_Error( 'insightweb_key_test', sprintf( __( 'Ahrefs answered %d.', 'insightweb' ), $code ) );
 }
 
 /**

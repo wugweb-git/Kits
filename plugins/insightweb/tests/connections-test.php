@@ -201,6 +201,19 @@ t( ! $st['ok'] && false !== stripos( $st['message'], 'not a Google Alerts' ), 'f
 $st = insightweb_key_test( 'INSIGHTWEB_PSI_KEY' );
 t( ! $st['ok'] && false !== stripos( $st['message'], 'Not set' ), 'a key that is not set says so' );
 t( 'a…b' === insightweb_key_scrub( 'asecretb', 'secret' ), 'scrub replaces the secret' );
+/* Ahrefs: a refused key says what the owner must change. */
+$GLOBALS['HTTP']['code'] = 401;
+$GLOBALS['HTTP']['body'] = '{"error":"Unauthorized"}';
+$GLOBALS['HTTP']['error'] = null;
+$st = insightweb_key_test_ahrefs( 'stub-ahrefs' );
+t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'Account settings' ) && false !== strpos( $st->get_error_message(), 'API keys' ), 'ahrefs: a 401 says to make a new key under Account settings, API keys' );
+$GLOBALS['HTTP']['code'] = 403;
+$st = insightweb_key_test_ahrefs( 'stub-ahrefs' );
+t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'plan' ), 'ahrefs: a 403 says the plan or workspace does not include the API' );
+$GLOBALS['HTTP']['code'] = 200;
+$GLOBALS['HTTP']['body'] = '{"subscription":"x"}';
+t( true === insightweb_key_test_ahrefs( 'stub-ahrefs' ), 'ahrefs: a 200 passes' );
+
 /* Semrush: the key is in the query string, so it can come back in an error, an echoed URL or a cut body. A key with a space
    differs between urlencode and rawurlencode, so both forms are checked. */
 $sk = 'Sec ret/K=1';
