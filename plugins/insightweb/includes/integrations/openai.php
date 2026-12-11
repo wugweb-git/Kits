@@ -2,10 +2,13 @@
 /**
  * OpenAI ads, as a ready-made integration kind "openai-ads". Read only: once a day it reads the ad account's insights for
  * the last 28 days (account totals and per campaign) and, when a pixel id is given, the pixel's recent events. Nothing is
- * sent to OpenAI: the conversions write to OpenAI's event host is not built. The "openai-conversion" key is only for that write.
+ * sent to OpenAI: the conversions write to OpenAI's event host is not built. The "openai-conversion" key is only for that.
  *
  * The key is the ad account's Advertiser key (ads host, Bearer). It is never the platform key or the conversions key.
  * Check calls the account insights once and is not counted toward the monthly cap.
+ *
+ * The time range is one unix_range item (start and end in Unix seconds, on full hours in the ad account's timezone). The
+ * timezone is read from OpenAI's own 400 answer, which names it, and kept in the stored state.
  *
  * @package insightweb
  */
@@ -30,58 +33,121 @@ function insightweb_openai_endpoint( string $path, array $query = array() ): str
 }
 
 /**
- * The window as dates: since (days ago) and until (today), in UTC. Pure.
+ * One time_ranges item: a unix_range, start and end in Unix seconds. Pure.
  *
- * @param int $now  Unix time.
- * @param int $days Days.
- * @return array{since: string, until: string}
+ * @param int $start Start, a full hour in the account's timezone.
+ * @param int $end   End (exclusive), a full hour in the account's timezone.
  */
-function insightweb_openai_dates( int $now, int $days ): array {
-	return array(
-		'since' => gmdate( 'Y-m-d', $now - $days * 86400 ),
-		'until' => gmdate( 'Y-m-d', $now ),
-	);
-}
-
-/**
- * The reporting time range as OpenAI's date_range JSON (until is inclusive). Pure.
- *
- * @param int $now  Unix time.
- * @param int $days Days.
- */
-function insightweb_openai_time_ranges( int $now, int $days ): string {
-	$d = insightweb_openai_dates( $now, $days );
+function insightweb_openai_range_item( int $start, int $end ): string {
 	return (string) json_encode(
 		array(
-			'type'     => 'date_range',
-			'since'    => $d['since'],
-			'until'    => $d['until'],
-			'timezone' => 'UTC',
+			'type'  => 'unix_range',
+			'start' => $start,
+			'end'   => $end,
 		)
 	);
 }
 
 /**
- * The plain-words reason for a failed call. The key is taken out of OpenAI's message, which may echo it. Pure.
+ * Whether a Unix time is on a full hour in a timezone (minute and second 0). Pure.
  *
- * @param array  $err    OpenAI's error body (message), or empty.
+ * @param int    $ts Unix time.
+ * @param string $tz Timezone identifier.
+ */
+function insightweb_openai_full_hour( int $ts, string $tz ): bool {
+	$d = ( new DateTimeImmutable( '@' . $ts ) )->setTimezone( new DateTimeZone( insightweb_openai_zone( $tz ) ) );
+	return '00:00' === $d->format( 'i:s' );
+}
+
+/** A valid timezone identifier, or UTC. Pure. */
+function insightweb_openai_zone( string $tz ): string {
+	return in_array( $tz, timezone_identifiers_list(), true ) ? $tz : 'UTC';
+}
+
+/**
+ * The window: the last $days days, from local midnight to local midnight in the account's timezone. Pure.
+ *
+ * @param int    $now  Unix time.
+ * @param int    $days Days.
+ * @param string $tz   Account timezone.
+ * @return array{start: int, end: int}
+ */
+function insightweb_openai_window( int $now, int $days, string $tz ): array {
+	$end = ( new DateTimeImmutable( '@' . $now ) )->setTimezone( new DateTimeZone( insightweb_openai_zone( $tz ) ) )->setTime( 0, 0 );
+	return array(
+		'start' => $end->modify( '-' . $days . ' days' )->getTimestamp(),
+		'end'   => $end->getTimestamp(),
+	);
+}
+
+/**
+ * The timezone OpenAI names in a 400 answer, e.g. "... in the ad account timezone 'Asia/Kolkata' ...". '' if none. Pure.
+ *
+ * @param string $msg The error text.
+ */
+function insightweb_openai_tz_from_error( string $msg ): string {
+	if ( preg_match( "/timezone '([A-Za-z_\\/+\\-0-9]+)'/", $msg, $m ) && in_array( $m[1], timezone_identifiers_list(), true ) ) {
+		return $m[1];
+	}
+	return '';
+}
+
+/**
+ * The query for an insights read: one time_ranges[] item, the level, daily for the account and none for campaigns. Pure.
+ *
+ * @param string $level Ad account or campaign.
+ * @param int    $start Start.
+ * @param int    $end   End.
+ */
+function insightweb_openai_insights_query( string $level, int $start, int $end ): array {
+	return array(
+		'aggregation_level'  => $level,
+		'time_granularity'   => 'ad_account' === $level ? 'daily' : 'none',
+		'limit'              => 100,
+		'time_ranges[]'      => insightweb_openai_range_item( $start, $end ),
+	);
+}
+
+/**
+ * The plain-words reason for a failed call. OpenAI's own message is shown in full (the key taken out of it). Pure.
+ *
+ * @param array  $err    OpenAI's error body (error.message), or empty.
  * @param string $secret The key.
  * @param int    $code   HTTP status, or 0 when there was no reply.
  */
 function insightweb_openai_reason( array $err, string $secret, int $code ): string {
 	$msg = trim( str_replace( $secret, '[key]', strip_tags( (string) ( $err['error']['message'] ?? $err['message'] ?? '' ) ) ) );
-	$tail = '' !== $msg ? ' ' . sprintf( /* translators: %s: OpenAI's message. */ __( 'OpenAI said: %s', 'insightweb' ), substr( $msg, 0, 140 ) ) : '';
+	$said = '' !== $msg ? ' ' . $msg : '';
 	if ( 429 === $code ) {
 		return __( "OpenAI's rate limit was reached. The read tries again on a later day.", 'insightweb' );
 	}
 	if ( 401 === $code ) {
-		return __( 'OpenAI refused the key. Use the ad account\'s Advertiser API key; the conversions key cannot read reporting.', 'insightweb' ) . $tail;
+		return __( 'OpenAI refused the key. Use the ad account\'s Advertiser API key; the conversions key cannot read reporting.', 'insightweb' ) . $said;
 	}
 	if ( 403 === $code ) {
-		return __( 'OpenAI refused the read. It needs the ad account\'s Advertiser API key, not a platform key or the conversions key.', 'insightweb' ) . $tail;
+		return __( 'OpenAI refused the read. It needs the ad account\'s Advertiser API key, not a platform key or the conversions key.', 'insightweb' ) . $said;
 	}
-	/* translators: %d: HTTP status. */
-	return sprintf( __( 'OpenAI answered %d', 'insightweb' ), $code ) . ( '' !== $msg ? ':' . $tail : '.' );
+	return 'OpenAI answered ' . $code . ( '' !== $msg ? ': ' . substr( $msg, 0, 400 ) : '.' );
+}
+
+/**
+ * The line for the account's totals: no ad activity when there are no rows, else the figures. Pure.
+ *
+ * @param array $t Totals from insightweb_openai_totals().
+ */
+function insightweb_openai_activity_line( array $t ): string {
+	if ( empty( $t['days'] ) ) {
+		return __( 'No ad activity in the period.', 'insightweb' );
+	}
+	return sprintf(
+		/* translators: 1: spend, 2: clicks, 3: impressions, 4: conversions, 5: days. */
+		__( 'Last 28 days: spend $%1$s, clicks %2$s, impressions %3$s, conversions %4$s (%5$d days read).', 'insightweb' ),
+		number_format( (float) $t['spend'], 2, '.', ',' ),
+		number_format( (int) $t['clicks'] ),
+		number_format( (int) $t['impressions'] ),
+		number_format( (int) $t['conversions'] ),
+		(int) $t['days']
+	);
 }
 
 /**
@@ -281,7 +347,7 @@ function insightweb_openai_save( string $slug, array $set ): void {
 
 /**
  * One GET to the ads host. A counted call is refused past the monthly cap. Returns the decoded body, or WP_Error with the
- * reason in plain words.
+ * reason in plain words (OpenAI's own message included).
  *
  * @param string $slug    Integration slug (for the count).
  * @param string $key     The Advertiser key for the Authorization header.
@@ -310,7 +376,7 @@ function insightweb_openai_get( string $slug, string $key, string $path, array $
 }
 
 /**
- * Check: the ad account's insights, read the same way the daily read reads them. Not counted toward the cap.
+ * Check: the ad account's insights with no time range, as the Advertiser key's own check. Not counted toward the cap.
  *
  * @param string $value Advertiser key.
  * @param string $slug  Integration slug, to save the result to.
@@ -340,6 +406,31 @@ function insightweb_openai_test( string $value, string $slug = '' ) {
 }
 
 /**
+ * One insights read for a level over the window. If OpenAI's 400 names the account's timezone, that timezone is stored
+ * and the read is made once more with the window in it. Counted per call.
+ *
+ * @param string $slug  Integration slug.
+ * @param string $key   Advertiser key.
+ * @param string $level ad_account or campaign.
+ * @param int    $now   Unix time.
+ * @return array|WP_Error
+ */
+function insightweb_openai_insights( string $slug, string $key, string $level, int $now ) {
+	$tz = insightweb_openai_zone( (string) ( insightweb_openai_state( $slug )['tz'] ?? 'UTC' ) );
+	$w  = insightweb_openai_window( $now, INSIGHTWEB_OPENAI_DAYS, $tz );
+	$r  = insightweb_openai_get( $slug, $key, 'ad_account/insights', insightweb_openai_insights_query( $level, $w['start'], $w['end'] ), true );
+	if ( is_wp_error( $r ) ) {
+		$named = insightweb_openai_tz_from_error( $r->get_error_message() );
+		if ( '' !== $named && $named !== $tz ) {
+			insightweb_openai_save( $slug, array( 'tz' => $named ) );
+			$w = insightweb_openai_window( $now, INSIGHTWEB_OPENAI_DAYS, $named );
+			$r = insightweb_openai_get( $slug, $key, 'ad_account/insights', insightweb_openai_insights_query( $level, $w['start'], $w['end'] ), true );
+		}
+	}
+	return $r;
+}
+
+/**
  * One run: the account's insights for the last 28 days, the campaigns, and the pixel's events when a pixel is saved.
  * Stops at the first failed call and keeps the reason. Saves the totals only when every call succeeds.
  *
@@ -355,7 +446,6 @@ function insightweb_openai_run( string $slug ) {
 		return new WP_Error( 'insightweb_openai', __( 'Off until the key passes its Check.', 'insightweb' ) );
 	}
 	$now  = time();
-	$tr   = insightweb_openai_time_ranges( $now, INSIGHTWEB_OPENAI_DAYS );
 	$need = insightweb_openai_calls_per_day( '' !== $pixel );
 	if ( ! insightweb_openai_within( $st, gmdate( 'Y-m' ), $need, INSIGHTWEB_OPENAI_CAP ) ) {
 		return new WP_Error( 'insightweb_openai', __( 'The monthly read limit is used up. The reads start again next month.', 'insightweb' ) );
@@ -373,12 +463,12 @@ function insightweb_openai_run( string $slug ) {
 		return $report;
 	};
 
-	$acct = insightweb_openai_get( $slug, $key, 'ad_account/insights', array( 'aggregation_level' => 'ad_account', 'time_granularity' => 'daily', 'time_ranges' => $tr, 'limit' => 100 ), true );
+	$acct = insightweb_openai_insights( $slug, $key, 'ad_account', $now );
 	if ( is_wp_error( $acct ) ) {
 		return $fail( __( 'Account read', 'insightweb' ), $acct, $done );
 	}
 	++$done;
-	$camp = insightweb_openai_get( $slug, $key, 'ad_account/insights', array( 'aggregation_level' => 'campaign', 'time_granularity' => 'none', 'time_ranges' => $tr, 'limit' => 100 ), true );
+	$camp = insightweb_openai_insights( $slug, $key, 'campaign', $now );
 	if ( is_wp_error( $camp ) ) {
 		return $fail( __( 'Campaign read', 'insightweb' ), $camp, $done );
 	}
@@ -401,15 +491,18 @@ function insightweb_openai_run( string $slug ) {
 		'calls' => $done,
 		'error' => '',
 	);
-	insightweb_openai_save(
-		$slug,
-		array(
-			'totals'    => $totals,
-			'campaigns' => insightweb_openai_campaign_rows( $camp ),
-			'events'    => $events,
-			'last'      => $report,
-		)
+	$save = array(
+		'totals'    => $totals,
+		'campaigns' => insightweb_openai_campaign_rows( $camp ),
+		'events'    => $events,
+		'last'      => $report,
 	);
+	// The answer names the account's timezone too; keep it, so the next window is in it.
+	$answered = insightweb_openai_zone( (string) ( $acct['timezone'] ?? '' ) );
+	if ( isset( $acct['timezone'] ) && 'UTC' !== $answered ) {
+		$save['tz'] = $answered;
+	}
+	insightweb_openai_save( $slug, $save );
 	return $report;
 }
 
@@ -538,9 +631,13 @@ function insightweb_openai_labels_html( string $slug ): string {
 		$last = $st['last'];
 		/* translators: %s: date and time of the read. */
 		$when = wp_date( 'j M Y, H:i', (int) $last['at'] );
-		$out .= ! empty( $last['ok'] )
-			? $pill( 'success', sprintf( /* translators: %d: days read. */ __( 'Last read: %d days', 'insightweb' ), (int) $last['rows'] ), sprintf( __( 'Read %s', 'insightweb' ), $when ) )
-			: $pill( 'error', __( 'Last read failed', 'insightweb' ), (string) $last['error'] );
+		if ( ! empty( $last['ok'] ) && 0 === (int) $last['rows'] ) {
+			$out .= $pill( 'neutral', __( 'Last read: no ad activity', 'insightweb' ), sprintf( __( 'Read %s', 'insightweb' ), $when ) );
+		} elseif ( ! empty( $last['ok'] ) ) {
+			$out .= $pill( 'success', sprintf( /* translators: %d: days read. */ __( 'Last read: %d days', 'insightweb' ), (int) $last['rows'] ), sprintf( __( 'Read %s', 'insightweb' ), $when ) );
+		} else {
+			$out .= $pill( 'error', __( 'Last read failed', 'insightweb' ), (string) $last['error'] );
+		}
 	}
 	$out .= $pill(
 		'neutral',
@@ -549,17 +646,11 @@ function insightweb_openai_labels_html( string $slug ): string {
 	);
 
 	$lines = '';
+	if ( ! empty( $st['tz'] ) ) {
+		$lines .= '<p class="description">' . esc_html( sprintf( /* translators: %s: timezone. */ __( 'Ad account timezone: %s.', 'insightweb' ), (string) $st['tz'] ) ) . '</p>';
+	}
 	if ( ! empty( $st['totals'] ) && is_array( $st['totals'] ) ) {
-		$t      = $st['totals'];
-		$lines .= '<p class="description">' . esc_html( sprintf(
-			/* translators: 1: spend, 2: clicks, 3: impressions, 4: conversions, 5: days. */
-			__( 'Last 28 days: spend $%1$s, clicks %2$s, impressions %3$s, conversions %4$s (%5$d days read).', 'insightweb' ),
-			number_format( (float) $t['spend'], 2, '.', ',' ),
-			number_format( (int) $t['clicks'] ),
-			number_format( (int) $t['impressions'] ),
-			number_format( (int) $t['conversions'] ),
-			(int) $t['days']
-		) ) . '</p>';
+		$lines .= '<p class="description">' . esc_html( insightweb_openai_activity_line( $st['totals'] ) ) . '</p>';
 	}
 	if ( ! empty( $st['campaigns'] ) ) {
 		$lines .= '<p class="description">' . esc_html( sprintf( /* translators: %d: campaigns read. */ __( 'Campaigns read: %d.', 'insightweb' ), count( $st['campaigns'] ) ) ) . '</p>';
