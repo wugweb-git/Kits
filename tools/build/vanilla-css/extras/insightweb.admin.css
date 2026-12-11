@@ -101,21 +101,21 @@ body.pw-ui .insightweb-barcell .insightweb-progress { width: 5rem; }
 body.pw-ui .wp-list-table tbody td, body.pw-ui .wp-list-table tbody th { padding: var(--insightweb-pad-cell-y) var(--insightweb-space-2); border-top: var(--insightweb-bw) solid var(--insightweb-border-soft); overflow-wrap: break-word; text-align: left; vertical-align: middle; font: var(--insightweb-text-body); }
 /* Keywords-style list screens: one line. The search (an icon until tapped), bulk actions, filters and pagination share the table's top bar,
    and wrap onto a second line only when the screen is too narrow. */
-body.pw-ui .tablenav.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); }
+body.pw-ui .tablenav.top { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); }
 body.pw-ui .tablenav.top .insightweb-toolbar { display: contents; }
 body.pw-ui .tablenav.top .search-box { position: relative; display: inline-flex; align-items: center; gap: var(--insightweb-gap-tight); margin: 0; float: none; }
 body.pw-ui .tablenav.top .search-box input[type="search"] { box-sizing: border-box; width: 2.5rem; padding-inline: 0; cursor: pointer; color: transparent; transition: width .15s ease; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6368' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") center / 1.1rem no-repeat; }
 body.pw-ui .tablenav.top .search-box:focus-within input[type="search"], body.pw-ui .tablenav.top .search-box input[type="search"]:not(:placeholder-shown) { width: 12rem; max-width: 100%; padding-inline: var(--insightweb-space-6) var(--insightweb-space-2); cursor: text; color: var(--insightweb-text); background-position: .6rem center; }
 body.pw-ui .tablenav.top .search-box input[type="submit"] { display: none; } /* Enter searches */
-body.pw-ui .tablenav.top .insightweb-filters { position: relative; flex: 0 0 auto; }
+body.pw-ui .tablenav.top .insightweb-filters { position: static; flex: 0 0 auto; }
 body.pw-ui .insightweb-filters__box > summary { display: inline-flex; align-items: center; gap: var(--insightweb-gap-icon); list-style: none; cursor: pointer; }
 body.pw-ui .insightweb-filters__box > summary::-webkit-details-marker { display: none; }
 body.pw-ui .insightweb-filters__n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 var(--insightweb-space-1); border-radius: var(--insightweb-radius-full); background: var(--insightweb-text); color: var(--insightweb-surface); font: var(--insightweb-text-meta); }
-body.pw-ui .insightweb-filters__panel { position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; display: flex; flex-wrap: nowrap; gap: var(--insightweb-gap-tight); width: max-content; max-width: 90vw; padding: var(--insightweb-gap); background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); box-shadow: var(--insightweb-shadow-overlay); }
+body.pw-ui .insightweb-filters__panel { box-sizing: border-box; position: absolute; z-index: 30; top: calc(100% + .25rem); left: 0; display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); width: max-content; max-width: 100%; padding: var(--insightweb-gap); background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); box-shadow: var(--insightweb-shadow-overlay); }
 body.pw-ui .insightweb-filters__panel select { flex: 0 0 10rem; width: 10rem; max-width: none; min-width: 0; }
 /* One Apply per bar: where the bar has filters, the bulk action's own Apply is hidden (this one submits both). */
 body.pw-ui .tablenav.top:has(.insightweb-filters) .bulkactions input[type="submit"] { display: none; }
-@media (max-width: 782px) { body.pw-ui .insightweb-filters__panel { flex-wrap: wrap; width: 90vw; } body.pw-ui .insightweb-filters__panel select { flex: 1 1 10rem; width: auto; } }
+@media (max-width: 782px) { body.pw-ui .insightweb-filters__panel { width: 100%; } body.pw-ui .insightweb-filters__panel select { flex: 1 1 10rem; width: auto; } }
 body.pw-ui .tablenav.top .bulkactions { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: var(--insightweb-gap-tight); }
 body.pw-ui .tablenav.top .bulkactions select { min-width: 8rem; }
 body.pw-ui .tablenav.top .tablenav-pages { margin-left: auto; }
@@ -236,6 +236,8 @@ body.pw-ui .insightweb-rowmenu__item--remove .insightweb-btn, body.pw-ui .insigh
 
 body.pw-ui .insightweb-actions form.insightweb-actions__group { gap: var(--insightweb-gap-tight); align-items: center; } /* the "Read it as" select and its button stay together */
 body.pw-ui .insightweb-actions form.insightweb-actions__group select { width: auto; max-width: 20rem; } /* a long kind name no longer pushes Cancel onto its own line */
+body.pw-ui .insightweb-actions > label { min-width: 0; max-width: 100%; } /* a long field shrinks inside a narrow screen, not past the edge */
+body.pw-ui .insightweb-actions input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* Recommendations: each item is a disclosure (title, impact and flags in the summary; evidence, decisions and actions inside). */
 body.pw-ui .insightweb-recs { list-style: none; margin: var(--insightweb-gap) 0; padding: 0; display: grid; gap: var(--insightweb-gap-tight); }

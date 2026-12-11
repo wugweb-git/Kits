@@ -240,8 +240,6 @@ body.pw-ui .insightweb-btn-group { display: inline-flex; flex-wrap: wrap; gap: v
 body.pw-ui .insightweb-btn-split { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--insightweb-gap); }
 body.pw-ui p.submit, body.pw-ui .insightweb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight); margin: var(--insightweb-gap-loose) 0 0; padding: 0; }
 body.pw-ui .insightweb-actions form { display: inline-flex; margin: 0; }
-body.pw-ui .insightweb-actions > label { min-width: 0; max-width: 100%; } /* a long field shrinks inside a narrow screen, not past the edge */
-body.pw-ui .insightweb-actions input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 @media (max-width: 600px) { body.pw-ui .insightweb-btn--block-sm { width: 100%; } }
 
 /* Icon buttons: square, icon only, always named (aria-label) with a tooltip. */
@@ -742,6 +740,8 @@ body.pw-ui .insightweb-rowmenu__item--remove .insightweb-btn, body.pw-ui .insigh
 
 body.pw-ui .insightweb-actions form.insightweb-actions__group { gap: var(--insightweb-gap-tight); align-items: center; } /* the "Read it as" select and its button stay together */
 body.pw-ui .insightweb-actions form.insightweb-actions__group select { width: auto; max-width: 20rem; } /* a long kind name no longer pushes Cancel onto its own line */
+body.pw-ui .insightweb-actions > label { min-width: 0; max-width: 100%; } /* a long field shrinks inside a narrow screen, not past the edge */
+body.pw-ui .insightweb-actions input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* Recommendations: each item is a disclosure (title, impact and flags in the summary; evidence, decisions and actions inside). */
 body.pw-ui .insightweb-recs { list-style: none; margin: var(--insightweb-gap) 0; padding: 0; display: grid; gap: var(--insightweb-gap-tight); }

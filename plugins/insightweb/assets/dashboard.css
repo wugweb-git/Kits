@@ -740,6 +740,8 @@
 
 #insightweb_dashboard .insightweb-actions form.insightweb-actions__group { gap: var(--insightweb-gap-tight); align-items: center; } /* the "Read it as" select and its button stay together */
 #insightweb_dashboard .insightweb-actions form.insightweb-actions__group select { width: auto; max-width: 20rem; } /* a long kind name no longer pushes Cancel onto its own line */
+#insightweb_dashboard .insightweb-actions > label { min-width: 0; max-width: 100%; } /* a long field shrinks inside a narrow screen, not past the edge */
+#insightweb_dashboard .insightweb-actions input[type="text"] { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* Recommendations: each item is a disclosure (title, impact and flags in the summary; evidence, decisions and actions inside). */
 #insightweb_dashboard .insightweb-recs { list-style: none; margin: var(--insightweb-gap) 0; padding: 0; display: grid; gap: var(--insightweb-gap-tight); }
