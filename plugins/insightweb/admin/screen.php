@@ -93,6 +93,11 @@ function insightweb_screen_source_notices(): void {
 			/* translators: %s: 404s and/or campaign events. */
 			wp_admin_notice( esc_html( sprintf( __( 'GA4 returned its row maximum for the 28-day %s report, so the rarest rows of that window may be missing.', 'insightweb' ), implode( ', ', array_keys( $cut ) ) ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 		}
+		$line = $ok && ! $err ? insightweb_si_run_words( (string) $src, (array) ( $r['info'] ?? array() ) ) : '';
+		if ( '' !== $line && ! in_array( $r['info']['status'] ?? '', array( 'baseline', 'no rows' ), true ) ) {
+			// What the last run asked for and got back, in words (the Connections card says the same): a zero is never bare.
+			wp_admin_notice( esc_html( $s['label'] . ': ' . $line ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
+		}
 	}
 	if ( function_exists( 'insightweb_si_gdelt_on' ) && ! insightweb_si_gdelt_on() ) {
 		wp_admin_notice( esc_html__( 'News (GDELT) is switched off (Settings): GDELT refuses our requests (HTTP 429), so Rising uses the other sources.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );

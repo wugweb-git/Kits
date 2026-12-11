@@ -265,7 +265,7 @@ function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 	$pass    = insightweb_si_bing_kw_pass( (array) get_option( INSIGHTWEB_SI_BING_KW_PASS, array() ), wp_date( 'Y-m' ) );
 	if ( ! $dry && ! insightweb_si_bing_kw_more_left( $count, $pass['reached'] ) ) {
 		// The month's list is covered: no second pass in the same month (A18).
-		insightweb_si_run_ok( 'bing_kw', array( 'rows' => 0, 'keywords' => $count, 'left' => 0, 'warnings' => array() ) );
+		insightweb_si_run_ok( 'bing_kw', array( 'rows' => 0, 'keywords' => $count, 'left' => 0, 'covered' => true, 'warnings' => array() ) ); // covered: not asked, so not a zero
 		return array( 'rows' => 0 );
 	}
 	$reached = 0;

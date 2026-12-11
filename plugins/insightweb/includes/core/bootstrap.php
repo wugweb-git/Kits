@@ -50,6 +50,7 @@ foreach ( array(
 	'includes/db/dialect.php', // the database the connection is: MySQL statements stay as they are (A28)
 	'includes/db/schema.php',
 	'includes/db/run-log.php',
+	'includes/functions/run-words.php', // the plain run lines, read by the Connections card and the run log (tests/run-words-test.php)
 	'includes/integrations/google-sa.php',
 	'includes/integrations/site-kit.php',
 	'includes/db/keyword-sync.php',

@@ -558,6 +558,31 @@ function insightweb_conn_last_ok( array $entry ): int {
 }
 
 /**
+ * What the entry's last good runs asked for and got back, in plain words (the shared run lines), joined. A run with an
+ * error has no line here: the error says it.
+ *
+ * @param array $entry A normalised entry.
+ */
+function insightweb_conn_run_lines( array $entry ): string {
+	if ( ! function_exists( 'insightweb_si_runs' ) || ! function_exists( 'insightweb_si_run_words' ) ) {
+		return '';
+	}
+	$runs = insightweb_si_runs();
+	$out  = array();
+	foreach ( insightweb_conn_run_keys( $entry ) as $src ) {
+		$r = $runs[ $src ] ?? array();
+		if ( empty( $r['ok'] ) || ! empty( $r['error'] ) ) {
+			continue;
+		}
+		$line = insightweb_si_run_words( (string) $src, is_array( $r['info'] ?? null ) ? $r['info'] : array() );
+		if ( '' !== $line ) {
+			$out[] = $line;
+		}
+	}
+	return implode( ' ', $out );
+}
+
+/**
  * The newest problem among an entry's run-log keys, in plain words, or ''. A key whose last run went well has none, so
  * one good run does not hide another run that failed after it (a Bing crawl failing while the links read works).
  *
@@ -802,6 +827,7 @@ function insightweb_conn_row( array $entry ): array {
 		'status'   => $state['label'],
 		'tone'     => $state['tone'],
 		'note'     => $state['note'],
+		'runs'     => insightweb_conn_run_lines( $entry ), // what the last runs asked for and got back, in words
 		'last'     => $last ? wp_date( 'j M Y, H:i', $last ) : '',
 		'button'   => $button,
 		'canCheck' => in_array( $state['state'], array( 'connected', 'error' ), true ), // only a connected service can be checked (owner, 1 Dec 2026)
@@ -957,7 +983,7 @@ function insightweb_conn_html(): string {
 	foreach ( insightweb_conn_rows() as $r ) {
 		$detail = ! empty( $r['custom'] ) ? (string) $r['note'] : ( 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'] );
 		$why    = function_exists( 'insightweb_icon_problem' ) ? insightweb_icon_problem( (string) $r['id'] ) : '';
-		$desc   = trim( $r['provider'] . ' · ' . $r['summary'] . ( '' !== $detail ? ' · ' . $detail : '' ) . ( '' !== $why ? ' · ' . sprintf( /* translators: %s: reason the icon could not be fetched. */ __( 'Icon: %s', 'insightweb' ), $why ) : '' ), ' ·' );
+		$desc   = trim( $r['provider'] . ' · ' . $r['summary'] . ( '' !== $detail ? ' · ' . $detail : '' ) . ( '' !== (string) ( $r['runs'] ?? '' ) ? ' · ' . $r['runs'] : '' ) . ( '' !== $why ? ' · ' . sprintf( /* translators: %s: reason the icon could not be fetched. */ __( 'Icon: %s', 'insightweb' ), $why ) : '' ), ' ·' );
 		$icon   = 'connected' === $r['state'] ? 'success' : ( 'error' === $r['tone'] ? 'error' : ( 'warn' === $r['tone'] ? 'warning' : 'power' ) );
 		$mark   = '' !== $saved && insightweb_service_canon( (string) $r['id'] ) === $saved;
 		$out   .= '<li class="insightweb-row' . ( $mark ? ' insightweb-row--saved' : '' ) . '" id="iw-row-' . esc_attr( $r['id'] ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
