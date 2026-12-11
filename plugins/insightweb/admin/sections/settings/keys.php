@@ -417,6 +417,12 @@ function insightweb_key_test( string $id ): array {
 			'message' => insightweb_key_scrub( wp_strip_all_tags( $r->get_error_message() ), $value ),
 		);
 	}
+	if ( is_string( $r ) && '' !== $r ) { // A test that accepts the key and says why (OpenAI's restricted key).
+		return array(
+			'ok'      => true,
+			'message' => insightweb_key_scrub( wp_strip_all_tags( $r ), $value ),
+		);
+	}
 	return array(
 		'ok'      => true,
 		'message' => __( 'OK', 'insightweb' ),

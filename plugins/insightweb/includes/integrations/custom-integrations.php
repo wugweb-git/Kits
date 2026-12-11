@@ -212,7 +212,21 @@ function insightweb_custom_test( array $def, string $value ) {
 		return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( $res->get_error_message(), $value ) );
 	}
 	$code = (int) wp_remote_retrieve_response_code( $res );
-	return $code >= 200 && $code < 300 ? true : new WP_Error( 'insightweb_key_test', insightweb_service_message( $code, (string) wp_remote_retrieve_body( $res ), $value ) );
+	if ( $code >= 200 && $code < 300 ) {
+		return true;
+	}
+	$body = (string) wp_remote_retrieve_body( $res );
+	// OpenAI: a 403 whose error names a missing scope or permission means the key authenticated (a restricted key). Only
+	// OpenAI's own hosts, and only when the body says so: a bare 403 is still a failure.
+	if ( 403 === $code && preg_match( '/(^|\.)openai\.com$/i', (string) parse_url( $url, PHP_URL_HOST ) ) ) {
+		$json = json_decode( $body, true );
+		$e    = is_array( $json ) && is_array( $json['error'] ?? null ) ? $json['error'] : array();
+		$text = strtolower( (string) ( $e['message'] ?? '' ) . ' ' . (string) ( $e['code'] ?? '' ) );
+		if ( false !== strpos( $text, 'scope' ) || false !== strpos( $text, 'permission' ) ) {
+			return __( 'Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes.', 'insightweb' );
+		}
+	}
+	return new WP_Error( 'insightweb_key_test', insightweb_service_message( $code, $body, $value ) );
 }
 
 /**

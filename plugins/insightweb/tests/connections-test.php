@@ -232,6 +232,35 @@ $GLOBALS['HTTP']['body'] = '{"error":{"code":403,"message":"PageSpeed Insights A
 $st = insightweb_key_test_psi( 'stub-psi-key' );
 t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'Enable' ), 'psi: a disabled API says to enable it under APIs and services' );
 t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'stub-psi-key' ), 'psi: the key is not echoed' );
+/* OpenAI: a 403 that names a missing scope or permission means the key authenticated (a restricted key); a 401 is a bad key.
+   The check reads the body's error text, not only the status. */
+$oa = array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.openai.com/v1/models' );
+$GLOBALS['HTTP']['code'] = 403;
+$GLOBALS['HTTP']['body'] = '{"error":{"message":"You have insufficient permissions for this operation. Missing scopes: api.model.read.","type":"invalid_request_error","param":null,"code":null}}';
+$r = insightweb_custom_test( $oa, 'stub-openai-key' );
+t( is_string( $r ) && false !== strpos( $r, 'Key accepted' ) && false !== strpos( $r, 'restricted key without model-list permission' ), 'openai: a 403 that names a missing scope is an accepted restricted key' );
+$GLOBALS['HTTP']['body'] = '{"error":{"message":"You do not have permission to call this endpoint.","type":"invalid_request_error","code":"permission_denied"}}';
+$r = insightweb_custom_test( $oa, 'stub-openai-key' );
+t( is_string( $r ) && false !== strpos( $r, 'Key accepted' ), 'openai: a 403 that names a missing permission is an accepted restricted key' );
+$GLOBALS['HTTP']['body'] = '{"error":{"message":"Forbidden","type":"invalid_request_error","code":"forbidden"}}';
+$r = insightweb_custom_test( $oa, 'stub-openai-key' );
+t( is_wp_error( $r ), 'openai: a 403 with no scope or permission in its body is still a failure' );
+$GLOBALS['HTTP']['code'] = 401;
+$GLOBALS['HTTP']['body'] = '{"error":{"message":"Incorrect API key provided: stub-openai-key.","type":"invalid_request_error","code":"invalid_api_key"}}';
+$r = insightweb_custom_test( $oa, 'stub-openai-key' );
+t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'stub-openai-key' ), 'openai: a 401 is a bad key and the key is not echoed' );
+$GLOBALS['HTTP']['code'] = 403;
+$GLOBALS['HTTP']['body'] = '{"error":{"message":"Missing scopes: api.model.read.","code":null}}';
+$r = insightweb_custom_test( array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.example.com/v1/models' ), 'stub-openai-key' );
+t( is_wp_error( $r ), 'openai: the scope rule applies to OpenAI only, not to another host' );
+$GLOBALS['HTTP']['code'] = 200;
+$GLOBALS['HTTP']['body'] = '{"data":[]}';
+$r = insightweb_custom_test( $oa, 'stub-openai-key' );
+t( true === $r, 'openai: a 200 passes as before' );
+add_filter( 'insightweb_keys', function ( $l ) { $l[] = array( 'id' => 'INSIGHTWEB_OPENAI_STUB', 'label' => 'OpenAI stub', 'test' => static fn( string $v ) => 'Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes.' ); return $l; } );
+$GLOBALS['O']['insightweb_keys']['INSIGHTWEB_OPENAI_STUB'] = 'stub-openai-key';
+$st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
+t( true === $st['ok'] && false !== strpos( $st['message'], 'Key accepted' ), 'openai: a test that returns a message shows it, with the key accepted' );
 
 /* Semrush: the key is in the query string, so it can come back in an error, an echoed URL or a cut body. A key with a space
    differs between urlencode and rawurlencode, so both forms are checked. */

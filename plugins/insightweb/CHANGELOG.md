@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Changed: an OpenAI key that answers 403 with a missing scope or permission in its error is accepted as a restricted key ("Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes"); a 401 or a 403 without that text still fails. Key tests may now return an accepted message. Tests: `tests/connections-test.php`.
 - Changed: the Brandfetch key test calls Brandfetch's credential check (`/v2/viewer`) instead of a brand lookup, and says why a 403 happened: no credits, an invalid key, or a plan without the call, each with what to change. Tests: `tests/brandfetch-key-test.php`.
 - Changed: the Ahrefs key test says what to change: a 401 means making a new API key under Account settings, API keys; a 403 means the plan has no API access. Tests: `tests/connections-test.php`.
 - Fixed: the Bing key test keeps Bing's plain-text reply (it was dropped), and a NotAuthorized refusal says to use the key from the Bing Webmaster account that verified the site. Tests: `tests/connections-test.php`.
