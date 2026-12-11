@@ -213,6 +213,15 @@ t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'plan' ), '
 $GLOBALS['HTTP']['code'] = 200;
 $GLOBALS['HTTP']['body'] = '{"subscription":"x"}';
 t( true === insightweb_key_test_ahrefs( 'stub-ahrefs' ), 'ahrefs: a 200 passes' );
+/* Bing: a plain-text refusal keeps its reason, and NotAuthorized says what the owner must change. */
+$GLOBALS['HTTP']['code'] = 400;
+$GLOBALS['HTTP']['body'] = 'ERROR!!! NotAuthorized';
+$st = insightweb_key_test_bing( 'stub-bing-key' );
+t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'NotAuthorized' ) && false !== strpos( $st->get_error_message(), 'verified' ), 'bing: a plain-text NotAuthorized keeps its reason and says the site must be verified in the account that made the key' );
+t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'stub-bing-key' ), 'bing: the key is not echoed' );
+$GLOBALS['HTTP']['code'] = 200;
+$GLOBALS['HTTP']['body'] = '{"d":[]}';
+t( true === insightweb_key_test_bing( 'stub-bing-key' ), 'bing: a 200 with d passes' );
 
 /* Semrush: the key is in the query string, so it can come back in an error, an echoed URL or a cut body. A key with a space
    differs between urlencode and rawurlencode, so both forms are checked. */

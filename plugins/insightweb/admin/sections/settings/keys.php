@@ -299,9 +299,15 @@ function insightweb_key_test_bing( string $value ) {
 	if ( 200 === $code && is_array( $body ) && array_key_exists( 'd', $body ) ) {
 		return true;
 	}
-	$msg = is_array( $body ) && ! empty( $body['Message'] ) ? ' ' . mb_substr( (string) $body['Message'], 0, 200 ) : '';
+	// Bing's refusal is JSON with a Message, or plain text (ERROR!!! NotAuthorized): keep whichever it gave.
+	$raw = (string) wp_remote_retrieve_body( $res );
+	$msg = is_array( $body ) && ! empty( $body['Message'] ) ? (string) $body['Message'] : ( is_array( $body ) ? '' : wp_strip_all_tags( $raw ) );
+	$msg = insightweb_key_scrub( mb_substr( $msg, 0, 200 ), $value );
+	if ( false !== stripos( $msg, 'NotAuthorized' ) ) {
+		return new WP_Error( 'insightweb_key_test', __( 'Bing refused the key (NotAuthorized). Use the key made by the Bing Webmaster account that verified this site, and check the site is added and verified there.', 'insightweb' ) );
+	}
 	/* translators: 1: HTTP status, 2: Bing's message. */
-	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( trim( sprintf( __( 'Bing answered %1$d.%2$s', 'insightweb' ), $code, $msg ) ), $value ) );
+	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( trim( sprintf( __( 'Bing answered %1$d. %2$s', 'insightweb' ), $code, $msg ) ), $value ) );
 }
 
 /**
