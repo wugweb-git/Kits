@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/rec-check.php'; // the check's scorer and windows (pure)
 require_once __DIR__ . '/../db/rec-store.php';
 
+const INSIGHTWEB_REC_SCAN        = 1000; // Recommendations and keywords read before the done ones are removed, so a long log does not hide the open ones (audit). Used by recommendations.php, which bootstrap loads first.
 const INSIGHTWEB_REC_LOG         = 'insightweb_rec_log'; // The earlier option: copied once by the migration, read only as the fallback before it.
 const INSIGHTWEB_REC_CHECK_WINDOW_DAYS = 14; // length of each window the check compares, before and after (B2, owner-approved 11 Dec 2026)
 const INSIGHTWEB_REC_CHECK_LAG_DAYS    = 3; // Search Console's data lag: the after-window starts this long after done, and the check waits this long after it
@@ -846,7 +847,7 @@ function insightweb_rec_set( string $id, string $state, string $reason = '' ): b
 	}
 	if ( ! insightweb_rec_issue( $id ) ) {
 		$rec = null;
-		foreach ( insightweb_recommendations( 200 ) as $r ) {
+		foreach ( insightweb_recommendations( INSIGHTWEB_REC_SCAN ) as $r ) {
 			if ( $r['id'] === $id ) {
 				$rec = $r;
 				break;
@@ -1090,7 +1091,7 @@ function insightweb_rec_record(): array {
 /** The open recommendations: the current list without the ones in the log (done, checked, rejected and deferred). */
 function insightweb_rec_open( int $limit = 50 ): array {
 	$log = insightweb_rec_log();
-	return array_slice( array_values( array_filter( insightweb_recommendations( 200 ), fn( $r ) => ! isset( $log[ $r['id'] ] ) ) ), 0, max( 1, $limit ) );
+	return array_slice( array_values( array_filter( insightweb_recommendations( INSIGHTWEB_REC_SCAN ), fn( $r ) => ! isset( $log[ $r['id'] ] ) ) ), 0, max( 1, $limit ) );
 }
 
 add_action(

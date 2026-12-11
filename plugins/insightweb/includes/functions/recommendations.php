@@ -1444,7 +1444,7 @@ function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 		return $none;
 	}
 	list( $from, $to ) = function_exists( 'insightweb_si_quick_range' ) ? insightweb_si_quick_range() : array( 8, 20 );
-	$sql               = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC' . ( $per_rule > 0 ? '' : ' LIMIT 200' );
+	$sql               = 'SELECT label, impr28, clicks28, pos28, roles, dismissed FROM %i WHERE impr28 > 0 AND pos28 >= %d AND pos28 <= %d ORDER BY impr28 DESC' . ( $per_rule > 0 ? '' : ' LIMIT ' . INSIGHTWEB_REC_SCAN );
 	$rows              = (array) $wpdb->get_results( $wpdb->prepare( $sql, insightweb_si_table( 'keywords' ), $from, $to ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- $sql is built from fixed strings only.
 	$kw   = array();
 	foreach ( $rows as $r ) {
