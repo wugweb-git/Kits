@@ -303,3 +303,16 @@ Backups first, in `~/aw-backups`: `20261211-080816-testwugweb-insightweb.tgz` (1
 | test.wugweb.com | 1.7.0, 185 files | 1.7.0, active, 197 files | new code loaded (`insightweb_si_link_put_many` exists); home 200, login 200; `error_log` unchanged (21,485 bytes); scheduled hooks present, including `insightweb_reader_run` and `insightweb_fetch_favicons`; keywords read with no database error (502 keywords; 1 demand term reaches the SourceWeb filter, 0 before the `lang` fix) |
 
 Key tests run read-only after the copy (pass or fail and the message only): Context.dev OK; Bing Webmaster refused (NotAuthorized); PageSpeed key reported not valid; Ahrefs 401; Brandfetch 403 on `/v2/viewer`. Not yet checked in a browser: the admin screens.
+
+### 11 Dec 2026: InsightWeb 1.7.0 (main `484dac7e`) on test.wugweb.com and wugweb.com, over SSH
+
+Owner's go in chat ("now we have production wugweb.com along with test.wugweb.com so you SSH to both"; "set up all adaptro then we enter key"). CI green on `484dac7e` (all jobs). One build (`insightweb.zip`, 201 files, every PHP file lints clean) copied to both sites with `rsync -a --delete`; a checksum dry run afterwards showed 0 differences on each.
+
+Backups first, in `~/aw-backups`: `20261211-105237-testwugweb-insightweb.tgz` (197 files, count matches); `20261211-105317-wugweb-insightweb.tgz` (185 files, count matches) and `20261211-105317-wugweb-insightweb-db.sql.gz` (the 13 InsightWeb tables, by `mysqldump`). The test site's tables were dumped earlier the same day (`20261211-080816`).
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `6952a745`), 197 files | 1.7.0, active, 201 files | integration kinds now include meta, pinterest and openai-ads; the saved meta, pinterest and openai entries are still kind "generic" (not converted); home 200, login 200; `error_log` unchanged (21,485 bytes) |
+| wugweb.com | 1.7.0 (7 Dec build), 185 files | 1.7.0, active, 201 files | 11 integration kinds; 512 keywords; no database error; home 200, login 200; no `error_log` file in the site root |
+
+In this build: the Meta, Pinterest, OpenAI ads and Ahrefs read adapters, the rank services' run lines, batched link writes, the Bing keyword `lang` fix, the Trends "no results" fix. Not in it: the per-source run lines and the Bing "site not in this account" message (`e1ea537c`, merged after the build). Not yet checked in a browser: the admin screens.
