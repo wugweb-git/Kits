@@ -795,5 +795,8 @@ function insightweb_custom_row_status( string $slug ): array {
 	if ( 'meta' === (string) ( insightweb_custom_all()[ $slug ]['kind'] ?? '' ) && function_exists( 'insightweb_meta_row_status' ) ) { // Meta reads by its own job: its own status, not the reader's.
 		return insightweb_meta_row_status( insightweb_meta_state( $slug ), $check, $cwhen );
 	}
+	if ( 'pinterest' === (string) ( insightweb_custom_all()[ $slug ]['kind'] ?? '' ) && function_exists( 'insightweb_pinterest_row_status' ) ) { // Pinterest reads by its own job: its own status.
+		return insightweb_pinterest_row_status( insightweb_pinterest_state( $slug ), $check, $cwhen );
+	}
 	return insightweb_custom_status( insightweb_reader_status( $saved, $when ), $check, $cwhen );
 }
