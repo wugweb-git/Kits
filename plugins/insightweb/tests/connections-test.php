@@ -238,7 +238,7 @@ $oa = array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.openai.co
 $GLOBALS['HTTP']['code'] = 403;
 $GLOBALS['HTTP']['body'] = '{"error":{"message":"You have insufficient permissions for this operation. Missing scopes: api.model.read.","type":"invalid_request_error","param":null,"code":null}}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
-t( is_string( $r ) && false !== strpos( $r, 'Key accepted' ) && false !== strpos( $r, 'restricted key without model-list permission' ), 'openai: a 403 that names a missing scope is an accepted restricted key' );
+t( is_string( $r ) && false !== strpos( $r, 'Key accepted for the model list. Text generation is not checked by this test.' ) && false === strpos( $r, 'fine for reads' ), 'openai: a 403 that names a missing scope is accepted for the model list, and says text generation is not checked' );
 $GLOBALS['HTTP']['body'] = '{"error":{"message":"You do not have permission to call this endpoint.","type":"invalid_request_error","code":"permission_denied"}}';
 $r = insightweb_custom_test( $oa, 'stub-openai-key' );
 t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'Key accepted' ) && false !== strpos( $r->get_error_message(), 'refused' ) && false !== strpos( $r->get_error_message(), 'project' ) && false !== strpos( $r->get_error_message(), 'permissions' ), 'openai: a 403 with permission_denied and no missing scope is a refused key that says to check the project and permissions' );

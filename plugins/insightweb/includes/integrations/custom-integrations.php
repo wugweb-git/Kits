@@ -223,7 +223,7 @@ function insightweb_custom_test( array $def, string $value ) {
 		$e    = is_array( $json ) && is_array( $json['error'] ?? null ) ? $json['error'] : array();
 		$text = strtolower( (string) ( $e['message'] ?? '' ) . ' ' . (string) ( $e['code'] ?? '' ) );
 		if ( false !== strpos( $text, 'scope' ) ) {
-			return __( 'Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes.', 'insightweb' );
+			return __( 'Key accepted for the model list. Text generation is not checked by this test.', 'insightweb' );
 		}
 		// A plain refusal names no missing scope: OpenAI gives the same 403 for a key without access, so it is not accepted.
 		return new WP_Error( 'insightweb_key_test', __( 'OpenAI refused the key (HTTP 403). Check the key\'s project and its permissions in the OpenAI dashboard, then save the key again.', 'insightweb' ) );
