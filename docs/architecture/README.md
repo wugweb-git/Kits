@@ -4,7 +4,7 @@ Repository: `wugweb-git/Kits`, default branch `kits-suite` (`main` is kept equal
 
 ## One repository, independent products
 
-The repository is the development and governance boundary. It is not a runtime boundary: each plugin and the theme has its own bootstrap, namespace, version, changelog, build, tests and release, and installs and runs alone. No plugin requires a sibling plugin. Since 29 Nov 2026 each plugin draws its own screens with WordPress and one shared admin stylesheet, and none of them calls into Kits Core; Kits Core is an optional add-on for its own extras (brand customizer, forms, share bar, registry updater, blocks). SourceWeb's equivalent clean-up was not yet committed on 29 Nov.
+The repository is the development and governance boundary. It is not a runtime boundary: each plugin and the theme has its own bootstrap, namespace, version, changelog, build, tests and release, and installs and runs alone. No plugin requires a sibling plugin. Since 29 Nov 2026 each plugin draws its own screens with WordPress and one shared admin stylesheet, and none of them calls into Kits Core; Kits Core is an optional add-on for its own extras (brand customizer, share bar, registry updater, blocks). Forms, ALTCHA, Google Tag Manager and Microsoft Clarity are not part of Kits Core (owner, 11 Dec 2026). SourceWeb's equivalent clean-up is on kits-suite too.
 
 ```
 plugins/            kits-core, directoryweb, rankweb, sourceweb, insightweb, mailweb, planweb
