@@ -94,6 +94,7 @@ function insightweb_si_alerts_run_unguarded( bool $dry = false ): array {
 	$rep  = array(
 		'rows'     => 0,
 		'added'    => 0,
+		'failed'   => 0, // Links read that could not be saved (audit A20).
 		'warnings' => array(),
 	);
 	$home = wp_parse_url( home_url(), PHP_URL_HOST );
@@ -126,14 +127,24 @@ function insightweb_si_alerts_run_unguarded( bool $dry = false ): array {
 				)
 			);
 			$rep['added'] += 1 === $n ? 1 : 0;
+			$rep['failed'] += -1 === $n ? 1 : 0;
 		}
 	}
 	if ( $dry ) {
 		return $rep;
 	}
-	if ( ! $rep['rows'] && count( $rep['warnings'] ) === count( $feeds ) ) {
+	// A run is logged by what was saved: links read and none saved is a failure, not a good run (audit A20).
+	$unsaved = $rep['rows'] > 0 && $rep['failed'] === $rep['rows'];
+	if ( $unsaved ) {
+		/* translators: 1: links that could not be saved, 2: links read. */
+		insightweb_si_run_fail( 'alerts', sprintf( __( '%1$d of %2$d links read could not be saved.', 'insightweb' ), $rep['failed'], $rep['rows'] ) );
+	} elseif ( ! $rep['rows'] && count( $rep['warnings'] ) === count( $feeds ) ) {
 		insightweb_si_run_fail( 'alerts', (string) $rep['warnings'][0] );
 	} else {
+		if ( $rep['failed'] ) {
+			/* translators: 1: links that could not be saved, 2: links read. */
+			$rep['warnings'][] = sprintf( __( '%1$d of %2$d links read could not be saved.', 'insightweb' ), $rep['failed'], $rep['rows'] );
+		}
 		insightweb_si_run_ok( 'alerts', $rep );
 	}
 	return $rep;

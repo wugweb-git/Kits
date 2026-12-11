@@ -85,6 +85,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: a PageSpeed call that the host's time limit cuts off is tried twice, then skipped and listed, instead of being retried every five minutes and holding up the queue (`tests/psi-timeout-test.php`).
 - Fixed: a reader or driver run creates a keyword only for a row whose position is usable, so rows that are skipped no longer add keywords (`tests/custom-integrations-ui-test.php`).
 - Fixed: the weekly crawler check paces its requests to this server (one second apart), and asks again once after three seconds when the server gives no answer, so a busy host is not reported as a block (`tests/crawl-check-pacing-test.php`).
+- Fixed: a Google Alerts run that reads links but saves none is logged as a failed run, and a partly saved run says how many were not saved (`tests/alerts-run-result-test.php`).
 
 ## 1.6.0 (30 Nov 2026)
 
