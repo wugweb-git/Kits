@@ -38,11 +38,42 @@ function wp_next_scheduled() { return true; }
 function insightweb_si_ready() { return true; }
 function insightweb_si_table( $t ) { return 'wp_insightweb_' . $t; }
 function insightweb_conn_blocked( $id ) { return ! empty( $GLOBALS['BLOCKED'] ); }
-class FakeDb {
-	public function prepare( $q ) { return $q; }
+function wp_cache_delete( $k, $g = '' ) { return true; }
+/** Test stand-in for $wpdb over $GLOBALS['O']: the three statement shapes the run-log lock uses (A24). */
+class LockDb {
+	public $options = 'wp_options';
+	public function prepare( $q, ...$a ) {
+		if ( 1 === count( $a ) && is_array( $a[0] ) ) {
+			$a = $a[0];
+		}
+		$i = 0;
+		return preg_replace_callback( '/%[sdi]/', function ( $m ) use ( &$i, $a ) {
+			$v = $a[ $i++ ];
+			if ( '%d' === $m[0] ) { return (string) (int) $v; }
+			if ( '%i' === $m[0] ) { return (string) $v; }
+			return "'" . $v . "'";
+		}, $q );
+	}
+	public function get_var( $q ) {
+		return preg_match( "/option_name = '([^']*)'/", $q, $m ) ? ( $GLOBALS['O'][ $m[1] ] ?? '' ) : '';
+	}
 	public function get_results( $q ) { return array(); }
+	public function query( $q ) {
+		preg_match_all( "/'([^']*)'/", $q, $v );
+		if ( 0 === strpos( $q, 'UPDATE' ) ) {
+			list( $new, $key, $old ) = $v[1];
+			if ( ( $GLOBALS['O'][ $key ] ?? null ) === $old ) { $GLOBALS['O'][ $key ] = $new; return 1; }
+			return 0;
+		}
+		if ( 0 === strpos( $q, 'DELETE' ) ) {
+			list( $key, $val ) = $v[1];
+			if ( ( $GLOBALS['O'][ $key ] ?? null ) === $val ) { unset( $GLOBALS['O'][ $key ] ); return 1; }
+			return 0;
+		}
+		return 0;
+	}
 }
-$GLOBALS['wpdb'] = new FakeDb();
+$GLOBALS['wpdb'] = new LockDb();
 
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }

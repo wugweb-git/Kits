@@ -1,12 +1,16 @@
 <?php
 /**
- * The run log is written under a lock, and a daily run with a failed step logs as failed, naming the step (audit A24).
+ * The run log is written under a lock (audit A24, fixes after iw-research review):
  *
- * 1. The lock is taken once, is held while fresh, a stale lock is taken over, and it is released.
- * 2. A run-log write that finds the lock held waits a bounded time, then still writes (a lost record is worse than an overlap).
- * 3. The daily run's failed steps: none gives nothing to log as failed; each failed step is named with its message.
+ * 1. A takeover of a stale lock is exclusive: it changes the stored lock only when the stored value is still the stale one
+ *    this writer read, so two writers cannot both hold it.
+ * 2. Each holder has its own token and releases only its own lock.
+ * 3. A web request never sleeps on the lock: it tries once and writes either way. Cron and WP-CLI wait at most 1 second in total.
+ * 4. A lock older than 15 seconds is stale.
+ * 5. A daily run with a failed step logs as failed, naming the step.
  *
- * Plain PHP with stand-ins for WordPress. Usage: php plugins/insightweb/tests/daily-run-lock-test.php
+ * Plain PHP with stand-ins for WordPress; SQLite through PDO stands in for wp_options and the database.
+ * Usage: php plugins/insightweb/tests/daily-run-lock-test.php
  *
  * @package insightweb
  */
@@ -14,11 +18,57 @@
 // phpcs:disable -- a command-line test with stand-ins for WordPress.
 define( 'ABSPATH', '/' );
 function __( $s ) { return $s; }
-function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['opts'] ) ? $GLOBALS['opts'][ $k ] : $d; }
-function update_option( $k, $v, $a = null ) { $GLOBALS['opts'][ $k ] = $v; return true; }
-function add_option( $k, $v, $d = '', $a = null ) { if ( array_key_exists( $k, $GLOBALS['opts'] ) ) { return false; } $GLOBALS['opts'][ $k ] = $v; return true; }
-function delete_option( $k ) { unset( $GLOBALS['opts'][ $k ] ); return true; }
-$GLOBALS['opts'] = array();
+function wp_cache_delete( $k, $g = '' ) { return true; }
+$GLOBALS['pdo'] = new PDO( 'sqlite::memory:' );
+$GLOBALS['pdo']->exec( 'CREATE TABLE wp_options (option_id INTEGER PRIMARY KEY AUTOINCREMENT, option_name TEXT UNIQUE, option_value TEXT, autoload TEXT)' );
+function get_option( $k, $d = false ) { $s = $GLOBALS['pdo']->prepare( 'SELECT option_value FROM wp_options WHERE option_name = ?' ); $s->execute( array( $k ) ); $v = $s->fetchColumn(); return false === $v ? $d : $v; }
+function add_option( $k, $v, $d = '', $a = 'yes' ) { $s = $GLOBALS['pdo']->prepare( 'INSERT OR IGNORE INTO wp_options (option_name, option_value, autoload) VALUES (?, ?, ?)' ); $s->execute( array( $k, (string) $v, $a ) ); return 1 === $s->rowCount(); }
+function update_option( $k, $v, $a = null ) { $s = $GLOBALS['pdo']->prepare( 'INSERT OR REPLACE INTO wp_options (option_name, option_value, autoload) VALUES (?, ?, ?)' ); $s->execute( array( $k, (string) $v, 'no' ) ); return true; }
+function delete_option( $k ) { $s = $GLOBALS['pdo']->prepare( 'DELETE FROM wp_options WHERE option_name = ?' ); $s->execute( array( $k ) ); return true; }
+function stored( $k ) { return get_option( $k, null ); }
+
+/** A stand-in for $wpdb with the three calls the lock and the run log make. $hook runs after a read: another writer. */
+class TestDb {
+	public $options = 'wp_options';
+	public $hook    = null;
+	public function prepare( $q, ...$a ) {
+		if ( 1 === count( $a ) && is_array( $a[0] ) ) {
+			$a = $a[0];
+		}
+		$i = 0;
+		return preg_replace_callback(
+			'/%[sdi]/',
+			function ( $m ) use ( &$i, $a ) {
+				$v = $a[ $i++ ];
+				if ( '%i' === $m[0] ) {
+					return $v;
+				}
+				if ( '%d' === $m[0] ) {
+					return (string) (int) $v;
+				}
+				return $GLOBALS['pdo']->quote( (string) $v );
+			},
+			$q
+		);
+	}
+	public function query( $sql ) {
+		$s = $GLOBALS['pdo']->prepare( $sql );
+		$s->execute();
+		return $s->rowCount();
+	}
+	public function get_var( $sql ) {
+		$v = $GLOBALS['pdo']->query( $sql )->fetchColumn();
+		if ( $this->hook ) {
+			$h          = $this->hook;
+			$this->hook = null;
+			$h();
+		}
+		return $v;
+	}
+}
+global $wpdb;
+$wpdb = new TestDb();
+
 require_once dirname( __DIR__ ) . '/includes/db/run-log.php';
 
 $fail = 0;
@@ -28,20 +78,52 @@ $t    = function ( bool $ok, string $what ) use ( &$fail ): void {
 		++$fail;
 	}
 };
-
+$K   = INSIGHTWEB_SI_RUNS_LOCK;
 $now = 1800000000;
-$t( insightweb_si_lock_take( 'insightweb_runs_lock', $now ), 'lock: taken when free' );
-$t( ! insightweb_si_lock_take( 'insightweb_runs_lock', $now + 5 ), 'lock: a fresh lock is not taken' );
-$t( insightweb_si_lock_take( 'insightweb_runs_lock', $now + 120 ), 'lock: a stale lock (over a minute) is taken over' );
-insightweb_si_lock_release( 'insightweb_runs_lock' );
-$t( ! array_key_exists( 'insightweb_runs_lock', $GLOBALS['opts'] ), 'lock: released' );
 
-$got = insightweb_si_with_lock( 'insightweb_runs_lock', fn() => 'wrote' );
-$t( 'wrote' === $got && ! array_key_exists( 'insightweb_runs_lock', $GLOBALS['opts'] ), 'with lock: runs the write and releases the lock' );
-add_option( 'insightweb_runs_lock', $now, '', 'no' );
-$got2 = insightweb_si_with_lock( 'insightweb_runs_lock', fn() => 'still wrote', 0 );
-$t( 'still wrote' === $got2, 'with lock: a lock held past the wait still lets the write through' );
+// 4. Stale age is 15 seconds.
+$t( 15 === INSIGHTWEB_SI_LOCK_STALE, 'stale: a lock is stale after 15 seconds' );
 
+// 1-2. Take, hold, release; a stale lock is taken over and the old holder cannot release the new one.
+$a = insightweb_si_lock_take( $K, $now );
+$t( '' !== $a, 'take: a free lock is taken and returns the holder token' );
+$t( '' === insightweb_si_lock_take( $K, $now + 5 ), 'take: a fresh lock is not taken' );
+$t( '' === insightweb_si_lock_take( $K, $now + 14 ), 'take: a lock 14 seconds old is still held' );
+$b = insightweb_si_lock_take( $K, $now + 20 );
+$t( '' !== $b && $b !== $a, 'take: a lock 20 seconds old is taken over with a new token' );
+insightweb_si_lock_release( $K, $a );
+$t( null !== stored( $K ) && false !== strpos( (string) stored( $K ), $b ), 'release: the old holder cannot release the lock taken over from it' );
+insightweb_si_lock_release( $K, $b );
+$t( null === stored( $K ), 'release: the holder releases its own lock' );
+
+// 1. A takeover is exclusive: another writer replaces the stale lock after this one has read it.
+add_option( $K, ( $now - 30 ) . ':old', '', 'no' );
+$wpdb->hook = function () use ( $K, $now ) {
+	update_option( $K, $now . ':other', '', 'no' );
+};
+$lost = insightweb_si_lock_take( $K, $now );
+$t( '' === $lost, 'takeover: a writer that read a stale lock loses when another writer took it first' );
+$t( $now . ':other' === stored( $K ), 'takeover: the other writer keeps its lock' );
+delete_option( $K );
+
+// 3. A web request never sleeps; cron and WP-CLI wait at most 1 second in total.
+$t( 0.0 === insightweb_si_lock_wait_budget(), 'budget: a web request waits 0 seconds' );
+update_option( $K, $now . ':held', '', 'no' );
+$start = microtime( true );
+$got   = insightweb_si_with_lock( $K, fn() => 'wrote' );
+$took  = microtime( true ) - $start;
+$t( 'wrote' === $got && $took < 0.05, 'web: a held lock does not sleep; the write goes through at once' );
+$t( $now . ':held' === stored( $K ), 'web: a write without the lock leaves the holder\'s lock as it was' );
+delete_option( $K );
+
+$php = escapeshellarg( PHP_BINARY );
+$dir = escapeshellarg( dirname( __DIR__ ) . '/includes/db/run-log.php' );
+foreach ( array( 'DOING_CRON', 'WP_CLI' ) as $ctx ) {
+	$out = (string) shell_exec( $php . ' -r ' . escapeshellarg( "define('ABSPATH','/'); define('$ctx', true); require $dir; echo insightweb_si_lock_wait_budget();" ) );
+	$t( '1' === trim( $out ) || '1.0' === trim( $out ), "budget: $ctx allows at most 1 second in total (got '" . trim( $out ) . "')" );
+}
+
+// 5. Daily failures name the step.
 $t( '' === insightweb_si_daily_failure_text( array() ), 'daily: no failed step, nothing to log as failed' );
 $one = insightweb_si_daily_failure_text( array( 'topics' => 'table locked' ) );
 $t( false !== strpos( $one, 'Topics' ) && false !== strpos( $one, 'table locked' ), 'daily: a failed topics step is named with its message' );

@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 const INSIGHTWEB_SI_RUNS      = 'insightweb_runs';
 const INSIGHTWEB_SI_RUNS_LOCK = 'insightweb_runs_lock'; // Held while the run log is read and written (A24).
+const INSIGHTWEB_SI_LOCK_STALE = 15; // Seconds after which a held lock is taken over (A24: a crash leaves it at most this long).
 
 /**
  * Sources and how often each should run. Later phases add theirs through the insightweb_si_sources filter.
@@ -58,55 +59,76 @@ function insightweb_si_runs(): array {
 }
 
 /**
- * Take a named lock: an option added only if absent. A lock older than a minute is taken over (a run that died holding it).
+ * Take a named lock. The lock is an option whose value is "time:token", one token per holder. Taking a free lock is an
+ * add, which the unique option name makes exclusive. A lock older than INSIGHTWEB_SI_LOCK_STALE seconds (a run that died
+ * holding it) is taken over only by a conditional UPDATE: it changes the row when the stored value is still the stale one
+ * read here, so two writers cannot both take it (A24, iw-research review).
  *
  * @param string $key Option name of the lock.
  * @param int    $now Unix time (0 = now); a parameter so the test can drive the clock.
+ * @return string The holder's token when the lock is taken, or '' when it is held.
  */
-function insightweb_si_lock_take( string $key, int $now = 0 ): bool {
+function insightweb_si_lock_take( string $key, int $now = 0 ): string {
+	global $wpdb;
 	$now  = $now > 0 ? $now : time();
-	$held = (int) get_option( $key, 0 );
-	if ( $held > 0 && $now - $held <= 60 ) {
-		return false;
+	$mine = $now . ':' . bin2hex( random_bytes( 8 ) );
+	$held = (string) $wpdb->get_var( $wpdb->prepare( 'SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( '' === $held ) {
+		return add_option( $key, $mine, '', 'no' ) ? $mine : '';
 	}
-	if ( $held > 0 ) {
-		delete_option( $key );
+	if ( $now - (int) explode( ':', $held, 2 )[0] <= INSIGHTWEB_SI_LOCK_STALE ) {
+		return '';
 	}
-	return (bool) add_option( $key, $now, '', 'no' );
+	$rows = (int) $wpdb->query( $wpdb->prepare( 'UPDATE %i SET option_value = %s WHERE option_name = %s AND option_value = %s', $wpdb->options, $mine, $key, $held ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	wp_cache_delete( $key, 'options' );
+	return 1 === $rows ? $mine : '';
 }
 
 /**
- * Release a named lock.
+ * Release a named lock, only if this holder still owns it (its token is the stored value). A holder that ran past the stale
+ * age may have lost the lock to another writer; then it leaves that writer's lock alone.
  *
- * @param string $key Option name of the lock.
+ * @param string $key  Option name of the lock.
+ * @param string $mine The token the take returned ('' = the lock was not taken; nothing to release).
  */
-function insightweb_si_lock_release( string $key ): void {
-	delete_option( $key );
+function insightweb_si_lock_release( string $key, string $mine ): void {
+	global $wpdb;
+	if ( '' === $mine ) {
+		return;
+	}
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE option_name = %s AND option_value = %s', $wpdb->options, $key, $mine ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	wp_cache_delete( $key, 'options' );
 }
 
 /**
- * Run $fn while holding the lock. The wait is bounded: if the lock is still held after it, $fn still runs (a lost run-log
- * record is worse than two writes overlapping), and the lock is left as it was.
+ * How long a run-log write may wait for the lock, in seconds, in total: 1 in cron and WP-CLI, 0 in a web request. A web request
+ * (an admin page, an AJAX call) never sleeps on the lock; it tries once and writes either way (A24).
+ */
+function insightweb_si_lock_wait_budget(): float {
+	return ( ( defined( 'DOING_CRON' ) && DOING_CRON ) || ( defined( 'WP_CLI' ) && WP_CLI ) ) ? 1.0 : 0.0;
+}
+
+/**
+ * Run $fn while holding the lock. The wait is bounded by insightweb_si_lock_wait_budget(). If the lock is still held after the
+ * wait, $fn still runs (a lost run-log record is worse than two writes overlapping) and the lock is not released.
  *
- * @param string   $key  Option name of the lock.
- * @param callable $fn   The work.
- * @param int      $wait Seconds to wait for the lock.
+ * @param string   $key    Option name of the lock.
+ * @param callable $fn     The work.
+ * @param ?float   $budget Seconds to wait in total (null = insightweb_si_lock_wait_budget()).
  * @return mixed What $fn returns.
  */
-function insightweb_si_with_lock( string $key, callable $fn, int $wait = 5 ) {
-	$end = time() + $wait;
-	do {
-		$got = insightweb_si_lock_take( $key );
-		if ( ! $got && time() < $end ) {
-			usleep( 200000 );
-		}
-	} while ( ! $got && time() < $end );
+function insightweb_si_with_lock( string $key, callable $fn, ?float $budget = null ) {
+	$budget   = null === $budget ? insightweb_si_lock_wait_budget() : $budget;
+	$deadline = microtime( true ) + $budget;
+	$mine     = insightweb_si_lock_take( $key );
+	while ( '' === $mine && microtime( true ) < $deadline ) {
+		usleep( 100000 );
+		$mine = insightweb_si_lock_take( $key );
+	}
 	try {
 		return $fn();
 	} finally {
-		if ( $got ) {
-			insightweb_si_lock_release( $key );
-		}
+		insightweb_si_lock_release( $key, $mine );
 	}
 }
 
