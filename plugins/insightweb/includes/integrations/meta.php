@@ -43,7 +43,8 @@ function insightweb_meta_endpoint( string $path, array $query = array() ): strin
 function insightweb_meta_read_needs(): array {
 	return array(
 		'ads'  => array( 'ads_read' ),
-		'page' => array( 'pages_show_list', 'pages_read_engagement' ),
+		'page'    => array( 'pages_show_list', 'pages_read_engagement' ),
+		'dataset' => array( 'read_ads_dataset_quality' ),
 	);
 }
 
@@ -72,6 +73,63 @@ function insightweb_meta_granted( array $perms ): array {
  */
 function insightweb_meta_missing( string $read, array $granted ): array {
 	return array_values( array_diff( insightweb_meta_read_needs()[ $read ] ?? array(), $granted ) );
+}
+
+/**
+ * A dataset (pixel) id as typed: digits only, at most 30. Anything else is ''. Pure.
+ *
+ * @param string $raw The typed value.
+ */
+function insightweb_meta_dataset_id( string $raw ): string {
+	$id = trim( $raw );
+	return 1 === preg_match( '/^\d{1,30}$/', $id ) ? $id : '';
+}
+
+/**
+ * The event rows of a dataset quality answer: the event name and its composite score. Pure.
+ *
+ * @param array $json Graph's answer: web => [ event_name, composite_score, ... ].
+ * @return array<int, array{event: string, score: float}>
+ */
+function insightweb_meta_dataset_rows( array $json ): array {
+	$out = array();
+	foreach ( (array) ( $json['web'] ?? array() ) as $e ) {
+		if ( ! is_array( $e ) || '' === (string) ( $e['event_name'] ?? '' ) ) {
+			continue;
+		}
+		$out[] = array(
+			'event' => (string) $e['event_name'],
+			'score' => (float) ( $e['composite_score'] ?? 0 ),
+		);
+	}
+	return $out;
+}
+
+/**
+ * For each read, whether this token allows it, and the permission it needs when not. Pure.
+ *
+ * @param string[] $granted Granted names.
+ * @return array<int, array{read: string, label: string, allowed: bool, text: string}>
+ */
+function insightweb_meta_read_lines( array $granted ): array {
+	$labels = array(
+		'ads'     => __( 'Ad campaigns (last 28 days)', 'insightweb' ),
+		'page'    => __( 'Facebook Page clicks', 'insightweb' ),
+		'dataset' => __( 'Pixel event match quality', 'insightweb' ),
+	);
+	$out    = array();
+	foreach ( $labels as $read => $label ) {
+		$miss  = insightweb_meta_missing( $read, $granted );
+		$out[] = array(
+			'read'    => $read,
+			'label'   => $label,
+			'allowed' => ! $miss,
+			'text'    => $miss
+				? sprintf( /* translators: 1: a read, 2: the permissions it needs. */ __( '%1$s: not read. This token needs %2$s.', 'insightweb' ), $label, implode( ', ', $miss ) )
+				: sprintf( /* translators: %s: a read. */ __( '%s: allowed by this token.', 'insightweb' ), $label ),
+		);
+	}
+	return $out;
 }
 
 /**
@@ -360,8 +418,9 @@ function insightweb_meta_run( string $slug ) {
 	}
 	$ad_id   = (string) ( $st['ad_account'] ?? '' );
 	$page    = (string) ( $st['page_id'] ?? '' );
-	if ( '' === $ad_id && '' === $page ) {
-		return new WP_Error( 'insightweb_meta', __( 'Choose an ad account or a Page first.', 'insightweb' ) );
+	$dataset = (string) ( $st['dataset_id'] ?? '' );
+	if ( '' === $ad_id && '' === $page && '' === $dataset ) {
+		return new WP_Error( 'insightweb_meta', __( 'Choose an ad account, a Page or a pixel first.', 'insightweb' ) );
 	}
 	$granted = (array) ( $st['granted'] ?? array() );
 	$errors  = array();
@@ -434,6 +493,22 @@ function insightweb_meta_run( string $slug ) {
 						$save['days']  = array_slice( $days, -INSIGHTWEB_META_DAYS );
 					}
 				}
+			}
+		}
+	}
+
+	if ( '' !== $dataset ) {
+		$miss = insightweb_meta_missing( 'dataset', $granted );
+		if ( $miss ) {
+			$errors[] = 'Dataset: missing ' . implode( ', ', $miss ) . '.';
+		} else {
+			$j = insightweb_meta_get( $slug, $token, 'dataset_quality', array( 'dataset_id' => $dataset, 'fields' => 'web{event_match_quality,event_name}' ), true );
+			if ( is_wp_error( $j ) ) {
+				$errors[] = 'Dataset: ' . $j->get_error_message();
+			} else {
+				$events         = insightweb_meta_dataset_rows( $j );
+				$rows          += count( $events );
+				$save['events'] = $events;
 			}
 		}
 	}
@@ -560,6 +635,9 @@ function insightweb_meta_labels_html( string $slug ): string {
 	if ( ! empty( $st['page_id'] ) && insightweb_meta_missing( 'page', $granted ) ) {
 		$out .= $pill( 'warning', __( 'Page: needs permissions', 'insightweb' ), __( 'The token lacks pages_show_list or pages_read_engagement, so no Page clicks are read. Grant them when the token is made, then press Check again.', 'insightweb' ) );
 	}
+	if ( ! empty( $st['dataset_id'] ) && insightweb_meta_missing( 'dataset', $granted ) ) {
+		$out .= $pill( 'warning', __( 'Dataset: needs read_ads_dataset_quality', 'insightweb' ), __( 'The token lacks read_ads_dataset_quality, so no event match quality is read. Grant it when the token is made, then press Check again.', 'insightweb' ) );
+	}
 	if ( isset( $st['last'] ) && is_array( $st['last'] ) ) {
 		$last = $st['last'];
 		/* translators: %s: date and time of the read. */
@@ -580,7 +658,12 @@ function insightweb_meta_labels_html( string $slug ): string {
 		insightweb_meta_name( (array) ( $st['pages'] ?? array() ), (string) ( $st['page_id'] ?? '' ) )
 	);
 	$desc = '<p class="description">' . esc_html( $desc ) . ( '' !== (string) ( $st['list_error'] ?? '' ) ? ' ' . esc_html( (string) $st['list_error'] ) : '' ) . '</p>';
-	return $desc . '<span class="insightweb-drv-labels">' . $out . '</span>';
+	$allowed = '<ul class="description">';
+	foreach ( insightweb_meta_read_lines( $granted ) as $l ) {
+		$allowed .= '<li>' . esc_html( $l['text'] ) . '</li>';
+	}
+	$allowed .= '</ul>';
+	return $desc . $allowed . '<span class="insightweb-drv-labels">' . $out . '</span>';
 }
 
 /** One option per listed account or Page, with None first. Escaped. */
@@ -610,6 +693,8 @@ function insightweb_meta_form_html( string $slug ): string {
 	$out .= '<div class="insightweb-field"><label for="' . esc_attr( $id ) . '-ad">' . esc_html__( 'Ad account', 'insightweb' ) . '</label><select id="' . esc_attr( $id ) . '-ad" name="ad_account">' . insightweb_meta_options( $ads, (string) ( $st['ad_account'] ?? '' ) ) . '</select></div>';
 	$out .= '<div class="insightweb-field"><label for="' . esc_attr( $id ) . '-page">' . esc_html__( 'Facebook Page', 'insightweb' ) . '</label><select id="' . esc_attr( $id ) . '-page" name="page_id">' . insightweb_meta_options( $pgs, (string) ( $st['page_id'] ?? '' ) ) . '</select></div>';
 	$out .= '</div>';
+	$out .= '<div class="insightweb-field-row"><div class="insightweb-field"><label for="' . esc_attr( $id ) . '-ds">' . esc_html__( 'Pixel (dataset) id', 'insightweb' ) . '</label><input type="text" inputmode="numeric" id="' . esc_attr( $id ) . '-ds" name="dataset_id" value="' . esc_attr( (string) ( $st['dataset_id'] ?? '' ) ) . '"></div></div>';
+	$out .= '<p class="description">' . esc_html__( 'This token cannot list pixels: copy the pixel id from Events Manager.', 'insightweb' ) . '</p>';
 	$out .= '<p><button type="submit" class="button">' . esc_html__( 'Save choice', 'insightweb' ) . '</button></p>';
 	if ( '' !== $hint ) {
 		$out .= '<p class="description">' . esc_html( $hint ) . '</p>';
@@ -627,12 +712,14 @@ function insightweb_meta_pick_save(): void {
 	$st   = insightweb_meta_state( $slug );
 	$ad   = isset( $_POST['ad_account'] ) ? sanitize_text_field( wp_unslash( $_POST['ad_account'] ) ) : '';
 	$page = isset( $_POST['page_id'] ) ? sanitize_text_field( wp_unslash( $_POST['page_id'] ) ) : '';
+	$ds   = isset( $_POST['dataset_id'] ) ? insightweb_meta_dataset_id( sanitize_text_field( wp_unslash( $_POST['dataset_id'] ) ) ) : '';
 	// Only an id from the listed accounts or Pages is kept; a stale or typed one is dropped.
 	insightweb_meta_save(
 		$slug,
 		array(
 			'ad_account' => ( '' === $ad || insightweb_meta_pick( (array) ( $st['ad_accounts'] ?? array() ), $ad ) ) ? $ad : '',
 			'page_id'    => ( '' === $page || insightweb_meta_pick( (array) ( $st['pages'] ?? array() ), $page ) ) ? $page : '',
+			'dataset_id' => $ds,
 		)
 	);
 	wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url() );

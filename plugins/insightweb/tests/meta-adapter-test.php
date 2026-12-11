@@ -102,5 +102,30 @@ chk( 'error' === $rs['tone'] && false !== strpos( $rs['note'], 'ads_read' ), 'a 
 $rs = insightweb_meta_row_status( array( 'passed' => false ), array( 'ok' => false, 'message' => 'Invalid OAuth access token.' ), '11 Dec 2026, 08:40' );
 chk( 'error' === $rs['tone'] && false !== strpos( $rs['note'], 'Invalid' ), 'a failed Check shows its reason' );
 
+// Dataset quality (the pixel's event match quality): one id typed, read with read_ads_dataset_quality.
+chk( '123456789' === insightweb_meta_dataset_id( ' 123456789 ' ), 'a dataset id keeps its digits, trimmed' );
+chk( '' === insightweb_meta_dataset_id( 'abc' ) && '' === insightweb_meta_dataset_id( '12;drop' ), 'a dataset id that is not all digits is dropped' );
+chk( array( 'read_ads_dataset_quality' ) === insightweb_meta_missing( 'dataset', array() ), 'the dataset read needs read_ads_dataset_quality' );
+chk( array() === insightweb_meta_missing( 'dataset', array( 'read_ads_dataset_quality' ) ), 'nothing is missing for the dataset read when it is granted' );
+$ds = array( 'web' => array(
+	array( 'composite_score' => 6.2, 'event_name' => 'pLTVPurchase', 'match_key_feedback' => array( array( 'identifier' => 'user_agent', 'percentage' => 100 ) ) ),
+	array( 'composite_score' => 7.2, 'event_name' => 'CompleteRegistration' ),
+	array( 'composite_score' => 5.0 ),
+) );
+chk( array( array( 'event' => 'pLTVPurchase', 'score' => 6.2 ), array( 'event' => 'CompleteRegistration', 'score' => 7.2 ) ) === insightweb_meta_dataset_rows( $ds ), 'dataset quality rows: the event name and composite score; an entry with no event name is dropped' );
+chk( array() === insightweb_meta_dataset_rows( array() ), 'an empty dataset answer gives no rows' );
+
+// The allowed-reads statement: each read, whether this token allows it, and the permission it needs when not.
+$lines = insightweb_meta_read_lines( array( 'read_ads_dataset_quality' ) );
+$by    = array();
+foreach ( $lines as $l ) {
+	$by[ $l['read'] ] = $l;
+}
+chk( true === $by['dataset']['allowed'] && false === $by['ads']['allowed'] && false === $by['page']['allowed'], 'with only read_ads_dataset_quality, only the dataset read is allowed' );
+chk( false !== strpos( $by['ads']['text'], 'ads_read' ), 'the ads read says it needs ads_read' );
+chk( false !== strpos( $by['page']['text'], 'pages_show_list' ) && false !== strpos( $by['page']['text'], 'pages_read_engagement' ), 'the Page read names both Page permissions' );
+$all = insightweb_meta_read_lines( array( 'ads_read', 'pages_show_list', 'pages_read_engagement', 'read_ads_dataset_quality' ) );
+chk( array_reduce( $all, fn( $c, $l ) => $c && $l['allowed'], true ), 'with every permission, every read is allowed' );
+
 echo $fail ? "\n$fail FAILED\n" : "\nAll passed\n";
 exit( $fail ? 1 : 0 );
