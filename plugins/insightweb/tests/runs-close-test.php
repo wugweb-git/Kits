@@ -46,6 +46,7 @@ $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 require_once INSIGHTWEB_DIR . 'includes/db/run-log.php';
+require_once INSIGHTWEB_DIR . 'includes/functions/inspect-order.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/search-console-types.php';
 
 /* 1. The guard. */

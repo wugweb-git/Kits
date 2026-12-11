@@ -250,9 +250,9 @@ function insightweb_si_inspect_cap(): int {
 }
 
 /**
- * Today's pages to inspect, in the priority order of insightweb_inspect_order() (indexing project, phase 1 task 2):
- * changed pages, recheck-due pages, never checked, not indexed with impressions, a sample of indexed pages per section,
- * then the oldest checks. The published pages are read by ID in batches of 500 (keyset paging), never in one query.
+ * Today's pages to inspect, in the priority order of insightweb_inspect_order() (indexing project, phase 1 task 2).
+ * The published pages are read by ID in batches of 500 (keyset paging); each batch is looked up for its stored checks
+ * and its 28-day impressions, then dropped, so memory does not grow with the site.
  *
  * @param int      $cap   How many.
  * @param int|null $never Set to the number of published pages never inspected (all of them, not only today's).
@@ -262,46 +262,68 @@ function insightweb_si_inspect_todo( int $cap, ?int &$never = null ): array {
 	global $wpdb;
 	$types = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
 	$o     = insightweb_si_table( 'obs' );
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$seen  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND d = %s", $o, INSIGHTWEB_SI_INSPECT_D ) );
-	$known = array();
-	foreach ( $seen as $r ) {
-		$known[ $r->page ] = array(
-			'value'   => (int) round( (float) $r->value ),
-			'fetched' => is_numeric( $r->fetched ) ? (int) $r->fetched : (int) strtotime( (string) $r->fetched . ' UTC' ),
-			'impr'    => 0, // Impressions are not read here yet; step 4 of the order waits for them.
-		);
-	}
-	// Every published page, by ID, 500 at a time. The home page is always a page.
-	$pages = array( '/' => array( 'modified' => 0, 'section' => '' ) );
-	$in    = implode( ',', array_fill( 0, max( 1, count( $types ) ), '%s' ) );
-	if ( ! $types ) {
-		$never = 0;
-		return $cap > 0 ? array( '/' ) : array();
-	}
-	for ( $after = 0; ; ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one placeholder per type.
-		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_modified_gmt FROM %i WHERE post_status = 'publish' AND post_type IN ({$in}) AND ID > %d ORDER BY ID ASC LIMIT 500", array_merge( array( $wpdb->posts ), $types, array( $after ) ) ) );
-		foreach ( $rows as $row ) {
-			$after = (int) $row->ID;
-			$path  = insightweb_si_object_path( 'post', (int) $row->ID );
-			if ( '' === $path || isset( $pages[ $path ] ) ) {
-				continue;
+	$now   = time();
+	$n     = 0;
+	$feed  = function () use ( $wpdb, $types, $o, $now, &$n ) {
+		if ( ! $types ) {
+			++$n;
+			yield '/' => array( 'modified' => 0, 'section' => '', 'known' => null, 'impr' => 0 );
+			return;
+		}
+		$in = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		$home = true;
+		for ( $after = 0; ; ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one placeholder per type.
+			$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT ID, post_modified_gmt FROM %i WHERE post_status = 'publish' AND post_type IN ({$in}) AND ID > %d ORDER BY ID ASC LIMIT 500", array_merge( array( $wpdb->posts ), $types, array( $after ) ) ) );
+			$batch = array();
+			if ( $home ) { // The home page is always a page; it leads its own batch.
+				$batch['/'] = array( 'modified' => 0, 'section' => '' );
+				$home       = false;
 			}
-			$pages[ $path ] = array(
-				'modified' => (int) strtotime( (string) $row->post_modified_gmt . ' UTC' ),
-				'section'  => explode( '/', trim( $path, '/' ) )[0] ?? '',
-			);
+			foreach ( $rows as $row ) {
+				$after = (int) $row->ID;
+				$path  = insightweb_si_object_path( 'post', (int) $row->ID );
+				if ( '' !== $path && ! isset( $batch[ $path ] ) ) {
+					$batch[ $path ] = array(
+						'modified' => (int) strtotime( (string) $row->post_modified_gmt . ' UTC' ),
+						'section'  => explode( '/', trim( $path, '/' ) )[0] ?? '',
+					);
+				}
+			}
+			$known = array();
+			foreach ( array_chunk( array_keys( $batch ), 500 ) as $chunk ) {
+				$ph = implode( ',', array_fill( 0, count( $chunk ), '%s' ) );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one placeholder per path.
+				foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND d = %s AND page IN ({$ph})", array_merge( array( $o, INSIGHTWEB_SI_INSPECT_D ), $chunk ) ) ) as $r ) {
+					$known[ $r->page ] = array(
+						'value'   => (int) round( (float) $r->value ),
+						'fetched' => is_numeric( $r->fetched ) ? (int) $r->fetched : (int) strtotime( (string) $r->fetched . ' UTC' ),
+					);
+				}
+			}
+			$impr = function_exists( 'insightweb_si_page_metrics_for' ) ? insightweb_si_page_metrics_for( array_keys( $batch ), 28 ) : array();
+			foreach ( $batch as $path => $m ) {
+				$k = $known[ $path ] ?? null;
+				if ( null === $k ) {
+					++$n;
+				}
+				yield $path => array(
+					'modified' => $m['modified'],
+					'section'  => $m['section'],
+					'known'    => $k,
+					'impr'     => (int) ( $impr[ $path ]['impr'] ?? 0 ),
+				);
+			}
+			if ( count( $rows ) < 500 ) {
+				break;
+			}
 		}
-		if ( count( $rows ) < 500 ) {
-			break;
-		}
-	}
-	$never = count( array_diff_key( $pages, $known ) );
+	};
+	$order = insightweb_inspect_order( $feed(), array(), max( 0, $cap ), $now );
+	$never = $n;
 	if ( $cap <= 0 ) {
 		return array();
 	}
-	$order = insightweb_inspect_order( $pages, $known, array(), $cap, time() );
 	$order = array_values( array_diff( $order, array( '/' ) ) ); // The home page first, as before.
 	array_unshift( $order, '/' );
 	return array_slice( $order, 0, $cap );

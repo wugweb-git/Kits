@@ -1,14 +1,16 @@
 <?php
 /**
- * The order URL Inspection checks pages in (indexing project, phase 1, task 2, 11 Dec 2026). Pure: the caller passes the
- * pages and what is stored for them, so the order is tested without WordPress.
+ * The order URL Inspection checks pages in (indexing project, phase 1, task 2, 11 Dec 2026; bounded 11 Dec 2026).
+ * Pure: the caller streams the published pages, each with its stored check and 28-day impressions, so the order is
+ * tested without WordPress. Memory does not grow with the page count: each group keeps only its top entries.
  *
  * Priority, filled up to the day's allowance:
- *   1. pages changed since their last check (a page changed every day comes up at most once in three days);
+ *   1. pages changed since their last check (a page changed every day comes up at most once in three days); at most
+ *      half the room, so a bulk edit cannot take the whole day;
  *   2. pages in a "recheck due" list;
- *   3. never checked;
+ *   3. never checked: newest first;
  *   4. not indexed, with impressions (most first);
- *   5. a sample of indexed pages: at least a tenth of the allowance and at least one per section, taken round the sections;
+ *   5. a sample of indexed pages: at least a tenth of the allowance, round the sections, oldest check first;
  *   6. the oldest checks of the rest.
  *
  * @package insightweb
@@ -19,49 +21,85 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The order pages are inspected in. Pure.
+ * The order pages are inspected in. Pure, and bounded: one pass over the records, each group kept to its top entries.
  *
- * @param array<string, array{modified: int, section: string}> $pages   Path => when it last changed (Unix) and its first path section.
- * @param array<string, array{value: int, fetched: int, impr: int}> $known Path => its last check: value 1 indexed, 0 not; the Unix time of the check; 28-day impressions.
- * @param string[]                                              $recheck Paths due a recheck (phase 3b; empty until that lands).
- * @param int                                                   $allowance Pages to return at most (the day's allowance).
- * @param int                                                   $now     Current Unix time.
+ * @param iterable<string, array{modified: int, section: string, known: ?array{value: int, fetched: int}, impr: int}> $records
+ *        Path => its last change (Unix), its first path section, its stored check (or null) and its 28-day impressions.
+ *        Read once, so a generator may be passed.
+ * @param string[] $recheck  Paths due a recheck (phase 3b; empty until that lands).
+ * @param int      $allowance Pages to return at most (the day's allowance).
+ * @param int      $now      Current Unix time.
  * @return string[] Paths, in the order to inspect them, at most $allowance long, no path twice.
  */
-function insightweb_inspect_order( array $pages, array $known, array $recheck, int $allowance, int $now ): array {
-	if ( $allowance <= 0 ) {
-		return array();
-	}
-	$gap = 3 * DAY_IN_SECONDS;
-
-	// A page changed since its check, and checked less than three days ago, waits: it is not taken again yet.
-	$waiting = array();
-	foreach ( $pages as $path => $m ) {
-		$k = $known[ $path ] ?? null;
-		if ( null !== $k && (int) $m['modified'] > (int) $k['fetched'] && $now - (int) $k['fetched'] < $gap ) {
-			$waiting[ $path ] = true;
+function insightweb_inspect_order( iterable $records, array $recheck, int $allowance, int $now ): array {
+	$gap     = 3 * DAY_IN_SECONDS;
+	$reserve = min( max( 0, $allowance ), max( 1, (int) ceil( 0.1 * $allowance ) ) ); // The sample's share.
+	$keep    = max( 0, $allowance ); // The most of any one group that can be used.
+	$cmp     = static fn( array $a, array $b ): int => $a[0] <=> $b[0] ?: $a[1] <=> $b[1] ?: strcmp( (string) $a[2], (string) $b[2] );
+	// Keeps the best $n of a group: sorted and cut only once the list has grown to twice that, so memory stays flat.
+	$cut     = static function ( array &$list, int $n ) use ( $cmp ): void {
+		if ( count( $list ) > 2 * $n ) {
+			usort( $list, $cmp );
+			$list = array_slice( $list, 0, $n );
 		}
-	}
+	};
 
-	// The sample of indexed pages is reserved first, so the earlier steps cannot use every slot.
-	$indexed_by_section = array();
-	foreach ( $known as $path => $k ) {
-		if ( isset( $waiting[ $path ] ) || empty( $k['value'] ) || ! isset( $pages[ $path ] ) ) {
-			continue;
+	$changed   = array(); // [-modified, 0, path]
+	$never     = array(); // [-modified, 0, path]
+	$unindexed = array(); // [-impressions, 0, path]
+	$sample    = array(); // section => [fetched, 0, path], indexed pages
+	$rest      = array(); // [fetched, 0, path]
+	$recheck_due = array_flip( array_map( 'strval', $recheck ) );
+	$recheck_hit = array();
+
+	foreach ( $records as $path => $r ) {
+		$path  = (string) $path;
+		$known = $r['known'] ?? null;
+		$mod   = (int) $r['modified'];
+		$sec   = (string) $r['section'];
+		$fetch = $known ? (int) $known['fetched'] : 0;
+		if ( $known && $mod > $fetch && $now - $fetch < $gap ) {
+			continue; // Changed, and checked less than three days ago: it waits.
 		}
-		$indexed_by_section[ (string) $pages[ $path ]['section'] ][] = $path;
+		if ( isset( $recheck_due[ $path ] ) ) {
+			$recheck_hit[ $path ] = true;
+		}
+		if ( null === $known ) {
+			$never[] = array( -$mod, 0, $path );
+			$cut( $never, $keep );
+		} else {
+			if ( $mod > $fetch ) {
+				$changed[] = array( -$mod, 0, $path );
+				$cut( $changed, $keep );
+			}
+			if ( (int) round( (float) $known['value'] ) > 0 ) {
+				$sample[ $sec ][] = array( $fetch, 0, $path );
+				$cut( $sample[ $sec ], $reserve );
+			} elseif ( (int) ( $r['impr'] ?? 0 ) > 0 ) {
+				$unindexed[] = array( -(int) $r['impr'], 0, $path );
+				$cut( $unindexed, $keep );
+			}
+		}
+		$rest[] = array( $fetch, 0, $path );
+		$cut( $rest, $keep );
 	}
-	ksort( $indexed_by_section );
-	foreach ( $indexed_by_section as $section => $paths ) {
-		usort( $paths, fn( $a, $b ) => (int) $known[ $a ]['fetched'] <=> (int) $known[ $b ]['fetched'] );
-		$indexed_by_section[ $section ] = $paths;
-	}
-	$reserve = min( $allowance, max( (int) ceil( 0.1 * $allowance ), count( $indexed_by_section ) ) );
-	$room    = $allowance - $reserve;
 
+	foreach ( array( &$changed, &$never, &$unindexed, &$rest ) as &$list ) {
+		usort( $list, $cmp );
+		$list = array_slice( $list, 0, $keep );
+	}
+	unset( $list );
+	foreach ( $sample as &$list ) {
+		usort( $list, $cmp );
+		$list = array_slice( $list, 0, $reserve );
+	}
+	unset( $list );
+	ksort( $sample );
+
+	$room  = $keep - $reserve;
 	$out   = array();
 	$taken = array();
-	$add   = function ( string $path ) use ( &$out, &$taken, &$room ) {
+	$take  = function ( string $path ) use ( &$out, &$taken, &$room ): void {
 		if ( $room > 0 && ! isset( $taken[ $path ] ) ) {
 			$out[ $path ]   = true;
 			$taken[ $path ] = true;
@@ -69,69 +107,54 @@ function insightweb_inspect_order( array $pages, array $known, array $recheck, i
 		}
 	};
 
-	// 1. Changed since the last check.
-	$changed = array();
-	foreach ( $pages as $path => $m ) {
-		if ( isset( $waiting[ $path ] ) || ! isset( $known[ $path ] ) || (int) $m['modified'] <= (int) $known[ $path ]['fetched'] ) {
-			continue;
+	// 1. Changed since the last check: at most half the room.
+	$changed_cap = (int) ceil( $room / 2 );
+	$changed_now = 0;
+	foreach ( $changed as $e ) {
+		if ( $changed_now >= $changed_cap ) {
+			break;
 		}
-		$changed[ $path ] = (int) $m['modified'];
-	}
-	arsort( $changed );
-	foreach ( array_keys( $changed ) as $path ) {
-		$add( (string) $path );
+		if ( ! isset( $taken[ $e[2] ] ) ) {
+			$take( $e[2] );
+			++$changed_now;
+		}
 	}
 
-	// 2. Recheck due.
+	// 2. Recheck due, in the order given.
 	foreach ( $recheck as $path ) {
-		if ( ! isset( $waiting[ $path ] ) ) {
-			$add( (string) $path );
+		if ( isset( $recheck_hit[ (string) $path ] ) ) {
+			$take( (string) $path );
 		}
 	}
 
-	// 3. Never checked: newest first.
-	$never = array();
-	foreach ( $pages as $path => $m ) {
-		if ( ! isset( $known[ $path ] ) && ! isset( $waiting[ $path ] ) ) {
-			$never[ $path ] = (int) $m['modified'];
-		}
-	}
-	arsort( $never );
-	foreach ( array_keys( $never ) as $path ) {
-		$add( (string) $path );
+	// 3. Never checked, newest first.
+	foreach ( $never as $e ) {
+		$take( $e[2] );
 	}
 
-	// 4. Not indexed, with impressions: most impressions first.
-	$unindexed = array();
-	foreach ( $known as $path => $k ) {
-		if ( empty( $k['value'] ) && (int) ( $k['impr'] ?? 0 ) > 0 && isset( $pages[ $path ] ) && ! isset( $waiting[ $path ] ) ) {
-			$unindexed[ $path ] = (int) $k['impr'];
-		}
-	}
-	arsort( $unindexed );
-	foreach ( array_keys( $unindexed ) as $path ) {
-		$add( (string) $path );
+	// 4. Not indexed, with impressions: most first.
+	foreach ( $unindexed as $e ) {
+		$take( $e[2] );
 	}
 
-	// 5. The reserved sample: indexed pages round the sections, oldest check first within each.
-	$sample_slots = $reserve;
-	$sections     = array_keys( $indexed_by_section );
-	$round        = 0;
-	while ( $sample_slots > 0 && $sections ) {
+	// 5. The sample: indexed pages round the sections, oldest check first within each. Slots it cannot fill go back.
+	$slots = $reserve;
+	$round = 0;
+	while ( $slots > 0 && $sample ) {
 		$any = false;
-		foreach ( $sections as $section ) {
-			if ( $sample_slots <= 0 ) {
+		foreach ( $sample as $list ) {
+			if ( $slots <= 0 ) {
 				break;
 			}
-			$path = $indexed_by_section[ $section ][ $round ] ?? null;
-			if ( null === $path ) {
+			$e = $list[ $round ] ?? null;
+			if ( null === $e ) {
 				continue;
 			}
 			$any = true;
-			if ( ! isset( $taken[ $path ] ) ) {
-				$out[ $path ]   = true;
-				$taken[ $path ] = true;
-				--$sample_slots;
+			if ( ! isset( $taken[ $e[2] ] ) ) {
+				$out[ $e[2] ]   = true;
+				$taken[ $e[2] ] = true;
+				--$slots;
 			}
 		}
 		if ( ! $any ) {
@@ -139,19 +162,12 @@ function insightweb_inspect_order( array $pages, array $known, array $recheck, i
 		}
 		++$round;
 	}
-	$room += $sample_slots; // Any slot the sample could not fill goes back to the oldest-first step.
+	$room += $slots;
 
-	// 6. The oldest checks of the rest.
-	$rest = array();
-	foreach ( $pages as $path => $m ) {
-		if ( ! isset( $waiting[ $path ] ) && ! isset( $taken[ $path ] ) ) {
-			$rest[ $path ] = isset( $known[ $path ] ) ? (int) $known[ $path ]['fetched'] : 0; // Never checked counts as oldest.
-		}
-	}
-	asort( $rest );
-	foreach ( array_keys( $rest ) as $path ) {
-		$add( (string) $path );
+	// 6. The oldest checks of the rest (a page never checked counts as the oldest).
+	foreach ( $rest as $e ) {
+		$take( $e[2] );
 	}
 
-	return array_slice( array_keys( $out ), 0, $allowance );
+	return array_slice( array_keys( $out ), 0, $keep );
 }

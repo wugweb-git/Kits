@@ -48,11 +48,9 @@ function insightweb_section_overview_index_status(): void {
 		echo '<p class="description">' . esc_html( sprintf( __( 'Checked by URL Inspection: %1$s pages, %2$s not indexed.', 'insightweb' ), number_format_i18n( count( $states ) ), number_format_i18n( $inspected_not ) ) ) . '</p>';
 		if ( function_exists( 'insightweb_index_coverage_site' ) ) { // Owner observations 9 and 10: every not-indexed figure says what it covers (phase 1).
 			$cov = insightweb_index_coverage_site( $states );
-			/* translators: 1: pages not indexed, 2: pages inspected, 3: published pages never inspected, 4: age of the checks, e.g. "3 days". */
-			$line = __( '%1$s not indexed of %2$s inspected (%3$s published pages never inspected; checks are up to %4$s old)', 'insightweb' );
-			/* translators: 1: indexed share in percent, 2: half the interval in points. */
-			$about = __( 'about %1$s%% indexed (± %2$s)', 'insightweb' );
-			echo '<p class="description">' . esc_html( insightweb_index_coverage_line( $cov, $line, $about, __( '%d day', 'insightweb' ), __( '%d days', 'insightweb' ), 'number_format_i18n' ) ) . '</p>';
+			/* translators: 1: checked pages that are indexed, 2: pages checked, 3: published pages not checked yet, 4: age of the checks, e.g. "3 days". */
+			$line = __( '%1$s of %2$s checked pages are indexed (%3$s published pages not checked yet; checks are up to %4$s old)', 'insightweb' );
+			echo '<p class="description">' . esc_html( insightweb_index_coverage_line( $cov, $line, __( '%d day', 'insightweb' ), __( '%d days', 'insightweb' ), 'number_format_i18n' ) ) . '</p>';
 		}
 	}
 	if ( $tot ) {

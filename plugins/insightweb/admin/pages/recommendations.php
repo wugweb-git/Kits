@@ -182,10 +182,38 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 			/* translators: %s: the reasons Search Console gives. */
 			$glines[] = sprintf( __( 'Reason given: %s', 'insightweb' ), implode( '; ', $g['reasons'] ) );
 		}
-		if ( function_exists( 'insightweb_index_section_coverage' ) && function_exists( 'insightweb_si_index_states' ) ) { // Task 1 (phase 1): the section's share, with its interval.
-			$sc = insightweb_index_section_coverage( insightweb_si_index_states(), (string) ( $g['section'] ?? '' ) );
-			/* translators: 1: pages not indexed, 2: pages inspected in the section. */
-			$sl = insightweb_index_section_line( $sc, __( '%1$s not indexed of %2$s inspected in this section', 'insightweb' ), __( 'about %1$s%% indexed (± %2$s)', 'insightweb' ) );
+		if ( function_exists( 'insightweb_index_section_coverage' ) && function_exists( 'insightweb_si_index_states' ) ) { // Phase 1: how many of the section's checked pages are indexed (no interval: see insightweb_index_coverage_line()).
+			// The stored states of pages no longer published are left out: only the checked paths are looked up, in batches.
+			static $live = null;
+			if ( null === $live ) {
+				global $wpdb;
+				$states = insightweb_si_index_states();
+				$live   = array();
+				$types  = array_values( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
+				if ( isset( $states['/'] ) ) {
+					$live['/'] = true; // The home page is always checked (the queue leads with it).
+				}
+				if ( $types && $states ) {
+					$in = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+					for ( $after = 0; ; ) {
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- one placeholder per type.
+						$ids = (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM %i WHERE post_status = 'publish' AND post_type IN ({$in}) AND ID > %d ORDER BY ID ASC LIMIT 500", array_merge( array( $wpdb->posts ), $types, array( $after ) ) ) );
+						foreach ( $ids as $id ) {
+							$after = (int) $id;
+							$path  = insightweb_si_object_path( 'post', (int) $id );
+							if ( '' !== $path && isset( $states[ $path ] ) ) {
+								$live[ $path ] = true;
+							}
+						}
+						if ( count( $ids ) < 500 ) {
+							break;
+						}
+					}
+				}
+			}
+			$sc = insightweb_index_section_coverage( insightweb_si_index_states(), (string) ( $g['section'] ?? '' ), $live );
+			/* translators: 1: checked pages in the section that are indexed, 2: pages checked in the section. */
+			$sl = insightweb_index_section_line( $sc, __( '%1$s of %2$s checked pages in this section are indexed', 'insightweb' ) );
 			if ( '' !== $sl ) {
 				$glines[] = $sl;
 			}

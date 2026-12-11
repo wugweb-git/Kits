@@ -63,29 +63,22 @@ function insightweb_index_share( int $indexed, int $inspected ): array {
 }
 
 /**
- * The line every not-indexed figure carries (task 1): "N not indexed of M inspected (K published pages never inspected;
- * checks are up to D days old)", and when coverage is under 90%, "about X% indexed (± Y)". Pure: the caller gives the
- * already-translated words through $words (%1$s …) so the copy stays in the screens' language.
+ * The line every not-indexed figure carries: how many checked pages are indexed, how many published pages are not
+ * checked yet, and how old the checks are. No interval: the checked pages are chosen by priority, not sampled at random,
+ * so a share of them does not describe the site. Pure: the caller gives the translated format and the age words.
  *
- * @param array  $cov   The result of insightweb_index_coverage().
- * @param string $line    Translated format: "%1$d not indexed of %2$d inspected (%3$d published pages never inspected; checks are up to %4$s old)".
- *                        %4$s is the age phrase: $day_one or $day_many with the number in it.
- * @param string $about   Translated format for the share: "about %1$d%% indexed (± %2$d)".
- * @param string $day_one  Translated age for one day, e.g. "%d day".
- * @param string $day_many Translated age for other counts, e.g. "%d days".
+ * @param array    $cov     The result of insightweb_index_coverage().
+ * @param string   $line    Translated format: "%1$s of %2$s checked pages are indexed (%3$s published pages not checked yet; checks are up to %4$s old)".
+ * @param string   $day_one Translated age for one day, e.g. "%d day".
+ * @param string   $day_many Translated age for other counts, e.g. "%d days".
+ * @param callable $num     Formats a count for the screen (number_format_i18n); plain digits when null.
  * @return string
  */
-function insightweb_index_coverage_line( array $cov, string $line, string $about, string $day_one = '%d day', string $day_many = '%d days', ?callable $num = null ): string {
+function insightweb_index_coverage_line( array $cov, string $line, string $day_one = '%d day', string $day_many = '%d days', ?callable $num = null ): string {
 	$n    = static fn( $x ) => null === $num ? (string) (int) $x : (string) $num( (int) $x );
 	$days = (int) $cov['age_p90_days'];
 	$age  = sprintf( 1 === $days ? $day_one : $day_many, $n( $days ) );
-	$out  = sprintf( $line, $n( $cov['not_indexed'] ), $n( $cov['inspected'] ), $n( $cov['never'] ), $age );
-	$s    = insightweb_index_share( (int) $cov['indexed'], (int) $cov['inspected'] );
-	$published = (int) $cov['inspected'] + (int) $cov['never'];
-	if ( null !== $s['share'] && $published > 0 && $cov['inspected'] / $published < 0.9 ) {
-		$out .= ' ' . sprintf( $about, (int) round( 100 * $s['share'] ), (int) round( 100 * max( $s['share'] - $s['low'], $s['high'] - $s['share'] ) ) );
-	}
-	return $out;
+	return sprintf( $line, $n( $cov['indexed'] ), $n( $cov['inspected'] ), $n( $cov['never'] ), $age );
 }
 
 /**
@@ -119,9 +112,10 @@ function insightweb_index_coverage_site( array $states ): array {
  *
  * @param array  $states  insightweb_si_index_states().
  * @param string $section Section name, e.g. "blog"; '' for the whole site.
+ * @param ?array $live    Paths (as keys) still published; a state for any other path is left out. Null: no check.
  * @return array{inspected: int, indexed: int, not_indexed: int, share: ?float, low: ?float, high: ?float}
  */
-function insightweb_index_section_coverage( array $states, string $section ): array {
+function insightweb_index_section_coverage( array $states, string $section, ?array $live = null ): array {
 	$inspected = 0;
 	$indexed   = 0;
 	foreach ( $states as $path => $st ) {
@@ -130,6 +124,9 @@ function insightweb_index_section_coverage( array $states, string $section ): ar
 			if ( $first !== $section ) {
 				continue;
 			}
+		}
+		if ( null !== $live && ! isset( $live[ (string) $path ] ) ) {
+			continue; // Checked once, but no longer published: not part of the site any more.
 		}
 		++$inspected;
 		$indexed += ! empty( $st[0] ) ? 1 : 0;
@@ -141,17 +138,16 @@ function insightweb_index_section_coverage( array $states, string $section ): ar
 }
 
 /**
- * The line a not-indexed group carries for its section: how many of its inspected pages are indexed, with the interval.
- * Pure. Empty when nothing in the section was inspected.
+ * The line a not-indexed group carries for its section: how many of its checked pages are indexed. No interval (see
+ * insightweb_index_coverage_line()). Pure. Empty when nothing in the section was checked.
  *
- * @param array  $cov   insightweb_index_section_coverage().
- * @param string $line  Translated: "%1$d not indexed of %2$d inspected in this section".
- * @param string $about Translated: "about %1$d%% indexed (± %2$d)".
+ * @param array  $cov  insightweb_index_section_coverage().
+ * @param string $line Translated: "%1$d of %2$d checked pages in this section are indexed".
  * @return string
  */
-function insightweb_index_section_line( array $cov, string $line, string $about ): string {
-	if ( (int) $cov['inspected'] <= 0 || null === $cov['share'] ) {
+function insightweb_index_section_line( array $cov, string $line ): string {
+	if ( (int) $cov['inspected'] <= 0 ) {
 		return '';
 	}
-	return sprintf( $line, (int) $cov['not_indexed'], (int) $cov['inspected'] ) . ' ' . sprintf( $about, (int) round( 100 * $cov['share'] ), (int) round( 100 * max( $cov['share'] - $cov['low'], $cov['high'] - $cov['share'] ) ) );
+	return sprintf( $line, (int) $cov['indexed'], (int) $cov['inspected'] );
 }
