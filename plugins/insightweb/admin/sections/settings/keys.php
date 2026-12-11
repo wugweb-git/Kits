@@ -340,7 +340,16 @@ function insightweb_key_test_psi( string $value ) {
 		return true;
 	}
 	$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
-	$msg  = is_array( $body ) && ! empty( $body['error']['message'] ) ? ' ' . mb_substr( (string) $body['error']['message'], 0, 220 ) : '';
+	$gmsg = is_array( $body ) && ! empty( $body['error']['message'] ) ? (string) $body['error']['message'] : '';
+	// The two refusals that come from the key's Google Cloud project: say what to change in it.
+	if ( false !== stripos( $gmsg, 'API key not valid' ) || 400 === $code && false !== stripos( $gmsg, 'API key' ) ) {
+		return new WP_Error( 'insightweb_key_test', __( 'Google says the key is not valid. In Google Cloud, enable the PageSpeed Insights API for the key\'s project, and set the key\'s API restriction to that API only (or none).', 'insightweb' ) );
+	}
+	if ( false !== stripos( $gmsg, 'has not been used' ) || false !== stripos( $gmsg, 'is disabled' ) ) {
+		return new WP_Error( 'insightweb_key_test', __( 'The PageSpeed Insights API is off for the key\'s Google Cloud project. Enable it under APIs and services, then check again.', 'insightweb' ) );
+	}
+	$msg = insightweb_key_scrub( mb_substr( $gmsg, 0, 220 ), $value );
+	$msg = '' === $msg ? '' : ' ' . $msg;
 	/* translators: 1: HTTP status, 2: Google's message. */
 	return new WP_Error( 'insightweb_key_test', insightweb_key_scrub( trim( sprintf( __( 'Google answered %1$d.%2$s', 'insightweb' ), $code, $msg ) ), $value ) );
 }

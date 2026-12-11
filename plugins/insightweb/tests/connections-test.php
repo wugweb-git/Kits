@@ -222,6 +222,16 @@ t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'stub-bing-
 $GLOBALS['HTTP']['code'] = 200;
 $GLOBALS['HTTP']['body'] = '{"d":[]}';
 t( true === insightweb_key_test_bing( 'stub-bing-key' ), 'bing: a 200 with d passes' );
+/* PageSpeed: Google's two common refusals say what to change. */
+$GLOBALS['HTTP']['code'] = 400;
+$GLOBALS['HTTP']['body'] = '{"error":{"code":400,"message":"API key not valid. Please pass a valid API key."}}';
+$st = insightweb_key_test_psi( 'stub-psi-key' );
+t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'PageSpeed Insights API' ) && false !== strpos( $st->get_error_message(), 'restriction' ), 'psi: an invalid key says to enable the PageSpeed Insights API for the key project and check its restrictions' );
+$GLOBALS['HTTP']['code'] = 403;
+$GLOBALS['HTTP']['body'] = '{"error":{"code":403,"message":"PageSpeed Insights API has not been used in project 123 before or it is disabled."}}';
+$st = insightweb_key_test_psi( 'stub-psi-key' );
+t( is_wp_error( $st ) && false !== strpos( $st->get_error_message(), 'Enable' ), 'psi: a disabled API says to enable it under APIs and services' );
+t( is_wp_error( $st ) && false === strpos( $st->get_error_message(), 'stub-psi-key' ), 'psi: the key is not echoed' );
 
 /* Semrush: the key is in the query string, so it can come back in an error, an echoed URL or a cut body. A key with a space
    differs between urlencode and rawurlencode, so both forms are checked. */
