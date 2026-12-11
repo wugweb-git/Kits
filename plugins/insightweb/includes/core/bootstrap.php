@@ -161,6 +161,7 @@ foreach ( array(
 	'includes/integrations/serp-drivers.php',
 	'includes/integrations/meta.php',
 	'includes/integrations/pinterest.php',
+	'includes/integrations/openai.php',
 	'includes/cron/report-email.php',
 	'includes/cron/rec-daily.php',
 	'includes/imports/tool-imports.php',
