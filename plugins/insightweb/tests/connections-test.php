@@ -262,6 +262,19 @@ $GLOBALS['O']['insightweb_keys']['INSIGHTWEB_OPENAI_STUB'] = 'stub-openai-key';
 $st = insightweb_key_test( 'INSIGHTWEB_OPENAI_STUB' );
 t( true === $st['ok'] && false !== strpos( $st['message'], 'Key accepted' ), 'openai: a test that returns a message shows it, with the key accepted' );
 
+/* Pinterest: a 401 says what the error code means (2 expired token, 3 app on trial access). */
+$pt = array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.pinterest.com/v5/user_account' );
+$GLOBALS['HTTP']['code'] = 401;
+$GLOBALS['HTTP']['body'] = '{"code":2,"message":"Authentication failed"}';
+$r = insightweb_custom_test( $pt, 'stub-pinterest-key' );
+t( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'code 2' ) && false !== strpos( $r->get_error_message(), 'expired' ), 'pinterest: code 2 is shown as an expired access token' );
+$GLOBALS['HTTP']['body'] = '{"code":3,"message":"Your application consumer type is not supported"}';
+$r = insightweb_custom_test( $pt, 'stub-pinterest-key' );
+t( is_wp_error( $r ) && false !== strpos( $r->get_error_message(), 'code 3' ) && false !== strpos( $r->get_error_message(), 'trial' ), 'pinterest: code 3 is shown as an app on trial access' );
+t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'stub-pinterest-key' ), 'pinterest: the key is not echoed' );
+$r = insightweb_custom_test( array( 'kind' => '', 'type' => 'key', 'test_url' => 'https://api.example.com/v5/user_account' ), 'stub-pinterest-key' );
+t( is_wp_error( $r ) && false === strpos( $r->get_error_message(), 'trial' ), 'pinterest: the code meanings apply to Pinterest only' );
+
 /* Semrush: the key is in the query string, so it can come back in an error, an echoed URL or a cut body. A key with a space
    differs between urlencode and rawurlencode, so both forms are checked. */
 $sk = 'Sec ret/K=1';

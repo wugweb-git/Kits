@@ -226,6 +226,17 @@ function insightweb_custom_test( array $def, string $value ) {
 			return __( 'Key accepted. It is a restricted key without model-list permission; that is fine for reads InsightWeb makes.', 'insightweb' );
 		}
 	}
+	// Pinterest's 401 carries its own code: 2 is an expired or invalid access token, 3 is an app still on trial access.
+	if ( 401 === $code && preg_match( '/(^|\.)pinterest\.com$/i', (string) parse_url( $url, PHP_URL_HOST ) ) ) {
+		$json  = json_decode( $body, true );
+		$pcode = is_array( $json ) ? (string) ( $json['code'] ?? '' ) : '';
+		if ( '2' === $pcode ) {
+			return new WP_Error( 'insightweb_key_test', __( 'Pinterest says the access token has expired (code 2). Make a new access token for the app in the Pinterest developer console, and save it here.', 'insightweb' ) );
+		}
+		if ( '3' === $pcode ) {
+			return new WP_Error( 'insightweb_key_test', __( 'Pinterest says this app is on trial access (code 3), which cannot call this endpoint. Request standard access for the app in the Pinterest developer console.', 'insightweb' ) );
+		}
+	}
 	return new WP_Error( 'insightweb_key_test', insightweb_service_message( $code, $body, $value ) );
 }
 
