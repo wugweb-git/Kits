@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 const INSIGHTWEB_SI_BING_CRAWL_CRON = 'insightweb_bing_crawl';
 const INSIGHTWEB_SI_BING_KW_CRON    = 'insightweb_bing_kw';
 const INSIGHTWEB_SI_BING_KW         = 60;
+const INSIGHTWEB_SI_BING_KW_BUDGET  = 50; // Seconds: no new keyword call starts after this, so the run stays inside host time limits (A18). The rest waits for the next month's run.
+const INSIGHTWEB_SI_BING_KW_NEXT    = 'insightweb_bing_kw_next'; // Where the next monthly run starts in the keyword list.
+const INSIGHTWEB_SI_BING_KW_MORE    = 'insightweb_bing_kw_more'; // The follow-up step a run the budget cut short books (A18).
+const INSIGHTWEB_SI_BING_KW_STEP    = 300; // Seconds until that follow-up: 5 minutes, as PageSpeed and URL Inspection.
+const INSIGHTWEB_SI_BING_KW_PASS    = 'insightweb_bing_kw_pass'; // This month's pass: the month and how many keywords it covered.
 const INSIGHTWEB_SI_BING_CRAWL_MAP  = array(
 	'CrawledPages'       => 'crawl-pages',
 	'CrawlErrors'        => 'crawl-errors',
@@ -43,7 +48,7 @@ add_filter(
 		return $s;
 	}
 );
-add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, array( INSIGHTWEB_SI_BING_CRAWL_CRON, INSIGHTWEB_SI_BING_KW_CRON ) ) );
+add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, array( INSIGHTWEB_SI_BING_CRAWL_CRON, INSIGHTWEB_SI_BING_KW_CRON, INSIGHTWEB_SI_BING_KW_MORE ) ) );
 
 add_action(
 	'init',
@@ -157,6 +162,72 @@ function insightweb_si_bing_kw_run( bool $dry = false ): array {
 }
 
 /**
+ * The keyword indexes one run asks for, in order: from $offset, round to the top of the list (A18).
+ *
+ * @param int $count  Keywords in the list.
+ * @param int $offset Where the last run started or stopped.
+ * @return int[]
+ */
+function insightweb_si_bing_kw_order( int $count, int $offset ): array {
+	if ( $count <= 0 ) {
+		return array();
+	}
+	$start = $offset % $count;
+	return array_merge( range( $start, $count - 1 ), $start > 0 ? range( 0, $start - 1 ) : array() );
+}
+
+/**
+ * Where the next monthly run starts: after the keywords this run reached (A18).
+ *
+ * @param int $count   Keywords in the list.
+ * @param int $start   Where this run started.
+ * @param int $reached Keywords this run asked for.
+ */
+function insightweb_si_bing_kw_next_offset( int $count, int $start, int $reached ): int {
+	return $count > 0 ? ( $start + $reached ) % $count : 0;
+}
+
+/**
+ * Whether the time budget is used up. The clock is passed in, so the test can drive it.
+ *
+ * @param float $t0     Microtime when the run started.
+ * @param float $now    Microtime now.
+ * @param int   $budget Seconds.
+ */
+function insightweb_si_bing_kw_over_budget( float $t0, float $now, int $budget = INSIGHTWEB_SI_BING_KW_BUDGET ): bool {
+	return $now - $t0 > $budget;
+}
+
+/**
+ * This month's pass: a new month starts at zero covered.
+ *
+ * @param array  $pass  The stored pass: month, reached.
+ * @param string $month Y-m.
+ */
+function insightweb_si_bing_kw_pass( array $pass, string $month ): array {
+	if ( ( $pass['month'] ?? '' ) !== $month ) {
+		return array(
+			'month'   => $month,
+			'reached' => 0,
+		);
+	}
+	return array(
+		'month'   => $month,
+		'reached' => (int) ( $pass['reached'] ?? 0 ),
+	);
+}
+
+/**
+ * Whether the month's pass still has keywords to cover.
+ *
+ * @param int $count   Keywords in the list.
+ * @param int $reached Keywords covered this month.
+ */
+function insightweb_si_bing_kw_more_left( int $count, int $reached ): bool {
+	return $count > 0 && $reached < $count;
+}
+
+/**
  * The run itself; insightweb_si_bing_kw_run() calls it so a PHP error closes the run.
  *
  * @param bool $dry See above.
@@ -178,19 +249,40 @@ function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 	$p1    = insightweb_si_view_sql( 'p1' );
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $p1 and $quick are the fixed view conditions of insightweb_si_view_sql(); the table is %i.
 	$kws  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label FROM %i WHERE ( {$p1} OR {$quick} ) AND COALESCE(lang, 'en') = 'en' AND label NOT LIKE %s ORDER BY impr28 DESC LIMIT %d", $k, '%' . $wpdb->esc_like( '{' ) . '%', INSIGHTWEB_SI_BING_KW ) );
-	$rows = 0;
-	$fail = array();
-	$cut  = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-84 days' )->format( 'Y-m-d' );
-	$market = insightweb_si_bing_kw_market();
-	foreach ( $kws as $kw ) {
-		$r = insightweb_si_bing_call(
-			'GetKeywordStats',
-			array(
-				'q'        => (string) $kw->label,
-				'country'  => $market['country'],
-				'language' => $market['language'],
-			)
-		);
+	$rows    = 0;
+	$fail    = array();
+	$cut     = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-84 days' )->format( 'Y-m-d' );
+	$market  = insightweb_si_bing_kw_market();
+	$count   = count( $kws );
+	$start   = (int) get_option( INSIGHTWEB_SI_BING_KW_NEXT, 0 );
+	$pass    = insightweb_si_bing_kw_pass( (array) get_option( INSIGHTWEB_SI_BING_KW_PASS, array() ), wp_date( 'Y-m' ) );
+	if ( ! $dry && ! insightweb_si_bing_kw_more_left( $count, $pass['reached'] ) ) {
+		// The month's list is covered: no second pass in the same month (A18).
+		insightweb_si_run_ok( 'bing_kw', array( 'rows' => 0, 'keywords' => $count, 'left' => 0, 'warnings' => array() ) );
+		return array( 'rows' => 0 );
+	}
+	$reached = 0;
+	$stopped = false;
+	$t0      = microtime( true );
+	foreach ( insightweb_si_bing_kw_order( $count, $start ) as $idx ) {
+		if ( insightweb_si_bing_kw_over_budget( $t0, microtime( true ) ) ) {
+			$stopped = true; // Out of time: the rest is asked for in a follow-up step from here (A18).
+			break;
+		}
+		$kw = $kws[ $idx ];
+		++$reached;
+		try {
+			$r = insightweb_si_bing_call(
+				'GetKeywordStats',
+				array(
+					'q'        => (string) $kw->label,
+					'country'  => $market['country'],
+					'language' => $market['language'],
+				)
+			);
+		} catch ( Throwable $e ) {
+			$r = new WP_Error( 'bing_kw', $e->getMessage() ); // One failed call does not end the run unclosed (A18).
+		}
 		if ( is_wp_error( $r ) ) {
 			$fail[] = $kw->label . ': ' . $r->get_error_message();
 			if ( count( $fail ) >= 3 ) {
@@ -227,6 +319,13 @@ function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 			'warnings' => $fail,
 		);
 	}
+	// The next step starts where this one stopped (A18); the pass counts what it covered this month.
+	update_option( INSIGHTWEB_SI_BING_KW_NEXT, insightweb_si_bing_kw_next_offset( $count, $start, $reached ), false );
+	$pass['reached'] += $reached;
+	update_option( INSIGHTWEB_SI_BING_KW_PASS, $pass, false );
+	if ( $stopped && insightweb_si_bing_kw_more_left( $count, $pass['reached'] ) && ! wp_next_scheduled( INSIGHTWEB_SI_BING_KW_MORE ) ) {
+		wp_schedule_single_event( time() + INSIGHTWEB_SI_BING_KW_STEP, INSIGHTWEB_SI_BING_KW_MORE ); // A follow-up step, 5 minutes on (A18).
+	}
 	// Only the last 12 weeks of volumes are kept.
 	$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE src = 'bing' AND metric = 'kw-volume' AND period = 'week' AND d < %s", $o, $cut ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	if ( ! $rows && $fail ) {
@@ -237,6 +336,7 @@ function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 			array(
 				'rows'     => $rows,
 				'keywords' => count( $kws ),
+				'left'     => max( 0, $count - $pass['reached'] ), // not yet covered this month: the follow-up steps ask for them
 				'warnings' => $fail,
 			)
 		);
@@ -244,4 +344,5 @@ function insightweb_si_bing_kw_run_unguarded( bool $dry = false ): array {
 	return array( 'rows' => $rows );
 }
 add_action( INSIGHTWEB_SI_BING_KW_CRON, fn() => insightweb_si_bing_kw_run() );
+add_action( INSIGHTWEB_SI_BING_KW_MORE, fn() => insightweb_si_bing_kw_run() ); // A follow-up step (A18).
 
