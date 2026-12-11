@@ -3,10 +3,11 @@
  * The batched link writer (A20): insightweb_si_link_put_many() gives the same codes and the same rows as one call of
  * insightweb_si_link_put() per row, in statements of up to 200 rows.
  *
- * 1. Codes and final rows match the single-row writer on the same input (added 1, updated 2, failed or invalid -1).
+ * 1. Codes and final rows match the single-row writer on the same input (added 1, updated 2, unchanged 0, failed or invalid -1).
  * 2. 450 rows go in 3 insert statements.
  * 3. The MySQL statement keeps the single-row ON DUPLICATE KEY UPDATE clause verbatim; the SQLite form uses ON CONFLICT.
- * 4. A failed statement marks every row of its chunk as failed.
+ * 4. A failed statement is retried row by row, so only the rows that still fail count as failed.
+ * 5. A row that changes nothing returns 0, as the single writer does on MySQL (2 only for a changed row).
  *
  * Plain PHP with stand-ins for WordPress; SQLite through PDO stands in for the database.
  * Usage: php plugins/insightweb/tests/links-batch-test.php
@@ -59,6 +60,10 @@ class BatchDb {
 	}
 	public function query( $sql ) {
 		$this->queries[] = $sql;
+		if ( false !== strpos( $sql, 'bad.example' ) ) { // a statement that cannot be written (a stand-in for a row too large for the server)
+			$this->last_error = 'bad row';
+			return false;
+		}
 		try {
 			$st = $this->pdo->prepare( $sql );
 			$st->execute();
@@ -80,6 +85,16 @@ class BatchDb {
 	public function get_var( $sql ) {
 		$this->queries[] = $sql;
 		return $this->pdo->query( $sql )->fetchColumn();
+	}
+	public function get_results( $sql, $output = 'OBJECT' ) {
+		$this->queries[] = $sql;
+		try {
+			$rows = $this->pdo->query( $sql )->fetchAll( PDO::FETCH_ASSOC );
+		} catch ( PDOException $e ) {
+			$this->last_error = $e->getMessage();
+			return array();
+		}
+		return 'ARRAY_A' === $output ? $rows : array_map( fn( $r ) => (object) $r, $rows );
 	}
 }
 
@@ -134,7 +149,7 @@ list( $bpdo, $bdb ) = fresh_db();
 $wpdb               = $bdb;
 $batch              = insightweb_si_link_put_many( $rows );
 $batch_rows         = $bpdo->query( 'SELECT link_key, first_seen, last_seen, links, anchor FROM insightweb_links ORDER BY link_key, anchor' )->fetchAll( PDO::FETCH_ASSOC );
-$t( array( 1, 1, 2, -1, 2 ) === $single, 'single: the sequence gives added, added, updated, invalid, updated (' . implode( ',', $single ) . ')' );
+$t( array( 1, 1, 2, -1, 0 ) === $single, 'single: the sequence gives added, added, updated, invalid, unchanged (' . implode( ',', $single ) . ')' );
 $t( $single === $batch, 'batch: the same codes as one call per row (' . implode( ',', $batch ) . ')' );
 $t( $single_rows === $batch_rows && 2 === count( $batch_rows ), 'batch: the same final rows as one call per row' );
 
@@ -159,10 +174,49 @@ $t( 2 === substr_count( $my, '(%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s)' 
 $t( false === strpos( $my, 'ON CONFLICT' ), 'mysql: no SQLite clause in the MySQL statement' );
 $t( false !== strpos( $sq, 'ON CONFLICT (link_key) DO UPDATE' ) && false === strpos( $sq, 'ON DUPLICATE KEY' ), 'sqlite: the batch uses ON CONFLICT' );
 
-// 4. A failed statement fails every row of its chunk.
+// 4. A failed statement is retried row by row: the good rows are written and only the bad row counts as failed.
 $wpdb = new BatchDb( new PDO( 'sqlite::memory:' ) ); // no links table: the read and the insert both fail
 $lost = insightweb_si_link_put_many( array( $base, $base ) );
-$t( array( -1, -1 ) === $lost, 'failed: a chunk whose statement fails marks every row failed (' . implode( ',', $lost ) . ')' );
+$t( array( -1, -1 ) === $lost, 'failed: with no links table every row fails (' . implode( ',', $lost ) . ')' );
+
+list( $ppdo, $pdb ) = fresh_db();
+$wpdb               = $pdb;
+$bad                = array_merge( $base, array( 'from_url' => 'https://bad.example/x' ) );
+$good2              = array_merge( $base, array( 'from_url' => 'https://press.example/c' ) );
+$partial            = insightweb_si_link_put_many( array( $base, $bad, $good2 ) );
+$t( array( 1, -1, 1 ) === $partial, 'failed row: the good rows of a failed chunk are written, the bad one counts failed (' . implode( ',', $partial ) . ')' );
+$t( 2 === (int) $ppdo->query( 'SELECT COUNT(*) FROM insightweb_links' )->fetchColumn(), 'failed row: two links are stored' );
+
+// 5. A row that changes nothing returns 0; a changed row returns 2. Batch and single writer agree.
+list( $udpdo, $udb ) = fresh_db();
+$wpdb                = $udb;
+foreach ( $rows as $r ) {
+	insightweb_si_link_put( $r );
+}
+$single_again = array();
+foreach ( $rows as $r ) {
+	$single_again[] = insightweb_si_link_put( $r );
+}
+list( $ubpdo, $ubdb ) = fresh_db();
+$wpdb                 = $ubdb;
+insightweb_si_link_put_many( $rows );
+$batch_again = insightweb_si_link_put_many( $rows );
+$t( array( 0, 0, 0, -1, 0 ) === $single_again, 'unchanged: the single writer returns 0 for rows that change nothing (' . implode( ',', $single_again ) . ')' );
+$t( $single_again === $batch_again, 'unchanged: the batch returns the same codes as the single writer (' . implode( ',', $batch_again ) . ')' );
+
+// 6. The import summary shows the rows the database could not save, apart from the skipped ones (A20).
+function get_current_user_id() { return 1; }
+function get_transient( $k ) { return $GLOBALS['iw_result']; }
+function delete_transient( $k ) { return true; }
+function esc_html( $s ) { return (string) $s; }
+function number_format_i18n( $n ) { return number_format( (float) $n ); }
+function wp_admin_notice( $msg, $args = array() ) { $GLOBALS['iw_notice'] = $msg; }
+$GLOBALS['iw_result'] = array( 'kind' => 'sites', 'added' => 1, 'updated' => 0, 'failed' => 2, 'skipped' => 0, 'pages' => 0, 'dr' => 0, 'error' => '' );
+$_GET['links_imported'] = '1';
+insightweb_si_links_import_notice();
+$notice = (string) $GLOBALS['iw_notice'];
+$t( false !== strpos( $notice, '2 rows could not be saved' ), 'summary: the failed rows are shown as not saved (' . $notice . ')' );
+$t( false !== strpos( $notice, ' 0 rows skipped' ), 'summary: failed rows are not counted as skipped' );
 
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

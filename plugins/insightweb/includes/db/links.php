@@ -100,14 +100,18 @@ function insightweb_si_link_put( array $l ): int {
 	if ( insightweb_si_db_is_sqlite() ) {
 		// SQLite: one statement whose SET merges inside the database (MIN and MAX for the MySQL LEAST and GREATEST), so a
 		// stale writer cannot roll a date or the count back (A28, B2). The count says added (1) or updated (2).
-		$existed = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE link_key = %s', $t, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$n       = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$stored = $wpdb->get_results( $wpdb->prepare( 'SELECT first_seen, last_seen, links FROM %i WHERE link_key = %s', $t, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$cur    = $stored ? (array) $stored[0] : null;
+		$n      = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) VALUES (%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s) ON CONFLICT (link_key) DO UPDATE SET first_seen = MIN(COALESCE(first_seen, excluded.first_seen), excluded.first_seen), last_seen = MAX(COALESCE(last_seen, excluded.last_seen), excluded.last_seen), links = MAX(links, excluded.links)',
 				...array_merge( array( $t ), $values )
 			)
 		);
-		return false === $n ? -1 : ( $existed ? 2 : 1 );
+		if ( false === $n ) {
+			return -1;
+		}
+		return null === $cur ? 1 : ( insightweb_si_link_changed( $cur, $values ) ? 2 : 0 );
 	}
 	$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->prepare(
@@ -116,6 +120,44 @@ function insightweb_si_link_put( array $l ): int {
 		)
 	);
 	return false === $n ? -1 : (int) $n;
+}
+
+/**
+ * The stored row after $v is written over it, by the merge both upserts do: the earlier first_seen, the later last_seen and
+ * the higher links (the same rule as the single writer's statement).
+ *
+ * @param array|null $cur The stored row's first_seen, last_seen and links, or null when there is no row.
+ * @param array      $v   The new row's values, as insightweb_si_link_row() gives them.
+ * @return array{first_seen: string, last_seen: string, links: int}
+ */
+function insightweb_si_link_merge( ?array $cur, array $v ): array {
+	$new_first = (string) $v[6];
+	$new_last  = (string) $v[7];
+	$new_links = (int) $v[5];
+	if ( null === $cur ) {
+		return array( 'first_seen' => $new_first, 'last_seen' => $new_last, 'links' => $new_links );
+	}
+	return array(
+		'first_seen' => null === $cur['first_seen'] ? $new_first : min( (string) $cur['first_seen'], $new_first ),
+		'last_seen'  => null === $cur['last_seen'] ? $new_last : max( (string) $cur['last_seen'], $new_last ),
+		'links'      => max( (int) $cur['links'], $new_links ),
+	);
+}
+
+/**
+ * Whether writing $v over the stored row changes it. MySQL reports the same: 2 for a changed row, 0 for an unchanged one (A20).
+ *
+ * @param array|null $cur The stored row's first_seen, last_seen and links, or null when there is no row.
+ * @param array      $v   The new row's values.
+ */
+function insightweb_si_link_changed( ?array $cur, array $v ): bool {
+	if ( null === $cur ) {
+		return true;
+	}
+	$m = insightweb_si_link_merge( $cur, $v );
+	return null === $cur['first_seen'] || (string) $cur['first_seen'] !== $m['first_seen']
+		|| null === $cur['last_seen'] || (string) $cur['last_seen'] !== $m['last_seen']
+		|| (int) $cur['links'] !== $m['links'];
 }
 
 /**
@@ -136,8 +178,9 @@ function insightweb_si_link_batch_sql( int $n, bool $sqlite ): string {
 
 /**
  * Add or move many links, in statements of up to 200 rows. One code per input row, in order, as insightweb_si_link_put()
- * gives for it: 1 added, 2 updated (already there, or repeated earlier in this call), -1 failed or not valid. A chunk whose
- * statement fails marks all its rows -1 (A20).
+ * gives for it: 1 added, 2 updated, 0 unchanged, -1 failed or not valid. The rows of a chunk are compared in order, so a
+ * repeat in the chunk sees the row before it. When a chunk's statement fails, none of its rows was written: they are
+ * written one by one with insightweb_si_link_put(), so only the rows that still fail count as failed (A20).
  *
  * @param array[] $rows Rows as insightweb_si_link_put() takes them.
  * @return int[]
@@ -155,22 +198,33 @@ function insightweb_si_link_put_many( array $rows ): array {
 	$t      = insightweb_si_table( 'links' );
 	$sqlite = insightweb_si_db_is_sqlite();
 	foreach ( array_chunk( $ok, 200, true ) as $chunk ) {
-		$keys = array_values( array_unique( array_map( fn( $r ) => $r['key'], $chunk ) ) );
-		$have = array();
-		$in   = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
-		foreach ( (array) $wpdb->get_col( $wpdb->prepare( 'SELECT link_key FROM %i WHERE link_key IN (' . $in . ')', ...array_merge( array( $t ), $keys ) ) ) as $k ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$have[ $k ] = true;
+		$keys  = array_values( array_unique( array_map( fn( $r ) => $r['key'], $chunk ) ) );
+		$state = array(); // link_key => stored first_seen, last_seen and links, as the chunk's rows change them
+		$in    = implode( ', ', array_fill( 0, count( $keys ), '%s' ) );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( 'SELECT link_key, first_seen, last_seen, links FROM %i WHERE link_key IN (' . $in . ')', ...array_merge( array( $t ), $keys ) ) ) as $have ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$state[ $have->link_key ?? '' ] = array(
+				'first_seen' => $have->first_seen ?? null,
+				'last_seen'  => $have->last_seen ?? null,
+				'links'      => $have->links ?? 0,
+			);
 		}
 		$args = array( $t );
 		$part = array();
 		foreach ( $chunk as $i => $row ) {
-			$part[ $i ]          = isset( $have[ $row['key'] ] ) ? 2 : 1;
-			$have[ $row['key'] ] = true;
-			$args                = array_merge( $args, $row['values'] );
+			$cur                  = $state[ $row['key'] ] ?? null;
+			$part[ $i ]           = null === $cur ? 1 : ( insightweb_si_link_changed( $cur, $row['values'] ) ? 2 : 0 );
+			$state[ $row['key'] ] = insightweb_si_link_merge( $cur, $row['values'] );
+			$args                 = array_merge( $args, $row['values'] );
 		}
 		$n = $wpdb->query( $wpdb->prepare( insightweb_si_link_batch_sql( count( $chunk ), $sqlite ), ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		if ( false === $n ) {
+			foreach ( array_keys( $part ) as $i ) {
+				$codes[ $i ] = insightweb_si_link_put( (array) $rows[ $i ] );
+			}
+			continue;
+		}
 		foreach ( $part as $i => $code ) {
-			$codes[ $i ] = false === $n ? -1 : $code;
+			$codes[ $i ] = $code;
 		}
 	}
 	return $codes;

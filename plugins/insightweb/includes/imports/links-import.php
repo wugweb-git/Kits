@@ -366,7 +366,11 @@ function insightweb_si_links_import_notice(): void {
 		'list'   => __( 'List', 'insightweb' ),
 	);
 	/* translators: 1: kind of export, 2: links added, 3: links already there (dates updated), 4: linked pages, 5: DR values, 6: rows skipped. */
-	$msg = sprintf( __( '%1$s imported: %2$s links added, %3$s already there (dates updated), %4$s linked pages, %5$s DR values; %6$s rows skipped.', 'insightweb' ), $kinds[ $r['kind'] ] ?? '', number_format_i18n( (int) $r['added'] ), number_format_i18n( (int) $r['updated'] ), number_format_i18n( (int) $r['pages'] ), number_format_i18n( (int) $r['dr'] ), number_format_i18n( (int) $r['skipped'] + (int) $r['failed'] ) );
+	$msg = sprintf( __( '%1$s imported: %2$s links added, %3$s already there (dates updated), %4$s linked pages, %5$s DR values; %6$s rows skipped.', 'insightweb' ), $kinds[ $r['kind'] ] ?? '', number_format_i18n( (int) $r['added'] ), number_format_i18n( (int) $r['updated'] ), number_format_i18n( (int) $r['pages'] ), number_format_i18n( (int) $r['dr'] ), number_format_i18n( (int) $r['skipped'] ) );
+	if ( (int) ( $r['failed'] ?? 0 ) > 0 ) { // rows the database refused after their chunk was retried row by row (A20)
+		/* translators: %s: rows the database could not save. */
+		$msg .= ' ' . sprintf( __( '%s rows could not be saved.', 'insightweb' ), number_format_i18n( (int) $r['failed'] ) );
+	}
 	wp_admin_notice( esc_html( $msg ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 }
 
