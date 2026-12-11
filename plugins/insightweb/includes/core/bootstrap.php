@@ -159,6 +159,7 @@ foreach ( array(
 	'includes/integrations/brightdata.php',
 	'includes/integrations/glimpse.php',
 	'includes/integrations/serp-drivers.php',
+	'includes/integrations/meta.php',
 	'includes/cron/report-email.php',
 	'includes/cron/rec-daily.php',
 	'includes/imports/tool-imports.php',

@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Added: a Meta (Facebook) integration kind. Once its key passes Check, it reads the campaigns of one ad account (last 28 days, ads_read) and the clicks of one Facebook Page each day, within 100 Graph calls a month. The card names a missing permission and the last read's outcome. A generic integration on a facebook.com address is offered the kind, never changed by itself. The token goes in the Authorization header and is never logged. Tests: `tests/meta-adapter-test.php`.
 - Added: a Google Trends RSS item that matches a topic or keyword keeps its rank in the feed and up to three news items (title, source, link) as Rising figures. A 404 or 410 says the Trends feed is unavailable rather than that there were no trends, a country code that is not two letters is refused before the request, and a feed with no items says so. Tests: `tests/trends-test.php`.
 - Fixed: a failed URL Inspection or property-types run shows on the Search Console card, and a failed monthly PageSpeed repair shows on the PageSpeed Insights card; before, those failures were logged but no card showed them. Tests: `tests/card-run-keys-test.php`.
 - Fixed: on a narrow screen (768 and 375 px) the Filters panel of Keywords and Rising stays inside the table's toolbar row instead of running past the right edge, and the Overview note's text field shrinks to fit the screen. Tests: checked in a local Playground at 375, 768 and 1440 px.

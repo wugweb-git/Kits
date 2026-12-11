@@ -181,7 +181,7 @@ function insightweb_custom_auth_parts( array $def, string $value, string $url ):
 function insightweb_custom_test( array $def, string $value ) {
 	$kind_fn = function_exists( 'insightweb_integration_kinds' ) ? ( insightweb_integration_kinds()[ (string) ( $def['kind'] ?? '' ) ]['test'] ?? null ) : null;
 	if ( is_callable( $kind_fn ) ) {
-		return call_user_func( $kind_fn, $value ); // a driver's own free check (credit balance), never a paid call
+		return call_user_func( $kind_fn, $value, (string) ( $def['slug'] ?? '' ) ); // a driver's own free check (credit balance), never a paid call
 	}
 	$kind_test = function_exists( 'insightweb_integration_kinds' ) ? (string) ( insightweb_integration_kinds()[ (string) ( $def['kind'] ?? '' ) ]['test_url'] ?? '' ) : '';
 	$url       = '' !== (string) $def['test_url'] ? (string) $def['test_url'] : ( '' !== $kind_test ? $kind_test : ( 'url' === $def['type'] ? $value : '' ) ); // A kind may carry its own free test call (OpenRush: the credit balance).

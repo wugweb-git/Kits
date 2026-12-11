@@ -792,5 +792,8 @@ function insightweb_custom_row_status( string $slug ): array {
 	$checks  = get_option( INSIGHTWEB_CHECKS_OPTION, array() );
 	$check   = is_array( $checks[ 'custom-' . $slug ] ?? null ) ? $checks[ 'custom-' . $slug ] : null;
 	$cwhen   = is_array( $check ) && ! empty( $check['at'] ) ? wp_date( 'j M Y, H:i', (int) $check['at'] ) : '';
+	if ( 'meta' === (string) ( insightweb_custom_all()[ $slug ]['kind'] ?? '' ) && function_exists( 'insightweb_meta_row_status' ) ) { // Meta reads by its own job: its own status, not the reader's.
+		return insightweb_meta_row_status( insightweb_meta_state( $slug ), $check, $cwhen );
+	}
 	return insightweb_custom_status( insightweb_reader_status( $saved, $when ), $check, $cwhen );
 }
