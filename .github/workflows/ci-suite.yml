@@ -257,6 +257,7 @@ jobs:
           php plugins/insightweb/tests/rankmath-fallback-test.php
           php plugins/insightweb/tests/brightdata-pause-test.php
           php plugins/insightweb/tests/drivers-state-test.php
+          php plugins/insightweb/tests/driver-budget-per-entry-test.php
           php plugins/insightweb/tests/cloro-remaining-test.php
           php plugins/insightweb/tests/meta-adapter-test.php
           php plugins/insightweb/tests/pinterest-adapter-test.php

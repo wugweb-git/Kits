@@ -114,7 +114,7 @@ add_filter(
 					'driver'   => static fn( array $data ) => insightweb_drv_fetch( $kind, $data ),
 					'src'      => $s['src'],
 					'note'     => $s['note'],
-					'test'     => static fn( string $value ) => insightweb_drv_test( $kind, $value ),
+					'test'     => static fn( string $value, $ctx = '' ) => insightweb_drv_test( $kind, $value, insightweb_drv_entry_key( $ctx ) ),
 				)
 			);
 		}
@@ -344,8 +344,8 @@ function insightweb_drv_message( int $code, array $data ): string {
  * @param string $kind  Driver kind.
  * @param string $value Key, token or embed address.
  */
-function insightweb_drv_credits( string $kind, string $value ) {
-	$st  = insightweb_drv_state( $kind );
+function insightweb_drv_credits( string $kind, string $value, string $key = '' ) {
+	$st  = insightweb_drv_state( $kind, $key );
 	$out = array(
 		'left'   => null,
 		'total'  => null,
@@ -405,7 +405,7 @@ function insightweb_drv_credits( string $kind, string $value ) {
  * @param string $value Key, token or embed address.
  * @return true|WP_Error
  */
-function insightweb_drv_test( string $kind, string $value ) {
+function insightweb_drv_test( string $kind, string $value, string $key = '' ) {
 	if ( '' === $value ) {
 		return new WP_Error( 'insightweb_key_test', __( 'Nothing is saved to test.', 'insightweb' ) );
 	}
@@ -420,23 +420,28 @@ function insightweb_drv_test( string $kind, string $value ) {
 		}
 		return in_array( $r[0], array( 401, 403 ), true ) ? new WP_Error( 'insightweb_key_test', insightweb_drv_message( $r[0], $r[1] ) ) : true;
 	}
-	$c = insightweb_drv_credits( $kind, $value );
+	$c = insightweb_drv_credits( $kind, $value, $key );
 	if ( is_wp_error( $c ) ) {
 		if ( 'insightweb_drv_key' === $c->get_error_code() ) {
-			insightweb_drv_state_save( $kind, array( 'key_bad' => true ) ); // the row says "Key failed"
+			insightweb_drv_state_save( $kind, array( 'key_bad' => true ), $key ); // the row says "Key failed"
 		}
 		return new WP_Error( 'insightweb_key_test', $c->get_error_message() );
 	}
-	insightweb_drv_state_save( $kind, array_merge( array_filter( $c, fn( $v ) => null !== $v && 0 !== $v ), array( 'checked' => time(), 'key_bad' => false ) ) ); // an unknown balance keeps the last known one
+	insightweb_drv_state_save( $kind, array_merge( array_filter( $c, fn( $v ) => null !== $v && 0 !== $v ), array( 'checked' => time(), 'key_bad' => false ) ), $key ); // an unknown balance keeps the last known one
 	return true;
 }
 
 /* ---------- State and budget ---------- */
 
 /** The stored state of one driver: month, used, left, total, resets, paused (quota|''), key_bad, offset, spent, checked, empty. */
-function insightweb_drv_state( string $kind ): array {
+function insightweb_drv_state( string $kind, string $key = '' ): array {
 	$all = get_option( INSIGHTWEB_DRV_STATE, array() );
-	$st  = is_array( $all ) && is_array( $all[ $kind ] ?? null ) ? $all[ $kind ] : array();
+	$all = is_array( $all ) ? $all : array();
+	$k   = '' !== $key ? $key : $kind;
+	$st  = is_array( $all[ $k ] ?? null ) ? $all[ $k ] : array();
+	if ( '' !== $key && $key !== $kind && ! isset( $all[ $key ] ) && is_array( $all[ $kind ] ?? null ) && insightweb_drv_entries_of( $kind ) <= 1 ) {
+		$st = $all[ $kind ]; // carry-over: the one saved entry of this kind keeps the count it already has this month
+	}
 	$now = gmdate( 'Y-m' );
 	if ( ( $st['month'] ?? '' ) !== $now ) { // a new month: the budget starts again; a refilling plan is no longer paused
 		$st['month'] = $now;
@@ -448,11 +453,34 @@ function insightweb_drv_state( string $kind ): array {
 	return $st;
 }
 
-/** Merge values into a driver's stored state. */
-function insightweb_drv_state_save( string $kind, array $set ): void {
-	$all          = get_option( INSIGHTWEB_DRV_STATE, array() );
-	$all          = is_array( $all ) ? $all : array();
-	$all[ $kind ] = array_merge( insightweb_drv_state( $kind ), $set );
+/**
+ * How many saved custom entries use this driver kind (1 when the list is not there, so a single entry is assumed). Pure.
+ *
+ * @param string $kind Driver kind.
+ */
+function insightweb_drv_entries_of( string $kind ): int {
+	if ( ! function_exists( 'insightweb_custom_all' ) ) {
+		return 1;
+	}
+	return count( array_filter( insightweb_custom_all(), static fn( $d ) => (string) ( $d['kind'] ?? '' ) === $kind ) );
+}
+
+/**
+ * The driver state key for a saved entry: its connection id (custom-<slug>), or '' (the kind's own record) when there is none.
+ *
+ * @param array|string $ctx The entry's definition, or its slug.
+ */
+function insightweb_drv_entry_key( $ctx ): string {
+	$slug = is_array( $ctx ) ? (string) ( $ctx['slug'] ?? '' ) : (string) $ctx;
+	return '' !== $slug ? 'custom-' . $slug : '';
+}
+
+/** Merge values into a driver's stored state: the entry's own record when it has a key, else the kind's. */
+function insightweb_drv_state_save( string $kind, array $set, string $key = '' ): void {
+	$all       = get_option( INSIGHTWEB_DRV_STATE, array() );
+	$all       = is_array( $all ) ? $all : array();
+	$k         = '' !== $key ? $key : $kind;
+	$all[ $k ] = array_merge( insightweb_drv_state( $kind, $key ), $set );
 	update_option( INSIGHTWEB_DRV_STATE, $all, false );
 }
 
@@ -573,9 +601,9 @@ function insightweb_drv_report( ?array $set = null ): array {
  * @param string $kind Driver kind.
  * @param array  $set  The counts of the run.
  */
-function insightweb_drv_note( string $kind, array $set ): void {
+function insightweb_drv_note( string $kind, array $set, string $key = '' ): void {
 	$spec = insightweb_drv_specs()[ $kind ] ?? array( 'budget' => 0 );
-	$st   = insightweb_drv_state( $kind );
+	$st   = insightweb_drv_state( $kind, $key );
 	$left = isset( $st['left'] ) && is_numeric( $st['left'] ) ? (float) $st['left'] : null;
 	if ( null !== $left && 'treg' === $kind ) {
 		$left = $left / 1000000; // micro-dollars
@@ -780,22 +808,23 @@ function insightweb_drv_openseo_call( string $embed, array $args ) {
  * @return array|WP_Error Rows.
  */
 function insightweb_drv_fetch( string $kind, array $data ) {
+	$key = (string) ( $data['id'] ?? '' ); // one budget per saved entry
 	$spec  = insightweb_drv_specs()[ $kind ] ?? null;
 	$value = trim( (string) ( $data['value'] ?? '' ) );
 	if ( ! $spec || '' === $value ) {
 		return new WP_Error( 'insightweb_drv', __( 'No key is saved for this integration.', 'insightweb' ) );
 	}
-	$st = insightweb_drv_state( $kind );
+	$st = insightweb_drv_state( $kind, $key );
 	if ( 'quota' === ( $st['paused'] ?? '' ) ) {
-		$c = insightweb_drv_credits( $kind, $value ); // free: has the balance come back?
+		$c = insightweb_drv_credits( $kind, $value, $key ); // free: has the balance come back?
 		if ( is_wp_error( $c ) || null === $c['left'] || $c['left'] < max( 1, (int) $spec['per_call'] ) ) {
 			return new WP_Error( 'insightweb_drv_quota', __( 'Paused: the free credits are used up. It starts again when they come back.', 'insightweb' ) );
 		}
-		insightweb_drv_state_save( $kind, array_merge( $c, array( 'paused' => '' ) ) );
+		insightweb_drv_state_save( $kind, array_merge( $c, array( 'paused' => '' ) ), $key );
 	}
 	$allow = insightweb_drv_allow( (int) $spec['budget'], (int) ( $st['used'] ?? 0 ) );
 	if ( $allow < 1 ) {
-		insightweb_drv_note( $kind, array( 'asked' => 0, 'reason' => 'budget' ) );
+		insightweb_drv_note( $kind, array( 'asked' => 0, 'reason' => 'budget' ), $key );
 		return array(); // this month's budget is spent; nothing to do
 	}
 	$domain = insightweb_drv_domain();
@@ -821,20 +850,20 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 			$found += count( (array) ( $one['data']['results']['rows'] ?? array() ) );
 			$rows   = array_merge( $rows, insightweb_drv_read_openseo( $one ) );
 		}
-		insightweb_drv_state_save( $kind, array( 'used' => (int) ( $st['used'] ?? 0 ) + 1, 'empty' => $found > 0 && ! $rows, 'last' => time() ) );
-		insightweb_drv_note( $kind, array( 'unit' => 'tracker', 'asked' => $read, 'answered' => $read, 'found' => count( $rows ), 'reason' => ! $cfgs ? 'no trackers' : ( $rows ? '' : 'no positions' ) ) );
+		insightweb_drv_state_save( $kind, array( 'used' => (int) ( $st['used'] ?? 0 ) + 1, 'empty' => $found > 0 && ! $rows, 'last' => time() ), $key );
+		insightweb_drv_note( $kind, array( 'unit' => 'tracker', 'asked' => $read, 'answered' => $read, 'found' => count( $rows ), 'reason' => ! $cfgs ? 'no trackers' : ( $rows ? '' : 'no positions' ) ), $key );
 		return $stop && ! $rows ? $stop : $rows;
 	}
 
 	$terms = insightweb_drv_terms();
 	if ( ! $terms ) {
-		insightweb_drv_note( $kind, array( 'asked' => 0, 'reason' => 'no keywords' ) );
+		insightweb_drv_note( $kind, array( 'asked' => 0, 'reason' => 'no keywords' ), $key );
 		return array(); // nothing to check yet: a reason in the run log, not a failure
 	}
 	$m = insightweb_drv_market();
 
 	if ( 'openrush' === $kind ) {
-		insightweb_drv_state_save( $kind, array( 'used' => (int) ( $st['used'] ?? 0 ) + 1 ) ); // counted before the call, so a run the host cuts off mid-call still counts it
+		insightweb_drv_state_save( $kind, array( 'used' => (int) ( $st['used'] ?? 0 ) + 1 ), $key ); // counted before the call, so a run the host cuts off mid-call still counts it
 		$r = insightweb_drv_http(
 			'POST',
 			'https://api.openrush.com/v1/tools/inspect_search_visibility',
@@ -864,14 +893,15 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		$organic              = 0;
 		// Saved before every call and after every answer: a run the host cuts off mid-loop has already recorded the calls
 		// it paid for and the keywords it reached, so next week neither is paid for again.
-		$mark = function () use ( $kind, $st, $terms, &$used, &$done, &$spent ) {
+		$mark = function () use ( $kind, $key, $st, $terms, &$used, &$done, &$spent ) {
 			insightweb_drv_state_save(
 				$kind,
 				array(
 					'used'   => (int) ( $st['used'] ?? 0 ) + $used,
 					'offset' => ( (int) ( $st['offset'] ?? 0 ) + $done ) % max( 1, count( $terms ) ),
 					'spent'  => $spent,
-				)
+				),
+				$key
 			);
 		};
 		foreach ( $batch as $kw ) {
@@ -887,7 +917,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 				$spent += (float) ( $r[2]['x-treg-cost-micro'] ?? 0 );
 			}
 			if ( is_numeric( $r[2]['x-credits-remaining'] ?? null ) ) { // OpenSERP sends the balance with each search
-				insightweb_drv_state_save( $kind, array( 'left' => (float) $r[2]['x-credits-remaining'] ) );
+				insightweb_drv_state_save( $kind, array( 'left' => (float) $r[2]['x-credits-remaining'] ), $key );
 			}
 			if ( 200 !== $r[0] ) {
 				$why = insightweb_drv_problem( $r[0], $r[1] );
@@ -912,7 +942,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 				if ( ! is_wp_error( $again ) && 200 === $again[0] ) {
 					$row = $fn( $again[1], $kw, $domain );
 					if ( is_numeric( $again[2]['x-credits-remaining'] ?? null ) ) {
-						insightweb_drv_state_save( $kind, array( 'left' => (float) $again[2]['x-credits-remaining'] ) );
+						insightweb_drv_state_save( $kind, array( 'left' => (float) $again[2]['x-credits-remaining'] ), $key );
 					}
 				}
 			}
@@ -926,7 +956,7 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 		if ( $stop ) { // the keywords not reached come first next time
 			$next = ( (int) ( $st['offset'] ?? 0 ) + $done ) % max( 1, count( $terms ) );
 		}
-		insightweb_drv_state_save( $kind, array( 'offset' => $next, 'spent' => $spent ) );
+		insightweb_drv_state_save( $kind, array( 'offset' => $next, 'spent' => $spent ), $key );
 		$note = array( 'asked' => $asked, 'answered' => $answered, 'organic' => $organic );
 	}
 
@@ -945,13 +975,13 @@ function insightweb_drv_fetch( string $kind, array $data ) {
 	} else {
 		$save['key_bad'] = false;
 	}
-	insightweb_drv_state_save( $kind, $save );
-	$c = insightweb_drv_credits( $kind, $value ); // free: keep the label current
+	insightweb_drv_state_save( $kind, $save, $key );
+	$c = insightweb_drv_credits( $kind, $value, $key ); // free: keep the label current
 	if ( ! is_wp_error( $c ) && null !== $c['left'] ) {
-		insightweb_drv_state_save( $kind, $c );
+		insightweb_drv_state_save( $kind, $c, $key );
 	}
 	$note['found'] = count( $rows );
-	insightweb_drv_note( $kind, $note );
+	insightweb_drv_note( $kind, $note, $key );
 	return $stop && ! $rows ? $stop : $rows;
 }
 
@@ -1080,7 +1110,7 @@ function insightweb_drv_labels_html( string $conn_id ): string {
 		return '';
 	}
 	$out = '';
-	foreach ( insightweb_drv_labels( (string) $d['kind'], insightweb_drv_state( (string) $d['kind'] ) ) as $l ) {
+	foreach ( insightweb_drv_labels( (string) $d['kind'], insightweb_drv_state( (string) $d['kind'], $conn_id ) ) as $l ) {
 		$out .= '<span class="insightweb-drv-label" title="' . esc_attr( $l[2] ) . '">' . insightweb_pill( $l[0], $l[1], '', 'sm' ) . '<span class="screen-reader-text">' . esc_html( $l[2] ) . '</span></span> ';
 	}
 	$runs = function_exists( 'insightweb_si_runs' ) ? insightweb_si_runs() : array();
