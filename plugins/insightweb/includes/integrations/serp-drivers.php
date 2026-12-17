@@ -377,7 +377,7 @@ function insightweb_drv_credits( string $kind, string $value ) {
 		$r = insightweb_drv_http( 'GET', 'https://api.cloro.dev/v1/credits', array( 'Authorization' => 'Bearer ' . $value ), null, $value );
 		if ( ! is_wp_error( $r ) && 200 === $r[0] ) {
 			$d             = isset( $r[1]['remaining'] ) ? $r[1] : (array) ( $r[1]['data'] ?? array() );
-			$out['left']   = (float) ( $d['remaining'] ?? 0 );
+			$out['left']   = is_numeric( $d['remaining'] ?? null ) ? (float) $d['remaining'] : null; // unknown is not zero
 			$out['total']  = isset( $d['perCycle'] ) ? (float) $d['perCycle'] : 500.0;
 			$out['resets'] = ! empty( $d['cycleResetsAt'] ) ? (int) strtotime( (string) $d['cycleResetsAt'] ) : 0;
 		}
