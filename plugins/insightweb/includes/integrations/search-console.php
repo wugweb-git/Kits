@@ -22,6 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/../functions/gsc-paging.php'; // B11: the paged read of the service account's country reports
+
 const INSIGHTWEB_SI_GSC_LIMIT    = 5000;
 const INSIGHTWEB_SI_GSC_REFETCH  = 4;
 const INSIGHTWEB_SI_GSC_BACKFILL = 90;
@@ -84,6 +86,53 @@ function insightweb_si_gsc_rows( $module, array $dims, string $day, string $url 
 }
 
 /**
+ * Rows of one page of a service-account searchanalytics request (B11), as plain arrays like insightweb_si_gsc_query().
+ * Site Kit's reader does not page and stays as it is.
+ *
+ * @param object $module Service account module (InsightWeb_Google_SA).
+ * @param array  $dims   Dimensions.
+ * @param string $day    Date (Y-m-d), read as one day.
+ * @param float  $until  Time after which no further page starts (microtime), 0 for no limit.
+ * @return array{rows: array, pages: int, truncated: bool, error: string}|WP_Error WP_Error when the first page failed.
+ */
+function insightweb_si_gsc_rows_paged( $module, array $dims, string $day, float $until ) {
+	$fetch = function ( int $start, int $limit ) use ( $module, $dims, $day ) {
+		$args = array(
+			'dimensions' => $dims,
+			'startDate'  => $day,
+			'endDate'    => $day,
+			'limit'      => $limit,
+			'startRow'   => $start,
+		);
+		try {
+			$r = $module->get_data( 'searchanalytics', $args );
+		} catch ( Throwable $e ) {
+			return $e->getMessage();
+		}
+		if ( is_wp_error( $r ) ) {
+			return $r->get_error_message();
+		}
+		$rows = array();
+		foreach ( (array) $r as $row ) {
+			if ( is_object( $row ) && method_exists( $row, 'getKeys' ) ) {
+				$rows[] = array( (array) $row->getKeys(), (int) $row->getClicks(), (int) $row->getImpressions(), (float) $row->getPosition() );
+			} elseif ( is_array( $row ) ) {
+				$rows[] = array( (array) ( $row['keys'] ?? array() ), (int) ( $row['clicks'] ?? 0 ), (int) ( $row['impressions'] ?? 0 ), (float) ( $row['position'] ?? 0 ) );
+			}
+		}
+		return $rows;
+	};
+	// The same clock the Discover reader uses; a filter lets the tests drive time by hand.
+	$clock    = apply_filters( 'insightweb_si_types_clock', 'microtime' );
+	$deadline = $until > 0 ? $until : INF;
+	$res      = insightweb_gsc_page_loop( $fetch, $clock, $deadline );
+	if ( 0 === $res['pages'] && '' !== $res['error'] ) {
+		return new WP_Error( 'insightweb_gsc', $res['error'] ); // nothing read: the report counts as failed, its stored rows stay
+	}
+	return $res;
+}
+
+/**
  * Query + page rows of a day over the row limit, fetched again page by page for the pages with the most impressions.
  *
  * @param object $module Site Kit's Search Console module.
@@ -143,9 +192,11 @@ function insightweb_si_gsc_split_qp( $module, string $day, array $qp, array $pag
  */
 function insightweb_si_gsc_fetch_day( $module, string $day, float $until = 0 ) {
 	$out = array(
-		'truncated' => array(),
-		'failed'    => array(), // report => its problem, for a report that did not load (the day keeps the others)
+		'truncated'         => array(),
+		'country_truncated' => array(), // country reports cut short by the page cap, the clock or an error (B11)
+		'failed'            => array(), // report => its problem, for a report that did not load (the day keeps the others)
 	);
+	$sa = $module instanceof InsightWeb_Google_SA;
 	foreach ( array(
 		'total' => array( 'date' ),
 		'q'     => array( 'date', 'query' ),
@@ -155,7 +206,17 @@ function insightweb_si_gsc_fetch_day( $module, string $day, float $until = 0 ) {
 		'cp'    => array( 'date', 'country', 'page' ), // pages by country
 		'cq'    => array( 'date', 'country', 'query' ), // searches by country
 	) as $key => $dims ) {
-		$rows = insightweb_si_gsc_rows( $module, $dims, $day );
+		$paged = null;
+		if ( $sa && in_array( $key, array( 'c', 'cp', 'cq' ), true ) ) {
+			$paged = insightweb_si_gsc_rows_paged( $module, $dims, $day, $until );
+			$rows  = is_wp_error( $paged ) ? $paged : $paged['rows'];
+		} else {
+			$rows = insightweb_si_gsc_rows( $module, $dims, $day );
+		}
+		// Only the country totals can be cut short: cp and cq keep their 500 most-shown rows by design and are never marked truncated.
+		if ( is_array( $paged ) && $paged['truncated'] && 'c' === $key ) {
+			$out['country_truncated'][] = $key;
+		}
 		if ( is_wp_error( $rows ) ) {
 			// A report that fails is left out of the day's store (its stored rows stay); the other reports are still kept.
 			$out['failed'][ $key ] = $rows->get_error_message();
@@ -316,6 +377,7 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 				'days'       => array(),
 				'rows'       => 0,
 				'truncated'  => array(),
+				'country_truncated' => array(), // day => the country reports cut short (B11): the run is not counted as complete
 				'incomplete' => array(), // day => the reports that did not load (the rest of the day is stored)
 				'error'      => '',
 			);
@@ -333,6 +395,9 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 				}
 				if ( $data['truncated'] ) {
 					$rep['truncated'][ $day ] = $data['truncated'];
+				}
+				if ( ! empty( $data['country_truncated'] ) ) {
+					$rep['country_truncated'][ $day ] = $data['country_truncated'];
 				}
 				if ( ! empty( $data['failed'] ) ) {
 					$rep['incomplete'][ $day ] = array_keys( $data['failed'] );
@@ -384,6 +449,11 @@ function insightweb_si_gsc_run( array $args = array() ): array {
 			$first = (string) array_key_first( $report['incomplete'] );
 			/* translators: 1: number of days, 2: first date, 3: the reports that did not load, e.g. "total, qp". */
 			insightweb_si_run_fail( 'gsc', sprintf( __( 'Search Console did not load some reports for %1$d day(s), from %2$s (%3$s). The other reports of those days are stored.', 'insightweb' ), count( $report['incomplete'] ), $first, implode( ', ', (array) $report['incomplete'][ $first ] ) ) );
+		} elseif ( $report['country_truncated'] ) {
+			// As Discover does: a day cut short is stored as read and the run is not counted as complete (freshness reads the run log).
+			$first = (string) array_key_first( $report['country_truncated'] );
+			/* translators: 1: number of days, 2: first date, 3: the country reports cut short, e.g. "cp, cq". */
+			insightweb_si_run_fail( 'gsc', sprintf( __( 'Search Console country detail was cut short on %1$d day(s), from %2$s (%3$s): page limit, time or an error. The rows read are stored; the day is not counted as complete.', 'insightweb' ), count( $report['country_truncated'] ), $first, implode( ', ', (array) $report['country_truncated'][ $first ] ) ) );
 		} else {
 			insightweb_si_run_ok(
 				'gsc',
