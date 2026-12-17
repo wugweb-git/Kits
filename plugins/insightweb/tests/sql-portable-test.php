@@ -117,7 +117,25 @@ $wpdb = new FakeWpdb( new stdClass(), 'SQLite 3.45.0' );
 $t( true === insightweb_si_db_is_sqlite(), 'detect: a server that reports SQLite is SQLite' );
 
 // 3. The link upsert on SQLite: merge inside the statement, no stale write.
-$pdo = new PDO( 'sqlite::memory:' );
+/** SQLite with the MySQL LEAST and GREATEST the driver translates (NULL when any argument is NULL). */
+function sqlite_links_pdo(): PDO {
+	$pdo = class_exists( 'Pdo\\Sqlite' ) ? new Pdo\Sqlite( 'sqlite::memory:' ) : new PDO( 'sqlite::memory:' );
+	$pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+	$fns = array(
+		'LEAST'    => fn( ...$a ) => in_array( null, $a, true ) ? null : min( $a ),
+		'GREATEST' => fn( ...$a ) => in_array( null, $a, true ) ? null : max( $a ),
+	);
+	foreach ( $fns as $name => $fn ) {
+		if ( $pdo instanceof Pdo\Sqlite ) {
+			$pdo->createFunction( $name, $fn, -1 );
+		} else {
+			$pdo->sqliteCreateFunction( $name, $fn, -1 );
+		}
+	}
+	return $pdo;
+}
+
+$pdo = sqlite_links_pdo();
 $pdo->exec( 'CREATE TABLE insightweb_links (id INTEGER PRIMARY KEY, link_key TEXT UNIQUE, domain TEXT, from_url TEXT, linked_url TEXT, anchor TEXT, links INTEGER, first_seen TEXT, last_seen TEXT, source TEXT, type TEXT, hidden INTEGER, note TEXT)' );
 $wpdb = new FakeWpdb( new WP_SQLite_Driver(), 'SQLite 3.45.0', $pdo );
 require_once dirname( __DIR__ ) . '/includes/db/links.php';

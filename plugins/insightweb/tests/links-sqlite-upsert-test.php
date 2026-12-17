@@ -63,6 +63,10 @@ class Rejecting_wpdb {
 			$this->last_error = 'near "ON": syntax error (driver does not accept ON CONFLICT)';
 			return false;
 		}
+		if ( preg_match( '/^\s*UPDATE\b/i', $sql ) && preg_match( '/\b(MIN|MAX)\s*\(/i', $sql ) ) {
+			$this->last_error = 'Failed to parse the MySQL query: MIN/MAX takes one argument in an UPDATE SET (use LEAST/GREATEST)';
+			return false;
+		}
 		try {
 			$st = $this->pdo->prepare( $sql );
 			$st->execute();
@@ -93,8 +97,19 @@ class Rejecting_wpdb {
 }
 
 function fresh_db(): array {
-	$pdo = new PDO( 'sqlite::memory:' );
+	// PHP 8.4 and later: Pdo\Sqlite (its createFunction); earlier versions: PDO::sqliteCreateFunction.
+	$pdo = class_exists( 'Pdo\\Sqlite' ) ? new Pdo\Sqlite( 'sqlite::memory:' ) : new PDO( 'sqlite::memory:' );
 	$pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+	$register = function ( string $name, callable $fn ) use ( $pdo ): void {
+		if ( $pdo instanceof Pdo\Sqlite ) {
+			$pdo->createFunction( $name, $fn, -1 );
+		} else {
+			$pdo->sqliteCreateFunction( $name, $fn, -1 );
+		}
+	};
+	// MySQL LEAST and GREATEST: NULL when any argument is NULL, else the smallest or the largest argument.
+	$register( 'LEAST', fn( ...$a ) => in_array( null, $a, true ) ? null : min( $a ) );
+	$register( 'GREATEST', fn( ...$a ) => in_array( null, $a, true ) ? null : max( $a ) );
 	$pdo->exec( 'CREATE TABLE insightweb_links (id INTEGER PRIMARY KEY AUTOINCREMENT, link_key TEXT UNIQUE, domain TEXT, from_url TEXT, linked_url TEXT, anchor TEXT, links INTEGER, first_seen TEXT, last_seen TEXT, source TEXT, type TEXT, hidden INTEGER, note TEXT)' );
 	return array( $pdo, new Rejecting_wpdb( $pdo ) );
 }
@@ -156,6 +171,8 @@ $t( $single_rows === $batch_rows, 'batch: the same final rows as one call per ro
 // 3. No statement the SQLite path sends uses ON CONFLICT.
 $bad = array_filter( array_merge( $sdb->queries, $bdb->queries ), fn( $q ) => false !== stripos( $q, 'ON CONFLICT' ) );
 $t( array() === $bad, 'sqlite: no statement uses ON CONFLICT (' . count( $bad ) . ' found)' );
+$bad_minmax = array_filter( array_merge( $sdb->queries, $bdb->queries ), fn( $q ) => preg_match( '/^\s*UPDATE\b/i', $q ) && preg_match( '/\b(MIN|MAX)\s*\(/i', $q ) );
+$t( array() === $bad_minmax, 'sqlite: no UPDATE uses MIN or MAX (' . count( $bad_minmax ) . ' found; LEAST and GREATEST are used)' );
 
 // 4. The MySQL statements are unchanged.
 $code = (string) file_get_contents( $root . '/includes/db/links.php' );

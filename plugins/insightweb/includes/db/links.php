@@ -123,7 +123,7 @@ function insightweb_si_link_put( array $l ): int {
 		}
 		$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				'UPDATE %i SET first_seen = MIN(COALESCE(first_seen, %s), %s), last_seen = MAX(COALESCE(last_seen, %s), %s), links = MAX(links, %d) WHERE link_key = %s',
+				'UPDATE %i SET first_seen = LEAST(COALESCE(first_seen, %s), %s), last_seen = GREATEST(COALESCE(last_seen, %s), %s), links = GREATEST(links, %d) WHERE link_key = %s',
 				$t, $values[6], $values[6], $values[7], $values[7], $values[5], $key
 			)
 		);
@@ -237,7 +237,7 @@ function insightweb_si_link_sqlite_chunk( string $t, array $new, array $upd ): b
 	foreach ( $upd as $v ) {
 		$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				'UPDATE %i SET first_seen = MIN(COALESCE(first_seen, %s), %s), last_seen = MAX(COALESCE(last_seen, %s), %s), links = MAX(links, %d) WHERE link_key = %s',
+				'UPDATE %i SET first_seen = LEAST(COALESCE(first_seen, %s), %s), last_seen = GREATEST(COALESCE(last_seen, %s), %s), links = GREATEST(links, %d) WHERE link_key = %s',
 				$t, $v[6], $v[6], $v[7], $v[7], $v[5], $v[0]
 			)
 		);

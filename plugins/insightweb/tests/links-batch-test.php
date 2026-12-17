@@ -98,8 +98,26 @@ class BatchDb {
 	}
 }
 
+/** SQLite with the MySQL LEAST and GREATEST the driver translates (NULL when any argument is NULL). */
+function sqlite_links_pdo(): PDO {
+	$pdo = class_exists( 'Pdo\\Sqlite' ) ? new Pdo\Sqlite( 'sqlite::memory:' ) : new PDO( 'sqlite::memory:' );
+	$pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+	$fns = array(
+		'LEAST'    => fn( ...$a ) => in_array( null, $a, true ) ? null : min( $a ),
+		'GREATEST' => fn( ...$a ) => in_array( null, $a, true ) ? null : max( $a ),
+	);
+	foreach ( $fns as $name => $fn ) {
+		if ( $pdo instanceof Pdo\Sqlite ) {
+			$pdo->createFunction( $name, $fn, -1 );
+		} else {
+			$pdo->sqliteCreateFunction( $name, $fn, -1 );
+		}
+	}
+	return $pdo;
+}
+
 function fresh_db(): array {
-	$pdo = new PDO( 'sqlite::memory:' );
+	$pdo = sqlite_links_pdo();
 	$pdo->exec( 'CREATE TABLE insightweb_links (id INTEGER PRIMARY KEY AUTOINCREMENT, link_key TEXT UNIQUE, domain TEXT, from_url TEXT, linked_url TEXT, anchor TEXT, links INTEGER, first_seen TEXT, last_seen TEXT, source TEXT, type TEXT, hidden INTEGER, note TEXT)' );
 	$db = new BatchDb( $pdo );
 	return array( $pdo, $db );
