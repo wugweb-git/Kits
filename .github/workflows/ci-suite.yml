@@ -216,6 +216,8 @@ jobs:
           php plugins/insightweb/tests/favicon-download-test.php
           php plugins/insightweb/tests/bing-auth-message-test.php
           php plugins/insightweb/tests/psi-repair-test.php
+          php plugins/insightweb/tests/run-finished-notice-test.php
+          php plugins/insightweb/tests/links-sqlite-upsert-test.php
           php plugins/insightweb/tests/selfcheck-script-test.php
           php plugins/insightweb/tests/tab-icons-test.php
           php plugins/insightweb/tests/stale-screen-text-test.php
