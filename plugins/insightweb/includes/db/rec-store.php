@@ -350,13 +350,13 @@ function insightweb_rec_accept( string $aid, string $run_id, int $time, array $p
 		$why   = insightweb_rec_material_change( insightweb_rec_snapshot( $row ), insightweb_rec_snapshot( $fresh ), insightweb_rec_trigger_thresholds( (string) $row['type'] ) );
 		$state   = (string) $row['state'];
 		$checked = insightweb_rec_unix( isset( $row['checked_at'] ) ? (string) $row['checked_at'] : null );
-		// The owner's decision (decision, hold_reason, review_date) is never written here: a run moves the state only.
-		if ( 'deferred' === $state && $why ) {
-			// A material change brings a held issue back to open; the owner's hold stays on it, in history and on the row.
-			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'material', 'note' => implode( ', ', $why ), 'at' => $time, 'keep_owner' => true ) );
-		} elseif ( 'rejected' === $state && $why ) {
-			// The owner rejected it: it stays rejected. The change is recorded so the owner can put it back.
-			insightweb_rec_history_add( array( 'issue_id' => (string) $id, 'kind' => 'flag', 'at' => $time, 'run_id' => $run_id, 'reason' => 'material', 'note' => 'rejected issue changed: ' . implode( ', ', $why ) ) );
+		// The owner's decision is written here only where a material change reopens a rejected issue: its decision resets to none.
+		// A run moves the state otherwise, and keeps the owner's hold, reason and review date.
+		if ( insightweb_rec_material_reopens( $state, $why ) ) {
+			// A material change brings a held or rejected issue back to open (spec: "Material change"). A held issue keeps the
+			// owner's hold, in history and on the row; a rejected one is reset to no decision, so the owner decides again.
+			$held = 'deferred' === $state;
+			insightweb_rec_set_state( (string) $id, 'open', array( 'reason' => 'material', 'note' => implode( ', ', $why ), 'at' => $time, 'keep_owner' => $held, 'reset_decision' => ! $held ) );
 		} elseif ( 'open' === $state && 'monitor' === $row['decision'] && $why ) {
 			insightweb_rec_history_add( array( 'issue_id' => (string) $id, 'kind' => 'flag', 'at' => $time, 'run_id' => $run_id, 'reason' => 'material', 'note' => 'monitored issue changed: ' . implode( ', ', $why ) ) );
 		} elseif ( 'no-longer-applies' === $state || ( 'checked' === $state && $checked > 0 && $time > $checked ) ) {
@@ -452,7 +452,7 @@ function insightweb_rec_set_state( string $id, string $to, array $opts = array()
 		if ( empty( $opts['keep_owner'] ) ) {
 			$set['hold_reason'] = '';
 			$set['review_date'] = '';
-			if ( 'deferred' === $from && empty( $opts['keep_decision'] ) ) {
+			if ( ( 'deferred' === $from || ! empty( $opts['reset_decision'] ) ) && empty( $opts['keep_decision'] ) ) {
 				$set['decision'] = 'none';
 			}
 		}

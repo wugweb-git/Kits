@@ -257,6 +257,18 @@ function insightweb_rec_is_stale( int $last_ran, int $now ): bool {
  * ------------------------------------------------------------------------------------------------------------------- */
 
 /**
+ * Whether a material change reopens a decided issue (pure): a held or rejected issue, with at least one material reason
+ * (docs/recommendations-spec.md, "Material change"). An open issue has no reopen step; done and checked are not decided
+ * by this rule.
+ *
+ * @param string   $state The issue's state.
+ * @param string[] $why   The reasons from insightweb_rec_material_change().
+ */
+function insightweb_rec_material_reopens( string $state, array $why ): bool {
+	return in_array( $state, array( 'deferred', 'rejected' ), true ) && array() !== $why;
+}
+
+/**
  * What has changed since the decision, against the figures recorded then: 'impact', 'trigger', 'evidence'. Empty when
  * nothing is material. Impact moves by a fifth or more (or becomes known, or is lost); the trigger value crosses one of
  * the thresholds; a source or pattern appears that was not there.
