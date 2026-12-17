@@ -72,7 +72,7 @@ const INSIGHTWEB_REC_NA_STATES = array( 'not_connected', 'failed', 'not_yet' );
  * The rule registry: one entry per rule id, with its cohort, purpose, inputs, thresholds, the sources it depends on (and
  * which of them feed the impact or only support it), its status and the rule set version in which it last changed.
  *
- * Status: live (runs on the Overview today) or ready (the engine is built; it runs once its source feed is wired).
+ * Status: live (the daily run judges it from its source feeds) or ready (the engine is built; it runs once its source feed is wired).
  *
  * @return array<string, array<string, mixed>>
  */
@@ -120,7 +120,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'volume' ),
 			'impact_sources'  => array( 'volume' ),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 		'rising'         => array(
@@ -131,7 +131,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'rising' ),
 			'impact_sources'  => array(),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 		'not-indexed'    => array(
@@ -142,7 +142,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'url_inspection' ),
 			'impact_sources'  => array(),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 		'crawler-access' => array(
@@ -153,7 +153,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'crawler_access' ),
 			'impact_sources'  => array(),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 		'bing-crawl'     => array(
@@ -164,7 +164,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'bing_crawl' ),
 			'impact_sources'  => array(),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 		'clarity-flag'   => array(
@@ -175,7 +175,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'clarity' ),
 			'impact_sources'  => array(),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 		'pagespeed-flag' => array(
@@ -186,7 +186,7 @@ function insightweb_rec_registry(): array {
 			'sources'         => array( 'pagespeed' ),
 			'impact_sources'  => array(),
 			'support_sources' => array(),
-			'status'          => 'ready',
+			'status'          => 'live',
 			'version'         => $v,
 		),
 	);
