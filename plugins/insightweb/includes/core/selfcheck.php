@@ -56,6 +56,54 @@ function insightweb_si_chk_daily(): void {
 		}
 	}
 }
+/**
+ * The WebMCP script address from the home page as one absolute http(s) address, or '' when it is not one. A relative or
+ * protocol-relative address is resolved against the home address. Pure.
+ *
+ * @param string $addr Address as found in the page.
+ * @param string $home The site's home address.
+ */
+function insightweb_si_chk_script_url( string $addr, string $home ): string {
+	$addr = trim( $addr );
+	$base = wp_parse_url( $home );
+	if ( '' === $addr || ! is_array( $base ) || empty( $base['host'] ) ) {
+		return '';
+	}
+	$scheme = strtolower( (string) ( $base['scheme'] ?? 'https' ) );
+	$origin = $scheme . '://' . $base['host'] . ( isset( $base['port'] ) ? ':' . $base['port'] : '' );
+	if ( 0 === strpos( $addr, '//' ) ) {
+		$url = $scheme . ':' . $addr;
+	} elseif ( preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $addr ) ) {
+		$url = $addr;
+	} elseif ( 0 === strpos( $addr, '/' ) ) {
+		$url = $origin . $addr;
+	} else {
+		$url = $origin . '/' . $addr;
+	}
+	$p = wp_parse_url( $url );
+	return is_array( $p ) && ! empty( $p['host'] ) && in_array( strtolower( (string) ( $p['scheme'] ?? '' ) ), array( 'http', 'https' ), true ) ? $url : '';
+}
+
+/**
+ * How the WebMCP script is fetched: 'same' (its host and port are the site's: fetched as before, so local and intranet sites
+ * keep working), 'safe' (another host: fetched with wp_safe_remote_get) or 'skip' (not an http or https address). Pure.
+ *
+ * @param string $addr Address as found in the page.
+ * @param string $home The site's home address.
+ */
+function insightweb_si_chk_script_mode( string $addr, string $home ): string {
+	$url = insightweb_si_chk_script_url( $addr, $home );
+	if ( '' === $url ) {
+		return 'skip';
+	}
+	$port = static function ( array $p ): int {
+		return isset( $p['port'] ) ? (int) $p['port'] : ( 'http' === strtolower( (string) ( $p['scheme'] ?? '' ) ) ? 80 : 443 );
+	};
+	$a = wp_parse_url( $url );
+	$h = wp_parse_url( $home );
+	return strtolower( (string) $a['host'] ) === strtolower( (string) ( $h['host'] ?? '' ) ) && $port( $a ) === $port( (array) $h ) ? 'same' : 'safe';
+}
+
 add_action( INSIGHTWEB_SI_CRON_DAILY, 'insightweb_si_chk_daily', 22 );
 add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, array( INSIGHTWEB_SI_CHK_SPEED, INSIGHTWEB_SI_CHK_AI ) ) );
 
@@ -153,8 +201,10 @@ add_action(
 		// The script that registers the site's WebMCP tools: a site names its own with the filter insightweb_webmcp_script_pattern (the regex has one group, the address).
 		$webmcp_rx = (string) apply_filters( 'insightweb_webmcp_script_pattern', '#<script[^>]+src="([^"]*webmcp[^"]*)"#' );
 		if ( '' !== $webmcp_rx && preg_match( $webmcp_rx, $home['body'], $m ) ) {
-			$js     = wp_remote_get( html_entity_decode( $m[1] ), array( 'timeout' => 20 ) );
-			$js     = is_wp_error( $js ) ? '' : (string) wp_remote_retrieve_body( $js );
+			$addr   = html_entity_decode( $m[1] );
+			$how    = insightweb_si_chk_script_mode( $addr, home_url() );
+			$js     = 'skip' === $how ? '' : ( 'same' === $how ? wp_remote_get( insightweb_si_chk_script_url( $addr, home_url() ), array( 'timeout' => 20 ) ) : wp_safe_remote_get( insightweb_si_chk_script_url( $addr, home_url() ), array( 'timeout' => 20 ) ) ); // another host: the safe call, which refuses private addresses
+			$js     = is_wp_error( $js ) || '' === $js ? '' : (string) wp_remote_retrieve_body( $js );
 			$webmcp = false !== strpos( $js, 'modelContext' ) && false !== strpos( $js, 'registerTool' );
 		}
 
