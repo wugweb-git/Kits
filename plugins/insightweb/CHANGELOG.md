@@ -4,6 +4,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 
 ## 1.7.0 (7 Dec 2026)
 
+- Changed: a page Google does not know yet is classed as intended (left out on purpose) when its own no-index setting is on (Yoast's flag, or Rank Math's while Rank Math is active) or its last address segment is thank-you, thanks, thankyou, 404, not-found, offline, contact-error or order-received (a filter, insightweb_rec_intended_slugs, can add to the list). A page with no post at its address is not read this way; every other reason is classed as before.
 - Removed: Brandfetch. Its key, its Settings → Icons switch and its logo fetch are gone; a logo comes from Context.dev when its key is saved, else the site's favicon, else the monogram. On the first load after the upgrade a saved Brandfetch key and its switch are deleted from the site, and nothing reads or shows them.
 - Added: a Semrush read for the site, on the button press, on the Semrush row: one monthly domain summary (Semrush's v4 Domain Analytics, 10 API units a request). Off until the Semrush key passes its test (off again when the key changes). Capped at 100 units a month, and every request sent counts, even one that fails. The key test sends the key once, encoded (it was encoded twice).
 - Added: AdSense through Site Kit. Once a day at 07:40, as the AdSense module's own owner, it reads earnings, impressions, page views CTR and RPM for the last three days, one report by day. Read only; nothing is sent to AdSense. A reply without one of those columns is an error for that day, never a zero.

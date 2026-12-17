@@ -289,6 +289,7 @@ jobs:
           php plugins/insightweb/tests/rec-path-test.php
           php plugins/insightweb/tests/material-reopen-test.php
           php plugins/insightweb/tests/rec-intended-test.php
+          php plugins/insightweb/tests/rec-intended-live-test.php
           php plugins/insightweb/tests/csv-guard-test.php
           php plugins/insightweb/tests/connections-test.php
           php plugins/insightweb/tests/card-run-keys-test.php

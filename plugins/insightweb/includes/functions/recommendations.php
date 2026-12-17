@@ -887,7 +887,7 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			}
 			$impr   = insightweb_rec_int_or_null( $row['impr'] ?? null );
 			$reason = insightweb_rec_text( $row['reason'] ?? '' );
-			$class  = insightweb_rec_index_class( $reason );
+			$class  = insightweb_rec_not_indexed_class( $reason, $target );
 			if ( 'error' === $class ) {
 				$tier1[] = insightweb_rec_item(
 					array(

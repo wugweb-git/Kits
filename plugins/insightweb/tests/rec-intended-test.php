@@ -2,8 +2,8 @@
 /**
  * Pages meant to stay out of search (bug 12 of the 18 Dec list): a page that Google reports as "URL is unknown to Google"
  * is an intended page when the page's own no-index setting is on, or its last path segment is on the slug list. Any other
- * reason, and any other unknown page, is classed as before. This is the pure decision only; the live classifier does not
- * use it yet (that changes the rule's output and needs a rule-set decision).
+ * reason, and any other unknown page, is classed as before. This is the pure decision; the live classifier uses it through
+ * insightweb_rec_not_indexed_class() (see rec-intended-live-test.php).
  *
  * Usage: php plugins/insightweb/tests/rec-intended-test.php
  *

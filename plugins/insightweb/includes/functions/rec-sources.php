@@ -458,6 +458,68 @@ function insightweb_rec_intended_class( string $reason, string $target, array $m
 }
 
 /**
+ * The last path segments that mark a page as meant to stay out of search (pure apart from the filter): thank-you pages,
+ * error and offline pages, and the order-received page. The filter insightweb_rec_intended_slugs can add more.
+ *
+ * @return string[] Lower-case segments.
+ */
+function insightweb_rec_intended_slugs(): array {
+	$slugs = array( 'thank-you', 'thanks', 'thankyou', '404', 'not-found', 'offline', 'contact-error', 'order-received' );
+	if ( function_exists( 'apply_filters' ) ) {
+		$slugs = (array) apply_filters( 'insightweb_rec_intended_slugs', $slugs );
+	}
+	return array_values( array_unique( array_map( 'strtolower', array_map( 'strval', $slugs ) ) ) );
+}
+
+/**
+ * The no-index settings a page carries (WordPress): Rank Math's robots list, read only when Rank Math is active, and
+ * Yoast's no-index flag. A page with no post at its address carries neither, so it is not read as intended.
+ *
+ * @param string $target    The page's path.
+ * @param bool   $rank_math Whether Rank Math is active (INSIGHTWEB_RANKMATH_ACTIVE).
+ * @return array{robots_noindex: bool, yoast_noindex: bool}
+ */
+function insightweb_rec_page_meta( string $target, bool $rank_math ): array {
+	$none = array( 'robots_noindex' => false, 'yoast_noindex' => false );
+	if ( ! function_exists( 'url_to_postid' ) || ! function_exists( 'get_post_meta' ) || ! function_exists( 'home_url' ) ) {
+		return $none;
+	}
+	$id = (int) url_to_postid( home_url( $target ) );
+	if ( $id <= 0 ) {
+		return $none;
+	}
+	$robots_noindex = false;
+	if ( $rank_math ) {
+		$robots = get_post_meta( $id, 'rank_math_robots', true );
+		$list   = is_array( $robots ) ? $robots : explode( ',', (string) $robots );
+		$list   = array_map( 'strtolower', array_map( 'trim', array_map( 'strval', $list ) ) );
+		$robots_noindex = in_array( 'noindex', $list, true );
+	}
+	return array(
+		'robots_noindex' => $robots_noindex,
+		'yoast_noindex'  => '1' === (string) get_post_meta( $id, '_yoast_wpseo_meta-robots-noindex', true ),
+	);
+}
+
+/**
+ * The class of a not-indexed page for the live items (bug 12): insightweb_rec_index_class(), except that an unknown page
+ * can become intended through its own no-index settings or its slug. The page's settings are read only for an unknown
+ * page, so no other reason costs a lookup.
+ *
+ * @param string $reason Google's reason, as URL Inspection gives it.
+ * @param string $target The page's path.
+ * @return string error, google_choice, unknown, intended or other.
+ */
+function insightweb_rec_not_indexed_class( string $reason, string $target ): string {
+	$class = insightweb_rec_index_class( $reason );
+	if ( 'unknown' !== $class ) {
+		return $class;
+	}
+	$rank_math = defined( 'INSIGHTWEB_RANKMATH_ACTIVE' ) && INSIGHTWEB_RANKMATH_ACTIVE;
+	return insightweb_rec_intended_class( $reason, $target, insightweb_rec_page_meta( $target, $rank_math ), insightweb_rec_intended_slugs() );
+}
+
+/**
  * The site section of an address (pure): its first path segment, lower case; the home page is "home".
  *
  * @param string $path A path or a full address.
