@@ -195,12 +195,13 @@ re_chk( array() === re_of( $pos_null, 'striking' ), 'striking: a term with no po
 
 $dup_na = insightweb_rec_build( array(), array( '/a' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ), '/a/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ) ) );
 $dn     = re_of( $dup_na, 'duplicate' )[0] ?? null;
-re_chk( null !== $dn && 'fix_first' === $dn['place'] && 0.4 === $dn['confidence'] && in_array( 'canonical_redirect', $dn['na'], true ), 'duplicate with no canonical or redirect data: fix first, confidence 0.4, the missing input listed' );
-re_chk( null !== $dn && null === $dn['impact'] && 3 === $dn['fix_tier'] && null === $dn['priority'], 'duplicate: no click figure, fix tier 3' );
+re_chk( null !== $dn && 'investigate' === $dn['place'] && 0.4 === $dn['confidence'] && in_array( 'canonical_redirect', $dn['na'], true ), 'duplicate with no canonical or redirect data: investigate (not confirmed), confidence stays 0.4, the missing input is listed' );
+re_chk( null !== $dn && null === $dn['impact'] && null === $dn['fix_tier'] && null === $dn['priority'], 'duplicate not confirmed: no click figure, no fix tier' );
 
 $dup_ok = insightweb_rec_build( array(), array( '/k' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'canonical' => '/k' ), '/k/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'canonical' => '/k' ) ) );
 $dk     = re_of( $dup_ok, 'duplicate' )[0] ?? null;
 re_chk( null !== $dk && true === $dk['confirmed'] && 1.0 === $dk['confidence'] && array() === $dk['na'], 'duplicate: the same canonical in the group confirms it' );
+re_chk( null !== $dk && 'fix_first' === $dk['place'] && 3 === $dk['fix_tier'], 'duplicate: a confirmed one goes to fix first, tier 3' );
 
 $dup_redir = insightweb_rec_build( array(), array( '/r' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0 ), '/r/' => array( 'clicks' => 1, 'impr' => 60, 'pos' => 20.0, 'redirect_to' => '/r' ) ) );
 re_chk( true === ( re_of( $dup_redir, 'duplicate' )[0]['confirmed'] ?? null ), 'duplicate: one address redirecting to another confirms it' );
@@ -276,8 +277,8 @@ re_chk( 1 === count( $groups ) && 'low-ctr' === $groups[0]['primary']['type'] &&
 re_chk( 2 === count( $one ) && 'low-ctr' === $one[0]['type'] || 'clarity-flag' === $one[0]['type'], 'one page one place: records are not merged (both kept)' );
 
 $one_dup = insightweb_rec_build( array(), array(
-	'/two'  => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0 ),
-	'/two/' => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0 ),
+	'/two'  => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0, 'canonical' => '/two' ), // a confirmed duplicate (same canonical): fix first
+	'/two/' => array( 'clicks' => 1, 'impr' => 200, 'pos' => 3.0, 'canonical' => '/two' ),
 ), array( 'limit' => 99 ) );
 $gd = insightweb_rec_one_page( $one_dup );
 re_chk( 1 === count( $gd ) && 'duplicate' === $gd[0]['primary']['type'] && 'fix_first' === $gd[0]['place'] && 'low-ctr' === $gd[0]['linked'][0]['type'], 'one page one place: a page in a duplicate group stays once in fix first, the duplicate is primary' );
@@ -481,6 +482,42 @@ $pre = $oi_list;
 $pre[0]['pattern'] = 'kept by the item';
 $pre_att = insightweb_rec_attach_oi( $pre, fn() => $oi_ctx );
 re_chk( 'kept by the item' === $pre_att[0]['pattern'], 'attach: a key the item already has is not replaced' );
+
+// Bug 22: an item whose rules' decision is investigate is placed under Investigate, not Ranked, whatever rule it came from.
+$inv_list = insightweb_rec_build( $rank_in, array( '/q' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0, 'canonical' => '/q' ), '/q/' => array( 'clicks' => 1, 'impr' => 150, 'pos' => 3.0, 'canonical' => '/q' ) ), array( 'limit' => 99 ) );
+re_chk( in_array( 'fix_first', array_column( $inv_list, 'place' ), true ), 'bug 22 setup: the list has a fix-first item (a confirmed duplicate)' );
+$ranked_ids = array_column( array_filter( $inv_list, fn( $i ) => 'ranked' === $i['place'] ), 'id' );
+re_chk( count( $ranked_ids ) >= 2, 'bug 22 setup: the list has at least two ranked items' );
+$inv_pre = $inv_list;
+foreach ( $inv_pre as $k => $it ) {
+	if ( ( $ranked_ids[0] ?? '' ) === $it['id'] ) {
+		$inv_pre[ $k ]['decision'] = 'investigate'; // attach keeps a key the item already has
+	}
+}
+$inv_att = insightweb_rec_attach_oi( $inv_pre, fn() => $oi_ctx );
+$by_id   = array_column( $inv_att, null, 'id' );
+re_chk( 'investigate' === $by_id[ $ranked_ids[0] ]['place'] && null === $by_id[ $ranked_ids[0] ]['priority'], 'bug 22: a ranked item with decision investigate is placed under investigate and has no priority' );
+re_chk( 'ranked' === $by_id[ $ranked_ids[1] ]['place'] && null !== $by_id[ $ranked_ids[1] ]['priority'], 'bug 22: a ranked item with another decision stays ranked' );
+$places = array_column( $inv_att, 'place' );
+$order_ok = true;
+$seen_inv = false;
+foreach ( $places as $pl ) {
+	if ( 'investigate' === $pl ) {
+		$seen_inv = true;
+	} elseif ( $seen_inv ) {
+		$order_ok = false;
+	}
+}
+re_chk( $order_ok, 'bug 22: the list still reads fix first, ranked, then every investigate item' );
+re_chk( count( $inv_att ) === count( $inv_list ) && array() === array_diff( array_column( $inv_list, 'id' ), array_column( $inv_att, 'id' ) ), 'bug 22: no item is lost or added' );
+$fx_pre = $inv_list;
+foreach ( $fx_pre as $k => $it ) {
+	if ( 'fix_first' === $it['place'] ) {
+		$fx_pre[ $k ]['decision'] = 'investigate';
+	}
+}
+$fx_att = insightweb_rec_attach_oi( $fx_pre, fn() => $oi_ctx );
+re_chk( array() === array_filter( $fx_att, fn( $i ) => 'investigate' === ( $i['decision'] ?? '' ) && 'investigate' !== $i['place'] ), 'bug 22: true for every place: no item with decision investigate is left in fix first or ranked' );
 
 // Prompt: the facts first, then the Opportunity Intelligence text; an item without it gets the same prompt as before.
 $plain_item = array( 'title' => 'T', 'facts' => 'F' );

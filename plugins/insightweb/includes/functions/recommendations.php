@@ -62,7 +62,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/rec-sources.php'; // insightweb_rec_path() and insightweb_rec_keep_query(), used by the path key below.
 
 /** The rule set version: one number for the whole rule set, raised when any rule, threshold, formula, weight or input changes. */
-const INSIGHTWEB_REC_RULE_SET_VERSION = 1;
+const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
 
 /** Source states that stop a rule from running at all. */
 const INSIGHTWEB_REC_OFF_STATES = array( 'not_installed', 'switched_off' );
@@ -613,7 +613,43 @@ function insightweb_rec_attach_oi( array $items, ?callable $context_for = null )
 		}
 		$items[ $i ] = insightweb_rec_oi_attach( $it, $memo[ $scope ] );
 	}
-	return $items;
+	return insightweb_rec_place_by_decision( $items );
+}
+
+/**
+ * An item whose rules' decision is investigate (a counter-signal, or an input missing) is placed under Investigate, whatever
+ * rule it came from: its place becomes investigate and it has no priority. The list then reads fix first, ranked, investigate
+ * (the investigate items by impressions). A list with no such item to move is returned as it is. Pure.
+ *
+ * @param array<int,array<string,mixed>> $items A list after insightweb_rec_oi_attach().
+ * @return array<int,array<string,mixed>>
+ */
+function insightweb_rec_place_by_decision( array $items ): array {
+	$moved = false;
+	foreach ( $items as $i => $it ) {
+		if ( 'investigate' === ( $it['decision'] ?? '' ) && 'investigate' !== ( $it['place'] ?? '' ) ) {
+			$items[ $i ]['place']    = 'investigate';
+			$items[ $i ]['priority'] = null;
+			$moved                   = true;
+		}
+	}
+	if ( ! $moved ) {
+		return $items;
+	}
+	$fix = array();
+	$ran = array();
+	$inv = array();
+	foreach ( $items as $it ) {
+		if ( 'investigate' === $it['place'] ) {
+			$inv[] = $it;
+		} elseif ( 'fix_first' === $it['place'] ) {
+			$fix[] = $it;
+		} else {
+			$ran[] = $it;
+		}
+	}
+	usort( $inv, 'insightweb_rec_cmp_impr' );
+	return array_merge( $fix, $ran, $inv );
 }
 
 /**
@@ -804,12 +840,12 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 					'facts'       => sprintf( 'One page appears in Search Console under these addresses: %s. Together they have %d impressions in 28 days.', implode( ', ', $paths ), $impr ),
 					'score'       => (int) min( 100, 40 + $impr / 50 ),
 					'rule_id'     => 'duplicate',
-					'place'       => 'differ' === $check ? 'investigate' : 'fix_first',
+					'place'       => 'confirmed' === $check ? 'fix_first' : 'investigate', // only a confirmed duplicate is fix first; unknown and differ are investigate (rule set 2).
 					'impact_kind' => 'coverage',
 					'confidence'  => insightweb_rec_confidence( 'unknown' === $check, null ),
 					'na'          => 'unknown' === $check ? array( 'canonical_redirect' ) : array(),
 					'sources'     => array( 'search_console' ),
-					'fix_tier'    => 'differ' === $check ? null : 3,
+					'fix_tier'    => 'confirmed' === $check ? 3 : null,
 					'severity'    => 'medium',
 					'impr'        => $impr,
 					'confirmed'   => 'confirmed' === $check,
