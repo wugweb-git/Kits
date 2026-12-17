@@ -79,7 +79,7 @@ add_action( 'insightweb_si_load_tab_links', 'insightweb_links_load' );
 function insightweb_page_links(): void {
 	require_once __DIR__ . '/../tables/class-insightweb-links-table.php';
 	if ( ! function_exists( 'insightweb_si_bing_on' ) || ! insightweb_si_bing_on() ) {
-		wp_admin_notice( esc_html__( 'No Bing Webmaster API key yet: add it under Settings → Keys.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
+		wp_admin_notice( esc_html__( 'No Bing Webmaster API key yet: add it under Settings → Connections.', 'insightweb' ), array( 'type' => 'info', 'additional_classes' => array( 'inline' ) ) );
 	}
 	if ( isset( $_GET['linked'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
 		$n = absint( wp_unslash( $_GET['linked'] ) ); // phpcs:ignore WordPress.Security.NonceVerification -- message only.

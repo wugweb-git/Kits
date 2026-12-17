@@ -1,7 +1,7 @@
 <?php
 /**
- * Microsoft Clarity Data Export API (plan §5.2), daily at 06:30 site time, only when the owner has put a project API token in
- * InsightWeb → Settings → Keys or wp-config.php as INSIGHTWEB_CLARITY_TOKEN (never in the repo). Two calls a day for the last 24 hours:
+ * Microsoft Clarity Data Export API (plan §5.2), daily at 00:10 site time, only when the owner has put a project API token in
+ * InsightWeb → Settings → Connections or wp-config.php as INSIGHTWEB_CLARITY_TOKEN (never in the repo). Two calls a day for the last 24 hours:
  * by URL and device, then by device. The API allows 10 a day per project, so the job stops itself at 8. Only totals
  * per page and per device are stored: never recordings, session IDs or anything per session.
  *
@@ -137,8 +137,8 @@ function insightweb_si_clarity_call( array $dimensions ) {
 	$code = (int) wp_remote_retrieve_response_code( $http );
 	if ( 200 !== $code ) {
 		$why = array(
-			401 => __( 'the token is missing, wrong or expired. Generate a new one in Clarity under Settings → Data Export and paste it under InsightWeb → Settings → Keys', 'insightweb' ),
-			403 => __( 'the token is not allowed to export data. It must be an API token made under Clarity → Settings → Data Export (not a project ID or a sharing link); paste the new one under InsightWeb → Settings → Keys', 'insightweb' ),
+			401 => __( 'the token is missing, wrong or expired. Generate a new one in Clarity under Settings → Data Export and paste it under InsightWeb → Settings → Connections', 'insightweb' ),
+			403 => __( 'the token is not allowed to export data. It must be an API token made under Clarity → Settings → Data Export (not a project ID or a sharing link); paste the new one under InsightWeb → Settings → Connections', 'insightweb' ),
 			429 => __( 'the daily limit of 10 calls is used up', 'insightweb' ),
 		);
 		/* translators: 1: HTTP status, 2: reason. */
@@ -279,7 +279,7 @@ function insightweb_si_clarity_run( array $args = array() ): array {
 function insightweb_si_clarity_run_unguarded( array $args = array() ): array {
 	$dry = ! empty( $args['dry'] );
 	if ( ! insightweb_si_clarity_on() ) {
-		return array( 'error' => '' === insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) ? __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' ) : __( 'Clarity is disconnected: connect it again under Settings → Connections.', 'insightweb' ) );
+		return array( 'error' => '' === insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) ? __( 'No Clarity token: add it under Settings → Connections.', 'insightweb' ) : __( 'Clarity is disconnected: connect it again under Settings → Connections.', 'insightweb' ) );
 	}
 	if ( ! $dry ) {
 		insightweb_si_run_start( 'clarity' );

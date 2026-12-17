@@ -398,7 +398,7 @@ function insightweb_drv_credits( string $kind, string $value, string $key = '' )
 }
 
 /**
- * Settings → Keys and the row's Test: the free balance call (OpenSEO: the embed link's tracker list; Treg: a free catalog
+ * Settings → Connections and the row's Test: the free balance call (OpenSEO: the embed link's tracker list; Treg: a free catalog
  * read). Nothing that costs credits.
  *
  * @param string $kind  Driver kind.

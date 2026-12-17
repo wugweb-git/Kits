@@ -120,7 +120,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					$out = insightweb_si_clarity_run( array( 'dry' => $dry ) );
 				} elseif ( 'bing' === $src ) {
 					if ( ! insightweb_si_bing_on() ) {
-						WP_CLI::error( 'Bing Webmaster is not set up: add its API key under InsightWeb → Settings → Keys.' );
+						WP_CLI::error( 'Bing Webmaster is not set up: add its API key under InsightWeb → Settings → Connections.' );
 					}
 					$out = insightweb_si_bing_run( array( 'dry' => $dry ) );
 				} elseif ( 'gsc-types' === $src ) {

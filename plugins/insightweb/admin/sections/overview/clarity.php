@@ -55,11 +55,11 @@ function insightweb_overview_clarity_devices_txt( $devices ): string {
 function insightweb_overview_clarity_empty_line(): string {
 	if ( function_exists( 'insightweb_si_clarity_on' ) && ! insightweb_si_clarity_on() ) {
 		if ( '' === insightweb_si_key( 'INSIGHTWEB_CLARITY_TOKEN' ) ) {
-			return __( 'No Clarity token: add it under Settings → Keys.', 'insightweb' );
+			return __( 'No Clarity token: add it under Settings → Connections.', 'insightweb' );
 		}
 		return __( 'Clarity is disconnected: connect it again under Settings → Connections.', 'insightweb' ); // a token is set, but Clarity is switched off.
 	}
-	return __( 'No Clarity data yet; it imports daily at 06:30.', 'insightweb' );
+	return __( 'No Clarity data yet; it imports daily at 00:10.', 'insightweb' );
 }
 
 /** Overview box: Clarity totals for 28 days (clarity.php), linked to the Clarity tab. */

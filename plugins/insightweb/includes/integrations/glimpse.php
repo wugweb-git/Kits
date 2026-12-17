@@ -243,7 +243,7 @@ function insightweb_si_glimpse_run_unguarded(): array {
 }
 
 /**
- * Settings → Keys "Test": one request for the site's own name.
+ * Settings → Connections "Test": one request for the site's own name.
  *
  * @param string $value Key.
  * @return true|WP_Error

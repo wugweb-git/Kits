@@ -816,7 +816,7 @@ function insightweb_si_serpapi_related_rows( array $data, string $for, array $ex
 }
 
 /**
- * Settings → Keys "Test" for SerpApi: the account call, which uses no searches.
+ * Settings → Connections "Test" for SerpApi: the account call, which uses no searches.
  *
  * @param string $value Key.
  * @return true|WP_Error

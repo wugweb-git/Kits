@@ -36,7 +36,7 @@ require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // the icon set a
 require_once INSIGHTWEB_DIR . 'admin/components.php'; // the screen components: header, labels, buttons, pills, states, charts, brand chips
 require_once INSIGHTWEB_DIR . 'includes/settings/settings.php'; // the seven numbers (constants) and the API rule, first
 require_once INSIGHTWEB_DIR . 'includes/integrations/ai.php'; // the AI adapter: WordPress's AI client, else the connection saved under Keys (off until set up)
-require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php'; // InsightWeb's own service keys (Settings → Keys), before anything reads one
+require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php'; // InsightWeb's own service keys (Settings → Connections), before anything reads one
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/icons.php'; // icons for services: shipped icon, else one fetched on save (Context.dev or favicon), else a monogram
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/content-types.php'; // Settings → Content types: the owner picks each role, synced options first
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
@@ -130,7 +130,7 @@ foreach ( array(
 // Referrer icons (3 Nov 2026): site icons beside the referring sources on the Overview.
 // Search Console types (3 Nov 2026): Discover and Google News per page, and URL Inspection index status.
 // Bing crawl (3 Nov 2026): Bing's crawl statistics weekly and keyword volumes monthly.
-// Google Alerts (3 Nov 2026): up to two alert feeds from Settings → Keys, as Mention rows on the Links tab.
+// Google Alerts (3 Nov 2026): up to two alert feeds from Settings → Connections, as Mention rows on the Links tab.
 foreach ( array(
 	'public/site-search.php',
 	'includes/integrations/ga4.php',

@@ -75,7 +75,7 @@ function insightweb_custom_validate( array $in, array $icons, bool $is_new, arra
 		$err[] = 'url' === $type ? __( 'Paste the feed or endpoint address.', 'insightweb' ) : __( 'Paste the key or token.', 'insightweb' );
 	}
 	if ( 'url' === $type && '' !== $value && ! preg_match( '#^https://[^\s/$.?\#][^\s]*$#i', $value ) ) {
-		$err[] = __( 'The address must start with https://.', 'insightweb' ); // Settings → Keys keeps https addresses only.
+		$err[] = __( 'The address must start with https://.', 'insightweb' ); // Settings → Connections keeps https addresses only.
 	}
 	$test = trim( (string) ( $in['test_url'] ?? '' ) );
 	if ( '' !== $test && ! preg_match( '#^https://[^\s/$.?\#][^\s]*$#i', $test ) ) {

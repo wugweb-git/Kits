@@ -106,7 +106,7 @@ function insightweb_skills_builtin(): array {
 			'name'   => __( 'Clarity, every day', 'insightweb' ),
 			'what'   => __( 'Two calls a day to Clarity\'s data export for the last 24 hours, by page and device, then by device. It stops itself at eight calls because the service allows ten a day. Only totals per page and device are kept: sessions, scroll depth, and the share with dead clicks, rage clicks, quick backs and script errors. Never recordings or anything per visitor.', 'insightweb' ),
 			'why'    => __( 'Shows where visitors struggle on a page, not only where they arrive.', 'insightweb' ),
-			'when'   => __( 'Every day (06:30 site time), only while a Clarity token is saved.', 'insightweb' ),
+			'when'   => __( 'Every day (00:10 site time), only while a Clarity token is saved.', 'insightweb' ),
 			'reads'  => __( 'Microsoft Clarity data export.', 'insightweb' ),
 			'writes' => __( 'Daily per-page and per-device totals (kept at least 35 days).', 'insightweb' ),
 			'sends'  => __( 'Your Clarity token, to Clarity, with each call.', 'insightweb' ),

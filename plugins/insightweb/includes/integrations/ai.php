@@ -2,7 +2,7 @@
 /**
  * AI text for InsightWeb (off until set up). One adapter, insightweb_ai_generate_text(): WordPress's own AI client when
  * this site has a connection for text (Settings → Connectors), otherwise the connection an administrator typed under
- * InsightWeb → Settings → Keys: an OpenAI-compatible address, a model name and a key. No provider, address, model or
+ * InsightWeb → Settings → Connections: an OpenAI-compatible address, a model name and a key. No provider, address, model or
  * key is in the code, nothing is requested on a page view or by a schedule, and with neither connection the feature is
  * not shown at all.
  *
@@ -64,7 +64,7 @@ function insightweb_ai_sent_notice(): string {
 	$via   = insightweb_ai_text_source();
 	$where = 'core' === $via
 		? __( 'the AI connection set up in WordPress (Settings → Connectors)', 'insightweb' )
-		: ( ( insightweb_ai_connection()['url'] ?? '' ) ?: __( 'the AI address saved under Settings → Keys', 'insightweb' ) );
+		: ( ( insightweb_ai_connection()['url'] ?? '' ) ?: __( 'the AI address saved under Settings → Connections', 'insightweb' ) );
 	/* translators: %s: where the text goes. */
 	return sprintf( __( 'Pressing this sends the text of this recommendation (the page address or search term and its Search Console figures) to %s. Nothing else leaves your site, and nothing is sent until you press it.', 'insightweb' ), $where );
 }

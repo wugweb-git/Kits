@@ -377,7 +377,7 @@ function insightweb_si_brightdata_related_run( bool $dry = false ): array {
 }
 
 /**
- * Settings → Keys "Test": one Trends request for the site's own name over the last month (one request of the plan).
+ * Settings → Connections "Test": one Trends request for the site's own name over the last month (one request of the plan).
  *
  * @param string $value Key.
  * @return true|WP_Error

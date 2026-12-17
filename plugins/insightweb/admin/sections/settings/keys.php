@@ -5,7 +5,7 @@
  *
  * A key's value, first found wins:
  *   1. a wp-config.php constant of the same name (not empty);
- *   2. InsightWeb's own option insightweb_keys (name => value, not autoloaded), set on Settings → Keys.
+ *   2. InsightWeb's own option insightweb_keys (name => value, not autoloaded), set on Settings → Connections.
  * A value is never printed, logged, exported or sent over REST: the screen only says whether a key is set and where.
  * Administrators only (manage_options), as on Kits → Keys.
  *
@@ -19,12 +19,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 const INSIGHTWEB_KEYS_OPTION = 'insightweb_keys';
 
 /**
- * The registry of keys. Filter insightweb_keys adds, changes or removes entries; Settings → Keys is drawn from it, and
+ * The registry of keys. Filter insightweb_keys adds, changes or removes entries; Settings → Connections is drawn from it, and
  * the save and Test routes accept only the ids in it. An entry:
  *   id       string    The wp-config.php constant name (INSIGHTWEB_…); the name used everywhere else.
  *   label    string    What the field is called.
  *   help     string    Where to find it (one line).
- *   option   string    The option that stores it: always insightweb_keys (the one option Settings → Keys writes).
+ *   option   string    The option that stores it: always insightweb_keys (the one option Settings → Connections writes).
  *   test     callable  fn( string $value, array $entry ): true|WP_Error. The lightest real call, or a check of the address.
  *   used_by  string    The connection id (insightweb_connections) or job that reads it.
  *   kind     string    'secret' (default) or 'url'.
@@ -524,7 +524,7 @@ function insightweb_key_found( string $name ): array {
 }
 
 /**
- * Where a key is set: 'config' (wp-config.php), 'insightweb' (Settings → Keys), 'old' (the old Kits → Keys) or ''.
+ * Where a key is set: 'config' (wp-config.php), 'insightweb' (Settings → Connections), 'old' (the old Kits → Keys) or ''.
  *
  * @param string $name Constant name, e.g. INSIGHTWEB_CLARITY_TOKEN.
  */

@@ -4,7 +4,7 @@
  * reaches WordPress, as daily counts, for the admin only (to spot scrapers).
  *
  * OFF by default since 1.1.4. Nothing is counted, no table is made and nothing is downloaded until an administrator turns
- * it on under Settings → Visitor counting (option insightweb_visitor_tracking). Turning it off, and uninstalling the
+ * it on under Settings → Reports and counting (option insightweb_visitor_tracking). Turning it off, and uninstalling the
  * plugin, delete the table, the lookup files and the schedule.
  *
  * - Counted: front-end requests (not logged in; not wp-admin, the REST API, cron, AJAX or WP-CLI). Pages the CDN or the
@@ -289,7 +289,7 @@ function insightweb_si_vis_top( string $kind, int $days, int $limit ): array {
 function insightweb_si_vis_section(): void {
 	echo '<h2>' . esc_html__( 'Visitors', 'insightweb' ) . '</h2>';
 	if ( ! insightweb_si_vis_enabled() ) {
-		echo '<p>' . esc_html__( 'Visitor counting is off, and nothing about visitors is stored. It can be turned on under Settings → Visitor counting.', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'Visitor counting is off, and nothing about visitors is stored. It can be turned on under Settings → Reports and counting.', 'insightweb' ) . '</p>';
 		return;
 	}
 	if ( INSIGHTWEB_SI_VIS_DB !== get_option( 'insightweb_vis_db' ) ) {
