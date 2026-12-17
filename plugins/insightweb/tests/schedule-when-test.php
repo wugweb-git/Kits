@@ -24,15 +24,19 @@ $jobs = array(
 	array( 'id' => 'clarity', 'hook' => 'h_c', 'source' => 'c', 'group' => 'daily', 'label' => 'Clarity', 'needs' => 'clarity' ),
 	array( 'id' => 'bing', 'hook' => 'h_b', 'source' => 'b', 'group' => 'monthly', 'label' => 'Bing Webmaster', 'needs' => 'bing' ),
 	array( 'id' => 'ran', 'hook' => 'h_r', 'source' => 'r', 'group' => 'daily', 'label' => 'Ran before', 'needs' => '' ),
+	array( 'id' => 'offbooked', 'hook' => 'h_o', 'source' => 'o', 'group' => 'daily', 'label' => 'Disconnected but booked', 'needs' => 'gsc' ),
+	array( 'id' => 'keyoff', 'hook' => 'h_y', 'source' => 'y', 'group' => 'daily', 'label' => 'Key saved, switched off', 'needs' => 'clarity' ),
 	array( 'id' => 'booked', 'hook' => 'h_k', 'source' => 'k', 'group' => 'daily', 'label' => 'Booked', 'needs' => '' ),
 );
-$events = array( 'h_k' => array( 'timestamp' => ( new DateTimeImmutable( '2026-12-19 00:10', $tz ) )->getTimestamp(), 'schedule' => 'daily' ) );
+$events = array( 'h_y' => array( 'timestamp' => ( new DateTimeImmutable( '2026-12-19 07:10', $tz ) )->getTimestamp(), 'schedule' => 'daily' ), 'h_o' => array( 'timestamp' => ( new DateTimeImmutable( '2026-12-19 07:10', $tz ) )->getTimestamp(), 'schedule' => 'daily' ), 'h_k' => array( 'timestamp' => ( new DateTimeImmutable( '2026-12-19 00:10', $tz ) )->getTimestamp(), 'schedule' => 'daily' ) );
 $facts  = function ( $job ) {
 	return array(
 		'c' => array( 'run' => array(), 'stale' => false, 'problem' => '', 'off' => 'key' ),
 		'b' => array( 'run' => array( 'ok' => 1764500000 ), 'stale' => false, 'problem' => '', 'off' => 'off' ),
 		'r' => array( 'run' => array( 'ok' => 1764500000 ), 'stale' => false, 'problem' => '', 'off' => '' ),
 		'k' => array( 'run' => array(), 'stale' => false, 'problem' => '', 'off' => '' ),
+		'y' => array( 'run' => array(), 'stale' => false, 'problem' => '', 'off' => 'off', 'keyed' => true ),
+		'o' => array( 'run' => array(), 'stale' => false, 'problem' => '', 'off' => 'off' ),
 	)[ $job['source'] ] + array( 'label' => '' );
 };
 $by = array();
@@ -41,7 +45,10 @@ foreach ( insightweb_jobs_table( $jobs, fn( $h ) => $events[ $h ] ?? null, $fact
 }
 t( 'Every day at 00:10' === $by['booked']['when'], 'a booked job shows its time' );
 t( 'Not connected: needs a key' === $by['clarity']['when'], 'no key: says not connected' );
-t( 'Switched off' === $by['bing']['when'], 'disconnected: says switched off' );
+t( 'Not connected' === $by['bing']['when'], 'disconnected, nothing booked: says Not connected' );
+t( 'Not connected' === $by['offbooked']['when'], 'disconnected with an event still booked: says Not connected, not the time' );
+t( 'Switched off' === $by['keyoff']['when'], 'key saved and switched off by the owner, event booked: says Switched off, not the time' );
+t( 'Off (disconnected)' === $by['offbooked']['status'], 'its status is still Off (disconnected)' );
 t( 'Nothing booked' === $by['ran']['when'], 'ran before but nothing booked: says nothing booked' );
 t( 'Not booked: never run' === insightweb_job_when_reason( array( 'run' => array(), 'off' => '' ) ), 'never run, nothing booked: says so' );
 foreach ( $by as $id => $row ) { t( '—' !== $row['when'] && '' !== $row['when'], "$id: no bare dash" ); }

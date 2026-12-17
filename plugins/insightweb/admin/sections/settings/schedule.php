@@ -175,11 +175,12 @@ function insightweb_job_when( ?array $event, string $group, DateTimeZone $tz ): 
 /**
  * The words for a job with no booked event, in place of a time. Pure.
  *
- * @param array $f Facts: off ('' | 'off' | 'key'), run (array, ok when it has run).
+ * @param array $f Facts: off ('' | 'off' | 'key'), keyed (bool: a key source), run (array, ok when it has run).
  */
 function insightweb_job_when_reason( array $f ): string {
 	if ( 'off' === ( $f['off'] ?? '' ) ) {
-		return __( 'Switched off', 'insightweb' );
+		// A source with a key saved that the owner switched off says so; one with no connection to speak of (Site Kit, OAuth) is not connected.
+		return ! empty( $f['keyed'] ) ? __( 'Switched off', 'insightweb' ) : __( 'Not connected', 'insightweb' );
 	}
 	if ( 'key' === ( $f['off'] ?? '' ) ) {
 		return __( 'Not connected: needs a key', 'insightweb' );
@@ -254,7 +255,7 @@ function insightweb_jobs_table( array $jobs, callable $event, callable $facts, D
 		$g     = insightweb_job_group( $ev, (string) $job['group'] );
 		$word  = insightweb_job_status( $f + array( 'scheduled' => (bool) $ev ) );
 		$last  = (int) ( $f['run']['ok'] ?? 0 );
-		$when  = insightweb_job_when( $ev, (string) $job['group'], $tz );
+		$when  = in_array( $f['off'] ?? '', array( 'off', 'key' ), true ) ? '' : insightweb_job_when( $ev, (string) $job['group'], $tz ); // a disconnected source shows no run time, even when an event is still booked
 		$groups[ $g ][] = array(
 			'id'     => (string) $job['id'],
 			'job'    => '' !== (string) $job['label'] ? (string) $job['label'] : (string) $f['label'],
@@ -288,10 +289,12 @@ function insightweb_jobs_table( array $jobs, callable $event, callable $facts, D
 function insightweb_jobs_live_facts( array $job ): array {
 	$src    = (string) $job['source'];
 	$off    = '';
+	$keyed  = false;
 	$needs  = (string) $job['needs'];
 	$all    = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
 	if ( '' !== $needs && isset( $all[ $needs ] ) ) {
 		$entry = $all[ $needs ];
+		$keyed = 'key' === $entry['provider'] && ! empty( $entry['keys'] );
 		// The missing key is tested first, as on Connections: a fresh install has no key and is not enabled, and reads "Needs a key".
 		if ( 'key' === $entry['provider'] && $entry['keys'] && function_exists( 'insightweb_conn_key_set' ) && ! insightweb_conn_key_set( $entry ) ) {
 			$off = 'key';
@@ -309,6 +312,7 @@ function insightweb_jobs_live_facts( array $job ): array {
 	$runs = function_exists( 'insightweb_si_runs' ) ? insightweb_si_runs() : array();
 	return array(
 		'off'     => $off,
+		'keyed'   => $keyed,
 		'run'     => (array) ( $runs[ $src ] ?? array() ),
 		'stale'   => '' !== $src && function_exists( 'insightweb_si_stale' ) && insightweb_si_stale( $src ),
 		'problem' => '' !== $src && function_exists( 'insightweb_si_run_problem' ) ? insightweb_si_run_problem( $src ) : '',

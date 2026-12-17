@@ -42,7 +42,9 @@ t( '' === insightweb_jobs_live_facts( $job )['off'], 'key saved, enabled: no rea
 
 $GLOBALS['conn'] = array();
 $o = array( 'needs' => 'oauth' ) + $job;
-t( 'off' === insightweb_jobs_live_facts( $o )['off'], 'a connection with no key to set (OAuth) that is not enabled: Switched off, unchanged' );
+$f = insightweb_jobs_live_facts( $o );
+t( 'off' === $f['off'] && 'Not connected' === insightweb_job_when_reason( $f ), 'a source with no key to set (Site Kit or OAuth) that is not connected: Not connected' );
+t( empty( $f['keyed'] ) && ! empty( insightweb_jobs_live_facts( $job )['keyed'] ), 'the facts tell a key source from one with no key' );
 
 echo $fails ? "$fails failed\n" : "All passed\n";
 exit( $fails ? 1 : 0 );
