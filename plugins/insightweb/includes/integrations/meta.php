@@ -561,25 +561,37 @@ function insightweb_meta_run_unguarded( string $id ) {
 	return $r;
 }
 
-/** Whether any integration of kind Meta exists. */
-function insightweb_meta_has_kind(): bool {
+/**
+ * Whether a Meta integration is wanted now: switched on, and its key has passed its Check. The daily job applies the same test.
+ */
+function insightweb_meta_wanted(): bool {
 	if ( ! function_exists( 'insightweb_custom_all' ) ) {
 		return false;
 	}
-	foreach ( insightweb_custom_all() as $d ) {
-		if ( 'meta' === ( $d['kind'] ?? '' ) ) {
+	foreach ( insightweb_custom_all() as $slug => $d ) {
+		if ( 'meta' === ( $d['kind'] ?? '' ) && insightweb_conn_enabled( 'custom-' . $slug ) && ! empty( insightweb_meta_state( (string) $slug )['passed'] ) ) {
 			return true;
 		}
 	}
 	return false;
 }
 
-/** Schedule the daily job once, when a Meta integration exists and the plugin is on. */
+/**
+ * Keep the daily job booked while a Meta integration is wanted, and take it off once none is (its key stopped passing,
+ * or it was switched off). With the plugin off nothing changes.
+ */
 function insightweb_meta_schedule(): void {
-	if ( get_option( 'insightweb_off' ) || wp_next_scheduled( INSIGHTWEB_META_EVENT ) || ! insightweb_meta_has_kind() ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		return;
 	}
-	wp_schedule_event( time() + 1800, 'daily', INSIGHTWEB_META_EVENT );
+	$next = wp_next_scheduled( INSIGHTWEB_META_EVENT );
+	if ( insightweb_meta_wanted() ) {
+		if ( ! $next ) {
+			wp_schedule_event( time() + 1800, 'daily', INSIGHTWEB_META_EVENT );
+		}
+	} elseif ( $next ) {
+		wp_clear_scheduled_hook( INSIGHTWEB_META_EVENT );
+	}
 }
 
 add_action( INSIGHTWEB_META_EVENT, 'insightweb_meta_run_all' );

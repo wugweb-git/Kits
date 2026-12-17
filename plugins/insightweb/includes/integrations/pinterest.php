@@ -397,16 +397,35 @@ function insightweb_pinterest_run_unguarded( string $id ) {
 	return $r;
 }
 
-/** Schedule the daily job once, when a Pinterest integration exists and the plugin is on. */
+/**
+ * Whether a Pinterest integration is wanted now: switched on, and its token has passed its Check. The daily job applies the same test.
+ */
+function insightweb_pinterest_wanted(): bool {
+	if ( ! function_exists( 'insightweb_custom_all' ) ) {
+		return false;
+	}
+	foreach ( insightweb_custom_all() as $slug => $d ) {
+		if ( 'pinterest' === ( $d['kind'] ?? '' ) && insightweb_conn_enabled( 'custom-' . $slug ) && ! empty( insightweb_pinterest_state( (string) $slug )['passed'] ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Keep the daily job booked while a Pinterest integration is wanted, and take it off once none is. With the plugin off nothing changes.
+ */
 function insightweb_pinterest_schedule(): void {
-	if ( get_option( 'insightweb_off' ) || wp_next_scheduled( INSIGHTWEB_PINTEREST_EVENT ) || ! function_exists( 'insightweb_custom_all' ) ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		return;
 	}
-	foreach ( insightweb_custom_all() as $d ) {
-		if ( 'pinterest' === ( $d['kind'] ?? '' ) ) {
+	$next = wp_next_scheduled( INSIGHTWEB_PINTEREST_EVENT );
+	if ( insightweb_pinterest_wanted() ) {
+		if ( ! $next ) {
 			wp_schedule_event( time() + 2100, 'daily', INSIGHTWEB_PINTEREST_EVENT );
-			return;
 		}
+	} elseif ( $next ) {
+		wp_clear_scheduled_hook( INSIGHTWEB_PINTEREST_EVENT );
 	}
 }
 

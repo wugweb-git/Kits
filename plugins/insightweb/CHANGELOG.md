@@ -128,6 +128,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Changed: a ranking service's weekly run records the keywords it asked, the answers that came back, the ones the site was in, the budget and credits left, and a reason when it asks nothing; the card says it in words. Answers with no results the reader understands fail the run (`tests/rank-driver-run-test.php`).
 - Fixed: removing the Google service-account key, or pasting another, drops the access token cached for the key, so a removed key stops working here at once (`tests/google-sa-test.php`).
 - Fixed: the CLI's PageSpeed dry run checks the same switches as the scheduled run (plugin on, site ready, PageSpeed connection on) and calls nothing while they are off (`tests/psi-timeout-test.php`).
+- Fixed: the Meta, OpenAI ads and Pinterest daily events are booked only while an entry of their kind is switched on and its key has passed its Check, and are taken off when it is not (`tests/adapter-schedule-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 

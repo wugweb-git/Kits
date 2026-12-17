@@ -554,16 +554,35 @@ function insightweb_openai_run_unguarded( string $id ) {
 	return $r;
 }
 
-/** Schedule the daily job once, when an OpenAI ads integration exists and the plugin is on. */
+/**
+ * Whether an OpenAI ads integration is wanted now: switched on, and its key has passed its Check. The daily job applies the same test.
+ */
+function insightweb_openai_wanted(): bool {
+	if ( ! function_exists( 'insightweb_custom_all' ) ) {
+		return false;
+	}
+	foreach ( insightweb_custom_all() as $slug => $d ) {
+		if ( 'openai-ads' === ( $d['kind'] ?? '' ) && insightweb_conn_enabled( 'custom-' . $slug ) && ! empty( insightweb_openai_state( (string) $slug )['passed'] ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Keep the daily job booked while an OpenAI ads integration is wanted, and take it off once none is. With the plugin off nothing changes.
+ */
 function insightweb_openai_schedule(): void {
-	if ( get_option( 'insightweb_off' ) || wp_next_scheduled( INSIGHTWEB_OPENAI_EVENT ) || ! function_exists( 'insightweb_custom_all' ) ) {
+	if ( get_option( 'insightweb_off' ) ) {
 		return;
 	}
-	foreach ( insightweb_custom_all() as $d ) {
-		if ( 'openai-ads' === ( $d['kind'] ?? '' ) ) {
+	$next = wp_next_scheduled( INSIGHTWEB_OPENAI_EVENT );
+	if ( insightweb_openai_wanted() ) {
+		if ( ! $next ) {
 			wp_schedule_event( time() + 1800, 'daily', INSIGHTWEB_OPENAI_EVENT );
-			return;
 		}
+	} elseif ( $next ) {
+		wp_clear_scheduled_hook( INSIGHTWEB_OPENAI_EVENT );
 	}
 }
 
