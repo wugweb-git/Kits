@@ -59,8 +59,10 @@ add_action(
 	5
 );
 
-// No deactivation hook: Search Insights is never off while the theme runs (owner, 11 Nov 2026). the earlier Core plugin
-// loads it when this plugin is not active, so its scheduled jobs stay booked.
+// Deactivation clears InsightWeb's scheduled events (bug 2, 18 Dec 2026). Data, options and keys are kept, and
+// reactivation books the events again.
+require_once INSIGHTWEB_DIR . 'includes/core/deactivate.php';
+register_deactivation_hook( __FILE__, 'insightweb_deactivate_cron' );
 
 // More from Kits: one quiet page that lists the other Kits plugins. The WordPress.org build leaves this file out.
 if ( file_exists( __DIR__ . '/includes/more-from-kits.php' ) ) {
