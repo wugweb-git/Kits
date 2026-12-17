@@ -22,3 +22,12 @@ function insightweb_si_db_is_sqlite(): bool {
 	}
 	return method_exists( $wpdb, 'db_server_info' ) && false !== stripos( (string) $wpdb->db_server_info(), 'sqlite' );
 }
+
+/**
+ * True when the connection is the newer SQLite driver that parses MySQL (class WP_MySQL_On_SQLite, as in WordPress Playground 7.x).
+ * It has no SUBSTRING_INDEX and cannot run TRIM(BOTH ... FROM ...), but it does not take native SQLite syntax either.
+ */
+function insightweb_si_db_is_mysql_on_sqlite(): bool {
+	global $wpdb;
+	return is_object( $wpdb ) && is_object( $wpdb->dbh ?? null ) && false !== stripos( get_class( $wpdb->dbh ), 'mysql_on_sqlite' );
+}

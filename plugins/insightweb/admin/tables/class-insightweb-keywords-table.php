@@ -49,11 +49,19 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 
 	/**
 	 * SQL for a page's first path section, wrapped in slashes ("/guide/"). MySQL keeps its statement; an SQLite connection
-	 * (no SUBSTRING_INDEX or CONCAT) gets the same result from INSTR and SUBSTR.
+	 * (no SUBSTRING_INDEX or CONCAT) gets the same result from INSTR and SUBSTR; the newer driver that parses MySQL gets it from LOCATE and SUBSTRING.
 	 */
 	private function section_sql(): string {
 		if ( ! insightweb_si_db_is_sqlite() ) {
 			return "CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/')";
+		}
+		if ( insightweb_si_db_is_mysql_on_sqlite() ) {
+			// The driver parses MySQL but has no SUBSTRING_INDEX and no TRIM(BOTH ...): up to two leading slashes are cut with CASE, then the text before the next slash.
+			$cut = static function ( string $e ): string {
+				return "CASE WHEN SUBSTRING({$e}, 1, 1) = '/' THEN SUBSTRING({$e}, 2) ELSE {$e} END";
+			};
+			$p   = $cut( $cut( 'page' ) );
+			return "CONCAT('/', CASE WHEN LOCATE('/', {$p}) > 0 THEN SUBSTRING({$p}, 1, LOCATE('/', {$p}) - 1) ELSE {$p} END, '/')";
 		}
 		return "('/' || CASE WHEN INSTR(TRIM(page, '/'), '/') > 0 THEN SUBSTR(TRIM(page, '/'), 1, INSTR(TRIM(page, '/'), '/') - 1) ELSE TRIM(page, '/') END || '/')";
 	}
