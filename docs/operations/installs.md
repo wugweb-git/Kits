@@ -52,6 +52,14 @@ How each site gets code:
 - animalwrites.in (production): from the Animal Writes repo (`wugweb-git/animalwrites`). Any merge or commit into `wordpress-dev` goes live by itself: its Deploy check workflow moves `wordpress` and Hostinger pulls it into `aw_deploy`. A PR title saying "staging" does not change that.
 - staging.animalwrites.in: only by hand over SSH (a checkout in its own `aw_deploy`, or file copies). Staging and production share one server and one SSH key, so the rule "do not touch production" is kept by the session, not by the server.
 
+## wugweb.com (production), read 17 Dec 2026
+
+Read only, over SSH (`wp plugin list` and `wp theme list` in `~/domains/wugweb.com/public_html`); nothing changed. The site went live on 11 Dec 2026 as a copy of test.wugweb.com.
+
+| Site | Kits plugins (active) | Theme | Other plugins |
+| --- | --- | --- | --- |
+| wugweb.com | InsightWeb 1.7.0, RankWeb 2.7.0 | wugweb-kits 0.9.272 | Rank Math 1.0.285, Site Kit 1.194.0, Fluent Forms 6.2.18, LiteSpeed Cache 7.9.5, Secure Custom Fields 6.9.11, GenerateBlocks 2.5.1, MotionKit 2.1.6, R2 Cloud Storage 1.0.0, WPCode 2.4.3; five must-use plugins (wugweb-cloudflare-ip, wugweb-media-hold, wugweb-cdn-host, wugweb-sitekit-no-adminbar, wugweb-sitekit-setup-nocache) |
+
 ## Other Kits plugins already on test.wugweb.com (older, inactive, not touched)
 
 DirectoryWeb 1.2.1, Kits Core 1.3.1, MailWeb 3.3.1, PlanWeb 0.3.0, SourceWeb 0.2.3.
