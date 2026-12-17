@@ -81,7 +81,7 @@ $chk( false === $dn['reopen'] && (int) $drow->dismissed === 1, 'daily check on a
 $chk( array() === $warn, 'daily check on a decided row: no PHP warning' . ( $warn ? ' [' . implode( '; ', $warn ) . ']' : '' ) );
 
 // 3. Only a decided keyword is checked.
-$chk( 1 === preg_match( '/if \(\s*\(int\) \$r->dismissed\s*\)\s*\{\s*insightweb_kw_daily_decision\(/', $compute ), 'undecided: the daily check is called only when dismissed is set' );
+$chk( 1 === preg_match( '/if \(\s*(?:isset\( \$r->dismissed \) && )?\(int\) \$r->dismissed\s*\)\s*\{\s*insightweb_kw_daily_decision\(/', $compute ), 'undecided: the daily check is called only when dismissed is set' );
 
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );
