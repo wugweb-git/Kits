@@ -48,6 +48,17 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	}
 
 	/**
+	 * SQL for a page's first path section, wrapped in slashes ("/guide/"). MySQL keeps its statement; an SQLite connection
+	 * (no SUBSTRING_INDEX or CONCAT) gets the same result from INSTR and SUBSTR.
+	 */
+	private function section_sql(): string {
+		if ( ! insightweb_si_db_is_sqlite() ) {
+			return "CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/')";
+		}
+		return "('/' || CASE WHEN INSTR(TRIM(page, '/'), '/') > 0 THEN SUBSTR(TRIM(page, '/'), 1, INSTR(TRIM(page, '/'), '/') - 1) ELSE TRIM(page, '/') END || '/')";
+	}
+
+	/**
 	 * Request value, sanitised as a key.
 	 *
 	 * @param string $name Request field.
@@ -255,7 +266,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		);
 		$this->dropdown( 'page_type', __( 'All page types', 'insightweb' ), $page_types );
 		// The first path section of each page ("/guide/"), so a section's quick wins can be read together (item 8).
-		$sections = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/') s FROM %i WHERE page <> '' ORDER BY s LIMIT 200", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$sections = (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT {$this->section_sql()} s FROM %i WHERE page <> '' ORDER BY s LIMIT 200", insightweb_si_table( 'keywords' ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$sections = array_values( array_filter( $sections, fn( $s ) => '//' !== $s ) );
 		$this->dropdown( 'path_section', __( 'All path sections', 'insightweb' ), array_combine( $sections, $sections ), true );
 		if ( insightweb_si_ready() ) {
@@ -313,7 +324,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 			$args[]  = $role;
 		}
 		if ( '' !== $this->text_arg( 'path_section' ) ) {
-			$where[] = "CONCAT('/', SUBSTRING_INDEX(TRIM(BOTH '/' FROM page), '/', 1), '/') = %s";
+			$where[] = $this->section_sql() . ' = %s';
 			$args[]  = $this->text_arg( 'path_section' );
 		}
 		foreach ( array( 'page_type' ) as $col ) {
