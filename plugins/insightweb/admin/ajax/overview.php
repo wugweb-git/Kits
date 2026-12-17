@@ -36,7 +36,8 @@ function insightweb_overview_section_html( string $key ): string {
 	if ( insightweb_overview_box_is_empty( $html ) ) {
 		$html = '<p class="description">' . esc_html__( 'Nothing here yet. It fills in when its figures arrive.', 'insightweb' ) . '</p>';
 	}
-	return $html;
+	// Same table wrapper as the screen itself, so a wide table scrolls inside its box (screen.php does this for the page).
+	return insightweb_wrap_tables( $html );
 }
 
 /** admin-ajax insightweb_box: returns one Overview box. Needs the screen's capability and the page's nonce; reads only. */

@@ -521,7 +521,10 @@
 #insightweb_dashboard table.insightweb-table tbody tr:first-child td { border-top: 0; }
 #insightweb_dashboard table.insightweb-table tbody tr:hover { background: var(--insightweb-surface-hover); }
 #insightweb_dashboard table.insightweb-table td > .insightweb-state { border: 0; padding: var(--insightweb-gap) 0; }
-#insightweb_dashboard .insightweb-table-wrap table.insightweb-table { min-width: 28rem; }
+#insightweb_dashboard .insightweb-table-wrap table.insightweb-table, #insightweb_dashboard .insightweb-table-wrap table.widefat { min-width: 28rem; }
+/* Wide tables in their scroll wrapper size to their content: WordPress's fixed layout would squeeze a note column into a few px and break its words. */
+#insightweb_dashboard .insightweb-table-wrap table.widefat { table-layout: auto; }
+#insightweb_dashboard .insightweb-table-wrap table.widefat :is(th, td) { min-width: 6rem; }
 
 /* Connections: the owner's add form and the masked key. */
 #insightweb_dashboard .iw-keytest { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight) var(--insightweb-gap); align-items: center; margin: 0 0 var(--insightweb-gap); }
@@ -840,6 +843,8 @@
 /* Recommendations, not-indexed queue: number cells (impressions, pages, value) never break inside a number. */
 #insightweb_dashboard table.insightweb-table tbody td.insightweb-num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
 #insightweb_dashboard table.insightweb-table thead th:nth-child(2), #insightweb_dashboard table.insightweb-table thead th:nth-child(3), #insightweb_dashboard table.insightweb-table thead th:nth-child(4) { white-space: nowrap; }
+/* KPI values made of words ("No source has run yet") wrap in their card instead of being cut off with an ellipsis. */
+#insightweb_dashboard .insightweb-kpi__value--word { font: var(--insightweb-text-heading); white-space: normal; overflow: visible; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

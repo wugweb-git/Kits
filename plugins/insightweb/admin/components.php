@@ -197,7 +197,9 @@ function insightweb_state( string $variant, string $title, string $text = '', st
 
 /** A card of one figure: label with icon, value, optional delta markup. */
 function insightweb_kpi( string $label, string $icon, string $value, string $delta_html = '' ): string {
-	return '<div class="insightweb-kpi"><span class="insightweb-kpi__label">' . insightweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="insightweb-kpi__value">' . esc_html( $value ) . '</strong><span class="insightweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by insightweb_delta().
+	// A value of words ("No source has run yet") wraps in its card; a figure stays on one line.
+	$word = (bool) preg_match( '/\s/', $value );
+	return '<div class="insightweb-kpi"><span class="insightweb-kpi__label">' . insightweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="insightweb-kpi__value' . ( $word ? ' insightweb-kpi__value--word' : '' ) . '">' . esc_html( $value ) . '</strong><span class="insightweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by insightweb_delta().
 }
 
 /* ---------- Header and tabs ---------- */
