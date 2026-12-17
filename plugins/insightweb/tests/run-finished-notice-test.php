@@ -15,5 +15,8 @@ $src = (string) file_get_contents( dirname( __DIR__ ) . '/admin/screen.php' );
 t( false === strpos( $src, 'See the notices above for each source' ), 'the run notice does not point at notices that are not shown' );
 t( 1 === preg_match( "/'Run finished\\. See Settings → Schedule for each source\\.'/", $src ), 'the run notice names Settings → Schedule' );
 
+t( false === strpos( $src, 'function insightweb_screen_notices' ), 'the unused insightweb_screen_notices() is gone' );
+t( false === strpos( $src, 'function insightweb_screen_source_notices' ), 'the unused insightweb_screen_source_notices() is gone' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
