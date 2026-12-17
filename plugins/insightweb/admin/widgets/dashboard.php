@@ -157,6 +157,7 @@ function insightweb_seo_dash_sources(): array {
 			$status = 'ok';
 		}
 		$rows[] = array(
+			'source'  => (string) $src,
 			'name'    => (string) $s['label'],
 			'last'    => $ok,
 			'status'  => $status,

@@ -65,6 +65,9 @@ function insightweb_screen_frame(): void {
 		insightweb_screen_action_notices();
 		do_action( 'insightweb_si_settings_notices' );
 		$insightweb_group = insightweb_settings_section();
+		if ( insightweb_screen_source_attention_shows( 'settings', $insightweb_group ) ) {
+			insightweb_screen_source_attention();
+		}
 		echo insightweb_settings_tabs_html( $insightweb_group ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		if ( 'numbers' === $insightweb_group ) {
 			insightweb_section_settings_numbers();
@@ -86,6 +89,67 @@ function insightweb_screen_frame(): void {
 
 	echo '</div>';
 	echo insightweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
+}
+
+/**
+ * The lines of the attention notice, from the Overview's source rows (insightweb_seo_dash_sources()): a source that failed, or
+ * ran before and is late. A refused, not-run or OK source is not listed, and neither is a source in $skip. Pure.
+ *
+ * @param array[]  $rows Rows with source, name, status, why.
+ * @param string[] $skip Source keys to leave out.
+ * @return string[] Plain text lines (escape on output).
+ */
+function insightweb_screen_source_attention_items( array $rows, array $skip = array() ): array {
+	$out = array();
+	foreach ( $rows as $r ) {
+		if ( in_array( (string) ( $r['source'] ?? '' ), $skip, true ) ) {
+			continue;
+		}
+		if ( 'failed' === ( $r['status'] ?? '' ) ) {
+			/* translators: 1: a source name, 2: what went wrong. */
+			$out[] = sprintf( __( '%1$s: %2$s', 'insightweb' ), (string) $r['name'], (string) ( $r['why'] ?? '' ) );
+		} elseif ( 'late' === ( $r['status'] ?? '' ) ) {
+			/* translators: %s: a source name. */
+			$out[] = sprintf( __( '%s has not updated on schedule.', 'insightweb' ), (string) $r['name'] );
+		}
+	}
+	return $out;
+}
+
+/**
+ * Where the attention notice shows: the Settings sections except Schedule. Not the Overview (its Needs attention box and Daily jobs
+ * tile already name the failing sources) and not the Schedule (it shows each source). Pure.
+ */
+function insightweb_screen_source_attention_shows( string $tab, string $section ): bool {
+	return 'settings' === $tab && 'schedule' !== $section;
+}
+
+/** Sources whose Schedule job says the connection is off or has no key: the Schedule explains those, so the notice skips them. */
+function insightweb_screen_source_attention_skip(): array {
+	$skip = array();
+	foreach ( function_exists( 'insightweb_jobs' ) ? insightweb_jobs() : array() as $job ) {
+		if ( '' !== (string) ( $job['source'] ?? '' ) && '' !== (string) ( insightweb_jobs_live_facts( $job )['off'] ?? '' ) ) {
+			$skip[] = (string) $job['source'];
+		}
+	}
+	return $skip;
+}
+
+/** The notice on Overview and Settings: sources that failed or are late, with a link to Settings → Schedule (Settings only; see _shows()). Prints nothing when all is well or the plugin is off. */
+function insightweb_screen_source_attention(): void {
+	if ( get_option( 'insightweb_off' ) || ! function_exists( 'insightweb_seo_dash_sources' ) ) {
+		return;
+	}
+	$items = insightweb_screen_source_attention_items( insightweb_seo_dash_sources(), insightweb_screen_source_attention_skip() );
+	if ( ! $items ) {
+		return;
+	}
+	$html = '<p><strong>' . esc_html__( 'Some sources have not updated as expected.', 'insightweb' ) . '</strong></p><ul>';
+	foreach ( $items as $line ) {
+		$html .= '<li>' . esc_html( $line ) . '</li>';
+	}
+	$html .= '</ul><p><a href="' . esc_url( add_query_arg( array( 'section' => 'schedule' ), insightweb_si_return_url( 'settings' ) ) ) . '">' . esc_html__( 'Open Settings → Schedule', 'insightweb' ) . '</a></p>';
+	wp_admin_notice( $html, array( 'type' => 'warning', 'additional_classes' => array( 'inline' ), 'paragraph_wrap' => false ) );
 }
 
 /** The result of the last action (a priority saved, a run finished). */
