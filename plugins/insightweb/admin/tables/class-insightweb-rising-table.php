@@ -18,6 +18,21 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
 /**
  * The Rising tab list table.
  */
+/**
+ * The WHERE part and its argument for "this source": MySQL's FIND_IN_SET(%s, sources). The newer SQLite driver
+ * (WP_MySQL_On_SQLite) has no FIND_IN_SET, so there the same match is CONCAT(',', sources, ',') LIKE '%,source,%'.
+ *
+ * @param string $source A key of insightweb_si_rising_sources().
+ * @return array{0: string, 1: string} The condition with one %s, and the value for it.
+ */
+function insightweb_rising_source_filter( string $source ): array {
+	global $wpdb;
+	if ( insightweb_si_db_is_mysql_on_sqlite() ) {
+		return array( "CONCAT(',', sources, ',') LIKE %s", '%,' . $wpdb->esc_like( $source ) . ',%' );
+	}
+	return array( 'FIND_IN_SET(%s, sources)', $source );
+}
+
 class InsightWeb_SI_Rising_Table extends WP_List_Table {
 
 	/** Set up the list: one row per rising term. */
@@ -152,8 +167,9 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 		}
 		$source = $this->arg( 'source' );
 		if ( isset( insightweb_si_rising_sources()[ $source ] ) ) {
-			$where[] = 'FIND_IN_SET(%s, sources)';
-			$args[]  = $source;
+			list( $src_sql, $src_arg ) = insightweb_rising_source_filter( $source );
+			$where[]                   = $src_sql;
+			$args[]                    = $src_arg;
 		}
 		$s = isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only search.
 		if ( '' !== $s ) {
