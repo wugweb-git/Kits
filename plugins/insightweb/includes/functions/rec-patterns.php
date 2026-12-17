@@ -91,6 +91,7 @@ function insightweb_rec_oi_candidates( array $item ): array {
 		'striking'  => 'REC-C1',
 		'low-ctr'   => 'REC-C2',
 		'duplicate' => 'REC-C3',
+		'real-conflict' => 'REC-C3',
 	);
 	$cohort    = (string) ( $item['cohort'] ?? '' );
 	if ( ! isset( $by_cohort[ $cohort ] ) ) {
@@ -715,6 +716,7 @@ function insightweb_rec_oi_action( string $decision, ?string $pattern, string $t
 		'striking'  => __( 'Improve the page for this term: its title, the opening text and a link or two from related pages.', 'insightweb' ),
 		'low-ctr'   => __( 'Review the title and description of this page as they appear in search.', 'insightweb' ),
 		'duplicate' => __( 'Set one address as the canonical one and redirect the others to it.', 'insightweb' ),
+		'real-conflict' => __( 'Merge the weaker page into the stronger one with a redirect, or link the weaker page to the stronger one. Do not weaken either page.', 'insightweb' ),
 	);
 	return $type_text[ $type ] ?? __( 'Review the figures behind this item.', 'insightweb' );
 }

@@ -10,7 +10,7 @@
  * The score (0 to 100) is the old per-type score, kept for display only. It never sorts anything.
  *
  * Rule set (see insightweb_rec_registry()): striking (REC-C1), low-ctr (REC-C2), duplicate and gap (REC-C3),
- * not-indexed, crawler-access, bing-crawl, clarity-flag and pagespeed-flag (REC-C4). The rule set version is
+ * real-conflict (REC-C3, rule set 2), not-indexed, crawler-access, bing-crawl, clarity-flag and pagespeed-flag (REC-C4). The rule set version is
  * INSIGHTWEB_REC_RULE_SET_VERSION; the live list reads it through the filter insightweb_rec_rule_set_version.
  *
  * Pure builder: insightweb_rec_build() reads no site data, options, database or network. The caller passes the rows,
@@ -114,6 +114,17 @@ function insightweb_rec_registry(): array {
 			'status'          => 'live',
 			'version'         => $v,
 		),
+		'real-conflict'  => array(
+			'cohort'          => 'REC-C3',
+			'purpose'         => 'Two of this site\'s addresses share one query\'s clicks, the leading address swaps between them, and their titles share the head term: merge or link them.',
+			'inputs'          => array( 'query clicks by address', 'daily leader', 'titles' ),
+			'thresholds'      => array( 'min_clicks' => 20, 'max_lead_share_pct' => 65, 'min_changes' => 2, 'head_term' => 'every word for two words or fewer, two for three or more' ),
+			'sources'         => array( 'search_console' ),
+			'impact_sources'  => array( 'search_console' ),
+			'support_sources' => array(),
+			'status'          => 'live',
+			'version'         => 2,
+		),
 		'gap'            => array(
 			'cohort'          => 'REC-C3',
 			'purpose'         => 'A term people search for that no page of this site ranks for in the top 20.',
@@ -196,7 +207,7 @@ function insightweb_rec_registry(): array {
 
 /** The feed keys the builder accepts (see the top of this file). */
 function insightweb_rec_feed_keys(): array {
-	return array( 'gaps', 'rising', 'not_indexed', 'crawler_access', 'bing_crawl', 'clarity_flags', 'pagespeed_flags', 'duplicate_evidence' );
+	return array( 'gaps', 'rising', 'not_indexed', 'crawler_access', 'bing_crawl', 'clarity_flags', 'pagespeed_flags', 'duplicate_evidence', 'query_pages' );
 }
 
 /**
@@ -1250,6 +1261,46 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			$ranked[] = $it;
 		}
 	}
+	// 4. Real conflicts (REC-C3, rule set 2): two of this site's addresses share one query's clicks and the lead swaps
+	// between them (B8). Ranked by the clicks outside the leading address over 28 days.
+	$conflicts = array();
+	if ( $runs( 'real-conflict' ) ) {
+		$brand_fn = is_callable( $opt['brand_check'] ?? null ) ? $opt['brand_check'] : null; // the live list passes the site's brand check
+		foreach ( (array) ( $opt['query_pages'] ?? array() ) as $q ) {
+			if ( ! is_array( $q ) ) {
+				continue;
+			}
+			$hit = insightweb_rec_real_conflict( (string) ( $q['query'] ?? '' ), (array) ( $q['pages'] ?? array() ), (array) ( $q['daily'] ?? array() ), (array) ( $q['titles'] ?? array() ), $brand_fn );
+			if ( null === $hit ) {
+				continue;
+			}
+			$lead_pct    = (int) round( 100 * ( $hit['total'] - $hit['impact'] ) / $hit['total'] );
+			$conflicts[] = insightweb_rec_item(
+				array(
+					'id'          => insightweb_rec_id( 'real-conflict', $hit['query'] ),
+					'type'        => 'real-conflict',
+					'cohort'      => 'REC-C3',
+					'target'      => $hit['query'],
+					/* translators: %s: a search term. */
+					'title'       => sprintf( __( 'Two of your pages share the clicks for "%s"', 'insightweb' ), $hit['query'] ),
+					/* translators: 1: a search term, 2: clicks in 28 days, 3: number of addresses, 4: changes of the leading address. */
+					'detail'      => sprintf( __( 'For "%1$s", Search Console counts %2$s clicks across %3$d addresses of this site in 28 days, and the leading address changed %4$d times. Merge the weaker page into the stronger one with a redirect, or link the weaker page to the stronger one. Do not weaken either page.', 'insightweb' ), $hit['query'], number_format_i18n( $hit['total'] ), count( $hit['pages'] ), $hit['changes'] ),
+					/* translators: 1: a search term, 2: clicks in 28 days, 3: the leading address, 4: its share of the clicks, 5: changes of the leading address, 6: the addresses with clicks. */
+					'facts'       => sprintf( __( 'Query "%1$s": %2$d clicks in 28 days. The leading address is %3$s with %4$d%% of them, and it changed %5$d times. Addresses with clicks: %6$s.', 'insightweb' ), $hit['query'], $hit['total'], $hit['leader'], $lead_pct, $hit['changes'], implode( ', ', $hit['pages'] ) ),
+					'score'       => (int) min( 100, 40 + $hit['total'] / 10 ),
+					'rule_id'     => 'real-conflict',
+					'place'       => 'ranked',
+					'impact_kind' => 'clicks',
+					'impact'      => $hit['impact'],
+					'confidence'  => insightweb_rec_confidence( false, null ),
+					'na'          => array(),
+					'sources'     => array( 'search_console' ),
+					'severity'    => 'medium',
+				)
+			);
+		}
+	}
+	$ranked = array_merge( $ranked, $conflicts );
 	// Freshness and ease go on before the sorts: the ease changes Priority, and Priority orders the ranked items.
 	$fresh_map = insightweb_rec_fresh_map( (array) ( $opt['source_states'] ?? $opt['sources'] ?? array() ) );
 	$ease_map  = (array) ( $opt['ease'] ?? array() );
@@ -1553,6 +1604,7 @@ function insightweb_rec_live_list( int $limit, int $per_rule ): array {
 		'source_states'    => (array) apply_filters( 'insightweb_rec_source_states', (array) ( $feeds['source_states'] ?? array() ) ),
 		'rule_set_version' => insightweb_rec_rule_set_version(),
 		'ease'             => (array) apply_filters( 'insightweb_rec_ease', array() ),
+		'brand_check'      => function_exists( 'insightweb_si_is_brand' ) ? 'insightweb_si_is_brand' : null,
 	);
 	// The quota is applied before Opportunity Intelligence, so only the kept items are read for it. It adds keys only, so
 	// the order is the one the rules gave.

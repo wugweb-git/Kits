@@ -109,6 +109,7 @@ function re_at( array $items, string $type, string $target ): int {
 require_once __DIR__ . '/../includes/functions/score.php';
 require_once __DIR__ . '/../includes/functions/compute.php';
 require_once __DIR__ . '/../includes/functions/rec-sources.php'; // the not-indexed classes and sections (B3)
+require dirname( __DIR__ ) . '/includes/functions/rec-conflicts.php'; // real conflicts (B8), loaded by the bootstrap in the plugin
 require_once __DIR__ . '/../includes/functions/recommendations.php';
 if ( ! function_exists( 'insightweb_si_clarity_flagged' ) ) {
 	/** Test stand-in for clarity.php (not loaded here). */
@@ -389,14 +390,14 @@ re_chk( insightweb_rec_path_key( '/index.html' ) === '/' && insightweb_rec_path_
 
 /* ---------- 9. Registry and rule set version ---------- */
 $registry = insightweb_rec_registry();
-$reg_ok   = 10 === count( $registry );
+$reg_ok   = 11 === count( $registry ); // eleven rules: real-conflict added in rule set 2 (B8)
 foreach ( $registry as $id => $r ) {
 	foreach ( array( 'cohort', 'purpose', 'inputs', 'thresholds', 'sources', 'status', 'version' ) as $k ) {
 		$reg_ok = $reg_ok && array_key_exists( $k, $r );
 	}
 	$reg_ok = $reg_ok && in_array( $r['status'], array( 'live', 'ready' ), true ) && $r['version'] >= 1;
 }
-re_chk( $reg_ok, 'registry: ten rules, each with cohort, purpose, inputs, thresholds, sources, status and version' );
+re_chk( $reg_ok, 'registry: eleven rules, each with cohort, purpose, inputs, thresholds, sources, status and version' );
 re_chk( is_int( INSIGHTWEB_REC_RULE_SET_VERSION ) && INSIGHTWEB_REC_RULE_SET_VERSION >= 1, 'rule set version: one whole number' );
 $v7 = insightweb_rec_build( $kw, array(), array( 'rule_set_version' => 7 ) );
 re_chk( 7 === ( $v7[0]['rule_set'] ?? null ), 'rule set version: the version passed in is on every item' );
@@ -667,6 +668,32 @@ foreach ( $part as $it ) {
 	}
 }
 re_chk( null !== $part_g && false !== strpos( (string) $part_g['facts'], 'known for 1 of 2 pages' ), 'B3 review: impressions for a group say how many pages they are known for (1 of 2)' );
+
+/* ---------- 10. Real conflicts (B8, rule set 2) through the builder ---------- */
+$qp_daily = array(
+	'2026-12-01' => array( '/a/' => 10, '/b/' => 5 ),
+	'2026-12-02' => array( '/a/' => 3, '/b/' => 12 ),
+	'2026-12-03' => array( '/a/' => 8, '/b/' => 7 ),
+	'2026-12-04' => array( '/a/' => 2, '/b/' => 9 ),
+);
+$qp_feed = array(
+	array(
+		'query'  => 'running shoes',
+		'pages'  => array( '/a/' => 40, '/b/' => 30 ),
+		'daily'  => $qp_daily,
+		'titles' => array( '/a/' => 'Best Running Shoes', '/b/' => 'Running Shoes Guide' ),
+	),
+);
+$gsc_ok   = array( 'gsc' => array( 'state' => 'ok', 'fresh' => false ) );
+$with     = insightweb_rec_build( array(), array(), array( 'query_pages' => $qp_feed, 'source_states' => $gsc_ok ) );
+$rc       = array_values( array_filter( $with, fn( $it ) => 'real-conflict' === ( $it['type'] ?? '' ) ) );
+re_chk( 1 === count( $rc ), 'real conflicts: a split query gives one real-conflict item' );
+re_chk( ! empty( $rc ) && 'ranked' === $rc[0]['place'] && 30.0 === (float) $rc[0]['impact'] && 'REC-C3' === $rc[0]['cohort'], 'real conflicts: ranked, impact is the clicks outside the leader (30), cohort REC-C3' );
+re_chk( ! empty( $rc ) && 2 === (int) $rc[0]['rule_set'] && 'real-conflict' === $rc[0]['rule_id'], 'real conflicts: the item carries rule set 2 and its rule id' );
+$without  = insightweb_rec_build( array(), array(), array( 'source_states' => $gsc_ok ) );
+re_chk( 0 === count( array_filter( $without, fn( $it ) => 'real-conflict' === ( $it['type'] ?? '' ) ) ), 'real conflicts: no query rows, no item' );
+$no_gsc   = insightweb_rec_build( array(), array(), array( 'query_pages' => $qp_feed, 'source_states' => array( 'gsc' => 'switched_off' ) ) );
+re_chk( 0 === count( array_filter( $no_gsc, fn( $it ) => 'real-conflict' === ( $it['type'] ?? '' ) ) ), 'real conflicts: Search Console switched off, the rule does not run' );
 
 // Run directly: print the summary and exit. Required from tests/run.php: add the failures to its count.
 echo $GLOBALS['re_fail'] ? $GLOBALS['re_fail'] . " failed\n" : "all ok\n";

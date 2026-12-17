@@ -980,6 +980,7 @@ function insightweb_rec_feeds(): array {
 		'pagespeed_flags'    => insightweb_rec_feed_pagespeed_flags( $gsc ),
 		'rising'             => insightweb_rec_feed_rising(),
 		'duplicate_evidence' => insightweb_rec_feed_duplicate_evidence( $gsc ),
+		'query_pages'        => insightweb_rec_feed_query_pages( $gsc ),
 		'source_states'      => $states,
 		'not_available'      => array(
 			'canonical'           => 'not_stored',       // rel="canonical" of each address: not kept anywhere.
@@ -989,4 +990,76 @@ function insightweb_rec_feeds(): array {
 			'bing_volume_other'   => 'top_keywords_only', // Bing volumes exist for priority and quick-win keywords only.
 		),
 	);
+}
+
+/**
+ * Search Console query × page clicks over the last 28 days for the real-conflicts rule (B8): the most clicked queries
+ * (at most INSIGHTWEB_REC_CONFLICT_CAP, each with at least INSIGHTWEB_REC_CONFLICT_MIN_CLICKS), each address's clicks in
+ * the window and per day, and each address's title. Read from the stored daily rows only (obs: gsc, qp, day), bounded by
+ * the cap and by the window. Kept for six hours, since Search Console rows arrive once a day. Empty until those rows exist.
+ *
+ * @param bool $gsc_known Search Console has been read.
+ * @return array<int,array{query: string, pages: array<string,int>, daily: array<string,array<string,int>>, titles: array<string,string>}>
+ */
+function insightweb_rec_feed_query_pages( bool $gsc_known ): array {
+	global $wpdb;
+	if ( ! $gsc_known || ! function_exists( 'insightweb_si_table' ) ) {
+		return array();
+	}
+	$since = gmdate( 'Y-m-d', time() - 28 * DAY_IN_SECONDS );
+	$key   = 'insightweb_rec_qp_' . md5( $since );
+	$kept  = get_transient( $key );
+	if ( is_array( $kept ) ) {
+		return $kept;
+	}
+	$obs  = insightweb_si_table( 'obs' );
+	$kw   = insightweb_si_table( 'keywords' );
+	$top  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT o.kw_id AS id, k.label AS label FROM %i o JOIN %i k ON k.id = o.kw_id WHERE o.src = 'gsc' AND o.metric = 'qp' AND o.period = 'day' AND o.d >= %s GROUP BY o.kw_id, k.label HAVING SUM(o.clicks) >= %d ORDER BY SUM(o.clicks) DESC LIMIT %d", $obs, $kw, $since, INSIGHTWEB_REC_CONFLICT_MIN_CLICKS, INSIGHTWEB_REC_CONFLICT_CAP ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the cap and the floor are constants.
+	$feed = array();
+	if ( $top ) {
+		$queries = array();
+		foreach ( $top as $t ) {
+			$queries[ (int) $t->id ] = array(
+				'query'  => (string) $t->label,
+				'pages'  => array(),
+				'daily'  => array(),
+				'titles' => array(),
+			);
+		}
+		$ids  = array_keys( $queries );
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$args = array_merge( array( $obs, $since ), $ids );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, page, d, clicks FROM %i WHERE src = 'gsc' AND metric = 'qp' AND period = 'day' AND d >= %s AND clicks > 0 AND kw_id IN ($in)", ...$args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $in is %d placeholders only.
+		foreach ( $rows as $r ) {
+			$id   = (int) $r->kw_id;
+			$page = (string) $r->page;
+			if ( '' === $page || ! isset( $queries[ $id ] ) ) {
+				continue;
+			}
+			$day                                 = (string) $r->d;
+			$c                                   = (int) $r->clicks;
+			$queries[ $id ]['pages'][ $page ]    = ( $queries[ $id ]['pages'][ $page ] ?? 0 ) + $c;
+			$queries[ $id ]['daily'][ $day ][ $page ] = ( $queries[ $id ]['daily'][ $day ][ $page ] ?? 0 ) + $c;
+		}
+		$titles = array();
+		foreach ( $queries as $q ) {
+			foreach ( array_keys( $q['pages'] ) as $page ) {
+				if ( ! array_key_exists( $page, $titles ) ) {
+					$titles[ $page ] = insightweb_rec_page_title( (string) $page );
+				}
+			}
+		}
+		foreach ( $queries as $q ) {
+			$q['titles'] = array_intersect_key( $titles, $q['pages'] );
+			$feed[]      = $q;
+		}
+	}
+	set_transient( $key, $feed, 6 * HOUR_IN_SECONDS );
+	return $feed;
+}
+
+/** A page's title by its site path; '' when the address is not one of the site's posts or pages. */
+function insightweb_rec_page_title( string $path ): string {
+	$id = function_exists( 'url_to_postid' ) ? (int) url_to_postid( home_url( $path ) ) : 0;
+	return $id ? (string) get_the_title( $id ) : '';
 }

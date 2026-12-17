@@ -80,6 +80,7 @@ foreach ( array(
 	'includes/functions/owner-age.php', // the grace period of owning pages (Conflicts)
 	'admin/tables/admin-table.php',
 	'includes/functions/rising.php',
+	'includes/functions/rec-conflicts.php', // real conflicts (B8, REC-C3): the head-term matcher and the rule (tests/real-conflict-test.php)
 	'includes/functions/rec-sources.php',
 	'includes/functions/rec-carry.php', // the owner's state carried from an unknown to an intended item for the same section (bug 12 follow-up; pure; tests/bug-intended-carry-test.php)
 	'includes/functions/rec-patterns.php',
