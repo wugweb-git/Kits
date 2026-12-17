@@ -836,6 +836,10 @@
 #insightweb_dashboard .insightweb-table-wrap table.insightweb-ai-table { min-width: 56rem; }
 #insightweb_dashboard .insightweb-table-wrap .insightweb-ai-page { min-width: 13rem; }
 #insightweb_dashboard .insightweb-table-wrap .insightweb-ai-engine { display: block; white-space: nowrap; }
+
+/* Recommendations, not-indexed queue: number cells (impressions, pages, value) never break inside a number. */
+#insightweb_dashboard table.insightweb-table tbody td.insightweb-num { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+#insightweb_dashboard table.insightweb-table thead th:nth-child(2), #insightweb_dashboard table.insightweb-table thead th:nth-child(3), #insightweb_dashboard table.insightweb-table thead th:nth-child(4) { white-space: nowrap; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

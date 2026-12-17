@@ -405,6 +405,53 @@ function insightweb_rec_render_no_run( int $limit ): string {
 }
 
 /** The tab. */
+/**
+ * The Indexing view: the open not-indexed groups in queue order (insightweb_index_queue()), groups left out on purpose
+ * listed apart. Reads the stored rows only; the order does not change the rules' output.
+ *
+ * @param array[] $rows Rows from insightweb_rec_list().
+ */
+function insightweb_rec_render_indexing( array $rows ): void {
+	$items = array();
+	foreach ( $rows as $r ) {
+		if ( 'not-indexed' !== ( $r['type'] ?? '' ) || 'open' !== ( $r['state'] ?? '' ) ) {
+			continue;
+		}
+		$p       = is_array( $r['payload'] ?? null ) ? $r['payload'] : array();
+		$class   = is_scalar( $p['index_class'] ?? null ) ? (string) $p['index_class'] : 'other';
+		$items[] = array(
+			'id'      => (string) ( $r['id'] ?? '' ),
+			'class'   => $class,
+			'impr'    => (int) ( $p['impr'] ?? 0 ),
+			'role'    => 'other', // Page roles are not classed yet: every group takes the other weight.
+			'pages'   => (int) ( $p['member_count'] ?? $p['group_size'] ?? 0 ),
+			'title'   => (string) ( $r['title'] ?? '' ),
+			'section' => (string) ( $p['section'] ?? '' ),
+		);
+	}
+	$q = insightweb_index_queue( $items, insightweb_index_role_weights() );
+	echo '<p class="description">' . esc_html__( 'Not-indexed groups in value order: the 28-day impressions of their pages, plus a role weight times the page count (at most 50). Impressions not known count as 0. Groups left out on purpose are listed apart.', 'insightweb' ) . '</p>';
+	if ( ! $q['queue'] && ! $q['intended'] ) {
+		echo insightweb_state( 'empty', __( 'Nothing to queue', 'insightweb' ), __( 'No open not-indexed group in the last run.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return;
+	}
+	$table = static function ( array $list, string $head ): string {
+		$out = '<h3>' . esc_html( $head ) . '</h3><table class="insightweb-table"><thead><tr><th>' . esc_html__( 'Group', 'insightweb' ) . '</th><th>' . esc_html__( 'Impressions (28 days)', 'insightweb' ) . '</th><th>' . esc_html__( 'Pages', 'insightweb' ) . '</th><th>' . esc_html__( 'Value', 'insightweb' ) . '</th><th>' . esc_html__( 'Action', 'insightweb' ) . '</th></tr></thead><tbody>';
+		foreach ( $list as $e ) {
+			$out .= '<tr><td>' . esc_html( $e['title'] ) . '</td><td class="insightweb-num">' . esc_html( number_format_i18n( (int) $e['impr'] ) ) . '</td><td class="insightweb-num">' . esc_html( number_format_i18n( (int) $e['pages'] ) ) . '</td><td class="insightweb-num">' . esc_html( number_format_i18n( (int) round( (float) $e['value'] ) ) ) . '</td><td>' . esc_html( insightweb_index_action( (string) $e['class'] ) ) . '</td></tr>';
+		}
+		return $out . '</tbody></table>';
+	};
+	// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- each table is escaped where built.
+	if ( $q['queue'] ) {
+		echo $table( $q['queue'], __( 'Queue', 'insightweb' ) );
+	}
+	if ( $q['intended'] ) {
+		echo $table( $q['intended'], __( 'Left out on purpose', 'insightweb' ) );
+	}
+	// phpcs:enable
+}
+
 function insightweb_page_recommendations(): void {
 	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- view, message and which item to open only.
 	$view    = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'open';
@@ -413,7 +460,7 @@ function insightweb_page_recommendations(): void {
 	$history = isset( $_GET['history'] ) ? preg_replace( '/[^a-f0-9]/', '', sanitize_text_field( wp_unslash( $_GET['history'] ) ) ) : '';
 	// phpcs:enable
 	$views = insightweb_rec_view_states();
-	$view  = isset( $views[ $view ] ) ? $view : 'open';
+	$view  = ( isset( $views[ $view ] ) || 'indexing' === $view ) ? $view : 'open';
 	list( $tone, $text ) = insightweb_rec_view_message( $msg );
 	if ( '' !== $text ) {
 		wp_admin_notice( esc_html( $text ), array( 'type' => $tone, 'additional_classes' => array( 'inline' ) ) );
@@ -465,6 +512,7 @@ function insightweb_page_recommendations(): void {
 	foreach ( $views as $k => $state ) {
 		$links[] = '<li><a href="' . esc_url( add_query_arg( 'view', $k, insightweb_si_url( 'recommendations' ) ) ) . '"' . ( $k === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( insightweb_rec_view_state_label( $k ) ) . ' <span class="count">(' . (int) $counts[ $k ] . ')</span></a></li>';
 	}
+	$links[] = '<li><a href="' . esc_url( add_query_arg( 'view', 'indexing', insightweb_si_url( 'recommendations' ) ) ) . '"' . ( 'indexing' === $view ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html__( 'Indexing', 'insightweb' ) . '</a></li>';
 	echo '<ul class="subsubsub">' . implode( ' | ', $links ) . '</ul><br class="clear">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 
 	// The ids offered when a dependency or a bundle is added: the open and deferred issues, once for the whole page.
@@ -476,6 +524,10 @@ function insightweb_page_recommendations(): void {
 	}
 	echo '</datalist>';
 
+	if ( 'indexing' === $view ) {
+		insightweb_rec_render_indexing( $data['rows'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		return;
+	}
 	if ( 'open' === $view ) {
 		if ( ! $data['run'] ) {
 			echo insightweb_rec_render_no_run( INSIGHTWEB_REC_VIEW_MAX ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
