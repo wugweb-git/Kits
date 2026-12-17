@@ -845,6 +845,9 @@
 #insightweb_dashboard table.insightweb-table thead th:nth-child(2), #insightweb_dashboard table.insightweb-table thead th:nth-child(3), #insightweb_dashboard table.insightweb-table thead th:nth-child(4) { white-space: nowrap; }
 /* KPI values made of words ("No source has run yet") wrap in their card instead of being cut off with an ellipsis. */
 #insightweb_dashboard .insightweb-kpi__value--word { font: var(--insightweb-text-heading); white-space: normal; overflow: visible; }
+
+/* A card a read module adds to a connection row (the Ahrefs and Semrush status) starts under the name, not in the 2 rem mark column. */
+#insightweb_dashboard .insightweb-row > :not(.insightweb-row__mark):not(.insightweb-row__main):not(.insightweb-row__status):not(.insightweb-row__actions):not(.insightweb-row__keys) { grid-column: 2 / -1; }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
