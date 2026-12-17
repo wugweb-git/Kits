@@ -138,6 +138,91 @@ function insightweb_si_srv_tally( array &$urls, string $path ): void {
 	$urls[ $path ] = (int) ( $urls[ $path ] ?? 0 ) + 1;
 }
 
+/**
+ * The kind of an AI crawler: training (model builders), search (answers that cite sites), user (a fetch an assistant
+ * makes for one user), or '' for every other crawler. Filter insightweb_ai_bot_kinds (name => kind).
+ *
+ * @param string $bot Crawler name as on the watch list.
+ */
+function insightweb_ai_bot_kind( string $bot ): string {
+	$kinds = (array) apply_filters(
+		'insightweb_ai_bot_kinds',
+		array(
+			'GPTBot'              => 'training',
+			'ClaudeBot'           => 'training',
+			'CCBot'               => 'training',
+			'Bytespider'          => 'training',
+			'meta-externalagent'  => 'training',
+			'cohere-ai'           => 'training',
+			'Diffbot'             => 'training',
+			'OAI-SearchBot'       => 'search',
+			'Claude-SearchBot'    => 'search',
+			'PerplexityBot'       => 'search',
+			'YouBot'              => 'search',
+			'meta-webindexer'     => 'search',
+			'ChatGPT-User'        => 'user',
+			'Claude-User'         => 'user',
+			'Perplexity-User'     => 'user',
+			'MistralAI-User'      => 'user',
+		)
+	);
+	return '' !== $bot ? (string) ( $kinds[ $bot ] ?? '' ) : '';
+}
+
+/**
+ * Count one AI crawler visit to a path in a day. Only a listed AI crawler changes the day, and only its ai_urls key;
+ * every other key is left as it is. Paths are kept as sent (no query string), at most INSIGHTWEB_SI_SRV_URLS per kind.
+ *
+ * @param array  $day  The day's option value.
+ * @param string $bot  Crawler name, or '' for an ordinary visitor.
+ * @param string $path Path of the request.
+ * @return array The day, changed only for an AI crawler.
+ */
+function insightweb_si_srv_ai_tally( array $day, string $bot, string $path ): array {
+	$kind = insightweb_ai_bot_kind( $bot );
+	if ( '' === $kind ) {
+		return $day;
+	}
+	$day['ai_urls']          = (array) ( $day['ai_urls'] ?? array() );
+	$day['ai_urls'][ $kind ] = (array) ( $day['ai_urls'][ $kind ] ?? array() );
+	insightweb_si_srv_tally( $day['ai_urls'][ $kind ], $path );
+	return $day;
+}
+
+/**
+ * Per path, the AI crawler counts over the days: path => [ training, search, user, last ] (last = newest day seen).
+ *
+ * @param array<string,array> $days Ymd => day.
+ * @return array<string,array{training:int,search:int,user:int,last:string}>
+ */
+function insightweb_ai_crawl_rows( array $days ): array {
+	ksort( $days );
+	$out = array();
+	foreach ( $days as $ymd => $day ) {
+		foreach ( (array) ( $day['ai_urls'] ?? array() ) as $kind => $paths ) {
+			if ( ! in_array( $kind, array( 'training', 'search', 'user' ), true ) ) {
+				continue;
+			}
+			foreach ( (array) $paths as $path => $n ) {
+				$path = (string) $path;
+				if ( ! isset( $out[ $path ] ) ) {
+					$out[ $path ] = array( 'training' => 0, 'search' => 0, 'user' => 0, 'last' => '' );
+				}
+				$out[ $path ][ $kind ] += (int) $n;
+				$out[ $path ]['last']   = (string) $ymd;
+			}
+		}
+	}
+	return $out;
+}
+
+/** The path of this request, without its query string (at most 200 characters). */
+function insightweb_si_srv_request_path(): string {
+	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+	$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+	return '' !== $path ? mb_substr( $path, 0, 200 ) : '/';
+}
+
 /** At the end of a front-end request: count a listed crawler, and a 4xx or 5xx answer. */
 function insightweb_si_srv_count(): void {
 	if ( is_admin() || wp_doing_cron() || wp_doing_ajax() || ( defined( 'WP_CLI' ) && WP_CLI ) ) {
@@ -156,6 +241,7 @@ function insightweb_si_srv_count(): void {
 	$day = is_array( $day ) ? $day : array();
 	if ( '' !== $bot ) {
 		$day['bots'][ $bot ] = (int) ( $day['bots'][ $bot ] ?? 0 ) + 1;
+		$day                 = insightweb_si_srv_ai_tally( $day, $bot, insightweb_si_srv_request_path() );
 	}
 	if ( $bad ) {
 		$kind                  = $code >= 500 ? '5xx' : '4xx';
