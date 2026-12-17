@@ -43,7 +43,9 @@ function section_expr( ReflectionClass $table, object $obj ): ?string {
 	if ( ! $table->hasMethod( 'section_sql' ) ) {
 		return null;
 	}
-	return (string) $table->getMethod( 'section_sql' )->invoke( $obj );
+	$m = $table->getMethod( 'section_sql' );
+	$m->setAccessible( true ); // PHP 8.0 needs this for a private method
+	return (string) $m->invoke( $obj );
 }
 
 // 1. MySQL: the connection is not SQLite, so the statement is the MySQL one, unchanged.
