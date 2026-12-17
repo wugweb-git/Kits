@@ -622,8 +622,9 @@ function insightweb_gsa_test() {
  * @return true|WP_Error
  */
 function insightweb_gsa_save( array $in ) {
-	$o   = insightweb_gsa_option();
-	$gsc = trim( sanitize_text_field( (string) ( $in['gsc'] ?? '' ) ) );
+	$o         = insightweb_gsa_option();
+	$old_email = (string) ( $o['email'] ?? '' );
+	$gsc       = trim( sanitize_text_field( (string) ( $in['gsc'] ?? '' ) ) );
 	if ( '' !== $gsc && ! preg_match( '#^(sc-domain:[a-z0-9.-]+|https?://\S+/)$#i', $gsc ) ) {
 		return new WP_Error( 'insightweb_gsa', __( 'The Search Console property is sc-domain:example.com or an address ending in /.', 'insightweb' ) );
 	}
@@ -633,7 +634,8 @@ function insightweb_gsa_save( array $in ) {
 		$o['blob']  = '';
 		$o['email'] = '';
 	}
-	$json = trim( (string) ( $in['json'] ?? '' ) );
+	$json     = trim( (string) ( $in['json'] ?? '' ) );
+	$replaces = ! empty( $in['clear'] ) || '' !== $json;
 	if ( '' !== $json ) {
 		$cred = insightweb_gsa_parse( $json );
 		if ( is_wp_error( $cred ) ) {
@@ -646,8 +648,18 @@ function insightweb_gsa_save( array $in ) {
 		$o['blob']  = $sealed;
 		$o['email'] = $cred['email'];
 	}
+	if ( $replaces ) {
+		insightweb_gsa_drop_token( $old_email ); // the token minted from the key this save removes or replaces
+	}
 	update_option( INSIGHTWEB_GSA_OPTION, $o, false );
 	return true;
+}
+
+/** Drops the access token cached for an account, so a removed or replaced key stops working here at once. */
+function insightweb_gsa_drop_token( string $email ): void {
+	if ( '' !== $email ) {
+		delete_transient( 'insightweb_gsa_token_' . md5( $email ) );
+	}
 }
 
 /** The account's email, for the screen (from the file constant or what was saved). */

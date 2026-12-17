@@ -202,6 +202,14 @@ function insightweb_si_psi_note_by( array $by, string $how ): array {
 	return $by;
 }
 
+/**
+ * Whether a PageSpeed read may run now: the plugin is on, the site is ready and the PageSpeed connection is not switched
+ * off. The scheduled run and the CLI's dry run both ask this, so a dry run does not call PageSpeed while it is switched off.
+ */
+function insightweb_si_psi_may_run(): bool {
+	return ! get_option( 'insightweb_off' ) && insightweb_si_ready() && ! ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'psi' ) );
+}
+
 /** Start this week's queue: every key page, mobile and desktop. */
 function insightweb_si_psi_start(): void {
 	insightweb_si_run_guard( 'psi', 'insightweb_si_psi_start_unguarded' );

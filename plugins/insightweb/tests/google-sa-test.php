@@ -21,6 +21,7 @@ function get_option( $n, $d = false ) { return $GLOBALS['opts'][ $n ] ?? $d; }
 function update_option( $n, $v ) { $GLOBALS['opts'][ $n ] = $v; return true; }
 function get_transient( $k ) { return $GLOBALS['tr'][ $k ] ?? false; }
 function set_transient( $k, $v ) { $GLOBALS['tr'][ $k ] = $v; return true; }
+function delete_transient( $k ) { unset( $GLOBALS['tr'][ $k ] ); return true; }
 function wp_salt( $s ) { return 'test-salt-' . $s; }
 function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); }
 function wp_json_encode( $v ) { return json_encode( $v ); }
@@ -121,6 +122,17 @@ try {
 chk( is_wp_error( insightweb_gsa_save( array( 'gsc' => 'example.test' ) ) ), 'a property that is not sc-domain: or an address ending in / is refused' );
 chk( true === insightweb_gsa_save( array( 'gsc' => 'https://example.test/', 'ga4' => 'properties/987', 'json' => '' ) ) && '987' === get_option( 'insightweb_google_sa' )['ga4'] && $sealed === get_option( 'insightweb_google_sa' )['blob'], 'saving without a new key keeps the key; the GA4 id keeps its digits' );
 chk( true === insightweb_gsa_save( array( 'clear' => 1, 'gsc' => '' ) ) && '' === get_option( 'insightweb_google_sa' )['blob'] && ! insightweb_gsa_active( 'search-console' ), 'Remove takes the key away' );
+
+// An access token belongs to the key it was minted from: removing the key, or pasting another, drops the token cached for it.
+$tkey = 'insightweb_gsa_token_' . md5( 'reader@project.iam.gserviceaccount.com' );
+insightweb_gsa_save( array( 'json' => $json ) );
+set_transient( $tkey, insightweb_gsa_seal( 'kept-token' ), 3000 );
+insightweb_gsa_save( array( 'clear' => 1 ) );
+chk( false === get_transient( $tkey ), 'Remove drops the access token cached for the key, so a removed key cannot keep working for 50 minutes' );
+insightweb_gsa_save( array( 'json' => $json ) );
+set_transient( $tkey, insightweb_gsa_seal( 'kept-token' ), 3000 );
+insightweb_gsa_save( array( 'json' => $json ) );
+chk( false === get_transient( $tkey ), 'pasting a key again drops the access token cached for the key before' );
 
 echo $fail ? "FAILED\n" : "All passed\n";
 exit( $fail ? 1 : 0 );

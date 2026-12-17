@@ -104,6 +104,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				} elseif ( 'psi' === $src ) {
 					$path = insightweb_si_psi_pages()[0] ?? '/';
 					if ( $dry ) {
+						if ( ! insightweb_si_psi_may_run() ) {
+							WP_CLI::error( 'PageSpeed is off, its connection is switched off, or the site is not ready: nothing was called.' );
+						}
 						$out = array(
 							'pages'            => insightweb_si_psi_pages(),
 							$path . ' mobile'  => insightweb_si_psi_call( $path, 'mobile' ),

@@ -31,7 +31,7 @@ function wp_schedule_single_event( $t, $h ) { return true; }
 function wp_clear_scheduled_hook( $h ) { return 0; }
 function wp_date( $f, $t = null ) { return gmdate( $f, $t ?? time() ); }
 function insightweb_si_ready() { return true; }
-function insightweb_conn_blocked( $k ) { return false; }
+function insightweb_conn_blocked( $k ) { return $GLOBALS['BLOCKED'] ?? false; }
 function insightweb_si_key( $k ) { return ''; }
 function insightweb_si_run_start( $k ) {}
 function insightweb_si_run_beat( $k ) {}
@@ -102,6 +102,16 @@ $q = $GLOBALS['OPT'][ INSIGHTWEB_SI_PSI_QUEUE ];
 $t( empty( $q['todo'] ), 'the queue is finished' );
 $t( false !== strpos( implode( ' ', $q['errors'] ), 'skipped' ), 'the skipped call is listed as an error' );
 $t( 1 === (int) $q['done'], 'the call that worked is counted' );
+
+// A PageSpeed read runs only when the plugin is on and its connection is not switched off. The CLI's dry run asks the same
+// question first, so a dry run does not call PageSpeed while it is off.
+$GLOBALS['OPT']['insightweb_off'] = 1;
+$t( false === insightweb_si_psi_may_run(), 'PageSpeed does not run while the plugin is off (a dry run included)' );
+unset( $GLOBALS['OPT']['insightweb_off'] );
+$GLOBALS['BLOCKED'] = true;
+$t( false === insightweb_si_psi_may_run(), 'PageSpeed does not run while its connection is switched off (a dry run included)' );
+$GLOBALS['BLOCKED'] = false;
+$t( true === insightweb_si_psi_may_run(), 'PageSpeed runs when the plugin is on and its connection is not switched off' );
 
 echo $fail ? "$fail failed\n" : "all ok\n";
 exit( $fail ? 1 : 0 );

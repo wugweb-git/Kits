@@ -126,6 +126,8 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Changed: a Search Console Links import and a Bing links read write their links in statements of up to 200 links, not one statement per link; the counts are the same (`tests/links-batch-test.php`).
 - Fixed: the Bing keyword run and the search-data provider no longer filter on a language column the keywords table never had, so they select their keywords again; a failed keyword read closes the Bing run as failed, not OK with 0 (`tests/keyword-columns-test.php`).
 - Changed: a ranking service's weekly run records the keywords it asked, the answers that came back, the ones the site was in, the budget and credits left, and a reason when it asks nothing; the card says it in words. Answers with no results the reader understands fail the run (`tests/rank-driver-run-test.php`).
+- Fixed: removing the Google service-account key, or pasting another, drops the access token cached for the key, so a removed key stops working here at once (`tests/google-sa-test.php`).
+- Fixed: the CLI's PageSpeed dry run checks the same switches as the scheduled run (plugin on, site ready, PageSpeed connection on) and calls nothing while they are off (`tests/psi-timeout-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 
