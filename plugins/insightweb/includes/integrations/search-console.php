@@ -41,17 +41,22 @@ const INSIGHTWEB_SI_GSC_SPLIT    = 50; // Pages fetched one by one on a day whos
  * @param string $start  First date (Y-m-d).
  * @param string $end    Last date (Y-m-d).
  * @param string $url    Only this page (full URL), or '' for the whole site.
+ * @param int    $start_row First row of the page (0 sends no startRow: the request is the same as before paging).
+ * @param int    $limit     Rows asked for (default: the single-request limit).
  * @return array|WP_Error
  */
-function insightweb_si_gsc_query( $module, array $dims, string $start, string $end, string $url = '' ) {
+function insightweb_si_gsc_query( $module, array $dims, string $start, string $end, string $url = '', int $start_row = 0, int $limit = INSIGHTWEB_SI_GSC_LIMIT ) {
 	$args = array(
 		'dimensions' => $dims,
 		'startDate'  => $start,
 		'endDate'    => $end,
-		'limit'      => INSIGHTWEB_SI_GSC_LIMIT,
+		'limit'      => $limit,
 	);
 	if ( '' !== $url ) {
 		$args['url'] = $url;
+	}
+	if ( $start_row > 0 ) {
+		$args['startRow'] = $start_row;
 	}
 	try {
 		$r = $module->get_data( 'searchanalytics', $args );
@@ -97,30 +102,8 @@ function insightweb_si_gsc_rows( $module, array $dims, string $day, string $url 
  */
 function insightweb_si_gsc_rows_paged( $module, array $dims, string $day, float $until ) {
 	$fetch = function ( int $start, int $limit ) use ( $module, $dims, $day ) {
-		$args = array(
-			'dimensions' => $dims,
-			'startDate'  => $day,
-			'endDate'    => $day,
-			'limit'      => $limit,
-			'startRow'   => $start,
-		);
-		try {
-			$r = $module->get_data( 'searchanalytics', $args );
-		} catch ( Throwable $e ) {
-			return $e->getMessage();
-		}
-		if ( is_wp_error( $r ) ) {
-			return $r->get_error_message();
-		}
-		$rows = array();
-		foreach ( (array) $r as $row ) {
-			if ( is_object( $row ) && method_exists( $row, 'getKeys' ) ) {
-				$rows[] = array( (array) $row->getKeys(), (int) $row->getClicks(), (int) $row->getImpressions(), (float) $row->getPosition() );
-			} elseif ( is_array( $row ) ) {
-				$rows[] = array( (array) ( $row['keys'] ?? array() ), (int) ( $row['clicks'] ?? 0 ), (int) ( $row['impressions'] ?? 0 ), (float) ( $row['position'] ?? 0 ) );
-			}
-		}
-		return $rows;
+		$rows = insightweb_si_gsc_query( $module, $dims, $day, $day, '', $start, $limit ); // the same query and row shape as the single request
+		return is_wp_error( $rows ) ? $rows->get_error_message() : $rows;
 	};
 	// The same clock the Discover reader uses; a filter lets the tests drive time by hand.
 	$clock    = apply_filters( 'insightweb_si_types_clock', 'microtime' );

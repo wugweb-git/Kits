@@ -94,7 +94,7 @@ $chk( array() === $r['rows'] && 0 === $r['pages'] && true === $r['truncated'] &&
 $sc = (string) file_get_contents( $root . 'includes/integrations/search-console.php' );
 $q  = strstr( $sc, 'function insightweb_si_gsc_query(' );
 $q  = false === $q ? '' : substr( $q, 0, (int) strpos( $q, "\n}\n" ) );
-$chk( false !== strpos( $q, "'limit'      => INSIGHTWEB_SI_GSC_LIMIT" ) && false === strpos( $q, 'startRow' ), 'Site Kit: the query function asks for INSIGHTWEB_SI_GSC_LIMIT rows and sends no start row' );
+$chk( false !== strpos( $q, 'int $limit = INSIGHTWEB_SI_GSC_LIMIT' ) && false !== strpos( $q, 'if ( $start_row > 0 )' ), 'Site Kit: the query function defaults to INSIGHTWEB_SI_GSC_LIMIT rows and adds a start row only above 0' );
 
 // 9. A truncated country read marks the run failed, as Discover does (freshness reads the run log).
 $run = strstr( $sc, 'function insightweb_si_gsc_run(' );
@@ -107,6 +107,69 @@ $chk( false !== strpos( $sc, '&& $paged[\'truncated\'] && \'c\' === $key' ), 'cp
 // 10. Service-account request sends the start row.
 $ga = (string) file_get_contents( $root . 'includes/integrations/google-sa.php' );
 $chk( false !== strpos( $ga, "\$body['startRow'] = (int) \$args['startRow'];" ), 'service account: the request body carries startRow' );
+
+
+// 12. The paged fetch and the single request share one query and one row shape (made-up replies, no live call).
+if ( ! class_exists( 'WP_Error' ) ) {
+	class WP_Error {
+		public $message;
+		public function __construct( $code = '', $message = '' ) {
+			$this->message = $message;
+		}
+		public function get_error_message() {
+			return $this->message;
+		}
+	}
+}
+if ( ! function_exists( 'is_wp_error' ) ) {
+	function is_wp_error( $x ) {
+		return $x instanceof WP_Error;
+	}
+}
+if ( ! function_exists( 'apply_filters' ) ) {
+	function apply_filters( $hook, $value ) {
+		return $value;
+	}
+}
+require_once $root . 'includes/integrations/search-console.php';
+class FakeShapeModule {
+	public $calls = array();
+	public $reply = array();
+	public function get_data( $type, $args ) {
+		$this->calls[] = $args;
+		return $this->reply;
+	}
+}
+class FakeShapeRow {
+	public function getKeys() {
+		return array( 'q', '/p' );
+	}
+	public function getClicks() {
+		return 3;
+	}
+	public function getImpressions() {
+		return 40;
+	}
+	public function getPosition() {
+		return 2.5;
+	}
+}
+$m = new FakeShapeModule();
+insightweb_si_gsc_query( $m, array( 'date', 'query' ), '2026-01-01', '2026-01-01' );
+$chk( array( 'dimensions' => array( 'date', 'query' ), 'startDate' => '2026-01-01', 'endDate' => '2026-01-01', 'limit' => 5000 ) === $m->calls[0], 'default call sends exactly today\'s arguments (no startRow, limit 5000)' );
+
+$m = new FakeShapeModule();
+insightweb_si_gsc_query( $m, array( 'date' ), '2026-01-01', '2026-01-01', '', 25000, 25000 );
+$chk( 25000 === ( $m->calls[0]['startRow'] ?? null ) && 25000 === $m->calls[0]['limit'], 'a paged call sends startRow 25000 and limit 25000' );
+
+$reply_both = array( new FakeShapeRow(), array( 'keys' => array( 'q', '/p' ), 'clicks' => 3, 'impressions' => 40, 'position' => 2.5 ) );
+$m = new FakeShapeModule();
+$m->reply = $reply_both;
+$single = insightweb_si_gsc_query( $m, array( 'date', 'query', 'page' ), '2026-01-01', '2026-01-01' );
+$m = new FakeShapeModule();
+$m->reply = $reply_both;
+$paged = insightweb_si_gsc_rows_paged( $m, array( 'date', 'query', 'page' ), '2026-01-01', 0.0 );
+$chk( is_array( $single ) && 2 === count( $single ) && ! is_wp_error( $paged ) && $single === $paged['rows'], 'a paged row has the same shape as a single-request row (object and array forms)' );
 
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );
