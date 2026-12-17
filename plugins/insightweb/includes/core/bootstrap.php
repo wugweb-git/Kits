@@ -145,6 +145,7 @@ foreach ( array(
 	'admin/pages/checklist.php',
 	'includes/imports/imports.php',
 	'includes/imports/ai-imports.php',
+	'includes/functions/ai-search.php',
 	'includes/cron/snapshot.php',
 	'includes/integrations/rank-math.php',
 	'includes/db/links.php',
