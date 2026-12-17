@@ -40,12 +40,12 @@ DirectoryWeb adds a directory of listings, places and claims to a WordPress site
 
 = Source code =
 
-The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified source is in the `src/` folder of this plugin and is public at https://github.com/wugweb-git/Kits/tree/kits-suite/plugins/directoryweb. To rebuild it, run `npm install` and then `npm run build` in that folder.
+DirectoryWeb has no build step: its own JavaScript in `assets/admin/`, `assets/public/` and `assets/shared/` is shipped unminified, as written. The minified MapLibre GL 4.7.1 and Leaflet 1.9.4 in `assets/vendor/` are unchanged copies of those libraries from the npm registry; each folder has a README.md naming its source and licence. The plugin's source is public at https://github.com/wugweb-git/Kits/tree/main/plugins/directoryweb.
 
 == Installation ==
 
 1. Activate DirectoryWeb under Plugins. It creates a Claim page and owns the Directory's rewrite rules and capability.
-3. Under DirectoryWeb → Settings, choose whether claim emails are sent and where new-claim emails go.
+2. Under DirectoryWeb → Settings, choose whether claim emails are sent and where new-claim emails go.
 
 == Frequently Asked Questions ==
 
@@ -71,24 +71,25 @@ With no form plugin the plugin shows its own claim form, which also accepts the 
 
 == External services ==
 
-DirectoryWeb calls the outside services below, only for the tasks named. Nothing is sent when you do not use these features. The plugin makes no other outside request: its scripts (MapLibre GL and Leaflet) are served from the plugin folder, not from a CDN.
+DirectoryWeb calls the outside services below, only for the tasks named. Nothing is sent when you do not use these features. Apart from the update check in the direct build (below), the plugin makes no other outside request: its scripts (MapLibre GL and Leaflet) are served from the plugin folder, not from a CDN.
 
 * **OpenStreetMap Nominatim (`https://nominatim.openstreetmap.org/`):** when a listing with an address is saved or its address changes, a background task about a minute later (and the geocode tool) looks up the listing's map position. The address, postal code or place names are sent, with your site address in the User-Agent header. A contact email is sent only if your site adds one through the `directoryweb_geocode_contact` filter. Usage policy: [https://operations.osmfoundation.org/policies/nominatim/](https://operations.osmfoundation.org/policies/nominatim/). Privacy: [https://osmfoundation.org/wiki/Privacy_Policy](https://osmfoundation.org/wiki/Privacy_Policy)
 * **OpenFreeMap map tiles (`https://tiles.openfreemap.org/`):** when a visitor opens the directory map on the public Directory pages, their browser loads the map style, fonts and vector tiles from this host. The visitor's IP address and browser details reach that host, and the map area being viewed is requested. Nothing is sent from your server. Service site: [https://openfreemap.org/](https://openfreemap.org/). Privacy: [https://openfreemap.org/privacy/](https://openfreemap.org/privacy/)
 * **OpenStreetMap map tiles (`https://tile.openstreetmap.org/`):** when an editor opens the map beside the latitude and longitude fields of a listing, their browser loads map tile images from this host. The editor's IP address and browser details reach that host. Nothing is sent from your server. Tile usage policy: [https://operations.osmfoundation.org/policies/tiles/](https://operations.osmfoundation.org/policies/tiles/). Privacy: [https://osmfoundation.org/wiki/Privacy_Policy](https://osmfoundation.org/wiki/Privacy_Policy)
 
 Links shown in the admin and on listings to registers a site configures are plain links the reader may click; the plugin does not call them.
-* **More from Kits install (direct build only, only when you click Install):** the "More from Kits" page makes no request when it is viewed. When an administrator clicks Install, WordPress fetches the Wugweb registry (`https://wugweb-git.github.io/Kits/registry/index.json`, GitHub Pages) and then downloads that plugin's zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/`), checked against the registry's SHA-256 before it installs. No site data is sent. This page is not in the WordPress.org build. Turn the Install button off with `define( 'KITS_NO_PLUGIN_INSTALLS', true );`. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **Update check (direct build only):** at most every 12 hours (every hour after a failed check), the plugin asks the Wugweb registry on GitHub Pages (`https://wugweb-git.github.io/Kits/registry/index.json`) whether a newer release exists. The request carries a generic user agent and no site data. When the site updates the plugin, WordPress downloads the zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/download/`) and keeps it only if its SHA-256 matches the registry. Turn the check off with `define( 'DIRECTORYWEB_NO_REGISTRY_UPDATES', true );`. The WordPress.org build has no update check. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **More from Kits (direct build only):** this tab makes no request and installs nothing. For each other Kits plugin it shows Open when the plugin is active, Activate when it is installed but not active, and otherwise a "Get it" link to the plugin's page on wugweb.com, which opens only when you click it. This tab is not in the WordPress.org build.
 
 == Uninstall ==
 
-By default, deleting the plugin removes nothing: listings, places, claims, settings and every option stay, so reinstalling finds everything as it was. Only if the option `directoryweb_delete_data_on_uninstall` is true does uninstall delete DirectoryWeb's own bookkeeping options (`directoryweb_caps`, `directoryweb_rewrite_ver`), its two cached counts and its scheduled count job, after writing a backup to `wp-content/uploads/wugweb-backups/`. It never deletes listings, claims, uploads, users, terms or any post, term or user meta. Deactivating the plugin unschedules the hourly count job and flushes the rewrite rules, and deletes nothing.
+By default, deleting the plugin removes nothing: listings, places, claims, settings and every option stay, so reinstalling finds everything as it was. Only if the option `directoryweb_delete_data_on_uninstall` is true does uninstall first write a backup of the options below to `wp-content/uploads/wugweb-backups/` (if the backup cannot be written, nothing is deleted), then delete exactly these: the options `directoryweb_caps` and `directoryweb_rewrite_ver` (bookkeeping), `directoryweb_fields` (the fields), `directoryweb_listing_types` (the listing types), `directoryweb_form_mappings` (the form mappings), `directoryweb_skills_own` (the site's own Skills entries) and, last, `directoryweb_delete_data_on_uninstall` itself; the two cached counts (transients `directoryweb_stats` and `directoryweb_claim_rows`); and the scheduled count job (`directoryweb_stats_build`). The capability `manage_directoryweb` stays on its roles, and the Directory's data options that keep their legacy names (such as `directoryweb_place_counts` and `directoryweb_place_intros`) are not deleted. It never deletes listings, claims, uploads, users, terms or any post, term or user meta. Deactivating the plugin unschedules the hourly count job and flushes the rewrite rules, and deletes nothing.
 
 == Screenshots ==
 
-1. The Dashboard, with counts of published and unpublished listings, waiting claims and claimed listings, and three small charts.
+1. The Dashboard: counts of published and draft listings, listings waiting for review, places and claims waiting, and quick actions (add or import listings, review claims, places, settings). The picture is from an earlier version and still shows the older tiles and three small charts.
 2. The Listings screen, a table of eight demo listings with status filters, search and a view and edit link for each row.
-3. Settings, Connected services: the place source, geocoder, map tiles, claim form, FluentCRM and the other plugins DirectoryWeb works with.
+3. Connected services, a screen from an earlier version that has since been removed: the place source, geocoder, map tiles, claim form, FluentCRM and the other plugins DirectoryWeb works with.
 4. The Claims list, showing claims sent through the claim form with status filters, claimant, contact and number of fields changed.
 5. Schema & Fields: every field a listing can hold, with its label, key, type and whether it is required.
 

@@ -36,7 +36,7 @@ Beside Rank Math: Rank Math prints the page head and RankWeb prints none of it a
 
 = Source code =
 
-The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified source is in the `src/` folder of this plugin and is public at https://github.com/wugweb-git/Kits/tree/kits-suite/plugins/rankweb. To rebuild it, run `npm install` and then `npm run build` in that folder.
+The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified source is in the `src/` folder of this plugin and is public at https://github.com/wugweb-git/Kits/tree/main/plugins/rankweb. To rebuild it, run `npm install` and then `npm run build` in that folder.
 
 == Installation ==
 
@@ -56,7 +56,7 @@ Yes, for the basics: the SEO title and description from the editor sidebar, Open
 
 = Which SEO plugin prints my page head? =
 
-RankWeb → Overview says: RankWeb, Rank Math, or another plugin (Yoast SEO, SEOPress, All in One SEO).
+RankWeb → Dashboard says, under "Who prints the page head": RankWeb, Rank Math, or another plugin (Yoast SEO, SEOPress, All in One SEO).
 
 = Does it send my data anywhere? =
 
@@ -74,14 +74,15 @@ RankWeb contacts these third-party services, only when the matching feature is u
 * IndexNow (off until switched on: RankWeb → Settings → Indexing) — when a public item is published or updated, its address, this site's host and its IndexNow key are sent to https://api.indexnow.org/indexnow, which shares them with the search engines that take part in IndexNow (Bing, Yandex and others). Terms: https://www.indexnow.org/terms . Privacy: https://privacy.microsoft.com/privacystatement .
 * Video thumbnails — a YouTube video's structured data names its thumbnail on https://i.ytimg.com. The server does not fetch it; it is only written into the page's JSON-LD and the video sitemap.
 
-RankWeb's link audit, content analysis, sitemap check, llms.txt check and address check request URLs on your own site only (the address check also asks the http and www forms of the site's own host). No other host is contacted by the plugin code. The scripts and styles it loads in the admin are in the plugin folder.
-* **More from Kits install (direct build only, only when you click Install):** the "More from Kits" page makes no request when it is viewed. When an administrator clicks Install, WordPress fetches the Wugweb registry (`https://wugweb-git.github.io/Kits/registry/index.json`, GitHub Pages) and then downloads that plugin's zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/`), checked against the registry's SHA-256 before it installs. No site data is sent. This page is not in the WordPress.org build. Turn the Install button off with `define( 'KITS_NO_PLUGIN_INSTALLS', true );`. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+RankWeb's link audit, content analysis, sitemap check, llms.txt check and address check request URLs on your own site only (the address check also asks the http and www forms of the site's own host). No other host is contacted by the plugin code, apart from the update check below. The scripts and styles it loads in the admin are in the plugin folder.
+* **Update check (direct build only):** at most every 12 hours (every hour after a failed check), the plugin asks the Wugweb registry on GitHub Pages (`https://wugweb-git.github.io/Kits/registry/index.json`) whether a newer release exists. The request carries a generic user agent and no site data. When the site updates the plugin, WordPress downloads the zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/download/`) and keeps it only if its SHA-256 matches the registry. Turn the check off with `define( 'RANKWEB_NO_REGISTRY_UPDATES', true );`. The WordPress.org build has no update check. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **More from Kits (direct build only):** this tab makes no request and installs nothing. For each other Kits plugin it shows Open when the plugin is active, Activate when it is installed but not active, and otherwise a "Get it" link to the plugin's page on wugweb.com, which opens only when you click it. This tab is not in the WordPress.org build.
 
 == Uninstall ==
 
 By default, deleting the plugin deletes no data: settings, FAQ records, focus keywords and the scores it has stored stay, so reinstalling finds everything as it was. Deactivating the plugin always removes its scheduled jobs.
 
-Tick "Delete this plugin's data when it is deleted" (RankWeb → Settings → Modules) and deleting the plugin removes its settings, stored scores and counts, link tables, scheduled jobs, the manage_rankweb capability, the page cache folder (wp-content/cache/rankweb) and the local font folder (wp-content/uploads/rankweb-fonts). A backup of the options and tables is first written to wp-content/uploads/wugweb-backups/; if it cannot be written, nothing is deleted. Posts, pages, post meta, Rank Math's data and the .webp copies in your media library are never deleted.
+There is no tick box for this on any screen. The setting "Delete this plugin's data when it is deleted" (option `rankweb_seo_delete_data`, off by default) can only be switched on through RankWeb's settings REST route (`POST /wp-json/rankweb/v1/settings/modules` with `delete_data` set to true, by an administrator). When it is on, deleting the plugin removes its settings, stored scores and counts, link tables, scheduled jobs, the manage_rankweb capability, the page cache folder (wp-content/cache/rankweb) and the local font folder (wp-content/uploads/rankweb-fonts). A backup of the options and tables is first written to wp-content/uploads/wugweb-backups/; if it cannot be written, nothing is deleted. Posts, pages, post meta, Rank Math's data and the .webp copies in your media library are never deleted.
 
 == Screenshots ==
 

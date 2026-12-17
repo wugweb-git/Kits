@@ -80,9 +80,9 @@ Deleting the plugin deletes no data by default: sources, keywords, rules, review
 
 1. The Dashboard, with counts of items waiting for review, refused items, allowed sources and workers on time, and the pipeline charts.
 2. To review: four demo items held by the automatic checks, each with the reason it was held and publish and reject buttons.
-3. Settings, Connected services: the workers, Google Maps, enrichment sources, AI providers and relay SourceWeb works with.
+3. Connected services, a screen from an earlier version that has since been removed: the workers, Google Maps, enrichment sources, AI providers and relay SourceWeb works with.
 4. Sources: publishers with their status (Allowed, Neutral or Blocked), short name and quick actions.
-5. Keywords: the Include, Topic, Context, Exclude, Search and Press words the relevance check uses.
+5. Keywords: the Include, Context, Exclude, Search and Press words the relevance check uses. The picture is from an earlier version and still shows the Topic role, which was removed in 0.8.0.
 6. Workers: one row per scheduled workflow, with its group, workflow file, schedule and a run now button.
 
 == Credits ==

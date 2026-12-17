@@ -14,7 +14,7 @@ A team calendar inside WordPress: content, social, email and campaign dates. Pos
 
 PlanWeb keeps the team's dates and plans: content, social, email, campaign and reminder entries, each with one or more channels, an owner and a status (idea, draft, approved, due, sent, done). PlanWeb posts nothing to any social network and schedules nothing out. It sends email only through this site's own wp_mail(), only when you switch a reminder or the weekly digest on in PlanWeb Settings, and only to people with an account on this site: never to an outside address.
 
-* PlanWeb → Calendar: a month grid, a week view and a Timeline, filters by type, status, owner, channel and a From / To date range, and a form to add or edit an entry. The Timeline draws a lane for each type with every entry as a marker placed by its date (default: eight weeks from this week's Monday, at most a year), and lists the same entries below it. Each entry has one date, so there are no spans or campaign bars. There is no drag and drop (by design); a Move form changes an entry's date.
+* PlanWeb → Calendar: a month grid, a week view and a Timeline, filters by type, status, owner, channel and a From / To date range, and a form to add or edit an entry. The Timeline draws a lane for each type with every entry as a marker placed by its date (default: eight weeks from this week's Monday, at most a year), and lists the same entries below it. Each entry has one date, so there are no spans or campaign bars. There is no drag and drop (by design) and no separate Move form: change an entry's date in its Edit entry form, or with a request to the REST API that sends the date alone.
 * A Dashboard box with the next 7 days.
 * Entries are a private post type in the REST API (`/wp/v2/planweb-entries`), readable only by people who work with them.
 * Links may point only to this site or to social sites; titles and notes may hold no email address or phone number.
@@ -56,16 +56,17 @@ Entries are a private post type, readable only by signed-in people who hold the 
 
 == External Services ==
 
-PlanWeb does not connect to, call, or send any data to an external service, and it makes no outbound HTTP requests.
+Apart from the update check in the direct build (below), PlanWeb does not connect to, call, or send any data to an external service, and it makes no other outbound HTTP requests.
 
 The iCalendar feed it serves is read by your own calendar app (Google, Apple or Outlook) pulling from this site; the plugin itself never contacts those apps. Any social tools a site names in PlanWeb are used by the team outside the plugin — nothing is sent to them from PlanWeb.
-* **More from Kits install (direct build only, only when you click Install):** the "More from Kits" page makes no request when it is viewed. When an administrator clicks Install, WordPress fetches the Wugweb registry (`https://wugweb-git.github.io/Kits/registry/index.json`, GitHub Pages) and then downloads that plugin's zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/`), checked against the registry's SHA-256 before it installs. No site data is sent. This page is not in the WordPress.org build. Turn the Install button off with `define( 'KITS_NO_PLUGIN_INSTALLS', true );`. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **Update check (direct build only):** at most every 12 hours (every hour after a failed check), the plugin asks the Wugweb registry on GitHub Pages (`https://wugweb-git.github.io/Kits/registry/index.json`) whether a newer release exists. The request carries a generic user agent and no site data. When the site updates the plugin, WordPress downloads the zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/download/`) and keeps it only if its SHA-256 matches the registry. Turn the check off with `define( 'PLANWEB_NO_REGISTRY_UPDATES', true );`. The WordPress.org build has no update check. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **More from Kits (direct build only):** this tab makes no request and installs nothing. For each other Kits plugin it shows Open when the plugin is active, Activate when it is installed but not active, and otherwise a "Get it" link to the plugin's page on wugweb.com, which opens only when you click it. This tab is not in the WordPress.org build.
 
 == Screenshots ==
 
 1. The Dashboard, with counts for the next 30 days, overdue and waiting entries, and a month calendar of entries, posts and listings.
 2. Entries: the team's plan as a table of 12 entries with date, type, channels, owner and status, and filters above it.
-3. Settings, Connected services: FluentCRM, social posts and the outside tools the team uses by hand.
+3. Connected services, a screen from an earlier version that has since been removed: FluentCRM, social posts and the outside tools the team uses by hand. The same list is now only given by the REST route `GET /wp-json/planweb/v1/services` (administrators).
 4. The Add an entry form, with date, time, title, note, type, channels, owner, status, repeat and link.
 
 == Credits ==

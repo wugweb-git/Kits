@@ -18,7 +18,7 @@ MailWeb puts a site's Hostinger mailboxes inside WordPress, so the team reads an
 
 * Every mailbox the API token can see, with its aliases, in one list or one at a time ("All mailboxes" mixes them, newest first).
 * Folders: Inbox, Sent, Archive, Spam and Trash, with unread counts. A site can add a Website forms folder for its own form messages (filter `mailweb_forms_source`).
-* WordPress list table: checkboxes, bulk actions (mark read or unread, archive, spam, move to Trash), row actions, search and pagination.
+* The message list has search and pagination, and shows a status for each message (New, Read, Replied or Forwarded). It has no checkboxes or bulk actions: open a message to archive, move or delete it.
 * Reading view in the edit-screen layout. Messages show in a sandboxed frame with scripts removed and pictures from the internet hidden until you choose to show them. Attachments download from the mailbox.
 * Reply, Reply all, Forward and New message, sent from the mailbox itself: replies keep the thread, the original is marked answered, and a copy is kept in Sent.
 * Delete only moves to Trash; nothing is removed for good.
@@ -26,7 +26,7 @@ MailWeb puts a site's Hostinger mailboxes inside WordPress, so the team reads an
 
 = Profiles and signatures =
 
-* Each mailbox and alias has a display name, a signature and a picture.
+* Each mailbox and alias has a display name, a signature and a picture. No screen edits them: an administrator saves them through the REST route `POST /wp-json/mailweb/v1/settings/profiles`.
 * The signature is added to replies and to the emails the site sends, laid out in a simple card.
 * A site can add its own block under the signature (a banner, a notice) with the `mailweb_after_signature` filter.
 
@@ -41,16 +41,16 @@ MailWeb puts a site's Hostinger mailboxes inside WordPress, so the team reads an
   * Fallback SMTP: a second SMTP mailbox. If the primary send fails, the same email is sent once through it, from the fallback mailbox with your usual From address as Reply-To. The password is stored encrypted and never shown again. Not used while another SMTP plugin is active.
   * Failure alerts: an email to the site administrator (or an address you choose) when an email cannot be sent, at most one an hour, with a count and the last error but no recipient or text. It goes out through the same mail system, so it cannot report a total outage of every route.
 * The "Email sending is paused" notice can be dismissed per user ("Dismiss for me"); sending stays paused until you resume it.
-* Not built yet: a Status column (New, Read, Replied, Forwarded) in the Inbox lists, and a resend button.
+* The Inbox lists show a status for each message (New, Read, Replied or Forwarded), and Mail → Email Logs has a Resend button for a failed or held email whose text was kept.
 * All mail settings in one place: Mail, then Settings.
 
 = The screens =
 
-MailWeb draws the Dashboard (a status table and cards), the Inbox (folders, search, paging, reading, replying, forwarding and writing) and Settings (Mail API token, which mailboxes may send, default From, aliases, Site sending) with plain WordPress screens. It needs no other plugin. The bulk actions in the Inbox list and the Profiles editor (names, signatures, pictures) are not on these screens.
+MailWeb draws the Dashboard (a status table and cards), the Inbox (folders, search, paging, reading, replying, forwarding and writing) and Settings (Mail API token, which mailboxes may send, default From, aliases, Site sending) with plain WordPress screens. It needs no other plugin. There are no bulk actions in the Inbox list, and no screen for the profiles (names, signatures, pictures), the webhook secrets or the FluentCRM feed: those are set through MailWeb's REST routes, as described below.
 
 = FluentCRM =
 
-* Incoming email from people is noted on their FluentCRM contact (found, or made as "transactional" so they get no marketing), with a tag you choose, the full text and an "Open in Mail" link; replies sent from Mail are noted as "Reply sent". Choose the mailboxes in Mail → Settings.
+* Incoming email from people is noted on their FluentCRM contact (found, or made as "transactional" so they get no marketing), with a tag you choose, the full text and an "Open in Mail" link; replies sent from Mail are noted as "Reply sent". No screen sets this feed: an administrator switches it on and chooses the tag and the mailboxes through the REST route `POST /wp-json/mailweb/v1/services/fluentcrm`.
 * A site can keep a sender out of FluentCRM with the `mailweb_crm_skip_email` filter (return true for that address).
 
 = Who can use it =
@@ -66,18 +66,18 @@ Administrators only: reading, replying to and deleting (to Trash) the site's mai
 
 = Secrets =
 
-The Mail API token, webhook secrets and SMTP password can be set in `wp-config.php` (`MAILWEB_API_TOKEN`, `MAILWEB_SECRET_<MAILBOX>`, `MAILWEB_SMTP_PASSWORD`). Values saved on the settings screen are stored encrypted with a key made from the site's salts; if the salts change, enter them again.
+The Mail API token, webhook secrets and SMTP password can be set in `wp-config.php` (`MAILWEB_API_TOKEN`, `MAILWEB_SECRET_<MAILBOX>`, `MAILWEB_SMTP_PASSWORD`). The token and the SMTP password can also be saved on the settings screens, and a webhook secret through the REST route `POST /wp-json/mailweb/v1/services/webhook/<mailbox>` (there is no field for it on any screen). Saved values are stored encrypted with a key made from the site's salts; if the salts change, enter them again.
 
 = Source code =
 
-The JavaScript in `build/` is compiled with `@wordpress/scripts`. Its unminified source is in the `src/` folder of this plugin and is public at https://github.com/wugweb-git/Kits/tree/kits-suite/plugins/mailweb. To rebuild it, run `npm install` and then `npm run build` in that folder.
+MailWeb has no build step: its JavaScript in `assets/js/` is shipped unminified, as written. The source is public at https://github.com/wugweb-git/Kits/tree/main/plugins/mailweb.
 
 == Installation ==
 
 1. Upload the `mailweb` folder to `/wp-content/plugins/` and activate MailWeb.
 2. In hPanel, create a Mail API token for the domain's mailboxes. Save it in Mail → Settings, or add it to `wp-config.php`: `define( 'MAILWEB_API_TOKEN', '...' );`
-3. In Mail → Settings, choose which mailboxes may send and the default From, add aliases, and fill in the profiles.
-4. Optional: in hPanel, add a webhook for "message.received" on each mailbox pointing to `/wp-json/mailweb/v1/mail-in`, and save each webhook's secret in Mail → Settings, so unread counts refresh as soon as mail arrives.
+3. In Mail → Settings, choose which mailboxes may send and the default From, and add aliases. Profiles (names, signatures, pictures) have no screen; they are saved through the REST route `POST /wp-json/mailweb/v1/settings/profiles`.
+4. Optional: in hPanel, add a webhook for "message.received" on each mailbox pointing to `/wp-json/mailweb/v1/mail-in`, and save each webhook's secret in `wp-config.php` (`MAILWEB_SECRET_<MAILBOX>`) or through the REST route `POST /wp-json/mailweb/v1/services/webhook/<mailbox>`, so unread counts refresh as soon as mail arrives.
 5. Optional: set the SMTP mailbox and the daily limit in Mail → Settings → Site sending.
 
 == Frequently Asked Questions ==
@@ -104,14 +104,15 @@ By default nothing is deleted: settings, the queue table and saved secrets stay 
 
 == External services ==
 
-MailWeb connects to external services only when configured by the site administrator:
+MailWeb connects to external services only when configured by the site administrator, apart from the update check in the direct build:
 
 * **Hostinger Mail API (`https://api.mail.hostinger.com`):** When a Hostinger Mail API token is configured, reads mailbox folders/messages and sends replies/outbound mail through your Hostinger mailboxes. Terms & Privacy: [https://www.hostinger.com/privacy-policy](https://www.hostinger.com/privacy-policy).
 * **Configured SMTP Server:** When SMTP credentials are configured under **Mail → Settings → Site sending**, delivers site emails via that SMTP host (Hostinger Mail by default). The SMTP presets for Hostinger, Gmail, Outlook, SendGrid, Mailgun, Postmark, Amazon SES and a custom server are only a list of host names and ports offered in the settings; MailWeb connects to a preset's host only if you save that host with a password. Sent email, including recipients and text, goes to that server. Terms and privacy are those of the provider you choose.
 * **Fallback SMTP Server:** Only when you switch on the fallback and save a server, mailbox and password under **Mail → Settings → Site sending**. If the primary send fails, the email, including recipients and text, is sent to that server. Terms and privacy are those of the provider you choose. Failure alerts and the delivery log send nothing outside the site: the alert is an ordinary WordPress email.
 * **DNS lookups (your DNS resolver):** The Site sending screen and a daily job look up the DKIM (`hostingermail1._domainkey`) and SPF TXT records of the site's mail domain, through the server's own DNS resolver, to warn when email authentication is not set up. No data about your visitors or email is sent; the lookups name the domain only.
 * **FluentCRM and Fluent Forms (local WordPress plugins, optional):** When active (and, for the mailbox feed, enabled in settings), MailWeb writes contact notes, tags and list changes in your own site's FluentCRM and shows form entries in the Inbox. Nothing leaves the site.
-* **More from Kits install (direct build only, only when you click Install):** the "More from Kits" page makes no request when it is viewed. When an administrator clicks Install, WordPress fetches the Wugweb registry (`https://wugweb-git.github.io/Kits/registry/index.json`, GitHub Pages) and then downloads that plugin's zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/`), checked against the registry's SHA-256 before it installs. No site data is sent. This page is not in the WordPress.org build. Turn the Install button off with `define( 'KITS_NO_PLUGIN_INSTALLS', true );`. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **Update check (direct build only):** at most every 12 hours (every hour after a failed check), the plugin asks the Wugweb registry on GitHub Pages (`https://wugweb-git.github.io/Kits/registry/index.json`) whether a newer release exists. The request carries a generic user agent and no site data. When the site updates the plugin, WordPress downloads the zip from the project's GitHub releases (`https://github.com/wugweb-git/Kits/releases/download/`) and keeps it only if its SHA-256 matches the registry. Turn the check off with `define( 'MAILWEB_NO_REGISTRY_UPDATES', true );`. The WordPress.org build has no update check. Terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service. Privacy: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement
+* **More from Kits (direct build only):** this tab makes no request and installs nothing. For each other Kits plugin it shows Open when the plugin is active, Activate when it is installed but not active, and otherwise a "Get it" link to the plugin's page on wugweb.com, which opens only when you click it. This tab is not in the WordPress.org build.
 
 == Upgrade Notice ==
 
