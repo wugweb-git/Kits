@@ -9,6 +9,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Whether an Overview box has nothing to show. A box with list rows has content, whatever its first words are: the
+ * Recommendations preview opens with "No run is stored yet", and a stored row can open with "No ... yet". Otherwise the
+ * box is empty when it has no text, or says so in the empty-state wording.
+ *
+ * @param string $html The box's HTML.
+ */
+function insightweb_overview_box_is_empty( string $html ): bool {
+	if ( false !== stripos( $html, '<li' ) ) {
+		return false;
+	}
+	$text = trim( wp_strip_all_tags( $html ) );
+	return '' === $text || (bool) preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no rising terms)/i', $text );
+}
+
 /** One Overview box as HTML, empty ones say so (every section stays on the page, as on the earlier Overview). */
 function insightweb_overview_section_html( string $key ): string {
 	$boxes = insightweb_overview_sections();
@@ -18,8 +33,7 @@ function insightweb_overview_section_html( string $key ): string {
 	ob_start();
 	call_user_func( $boxes[ $key ][1] );
 	$html = (string) ob_get_clean();
-	$text = trim( wp_strip_all_tags( $html ) );
-	if ( '' === $text || preg_match( '/^(nothing yet|no [^.]* yet|not run yet|not recorded|no rising terms)/i', $text ) ) {
+	if ( insightweb_overview_box_is_empty( $html ) ) {
 		$html = '<p class="description">' . esc_html__( 'Nothing here yet. It fills in when its figures arrive.', 'insightweb' ) . '</p>';
 	}
 	return $html;
