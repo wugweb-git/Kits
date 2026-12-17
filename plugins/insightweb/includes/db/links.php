@@ -98,20 +98,39 @@ function insightweb_si_link_put( array $l ): int {
 	$values = $row['values'];
 	$t      = insightweb_si_table( 'links' );
 	if ( insightweb_si_db_is_sqlite() ) {
-		// SQLite: one statement whose SET merges inside the database (MIN and MAX for the MySQL LEAST and GREATEST), so a
-		// stale writer cannot roll a date or the count back (A28, B2). The count says added (1) or updated (2).
-		$stored = $wpdb->get_results( $wpdb->prepare( 'SELECT first_seen, last_seen, links FROM %i WHERE link_key = %s', $t, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$cur    = $stored ? (array) $stored[0] : null;
-		$n      = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// SQLite: the driver rejects ON CONFLICT, so there is no upsert clause. A row is inserted only when its key is not there
+		// (as the keyword and recommendation writers do). A row that is there is merged by an UPDATE whose SET takes the earlier
+		// first date, the later last date and the higher count inside the statement, so a stale writer cannot roll them back
+		// (A28, B2). The code says added (1), updated (2) or unchanged (0).
+		$cur = insightweb_si_link_stored_sqlite( $t, $key );
+		if ( null === $cur ) {
+			$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare(
+					'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) SELECT %s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s FROM (SELECT 1 AS one) d WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.link_key = %s)',
+					...array_merge( array( $t ), $values, array( $t, $key ) )
+				)
+			);
+			if ( false === $n ) {
+				return -1;
+			}
+			if ( (int) $n > 0 ) {
+				return 1;
+			}
+			$cur = insightweb_si_link_stored_sqlite( $t, $key ); // another writer added the row first: merge into it
+			if ( null === $cur ) {
+				return -1;
+			}
+		}
+		$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) VALUES (%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s) ON CONFLICT (link_key) DO UPDATE SET first_seen = MIN(COALESCE(first_seen, excluded.first_seen), excluded.first_seen), last_seen = MAX(COALESCE(last_seen, excluded.last_seen), excluded.last_seen), links = MAX(links, excluded.links)',
-				...array_merge( array( $t ), $values )
+				'UPDATE %i SET first_seen = MIN(COALESCE(first_seen, %s), %s), last_seen = MAX(COALESCE(last_seen, %s), %s), links = MAX(links, %d) WHERE link_key = %s',
+				$t, $values[6], $values[6], $values[7], $values[7], $values[5], $key
 			)
 		);
 		if ( false === $n ) {
 			return -1;
 		}
-		return null === $cur ? 1 : ( insightweb_si_link_changed( $cur, $values ) ? 2 : 0 );
+		return insightweb_si_link_changed( $cur, $values ) ? 2 : 0;
 	}
 	$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->prepare(
@@ -161,19 +180,72 @@ function insightweb_si_link_changed( ?array $cur, array $v ): bool {
 }
 
 /**
- * The batched upsert for $n link rows: the single-row statement with one VALUES group per row. MySQL keeps the single-row
- * ON DUPLICATE KEY UPDATE clause verbatim; SQLite uses ON CONFLICT with the same merge (A20).
+ * The batched upsert for $n link rows on MySQL: the single-row statement with one VALUES group per row, its ON DUPLICATE KEY
+ * UPDATE clause verbatim (A20). SQLite does not use it: see insightweb_si_link_sqlite_chunk().
  *
- * @param int  $n      Rows in the statement.
- * @param bool $sqlite Whether the database is SQLite.
+ * @param int $n Rows in the statement.
  */
-function insightweb_si_link_batch_sql( int $n, bool $sqlite ): string {
+function insightweb_si_link_batch_sql( int $n ): string {
 	$cols   = '(link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note)';
 	$values = implode( ', ', array_fill( 0, $n, '(%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s)' ) );
-	if ( $sqlite ) {
-		return 'INSERT INTO %i ' . $cols . ' VALUES ' . $values . ' ON CONFLICT (link_key) DO UPDATE SET first_seen = MIN(COALESCE(first_seen, excluded.first_seen), excluded.first_seen), last_seen = MAX(COALESCE(last_seen, excluded.last_seen), excluded.last_seen), links = MAX(links, excluded.links)';
-	}
 	return 'INSERT INTO %i ' . $cols . ' VALUES ' . $values . ' ON DUPLICATE KEY UPDATE first_seen = LEAST(COALESCE(first_seen, VALUES(first_seen)), VALUES(first_seen)), last_seen = GREATEST(COALESCE(last_seen, VALUES(last_seen)), VALUES(last_seen)), links = GREATEST(links, VALUES(links))';
+}
+
+/**
+ * The stored first_seen, last_seen and links of one link on SQLite, or null when there is no row.
+ *
+ * @param string $t   The links table.
+ * @param string $key The link key.
+ * @return array|null
+ */
+function insightweb_si_link_stored_sqlite( string $t, string $key ): ?array {
+	global $wpdb;
+	$stored = $wpdb->get_results( $wpdb->prepare( 'SELECT first_seen, last_seen, links FROM %i WHERE link_key = %s', $t, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	return $stored ? (array) $stored[0] : null;
+}
+
+/**
+ * Write one SQLite chunk without an upsert clause (the driver rejects ON CONFLICT). The rows that add a link go in one
+ * INSERT ... SELECT whose WHERE NOT EXISTS checks each key inside the statement; the rows that merge into a stored link are
+ * UPDATEd one by one with the same merge as the single writer. Every UPDATE takes the earlier first date, the later last
+ * date and the higher count, so the order of the rows does not change the result.
+ *
+ * @param string $t   The links table.
+ * @param array  $new Rows (their values) that add a link; each key once.
+ * @param array  $upd Rows (their values) that merge into a link.
+ * @return bool False when a statement failed.
+ */
+function insightweb_si_link_sqlite_chunk( string $t, array $new, array $upd ): bool {
+	global $wpdb;
+	if ( $new ) {
+		$selects = implode( ' UNION ALL ', array_fill( 0, count( $new ), 'SELECT %s AS link_key, %s AS domain, %s AS from_url, %s AS linked_url, %s AS anchor, %d AS links, %s AS first_seen, %s AS last_seen, %s AS source, %s AS type, %d AS hidden, %s AS note' ) );
+		$args    = array( $t );
+		foreach ( $new as $v ) {
+			$args = array_merge( $args, $v );
+		}
+		$args[] = $t;
+		$n      = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+			$wpdb->prepare(
+				'INSERT INTO %i (link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note) SELECT link_key, domain, from_url, linked_url, anchor, links, first_seen, last_seen, source, type, hidden, note FROM (' . $selects . ') n WHERE NOT EXISTS (SELECT 1 FROM %i k WHERE k.link_key = n.link_key)',
+				...$args
+			)
+		);
+		if ( false === $n ) {
+			return false;
+		}
+	}
+	foreach ( $upd as $v ) {
+		$n = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				'UPDATE %i SET first_seen = MIN(COALESCE(first_seen, %s), %s), last_seen = MAX(COALESCE(last_seen, %s), %s), links = MAX(links, %d) WHERE link_key = %s',
+				$t, $v[6], $v[6], $v[7], $v[7], $v[5], $v[0]
+			)
+		);
+		if ( false === $n ) {
+			return false;
+		}
+	}
+	return true;
 }
 
 /**
@@ -210,14 +282,25 @@ function insightweb_si_link_put_many( array $rows ): array {
 		}
 		$args = array( $t );
 		$part = array();
+		$new  = array(); // SQLite: the rows that add a link (the first row of each key that is not stored)
+		$upd  = array(); // SQLite: the rows that merge into a stored link
 		foreach ( $chunk as $i => $row ) {
 			$cur                  = $state[ $row['key'] ] ?? null;
 			$part[ $i ]           = null === $cur ? 1 : ( insightweb_si_link_changed( $cur, $row['values'] ) ? 2 : 0 );
 			$state[ $row['key'] ] = insightweb_si_link_merge( $cur, $row['values'] );
 			$args                 = array_merge( $args, $row['values'] );
+			if ( null === $cur ) {
+				$new[] = $row['values'];
+			} else {
+				$upd[] = $row['values'];
+			}
 		}
-		$n = $wpdb->query( $wpdb->prepare( insightweb_si_link_batch_sql( count( $chunk ), $sqlite ), ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
-		if ( false === $n ) {
+		if ( $sqlite ) {
+			$written = insightweb_si_link_sqlite_chunk( $t, $new, $upd );
+		} else {
+			$written = false !== $wpdb->query( $wpdb->prepare( insightweb_si_link_batch_sql( count( $chunk ) ), ...$args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.NotPrepared
+		}
+		if ( ! $written ) {
 			foreach ( array_keys( $part ) as $i ) {
 				$codes[ $i ] = insightweb_si_link_put( (array) $rows[ $i ] );
 			}

@@ -5,7 +5,7 @@
  *
  * 1. Codes and final rows match the single-row writer on the same input (added 1, updated 2, unchanged 0, failed or invalid -1).
  * 2. 450 rows go in 3 insert statements.
- * 3. The MySQL statement keeps the single-row ON DUPLICATE KEY UPDATE clause verbatim; the SQLite form uses ON CONFLICT.
+ * 3. The MySQL statement keeps the single-row ON DUPLICATE KEY UPDATE clause verbatim; SQLite uses no upsert clause.
  * 4. A failed statement is retried row by row, so only the rows that still fail count as failed.
  * 5. A row that changes nothing returns 0, as the single writer does on MySQL (2 only for a changed row).
  *
@@ -171,12 +171,11 @@ $t( 450 === (int) $pdo450->query( 'SELECT COUNT(*) FROM insightweb_links' )->fet
 
 // 3. The statement text.
 $my = insightweb_si_link_batch_sql( 2, false );
-$sq = insightweb_si_link_batch_sql( 2, true );
 $clause = 'ON DUPLICATE KEY UPDATE first_seen = LEAST(COALESCE(first_seen, VALUES(first_seen)), VALUES(first_seen)), last_seen = GREATEST(COALESCE(last_seen, VALUES(last_seen)), VALUES(last_seen)), links = GREATEST(links, VALUES(links))';
 $t( false !== strpos( $my, $clause ) && false !== strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/db/links.php' ), $clause ), 'mysql: the batch keeps the single-row upsert clause verbatim' );
 $t( 2 === substr_count( $my, '(%s, %s, %s, %s, %s, %d, %s, %s, %s, %s, %d, %s)' ), 'mysql: one row of placeholders per link' );
 $t( false === strpos( $my, 'ON CONFLICT' ), 'mysql: no SQLite clause in the MySQL statement' );
-$t( false !== strpos( $sq, 'ON CONFLICT (link_key) DO UPDATE' ) && false === strpos( $sq, 'ON DUPLICATE KEY' ), 'sqlite: the batch uses ON CONFLICT' );
+$t( false === strpos( (string) file_get_contents( dirname( __DIR__ ) . '/includes/db/links.php' ), 'ON CONFLICT (link_key)' ), 'sqlite: no ON CONFLICT upsert clause in links.php (the driver rejects it)' );
 
 // 4. A failed statement is retried row by row: the good rows are written and only the bad row counts as failed.
 $wpdb = new BatchDb( new PDO( 'sqlite::memory:' ) ); // no links table: the read and the insert both fail
