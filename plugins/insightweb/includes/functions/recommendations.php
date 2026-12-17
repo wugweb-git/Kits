@@ -59,6 +59,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/rec-sources.php'; // insightweb_rec_path() and insightweb_rec_keep_query(), used by the path key below.
+
 /** The rule set version: one number for the whole rule set, raised when any rule, threshold, formula, weight or input changes. */
 const INSIGHTWEB_REC_RULE_SET_VERSION = 1;
 
@@ -294,15 +296,20 @@ function insightweb_rec_usual( array $curve, float $pos ): array {
 }
 
 /**
- * The spelling-independent form of a page path: no query, lower case, no index file, no trailing slash.
+ * The spelling-independent form of a page path: lower case, no index file, no trailing slash, and the query only where it
+ * is a plain-permalink key (?p=, ?page_id=).
  *
  * @param string $path A site path.
  */
 function insightweb_rec_path_key( string $path ): string {
-	$p = strtolower( (string) strtok( $path, '?#' ) );
-	$p = (string) preg_replace( '#/index\.(html?|php)$#', '/', $p );
-	$p = rtrim( $p, '/' );
-	return '' === $p ? '/' : $p;
+	$path  = explode( '#', $path, 2 )[0];
+	$parts = explode( '?', $path, 2 );
+	$p     = strtolower( $parts[0] );
+	$p     = (string) preg_replace( '#/index\.(html?|php)$#', '/', $p );
+	$p     = rtrim( $p, '/' );
+	$p     = '' === $p ? '/' : $p;
+	$keep  = insightweb_rec_keep_query( strtolower( $parts[1] ?? '' ) ); // a plain-permalink page keeps its ?p= or ?page_id=.
+	return '' === $keep ? $p : $p . '?' . $keep;
 }
 
 /**

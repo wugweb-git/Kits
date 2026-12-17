@@ -131,6 +131,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: the Meta, OpenAI ads and Pinterest daily events are booked only while an entry of their kind is switched on and its key has passed its Check, and are taken off when it is not (`tests/adapter-schedule-test.php`).
 - Fixed: the Recommendations screen names the latest run again: the query ordered by a column the attempts table does not have (`id`), so no run was named; it orders by `attempt_id` now (`tests/latest-run-test.php`, run on SQLite and checked against the MySQL columns).
 - Changed: deactivating InsightWeb clears its scheduled events on this site (every event whose name starts with insightweb, single and chained ones included); data, options and keys are kept, and reactivation books the events again (`tests/deactivate-cron-test.php`).
+- Fixed: a recommendation on a plain-permalink page keeps its ?p= or ?page_id= (tracking and search parameters are still dropped), so two such pages are two targets (`tests/rec-path-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 

@@ -52,13 +52,33 @@ function insightweb_rec_today(): string {
 }
 
 /**
- * The path of a page address (query and fragment cut), or '/' when there is none.
+ * The query a page keeps: only the plain-permalink keys, ?p= and ?page_id=, with a numeric value. Tracking, search and
+ * any other parameter is dropped (pure).
+ *
+ * @param string $query A query string, without the question mark.
+ */
+function insightweb_rec_keep_query( string $query ): string {
+	parse_str( $query, $args );
+	$keep = array();
+	foreach ( array( 'p', 'page_id' ) as $key ) {
+		if ( isset( $args[ $key ] ) && is_string( $args[ $key ] ) && 1 === preg_match( '/^\d+$/', $args[ $key ] ) ) {
+			$keep[] = $key . '=' . $args[ $key ];
+		}
+	}
+	return implode( '&', $keep );
+}
+
+/**
+ * The path of a page address, with the query only where the address is a plain-permalink page (?p=, ?page_id=); the
+ * fragment and any tracking parameter are cut, and '/' is returned when there is no path.
  *
  * @param string $url Full address or path.
  */
 function insightweb_rec_path( string $url ): string {
 	$path = (string) parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a plain path read, no network.
-	return '' === $path ? '/' : $path;
+	$keep = insightweb_rec_keep_query( (string) parse_url( $url, PHP_URL_QUERY ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- as above.
+	$path = '' === $path ? '/' : $path;
+	return '' === $keep ? $path : $path . '?' . $keep;
 }
 
 /* ---------- Source states ---------- */
