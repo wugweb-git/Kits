@@ -65,6 +65,21 @@ $chk( true === $n['reopen'], 'decided, a new conflict status: reopens' );
 $n = insightweb_kw_disposition_next( '', 100, 10.0, 'has-page' );
 $chk( false === $n['reopen'] && '' !== $n['fig'], 'decision without a snapshot: not reopened, gets a snapshot' );
 
+// 2b. A decided row carries the two columns the daily check reads: no PHP warning on the way through it.
+$warn = array();
+set_error_handler(
+	function ( $no, $str ) use ( &$warn ) {
+		$warn[] = $str;
+		return true;
+	}
+);
+$drow = (object) array( 'dismissed' => 1, 'disposition_fig' => $fig );
+$dfig = (string) ( $drow->disposition_fig ?? '' );
+$dn   = insightweb_kw_disposition_next( $dfig, 100, 10.0, 'has-page' );
+restore_error_handler();
+$chk( false === $dn['reopen'] && (int) $drow->dismissed === 1, 'daily check on a decided row: the row fields read, unchanged figures keep the decision' );
+$chk( array() === $warn, 'daily check on a decided row: no PHP warning' . ( $warn ? ' [' . implode( '; ', $warn ) . ']' : '' ) );
+
 // 3. Only a decided keyword is checked.
 $chk( 1 === preg_match( '/if \(\s*\(int\) \$r->dismissed\s*\)\s*\{\s*insightweb_kw_daily_decision\(/', $compute ), 'undecided: the daily check is called only when dismissed is set' );
 
