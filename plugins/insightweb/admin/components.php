@@ -206,6 +206,7 @@ function insightweb_kpi( string $label, string $icon, string $value, string $del
 function insightweb_tab_icon( string $key ): string {
 	return array(
 		'overview'  => 'dashboard',
+		'recommendations' => 'zap',
 		'keywords'  => 'search',
 		'rising'    => 'trending-up',
 		'pages'     => 'file-text',
@@ -214,6 +215,7 @@ function insightweb_tab_icon( string $key ): string {
 		'server'    => 'server',
 		'checklist' => 'checklist',
 		'settings'  => 'settings',
+		'skills'    => 'bot',
 		'more'      => 'sparkles',
 	)[ $key ] ?? 'dot';
 }
