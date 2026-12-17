@@ -692,7 +692,7 @@ function insightweb_si_compute(): array {
 			insightweb_si_score_set( $id, $srow );
 		}
 		// A decided keyword stays decided unless its figures change materially (the recommendations' test, keyword-disposition.php).
-		if ( (int) $r->dismissed ) {
+		if ( isset( $r->dismissed ) && (int) $r->dismissed ) {
 			insightweb_kw_daily_decision( (int) $id, $r, (int) $impr, null === $pos28 ? null : (float) $pos28, (string) $status, $set );
 		}
 		$changed = false;
