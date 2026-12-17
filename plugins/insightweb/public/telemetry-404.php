@@ -188,48 +188,6 @@ function insightweb_telemetry_clear(): void {
 	delete_transient( INSIGHTWEB_404_PENDING );
 }
 
-/**
- * Surfaces rising queries and declining keywords from keyword/momentum rows for the dashboard (Steps 0-9).
- *
- * @param array<int, array<string, mixed>> $rows  Rows with 'keyword'/'query' and 'delta'/'momentum'/'clicks_delta'.
- * @param int                              $limit Max items per bucket.
- * @return array{rising: array<int, array<string, mixed>>, declining: array<int, array<string, mixed>>}
- */
-function insightweb_keyword_movers( array $rows, int $limit = 10 ): array {
-	$rising    = array();
-	$declining = array();
-
-	foreach ( $rows as $row ) {
-		if ( ! is_array( $row ) ) {
-			continue;
-		}
-		$kw    = trim( (string) ( $row['keyword'] ?? $row['query'] ?? '' ) );
-		$delta = (float) ( $row['clicks_delta'] ?? $row['momentum'] ?? $row['delta'] ?? 0 );
-		if ( '' === $kw || 0.0 === $delta ) {
-			continue;
-		}
-		$item = array(
-			'keyword' => $kw,
-			'delta'   => $delta,
-			'clicks'  => (int) ( $row['clicks'] ?? 0 ),
-			'pos'     => isset( $row['position'] ) ? (float) $row['position'] : null,
-		);
-		if ( $delta > 0 ) {
-			$rising[] = $item;
-		} else {
-			$declining[] = $item;
-		}
-	}
-
-	usort( $rising, fn( $a, $b ) => $b['delta'] <=> $a['delta'] );
-	usort( $declining, fn( $a, $b ) => $a['delta'] <=> $b['delta'] );
-
-	return array(
-		'rising'    => array_slice( $rising, 0, max( 1, $limit ) ),
-		'declining' => array_slice( $declining, 0, max( 1, $limit ) ),
-	);
-}
-
 if ( function_exists( 'add_action' ) ) {
 	add_action(
 		'template_redirect',

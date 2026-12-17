@@ -751,13 +751,7 @@ iw_check( 'nodata' === insightweb_report_run( true ), 'report: no stored counts,
 
 require_once dirname( __DIR__ ) . '/public/telemetry-404.php';
 iw_check( '/missing-page' === insightweb_normalize_404_path( '/missing-page?utm_source=x#top' ), 'telemetry: 404 path strips query string and fragment' );
-$movers = insightweb_keyword_movers(
-	array(
-		array( 'keyword' => 'rising term', 'clicks_delta' => 18, 'clicks' => 42 ),
-		array( 'keyword' => 'dropping term', 'clicks_delta' => -12, 'clicks' => 15 ),
-	)
-);
-iw_check( 'rising term' === ( $movers['rising'][0]['keyword'] ?? '' ) && 'dropping term' === ( $movers['declining'][0]['keyword'] ?? '' ), 'telemetry: keyword movers split rising and declining queries' );
+iw_check( ! function_exists( 'insightweb_keyword_movers' ), 'telemetry: the unused keyword movers function is removed (nothing calls it)' );
 
 // No runtime file names the content types of one site (they come from the filter insightweb_post_type_roles).
 $iw_named = array();
