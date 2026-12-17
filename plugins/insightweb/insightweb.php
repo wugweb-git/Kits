@@ -3,8 +3,8 @@
  * InsightWeb
  *
  * Search Insights, moved out of RankWeb on 11 Nov 2026 with no other change: the same screen, names, tables, options,
- * scheduled jobs and routes (docs/plugins/insightweb-plan.md). It needs Rank Math, checked in
- * includes/core/bootstrap.php. It also
+ * scheduled jobs and routes (docs/plugins/insightweb-plan.md). Rank Math is optional: its scores and Search Console
+ * rows are read only when it is active (INSIGHTWEB_RANKMATH_ACTIVE, set in includes/core/bootstrap.php). It also
  * owns the keyword table SourceWeb shares (includes/db/keyword-loader.php, the table is kept in this plugin), loaded first.
  *
  * @package           insightweb
