@@ -21,6 +21,7 @@ function insightweb_section_overview_ai_citations(): void {
 	}
 	arsort( $by );
 	$rate = insightweb_si_ready() ? (array) $wpdb->get_results( $wpdb->prepare( "SELECT DATE_FORMAT(d, '%%Y-%%m') m, metric, AVG(value) r, COUNT(*) n FROM %i WHERE src = 'ai_prompt' AND d >= %s AND value IS NOT NULL GROUP BY m, metric ORDER BY m DESC, metric LIMIT 24", $o, wp_date( 'Y-m-01', time() - 180 * DAY_IN_SECONDS ) ) ) : array(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	echo '<p><a href="' . esc_url( add_query_arg( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'pages', 'view' => 'ai' ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'AI search by page', 'insightweb' ) . '</a></p>';
 	if ( ! $by && ! $rate ) {
 		echo '<p>' . esc_html__( 'Nothing imported yet. Settings → Import takes AI citation exports and your own prompt panel, from any source.', 'insightweb' ) . '</p>';
 		return;

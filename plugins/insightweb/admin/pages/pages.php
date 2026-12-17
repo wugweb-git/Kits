@@ -172,6 +172,80 @@ function insightweb_si_pages_data(): array {
 	return $out;
 }
 
+/**
+ * The AI search view of the Pages tab (B5): per page, AI referral sessions (GA4), citations from the imported citation
+ * files and AI crawler visits, over 28 days. Stored data only; nothing is sent.
+ */
+function insightweb_si_ai_search_section(): void {
+	$in   = insightweb_ai_search_read( 28 );
+	$cited_on = insightweb_ai_cited_flag_on( $in['cited_from'], wp_date( 'Ymd' ) );
+	$rows     = insightweb_ai_search_rows( $in['refs'], $in['cites'], $in['crawls'], $in['have_cites'], $cited_on );
+	$when = function ( string $ymd ): string {
+		$d = DateTimeImmutable::createFromFormat( 'Ymd', $ymd, wp_timezone() );
+		return $d ? wp_date( 'j M Y', $d->getTimestamp() ) : '—';
+	};
+	$since_line = array();
+	foreach ( array( 'ga4' => __( 'AI referrals', 'insightweb' ), 'cite' => __( 'citations', 'insightweb' ), 'crawl' => __( 'crawler visits', 'insightweb' ) ) as $sig => $label ) {
+		$from = $in['since'][ $sig ] ?? '';
+		if ( '' !== $from ) {
+			$since_line[] = sprintf(
+				/* translators: 1: signal, e.g. "AI referrals", 2: first day with data. */
+				__( '%1$s from %2$s', 'insightweb' ),
+				$label,
+				'crawl' === $sig ? $when( $from ) : wp_date( 'j M Y', strtotime( $from ) )
+			);
+		}
+	}
+	echo '<h2>' . esc_html__( 'AI search by page (28 days)', 'insightweb' ) . '</h2>';
+	echo '<p class="description">' . esc_html__( 'Counts by AI user agent, not checked against an address. Pages a CDN or the server\'s page cache answers from a stored copy never reach WordPress, so they are not counted. More than 100 AI-crawled pages a day are counted as "(other)".', 'insightweb' ) . '</p>';
+	echo '<p class="description">' . esc_html( $since_line ? __( 'Data since: ', 'insightweb' ) . implode( '; ', $since_line ) . '.' : __( 'No AI search data stored yet.', 'insightweb' ) ) . '</p>';
+	if ( ! $cited_on ) {
+		echo '<p class="description">' . esc_html(
+			'' !== $in['cited_from']
+				/* translators: %s: date the flag starts. */
+				? sprintf( __( 'The "Cited, not crawled lately" flag starts on %s, once 28 days of crawler visits are stored.', 'insightweb' ), $when( $in['cited_from'] ) )
+				: __( 'The "Cited, not crawled lately" flag starts once 28 days of crawler visits are stored. No crawler visits are stored yet.', 'insightweb' )
+		) . '</p>';
+	}
+	if ( ! $in['have_cites'] ) {
+		echo '<p>' . esc_html__( 'No citation file imported in 28 days. Add an AI citations export under Settings → Import to see citations here.', 'insightweb' ) . '</p>';
+	}
+	if ( ! $rows ) {
+		echo '<p>' . esc_html__( 'No AI referrals, citations or crawler visits in the last 28 days yet.', 'insightweb' ) . '</p>';
+		return;
+	}
+	$flags = array(
+		'crawled-not-cited' => __( 'Crawled, never cited', 'insightweb' ),
+		'cited-not-crawled' => __( 'Cited, not crawled lately', 'insightweb' ),
+		''                  => '',
+	);
+	echo '<table class="widefat striped insightweb-ai-table"><thead><tr>';
+	foreach ( array( __( 'Page', 'insightweb' ), __( 'AI referral sessions', 'insightweb' ), __( 'Citations', 'insightweb' ), __( 'Engines', 'insightweb' ), __( 'Training visits', 'insightweb' ), __( 'Search visits', 'insightweb' ), __( 'User-fetch visits', 'insightweb' ), __( 'Last crawled', 'insightweb' ), __( 'Flag', 'insightweb' ) ) as $h ) {
+		echo '<th scope="col">' . esc_html( $h ) . '</th>';
+	}
+	echo '</tr></thead><tbody>';
+	foreach ( array_slice( $rows, 0, 200 ) as $r ) {
+		arsort( $r['engines'] );
+		$eng = array();
+		foreach ( $r['engines'] as $name => $n ) {
+			$eng[] = $name . ' ' . number_format_i18n( $n );
+		}
+		echo '<tr><td class="insightweb-ai-page">' . esc_html( $r['path'] ) . '</td>'
+			. '<td>' . esc_html( number_format_i18n( $r['sessions'] ) ) . '</td>'
+			. '<td>' . esc_html( number_format_i18n( $r['cites'] ) ) . '</td>'
+			. '<td class="insightweb-ai-engines">' . ( $eng ? implode( '', array_map( function ( string $e ): string { return '<span class="insightweb-ai-engine">' . esc_html( $e ) . '</span>'; }, $eng ) ) : esc_html( '—' ) ) . '</td>'
+			. '<td>' . esc_html( number_format_i18n( $r['training'] ) ) . '</td>'
+			. '<td>' . esc_html( number_format_i18n( $r['search'] ) ) . '</td>'
+			. '<td>' . esc_html( number_format_i18n( $r['user'] ) ) . '</td>'
+			. '<td>' . esc_html( '' !== $r['last'] ? $when( $r['last'] ) : '—' ) . '</td>'
+			. '<td class="insightweb-ai-flag">' . esc_html( $flags[ $r['flag'] ] ) . '</td></tr>';
+	}
+	echo '</tbody></table>';
+	if ( count( $rows ) > 200 ) {
+		echo '<p class="description">' . esc_html( sprintf( __( 'The first 200 of %s pages are shown.', 'insightweb' ), number_format_i18n( count( $rows ) ) ) ) . '</p>';
+	}
+}
+
 add_action(
 	'insightweb_si_tab_pages',
 	function () {
@@ -193,6 +267,13 @@ add_action(
 			echo '<div class="insightweb-card">';
 			echo insightweb_field( 'insightweb-note', $note_label, '<textarea id="insightweb-note" name="note" rows="3" maxlength="255"></textarea>', __( 'A short summary of what the recordings show (Clarity Copilot or your own), dated today. Never paste personal data.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			echo '<p class="insightweb-actions">' . insightweb_submit( __( 'Save note', 'insightweb' ), 'save', 'primary', 'submit' ) . insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'pages' ) ) ) . '</p></div></form>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
+		$base  = add_query_arg( array( 'page' => INSIGHTWEB_SI_SLUG, 'tab' => 'pages' ), admin_url( 'admin.php' ) );
+		$ai_on = 'ai' === ( isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+		echo '<p><a href="' . esc_url( $base ) . '"' . ( $ai_on ? '' : ' aria-current="page"' ) . '>' . esc_html__( 'Pages', 'insightweb' ) . '</a> | <a href="' . esc_url( add_query_arg( 'view', 'ai', $base ) ) . '"' . ( $ai_on ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'AI search', 'insightweb' ) . '</a></p>';
+		if ( $ai_on ) {
+			insightweb_si_ai_search_section();
+			return;
 		}
 		$table = new InsightWeb_SI_Pages_Table();
 		$table->prepare_items();
