@@ -173,6 +173,21 @@ function insightweb_job_when( ?array $event, string $group, DateTimeZone $tz ): 
 }
 
 /**
+ * The words for a job with no booked event, in place of a time. Pure.
+ *
+ * @param array $f Facts: off ('' | 'off' | 'key'), run (array, ok when it has run).
+ */
+function insightweb_job_when_reason( array $f ): string {
+	if ( 'off' === ( $f['off'] ?? '' ) ) {
+		return __( 'Switched off', 'insightweb' );
+	}
+	if ( 'key' === ( $f['off'] ?? '' ) ) {
+		return __( 'Not connected: needs a key', 'insightweb' );
+	}
+	return empty( $f['run']['ok'] ) ? __( 'Not booked: never run', 'insightweb' ) : __( 'Nothing booked', 'insightweb' );
+}
+
+/**
  * The group a job belongs to: from its real recurrence when it has one, else the definition's. Pure.
  *
  * @param array|null $event Event.
@@ -243,7 +258,7 @@ function insightweb_jobs_table( array $jobs, callable $event, callable $facts, D
 		$groups[ $g ][] = array(
 			'id'     => (string) $job['id'],
 			'job'    => '' !== (string) $job['label'] ? (string) $job['label'] : (string) $f['label'],
-			'when'   => '' !== $when ? $when : '—',
+			'when'   => '' !== $when ? $when : insightweb_job_when_reason( $f ),
 			'last'   => $last ? ( new DateTimeImmutable( '@' . $last ) )->setTimezone( $tz )->format( 'j M, H:i' ) : __( 'Not run yet', 'insightweb' ),
 			'status' => $word[0],
 			'tone'   => $word[1],

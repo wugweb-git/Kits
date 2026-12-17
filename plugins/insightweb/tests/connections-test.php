@@ -348,7 +348,7 @@ t( 'Mondays at 06:45' === $by['b']['when'] && 'weekly' === $by['b']['group'], 'w
 t( '2nd of the month at 07:40' === $by['c']['when'] && 'monthly' === $by['c']['group'], 'monthly: day of month from the booked single event' );
 t( 'OK' === $by['a']['status'] && 'Late' === $by['b']['status'] && 'Failed' === $by['c']['status'], 'status: OK / Late / Failed from the run log' );
 t( 'Bing answered 401' === $by['c']['why'], 'the failed run\'s message is kept for the row' );
-t( 'Not scheduled' === $by['d']['status'] && '—' === $by['d']['when'], 'no booked event: Not scheduled, no invented time' );
+t( 'Not scheduled' === $by['d']['status'] && 'Not booked: never run' === $by['d']['when'], 'no booked event: Not scheduled, a reason in place of a time' );
 t( 'Off (disconnected)' === $by['e']['status'], 'a job of a disconnected connection shows Off' );
 t( 'Not run yet' === $by['c']['last'], 'no run: no invented last-run time, said in words' );
 $p = insightweb_jobs();
