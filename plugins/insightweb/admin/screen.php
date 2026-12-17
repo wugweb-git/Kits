@@ -177,7 +177,7 @@ function insightweb_screen_action_notices(): void {
 		wp_admin_notice( esc_html__( 'Keeping data saved.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 	}
 	if ( isset( $_GET['ran'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- message only.
-		wp_admin_notice( esc_html__( 'Run finished. See the notices above for each source.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
+		wp_admin_notice( esc_html__( 'Run finished. See Settings → Schedule for each source.', 'insightweb' ), array( 'type' => 'success', 'additional_classes' => array( 'inline' ) ) );
 	}
 }
 
