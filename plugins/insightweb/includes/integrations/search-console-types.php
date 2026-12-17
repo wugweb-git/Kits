@@ -715,7 +715,7 @@ function insightweb_si_request_build( int $n ): array {
 	global $wpdb;
 	$rows = array();
 	foreach ( insightweb_si_index_states() as $path => $st ) {
-		if ( ! $st[0] && '/' === substr( (string) $path, 0, 1 ) ) {
+		if ( ! $st[0] && '/' === substr( (string) $path, 0, 1 ) && ! insightweb_request_is_noindex( (string) $st[1] ) ) {
 			$rows[ $path ] = array( 'path' => (string) $path, 'id' => (int) url_to_postid( home_url( $path ) ), 'links_in' => null, 'impr' => 0, 'reason' => (string) $st[1] );
 		}
 	}
