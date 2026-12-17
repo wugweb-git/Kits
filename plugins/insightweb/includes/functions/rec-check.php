@@ -170,3 +170,155 @@ function insightweb_rec_check_eval( string $type, array $target, array $control,
 
 	return $unclear( 'this kind of recommendation has no check yet' );
 }
+
+/** Days of source data a site-level read needs before a check can say "no change" (the scorer's default min_days). */
+const INSIGHTWEB_REC_CHECK_READ_DAYS = 10;
+
+/**
+ * Reader for a gap item (pure): the site's Search Console query days in the window, and the term's impressions on any
+ * page of the site. Evaluated only with enough site days, so a term that is absent on a quiet site is not read as gone.
+ *
+ * @param int $site_days Days with Search Console query rows in the window (all terms).
+ * @param int $term_impr Impressions of the term in the window, on any page.
+ * @return array{evaluated: bool, term_impr_after: int}
+ */
+function insightweb_rec_check_read_gap( int $site_days, int $term_impr ): array {
+	return array(
+		'evaluated'       => $site_days >= INSIGHTWEB_REC_CHECK_READ_DAYS,
+		'term_impr_after' => max( 0, $term_impr ),
+	);
+}
+
+/**
+ * Reader for a not-indexed item (pure): evaluated only for a page (a path) that was inspected again after it was marked
+ * done. A group item (no single page) and a page with no inspection after done are unclear.
+ *
+ * @param string     $target  The item's target.
+ * @param array|null $row     The page's stored inspection: value (1 indexed), fetched (Unix time); null when none.
+ * @param int        $done_at Unix time the item was marked done.
+ * @return array{evaluated: bool, indexed_now: bool}
+ */
+function insightweb_rec_check_read_not_indexed( string $target, ?array $row, int $done_at ): array {
+	$ok = '/' === substr( $target, 0, 1 ) && null !== $row && (int) ( $row['fetched'] ?? 0 ) > $done_at;
+	return array(
+		'evaluated'   => $ok,
+		'indexed_now' => $ok && (float) ( $row['value'] ?? 0 ) >= 1,
+	);
+}
+
+/**
+ * Reader for the crawler-access rule (pure): evaluated when a crawl run that started after the done time covers the page.
+ * It fires when a covering check of such a run is not ok and not expected, which is the rule the feed uses.
+ *
+ * @param array  $runs    Each: at (Unix time), checks: each with path, result, expected (bool). Runs that did not happen are not passed.
+ * @param string $target  The page path.
+ * @param int    $done_at Unix time the item was marked done.
+ * @return array{evaluated: bool, fires_now: bool}
+ */
+function insightweb_rec_check_read_crawl( array $runs, string $target, int $done_at ): array {
+	$covered = false;
+	$fires   = false;
+	foreach ( $runs as $run ) {
+		if ( (int) ( $run['at'] ?? 0 ) <= $done_at ) {
+			continue;
+		}
+		foreach ( (array) ( $run['checks'] ?? array() ) as $c ) {
+			if ( ( $c['path'] ?? '' ) !== $target ) {
+				continue;
+			}
+			$covered = true;
+			if ( 'ok' !== ( $c['result'] ?? '' ) && empty( $c['expected'] ) ) {
+				$fires = true;
+			}
+		}
+	}
+	return array(
+		'evaluated' => $covered,
+		'fires_now' => $covered && $fires,
+	);
+}
+
+/**
+ * Reader for the bing-crawl rule (pure, site-level): evaluated when the site has Bing finding rows on at least the read days
+ * in the window. It fires when a finding (4xx, 5xx or robots-blocked) is above zero on a day in the window.
+ *
+ * @param array  $rows Each: metric, d (Y-m-d), value.
+ * @param string $from Window start (Y-m-d).
+ * @param string $to   Window end (Y-m-d).
+ * @return array{evaluated: bool, fires_now: bool}
+ */
+function insightweb_rec_check_read_bing( array $rows, string $from, string $to ): array {
+	$days  = array();
+	$fires = false;
+	foreach ( $rows as $r ) {
+		$d = (string) ( $r['d'] ?? '' );
+		if ( $d < $from || $d > $to || ! in_array( (string) ( $r['metric'] ?? '' ), array( 'code-4xx', 'code-5xx', 'robots-blocked' ), true ) ) {
+			continue;
+		}
+		$days[ $d ] = true;
+		if ( (float) ( $r['value'] ?? 0 ) > 0 ) {
+			$fires = true;
+		}
+	}
+	return array(
+		'evaluated' => count( $days ) >= INSIGHTWEB_REC_CHECK_READ_DAYS,
+		'fires_now' => $fires,
+	);
+}
+
+/**
+ * Reader for the clarity-flag rule (pure): evaluated when Clarity has any row for the page on a day in the window (Clarity
+ * writes a row per measured page and day). It fires when a flag row (value above zero) is in the window. No flag row with
+ * Clarity data is a fix; no data at all is unclear.
+ *
+ * @param array  $rows Each: metric, d (Y-m-d), value, for the page.
+ * @param string $from Window start (Y-m-d), the done day.
+ * @param string $to   Window end (Y-m-d).
+ * @return array{evaluated: bool, fires_now: bool}
+ */
+function insightweb_rec_check_read_clarity( array $rows, string $from, string $to ): array {
+	$seen  = false;
+	$fires = false;
+	foreach ( $rows as $r ) {
+		$d = (string) ( $r['d'] ?? '' );
+		if ( $d < $from || $d > $to ) {
+			continue;
+		}
+		$seen = true;
+		if ( 'flag' === ( $r['metric'] ?? '' ) && (float) ( $r['value'] ?? 0 ) > 0 ) {
+			$fires = true;
+		}
+	}
+	return array(
+		'evaluated' => $seen,
+		'fires_now' => $seen && $fires,
+	);
+}
+
+/**
+ * Reader for the pagespeed-flag rule (pure): evaluated when PageSpeed measured the page on a day in the window (a flag or
+ * a mobile score row). It fires when a flag row is 1 or more in the window, which is the rule the feed uses.
+ *
+ * @param array  $rows Each: metric (flag or score-mobile), d (Y-m-d), value, for the page.
+ * @param string $from Window start (Y-m-d), the done day.
+ * @param string $to   Window end (Y-m-d).
+ * @return array{evaluated: bool, fires_now: bool}
+ */
+function insightweb_rec_check_read_psi( array $rows, string $from, string $to ): array {
+	$seen  = false;
+	$fires = false;
+	foreach ( $rows as $r ) {
+		$d = (string) ( $r['d'] ?? '' );
+		if ( $d < $from || $d > $to ) {
+			continue;
+		}
+		$seen = true;
+		if ( 'flag' === ( $r['metric'] ?? '' ) && (float) ( $r['value'] ?? 0 ) >= 1 ) {
+			$fires = true;
+		}
+	}
+	return array(
+		'evaluated' => $seen,
+		'fires_now' => $seen && $fires,
+	);
+}

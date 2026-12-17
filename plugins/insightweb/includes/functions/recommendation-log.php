@@ -806,10 +806,11 @@ function insightweb_rec_window_sums( string $metric, array $win, string $where =
  *
  * @param string $type   The recommendation type.
  * @param string $target The page key or search term it is about.
- * @param array  $wins   insightweb_rec_check_windows() result.
+ * @param array  $wins    insightweb_rec_check_windows() result.
+ * @param int    $done_at Unix time the item was marked done (the readers that need a read after done use it).
  * @return array{target: array, control: array, opts: array}
  */
-function insightweb_rec_check_inputs( string $type, string $target, array $wins ): array {
+function insightweb_rec_check_inputs( string $type, string $target, array $wins, int $done_at = 0 ): array {
 	$out = array( 'target' => array(), 'control' => array(), 'opts' => array() );
 	if ( 'low-ctr' === $type || 'striking' === $type ) {
 		$metric = 'low-ctr' === $type ? 'p' : 'q';
@@ -831,12 +832,85 @@ function insightweb_rec_check_inputs( string $type, string $target, array $wins 
 	if ( 'duplicate' === $type ) {
 		$out['opts']['addresses'] = (int) ( insightweb_rec_figures( 'duplicate', $target )['addresses'] ?? 2 );
 	}
-	// Not-indexed, gap and the rule types have no reader in the check yet: their windows stay empty and the scorer says so.
+	if ( in_array( $type, array( 'gap', 'not-indexed', 'crawler-access', 'bing-crawl', 'clarity-flag', 'pagespeed-flag' ), true ) ) {
+		$out['opts'] = insightweb_rec_check_opts( $type, $target, $wins, $done_at );
+	}
+	// The scorer reads these types from opts only; their windows stay empty.
 	foreach ( array( 'before', 'after' ) as $side ) {
 		$out['target'][ $side ]  = array( 'days' => 0, 'impr' => 0, 'clicks' => 0, 'pos_x_impr' => 0.0 );
 		$out['control'][ $side ] = array( 'days' => 0, 'impr' => 0, 'clicks' => 0, 'pos_x_impr' => 0.0 );
 	}
 	return $out;
+}
+
+/**
+ * The scorer's options for the rule types, read from the rows already stored (no provider is called, and nothing is asked
+ * for again). Each reader says "not evaluated" when its rows are not there after the item was done, so the scorer says
+ * "too little data" rather than reading absence as a fix. The done day is the day before the before-window ends, plus one.
+ *
+ * @param string $type    The recommendation type.
+ * @param string $target  The page path, the term, or the item's group.
+ * @param array  $wins    insightweb_rec_check_windows() result.
+ * @param int    $done_at Unix time the item was marked done.
+ * @return array<string, mixed> The scorer's opts for this type.
+ */
+function insightweb_rec_check_opts( string $type, string $target, array $wins, int $done_at ): array {
+	global $wpdb;
+	if ( ! function_exists( 'insightweb_si_ready' ) || ! insightweb_si_ready() ) {
+		return array( 'evaluated' => false );
+	}
+	$a        = $wins['after'];
+	$o        = insightweb_si_table( 'obs' );
+	$done_day = ( new DateTimeImmutable( (string) $wins['before']['to'] ) )->modify( '+1 day' )->format( 'Y-m-d' );
+	switch ( $type ) {
+		case 'gap':
+			$site = insightweb_rec_window_sums( 'q', $a );
+			$term = insightweb_rec_window_sums( 'q', $a, ' AND txt = %s', array( $target ) );
+			return insightweb_rec_check_read_gap( (int) $site['days'], (int) $term['impr'] );
+
+		case 'not-indexed':
+			$row = null;
+			if ( '/' === substr( $target, 0, 1 ) ) {
+				$r = $wpdb->get_row( $wpdb->prepare( "SELECT value, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND page = %s LIMIT 1", $o, $target ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				if ( is_array( $r ) ) {
+					$row = array( 'value' => (float) $r['value'], 'fetched' => insightweb_rec_unix( (string) $r['fetched'] ) );
+				}
+			}
+			return insightweb_rec_check_read_not_indexed( $target, $row, $done_at );
+
+		case 'crawler-access':
+			$runs = array();
+			foreach ( array( 'insightweb_crawl_inside' => 'server', 'insightweb_crawl_outside' => 'outside' ) as $opt => $runner ) {
+				if ( ! function_exists( 'insightweb_si_crawl_last' ) ) {
+					break;
+				}
+				$run = insightweb_si_crawl_last( $opt );
+				if ( empty( $run ) ) {
+					continue;
+				}
+				$checks = array();
+				foreach ( (array) ( $run['checks'] ?? array() ) as $c ) {
+					$c['path']     = function_exists( 'insightweb_rec_path' ) ? insightweb_rec_path( (string) ( $c['url'] ?? '' ) ) : '';
+					$c['expected'] = function_exists( 'insightweb_si_crawl_expected' ) ? insightweb_si_crawl_expected( $run + array( 'runner' => $runner ), $c ) : false;
+					$checks[]      = $c;
+				}
+				$runs[] = array( 'at' => (int) ( $run['at'] ?? 0 ), 'checks' => $checks );
+			}
+			return insightweb_rec_check_read_crawl( $runs, $target, $done_at );
+
+		case 'bing-crawl':
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT metric, d, value FROM %i WHERE src = 'bing' AND period = 'day' AND page = '' AND kw_id = 0 AND metric IN ('code-4xx', 'code-5xx', 'robots-blocked') AND d BETWEEN %s AND %s", $o, $a['from'], $a['to'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return insightweb_rec_check_read_bing( $rows, $a['from'], $a['to'] );
+
+		case 'clarity-flag':
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT metric, d, value FROM %i WHERE src = 'clarity' AND page = %s AND kw_id = 0 AND period = 'day' AND d BETWEEN %s AND %s", $o, $target, $done_day, $a['to'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return insightweb_rec_check_read_clarity( $rows, $done_day, $a['to'] );
+
+		case 'pagespeed-flag':
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT metric, d, value FROM %i WHERE src = 'psi' AND page = %s AND period = 'day' AND metric IN ('flag', 'score-mobile') AND d BETWEEN %s AND %s", $o, $target, $done_day, $a['to'] ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			return insightweb_rec_check_read_psi( $rows, $done_day, $a['to'] );
+	}
+	return array( 'evaluated' => false );
 }
 
 /**

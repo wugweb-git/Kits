@@ -707,7 +707,7 @@ function insightweb_rec_run_checks( int $now, int $days ): int {
 			continue;
 		}
 		$wins = insightweb_rec_check_windows( $at, insightweb_rec_check_days(), insightweb_rec_check_lag() );
-		$in   = insightweb_rec_check_inputs( (string) $r['type'], (string) $r['target'], $wins );
+		$in   = insightweb_rec_check_inputs( (string) $r['type'], (string) $r['target'], $wins, $at );
 		$res  = insightweb_rec_check_eval( (string) $r['type'], $in['target'], $in['control'], $in['opts'] );
 		insightweb_rec_history_add(
 			array(
