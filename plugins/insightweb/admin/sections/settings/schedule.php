@@ -292,10 +292,11 @@ function insightweb_jobs_live_facts( array $job ): array {
 	$all    = function_exists( 'insightweb_connections' ) ? insightweb_connections() : array();
 	if ( '' !== $needs && isset( $all[ $needs ] ) ) {
 		$entry = $all[ $needs ];
-		if ( function_exists( 'insightweb_conn_enabled' ) && ! insightweb_conn_enabled( $needs ) ) {
-			$off = 'off';
-		} elseif ( 'key' === $entry['provider'] && $entry['keys'] && function_exists( 'insightweb_conn_key_set' ) && ! insightweb_conn_key_set( $entry ) ) {
+		// The missing key is tested first, as on Connections: a fresh install has no key and is not enabled, and reads "Needs a key".
+		if ( 'key' === $entry['provider'] && $entry['keys'] && function_exists( 'insightweb_conn_key_set' ) && ! insightweb_conn_key_set( $entry ) ) {
 			$off = 'key';
+		} elseif ( function_exists( 'insightweb_conn_enabled' ) && ! insightweb_conn_enabled( $needs ) ) {
+			$off = 'off';
 		}
 	}
 	$label = '';
