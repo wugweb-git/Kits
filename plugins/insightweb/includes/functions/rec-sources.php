@@ -433,6 +433,31 @@ function insightweb_rec_index_class( string $reason ): string {
 }
 
 /**
+ * The class of a page Google does not index, when the page's own settings say it is meant to stay out of search (pure).
+ * Only "URL is unknown to Google" can become intended: the page's no-index setting (Rank Math or Yoast) is on, or its
+ * last path segment is one of the slugs, matched as a whole segment. Any other reason keeps the class it gets from
+ * insightweb_rec_index_class().
+ *
+ * @param string $reason Google's reason, as Search Console gives it.
+ * @param string $target The page's path or address.
+ * @param array  $meta   robots_noindex (Rank Math) and yoast_noindex (Yoast) flags, true when the page has them.
+ * @param array  $slugs  Last path segments that mark a page as intended (the caller applies insightweb_rec_intended_slugs).
+ */
+function insightweb_rec_intended_class( string $reason, string $target, array $meta, array $slugs ): string {
+	$class = insightweb_rec_index_class( $reason );
+	if ( 'unknown' !== $class ) {
+		return $class;
+	}
+	if ( ! empty( $meta['robots_noindex'] ) || ! empty( $meta['yoast_noindex'] ) ) {
+		return 'intended';
+	}
+	$path  = '/' . trim( insightweb_rec_url_path( $target ), '/' );
+	$last  = strtolower( ltrim( (string) substr( $path, (int) strrpos( $path, '/' ) ), '/' ) );
+	$lower = array_map( 'strtolower', array_map( 'strval', $slugs ) );
+	return in_array( $last, $lower, true ) ? 'intended' : 'unknown';
+}
+
+/**
  * The site section of an address (pure): its first path segment, lower case; the home page is "home".
  *
  * @param string $path A path or a full address.
