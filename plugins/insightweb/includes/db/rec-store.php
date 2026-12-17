@@ -888,7 +888,7 @@ function insightweb_rec_latest_attempt(): array {
 	if ( ! insightweb_rec_ready() ) {
 		return array();
 	}
-	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT attempt_id, run_id, status, accepted, ran_at FROM %i ORDER BY ran_at DESC, id DESC LIMIT 1', insightweb_rec_table( 'attempts' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT attempt_id, run_id, status, accepted, ran_at FROM %i ORDER BY ran_at DESC, attempt_id DESC LIMIT 1', insightweb_rec_table( 'attempts' ) ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	return $row ? $row : array();
 }
 

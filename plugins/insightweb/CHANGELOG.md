@@ -129,6 +129,7 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: removing the Google service-account key, or pasting another, drops the access token cached for the key, so a removed key stops working here at once (`tests/google-sa-test.php`).
 - Fixed: the CLI's PageSpeed dry run checks the same switches as the scheduled run (plugin on, site ready, PageSpeed connection on) and calls nothing while they are off (`tests/psi-timeout-test.php`).
 - Fixed: the Meta, OpenAI ads and Pinterest daily events are booked only while an entry of their kind is switched on and its key has passed its Check, and are taken off when it is not (`tests/adapter-schedule-test.php`).
+- Fixed: the Recommendations screen names the latest run again: the query ordered by a column the attempts table does not have (`id`), so no run was named; it orders by `attempt_id` now (`tests/latest-run-test.php`, run on SQLite and checked against the MySQL columns).
 
 ## 1.5.0 (29 Nov 2026)
 
