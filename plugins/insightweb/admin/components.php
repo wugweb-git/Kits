@@ -258,7 +258,7 @@ function insightweb_head_meta( string $screen ): string {
  *
  * @param string $html Screen markup.
  */
-function insightweb_wrap_tables( string $html ): string {
+function insightweb_wrap_tables( string $html, string $wrap_class = '' ): string {
 	$html = insightweb_decorate_headings( $html );
 	// Hand-written notices get their status icon too.
 	$html = (string) preg_replace_callback(
@@ -270,11 +270,11 @@ function insightweb_wrap_tables( string $html ): string {
 	);
 	return (string) preg_replace_callback(
 		'#<table\b[^>]*>.*?</table>#s',
-		function ( $m ) {
+		function ( $m ) use ( $wrap_class ) {
 			if ( false !== strpos( $m[0], 'role="presentation"' ) || false !== strpos( $m[0], 'insightweb-sr' ) ) {
 				return $m[0]; // a form layout, not data
 			}
-			return '<div class="insightweb-table-wrap" tabindex="0" role="region" aria-label="' . esc_attr__( 'Table (scrolls sideways)', 'insightweb' ) . '">' . $m[0] . '</div>';
+			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr__( 'Table (scrolls sideways)', 'insightweb' ) . '">' . $m[0] . '</div>';
 		},
 		$html
 	);

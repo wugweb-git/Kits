@@ -521,10 +521,15 @@ body.pw-ui table.insightweb-table tbody td, body.pw-ui table.insightweb-table tb
 body.pw-ui table.insightweb-table tbody tr:first-child td { border-top: 0; }
 body.pw-ui table.insightweb-table tbody tr:hover { background: var(--insightweb-surface-hover); }
 body.pw-ui table.insightweb-table td > .insightweb-state { border: 0; padding: var(--insightweb-gap) 0; }
-body.pw-ui .insightweb-table-wrap table.insightweb-table, body.pw-ui .insightweb-table-wrap table.widefat { min-width: 28rem; }
-/* Wide tables in their scroll wrapper size to their content: WordPress's fixed layout would squeeze a note column into a few px and break its words. */
-body.pw-ui .insightweb-table-wrap table.widefat { table-layout: auto; }
-body.pw-ui .insightweb-table-wrap table.widefat :is(th, td) { min-width: 6rem; }
+body.pw-ui .insightweb-table-wrap table.insightweb-table { min-width: 28rem; }
+/* Narrow screens only: WordPress's fixed table layout squeezes a note column into a few px and breaks its words. Keywords and Pages keep their own fit rules. */
+@media (max-width: 782px) {
+  /* "anywhere" lets a cell shrink to one character, so auto layout would split words; "break-word" keeps each word whole and lets the scroll wrapper take a word wider than the table. */
+  body.pw-ui .insightweb-table-wrap table.widefat:not(.keywords):not(.pages) { table-layout: auto; }
+  body.pw-ui .insightweb-table-wrap table.widefat:not(.keywords):not(.pages) td { overflow-wrap: break-word; }
+}
+/* Inside an Overview box the table wrapper and its table add no margin, so the box keeps its height on a wide screen. */
+body.pw-ui div.insightweb-table-wrap.insightweb-table-wrap--in-box, body.pw-ui div.insightweb-table-wrap.insightweb-table-wrap--in-box > table { margin: 0; }
 
 /* Connections: the owner's add form and the masked key. */
 body.pw-ui .iw-keytest { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight) var(--insightweb-gap); align-items: center; margin: 0 0 var(--insightweb-gap); }
@@ -845,9 +850,13 @@ body.pw-ui table.insightweb-table tbody td.insightweb-num { white-space: nowrap;
 body.pw-ui table.insightweb-table thead th:nth-child(2), body.pw-ui table.insightweb-table thead th:nth-child(3), body.pw-ui table.insightweb-table thead th:nth-child(4) { white-space: nowrap; }
 /* KPI values made of words ("No source has run yet") wrap in their card instead of being cut off with an ellipsis. */
 body.pw-ui .insightweb-kpi__value--word { font: var(--insightweb-text-heading); white-space: normal; overflow: visible; }
+@media (max-width: 782px) {
+  /* KPI values made of words ("No source has run yet") wrap in their card instead of being cut off with an ellipsis. */
+  body.pw-ui .insightweb-kpi__value--word { font: var(--insightweb-text-heading); white-space: normal; overflow: visible; }
 
-/* A card a read module adds to a connection row (the Ahrefs and Semrush status) starts under the name, not in the 2 rem mark column. */
-body.pw-ui .insightweb-row > :not(.insightweb-row__mark):not(.insightweb-row__main):not(.insightweb-row__status):not(.insightweb-row__actions):not(.insightweb-row__keys) { grid-column: 2 / -1; }
+  /* A card a read module adds to a connection row (the Ahrefs and Semrush status) starts under the name, not in the 2 rem mark column. */
+  body.pw-ui .insightweb-row > :not(.insightweb-row__mark):not(.insightweb-row__main):not(.insightweb-row__status):not(.insightweb-row__actions):not(.insightweb-row__keys) { grid-column: 2 / -1; }
+}
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
