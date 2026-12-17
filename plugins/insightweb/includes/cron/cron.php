@@ -67,7 +67,7 @@ function insightweb_si_daily_unguarded( bool $by_hand = false ): array {
 	}
 	$info           = $out['roles'];
 	$info['errors'] = array_merge( $errors, (array) ( $info['errors'] ?? array() ), (array) ( $out['compute']['errors'] ?? array() ) );
-	foreach ( array( 'P1', 'P2', 'P3', 'P4' ) as $p ) {
+	foreach ( array( 'P1', 'P2', 'P3' ) as $p ) {
 		$info['prio'][ $p ] = (int) ( $out['compute'][ $p ] ?? 0 );
 	}
 	$failed_text = insightweb_si_daily_failure_text( $failed );
