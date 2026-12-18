@@ -210,10 +210,10 @@ function insightweb_seo_dash_render( int $range ): void {
 		// Nothing yet: the same cards, empty, so the box keeps its shape.
 		echo insightweb_dash_cards( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 			array(
-				array( 'label' => $clicks_label, 'value' => '–' ),
-				array( 'label' => $impr_label, 'value' => '–' ),
-				array( 'label' => __( '404s still open', 'insightweb' ), 'value' => '–' ),
-				array( 'label' => __( 'Sources with a problem', 'insightweb' ), 'value' => '–' ),
+				array( 'label' => $clicks_label, 'value' => insightweb_missing( 'not_yet' ) ),
+				array( 'label' => $impr_label, 'value' => insightweb_missing( 'not_yet' ) ),
+				array( 'label' => __( '404s still open', 'insightweb' ), 'value' => insightweb_missing( 'not_yet' ) ),
+				array( 'label' => __( 'Sources with a problem', 'insightweb' ), 'value' => insightweb_missing( 'not_yet' ) ),
 			)
 		);
 		echo insightweb_state( 'empty', __( 'No figures yet', 'insightweb' ), __( 'They appear after the first Search Console import.', 'insightweb' ), insightweb_btn( __( 'Open InsightWeb', 'insightweb' ), 'arrow-right', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn', 'variant' => 'primary', 'size' => 'sm' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -239,14 +239,15 @@ function insightweb_seo_dash_render( int $range ): void {
 	echo '</div>';
 	}
 
+	$missing = insightweb_missing( 'not_yet' ); // a card with no figure says so in words; the list below leaves such a card out, comparing with the same words
 	$cards = array(
 		array(
 			'label' => $clicks_label,
-			'value' => $gsc ? number_format_i18n( $gsc['clicks'] ) : '–',
+			'value' => $gsc ? number_format_i18n( $gsc['clicks'] ) : $missing,
 		),
 		array(
 			'label' => $impr_label,
-			'value' => $gsc ? number_format_i18n( $gsc['impr'] ) : '–',
+			'value' => $gsc ? number_format_i18n( $gsc['impr'] ) : $missing,
 		),
 		array(
 			'label' => __( '404s still open', 'insightweb' ),
@@ -267,7 +268,7 @@ function insightweb_seo_dash_render( int $range ): void {
 			'delta_text' => $before,
 		);
 	}
-	$cards = array_values( array_filter( $cards, fn( $c ) => '–' !== $c['value'] && '0' !== $c['value'] ) );
+	$cards = array_values( array_filter( $cards, fn( $c ) => $missing !== $c['value'] && '0' !== $c['value'] ) );
 	echo insightweb_dash_cards( $cards ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 
 	if ( $gsc ) {

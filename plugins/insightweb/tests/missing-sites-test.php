@@ -32,6 +32,8 @@ $files = array(
 	'admin/sections/overview/referrers.php',
 	'admin/sections/overview/rising-week.php',
 	'admin/sections/overview/top.php',
+	// B2e
+	'admin/widgets/dashboard.php',
 );
 foreach ( $files as $f ) {
 	$src  = (string) file_get_contents( $dir . '/' . $f );
