@@ -121,7 +121,7 @@ function insightweb_overview_health_html( array $p ): string {
 		'import' => 'refresh',
 		'jobs'   => 'checklist',
 	);
-	$out .= '<div class="insightweb-cards">';
+	$out = '<div class="insightweb-cards">';
 	foreach ( $tiles as $t ) {
 		$sub   = (string) ( $t['sub'] ?? '' );
 		$href  = (string) ( $t['href'] ?? '' );
