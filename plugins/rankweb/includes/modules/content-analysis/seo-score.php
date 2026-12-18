@@ -217,7 +217,19 @@ function rankweb_seo_score_c3_edac( WP_Post $post ): ?array {
 	global $wpdb;
 	$id    = (int) $post->ID;
 	$table = $wpdb->prefix . 'accessibility_checker';
-	if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table check, read only.
+	// Asked once per request, not once per item. The group is kept out of a persistent object cache, so a
+	// plugin installed a minute ago is seen on the next request.
+	static $grouped = false;
+	if ( ! $grouped && function_exists( 'wp_cache_add_non_persistent_groups' ) ) {
+		wp_cache_add_non_persistent_groups( array( 'rankweb_seo_score_tables' ) ); // registered before the first read or write.
+		$grouped = true;
+	}
+	$present = wp_cache_get( $table, 'rankweb_seo_score_tables' );
+	if ( 'yes' !== $present && 'no' !== $present ) {
+		$present = $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ? 'yes' : 'no'; // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table check, read only.
+		wp_cache_set( $table, $present, 'rankweb_seo_score_tables' );
+	}
+	if ( 'yes' !== $present ) {
 		return null; // the plugin is not on the site.
 	}
 	$checked = (int) get_post_meta( $id, '_edac_post_checked_js', true );
@@ -272,7 +284,7 @@ function rankweb_seo_score_ai_log_available(): bool {
 		return 'yes' === $kept;
 	}
 	global $wpdb;
-	$any = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1", '_sourceweb_ai_log' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one count, kept a day; core table name.
+	$any = (int) $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1", '_sourceweb_ai_log' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- stops at the first row, kept a day; core table name.
 	set_transient( 'rankweb_seo_score_ai_log', $any > 0 ? 'yes' : 'no', $any > 0 ? DAY_IN_SECONDS : HOUR_IN_SECONDS ); // a first log is picked up within the hour.
 	return $any > 0;
 }

@@ -200,7 +200,13 @@
 				extra.push( __( 'Not indexed by Google', 'rankweb' ) );
 			}
 			if ( model.governance && null !== model.governance.score && undefined !== model.governance.score ) {
-				extra.push( sprintf( __( 'Governance %d / 100', 'rankweb' ), model.governance.score ) );
+				extra.push(
+					sprintf(
+						/* translators: %d: the Governance figure, 0 to 100. */
+						__( 'Governance %d / 100', 'rankweb' ),
+						model.governance.score
+					)
+				);
 			}
 			if ( extra.length ) {
 				modelNote = ( modelNote ? modelNote + ' · ' : '' ) + extra.join( ' · ' );
