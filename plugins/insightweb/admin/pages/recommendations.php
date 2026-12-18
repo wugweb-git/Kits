@@ -740,7 +740,7 @@ function insightweb_page_recommendations(): void {
 			echo '</ul>';
 		}
 		// The rule set is for support, not for the owner's decision: it is kept here, out of the status line.
-		echo '<details class="insightweb-rec__run"><summary>' . esc_html__( 'Run details', 'insightweb' ) . '</summary><p>' . esc_html( sprintf( /* translators: %d: rule set version. */ __( 'Rule set %d.', 'insightweb' ), (int) $data['run']['rule_version'] ) ) . '</p><p>' . esc_html__( 'Score: each item has a score from 0 to 100, combining demand, engagement and momentum. It is kept with the item and is not drawn on the rows.', 'insightweb' ) . '</p></details>';
+		echo '<details class="insightweb-rec__run"><summary>' . esc_html__( 'Run details', 'insightweb' ) . '</summary><p>' . esc_html( sprintf( /* translators: %d: rule set version. */ __( 'Rule set %d.', 'insightweb' ), (int) $data['run']['rule_version'] ) ) . '</p><p>' . esc_html__( 'Score: each item has a score from 0 to 100. It is kept with the item and is not drawn on the rows.', 'insightweb' ) . '</p></details>';
 	}
 
 	// The views, as pills: links with counts, the current one marked.
