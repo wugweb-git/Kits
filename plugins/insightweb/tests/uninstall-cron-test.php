@@ -76,6 +76,7 @@ function wp_upload_dir( $time = null, $create = true ) { // phpcs:ignore
 function trailingslashit( $s ) { // phpcs:ignore
 	return rtrim( $s, '/' ) . '/';
 }
+function wp_cache_flush() { return true; } // phpcs:ignore -- the object cache, flushed once by uninstall.php.
 function wp_delete_file( $f ) { // phpcs:ignore
 	return true;
 }

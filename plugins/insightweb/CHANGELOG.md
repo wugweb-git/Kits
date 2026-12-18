@@ -147,6 +147,12 @@ Each version's notes also sit in `readme.txt`. Newest first.
 - Fixed: a rejected recommendation comes back to open on a material change, with its decision reset to none, as the spec says; before, it stayed rejected and only a history line was written (`tests/material-reopen-test.php`).
 - Added: a Recommendations rule for two of this site's addresses that share one query's clicks while the leading address keeps changing and the titles share the head term (REC-C3, rule set 2; 20 clicks or more, no address over 65% of them, the lead changed twice in 28 days; `tests/real-conflict-test.php`, `tests/rec-engine-test.php`).
 - Fixed: a decided recommendation that a material change reopens says what changed, with the figures before and after, and the daily summary counts it in the reopened total (bug 14).
+- Multisite: a network activation sets up each site (tables, capability), a new site is set up when created, and uninstall cleans every site in its own context and the network's registry cache (`tests/multisite-test.php`).
+- Fixed: uninstall takes off the scheduled events of AdSense, Meta, OpenAI ads and Pinterest with the delete-data switch off too (`tests/uninstall-cron-test.php`).
+- Fixed: a network activation (wp plugin activate insightweb --network) no longer stops with "Call to undefined function insightweb_si_install()": the activation loads the table install's own files first (`tests/multisite-activation-test.php`).
+- Changed: a network-wide deactivation clears InsightWeb's scheduled events on every site of the network, 100 sites at a time; a single-site deactivation is unchanged (`tests/deactivate-network-test.php`).
+- Multisite: a network activation sets up each site (tables, capability), a new site is set up when created (only while InsightWeb is network-active, after core has set the site up), a deleted site's visitor-counting table goes with it (its other tables too when its delete switch is on), and uninstall cleans every site in its own context, a page of 100 at a time, and logs any site it could not clean (`tests/multisite-test.php`).
+- Changed: a network uninstall flushes the object cache once, after the last site, instead of after each site (`tests/multisite-test.php`).
 
 ## 1.5.0 (29 Nov 2026)
 

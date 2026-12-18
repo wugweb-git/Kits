@@ -42,6 +42,7 @@ require_once INSIGHTWEB_DIR . 'includes/insightweb-icons.php'; // InsightWeb's o
 require_once INSIGHTWEB_DIR . 'includes/db/keyword-loader.php'; // the keyword table SourceWeb shares; needs no other plugin
 require_once INSIGHTWEB_DIR . 'includes/integrations/search-data-provider.php'; // answers other plugins' search data filters (optional; hooks filter names only)
 require_once INSIGHTWEB_DIR . 'includes/core/caps.php'; // InsightWeb's own capability, manage_insightweb (granted from manage_options).
+require_once INSIGHTWEB_DIR . 'includes/core/multisite.php'; // A27: a network activation and a new site set up each site (tables, capability).
 if ( file_exists( INSIGHTWEB_DIR . 'includes/plugin-info.php' ) ) { // the direct build only; the WordPress.org build has no such file.
 	require_once INSIGHTWEB_DIR . 'includes/plugin-info.php'; // icon, banner and View details on the Plugins screen.
 }

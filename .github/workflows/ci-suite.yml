@@ -305,6 +305,8 @@ jobs:
           php plugins/insightweb/tests/material-reopen-test.php
           php plugins/insightweb/tests/rec-intended-test.php
           php plugins/insightweb/tests/rec-intended-live-test.php
+          php plugins/insightweb/tests/multisite-activation-test.php
+          php plugins/insightweb/tests/deactivate-network-test.php
           php plugins/insightweb/tests/csv-guard-test.php
           php plugins/insightweb/tests/connections-test.php
           php plugins/insightweb/tests/card-run-keys-test.php
@@ -314,6 +316,7 @@ jobs:
           php plugins/insightweb/tests/keyword-columns-test.php
           php plugins/insightweb/tests/rank-driver-run-test.php
           php plugins/insightweb/tests/daily-run-lock-test.php
+          php plugins/insightweb/tests/multisite-test.php
           php plugins/insightweb/tests/observations-test.php
           php plugins/insightweb/tests/rising-borrowed-test.php
           php plugins/insightweb/tests/keyword-disposition-test.php

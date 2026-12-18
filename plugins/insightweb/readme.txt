@@ -69,6 +69,10 @@ No. InsightWeb only reads telemetry and suggests actions.
 
 Its scheduled jobs stop, while tables and options remain intact by default. Only enabling **Delete Search Insights data** (typed `DELETE`) or running `wp insightweb delete-data --yes` removes its own tables and options. Visitor counting data (table, country file, schedule) is always removed when the plugin is deleted.
 
+= How does it work on a multisite network? =
+
+Each site keeps its own InsightWeb tables, settings and scheduled jobs, as on a single site. A network activation sets up the first 100 sites at once, and every other site is set up on its first visit; a new site is set up when it is created. Each site's jobs are scheduled when that site is first loaded, and WordPress runs a site's jobs only on requests to that site, so a site nobody visits runs nothing unless a server cron calls its wp-cron.php. When a site is deleted, its visitor-counting table is dropped with it, and its other InsightWeb tables too if its own "Delete Search Insights data" switch was on; the keyword tables are shared with SourceWeb and are never dropped. Uninstalling the plugin on a network cleans every site, 100 at a time, and logs the id of any site it could not clean. WordPress deletes the plugin's files after the uninstall, so it cannot resume: on a very large network a timed-out uninstall can leave some sites' tables behind. To remove them by hand, list the site ids with `wp site list --field=blog_id`, then for each left-over site run `wp db query` with `DROP TABLE IF EXISTS` for its {prefix}insightweb_ tables (the names are kw_pages, obs, rising, links, scores, rec_issues, rec_attempts, rec_observations, rec_history, rec_links, psi_backup and visits, with the site's own prefix, for example wp_5_insightweb_visits for site 5 on a wp_ prefix); never the keyword tables.
+
 == External services ==
 
 InsightWeb connects to external services only when the corresponding integration or API key is configured by an administrator, except where noted. Every host below was found by searching the code for remote calls and downloads.
