@@ -828,6 +828,18 @@ body.pw-ui .insightweb-rec__pagelinks span[aria-disabled="true"] { color: var(--
 body.pw-ui .insightweb-rec__status { font: var(--insightweb-text-meta); margin: var(--insightweb-space-1) 0; }
 body.pw-ui .insightweb-rec__run { margin: var(--insightweb-gap) 0; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 body.pw-ui .insightweb-rec-place > h2 { margin: var(--insightweb-gap-loose) 0 var(--insightweb-space-1); }
+/* Recommendations, phase 2 (commit 2): the row. The page leads; the figure and the rule's sentence follow; one chip at most. */
+body.pw-ui .insightweb-rec-row { margin: 0; }
+body.pw-ui .insightweb-rec-row__link { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--insightweb-gap-tight); row-gap: var(--insightweb-space-half); padding: var(--insightweb-space-2) var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); color: var(--insightweb-text); text-decoration: none; touch-action: manipulation; }
+body.pw-ui .insightweb-rec-row__link:hover { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rec-row__link:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-rec-row__link[aria-current="true"] { border-color: var(--insightweb-border-strong); box-shadow: inset 3px 0 0 var(--insightweb-accent); }
+body.pw-ui .insightweb-rec-row__ic, body.pw-ui .insightweb-rec-row__state { display: inline-flex; color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rec-row__t { font-weight: var(--insightweb-fw-semibold); overflow-wrap: anywhere; min-width: 0; }
+body.pw-ui .insightweb-rec-row__fig { font: var(--insightweb-text-meta); color: var(--insightweb-text); white-space: nowrap; }
+body.pw-ui .insightweb-rec-row__why { flex-basis: 100%; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+body.pw-ui .insightweb-rec-row__chip { display: inline-flex; }
+body.pw-ui .insightweb-rec-row__chip:empty { display: none; }
 /* AI search by page (Pages tab): table width; each engine on its own line, never broken inside its name. */
 body.pw-ui .insightweb-table-wrap table.ai-search-pages { min-width: 56rem; }
 body.pw-ui .insightweb-table-wrap table.ai-search-pages .column-path { min-width: 13rem; }

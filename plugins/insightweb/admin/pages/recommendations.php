@@ -81,6 +81,110 @@ function insightweb_rec_block( string $label, array $lines, string $none = '' ):
 }
 
 /**
+ * What a row says for a state other than open, from the stored row and its history (pure: the caller formats the date).
+ *
+ * @param array $v     View from insightweb_rec_view_item().
+ * @param array $entry The row's last decision record (insightweb_rec_log()), or empty.
+ */
+function insightweb_rec_row_state_text( array $v, array $entry ): string {
+	$date = static fn( int $t ): string => $t > 0 ? wp_date( 'j M Y', $t ) : '';
+	switch ( (string) $v['state'] ) {
+		case 'done':
+			/* translators: %s: date marked done. */
+			return sprintf( __( 'Done %s', 'insightweb' ), $date( (int) ( $entry['at'] ?? 0 ) ) );
+		case 'checked':
+			$words = array(
+				'helped'  => __( 'Helped', 'insightweb' ),
+				'same'    => __( 'No change', 'insightweb' ),
+				'worse'   => __( 'Worse', 'insightweb' ),
+				'unclear' => __( 'Too little data', 'insightweb' ),
+			);
+			return isset( $entry['result'] ) ? ( $words[ (string) $entry['result'] ] ?? (string) $entry['result'] ) : '';
+		case 'rejected':
+			/* translators: %s: date rejected. */
+			return sprintf( __( 'Rejected %s', 'insightweb' ), $date( (int) $v['state_at'] ) );
+		case 'deferred':
+			/* translators: %s: review date. */
+			return '' !== $v['review_date'] ? sprintf( __( 'Held until %s', 'insightweb' ), $v['review_date'] ) : __( 'Held', 'insightweb' );
+		case 'no-longer-applies':
+			/* translators: %s: date. */
+			return sprintf( __( 'Not found since %s', 'insightweb' ), $date( (int) $v['state_at'] ) );
+	}
+	return '';
+}
+
+/**
+ * The one chip a row may carry, and only for an exception: it waits on another item, it was not evaluated in the last
+ * run, an investigate item is missing an input, or its last run is over 28 days old. Nothing else gets a chip.
+ *
+ * @param array $v   View from insightweb_rec_view_item().
+ * @param array $ctx See insightweb_rec_render_item(); the data is used to name what it waits on.
+ */
+function insightweb_rec_row_exception( array $v, array $ctx ): string {
+	$state = (string) $v['state'];
+	$data  = (array) ( $ctx['data'] ?? array() );
+	$wait  = empty( $ctx['preview'] ) ? insightweb_rec_view_waiting( (string) $v['id'], (array) ( $data['depends'] ?? array() ), (array) ( $data['states'] ?? array() ), (array) ( $data['titles'] ?? array() ) ) : array();
+	if ( $wait && 'open' === $state ) {
+		/* translators: %s: title of the recommendation it waits on. */
+		return ' ' . insightweb_pill( 'warning', sprintf( __( 'Waiting on: %s', 'insightweb' ), implode( '; ', $wait ) ), 'warning', 'sm' );
+	}
+	if ( $v['not_evaluated'] ) {
+		return ' ' . insightweb_pill( 'warning', __( 'Not evaluated in the last run', 'insightweb' ), 'warning', 'sm' );
+	}
+	if ( 'investigate' === $v['place'] && 'open' === $state && $v['missing'] ) {
+		/* translators: %s: the input that is missing. */
+		return ' ' . insightweb_pill( 'warning', sprintf( __( 'Missing: %s', 'insightweb' ), (string) $v['missing'][0] ), 'warning', 'sm' );
+	}
+	if ( $v['stale'] && in_array( $state, array( 'open', 'deferred' ), true ) ) {
+		return ' ' . insightweb_pill( 'neutral', __( 'Stale: last run over 28 days ago', 'insightweb' ), 'minus', 'sm' );
+	}
+	return '';
+}
+
+/**
+ * One row of a list: the kind icon, the page or term, the figure (or the state), the rule's sentence, and the one chip
+ * for an exception. The whole row is a link to the item's own address, so it works with scripts off.
+ *
+ * @param array $v   View from insightweb_rec_view_item().
+ * @param array $ctx view (the screen's view), group and page (the address to keep), focus, log, data, preview.
+ */
+function insightweb_rec_row( array $v, array $ctx ): string {
+	$id    = (string) $v['id'];
+	$state = (string) $v['state'];
+	$args  = array(
+		'view' => (string) ( $ctx['view'] ?? 'open' ),
+		'rec'  => $id,
+	);
+	if ( ! empty( $ctx['group'] ) ) {
+		$args['rec_group'] = (string) $ctx['group'];
+	}
+	if ( (int) ( $ctx['page'] ?? 1 ) > 1 ) {
+		$args['rec_page'] = (int) $ctx['page'];
+	}
+	$href = add_query_arg( $args, insightweb_si_url( 'recommendations' ) ) . '#insightweb-insp';
+	$lead = '' !== $v['target'] ? $v['target'] : $v['title'];
+	$why  = '' !== $v['target'] && $v['title'] !== $v['target'] ? $v['title'] : '';
+	$fig  = 'open' === $state ? $v['impact_text'] : insightweb_rec_row_state_text( $v, (array) ( ( $ctx['log'] ?? array() )[ $id ] ?? array() ) );
+	$cur  = '' !== $id && ( $id === ( $ctx['focus'] ?? '' ) );
+	$si   = insightweb_rec_state_icon( $state );
+
+	$out  = '<li class="insightweb-rec-row" id="insightweb-rec-' . esc_attr( $id ) . '"><a class="insightweb-rec-row__link" href="' . esc_url( $href ) . '"' . ( $cur ? ' aria-current="true"' : '' ) . '>';
+	$out .= '<span class="insightweb-rec-row__ic">' . insightweb_icon( insightweb_rec_kind_icon( (string) $v['type'] ) ) . '</span>';
+	if ( '' !== $si ) {
+		$out .= '<span class="insightweb-rec-row__state">' . insightweb_icon( $si ) . '</span>';
+	}
+	$out .= '<span class="insightweb-rec-row__t">' . esc_html( $lead ) . '</span>';
+	if ( '' !== $fig ) {
+		$out .= '<span class="insightweb-rec-row__fig">' . esc_html( $fig ) . '</span>';
+	}
+	if ( '' !== $why ) {
+		$out .= '<span class="insightweb-rec-row__why">' . esc_html( $why ) . '</span>';
+	}
+	$out .= '<span class="insightweb-rec-row__chip">' . insightweb_rec_row_exception( $v, $ctx ) . '</span>';
+	return $out . '</a></li>';
+}
+
+/**
  * One item: a disclosure with its summary line and, inside, the evidence, the two decisions and the actions.
  *
  * @param array $v   View from insightweb_rec_view_item().
@@ -144,10 +248,6 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 	} elseif ( 'no-longer-applies' === $state ) {
 		/* translators: %s: date. */
 		$flags .= ' ' . insightweb_pill( 'neutral', sprintf( __( 'Not found since %s', 'insightweb' ), $date( (int) $v['state_at'] ) ), 'minus', 'sm' );
-	}
-	if ( $v['score'] > 0 ) {
-		/* translators: %d: the earlier 0 to 100 score. */
-		$meta[] = '<span class="insightweb-rec__score">' . esc_html( sprintf( __( 'Earlier score %d', 'insightweb' ), $v['score'] ) ) . '</span>';
 	}
 
 	$out  = '<li' . ( '' !== $id && empty( $ctx['nested'] ) ? ' id="insightweb-rec-' . esc_attr( $id ) . '"' : '' ) . ' class="insightweb-rec"><details class="insightweb-rec__box"' . ( $open ? ' open' : '' ) . '>';
@@ -383,7 +483,7 @@ function insightweb_rec_render_item( array $v, array $ctx ): string {
 function insightweb_rec_render_list( array $views, array $ctx ): string {
 	$out = '<ul class="insightweb-recs">';
 	foreach ( array_slice( $views, 0, INSIGHTWEB_REC_VIEW_MAX ) as $v ) {
-		$out .= insightweb_rec_render_item( $v, $ctx );
+		$out .= insightweb_rec_row( $v, $ctx );
 	}
 	$out .= '</ul>';
 	if ( count( $views ) > INSIGHTWEB_REC_VIEW_MAX ) {
@@ -427,7 +527,7 @@ function insightweb_rec_render_place( string $id, string $title, string $intro, 
 	}
 	$out .= '</ul></nav>';
 	$pg   = insightweb_rec_view_page( (array) $chosen['views'], $sel === $key ? $page : 1 );
-	$out .= insightweb_rec_render_list( $pg['rows'], $ctx );
+	$out .= insightweb_rec_render_list( $pg['rows'], $ctx + array( 'group' => (string) $chosen['key'], 'page' => $pg['page'] ) );
 	$out .= '<div class="insightweb-rec__pager"><p class="description">' . esc_html( sprintf( /* translators: 1: first item shown, 2: last item shown, 3: items in the kind, 4: the kind. */ __( 'Showing %1$s to %2$s of %3$s in %4$s.', 'insightweb' ), number_format_i18n( $pg['from'] ), number_format_i18n( $pg['to'] ), number_format_i18n( $pg['total'] ), (string) $chosen['label'] ) ) . '</p>';
 	if ( $pg['pages'] > 1 ) {
 		$base = array( 'rec_group' => (string) $chosen['key'] );
@@ -595,6 +695,15 @@ function insightweb_page_recommendations(): void {
 		echo insightweb_rec_render_place( 'insightweb-rec-place-ranked', __( 'Ranked by priority', 'insightweb' ), __( 'Best first: the extra clicks expected in 28 days, weighed by how sure the figures are.', 'insightweb' ), $pg['ranked'], $group, $page, __( 'Nothing ranked.', 'insightweb' ), $ctx );
 		echo insightweb_rec_render_place( 'insightweb-rec-place-investigate', __( 'Investigate', 'insightweb' ), __( 'Not ranked: an input needed to work out the impact is missing, or a signal challenges the trigger. Each names what is missing.', 'insightweb' ), $pg['investigate'], $group, $page, __( 'Nothing to investigate.', 'insightweb' ), $ctx );
 		// phpcs:enable
+		if ( '' !== $focus ) {
+			foreach ( $data['rows'] as $r ) {
+				if ( (string) $r['id'] === $focus ) {
+					$one = insightweb_rec_view_groups( array( $r ) );
+					echo '<section id="insightweb-insp" class="insightweb-rec-place"><ul class="insightweb-recs">' . insightweb_rec_render_item( $one[0], $ctx + array( 'focus' => $focus ) ) . '</ul></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+					break;
+				}
+			}
+		}
 		return;
 	}
 

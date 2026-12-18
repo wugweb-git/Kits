@@ -729,6 +729,40 @@ function insightweb_rec_view_last_run_line( string $when, int $items ): string {
 }
 
 /**
+ * The icon that names a kind of recommendation, from the plugin's own set (pure). An unknown kind gets help.
+ */
+function insightweb_rec_kind_icon( string $type ): string {
+	$map = array(
+		'crawler-access' => 'bot',
+		'bing-crawl'     => 'bot',
+		'clarity-flag'   => 'view',
+		'pagespeed-flag' => 'gauge',
+		'duplicate'      => 'duplicate',
+		'low-ctr'        => 'trending-down',
+		'striking'       => 'bar-chart',
+		'gap'            => 'plus',
+		'not-indexed'    => 'eye-off',
+		'real-conflict'  => 'warning',
+		'rising'         => 'bar-chart',
+	);
+	return $map[ $type ] ?? 'help';
+}
+
+/**
+ * The icon for a state, drawn only where the state varies (pure): open carries none, so an open list is not decorated.
+ */
+function insightweb_rec_state_icon( string $state ): string {
+	$map = array(
+		'deferred'          => 'clock',
+		'rejected'          => 'ban',
+		'done'              => 'check',
+		'checked'           => 'check',
+		'no-longer-applies' => 'stale',
+	);
+	return $map[ $state ] ?? '';
+}
+
+/**
  * The status line for sources the last run could not judge (pure). Their open items stay as they were.
  *
  * @param string[] $sources Plain names of the sources, one each.
