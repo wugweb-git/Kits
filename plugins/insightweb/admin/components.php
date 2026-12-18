@@ -368,6 +368,73 @@ function insightweb_column_option( string $tab, string $column ): string {
 }
 
 /**
+ * Export selected (CSV), step 1 of 2 for a list table's bulk action: who may ask, and for what. Call it before any output.
+ *
+ * Contract. The table's bulk form must use WordPress's own bulk nonce (WP_List_Table prints it: action "bulk-<plural>", field
+ * _wpnonce) and name its row checkboxes <field>[]. The bulk action's value is "export_csv". Returns:
+ * - null when this request is not an export (no export_csv in action or action2);
+ * - WP_Error "forbidden" when the user lacks the capability the screen requires (insightweb_si_cap()), checked first;
+ * - WP_Error "bad_nonce" when the nonce is missing or wrong;
+ * - WP_Error "none" when no row is selected (the caller says so and exports nothing);
+ * - otherwise the selected row keys, as strings.
+ * It only reads; the caller builds the rows for those keys and passes them to insightweb_table_export_csv().
+ *
+ * @param string $plural The table's plural (WP_List_Table _args['plural']), for the nonce action "bulk-<plural>".
+ * @param string $field  The request field the row checkboxes use.
+ * @return string[]|WP_Error|null
+ */
+function insightweb_table_export_gate( string $plural, string $field ) {
+	// phpcs:disable WordPress.Security.NonceVerification -- the nonce is checked below, before any row is read.
+	$act = false;
+	foreach ( array( 'action', 'action2' ) as $f ) {
+		if ( isset( $_REQUEST[ $f ] ) && 'export_csv' === sanitize_key( wp_unslash( $_REQUEST[ $f ] ) ) ) {
+			$act = true;
+		}
+	}
+	if ( ! $act ) {
+		return null;
+	}
+	if ( ! current_user_can( insightweb_si_cap() ) ) {
+		return new WP_Error( 'forbidden', __( 'Not allowed.', 'insightweb' ) );
+	}
+	$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'bulk-' . $plural ) ) {
+		return new WP_Error( 'bad_nonce', __( 'The link has expired. Reload the page and try again.', 'insightweb' ) );
+	}
+	$picked = isset( $_REQUEST[ $field ] ) ? array_map( 'sanitize_text_field', array_map( 'strval', (array) wp_unslash( $_REQUEST[ $field ] ) ) ) : array();
+	// phpcs:enable
+	return $picked ? array_values( $picked ) : new WP_Error( 'none', __( 'Select at least one keyword to export.', 'insightweb' ) );
+}
+
+/**
+ * Export selected (CSV), step 2 of 2: send the file and stop. Call it after insightweb_table_export_gate() passed, before any
+ * output. UTF-8 with a byte-order mark (spreadsheets read accents), text that starts with = + - @ prefixed with a single quote
+ * (insightweb_table_csv()), file name insightweb-<table>-<date>.csv.
+ *
+ * @param string               $table   Table slug, such as sourcing-keywords.
+ * @param array<string,string> $columns Visible column key => header label, in order. Leave hidden columns (Screen Options) out.
+ * @param array[]|object[]     $rows    The selected rows.
+ * @param callable             $cell    ( row, column key ) => the cell's plain text, as the table shows it.
+ */
+function insightweb_table_export_csv( string $table, array $columns, array $rows, callable $cell ): void {
+	nocache_headers();
+	header( 'Content-Type: text/csv; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename="' . insightweb_table_csv_name( $table, wp_date( 'Y-m-d' ) ) . '"' );
+	echo "\xEF\xBB\xBF" . insightweb_table_csv( $columns, $rows, $cell ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a CSV file, not HTML.
+	exit;
+}
+
+/**
+ * The key a screen's column choices are kept under: the tab, except for the Sourcing keywords sub-tab of Keywords, which has
+ * its own table and so its own choices.
+ *
+ * @param string $tab The tab in the address.
+ */
+function insightweb_column_tab( string $tab ): string {
+	return ( 'keywords' === $tab || 'sourcing' === $tab ) && function_exists( 'insightweb_sk_requested' ) && insightweb_sk_requested() ? 'sourcing' : $tab;
+}
+
+/**
  * The columns the user hid in Screen Options → Columns, for a list table's column headers. The first column (after the
  * checkbox) always shows.
  *
@@ -376,7 +443,7 @@ function insightweb_column_option( string $tab, string $column ): string {
  */
 function insightweb_hidden_columns( array $columns ): array {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	$tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+	$tab    = insightweb_column_tab( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
 	if ( ! $screen || '' === $tab ) {
 		return array();
 	}
@@ -405,7 +472,7 @@ function insightweb_table_screen_columns( array $tabs ): void {
 	add_action(
 		'current_screen',
 		function ( $screen ) use ( $tabs ) {
-			$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
+			$tab = insightweb_column_tab( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
 			if ( ! isset( $tabs[ $tab ] ) || false === strpos( (string) $screen->id, INSIGHTWEB_SI_SLUG ) ) {
 				return;
 			}
@@ -416,7 +483,8 @@ function insightweb_table_screen_columns( array $tabs ): void {
 					if ( ! class_exists( $conf['class'] ) ) {
 						return array();
 					}
-					$cols = ( new $conf['class']( ...( $conf['args'] ?? array() ) ) )->get_columns();
+					$obj  = new $conf['class']( ...( $conf['args'] ?? array() ) );
+					$cols = method_exists( $obj, 'option_columns' ) ? $obj->option_columns() : $obj->get_columns();
 					unset( $cols['cb'] );
 					array_shift( $cols ); // the first column always shows.
 					$out = array();
@@ -445,6 +513,7 @@ insightweb_table_screen_columns(
 			'class'  => 'InsightWeb_SI_Keywords_Table',
 			'hidden' => array( 'live', 'trends', 'volume', 'ubersuggest', 'vidiq', 'openseo', 'openseo_pos' ),
 		),
+		'sourcing'  => array( 'class' => 'InsightWeb_SI_Sourcing_Table' ),
 		'pages'     => array( 'class' => 'InsightWeb_SI_Pages_Table' ),
 		'links'     => array( 'class' => 'InsightWeb_SI_Links_Table' ),
 		'clarity'   => array( 'class' => 'InsightWeb_SI_Clarity_Table' ),

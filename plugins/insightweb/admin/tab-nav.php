@@ -71,7 +71,7 @@ function insightweb_si_extra_tabs(): array {
 function insightweb_si_tab(): string {
 	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification -- navigation only.
 	if ( 'sourcing' === $tab ) {
-		$tab = 'keywords'; // the old Sourcing keywords tab moved to SourceWeb's own Keywords screen; its old address lands on Keywords
+		$tab = 'keywords'; // the Sourcing keywords tab is a sub-tab of Keywords (owner, 18 Dec 2026); its old address lands on it (insightweb_sk_requested())
 	}
 	return in_array( $tab, array_merge( array( 'overview', 'keywords', 'settings' ), array_keys( insightweb_si_extra_tabs() ) ), true ) ? $tab : 'overview';
 }

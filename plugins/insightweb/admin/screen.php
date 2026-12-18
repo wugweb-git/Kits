@@ -20,7 +20,17 @@ function insightweb_screen_load(): void {
 	if ( isset( insightweb_si_extra_tabs()[ $tab ] ) ) {
 		do_action( 'insightweb_si_load_tab_' . $tab );
 	}
-	if ( 'keywords' === $tab ) {
+	if ( 'keywords' === $tab && function_exists( 'insightweb_sk_requested' ) && insightweb_sk_requested() ) {
+		add_screen_option(
+			'per_page',
+			array(
+				'label'   => __( 'Sourcing keywords per page', 'insightweb' ),
+				'default' => 50,
+				'option'  => 'insightweb_sourcing_keywords_per_page',
+			)
+		);
+		insightweb_sk_export_maybe();
+	} elseif ( 'keywords' === $tab ) {
 		add_screen_option(
 			'per_page',
 			array(
