@@ -228,5 +228,6 @@ require_once INSIGHTWEB_DIR . 'includes/core/tabs.php'; // the order of the tabs
 require_once INSIGHTWEB_DIR . 'admin/pages/skills.php'; // the Skills tab: what InsightWeb does, when, why and what leaves the site (filter insightweb_skills)
 require_once INSIGHTWEB_DIR . 'includes/functions/recommendations.php'; // the Recommendations box (rules from score.php; Explain with AI only when an AI connection is set up)
 require_once INSIGHTWEB_DIR . 'includes/functions/rec-check.php'; // the check's scorer and windows (B2; pure)
+require_once INSIGHTWEB_DIR . 'includes/functions/rec-track.php'; // B12: confidence from the track record (read-time order only)
 require_once INSIGHTWEB_DIR . 'includes/functions/recommendation-log.php'; // what was done with each recommendation, and the check, after the wait, of whether it helped
 require_once INSIGHTWEB_DIR . 'admin/sections/overview/top.php'; // the Overview top section

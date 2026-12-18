@@ -816,14 +816,14 @@ function insightweb_page_recommendations(): void {
 			echo insightweb_rec_render_no_run( INSIGHTWEB_REC_VIEW_MAX, $ctx ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
-		$pg = insightweb_rec_view_place_groups( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $data['rows'] ) ) );
+		$track      = insightweb_rec_track_map( insightweb_rec_track_counts() );
+		$open_views = insightweb_rec_view_groups( insightweb_rec_view_open_rows( $data['rows'], $track ) );
+		$pg         = insightweb_rec_view_place_groups( $open_views );
 		if ( ! array_filter( $pg ) ) {
 			echo insightweb_state( 'empty', __( 'Nothing to recommend', 'insightweb' ), __( 'The last run found nothing that is still open.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			return;
 		}
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- every list is escaped where it is built.
-		$open_views = insightweb_rec_view_groups( insightweb_rec_view_open_rows( $data['rows'] ) );
-		$pg         = insightweb_rec_view_place_groups( $open_views );
 		$kinds      = array_merge( $pg['fix_first'], $pg['ranked'], $pg['investigate'] );
 		ob_start();
 		echo insightweb_rec_render_place( 'insightweb-rec-place-fix', __( 'Fix first', 'insightweb' ), __( 'Problems that stop a page from being found or read. They are not ranked against the list below: fix them before it.', 'insightweb' ), $pg['fix_first'], $group, $page, __( 'Nothing to fix first.', 'insightweb' ), $ctx );

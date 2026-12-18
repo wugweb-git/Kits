@@ -405,6 +405,7 @@ function insightweb_rec_view_item( array $row ): array {
 		'impact'          => null === $imp || ! is_numeric( $imp ) ? null : (float) $imp,
 		'impact_text'     => $impact_words . ( 'gap' === $type && 'fallback' === ( $item['baseline'] ?? null ) && '' !== $impact_words ? '. ' . insightweb_rec_view_gap_estimate() : '' ),
 		'confidence_text' => insightweb_rec_view_confidence( $conf ),
+		'track_text'      => isset( $row['_track'] ) ? insightweb_rec_track_text( (float) $row['_track']['factor'], (int) $row['_track']['helped'], (int) $row['_track']['finished'] ) : '',
 		'baseline_text'   => insightweb_rec_view_baseline( $item['baseline'] ?? null, $type ),
 		'score'           => isset( $item['score'] ) && is_numeric( $item['score'] ) ? (int) $item['score'] : 0,
 		'fix_tier'        => isset( $item['fix_tier'] ) && is_numeric( $item['fix_tier'] ) ? (int) $item['fix_tier'] : null,
@@ -470,10 +471,14 @@ function insightweb_rec_view_index_group( string $type, array $item, array $row 
  * item: tier one by impressions; page quality by severity, then impressions; duplicates confirmed first, then the size
  * of the group, then impressions; investigate by impressions. Unknown impressions come last; the id settles a tie.
  *
- * @param array[] $rows Rows from insightweb_rec_list().
+ * With $track (insightweb_rec_track_map()), the ranked list is re-ordered by Priority x the rule's factor (B12). Equal
+ * effective priorities keep the stored order, and a ranked row with no priority stays last. Without it the order is unchanged.
+ *
+ * @param array[] $rows  Rows from insightweb_rec_list().
+ * @param array   $track Rule => insightweb_rec_track_map() entry. Empty: no change.
  * @return array[]
  */
-function insightweb_rec_view_open_rows( array $rows ): array {
+function insightweb_rec_view_open_rows( array $rows, array $track = array() ): array {
 	$by = array(
 		'fix_first'   => array(),
 		'ranked'      => array(),
@@ -532,6 +537,32 @@ function insightweb_rec_view_open_rows( array $rows ): array {
 		}
 	);
 	usort( $by['investigate'], $impr );
+	if ( array() !== $track ) {
+		$eff = array();
+		foreach ( $by['ranked'] as $i => $r ) {
+			$t = (string) ( $r['type'] ?? '' );
+			$f = 1.0;
+			if ( isset( $track[ $t ] ) ) {
+				$f                          = (float) $track[ $t ]['factor'];
+				$by['ranked'][ $i ]['_track'] = $track[ $t ];
+			}
+			$pr        = $r['priority'] ?? null;
+			$eff[ $i ] = null === $pr || ! is_numeric( $pr ) ? null : (float) $pr * $f;
+		}
+		$order = array_keys( $by['ranked'] );
+		usort(
+			$order,
+			static function ( int $a, int $b ) use ( $eff ): int {
+				$ea = $eff[ $a ];
+				$eb = $eff[ $b ];
+				if ( null === $ea || null === $eb ) {
+					return null === $ea && null === $eb ? $a <=> $b : ( null === $ea ? 1 : -1 );
+				}
+				return abs( $ea - $eb ) < 1e-9 ? $a <=> $b : $eb <=> $ea;
+			}
+		);
+		$by['ranked'] = array_map( static fn( int $i ) => $by['ranked'][ $i ], $order );
+	}
 	return array_merge( $by['fix_first'], $by['ranked'], $by['investigate'] );
 }
 

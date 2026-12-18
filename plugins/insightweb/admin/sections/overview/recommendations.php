@@ -35,7 +35,7 @@ function insightweb_section_overview_recommendations(): void {
 	} else {
 		$rows  = insightweb_rec_list( '', 'open' );
 		$open  = count( $rows );
-		$list  = insightweb_rec_view_top( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $rows ) ), 5 );
+		$list  = insightweb_rec_view_top( insightweb_rec_view_groups( insightweb_rec_view_open_rows( $rows, insightweb_rec_track_map( insightweb_rec_track_counts() ) ) ), 5 );
 		if ( ! $list ) {
 			return;
 		}
