@@ -113,7 +113,8 @@ function insightweb_page_rising(): void {
 		wp_admin_notice( esc_html( sprintf( __( 'Term not added: %s.', 'insightweb' ), $why[ $key ] ?? __( 'it could not be stored', 'insightweb' ) ) ), array( 'type' => 'warning', 'additional_classes' => array( 'inline' ) ) );
 	}
 	// phpcs:enable
-	echo '<p>' . esc_html__( 'Trending terms from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly. Growth is how many times the usual level (– when the source gives no ratio). Nothing here changes Rank Math: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Trending terms from free sources: Trends trending now, Wikipedia pageviews and news counts (GDELT) daily; Google autocomplete and Trends rising related searches weekly.', 'insightweb' ) . '</p>';
+	echo '<p>' . esc_html__( 'Growth is how many times the usual level (a dash when the source gives no ratio). Nothing here changes Rank Math: mark each term Noted or Dismissed.', 'insightweb' ) . '</p>';
 	$table = new InsightWeb_SI_Rising_Table();
 	$table->prepare_items();
 	$table->views();
@@ -138,7 +139,7 @@ function insightweb_rising_paste_form(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_paste">';
 	wp_nonce_field( 'insightweb_rising_paste' );
 	echo '<div class="insightweb-card">';
-	$kinds  = '<fieldset class="insightweb-choices"><label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label>';
+	$kinds  = '<fieldset class="insightweb-choices insightweb-choices--aligned"><label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label>';
 	$kinds .= '<label><input type="radio" name="kind" value="interest"> ' . esc_html__( 'Interest over 12 months: the keyword, then its average with the anchor topic in the same comparison scaled to 100', 'insightweb' ) . '</label>';
 	foreach ( insightweb_si_rising_paste_kinds() as $key => $label ) {
 		/* translators: %s: where it was read, such as X or Google News. */
