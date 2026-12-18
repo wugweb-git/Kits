@@ -167,6 +167,11 @@
 		var f = row.querySelector('[autofocus]') || row.querySelector('details.insightweb-row__keys > summary');
 		if (f && f.focus) { f.focus(); }
 	}
-	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); }
+	// Settings section pills are one row that scrolls sideways on a phone: bring the open one into view (scrollLeft only, the page does not move).
+	function subtabs() {
+		var row = d.querySelector('.insightweb-subtabs'), on = row && row.querySelector('[aria-current]');
+		if (on && row.scrollWidth > row.clientWidth) { row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 16); }
+	}
+	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); }
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

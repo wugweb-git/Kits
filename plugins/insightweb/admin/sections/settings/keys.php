@@ -790,7 +790,7 @@ add_action(
 			$slug  = '' !== $used ? $used : strtolower( preg_replace( '/^INSIGHTWEB_/', '', (string) preg_replace( '/_(API_)?(KEY|TOKEN|SECRET|ID)$/', '', $name ) ) );
 
 			echo '<li class="insightweb-row"><span class="insightweb-row__mark">' . insightweb_brand_chip( $slug, (string) $f[0] ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
-			echo '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' ) ) . '"><code>' . esc_html( $name ) . '</code>' . ( '' !== $where ? ' · ' . esc_html( ucfirst( $where ) ) : '' ) . '</p></div>';
+			echo '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $f[0] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $name . ( '' !== $where ? ' · ' . ucfirst( $where ) : '' ) ) . '"><code>' . esc_html( $name ) . '</code>' . ( '' !== $where ? ' · ' . esc_html( ucfirst( $where ) ) : '' ) . '</p>' . ( '' !== $f[1] ? '<p class="insightweb-row__desc insightweb-row__help">' . esc_html( $f[1] ) . '</p>' : '' ) . '</div>';
 			echo '<div class="insightweb-row__status">' . insightweb_pill( $pill[0], (string) $diag['label'], $pill[1] ) . $test_note( $name ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 			echo '<div class="insightweb-row__actions">';
 			// One state per key (owner, 1 Dec 2026): no key → the field and Save; a saved key → Check and Disconnect.

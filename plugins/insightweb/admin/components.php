@@ -113,6 +113,21 @@ function insightweb_btn( string $label, string $icon, array $a = array() ): stri
 	return '<button type="' . esc_attr( $a['type'] ?? 'button' ) . '" class="' . esc_attr( $cls ) . '"' . ( ! empty( $a['name'] ) ? ' name="' . esc_attr( $a['name'] ) . '"' : '' ) . ( isset( $a['value'] ) ? ' value="' . esc_attr( (string) $a['value'] ) . '"' : '' ) . $attr . '>' . $in . '</button>';
 }
 
+/**
+ * The variant of a row's call-to-action button when a page has many: the first one is primary, the rest are secondary (one primary action per
+ * screen; the Connections page repeated a dark Install Site Kit on every row). Call it once per button, in page order, with one flag per page.
+ *
+ * @param bool $taken Set to true by the first call.
+ * @return string 'primary' for the first call, '' after it.
+ */
+function insightweb_first_primary( bool &$taken ): string {
+	if ( $taken ) {
+		return '';
+	}
+	$taken = true;
+	return 'primary';
+}
+
 /** A submit button with an icon (replaces submit_button() on InsightWeb's screens). */
 function insightweb_submit( string $label, string $icon, string $variant = '', string $name = 'submit', string $attrs = '' ): string {
 	return insightweb_btn(
@@ -284,7 +299,19 @@ function insightweb_wrap_tables( string $html, string $wrap_class = '' ): string
 				/* translators: 1: the table's name (a heading or a tab), 2: its number under that name. */
 				$name = sprintf( __( '%1$s, table %2$d', 'insightweb' ), $name, $seen[ $name ] );
 			}
-			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr( $name ) . '">' . $m[0][0] . '</div>';
+			// The table has a name too: a caption it brings, or else the region's own (it was announced as an unnamed table).
+			$table = $m[0][0];
+			if ( false === strpos( $table, '<caption' ) && 0 === preg_match( '#^<table\b[^>]*\saria-label(?:ledby)?=#', $table ) ) {
+				$table = (string) preg_replace_callback(
+					'#^(<table\b[^>]*)>#',
+					function ( $t ) use ( $name ) {
+						return $t[1] . ' aria-label="' . esc_attr( $name ) . '">';
+					},
+					$table,
+					1
+				);
+			}
+			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr( $name ) . '">' . $table . '</div>';
 		},
 		$html,
 		-1,
@@ -301,8 +328,9 @@ function insightweb_wrap_tables( string $html, string $wrap_class = '' ): string
  * @param string $control Control markup, already escaped.
  * @param string $hint    Hint text (plain, escaped here).
  */
-function insightweb_field( string $id, string $label, string $control, string $hint = '' ): string {
-	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="insightweb-label">' . esc_html( $label ) . '</span>';
+function insightweb_field( string $id, string $label, string $control, string $hint = '', string $label_id = '' ): string {
+	// With no control id the label is a caption for a group; $label_id lets the group name itself from it (aria-labelledby).
+	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="insightweb-label"' . ( '' !== $label_id ? ' id="' . esc_attr( $label_id ) . '"' : '' ) . '>' . esc_html( $label ) . '</span>';
 	return '<div class="insightweb-field">' . $l . '<div class="insightweb-field__body">' . $control . ( '' !== $hint ? '<span class="insightweb-hint">' . esc_html( $hint ) . '</span>' : '' ) . '</div></div>';
 }
 
@@ -692,7 +720,7 @@ function insightweb_section_icon( string $title ): string {
 function insightweb_settings_groups(): array {
 	// Row titles as the rows print them (translated), so a translated admin puts each row in its own group.
 	return array(
-		'connections' => array( __( 'Connections', 'insightweb' ), array( __( 'Connections', 'insightweb' ), __( 'Other keys', 'insightweb' ), __( 'Icons', 'insightweb' ) ) ),
+		'connections' => array( __( 'Connections', 'insightweb' ), array( __( 'Connections', 'insightweb' ), __( 'Other keys', 'insightweb' ) ) ),
 		'schedule'    => array( __( 'Schedule', 'insightweb' ), array( __( 'Schedule and run now', 'insightweb' ), __( 'Keyword map seed', 'insightweb' ) ) ),
 		'numbers'     => array( __( 'Numbers', 'insightweb' ), array( __( 'Numbers', 'insightweb' ), __( 'News (GDELT)', 'insightweb' ), __( 'Bing searches', 'insightweb' ), __( 'Search Console Page indexing', 'insightweb' ) ) ),
 		'import'      => array( __( 'Import', 'insightweb' ), array( __( 'Import', 'insightweb' ), __( 'Seeds for keyword tools', 'insightweb' ) ) ),

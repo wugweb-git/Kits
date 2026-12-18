@@ -379,7 +379,7 @@ add_filter(
 		$list   = (array) $list;
 		$list[] = array(
 			'id'      => 'INSIGHTWEB_CONTEXT_DEV_KEY',
-			'label'   => __( 'Context.dev API key (optional, icons)', 'insightweb' ),
+			'label'   => __( 'Context.dev API key', 'insightweb' ),
 			'help'    => __( 'With a key saved, an integration\'s logo is asked from Context.dev (its domain is sent once; 10 credits of the free 1,000 a month). Without it the site\'s favicon is used.', 'insightweb' ),
 			'test'    => 'insightweb_key_test_contextdev',
 			'used_by' => 'contextdev',
@@ -612,21 +612,6 @@ add_action(
 		wp_safe_redirect( add_query_arg( 'iw_row', $id, $to ) . '#iw-conn' );
 		exit;
 	}
-);
-
-/* ---------- Settings → Icons: how the icons are chosen (no switch) ---------- */
-
-add_action(
-	'insightweb_si_settings_rows',
-	function () {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-		echo '<tr id="iw-icons"><th scope="row"><label>' . esc_html__( 'Icons', 'insightweb' ) . '</label></th><td>';
-		echo '<span class="insightweb-hint">' . esc_html__( 'Icons appear by themselves: the one shipped with the plugin, else one fetched when you save an integration with a website (from Context.dev when its key is saved under Other keys, else the site\'s favicon), else a letter.', 'insightweb' ) . '</span>';
-		echo '</td></tr>';
-	},
-	7
 );
 
 /* ---------- The browser tab title ---------- */

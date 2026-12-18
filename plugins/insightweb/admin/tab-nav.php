@@ -120,11 +120,16 @@ function insightweb_si_nav_tree( array $all ): array {
 			$sections[] = array( 'section' => (string) $slug, 'label' => (string) $g[0] );
 		}
 	}
+	// Skills is the last entry of Settings (owner, 18 Dec 2026): its own screen, so after the seven sections of the Settings screen
+	// and set apart from them in the drop-down. Its address is unchanged (?tab=skills).
+	if ( isset( $all['skills'] ) ) {
+		$sections[] = array( 'key' => 'skills', 'label' => (string) $all['skills'] );
+	}
 	$settings = isset( $all['settings'] ) ? array( 'group' => 'settings', 'key' => 'settings', 'label' => (string) $all['settings'], 'children' => $sections ) : null;
 	$items    = array_merge(
 		array( $leaf( 'overview' ), $leaf( 'keywords' ), $leaf( 'rising' ), $leaf( 'pages' ), $leaf( 'recommendations' ), $leaf( 'links' ), $leaf( 'clarity' ) ),
 		$extra,
-		array( $group( 'health', __( 'Site Health', 'insightweb' ), array( 'server', 'checklist' ) ), $settings, $leaf( 'skills' ), $leaf( 'more' ) )
+		array( $group( 'health', __( 'Site Health', 'insightweb' ), array( 'server', 'checklist' ) ), $settings, $leaf( 'more' ) )
 	);
 	return array_values( array_filter( $items ) );
 }
@@ -167,7 +172,7 @@ function insightweb_si_tab_nav_html( array $tree, string $tab, string $section =
 		$section = 'connections';
 	}
 	$html  = '<nav class="insightweb-topnav" aria-label="' . esc_attr__( 'InsightWeb', 'insightweb' ) . '">';
-	$html .= '<a class="insightweb-topnav__brand" href="' . esc_url( insightweb_si_url( 'overview' ) ) . '"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>';
+	$html .= '<a class="insightweb-topnav__brand" href="' . esc_url( insightweb_si_url( 'overview' ) ) . '" aria-label="InsightWeb"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>';
 	$html .= '<button type="button" class="insightweb-topnav__toggle" aria-expanded="false" aria-controls="insightweb-topnav-menu">' . insightweb_icon( 'list' ) . '<span>' . esc_html__( 'Menu', 'insightweb' ) . '</span></button>';
 	$html .= '<ul class="insightweb-topnav__list" id="insightweb-topnav-menu">';
 	foreach ( $tree as $item ) {
@@ -183,9 +188,9 @@ function insightweb_si_tab_nav_html( array $tree, string $tab, string $section =
 	return $html;
 }
 
-/** The set-apart class of a top-level tab: Skills starts the group on the right, More from Kits is the lighter promotional item. */
+/** The set-apart class of a top-level tab: More from Kits is the lighter promotional item. */
 function insightweb_si_nav_class( string $key ): string {
-	return 'skills' === $key ? 'insightweb-topnav__end' : ( 'more' === $key ? 'insightweb-topnav__promo' : '' );
+	return 'more' === $key ? 'insightweb-topnav__promo' : '';
 }
 
 /** One tab link: its icon and label, aria-current when it is the open tab. */
@@ -208,7 +213,13 @@ function insightweb_si_nav_group_html( array $item, string $tab, string $section
 		if ( isset( $c['key'] ) ) {
 			$on   = $c['key'] === $tab;
 			$href = insightweb_si_url( $c['key'] );
-			$kids .= '<li>' . insightweb_si_nav_link_html( $c['key'], $c['label'], $on ) . '</li>';
+			// Skills is a screen of its own among the Settings sections: a rule above it says so.
+			// The entries of a group read alike: the Settings drop-down has no icons, so Skills has none there either (it keeps its own on the Skills screen's heading).
+			if ( 'skills' === $c['key'] ) {
+				$kids .= '<li class="insightweb-topnav__sub-end"><a class="insightweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( $href ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $c['label'] ) . '</a></li>';
+			} else {
+				$kids .= '<li>' . insightweb_si_nav_link_html( $c['key'], $c['label'], $on ) . '</li>';
+			}
 		} else {
 			$on   = 'settings' === $tab && $c['section'] === $section;
 			$href = add_query_arg( 'section', $c['section'], insightweb_si_url( 'settings' ) );

@@ -389,7 +389,7 @@ function insightweb_si_import_review( array $pending ): void {
 				echo esc_html( implode( '; ', $parts ) ) . '</p>';
 			}
 			if ( $pv['sample'] ) {
-				echo '<table class="widefat striped" style="max-width:640px"><thead><tr><th>' . esc_html__( 'First rows', 'insightweb' ) . '</th><th>' . esc_html__( 'Figure', 'insightweb' ) . '</th><th>' . esc_html__( 'What happens', 'insightweb' ) . '</th></tr></thead><tbody>';
+				echo '<table class="widefat striped insightweb-sample-table"><thead><tr><th>' . esc_html__( 'First rows', 'insightweb' ) . '</th><th>' . esc_html__( 'Figure', 'insightweb' ) . '</th><th>' . esc_html__( 'What happens', 'insightweb' ) . '</th></tr></thead><tbody>';
 				foreach ( $pv['sample'] as $s ) {
 					echo '<tr><td>' . esc_html( $s[0] ) . '</td><td>' . esc_html( $s[1] ) . '</td><td>' . esc_html( $s[2] ) . '</td></tr>';
 				}

@@ -32,7 +32,7 @@ function insightweb_section_overview_site_notes(): void {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-actions">';
 		wp_nonce_field( 'insightweb_site_note' );
 		echo '<input type="hidden" name="action" value="insightweb_site_note">';
-		echo '<label>' . esc_html__( 'Day', 'insightweb' ) . ' <input type="date" name="note_day" required value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '"></label> ';
+		echo '<label>' . esc_html__( 'Day', 'insightweb' ) . ' <input type="date" name="note_day" class="insightweb-date" required value="' . esc_attr( wp_date( 'Y-m-d' ) ) . '"></label> ';
 		echo '<label>' . esc_html__( 'What changed', 'insightweb' ) . ' <input type="text" name="note_text" class="regular-text" maxlength="255" required></label> ';
 		echo insightweb_submit( __( 'Add note', 'insightweb' ), 'plus', '' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		echo '</form>';
