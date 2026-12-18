@@ -21,6 +21,8 @@ $files = array(
 	'admin/tables/class-insightweb-links-table.php',
 	'admin/tables/class-insightweb-clarity-table.php',
 	'admin/tables/class-insightweb-checklist-table.php',
+	// B2c
+	'admin/tables/class-insightweb-rising-table.php',
 );
 foreach ( $files as $f ) {
 	$src  = (string) file_get_contents( $dir . '/' . $f );

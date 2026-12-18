@@ -311,8 +311,14 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	 * @param object $item Row.
 	 */
 	protected function column_growth( $item ) {
+		if ( null === $item->growth ) {
+			return insightweb_missing( 'not_yet' );
+		}
+		if ( (float) $item->growth <= 0 ) {
+			return insightweb_missing( 'no_rise' ); // owner's ruling: growth of zero or less is the one dash kept, said for screen readers
+		}
 		/* translators: %s: times the usual level, such as 2.6. */
-		return null === $item->growth || (float) $item->growth <= 0 ? '–' : esc_html( sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $item->growth, 1 ) ) );
+		return esc_html( sprintf( __( '×%s', 'insightweb' ), number_format_i18n( (float) $item->growth, 1 ) ) );
 	}
 
 	/**
@@ -323,7 +329,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	 */
 	protected function column_default( $item, $column_name ) {
 		$v = (string) ( $item->$column_name ?? '' );
-		return '' === $v ? '–' : esc_html( mysql2date( 'j M Y', $v ) );
+		return '' === $v ? insightweb_missing( 'not_yet' ) : esc_html( mysql2date( 'j M Y', $v ) );
 	}
 
 	/**
@@ -362,7 +368,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	 */
 	protected function column_action( $item ) {
 		$v     = insightweb_si_rising_keyword_view( (array) $item, (string) ( $item->kw_label ?? '' ) );
-		$label = insightweb_si_actions()[ (string) $item->action ] ?? '–';
+		$label = insightweb_si_actions()[ (string) $item->action ] ?? insightweb_missing( 'not_applicable' );
 		return insightweb_why( esc_html( $label ), (string) $v['action_note'] );
 	}
 
