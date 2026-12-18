@@ -113,6 +113,21 @@ function insightweb_btn( string $label, string $icon, array $a = array() ): stri
 	return '<button type="' . esc_attr( $a['type'] ?? 'button' ) . '" class="' . esc_attr( $cls ) . '"' . ( ! empty( $a['name'] ) ? ' name="' . esc_attr( $a['name'] ) . '"' : '' ) . ( isset( $a['value'] ) ? ' value="' . esc_attr( (string) $a['value'] ) . '"' : '' ) . $attr . '>' . $in . '</button>';
 }
 
+/**
+ * The variant of a row's call-to-action button when a page has many: the first one is primary, the rest are secondary (one primary action per
+ * screen; the Connections page repeated a dark Install Site Kit on every row). Call it once per button, in page order, with one flag per page.
+ *
+ * @param bool $taken Set to true by the first call.
+ * @return string 'primary' for the first call, '' after it.
+ */
+function insightweb_first_primary( bool &$taken ): string {
+	if ( $taken ) {
+		return '';
+	}
+	$taken = true;
+	return 'primary';
+}
+
 /** A submit button with an icon (replaces submit_button() on InsightWeb's screens). */
 function insightweb_submit( string $label, string $icon, string $variant = '', string $name = 'submit', string $attrs = '' ): string {
 	return insightweb_btn(

@@ -1156,6 +1156,15 @@ body.pw-ui input.insightweb-date:focus-within:not(:focus)::-webkit-calendar-pick
 body.pw-ui .insightweb-choices--aligned label input[type="radio"] { margin: calc((var(--insightweb-lh-body) * var(--insightweb-fs-3) - 1rem) / 2) var(--insightweb-gap-icon) 0 0; }
 /* A key's help line (Settings, Other keys) says what the key is for and what is sent: shown whole, not clamped to two lines like a row's short description. */
 body.pw-ui .insightweb-row__desc.insightweb-row__help { display: block; -webkit-line-clamp: unset; overflow: visible; }
+/* Settings section pills at phone width: one row that scrolls sideways (the seven pills wrapped onto three lines at 375 px). Each pill keeps its size;
+   the open one is scrolled into view by the screen script, and the next pill showing partly at the edge (with the scrollbar) says there is more. */
+@media (max-width: 600px) {
+  body.pw-ui .insightweb-subtabs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--insightweb-gap-tight); }
+}
+body.pw-ui .insightweb-subtabs > .insightweb-pill { flex: 0 0 auto; white-space: nowrap; }
+body.pw-ui .insightweb-subtabs > .insightweb-pill { scroll-snap-align: start; }
+/* The Import preview table is as wide as a line of prose, not a pixel literal. */
+body.pw-ui .insightweb-sample-table { max-width: var(--insightweb-w-prose); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

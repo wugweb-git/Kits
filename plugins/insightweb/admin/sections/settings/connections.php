@@ -1059,6 +1059,7 @@ function insightweb_conn_html(): string {
 	$saved = isset( $_GET['iw_row'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['iw_row'] ) ) ) : ( isset( $_GET['connected'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['connected'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to mark.
 	// The search box filters the rows on this page (assets/admin/insightweb-screen.js); with scripts off every row stays shown.
 	$out   = ( function_exists( 'insightweb_reader_notice' ) ? insightweb_reader_notice() : '' ) . '<p class="iw-search"><label>' . esc_html__( 'Search integrations', 'insightweb' ) . '<input type="search" id="iw-search" autocomplete="off"></label> <span class="screen-reader-text" role="status" aria-live="polite" id="iw-search-count" data-one="%d integration shown" data-many="%d integrations shown" data-none="No integrations match"></span></p><ul class="insightweb-rows" id="iw-rows">';
+	$primary_taken = false; // One primary action on the page: the first Install, Activate or Connect; the repeats are secondary.
 	foreach ( insightweb_conn_rows() as $r ) {
 		$detail = ! empty( $r['custom'] ) ? (string) $r['note'] : ( 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'] );
 		$why    = function_exists( 'insightweb_icon_problem' ) ? insightweb_icon_problem( (string) $r['id'] ) : '';
@@ -1073,11 +1074,11 @@ function insightweb_conn_html(): string {
 		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
 		if ( $b ) {
 			if ( 'connect' === $b['kind'] ) { // Disconnect is in Manage (connected rows only).
-				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( (string) $b['label'], 'plug', array( 'type' => 'submit', 'name' => 'do', 'value' => $b['kind'], 'variant' => 'primary', 'size' => 'sm' ) ) . '</form>';
+				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( (string) $b['label'], 'plug', array( 'type' => 'submit', 'name' => 'do', 'value' => $b['kind'], 'variant' => insightweb_first_primary( $primary_taken ), 'size' => 'sm' ) ) . '</form>';
 			} elseif ( 'keys' === $b['kind'] ) {
 				$out .= ''; // The key form sits in this row (below); no separate button.
 			} elseif ( ! empty( $b['href'] ) ) {
-				$out .= insightweb_btn( (string) $b['label'], in_array( $b['kind'], array( 'install', 'activate' ), true ) ? 'download' : 'external-link', array( 'href' => $b['href'], 'variant' => 'primary', 'size' => 'sm' ) );
+				$out .= insightweb_btn( (string) $b['label'], in_array( $b['kind'], array( 'install', 'activate' ), true ) ? 'download' : 'external-link', array( 'href' => $b['href'], 'variant' => insightweb_first_primary( $primary_taken ), 'size' => 'sm' ) );
 			}
 		}
 		$act = insightweb_conn_actions( array( 'state' => (string) $r['state'], 'custom' => ! empty( $r['custom'] ), 'key_service' => ! empty( $r['viaKey'] ), 'can_import' => function_exists( 'insightweb_import_url' ) && ( 'ok' !== (string) $r['tone'] || ! empty( $r['custom'] ) ) ) );
