@@ -425,6 +425,20 @@ Before the copy, one read-only Bing Webmaster call was made on this site through
 
 Not checked: the admin screens in a browser on the site; the next daily run on the new code.
 
+### 18 Dec 2026: InsightWeb from main `048570c3` on test.wugweb.com, wugweb.com and staging.animalwrites.in, over SSH
+
+At the owner's word ("once done also ssh to test and prod of wugeb and staging.animalwritesi.in too"), after pull request 61 merged with all 14 checks passed. One build for all three: 222 files, sha256 `c790be0845a1`, `php -l` failures 0, version 1.7.0. It contains the Keyword Rank scoring switch (pull request 57) and its follow-up (pull request 61: a disconnected Search Console's stored position is not used), so keyword scores are recalculated by the new model at each site's next daily run.
+
+Backups taken first on each site, as their own step, and read before each copy, under `~/aw-backups` on the server: `test.wugweb.com-insightweb-20261218-pre-048570c3` (plugin folder 222 files; table dump 1,259,968 bytes, 28 `CREATE TABLE`: the test database also holds a `wwl_` copy of the tables), `wugweb.com-insightweb-20261218-pre-048570c3` (222 files; 14 tables, 635,995 bytes; options file) and `staging.animalwrites.in-insightweb-20261218-pre-048570c3` (185 files; 23 tables including the older `aw_si` ones, 19,792,463 bytes; options file). Every dump: gzip verified, ends with "Dump completed", no error lines. The first dump attempt on the test site (`wp db export`) wrote nothing and was redone with `mysqldump` before the copy.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `a0455508`), 222 files, `insightweb_db` 9, kw_db 4 | 1.7.0 (main `048570c3`), active, 222 files, `insightweb_db` 9, kw_db 4 | copy exit 0, checksum comparison 0 differences; counts the same (837 score rows, 282 recommendation items, 6,673 observation rows); 20 cron events; home 200, login 200; no `debug.log`; no new `error_log` line |
+| wugweb.com | 1.7.0 (main `9ba57c37`), 222 files, `insightweb_db` 9, kw_db 4 | 1.7.0 (main `048570c3`), active, 222 files, `insightweb_db` 9, kw_db 4 | copy exit 0, checksum comparison 0 differences; counts the same (876 score rows, 282 recommendation items, 7,232 observation rows, 876 keywords); 20 cron events; home 200, login 200; no `debug.log`; no new `error_log` line (newest is 17 Dec) |
+| staging.animalwrites.in | 1.7.0 (older build), 185 files, `insightweb_db` 7, kw_db 3, 13 InsightWeb tables, 18 cron events | 1.7.0 (main `048570c3`), active, 222 files, `insightweb_db` 9, kw_db 4, 14 tables, 20 cron events | copy exit 0, checksum comparison 0 differences; counts the same (16,836 keywords, 16,836 score rows, 317,048 observation rows, 200 recommendation items); SourceWeb, RankWeb, DirectoryWeb and MailWeb still active; home 302 and login 200, both as before; no `debug.log`; no new `error_log` line (newest is 28 Nov) |
+
+Not checked: the admin screens in a browser on any of the three; the next daily run on the new scoring code; the Animal Writes adapter plugins beyond the site loading.
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
