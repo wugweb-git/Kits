@@ -427,6 +427,17 @@ t( 'NotAType' === rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'],
 $GLOBALS['own_head'] = false;
 unset( $GLOBALS['meta'][1]['_rankweb_nosnippet'], $GLOBALS['meta'][1]['_rankweb_schema_type'] );
 
+// A save scores from the saved content; only the background rescore fetches the page as visitors see it.
+$GLOBALS['fetches'] = 0;
+function rankweb_seo_analysis_content( $post ) { $GLOBALS['fetches'] = ( $GLOBALS['fetches'] ?? 0 ) + 1; return ''; }
+rankweb_seo_score_quick( true );
+rankweb_seo_score_compute( 1 );
+rankweb_seo_score_quick( false );
+t( 0 === $GLOBALS['fetches'], 'while saving, the score does not fetch the page' );
+rankweb_seo_score_compute( 1 );
+t( 1 === $GLOBALS['fetches'], 'the background rescore reads the page as visitors see it' );
+t( false === rankweb_seo_score_quick(), 'the quick mode is off again after a save' );
+
 // The Cohort B setting.
 define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );
 t( 'B' === rankweb_seo_score_option(), 'the setting turns Cohort B on' );

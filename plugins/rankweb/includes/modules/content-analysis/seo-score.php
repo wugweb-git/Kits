@@ -354,7 +354,7 @@ function rankweb_seo_score_c6_inputs( WP_Post $post ): array {
  * @return string HTML.
  */
 function rankweb_seo_score_body_html( WP_Post $post ): string {
-	if ( function_exists( 'rankweb_seo_analysis_content' ) ) {
+	if ( function_exists( 'rankweb_seo_analysis_content' ) && ! rankweb_seo_score_quick() ) {
 		$main = (string) rankweb_seo_analysis_content( $post );
 		if ( '' !== trim( $main ) ) {
 			return $main;
@@ -365,6 +365,29 @@ function rankweb_seo_score_body_html( WP_Post $post ): string {
 		$content = do_blocks( $content );
 	}
 	return strip_shortcodes( $content );
+}
+
+/**
+ * While on, scoring reads the saved content instead of fetching the page as visitors see it: a save must not wait for a
+ * request to the site (up to 30 seconds). The page itself is read a moment later by a scheduled rescore.
+ *
+ * @param bool|null $set Turn it on or off; null reads it.
+ */
+function rankweb_seo_score_quick( ?bool $set = null ): bool {
+	static $on = false;
+	if ( null !== $set ) {
+		$on = $set;
+	}
+	return $on;
+}
+
+/** Whether a post's score reads the page as visitors see it (a built Page or a rendered type), which takes a request to the site. */
+function rankweb_seo_score_needs_page( WP_Post $post ): bool {
+	if ( 'publish' !== $post->post_status || ! function_exists( 'rankweb_seo_analysis_content' ) ) {
+		return false;
+	}
+	$types = defined( 'RANKWEB_SEO_RENDERED_TYPES' ) ? (array) RANKWEB_SEO_RENDERED_TYPES : array();
+	return in_array( $post->post_type, $types, true ) || ( function_exists( 'rankweb_seo_page_is_built' ) && rankweb_seo_page_is_built( $post ) );
 }
 
 /**
@@ -743,10 +766,25 @@ add_action(
 		if ( ! in_array( $post->post_type, rankweb_sidebar_post_types(), true ) ) {
 			return;
 		}
+		// Score now from the saved content, without a request to the site; a page that is read as visitors see it is
+		// scored again from that page a few seconds later, in the background.
+		rankweb_seo_score_quick( true );
 		rankweb_seo_score_store( (int) $post_id );
+		rankweb_seo_score_quick( false );
+		if ( rankweb_seo_score_needs_page( $post ) && ! wp_next_scheduled( 'rankweb_seo_score_refresh', array( (int) $post_id ) ) ) {
+			wp_schedule_single_event( time() + 10, 'rankweb_seo_score_refresh', array( (int) $post_id ) );
+		}
 	},
 	100,
 	2
+);
+
+/** The background rescore after a save: reads the page as visitors see it. */
+add_action(
+	'rankweb_seo_score_refresh',
+	function ( $post_id ) {
+		rankweb_seo_score_store( (int) $post_id );
+	}
 );
 
 /** GET rankweb/v1/seo-score/<id>: the score worked out now (fresh=1, the default; nothing is written) or as stored on the last save. */
