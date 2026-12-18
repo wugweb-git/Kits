@@ -229,7 +229,7 @@ body.pw-ui .rankweb-ring--mid { --s: var(--rankweb-warning-icon); }
 body.pw-ui .rankweb-ring--lo { --s: var(--rankweb-error-icon); }
 body.pw-ui .rankweb-score { display: inline-flex; align-items: center; gap: var(--rankweb-gap); min-width: 3.5rem; font-variant-numeric: tabular-nums; }
 body.pw-ui .rankweb-why { position: relative; cursor: help; }
-body.pw-ui .rankweb-why__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+body.pw-ui .rankweb-why__text { position: absolute; width: var(--rankweb-bw); height: var(--rankweb-bw); overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 body.pw-ui .rankweb-why:hover .rankweb-why__text, body.pw-ui .rankweb-why:focus .rankweb-why__text { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; display: block; color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); }
 /* The bar's score ring opens the SEO Score screen (19 Dec 2026); its focus ring is the bar's own (.rankweb-topnav a:focus-visible). */
 body.pw-ui a.rankweb-topnav__score { text-decoration: none; border-radius: 50%; }
