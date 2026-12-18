@@ -1306,6 +1306,9 @@
 
 /* Amplitude row (Settings, Other keys): the region choice shows its whole word beside the arrow; the extra controls sit under the help text. */
 #insightweb_dashboard .insightweb-row__main select[name="iw_extra[amplitude][region]"] { padding-inline-end: var(--insightweb-space-6); min-width: auto; width: auto; }
+/* Status cards (Overview): the card carries its state, so the value is coloured from the state token and nothing repeats it. */
+#insightweb_dashboard .insightweb-kpi--error .insightweb-kpi__value { color: var(--insightweb-error-text); }
+#insightweb_dashboard .insightweb-kpi--warning .insightweb-kpi__value { color: var(--insightweb-warning-text); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

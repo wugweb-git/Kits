@@ -1306,6 +1306,9 @@ body.pw-ui.no-js .insightweb-notice__x { display: none; }
 
 /* Amplitude row (Settings, Other keys): the region choice shows its whole word beside the arrow; the extra controls sit under the help text. */
 body.pw-ui .insightweb-row__main select[name="iw_extra[amplitude][region]"] { padding-inline-end: var(--insightweb-space-6); min-width: auto; width: auto; }
+/* Status cards (Overview): the card carries its state, so the value is coloured from the state token and nothing repeats it. */
+body.pw-ui .insightweb-kpi--error .insightweb-kpi__value { color: var(--insightweb-error-text); }
+body.pw-ui .insightweb-kpi--warning .insightweb-kpi__value { color: var(--insightweb-warning-text); }
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 body.pw-ui .insightweb-jobs { max-width: var(--insightweb-w-page); }
 

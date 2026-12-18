@@ -228,11 +228,12 @@ function insightweb_state( string $variant, string $title, string $text = '', st
 	return $out . '</div>';
 }
 
-/** A card of one figure: label with icon, value, optional delta markup. */
-function insightweb_kpi( string $label, string $icon, string $value, string $delta_html = '' ): string {
+/** A card of one figure: label with icon, value, optional delta markup, optional tone (error or warning). */
+function insightweb_kpi( string $label, string $icon, string $value, string $delta_html = '', string $tone = '' ): string {
 	// A value of words ("No source has run yet") wraps in its card; a figure stays on one line.
 	$word = (bool) preg_match( '/\s/', $value );
-	return '<div class="insightweb-kpi"><span class="insightweb-kpi__label">' . insightweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="insightweb-kpi__value' . ( $word ? ' insightweb-kpi__value--word' : '' ) . '">' . esc_html( $value ) . '</strong><span class="insightweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by insightweb_delta().
+	$cls  = in_array( $tone, array( 'error', 'warning' ), true ) ? ' insightweb-kpi--' . $tone : ''; // the card carries its state; the value takes the state's text colour
+	return '<div class="insightweb-kpi' . $cls . '"><span class="insightweb-kpi__label">' . insightweb_icon( $icon ) . '<span>' . esc_html( $label ) . '</span></span><strong class="insightweb-kpi__value' . ( $word ? ' insightweb-kpi__value--word' : '' ) . '">' . esc_html( $value ) . '</strong><span class="insightweb-kpi__delta">' . $delta_html . '</span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the delta is built by insightweb_delta().
 }
 
 /* ---------- Header and tabs ---------- */

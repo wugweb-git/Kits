@@ -128,12 +128,13 @@ function insightweb_overview_health_html( array $p ): string {
 	foreach ( $tiles as $t ) {
 		$sub   = (string) ( $t['sub'] ?? '' );
 		$href  = (string) ( $t['href'] ?? '' );
-		$extra = isset( $tones[ (string) ( $t['tone'] ?? '' ) ] ) ? insightweb_pill( $tones[ (string) $t['tone'] ], (string) $t['value'], '', 'sm' ) . ' ' : '';
+		$tone  = $tones[ (string) ( $t['tone'] ?? '' ) ] ?? '';
+		$extra = '';
 		if ( '' !== $sub ) {
 			$extra .= '' !== $href ? '<a href="' . esc_url( $href ) . '">' . esc_html( $sub ) . '</a>' : '<span class="description">' . esc_html( $sub ) . '</span>';
 		}
 		$value = '' !== (string) ( $t['value'] ?? '' ) ? (string) $t['value'] : insightweb_missing( 'not_yet' );
-		$out  .= insightweb_kpi( (string) $t['label'], $icons[ (string) ( $t['key'] ?? '' ) ] ?? 'info', $value, $extra );
+		$out  .= insightweb_kpi( (string) $t['label'], $icons[ (string) ( $t['key'] ?? '' ) ] ?? 'info', $value, $extra, $tone );
 	}
 	return $out . '</div>';
 }
