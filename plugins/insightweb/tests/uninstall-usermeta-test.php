@@ -1,0 +1,101 @@
+<?php
+/**
+ * Uninstall with "Delete this plugin's data" on removes InsightWeb's per-user settings, with the keys as WordPress stores
+ * them. update_user_option() stores a key under the site's table prefix (wp_insightweb_keywords_per_page on the first site,
+ * wp_3_insightweb_keywords_per_page on site 3 of a network), so each site removes its own prefixed keys and no other site's.
+ * Two keys are not per site: insightweb_seo_dash_range (update_user_meta, one value for the user across the network).
+ * It is removed only when every site of the network has the switch on, because another site may still keep its data.
+ *
+ * Usage: php plugins/insightweb/tests/uninstall-usermeta-test.php
+ *
+ * @package insightweb
+ */
+
+// phpcs:disable -- a command-line test with stand-ins for WordPress.
+$root = dirname( __DIR__ );
+define( 'ABSPATH', $root . '/' );
+require_once __DIR__ . '/uninstall-standins.php';
+require_once $root . '/includes/core/site-cleanup.php';
+
+$failed = 0;
+$check  = function ( bool $ok, string $what ) use ( &$failed ): void {
+	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $what . "\n";
+	if ( ! $ok ) {
+		++$failed;
+	}
+};
+$backup = static function () { return true; }; // the backup is written; a stand-in stands for it.
+
+// The keys one site's Screen Options and hidden columns are stored under, with the first site's prefix (wp_).
+$own_keys = array(
+	'insightweb_keywords_per_page',
+	'insightweb_sourcing_keywords_per_page',
+	'insightweb_server_per_page',
+	'insightweb_rising_per_page',
+	'insightweb_links_per_page',
+	'insightweb_clarity_per_page',
+	'insightweb_pages_per_page',
+	'insightweb_checklist_per_page',
+	'manageinsightweb_page_insightweb-keywordscolumnshidden',
+);
+// Keys that belong to WordPress or another plugin, and must stay.
+$others = array( 'wp_capabilities', 'wp_rankweb_seo', 'wp_managedashboardcolumnshidden', 'nickname', 'wp_2_insightweb_unrelated_setting' );
+$range  = 'insightweb_seo_dash_range';
+
+$fill = function ( string $prefix ) use ( $own_keys ) {
+	$GLOBALS['iw_usermeta'] = array();
+	foreach ( $own_keys as $k ) {
+		$GLOBALS['iw_usermeta'][ $prefix . $k ] = 'x';
+	}
+	foreach ( array( 'wp_capabilities', 'wp_rankweb_seo', 'wp_managedashboardcolumnshidden', 'nickname', 'wp_2_insightweb_unrelated_setting' ) as $k ) {
+		$GLOBALS['iw_usermeta'][ $k ] = 'x';
+	}
+	$GLOBALS['iw_usermeta'][ 'insightweb_seo_dash_range' ] = 'x';
+};
+
+// 1. A single site, switch on: its keys go, the user-wide range goes (this is the only site), others stay.
+$fill( 'wp_' );
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1, 'insightweb_db' => array( 'x' => 1 ) );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+$left = array_keys( $GLOBALS['iw_usermeta'] );
+$check( 0 === count( array_intersect( $left, array_map( fn( $k ) => 'wp_' . $k, $own_keys ) ) ), 'single site: all eight per-page keys and the hidden-column key are deleted (wp_ prefix)' );
+$check( ! in_array( $range, $left, true ), 'single site: the user-wide dashboard range is deleted' );
+$check( count( array_intersect( $left, $others ) ) === count( $others ), 'single site: WordPress and other plugins\' user meta is kept' );
+
+// 2. A network, switch on at site 1 and off at site 3. Only site 1 is cleaned, and the range is not removed.
+$fill( 'wp_' );
+foreach ( $own_keys as $k ) {
+	$GLOBALS['iw_usermeta'][ 'wp_3_' . $k ] = 'x'; // site 3's own settings
+}
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+$GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 0 );
+$check( function_exists( 'insightweb_delete_data_everywhere' ) && false === insightweb_delete_data_everywhere( array( 1, 3 ) ), 'network: not every site has the switch on, so the user-wide range is kept (helper says false)' );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, false );
+iw_set_blog( 3 );
+insightweb_uninstall_site( $backup, false ); // switch off on site 3: nothing of its goes
+$left = array_keys( $GLOBALS['iw_usermeta'] );
+$check( 0 === count( array_intersect( $left, array_map( fn( $k ) => 'wp_' . $k, $own_keys ) ) ), 'network, site 1 on: site 1\'s prefixed keys are deleted' );
+$check( count( array_intersect( $left, array_map( fn( $k ) => 'wp_3_' . $k, $own_keys ) ) ) === count( $own_keys ), 'network, site 1 on: site 3 with the switch off keeps its own settings' );
+$check( in_array( $range, $left, true ), 'network, site 1 on only: the user-wide dashboard range is kept' );
+$check( count( array_intersect( $left, $others ) ) === count( $others ), 'network: WordPress and other plugins\' user meta is kept' );
+
+// 3. A network, switch on at every site: every site's keys go, and the range goes with them.
+$fill( 'wp_' );
+foreach ( $own_keys as $k ) {
+	$GLOBALS['iw_usermeta'][ 'wp_3_' . $k ] = 'x';
+}
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+$GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 1 );
+$check( function_exists( 'insightweb_delete_data_everywhere' ) && true === insightweb_delete_data_everywhere( array( 1, 3 ) ), 'network: every site has the switch on (helper says true)' );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+iw_set_blog( 3 );
+insightweb_uninstall_site( $backup, true );
+$left = array_keys( $GLOBALS['iw_usermeta'] );
+$check( 0 === count( array_intersect( $left, array_merge( array_map( fn( $k ) => 'wp_' . $k, $own_keys ), array_map( fn( $k ) => 'wp_3_' . $k, $own_keys ) ) ) ), 'network, all on: every site\'s keys are deleted' );
+$check( ! in_array( $range, $left, true ), 'network, all on: the user-wide dashboard range is deleted' );
+
+echo $failed ? "\n$failed FAILED\n" : "\nall ok\n";
+exit( $failed ? 1 : 0 );

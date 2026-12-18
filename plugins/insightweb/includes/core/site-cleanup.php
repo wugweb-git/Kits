@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Removes InsightWeb's data from the current site (on a network, each site is switched to in turn).
  */
-function insightweb_uninstall_site( ?callable $backup = null ): void { // $backup: test seam; null uses the real writer.
+function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = false ): void { // $backup: test seam; null uses the real writer. $user_wide: also remove the user-wide settings (see below).
 	global $wpdb;
 
 	// Visitor counting (country and shortened IP, off by default since 1.1.4) is personal-data-adjacent, so it goes on every
@@ -122,13 +122,48 @@ function insightweb_uninstall_site( ?callable $backup = null ): void { // $backu
 		}
 	}
 
-	// Per-user screen settings (WordPress user meta): the per-page numbers of the standard tables (insightweb_…_per_page)
-	// and the columns each user hid (manage…insightweb…columnshidden). They are InsightWeb's only.
+	// Per-user screen settings. WordPress stores them with update_user_option(), so each key carries this site's table prefix
+	// (wp_insightweb_keywords_per_page on the first site, wp_3_insightweb_keywords_per_page on site 3): this site removes its
+	// own keys and no other site's. The hidden columns are stored the same way (manage<screen id>columnshidden). A network
+	// site with the switch off never gets here, so its users keep their settings.
+	$insightweb_prefix = $wpdb->get_blog_prefix();
 	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by key pattern.
 		$wpdb->prepare(
 			'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key LIKE %s OR meta_key LIKE %s',
-			$wpdb->esc_like( 'insightweb_' ) . '%',
-			'%' . $wpdb->esc_like( 'insightweb' ) . '%columnshidden'
+			$wpdb->esc_like( $insightweb_prefix . 'insightweb_' ) . '%',
+			$wpdb->esc_like( $insightweb_prefix . 'manage' ) . '%insightweb%columnshidden'
 		)
 	);
+	// The dashboard range (insightweb_seo_dash_range) is saved with update_user_meta(): one value per user for the whole network,
+	// not per site. It goes only with $user_wide, which uninstall.php sets when every site of the network has the switch on
+	// (or for the single site). Otherwise a site that keeps its data, and whose users still use the widget, keeps it.
+	if ( $user_wide ) {
+		delete_metadata( 'user', 0, 'insightweb_seo_dash_range', '', true );
+	}
+}
+
+/**
+ * True when every site in the list has "Delete this plugin's data" on. Each site's option is read in that site's own context,
+ * and the current site is restored after each one. uninstall.php asks this before the network pass, because the pass deletes
+ * each site's options as it goes.
+ *
+ * @param int[] $site_ids The sites of the network.
+ * @return bool
+ */
+function insightweb_delete_data_everywhere( array $site_ids ): bool {
+	if ( ! $site_ids ) {
+		return false;
+	}
+	foreach ( $site_ids as $insightweb_id ) {
+		switch_to_blog( (int) $insightweb_id );
+		try {
+			$insightweb_on = 1 === (int) get_option( 'insightweb_delete_data', 0 );
+		} finally {
+			restore_current_blog();
+		}
+		if ( ! $insightweb_on ) {
+			return false;
+		}
+	}
+	return true;
 }

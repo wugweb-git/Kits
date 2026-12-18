@@ -22,6 +22,12 @@
  * Transients (and their timeouts):
  *   every transient named insightweb_… (insightweb_dash, insightweb_redirects, insightweb_rm_scores, per-user import
  *   results, Bing keyword volumes, …)
+ * User settings (WordPress user meta), by key:
+ *   each site's Screen Options and hidden columns, which WordPress stores with the site's table prefix (wp_insightweb_keywords_per_page
+ *   on the first site, wp_3_insightweb_keywords_per_page on site 3, and wp_manage…insightweb…columnshidden); these go with that site's
+ *   data, so a network site with the switch off keeps its users' settings.
+ *   the dashboard range insightweb_seo_dash_range, one value per user for the whole network: it goes only when every site has the
+ *   switch on (or for a single site). If any site keeps its data, it stays.
  * Scheduled events (taken off on every uninstall, see above):
  *   insightweb_adsense, insightweb_meta_daily, insightweb_openai_daily, insightweb_pinterest_daily, insightweb_daily, insightweb_rollup, insightweb_daily_telemetry_cron, insightweb_alerts, insightweb_trends, insightweb_ga4, insightweb_psi, insightweb_psi_more, insightweb_clarity, insightweb_clarity_retry,
  *   insightweb_bing, insightweb_bing_kw, insightweb_bing_crawl, insightweb_gsc_types, insightweb_inspect, insightweb_inspect_more, insightweb_crawl, insightweb_path_merge,
@@ -32,8 +38,9 @@
  * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept).
  * RankWeb's rankweb_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
- * The service keys (option insightweb_keys) are deleted but never written to the backup file: they are secrets, pasted
- * again (or set in wp-config.php) after a reinstall.
+ * The service keys (option insightweb_keys), the Google service account key (insightweb_google_sa) and the Google Alerts feed
+ * addresses (insightweb_alerts_feeds, each with a feed token) are deleted but never written to the backup file: they are secrets,
+ * pasted again (or set in wp-config.php) after a reinstall.
  *
  * On a network, WordPress runs this file once for the whole network. Each site is then cleaned in its own context (its own
  * tables, options, schedules and uploads), and the network's registry cache is deleted once (multisite, A27).
@@ -62,7 +69,16 @@ require_once __DIR__ . '/includes/core/site-cleanup.php'; // insightweb_uninstal
  */
 function insightweb_uninstall_network(): array {
 	$failed = array();
+	$all    = array();
 	$page   = 0;
+	do { // Every site's id first: the decision below needs all of them before any site's options are deleted.
+		$ids = array_map( 'intval', (array) get_sites( array( 'number' => 100, 'offset' => 100 * $page, 'fields' => 'ids', 'orderby' => 'id', 'order' => 'ASC' ) ) );
+		$all = array_merge( $all, $ids );
+		++$page;
+	} while ( count( $ids ) === 100 );
+	// The user-wide dashboard range goes only when every site has the switch on (see includes/core/site-cleanup.php).
+	$user_wide = insightweb_delete_data_everywhere( $all );
+	$page      = 0;
 	do {
 		$ids = array_map( 'intval', (array) get_sites( array( 'number' => 100, 'offset' => 100 * $page, 'fields' => 'ids', 'orderby' => 'id', 'order' => 'ASC' ) ) );
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -72,7 +88,7 @@ function insightweb_uninstall_network(): array {
 			try {
 				switch_to_blog( $insightweb_site );
 				try {
-					insightweb_uninstall_site();
+					insightweb_uninstall_site( null, $user_wide );
 				} finally {
 					restore_current_blog();
 				}
@@ -95,6 +111,6 @@ if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 	// The registry's cache is a network-wide transient (includes/registry-updates.php), so the per-site delete above does not reach it.
 	delete_site_transient( 'insightweb_reg_registry' );
 } else {
-	insightweb_uninstall_site();
+	insightweb_uninstall_site( null, true ); // One site: its switch decides, and the function does nothing when the switch is off.
 	wp_cache_flush(); // The deleted options may still be in the object cache.
 }
