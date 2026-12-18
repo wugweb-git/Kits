@@ -390,13 +390,17 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		}
 		$order = 'asc' === $this->arg( 'order' ) ? 'ASC' : 'DESC';
 		if ( ! isset( $cols[ $orderby ] ) ) {
-			$orderby = 'impr28';
+			// The default: cohort, then score, where the score store is there (Keyword Rank G9); impressions otherwise, as before.
+			$orderby = $store ? 'cohort' : 'impr28';
 		}
 		$by = $cols[ $orderby ];
 		if ( 'pos28' === $orderby ) {
 			$by = 'pos28 IS NULL, pos28 ' . $order;
 		} elseif ( 'score' === $orderby ) {
-			$by = insightweb_si_kr_score_order_sql( $order ); // Each cohort on its own, KR-C1 first; unscored and "not enough data" last inside it.
+			// An explicit Score sort: every cohort together by score; unscored and "not enough data" last.
+			$by = "s.score IS NULL OR s.kr_status = 'not_enough_data', s.score " . $order;
+		} elseif ( 'cohort' === $orderby ) {
+			$by = insightweb_si_kr_score_order_sql( $order ); // Cohort first (KR-C1 at the top), then score inside each cohort; unscored and "not enough data" last.
 		} else {
 			$by .= ' ' . $order;
 		}
@@ -707,7 +711,17 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	}
 
 	/**
-	 * The cohort: its code and name (KR-C1 to KR-C5), or "Not yet" when the model has not run for the keyword.
+	 * The text for a cohort or coverage cell the model has not given: "Not enough data" for that status, otherwise "Not yet".
+	 *
+	 * @param object $item Keyword record (joined with the score store).
+	 */
+	protected function kr_pending_text( $item ) {
+		return 'not_enough_data' === ( $item->iw_kr_status ?? '' ) ? __( 'Not enough data', 'insightweb' ) : __( 'Not yet', 'insightweb' );
+	}
+
+	/**
+	 * The cohort, by its spec name (Top 3, Page 1, Striking distance, Far, Gap). The code (KR-C1 to KR-C5) is only in a data
+	 * attribute, never in the text a site owner reads.
 	 *
 	 * @param object $item Keyword record (joined with the score store).
 	 */
@@ -717,13 +731,13 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		}
 		$cohort = (string) ( $item->iw_kr_cohort ?? '' );
 		if ( '' === $cohort ) {
-			return esc_html__( 'Not yet', 'insightweb' );
+			return esc_html( $this->kr_pending_text( $item ) );
 		}
-		return esc_html( $cohort . ' · ' . insightweb_si_kr_cohort_name( $cohort ) );
+		return '<span data-cohort="' . esc_attr( $cohort ) . '">' . esc_html( insightweb_si_kr_cohort_name( $cohort ) ) . '</span>';
 	}
 
 	/**
-	 * The coverage: the share of the weight that applies that has data, as text (Not yet when not known).
+	 * The coverage: the share of the weight that applies that has data, as text.
 	 *
 	 * @param object $item Keyword record (joined with the score store).
 	 */
@@ -731,7 +745,10 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( ! empty( $item->aggregate ) ) {
 			return '–';
 		}
-		return esc_html( insightweb_si_kr_coverage_text( isset( $item->iw_kr_coverage ) && null !== $item->iw_kr_coverage ? (float) $item->iw_kr_coverage : null ) );
+		if ( ! isset( $item->iw_kr_coverage ) || null === $item->iw_kr_coverage ) {
+			return esc_html( $this->kr_pending_text( $item ) );
+		}
+		return esc_html( insightweb_si_kr_coverage_text( (float) $item->iw_kr_coverage ) );
 	}
 
 	/**
