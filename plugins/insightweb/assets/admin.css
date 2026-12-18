@@ -840,6 +840,30 @@ body.pw-ui .insightweb-rec-row__fig { font: var(--insightweb-text-meta); color: 
 body.pw-ui .insightweb-rec-row__why { flex-basis: 100%; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
 body.pw-ui .insightweb-rec-row__chip { display: inline-flex; }
 body.pw-ui .insightweb-rec-row__chip:empty { display: none; }
+/* Recommendations, phase 2 (commit 3): the inspector at its own address. Beside the list from 1024 px; below that the
+   list steps aside and the inspector is the sheet, with Back to the list. No script needed. */
+body.pw-ui .insightweb-rec-screen { display: grid; gap: var(--insightweb-gap-loose); min-width: 0; }
+body.pw-ui .insightweb-rec-screen__list { min-width: 0; }
+@media (min-width: 1024px) {
+	body.pw-ui .insightweb-rec-screen.has-insp { grid-template-columns: minmax(0, 1fr) minmax(22rem, 28rem); align-items: start; }
+	body.pw-ui .insightweb-rec-screen.has-insp .insightweb-rec-insp { position: sticky; top: var(--insightweb-gap); max-height: calc(100vh - 2 * var(--insightweb-gap)); overflow: auto; }
+}
+@media (max-width: 1023px) {
+	body.pw-ui .insightweb-rec-screen.has-insp .insightweb-rec-screen__list { display: none; }
+}
+body.pw-ui .insightweb-rec-insp { min-width: 0; padding: var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
+body.pw-ui .insightweb-rec-insp__back { margin: 0 0 var(--insightweb-gap-tight); font: var(--insightweb-text-meta); display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); align-items: center; }
+body.pw-ui .insightweb-rec-insp__back a { display: inline-flex; align-items: center; min-height: var(--insightweb-h-control-sm); padding: 0 var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-pill); background: var(--insightweb-surface); color: var(--insightweb-text); text-decoration: none; }
+body.pw-ui .insightweb-rec-insp__back a:hover { background: var(--insightweb-surface-hover); }
+body.pw-ui .insightweb-rec-insp__back a:focus-visible, body.pw-ui .insightweb-rec-insp h3:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+body.pw-ui .insightweb-rec-insp__n { color: var(--insightweb-text-muted); font-variant-numeric: tabular-nums; }
+body.pw-ui .insightweb-rec-insp__head { display: grid; gap: var(--insightweb-space-1); padding-bottom: var(--insightweb-gap); border-bottom: var(--insightweb-bw) solid var(--insightweb-border-soft); }
+body.pw-ui .insightweb-rec-insp h3 { margin: 0; font-size: var(--insightweb-fs-4); font-weight: var(--insightweb-fw-semibold); overflow-wrap: anywhere; }
+body.pw-ui .insightweb-rec-insp h3:focus { outline: none; }
+body.pw-ui .insightweb-rec-insp__title, body.pw-ui .insightweb-rec-insp__fig { margin: 0; }
+body.pw-ui .insightweb-rec-insp__fig { font-weight: var(--insightweb-fw-medium); }
+body.pw-ui .insightweb-rec-insp__flags { display: flex; flex-wrap: wrap; gap: var(--insightweb-gap-tight); margin: 0; }
+body.pw-ui .insightweb-rec-insp__body { display: grid; gap: var(--insightweb-gap); padding-top: var(--insightweb-gap); }
 /* AI search by page (Pages tab): table width; each engine on its own line, never broken inside its name. */
 body.pw-ui .insightweb-table-wrap table.ai-search-pages { min-width: 56rem; }
 body.pw-ui .insightweb-table-wrap table.ai-search-pages .column-path { min-width: 13rem; }

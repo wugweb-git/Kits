@@ -763,6 +763,76 @@ function insightweb_rec_state_icon( string $state ): string {
 }
 
 /**
+ * Where an item sits in the kind it is in (pure): its place counted from 1, the kind's size and its key. Empty when the
+ * item is in none of the kinds given.
+ *
+ * @param array[] $groups Kinds (key, views), in the order they are drawn.
+ */
+function insightweb_rec_view_position( array $groups, string $id ): array {
+	foreach ( $groups as $g ) {
+		foreach ( array_values( (array) $g['views'] ) as $i => $v ) {
+			if ( (string) $v['id'] === $id ) {
+				return array(
+					'n'   => $i + 1,
+					'of'  => count( (array) $g['views'] ),
+					'key' => (string) $g['key'],
+				);
+			}
+		}
+	}
+	return array();
+}
+
+/**
+ * The period the windowed figures cover, in words (pure): the caller formats the end day.
+ *
+ * @param int    $days   Days in the window.
+ * @param string $to_day The last day, formatted for the owner.
+ */
+function insightweb_rec_view_period_line( int $days, string $to_day ): string {
+	/* translators: 1: days in the window, 2: the last day of the window. */
+	return sprintf( __( '%1$d days to %2$s, compared with the %1$d days before.', 'insightweb' ), $days, $to_day );
+}
+
+/**
+ * The context lines the inspector shows (pure): the first three, or all of them when asked. The total and whether there
+ * is more to see are returned, so the count and the link can be drawn without folding anything.
+ *
+ * @param string[] $lines All context lines.
+ * @param bool     $all   Show every line.
+ * @param int      $n     Lines shown by default.
+ * @return array{shown:string[],total:int,more:bool}
+ */
+function insightweb_rec_view_context_split( array $lines, bool $all, int $n = 3 ): array {
+	$lines = array_values( $lines );
+	$total = count( $lines );
+	return array(
+		'shown' => $all || $total <= $n ? $lines : array_slice( $lines, 0, $n ),
+		'total' => $total,
+		'more'  => $total > $n,
+	);
+}
+
+/**
+ * The view of one item among views and their other items (pure). Null when it is not there.
+ *
+ * @param array[] $views Views (insightweb_rec_view_item() or insightweb_rec_view_groups()).
+ */
+function insightweb_rec_find_view( array $views, string $id ): ?array {
+	foreach ( $views as $v ) {
+		if ( (string) $v['id'] === $id ) {
+			return $v;
+		}
+		foreach ( (array) ( $v['linked'] ?? array() ) as $l ) {
+			if ( (string) $l['id'] === $id ) {
+				return $l;
+			}
+		}
+	}
+	return null;
+}
+
+/**
  * The status line for sources the last run could not judge (pure). Their open items stay as they were.
  *
  * @param string[] $sources Plain names of the sources, one each.
