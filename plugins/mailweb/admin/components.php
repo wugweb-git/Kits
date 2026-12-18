@@ -1,6 +1,6 @@
 <?php
 /**
- * MailWeb's screen components: the page header, icon labels, buttons, pills, states, rows, the table toolbar and brand marks.
+ * MailWeb's screen components: the page header and footer line, icon labels, buttons, pills, states, rows, the table toolbar and brand marks.
  * One definition each; every screen prints these instead of its own markup. The classes (mailweb-*) and tokens live in
  * assets/admin.css (generated from tools/build/vanilla-css/admin.css.tpl).
  *
@@ -209,14 +209,19 @@ function mailweb_screen_name(): string {
 }
 
 /**
- * The meta line under the plugin name: the screen, the mail provider's state with the mailbox count, and the version, in
- * small muted text. Reads saved options only: no mail server is called to draw it.
+ * The meta line beside the page title: the open screen when it is not the tab itself (Message, New message, Mail provider,
+ * Site sending), the mail provider's state with the mailbox count, and a paused sending, in small muted text. The version is
+ * in the footer line (mailweb_foot_html()). Reads saved options only: no mail server is called to draw it.
  *
- * @param string $screen Name of the open screen.
+ * @param string $screen    Name of the open screen.
+ * @param string $tab_label The open tab's label (the page title).
  * @return string HTML.
  */
-function mailweb_head_meta( string $screen ): string {
-	$parts = array( '<span>' . esc_html( $screen ) . '</span>' );
+function mailweb_head_meta( string $screen, string $tab_label = '' ): string {
+	$parts = array();
+	if ( '' !== $screen && $screen !== $tab_label ) {
+		$parts[] = '<span>' . esc_html( $screen ) . '</span>';
+	}
 	if ( function_exists( 'mailweb_provider_state' ) ) {
 		$st    = mailweb_provider_state();
 		$boxes = count( array_filter( (array) get_option( 'mailweb_box_addresses', array() ), 'is_email' ) );
@@ -230,32 +235,48 @@ function mailweb_head_meta( string $screen ): string {
 	if ( function_exists( 'mailweb_paused' ) && mailweb_paused() ) {
 		$parts[] = '<span>' . mailweb_icon( 'pause' ) . ' ' . esc_html__( 'Sending paused', 'mailweb' ) . '</span>';
 	}
-	if ( defined( 'MAILWEB_VERSION' ) ) {
-		$parts[] = '<span>v' . esc_html( MAILWEB_VERSION ) . '</span>';
-	}
 	return implode( '', $parts );
 }
 
 /**
- * Start a MailWeb screen: the shared page header (H1 = MailWeb, meta line, one-row tab bar with icons), then the place where
- * WordPress moves its notices. Everything printed until mailweb_screen_close() is wrapped by it.
+ * The header at the top of every MailWeb screen: the open tab's name as the page title, and the meta line beside it.
+ *
+ * @param string $tab_label The open tab's label, as the page title.
+ * @param string $screen    Name of the open screen, for the meta line.
+ */
+function mailweb_head_html( string $tab_label, string $screen = '' ): string {
+	$meta = mailweb_head_meta( $screen, $tab_label );
+	return '<header class="mailweb-head"><div class="mailweb-head__row"><h1 class="mailweb-head__title">' . esc_html( $tab_label ) . '</h1>' . ( '' !== $meta ? '<p class="mailweb-head__meta">' . $meta . '</p>' : '' ) . '</div></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the meta line is built from escaped parts.
+}
+
+/** The one quiet line at the very bottom of every MailWeb screen: the version (not in the header). */
+function mailweb_foot_html(): string {
+	if ( ! defined( 'MAILWEB_VERSION' ) ) {
+		return '';
+	}
+	return '<p class="mailweb-foot"><span>' . esc_html( 'v' . MAILWEB_VERSION ) . '</span></p>';
+}
+
+/**
+ * Start a MailWeb screen: the header (H1 = the open tab's name, the meta line beside it), then the place where WordPress
+ * moves its notices. The navigation bar prints in the admin header, above all this (mailweb_ui_bar() in admin/tab-nav.php).
+ * Everything printed until mailweb_screen_close() is wrapped by it.
  *
  * @param string $current The open tab: inbox, dashboard, settings, logs, skills or more.
  * @param string $screen  Name of the open screen for the meta line ('' reads it from the address).
  */
 function mailweb_screen_open( string $current, string $screen = '' ): void {
+	$labels = mailweb_ui_tab_labels( mailweb_ui_nav_tree( mailweb_ui_tabs( $current ) ) ); // the same list the navigation bar holds.
+	$screen = '' !== $screen ? $screen : mailweb_screen_name();
 	ob_start();
 	echo '<div class="wrap" id="mailweb-screen">';
-	echo '<header class="mailweb-head"><h1 class="mailweb-head__title">' . esc_html__( 'MailWeb', 'mailweb' ) . '</h1><p class="mailweb-head__meta">' . mailweb_head_meta( '' !== $screen ? $screen : mailweb_screen_name() ) . '</p></header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-	echo '<nav class="nav-tab-wrapper mailweb-tabs" aria-label="' . esc_attr__( 'MailWeb tabs', 'mailweb' ) . '">';
-	foreach ( mailweb_ui_tabs( $current ) as $t ) {
-		echo '<a href="' . esc_url( (string) $t['url'] ) . '" class="nav-tab' . ( ! empty( $t['current'] ) ? ' nav-tab-active' : '' ) . '"' . ( ! empty( $t['current'] ) ? ' aria-current="page"' : '' ) . '>' . mailweb_label( mailweb_tab_icon( (string) $t['slug'] ), (string) $t['label'] ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon markup and an escaped label.
-	}
-	echo '</nav><hr class="wp-header-end">';
+	echo mailweb_head_html( (string) ( $labels[ $current ] ?? $screen ), $screen ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo '<hr class="wp-header-end">'; // WordPress moves its notices to just after this marker, under the page title.
 }
 
-/** End the screen that mailweb_screen_open() started: every table in it gets its scroll region. */
+/** End the screen that mailweb_screen_open() started: the footer line, then every table in it gets its scroll region. */
 function mailweb_screen_close(): void {
+	echo mailweb_foot_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';
 	echo mailweb_wrap_tables( (string) ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part escapes its own output.
 }

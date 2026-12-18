@@ -89,3 +89,115 @@ body.pw-ui .mailweb-skill-add summary { cursor: pointer; font: var(--mailweb-tex
 body.pw-ui .mailweb-skill-add[open] summary { margin-bottom: var(--mailweb-gap-tight); }
 body.pw-ui .mailweb-skill-add .mailweb-skill__facts { margin-bottom: var(--mailweb-gap); }
 body.pw-ui .mailweb-skill__remove { margin-top: var(--mailweb-gap-tight); }
+
+/* ---------- Header and navigation bar (the same bar as InsightWeb's) ---------- */
+/* One dark bar under the WordPress admin bar: the wordmark ("mail" white, "web" grey), then every tab with its icon. The tabs never
+   wrap or scroll sideways. --mailweb-fs-brand is the wordmark size, InsightWeb's (1.07rem). */
+body.pw-ui .mailweb-topnav { --mailweb-fs-brand: 1.07rem; --mailweb-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--mailweb-gap); box-sizing: border-box; min-height: var(--mailweb-h-topnav); margin: 0; padding: 0 var(--mailweb-gap-loose); background: var(--mailweb-gray-900); color: var(--mailweb-gray-0); }
+body.pw-ui .mailweb-topnav__brand { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--mailweb-gap-tight) var(--mailweb-gap-icon); border-radius: var(--mailweb-radius-btn); color: var(--mailweb-gray-0); font: var(--mailweb-fw-bold) var(--mailweb-fs-brand)/1 var(--mailweb-font-sans); text-decoration: none; }
+body.pw-ui .mailweb-topnav__brand:hover { color: var(--mailweb-gray-0); text-decoration: none; }
+body.pw-ui .mailweb-topnav__mail { color: var(--mailweb-gray-0); }
+body.pw-ui .mailweb-topnav__web { color: var(--mailweb-gray-400); }
+body.pw-ui .mailweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .mailweb-topnav__list > li { display: flex; margin: 0; }
+body.pw-ui .mailweb-topnav__link { display: inline-flex; align-items: center; gap: var(--mailweb-gap-icon); min-height: var(--mailweb-h-control-lg); padding: 0 var(--mailweb-gap-tight); white-space: nowrap; color: var(--mailweb-gray-200); font: var(--mailweb-text-button); text-decoration: none; box-shadow: inset 0 calc(-1 * var(--mailweb-space-half)) 0 transparent; }
+body.pw-ui .mailweb-topnav__link:hover { color: var(--mailweb-gray-0); background: var(--mailweb-gray-800); text-decoration: none; }
+body.pw-ui .mailweb-topnav__link.is-current, body.pw-ui .mailweb-topnav__link[aria-current="page"] { color: var(--mailweb-gray-0); font-weight: var(--mailweb-fw-semibold); box-shadow: inset 0 calc(-1 * var(--mailweb-space-half)) 0 var(--mailweb-gray-0); }
+body.pw-ui .mailweb-topnav a:focus-visible, body.pw-ui .mailweb-topnav button:focus-visible { outline: var(--mailweb-space-half) solid var(--mailweb-gray-0); outline-offset: calc(-1 * var(--mailweb-space-half)); box-shadow: none; }
+body.pw-ui .mailweb-topnav__toggle { display: none; align-items: center; gap: var(--mailweb-gap-icon); min-height: var(--mailweb-h-control-lg); margin-left: auto; padding: 0 var(--mailweb-gap); border: 0; border-radius: var(--mailweb-radius-btn); background: transparent; color: var(--mailweb-gray-0); font: var(--mailweb-text-button); cursor: pointer; }
+body.pw-ui .mailweb-topnav__toggle:hover, body.pw-ui .mailweb-topnav__toggle[aria-expanded="true"] { background: var(--mailweb-gray-800); }
+/* Drop-downs: a group (Settings: All settings, Mail provider, Site sending) is a parent with its children. With a script the parent is a button, and its children
+   open below it on click, Enter or Space; without one the parent is a link to its first child and the children stay in the bar. */
+body.pw-ui .mailweb-topnav__group { position: relative; display: flex; align-items: stretch; }
+body.pw-ui .mailweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .mailweb-topnav__sub > li { display: flex; margin: 0; }
+body.pw-ui .mailweb-topnav__parent { display: none; align-items: center; gap: var(--mailweb-gap-icon); border: 0; border-radius: var(--mailweb-radius-btn); background: transparent; cursor: pointer; }
+body.pw-ui .mailweb-topnav__parent:hover { background: var(--mailweb-gray-800); }
+body.pw-ui .mailweb-topnav__parent .mailweb-ico--chevron-down { width: .75rem; height: .75rem; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__parent-link { display: none; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__parent { display: inline-flex; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__sub { display: none; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--mailweb-gap-icon); padding: var(--mailweb-gap-tight) 0; background: var(--mailweb-gray-900); border-radius: var(--mailweb-radius-1); box-shadow: var(--mailweb-shadow-overlay); animation: mailweb-nav-in 150ms ease-out; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub > li { width: 100%; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub .mailweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--mailweb-gap-loose); box-shadow: none; }
+body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub .mailweb-topnav__link.is-current { box-shadow: inset calc(var(--mailweb-space-half) + var(--mailweb-bw)) 0 0 var(--mailweb-gray-0); }
+/* Without a script the bar shows the same top-level items, and each group's children are hidden until the group has focus or the pointer is over
+   it: then they show in a panel under the parent (the parent is a link to the group's first child, so a click still lands somewhere). */
+body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__group:focus-within .mailweb-topnav__sub, body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__group:hover .mailweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin: 0; padding: var(--mailweb-gap-tight) 0; background: var(--mailweb-gray-900); border-radius: var(--mailweb-radius-1); box-shadow: var(--mailweb-shadow-overlay); }
+body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__sub > li { width: 100%; }
+body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__sub .mailweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--mailweb-gap-loose); box-shadow: none; }
+body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__sub .mailweb-topnav__link.is-current { box-shadow: inset calc(var(--mailweb-space-half) + var(--mailweb-bw)) 0 0 var(--mailweb-gray-0); }
+@media (max-width: 600px) {
+  body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__group { position: static; }
+  body.pw-ui .mailweb-topnav:not(.is-js) .mailweb-topnav__sub { left: 0; right: 0; min-width: 0; }
+}
+@keyframes mailweb-nav-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub { animation: none; } }
+/* Set apart on the right: Skills starts after a rule; More from Kits is the lighter, promotional item. */
+body.pw-ui .mailweb-topnav__end { margin-left: var(--mailweb-gap); padding-left: var(--mailweb-gap); box-shadow: inset var(--mailweb-bw) 0 0 var(--mailweb-gray-600); }
+body.pw-ui .mailweb-topnav__promo .mailweb-topnav__link { font-weight: var(--mailweb-fw-regular); color: var(--mailweb-gray-400); }
+body.pw-ui .mailweb-topnav__promo .mailweb-topnav__link:hover { color: var(--mailweb-gray-0); }
+/* Narrow: the bar needs 697 px on one line at 783 px and up (measured with the drop-down closed and the widest tab current: the wordmark 77 px,
+   the six tabs 575 px with their icons, the chevron and the rule before Skills, the 12 px gap, and 34 px of bar padding, 18 left and 16 right),
+   and 685 px at 782 px and below (6 px left padding there). The bar is the plugin area: W - 160 px with the WordPress menu open (WordPress folds
+   the menu itself at 960 px and below), W - 36 px with the menu folded, and W at 782 px and below, where the menu is hidden. So with the menu
+   open (961 px and up: 801 px or more) and folded (783 px and up: 747 px or more) the row always fits; at 782 px and below it fits from 700 px,
+   with 15 px to spare as InsightWeb's. At 699 px and below the bar shows the wordmark and a Menu button, and Settings opens in the Menu as an
+   accordion. With no script the tabs stay on the bar, wrapped onto a second line. One breakpoint serves the menu open and folded, since the
+   menu is hidden below 783 px. */
+@media (max-width: 699px) {
+  body.pw-ui .mailweb-topnav { flex-wrap: wrap; }
+  body.pw-ui .mailweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui .mailweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__list { display: none; }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui .mailweb-topnav.is-js.is-open .mailweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--mailweb-gap-icon); padding: var(--mailweb-gap-tight) 0; background: var(--mailweb-gray-900); border-radius: var(--mailweb-radius-1); box-shadow: var(--mailweb-shadow-overlay); }
+  body.pw-ui .mailweb-topnav.is-js.is-open .mailweb-topnav__list > li { width: 100%; }
+  body.pw-ui .mailweb-topnav.is-js.is-open .mailweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--mailweb-gap-loose); box-shadow: none; }
+  body.pw-ui .mailweb-topnav.is-js.is-open .mailweb-topnav__link.is-current, body.pw-ui .mailweb-topnav.is-js.is-open .mailweb-topnav__link[aria-current="page"] { box-shadow: inset calc(var(--mailweb-space-half) + var(--mailweb-bw)) 0 0 var(--mailweb-gray-0); }
+}
+
+/* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
+   are the control height (44 px) or more. */
+@media (max-width: 699px) {
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: flex-start; padding: 0 var(--mailweb-gap-loose); }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__parent .mailweb-ico--chevron-down { margin-left: auto; }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__group.is-open .mailweb-topnav__sub .mailweb-topnav__link { padding-left: calc(var(--mailweb-gap-loose) * 2); }
+  body.pw-ui .mailweb-topnav.is-js .mailweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 var(--mailweb-bw) 0 var(--mailweb-gray-600); }
+}
+/* Header: the tab name as the page title, and the meta line (the open screen, the provider and its mailboxes, a pause) beside it. */
+body.pw-ui .mailweb-head__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--mailweb-gap-tight) var(--mailweb-gap-loose); }
+body.pw-ui .mailweb-head { margin-bottom: var(--mailweb-gap-loose); }
+
+/* Footer: one quiet line at the very bottom of every screen: the version. */
+body.pw-ui .mailweb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mailweb-gap-icon) var(--mailweb-gap); margin: var(--mailweb-section-space) 0 0; font: var(--mailweb-text-meta); color: var(--mailweb-text-muted); }
+body.pw-ui .mailweb-foot > span + span::before { content: "\00b7"; margin-right: var(--mailweb-gap); color: var(--mailweb-border-strong); }
+/* The bar runs the full width of the plugin area, from the WordPress menu to the window edge (as InsightWeb's): it bleeds out of WordPress's 20 px
+   (10 px at 782 px and below) content padding. Every length here is written with the space and border tokens (20 = 16 + 4, 10 = 8 + 2,
+   18 = 16 + 2, 6 = 4 + 2, 46 = 48 - 2, 3 = 2 + 1), as the rest of this file. */
+@media (min-width: 783px) { body.pw-ui .mailweb-topnav { margin-left: calc(-1 * (var(--mailweb-space-4) + var(--mailweb-space-1))); margin-right: 0; } }
+@media (max-width: 782px) { body.pw-ui .mailweb-topnav { margin-left: calc(-1 * (var(--mailweb-space-2) + var(--mailweb-space-half))); margin-right: 0; } }
+/* The wordmark's text starts where the page title starts. MailWeb keeps WordPress's own .wrap margin, so the title is 22 px in from the bar's
+   left edge at 783 px and up (WordPress's 20 px padding and the 2 px .wrap margin), less the wordmark's own 4 px padding: 18 px. At 782 px and
+   below the title is 10 px in (the .wrap has no left margin there): 6 px. */
+@media (min-width: 783px) { body.pw-ui .mailweb-topnav { padding-left: calc(var(--mailweb-space-4) + var(--mailweb-space-half)); } }
+@media (max-width: 782px) { body.pw-ui .mailweb-topnav { padding-left: calc(var(--mailweb-space-1) + var(--mailweb-space-half)); } }
+/* At 600 px and below WordPress makes the admin bar absolute and pads #wpbody by its 46 px height. The bar now sits before #wpbody,
+   so it takes that offset itself, and #wpbody's padding is dropped on this screen, so the content lands where it did before. */
+@media (max-width: 600px) {
+  body.pw-ui .mailweb-topnav { margin-top: calc(var(--mailweb-space-7) - var(--mailweb-space-half)); }
+  body.pw-ui #wpcontent:has(> .mailweb-topnav) > #wpbody { padding-top: 0; }
+  /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
+  body.pw-ui #wpcontent:has(> .mailweb-topnav) { display: flow-root; }
+  /* Sticky bar: the bar stays at the top while the page scrolls. The admin bar is absolute here, so it has scrolled away before the bar
+     sticks and the bar never covers it. The open Menu scrolls inside the screen. Focus and in-page anchors clear the bar. */
+  body.pw-ui .mailweb-topnav { position: sticky; top: 0; z-index: 50; }
+  body.pw-ui .mailweb-topnav.is-js.is-open .mailweb-topnav__list { flex-wrap: nowrap; max-height: calc(100vh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  html:has(body.pw-ui) { scroll-padding-top: 3.6rem; }
+  body.pw-ui [id] { scroll-margin-top: 3.6rem; }
+}
+/* Tab icons 14 px, the chevron 12 px (as InsightWeb's). */
+body.pw-ui .mailweb-topnav__link .mailweb-ico { width: .875rem; height: .875rem; }
+body.pw-ui .mailweb-topnav__link .mailweb-ico--chevron-down { width: .75rem; height: .75rem; }
