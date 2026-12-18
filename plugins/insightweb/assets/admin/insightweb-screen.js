@@ -172,6 +172,50 @@
 		var row = d.querySelector('.insightweb-subtabs'), on = row && row.querySelector('[aria-current]');
 		if (on && row.scrollWidth > row.clientWidth) { row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 16); }
 	}
-	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); }
+	// Destructive actions: one modal confirm for every data-insightweb-confirm, in place of the browser prompt the shared script (insightweb-ui.js) falls back to.
+	// It listens on window in the capture phase, so it runs before the shared script on document; where <dialog> is missing it does nothing and that prompt stays.
+	// Cancel has focus, Escape cancels, the action button is the danger button named after the action, and focus returns to the control that opened it.
+	function dialogs() {
+		if (typeof HTMLDialogElement !== 'function') { return; }
+		var A = 'data-insightweb-confirm', L = window.insightwebConfirm || { cancel: 'Cancel', confirm: 'Confirm' }, box = null;
+		function build() {
+			box = d.createElement('dialog'); box.className = 'insightweb-dialog'; box.setAttribute('role', 'alertdialog');
+			var p = d.createElement('p'), row = d.createElement('div'), no = d.createElement('button'), yes = d.createElement('button');
+			p.className = 'insightweb-dialog__msg'; p.id = 'insightweb-dialog-msg'; box.setAttribute('aria-labelledby', p.id);
+			row.className = 'insightweb-dialog__actions';
+			no.type = 'button'; no.className = 'button insightweb-btn insightweb-dialog__cancel'; no.textContent = L.cancel;
+			yes.type = 'button'; yes.className = 'button insightweb-btn insightweb-btn--danger insightweb-dialog__ok';
+			no.addEventListener('click', function () { box.close(); });
+			row.appendChild(no); row.appendChild(yes); box.appendChild(p); box.appendChild(row); d.body.appendChild(box);
+		}
+		function ask(msg, label, go) {
+			if (!box) { build(); }
+			box.querySelector('.insightweb-dialog__msg').textContent = msg;
+			var ok = box.querySelector('.insightweb-dialog__ok');
+			ok.textContent = label || L.confirm;
+			ok.onclick = function () { box.close(); go(); };
+			box.showModal();
+			box.querySelector('.insightweb-dialog__cancel').focus();
+		}
+		// Run the original action once without the attribute, so the shared script does not ask again; put it back afterwards.
+		function pass(el, run) {
+			var v = el.getAttribute(A);
+			el.removeAttribute(A);
+			try { run(); } finally { setTimeout(function () { el.setAttribute(A, v); }, 0); }
+		}
+		window.addEventListener('submit', function (e) {
+			var f = e.target, sub = e.submitter || null;
+			if (!f || !f.hasAttribute || !f.hasAttribute(A)) { return; }
+			e.preventDefault(); e.stopImmediatePropagation();
+			ask(f.getAttribute(A), sub ? sub.textContent.trim() : '', function () { pass(f, function () { if (f.requestSubmit) { f.requestSubmit(sub); } else { f.submit(); } }); });
+		}, true);
+		window.addEventListener('click', function (e) {
+			var t = e.target.closest ? e.target.closest('[' + A + ']') : null;
+			if (!t || t.tagName === 'FORM') { return; }
+			e.preventDefault(); e.stopImmediatePropagation();
+			ask(t.getAttribute(A), t.textContent.trim(), function () { pass(t, function () { t.click(); }); });
+		}, true);
+	}
+	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); dialogs(); }
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();
