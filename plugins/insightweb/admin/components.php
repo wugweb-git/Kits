@@ -146,15 +146,14 @@ function insightweb_ibtn( string $icon, string $label, array $a = array() ): str
 
 /**
  * A table row's actions in one menu behind a "more" icon button (in place of WP_List_Table::row_actions(), which shows every
- * action as its own button). Keeps the toggle WordPress adds for small screens. Each action is escaped markup.
+ * action as its own button). No "Show more details" toggle: a table never folds its columns. Each action is escaped markup.
  *
  * @param array<string, string> $actions Action markup by key.
  */
 function insightweb_row_menu( array $actions ): string {
-	$toggle = '<button type="button" class="toggle-row"><span class="screen-reader-text">' . esc_html__( 'Show more details', 'insightweb' ) . '</span></button>';
-	$items  = array_filter( array_map( 'strval', $actions ), 'strlen' );
+	$items = array_filter( array_map( 'strval', $actions ), 'strlen' );
 	if ( ! $items ) {
-		return $toggle;
+		return '';
 	}
 	$list = '';
 	foreach ( $items as $key => $html ) {
@@ -268,15 +267,45 @@ function insightweb_wrap_tables( string $html, string $wrap_class = '' ): string
 		},
 		$html
 	);
+	$seen   = array();
+	$headed = array();
 	return (string) preg_replace_callback(
 		'#<table\b[^>]*>.*?</table>#s',
-		function ( $m ) use ( $wrap_class ) {
-			if ( false !== strpos( $m[0], 'role="presentation"' ) || false !== strpos( $m[0], 'insightweb-sr' ) ) {
-				return $m[0]; // a form layout, not data
+		function ( $m ) use ( $wrap_class, $html, &$seen, &$headed ) {
+			if ( false !== strpos( $m[0][0], 'role="presentation"' ) || false !== strpos( $m[0][0], 'insightweb-sr' ) ) {
+				return $m[0][0]; // a form layout, not data
 			}
-			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr__( 'Table (scrolls sideways)', 'insightweb' ) . '">' . $m[0] . '</div>';
+			// The region is named after its table: the heading just above it (only the first table under a heading), else the open tab's label.
+			// A name used before gets its number.
+			$name = __( 'Table', 'insightweb' );
+			if ( function_exists( 'insightweb_si_tab' ) && function_exists( 'insightweb_si_tab_labels_native' ) ) {
+				$labels = insightweb_si_tab_labels_native() + array( 'overview' => __( 'Overview', 'insightweb' ), 'settings' => __( 'Settings', 'insightweb' ) );
+				$name   = (string) ( $labels[ insightweb_si_tab() ] ?? $name );
+			}
+			if ( preg_match_all( '#<h[2-4]\b[^>]*>(.*?)</h[2-4]>#s', substr( $html, 0, (int) $m[0][1] ), $hm, PREG_OFFSET_CAPTURE ) ) {
+				for ( $i = count( $hm[1] ) - 1; $i >= 0; $i-- ) {
+					$text = trim( (string) preg_replace( '/\s+/', ' ', wp_strip_all_tags( $hm[1][ $i ][0] ) ) );
+					if ( '' !== $text ) {
+						$at = (int) $hm[0][ $i ][1];
+						if ( ! isset( $headed[ $at ] ) ) {
+							$headed[ $at ] = true;
+							$name          = $text;
+						}
+						break;
+					}
+				}
+			}
+			$seen[ $name ] = ( $seen[ $name ] ?? 0 ) + 1;
+			if ( $seen[ $name ] > 1 ) {
+				/* translators: 1: the table's name (a heading or a tab), 2: its number under that name. */
+				$name = sprintf( __( '%1$s, table %2$d', 'insightweb' ), $name, $seen[ $name ] );
+			}
+			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr( $name ) . '">' . $m[0][0] . '</div>';
 		},
-		$html
+		$html,
+		-1,
+		$count,
+		PREG_OFFSET_CAPTURE
 	);
 }
 
@@ -851,11 +880,6 @@ function insightweb_why( string $value, string $sentence ): string {
 		return $value;
 	}
 	return '<span class="insightweb-why" tabindex="0" title="' . esc_attr( $sentence ) . '">' . $value . '<span class="insightweb-why__text">' . esc_html( $sentence ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $value is escaped by the caller.
-}
-
-/** The mobile toggle of a list-table row (WordPress's own pattern: shows the hidden columns of the row below the widths that fit). */
-function insightweb_row_toggle(): string {
-	return '<button type="button" class="toggle-row insightweb-toggle"><span class="screen-reader-text">' . esc_html__( 'Show more details', 'insightweb' ) . '</span></button>';
 }
 
 /** The icon for a heading by what its text is about. */

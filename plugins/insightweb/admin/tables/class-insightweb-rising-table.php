@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/trait-insightweb-no-fold.php';
+
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
@@ -34,6 +36,8 @@ function insightweb_rising_source_filter( string $source ): array {
 }
 
 class InsightWeb_SI_Rising_Table extends WP_List_Table {
+
+	use InsightWeb_SI_No_Fold;
 
 	/** Set up the list: one row per rising term. */
 	public function __construct() {
@@ -84,11 +88,6 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 	/** The column that holds the row actions. */
 	protected function get_primary_column_name() {
 		return 'term';
-	}
-
-	/** The responsive class: below 1280 px the CSS shows the term and the row's toggle, and the rest of the row on toggle. */
-	protected function get_table_classes() {
-		return array_merge( parent::get_table_classes(), array( 'insightweb-responsive' ) );
 	}
 
 	/** The owner's decisions: the only change this list makes, to its own table. */
@@ -287,7 +286,7 @@ class InsightWeb_SI_Rising_Table extends WP_List_Table {
 			$out .= '<br><span class="description">' . $note . '</span>';
 		}
 		// The text takes the room; the "…" menu sits at the end of the term's first line, never on a line of its own.
-		return '<span class="insightweb-term__head"><span class="insightweb-term__text">' . $out . '</span>' . insightweb_row_menu( $acts ) . insightweb_row_toggle() . '</span>';
+		return '<span class="insightweb-term__head"><span class="insightweb-term__text">' . $out . '</span>' . insightweb_row_menu( $acts ) . '</span>';
 	}
 
 	/**

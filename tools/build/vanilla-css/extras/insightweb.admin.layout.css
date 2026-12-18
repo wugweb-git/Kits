@@ -146,6 +146,12 @@ body.pw-ui .insightweb-table-wrap {
 	scrollbar-width: thin;
 }
 body.pw-ui .insightweb-table-wrap .wp-list-table { min-width: 44rem; width: 100%; }
+/* Tables option A: every column stays at every width. A table is as wide as its columns need and the wrapper scrolls it sideways when the
+   page is narrower; the page itself never scrolls sideways. A number or a date never wraps; the row's name keeps a readable width. */
+body.pw-ui .wp-list-table :is(td.column-score, td.column-priority, td.column-impr28, td.column-clicks28, td.column-pos28, td.column-change, td.column-bing, td.column-volume, td.column-ubersuggest, td.column-vidiq, td.column-openseo, td.column-openseo_pos, td.column-impr, td.column-clicks, td.column-pos, td.column-keywords, td.column-organic, td.column-ai, td.column-ref, td.column-rm_score, td.column-links, td.column-dr, td.column-first_seen, td.column-last_seen, td.column-sessions, td.column-pps, td.column-scroll, td.column-active, td.column-dead, td.column-rage, td.column-quickback, td.column-xscroll, td.column-jserror, td.column-bots, td.column-c4, td.column-c5, td.column-php, td.column-day, td.column-month, td.column-growth) { white-space: nowrap; }
+/* An empty table: its message keeps the visible width of its box and wraps there. It does not follow a sideways scroll (the list table clips its own overflow, so a sticky cell cannot work); the headers scroll away from it. */
+body.pw-ui .insightweb-table-wrap { container-type: inline-size; }
+body.pw-ui .wp-list-table tr.no-items td > .insightweb-state { box-sizing: border-box; width: calc(100cqw - 2 * var(--insightweb-space-5)); max-width: 100%; }
 body.pw-ui .wp-list-table thead th,
 body.pw-ui .wp-list-table tfoot th { padding-block: var(--insightweb-space-2); }
 body.pw-ui .wp-list-table tbody td,
@@ -178,6 +184,7 @@ body.pw-ui .insightweb-field .insightweb-hint { display: block; margin-top: var(
 	body.pw-ui .insightweb-tabs { margin-top: var(--insightweb-gap); }
 	body.pw-ui .insightweb-cards--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	body.pw-ui .insightweb-table-wrap .wp-list-table { min-width: 44rem; }
+	body.pw-ui .wp-list-table th.column-primary, body.pw-ui .wp-list-table td.column-primary { min-width: 12rem; }
 }
 @media (max-width: 420px) {
 	body.pw-ui .insightweb-cards--6 { grid-template-columns: minmax(0, 1fr); }
@@ -315,3 +322,5 @@ body.pw-ui .insightweb-row__remove { grid-column: 1 / -1; flex: 1 0 100%; displa
 	body.pw-ui .insightweb-readform .insightweb-field-row > .insightweb-field,
 	body.pw-ui .insightweb-readform .insightweb-field-row > .insightweb-field--grow { flex: 1 1 100%; }
 }
+/* A column the user hid in Screen Options stays hidden at every width. The shared narrow-screen rule shows every cell again; this one is InsightWeb's own and wins by specificity. */
+body.pw-ui.pw-ui .wp-list-table tr:not(.inline-edit-row):not(.no-items) :is(th, td).hidden { display: none; }

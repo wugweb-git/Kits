@@ -12,6 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/trait-insightweb-no-fold.php';
+
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
@@ -20,6 +22,8 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
  * The Keywords tab list table.
  */
 class InsightWeb_SI_Keywords_Table extends WP_List_Table {
+
+	use InsightWeb_SI_No_Fold;
 
 	/**
 	 * IDs of the listing names that moved most, read once per screen.
@@ -130,11 +134,6 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	/** The column that holds the row actions. */
 	protected function get_primary_column_name() {
 		return 'label';
-	}
-
-	/** The responsive class: below 1024 px the label and the row's toggle show, the rest of the row on toggle. */
-	protected function get_table_classes() {
-		return array_merge( parent::get_table_classes(), array( 'insightweb-responsive', 'insightweb-responsive--wide' ) ); // 13 columns: folds at a wider screen
 	}
 
 	/** Priority overrides, tracking and reopened suggestions: the only changes this list makes, to its own table. */
@@ -524,8 +523,8 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		} elseif ( '' !== (string) $item->action ) {
 			$actions['decide'] = insightweb_btn( __( 'Decide, with reason', 'insightweb' ), 'check', array( 'href' => add_query_arg( array( 'decide_kw' => (int) $item->id ), insightweb_si_url( 'keywords' ) ), 'size' => 'sm' ) );
 		}
-		// The text takes the room; the "…" menu and the toggle sit at the end of the first line.
-		return '<span class="insightweb-term__head"><span class="insightweb-term__text">' . $out . '</span>' . insightweb_row_menu( $actions ) . insightweb_row_toggle() . '</span>';
+		// The text takes the room; the "…" menu sits at the end of the first line.
+		return '<span class="insightweb-term__head"><span class="insightweb-term__text">' . $out . '</span>' . insightweb_row_menu( $actions ) . '</span>';
 	}
 
 	/**

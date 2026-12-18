@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/trait-insightweb-no-fold.php';
+
 if ( ! class_exists( 'WP_List_Table' ) ) {
 	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
 }
@@ -18,6 +20,8 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
  * The Clarity tab list table.
  */
 class InsightWeb_SI_Clarity_Table extends WP_List_Table {
+
+	use InsightWeb_SI_No_Fold;
 
 	/**
 	 * All rows, read once.

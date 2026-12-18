@@ -14,8 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/trait-insightweb-no-fold.php';
+
 /** Plain rows in a core list table. */
 class InsightWeb_SI_Simple_Table extends WP_List_Table {
+
+	use InsightWeb_SI_No_Fold;
 
 	/** @var array column => label */
 	private $cols;
