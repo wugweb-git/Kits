@@ -42,6 +42,7 @@ function update_post_meta( $id, $key, $v ) { $GLOBALS['meta'][ $id ][ $key ] = $
 function delete_post_meta( $id, $key ) { unset( $GLOBALS['meta'][ $id ][ $key ] ); return true; }
 function get_the_title( $id ) { return $GLOBALS['posts'][ $id ]->post_title; }
 function strip_shortcodes( $s ) { return $s; }
+function wp_slash( $v ) { return $v; }
 function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -193,6 +194,31 @@ t( abs( rankweb_seo_score_compute( 1 )['checks']['C2']['cwv'] - 83.33333 ) < 0.0
 $GLOBALS['si_on'] = false;
 t( null === rankweb_seo_score_reads( 1 )['lcp_ms'], 'Search Insights not ready: Missing, nothing read' );
 
+// Redirects, removed pages, the sitemap and the viewport cache.
+class RankWeb_Post_Overrides {
+	const KEYS = array( 'redirect' => '_rankweb_redirect' );
+	public static function redirect_to( $t, $cur ) { return $t === $cur ? '' : $t; }
+}
+$GLOBALS['meta'][1]['_rankweb_redirect'] = 'https://example.org/new/';
+t( 'redirects' === rankweb_seo_score_compute( 1 )['status'], 'an item with its own redirect address shows "redirects", not a score' );
+unset( $GLOBALS['meta'][1]['_rankweb_redirect'] );
+function rankweb_redirect_store() { return 'native'; }
+function rankweb_redirect_resolve_uri( $uri ) { return $GLOBALS['hit'] ?? array( 'result' => 'none' ); }
+$GLOBALS['hit'] = array( 'result' => 'redirect', 'code' => 302 );
+t( 'redirects' === rankweb_seo_score_compute( 1 )['status'], 'a native 302 rule shows "redirects"' );
+$GLOBALS['hit'] = array( 'result' => 'gone', 'code' => 410 );
+t( 'removed' === rankweb_seo_score_compute( 1 )['status'], 'a native gone rule shows "removed"' );
+$GLOBALS['hit'] = array( 'result' => 'none' );
+t( 'scored' === rankweb_seo_score_compute( 1 )['status'], 'no rule: scored' );
+t( 100.0 === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap: a published public page without Rank Math is in it' );
+$GLOBALS['filters']['rankweb_seo_score_in_sitemap'][] = fn() => false;
+t( 0.0 === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'a source that says the page is left out of the sitemap gives 0' );
+$GLOBALS['filters']['rankweb_seo_score_in_sitemap'] = array();
+$GLOBALS['transients']['rankweb_seo_score_viewport'] = 'no';
+t( 50.0 === rankweb_seo_score_compute( 1 )['checks']['C2']['https_mobile'], 'viewport cached as absent: 50' );
+unset( $GLOBALS['transients']['rankweb_seo_score_viewport'] );
+t( 'missing' === rankweb_seo_score_compute( 1 )['checks']['C2']['https_mobile'], 'viewport not fetched yet: Missing, nothing fetched inside the save' );
+
 // Images and the viewport tag.
 $GLOBALS['filters']['rankweb_seo_score_viewport'][] = fn() => true;
 $r4 = rankweb_seo_score_compute( 1 );
@@ -216,6 +242,10 @@ t( false !== strpos( $cell, 'Not indexable' ) && false === strpos( $cell, '/ 100
 ob_start();
 rankweb_seo_score_cell( 3 );
 t( '' === ob_get_clean(), 'an item never scored shows nothing (no number made up)' );
+
+// With Rank Math building the sitemap, RankWeb cannot read its exclusions: Missing, never a guess.
+define( 'RANK_MATH_VERSION', '1.0' );
+t( 'missing' === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap with Rank Math active and no source: Missing' );
 
 // The Cohort B setting.
 define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );
