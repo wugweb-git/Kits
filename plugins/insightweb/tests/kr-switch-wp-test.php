@@ -103,6 +103,22 @@ foreach ( $cells as $c ) {
 	// answer when the caller names that source.
 	if ( 'failed' === ( $kw['position_source'] ?? 'ok' ) && null !== $p28 && 'missing' === $e['states']['O'] ) {
 		$not_seedable[] = $c['id'];
+		// The real path, as the review asked: Search Console rows from earlier days (seeded above), an earlier good Search Console run, and
+		// THIS run's sync recorded as failed in the run log. Read through the real compute. Opportunity is then Missing, as the cell says;
+		// but F10 makes impressions and clicks unreadable on the same failed run, so Demand and Engagement go Missing too, which the
+		// cell (site_gsc connected, D and E pass) does not say. The cell's own inputs contradict each other under any real seeding.
+		$GLOBALS['kr_t_avail'] = null;
+		defined( 'GOOGLESITEKIT_PLUGIN_MAIN_FILE' ) || define( 'GOOGLESITEKIT_PLUGIN_MAIN_FILE', __FILE__ );
+		insightweb_si_run_start( 'gsc' );
+		insightweb_si_run_ok( 'gsc', array() );
+		insightweb_si_run_start( 'gsc' );
+		insightweb_si_run_fail( 'gsc', 'test: the Search Console sync failed this run' );
+		$real_avail = insightweb_si_kr_availability_now();
+		insightweb_si_compute();
+		$real = $wpdb->get_row( $wpdb->prepare( 'SELECT kr_state_d, kr_state_o, kr_state_e, kr_status FROM %i WHERE kw_id = %d', $S, $id ), ARRAY_A );
+		insightweb_si_runs_update( function ( array $r ): array { unset( $r['gsc'] ); return $r; } );
+		$ok( 'failed' === $real_avail['gsc'] && 'missing' === $real['kr_state_o'], 'oracle cell ' . $c['id'] . ' with a real failed Search Console run: Opportunity is Missing, as the cell says' );
+		$ok( 'missing' === $real['kr_state_d'] && 'missing' === $real['kr_state_e'], 'oracle cell ' . $c['id'] . ' with a real failed Search Console run: Demand and Engagement are Missing too (F10); the cell says D ' . $e['states']['D'] . ', E ' . $e['states']['E'] . ': the cell contradicts itself' );
 		echo 'NOT SEEDABLE ' . $c['file'] . ' ' . $c['id'] . ': pos28 ' . $p28 . ' from Search Console (connected), live check failed, live_pos null; the stored row would score O from the Search Console position (' . ( $row['kr_state_o'] ?? 'no row' ) . ")\n";
 		continue;
 	}
