@@ -1,0 +1,1027 @@
+<?php
+/**
+ * Recommendation sources: the feeds the recommendation engine reads, one per source, and the state of each source
+ * (Notion "Recommendation Engine", Method: "Sources each rule uses", the six installed and connected states, and
+ * "Telemetry available to recommendations").
+ *
+ * Each feed is a thin reader (the plugin's own tables and options, read only) and a pure shaper that takes plain arrays
+ * and returns rows, so the tests in tests/rec-sources-test.php can feed the shapers directly. Every row has target (a
+ * site path, a keyword or a term; null for a site-wide finding) and impr (28-day impressions, int or null when unknown),
+ * plus the fields named on its feed. Nothing is fetched, written or sent here. Where the plugin does not collect a thing
+ * the page names, the feed says not_available and the report lists it.
+ *
+ * @package insightweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+require_once __DIR__ . '/page-key.php'; // insightweb_si_query_keep(), the one digits rule (also used by the stored page key).
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery -- read-only feeds from the plugin's own tables; table names via insightweb_si_table().
+
+// The 28-day window every feed uses: the 28 days ending yesterday (as insightweb_si_page_metrics()). recommendation-log.php
+// defines the same constant and loads first; define it here only when nothing has, so this file also works alone.
+if ( ! defined( 'INSIGHTWEB_REC_WINDOW_DAYS' ) ) {
+	define( 'INSIGHTWEB_REC_WINDOW_DAYS', 28 );
+}
+const INSIGHTWEB_REC_CLARITY_DAYS = 3;  // A page flagged on this many days in the window is a page-quality item.
+require_once __DIR__ . '/volume.php'; // insightweb_si_volume_28d(): the one volume rule for gaps and scores (Keyword Rank F5).
+const INSIGHTWEB_REC_CRAWL_STALE  = 8;  // The inside crawler check is weekly; a run older than this is late.
+
+/**
+ * The 28-day window: from 27 days before yesterday to yesterday, as dates (Y-m-d).
+ *
+ * @param string $today Today (Y-m-d) in the site's day.
+ * @return array{from: string, to: string}
+ */
+const INSIGHTWEB_REC_WINDOW_LAG = 3; // Days Search Console has not finalised at the window's end (B1-G6); the same lag as the check.
+
+function insightweb_rec_window( string $today ): array {
+	$to   = ( new DateTimeImmutable( $today ) )->modify( '-' . INSIGHTWEB_REC_WINDOW_LAG . ' days' );
+	$from = $to->modify( '-' . ( INSIGHTWEB_REC_WINDOW_DAYS - 1 ) . ' days' );
+	return array(
+		'from' => $from->format( 'Y-m-d' ),
+		'to'   => $to->format( 'Y-m-d' ),
+	);
+}
+
+/** Today in the site's day (Y-m-d). */
+function insightweb_rec_today(): string {
+	$tz = function_exists( 'wp_timezone' ) ? wp_timezone() : new DateTimeZone( 'UTC' );
+	return ( new DateTimeImmutable( 'today', $tz ) )->format( 'Y-m-d' );
+}
+
+/**
+ * The query a page keeps: only the plain-permalink keys, ?p= and ?page_id=, with a numeric value. Tracking, search and
+ * any other parameter is dropped (pure).
+ *
+ * @param string $query A query string, without the question mark.
+ */
+function insightweb_rec_keep_query( string $query ): string {
+	return insightweb_si_query_keep( $query ); // the one rule for the page key (keyword-sync.php).
+}
+
+/**
+ * The path of a page address, with the query only where the address is a plain-permalink page (?p=, ?page_id=); the
+ * fragment and any tracking parameter are cut, and '/' is returned when there is no path.
+ *
+ * @param string $url Full address or path.
+ */
+function insightweb_rec_path( string $url ): string {
+	$path = (string) parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- a plain path read, no network.
+	$keep = insightweb_rec_keep_query( (string) parse_url( $url, PHP_URL_QUERY ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- as above.
+	$path = '' === $path ? '/' : $path;
+	return '' === $keep ? $path : $path . '?' . $keep;
+}
+
+/* ---------- Source states ---------- */
+
+/**
+ * The state of one source and whether it is fresh, from facts the reader gathered (pure).
+ *
+ * States: not_installed, off, not_connected, failed (the last run failed, or stored no rows for a week), no_data (never
+ * stored rows), or ok. Fresh follows Site Health's "sources fresh" test: false when the source failed or is late.
+ * A source in one of the first three states is not run, so it is fresh and its inputs are not applicable.
+ *
+ * @param array $f Keys: installed, off, connected, problem (string), dry_days (int), has_rows (bool), late (bool).
+ * @return array{state: string, fresh: bool}
+ */
+function insightweb_rec_source_state( array $f ): array {
+	$f += array(
+		'installed' => true,
+		'off'       => false,
+		'connected' => true,
+		'problem'   => '',
+		'dry_days'  => 0,
+		'has_rows'  => true,
+		'late'      => false,
+	);
+	if ( ! $f['installed'] ) {
+		return array(
+			'state' => 'not_installed',
+			'fresh' => true,
+		);
+	}
+	if ( $f['off'] ) {
+		return array(
+			'state' => 'off',
+			'fresh' => true,
+		);
+	}
+	if ( ! $f['connected'] ) {
+		return array(
+			'state' => 'not_connected',
+			'fresh' => true,
+		);
+	}
+	if ( '' !== (string) $f['problem'] || (int) $f['dry_days'] > 0 ) {
+		return array(
+			'state' => 'failed',
+			'fresh' => false,
+		);
+	}
+	return array(
+		'state' => $f['has_rows'] ? 'ok' : 'no_data',
+		'fresh' => ! $f['late'],
+	);
+}
+
+/**
+ * Run-log facts for one source key (the same Site Health reads): a problem, the dry days and whether it is late.
+ *
+ * @param string $key Run-log key (gsc, inspect, psi, clarity, bing, bing_crawl, bing_kw, rising_*, crawl-in ...).
+ * @return array{problem: string, dry_days: int, late: bool}
+ */
+function insightweb_rec_run_facts( string $key ): array {
+	$out = array(
+		'problem'  => '',
+		'dry_days' => 0,
+		'late'     => false,
+	);
+	if ( function_exists( 'insightweb_si_run_problem' ) ) {
+		$out['problem'] = insightweb_si_run_problem( $key );
+	}
+	if ( function_exists( 'insightweb_si_rows_dry_days' ) ) {
+		$out['dry_days'] = insightweb_si_rows_dry_days( $key );
+	}
+	if ( function_exists( 'insightweb_si_stale' ) ) {
+		$out['late'] = insightweb_si_stale( $key );
+	}
+	return $out;
+}
+
+/** Whether the table holds at least one row of a source and metric. */
+function insightweb_rec_has_obs( string $src, string $metric = '' ): bool {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return false;
+	}
+	$o = insightweb_si_table( 'obs' );
+	if ( '' === $metric ) {
+		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE src = %s LIMIT 1', $o, $src ) );
+	}
+	return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i WHERE src = %s AND metric = %s LIMIT 1', $o, $src, $metric ) );
+}
+
+/** Whether Site Kit (which carries Search Console and PageSpeed) is installed. */
+function insightweb_rec_sitekit_installed(): bool {
+	return ( defined( 'GOOGLESITEKIT_PLUGIN_MAIN_FILE' ) || class_exists( '\Google\Site_Kit\Plugin' ) );
+}
+
+/**
+ * The state of every source the feeds use.
+ *
+ * @return array<string, array{state: string, fresh: bool}> Source key => state and freshness.
+ */
+function insightweb_rec_source_states(): array {
+	$key_set = function ( string $name ): bool {
+		return function_exists( 'insightweb_si_key' ) && '' !== insightweb_si_key( $name );
+	};
+	$off_conn = function ( string $id ): bool {
+		return function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( $id );
+	};
+	$out = array();
+
+	// Search Console through Site Kit: the daily page and query figures.
+	$gsc_conn = function_exists( 'insightweb_conn_has_data' ) ? insightweb_conn_has_data( 'gsc' ) : true;
+	$out['gsc'] = insightweb_rec_source_state(
+		array_merge(
+			insightweb_rec_run_facts( 'gsc' ),
+			array(
+				'installed' => insightweb_rec_sitekit_installed(),
+				'off'       => $off_conn( 'gsc' ),
+				'connected' => $gsc_conn,
+				'has_rows'  => insightweb_rec_has_obs( 'gsc', 'p' ),
+			)
+		)
+	);
+
+	// URL Inspection runs on Search Console's connection.
+	$out['inspect'] = insightweb_rec_source_state(
+		array_merge(
+			insightweb_rec_run_facts( 'inspect' ),
+			array(
+				'installed' => insightweb_rec_sitekit_installed(),
+				'off'       => $out['gsc']['state'] === 'off',
+				'connected' => $gsc_conn,
+				'has_rows'  => insightweb_rec_has_obs( 'inspect', 'index' ),
+			)
+		)
+	);
+
+	// Crawler access: the inside check (this server, weekly) and the outside check (the workers job).
+	// Crawler checks need no key. Health leaves their lateness to the crawler-access test: the inside run is weekly, the
+	// outside run (the workers job) is judged stale after 15 days (insightweb_si_crawl_last()).
+	foreach ( array(
+		'crawl_inside'  => array( 'insightweb_crawl_inside', INSIGHTWEB_REC_CRAWL_STALE ),
+		'crawl_outside' => array( 'insightweb_crawl_outside', 15 ),
+	) as $name => $cfg ) {
+		$at  = (int) ( ( (array) get_option( $cfg[0], array() ) )['at'] ?? 0 );
+		$out[ $name ] = insightweb_rec_source_state(
+			array(
+				'installed' => true,
+				'connected' => true,
+				'has_rows'  => $at > 0,
+				'late'      => $at > 0 && ( time() - $at ) > $cfg[1] * DAY_IN_SECONDS,
+			)
+		);
+	}
+
+	// Bing Webmaster: crawl stats and keyword volumes, on one key.
+	$bing_key = $key_set( 'INSIGHTWEB_BING_WEBMASTER_KEY' );
+	$bing_on  = function_exists( 'insightweb_si_bing_on' ) && insightweb_si_bing_on();
+	foreach ( array(
+		'bing_crawl' => array( 'bing_crawl', 'crawl-pages' ),
+		'bing_kw'    => array( 'bing_kw', 'kw-volume' ),
+	) as $name => $cfg ) {
+		$out[ $name ] = insightweb_rec_source_state(
+			array_merge(
+				insightweb_rec_run_facts( $cfg[0] ),
+				array(
+					'installed' => true,
+					'connected' => $bing_key,
+					'off'       => $bing_key && ! $bing_on,
+					'has_rows'  => insightweb_rec_has_obs( 'bing', $cfg[1] ),
+				)
+			)
+		);
+	}
+
+	// Clarity: flags per page, only with the token set.
+	$clarity_key = $key_set( 'INSIGHTWEB_CLARITY_TOKEN' );
+	$out['clarity'] = insightweb_rec_source_state(
+		array_merge(
+			insightweb_rec_run_facts( 'clarity' ),
+			array(
+				'installed' => true,
+				'connected' => $clarity_key,
+				'off'       => $clarity_key && function_exists( 'insightweb_si_clarity_on' ) && ! insightweb_si_clarity_on(),
+				'has_rows'  => insightweb_rec_has_obs( 'clarity', 'flag' ),
+			)
+		)
+	);
+
+	// PageSpeed: Site Kit's module, else the PageSpeed key.
+	$out['psi'] = insightweb_rec_source_state(
+		array_merge(
+			insightweb_rec_run_facts( 'psi' ),
+			array(
+				'installed' => true,
+				'connected' => insightweb_rec_sitekit_installed() || $key_set( 'INSIGHTWEB_PSI_KEY' ),
+				'has_rows'  => insightweb_rec_has_obs( 'psi', 'flag' ),
+			)
+		)
+	);
+
+	// Rising terms: every rising source together (a blocked source is a known limit, not a failure, as in Site Health).
+	$problem = '';
+	$dry     = 0;
+	$late    = false;
+	$any_run = false;
+	if ( function_exists( 'insightweb_si_runs' ) ) {
+		foreach ( array_keys( insightweb_si_runs() ) as $rk ) {
+			if ( 0 !== strpos( (string) $rk, 'rising_' ) ) {
+				continue;
+			}
+			$any_run = true;
+			$facts   = insightweb_rec_run_facts( (string) $rk );
+			if ( function_exists( 'insightweb_si_rising_blocked' ) && insightweb_si_rising_blocked( (string) $rk ) ) {
+				continue;
+			}
+			$problem = '' === $problem ? $facts['problem'] : $problem;
+			$dry     = max( $dry, $facts['dry_days'] );
+			$late    = $late || $facts['late'];
+		}
+	}
+	$out['rising'] = insightweb_rec_source_state(
+		array(
+			'installed' => true,
+			'problem'   => $problem,
+			'dry_days'  => $dry,
+			'late'      => $late,
+			'has_rows'  => $any_run,
+		)
+	);
+
+	// Duplicates: the old-address redirects (Rank Math redirections and old post slugs). Canonical is not stored anywhere.
+	$out['redirects'] = insightweb_rec_source_state(
+		array(
+			'installed' => true,
+			'has_rows'  => insightweb_rec_redirect_map() !== array(),
+		)
+	);
+
+	return $out;
+}
+
+/* ---------- Feed 1: content gaps (REC-C3) ---------- */
+
+/**
+ * Keyword Rank gap records as feed rows (pure). A gap's volume is the one volume rule (volume.php, the owner's ruling F5):
+ * only Keyword Planner and Glimpse monthly figures count, the newest dated month wins (Keyword Planner wins a same-date
+ * tie), an undated figure is left out, and the figure is 28 days: monthly searches × 28 ÷ the days in that month. There is
+ * no age cut-off and no Bing volume. With no qualifying figure the volume is null (Investigate), and a Trends index is
+ * never used as a volume. When a volume is shaped, volume_source says which source gave it (kp or glimpse).
+ *
+ * @param array $gaps Gap records: id, label, status, action, impr28, pos28, page, note.
+ * @param array $obs  kw_id => the keyword's stored rows: array( 'src' => 'kp'|'glimpse', 'd' => 'Y-m-d', 'value' => float|null ).
+ * @return array<int, array{target: string, impr: int, volume_28d: float|null, position: float|null, action: string, status: string, kw_id: int}>
+ */
+function insightweb_rec_shape_gaps( array $gaps, array $obs = array() ): array {
+	$rows = array();
+	foreach ( $gaps as $g ) {
+		$id  = (int) ( $g['id'] ?? 0 );
+		$vol = insightweb_si_volume_28d( (array) ( $obs[ $id ] ?? array() ) );
+		$row = array(
+			'target'     => (string) ( $g['label'] ?? '' ),
+			'impr'       => (int) ( $g['impr28'] ?? 0 ),
+			'volume_28d' => null === $vol ? null : round( $vol['volume_28d'], 1 ),
+			'position'   => isset( $g['pos28'] ) && null !== $g['pos28'] ? round( (float) $g['pos28'], 1 ) : null,
+			'action'     => (string) ( $g['action'] ?? '' ),
+			'status'     => (string) ( $g['status'] ?? '' ),
+			'kw_id'      => $id,
+			'roles'      => (int) ( $g['roles'] ?? 0 ), // F8: the role bits; the gap rule leaves out a branded term.
+		);
+		if ( null !== $vol ) {
+			$row['volume_source'] = $vol['source'];
+		}
+		$rows[] = $row;
+	}
+	return $rows;
+}
+
+/**
+ * Reader: the Keyword Rank gap records (the rows insightweb_si_searches_gaps() is built from, with the same filters) and
+ * their stored Keyword Planner and Glimpse monthly figures, read for the one volume rule (volume.php).
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_gaps(): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$k    = insightweb_si_table( 'keywords' );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label, note, status, action, impr28, pos28, page, roles FROM %i WHERE status = 'gap' OR ( note LIKE %s AND COALESCE(status, '') NOT IN ('has-page', 'conflict') AND NOT ( COALESCE(page, '') <> '' AND pos28 IS NOT NULL AND pos28 <= 20 ) ) ORDER BY impr28 DESC, label", $k, $wpdb->esc_like( 'Gap' ) . '%' ), ARRAY_A );
+	$gaps = array();
+	foreach ( $rows as $r ) {
+		if ( function_exists( 'insightweb_si_gap_variant_covered' ) && insightweb_si_gap_variant_covered( (string) $r['label'] ) ) {
+			continue; // Covered by a page of ours (the same rule as the Overview box).
+		}
+		$gaps[] = $r;
+	}
+	$ids = array_map( 'intval', array_column( $gaps, 'id' ) );
+	// Keyword Planner and Glimpse monthly figures already stored (F5): read from the same table, nothing is fetched.
+	$obs = array();
+	if ( $ids ) {
+		$o   = insightweb_si_table( 'obs' );
+		$in  = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$sql = $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume' AND value IS NOT NULL AND kw_id IN ({$in})", array_merge( array( $o ), $ids ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
+		foreach ( (array) $wpdb->get_results( $sql, ARRAY_A ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sql is the result of $wpdb->prepare() on the line above; its IN list is only %d placeholders.
+			$obs[ (int) $v['kw_id'] ][] = array( 'src' => (string) $v['src'], 'd' => (string) $v['d'], 'value' => (float) $v['value'] );
+		}
+	}
+	return insightweb_rec_shape_gaps( $gaps, $obs );
+}
+
+/* ---------- Feed 2: pages not indexed (REC-C4 evidence and "fix first") ---------- */
+
+/**
+ * Why a page is not indexed, as a class (pure): error (a fault to fix: 404, 5xx, soft 404, blocked, redirect error),
+ * google_choice (Google found or crawled it and chose not to index it yet), unknown (Google does not know the address),
+ * intended (left out on purpose: noindex, a redirect, another canonical), or other (any reason not listed; never
+ * dropped). Matched without regard to case, with curly or straight quotes and dashes. A site can add reasons through
+ * the filter insightweb_rec_index_classes (lower-case words found in the reason => class), checked first.
+ *
+ * @param string $reason Google's coverage state, as URL Inspection gives it.
+ * @return string error, google_choice, unknown, intended or other.
+ */
+function insightweb_rec_index_class( string $reason ): string {
+	$r = strtolower( str_replace( array( "\u{2018}", "\u{2019}", "\u{201C}", "\u{201D}", "\u{2013}", "\u{2014}" ), array( "'", "'", '"', '"', '-', '-' ), $reason ) );
+	$r = trim( (string) preg_replace( '/\s+/', ' ', $r ) );
+	if ( '' === $r ) {
+		return 'other';
+	}
+	$classes = array( 'error', 'google_choice', 'unknown', 'intended', 'other' );
+	$extra   = function_exists( 'apply_filters' ) ? (array) apply_filters( 'insightweb_rec_index_classes', array() ) : array();
+	foreach ( $extra as $words => $class ) {
+		if ( '' !== (string) $words && false !== strpos( $r, strtolower( (string) $words ) ) && in_array( $class, $classes, true ) ) {
+			return (string) $class;
+		}
+	}
+	// Errors first: "redirect error" must not read as "page with redirect".
+	$rules = array(
+		'error'         => array( 'not found (404)', 'server error', 'soft 404', 'blocked by robots.txt', 'access forbidden', '(403)', '(401)', 'redirect error' ),
+		'google_choice' => array( 'discovered - currently not indexed', 'crawled - currently not indexed' ),
+		'unknown'       => array( 'unknown to google' ),
+		'intended'      => array( "'noindex'", 'noindex', 'page with redirect', 'alternate page with proper canonical' ),
+	);
+	foreach ( $rules as $class => $words ) {
+		foreach ( $words as $w ) {
+			if ( false !== strpos( $r, $w ) ) {
+				return $class;
+			}
+		}
+	}
+	return 'other'; // including "Duplicate, Google chose different canonical than user": Google disagrees with the site
+}
+
+/**
+ * The class of a page Google does not index, when the page's own settings say it is meant to stay out of search (pure).
+ * Only "URL is unknown to Google" can become intended: the page's no-index setting (Rank Math or Yoast) is on, or its
+ * last path segment is one of the slugs, matched as a whole segment. Any other reason keeps the class it gets from
+ * insightweb_rec_index_class().
+ *
+ * @param string $reason Google's reason, as Search Console gives it.
+ * @param string $target The page's path or address.
+ * @param array  $meta   robots_noindex (Rank Math) and yoast_noindex (Yoast) flags, true when the page has them.
+ * @param array  $slugs  Last path segments that mark a page as intended (the caller applies insightweb_rec_intended_slugs).
+ */
+function insightweb_rec_intended_class( string $reason, string $target, array $meta, array $slugs ): string {
+	$class = insightweb_rec_index_class( $reason );
+	if ( 'unknown' !== $class ) {
+		return $class;
+	}
+	if ( ! empty( $meta['robots_noindex'] ) || ! empty( $meta['yoast_noindex'] ) ) {
+		return 'intended';
+	}
+	$path  = '/' . trim( insightweb_rec_url_path( $target ), '/' );
+	$last  = strtolower( ltrim( (string) substr( $path, (int) strrpos( $path, '/' ) ), '/' ) );
+	$lower = array_map( 'strtolower', array_map( 'strval', $slugs ) );
+	return in_array( $last, $lower, true ) ? 'intended' : 'unknown';
+}
+
+/**
+ * The last path segments that mark a page as meant to stay out of search (pure apart from the filter): thank-you pages,
+ * error and offline pages, and the order-received page. The filter insightweb_rec_intended_slugs can add more.
+ *
+ * @return string[] Lower-case segments.
+ */
+function insightweb_rec_intended_slugs(): array {
+	$slugs = array( 'thank-you', 'thanks', 'thankyou', '404', 'not-found', 'offline', 'contact-error', 'order-received' );
+	if ( function_exists( 'apply_filters' ) ) {
+		$slugs = (array) apply_filters( 'insightweb_rec_intended_slugs', $slugs );
+	}
+	return array_values( array_unique( array_map( 'strtolower', array_map( 'strval', $slugs ) ) ) );
+}
+
+/**
+ * The no-index settings a page carries (WordPress): Rank Math's robots list, read only when Rank Math is active, and
+ * Yoast's no-index flag. A page with no post at its address carries neither, so it is not read as intended.
+ *
+ * @param string $target    The page's path.
+ * @param bool   $rank_math Whether Rank Math is active (INSIGHTWEB_RANKMATH_ACTIVE).
+ * @return array{robots_noindex: bool, yoast_noindex: bool}
+ */
+function insightweb_rec_page_meta( string $target, bool $rank_math ): array {
+	$none = array( 'robots_noindex' => false, 'yoast_noindex' => false );
+	if ( ! function_exists( 'url_to_postid' ) || ! function_exists( 'get_post_meta' ) || ! function_exists( 'home_url' ) ) {
+		return $none;
+	}
+	$id = (int) url_to_postid( home_url( $target ) );
+	if ( $id <= 0 ) {
+		return $none;
+	}
+	$robots_noindex = false;
+	if ( $rank_math ) {
+		$robots = get_post_meta( $id, 'rank_math_robots', true );
+		$list   = is_array( $robots ) ? $robots : explode( ',', (string) $robots );
+		$list   = array_map( 'strtolower', array_map( 'trim', array_map( 'strval', $list ) ) );
+		$robots_noindex = in_array( 'noindex', $list, true );
+	}
+	return array(
+		'robots_noindex' => $robots_noindex,
+		'yoast_noindex'  => '1' === (string) get_post_meta( $id, '_yoast_wpseo_meta-robots-noindex', true ),
+	);
+}
+
+/**
+ * The class of a not-indexed page for the live items (bug 12): insightweb_rec_index_class(), except that an unknown page
+ * can become intended through its own no-index settings or its slug. The page's settings are read only for an unknown
+ * page, so no other reason costs a lookup.
+ *
+ * @param string $reason Google's reason, as URL Inspection gives it.
+ * @param string $target The page's path.
+ * @return string error, google_choice, unknown, intended or other.
+ */
+function insightweb_rec_not_indexed_class( string $reason, string $target ): string {
+	$class = insightweb_rec_index_class( $reason );
+	if ( 'unknown' !== $class ) {
+		return $class;
+	}
+	$rank_math = defined( 'INSIGHTWEB_RANKMATH_ACTIVE' ) && INSIGHTWEB_RANKMATH_ACTIVE;
+	return insightweb_rec_intended_class( $reason, $target, insightweb_rec_page_meta( $target, $rank_math ), insightweb_rec_intended_slugs() );
+}
+
+/**
+ * The site section of an address (pure): its first path segment, lower case; the home page is "home".
+ *
+ * @param string $path A path or a full address.
+ */
+function insightweb_rec_section( string $path ): string {
+	$p   = (string) ( insightweb_rec_url_path( $path ) );
+	$seg = strtolower( (string) strtok( trim( $p, '/' ), '/' ) );
+	return '' === $seg ? 'home' : $seg;
+}
+
+/** The path of an address or path, without host or query (pure; parse_url, as wp_parse_url needs WordPress). */
+function insightweb_rec_url_path( string $url ): string {
+	$p = parse_url( $url, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- pure helper, no WordPress loaded in tests.
+	return is_string( $p ) ? $p : '';
+}
+
+/**
+ * URL Inspection results that are not indexed, as feed rows (pure).
+ *
+ * @param array $rows Each: page, value (1 indexed, 0 not), txt (Google's coverage state), fetched (datetime).
+ * @param array $impr Path => 28-day impressions.
+ * @param bool  $known Whether impressions are known for the site (Search Console has rows).
+ */
+function insightweb_rec_shape_not_indexed( array $rows, array $impr, bool $known ): array {
+	$out = array();
+	foreach ( $rows as $r ) {
+		if ( (float) ( $r['value'] ?? 1 ) >= 1 ) {
+			continue;
+		}
+		$page  = (string) ( $r['page'] ?? '' );
+		$out[] = array(
+			'target'  => $page,
+			'reason'  => '' === (string) ( $r['txt'] ?? '' ) ? null : (string) $r['txt'],
+			'checked' => substr( (string) ( $r['fetched'] ?? '' ), 0, 10 ) ?: null,
+			'impr'    => $known ? (int) ( $impr[ $page ]['impr'] ?? 0 ) : null,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Reader: pages URL Inspection reports as not indexed, with impressions over the window.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_not_indexed( bool $gsc_known ): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$o    = insightweb_si_table( 'obs' );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value, txt, fetched FROM %i WHERE src = 'inspect' AND metric = 'index' AND period = 'state' AND value < 1", $o ), ARRAY_A );
+	$paths = array_values( array_unique( array_column( $rows, 'page' ) ) );
+	$impr  = $gsc_known && $paths ? insightweb_si_page_metrics_for( $paths, INSIGHTWEB_REC_WINDOW_DAYS ) : array();
+	return insightweb_rec_shape_not_indexed( $rows, $impr, $gsc_known );
+}
+
+/* ---------- Feed 3: crawler access (fix first, first tier) ---------- */
+
+/**
+ * Crawler-access problems as feed rows, one per crawler and page (pure). A check is a problem when it is not 200 or is a
+ * challenge page. Expected refusals (a named crawler refused from outside) are not problems; the reader marks them.
+ * site_wide is true for every row of a crawler whose home page fails in the same run.
+ *
+ * @param array $checks Each: agent, kind, url, code (int, 0 = no answer), result (ok, challenge or refused), expected
+ *                      (bool), runner (server or outside).
+ * @param array $impr   Path => 28-day impressions.
+ * @param bool  $known  Whether impressions are known.
+ */
+function insightweb_rec_shape_crawler_access( array $checks, array $impr, bool $known ): array {
+	$home_fails = array();
+	foreach ( $checks as $c ) {
+		if ( 'home' === ( $c['kind'] ?? '' ) && 'ok' !== ( $c['result'] ?? '' ) && empty( $c['expected'] ) ) {
+			$home_fails[ ( $c['runner'] ?? '' ) . '|' . ( $c['agent'] ?? '' ) ] = true;
+		}
+	}
+	$out = array();
+	foreach ( $checks as $c ) {
+		if ( 'ok' === ( $c['result'] ?? '' ) || ! empty( $c['expected'] ) ) {
+			continue;
+		}
+		$path  = insightweb_rec_path( (string) ( $c['url'] ?? '' ) );
+		$out[] = array(
+			'target'     => $path,
+			'crawler'    => (string) ( $c['agent'] ?? '' ),
+			'kind'       => (string) ( $c['kind'] ?? '' ),
+			'problem'    => 'challenge' === ( $c['result'] ?? '' ) ? 'challenge' : ( (int) ( $c['code'] ?? 0 ) > 0 ? 'http' : 'no_answer' ),
+			'code'       => (int) ( $c['code'] ?? 0 ),
+			'runner'     => (string) ( $c['runner'] ?? '' ),
+			'site_wide'  => isset( $home_fails[ ( $c['runner'] ?? '' ) . '|' . ( $c['agent'] ?? '' ) ] ),
+			'impr'       => $known ? (int) ( $impr[ $path ]['impr'] ?? 0 ) : null,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Reader: the stored crawler-access runs (inside from this server, outside from the workers job when it is not stale).
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_crawler_access( bool $gsc_known ): array {
+	$checks = array();
+	foreach ( array(
+		'server'  => function_exists( 'insightweb_si_crawl_last' ) ? insightweb_si_crawl_last( 'insightweb_crawl_inside' ) : array(),
+		'outside' => function_exists( 'insightweb_si_crawl_last' ) ? insightweb_si_crawl_last( 'insightweb_crawl_outside' ) : array(),
+	) as $runner => $run ) {
+		foreach ( (array) ( $run['checks'] ?? array() ) as $c ) {
+			$c['runner']   = $runner;
+			$c['expected'] = function_exists( 'insightweb_si_crawl_expected' ) ? insightweb_si_crawl_expected( $run + array( 'runner' => $runner ), $c ) : false;
+			$checks[]      = $c;
+		}
+	}
+	$paths = array();
+	foreach ( $checks as $c ) {
+		$paths[] = insightweb_rec_path( (string) ( $c['url'] ?? '' ) );
+	}
+	$paths = array_values( array_unique( $paths ) );
+	$impr  = $gsc_known && $paths && function_exists( 'insightweb_si_page_metrics_for' ) ? insightweb_si_page_metrics_for( $paths, INSIGHTWEB_REC_WINDOW_DAYS ) : array();
+	return insightweb_rec_shape_crawler_access( $checks, $impr, $gsc_known );
+}
+
+/* ---------- Feed 4: Bing crawl stats (fix first, first tier; REC-C4 evidence) ---------- */
+
+/**
+ * Bing crawl findings as site-wide rows (pure): one row per finding (4xx, 5xx, blocked by robots.txt) with at least one
+ * day in the window. Bing's crawl stats are per site, not per address, so target is null and site_wide is true.
+ *
+ * @param array  $rows Each: metric (code-4xx, code-5xx or robots-blocked), d (Y-m-d), value (count that day).
+ * @param string $from Window start.
+ * @param string $to   Window end.
+ */
+function insightweb_rec_shape_bing_crawl( array $rows, string $from, string $to ): array {
+	$by = array();
+	foreach ( $rows as $r ) {
+		$d = (string) $r['d'];
+		if ( $d < $from || $d > $to || (float) $r['value'] <= 0 ) {
+			continue;
+		}
+		$m = (string) $r['metric'];
+		if ( ! isset( $by[ $m ] ) ) {
+			$by[ $m ] = array(
+				'days'     => 0,
+				'latest_d' => '',
+				'latest'   => 0.0,
+			);
+		}
+		++$by[ $m ]['days'];
+		if ( $d >= $by[ $m ]['latest_d'] ) {
+			$by[ $m ]['latest_d'] = $d;
+			$by[ $m ]['latest']   = (float) $r['value'];
+		}
+	}
+	$out = array();
+	ksort( $by );
+	foreach ( $by as $m => $b ) {
+		$out[] = array(
+			'target'        => null,
+			'site_wide'     => true,
+			'finding'       => $m,
+			'days_with'     => $b['days'],
+			'latest_day'    => $b['latest_d'],
+			'latest'        => $b['latest'],
+			'impr'          => null,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Reader: Bing crawl stats daily rows for the window, as findings.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_bing_crawl(): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$w    = insightweb_rec_window( insightweb_rec_today() );
+	$o    = insightweb_si_table( 'obs' );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT metric, d, value FROM %i WHERE src = 'bing' AND period = 'day' AND page = '' AND kw_id = 0 AND metric IN ('code-4xx', 'code-5xx', 'robots-blocked') AND d BETWEEN %s AND %s", $o, $w['from'], $w['to'] ), ARRAY_A );
+	return insightweb_rec_shape_bing_crawl( $rows, $w['from'], $w['to'] );
+}
+
+/* ---------- Feed 5: Clarity page-quality flags (REC-C4) ---------- */
+
+/**
+ * Pages flagged on enough days of the window (pure). A day's flag is stored by the Clarity job only when the page had 20
+ * sessions or more and rage, dead or quick-back at its limit.
+ *
+ * @param array $rows Each: page, d (Y-m-d) of a flagged day.
+ * @param array $impr Path => 28-day impressions.
+ * @param bool  $known Whether impressions are known.
+ * @param int   $min   Days in the window needed.
+ */
+function insightweb_rec_shape_clarity_flags( array $rows, array $impr, bool $known, int $min = INSIGHTWEB_REC_CLARITY_DAYS ): array {
+	$days = array();
+	foreach ( $rows as $r ) {
+		$page = (string) $r['page'];
+		if ( '' === $page ) {
+			continue;
+		}
+		$days[ $page ][ (string) $r['d'] ] = true;
+	}
+	$out = array();
+	foreach ( $days as $page => $set ) {
+		if ( count( $set ) < $min ) {
+			continue;
+		}
+		$out[] = array(
+			'target'       => $page,
+			'flagged_days' => count( $set ),
+			'impr'         => $known ? (int) ( $impr[ $page ]['impr'] ?? 0 ) : null,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Reader: Clarity flags over the window, with impressions. Needs the Clarity token; without it there are no rows.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_clarity_flags( bool $gsc_known ): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$w    = insightweb_rec_window( insightweb_rec_today() );
+	$o    = insightweb_si_table( 'obs' );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, d FROM %i WHERE src = 'clarity' AND metric = 'flag' AND period = 'day' AND kw_id = 0 AND page <> '' AND value > 0 AND d BETWEEN %s AND %s", $o, $w['from'], $w['to'] ), ARRAY_A );
+	$paths = array_values( array_unique( array_column( $rows, 'page' ) ) );
+	$impr  = $gsc_known && $paths ? insightweb_si_page_metrics_for( $paths, INSIGHTWEB_REC_WINDOW_DAYS ) : array();
+	return insightweb_rec_shape_clarity_flags( $rows, $impr, $gsc_known );
+}
+
+/* ---------- Feed 6: PageSpeed mobile flags (REC-C4) ---------- */
+
+/**
+ * Pages with a flagged mobile run in the window (pure). The stored flag is set when the mobile score is under the
+ * PageSpeed flag setting (50 by default).
+ *
+ * @param array $flags  Each: page, d, value (1 flagged, 0 not).
+ * @param array $scores Each: page, value (mobile performance score 0 to 100, on a run in the window).
+ * @param array $impr   Path => 28-day impressions.
+ * @param bool  $known  Whether impressions are known.
+ */
+function insightweb_rec_shape_pagespeed_flags( array $flags, array $scores, array $impr, bool $known ): array {
+	$runs = array();
+	foreach ( $flags as $f ) {
+		if ( (float) $f['value'] >= 1 ) {
+			$runs[ (string) $f['page'] ][ (string) $f['d'] ] = true;
+		}
+	}
+	$low = array();
+	foreach ( $scores as $s ) {
+		$page = (string) $s['page'];
+		$v    = $s['value'];
+		if ( null !== $v && ( ! isset( $low[ $page ] ) || (float) $v < $low[ $page ] ) ) {
+			$low[ $page ] = (float) $v;
+		}
+	}
+	$out = array();
+	foreach ( $runs as $page => $set ) {
+		$out[] = array(
+			'target'       => (string) $page,
+			'flagged_runs' => count( $set ),
+			'mobile_score' => $low[ $page ] ?? null,
+			'impr'         => $known ? (int) ( $impr[ $page ]['impr'] ?? 0 ) : null,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Reader: PageSpeed flags and the lowest mobile score per page in the window.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_pagespeed_flags( bool $gsc_known ): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$w     = insightweb_rec_window( insightweb_rec_today() );
+	$o     = insightweb_si_table( 'obs' );
+	$flags = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, d, value FROM %i WHERE src = 'psi' AND metric = 'flag' AND period = 'day' AND d BETWEEN %s AND %s", $o, $w['from'], $w['to'] ), ARRAY_A );
+	$scores = (array) $wpdb->get_results( $wpdb->prepare( "SELECT page, value FROM %i WHERE src = 'psi' AND metric = 'score-mobile' AND period = 'day' AND d BETWEEN %s AND %s", $o, $w['from'], $w['to'] ), ARRAY_A );
+	$paths  = array_values( array_unique( array_column( $flags, 'page' ) ) );
+	$impr   = $gsc_known && $paths ? insightweb_si_page_metrics_for( $paths, INSIGHTWEB_REC_WINDOW_DAYS ) : array();
+	return insightweb_rec_shape_pagespeed_flags( $flags, $scores, $impr, $gsc_known );
+}
+
+/* ---------- Feed 7: rising terms (REC-C3 when no page; REC-C1 momentum when a page matches) ---------- */
+
+/**
+ * Rising terms as feed rows (pure). A rising term has no impressions or position of its own: impr is always null. The
+ * keyword it is linked to, when there is one, is passed under linked_* keys so the engine never reads them as the term's.
+ *
+ * @param array $rows Each: term, norm, sources (comma list), growth, first_seen, last_seen, kw_id, page, action, status.
+ * @param array $kw   kw_id => ['label' => , 'impr28' => , 'pos28' => ].
+ */
+function insightweb_rec_shape_rising( array $rows, array $kw ): array {
+	$out = array();
+	foreach ( $rows as $r ) {
+		$id    = (int) ( $r['kw_id'] ?? 0 );
+		$state = (string) ( $r['status'] ?? '' );
+		$link  = $id > 0 && isset( $kw[ $id ] ) ? $kw[ $id ] : null;
+		$page  = (string) ( $r['page'] ?? '' );
+		// A term inherits the decision of its keyword: a decided keyword makes the term dismissed, until the keyword reopens.
+		$decided = null !== $link && ! empty( $link['dismissed'] );
+		$out[]   = array(
+			'target'         => (string) ( $r['term'] ?? '' ),
+			'impr'           => null,
+			'growth'         => null === ( $r['growth'] ?? null ) ? null : (float) $r['growth'],
+			'state'          => $decided ? 'dismissed' : ( in_array( $state, array( 'noted', 'dismissed' ), true ) ? $state : 'new' ),
+			'matching_page'  => '' === $page ? null : $page,
+			'first_seen'     => $r['first_seen'] ?? null,
+			'last_seen'      => $r['last_seen'] ?? null,
+			'sources'        => array_values( array_filter( explode( ',', (string) ( $r['sources'] ?? '' ) ) ) ),
+			'action'         => (string) ( $r['action'] ?? '' ),
+			'linked_keyword' => null === $link ? null : (string) $link['label'],
+			'linked_impr'    => null === $link ? null : (int) $link['impr28'],
+			'linked_pos'     => null === $link || null === $link['pos28'] ? null : round( (float) $link['pos28'], 1 ),
+		);
+	}
+	return $out;
+}
+
+/**
+ * Reader: every rising term stored, with the keyword it is linked to.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function insightweb_rec_feed_rising(): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$t    = insightweb_si_table( 'rising' );
+	$k    = insightweb_si_table( 'keywords' );
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT term, norm, sources, growth, first_seen, last_seen, kw_id, page, action, status FROM %i ORDER BY last_seen DESC, id', $t ), ARRAY_A );
+	$ids  = array_values( array_unique( array_map( 'intval', array_column( $rows, 'kw_id' ) ) ) );
+	$kw   = array();
+	$ids  = array_filter( $ids );
+	if ( $ids ) {
+		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, label, impr28, pos28, dismissed FROM %i WHERE id IN ({$in})", array_merge( array( $k ), $ids ) ), ARRAY_A ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in is only %d placeholders.
+			$kw[ (int) $r['id'] ] = $r;
+		}
+	}
+	return insightweb_rec_shape_rising( $rows, $kw );
+}
+
+/* ---------- Feed 8: duplicate safeguard evidence (REC-C3) ---------- */
+
+/**
+ * The redirect map (old address => where it leads now) as stored: Rank Math's exact redirections and WordPress's old
+ * slugs, in a 12-hour cache. Read only; empty when neither exists.
+ *
+ * @return array<string, string>
+ */
+function insightweb_rec_redirect_map(): array {
+	return function_exists( 'insightweb_si_redirect_map' ) ? (array) insightweb_si_redirect_map() : array();
+}
+
+/**
+ * Duplicate safeguard evidence as feed rows (pure). Canonical links are not stored anywhere in the plugin, so every row
+ * says canonical not_available; the engine groups two addresses only when both redirect to the same page (Notion,
+ * REC-C3 safeguard) and lists the rest under Investigate.
+ *
+ * @param array $map  Old address => address it redirects to.
+ * @param array $impr Path => 28-day impressions.
+ * @param bool  $known Whether impressions are known.
+ */
+function insightweb_rec_shape_duplicates( array $map, array $impr, bool $known ): array {
+	$rows = array();
+	foreach ( $map as $from => $to ) {
+		$rows[] = array(
+			'target'        => (string) $from,
+			'redirects_to'  => (string) $to,
+			'canonical'     => 'not_available',
+			'impr'          => $known ? (int) ( $impr[ $from ]['impr'] ?? 0 ) : null,
+		);
+	}
+	return array(
+		'canonical'           => 'not_available',
+		'canonical_available' => false,
+		'redirect_available'  => $rows !== array(),
+		'rows'                => $rows,
+	);
+}
+
+/**
+ * Reader: the redirect evidence with impressions for the old addresses.
+ *
+ * @return array<string, mixed>
+ */
+function insightweb_rec_feed_duplicate_evidence( bool $gsc_known ): array {
+	$map  = insightweb_rec_redirect_map();
+	$keys = array_keys( $map );
+	$impr = $gsc_known && $keys && function_exists( 'insightweb_si_page_metrics_for' ) ? insightweb_si_page_metrics_for( array_map( 'strval', $keys ), INSIGHTWEB_REC_WINDOW_DAYS ) : array();
+	return insightweb_rec_shape_duplicates( $map, $impr, $gsc_known );
+}
+
+/* ---------- Everything together ---------- */
+
+/**
+ * Every feed, the source states and what is not available, in one array for the engine. Reads only; no network.
+ *
+ * @return array<string, mixed>
+ */
+function insightweb_rec_feeds(): array {
+	$states = insightweb_rec_source_states();
+	$gsc    = 'ok' === $states['gsc']['state'];
+	return array(
+		'window'             => insightweb_rec_window( insightweb_rec_today() ),
+		'gaps'               => insightweb_rec_feed_gaps(),
+		'not_indexed'        => insightweb_rec_feed_not_indexed( $gsc ),
+		'crawler_access'     => insightweb_rec_feed_crawler_access( $gsc ),
+		'bing_crawl'         => insightweb_rec_feed_bing_crawl(),
+		'clarity_flags'      => insightweb_rec_feed_clarity_flags( $gsc ),
+		'pagespeed_flags'    => insightweb_rec_feed_pagespeed_flags( $gsc ),
+		'rising'             => insightweb_rec_feed_rising(),
+		'duplicate_evidence' => insightweb_rec_feed_duplicate_evidence( $gsc ),
+		'query_pages'        => insightweb_rec_feed_query_pages( $gsc ),
+		'source_states'      => $states,
+		'not_available'      => array(
+			'canonical'           => 'not_stored',       // rel="canonical" of each address: not kept anywhere.
+			'rising_impr'         => 'not_collected',    // a rising term's own impressions and position.
+			'bing_crawl_per_page' => 'not_stored',       // Bing crawl errors per address: counted in the run log only.
+			'url_inspection_all'  => 'partial_queue',    // URL Inspection checks a daily queue, not every page.
+			'bing_volume_other'   => 'top_keywords_only', // Bing volumes exist for priority and quick-win keywords only.
+		),
+	);
+}
+
+/**
+ * Search Console query × page clicks over the last 28 days for the real-conflicts rule (B8): the most clicked queries
+ * (at most INSIGHTWEB_REC_CONFLICT_CAP, each with at least INSIGHTWEB_REC_CONFLICT_MIN_CLICKS), each address's clicks in
+ * the window and per day, and each address's title. Read from the stored daily rows only (obs: gsc, qp, day), bounded by
+ * the cap and by the window. Kept for six hours, since Search Console rows arrive once a day. Empty until those rows exist.
+ *
+ * @param bool $gsc_known Search Console has been read.
+ * @return array<int,array{query: string, pages: array<string,int>, daily: array<string,array<string,int>>, titles: array<string,string>}>
+ */
+function insightweb_rec_feed_query_pages( bool $gsc_known ): array {
+	global $wpdb;
+	if ( ! $gsc_known || ! function_exists( 'insightweb_si_table' ) ) {
+		return array();
+	}
+	$since = gmdate( 'Y-m-d', time() - 28 * DAY_IN_SECONDS );
+	$key   = 'insightweb_rec_qp_' . md5( $since );
+	$kept  = get_transient( $key );
+	if ( is_array( $kept ) ) {
+		return $kept;
+	}
+	$obs  = insightweb_si_table( 'obs' );
+	$kw   = insightweb_si_table( 'keywords' );
+	$top  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT o.kw_id AS id, k.label AS label FROM %i o JOIN %i k ON k.id = o.kw_id WHERE o.src = 'gsc' AND o.metric = 'qp' AND o.period = 'day' AND o.d >= %s GROUP BY o.kw_id, k.label HAVING SUM(o.clicks) >= %d ORDER BY SUM(o.clicks) DESC LIMIT %d", $obs, $kw, $since, INSIGHTWEB_REC_CONFLICT_MIN_CLICKS, INSIGHTWEB_REC_CONFLICT_CAP ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the cap and the floor are constants.
+	$feed = array();
+	if ( $top ) {
+		$queries = array();
+		foreach ( $top as $t ) {
+			$queries[ (int) $t->id ] = array(
+				'query'  => (string) $t->label,
+				'pages'  => array(),
+				'daily'  => array(),
+				'titles' => array(),
+			);
+		}
+		$ids  = array_keys( $queries );
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$args = array_merge( array( $obs, $since ), $ids );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, page, d, clicks FROM %i WHERE src = 'gsc' AND metric = 'qp' AND period = 'day' AND d >= %s AND clicks > 0 AND kw_id IN ($in)", ...$args ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $in is %d placeholders only.
+		foreach ( $rows as $r ) {
+			$id   = (int) $r->kw_id;
+			$page = (string) $r->page;
+			if ( '' === $page || ! isset( $queries[ $id ] ) ) {
+				continue;
+			}
+			$day                                 = (string) $r->d;
+			$c                                   = (int) $r->clicks;
+			$queries[ $id ]['pages'][ $page ]    = ( $queries[ $id ]['pages'][ $page ] ?? 0 ) + $c;
+			$queries[ $id ]['daily'][ $day ][ $page ] = ( $queries[ $id ]['daily'][ $day ][ $page ] ?? 0 ) + $c;
+		}
+		$titles = array();
+		foreach ( $queries as $q ) {
+			foreach ( array_keys( $q['pages'] ) as $page ) {
+				if ( ! array_key_exists( $page, $titles ) ) {
+					$titles[ $page ] = insightweb_rec_page_title( (string) $page );
+				}
+			}
+		}
+		foreach ( $queries as $q ) {
+			$q['titles'] = array_intersect_key( $titles, $q['pages'] );
+			$feed[]      = $q;
+		}
+	}
+	set_transient( $key, $feed, 6 * HOUR_IN_SECONDS );
+	return $feed;
+}
+
+/** A page's title by its site path; '' when the address is not one of the site's posts or pages. */
+function insightweb_rec_page_title( string $path ): string {
+	$id = function_exists( 'url_to_postid' ) ? (int) url_to_postid( home_url( $path ) ) : 0;
+	return $id ? (string) get_the_title( $id ) : '';
+}

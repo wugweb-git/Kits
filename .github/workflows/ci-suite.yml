@@ -1,0 +1,487 @@
+name: Kits Suite CI/CD
+
+on:
+  push:
+    branches: [main, kits-suite]
+  pull_request:
+    branches: [main, kits-suite]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      root_ds: ${{ steps.filter.outputs.root_ds }}
+      theme: ${{ steps.filter.outputs.theme }}
+      shared_php: ${{ steps.filter.outputs.shared_php }}
+      kits_core: ${{ steps.filter.outputs.kits_core }}
+      directoryweb: ${{ steps.filter.outputs.directoryweb }}
+      insightweb: ${{ steps.filter.outputs.insightweb }}
+      rankweb: ${{ steps.filter.outputs.rankweb }}
+      mailweb: ${{ steps.filter.outputs.mailweb }}
+      planweb: ${{ steps.filter.outputs.planweb }}
+      sourceweb: ${{ steps.filter.outputs.sourceweb }}
+      packaging: ${{ steps.filter.outputs.packaging }}
+      playground: ${{ steps.filter.outputs.playground }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            root_ds:
+              - 'package.json'
+              - 'package-lock.json'
+              - 'src/**'
+              - 'design-system/**'
+              - 'scripts/**'
+              - 'vite.config.ts'
+            theme:
+              - 'themes/kits-by-wugweb/**'
+            shared_php:
+              - 'packages/shared-php/**'
+            kits_core:
+              - 'plugins/kits-core/**'
+              - 'packages/shared-php/**'
+            directoryweb:
+              - 'plugins/directoryweb/**'
+              - 'packages/shared-php/**'
+            insightweb:
+              - 'plugins/insightweb/**'
+            rankweb:
+              - 'plugins/rankweb/**'
+            mailweb:
+              - 'plugins/mailweb/**'
+            planweb:
+              - 'plugins/planweb/**'
+            sourceweb:
+              - 'plugins/sourceweb/**'
+              - 'plugins/directoryweb/**'
+              - 'plugins/insightweb/**'
+            playground:
+              - 'tools/playground/**'
+            packaging:
+              - 'tools/build/**'
+              - 'tools/package/**'
+              - 'themes/**'
+              - 'plugins/**'
+
+  ci-design-system:
+    name: Root & Design System Gates
+    needs: changes
+    if: ${{ needs.changes.outputs.root_ds == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run check:ci
+      - run: npm run test:visual
+
+  ci-shared-php:
+    name: Shared PHP SDK (${{ matrix.php }})
+    needs: changes
+    if: ${{ needs.changes.outputs.shared_php == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.0', '8.1', '8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+      - name: Validate composer.json and composer.lock are in sync
+        working-directory: packages/shared-php
+        run: composer validate --no-check-publish
+      - name: Install SDK dependencies (locked)
+        working-directory: packages/shared-php
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Run TokenEngine & SDK Tests
+        run: |
+          cd packages/shared-php
+          php tests/TokenEngineTest.php
+
+  ci-theme:
+    name: Kits Block Theme Validation
+    needs: changes
+    if: ${{ needs.changes.outputs.theme == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+      - name: Validate theme.json and Token Compiler
+        run: |
+          python3 -c "import json; json.load(open('themes/kits-by-wugweb/theme.json'))"
+          python3 themes/kits-by-wugweb/tools/build-tokens.py --help
+      - name: Theme validation suite (patterns, contrast, tokens, packaging rules)
+        run: php themes/kits-by-wugweb/tests/ThemeValidationTest.php
+
+  ci-blueprints:
+    name: Playground Blueprints (schema + generator)
+    needs: changes
+    if: ${{ needs.changes.outputs.packaging == 'true' || needs.changes.outputs.playground == 'true' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/playground/package-lock.json
+      - name: Blueprints are in sync with their generator
+        run: python3 tools/playground/build-blueprints.py --check
+      - name: Install blueprint tooling (locked)
+        working-directory: tools/playground
+        run: npm ci
+      - name: Validate every blueprint against the official Playground schema
+        working-directory: tools/playground
+        run: node validate-schema.mjs
+
+  ci-plugins:
+    name: Companion Plugins Test Suite
+    needs: changes
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.0', '8.1', '8.2', '8.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+
+      - name: Matrix & Remediation Verification Suite
+        run: |
+          php tests/standalone-matrix-test.php
+          php tests/remediation-verification-test.php
+          php tests/no-tenant-data-test.php
+          php tests/cross-plugin-rule-test.php
+
+      - name: Test Kits Core
+        if: ${{ needs.changes.outputs.kits_core == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          for f in plugins/kits-core/tests/*-tests.php; do
+            echo "Running $f"
+            php "$f"
+          done
+          php plugins/kits-core/tests/no-tenant-shipped-data-test.php
+
+      - name: Test DirectoryWeb
+        if: ${{ needs.changes.outputs.directoryweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          php plugins/directoryweb/tests/directoryweb-tests.php
+          php plugins/directoryweb/tests/listing-meta-tests.php
+          php plugins/directoryweb/tests/org-people-tests.php
+          php plugins/directoryweb/tests/directoryweb-standalone-test.php
+          php plugins/directoryweb/tests/claim-native-tests.php
+          php plugins/directoryweb/tests/claim-native-mail-tests.php
+          php plugins/directoryweb/tests/claim-crm-tests.php
+          php plugins/directoryweb/tests/schema-tests.php
+          php plugins/directoryweb/tests/claim-fallback-tests.php
+          php plugins/directoryweb/tests/claim-review-standalone-tests.php
+          php plugins/directoryweb/tests/meta-authorization-tests.php
+          php plugins/directoryweb/tests/claim-evidence-tests.php
+          php plugins/directoryweb/tests/no-animal-writes-test.php
+          php plugins/directoryweb/tests/no-short-prefix-test.php
+          php plugins/directoryweb/tests/collection-filter-tests.php
+          php plugins/directoryweb/tests/directoryweb-scf-fallback-test.php
+          php plugins/directoryweb/tests/labels-tests.php
+          php plugins/directoryweb/tests/generic-defaults-tests.php
+          php plugins/directoryweb/tests/no-india-registration-test.php
+          php plugins/directoryweb/tests/no-tenant-shipped-data-test.php
+
+      - name: Test InsightWeb
+        if: ${{ needs.changes.outputs.insightweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          php plugins/insightweb/tests/run.php
+          php plugins/insightweb/tests/no-legacy-prefix-test.php
+          php plugins/insightweb/tests/favicon-hosts-test.php
+          php plugins/insightweb/tests/favicon-download-test.php
+          php plugins/insightweb/tests/bing-auth-message-test.php
+          php plugins/insightweb/tests/psi-repair-test.php
+          php plugins/insightweb/tests/rec-usual-missing-test.php
+          php plugins/insightweb/tests/rec-brand-test.php
+          php plugins/insightweb/tests/rec-view-links-test.php
+          php plugins/insightweb/tests/connection-actions-test.php
+          php plugins/insightweb/tests/brandfetch-settings-test.php
+          php plugins/insightweb/tests/abspath-guard-test.php
+          php plugins/insightweb/tests/index-queue-test.php
+          php plugins/insightweb/tests/svg-clean-test.php
+          php plugins/insightweb/tests/request-list-test.php
+          php plugins/insightweb/tests/screen-source-attention-test.php
+          php plugins/insightweb/tests/ai-search-test.php
+          php plugins/insightweb/tests/ai-crawl-test.php
+          php plugins/insightweb/tests/schedule-key-first-test.php
+          php plugins/insightweb/tests/keyword-decided-daily-test.php
+          php plugins/insightweb/tests/rising-source-filter-test.php
+          php plugins/insightweb/tests/gsc-paging-test.php
+          php plugins/insightweb/tests/bing-crawl-week-test.php
+          php plugins/insightweb/tests/keywords-section-new-driver-test.php
+          php plugins/insightweb/tests/rec-rule-ready-test.php
+          php plugins/insightweb/tests/no-p4-test.php
+          php plugins/insightweb/tests/header-rank-math-test.php
+          php plugins/insightweb/tests/compute-dismissed-test.php
+          php plugins/insightweb/tests/run-finished-notice-test.php
+          php plugins/insightweb/tests/links-sqlite-upsert-test.php
+          php plugins/insightweb/tests/selfcheck-script-test.php
+          php plugins/insightweb/tests/tab-icons-test.php
+          php plugins/insightweb/tests/stale-screen-text-test.php
+          php plugins/insightweb/tests/schedule-when-test.php
+          php plugins/insightweb/tests/sqlite-folder-test.php
+          php plugins/insightweb/tests/adapter-schedule-test.php
+          php plugins/insightweb/tests/sql-portable-test.php
+          php plugins/insightweb/tests/notices-toast-test.php
+          php plugins/insightweb/tests/sticky-bar-phones-test.php
+          php plugins/insightweb/tests/rising-keyword-link-test.php
+          php plugins/insightweb/tests/crawl-stop-clock-test.php
+          php plugins/insightweb/tests/striking-read-test.php
+          php plugins/insightweb/tests/run-guard-entries-test.php
+          php plugins/insightweb/tests/bing-kw-budget-test.php
+          php plugins/insightweb/tests/rec-open-cap-test.php
+          php plugins/insightweb/tests/alerts-run-result-test.php
+          php plugins/insightweb/tests/crawl-check-pacing-test.php
+          php plugins/insightweb/tests/psi-repair-backup-test.php
+          php plugins/insightweb/tests/psi-timeout-test.php
+          php plugins/insightweb/tests/cron-hooks-test.php
+          php plugins/insightweb/tests/brand-logos-test.php
+          php plugins/insightweb/tests/clarity-window-test.php
+          php plugins/insightweb/tests/ai-credit-test.php
+          php plugins/insightweb/tests/ahrefs-read-test.php
+          php plugins/insightweb/tests/semrush-read-test.php
+          php plugins/insightweb/tests/adsense-read-test.php
+          php plugins/insightweb/tests/uninstall-tables-test.php
+          php plugins/insightweb/tests/run-log-trace-test.php
+          php plugins/insightweb/tests/gsc-partial-day-test.php
+          php plugins/insightweb/tests/gsc-types-paging-test.php
+          php plugins/insightweb/tests/cron-stall-test.php
+          php plugins/insightweb/tests/view-alias-test.php
+          php plugins/insightweb/tests/overview-box-empty-test.php
+          php plugins/insightweb/tests/index-coverage-test.php
+          php plugins/insightweb/tests/inspect-order-test.php
+          php plugins/insightweb/tests/cron-notice-test.php
+          php plugins/insightweb/tests/trends-test.php
+          php plugins/insightweb/tests/uninstall-cron-test.php
+          php plugins/insightweb/tests/no-tenant-shipped-data-test.php
+          php plugins/insightweb/tests/sourceweb-handshake-test.php
+          php plugins/insightweb/tests/more-from-kits-test.php
+          php plugins/insightweb/tests/header-nav-test.php
+          php plugins/insightweb/tests/trending-label-test.php
+          php plugins/insightweb/tests/no-visible-kits-core-test.php
+          php plugins/insightweb/tests/bing-cursor-test.php
+          php plugins/insightweb/tests/custom-integrations-ui-test.php
+          php plugins/insightweb/tests/psi-rollup-test.php
+          php plugins/insightweb/tests/rankmath-fallback-test.php
+          php plugins/insightweb/tests/brightdata-pause-test.php
+          php plugins/insightweb/tests/drivers-state-test.php
+          php plugins/insightweb/tests/driver-budget-per-entry-test.php
+          php plugins/insightweb/tests/cloro-remaining-test.php
+          php plugins/insightweb/tests/meta-adapter-test.php
+          php plugins/insightweb/tests/pinterest-adapter-test.php
+          php plugins/insightweb/tests/openai-ads-test.php
+          php plugins/insightweb/tests/live-source-answers-test.php
+          php plugins/insightweb/tests/bing-account-words-test.php
+          php plugins/insightweb/tests/run-words-test.php
+          php plugins/insightweb/tests/latest-run-test.php
+          php plugins/insightweb/tests/deactivate-cron-test.php
+          php plugins/insightweb/tests/rec-path-test.php
+          php plugins/insightweb/tests/bug-intended-carry-test.php
+          php plugins/insightweb/tests/rec-check-readers-test.php
+          php plugins/insightweb/tests/real-conflict-test.php
+          php plugins/insightweb/tests/real-conflict-acceptance-test.php
+          php plugins/insightweb/tests/b8-plain-permalinks-test.php
+          php plugins/insightweb/tests/plain-page-keys-test.php
+          php plugins/insightweb/tests/b10-click-curve-test.php
+          php plugins/insightweb/tests/material-reopen-test.php
+          php plugins/insightweb/tests/rec-intended-test.php
+          php plugins/insightweb/tests/rec-intended-live-test.php
+          php plugins/insightweb/tests/volume-test.php
+          php plugins/insightweb/tests/multisite-activation-test.php
+          php plugins/insightweb/tests/deactivate-network-test.php
+          php plugins/insightweb/tests/csv-guard-test.php
+          php plugins/insightweb/tests/connections-test.php
+          php plugins/insightweb/tests/card-run-keys-test.php
+          php plugins/insightweb/tests/rankmath-scores-batch-test.php
+          php plugins/insightweb/tests/runs-close-test.php
+          php plugins/insightweb/tests/links-batch-test.php
+          php plugins/insightweb/tests/keyword-columns-test.php
+          php plugins/insightweb/tests/rank-driver-run-test.php
+          php plugins/insightweb/tests/daily-run-lock-test.php
+          php plugins/insightweb/tests/multisite-test.php
+          php plugins/insightweb/tests/observations-test.php
+          php plugins/insightweb/tests/rising-borrowed-test.php
+          php plugins/insightweb/tests/kr-model-core-test.php
+          php plugins/insightweb/tests/kr-input-states-test.php
+          php plugins/insightweb/tests/kr-score-store-test.php
+          php plugins/insightweb/tests/keyword-disposition-test.php
+          php plugins/insightweb/tests/change-log-test.php
+          php plugins/insightweb/tests/pages-join-test.php
+          php plugins/insightweb/tests/redirect-follow-test.php
+          php plugins/insightweb/tests/inspect-queue-batch-test.php
+
+      - name: Test RankWeb
+        if: ${{ needs.changes.outputs.rankweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          php plugins/rankweb/tests/run.php
+          php plugins/rankweb/tests/no-animal-writes-test.php
+          php plugins/rankweb/tests/post-type-roles-test.php
+          php plugins/rankweb/tests/seo-score-glue-test.php
+          php plugins/rankweb/tests/phpunit-lite.php
+          node plugins/rankweb/tests/sidebar-score.test.js
+          node plugins/rankweb/tests/yield-fbq.test.js
+          php plugins/rankweb/tests/uninstall-test.php
+          php plugins/rankweb/tests/redirect-store-test.php
+          php plugins/rankweb/tests/no-tenant-shipped-data-test.php
+          php plugins/rankweb/tests/header-nav-test.php
+          php plugins/rankweb/tests/css-comment-prune-test.php
+          php plugins/rankweb/tests/settings-onoff-test.php
+          # RedirectEngineTest.php and the redirect route tests (ToolScreensRedirectsTest.php) run inside phpunit-lite.php above
+
+      - name: Test MailWeb
+        if: ${{ needs.changes.outputs.mailweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          php plugins/mailweb/tests/run.php
+          php plugins/mailweb/tests/sending-mode.php
+          php plugins/mailweb/tests/delivery.php
+          php plugins/mailweb/tests/imap.php
+          php plugins/mailweb/tests/no-tenant-shipped-data-test.php
+          php plugins/mailweb/tests/header-nav-test.php
+
+      - name: Test PlanWeb
+        if: ${{ needs.changes.outputs.planweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          php plugins/planweb/tests/run.php
+          php plugins/planweb/tests/uninstall-cron-test.php
+          php plugins/planweb/tests/no-tenant-shipped-data-test.php
+
+      - name: Test SourceWeb
+        if: ${{ needs.changes.outputs.sourceweb == 'true' || needs.changes.outputs.packaging == 'true' || github.event_name == 'push' }}
+        run: |
+          php plugins/sourceweb/tests/run.php
+          php plugins/sourceweb/tests/dashboard-widget-test.php
+          php plugins/sourceweb/tests/SourceWebScreensTest.php
+          php plugins/sourceweb/tests/SourceWebScreensBasicTest.php
+          php plugins/sourceweb/tests/no-old-prefix-test.php
+          php plugins/sourceweb/tests/no-other-plugin-test.php
+          php plugins/sourceweb/tests/search-data-test.php
+          php plugins/sourceweb/tests/more-from-kits-test.php
+          php plugins/sourceweb/tests/no-visible-kits-core-test.php
+          php plugins/sourceweb/tests/favicon-hosts-test.php
+          php plugins/sourceweb/tests/dispatch-test.php
+          php plugins/sourceweb/tests/uninstall-cron-test.php
+          php plugins/sourceweb/tests/places-add-test.php
+          php plugins/sourceweb/tests/ai-connection-test.php
+          php plugins/sourceweb/tests/no-tenant-shipped-data-test.php
+
+  package-dist:
+    name: Package Distribution Artifacts
+    # Every mandatory gate must have run and passed: no always(), so a failed, cancelled or skipped
+    # dependency skips this job instead of letting packages through.
+    needs: [changes, ci-design-system, ci-shared-php, ci-theme, ci-blueprints, ci-plugins]
+    if: ${{ github.event_name == 'push' || needs.changes.outputs.packaging == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+      - name: Versions and identity agree across every product
+        run: python3 tools/validate/check-versions.py
+      - name: No file held in a PENDING.md is loaded
+        run: python3 tools/validate/check-held-code.py
+      - name: No visible Animal Writes text in plugin code
+        run: python3 tools/validate/check-visible-brand.py
+      - name: More from Kits page is generated and works alone
+        run: sh tools/validate/more-page-test.sh
+      - name: Plugins-screen details (View details, row links) are generated and work alone
+        run: sh tools/validate/plugin-info-test.sh
+      - name: Each plugin's own registry update check is generated and works alone
+        run: sh tools/validate/registry-updates-plugin-test.sh
+      - name: Each plugin's own plain CSS, icon set and UI script are generated (no drift) and valid
+        run: |
+          python3 tools/build/gen-vanilla-css.py --check
+          php tools/validate/vanilla-css-test.php
+      - name: Site and registry build (offline)
+        run: python3 tools/release/build-site.py --out _site --offline
+      - name: Build Distribution Packages
+        run: python3 tools/build/build-dist.py --target all --track commercial --out dist
+      - name: Verify packages, write checksums and release manifest
+        run: python3 tools/build/verify-dist.py --dist dist --commit "${{ github.sha }}"
+      - name: Upload Dist Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kits-suite-packages
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS
+            dist/release-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
+  playground-smoke:
+    name: Playground runtime smoke (WP 7.1, PHP 8.2)
+    needs: [package-dist]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/playground/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: kits-suite-packages
+          path: dist
+      - name: Install Playground CLI (locked)
+        working-directory: tools/playground
+        run: npm ci
+      - name: Run every blueprint headlessly against the built ZIPs
+        working-directory: tools/playground
+        run: python3 smoke.py --dist ../../dist --cli "npx --no-install wp-playground-cli"
+      - name: DirectoryWeb HTTP checks against the extracted ZIPs (claim limits, evidence uploads, generic behaviour, public pages)
+        working-directory: tools/playground
+        run: |
+          python3 http-claim-limits.py --dist ../../dist
+          python3 http-claim-evidence.py --dist ../../dist
+          python3 http-generic-behavior.py --dist ../../dist
+          python3 http-directoryweb-frontend.py --dist ../../dist
+      - name: DirectoryWeb admin navigation audit (standalone and with Kits Core)
+        working-directory: tools/playground
+        run: |
+          python3 admin-nav-audit.py --dist ../../dist
+          python3 admin-nav-audit.py --dist ../../dist --blueprint suite --port 9432
+      - name: Real Fluent Forms claim review (compatibility canary; installs the current Fluent Forms from wordpress.org)
+        working-directory: tools/playground
+        continue-on-error: true
+        run: python3 http-fluentforms-claim.py --dist ../../dist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playground-results
+          path: dist/playground-results
+          retention-days: 14

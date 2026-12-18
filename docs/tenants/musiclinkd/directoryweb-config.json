@@ -1,0 +1,168 @@
+{
+    "fields": [
+        {
+            "key": "verified",
+            "label": "Verified",
+            "group": "verification",
+            "type": "boolean",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "verified_on",
+            "label": "Last verified date (Y-m-d)",
+            "group": "verification",
+            "type": "date",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "email",
+            "label": "Email",
+            "group": "contact",
+            "type": "email",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "website",
+            "label": "Website",
+            "group": "contact",
+            "type": "url",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "area",
+            "label": "Area / locality (no full address)",
+            "group": "contact",
+            "type": "text",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "services",
+            "label": "Services offered, as stated by the organisation or a named list (comma separated)",
+            "group": "services",
+            "type": "list",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "maps_url",
+            "label": "Google Maps link",
+            "group": "location",
+            "type": "url",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "g_rating",
+            "label": "Google rating (out of 5)",
+            "group": "location",
+            "type": "number",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": 0,
+            "max": 5,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "g_reviews",
+            "label": "Number of Google reviews",
+            "group": "location",
+            "type": "number",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": 0,
+            "max": null,
+            "pattern": "",
+            "integer": true
+        },
+        {
+            "key": "instagram",
+            "label": "Instagram",
+            "group": "social",
+            "type": "url",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": null,
+            "max": null,
+            "pattern": "",
+            "integer": false
+        },
+        {
+            "key": "founded",
+            "label": "Year established",
+            "group": "organisation",
+            "type": "number",
+            "required": false,
+            "help": "",
+            "options": [],
+            "min": 1000,
+            "max": 9999,
+            "pattern": "",
+            "integer": true
+        }
+    ],
+    "types": [
+        {
+            "id": "listing",
+            "label": "Listing",
+            "fields": [
+                "verified",
+                "verified_on",
+                "email",
+                "website",
+                "area",
+                "services",
+                "maps_url",
+                "g_rating",
+                "g_reviews",
+                "instagram",
+                "founded"
+            ],
+            "post_type": ""
+        }
+    ],
+    "mappings": []
+}

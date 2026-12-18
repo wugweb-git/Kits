@@ -1,0 +1,209 @@
+/**
+ * RankWeb editor sidebar (block editor). The editor does not load assets/admin.css, so the sidebar
+ * keeps its own small token set on its root. Colours are the WordPress admin palette; the search
+ * preview keeps the colours of a search result on purpose, so it looks like one.
+ *
+ * @package rankweb
+ */
+.rankweb-sidebar-content {
+	--rankweb-sb-text: #1e1e1e;
+	--rankweb-sb-text-2: #3c434a;
+	--rankweb-sb-muted: #50575e;
+	--rankweb-sb-surface: #ffffff;
+	--rankweb-sb-surface-2: #f6f7f7;
+	--rankweb-sb-border: #dcdcde;
+	--rankweb-sb-border-2: #f0f0f1;
+	--rankweb-sb-good: #007017;
+	--rankweb-sb-good-bg: #edfaef;
+	--rankweb-sb-ok: #996800;
+	--rankweb-sb-bad: #b32d2e;
+	--rankweb-sb-bad-bg: #fcf0f1;
+	--rankweb-sb-on-fill: #ffffff;
+	--rankweb-sb-serp-url: #202124;
+	--rankweb-sb-serp-title: #1a0dab;
+	--rankweb-sb-serp-desc: #4d5156;
+	--rankweb-sb-radius: 8px;
+	--rankweb-sb-bw: 1px;
+	padding: 16px;
+	font-family: inherit;
+}
+
+.rankweb-score-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 16px;
+	background: var(--rankweb-sb-surface-2);
+	border: var(--rankweb-sb-bw) solid var(--rankweb-sb-border);
+	border-radius: var(--rankweb-sb-radius);
+	margin-bottom: 20px;
+}
+
+.rankweb-score-card__label {
+	font-weight: 600;
+	font-size: 14px;
+	color: var(--rankweb-sb-text);
+}
+
+.rankweb-score-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	font-size: 15px;
+	padding: 4px 12px;
+	border-radius: 9999px;
+	color: var(--rankweb-sb-on-fill);
+}
+
+.rankweb-score-pill--good {
+	background-color: var(--rankweb-sb-good); /* 80-100 */
+}
+
+.rankweb-score-pill--ok {
+	background-color: var(--rankweb-sb-ok); /* 50-79 */
+}
+
+.rankweb-score-pill--bad {
+	background-color: var(--rankweb-sb-bad); /* under 50 */
+}
+
+.rankweb-serp-preview {
+	background: var(--rankweb-sb-surface);
+	border: var(--rankweb-sb-bw) solid var(--rankweb-sb-border);
+	border-radius: var(--rankweb-sb-radius);
+	padding: 14px;
+	margin-bottom: 20px;
+}
+
+.rankweb-serp-preview--mobile {
+	max-width: 300px;
+}
+
+.rankweb-serp-preview__url {
+	font-size: 12px;
+	color: var(--rankweb-sb-serp-url);
+	line-height: 1.3;
+	margin-bottom: 4px;
+	word-break: break-all;
+}
+
+.rankweb-serp-preview__title {
+	font-size: 18px;
+	color: var(--rankweb-sb-serp-title);
+	font-weight: 400;
+	line-height: 1.3;
+	margin-bottom: 4px;
+}
+
+.rankweb-serp-preview__desc {
+	font-size: 13px;
+	color: var(--rankweb-sb-serp-desc);
+	line-height: 1.5;
+}
+
+.rankweb-checklist {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.rankweb-check-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 10px 0;
+	border-bottom: var(--rankweb-sb-bw) solid var(--rankweb-sb-border-2);
+	font-size: 13px;
+	line-height: 1.4;
+	color: var(--rankweb-sb-text-2);
+}
+
+.rankweb-check-icon {
+	flex-shrink: 0;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	font-size: 11px;
+}
+
+.rankweb-check-icon--pass {
+	background: var(--rankweb-sb-good-bg);
+	color: var(--rankweb-sb-good);
+}
+
+.rankweb-check-icon--fail {
+	background: var(--rankweb-sb-bad-bg);
+	color: var(--rankweb-sb-bad);
+}
+
+.rankweb-count {
+	color: var(--rankweb-sb-muted);
+}
+
+.rankweb-count--over {
+	color: var(--rankweb-sb-bad);
+	font-weight: 600;
+}
+
+.rankweb-social-preview {
+	border: var(--rankweb-sb-bw) solid var(--rankweb-sb-border);
+	border-radius: var(--rankweb-sb-radius);
+	overflow: hidden;
+	background: var(--rankweb-sb-surface);
+}
+
+.rankweb-social-preview__image {
+	display: block;
+	width: 100%;
+	aspect-ratio: 1.91 / 1;
+	object-fit: cover;
+	background: var(--rankweb-sb-border-2);
+}
+
+.rankweb-social-preview__image--empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 12px;
+	box-sizing: border-box;
+	font-size: 12px;
+	color: var(--rankweb-sb-muted);
+	text-align: center;
+}
+
+.rankweb-social-preview__body {
+	padding: 10px 12px;
+}
+
+.rankweb-social-preview__host {
+	font-size: 11px;
+	color: var(--rankweb-sb-muted);
+	letter-spacing: 0.02em;
+}
+
+.rankweb-social-preview__title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--rankweb-sb-text);
+	margin: 2px 0;
+}
+
+.rankweb-social-preview__desc {
+	font-size: 12px;
+	color: var(--rankweb-sb-text-2);
+}
+
+.rankweb-mode {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 10px;
+}
+
+.rankweb-sidebar-content .components-base-control__help {
+	margin-bottom: 12px;
+}

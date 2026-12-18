@@ -1,0 +1,160 @@
+# InsightWeb: Pending & Roadmap
+
+## Status, 18 Dec 2026
+
+- On test.wugweb.com: main `a8a35ed2`, one commercial build (214 files). CI was green before the copy; a backup was taken first. wugweb.com and the other sites were not touched. Details: `docs/operations/installs.md` (18 Dec entry).
+- Reached main since 11 Dec 2026 (from `git log origin/main -- plugins/insightweb`, grouped):
+  - Settings: Connections shows Test and Manage per row, with a Manage menu. Add integration is three steps. Schedule gives a reason for each job, and says Needs a key or Not connected where that applies. Settings says which sources failed or are late (`e6186c69`, `25939760`, `f5a89aa8`, `c4ec46a9`, `b6a57d69`).
+  - Add integration: a tile without its own icon takes a connected favicon; the guidance column fills for every service (`25357c82`, `ea0fb581`).
+  - Recommendations, rule set 2: a real-conflict rule for two pages that share one query's clicks (`7adefe28`); a duplicate is Fix first only when confirmed, otherwise Investigate (`251132c1`); a material change reopens a rejected item, and the daily summary counts it (`95c3582a`, `7642ac1d`); the daily run reads the decision columns of a decided keyword (`0d45f3f3`); the view links are one pill group (`3ecf1ec1`). The Indexing view is on the tab's code (`admin/pages/recommendations.php`).
+  - Not-indexed pages: a queue in value order, and a Requested button on the Request indexing list (`4a9729f6`, `dbe2fc9a`).
+  - Pages: an AI search section, with AI referrals, citations and crawler visits per page (`68d3b4fe`, `cc6c296a`, `00874dd0`).
+  - Layout: one navigation bar under the admin bar, with the tabs on one row from 1431 px and a Menu button below that (`1213cf68`, `ef77aa28`, `0dac685c`, `83ba16bb`, `5bc60982`, `b45f2e1c`). Tables keep every column and scroll inside their own box at 768 and 375 px (`a4fd8b05`, `6ec0fcbc`, `5afbdca1`, `10aabc2f`, `e3e18de4`).
+  - Plugin Check follow-up: escaping, translator comments, direct-access guards and the readme (`3c84fd79`, `fc4ae3d5`, `286514a1`, `6b4ba976`, `49bd4355`).
+  - Smaller items: row checkboxes and the AI table have accessible names (`15b2d156`, `224011dd`); crawler access reads the inside and outside checks together (`f6c39897`); the SVG logo cleaner rebuilds from an allow-list (`8e22ce14`); the term click curve leaves out brand terms (`64e2df0d`); deactivation clears only the scheduled events (`e83ac05d`); multisite set-up and clean-up per site (`efeb45aa`); SQLite fixes on the Keywords, Rising, Server and link screens.
+- Checked: `combined-ui-validation/REPORT.md` in the side-session notes folder covers origin/main `b448a3b7` (not `efeb45aa`): 19 pages at 1440, 1280, 1024, 768 and 375 px (95 cells), keyboard runs, scripts off, 200% and 400% zoom in CSS pixels, console and network. No defects found. The test pass for test.wugweb.com is `test-pass-checklist.md` in the same folder, written 18 Dec; it has not been run against the site.
+- Not checked: phone and tablet widths on the real site; signed-in browser checks of the new screens; screen readers; real browser zoom; data beyond the seed.
+- Open:
+  - Keyword Rank: the five-cohort model is not built. Step 1 is with the test session. The gaps are in `keyword-rank-gap-report.md` in the side-session notes folder.
+  - Recommendations: the gaps against the REC Engine spec are in `rec-spec-gap-report.md` (same folder). No code until the owner decides each item.
+  - B9 (content decay, REC-C5) is on `iw-dev/b9`. B12 (confidence from track record) is on `iw-research/b12`; the owner confirms 30, 0.8 and 1.2 before merge.
+  - The drop-down nav bar is on `iw/nav-dropdowns`, not on main.
+  - Phone and tablet widths are unchecked on the real site (see above).
+  - The Bing account does not include test.wugweb.com.
+  - The Clarity export has no retry.
+
+## Status, 1 Dec 2026: Content types, Recommendations tab, own numbers option, on four sites
+
+- On staging.animalwrites.in, test.wugweb.com, musiclinkd.com and ikanhealth.in: build `0821760`, backups first, carry-over run on musiclinkd and ikan, debug.log growth 0 on every site. Details: `docs/operations/installs.md`.
+- New: Settings → Content types. The owner picks each role from what WordPress has registered; the site's default is offered first and used until saved.
+- New: the Recommendations tab, with Open, Done, Checked and Rejected views, a 28-day check and a track record. The Overview shows the top five.
+- Campaigns: every post type the campaign taxonomy is on counts as campaign content; pages when the site has none.
+- The seven numbers live only in `insightweb_numbers`; InsightWeb no longer writes RankWeb's `rankweb_seo_settings`. No site had numbers stored, so nothing moved.
+- WordPress rules for working with other plugins: `docs/architecture/README.md` ("How plugins work together") and decision 19. Checked in CI by `tests/cross-plugin-rule-test.php`.
+- Open:
+  - The new screens are not yet checked in a signed-in browser.
+  - The Notion notes for Content types go with the taxonomy session.
+  - The staging server cron waits for the owner's yes.
+  - The schema check of InsightWeb's own output is not done.
+  - The open count stops at 200.
+
+## Unreleased, 30 Nov 2026: Google Trends read by the site
+
+- New `includes/integrations/trends.php`: two connections on Settings → Connections, both off until Connect is pressed. **Google Trends RSS** (no key; trending searches for the site's country, daily, Rising source `trends_rss`). **SerpApi** (key `INSIGHTWEB_SERPAPI_KEY`; Trends interest monthly as Trends T, rising related searches weekly; about 30 searches a month). Both store through `insightweb_si_rising_receive()`, like the worker.
+- Checked: `tests/trends-test.php` (19 checks), the other InsightWeb tests, Plugin Check 0/0. The parser was checked against the real feed (geo=IN). Not run: a real SerpApi key, the daily event on a live site, the Connections rows on screen.
+- Added the same day: **Bright Data** (`includes/integrations/brightdata.php`; keys `INSIGHTWEB_BRIGHTDATA_KEY` and `INSIGHTWEB_BRIGHTDATA_ZONE`; Trends interest and rising related searches, asked only when SerpApi has not answered) and **Glimpse** (`includes/integrations/glimpse.php`; key `INSIGHTWEB_GLIMPSE_KEY`; monthly search volume as obs `glimpse`/`volume`, read by the score and the Keywords table beside KP). Both off until Connect is pressed. `tests/trends-test.php` now 29 checks.
+- Unverified until real keys run: Bright Data's docs say only "Trending now" is supported and show one keyword per request, so the explore address with several keywords may not answer (then nothing is stored and the run log says so). Glimpse's docs show no answer, so the reader accepts several shapes.
+- Done 1 Dec 2026: Skills entries for the four readers, the weekly rank checks and the service icons (`admin/pages/skills.php`).
+
+## Status, 30 Nov 2026: on staging.animalwrites.in
+
+- On staging.animalwrites.in since 30 Nov 2026 (build `4a7b5ef`, owner's go): screens drawn over SSH with no PHP errors; not seen in a browser. Not on production. Details: `docs/operations/installs.md`.
+
+## Status, 30 Nov 2026 (1.6.0, on test.wugweb.com)
+
+On main and kits-suite and on test.wugweb.com (active); not on any production site (`docs/operations/installs.md`). Skills tab now has the SKILL.md download and "Add a skill" (0ac2173). Service account, one form per page address with a merge job, AI citation and prompt panel imports, striking distance 4 to 20 as a setting, too-few-impressions and low click-rate marks, site notes. Checks: plain-PHP tests and `tests/run.php`, validators, standalone matrix (6 of 6), Plugin Check 0 errors, 0 warnings.
+
+- Not exercised: the service account against a real Google project (the owner creates it, adds its email to Search Console and as Viewer in GA4, then runs Test); real Bing AI Performance and Search Console Generative AI export files through Import; the path merge job on real stored rows.
+- Proposed next (not agreed): phase 1 of cross-signal opportunities as a few fixed rules that add items to the existing Recommendations, each with its evidence and "may" wording.
+
+## Status, 30 Nov 2026 (1.5.0, test.wugweb.com)
+
+Pushed on main and kits-suite. Deployed to test.wugweb.com over SSH; the screens listed under "Seen" were opened in a browser there. The screen map is in `docs/product/insightweb-ia.md`.
+
+- Done and seen live: Overview restored (17 boxes, each loads on its own with three tries, then a Retry button; the Retry button itself not forced); Settings in six tabs with no folds; each service's key field inside its own Connections row; no fatal error or notice on Overview, Keywords, Rising, Pages, Backlinks, Clarity, Server, Check list, Skills and the six Settings tabs. Data migration has run on the test site's MySQL: new tables hold at least what the old ones did (keywords 251 against 222, pages 132 against 132).
+- Checks: version, held-code and brand validators, the plain-PHP tests and `tests/run.php`, Plugin Check on the WordPress.org build (0 errors, 0 warnings; static checks only).
+- Files and folders reorganised on 30 Nov 2026 (code layout in `docs/product/insightweb-ia.md`): the standard layout (`includes/{core,settings,db,models,functions,integrations,imports,rest,cron,cli}`, `admin/{pages,dashboard,settings-ui,views,tables,ajax}`, `public/`, `assets/admin/`); files named for their role without the plugin prefix (class files keep `class-insightweb-`); the menu, header, tab bar, assets and the Overview box loader moved out of the main page into `admin/menu.php`, `header.php`, `tab-nav.php`, `assets.php` and `admin/ajax/`. No function, option, table, hook or REST name changed (two functions added: `insightweb_si_header_html()`, `insightweb_si_tab_nav_html()`). Checked after the move: `php -l`, the plugin's tests, version, held-code and brand validators, `gen-vanilla-css.py --check`, the standalone boot test (6 of 6), Plugin Check (0 errors, 0 warnings). Not yet done: deploy to test.wugweb.com and a walk of every tab there.
+- Licence GPL-3.0-or-later and the new copyright line (30 Nov 2026), InsightWeb only; the other seven products still say GPLv2.
+- CSS audit, 30 Nov 2026 (see CHANGELOG): dead, duplicate and undefined-token rules fixed in the extras file; table body cells are now tighter. Not looked at on screen. Left open: list tables keep a 44rem minimum width inside their scroll wrapper (likely part of the Keywords width problem); the collapsing search box hides typed text until clicked; the plugin's own tables, forms and cards could use WordPress's own admin classes (`widefat striped`, `form-table`, `.card`, `.postbox`) and drop about a third of the custom rules.
+- Fixed 30 Nov 2026: `python3 tools/build/gen-vanilla-css.py --check` failed for `assets/admin.css` and `assets/js/insightweb-ui.js` (both generated, both edited by hand). The CSS now lives in `tools/build/vanilla-css/extras/insightweb.admin.css` and the saved-row scroll and Overview box loader in `assets/admin/insightweb-screen.js`; the check passes. Also fixed the same day: `array_is_list()` (PHP 8.1) crashed imports on PHP 8.0.
+- Pending, layout and responsive (moved here on purpose, to be done next):
+  - The Keywords table (and Pages, Rising) is wider than the screen at 1440px; the wrapper scrolls but the right-hand columns are cut off. A first try (full page width, 6px cell padding, visible scroll bar) made Keywords fit at 1315px; it was reverted at the owner's request. Redo it, or shorten the headers and drop the stacked Set P1/P2/P3 buttons.
+  - Nothing has been looked at on tablet (768px) or phone (375px): tab bar, Connections rows with the key field, filter bar, tables, Settings tabs.
+  - The one Apply (bulk action together with filters), the Schedule labels and the Score bar were not exercised by clicking.
+- Integrations, 1 Dec 2026 (test.wugweb.com): readers are set and run live for Cloro, OpenSERP (asks again on a partial page), Scrapingdog, Treg (Litescrape, then Crawl4AI, then DataForSEO), OpenSEO; Context.dev fetches icons; Site Kit reads Search Console, GA4 and PageSpeed. Waiting on keys from the owner: OpenRush (saved key refused, 401), Bing Webmaster (refused, NotAuthorized), Supermetrics and Amplitude (adapters not built until keys exist). The AI adapter has never run with a real provider.
+- Done 1 Dec 2026, tidy: Rising pastes and the Check list textarea go through insightweb_si_import_decode(); Trends figures have one write path (insightweb_si_rising_obs_one); OpenSEO positions have one check (insightweb_position_check); both uploads use insightweb_si_upload_read().
+- The "retry is manual" line further down is out of date: the boxes retry by themselves now.
+
+## Status, 29 Nov 2026 (late): shared UI, staging
+
+- Admin UI: one shared layout across the six plugins (header with name, meta line and one row of icon tabs; shared tokens, Lucide icons, buttons, pills, tables, forms, toasts, charts; everything left-aligned). Committed on kits-suite (`2643b6e` to `7c00994`, `59318e7`).
+- Checks run: plugin tests, `php -l`, `gen-vanilla-css.py --check`, vanilla-css validator, held-code and brand checks; Plugin Check on a local WordPress at `7c00994`: 0 errors, 0 warnings (not re-run after `59318e7`).
+- `59318e7`: the WordPress.org-style build leaves out `plugin-info.php`; PlanWeb, MailWeb and SourceWeb required it unguarded and fataled on load (a 500 on the first staging deploy of PlanWeb). Now guarded with `file_exists()`. WordPress.org-style builds of the three load on the local site.
+- Staging (staging.animalwrites.in), 29 Nov 2026: the staging session reports all six deployed (DirectoryWeb needed a second attempt after a 500 and a rollback). Seen by screenshot in the owner's Chrome: the main screen of each plugin shows the new header and a single tab row (no second row). Not seen: every sub-tab, 663px width, dark mode.
+- Not run anywhere: WP-Cron and real mail delivery, Safari, screen reader, real phones, live Search Console / GA4 / Site Kit data. Not installed on production; nothing sent to WordPress.org.
+- Open: SourceWeb still calls `insightweb_si_lang()` and passes the removed language argument; the site-layer test `search-paths-test.php` still uses a Hindi context.
+
+## Status, 29 Nov 2026 (1.4.4)
+
+- Standalone and neutral: no shared core plugin, no shell, no tenant layer; stored names are `insightweb_*` with no migration from old names; the shell React code is deleted and every screen is a native server-rendered screen with one shared admin layout (`assets/admin.css`).
+- Checks run on the local site (SQLite, WordPress 7.1.5): the plugin's own tests, held-code and brand validators, Plugin Check (0 errors) before the last stylesheet and nav edits; screens opened in a browser at 1200px. Not run: Plugin Check after those last edits, 663px width, real Search Console, GA4 or Site Kit data.
+- Installed on musiclinkd.com on 29 Nov 2026 (see `docs/operations/installs.md`). Not installed on iKAN. Nothing pushed, released or sent to WordPress.org.
+- Unreleased, 29 Nov 2026: the Animal keyword role (bit 32, left unused) and all Hindi/Hinglish handling are deleted, with the empty species list and the India district lookup; no migration, no compatibility layer. SourceWeb (outside this change) still calls `insightweb_si_lang()` in `includes/lifecycle/retire-model.php` and passes a language to `insightweb_kw_roles_check()` and a second argument to `insightweb_kw_rows()`; the site-layer test `sites/animalwrites/insightweb/tests/search-paths-test.php` compares `insightweb_si_decide()` with a Hindi context. Both need their own change. Not run on a live WordPress with data.
+- Older sections below are history and still name the earlier layout; they do not describe the current code.
+
+## Status, 28 Nov 2026, second batch (1.4.1)
+
+Released from kits-suite with CI green on a3db44c. Tests run: version, held-code and brand checks, more-page and plugin-info tests, the plugin's own suite, `php -l`; screenshots captured in Playground with headless Chrome. Not run on a live WordPress.
+
+- Unreleased, 28 Nov 2026: site content out of the plugin (campaign events, skipped GA4 days, GA4 notes through filters). Not run on a live WordPress. Done, 28 Nov 2026 (unreleased): the path-based defaults in psi.php, crawlcheck.php, score.php, compute.php and the Rising market are filters with neutral defaults; a site supplies its own values through those filters. Not run on a live WordPress. The external Rising worker (`sourceweb-workers`) must read `market` from the lists payload before it stops using its own country.
+- Done: Plugins-screen row (Version | By | View details | Getting Started | Documentation) and the View details modal (Description, Installation, FAQ, Changelog, Screenshots, Reviews) from readme.txt and assets/screenshot-N.png; screenshots and captions; .pot regenerated; UX audit fixes 01, 07, 08, 09, 10 that touch this plugin; More from Kits registered after the plugin's own menu.
+- Fixed, Unreleased (28 Nov 2026): the jobs headline (one function, `insightweb_health_verdict()`) and the import tile beside figures (`insightweb_import_tile_text()`), both tested in `tests/run.php`. Not run on a live WordPress.
+- Open, whole suite: official Plugin Check on a live WordPress (deferred by the owner); WordPress.org submission (when everything is done; Claude confirms each product first); staging then live deploy; UX findings listed in docs/product/ux-audit-2026-11-28.md; screen reader, Safari and real phones.
+
+## Built 28 Nov 2026 (1.3.0)
+
+- Country on the Dashboard (item 53), built as a stored dimension because Site Kit has no country filter. Tests cover the code, names and stored rows. Not run with Site Kit and a real Search Console property: whether Search Console answers `date` + `country` through Site Kit's `dimensions` argument is read from Site Kit's source, not seen. If the first daily run stores nothing under metric `c`, the Country choice stays hidden.
+- Unreleased: pages and searches are split by country too (metrics `cp` and `cq`, schema version 4); see the Unreleased changelog. Not run with Site Kit and a real property: whether Search Console answers `date` + `country` + `page` and `date` + `country` + `query` through Site Kit's `dimensions` is read from Site Kit's source, not seen. Site Kit returns at most 5,000 rows per request and takes no `startRow`, so only the 500 most-shown rows a day of each are kept, and a country's lists need not add up to its totals. Searches are kept only when they already have a keyword record. If the first daily run stores no `cp` or `cq` rows, the lists stay empty with their message.
+
+## Built 28 Nov 2026 (1.2.2)
+
+- Favicon host check with two filters (`tests/favicon-hosts-test.php`). Not run on a live WordPress.
+
+## Verified status, 27 Nov 2026 (this section overrides any 'done' or 'resolved' mark below)
+
+Checked line by line against the code on 27 Nov 2026.
+
+- DEAD (held, not loaded): 404 and internal-search logging and `insightweb_keyword_movers()`; the earlier 'done' marks are wrong. No UI or REST route reaches them.
+- Not tested: 'Tiles and MiniCharts safe when tables are empty' (no test covers empty tables); 1.1.3 cleanup; 1.1.4 native screens.
+- 1.2.1 (27 Nov 2026): content-type slugs are gone from the plugin (roles through `insightweb_post_type_roles`, fed by the site layer). The path-based page class still names `/library/`, `/directory/` paths, and `insightweb_*` aliases stay for sibling plugins.
+- 1.2.0 (27 Nov 2026): the links seed, the visitor-counting carry-over, the brand regex and the Rising word lists are out of the plugin (a site supplies them through filters). Still open for neutral behaviour: the scoring ladder (`score.php`), the crawl check (`crawlcheck.php`), the indexing request order (`gsc-types.php`), the PageSpeed sample (`psi.php`) and the keyword spike SQL (`rising.php`) named one site's post types; that is superseded by `insightweb_post_type_roles`. `insightweb_keys_copy()` still reads an older shared vault option. `CHANGELOG`/`readme` history and `languages/insightweb.pot` (stale) still mention the earlier names. The overview boxes retry is manual (a 'Try again' button).
+- The 'Tabs: 10 flat tabs' and '404 surfacing: unverified' notes are outdated.
+
+## Active Scope & Responsibilities
+The analytics, telemetry, and search metrics plugin owns:
+- Minimalist admin dashboard with inline SVG MiniCharts (zero external JS chart dependencies).
+- Privacy-first engagement telemetry (no cookies, no PII stored).
+- Search query and impression tracking.
+- Daily aggregation crons with zero write-locks on front-end views.
+
+---
+
+## Built & Operational (22 Nov 2026)
+
+1. **Dashboard Tile & Telemetry Core**:
+   - ✅ Verified dashboard tiles and SVG MiniCharts render safely when analytics tables are empty without fatal errors.
+   - ✅ Monthly rankings CSV export (`insightweb_si_snapshot_csv`) and markdown keyword map download (`snapshot.php`).
+   - ✅ Kits settings transfer export integration (`insightweb_kits_export`).
+
+---
+
+## Open Tasks & Enhancements (Resolved 26 Nov 2026)
+
+1. **Search Insights Integration**:
+   - ✅ Added rising queries and declining keywords aggregation (`includes/search-insights/telemetry-404.php`: `insightweb_keyword_movers()`).
+   - ✅ Added privacy-first 404 tracking and internal search query logging (`insightweb_record_404()`, `insightweb_record_internal_search()`, `template_redirect` hook, `/insightweb/v1/telemetry/404-searches`).
+
+## Carried over from docs/org (26 Nov 2026)
+
+Open items from the retired plan docs, each checked against the code on 26 Nov. The full old text is in git history (kits-suite `9f81e36` and earlier, `docs/org/`).
+
+- Search report by email (items 11, 12, 29; 26 Nov): built, off by default, weekly or monthly to the site administrator with an optional first line for white label (`search-insights/report-email.php`, Settings → Runs and data). Not built: a PDF or a recipient list.
+- AdSense is not InsightWeb's (owner, 26 Nov): dropped from this plugin.
+- Country filter (53): built in 1.3.0 as a stored dimension (see the 1.3.0 note above). Site Kit's Search Console call has no country filter, so there is none to use; country is stored from a `date` + `country` request. Not seen working with real Site Kit.
+- The Step 0 to 9 action plan surface and 404 / internal-search surfacing: unverified.
+- Tabs: 10 flat tabs; grouping inside the plugin is allowed (owner, 26 Nov) and proposed in `docs/ux-discovery/2026-11-26-admin-ia-discovery.md`.
+- `data/links-2026-11-02.php` holds static seeded links: confirm they are never shown as live data.
+
+## 404 and search log (released behind a switch, 28 Nov 2026)
+
+Code: `includes/search-insights/telemetry-404.php`, loaded. Done from the review of 26 Nov: off by default with a switch (Settings → 404 and search log), what is stored is in readme.txt, 90-day retention, purged on uninstall whatever the delete-data switch says, email-like and token-like words hidden, the oldest entry leaves when 100 are held (a new path always gets in), writes at most once per five minutes, shown on Settings as a table of ten rows with an empty state. Not proven locally: a real front-end 404 reaching `template_redirect` (the local test site answers 200 for every address); hits were recorded through the same function instead. `insightweb_keyword_movers()` is still not called anywhere outside the tests.

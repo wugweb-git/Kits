@@ -1,0 +1,24 @@
+InsightWeb icons
+
+The shapes in includes/*-icons.php follow Lucide (https://lucide.dev), copyright the Lucide Contributors,
+released under the ISC licence:
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is
+hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE
+INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+No third-party brand logos are bundled. Sources and AI models get a neutral monogram; a site can supply its own
+mark through the insightweb_brand_icon filter.
+
+Upstream: lucide-static 1.83.0 (ISC), vendored by tools/build/vendor-icons.py.
+
+Service icons in assets/admin/icons/*.svg (Search Console, Analytics, Bing, Clarity, Rank Math, Site Kit, PageSpeed, AdSense,
+Ahrefs, Semrush, alerts, key) are simple placeholder tiles drawn for this plugin; they are not the services' own logos
+and their origin before this plugin is not recorded: licence unknown, treat as all rights reserved by the plugin author.
+Branded logos are never bundled: they come from the site's own Media Library (Settings, Connections, Logo) or, when the
+owner saves a Context.dev key, from Context.dev (see readme.txt, External services).

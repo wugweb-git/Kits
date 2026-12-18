@@ -1,0 +1,209 @@
+{
+  "about": "Keyword matcher cases (sourcing restructure, owner 25 Oct 2026; neutral wording). Word mode: Latin words match whole words with a plural (s/es) allowed; a trailing * matches the start of a word; other scripts match as substrings; case and repeated spaces do not matter.",
+  "cases": [
+    {
+      "text": "Spare grants were allocated",
+      "term": "grant",
+      "word": true,
+      "note": "plural s"
+    },
+    {
+      "text": "The grantee of the fund",
+      "term": "grant",
+      "word": false,
+      "note": "not inside a longer word"
+    },
+    {
+      "text": "when the rains came",
+      "term": "hen",
+      "word": false,
+      "note": "the 'hen' in 'when'"
+    },
+    {
+      "text": "Hens sold at a market",
+      "term": "hen",
+      "word": true,
+      "note": "plural, capital letter"
+    },
+    {
+      "text": "Boxes of books delivered",
+      "term": "box",
+      "word": true,
+      "note": "plural es"
+    },
+    {
+      "text": "An organization drive in Springfield",
+      "term": "organiz*",
+      "word": true,
+      "note": "prefix"
+    },
+    {
+      "text": "Organised grants returned",
+      "term": "organis*",
+      "word": true,
+      "note": "prefix, British spelling"
+    },
+    {
+      "text": "They disorganize the files",
+      "term": "organiz*",
+      "word": false,
+      "note": "prefix must start a word"
+    },
+    {
+      "text": "An organization drive in Springfield",
+      "term": "organis",
+      "word": false,
+      "note": "no * means a whole word"
+    },
+    {
+      "text": "Funding gangs held",
+      "term": "fund*",
+      "word": true,
+      "note": "prefix"
+    },
+    {
+      "text": "Funding gangs held",
+      "term": "fund",
+      "word": false,
+      "note": "whole word only"
+    },
+    {
+      "text": "New School Funding rules notified",
+      "term": "school funding",
+      "word": true,
+      "note": "phrase"
+    },
+    {
+      "text": "New School  Funding\trules",
+      "term": "school funding",
+      "word": true,
+      "note": "repeated spaces in the text"
+    },
+    {
+      "text": "Charged under the ESA ACT",
+      "term": "esa act",
+      "word": true,
+      "note": "case"
+    },
+    {
+      "text": "Swift action by police",
+      "term": "act",
+      "word": false,
+      "note": "not inside 'action'"
+    },
+    {
+      "text": "Two acts were amended",
+      "term": "act",
+      "word": true,
+      "note": "plural"
+    },
+    {
+      "text": "The TT-programme restarts",
+      "term": "tt",
+      "word": true,
+      "note": "a hyphen is a word boundary"
+    },
+    {
+      "text": "#samplesite is trending",
+      "term": "#samplesite",
+      "word": true,
+      "note": "symbol at the start"
+    },
+    {
+      "text": "#samplesite is trending",
+      "term": "samplesite",
+      "word": true,
+      "note": "# is not a letter"
+    },
+    {
+      "text": "Notification Ref. 864(E) published",
+      "term": "ref. 864",
+      "word": true,
+      "note": "dots kept as written"
+    },
+    {
+      "text": "Petitions filed in the High Court",
+      "term": "petition",
+      "word": true,
+      "note": "plural"
+    },
+    {
+      "text": "The petitioner argued",
+      "term": "petition",
+      "word": false,
+      "note": "longer word"
+    },
+    {
+      "text": "Bookworm club opens",
+      "term": "book",
+      "word": false,
+      "note": "compound word"
+    },
+    {
+      "text": "Books sold out",
+      "term": "book",
+      "word": true,
+      "note": "plural"
+    },
+    {
+      "text": "A scoreboard's fault",
+      "term": "score",
+      "word": false,
+      "note": "longer word"
+    },
+    {
+      "text": "The ban's effect",
+      "term": "ban",
+      "word": true,
+      "note": "apostrophe ends the word"
+    },
+    {
+      "text": "A banner flew",
+      "term": "ban",
+      "word": false,
+      "note": "longer word"
+    },
+    {
+      "text": "Library college opens",
+      "term": "Library",
+      "word": true,
+      "note": "term case does not matter"
+    },
+    {
+      "text": "शब्द१ शब्द२ के मामले बढ़े",
+      "term": "शब्द१ शब्द२",
+      "word": true,
+      "note": "non-Latin phrase, substring"
+    },
+    {
+      "text": "शब्दों का आतंक",
+      "term": "शब्द",
+      "word": true,
+      "note": "non-Latin stem, substring"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "शब्द४",
+      "word": false,
+      "note": "non-Latin term not in text"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "",
+      "word": false,
+      "note": "empty term"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "*",
+      "word": false,
+      "note": "a lone * matches nothing"
+    },
+    {
+      "text": "Spare grants allocated",
+      "term": "  spare  grant ",
+      "word": true,
+      "note": "spaces in the term are trimmed and folded"
+    }
+  ]
+}

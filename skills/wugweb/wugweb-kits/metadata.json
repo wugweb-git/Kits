@@ -1,0 +1,14 @@
+{
+  "version": "2.1.4",
+  "organization": "Wugweb",
+  "date": "November 2026",
+  "abstract": "The Wugweb Kits design system skill. Maps the site to tokens, the layout shell, components and blocks; audits pages and code for hardcoded values, shell faults, labelling and radius-by-role; writes block and component specs. Reads layout-shell.md, sizing.md and components.md as the source; reports and proposes; the owner approves every change.",
+  "references": [
+    "kits_design_system/docs/tokens/layout-shell.md",
+    "kits_design_system/docs/tokens/sizing.md",
+    "kits_design_system/docs/tokens/breakpoints.md",
+    "kits_design_system/docs/components.md",
+    "https://tr.designtokens.org/format/",
+    "https://www.w3.org/WAI/WCAG22/quickref/"
+  ]
+}

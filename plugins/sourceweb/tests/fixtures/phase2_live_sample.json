@@ -1,0 +1,1242 @@
+{
+ "about": "Neutral keyword lists and the keyword records they name (invented words, no real site), in the form SourceWeb stores them: sourceweb_relevance, sourceweb_sources (keywords, press, categories, sources), sourceweb_sourcing_dismissed and keyword records (id, norm, label, lang, roles). Used by tests/run.php.",
+ "table_count": 73,
+ "relevance": {
+  "enabled": false,
+  "gnews_allow_only": false,
+  "strong": [
+   "school funding",
+   "school misuse",
+   "misuse to schools",
+   "spare grant",
+   "duziro grant",
+   "rugeke grant",
+   "school kisuru bovope",
+   "DOMUDE Rules",
+   "REGILA Act",
+   "Pagonu of Misuse",
+   "MEFAMU",
+   "School Funding Board",
+   "vokita",
+   "korinas",
+   "school rususa",
+   "school ravigi",
+   "niroma ripeba",
+   "fokudu",
+   "शब्द१ शब्द५",
+   "शब्द४",
+   "spare",
+   "niroma",
+   "gesozo",
+   "zuruge ravigi",
+   "world school day 2026",
+   "school sukegu"
+  ],
+  "context": [
+   "court",
+   "judgment",
+   "rules",
+   "law",
+   "police",
+   "FIR",
+   "arrested",
+   "municipal",
+   "ministry",
+   "minister",
+   "policy",
+   "rususa",
+   "ravigi",
+   "gesozo",
+   "rinaki",
+   "hospital",
+   "momupi",
+   "rekela",
+   "fopona",
+   "attack",
+   "pinado",
+   "misuse",
+   "dadore",
+   "deredu",
+   "rozubo",
+   "transport",
+   "nidimi",
+   "zuvine",
+   "lonaso",
+   "abuse",
+   "abused",
+   "neglect",
+   "imports",
+   "import",
+   "trade",
+   "gutute",
+   "fokudu",
+   "ban",
+   "banned",
+   "KUMEZU",
+   "Kumezus",
+   "funding",
+   "protection",
+   "rosufi",
+   "petition",
+   "protest",
+   "campaign",
+   "seized",
+   "ruzaso",
+   "killed",
+   "sakufo",
+   "pedalo",
+   "benazu",
+   "mepade",
+   "forest department"
+  ],
+  "exclude": [
+   "mareni school",
+   "legite market",
+   "razare market",
+   "tigure dotada",
+   "grant-gobado",
+   "nutemi grant",
+   "medene",
+   "nefevo zomepi",
+   "zomepi varigo",
+   "brand campaign",
+   "IPO",
+   "box office",
+   "tigure legiza",
+   "tigure losare",
+   "tigure pateles",
+   "tigure mifake",
+   "mifake tigure",
+   "vanape tigure",
+   "tigure lolazu",
+   "lolazu tigure",
+   "tigure gepetu",
+   "tigure lumufis",
+   "zuruge legiza",
+   "zuruge pateles",
+   "bukini legiza",
+   "tigure deredu",
+   "tigure putibi",
+   "tigure putibis",
+   "deredu of tigure"
+  ]
+ },
+ "sources_option": {
+  "keywords": [
+   "school funding",
+   "school misuse",
+   "misuse to schools",
+   "spare",
+   "duziro grant",
+   "rugeke grant",
+   "zuruge ravigi",
+   "vokita",
+   "niroma",
+   "gesozo",
+   "korinas",
+   "school kisuru bovope",
+   "DOMUDE Rules",
+   "REGILA Act",
+   "Pagonu of Misuse",
+   "MEFAMU",
+   "School Funding Board",
+   "शब्द१",
+   "शब्द२",
+   "शब्द३",
+   "शब्द४"
+  ],
+  "press": {
+   "enabled": true,
+   "date_floor": "2025-11-01",
+   "every_days": 7,
+   "monthly_requests": 900,
+   "weekly_requests": 200,
+   "backfill_requests": 300,
+   "queries": [
+    "Sample Dofovos",
+    "Zezogis",
+    "#zezogis",
+    "fumado.zofuza",
+    "letter petition Supreme Court grants",
+    "kuradi sunubas Supreme Court spare grants",
+    "29 Viduto davovo office sunubas Supreme Court",
+    "draft doteti school rules",
+    "RUFARO draft rules",
+    "school sukegu rules objection",
+    "MABUPO 864 school madadis"
+   ],
+   "sites": [
+    "instagram.com",
+    "facebook.com",
+    "fb.watch",
+    "x.com",
+    "twitter.com",
+    "youtube.com",
+    "threads.net",
+    "linkedin.com",
+    "reddit.com"
+   ]
+  },
+  "categories": {
+   "local-services": [
+    "spare grant",
+    "duziro grant",
+    "rugeke grant",
+    "spare grants",
+    "duziro grants",
+    "rugeke schools",
+    "शब्द६"
+   ],
+   "community-programmes": [
+    "school kisuru bovope",
+    "domude rules",
+    "domude kimege",
+    "domude gimube",
+    "tivelo",
+    "lebeze",
+    "kedefe"
+   ],
+   "public-health": [
+    "korinas",
+    "शब्द४",
+    "grant pinado",
+    "farupa-korinas",
+    "rekela gekazo"
+   ],
+   "enforcement": [
+    "misuse",
+    "fir",
+    "arrested",
+    "medega",
+    "nidimi",
+    "abuse",
+    "marope"
+   ],
+   "volunteers-carers": [
+    "febimi",
+    "fopona",
+    "duzovi"
+   ],
+   "rural-economy": [
+    "tigure",
+    "zuruge",
+    "vokita",
+    "vokitas",
+    "lidise",
+    "शब्द७",
+    "शब्द८"
+   ],
+   "logistics-transport": [
+    "rozubo",
+    "nupiso of schools",
+    "malasu transport",
+    "razedo"
+   ],
+   "environment": [
+    "niroma",
+    "bilune",
+    "kefinu",
+    "sokiko",
+    "vedida",
+    "forest department",
+    "rasesi",
+    "benazu",
+    "national park"
+   ],
+   "nature-watch": [
+    "regepu",
+    "regepus",
+    "dufilu",
+    "tegava",
+    "sagato",
+    "visanu"
+   ],
+   "consumer-trade": [
+    "zomepi sezaki",
+    "sisoko",
+    "baparo",
+    "grant sosofi",
+    "zomepi"
+   ],
+   "placement-schemes": [
+    "komipa",
+    "dadore"
+   ],
+   "events-attractions": [
+    "nuzebo",
+    "fabapi schools",
+    "nomufo",
+    "mepade",
+    "sokiko pupofi"
+   ],
+   "laws-rules": [
+    "act",
+    "rules",
+    "amendment",
+    "notification",
+    "guidelines",
+    "circular",
+    "gazette"
+   ],
+   "courts-judgments": [
+    "supreme court",
+    "high court",
+    "court",
+    "judgment",
+    "bench",
+    "petition",
+    "tribunal"
+   ],
+   "policy-government": [
+    "ministry",
+    "government",
+    "minister",
+    "municipal",
+    "corporation",
+    "policy",
+    "scheme",
+    "cabinet"
+   ],
+   "disaster-relief": [
+    "flood",
+    "cyclone",
+    "earthquake",
+    "disaster",
+    "rususa bititu"
+   ],
+   "healthcare": [
+    "gesozo",
+    "rinaki",
+    "hospital",
+    "clinic"
+   ],
+   "campaigns-civic-action": [
+    "campaign",
+    "petition",
+    "protest",
+    "letter",
+    "signature",
+    "awareness"
+   ]
+  },
+  "sources": [
+   {
+    "id": "gnews-school-funding",
+    "name": "Google News – school funding",
+    "kind": "rss",
+    "type": "news",
+    "url": "https://news.google.com/rss/search?q=%22school+funding%22+&hl=en-US&gl=US&ceid=US:en",
+    "on": true,
+    "filter": false,
+    "host": "news.google.com"
+   },
+   {
+    "id": "gnews-grant-misuse",
+    "name": "Google News – grant misuse",
+    "kind": "rss",
+    "type": "news",
+    "url": "https://news.google.com/rss/search?q=%22school+misuse%22+&hl=en-US&gl=US&ceid=US:en",
+    "on": true,
+    "filter": false,
+    "host": "news.google.com"
+   },
+   {
+    "id": "dailyherald-environment",
+    "name": "Daily Herald – Environment",
+    "kind": "rss",
+    "type": "news",
+    "url": "https://www.dailyherald.example/sci-tech/energy-and-environment/feeder/default.rss",
+    "keywords": [
+     "school funding",
+     "school misuse",
+     "misuse to schools",
+     "spare",
+     "duziro grant",
+     "rugeke grant",
+     "zuruge ravigi",
+     "vokita",
+     "niroma",
+     "gesozo",
+     "korinas",
+     "school kisuru bovope",
+     "DOMUDE Rules",
+     "REGILA Act",
+     "Pagonu of Misuse",
+     "MEFAMU",
+     "School Funding Board",
+     "शब्द१",
+     "शब्द२",
+     "शब्द३",
+     "शब्द४"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "dailyherald.example"
+   },
+   {
+    "id": "board-circulars",
+    "name": "Standards Board – Circulars",
+    "kind": "board",
+    "type": "legal",
+    "source_type": "board",
+    "url": "https://standardsboard.gov.example/circulars",
+    "on": true,
+    "filter": false,
+    "host": "standardsboard.gov.example"
+   },
+   {
+    "id": "board-notifications",
+    "name": "Standards Board – Notifications",
+    "kind": "board",
+    "type": "legal",
+    "source_type": "board",
+    "url": "https://standardsboard.gov.example/notifications",
+    "on": true,
+    "filter": false,
+    "host": "standardsboard.gov.example"
+   },
+   {
+    "id": "courtwatch-top",
+    "name": "CourtWatch",
+    "kind": "rss",
+    "type": "news",
+    "source_type": "auto-court",
+    "url": "https://www.courtwatch.example/category/top-stories/google_feeds.xml",
+    "keywords": [
+     "school funding",
+     "school misuse",
+     "misuse to schools",
+     "spare",
+     "duziro grant",
+     "rugeke grant",
+     "zuruge ravigi",
+     "vokita",
+     "niroma",
+     "gesozo",
+     "korinas",
+     "school kisuru bovope",
+     "DOMUDE Rules",
+     "REGILA Act",
+     "Pagonu of Misuse",
+     "MEFAMU",
+     "School Funding Board",
+     "शब्द१",
+     "शब्द२",
+     "शब्द३",
+     "शब्द४"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "courtwatch.example"
+   },
+   {
+    "id": "lawjournal",
+    "name": "Law Journal",
+    "kind": "rss",
+    "type": "news",
+    "source_type": "auto-court",
+    "url": "https://www.lawjournal.example/feed",
+    "keywords": [
+     "school funding",
+     "school misuse",
+     "misuse to schools",
+     "spare",
+     "duziro grant",
+     "rugeke grant",
+     "zuruge ravigi",
+     "vokita",
+     "niroma",
+     "gesozo",
+     "korinas",
+     "school kisuru bovope",
+     "DOMUDE Rules",
+     "REGILA Act",
+     "Pagonu of Misuse",
+     "MEFAMU",
+     "School Funding Board",
+     "शब्द१",
+     "शब्द२",
+     "शब्द३",
+     "शब्द४"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "lawjournal.example"
+   },
+   {
+    "id": "court-news-courtwatch",
+    "name": "Court news – CourtWatch",
+    "kind": "rss",
+    "type": "news",
+    "source_type": "auto-court",
+    "url": "https://news.google.com/rss/search?q=site:courtwatch.example+(school+OR+schools+OR+grants+OR+tigure+OR+zuruge+OR+niroma+OR+misuse+OR+spare+OR+botazo)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+    "lookback_days": 7,
+    "on": true,
+    "filter": false,
+    "host": "courtwatch.example"
+   },
+   {
+    "id": "court-news-lawjournal",
+    "name": "Court news – Law Journal",
+    "kind": "rss",
+    "type": "news",
+    "source_type": "auto-court",
+    "url": "https://news.google.com/rss/search?q=site:lawjournal.example+(school+OR+schools+OR+grants+OR+tigure+OR+zuruge+OR+niroma+OR+misuse+OR+spare+OR+botazo)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+    "lookback_days": 7,
+    "on": true,
+    "filter": false,
+    "host": "lawjournal.example"
+   },
+   {
+    "id": "court-news-benchnotes",
+    "name": "Court news – Bench Notes",
+    "kind": "rss",
+    "type": "news",
+    "source_type": "auto-court",
+    "url": "https://news.google.com/rss/search?q=site:benchnotes.example+(school+OR+schools+OR+grants+OR+tigure+OR+zuruge+OR+niroma+OR+misuse+OR+spare+OR+botazo)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+    "lookback_days": 7,
+    "on": true,
+    "filter": false,
+    "host": "benchnotes.example"
+   },
+   {
+    "id": "press-office-releases",
+    "name": "Press Office",
+    "kind": "rss",
+    "type": "legal",
+    "source_type": "press-office",
+    "url": "https://news.google.com/rss/search?q=site:pressoffice.gov.example+(school+OR+korinas+OR+gesozo+OR+botazo+OR+niroma)&hl=en-US&gl=US&ceid=US:en",
+    "keywords": [
+     "school funding",
+     "school misuse",
+     "misuse to schools",
+     "spare",
+     "duziro grant",
+     "rugeke grant",
+     "zuruge ravigi",
+     "vokita",
+     "niroma",
+     "gesozo",
+     "korinas",
+     "school kisuru bovope",
+     "DOMUDE Rules",
+     "REGILA Act",
+     "Pagonu of Misuse",
+     "MEFAMU",
+     "School Funding Board",
+     "शब्द१",
+     "शब्द२",
+     "शब्द३",
+     "शब्द४"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "pressoffice.gov.example"
+   },
+   {
+    "id": "committee-whats-new",
+    "name": "Review Committee – What's New",
+    "kind": "committee",
+    "type": "legal",
+    "source_type": "committee",
+    "url": "https://reviewcommittee.gov.example/CCSEAWhatsNews.aspx",
+    "lookback_days": 30,
+    "skip_urls": [
+     "https://reviewcommittee.gov.example/files/notice-1.pdf",
+     "https://reviewcommittee.gov.example/files/notice-2.pdf",
+     "https://reviewcommittee.gov.example/files/notice-3.pdf",
+     "https://reviewcommittee.gov.example/files/notice-4.pdf",
+     "https://reviewcommittee.gov.example/files/notice-5.pdf",
+     "https://reviewcommittee.gov.example/files/notice-6.pdf",
+     "https://reviewcommittee.gov.example/files/notice-7.pdf",
+     "https://reviewcommittee.gov.example/files/notice-8.pdf"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "reviewcommittee.gov.example"
+   },
+   {
+    "id": "gnews-draft-rules",
+    "name": "Google News – draft rules",
+    "kind": "rss",
+    "type": "news",
+    "url": "https://news.google.com/rss/search?q=(%22RUFARO%22+OR+%22doteti+school+rules%22+OR+%22fezere+schools+rules%22+OR+%22school+madadis%22)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+    "keywords": [
+     "RUFARO",
+     "TUKUFO",
+     "fezere school",
+     "doteti school",
+     "school madadi",
+     "school sukegu",
+     "Boriku.Megako.Nuleto. 864",
+     "MAMIBA",
+     "Guzora",
+     "zogoka-school resoza"
+    ],
+    "on": true,
+    "filter": false,
+    "file_as": "press",
+    "host": "news.google.com"
+   },
+   {
+    "id": "voices-substack",
+    "name": "Community Voices (Substack)",
+    "kind": "rss",
+    "type": "news",
+    "url": "https://communityvoices.substack.example/feed",
+    "keywords": [
+     "RUFARO",
+     "TUKUFO",
+     "fezere school",
+     "doteti school",
+     "school madadi",
+     "school sukegu",
+     "Boriku.Megako.Nuleto. 864",
+     "MAMIBA",
+     "Guzora",
+     "zogoka-school resoza"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "communityvoices.substack.example"
+   },
+   {
+    "id": "advocacy-group",
+    "name": "Advocacy Group",
+    "kind": "rss",
+    "type": "news",
+    "url": "https://www.advocacygroup.example/feed/",
+    "keywords": [
+     "RUFARO",
+     "TUKUFO",
+     "fezere school",
+     "doteti school",
+     "school madadi",
+     "school sukegu",
+     "Boriku.Megako.Nuleto. 864",
+     "MAMIBA",
+     "Guzora",
+     "zogoka-school resoza"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "advocacygroup.example"
+   },
+   {
+    "id": "gazette-national",
+    "name": "National Gazette",
+    "kind": "gazette",
+    "type": "legal",
+    "source_type": "gazette",
+    "url": "https://gazette.gov.example/",
+    "lookback_days": 30,
+    "ministries": [
+     "Ministry of Education",
+     "Ministry of Environment"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "gazette.gov.example"
+   },
+   {
+    "id": "judgments-supreme-court",
+    "name": "Supreme Court judgments (open dataset, CC BY 4.0)",
+    "kind": "judgments-sc",
+    "type": "legal",
+    "url": "https://apex-court-judgments.s3.example.net/",
+    "lookback_days": 120,
+    "on": true,
+    "filter": false,
+    "host": "apex-court-judgments.s3.example.net"
+   },
+   {
+    "id": "judgments-high-courts",
+    "name": "High Court judgments (open dataset, CC BY 4.0)",
+    "kind": "judgments-hc",
+    "type": "legal",
+    "url": "https://regional-court-judgments.s3.example.net/",
+    "lookback_days": 60,
+    "on": false,
+    "filter": false,
+    "host": "regional-court-judgments.s3.example.net"
+   },
+   {
+    "id": "opp-naturefund",
+    "name": "Nature Fund careers",
+    "org": "Nature Fund",
+    "kind": "zoho",
+    "type": "opportunity",
+    "opportunity_type": "job",
+    "lookback_days": 120,
+    "url": "https://naturefund.zohorecruit.example/jobs/careers",
+    "match": "title",
+    "keywords": [
+     "rosufi",
+     "niroma",
+     "mefeli",
+     "kezebas",
+     "kuvole",
+     "bilune",
+     "sokiko",
+     "kibepe",
+     "regepu",
+     "romatu",
+     "mutori",
+     "pelike",
+     "guvefa",
+     "forest",
+     "darefe",
+     "verega",
+     "school",
+     "kokisa"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "naturefund.zohorecruit.example"
+   },
+   {
+    "id": "opp-board-notifications",
+    "name": "Standards Board – Notifications",
+    "org": "Standards Board",
+    "kind": "board",
+    "type": "opportunity",
+    "opportunity_type": "event",
+    "lookback_days": 120,
+    "url": "https://standardsboard.gov.example/Notifications",
+    "keywords": [
+     "invitation for",
+     "inviting",
+     "award",
+     "vacancy",
+     "vacancies",
+     "recruitment",
+     "internship",
+     "applications are invited",
+     "walk-in"
+    ],
+    "on": true,
+    "filter": false,
+    "host": "standardsboard.gov.example"
+   }
+  ]
+ },
+ "dismissed": [
+  "bopoda dofadi school lezoso",
+  "limakas law",
+  "yes",
+  "boriku.megako.nuleto. 864(katume)"
+ ],
+ "rows": [
+  {
+   "id": 15,
+   "norm": "school ravigi",
+   "label": "school ravigi",
+   "roles": 23,
+   "lang": "en"
+  },
+  {
+   "id": 16,
+   "norm": "vokita",
+   "label": "vokita",
+   "roles": 7,
+   "lang": "en"
+  },
+  {
+   "id": 46,
+   "norm": "school kisuru bovope",
+   "label": "school kisuru bovope",
+   "roles": 23,
+   "lang": "en"
+  },
+  {
+   "id": 47,
+   "norm": "domude kimege",
+   "label": "domude kimege",
+   "roles": 22,
+   "lang": "en"
+  },
+  {
+   "id": 125,
+   "norm": "sample dofovo",
+   "label": "sample dofovos",
+   "roles": 30,
+   "lang": "en"
+  },
+  {
+   "id": 131,
+   "norm": "grant pinado",
+   "label": "grant pinado",
+   "roles": 6,
+   "lang": "en"
+  },
+  {
+   "id": 145,
+   "norm": "tukufo",
+   "label": "tukufo",
+   "roles": 22,
+   "lang": "en"
+  },
+  {
+   "id": 147,
+   "norm": "mefamu",
+   "label": "mefamu",
+   "roles": 23,
+   "lang": "en"
+  },
+  {
+   "id": 149,
+   "norm": "borikumegakonuleto 864 katume",
+   "label": "boriku.megako.nuleto. 864(katume)",
+   "roles": 22,
+   "lang": "en"
+  },
+  {
+   "id": 153,
+   "norm": "world school day 2026",
+   "label": "world school day 2026",
+   "roles": 22,
+   "lang": "en"
+  },
+  {
+   "id": 187,
+   "norm": "duziro grant",
+   "label": "duziro grants",
+   "roles": 6,
+   "lang": "en"
+  },
+  {
+   "id": 190,
+   "norm": "spare grant",
+   "label": "spare grants",
+   "roles": 22,
+   "lang": "en"
+  },
+  {
+   "id": 195,
+   "norm": "zezogis",
+   "label": "zezogis",
+   "roles": 12,
+   "lang": "en"
+  },
+  {
+   "id": 270,
+   "norm": "school sukegu",
+   "label": "school sukegu",
+   "roles": 18,
+   "lang": "en"
+  },
+  {
+   "id": 274,
+   "norm": "rufaro",
+   "label": "rufaro",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 282,
+   "norm": "limaka law",
+   "label": "limakas law",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 285,
+   "norm": "yes",
+   "label": "yes",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 360,
+   "norm": "school rususa",
+   "label": "school rususa",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 442,
+   "norm": "school funding board",
+   "label": "school funding board",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 470,
+   "norm": "bopoda dofadi school lezoso",
+   "label": "bopoda dofadi school lezoso",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 599,
+   "norm": "draft doteti school rule",
+   "label": "draft doteti school rules",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 665,
+   "norm": "mamiba",
+   "label": "mamiba",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 737,
+   "norm": "notification",
+   "label": "notification",
+   "roles": 18,
+   "lang": "en"
+  },
+  {
+   "id": 898,
+   "norm": "mabupo 864",
+   "label": "mabupo 864",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 1043,
+   "norm": "school sukegu",
+   "label": "school sukegu",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 1301,
+   "norm": "fezere school",
+   "label": "fezere schools",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 1357,
+   "norm": "guzora",
+   "label": "guzora",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 1506,
+   "norm": "domude rule",
+   "label": "domude rules",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 1520,
+   "norm": "school misuse",
+   "label": "school misuse",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 1644,
+   "norm": "rugeke school",
+   "label": "rugeke schools",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 1655,
+   "norm": "misuse to school",
+   "label": "misuse to schools",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 2163,
+   "norm": "rozubo",
+   "label": "rozubo",
+   "roles": 18,
+   "lang": "en"
+  },
+  {
+   "id": 2501,
+   "norm": "fabapi school",
+   "label": "fabapi schools",
+   "roles": 18,
+   "lang": "en"
+  },
+  {
+   "id": 2552,
+   "norm": "school funding",
+   "label": "school funding",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 2570,
+   "norm": "rugeke grant",
+   "label": "rugeke grant",
+   "roles": 17,
+   "lang": "en"
+  },
+  {
+   "id": 2873,
+   "norm": "zuruge",
+   "label": "zuruge",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 3040,
+   "norm": "domude gimube",
+   "label": "domude gimube",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 3112,
+   "norm": "ravigi",
+   "label": "ravigi",
+   "roles": 18,
+   "lang": "en"
+  },
+  {
+   "id": 3148,
+   "norm": "grant",
+   "label": "grant",
+   "roles": 16,
+   "lang": "en"
+  },
+  {
+   "id": 3152,
+   "norm": "korina",
+   "label": "korinas",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 3184,
+   "norm": "spare grant",
+   "label": "spare grant",
+   "roles": 19,
+   "lang": "en"
+  },
+  {
+   "id": 3192,
+   "norm": "rufaro draft rule",
+   "label": "rufaro draft rules",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 3245,
+   "norm": "pagonu of misuse",
+   "label": "pagonu of misuse",
+   "roles": 3,
+   "lang": "en"
+  },
+  {
+   "id": 3396,
+   "norm": "supreme court",
+   "label": "supreme court",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 3672,
+   "norm": "sokiko pupofis",
+   "label": "sokiko pupofis",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 3756,
+   "norm": "zomepi sezaki",
+   "label": "zomepi sezaki",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 3965,
+   "norm": "madadi on school",
+   "label": "madadi on schools",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 3977,
+   "norm": "zuruge ravigi",
+   "label": "zuruge ravigi",
+   "roles": 3,
+   "lang": "en"
+  },
+  {
+   "id": 4373,
+   "norm": "school madadis",
+   "label": "school madadis",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4404,
+   "norm": "doteti school rule",
+   "label": "doteti school rules",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4485,
+   "norm": "judgment",
+   "label": "judgments",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4486,
+   "norm": "misuse",
+   "label": "misuse",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4488,
+   "norm": "policy",
+   "label": "policy",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4489,
+   "norm": "niroma",
+   "label": "niroma",
+   "roles": 3,
+   "lang": "en"
+  },
+  {
+   "id": 4491,
+   "norm": "baparo",
+   "label": "baparo",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4493,
+   "norm": "febimis",
+   "label": "febimis",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4495,
+   "norm": "dadore",
+   "label": "dadore",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4496,
+   "norm": "regepus",
+   "label": "regepus",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4498,
+   "norm": "act",
+   "label": "act",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4500,
+   "norm": "regila act",
+   "label": "regila act",
+   "roles": 3,
+   "lang": "en"
+  },
+  {
+   "id": 4514,
+   "norm": "circular",
+   "label": "circular",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4524,
+   "norm": "fopona",
+   "label": "fopona",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4545,
+   "norm": "rususa",
+   "label": "rususa",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4550,
+   "norm": "rule",
+   "label": "rule",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4556,
+   "norm": "momupi",
+   "label": "momupi",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4562,
+   "norm": "rekela",
+   "label": "rekela",
+   "roles": 2,
+   "lang": "en"
+  },
+  {
+   "id": 4572,
+   "norm": "duziro grant",
+   "label": "duziro grant",
+   "roles": 1,
+   "lang": "en"
+  },
+  {
+   "id": 4573,
+   "norm": "niroma ripeba",
+   "label": "niroma ripeba",
+   "roles": 1,
+   "lang": "en"
+  },
+  {
+   "id": 4574,
+   "norm": "fokudu",
+   "label": "fokudu",
+   "roles": 1,
+   "lang": "en"
+  },
+  {
+   "id": 4575,
+   "norm": "शब द१ शब द५",
+   "label": "शब्द१ शब्द५",
+   "roles": 1,
+   "lang": "hi"
+  },
+  {
+   "id": 4576,
+   "norm": "शब द४",
+   "label": "शब्द४",
+   "roles": 1,
+   "lang": "hi"
+  },
+  {
+   "id": 4577,
+   "norm": "spare",
+   "label": "spare",
+   "roles": 1,
+   "lang": "en"
+  },
+  {
+   "id": 4578,
+   "norm": "gesozo",
+   "label": "gesozo",
+   "roles": 1,
+   "lang": "en"
+  }
+ ]
+}

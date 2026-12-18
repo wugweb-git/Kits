@@ -1,0 +1,114 @@
+<?php
+/**
+ * Phase 4 (Retire) checks, run by tests/run.php: retire-model.php on the live lists of 25 Oct 2026
+ * (fixtures/phase2_live_sample.json, migrated as phase 2 migrates them), and the owner's rule "keep old until new is
+ * proven" (25 Oct 2026): phase 4 deletes and changes no old option, hides the old tabs by the phase switch and keeps
+ * every v1 path for a rollback.
+ *
+ * @package sourceweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	if ( 'cli' !== PHP_SAPI ) {
+		exit;
+	}
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+
+// phpcs:disable WordPress.WP.AlternativeFunctions, WordPress.Security.EscapeOutput -- a command-line test runner.
+
+$p4  = json_decode( file_get_contents( __DIR__ . '/fixtures/phase2_live_sample.json' ), true );
+$p4r = array();
+foreach ( $p4['rows'] as $r ) {
+	$p4r[] = $r + array( 'variants' => array(), 'src' => array(), 'categories' => array(), 'sections' => array(), 'query' => '', 'feed_id' => '', 'search_on' => 1, 'dismissed' => 0 );
+}
+$p4plan = sourceweb_kw_phase2_plan( $p4['relevance'], $p4['sources_option'], $p4['dismissed'], $p4r );
+$p4id   = 800000;
+$p4recs = array();
+foreach ( $p4plan['records'] as $r ) {
+	$r['id']  = $r['id'] ? $r['id'] : ++$p4id;
+	$p4recs[] = $r;
+}
+
+// The options as phase 2 left them on live: the lists are the mirrors rebuilt from the table.
+$p4mir                     = sourceweb_kw_mirrors( $p4recs );
+$p4rel                     = array_merge( $p4['relevance'], array_intersect_key( $p4mir, array_flip( SOURCEWEB_RETIRE_REL_LISTS ) ) );
+$p4cfg                     = $p4['sources_option'];
+$p4cfg['press']['queries'] = $p4mir['press'];
+$p4cfg['categories']       = sourceweb_kw_categories_in_order( $p4mir['categories'], (array) $p4['sources_option']['categories'] );
+
+$rp = sourceweb_retire_plan( $p4rel, $p4cfg, $p4['dismissed'], $p4recs );
+sourceweb_t( array() === $rp['conflicts'], 'phase 4 on the live lists: every word has its keyword record and role (' . implode( '; ', $rp['conflicts'] ) . ')' );
+sourceweb_t( array( 'sourceweb_relevance.strong', 'sourceweb_relevance.context', 'sourceweb_relevance.exclude', 'sourceweb_sources.categories', 'sourceweb_sources.keywords', 'sourceweb_sources.press.queries', 'sourceweb_sourcing_dismissed' ) === array_keys( $rp['counts'] ), 'phase 4 archives the 3 lists, the category words, the seed keywords, the press queries and the dismissed searches' );
+sourceweb_t( 11 === $rp['counts']['sourceweb_sources.press.queries'] && 4 === $rp['counts']['sourceweb_sourcing_dismissed'], 'the 11 press queries and the 4 dismissed searches' );
+sourceweb_t( $rp['archive']['sourceweb_relevance']['strong'] === $p4rel['strong'] && $rp['archive']['sourceweb_sources']['categories'] === $p4cfg['categories'], 'the archive holds the lists exactly as stored' );
+
+// The lists as they were before phase 2 (with the non-English words): those are planned, never conflicts.
+$rp1 = sourceweb_retire_plan( $p4['relevance'], $p4['sources_option'], $p4['dismissed'], $p4recs );
+sourceweb_t( array() === $rp1['conflicts'] && (bool) array_filter( $rp1['planned'], fn( $x ) => false !== strpos( $x, 'शब्द' ) ), 'Non-English words have no Sourcing role (standing rule): planned, not a conflict' );
+
+// What only the old lists hold stops the migration.
+$bad           = $p4rel;
+$bad['strong'] = array_merge( $bad['strong'], array( 'zebra crossing ban' ) );
+sourceweb_t( 1 === count( sourceweb_retire_plan( $bad, $p4cfg, $p4['dismissed'], $p4recs )['conflicts'] ), 'a word only the old list has is a conflict' );
+sourceweb_t( 1 === count( sourceweb_retire_plan( $p4rel, $p4cfg, array_merge( $p4['dismissed'], array( 'never dismissed here' ) ), $p4recs )['conflicts'] ), 'a dismissed search with no keyword record is a conflict' );
+$p4shown = sourceweb_retire_plan( $p4rel, $p4cfg, array_merge( $p4['dismissed'], array( 'school funding' ) ), $p4recs );
+sourceweb_t( array() === $p4shown['conflicts'] && (bool) array_filter( $p4shown['planned'], fn( $x ) => false !== strpos( $x, 'shown again' ) ), 'a search shown again since phase 2 (its record not dismissed) is planned: the record decides' );
+$badc                             = $p4cfg;
+$badc['categories']['environment'][] = 'unmapped word';
+sourceweb_t( 1 === count( sourceweb_retire_plan( $p4rel, $badc, $p4['dismissed'], $p4recs )['conflicts'] ), 'a category word with no Category record for that category is a conflict' );
+
+// The archive: checked against the options, and its checksums.
+$ar = sourceweb_retire_archive( $rp, '2026-10-27 10:00:00', 'sourceweb_backup_4_x' );
+sourceweb_t( array() === sourceweb_retire_archive_problems( $ar, $rp ), 'the archive matches the options it copies' );
+$ar2                                       = $ar;
+$ar2['values']['sourceweb_relevance']['strong'][] = 'x';
+sourceweb_t( (bool) sourceweb_retire_archive_problems( $ar2, $rp ), 'an archive that differs from the options is found' );
+$ar3                                  = $ar;
+$ar3['sums']['sourceweb_sourcing_dismissed'] = 'bad';
+sourceweb_t( (bool) sourceweb_retire_archive_problems( $ar3, $rp ), 'an archive whose checksum does not match is found' );
+
+// The policy from phase 4: no v1 keys, every v2 block; the v1 policy is found as such.
+$pol = array(
+	'publishers'  => array( 'blocked' => array(), 'allowed' => array(), 'gnews_allow_only' => false ),
+	'relevance'   => array( 'enabled' => false, 'strong' => array( 'a' ), 'context' => array(), 'exclude' => array() ),
+	'relay_hosts' => array( 'standardsboard.gov.example' ),
+	'keywords'    => array( array( 'label' => 'a' ) ),
+	'config'      => array(
+		'defaults'       => array(),
+		'keywords'       => array( 'a' ),
+		'sources'        => array(),
+		'categories'     => array(),
+		'sections'       => array(),
+		'press'          => array( 'enabled' => true, 'date_floor' => '2025-11-01', 'every_days' => 7, 'queries' => array( 'q' ) ),
+		'topic_tags'     => array(),
+		'category_names' => array(),
+		'schema'         => array( 'sources' => 2, 'keywords' => 2, 'rules' => 2 ),
+		'match'          => 'word',
+		'sources_v2'     => array( array( 'id' => 'courtwatch-top' ) ),
+		'keywords_v2'    => array(),
+		'sections_v2'    => array(),
+	),
+);
+sourceweb_t( 8 === count( sourceweb_retire_policy_problems( $pol ) ), 'the v1 policy: 3 relevance lists, 4 config keys and the press queries still sent' );
+$p4pol = sourceweb_retire_policy( $pol );
+sourceweb_t( array() === sourceweb_retire_policy_problems( $p4pol ), 'the phase 4 policy has no v1 keys and every v2 block' );
+sourceweb_t( array( 'enabled' => false ) === $p4pol['relevance'] && array( 'enabled' => true, 'date_floor' => '2025-11-01', 'every_days' => 7 ) === $p4pol['config']['press'] && $p4pol['relay_hosts'] === $pol['relay_hosts'] && $p4pol['publishers'] === $pol['publishers'], 'the switches, publishers, relay hosts, press settings and tag rules stay' );
+$p4nokw = array_diff_key( $pol, array( 'keywords' => 1 ) );
+sourceweb_t( $p4nokw === sourceweb_retire_policy( $p4nokw ), 'without the keyword table nothing is stripped (the workers keep the v1 lists)' );
+$p4nov2                         = $pol;
+$p4nov2['config']['sources_v2'] = array();
+sourceweb_t( $p4nov2 === sourceweb_retire_policy( $p4nov2 ), 'without sources_v2 nothing is stripped (the workers keep the v1 sources)' );
+sourceweb_t( in_array( 'keywords (the keyword table) is missing', sourceweb_retire_policy_problems( array( 'relevance' => array( 'enabled' => true ) ) ), true ), 'verify finds a missing keyword table also with the lists switch off' );
+sourceweb_t( array( 'config.sections_v2 is missing' ) === sourceweb_retire_policy_problems( array_merge( $p4pol, array( 'config' => array_diff_key( $p4pol['config'], array( 'sections_v2' => 1 ) ) ) ) ), 'a missing v2 block is found' );
+
+// Rollback order: phase 1–3 wait while phase 4 is migrated or half-migrated.
+sourceweb_t( '' !== sourceweb_retire_refusal( 3, 4, true ) && '' !== sourceweb_retire_refusal( 2, 3, true ) && '' === sourceweb_retire_refusal( 3, 3, false ) && '' === sourceweb_retire_refusal( 4, 4, true ), 'rollback --phase=1..3 refused while phase 4 is migrated' );
+
+// Keep old until new is proven (owner, 25 Oct 2026): nothing old deleted or changed; old tabs and v1 paths stay, switched.
+$p4_lists = (string) file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-lists.php' );
+$p4_kwa   = (string) file_get_contents( dirname( __DIR__ ) . '/includes/keywords/keyword-saves.php' );
+$p4_pol   = (string) file_get_contents( dirname( __DIR__ ) . '/includes/sources/sourcing-policy.php' );
+sourceweb_t( false === strpos( $p4_lists, "\$tabs['categories']" ) && false !== strpos( $p4_lists, "'sourceweb_sources_save_press'," ), 'the old Categories tab is gone; the Press settings still save through sourceweb_sources_sanitize()' );
+sourceweb_t( false !== strpos( $p4_kwa, '$old  = sourceweb_sourcing_phase() < 4;' ), 'the old lists are no longer rebuilt from phase 4 (at phase 3, after a rollback, the next keyword save rebuilds them)' );
+sourceweb_t( false !== strpos( $p4_pol, "if ( sourceweb_sourcing_phase() < 4 || ! function_exists( 'sourceweb_retire_policy' ) ) {" ) && false !== strpos( $p4_lists, "if ( sourceweb_sourcing_phase() >= 4 && function_exists( 'sourceweb_sourcing_kw_on' ) && sourceweb_sourcing_kw_on() ) { // phase 4: no v1 keys" ), 'the policy drops the v1 keys only from phase 4; the v1 code stays' );

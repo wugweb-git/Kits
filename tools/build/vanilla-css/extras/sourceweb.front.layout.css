@@ -1,0 +1,12 @@
+/* SourceWeb: the "On Instagram / In the news / On Google Maps" facts on a listing page. */
+.sourceweb-profile-h { margin: 0 0 var(--sourceweb-gap-s); font-size: var(--sourceweb-fs-l); text-wrap: balance; }
+.sourceweb-org-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sourceweb-gap); margin: 0 0 var(--sourceweb-space); }
+.sourceweb-org-fact { min-width: 0; padding: var(--sourceweb-gap); border: var(--sourceweb-border) solid var(--sourceweb-line); border-radius: var(--sourceweb-radius-card); background: var(--sourceweb-raised); }
+.sourceweb-org-fact--wide { grid-column: 1 / -1; }
+.sourceweb-org-fact dt { display: flex; align-items: center; gap: var(--sourceweb-s2); margin: 0 0 var(--sourceweb-s1); color: var(--sourceweb-muted); font-size: var(--sourceweb-fs-s); }
+.sourceweb-org-fact dd { margin: 0; overflow-wrap: anywhere; }
+.sourceweb-org-fact-ico { display: inline-flex; flex: none; }
+.sourceweb-org-news { margin: 0; padding-inline-start: 1.2em; }
+.sourceweb-glive { margin: 0 0 var(--sourceweb-space); }
+.sourceweb-glive-hours { margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.sourceweb-glive-attr { margin: var(--sourceweb-gap-s) 0 0; color: var(--sourceweb-muted); font-size: var(--sourceweb-fs-s); }

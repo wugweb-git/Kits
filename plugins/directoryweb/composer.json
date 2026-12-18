@@ -1,0 +1,28 @@
+{
+	"name": "wugweb/directoryweb",
+	"description": "The Directory in WordPress: listings with their places and types, a map and Near me, claims from the organisations, Claimed and Verified marks.",
+	"type": "wordpress-plugin",
+	"license": "GPL-3.0-or-later",
+	"authors": [
+		{
+			"name": "Wugweb",
+			"homepage": "https://wugweb.com/"
+		}
+	],
+	"require": {
+		"php": ">=8.0"
+	},
+	"require-dev": {
+		"wp-coding-standards/wpcs": "^3.1",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+	},
+	"config": {
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"scripts": {
+		"lint": "phpcs --standard=WordPress --extensions=php --ignore=vendor,assets/vendor,node_modules .",
+		"make-pot": "wp i18n make-pot . languages/directoryweb.pot --domain=directoryweb --exclude=vendor,assets/vendor,tests,node_modules"
+	}
+}

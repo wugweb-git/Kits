@@ -1,0 +1,221 @@
+/* RankWeb screens: only what the shared layer does not already give. Tokens only. */
+
+/* The row of Settings groups and views under the page title: buttons that wrap inside the page; the open one is filled. */
+body.pw-ui .rankweb-subnav + .rankweb-subnav { margin-top: calc(-1 * var(--rankweb-gap)); }
+
+/* A card with no note under its figure is not padded for one. */
+body.pw-ui .rankweb-kpi__delta:empty { display: none; }
+
+/* A card figure that is a word, not a number, wraps and uses the heading size. */
+body.pw-ui .rankweb-kpi__value--word { font: var(--rankweb-text-heading); white-space: normal; overflow: visible; }
+
+/* Plain tables (the Insights gaps, a report of changes, the redirect list) share the list-table look. */
+body.pw-ui table.rankweb-table { width: 100%; border-collapse: separate; border-spacing: 0; border: var(--rankweb-bw) solid var(--rankweb-border); border-radius: var(--rankweb-radius-card); background: var(--rankweb-surface); font: var(--rankweb-text-body); overflow: hidden; margin: 0 0 var(--rankweb-gap-loose); }
+body.pw-ui table.rankweb-table thead th, body.pw-ui table.rankweb-table thead td { background: var(--rankweb-surface-soft); font: var(--rankweb-text-label); text-align: left; padding: var(--rankweb-pad-cell-y) var(--rankweb-pad-cell-x); border-bottom: var(--rankweb-bw) solid var(--rankweb-border); vertical-align: middle; }
+body.pw-ui table.rankweb-table tbody td, body.pw-ui table.rankweb-table tbody th { text-align: left; padding: var(--rankweb-pad-cell-y) var(--rankweb-pad-cell-x); border-top: var(--rankweb-bw) solid var(--rankweb-border-soft); vertical-align: middle; font: var(--rankweb-text-body); font-variant-numeric: tabular-nums; }
+body.pw-ui table.rankweb-table tbody tr:first-child td, body.pw-ui table.rankweb-table tbody tr:first-child th { border-top: 0; }
+body.pw-ui table.rankweb-table tbody tr:hover { background: var(--rankweb-surface-hover); }
+body.pw-ui table.rankweb-table tbody th.check-column, body.pw-ui table.rankweb-table thead td.check-column { padding-left: var(--rankweb-pad-cell-x); }
+body.pw-ui table.rankweb-table td > .rankweb-state { border: 0; padding: var(--rankweb-gap) 0; }
+body.pw-ui .rankweb-table-wrap table.rankweb-table { min-width: 28rem; }
+body.pw-ui .rankweb-barcell { display: inline-flex; align-items: center; gap: var(--rankweb-gap); font-variant-numeric: tabular-nums; }
+body.pw-ui .rankweb-barcell > span:first-child { min-width: var(--rankweb-space-6); }
+body.pw-ui .rankweb-barcell .rankweb-progress { width: 5rem; }
+
+/* Redirects: one line to a row, the actions as icon buttons. */
+body.pw-ui #rankweb-rl-bulk { min-width: var(--rankweb-w-field-s); }
+body.pw-ui table.rankweb-table--two th:first-child, body.pw-ui table.rankweb-table--two td:first-child { width: 50%; }
+body.pw-ui .rankweb-rl-url { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.pw-ui .rankweb-rl-actions { display: inline-flex; gap: var(--rankweb-gap-icon); align-items: center; }
+body.pw-ui .rankweb-table th, body.pw-ui .rankweb-table td { white-space: nowrap; }
+body.pw-ui .rankweb-table td.column-wrap { white-space: normal; }
+
+/* Groups of checkboxes in a field. */
+body.pw-ui .rankweb-choices { display: flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight) var(--rankweb-gap-loose); border: 0; margin: 0; padding: 0; }
+body.pw-ui label:has(> input[type="checkbox"]), body.pw-ui label:has(> input[type="radio"]) { display: inline-flex; align-items: center; gap: var(--rankweb-gap-icon); min-height: var(--rankweb-space-5); }
+body.pw-ui .wp-list-table label:has(> input[type="checkbox"]) { display: revert; min-height: 0; }
+body.pw-ui .rankweb-row__actions .rankweb-check { white-space: nowrap; }
+body.pw-ui .rankweb-logo-controls { display: inline-flex; flex-wrap: wrap; gap: var(--rankweb-gap-tight); }
+body.pw-ui .rankweb-actions form { display: inline-flex; }
+
+/* Plain tools: the full width of the page. */
+body.pw-ui .rankweb-rl { max-width: var(--rankweb-w-page); }
+body.pw-ui .rankweb-card > .rankweb-field { max-width: var(--rankweb-w-page); }
+
+/* Rows fit the content area at every width (the same guard as the Search Insights screens): the admin frame and a card never grow
+   past the window; a field's hint is a block that wraps, no wider than prose. */
+body.pw-ui #wpcontent, body.pw-ui #wpbody, body.pw-ui #wpbody-content { box-sizing: border-box; min-width: 0; }
+body.pw-ui .rankweb-card { box-sizing: border-box; min-width: 0; max-width: 100%; }
+body.pw-ui .rankweb-field > label, body.pw-ui .rankweb-field > .rankweb-label { overflow-wrap: break-word; }
+body.pw-ui .rankweb-field__body .rankweb-hint { display: block; max-width: var(--rankweb-w-prose); overflow-wrap: anywhere; }
+body.pw-ui .rankweb-seo-field { box-sizing: border-box; width: 100%; }
+
+/* Ratio bars in the WordPress Dashboard box. */
+body.pw-ui .rankweb-meters { list-style: none; margin: 0 0 var(--rankweb-gap-loose); padding: 0; display: grid; gap: var(--rankweb-gap); }
+body.pw-ui .rankweb-meter { margin: 0; display: flex; flex-direction: column; gap: var(--rankweb-gap-icon); align-items: flex-start; }
+body.pw-ui .rankweb-meter__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--rankweb-gap-tight); width: 100%; }
+body.pw-ui .rankweb-meter__label { font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+body.pw-ui .rankweb-meter__num { font: var(--rankweb-text-label-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.pw-ui .rankweb-meter .rankweb-progress { width: 100%; }
+body.pw-ui .rankweb-dash-chart { margin: 0 0 var(--rankweb-gap-loose); }
+
+/* The More from Kits fold-out of a list (a report's lines, the list behind each number). */
+body.pw-ui .rankweb-more { max-width: var(--rankweb-w-page); margin: 0 0 var(--rankweb-section-space); }
+
+/* The WordPress Dashboard box: headings in the box carry the same type roles as a screen. */
+#rankweb_dashboard h3 { font: var(--rankweb-text-subheading); margin: 0 0 var(--rankweb-gap-tight); }
+#rankweb_dashboard .rankweb-cards { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--rankweb-gap); }
+
+
+/* "Open the list behind each number": a button that shows the row of list buttons. */
+body.pw-ui .rankweb-more .rankweb-btn-group { margin-top: var(--rankweb-gap); }
+body.pw-ui .rankweb-more .rankweb-btn-group[hidden] { display: none; }
+
+/* The Skills tab: one card per skill, facts as a two-column list. */
+body.pw-ui .rankweb-skill { margin: 0 0 var(--rankweb-gap); padding: var(--rankweb-gap) var(--rankweb-space-4); }
+body.pw-ui .rankweb-skill h3 { margin: 0 0 var(--rankweb-gap-tight); font: var(--rankweb-text-subheading); }
+body.pw-ui .rankweb-skill__facts { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--rankweb-gap-tight) var(--rankweb-gap); margin: 0; }
+body.pw-ui .rankweb-skill__facts dt { color: var(--rankweb-text-muted); font: var(--rankweb-text-meta); padding-top: var(--rankweb-space-half); }
+body.pw-ui .rankweb-skill__facts dd { margin: 0; overflow-wrap: break-word; }
+@media (max-width: 600px) { body.pw-ui .rankweb-skill__facts { grid-template-columns: 1fr; } }
+/* Add a skill: a folded card; the owner's entries carry a Remove button. */
+body.pw-ui .rankweb-skill-add summary { cursor: pointer; font: var(--rankweb-text-subheading); }
+body.pw-ui .rankweb-skill-add[open] summary { margin-bottom: var(--rankweb-gap-tight); }
+body.pw-ui .rankweb-skill-add .rankweb-skill__facts { margin-bottom: var(--rankweb-gap); }
+body.pw-ui .rankweb-skill__remove { margin-top: var(--rankweb-gap-tight); }
+
+/* ---------- Header and navigation bar (as InsightWeb's) ---------- */
+/* One dark bar under the WordPress admin bar: the wordmark, then every tab with its icon. The tabs never wrap or scroll sideways.
+   --rankweb-fs-brand is the wordmark size, the same as InsightWeb's (1.07rem). */
+body.pw-ui .rankweb-topnav { --rankweb-fs-brand: 1.07rem; --rankweb-h-topnav: 3.6rem; --rankweb-bw-current: 2px; --rankweb-bw-marker: 3px; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--rankweb-gap); box-sizing: border-box; min-height: var(--rankweb-h-topnav); margin: 0; padding: 0 var(--rankweb-gap-loose); background: var(--rankweb-gray-900); color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-topnav__brand { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--rankweb-gap-tight) var(--rankweb-gap-icon); border-radius: var(--rankweb-radius-btn); color: var(--rankweb-gray-0); font: var(--rankweb-fw-bold) var(--rankweb-fs-brand)/1 var(--rankweb-font-sans); text-decoration: none; }
+body.pw-ui .rankweb-topnav__brand:hover { color: var(--rankweb-gray-0); text-decoration: none; }
+body.pw-ui .rankweb-topnav__rank { color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-topnav__web { color: var(--rankweb-gray-400); }
+body.pw-ui .rankweb-topnav__score { --rankweb-score-good: #5fd17d; --rankweb-score-ok: #f2c14e; --rankweb-score-bad: #ff8f85; --rankweb-fs-score: 11px; flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-topnav__score svg { display: block; }
+body.pw-ui .rankweb-topnav__score-track { stroke: var(--rankweb-gray-600); }
+body.pw-ui .rankweb-topnav__score-arc { stroke: var(--rankweb-score-ok); }
+body.pw-ui .rankweb-topnav__score--good .rankweb-topnav__score-arc { stroke: var(--rankweb-score-good); }
+body.pw-ui .rankweb-topnav__score--bad .rankweb-topnav__score-arc { stroke: var(--rankweb-score-bad); }
+body.pw-ui .rankweb-topnav__score-num { fill: currentColor; font: var(--rankweb-fw-bold) var(--rankweb-fs-score)/1 var(--rankweb-font-sans); }
+body.pw-ui .rankweb-topnav__list { display: flex; flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; align-items: stretch; min-width: 0; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .rankweb-topnav__list > li { display: flex; margin: 0; }
+body.pw-ui .rankweb-topnav__link { display: inline-flex; align-items: center; gap: var(--rankweb-gap-icon); min-height: var(--rankweb-h-control-lg); padding: 0 var(--rankweb-gap-tight); white-space: nowrap; color: var(--rankweb-gray-200); font: var(--rankweb-text-button); text-decoration: none; box-shadow: inset 0 calc(-1 * var(--rankweb-bw-current)) 0 transparent; }
+body.pw-ui .rankweb-topnav__link:hover { color: var(--rankweb-gray-0); background: var(--rankweb-gray-800); text-decoration: none; }
+body.pw-ui .rankweb-topnav__link.is-current, body.pw-ui .rankweb-topnav__link[aria-current="page"] { color: var(--rankweb-gray-0); font-weight: var(--rankweb-fw-semibold); box-shadow: inset 0 calc(-1 * var(--rankweb-bw-current)) 0 var(--rankweb-gray-0); }
+body.pw-ui .rankweb-topnav a:focus-visible, body.pw-ui .rankweb-topnav button:focus-visible { outline: 2px solid var(--rankweb-gray-0); outline-offset: -2px; box-shadow: none; }
+body.pw-ui .rankweb-topnav__toggle { display: none; align-items: center; gap: var(--rankweb-gap-icon); min-height: var(--rankweb-h-control-lg); margin-left: auto; padding: 0 var(--rankweb-gap); border: 0; border-radius: var(--rankweb-radius-btn); background: transparent; color: var(--rankweb-gray-0); font: var(--rankweb-text-button); cursor: pointer; }
+body.pw-ui .rankweb-topnav__toggle:hover, body.pw-ui .rankweb-topnav__toggle[aria-expanded="true"] { background: var(--rankweb-gray-800); }
+/* Drop-downs: a group (Tools, Settings) is a parent with its children. With a script the parent is a button, and its children open below
+   it on click, Enter or Space; without one the parent is a link (Tools to its first tool, Settings to Settings). */
+body.pw-ui .rankweb-topnav__group { position: relative; display: flex; align-items: stretch; }
+body.pw-ui .rankweb-topnav__sub { display: none; margin: 0; padding: 0; list-style: none; }
+body.pw-ui .rankweb-topnav__sub > li { display: flex; margin: 0; }
+body.pw-ui .rankweb-topnav__parent { display: none; align-items: center; gap: var(--rankweb-gap-icon); border: 0; border-radius: var(--rankweb-radius-btn); background: transparent; cursor: pointer; }
+body.pw-ui .rankweb-topnav__parent:hover { background: var(--rankweb-gray-800); }
+body.pw-ui .rankweb-topnav__parent .rankweb-ico { width: .75rem; height: .75rem; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__parent-link { display: none; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__parent { display: inline-flex; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__sub { display: none; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin-top: var(--rankweb-gap-icon); padding: var(--rankweb-gap-tight) 0; background: var(--rankweb-gray-900); border-radius: var(--rankweb-radius-1); box-shadow: var(--rankweb-shadow-overlay); animation: rankweb-nav-in 150ms ease-out; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub > li { width: 100%; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub .rankweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--rankweb-gap-loose); box-shadow: none; }
+body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub .rankweb-topnav__link.is-current { box-shadow: inset var(--rankweb-bw-marker) 0 0 var(--rankweb-gray-0); }
+/* Without a script the bar shows the same eight top-level items, and each group's children are hidden until the group has focus or the pointer is
+   over it: then they show in a panel under the parent (the parent is a link, so a click still lands somewhere). */
+body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__group:focus-within .rankweb-topnav__sub, body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__group:hover .rankweb-topnav__sub { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; z-index: 100; min-width: 12rem; margin: 0; padding: var(--rankweb-gap-tight) 0; background: var(--rankweb-gray-900); border-radius: var(--rankweb-radius-1); box-shadow: var(--rankweb-shadow-overlay); }
+body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__sub > li { width: 100%; }
+body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__sub .rankweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--rankweb-gap-loose); box-shadow: none; }
+body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__sub .rankweb-topnav__link.is-current { box-shadow: inset var(--rankweb-bw-marker) 0 0 var(--rankweb-gray-0); }
+@media (max-width: 600px) {
+  body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__group { position: static; }
+  body.pw-ui .rankweb-topnav:not(.is-js) .rankweb-topnav__sub { left: 0; right: 0; min-width: 0; }
+}
+@keyframes rankweb-nav-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.pw-ui .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub { animation: none; } }
+/* Set apart on the right: Skills starts after a rule; More from Kits is the lighter, promotional item. */
+body.pw-ui .rankweb-topnav__end { margin-left: var(--rankweb-gap); padding-left: var(--rankweb-gap); box-shadow: inset var(--rankweb-bw) 0 0 var(--rankweb-gray-600); }
+body.pw-ui .rankweb-topnav__promo .rankweb-topnav__link { font-weight: var(--rankweb-fw-regular); color: var(--rankweb-gray-400); }
+body.pw-ui .rankweb-topnav__promo .rankweb-topnav__link:hover { color: var(--rankweb-gray-0); }
+/* Narrow: the bar needs 812 px on one line (811.2 measured as InsightWeb's, with the drop-downs closed and the widest tab current: the
+   wordmark 79 px, the tabs 686 px with their icons, the chevrons and the rule before Skills, the 12 px gap, and 34 px of bar padding, 18 left and
+   16 right). The bar is the plugin area: W - 160 px with the WordPress menu open, so the row fits from 987 px (15 px to spare); with the
+   menu folded it is W - 36 px, so the row fits from 863 px (body.folded), also with 15 px to spare. Below those widths the bar shows the
+   wordmark and a Menu button, and the groups open in the Menu as an accordion. With no script the tabs stay on the bar, wrapped onto a
+   second line. The SEO Score ring at the right end adds 52 px (its 40 px and the bar's own 12 px flex gap; the ring has no margin of its own), so the cut-offs are 1038 px and 914 px (986 + 52
+   and 862 + 52). */
+@media (max-width: 1038px) {
+  body.pw-ui:not(.folded) .rankweb-topnav { flex-wrap: wrap; }
+  body.pw-ui:not(.folded) .rankweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__list { display: none; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js.is-open .rankweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--rankweb-gap-icon); padding: var(--rankweb-gap-tight) 0; background: var(--rankweb-gray-900); border-radius: var(--rankweb-radius-1); box-shadow: var(--rankweb-shadow-overlay); }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js.is-open .rankweb-topnav__list > li { width: 100%; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js.is-open .rankweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--rankweb-gap-loose); box-shadow: none; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js.is-open .rankweb-topnav__link.is-current, body.pw-ui:not(.folded) .rankweb-topnav.is-js.is-open .rankweb-topnav__link[aria-current="page"] { box-shadow: inset var(--rankweb-bw-marker) 0 0 var(--rankweb-gray-0); }
+}
+@media (max-width: 914px) {
+  body.pw-ui.folded .rankweb-topnav { flex-wrap: wrap; }
+  body.pw-ui.folded .rankweb-topnav__list { flex-wrap: wrap; justify-content: flex-start; }
+  body.pw-ui.folded .rankweb-topnav.is-js { flex-wrap: nowrap; }
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__list { display: none; }
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__toggle { display: inline-flex; }
+  body.pw-ui.folded .rankweb-topnav.is-js.is-open .rankweb-topnav__list { display: flex; flex-direction: column; position: absolute; top: 100%; right: 0; left: 0; z-index: 100; margin-top: var(--rankweb-gap-icon); padding: var(--rankweb-gap-tight) 0; background: var(--rankweb-gray-900); border-radius: var(--rankweb-radius-1); box-shadow: var(--rankweb-shadow-overlay); }
+  body.pw-ui.folded .rankweb-topnav.is-js.is-open .rankweb-topnav__list > li { width: 100%; }
+  body.pw-ui.folded .rankweb-topnav.is-js.is-open .rankweb-topnav__link { width: 100%; box-sizing: border-box; padding: 0 var(--rankweb-gap-loose); box-shadow: none; }
+  body.pw-ui.folded .rankweb-topnav.is-js.is-open .rankweb-topnav__link.is-current, body.pw-ui.folded .rankweb-topnav.is-js.is-open .rankweb-topnav__link[aria-current="page"] { box-shadow: inset var(--rankweb-bw-marker) 0 0 var(--rankweb-gray-0); }
+}
+
+/* The Menu (narrow screens, where the tabs do not fit on the bar): the same groups as an accordion inside it; no fly-outs. Its targets
+   are the control height (44 px) or more. */
+@media (max-width: 1038px) {
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--rankweb-gap-loose); }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub .rankweb-topnav__link { padding-left: calc(var(--rankweb-gap-loose) * 2); }
+  body.pw-ui:not(.folded) .rankweb-topnav.is-js .rankweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 var(--rankweb-bw) 0 var(--rankweb-gray-600); }
+}
+@media (max-width: 914px) {
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__group { flex-direction: column; width: 100%; }
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__parent { width: 100%; box-sizing: border-box; justify-content: space-between; padding: 0 var(--rankweb-gap-loose); }
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__group.is-open .rankweb-topnav__sub .rankweb-topnav__link { padding-left: calc(var(--rankweb-gap-loose) * 2); }
+  body.pw-ui.folded .rankweb-topnav.is-js .rankweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 var(--rankweb-bw) 0 var(--rankweb-gray-600); }
+}
+/* Header: the open tab's name as the page title (the screen's own sub-navigation follows it). */
+body.pw-ui .rankweb-head { margin-bottom: var(--rankweb-gap-loose); }
+body.pw-ui .rankweb-head__title { font-size: var(--rankweb-fs-page-title); font-weight: var(--rankweb-fw-bold); }
+
+/* Footer: one quiet line at the very bottom of every screen: the modules switched on, the last count and the version. */
+body.pw-ui .rankweb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rankweb-gap-icon) var(--rankweb-gap); margin: var(--rankweb-section-space) 0 0; font: var(--rankweb-text-meta); color: var(--rankweb-text-muted); }
+body.pw-ui .rankweb-foot > span + span::before { content: "\00b7"; margin-right: var(--rankweb-gap); color: var(--rankweb-border-strong); }
+
+/* WordPress's own measures the bar lines up with (RankWeb keeps raw values in tokens): --rankweb-wp-pad is #wpcontent's left padding
+   (20 px, 10 px at 782 px and below); --rankweb-topnav-inset puts the wordmark's text where the page title starts. RankWeb keeps
+   WordPress's own .wrap margin (2 px left; 0 at 782 px and below), so the title is 22 px in from the bar's left edge at 783 px and up
+   (the 20 px padding and the 2 px margin), less the wordmark's own 4 px padding = 18 px; at 782 px and below it is 10 px in = 6 px.
+   (InsightWeb's .wrap has a 20 px margin, so its insets are 36 px and 18 px.) --rankweb-adminbar-h is the admin bar's height at 600 px
+   and below. */
+body.pw-ui { --rankweb-wp-pad: 20px; --rankweb-topnav-inset: 18px; --rankweb-adminbar-h: 46px; --rankweb-fs-page-title: 1.625rem; }
+@media (max-width: 782px) { body.pw-ui { --rankweb-wp-pad: 10px; --rankweb-topnav-inset: 6px; } }
+/* The bar runs the full width of the plugin area, from the WordPress menu to the window edge: it bleeds out of #wpcontent's left
+   padding (no right padding to undo), and the wordmark's text starts where the page title starts. */
+body.pw-ui .rankweb-topnav { margin-left: calc(-1 * var(--rankweb-wp-pad)); margin-right: 0; padding-left: var(--rankweb-topnav-inset); }
+/* At 600 px and below WordPress makes the admin bar absolute and pads #wpbody by its 46 px height. The bar sits before #wpbody, so it
+   takes that offset itself, and #wpbody's padding is dropped on this screen, so the content lands where it did before. */
+@media (max-width: 600px) {
+  body.pw-ui .rankweb-topnav { margin-top: var(--rankweb-adminbar-h); }
+  body.pw-ui #wpcontent:has(> .rankweb-topnav) > #wpbody { padding-top: 0; }
+  /* The bar's own top margin must not collapse out of #wpcontent: that would move #wpcontent, and the absolute admin bar inside it, down by 46 px. */
+  body.pw-ui #wpcontent:has(> .rankweb-topnav) { display: flow-root; }
+  /* Sticky bar: the bar stays at the top while the page scrolls. The admin bar is absolute here, so it has scrolled away before the bar
+     sticks and the bar never covers it. The open Menu scrolls inside the screen. Focus and in-page anchors clear the bar. */
+  body.pw-ui .rankweb-topnav { position: sticky; top: 0; z-index: 50; }
+  body.pw-ui .rankweb-topnav.is-js.is-open .rankweb-topnav__list { flex-wrap: nowrap; max-height: calc(100vh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; }
+  html:has(body.pw-ui) { scroll-padding-top: 3.6rem; }
+  body.pw-ui [id] { scroll-margin-top: 3.6rem; }
+}
+/* Tab icons 14 px, as on InsightWeb's bar. */
+body.pw-ui .rankweb-topnav__link .rankweb-ico { width: .875rem; height: .875rem; }

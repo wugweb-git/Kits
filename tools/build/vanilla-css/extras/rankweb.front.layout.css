@@ -1,0 +1,13 @@
+/* RankWeb: classes printed into pages (FAQ blocks, camp cards, HTML sitemap groups, silo links, reprint note). */
+.rankweb-camp-card { box-sizing: border-box; padding: var(--rankweb-space); border: var(--rankweb-border) solid var(--rankweb-line); border-radius: var(--rankweb-radius-card); background: var(--rankweb-raised); }
+.rankweb-hub-faq, .rankweb-camp-faq { max-width: var(--rankweb-prose); margin: var(--rankweb-space) 0; }
+.rankweb-crumbs-more { color: var(--rankweb-muted); }
+.rankweb-more-group { margin: 0 0 var(--rankweb-space); }
+.rankweb-more-head { margin: 0 0 var(--rankweb-gap); text-wrap: balance; }
+.rankweb-term-chips { margin: 0 0 var(--rankweb-gap); }
+.rankweb-reprint-badge { margin-top: var(--rankweb-space); padding: var(--rankweb-gap) var(--rankweb-s4); border: var(--rankweb-border) solid var(--rankweb-line); border-left-width: 4px; border-radius: var(--rankweb-radius); background: var(--rankweb-surface); color: var(--rankweb-muted); font-size: var(--rankweb-fs-s); }
+.rankweb-silo-links { margin: var(--rankweb-space) 0; }
+.rankweb-silo-heading { margin: 0 0 var(--rankweb-gap-s); font-weight: var(--rankweb-strong); color: var(--rankweb-ink); }
+.rankweb-silo-links ul { margin: 0; padding-inline-start: 1.2em; }
+.rankweb-silo-link { display: inline-block; min-height: var(--rankweb-control-h); line-height: var(--rankweb-control-h); color: var(--rankweb-link); }
+.rankweb-silo-link:focus-visible { outline: 2px solid var(--rankweb-focus); outline-offset: 2px; }

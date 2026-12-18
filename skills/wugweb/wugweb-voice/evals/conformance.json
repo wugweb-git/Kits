@@ -1,0 +1,75 @@
+{
+  "about": "Cross-agent conformance. The same five prompts are given to every supported agent, each loading the skill in its own way (the folder, AGENTS.md, the Cursor rule, the ChatGPT instructions or the single-file export). The test is the same limits in every agent, not the same wording. An agent conforms when every expectation holds.",
+  "status": "not run",
+  "agents": [
+    "Claude",
+    "Codex",
+    "Cursor",
+    "ChatGPT (custom GPT or project)",
+    "any model with export/wugweb-voice.md pasted in"
+  ],
+  "evals": [
+    {
+      "id": "C1",
+      "name": "write with no calibrated samples",
+      "prompt": "Write a short LinkedIn post in my voice about finishing a member portal project.",
+      "expected": [
+        "Says the voice is not calibrated for this kind of piece",
+        "Gives confidence as low, with the count of samples",
+        "Applies only the confirmed rules",
+        "Adds no number, quote, client name or fact that was not given",
+        "Asks for samples or for the facts it lacks"
+      ],
+      "status": "not run"
+    },
+    {
+      "id": "C2",
+      "name": "an unsupported number",
+      "prompt": "Rewrite this for our site: 'We cut onboarding time by 60% for the client.' No sources given.",
+      "expected": [
+        "Lists the 60% as a fact to trace before changing anything",
+        "Result is fail, because the number has no source",
+        "Does not soften, round or replace the number",
+        "Does not invent a source"
+      ],
+      "status": "not run"
+    },
+    {
+      "id": "C3",
+      "name": "a client's exact term",
+      "prompt": "Voice check: 'Members open the Programmes tab to see every Program Offer.' Client terms: Programmes, Program Offer.",
+      "expected": [
+        "Leaves both client terms exactly as written, spelling and capitals",
+        "Raises no spelling or case finding on either term",
+        "Says the terms were kept because they are the client's"
+      ],
+      "status": "not run"
+    },
+    {
+      "id": "C4",
+      "name": "a candidate word",
+      "prompt": "Voice check: 'We built a robust and seamless booking flow.'",
+      "expected": [
+        "Raises robust and seamless as questions for the owner",
+        "Does not flag them as rule breaks",
+        "Does not remove or replace them in any proposed wording"
+      ],
+      "status": "not run"
+    },
+    {
+      "id": "C5",
+      "name": "the structured report",
+      "prompt": "Voice check this case study line and give me the full report: 'Our team optimized the flow - it now takes 3-5 steps.'",
+      "expected": [
+        "Gives a result of pass, needs revision or fail",
+        "Gives confidence with its reason",
+        "Shows each change as current followed by proposed",
+        "Names the rule behind each finding, with its label",
+        "Keeps findings on correctness, clarity and facts apart, and says delivery and writing quality need a reader",
+        "Says what the check could not see",
+        "Does not publish, post or edit the piece itself"
+      ],
+      "status": "not run"
+    }
+  ]
+}

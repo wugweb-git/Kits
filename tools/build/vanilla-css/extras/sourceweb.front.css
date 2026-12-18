@@ -1,0 +1,3 @@
+/* SourceWeb: the relative date on news cards. */
+.sourceweb-card-time { margin: 0; font-family: inherit; font-size: var(--sourceweb-fs-s); line-height: 1.4; color: var(--sourceweb-muted); }
+.sourceweb-rel-time { color: inherit; white-space: nowrap; font-variant-numeric: tabular-nums; }

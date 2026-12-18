@@ -1,0 +1,83 @@
+<?php
+/**
+ * Opportunity sources the site fetches itself, once a day. Used where a source blocks the workers' servers
+ * but answers this host. None by default: a site lists its own through the filter sourceweb_site_opportunity_sources
+ * (each: name, org, url, kind 'sjm', type).
+ *
+ * Same rules as the worker (sourceweb-workers, sources.yaml): factual listing only (title, organisation,
+ * place, link), published directly, duplicates skipped by source URL. Items go through sourceweb_ingest().
+ *
+ * @package sourceweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Site-fetched sources: none by default; a site adds its own (name, org, url, kind, type). */
+function sourceweb_site_opportunity_sources() {
+	return array_values( array_filter( (array) apply_filters( 'sourceweb_site_opportunity_sources', array() ), 'is_array' ) );
+}
+
+/**
+ * Roles on a Simple Job Manager page.
+ *
+ * @param string $html Page HTML.
+ * @return array<int, array{title: string, place: string}>
+ */
+function sourceweb_parse_sjm( $html ) {
+	$doc = new DOMDocument();
+	libxml_use_internal_errors( true );
+	$doc->loadHTML( '<?xml encoding="utf-8"?>' . $html );
+	libxml_clear_errors();
+	$xp    = new DOMXPath( $doc );
+	$roles = array();
+	foreach ( $xp->query( "//div[contains(concat(' ', normalize-space(@class), ' '), ' sjm-item ')]" ) as $item ) {
+		$t = $xp->query( ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sjm-title ')]", $item )->item( 0 );
+		$p = $xp->query( ".//*[contains(concat(' ', normalize-space(@class), ' '), ' sjm-location ')]", $item )->item( 0 );
+		$title = $t ? trim( preg_replace( '/\s+/u', ' ', $t->textContent ) ) : '';
+		if ( '' !== $title ) {
+			$roles[] = array( 'title' => $title, 'place' => $p ? trim( preg_replace( '/\s+/u', ' ', $p->textContent ) ) : '' );
+		}
+	}
+	return $roles;
+}
+
+/** Fetch every site source and ingest new roles. Returns counts per source. */
+function sourceweb_fetch_site_opportunities() {
+	$report = array();
+	foreach ( sourceweb_site_opportunity_sources() as $src ) {
+		$res = wp_remote_get( $src['url'], array( 'timeout' => 30, 'user-agent' => 'SourceWebWorkers/1.0 (+' . home_url( '/' ) . ')' ) );
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			$report[ $src['name'] ] = 'fetch failed';
+			continue;
+		}
+		$roles = 'sjm' === $src['kind'] ? sourceweb_parse_sjm( wp_remote_retrieve_body( $res ) ) : array();
+		$new   = 0;
+		foreach ( $roles as $r ) {
+			$summary = $src['org'] . ': ' . $r['title'] . '.' . ( $r['place'] ? ' Location: ' . $r['place'] . '.' : '' ) . " Details and how to apply are on the organisation's page.";
+			$req     = new WP_REST_Request( 'POST', '/sourceweb/v1/ingest' );
+			$req->set_body_params(
+				array(
+					'type'             => 'opportunity',
+					'title'            => $r['title'],
+					'summary'          => $summary,
+					'source_url'       => strtok( $src['url'], '#' ) . '#' . sanitize_title( $r['title'] ),
+					'source_name'      => $src['name'],
+					'source_date'      => wp_date( 'Y-m-d' ),
+					'org_name'         => $src['org'],
+					'place'            => $r['place'],
+					'opportunity_type' => $src['type'],
+				)
+			);
+			$out = sourceweb_ingest( $req );
+			if ( $out instanceof WP_REST_Response && 'created' === ( $out->get_data()['status'] ?? '' ) ) {
+				$new++;
+			}
+		}
+		$report[ $src['name'] ] = count( $roles ) . " roles, $new new";
+	}
+	update_option( 'sourceweb_site_opportunities_last', array( 'at' => wp_date( 'c' ), 'report' => $report ), false );
+	return $report;
+}
+// Not fetched (owner, 9 Oct 2026): add_action( 'sourceweb_daily', 'sourceweb_fetch_site_opportunities' ); turns it back on.

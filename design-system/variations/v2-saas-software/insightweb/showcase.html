@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InsightWeb UI/UX Showcase</title>
+<link rel="stylesheet" href="css/admin.css">
+<style>
+:root {
+  --insightweb-gray-0: #fff; --insightweb-gray-50: #fafafa; --insightweb-gray-100: #f6f6f6;
+  --insightweb-gray-150: #ececec; --insightweb-gray-200: #d0d0d0; --insightweb-gray-400: #8a8a8a;
+  --insightweb-gray-600: #52575c; --insightweb-gray-800: #3a3a3a; --insightweb-gray-900: #1a1a1a;
+  --insightweb-space-1: 4px; --insightweb-space-2: 8px; --insightweb-space-3: 12px;
+  --insightweb-space-4: 16px; --insightweb-space-5: 24px; --insightweb-space-6: 32px;
+  --insightweb-space-7: 48px; --insightweb-space-8: 64px;
+  --insightweb-radius-1: 8px; --insightweb-radius-2: 16px; --insightweb-radius-3: 24px;
+  --insightweb-radius-full: 999px;
+  --insightweb-fs-1: .75rem; --insightweb-fs-2: .8125rem; --insightweb-fs-3: .875rem;
+  --insightweb-fs-4: 1rem; --insightweb-fs-5: 1.125rem; --insightweb-fs-6: 1.5rem;
+  --insightweb-fs-7: 2rem; --insightweb-fs-h2: 1.25rem;
+  --insightweb-fw-regular: 400; --insightweb-fw-medium: 500; --insightweb-fw-semibold: 600;
+  --insightweb-fw-bold: 700;
+  --insightweb-lh-none: 1; --insightweb-lh-tight: 1.2; --insightweb-lh-snug: 1.35;
+  --insightweb-lh-body: 1.5; --insightweb-ls-normal: 0; --insightweb-ls-tight: -.01em;
+  --insightweb-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --insightweb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, Monaco, monospace;
+  --insightweb-shadow-overlay: 0 8px 24px rgba(0, 0, 0, .18);
+  --insightweb-dur: 160ms; --insightweb-dur-slow: 240ms;
+  --insightweb-z-overlay: 9999;
+  --insightweb-surface: var(--insightweb-gray-0);
+  --insightweb-surface-soft: var(--insightweb-gray-100);
+  --insightweb-surface-hover: var(--insightweb-gray-50);
+  --insightweb-text: var(--insightweb-gray-900);
+  --insightweb-text-muted: var(--insightweb-gray-600);
+  --insightweb-border: var(--insightweb-gray-200);
+  --insightweb-border-soft: var(--insightweb-gray-150);
+  --insightweb-border-strong: var(--insightweb-gray-400);
+  --insightweb-accent: var(--insightweb-gray-900);
+  --insightweb-accent-text: var(--insightweb-gray-0);
+  --insightweb-accent-hover: var(--insightweb-gray-800);
+  --insightweb-focus: var(--insightweb-gray-900);
+  --insightweb-bar-track: var(--insightweb-gray-150);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: var(--insightweb-text-body); color: var(--insightweb-text); background: #fafafa; line-height: 1.5; padding: 24px; }
+.showcase { max-width: 1200px; margin: 0 auto; }
+h1 { font: var(--insightweb-text-display); margin-bottom: 8px; }
+h2 { font: var(--insightweb-text-title); margin: 40px 0 16px; color: var(--insightweb-text); }
+h3 { font: var(--insightweb-text-heading); margin: 24px 0 8px; color: var(--insightweb-text); }
+p.desc { font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); max-width: 70ch; margin-bottom: 24px; }
+.section { background: #fff; border: 1px solid var(--insightweb-border); border-radius: 16px; padding: 24px; margin-bottom: 32px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin: 24px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin: 16px 0; }
+label { font: var(--insightweb-text-label); color: var(--insightweb-text); display: block; margin-bottom: 4px; }
+.hint { font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); margin-top: 4px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--insightweb-border-strong); border-radius: 8px; color: var(--insightweb-text); background: var(--insightweb-surface); min-height: 36px; font: var(--insightweb-text-button); padding: 0 16px; text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--insightweb-text); background: var(--insightweb-surface-soft); }
+.btn--primary { background: var(--insightweb-accent); border-color: var(--insightweb-accent); color: var(--insightweb-accent-text); }
+.btn--primary:hover { background: var(--insightweb-accent-hover); border-color: var(--insightweb-accent-hover); }
+.btn--ghost { border-color: transparent; background: transparent; }
+.btn--ghost:hover { background: var(--insightweb-surface-soft); }
+.btn--danger { color: var(--insightweb-error-text); border-color: var(--insightweb-error-border); }
+.btn--danger:hover { background: var(--insightweb-error-bg); border-color: var(--insightweb-error-text); color: var(--insightweb-error-text); }
+.btn--sm { min-height: 32px; padding: 0 8px; font-size: var(--insightweb-fs-2); }
+.btn--lg { min-height: 44px; padding: 0 20px; font-size: var(--insightweb-fs-3); }
+.btn[disabled] { background: var(--insightweb-surface-soft); border-color: var(--insightweb-border); color: var(--insightweb-text-muted); border-style: dashed; cursor: not-allowed; pointer-events: none; }
+.input, select, textarea { box-sizing: border-box; border: 1px solid var(--insightweb-border-strong); border-radius: 8px; padding: 4px 12px; min-height: 36px; font: var(--insightweb-text-body); background: var(--insightweb-surface); color: var(--insightweb-text); max-width: 100%; }
+.input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--insightweb-text); outline: 2px solid var(--insightweb-focus); outline-offset: 1px; }
+.status { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border: 1px solid var(--insightweb-neutral-border); border-radius: 999px; background: var(--insightweb-neutral-bg); color: var(--insightweb-neutral-text); font: var(--insightweb-text-meta); font-weight: 600; white-space: nowrap; }
+.status--success { background: var(--insightweb-success-bg); border-color: var(--insightweb-success-border); color: var(--insightweb-success-text); }
+.status--error { background: var(--insightweb-error-bg); border-color: var(--insightweb-error-border); color: var(--insightweb-error-text); }
+.status--warning { background: var(--insightweb-warning-bg); border-color: var(--insightweb-warning-border); color: var(--insightweb-warning-text); }
+.status--info { background: var(--insightweb-info-bg); border-color: var(--insightweb-info-border); color: var(--insightweb-info-text); }
+.notice { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: 1px solid var(--insightweb-border); border-left-width: 4px; border-radius: 8px; background: var(--insightweb-surface); color: var(--insightweb-text); font: var(--insightweb-text-body); margin-bottom: 12px; }
+.notice--success { background: var(--insightweb-success-bg); border-color: var(--insightweb-success-border); color: var(--insightweb-success-text); }
+.notice--error { background: var(--insightweb-error-bg); border-color: var(--insightweb-error-border); color: var(--insightweb-error-text); }
+.notice--warning { background: var(--insightweb-warning-bg); border-color: var(--insightweb-warning-border); color: var(--insightweb-warning-text); }
+.notice--info { background: var(--insightweb-info-bg); border-color: var(--insightweb-info-border); color: var(--insightweb-info-text); }
+.field { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 16px; align-items: start; padding: 12px 0; border-top: 1px solid var(--insightweb-border-soft); }
+.field:first-child { border-top: 0; }
+.card { background: var(--insightweb-surface); border: 1px solid var(--insightweb-border); border-radius: 16px; padding: 16px 20px; }
+.panel { background: var(--insightweb-surface); border: 1px solid var(--insightweb-border); border-radius: 24px; padding: 24px 32px; }
+.kpi { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 20px; background: var(--insightweb-surface); border: 1px solid var(--insightweb-border); border-radius: 16px; }
+.kpi__label { font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+.kpi__value { font: var(--insightweb-text-display); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi__delta { min-height: 1.35em; font: var(--insightweb-text-meta); font-weight: 600; font-variant-numeric: tabular-nums; }
+.delta--up { color: var(--insightweb-success-text); }
+.delta--down { color: var(--insightweb-error-text); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+.btn--done { border-color: var(--insightweb-success-border); background: var(--insightweb-success-bg); color: var(--insightweb-success-text); }
+.notice--neutral { background: var(--insightweb-neutral-bg); border-color: var(--insightweb-neutral-border); color: var(--insightweb-neutral-text); }
+</style>
+</head>
+<body class="pw-ui">
+<div class="showcase">
+<h1>InsightWeb UI/UX Showcase</h1>
+<p class="desc">Self-contained render of the InsightWeb admin design system. Inlined CSS — opens in any browser, no external dependencies.</p>
+
+<section class="section">
+<h2>Buttons</h2>
+<div class="actions">
+<button class="btn">Default</button>
+<button class="btn btn--primary">Primary</button>
+<button class="btn btn--ghost">Ghost</button>
+<button class="btn btn--danger">Danger</button>
+<button class="btn btn--sm">Small</button>
+<button class="btn btn--lg">Large</button>
+<button class="btn" disabled>Disabled</button>
+<button class="btn btn--done">Done</button>
+</div>
+</section>
+
+<section class="section">
+<h2>Status Pills</h2>
+<div class="pills">
+<span class="status">Neutral</span>
+<span class="status status--success">Success</span>
+<span class="status status--error">Error</span>
+<span class="status status--warning">Warning</span>
+<span class="status status--info">Info</span>
+</div>
+</section>
+
+<section class="section">
+<h2>Notices</h2>
+<div class="notice notice--success"><strong>Success:</strong> Operation completed successfully.</div>
+<div class="notice notice--error"><strong>Error:</strong> Something went wrong.</div>
+<div class="notice notice--warning"><strong>Warning:</strong> Please review the settings.</div>
+<div class="notice notice--info"><strong>Info:</strong> New version available.</div>
+<div class="notice notice--neutral"><strong>Neutral:</strong> Informational note.</div>
+</section>
+
+<section class="section">
+<h2>Form Fields</h2>
+<div class="field">
+<label>Site Title</label>
+<div><input class="input" type="text" value="My InsightWeb Site"><p class="hint">The public-facing name of your site.</p></div>
+</div>
+<div class="field">
+<label>Email</label>
+<div><input class="input" type="email" value="admin@example.com"><p class="hint">Used for notifications and admin contact.</p></div>
+</div>
+<div class="field">
+<label>Select Option</label>
+<div><select class="input"><option>Option 1</option><option>Option 2</option><option>Option 3</option></select></div>
+</div>
+<div class="field">
+<label>Description</label>
+<div><textarea class="input" rows="3">A brief description of your site.</textarea></div>
+</div>
+</section>
+
+<section class="section">
+<h2>Cards &amp; Panels</h2>
+<div class="grid">
+<div class="col"><div class="card"><h3>Card Title</h3><p class="hint">Card content with standard body styling.</p></div></div>
+<div class="col"><div class="card"><h3>Card Title</h3><p class="hint">Another card with a hairline border.</p></div></div>
+<div class="col"><div class="panel"><h3>Panel</h3><p class="hint">A panel uses larger padding and stronger radius.</p></div></div>
+</div>
+</section>
+</div>
+</body>
+</html>

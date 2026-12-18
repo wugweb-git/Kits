@@ -1,0 +1,1 @@
+# Files allowed to hold the visible text in a string literal, each with the reason. Empty on purpose: tenant wording lives in sites/<tenant>/.

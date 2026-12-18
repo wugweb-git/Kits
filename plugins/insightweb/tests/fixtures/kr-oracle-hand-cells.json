@@ -1,0 +1,2690 @@
+{
+ "_about": "Synthetic hand fixtures from the Keyword Rank harness oracle (variant B, f11=missing, r5=missing, clicks=reject, volume resolved by the oracle). Raw inputs, the site curve, and the oracle's expected states and scores. No real site data.",
+ "cells": [
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C4",
+    "coverage": 65.0,
+    "id": "kr-c4-notion",
+    "rejected": [],
+    "score": 73,
+    "score_raw": 72.6923076923077,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 70,
+     "E": null,
+     "M": null,
+     "O": 77
+    }
+   },
+   "file": "hand_core.json",
+   "id": "kr-c4-notion",
+   "kw": {
+    "clicks28": 2,
+    "growth": null,
+    "impr28": 389,
+    "live_pos": null,
+    "pos28": 30,
+    "position_source": "ok",
+    "trends": 0
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C1",
+    "coverage": 80.0,
+    "id": "edge-3",
+    "rejected": [],
+    "score": 48,
+    "score_raw": 48.25,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 50,
+     "M": null,
+     "O": 20
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-3",
+   "kw": {
+    "clicks28": 5,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 3,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "edge-3.0001",
+    "rejected": [],
+    "score": 59,
+    "score_raw": 58.705882352941174,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 50,
+     "M": null,
+     "O": 70
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-3.0001",
+   "kw": {
+    "clicks28": 5,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 3.0001,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "edge-10",
+    "rejected": [],
+    "score": 69,
+    "score_raw": 69.29411764705883,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 50,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-10",
+   "kw": {
+    "clicks28": 1,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 10,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C3",
+    "coverage": 80.0,
+    "id": "edge-10.0001",
+    "rejected": [],
+    "score": 74,
+    "score_raw": 73.625,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 50,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-10.0001",
+   "kw": {
+    "clicks28": 1,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 10.0001,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C3",
+    "coverage": 80.0,
+    "id": "edge-20",
+    "rejected": [],
+    "score": 80,
+    "score_raw": 79.875,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-20",
+   "kw": {
+    "clicks28": 1,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 20,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C4",
+    "coverage": 75.0,
+    "id": "edge-20.0001",
+    "rejected": [],
+    "score": 75,
+    "score_raw": 75.46666666666667,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-20.0001",
+   "kw": {
+    "clicks28": 1,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 20.0001,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C3",
+    "coverage": 80.0,
+    "id": "edge-null-live",
+    "rejected": [],
+    "score": 80,
+    "score_raw": 79.875,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-null-live",
+   "kw": {
+    "clicks28": 2,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": 12.4,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C5",
+    "coverage": 100.0,
+    "id": "edge-null-nolive",
+    "rejected": [],
+    "score": 16,
+    "score_raw": 16.0,
+    "states": {
+     "D": "fail",
+     "E": "na",
+     "M": "pass",
+     "O": "na"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 0,
+     "E": null,
+     "M": 40,
+     "O": null
+    }
+   },
+   "file": "hand_core.json",
+   "id": "edge-null-nolive",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 0,
+    "live_pos": null,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": 40
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "m-trends0",
+    "rejected": [],
+    "score": 81,
+    "score_raw": 81.05882352941177,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-trends0",
+   "kw": {
+    "clicks28": 5,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": 0
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "m-trends5",
+    "rejected": [],
+    "score": 70,
+    "score_raw": 69.65,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 5,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-trends5",
+   "kw": {
+    "clicks28": 5,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": 5
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "m-growthneg-trends0",
+    "rejected": [],
+    "score": 69,
+    "score_raw": 68.9,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "fail",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 0,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-growthneg-trends0",
+   "kw": {
+    "clicks28": 5,
+    "growth": -1,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": 0
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "m-growthneg-trends30",
+    "rejected": [],
+    "score": 73,
+    "score_raw": 73.4,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 30,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-growthneg-trends30",
+   "kw": {
+    "clicks28": 5,
+    "growth": -1,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": 30
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "m-growth-pos",
+    "rejected": [],
+    "score": 74,
+    "score_raw": 74.3,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 36,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-growth-pos",
+   "kw": {
+    "clicks28": 5,
+    "growth": 1.8,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": 30
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "m-growth-cap",
+    "rejected": [],
+    "score": 84,
+    "score_raw": 83.9,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 100,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-growth-cap",
+   "kw": {
+    "clicks28": 5,
+    "growth": 7,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "m-growth-trends-failed",
+    "rejected": [],
+    "score": 81,
+    "score_raw": 81.05882352941177,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-growth-trends-failed",
+   "kw": {
+    "clicks28": 5,
+    "growth": "failed",
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": "failed"
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "m-growth-zero",
+    "rejected": [],
+    "score": 69,
+    "score_raw": 68.9,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "fail",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 0,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "m-growth-zero",
+   "kw": {
+    "clicks28": 5,
+    "growth": 0,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "e-fail",
+    "rejected": [],
+    "score": 58,
+    "score_raw": 57.529411764705884,
+    "states": {
+     "D": "pass",
+     "E": "fail",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 0,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "e-fail",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C2",
+    "coverage": 81.25,
+    "id": "e-na",
+    "rejected": [],
+    "score": 46,
+    "score_raw": 46.15384615384615,
+    "states": {
+     "D": "fail",
+     "E": "na",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 0,
+     "E": null,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "e-na",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 0,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C3",
+    "coverage": 70.0,
+    "id": "e-missing-bucket",
+    "rejected": [],
+    "score": 77,
+    "score_raw": 77.0,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "e-missing-bucket",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 15,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 65.0,
+    "id": "contradictory-clicks-gt-impr",
+    "rejected": [
+     {
+      "field": "clicks28",
+      "reason": "clicks_gt_impr",
+      "source": "search_console"
+     }
+    ],
+    "score": 61,
+    "score_raw": 61.23076923076923,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 28,
+     "E": null,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "contradictory-clicks-gt-impr",
+   "kw": {
+    "clicks28": 20,
+    "growth": null,
+    "impr28": 10,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 55.0,
+    "id": "o-pos-failed",
+    "rejected": [],
+    "score": 71,
+    "score_raw": 70.72727272727273,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "missing"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_core.json",
+   "id": "o-pos-failed",
+   "kw": {
+    "clicks28": 4,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 7.4,
+    "position_source": "failed",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "d-cap",
+    "rejected": [],
+    "score": 100,
+    "score_raw": 100.0,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 100,
+     "E": 100,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_core.json",
+   "id": "d-cap",
+   "kw": {
+    "clicks28": 1000,
+    "growth": null,
+    "impr28": 20000,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C4",
+    "coverage": 90.0,
+    "id": "o-far-70",
+    "rejected": [],
+    "score": 43,
+    "score_raw": 42.888888888888886,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": 50,
+     "O": 18
+    }
+   },
+   "file": "hand_core.json",
+   "id": "o-far-70",
+   "kw": {
+    "clicks28": 0,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 70,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "11": 0.02,
+    "12": 0.02,
+    "13": 0.02,
+    "14": 0.01,
+    "16": 0.01,
+    "17": 0.01,
+    "18": 0.01,
+    "19": 0.01,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04,
+    "9": 0.03
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C4",
+    "coverage": 65.0,
+    "id": "o-far-150",
+    "rejected": [],
+    "score": 33,
+    "score_raw": 33.23076923076923,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": null,
+     "O": 0
+    }
+   },
+   "file": "hand_core.json",
+   "id": "o-far-150",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 150,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "12": 0.02,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C1",
+    "coverage": 50.0,
+    "id": "cov-c1-50-DO",
+    "rejected": [],
+    "score": 47,
+    "score_raw": 47.2,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": null,
+     "O": 20
+    }
+   },
+   "file": "hand_coverage.json",
+   "id": "cov-c1-50-DO",
+   "kw": {
+    "clicks28": 10,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 2,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "12": 0.02,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C2",
+    "coverage": 50.0,
+    "id": "cov-c2-50-DM",
+    "rejected": [],
+    "score": 44,
+    "score_raw": 43.8,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "pass",
+     "O": "missing"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": 20,
+     "O": null
+    }
+   },
+   "file": "hand_coverage.json",
+   "id": "cov-c2-50-DM",
+   "kw": {
+    "clicks28": 1,
+    "growth": 1,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 9.2,
+    "position_source": "failed",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "12": 0.02,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C4",
+    "coverage": 50.0,
+    "id": "cov-c4-50-DE",
+    "rejected": [],
+    "score": 63,
+    "score_raw": 63.2,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "missing"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_coverage.json",
+   "id": "cov-c4-50-DE",
+   "kw": {
+    "clicks28": 1,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 20.4,
+    "position_source": "failed",
+    "trends": 0
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "12": 0.02,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C3",
+    "coverage": 45.0,
+    "id": "cov-c3-45",
+    "rejected": [],
+    "score": null,
+    "score_raw": null,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "missing"
+    },
+    "status": "not_enough_data",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_coverage.json",
+   "id": "cov-c3-45",
+   "kw": {
+    "clicks28": 2,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 12.2,
+    "position_source": "failed",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "12": 0.02,
+    "20": 0.01,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.04
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C1",
+    "coverage": 40.0,
+    "id": "cov-c1-40",
+    "rejected": [],
+    "score": null,
+    "score_raw": null,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "missing"
+    },
+    "status": "not_enough_data",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_coverage.json",
+   "id": "cov-c1-40",
+   "kw": {
+    "clicks28": 1,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 2,
+    "position_source": "failed",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.0
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 80.0,
+    "id": "f11-zero-clicks3",
+    "rejected": [],
+    "score": 71,
+    "score_raw": 70.5,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": 50,
+     "O": 100
+    }
+   },
+   "file": "hand_f11.json",
+   "id": "f11-zero-clicks3",
+   "kw": {
+    "clicks28": 3,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 8,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.0
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 80.0,
+    "id": "f11-zero-clicks0",
+    "rejected": [],
+    "score": 71,
+    "score_raw": 70.5,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": 50,
+     "O": 100
+    }
+   },
+   "file": "hand_f11.json",
+   "id": "f11-zero-clicks0",
+   "kw": {
+    "clicks28": 0,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 8.4,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.0
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 85.0,
+    "id": "f11-nonzero-bucket",
+    "rejected": [],
+    "score": 66,
+    "score_raw": 65.76470588235294,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 80,
+     "M": null,
+     "O": 70
+    }
+   },
+   "file": "hand_f11.json",
+   "id": "f11-nonzero-bucket",
+   "kw": {
+    "clicks28": 4,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 4.6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "4": 0.08,
+    "5": 0.05,
+    "6": 0.05,
+    "7": 0.04,
+    "8": 0.0
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 65.0,
+    "id": "f11-r3-8.5",
+    "rejected": [],
+    "score": 75,
+    "score_raw": 75.23076923076923,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_f11.json",
+   "id": "f11-r3-8.5",
+   "kw": {
+    "clicks28": 2,
+    "growth": null,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 8.5,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "5": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C5",
+    "coverage": 60.0,
+    "id": "vol-kp-glimpse-bing",
+    "rejected": [],
+    "score": 85,
+    "score_raw": 85.0,
+    "states": {
+     "D": "pass",
+     "E": "na",
+     "M": "missing",
+     "O": "na"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 85,
+     "E": null,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_f5_volume.json",
+   "id": "vol-kp-glimpse-bing",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 0,
+    "live_pos": null,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": 1400.0
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "5": 0.05
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C5",
+    "coverage": 60.0,
+    "id": "vol-kp-failed-bing",
+    "rejected": [],
+    "score": 0,
+    "score_raw": 0.0,
+    "states": {
+     "D": "fail",
+     "E": "na",
+     "M": "missing",
+     "O": "na"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 0,
+     "E": null,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_f5_volume.json",
+   "id": "vol-kp-failed-bing",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 0,
+    "live_pos": null,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "5": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C5",
+    "coverage": 60.0,
+    "id": "vol-glimpse-only",
+    "rejected": [],
+    "score": 93,
+    "score_raw": 93.0,
+    "states": {
+     "D": "pass",
+     "E": "na",
+     "M": "missing",
+     "O": "na"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 93,
+     "E": null,
+     "M": null,
+     "O": null
+    }
+   },
+   "file": "hand_f5_volume.json",
+   "id": "vol-glimpse-only",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 0,
+    "live_pos": null,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": 2800.0
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "20": 0.01,
+    "3": 0.1,
+    "5": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C4",
+    "coverage": 65.0,
+    "id": "vol-impr-plus-kp",
+    "rejected": [],
+    "score": 93,
+    "score_raw": 92.92307692307692,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 96,
+     "E": null,
+     "M": null,
+     "O": 88
+    }
+   },
+   "file": "hand_f5_volume.json",
+   "id": "vol-impr-plus-kp",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 700,
+    "live_pos": null,
+    "pos28": 25,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": 2800.0
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "12": 0.02,
+    "20": 0.01,
+    "5": 0.05,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C4",
+    "coverage": 50.0,
+    "id": "gsc-failed-c4-50pct",
+    "rejected": [],
+    "score": 74,
+    "score_raw": 74.0,
+    "states": {
+     "D": "missing",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": null,
+     "E": null,
+     "M": 60,
+     "O": 88
+    }
+   },
+   "file": "hand_gsc_failed.json",
+   "id": "gsc-failed-c4-50pct",
+   "kw": {
+    "clicks28": "failed",
+    "growth": 3,
+    "impr28": "failed",
+    "live_pos": 25,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "failed",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "12": 0.02,
+    "20": 0.01,
+    "5": 0.05,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 65.0,
+    "id": "gsc-failed-volume-only",
+    "rejected": [],
+    "score": 96,
+    "score_raw": 96.23076923076923,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 93,
+     "E": null,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_gsc_failed.json",
+   "id": "gsc-failed-volume-only",
+   "kw": {
+    "clicks28": null,
+    "growth": null,
+    "impr28": null,
+    "live_pos": 6,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "failed",
+   "volume_28d": 2800.0
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "12": 0.02,
+    "20": 0.01,
+    "5": 0.05,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C5",
+    "coverage": 40.0,
+    "id": "gsc-failed-c5-trends",
+    "rejected": [],
+    "score": null,
+    "score_raw": null,
+    "states": {
+     "D": "missing",
+     "E": "na",
+     "M": "pass",
+     "O": "na"
+    },
+    "status": "not_enough_data",
+    "sub": {
+     "D": null,
+     "E": null,
+     "M": 50,
+     "O": null
+    }
+   },
+   "file": "hand_gsc_failed.json",
+   "id": "gsc-failed-c5-trends",
+   "kw": {
+    "clicks28": "failed",
+    "growth": null,
+    "impr28": "failed",
+    "live_pos": null,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": 50
+   },
+   "site_gsc": "failed",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "12": 0.02,
+    "20": 0.01,
+    "5": 0.05,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C3",
+    "coverage": 35.0,
+    "id": "gsc-failed-c3-nothing",
+    "rejected": [],
+    "score": null,
+    "score_raw": null,
+    "states": {
+     "D": "missing",
+     "E": "missing",
+     "M": "missing",
+     "O": "pass"
+    },
+    "status": "not_enough_data",
+    "sub": {
+     "D": null,
+     "E": null,
+     "M": null,
+     "O": 100
+    }
+   },
+   "file": "hand_gsc_failed.json",
+   "id": "gsc-failed-c3-nothing",
+   "kw": {
+    "clicks28": "failed",
+    "growth": null,
+    "impr28": "failed",
+    "live_pos": 12,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": 0
+   },
+   "site_gsc": "failed",
+   "volume_28d": null
+  },
+  {
+   "curve": {},
+   "expected": {
+    "at_floor": false,
+    "cohort": "C2",
+    "coverage": 45.0,
+    "id": "nc-c2-45pct",
+    "rejected": [],
+    "score": null,
+    "score_raw": null,
+    "states": {
+     "D": "missing",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "not_enough_data",
+    "sub": {
+     "D": null,
+     "E": null,
+     "M": 20,
+     "O": 70
+    }
+   },
+   "file": "hand_gsc_not_connected.json",
+   "id": "nc-c2-45pct",
+   "kw": {
+    "clicks28": null,
+    "growth": 1,
+    "impr28": null,
+    "live_pos": 4,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "not_connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {},
+   "expected": {
+    "at_floor": true,
+    "cohort": "C4",
+    "coverage": 50.0,
+    "id": "nc-c4-50pct-half",
+    "rejected": [],
+    "score": 77,
+    "score_raw": 76.5,
+    "states": {
+     "D": "missing",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": null,
+     "E": null,
+     "M": 100,
+     "O": 53
+    }
+   },
+   "file": "hand_gsc_not_connected.json",
+   "id": "nc-c4-50pct-half",
+   "kw": {
+    "clicks28": null,
+    "growth": 5,
+    "impr28": null,
+    "live_pos": 40,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "not_connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "7": 0.036
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C1",
+    "coverage": 100.0,
+    "id": "opt-c1",
+    "rejected": [],
+    "score": 43,
+    "score_raw": 42.6,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 50,
+     "M": 20,
+     "O": 20
+    }
+   },
+   "file": "hand_options_floor.json",
+   "id": "opt-c1",
+   "kw": {
+    "clicks28": 10,
+    "growth": 1,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 2.0,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "7": 0.036
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C5",
+    "coverage": 100.0,
+    "id": "opt-c5",
+    "rejected": [],
+    "score": 32,
+    "score_raw": 32.0,
+    "states": {
+     "D": "fail",
+     "E": "na",
+     "M": "pass",
+     "O": "na"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 0,
+     "E": null,
+     "M": 80,
+     "O": null
+    }
+   },
+   "file": "hand_options_floor.json",
+   "id": "opt-c5",
+   "kw": {
+    "clicks28": 0,
+    "growth": null,
+    "impr28": 0,
+    "live_pos": null,
+    "pos28": null,
+    "position_source": "ok",
+    "trends": 80
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "10": 0.02,
+    "2": 0.2,
+    "3": 0.1,
+    "7": 0.036
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "floor-54.5",
+    "rejected": [],
+    "score": 55,
+    "score_raw": 54.5,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "fail",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 28,
+     "M": 0,
+     "O": 100
+    }
+   },
+   "file": "hand_options_floor.json",
+   "id": "floor-54.5",
+   "kw": {
+    "clicks28": 1,
+    "growth": -1,
+    "impr28": 99,
+    "live_pos": null,
+    "pos28": 7,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "2": 0.2,
+    "3": 0.1,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C1",
+    "coverage": 70.0,
+    "id": "rej-negative",
+    "rejected": [
+     {
+      "field": "clicks28",
+      "reason": "clicks_negative",
+      "source": "search_console"
+     }
+    ],
+    "score": 48,
+    "score_raw": 48.0,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": 50,
+     "O": 20
+    }
+   },
+   "file": "hand_reject_clicks.json",
+   "id": "rej-negative",
+   "kw": {
+    "clicks28": -3,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 2,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "2": 0.2,
+    "3": 0.1,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 80.0,
+    "id": "rej-over-impr",
+    "rejected": [
+     {
+      "field": "clicks28",
+      "reason": "clicks_gt_impr",
+      "source": "search_console"
+     }
+    ],
+    "score": 71,
+    "score_raw": 70.5,
+    "states": {
+     "D": "pass",
+     "E": "missing",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": null,
+     "M": 50,
+     "O": 100
+    }
+   },
+   "file": "hand_reject_clicks.json",
+   "id": "rej-over-impr",
+   "kw": {
+    "clicks28": 150,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "2": 0.2,
+    "3": 0.1,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C2",
+    "coverage": 100.0,
+    "id": "ok-control",
+    "rejected": [],
+    "score": 72,
+    "score_raw": 72.4,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 80,
+     "M": 50,
+     "O": 100
+    }
+   },
+   "file": "hand_reject_clicks.json",
+   "id": "ok-control",
+   "kw": {
+    "clicks28": 4,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 6,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "2": 0.2,
+    "3": 0.1,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": true,
+    "cohort": "C1",
+    "coverage": 100.0,
+    "id": "ok-equal-impr",
+    "rejected": [],
+    "score": 64,
+    "score_raw": 63.6,
+    "states": {
+     "D": "pass",
+     "E": "pass",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 100,
+     "M": 50,
+     "O": 20
+    }
+   },
+   "file": "hand_reject_clicks.json",
+   "id": "ok-equal-impr",
+   "kw": {
+    "clicks28": 100,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 1,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  },
+  {
+   "curve": {
+    "1": 0.3,
+    "2": 0.2,
+    "3": 0.1,
+    "6": 0.05
+   },
+   "expected": {
+    "at_floor": false,
+    "cohort": "C1",
+    "coverage": 100.0,
+    "id": "ok-zero-clicks",
+    "rejected": [],
+    "score": 34,
+    "score_raw": 33.6,
+    "states": {
+     "D": "pass",
+     "E": "fail",
+     "M": "pass",
+     "O": "pass"
+    },
+    "status": "scored",
+    "sub": {
+     "D": 54,
+     "E": 0,
+     "M": 50,
+     "O": 20
+    }
+   },
+   "file": "hand_reject_clicks.json",
+   "id": "ok-zero-clicks",
+   "kw": {
+    "clicks28": 0,
+    "growth": 2.5,
+    "impr28": 100,
+    "live_pos": null,
+    "pos28": 3,
+    "position_source": "ok",
+    "trends": null
+   },
+   "site_gsc": "connected",
+   "volume_28d": null
+  }
+ ],
+ "variant": "B|f11=missing|f5=kp_glimpse:latest|floor=raw|r5=missing|clicks=reject|tie=kp|undated=exclude"
+}

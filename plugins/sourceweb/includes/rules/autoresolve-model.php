@@ -1,0 +1,264 @@
+<?php
+/**
+ * Review-queue rules (owner, 13 and 14 Nov 2026: "you don't have to put me on review"): what to do with a waiting value
+ * for a field that already holds a value. No WordPress calls, so tests/autoresolve-tests.php runs it on its own.
+ *
+ * sourceweb_ar_decide() returns approve (write it), reject (nothing new, or another place or page) or leave (a real
+ * difference: the owner decides). A field with no value yet follows the plugin's own rules, not these.
+ *
+ * - Address: adds nothing (same words, spelling variants, "No." prefixes): reject. Holds everything now there and more:
+ *   approve. A low-tier source that differs: keep the current address.
+ * - Postal code: the same code (case, spaces and hyphens aside): reject.
+ * - Phone: an extra number, never a replacement: approve.
+ * - Facebook, Instagram, X, LinkedIn, YouTube: a post, photo or video link is not the page: reject. The same page with a
+ *   suffix, query string or www: reject. A current link with no page name: approve. A low-tier different link: reject.
+ * - Website: the same page or site: reject.
+ * - Email: the same address: reject. A near-identical one is a typo fix only when the proposal carries the organisation's
+ *   own website name and the current one does not: approve; any other near-identical one: reject.
+ *
+ * @package sourceweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Words an address match ignores, before a site's own (filter sourceweb_address_stop_words: its country, its local address words). */
+const SOURCEWEB_AR_STOP = array( 'near', 'opposite', 'behind', 'the', 'of', 'and', 'at', 'no', 'house', 'plot', 'flat' );
+
+/** Mail domains a typo may be fixed to, before a site's own (filter sourceweb_mail_domains). */
+const SOURCEWEB_AR_MAIL_DOMAINS = array( 'gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'live.com', 'icloud.com' );
+
+/** First path words that are not a page name on a social site. */
+const SOURCEWEB_AR_GENERIC = array( 'people', 'pages', 'pg', 'profile.php', 'groups', 'public', 'p', 'in', 'company', 'user', 'channel', 'c', 'id', 'sharer', 'share.php', 'login', 'home', 'watch' );
+
+/**
+ * The words of an address (lower case, stop words removed, each once).
+ *
+ * @param string $s Address.
+ * @return string[]
+ */
+function sourceweb_ar_tokens( $s ) {
+	$s   = strtolower( html_entity_decode( wp_strip_all_tags( (string) $s ) ) );
+	$s   = preg_replace( '/[^a-z0-9\/ ]+/', ' ', $s );
+	$out  = array();
+	$stop = array_merge( SOURCEWEB_AR_STOP, array_map( 'strtolower', sourceweb_site_words( 'sourceweb_address_stop_words' ) ) );
+	foreach ( preg_split( '/\s+/', $s ) as $w ) {
+		if ( '' !== $w && ! in_array( $w, $stop, true ) && ! in_array( $w, $out, true ) ) {
+			$out[] = $w;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Whether a word is in a set, spelling variants included (84% alike, four letters or more).
+ *
+ * @param string   $w   Word.
+ * @param string[] $set Words.
+ * @return bool
+ */
+function sourceweb_ar_in( $w, array $set ) {
+	foreach ( $set as $s ) {
+		if ( $w === $s ) {
+			return true;
+		}
+		if ( strlen( $w ) >= 4 && strlen( $s ) >= 4 ) {
+			similar_text( $w, $s, $pct );
+			if ( $pct >= 84 ) {
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+/**
+ * A link without scheme, www, query string, fragment and closing slash, and without a trailing /about, /posts etc.
+ *
+ * @param string $u Link.
+ * @return string
+ */
+function sourceweb_ar_url( $u ) {
+	$u = strtolower( trim( (string) $u ) );
+	$u = preg_replace( '#^https?://(www\.|m\.|mobile\.|web\.)?#', '', $u );
+	$u = preg_replace( '/[?#].*$/', '', $u );
+	$u = rtrim( $u, '/' );
+	return (string) preg_replace( '#/(about|about_us|info|posts|photos|videos|home|featured|community|reviews|contact|contact_us|reels|events)$#', '', $u );
+}
+
+/** The fields the rules cover (the five social fields are one group, "social"). */
+const SOURCEWEB_AR_FIELDS = array(
+	'address'    => 'Address',
+	'postal_code' => 'Postal code',
+	'phone'      => 'Phone',
+	'social'     => 'Facebook, Instagram, X, LinkedIn, YouTube',
+	'website'    => 'Website',
+	'email'      => 'Email',
+);
+
+/** The five fields of the "social" group. */
+const SOURCEWEB_AR_SOCIAL = array( 'facebook', 'instagram', 'x', 'linkedin', 'youtube' );
+
+/** What a rule can do with a waiting value. */
+const SOURCEWEB_AR_ACTIONS = array(
+	'approve' => 'Apply it',
+	'reject'  => 'Reject it and keep the current value',
+	'leave'   => 'Leave it for a person',
+);
+
+/**
+ * The conditions a rule can use: key => label and the fields it makes sense for (the order here is the order the form
+ * lists them in).
+ *
+ * @return array<string, array{label: string, fields: string[]}>
+ */
+function sourceweb_ar_conditions() {
+	$social = array( 'social' );
+	return array(
+		'any'            => array( 'label' => 'always (anything that reaches this rule)', 'fields' => array_keys( SOURCEWEB_AR_FIELDS ) ),
+		'low_tier'       => array( 'label' => 'the source is low tier', 'fields' => array_keys( SOURCEWEB_AR_FIELDS ) ),
+		'unusable'       => array( 'label' => 'nothing readable is proposed', 'fields' => array( 'address' ) ),
+		'adds_nothing'   => array( 'label' => 'it adds nothing (same words, spelling variants, "No." prefixes)', 'fields' => array( 'address' ) ),
+		'fuller'         => array( 'label' => 'it holds everything now there, and more', 'fields' => array( 'address' ) ),
+		'same_value'     => array( 'label' => 'it is the same value (case and spaces aside)', 'fields' => array( 'postal_code', 'email' ) ),
+		'same_link'      => array( 'label' => 'it is the same page (suffix, query string or www aside)', 'fields' => array_merge( $social, array( 'website' ) ) ),
+		'content_link'   => array( 'label' => 'it is a post, photo or video link, not the page', 'fields' => $social ),
+		'bare_link'      => array( 'label' => 'the current link has no page name (facebook.com/people)', 'fields' => $social ),
+		'same_handle'    => array( 'label' => 'it is the same handle (dots and underscores aside)', 'fields' => $social ),
+		'same_site'      => array( 'label' => 'it is on the same site', 'fields' => array( 'website' ) ),
+		'typo_own_site'  => array( 'label' => 'it fixes a typo and carries the organisation\'s own website name', 'fields' => array( 'email' ) ),
+		'near_duplicate' => array( 'label' => 'it is almost the same address (one or two letters off)', 'fields' => array( 'email' ) ),
+		'domain_typo'    => array( 'label' => 'it fixes a typo in the domain (a known mail domain or the organisation\'s own)', 'fields' => array( 'email' ) ),
+	);
+}
+
+/**
+ * The built-in rules, in the order they are tried (the order within a field matters).
+ *
+ * @return array[] each array{id, field, cond, action, on}
+ */
+function sourceweb_ar_default_rules() {
+	$rows = array(
+		array( 'address', 'unusable', 'reject' ),
+		array( 'address', 'adds_nothing', 'reject' ),
+		array( 'address', 'fuller', 'approve' ),
+		array( 'address', 'low_tier', 'reject' ),
+		array( 'postal_code', 'same_value', 'reject' ),
+		array( 'phone', 'any', 'approve' ),
+		array( 'social', 'content_link', 'reject' ),
+		array( 'social', 'same_link', 'reject' ),
+		array( 'social', 'bare_link', 'approve' ),
+		array( 'social', 'same_handle', 'reject' ),
+		array( 'social', 'low_tier', 'reject' ),
+		array( 'website', 'same_link', 'reject' ),
+		array( 'website', 'same_site', 'reject' ),
+		array( 'email', 'same_value', 'reject' ),
+		array( 'email', 'typo_own_site', 'approve' ),
+		array( 'email', 'near_duplicate', 'reject' ),
+		array( 'email', 'domain_typo', 'approve' ),
+	);
+	$out  = array();
+	foreach ( $rows as $r ) {
+		$out[] = array( 'id' => $r[0] . '-' . $r[1], 'field' => $r[0], 'cond' => $r[1], 'action' => $r[2], 'on' => true );
+	}
+	return $out;
+}
+
+/**
+ * Whether a condition holds for a waiting value.
+ *
+ * @param string $cond  Condition key (sourceweb_ar_conditions()).
+ * @param string $field Field key.
+ * @param string $now   What the listing holds.
+ * @param string $value The waiting value.
+ * @param string $conf  high | medium | low.
+ * @param array  $ctx   own_site, site_stem, site_host.
+ * @return bool
+ */
+function sourceweb_ar_test( $cond, $field, $now, $value, $conf, array $ctx ) {
+	switch ( $cond ) {
+		case 'any':
+			return true;
+		case 'low_tier':
+			return 'low' === $conf;
+		case 'unusable':
+			return ! sourceweb_ar_tokens( $value );
+		case 'adds_nothing':
+			$nt = sourceweb_ar_tokens( $now );
+			return ! array_filter( sourceweb_ar_tokens( $value ), fn( $w ) => ! sourceweb_ar_in( $w, $nt ) );
+		case 'fuller':
+			$pt = sourceweb_ar_tokens( $value );
+			$nt = sourceweb_ar_tokens( $now );
+			return $nt && ! array_filter( $nt, fn( $w ) => ! sourceweb_ar_in( $w, $pt ) );
+		case 'same_value':
+			return 'postal_code' === $field ? strtolower( preg_replace( '/[\s\-]+/', '', $value ) ) === strtolower( preg_replace( '/[\s\-]+/', '', $now ) ) : strtolower( $value ) === strtolower( $now );
+		case 'same_link':
+			return sourceweb_ar_url( $value ) === sourceweb_ar_url( $now );
+		case 'content_link':
+			return (bool) preg_match( '#/(posts|photos|videos|permalink|story\.php|share|reels?|watch|events|hashtag)(/|\?|$)#', strtolower( $value ) );
+		case 'bare_link':
+			$bp = explode( '/', sourceweb_ar_url( $now ) );
+			return count( $bp ) <= 1 || ( count( $bp ) <= 2 && in_array( $bp[1] ?? '', SOURCEWEB_AR_GENERIC, true ) );
+		case 'same_handle':
+			$bp = explode( '/', sourceweb_ar_url( $now ) );
+			$ap = explode( '/', sourceweb_ar_url( $value ) );
+			$bh = preg_replace( '/[._\-]/', '', $bp[1] ?? '' );
+			return '' !== $bh && $bh === preg_replace( '/[._\-]/', '', $ap[1] ?? "\0" );
+		case 'same_site':
+			return preg_replace( '#/.*$#', '', sourceweb_ar_url( $value ) ) === preg_replace( '#/.*$#', '', sourceweb_ar_url( $now ) );
+		case 'typo_own_site':
+		case 'near_duplicate':
+		case 'domain_typo':
+			$a = explode( '@', strtolower( $value ), 2 );
+			$b = explode( '@', strtolower( $now ), 2 );
+			if ( 2 !== count( $a ) || 2 !== count( $b ) ) {
+				return false;
+			}
+			if ( 'domain_typo' === $cond ) {
+				$known = array_merge( SOURCEWEB_AR_MAIL_DOMAINS, array_map( 'strtolower', sourceweb_site_words( 'sourceweb_mail_domains' ) ), array( strtolower( (string) ( $ctx['site_host'] ?? '' ) ) ) );
+				return $a[0] === $b[0] && $a[1] !== $b[1] && levenshtein( $a[1], $b[1] ) <= 2 && in_array( $a[1], $known, true );
+			}
+			if ( $a[1] !== $b[1] || strlen( $a[0] ) < 4 || levenshtein( $a[0], $b[0] ) > 2 || $a[0] === $b[0] ) {
+				return false;
+			}
+			if ( 'near_duplicate' === $cond ) {
+				return true;
+			}
+			$stem = strtolower( (string) ( $ctx['site_stem'] ?? '' ) );
+			return ! empty( $ctx['own_site'] ) && strlen( $stem ) >= 4 && false !== strpos( $a[0], $stem ) && false === strpos( $b[0], $stem );
+	}
+	return false;
+}
+
+/**
+ * One decision: the first switched-on rule for the field whose condition holds.
+ *
+ * @param string     $field Field key (address, postal_code, phone, facebook, instagram, x, linkedin, youtube, website,
+ *                          email).
+ * @param string     $now   What the listing holds.
+ * @param string     $value The waiting value.
+ * @param string     $conf  high | medium | low.
+ * @param array      $ctx   own_site (read on the organisation's own website), site_stem (the first word of its
+ *                          website's name, e.g. acme), site_host (its host without www).
+ * @param array|null $rules The rules in order (sourceweb_ar_default_rules() when null).
+ * @return array{act: string, why: string} act is approve, reject or leave.
+ */
+function sourceweb_ar_decide( $field, $now, $value, $conf = '', array $ctx = array(), $rules = null ) {
+	$now   = trim( (string) $now );
+	$value = trim( (string) $value );
+	if ( '' === $value || ( '' === $now && 'phone' !== $field ) ) {
+		return array( 'act' => 'leave', 'why' => 'nothing to compare' ); // an empty field follows the plugin's own rules
+	}
+	$group = in_array( $field, SOURCEWEB_AR_SOCIAL, true ) ? 'social' : $field;
+	$conds = sourceweb_ar_conditions();
+	foreach ( null === $rules ? sourceweb_ar_default_rules() : $rules as $r ) {
+		if ( empty( $r['on'] ) || ( $r['field'] ?? '' ) !== $group || ! isset( $conds[ $r['cond'] ?? '' ] ) || ! isset( SOURCEWEB_AR_ACTIONS[ $r['action'] ?? '' ] ) ) {
+			continue;
+		}
+		if ( sourceweb_ar_test( $r['cond'], $field, $now, $value, $conf, $ctx ) ) {
+			return array( 'act' => $r['action'], 'why' => $conds[ $r['cond'] ]['label'] );
+		}
+	}
+	return array( 'act' => 'leave', 'why' => 'no rule applies: a real difference' );
+}

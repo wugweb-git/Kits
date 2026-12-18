@@ -1,0 +1,42 @@
+<?php
+/**
+ * REST permission callback for MailWeb's routes.
+ *
+ * @package mailweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! function_exists( 'mailweb_rest_can' ) ) {
+	/**
+	 * REST permission callback for MailWeb routes.
+	 *
+	 * @param string $cap Capability.
+	 * @return callable
+	 */
+	function mailweb_rest_can( string $cap ): callable {
+		return function ( $request = null ) use ( $cap ) {
+			if ( ! is_user_logged_in() ) {
+				return new WP_Error( 'rest_not_logged_in', __( 'Sign in to use this.', 'mailweb' ), array( 'status' => 401 ) );
+			}
+			$app = function_exists( 'rest_get_authenticated_app_password' ) && null !== rest_get_authenticated_app_password();
+			if ( ! $app ) {
+				$nonce = '';
+				if ( $request instanceof WP_REST_Request ) {
+					$nonce = (string) ( $request->get_header( 'X-WP-Nonce' ) ?? $request->get_param( '_wpnonce' ) ?? '' );
+				} elseif ( is_object( $request ) && isset( $request->headers ) && is_array( $request->headers ) ) {
+					$nonce = (string) ( $request->headers['X-WP-Nonce'] ?? '' );
+				}
+				if ( ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+					return new WP_Error( 'rest_cookie_invalid_nonce', __( 'The page has expired. Reload it and try again.', 'mailweb' ), array( 'status' => 403 ) );
+				}
+			}
+			if ( ! current_user_can( $cap ) ) {
+				return new WP_Error( 'rest_forbidden', __( 'You are not allowed to do this.', 'mailweb' ), array( 'status' => 403 ) );
+			}
+			return true;
+		};
+	}
+}

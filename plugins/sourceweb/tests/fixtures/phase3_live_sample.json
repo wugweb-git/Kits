@@ -1,0 +1,512 @@
+{
+ "_about": "Neutral values for the Rules tests (invented sections, tags and summary rules; no real site): sourceweb_sources sections and topic_tags, sourceweb_summary_rules, sourceweb_enrich_sources, the public post types, and sourceweb_enrich_fields() with the enrichment source keys from enrichment.php. Used by tests/rules-tests.php.",
+ "public_types": [
+  "post",
+  "page",
+  "attachment",
+  "sourceweb_news",
+  "sourceweb_legal",
+  "sourceweb_campaign",
+  "sourceweb_opportunity",
+  "sourceweb_listing"
+ ],
+ "sections": {
+  "sourceweb_legal": {
+   "categories": [
+    "placement-schemes",
+    "community-programmes",
+    "logistics-transport",
+    "nature-watch",
+    "campaigns-civic-action",
+    "rural-economy",
+    "local-services",
+    "courts-judgments",
+    "enforcement",
+    "disaster-relief",
+    "volunteers-carers",
+    "laws-rules",
+    "events-attractions",
+    "consumer-trade",
+    "policy-government",
+    "public-health",
+    "healthcare",
+    "environment"
+   ],
+   "tags": [
+    "act",
+    "advisory",
+    "circular",
+    "judgment",
+    "notification",
+    "official-release",
+    "order",
+    "rule",
+    "template"
+   ]
+  },
+  "post": {
+   "categories": [
+    "placement-schemes",
+    "community-programmes",
+    "logistics-transport",
+    "nature-watch",
+    "campaigns-civic-action",
+    "rural-economy",
+    "local-services",
+    "courts-judgments",
+    "enforcement",
+    "disaster-relief",
+    "volunteers-carers",
+    "laws-rules",
+    "events-attractions",
+    "consumer-trade",
+    "policy-government",
+    "public-health",
+    "healthcare",
+    "environment"
+   ],
+   "tags": [
+    "faq",
+    "guide",
+    "research"
+   ]
+  },
+  "sourceweb_opportunity": {
+   "categories": [
+    "local-services",
+    "rural-economy",
+    "environment",
+    "nature-watch",
+    "healthcare",
+    "community-programmes",
+    "placement-schemes",
+    "disaster-relief",
+    "volunteers-carers",
+    "campaigns-civic-action",
+    "policy-government"
+   ],
+   "tags": [
+    "event",
+    "fellowship",
+    "grant",
+    "internship",
+    "job",
+    "volunteer",
+    "placement"
+   ]
+  },
+  "sourceweb_listing": {
+   "categories": [
+    "local-services",
+    "rural-economy",
+    "environment",
+    "nature-watch",
+    "healthcare",
+    "community-programmes",
+    "placement-schemes",
+    "disaster-relief"
+   ],
+   "tags": [
+    "training-centre",
+    "learning-network",
+    "mobile-unit",
+    "community-hub",
+    "local-charity",
+    "library",
+    "response-team",
+    "advice-bureau",
+    "support-group",
+    "day-centre",
+    "outreach-office",
+    "health-clinic",
+    "dispensary",
+    "hospital",
+    "regional-office",
+    "volunteer-group",
+    "relief-group",
+    "resource-centre",
+    "training",
+    "placement",
+    "transport",
+    "boarding",
+    "meals",
+    "legal-help",
+    "response",
+    "housing",
+    "screening",
+    "vaccination",
+    "treatment"
+   ]
+  },
+  "sourceweb_news": {
+   "categories": [
+    "placement-schemes",
+    "community-programmes",
+    "logistics-transport",
+    "nature-watch",
+    "campaigns-civic-action",
+    "rural-economy",
+    "local-services",
+    "courts-judgments",
+    "enforcement",
+    "disaster-relief",
+    "volunteers-carers",
+    "laws-rules",
+    "events-attractions",
+    "consumer-trade",
+    "policy-government",
+    "public-health",
+    "healthcare",
+    "environment"
+   ],
+   "tags": []
+  },
+  "sourceweb_campaign": {
+   "categories": [
+    "placement-schemes",
+    "community-programmes",
+    "logistics-transport",
+    "nature-watch",
+    "campaigns-civic-action",
+    "rural-economy",
+    "local-services",
+    "courts-judgments",
+    "enforcement",
+    "disaster-relief",
+    "volunteers-carers",
+    "laws-rules",
+    "events-attractions",
+    "consumer-trade",
+    "policy-government",
+    "public-health",
+    "healthcare",
+    "environment"
+   ],
+   "tags": []
+  }
+ },
+ "topic_tags": {
+  "campaign-draft-rules-2026": {
+   "any": [
+    "draft rules",
+    "committee draft rules",
+    "funding rules",
+    "ref 864",
+    "consultation"
+   ],
+   "hold": [
+    "final rules (were )?notified"
+   ],
+   "unless": [
+    "draft",
+    "objection",
+    "comments"
+   ],
+   "hold_reason": "final rules may have been notified; check and update the campaign page"
+  }
+ },
+ "summary_rules": {
+  "sections": {
+   "news": {
+    "min_words": 100,
+    "max_words": 200,
+    "min_sentences": 4,
+    "max_sentences": 6,
+    "structure": "Sentence 1, the lead: what happened and where, so it can stand alone as the search description. Then who acted or is responsible, where exactly, and when, only if the source gives the date of the event. Then why it matters and what happens next, when the source says so.",
+    "attribution": "Attribute every claim, allegation and number to whoever made it. Name the publisher only when the report is its own finding; otherwise the source row credits it."
+   },
+   "library": {
+    "min_words": 160,
+    "max_words": 300,
+    "min_sentences": 6,
+    "max_sentences": 10,
+    "structure": "Sentence 1, the lead: who issued it, what kind of document it is and what it decides or asks, in plain language. Then who it applies to and the key direction, with any deadline, number or penalty it states. Then what it means in practice. Give the case or document number and the date of the document when the source gives them.",
+    "attribution": "Always name the issuer as the Library names it. Name the bench or judges only when the source does. One short quote of the operative direction is allowed, attributed to the court or body."
+   },
+   "research": {
+    "min_words": 160,
+    "max_words": 300,
+    "min_sentences": 6,
+    "max_sentences": 19,
+    "structure": "Sentence 1, the lead: what the study found, with its main number. Then who did it, where and when, and how. Then what it means or recommends, in the authors' own measure.",
+    "attribution": "Name the authors' institution or the journal when the source gives it; say 'the researchers' or 'the authors', never 'experts say'."
+   }
+  },
+  "lead_max_words": 30,
+  "max_quotes": 1,
+  "max_quote_words": 25,
+  "max_copied_run": 20,
+  "description_max_chars": 155,
+  "general": [
+   "Facts only, from the source in front of you: no opinion, praise, advice, calls to action, or anything from memory. If the source does not say it, leave it out.",
+   "Your own words, in plain English for a general reader. Exact names of laws, cases, bodies and documents stay exact.",
+   "Quotes: at most one direct quote, in double quotation marks, of words a named person, court or body said or wrote, attributed to them.",
+   "Dates: give a date only when the source says the event happened on it. The publication date of the report is never the date of the event, and never say when a report was published.",
+   "Length: never pad to reach the minimum. If the source gives too little, write only what it says, from the source and other reports of the same event; a short accurate summary is published.",
+   "Plain text only: no heading, list, bold, link, URL or line break. Never write 'click here', 'read more' or 'here'.",
+   "Actions (read the PDF, download it, read at the source, apply) are buttons on the page. The summary may say what a reader can do (for example 'readers can cite the rules to their local council'), never as a link.",
+   "No AI marker: no 'here is a summary', 'this article', 'as an AI', disclaimer or label.",
+   "Searched words: use the words people search for. When the source says school grants, say school grants.",
+   "The page's focus keyword (its main subject in searched words) belongs in the lead sentence, once, naturally. No keyword stuffing.",
+   "Linkable names: name laws, bodies, organisations, places and types exactly as the site names them (see Linkable entities), one form per entity, so they can be linked later. At most a few such names per summary."
+  ],
+  "stock_phrases": [
+   "in a significant development",
+   "in a major development",
+   "in a notable development",
+   "it is worth noting",
+   "worth noting",
+   "it should be noted",
+   "furthermore",
+   "moreover",
+   "additionally",
+   "underscore",
+   "underscores",
+   "underscored",
+   "underscoring",
+   "amid",
+   "amidst",
+   "notably",
+   "in conclusion",
+   "highlight",
+   "highlights",
+   "highlighted",
+   "highlighting",
+   "crucial role",
+   "pivotal",
+   "visionary",
+   "renowned",
+   "remarkable",
+   "innovative",
+   "cutting-edge",
+   "world-class",
+   "state-of-the-art",
+   "landmark",
+   "testament",
+   "delve",
+   "delves",
+   "delving",
+   "landscape",
+   "paving the way",
+   "paves the way",
+   "shed light",
+   "sheds light",
+   "shedding light",
+   "in a bid to",
+   "a move that",
+   "this comes as",
+   "groundbreaking",
+   "commendable",
+   "robust",
+   "comprehensive",
+   "boast",
+   "boasts",
+   "serves as a reminder",
+   "in today's",
+   "heartwarming",
+   "heart-wrenching",
+   "shocking",
+   "tragic",
+   "noble",
+   "laudable",
+   "praiseworthy",
+   "game-changer",
+   "game-changing"
+  ],
+  "ai_markers": [
+   "here is a summary",
+   "here's a summary",
+   "here is the summary",
+   "summary:",
+   "in summary",
+   "to summarise",
+   "to summarize",
+   "this article",
+   "the report says",
+   "according to the report",
+   "according to reports",
+   "as an ai",
+   "i cannot",
+   "i can't",
+   "i am unable",
+   "language model"
+  ],
+  "searched_terms": [
+   "school grant | school grants | spare grant | spare grants",
+   "school funding | school funding board",
+   "library | libraries"
+  ],
+  "entities": [
+   "Education Funding Act, 2020 | EFA, 2020 | EFA",
+   "Library Rules, 2022 | Library Rules",
+   "Supreme Court | Apex Court",
+   "National Tribunal | NT",
+   "Ministry of Education | Education Ministry",
+   "Ministry of Environment | Environment Ministry"
+  ],
+  "description": "The search description (Rank Math, at most 155 characters) is the summary condensed, never a separate text: the lead sentence, or the first sentences that fit whole. Only when the lead alone is longer is it cut at a word with an ellipsis. So the lead should answer what happened in about 30 words or fewer.",
+  "card": "Cards show the summary itself, cut to a few lines: the lead sentence must make sense on its own.",
+  "merge": "Same story: a later report's new facts are woven into the first story's summary, which stays one summary in these rules (new facts only from the new report, every number of ours kept). The story's date never changes; the summary before each rewrite is kept in its history.",
+  "fallback": "Short fallback: a summary below the section's minimum is never padded and never sent to To review. The source page is read again; if it is still thin or cannot be read, other coverage of the same event is found (a Google News search with its key names, place and date) and the facts of reputable reports of that same event are merged; the summary is written again from them. The extra publishers are credited as logos in the source row, not in the text. If it is still below the minimum, the best summary that follows the rules is published (accurate and complete beats long). To review is only for critical flags (legitimacy, legal, safety).",
+  "entities_note": "Use one canonical name per entity, exactly as the site titles it: categories and types (Judgment, Library) as listed on the site; places as the Directory names them; laws as titled in the Library; bodies and organisations as titled in the Directory. A name on the right of a line is an alias: write the name on the left instead. Links are never written into the summary; they are added from these names when the page is shown or by the internal-linking pass."
+ },
+ "enrich_sources": {
+  "claim": true,
+  "website": true,
+  "social": true,
+  "osm": false,
+  "wikidata": true,
+  "google_places": true
+ },
+ "enrich_fields": {
+  "phone": [
+   "Phone",
+   "phones",
+   "Contact"
+  ],
+  "whatsapp": [
+   "WhatsApp",
+   "phones",
+   "Contact"
+  ],
+  "email": [
+   "Email",
+   "directoryweb_email",
+   "Contact"
+  ],
+  "website": [
+   "Website",
+   "directoryweb_website",
+   "Contact"
+  ],
+  "address": [
+   "Full address",
+   "directoryweb_address",
+   "Location"
+  ],
+  "postal_code": [
+   "Postal code",
+   "directoryweb_pincode",
+   "Location"
+  ],
+  "lat": [
+   "Latitude",
+   "directoryweb_lat",
+   "Location"
+  ],
+  "lng": [
+   "Longitude",
+   "directoryweb_lng",
+   "Location"
+  ],
+  "maps_url": [
+   "Google Maps link",
+   "directoryweb_maps_url",
+   "Location"
+  ],
+  "place_id": [
+   "Google place ID",
+   "directoryweb_place_id",
+   "Location"
+  ],
+  "hours": [
+   "Opening hours",
+   "hours",
+   "Hours"
+  ],
+  "logo": [
+   "Logo",
+   "logo",
+   "Identity"
+  ],
+  "photos": [
+   "Photos",
+   "photos",
+   "Identity"
+  ],
+  "description": [
+   "About (short bio)",
+   "excerpt",
+   "Identity"
+  ],
+  "founded": [
+   "Year established",
+   "directoryweb_founded",
+   "Identity"
+  ],
+  "services": [
+   "Services",
+   "services",
+   "Work"
+  ],
+  "instagram": [
+   "Instagram",
+   "directoryweb_instagram",
+   "Social"
+  ],
+  "facebook": [
+   "Facebook",
+   "directoryweb_facebook",
+   "Social"
+  ],
+  "x": [
+   "X",
+   "directoryweb_x",
+   "Social"
+  ],
+  "youtube": [
+   "YouTube",
+   "directoryweb_youtube",
+   "Social"
+  ],
+  "linkedin": [
+   "LinkedIn",
+   "directoryweb_linkedin",
+   "Social"
+  ],
+  "ig_followers": [
+   "Instagram followers",
+   "directoryweb_ig_followers",
+   "Social"
+  ],
+  "ig_posts": [
+   "Instagram posts",
+   "directoryweb_ig_posts",
+   "Social"
+  ],
+  "last_post": [
+   "Last post",
+   "directoryweb_last_post",
+   "Social"
+  ],
+  "head": [
+   "Founder / key contact",
+   "directoryweb_head",
+   "People"
+  ],
+  "wikidata": [
+   "Wikidata ID",
+   "directoryweb_wikidata",
+   "Signals"
+  ],
+  "closed": [
+   "Reported closed",
+   "directoryweb_reported_closed",
+   "Signals"
+  ],
+  "merge_into": [
+   "Duplicate: merge into",
+   "merge",
+   "Identity"
+  ]
+ },
+ "source_keys": [
+  "claim",
+  "website",
+  "social",
+  "osm",
+  "wikidata",
+  "listing",
+  "google_places"
+ ]
+}

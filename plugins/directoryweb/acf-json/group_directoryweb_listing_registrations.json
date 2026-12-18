@@ -1,0 +1,64 @@
+{
+    "key": "group_directoryweb_listing_registrations",
+    "title": "Registrations",
+    "fields": [
+        {
+            "key": "field_directoryweb_listing_reg_type",
+            "label": "Registered as",
+            "name": "directoryweb_reg_type",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "The kind of registration, e.g. Trust or Society.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_directoryweb_listing_reg_date",
+            "label": "Registration date",
+            "name": "directoryweb_reg_date",
+            "aria-label": "",
+            "type": "date_picker",
+            "instructions": "Shown on the listing as Incorporated (Organisation group).",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "display_format": "j M Y",
+            "return_format": "Y-m-d",
+            "first_day": 1
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "directoryweb_listing"
+            }
+        ]
+    ],
+    "menu_order": 3,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "left",
+    "instruction_placement": "field",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Directory listing details. Each field reads and writes the listing meta key of the same name.",
+    "show_in_rest": 0,
+    "modified": 1793506771
+}

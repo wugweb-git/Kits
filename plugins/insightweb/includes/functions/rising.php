@@ -1,0 +1,967 @@
+<?php
+/**
+ * Search Insights, phase 3: rising terms (plan §3 `rising`, §5.3, §5.5, §7–8; owner, 24 Oct 2026).
+ *
+ * - REST route insightweb/v1/search-insights for the workers' search-insights job (the workers plugin's search-insights job), signed in as the ingest user (insightweb_si_api_allowed()):
+ *   GET gives the job its lists (keywords, topics, watchlists, seeds); POST takes one source's rising
+ *   terms and figures and records that source's run (Trends trending now, Wikipedia, GDELT daily; autocomplete and
+ *   Trends related queries weekly; Trends interest monthly).
+ * - News spikes (counts across our own News items) were removed on 3 Nov 2026; their Noted rows stay as history.
+ * - The Rising tab (filter insightweb_si_tabs): the rising terms with their sources, growth, first seen, matching page and
+ *   suggested action; the owner marks them Noted or Dismissed. A paste form takes Trends figures when the worker is
+ *   refused.
+ *
+ * Read-only towards everything else: it writes only wp_insightweb_rising and wp_insightweb_obs (never Rank Math or the Sourcing
+ * lists). The Search Console part of Rising (new queries) stays off until 8 weeks of
+ * history (owner, 24 Oct 2026).
+ *
+ * Figures that belong to a term rather than a keyword record are stored in obs with page "#<source>:<norm>" (never a site
+ * path, which always starts with "/") and the matching keyword's ID (0 when none), so they stay one row per term, day
+ * and metric; nothing reads them by keyword ID (Search Console and Trends T rows have their own sources).
+ *
+ * @package insightweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const INSIGHTWEB_SI_RISING_CRON      = 'insightweb_rising_spikes'; // The removed News spikes' event, kept only to clear it.
+const INSIGHTWEB_SI_RISING_MAX_ROWS  = 500; // Per POST: rising terms.
+const INSIGHTWEB_SI_RISING_MAX_OBS   = 3000; // Per POST: figures.
+const INSIGHTWEB_SI_RISING_NEWS_SRCS = array( 'trends_rss', 'gdelt', 'paste_gnews' ); // Sources that mean "in the news".
+
+require_once __DIR__ . '/rising-drops.php'; // what each run dropped and why (12 Nov 2026)
+
+/**
+ * The rising sources: key => label, schedule and whether the workers send it.
+ *
+ * @return array<string, array{label: string, every: int, worker: bool}>
+ */
+function insightweb_si_rising_sources(): array {
+	return array(
+		'trends_rss'      => array(
+			'label'  => __( 'Trends: trending now', 'insightweb' ),
+			'every'  => DAY_IN_SECONDS,
+			'worker' => true,
+		),
+		'wikipedia'       => array(
+			'label'  => __( 'Wikipedia pageviews', 'insightweb' ),
+			'every'  => DAY_IN_SECONDS,
+			'worker' => true,
+		),
+		'gdelt'           => array(
+			'label'  => __( 'News (GDELT)', 'insightweb' ),
+			'every'  => DAY_IN_SECONDS,
+			'worker' => true,
+		),
+		'autocomplete'    => array(
+			'label'  => __( 'Google autocomplete (English)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => true,
+		),
+		'trends_related'  => array(
+			'label'  => __( 'Trends: rising related searches', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => true,
+		),
+		'trends_interest' => array(
+			'label'  => __( 'Trends interest (anchor topic = 100)', 'insightweb' ),
+			'every'  => 31 * DAY_IN_SECONDS,
+			'worker' => true,
+		),
+		// Keyword tools (tool-imports.php): pasted on Settings → Imports by hand or by the scheduled task.
+		'ubersuggest'     => array(
+			'label'  => __( 'Ubersuggest (import)', 'insightweb' ),
+			'every'  => DAY_IN_SECONDS,
+			'worker' => false,
+			'import' => true,
+		),
+		'vidiq'           => array(
+			'label'  => __( 'vidIQ (import)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => false,
+			'import' => true,
+		),
+		'openseo'         => array(
+			'label'  => __( 'OpenSEO (import)', 'insightweb' ),
+			'every'  => 31 * DAY_IN_SECONDS,
+			'worker' => false,
+			'import' => true,
+		),
+		// Pasted by hand from what a person read (owner, 12 Nov 2026: "put it"): each its own source, never Trends data,
+		// never late. Each line carries the link it was read at; the day read is the paste form's date.
+		'paste_x'         => array(
+			'label'  => __( 'X (pasted)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => false,
+			'manual' => true,
+		),
+		'paste_gnews'     => array(
+			'label'  => __( 'Google News (pasted)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => false,
+			'manual' => true,
+		),
+		'paste_instagram' => array(
+			'label'  => __( 'Instagram (pasted)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => false,
+			'manual' => true,
+		),
+		'paste_facebook'  => array(
+			'label'  => __( 'Facebook (pasted)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => false,
+			'manual' => true,
+		),
+		'paste_other'     => array(
+			'label'  => __( 'Other source (pasted)', 'insightweb' ),
+			'every'  => WEEK_IN_SECONDS,
+			'worker' => false,
+			'manual' => true,
+		),
+		'sourcing'        => array( // Removed 3 Nov 2026: only its old rows show, as history.
+			'label'   => __( 'Earlier content counts (stopped)', 'insightweb' ),
+			'every'   => DAY_IN_SECONDS,
+			'worker'  => false,
+			'history' => true,
+		),
+	);
+}
+
+/**
+ * Whether the GDELT source is used (1 Nov 2026: off by default). GDELT answers HTTP 429 to the workers' and the site's
+ * addresses alike (its own throttling), so while it is off its runs are not stored and it is neither late nor failing.
+ * Settings → News (GDELT) switches it back on (option insightweb_si_gdelt_on).
+ */
+function insightweb_si_gdelt_on(): bool {
+	return (bool) get_option( 'insightweb_gdelt_on', 0 );
+}
+
+/**
+ * Switch GDELT on or off (Settings → News (GDELT), and the Settings screen's route). Nothing is written when it is
+ * already so.
+ *
+ * @param bool $on On.
+ * @return bool Whether the option was written.
+ */
+function insightweb_si_gdelt_save( bool $on ): bool {
+	if ( insightweb_si_gdelt_on() === $on ) {
+		return false;
+	}
+	update_option( 'insightweb_gdelt_on', $on ? 1 : 0, false );
+	return true;
+}
+
+/** Whether the last Trends interest run failed with nothing stored after it (the Keywords list then says "source failed"). */
+function insightweb_si_trends_failed(): bool {
+	static $f = null;
+	if ( null === $f ) {
+		$r = insightweb_si_runs()['rising_trends_interest'] ?? array();
+		$f = insightweb_si_failed_since_good( $r ); // observations.php (testable on its own).
+	}
+	return $f;
+}
+
+/**
+ * Whether a rising source's last problem is the service refusing our servers (HTTP 429 or 403) with nothing stored
+ * since (2 Nov 2026). Google Trends and GDELT do this to the workers' and the site's addresses alike, so it is a known
+ * limit of the free source, not a fault: the panel says so in one line and Site Health does not count it as failing.
+ *
+ * @param string $src Source key in the run log (rising_*).
+ */
+function insightweb_si_rising_blocked( string $src ): bool {
+	if ( 0 !== strpos( $src, 'rising_' ) ) {
+		return false;
+	}
+	$r = insightweb_si_runs()[ $src ] ?? array();
+	return ! empty( $r['error'] ) && (int) ( $r['error']['time'] ?? 0 ) >= (int) ( $r['ok'] ?? 0 ) && (bool) preg_match( '/HTTP (429|403)\b/', (string) ( $r['error']['message'] ?? '' ) );
+}
+
+// Each rising source has its own entry in the run log, the notices and Site Health ("rising_" keeps them apart). A source
+// that has not reported yet joins once twice its schedule has passed since this code first loaded, so a deploy does not
+// show seven sources "late" against the date phase 1 was installed.
+add_filter(
+	'insightweb_si_sources',
+	function ( $sources ) {
+		$since = (int) get_option( 'insightweb_rising_since' );
+		if ( ! $since ) {
+			$since = time();
+			add_option( 'insightweb_rising_since', $since, '', false );
+		}
+		$runs = insightweb_si_runs();
+		foreach ( insightweb_si_rising_sources() as $key => $s ) {
+			if ( empty( $runs[ 'rising_' . $key ] ) && time() - $since <= 2 * $s['every'] ) {
+				continue;
+			}
+			if ( ! empty( $s['history'] ) || ! empty( $s['manual'] ) ) {
+				continue; // A removed source, or one pasted by hand: never late or failing.
+			}
+			if ( ! empty( $s['import'] ) && empty( $runs[ 'rising_' . $key ] ) ) {
+				continue; // An import is listed once it has sent something, so it is never late before.
+			}
+			if ( 'gdelt' === $key && ! insightweb_si_gdelt_on() ) {
+				continue; // switched off: not late, not failing (Settings → News (GDELT))
+			}
+			$sources[ 'rising_' . $key ] = array(
+				'label' => $s['label'],
+				'every' => $s['every'],
+			);
+		}
+		return $sources;
+	}
+);
+
+/**
+ * The market of the Rising worker (Google Trends trending now, related searches and interest; GDELT; the Google News
+ * edition; autocomplete) and of the live position check. Default: the site language, from the WordPress locale (en_GB gives
+ * GB and en-GB; a locale with no country gives US and en-US), with the site's time zone. A site says otherwise with the
+ * filter insightweb_si_rising_market (country, language, hl, ceid, timezone); a missing part keeps its default.
+ *
+ * @return array{country: string, language: string, hl: string, ceid: string, timezone: string}
+ */
+function insightweb_si_rising_market(): array {
+	$parts = explode( '_', (string) get_locale() );
+	$lang  = strtolower( preg_replace( '/[^A-Za-z]/', '', (string) ( $parts[0] ?? '' ) ) );
+	$lang  = '' !== $lang ? $lang : 'en';
+	$cc    = isset( $parts[1] ) && 2 === strlen( $parts[1] ) && ctype_alpha( $parts[1] ) ? strtoupper( $parts[1] ) : 'US';
+	$tz    = function_exists( 'wp_timezone_string' ) ? (string) wp_timezone_string() : 'UTC';
+	$def   = array(
+		'country'  => $cc,
+		'language' => $lang,
+		'hl'       => $lang . '-' . $cc,
+		'ceid'     => $cc . ':' . $lang,
+		'timezone' => '' !== $tz ? $tz : 'UTC',
+	);
+	$set   = apply_filters( 'insightweb_si_rising_market', array() );
+	$set   = is_array( $set ) ? $set : array();
+	$out   = array();
+	foreach ( $def as $key => $value ) {
+		$given        = isset( $set[ $key ] ) ? trim( (string) $set[ $key ] ) : '';
+		$out[ $key ] = '' !== $given ? ( 'country' === $key ? strtoupper( $given ) : $given ) : $value;
+	}
+	return $out;
+}
+
+/** Animal or other names the worker counts in the Sourcing spikes; none by default (filter insightweb_si_species). */
+function insightweb_si_species(): array {
+	return array_values( array_unique( array_filter( array_map( 'strval', (array) apply_filters( 'insightweb_si_species', array() ) ), 'strlen' ) ) );
+}
+
+/**
+ * The lists the worker reads (GET insightweb/v1/search-insights). Each can be changed with the filter insightweb_si_rising_lists.
+ *
+ * @return array<string, mixed>
+ */
+function insightweb_si_rising_lists(): array {
+	global $wpdb;
+	$keywords = array();
+	$topics   = array();
+	$interest = array();
+	if ( insightweb_si_ready() ) {
+		$k     = insightweb_si_table( 'keywords' );
+		$roles = (int) ( INSIGHTWEB_SI_ROLE_TRACKED | INSIGHTWEB_SI_ROLE_SOURCING | INSIGHTWEB_SI_ROLE_FOCUS );
+		$eff   = insightweb_si_eff_sql();
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integers and insightweb_si_eff_sql() (a fixed expression) only.
+		$keywords = $wpdb->get_col( $wpdb->prepare( "SELECT label FROM %i WHERE entity = 0 AND roles & %d AND label NOT LIKE %s ORDER BY impr28 DESC, id LIMIT 3000", $k, $roles, '%{%' ) );
+		$topics   = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT topic FROM %i WHERE topic <> '' ORDER BY topic", $k ) );
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $eff is insightweb_si_eff_sql(), a fixed column expression.
+		$interest = $wpdb->get_col( $wpdb->prepare( "SELECT label FROM %i WHERE entity = 0 AND roles & %d AND {$eff} IN ('P1', 'P2') AND label NOT LIKE %s ORDER BY {$eff}, impr28 DESC, id LIMIT 40", $k, INSIGHTWEB_SI_ROLE_TRACKED, '%{%' ) );
+		// phpcs:enable
+	}
+	$lists = array(
+		'keywords'       => array_values( array_filter( array_map( 'strval', (array) $keywords ), fn( $s ) => ! insightweb_si_is_brand( $s ) ) ),
+		'topics'         => array_values( array_map( 'strval', (array) $topics ) ),
+		'species'        => insightweb_si_species(),
+		'wikipedia'      => array(), // Canonical page titles: redirects count apart.
+		'gdelt'          => array(),
+		'autocomplete'   => array_values( array_unique( array_slice( (array) $interest, 0, 15 ) ) ),
+		'trends_related' => array(),
+		'interest'       => array_values( array_map( 'strval', (array) $interest ) ),
+		'market'         => insightweb_si_rising_market(), // the country and language the worker asks Trends, GDELT and Google News for
+		'anchor'         => '', // the comparison topic for Trends interest (= 100); a site sets its own with the filter
+		// Terms with these words are dropped by the worker: films, songs and shows fill the trending list. A site adds its own with the filter.
+		'exclude'        => array( 'anime', 'manga', 'movie', 'film', 'song', 'lyrics', 'season', 'episode', 'cast', 'trailer', 'netflix', 'web series', 'box office', 'game', 'meme', 'wallpaper', 'cartoon' ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- needed here and bounded; see the surrounding code.
+	);
+	return (array) apply_filters( 'insightweb_si_rising_lists', $lists );
+}
+
+/**
+ * The keyword record a term matches, and its page: the same record (same normal form), else the longest keyword of two
+ * or more words the term contains; the page is that keyword's page, else a published page whose title contains the term.
+ *
+ * @param string $norm          Normalised term.
+ * @param string $term          Term as written.
+ * @param bool   $look_up_posts Also search published titles when no keyword has a page (new terms only).
+ * @return array{0: int, 1: string, 2: string} Keyword ID (0: none), site path or page label ('' when none), and the
+ *                                             keyword's suggested action from the daily calculation (insightweb_si_decide).
+ */
+function insightweb_si_rising_match( string $norm, string $term, bool $look_up_posts = true ): array {
+	global $wpdb;
+	static $kw = null;
+	$k         = insightweb_si_table( 'keywords' );
+	if ( null === $kw ) {
+		$kw = array();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, norm, page, action FROM %i WHERE entity = 0", $k ) ) as $r ) {
+			$kw[ (string) $r->norm ] = array( (int) $r->id, (string) $r->page, (string) $r->action );
+		}
+		uksort( $kw, fn( $a, $b ) => strlen( $b ) <=> strlen( $a ) ); // Longest first: the most specific match wins.
+	}
+	$hit = $kw[ $norm ] ?? null;
+	if ( ! $hit ) {
+		$padded = ' ' . $norm . ' ';
+		foreach ( $kw as $n => $row ) {
+			if ( false !== strpos( (string) $n, ' ' ) && false === strpos( (string) $n, '{' ) && false !== strpos( $padded, ' ' . $n . ' ' ) ) {
+				$hit = $row;
+				break;
+			}
+		}
+	}
+	$id   = $hit ? $hit[0] : 0;
+	$page = $hit ? $hit[1] : '';
+	$act  = $hit ? $hit[2] : '';
+	if ( '' === $page && $look_up_posts && mb_strlen( $term ) >= 4 ) {
+		// A title search (a scan of published posts' titles): only for a term seen for the first time.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- the type list is built by *_sql_in_types()/*_sql_list(), which esc_sql() every slug
+		$post = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ( " . insightweb_sql_list( insightweb_types_with( array( 'library', 'campaign', 'news' ), array( 'page', 'post' ) ) ) . " ) AND post_title LIKE %s ORDER BY " . insightweb_sql_in_types( 'post_type', insightweb_types( array( 'news' ) ) ) . ", post_date DESC LIMIT 1", '%' . $wpdb->esc_like( $term ) . '%' ) ); // phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- needed here and bounded; see the surrounding code.
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		if ( $post ) {
+			$page = insightweb_si_page_key( (string) get_permalink( (int) $post ) );
+		}
+	}
+	// The page as it is reached now: an old address that redirects counts as its target (the same rule as Keywords).
+	return array( $id, '' !== $page ? insightweb_si_final_path( $page ) : '', $act );
+}
+
+/**
+ * Suggested action for a rising term (plan §7): with a page, update it (or explain the news); without, the gap rule.
+ *
+ * @param string   $term    Term.
+ * @param string[] $sources Its sources.
+ * @param string   $page    Matching page, or ''.
+ */
+function insightweb_si_rising_action( string $term, array $sources, string $page ): string {
+	$news = (bool) array_intersect( $sources, INSIGHTWEB_SI_RISING_NEWS_SRCS );
+	if ( '' !== $page ) {
+		return $news ? 'news-explainer' : 'guide-update';
+	}
+	return $news && ! insightweb_si_is_question( $term ) ? 'news-explainer' : insightweb_si_gap_action( $term );
+}
+
+/**
+ * Store one sighting of a rising term: a new row, or the existing row with this source added, its dates widened and
+ * its growth raised (a growth older than 7 days gives way to the new one). The owner's status is kept.
+ *
+ * @param string     $term   Term as written.
+ * @param string     $source Rising source key.
+ * @param float|null $growth Times the usual level, or null when the source has no ratio.
+ * @param string     $d      Day seen (Y-m-d).
+ * @param string     $note   Why it is rising, in plain words.
+ * @return string created, updated or the reason it was skipped.
+ */
+function insightweb_si_rising_put( string $term, string $source, ?float $growth, string $d, string $note ): string {
+	global $wpdb;
+	$term = trim( wp_strip_all_tags( $term ) );
+	$norm = insightweb_si_norm( $term );
+	if ( '' === $norm || mb_strlen( $term ) > 255 ) {
+		return 'empty';
+	}
+	$t   = insightweb_si_table( 'rising' );
+	$old = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE norm = %s', $t, $norm ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( null !== $growth && ( ! is_finite( $growth ) || $growth <= 0 ) ) {
+		$growth = null;
+	}
+	$growth = null === $growth ? null : round( min( $growth, 1e6 ), 2 );
+	$srcs   = $old ? array_values( array_filter( explode( ',', (string) $old->sources ) ) ) : array();
+	if ( ! in_array( $source, $srcs, true ) ) {
+		$srcs[] = $source;
+	}
+	if ( $old ) {
+		// The higher growth wins while the old one is at most 7 days old; an older growth gives way to the new one.
+		$recent = $old->last_seen && $old->last_seen >= gmdate( 'Y-m-d', strtotime( $d . ' -7 days' ) );
+		$old_g  = null === $old->growth ? null : (float) $old->growth;
+		if ( $recent && null !== $old_g && ( null === $growth || $old_g > $growth ) ) {
+			$growth = $old_g;
+		}
+		$first = min( (string) $old->first_seen, $d );
+		$last  = max( (string) $old->last_seen, $d );
+		$note  = $d >= (string) $old->last_seen ? $note : (string) $old->note;
+	} else {
+		$first = $d;
+		$last  = $d;
+	}
+	list( $kw_id, $page, $kw_action ) = insightweb_si_rising_match( $norm, $term, ! $old );
+	if ( $old && '' === $page ) {
+		$page = (string) $old->page; // The title search ran when the term was new.
+	}
+	$row = array(
+		'norm'       => $norm,
+		'term'       => $old ? (string) $old->term : $term,
+		'sources'    => implode( ',', $srcs ),
+		'growth'     => $growth,
+		'first_seen' => $first,
+		'last_seen'  => $last,
+		'kw_id'      => $kw_id,
+		'page'       => mb_substr( $page, 0, 255 ),
+		// A term that is one of our keywords takes that keyword's action from the daily calculation (insightweb_si_decide), so
+		// Rising and Keywords never suggest two different things for one search; other terms use the rising rule.
+		'action'     => '' !== $kw_action ? $kw_action : insightweb_si_rising_action( $term, $srcs, $page ),
+		'note'       => mb_substr( $note, 0, 255 ),
+	);
+	if ( $old ) {
+		$ok = false !== $wpdb->update( $t, $row, array( 'id' => (int) $old->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	} else {
+		$row['status'] = 'new';
+		$ok            = false !== $wpdb->insert( $t, $row ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	if ( ! $ok ) {
+		return 'db-error';
+	}
+	// The sighting itself, so the term's history stays after the row's dates move on.
+	insightweb_si_obs_put(
+		$kw_id,
+		'#rising:' . $norm,
+		'rising',
+		$source,
+		'day',
+		$d,
+		array(
+			'value' => $growth,
+			'txt'   => $term,
+		)
+	);
+	return $old ? 'updated' : 'created';
+}
+
+/**
+ * Where a worker figure is stored: obs source and metric, and whether it belongs to the keyword record itself.
+ *
+ * @param string $source Rising source key.
+ * @param string $metric Metric the worker sent.
+ * @return array{0: string, 1: string, 2: bool}|null
+ */
+function insightweb_si_rising_obs_target( string $source, string $metric ): ?array {
+	$map = array(
+		'trends_rss:traffic'    => array( 'trends', 'traffic', false ),
+		'wikipedia:views'       => array( 'wikipedia', 'views', false ),
+		'gdelt:articles'        => array( 'gdelt', 'articles', false ),
+		'trends_interest:index' => array( 'trends', 'index', true ), // Trends T: the daily calculation reads it for priority.
+		'trends_rss:rank'       => array( 'trends', 'rank', false ), // Feed position of a kept item (Trends RSS spec, 11 Dec).
+		'trends_rss:news1'      => array( 'trends', 'news1', false ), // Up to three news items of a kept item: title | source | url.
+		'trends_rss:news2'      => array( 'trends', 'news2', false ),
+		'trends_rss:news3'      => array( 'trends', 'news3', false ),
+	);
+	return $map[ $source . ':' . $metric ] ?? null;
+}
+
+/**
+ * Store one figure from a Rising source: the one write path for worker runs and pasted Trends figures.
+ *
+ * @param string $source Rising source key.
+ * @param array  $o      term, metric, period (day or 12m), d, value, txt.
+ * @param array  $map    insightweb_si_kw_map().
+ * @return bool Stored.
+ */
+function insightweb_si_rising_obs_one( string $source, array $o, array $map ): bool {
+	if ( ! is_scalar( $o['metric'] ?? '' ) || ! is_scalar( $o['d'] ?? '' ) || ! is_scalar( $o['term'] ?? '' ) || ! is_scalar( $o['txt'] ?? '' ) ) {
+		return false;
+	}
+	$target = insightweb_si_rising_obs_target( $source, sanitize_key( (string) ( $o['metric'] ?? '' ) ) );
+	$d      = insightweb_si_rising_date( (string) ( $o['d'] ?? '' ) );
+	$period = in_array( $o['period'] ?? '', array( 'day', '12m' ), true ) ? (string) $o['period'] : '';
+	$term   = trim( sanitize_text_field( (string) ( $o['term'] ?? '' ) ) );
+	$norm   = insightweb_si_norm( $term );
+	if ( ! $target || ! $d || ! $period || '' === $norm || ! isset( $o['value'] ) || ! is_numeric( $o['value'] ) ) {
+		return false;
+	}
+	$kw_id = (int) ( $map[ $norm ] ?? 0 );
+	if ( $target[2] && ! $kw_id ) {
+		return false; // Trends T only means something on a keyword record.
+	}
+	$page = $target[2] ? '' : '#' . $source . ':' . $norm;
+	return insightweb_si_obs_put(
+		$kw_id,
+		$page,
+		$target[0],
+		$target[1],
+		$period,
+		$d,
+		array(
+			'value' => (float) $o['value'],
+			'txt'   => $target[2] ? sanitize_text_field( (string) ( $o['txt'] ?? '' ) ) : $term,
+		)
+	);
+}
+
+/**
+ * The run-log keys a received run is written under: rising_<source>, and for the site's own Trends drivers also their own
+ * key, so each card (SerpApi, Bright Data) shows its own runs and not the other's. Only these two names: a worker's POST
+ * cannot write anywhere else in the run log.
+ *
+ * @param string $source Rising source key.
+ * @param array  $body   The received body.
+ * @return string[]
+ */
+function insightweb_si_rising_log_keys( string $source, array $body ): array {
+	$keys = array( 'rising_' . $source );
+	$log  = is_scalar( $body['log'] ?? null ) ? (string) $body['log'] : '';
+	if ( in_array( $log, array( 'trends_serpapi', 'trends_brightdata' ), true ) ) {
+		$keys[] = $log;
+	}
+	return $keys;
+}
+
+/**
+ * Store one source's results from the worker.
+ *
+ * @param array $body Decoded POST body: source, rising[], obs[], info, error, dry_run.
+ * @return array Counts, or error.
+ */
+
+function insightweb_si_rising_receive( array $body ): array {
+	$source  = sanitize_key( (string) ( $body['source'] ?? '' ) );
+	$sources = insightweb_si_rising_sources();
+	if ( ! isset( $sources[ $source ] ) || ! $sources[ $source ]['worker'] ) {
+		return array( 'error' => 'unknown source' );
+	}
+	if ( 'gdelt' === $source && ! insightweb_si_gdelt_on() ) {
+		return array(
+			'source'  => $source,
+			'off'     => true, // answered without an error, so the worker does not report a failure
+			'rising'  => array(),
+			'figures' => 0,
+			'skipped' => 0,
+		);
+	}
+	$rising = array_slice( array_values( array_filter( (array) ( $body['rising'] ?? array() ), 'is_array' ) ), 0, INSIGHTWEB_SI_RISING_MAX_ROWS );
+	$obs    = array_slice( array_values( array_filter( (array) ( $body['obs'] ?? array() ), 'is_array' ) ), 0, INSIGHTWEB_SI_RISING_MAX_OBS );
+	$error  = sanitize_text_field( (string) ( $body['error'] ?? '' ) );
+	$out    = array(
+		'source'  => $source,
+		'rising'  => array(),
+		'figures' => 0,
+		'skipped' => 0,
+		'dry_run' => ! empty( $body['dry_run'] ),
+	);
+	if ( $out['dry_run'] ) {
+		$out['rising']  = count( $rising );
+		$out['figures'] = count( $obs );
+		return $out; // A dry run is only counted.
+	}
+	if ( get_option( 'insightweb_off' ) ) {
+		return array( 'error' => 'Search Insights is switched off (its data was deleted); nothing stored' );
+	}
+	insightweb_si_install(); // The REST request may come before any admin visit has built the tables.
+	$keys = insightweb_si_rising_log_keys( $source, $body );
+	array_map( 'insightweb_si_run_start', $keys );
+	$refused = array(); // terms the site itself refused: listed before the worker's own drops, so the cap never hides them
+	foreach ( $rising as $r ) {
+		$term = is_scalar( $r['term'] ?? '' ) ? sanitize_text_field( (string) ( $r['term'] ?? '' ) ) : '';
+		$d    = is_scalar( $r['d'] ?? '' ) ? insightweb_si_rising_date( (string) ( $r['d'] ?? '' ) ) : '';
+		if ( ! $d || ! is_scalar( $r['term'] ?? '' ) || ! is_scalar( $r['note'] ?? '' ) ) {
+			++$out['skipped'];
+			$refused[] = array( $term, 'bad-row' );
+			continue;
+		}
+		$g                        = isset( $r['growth'] ) && is_numeric( $r['growth'] ) ? (float) $r['growth'] : null;
+		$result                   = insightweb_si_rising_put( $term, $source, $g, $d, sanitize_text_field( (string) ( $r['note'] ?? '' ) ) );
+		$out['rising'][ $result ] = ( $out['rising'][ $result ] ?? 0 ) + 1;
+		if ( ! in_array( $result, array( 'created', 'updated' ), true ) ) {
+			$refused[] = array( $term, $result ); // empty or db-error
+		}
+	}
+	$map = insightweb_si_kw_map();
+	foreach ( $obs as $o ) {
+		$ok              = insightweb_si_rising_obs_one( $source, $o, $map );
+		$out['figures'] += $ok ? 1 : 0;
+		$out['skipped'] += $ok ? 0 : 1;
+	}
+	$info = array(
+		'rows'    => (int) ( $out['rising']['created'] ?? 0 ) + (int) ( $out['rising']['updated'] ?? 0 ) + $out['figures'],
+		'rising'  => count( $rising ),
+		'figures' => $out['figures'],
+		'worker'  => array_map( 'sanitize_text_field', array_filter( (array) ( $body['info'] ?? array() ), 'is_scalar' ) ),
+		'dropped' => array_slice( array_merge( $refused, insightweb_si_rising_worker_dropped( $body['dropped'] ?? array() ) ), 0, INSIGHTWEB_SI_RISING_MAX_DROPPED ), // shown on the Rising tab (12 Nov 2026)
+	);
+	// What 0 rows means (1 Nov 2026): the source refused ("source failed"), the run only recorded the usual level of each
+	// term ("baseline"), or the source answered and nothing passed the filters ("no rows"). Never "no demand".
+	$info['status'] = $info['rows'] ? 'ok' : ( $error ? 'source failed' : ( (int) ( $info['worker']['baseline'] ?? 0 ) > 0 ? 'baseline' : 'no rows' ) );
+	// Part of the run came back and then a request failed: the run is not done for its period (trends_due, owner list A11).
+	$info['partial'] = '' !== $error && ( $out['figures'] > 0 || array_sum( $out['rising'] ) > 0 );
+	if ( $info['partial'] && function_exists( 'insightweb_si_trends_next_try' ) && in_array( $source, array( 'trends_interest', 'trends_related' ), true ) ) {
+		/* translators: %s: when the next try is, e.g. tomorrow (12 Dec 2026). */
+		$error = trim( $error . ' ' . sprintf( __( 'Partial: the rest of this month is asked again on the next try, %s.', 'insightweb' ), insightweb_si_trends_next_try( $source, time() ) ) );
+	}
+	foreach ( $keys as $k ) {
+		if ( $error && ! $rising && ! $out['figures'] ) {
+			insightweb_si_run_fail( $k, $error ); // Nothing came back: the last good data stays.
+		} else {
+			insightweb_si_run_ok( $k, $info );
+			if ( $error ) {
+				insightweb_si_run_fail( $k, $error ); // Part of the run came back (a refusal after some requests): stored, and the problem shown.
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * A Y-m-d date within the last 400 days (and not in the future), or ''.
+ *
+ * @param string $d Date from the worker.
+ */
+function insightweb_si_rising_date( string $d ): string {
+	if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $d ) || ! checkdate( (int) substr( $d, 5, 2 ), (int) substr( $d, 8, 2 ), (int) substr( $d, 0, 4 ) ) ) {
+		return '';
+	}
+	$today = ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' );
+	$floor = ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-400 days' )->format( 'Y-m-d' );
+	return ( $d <= $today && $d >= $floor ) ? $d : '';
+}
+
+/** Where a hand-added term was seen: form value => label (the paste sources, paste_<value>). */
+function insightweb_si_rising_add_where(): array {
+	return insightweb_si_rising_paste_kinds();
+}
+
+/**
+ * Store a hand-added term.
+ *
+ * @param string $term  Term.
+ * @param string $where A key of insightweb_si_rising_add_where().
+ * @param string $label Source label, such as X scan.
+ * @param string $note  Note.
+ * @param string $day   Date seen (Y-m-d), within the last 400 days.
+ * @return string created, updated, or why it was not stored (where, day, empty, db-error).
+ */
+function insightweb_si_rising_add( string $term, string $where, string $label, string $note, string $day ): string {
+	$kinds = insightweb_si_rising_add_where();
+	if ( ! isset( $kinds[ $where ] ) ) {
+		return 'where';
+	}
+	$day = insightweb_si_rising_date( $day );
+	if ( '' === $day ) {
+		return 'day';
+	}
+	$label = '' !== trim( $label ) ? trim( $label ) : $kinds[ $where ];
+	/* translators: 1: source label, 2: date seen, 3: note. */
+	$text   = trim( sprintf( __( 'Added by hand (%1$s, %2$s): %3$s', 'insightweb' ), $label, wp_date( 'j M Y', (int) strtotime( $day . ' 12:00:00' ) ), $note ), ': ' );
+	$result = insightweb_si_rising_put( $term, 'paste_' . $where, null, $day, $text );
+	if ( in_array( $result, array( 'created', 'updated' ), true ) ) {
+		insightweb_si_run_ok(
+			'rising_paste_' . $where,
+			array(
+				'rows'   => 1,
+				'pasted' => true,
+			)
+		);
+	}
+	return $result;
+}
+
+add_action(
+	'admin_post_insightweb_rising_add',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_rising_add' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		if ( get_option( 'insightweb_off' ) ) {
+			wp_die(
+				esc_html__( 'Search Insights is off (its data was deleted), so nothing was stored. Settings → Run the daily update starts it again.', 'insightweb' ),
+				'',
+				array(
+					'back_link' => true,
+					'response'  => 409,
+				)
+			);
+		}
+		insightweb_si_install();
+		$get   = fn( string $k ) => isset( $_POST[ $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
+		$result = insightweb_si_rising_add( mb_substr( $get( 'term' ), 0, 255 ), sanitize_key( $get( 'where' ) ), mb_substr( $get( 'label' ), 0, 60 ), mb_substr( $get( 'note' ), 0, 160 ), $get( 'day' ) );
+		$ok     = in_array( $result, array( 'created', 'updated' ), true );
+		wp_safe_redirect( add_query_arg( $ok ? 'added' : 'not_added', $ok ? $result : sanitize_key( $result ), insightweb_si_return_url( 'rising' ) ) );
+		exit;
+	}
+);
+
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'insightweb/v1',
+			'/search-insights',
+			array(
+				array(
+					'methods'             => 'GET',
+					'permission_callback' => 'insightweb_si_api_allowed',
+					'callback'            => fn() => rest_ensure_response( insightweb_si_rising_lists() ),
+				),
+				array(
+					'methods'             => 'POST',
+					'permission_callback' => 'insightweb_si_api_allowed',
+					'callback'            => function ( WP_REST_Request $req ) {
+						$body = $req->get_json_params();
+						$out  = insightweb_si_rising_receive( is_array( $body ) ? $body : array() );
+						if ( isset( $out['error'] ) ) {
+							return new WP_Error( 'insightweb_rising', $out['error'], array( 'status' => 400 ) );
+						}
+						return rest_ensure_response( $out );
+					},
+				),
+			)
+		);
+	}
+);
+
+// News spikes ("In the news": words frequent in our own News) were removed on 3 Nov 2026 (owner):
+// they measured our feed, not search demand. Their rows stay as history (Noted rows included); the old daily event is
+// cleared.
+add_action(
+	'init',
+	function () {
+		if ( wp_next_scheduled( INSIGHTWEB_SI_RISING_CRON ) ) {
+			wp_clear_scheduled_hook( INSIGHTWEB_SI_RISING_CRON );
+		}
+	}
+);
+
+// A month of rising sightings keeps its last growth, never a sum of ratios (retention.php).
+add_filter(
+	'insightweb_si_last_value_metrics',
+	function ( $metrics ) {
+		foreach ( array_keys( insightweb_si_rising_sources() ) as $key ) {
+			$metrics[] = 'rising:' . $key;
+		}
+		return $metrics;
+	}
+);
+
+// Deactivating the plugin removes the spikes event.
+add_filter( 'insightweb_si_cron_hooks', fn( $h ) => array_merge( (array) $h, array( INSIGHTWEB_SI_RISING_CRON ) ) );
+
+// The tab's message flags are dropped from the address after showing, so sort and page links do not repeat them.
+add_filter( 'removable_query_args', fn( $args ) => array_merge( (array) $args, array( 'marked', 'pasted', 'skipped', 'added', 'not_added' ) ) );
+
+/** The pasted kinds that are not Trends: form value => where it was read. Their source key is "paste_" + value. */
+function insightweb_si_rising_paste_kinds(): array {
+	return array(
+		'x'         => __( 'X', 'insightweb' ),
+		'gnews'     => __( 'Google News', 'insightweb' ),
+		'instagram' => __( 'Instagram', 'insightweb' ),
+		'facebook'  => __( 'Facebook', 'insightweb' ),
+		'other'     => __( 'another source', 'insightweb' ),
+	);
+}
+
+/**
+ * Parse pasted lines into [topic, link]: the topic, then a comma or tab, then an http(s) link at the end of the line.
+ * Lines without a link are skipped (every sighting keeps where it was read).
+ *
+ * @param string $text Pasted text.
+ * @return array<int, array{0: string, 1: string}>
+ */
+function insightweb_si_rising_paste_link_lines( string $text ): array {
+	$out = array();
+	foreach ( preg_split( '/\R/u', $text ) as $line ) {
+		if ( preg_match( '#^(.*?)(?:\t+|\s*,\s*)(https?://\S+)\s*$#iu', trim( $line ), $m ) && '' !== trim( $m[1] ) ) {
+			$url = esc_url_raw( $m[2], array( 'http', 'https' ) );
+			if ( '' !== $url ) {
+				$out[] = array( trim( $m[1] ), $url );
+			}
+		}
+	}
+	return array_slice( $out, 0, 500 );
+}
+
+/**
+ * Parse pasted lines into [term, figure text]: the search, then a comma or tab, then the figure at the end of the line
+ * (+1,250%, 140, Breakout). The first separator before a whole figure wins, so a thousands comma stays in the figure
+ * and a comma inside the search stays in the search. Other lines are skipped.
+ *
+ * @param string $text Pasted text.
+ * @return array<int, array{0: string, 1: string}>
+ */
+function insightweb_si_rising_paste_lines( string $text ): array {
+	$out = array();
+	foreach ( preg_split( '/\R/u', $text ) as $line ) {
+		if ( preg_match( '/^(.*?)(?:\t+|\s*,\s*)([+\-]?\d[\d,.]*\s*%?|breakout)\s*$/iu', trim( $line ), $m ) && '' !== trim( $m[1] ) ) {
+			$out[] = array( trim( $m[1] ), trim( $m[2] ) );
+		}
+	}
+	return array_slice( $out, 0, 500 );
+}
+
+add_action(
+	'admin_post_insightweb_rising_paste',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_rising_paste' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		if ( get_option( 'insightweb_off' ) ) {
+			wp_die(
+				esc_html__( 'Search Insights is off (its data was deleted), so nothing was stored. Settings → Run the daily update starts it again.', 'insightweb' ),
+				'',
+				array(
+					'back_link' => true,
+					'response'  => 409,
+				)
+			);
+		}
+		insightweb_si_install();
+		$kind  = isset( $_POST['kind'] ) ? sanitize_key( wp_unslash( $_POST['kind'] ) ) : 'related';
+		$today = ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' );
+		$kinds = insightweb_si_rising_paste_kinds();
+		if ( isset( $kinds[ $kind ] ) ) { // read on X, Google News, Instagram, Facebook or elsewhere: its own source, no figure
+			$day  = isset( $_POST['day'] ) ? sanitize_text_field( wp_unslash( $_POST['day'] ) ) : '';
+			$day  = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) && $day <= $today ? $day : $today;
+			$done = 0;
+			$skip = 0;
+			$raw  = isset( $_POST['lines'] ) ? sanitize_textarea_field( insightweb_si_import_decode( (string) wp_unslash( $_POST['lines'] ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded, then sanitized.
+			$rows = insightweb_si_rising_paste_link_lines( $raw );
+			$skip = max( 0, count( array_filter( preg_split( '/\R/u', $raw ), fn( $l ) => '' !== trim( $l ) ) ) - count( $rows ) );
+			foreach ( $rows as list( $term, $url ) ) {
+				/* translators: 1: where it was read, 2: day read, 3: link. */
+				$note = sprintf( __( 'Read on %1$s, %2$s: %3$s', 'insightweb' ), $kinds[ $kind ], wp_date( 'j M Y', strtotime( $day . ' 12:00' ) ), $url );
+				$ok   = in_array( insightweb_si_rising_put( $term, 'paste_' . $kind, null, $day, $note ), array( 'created', 'updated' ), true );
+				$done += $ok ? 1 : 0;
+				$skip += $ok ? 0 : 1;
+			}
+			if ( $done ) {
+				insightweb_si_run_ok(
+					'rising_paste_' . $kind,
+					array(
+						'rows'   => $done,
+						'pasted' => true,
+					)
+				);
+			}
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'pasted'  => $done,
+						'skipped' => $skip,
+					),
+					insightweb_si_return_url( 'rising' )
+				)
+			);
+			exit;
+		}
+		$kind  = 'interest' === $kind ? 'interest' : 'related';
+		$anchor = function_exists( 'insightweb_si_serpapi_interest_terms' ) ? (string) insightweb_si_serpapi_interest_terms( insightweb_si_rising_lists() )[0] : ''; // the label the SerpApi and Bright Data runs write
+		$lines = insightweb_si_rising_paste_lines( isset( $_POST['lines'] ) ? sanitize_textarea_field( insightweb_si_import_decode( (string) wp_unslash( $_POST['lines'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- decoded, then sanitized.
+		$map   = insightweb_si_kw_map();
+		$done  = 0;
+		$skip  = 0;
+		foreach ( $lines as list( $term, $fig ) ) {
+			if ( 'interest' === $kind ) {
+				$id = (int) ( $map[ insightweb_si_norm( $term ) ] ?? 0 );
+				$v  = str_replace( array( ',', '%' ), '', $fig );
+				if ( ! $id || ! is_numeric( $v ) ) {
+					++$skip;
+					continue;
+				}
+				$ok = insightweb_si_rising_obs_one(
+					'trends_interest',
+					array(
+						'term'   => $term,
+						'metric' => 'index',
+						'period' => '12m',
+						'd'      => substr( $today, 0, 8 ) . '01',
+						'value'  => (float) $v,
+						/* translators: %s: the anchor topic. */
+						'txt'    => sprintf( __( 'anchor topic = 100 (%s, pasted)', 'insightweb' ), $anchor ),
+					),
+					$map
+				);
+			} else {
+				$breakout = false !== stripos( $fig, 'breakout' );
+				$pct      = str_replace( array( '+', ',', '%' ), '', $fig );
+				if ( ! $breakout && ! is_numeric( $pct ) ) {
+					++$skip;
+					continue;
+				}
+				$growth = $breakout ? null : round( 1 + (float) $pct / 100, 2 );
+				/* translators: %s: the figure pasted, such as +250% or Breakout. */
+				$ok = in_array( insightweb_si_rising_put( $term, 'trends_related', $growth, $today, sprintf( __( 'Trends: rising related search, %s (pasted by the owner)', 'insightweb' ), $fig ) ), array( 'created', 'updated' ), true );
+			}
+			$done += $ok ? 1 : 0;
+			$skip += $ok ? 0 : 1;
+		}
+		if ( $done ) {
+			insightweb_si_run_ok(
+				'interest' === $kind ? 'rising_trends_interest' : 'rising_trends_related',
+				array(
+					'rows'   => $done,
+					'pasted' => true,
+				)
+			);
+		}
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'pasted'  => $done,
+					'skipped' => $skip,
+				),
+				insightweb_si_return_url( 'rising' )
+			)
+		);
+		exit;
+	}
+);
+
+/**
+ * The status a Rising term reads by, as SQL on the rising table: its own status, or "dismissed" when its linked keyword
+ * is decided (owner item 5, follow-up). Used by the Rising screen's views and its list, so the counts and the list agree.
+ * The keyword table name is ours, not user input.
+ */
+function insightweb_rising_status_sql(): string {
+	$k = insightweb_si_table( 'keywords' );
+	return "(CASE WHEN status = 'dismissed' OR (kw_id > 0 AND EXISTS (SELECT 1 FROM {$k} dk WHERE dk.id = kw_id AND dk.dismissed = 1)) THEN 'dismissed' ELSE status END)"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- our table name only.
+}
+
+/**
+ * The top rising terms (highest growth first, then the newest), for WP-CLI and the dry run.
+ *
+ * @param int    $limit Rows.
+ * @param string $since Seen on or after this day (Y-m-d); the last 7 days when ''.
+ */
+function insightweb_si_rising_top( int $limit = 10, string $since = '' ): array {
+	global $wpdb;
+	if ( ! insightweb_si_ready() ) {
+		return array();
+	}
+	$t     = insightweb_si_table( 'rising' );
+	$since = $since ? $since : ( new DateTimeImmutable( 'today', wp_timezone() ) )->modify( '-7 days' )->format( 'Y-m-d' );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	// kw_label: the linked keyword's label ('' when none), so the Overview and the CLI name the keyword a page or action came from.
+	return (array) $wpdb->get_results( $wpdb->prepare( "SELECT r.term, r.sources, r.growth, r.first_seen, r.last_seen, r.page, r.action, r.status, r.kw_id, (SELECT k.label FROM %i k WHERE k.id = r.kw_id AND r.kw_id > 0) AS kw_label, EXISTS (SELECT 1 FROM %i kf WHERE kf.id = r.kw_id AND r.kw_id > 0) AS kw_found FROM %i r WHERE r.last_seen >= %s AND r.status <> 'dismissed' AND NOT EXISTS (SELECT 1 FROM %i dk WHERE dk.id = r.kw_id AND r.kw_id > 0 AND dk.dismissed = 1) ORDER BY r.growth IS NULL, r.growth DESC, r.last_seen DESC LIMIT %d", insightweb_si_table( 'keywords' ), insightweb_si_table( 'keywords' ), $t, $since, insightweb_si_table( 'keywords' ), $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed columns, placeholders.
+}
+
+add_action(
+	'insightweb_si_settings_rows',
+	function () {
+		$on = insightweb_si_gdelt_on();
+		echo '<tr><th scope="row">' . esc_html__( 'News (GDELT)', 'insightweb' ) . '</th><td>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_gdelt">';
+		wp_nonce_field( 'insightweb_gdelt' );
+		echo '<label><input type="checkbox" name="on" value="1"' . checked( $on, true, false ) . '> ' . esc_html__( 'Use GDELT for Trending (news counts, daily)', 'insightweb' ) . '</label> ';
+		echo insightweb_submit( __( 'Save', 'insightweb' ), 'save', '', 'submit' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo '</form>';
+		echo '<p class="description">' . esc_html__( 'Off by default: GDELT refuses requests from the workers\' and the site\'s addresses (HTTP 429). While it is off its results are not stored, and it is not shown as late or failing.', 'insightweb' ) . '</p></td></tr>';
+	}
+);
+
+add_action(
+	'admin_post_insightweb_gdelt',
+	function () {
+		if ( ! current_user_can( insightweb_si_cap() ) || ! check_admin_referer( 'insightweb_gdelt' ) ) {
+			wp_die( esc_html__( 'Not allowed.', 'insightweb' ), 403 );
+		}
+		insightweb_si_gdelt_save( ! empty( $_POST['on'] ) );
+		wp_safe_redirect( insightweb_si_return_url( 'settings' ) );
+		exit;
+	}
+);

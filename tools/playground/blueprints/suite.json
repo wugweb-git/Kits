@@ -1,0 +1,137 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/admin.php?page=kits",
+  "preferredVersions": {
+    "php": "8.2",
+    "wp": "7.1"
+  },
+  "features": {
+    "networking": true
+  },
+  "steps": [
+    {
+      "step": "login",
+      "username": "admin",
+      "password": "password"
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Kits Suite (full)",
+        "blogdescription": "Kits Core, the Kits theme and all six companion plugins"
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/kits-by-wugweb.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/kits-core.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "kits-core/kits-core.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/directoryweb.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "directoryweb/directoryweb.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/rankweb.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "rankweb/rankweb.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/sourceweb.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "sourceweb/sourceweb.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/insightweb.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "insightweb/insightweb.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/mailweb.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "mailweb/mailweb.php"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/wugweb-git/Kits/releases/download/kits-suite-2026.11.25-pre.2/planweb.zip"
+      },
+      "options": {
+        "activate": false
+      }
+    },
+    {
+      "step": "activatePlugin",
+      "pluginPath": "planweb/planweb.php"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php\nrequire '/wordpress/wp-load.php';\nwp_set_current_user( 1 );\ndo_action( 'admin_menu' );\nglobal $submenu;\n$r = array( 'blueprint' => \"suite\", 'wp' => get_bloginfo( 'version' ), 'php' => PHP_VERSION, 'checks' => array(), 'info' => array() );\n$c = function ( $n, $ok, $d = '' ) use ( &$r ) { $r['checks'][] = array( 'name' => $n, 'ok' => (bool) $ok, 'detail' => (string) $d ); };\n$plugins = array( \"kits-core/kits-core.php\", \"directoryweb/directoryweb.php\", \"rankweb/rankweb.php\", \"sourceweb/sourceweb.php\", \"insightweb/insightweb.php\", \"mailweb/mailweb.php\", \"planweb/planweb.php\" );\nforeach ( $plugins as $p ) { $c( 'plugin active: ' . $p, is_plugin_active( $p ) ); }\n\nforeach ( array( \"directoryweb\", \"rankweb\", \"sourceweb\", \"insightweb\", \"mailweb\", \"planweb\" ) as $m ) { $c( 'admin menu registered: ' . $m, isset( $submenu[ $m ] ) ); }\nforeach ( array( \"directoryweb/v1\", \"rankweb/v1\", \"sourceweb/v1\", \"insightweb/v1\", \"mailweb/v1\", \"planweb/v1\" ) as $ns ) { $c( 'REST namespace: ' . $ns, in_array( $ns, rest_get_server()->get_namespaces(), true ) ); }\nob_start(); do_action( 'wp_head' ); $head = ob_get_clean();\n$bad = preg_match( '/(Fatal error|Warning|Notice|Deprecated):\\s.{0,300}? in \\/\\S+ on line \\d+/s', $head, $mm ) ? $mm[0] : '';\n$c( 'frontend wp_head renders without PHP notices', '' === $bad, $bad );\n$c( 'content filter renders blocks', false !== strpos( apply_filters( 'the_content', \"<!-- wp:paragraph -->\\n<p>smoke</p>\\n<!-- /wp:paragraph -->\" ), 'smoke' ) );\n$c( 'Kits theme active', 'kits-by-wugweb' === get_stylesheet() );\n$lid = wp_insert_post( array( 'post_title' => 'Fallback listing', 'post_status' => 'publish', 'post_type' => 'directoryweb_listing', 'post_content' => 'x' ) );\n$c( 'Kits Core active, Fluent Forms not: the claim form is the built-in one', function_exists( 'directoryweb_ff_form' ) && ! defined( 'FLUENTFORM' ) && directoryweb_claim_native_active() && false !== strpos( directoryweb_claim_form( get_post( $lid ) ), 'directoryweb_claim_submit' ) );\nif ( is_dir( '/results' ) ) { file_put_contents( '/results/' . \"suite\" . '.json', wp_json_encode( $r ) ); }\nforeach ( $r['checks'] as $x ) { if ( ! $x['ok'] ) { throw new Exception( 'Smoke check failed: ' . $x['name'] . ' ' . $x['detail'] ); } }\n"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+<?php
+/**
+ * What Search Insights reads from Rank Math (read only; nothing is written to Rank Math):
+ * - the SEO score of each published item (post meta rank_math_seo_score), for the Pages tab;
+ * - Rank Math Analytics' Search Console rows (table rank_math_analytics_gsc, one row per day, query and page), as a
+ *   backup for the daily Search Console run when Site Kit can't be used. Rank Math keeps only positions up to its
+ *   position filter and rounds positions, and leaves out pages with a query string, so Site Kit stays the first choice.
+ * Focus keyphrases and redirections were already read (keywords.php, sources.php).
+ *
+ * @package insightweb
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// INSIGHTWEB_SI_RM_LOW: RankWeb → Settings (settings.php).
+
+/**
+ * Rank Math SEO score per site path, for published items that have one. Cached for 12 hours.
+ *
+ * @return array<string, int> path => score (0–100).
+ */
+function insightweb_si_rankmath_scores(): array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'rankmath' ) ) {
+		return array(); // disconnected on Settings → Connections: the stored scores stay in Rank Math, none are read.
+	}
+	$cached = get_transient( 'insightweb_rm_scores' );
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	global $wpdb;
+	// The scored posts in batches of 500 by ID (13 Dec 2026: one query and one cache priming for every scored post at once).
+	$out  = array();
+	$last = 0;
+	do {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- read only, cached below.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_status = 'publish' WHERE m.meta_key = 'rank_math_seo_score' AND m.meta_value <> '' AND m.post_id > %d ORDER BY m.post_id ASC LIMIT %d", $last, 500 ) );
+		if ( ! $rows ) {
+			break;
+		}
+		$ids = array_map( 'intval', wp_list_pluck( $rows, 'post_id' ) );
+		_prime_post_caches( $ids, true, false ); // with terms: a permalink with %category% asks for them per post otherwise
+		foreach ( $rows as $r ) {
+			$path = insightweb_si_object_path( 'post', (int) $r->post_id );
+			if ( '' !== $path && is_numeric( $r->meta_value ) ) {
+				$out[ $path ] = max( 0, min( 100, (int) $r->meta_value ) );
+			}
+		}
+		$last = max( $ids );
+	} while ( count( $rows ) === 500 );
+	set_transient( 'insightweb_rm_scores', $out, 12 * HOUR_IN_SECONDS );
+	return $out;
+}
+
+/** Whether Rank Math Analytics has its Search Console table. */
+function insightweb_si_rankmath_gsc_table(): string {
+	global $wpdb;
+	$t = $wpdb->prefix . 'rank_math_analytics_gsc';
+	return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $t ) ) === $t ? $t : ''; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+/**
+ * One day of Search Console from Rank Math Analytics, in the shape insightweb_si_gsc_fetch_day() returns.
+ *
+ * @param string $day Date (Y-m-d).
+ * @return array|WP_Error array{total: array, q: array, qp: array, p: array, truncated: array}
+ */
+function insightweb_si_rankmath_gsc_day( string $day ) {
+	global $wpdb;
+	$t = insightweb_si_rankmath_gsc_table();
+	if ( '' === $t ) {
+		return new WP_Error( 'insightweb_rm', __( 'Rank Math Analytics is not connected (no rank_math_analytics_gsc table).', 'insightweb' ) );
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT query, page, SUM(clicks) c, SUM(impressions) i, SUM(position * impressions) / NULLIF(SUM(impressions), 0) p FROM %i WHERE created >= %s AND created < %s GROUP BY query, page', $t, $day . ' 00:00:00', gmdate( 'Y-m-d', strtotime( $day . ' +1 day' ) ) . ' 00:00:00' ) );
+	if ( ! $rows ) {
+		/* translators: %s: date. */
+		return new WP_Error( 'insightweb_rm', sprintf( __( 'Rank Math Analytics has no Search Console rows for %s.', 'insightweb' ), $day ) );
+	}
+	$out = array(
+		'total'     => array(),
+		'q'         => array(),
+		'qp'        => array(),
+		'p'         => array(),
+		'truncated' => array(),
+	);
+	$agg = array(
+		'q' => array(),
+		'p' => array(),
+	);
+	$sum = array( 0, 0, 0.0 );
+	foreach ( $rows as $r ) {
+		$c           = (int) $r->c;
+		$i           = (int) $r->i;
+		$pos         = (float) $r->p;
+		$url         = home_url( (string) $r->page );
+		$out['qp'][] = array( array( $day, (string) $r->query, $url ), $c, $i, $pos );
+		foreach ( array(
+			'q' => (string) $r->query,
+			'p' => $url,
+		) as $kind => $key ) {
+			$v                    = $agg[ $kind ][ $key ] ?? array( 0, 0, 0.0 );
+			$agg[ $kind ][ $key ] = array( $v[0] + $c, $v[1] + $i, $v[2] + $pos * $i );
+		}
+		$sum = array( $sum[0] + $c, $sum[1] + $i, $sum[2] + $pos * $i );
+	}
+	foreach ( $agg as $kind => $bag ) {
+		foreach ( $bag as $key => $v ) {
+			$out[ $kind ][] = array( array( $day, $key ), $v[0], $v[1], $v[1] ? $v[2] / $v[1] : 0 );
+		}
+	}
+	// The site total is the sum of the query rows: searches Google hides are not in Rank Math's table.
+	$out['total'][] = array( array( $day ), $sum[0], $sum[1], $sum[1] ? $sum[2] / $sum[1] : 0 );
+	return $out;
+}
+
+/**
+ * The daily Search Console run from Rank Math Analytics, used when Site Kit can't be used. Logged as a good run with
+ * the Site Kit problem and "via Rank Math" in its detail, so the screen says where the figures came from.
+ *
+ * @param string[] $days    Days to read.
+ * @param bool     $dry     Read only.
+ * @param string   $sitekit Why Site Kit could not be used.
+ * @return array|null The run report, or null when Rank Math has none of the days (the caller then logs the failure).
+ */
+function insightweb_si_rankmath_gsc_run( array $days, bool $dry, string $sitekit ): ?array {
+	if ( function_exists( 'insightweb_conn_blocked' ) && insightweb_conn_blocked( 'rankmath' ) ) {
+		return null;
+	}
+	if ( '' === insightweb_si_rankmath_gsc_table() ) {
+		return null;
+	}
+	$rep = array(
+		'days'    => array(),
+		'rows'    => 0,
+		'error'   => '',
+		'via'     => 'rank-math',
+		'sitekit' => $sitekit,
+		'kept'    => array(),
+	);
+	// A day Search Console already stored is kept: Rank Math has no country rows and no hidden searches, so replacing
+	// that day would delete them. Only days with nothing stored are filled from Rank Math.
+	$fill        = insightweb_si_rankmath_days_to_fill( $days, insightweb_si_gsc_days_stored( $days ) );
+	$rep['kept'] = array_values( array_diff( $days, $fill ) );
+	foreach ( $fill as $day ) {
+		$data = insightweb_si_rankmath_gsc_day( $day );
+		if ( is_wp_error( $data ) ) {
+			continue; // Rank Math may not have every day; the others are still stored.
+		}
+		$n = $dry ? count( $data['qp'] ) : insightweb_si_gsc_store_day( $day, $data );
+		if ( is_wp_error( $n ) ) {
+			$rep['error'] = $n->get_error_message();
+			break;
+		}
+		$rep['days'][ $day ] = array(
+			'q'    => count( $data['q'] ),
+			'qp'   => count( $data['qp'] ),
+			'p'    => count( $data['p'] ),
+			'impr' => (int) array_sum( array_column( $data['total'], 2 ) ),
+		);
+		$rep['rows']        += $n;
+	}
+	if ( ! $rep['days'] && '' === $rep['error'] ) {
+		return null; // nothing filled: the caller logs why Site Kit could not be used
+	}
+	if ( ! $dry ) {
+		if ( '' !== $rep['error'] ) {
+			insightweb_si_run_fail( 'gsc', $rep['error'] );
+		} else {
+			insightweb_si_run_ok(
+				'gsc',
+				array(
+					'days'  => count( $rep['days'] ),
+					'rows'  => $rep['rows'],
+					'up_to' => max( array_keys( $rep['days'] ) ),
+					'kept'  => count( $rep['kept'] ),
+					/* translators: %s: why Site Kit could not be used. */
+					'via'   => sprintf( __( 'Rank Math Analytics (Site Kit: %s)', 'insightweb' ), $sitekit ),
+				)
+			);
+		}
+	}
+	return $rep;
+}
+
+/**
+ * The days the Rank Math fallback may write: those with no Search Console total stored. Pure: tests feed it.
+ *
+ * @param string[] $days   Days asked for.
+ * @param string[] $stored Days that already have a stored Search Console total.
+ * @return string[]
+ */
+function insightweb_si_rankmath_days_to_fill( array $days, array $stored ): array {
+	return array_values( array_diff( $days, $stored ) );
+}
+
+/**
+ * Which of these days already have a Search Console total row (src gsc, metric total, period day).
+ *
+ * @param string[] $days Dates (Y-m-d).
+ * @return string[]
+ */
+function insightweb_si_gsc_days_stored( array $days ): array {
+	global $wpdb;
+	if ( ! $days ) {
+		return array();
+	}
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %s per day.
+	return array_map( 'strval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT d FROM %i WHERE src = 'gsc' AND metric = 'total' AND period = 'day' AND d IN (" . implode( ', ', array_fill( 0, count( $days ), '%s' ) ) . ')', array_merge( array( insightweb_si_table( 'obs' ) ), array_values( $days ) ) ) ) );
+}

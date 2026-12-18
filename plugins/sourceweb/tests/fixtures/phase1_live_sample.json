@@ -1,0 +1,973 @@
+{
+ "about": "Neutral shapes of a sources list, publisher records and a relay log, in the form SourceWeb stores them (invented hosts, no real site). Used by tests/run.php.",
+ "sources": [
+  {
+   "id": "gnews-school-funding",
+   "name": "Google News – school funding",
+   "kind": "rss",
+   "type": "news",
+   "url": "https://news.google.com/rss/search?q=%22school+funding%22+&hl=en-US&gl=US&ceid=US:en",
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "gnews-grant-misuse",
+   "name": "Google News – grant misuse",
+   "kind": "rss",
+   "type": "news",
+   "url": "https://news.google.com/rss/search?q=%22school+misuse%22+&hl=en-US&gl=US&ceid=US:en",
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "dailyherald-environment",
+   "name": "Daily Herald – Environment",
+   "kind": "rss",
+   "type": "news",
+   "url": "https://www.dailyherald.example/sci-tech/energy-and-environment/feeder/default.rss",
+   "keywords": [
+    "school funding",
+    "school misuse",
+    "misuse to schools",
+    "spare",
+    "duziro grant",
+    "rugeke grant",
+    "zuruge ravigi",
+    "vokita",
+    "niroma",
+    "gesozo",
+    "korinas",
+    "school kisuru bovope",
+    "DOMUDE Rules",
+    "REGILA Act",
+    "Pagonu of Misuse",
+    "MEFAMU",
+    "School Funding Board",
+    "शब्द१",
+    "शब्द२",
+    "शब्द३",
+    "शब्द४"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "board-circulars",
+   "name": "Standards Board – Circulars",
+   "kind": "board",
+   "type": "legal",
+   "source_type": "board",
+   "url": "https://standardsboard.gov.example/circulars",
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "board-notifications",
+   "name": "Standards Board – Notifications",
+   "kind": "board",
+   "type": "legal",
+   "source_type": "board",
+   "url": "https://standardsboard.gov.example/notifications",
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "courtwatch-top",
+   "name": "CourtWatch",
+   "kind": "rss",
+   "type": "news",
+   "source_type": "auto-court",
+   "url": "https://www.courtwatch.example/category/top-stories/google_feeds.xml",
+   "keywords": [
+    "school funding",
+    "school misuse",
+    "misuse to schools",
+    "spare",
+    "duziro grant",
+    "rugeke grant",
+    "zuruge ravigi",
+    "vokita",
+    "niroma",
+    "gesozo",
+    "korinas",
+    "school kisuru bovope",
+    "DOMUDE Rules",
+    "REGILA Act",
+    "Pagonu of Misuse",
+    "MEFAMU",
+    "School Funding Board",
+    "शब्द१",
+    "शब्द२",
+    "शब्द३",
+    "शब्द४"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "lawjournal",
+   "name": "Law Journal",
+   "kind": "rss",
+   "type": "news",
+   "source_type": "auto-court",
+   "url": "https://www.lawjournal.example/feed",
+   "keywords": [
+    "school funding",
+    "school misuse",
+    "misuse to schools",
+    "spare",
+    "duziro grant",
+    "rugeke grant",
+    "zuruge ravigi",
+    "vokita",
+    "niroma",
+    "gesozo",
+    "korinas",
+    "school kisuru bovope",
+    "DOMUDE Rules",
+    "REGILA Act",
+    "Pagonu of Misuse",
+    "MEFAMU",
+    "School Funding Board",
+    "शब्द१",
+    "शब्द२",
+    "शब्द३",
+    "शब्द४"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "court-news-courtwatch",
+   "name": "Court news – CourtWatch",
+   "kind": "rss",
+   "type": "news",
+   "source_type": "auto-court",
+   "url": "https://news.google.com/rss/search?q=site:courtwatch.example+(school+OR+schools+OR+grants+OR+tigure+OR+zuruge+OR+niroma+OR+misuse+OR+spare+OR+botazo)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+   "lookback_days": 7,
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "court-news-lawjournal",
+   "name": "Court news – Law Journal",
+   "kind": "rss",
+   "type": "news",
+   "source_type": "auto-court",
+   "url": "https://news.google.com/rss/search?q=site:lawjournal.example+(school+OR+schools+OR+grants+OR+tigure+OR+zuruge+OR+niroma+OR+misuse+OR+spare+OR+botazo)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+   "lookback_days": 7,
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "court-news-benchnotes",
+   "name": "Court news – Bench Notes",
+   "kind": "rss",
+   "type": "news",
+   "source_type": "auto-court",
+   "url": "https://news.google.com/rss/search?q=site:benchnotes.example+(school+OR+schools+OR+grants+OR+tigure+OR+zuruge+OR+niroma+OR+misuse+OR+spare+OR+botazo)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+   "lookback_days": 7,
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "press-office-releases",
+   "name": "Press Office",
+   "kind": "rss",
+   "type": "legal",
+   "source_type": "press-office",
+   "url": "https://news.google.com/rss/search?q=site:pressoffice.gov.example+(school+OR+korinas+OR+gesozo+OR+botazo+OR+niroma)&hl=en-US&gl=US&ceid=US:en",
+   "keywords": [
+    "school funding",
+    "school misuse",
+    "misuse to schools",
+    "spare",
+    "duziro grant",
+    "rugeke grant",
+    "zuruge ravigi",
+    "vokita",
+    "niroma",
+    "gesozo",
+    "korinas",
+    "school kisuru bovope",
+    "DOMUDE Rules",
+    "REGILA Act",
+    "Pagonu of Misuse",
+    "MEFAMU",
+    "School Funding Board",
+    "शब्द१",
+    "शब्द२",
+    "शब्द३",
+    "शब्द४"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "committee-whats-new",
+   "name": "Review Committee – What's New",
+   "kind": "committee",
+   "type": "legal",
+   "source_type": "committee",
+   "url": "https://reviewcommittee.gov.example/CCSEAWhatsNews.aspx",
+   "lookback_days": 30,
+   "skip_urls": [
+    "https://reviewcommittee.gov.example/files/notice-1.pdf",
+    "https://reviewcommittee.gov.example/files/notice-2.pdf",
+    "https://reviewcommittee.gov.example/files/notice-3.pdf",
+    "https://reviewcommittee.gov.example/files/notice-4.pdf",
+    "https://reviewcommittee.gov.example/files/notice-5.pdf",
+    "https://reviewcommittee.gov.example/files/notice-6.pdf",
+    "https://reviewcommittee.gov.example/files/notice-7.pdf",
+    "https://reviewcommittee.gov.example/files/notice-8.pdf"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "gnews-draft-rules",
+   "name": "Google News – draft rules",
+   "kind": "rss",
+   "type": "news",
+   "url": "https://news.google.com/rss/search?q=(%22RUFARO%22+OR+%22doteti+school+rules%22+OR+%22fezere+schools+rules%22+OR+%22school+madadis%22)+menube:7kubuto&hl=en-US&gl=US&ceid=US:en",
+   "keywords": [
+    "RUFARO",
+    "TUKUFO",
+    "fezere school",
+    "doteti school",
+    "school madadi",
+    "school sukegu",
+    "Boriku.Megako.Nuleto. 864",
+    "MAMIBA",
+    "Guzora",
+    "zogoka-school resoza"
+   ],
+   "on": true,
+   "filter": false,
+   "file_as": "press"
+  },
+  {
+   "id": "voices-substack",
+   "name": "Community Voices (Substack)",
+   "kind": "rss",
+   "type": "news",
+   "url": "https://communityvoices.substack.example/feed",
+   "keywords": [
+    "RUFARO",
+    "TUKUFO",
+    "fezere school",
+    "doteti school",
+    "school madadi",
+    "school sukegu",
+    "Boriku.Megako.Nuleto. 864",
+    "MAMIBA",
+    "Guzora",
+    "zogoka-school resoza"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "advocacy-group",
+   "name": "Advocacy Group",
+   "kind": "rss",
+   "type": "news",
+   "url": "https://www.advocacygroup.example/feed/",
+   "keywords": [
+    "RUFARO",
+    "TUKUFO",
+    "fezere school",
+    "doteti school",
+    "school madadi",
+    "school sukegu",
+    "Boriku.Megako.Nuleto. 864",
+    "MAMIBA",
+    "Guzora",
+    "zogoka-school resoza"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "gazette-national",
+   "name": "National Gazette",
+   "kind": "gazette",
+   "type": "legal",
+   "source_type": "gazette",
+   "url": "https://gazette.gov.example/",
+   "lookback_days": 30,
+   "ministries": [
+    "Ministry of Education",
+    "Ministry of Environment"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "judgments-supreme-court",
+   "name": "Supreme Court judgments (open dataset, CC BY 4.0)",
+   "kind": "judgments-sc",
+   "type": "legal",
+   "url": "https://apex-court-judgments.s3.example.net/",
+   "lookback_days": 120,
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "judgments-high-courts",
+   "name": "High Court judgments (open dataset, CC BY 4.0)",
+   "kind": "judgments-hc",
+   "type": "legal",
+   "url": "https://regional-court-judgments.s3.example.net/",
+   "lookback_days": 60,
+   "on": false,
+   "filter": false
+  },
+  {
+   "id": "opp-naturefund",
+   "name": "Nature Fund careers",
+   "org": "Nature Fund",
+   "kind": "zoho",
+   "type": "opportunity",
+   "opportunity_type": "job",
+   "lookback_days": 120,
+   "url": "https://naturefund.zohorecruit.example/jobs/careers",
+   "match": "title",
+   "keywords": [
+    "rosufi",
+    "niroma",
+    "mefeli",
+    "kezebas",
+    "kuvole",
+    "bilune",
+    "sokiko",
+    "kibepe",
+    "regepu",
+    "romatu",
+    "mutori",
+    "pelike",
+    "guvefa",
+    "forest",
+    "darefe",
+    "verega",
+    "school",
+    "kokisa"
+   ],
+   "on": true,
+   "filter": false
+  },
+  {
+   "id": "opp-board-notifications",
+   "name": "Standards Board – Notifications",
+   "org": "Standards Board",
+   "kind": "board",
+   "type": "opportunity",
+   "opportunity_type": "event",
+   "lookback_days": 120,
+   "url": "https://standardsboard.gov.example/Notifications",
+   "keywords": [
+    "invitation for",
+    "inviting",
+    "award",
+    "vacancy",
+    "vacancies",
+    "recruitment",
+    "internship",
+    "applications are invited",
+    "walk-in"
+   ],
+   "on": true,
+   "filter": false
+  }
+ ],
+ "publishers": {
+  "dailyherald.example": {
+   "status": "allow",
+   "name": "Daily Herald",
+   "count": 29,
+   "first": "2026-10-05",
+   "last": "2026-10-24",
+   "icon": 7512,
+   "rating": "Mostly factual",
+   "credibility": "High",
+   "rating_url": "https://ratings.example/daily-herald/",
+   "rating_on": "2026-10-08",
+   "short": "Herald"
+  },
+  "courtwatch.example": {
+   "status": "allow",
+   "name": "CourtWatch",
+   "count": 105,
+   "first": "2026-10-05",
+   "last": "2026-10-24",
+   "icon": 7523,
+   "short": "CourtWatch"
+  },
+  "lawjournal.example": {
+   "status": "allow",
+   "name": "Law Journal",
+   "count": 35,
+   "first": "2026-10-05",
+   "last": "2026-10-15",
+   "icon": 7524,
+   "rating": "Mostly factual",
+   "credibility": "High",
+   "rating_url": "https://ratings.example/law-journal/",
+   "rating_on": "2026-10-08",
+   "short": "Law Journal"
+  },
+  "communityvoices.substack.example": {
+   "status": "neutral",
+   "name": "Community Voices",
+   "count": 2,
+   "first": "2026-10-17",
+   "last": "2026-10-17",
+   "icon": 14243,
+   "short": "Voices"
+  },
+  "advocacygroup.example": {
+   "status": "allow",
+   "name": "Advocacy Group",
+   "count": 68,
+   "first": "2026-10-05",
+   "last": "2026-10-23",
+   "icon": 7527,
+   "rating": "Mixed (rating is for PETA)",
+   "credibility": "Low",
+   "rating_url": "https://ratings.example/advocacy-group/",
+   "rating_on": "2026-10-08",
+   "short": "Advocacy"
+  },
+  "benchnotes.example": {
+   "status": "allow",
+   "name": "Bench Notes",
+   "count": 1,
+   "first": "2026-10-06",
+   "last": "2026-10-10",
+   "icon": 12259,
+   "short": "Bench Notes"
+  },
+  "pressoffice.gov.example": {
+   "status": "allow",
+   "name": "Press Office",
+   "count": 67,
+   "first": "2026-10-05",
+   "last": "2026-10-16",
+   "icon": 7525,
+   "short": "Press Office"
+  },
+  "showbizdaily.example": {
+   "status": "neutral",
+   "name": "Showbiz Daily",
+   "count": 1,
+   "first": "2026-10-20",
+   "last": "2026-10-20",
+   "icon": 16995,
+   "short": "Showbiz"
+  },
+  "standardsboard.gov.example": {
+   "status": "allow",
+   "name": "Standards Board",
+   "count": 25,
+   "first": "2026-10-05",
+   "last": "2026-10-13",
+   "icon": 7526,
+   "short": "Board"
+  },
+  "gazette.gov.example": {
+   "name": "National Gazette",
+   "count": 1,
+   "first": "2026-10-08",
+   "last": "2026-10-08",
+   "status": "allow",
+   "icon": 13710,
+   "short": "Gazette"
+  },
+  "apex-court-judgments.s3.example.net": {
+   "name": "Supreme Court judgments",
+   "count": 1,
+   "first": "2026-10-08",
+   "last": "2026-10-10",
+   "status": "allow",
+   "icon": 13715,
+   "short": "Judgments"
+  },
+  "naturefund.example": {
+   "status": "neutral",
+   "name": "Nature Fund",
+   "count": 1,
+   "first": "2026-10-16",
+   "last": "2026-10-16",
+   "icon": 14156,
+   "short": "Fund"
+  },
+  "google.com": {
+   "status": "neutral",
+   "name": "Google",
+   "count": 1,
+   "first": "2026-10-18",
+   "last": "2026-10-18",
+   "kind": "directory-source",
+   "icon": 15586
+  },
+  "starspice.example": {
+   "name": "Star Spice",
+   "count": 2,
+   "first": "2026-10-05",
+   "last": "2026-10-07",
+   "status": "block",
+   "icon": 7510,
+   "short": "Spice"
+  }
+ },
+ "relay_log": [
+  {
+   "at": 1792475229,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 258,
+   "note": ""
+  },
+  {
+   "at": 1792475230,
+   "host": "www.showbizdaily.example",
+   "path": "/entertainment/article-64303",
+   "status": 200,
+   "bytes": 264303,
+   "ms": 751,
+   "note": ""
+  },
+  {
+   "at": 1792475230,
+   "host": "example.com",
+   "path": "/entertainment/article-0",
+   "status": "sourceweb_relay_not_allowed",
+   "bytes": 0,
+   "ms": 0,
+   "note": "host not on the relay list: example.com"
+  },
+  {
+   "at": 1792475230,
+   "host": "127.0.0.1",
+   "path": "/entertainment/article-0",
+   "status": "sourceweb_relay_not_allowed",
+   "bytes": 0,
+   "ms": 0,
+   "note": "host not on the relay list: 127.0.0.1"
+  },
+  {
+   "at": 1792475230,
+   "host": "samplesite.example",
+   "path": "/entertainment/article-0",
+   "status": "sourceweb_relay_not_allowed",
+   "bytes": 0,
+   "ms": 0,
+   "note": "host not on the relay list: samplewrites.in"
+  },
+  {
+   "at": 1792475230,
+   "host": "",
+   "path": "/entertainment/article-0",
+   "status": "sourceweb_relay_not_allowed",
+   "bytes": 0,
+   "ms": 0,
+   "note": "host not on the relay list: "
+  },
+  {
+   "at": 1792475551,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 252,
+   "note": ""
+  },
+  {
+   "at": 1792476411,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 240,
+   "note": ""
+  },
+  {
+   "at": 1792478885,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 463,
+   "note": ""
+  },
+  {
+   "at": 1792483109,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 869,
+   "note": ""
+  },
+  {
+   "at": 1792496110,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 372,
+   "note": ""
+  },
+  {
+   "at": 1792504559,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176695,
+   "ms": 350,
+   "note": ""
+  },
+  {
+   "at": 1792515814,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176743,
+   "ms": 434,
+   "note": ""
+  },
+  {
+   "at": 1792522072,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176767,
+   "ms": 318,
+   "note": ""
+  },
+  {
+   "at": 1792522485,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176767,
+   "ms": 341,
+   "note": ""
+  },
+  {
+   "at": 1792539090,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 176767,
+   "ms": 407,
+   "note": ""
+  },
+  {
+   "at": 1792558029,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179855,
+   "ms": 482,
+   "note": ""
+  },
+  {
+   "at": 1792570028,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179855,
+   "ms": 315,
+   "note": ""
+  },
+  {
+   "at": 1792583413,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 301,
+   "note": ""
+  },
+  {
+   "at": 1792669003,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 378,
+   "note": ""
+  },
+  {
+   "at": 1792670753,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 278,
+   "note": ""
+  },
+  {
+   "at": 1792672161,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 454,
+   "note": ""
+  },
+  {
+   "at": 1792674120,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 416,
+   "note": ""
+  },
+  {
+   "at": 1792678133,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 457,
+   "note": ""
+  },
+  {
+   "at": 1792680131,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 286,
+   "note": ""
+  },
+  {
+   "at": 1792690283,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 331,
+   "note": ""
+  },
+  {
+   "at": 1792695275,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 434,
+   "note": ""
+  },
+  {
+   "at": 1792712434,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 179879,
+   "ms": 322,
+   "note": ""
+  },
+  {
+   "at": 1792730896,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183104,
+   "ms": 316,
+   "note": ""
+  },
+  {
+   "at": 1792742810,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183080,
+   "ms": 442,
+   "note": ""
+  },
+  {
+   "at": 1792755512,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183056,
+   "ms": 359,
+   "note": ""
+  },
+  {
+   "at": 1792764203,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183056,
+   "ms": 294,
+   "note": ""
+  },
+  {
+   "at": 1792775856,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 297,
+   "note": ""
+  },
+  {
+   "at": 1792781245,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 313,
+   "note": ""
+  },
+  {
+   "at": 1792790715,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 389,
+   "note": ""
+  },
+  {
+   "at": 1792798463,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 353,
+   "note": ""
+  },
+  {
+   "at": 1792816517,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 391,
+   "note": ""
+  },
+  {
+   "at": 1792827542,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 317,
+   "note": ""
+  },
+  {
+   "at": 1792839594,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 643,
+   "note": ""
+  },
+  {
+   "at": 1792846734,
+   "host": "reviewcommittee.gov.example",
+   "path": "/entertainment/article-0",
+   "status": "sourceweb_relay_fetch",
+   "bytes": 0,
+   "ms": 10250,
+   "note": "cURL error 28: Connection timed out after 10001 milliseconds"
+  },
+  {
+   "at": 1792846735,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 285,
+   "note": ""
+  },
+  {
+   "at": 1792857377,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 465,
+   "note": ""
+  },
+  {
+   "at": 1792863532,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 324,
+   "note": ""
+  },
+  {
+   "at": 1792874902,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 321,
+   "note": ""
+  },
+  {
+   "at": 1792881959,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 281,
+   "note": ""
+  },
+  {
+   "at": 1792903153,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 290,
+   "note": ""
+  },
+  {
+   "at": 1792914718,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 314,
+   "note": ""
+  },
+  {
+   "at": 1792927593,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 422,
+   "note": ""
+  },
+  {
+   "at": 1792931738,
+   "host": "communityvoices.substack.example",
+   "path": "/feed",
+   "status": 200,
+   "bytes": 183008,
+   "ms": 298,
+   "note": ""
+  }
+ ],
+ "relay_default": [
+  "substack.example",
+  "showbizdaily.example",
+  "standardsboard.gov.example",
+  "reviewcommittee.gov.example",
+  "gazette.gov.example"
+ ]
+}
