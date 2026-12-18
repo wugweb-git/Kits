@@ -11,8 +11,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The CSV text of rows: a title line, then one line per row. Text a spreadsheet would run as a formula (it starts with = + - @, a
- * tab or a carriage return) gets a leading single quote.
+ * The one guard for every CSV this plugin writes (the snapshot export and the tables' Export selected): a CSV cell that a spreadsheet
+ * will not run as a formula. Search terms come from outside (Search Console, imports), so a
+ * cell that starts with =, +, -, @, a tab or a carriage return gets a leading apostrophe (OWASP's CSV injection advice).
+ * Numbers are left alone, so a figure such as -3 stays a number.
+ *
+ * @param string $s Cell text.
+ */
+function insightweb_si_csv_cell( string $s ): string {
+	if ( '' === $s || is_numeric( $s ) ) {
+		return $s;
+	}
+	return false !== strpos( "=+-@\t\r", $s[0] ) ? "'" . $s : $s;
+}
+
+/**
+ * The CSV text of rows: a title line, then one line per row. Text a spreadsheet would run as a formula (see insightweb_si_csv_cell()) gets a leading
+ * single quote; numbers stay numbers.
  *
  * @param array<string,string> $columns Column key => header label, the visible columns in order (hidden ones are left out by the caller).
  * @param array[]|object[]     $rows    The rows to write, in order.
@@ -20,14 +35,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function insightweb_table_csv( array $columns, array $rows, callable $cell ): string {
 	$fh   = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- an in-memory buffer.
-	$safe = function ( string $v ): string {
-		return '' !== $v && false !== strpos( "=+-@\t\r", $v[0] ) ? "'" . $v : $v;
-	};
-	fputcsv( $fh, array_map( $safe, array_values( $columns ) ), ',', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+	fputcsv( $fh, array_map( 'insightweb_si_csv_cell', array_values( $columns ) ), ',', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	foreach ( $rows as $r ) {
 		$line = array();
 		foreach ( array_keys( $columns ) as $c ) {
-			$line[] = $safe( (string) call_user_func( $cell, $r, $c ) );
+			$line[] = insightweb_si_csv_cell( (string) call_user_func( $cell, $r, $c ) );
 		}
 		fputcsv( $fh, $line, ',', '"', '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	}

@@ -25,9 +25,18 @@ sk_ok( 4 === count( $out ), 'one line per row after the titles' );
 sk_ok( array( 'Wildlife rescue', '20', '—' ) === $out[1], 'a missing figure is a dash, as on screen' );
 sk_ok( 'Dogs, "stray"' === $out[2][0], 'commas and quotes survive' );
 sk_ok( "'=HYPERLINK(\"x\")" === $out[3][0], 'text that starts with = gets a leading quote' );
-foreach ( array( '+1', '-1', '@a', "\tx", "\rx" ) as $bad ) {
+foreach ( array( '+cmd|x', '-2+3', '@a', "\tx", "\rx" ) as $bad ) {
 	$one = str_getcsv( trim( explode( "\n", insightweb_table_csv( array( 'term' => 'K' ), array( array( 'term' => $bad ) ), $cell ) )[1], "\r" ), ',', '"', '' );
 	sk_ok( "'" === substr( $one[0], 0, 1 ), 'formula start ' . json_encode( $bad ) . ' is neutralised' );
+}
+// One guard for every CSV the plugin writes (the snapshot export uses the same function): a number stays a number.
+foreach ( array( '-3', '+7', '4.5', '12', 'P1', 'stray dogs', '' ) as $fine ) {
+	$one = str_getcsv( trim( explode( "\n", insightweb_table_csv( array( 'term' => 'K' ), array( array( 'term' => $fine ) ), $cell ) )[1] ?? '', "\r" ), ',', '"', '' );
+	sk_ok( $fine === ( $one[0] ?? '' ) || '' === $fine, 'not a formula, left as it is: ' . json_encode( $fine ) );
+}
+foreach ( array( '=1+1', '+cmd|x', '-2+3', '@SUM(A1)', '-3', '+7', 'x' ) as $any ) {
+	$one = str_getcsv( trim( explode( "\n", insightweb_table_csv( array( 'term' => 'K' ), array( array( 'term' => $any ) ), $cell ) )[1], "\r" ), ',', '"', '' );
+	sk_ok( insightweb_si_csv_cell( $any ) === $one[0], 'the table CSV and insightweb_si_csv_cell agree on ' . json_encode( $any ) );
 }
 sk_ok( "K\n" === insightweb_table_csv( array( 'term' => 'K' ), array(), $cell ), 'no rows: just the titles' );
 sk_ok( 'insightweb-sourcing-keywords-2026-12-18.csv' === insightweb_table_csv_name( 'sourcing-keywords', '2026-12-18' ), 'the file name carries the date' );
