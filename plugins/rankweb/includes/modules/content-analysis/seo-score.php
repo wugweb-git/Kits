@@ -379,7 +379,7 @@ function rankweb_seo_score_body_html( WP_Post $post ): string {
  */
 function rankweb_seo_score_schema_type( WP_Post $post ): array {
 	$id  = (int) $post->ID;
-	$own = (string) get_post_meta( $id, '_rankweb_schema_type', true );
+	$own = rankweb_seo_score_own_head() ? (string) get_post_meta( $id, '_rankweb_schema_type', true ) : ''; // under Rank Math, RankWeb's choice is never printed
 	if ( '' !== $own ) {
 		$known = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
 		return array(
@@ -432,6 +432,11 @@ function rankweb_seo_score_schema_type( WP_Post $post ): array {
 	);
 }
 
+/** Whether RankWeb writes the page head. Only then are its own robots, schema and share fields printed, and counted here. */
+function rankweb_seo_score_own_head(): bool {
+	return function_exists( 'rankweb_prints_head' ) && rankweb_prints_head();
+}
+
 /**
  * The inputs for the model, for one post. Anything not read stays Missing.
  *
@@ -451,17 +456,20 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	}
 	$facts    = RankWeb_Seo_Score_Facts::from_html( $content, rankweb_seo_score_host() );
 	$rendered = in_array( $post->post_type, rankweb_seo_score_rendered_types(), true );
-	$noindex  = rankweb_is_noindex_item( $id ) || '1' === (string) get_post_meta( $id, '_rankweb_noindex', true );
+	$own_head = rankweb_seo_score_own_head();
+	$noindex  = rankweb_is_noindex_item( $id ) || ( $own_head && '1' === (string) get_post_meta( $id, '_rankweb_noindex', true ) );
 
-	// Share text: RankWeb's own fields, then Rank Math's; an empty one falls back to the SEO title and description, as the page prints.
-	// The image is the first of: Rank Math's share image, the featured image. A share image given only as an address (no
+	// Share text: RankWeb's own fields (only when RankWeb writes the head, as only then are they printed), then Rank Math's;
+	// an empty one falls back to the SEO title and description, as the page prints. The image is the first of: RankWeb's
+	// share image (own head only), Rank Math's share image, the featured image. A share image given only as an address (no
 	// attachment to read its size from) cannot be measured: the check is then Missing, never a fail.
-	$og_title = trim( (string) get_post_meta( $id, '_rankweb_og_title', true ) );
-	$og_desc  = trim( (string) get_post_meta( $id, '_rankweb_og_description', true ) );
+	$og_title = $own_head ? trim( (string) get_post_meta( $id, '_rankweb_og_title', true ) ) : '';
+	$og_title = '' !== $og_title ? $og_title : trim( (string) get_post_meta( $id, 'rank_math_facebook_title', true ) );
+	$og_desc  = $own_head ? trim( (string) get_post_meta( $id, '_rankweb_og_description', true ) ) : '';
 	$og_desc  = '' !== $og_desc ? $og_desc : trim( (string) get_post_meta( $id, 'rank_math_facebook_description', true ) );
 	$att      = (int) get_post_meta( $id, 'rank_math_facebook_image_id', true );
 	$att      = $att ? $att : (int) get_post_thumbnail_id( $id );
-	$own_url  = trim( (string) get_post_meta( $id, '_rankweb_og_image', true ) );
+	$own_url  = $own_head ? trim( (string) get_post_meta( $id, '_rankweb_og_image', true ) ) : '';
 	$own_att  = '' !== $own_url ? (int) attachment_url_to_postid( $own_url ) : 0;
 	$att      = $own_att ? $own_att : $att;
 	$meta     = $att ? wp_get_attachment_metadata( $att ) : array();
@@ -532,7 +540,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		$takeaways = is_array( $decoded ) ? $decoded : preg_split( '/\r\n|\r|\n/', $takeaways );
 	}
 	$robots  = (array) get_post_meta( $id, 'rank_math_robots', true );
-	$blocked = in_array( 'nosnippet', $robots, true ) || '1' === (string) get_post_meta( $id, '_rankweb_nosnippet', true ) || '0' === (string) get_post_meta( $id, '_rankweb_max_snippet', true );
+	$blocked = in_array( 'nosnippet', $robots, true ) || ( $own_head && ( '1' === (string) get_post_meta( $id, '_rankweb_nosnippet', true ) || '0' === (string) get_post_meta( $id, '_rankweb_max_snippet', true ) ) );
 	$c5      = array(
 		'snippet'     => $blocked ? 0.0 : 100.0,
 		'citability'  => RankWeb_Seo_Score::stored_percent( get_post_meta( $id, '_rankweb_citability', true ) ),

@@ -412,6 +412,21 @@ rankweb_seo_score_store( 1 );
 t( ! isset( $GLOBALS['transients']['rankweb_seo_score_site'] ) || false === ( $GLOBALS['transients']['rankweb_seo_score_site'] ?? false ), 'storing a score drops the kept average' );
 t( isset( $GLOBALS['meta'][1]['_rankweb_seo_score_n'] ), 'a scored item keeps its number for the average' );
 
+// RankWeb's own robots, schema and share fields count only when RankWeb writes the head; under Rank Math they are never printed.
+function rankweb_prints_head() { return ! empty( $GLOBALS['own_head'] ); }
+$GLOBALS['meta'][1]['_rankweb_nosnippet']   = '1';
+$GLOBALS['meta'][1]['_rankweb_schema_type'] = 'NotAType';
+$GLOBALS['own_head'] = false;
+$r = rankweb_seo_score_compute( 1 );
+t( 100.0 === (float) $r['checks']['C5']['snippet'], 'under Rank Math, RankWeb\'s own nosnippet is not counted (it is never printed)' );
+t( 'NotAType' !== rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'], 'under Rank Math, RankWeb\'s own schema type is not read' );
+$GLOBALS['own_head'] = true;
+$r = rankweb_seo_score_compute( 1 );
+t( 0.0 === (float) $r['checks']['C5']['snippet'], 'when RankWeb writes the head, its nosnippet is counted' );
+t( 'NotAType' === rankweb_seo_score_schema_type( $GLOBALS['posts'][1] )['type'], 'when RankWeb writes the head, its schema type is read' );
+$GLOBALS['own_head'] = false;
+unset( $GLOBALS['meta'][1]['_rankweb_nosnippet'], $GLOBALS['meta'][1]['_rankweb_schema_type'] );
+
 // The Cohort B setting.
 define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );
 t( 'B' === rankweb_seo_score_option(), 'the setting turns Cohort B on' );
