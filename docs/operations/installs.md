@@ -431,3 +431,18 @@ At the owner's word ("merge pr and deploy"), after PRs #45 (SEO Score ring in th
 | test.wugweb.com | RankWeb | 2.7.0 (main `4b7e8fd5`), active, 163 files | 2.7.0 (main `16ad05d6`), active, 163 files | home 200, login 200; `admin_init` runs under WP-CLI with no error; the top bar and the score ring print on `in_admin_header`; `rankweb_seo_score_site()` returns score null, count 0 (no item has a stored score yet); `error_log` unchanged (22,989 bytes) |
 
 MailWeb on the site already matched main (0 content differences), so it was not copied. Not checked: the screens in a browser (the SEO Score session looks at them, read only). PR #48 was not merged and is not in this install.
+
+### 18 Dec 2026: RankWeb 2.7.0 update and MailWeb 3.9.0 on wugweb.com (production), over SSH
+
+At the owner's word ("yes" to updating RankWeb on wugweb.com to `16ad05d6` and installing MailWeb 3.9.0 there; "use ssh"). wugweb.com only; InsightWeb and every other plugin and site untouched. Built from `16ad05d6` (main, CI green; the same commit test.wugweb.com runs) with `tools/build/build-dist.py --track commercial`: RankWeb 163 files (sha256 `2c6ee903c72b`), MailWeb 854 files (sha256 `b253bf3b4387`); every PHP file lints clean. Copied with `rsync -a --delete`; checksum dry run afterwards: 0 differences for each. MailWeb activated with `wp plugin activate mailweb`.
+
+Backup first: `~/aw-backups/20261218-071101-wugwebcom-rankweb.tgz` (159 files, matching the folder on the site). No MailWeb backup: the site had no `mailweb` folder.
+
+| Site | Plugin | Before | After | Checks |
+| --- | --- | --- | --- | --- |
+| wugweb.com | RankWeb | 2.7.0, active, 159 files | 2.7.0 (main `16ad05d6`), active, 163 files | top bar and score ring print on `in_admin_header` |
+| wugweb.com | MailWeb | not installed | 3.9.0, active, 854 files | cron events `mailweb_flush`, `mailweb_dashboard_build`, `mailweb_crm_sync`, `mailweb_daily_dns_check`, `mailweb_purge_log` scheduled |
+
+Both: home, login, `/blog/` and `/sitemap_index.xml` 200; the home page still carries its title, canonical and JSON-LD; `admin_init` runs under WP-CLI with no error; `error_log` unchanged (795 bytes).
+
+Not checked: the screens in a browser; no MailWeb settings entered and no mail sent; the LiteSpeed and Cloudflare caches were not purged.
