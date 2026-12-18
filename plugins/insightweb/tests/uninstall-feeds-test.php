@@ -41,37 +41,18 @@ $check( in_array( 'insightweb_keys', $secrets, true ) && in_array( 'insightweb_g
 $check( (bool) preg_match( "/LIKE %s[^;]*esc_like\( 'insightweb_' \)/s", $clean ), 'the option sweep matches every insightweb_ option (covers *_per_page)' );
 $check( (bool) preg_match( "/insightweb_keep_opts = array\( 'insightweb_kw_db' \)/", $clean ), 'the only option kept by the sweep is insightweb_kw_db' );
 
-// 3. The per-user screen settings are deleted: the per-page numbers and the hidden columns, stored as user meta.
+// 3. The per-user screen settings are deleted by EXACT key (IN (...)), never by a wildcard: another plugin's key can contain "insightweb".
 $check( (bool) preg_match( "/\\\$wpdb->usermeta/", $clean ), 'the clean-up reads or deletes user meta' );
-$check( (bool) preg_match( "/meta_key LIKE %s OR meta_key LIKE %s/", $clean ), 'user meta is deleted by key pattern, two patterns' );
-$check( str_contains( $clean, 'columnshidden' ), 'the hidden-columns key (…insightweb…columnshidden) is matched' );
+$check( substr_count( $clean, "WHERE meta_key IN (" ) >= 2, 'user meta is deleted by exact keys (a prepared IN list), per site and user-wide' );
+$check( ! preg_match( "/meta_key LIKE/", $clean ), 'no LIKE pattern is used on user meta' );
+$check( str_contains( $clean, "'toplevel_page_insightweb'" ) && str_contains( $clean, "'insightweb_page_insightweb'" ), 'the two screen ids InsightWeb registers are named (top-level page and its submenu entry)' );
 
-// 3b. The user-meta keys named by the 18 Dec audit (audit-main-18dec.md, finding 3) match the two patterns the clean-up uses.
-// LIKE semantics: % is any run of characters, _ is any one character.
-$like = static function ( string $pattern, string $key ): bool {
-	return (bool) preg_match( '/^' . strtr( preg_quote( $pattern, '/' ), array( '%' => '.*', '_' => '.' ) ) . '$/s', $key );
-};
-$user_meta_patterns = array( 'insightweb_%', '%insightweb%columnshidden' );
-$audit_keys         = array(
-	'insightweb_keywords_per_page',
-	'insightweb_sourcing_keywords_per_page',
-	'insightweb_server_per_page',
-	'insightweb_rising_per_page',
-	'insightweb_links_per_page',
-	'insightweb_clarity_per_page',
-	'insightweb_pages_per_page',
-	'insightweb_checklist_per_page',
-	'insightweb_seo_dash_range',
-	'manageinsightweb_page_insightweb-keywordscolumnshidden',
-);
-foreach ( $audit_keys as $key ) {
-	$hit = false;
-	foreach ( $user_meta_patterns as $pattern ) {
-		$hit = $hit || $like( $pattern, $key );
-	}
-	$check( $hit, "user meta $key is deleted by the clean-up" );
+// 3b. The user-meta keys named by the 18 Dec audit (audit-main-18dec.md, finding 3) are in the exact lists.
+$audit_per = array( 'keywords', 'sourcing_keywords', 'server', 'rising', 'links', 'clarity', 'pages', 'checklist' );
+foreach ( $audit_per as $opt ) {
+	$check( str_contains( $clean, "'" . $opt . "'" ), "per-page option insightweb_{$opt}_per_page is in the exact list" );
 }
-$check( ! $like( 'insightweb_%', 'rankweb_seo_settings' ) && ! $like( '%insightweb%columnshidden', 'managedashboardcolumnshidden' ), 'RankWeb and other plugins\' user meta is not matched' );
+$check( str_contains( $clean, "'manage' . \$insightweb_screen . 'columnshidden'" ) || str_contains( $clean, "'columnshidden'" ), 'hidden columns are built from the screen id and columnshidden (exact)' );
 
 // 4. uninstall.php delegates to the moved code and still names no list of its own.
 $check( (bool) preg_match( "/require_once __DIR__ \. '\/includes\/core\/site-cleanup\.php'/", $uninst ), 'uninstall.php loads includes/core/site-cleanup.php' );

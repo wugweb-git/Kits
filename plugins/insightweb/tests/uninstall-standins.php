@@ -92,7 +92,9 @@ class IW_Test_DB {
 			$n = 0;
 			foreach ( array_keys( $GLOBALS['iw_usermeta'] ) as $key ) {
 				foreach ( $d['a'] as $pattern ) {
-					if ( iw_like( $pattern, $key ) ) { unset( $GLOBALS['iw_usermeta'][ $key ] ); $n++; break; }
+					// IN (...) is an exact match on each value; LIKE uses the escapes esc_like() adds.
+					$hit = false !== strpos( $d['q'], ' IN (' ) ? $key === $pattern : iw_like( $pattern, $key );
+					if ( $hit ) { unset( $GLOBALS['iw_usermeta'][ $key ] ); $n++; break; }
 				}
 			}
 			return $n;

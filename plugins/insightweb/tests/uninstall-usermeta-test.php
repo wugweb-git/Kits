@@ -36,9 +36,11 @@ $own_keys = array(
 	'insightweb_clarity_per_page',
 	'insightweb_pages_per_page',
 	'insightweb_checklist_per_page',
-	'manageinsightweb_page_insightweb-keywordscolumnshidden',
+	'managetoplevel_page_insightwebcolumnshidden',
 );
 // Keys that belong to WordPress or another plugin, and must stay.
+$menu = file_get_contents( $root . '/admin/menu.php' );
+$check( false !== strpos( $menu, "const INSIGHTWEB_SI_SLUG = 'insightweb';" ), 'the screen ids the uninstall deletes use the slug of admin/menu.php' );
 $others = array( 'wp_capabilities', 'wp_rankweb_seo', 'wp_managedashboardcolumnshidden', 'nickname', 'wp_2_insightweb_unrelated_setting' );
 $range  = 'insightweb_seo_dash_range';
 
@@ -125,6 +127,62 @@ $GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 1 );
 iw_set_blog( 1 );
 insightweb_uninstall_site( $backup, true );
 $check( ! array_key_exists( $core_key, $GLOBALS['iw_usermeta'] ), 'core-written key: deleted when every site of the network has the switch on' );
+
+// The submenu entry (same slug) is a second screen id InsightWeb registers: its unprefixed key goes with the user-wide step too.
+$GLOBALS['iw_usermeta'] = array( 'manageinsightweb_page_insightwebcolumnshidden' => 'x', 'nickname' => 'x' );
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+$check( ! array_key_exists( 'manageinsightweb_page_insightwebcolumnshidden', $GLOBALS['iw_usermeta'] ) && array_key_exists( 'nickname', $GLOBALS['iw_usermeta'] ), 'submenu screen id: its unprefixed hidden-columns key is deleted, other meta kept' );
+
+// 5. Lookalikes: another plugin's keys that resemble ours must survive every case. Our keys are exact (the screen ids
+// InsightWeb registers and the eight per-page options), so no wildcard may reach a key that merely contains "insightweb".
+$lookalikes = array(
+	'managetoplevel_page_acme-insightweb-addoncolumnshidden',
+	'wp_managetoplevel_page_acme-insightweb-addoncolumnshidden',
+	'managetoplevel_page_insightweb-addoncolumnshidden',
+	'managesomething_else_insightweb_columnshidden',
+	'wp_insightweb_acme_addon_per_page',
+	'wp_insightweb-keywords_per_page',
+	'wp_acme_insightweb_keywords_per_page',
+	'insightweb_acme_setting',
+	'insightweb_seo_dash_range_acme',
+);
+$fill_look = function () use ( $lookalikes, $core_key, $own_keys ) {
+	$GLOBALS['iw_usermeta'] = array();
+	foreach ( $lookalikes as $k ) {
+		$GLOBALS['iw_usermeta'][ $k ] = 'x';
+	}
+	$GLOBALS['iw_usermeta'][ $core_key ] = 'x';
+	foreach ( $own_keys as $k ) {
+		$GLOBALS['iw_usermeta'][ 'wp_' . $k ] = 'x';
+	}
+};
+$survived = function () use ( $lookalikes ) {
+	return 0 === count( array_diff( $lookalikes, array_keys( $GLOBALS['iw_usermeta'] ) ) );
+};
+
+$fill_look();
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+$check( $survived(), 'lookalike keys survive: single site, switch on' );
+
+$fill_look();
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+$GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 0 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, false );
+$check( $survived(), 'lookalike keys survive: mixed network, site 1 on' );
+
+$fill_look();
+$GLOBALS['iw_opts'][1] = array( 'insightweb_delete_data' => 1 );
+$GLOBALS['iw_opts'][3] = array( 'insightweb_delete_data' => 1 );
+iw_set_blog( 1 );
+insightweb_uninstall_site( $backup, true );
+iw_set_blog( 3 );
+insightweb_uninstall_site( $backup, true );
+$check( $survived(), 'lookalike keys survive: network with every site on' );
 
 echo $failed ? "\n$failed FAILED\n" : "\nall ok\n";
 exit( $failed ? 1 : 0 );

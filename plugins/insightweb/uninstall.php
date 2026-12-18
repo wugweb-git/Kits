@@ -26,7 +26,7 @@
  *   each site's Screen Options and hidden columns, which WordPress stores with the site's table prefix (wp_insightweb_keywords_per_page
  *   on the first site, wp_3_insightweb_keywords_per_page on site 3); these go with that site's
  *   data, so a network site with the switch off keeps its users' settings.
- *   the hidden columns of each list screen, which WordPress core saves unprefixed as managetoplevel_page_insightweb…columnshidden
+ *   the hidden columns of each list screen, which WordPress core saves unprefixed as managetoplevel_page_insightwebcolumnshidden and manageinsightweb_page_insightwebcolumnshidden (exact keys, never a wildcard)
  *   (and the dashboard range insightweb_seo_dash_range, one value per user for the whole network). Both are user-wide: they go only
  *   when every site has the switch on (or for a single site). If any site keeps its data, they stay.
  * Scheduled events (taken off on every uninstall, see above):

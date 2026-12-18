@@ -122,29 +122,36 @@ function insightweb_uninstall_site( ?callable $backup = null, bool $user_wide = 
 		}
 	}
 
-	// Per-user screen settings. WordPress stores them with update_user_option(), so each key carries this site's table prefix
-	// (wp_insightweb_keywords_per_page on the first site, wp_3_insightweb_keywords_per_page on site 3): this site removes its
-	// own keys and no other site's. The hidden columns are stored the same way (manage<screen id>columnshidden). A network
+	// Per-user screen settings, as exact keys (no wildcard: another plugin's key can contain "insightweb"). The screen ids are the
+	// ones admin/menu.php registers (the top-level page, and its one submenu entry, which has the same slug); the per-page options
+	// are the eight that the tables read with get_items_per_page(). WordPress stores them with update_user_option(), so with this
+	// site's table prefix (wp_insightweb_keywords_per_page on the first site, wp_3_insightweb_keywords_per_page on site 3). A network
 	// site with the switch off never gets here, so its users keep their settings.
-	$insightweb_prefix = $wpdb->get_blog_prefix();
-	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by key pattern.
+	$insightweb_screens = array( 'toplevel_page_insightweb', 'insightweb_page_insightweb' ); // the slug is INSIGHTWEB_SI_SLUG in admin/menu.php (not loaded here; tests/uninstall-usermeta-test.php checks it).
+	$insightweb_per     = array( 'checklist', 'clarity', 'keywords', 'links', 'pages', 'rising', 'server', 'sourcing_keywords' );
+	$insightweb_prefix  = $wpdb->get_blog_prefix();
+	$insightweb_keys    = array();
+	foreach ( $insightweb_per as $insightweb_opt ) {
+		$insightweb_keys[] = $insightweb_prefix . 'insightweb_' . $insightweb_opt . '_per_page';
+	}
+	foreach ( $insightweb_screens as $insightweb_screen ) {
+		$insightweb_keys[] = $insightweb_prefix . 'manage' . $insightweb_screen . 'columnshidden';
+	}
+	$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by a list of keys.
 		$wpdb->prepare(
-			'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key LIKE %s OR meta_key LIKE %s',
-			$wpdb->esc_like( $insightweb_prefix . 'insightweb_' ) . '%',
-			$wpdb->esc_like( $insightweb_prefix . 'manage' ) . '%insightweb%columnshidden'
+			'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key IN (' . implode( ',', array_fill( 0, count( $insightweb_keys ), '%s' ) ) . ')',
+			$insightweb_keys
 		)
 	);
-	// The dashboard range (insightweb_seo_dash_range) is saved with update_user_meta(): one value per user for the whole network,
-	// not per site. It goes only with $user_wide, which uninstall.php sets when every site of the network has the switch on
-	// (or for the single site). Otherwise a site that keeps its data, and whose users still use the widget, keeps it.
 	// WordPress core saves the hidden columns of a screen UNPREFIXED, as manage<screen id>columnshidden (wp-admin/includes/ajax-actions.php),
 	// so the key is the same on every site: it is user-wide like the range above and goes with it, and no other site's data is touched.
 	if ( $user_wide ) {
 		delete_metadata( 'user', 0, 'insightweb_seo_dash_range', '', true );
-		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by key pattern.
+		$insightweb_core = array_map( fn( $s ) => 'manage' . $s . 'columnshidden', $insightweb_screens );
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes user meta by a list of keys.
 			$wpdb->prepare(
-				'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key LIKE %s',
-				$wpdb->esc_like( 'manage' ) . '%' . $wpdb->esc_like( 'insightweb' ) . '%' . $wpdb->esc_like( 'columnshidden' )
+				'DELETE FROM ' . $wpdb->usermeta . ' WHERE meta_key IN (' . implode( ',', array_fill( 0, count( $insightweb_core ), '%s' ) ) . ')',
+				$insightweb_core
 			)
 		);
 	}
