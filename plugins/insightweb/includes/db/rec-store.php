@@ -2,7 +2,7 @@
 /**
  * Stored recommendations (Recommendations, owner's design of 3 Dec 2026): the issues (identity and current state), the
  * attempts and observations of each run (never overwritten; one accepted attempt per run), the append-only history
- * and the links (dependencies and bundles). Table names and columns: docs/recommendations-spec.md.
+ * and the links (dependencies and bundles). Table names and columns: docs/insightweb/recommendations-spec.md at the repository root.
  *
  * This file is the thin layer: it reads and writes rows. The rules (states, moves, ids, material change, expiry,
  * loops, the check's result) are pure functions in includes/functions/recommendation-log.php.
