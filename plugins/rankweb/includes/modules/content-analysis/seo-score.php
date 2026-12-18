@@ -206,8 +206,8 @@ function rankweb_seo_score_in_sitemap( WP_Post $post, bool $noindex ) {
 /**
  * SEO-C3 from the Accessibility Checker plugin: the rules with open issues on this item in its table
  * `<prefix>accessibility_checker` (an issue ignored for the item or for the whole site counts as passed, as in the plugin).
- * Null (Missing) when the table is absent, the item was never scanned, or the last scan is older than the item's last
- * change. The scan time is the plugin's own `_edac_post_checked_js` (Unix time, written after each scan); the table's
+ * With the plugin's table present, an item never scanned, or last scanned before its last change, is Missing (scanned
+ * false: coverage 0 for SEO-C3). Without the table the plugin is not on the site and SEO-C3 does not apply (null). The scan time is the plugin's own `_edac_post_checked_js` (Unix time, written after each scan); the table's
  * `created` column is not used, because a rescan updates rows in place and keeps the time an issue was first found.
  *
  * @param WP_Post $post The item.
@@ -215,17 +215,14 @@ function rankweb_seo_score_in_sitemap( WP_Post $post, bool $noindex ) {
  */
 function rankweb_seo_score_c3_edac( WP_Post $post ): ?array {
 	global $wpdb;
-	$id      = (int) $post->ID;
-	$checked = (int) get_post_meta( $id, '_edac_post_checked_js', true );
-	if ( $checked <= 0 ) {
-		return null; // never scanned.
-	}
-	if ( $checked < (int) get_post_modified_time( 'U', true, $post ) ) {
-		return null; // the scan is older than the item's last change: stale.
-	}
+	$id    = (int) $post->ID;
 	$table = $wpdb->prefix . 'accessibility_checker';
 	if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table check, read only.
-		return null;
+		return null; // the plugin is not on the site.
+	}
+	$checked = (int) get_post_meta( $id, '_edac_post_checked_js', true );
+	if ( $checked <= 0 || $checked < (int) get_post_modified_time( 'U', true, $post ) ) {
+		return array( 'scanned' => false ); // never scanned, or the scan is older than the item's last change: Missing.
 	}
 	$site  = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
 	$rules = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT rule FROM %i WHERE postid = %d AND siteid = %d AND ignre = 0 AND ignre_global = 0', $table, $id, $site ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's table, read only.
@@ -248,12 +245,15 @@ add_filter(
  * @return mixed|null '' when keys are named and none is filled.
  */
 function rankweb_seo_score_meta_from_setting( int $id, string $setting ) {
+	$flat = static function ( $v ) {
+		return is_array( $v ) ? array_values( array_filter( $v, 'is_scalar' ) ) : $v; // rows with sub-fields are not read as text.
+	};
 	$keys = defined( $setting ) ? array_filter( array_map( 'trim', array_map( 'strval', (array) constant( $setting ) ) ) ) : array();
 	if ( ! $keys ) {
 		return null;
 	}
 	foreach ( $keys as $k ) {
-		$v = get_post_meta( $id, $k, true );
+		$v = $flat( get_post_meta( $id, $k, true ) );
 		if ( ( is_array( $v ) && $v ) || ( is_string( $v ) && '' !== trim( $v ) ) ) {
 			return $v;
 		}
@@ -261,7 +261,7 @@ function rankweb_seo_score_meta_from_setting( int $id, string $setting ) {
 	return '';
 }
 
-/** Whether the AI log can be read on this site: any item has one, or the filter says. Kept a day. */
+/** Whether the AI log can be read on this site: any item has one, or the filter says. Kept a day ("no" an hour). */
 function rankweb_seo_score_ai_log_available(): bool {
 	$said = apply_filters( 'rankweb_seo_score_ai_log_available', null );
 	if ( null !== $said ) {
@@ -273,7 +273,7 @@ function rankweb_seo_score_ai_log_available(): bool {
 	}
 	global $wpdb;
 	$any = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1", '_sourceweb_ai_log' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one count, kept a day; core table name.
-	set_transient( 'rankweb_seo_score_ai_log', $any > 0 ? 'yes' : 'no', DAY_IN_SECONDS );
+	set_transient( 'rankweb_seo_score_ai_log', $any > 0 ? 'yes' : 'no', $any > 0 ? DAY_IN_SECONDS : HOUR_IN_SECONDS ); // a first log is picked up within the hour.
 	return $any > 0;
 }
 
@@ -289,7 +289,14 @@ function rankweb_seo_score_c6_inputs( WP_Post $post ): array {
 	$log = is_string( $log ) && '' !== $log && null !== json_decode( $log, true ) ? json_decode( $log, true ) : $log;
 	$fields = array();
 	if ( is_array( $log ) ) {
-		$fields = isset( $log['fields'] ) ? (array) $log['fields'] : array_keys( array_filter( $log ) );
+		if ( isset( $log['fields'] ) ) {
+			$fields = (array) $log['fields'];
+		} elseif ( array_keys( $log ) === range( 0, count( $log ) - 1 ) ) {
+			$fields = $log; // a list of field names.
+		} else {
+			$fields = array_keys( array_filter( $log ) ); // field => true
+		}
+		$fields = array_values( array_filter( array_map( 'strval', array_filter( $fields, 'is_scalar' ) ), 'strlen' ) );
 	} elseif ( is_string( $log ) && '' !== trim( $log ) ) {
 		$fields = array_filter( array_map( 'trim', explode( ',', $log ) ) );
 	}
@@ -298,7 +305,7 @@ function rankweb_seo_score_c6_inputs( WP_Post $post ): array {
 	$reviewed = null;
 	$rtime    = null;
 	if ( is_array( $review ) ) {
-		$reviewed = ! empty( $review['reviewed'] );
+		$reviewed = array_key_exists( 'reviewed', $review ) ? ! empty( $review['reviewed'] ) : null; // a record that does not say: Missing.
 		$rtime    = isset( $review['date'] ) && false !== strtotime( (string) $review['date'] ) ? (int) strtotime( (string) $review['date'] ) : null;
 	} elseif ( '' !== (string) $review ) {
 		$reviewed = in_array( strtolower( (string) $review ), array( '1', 'yes', 'true' ), true );
