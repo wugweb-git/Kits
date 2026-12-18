@@ -834,7 +834,8 @@
 /* One dark bar under the WordPress admin bar: the wordmark, then every tab with its icon. The tabs never wrap or scroll sideways.
    --insightweb-fs-brand is the wordmark size: the mock-up's wordmark ink (108 px at 2000 px = 77.8 CSS px), plus 15 %. */
 #insightweb_dashboard .insightweb-topnav { --insightweb-fs-brand: 1.07rem; --insightweb-h-topnav: 3.6rem; position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: 0 var(--insightweb-gap); box-sizing: border-box; min-height: var(--insightweb-h-topnav); margin: 0; padding: 0 var(--insightweb-gap-loose); background: var(--insightweb-gray-900); color: var(--insightweb-gray-0); }
-#insightweb_dashboard .insightweb-topnav__brand { display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--insightweb-gap-tight) var(--insightweb-gap-icon); border-radius: var(--insightweb-radius-btn); color: var(--insightweb-gray-0); font: var(--insightweb-fw-bold) var(--insightweb-fs-brand)/1 var(--insightweb-font-sans); text-decoration: none; }
+/* A brand name is never mirrored: in right-to-left the wordmark still reads insightweb (direction and isolation, at every width). */
+#insightweb_dashboard .insightweb-topnav__brand { direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: baseline; flex: 0 0 auto; padding: var(--insightweb-gap-tight) var(--insightweb-gap-icon); border-radius: var(--insightweb-radius-btn); color: var(--insightweb-gray-0); font: var(--insightweb-fw-bold) var(--insightweb-fs-brand)/1 var(--insightweb-font-sans); text-decoration: none; }
 #insightweb_dashboard .insightweb-topnav__brand:hover { color: var(--insightweb-gray-0); text-decoration: none; }
 #insightweb_dashboard .insightweb-topnav__insight { color: var(--insightweb-gray-0); }
 #insightweb_dashboard .insightweb-topnav__web { color: var(--insightweb-gray-400); }
@@ -948,6 +949,9 @@
 /* Right to left (a WordPress site in Arabic, Hebrew, Persian or Urdu sets body.rtl): the bar's physical left and right rules mirror. */
 #insightweb_dashboard.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub, #insightweb_dashboard.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, #insightweb_dashboard.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub { right: 0; left: auto; }
 #insightweb_dashboard.rtl .insightweb-topnav__toggle { margin-right: auto; margin-left: 0; }
+/* WordPress pads #wpcontent on the right in RTL, so the bar's offset and the wordmark's inset (set for the left further down, under "The bar runs the full width") move to the right: left alone, the bar sits 10 to 20 px off and the page is wider than the window. */
+@media (min-width: 783px) { #insightweb_dashboard.rtl .insightweb-topnav { margin-right: -20px; margin-left: 0; padding-right: 36px; padding-left: var(--insightweb-gap-loose); } }
+@media (max-width: 782px) { #insightweb_dashboard.rtl .insightweb-topnav { margin-right: -10px; margin-left: 0; padding-right: 18px; padding-left: var(--insightweb-gap-loose); } }
 #insightweb_dashboard.rtl .insightweb-topnav__end { margin-right: var(--insightweb-gap); margin-left: 0; padding-right: var(--insightweb-gap); padding-left: 0; box-shadow: inset -1px 0 0 var(--insightweb-gray-600); }
 #insightweb_dashboard.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current, #insightweb_dashboard.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
 #insightweb_dashboard.rtl .insightweb-topnav.is-pending::after { transform-origin: right center; }
