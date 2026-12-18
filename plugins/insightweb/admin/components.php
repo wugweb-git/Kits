@@ -1049,6 +1049,13 @@ add_filter(
 		$markup = (string) preg_replace( '#<p>#', '<p>' . insightweb_icon( insightweb_state_icon( $type ) ) . ' ', $markup, 1 );
 		if ( 'success' === $type ) {
 			$markup = (string) preg_replace( '#^<div#', '<div data-insightweb-toast="success"', $markup, 1 );
+		} elseif ( false === strpos( $markup, 'update-nag' ) ) {
+			// A warning, an error or information stays until the reader closes it: the close button removes the notice (insightweb-ui.js). WordPress's own update notice is not ours to change.
+			$close = '<button type="button" class="insightweb-notice__x" data-insightweb-dismiss aria-label="' . esc_attr__( 'Dismiss this message', 'insightweb' ) . '"><span aria-hidden="true">&times;</span></button>';
+			$pos   = strpos( $markup, '>' );
+			if ( false !== $pos ) {
+				$markup = substr( $markup, 0, $pos + 1 ) . $close . substr( $markup, $pos + 1 );
+			}
 		}
 		return $markup;
 	},

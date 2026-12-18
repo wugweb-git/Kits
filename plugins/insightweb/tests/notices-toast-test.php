@@ -69,5 +69,20 @@ toast_check(
 	'php: only a success message becomes a toast (warnings and errors stay as notices)'
 );
 
+toast_check(
+	(bool) preg_match( "/elseif \( false === strpos\( \\\$markup, 'update-nag' \) \) \{/", $comp_src ),
+	'php: a warning or error notice has a dismiss button, and WordPress\'s own update notice is left alone'
+);
+
+foreach ( array( 'extras' => $extras, 'shipped' => $shipped ) as $which => $path ) {
+	$css = is_readable( $path ) ? (string) file_get_contents( $path ) : '';
+	toast_check( (bool) preg_match( '/\.insightweb-notice__x \{[^}]*min-width: var\(--insightweb-h-control\)[^}]*min-height: var\(--insightweb-h-control\)/', $css ), "$which: the notice close button is at least a control high and wide" );
+	toast_check( (bool) preg_match( '/\.insightweb-notice__x:focus-visible \{ outline: 2px solid var\(--insightweb-focus\)/', $css ), "$which: the notice close button shows a focus ring" );
+	toast_check( ! preg_match( '/insightweb-notice__x[^}]*(transition|animation)/', $css ), "$which: the notice close button has no motion" );
+	toast_check( (bool) preg_match( '/no-js[^{]*\.insightweb-notice__x \{ display: none; \}/', $css ), "$which: with scripts off the close button is not shown (the notice stays)" );
+}
+toast_check( (bool) preg_match( '/class="insightweb-notice__x" data-insightweb-dismiss aria-label="\' \. esc_attr__\( \'Dismiss this message\'/', $comp_src ), 'php: the close button has the accessible name "Dismiss this message" and the dismiss hook' );
+toast_check( (bool) preg_match( "/hasAttribute\\(N \\+ 'dismiss'\\)[^}]*closest\\('\\.insightweb-notice,\\.notice'\\)/s", (string) file_get_contents( $ui ) ), 'js: the dismiss hook removes the closest notice' );
+
 echo "\n$ok ok, $fail failed\n";
 exit( $fail ? 1 : 0 );

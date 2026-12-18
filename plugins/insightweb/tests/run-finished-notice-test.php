@@ -17,6 +17,7 @@ t( 1 === preg_match( "/'Run finished\\. See Settings → Schedule for each sourc
 
 t( false === strpos( $src, 'function insightweb_screen_notices' ), 'the unused insightweb_screen_notices() is gone' );
 t( false === strpos( $src, 'function insightweb_screen_source_notices' ), 'the unused insightweb_screen_source_notices() is gone' );
+t( 1 === preg_match( '/function insightweb_screen_action_notices\(/', $src ), 'the used insightweb_screen_action_notices() stays' );
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
