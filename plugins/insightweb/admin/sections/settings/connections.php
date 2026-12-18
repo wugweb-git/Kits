@@ -465,9 +465,9 @@ function insightweb_connections_builtin_list(): array {
 			'label'    => __( 'Google Alerts', 'insightweb' ),
 			'icon'     => 'alerts',
 			'provider' => 'key',
-			'summary'  => __( 'Up to two alert feeds, as mentions on the Links tab, every day.', 'insightweb' ),
+			'summary'  => __( 'Alert feeds, as mentions on the Links tab, every day: three set with the keys, and more added below.', 'insightweb' ),
 			'source'   => 'alerts',
-			'keys'     => array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' ),
+			'keys'     => array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_3' ),
 		),
 	);
 }
@@ -1090,6 +1090,9 @@ function insightweb_conn_html(): string {
 		}
 		$out .= insightweb_conn_manage_html( $r, $act, $url, $nonce, $hid );
 		$out .= '</div>';
+		if ( 'alerts' === (string) $r['id'] && function_exists( 'insightweb_alerts_feeds_card_html' ) ) {
+			$out .= insightweb_alerts_feeds_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		}
 		if ( 'ahrefs' === (string) $r['id'] && function_exists( 'insightweb_ahrefs_card_html' ) ) {
 			$out .= insightweb_ahrefs_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}

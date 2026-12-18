@@ -103,7 +103,7 @@ function insightweb_uninstall_site(): void {
 	// site restores its own keys.
 	$insightweb_keep = array();
 	$insightweb_blog = (int) get_current_blog_id();
-	foreach ( array( 'insightweb_keys', 'insightweb_google_sa' ) as $insightweb_secret ) { // the service keys and the Google service account key
+	foreach ( array( 'insightweb_keys', 'insightweb_google_sa', 'insightweb_alerts_feeds' ) as $insightweb_secret ) { // the service keys, the Google service account key, and the Google Alerts feed addresses (each carries a feed token)
 		$insightweb_had = get_option( $insightweb_secret, null );
 		if ( null !== $insightweb_had ) {
 			$insightweb_keep[ $insightweb_secret ] = $insightweb_had;

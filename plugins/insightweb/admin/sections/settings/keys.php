@@ -55,7 +55,7 @@ function insightweb_key_registry(): array {
 			'used_by' => 'psi',
 		),
 	);
-	foreach ( array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2' ) as $i => $name ) {
+	foreach ( array( 'INSIGHTWEB_GOOGLE_ALERTS_FEED_1', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_2', 'INSIGHTWEB_GOOGLE_ALERTS_FEED_3' ) as $i => $name ) {
 		$list[] = array(
 			'id'      => $name,
 			/* translators: %d: 1 or 2. */
@@ -363,8 +363,9 @@ function insightweb_key_test_psi( string $value ) {
  * @return true|WP_Error
  */
 function insightweb_key_test_feed( string $value ) {
-	if ( ! preg_match( '#^https://www\.google\.[a-z.]+/alerts/feeds/#', trim( $value ) ) ) {
-		return new WP_Error( 'insightweb_key_test', __( 'This is not a Google Alerts feed address. It starts https://www.google.com/alerts/feeds/', 'insightweb' ) );
+	$address = insightweb_si_alerts_feed_check( $value ); // The rule and its message are the daily run's (includes/integrations/alerts.php).
+	if ( is_wp_error( $address ) ) {
+		return $address;
 	}
 	$res = wp_remote_get(
 		trim( $value ),
