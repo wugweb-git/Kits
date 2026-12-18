@@ -589,7 +589,7 @@ body.pw-ui .rankweb-topnav__brand { display: inline-flex; align-items: baseline;
 body.pw-ui .rankweb-topnav__brand:hover { color: var(--rankweb-gray-0); text-decoration: none; }
 body.pw-ui .rankweb-topnav__rank { color: var(--rankweb-gray-0); }
 body.pw-ui .rankweb-topnav__web { color: var(--rankweb-gray-400); }
-body.pw-ui .rankweb-topnav__score { --rankweb-score-good: #5fd17d; --rankweb-score-ok: #f2c14e; --rankweb-score-bad: #ff8f85; --rankweb-fs-score: 11px; flex: 0 0 auto; display: inline-flex; align-items: center; margin-left: var(--rankweb-gap); color: var(--rankweb-gray-0); }
+body.pw-ui .rankweb-topnav__score { --rankweb-score-good: #5fd17d; --rankweb-score-ok: #f2c14e; --rankweb-score-bad: #ff8f85; --rankweb-fs-score: 11px; flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--rankweb-gray-0); }
 body.pw-ui .rankweb-topnav__score svg { display: block; }
 body.pw-ui .rankweb-topnav__score-track { stroke: var(--rankweb-gray-600); }
 body.pw-ui .rankweb-topnav__score-arc { stroke: var(--rankweb-score-ok); }
@@ -640,7 +640,7 @@ body.pw-ui .rankweb-topnav__promo .rankweb-topnav__link:hover { color: var(--ran
    16 right). The bar is the plugin area: W - 160 px with the WordPress menu open, so the row fits from 987 px (15 px to spare); with the
    menu folded it is W - 36 px, so the row fits from 863 px (body.folded), also with 15 px to spare. Below those widths the bar shows the
    wordmark and a Menu button, and the groups open in the Menu as an accordion. With no script the tabs stay on the bar, wrapped onto a
-   second line. The SEO Score ring at the right end adds 52 px (40 px and its 12 px gap), so the cut-offs are 1038 px and 914 px (986 + 52
+   second line. The SEO Score ring at the right end adds 52 px (its 40 px and the bar's own 12 px flex gap; the ring has no margin of its own), so the cut-offs are 1038 px and 914 px (986 + 52
    and 862 + 52). */
 @media (max-width: 1038px) {
   body.pw-ui:not(.folded) .rankweb-topnav { flex-wrap: wrap; }
