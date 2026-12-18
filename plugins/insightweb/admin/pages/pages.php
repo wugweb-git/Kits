@@ -196,7 +196,7 @@ function insightweb_si_ai_search_section(): void {
 			);
 		}
 	}
-	echo '<h2>' . esc_html__( 'AI search by page (28 days)', 'insightweb' ) . '</h2>';
+	echo '<h2 id="insightweb-ai-heading">' . esc_html__( 'AI search by page (28 days)', 'insightweb' ) . '</h2>';
 	echo '<p class="description">' . esc_html__( 'Counts by AI user agent, not checked against an address. Pages a CDN or the server\'s page cache answers from a stored copy never reach WordPress, so they are not counted. More than 100 AI-crawled pages a day are counted as "(other)".', 'insightweb' ) . '</p>';
 	echo '<p class="description">' . esc_html( $since_line ? __( 'Data since: ', 'insightweb' ) . implode( '; ', $since_line ) . '.' : __( 'No AI search data stored yet.', 'insightweb' ) ) . '</p>';
 	if ( ! $cited_on ) {
@@ -219,7 +219,7 @@ function insightweb_si_ai_search_section(): void {
 		'cited-not-crawled' => __( 'Cited, not crawled lately', 'insightweb' ),
 		''                  => '',
 	);
-	echo '<table class="widefat striped insightweb-ai-table"><thead><tr>';
+	echo '<table class="widefat striped insightweb-ai-table" aria-labelledby="insightweb-ai-heading"><thead><tr>';
 	foreach ( array( __( 'Page', 'insightweb' ), __( 'AI referral sessions', 'insightweb' ), __( 'Citations', 'insightweb' ), __( 'Engines', 'insightweb' ), __( 'Training visits', 'insightweb' ), __( 'Search visits', 'insightweb' ), __( 'User-fetch visits', 'insightweb' ), __( 'Last crawled', 'insightweb' ), __( 'Flag', 'insightweb' ) ) as $h ) {
 		echo '<th scope="col">' . esc_html( $h ) . '</th>';
 	}
@@ -230,7 +230,7 @@ function insightweb_si_ai_search_section(): void {
 		foreach ( $r['engines'] as $name => $n ) {
 			$eng[] = $name . ' ' . number_format_i18n( $n );
 		}
-		echo '<tr><td class="insightweb-ai-page">' . esc_html( $r['path'] ) . '</td>'
+		echo '<tr><th scope="row" class="insightweb-ai-page">' . esc_html( $r['path'] ) . '</th>'
 			. '<td>' . esc_html( number_format_i18n( $r['sessions'] ) ) . '</td>'
 			. '<td>' . esc_html( number_format_i18n( $r['cites'] ) ) . '</td>'
 			. '<td class="insightweb-ai-engines">' . ( $eng ? implode( '', array_map( function ( string $e ): string { return '<span class="insightweb-ai-engine">' . esc_html( $e ) . '</span>'; }, $eng ) ) : esc_html( '—' ) ) . '</td>'
