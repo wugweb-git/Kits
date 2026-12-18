@@ -44,6 +44,7 @@ function wp_unslash( $s ) { return $s; }
 function sanitize_key( $k ) { return strtolower( preg_replace( '/[^a-z0-9_\-]/i', '', (string) $k ) ); }
 function current_user_can( $cap ) { return ! empty( $GLOBALS['CAPS'][ $cap ] ); }
 function get_transient( $k ) { return $GLOBALS['TRANSIENT']; }
+function _n( $a, $b, $n ) { return 1 === $n ? $a : $b; }
 function wp_date( $format, $ts ) { return gmdate( $format, $ts ); }
 function rankweb_icon( $name, $args = array() ) { return '<svg class="rankweb-ico rankweb-ico--' . $name . '" aria-hidden="true"></svg>'; }
 function rankweb_seo_modules() { return $GLOBALS['MODULES']; }
@@ -66,7 +67,7 @@ header_nav_load( $root . '/admin/tabs.php', array( 'rankweb_ui_url', 'rankweb_ui
 header_nav_load( $root . '/admin/screen.php', array( 'rankweb_admin_page_url' ) );
 header_nav_load( $root . '/admin/pages/settings.php', array( 'rankweb_settings_nav' ) );
 header_nav_load( $root . '/admin/components.php', array( 'rankweb_label', 'rankweb_btn', 'rankweb_subnav' ) );
-header_nav_load( $root . '/admin/tab-nav.php', array( 'rankweb_tab_icon', 'rankweb_ui_tabs', 'rankweb_nav_tree', 'rankweb_nav_class', 'rankweb_nav_link_html', 'rankweb_nav_group_html', 'rankweb_topnav_html' ) );
+header_nav_load( $root . '/admin/tab-nav.php', array( 'rankweb_tab_icon', 'rankweb_ui_tabs', 'rankweb_nav_tree', 'rankweb_nav_class', 'rankweb_nav_link_html', 'rankweb_nav_group_html', 'rankweb_topnav_score_html', 'rankweb_topnav_html' ) );
 header_nav_load( $root . '/admin/header.php', array( 'rankweb_screen_footer_parts', 'rankweb_screen_footer_html', 'rankweb_screen_header' ) );
 
 $fails = 0;
@@ -219,4 +220,14 @@ t( false !== strpos( $js, "d.addEventListener('click'" ) && false !== strpos( $j
 t( false !== strpos( $js, "'pointerenter'" ) && false !== strpos( $js, "'pointerleave'" ) && false !== strpos( $js, "if (held) { return; }" ), 'hover opens a drop-down with a mouse on the desktop row, and never closes one the keyboard or a click opened' );
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
+// The SEO Score ring at the right end of the bar.
+$ring = rankweb_topnav_score_html( array( 'score' => 72, 'count' => 5 ) );
+t( 1 === preg_match( '#stroke-dasharray="72 100"#', $ring ) && false !== strpos( $ring, '>72</text>' ), 'the ring fills to the score with the number in the middle' );
+t( false !== strpos( $ring, 'rankweb-topnav__score--ok' ) && false !== strpos( $ring, 'out of 100, the average of 5 scored items' ), 'the band and the accessible name say the score and how many items' );
+t( false !== strpos( rankweb_topnav_score_html( array( 'score' => 91, 'count' => 1 ) ), 'score--good' ) && false !== strpos( rankweb_topnav_score_html( array( 'score' => 30, 'count' => 2 ) ), 'score--bad' ), 'good from 80, bad under 50' );
+$none = rankweb_topnav_score_html( array( 'score' => null, 'count' => 0 ) );
+t( false === strpos( $none, 'score-arc' ) && false !== strpos( $none, '>–</text>' ) && false !== strpos( $none, 'no item scored yet' ), 'no scored item: an empty ring and a dash, no made-up number' );
+t( '' === rankweb_topnav_score_html(), 'nothing prints when the SEO Score is not loaded' );
+t( false === strpos( rankweb_topnav_score_html( array( 'score' => 250, 'count' => 1 ) ), 'dasharray="250' ), 'a score above 100 is held at 100' );
+
 exit( $fails ? 1 : 0 );

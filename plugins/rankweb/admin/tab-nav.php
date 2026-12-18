@@ -195,7 +195,37 @@ function rankweb_topnav_html( array $tree ): string {
 		$cls   = rankweb_nav_class( (string) $item['slug'] );
 		$html .= '<li' . ( '' !== $cls ? ' class="' . $cls . '"' : '' ) . '>' . rankweb_nav_link_html( (string) $item['slug'], (string) $item['label'], (string) $item['url'], ! empty( $item['current'] ) ) . '</li>';
 	}
-	return $html . '</ul></nav>';
+	return $html . '</ul>' . rankweb_topnav_score_html() . '</nav>';
+}
+
+/**
+ * The site's SEO Score as a ring with the number in the middle, at the right end of the navigation bar. The ring fills to the
+ * score; with no scored item yet it is empty with a dash. Nothing prints when the SEO Score is not loaded.
+ *
+ * @param array|null $site array( 'score' => ?int, 'count' => int ), or null to read it (rankweb_seo_score_site()).
+ */
+function rankweb_topnav_score_html( ?array $site = null ): string {
+	if ( null === $site ) {
+		if ( ! function_exists( 'rankweb_seo_score_site' ) ) {
+			return '';
+		}
+		$site = rankweb_seo_score_site();
+	}
+	$score = isset( $site['score'] ) && null !== $site['score'] ? max( 0, min( 100, (int) $site['score'] ) ) : null;
+	$count = (int) ( $site['count'] ?? 0 );
+	$band  = null === $score ? 'none' : ( $score >= 80 ? 'good' : ( $score >= 50 ? 'ok' : 'bad' ) );
+	$label = null === $score
+		? __( 'SEO Score: no item scored yet. Scores appear as items are saved.', 'rankweb' )
+		/* translators: 1: the SEO Score (0 to 100), 2: number of items scored. */
+		: sprintf( _n( 'SEO Score %1$d out of 100, the average of %2$d scored item', 'SEO Score %1$d out of 100, the average of %2$d scored items', $count, 'rankweb' ), $score, $count );
+	$html  = '<div class="rankweb-topnav__score rankweb-topnav__score--' . $band . '" role="img" aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">';
+	$html .= '<svg viewBox="0 0 36 36" width="40" height="40" aria-hidden="true" focusable="false">';
+	$html .= '<circle class="rankweb-topnav__score-track" cx="18" cy="18" r="15.9155" fill="none" stroke-width="3"/>';
+	if ( null !== $score && $score > 0 ) {
+		$html .= '<circle class="rankweb-topnav__score-arc" cx="18" cy="18" r="15.9155" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="' . $score . ' 100" transform="rotate(-90 18 18)"/>';
+	}
+	$html .= '<text class="rankweb-topnav__score-num" x="18" y="18" text-anchor="middle" dominant-baseline="central">' . ( null === $score ? '–' : $score ) . '</text>';
+	return $html . '</svg></div>';
 }
 
 /** The open screen, for the bar: a screen from rankweb_ui_wanted(), 'more' on More from Kits, '' elsewhere. */

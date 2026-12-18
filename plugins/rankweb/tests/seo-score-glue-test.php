@@ -43,6 +43,7 @@ function delete_post_meta( $id, $key ) { unset( $GLOBALS['meta'][ $id ][ $key ] 
 function get_the_title( $id ) { return $GLOBALS['posts'][ $id ]->post_title; }
 function strip_shortcodes( $s ) { return $s; }
 function wp_slash( $v ) { return $v; }
+function delete_transient( $k ) { unset( $GLOBALS['transients'][ $k ] ); return true; }
 function get_transient( $k ) { return $GLOBALS['transients'][ $k ] ?? false; }
 function set_transient( $k, $v, $t ) { $GLOBALS['transients'][ $k ] = $v; return true; }
 define( 'HOUR_IN_SECONDS', 3600 );
@@ -246,6 +247,21 @@ t( '' === ob_get_clean(), 'an item never scored shows nothing (no number made up
 // With Rank Math building the sitemap, RankWeb cannot read its exclusions: Missing, never a guess.
 define( 'RANK_MATH_VERSION', '1.0' );
 t( 'missing' === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap with Rank Math active and no source: Missing' );
+
+// The site average for the navigation bar reads the stored numbers only.
+$GLOBALS['wpdb'] = new class() {
+	public $postmeta = 'wp_postmeta';
+	public $posts = 'wp_posts';
+	public function prepare( $q, ...$a ) { return $q; }
+	public function get_row( $q ) { return (object) array( 'avg_score' => '72.5', 'n' => '4' ); }
+};
+unset( $GLOBALS['transients']['rankweb_seo_score_site'] );
+$site = rankweb_seo_score_site();
+t( 73 === $site['score'] && 4 === $site['count'], 'site average 72.5 over 4 items shows 73 (half up)' );
+t( 'rankweb_seo_score_site' !== '' && isset( $GLOBALS['transients']['rankweb_seo_score_site'] ), 'the average is kept for an hour' );
+rankweb_seo_score_store( 1 );
+t( ! isset( $GLOBALS['transients']['rankweb_seo_score_site'] ) || false === ( $GLOBALS['transients']['rankweb_seo_score_site'] ?? false ), 'storing a score drops the kept average' );
+t( isset( $GLOBALS['meta'][1]['_rankweb_seo_score_n'] ), 'a scored item keeps its number for the average' );
 
 // The Cohort B setting.
 define( 'RANKWEB_SEO_SCORE_COHORT_B', 1 );
