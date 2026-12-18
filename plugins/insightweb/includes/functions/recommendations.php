@@ -62,7 +62,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/rec-sources.php'; // insightweb_rec_path() and insightweb_rec_keep_query(), used by the path key below.
 
 /** The rule set version: one number for the whole rule set, raised when any rule, threshold, formula, weight or input changes. */
-const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: crawler access reads the inside and the outside check together (bug 26); a content gap takes its volume from Glimpse or Keyword Planner when stored, else Bing (bug 24); conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
+const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: crawler access reads the inside and the outside check together (bug 26); the term curve leaves out brand terms, and a question-shaped term's facts say its click estimate may be high (B10); a content gap takes its volume from Glimpse or Keyword Planner when stored, else Bing (bug 24); conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
 
 /** Source states that stop a rule from running at all. */
 const INSIGHTWEB_REC_OFF_STATES = array( 'not_installed', 'switched_off' );
@@ -344,6 +344,26 @@ function insightweb_rec_usual( array $curve, float $pos ): array {
 }
 
 /**
+ * Whether a search term is question-shaped: it starts with a question word (whole word, any case) or ends with a question
+ * mark. AI answers often take clicks on such searches, so their click estimate may be high (B10).
+ *
+ * @param string $term The search term.
+ */
+function insightweb_rec_question_shaped( string $term ): bool {
+	$t = trim( $term );
+	if ( '' === $t ) {
+		return false;
+	}
+	if ( '?' === mb_substr( $t, -1 ) ) {
+		return true;
+	}
+	return (bool) preg_match( '/^(who|what|when|where|why|how|can|does|is|are|should|which)\b/iu', $t );
+}
+
+/** The one line a question-shaped term's facts carry (B10). Text only: never part of impact, place, tier or the comparison. */
+const INSIGHTWEB_REC_QUESTION_LINE = 'Click estimate may be high: AI answers often take clicks on question searches.';
+
+/**
  * The spelling-independent form of a page path: lower case, no index file, no trailing slash, and the query only where it
  * is a plain-permalink key (?p=, ?page_id=).
  *
@@ -541,12 +561,13 @@ function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float 
 				/* translators: %s: monthly-style search volume over 28 days. */
 				: sprintf( __( 'It is searched about %s times in 28 days, and no page of this site ranks in the top 20. A new page, or a section on a close page, is the usual next step.', 'insightweb' ), number_format_i18n( $volume ) ),
 			'facts'       => sprintf(
-				'Search term: "%s". Search volume over 28 days: %s. Impressions: %s. Average position: %s. No page of this site in the top 20.%s',
+				'Search term: "%s". Search volume over 28 days: %s. Impressions: %s. Average position: %s. No page of this site in the top 20.%s%s',
 				$target,
 				null === $volume ? 'not known' : (string) $volume,
 				null === $impr ? 'not known' : (string) $impr,
 				null === $pos ? 'not known' : number_format( $pos, 1, '.', '' ),
-				null !== $volume && isset( $source_names[ $volume_source ] ) ? ' Volume source: ' . $source_names[ $volume_source ] . ' (a monthly figure, scaled to 28 days).' : ''
+				null !== $volume && isset( $source_names[ $volume_source ] ) ? ' Volume source: ' . $source_names[ $volume_source ] . ' (a monthly figure, scaled to 28 days).' : '',
+				insightweb_rec_question_shaped( $target ) ? ' ' . INSIGHTWEB_REC_QUESTION_LINE : ''
 			),
 			'score'       => insightweb_si_score(
 				array(
@@ -799,6 +820,9 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 			if ( isset( $rising_page[ $label ] ) ) {
 				$src[]  = 'rising';
 				$facts .= ' The rising feed also lists this term with a matching page.';
+			}
+			if ( insightweb_rec_question_shaped( $label ) ) {
+				$facts .= ' ' . INSIGHTWEB_REC_QUESTION_LINE;
 			}
 			$striking[] = insightweb_rec_item(
 				array(

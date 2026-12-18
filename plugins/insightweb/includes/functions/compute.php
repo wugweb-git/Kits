@@ -203,9 +203,11 @@ function insightweb_si_thin( int $impr ): bool {
 
 /**
  * This site's own typical click rate by rounded position (1 to 20): the median of its search terms with at least the
- * quick-win impressions over 28 days, for positions with at least 5 such terms. Kept for a day.
+ * quick-win impressions over 28 days, for positions with at least 5 such terms. Brand terms (the stored brand role) are
+ * left out, so the curve is the site's typical rate for other terms (B10). Kept for a day.
  *
- * @param array|null $rows For tests: rows of [pos, clicks, impr]; null reads the keyword table.
+ * @param array|null $rows For tests: rows of [pos, clicks, impr, brand (optional, 1 for a brand term)]; null reads the
+ *                         keyword table.
  * @return array<int, float> position => click rate.
  */
 function insightweb_si_ctr_curve( ?array $rows = null ): array {
@@ -215,8 +217,11 @@ function insightweb_si_ctr_curve( ?array $rows = null ): array {
 		if ( is_array( $kept ) ) {
 			return $kept;
 		}
-		$rows = insightweb_si_ready() ? array_map( fn( $r ) => array( (float) $r[0], (int) $r[1], (int) $r[2] ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT pos28, clicks28, impr28 FROM %i WHERE pos28 IS NOT NULL AND pos28 <= 20.5 AND impr28 >= %d', insightweb_si_table( 'keywords' ), (int) INSIGHTWEB_SI_QUICK_MIN ), ARRAY_N ) ) : array(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = insightweb_si_ready() ? array_map( fn( $r ) => array( (float) $r[0], (int) $r[1], (int) $r[2] ), (array) $wpdb->get_results( $wpdb->prepare( 'SELECT pos28, clicks28, impr28 FROM %i WHERE pos28 IS NOT NULL AND pos28 <= 20.5 AND impr28 >= %d AND ( roles & %d ) = 0', insightweb_si_table( 'keywords' ), (int) INSIGHTWEB_SI_QUICK_MIN, (int) INSIGHTWEB_SI_ROLE_BRAND ), ARRAY_N ) ) : array(); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$save = true;
+	} else {
+		// The test seam: the same exclusion the query makes, on the row's fourth value.
+		$rows = array_values( array_filter( $rows, fn( $r ) => empty( $r[3] ) ) );
 	}
 	$out = insightweb_si_median_curve( $rows, 5 );
 	if ( ! empty( $save ) ) {
