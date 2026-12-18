@@ -209,6 +209,8 @@ $GLOBALS['hit'] = array( 'result' => 'redirect', 'code' => 302 );
 t( 'redirects' === rankweb_seo_score_compute( 1 )['status'], 'a native 302 rule shows "redirects"' );
 $GLOBALS['hit'] = array( 'result' => 'gone', 'code' => 410 );
 t( 'removed' === rankweb_seo_score_compute( 1 )['status'], 'a native gone rule shows "removed"' );
+$GLOBALS['hit'] = array( 'result' => 'gone', 'code' => 451 );
+t( 'not_indexable' === rankweb_seo_score_compute( 1 )['status'], 'a native 451 rule is kept as 451 (an error), not shown as removed' );
 $GLOBALS['hit'] = array( 'result' => 'none' );
 t( 'scored' === rankweb_seo_score_compute( 1 )['status'], 'no rule: scored' );
 t( 100.0 === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap: a published public page without Rank Math is in it' );
