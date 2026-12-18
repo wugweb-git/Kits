@@ -68,8 +68,11 @@ function insightweb_overview_kpi_icon( string $key ): string {
  */
 function insightweb_overview_fresh_html( array $p, ?array $r, int $range ): string {
 	$text = '' !== (string) ( $p['atText'] ?? '' )
-		/* translators: 1: date of the newest figures, 2: date and time of the count. */
-		? sprintf( __( 'Figures up to %1$s, counted %2$s.', 'insightweb' ), '' !== (string) ( $p['endText'] ?? '' ) ? (string) $p['endText'] : '–', (string) $p['atText'] )
+		? ( '' !== (string) ( $p['endText'] ?? '' )
+			/* translators: 1: date of the newest figures, 2: date and time of the count. */
+			? sprintf( __( 'Figures up to %1$s, counted %2$s.', 'insightweb' ), (string) $p['endText'], (string) $p['atText'] )
+			/* translators: %s: date and time of the count. */
+			: sprintf( __( 'Counted %s.', 'insightweb' ), (string) $p['atText'] ) ) // no newest date to name: do not print a placeholder inside a sentence
 		: __( 'Counting for the first time…', 'insightweb' );
 	if ( $r && empty( $r['empty'] ) && empty( $r['compared'] ) && empty( $p['counting'] ) ) {
 		/* translators: %d: number of days. */
@@ -129,7 +132,7 @@ function insightweb_overview_health_html( array $p ): string {
 		if ( '' !== $sub ) {
 			$extra .= '' !== $href ? '<a href="' . esc_url( $href ) . '">' . esc_html( $sub ) . '</a>' : '<span class="description">' . esc_html( $sub ) . '</span>';
 		}
-		$value = '' !== (string) ( $t['value'] ?? '' ) ? (string) $t['value'] : '–';
+		$value = '' !== (string) ( $t['value'] ?? '' ) ? (string) $t['value'] : insightweb_missing( 'not_yet' );
 		$out  .= insightweb_kpi( (string) $t['label'], $icons[ (string) ( $t['key'] ?? '' ) ] ?? 'info', $value, $extra );
 	}
 	return $out . '</div>';
@@ -224,7 +227,7 @@ function insightweb_section_overview_empty( array $p = array() ): void {
 	echo '<div class="insightweb-toolbar">' . insightweb_overview_range_pills( 28, false ) . insightweb_overview_count_now_html() . '</div>' . insightweb_overview_fresh_html( $p, null, 28 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '<div class="insightweb-cards insightweb-cards--6">';
 	foreach ( array( 'clicks' => __( 'Clicks', 'insightweb' ), 'impr' => __( 'Impressions', 'insightweb' ), 'ctr' => __( 'Click rate', 'insightweb' ), 'pos' => __( 'Average position', 'insightweb' ), 'pages' => __( 'Pages in search', 'insightweb' ), 'queries' => __( 'Searches', 'insightweb' ) ) as $key => $label ) {
-		echo insightweb_kpi( $label, insightweb_overview_kpi_icon( $key ), '–' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+		echo insightweb_kpi( $label, insightweb_overview_kpi_icon( $key ), insightweb_missing( 'not_yet' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 	echo '</div>';
 	echo insightweb_overview_health_html( $p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.

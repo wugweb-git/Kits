@@ -23,6 +23,15 @@ $files = array(
 	'admin/tables/class-insightweb-checklist-table.php',
 	// B2c
 	'admin/tables/class-insightweb-rising-table.php',
+	// B2d
+	'admin/pages/overview.php',
+	'admin/pages/pages.php',
+	'admin/sections/overview/campaigns.php',
+	'admin/sections/overview/clarity.php',
+	'admin/sections/overview/index-status.php',
+	'admin/sections/overview/referrers.php',
+	'admin/sections/overview/rising-week.php',
+	'admin/sections/overview/top.php',
 );
 foreach ( $files as $f ) {
 	$src  = (string) file_get_contents( $dir . '/' . $f );
