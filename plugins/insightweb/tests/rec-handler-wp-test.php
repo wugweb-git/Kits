@@ -165,4 +165,11 @@ rh_chk( 'linked' === ( $r['rec_msg'] ?? '' ) && 1 === rh_links( $iLinkA, $iLinkB
 $r = rh_post( array( 'do' => 'unlink', 'rec' => $iLinkA, 'view' => 'open', 'other' => $iLinkB ) );
 rh_chk( 'unlinked' === ( $r['rec_msg'] ?? '' ) && 0 === rh_links( $iLinkA, $iLinkB ), 'unlink: the wait is removed' );
 
+// The list the decision was made on (its kind and page) comes back in the redirect, so the swap draws the same list.
+$r = rh_post( array( 'do' => 'decide', 'rec' => $iAct, 'view' => 'open', 'rec_group' => 'pages', 'rec_page' => '2', 'decision' => 'act', 'review' => '', 'hold_reason' => '' ) );
+rh_chk( 'pages' === ( $r['rec_group'] ?? '' ) && '2' === ( $r['rec_page'] ?? '' ), 'a decision made on a kind and page returns to that kind and page (rec_group and rec_page in the redirect)' );
+
+$r = rh_post( array( 'do' => 'decide', 'rec' => $iAct, 'view' => 'open', 'decision' => 'act', 'review' => '', 'hold_reason' => '' ) );
+rh_chk( ! isset( $r['rec_group'] ) && ! isset( $r['rec_page'] ), 'a decision with no kind or page adds neither to the redirect' );
+
 echo "\n" . ( $GLOBALS['rh_fail'] ? $GLOBALS['rh_fail'] . ' FAILED' : 'all ok' ) . ' (' . $GLOBALS['rh_n'] . " checks)\n";

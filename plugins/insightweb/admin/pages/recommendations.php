@@ -58,10 +58,27 @@ function insightweb_rec_screen_data(): array {
 }
 
 /** A hidden-field form opening for an action on one issue. Escaped here. */
-function insightweb_rec_act_open( string $id, string $do, string $view, string $class = '' ): string {
+function insightweb_rec_act_open( string $id, string $do, string $view, string $class = '', string $keep = '' ): string {
 	$out  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="insightweb-rec__form' . ( '' !== $class ? ' ' . esc_attr( $class ) : '' ) . '">';
 	$out .= '<input type="hidden" name="action" value="insightweb_rec_act"><input type="hidden" name="rec" value="' . esc_attr( $id ) . '"><input type="hidden" name="do" value="' . esc_attr( $do ) . '"><input type="hidden" name="view" value="' . esc_attr( $view ) . '">';
-	return $out . wp_nonce_field( 'insightweb_rec_act', '_wpnonce', true, false );
+	return $out . $keep . wp_nonce_field( 'insightweb_rec_act', '_wpnonce', true, false );
+}
+
+/**
+ * The list the item was opened from (its kind and page) as hidden fields, so the decision comes back to the same list.
+ * Only what the address carries; empty when the list is the first page of all kinds.
+ *
+ * @param array $ctx The screen's context (group, page).
+ */
+function insightweb_rec_keep_inputs( array $ctx ): string {
+	$out = '';
+	if ( ! empty( $ctx['group'] ) ) {
+		$out .= '<input type="hidden" name="rec_group" value="' . esc_attr( (string) $ctx['group'] ) . '">';
+	}
+	if ( (int) ( $ctx['page'] ?? 1 ) > 1 ) {
+		$out .= '<input type="hidden" name="rec_page" value="' . esc_attr( (string) (int) $ctx['page'] ) . '">';
+	}
+	return $out;
 }
 
 /** A list of sentences as a labelled block. Empty when there is nothing to list. */
@@ -413,7 +430,7 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 		foreach ( $waiting as $pid => $title ) {
 			$links .= '<li>' . esc_html( sprintf( /* translators: %s: title. */ __( 'Waits on: %s', 'insightweb' ), $title ) );
 			if ( $can ) {
-				$links .= ' ' . insightweb_rec_act_open( $id, 'unlink', $view, 'insightweb-rec__form--inline' ) . '<input type="hidden" name="other" value="' . esc_attr( (string) $pid ) . '">' . insightweb_btn( __( 'Remove', 'insightweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost' ) ) . '</form>';
+				$links .= ' ' . insightweb_rec_act_open( $id, 'unlink', $view, 'insightweb-rec__form--inline', insightweb_rec_keep_inputs( $ctx ) ) . '<input type="hidden" name="other" value="' . esc_attr( (string) $pid ) . '">' . insightweb_btn( __( 'Remove', 'insightweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost' ) ) . '</form>';
 			}
 			$links .= '</li>';
 		}
@@ -421,7 +438,7 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 			/* translators: %s: titles of the other recommendations in the bundle. */
 			$links .= '<li>' . esc_html( sprintf( __( 'Bundled with: %s', 'insightweb' ), implode( '; ', $b['others'] ) ) . ' ' . ( $b['done'] ? __( '(the bundle is done)', 'insightweb' ) : __( '(the bundle is not done yet)', 'insightweb' ) ) );
 			if ( $can ) {
-				$links .= ' ' . insightweb_rec_act_open( $id, 'unbundle', $view, 'insightweb-rec__form--inline' ) . '<input type="hidden" name="other" value="' . esc_attr( (string) $bid ) . '">' . insightweb_btn( __( 'Leave bundle', 'insightweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost' ) ) . '</form>';
+				$links .= ' ' . insightweb_rec_act_open( $id, 'unbundle', $view, 'insightweb-rec__form--inline', insightweb_rec_keep_inputs( $ctx ) ) . '<input type="hidden" name="other" value="' . esc_attr( (string) $bid ) . '">' . insightweb_btn( __( 'Leave bundle', 'insightweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost' ) ) . '</form>';
 			}
 			$links .= '</li>';
 		}
@@ -456,7 +473,7 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 	if ( $can && '' !== $id ) {
 		$out .= '<div class="insightweb-rec__acts">';
 		if ( in_array( $state, array( 'open', 'deferred' ), true ) ) {
-			$out .= insightweb_rec_act_open( $id, 'decide', $view );
+			$out .= insightweb_rec_act_open( $id, 'decide', $view, '', insightweb_rec_keep_inputs( $ctx ) );
 			// Enter in a field submits the current decision, as the select did. Hidden, so it is the form's default button.
 			$out .= '<button type="submit" name="decision" value="' . esc_attr( $v['decision'] ) . '" hidden></button>';
 			$out .= '<label><span>' . esc_html__( 'Review date (monitor or hold; empty is 28 days from today)', 'insightweb' ) . '</span><input type="date" name="review" value="' . esc_attr( $v['review_date'] ) . '"></label>';
@@ -474,24 +491,24 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 			$out .= '</div></form>';
 		}
 		if ( 'open' === $state ) {
-			$out .= insightweb_rec_act_open( $id, 'done', $view );
+			$out .= insightweb_rec_act_open( $id, 'done', $view, '', insightweb_rec_keep_inputs( $ctx ) );
 			$out .= '<label><span>' . esc_html__( 'What was changed (one line)', 'insightweb' ) . '</span><input type="text" name="what" maxlength="255"></label>';
 			$out .= insightweb_btn( __( 'Mark done', 'insightweb' ), 'check', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'primary' ) ) . '</form>';
 		}
 		if ( in_array( $state, array( 'open', 'deferred' ), true ) ) {
-			$out .= insightweb_rec_act_open( $id, 'reject', $view );
+			$out .= insightweb_rec_act_open( $id, 'reject', $view, '', insightweb_rec_keep_inputs( $ctx ) );
 			$out .= '<label><span>' . esc_html__( 'Reason', 'insightweb' ) . '</span><select name="reason">';
 			foreach ( insightweb_rec_reasons() as $k => $label ) {
 				$out .= '<option value="' . esc_attr( $k ) . '">' . esc_html( $label ) . '</option>';
 			}
 			$out .= '</select></label>' . insightweb_btn( __( 'Reject', 'insightweb' ), 'x', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost' ) ) . '</form>';
-			$out .= insightweb_rec_act_open( $id, 'link', $view );
+			$out .= insightweb_rec_act_open( $id, 'link', $view, '', insightweb_rec_keep_inputs( $ctx ) );
 			$out .= '<label><span>' . esc_html__( 'Another recommendation (start typing its title)', 'insightweb' ) . '</span><input type="text" name="other" list="insightweb-rec-ids" autocomplete="off"></label>';
 			$out .= insightweb_btn( __( 'This waits on it', 'insightweb' ), 'add', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost', 'name' => 'kind', 'value' => 'depends' ) );
 			$out .= insightweb_btn( __( 'Bundle with it', 'insightweb' ), 'add', array( 'type' => 'submit', 'size' => 'sm', 'variant' => 'ghost', 'name' => 'kind', 'value' => 'bundle' ) ) . '</form>';
 		}
 		if ( 'open' !== $state && insightweb_rec_can_move( $state, 'open' ) ) {
-			$out .= insightweb_rec_act_open( $id, 'putback', $view ) . insightweb_btn( __( 'Put back', 'insightweb' ), 'refresh', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form>';
+			$out .= insightweb_rec_act_open( $id, 'putback', $view, '', insightweb_rec_keep_inputs( $ctx ) ) . insightweb_btn( __( 'Put back', 'insightweb' ), 'refresh', array( 'type' => 'submit', 'size' => 'sm' ) ) . '</form>';
 		}
 		$out .= '</div>';
 	}
@@ -894,6 +911,15 @@ add_action(
 		);
 		if ( '' !== $view ) {
 			$args['view'] = $view;
+		}
+		// The list the decision was made on comes back with it, so the swap draws the same kind and page.
+		$group = isset( $_POST['rec_group'] ) ? sanitize_key( wp_unslash( $_POST['rec_group'] ) ) : '';
+		$page  = isset( $_POST['rec_page'] ) ? absint( wp_unslash( $_POST['rec_page'] ) ) : 0;
+		if ( '' !== $group ) {
+			$args['rec_group'] = $group;
+		}
+		if ( $page > 1 ) {
+			$args['rec_page'] = $page;
 		}
 		wp_safe_redirect( add_query_arg( $args, insightweb_si_url( 'recommendations' ) ) . '#insightweb-rec-' . $id );
 		exit;
