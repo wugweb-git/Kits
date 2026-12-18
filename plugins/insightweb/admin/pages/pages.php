@@ -230,10 +230,14 @@ function insightweb_si_ai_search_section(): void {
 		foreach ( $r['engines'] as $name => $n ) {
 			$eng[] = $name . ' ' . number_format_i18n( $n );
 		}
+		$eng_html = '';
+		foreach ( $eng as $e ) {
+			$eng_html .= '<span class="insightweb-ai-engine">' . esc_html( $e ) . '</span>';
+		}
 		echo '<tr><th scope="row" class="insightweb-ai-page">' . esc_html( $r['path'] ) . '</th>'
 			. '<td>' . esc_html( number_format_i18n( $r['sessions'] ) ) . '</td>'
 			. '<td>' . esc_html( number_format_i18n( $r['cites'] ) ) . '</td>'
-			. '<td class="insightweb-ai-engines">' . ( $eng ? implode( '', array_map( function ( string $e ): string { return '<span class="insightweb-ai-engine">' . esc_html( $e ) . '</span>'; }, $eng ) ) : esc_html( '—' ) ) . '</td>'
+			. '<td class="insightweb-ai-engines">' . ( $eng ? wp_kses( $eng_html, array( 'span' => array( 'class' => true ) ) ) : esc_html( '—' ) ) . '</td>'
 			. '<td>' . esc_html( number_format_i18n( $r['training'] ) ) . '</td>'
 			. '<td>' . esc_html( number_format_i18n( $r['search'] ) ) . '</td>'
 			. '<td>' . esc_html( number_format_i18n( $r['user'] ) ) . '</td>'
