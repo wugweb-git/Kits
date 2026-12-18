@@ -69,5 +69,9 @@ t( false !== strpos( $readme, 'Tabs: Overview, Keywords, Recommendations, Trendi
 $shots = (string) file_get_contents( $root . '/assets/screenshots.json' );
 t( false !== strpos( $shots, '"4": "Trending: terms that are growing' ) && 0 === preg_match( '/\bRising\b/', $shots ), 'the screenshot caption says Trending' );
 
+// WP-CLI's help text for the command is read by a person too (the command name stays `rising`).
+$cli = (string) file_get_contents( $root . '/includes/cli/cli.php' );
+t( false !== strpos( $cli, 'Trending terms of the last 7 days' ) && false === strpos( $cli, 'Rising terms of the last 7 days' ), 'the WP-CLI help for the rising command says Trending terms' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

@@ -250,7 +250,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			}
 
 			/**
-			 * Rising terms of the last 7 days, fastest growing first.
+			 * Trending terms of the last 7 days, fastest growing first.
 			 *
 			 * [--limit=<n>]
 			 * : Terms. Default: 10.
