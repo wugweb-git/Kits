@@ -50,6 +50,7 @@ $GLOBALS['OPT']     = array();
 $GLOBALS['KEYS']    = array();
 $GLOBALS['FETCHED'] = array();
 $GLOBALS['FAIL']    = '';
+$GLOBALS['SLOW']    = '';
 
 class Item {
 	private $u;
@@ -64,6 +65,9 @@ class Feed {
 // Each feed read is recorded; the feed named in $GLOBALS['FAIL'] answers with an error.
 function fetch_feed( $url ) {
 	$GLOBALS['FETCHED'][] = $url;
+	if ( $url === $GLOBALS['SLOW'] ) {
+		return new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ); // a slow feed reaches the run as a timeout error
+	}
 	return $url === $GLOBALS['FAIL'] ? new WP_Error( 'feed', 'Feed refused' ) : new Feed();
 }
 class FakeWpdb {
@@ -89,6 +93,7 @@ $reset = function (): void {
 	$GLOBALS['RUN']     = array();
 	$GLOBALS['FETCHED'] = array();
 	$GLOBALS['FAIL']    = '';
+	$GLOBALS['SLOW']    = '';
 };
 
 $K1   = 'https://www.google.com/alerts/feeds/1/one';
@@ -140,6 +145,14 @@ insightweb_si_alerts_run_unguarded();
 $chk( array( $K1, $K2, $K3 ) === $GLOBALS['FETCHED'], 'one failing feed: all three feeds are asked' );
 $chk( 1 === count( $GLOBALS['RUN'] ) && 'ok' === $GLOBALS['RUN'][0][0] && 4 === $GLOBALS['RUN'][0][2]['rows'], 'one failing feed: the run is ok with the links of feeds 1 and 3' );
 $chk( in_array( 'Feed 2 could not be read: Feed refused', (array) $GLOBALS['RUN'][0][2]['warnings'], true ), 'one failing feed: the warning names feed 2' );
+
+// 5b. A slow feed (a timeout) in the first place does not stop the rest: feeds 2 and 3 are still read and counted.
+$reset();
+$GLOBALS['SLOW'] = $K1;
+insightweb_si_alerts_run_unguarded();
+$chk( array( $K1, $K2, $K3 ) === $GLOBALS['FETCHED'], 'slow feed: a timed-out first feed does not stop feeds 2 and 3 being asked' );
+$chk( 1 === count( $GLOBALS['RUN'] ) && 'ok' === $GLOBALS['RUN'][0][0] && 4 === $GLOBALS['RUN'][0][2]['rows'], 'slow feed: the run is ok with the links of feeds 2 and 3' );
+$chk( in_array( 'Feed 1 could not be read: cURL error 28: Operation timed out', (array) $GLOBALS['RUN'][0][2]['warnings'], true ), 'slow feed: the warning names feed 1 and its timeout' );
 
 // 6. Duplicates are dropped once; blank rows are ignored without an error.
 $e = insightweb_alerts_feeds_check_rows( array( $A, '', ' ', $A, $B ), array() );
