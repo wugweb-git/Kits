@@ -994,7 +994,7 @@ function insightweb_rec_needed_sources(): array {
 
 /**
  * Engine source => fresh, from the raw source states of the sources feed. A bare state (no fresh key) counts as fresh.
- * Two raw sources that map to one engine source (crawl_inside, crawl_outside) must both be fresh (pure).
+ * Two raw sources that map to one engine source (crawl_inside, crawl_outside) are combined by insightweb_rec_crawler_access() (pure).
  *
  * @param array $raw Raw source key => state string or array with state and fresh.
  * @return array<string,bool>
@@ -1014,12 +1014,16 @@ function insightweb_rec_daily_fresh_map( array $raw ): array {
 	);
 	$out = array();
 	foreach ( $raw as $key => $v ) {
-		if ( ! isset( $map[ $key ] ) ) {
-			continue;
+		if ( ! isset( $map[ $key ] ) || 'crawler_access' === $map[ $key ] ) {
+			continue; // crawler access combines its two checks in one helper, below
 		}
 		$engine         = $map[ $key ];
 		$fresh          = is_array( $v ) ? (bool) ( $v['fresh'] ?? true ) : true;
 		$out[ $engine ] = ( $out[ $engine ] ?? true ) && $fresh;
+	}
+	$crawl = insightweb_rec_crawler_access( $raw );
+	if ( null !== $crawl ) {
+		$out['crawler_access'] = $crawl['fresh'];
 	}
 	return $out;
 }

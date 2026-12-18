@@ -421,6 +421,31 @@ $cs = insightweb_rec_build( array(), array(), array( 'crawler_access' => array(
 $csi = re_of( $cs, 'crawler-access' );
 re_chk( 2 === count( $csi ) && 'site' === $csi[ array_search( '/', array_column( $csi, 'target' ), true ) ]['scope'] && false !== strpos( $csi[ array_search( '/x/', array_column( $csi, 'target' ), true ) ]['detail'], 'no answer' ), 'crawler feed rows: problem and code decide the flag; no answer is flagged; the home page is site-wide' );
 
+// Bug 26: crawler access takes the inside check and the outside check together; a never-run outside counts as absent.
+$ok_f = array( 'state' => 'ok', 'fresh' => true );
+$ok_l = array( 'state' => 'ok', 'fresh' => false );
+$nd   = array( 'state' => 'no_data', 'fresh' => true );
+$cr   = array(
+	'A inside fresh, outside never run'      => array( array( 'crawl_inside' => $ok_f, 'crawl_outside' => $nd ), 'ok', true, true ),
+	'B inside fresh, outside late'           => array( array( 'crawl_inside' => $ok_f, 'crawl_outside' => $ok_l ), 'ok', false, false ),
+	'C inside never run, outside fresh'      => array( array( 'crawl_inside' => $nd, 'crawl_outside' => $ok_f ), 'ok', true, true ),
+	'D inside late, outside fresh'           => array( array( 'crawl_inside' => $ok_l, 'crawl_outside' => $ok_f ), 'ok', false, false ),
+	'E both fresh'                           => array( array( 'crawl_inside' => $ok_f, 'crawl_outside' => $ok_f ), 'ok', true, true ),
+	'F neither ever ran'                     => array( array( 'crawl_inside' => $nd, 'crawl_outside' => $nd ), 'not_yet', true, true ),
+	'G inside ok, outside failed'            => array( array( 'crawl_inside' => $ok_f, 'crawl_outside' => array( 'state' => 'failed', 'fresh' => false ) ), 'ok', false, false ),
+	'H only inside given'                    => array( array( 'crawl_inside' => $ok_f ), 'ok', true, true ),
+	'I only outside given'                   => array( array( 'crawl_outside' => $ok_l ), 'ok', false, false ),
+);
+foreach ( $cr as $name => $c ) {
+	$ns = insightweb_rec_norm_states( $c[0] );
+	$fm = insightweb_rec_fresh_map( $c[0] );
+	$dm = insightweb_rec_daily_fresh_map( $c[0] );
+	re_chk( ( $ns['crawler_access'] ?? '' ) === $c[1], 'crawler access ' . $name . ': engine state ' . $c[1] );
+	re_chk( ( $fm['crawler_access'] ?? null ) === $c[2], 'crawler access ' . $name . ': live freshness ' . var_export( $c[2], true ) );
+	re_chk( ( $dm['crawler_access'] ?? null ) === $c[3], 'crawler access ' . $name . ': daily freshness ' . var_export( $c[3], true ) );
+	re_chk( ( $fm['crawler_access'] ?? null ) === ( $dm['crawler_access'] ?? null ), 'crawler access ' . $name . ': live and daily freshness agree' );
+}
+
 $cl = insightweb_rec_build( array(), array(), array( 'clarity_flags' => array( array( 'target' => '/c/', 'flagged_days' => 4, 'impr' => 30 ) ) ) );
 re_chk( 1 === count( re_of( $cl, 'clarity-flag' ) ), 'clarity feed rows: flagged_days (3 or more) makes the item' );
 

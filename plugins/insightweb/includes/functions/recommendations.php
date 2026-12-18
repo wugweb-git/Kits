@@ -62,7 +62,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/rec-sources.php'; // insightweb_rec_path() and insightweb_rec_keep_query(), used by the path key below.
 
 /** The rule set version: one number for the whole rule set, raised when any rule, threshold, formula, weight or input changes. */
-const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: a content gap takes its volume from Glimpse or Keyword Planner when stored, else Bing (bug 24); conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
+const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: crawler access reads the inside and the outside check together (bug 26); a content gap takes its volume from Glimpse or Keyword Planner when stored, else Bing (bug 24); conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
 
 /** Source states that stop a rule from running at all. */
 const INSIGHTWEB_REC_OFF_STATES = array( 'not_installed', 'switched_off' );
@@ -211,6 +211,43 @@ function insightweb_rec_feed_keys(): array {
 }
 
 /**
+ * Crawler access from the two raw checks (pure, bug 26): the inside check and the outside check. A check that has never
+ * run (state no_data or not_yet) counts as absent. With one check present its state and freshness are the answer; with
+ * both present the state is the inside one (the outside one only when the inside check has not run), and the result is
+ * fresh only when both are. Neither present: the inside state, or the outside one when no inside state is given. Used by the live and the
+ * daily paths, so they agree.
+ *
+ * @param array $raw Raw source key => state string or array with state and fresh.
+ * @return array{state: string, fresh: bool}|null Null when neither check is given.
+ */
+function insightweb_rec_crawler_access( array $raw ): ?array {
+	$parts = array();
+	foreach ( array( 'crawl_inside', 'crawl_outside' ) as $k ) {
+		if ( ! array_key_exists( $k, $raw ) || null === $raw[ $k ] ) {
+			continue;
+		}
+		$v          = $raw[ $k ];
+		$parts[ $k ] = array(
+			'state' => is_array( $v ) ? (string) ( $v['state'] ?? '' ) : (string) $v,
+			'fresh' => is_array( $v ) ? (bool) ( $v['fresh'] ?? true ) : true,
+		);
+	}
+	if ( ! $parts ) {
+		return null;
+	}
+	$present = array_filter( $parts, static fn( array $p ): bool => ! in_array( $p['state'], array( 'no_data', 'not_yet' ), true ) );
+	if ( ! $present ) {
+		return $parts['crawl_inside'] ?? reset( $parts );
+	}
+	$state = ( $present['crawl_inside'] ?? reset( $present ) )['state']; // the inside check's state when it has run, else the outside one
+	$fresh = true;
+	foreach ( $present as $p ) {
+		$fresh = $fresh && $p['fresh'];
+	}
+	return array( 'state' => $state, 'fresh' => $fresh );
+}
+
+/**
  * Source states as the engine uses them. Accepts the sources feed's own states (gsc, inspect, crawl_inside, crawl_outside,
  * bing_crawl, bing_kw, clarity, psi, rising, redirects; each a state string or an array with state and fresh) and maps
  * them to the engine's names: not_installed, switched_off, not_connected, failed, not_yet (no data yet), ok. Late with
@@ -250,9 +287,9 @@ function insightweb_rec_norm_states( array $raw ): array {
 			$out[ $to ] = $read( $raw[ $from ] );
 		}
 	}
-	$crawl = $raw['crawl_inside'] ?? $raw['crawl_outside'] ?? null;
+	$crawl = insightweb_rec_crawler_access( $raw );
 	if ( null !== $crawl ) {
-		$out['crawler_access'] = $read( $crawl );
+		$out['crawler_access'] = $read( $crawl['state'] );
 	}
 	foreach ( array( 'search_console', 'url_inspection', 'crawler_access', 'volume', 'clarity', 'pagespeed', 'rising', 'bing_crawl', 'redirects' ) as $k ) {
 		if ( array_key_exists( $k, $raw ) && ! isset( $out[ $k ] ) ) {
@@ -578,9 +615,9 @@ function insightweb_rec_fresh_map( array $raw ): array {
 			$out[ $to ] = (bool) $raw[ $from ]['fresh'];
 		}
 	}
-	$crawl = $raw['crawl_inside'] ?? $raw['crawl_outside'] ?? null;
-	if ( is_array( $crawl ) && array_key_exists( 'fresh', $crawl ) ) {
-		$out['crawler_access'] = (bool) $crawl['fresh'];
+	$crawl = insightweb_rec_crawler_access( $raw );
+	if ( null !== $crawl && ( is_array( $raw['crawl_inside'] ?? null ) || is_array( $raw['crawl_outside'] ?? null ) ) ) {
+		$out['crawler_access'] = $crawl['fresh'];
 	}
 	return $out;
 }
