@@ -166,5 +166,19 @@ t( false !== strpos( $css, '.insightweb-topnav:not(.is-js) .insightweb-topnav__g
 t( false !== strpos( $js, "if (held) { return; }" ) && false !== strpos( $js, "o.dataset.hover !== '1'" ), 'hover never closes a panel the keyboard or a click opened' );
 t( false !== strpos( $css, '@keyframes insightweb-nav-in { from { opacity: 0; } to { opacity: 1; } }' ) && 1 === preg_match( '/@media \(prefers-reduced-motion: reduce\) \{[^}]*insightweb-topnav__sub[^}]*animation: none/', $css ), 'the drop-down opens with opacity only, and not under reduced motion' );
 
+// Orientation: the open group's button says it holds the open page, and the narrow Menu can show the open section's name beside it.
+t( 1 === preg_match( '#<button type="button" class="insightweb-topnav__link insightweb-topnav__parent is-current" aria-expanded="false" aria-controls="insightweb-topnav-sub-search" aria-current="true">Search<span class="insightweb-topnav__where" aria-hidden="true">Keywords</span>#', $bar ), 'the Search button is aria-current="true" and names Keywords while Keywords is open' );
+t( 1 === substr_count( $bar, 'aria-current="true"' ) && 1 === substr_count( $bar, 'insightweb-topnav__where"' ), 'only the open group carries aria-current="true" and a name beside it' );
+t( 1 === preg_match( '#data-group="settings">.*?>Settings<span class="insightweb-topnav__where" aria-hidden="true">Schedule</span>#s', $bar_s ), 'the Settings button names the open section (Schedule)' );
+t( 0 === substr_count( $bar_c, 'aria-current="true"' ) && 0 === substr_count( $bar_c, 'insightweb-topnav__where' ), 'a top-level tab leaves every group without a current mark or a name' );
+t( false !== strpos( $css, '.insightweb-topnav__parent[aria-expanded="true"] .insightweb-ico { transform: rotate(180deg); }' ) && false !== strpos( $css, 'transition: transform 150ms ease-out' ), 'an open group turns its chevron over (transform only)' );
+t( 2 === substr_count( $css, '.insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline;' ), 'the narrow Menu shows the open section beside a closed group, with the menu open and folded' );
+t( 1 === preg_match( '/@media \(forced-colors: active\) \{[^@]*text-decoration: underline;[^@]*border: 1px solid CanvasText;/s', $css ), 'forced colours: an underline and a border replace the box-shadow cues' );
+t( 1 === preg_match( '/@media \(prefers-reduced-motion: reduce\) \{[^@]*insightweb-ico \{ transition: none; \}[^@]*is-pending::after \{ animation: none;/s', $css ), 'the turning chevron and the pending line stop under reduced motion' );
+t( false !== strpos( $css, 'body.pw-ui.rtl .insightweb-topnav__toggle { margin-right: auto; margin-left: 0; }' ) && false !== strpos( $css, 'body.pw-ui.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub' ) && false !== strpos( $css, 'inset -3px 0 0' ), 'right to left: the panel, the Menu button and the current-section bar mirror' );
+t( false !== strpos( $js, "classList.add('is-pending')" ) && false !== strpos( $js, "'pageshow'" ) && false !== strpos( $js, 'e.defaultPrevented' ) && false !== strpos( $js, 'e.ctrlKey' ), 'a click on a tab marks the bar pending, skips modified and cancelled clicks, and clears on pageshow' );
+$built = (string) file_get_contents( $root . '/assets/admin.css' );
+t( false !== strpos( $built, '@keyframes insightweb-nav-wait' ) && false !== strpos( $built, '@media (forced-colors: active)' ) && false !== strpos( $built, 'body.pw-ui.rtl .insightweb-topnav__toggle' ), 'the built admin.css carries the same rules (gen-vanilla-css.py --check)' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

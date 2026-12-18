@@ -873,6 +873,26 @@
 }
 @keyframes insightweb-nav-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #insightweb_dashboard .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { animation: none; } }
+/* Open state: the chevron turns over, so an open group and a closed one differ at a glance (transform only). */
+#insightweb_dashboard .insightweb-topnav__parent .insightweb-ico { transition: transform 150ms ease-out; }
+#insightweb_dashboard .insightweb-topnav__parent[aria-expanded="true"] .insightweb-ico { transform: rotate(180deg); }
+/* The open child's name beside its group. It shows only in the narrow Menu, and only while the group is closed: there a closed group would otherwise
+   hide where the visitor is (the group is marked, the section is not). The open panel marks the child itself. */
+#insightweb_dashboard .insightweb-topnav__where { display: none; }
+/* A click on a tab or section starts a page load; the line under the bar says so until the next page replaces this one (transform only). */
+#insightweb_dashboard .insightweb-topnav.is-pending::after { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: var(--insightweb-gray-0); transform-origin: left center; animation: insightweb-nav-wait 6s cubic-bezier(.1, .6, .2, 1) forwards; pointer-events: none; }
+@keyframes insightweb-nav-wait { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
+@media (prefers-reduced-motion: reduce) {
+  #insightweb_dashboard .insightweb-topnav__parent .insightweb-ico { transition: none; }
+  #insightweb_dashboard .insightweb-topnav.is-pending::after { animation: none; transform: none; opacity: .6; }
+}
+/* Windows high contrast and other forced colours remove box-shadow, which draws the current tab's underline, the current section's bar and the
+   panel's edge. An underline and a border take their place (the focus ring is an outline and stays). */
+@media (forced-colors: active) {
+  #insightweb_dashboard .insightweb-topnav__link.is-current, #insightweb_dashboard .insightweb-topnav__link[aria-current="page"], #insightweb_dashboard .insightweb-topnav__parent[aria-current="true"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .35em; }
+  #insightweb_dashboard .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub, #insightweb_dashboard .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, #insightweb_dashboard .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub, #insightweb_dashboard .insightweb-topnav.is-js.is-open .insightweb-topnav__list { border: 1px solid CanvasText; }
+  #insightweb_dashboard .insightweb-topnav.is-pending::after { background: Highlight; forced-color-adjust: none; }
+}
 /* Set apart on the right: Skills starts after a rule; More from Kits is the lighter, promotional item. */
 #insightweb_dashboard .insightweb-topnav__end { margin-left: var(--insightweb-gap); padding-left: var(--insightweb-gap); box-shadow: inset 1px 0 0 var(--insightweb-gray-600); }
 #insightweb_dashboard .insightweb-topnav__promo .insightweb-topnav__link { font-weight: var(--insightweb-fw-regular); color: var(--insightweb-gray-400); }
@@ -913,6 +933,8 @@
   #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
   #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
   #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 1px 0 var(--insightweb-gray-600); }
+  #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-gray-400); font-weight: var(--insightweb-fw-regular); }
+  #insightweb_dashboard:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
 }
 @media (max-width: 1088px) {
   #insightweb_dashboard.folded .insightweb-topnav.is-js .insightweb-topnav__group { flex-direction: column; width: 100%; }
@@ -920,6 +942,24 @@
   #insightweb_dashboard.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub { position: static; min-width: 0; margin: 0; padding: 0; background: transparent; border-radius: 0; box-shadow: none; }
   #insightweb_dashboard.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-left: calc(var(--insightweb-gap-loose) * 2); }
   #insightweb_dashboard.folded .insightweb-topnav.is-js .insightweb-topnav__end { margin-left: 0; padding-left: 0; box-shadow: inset 0 1px 0 var(--insightweb-gray-600); }
+  #insightweb_dashboard.folded .insightweb-topnav.is-js .insightweb-topnav__group:not(.is-open) .insightweb-topnav__where { display: inline; margin-inline-start: auto; color: var(--insightweb-gray-400); font-weight: var(--insightweb-fw-regular); }
+  #insightweb_dashboard.folded .insightweb-topnav.is-js .insightweb-topnav__where + .insightweb-ico { margin-inline-start: var(--insightweb-gap-icon); }
+}
+/* Right to left (a WordPress site in Arabic, Hebrew, Persian or Urdu sets body.rtl): the bar's physical left and right rules mirror. */
+#insightweb_dashboard.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub, #insightweb_dashboard.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__group:focus-within .insightweb-topnav__sub, #insightweb_dashboard.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__group:hover .insightweb-topnav__sub { right: 0; left: auto; }
+#insightweb_dashboard.rtl .insightweb-topnav__toggle { margin-right: auto; margin-left: 0; }
+#insightweb_dashboard.rtl .insightweb-topnav__end { margin-right: var(--insightweb-gap); margin-left: 0; padding-right: var(--insightweb-gap); padding-left: 0; box-shadow: inset -1px 0 0 var(--insightweb-gray-600); }
+#insightweb_dashboard.rtl .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link.is-current, #insightweb_dashboard.rtl .insightweb-topnav:not(.is-js) .insightweb-topnav__sub .insightweb-topnav__link.is-current { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
+#insightweb_dashboard.rtl .insightweb-topnav.is-pending::after { transform-origin: right center; }
+@media (max-width: 1212px) {
+  #insightweb_dashboard.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, #insightweb_dashboard.rtl:not(.folded) .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
+  #insightweb_dashboard.rtl:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
+  #insightweb_dashboard.rtl:not(.folded) .insightweb-topnav.is-js .insightweb-topnav__end { margin-right: 0; padding-right: 0; }
+}
+@media (max-width: 1088px) {
+  #insightweb_dashboard.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link.is-current, #insightweb_dashboard.rtl.folded .insightweb-topnav.is-js.is-open .insightweb-topnav__link[aria-current="page"] { box-shadow: inset -3px 0 0 var(--insightweb-gray-0); }
+  #insightweb_dashboard.rtl.folded .insightweb-topnav.is-js .insightweb-topnav__group.is-open .insightweb-topnav__sub .insightweb-topnav__link { padding-right: calc(var(--insightweb-gap-loose) * 2); padding-left: var(--insightweb-gap-loose); }
+  #insightweb_dashboard.rtl.folded .insightweb-topnav.is-js .insightweb-topnav__end { margin-right: 0; padding-right: 0; }
 }
 /* Header: the tab name as the page title, and the connected count beside it. */
 #insightweb_dashboard .insightweb-head__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--insightweb-gap-tight) var(--insightweb-gap-loose); }

@@ -200,6 +200,7 @@ function insightweb_si_nav_group_html( array $item, string $tab, string $section
 	$first = $item['children'][0];
 	$kids  = '';
 	$open  = false; // a child (or the parent tab) is the open one
+	$where = ''; // The label of the open child, shown beside the group in the narrow Menu.
 	if ( null !== $item['key'] && $item['key'] === $tab ) {
 		$open = true;
 	}
@@ -214,12 +215,15 @@ function insightweb_si_nav_group_html( array $item, string $tab, string $section
 			$kids .= '<li><a class="insightweb-topnav__link' . ( $on ? ' is-current' : '' ) . '" href="' . esc_url( $href ) . '"' . ( $on ? ' aria-current="page"' : '' ) . '>' . esc_html( $c['label'] ) . '</a></li>';
 		}
 		$open = $open || $on;
+		if ( $on ) {
+			$where = (string) $c['label'];
+		}
 	}
 	$parent_href = null !== $item['key'] ? insightweb_si_url( $item['key'] ) : ( isset( $first['key'] ) ? insightweb_si_url( $first['key'] ) : add_query_arg( 'section', $first['section'], insightweb_si_url( 'settings' ) ) );
 	$cur         = $open ? ' is-current' : '';
 	return '<li class="insightweb-topnav__group' . $cur . '" data-group="' . esc_attr( $slug ) . '">'
 		. '<a class="insightweb-topnav__link insightweb-topnav__parent-link' . $cur . '" href="' . esc_url( $parent_href ) . '">' . esc_html( $item['label'] ) . '</a>'
-		. '<button type="button" class="insightweb-topnav__link insightweb-topnav__parent' . $cur . '" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '">' . esc_html( $item['label'] ) . insightweb_icon( 'chevron-down' ) . '</button>'
+		. '<button type="button" class="insightweb-topnav__link insightweb-topnav__parent' . $cur . '" aria-expanded="false" aria-controls="' . esc_attr( $id ) . '"' . ( $open ? ' aria-current="true"' : '' ) . '>' . esc_html( $item['label'] ) . ( '' !== $where ? '<span class="insightweb-topnav__where" aria-hidden="true">' . esc_html( $where ) . '</span>' : '' ) . insightweb_icon( 'chevron-down' ) . '</button>'
 		. '<ul class="insightweb-topnav__sub" id="' . esc_attr( $id ) . '">' . $kids . '</ul>'
 		. '</li>';
 }
