@@ -511,7 +511,8 @@ add_action(
 			return;
 		}
 		$days = insightweb_si_srv_days();
-		echo '<p>' . esc_html__( 'What the server sees, per day, kept for good. Everything here is counted when a request reaches WordPress: a page the CDN or the server\'s page cache (LiteSpeed) answers from a stored copy is not counted, unless that cache lets the request through (docs/cdn.md, step C). Bandwidth is only in hPanel. No full IP address or user agent is stored.', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'What the server sees, per day, kept for good. A request is counted when it reaches WordPress. A page that a CDN or the server\'s page cache answers from a stored copy is not counted, unless that cache lets the request through.', 'insightweb' ) . '</p>';
+		echo '<p>' . esc_html__( 'Bandwidth is not counted here: your host\'s control panel shows it. No full IP address or user agent is stored.', 'insightweb' ) . '</p>';
 
 		// Every crawler on the watch list, with 0 when it made no requests.
 		$today   = wp_date( 'Ymd' );
