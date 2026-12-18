@@ -446,3 +446,18 @@ Backup first: `~/aw-backups/20261218-071101-wugwebcom-rankweb.tgz` (159 files, m
 Both: home, login, `/blog/` and `/sitemap_index.xml` 200; the home page still carries its title, canonical and JSON-LD; `admin_init` runs under WP-CLI with no error; `error_log` unchanged (795 bytes).
 
 Not checked: the screens in a browser; no MailWeb settings entered and no mail sent; the LiteSpeed and Cloudflare caches were not purged.
+
+### 18 Dec 2026: RankWeb on test.wugweb.com from `b9571d7c` (SEO Score session)
+
+Installed by the SEO Score session at the owner's word; test.wugweb.com only. Main CI on `b9571d7c` was still running at the copy (local checks passed); it was not confirmed green before the next install replaced it. Backups `~/aw-backups/20261218-072015-testwugweb-rankweb.tgz` and `20261218-072232-testwugweb-rankweb.tgz` (163 files each). Checksum dry run 0; 163 files, 2.7.0, active; home 200, login 200; `admin_init` clean; `error_log` unchanged (22,989 bytes). In a browser (read only): the score ring shows in the nav bar (empty state; no item scored yet), stylesheet version 2.7.0-ui11, no overflow.
+
+### 18 Dec 2026: RankWeb from `ab74da7f` on test.wugweb.com and wugweb.com (production), over SSH
+
+At the owner's word ("merge pr comit push deploy", then "yes" to also updating wugweb.com). CI green on `ab74da7f` (main) before either copy. It adds PRs #48 and #54 (ring breakpoints and spacing, stylesheet version), #51 (auto links stay out of labels and chips), #52 (CSS optimiser keeps the first rule after a comment), #53 ("Let trackers wait" keeps the Meta pixel working) and #55 (Settings: on/off settings are checkboxes; rows fit). Built with `tools/build/build-dist.py --target rankweb --track commercial` (163 files, sha256 `73184b2a52a1`; every PHP file lints clean); copied with `rsync -a --delete`; checksum dry run afterwards: 0 differences on each site.
+
+| Site | Backup first | Before | After | Checks |
+| --- | --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261218-073345-testwugweb-rankweb.tgz` (163 files) | `b9571d7c` | `ab74da7f`, 2.7.0, active, 163 files | home 200, login 200; `admin_init` clean; the Settings form renders with no "1 on, 0 off" and with the hidden 0 before each on/off box; `error_log` unchanged (22,989 bytes) |
+| wugweb.com | `~/aw-backups/20261218-074101-wugwebcom-rankweb.tgz` (163 files) | `16ad05d6` | `ab74da7f`, 2.7.0, active, 163 files | home, login, `/blog/`, `/sitemap_index.xml` 200; home still carries title, canonical and JSON-LD; `admin_init` clean; `error_log` unchanged (795 bytes); InsightWeb and MailWeb untouched |
+
+Not checked: the screens in a browser after this copy; `RANKWEB_YIELD_TRACKERS` stays off on both sites (the Meta pixel check with the setting on is the owner's step); caches not purged.
