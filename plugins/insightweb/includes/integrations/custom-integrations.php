@@ -491,7 +491,7 @@ function insightweb_custom_edit_url( string $slug ): string {
  * @param string $form_id Form id for a button elsewhere, or '' for the form with its own Remove button.
  */
 function insightweb_custom_remove_form( string $slug, string $form_id = '' ): string {
-	$confirm = ' data-insightweb-confirm="' . esc_attr( __( 'Remove it and its saved key?', 'insightweb' ) ) . '"'; // asked by assets/js/insightweb-ui.js; the nonce and capability check on save stay the real guard
+	$confirm = ' data-insightweb-confirm="' . esc_attr( __( 'Remove this integration and its saved key? This cannot be undone.', 'insightweb' ) ) . '"'; // asked by assets/js/insightweb-ui.js; the nonce and capability check on save stay the real guard
 	return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"' . ( '' !== $form_id ? ' id="' . esc_attr( $form_id ) . '" hidden' : '' ) . $confirm . '>'
 		. wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false )
 		. '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">'
@@ -528,6 +528,99 @@ function insightweb_custom_draft_take() {
  * "More options". With ?iw_edit=<slug> the same form opens filled in to edit that integration (its key stays unseen; empty
  * keeps it). After a refusal it opens again with what was typed (not the key). Server-rendered; no script.
  */
+/**
+ * The services the Add form offers: every integration kind, each documented service (presets) and each Site Kit service on
+ * the Connections list. Pure: labels and guidance are what the plugin already holds.
+ *
+ * @return array<int,array{id:string,label:string,group:string,guide:string,fields:array}>
+ */
+function insightweb_custom_service_options(): array {
+	$out   = array();
+	$kinds = function_exists( 'insightweb_integration_kinds' ) ? insightweb_integration_kinds() : array();
+	foreach ( $kinds as $k => $kd ) {
+		$out[] = array(
+			'id'     => 'kind:' . $k,
+			'label'  => (string) $kd['label'],
+			'group'  => __( 'Key', 'insightweb' ),
+			'guide'  => (string) ( $kd['note'] ?? '' ),
+			'fields' => array( 'kind' => (string) $k, 'type' => 'key', 'preset' => '', 'module' => '' ),
+		);
+	}
+	foreach ( insightweb_reader_presets() as $pid => $p ) {
+		$out[] = array(
+			'id'     => 'preset:' . $pid,
+			'label'  => (string) $p['label'],
+			'group'  => __( 'Key', 'insightweb' ),
+			'guide'  => (string) $p['help'],
+			'fields' => array( 'kind' => 'generic', 'type' => 'key', 'preset' => (string) $pid, 'module' => '' ),
+		);
+	}
+	foreach ( function_exists( 'insightweb_connections_builtin_list' ) ? insightweb_connections_builtin_list() : array() as $b ) {
+		if ( 'sitekit' !== ( $b['provider'] ?? '' ) || empty( $b['module'] ) ) {
+			continue;
+		}
+		$out[] = array(
+			'id'     => 'sitekit:' . $b['module'],
+			'label'  => (string) $b['label'],
+			'group'  => __( 'Site Kit', 'insightweb' ),
+			'guide'  => (string) $b['summary'],
+			'fields' => array( 'kind' => 'generic', 'type' => 'sitekit', 'preset' => '', 'module' => (string) $b['module'] ),
+		);
+	}
+	foreach ( $out as $i => $o ) {
+		$out[ $i ]['short'] = insightweb_custom_service_short( (string) $o['id'], (string) $o['label'] );
+		$out[ $i ]['icon']  = insightweb_custom_service_icon( (string) $o['id'] );
+	}
+	return $out;
+}
+
+/** The short name a grid tile shows. The full label goes in the guidance column, as the qualifier. Pure. */
+function insightweb_custom_service_short( string $id, string $label ): string {
+	$short = array(
+		'preset:meta-insights'              => 'Meta Marketing API',
+		'preset:pinterest-ads'              => 'Pinterest API',
+		'preset:openai-conversion-insights' => 'OpenAI Ads API',
+	);
+	return $short[ $id ] ?? $label;
+}
+
+/**
+ * The logo file a grid tile passes as its fallback image: a Site Kit service's shipped file, the key only for Generic key
+ * (the one service with no provider logo of its own), and '' otherwise, so the tile falls back to the letter badge the
+ * connected rows use. Pure.
+ */
+function insightweb_custom_service_icon( string $id ): string {
+	$logo = array(
+		'sitekit:search-console'     => 'search-console',
+		'sitekit:analytics-4'        => 'analytics',
+		'sitekit:pagespeed-insights' => 'pagespeed',
+		'sitekit:adsense'            => 'adsense',
+	);
+	if ( isset( $logo[ $id ] ) ) {
+		return $logo[ $id ];
+	}
+	return 'kind:generic' === $id ? 'key' : '';
+}
+
+/**
+ * The brand id a grid tile looks its logo up by: the same id a connected row of that service uses, so a shipped or
+ * fetched logo shows on the tile as it does on the row. Pure.
+ */
+function insightweb_custom_service_brand( string $id ): string {
+	$slug = (string) substr( $id, (int) strpos( $id, ':' ) + 1 );
+	return function_exists( 'insightweb_service_canon' ) ? insightweb_service_canon( $slug ) : $slug;
+}
+
+/** The fields a grid choice stands for (kind, type, preset, module), or null for a choice that is not in the grid. Pure. */
+function insightweb_custom_service_fields( string $service ): ?array {
+	foreach ( insightweb_custom_service_options() as $o ) {
+		if ( $o['id'] === $service ) {
+			return $o['fields'];
+		}
+	}
+	return null;
+}
+
 function insightweb_custom_form_html(): string {
 	$slug  = isset( $_GET['iw_edit'] ) ? sanitize_key( wp_unslash( $_GET['iw_edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to show.
 	$draft = isset( $_GET['iw_draft'] ) ? insightweb_custom_draft_take() : false; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a flag only.
@@ -537,16 +630,16 @@ function insightweb_custom_form_html(): string {
 	$edit = '' !== $slug ? insightweb_custom_edit_fields( 'custom-' . $slug ) : null;
 	$f    = array_merge(
 		array(
-			'label'    => '',
-			'type'     => 'key',
-			'kind'     => 'generic',
-			'site'     => '',
-			'icon'     => 'key',
-			'test_url' => '',
-			'header'   => '',
+			'label'       => '',
+			'type'        => 'key',
+			'kind'        => 'generic',
+			'site'        => '',
+			'icon'        => 'key',
+			'test_url'    => '',
+			'header'      => '',
 			'query_param' => '',
-			'module'   => '',
-			'hasValue' => false,
+			'module'      => '',
+			'hasValue'    => false,
 		),
 		(array) $edit,
 		is_array( $draft ) ? array_diff_key( $draft, array( '_slug' => 1 ) ) : array()
@@ -557,55 +650,105 @@ function insightweb_custom_form_html(): string {
 		'sitekit' => __( 'Site Kit service', 'insightweb' ),
 	);
 	$kinds = function_exists( 'insightweb_integration_kinds' ) ? insightweb_integration_kinds() : array( 'generic' => array( 'label' => __( 'Generic key', 'insightweb' ) ) );
-	$more  = $edit || is_array( $draft );
-	$out   = '<div class="iw-add" id="iw-add"' . '><p class="insightweb-subhead">' . insightweb_label( $edit ? 'edit' : 'add', $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</p>';
-	$out  .= '<form class="iw-form iw-form--compact" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="' . ( $edit ? 'edit' : 'add' ) . '">';
+	// Adding picks the service in a grid; the choice sets kind, type, preset and module (insightweb_custom_service_fields()).
+	$svc  = $edit ? array() : insightweb_custom_service_options();
+	$ids  = array_column( $svc, 'id' );
+	$pick = (string) ( $ids[0] ?? '' );
+	if ( is_array( $draft ) ) { // a refused add keeps its choice
+		if ( 'sitekit' === ( $draft['type'] ?? '' ) && '' !== (string) ( $draft['module'] ?? '' ) ) {
+			$pick = 'sitekit:' . sanitize_key( (string) $draft['module'] );
+		} elseif ( '' !== (string) ( $draft['kind'] ?? '' ) ) {
+			$pick = 'kind:' . sanitize_key( (string) $draft['kind'] );
+		}
+	}
+	if ( ! in_array( $pick, $ids, true ) ) {
+		$pick = (string) ( $ids[0] ?? '' );
+	}
+	$num = static function ( int $n ): string {
+		return '<span class="iw-stage__n" aria-hidden="true">' . $n . '</span> ';
+	};
+	$out  = '<div class="iw-add" id="iw-add"' . '><p class="insightweb-subhead">' . insightweb_label( $edit ? 'edit' : 'add', $edit ? __( 'Edit integration', 'insightweb' ) : __( 'Add integration', 'insightweb' ) ) . '</p>';
+	$out .= '<form class="iw-form iw-form--compact" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', false, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="' . ( $edit ? 'edit' : 'add' ) . '">';
 	if ( $edit ) {
 		$out .= '<input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">';
 	}
-	$out .= '<div class="iw-form__line">';
-	$out .= '<label>' . esc_html__( 'Name', 'insightweb' ) . '<input type="text" name="label" maxlength="60" required value="' . esc_attr( $f['label'] ) . '"></label>';
-	$out .= '<label>' . esc_html__( 'For', 'insightweb' ) . '<select name="kind">';
-	foreach ( $kinds as $k => $kd ) {
-		$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['kind'], $k, false ) . '>' . esc_html( $kd['label'] ) . '</option>';
+	// The three steps: one indicator above the form. Choosing a service is the step the form opens on.
+	if ( ! $edit ) { // Editing a row has no choice to make: the stepper would tell the wrong story.
+		$out .= '<ol class="iw-steps" aria-label="' . esc_attr__( 'Steps', 'insightweb' ) . '">'
+			. '<li class="is-current" aria-current="step">' . $num( 1 ) . esc_html__( 'Service', 'insightweb' ) . '</li>'
+			. '<li>' . $num( 2 ) . esc_html__( 'Credentials', 'insightweb' ) . '</li>'
+			. '<li>' . $num( 3 ) . esc_html__( 'Configure and test', 'insightweb' ) . '</li></ol>';
 	}
-	$out .= '</select></label>';
-	if ( ! $edit ) { // a documented service: its address, method, body and key placement are filled in on the row
-		$out .= '<label>' . esc_html__( 'Start from a service', 'insightweb' ) . '<select name="preset"><option value="">' . esc_html__( 'None', 'insightweb' ) . '</option>';
-		foreach ( insightweb_reader_presets() as $pid => $p ) {
-			$out .= '<option value="' . esc_attr( (string) $pid ) . '">' . esc_html( (string) $p['label'] ) . '</option>';
+	$out .= '<div class="iw-add__body' . ( $edit ? ' iw-add__body--edit' : '' ) . '"><div class="iw-add__main">';
+	// Step 1: the provider tiles (logo, short name, Key or Site Kit pill, a tick when chosen).
+	$out .= '<fieldset class="iw-stage"><legend>' . $num( 1 ) . esc_html__( $edit ? 'Service' : 'Choose a service', 'insightweb' ) . '</legend>';
+	if ( $edit ) {
+		$out .= '<label>' . esc_html__( 'For', 'insightweb' ) . '<select name="kind">';
+		foreach ( $kinds as $k => $kd ) {
+			$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['kind'], $k, false ) . '>' . esc_html( $kd['label'] ) . '</option>';
 		}
 		$out .= '</select></label>';
-		foreach ( insightweb_reader_presets() as $p ) { // what each service needs before it reads (Pinterest's path is unverified: say so)
-			$out .= '<p class="description">' . esc_html( (string) $p['label'] ) . '. ' . esc_html( (string) $p['help'] ) . '</p>';
+	} else {
+		$out .= '<label class="iw-search iw-search--tiles">' . esc_html__( 'Search integrations', 'insightweb' ) . '<input type="search" id="iw-tile-search" autocomplete="off"></label>'
+			. ' <span class="screen-reader-text" role="status" aria-live="polite" id="iw-tile-search-count" data-one="%d integration shown" data-many="%d integrations shown" data-none="No integrations match"></span>';
+		$out .= '<fieldset class="iw-grid" id="iw-tiles"><legend class="screen-reader-text">' . esc_html__( 'Service', 'insightweb' ) . '</legend>';
+		foreach ( $svc as $o ) {
+			$out .= '<label class="iw-card"><input type="radio" name="service" value="' . esc_attr( $o['id'] ) . '"' . checked( $pick, $o['id'], false ) . '>'
+				. '<span class="iw-card__logo">' . insightweb_brand_chip_img( insightweb_custom_service_brand( (string) $o['id'] ), (string) $o['short'], '' !== (string) $o['icon'] ? insightweb_conn_icon_url( (string) $o['icon'] ) : '' ) . '</span>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the chip is escaped inside.
+				. '<span class="iw-card__name">' . esc_html( $o['short'] ) . '</span>'
+				. '<span class="iw-card__group">' . esc_html( $o['group'] ) . '</span>'
+				. '<span class="iw-card__tick" aria-hidden="true">' . insightweb_icon( 'check' ) . '</span></label>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an icon from the plugin's own set.
 		}
+		$out .= '</fieldset>';
 	}
-	$out .= '<label>' . esc_html__( 'Key, token or address', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
+	$out .= '</fieldset>';
+	// Step 2: Name and the key side by side; the hint sits under the key.
+	$out .= '<fieldset class="iw-stage"><legend>' . $num( 2 ) . esc_html__( 'Add credentials', 'insightweb' ) . '</legend>';
+	$out .= '<div class="iw-form__row"><label>' . esc_html__( 'Name', 'insightweb' ) . '<input type="text" name="label" maxlength="60" required' . ( $edit ? ' autofocus' : '' ) . ' value="' . esc_attr( $f['label'] ) . '"></label>';
+	$out .= '<div class="iw-keyfield"><label>' . esc_html__( 'Key, token or address', 'insightweb' ) . '<input type="password" name="value" autocomplete="new-password" placeholder="' . esc_attr( $f['hasValue'] ? __( '•••••••• saved. Leave empty to keep it.', 'insightweb' ) : '' ) . '"></label>';
 	// Adding is only the fields (owner, 1 Dec 2026): Check, and the address it calls, belong to the row once it is added.
-	$out .= '<p class="description">' . ( $edit ? esc_html__( 'Which credential: OpenRush takes its API key (starts with or_); its check reads your credit balance, which is free. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) : esc_html__( 'Which credential: OpenRush takes its API key (starts with or_). OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) ) . '</p>';
+	$out .= '<p class="description">' . ( $edit ? esc_html__( 'Which credential: OpenRush takes its API key (starts with or_); its check reads your credit balance, which is free. OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) : esc_html__( 'Which credential: OpenRush takes its API key (starts with or_). OpenSEO signs in with an account, so use "Import a file instead".', 'insightweb' ) ) . '</p></div></div>';
+	$out .= '</fieldset>';
+	// Step 3: the configuration, collapsible; the primary action sits under it.
+	$out .= '<details class="iw-more" open><summary class="iw-stage__summary">' . $num( 3 ) . esc_html__( 'Configure and test', 'insightweb' ) . '</summary><div class="iw-form__grid">';
+	if ( $edit ) {
+		$out .= '<label>' . esc_html__( 'Type', 'insightweb' ) . '<select name="type">';
+		foreach ( $types as $k => $l ) {
+			$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['type'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+		}
+		$out .= '</select></label>';
+	}
+	$out .= '<label>' . esc_html__( 'Website (for its icon)', 'insightweb' ) . '<input type="text" name="site" placeholder="example.com" value="' . esc_attr( $f['site'] ) . '"></label>';
+	if ( $edit ) { // the address Check calls, and the Site Kit service: set on the added row
+		$out .= '<label>' . esc_html__( 'Check address', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
+		$out .= '<label class="iw-keyonly">' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense" value="' . esc_attr( $f['module'] ) . '"></label>';
+	}
+	$out .= '<label class="iw-keyonly">' . esc_html__( 'Header for the key (blank: Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
+	$out .= '<label class="iw-keyonly">' . esc_html__( 'Or a query parameter for the key', 'insightweb' ) . '<input type="text" name="query_param" placeholder="access_token" value="' . esc_attr( (string) $f['query_param'] ) . '"></label>';
+	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Fallback icon', 'insightweb' ) . '</legend>';
+	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
+		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . checked( $f['icon'], $name, false ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
+	}
+	$out .= '</fieldset></div></details>';
+	// The primary action: at the foot of the card, after step 3, left-aligned.
 	$out .= '<div class="iw-form__actions">' . insightweb_btn( $edit ? __( 'Save changes', 'insightweb' ) : __( 'Add integration', 'insightweb' ), $edit ? 'save' : 'add', array( 'type' => 'submit', 'variant' => 'primary' ) );
 	if ( $edit ) {
 		$out .= insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-conn' ) );
 	}
 	$out .= '</div></div>';
-	$out .= '<div class="iw-more"' . '><p class="insightweb-subhead">' . esc_html__( 'More options', 'insightweb' ) . '</p><div class="iw-form__grid">';
-	$out .= '<label>' . esc_html__( 'Type', 'insightweb' ) . '<select name="type">';
-	foreach ( $types as $k => $l ) {
-		$out .= '<option value="' . esc_attr( $k ) . '"' . selected( $f['type'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+	if ( $edit ) { // Editing keeps one service, so there is no choice to guide: the form takes the card's width.
+		return $out . '</div></form></div>';
 	}
-	$out .= '</select></label>';
-	$out .= '<label>' . esc_html__( 'Website (for its icon)', 'insightweb' ) . '<input type="text" name="site" placeholder="example.com" value="' . esc_attr( $f['site'] ) . '"></label>';
-	if ( $edit ) { // the address Check calls: set on the added row, not while adding
-		$out .= '<label>' . esc_html__( 'Check address', 'insightweb' ) . '<input type="url" name="test_url" value="' . esc_attr( $f['test_url'] ) . '"></label>';
+	// The guidance column: beside the form on wide screens. Each service's own card: logo, short name, the full label as the qualifier, and the description the plugin already holds.
+	$out .= '<aside class="iw-guide" aria-label="' . esc_attr__( 'About the chosen service', 'insightweb' ) . '">';
+	foreach ( $svc as $o ) {
+		$out .= '<div class="iw-guide__text" data-svc="' . esc_attr( $o['id'] ) . '"><div class="iw-guide__head"><span class="iw-guide__logo">' . insightweb_brand_chip_img( insightweb_custom_service_brand( (string) $o['id'] ), (string) $o['short'], '' !== (string) $o['icon'] ? insightweb_conn_icon_url( (string) $o['icon'] ) : '' ) . '</span><h3 class="iw-guide__name">' . esc_html( $o['short'] ) . '</h3></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the chip is escaped inside.
+		if ( $o['label'] !== $o['short'] ) {
+			$out .= '<p class="iw-guide__qualifier">' . esc_html( $o['label'] ) . '</p>';
+		}
+		$out .= '<p class="iw-guide__desc">' . esc_html( $o['guide'] ) . '</p></div>';
 	}
-	$out .= '<label>' . esc_html__( 'Header for the key (blank: Authorization: Bearer)', 'insightweb' ) . '<input type="text" name="header" placeholder="X-API-Key" value="' . esc_attr( $f['header'] ) . '"></label>';
-	$out .= '<label>' . esc_html__( 'Or a query parameter for the key', 'insightweb' ) . '<input type="text" name="query_param" placeholder="access_token" value="' . esc_attr( (string) $f['query_param'] ) . '"></label>';
-	$out .= '<label>' . esc_html__( 'Site Kit service name (Site Kit type only)', 'insightweb' ) . '<input type="text" name="module" placeholder="adsense" value="' . esc_attr( $f['module'] ) . '"></label>';
-	$out .= '<fieldset class="iw-icons"><legend>' . esc_html__( 'Fallback icon', 'insightweb' ) . '</legend>';
-	foreach ( insightweb_conn_icon_choices() as $name => $icon ) {
-		$out .= '<label title="' . esc_attr( $name ) . '"><input type="radio" name="icon" value="' . esc_attr( $name ) . '"' . checked( $f['icon'], $name, false ) . '><img src="' . esc_url( $icon ) . '" alt="' . esc_attr( $name ) . '" width="28" height="28"></label>';
-	}
-	return $out . '</fieldset></div></div></form></div>';
+	return $out . '</aside></div></form></div>';
 }
 
 /**
@@ -627,12 +770,23 @@ function insightweb_custom_handle( string $do, string $slug, array $post ): stri
 	foreach ( array( 'label', 'type', 'kind', 'value', 'site', 'module', 'test_url', 'header', 'query_param', 'icon' ) as $field ) {
 		$in[ $field ] = isset( $post[ $field ] ) && is_scalar( $post[ $field ] ) ? sanitize_text_field( (string) $post[ $field ] ) : '';
 	}
+	$preset = sanitize_key( (string) ( $post['preset'] ?? '' ) );
+	if ( 'add' === $do && isset( $post['service'] ) && is_scalar( $post['service'] ) ) { // the grid choice sets the fields
+		$chosen = insightweb_custom_service_fields( sanitize_text_field( (string) $post['service'] ) );
+		if ( null === $chosen ) {
+			return 'error:' . rawurlencode( __( 'Choose a service from the list.', 'insightweb' ) );
+		}
+		$in['kind']   = $chosen['kind'];
+		$in['type']   = $chosen['type'];
+		$in['module'] = $chosen['module'];
+		$preset       = (string) $chosen['preset'];
+	}
 	$r = insightweb_custom_save( $in, 'edit' === $do ? $slug : null );
 	if ( is_wp_error( $r ) ) {
 		return 'error:' . rawurlencode( $r->get_error_message() );
 	}
 	if ( 'add' === $do ) {
-		insightweb_custom_apply_preset( (string) $r['id'], sanitize_key( (string) ( $post['preset'] ?? '' ) ) );
+		insightweb_custom_apply_preset( (string) $r['id'], $preset );
 	}
 	return 'edit' === $do ? 'saved' : 'added';
 }

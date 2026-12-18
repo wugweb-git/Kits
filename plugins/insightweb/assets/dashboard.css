@@ -928,6 +928,100 @@
 /* Overview KPI tiles: 104 px tall as in the mock-up (the minimum is for the content; padding and borders add 18 px), the value directly under its label. An empty delta line takes no space. */
 #insightweb_dashboard .insightweb-cards--6 .insightweb-kpi { min-height: 5.375rem; padding-top: var(--insightweb-gap-tight); padding-bottom: var(--insightweb-gap-tight); }
 #insightweb_dashboard .insightweb-cards--6 .insightweb-kpi__delta:empty { display: none; }
+
+/* Settings > Connections, redesign (one block, end of file): a connected row shows Test and Manage; usage and the last check sit on the right; the Add form is three stages. */
+#insightweb_dashboard .insightweb-row__usage { display: grid; gap: var(--insightweb-gap-tight); justify-items: start; min-width: 9rem; }
+#insightweb_dashboard .insightweb-usage__text { margin: 0; font: var(--insightweb-text-meta); color: var(--insightweb-text); font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard .insightweb-usage__bar { width: 100%; max-width: 12rem; height: 0.5rem; accent-color: var(--insightweb-text); }
+#insightweb_dashboard .insightweb-usage__checked { margin: 0; font: var(--insightweb-text-caption); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .insightweb-manage { position: relative; display: inline-block; }
+#insightweb_dashboard .insightweb-manage > summary { list-style: none; cursor: pointer; }
+#insightweb_dashboard .insightweb-manage > summary::-webkit-details-marker { display: none; }
+#insightweb_dashboard .insightweb-menu { position: absolute; right: 0; z-index: 10; min-width: 14rem; margin: var(--insightweb-gap-tight) 0 0; padding: var(--insightweb-space-1); list-style: none; display: grid; background: var(--insightweb-surface); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); }
+#insightweb_dashboard .insightweb-menu li { margin: 0; }
+#insightweb_dashboard .insightweb-menu__item { display: block; width: 100%; padding: var(--insightweb-space-2); text-align: left; background: none; border: 0; color: var(--insightweb-text); font: var(--insightweb-text-body); text-decoration: none; cursor: pointer; }
+#insightweb_dashboard .insightweb-menu__item:hover, #insightweb_dashboard .insightweb-menu__item:focus-visible { background: var(--insightweb-surface-hover); }
+#insightweb_dashboard .insightweb-menu__danger { margin-top: var(--insightweb-space-1); padding-top: var(--insightweb-space-1); border-top: var(--insightweb-bw) solid var(--insightweb-border-soft); }
+#insightweb_dashboard .insightweb-menu__danger form { margin: 0; }
+#insightweb_dashboard .insightweb-menu__danger .insightweb-btn { width: 100%; justify-content: flex-start; color: var(--insightweb-error-text); }
+#insightweb_dashboard .iw-add .iw-stage { display: grid; gap: var(--insightweb-gap); margin: 0; padding: 0; border: 0; min-width: 0; }
+#insightweb_dashboard .iw-add .iw-stage > legend { display: flex; align-items: center; gap: var(--insightweb-gap-tight); margin: 0; padding: 0; font: var(--insightweb-text-label); font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard .iw-stage__n { display: inline-grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-full); font: var(--insightweb-text-caption); font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard details.iw-more > summary { display: flex; align-items: center; gap: var(--insightweb-gap-tight); cursor: pointer; list-style: none; font: var(--insightweb-text-label); font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard details.iw-more > summary::-webkit-details-marker { display: none; }
+#insightweb_dashboard .iw-steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight) var(--insightweb-gap); list-style: none; margin: 0 0 var(--insightweb-gap-loose); padding: 0; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .iw-steps li { display: inline-flex; align-items: center; gap: var(--insightweb-gap-tight); margin: 0; }
+#insightweb_dashboard .iw-steps li + li::before { content: ""; display: inline-block; width: 2.5rem; height: 1px; background: var(--insightweb-border); }
+#insightweb_dashboard .iw-steps li.is-current { color: var(--insightweb-text); font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard .iw-steps li.is-current .iw-stage__n { background: var(--insightweb-text); border-color: var(--insightweb-text); color: var(--insightweb-surface); }
+#insightweb_dashboard .iw-add__body { display: grid; gap: var(--insightweb-gap-loose); align-items: start; }
+#insightweb_dashboard .iw-add__main { min-width: 0; display: grid; gap: var(--insightweb-gap-loose); }
+#insightweb_dashboard .iw-search--tiles { margin: 0; }
+#insightweb_dashboard .iw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); gap: var(--insightweb-gap); margin: 0; padding: 0; border: 0; min-width: 0; }
+#insightweb_dashboard .iw-grid > legend { grid-column: 1 / -1; margin: 0; padding: 0; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .iw-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--insightweb-space-1); min-width: 0; box-sizing: border-box; min-height: 6.75rem; padding: var(--insightweb-gap-tight) var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); cursor: pointer; }
+#insightweb_dashboard .iw-card[hidden] { display: none; }
+#insightweb_dashboard .iw-card:hover { background: var(--insightweb-surface-hover); }
+#insightweb_dashboard .iw-card:has(input:checked) { border-color: var(--insightweb-accent); box-shadow: inset 0 0 0 var(--insightweb-bw) var(--insightweb-accent); }
+#insightweb_dashboard .iw-card:has(input:focus-visible) { outline: var(--insightweb-bw) solid var(--insightweb-focus); outline-offset: 2px; }
+#insightweb_dashboard .iw-card input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+#insightweb_dashboard .iw-card__logo img { display: block; width: 1.5rem; height: 1.5rem; }
+#insightweb_dashboard .iw-card .insightweb-brand { width: 1.5rem; height: 1.5rem; }
+#insightweb_dashboard .iw-card__name { font: var(--insightweb-text-label); font-weight: var(--insightweb-fw-semibold); color: var(--insightweb-text); }
+#insightweb_dashboard .iw-card__group { display: inline-block; align-self: flex-start; width: max-content; padding: 0 var(--insightweb-space-2); border: var(--insightweb-bw) solid var(--insightweb-border-soft); border-radius: var(--insightweb-radius-chip); font: var(--insightweb-text-caption); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .iw-card__tick { position: absolute; top: var(--insightweb-space-1); right: var(--insightweb-space-1); visibility: hidden; color: var(--insightweb-accent); }
+#insightweb_dashboard .iw-card__tick svg { width: 1rem; height: 1rem; }
+#insightweb_dashboard .iw-card:has(input:checked) .iw-card__tick { visibility: visible; }
+#insightweb_dashboard .iw-form__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--insightweb-gap); align-items: start; }
+#insightweb_dashboard .iw-form__row > label, #insightweb_dashboard .iw-form__row > .iw-keyfield { display: grid; gap: var(--insightweb-space-half); min-width: 0; }
+#insightweb_dashboard .iw-keyfield > label { display: grid; gap: var(--insightweb-space-half); }
+#insightweb_dashboard .iw-keyfield > .description { margin: 0; }
+#insightweb_dashboard .iw-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--insightweb-gap); }
+#insightweb_dashboard .iw-guide { min-width: 0; padding: var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-border); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
+#insightweb_dashboard .iw-guide__head { display: flex; align-items: center; gap: var(--insightweb-gap-tight); margin: 0 0 var(--insightweb-gap-tight); }
+#insightweb_dashboard .iw-guide__logo img { display: block; width: 2rem; height: 2rem; }
+#insightweb_dashboard .iw-guide__name { margin: 0; font: var(--insightweb-text-subheading); font-weight: var(--insightweb-fw-semibold); }
+#insightweb_dashboard .iw-guide__qualifier { margin: 0 0 var(--insightweb-gap-tight); font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+#insightweb_dashboard .iw-guide__desc { margin: 0; font: var(--insightweb-text-body); color: var(--insightweb-text); }
+#insightweb_dashboard .iw-guide__text { display: none; }
+
+#insightweb_dashboard .iw-add:has(input[name="service"][value^="sitekit:"]:checked) .iw-keyfield, #insightweb_dashboard .iw-add:has(input[name="service"][value^="sitekit:"]:checked) .iw-keyonly { display: none; }
+#insightweb_dashboard .iw-add:has(input[name="service"][value="kind:generic"]:checked) .iw-guide__text[data-svc="kind:generic"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="kind:openseo"]:checked) .iw-guide__text[data-svc="kind:openseo"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="kind:openrush"]:checked) .iw-guide__text[data-svc="kind:openrush"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="kind:serp"]:checked) .iw-guide__text[data-svc="kind:serp"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="preset:meta-insights"]:checked) .iw-guide__text[data-svc="preset:meta-insights"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="preset:pinterest-ads"]:checked) .iw-guide__text[data-svc="preset:pinterest-ads"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="preset:openai-conversion-insights"]:checked) .iw-guide__text[data-svc="preset:openai-conversion-insights"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:search-console"]:checked) .iw-guide__text[data-svc="sitekit:search-console"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:analytics-4"]:checked) .iw-guide__text[data-svc="sitekit:analytics-4"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:pagespeed-insights"]:checked) .iw-guide__text[data-svc="sitekit:pagespeed-insights"],
+#insightweb_dashboard .iw-add:has(input[name="service"][value="sitekit:adsense"]:checked) .iw-guide__text[data-svc="sitekit:adsense"] { display: block; }
+#insightweb_dashboard .iw-search { margin: 0 0 var(--insightweb-gap); }
+#insightweb_dashboard .iw-search label { display: grid; gap: var(--insightweb-space-half); max-width: 24rem; font: var(--insightweb-text-meta); color: var(--insightweb-text-muted); }
+#insightweb_dashboard li.insightweb-row[hidden] { display: none; }
+@media (min-width: 783px) {
+	#insightweb_dashboard .iw-add__body { grid-template-columns: minmax(0, 1fr) minmax(14rem, 19rem); }
+	#insightweb_dashboard .iw-add__body--edit { grid-template-columns: minmax(0, 1fr); }
+	#insightweb_dashboard .iw-guide { position: sticky; top: var(--insightweb-space-6); }
+}
+@media (max-width: 600px) { #insightweb_dashboard .iw-form__row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) {
+	#insightweb_dashboard .iw-steps { flex-direction: column; align-items: flex-start; gap: 0; }
+	#insightweb_dashboard .iw-steps li { position: relative; padding-bottom: var(--insightweb-gap-tight); }
+	#insightweb_dashboard .iw-steps li + li::before { position: absolute; top: calc(-1 * var(--insightweb-gap-tight)); left: calc(0.75rem - 0.5px); width: 1px; height: var(--insightweb-gap-tight); }
+}
+@media (max-width: 782px) {
+	#insightweb_dashboard .insightweb-row__usage { min-width: 0; }
+	#insightweb_dashboard .insightweb-menu { right: 0; width: max-content; min-width: 14rem; }
+}
+
+/* Touch targets, 782 px and below: Test, Manage and the Manage menu items are at least 44 px tall. Desktop sizes are unchanged. */
+@media (max-width: 782px) {
+	#insightweb_dashboard .insightweb-row button[name="do"][value="check"] { min-height: 2.75rem; }
+	#insightweb_dashboard .insightweb-manage > summary { min-height: 2.75rem; }
+	#insightweb_dashboard .insightweb-menu__item { min-height: 2.75rem; }
+}
 /* InsightWeb: wrapper classes the Jobs table and the More tab print. */
 #insightweb_dashboard .insightweb-jobs { max-width: var(--insightweb-w-page); }
 
@@ -943,7 +1037,7 @@
 	margin-right: 20px;
 }
 #insightweb_dashboard .insightweb-row {
-	grid-template-columns: 2rem minmax(0, 1fr) max-content max-content;
+	grid-template-columns: 2rem minmax(0, 1fr) minmax(12rem, 15rem) max-content;
 	grid-template-areas: "mark main status actions" "keys keys keys keys";
 	align-items: start;
 }
@@ -955,12 +1049,17 @@
 	-webkit-line-clamp: 2;
 	overflow-wrap: anywhere;
 }
-#insightweb_dashboard .insightweb-row__status { align-self: center; }
+#insightweb_dashboard .insightweb-row__status { align-self: start; display: grid; gap: var(--insightweb-gap-tight); justify-items: start; min-width: 0; }
+#insightweb_dashboard .insightweb-row__status .insightweb-row__usage { width: 100%; min-width: 0; }
+#insightweb_dashboard .insightweb-row__status .insightweb-usage__bar { max-width: none; }
+#insightweb_dashboard .insightweb-row__status .insightweb-usage__checked { overflow-wrap: anywhere; }
 #insightweb_dashboard .insightweb-row__actions {
-	align-self: center;
-	justify-content: flex-start;
+	align-self: start;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--insightweb-gap-tight);
 	min-width: 0;
-	max-width: 28rem;
+	max-width: none;
 }
 #insightweb_dashboard .insightweb-row__actions .insightweb-btn { white-space: nowrap; }
 #insightweb_dashboard .insightweb-row__keys {
@@ -1020,7 +1119,7 @@
 		grid-template-columns: 2rem minmax(0, 1fr);
 		grid-template-areas: "mark main" ". status" ". actions" "keys keys";
 	}
-	#insightweb_dashboard .insightweb-row__status { flex-direction: row; align-items: center; flex-wrap: wrap; }
+	#insightweb_dashboard .insightweb-row__status { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; }
 	#insightweb_dashboard .insightweb-row__actions { max-width: none; }
 	#insightweb_dashboard .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1.2fr) max-content; }
 }
@@ -1127,6 +1226,18 @@
 #insightweb_dashboard .insightweb-row__desc { line-height: 1.35; }
 #insightweb_dashboard .insightweb-row__status,
 #insightweb_dashboard .insightweb-row__actions { min-width: 0; }
+/* Full-width row children: the Ahrefs and Semrush cards, the row's edit form and the Remove confirmation. */
+#insightweb_dashboard .insightweb-ahrefs-card,
+#insightweb_dashboard .insightweb-semrush-card,
+#insightweb_dashboard .insightweb-row > .iw-add,
+#insightweb_dashboard .iw-confirm { grid-column: 1 / -1; }
+#insightweb_dashboard .insightweb-row > .iw-add { margin-top: var(--insightweb-gap); }
+#insightweb_dashboard .iw-confirm { display: grid; gap: var(--insightweb-gap-tight); margin-top: var(--insightweb-gap); padding: var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-error-text); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
+#insightweb_dashboard .iw-confirm p { margin: 0; font: var(--insightweb-text-meta); color: var(--insightweb-text); }
+#insightweb_dashboard .iw-confirm__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight); }
+#insightweb_dashboard .iw-confirm__actions form { display: inline-flex; margin: 0; }
+@media (max-width: 600px) { #insightweb_dashboard .insightweb-manage .insightweb-menu { left: auto; right: 0; } }
+#insightweb_dashboard .insightweb-menu__danger .insightweb-menu__item { display: flex; align-items: center; gap: var(--insightweb-gap-icon); color: var(--insightweb-error-text); }
 
 /* InsightWeb component layer: semantic aliases and reusable PHP-rendered primitives. */
 #insightweb_dashboard {

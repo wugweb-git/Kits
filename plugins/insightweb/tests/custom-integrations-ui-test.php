@@ -64,6 +64,7 @@ function home_url( $p = '' ) { return 'https://site.example' . $p; }
 function plugins_url( $p = '', $f = '' ) { return 'https://site.example/wp-content/plugins/insightweb/' . $p; }
 function content_url() { return 'https://site.example/wp-content'; }
 function add_query_arg( $a, $u = '' ) { $q = is_array( $a ) ? http_build_query( $a ) : $a . '=' . $u; return is_array( $a ) ? $u . ( false === strpos( $u, '?' ) ? '?' : '&' ) . $q : $q; }
+function sanitize_html_class( $c ) { return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $c ); }
 function insightweb_si_url( $t = '' ) { return 'https://site.example/wp-admin/admin.php?page=insightweb&tab=' . $t; }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
@@ -92,6 +93,7 @@ require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/connection-actions.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 
 $SECRET = 'sk_live_0123456789ABCDEFGHIJ';
@@ -100,8 +102,9 @@ $panel  = function () { return rows_html( 'insightweb_si_settings_rows' ); };
 /* The form is there, built from the bundled icons. */
 $html = $panel();
 $add  = (string) strstr( $html, '<div class="iw-add"' );
-t( '' !== $add && false !== strpos( $add, 'Add integration</p>' ) && false === strpos( substr( $add, 0, (int) strpos( $add, '</form>' ) ), '<details' ), 'form: the Add integration form is on the page, not folded' );
-t( false !== strpos( $html, 'name="label"' ) && false !== strpos( $html, 'name="type"' ) && false !== strpos( $html, 'type="password" name="value"' ), 'form: name, type and a masked key field' );
+t( false === stripos( $add, 'Remove' ) && false === stripos( $add, 'data-insightweb-confirm' ), 'add: the Add form never offers Remove (Remove is only in a connected row\'s Manage menu)' );
+t( '' !== $add && false !== strpos( $add, 'Add integration</p>' ) && false === strpos( substr( $add, 0, (int) strpos( $add, '<form' ) ), '<details' ), 'form: the Add integration form is on the page, not folded (only More options, inside it, folds)' );
+t( false !== strpos( $html, 'name="label"' ) && false !== strpos( $html, 'name="service"' ) && false !== strpos( $html, 'type="password" name="value"' ) && false === strpos( (string) strstr( $html, '<div class="iw-add" id="iw-add"' ), 'name="type"' ), 'form: name, a service grid and a masked key field; the add form has no Type select (the service sets it)' );
 t( false !== strpos( $html, 'value="insightweb_custom"' ) && false !== strpos( $html, 'nonce-insightweb_custom' ), 'form: posts to admin-post with its nonce' );
 preg_match_all( '#type="radio" name="icon" value="([^"]+)"#', $html, $m );
 t( $m[1] && ! array_diff( $m[1], array_keys( insightweb_conn_icon_choices() ) ) && false === strpos( preg_replace( '#xmlns="[^"]*"#', '', $html ), 'http://' ), 'form: only bundled icons, no remote image' );
@@ -114,10 +117,21 @@ $html = $panel();
 t( false !== strpos( $html, 'Demo Service' ) && false !== strpos( $html, 'icons/bing.svg' ), 'add: it is in the Connections list with its icon' );
 preg_match_all( '#<li class="insightweb-row[^"]*"[^>]*>(?:(?!</li>).)*Demo Service.*?</li>#s', $html, $rows );
 t( 1 === count( $rows[0] ) && 1 === substr_count( $html, 'Demo Service</h3>' ), 'shown once: one row for the new integration, not one in Connections and one in Credentials' );
-$row = $rows[0][0] ?? '';
-t( false !== strpos( $row, 'Check</span></button>' ) && false !== strpos( $row, 'aria-label="Edit Demo Service"' ) && false !== strpos( $row, 'Remove</span></button>' ), 'add: its row has Check, Edit and Remove buttons' );
-t( false !== strpos( $row, 'data-insightweb-confirm' ), 'add: Remove asks first' );
-t( false !== strpos( $row, 'Import a file instead' ) && false !== strpos( $row, '&amp;kind=custom-demo-service#iw-import' ), 'add: its row has Import a file instead, pointing at #iw-import with its id' );
+// The row runs to the next row or the Add form (its Manage menu holds <li> items, so a </li> cut is not the row's end).
+$row = '';
+foreach ( preg_split( '#(?=<li class="insightweb-row)#', $html ) as $c ) {
+	if ( 0 === strpos( $c, '<li class="insightweb-row' ) && false !== strpos( $c, 'Demo Service' ) ) {
+		$row = strstr( $c, '<div class="iw-add" id="iw-add"', true ) ?: $c;
+		break;
+	}
+}
+$manage = (string) strstr( $row, '<details class="insightweb-manage"' );
+t( false !== strpos( $row, 'Test</span></button>' ) && false === strpos( $row, 'Check</span></button>' ) && false !== strpos( $manage, 'Edit credentials' ) && false !== strpos( $manage, 'Remove integration' ), 'add: its row has Test, and Manage holds Edit credentials and Remove integration' );
+t( false === strpos( (string) strstr( $row, '<details class="insightweb-manage"', true ), 'Remove</span></button>' ), 'add: Remove is not one of the visible buttons, only in Manage' );
+t( false !== strpos( $manage, 'iw_confirm=' ) && false === strpos( $manage, 'name="do" value="remove"' ), 'add: Remove is a link to its own confirm screen, not a delete form' );
+$cf = insightweb_conn_remove_confirm_html( 'demo', 'custom-demo' );
+t( false !== strpos( $cf, 'name="do" value="remove"' ) && false !== strpos( $cf, 'Cancel' ) && false === strpos( $cf, 'data-insightweb-confirm' ), 'remove: the confirm screen carries the delete (no script needed), with Cancel' );
+t( false !== strpos( $manage, 'Import key file' ) && false !== strpos( $manage, 'kind=custom-demo-service#iw-import' ), 'add: Manage has Import key file, pointing at #iw-import with its id' );
 t( false === strpos( $html, 'insightweb-logo' ) && false === strpos( $html, 'Choose logo' ) && false === strpos( $html, 'Replace logo' ), 'no logo controls anywhere' );
 t( false === strpos( $html, 'name="keys[INSIGHTWEB_CUSTOM_DEMO_SERVICE]"' ) && isset( insightweb_key_fields()['INSIGHTWEB_CUSTOM_DEMO_SERVICE'] ), 'its key is stored with the others but not listed twice' );
 t( '••••••••' === insightweb_custom_mask( 'short-token' ) && '' === insightweb_custom_mask( '' ), 'masked: a short key shows dots only' );
@@ -184,7 +198,22 @@ foreach ( array( 'gsc', 'search-console', 'ga4', 'analytics', 'psi', 'pagespeed'
 	t( 'tile' === insightweb_logo_source( $id ), "icon: $id has its shipped icon" );
 }
 $html = $panel();
-t( false !== strpos( $html, 'class="iw-form__line"' ) && false !== strpos( $html, 'class="iw-more"' ) && 1 === substr_count( $html, 'name="kind"' ), 'form: one line (name, what for, key, Add) and the rest under More options' );
+t( false !== strpos( $html, 'class="iw-steps"' ) && false !== strpos( $html, 'class="iw-grid"' ) && false !== strpos( $html, 'class="iw-guide"' ) && false !== strpos( $html, 'class="iw-more"' ) && 0 === substr_count( (string) strstr( $html, '<div class="iw-add" id="iw-add"' ), 'name="kind"' ), 'form: steps, the service grid, the guidance column, and More options; no kind select in the add form' );
+// Service grid drift: every choice the Add form offers has its radio, its guidance text, and its show rule in the stylesheet.
+$css  = (string) file_get_contents( __DIR__ . '/../assets/admin.css' );
+$addh = (string) strstr( $html, '<div class="iw-add" id="iw-add"' );
+foreach ( insightweb_custom_service_options() as $o ) {
+	t( false !== strpos( $addh, 'name="service" value="' . $o['id'] . '"' ), 'grid: radio for ' . $o['id'] );
+	t( false !== strpos( $addh, 'data-svc="' . $o['id'] . '"' ), 'grid: guidance text for ' . $o['id'] );
+	t( false !== strpos( $css, 'value="' . $o['id'] . '"]:checked) .iw-guide__text' ), 'grid: stylesheet shows the guidance for ' . $o['id'] );
+}
+t( false !== strpos( $addh, 'name="service" value="kind:generic" checked' ), 'grid: the first choice is checked by default' );
+t( false === strpos( $addh, 'Test credentials' ), 'grid: no Test credentials before saving (not built)' );
+
+t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Rush', 'value' => 'abc', 'service' => 'kind:openrush', 'icon' => 'key' ) ) && 'openrush' === ( insightweb_custom_all()['grid-rush']['kind'] ?? '' ) && 'key' === ( insightweb_custom_all()['grid-rush']['type'] ?? '' ), 'grid: a kind choice sets kind and key type' );
+t( 'added' === insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Site', 'value' => 'ignored', 'service' => 'sitekit:search-console', 'icon' => 'key' ) ) && 'sitekit' === ( insightweb_custom_all()['grid-site']['type'] ?? '' ) && 'search-console' === ( insightweb_custom_all()['grid-site']['module'] ?? '' ) && '' === ( insightweb_custom_all()['grid-site']['key'] ?? '' ), 'grid: a Site Kit choice sets sitekit type and module, no key is stored' );
+t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Bad', 'value' => 'abc', 'service' => 'sitekit:../../x', 'icon' => 'key' ) ), 'error:' ), 'grid: a choice that is not in the list is refused' );
+t( 0 === strpos( insightweb_custom_handle( 'add', '', array( 'label' => 'Grid Bad2', 'value' => 'abc', 'service' => 'kind:nonsense', 'icon' => 'key' ) ), 'error:' ), 'grid: an unknown kind choice is refused' );
 t( false !== strpos( $html, 'Open Rush' ) && false !== strpos( $html, 'Key saved' ) && false === strpos( $html, 'Stored and tested' ) && false === strpos( $html, 'Connected' ), 'row: a kind with no driver shows Key saved, never Connected or the old wording' );
 $GLOBALS['GET']['iw_draft'] = '1';
 $_GET['iw_draft'] = '1';
@@ -204,6 +233,26 @@ t( is_wp_error( insightweb_integration_run( 'custom-open-rush', array( 'id' => '
 $GLOBALS['F']['insightweb_integration_kinds'][] = static function ( $k ) { $k['test'] = array( 'label' => 'Test', 'provides' => array( 'positions' ), 'driver' => static fn( $data ) => array(), 'src' => 'ext_test', 'note' => '' ); return $k; };
 t( is_callable( insightweb_integration_kinds()['test']['driver'] ) && 'generic' === insightweb_integration_kind( 'nonsense' ) && is_callable( insightweb_integration_kinds()['test']['driver'] ) && null === insightweb_integration_kinds()['openseo']['driver'] && null === insightweb_integration_kinds()['openrush']['driver'], 'registry: a driver can be added by filter; OpenSEO and OpenRush ship none' );
 
+$stepper = $panel();
+t( false !== strpos( $stepper, ' Service</li>' ) && false !== strpos( $stepper, ' Credentials</li>' ) && false === strpos( $stepper, 'Add credentials</li>' ), 'steps: the indicator reads Service, Credentials, Configure and test' );
+t( false !== strpos( $stepper, 'id="iw-tile-search-count"' ) && false !== strpos( $stepper, 'role="status"' ) && false !== strpos( $stepper, 'aria-live="polite"' ), 'search: the tile search has a polite live region for its count' );
+t( false !== strpos( insightweb_custom_remove_form( 'x' ), 'Remove this integration and its saved key? This cannot be undone.' ), 'remove: the confirm text says what goes and that it cannot be undone' );
+
+// Edit credentials (Manage menu): no #iw-row fragment on the link; the fragment takes the focus from the field the edit opens on.
+$conn_src = (string) file_get_contents( INSIGHTWEB_DIR . 'admin/sections/settings/connections.php' );
+t( 1 !== preg_match( '/\$href\s*=[^;]*\$row_anchor/', $conn_src ) && 1 === preg_match( '/\$href\s*=\s*!\s*empty/', $conn_src ), 'edit: the Edit credentials links (custom and built-in) carry no row fragment' );
+
+// Touch targets at 782 px and below: Test, Manage and the Manage menu items are 44 px tall (desktop sizes unchanged).
+$admin_css = (string) file_get_contents( INSIGHTWEB_DIR . 'assets/admin.css' );
+$in_782 = static function ( string $css, string $needle ): bool {
+	$p = strpos( $css, $needle );
+	if ( false === $p ) { return false; }
+	$m = strrpos( substr( $css, 0, $p ), '@media' );
+	return false !== $m && false !== strpos( substr( $css, $m, 40 ), '(max-width: 782px)' );
+};
+t( $in_782( $admin_css, 'body.pw-ui .insightweb-row button[name="do"][value="check"] { min-height: 2.75rem; }' ), 'touch: the Test button is 44 px tall at 782 px and below' );
+t( $in_782( $admin_css, 'body.pw-ui .insightweb-manage > summary { min-height: 2.75rem; }' ), 'touch: the Manage button is 44 px tall at 782 px and below' );
+t( $in_782( $admin_css, 'body.pw-ui .insightweb-menu__item { min-height: 2.75rem; }' ), 'touch: the Manage menu items are 44 px tall at 782 px and below' );
 
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );

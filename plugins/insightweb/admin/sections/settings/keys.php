@@ -831,10 +831,11 @@ function insightweb_conn_key_names( string $conn_id, array $listed = array() ): 
  * The key fields of one Connections row: a small form (no key: the field and Save; a saved key: \"Saved\", and the row's Check and Disconnect act on it) posting to the same handler as
  * the former credentials table. Never prints a value. Open when no key is saved yet.
  */
-function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_key = true ): string {
+function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_key = true, bool $focus = false ): string {
 	if ( ! current_user_can( 'manage_options' ) || ! $names ) {
 		return '';
 	}
+	$want_open = $focus; // Edit credentials asked for these settings: they open, even with a saved key (no field to show).
 	$registry = insightweb_key_registry();
 	$fields   = insightweb_key_fields();
 	$last     = get_transient( 'insightweb_keytest_' . get_current_user_id() );
@@ -848,7 +849,8 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		if ( 'config' === $where ) {
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
 		} elseif ( '' === $where ) { // no key: the field and Save
-			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password"><!--iw-save-->';
+			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" placeholder="' . esc_attr__( 'Paste key…', 'insightweb' ) . '" autocomplete="new-password"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
+			$focus = false; // only the first field takes the focus
 		}
 		if ( 'insightweb' === $where ) { // a saved key: the row's own Check and Disconnect act on it (one set of buttons per row)
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Saved', 'insightweb' ) . '</span>';
@@ -861,7 +863,7 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$rows = substr_replace( $rows, insightweb_submit( __( 'Save key', 'insightweb' ), 'save', 'primary' ), $at, strlen( '<!--iw-save-->' ) );
 	}
 	$rows = str_replace( '<!--iw-save-->', '', $rows );
-	$open    = ( $needs_key && ! $any ) || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
+	$open    = ( $needs_key && ! $any ) || $want_open || ( is_array( $last ) && in_array( (string) ( $last['id'] ?? '' ), $names, true ) );
 	$summary = $any ? __( 'Key settings · saved', 'insightweb' ) : __( 'Add API key', 'insightweb' );
 	return '<details class="insightweb-row__keys"' . ( $open ? ' open' : '' ) . '><summary class="insightweb-row__keys-summary">' . esc_html( $summary ) . '</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 		. wp_nonce_field( 'insightweb_keys_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_save_keys"><button type="submit" name="submit" value="1" class="screen-reader-text" tabindex="-1" aria-hidden="true"></button><input type="hidden" name="_wp_http_referer" value="' . esc_attr( insightweb_si_url( 'settings' ) . '#iw-row-' . $conn_id ) . '">'

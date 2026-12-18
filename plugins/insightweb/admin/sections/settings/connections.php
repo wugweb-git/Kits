@@ -975,11 +975,90 @@ add_action(
 /* ---------- The Connections panel as plain WordPress admin HTML ---------- */
 
 /** The Connections panel as HTML (one row per service, buttons only), for the Settings screen. */
+/**
+ * The Manage menu of a row: a details disclosure (works with scripts off). Items: Edit credentials, Import key file,
+ * Disconnect, and for an added integration only, Remove integration (last, separated, asks first). Only the items
+ * insightweb_conn_actions() offers for this row are written.
+ *
+ * @param array  $r    The row (insightweb_conn_row()).
+ * @param array  $act  insightweb_conn_actions() for the row.
+ * @param string $url  The admin-post URL.
+ * @param string $nonce The hidden nonce fields of the connections form.
+ * @param string $hid  The hidden id fields.
+ */
+function insightweb_conn_manage_html( array $r, array $act, string $url, string $nonce, string $hid ): string {
+	if ( empty( $act['manage'] ) ) {
+		return '';
+	}
+	$items = '';
+	foreach ( (array) $act['menu'] as $m ) {
+		switch ( (string) $m['id'] ) {
+			case 'edit':
+				// The key settings open inline (custom: the edit form; built-in: the key field, focused). No #row fragment here: after the load it would take the focus from that field.
+				$href = ! empty( $r['custom'] ) ? add_query_arg( 'iw_edit', (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), insightweb_si_url( 'settings' ) ) : add_query_arg( 'iw_key', (string) $r['id'], insightweb_si_url( 'settings' ) );
+				$items .= '<li role="none"><a role="menuitem" class="insightweb-menu__item" href="' . esc_url( $href ) . '">' . esc_html__( 'Edit credentials', 'insightweb' ) . '</a></li>';
+				break;
+			case 'import':
+				$items .= '<li role="none"><a role="menuitem" class="insightweb-menu__item" href="' . esc_url( insightweb_import_url( (string) $r['id'] ) ) . '">' . esc_html__( 'Import key file', 'insightweb' ) . '</a></li>';
+				break;
+			case 'disconnect':
+				$items .= '<li role="none"><form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . '<button type="submit" role="menuitem" class="insightweb-menu__item" name="do" value="disconnect">' . esc_html__( 'Disconnect', 'insightweb' ) . '</button></form></li>';
+				break;
+			case 'remove':
+				// Remove asks on its own screen (a second explicit submit), so it does not depend on scripts.
+				$items .= '<li role="none" class="insightweb-menu__danger"><a role="menuitem" class="insightweb-menu__item" href="' . esc_url( add_query_arg( 'iw_confirm', (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), insightweb_si_url( 'settings' ) ) . '#iw-row-' . sanitize_html_class( (string) $r['id'] ) ) . '">' . insightweb_icon( 'delete' ) . ' ' . esc_html__( 'Remove integration', 'insightweb' ) . '</a></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the form is escaped where built.
+				break;
+		}
+	}
+	return '<details class="insightweb-manage"><summary class="insightweb-btn insightweb-btn--sm insightweb-btn--outline">' . esc_html__( 'Manage', 'insightweb' ) . '</summary><ul class="insightweb-menu" role="menu">' . $items . '</ul></details>';
+}
+
+/**
+ * The right-hand usage block of a row: the credits left out of the stored total (a bar and "x / y left") and when the
+ * integration was last checked. Only what is already stored is shown; a dash where nothing is.
+ *
+ * @param array $r The row (insightweb_conn_row()).
+ */
+function insightweb_conn_usage_html( array $r ): string {
+	$left  = null;
+	$total = null;
+	$at    = 0;
+	if ( ! empty( $r['custom'] ) ) {
+		$slug = (string) preg_replace( '/^custom-/', '', (string) $r['id'] );
+		$d    = function_exists( 'insightweb_custom_all' ) ? ( insightweb_custom_all()[ $slug ] ?? null ) : null;
+		if ( $d && function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) $d['kind'] ] ) && function_exists( 'insightweb_drv_state' ) ) {
+			$st    = insightweb_drv_state( (string) $d['kind'], (string) $r['id'] );
+			$left  = isset( $st['left'] ) && is_numeric( $st['left'] ) ? (float) $st['left'] : null;
+			$total = isset( $st['total'] ) && is_numeric( $st['total'] ) && (float) $st['total'] > 0 ? (float) $st['total'] : null;
+		}
+		$checks = get_option( defined( 'INSIGHTWEB_CHECKS_OPTION' ) ? INSIGHTWEB_CHECKS_OPTION : 'insightweb_checks', array() );
+		$at     = is_array( $checks ) ? (int) ( $checks[ $r['id'] ]['at'] ?? 0 ) : 0;
+	}
+	$u    = insightweb_conn_usage( $left, $total );
+	$text = $u['known'] && null !== $total ? sprintf( /* translators: 1: credits left, 2: credits in the free tier. */ __( '%1$s / %2$s left', 'insightweb' ), number_format_i18n( (float) $left ), number_format_i18n( (float) $total ) ) : '—';
+	$bar  = null !== $u['pct'] ? '<progress class="insightweb-usage__bar" max="100" value="' . (int) $u['pct'] . '" aria-label="' . esc_attr( $text ) . '"></progress>' : '';
+	$when = $at ? sprintf( /* translators: %s: how long ago. */ __( 'Last checked %s ago', 'insightweb' ), human_time_diff( $at, time() ) ) : __( 'Last checked: —', 'insightweb' );
+	return '<div class="insightweb-row__usage"><p class="insightweb-usage__text">' . esc_html( $text ) . '</p>' . $bar . '<p class="insightweb-usage__checked">' . esc_html( $when ) . '</p></div>';
+}
+
+/** The Remove confirmation of one added integration, shown in its row: a second, explicit submit. No script needed. */
+function insightweb_conn_remove_confirm_html( string $slug, string $row_id ): string {
+	return '<div class="iw-confirm"><p>' . esc_html__( 'Remove this integration and its saved key? This cannot be undone.', 'insightweb' ) . '</p><div class="iw-confirm__actions">'
+		. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'insightweb_custom', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="insightweb_custom"><input type="hidden" name="do" value="remove"><input type="hidden" name="slug" value="' . esc_attr( $slug ) . '">'
+		. insightweb_btn( __( 'Remove integration', 'insightweb' ), 'delete', array( 'type' => 'submit', 'variant' => 'danger', 'size' => 'sm' ) ) . '</form>'
+		. insightweb_btn( __( 'Cancel', 'insightweb' ), 'x', array( 'href' => insightweb_si_url( 'settings' ) . '#iw-row-' . sanitize_html_class( $row_id ), 'size' => 'sm' ) )
+		. '</div></div>';
+}
+
 function insightweb_conn_html(): string {
 	$url   = admin_url( 'admin-post.php' );
+	$edit_slug    = isset( $_GET['iw_edit'] ) ? sanitize_key( wp_unslash( $_GET['iw_edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row opens for editing.
+	$confirm_slug = isset( $_GET['iw_confirm'] ) ? sanitize_key( wp_unslash( $_GET['iw_confirm'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row asks to be removed.
+	$key_focus    = isset( $_GET['iw_key'] ) ? sanitize_key( wp_unslash( $_GET['iw_key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which key field to focus.
 	$nonce = wp_nonce_field( 'insightweb_conn', '_wpnonce', true, false );
 	$saved = isset( $_GET['iw_row'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['iw_row'] ) ) ) : ( isset( $_GET['connected'] ) ? insightweb_service_canon( sanitize_key( wp_unslash( $_GET['connected'] ) ) ) : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which row to mark.
-	$out   = ( function_exists( 'insightweb_reader_notice' ) ? insightweb_reader_notice() : '' ) . '<ul class="insightweb-rows">';
+	// The search box filters the rows on this page (assets/admin/insightweb-screen.js); with scripts off every row stays shown.
+	$out   = ( function_exists( 'insightweb_reader_notice' ) ? insightweb_reader_notice() : '' ) . '<p class="iw-search"><label>' . esc_html__( 'Search integrations', 'insightweb' ) . '<input type="search" id="iw-search" autocomplete="off"></label> <span class="screen-reader-text" role="status" aria-live="polite" id="iw-search-count" data-one="%d integration shown" data-many="%d integrations shown" data-none="No integrations match"></span></p><ul class="insightweb-rows" id="iw-rows">';
 	foreach ( insightweb_conn_rows() as $r ) {
 		$detail = ! empty( $r['custom'] ) ? (string) $r['note'] : ( 'connected' === $r['state'] ? ( $r['last'] ? sprintf( /* translators: %s: date and time. */ __( 'Last data %s', 'insightweb' ), $r['last'] ) : __( 'No data yet. The first read is at the next run.', 'insightweb' ) ) : $r['note'] );
 		$why    = function_exists( 'insightweb_icon_problem' ) ? insightweb_icon_problem( (string) $r['id'] ) : '';
@@ -988,33 +1067,27 @@ function insightweb_conn_html(): string {
 		$mark   = '' !== $saved && insightweb_service_canon( (string) $r['id'] ) === $saved;
 		$out   .= '<li class="insightweb-row' . ( $mark ? ' insightweb-row--saved' : '' ) . '" id="iw-row-' . esc_attr( $r['id'] ) . '"><span class="insightweb-row__mark">' . insightweb_brand_chip_img( (string) $r['id'], (string) $r['label'], (string) $r['icon'] ) . '</span>';
 		$out   .= '<div class="insightweb-row__main"><h3 class="insightweb-row__name">' . esc_html( $r['label'] ) . '</h3><p class="insightweb-row__desc" title="' . esc_attr( $desc ) . '">' . esc_html( $desc ) . '</p>' . ( function_exists( 'insightweb_drv_labels_html' ) ? insightweb_drv_labels_html( (string) $r['id'] ) : '' ) . ( function_exists( 'insightweb_meta_card_html' ) ? insightweb_meta_card_html( (string) $r['id'] ) : '' ) . ( function_exists( 'insightweb_pinterest_card_html' ) ? insightweb_pinterest_card_html( (string) $r['id'] ) : '' ) . ( function_exists( 'insightweb_openai_card_html' ) ? insightweb_openai_card_html( (string) $r['id'] ) : '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the labels are escaped where they are built.
-		$out   .= function_exists( 'insightweb_conn_key_form' ) ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration has the same key area as the others.
-		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . '</div><div class="insightweb-row__actions">';
+		$out   .= function_exists( 'insightweb_conn_key_form' ) ? insightweb_conn_key_form( (string) $r['id'], insightweb_conn_key_names( (string) $r['id'], (array) ( $r['keys'] ?? array() ) ), ! empty( $r['viaKey'] ), '' !== $key_focus && $key_focus === (string) $r['id'] ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the key form is escaped where it is built. An added integration has the same key area as the others.
+		$out   .= '<div class="insightweb-row__status">' . insightweb_tone_pill( (string) $r['tone'], (string) $r['status'], $icon ) . insightweb_conn_usage_html( $r ) . '</div><div class="insightweb-row__actions">';
 		$b      = $r['button'];
 		$hid    = '<input type="hidden" name="action" value="insightweb_conn"><input type="hidden" name="id" value="' . esc_attr( $r['id'] ) . '">';
 		if ( $b ) {
-			if ( in_array( $b['kind'], array( 'connect', 'disconnect' ), true ) ) {
-				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( (string) $b['label'], 'connect' === $b['kind'] ? 'plug' : 'unplug', array( 'type' => 'submit', 'name' => 'do', 'value' => $b['kind'], 'variant' => 'connect' === $b['kind'] ? 'primary' : '', 'size' => 'sm' ) ) . '</form>';
+			if ( 'connect' === $b['kind'] ) { // Disconnect is in Manage (connected rows only).
+				$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( (string) $b['label'], 'plug', array( 'type' => 'submit', 'name' => 'do', 'value' => $b['kind'], 'variant' => 'primary', 'size' => 'sm' ) ) . '</form>';
 			} elseif ( 'keys' === $b['kind'] ) {
 				$out .= ''; // The key form sits in this row (below); no separate button.
 			} elseif ( ! empty( $b['href'] ) ) {
 				$out .= insightweb_btn( (string) $b['label'], in_array( $b['kind'], array( 'install', 'activate' ), true ) ? 'download' : 'external-link', array( 'href' => $b['href'], 'variant' => 'primary', 'size' => 'sm' ) );
 			}
 		}
+		$act = insightweb_conn_actions( array( 'state' => (string) $r['state'], 'custom' => ! empty( $r['custom'] ), 'key_service' => ! empty( $r['viaKey'] ), 'can_import' => function_exists( 'insightweb_import_url' ) && ( 'ok' !== (string) $r['tone'] || ! empty( $r['custom'] ) ) ) );
 		if ( $r['canCheck'] ) {
-			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( __( 'Check', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
+			$out .= '<form method="post" action="' . esc_url( $url ) . '">' . $nonce . $hid . insightweb_btn( __( 'Test', 'insightweb' ), 'test', array( 'type' => 'submit', 'name' => 'do', 'value' => 'check', 'size' => 'sm' ) ) . '</form>';
 		}
-		if ( function_exists( 'insightweb_icon_retry_button' ) ) {
+		if ( function_exists( 'insightweb_icon_retry_button' ) ) { // only when this row's icon could not be fetched
 			$out .= insightweb_icon_retry_button( (string) $r['id'] );
 		}
-		if ( function_exists( 'insightweb_import_url' ) && ( 'ok' !== (string) $r['tone'] || $r['custom'] ) ) { // Where the connection is not working, or nothing is read from it automatically (custom ones).
-			$out .= insightweb_btn( __( 'Import a file instead', 'insightweb' ), 'upload', array( 'href' => insightweb_import_url( (string) $r['id'] ), 'size' => 'sm' ) );
-		}
-		if ( $r['custom'] ) {
-			$slug = (string) preg_replace( '/^custom-/', '', $r['id'] );
-			$out .= insightweb_ibtn( 'edit', sprintf( /* translators: %s: integration name. */ __( 'Edit %s', 'insightweb' ), $r['label'] ), array( 'href' => insightweb_custom_edit_url( $slug ), 'variant' => 'outline', 'size' => 'sm' ) );
-			// Remove sits at the foot of the card, apart from the other actions.
-		}
+		$out .= insightweb_conn_manage_html( $r, $act, $url, $nonce, $hid );
 		$out .= '</div>';
 		if ( 'ahrefs' === (string) $r['id'] && function_exists( 'insightweb_ahrefs_card_html' ) ) {
 			$out .= insightweb_ahrefs_card_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
@@ -1025,13 +1098,23 @@ function insightweb_conn_html(): string {
 		if ( $r['custom'] && function_exists( 'insightweb_reader_form' ) && ! ( function_exists( 'insightweb_drv_specs' ) && isset( insightweb_drv_specs()[ (string) ( $r['edit']['kind'] ?? '' ) ] ) || 'meta' === (string) ( $r['edit']['kind'] ?? '' ) || 'openai-ads' === (string) ( $r['edit']['kind'] ?? '' ) ) ) { // a kind with a driver reads by itself
 			$out .= insightweb_reader_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 		}
-		if ( $r['custom'] ) {
-			$out .= '<div class="insightweb-row__remove">' . insightweb_custom_remove_form( (string) preg_replace( '/^custom-/', '', (string) $r['id'] ), '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the form is escaped where built.
+		// An added integration's edit form and Remove confirmation open inside its row.
+		if ( ! empty( $r['custom'] ) ) {
+			$slug = (string) preg_replace( '/^custom-/', '', (string) $r['id'] );
+			if ( '' !== $edit_slug && $slug === $edit_slug ) {
+				$out .= insightweb_custom_form_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+				$edit_placed = true;
+			}
+			if ( '' !== $confirm_slug && $slug === $confirm_slug ) {
+				$out .= insightweb_conn_remove_confirm_html( $slug, (string) $r['id'] );
+			}
 		}
 		$out .= '</li>';
 	}
 	$out .= '</ul>';
-	$out .= insightweb_custom_form_html();
+	if ( empty( $edit_placed ) ) { // the Add form, unless an edit has opened in its row
+		$out .= insightweb_custom_form_html();
+	}
 	return $out;
 }
 
@@ -1050,6 +1133,9 @@ add_action(
 		if ( 0 === strpos( $msg, 'error:' ) ) {
 			insightweb_custom_draft_set( wp_unslash( $_POST ), 'edit' === $do ? $slug : '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; each field is cleaned there.
 			$to = add_query_arg( 'iw_draft', '1', $to ); // the form opens again with what was typed (not the key)
+			if ( 'edit' === $do && '' !== $slug ) {
+				$to = add_query_arg( 'iw_edit', $slug, $to ); // the edit form reopens in its row
+			}
 		} elseif ( in_array( $msg, array( 'added', 'saved' ), true ) ) {
 			$row = 'custom-' . ( 'edit' === $do ? $slug : insightweb_custom_slug( (string) ( wp_unslash( $_POST['label'] ?? '' ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- nonce checked above; reduced to a slug.
 			$to  = add_query_arg( 'iw_row', $row, $to ); // that row is marked

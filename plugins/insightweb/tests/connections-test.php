@@ -71,6 +71,7 @@ const INSIGHTWEB_REST = 'insightweb/v1';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/connection-actions.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/bing.php'; // The key test uses its refusal words, as the bootstrap loads it.

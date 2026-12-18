@@ -58,6 +58,7 @@ require_once INSIGHTWEB_DIR . 'admin/sections/settings/keys.php';
 require_once INSIGHTWEB_DIR . 'includes/db/run-log.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php';
+require_once INSIGHTWEB_DIR . 'includes/integrations/connection-actions.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 require_once INSIGHTWEB_DIR . 'includes/functions/rising.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/glimpse.php';

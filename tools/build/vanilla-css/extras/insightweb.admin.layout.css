@@ -13,7 +13,7 @@ body.pw-ui #wpbody-content > .wrap {
 	margin-right: 20px;
 }
 body.pw-ui .insightweb-row {
-	grid-template-columns: 2rem minmax(0, 1fr) max-content max-content;
+	grid-template-columns: 2rem minmax(0, 1fr) minmax(12rem, 15rem) max-content;
 	grid-template-areas: "mark main status actions" "keys keys keys keys";
 	align-items: start;
 }
@@ -25,12 +25,17 @@ body.pw-ui .insightweb-row__desc {
 	-webkit-line-clamp: 2;
 	overflow-wrap: anywhere;
 }
-body.pw-ui .insightweb-row__status { align-self: center; }
+body.pw-ui .insightweb-row__status { align-self: start; display: grid; gap: var(--insightweb-gap-tight); justify-items: start; min-width: 0; }
+body.pw-ui .insightweb-row__status .insightweb-row__usage { width: 100%; min-width: 0; }
+body.pw-ui .insightweb-row__status .insightweb-usage__bar { max-width: none; }
+body.pw-ui .insightweb-row__status .insightweb-usage__checked { overflow-wrap: anywhere; }
 body.pw-ui .insightweb-row__actions {
-	align-self: center;
-	justify-content: flex-start;
+	align-self: start;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--insightweb-gap-tight);
 	min-width: 0;
-	max-width: 28rem;
+	max-width: none;
 }
 body.pw-ui .insightweb-row__actions .insightweb-btn { white-space: nowrap; }
 body.pw-ui .insightweb-row__keys {
@@ -90,7 +95,7 @@ body.pw-ui .insightweb-row__keys .insightweb-actions { display: inline-flex; fle
 		grid-template-columns: 2rem minmax(0, 1fr);
 		grid-template-areas: "mark main" ". status" ". actions" "keys keys";
 	}
-	body.pw-ui .insightweb-row__status { flex-direction: row; align-items: center; flex-wrap: wrap; }
+	body.pw-ui .insightweb-row__status { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; }
 	body.pw-ui .insightweb-row__actions { max-width: none; }
 	body.pw-ui .insightweb-row__keys .insightweb-keyrow { grid-template-columns: minmax(10rem, 1fr) minmax(10rem, 1.2fr) max-content; }
 }
@@ -197,6 +202,18 @@ body.pw-ui .insightweb-row__name { line-height: 1.25; }
 body.pw-ui .insightweb-row__desc { line-height: 1.35; }
 body.pw-ui .insightweb-row__status,
 body.pw-ui .insightweb-row__actions { min-width: 0; }
+/* Full-width row children: the Ahrefs and Semrush cards, the row's edit form and the Remove confirmation. */
+body.pw-ui .insightweb-ahrefs-card,
+body.pw-ui .insightweb-semrush-card,
+body.pw-ui .insightweb-row > .iw-add,
+body.pw-ui .iw-confirm { grid-column: 1 / -1; }
+body.pw-ui .insightweb-row > .iw-add { margin-top: var(--insightweb-gap); }
+body.pw-ui .iw-confirm { display: grid; gap: var(--insightweb-gap-tight); margin-top: var(--insightweb-gap); padding: var(--insightweb-gap); border: var(--insightweb-bw) solid var(--insightweb-error-text); border-radius: var(--insightweb-radius-card); background: var(--insightweb-surface); }
+body.pw-ui .iw-confirm p { margin: 0; font: var(--insightweb-text-meta); color: var(--insightweb-text); }
+body.pw-ui .iw-confirm__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--insightweb-gap-tight); }
+body.pw-ui .iw-confirm__actions form { display: inline-flex; margin: 0; }
+@media (max-width: 600px) { body.pw-ui .insightweb-manage .insightweb-menu { left: auto; right: 0; } }
+body.pw-ui .insightweb-menu__danger .insightweb-menu__item { display: flex; align-items: center; gap: var(--insightweb-gap-icon); color: var(--insightweb-error-text); }
 
 /* InsightWeb component layer: semantic aliases and reusable PHP-rendered primitives. */
 body.pw-ui {

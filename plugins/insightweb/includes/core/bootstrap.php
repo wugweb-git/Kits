@@ -42,6 +42,7 @@ require_once INSIGHTWEB_DIR . 'admin/sections/settings/content-types.php'; // Se
 require_once INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php'; // integrations the owner adds on Settings → Connections (stored, tested, read through a filter)
 require_once INSIGHTWEB_DIR . 'includes/integrations/integration-drivers.php'; // what each kind of added integration provides, and how its rows are written
 require_once INSIGHTWEB_DIR . 'includes/integrations/rest-reader.php'; // reads an added integration through a saved address and field mapping, daily
+require_once INSIGHTWEB_DIR . 'includes/integrations/connection-actions.php'; // which actions a connected row offers, and the usage share (pure)
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php'; // the registry of connected services (filter insightweb_connections) and their on/off flags
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php'; // the registry of scheduled jobs (filter insightweb_jobs) behind Settings → Schedule
 
