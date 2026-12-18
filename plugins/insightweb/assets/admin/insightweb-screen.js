@@ -82,7 +82,11 @@
 			g.addEventListener('pointerenter', function (e) {
 				if (e.pointerType !== 'mouse' || !desktopRow()) { return; }
 				clearTimeout(timer);
-				if (!g.classList.contains('is-open')) { closeGroups(g); setGroup(g, true); g.dataset.hover = '1'; }
+				if (g.classList.contains('is-open')) { return; }
+				// Hover never closes a panel the keyboard or a click opened: it waits while one is open, and gives way only to another hover panel.
+				var held = groups.some(function (o) { return o !== g && o.classList.contains('is-open') && o.dataset.hover !== '1'; });
+				if (held) { return; }
+				closeGroups(g); setGroup(g, true); g.dataset.hover = '1';
 			});
 			g.addEventListener('pointerleave', function (e) {
 				if (e.pointerType !== 'mouse' || g.dataset.hover !== '1') { return; }
