@@ -148,6 +148,12 @@
 	// A decision is set at once. On failure the segments go back and the reason is shown.
 	function decide(form, sub) {
 		var id = field(form, 'rec'), value = sub.value, prev = pressed(form), index = rowIndex(id), title = itemTitle();
+		// Hold needs a reason: with none, focus the reason field and post nothing.
+		if (value === 'hold' && '' === field(form, 'hold_reason').trim()) {
+			var reason = form.querySelector('[name="hold_reason"]');
+			if (reason && reason.focus) { reason.focus(); }
+			return;
+		}
 		var base = {};
 		var entries = new FormData(form).entries(), e = entries.next();
 		while (!e.done) { if (e.value[0] !== 'decision') { base[e.value[0]] = e.value[1]; } e = entries.next(); }

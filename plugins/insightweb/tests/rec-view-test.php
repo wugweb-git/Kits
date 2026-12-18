@@ -520,6 +520,22 @@ rv_chk( false !== strpos( $ft, 'name="do" value="link"' ) && false !== strpos( $
 rv_chk( 1 === substr_count( $ft, 'name="_wpnonce"' ) || substr_count( $ft, 'name="_wpnonce"' ) > 1, 'footer: every form carries the nonce' );
 rv_chk( false !== strpos( $ft, 'aria-pressed="false"' ), 'footer: the segments say which decision is set' );
 
+/* ---------- Review fixes: the default button and the pressed state ---------- */
+foreach ( array( 'none', 'act', 'investigate', 'monitor', 'hold' ) as $dv ) {
+	$item = $iv;
+	$item['decision'] = $dv;
+	$html = insightweb_rec_inspector( $item, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+	$at   = strpos( $html, 'name="do" value="decide"' );
+	$end  = false === $at ? false : strpos( $html, '</form>', $at );
+	$slice = ( false === $at || false === $end ) ? '' : substr( $html, $at, $end - $at );
+	$first = preg_match( '/<button[^>]*name="decision"[^>]*>/', $slice, $m ) ? $m[0] : '';
+	rv_chk( false !== strpos( $first, 'value="' . $dv . '"' ), 'enter: the first submit control in the decide form carries the current decision (' . $dv . ')' );
+}
+$pinned = $iv;
+$pinned['decision'] = 'hold';
+$hold_html = insightweb_rec_inspector( $pinned, array( 'view' => 'open', 'can' => true, 'log' => array(), 'data' => array() ) );
+rv_chk( false !== strpos( $hold_html, 'aria-pressed="true"' ) && false !== strpos( $hold_html, 'data-icon="check"' ), 'pressed: the set decision carries a check icon, not colour alone' );
+
 if ( isset( $GLOBALS['iw_fail'] ) ) {
 	$GLOBALS['iw_fail'] += $rv_fail;
 } else {

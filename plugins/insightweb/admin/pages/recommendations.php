@@ -464,7 +464,9 @@ function insightweb_rec_inspector( array $v, array $ctx ): string {
 			// The four decisions post the same field, decision, with the same handler and nonce as the select they replace.
 			$out .= '<div class="insightweb-rec__seg" role="group" aria-label="' . esc_attr__( 'Your decision', 'insightweb' ) . '">';
 			foreach ( array( 'act', 'investigate', 'monitor', 'hold' ) as $d ) {
-				$out .= '<button type="submit" name="decision" value="' . esc_attr( $d ) . '" aria-pressed="' . ( $v['decision'] === $d ? 'true' : 'false' ) . '" class="insightweb-rec__seg-btn">' . esc_html( insightweb_rec_decision_label( $d ) ) . '</button>';
+				$on   = $v['decision'] === $d;
+				// The pressed decision also carries a check icon, so the state does not rely on colour or weight alone.
+				$out .= '<button type="submit" name="decision" value="' . esc_attr( $d ) . '" aria-pressed="' . ( $on ? 'true' : 'false' ) . '" class="insightweb-rec__seg-btn">' . ( $on ? insightweb_icon( 'check' ) . ' ' : '' ) . esc_html( insightweb_rec_decision_label( $d ) ) . '</button>';
 			}
 			if ( 'none' !== $v['decision'] ) {
 				$out .= '<button type="submit" name="decision" value="none" class="insightweb-rec__seg-btn insightweb-rec__seg-clear">' . esc_html__( 'Clear decision', 'insightweb' ) . '</button>';
