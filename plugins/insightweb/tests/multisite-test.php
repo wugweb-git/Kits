@@ -55,6 +55,7 @@ function wp_cache_flush() { $GLOBALS['log'][] = 'cache flush'; return true; }
 class WpdbStub {
 	public $prefix  = 'wp_';
 	public $options = 'wp_options';
+	public $usermeta = 'wp_usermeta';
 	public function prepare( $q, ...$a ) { return $q; }
 	public function query( $q ) {
 		if ( $GLOBALS['fail_blog'] && $GLOBALS['fail_blog'] === $GLOBALS['blog'] ) {
@@ -164,7 +165,7 @@ if ( '' === $mode ) {
 	$iw = array_values( array_filter( $all, fn( $name ) => 0 === strpos( $name, 'wp_5_insightweb_' ) ) );
 	$t( count( $names ) + 1 === count( $iw ) && 2 + count( $iw ) === count( $all ) && in_array( 'wp_5_insightweb_rec_links', $iw, true ), 'drop: with the data switch on, the site\'s ' . count( $iw ) . ' InsightWeb tables go too (11 plus the visits table), beside its 2 base tables' );
 	$t( ! in_array( 'wp_5_insightweb_keywords', $all, true ) && ! in_array( 'wp_5_insightweb_kw_map', $all, true ), 'drop: the keyword tables, shared with SourceWeb, are never dropped' );
-	$src = (string) file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
+	$src = (string) file_get_contents( dirname( __DIR__ ) . '/includes/core/site-cleanup.php' ); // the clean-up moved here from uninstall.php.
 	$same = true;
 	foreach ( $names as $name ) {
 		$same = $same && false !== strpos( $src, "'" . $name . "'" );

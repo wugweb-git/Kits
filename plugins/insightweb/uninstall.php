@@ -22,6 +22,13 @@
  * Transients (and their timeouts):
  *   every transient named insightweb_… (insightweb_dash, insightweb_redirects, insightweb_rm_scores, per-user import
  *   results, Bing keyword volumes, …)
+ * User settings (WordPress user meta), by key:
+ *   each site's Screen Options and hidden columns, which WordPress stores with the site's table prefix (wp_insightweb_keywords_per_page
+ *   on the first site, wp_3_insightweb_keywords_per_page on site 3); these go with that site's
+ *   data, so a network site with the switch off keeps its users' settings.
+ *   the hidden columns of each list screen, which WordPress core saves unprefixed as managetoplevel_page_insightwebcolumnshidden and manageinsightweb_page_insightwebcolumnshidden (exact keys, never a wildcard)
+ *   (and the dashboard range insightweb_seo_dash_range, one value per user for the whole network). Both are user-wide: they go only
+ *   when every site has the switch on (or for a single site). If any site keeps its data, they stay.
  * Scheduled events (taken off on every uninstall, see above):
  *   insightweb_adsense, insightweb_meta_daily, insightweb_openai_daily, insightweb_pinterest_daily, insightweb_daily, insightweb_rollup, insightweb_daily_telemetry_cron, insightweb_alerts, insightweb_trends, insightweb_ga4, insightweb_psi, insightweb_psi_more, insightweb_clarity, insightweb_clarity_retry,
  *   insightweb_bing, insightweb_bing_kw, insightweb_bing_crawl, insightweb_gsc_types, insightweb_inspect, insightweb_inspect_more, insightweb_crawl, insightweb_path_merge,
@@ -32,11 +39,13 @@
  * (includes/core/uninstall-backup.php): a header line, then every option below with its value as stored, then every row of
  * every table below (transients are caches and are not kept).
  * RankWeb's rankweb_seo_settings is kept whole in the backup. If the backup cannot be written, nothing is deleted.
- * The service keys (option insightweb_keys) are deleted but never written to the backup file: they are secrets, pasted
- * again (or set in wp-config.php) after a reinstall.
+ * The service keys (option insightweb_keys), the Google service account key (insightweb_google_sa) and the Google Alerts feed
+ * addresses (insightweb_alerts_feeds, each with a feed token) are deleted but never written to the backup file: they are secrets,
+ * pasted again (or set in wp-config.php) after a reinstall.
  *
  * On a network, WordPress runs this file once for the whole network. Each site is then cleaned in its own context (its own
  * tables, options, schedules and uploads), and the network's registry cache is deleted once (multisite, A27).
+ * A site deleted from a network later is cleaned by includes/core/multisite.php (wpmu_drop_tables), with the same switch.
  *
  * Never deleted: the keyword tables {prefix}insightweb_keywords and {prefix}insightweb_kw_map (InsightWeb's since 18 Nov 2026 and
  * shared with SourceWeb: they hold the owner's Sourcing, Press and Tracked keywords) and their option insightweb_kw_db,
@@ -49,106 +58,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-/**
- * Removes InsightWeb's data from the current site (on a network, each site is switched to in turn).
- */
-function insightweb_uninstall_site(): void {
-	global $wpdb;
-
-	// Visitor counting (country and shortened IP, off by default since 1.1.4) is personal-data-adjacent, so it goes on every
-	// uninstall, whatever "Delete this plugin's data" says: its table, its country lookup files and their schedule.
-	$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . 'insightweb_visits' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table name.
-	delete_option( 'insightweb_vis_db' );
-	delete_option( 'insightweb_geo_updated' );
-	delete_option( 'insightweb_visitor_tracking' );
-	wp_unschedule_hook( 'insightweb_geo_refresh' );
-	$insightweb_geo_dir = trailingslashit( wp_upload_dir( null, false )['basedir'] ) . 'insightweb-geo/';
-	foreach ( array( 'v4.bin', 'v6.bin', 'v4.bin.new', 'v6.bin.new' ) as $insightweb_geo_file ) {
-		if ( file_exists( $insightweb_geo_dir . $insightweb_geo_file ) ) {
-			wp_delete_file( $insightweb_geo_dir . $insightweb_geo_file );
-		}
-	}
-	if ( is_dir( $insightweb_geo_dir ) ) {
-		@rmdir( $insightweb_geo_dir ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- only when empty.
-	}
-	unset( $insightweb_geo_dir, $insightweb_geo_file );
-
-	// Scheduled events go on every uninstall, whatever "Delete this plugin's data" says: they are not data, and once the code is
-	// gone nothing would run them. wp_unschedule_hook() takes every event of a hook whatever its arguments. This list is the
-	// plugin's own hooks (each constant that is scheduled somewhere under includes/); tests/uninstall-cron-test.php checks it
-	// against the code.
-	$insightweb_hooks = array( 'insightweb_adsense', 'insightweb_meta_daily', 'insightweb_openai_daily', 'insightweb_pinterest_daily', 'insightweb_bing_kw_more', 'insightweb_psi_repair', 'insightweb_fetch_favicons', 'insightweb_fetch_bot_icons', 'insightweb_reader_run', 'insightweb_daily', 'insightweb_rollup', 'insightweb_daily_telemetry_cron', 'insightweb_alerts', 'insightweb_trends', 'insightweb_ga4', 'insightweb_psi', 'insightweb_psi_more', 'insightweb_clarity', 'insightweb_clarity_retry', 'insightweb_bing', 'insightweb_bing_kw', 'insightweb_bing_crawl', 'insightweb_gsc_types', 'insightweb_inspect', 'insightweb_inspect_more', 'insightweb_crawl', 'insightweb_geo_refresh', 'insightweb_rising_spikes', 'insightweb_srv_ai', 'insightweb_srv_speed', 'insightweb_dash_build', 'insightweb_report_cron', 'insightweb_path_merge', 'insightweb_drivers_weekly' );
-	foreach ( $insightweb_hooks as $insightweb_hook ) {
-		wp_unschedule_hook( $insightweb_hook );
-	}
-	unset( $insightweb_hooks, $insightweb_hook );
-
-	// The 404 and search log holds visitor words: it goes on every uninstall, whatever the delete-data switch says.
-	foreach ( array( 'insightweb_404_log', 'insightweb_internal_searches', 'insightweb_404_log_on', 'insightweb_404_last_write' ) as $insightweb_log_opt ) {
-		delete_option( $insightweb_log_opt );
-	}
-	delete_transient( 'insightweb_404_pending' );
-	unset( $insightweb_log_opt );
-
-	if ( ! get_option( 'insightweb_delete_data', 0 ) ) {
-		return; // The default: keep everything else.
-	}
-
-	$insightweb_tables = array_map( fn( $t ) => $wpdb->prefix . 'insightweb_' . $t, array( 'kw_pages', 'obs', 'rising', 'links', 'scores', 'rec_issues', 'rec_attempts', 'rec_observations', 'rec_history', 'rec_links', 'psi_backup' ) );
-
-	// The service keys go out of the database before the backup reads the insightweb_… options, so no key value reaches
-	// the file. They are put back as they were if the backup fails (nothing is deleted then), also when the backup dies
-	// on a fatal error or a time limit (the shutdown function below, cleared once the backup is written). The keys are
-	// kept in this call's own variable and the shutdown function switches back to this site first, so on a network each
-	// site restores its own keys.
-	$insightweb_keep = array();
-	$insightweb_blog = (int) get_current_blog_id();
-	foreach ( array( 'insightweb_keys', 'insightweb_google_sa', 'insightweb_alerts_feeds' ) as $insightweb_secret ) { // the service keys, the Google service account key, and the Google Alerts feed addresses (each carries a feed token)
-		$insightweb_had = get_option( $insightweb_secret, null );
-		if ( null !== $insightweb_had ) {
-			$insightweb_keep[ $insightweb_secret ] = $insightweb_had;
-		}
-		delete_option( $insightweb_secret );
-	}
-	unset( $insightweb_secret, $insightweb_had );
-	register_shutdown_function(
-		function () use ( &$insightweb_keep, $insightweb_blog ) {
-			if ( function_exists( 'is_multisite' ) && is_multisite() && get_current_blog_id() !== $insightweb_blog ) {
-				switch_to_blog( $insightweb_blog );
-			}
-			foreach ( (array) $insightweb_keep as $name => $value ) {
-				if ( false === get_option( $name ) ) {
-					add_option( $name, $value, '', false );
-				}
-			}
-		}
-	);
-	delete_option( 'insightweb_readers' );
-	delete_option( 'insightweb_trends_state' ); // Trends retry state (A11).
-	delete_option( 'insightweb_bing_kw_pass' ); // Bing keyword pass (A18).
-	delete_option( 'insightweb_bing_kw_next' ); // Bing keyword next start (A18).
-
-	require_once __DIR__ . '/includes/core/uninstall-backup.php';
-	if ( ! insightweb_uninstall_backup( 'insightweb', __DIR__ . '/insightweb.php', array( 'rankweb_seo_settings' ), array( 'insightweb_' ), $insightweb_tables ) ) {
-		return; // No backup, no delete (the reason is in the error log); the shutdown function puts the keys back.
-	}
-	$insightweb_keep = array(); // Backup written: the keys stay deleted.
-
-	foreach ( $insightweb_tables as $insightweb_table ) {
-		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $insightweb_table ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.DirectDatabaseQuery.SchemaChange -- fixed table names.
-	}
-
-	// Options and transients by name: insightweb_… are InsightWeb's only.
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- no API deletes options by prefix.
-	$wpdb->query(
-		$wpdb->prepare(
-			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-			$wpdb->esc_like( 'insightweb_' ) . '%',
-			$wpdb->esc_like( '_transient_insightweb_' ) . '%',
-			$wpdb->esc_like( '_transient_timeout_insightweb_' ) . '%'
-		)
-	);
-}
+require_once __DIR__ . '/includes/core/site-cleanup.php'; // insightweb_uninstall_site(), shared with the site-deletion hook.
 
 /**
  * Cleans every site of the network, 100 sites a page, each while it is the current site. WordPress does not run this file
@@ -160,7 +70,16 @@ function insightweb_uninstall_site(): void {
  */
 function insightweb_uninstall_network(): array {
 	$failed = array();
+	$all    = array();
 	$page   = 0;
+	do { // Every site's id first: the decision below needs all of them before any site's options are deleted.
+		$ids = array_map( 'intval', (array) get_sites( array( 'number' => 100, 'offset' => 100 * $page, 'fields' => 'ids', 'orderby' => 'id', 'order' => 'ASC' ) ) );
+		$all = array_merge( $all, $ids );
+		++$page;
+	} while ( count( $ids ) === 100 );
+	// The user-wide dashboard range goes only when every site has the switch on (see includes/core/site-cleanup.php).
+	$user_wide = insightweb_delete_data_everywhere( $all );
+	$page      = 0;
 	do {
 		$ids = array_map( 'intval', (array) get_sites( array( 'number' => 100, 'offset' => 100 * $page, 'fields' => 'ids', 'orderby' => 'id', 'order' => 'ASC' ) ) );
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -170,7 +89,7 @@ function insightweb_uninstall_network(): array {
 			try {
 				switch_to_blog( $insightweb_site );
 				try {
-					insightweb_uninstall_site();
+					insightweb_uninstall_site( null, $user_wide );
 				} finally {
 					restore_current_blog();
 				}
@@ -193,6 +112,6 @@ if ( function_exists( 'is_multisite' ) && is_multisite() ) {
 	// The registry's cache is a network-wide transient (includes/registry-updates.php), so the per-site delete above does not reach it.
 	delete_site_transient( 'insightweb_reg_registry' );
 } else {
-	insightweb_uninstall_site();
+	insightweb_uninstall_site( null, true ); // One site: its switch decides, and the function does nothing when the switch is off.
 	wp_cache_flush(); // The deleted options may still be in the object cache.
 }

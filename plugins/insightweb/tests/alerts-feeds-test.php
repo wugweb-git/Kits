@@ -172,7 +172,8 @@ insightweb_si_alerts_run_unguarded();
 $chk( 20 === count( $GLOBALS['FETCHED'] ), 'ceiling on read: at most 20 feeds are read in a run, even if more are stored by hand' );
 
 // 8. Uninstall deletes the stored list with the other secrets (its addresses carry a feed token).
-$u = (string) file_get_contents( dirname( __DIR__ ) . '/uninstall.php' );
+// The list lives where the uninstall clean-up is written: uninstall.php loads includes/core/site-cleanup.php, which holds it.
+$u = (string) file_get_contents( dirname( __DIR__ ) . '/uninstall.php' ) . (string) file_get_contents( dirname( __DIR__ ) . '/includes/core/site-cleanup.php' );
 $chk( false !== strpos( $u, "'insightweb_alerts_feeds'" ), 'uninstall: the stored feed list is deleted with the other secrets' );
 
 echo $fail ? "$fail failed\n" : "All passed\n";

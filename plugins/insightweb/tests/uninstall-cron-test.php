@@ -82,6 +82,7 @@ function wp_delete_file( $f ) { // phpcs:ignore
 }
 $wpdb         = new class() {
 	public $prefix = 'wp_';
+	public $usermeta = 'wp_usermeta';
 	public function prepare( $q, ...$a ) { // phpcs:ignore
 		return $q;
 	}

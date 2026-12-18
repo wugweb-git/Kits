@@ -30,7 +30,7 @@ $created = isset( $m_schema[1] ) ? array_map( fn( $s ) => trim( $s, " '" ), expl
 $check( count( $created ) >= 10, 'the install\'s table names are read from schema.php (' . count( $created ) . ')' );
 
 // The tables uninstall.php drops when the data is deleted.
-$uninstall = (string) file_get_contents( $root . '/uninstall.php' );
+$uninstall = (string) file_get_contents( $root . '/includes/core/site-cleanup.php' ); // the clean-up moved here from uninstall.php.
 preg_match( "/\\\$insightweb_tables = array_map\( fn\( \\\$t \) => \\\$wpdb->prefix \. 'insightweb_' \. \\\$t, array\( ([^)]*) \) \);/", $uninstall, $m_un );
 $dropped = isset( $m_un[1] ) ? array_map( fn( $s ) => trim( $s, " '" ), explode( ',', $m_un[1] ) ) : array();
 $check( count( $dropped ) >= 10, 'the uninstall drop list is read from uninstall.php (' . count( $dropped ) . ')' );
