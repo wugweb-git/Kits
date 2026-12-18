@@ -27,10 +27,8 @@ $ok   = function ( $cond, $name ) use ( &$fail ) {
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	define( 'WP_UNINSTALL_PLUGIN', 'insightweb/insightweb.php' ); // uninstall.php exits unless WordPress has defined this.
 }
-if ( ! defined( 'INSIGHTWEB_UNINSTALL_NO_RUN' ) ) {
-	define( 'INSIGHTWEB_UNINSTALL_NO_RUN', true ); // The plugin's uninstall.php is loaded here, not run by its own file.
-}
-require_once WP_PLUGIN_DIR . '/insightweb/uninstall.php';
+require_once WP_PLUGIN_DIR . '/insightweb/includes/core/site-cleanup.php';
+require_once WP_PLUGIN_DIR . '/insightweb/includes/core/uninstall-network.php'; // the functions only: this file calls them itself, and uninstall.php is not run here.
 
 $make = function ( string $slug ) {
 	$id = wp_insert_site(

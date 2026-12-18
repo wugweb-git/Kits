@@ -1,6 +1,6 @@
 <?php
 /**
- * Resumable uninstall on a network (uninstall.php, insightweb_uninstall_network()). A pass that runs out of budget stops
+ * Resumable uninstall on a network (includes/core/uninstall-network.php, insightweb_uninstall_network()). A pass that runs out of budget stops
  * between sites, with the progress option saved; the next delete carries on from it; no site is skipped or cleaned twice
  * in a row; a site that fails keeps the plugin; the user-wide decision made at the start holds, and a site that got its
  * data back is cleaned again.
@@ -26,10 +26,10 @@ $check  = function ( bool $ok, string $what ) use ( &$failed ): void {
 
 define( 'ABSPATH', $root . '/' );
 define( 'WP_UNINSTALL_PLUGIN', 'insightweb/insightweb.php' );
-define( 'INSIGHTWEB_UNINSTALL_NO_RUN', true ); // uninstall.php does not run its network pass when it is included; the test calls it.
 
 require __DIR__ . '/uninstall-standins.php';
-require $root . '/uninstall.php';
+require $root . '/includes/core/site-cleanup.php';
+require $root . '/includes/core/uninstall-network.php'; // the network pass and its functions; uninstall.php itself runs them when WordPress deletes the plugin.
 
 // Stand-ins for the WordPress calls the network pass makes (the file's own stand-ins cover the per-site ones).
 class IW_Stop extends RuntimeException {}
@@ -221,6 +221,10 @@ define( 'WP_CLI', true );
 iw_seed( array( 1, 3, 5 ), array( 1 => true, 3 => true, 5 => true ) );
 $msg = iw_pass( array( 'budget' => 0, 'backup' => iw_backup(), 'clock' => 'iw_clock' ) );
 $check( 'done' === $msg && array( 1, 3, 5 ) === $GLOBALS['iw_backed'], 'WP-CLI: a budget of 0 still cleans every site in one delete (' . $msg . ')' );
+
+// The product file has no test-only hook: uninstall.php calls the entry point unconditionally, and holds no no-run constant.
+$uninstall_src = (string) file_get_contents( $root . '/uninstall.php' );
+$check( false === strpos( $uninstall_src, 'NO_RUN' ) && 1 === preg_match( '/^insightweb_uninstall_main\(\);$/m', $uninstall_src ), 'uninstall.php has no test-only hook and calls insightweb_uninstall_main() unconditionally' );
 
 echo $failed ? "$failed failed\n" : "all ok\n";
 exit( $failed ? 1 : 0 );
