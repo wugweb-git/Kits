@@ -198,7 +198,7 @@ function insightweb_si_kr_availability( array $states, array $facts = array() ):
 }
 
 /**
- * The availability map for this run, read from the run log and the source states. Not called yet.
+ * The availability map for this run, read from the run log and the source states (the daily compute reads it once).
  *
  * @return array{gsc: string, live: string, trends: string, volume: bool}
  */
@@ -213,5 +213,10 @@ function insightweb_si_kr_availability_now(): array {
 		$facts['trends_rows'] = insightweb_rec_has_obs( 'trends', 'index' );
 		$facts['volume_rows'] = insightweb_rec_has_obs( 'kp', 'volume' ) || insightweb_rec_has_obs( 'glimpse', 'volume' );
 	}
-	return insightweb_si_kr_availability( $states, $facts );
+	/**
+	 * Filters the run's availability map (which sources worked: gsc, live, trends, volume). For a site's own check and the tests.
+	 *
+	 * @param array $map The map built from the source states and the run facts.
+	 */
+	return (array) apply_filters( 'insightweb_si_kr_availability', insightweb_si_kr_availability( $states, $facts ) );
 }

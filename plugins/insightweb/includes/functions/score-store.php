@@ -60,3 +60,37 @@ function insightweb_si_kr_store_columns( array $model, array $signals, array $ct
 		'kr_at'         => $at,
 	);
 }
+
+/**
+ * One keyword through the model: the G3 input states into the G1 model, and what the score store and its readers need.
+ *
+ * @param array    $in    insightweb_si_kr_signals() inputs, plus optional 'ctx' (insightweb_si_kr_store_columns() context).
+ * @param int|null $floor The floor; null = insightweb_si_score_floor().
+ * @return array{score: int, parts: array{s_demand: int, s_opportunity: int, s_engagement: int, s_momentum: int}, status: string, at_floor: bool, ned: bool, model: array, signals: array, columns: array}
+ *         score is the shown score, or 0 for "not enough data" (the column cannot be NULL; status says which it is).
+ */
+function insightweb_si_kr_compute( array $in, ?int $floor = null ): array {
+	$pos  = isset( $in['pos'] ) && null !== $in['pos'] && (float) $in['pos'] > 0 ? (float) $in['pos'] : null;
+	$sig  = insightweb_si_kr_signals( $in );
+	$mod  = insightweb_si_kr_model( $pos, $sig['signals'], $floor ?? insightweb_si_score_floor() );
+	$ned  = 'scored' !== $mod['status'];
+	$part = function ( string $k ) use ( $sig ): int {
+		$s = $sig['signals'][ $k ] ?? array();
+		return 'scored' === ( $s['state'] ?? '' ) && null !== ( $s['value'] ?? null ) ? (int) $s['value'] : 0;
+	};
+	return array(
+		'score'    => $ned ? 0 : (int) $mod['score'],
+		'parts'    => array(
+			's_demand'      => $part( 'D' ),
+			's_opportunity' => $part( 'O' ),
+			's_engagement'  => $part( 'E' ),
+			's_momentum'    => $part( 'M' ),
+		),
+		'status'   => (string) $mod['status'],
+		'at_floor' => ! $ned && ! empty( $mod['at_floor'] ),
+		'ned'      => $ned,
+		'model'    => $mod,
+		'signals'  => $sig,
+		'columns'  => insightweb_si_kr_store_columns( $mod, $sig, (array) ( $in['ctx'] ?? array() ) ),
+	);
+}

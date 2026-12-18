@@ -388,7 +388,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		if ( 'pos28' === $orderby ) {
 			$by = 'pos28 IS NULL, pos28 ' . $order;
 		} elseif ( 'score' === $orderby ) {
-			$by = 's.score IS NULL, s.score ' . $order; // Unscored keywords last.
+			$by = "s.score IS NULL OR s.kr_status = 'not_enough_data', s.score " . $order; // Unscored keywords and "not enough data" last.
 		} else {
 			$by .= ' ' . $order;
 		}
@@ -398,7 +398,7 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		$agg    = $this->plain_all() ? $this->entity_row() : null; // Counts as the first row of page 1.
 		$shift  = $agg ? 1 : 0;
 		$from   = $store ? '%i k LEFT JOIN %i s ON s.kw_id = k.id' : '%i';
-		$select = $store ? 'k.*, s.score iw_score, s.recommended iw_recommended, s.focus_health iw_focus_health, s.owner_path iw_owner_path, s.owner_type iw_owner_type, s.owner_flag iw_owner_flag' : '*';
+		$select = $store ? 'k.*, s.score iw_score, s.kr_status iw_kr_status, s.recommended iw_recommended, s.focus_health iw_focus_health, s.owner_path iw_owner_path, s.owner_type iw_owner_type, s.owner_flag iw_owner_flag' : '*';
 		$lbl    = $store ? 'k.label' : 'label';
 		$pre    = $store ? array( $t, $sc ) : array( $t );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber,PluginCheck.Security.DirectDB.UnescapedDBParameter -- conditions and order built from fixed parts with placeholders; table names via %i.
@@ -662,6 +662,9 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 	protected function column_score( $item ) {
 		if ( ! empty( $item->aggregate ) || ! isset( $item->iw_score ) || null === $item->iw_score ) {
 			return '–';
+		}
+		if ( 'not_enough_data' === (string) ( $item->iw_kr_status ?? '' ) ) { // No score yet, not a score of 0: not enough data to rank it.
+			return '<span class="insightweb-score insightweb-score--none" title="' . esc_attr__( 'Not enough data to score this keyword yet.', 'insightweb' ) . '">' . esc_html__( 'Not enough data', 'insightweb' ) . '</span>';
 		}
 		$score = max( 0, min( 100, (int) $item->iw_score ) );
 		$floor = insightweb_si_score_floor();

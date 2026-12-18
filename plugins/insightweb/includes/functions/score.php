@@ -106,10 +106,25 @@ function insightweb_si_score_momentum( ?float $growth, ?int $trends ): int {
 /**
  * The keyword score (0–100) and its four parts, from signals already on the record. Suggestions only.
  *
- * @param array{impr?: int, volume?: int, clicks?: int, pos?: float|null, growth?: float|null, trends?: int|null} $s Signals.
- * @return array{score: int, demand: int, opportunity: int, engagement: int, momentum: int}
+ * With a 'kr' key (the Keyword Rank model's inputs, insightweb_si_kr_signals()) the model scores it and the result also has
+ * kr_status ('scored' or 'not_enough_data'; the score is then 0) and at_floor. Without it this is the flat score it always was.
+ *
+ * @param array{impr?: int, volume?: int, clicks?: int, pos?: float|null, growth?: float|null, trends?: int|null, kr?: array} $s Signals.
+ * @return array{score: int, demand: int, opportunity: int, engagement: int, momentum: int, kr_status?: string, at_floor?: bool}
  */
 function insightweb_si_score( array $s ): array {
+	if ( isset( $s['kr'] ) && is_array( $s['kr'] ) ) { // Keyword Rank (G4): the model's inputs were given, so the model scores it.
+		$m = insightweb_si_kr_compute( $s['kr'] );
+		return array(
+			'score'       => $m['score'],
+			'demand'      => $m['parts']['s_demand'],
+			'opportunity' => $m['parts']['s_opportunity'],
+			'engagement'  => $m['parts']['s_engagement'],
+			'momentum'    => $m['parts']['s_momentum'],
+			'kr_status'   => $m['status'],
+			'at_floor'    => $m['at_floor'],
+		);
+	}
 	$demand      = insightweb_si_score_demand( (int) ( $s['impr'] ?? 0 ), (int) ( $s['volume'] ?? 0 ) );
 	$opportunity = insightweb_si_score_opportunity( isset( $s['pos'] ) ? ( null === $s['pos'] ? null : (float) $s['pos'] ) : null );
 	$engagement  = insightweb_si_score_engagement( (int) ( $s['clicks'] ?? 0 ), (int) ( $s['impr'] ?? 0 ) );
@@ -151,7 +166,7 @@ function insightweb_si_score_floor(): int {
  * - sourcing:TYPE — the keyword's topic maps to a sourcing content type (news / library / campaign) in SourceWeb's list.
  * - exclude      — carries the Exclude role, or is off-topic with no demand.
  *
- * @param array{score?: int, pos?: float|null, has_page?: bool, impr?: int, roles?: int, topic?: string, is_minor?: bool} $kw Keyword facts.
+ * @param array{score?: int, at_floor?: bool|null, ned?: bool, pos?: float|null, has_page?: bool, impr?: int, roles?: int, topic?: string, is_minor?: bool} $kw Keyword facts.
  * @param array<string, string>                                                                                           $sourcing_types topic (lower-case) => 'news'|'library'|'campaign', read from SourceWeb (empty when SourceWeb is absent).
  * @return string[] Recommended-use keys, in display order.
  */
@@ -163,6 +178,9 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 	$roles    = (int) ( $kw['roles'] ?? 0 );
 	$exclude  = defined( 'INSIGHTWEB_KW_ROLE_EXCLUDE' ) ? (int) INSIGHTWEB_KW_ROLE_EXCLUDE : 128;
 	$floor    = insightweb_si_score_floor();
+	// The model compares the floor on the unrounded score: when the caller gives at_floor, that decides ("worth acting on").
+	$at_floor = array_key_exists( 'at_floor', $kw ) && null !== $kw['at_floor'] ? (bool) $kw['at_floor'] : $score >= $floor;
+	$ned      = ! empty( $kw['ned'] ); // "Not enough data": no score; a stored 0 is not a real 0 here.
 	$out      = array();
 
 	if ( $roles & $exclude ) {
@@ -173,7 +191,7 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 	if ( $has_page && $winnable ) {
 		$out[] = 'focus-page';
 	}
-	if ( ! $has_page && $score >= $floor && ( null === $pos || $pos > 20 ) ) {
+	if ( ! $has_page && $at_floor && ( null === $pos || $pos > 20 ) ) {
 		$out[] = 'write-page';
 	}
 	if ( $has_page && ( ( null !== $pos && $pos <= 3 ) || ! empty( $kw['is_minor'] ) ) ) {
@@ -185,7 +203,7 @@ function insightweb_si_recommended_use( array $kw, array $sourcing_types = array
 		$out[] = 'sourcing:' . $type;
 	}
 
-	if ( ! $out && $score < $floor && 0 === $impr ) {
+	if ( ! $out && ! $ned && ! $at_floor && 0 === $impr ) {
 		$out[] = 'exclude';
 	}
 	return array_values( array_unique( $out ) );
@@ -215,10 +233,11 @@ function insightweb_si_sourcing_type( string $topic, array $sourcing_types ): st
  * @param int        $score    Keyword score.
  * @param float|null $pos      Position.
  * @param bool       $has_page An owning page.
+ * @param bool|null  $at_floor The model's floor test on the unrounded score; null = compare the score as before.
  * @return bool
  */
-function insightweb_si_is_focus_candidate( int $score, ?float $pos, bool $has_page ): bool {
-	return $has_page && null !== $pos && $pos > 3 && $pos <= 20 && $score >= insightweb_si_score_floor();
+function insightweb_si_is_focus_candidate( int $score, ?float $pos, bool $has_page, ?bool $at_floor = null ): bool {
+	return $has_page && null !== $pos && $pos > 3 && $pos <= 20 && ( null === $at_floor ? $score >= insightweb_si_score_floor() : $at_floor );
 }
 
 /**
@@ -452,13 +471,22 @@ function insightweb_si_sourcing_types(): array {
  * health. Pure — the daily recompute passes the keyword's signals and this returns the columns to store, and the no-WP
  * test checks it. The canonical-owner columns are written by a later pass; they are not computed here.
  *
- * @param array{impr?: int, volume?: int, clicks?: int, pos?: float|null, growth?: float|null, trends?: int|null, has_page?: bool, roles?: int, topic?: string, is_minor?: bool} $kw Keyword signals and facts.
+ * With a 'kr' key (the model's inputs) the model scores it and the kr_* columns are added (insightweb_si_kr_compute()).
+ *
+ * @param array{impr?: int, volume?: int, clicks?: int, pos?: float|null, growth?: float|null, trends?: int|null, has_page?: bool, roles?: int, topic?: string, is_minor?: bool, kr?: array} $kw Keyword signals and facts.
  * @param array<string, string>                                                                                                                                                  $sourcing_types insightweb_si_sourcing_types().
  * @return array{score: int, s_demand: int, s_opportunity: int, s_engagement: int, s_momentum: int, recommended: string, focus_health: string}
  */
 function insightweb_si_score_row( array $kw, array $sourcing_types = array() ): array {
 	$pos      = isset( $kw['pos'] ) && null !== $kw['pos'] ? (float) $kw['pos'] : null;
-	$s        = insightweb_si_score(
+	$kr       = isset( $kw['kr'] ) && is_array( $kw['kr'] ) ? insightweb_si_kr_compute( $kw['kr'] ) : null; // Keyword Rank (G4): the model's inputs were given.
+	$s        = $kr ? array(
+		'score'       => $kr['score'],
+		'demand'      => $kr['parts']['s_demand'],
+		'opportunity' => $kr['parts']['s_opportunity'],
+		'engagement'  => $kr['parts']['s_engagement'],
+		'momentum'    => $kr['parts']['s_momentum'],
+	) : insightweb_si_score(
 		array(
 			'impr'   => (int) ( $kw['impr'] ?? 0 ),
 			'volume' => (int) ( $kw['volume'] ?? 0 ),
@@ -473,6 +501,8 @@ function insightweb_si_score_row( array $kw, array $sourcing_types = array() ): 
 	$rec      = insightweb_si_recommended_use(
 		array(
 			'score'    => $s['score'],
+			'at_floor' => $kr ? $kr['at_floor'] : null,
+			'ned'      => $kr ? $kr['ned'] : false,
 			'pos'      => $pos,
 			'has_page' => $has_page,
 			'impr'     => (int) ( $kw['impr'] ?? 0 ),
@@ -484,16 +514,18 @@ function insightweb_si_score_row( array $kw, array $sourcing_types = array() ): 
 	);
 	$focus    = defined( 'INSIGHTWEB_SI_ROLE_FOCUS' ) ? (int) INSIGHTWEB_SI_ROLE_FOCUS : 2;
 	$in_a     = (bool) ( $roles & $focus );
-	$in_b     = insightweb_si_is_focus_candidate( $s['score'], $pos, $has_page );
-	return array(
+	$in_b     = insightweb_si_is_focus_candidate( $s['score'], $pos, $has_page, $kr ? $kr['at_floor'] : null );
+	$row      = array(
 		'score'         => $s['score'],
 		's_demand'      => $s['demand'],
 		's_opportunity' => $s['opportunity'],
 		's_engagement'  => $s['engagement'],
 		's_momentum'    => $s['momentum'],
 		'recommended'   => implode( ',', $rec ),
-		'focus_health'  => insightweb_si_focus_health( $in_a, $in_b ),
+		// With no score ("not enough data") the focus keyphrase is neither confirmed nor flagged as weak.
+		'focus_health'  => $kr && $kr['ned'] ? '' : insightweb_si_focus_health( $in_a, $in_b ),
 	);
+	return $kr ? $row + $kr['columns'] : $row;
 }
 
 /**
