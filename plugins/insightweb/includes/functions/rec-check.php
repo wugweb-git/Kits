@@ -1,7 +1,7 @@
 <?php
 /**
- * The check after "mark done" (owner-approved, B2; plan iw-research-plan-honest-check.md). Pure functions: no WordPress calls,
- * so the plain tests load this file on its own. The daily job reads the figures (insightweb_rec_check_inputs(), in
+ * The check after "mark done" (owner-approved, B2; plan iw-research-plan-honest-check.md). Pure functions: no WordPress calls
+ * beyond __() for the one sentence a person reads (a test that loads this file on its own defines a stub), so the plain tests load it by itself. The daily job reads the figures (insightweb_rec_check_inputs(), in
  * recommendation-log.php) and calls insightweb_rec_check_eval().
  *
  * Each window summary is array{days: int, impr: int, clicks: int, pos_x_impr: float}: the days of data present, the
@@ -93,7 +93,8 @@ function insightweb_rec_check_eval( string $type, array $target, array $control,
 
 	if ( 'low-ctr' === $type || 'striking' === $type ) {
 		if ( (int) ( $b['days'] ?? 0 ) < $min_days || (int) ( $a['days'] ?? 0 ) < $min_days ) {
-			return $unclear( sprintf( 'Search Console had data on fewer than %d days in one of the windows', $min_days ) );
+			/* translators: %d: the fewest days of Search Console data a period needs. */
+			return $unclear( sprintf( __( 'Search Console had data on fewer than %d days in one of the two periods', 'insightweb' ), $min_days ) );
 		}
 	}
 
