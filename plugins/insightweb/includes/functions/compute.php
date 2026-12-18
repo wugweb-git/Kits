@@ -577,11 +577,15 @@ function insightweb_si_compute(): array {
 	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT kw_id, src, d, value FROM %i WHERE src IN ('kp', 'glimpse') AND metric = 'volume'", $o ) ) as $v ) {
 		$vol_rows[ (int) $v->kw_id ][] = array( 'src' => (string) $v->src, 'd' => (string) $v->d, 'value' => null === $v->value ? null : (float) $v->value );
 	}
+	$vol_excluded = array(); // kw_id => the figures volume.php left out (volume_undated).
 	$vol = array(); // kw_id => the pick (volume_28d, monthly, source, date) of insightweb_si_volume_28d().
 	foreach ( $vol_rows as $kw => $list ) {
-		$pick = insightweb_si_volume_28d( $list );
-		if ( null !== $pick ) {
-			$vol[ $kw ] = $pick;
+		$res = insightweb_si_volume_pick( $list );
+		if ( null !== $res['pick'] ) {
+			$vol[ $kw ] = $res['pick'];
+		}
+		if ( $res['excluded'] ) {
+			$vol_excluded[ $kw ] = $res['excluded']; // undated figures: left out of the score, kept for the audit column
 		}
 	}
 	// The model's run-wide inputs (Keyword Rank): which sources worked this run, and the site's click-rate curve.
@@ -708,7 +712,8 @@ function insightweb_si_compute(): array {
 						'ctx'      => array(
 							'input_from'    => $s28,
 							'input_to'      => $e28,
-							'volume_source' => isset( $vol[ $id ] ) ? $vol[ $id ]['source'] : null,
+							'volume_source'   => isset( $vol[ $id ] ) ? $vol[ $id ]['source'] : null,
+							'volume_excluded' => $vol_excluded[ $id ] ?? array(),
 						),
 					),
 					'has_page' => ! empty( $fits[ $id ] ),

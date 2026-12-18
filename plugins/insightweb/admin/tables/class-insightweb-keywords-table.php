@@ -676,6 +676,9 @@ class InsightWeb_SI_Keywords_Table extends WP_List_Table {
 		);
 		/* translators: 1: score 0-100, 2: what that band means, 3: the score at which a keyword is worth acting on. */
 		$title = sprintf( __( 'Score %1$d of 100: %2$s (worth acting on from %3$d).', 'insightweb' ), $score, $names[ $band ], $floor );
+		if ( '' === (string) ( $item->iw_kr_status ?? '' ) ) { // Not re-scored by the Keyword Rank model yet (the first daily update after the upgrade rewrites them one by one).
+			$title .= ' ' . __( 'Scored by the earlier method; the next daily update re-scores it.', 'insightweb' );
+		}
 		return '<span class="insightweb-score insightweb-score--' . esc_attr( $band ) . '" title="' . esc_attr( $title ) . '">' . insightweb_ring( $score, $title, 'insightweb-ring--' . $band ) . '<strong>' . esc_html( number_format_i18n( $score ) ) . '</strong></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	}
 

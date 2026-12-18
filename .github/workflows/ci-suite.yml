@@ -335,6 +335,7 @@ jobs:
           php plugins/insightweb/tests/kr-input-states-test.php
           php plugins/insightweb/tests/kr-score-store-test.php
           php plugins/insightweb/tests/kr-switch-test.php
+          php plugins/insightweb/tests/kr-exact-test.php
           php plugins/insightweb/tests/keyword-disposition-test.php
           php plugins/insightweb/tests/change-log-test.php
           php plugins/insightweb/tests/pages-join-test.php

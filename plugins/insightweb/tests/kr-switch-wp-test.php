@@ -59,6 +59,7 @@ $file  = __DIR__ . '/fixtures/kr-oracle-hand-cells.json';
 $cells = is_file( $file ) ? ( json_decode( (string) file_get_contents( $file ), true )['cells'] ?? array() ) : array();
 $ok( count( $cells ) >= 50, 'the oracle fixture holds its cells (' . count( $cells ) . ')' );
 $skipped = array();
+$not_seedable = array();
 foreach ( $cells as $c ) {
 	$wipe();
 	$kw   = $c['kw'];
@@ -95,10 +96,14 @@ foreach ( $cells as $c ) {
 	$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE kw_id = %d', $S, $id ), ARRAY_A );
 	$e   = $c['expected'];
 	$bad = array();
-	// The oracle's "position source failed" cells carry a Search Console position. In the real path a Search Console position is not
-	// touched by a failed live check (the owner's ruling, G3), so O is scored there: the one known difference, and nothing else may differ.
+	// The oracle's "position source failed" cells carry a Search Console position (pos28) with the live check failed, live_pos null and
+	// Search Console connected. A keyword's position in the real path is either Search Console's (source: connected) or the live
+	// check's (no Search Console row); no honest seed gives it a Search Console position AND a failed position source. They are
+	// listed as not seedable and are never counted as ok; the input-states test (pos_from 'live') proves the model gives the oracle's
+	// answer when the caller names that source.
 	if ( 'failed' === ( $kw['position_source'] ?? 'ok' ) && null !== $p28 && 'missing' === $e['states']['O'] ) {
-		$ok( $row && 'scored' === $row['kr_state_o'] && 'KR-' . $e['cohort'] === $row['kr_cohort'], 'oracle cell ' . $c['file'] . ' ' . $c['id'] . ': KNOWN difference, a Search Console position is scored although the live check failed' );
+		$not_seedable[] = $c['id'];
+		echo 'NOT SEEDABLE ' . $c['file'] . ' ' . $c['id'] . ': pos28 ' . $p28 . ' from Search Console (connected), live check failed, live_pos null; the stored row would score O from the Search Console position (' . ( $row['kr_state_o'] ?? 'no row' ) . ")\n";
 		continue;
 	}
 	if ( ! $row ) {
@@ -121,7 +126,120 @@ foreach ( $cells as $c ) {
 	abs( (float) $row['kr_coverage'] - round( (float) $e['coverage'], 2 ) ) < 0.011 || $bad[] = 'coverage ' . $row['kr_coverage'] . ' vs ' . $e['coverage'];
 	$ok( ! $bad, 'oracle cell ' . $c['file'] . ' ' . $c['id'] . ( $bad ? ': ' . implode( '; ', $bad ) : '' ) );
 }
+$ok( 5 === count( $not_seedable ), 'oracle cells listed NOT SEEDABLE (not counted as ok): ' . implode( ', ', $not_seedable ) );
 $ok( array() === array_diff( $skipped, array( 'e-na' ) ), 'cells that cannot be seeded through the stored path: ' . ( $skipped ? implode( ', ', $skipped ) : 'none' ) . ' (a position with 0 impressions)' );
+$GLOBALS['kr_t_avail'] = null;
+
+
+// Named tests through the real compute path (review findings 1, 3, 4, 5, 6).
+$put_gsc = fn( int $id, int $impr, int $clicks, ?float $pos ) => insightweb_si_obs_put( $id, '', 'gsc', 'q', 'day', $yd, array( 'clicks' => $clicks, 'impr' => $impr, 'pos' => $pos ) );
+$stored_row = function ( int $id ) use ( $wpdb, $S ) {
+	return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE kw_id = %d', $S, $id ), ARRAY_A );
+};
+$GLOBALS['kr_t_avail'] = array( 'gsc' => 'connected', 'live' => 'ok', 'trends' => 'ok', 'volume' => true );
+set_transient( 'insightweb_si_ctr_curve', array( 6 => 0.05 ), DAY_IN_SECONDS );
+
+// test_finding1_absent_search_console_row_is_missing_not_a_measured_zero: a keyword with no row is Missing, one with a real 0 is Fail.
+$wipe();
+set_transient( 'insightweb_si_ctr_curve', array( 6 => 0.05 ), DAY_IN_SECONDS );
+$id_absent = $put_kw( 'f1 absent row' );
+$id_zero   = $put_kw( 'f1 zero row' );
+$id_vol    = $put_kw( 'f1 absent row with volume' );
+$put_gsc( $id_zero, 0, 0, 6.0 );
+insightweb_si_obs_put( $id_vol, '', 'kp', 'volume', 'month', '2026-02-01', array( 'value' => 280.0 ) );
+insightweb_si_compute();
+$ra = $stored_row( $id_absent );
+$rz = $stored_row( $id_zero );
+$rv = $stored_row( $id_vol );
+$ok( 'missing' === $ra['kr_state_d'], 'finding 1: a keyword with NO Search Console row is Demand Missing, not a measured 0 (d=' . $ra['kr_state_d'] . '); Engagement is ' . $ra['kr_state_e'] . ' (no position puts it in KR-C5, where Engagement has no weight)' );
+$ok( 'scored' === $rz['kr_state_d'] && 0 === (int) $rz['s_demand'] && 'na' === $rz['kr_state_e'], 'finding 1: a keyword with a real row of 0 impressions is Demand scored 0 (Fail) and Engagement Not applicable (d=' . $rz['kr_state_d'] . ', s_demand=' . $rz['s_demand'] . ')' );
+$ok( 'scored' === $rv['kr_state_d'] && (int) $rv['s_demand'] === insightweb_si_kr_demand_sub( 280.0 ), 'finding 1: no Search Console row but a volume: Demand is scored from the volume alone (s_demand=' . $rv['s_demand'] . ')' );
+
+// test_finding3_the_model_gets_volume_28d_not_the_truncated_monthly: a 31-day month and a 30-day month with a fractional 28-day figure.
+$wipe();
+set_transient( 'insightweb_si_ctr_curve', array( 6 => 0.05 ), DAY_IN_SECONDS );
+$id31 = $put_kw( 'f3 january' );
+$id30 = $put_kw( 'f3 november' );
+insightweb_si_obs_put( $id31, '', 'kp', 'volume', 'month', '2026-01-01', array( 'value' => 3100.0 ) ); // 31 days: 2800
+insightweb_si_obs_put( $id30, '', 'kp', 'volume', 'month', '2026-11-01', array( 'value' => 1000.0 ) ); // 30 days: 933.33
+insightweb_si_compute();
+$r31 = $stored_row( $id31 );
+$r30 = $stored_row( $id30 );
+$ok( (int) $r31['s_demand'] === insightweb_si_kr_demand_sub( 2800.0 ) && (int) $r31['s_demand'] !== insightweb_si_kr_demand_sub( 3100.0 ), 'finding 3: January 3100 a month is 2800 per 28 days, scored as 2800 (' . $r31['s_demand'] . '), not as the monthly 3100 (' . insightweb_si_kr_demand_sub( 3100.0 ) . ')' );
+$ok( (int) $r30['s_demand'] === insightweb_si_kr_demand_sub( 1000 * 28 / 30 ) && (int) $r30['s_demand'] !== insightweb_si_kr_demand_sub( 1000.0 ), 'finding 3: November 1000 a month is 933.33 per 28 days, not truncated or taken as monthly (' . $r30['s_demand'] . ' vs ' . insightweb_si_kr_demand_sub( 1000.0 ) . ')' );
+
+// test_finding4_undated_volume_is_excluded_and_leaves_volume_undated
+$wipe();
+$id_u = $put_kw( 'f4 undated only' );
+$id_m = $put_kw( 'f4 undated and dated' );
+insightweb_si_obs_put( $id_u, '', 'kp', 'volume', 'month', '', array( 'value' => 900.0 ) );
+insightweb_si_obs_put( $id_m, '', 'kp', 'volume', 'month', '', array( 'value' => 900.0 ) );
+insightweb_si_obs_put( $id_m, '', 'glimpse', 'volume', 'month', '2026-02-01', array( 'value' => 280.0 ) );
+insightweb_si_compute();
+$ru = $stored_row( $id_u );
+$rm = $stored_row( $id_m );
+$ok( 'missing' === $ru['kr_state_d'] && false !== strpos( (string) $ru['kr_reject'], 'volume28:volume_undated:kp' ), 'finding 4: an undated figure alone is left out (Demand Missing) and kr_reject says ' . var_export( $ru['kr_reject'], true ) );
+$ok( 'scored' === $rm['kr_state_d'] && (int) $rm['s_demand'] === insightweb_si_kr_demand_sub( 280.0 ) && false !== strpos( (string) $rm['kr_reject'], 'volume_undated:kp' ) && 'glimpse' === $rm['kr_volume_src'], 'finding 4: with a dated figure beside it the dated one scores, the undated one is still recorded (' . var_export( $rm['kr_reject'], true ) . ')' );
+
+// test_finding6_negative_impressions_and_volume_are_rejected_not_clamped
+$wipe();
+set_transient( 'insightweb_si_ctr_curve', array( 6 => 0.05 ), DAY_IN_SECONDS );
+$id_ni = $put_kw( 'f6 negative impressions' );
+$id_nv = $put_kw( 'f6 negative volume' );
+$put_gsc( $id_ni, -5, 0, 6.0 );
+insightweb_si_obs_put( $id_nv, '', 'kp', 'volume', 'month', '2026-02-01', array( 'value' => -40.0 ) );
+insightweb_si_compute();
+$rni = $stored_row( $id_ni );
+$rnv = $stored_row( $id_nv );
+$ok( 'missing' === $rni['kr_state_d'] && false !== strpos( (string) $rni['kr_reject'], 'impr28:impr_negative' ), 'finding 6: negative impressions are rejected (Demand Missing, not a measured 0): ' . var_export( $rni['kr_reject'], true ) );
+$ok( 'missing' === $rnv['kr_state_d'] && false !== strpos( (string) $rnv['kr_reject'], 'volume28:volume_negative' ), 'finding 6: negative volume is rejected (Demand Missing, not a measured 0): ' . var_export( $rnv['kr_reject'], true ) );
+
+// test_finding5_no_position_with_a_failed_live_check_is_missing_recorded_in_kr_c5
+$wipe();
+$id_np = $put_kw( 'f5 no position' );
+$GLOBALS['kr_t_avail'] = array( 'gsc' => 'failed', 'live' => 'failed', 'trends' => 'ok', 'volume' => true );
+insightweb_si_compute();
+$rnp = $stored_row( $id_np );
+$ok( 'KR-C5' === $rnp['kr_cohort'] && 'missing' === $rnp['kr_state_o'], 'finding 5: no position, live check failed: recorded in KR-C5 with Opportunity Missing (' . $rnp['kr_cohort'] . ', ' . $rnp['kr_state_o'] . ')' );
+$GLOBALS['kr_t_avail'] = array( 'gsc' => 'failed', 'live' => 'ok', 'trends' => 'ok', 'volume' => true );
+insightweb_si_compute();
+$rnp = $stored_row( $id_np );
+$ok( 'KR-C5' === $rnp['kr_cohort'] && 'na' === $rnp['kr_state_o'], 'finding 5: no position, Search Console failed but the live check worked: Opportunity Not applicable, as the oracle cell gsc-failed-c5-trends says (' . $rnp['kr_state_o'] . ')' );
+$GLOBALS['kr_t_avail'] = null;
+
+// Rising: a growth of 0 or less is stored for the score, and both displays still show the dash.
+$wipe();
+foreach ( array( 'rise zero' => 0.0, 'rise negative' => -0.4, 'rise up' => 2.6 ) as $term => $g ) {
+	insightweb_si_rising_put( $term, 'trends_related', $g, $yd, 'test' );
+}
+$stored_g = array();
+foreach ( (array) $wpdb->get_results( "SELECT term, growth FROM {$R}", ARRAY_A ) as $r ) {
+	$stored_g[ $r['term'] ] = (float) $r['growth'];
+}
+$ok( 0.0 === $stored_g['rise zero'] && -0.4 === $stored_g['rise negative'], 'rising: a growth of 0 and of -0.4 are stored as they are' );
+$GLOBALS['hook_suffix'] = 'toplevel_page_insightweb';
+require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+require_once ABSPATH . 'wp-admin/includes/screen.php';
+require_once ABSPATH . 'wp-admin/includes/template.php';
+if ( ! class_exists( 'WP_List_Table' ) ) {
+	require_once ABSPATH . 'wp-admin/includes/class-wp-list-table.php';
+}
+require_once INSIGHTWEB_DIR . 'admin/tables/class-insightweb-rising-table.php';
+$rt = new InsightWeb_SI_Rising_Table();
+$cg = new ReflectionMethod( $rt, 'column_growth' );
+$ok( '–' === $cg->invoke( $rt, (object) array( 'growth' => '0' ) ) && '–' === $cg->invoke( $rt, (object) array( 'growth' => '-0.4' ) ) && '–' === $cg->invoke( $rt, (object) array( 'growth' => null ) ) && false !== strpos( $cg->invoke( $rt, (object) array( 'growth' => '2.6' ) ), '2.6' ), 'rising table: a growth of 0, -0.4 or none shows the dash; 2.6 shows ×2.6' );
+require_once INSIGHTWEB_DIR . 'admin/sections/overview/rising-week.php';
+ob_start();
+insightweb_section_overview_rising_week();
+$html = ob_get_clean();
+$ok( false !== strpos( $html, 'rise up' ) && false !== strpos( $html, '×2.6' ) && false === strpos( $html, '×0.0' ) && false === strpos( $html, '×-0.4' ), 'overview rising list: shows ×2.6 and no ×0.0 or ×-0.4 (the terms are listed with a dash)' );
+
+// The Keywords table says so for a row the Keyword Rank model has not re-scored yet.
+require_once INSIGHTWEB_DIR . 'admin/tables/class-insightweb-keywords-table.php';
+$kt = new InsightWeb_SI_Keywords_Table();
+$cs = new ReflectionMethod( $kt, 'column_score' );
+$ok( false !== strpos( $cs->invoke( $kt, (object) array( 'id' => 1, 'iw_score' => 60, 'iw_kr_status' => null ) ), 'earlier method' ) && false === strpos( $cs->invoke( $kt, (object) array( 'id' => 1, 'iw_score' => 60, 'iw_kr_status' => 'scored' ) ), 'earlier method' ), 'Keywords table: a score the model has not re-scored yet says so in its title; a re-scored one does not' );
+$wipe();
 $GLOBALS['kr_t_avail'] = null;
 
 // 2. The seed, before and after, every keyword.

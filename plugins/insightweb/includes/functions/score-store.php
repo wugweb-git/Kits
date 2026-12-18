@@ -23,15 +23,20 @@ function insightweb_si_kr_store_keys(): array {
  *
  * @param array $model   insightweb_si_kr_model() result.
  * @param array $signals insightweb_si_kr_signals() result (its "rejected" list gives the reason of a rejected observation).
- * @param array $ctx     Optional: input_from and input_to (Y-m-d, the dates the inputs cover), volume_source (a short name), at (Y-m-d H:i:s; default now).
+ * @param array $ctx     Optional: volume_excluded (insightweb_si_volume_pick()'s excluded figures), input_from and input_to (Y-m-d, the dates the inputs cover), volume_source (a short name), at (Y-m-d H:i:s; default now).
  * @return array<string, mixed> Column => value, every kr_* column, NULL where the fact is not known.
  */
 function insightweb_si_kr_store_columns( array $model, array $signals, array $ctx = array() ): array {
 	$date   = function ( $v ) {
 		return is_string( $v ) && 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $v ) ? $v : null;
 	};
-	$state  = function ( $k ) use ( $model ) {
+	$state  = function ( $k ) use ( $model, $signals ) {
 		$s = $model['states'][ $k ] ?? null;
+		// Opportunity has no weight in KR-C5, so the model calls it Not applicable there; but a position that could not be read (the source failed) is still
+		// recorded as Missing, so the stored state tells the truth about the input (it changes neither the score nor the coverage).
+		if ( 'O' === $k && 'na' === $s && 'missing' === ( $signals['signals'][ $k ]['state'] ?? null ) ) {
+			$s = 'missing';
+		}
 		return in_array( $s, array( 'scored', 'na', 'missing' ), true ) ? (string) $s : null;
 	};
 	$rej    = array();
@@ -39,6 +44,16 @@ function insightweb_si_kr_store_columns( array $model, array $signals, array $ct
 		if ( is_array( $r ) && isset( $r['field'], $r['reason'] ) ) {
 			$rej[] = (string) $r['field'] . ':' . (string) $r['reason'];
 		}
+	}
+	// Volume figures left out for want of a date (F5): one entry for the reason, with the sources it covers.
+	$undated = array();
+	foreach ( (array) ( $ctx['volume_excluded'] ?? array() ) as $x ) {
+		if ( is_array( $x ) && 'volume_undated' === ( $x['reason'] ?? '' ) && is_string( $x['src'] ?? null ) ) {
+			$undated[ $x['src'] ] = $x['src'];
+		}
+	}
+	if ( $undated ) {
+		$rej[] = 'volume28:volume_undated:' . implode( ',', $undated );
 	}
 	$volume = isset( $ctx['volume_source'] ) && is_string( $ctx['volume_source'] ) && '' !== $ctx['volume_source'] ? substr( $ctx['volume_source'], 0, 24 ) : null;
 	$at     = isset( $ctx['at'] ) && is_string( $ctx['at'] ) && '' !== $ctx['at'] ? $ctx['at'] : ( function_exists( 'insightweb_si_now' ) ? insightweb_si_now() : gmdate( 'Y-m-d H:i:s' ) );
