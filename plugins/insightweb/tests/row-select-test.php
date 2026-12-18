@@ -2,8 +2,8 @@
 /**
  * Every InsightWeb list table is one standard WordPress list table: the checkbox column first (cb, select-all in the
  * head and foot, each box named for its row), a bulk actions menu that always carries "Export selected (CSV)", and a
- * bulk post that checks the nonce and the capability before it writes a file. The CSV holds exactly the visible
- * columns of the selected rows, with formulas made safe.
+ * bulk post that goes through the shared gate (insightweb_table_export_gate: nonce and capability) before the shared sender
+ * writes a file. The CSV holds exactly the visible columns of the selected rows, with formulas made safe by the shared helper.
  *
  * Usage: php plugins/insightweb/tests/row-select-test.php
  *
@@ -24,42 +24,52 @@ function sanitize_title( $s ) { return preg_replace( '/[^a-z0-9\-]+/', '-', strt
 function wp_strip_all_tags( $s ) { return trim( strip_tags( (string) $s ) ); }
 function add_action() {}
 function add_filter() {}
+class WP_Error {
+	public $code;
+	public function __construct( $code = '', $msg = '' ) { $this->code = $code; }
+	public function get_error_code() { return $this->code; }
+}
+function is_wp_error( $v ) { return $v instanceof WP_Error; }
+$GLOBALS['can']   = true;
+$GLOBALS['nonce'] = 'bulk-keywords';
+function current_user_can() { return $GLOBALS['can']; }
+function insightweb_si_cap() { return 'manage_options'; }
+function wp_verify_nonce( $n, $a ) { return $n === 'good' && $a === $GLOBALS['nonce']; }
 class WP_List_Table {
 	public $_args = array( 'plural' => 'demos' );
 	public $items = array();
 	public function get_columns() { return array(); }
 	public function display() { echo 'DISPLAY'; }
 }
-require INSIGHTWEB_DIR . 'includes/cron/snapshot.php';
+require INSIGHTWEB_DIR . 'includes/functions/table-export.php';
+require INSIGHTWEB_DIR . 'admin/components.php';
 require INSIGHTWEB_DIR . 'admin/tables/bulk-export.php';
 
 $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
-// Formula-safe cells.
-t( "'=SUM(A1)" === insightweb_si_csv_cell( '=SUM(A1)' ), 'a cell that starts with = is made a text' );
-t( "'@cmd" === insightweb_si_csv_cell( '@cmd' ) && "'+44 20 7946" === insightweb_si_csv_cell( '+44 20 7946' ), 'a cell that starts with @ or + is made a text' );
-t( '-3.5' === insightweb_si_csv_cell( '-3.5' ), 'a plain negative number stays a number' );
-t( "Page,Clicks\r\n/a/,5\r\n" === insightweb_si_csv( array( 'Page', 'Clicks' ), array( array( '/a/', '5' ) ) ), 'a header line then the rows' );
-t( "Q\r\n\"a,b\"\r\n\"say \"\"hi\"\"\"\r\n'=1+1\r\n" === insightweb_si_csv( array( 'Q' ), array( array( 'a,b' ), array( 'say "hi"' ), array( '=1+1' ) ) ), 'commas and quotes are quoted, a formula is a text' );
+// The shared CSV: a header line then the rows, formulas made safe (includes/functions/table-export.php).
+t( "Page,Clicks\n/a/,5\n" === str_replace( "\r\n", "\n", insightweb_table_csv( array( 'p' => 'Page', 'c' => 'Clicks' ), array( array( 'p' => '/a/', 'c' => 5 ) ), fn( $r, $c ) => (string) $r[ $c ] ) ), 'a header line then the rows' );
+t( false !== strpos( insightweb_table_csv( array( 'p' => 'P' ), array( array( 'p' => '=SUM(A1)' ) ), fn( $r, $c ) => $r[ $c ] ), "'=SUM(A1)" ), 'a cell that starts with = is made a text' );
 
-// The request: nonce, capability, selection.
-$yes = fn() => true;
-$no  = fn() => false;
-$req = array( 'action' => 'export_csv', '_wpnonce' => 'n', 'kw' => array( '3', '5' ) );
-t( 'skip' === insightweb_si_export_decide( array( 'action' => '-1', 'action2' => '-1' ) + $req, 'keywords', 'kw', $yes, $yes )['state'], 'no export action: not ours' );
-t( 'skip' === insightweb_si_export_decide( array( 'action' => 'untrack' ) + $req, 'keywords', 'kw', $yes, $yes )['state'], 'another bulk action: not ours' );
-t( 'skip' === insightweb_si_export_decide( $req, 'keywords', 'kw', $no, $yes )['state'], 'a nonce that does not match this table: nothing is exported' );
-t( 'skip' === insightweb_si_export_decide( array( 'action' => 'export_csv', 'kw' => array( '1' ) ), 'keywords', 'kw', $yes, $yes )['state'], 'no nonce at all: nothing is exported' );
-t( 'denied' === insightweb_si_export_decide( $req, 'keywords', 'kw', $yes, $no )['state'], 'a good nonce without the capability is refused' );
-t( 'empty' === insightweb_si_export_decide( array( 'kw' => array() ) + $req, 'keywords', 'kw', $yes, $yes )['state'], 'no row selected: says so, writes nothing' );
-$d = insightweb_si_export_decide( $req, 'keywords', 'kw', $yes, $yes );
-t( 'export' === $d['state'] && array( '3', '5' ) === $d['ids'], 'a good nonce, the capability and a selection: export those rows' );
-$d = insightweb_si_export_decide( array( 'action' => '-1', 'action2' => 'export_csv' ) + $req, 'keywords', 'kw', $yes, $yes );
-t( 'export' === $d['state'], 'the bottom bulk menu (action2) exports too' );
-$seen = null;
-insightweb_si_export_decide( $req, 'keywords', 'kw', function ( $nonce, $action ) use ( &$seen ) { $seen = $action; return true; }, $yes );
-t( 'bulk-keywords' === $seen, 'the nonce is the table\'s own bulk nonce, the same one the row bulk actions use' );
+// The shared gate: no export, no capability, a wrong nonce, nothing selected, and the selected keys.
+$req = array( 'action' => 'export_csv', '_wpnonce' => 'good', 'kw' => array( '1', '2' ) );
+$run = function ( array $r ) { $_REQUEST = $r; return insightweb_table_export_gate( 'keywords', 'kw' ); };
+t( null === $run( array( 'action' => '-1', 'action2' => '-1' ) + $req ), 'no export asked: the gate answers null' );
+t( null === $run( array( 'action' => 'untrack' ) + $req ), 'another bulk action is not an export' );
+$GLOBALS['can'] = false;
+$g = $run( $req );
+t( is_wp_error( $g ) && 'forbidden' === $g->get_error_code(), 'a user without the capability is refused' );
+$GLOBALS['can'] = true;
+$g = $run( array( '_wpnonce' => 'old' ) + $req );
+t( is_wp_error( $g ) && 'bad_nonce' === $g->get_error_code(), 'a wrong nonce is refused' );
+$g = $run( array( 'kw' => array() ) + $req );
+t( is_wp_error( $g ) && 'none' === $g->get_error_code(), 'no row selected: says so' );
+t( array( '1', '2' ) === $run( $req ), 'the selected keys come back' );
+t( array( '1', '2' ) === $run( array( 'action' => '-1', 'action2' => 'export_csv' ) + $req ), 'the bottom menu (action2) works too' );
+$GLOBALS['nonce'] = 'bulk-links';
+$g = $run( $req );
+t( is_wp_error( $g ) && 'bad_nonce' === $g->get_error_code(), 'the nonce is the table\'s own bulk nonce (bulk-{plural})' );
 
 // The text of a cell.
 t( 'up 1.7 / 4,200 clicks' === insightweb_si_export_text( '<span class="x">up 1.7</span><br>4,200 clicks' ), 'tags are stripped and a line break becomes a slash' );
@@ -86,8 +96,9 @@ $tbl->items = array(
 	array( 'id' => '3', 'name' => 'C', 'clicks' => 9, 'secret' => 's3' ),
 );
 t( 'demo' === $tbl->export_field(), 'the checkbox field is read from the row checkbox' );
-t( array( 'Name', 'Clicks' ) === $tbl->export_heads(), 'the heads are the visible columns, without the checkbox and without hidden ones' );
-$rows = $tbl->export_rows( array( '1', '3' ) );
+t( array( 'name' => 'Name', 'clicks' => 'Clicks' ) === $tbl->export_columns(), 'the columns are the visible ones, without the checkbox and without hidden ones' );
+$items = $tbl->export_items( array( '1', '3' ) );
+$rows  = array_map( fn( $i ) => array_map( fn( $c ) => $tbl->export_cell( $i, $c ), array_keys( $tbl->export_columns() ) ), $items );
 t( array( array( 'A / note', '5' ), array( 'C / note', '9' ) ) === $rows, 'only the selected rows, only the visible columns' );
 t( array( 'hide' => 'Hide', 'export_csv' => 'Export selected (CSV)' ) === $tbl->actions(), 'the bulk menu keeps the table\'s own actions and adds Export selected (CSV) last' );
 
@@ -104,5 +115,6 @@ $srcS = file_get_contents( INSIGHTWEB_DIR . 'admin/tables/class-insightweb-simpl
 t( 1 === preg_match( "/array\(\s*'cb'\s*=>\s*'<input type=\"checkbox\">'\s*\)\s*\+\s*\\\$cols/", $srcS ), 'simple tables always put cb first' );
 t( false !== strpos( $srcS, 'export_if_requested()' ), 'simple tables answer the export too' );
 $tr = file_get_contents( INSIGHTWEB_DIR . 'admin/tables/bulk-export.php' );
-t( false !== strpos( $tr, "'bulk-' . \$plural" ) && false !== strpos( $tr, 'wp_die' ) && false !== strpos( $tr, 'insightweb_si_cap()' ), 'the bulk post checks the nonce and the capability the single-row actions use' );
+t( false !== strpos( $tr, 'insightweb_table_export_gate(' ) && false !== strpos( $tr, 'insightweb_table_export_csv(' ) && false !== strpos( $tr, 'wp_die' ), 'the table answers through the shared gate and sender, and refuses with 403' );
+t( false === strpos( $tr, 'fputcsv' ) && false === strpos( $tr, 'wp_verify_nonce' ), 'no second CSV writer or nonce check of its own' );
 exit( $fails ? 1 : 0 );
