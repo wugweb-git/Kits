@@ -3,7 +3,7 @@
  * The rule registry's status flag. A rule is "ready" when its source feed is not wired yet, and "live" when the daily
  * run judges it. The daily run judges a rule from the engine sources it names (insightweb_rec_daily_fresh_map() in
  * includes/functions/recommendation-log.php maps every raw source state to one). So a rule whose every source is in that
- * map is wired and must read "live". Seven rules read "ready" on main although the daily run feeds all ten.
+ * map is wired and must read "live". Seven rules read "ready" on main although the daily run feeds all ten (eleven with the real-conflict rule, B8).
  *
  * The flag is text only: nothing in the plugin reads a rule's status to decide what the rule does.
  *
@@ -40,7 +40,7 @@ foreach ( $blocks as $b ) {
 	preg_match_all( "/'([a-z_]+)'/", $src, $names );
 	$rules[ $b[1] ] = array( 'sources' => $names[1], 'status' => $status );
 }
-$chk( 10 === count( $rules ), 'registry: ten rules are read (' . count( $rules ) . ')' );
+$chk( 11 === count( $rules ), 'registry: eleven rules are read (' . count( $rules ) . ')' );
 
 // The engine sources the daily run feeds: the values of the map in insightweb_rec_daily_fresh_map().
 $mf   = strpos( $log, 'function insightweb_rec_daily_fresh_map(' );
@@ -58,7 +58,7 @@ foreach ( $rules as $id => $r ) {
 	}
 	$chk( ! $wired || 'live' === $r['status'], "status: '$id' is live when the daily run feeds every source it names (is " . $r['status'] . ')' );
 }
-$chk( 10 === $fed_all, 'daily run: all ten rules have every source fed (' . $fed_all . ' of 10)' );
+$chk( 11 === $fed_all, 'daily run: all eleven rules have every source fed (' . $fed_all . ' of 11)' );
 
 echo $fail ? "$fail failed\n" : "All passed\n";
 exit( $fail ? 1 : 0 );
