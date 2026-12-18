@@ -511,6 +511,26 @@ final class RankWeb_Seo_Score {
 	}
 
 	/**
+	 * Images: the share of images that have width and height set and, from the second one on (the first is taken to be
+	 * above the fold), load lazily, times 100. No images: NA. The size budget is not read here.
+	 *
+	 * @param array[] $tags One per image, in order: ['sized' => bool, 'lazy' => bool].
+	 * @return float|string
+	 */
+	public static function images( array $tags ) {
+		if ( ! $tags ) {
+			return self::NA;
+		}
+		$pass = 0;
+		foreach ( array_values( $tags ) as $i => $t ) {
+			if ( ! empty( $t['sized'] ) && ( 0 === $i || ! empty( $t['lazy'] ) ) ) {
+				++$pass;
+			}
+		}
+		return (float) ( $pass / count( $tags ) * 100 );
+	}
+
+	/**
 	 * HTTPS and mobile: both 100, one 50, none 0; a part not read: MISSING.
 	 *
 	 * @param bool|null $https    The page is on https.

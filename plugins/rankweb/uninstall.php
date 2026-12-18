@@ -44,7 +44,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 // Scheduled events go on every uninstall, with the data kept or not: a deleted plugin must leave no event that fires into nothing.
-foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_faq_index_build', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync', 'rankweb_host_check', 'rankweb_indexnow_send' ) as $rankweb_seo_hook ) {
+foreach ( array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_faq_index_build', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync', 'rankweb_host_check', 'rankweb_indexnow_send', 'rankweb_seo_score_viewport_fetch' ) as $rankweb_seo_hook ) {
 	wp_clear_scheduled_hook( $rankweb_seo_hook );
 }
 wp_clear_scheduled_hook( 'rankweb_health_build', array( 'now' ) );

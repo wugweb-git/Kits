@@ -17,13 +17,14 @@ final class RankWeb_Seo_Score_Facts {
 	/**
 	 * @param string $html The page's HTML (the item's content).
 	 * @param string $host The site's own host ('' when unknown: every absolute address is then outside).
-	 * @return array body, headings, images, videos, paragraph_words, has_toc, internal, external.
+	 * @return array body, headings, images, img_tags (sized, lazy per image), videos, paragraph_words, has_toc, internal, external.
 	 */
 	public static function from_html( string $html, string $host = '' ): array {
 		$facts = array(
 			'body'            => '',
 			'headings'        => array(),
 			'images'          => array(),
+			'img_tags'        => array(),
 			'videos'          => 0,
 			'paragraph_words' => array(),
 			'has_toc'         => (bool) preg_match( '/rank-math\/toc-block|wp-block-rank-math-toc-block|table-of-contents|\bid=["\']toc["\']|\bclass=["\'][^"\']*\btoc\b/i', $html ),
@@ -49,7 +50,11 @@ final class RankWeb_Seo_Score_Facts {
 			$facts['headings'][] = trim( (string) preg_replace( '/\s+/u', ' ', (string) $h->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		}
 		foreach ( $xp->query( '//img' ) as $img ) {
-			$facts['images'][] = (string) $img->getAttribute( 'alt' );
+			$facts['images'][]   = (string) $img->getAttribute( 'alt' );
+			$facts['img_tags'][] = array(
+				'sized' => '' !== trim( (string) $img->getAttribute( 'width' ) ) && '' !== trim( (string) $img->getAttribute( 'height' ) ),
+				'lazy'  => 'lazy' === strtolower( trim( (string) $img->getAttribute( 'loading' ) ) ),
+			);
 		}
 		$facts['videos'] = (int) $xp->query( '//video|//iframe[contains(@src,"youtube") or contains(@src,"youtu.be") or contains(@src,"vimeo")]' )->length; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
 		foreach ( $xp->query( '//p' ) as $p ) {

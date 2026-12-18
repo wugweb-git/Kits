@@ -91,6 +91,38 @@ function rankweb_seo_score_site_canonical(): ?string {
 }
 
 /**
+ * Whether the site's pages carry a viewport tag: the home page's head, fetched once a day from this site by a scheduled event
+ * (never inside a save; until it has run, and after a failed fetch, the check is Missing, never a fail). Filter rankweb_seo_score_viewport supplies it instead.
+ */
+function rankweb_seo_score_viewport(): ?bool {
+	$pre = apply_filters( 'rankweb_seo_score_viewport', null );
+	if ( null !== $pre ) {
+		return (bool) $pre;
+	}
+	$kept = get_transient( 'rankweb_seo_score_viewport' );
+	if ( 'yes' === $kept || 'no' === $kept ) {
+		return 'yes' === $kept;
+	}
+	if ( false === $kept && function_exists( 'wp_schedule_single_event' ) && ! wp_next_scheduled( 'rankweb_seo_score_viewport_fetch' ) ) {
+		wp_schedule_single_event( time() + 10, 'rankweb_seo_score_viewport_fetch' ); // never fetched inside a save
+	}
+	return null;
+}
+
+/** Fetch the home page and keep whether it has a viewport tag (a day); a failed fetch is tried again in an hour. */
+function rankweb_seo_score_viewport_fetch(): void {
+	$res  = wp_remote_get( home_url( '/' ), array( 'timeout' => 5, 'redirection' => 3 ) );
+	$code = is_wp_error( $res ) ? 0 : (int) wp_remote_retrieve_response_code( $res );
+	if ( $code < 200 || $code >= 300 ) {
+		set_transient( 'rankweb_seo_score_viewport', 'unknown', HOUR_IN_SECONDS );
+		return;
+	}
+	$head = (string) substr( (string) wp_remote_retrieve_body( $res ), 0, 60000 );
+	set_transient( 'rankweb_seo_score_viewport', preg_match( '/<meta[^>]+name=["\']viewport["\'][^>]*>/i', $head ) ? 'yes' : 'no', DAY_IN_SECONDS );
+}
+add_action( 'rankweb_seo_score_viewport_fetch', 'rankweb_seo_score_viewport_fetch' );
+
+/**
  * What Search Insights (InsightWeb) already stored for an item, read only: Chrome's real-user Core Web Vitals (mobile, 75th
  * percentile, from the weekly PageSpeed run) and Google's index state (URL Inspection). Anything not stored is null, which
  * the score treats as Missing, never a fail. Filter rankweb_seo_score_reads can supply or replace the figures.
@@ -139,6 +171,29 @@ function rankweb_seo_score_reads( int $id ): array {
 }
 
 /**
+ * SEO-C2 sitemap: 100 when the page is in the sitemap, 0 when it is not. Rank Math builds the sitemap when it is active and
+ * RankWeb cannot read its exclusions, so the check is then Missing (never a guess) unless the filter rankweb_seo_score_in_sitemap
+ * says. Without Rank Math: published, public, not noindex and no password.
+ *
+ * @param WP_Post $post    The page.
+ * @param bool    $noindex The page is noindex.
+ * @return float|string
+ */
+function rankweb_seo_score_in_sitemap( WP_Post $post, bool $noindex ) {
+	$said = apply_filters( 'rankweb_seo_score_in_sitemap', null, $post );
+	if ( null !== $said ) {
+		return $said ? 100.0 : 0.0;
+	}
+	if ( 'publish' !== $post->post_status || $noindex || '' !== $post->post_password ) {
+		return 0.0;
+	}
+	if ( defined( 'RANK_MATH_VERSION' ) ) {
+		return RankWeb_Seo_Score::MISSING;
+	}
+	return ( ! function_exists( 'is_post_type_viewable' ) || is_post_type_viewable( $post->post_type ) ) ? 100.0 : 0.0;
+}
+
+/**
  * The inputs for the model, for one post. Anything not read stays Missing.
  *
  * @param WP_Post $post The page.
@@ -152,6 +207,9 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	$desc     = '' !== trim( $desc ) ? $desc : (string) get_post_meta( $id, '_rankweb_description', true );
 	$focus    = trim( explode( ',', (string) get_post_meta( $id, 'rank_math_focus_keyword', true ) )[0] );
 	$content  = strip_shortcodes( (string) $post->post_content );
+	if ( function_exists( 'wp_filter_content_tags' ) ) {
+		$content = wp_filter_content_tags( $content, 'the_content' ); // width, height and loading as WordPress prints them
+	}
 	$facts    = RankWeb_Seo_Score_Facts::from_html( $content, rankweb_seo_score_host() );
 	$rendered = in_array( $post->post_type, rankweb_seo_score_rendered_types(), true );
 	$noindex  = rankweb_is_noindex_item( $id ) || '1' === (string) get_post_meta( $id, '_rankweb_noindex', true );
@@ -194,7 +252,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		)
 	);
 
-	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images and the viewport are not read here: Missing until a source supplies them.
+	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images come from the page's own images and the viewport from the home page's head.
 	$schema_type = (string) get_post_meta( $id, '_rankweb_schema_type', true );
 	$known       = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
 	$https       = 'https' === (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
@@ -203,10 +261,10 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		'cwv'             => RankWeb_Seo_Score::cwv( null === $reads['lcp_ms'] ? null : $reads['lcp_ms'] / 1000, $reads['inp_ms'], $reads['cls'] ),
 		'indexed'         => null === $reads['indexed'] ? RankWeb_Seo_Score::MISSING : ( $reads['indexed'] ? 100.0 : 0.0 ),
 		'canonical'       => RankWeb_Seo_Score::canonical( rankweb_seo_score_site_canonical() ),
-		'sitemap'         => ( 'publish' === $post->post_status && ! $noindex && '' === $post->post_password ) ? 100.0 : 0.0,
+		'sitemap'         => rankweb_seo_score_in_sitemap( $post, $noindex ),
 		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, in_array( $schema_type, $known, true ) ),
-		'images'          => RankWeb_Seo_Score::MISSING,
-		'https_mobile'    => RankWeb_Seo_Score::https_mobile( $https, null ),
+		'images'          => RankWeb_Seo_Score::images( $facts['img_tags'] ),
+		'https_mobile'    => RankWeb_Seo_Score::https_mobile( $https, rankweb_seo_score_viewport() ),
 	);
 
 	// SEO-C4: the link audit and the anchor mix.
@@ -250,11 +308,27 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 	);
 	$checks = (array) apply_filters( 'rankweb_seo_score_checks', $checks, $post, $facts );
 
-	// Gates: noindex, robots.txt, HTTP status. A published page without a password answers 200 unless a source says otherwise.
+	// Gates: noindex, robots.txt, HTTP status. A published page without a password answers 200 unless a redirect says otherwise:
+	// the item's own redirect address (301), or a rule of RankWeb's own redirect list (301/302/307/308, or 410 when it says gone).
+	// With Rank Math's redirections in use RankWeb cannot read its rules: the filter rankweb_seo_score_status supplies the status then.
 	$status = 'publish' === $post->post_status && '' === $post->post_password ? 200 : null;
-	$status = apply_filters( 'rankweb_seo_score_status', $status, $post );
-	$status = null === $status ? null : (int) $status;
-	$path           = (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_PATH );
+	$path   = (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_PATH );
+	$query  = (string) wp_parse_url( (string) get_permalink( $id ), PHP_URL_QUERY );
+	if ( 200 === $status ) {
+		$to = class_exists( 'RankWeb_Post_Overrides' ) ? RankWeb_Post_Overrides::redirect_to( (string) get_post_meta( $id, RankWeb_Post_Overrides::KEYS['redirect'], true ), (string) get_permalink( $id ) ) : '';
+		if ( '' !== $to ) {
+			$status = 301;
+		} elseif ( function_exists( 'rankweb_redirect_resolve_uri' ) && function_exists( 'rankweb_redirect_store' ) && 'native' === rankweb_redirect_store() ) {
+			$hit = rankweb_redirect_resolve_uri( $path . ( '' !== $query ? '?' . $query : '' ) );
+			if ( 'redirect' === ( $hit['result'] ?? '' ) ) {
+				$status = (int) $hit['code'];
+			} elseif ( 'gone' === ( $hit['result'] ?? '' ) ) {
+				$status = 410;
+			}
+		}
+	}
+	$status         = apply_filters( 'rankweb_seo_score_status', $status, $post );
+	$status         = null === $status ? null : (int) $status;
 	$robots_blocked = ! RankWeb_Site_Checks::robots_allows( rankweb_seo_score_robots_txt(), 'Googlebot', '' === $path ? '/' : $path )['allowed'];
 
 	return array(
@@ -318,7 +392,7 @@ function rankweb_seo_score_store( int $post_id ): ?array {
 	if ( null === $res ) {
 		return null;
 	}
-	update_post_meta( $post_id, RANKWEB_SEO_SCORE_META, wp_json_encode( $res ) );
+	update_post_meta( $post_id, RANKWEB_SEO_SCORE_META, wp_slash( wp_json_encode( $res ) ) ); // update_post_meta strips backslashes
 	if ( null !== $res['score'] ) {
 		update_post_meta( $post_id, '_rankweb_score', (int) $res['score'] );
 	} else {
@@ -327,9 +401,12 @@ function rankweb_seo_score_store( int $post_id ): ?array {
 	return $res;
 }
 
-/** Score a post when it is saved (published or updated), for the types the sidebar covers. */
+/**
+ * Score a post once it is saved, for the types the sidebar covers. wp_after_insert_post runs after RankWeb fills blank SEO
+ * titles and descriptions (priority 99) and, for the block editor, after the REST request has saved the meta.
+ */
 add_action(
-	'save_post',
+	'wp_after_insert_post',
 	function ( $post_id, $post ) {
 		if ( wp_is_post_revision( $post_id ) || wp_is_post_autosave( $post_id ) || ! $post instanceof WP_Post ) {
 			return;
@@ -339,11 +416,11 @@ add_action(
 		}
 		rankweb_seo_score_store( (int) $post_id );
 	},
-	30,
+	100,
 	2
 );
 
-/** GET rankweb/v1/seo-score/<id>: the score now (fresh=1, the default) or as stored. */
+/** GET rankweb/v1/seo-score/<id>: the score worked out now (fresh=1, the default; nothing is written) or as stored on the last save. */
 add_action(
 	'rest_api_init',
 	function () {
@@ -367,7 +444,7 @@ add_action(
 					if ( ! $req['fresh'] ) {
 						$res = json_decode( (string) get_post_meta( $id, RANKWEB_SEO_SCORE_META, true ), true );
 					}
-					$res = is_array( $res ) ? $res : rankweb_seo_score_store( $id );
+					$res = is_array( $res ) ? $res : rankweb_seo_score_compute( $id );
 					if ( null === $res ) {
 						return new WP_Error( 'rankweb_no_post', __( 'No such item.', 'rankweb' ), array( 'status' => 404 ) );
 					}
