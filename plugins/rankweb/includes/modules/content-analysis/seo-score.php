@@ -323,7 +323,7 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 			if ( 'redirect' === ( $hit['result'] ?? '' ) ) {
 				$status = (int) $hit['code'];
 			} elseif ( 'gone' === ( $hit['result'] ?? '' ) ) {
-				$status = 410;
+				$status = in_array( (int) ( $hit['code'] ?? 410 ), array( 410, 451 ), true ) ? (int) $hit['code'] : 410; // 451 (legal reasons) stays 451: an error, not "removed"
 			}
 		}
 	}
