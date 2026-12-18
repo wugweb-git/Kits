@@ -454,6 +454,23 @@ SourceWeb is not active on either site, so the Fetched and Published columns of 
 
 Not checked: the admin screens in a browser on either site, including the new sub-tab and a real CSV download.
 
+### 19 Dec 2026: InsightWeb from main `6607e333` on test.wugweb.com and wugweb.com, over SSH, with the schema 9 to 10 step
+
+At the owner's word ("ok", to "Copy the current main to test.wugweb.com and wugweb.com over SSH now, including the schema 9 to 10 step?"). One build for both: 231 files, sha256 `1cbc133c471b`, `php -l` failures 0, version 1.7.0. It adds, over `b21e5924`: the Amplitude tag from the plugin (pull request 95), missing values as words (97), priority and position tags and two copy fixes (98), Keyword Rank G7 to G10 (91), the notice close button (90), the inspector heading's focus ring (94), and uninstall by exact key (92). staging.animalwrites.in was not named and was not copied; it stays on main `048570c3`.
+
+Schema step: `insightweb_db` 9 to 10 on both sites, on the first request after the copy. Three nullable columns were added to `insightweb_scores` (`kr_prev_cohort varchar(8)`, `kr_prev_pos decimal(5,1)`, `kr_prev_at datetime`); the table went from 26 to 29 columns, no row was backfilled (0 rows hold a value), and the row counts did not change. The Recommendations rule set is 4.
+
+Backups taken first on each site, as their own step, and read before either copy, under `~/aw-backups` on the server: `test.wugweb.com-insightweb-20261219-pre-6607e333` (plugin folder 228 files; 14 tables, 654,926 bytes; options file) and `wugweb.com-insightweb-20261219-pre-6607e333` (228 files; 14 tables, 706,395 bytes; options file). Both dumps: gzip verified, end with "Dump completed", no error lines, and hold the scores table as it was before the step.
+
+| Site | Copy | Checks |
+| --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `b21e5924`) to 1.7.0 (main `6607e333`), active, 231 files; copy exit 0, checksum comparison 0 differences | `insightweb_db` 10, keyword schema 4; 14 tables; keywords 835 and score rows 835, as before; 22 cron events; home 200, login 200; no `debug.log`; no `error_log` line after the copy |
+| wugweb.com | 1.7.0 (main `b21e5924`) to 1.7.0 (main `6607e333`), active, 231 files; copy exit 0, checksum comparison 0 differences | `insightweb_db` 10, keyword schema 4; 14 tables; keywords 876 and score rows 876, as before; 22 cron events; home 200, login 200; no `debug.log`; no `error_log` line after the copy |
+
+Amplitude, as found (read-only; the theme was not touched in this copy): both sites run the theme at 0.9.274, whose `functions.php` (modified 18 Dec, 10:20 UTC) no longer loads `inc/amplitude.php`, and neither home page carries an Amplitude tag. InsightWeb's tag is installed but prints nothing until a key is saved in Settings → Connections; no key is saved on either site. The file `inc/amplitude.php` is still in the theme folder on both sites, not loaded.
+
+Not checked: the admin screens in a browser on either site; a real Amplitude event.
+
 ### 18 Dec 2026: InsightWeb from main `b21e5924` on test.wugweb.com and wugweb.com, over SSH
 
 At the owner's word ("ssh and update pluygin in test/proid"). One build for both: 228 files, sha256 `4995aad9c209`, `php -l` failures 0, version 1.7.0. It adds, over `c7348fd3`: the Recommendations list and inspector redesign (pull request 83), one sub-tab component with the shared confirm dialog and switch (87), table widths at 1280 (86), the accessible name on the AI search table (85), and Search Console query-page rows keeping a `?p=N` address (88). No schema step: `insightweb_db` stays 9. Amplitude is not in this build, and the theme was not touched. staging.animalwrites.in was not named and was not copied; it stays on main `048570c3`.
