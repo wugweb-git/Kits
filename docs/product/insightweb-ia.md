@@ -8,7 +8,7 @@ Screen: one admin page, `?page=insightweb`, with one in-page navigation bar (the
 
 The bar is one row under the WordPress admin bar: the wordmark (to Overview), then each tab with its icon and label. The open tab is marked `aria-current="page"`.
 
-- With the WordPress menu open, the bar fits on one row from 1377 px wide; with the menu folded, from 1253 px. Below those widths (1376 px and 1252 px) the bar shows the wordmark and a Menu button, and the tabs open under the bar, with the groups as an accordion.
+- With the WordPress menu open, the bar fits on one row with its icons from 1377 px wide; with the menu folded, from 1253 px. From 1215 px (open) or 1091 px (folded) it stays a row without the icons before the top-level labels (a compact row); nothing else is hidden. Below that (1214 px and 1090 px) the bar shows the wordmark and a Menu button, and the tabs open under the bar, with the groups as an accordion.
 - With scripts off the eleven items stay on the bar and wrap onto rows inside it. Everything stays reachable.
 
 ### The drop-down bar
@@ -18,7 +18,7 @@ The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c7
 - The bar shows eleven items: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections), Skills, and More from Kits. Two of them are groups: Site Health and Settings. Until 18 Dec 2026 Keywords, Rising and Pages sat under a Search drop-down. The owner's words that day: "rename rising to Trending / Trending will come on top nav bar / pages will also come on top nav bar / keywords will lso come on top nav bar / Serch wil disappear". So the Search group is gone, the three are top-level items where it was, and Rising is called Trending wherever a person reads it. Its tab key and address are unchanged (`?tab=rising`), as are its table, options and functions.
 - Skills starts a separate group at the right of the row. More from Kits is a lighter promotional item.
 - Each group is a button that opens its children in a panel. A group is also a link to its first child, so a click without script still lands somewhere. A click opens and closes a group; a mouse hover opens it on the desktop row, and hover never closes a panel the keyboard or a click opened.
-- The row fits from 1377 px (WordPress menu open) and from 1253 px (folded); it needs 1216 px, measured with the drop-downs closed. At 1376 px and below (menu open) and 1252 px and below (folded), the groups become an accordion inside the Menu button.
+- The full row fits from 1377 px (WordPress menu open) and from 1253 px (folded); it needs 1216 px, measured with the drop-downs closed. The compact row (the nine icons before the labels off) needs 1054 px and fits from 1215 px and 1091 px, so 1366 and 1280 px laptops keep a row. At 1214 px and below (menu open) and 1090 px and below (folded), the groups become an accordion inside the Menu button.
 - With scripts off, the eleven items stay on the bar. A group's children show in a panel under the group while it has focus or the pointer is over it. Below 600 px that panel spans the bar, and the bar sticks to the top of the screen on phones (600 px and below).
 
 ## Tabs
