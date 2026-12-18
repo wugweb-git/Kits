@@ -171,6 +171,26 @@ re_chk( null !== $gn && 'investigate' === $gn['place'] && null === $gn['impact']
 $g_off = insightweb_rec_build( array(), array(), array( 'sources' => array( 'volume' => 'switched_off' ), 'gaps' => array( array( 'target' => 'off term', 'impr' => 300, 'volume28' => 900, 'pos' => null, 'has_page' => false ) ) ) );
 re_chk( array() === re_of( $g_off, 'gap' ), 'volume switched off: the gap rule does not run at all' );
 
+// Bug 24: a gap row whose volume came from Glimpse or Keyword Planner says so in its evidence, and Bing's state does not blank it.
+$vs = array( 'target' => 'monthly term', 'impr' => 300, 'volume_28d' => 2800.0, 'volume_source' => 'glimpse', 'position' => null, 'has_page' => false );
+$g_gl = insightweb_rec_build( array(), array(), array( 'term_curve' => array( 5 => 0.06 ), 'gaps' => array( $vs ) ) );
+$gg   = $g_gl[ re_at( $g_gl, 'gap', 'monthly term' ) ] ?? null;
+re_chk( null !== $gg && 'ranked' === $gg['place'] && abs( $gg['impact'] - 168.0 ) < 0.01, 'bug 24: a Glimpse volume ranks the gap: 2,800 x 0.06 = 168' );
+re_chk( null !== $gg && false !== strpos( $gg['facts'], 'Volume source: Glimpse' ), 'bug 24: the evidence names Glimpse' );
+$g_kp = insightweb_rec_build( array(), array(), array( 'gaps' => array( array( 'volume_source' => 'kp', 'target' => 'kp term' ) + $vs ) ) );
+$gk   = $g_kp[ re_at( $g_kp, 'gap', 'kp term' ) ] ?? null;
+re_chk( null !== $gk && false !== strpos( $gk['facts'], 'Volume source: Keyword Planner' ), 'bug 24: the evidence names Keyword Planner' );
+$g_nb = insightweb_rec_build( array(), array(), array( 'sources' => array( 'volume' => 'not_connected' ), 'gaps' => array( $vs ) ) );
+$gb   = $g_nb[ re_at( $g_nb, 'gap', 'monthly term' ) ] ?? null;
+re_chk( null !== $gb && 'ranked' === $gb['place'] && null !== $gb['impact'] && ! in_array( 'volume', $gb['na'], true ), 'bug 24: Bing not connected does not blank a Glimpse or Keyword Planner volume' );
+$g_nb2 = insightweb_rec_build( array(), array(), array( 'sources' => array( 'volume' => 'not_connected' ), 'gaps' => array( array( 'target' => 'bing term', 'impr' => 300, 'volume_28d' => 900, 'position' => null, 'has_page' => false ) ) ) );
+$gb2   = $g_nb2[ re_at( $g_nb2, 'gap', 'bing term' ) ] ?? null;
+re_chk( null !== $gb2 && 'investigate' === $gb2['place'] && in_array( 'volume', $gb2['na'], true ), 'bug 24: a Bing volume with Bing not connected is still NA, as before' );
+// Byte-identical for Bing-only rows: the facts line and the whole item carry no source text.
+$plain = insightweb_rec_build( array(), array(), array( 'term_curve' => array( 5 => 0.06 ), 'gaps' => array( array( 'target' => 'bing only', 'impr' => 300, 'volume_28d' => 400.0, 'position' => 12.0, 'has_page' => false ) ) ) );
+$pi    = $plain[ re_at( $plain, 'gap', 'bing only' ) ] ?? null;
+re_chk( null !== $pi && 'Search term: "bing only". Search volume over 28 days: 400. Impressions: 300. Average position: 12.0. No page of this site in the top 20.' === $pi['facts'], 'bug 24: a Bing-only gap keeps its facts text exactly' );
+
 $kw_s   = array( array( 'label' => 'term twelve', 'impr' => 2000, 'clicks' => 10, 'pos' => 12.0 ) );
 $a_ok   = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'sources' => array( 'pagespeed' => 'ok' ) ) );
 $a_fail = insightweb_rec_build( $kw_s, array(), array( 'term_curve' => array( 5 => 0.06 ), 'sources' => array( 'pagespeed' => 'failed' ) ) );

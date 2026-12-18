@@ -83,6 +83,28 @@ rsrc_check( null === $g[5]['volume_28d'], 'gaps: a week older than 35 days is no
 rsrc_check( '' === $g[3]['action'] && 'news-explainer' === $g[1]['action'], 'gaps: action copied from the gap record' );
 rsrc_check( ! array_key_exists( 'trends', $g[0] ), 'gaps: no Trends index field is ever shaped' );
 
+// Bug 24: Glimpse and Keyword Planner monthly volumes already stored are read too. Order: the latest month of Glimpse or
+// Keyword Planner (a tie goes to Glimpse), then Bing's week. A month figure counts for 92 days; ÷ 30 × 28.
+rsrc_check( $g === insightweb_rec_shape_gaps( $gaps, $vol, $today, array() ), 'bug 24: with no monthly figures the shaped rows are identical to before (Bing only)' );
+$mon = array(
+	1 => array( array( 'glimpse', '2026-11-01', 3000.0 ), array( 'kp', '2026-10-01', 900.0 ) ),  // Glimpse, the latest month: 3000 ÷ 30 × 28 = 2,800
+	2 => array( array( 'kp', '2026-11-01', 600.0 ) ),                                              // only Keyword Planner: 560; Bing (280) is passed over
+	3 => array( array( 'kp', '2026-11-01', 0.0 ) ),                                                // a measured zero is 0, not null
+	4 => array( array( 'kp', '2026-11-01', 450.0 ), array( 'glimpse', '2026-11-01', 300.0 ) ),     // same month: Glimpse wins → 280
+	5 => array( array( 'kp', '2026-08-01', 900.0 ) ),                                              // older than 92 days: no volume now
+	6 => array( array( 'kp', '2026-09-01', 300.0 ), array( 'glimpse', '2026-10-01', 150.0 ) ),     // the later month wins, Glimpse here: 140
+);
+$gm = insightweb_rec_shape_gaps( $gaps, $vol, $today, $mon );
+rsrc_check( 2800.0 === $gm[0]['volume_28d'] && 'glimpse' === $gm[0]['volume_source'], 'bug 24: Glimpse month 3,000 → 2,800 and the source is named glimpse (over Bing 280 a week)' );
+rsrc_check( 560.0 === $gm[1]['volume_28d'] && 'kp' === $gm[1]['volume_source'], 'bug 24: Keyword Planner 600 → 560, source kp, ahead of the Bing week' );
+rsrc_check( 0.0 === $gm[2]['volume_28d'] && 'kp' === $gm[2]['volume_source'], 'bug 24: a measured zero month is 0' );
+rsrc_check( 280.0 === $gm[3]['volume_28d'] && 'glimpse' === $gm[3]['volume_source'], 'bug 24: the same month in both: Glimpse wins' );
+rsrc_check( null === $gm[4]['volume_28d'] && ! array_key_exists( 'volume_source', $gm[4] ), 'bug 24: an old month figure is no volume, and no Bing row is the old answer: null' );
+rsrc_check( 140.0 === $gm[5]['volume_28d'] && 'glimpse' === $gm[5]['volume_source'], 'bug 24: the later month wins whichever source it is' );
+rsrc_check( ! array_key_exists( 'volume_source', $g[0] ) && ! array_key_exists( 'volume_source', $g[1] ), 'bug 24: a Bing-only row carries no new key' );
+$bing_only = insightweb_rec_shape_gaps( $gaps, $vol, $today, array( 9 => array( array( 'kp', '2026-11-01', 1.0 ) ) ) );
+rsrc_check( $bing_only === $g, 'bug 24: monthly figures for another keyword change nothing' );
+
 /* ---------- 4. Not indexed ---------- */
 $ni = insightweb_rec_shape_not_indexed(
 	array(

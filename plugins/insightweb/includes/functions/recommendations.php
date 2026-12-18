@@ -62,7 +62,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/rec-sources.php'; // insightweb_rec_path() and insightweb_rec_keep_query(), used by the path key below.
 
 /** The rule set version: one number for the whole rule set, raised when any rule, threshold, formula, weight or input changes. */
-const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
+const INSIGHTWEB_REC_RULE_SET_VERSION = 2; // 2: a content gap takes its volume from Glimpse or Keyword Planner when stored, else Bing (bug 24); conflicting signals list under Investigate (bug 22); only confirmed duplicates are fix first (bug 23); intended no-index pages are not counted as unknown (bug 12, wired on its own branch).
 
 /** Source states that stop a rule from running at all. */
 const INSIGHTWEB_REC_OFF_STATES = array( 'not_installed', 'switched_off' );
@@ -462,15 +462,23 @@ function insightweb_rec_dup_check( array $variants ): string {
 }
 
 /** A keyword item that has no page in the top 20: the gap record, with its impact from volume x the usual rate at position 5. */
-function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float $pos, array $usual, bool $volume_na, array $sources ): array {
+function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float $pos, array $usual, bool $volume_na, array $sources, string $volume_source = 'bing' ): array {
 	$na = array();
+	// Bing's state says nothing about a Glimpse or Keyword Planner figure already stored (bug 24).
+	if ( $volume_na && 'bing' !== $volume_source && null !== $volume ) {
+		$volume_na = false;
+	}
 	if ( $volume_na ) {
 		$na[]   = 'volume';
 		$volume = null;
 	} elseif ( null === $volume ) {
 		$na[] = 'volume28';
 	}
-	$impact = null === $volume ? null : (float) $volume * $usual['rate'];
+	$impact       = null === $volume ? null : (float) $volume * $usual['rate'];
+	$source_names = array(
+		'glimpse' => 'Glimpse',
+		'kp'      => 'Keyword Planner',
+	);
 	return insightweb_rec_item(
 		array(
 			'id'          => insightweb_rec_id( 'gap', $target ),
@@ -485,11 +493,12 @@ function insightweb_rec_gap( string $target, ?int $impr, ?float $volume, ?float 
 				/* translators: %s: monthly-style search volume over 28 days. */
 				: sprintf( __( 'It is searched about %s times in 28 days, and no page of this site ranks in the top 20. A new page, or a section on a close page, is the usual next step.', 'insightweb' ), number_format_i18n( $volume ) ),
 			'facts'       => sprintf(
-				'Search term: "%s". Search volume over 28 days: %s. Impressions: %s. Average position: %s. No page of this site in the top 20.',
+				'Search term: "%s". Search volume over 28 days: %s. Impressions: %s. Average position: %s. No page of this site in the top 20.%s',
 				$target,
 				null === $volume ? 'not known' : (string) $volume,
 				null === $impr ? 'not known' : (string) $impr,
-				null === $pos ? 'not known' : number_format( $pos, 1, '.', '' )
+				null === $pos ? 'not known' : number_format( $pos, 1, '.', '' ),
+				null !== $volume && isset( $source_names[ $volume_source ] ) ? ' Volume source: ' . $source_names[ $volume_source ] . ' (a monthly figure, scaled to 28 days).' : ''
 			),
 			'score'       => insightweb_si_score(
 				array(
@@ -874,7 +883,8 @@ function insightweb_rec_build( array $keywords, array $pages, array $opt = array
 				insightweb_rec_float_or_null( $row['position'] ?? $row['pos'] ?? null ),
 				$usual5,
 				$vol_na,
-				array( 'volume', 'search_console' )
+				array( 'volume', 'search_console' ),
+				(string) ( $row['volume_source'] ?? 'bing' )
 			);
 		}
 		if ( $runs( 'rising' ) ) {
