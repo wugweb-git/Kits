@@ -139,13 +139,13 @@ function insightweb_rising_paste_form(): void {
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="insightweb_rising_paste">';
 	wp_nonce_field( 'insightweb_rising_paste' );
 	echo '<div class="insightweb-card">';
-	$kinds  = '<fieldset class="insightweb-choices insightweb-choices--aligned"><label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label>';
+	$kinds  = '<fieldset class="insightweb-choices insightweb-choices--aligned" aria-labelledby="insightweb-paste-kind-label"><label><input type="radio" name="kind" value="related" checked> ' . esc_html__( 'Rising related searches: the search, then its rise (+250% or Breakout)', 'insightweb' ) . '</label>';
 	$kinds .= '<label><input type="radio" name="kind" value="interest"> ' . esc_html__( 'Interest over 12 months: the keyword, then its average with the anchor topic in the same comparison scaled to 100', 'insightweb' ) . '</label>';
 	foreach ( insightweb_si_rising_paste_kinds() as $key => $label ) {
 		/* translators: %s: where it was read, such as X or Google News. */
 		$kinds .= '<label><input type="radio" name="kind" value="' . esc_attr( $key ) . '"> ' . esc_html( sprintf( __( 'Read on %s: the topic, then the link it was read at (never Trends figures)', 'insightweb' ), $label ) ) . '</label>';
 	}
-	echo insightweb_field( '', __( 'What it is', 'insightweb' ), $kinds . '</fieldset>' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
+	echo insightweb_field( '', __( 'What it is', 'insightweb' ), $kinds . '</fieldset>', '', 'insightweb-paste-kind-label' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo insightweb_field( 'insightweb-paste-day', __( 'Day read', 'insightweb' ), '<input type="date" id="insightweb-paste-day" name="day" value="' . esc_attr( ( new DateTimeImmutable( 'today', wp_timezone() ) )->format( 'Y-m-d' ) ) . '">', __( 'For the X, Google News, Instagram, Facebook and other lines.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo insightweb_field( 'insightweb-paste', __( 'Lines', 'insightweb' ), '<textarea id="insightweb-paste" name="lines" rows="8" placeholder="' . str_replace( "\n", '&#10;', esc_attr( (string) apply_filters( 'insightweb_si_paste_placeholder', "first keyword, +140%\nfirst keyword, https://x.com/…" ) ) ) . '"></textarea>', __( 'Interest lines are stored only for searches that are keyword records already.', 'insightweb' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built.
 	echo '</div>';

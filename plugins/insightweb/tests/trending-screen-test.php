@@ -14,7 +14,7 @@ $fails = 0;
 function t( $ok, $name ) { global $fails; echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n"; if ( ! $ok ) { ++$fails; } }
 
 $page = (string) file_get_contents( $root . '/admin/pages/rising.php' );
-t( false !== strpos( $page, '<fieldset class="insightweb-choices insightweb-choices--aligned">' ), 'the paste form\'s choices carry the alignment class' );
+t( false !== strpos( $page, '<fieldset class="insightweb-choices insightweb-choices--aligned"' ), 'the paste form\'s choices carry the alignment class' );
 t( false === strpos( $page, '(– when the source gives no ratio)' ) && false !== strpos( $page, '(a dash when the source gives no ratio)' ), 'the growth note says "a dash", not a bare en dash' );
 t( 1 === preg_match( "#esc_html__\\( 'Trending terms from free sources:[^']*weekly\\.', 'insightweb' \\) \\. '</p>';\\s*echo '<p>' \\. esc_html__\\( 'Growth is how many times the usual level#", $page ), 'the intro is two paragraphs: the sources, then how to read the table' );
 

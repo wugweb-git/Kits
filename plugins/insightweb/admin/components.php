@@ -284,7 +284,19 @@ function insightweb_wrap_tables( string $html, string $wrap_class = '' ): string
 				/* translators: 1: the table's name (a heading or a tab), 2: its number under that name. */
 				$name = sprintf( __( '%1$s, table %2$d', 'insightweb' ), $name, $seen[ $name ] );
 			}
-			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr( $name ) . '">' . $m[0][0] . '</div>';
+			// The table has a name too: a caption it brings, or else the region's own (it was announced as an unnamed table).
+			$table = $m[0][0];
+			if ( false === strpos( $table, '<caption' ) && 0 === preg_match( '#^<table\b[^>]*\saria-label(?:ledby)?=#', $table ) ) {
+				$table = (string) preg_replace_callback(
+					'#^(<table\b[^>]*)>#',
+					function ( $t ) use ( $name ) {
+						return $t[1] . ' aria-label="' . esc_attr( $name ) . '">';
+					},
+					$table,
+					1
+				);
+			}
+			return '<div class="insightweb-table-wrap' . ( '' !== $wrap_class ? ' ' . esc_attr( $wrap_class ) : '' ) . '" tabindex="0" role="region" aria-label="' . esc_attr( $name ) . '">' . $table . '</div>';
 		},
 		$html,
 		-1,
@@ -301,8 +313,9 @@ function insightweb_wrap_tables( string $html, string $wrap_class = '' ): string
  * @param string $control Control markup, already escaped.
  * @param string $hint    Hint text (plain, escaped here).
  */
-function insightweb_field( string $id, string $label, string $control, string $hint = '' ): string {
-	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="insightweb-label">' . esc_html( $label ) . '</span>';
+function insightweb_field( string $id, string $label, string $control, string $hint = '', string $label_id = '' ): string {
+	// With no control id the label is a caption for a group; $label_id lets the group name itself from it (aria-labelledby).
+	$l = '' !== $id ? '<label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label>' : '<span class="insightweb-label"' . ( '' !== $label_id ? ' id="' . esc_attr( $label_id ) . '"' : '' ) . '>' . esc_html( $label ) . '</span>';
 	return '<div class="insightweb-field">' . $l . '<div class="insightweb-field__body">' . $control . ( '' !== $hint ? '<span class="insightweb-hint">' . esc_html( $hint ) . '</span>' : '' ) . '</div></div>';
 }
 

@@ -167,7 +167,7 @@ function insightweb_si_tab_nav_html( array $tree, string $tab, string $section =
 		$section = 'connections';
 	}
 	$html  = '<nav class="insightweb-topnav" aria-label="' . esc_attr__( 'InsightWeb', 'insightweb' ) . '">';
-	$html .= '<a class="insightweb-topnav__brand" href="' . esc_url( insightweb_si_url( 'overview' ) ) . '"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>';
+	$html .= '<a class="insightweb-topnav__brand" href="' . esc_url( insightweb_si_url( 'overview' ) ) . '" aria-label="InsightWeb"><span class="insightweb-topnav__insight">insight</span><span class="insightweb-topnav__web">web</span></a>';
 	$html .= '<button type="button" class="insightweb-topnav__toggle" aria-expanded="false" aria-controls="insightweb-topnav-menu">' . insightweb_icon( 'list' ) . '<span>' . esc_html__( 'Menu', 'insightweb' ) . '</span></button>';
 	$html .= '<ul class="insightweb-topnav__list" id="insightweb-topnav-menu">';
 	foreach ( $tree as $item ) {
