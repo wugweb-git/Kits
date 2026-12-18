@@ -146,8 +146,9 @@ function insightweb_si_score( array $s ): array {
 }
 
 /**
- * The score at or above which a keyword is worth acting on (write a page, push to sourcing). The Settings threshold can
- * override it.
+ * The floor: the score at or above which a keyword is worth acting on (write a page, push to sourcing). It is the code
+ * constant INSIGHTWEB_SI_SCORE_FLOOR (55, provisional until the owner approves it: Keyword Rank F9). There is no Settings
+ * control. The rule compares the unrounded score with it (Keyword Rank F3).
  *
  * @return int
  */
