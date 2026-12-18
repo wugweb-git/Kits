@@ -1192,6 +1192,8 @@ body.pw-ui .wp-list-table.pages td:not(.column-primary) { overflow-wrap: normal;
    the cell padding is half the smallest space step on each side; header sort links and status and role chips wrap inside their cell;
    figures stay on one line. */
 body.pw-ui .wp-list-table.keywords .column-primary { min-width: 11rem; }
+/* Keyword Rank, below 1440 px only: the label floor is 10 rem, so the default columns fit at 1280 px (the 11 rem floor is the width-setter, measured). */
+@media (max-width: 1439px) { body.pw-ui .wp-list-table.keywords .column-primary { min-width: 10rem; } }
 body.pw-ui .wp-list-table.keywords thead th, body.pw-ui .wp-list-table.keywords tbody td, body.pw-ui .wp-list-table.keywords tbody th { padding-left: calc(var(--insightweb-space-1) / 2); padding-right: calc(var(--insightweb-space-1) / 2); }
 body.pw-ui .wp-list-table.keywords th.check-column, body.pw-ui .wp-list-table.keywords td.check-column { padding-left: calc(var(--insightweb-space-1) / 2); padding-right: calc(var(--insightweb-space-1) / 2); }
 body.pw-ui .wp-list-table.keywords thead th a { white-space: normal; display: inline; }
