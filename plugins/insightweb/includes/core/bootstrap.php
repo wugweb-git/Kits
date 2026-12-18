@@ -81,6 +81,7 @@ foreach ( array(
 	'admin/tables/admin-table.php',
 	'includes/functions/rising.php',
 	'includes/functions/rec-sources.php',
+	'includes/functions/rec-carry.php', // the owner's state carried from an unknown to an intended item for the same section (bug 12 follow-up; pure; tests/bug-intended-carry-test.php)
 	'includes/functions/rec-patterns.php',
 	'includes/functions/rec-view.php', // what the recommendation screens show, worked out from the stored issues (pure; tests/rec-view-test.php)
 	'admin/menu.php',

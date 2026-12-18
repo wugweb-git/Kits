@@ -169,19 +169,87 @@ function insightweb_rec_upsert_issue( array $item ): string {
 		$wpdb->update( insightweb_rec_table( 'issues' ), $cols['identity'] + array( 'updated' => $now ), array( 'id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return $id;
 	}
+	$start = array(
+		'state'    => 'open',
+		'decision' => 'none',
+		'state_at' => $now,
+	);
+	$carry = insightweb_rec_carry_start( $item );
+	if ( null !== $carry ) {
+		$start = array(
+			'state'       => $carry['state'],
+			'decision'    => $carry['decision'],
+			'reason'      => $carry['reason'],
+			'hold_reason' => $carry['hold_reason'],
+			'review_date' => $carry['review_date'],
+			'state_at'    => '' === $carry['state_at'] ? $now : $carry['state_at'],
+			'impact'      => $carry['impact'],
+			'payload'     => $carry['payload'],
+		);
+	}
 	$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		insightweb_rec_table( 'issues' ),
 		array(
-			'id'         => $id,
-			'place'      => $cols['current']['place'],
-			'state'      => 'open',
-			'decision'   => 'none',
-			'created'    => $now,
-			'updated'    => $now,
-			'state_at'   => $now,
-		) + $cols['identity']
+			'id'       => $id,
+			'place'    => $cols['current']['place'],
+			'created'  => $now,
+			'updated'  => $now,
+		) + $start + $cols['identity']
 	);
+	if ( null !== $carry ) {
+		insightweb_rec_history_add(
+			array(
+				'issue_id'   => $id,
+				'kind'       => 'carried',
+				'at'         => time(),
+				'from_value' => $carry['old_key'],
+				'to_value'   => $carry['state'],
+				'reason'     => $carry['reason'],
+				'note'       => sprintf(
+					'Carried from %1$s (id %2$s) on %3$s: state %4$s, decision %5$s. The old item is kept as it was.',
+					$carry['old_key'],
+					$carry['old_id'],
+					gmdate( 'Y-m-d H:i:s' ),
+					$carry['state'],
+					$carry['decision']
+				),
+			)
+		);
+	}
 	return $id;
+}
+
+/**
+ * The owner's state a new intended item starts with, carried from the unknown item of the same section (bug 12 follow-up).
+ * Only for a not-indexed item whose target is intended:<section>, with an unknown:<section> row that holds an owner state or
+ * decision (insightweb_rec_carry_from_unknown(), pure). Called once, when the item is created; the old row is only read.
+ *
+ * @param array $item Engine item.
+ * @return array|null The carried start (state, decision, reason, hold_reason, review_date, state_at, impact, payload, old_key, old_id), or null.
+ */
+function insightweb_rec_carry_start( array $item ): ?array {
+	global $wpdb;
+	$new = (string) ( $item['target'] ?? '' );
+	if ( 'not-indexed' !== (string) ( $item['type'] ?? '' ) || 0 !== strpos( $new, 'intended:' ) ) {
+		return null;
+	}
+	$old_key = 'unknown:' . substr( $new, strlen( 'intended:' ) );
+	$old     = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE type = 'not-indexed' AND target = %s ORDER BY created LIMIT 1", insightweb_rec_table( 'issues' ), $old_key ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	if ( ! is_array( $old ) ) {
+		return null;
+	}
+	$carry = insightweb_rec_carry_from_unknown( $new, $old_key, $old );
+	if ( null === $carry ) {
+		return null;
+	}
+	// The figures the owner decided on come with the state, so the first run does not read them as a material change
+	// (a new source appears when the carried item has no figures): the material-reopen rule (bug 14) then compares with
+	// what was decided, as it does for any item.
+	$carry['impact']  = $old['impact'] ?? null;
+	$carry['payload'] = $old['payload'] ?? null;
+	$carry['old_key'] = $old_key;
+	$carry['old_id']  = (string) $old['id'];
+	return $carry;
 }
 
 /**
