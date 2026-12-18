@@ -661,3 +661,27 @@ body.pw-ui .insightweb-subtabs > .insightweb-pill { flex: 0 0 auto; white-space:
 body.pw-ui .insightweb-subtabs > .insightweb-pill { scroll-snap-align: start; }
 /* The Import preview table is as wide as a line of prose, not a pixel literal. */
 body.pw-ui .insightweb-sample-table { max-width: var(--insightweb-w-prose); }
+
+/* Clarity, Links, Checklist and Pages tables: fit at 1280 px and wider with no sideways scroll. The primary column's floor is 11 rem;
+   cell padding is half the smallest space step on each side; header sort links wrap at their spaces. */
+body.pw-ui .wp-list-table.clarity-pages thead th, body.pw-ui .wp-list-table.links thead th, body.pw-ui .wp-list-table.checklist thead th, body.pw-ui .wp-list-table.pages thead th, body.pw-ui .wp-list-table.clarity-pages tbody td, body.pw-ui .wp-list-table.links tbody td, body.pw-ui .wp-list-table.checklist tbody td, body.pw-ui .wp-list-table.pages tbody td, body.pw-ui .wp-list-table.clarity-pages tbody th, body.pw-ui .wp-list-table.links tbody th, body.pw-ui .wp-list-table.checklist tbody th, body.pw-ui .wp-list-table.pages tbody th { padding-left: calc(var(--insightweb-space-1) / 2); padding-right: calc(var(--insightweb-space-1) / 2); }
+body.pw-ui .wp-list-table.clarity-pages thead th a, body.pw-ui .wp-list-table.links thead th a, body.pw-ui .wp-list-table.checklist thead th a, body.pw-ui .wp-list-table.pages thead th a { white-space: normal; display: inline; }
+body.pw-ui .wp-list-table.clarity-pages .column-primary, body.pw-ui .wp-list-table.links .column-primary, body.pw-ui .wp-list-table.checklist .column-primary, body.pw-ui .wp-list-table.pages .column-primary { min-width: 11rem; }
+body.pw-ui .wp-list-table.pages td:not(.column-primary) { overflow-wrap: normal; }
+
+
+/* Keywords (the wide table, 13 columns): every column stays at 1280 px and wider, with no sideways scroll. The label floor is 11 rem;
+   the cell padding is half the smallest space step on each side; header sort links and status and role chips wrap inside their cell;
+   figures stay on one line. */
+body.pw-ui .wp-list-table.keywords .column-primary { min-width: 11rem; }
+body.pw-ui .wp-list-table.keywords thead th, body.pw-ui .wp-list-table.keywords tbody td, body.pw-ui .wp-list-table.keywords tbody th { padding-left: calc(var(--insightweb-space-1) / 2); padding-right: calc(var(--insightweb-space-1) / 2); }
+body.pw-ui .wp-list-table.keywords th.check-column, body.pw-ui .wp-list-table.keywords td.check-column { padding-left: calc(var(--insightweb-space-1) / 2); padding-right: calc(var(--insightweb-space-1) / 2); }
+body.pw-ui .wp-list-table.keywords thead th a { white-space: normal; display: inline; }
+body.pw-ui .wp-list-table.keywords td.column-priority, body.pw-ui .wp-list-table.keywords td.column-status { white-space: normal; overflow-wrap: normal; }
+body.pw-ui .wp-list-table.keywords td.column-priority .insightweb-pill, body.pw-ui .wp-list-table.keywords td.column-status .insightweb-status, body.pw-ui .wp-list-table.keywords td.column-status .insightweb-pill { white-space: normal; overflow-wrap: normal; display: inline-block; }
+body.pw-ui .wp-list-table.keywords td.column-score, body.pw-ui .wp-list-table.keywords td.column-impr28, body.pw-ui .wp-list-table.keywords td.column-clicks28, body.pw-ui .wp-list-table.keywords td.column-pos28, body.pw-ui .wp-list-table.keywords td.column-change, body.pw-ui .wp-list-table.keywords td.column-bing, body.pw-ui .wp-list-table.keywords td.column-live { white-space: nowrap; }
+
+/* Keywords: the header cells that are plain text (Bing impressions, Recommended use) wrap at their spaces too, as the sort links do;
+   the Bing cell wraps as well. Without this the Bing header alone takes about 187 px at 1280 px. */
+body.pw-ui .wp-list-table.keywords thead th { white-space: normal; }
+body.pw-ui .wp-list-table.keywords td.column-bing { white-space: normal; }
