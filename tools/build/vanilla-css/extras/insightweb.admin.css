@@ -396,6 +396,12 @@ body.pw-ui .insightweb-kpi__label > .insightweb-ico { box-sizing: content-box; w
 /* The bar runs the full width of the plugin area, from the WordPress menu to the window edge (the mock-up). */
 @media (min-width: 783px) { body.pw-ui .insightweb-topnav { margin-left: -20px; margin-right: 0; } }
 @media (max-width: 782px) { body.pw-ui .insightweb-topnav { margin-left: -10px; margin-right: 0; } }
+/* At 600 px and below WordPress makes the admin bar absolute and pads #wpbody by its 46 px height. The bar now sits before #wpbody,
+   so it takes that offset itself, and #wpbody's padding is dropped on this screen, so the content lands where it did before. */
+@media (max-width: 600px) {
+  body.pw-ui .insightweb-topnav { margin-top: 46px; }
+  body.pw-ui #wpcontent:has(> .insightweb-topnav) > #wpbody { padding-top: 0; }
+}
 /* Tab icons 14 px, as in the mock-up. */
 body.pw-ui .insightweb-topnav__link .insightweb-ico { width: .875rem; height: .875rem; }
 /* Page title: the mock-up's size and weight. */
@@ -408,4 +414,6 @@ body.pw-ui .insightweb-alert__title { font-weight: var(--insightweb-fw-bold); }
 body.pw-ui .insightweb-alert__list { color: var(--insightweb-gray-900); }
 /* Space between the title and what follows it, as in the mock-up; KPI cards as tall as the mock-up's (about 146 px). */
 body.pw-ui .insightweb-head { margin-bottom: var(--insightweb-gap-loose); }
-body.pw-ui .insightweb-cards--6 .insightweb-kpi { min-height: 7.25rem; }
+/* Overview KPI tiles: 104 px tall as in the mock-up (the minimum is for the content; padding and borders add 18 px), the value directly under its label. An empty delta line takes no space. */
+body.pw-ui .insightweb-cards--6 .insightweb-kpi { min-height: 5.375rem; padding-top: var(--insightweb-gap-tight); padding-bottom: var(--insightweb-gap-tight); }
+body.pw-ui .insightweb-cards--6 .insightweb-kpi__delta:empty { display: none; }

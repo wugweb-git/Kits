@@ -112,5 +112,7 @@ t( strpos( $frame, 'insightweb_si_header_html' ) < strpos( $frame, 'wp-header-en
 t( false !== strpos( $css, 'margin-left: -20px; margin-right: 0;' ) && false !== strpos( $css, 'margin-left: -10px; margin-right: 0;' ), 'the bar bleeds out of #wpcontent padding (20 px and 10 px left, 0 right)' );
 t( 1 === preg_match( '/body\\.pw-ui \\.insightweb-topnav \\{[^}]*\\}/', $css, $m ) && false === strpos( $m[0], 'border-radius' ), 'the bar has no radius (a full-width band)' );
 
+t( false !== strpos( $css, 'margin-top: 46px; }' ) && false !== strpos( $css, 'padding-top: 0; }' ), 'at 600 px and below the bar takes the admin bar offset and #wpbody gives up its padding' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
