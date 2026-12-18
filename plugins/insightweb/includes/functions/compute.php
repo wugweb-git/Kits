@@ -693,6 +693,10 @@ function insightweb_si_compute(): array {
 		if ( $qw ) {
 			$set['quick_win'] = insightweb_si_quick_win( $d['pos'], $impr ) ? 1 : 0;
 		}
+		// F6/F10: the Search Console 28-day position is primary only while Search Console is available. Not connected (switched off or
+		// disconnected), the rows it stored earlier are not this run's figure, so the live position is used (or none). A failed run keeps
+		// the stored position, which the model reads as Opportunity Missing (the owner's rule for a failed position source).
+		$kr_sc_pos = null !== ( $now28[ $id ]->p ?? null ) && 'not_connected' !== ( $kr_avail['gsc'] ?? 'not_connected' ) ? (float) $now28[ $id ]->p : null;
 		if ( $store ) {
 			$srow = insightweb_si_score_row(
 				array(
@@ -700,8 +704,8 @@ function insightweb_si_compute(): array {
 					'pos'      => $d['pos'],
 					// The Keyword Rank model's inputs (G4). A keyword with no Search Console row has no impressions or clicks figure (null, not 0).
 					'kr'       => array(
-						'pos'      => null !== ( $now28[ $id ]->p ?? null ) ? (float) $now28[ $id ]->p : ( $lv && null !== $lv->value ? (float) $lv->value : null ), // before the one-decimal rounding
-						'pos_from' => null !== ( $now28[ $id ]->p ?? null ) ? 'search_console' : ( $lv && null !== $lv->value ? 'live' : null ),
+						'pos'      => null !== $kr_sc_pos ? $kr_sc_pos : ( $lv && null !== $lv->value ? (float) $lv->value : null ), // before the one-decimal rounding
+						'pos_from' => null !== $kr_sc_pos ? 'search_console' : ( $lv && null !== $lv->value ? 'live' : null ),
 						'impr'     => isset( $now28[ $id ] ) ? $impr : null,
 						'clicks'   => isset( $now28[ $id ] ) ? $clicks : null,
 						'growth'   => $growth[ $id ] ?? null,

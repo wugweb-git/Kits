@@ -220,6 +220,31 @@ $rsp = $stored_row( $id_sp );
 $rnp2 = $stored_row( $id_np2 );
 $ok( 'scored' === $rsp['kr_state_o'] && 'KR-C2' === $rsp['kr_cohort'], 'rule: a Search Console position with the live check failed: Opportunity is scored from it (' . $rsp['kr_state_o'] . ', ' . $rsp['kr_cohort'] . ')' );
 $ok( 'missing' === $rnp2['kr_state_o'], 'rule: no Search Console position and the live check failed: Opportunity is Missing (' . $rnp2['kr_state_o'] . ')' );
+// test_disconnected_search_console_position_is_not_used (review of the switch, 18 Dec 2026). Spec F6 (owner, 18 Dec 2026): "Search
+// Console 28-day position is primary. A live SERP provider only when it is unavailable"; F10: availability is set per source, site
+// and window. Search Console not connected is unavailable (the spec's own table makes Demand and Engagement Missing for it), so
+// observations it stored while it was connected are not the 28-day position: the live position is. Through the real compute path.
+$wipe();
+set_transient( 'insightweb_si_ctr_curve', array( 7 => 0.04, 15 => 0.01 ), DAY_IN_SECONDS );
+$id_dc  = $put_kw( 'disconnected with live' );
+$id_dn  = $put_kw( 'disconnected no live' );
+$id_cc  = $put_kw( 'connected control' );
+foreach ( array( $id_dc, $id_dn, $id_cc ) as $i ) {
+	$put_gsc( $i, 100, 4, 7.4 ); // stored while Search Console was connected, inside the last 28 days
+}
+insightweb_si_obs_put( $id_dc, '', 'live', 'position', 'day', $yd, array( 'value' => 15.0 ) );
+insightweb_si_obs_put( $id_cc, '', 'live', 'position', 'day', $yd, array( 'value' => 15.0 ) );
+$GLOBALS['kr_t_avail'] = array( 'gsc' => 'not_connected', 'live' => 'ok', 'trends' => 'ok', 'volume' => true );
+insightweb_si_compute();
+$r_dc = $stored_row( $id_dc );
+$r_dn = $stored_row( $id_dn );
+$ok( 'KR-C3' === $r_dc['kr_cohort'] && 'scored' === $r_dc['kr_state_o'], 'disconnected Search Console with stored rows and a working live check at 15.0: the live position bands it (KR-C3, not the stale 7.4 KR-C2): ' . $r_dc['kr_cohort'] . ', O ' . $r_dc['kr_state_o'] );
+$ok( 'missing' === $r_dc['kr_state_d'] && 'missing' === $r_dc['kr_state_e'], 'disconnected: Demand and Engagement are Missing (no impressions or clicks figure), as the spec table says' );
+$ok( 'KR-C5' === $r_dn['kr_cohort'] && 'na' === $r_dn['kr_state_o'], 'disconnected Search Console, stored rows, no live position: no position (KR-C5, O Not applicable), not the stale 7.4: ' . $r_dn['kr_cohort'] . ', O ' . $r_dn['kr_state_o'] );
+$GLOBALS['kr_t_avail'] = array( 'gsc' => 'connected', 'live' => 'ok', 'trends' => 'ok', 'volume' => true );
+insightweb_si_compute();
+$r_cc = $stored_row( $id_cc );
+$ok( 'KR-C2' === $r_cc['kr_cohort'], 'control: Search Console connected, same rows and the same live 15.0: Search Console first (KR-C2): ' . $r_cc['kr_cohort'] );
 // Rising: a growth of 0 or less is stored for the score, and both displays still show the dash.
 $wipe();
 foreach ( array( 'rise zero' => 0.0, 'rise negative' => -0.4, 'rise up' => 2.6 ) as $term => $g ) {
