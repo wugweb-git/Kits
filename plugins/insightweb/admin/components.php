@@ -47,18 +47,18 @@ function insightweb_state_icon( string $state ): string {
  *
  * @param string $state success, error, warning, info, neutral (running is info with a spinner).
  * @param string $text  The state in words.
- * @param string $icon  Icon name; default by state.
+ * @param string $icon  Icon name; default by state; 'none' prints no icon (a figure's tag, where the words say the band).
  * @param string $size  '' or sm.
  */
 function insightweb_pill( string $state, string $text, string $icon = '', string $size = '' ): string {
 	$tone = 'running' === $state ? 'info' : $state;
 	$tone = in_array( $tone, array( 'success', 'error', 'warning', 'info', 'neutral', 'p1', 'p2', 'p3' ), true ) ? $tone : 'neutral'; // p1 to p3: a priority rank on the sequential scale, not a state
-	return '<span class="insightweb-status insightweb-status--' . $tone . ( 'sm' === $size ? ' insightweb-status--sm' : '' ) . '">' . insightweb_icon( '' !== $icon ? $icon : insightweb_state_icon( $state ) ) . ' ' . esc_html( $text ) . '</span>';
+	return '<span class="insightweb-status insightweb-status--' . $tone . ( 'sm' === $size ? ' insightweb-status--sm' : '' ) . '">' . ( 'none' === $icon ? '' : insightweb_icon( '' !== $icon ? $icon : insightweb_state_icon( $state ) ) . ' ' ) . esc_html( $text ) . '</span>';
 }
 
 /**
- * A search position as a coloured tag (30 Nov 2026): top 3 green, the rest of page 1 blue, page 2 amber, further grey.
- * The band is in the tag's title and its icon, so the colour is never the only sign.
+ * A search position as a tag. A position is a figure, not a state, so every band is the one neutral tag with no icon (18 Dec 2026; it was green, blue,
+ * amber and grey from 30 Nov 2026). The band is said in words, in the tag's title and in screen-reader text.
  *
  * @param float  $pos    Position (1 is first).
  * @param string $prefix Printed before the number, such as "#".
@@ -66,16 +66,16 @@ function insightweb_pill( string $state, string $text, string $icon = '', string
  */
 function insightweb_rank_pill( float $pos, string $prefix = '', int $digits = 1 ): string {
 	if ( $pos <= 3 ) {
-		$band = array( 'success', __( 'Top 3', 'insightweb' ), 'trending-up' );
+		$band = __( 'Top 3', 'insightweb' );
 	} elseif ( $pos <= 10 ) {
-		$band = array( 'info', __( 'Page 1', 'insightweb' ), 'info' );
+		$band = __( 'Page 1', 'insightweb' );
 	} elseif ( $pos <= 20 ) {
-		$band = array( 'warning', __( 'Page 2', 'insightweb' ), 'warning' );
+		$band = __( 'Page 2', 'insightweb' );
 	} else {
-		$band = array( 'neutral', __( 'Beyond page 2', 'insightweb' ), 'minus' );
+		$band = __( 'Beyond page 2', 'insightweb' );
 	}
-	$pill = insightweb_pill( $band[0], $prefix . number_format_i18n( $pos, $digits ), $band[2], 'sm' );
-	return '<span class="insightweb-rank" title="' . esc_attr( $band[1] ) . '">' . $pill . '<span class="screen-reader-text"> ' . esc_html( $band[1] ) . '</span></span>';
+	$pill = insightweb_pill( 'neutral', $prefix . number_format_i18n( $pos, $digits ), 'none', 'sm' );
+	return '<span class="insightweb-rank" title="' . esc_attr( $band ) . '">' . $pill . '<span class="screen-reader-text"> ' . esc_html( $band ) . '</span></span>';
 }
 
 /** A count pill. */
