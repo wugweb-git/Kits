@@ -40,7 +40,8 @@
 		function pump() { while (running < LIMIT && queue.length) { load(queue.shift()); } }
 		pump();
 	}
-	// Navigation bar. A group (Search, Site Health, Settings) opens from its button: click, Enter or Space. Escape closes it and returns
+	// Navigation bar. A group (Search, Site Health, Settings) opens from its button: click, Enter or Space, or by hover with a mouse on the
+	// desktop row. Escape closes it and returns
 	// focus to the button; a click outside, or focus leaving the group, closes it; the arrow keys, Home and End move in the open list.
 	// The Menu (a narrow screen) opens and closes from its button, as before; Escape closes it and returns focus to it. With no script
 	// each parent is a link to its first child and every child stays in the markup.
@@ -54,6 +55,7 @@
 		function parentOf(g) { return g.querySelector('.insightweb-topnav__parent'); }
 		function setGroup(g, open) {
 			g.classList.toggle('is-open', open);
+			if (!open) { delete g.dataset.hover; }
 			var p = parentOf(g);
 			if (p) { p.setAttribute('aria-expanded', open ? 'true' : 'false'); }
 		}
@@ -66,9 +68,26 @@
 			var p = parentOf(g);
 			if (!p) { return; }
 			p.addEventListener('click', function () {
-				var open = !g.classList.contains('is-open');
+				// A group the pointer opened stays open on a click; a click on an open group closes it.
+				var pinned = g.dataset.hover === '1';
+				delete g.dataset.hover;
+				var open = pinned || !g.classList.contains('is-open');
 				closeGroups(g);
 				setGroup(g, open);
+			});
+			// Hover opens a group on a fine pointer, on the desktop row only (the Menu is used on narrow screens). It closes after the
+			// pointer leaves, unless focus is inside the group.
+			var timer = 0;
+			function desktopRow() { return !btn || window.getComputedStyle(btn).display === 'none'; }
+			g.addEventListener('pointerenter', function (e) {
+				if (e.pointerType !== 'mouse' || !desktopRow()) { return; }
+				clearTimeout(timer);
+				if (!g.classList.contains('is-open')) { closeGroups(g); setGroup(g, true); g.dataset.hover = '1'; }
+			});
+			g.addEventListener('pointerleave', function (e) {
+				if (e.pointerType !== 'mouse' || g.dataset.hover !== '1') { return; }
+				clearTimeout(timer);
+				timer = setTimeout(function () { if (g.dataset.hover === '1' && !g.contains(d.activeElement)) { setGroup(g, false); } }, 200);
 			});
 			g.addEventListener('keydown', function (e) {
 				var links = linksOf(g), open = g.classList.contains('is-open'), i = links.indexOf(d.activeElement);

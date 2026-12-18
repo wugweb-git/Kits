@@ -159,6 +159,7 @@ t( false !== $narrow && false !== strpos( $css, 'margin-top: 46px; }', $narrow )
 // The drop-downs: a script opens and closes them from the keyboard, the mouse and focus; with no script every child stays in the markup.
 $js = (string) file_get_contents( $root . '/assets/admin/insightweb-screen.js' );
 t( false !== strpos( $js, "'ArrowDown'" ) && false !== strpos( $js, "'Escape'" ) && false !== strpos( $js, "'focusout'" ) && false !== strpos( $js, "'Home'" ) && false !== strpos( $js, "'End'" ) && false !== strpos( $js, 'aria-expanded' ), 'the drop-downs: Escape, arrow keys, Home and End, focus leaving the group, aria-expanded' );
+t( false !== strpos( $js, "'pointerenter'" ) && false !== strpos( $js, "'pointerleave'" ) && false !== strpos( $js, "'mouse'" ) && false !== strpos( $js, 'hover' ), 'hover opens a drop-down with a mouse on the desktop row and closes after the pointer leaves, unless focus is inside' );
 t( false !== strpos( $css, '.insightweb-topnav.is-js .insightweb-topnav__sub { display: none; }' ), 'with a script the drop-down lists are closed until opened' );
 t( false !== strpos( $css, '@keyframes insightweb-nav-in { from { opacity: 0; } to { opacity: 1; } }' ) && 1 === preg_match( '/@media \(prefers-reduced-motion: reduce\) \{[^}]*insightweb-topnav__sub[^}]*animation: none/', $css ), 'the drop-down opens with opacity only, and not under reduced motion' );
 
