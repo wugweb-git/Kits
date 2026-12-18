@@ -544,3 +544,21 @@ At the owner's word ("seo score and rankweb deploy", then "fix it" for the open 
 | wugweb.com | `~/aw-backups/20261218-140818-wugwebcom-rankweb.tgz` (163 files) | `ab74da7f` | `776abf6d`, 2.7.0, active, 163 files | home, login, `/blog/`, `/sitemap_index.xml` 200; home still carries title, canonical and JSON-LD; `admin_init` clean; `error_log` unchanged (795 bytes) |
 
 Not changed: no setting on either site (`RANKWEB_SEO_SCORE_SUMMARY_META` and `RANKWEB_SEO_SCORE_TAKEAWAYS_META` stay empty, so the AI summary and takeaways checks stay Missing). Not checked: the screens in a browser after this copy; stored scores are recomputed only when a post is saved; caches not purged. No GitHub release made (the update check still offers nothing past 2.5.4).
+
+### 18 Dec 2026 (later still): RankWeb from `f4cd9772` on test.wugweb.com and wugweb.com (production), and SEO Scores recomputed, over SSH
+
+At the owner's word ("ssh rankweb to the prd and test too along with update seo score"). CI green on `f4cd9772` (main) before either copy. The only RankWeb change since `776abf6d` is `Tested up to: 7.2` in readme.txt (PR #71). Built with `tools/build/build-dist.py --target rankweb --track commercial` (163 files, sha256 `d138cce60698`; every PHP file lints clean); copied with `rsync -a --delete`; checksum dry run afterwards: 0 differences on each site.
+
+| Site | Backup first | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261218-145847-testwugweb-rankweb.tgz` (163 files) | `f4cd9772`, 2.7.0, active | home, login, `/blog/`, `/sitemap_index.xml` 200; title, canonical and JSON-LD on home; `admin_init` clean; `error_log` unchanged by the copy (25,054 bytes) |
+| wugweb.com | `~/aw-backups/20261218-145857-wugwebcom-rankweb.tgz` (163 files) | `f4cd9772`, 2.7.0, active | same checks, all 200; `error_log` unchanged by the copy (1,506 bytes; it grew from 795 before the copy with one InsightWeb database line, passed to the InsightWeb session) |
+
+SEO Scores recomputed (`rankweb_seo_score_store()` for every published post and page; writes only `_rankweb_seo_score`, `_rankweb_score`, `_rankweb_seo_score_n`; the earlier values saved first):
+
+| Site | Backup of the score fields | Items | Scored | Not enough data | Site average before | After |
+| --- | --- | --- | --- | --- | --- | --- |
+| test.wugweb.com | `~/aw-backups/20261218-092747-testwugwebcom-seo-score-meta.json` (15 rows) | 129 | 128 | 1 | 55 (5 items) | 70 (128 items) |
+| wugweb.com | `~/aw-backups/20261218-092802-wugwebcom-seo-score-meta.json` (15 rows) | 126 | 125 | 1 | 55 (5 items) | 71 (125 items) |
+
+Not changed: no setting on either site. Case studies are not a scored type, so they have no stored score.
