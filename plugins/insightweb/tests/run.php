@@ -236,7 +236,7 @@ $h = insightweb_health_shape(
 );
 iw_check( 'Figures up to 8 Nov 2026' === $h['tiles'][0]['sub'] && '' === $h['tiles'][0]['tone'], 'import tile: date of the figures, no tone when working' );
 iw_check( 'error' === $h['tiles'][1]['tone'] && '1 needs attention' === $h['tiles'][1]['value'] && '1 of 2 have run, 1 failing: GA4' === $h['tiles'][1]['sub'], 'jobs tile names the failed source' );
-iw_check( 'Failed' === $h['sources'][0]['status'] && 'Never' === $h['sources'][0]['last'], 'sources list in plain words' );
+iw_check( 'Failed' === $h['sources'][0]['status'] && 'Not yet' === $h['sources'][0]['last'], 'sources list in plain words' );
 iw_check( 'HTTP 403' === $h['sources'][0]['why'] && '' === $h['sources'][1]['why'], 'a failed source says why' );
 
 // The verdict over sources that have never run, and the import tile beside figures with no timestamp.
@@ -251,16 +251,16 @@ $none = array_map(
 );
 $h0   = insightweb_health_shape( $none, array(), 'notrun', array() );
 iw_check( 'No source has run yet' === $h0['tiles'][1]['value'] && false === strpos( $h0['tiles'][1]['sub'], 'checked' ) && 'All working' !== $h0['tiles'][1]['value'], 'jobs tile: nine never-run sources are not "All working"' );
-iw_check( 'Never' === $h0['tiles'][0]['value'], 'import tile: no figures and no import says Never' );
+iw_check( 'Not yet' === $h0['tiles'][0]['value'] && 'No successful import recorded. It runs daily at 07:10.' === $h0['tiles'][0]['sub'], 'import tile: no figures and no import says Not yet, and what runs when' );
 $h1 = insightweb_health_shape( $none, array(), 'notrun', array(), true );
 iw_check( 'Not recorded' === $h1['tiles'][0]['value'] && false === strpos( $h1['tiles'][0]['sub'], 'No import is logged' ), 'import tile: figures on screen and no timestamp stored: no "Never"' );
 $h2 = insightweb_health_shape( $none, array(), 'notrun', array(), true, '2026-11-20' );
 iw_check( 'Not recorded' === $h2['tiles'][0]['value'] && false !== strpos( $h2['tiles'][0]['sub'], '20 Nov 2026' ), 'import tile: beside figures it names the date the figures run to' );
 $h3 = insightweb_health_shape( $none, array( 'info' => array( 'up_to' => '2026-11-08' ) ), 'notrun', array() );
-iw_check( 'Never' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
+iw_check( 'Not yet' !== $h3['tiles'][0]['value'] && 'Figures up to 8 Nov 2026' === $h3['tiles'][0]['sub'], 'import tile: a figures date and no timestamp is not "Never"' );
 $h4 = insightweb_health_shape( $none, array( 'ok' => 1762800000 ), 'ok', array() );
 iw_check( '10 Nov, 18:40' === $h4['tiles'][0]['value'], 'import tile: a stored time is shown as it is' );
-iw_check( 'Never' === insightweb_import_tile_text( 0, '', false )['value'] && 'Not recorded' === insightweb_import_tile_text( 0, '', true )['value'], 'import text: Never only without figures' );
+iw_check( 'Not yet' === insightweb_import_tile_text( 0, '', false )['value'] && 'Not recorded' === insightweb_import_tile_text( 0, '', true )['value'] && '' === insightweb_import_tile_text( 1762800000, '', false )['value'], 'import text: Not yet only without figures; with an import the value stays empty (the tile shows the date)' );
 
 // One verdict for the jobs headline: never-run, partial, all ok, failing, none.
 $mk = fn( array $states ) => array_map( fn( $st, $i ) => array( 'name' => 'S' . $i, 'last' => 'ok' === $st ? 1762800000 : 0, 'status' => $st, 'problem' => in_array( $st, array( 'failed', 'late' ), true ) ), $states, array_keys( $states ) );
