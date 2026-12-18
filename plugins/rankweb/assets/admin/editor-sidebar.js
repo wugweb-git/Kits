@@ -194,6 +194,17 @@
 				modelClass = 'rankweb-score-pill--bad';
 				modelNote = cov;
 			}
+			// Beside the score (owner, 18 Dec 2026): Google's index state as a flag (S2), and SEO-C6 as Governance (S5).
+			const extra = [];
+			if ( model.flags && model.flags.indexOf( 'not_indexed' ) !== -1 ) {
+				extra.push( __( 'Not indexed by Google', 'rankweb' ) );
+			}
+			if ( model.governance && null !== model.governance.score && undefined !== model.governance.score ) {
+				extra.push( sprintf( __( 'Governance %d / 100', 'rankweb' ), model.governance.score ) );
+			}
+			if ( extra.length ) {
+				modelNote = ( modelNote ? modelNote + ' · ' : '' ) + extra.join( ' · ' );
+			}
 		}
 
 		let scoreClass = 'rankweb-score-pill--bad';

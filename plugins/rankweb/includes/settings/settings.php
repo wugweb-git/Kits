@@ -40,6 +40,8 @@ function rankweb_seo_modules(): array {
 			'fields' => array(
 				'RANKWEB_SEO_DESC_MAX' => array( 'type' => 'int', 'label' => 'Longest description (characters)', 'help' => 'Search descriptions are cut at a word before this.', 'default' => 155 ),
 				'RANKWEB_SEO_SCORE_COHORT_B' => array( 'type' => 'int', 'onoff' => true, 'label' => 'SEO Score weights: use Cohort B', 'help' => 'Off (default): the approved Cohort A weights. On: Cohort B, kept for the weight check only. Scores are worked out again when an item is next saved.', 'default' => 0 ),
+				'RANKWEB_SEO_SCORE_SUMMARY_META' => array( 'type' => 'list', 'label' => 'SEO Score: AI summary fields', 'help' => 'One post meta key per line, read in order; the first that is filled is the item\'s AI summary (SEO-C5). Empty (default): the AI summary check has no data.', 'default' => array() ),
+				'RANKWEB_SEO_SCORE_TAKEAWAYS_META' => array( 'type' => 'list', 'label' => 'SEO Score: key takeaways fields', 'help' => 'One post meta key per line, read in order; a list, or one takeaway per line (SEO-C5). Empty (default): the key takeaways check has no data.', 'default' => array() ),
 				'RANKWEB_HUB_TITLES' => array( 'type' => 'map', 'label' => 'Section hub titles', 'help' => 'One per line: post type | title.', 'default' => array() ),
 				'RANKWEB_HUB_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Section hub descriptions', 'help' => 'One per line: post type | description. %s is the number of listings (Directory).', 'default' => array() ),
 				'RANKWEB_ARCHIVE_DESCRIPTIONS' => array( 'type' => 'map', 'label' => 'Archive descriptions', 'help' => 'One per line: post type | description.', 'default' => array() ),

@@ -22,6 +22,7 @@ class WP_Post {
 	public $post_name = '';
 	public $post_title = '';
 	public $mod = 0;
+	public $post_author = 0;
 }
 
 $GLOBALS['posts']   = array();
@@ -30,6 +31,37 @@ $GLOBALS['filters'] = array();
 $GLOBALS['options'] = array();
 
 function add_action() {}
+function add_filter( $tag, $cb, $prio = 10, $args = 1 ) { $GLOBALS['filters'][ $tag ][] = $cb; return true; }
+function metadata_exists( $type, $id, $key ) { return isset( $GLOBALS['meta'][ $id ][ $key ] ); }
+function get_userdata( $id ) { return $GLOBALS['users'][ $id ] ?? false; }
+function get_post_time( $f, $gmt, $post ) { return $post->mod; }
+function get_current_blog_id() { return 1; }
+/** A stand-in for $wpdb's reads used by the SEO Score (Accessibility Checker table, AI log count); tests replace it. */
+class Rw_Fake_Db {
+	public $prefix   = 'wp_';
+	public $postmeta = 'wp_postmeta';
+	public $posts    = 'wp_posts';
+	public $tables   = array();
+	public $var      = null;
+	public $col      = array();
+	public function prepare( $q, ...$a ) { return vsprintf( str_replace( array( '%i', '%d', '%s' ), array( '%s', '%s', "'%s'" ), $q ), $a ); }
+	public function esc_like( $s ) { return $s; }
+	public function get_var( $q ) {
+		if ( 0 === strpos( $q, 'SHOW TABLES' ) ) {
+			foreach ( $this->tables as $t ) {
+				if ( false !== strpos( $q, $t ) ) {
+					return $t;
+				}
+			}
+			return null;
+		}
+		return $this->var;
+	}
+	public function get_col( $q ) { return $this->col; }
+	public function get_results( $q ) { return array(); }
+	public function get_row( $q ) { return null; }
+}
+$GLOBALS['wpdb'] = new Rw_Fake_Db();
 function apply_filters( $tag, $value, ...$args ) {
 	foreach ( $GLOBALS['filters'][ $tag ] ?? array() as $cb ) {
 		$value = $cb( $value, ...$args );
@@ -107,7 +139,10 @@ t( 100.0 === $r['checks']['C1']['title'] && 100.0 === $r['checks']['C1']['freshn
 t( 'missing' === $r['checks']['C2']['cwv'] && 'missing' === $r['checks']['C2']['indexed'], 'Core Web Vitals and indexed are Missing until a source supplies them' );
 t( 'missing' === $r['checks']['C4']['not_orphan'], 'with no link audit run the link checks are Missing, not 0' );
 t( array_unique( array_values( $r['checks']['C6'] ) ) === array( 'missing' ), 'SEO-C6 is Missing without an AI log' );
-t( 'A' === $r['option'] && '2026-12-02' === $r['weights_version'], 'the approved option and the weights version are stored with the score' );
+t( null === $r['governance']['score'] && array() === $r['flags'], 'no AI log: no Governance figure; no flag' );
+t( 'missing' === $r['checks']['C5']['ai_summary'] && 'missing' === $r['checks']['C5']['takeaways'] && 'missing' === $r['checks']['C5']['citability'] && 'missing' === $r['checks']['C5']['aeo'], 'SEO-C5 fields not named or stored: Missing' );
+t( null === $r['cohorts']['C3']['score'], 'no Accessibility Checker table: SEO-C3 Missing' );
+t( 'A' === $r['option'] && '2026-12-18' === $r['weights_version'], 'the approved option and the weights version are stored with the score' );
 
 $s = rankweb_seo_score_store( 1 );
 t( isset( $GLOBALS['meta'][1]['_rankweb_seo_score'] ) && json_decode( $GLOBALS['meta'][1]['_rankweb_seo_score'], true )['status'] === 'scored', 'the result is stored as JSON' );
@@ -123,6 +158,75 @@ $GLOBALS['filters']['rankweb_seo_score_checks'][] = function ( $checks ) {
 $after = rankweb_seo_score_compute( 1 );
 t( $after['coverage'] > $before, 'a source supplied through the filter raises coverage' );
 $GLOBALS['filters']['rankweb_seo_score_checks'] = array();
+
+// S2: Google says not indexed: still scored, with the flag beside it.
+$GLOBALS['filters']['rankweb_seo_score_reads'][] = function ( $out ) {
+	$out['indexed'] = false;
+	return $out;
+};
+$ni = rankweb_seo_score_compute( 1 );
+t( 'scored' === $ni['status'] && array( 'not_indexed' ) === $ni['flags'], 'not indexed by Google: scored, flagged beside the score' );
+$GLOBALS['filters']['rankweb_seo_score_reads'] = array();
+
+// S1: with no SEO-C2 data the page is "not enough data", whatever the page coverage.
+$GLOBALS['filters']['rankweb_seo_score_checks'][] = function ( $checks ) {
+	foreach ( $checks['C2'] as $k => $v ) {
+		$checks['C2'][ $k ] = 'missing';
+	}
+	return $checks;
+};
+t( 'not_enough_data' === rankweb_seo_score_compute( 1 )['status'], 'no SEO-C2 data: not enough data (S1)' );
+$GLOBALS['filters']['rankweb_seo_score_checks'] = array();
+
+// SEO-C5 from the fields the settings name, and stored citability and AEO results.
+define( 'RANKWEB_SEO_SCORE_SUMMARY_META', array( 'site_summary', 'site_cs_summary' ) );
+define( 'RANKWEB_SEO_SCORE_TAKEAWAYS_META', array( 'site_takeaways' ) );
+$GLOBALS['meta'][1]['site_cs_summary']     = trim( str_repeat( 'summary ', 50 ) );
+$GLOBALS['meta'][1]['site_takeaways']      = "One\nTwo\nThree";
+$GLOBALS['meta'][1]['_rankweb_citability'] = '64';
+$GLOBALS['meta'][1]['_rankweb_aeo']        = '80';
+$c5 = rankweb_seo_score_compute( 1 )['checks']['C5'];
+t( 100.0 === $c5['ai_summary'], 'the first filled summary field is read: 50 words, 100' );
+t( 100.0 === $c5['takeaways'], 'three takeaways, one per line: 100' );
+t( 64.0 === $c5['citability'] && 80.0 === $c5['aeo'], 'stored citability and AEO results are read as they are' );
+make( 4 );
+$c5b = rankweb_seo_score_compute( 4 )['checks']['C5'];
+t( 0.0 === $c5b['ai_summary'] && 0.0 === $c5b['takeaways'], 'fields named but empty on this item: 0' );
+unset( $GLOBALS['meta'][1]['site_cs_summary'], $GLOBALS['meta'][1]['site_takeaways'], $GLOBALS['meta'][1]['_rankweb_citability'], $GLOBALS['meta'][1]['_rankweb_aeo'] );
+
+// SEO-C3 from the Accessibility Checker table, scanned after the last change (the plugin's _edac_post_checked_js).
+$GLOBALS['wpdb']->tables = array( 'wp_accessibility_checker' );
+$GLOBALS['wpdb']->col    = array( 'img_alt_missing', 'color_contrast_failure' );
+t( null === rankweb_seo_score_compute( 1 )['cohorts']['C3']['score'], 'never scanned: Missing' );
+$GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod + 60;
+$c3 = rankweb_seo_score_compute( 1 )['cohorts']['C3'];
+t( 93 === $c3['score'] && 100 === $c3['coverage'], 'Accessibility Checker issues read: the worked example, 93' );
+$GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod - 60;
+t( null === rankweb_seo_score_compute( 1 )['cohorts']['C3']['score'], 'a scan older than the last change is stale: Missing' );
+$GLOBALS['meta'][1]['_edac_post_checked_js'] = $GLOBALS['posts'][1]->mod + 60;
+$GLOBALS['wpdb']->tables = array();
+t( null === rankweb_seo_score_compute( 1 )['cohorts']['C3']['score'], 'no table: Missing' );
+unset( $GLOBALS['meta'][1]['_edac_post_checked_js'] );
+$GLOBALS['wpdb']->col = array();
+
+// SEO-C6 from the AI log: the Governance figure, not in the score.
+$plain = rankweb_seo_score_compute( 1 );
+$GLOBALS['transients']['rankweb_seo_score_ai_log'] = 'yes';
+t( array_unique( array_values( rankweb_seo_score_compute( 1 )['checks']['C6'] ) ) === array( 'na' ), 'AI log readable, item has no AI-written field: not applicable' );
+$GLOBALS['users'][1]                         = (object) array( 'display_name' => 'Asha Rao', 'user_login' => 'asha', 'description' => 'Editor.' );
+$GLOBALS['posts'][1]->post_author            = 1;
+$GLOBALS['meta'][1]['_sourceweb_ai_log']     = '{"fields":["summary","title"]}';
+$GLOBALS['meta'][1]['_sourceweb_ai_review']  = '{"reviewed":true,"date":"2020-01-01"}';
+$GLOBALS['meta'][1]['_sourceweb_ai_disclosure'] = 'Parts of this item were drafted with AI.';
+$gv = rankweb_seo_score_compute( 1 );
+t( 100.0 === $gv['checks']['C6']['review'] && 100.0 === $gv['checks']['C6']['disclosure'] && 100.0 === $gv['checks']['C6']['author'] && 100.0 === $gv['checks']['C6']['scale'], 'reviewed before publishing, disclosed, real author' );
+t( 100 === $gv['governance']['score'], 'Governance figure 100 from the checks with data' );
+t( $plain['score'] === $gv['score'] && $plain['coverage'] === $gv['coverage'], 'SEO-C6 does not move the SEO Score (S5)' );
+$GLOBALS['meta'][1]['_sourceweb_ai_review'] = 'no';
+t( 0.0 === rankweb_seo_score_compute( 1 )['checks']['C6']['review'], 'not reviewed: 0' );
+rankweb_seo_score_store( 1 );
+unset( $GLOBALS['meta'][1]['_sourceweb_ai_log'], $GLOBALS['meta'][1]['_sourceweb_ai_review'], $GLOBALS['meta'][1]['_sourceweb_ai_disclosure'] );
+$GLOBALS['transients']['rankweb_seo_score_ai_log'] = 'no';
 
 // The weights option.
 $GLOBALS['filters']['rankweb_seo_score_option'][] = fn() => 'B';
@@ -178,7 +282,7 @@ function insightweb_si_object_path( $type, $id ) { return '/' . $GLOBALS['posts'
 function insightweb_si_table( $n ) { return 'wp_insightweb_' . $n; }
 function insightweb_si_index_states() { return array( '/help-a-stray-dog/' => array( true, 'Submitted and indexed', '2026-12-01' ) ); }
 $GLOBALS['si_on'] = true;
-$GLOBALS['wpdb'] = new class() {
+$GLOBALS['wpdb'] = new class() extends Rw_Fake_Db {
 	public function prepare( $q, ...$a ) { return $q; }
 	public function get_results( $q ) {
 		return array(
@@ -238,6 +342,13 @@ ob_start();
 rankweb_seo_score_cell( 1 );
 $cell = ob_get_clean();
 t( false !== strpos( $cell, '/ 100' ) && false !== strpos( $cell, 'coverage' ), 'the list cell shows the score and its coverage' );
+t( false !== strpos( $cell, 'Governance' ), 'the list cell shows the Governance figure beside the score' );
+$saved = json_decode( $GLOBALS['meta'][1]['_rankweb_seo_score'], true );
+$saved['flags'] = array( 'not_indexed' );
+$GLOBALS['meta'][1]['_rankweb_seo_score'] = json_encode( $saved );
+ob_start();
+rankweb_seo_score_cell( 1 );
+t( false !== strpos( ob_get_clean(), 'Not indexed by Google' ), 'the list cell shows the not-indexed flag (S2)' );
 ob_start();
 rankweb_seo_score_cell( 2 );
 $cell = ob_get_clean();
@@ -251,9 +362,7 @@ define( 'RANK_MATH_VERSION', '1.0' );
 t( 'missing' === rankweb_seo_score_compute( 1 )['checks']['C2']['sitemap'], 'sitemap with Rank Math active and no source: Missing' );
 
 // The site average for the navigation bar reads the stored numbers only.
-$GLOBALS['wpdb'] = new class() {
-	public $postmeta = 'wp_postmeta';
-	public $posts = 'wp_posts';
+$GLOBALS['wpdb'] = new class() extends Rw_Fake_Db {
 	public function prepare( $q, ...$a ) { return $q; }
 	public function get_row( $q ) { return (object) array( 'avg_score' => '72.5', 'n' => '4' ); }
 };

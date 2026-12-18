@@ -16,6 +16,16 @@
  *  - `rankweb_seo_score_status`  ( $status, $post ): the HTTP status when it was read (default 200 for a published page).
  *  - `rankweb_seo_score_option`  ( 'A' ): the cohort weight option ('A' approved, 'B' judgment).
  *
+ * Read since 18 Dec 2026 (owner: "fix it"):
+ *  - SEO-C3 from the Accessibility Checker plugin's own issues table, when that plugin has scanned the item and the scan
+ *    (`_edac_post_checked_js`) is not older than the item's last change (else Missing).
+ *  - SEO-C5 AI summary and key takeaways from the post meta keys named in the settings RANKWEB_SEO_SCORE_SUMMARY_META and
+ *    RANKWEB_SEO_SCORE_TAKEAWAYS_META (none named: Missing); citability and the AEO check from `_rankweb_citability` and
+ *    `_rankweb_aeo` (0 to 100), stored by the run that makes them (none stored: Missing).
+ *  - SEO-C6 (the Governance figure) from the AI log `_sourceweb_ai_log` and `_sourceweb_ai_review`,
+ *    `_sourceweb_ai_disclosure`, `_sourceweb_ai_overlap`; the log counts as readable on a site once any item has one, or
+ *    the filter rankweb_seo_score_ai_log_available says so.
+ *
  * @package rankweb
  */
 
@@ -194,6 +204,127 @@ function rankweb_seo_score_in_sitemap( WP_Post $post, bool $noindex ) {
 }
 
 /**
+ * SEO-C3 from the Accessibility Checker plugin: the rules with open issues on this item in its table
+ * `<prefix>accessibility_checker` (an issue ignored for the item or for the whole site counts as passed, as in the plugin).
+ * Null (Missing) when the table is absent, the item was never scanned, or the last scan is older than the item's last
+ * change. The scan time is the plugin's own `_edac_post_checked_js` (Unix time, written after each scan); the table's
+ * `created` column is not used, because a rescan updates rows in place and keeps the time an issue was first found.
+ *
+ * @param WP_Post $post The item.
+ * @return array|null { scanned, failed, na } for RankWeb_Seo_Score::c3(), or null.
+ */
+function rankweb_seo_score_c3_edac( WP_Post $post ): ?array {
+	global $wpdb;
+	$id      = (int) $post->ID;
+	$checked = (int) get_post_meta( $id, '_edac_post_checked_js', true );
+	if ( $checked <= 0 ) {
+		return null; // never scanned.
+	}
+	if ( $checked < (int) get_post_modified_time( 'U', true, $post ) ) {
+		return null; // the scan is older than the item's last change: stale.
+	}
+	$table = $wpdb->prefix . 'accessibility_checker';
+	if ( $table !== $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table check, read only.
+		return null;
+	}
+	$site  = function_exists( 'get_current_blog_id' ) ? (int) get_current_blog_id() : 1;
+	$rules = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT DISTINCT rule FROM %i WHERE postid = %d AND siteid = %d AND ignre = 0 AND ignre_global = 0', $table, $id, $site ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's table, read only.
+	return array( 'scanned' => true ) + RankWeb_Seo_Score::c3_from_rules( $rules, defined( 'ANWW_VERSION' ) );
+}
+add_filter(
+	'rankweb_seo_score_c3',
+	function ( $c3, $post ) {
+		return null === $c3 && $post instanceof WP_Post ? rankweb_seo_score_c3_edac( $post ) : $c3;
+	},
+	5,
+	2
+);
+
+/**
+ * The first filled value among the post meta keys a setting names, or null when the setting names none.
+ *
+ * @param int    $id      Post ID.
+ * @param string $setting The setting's constant name.
+ * @return mixed|null '' when keys are named and none is filled.
+ */
+function rankweb_seo_score_meta_from_setting( int $id, string $setting ) {
+	$keys = defined( $setting ) ? array_filter( array_map( 'trim', array_map( 'strval', (array) constant( $setting ) ) ) ) : array();
+	if ( ! $keys ) {
+		return null;
+	}
+	foreach ( $keys as $k ) {
+		$v = get_post_meta( $id, $k, true );
+		if ( ( is_array( $v ) && $v ) || ( is_string( $v ) && '' !== trim( $v ) ) ) {
+			return $v;
+		}
+	}
+	return '';
+}
+
+/** Whether the AI log can be read on this site: any item has one, or the filter says. Kept a day. */
+function rankweb_seo_score_ai_log_available(): bool {
+	$said = apply_filters( 'rankweb_seo_score_ai_log_available', null );
+	if ( null !== $said ) {
+		return (bool) $said;
+	}
+	$kept = get_transient( 'rankweb_seo_score_ai_log' );
+	if ( 'yes' === $kept || 'no' === $kept ) {
+		return 'yes' === $kept;
+	}
+	global $wpdb;
+	$any = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1", '_sourceweb_ai_log' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- one count, kept a day; core table name.
+	set_transient( 'rankweb_seo_score_ai_log', $any > 0 ? 'yes' : 'no', DAY_IN_SECONDS );
+	return $any > 0;
+}
+
+/**
+ * The SEO-C6 inputs for one item from the AI log.
+ *
+ * @param WP_Post $post The item.
+ * @return array For RankWeb_Seo_Score::c6().
+ */
+function rankweb_seo_score_c6_inputs( WP_Post $post ): array {
+	$id  = (int) $post->ID;
+	$log = get_post_meta( $id, '_sourceweb_ai_log', true );
+	$log = is_string( $log ) && '' !== $log && null !== json_decode( $log, true ) ? json_decode( $log, true ) : $log;
+	$fields = array();
+	if ( is_array( $log ) ) {
+		$fields = isset( $log['fields'] ) ? (array) $log['fields'] : array_keys( array_filter( $log ) );
+	} elseif ( is_string( $log ) && '' !== trim( $log ) ) {
+		$fields = array_filter( array_map( 'trim', explode( ',', $log ) ) );
+	}
+	$review = get_post_meta( $id, '_sourceweb_ai_review', true );
+	$review = is_string( $review ) && null !== json_decode( $review, true ) && is_array( json_decode( $review, true ) ) ? json_decode( $review, true ) : $review;
+	$reviewed = null;
+	$rtime    = null;
+	if ( is_array( $review ) ) {
+		$reviewed = ! empty( $review['reviewed'] );
+		$rtime    = isset( $review['date'] ) && false !== strtotime( (string) $review['date'] ) ? (int) strtotime( (string) $review['date'] ) : null;
+	} elseif ( '' !== (string) $review ) {
+		$reviewed = in_array( strtolower( (string) $review ), array( '1', 'yes', 'true' ), true );
+	} elseif ( metadata_exists( 'post', $id, '_sourceweb_ai_review' ) ) {
+		$reviewed = false;
+	} elseif ( $fields ) {
+		$reviewed = false; // an item with AI-written fields and no review record has not been reviewed.
+	}
+	$disclosure = metadata_exists( 'post', $id, '_sourceweb_ai_disclosure' ) || $fields ? (string) get_post_meta( $id, '_sourceweb_ai_disclosure', true ) : null;
+	$overlap    = get_post_meta( $id, '_sourceweb_ai_overlap', true );
+	$author     = get_userdata( (int) $post->post_author );
+	$profile    = $author ? ( '' !== trim( (string) $author->display_name ) && $author->display_name !== $author->user_login && '' !== trim( (string) $author->description ) ) : null;
+	return array(
+		'log_available'  => rankweb_seo_score_ai_log_available(),
+		'ai_fields'      => $fields,
+		'reviewed'       => $reviewed,
+		'review_time'    => $rtime,
+		'published'      => 'publish' === $post->post_status ? (int) get_post_time( 'U', true, $post ) : null,
+		'disclosure'     => $disclosure,
+		'author_profile' => $profile,
+		'overlap'        => is_numeric( $overlap ) ? (float) $overlap : null,
+		'ai_images'      => apply_filters( 'rankweb_seo_score_ai_images', null, $post ),
+	);
+}
+
+/**
  * The inputs for the model, for one post. Anything not read stays Missing.
  *
  * @param WP_Post $post The page.
@@ -284,20 +415,27 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		)
 	);
 
-	// SEO-C5: snippet allowed and a schema type set. The rest (citability, AI summary, key takeaways, AEO check) is Missing.
+	// SEO-C5: snippet allowed and a schema type set from RankWeb's own fields; AI summary and key takeaways from the fields the
+	// settings name; citability and the AEO check as stored by the run that makes them. Anything not read is Missing.
+	$summary   = rankweb_seo_score_meta_from_setting( $id, 'RANKWEB_SEO_SCORE_SUMMARY_META' );
+	$takeaways = rankweb_seo_score_meta_from_setting( $id, 'RANKWEB_SEO_SCORE_TAKEAWAYS_META' );
+	if ( is_string( $takeaways ) ) {
+		$decoded   = json_decode( $takeaways, true );
+		$takeaways = is_array( $decoded ) ? $decoded : preg_split( '/\r\n|\r|\n/', $takeaways );
+	}
 	$robots  = (array) get_post_meta( $id, 'rank_math_robots', true );
 	$blocked = in_array( 'nosnippet', $robots, true ) || '1' === (string) get_post_meta( $id, '_rankweb_nosnippet', true ) || '0' === (string) get_post_meta( $id, '_rankweb_max_snippet', true );
 	$c5      = array(
 		'snippet'     => $blocked ? 0.0 : 100.0,
-		'citability'  => RankWeb_Seo_Score::MISSING,
-		'ai_summary'  => RankWeb_Seo_Score::MISSING,
-		'takeaways'   => RankWeb_Seo_Score::MISSING,
+		'citability'  => RankWeb_Seo_Score::stored_percent( get_post_meta( $id, '_rankweb_citability', true ) ),
+		'ai_summary'  => RankWeb_Seo_Score::ai_summary( null === $summary ? null : ( is_array( $summary ) ? implode( ' ', array_map( 'strval', $summary ) ) : (string) $summary ) ),
+		'takeaways'   => RankWeb_Seo_Score::takeaways( null === $takeaways ? null : array_map( 'strval', (array) $takeaways ) ),
 		'schema_type' => '' !== $schema_type ? 100.0 : 0.0,
-		'aeo'         => RankWeb_Seo_Score::MISSING,
+		'aeo'         => RankWeb_Seo_Score::stored_percent( get_post_meta( $id, '_rankweb_aeo', true ) ),
 	);
 
-	// SEO-C6: the AI log is not read here: every check Missing (the cohort is Missing for this run).
-	$c6 = array_fill_keys( array_keys( RankWeb_Seo_Score::check_weights()['C6'] ), RankWeb_Seo_Score::MISSING );
+	// SEO-C6 from the AI log: the Governance figure beside the score (weight 0 in the score itself, S5).
+	$c6 = RankWeb_Seo_Score::c6( rankweb_seo_score_c6_inputs( $post ) );
 
 	$checks = array(
 		'C1' => $c1,
@@ -380,6 +518,11 @@ function rankweb_seo_score_compute( int $post_id ): ?array {
 		'gate'            => (string) $in['gate'],
 		'cohorts'         => $cohort,
 		'checks'          => $in['checks'],
+		'flags'           => $res['flags'],
+		'governance'      => array(
+			'score'    => null === $res['governance']['score'] ? null : (int) RankWeb_Seo_Score::round( $res['governance']['score'] ),
+			'coverage' => null === $res['governance']['coverage'] ? null : (int) RankWeb_Seo_Score::round( $res['governance']['coverage'] ),
+		),
 		'option'          => $option,
 		'weights_version' => RankWeb_Seo_Score::WEIGHTS_VERSION,
 		'at'              => time(),
