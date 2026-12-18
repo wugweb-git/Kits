@@ -586,7 +586,9 @@ add_action(
 		echo '<h2>' . esc_html__( 'Per day', 'insightweb' ) . '</h2>';
 		$table = new InsightWeb_SI_Server_Table( $days );
 		$table->prepare_items();
-		$table->display();
+		echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr( INSIGHTWEB_SI_SLUG ) . '"><input type="hidden" name="tab" value="server">';
+		insightweb_table_toolbar( $table, __( 'Search days', 'insightweb' ), 'insightweb-server-days' );
+		echo '</form>';
 
 		if ( function_exists( 'insightweb_si_chk_section' ) ) {
 			insightweb_si_chk_section();

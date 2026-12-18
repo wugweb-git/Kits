@@ -164,7 +164,8 @@ class InsightWeb_SI_Simple_Table extends WP_List_Table {
 		echo '</div>';
 		if ( 'top' === $which && $this->opts['search'] ) {
 			$id = esc_attr( $this->_args['plural'] ) . '-search-input';
-			echo '<p class="search-box"><label class="screen-reader-text" for="' . $id . '">' . esc_html( $this->search_label() ) . '</label><input type="search" id="' . $id . '" name="' . esc_attr( $this->search_param() ) . '" value="' . esc_attr( $this->search_term() ) . '"><input type="submit" class="button" value="' . esc_attr__( 'Search', 'insightweb' ) . '"></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			// The same markup as insightweb_table_toolbar(), so the search looks and opens like the other tables' (an icon that opens when tapped).
+			echo '<div class="insightweb-toolbar"><p class="search-box"><label class="screen-reader-text" for="' . $id . '">' . esc_html( $this->search_label() ) . '</label><input type="search" id="' . $id . '" name="' . esc_attr( $this->search_param() ) . '" value="' . esc_attr( $this->search_term() ) . '" placeholder=" " aria-label="' . esc_attr( $this->search_label() ) . '"><input type="submit" class="button" value="' . esc_attr__( 'Search', 'insightweb' ) . '"></p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
 		}
 		if ( $this->opts['per_page'] ) {
 			$this->pagination( $which );

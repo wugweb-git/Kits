@@ -813,8 +813,8 @@ body.pw-ui .insightweb-rec-place { margin: var(--insightweb-gap-loose) 0; }
 body.pw-ui .insightweb-rec-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--insightweb-gap-loose); align-items: start; }
 body.pw-ui .insightweb-rec-cols > div { min-width: 0; }
 /* AI search by page (Pages tab): table width; each engine on its own line, never broken inside its name. */
-body.pw-ui .insightweb-table-wrap table.insightweb-ai-table { min-width: 56rem; }
-body.pw-ui .insightweb-table-wrap .insightweb-ai-page { min-width: 13rem; }
+body.pw-ui .insightweb-table-wrap table.ai-search-pages { min-width: 56rem; }
+body.pw-ui .insightweb-table-wrap table.ai-search-pages .column-path { min-width: 13rem; }
 body.pw-ui .insightweb-table-wrap .insightweb-ai-engine { display: block; white-space: nowrap; }
 
 /* Recommendations, not-indexed queue: number cells (impressions, pages, value) never break inside a number. */

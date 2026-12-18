@@ -219,32 +219,61 @@ function insightweb_si_ai_search_section(): void {
 		'cited-not-crawled' => __( 'Cited, not crawled lately', 'insightweb' ),
 		''                  => '',
 	);
-	echo '<table class="widefat striped insightweb-ai-table" aria-labelledby="insightweb-ai-heading"><thead><tr>';
-	foreach ( array( __( 'Page', 'insightweb' ), __( 'AI referral sessions', 'insightweb' ), __( 'Citations', 'insightweb' ), __( 'Engines', 'insightweb' ), __( 'Training visits', 'insightweb' ), __( 'Search visits', 'insightweb' ), __( 'User-fetch visits', 'insightweb' ), __( 'Last crawled', 'insightweb' ), __( 'Flag', 'insightweb' ) ) as $h ) {
-		echo '<th scope="col">' . esc_html( $h ) . '</th>';
-	}
-	echo '</tr></thead><tbody>';
+	$ai_rows = array();
 	foreach ( array_slice( $rows, 0, 200 ) as $r ) {
 		arsort( $r['engines'] );
-		$eng = array();
-		foreach ( $r['engines'] as $name => $n ) {
-			$eng[] = $name . ' ' . number_format_i18n( $n );
-		}
 		$eng_html = '';
-		foreach ( $eng as $e ) {
-			$eng_html .= '<span class="insightweb-ai-engine">' . esc_html( $e ) . '</span>';
+		foreach ( $r['engines'] as $name => $n ) {
+			$eng_html .= '<span class="insightweb-ai-engine">' . esc_html( $name . ' ' . number_format_i18n( $n ) ) . '</span>';
 		}
-		echo '<tr><th scope="row" class="insightweb-ai-page">' . esc_html( $r['path'] ) . '</th>'
-			. '<td>' . esc_html( number_format_i18n( $r['sessions'] ) ) . '</td>'
-			. '<td>' . esc_html( number_format_i18n( $r['cites'] ) ) . '</td>'
-			. '<td class="insightweb-ai-engines">' . ( $eng ? wp_kses( $eng_html, array( 'span' => array( 'class' => true ) ) ) : esc_html( '—' ) ) . '</td>'
-			. '<td>' . esc_html( number_format_i18n( $r['training'] ) ) . '</td>'
-			. '<td>' . esc_html( number_format_i18n( $r['search'] ) ) . '</td>'
-			. '<td>' . esc_html( number_format_i18n( $r['user'] ) ) . '</td>'
-			. '<td>' . esc_html( '' !== $r['last'] ? $when( $r['last'] ) : '—' ) . '</td>'
-			. '<td class="insightweb-ai-flag">' . esc_html( $flags[ $r['flag'] ] ) . '</td></tr>';
+		$ai_rows[] = array(
+			'path'     => esc_html( $r['path'] ),
+			'sessions' => esc_html( number_format_i18n( $r['sessions'] ) ),
+			'cites'    => esc_html( number_format_i18n( $r['cites'] ) ),
+			'engines'  => $r['engines'] ? $eng_html : esc_html( '—' ), // each name escaped above.
+			'training' => esc_html( number_format_i18n( $r['training'] ) ),
+			'search'   => esc_html( number_format_i18n( $r['search'] ) ),
+			'user'     => esc_html( number_format_i18n( $r['user'] ) ),
+			'last'     => esc_html( '' !== $r['last'] ? $when( $r['last'] ) : '—' ),
+			'flag'     => esc_html( $flags[ $r['flag'] ] ),
+			'_sort'    => array(
+				'path'     => $r['path'],
+				'sessions' => $r['sessions'],
+				'cites'    => $r['cites'],
+				'training' => $r['training'],
+				'search'   => $r['search'],
+				'user'     => $r['user'],
+				'last'     => $r['last'],
+			),
+		);
 	}
-	echo '</tbody></table>';
+	insightweb_si_simple_table(
+		'ai-search-pages',
+		array(
+			'path'     => __( 'Page', 'insightweb' ),
+			'sessions' => __( 'AI referral sessions', 'insightweb' ),
+			'cites'    => __( 'Citations', 'insightweb' ),
+			'engines'  => __( 'Engines', 'insightweb' ),
+			'training' => __( 'Training visits', 'insightweb' ),
+			'search'   => __( 'Search visits', 'insightweb' ),
+			'user'     => __( 'User-fetch visits', 'insightweb' ),
+			'last'     => __( 'Last crawled', 'insightweb' ),
+			'flag'     => __( 'Flag', 'insightweb' ),
+		),
+		$ai_rows,
+		array(
+			'sortable' => array(
+				'path'     => false,
+				'sessions' => true,
+				'cites'    => true,
+				'training' => true,
+				'search'   => true,
+				'user'     => true,
+				'last'     => true,
+			),
+			'caption'  => __( 'Pages seen by AI assistants', 'insightweb' ),
+		)
+	);
 	if ( count( $rows ) > 200 ) {
 		/* translators: %s: number of pages. */
 		echo '<p class="description">' . esc_html( sprintf( __( 'The first 200 of %s pages are shown.', 'insightweb' ), number_format_i18n( count( $rows ) ) ) ) . '</p>';
