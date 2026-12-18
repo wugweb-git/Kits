@@ -113,5 +113,15 @@ el( ! isset( $g['acme widgets'] ), 'gaps: a brand gap is not listed' );
 el( isset( $g['widget repair'] ), 'gaps: the same gap without the brand role is still listed' );
 el( 1 === count( $gaps( array( $gap( 'acme widgets', INSIGHTWEB_SI_ROLE_BRAND ), $gap( 'widget repair', 0 ) ) ) ), 'gaps: count of non-brand gaps is unchanged' );
 
+// 4. Recommended use (Keywords table): a brand term gets the neutral value (nothing to recommend), never a generic opportunity.
+$brand = INSIGHTWEB_SI_ROLE_BRAND;
+el( array() === insightweb_si_recommended_use( array( 'score' => 80, 'eligible' => true, 'pos' => 25.0, 'has_page' => false, 'impr' => 50, 'roles' => $brand ) ), 'recommended: a brand term that could take a new page gets no recommended use (not write-page)' );
+el( array() === insightweb_si_recommended_use( array( 'score' => 80, 'eligible' => true, 'pos' => 8.0, 'has_page' => true, 'impr' => 50, 'roles' => $brand ) ), 'recommended: a brand term with a page in the winnable band gets no focus-page' );
+el( array() === insightweb_si_recommended_use( array( 'score' => 80, 'eligible' => true, 'pos' => 2.0, 'has_page' => true, 'impr' => 50, 'roles' => $brand ) ), 'recommended: a brand term already top 3 gets no secondary' );
+el( array() === insightweb_si_recommended_use( array( 'score' => 80, 'eligible' => true, 'pos' => 12.0, 'has_page' => false, 'impr' => 50, 'roles' => $brand, 'topic' => 'Library' ), array( 'library' => 'library' ) ), 'recommended: a brand term on a sourcing topic gets no sourcing:library' );
+el( array() === insightweb_si_recommended_use( array( 'score' => 0, 'eligible' => false, 'pos' => null, 'has_page' => false, 'impr' => 0, 'roles' => $brand ) ), 'recommended: a brand term with no demand gets no exclude (exclude is for the owner Exclude role only)' );
+el( array( 'exclude' ) === insightweb_si_recommended_use( array( 'score' => 80, 'eligible' => true, 'roles' => $brand | INSIGHTWEB_KW_ROLE_EXCLUDE ) ), 'recommended: brand + the owner Exclude role still gives exclude' );
+el( array( 'write-page' ) === insightweb_si_recommended_use( array( 'score' => 80, 'eligible' => true, 'pos' => 25.0, 'has_page' => false, 'impr' => 50, 'roles' => 0 ) ), 'recommended: a non-brand term keeps write-page' );
+
 echo $bad ? "kr-brand: {$bad} FAIL, {$ok} ok\n" : "kr-brand: ok={$ok} FAIL=0\n";
 exit( $bad ? 1 : 0 );
