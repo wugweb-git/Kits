@@ -179,6 +179,7 @@ foreach ( array(
 	'includes/integrations/meta.php',
 	'includes/integrations/pinterest.php',
 	'includes/integrations/openai.php',
+	'includes/integrations/amplitude.php', // the Amplitude tag in the front end's head: a key row on Settings → Connections, inert until a consent tool allows analytics
 	'includes/cron/report-email.php',
 	'includes/cron/rec-daily.php',
 	'includes/imports/tool-imports.php',
