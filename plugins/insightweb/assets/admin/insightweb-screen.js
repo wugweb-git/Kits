@@ -167,10 +167,14 @@
 		var f = row.querySelector('[autofocus]') || row.querySelector('details.insightweb-row__keys > summary');
 		if (f && f.focus) { f.focus(); }
 	}
-	// Settings section pills are one row that scrolls sideways on a phone: bring the open one into view (scrollLeft only, the page does not move).
+	// Sub-tabs (Settings groups, Pages views) are one row that scrolls sideways on a phone: bring the open one into view (scrollLeft only, the page does not move).
+	// The row moves by the open tab's distance from the row's start edge on screen, so it is right in both text directions (a right-to-left row scrolls through negative scrollLeft).
 	function subtabs() {
 		var row = d.querySelector('.insightweb-subtabs'), on = row && row.querySelector('[aria-current]');
-		if (on && row.scrollWidth > row.clientWidth) { row.scrollLeft = Math.max(0, on.offsetLeft - row.offsetLeft - 16); }
+		if (on && row.scrollWidth > row.clientWidth) {
+			var rtl = window.getComputedStyle(row).direction === 'rtl', r = row.getBoundingClientRect(), o = on.getBoundingClientRect();
+			row.scrollLeft += rtl ? o.right - r.right + 16 : o.left - r.left - 16;
+		}
 	}
 	// Destructive actions: one modal confirm for every data-insightweb-confirm, in place of the browser prompt the shared script (insightweb-ui.js) falls back to.
 	// It listens on window in the capture phase, so it runs before the shared script on document; where <dialog> is missing it does nothing and that prompt stays.

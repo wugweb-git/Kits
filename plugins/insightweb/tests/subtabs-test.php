@@ -5,6 +5,9 @@
  *
  * - Each item is a real link (it changes the address; it works with scripts off); the open one has aria-current and is-on; the row is a labelled group.
  * - Settings and Pages print through the one function; no plain-link view switch with a bar between the links is left in the admin pages.
+ * - The open sub-tab is scrolled into view at phone width in either text direction (18 Dec 2026, review of PR 56): the old arithmetic used offsetLeft and
+ *   clamped negatives to zero, but a right-to-left row scrolls through negative scrollLeft, so a later tab stayed off screen. The step now moves the row by
+ *   the open tab's visual distance from the row's start edge, whichever way the text runs.
  * - The row is a different level from the filter pills under it: a rule under the row and room before what follows (position), same pill size as Settings.
  *
  * Usage: php plugins/insightweb/tests/subtabs-test.php
@@ -57,5 +60,13 @@ t( ! $bar, 'no link-bar-link view switch in admin/: ' . implode( ', ', $bar ) );
 // Level: the row has a rule under it and room before the pills or table that follow.
 t( 1 === preg_match( '/\.insightweb-subtabs\s*\{[^}]*border-bottom:\s*var\(--insightweb-bw\)\s+solid\s+var\(--insightweb-border\)/', $css ), 'the sub-tab row has a rule under it (a level above the filter pills)' );
 t( 1 === preg_match( '/\.insightweb-subtabs\s*\{[^}]*padding-bottom:/', $css ) && 1 === preg_match( '/\.insightweb-subtabs\s*\{[^}]*margin-bottom:/', $css ), 'room under the rule before the next level' );
+// The scroll step.
+$js = (string) file_get_contents( $root . '/assets/admin/insightweb-screen.js' );
+preg_match( '/function subtabs\(\) \{.*?\n\t\}/s', $js, $fn );
+$fn = $fn[0] ?? '';
+t( '' !== $fn, 'the subtabs() step is in the screen script' );
+t( false === strpos( $fn, 'Math.max(0' ) && false === strpos( $fn, 'offsetLeft' ), 'no left-to-right arithmetic that clamps to zero' );
+t( false !== strpos( $fn, 'getBoundingClientRect' ) && false !== strpos( $fn, "'rtl'" ), 'it reads the pill and row on screen and knows the text direction' );
+t( 1 === preg_match( '/scrollLeft\s*\+=/', $fn ), 'it moves the row by the distance, so a negative RTL scrollLeft works' );
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
