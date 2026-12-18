@@ -353,6 +353,20 @@ Backup first, in `~/aw-backups`: folder `test.wugweb.com-insightweb-20261218-pre
 Added by this build: everything merged from 11 to 18 Dec 2026 (see the plugin CHANGELOG): the header bar, tables that keep every column, the 768 and 375 px layout, Settings → Connections, the Recommendations rule changes under rule set 2, the SVG logo cleaner, the Plugin Check clean-up.
 
 
+### 18 Dec 2026 (later): main `342bb3ed` on test.wugweb.com, over SSH
+
+At the owner's word ("test.wugweb.com only for now . ssh it", then "use SSH only"). test.wugweb.com only; wugweb.com and every other site untouched. The plugin code of `342bb3ed` is that of `5787ddb7` (CI green, all jobs) plus changelog lines; CI on `342bb3ed` itself was still running at the time of the copy. One commercial build (222 files, sha256 `04197582c35c9d74`, `php -l` clean on every file) copied with `rsync --delete`; a second pass with `--checksum --dry-run --itemize-changes` listed no difference.
+
+Backup first, on the server in `~/aw-backups`: folder `test.wugweb.com-insightweb-20261218-pre-342bb3ed`, holding the plugin folder as it was (214 files, count matches the site before the copy) and `insightweb-tables.sql.gz`, a dump of the 28 InsightWeb tables (gzip verified, 28 `CREATE TABLE` statements). `wp db export` exits 255 with no message on this host, so the dump was made with `mysqldump` and a temporary credentials file, deleted after use.
+
+| Site | Before | After | Checks |
+| --- | --- | --- | --- |
+| test.wugweb.com | 1.7.0 (main `a8a35ed2`), 214 files | 1.7.0 (main `342bb3ed`), active, 222 files | rule set 3 loaded; `insightweb_db` 9 and the 14 `kr_*` columns present on the scores table; 513 score rows and 269 recommendation items in place after the upgrade; 20 InsightWeb cron events scheduled; home 200, login 200; `admin_init` runs under WP-CLI with no error; no `debug.log`; newest `error_log` line is from 17 Dec |
+
+Added by this build: the multisite set-up and clean-up, Add integration polish, the view links as pills, the reopen record, one-line notices and the toast, plain-permalink page keys, the Overview warning fix, the drop-down navigation bar with the sticky bar on phones, Keyword Rank steps 1, 2, 3 and 5 (model core, one volume rule with rule set 3, input states, the score store with schema 9; no score changes on screen). Not in this build: Recommendations F11 and F8, the Keyword Rank scoring switch.
+
+Not checked: the admin screens in a browser on the site (the new bar, phone widths); row counts before the copy were not taken (the dump holds them).
+
 ### 18 Dec 2026: MailWeb 3.9.0 on test.wugweb.com, over SSH
 
 At the owner's word ("use ssh to install mailweb (atest to test.wugeb.com)"). test.wugweb.com only; wugweb.com and every other site untouched. CI green on `e8568c33` (main) before the copy. Built with `tools/build/build-dist.py --target mailweb --track commercial` (853 files, sha256 `d45490b922b89d62`, every PHP file lints clean), copied with `rsync -a`; checksum dry run with `--delete` afterwards: 0 differences. Activated with `wp plugin activate mailweb`.
