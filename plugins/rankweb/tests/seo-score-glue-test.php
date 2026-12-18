@@ -155,6 +155,40 @@ t( 'duplicate' === rankweb_seo_score_site_canonical(), 'the worst address verdic
 $GLOBALS['options']['rankweb_host_check'] = array( 'rows' => array( array( 'verdict' => 'none' ) ) );
 t( null === rankweb_seo_score_site_canonical(), 'no address answered: canonical is Missing' );
 
+// Core Web Vitals and indexed from Search Insights' stored figures (supplied here through the reads filter).
+$GLOBALS['filters']['rankweb_seo_score_reads'][] = fn( $r ) => array( 'lcp_ms' => 2000.0, 'inp_ms' => 300.0, 'cls' => 0.3, 'indexed' => false ) + $r;
+$r2 = rankweb_seo_score_compute( 1 );
+t( abs( $r2['checks']['C2']['cwv'] - 50.0 ) < 0.001, 'Core Web Vitals: LCP good (100), INP needs improvement (50), CLS poor (0) = 50' );
+t( 0.0 === $r2['checks']['C2']['indexed'], 'not indexed is a fail (0), not Missing' );
+$GLOBALS['filters']['rankweb_seo_score_reads'] = array( fn( $r ) => array( 'lcp_ms' => 2000.0, 'indexed' => true ) + $r );
+$r3 = rankweb_seo_score_compute( 1 );
+t( 'missing' === $r3['checks']['C2']['cwv'], 'one Web Vital not read: Missing, never a fail' );
+t( 100.0 === $r3['checks']['C2']['indexed'], 'indexed is 100' );
+$GLOBALS['filters']['rankweb_seo_score_reads'] = array();
+
+// The real read of Search Insights' tables, with its functions and $wpdb stood in. Newest figure of a metric wins.
+function insightweb_si_ready() { return ! empty( $GLOBALS['si_on'] ); }
+function insightweb_si_object_path( $type, $id ) { return '/' . $GLOBALS['posts'][ $id ]->post_name . '/'; }
+function insightweb_si_table( $n ) { return 'wp_insightweb_' . $n; }
+function insightweb_si_index_states() { return array( '/help-a-stray-dog/' => array( true, 'Submitted and indexed', '2026-12-01' ) ); }
+$GLOBALS['si_on'] = true;
+$GLOBALS['wpdb'] = new class() {
+	public function prepare( $q, ...$a ) { return $q; }
+	public function get_results( $q ) {
+		return array(
+			(object) array( 'metric' => 'field-lcp-mobile', 'value' => '3000' ),
+			(object) array( 'metric' => 'field-lcp-mobile', 'value' => '1000' ), // older, ignored
+			(object) array( 'metric' => 'field-inp-mobile', 'value' => '150' ),
+			(object) array( 'metric' => 'field-cls-mobile', 'value' => '0.05' ),
+		);
+	}
+};
+$rd = rankweb_seo_score_reads( 1 );
+t( 3000.0 === $rd['lcp_ms'] && 150.0 === $rd['inp_ms'] && 0.05 === $rd['cls'] && true === $rd['indexed'], 'the reader takes the newest figure of each metric and the stored index state' );
+t( abs( rankweb_seo_score_compute( 1 )['checks']['C2']['cwv'] - 83.33333 ) < 0.001, 'LCP 3 s (50), INP 150 ms (100), CLS 0.05 (100) = 83' );
+$GLOBALS['si_on'] = false;
+t( null === rankweb_seo_score_reads( 1 )['lcp_ms'], 'Search Insights not ready: Missing, nothing read' );
+
 // The post-list cell (bulk-edit.php) reads what was stored.
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 require dirname( __DIR__ ) . '/includes/modules/bulk/bulk-edit.php';

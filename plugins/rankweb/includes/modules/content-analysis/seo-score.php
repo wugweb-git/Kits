@@ -91,6 +91,54 @@ function rankweb_seo_score_site_canonical(): ?string {
 }
 
 /**
+ * What Search Insights (InsightWeb) already stored for an item, read only: Chrome's real-user Core Web Vitals (mobile, 75th
+ * percentile, from the weekly PageSpeed run) and Google's index state (URL Inspection). Anything not stored is null, which
+ * the score treats as Missing, never a fail. Filter rankweb_seo_score_reads can supply or replace the figures.
+ *
+ * @param int $id Post ID.
+ * @return array{lcp_ms: ?float, inp_ms: ?float, cls: ?float, indexed: ?bool}
+ */
+function rankweb_seo_score_reads( int $id ): array {
+	$out = array(
+		'lcp_ms'  => null,
+		'inp_ms'  => null,
+		'cls'     => null,
+		'indexed' => null,
+	);
+	if ( function_exists( 'insightweb_si_ready' ) && insightweb_si_ready() && function_exists( 'insightweb_si_object_path' ) && function_exists( 'insightweb_si_table' ) ) {
+		$path = insightweb_si_object_path( 'post', $id );
+		if ( '' !== $path ) {
+			global $wpdb;
+			$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Search Insights' own table, read only.
+				$wpdb->prepare(
+					"SELECT metric, value FROM %i WHERE src = 'psi' AND period = 'day' AND page = %s AND metric IN ( 'field-lcp-mobile', 'field-inp-mobile', 'field-cls-mobile' ) AND value IS NOT NULL ORDER BY d DESC",
+					insightweb_si_table( 'obs' ),
+					$path
+				)
+			);
+			$map  = array(
+				'field-lcp-mobile' => 'lcp_ms',
+				'field-inp-mobile' => 'inp_ms',
+				'field-cls-mobile' => 'cls',
+			);
+			foreach ( $rows as $r ) { // newest first: the first row of a metric is the one used
+				$key = $map[ (string) $r->metric ] ?? '';
+				if ( '' !== $key && null === $out[ $key ] ) {
+					$out[ $key ] = (float) $r->value;
+				}
+			}
+			if ( function_exists( 'insightweb_si_index_states' ) ) {
+				$states = (array) insightweb_si_index_states();
+				if ( isset( $states[ $path ] ) ) {
+					$out['indexed'] = (bool) $states[ $path ][0];
+				}
+			}
+		}
+	}
+	return (array) apply_filters( 'rankweb_seo_score_reads', $out, $id ) + $out;
+}
+
+/**
  * The inputs for the model, for one post. Anything not read stays Missing.
  *
  * @param WP_Post $post The page.
@@ -146,13 +194,14 @@ function rankweb_seo_score_inputs( WP_Post $post ): array {
 		)
 	);
 
-	// SEO-C2: what RankWeb knows. Core Web Vitals, indexed, images and the viewport are not read here: Missing until a source supplies them.
+	// SEO-C2: what RankWeb knows. Core Web Vitals and indexed come from Search Insights when it has them; images and the viewport are not read here: Missing until a source supplies them.
 	$schema_type = (string) get_post_meta( $id, '_rankweb_schema_type', true );
 	$known       = function_exists( 'rankweb_schema_types' ) ? (array) rankweb_schema_types() : array();
 	$https       = 'https' === (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
+	$reads       = rankweb_seo_score_reads( $id );
 	$c2          = array(
-		'cwv'             => RankWeb_Seo_Score::MISSING,
-		'indexed'         => RankWeb_Seo_Score::MISSING,
+		'cwv'             => RankWeb_Seo_Score::cwv( null === $reads['lcp_ms'] ? null : $reads['lcp_ms'] / 1000, $reads['inp_ms'], $reads['cls'] ),
+		'indexed'         => null === $reads['indexed'] ? RankWeb_Seo_Score::MISSING : ( $reads['indexed'] ? 100.0 : 0.0 ),
 		'canonical'       => RankWeb_Seo_Score::canonical( rankweb_seo_score_site_canonical() ),
 		'sitemap'         => ( 'publish' === $post->post_status && ! $noindex && '' === $post->post_password ) ? 100.0 : 0.0,
 		'structured_data' => RankWeb_Seo_Score::structured_data( $schema_type, true, in_array( $schema_type, $known, true ) ),
