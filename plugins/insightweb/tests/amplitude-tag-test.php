@@ -54,7 +54,7 @@ chk( '' === insightweb_amplitude_tag( $key, $on, true ), 'theme constant defined
 $html = insightweb_amplitude_tag( $key, $on );
 preg_match_all( '#<script\b([^>]*)>(.*?)</script>#s', $html, $m, PREG_SET_ORDER );
 chk( 2 === count( $m ), 'a key: exactly two script tags' );
-chk( 1 === preg_match( '#^\s*<script type="text/plain" data-wugweb-consent="analytics" data-src="https://cdn\.amplitude\.com/script/' . $key . '\.js"></script>#', $html ), 'first tag: the loader as data-src, inert, empty body' );
+chk( 1 === preg_match( '#^\s*<script type="text/plain" data-wugweb-consent="analytics" data-insightweb-amplitude="loader" data-src="https://cdn\.amplitude\.com/script/' . $key . '\.js"></script>#', $html ), 'first tag: the loader as data-src, inert, empty body' );
 chk( 0 === strpos( trim( $m[1][1] ), 'type="text/plain" data-wugweb-consent="analytics"' ) && false === strpos( $m[1][1], 'src=' ), 'second tag: inline, inert, no src' );
 chk( 0 === preg_match( '#<script(?![^>]*type="text/plain")#', $html ), 'no tag that runs by itself' );
 chk( 0 === preg_match( '#\ssrc=#', $html ), 'no src attribute: nothing is fetched before consent' );
@@ -74,6 +74,19 @@ $none = insightweb_amplitude_tag( $key, $off );
 chk( false === strpos( $none, 'sessionReplay' ), 'replay off: no session replay code' );
 chk( false !== strpos( $none, 'autocapture:false' ), 'autocapture off: autocapture:false in the init' );
 chk( false !== strpos( $none, 'Page Viewed' ), 'switches off: the events still go' );
+
+// Order: the consent block releases the loader and then this block, but a tool that does not wait for the loader would run this
+// block first. Set-up is one function, called from the SDK-present path, the loader's load event and a bounded timer, and it
+// guards itself against a second run (tests/amplitude-order-test.php runs it in Node in each order).
+chk( 1 === substr_count( $js, 'function go(){' ), 'order: the set-up is one function' );
+chk( false !== strpos( $js, 'function go(){if(done||!window.amplitude){return;}done=true;' ), 'order: it returns when already done or when the SDK is missing, and marks itself done first' );
+chk( false !== strpos( $js, 'if(window.amplitude){go();return;}' ), 'order: SDK already there: set-up now' );
+chk( false !== strpos( $js, 'addEventListener("load",go)' ), 'order: otherwise set-up runs from the loader\'s load event' );
+chk( 1 === preg_match( '/setInterval\(function\(\)\{n\+\+;if\(done\|\|window\.amplitude\|\|n>40\)\{clearInterval\(t\);go\(\);\}\},250\)/', $js ), 'order: a timer is the fallback, and it stops (at most 40 x 250 ms) and when done' );
+chk( 1 === substr_count( $js, 'amplitude.init(' ) && 1 === substr_count( $js, "track('Page Viewed')" ), 'order: one init and one Page Viewed in the code, both inside the one function' );
+chk( 1 === preg_match( '/try\{.*amplitude\.init\(.*Page Viewed.*\}catch\(x\)\{return;\}/s', $js ), 'order: the try/catch is kept around init and the page view' );
+chk( false !== strpos( $js, 'script[data-insightweb-amplitude="loader"]' ) && false !== strpos( $m[0][1], 'data-insightweb-amplitude="loader"' ), 'order: the loader tag carries the marker the inline code looks for' );
+chk( false === strpos( $m[1][1], 'data-insightweb-amplitude' ), 'order: the inline tag\'s own attributes do not carry the loader marker' );
 
 // Events: the same code as the theme's (inc/amplitude.php of the Wugweb Kits theme), so a report keeps its shape when the tag moves
 // from the theme to the plugin. The fixture is the theme's listener code, copied as it is.

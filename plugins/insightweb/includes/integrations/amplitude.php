@@ -138,11 +138,20 @@ if(a.host&&a.host!==location.host)return A.track('Outbound Link Clicked',p);},tr
 d.addEventListener('submit',function(e){var f=e.target;A.track('Form Submitted',{form:f.id||f.getAttribute('data-form_id')||f.className.split(' ')[0]||'form',page:location.pathname,section:sec(f)});},true);
 })();
 JS;
+	// One set-up function, called from whichever path finds the SDK first, and never run twice. The consent block releases the
+	// loader and then this block, but a consent tool that does not wait for the loader to finish would run this block first:
+	// then set-up runs from the loader's load event, with a polling fallback that stops after about ten seconds.
 	return '(function(){'
-		. 'if(!window.amplitude){return;}'
+		. 'var done=false;'
+		. 'function go(){if(done||!window.amplitude){return;}done=true;'
 		. 'try{' . $replay . 'window.amplitude.init("' . $key . '",{serverZone:"' . $zone . '",autocapture:' . $auto . '});'
 		. "window.amplitude.track('Page Viewed');}catch(x){return;}"
 		. $events
+		. '}'
+		. 'if(window.amplitude){go();return;}'
+		. 'var l=document.querySelector(\'script[data-insightweb-amplitude="loader"]\');'
+		. 'if(l){l.addEventListener("load",go);}'
+		. 'var n=0,t=setInterval(function(){n++;if(done||window.amplitude||n>40){clearInterval(t);go();}},250);'
 		. '})();';
 }
 
@@ -159,7 +168,7 @@ function insightweb_amplitude_tag( string $key, array $settings, bool $theme_loa
 	}
 	$settings = insightweb_amplitude_settings( $settings );
 	$attrs    = 'type="text/plain" data-wugweb-consent="analytics"';
-	return '<script ' . $attrs . ' data-src="https://cdn.amplitude.com/script/' . htmlspecialchars( $key, ENT_QUOTES ) . '.js"></script>' . "\n"
+	return '<script ' . $attrs . ' data-insightweb-amplitude="loader" data-src="https://cdn.amplitude.com/script/' . htmlspecialchars( $key, ENT_QUOTES ) . '.js"></script>' . "\n"
 		. '<script ' . $attrs . '>' . insightweb_amplitude_inline( $key, $settings ) . '</script>' . "\n";
 }
 

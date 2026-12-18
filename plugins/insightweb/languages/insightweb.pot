@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T12:46:32+00:00\n"
+"POT-Creation-Date: 2026-12-18T17:55:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -9054,43 +9054,43 @@ msgid_plural "%d addresses were already read, so they were dropped."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/integrations/amplitude.php:188
+#: includes/integrations/amplitude.php:197
 msgid "This does not look like an Amplitude project API key: it should be letters and digits only."
 msgstr ""
 
-#: includes/integrations/amplitude.php:192
+#: includes/integrations/amplitude.php:201
 msgid "The key has the right shape. Nothing was sent to Amplitude."
 msgstr ""
 
-#: includes/integrations/amplitude.php:205
+#: includes/integrations/amplitude.php:214
 msgid "The theme is loading Amplitude (its WUGWEB_AMPLITUDE_API_KEY setting). Remove it there, and this takes over with no other change. Until then InsightWeb prints nothing."
 msgstr ""
 
-#: includes/integrations/amplitude.php:210
+#: includes/integrations/amplitude.php:219
 msgid "Data region"
 msgstr ""
 
-#: includes/integrations/amplitude.php:211
+#: includes/integrations/amplitude.php:220
 msgid "United States"
 msgstr ""
 
-#: includes/integrations/amplitude.php:212
+#: includes/integrations/amplitude.php:221
 msgid "European Union"
 msgstr ""
 
-#: includes/integrations/amplitude.php:213
+#: includes/integrations/amplitude.php:222
 msgid "Session replay"
 msgstr ""
 
-#: includes/integrations/amplitude.php:214
+#: includes/integrations/amplitude.php:223
 msgid "Autocapture"
 msgstr ""
 
-#: includes/integrations/amplitude.php:242
+#: includes/integrations/amplitude.php:251
 msgid "Amplitude project API key (website analytics)"
 msgstr ""
 
-#: includes/integrations/amplitude.php:243
+#: includes/integrations/amplitude.php:252
 msgid "Amplitude → Settings → Projects → your project → API key. It runs only after a consent tool allows analytics. A check looks at the shape of the key only."
 msgstr ""
 
