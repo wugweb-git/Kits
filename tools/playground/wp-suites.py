@@ -40,7 +40,7 @@ SKIP: dict[str, str] = {
 #   "script": a script under the plugin folder, run in its own request after activation (fixture set-up, as run by hand)
 PLAIN_PERMALINKS = ("update_option( 'permalink_structure', '' ); global $wp_rewrite; "
                     "$wp_rewrite->set_permalink_structure( '' ); $wp_rewrite->flush_rules( true );")
-SEED_SCRIPT = "tests/playground-runner/seed.php"
+SEED_SCRIPT = "tests/playground-runner/rec-seed.php"
 SETUP: dict[str, dict] = {
     "plain-page-keys-wp-test.php": {"php": PLAIN_PERMALINKS, "label": "plain permalinks (set in this runner)"},
     "rec-handler-wp-test.php": {"script": SEED_SCRIPT, "label": SEED_SCRIPT},

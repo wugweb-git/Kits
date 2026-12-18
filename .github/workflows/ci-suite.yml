@@ -542,6 +542,8 @@ jobs:
       - name: Install Playground CLI (locked)
         working-directory: tools/playground
         run: npm ci
+      # uninstall-site-delete-wp-test.php is skipped here: it needs a multisite install, and this route builds a single site
+      # (the SKIP entry in tools/playground/wp-suites.py prints the reason). It is run by hand, not by this job.
       - name: Run every InsightWeb WordPress suite, each on its own fresh Playground (a failing line, a fatal or no result fails the job)
         working-directory: tools/playground
         run: python3 wp-suites.py --plugin ../../plugins/insightweb --results ../../dist/wp-suites --cli "npx --no-install wp-playground-cli"
