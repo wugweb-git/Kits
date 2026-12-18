@@ -8,18 +8,18 @@ Screen: one admin page, `?page=insightweb`, with one in-page navigation bar (the
 
 The bar is one row under the WordPress admin bar: the wordmark (to Overview), then each tab with its icon and label. The open tab is marked `aria-current="page"`.
 
-- With the WordPress menu open, the bar fits on one row from 1213 px wide; with the menu folded, from 1089 px. Below those widths (1212 px and 1088 px) the bar shows the wordmark and a Menu button, and the tabs open under the bar, with the groups as an accordion.
-- With scripts off the nine items stay on the bar and wrap onto rows inside it. Everything stays reachable.
+- With the WordPress menu open, the bar fits on one row from 1377 px wide; with the menu folded, from 1253 px. Below those widths (1376 px and 1252 px) the bar shows the wordmark and a Menu button, and the tabs open under the bar, with the groups as an accordion.
+- With scripts off the eleven items stay on the bar and wrap onto rows inside it. Everything stays reachable.
 
 ### The drop-down bar
 
 The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c784f, the cherry-picks of 011e7e0b, 6c54df70, 64a0f571 and 509fa7c7 on iw/nav-dropdowns-2). Verified in the code on origin/main:
 
-- The bar shows nine items: Overview, Search (Keywords, Rising, Pages), Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections), Skills, and More from Kits.
+- The bar shows eleven items: Overview, Keywords, Trending, Pages, Recommendations, Backlinks, Clarity, Site Health (Server, Check list), Settings (seven sections), Skills, and More from Kits. Two of them are groups: Site Health and Settings. Until 18 Dec 2026 Keywords, Rising and Pages sat under a Search drop-down. The owner's words that day: "rename rising to Trending / Trending will come on top nav bar / pages will also come on top nav bar / keywords will lso come on top nav bar / Serch wil disappear". So the Search group is gone, the three are top-level items where it was, and Rising is called Trending wherever a person reads it. Its tab key and address are unchanged (`?tab=rising`), as are its table, options and functions.
 - Skills starts a separate group at the right of the row. More from Kits is a lighter promotional item.
 - Each group is a button that opens its children in a panel. A group is also a link to its first child, so a click without script still lands somewhere. A click opens and closes a group; a mouse hover opens it on the desktop row, and hover never closes a panel the keyboard or a click opened.
-- The row fits from 1213 px (WordPress menu open) and from 1089 px (folded). At 1212 px and below (menu open) and 1088 px and below (folded), the groups become an accordion inside the Menu button.
-- With scripts off, the nine items stay on the bar. A group's children show in a panel under the group while it has focus or the pointer is over it. Below 600 px that panel spans the bar, and the bar sticks to the top of the screen on phones (600 px and below).
+- The row fits from 1377 px (WordPress menu open) and from 1253 px (folded); it needs 1216 px, measured with the drop-downs closed. At 1376 px and below (menu open) and 1252 px and below (folded), the groups become an accordion inside the Menu button.
+- With scripts off, the eleven items stay on the bar. A group's children show in a panel under the group while it has focus or the pointer is over it. Below 600 px that panel spans the bar, and the bar sticks to the top of the screen on phones (600 px and below).
 
 ## Tabs
 
@@ -28,7 +28,7 @@ The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c7
 | Overview | Totals (7, 28, 90 days), clicks per day, top pages, then the boxes below. Each box loads on its own (`insightweb_box` AJAX, three tries, then a Retry button on that box). | Stored data only |
 | Keywords | The keyword table: score (a small ring with the figure), recommended use, priority P1 to P3, status, topic, page, clicks, impressions, position, change, Bing, tool columns, suggested action. Views: All, P1, P2, P3, Gaps, Conflicts, Quick wins, Decided, Tracked not ranking, Entities. One filter bar, bulk priority overrides. | Search Console, GA4, Bing, imports |
 | Recommendations | Stored issues in two places: Fix first (ranked by priority) and Investigate (not ranked; each names what is missing). Views by state: Open, Deferred, Rejected, Done, Checked, No longer applies, and Indexing (the open not-indexed groups by value). Opening the tab only reads; the daily job writes. | Rules and stored data |
-| Rising | Rising terms with sources, growth, matching page and status. Add a term; paste Trends figures or topics. | Trends, GDELT, Google Alerts, pastes |
+| Trending | Trending terms (tab key `rising`) with sources, growth, matching page and status. Add a term; paste Trends figures or topics. | Trends, GDELT, Google Alerts, pastes |
 | Pages | One row per page: search figures, keywords owned, GA4 sessions, Clarity, PageSpeed, Bing, index status, Rank Math score, Clarity note. Below the table, the AI search section: per page over 28 days, AI referral sessions, citations, engines, and crawler visits by kind, with a "Cited, not crawled lately" flag, which starts once 28 days of crawler visits are stored. | Site Kit, Clarity, Rank Math, GA4, imported citations, own counting |
 | Backlinks | Last read per source; the links table (linking site, page, anchor, DR); Import links. | GSC Links export, Ahrefs, pastes |
 | Clarity | Behaviour totals per page (sessions, scroll depth, dead and rage clicks, quick backs, errors, devices, flag). | Clarity export API |
@@ -38,11 +38,11 @@ The drop-down bar is on origin/main (commits ec3601c9, 14c39b4e, c95eb311, 4e0c7
 | Settings | Seven groups, below. | Options |
 | More from Kits | Other plugins. Last in the bar. | Registry |
 
-The tab order is Overview, Keywords, Recommendations, Rising, Pages, Backlinks, Clarity, Server, Check list, Skills, Settings, More from Kits.
+The tab order in code is Overview, Keywords, Recommendations, Trending, Pages, Backlinks, Clarity, Server, Check list, Skills, Settings, More from Kits.
 
 ## Overview boxes (in order)
 
-Daily jobs (with Run buttons) · Setup step (only while Google Alerts feeds are unset) · Site notes · Priorities · Recommendations · Quick wins · Rising this week · Movers · Brand · AI referrals · AI citations and prompts (imported) · Top referrers · Campaigns (only when events are declared) · Not found (404s) · Index status · Request indexing (10 a day) · Discover and Google News · Clarity · Searches on our site · Content gaps. An empty box says "Nothing here yet".
+Daily jobs (with Run buttons) · Setup step (only while Google Alerts feeds are unset) · Site notes · Priorities · Recommendations · Quick wins · Trending this week · Movers · Brand · AI referrals · AI citations and prompts (imported) · Top referrers · Campaigns (only when events are declared) · Not found (404s) · Index status · Request indexing (10 a day) · Discover and Google News · Clarity · Searches on our site · Content gaps. An empty box says "Nothing here yet".
 
 **Request indexing** lists at most 10 pages that are not indexed, with why, their impressions, and a Requested button on each row. Pages with no inbound internal links come first, then the ones with most impressions. Pressing Requested leaves the page off the list for 14 days, then it is listed again. The list sends nothing to Google; the owner asks Google by hand in Search Console.
 
