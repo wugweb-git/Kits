@@ -162,6 +162,28 @@ function insightweb_si_path( string $url ): string {
 }
 
 /**
+ * The stored page of a Search Console query-page row (B8): insightweb_si_path(), with the plain-permalink query kept (?p=,
+ * ?page_id=, digits only). Without it every post on a plain-permalink site is stored as "/". A pretty address has no such
+ * query, so it is stored as before; tracking parameters are cut.
+ *
+ * @param string $url A page address from Search Console.
+ */
+function insightweb_si_qp_page( string $url ): string {
+	$path = insightweb_si_path( $url );
+	if ( '' === $path ) {
+		return '';
+	}
+	parse_str( strtolower( (string) wp_parse_url( $url, PHP_URL_QUERY ) ), $args );
+	$keep = array();
+	foreach ( array( 'p', 'page_id' ) as $key ) {
+		if ( isset( $args[ $key ] ) && is_string( $args[ $key ] ) && 1 === preg_match( '/^\d+$/', $args[ $key ] ) ) {
+			$keep[] = $key . '=' . $args[ $key ];
+		}
+	}
+	return empty( $keep ) ? $path : $path . '?' . implode( '&', $keep );
+}
+
+/**
  * The site's trailing slash rule: 'add' when its permalinks end in /, 'strip' when they do not, '' with plain
  * permalinks (paths are left as they come). Filter insightweb_si_trailing_slash.
  */

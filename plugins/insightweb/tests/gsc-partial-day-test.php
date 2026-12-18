@@ -28,6 +28,7 @@ class WP_Error {
 function insightweb_si_table( $t ) { return 'wp_insightweb_' . $t; }
 function insightweb_conn_blocked( $id ) { return false; }
 function insightweb_si_path( $u ) { return (string) wp_parse_url_path( $u ); }
+function insightweb_si_qp_page( $u ) { return insightweb_si_path( $u ); }
 function wp_parse_url_path( $u ) { $p = parse_url( $u, PHP_URL_PATH ); return $p ? $p : $u; }
 function insightweb_si_norm( $q ) { return strtolower( trim( $q ) ); }
 function insightweb_si_kw_ids( $labels, $role ) { $o = array(); foreach ( $labels as $i => $l ) { $o[ insightweb_si_norm( $l ) ] = $i + 1; } return $o; }

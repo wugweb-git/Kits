@@ -284,7 +284,7 @@ function insightweb_si_gsc_store_day( string $day, array $data ) {
 			if ( ! $id ) {
 				continue;
 			}
-			$page   = 'qp' === $key ? insightweb_si_path( (string) ( $r[0][2] ?? '' ) ) : '';
+			$page   = 'qp' === $key ? insightweb_si_qp_page( (string) ( $r[0][2] ?? '' ) ) : '';
 			$vals[] = array( $id, $page, $key, $r[1], $r[2], $r[3] );
 		}
 	}
