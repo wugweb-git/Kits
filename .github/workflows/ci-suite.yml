@@ -258,6 +258,7 @@ jobs:
           php plugins/insightweb/tests/bing-kw-budget-test.php
           php plugins/insightweb/tests/rec-open-cap-test.php
           php plugins/insightweb/tests/alerts-run-result-test.php
+          php plugins/insightweb/tests/alerts-feeds-test.php
           php plugins/insightweb/tests/crawl-check-pacing-test.php
           php plugins/insightweb/tests/psi-repair-backup-test.php
           php plugins/insightweb/tests/psi-timeout-test.php

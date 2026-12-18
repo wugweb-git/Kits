@@ -75,6 +75,7 @@ require_once INSIGHTWEB_DIR . 'includes/integrations/connection-actions.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/connections.php';
 require_once INSIGHTWEB_DIR . 'admin/sections/settings/schedule.php';
 require_once INSIGHTWEB_DIR . 'includes/integrations/bing.php'; // The key test uses its refusal words, as the bootstrap loads it.
+require_once INSIGHTWEB_DIR . 'includes/integrations/alerts.php'; // The feed key test uses the feed address rule, as the bootstrap loads it.
 
 /* 1. State machine */
 $sk = array( 'provider_label' => 'Site Kit', 'plugin' => 'active' );

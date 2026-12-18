@@ -224,7 +224,7 @@ function insightweb_skills_builtin(): array {
 			'id'     => 'alerts',
 			'group'  => 'collect',
 			'name'   => __( 'Google Alerts mentions', 'insightweb' ),
-			'what'   => __( 'Reads up to two Google Alerts feeds you pasted under Keys. Every item becomes a Links row of type Mention: the page that mentions you (Google\'s redirect removed), its title as the anchor, linked to your home page. A type or hidden flag you set is never changed.', 'insightweb' ),
+			'what'   => __( 'Reads the Google Alerts feeds you pasted on Settings → Connections (three key feeds, and more added there, 20 in all). Every item becomes a Links row of type Mention: the page that mentions you (Google\'s redirect removed), its title as the anchor, linked to your home page. A type or hidden flag you set is never changed.', 'insightweb' ),
 			'why'    => __( 'Catches mentions that Search Console and Bing do not list.', 'insightweb' ),
 			'when'   => __( 'Every day (08:10 site time), only while a feed address is saved.', 'insightweb' ),
 			'reads'  => __( 'The alert feed addresses you saved.', 'insightweb' ),

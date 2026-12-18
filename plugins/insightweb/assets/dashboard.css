@@ -1369,9 +1369,10 @@
 #insightweb_dashboard .insightweb-row__desc { line-height: 1.35; }
 #insightweb_dashboard .insightweb-row__status,
 #insightweb_dashboard .insightweb-row__actions { min-width: 0; }
-/* Full-width row children: the Ahrefs and Semrush cards, the row's edit form and the Remove confirmation. */
+/* Full-width row children: the Ahrefs and Semrush cards, the Google Alerts feed list, the row's edit form and the Remove confirmation. */
 #insightweb_dashboard .insightweb-ahrefs-card,
 #insightweb_dashboard .insightweb-semrush-card,
+#insightweb_dashboard .insightweb-alerts-feeds,
 #insightweb_dashboard .insightweb-row > .iw-add,
 #insightweb_dashboard .iw-confirm { grid-column: 1 / -1; }
 #insightweb_dashboard .insightweb-row > .iw-add { margin-top: var(--insightweb-gap); }
