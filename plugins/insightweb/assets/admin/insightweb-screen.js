@@ -116,6 +116,14 @@
 		d.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape' && bar.classList.contains('is-open')) { setMenu(false); if (btn) { btn.focus(); } }
 		});
+		// A click on a tab or section starts a page load. The bar shows a line under it until the next page replaces this one, or until this page
+		// comes back from the back/forward cache. A new-tab click, a modified click and a click another handler cancelled do not start one.
+		bar.addEventListener('click', function (e) {
+			var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+			if (!a || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || (a.target && a.target !== '_self')) { return; }
+			setTimeout(function () { if (!e.defaultPrevented) { bar.classList.add('is-pending'); } }, 0);
+		});
+		window.addEventListener('pageshow', function () { bar.classList.remove('is-pending'); });
 	}
 	// Manage menu (Settings > Connections): Escape closes it and returns focus to its Manage button; a click outside closes it.
 	function manage() {
