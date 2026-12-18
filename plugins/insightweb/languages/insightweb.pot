@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T07:08:43+00:00\n"
+"POT-Creation-Date: 2026-12-18T07:25:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: insightweb\n"
@@ -92,6 +92,19 @@ msgstr ""
 msgid "Not deleted: type DELETE to confirm."
 msgstr ""
 
+#: admin/assets.php:25
+#: admin/pages/keywords.php:151
+#: admin/pages/pages.php:274
+#: admin/sections/settings/connections.php:1049
+#: admin/sections/settings/import.php:424
+#: includes/integrations/custom-integrations.php:746
+msgid "Cancel"
+msgstr ""
+
+#: admin/assets.php:25
+msgid "Confirm"
+msgstr ""
+
 #: admin/components.php:67
 msgid "Top 3"
 msgstr ""
@@ -108,25 +121,25 @@ msgstr ""
 msgid "Beyond page 2"
 msgstr ""
 
-#: admin/components.php:162
+#: admin/components.php:194
 msgid "Actions"
 msgstr ""
 
-#: admin/components.php:184
+#: admin/components.php:216
 msgid "Stale"
 msgstr ""
 
 #. translators: 1: connected services, 2: all services.
-#: admin/components.php:236
+#: admin/components.php:268
 #, php-format
 msgid "%1$d of %2$d connected"
 msgstr ""
 
-#: admin/components.php:264
+#: admin/components.php:296
 msgid "Table"
 msgstr ""
 
-#: admin/components.php:266
+#: admin/components.php:298
 #: admin/help-tab.php:33
 #: admin/menu.php:27
 #: admin/menu.php:75
@@ -134,7 +147,7 @@ msgstr ""
 msgid "Overview"
 msgstr ""
 
-#: admin/components.php:266
+#: admin/components.php:298
 #: admin/help-tab.php:36
 #: admin/menu.php:35
 #: admin/tab-nav.php:86
@@ -142,27 +155,27 @@ msgid "Settings"
 msgstr ""
 
 #. translators: 1: the table's name (a heading or a tab), 2: its number under that name.
-#: admin/components.php:285
+#: admin/components.php:317
 #, php-format
 msgid "%1$s, table %2$d"
 msgstr ""
 
-#: admin/components.php:458
+#: admin/components.php:490
 msgid "Filters"
 msgstr ""
 
-#: admin/components.php:463
 #: admin/components.php:495
+#: admin/components.php:527
 msgid "Apply"
 msgstr ""
 
-#: admin/components.php:491
+#: admin/components.php:523
 #: includes/imports/links-import.php:439
 msgid "Rows"
 msgstr ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:500
+#: admin/components.php:532
 #, php-format
 msgid "%d filter active"
 msgid_plural "%d filters active"
@@ -170,12 +183,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of filters in use.
-#: admin/components.php:500
+#: admin/components.php:532
 #: admin/tables/class-insightweb-keywords-table.php:461
 msgid "Clear filters"
 msgstr ""
 
-#: admin/components.php:531
+#: admin/components.php:563
 #: admin/sections/overview/campaigns.php:106
 #: admin/sections/overview/site-notes.php:35
 #: admin/tables/class-insightweb-server-table.php:51
@@ -187,128 +200,128 @@ msgstr ""
 msgid "Day"
 msgstr ""
 
-#: admin/components.php:547
+#: admin/components.php:579
 msgid "Not enough days yet to draw a chart."
 msgstr ""
 
 #. translators: 1: chart name, 2: first day, 3: last day, 4: highest value.
-#: admin/components.php:558
+#: admin/components.php:590
 #, php-format
 msgid "%1$s, %2$s to %3$s, highest %4$s."
 msgstr ""
 
-#: admin/components.php:590
+#: admin/components.php:622
 msgid "Dashed line: a site note"
 msgstr ""
 
-#: admin/components.php:708
-#: admin/sections/settings/connections.php:1155
+#: admin/components.php:740
+#: admin/sections/settings/connections.php:1156
 msgid "Connections"
 msgstr ""
 
-#: admin/components.php:708
+#: admin/components.php:740
 #: admin/sections/settings/keys.php:762
 msgid "Other keys"
 msgstr ""
 
-#: admin/components.php:709
+#: admin/components.php:741
 msgid "Schedule"
 msgstr ""
 
-#: admin/components.php:709
+#: admin/components.php:741
 #: admin/sections/settings/schedule-and-data.php:21
 msgid "Schedule and run now"
 msgstr ""
 
-#: admin/components.php:709
+#: admin/components.php:741
 #: admin/sections/settings/schedule-and-data.php:22
 msgid "Keyword map seed"
 msgstr ""
 
-#: admin/components.php:710
+#: admin/components.php:742
 #: admin/sections/settings/numbers.php:22
 msgid "Numbers"
 msgstr ""
 
-#: admin/components.php:710
+#: admin/components.php:742
 #: includes/functions/rising.php:54
 #: includes/functions/rising.php:947
 msgid "News (GDELT)"
 msgstr ""
 
-#: admin/components.php:710
+#: admin/components.php:742
 #: includes/integrations/bing.php:604
 msgid "Bing searches"
 msgstr ""
 
-#: admin/components.php:710
+#: admin/components.php:742
 #: includes/integrations/search-console-types.php:668
 msgid "Search Console Page indexing"
 msgstr ""
 
-#: admin/components.php:711
+#: admin/components.php:743
 #: admin/sections/settings/import.php:283
 msgid "Import"
 msgstr ""
 
-#: admin/components.php:711
+#: admin/components.php:743
 #: includes/imports/tool-imports.php:246
 msgid "Seeds for keyword tools"
 msgstr ""
 
-#: admin/components.php:712
+#: admin/components.php:744
 msgid "Reports and counting"
 msgstr ""
 
-#: admin/components.php:712
+#: admin/components.php:744
 #: includes/cron/snapshot.php:256
 msgid "Monthly snapshot"
 msgstr ""
 
-#: admin/components.php:712
+#: admin/components.php:744
 #: admin/pages/skills.php:358
 #: includes/cron/report-email.php:149
 msgid "Search report by email"
 msgstr ""
 
-#: admin/components.php:712
+#: admin/components.php:744
 #: admin/pages/skills.php:454
 #: public/visitors.php:391
 msgid "Visitor counting"
 msgstr ""
 
-#: admin/components.php:712
+#: admin/components.php:744
 #: admin/pages/skills.php:442
 #: public/telemetry-404.php:236
 msgid "404 and search log"
 msgstr ""
 
-#: admin/components.php:712
+#: admin/components.php:744
 #: admin/pages/skills.php:370
 #: includes/functions/change-log.php:441
 msgid "Record site changes"
 msgstr ""
 
-#: admin/components.php:713
+#: admin/components.php:745
 #: admin/sections/settings/content-types.php:69
 msgid "Content types"
 msgstr ""
 
-#: admin/components.php:714
+#: admin/components.php:746
 msgid "Data"
 msgstr ""
 
-#: admin/components.php:714
+#: admin/components.php:746
 #: admin/sections/settings/schedule-and-data.php:29
 msgid "Keeping data"
 msgstr ""
 
-#: admin/components.php:714
+#: admin/components.php:746
 #: admin/sections/settings/schedule-and-data.php:34
 msgid "Delete Search Insights data"
 msgstr ""
 
-#: admin/components.php:759
+#: admin/components.php:791
 msgid "Settings groups"
 msgstr ""
 
@@ -556,14 +569,6 @@ msgstr ""
 msgid "Save decision"
 msgstr ""
 
-#: admin/pages/keywords.php:151
-#: admin/pages/pages.php:274
-#: admin/sections/settings/connections.php:1049
-#: admin/sections/settings/import.php:424
-#: includes/integrations/custom-integrations.php:746
-msgid "Cancel"
-msgstr ""
-
 #: admin/pages/keywords.php:159
 msgid "Decision saved: the suggestion no longer shows as open."
 msgstr ""
@@ -605,9 +610,9 @@ msgstr ""
 
 #: admin/pages/links.php:86
 #: admin/pages/rising.php:95
-#: admin/sections/settings/connections.php:1160
 #: admin/sections/settings/connections.php:1161
-#: admin/sections/settings/connections.php:1163
+#: admin/sections/settings/connections.php:1162
+#: admin/sections/settings/connections.php:1164
 #: includes/integrations/google-sa.php:694
 #: includes/integrations/rest-reader.php:765
 msgid "Saved."
@@ -1158,7 +1163,7 @@ msgstr ""
 
 #: admin/pages/recommendations.php:282
 #: admin/sections/overview/site-notes.php:23
-#: admin/sections/skills/own.php:147
+#: admin/sections/skills/own.php:149
 #: admin/tables/class-insightweb-checklist-table.php:162
 #: includes/integrations/custom-integrations.php:498
 msgid "Remove"
@@ -2648,7 +2653,7 @@ msgstr ""
 #. translators: 1: service name, 2: result of the test.
 #. translators: 1: Helped, No change or Worse, 2: the check's note: the click rate or position in both windows, and the rest of the site.
 #: admin/screen.php:121
-#: admin/sections/settings/connections.php:1170
+#: admin/sections/settings/connections.php:1171
 #: includes/functions/rec-view.php:688
 #, php-format
 msgid "%1$s: %2$s"
@@ -3973,31 +3978,31 @@ msgid "Search integrations"
 msgstr ""
 
 #. translators: %s: date and time.
-#: admin/sections/settings/connections.php:1063
+#: admin/sections/settings/connections.php:1064
 #, php-format
 msgid "Last data %s"
 msgstr ""
 
 #. translators: %s: date and time.
-#: admin/sections/settings/connections.php:1063
+#: admin/sections/settings/connections.php:1064
 msgid "No data yet. The first read is at the next run."
 msgstr ""
 
 #. translators: %s: reason the icon could not be fetched.
-#: admin/sections/settings/connections.php:1065
+#: admin/sections/settings/connections.php:1066
 #, php-format
 msgid "Icon: %s"
 msgstr ""
 
-#: admin/sections/settings/connections.php:1085
+#: admin/sections/settings/connections.php:1086
 msgid "Test"
 msgstr ""
 
-#: admin/sections/settings/connections.php:1159
+#: admin/sections/settings/connections.php:1160
 msgid "Removed."
 msgstr ""
 
-#: admin/sections/settings/connections.php:1173
+#: admin/sections/settings/connections.php:1174
 msgid "Where the figures come from. Connect keeps reading a service every day; Disconnect pauses it and keeps what is stored."
 msgstr ""
 
@@ -4993,7 +4998,13 @@ msgid "Describe something this site does with the plugin that the list does not 
 msgstr ""
 
 #. translators: %s: skill name.
-#: admin/sections/skills/own.php:147
+#: admin/sections/skills/own.php:145
+#, php-format
+msgid "Remove the skill %s? This cannot be undone."
+msgstr ""
+
+#. translators: %s: skill name.
+#: admin/sections/skills/own.php:149
 #, php-format
 msgid "Remove %s"
 msgstr ""
