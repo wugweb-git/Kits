@@ -742,6 +742,9 @@ function insightweb_custom_form_html(): string {
 	// The guidance column: beside the form on wide screens. Each service's own card: logo, short name, the full label as the qualifier, and the description the plugin already holds.
 	$out .= '<aside class="iw-guide" aria-label="' . esc_attr__( 'About the chosen service', 'insightweb' ) . '">';
 	foreach ( $svc as $o ) {
+		if ( '' === trim( (string) $o['guide'] ) ) {
+			continue; // no text for this service: no card, so no empty box
+		}
 		$out .= '<div class="iw-guide__text" data-svc="' . esc_attr( $o['id'] ) . '"><div class="iw-guide__head"><span class="iw-guide__logo">' . insightweb_brand_chip_img( insightweb_custom_service_brand( (string) $o['id'] ), (string) $o['short'], '' !== (string) $o['icon'] ? insightweb_conn_icon_url( (string) $o['icon'] ) : '' ) . '</span><h3 class="iw-guide__name">' . esc_html( $o['short'] ) . '</h3></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the chip is escaped inside.
 		if ( $o['label'] !== $o['short'] ) {
 			$out .= '<p class="iw-guide__qualifier">' . esc_html( $o['label'] ) . '</p>';

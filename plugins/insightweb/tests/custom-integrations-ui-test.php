@@ -254,5 +254,15 @@ t( $in_782( $admin_css, 'body.pw-ui .insightweb-row button[name="do"][value="che
 t( $in_782( $admin_css, 'body.pw-ui .insightweb-manage > summary { min-height: 2.75rem; }' ), 'touch: the Manage button is 44 px tall at 782 px and below' );
 t( $in_782( $admin_css, 'body.pw-ui .insightweb-menu__item { min-height: 2.75rem; }' ), 'touch: the Manage menu items are 44 px tall at 782 px and below' );
 
+// Add form polish: every grid service (the registry, the drivers and the presets, not only the built-ins) has its guidance
+// rule in the stylesheet, so a chosen tile never shows an empty guidance column.
+$real_ids = array( 'kind:generic', 'kind:openseo', 'kind:openrush', 'kind:serp', 'kind:openserp', 'kind:scrapingdog', 'kind:cloro', 'kind:treg', 'kind:openai-ads', 'kind:meta', 'kind:pinterest', 'preset:meta-insights', 'preset:pinterest-ads', 'preset:openai-conversion-insights', 'sitekit:search-console', 'sitekit:analytics-4', 'sitekit:pagespeed-insights', 'sitekit:adsense' );
+foreach ( $real_ids as $rid ) {
+	t( false !== strpos( $admin_css, 'value="' . $rid . '"]:checked) .iw-guide__text' ), 'guide: the stylesheet shows the guidance for ' . $rid );
+}
+// A service with no guidance text prints no card (no empty box).
+$cust_src = (string) file_get_contents( INSIGHTWEB_DIR . 'includes/integrations/custom-integrations.php' );
+t( false !== strpos( $cust_src, "if ( '' === trim( (string) \$o['guide'] ) ) {" ), 'guide: a service with no text prints no card' );
+
 echo $fails ? "\n$fails failed\n" : "\nall ok\n";
 exit( $fails ? 1 : 0 );
