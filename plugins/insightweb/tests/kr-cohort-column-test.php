@@ -98,5 +98,11 @@ el( 0 === strpos( $desc, 's.kr_cohort IS NULL, s.kr_cohort ASC' ), 'sort: the co
 el( false !== strpos( $desc, 's.score DESC' ) && false !== strpos( $asc, 's.score ASC' ), 'sort: score follows the direction within each cohort' );
 el( false !== strpos( $desc, "s.kr_status = 'not_enough_data'" ) && strpos( $desc, "s.kr_status = 'not_enough_data'" ) < strpos( $desc, 's.score DESC' ), 'sort: "not enough data" is last inside its cohort' );
 
+// The cohort name stays on one line at 1440 px: the rule is in the admin stylesheet source and its generated outputs.
+$admin = (string) file_get_contents( __DIR__ . '/../assets/admin.css' );
+el( 1 === preg_match( '/body\.pw-ui \.wp-list-table td\.column-cohort\s*\{[^}]*white-space:\s*nowrap/', $admin ), 'the cohort column does not wrap (admin.css, the Keywords tab)' );
+$dash = (string) file_get_contents( __DIR__ . '/../assets/dashboard.css' );
+el( 1 === preg_match( '/td\.column-cohort\s*\{[^}]*white-space:\s*nowrap/', $dash ), 'the cohort column does not wrap (dashboard.css)' );
+
 echo $bad ? "kr-cohort-column: {$bad} FAIL, {$ok} ok\n" : "kr-cohort-column: ok={$ok} FAIL=0\n";
 exit( $bad ? 1 : 0 );

@@ -759,6 +759,7 @@
 #insightweb_dashboard .wp-list-table th.column-sources, #insightweb_dashboard .wp-list-table td.column-sources { width: 12%; }
 #insightweb_dashboard .wp-list-table th.column-growth, #insightweb_dashboard .wp-list-table td.column-growth { width: 1%; text-align: right; }
 #insightweb_dashboard .wp-list-table td.column-growth { white-space: nowrap; }
+#insightweb_dashboard .wp-list-table td.column-cohort { white-space: nowrap; } /* Keyword Rank G9: "Striking distance" stays on one line at 1440 px */
 #insightweb_dashboard .wp-list-table thead th { white-space: normal; } /* headers wrap at spaces, so a table is as narrow as its values allow */
 #insightweb_dashboard .wp-list-table th.column-first_seen, #insightweb_dashboard .wp-list-table td.column-first_seen, #insightweb_dashboard .wp-list-table th.column-last_seen, #insightweb_dashboard .wp-list-table td.column-last_seen { width: 1%; }
 #insightweb_dashboard .wp-list-table td.column-first_seen, #insightweb_dashboard .wp-list-table td.column-last_seen { white-space: nowrap; }
