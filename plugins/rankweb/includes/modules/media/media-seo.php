@@ -103,7 +103,7 @@ function rankweb_media_caption_for( int $id ): string {
 add_action(
 	'admin_menu',
 	function () {
-		add_submenu_page( RANKWEB_SEO_MENU, __( 'Images', 'rankweb' ), __( 'Images', 'rankweb' ), 'manage_options', 'rankweb-images', 'rankweb_screen_images' );
+		add_submenu_page( RANKWEB_SEO_MENU, __( 'Image SEO', 'rankweb' ), __( 'Image SEO', 'rankweb' ), 'manage_options', 'rankweb-images', 'rankweb_screen_images' );
 	}
 );
 

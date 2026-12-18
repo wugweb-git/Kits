@@ -158,11 +158,20 @@ $GLOBALS['wpdb'] = new class() {
 	}
 };
 
+// Posts for the /sitemap/ page check: id => object; wp_trash_post() records the id.
+function get_post( $id ) {
+	return $GLOBALS['t_posts'][ (int) $id ] ?? null;
+}
+function wp_trash_post( $id ) {
+	$GLOBALS['t']['trashed'][] = (int) $id;
+	return true;
+}
+
 function t_run( string $root ): void {
 	include $root . '/uninstall.php';
 }
 
-$documented = array( 'rankweb_faq_off_types', 'rankweb_seo_keep_listings', 'rankweb_default_share_image', 'rankweb_seo_endpoints_last', 'rankweb_seo_cache_gen', 'rankweb_seo_press_kw_1103', 'rankweb_seed_redirects_version', 'rankweb_sitemap_filtered', 'rankweb_html_sitemap_page', 'rankweb_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'rankweb_link_db', 'rankweb_link_index_version', 'rankweb_link_page_version', 'rankweb_link_index_built', 'rankweb_link_audit_state', 'rankweb_link_audit_summary', 'rankweb_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'rankweb_seo_delete_data' );
+$documented = array( 'rankweb_faq_off_types', 'rankweb_seo_keep_listings', 'rankweb_default_share_image', 'rankweb_seo_endpoints_last', 'rankweb_seo_cache_gen', 'rankweb_seo_press_kw_1103', 'rankweb_seed_redirects_version', 'rankweb_sitemap_filtered', 'rankweb_html_sitemap_page', 'rankweb_faq_experiment', 'rankweb_health_log', 'rankweb_health_schema', 'rankweb_link_db', 'rankweb_link_index_version', 'rankweb_link_page_version', 'rankweb_link_index_built', 'rankweb_link_audit_state', 'rankweb_link_audit_summary', 'rankweb_link_audit_checks', 'rankweb_caps', 'rankweb_redirect_categories', 'rankweb_redirect_db', 'rankweb_redirect_active', 'rankweb_brand_logos', 'rankweb_conn_rankmath', 'rankweb_seo_delete_data' );
 $events     = array( 'rankweb_seo_fill_daily', 'rankweb_seo_endpoints_watchdog', 'rankweb_seo_sitemap_daily', 'rankweb_faq_index_build', 'rankweb_health_build', 'rankweb_link_index_build', 'rankweb_link_audit', 'rankweb_video_sync' );
 $seed       = function ( bool $delete ): array {
 	$o = array(
@@ -185,8 +194,12 @@ $seed       = function ( bool $delete ): array {
 // 1. Delete data off: options and tables stay; events are still taken off.
 $GLOBALS['t_uploads'] = $tmp . '/uploads-1';
 $GLOBALS['t_roles']   = array( new T_Role( array( 'manage_rankweb' ) ) );
-t_reset( $seed( false ) );
+$GLOBALS['t_posts'] = array( 9 => (object) array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<!-- wp:shortcode -->[rankweb_html_sitemap]<!-- /wp:shortcode -->' ) );
+$o = $seed( false );
+$o['rankweb_html_sitemap_page'] = 9;
+t_reset( $o );
 t_run( $root );
+$check( empty( $GLOBALS['t']['trashed'] ), 'switch off: the sitemap page stays' );
 $check( array() === $GLOBALS['t']['deleted'] && array() === $GLOBALS['t']['queries'], 'switch off: no option deleted, no query run' );
 $check( ! is_dir( $tmp . '/uploads-1' ), 'switch off: no backup folder is made' );
 $missing = array_diff( $events, $GLOBALS['t']['cleared'] );
@@ -196,12 +209,17 @@ $check( array() === $GLOBALS['t']['roles'], 'switch off: the capability stays on
 // 2. Delete data on.
 $GLOBALS['t_uploads']  = $tmp . '/uploads-2';
 $GLOBALS['t_roles']    = array( new T_Role( array( 'manage_rankweb', 'read' ) ), new T_Role( array( 'read' ) ) );
-t_reset( $seed( true ) );
+$o = $seed( true );
+$o['rankweb_html_sitemap_page'] = 9;
+$o['rankweb_brand_logos']       = array( 'google' => 5 );
+$o['rankweb_conn_rankmath']     = '1';
+t_reset( $o );
 $GLOBALS['t']['fs_dirs'] = array( WP_CONTENT_DIR . '/cache/rankweb', $tmp . '/uploads-2/rankweb-fonts', WP_CONTENT_DIR . '/cache/other' );
 t_run( $root );
 $t = $GLOBALS['t'];
 $check( ! array_diff( $documented, $t['deleted'] ), 'switch on: every documented option is deleted' . ( array_diff( $documented, $t['deleted'] ) ? ' (missing: ' . implode( ', ', array_diff( $documented, $t['deleted'] ) ) . ')' : '' ) );
 $check( in_array( 'rankweb_seo_settings', $t['deleted'], true ), 'switch on: rankweb_seo_settings is deleted' );
+$check( array( 9 ) === ( $t['trashed'] ?? array() ), 'switch on: the /sitemap/ page RankWeb made goes to the Trash' );
 $check( ! array_intersect( array( 'blogname', 'unrelated_plugin_option', 'rank_math_modules' ), $t['deleted'] ), 'switch on: options that are not RankWeb\'s are untouched' );
 $check( ! array_diff( array( 'rankweb_health', 'rankweb_faq_counts', 'rankweb_faq_index', 'rankweb_html_sitemap', 'rankweb_seed_redirects_wait', 'rankweb_sitemap_dir_pairs' ), $t['transients'] ), 'switch on: the named transients are deleted' );
 $like = str_replace( '\\', '', implode( ' | ', $t['queries'] ) ); // esc_like() escapes the underscores
@@ -235,6 +253,16 @@ $o['rankweb_seo_settings'] = array( 'search-insights' => array( 'n' => 1 ), 'oth
 t_reset( $o );
 t_run( $root );
 $check( array( 'search-insights' => array( 'n' => 1 ) ) === $GLOBALS['t']['opts']['rankweb_seo_settings'] && ! in_array( 'rankweb_seo_settings', $GLOBALS['t']['deleted'], true ), 'switch on: rankweb_seo_settings keeps only the search-insights key' );
+
+// 3b. A sitemap page the owner has written in stays.
+$GLOBALS['t_uploads'] = $tmp . '/uploads-3b';
+$GLOBALS['t_posts']   = array( 9 => (object) array( 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => '<p>Our pages</p>[rankweb_html_sitemap]' ) );
+$o                    = $seed( true );
+$o['rankweb_html_sitemap_page'] = 9;
+t_reset( $o );
+t_run( $root );
+$check( empty( $GLOBALS['t']['trashed'] ), 'switch on: a sitemap page with the owner\'s own text stays' );
+$GLOBALS['t_posts'] = array();
 
 // 4. No backup, no delete.
 $blocked = $tmp . '/blocked';

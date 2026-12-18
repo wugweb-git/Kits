@@ -41,9 +41,10 @@ function rankweb_btn() { return ''; }
 function rankweb_state() { return ''; }
 function rankweb_icon() { return ''; }
 function rankweb_pill() { return ''; }
-function rankweb_row() { return ''; }
-function rankweb_rows() { return ''; }
-const RANKWEB_SEO_SETTINGS = 'rankweb_seo_settings';
+function rankweb_row( $icon, $title, $desc, $status, $control ) { return '<div class="row">' . $control . '</div>'; }
+function rankweb_rows( $rows ) { return implode( '', $rows ); }
+const RANKWEB_SEO_SETTINGS    = 'rankweb_seo_settings';
+const RANKWEB_SEO_DELETE_DATA = 'rankweb_seo_delete_data';
 
 /** Copy functions' source out of a file, so the test runs the code that ships. */
 function onoff_load( string $file, array $names ): void {
@@ -56,7 +57,7 @@ function onoff_load( string $file, array $names ): void {
 	}
 }
 require_once $root . '/includes/modules/titles-meta/class-rankweb-text-files.php';
-onoff_load( $root . '/includes/settings/settings.php', array( 'rankweb_seo_modules', 'rankweb_seo_saved', 'rankweb_seo_module_on', 'rankweb_seo_field_text', 'rankweb_seo_field_value', 'rankweb_seo_setting_tabs', 'rankweb_seo_module_tab', 'rankweb_seo_tab_fields', 'rankweb_seo_settings_save', 'rankweb_seo_settings_sorted' ) );
+onoff_load( $root . '/includes/settings/settings.php', array( 'rankweb_seo_modules', 'rankweb_seo_saved', 'rankweb_seo_module_on', 'rankweb_seo_field_text', 'rankweb_seo_field_value', 'rankweb_seo_setting_tabs', 'rankweb_seo_module_tab', 'rankweb_seo_tab_fields', 'rankweb_seo_settings_save', 'rankweb_seo_settings_sorted', 'rankweb_seo_delete_data_on', 'rankweb_seo_delete_data_save' ) );
 onoff_load( $root . '/admin/components.php', array( 'rankweb_field' ) );
 require $root . '/admin/sections/settings/form.php';
 
@@ -178,6 +179,37 @@ t( ! isset( $saved['robots']['RANKWEB_NOINDEX_WOO'] ) && 1 === onoff_value( 'RAN
 // A whole-number field is untouched by the change: its posted number is saved as before.
 onoff_submit( 'indexing', array() );
 t( 1 === onoff_value( 'RANKWEB_THIN_DISTRICT_TYPE' ), 'RANKWEB_THIN_DISTRICT_TYPE keeps its number (1) through a submit' );
+
+// Every module with settings of its own is on a Settings group, so each setting has a screen (17 Dec 2026: Search engines and
+// crawlers was on none).
+foreach ( rankweb_seo_modules() as $key => $mod ) {
+	if ( ! empty( $mod['fields'] ) ) {
+		$tab = rankweb_seo_module_tab( $key );
+		t( 'modules' !== $tab, "$key: its settings are on a Settings group (found: $tab)" );
+	}
+}
+$indexing = onoff_render( 'indexing' );
+foreach ( array( 'RANKWEB_VERIFY_GOOGLE', 'RANKWEB_BLOCK_CRAWLERS', 'RANKWEB_TEXT_FILES' ) as $c ) {
+	t( false !== strpos( $indexing, 'id="' . $c . '"' ), "$c: shown on the Indexing group" );
+}
+
+// Modules: "Delete this plugin's data when it is deleted" is a checkbox, saved on and off; Restore defaults turns it off.
+$mods = function ( array $post ): string {
+	$_GET    = array();
+	$_POST   = $post;
+	$_SERVER = array( 'REQUEST_METHOD' => $post ? 'POST' : 'GET' );
+	ob_start();
+	rankweb_section_settings_form( true );
+	return (string) ob_get_clean();
+};
+t( 1 === preg_match( '#<input type="checkbox" name="delete_data" value="1">#', $mods( array() ) ), 'Modules: the delete-data checkbox is shown, off by default' );
+$mods( array( 'delete_data' => '1', 'on' => array() ) );
+t( 1 === get_option( RANKWEB_SEO_DELETE_DATA ) && 1 === preg_match( '#name="delete_data" value="1" checked#', $mods( array() ) ), 'Modules: ticked saves 1 and shows checked' );
+$mods( array( 'on' => array() ) );
+t( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: unticked saves 0' );
+$mods( array( 'delete_data' => '1', 'on' => array() ) );
+$mods( array( 'delete_data' => '1', 'reset' => '1', 'on' => array() ) );
+t( 0 === get_option( RANKWEB_SEO_DELETE_DATA ), 'Modules: Restore defaults turns it off' );
 
 echo $fails ? "\n$fails failed\n" : "\nall passed\n";
 exit( $fails ? 1 : 0 );
