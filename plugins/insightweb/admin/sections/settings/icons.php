@@ -392,6 +392,7 @@ add_filter(
 			'help'    => __( 'With a key saved, an integration\'s logo is asked from Context.dev (its domain is sent once; 10 credits of the free 1,000 a month). Without it the site\'s favicon is used.', 'insightweb' ),
 			'test'    => 'insightweb_key_test_contextdev',
 			'used_by' => 'contextdev',
+			'help_in_view' => true, // it says what is sent to whom: the reader sees it before saving the key, not in a tooltip
 		);
 		return $list;
 	}

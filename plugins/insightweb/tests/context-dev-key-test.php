@@ -49,7 +49,10 @@ $keys_src = (string) file_get_contents( INSIGHTWEB_DIR . 'admin/sections/setting
 t( false !== strpos( $keys_src, "echo '<tr id=\"iw-keys\"><th scope=\"row\"><label>' . esc_html__( 'Other keys'" ) && false !== strpos( $keys_src, 'continue; // shown once, in its Connections row' ), 'Other keys lists every key that no Connections row owns' );
 
 // The row says what the key is for, in view (it is no longer in the label, and the Icons block's sentence is gone): the help line prints under the key's name.
-t( 1 === preg_match( '#<code>\' \. esc_html\( \$name \) \. \'</code>.*?</p>\' \. \( \'\' !== \$f\[1\] \? \'<p class="insightweb-row__desc insightweb-row__help">\' \. esc_html\( \$f\[1\] \)#s', $keys_src ), 'the Other keys row prints the key\'s help line under its name' );
+$inline_src = <<<'SRC'
+( $inline_help && '' !== $f[1] ? '<p class="insightweb-row__desc insightweb-row__help">' . esc_html( $f[1] )
+SRC;
+t( false !== strpos( $keys_src, $inline_src ) && ! empty( $cd['help_in_view'] ), 'the Context.dev row prints its help line in view (it says what is sent), while the other keys put theirs in a "?" tip' );
 
 $css = (string) file_get_contents( dirname( INSIGHTWEB_DIR, 2 ) . '/tools/build/vanilla-css/extras/insightweb.admin.css' );
 t( 1 === preg_match( '#body\.pw-ui \.insightweb-row__desc\.insightweb-row__help \{ display: block; -webkit-line-clamp: unset; overflow: visible; \}#', $css ), 'the help line is not clamped to two lines (it says what is sent, so a narrow screen must not cut it)' );

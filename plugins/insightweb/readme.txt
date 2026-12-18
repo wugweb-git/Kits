@@ -119,6 +119,7 @@ Icons: the shapes follow Lucide (https://lucide.dev), copyright the Lucide Contr
 == Changelog ==
 
 = Unreleased =
+* The key rows on Settings → Connections put their help in a "?" tip beside the name, and a key field has an eye button to show or hide what is typed.
 * A Hotjar tag for the site's pages, off until a Hotjar Site ID is saved under Settings → Connections. It runs only after a consent tool allows analytics (see External services).
 * An Amplitude tag for the site's pages, off until a project key is saved under Settings → Connections. It runs only after a consent tool allows analytics (see External services).
 * Google Trends read by the site itself, both off until connected: the Google Trends RSS feed (trending searches, daily, no key) and SerpApi (Trends interest monthly, rising related searches weekly, with a SerpApi key). Both store the same Rising and Trends rows as the outside worker. Bright Data (Trends, when SerpApi has not answered) and Glimpse (monthly search volume, shown beside Keyword Planner volumes and used in the score), both off until connected.

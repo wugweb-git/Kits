@@ -184,7 +184,15 @@ function insightweb_ibtn( string $icon, string $label, array $a = array() ): str
  *
  * @param string $text One short sentence.
  */
-function insightweb_help_tip( string $text ): string {
+function insightweb_help_tip( string $text, string $id = '', string $about = '' ): string {
+	if ( '' !== $id ) {
+		if ( '' === trim( $text ) ) {
+			return '';
+		}
+		/* translators: %s: the name of the setting the help is about. */
+		$name = '' !== $about ? sprintf( __( 'About %s', 'insightweb' ), $about ) : __( 'Help', 'insightweb' );
+		return '<span class="insightweb-helptip"><button type="button" class="insightweb-helptip__btn" aria-describedby="' . esc_attr( $id ) . '" aria-label="' . esc_attr( $name ) . '">' . insightweb_icon( 'help' ) . '</button><span role="tooltip" id="' . esc_attr( $id ) . '" class="insightweb-helptip__text">' . esc_html( $text ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here.
+	}
 	$id = wp_unique_id( 'insightweb-help-' );
 	return '<span class="insightweb-help-tip"><button type="button" class="insightweb-help-tip__btn" aria-label="' . esc_attr__( 'Help', 'insightweb' ) . '" aria-describedby="' . esc_attr( $id ) . '">' . insightweb_icon( 'help' ) . '</button><span role="tooltip" id="' . esc_attr( $id ) . '" class="insightweb-help-tip__text">' . esc_html( $text ) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the icon is built by insightweb_icon().
 }
@@ -785,6 +793,27 @@ function insightweb_progress( float $pct, string $label, int $series = 1 ): stri
  */
 function insightweb_brand_chip( string $slug, string $name = '', string $size = '', string $kind = 'source' ): string {
 	return '<span class="insightweb-brand' . ( 'sm' === $size ? ' insightweb-brand--sm' : '' ) . '" aria-hidden="true">' . insightweb_brand_icon( $slug, $kind, '', '' !== $name ? $name : $slug ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned inside insightweb_brand_icon().
+}
+
+/**
+ * A key field that can show what is typed: a password field, and an eye button after it. The button is hidden until the script
+ * can work it, so without script nothing is offered that does nothing. The field never holds a saved key.
+ *
+ * @param string $name        The field name.
+ * @param string $id          The field id.
+ * @param string $label       The field's accessible name ('' when a label element names it).
+ * @param string $placeholder The placeholder.
+ * @param string $extra       Extra attributes for the field, already escaped (for example ' autofocus').
+ */
+function insightweb_secret_input( string $name, string $id, string $label, string $placeholder = '', string $extra = '' ): string {
+	$show = __( 'Show key', 'insightweb' );
+	$hide = __( 'Hide key', 'insightweb' );
+	return '<span class="insightweb-secret"><input type="password" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" class="insightweb-key-input"'
+		. ( '' !== $label ? ' aria-label="' . esc_attr( $label ) . '"' : '' )
+		. ( '' !== $placeholder ? ' placeholder="' . esc_attr( $placeholder ) . '"' : '' )
+		. ' autocomplete="new-password"' . $extra . '>'
+		. '<button type="button" class="insightweb-secret__toggle" hidden aria-controls="' . esc_attr( $id ) . '" aria-pressed="false" aria-label="' . esc_attr( $show ) . '" data-show-label="' . esc_attr( $show ) . '" data-hide-label="' . esc_attr( $hide ) . '">'
+		. insightweb_icon( 'view' ) . insightweb_icon( 'eye-off' ) . '</button></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped here.
 }
 
 /**

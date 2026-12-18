@@ -245,6 +245,39 @@
 			ask(t.getAttribute(A), t.textContent.trim(), function () { pass(t, function () { t.click(); }); });
 		}, true);
 	}
-	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); dialogs(); }
+	// Help tips ("?"): hover and keyboard focus open a tip in CSS. A tap opens or closes it, a tap elsewhere closes it, and Escape hides it
+	// (it comes back on the next hover or focus).
+	function tips() {
+		var tip = function (n) { return n && n.closest ? n.closest('.insightweb-helptip') : null; };
+		d.addEventListener('click', function (e) {
+			var own = e.target.closest && e.target.closest('.insightweb-helptip__btn') ? tip(e.target) : null, open = d.querySelectorAll('.insightweb-helptip.is-open');
+			for (var i = 0; i < open.length; i++) { if (open[i] !== own) { open[i].classList.remove('is-open'); } }
+			if (own) { own.classList.toggle('is-open'); own.classList.remove('is-dismissed'); }
+		});
+		d.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') {
+				var shown = d.querySelectorAll('.insightweb-helptip.is-open, .insightweb-helptip:hover'), f = tip(d.activeElement), i;
+				for (i = 0; i < shown.length; i++) { shown[i].classList.remove('is-open'); shown[i].classList.add('is-dismissed'); }
+				if (f) { f.classList.remove('is-open'); f.classList.add('is-dismissed'); }
+			}
+		});
+		var undismiss = function (e) { var t = tip(e.target); if (t) { t.classList.remove('is-dismissed'); } };
+		d.addEventListener('mouseout', undismiss);
+		d.addEventListener('focusout', undismiss);
+	}
+	// Show or hide what is typed in a key field. The eye buttons are hidden in the markup, so without script nothing is offered that does nothing.
+	function secrets() {
+		var bs = d.querySelectorAll('.insightweb-secret__toggle'), i;
+		for (i = 0; i < bs.length; i++) { bs[i].hidden = false; }
+		d.addEventListener('click', function (e) {
+			var b = e.target.closest ? e.target.closest('.insightweb-secret__toggle') : null, f = b ? d.getElementById(b.getAttribute('aria-controls')) : null;
+			if (!f) { return; }
+			var on = b.getAttribute('aria-pressed') !== 'true';
+			f.type = on ? 'text' : 'password';
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+			b.setAttribute('aria-label', b.getAttribute(on ? 'data-hide-label' : 'data-show-label'));
+		});
+	}
+	function init() { saved(); keyFocus(); boxes(); nav(); manage(); search(); subtabs(); dialogs(); tips(); secrets(); }
 	if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', init); } else { init(); }
 })();

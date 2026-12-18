@@ -723,6 +723,36 @@
 #insightweb_dashboard .insightweb-row__main .insightweb-row__keys form { display: block; }
 #insightweb_dashboard .insightweb-row__main .insightweb-keyrow + .insightweb-keyrow { margin-top: var(--insightweb-gap); }
 #insightweb_dashboard .insightweb-row__main .insightweb-key-input { width: 13rem; min-width: 0; max-width: 100%; }
+/* A key row's name (the wp-config.php constant) keeps the line height of the text around it, so the row reads on one rhythm. */
+#insightweb_dashboard .insightweb-row__main code { line-height: inherit; }
+
+/* Help text: one sentence in a "?" tip beside the label (insightweb_help_tip()), shown on hover, keyboard focus and tap; Escape hides it. */
+#insightweb_dashboard .insightweb-helptip-host { position: relative; }
+#insightweb_dashboard .insightweb-row__name.insightweb-helptip-host { overflow: visible; } /* the name clips its overflow; the tip and its focus ring must not be clipped */
+/* The list clips its rows to its rounded corners; a tip on the last row must open past the bottom edge, so a list with tips clips nothing and its first and last rows take the corners. */
+#insightweb_dashboard .insightweb-rows:has(.insightweb-helptip) { overflow: visible; }
+#insightweb_dashboard .insightweb-rows:has(.insightweb-helptip) > li:first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+#insightweb_dashboard .insightweb-rows:has(.insightweb-helptip) > li:last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+#insightweb_dashboard .insightweb-helptip { display: inline-flex; vertical-align: middle; margin-inline-start: var(--insightweb-gap-icon); }
+#insightweb_dashboard .insightweb-helptip__btn { display: inline-flex; align-items: center; justify-content: center; width: var(--insightweb-space-5); height: var(--insightweb-space-5); margin: 0; padding: 0; border: 0; border-radius: var(--insightweb-radius-full); background: transparent; color: var(--insightweb-text-muted); cursor: help; }
+#insightweb_dashboard .insightweb-helptip__btn:hover { color: var(--insightweb-text); }
+#insightweb_dashboard .insightweb-helptip__btn:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: 2px; }
+#insightweb_dashboard .insightweb-helptip__text { box-sizing: border-box; position: absolute; z-index: 30; top: calc(100% + var(--insightweb-gap-icon)); left: 0; width: max-content; max-width: min(20rem, calc(100vw - 8rem)); overflow-wrap: normal; padding: var(--insightweb-gap-tight) var(--insightweb-gap); border-radius: var(--insightweb-radius-btn); background: var(--insightweb-text); color: var(--insightweb-surface); font: var(--insightweb-text-caption); font-weight: var(--insightweb-fw-regular); box-shadow: var(--insightweb-shadow-overlay); visibility: hidden; opacity: 0; transition: opacity 150ms ease-out, visibility 0s linear 150ms; }
+#insightweb_dashboard .insightweb-helptip:hover .insightweb-helptip__text, #insightweb_dashboard .insightweb-helptip__btn:focus-visible + .insightweb-helptip__text, #insightweb_dashboard .insightweb-helptip.is-open .insightweb-helptip__text { visibility: visible; opacity: 1; transition-delay: 0s; }
+#insightweb_dashboard .insightweb-helptip.is-dismissed .insightweb-helptip__text { visibility: hidden; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  #insightweb_dashboard .insightweb-helptip__text { transition: visibility 0s linear 150ms; }
+}
+
+/* A key field that can show what is typed: the eye button sits inside the field's end; the script un-hides it. */
+#insightweb_dashboard .insightweb-secret { position: relative; display: inline-flex; max-width: 100%; }
+#insightweb_dashboard .insightweb-secret .insightweb-key-input { margin: 0; padding-inline-end: var(--insightweb-space-6); }
+#insightweb_dashboard .insightweb-secret__toggle { position: absolute; inset-block: var(--insightweb-bw); inset-inline-end: var(--insightweb-bw); display: inline-flex; align-items: center; justify-content: center; width: var(--insightweb-space-6); margin: 0; padding: 0; border: 0; border-radius: var(--insightweb-radius-btn); background: transparent; color: var(--insightweb-text-muted); cursor: pointer; }
+#insightweb_dashboard .insightweb-secret__toggle[hidden] { display: none; }
+#insightweb_dashboard .insightweb-secret__toggle:hover { color: var(--insightweb-text); }
+#insightweb_dashboard .insightweb-secret__toggle:focus-visible { outline: 2px solid var(--insightweb-focus); outline-offset: -2px; }
+#insightweb_dashboard .insightweb-secret__toggle[aria-pressed="true"] .insightweb-ico--view { display: none; }
+#insightweb_dashboard .insightweb-secret__toggle[aria-pressed="false"] .insightweb-ico--eye-off { display: none; }
 
 
 /* Type scale for the tables (30 Nov 2026; visual reference: shadcn data table). Four steps only: 600 page and section
@@ -845,6 +875,10 @@
 
   /* A card a read module adds to a connection row (the Ahrefs and Semrush status) starts under the name, not in the 2 rem mark column. */
   #insightweb_dashboard .insightweb-row > :not(.insightweb-row__mark):not(.insightweb-row__main):not(.insightweb-row__status):not(.insightweb-row__actions):not(.insightweb-row__keys) { grid-column: 2 / -1; }
+  /* A key row's status and controls start at the left edge of its text, and the field fills the width, not a box pushed to the right. */
+  #insightweb_dashboard .insightweb-row__actions { justify-content: flex-start; }
+  #insightweb_dashboard .insightweb-row__actions .insightweb-secret { flex: 1 1 auto; width: 100%; }
+  #insightweb_dashboard .insightweb-row__actions .insightweb-secret .insightweb-key-input { width: 100%; }
 }
 
 /* ---------- Header and navigation bar ---------- */

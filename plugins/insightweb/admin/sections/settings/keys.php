@@ -778,7 +778,6 @@ add_action(
 	}
 );
 
-
 /** The key names a Connections row owns: the ones it lists plus every registry key that names it as its reader. */
 function insightweb_conn_key_names( string $conn_id, array $listed = array() ): array {
 	$names = array_map( 'strval', $listed );
@@ -808,12 +807,14 @@ function insightweb_conn_key_form( string $conn_id, array $names, bool $needs_ke
 		$where = insightweb_key_where( $name );
 		$any   = $any || '' !== $where;
 		$note  = is_array( $last ) && ( $last['id'] ?? '' ) === $name ? ' ' . insightweb_pill( $last['ok'] ? 'success' : 'error', (string) $last['message'] ) : '';
-		$rows .= '<div class="insightweb-keyrow"><label class="insightweb-keyrow__label" title="' . esc_attr( (string) ( $registry[ $name ]['help'] ?? '' ) ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>';
+		$field_id = 'iw-key-' . strtolower( $name );
+		$help     = ! empty( $registry[ $name ]['help_in_view'] ) ? '' : insightweb_help_tip( (string) ( $registry[ $name ]['help'] ?? '' ), 'iw-tip-' . strtolower( $name ), (string) $fields[ $name ][0] );
+		$rows    .= '<div class="insightweb-keyrow' . ( '' !== $help ? ' insightweb-helptip-host' : '' ) . '"><label class="insightweb-keyrow__label" for="' . esc_attr( $field_id ) . '">' . esc_html( $fields[ $name ][0] ) . '</label>' . $help;
 		if ( 'config' === $where ) {
 			$rows .= '<span class="insightweb-help">' . insightweb_icon( 'lock' ) . ' ' . esc_html__( 'Defined in wp-config.php', 'insightweb' ) . '</span>';
 		} else {
 			$ph    = 'insightweb' === $where ? __( 'Saved · paste new key to replace…', 'insightweb' ) : __( 'Paste key…', 'insightweb' );
-			$rows .= '<input type="password" name="keys[' . esc_attr( $name ) . ']" class="insightweb-key-input" aria-label="' . esc_attr( (string) $fields[ $name ][0] ) . '" placeholder="' . esc_attr( $ph ) . '" autocomplete="new-password"' . ( $focus ? ' autofocus' : '' ) . '><!--iw-save-->';
+			$rows .= insightweb_secret_input( 'keys[' . $name . ']', $field_id, (string) $fields[ $name ][0], $ph, $focus ? ' autofocus' : '' ) . '<!--iw-save-->';
 			$focus = false; // only the first field takes the focus
 		}
 		$extra = is_callable( $registry[ $name ]['extra'] ?? null ) ? (string) call_user_func( $registry[ $name ]['extra'], $registry[ $name ] ) : '';
